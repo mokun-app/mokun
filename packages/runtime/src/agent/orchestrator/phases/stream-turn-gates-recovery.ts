@@ -34,6 +34,7 @@ import {
   sendsStrictTools,
   toolTransportEnforcesDeclaredOrder
 } from "../../turn/tool-call/tool-transport-order.js";
+import type { StreamPhaseHost } from "./phase-hosts.js";
 
 // @provenance cap
 type RepetitionCutHost = Pick<
@@ -43,7 +44,6 @@ type RepetitionCutHost = Pick<
   | "history"
   | "id"
   | "loopGuard"
-  | "maxStreamRepetitionRetries"
   | "recordRecovery"
   | "responseMode"
   | "traceRecorder"
@@ -51,6 +51,7 @@ type RepetitionCutHost = Pick<
   | "turnState"
   | "unresolvedPartialDeliverables"
 > &
+  Pick<StreamPhaseHost, "maxStreamRepetitionRetries"> &
   SubmitInputHost<"traceSubmitId"> &
   SubmitCountersHost<"armRepetitionSampling" | "countStreamRepetition" | "streamRepetitionStrikes">;
 

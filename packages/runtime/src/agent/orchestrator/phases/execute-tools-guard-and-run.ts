@@ -37,6 +37,7 @@ import {
 } from "./execute-tools-hooks.js";
 import { recordProvenanceNearMiss } from "../orchestrator-spine-facade.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
+import type { ExecutePhaseHost } from "./phase-hosts.js";
 
 export interface ToolGuardAndExecuteResult {
   /** Set when the caller must return this outcome immediately. */
@@ -178,21 +179,21 @@ function buildToolGuardSink(
 
 type PreGuardHost = Pick<
   OrchestratorHost,
-  | "getReadRoots"
   | "getWorkingFolder"
-  | "hasPermissionChannel"
   | "history"
-  | "hookRunner"
   | "policyEngine"
   | "recordRecovery"
   | "registry"
-  | "sessionShellGrants"
   | "submitCounters"
   | "submitInput"
   | "traceRecorder"
   | "untrustedContentLedger"
   | "workspaceRoot"
 > &
+  Pick<
+    ExecutePhaseHost,
+    "getReadRoots" | "hasPermissionChannel" | "hookRunner" | "sessionShellGrants"
+  > &
   OwnerCallbacksHost<"getSkillWorkspacePolicy"> &
   SubmitInputHost<"traceSubmitId">;
 
@@ -248,7 +249,8 @@ export type ToolGuardAndExecuteHost = ToolGuardSinkHost &
   PreGuardHost &
   ExecutionHooksHost &
   Parameters<typeof toolTransportEnforcesDeclaredOrder>[0] &
-  Pick<OrchestratorHost, "middlewares" | "registry" | "untrustedContentLedger" | "workspaceRoot"> &
+  Pick<OrchestratorHost, "registry" | "untrustedContentLedger" | "workspaceRoot"> &
+  Pick<ExecutePhaseHost, "middlewares"> &
   RunHandleHost<"abortController">;
 
 /**

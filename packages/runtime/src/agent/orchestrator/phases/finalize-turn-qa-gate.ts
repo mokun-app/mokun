@@ -40,6 +40,7 @@ import {
   type VerificationEvidence
 } from "./completion-verification.js";
 import { composeAnswerWithNote, runStructuralYieldGate } from "./finalize-turn-open-work.js";
+import type { FinalizePhaseHost } from "./phase-hosts.js";
 
 export type CompletionGatesResult =
   TurnOutcome | { kind: "gates_passed"; evidence: VerificationEvidence; deliveryText?: string };
@@ -53,13 +54,13 @@ export type CompletionGateHost = RunControlHost &
     | "getActiveTodoObligationEpochId"
     | "getTodos"
     | "preRunTree"
-    | "recordOutcomeAwareQaNudge"
     | "recordRecovery"
     | "registry"
     | "responseMode"
     | "unresolvedPartialDeliverables"
     | "workspaceRoot"
-  >;
+  > &
+  Pick<FinalizePhaseHost, "recordOutcomeAwareQaNudge">;
 
 export interface CompletionGateOptions {
   host: CompletionGateHost;

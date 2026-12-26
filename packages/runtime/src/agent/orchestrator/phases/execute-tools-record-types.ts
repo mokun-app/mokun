@@ -3,6 +3,7 @@ import type { ToolResultProvenance } from "../../provenance/types.js";
 import type { OrchestratorHost } from "./types.js";
 import type { UnrunReason } from "../../turn/tool-call/tool-result-report.js";
 import type { CollectTargets } from "../../../utils/tool-call-context.js";
+import type { ExecutePhaseHost } from "./phase-hosts.js";
 
 export type RawExecutedToolResultRow = {
   id: string;
@@ -36,10 +37,9 @@ export type RecordToolResultsHost = ToolSurfaceStateHost<"activeToolSnapshot"> &
     | "history"
     | "id"
     | "maybeRefreshToolsForContext"
-    | "middlewares"
     | "modelProfileCache"
     | "registry"
-    | "resolveAttachments"
     | "untrustedContentLedger"
     | "workspaceRoot"
-  >;
+  > &
+  Pick<ExecutePhaseHost, "middlewares" | "resolveAttachments">;

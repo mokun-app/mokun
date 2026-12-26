@@ -47,6 +47,7 @@ import {
 import { commitAnswerAndFinalize } from "./finalize-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
+import type { ExecutePhaseHost } from "./phase-hosts.js";
 
 type ExecutedToolResultRow = {
   id: string;
@@ -118,7 +119,8 @@ export interface PostToolBatchOutcome {
 
 type PostEffectsOptions = ApplyRegularToolPostEffectsOptions;
 
-type PostEffectsRecoveryHost = Pick<OrchestratorHost, "maxLoopRecoveries" | "recordRecovery"> &
+type PostEffectsRecoveryHost = Pick<OrchestratorHost, "recordRecovery"> &
+  Pick<ExecutePhaseHost, "maxLoopRecoveries"> &
   SubmitCountersHost<"noteLoopRecovery">;
 
 /** Spends a submit recovery budget for the post-effects; the default `loop_global` charge counts as a loop recovery. */
@@ -191,18 +193,13 @@ function buildPostEffectsSink(host: PostEffectsSinkHost): PostToolEffectsSink {
 
 type ApplyPostEffectsHost = PostEffectsRecoveryHost &
   PostEffectsSinkHost &
-  Pick<OrchestratorHost, "invokeLoopRecovery"> &
+  Pick<ExecutePhaseHost, "invokeLoopRecovery"> &
   Parameters<typeof resolveProfileForRole>[0] &
   Pick<
     OrchestratorHost,
-    | "hookRunner"
-    | "id"
-    | "loopGuard"
-    | "preRunTree"
-    | "registry"
-    | "traceRecorder"
-    | "workspaceRoot"
+    "id" | "loopGuard" | "preRunTree" | "registry" | "traceRecorder" | "workspaceRoot"
   > &
+  Pick<ExecutePhaseHost, "hookRunner"> &
   SubmitInputHost<"traceSubmitId">;
 
 /** The tool-call post-effects (write ledger, QA evidence, edit recovery, failure clusters) for one batch. */

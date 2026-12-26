@@ -7,6 +7,7 @@
  */
 
 import type { OrchestratorHost, TurnContext } from "./types.js";
+import type { FinalizePhaseHost } from "./phase-hosts.js";
 
 const GATES: unique symbol = Symbol("verification-gates");
 
@@ -39,7 +40,7 @@ export function mintGatesRan(): VerificationEvidence {
  * {@link shouldEnforceStructuralYieldGate}.
  */
 export function requiresFinalVerificationTier(
-  host: Pick<OrchestratorHost, "finalQaGateMode">,
+  host: Pick<FinalizePhaseHost, "finalQaGateMode">,
   loopCtx: TurnContext["loopCtx"]
 ): boolean {
   return (

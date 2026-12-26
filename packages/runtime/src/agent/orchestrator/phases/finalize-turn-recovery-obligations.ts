@@ -4,11 +4,12 @@ import type { EvidenceLedger } from "../../evidence/evidence-ledger.js";
 import { openFailedChecks } from "../../evidence/verification-evidence.js";
 import { fingerprintBlockerTexts } from "../../verification-enablement.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
-import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
+import type { TurnContext, TurnOutcome } from "./types.js";
 import { retryAfterRecovery } from "./complete-turn.js";
+import type { FinalizePhaseHost } from "./phase-hosts.js";
 
 export interface RecoveryObligationGateOptions {
-  host: RunControlHost & Pick<OrchestratorHost, "finalQaGateMode" | "recordOutcomeAwareQaNudge">;
+  host: RunControlHost & Pick<FinalizePhaseHost, "finalQaGateMode" | "recordOutcomeAwareQaNudge">;
   tctx: TurnContext;
   discardCurrentAssistantTurn: (auditCode?: string) => void;
 }

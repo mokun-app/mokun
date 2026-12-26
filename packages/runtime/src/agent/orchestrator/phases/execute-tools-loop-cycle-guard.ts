@@ -30,6 +30,7 @@ import {
 } from "../../policy/recovery/recovery-mode.js";
 import { isNoMutateStuckPattern } from "../loop-recovery.js";
 import { hasControlMomentum } from "../control-arbitration.js";
+import type { ExecutePhaseHost } from "./phase-hosts.js";
 
 /**
  * First-strike loop warning (WARN executes; only ABORT discards). A structured
@@ -89,15 +90,8 @@ function switchLoopToWebCollection(
 
 type DiagnoseToolCycleHost = RunControlHost &
   Parameters<typeof stopWithAnswer>[0] &
-  Pick<
-    OrchestratorHost,
-    | "eventEmitter"
-    | "id"
-    | "invokeLoopRecovery"
-    | "loopGuard"
-    | "maxLoopRecoveries"
-    | "recordRecovery"
-  > &
+  Pick<OrchestratorHost, "eventEmitter" | "id" | "loopGuard" | "recordRecovery"> &
+  Pick<ExecutePhaseHost, "invokeLoopRecovery" | "maxLoopRecoveries"> &
   SubmitCountersHost<"loopRecoveryCount" | "noteLoopRecovery">;
 
 /** The same reasoning/tool pattern across turns: charge the loop budget, get a router diagnosis, arm the recovery mode. */
@@ -206,7 +200,8 @@ async function abortToolCycle(
 }
 
 export type ToolCallLoopCycleHost = AbortToolCycleHost &
-  Pick<OrchestratorHost, "history" | "loopGuard" | "maybeRedirectWebCollectionDetour">;
+  Pick<OrchestratorHost, "history" | "loopGuard"> &
+  Pick<ExecutePhaseHost, "maybeRedirectWebCollectionDetour">;
 
 /**
  * Web-collection detour redirect and the reasoning/tool turn-cycle

@@ -43,6 +43,7 @@ import {
 } from "./finalize-turn-gate-pipeline.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
+import type { FinalizePhaseHost } from "./phase-hosts.js";
 
 type SteerAbsorbHost = RunControlHost &
   Pick<OrchestratorHost, "emitTurnEndedToClient" | "untrustedContentLedger"> &
@@ -82,8 +83,9 @@ export type CommitAnswerHost = CompletionTierHost &
   Parameters<typeof buildTextOnlyGateContext>[0] &
   Pick<
     OrchestratorHost,
-    "finalQaGateMode" | "loopGuard" | "resetSubmitRecoveryBudget" | "unresolvedPartialDeliverables"
-  >;
+    "loopGuard" | "resetSubmitRecoveryBudget" | "unresolvedPartialDeliverables"
+  > &
+  Pick<FinalizePhaseHost, "finalQaGateMode">;
 
 /**
  * Takes an assistant text answer into history and runs it through the final-answer

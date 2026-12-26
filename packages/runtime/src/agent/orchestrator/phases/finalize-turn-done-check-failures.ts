@@ -4,6 +4,7 @@ import { stopWithAnswer } from "./complete-turn.js";
 import type { CompletionGateHost } from "./finalize-turn-qa-gate.js";
 import { attributeFailure, type CheckRerun } from "../../turn/run/done-check-baseline.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
+import type { FinalizePhaseHost } from "./phase-hosts.js";
 
 export const MAX_FAILURE_OUTPUT_CHARS = 2_400;
 
@@ -23,10 +24,8 @@ const NOTE_FAILURE_CHARS = 240;
 export type DoneCheckHost = RunControlHost &
   CompletionGateHost &
   Parameters<typeof stopWithAnswer>[0] &
-  Pick<
-    OrchestratorHost,
-    "finalQaGateMode" | "preRunTree" | "recordRecovery" | "responseMode" | "workspaceRoot"
-  >;
+  Pick<OrchestratorHost, "preRunTree" | "recordRecovery" | "responseMode" | "workspaceRoot"> &
+  Pick<FinalizePhaseHost, "finalQaGateMode">;
 
 export interface DoneCheckGateOptions {
   host: DoneCheckHost;

@@ -6,6 +6,7 @@ import {
   handleMalformedToolJson,
   MALFORMED_TOOL_JSON_RETRY_LIMIT
 } from "./stream-turn-malformed-json.js";
+import type { StreamPhaseHost } from "./phase-hosts.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { StreamAccumulator } from "../../dialect/stream-accumulator.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
@@ -51,7 +52,7 @@ function setup(allowed: boolean) {
     helpers,
     run: () =>
       handleRepetitionCut(
-        host as unknown as OrchestratorHost,
+        host as unknown as OrchestratorHost & StreamPhaseHost,
         tctx as unknown as TurnContext,
         { toolCalls: [], content: "" } as unknown as StreamTurnGateMutableState,
         helpers as unknown as StreamTurnGateHelpers
@@ -165,7 +166,7 @@ describe("handleMalformedToolJson", () => {
       }));
     const helpers = { setStreamRetryText: vi.fn() };
     const outcome = handleMalformedToolJson(
-      host as unknown as OrchestratorHost,
+      host as unknown as OrchestratorHost & StreamPhaseHost,
       tctx as unknown as TurnContext,
       { toolCalls: [], content } as unknown as StreamTurnGateMutableState,
       helpers as unknown as StreamTurnGateHelpers

@@ -21,11 +21,9 @@ import type { ModelRuntimeProfile } from "../../../models/model-runtime-profile.
 import type { AgentEventEmitter } from "../../events.js";
 import type { StreamAccumulator } from "../../dialect/stream-accumulator.js";
 import type { ToolRegistry } from "../../tool-registry.js";
-import type { ToolMiddleware } from "../../tool-middleware.js";
 import type { HistoryManager } from "../history/history-manager.js";
 import type { StreamHandler } from "../stream-handler.js";
 import type { SubAgentHandler } from "../sub-agent-handler.js";
-import type { SubAgentResultCompactor } from "../sub-agent-results.js";
 import type { LoopGuard } from "../loop-guards.js";
 import type { PromptStabilityMonitor } from "../prompt-stability.js";
 import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
@@ -64,24 +62,19 @@ export interface OrchestratorServices {
   readonly recoveryEngine: RecoveryEngine;
   readonly policyEngine: HarnessPolicyEngine;
   readonly subAgentHandler: SubAgentHandler;
-  readonly subAgentResultCompactor: SubAgentResultCompactor;
-  readonly hookRunner: AgentOrchestratorConfig["hookRunner"];
   readonly modelForRole: (role: ModelRole) => Promise<ModelSelectionResult>;
-  readonly middlewares: ToolMiddleware[];
   readonly traceRecorder: AgentOrchestratorConfig["traceRecorder"];
   readonly untrustedContentLedger: UntrustedContentLedger;
 }
 
 /** Mutable run and session state read or written across phase calls. */
 export interface OrchestratorRunState {
-  readonly _filesCreatedBySubAgents: Set<string>;
   readonly unresolvedPartialDeliverables: Map<string, ToolOutcomePresentation>;
   readonly activeRunControls: Map<string, RunControlEntry>;
   /** Last history write per served control (`run-control-delivery.ts`). */
   readonly controlDeliveries: Map<string, import("../run-control-delivery.js").ControlDelivery>;
   readonly modelProfileCache: Map<string, ModelRuntimeProfile>;
   readonly run: RunHandleState;
-  sessionSuccessfulToolchainInstall: boolean;
   readonly toolSurface: ToolSurfaceState;
   readonly dialect: DialectLatchState;
   readonly submitCounters: SubmitCounterState;
@@ -95,27 +88,17 @@ export interface OrchestratorSettings {
   /** The conversation served (`AgentOrchestratorConfig.sessionId`). */
   readonly sessionId: string;
   readonly responseMode: "chat" | "code";
-  readonly maxTurns: number;
-  /** The chat's shell grants: a widened sandbox is not the closed one a provenance hit may rest on. */
-  readonly sessionShellGrants: AgentOrchestratorConfig["sessionShellGrants"];
-  /** A permission controller is wired, so `ask` verdicts can reach a human. */
-  readonly hasPermissionChannel: boolean;
-  readonly finalQaGateMode: NonNullable<AgentOrchestratorConfig["finalQaGateMode"]>;
   readonly preRunTree: AgentOrchestratorConfig["preRunTree"];
-  readonly enableThinking: boolean;
   readonly reasoningEffort:
     "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | undefined;
   readonly systemPrompt: string;
   readonly toolContextReminder: string | undefined;
-  readonly maxLoopRecoveries: number;
-  readonly maxStreamRepetitionRetries: number;
 }
 
 /** What the orchestrator asks its owner while a run is in flight. */
 export interface OrchestratorCallbacks {
   /** The callbacks handed over at construction (`host-owner-callbacks.ts`). */
   readonly owner: OwnerCallbacks;
-  readonly forkSkillCall: import("../types.js").AgentOrchestratorConfig["forkSkillCall"];
   readonly resolveCapabilityCall: import("../types.js").AgentOrchestratorConfig["resolveCapabilityCall"];
   readonly getTodos:
     (() => Array<{ status: string; content: string; obligationEpochId?: string }>) | undefined;
@@ -125,17 +108,13 @@ export interface OrchestratorCallbacks {
     ((role?: ModelRole, modelId?: string) => number | undefined) | undefined;
   readonly prepareServingModel: PrepareServingModel | undefined;
   readonly getWorkingFolder: (() => string | null) | undefined;
-  readonly getReadRoots: (() => string[]) | undefined;
-  readonly resolveAttachments: AgentOrchestratorConfig["resolveAttachments"];
   readonly searchProjectKnowledge: AgentOrchestratorConfig["searchProjectKnowledge"];
-  readonly embedTexts: AgentOrchestratorConfig["embedTexts"];
   refreshToolsForContext?: (input: { query: string; reason: string }) => Promise<boolean>;
 }
 
 /** The orchestrator's own operations the phases call (private on the class; structurally satisfied when called with `this`). */
 export interface OrchestratorControl {
   transitionTurn(phase: TurnPhase, reason?: string): void;
-  beginSpineSubmit(): void;
   discardVisibleAssistantTurn(
     reason?: DiscardReason,
     audit?: TurnDiscardAudit,
@@ -148,34 +127,7 @@ export interface OrchestratorControl {
     toolCalls: ProviderToolCall[],
     ending?: import("../../../contracts/agent-state.js").TurnEnding
   ): void;
-  invokeLoopRecovery(
-    stuckOn: string,
-    loopDescription: string | undefined,
-    activeRole: ModelRole
-  ): Promise<string>;
-  maybeRedirectWebCollectionDetour(input: {
-    webIntent: import("../../task-harness/task-harness-types.js").SubmitWebIntent;
-    toolCalls: ProviderToolCall[];
-    webCollectionAlreadyRan: boolean;
-    dynamicBrowserRecommended: boolean;
-    usesStaticWebFetch: boolean;
-    discardTurn: () => void;
-  }): RecoveryEvent | null;
   maybeRefreshToolsForContext(reason: string, extraContext?: string): Promise<RecoveryEvent | null>;
-  recordOutcomeAwareQaNudge(options: {
-    subject: string;
-    cause: string;
-    fingerprint: import("../../verification-enablement.js").VerificationBlockerFingerprint;
-    loopCtx: {
-      qaBlockerFingerprints: Map<
-        string,
-        import("../../verification-enablement.js").VerificationBlockerFingerprint
-      >;
-      qaNudgeAbsoluteCounts: Map<string, number>;
-    };
-    stalledLimit?: number;
-    absoluteLimit?: number;
-  }): RecoveryEvent;
   recordRecovery(
     input: Omit<RecoveryEvent, "attempt" | "allowed" | "limit" | "scopeId">,
     limit: number,

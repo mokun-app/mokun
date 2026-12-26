@@ -39,6 +39,7 @@ import {
   type SubmitMemoryHost,
   bootstrapSubmitLoop
 } from "./run-loop-bootstrap.js";
+import type { RunLoopPhaseHost } from "./phase-hosts.js";
 
 type FailedRunHost = Pick<
   OrchestratorHost,
@@ -54,14 +55,14 @@ type RunTraceHost = Pick<OrchestratorHost, "traceRecorder"> &
 
 type TelemetryHost = SubmitMemoryHost & Pick<OrchestratorHost, "eventEmitter" | "id">;
 
-type TurnsHost = Pick<OrchestratorHost, "maxTurns"> &
+type TurnsHost = Pick<RunLoopPhaseHost, "maxTurns"> &
   Parameters<typeof runAssembleRequestPhase>[0] &
   Parameters<typeof runStreamTurnPhase>[0] &
   Parameters<typeof runExecuteToolsPhase>[0] &
   Parameters<typeof applyTaskBudgetObservation>[0];
 
 type TurnLimitHost = SubmitMemoryHost &
-  Pick<OrchestratorHost, "maxTurns"> &
+  Pick<RunLoopPhaseHost, "maxTurns"> &
   Parameters<typeof completeTurn>[0];
 
 type RunOutcomeHost = Pick<OrchestratorHost, "transitionTurn" | "turnState">;

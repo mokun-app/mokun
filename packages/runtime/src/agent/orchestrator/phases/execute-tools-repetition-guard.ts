@@ -23,6 +23,7 @@ import { renderHarnessAnswer } from "../../airlock/outcome-renderer.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { TRANSPORT_STREAM_RECOVERY_BUDGET_KEY } from "../stream-transport-recovery.js";
 import { buildToolCycleRecoveryMode } from "../../policy/recovery/recovery-mode.js";
+import type { ExecutePhaseHost } from "./phase-hosts.js";
 
 /**
  * A tool batch is progress: it refunds the windows of the stream-level
@@ -79,15 +80,9 @@ type IdenticalCallLoopHost = RunControlHost &
   Parameters<typeof stopWithAnswer>[0] &
   Pick<
     OrchestratorHost,
-    | "eventEmitter"
-    | "history"
-    | "id"
-    | "invokeLoopRecovery"
-    | "loopGuard"
-    | "maxLoopRecoveries"
-    | "recordRecovery"
-    | "registry"
+    "eventEmitter" | "history" | "id" | "loopGuard" | "recordRecovery" | "registry"
   > &
+  Pick<ExecutePhaseHost, "invokeLoopRecovery" | "maxLoopRecoveries"> &
   SubmitCountersHost<"loopRecoveryCount" | "noteLoopRecovery">;
 
 /** The exact same call again past the abort threshold: router-diagnosed recovery. */

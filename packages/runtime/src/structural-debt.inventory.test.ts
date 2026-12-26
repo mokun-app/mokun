@@ -377,24 +377,45 @@ describe("loop turn state ownership", () => {
    * from the state unit that owns it, and a member that left lowers its row.
    */
   const HOST_SURFACE_BASELINE: Record<string, number> = {
-    OrchestratorServices: 18,
-    OrchestratorRunState: 11,
-    OrchestratorSettings: 15,
-    OrchestratorCallbacks: 14,
-    OrchestratorControl: 15
+    OrchestratorServices: 15,
+    OrchestratorRunState: 9,
+    OrchestratorSettings: 8,
+    OrchestratorCallbacks: 10,
+    OrchestratorControl: 11
+  };
+
+  /**
+   * What one phase alone reads (`phases/phase-hosts.ts`): its member count and
+   * the phase files that may name the interface. A member a second phase
+   * starts to read moves to the shared surface, where its group's row forbids
+   * the growth.
+   */
+  const PHASE_HOST_BASELINE: Record<string, { members: number; files: RegExp }> = {
+    AssemblePhaseHost: { members: 1, files: /^assemble-request/ },
+    StreamPhaseHost: { members: 1, files: /^stream-turn/ },
+    ExecutePhaseHost: { members: 12, files: /^execute-tools/ },
+    FinalizePhaseHost: { members: 2, files: /^(finalize-turn|completion-verification)/ },
+    RunLoopPhaseHost: { members: 4, files: /^run-loop/ }
+  };
+
+  const interfaceSizes = (file: string): Record<string, number> => {
+    const source = sourceOf(readFileSync(path.join(REPO_ROOT, ORCHESTRATOR_DIR, file), "utf8"));
+    const sizes: Record<string, number> = {};
+    for (const statement of source.statements) {
+      if (ts.isInterfaceDeclaration(statement)) {
+        sizes[statement.name.text] = statement.members.length;
+      }
+    }
+    return sizes;
   };
 
   it("keeps each group of the orchestrator host surface at its baseline size", () => {
     const types = sourceOf(
       readFileSync(path.join(REPO_ROOT, ORCHESTRATOR_DIR, "phases", "types.ts"), "utf8")
     );
-    const sizes: Record<string, number> = {};
     let hostGroups: string[] = [];
     for (const statement of types.statements) {
       if (!ts.isInterfaceDeclaration(statement)) continue;
-      if (statement.name.text in HOST_SURFACE_BASELINE) {
-        sizes[statement.name.text] = statement.members.length;
-      }
       if (statement.name.text === "OrchestratorHost") {
         expect(statement.members, "OrchestratorHost declares no member of its own").toHaveLength(0);
         hostGroups = (statement.heritageClauses ?? [])
@@ -405,10 +426,40 @@ describe("loop turn state ownership", () => {
     expect(hostGroups, "a new group is a new row here, with its size").toEqual(
       Object.keys(HOST_SURFACE_BASELINE).sort()
     );
+    const sizes = interfaceSizes("phases/types.ts");
     expect(
-      sizes,
+      Object.fromEntries(Object.keys(HOST_SURFACE_BASELINE).map((name) => [name, sizes[name]])),
       "The host surface only shrinks: pass what one phase needs as a parameter or keep it in its state unit; when a member leaves, lower the row."
     ).toEqual(HOST_SURFACE_BASELINE);
+  });
+
+  it("keeps each phase host at its baseline size and inside its phase", () => {
+    expect(
+      interfaceSizes("phases/phase-hosts.ts"),
+      "A phase host only shrinks, and a new one is a new row here with its phase files."
+    ).toEqual(
+      Object.fromEntries(
+        Object.entries(PHASE_HOST_BASELINE).map(([name, row]) => [name, row.members])
+      )
+    );
+    const phaseDir = path.join(REPO_ROOT, ORCHESTRATOR_DIR, "phases");
+    const outside: string[] = [];
+    for (const file of readdirSync(phaseDir)) {
+      if (!file.endsWith(".ts") || file.endsWith(".test.ts") || file === "phase-hosts.ts") continue;
+      const source = sourceOf(readFileSync(path.join(phaseDir, file), "utf8"));
+      const visit = (node: ts.Node): void => {
+        if (ts.isIdentifier(node) && node.text in PHASE_HOST_BASELINE) {
+          if (!PHASE_HOST_BASELINE[node.text]!.files.test(file))
+            outside.push(`${file}: ${node.text}`);
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(source);
+    }
+    expect(
+      [...new Set(outside)],
+      "Only the phase's own files name its host; a caller from another phase takes the callee's exported host type."
+    ).toEqual([]);
   });
 
   it("recognizes an assignable property and skips readonly and private ones", () => {

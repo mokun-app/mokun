@@ -11,6 +11,7 @@ import { runPostToolBatchEffects, settleAbortedBatch } from "./execute-tools-pos
 import { applyRegularToolPostEffects } from "../tool-call/tool-call-post-effects.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { TurnStateMachine } from "../turn-state-machine.js";
+import type { ExecutePhaseHost, FinalizePhaseHost } from "./phase-hosts.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
@@ -27,7 +28,7 @@ function fixture(registryNames: string[] = ["workspace_verify_project"]) {
   turnState.beginSubmit();
   const maybeRefreshToolsForContext = vi.fn(async () => null);
   const resetSubmitRecoveryBudget = vi.fn();
-  const host = hostStub<OrchestratorHost>({
+  const host = hostStub<OrchestratorHost & ExecutePhaseHost & FinalizePhaseHost>({
     submitInput: new SubmitInputState(),
     resetSubmitRecoveryBudget,
     id: "orch",

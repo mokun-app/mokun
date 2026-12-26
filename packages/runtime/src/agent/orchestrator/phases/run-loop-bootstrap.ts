@@ -14,6 +14,7 @@ import { parseAttachmentEvidenceTargetsFromControls } from "../../attachment-evi
 import { noteSessionRunStarted } from "../../../tools/workspace-write/session-write-conflict.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
+import type { RunLoopPhaseHost } from "./phase-hosts.js";
 
 /** The history the submit spine drives beyond what its phases need. */
 type RunLoopHistory = OrchestratorHost["history"] & {
@@ -34,8 +35,6 @@ export type BootstrapHost = SubmitMemoryHost &
   Pick<
     OrchestratorHost,
     | "activeRunControls"
-    | "beginSpineSubmit"
-    | "embedTexts"
     | "gateway"
     | "getMaxPromptTokens"
     | "getTodos"
@@ -46,10 +45,10 @@ export type BootstrapHost = SubmitMemoryHost &
     | "responseMode"
     | "searchProjectKnowledge"
     | "sessionId"
-    | "sessionSuccessfulToolchainInstall"
     | "traceRecorder"
     | "workspaceRoot"
   > &
+  Pick<RunLoopPhaseHost, "beginSpineSubmit" | "embedTexts" | "sessionSuccessfulToolchainInstall"> &
   OwnerCallbacksHost<
     "getLiveProviderContext" | "getModelReliabilityTierOverride" | "onTaskHarnessContext"
   > &

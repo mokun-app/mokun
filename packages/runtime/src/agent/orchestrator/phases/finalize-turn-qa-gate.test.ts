@@ -4,6 +4,7 @@ import path from "node:path";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import type { LoopSubmitFacts } from "../loop-turn/loop-turn-submit-facts.js";
 import { defaultTaskHarnessContext } from "../../greenfield-task-detection.js";
+import type { FinalizePhaseHost } from "./phase-hosts.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { runCompletionGates } from "./finalize-turn-qa-gate.js";
 import { recordVerificationEvidence } from "../../evidence/verification-evidence.js";
@@ -66,7 +67,7 @@ function makeContext(
   workspaceRoot: string = process.cwd(),
   facts: Partial<LoopSubmitFacts> = {}
 ): {
-  host: OrchestratorHost;
+  host: OrchestratorHost & FinalizePhaseHost;
   tctx: TurnContext;
 } {
   const loopCtx = new LoopTurnContext({
@@ -75,7 +76,7 @@ function makeContext(
     userMessage: "Summarize what changed",
     ...facts
   });
-  const host = hostStub<OrchestratorHost>({
+  const host = hostStub<OrchestratorHost & FinalizePhaseHost>({
     responseMode: "chat",
     finalQaGateMode: "off",
     unresolvedPartialDeliverables: new Map(),

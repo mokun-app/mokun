@@ -17,6 +17,7 @@ import {
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { applyTaskBudgetObservation } from "./task-budget-observe.js";
 import { batchCountsAsMomentum } from "../tool-progress-classes.js";
+import type { ExecutePhaseHost } from "./phase-hosts.js";
 
 /** Counts the batch toward the productive-turn streak and the active recovery's progress. */
 function trackBatchMomentum(
@@ -73,7 +74,8 @@ export type RecordAndEffectsHost = RecordToolResultsHost &
   PostToolBatchHost &
   Parameters<typeof applyTaskBudgetObservation>[0] &
   Parameters<typeof recordUnrunCalls>[0] &
-  Pick<OrchestratorHost, "loopGuard" | "sessionShellGrants">;
+  Pick<OrchestratorHost, "loopGuard"> &
+  Pick<ExecutePhaseHost, "sessionShellGrants">;
 
 /** Records the batch's results, tracks its progress, then runs the post-effects. */
 export async function recordBatchAndRunEffects(

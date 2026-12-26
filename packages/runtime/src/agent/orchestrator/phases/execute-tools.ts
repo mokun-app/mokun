@@ -63,6 +63,7 @@ import {
   type RecordAndEffectsHost,
   recordBatchAndRunEffects
 } from "./execute-tools-batch-effects.js";
+import type { ExecutePhaseHost } from "./phase-hosts.js";
 
 /** Drops the streamed assistant turn from the client view and rewinds the output counters it added. */
 function discardAssistantTurn(
@@ -106,7 +107,8 @@ interface SplitBatch {
 
 /** Resolves fork-skill and capability calls to what really runs, then splits off the sub-agent calls. */
 function splitToolBatch(
-  host: Pick<OrchestratorHost, "forkSkillCall" | "registry" | "resolveCapabilityCall"> &
+  host: Pick<OrchestratorHost, "registry" | "resolveCapabilityCall"> &
+    Pick<ExecutePhaseHost, "forkSkillCall"> &
     ToolSurfaceStateHost<"activeToolSnapshot">,
   loopCtx: TurnContext["loopCtx"],
   toolCalls: ProviderToolCall[]
@@ -249,11 +251,9 @@ export type ExecuteToolsHost = GuardAndExecuteStepHost &
   Parameters<typeof commitAnswerAndFinalize>[0] &
   Pick<
     OrchestratorHost,
-    | "discardVisibleAssistantTurn"
-    | "emitTurnEndedToClient"
-    | "forkSkillCall"
-    | "resolveCapabilityCall"
-  >;
+    "discardVisibleAssistantTurn" | "emitTurnEndedToClient" | "resolveCapabilityCall"
+  > &
+  Pick<ExecutePhaseHost, "forkSkillCall">;
 
 /** Runs policy + executing + recording for one turn's resolved tool calls (possibly empty). */
 export async function runExecuteToolsPhase(

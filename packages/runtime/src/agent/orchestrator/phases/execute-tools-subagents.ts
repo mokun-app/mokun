@@ -22,19 +22,15 @@ import {
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import { getWarmTurnSurface } from "../orchestrator-facade-helpers.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
+import type { ExecutePhaseHost } from "./phase-hosts.js";
 
 export type SpawnSubAgentsHost = Pick<
   OrchestratorHost,
-  | "_filesCreatedBySubAgents"
   | "eventEmitter"
-  | "getReadRoots"
   | "getWorkingFolder"
-  | "hasPermissionChannel"
   | "history"
   | "id"
-  | "sessionShellGrants"
   | "subAgentHandler"
-  | "subAgentResultCompactor"
   | "toolSurface"
   | "traceRecorder"
   | "transitionTurn"
@@ -42,6 +38,14 @@ export type SpawnSubAgentsHost = Pick<
   | "untrustedContentLedger"
   | "workspaceRoot"
 > &
+  Pick<
+    ExecutePhaseHost,
+    | "_filesCreatedBySubAgents"
+    | "getReadRoots"
+    | "hasPermissionChannel"
+    | "sessionShellGrants"
+    | "subAgentResultCompactor"
+  > &
   OwnerCallbacksHost<"getSkillWorkspacePolicy"> &
   SubmitInputHost<"traceSubmitId">;
 
@@ -198,14 +202,8 @@ export async function runSpawnSubAgentsPhase(
  * the final verification.
  */
 export async function deliverBackgroundSubAgentReports(
-  host: Pick<
-    OrchestratorHost,
-    | "_filesCreatedBySubAgents"
-    | "history"
-    | "subAgentHandler"
-    | "subAgentResultCompactor"
-    | "untrustedContentLedger"
-  >,
+  host: Pick<OrchestratorHost, "history" | "subAgentHandler" | "untrustedContentLedger"> &
+    Pick<ExecutePhaseHost, "_filesCreatedBySubAgents" | "subAgentResultCompactor">,
   tctx: TurnContext
 ): Promise<number> {
   const { loopCtx } = tctx;

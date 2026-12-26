@@ -32,6 +32,7 @@ import type { DialectHost } from "../host-dialect-state.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
+import type { AssemblePhaseHost } from "./phase-hosts.js";
 
 export type ServingIdentity = ReturnType<typeof servingIdentityOf>;
 
@@ -55,8 +56,9 @@ export type ModelProfileHost = Pick<
 
 export type ContextIdentityHost = Pick<
   OrchestratorHost,
-  "enableThinking" | "getServedContextTokens" | "history" | "promptStability"
+  "getServedContextTokens" | "history" | "promptStability"
 > &
+  Pick<AssemblePhaseHost, "enableThinking"> &
   SubmitInputHost<"thinkingDemotedThisSubmit"> &
   ToolSurfaceStateHost<"toolSpecsVersion"> &
   DialectHost<"inbandDialectActive" | "structuredToolFallbackActive">;
@@ -64,10 +66,8 @@ export type ContextIdentityHost = Pick<
 export type BaseMessagesHost = Parameters<typeof commitStructuredToolModeCatalog>[0] &
   Pick<OrchestratorHost, "getMaxPromptTokens" | "history" | "systemPrompt" | "withRunControls">;
 
-export type ThinkingHost = Pick<
-  OrchestratorHost,
-  "enableThinking" | "reasoningEffort" | "responseMode"
-> &
+export type ThinkingHost = Pick<OrchestratorHost, "reasoningEffort" | "responseMode"> &
+  Pick<AssemblePhaseHost, "enableThinking"> &
   SubmitInputHost<"thinkingDemotedThisSubmit"> &
   ToolSurfaceStateHost<"servingIdentity">;
 
