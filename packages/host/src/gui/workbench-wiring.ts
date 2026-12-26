@@ -43,7 +43,7 @@ export function workbenchHub(ctx: GuiRuntimeContext): WorkbenchHub {
 
 /**
  * The browser panes' one cookie profile for this runtime: every chat's pane
- * signs in with it (incognito chats excepted — `session-scope.ts`).
+ * signs in with it (incognito chats excepted — `session-scope-seed.ts`).
  */
 export function browserPaneCookieJar(ctx: GuiRuntimeContext): BrowserPaneCookieJar {
   const hub = workbenchHub(ctx);

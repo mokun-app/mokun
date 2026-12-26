@@ -5,40 +5,27 @@
 // scopes of one project run at the same time (`SessionHost` owns them);
 // every per-session closure captures ITS scope — never `ctx.sessionId` /
 // `ctx.store` / `ctx.agentController`, which name only the focused one.
+import { existsSync } from "node:fs";
 import { endDryRun } from "@mokun/runtime";
 import { clearRunReadFolders } from "@mokun/runtime";
-import { createChromeBrowserPaneSlot, type ChromeBrowserPaneSlot } from "./chrome-browser-pane.js";
-import { browserPaneCookieJar, workbenchHub } from "./workbench-wiring.js";
-import { processIsAlive } from "@mokun/runtime";
 import {
   raiseSessionEnd,
   sessionEndReasonOf,
   watchWaitingOnUser,
   type SessionEndReason
 } from "./session-hook-events.js";
-import { existsSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
-import path from "node:path";
 import {
   AgentStore,
-  appScopedState,
   CheckpointManager,
   CodeRepairSession,
-  createSessionShellGrants,
-  getSessionsDir,
-  loadProjectSandboxGrants,
-  saveProjectSandboxGrants,
   surfaceStorageEvents,
   toProviderHistoryMessages,
   removeSessionScratch,
   unregisterActiveSessionWriteScope,
-  writeFileAtomic,
   AnalysisKernelHost,
   BrowserPaneBaselines,
   BrowserPaneHost,
-  browserPaneDownloadFolder,
   captureBaselinesOnFirstWrite,
-  createRecentPagesStore,
-  resolveBrowserSearchTemplate,
   sharedExtensionProbe,
   type AgentController,
   type AgentState,
@@ -55,6 +42,7 @@ import {
   type TodoItem
 } from "@mokun/runtime";
 
+import type { ChromeBrowserPaneSlot } from "./chrome-browser-pane.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { buildSessionController } from "./wire-agent-controller.js";
 import { createBoundExecuteBuiltinTool } from "./wire-builtin-tool-executor.js";
@@ -65,18 +53,20 @@ import {
 } from "@mokun/runtime";
 import {
   applySessionWorktreeBinding,
-  chatProjectRootFor,
   getEffectiveWorkspaceRoot
 } from "./session-worktree-wiring.js";
 import { restoreSessionPinsFromRecord } from "./session-pins-wiring.js";
 import { purgeIncognitoScope, registerIncognitoScope } from "./incognito-session-wiring.js";
 import { applyProjectToScope } from "@mokun/runtime";
 import { bindScopeSkills } from "@mokun/runtime";
+import { hydrateContextEpochFromSession, saveSessionScope } from "./session-persist.js";
 import {
-  hydrateContextEpochFromSession,
-  resolveWorkingFolder,
-  saveSessionScope
-} from "./session-persist.js";
+  removeCrashMarker,
+  surfaceInterruptedRun,
+  watchRunEdges,
+  type ScopeRunState
+} from "./session-crash-marker.js";
+import { createScopeSeed, createScopeStore, type Mutable } from "./session-scope-seed.js";
 
 /**
  * Quiet time after the last message change before a scope is saved, so a streaming turn writes
@@ -161,123 +151,22 @@ export interface SessionScopeHooks {
   onRunEnded: (scope: SessionScope) => void;
 }
 
-type Mutable<T> = { -readonly [K in keyof T]: T[K] };
-
-/** The handles the executor, controller and checkpoint manager close over are attached after construction. */
-type ScopeSeed = Omit<
-  Mutable<SessionScope>,
-  "controller" | "executeBuiltinTool" | "checkpointManager" | "codeRepairSession"
->;
-
-interface ScopeInternals {
+interface ScopeInternals extends ScopeRunState {
   disposers: Array<() => void>;
   saveTimer: ReturnType<typeof setTimeout> | null;
-  /** This process wrote the crash marker (a run is live here). */
-  markerOwned: boolean;
-  /** A run of this chat started in this process (its scratch folder is ours). */
-  ranHere: boolean;
 }
 
 const internals = new WeakMap<SessionScope, ScopeInternals>();
 
-function mcpCountersOf(
+/** The per-session handles that close over the scope: checkpoints, repair, executor, controller. */
+function attachScopeHandles(
   ctx: GuiRuntimeContext,
-  workspaceOverride: string | null
-): { mcpConnected: number; mcpTotal: number } {
-  const stack = ctx.mcpStacks.peekFor({ workspaceOverride });
-  return { mcpConnected: stack?.connected.length ?? 0, mcpTotal: stack?.total ?? 0 };
-}
-
-/** Build a live scope: store, handles, views, controller (history restored), subscriptions. */
-export function createSessionScope(
-  ctx: GuiRuntimeContext,
-  init: SessionScopeInit,
-  hooks: SessionScopeHooks
-): SessionScope {
-  // A saved chat is never incognito; incognito is a chat-mode capability.
-  const incognito = init.incognito === true && init.record === null && ctx.isChatMode;
-  const store = new AgentStore({
-    providerHealth: "healthy",
-    ...(init.appState ? appScopedState(init.appState) : {}),
-    // The counters are the project's own, not the focused chat's.
-    ...mcpCountersOf(ctx, init.workspaceOverride),
-    sessionId: init.sessionId,
-    activeModel: init.modelPick.model,
-    activeProvider: init.modelPick.provider,
-    ...(init.record?.chatThinkingMode ? { chatThinkingMode: init.record.chatThinkingMode } : {}),
-    maxContextTokens: ctx.settings.maxContextTokens,
-    ...(incognito ? { incognito: true } : {})
-  });
-  if (init.messages.length > 0) {
-    store.beginSession({
-      sessionId: init.sessionId,
-      modelPick: init.modelPick,
-      messages: init.messages,
-      todos: init.todos,
-      activeTodoObligationEpochId: init.activeTodoObligationEpochId ?? null
-    });
-  }
-
-  // Warm before the first prepare latches whether the tool offers the user's own Chrome.
-  sharedExtensionProbe().warm();
-  const crashMarkerDir = getSessionsDir();
-  mkdirSync(crashMarkerDir, { recursive: true });
-  // Assembled in place: the executor and controller close over the scope and
-  // only read their handles at call time, after construction finished.
-  const seed: ScopeSeed = {
-    sessionId: init.sessionId,
-    store,
-    workspaceOverride: init.workspaceOverride,
-    // Watched / indexed once the host made the scope live (`SessionHost.open`).
-    workingFolder: resolveWorkingFolder(ctx, init.sessionId, init.record),
-    pins: { chatMcpServers: [] },
-    syncedUpdatedAt: init.record?.updatedAt ?? 0,
-    dirty: false,
-    crashMarkerPath: path.join(crashMarkerDir, `.crash-marker-${init.sessionId}`),
-    incognito,
-    skillService: ctx.skillService.forSession(),
-    memoryInjector: ctx.memoryInjector?.forSession(),
-    hookRunner: ctx.hookRunner?.forSession() ?? null,
-    analysisKernels: new AnalysisKernelHost(),
-    shellGrants: createSessionShellGrants(incognito ? {} : projectSandboxGrantOptions(ctx, init)),
-    chromeBrowserPane: createChromeBrowserPaneSlot(ctx, incognito),
-    // Incognito: the pane starts signed out and nothing it signs into is kept.
-    browserPane: new BrowserPaneHost({
-      onStateChange: () => workbenchHub(ctx).notify(),
-      developerMode: () => ctx.settings.browserDeveloperMode === true,
-      searchTemplate: () =>
-        resolveBrowserSearchTemplate(
-          ctx.settings.browserSearchEngine,
-          ctx.settings.browserSearchEngineCustomUrl
-        ),
-      downloadFolder: () =>
-        browserPaneDownloadFolder(
-          getEffectiveWorkspaceRoot(ctx, {
-            sessionId: init.sessionId,
-            workspaceOverride: init.workspaceOverride
-          }),
-          ctx.isChatMode
-        ),
-      ...(incognito
-        ? {}
-        : {
-            cookies: browserPaneCookieJar(ctx),
-            // The project, not this chat's folder: its later chats share the pages.
-            recentPages: createRecentPagesStore(ctx.configDir, chatProjectRootFor(ctx, init))
-          })
-    })
-  };
-  const scope = seed as Mutable<SessionScope>;
-  restoreSessionPinsFromRecord(ctx, scope, init.record);
-  if (incognito) registerIncognitoScope(ctx, scope);
-  // Its project's structural skills and memory scope (chat: one runtime,
-  // several projects); re-applied whenever that project's context is rebuilt.
-  bindScopeSkills(ctx, scope);
-  applyProjectToScope(ctx, scope);
-
+  scope: Mutable<SessionScope>,
+  incognito: boolean
+): void {
   const checkpointManager = new CheckpointManager(
     getEffectiveWorkspaceRoot(ctx, scope),
-    init.sessionId
+    scope.sessionId
   );
   scope.checkpointManager = checkpointManager;
   // An incognito chat leaves nothing behind: no "before" is kept for it.
@@ -290,7 +179,15 @@ export function createSessionScope(
   scope.codeRepairSession = new CodeRepairSession(checkpointManager);
   scope.executeBuiltinTool = createBoundExecuteBuiltinTool(ctx, scope);
   scope.controller = buildSessionController(ctx, scope);
+}
 
+/** Hand the fresh controller the chat's history and surface what a last run left behind. */
+function restoreScopeHistory(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope,
+  init: SessionScopeInit
+): void {
+  const { store } = scope;
   scope.controller.restoreHistory(
     toProviderHistoryMessages(store.getState(), Number.MAX_SAFE_INTEGER)
   );
@@ -305,7 +202,15 @@ export function createSessionScope(
   // probes wait for a client — a new chat also refreshes it like a pick change.
   applyContextWindowMeter(ctx, store);
   if (init.appState) void refreshContextWindowMeter(ctx, store);
+}
 
+/** Everything that follows the scope's store while it lives. */
+function subscribeScope(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope,
+  hooks: SessionScopeHooks
+): void {
+  const { store } = scope;
   const state: ScopeInternals = {
     disposers: [],
     saveTimer: null,
@@ -324,6 +229,30 @@ export function createSessionScope(
     watchContextWindowMeter(ctx, store),
     watchWaitingOnUser(scope)
   );
+}
+
+/** Build a live scope: store, handles, views, controller (history restored), subscriptions. */
+export function createSessionScope(
+  ctx: GuiRuntimeContext,
+  init: SessionScopeInit,
+  hooks: SessionScopeHooks
+): SessionScope {
+  // A saved chat is never incognito; incognito is a chat-mode capability.
+  const incognito = init.incognito === true && init.record === null && ctx.isChatMode;
+  const store = createScopeStore(ctx, init, incognito);
+
+  // Warm before the first prepare latches whether the tool offers the user's own Chrome.
+  sharedExtensionProbe().warm();
+  const scope = createScopeSeed(ctx, init, store, incognito) as Mutable<SessionScope>;
+  restoreSessionPinsFromRecord(ctx, scope, init.record);
+  if (incognito) registerIncognitoScope(ctx, scope);
+  // Its project's structural skills and memory scope (chat: one runtime,
+  // several projects); re-applied whenever that project's context is rebuilt.
+  bindScopeSkills(ctx, scope);
+  applyProjectToScope(ctx, scope);
+  attachScopeHandles(ctx, scope, incognito);
+  restoreScopeHistory(ctx, scope, init);
+  subscribeScope(ctx, scope, hooks);
   return scope;
 }
 
@@ -331,21 +260,6 @@ export function createSessionScope(
  * Tear a scope down. The caller decided it may go (idle, deleted, shutdown);
  * a run still going is cancelled first. `save: false` for a deleted chat.
  */
-/**
- * The chat starts with the sandbox widenings its project keeps
- * (`project-sandbox-grants.ts`), and each yes that grows them is kept there.
- */
-function projectSandboxGrantOptions(ctx: GuiRuntimeContext, init: SessionScopeInit) {
-  // The project, not this chat's folder or worktree: later chats there share it.
-  const root = chatProjectRootFor(ctx, init);
-  return {
-    ...(init.shellGrantsState ? { restore: init.shellGrantsState } : {}),
-    projectWidening: loadProjectSandboxGrants(ctx.configDir, root),
-    onWidened: (widening: Parameters<typeof saveProjectSandboxGrants>[2]) =>
-      saveProjectSandboxGrants(ctx.configDir, root, widening)
-  };
-}
-
 export function disposeSessionScope(
   ctx: GuiRuntimeContext,
   scope: SessionScope,
@@ -400,69 +314,6 @@ export function isScopeBusy(scope: SessionScope): boolean {
   return Boolean(
     state.generating || state.isLoading || state.pendingPermission || state.pendingUserInput
   );
-}
-
-/**
- * A crash marker whose writer is gone: tell the user this chat's last run was
- * cut off. Markers live in the shared sessions directory, so a marker of a
- * peer process still running this chat (phone + Mac) is left alone.
- */
-function surfaceInterruptedRun(ctx: GuiRuntimeContext, scope: SessionScope): void {
-  if (!existsSync(scope.crashMarkerPath) || !crashMarkerIsStale(ctx, scope)) return;
-  removeCrashMarker(scope);
-  scope.store.applyNotice("run_interrupted", {});
-}
-
-function crashMarkerIsStale(ctx: GuiRuntimeContext, scope: SessionScope): boolean {
-  let marker: { pid?: unknown; startedAt?: unknown };
-  try {
-    marker = JSON.parse(readFileSync(scope.crashMarkerPath, "utf8")) as typeof marker;
-  } catch (error) {
-    console.debug(`[gui-server] unreadable crash marker ${scope.sessionId}:`, error);
-    return true;
-  }
-  if (typeof marker.pid === "number") return !processIsAlive(marker.pid);
-  // Pre-pid marker: only one written before this process booted is stale.
-  return typeof marker.startedAt !== "number" || marker.startedAt < ctx.bootStartedAt;
-}
-
-function removeCrashMarker(scope: SessionScope): void {
-  if (!existsSync(scope.crashMarkerPath)) return;
-  try {
-    unlinkSync(scope.crashMarkerPath);
-  } catch (error) {
-    console.debug(`[gui-server] crash marker ${scope.sessionId} not removed:`, error);
-  }
-}
-
-/** Crash marker while a run is live; run edges to the host (idle fork, idle disposal). */
-function watchRunEdges(
-  scope: SessionScope,
-  internal: ScopeInternals,
-  hooks: SessionScopeHooks
-): () => void {
-  let wasGenerating = scope.store.getState().generating;
-  return scope.store.subscribe((state) => {
-    if (state.generating && !wasGenerating) {
-      internal.markerOwned = true;
-      internal.ranHere = true;
-      try {
-        writeFileAtomic(
-          scope.crashMarkerPath,
-          JSON.stringify({ sessionId: scope.sessionId, startedAt: Date.now(), pid: process.pid })
-        );
-      } catch (error) {
-        console.debug(`[gui-server] crash marker ${scope.sessionId} not written:`, error);
-      }
-      wasGenerating = true;
-      hooks.onRunStarted(scope);
-    } else if (!state.generating && wasGenerating) {
-      removeCrashMarker(scope);
-      internal.markerOwned = false;
-      wasGenerating = false;
-      hooks.onRunEnded(scope);
-    }
-  });
 }
 
 /** Persist once there is a user message (the first send), debounced per scope. */

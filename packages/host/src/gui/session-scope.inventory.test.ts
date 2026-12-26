@@ -18,6 +18,8 @@ const RUNTIME_CONTROLLER = "../../../runtime/src/agent/controller";
 
 const PER_SCOPE_MODULES = [
   "session-scope.ts",
+  "session-scope-seed.ts",
+  "session-crash-marker.ts",
   "session-host.ts",
   "session-persist.ts",
   "session-pins-wiring.ts",
