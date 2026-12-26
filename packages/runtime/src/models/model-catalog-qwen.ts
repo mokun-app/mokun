@@ -6,6 +6,15 @@ type DefaultProfile = Omit<ModelRuntimeProfile, "idPattern" | "label">;
 /** Catalog rows: Qwen 3 / 3.6 / 3.8 / 4 rows (data, in match order). */
 export function qwenProfiles(DEFAULT_PROFILE: DefaultProfile): ModelRuntimeProfile[] {
   return [
+    ...qwen4And38Profiles(DEFAULT_PROFILE),
+    ...qwen36Profiles(DEFAULT_PROFILE),
+    ...qwen3Profiles(DEFAULT_PROFILE)
+  ];
+}
+
+/** Qwen4 and Qwen3.8. */
+function qwen4And38Profiles(DEFAULT_PROFILE: DefaultProfile): ModelRuntimeProfile[] {
+  return [
     {
       // The template renders system rows anywhere in the conversation, so late
       // controls stay in place.
@@ -41,7 +50,13 @@ export function qwenProfiles(DEFAULT_PROFILE: DefaultProfile): ModelRuntimeProfi
       systemPlacement: "leading_only",
       disableReasoningRequestMode: "omit",
       sampling: QWEN3_SAMPLING
-    },
+    }
+  ];
+}
+
+/** Qwen3.6. */
+function qwen36Profiles(DEFAULT_PROFILE: DefaultProfile): ModelRuntimeProfile[] {
+  return [
     {
       ...DEFAULT_PROFILE,
       idPattern: /qwen3\.?6[-_/ ]*35b[-_/ ]*a3b/i,
@@ -86,7 +101,13 @@ export function qwenProfiles(DEFAULT_PROFILE: DefaultProfile): ModelRuntimeProfi
         kind: "mtp",
         hint: "Qwen3.6 ships built-in MTP: load an -mtp model variant and enable speculative decoding (llama-server: --spec-type draft-mtp --spec-draft-n-max 2; LM Studio: enable speculative decoding on the MTP variant) for ~1.4–2.2× decode speed."
       }
-    },
+    }
+  ];
+}
+
+/** Qwen3-Coder, Qwen3-30B and the remaining Qwen3 aliases. */
+function qwen3Profiles(DEFAULT_PROFILE: DefaultProfile): ModelRuntimeProfile[] {
+  return [
     {
       ...DEFAULT_PROFILE,
       idPattern: /qwen3[-_/ ]*coder[-_/ ]*30b[-_/ ]*a3b/i,
