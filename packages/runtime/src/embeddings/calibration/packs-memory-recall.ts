@@ -13,8 +13,10 @@
  * held-out answers are never an answer to a tune question. Everything is invented.
  */
 
-import { HOSHIYOMI, KIOSK } from "./packs-memory-recall-other.js";
-import { ORBIT, TIDEWATER } from "./packs-memory-recall-en.js";
+import { HOSHIYOMI } from "./packs-memory-recall-hoshiyomi.js";
+import { KIOSK } from "./packs-memory-recall-kiosk.js";
+import { ORBIT } from "./packs-memory-recall-orbit.js";
+import { TIDEWATER } from "./packs-memory-recall-tidewater.js";
 import type { PackWorkspace } from "./packs-memory-recall-types.js";
 
 export type {

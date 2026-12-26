@@ -20,7 +20,8 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import type { TurnCycleInput } from "../../agent/turn/run/turn-cycle-fingerprint.js";
 import { HO_FAMILIES, SPLIT_HO, TEMPLATED_HO } from "./packs-turn-cycle-ho.js";
 import { TUNE_FAMILIES } from "./packs-turn-cycle-tune.js";
-import { SPLIT_TUNE, TEMPLATED_TUNE, TUNE_LANG_FAMILIES } from "./packs-turn-cycle-tune-lang.js";
+import { TUNE_LANG_FAMILIES } from "./packs-turn-cycle-tune-lang.js";
+import { SPLIT_TUNE, TEMPLATED_TUNE } from "./packs-turn-cycle-tune-unscored.js";
 
 export interface TurnFamily {
   id: string;

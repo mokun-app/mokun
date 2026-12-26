@@ -17,11 +17,8 @@ import {
   TUNE_CONTROLS,
   type SteeringControl
 } from "./packs-steering-echo-controls.js";
-import {
-  NEGATIVES_HO,
-  NEGATIVES_TUNE,
-  type SteeringNegative
-} from "./packs-steering-echo-negatives.js";
+import { NEGATIVES_TUNE, type SteeringNegative } from "./packs-steering-echo-negatives.js";
+import { NEGATIVES_HO } from "./packs-steering-echo-negatives-ho.js";
 
 export type SteeringKind =
   | "quote"
