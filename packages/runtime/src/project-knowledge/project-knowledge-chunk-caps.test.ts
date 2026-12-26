@@ -26,7 +26,7 @@ import {
   CHUNK_TARGET_TOKENS,
   chunkTextSteps,
   MAX_TEXT_CHUNKS
-} from "./project-knowledge-helpers.js";
+} from "./project-knowledge-text-chunks.js";
 
 const chunkText = (text: string, maxChunks?: number) => runSteps(chunkTextSteps(text, maxChunks));
 const chunkDocumentArtifact = (artifact: DocumentArtifact, label: string) =>

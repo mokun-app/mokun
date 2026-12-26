@@ -24,7 +24,7 @@ import {
   chunkTextSteps,
   CHUNK_TARGET_TOKENS,
   CHUNK_OVERLAP_TOKENS
-} from "./project-knowledge-helpers.js";
+} from "./project-knowledge-text-chunks.js";
 import { exceedsTokenLimit, splitTextByTokenLimitSteps } from "../utils/tokenizer.js";
 import type { ProjectKnowledgeSourceKind } from "./project-knowledge-types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

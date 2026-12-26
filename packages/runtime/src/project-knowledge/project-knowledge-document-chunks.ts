@@ -24,7 +24,7 @@ import {
   CHUNK_TARGET_TOKENS,
   MAX_TEXT_CHUNKS,
   chunkTextSteps
-} from "./project-knowledge-helpers.js";
+} from "./project-knowledge-text-chunks.js";
 import {
   chunkCapLimitation,
   type ChunkedFile,

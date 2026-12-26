@@ -18,10 +18,8 @@ export {
   type ProjectKnowledgeSyncOptions
 } from "./project-knowledge-index.js";
 
-export {
-  ProjectKnowledgeFreshnessService,
-  type ProjectKnowledgeFreshnessOptions
-} from "./project-knowledge-freshness.js";
+export { ProjectKnowledgeFreshnessService } from "./project-knowledge-freshness.js";
+export type { ProjectKnowledgeFreshnessOptions } from "./project-knowledge-freshness-options.js";
 
 export {
   FolderIndexProgressTracker,

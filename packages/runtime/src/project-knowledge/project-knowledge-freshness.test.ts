@@ -1,10 +1,8 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import {
-  MAX_TARGETED_PATHS_PER_PASS,
-  ProjectKnowledgeFreshnessService
-} from "./project-knowledge-freshness.js";
+import { ProjectKnowledgeFreshnessService } from "./project-knowledge-freshness.js";
+import { MAX_TARGETED_PATHS_PER_PASS } from "./project-knowledge-freshness-options.js";
 import { KnowledgeWorkerCrashedError } from "./project-knowledge-errors.js";
 import { resolveCandidateForPath } from "./project-knowledge-helpers.js";
 import type { KnowledgeSyncOptions } from "./project-knowledge-index-types.js";
