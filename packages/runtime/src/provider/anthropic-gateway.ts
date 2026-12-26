@@ -13,7 +13,7 @@ import type {
   ChatCompletionChunk,
   StreamingTelemetryCallbacks
 } from "./openai-compatible-gateway.js";
-import type { ProviderHttpError, ProviderSystemPlacement } from "./openai-provider-types.js";
+import type { ProviderHttpError } from "./openai-provider-types.js";
 import type { KnownModelCatalog, ProviderGateway } from "../models/provider-types.js";
 import { ProviderNetworkError } from "./openai-compatible-gateway.js";
 import { anthropicHttpError } from "./anthropic-transport.js";
@@ -27,33 +27,23 @@ import {
   type GatewayRetryOptions
 } from "./hosted-transport-policy.js";
 import { gatewayServingIdentity } from "./openai-gateway-wire.js";
-import { ProviderRequestLayoutError, preparingRequest } from "./openai-error-mapping.js";
+import { preparingRequest } from "./openai-error-mapping.js";
 import {
   remoteFetchAgent,
   jsonSseMapper,
   requestGatewayJson,
   streamSseRequest
 } from "./gateway-request.js";
-import { validateProviderRequest } from "./openai-request-validate.js";
-import {
-  ANTHROPIC_THINKING_BINDING_BETA,
-  buildAnthropicThinking,
-  resolveAnthropicThinkingContract
-} from "./anthropic-thinking-wire.js";
-import {
-  applyPromptCaching,
-  fromAnthropicResponse,
-  toAnthropicMessages,
-  toAnthropicTools,
-  type AnthropicRequest
-} from "./anthropic-content-wire.js";
+import { ANTHROPIC_THINKING_BINDING_BETA } from "./anthropic-thinking-wire.js";
+import { fromAnthropicResponse } from "./anthropic-response-wire.js";
+import type { AnthropicRequest } from "./anthropic-content-wire.js";
+import { prepareAnthropicBody, type AnthropicEndpoint } from "./anthropic-request-body.js";
 import {
   continuationOrigin,
   requestReplaysContinuation,
   stampContinuationOrigin
 } from "./provider-continuation.js";
 import { observeContinuationReplay } from "./wire-support-evidence.js";
-import { resolveEffectiveSystemPlacement } from "../models/system-placement-capability.js";
 import { recordServingModelDescriptor } from "../models/serving-model-registry.js";
 import { modelsDevProviderModelIds } from "../models/models-dev-catalog.js";
 import { parseAnthropicModelServingCatalog } from "../models/serving-model-discovery.js";
@@ -191,7 +181,7 @@ export class AnthropicGateway implements ProviderGateway {
     request: ChatCompletionRequest,
     abortSignal?: AbortSignal
   ): Promise<ChatCompletionResponse> {
-    const body = this.prepareBody(request, false);
+    const body = prepareAnthropicBody(request, false, this.endpoint());
     const raw = await requestWithGatewayRetry(this.retryOptions(abortSignal), () =>
       this.fetchJson<Record<string, unknown>>(
         "POST",
@@ -239,7 +229,7 @@ export class AnthropicGateway implements ProviderGateway {
     telemetry?: StreamingTelemetryCallbacks,
     abortSignal?: AbortSignal
   ): AsyncGenerator<ChatCompletionChunk> {
-    const body = this.prepareBody(request, true);
+    const body = prepareAnthropicBody(request, true, this.endpoint());
     yield* streamWithGatewayRetry(
       { ...this.retryOptions(abortSignal), ...(telemetry ? { telemetry } : {}) },
       (attemptTelemetry) => this.streamMessagesAttempt(request, body, attemptTelemetry, abortSignal)
@@ -306,87 +296,12 @@ export class AnthropicGateway implements ProviderGateway {
     };
   }
 
-  /** The validated request body; a local throw before anything is sent is a request-preparation failure. */
-  private prepareBody(request: ChatCompletionRequest, stream: boolean): AnthropicRequest {
-    return preparingRequest(() => {
-      const body = this.buildBody(request, stream);
-      this.validateBody(body, request.model);
-      return body;
-    });
-  }
-
-  private buildBody(request: ChatCompletionRequest, stream: boolean): AnthropicRequest {
-    const contract = resolveAnthropicThinkingContract(request.model);
-    const parsed = toAnthropicMessages(request.messages, {
-      origin: continuationOrigin(this.config.baseUrl, request.model),
-      systemPlacement: this.systemPlacement(request.model, contract.systemPlacement),
-      acceptsAssistantPrefill: contract.acceptsAssistantPrefill
-    });
-    const tools = toAnthropicTools(request.tools);
-    const maxTokens = request.max_tokens ?? 8192;
-
-    const body: AnthropicRequest = {
-      model: request.model,
-      max_tokens: maxTokens,
-      messages: parsed.messages
-    };
-    if (parsed.system) body.system = parsed.system;
-    if (tools?.length) {
-      body.tools = tools;
-      if (request.tool_choice === "none") {
-        body.tool_choice = { type: "none" };
-      } else if (request.tool_choice === "required" && !contract.forbidForcedTools) {
-        // Anthropic's forced-tool equivalent — "auto" would drop recovery/forced-tool turns.
-        body.tool_choice = { type: "any" };
-      } else {
-        body.tool_choice = { type: "auto" };
-      }
-    }
-    if (request.temperature !== undefined && !contract.omitSampling) {
-      body.temperature = request.temperature;
-    }
-    if (stream) body.stream = true;
-    const thinking = buildAnthropicThinking({
-      modelId: request.model,
-      maxTokens,
-      ...(request.enable_thinking !== undefined ? { enableThinking: request.enable_thinking } : {}),
-      ...(request.thinking_budget !== undefined ? { thinkingBudget: request.thinking_budget } : {}),
-      ...(request.reasoning_effort ? { reasoningEffort: request.reasoning_effort } : {})
-    });
-    if (thinking.thinking) body.thinking = thinking.thinking;
-    if (thinking.output_config) body.output_config = thinking.output_config;
-    // Always: Anthropic caches nothing without breakpoints, and every Mokun
-    // turn re-sends the same tools + system + history prefix.
-    applyPromptCaching(body);
-    return body;
-  }
-
-  /** Catalog seed, escalated to `leading_only` once the endpoint rejects a system row. */
-  private systemPlacement(
-    model: string,
-    preferred: ProviderSystemPlacement
-  ): ProviderSystemPlacement {
-    return resolveEffectiveSystemPlacement(model, preferred, this.servingIdentity(model));
+  private endpoint(): AnthropicEndpoint {
+    return { baseUrl: this.config.baseUrl, provider: this.getProviderIdentity() };
   }
 
   private servingIdentity(model: string) {
-    return gatewayServingIdentity(
-      { baseUrl: this.config.baseUrl, provider: this.getProviderIdentity() },
-      model
-    );
-  }
-
-  private validateBody(body: AnthropicRequest, model: string): void {
-    const issues = validateProviderRequest(body, {
-      wire: "anthropic_messages",
-      provider: "anthropic",
-      model,
-      systemPlacement: this.systemPlacement(
-        model,
-        resolveAnthropicThinkingContract(model).systemPlacement
-      )
-    });
-    if (issues.length > 0) throw new ProviderRequestLayoutError(issues);
+    return gatewayServingIdentity(this.endpoint(), model);
   }
 
   private async fetchJson<T>(

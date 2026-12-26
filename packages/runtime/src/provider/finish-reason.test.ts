@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { StreamAccumulator } from "../agent/dialect/stream-accumulator.js";
 import type { ChatCompletionChunk } from "./openai-provider-types.js";
 import { AnthropicStreamParser } from "./anthropic-stream-parser.js";
-import { fromAnthropicResponse } from "./anthropic-content-wire.js";
+import { fromAnthropicResponse } from "./anthropic-response-wire.js";
 import { GeminiStreamParser, fromGeminiResponse } from "./gemini-stream-parser.js";
 import {
   createOpenAiResponsesStreamState,

@@ -14,7 +14,7 @@ import { asRecord } from "../utils/unknown-record.js";
 import {
   AnthropicStreamLayout,
   reportAnthropicInputTransformations
-} from "./anthropic-content-wire.js";
+} from "./anthropic-response-wire.js";
 import { stampContinuationOrigin } from "./provider-continuation.js";
 import { finishChoiceFields, mapAnthropicStopReason } from "./finish-reason.js";
 import {

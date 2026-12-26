@@ -113,7 +113,7 @@ owns the opaque `ProviderMessage.continuation` round trip:
   wire. `HistoryManager.assistantContinuationSource` hands a model call's
   continuation to exactly one assistant message, so every assistant write path
   inherits it. Demotion on a family switch drops it with the chain.
-- Anthropic Messages (`anthropic-content-wire.ts`): the ordered layout of
+- Anthropic Messages (`anthropic-response-wire.ts` records, `anthropic-content-wire.ts` replays): the ordered layout of
   `thinking` (+ `signature`), `redacted_thinking`, text and `tool_use`
   references; replayed tool_use blocks pair with the executed calls. Thinking
   requests carry `thinking.block_binding.prefix_mismatch_behavior: "drop_block"`

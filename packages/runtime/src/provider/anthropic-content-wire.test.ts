@@ -2,12 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ProviderMessage } from "./openai-provider-types.js";
 import {
-  AnthropicStreamLayout,
   applyPromptCaching,
-  fromAnthropicResponse,
   toAnthropicMessages,
   type AnthropicRequest
 } from "./anthropic-content-wire.js";
+import { AnthropicStreamLayout, fromAnthropicResponse } from "./anthropic-response-wire.js";
 import { continuationOrigin } from "./provider-continuation.js";
 
 const ORIGIN = continuationOrigin("https://api.anthropic.com", "claude-fable-5-1");
@@ -353,19 +352,5 @@ describe("toAnthropicMessages trailing assistant turn", () => {
 
     expect(messages.map((message) => message.role)).toEqual(["user", "assistant", "user"]);
     expect(messages.at(-1)?.content).toBe("Thanks");
-  });
-});
-
-describe("fromAnthropicResponse on a malformed body", () => {
-  it("ignores a non-array content and non-object blocks", () => {
-    expect(
-      fromAnthropicResponse({ content: "oops", id: 5 }, "claude-fable-5-1").choices[0]!.message
-        .content
-    ).toBeNull();
-    const mixed = fromAnthropicResponse(
-      { content: [null, "x", { type: "text", text: "fine" }] },
-      "claude-fable-5-1"
-    );
-    expect(mixed.choices[0]!.message.content).toBe("fine");
   });
 });
