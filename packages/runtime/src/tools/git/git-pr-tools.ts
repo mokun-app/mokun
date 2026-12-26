@@ -7,7 +7,7 @@
 
 import { asScalarString } from "../../utils/unknown-record.js";
 import { GIT_NETWORK_CEILING_MS, gitDeadline } from "../../platform/learned-exec.js";
-import { runContainedExecFile } from "../../sandbox/run-user-command.js";
+import { runContainedExecFile } from "../../sandbox/contained-exec.js";
 import { opClass, type LearnedDeadlineSpec } from "../../utils/learned-deadline.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 import { resolveCurrentBranch } from "../git-workflow-policy.js";

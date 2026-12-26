@@ -7,7 +7,7 @@
 import { existsSync } from "node:fs";
 
 import { OFFLINE_NOTE_PREFIX } from "./linux-registry-bridge.js";
-import { setProxyHostGrant } from "./registry-proxy.js";
+import { setProxyHostGrant } from "./registry-proxy-grants.js";
 import { commandNamesProjectConsentFiles, projectConsentPaths } from "./project-protected-paths.js";
 import type {
   SandboxWideningScope,

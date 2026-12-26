@@ -16,7 +16,7 @@
  */
 
 import { randomBytes } from "node:crypto";
-import { releaseProxyIdentity } from "../sandbox/registry-proxy.js";
+import { releaseProxyIdentity } from "../sandbox/registry-proxy-grants.js";
 import type { SandboxWidening, SandboxWideningStore } from "../sandbox/types.js";
 import { segmentCommandWord } from "../sandbox/shell/shell-command-segments.js";
 import { parseShell } from "../sandbox/shell/shell-parse.js";

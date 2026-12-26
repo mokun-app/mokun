@@ -32,7 +32,7 @@ import {
 } from "../utils/learned-deadline.js";
 import { killProcessGroup, signalProcessGroup } from "../platform/process-group.js";
 import { buildUserToolEnv, findUserTool, isExecutableFile } from "../platform/user-tool-env.js";
-import { toError, unknownErrorMessage } from "../utils/unknown-error.js";
+import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 /**
  * Cancellation for every user-project command started inside a scope. Verifier
@@ -215,6 +215,43 @@ export async function runUserCommand(
   return (await runUserCommandDetailed(command, args, cwd, deadline, extraEnv)).result;
 }
 
+/** The outcome of a settled run, from how it ended. */
+function commandOutcome(
+  result: UserCommandResult | null,
+  ended: "ok" | "timeout" | "stalled" | "error",
+  run: {
+    learned: LearnedRun | undefined;
+    silentMs: number | undefined;
+    declined: string | undefined;
+    containment: ShellContainment | undefined;
+  }
+): UserCommandOutcome {
+  const { learned, silentMs, declined, containment } = run;
+  const timedOut = ended === "timeout" || ended === "stalled";
+  return {
+    result,
+    timedOut,
+    ...(ended === "stalled" ? { stalled: true } : {}),
+    ...(timedOut && learned ? { cut: describeCut(learned.deadline, silentMs) } : {}),
+    ...(declined ? { declined } : {}),
+    ...(containment ? { containment } : {})
+  };
+}
+
+/** Why a planned command must not start: no OS sandbox contains it, or it cannot be found. */
+function planRefusal(
+  plan: ReturnType<typeof resolveShellSpawnPlan>,
+  command: string,
+  cwd: string
+): "uncontained" | "unrunnable" | undefined {
+  // An unattended run never reaches the ask policy a shell command would,
+  // so without OS containment it does not start. `mode: off` is the user's
+  // own decision to run unsandboxed everywhere.
+  if (!plan.sandboxed && getShellSandboxRuntimeConfig().mode !== "off") return "uncontained";
+  if (plan.sandboxed && !commandResolves(command, cwd, plan.env)) return "unrunnable";
+  return undefined;
+}
+
 /**
  * {@link runUserCommand} that also says whether the deadline was what ended it.
  * `extraReadOnlyPaths`: host paths the command executes from that sit outside
@@ -245,15 +282,7 @@ export function runUserCommandDetailed(
       if (settled) return;
       settled = true;
       learned?.settle(ended);
-      const timedOut = ended === "timeout" || ended === "stalled";
-      resolve({
-        result: value,
-        timedOut,
-        ...(ended === "stalled" ? { stalled: true } : {}),
-        ...(timedOut && learned ? { cut: describeCut(learned.deadline, silentMs) } : {}),
-        ...(declined ? { declined } : {}),
-        ...(containment ? { containment } : {})
-      });
+      resolve(commandOutcome(value, ended, { learned, silentMs, declined, containment }));
     };
     if (abortSignal?.aborted) {
       finish(null);
@@ -280,15 +309,10 @@ export function runUserCommandDetailed(
         finish(null);
         return;
       }
-      // An unattended run never reaches the ask policy a shell command would,
-      // so without OS containment it does not start. `mode: off` is the user's
-      // own decision to run unsandboxed everywhere.
-      if (!plan.sandboxed && getShellSandboxRuntimeConfig().mode !== "off") {
-        finish(null, "error", NO_SANDBOX_DECLINE);
-        return;
-      }
-      if (plan.sandboxed && !commandResolves(command, cwd, plan.env)) {
-        finish(null);
+      const refused = planRefusal(plan, command, cwd);
+      if (refused) {
+        if (refused === "uncontained") finish(null, "error", NO_SANDBOX_DECLINE);
+        else finish(null);
         return;
       }
       // Own process group: a timeout or cancel stops the whole tree
@@ -306,111 +330,6 @@ export function runUserCommandDetailed(
       });
     } catch (error) {
       finish(null, "error", `not run: ${unknownErrorMessage(error)}`);
-    }
-  });
-}
-
-/**
- * argv execFile for git / similar CLIs, routed through the same OS sandbox
- * plan as shell tools. Default `fullNetwork: true` because remotes are the
- * job (push/fetch); filesystem still follows the runtime sandbox config.
- */
-export function runContainedExecFile(
-  file: string,
-  args: string[],
-  options: {
-    cwd: string;
-    timeout?: number;
-    /** A learned deadline instead of the fixed `timeout`. */
-    learn?: LearnedDeadlineSpec;
-    maxBuffer?: number;
-    extraEnv?: Record<string, string>;
-    fullNetwork?: boolean;
-  }
-): Promise<{ stdout: string; stderr: string }> {
-  const learned = options.learn ? startLearnedDeadline(options.learn) : undefined;
-  const timeoutMs = learned?.deadline.ms ?? options.timeout;
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    const finish = (
-      error: Error | null,
-      stdout: string,
-      stderr: string,
-      ended: "ok" | "timeout" | "error" = "error"
-    ): void => {
-      if (settled) return;
-      settled = true;
-      learned?.settle(ended);
-      if (error) {
-        const wrapped = error as Error & { stdout?: string; stderr?: string };
-        wrapped.stdout = stdout;
-        wrapped.stderr = stderr;
-        reject(wrapped);
-        return;
-      }
-      resolve({ stdout, stderr });
-    };
-    try {
-      const plan = resolveShellSpawnPlan({
-        command: "",
-        workspaceRoot: options.cwd,
-        env: buildUserToolEnv(options.extraEnv ?? {}),
-        wrapCommand: (cmd) => cmd,
-        transport: "pipe",
-        directArgv: [file, ...args],
-        config: { fullNetwork: options.fullNetwork !== false }
-      });
-      const binary = plan.argv[0];
-      if (!binary) {
-        finish(new Error("contained exec missing executable"), "", "");
-        return;
-      }
-      const child = spawn(binary, plan.argv.slice(1), {
-        cwd: options.cwd,
-        env: plan.env,
-        stdio: ["ignore", "pipe", "pipe"]
-      });
-      let stdout = "";
-      let stderr = "";
-      const maxBuffer = options.maxBuffer ?? 1024 * 1024;
-      const onChunk = (which: "stdout" | "stderr", chunk: Buffer): void => {
-        if (which === "stdout") stdout += chunk.toString();
-        else stderr += chunk.toString();
-        if (stdout.length + stderr.length > maxBuffer) {
-          child.kill("SIGKILL");
-          finish(new Error(`${file} exceeded maxBuffer`), stdout, stderr);
-        }
-      };
-      child.stdout?.on("data", (chunk: Buffer) => onChunk("stdout", chunk));
-      child.stderr?.on("data", (chunk: Buffer) => onChunk("stderr", chunk));
-      const timer =
-        typeof timeoutMs === "number"
-          ? setTimeout(() => {
-              child.kill("SIGKILL");
-              const cut = learned ? ` (${describeCut(learned.deadline)})` : "";
-              finish(new Error(`${file} timed out${cut}`), stdout, stderr, "timeout");
-            }, timeoutMs)
-          : null;
-      child.on("error", (err) => {
-        if (timer) clearTimeout(timer);
-        finish(err, stdout, stderr);
-      });
-      child.on("close", (code) => {
-        if (timer) clearTimeout(timer);
-        if (settled) return;
-        if (code === 0) {
-          finish(null, stdout, stderr, "ok");
-          return;
-        }
-        finish(
-          new Error(`Command failed: ${file} ${args.join(" ")}\n${stderr}`),
-          stdout,
-          stderr,
-          "ok"
-        );
-      });
-    } catch (error) {
-      finish(toError(error), "", "");
     }
   });
 }

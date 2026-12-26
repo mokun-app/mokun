@@ -7,7 +7,7 @@
 
 import path from "node:path";
 import { gitDeadline } from "../platform/learned-exec.js";
-import { runContainedExecFile } from "../sandbox/run-user-command.js";
+import { runContainedExecFile } from "../sandbox/contained-exec.js";
 import type { LearnedDeadlineSpec } from "../utils/learned-deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { HOST_GIT_LOCALE_ENV, hostGitToolArgs } from "../workspace/host-git.js";

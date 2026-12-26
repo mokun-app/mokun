@@ -12,11 +12,13 @@ import {
   ensureRegistryProxy,
   isRegistryHostAllowed,
   isRegistryRequestAllowed,
-  registryProxyEnv,
+  registryProxyEnv
+} from "./registry-proxy.js";
+import {
   releaseProxyIdentity,
   setProxyHostGrant,
   takeProxyRefusals
-} from "./registry-proxy.js";
+} from "./registry-proxy-grants.js";
 
 const servers: Array<{ close: () => void }> = [];
 afterEach(() => {

@@ -16,7 +16,7 @@ import type {
   SandboxWideningScope,
   ShellContainment
 } from "../../sandbox/types.js";
-import { proxyRefusedSince, takeProxyRefusals } from "../../sandbox/registry-proxy.js";
+import { proxyRefusedSince, takeProxyRefusals } from "../../sandbox/registry-proxy-grants.js";
 import type { ShellTask } from "./shell-task-types.js";
 import { interpretSkillBuildShellResult } from "./skill-recovery-report.js";
 

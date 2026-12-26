@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { createSessionShellGrants } from "../permissions/session-shell-grants.js";
 import { canonicalizeSandboxPath } from "./cache-paths.js";
-import { ensureRegistryProxy, releaseProxyIdentity } from "./registry-proxy.js";
+import { ensureRegistryProxy } from "./registry-proxy.js";
+import { releaseProxyIdentity } from "./registry-proxy-grants.js";
 import { resolveShellSpawnPlan } from "./resolve-shell-spawn-plan.js";
 import type { SandboxWideningScope } from "./types.js";
 

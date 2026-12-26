@@ -25,10 +25,15 @@ import { PACKAGE_REGISTRY_HOSTS } from "./network-policy.js";
 import { classifyHostname, createDialGuard, type McpTrust } from "../utils/url-guard.js";
 import { opClass, startLearnedDeadline } from "../utils/learned-deadline.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
+import {
+  normalizeProxyHost,
+  proxyTokenOf,
+  isGrantedHost,
+  noteRefusal,
+  PROXY_USER
+} from "./registry-proxy-grants.js";
 
 const ALLOWED_PORTS = new Set([443, 80]);
-
-const PROXY_USER = "mokun";
 
 /**
  * The connect deadline until samples exist.
@@ -79,80 +84,10 @@ export function boundUpstreamConnect(socket: net.Socket, host: string): void {
   socket.once("error", () => run.settle("error"));
 }
 
-/**
- * A literal host name: letters, digits, dots and dashes. No wildcard, port,
- * path or userinfo, so a grant names exactly one host.
- */
-export function normalizeProxyHost(rawHost: string): string | undefined {
-  const host = rawHost.trim().toLowerCase().replace(/\.$/, "");
-  return /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(host) ? host : undefined;
-}
-
 /** Exactly a listed download host (case-insensitive, trailing dot ignored). */
 export function isRegistryHostAllowed(rawHost: string): boolean {
   const host = normalizeProxyHost(rawHost);
   return host !== undefined && (PACKAGE_REGISTRY_HOSTS as readonly string[]).includes(host);
-}
-
-/**
- * Hosts a chat's user allowed, by the chat's token (the proxy URL's password,
- * carried only in that chat's spawn env). The proxy is process-wide; this map
- * is what keeps one chat's grant from opening another chat's network.
- */
-const hostGrants = new Map<string, ReadonlySet<string>>();
-const refusedHosts = new Map<string, Array<{ host: string; at: number }>>();
-
-/** @provenance cap — distinct refused hosts remembered per chat until the next denial reads them; the latest win. */
-const REFUSED_HOSTS_PER_CHAT = 8;
-
-/** Replace the hosts `token` may reach beyond the registries. */
-export function setProxyHostGrant(token: string, hosts: readonly string[]): void {
-  const valid = hosts.flatMap((host) => normalizeProxyHost(host) ?? []);
-  if (valid.length === 0) hostGrants.delete(token);
-  else hostGrants.set(token, new Set(valid));
-}
-
-/** The chat ended: its grants and remembered refusals go with it. */
-export function releaseProxyIdentity(token: string): void {
-  hostGrants.delete(token);
-  refusedHosts.delete(token);
-}
-
-/** The hosts the proxy refused for `token` since the last read; reading clears them. */
-export function takeProxyRefusals(token: string): string[] {
-  const taken = refusedHosts.get(token) ?? [];
-  refusedHosts.delete(token);
-  return taken.map((refusal) => refusal.host);
-}
-
-/**
- * Whether the proxy refused a host for `token` at or after `since` (ms since
- * epoch) — a command that ran then and failed was denied the network, even
- * when it printed nothing (`curl -s`). Does not clear what it reads.
- */
-export function proxyRefusedSince(token: string, since: number): boolean {
-  return (refusedHosts.get(token) ?? []).some((refusal) => refusal.at >= since);
-}
-
-/** The token a client presented (`Proxy-Authorization: Basic mokun:<token>`), if any. */
-function proxyTokenOf(header: string | string[] | undefined): string | undefined {
-  const value = Array.isArray(header) ? header[0] : header;
-  const match = /^basic\s+(\S+)$/i.exec(value ?? "");
-  if (!match?.[1]) return undefined;
-  const [user, ...rest] = Buffer.from(match[1], "base64").toString("utf8").split(":");
-  return user === PROXY_USER && rest.length > 0 ? rest.join(":") : undefined;
-}
-
-function isGrantedHost(rawHost: string, token: string | undefined): boolean {
-  const host = normalizeProxyHost(rawHost);
-  return host !== undefined && token !== undefined && hostGrants.get(token)?.has(host) === true;
-}
-
-function noteRefusal(token: string | undefined, rawHost: string): void {
-  const host = normalizeProxyHost(rawHost);
-  if (!token || !host) return;
-  const seen = (refusedHosts.get(token) ?? []).filter((refusal) => refusal.host !== host);
-  refusedHosts.set(token, [...seen, { host, at: Date.now() }].slice(-REFUSED_HOSTS_PER_CHAT));
 }
 
 const DOWNLOAD_METHODS = new Set(["GET", "HEAD"]);
@@ -184,92 +119,97 @@ function splitHostPort(target: string, defaultPort: number): { host: string; por
   return { host: match?.[1] ?? target, port: match?.[2] ? Number(match[2]) : defaultPort };
 }
 
-export function createRegistryProxy(): http.Server {
-  const server = http.createServer((req, res) => {
-    const token = proxyTokenOf(req.headers["proxy-authorization"]);
-    // Plain HTTP through the proxy: an absolute URL in the request line.
-    let target: URL;
-    try {
-      target = new URL(req.url ?? "");
-    } catch {
-      res.writeHead(400).end("absolute URL required");
-      return;
+/** One plain-HTTP request through the proxy: allowed downloads are forwarded. */
+function forwardRequest(req: http.IncomingMessage, res: http.ServerResponse): void {
+  const token = proxyTokenOf(req.headers["proxy-authorization"]);
+  // Plain HTTP through the proxy: an absolute URL in the request line.
+  let target: URL;
+  try {
+    target = new URL(req.url ?? "");
+  } catch {
+    res.writeHead(400).end("absolute URL required");
+    return;
+  }
+  const port = target.port ? Number(target.port) : 80;
+  const granted = isGrantedHost(target.hostname, token);
+  if (
+    target.protocol !== "http:" ||
+    !ALLOWED_PORTS.has(port) ||
+    !(granted || isRegistryHostAllowed(target.hostname)) ||
+    !isReachableUpstreamHost(target.hostname, granted)
+  ) {
+    noteRefusal(token, target.hostname);
+    res.writeHead(403, { "content-type": "text/plain" }).end(refusal(target.hostname));
+    return;
+  }
+  const method = req.method ?? "GET";
+  if (!granted && !isRegistryRequestAllowed(method, target.hostname, target.pathname)) {
+    res
+      .writeHead(403, { "content-type": "text/plain" })
+      .end(methodRefusal(method, target.hostname));
+    req.resume();
+    return;
+  }
+  // The chat's token is for this proxy alone; the origin never sees it.
+  const headers = { ...req.headers };
+  delete headers["proxy-authorization"];
+  const upstream = http.request(
+    {
+      host: target.hostname,
+      port,
+      method: req.method,
+      path: `${target.pathname}${target.search}`,
+      headers,
+      lookup: granted ? grantedLookup : registryLookup
+    },
+    (upstreamRes) => {
+      res.writeHead(upstreamRes.statusCode ?? 502, upstreamRes.headers);
+      upstreamRes.pipe(res);
     }
-    const port = target.port ? Number(target.port) : 80;
-    const granted = isGrantedHost(target.hostname, token);
-    if (
-      target.protocol !== "http:" ||
-      !ALLOWED_PORTS.has(port) ||
-      !(granted || isRegistryHostAllowed(target.hostname)) ||
-      !isReachableUpstreamHost(target.hostname, granted)
-    ) {
-      noteRefusal(token, target.hostname);
-      res.writeHead(403, { "content-type": "text/plain" }).end(refusal(target.hostname));
-      return;
-    }
-    const method = req.method ?? "GET";
-    if (!granted && !isRegistryRequestAllowed(method, target.hostname, target.pathname)) {
-      res
-        .writeHead(403, { "content-type": "text/plain" })
-        .end(methodRefusal(method, target.hostname));
-      req.resume();
-      return;
-    }
-    // The chat's token is for this proxy alone; the origin never sees it.
-    const headers = { ...req.headers };
-    delete headers["proxy-authorization"];
-    const upstream = http.request(
-      {
-        host: target.hostname,
-        port,
-        method: req.method,
-        path: `${target.pathname}${target.search}`,
-        headers,
-        lookup: granted ? grantedLookup : registryLookup
-      },
-      (upstreamRes) => {
-        res.writeHead(upstreamRes.statusCode ?? 502, upstreamRes.headers);
-        upstreamRes.pipe(res);
-      }
-    );
-    upstream.on("socket", (socket) => boundUpstreamConnect(socket, target.hostname));
-    upstream.on("error", () => {
-      if (!res.headersSent) res.writeHead(502);
-      res.end();
-    });
-    req.pipe(upstream);
+  );
+  upstream.on("socket", (socket) => boundUpstreamConnect(socket, target.hostname));
+  upstream.on("error", () => {
+    if (!res.headersSent) res.writeHead(502);
+    res.end();
   });
+  req.pipe(upstream);
+}
 
-  server.on("connect", (req: http.IncomingMessage, client: net.Socket, head: Buffer) => {
-    const { host, port } = splitHostPort(req.url ?? "", 443);
-    const token = proxyTokenOf(req.headers["proxy-authorization"]);
-    client.on("error", () => client.destroy());
-    const granted = isGrantedHost(host, token);
-    if (
-      !ALLOWED_PORTS.has(port) ||
-      !(granted || isRegistryHostAllowed(host)) ||
-      !isReachableUpstreamHost(host, granted)
-    ) {
-      noteRefusal(token, host);
-      client.end(`HTTP/1.1 403 Forbidden\r\ncontent-type: text/plain\r\n\r\n${refusal(host)}`);
-      return;
+/** One CONNECT tunnel: an allowed host and port are piped through, anything else is a 403. */
+function openTunnel(req: http.IncomingMessage, client: net.Socket, head: Buffer): void {
+  const { host, port } = splitHostPort(req.url ?? "", 443);
+  const token = proxyTokenOf(req.headers["proxy-authorization"]);
+  client.on("error", () => client.destroy());
+  const granted = isGrantedHost(host, token);
+  if (
+    !ALLOWED_PORTS.has(port) ||
+    !(granted || isRegistryHostAllowed(host)) ||
+    !isReachableUpstreamHost(host, granted)
+  ) {
+    noteRefusal(token, host);
+    client.end(`HTTP/1.1 403 Forbidden\r\ncontent-type: text/plain\r\n\r\n${refusal(host)}`);
+    return;
+  }
+  const upstream = net.connect(
+    { port, host, lookup: granted ? grantedLookup : registryLookup },
+    () => {
+      client.write("HTTP/1.1 200 Connection Established\r\n\r\n");
+      if (head.length > 0) upstream.write(head);
+      upstream.pipe(client);
+      client.pipe(upstream);
     }
-    const upstream = net.connect(
-      { port, host, lookup: granted ? grantedLookup : registryLookup },
-      () => {
-        client.write("HTTP/1.1 200 Connection Established\r\n\r\n");
-        if (head.length > 0) upstream.write(head);
-        upstream.pipe(client);
-        client.pipe(upstream);
-      }
-    );
-    boundUpstreamConnect(upstream, host);
-    upstream.on("error", () => {
-      if (client.writable) client.end("HTTP/1.1 502 Bad Gateway\r\n\r\n");
-      client.destroy();
-    });
-    client.on("close", () => upstream.destroy());
+  );
+  boundUpstreamConnect(upstream, host);
+  upstream.on("error", () => {
+    if (client.writable) client.end("HTTP/1.1 502 Bad Gateway\r\n\r\n");
+    client.destroy();
   });
+  client.on("close", () => upstream.destroy());
+}
+
+export function createRegistryProxy(): http.Server {
+  const server = http.createServer(forwardRequest);
+  server.on("connect", openTunnel);
   server.on("clientError", (_error, socket) => socket.destroy());
   return server;
 }
