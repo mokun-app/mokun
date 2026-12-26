@@ -62,7 +62,7 @@ const stopped = (blockedBy: string) => [
   "commit latch cleared",
   "trace verification_evidence:opt_out:harness_stop",
   "output restored",
-  expect.stringMatching(/^turn_ended draft×1: /),
+  expect.stringMatching(/^turn_ended draft×1: .* \[unverified\]$/),
   `phase blocked ${blockedBy}`,
   "=> complete"
 ];

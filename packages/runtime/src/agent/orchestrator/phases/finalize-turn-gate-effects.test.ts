@@ -70,7 +70,7 @@ describe("fidelity gate effects", () => {
       "commit latch cleared",
       "trace verification_evidence:opt_out:harness_stop",
       "output restored",
-      expect.stringMatching(/^turn_ended draft×1: /),
+      expect.stringMatching(/^turn_ended draft×1: .* \[unverified\]$/),
       "phase blocked fidelity_exhausted",
       "=> complete"
     ]);
@@ -164,7 +164,7 @@ describe("Stop hook gate effects", () => {
       "commit latch cleared",
       "trace verification_evidence:opt_out:harness_stop",
       "output restored",
-      expect.stringMatching(/^turn_ended draft×1: /),
+      expect.stringMatching(/^turn_ended draft×1: .* \[unverified\]$/),
       "phase blocked stop_hook",
       "=> complete"
     ]);
