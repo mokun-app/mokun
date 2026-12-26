@@ -7,7 +7,6 @@
 
 import { stat } from "node:fs/promises";
 import path from "node:path";
-
 import { attachDualChannelTrailer } from "../../../agent/airlock/dual-channel.js";
 import { phrase, renderBasePhrase } from "../../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
@@ -21,7 +20,7 @@ import {
   formatListingEnvelope
 } from "../../tool-result/tool-result-envelope.js";
 import { withToolResultChrome } from "../../tool-result/tool-result-outcome.js";
-import { rebaseGlobsToScope, rgGlob, rgSearch, type RgGlobResult } from "../../ripgrep.js";
+import { rebaseGlobsToScope, rgSearch } from "../../ripgrep.js";
 import { buildDefinitionHints, withDefinitionHints } from "../../search-definition-hints.js";
 import { documentSource } from "../../document/citation-source.js";
 import {
@@ -50,8 +49,8 @@ import {
   noteSuppressedError,
   unknownErrorMessage
 } from "../../../utils/unknown-error.js";
-
 import { truncateWithin } from "../../../utils/text-utils.js";
+import { globTool, globBases, globNote } from "./workspace-glob-tool-handler.js";
 /** The described entry when a listing path names a file, else null (folders, missing paths). */
 async function describeListedFile(
   dirPath: string,
@@ -70,11 +69,6 @@ async function describeListedFile(
 }
 
 type DiscoveryArgs = Record<string, unknown>;
-
-/** @provenance cap Most matches a plain `pattern` call returns. */
-const PLAIN_MATCH_CAP = 500;
-/** @provenance cap Most matches read for a paged (`offset`) pattern listing. */
-const LISTING_MATCH_CAP = 5000;
 
 /** `workspace_ls`: one folder (or file), plain or with metadata / sort / filter / paging. */
 async function listTool(
@@ -148,77 +142,32 @@ async function listTool(
   );
 }
 
-/** `workspace_glob`: file paths by pattern, cut and failures reported. */
-async function globTool(
+/** The same search over Office and PDF content, with the call's globs rebased onto the scope. */
+function searchDocumentPlane(
   args: DiscoveryArgs,
   deps: WorkspaceReadToolDeps,
-  workspaceRoot: string,
-  extraRoots: string[]
-): Promise<string> {
-  const pattern = typeof args.pattern === "string" ? args.pattern : "*";
-  // `limit` alone is the match cap; only another listing option (details, sort,
-  // kind, offset, …) switches to the paged listing, where `limit` is the page size.
-  const listingQuery = parseListingArgs({ ...args, limit: undefined })
-    ? parseListingArgs(args)
-    : null;
-  // `max_matches` is the glob tool's own name for the cap, kept as an alias.
-  const requestedCap = listingQuery
-    ? args.max_matches
-    : typeof args.limit === "number"
-      ? args.limit
-      : args.max_matches;
-  const maxMatches =
-    typeof requestedCap === "number"
-      ? Math.max(
-          1,
-          Math.min(listingQuery ? LISTING_MATCH_CAP : PLAIN_MATCH_CAP, Math.floor(requestedCap))
-        )
-      : listingQuery
-        ? LISTING_MATCH_CAP
-        : 120;
-  const logicalScope = typeof args.path === "string" && args.path.trim() ? args.path : null;
-  let globRoot = deps.workingFolder || workspaceRoot;
-  if (logicalScope) {
-    try {
-      globRoot = validateSandbox(
-        workspaceRoot,
-        mapReadPath(logicalScope, deps.workingFolder, workspaceRoot),
-        extraRoots
-      );
-    } catch (error) {
-      return `Error: ${unknownErrorMessage(error)}`;
-    }
+  input: {
+    query: string;
+    searchRoot: string;
+    maxMatches: number;
+    ignoreProfile: "folder" | "code";
+    include: string[];
+    exclude: string[];
+    bases: string[];
   }
-  // ripgrep's order is arbitrary: read up to the listing cap, order by name (the
-  // order `offset` pages in), then cut, so the shown matches are the first page.
-  const globbed = await rgGlob(globRoot, pattern, LISTING_MATCH_CAP, {
-    ignoreProfile: isInsideGrant(globRoot, deps) ? "folder" : "code",
-    globBases: globBases(deps, workspaceRoot)
+) {
+  const { query, searchRoot, maxMatches, ignoreProfile, include, exclude, bases } = input;
+  const documentGlobs = (globs: string[]) => rebaseGlobsToScope(globs, searchRoot, bases);
+  return searchDocuments(searchRoot, {
+    query,
+    maxMatches,
+    ignoreProfile,
+    ...(args.regex === true ? { regex: true } : {}),
+    ...(args.case_sensitive === true ? { caseSensitive: true } : {}),
+    ...(include.length > 0 ? { include: documentGlobs(include) } : {}),
+    ...(exclude.length > 0 ? { exclude: documentGlobs(exclude) } : {}),
+    displayPath: (abs) => documentDisplayPath(abs, deps)
   });
-  const matches = listingQuery
-    ? globbed.files
-    : [...globbed.files].sort(byNameThenPath).slice(0, maxMatches);
-  if (matches.length === 0) {
-    if (globbed.incomplete) return `(search error: ${globbed.incomplete})`;
-    return logicalScope ? `(no matches)\n${globNote("pattern", [pattern])}` : "(no matches)";
-  }
-  const prefix = logicalScope ? `${logicalScope.replace(/\/$/, "")}/` : "";
-  if (listingQuery) {
-    const page = applyListingQuery(await describePaths(globRoot, matches), listingQuery);
-    return formatDetailedListingEnvelope(
-      logicalScope ?? ".",
-      page.entries.map((entry) =>
-        toListingEntry(entry, `${prefix}${entry.relPath}`, listingQuery.details !== false)
-      ),
-      {
-        totalEntries: page.total,
-        truncated: page.truncated || globbed.total > matches.length || !!globbed.incomplete,
-        ...(page.nextOffset !== undefined ? { nextOffset: page.nextOffset } : {})
-      }
-    );
-  }
-  const logical = [...new Set(matches.map((match) => `${prefix}${match.replace(/\\/g, "/")}`))];
-  return [logical.join("\n"), ...globGapNotes(globbed, matches.length)].join("\n");
 }
 
 /** `workspace_search`: text files through ripgrep, documents through the document plane. */
@@ -248,7 +197,6 @@ async function searchTool(
   const include = asStringArray(args.include, 20);
   const exclude = asStringArray(args.exclude, 20);
   const bases = globBases(deps, workspaceRoot);
-  const documentGlobs = (globs: string[]) => rebaseGlobsToScope(globs, searchRoot, bases);
   const textOutput = await rgSearch(searchRoot, query, {
     maxMatches,
     ignoreProfile,
@@ -273,15 +221,14 @@ async function searchTool(
   const documentResult =
     failure || mode === "count" || textMatches >= maxMatches
       ? null
-      : await searchDocuments(searchRoot, {
+      : await searchDocumentPlane(args, deps, {
           query,
+          searchRoot,
           maxMatches: maxMatches - textMatches,
           ignoreProfile,
-          ...(args.regex === true ? { regex: true } : {}),
-          ...(args.case_sensitive === true ? { caseSensitive: true } : {}),
-          ...(include.length > 0 ? { include: documentGlobs(include) } : {}),
-          ...(exclude.length > 0 ? { exclude: documentGlobs(exclude) } : {}),
-          displayPath: (abs) => documentDisplayPath(abs, deps)
+          include,
+          exclude,
+          bases
         });
   const documentSection = documentResult ? formatDocumentSearchSection(documentResult) : "";
   const documentsToShow = (documentResult?.hits.length ?? 0) + (documentResult?.skipped ?? 0) > 0;
@@ -337,35 +284,6 @@ export async function handleWorkspaceDiscoveryTool(
   if (name === "workspace_search") return searchTool(args, deps, workspaceRoot, extraRoots);
 
   throw new Error(`Unsupported discovery tool: ${String(name)}`);
-}
-
-/** Directories a glob may be relative to besides the scope itself. */
-function globBases(deps: WorkspaceReadToolDeps, workspaceRoot: string): string[] {
-  return [workspaceRoot, ...(deps.workingFolder ? [deps.workingFolder] : [])];
-}
-
-function globNote(label: string, globs: string[]): string {
-  return `[no match for ${label} ${globs.join(", ")} — globs are relative to path or to the workspace root]`;
-}
-
-function byNameThenPath(a: string, b: string): number {
-  return path.basename(a).localeCompare(path.basename(b)) || a.localeCompare(b);
-}
-
-/** Bracketed notes (never counted as hits) for a glob that was cut or did not finish. */
-function globGapNotes(globbed: RgGlobResult, shown: number): string[] {
-  const notes: string[] = [];
-  if (globbed.total > shown) {
-    const total = `${globbed.total}${globbed.incomplete ? "+" : ""}`;
-    const raise = shown < PLAIN_MATCH_CAP ? `raise limit (max ${PLAIN_MATCH_CAP}), or ` : "";
-    const next =
-      globbed.total > LISTING_MATCH_CAP
-        ? `narrow the pattern or path (more than ${LISTING_MATCH_CAP} files)`
-        : `${raise}page on in the same name order with offset=${shown}`;
-    notes.push(`[showing the first ${shown} of ${total} files by name — ${next}]`);
-  }
-  if (globbed.incomplete) notes.push(`[search incomplete: ${globbed.incomplete}]`);
-  return notes;
 }
 
 interface SearchResultParts {
