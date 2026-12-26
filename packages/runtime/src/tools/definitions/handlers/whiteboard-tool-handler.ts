@@ -1,6 +1,9 @@
 import type { SandboxRootSource } from "../../sandbox-roots.js";
 import { artifactsRootOf } from "../../../workspace/chat-session-layout.js";
-import { type WhiteboardChanges, type WhiteboardEditResult } from "../../../whiteboard/whiteboard-edit.js";
+import {
+  type WhiteboardChanges,
+  type WhiteboardEditResult
+} from "../../../whiteboard/whiteboard-edit.js";
 import { mergeWhiteboardSpec } from "../../../whiteboard/whiteboard-edit-merge.js";
 import { ignoredSpecKeyNotes } from "../../../whiteboard/whiteboard-input-notes.js";
 import { cutNotes, titleCuts } from "../../../whiteboard/whiteboard-field-cuts.js";
