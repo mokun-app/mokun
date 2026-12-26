@@ -125,13 +125,8 @@ async function templateWithoutSlides(original: Uint8Array): Promise<Uint8Array> 
   return new Uint8Array(pkg.toBuffer());
 }
 
-/** Read a `.potx` / `.pptx` as design-system files (`design-system/`), with what could not carry over. */
-export async function readOfficeImport(
-  file: string,
-  deps: OfficeImportDeps = {}
-): Promise<OfficeImport> {
-  const base = path.basename(file);
-  const original = new Uint8Array(readFileSync(file));
+/** The package and its layouts; refused for a macro file and for one without layouts. */
+async function openTemplate(original: Uint8Array) {
   const pkg = await OoxmlPackage.open(original);
   if (isMacroEnabled(pkg)) throw new DesignRefusalError(refuse("import_unsupported"));
   const structure = readTemplateStructure(pkg);
@@ -140,6 +135,35 @@ export async function readOfficeImport(
       refuse("import_failed", { detail: "the template has no slide layouts" })
     );
   }
+  return { pkg, structure };
+}
+
+/** Writes the rendered layout pictures under `layouts/`; returns each one's path by layout index. */
+function addLayoutPictures(
+  files: Map<string, Uint8Array>,
+  layouts: ReturnType<typeof readTemplateStructure>["layouts"],
+  rendered: ReadonlyMap<number, Uint8Array>
+): Map<number, string> {
+  const names = new SlugRegistry();
+  const pictures = new Map<number, string>();
+  for (const [index, layout] of layouts.entries()) {
+    const png = rendered.get(index);
+    if (!png) continue;
+    const picture = `layouts/${String(index + 1).padStart(2, "0")}-${names.take(layout.name, "layout")}.png`;
+    pictures.set(index, picture);
+    files.set(picture, png);
+  }
+  return pictures;
+}
+
+/** Read a `.potx` / `.pptx` as design-system files (`design-system/`), with what could not carry over. */
+export async function readOfficeImport(
+  file: string,
+  deps: OfficeImportDeps = {}
+): Promise<OfficeImport> {
+  const base = path.basename(file);
+  const original = new Uint8Array(readFileSync(file));
+  const { pkg, structure } = await openTemplate(original);
   const title = titleOf(pkg, base);
   const scheme = themeOf(pkg, structure.masters[0]?.themePart ?? null);
   const usage = readColorUsage(pkg, structure);
@@ -166,15 +190,7 @@ export async function readOfficeImport(
   const templatePath = `template/${base}`;
   const sampleSlides = slidePartsOf(pkg, 1).length > 0;
   files.set(templatePath, sampleSlides ? await templateWithoutSlides(original) : original);
-  const names = new SlugRegistry();
-  const pictures = new Map<number, string>();
-  for (const [index, layout] of structure.layouts.entries()) {
-    const png = rendered.pictures.get(index);
-    if (!png) continue;
-    const picture = `layouts/${String(index + 1).padStart(2, "0")}-${names.take(layout.name, "layout")}.png`;
-    pictures.set(index, picture);
-    files.set(picture, png);
-  }
+  const pictures = addLayoutPictures(files, structure.layouts, rendered.pictures);
   for (const asset of assets) files.set(asset.path, asset.bytes);
   for (const icon of icons.files) files.set(icon.path, icon.bytes);
   const sheets = await renderIconSheets(iconSheetInput(icons), deps.renderIconSheet);
