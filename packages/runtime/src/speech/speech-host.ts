@@ -68,6 +68,35 @@ async function whisperText(wav: Buffer): Promise<HeardUtterance> {
   return result.locale && result.locale !== "auto" ? { text, locale: result.locale } : { text };
 }
 
+function startReadAloud(
+  request: ReadAloudRequest,
+  streams: SpeechStreamRegistry,
+  synthesizer: SpeechSynthesizer
+): { streamId: string } {
+  const stream = streams.open({ sessionId: request.sessionId, kind: "read_aloud" });
+  const queue = createSpeechPlaybackQueue({
+    stream,
+    synthesizer,
+    output: request.output ?? "audio",
+    voice: () => ({ voiceId: request.voiceId, speed: request.speed }),
+    lang: () => request.lang
+  });
+  stream.signal.addEventListener("abort", () => queue.abort(), { once: true });
+  const chunker = createSpeechChunker();
+  const chunks = [...chunker.push(request.text), ...chunker.flush()];
+  chunks.forEach((chunk, ordinal) =>
+    queue.enqueue({
+      chunkId: `r.${ordinal}`,
+      text: chunk.text,
+      start: chunk.start,
+      end: chunk.end,
+      messageId: request.messageId
+    })
+  );
+  void queue.settled().then((end) => stream.end(end));
+  return { streamId: stream.id };
+}
+
 export function createSpeechHost(options: SpeechHostOptions = {}): SpeechHost {
   const synthesizer = options.synthesizer ?? createSpeechSynthesizer();
   const streams = options.streams ?? createSpeechStreamRegistry();
@@ -100,30 +129,7 @@ export function createSpeechHost(options: SpeechHostOptions = {}): SpeechHost {
   return {
     synthesizer,
     streams,
-    readAloud(request) {
-      const stream = streams.open({ sessionId: request.sessionId, kind: "read_aloud" });
-      const queue = createSpeechPlaybackQueue({
-        stream,
-        synthesizer,
-        output: request.output ?? "audio",
-        voice: () => ({ voiceId: request.voiceId, speed: request.speed }),
-        lang: () => request.lang
-      });
-      stream.signal.addEventListener("abort", () => queue.abort(), { once: true });
-      const chunker = createSpeechChunker();
-      const chunks = [...chunker.push(request.text), ...chunker.flush()];
-      chunks.forEach((chunk, ordinal) =>
-        queue.enqueue({
-          chunkId: `r.${ordinal}`,
-          text: chunk.text,
-          start: chunk.start,
-          end: chunk.end,
-          messageId: request.messageId
-        })
-      );
-      void queue.settled().then((end) => stream.end(end));
-      return { streamId: stream.id };
-    },
+    readAloud: (request) => startReadAloud(request, streams, synthesizer),
     talk: (sessionId) => talks.get(sessionId)?.session,
     startTalk(ports, startOptions) {
       stopTalk(ports.sessionId);

@@ -41,6 +41,82 @@ interface EngineSlot {
   tail: Promise<void>;
 }
 
+interface SynthesisEngines {
+  env: NodeJS.ProcessEnv;
+  engineFor(engine: SpeechEngineId, dir: string): Promise<{ sherpa: SherpaModule; tts: Tts }>;
+}
+
+async function runSynthesis(
+  engines: SynthesisEngines,
+  request: SynthesisRequest,
+  onChunk: (chunk: SpeechAudioChunk) => void,
+  signal: AbortSignal,
+  markNativeDone: (native: Promise<unknown>) => void
+): Promise<SynthesisOutcome> {
+  const route = routeSpeech(request.text, request.lang);
+  const engine = request.engine ?? route.engine;
+  const lang = request.engine === "supertonic" ? supertonicLanguage(request.lang) : route.lang;
+  const dir = resolveSpeechModelDir(engine, engines.env);
+  if (dir === null) {
+    return {
+      status: "unavailable",
+      engine,
+      reason: "models_missing",
+      detail: `speech models for ${engine} are not installed`
+    };
+  }
+  if (signal.aborted) return { status: "cancelled", engine };
+  let loaded: { sherpa: SherpaModule; tts: Tts };
+  try {
+    loaded = await engines.engineFor(engine, dir);
+  } catch (error) {
+    return {
+      status: "unavailable",
+      engine,
+      reason: "native_unavailable",
+      detail: unknownErrorMessage(error)
+    };
+  }
+  const voice = resolveSpeechVoice(engine, request.voiceId);
+  let samples = 0;
+  let sampleRate = 0;
+  const native = generate(loaded.sherpa, loaded.tts, {
+    engine,
+    text: request.text,
+    sid: voice.sid,
+    lang,
+    onChunk: (chunk) => {
+      if (signal.aborted) return false;
+      samples += chunk.samples.length;
+      sampleRate = chunk.sampleRate;
+      onChunk(chunk);
+      return true;
+    }
+  });
+  markNativeDone(native);
+  const cancelled = new Promise<"cancelled">((resolve) => {
+    signal.addEventListener("abort", () => resolve("cancelled"), { once: true });
+  });
+  try {
+    // An engine that ignores the stop request keeps running; the caller is released at once.
+    const winner = await Promise.race([native.then(() => "done" as const), cancelled]);
+    if (winner === "cancelled" || signal.aborted) return { status: "cancelled", engine };
+    return { status: "done", engine, sampleRate, samples };
+  } catch (error) {
+    if (signal.aborted) return { status: "cancelled", engine };
+    return { status: "failed", engine, message: unknownErrorMessage(error) };
+  }
+}
+
+function speechAvailability(env: NodeJS.ProcessEnv): SpeechAvailability {
+  const result = {} as SpeechAvailability;
+  for (const engine of SPEECH_ENGINE_IDS) {
+    const modelDir = resolveSpeechModelDir(engine, env);
+    result[engine] = { available: modelDir !== null, modelDir };
+  }
+  return result;
+}
+
 export function createSpeechSynthesizer(options: SpeechSynthesizerOptions = {}): SpeechSynthesizer {
   const loadNative = options.loadNative ?? loadSherpa;
   const env = options.env ?? process.env;
@@ -71,67 +147,6 @@ export function createSpeechSynthesizer(options: SpeechSynthesizerOptions = {}):
     }
   }
 
-  async function run(
-    request: SynthesisRequest,
-    onChunk: (chunk: SpeechAudioChunk) => void,
-    signal: AbortSignal,
-    markNativeDone: (native: Promise<unknown>) => void
-  ): Promise<SynthesisOutcome> {
-    const route = routeSpeech(request.text, request.lang);
-    const engine = request.engine ?? route.engine;
-    const lang = request.engine === "supertonic" ? supertonicLanguage(request.lang) : route.lang;
-    const dir = resolveSpeechModelDir(engine, env);
-    if (dir === null) {
-      return {
-        status: "unavailable",
-        engine,
-        reason: "models_missing",
-        detail: `speech models for ${engine} are not installed`
-      };
-    }
-    if (signal.aborted) return { status: "cancelled", engine };
-    let loaded: { sherpa: SherpaModule; tts: Tts };
-    try {
-      loaded = await engineFor(engine, dir);
-    } catch (error) {
-      return {
-        status: "unavailable",
-        engine,
-        reason: "native_unavailable",
-        detail: unknownErrorMessage(error)
-      };
-    }
-    const voice = resolveSpeechVoice(engine, request.voiceId);
-    let samples = 0;
-    let sampleRate = 0;
-    const native = generate(loaded.sherpa, loaded.tts, {
-      engine,
-      text: request.text,
-      sid: voice.sid,
-      lang,
-      onChunk: (chunk) => {
-        if (signal.aborted) return false;
-        samples += chunk.samples.length;
-        sampleRate = chunk.sampleRate;
-        onChunk(chunk);
-        return true;
-      }
-    });
-    markNativeDone(native);
-    const cancelled = new Promise<"cancelled">((resolve) => {
-      signal.addEventListener("abort", () => resolve("cancelled"), { once: true });
-    });
-    try {
-      // An engine that ignores the stop request keeps running; the caller is released at once.
-      const winner = await Promise.race([native.then(() => "done" as const), cancelled]);
-      if (winner === "cancelled" || signal.aborted) return { status: "cancelled", engine };
-      return { status: "done", engine, sampleRate, samples };
-    } catch (error) {
-      if (signal.aborted) return { status: "cancelled", engine };
-      return { status: "failed", engine, message: unknownErrorMessage(error) };
-    }
-  }
-
   return {
     async synthesize(request, onChunk, signal) {
       const engine = request.engine ?? routeSpeech(request.text, request.lang).engine;
@@ -145,7 +160,7 @@ export function createSpeechSynthesizer(options: SpeechSynthesizerOptions = {}):
       let nativeStarted = false;
       try {
         await previous;
-        return await run(request, onChunk, signal, (native) => {
+        return await runSynthesis({ env, engineFor }, request, onChunk, signal, (native) => {
           nativeStarted = true;
           native.then(release, release);
         });
@@ -162,14 +177,7 @@ export function createSpeechSynthesizer(options: SpeechSynthesizerOptions = {}):
         noteSuppressedError("speech-synthesizer.prewarm", error, "best-effort");
       }
     },
-    availability() {
-      const result = {} as SpeechAvailability;
-      for (const engine of SPEECH_ENGINE_IDS) {
-        const modelDir = resolveSpeechModelDir(engine, env);
-        result[engine] = { available: modelDir !== null, modelDir };
-      }
-      return result;
-    },
+    availability: () => speechAvailability(env),
     async dispose() {
       await Promise.all([...slots.values()].map((entry) => entry.tail));
       slots.clear();

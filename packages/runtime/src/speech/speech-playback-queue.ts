@@ -50,8 +50,76 @@ export interface SpeechPlaybackQueue {
   settled(): Promise<PlaybackEnd>;
 }
 
+function announceChunk(options: PlaybackQueueOptions, chunk: PlaybackChunk): void {
+  const { stream } = options;
+  const lang = options.lang();
+  const route = routeSpeech(chunk.text, lang);
+  stream.push({
+    kind: "chunk",
+    chunkId: chunk.chunkId,
+    text: chunk.text,
+    lang: route.lang === "na" ? (lang ?? route.lang) : route.lang,
+    engine: route.engine,
+    textStart: chunk.start,
+    textEnd: chunk.end,
+    ...(chunk.messageId ? { messageId: chunk.messageId } : {})
+  });
+}
+
+/** Synthesizes one chunk into audio frames; "nothing" when the run was stopped. */
+async function synthesizeChunk(
+  options: PlaybackQueueOptions,
+  chunk: PlaybackChunk,
+  signal: AbortSignal
+): Promise<"spoken" | "nothing" | Exclude<PlaybackEnd, "done">> {
+  const { stream, synthesizer } = options;
+  if (signal.aborted || stream.isClosed) return "nothing";
+  const { voiceId, speed } = options.voice();
+  const head = {
+    chunkId: chunk.chunkId,
+    format: "s16le" as const,
+    channels: 1 as const,
+    textStart: chunk.start,
+    textEnd: chunk.end,
+    ...(chunk.messageId ? { messageId: chunk.messageId } : {}),
+    ...(speed && speed !== 1 ? { rate: speed } : {})
+  };
+  const lang = options.lang();
+  let sampleRate = 0;
+  let frames = 0;
+  let trimmer: SpeechEdgeTrimmer | undefined;
+  const send = (samples: Float32Array): void => {
+    frames++;
+    if (frames === 1) traceSpeechChunk("first_frame", chunk.chunkId);
+    stream.push({ kind: "audio", sampleRate, ...head }, floatToS16le(samples));
+  };
+  traceSpeechChunk("synth_start", chunk.chunkId, { chars: chunk.text.length });
+  const outcome = await synthesizer.synthesize(
+    {
+      text: chunk.text,
+      ...(lang ? { lang } : {}),
+      ...(voiceId ? { voiceId } : {})
+    },
+    (audio) => {
+      sampleRate = audio.sampleRate;
+      trimmer ??= createSpeechEdgeTrimmer(sampleRate);
+      for (const samples of trimmer.push(audio.samples)) send(samples);
+    },
+    signal
+  );
+  traceSpeechChunk("synth_end", chunk.chunkId, { status: outcome.status, frames });
+  if (outcome.status === "unavailable") return "unavailable";
+  if (outcome.status === "failed") return "failed";
+  if (outcome.status !== "done") return "nothing";
+  if (sampleRate === 0) return "failed";
+  const tail = trimmer?.finish(endsSentence(chunk.text));
+  if (tail) send(tail);
+  stream.push({ kind: "audio", sampleRate, endOfChunk: true, ...head });
+  return "spoken";
+}
+
 export function createSpeechPlaybackQueue(options: PlaybackQueueOptions): SpeechPlaybackQueue {
-  const { stream, synthesizer, output } = options;
+  const { output } = options;
   let epoch = new AbortController();
   let tail: Promise<void> = Promise.resolve();
   let spoken = 0;
@@ -62,72 +130,16 @@ export function createSpeechPlaybackQueue(options: PlaybackQueueOptions): Speech
     options.onSkipped?.(chunk.chunkId);
   }
 
-  function announce(chunk: PlaybackChunk): void {
-    const lang = options.lang();
-    const route = routeSpeech(chunk.text, lang);
-    stream.push({
-      kind: "chunk",
-      chunkId: chunk.chunkId,
-      text: chunk.text,
-      lang: route.lang === "na" ? (lang ?? route.lang) : route.lang,
-      engine: route.engine,
-      textStart: chunk.start,
-      textEnd: chunk.end,
-      ...(chunk.messageId ? { messageId: chunk.messageId } : {})
-    });
-  }
-
   async function synthesize(chunk: PlaybackChunk, signal: AbortSignal): Promise<void> {
-    if (signal.aborted || stream.isClosed) return;
-    const { voiceId, speed } = options.voice();
-    const head = {
-      chunkId: chunk.chunkId,
-      format: "s16le" as const,
-      channels: 1 as const,
-      textStart: chunk.start,
-      textEnd: chunk.end,
-      ...(chunk.messageId ? { messageId: chunk.messageId } : {}),
-      ...(speed && speed !== 1 ? { rate: speed } : {})
-    };
-    const lang = options.lang();
-    let sampleRate = 0;
-    let frames = 0;
-    let trimmer: SpeechEdgeTrimmer | undefined;
-    const send = (samples: Float32Array): void => {
-      frames++;
-      if (frames === 1) traceSpeechChunk("first_frame", chunk.chunkId);
-      stream.push({ kind: "audio", sampleRate, ...head }, floatToS16le(samples));
-    };
-    traceSpeechChunk("synth_start", chunk.chunkId, { chars: chunk.text.length });
-    const outcome = await synthesizer.synthesize(
-      {
-        text: chunk.text,
-        ...(lang ? { lang } : {}),
-        ...(voiceId ? { voiceId } : {})
-      },
-      (audio) => {
-        sampleRate = audio.sampleRate;
-        trimmer ??= createSpeechEdgeTrimmer(sampleRate);
-        for (const samples of trimmer.push(audio.samples)) send(samples);
-      },
-      signal
-    );
-    traceSpeechChunk("synth_end", chunk.chunkId, { status: outcome.status, frames });
-    if (outcome.status === "unavailable") skip(chunk, "unavailable");
-    else if (outcome.status === "failed") skip(chunk, "failed");
-    else if (outcome.status === "done") {
-      if (sampleRate === 0) return skip(chunk, "failed");
-      const tail = trimmer?.finish(endsSentence(chunk.text));
-      if (tail) send(tail);
-      spoken++;
-      stream.push({ kind: "audio", sampleRate, endOfChunk: true, ...head });
-    }
+    const result = await synthesizeChunk(options, chunk, signal);
+    if (result === "spoken") spoken++;
+    else if (result !== "nothing") skip(chunk, result);
   }
 
   return {
     enqueue(chunk) {
       traceSpeechChunk("queued", chunk.chunkId);
-      if (output === "text") return announce(chunk);
+      if (output === "text") return announceChunk(options, chunk);
       const signal = epoch.signal;
       tail = tail
         .then(() => synthesize(chunk, signal))
