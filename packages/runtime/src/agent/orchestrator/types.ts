@@ -11,7 +11,7 @@ import type { ModelSelectionResult, ToolDescriptor } from "../sub-agent.js";
 import type { MemoryContextInjector } from "../../memory/memory-context-injector.js";
 import type { ImageAttachment, ImageBudgetPolicy } from "../../image/types.js";
 import type { PermissionPolicyEngine, RiskTier } from "../../permissions/policy-engine.js";
-import type { PermissionController } from "../permission/permission-middleware.js";
+import type { PermissionController } from "../permission/permission-ask-types.js";
 import type { PermissionAskHostContext } from "../permission/permission-ask-policy.js";
 import type { ProjectHookRunner } from "../hooks/project-hooks.js";
 import type { ReplayTraceRecorder } from "../trace/trace-recorder.js";

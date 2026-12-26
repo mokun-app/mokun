@@ -8,7 +8,8 @@ import { describe, expect, it, vi } from "vitest";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { handleGitTool } from "../../tools/definitions/handlers/git-tool-handlers.js";
 import { checkGitControl, gateGitControl } from "../../workspace/host-git.js";
-import { createPermissionMiddleware, type PermissionController } from "./permission-middleware.js";
+import { createPermissionMiddleware } from "./permission-middleware.js";
+import { type PermissionController } from "./permission-ask-types.js";
 import { askPhrases } from "./permission-owed-asks.js";
 import { renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 

@@ -15,7 +15,8 @@ import {
 } from "../sub-agent/sub-agent-per-call-guards.js";
 import { evaluateReadBoundary } from "../policy/path-boundary-policy.js";
 import { handleWorkspaceReadTool } from "../../tools/definitions/handlers/workspace-read-tool-handlers.js";
-import { createPermissionMiddleware, type PermissionController } from "./permission-middleware.js";
+import { createPermissionMiddleware } from "./permission-middleware.js";
+import { type PermissionController } from "./permission-ask-types.js";
 import {
   DEFAULT_TOOL_RISK_MAP,
   resolveToolRiskMapForWriteReview

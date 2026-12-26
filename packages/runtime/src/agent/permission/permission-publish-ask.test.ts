@@ -4,7 +4,8 @@ import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-call/tool-risk-map.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { createPermissionMiddleware, type PermissionController } from "./permission-middleware.js";
+import { createPermissionMiddleware } from "./permission-middleware.js";
+import { type PermissionController } from "./permission-ask-types.js";
 import type { McpToolFacts } from "../../mcp/mcp-tool-ownership.js";
 import {
   createSessionShellGrants,

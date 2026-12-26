@@ -108,6 +108,20 @@ async function judgedCall(
     : { ...call, function: { ...call.function, arguments: JSON.stringify(judged) } };
 }
 
+/** What an owed ask reads of a bridged tool: its declared facts and the chat's grant. */
+function mcpAskFacts(
+  toolName: string,
+  hostContext: PermissionAskHostContext | undefined,
+  sessionGrants: SessionShellGrants
+) {
+  return toolName.startsWith("mcp_")
+    ? {
+        facts: hostContext?.mcpToolFacts?.(toolName),
+        chatGranted: sessionGrants.mcpGrants().includes(toolName)
+      }
+    : undefined;
+}
+
 /**
  * Judge one call: plan mode, owed and data-flow asks, the policy verdict and
  * the path boundary. Records nothing; the caller reports the decision.
@@ -139,12 +153,7 @@ export async function assessCall(
   if (planRefusal) return { refusal: { toolCall, reason: "plan_mode", answer: planRefusal } };
 
   // Data-flow provenance and owed asks (`permission-owed-asks.ts`): the user's answer.
-  const mcp = toolName.startsWith("mcp_")
-    ? {
-        facts: hostContext?.mcpToolFacts?.(toolName),
-        chatGranted: deps.sessionGrants.mcpGrants().includes(toolName)
-      }
-    : undefined;
+  const mcp = mcpAskFacts(toolName, hostContext, deps.sessionGrants);
   const owedAsk = owedAskOf(toolName, toolCall.function.arguments, workspaceRoot, risk, mcp);
   const flowPhrase = await deps.getUntrustedFlow?.(
     toolCall,

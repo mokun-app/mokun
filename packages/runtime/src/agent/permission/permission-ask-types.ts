@@ -20,6 +20,7 @@ import type {
   ShellSafetyLevel,
   ShellSafetyVerdict
 } from "../../tools/shell/shell-safety-policy.js";
+import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 
 export type PermissionAskPrompt = {
   toolName: string;
@@ -155,3 +156,43 @@ export type PermissionAskPreflightInput = PermissionAskHostContext & {
   /** Whether the stdin target runs outside the OS sandbox; defaults to the task registry. */
   stdinTargetUnsandboxed?: (workspaceRoot: string, taskId: string) => boolean;
 };
+
+/**
+ * Controller used by the middleware to resolve "ask" decisions with the user.
+ */
+export interface PermissionController {
+  /**
+   * The controller parks one question for several calls (`context.batch`) and
+   * answers each of them with it. Without it every call asks for itself.
+   */
+  readonly parksBatches?: true;
+  ask(
+    toolCall: ProviderToolCall,
+    reason: string,
+    lifecycle: { suspend(): void; resume(): void } | undefined,
+    context: {
+      /**
+       * Folder the dialog may offer as "always allow" — set only for a write
+       * that left the workspace, which is the case the threat model wants
+       * answerable once rather than on every call.
+       */
+      rememberablePathPrefix?: string;
+      /** The sub-agent that made the call — the dialog names it. */
+      requestedBy?: { id: string; name: string };
+      /** A settings `ask` rule matched: show the dialog even where auto-approval would apply. */
+      forceDialog?: boolean;
+      /** The catalog phrase behind `reason` (path-boundary asks), for the dialog's UI language. */
+      reasonPhrase?: DisplayPhrase;
+      /**
+       * The plane's own question for this call — its text, safety verdict and
+       * the answers it offers (a sandbox widening, a chat grant). A dialog shows
+       * it as it is: re-deriving it without the chat's grants offered other answers.
+       */
+      prompt: PermissionAskPrompt;
+      /** The approval mode alone asks (accept-edits would run the call): the dialog may offer switching the chat to it. */
+      modeOnly?: true;
+      /** One question for these calls (the first is `toolCall`); `prompt` already lists them. */
+      batch?: { toolCallIds: string[] };
+    }
+  ): Promise<boolean | PermissionResolution>;
+}

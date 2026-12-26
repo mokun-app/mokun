@@ -6,7 +6,8 @@ import { APPROVAL_MODES } from "../../permissions/approval-mode.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { handleProjectKnowledgeTool } from "../../tools/definitions/handlers/project-knowledge-tool-handlers.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-call/tool-risk-map.js";
-import { createPermissionMiddleware, type PermissionController } from "./permission-middleware.js";
+import { createPermissionMiddleware } from "./permission-middleware.js";
+import { type PermissionController } from "./permission-ask-types.js";
 
 const SESSION = "3f1c2b7e-5d0a-4c1e-9a55-0b7d2e8f4a10";
 const saveCall = {

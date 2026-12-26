@@ -22,7 +22,7 @@ import type { ReasoningCapability } from "../../models/lmstudio-reasoning-capabi
 import type { CavemanLevel, ChatThinkingMode, PersonalizationSettings } from "../theme.js";
 import type { ServingContextInputs } from "../event-bridge/agent-event-bridge.js";
 import type { DocSyncController } from "../../docsync/docsync-controller.js";
-import type { PermissionController } from "../permission/permission-middleware.js";
+import type { PermissionController } from "../permission/permission-ask-types.js";
 import type { PermissionAskHostContext } from "../permission/permission-ask-policy.js";
 import type { AttachmentPort } from "../../attachments/attachment-types.js";
 import type { WorkspaceGrant } from "../../tools/sandbox-roots.js";

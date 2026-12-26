@@ -29,10 +29,8 @@ export type {
   ToolRunner
 } from "./agent/index.js";
 export type { StreamingTelemetryCallbacks } from "./provider/openai-compatible-gateway.js";
-export {
-  createPermissionMiddleware,
-  type PermissionController
-} from "./agent/permission/permission-middleware.js";
+export { createPermissionMiddleware } from "./agent/permission/permission-middleware.js";
+export { type PermissionController } from "./agent/permission/permission-ask-types.js";
 export {
   createSessionShellGrants,
   type SessionShellGrants,

@@ -7,7 +7,8 @@ import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-call/tool-risk-map.js";
 import { executeToolCallsWithScheduler } from "../turn/tool-call/tool-executor.js";
 import { runWithToolBatch } from "./permission-batch-ask.js";
-import { createPermissionMiddleware, type PermissionController } from "./permission-middleware.js";
+import { createPermissionMiddleware } from "./permission-middleware.js";
+import { type PermissionController } from "./permission-ask-types.js";
 
 type AskArgs = Parameters<PermissionController["ask"]>;
 
