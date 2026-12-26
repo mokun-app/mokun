@@ -4,7 +4,6 @@
  */
 
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
-import { toolCallWritesFiles } from "../../../tools/tool-effects.js";
 import { reusedLinePhrase } from "../../provenance/data-flow-ask.js";
 import {
   assessEgressAction,
@@ -18,7 +17,6 @@ import {
   writeUntrustedInstructionBlock,
   type HighRiskAssessment
 } from "../../provenance/high-risk-action-guard.js";
-import { extractToolFieldSinkWrites } from "../../provenance/persistent-instruction-sinks.js";
 import { provenanceEmbeddingProvider } from "../../provenance/provenance-embedding-provider.js";
 import {
   assessShellHighRiskAction,
@@ -40,7 +38,6 @@ import type {
   ProvenanceDecision,
   ProvenanceNearMiss
 } from "./per-call-guard-types.js";
-import { perCallTargetPath } from "./per-call-target-path.js";
 
 const UNTRUSTED_ACTION_GUARD = "untrusted_content_in_high_risk_action";
 
@@ -189,19 +186,6 @@ const fileUpload: PerCallGuard = {
   }
 };
 
-/** Whether the write-reuse check reads this call in this loop. */
-function judgesWriteReuse(call: ProviderToolCall, facts: PerCallGuardFacts): boolean {
-  if (facts.rules.writeReuseScope === "every_call") return true;
-  if (facts.hasPermissionChannel && !facts.rules.recordsProvenance) return false;
-  // Text a call persists for later chats (memory, instructions, skills) is checked
-  // like a file write, whether or not the call names a path.
-  const writesNamedPath = Boolean(
-    perCallTargetPath(call, facts.rules) &&
-    toolCallWritesFiles(call.function.name, call.function.arguments)
-  );
-  return writesNamedPath || extractToolFieldSinkWrites(call).length > 0;
-}
-
 function writeReuseFinding(
   risky: WriteRiskAssessment[],
   hasPermissionChannel: boolean
@@ -241,7 +225,9 @@ const writeReuse: PerCallGuard = {
   id: "write_reuse",
   async evaluate(call, facts) {
     const provenance = facts.provenance;
-    if (!provenance || !judgesWriteReuse(call, facts)) return undefined;
+    // With a permission channel the middleware decides (`getUntrustedFlow`).
+    const dialogDecides = facts.hasPermissionChannel && !facts.rules.recordsProvenance;
+    if (!provenance || dialogDecides) return undefined;
     const { ledger, trustedMessages } = provenance;
     const semanticOverlapFor = await buildPersistentWriteOverlap(
       provenance.embeddingProvider ?? provenanceEmbeddingProvider(),

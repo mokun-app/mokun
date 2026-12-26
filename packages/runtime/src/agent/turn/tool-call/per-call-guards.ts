@@ -151,7 +151,7 @@ const createOverExisting: PerCallGuard = {
     if (!facts.checksCreateOverExisting || call.function.name !== "workspace_create") {
       return undefined;
     }
-    const target = perCallTargetPath(call, facts.rules);
+    const target = perCallTargetPath(call);
     if (!target) return undefined;
     const relativePath = toWorkspaceRelativePath(target, facts.workspaceRoot);
     const refusal = await createOverExistingRefusal({

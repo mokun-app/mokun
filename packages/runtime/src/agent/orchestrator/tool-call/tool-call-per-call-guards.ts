@@ -131,7 +131,7 @@ async function applyFinding(
 /** Project-map layout check of a full-file rewrite; only ever adds a steer note. */
 function steerOnProjectMapWrite(batch: PerCallBatch, tc: ProviderToolCall): void {
   const { loopCtx, workspaceRoot, sink } = batch.state.options;
-  const p = perCallTargetPath(tc, batch.facts.rules);
+  const p = perCallTargetPath(tc);
   if (!(
     loopCtx.bootstrapRecord.projectMapEnabled &&
     p &&

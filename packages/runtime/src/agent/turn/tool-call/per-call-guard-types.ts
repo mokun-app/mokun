@@ -25,28 +25,17 @@ export interface PerCallLoopRules {
    * reuse check runs even when the permission dialog is the one that decides.
    */
   readonly recordsProvenance: boolean;
-  /** Which calls the write-reuse check reads. */
-  readonly writeReuseScope: "every_call" | "path_writes_and_field_sinks";
-  /**
-   * The single path a call is judged by: its first declared write subject when
-   * it writes files, or only its `path` argument.
-   */
-  readonly targetPathFrom: "write_subjects" | "path_argument";
   /** The loop has no separate step for writes onto renderer-owned files. */
   readonly checksRendererOwnedWrites: boolean;
 }
 
 export const PARENT_LOOP_RULES: PerCallLoopRules = {
   recordsProvenance: true,
-  writeReuseScope: "every_call",
-  targetPathFrom: "write_subjects",
   checksRendererOwnedWrites: false
 };
 
 export const SUB_AGENT_LOOP_RULES: PerCallLoopRules = {
   recordsProvenance: false,
-  writeReuseScope: "path_writes_and_field_sinks",
-  targetPathFrom: "path_argument",
   checksRendererOwnedWrites: true
 };
 

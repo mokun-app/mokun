@@ -3,11 +3,13 @@ import { describe, expect, it } from "vitest";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { PER_CALL_GUARDS } from "../turn/tool-call/per-call-guards.js";
 import {
+  guardCall,
   guardWorkspace,
   SHARED_GUARD_CASES,
   SHARED_PRECEDENCE_CASES,
   SUB_AGENT_GUARD_CASES,
   SUB_AGENT_PRECEDENCE_CASES,
+  UNTRUSTED_RULE,
   untrustedLedger,
   type GuardScenario
 } from "../turn/tool-call/per-call-guard-test-support.js";
@@ -55,4 +57,21 @@ describe("sub-agent loop, every entry of the per-call guard list", () => {
       });
     }
   );
+});
+
+describe("sub-agent writes without a path argument", () => {
+  const editOf = (file: string, text: string) =>
+    guardCall("workspace_edit_anchored", { files: [{ path: file, edits: [{ text }] }] });
+
+  it("refuses untrusted text written into a standing instruction file", async () => {
+    expect(await guard(editOf("AGENTS.md", UNTRUSTED_RULE), {})).toMatchObject({
+      blocked: true,
+      message: expect.stringContaining("This write would copy externally sourced instructions")
+    });
+  });
+
+  it("lets an ordinary summary be written to an ordinary file", async () => {
+    const summary = "The team met and agreed on the next steps.";
+    expect(await guard(editOf("notes/summary.md", summary), {})).toEqual({ blocked: false });
+  });
 });
