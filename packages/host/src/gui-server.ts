@@ -1,19 +1,10 @@
-import os from "node:os";
-import path from "node:path";
-import { getGlobalConfigDirFromEnv } from "@mokun/core";
 import {
   MediaService,
-  ModelSelectionStore,
-  configureConfigDirStores,
   disposeRuntimeProcessResources,
   unknownErrorMessage,
-  noteSuppressedError,
-  pruneStaleCompileCaches,
-  recoverInterruptedRestore
+  noteSuppressedError
 } from "@mokun/runtime";
-import { focusedProject, ProjectContexts } from "@mokun/runtime";
-import { runStartupMigrations } from "@mokun/runtime";
-import { ensureChatProjectIndex } from "@mokun/runtime";
+import { ProjectContexts } from "@mokun/runtime";
 import { createAttachmentRegistry } from "./gui/attachment-wiring.js";
 import { deleteLockfile } from "@mokun/runtime";
 import {
@@ -27,15 +18,10 @@ import { startAgentAutomation } from "@mokun/runtime";
 import {
   createSpeechHost,
   IpcServer,
-  loadMcpAllowedTools,
   protectSandboxLoopbackPort,
   startEventLoopLagMonitor
 } from "@mokun/runtime";
-import {
-  createEmptyGuiRuntimeContext,
-  type GuiRuntimeContext,
-  type IpcPort
-} from "./gui/gui-runtime-context.js";
+import { createEmptyGuiRuntimeContext, type GuiRuntimeContext } from "./gui/gui-runtime-context.js";
 import { bootstrapProviderAndSettings } from "./gui/provider-bootstrap.js";
 import { bootstrapMemory } from "./gui/memory-bootstrap.js";
 import { wireSharedAgentServices } from "./gui/wire-agent-controller.js";
@@ -49,18 +35,13 @@ import { sweepOrphanedIncognitoChats } from "./gui/incognito-session-wiring.js";
 import { processIsAlive } from "@mokun/runtime";
 import { setupSessionStorage } from "./gui/session-storage-wiring.js";
 import { openPhoneListener } from "./gui/phone-listener.js";
-import {
-  installCodeActivityFeed,
-  startCodeActivityPublisher
-} from "./gui/code-session-activity.js";
+import { startCodeActivityPublisher } from "./gui/code-session-activity.js";
 import { createSettingsUpdater } from "./gui/settings-apply.js";
 import { buildIpcServerDeps } from "./gui/build-ipc-server-deps.js";
 import {
   acquireRuntimeLease,
   announceReady,
-  beginBootLog,
-  cleanupOnParentDeathOrSignal,
-  resolveRuntimeIdentity
+  cleanupOnParentDeathOrSignal
 } from "./gui/boot-log.js";
 import { startCodegraphForWorkspace } from "./gui/codegraph-manager.js";
 import {
@@ -71,8 +52,7 @@ import {
   wireWorkspaceSummaryState
 } from "./gui/runtime-boot-wiring.js";
 import { createServingProbeCaches, wireModelCatalog } from "./gui/model-catalog-wiring.js";
-import { modelEndpoints } from "./gui/model-endpoints.js";
-import { runSessionsOf } from "./gui/run-sessions.js";
+import { identifyRuntime, loadConfigDirState, prepareConfigDir } from "./gui/boot-identity.js";
 
 // ── Server entry point ────────────────────────────────────────────────────────
 
@@ -100,31 +80,27 @@ export interface RuntimeBoot {
   stopKnowledgeFreshnessSync: () => void;
 }
 
-/** IPC stand-in for a runtime without clients (`mokun exec`): broadcasts go nowhere. */
-const HEADLESS_IPC: IpcPort = {
-  broadcastState: () => {},
-  scheduleStateBroadcast: () => {},
-  broadcastError: () => {},
-  broadcastSessionListUpdated: () => {},
-  refocusSession: () => {},
-  getAuthToken: () => "",
-  stop: () => {}
-};
-
 /**
- * Before any store opens: undo a restore a crash cut short, so a database is
- * never opened half swapped. A failed rollback leaves its journal for the next
- * start and must not stop the app. The bytecode caches of Node builds the app
- * does not ship are cleared in the background.
+ * The session host and the services a chat scope is built from, up to the
+ * workspace summary. `ctx.sessionId`, `ctx.store`, … become read-only views of
+ * the focused scope.
  */
-async function prepareConfigDir(configDir: string): Promise<void> {
-  try {
-    await recoverInterruptedRestore(configDir);
-  } catch (error) {
-    noteSuppressedError("gui-server.recoverInterruptedRestore", error, "best-effort");
-  }
-  configureConfigDirStores(configDir);
-  void pruneStaleCompileCaches(configDir);
+function createSessionServices(ctx: GuiRuntimeContext, defaultModel: string): void {
+  // Every live conversation is a scope of the host. The boot session is opened
+  // once the shared services exist.
+  installFocusedSessionView(ctx, new SessionHost(ctx));
+  ctx.unsavedSessions = new UnsavedSessionStash();
+  ctx.pendingWorktreeBySession = new Map();
+
+  ctx.mediaService = new MediaService(ctx.configDir, ctx.workspaceRoot);
+  ctx.attachments = createAttachmentRegistry(ctx);
+  ctx.speech = createSpeechHost();
+
+  wireWebSearch(ctx);
+
+  wireWorkspaceSummaryState(ctx, defaultModel);
+  ctx.memoryService = undefined;
+  ctx.memoryInjector = undefined;
 }
 
 /**
@@ -138,54 +114,13 @@ export async function bootRuntime(
   mode: { headless?: boolean; dangerouslySkipSandbox?: boolean } = {}
 ): Promise<RuntimeBoot> {
   const ctx: GuiRuntimeContext = createEmptyGuiRuntimeContext();
-  if (mode.headless) {
-    ctx.ipcServer = HEADLESS_IPC;
-    // Run-level policy, read by every sandbox re-apply (`shell-sandbox-wiring.ts`).
-    ctx.headlessRun = { dangerouslySkipSandbox: mode.dangerouslySkipSandbox === true };
-  }
-
-  ctx.workspaceRoot = opts.workspace ?? process.cwd();
-  const requestedPort = opts.port ?? 0;
-  ctx.guiMode = process.env.MOKUN_GUI_MODE === "chat" ? "chat" : "code";
-  ctx.isChatMode = ctx.guiMode === "chat";
-  ctx.bootStartedAt = beginBootLog(ctx.guiMode, mode.headless === true);
-  console.error(`[gui-server] boot started workspace=${ctx.workspaceRoot} mode=${ctx.guiMode}`);
-
-  ({ workspaceHash: ctx.workspaceHash, buildHash: ctx.buildHash } = resolveRuntimeIdentity(
-    ctx.workspaceRoot,
-    !mode.headless
-  ));
-
-  ctx.configDir = getGlobalConfigDirFromEnv({ homeDir: os.homedir() });
-
-  ctx.modelEndpoints = modelEndpoints;
-  ctx.runSessions = runSessionsOf(ctx);
-  ctx.changeSettings = (change) => createSettingsUpdater(ctx).changeSettings(change);
-  ctx.focusedProjectRoot = () => focusedProject(ctx).root;
+  const { requestedPort } = identifyRuntime(ctx, opts, mode);
 
   // Learned token calibration and deadlines, and the accepted git control
   // fingerprint (the user's consent), all resume after a restart.
   await prepareConfigDir(ctx.configDir);
 
-  installCodeActivityFeed(ctx);
-
-  // One-time idempotent migrations; each sweep logs its own failure and retries next boot.
-  runStartupMigrations({ configDir: ctx.configDir });
-
-  // The shared chat space entry must exist before any client lists projects.
-  try {
-    ensureChatProjectIndex(ctx.configDir);
-  } catch (e) {
-    console.error("[gui-server] Chat project index check failed (non-fatal):", e);
-  }
-
-  ctx.selectionStore = new ModelSelectionStore(
-    path.join(ctx.configDir, "model-selection.json"),
-    process.env.MOKUN_DEFAULT_MODEL ?? ""
-  );
-
-  ctx.mcpAllowedTools = loadMcpAllowedTools(ctx.configDir);
-  const currentSelection = await ctx.selectionStore.load();
+  const currentSelection = await loadConfigDirState(ctx);
 
   installCrashGuards();
 
@@ -199,23 +134,7 @@ export async function bootRuntime(
   // (usage ledger, trace recorder) and IPC deps capture it at wire time.
   setupSessionStorage(ctx);
 
-  // ── Sessions ──────────────────────────────────────────────────────────
-  // Every live conversation is a scope of the host; `ctx.sessionId`,
-  // `ctx.store`, … become read-only views of the focused one. The boot
-  // session is opened once the shared services below exist.
-  installFocusedSessionView(ctx, new SessionHost(ctx));
-  ctx.unsavedSessions = new UnsavedSessionStash();
-  ctx.pendingWorktreeBySession = new Map();
-
-  ctx.mediaService = new MediaService(ctx.configDir, ctx.workspaceRoot);
-  ctx.attachments = createAttachmentRegistry(ctx);
-  ctx.speech = createSpeechHost();
-
-  wireWebSearch(ctx);
-
-  wireWorkspaceSummaryState(ctx, currentSelection.defaultModel);
-  ctx.memoryService = undefined;
-  ctx.memoryInjector = undefined;
+  createSessionServices(ctx, currentSelection.defaultModel);
 
   createServingProbeCaches(ctx);
   wireWorkspaceSummaryRefresh(ctx);
@@ -266,35 +185,18 @@ function acquireLease(
   return stopHeartbeat;
 }
 
-export async function runGuiServer(opts: GuiServerOptions = {}): Promise<void> {
-  // Before boot: store opens and restores are among the stalls it attributes.
-  const stopEventLoopLagMonitor = startEventLoopLagMonitor();
-  const { ctx, requestedPort, startProviderProbes, stopKnowledgeFreshnessSync } =
-    await bootRuntime(opts);
-  openBootSession(ctx);
-  if (ctx.availableModels.length === 0) {
-    ctx.availableModels = [ctx.store.getState().activeModel].filter((id) => id.length > 0);
-  }
-
-  const settingsUpdater = createSettingsUpdater(ctx);
-
-  const ipcServer = new IpcServer(
-    buildIpcServerDeps(ctx, { startProviderProbes, settingsUpdater }),
-    requestedPort
-  );
-  ctx.ipcServer = ipcServer;
-  // Focus is not a run: the wire follows the focused store, other chats keep going.
-  ctx.sessionHost.onFocusChange(() => ipcServer.refocusSession());
-
-  // ── Error reporting helper ──────────────────────────────────────────
-  // Categories stay free-form strings owned by call sites (provider, mcp, …);
-  // normalize unknown → message through the shared helper.
+/** Categories stay free-form strings owned by call sites (provider, mcp, …). */
+function wireErrorReporting(ctx: GuiRuntimeContext, ipcServer: IpcServer): void {
+  // Normalize unknown → message through the shared helper.
   ctx.reportError = (category: string, err: unknown): void => {
     const message = unknownErrorMessage(err);
     console.error(`[gui-server] [${category}] ${message}`);
     ipcServer.broadcastError(category, message);
   };
+}
 
+/** Bind the IPC server and fence its port off from sandboxed shells. */
+async function listenOnLoopback(ipcServer: IpcServer): Promise<number> {
   // A port that cannot be bound is fatal and says why: the half-booted host
   // would otherwise sit on its timers and watchers with no server.
   const actualPort = await ipcServer
@@ -304,30 +206,36 @@ export async function runGuiServer(opts: GuiServerOptions = {}): Promise<void> {
     );
   // The runtime's own IPC port is never reachable from a sandboxed shell.
   protectSandboxLoopbackPort(actualPort);
+  return actualPort;
+}
 
-  setupCrossProcessSessionWatch(ctx, ctx.sessionsDir);
+/** What a GUI server started on top of its booted runtime and has to stop again. */
+interface GuiServerParts {
+  stopKnowledgeFreshnessSync: () => void;
+  stopParentWatchdog: () => void;
+  stopEventLoopLagMonitor: () => void;
+  stopLeaseHeartbeat: () => void;
+  stopCodegraphSync: (() => void) | null;
+  stopAgentAutomation: () => void;
+  ipcServer: IpcServer;
+  phoneListener: Awaited<ReturnType<typeof openPhoneListener>>;
+}
 
-  // The chat runtime and a code runtime also open the phone's listener; its port and token ride the lease.
-  const phoneListener = await openPhoneListener(ctx, ipcServer, startProviderProbes);
-  const stopLeaseHeartbeat = acquireLease(ctx, ipcServer, actualPort, phoneListener);
-
-  // `console.log` in runtime/src is reserved for the hardening CLIs that run
-  // standalone — never for code reachable from `gui run`.
-  announceReady(actualPort, ipcServer.getAuthToken(), ctx.buildHash);
-  console.error(`[gui-server] ready port=${actualPort} boot_ms=${Date.now() - ctx.bootStartedAt}`);
-
-  // ── CodeGraph: auto-init + live sync ──────────────────────────────────
-  // Keep this to code workspaces. Chat projects can attach large read-only
-  // roots; eagerly indexing and watching each one on startup makes opening chats
-  // CPU-heavy and delays the first render.
-  const stopCodegraphSync = ctx.isChatMode ? null : startCodegraphForWorkspace(ctx.workspaceRoot);
-
-  // Schedules and folder triggers of agents: chat runtime only, one per config dir.
-  const stopAgentAutomation = startAgentAutomation(ctx);
-  registerHardShutdownHook(stopAgentAutomation);
-
-  let stopParentWatchdog: () => void = () => {};
-
+/** The one graceful shutdown: every run, watcher and pool, then exit; later calls do nothing. */
+function createGracefulCleanup(
+  ctx: GuiRuntimeContext,
+  parts: GuiServerParts
+): (exitCode?: number) => Promise<void> {
+  const {
+    stopKnowledgeFreshnessSync,
+    stopParentWatchdog,
+    stopEventLoopLagMonitor,
+    stopLeaseHeartbeat,
+    stopCodegraphSync,
+    stopAgentAutomation,
+    ipcServer,
+    phoneListener
+  } = parts;
   let cleaningUp = false;
   const cleanup = async (exitCode = 0) => {
     if (cleaningUp) return;
@@ -366,6 +274,65 @@ export async function runGuiServer(opts: GuiServerOptions = {}): Promise<void> {
       ]
     ]);
   };
+  return cleanup;
+}
+
+export async function runGuiServer(opts: GuiServerOptions = {}): Promise<void> {
+  // Before boot: store opens and restores are among the stalls it attributes.
+  const stopEventLoopLagMonitor = startEventLoopLagMonitor();
+  const { ctx, requestedPort, startProviderProbes, stopKnowledgeFreshnessSync } =
+    await bootRuntime(opts);
+  openBootSession(ctx);
+  if (ctx.availableModels.length === 0) {
+    ctx.availableModels = [ctx.store.getState().activeModel].filter((id) => id.length > 0);
+  }
+
+  const settingsUpdater = createSettingsUpdater(ctx);
+
+  const ipcServer = new IpcServer(
+    buildIpcServerDeps(ctx, { startProviderProbes, settingsUpdater }),
+    requestedPort
+  );
+  ctx.ipcServer = ipcServer;
+  // Focus is not a run: the wire follows the focused store, other chats keep going.
+  ctx.sessionHost.onFocusChange(() => ipcServer.refocusSession());
+
+  wireErrorReporting(ctx, ipcServer);
+
+  const actualPort = await listenOnLoopback(ipcServer);
+
+  setupCrossProcessSessionWatch(ctx, ctx.sessionsDir);
+
+  // The chat runtime and a code runtime also open the phone's listener; its port and token ride the lease.
+  const phoneListener = await openPhoneListener(ctx, ipcServer, startProviderProbes);
+  const stopLeaseHeartbeat = acquireLease(ctx, ipcServer, actualPort, phoneListener);
+
+  // `console.log` in runtime/src is reserved for the hardening CLIs that run
+  // standalone — never for code reachable from `gui run`.
+  announceReady(actualPort, ipcServer.getAuthToken(), ctx.buildHash);
+  console.error(`[gui-server] ready port=${actualPort} boot_ms=${Date.now() - ctx.bootStartedAt}`);
+
+  // ── CodeGraph: auto-init + live sync ──────────────────────────────────
+  // Keep this to code workspaces. Chat projects can attach large read-only
+  // roots; eagerly indexing and watching each one on startup makes opening chats
+  // CPU-heavy and delays the first render.
+  const stopCodegraphSync = ctx.isChatMode ? null : startCodegraphForWorkspace(ctx.workspaceRoot);
+
+  // Schedules and folder triggers of agents: chat runtime only, one per config dir.
+  const stopAgentAutomation = startAgentAutomation(ctx);
+  registerHardShutdownHook(stopAgentAutomation);
+
+  let stopParentWatchdog: () => void = () => {};
+  const cleanup = createGracefulCleanup(ctx, {
+    stopKnowledgeFreshnessSync,
+    stopParentWatchdog: () => stopParentWatchdog(),
+    stopEventLoopLagMonitor,
+    stopLeaseHeartbeat,
+    stopCodegraphSync,
+    stopAgentAutomation,
+    ipcServer,
+    phoneListener
+  });
 
   // ── Parent-death watchdog ─────────────────────────────────────────────
   // If the Swift app is killed abruptly (Xcode Stop = SIGKILL, Force-Quit, a
