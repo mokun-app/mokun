@@ -3,20 +3,12 @@
  * exports. Deterministic in every host (no DOM snapshot, no tainted canvas).
  */
 
-import { frameChrome, paperFace, type WhiteboardAlign } from "../whiteboard/whiteboard-design.js";
+import { frameChrome, paperFace } from "../whiteboard/whiteboard-design.js";
 import { connectorLabelPoint, connectorLayout } from "../whiteboard/whiteboard-connector-route.js";
 import { boardBounds } from "../whiteboard/whiteboard-bounds.js";
 import type { Rect } from "../whiteboard/whiteboard-geometry.js";
-import {
-  listItems,
-  markRuns,
-  paperTextAlign,
-  textElementStyle,
-  type MarkRun,
-  type WhiteboardTextMark
-} from "../whiteboard/whiteboard-render-elements.js";
+import { paperTextAlign, textElementStyle } from "../whiteboard/whiteboard-render-elements.js";
 import { shapePath, shapeTextBox } from "../whiteboard/whiteboard-shapes.js";
-import { fitUnits, lineBreakUnits } from "../utils/text-segmentation.js";
 import {
   boardOwner,
   ownedElements,
@@ -27,10 +19,10 @@ import {
   WHITEBOARD_DEFAULT_TEXT_COLOR,
   type WhiteboardElement,
   type WhiteboardFrame,
-  type WhiteboardSpec,
-  type WhiteboardText
+  type WhiteboardSpec
 } from "../whiteboard/whiteboard-spec-types.js";
 import { drawBlock, drawPage, roundRect } from "./raster-blocks.js";
+import { drawText } from "./raster-text.js";
 
 type G = CanvasRenderingContext2D;
 
@@ -74,171 +66,6 @@ function frameFill(spec: WhiteboardSpec, frame: WhiteboardFrame): string {
   return "#ffffff";
 }
 
-export interface TextStyle {
-  size: number;
-  color: string;
-  family: string;
-  lineHeight: number;
-  /** Letter spacing in em (the renderer's `tracking`). */
-  tracking?: number;
-  align: WhiteboardAlign;
-  /** Center the block vertically in its rect (paper text). */
-  center?: boolean;
-}
-
-/** A measured piece of one laid-out line, drawn with its own font. */
-export interface TextPiece {
-  text: string;
-  marks: Set<WhiteboardTextMark["mark"]>;
-  font: string;
-  width: number;
-}
-
-export interface TextLine {
-  pieces: TextPiece[];
-  width: number;
-}
-
-type Measure = Pick<G, "font" | "measureText">;
-
-function runFont(marks: Set<string>, style: TextStyle): string {
-  return `${marks.has("italic") ? "italic " : ""}${marks.has("bold") ? "700" : "400"} ${style.size}px ${style.family}`;
-}
-
-/** Paragraphs of styled runs, in the renderer's reading of the content (lists get their marker). */
-function paragraphs(content: string | WhiteboardText): MarkRun[][] {
-  if (typeof content === "string") return content.split("\n").map((text) => [{ text, marks: [] }]);
-  if (content.list === "bullet" || content.list === "number") {
-    const numbered = content.list === "number";
-    return listItems(content).map((item, index) => [
-      { text: numbered ? `${index + 1}.  ` : "•  ", marks: [] },
-      ...markRuns(item)
-    ]);
-  }
-  const out: MarkRun[][] = [[]];
-  for (const run of markRuns(content)) {
-    run.text.split("\n").forEach((text, index) => {
-      if (index > 0) out.push([]);
-      if (text) out[out.length - 1]!.push({ text, marks: run.marks });
-    });
-  }
-  return out;
-}
-
-function trimLineEnd(line: TextLine, g: Measure): void {
-  while (line.pieces.length > 0) {
-    const last = line.pieces[line.pieces.length - 1]!;
-    const text = last.text.trimEnd();
-    if (text === last.text) return;
-    line.width -= last.width;
-    if (!text) {
-      line.pieces.pop();
-      continue;
-    }
-    g.font = last.font;
-    last.text = text;
-    last.width = g.measureText(text).width;
-    line.width += last.width;
-    return;
-  }
-}
-
-/** Wrap styled runs at the break opportunities of any script into lines of at most `width`, measuring every piece in its own font. */
-export function layoutText(
-  g: Measure,
-  content: string | WhiteboardText,
-  width: number,
-  style: TextStyle
-): TextLine[] {
-  const lines: TextLine[] = [];
-  for (const paragraph of paragraphs(content)) {
-    let line: TextLine = { pieces: [], width: 0 };
-    for (const run of paragraph) {
-      const marks = new Set(run.marks.map((mark) => mark.mark));
-      const font = runFont(marks, style);
-      g.font = font;
-      const units = fitUnits(lineBreakUnits(run.text), width, (text) => g.measureText(text).width);
-      for (const word of units) {
-        if (!word) continue;
-        const wordWidth = g.measureText(word).width;
-        const hasInk = line.pieces.some((piece) => piece.text.trim());
-        if (line.width + wordWidth > width && hasInk) {
-          trimLineEnd(line, g);
-          lines.push(line);
-          line = { pieces: [], width: 0 };
-          g.font = font;
-          const rest = word.trimStart();
-          if (!rest) continue;
-          const restWidth = rest === word ? wordWidth : g.measureText(rest).width;
-          line.pieces.push({ text: rest, marks, font, width: restWidth });
-          line.width = restWidth;
-          continue;
-        }
-        const last = line.pieces[line.pieces.length - 1];
-        if (last && last.font === font && sameMarks(last.marks, marks)) {
-          last.text += word;
-          last.width += wordWidth;
-        } else {
-          line.pieces.push({ text: word, marks, font, width: wordWidth });
-        }
-        line.width += wordWidth;
-      }
-    }
-    lines.push(line);
-  }
-  return lines;
-}
-
-function sameMarks(a: Set<string>, b: Set<string>): boolean {
-  return a.size === b.size && [...a].every((mark) => b.has(mark));
-}
-
-/** Canvas letter spacing where the engine supports it (Chromium, Safari 18+). */
-function setTracking(g: G, style: TextStyle): void {
-  if ("letterSpacing" in g) g.letterSpacing = `${(style.tracking ?? 0) * style.size}px`;
-}
-
-export function drawText(
-  g: G,
-  content: string | WhiteboardText,
-  rect: Rect,
-  style: TextStyle
-): void {
-  g.save();
-  setTracking(g, style);
-  g.fillStyle = style.color;
-  g.textBaseline = "top";
-  g.textAlign = "left";
-  const wrapped = layoutText(g, content, rect.width, style);
-  const step = style.size * style.lineHeight;
-  const total = wrapped.length * step;
-  let y = style.center ? rect.y + Math.max(0, (rect.height - total) / 2) : rect.y;
-  g.beginPath();
-  g.rect(rect.x - 2, rect.y - 2, rect.width + 4, rect.height + 4);
-  g.clip();
-  const rule = Math.max(1, style.size / 14);
-  for (const line of wrapped) {
-    let x =
-      style.align === "center"
-        ? rect.x + (rect.width - line.width) / 2
-        : style.align === "right"
-          ? rect.x + rect.width - line.width
-          : rect.x;
-    const top = y + (step - style.size) / 2;
-    for (const piece of line.pieces) {
-      g.font = piece.font;
-      g.fillText(piece.text, x, top);
-      // Links inherit the text color and are underlined, as on the page.
-      if (piece.marks.has("underline") || piece.marks.has("link"))
-        g.fillRect(x, top + style.size * 1.05, piece.width, rule);
-      if (piece.marks.has("strike")) g.fillRect(x, top + style.size * 0.55, piece.width, rule);
-      x += piece.width;
-    }
-    y += step;
-  }
-  g.restore();
-}
-
 /** `owner` places the element; `frame` (undefined for a free item) supplies its type face. */
 function drawElement(
   g: G,
@@ -266,6 +93,90 @@ function drawElement(
   g.restore();
 }
 
+function drawSticky(
+  g: G,
+  element: Extract<WhiteboardElement, { kind: "sticky" }>,
+  rect: Rect
+): void {
+  g.save();
+  g.shadowColor = "rgba(40,24,12,.28)";
+  g.shadowBlur = 14;
+  g.shadowOffsetY = 5;
+  g.fillStyle = element.color;
+  roundRect(g, rect.x, rect.y, rect.width, rect.height, 6);
+  g.fill();
+  g.restore();
+  drawText(
+    g,
+    element.content,
+    { x: rect.x + 16, y: rect.y + 16, width: rect.width - 32, height: rect.height - 32 },
+    {
+      size: element.fontSize,
+      color: "#2b2622",
+      family: paperFace(element.font, element.fontSize),
+      lineHeight: 1.35,
+      align: paperTextAlign(element.align),
+      center: true
+    }
+  );
+}
+
+function drawShape(
+  g: G,
+  spec: WhiteboardSpec,
+  element: Extract<WhiteboardElement, { kind: "shape" }>,
+  rect: Rect
+): void {
+  g.save();
+  if (element.shape === "line") {
+    g.strokeStyle = element.stroke;
+    g.lineWidth = element.strokeWidth;
+    g.lineCap = "round";
+    g.beginPath();
+    if (rect.width >= rect.height) {
+      g.moveTo(rect.x, rect.y + rect.height / 2);
+      g.lineTo(rect.x + rect.width, rect.y + rect.height / 2);
+    } else {
+      g.moveTo(rect.x + rect.width / 2, rect.y);
+      g.lineTo(rect.x + rect.width / 2, rect.y + rect.height);
+    }
+    g.stroke();
+  } else {
+    const outline = new Path2D(
+      shapePath(element.shape, rect.width, rect.height, element.strokeWidth, element.radius ?? 12)
+    );
+    g.translate(rect.x, rect.y);
+    const fill = spec.tweaks.find(
+      (tweak) => tweak.id === element.fillTweak && tweak.kind === "color"
+    )?.value;
+    g.fillStyle = typeof fill === "string" ? fill : element.fill;
+    g.fill(outline);
+    if (element.strokeWidth > 0) {
+      g.strokeStyle = element.stroke;
+      g.lineWidth = element.strokeWidth;
+      g.lineJoin = "round";
+      g.stroke(outline);
+    }
+  }
+  g.restore();
+  if (element.shape !== "line" && element.content) {
+    const box = shapeTextBox(element.shape, rect.width, rect.height);
+    drawText(
+      g,
+      element.content,
+      { x: rect.x + box.x, y: rect.y + box.y, width: box.width, height: box.height },
+      {
+        size: element.fontSize ?? 16,
+        color: element.textColor ?? WHITEBOARD_DEFAULT_TEXT_COLOR,
+        family: paperFace(element.font, element.fontSize ?? 16),
+        lineHeight: 1.3,
+        align: paperTextAlign(element.align),
+        center: true
+      }
+    );
+  }
+}
+
 function drawBasic(
   g: G,
   spec: WhiteboardSpec,
@@ -288,83 +199,10 @@ function drawBasic(
       return;
     }
     case "sticky":
-      g.save();
-      g.shadowColor = "rgba(40,24,12,.28)";
-      g.shadowBlur = 14;
-      g.shadowOffsetY = 5;
-      g.fillStyle = element.color;
-      roundRect(g, rect.x, rect.y, rect.width, rect.height, 6);
-      g.fill();
-      g.restore();
-      drawText(
-        g,
-        element.content,
-        { x: rect.x + 16, y: rect.y + 16, width: rect.width - 32, height: rect.height - 32 },
-        {
-          size: element.fontSize,
-          color: "#2b2622",
-          family: paperFace(element.font, element.fontSize),
-          lineHeight: 1.35,
-          align: paperTextAlign(element.align),
-          center: true
-        }
-      );
+      drawSticky(g, element, rect);
       return;
     case "shape":
-      g.save();
-      if (element.shape === "line") {
-        g.strokeStyle = element.stroke;
-        g.lineWidth = element.strokeWidth;
-        g.lineCap = "round";
-        g.beginPath();
-        if (rect.width >= rect.height) {
-          g.moveTo(rect.x, rect.y + rect.height / 2);
-          g.lineTo(rect.x + rect.width, rect.y + rect.height / 2);
-        } else {
-          g.moveTo(rect.x + rect.width / 2, rect.y);
-          g.lineTo(rect.x + rect.width / 2, rect.y + rect.height);
-        }
-        g.stroke();
-      } else {
-        const outline = new Path2D(
-          shapePath(
-            element.shape,
-            rect.width,
-            rect.height,
-            element.strokeWidth,
-            element.radius ?? 12
-          )
-        );
-        g.translate(rect.x, rect.y);
-        const fill = spec.tweaks.find(
-          (tweak) => tweak.id === element.fillTweak && tweak.kind === "color"
-        )?.value;
-        g.fillStyle = typeof fill === "string" ? fill : element.fill;
-        g.fill(outline);
-        if (element.strokeWidth > 0) {
-          g.strokeStyle = element.stroke;
-          g.lineWidth = element.strokeWidth;
-          g.lineJoin = "round";
-          g.stroke(outline);
-        }
-      }
-      g.restore();
-      if (element.shape !== "line" && element.content) {
-        const box = shapeTextBox(element.shape, rect.width, rect.height);
-        drawText(
-          g,
-          element.content,
-          { x: rect.x + box.x, y: rect.y + box.y, width: box.width, height: box.height },
-          {
-            size: element.fontSize ?? 16,
-            color: element.textColor ?? WHITEBOARD_DEFAULT_TEXT_COLOR,
-            family: paperFace(element.font, element.fontSize ?? 16),
-            lineHeight: 1.3,
-            align: paperTextAlign(element.align),
-            center: true
-          }
-        );
-      }
+      drawShape(g, spec, element, rect);
       return;
     case "page":
       drawPage(g, element, rect, images.get(element.id));
