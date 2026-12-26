@@ -37,7 +37,6 @@ const READ_ROOT_NAMES = new Set([
 
 /** Handlers that resolve paths without grants, and why. */
 const EXEMPT: Record<string, string> = {
-  "sandbox-roots.ts": "the grant plane itself",
   "workspace-read-views.ts":
     "skeleton / symbol / excerpt views of paths the dispatcher already mapped; roots are the caller's readOnlyRoots and working folder",
   "lsp-nav-tool-handlers.ts": "code navigation — scopes a workspace-relative symbol search",
@@ -67,7 +66,7 @@ function resolvesModelPaths(sf: ts.SourceFile): boolean {
 }
 
 function importsSandboxRoots(sf: ts.SourceFile): boolean {
-  return importSpecifiers(sf).some(({ specifier }) => specifier === "./sandbox-roots.js");
+  return importSpecifiers(sf).some(({ specifier }) => specifier === "../../sandbox-roots.js");
 }
 
 function mentionsReadRoots(node: ts.Node): boolean {

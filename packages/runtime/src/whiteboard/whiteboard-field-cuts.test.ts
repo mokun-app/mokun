@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { handleCreateWhiteboardArtifact } from "../tools/definitions/handlers/whiteboard-tool-handler.js";
-import { saveWhiteboardContent } from "../tools/definitions/handlers/artifact-save.js";
+import { saveWhiteboardContent } from "../tools/artifact/artifact-save.js";
 import { mergeWhiteboardSpec } from "./whiteboard-edit.js";
 import { whiteboardFieldCuts } from "./whiteboard-field-cuts.js";
 import { applyWhiteboardOps } from "./whiteboard-ops.js";

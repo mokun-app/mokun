@@ -7,18 +7,18 @@ import {
   compactHtmlArtifactContent,
   hasActionableArtifactQualityFindings,
   htmlQualityReport
-} from "./artifact-html-quality.js";
+} from "../../artifact/artifact-html-quality.js";
 import {
   artifactStateKey,
   artifactSummary,
   inferArtifactTypeFromContent,
   readArtifactManifest
-} from "./artifact-manifest.js";
+} from "../../artifact/artifact-manifest.js";
 import {
   libraryRoots,
   resolveArtifactPath,
   resolveArtifactPathForRead
-} from "./artifact-resolve.js";
+} from "../../artifact/artifact-resolve.js";
 import { readOfficeArtifactView } from "./artifact-office-read.js";
 import { isOfficeQaPath, officeQaReport } from "../../office-qa.js";
 import { officeSidecarCandidates } from "../write-target.js";
@@ -26,8 +26,8 @@ import {
   tryResolveGrantedReadPath,
   type WorkspaceGrant,
   type SandboxRootSource
-} from "./sandbox-roots.js";
-import { loadWhiteboardSpec } from "./artifact-save.js";
+} from "../../sandbox-roots.js";
+import { loadWhiteboardSpec } from "../../artifact/artifact-save.js";
 import { pageMedium } from "../../../design/design-project-fact.js";
 import {
   outlineWhiteboard,

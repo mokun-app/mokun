@@ -37,7 +37,7 @@ import type {
 import { resolveDeliverableFileTarget } from "../write-target.js";
 import type { PathRedirect } from "../../../chat/chat-deliverable-path-policy.js";
 import { officeFiguresWarning } from "../../document/deliverable-figures-check.js";
-import type { WorkspaceGrant } from "./sandbox-roots.js";
+import type { WorkspaceGrant } from "../../sandbox-roots.js";
 import { resolveChartSources } from "../../chart/chart-source.js";
 import { resolveOfficeTemplate } from "./office-template.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";

@@ -14,15 +14,15 @@ import {
   parseRequestedInputs,
   resolveAnalysisInputs,
   splitAnalysisRef
-} from "./analysis-inputs.js";
-import type { readProgramArguments } from "./analysis-scripts.js";
+} from "../../run-analysis/analysis-inputs.js";
+import type { readProgramArguments } from "../../run-analysis/analysis-scripts.js";
 import type { AnalysisToolDeps } from "./analysis-tool-handlers.js";
 import {
   displayGrantedPath,
   resolveGrantedReadPath,
   tryResolveGrantedReadPath,
   type GrantPathContext
-} from "./sandbox-roots.js";
+} from "../../sandbox-roots.js";
 
 const RUN_ANALYSIS_MAX_FILES = 32; // @provenance contract named in the refusal text the model reads
 

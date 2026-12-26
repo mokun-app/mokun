@@ -37,14 +37,14 @@ import { validateWriteTarget } from "../../workspace/guards.js";
 import {
   isArtifactsWorkspacePath,
   normalizeArtifactRequestedPath
-} from "./handlers/artifact-path-utils.js";
-import { artifactNamingOnDisk, resolveArtifactPath } from "./handlers/artifact-resolve.js";
+} from "../artifact/artifact-path-utils.js";
+import { artifactNamingOnDisk, resolveArtifactPath } from "../artifact/artifact-resolve.js";
 import {
   displayGrantedPath,
   primaryWriteGrantPath,
   resolveWriteSandboxRoots,
   type SandboxRootSource
-} from "./handlers/sandbox-roots.js";
+} from "../sandbox-roots.js";
 
 export type WriteTargetProfile = "author" | "edit" | "entry";
 

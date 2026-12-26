@@ -3,13 +3,13 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { artifactSummary, readArtifactManifest } from "./artifact-manifest.js";
+import { artifactSummary, readArtifactManifest } from "../../artifact/artifact-manifest.js";
 import {
   loadWhiteboardSpec,
   saveArtifactContent,
   saveWhiteboardContent,
   setArtifactBoardHidden
-} from "./artifact-save.js";
+} from "../../artifact/artifact-save.js";
 import { handleCreateWhiteboardArtifact } from "./whiteboard-tool-handler.js";
 
 const rel = "artifacts/harbor/harbor.html";

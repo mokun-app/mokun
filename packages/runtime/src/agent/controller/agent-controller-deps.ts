@@ -25,7 +25,7 @@ import type { DocSyncController } from "../../docsync/docsync-controller.js";
 import type { PermissionController } from "../permission/permission-middleware.js";
 import type { PermissionAskHostContext } from "../permission/permission-ask-policy.js";
 import type { AttachmentPort } from "../../attachments/attachment-types.js";
-import type { WorkspaceGrant } from "../../tools/definitions/handlers/sandbox-roots.js";
+import type { WorkspaceGrant } from "../../tools/sandbox-roots.js";
 import type { SessionShellGrants } from "../../permissions/session-shell-grants.js";
 
 export interface AgentControllerDeps {

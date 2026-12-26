@@ -6,11 +6,8 @@
  * probes a port, because a crashed server is exactly the one nothing listens on.
  */
 
-import { renderTerminalText } from "../definitions/handlers/shell/terminal-text.js";
-import {
-  getShellManager,
-  type ShellTask
-} from "../definitions/handlers/shell/shell-task-manager.js";
+import { renderTerminalText } from "../shell/terminal-text.js";
+import { getShellManager, type ShellTask } from "../shell/shell-task-manager.js";
 import { redactSecretText } from "../../utils/redaction.js";
 import { truncate } from "../../utils/text-utils.js";
 import { extractLocalServerOrigins, localOriginKey } from "./browser-pane-dev-origins.js";

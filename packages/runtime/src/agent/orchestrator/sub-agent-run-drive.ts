@@ -7,7 +7,7 @@
 
 import { latinEquivalentCutIndex } from "../../utils/text-segmentation.js";
 import { formatHooksNotRun, type ProjectHookRunner } from "../hooks/project-hooks.js";
-import { runAsSubAgentWorker } from "../../tools/definitions/handlers/shell/shell-task-owner.js";
+import { runAsSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
 import { runWithToolWorkspace } from "../../tools/tool-workspace-scope.js";
 import {
   createSubAgentWorktree,

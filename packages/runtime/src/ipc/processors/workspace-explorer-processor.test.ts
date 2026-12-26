@@ -5,7 +5,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
-import { makeWorkspaceGrant } from "../../tools/definitions/handlers/sandbox-roots.js";
+import { makeWorkspaceGrant } from "../../tools/sandbox-roots.js";
 import { explorerRootForGrant, resolveExplorerRoot } from "../explorer-root.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { clearWorkspaceSearchCache } from "../workspace-file-search.js";

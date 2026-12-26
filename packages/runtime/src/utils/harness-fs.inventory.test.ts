@@ -29,7 +29,7 @@ const MIGRATED_DIR_WRITERS = [
   "diagnostics/post-edit-diagnostics.ts",
   "mcp/effective-config-writer.ts",
   "scip/scip-indexer.ts",
-  "tools/definitions/handlers/artifact-manifest.ts",
+  "tools/artifact/artifact-manifest.ts",
   "tools/definitions/handlers/web-collect-handler.ts",
   "tools/definitions/handlers/web-monitor-handler.ts",
   "tools/office-sidecar.ts",
@@ -74,7 +74,7 @@ const REVIEWED_RAW_WRITES = new Map<string, string>([
     "writeFile with flag `wx` on a fresh random temp name fails on any existing entry"
   ],
   [
-    "tools/definitions/handlers/artifact-manifest.ts",
+    "tools/artifact/artifact-manifest.ts",
     "copyFile with COPYFILE_EXCL into the version folder fails on any existing entry"
   ],
   [
@@ -147,7 +147,7 @@ const REVIEWED_RAW_READS = new Map<string, string>([
   ["design/design-handoff.ts", "owner marker of a folder the handoff itself owns"],
   ["diagnostics/post-edit-diagnostics.ts", "reads the file the agent just wrote, for diagnostics"],
   [
-    "tools/definitions/handlers/artifact-manifest.ts",
+    "tools/artifact/artifact-manifest.ts",
     "artifact manifests of the chat library; the agent's own writes"
   ],
   [
@@ -224,7 +224,7 @@ const REVIEWED_MKDIR = new Map<string, string>([
     "mkdir targets the skill state root below Mokun's own config dir; `.mokun/skills*` are path getters"
   ],
   [
-    "tools/definitions/handlers/artifact-save.ts",
+    "tools/artifact/artifact-save.ts",
     "remaining mkdir creates the artifact's own folder (validated by the caller, may be a library path); `.mokun` sidecars open through harness-fs"
   ],
   [

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { getShellManager } from "../tools/definitions/handlers/shell/shell-task-manager.js";
+import { getShellManager } from "../tools/shell/shell-task-manager.js";
 import { backgroundTaskTitle, projectBackgroundTasks } from "./background-tasks-wire.js";
 
 describe("backgroundTaskTitle", () => {

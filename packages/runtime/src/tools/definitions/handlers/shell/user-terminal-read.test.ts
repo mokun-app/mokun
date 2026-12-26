@@ -1,7 +1,7 @@
 import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
-import { appendBoundedShellOutput } from "./shell-output-window.js";
-import { getShellManager } from "./shell-task-manager.js";
+import { appendBoundedShellOutput } from "../../../shell/shell-output-window.js";
+import { getShellManager } from "../../../shell/shell-task-manager.js";
 import { handleReadTerminalTool, readUserTerminals } from "./user-terminal-read.js";
 
 async function settle(root: string, id: string): Promise<void> {

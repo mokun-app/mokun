@@ -17,7 +17,7 @@ import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js"
 import {
   getShellManager,
   killAllShellTasksForWorkspace
-} from "../tools/definitions/handlers/shell/shell-task-manager.js";
+} from "../tools/shell/shell-task-manager.js";
 import { handleShellTool } from "../tools/definitions/handlers/shell-tool-handlers.js";
 import {
   finalizeShellGovernance,

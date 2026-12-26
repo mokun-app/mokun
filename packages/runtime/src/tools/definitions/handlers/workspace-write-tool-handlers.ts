@@ -4,7 +4,7 @@ import { coerceFileContentArg, coerceJsonArray } from "../../../utils/tool-arg-u
 import { applyAnchoredEditsBatch, type AnchoredFileEdit } from "../../anchored-edit.js";
 import { validateWriteTarget } from "../../../workspace/guards.js";
 import { canonicalizePathBearingArgs } from "../../../agent/dialect/tool-arg-normalize.js";
-import { resolveWriteSandboxRoots, type WorkspaceGrant } from "./sandbox-roots.js";
+import { resolveWriteSandboxRoots, type WorkspaceGrant } from "../../sandbox-roots.js";
 import { appendTmpSkillOutputWriteRecovery } from "../../../skills/skill-output-write-recovery.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
 import type { PathRedirect } from "../../../chat/chat-deliverable-path-policy.js";

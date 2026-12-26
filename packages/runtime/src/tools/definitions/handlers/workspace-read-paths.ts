@@ -14,7 +14,7 @@ import {
   resolveReadSandboxRoots,
   resolveWorkspaceGrants,
   type SandboxRootSource
-} from "./sandbox-roots.js";
+} from "../../sandbox-roots.js";
 
 export interface ReadPathDeps extends SandboxRootSource {
   workspaceRoot: string;

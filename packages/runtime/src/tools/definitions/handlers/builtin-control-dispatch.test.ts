@@ -3,9 +3,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
-import type { BuiltinToolExecutorDeps } from "../builtin-tool-executor.js";
+import type { BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import { createBuiltinCallScope, dispatchWorkspaceReadTools } from "./builtin-control-dispatch.js";
-import { buildWorkspaceGrants } from "./sandbox-roots.js";
+import { buildWorkspaceGrants } from "../../sandbox-roots.js";
 
 const SOURCE = "export function port(): number {\n  return 1;\n}\n";
 

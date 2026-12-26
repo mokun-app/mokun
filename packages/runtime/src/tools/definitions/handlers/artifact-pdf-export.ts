@@ -7,8 +7,8 @@ import { asScalarString } from "../../../utils/unknown-record.js";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { assertBesideArtifact } from "./artifact-resolve.js";
-import { checkpointSubjectPath } from "./sandbox-roots.js";
+import { assertBesideArtifact } from "../../artifact/artifact-resolve.js";
+import { checkpointSubjectPath } from "../../sandbox-roots.js";
 
 export interface ArtifactPdfResult {
   pdf?: string;

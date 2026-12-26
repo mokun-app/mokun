@@ -7,7 +7,7 @@ import {
 import type { SkillPathLookup } from "../../../skills/skill-path-resolve.js";
 import type { ImageAttachment } from "../../../image/types.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
-import type { WorkspaceGrant } from "./sandbox-roots.js";
+import type { WorkspaceGrant } from "../../sandbox-roots.js";
 import { resolveDocumentReadTarget } from "./workspace-document-read.js";
 import { resolveIncludeAnchors } from "../../workspace-write/edit-guidance.js";
 import { handleSymbolWriteTool } from "./symbol-write-tool-handlers.js";

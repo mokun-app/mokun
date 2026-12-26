@@ -37,7 +37,7 @@ import {
 } from "../loop-scenarios/scripted-gateway.js";
 import { longestCommonPrefixLength, renderRequestView } from "./prefix-reuse.js";
 import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
-import { executeBuiltinTool } from "../../tools/definitions/builtin-tool-executor.js";
+import { executeBuiltinTool } from "../../tools/definitions/handlers/builtin-tool-executor.js";
 import { webFetchPageFromContent } from "../../tools/web/web-fetch-result.js";
 import { ProviderStreamError } from "../../provider/openai-error-mapping.js";
 import { resetWireSupportEvidence } from "../../provider/wire-support-evidence.js";

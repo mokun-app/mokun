@@ -7,8 +7,8 @@ import type {
   SessionMessagingHost
 } from "../agent/session/session-messages.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
-import { executeBuiltinTool } from "./definitions/builtin-tool-executor.js";
-import type { BuiltinToolExecutorDeps } from "./definitions/builtin-tool-executor.js";
+import { executeBuiltinTool } from "./definitions/handlers/builtin-tool-executor.js";
+import type { BuiltinToolExecutorDeps } from "./definitions/handlers/builtin-tool-executor.js";
 import { resolveEffectiveSessionToolName } from "./session-actions.js";
 import { toolCallIsReadOnly } from "./tool-effects.js";
 

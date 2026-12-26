@@ -1,4 +1,4 @@
-import type { SandboxRootSource } from "./sandbox-roots.js";
+import type { SandboxRootSource } from "../../sandbox-roots.js";
 import { artifactsRootOf } from "../../../chat/chat-session-layout.js";
 import {
   mergeWhiteboardSpec,
@@ -27,13 +27,13 @@ import {
   loadWhiteboardSpec,
   saveWhiteboardContent,
   WhiteboardRevisionConflict
-} from "./artifact-save.js";
+} from "../../artifact/artifact-save.js";
 import {
   artifactNamingOnDisk,
   coerceArtifactSpec,
   resolveArtifactPath,
   resolveSpecArtifactRequestedPath
-} from "./artifact-resolve.js";
+} from "../../artifact/artifact-resolve.js";
 
 /**
  * `create_whiteboard_artifact`.

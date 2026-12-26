@@ -5,7 +5,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { appendOsSandboxHint } from "../tools/definitions/handlers/shell/shell-result-interpretation.js";
+import { appendOsSandboxHint } from "../tools/shell/shell-result-interpretation.js";
 import { canonicalizeSandboxPath } from "../workspace/sandbox-canonical-path.js";
 import { buildSeatbeltProfile } from "./profile-generator.js";
 import { parseBoundSocketPaths, socketPinPaths } from "./socket-protection.js";

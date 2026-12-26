@@ -11,10 +11,7 @@ import { fitImage, readImageInfo } from "./document/image-size.js";
 import type { DocumentBlock, DocumentTableSpec, DocumentTheme } from "./document-writer-types.js";
 import { docxTable } from "./document-docx-table.js";
 import type { DocxModule, DocxTheme } from "./document-docx-text.js";
-import {
-  tryResolveGrantedReadPath,
-  type WorkspaceGrant
-} from "./definitions/handlers/sandbox-roots.js";
+import { tryResolveGrantedReadPath, type WorkspaceGrant } from "./sandbox-roots.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 /** Page content width in px (docx transformation units) — pictures never exceed it. */

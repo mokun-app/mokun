@@ -21,7 +21,7 @@ import { shutdownAllLsp } from "../lsp/server-session.js";
 import { flushSymbolIndexes } from "../symbols/symbol-index.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { disposeAllWarmBrowsers } from "./browser-verify/warm-session.js";
-import { killAllShellTasks } from "./definitions/handlers/shell/shell-task-manager.js";
+import { killAllShellTasks } from "./shell/shell-task-manager.js";
 import { stopAllFileContextWatchers } from "./file-context-watcher.js";
 import { analysisKernelsExited } from "./run-analysis/run-analysis-kernel.js";
 import { stopAllWorkspaceChangeFeeds } from "./workspace/workspace-change-feed.js";

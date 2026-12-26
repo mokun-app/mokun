@@ -15,7 +15,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 
 /** Reviewed consumers that do not branch on `plan.sandboxed`, file -> why. */
 const UNCHECKED_PLAN_ALLOW: Record<string, string> = {
-  "packages/runtime/src/tools/definitions/handlers/shell/shell-spawn.ts":
+  "packages/runtime/src/tools/shell/shell-spawn.ts":
     "shell_exec / terminal: the user-visible ask policy decides on passthrough before the spawn",
   "packages/runtime/src/hooks/skill-hook-spawn.ts":
     "skill hooks: the approval card states the containment (resolveSkillHookContainment) before the first run",

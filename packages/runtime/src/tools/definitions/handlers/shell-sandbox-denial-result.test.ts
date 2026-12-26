@@ -4,7 +4,7 @@ import {
   runWithHandlerRefusalProbe,
   type HandlerRefusalProbe
 } from "../../../utils/tool-call-context.js";
-import type { ShellTask } from "./shell/shell-task-types.js";
+import type { ShellTask } from "../../shell/shell-task-types.js";
 
 function deniedTask(output: string): ShellTask {
   return {

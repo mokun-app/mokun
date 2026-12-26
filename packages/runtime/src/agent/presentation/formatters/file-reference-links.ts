@@ -21,10 +21,7 @@
 import { statSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-import {
-  tryResolveGrantedReadPath,
-  type GrantPathContext
-} from "../../../tools/definitions/handlers/sandbox-roots.js";
+import { tryResolveGrantedReadPath, type GrantPathContext } from "../../../tools/sandbox-roots.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 
 /** Fenced blocks keep their text (a path in a shell snippet is not a reference). */

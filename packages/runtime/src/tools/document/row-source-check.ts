@@ -22,11 +22,8 @@
 
 import { evidenceValues, numberCandidates } from "../../agent/evidence/numeric-claims.js";
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";
-import { splitAnalysisRef } from "../definitions/handlers/analysis-inputs.js";
-import {
-  tryResolveGrantedReadPath,
-  type GrantPathContext
-} from "../definitions/handlers/sandbox-roots.js";
+import { splitAnalysisRef } from "../run-analysis/analysis-inputs.js";
+import { tryResolveGrantedReadPath, type GrantPathContext } from "../sandbox-roots.js";
 import type { AnalysisCell, AnalysisTable } from "../run-analysis/run-analysis-tables.js";
 import {
   currentObservedToolResults,

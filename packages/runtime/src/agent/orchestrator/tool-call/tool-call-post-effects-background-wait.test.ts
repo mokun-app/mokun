@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const shellTasks = vi.hoisted(() => ({ running: [] as Array<{ id: string }> }));
-vi.mock("../../../tools/definitions/handlers/shell/shell-task-manager.js", () => ({
+vi.mock("../../../tools/shell/shell-task-manager.js", () => ({
   listRunningShellTasks: () => shellTasks.running
 }));
-vi.mock("../../../tools/definitions/handlers/shell/shell-task-owner.js", () => ({
+vi.mock("../../../tools/shell/shell-task-owner.js", () => ({
   currentShellTaskOwner: () => ({ orchestrator: "orch-1" })
 }));
 

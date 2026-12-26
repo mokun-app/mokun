@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { buildWorkspaceGrants } from "./sandbox-roots.js";
+import { buildWorkspaceGrants } from "../../sandbox-roots.js";
 import { APPEND_FROM_MAX_BYTES } from "./workspace-append-source.js";
 import { handleWorkspaceWriteTool } from "./workspace-write-tool-handlers.js";
 import { makeTempDir } from "@mokun/core/test-support";

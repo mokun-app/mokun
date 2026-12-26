@@ -7,9 +7,9 @@
 
 import { LIVE_OUTPUT_MAX_CHARS } from "../../../../agent/presentation/live-step-fields.js";
 import { reportToolProgress } from "../../../../display-catalog/tool-progress.js";
-import { shellOutputTotalChars } from "./shell-output-window.js";
-import type { ShellTask } from "./shell-task-types.js";
-import { readModelShellWindow } from "./terminal-text.js";
+import { shellOutputTotalChars } from "../../../shell/shell-output-window.js";
+import type { ShellTask } from "../../../shell/shell-task-types.js";
+import { readModelShellWindow } from "../../../shell/terminal-text.js";
 
 /**
  * Raw characters read per report. A terminal session's raw stream is longer

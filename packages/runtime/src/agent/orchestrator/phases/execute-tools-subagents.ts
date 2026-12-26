@@ -18,7 +18,7 @@ import {
   currentShellTaskOwner,
   runWithShellTaskOwner,
   subAgentShellTaskOwner
-} from "../../../tools/definitions/handlers/shell/shell-task-owner.js";
+} from "../../../tools/shell/shell-task-owner.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import { getWarmTurnSurface } from "../orchestrator-facade-helpers.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";

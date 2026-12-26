@@ -5,8 +5,11 @@ import { describe, expect, it } from "vitest";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { webFetchPageFromContent } from "../web/web-fetch-result.js";
-import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
-import { readArtifactManifest } from "./handlers/artifact-manifest.js";
+import {
+  executeBuiltinTool,
+  type BuiltinToolExecutorDeps
+} from "./handlers/builtin-tool-executor.js";
+import { readArtifactManifest } from "../artifact/artifact-manifest.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 const PAGE = "artifacts/bakery/bakery.html";

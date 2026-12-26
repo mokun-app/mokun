@@ -43,7 +43,7 @@ import { coerceArray, coerceObject, titleFileStem } from "../../office-table-nor
 import { resolveDeliverableFileTarget } from "../write-target.js";
 import type { PathRedirect } from "../../../chat/chat-deliverable-path-policy.js";
 import { officeFiguresWarning } from "../../document/deliverable-figures-check.js";
-import type { WorkspaceGrant } from "./sandbox-roots.js";
+import type { WorkspaceGrant } from "../../sandbox-roots.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 
 import { truncate } from "../../../utils/text-utils.js";

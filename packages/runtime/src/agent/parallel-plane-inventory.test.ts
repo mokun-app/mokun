@@ -398,7 +398,7 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "tools/definitions/handlers/project-knowledge-tool-handlers.ts": 1,
   "tools/definitions/handlers/session-message-tool-handlers.ts": 1,
   "tools/definitions/handlers/shell-tool-handlers.ts": 1,
-  "tools/definitions/handlers/skill-loader-tool-handlers.ts": 1,
+  "tools/skill-loader-tool-names.ts": 1,
   "tools/definitions/handlers/web-tool-handlers.ts": 1,
   "tools/definitions/handlers/workspace-read-tool-handlers.ts": 1,
   "tools/definitions/handlers/workspace-remove-tool-handlers.ts": 1,

@@ -41,7 +41,7 @@ import {
   displayGrantedPath,
   resolveGrantedWritePath,
   type WorkspaceGrant
-} from "./sandbox-roots.js";
+} from "../../sandbox-roots.js";
 import {
   resolveChartSources,
   resolveSheetSources,

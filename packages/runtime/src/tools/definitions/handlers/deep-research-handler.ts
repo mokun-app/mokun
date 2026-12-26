@@ -37,7 +37,7 @@ import {
 } from "../../web/web-research-confidence.js";
 import type { SearchCallOptions } from "../../web/web-search.js";
 import { searchCallOptionsFromArgs } from "./web-search-handler.js";
-import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
+import type { WebToolHandlerDeps } from "../../web/web-tool-handlers-types.js";
 import { anchorQueriesOnEntity } from "./deep-research-sources.js";
 import {
   renderSourceFindings,

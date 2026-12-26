@@ -5,7 +5,7 @@ import {
   type ToolProgressUpdate
 } from "../../../../display-catalog/tool-progress.js";
 import { shellLiveOutputReporter } from "./shell-live-output.js";
-import type { ShellTask } from "./shell-task-types.js";
+import type { ShellTask } from "../../../shell/shell-task-types.js";
 
 function task(output: string, transport: ShellTask["transport"] = "pipe"): ShellTask {
   return {

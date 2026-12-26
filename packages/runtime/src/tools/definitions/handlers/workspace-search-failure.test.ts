@@ -7,7 +7,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { splitDualChannelTrailer } from "../../../agent/airlock/dual-channel.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { webFetchPageFromContent } from "../../web/web-fetch-result.js";
-import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "../builtin-tool-executor.js";
+import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 
 let deps: BuiltinToolExecutorDeps;
 

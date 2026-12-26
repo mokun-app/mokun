@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { buildWorkspaceGrants } from "../definitions/handlers/sandbox-roots.js";
+import { buildWorkspaceGrants } from "../sandbox-roots.js";
 import type { AnalysisTable } from "../run-analysis/run-analysis-tables.js";
 import { buildMinimalPdf } from "./fixtures/minimal-pdf.js";
 import { runWithObservedToolResults } from "../../utils/tool-call-context.js";

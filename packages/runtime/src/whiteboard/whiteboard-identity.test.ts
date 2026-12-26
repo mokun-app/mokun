@@ -8,7 +8,7 @@ import { mergeWhiteboardSpec } from "./whiteboard-edit.js";
 import { coerceWhiteboardInput } from "./whiteboard-input-coerce.js";
 import { whiteboardHints } from "./whiteboard-lint.js";
 import { mindChildLinks, mindRoot } from "./whiteboard-mindmap.js";
-import { executeBuiltinTool } from "../tools/definitions/builtin-tool-executor.js";
+import { executeBuiltinTool } from "../tools/definitions/handlers/builtin-tool-executor.js";
 import { applyWhiteboardOps } from "./whiteboard-ops.js";
 import { findOwnedElement, ownedElements } from "./whiteboard-owners.js";
 import { contentText } from "./whiteboard-shorthand.js";

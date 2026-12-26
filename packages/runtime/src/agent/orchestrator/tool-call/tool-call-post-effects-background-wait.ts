@@ -13,8 +13,8 @@
  * refused.
  */
 
-import { listRunningShellTasks } from "../../../tools/definitions/handlers/shell/shell-task-manager.js";
-import { currentShellTaskOwner } from "../../../tools/definitions/handlers/shell/shell-task-owner.js";
+import { listRunningShellTasks } from "../../../tools/shell/shell-task-manager.js";
+import { currentShellTaskOwner } from "../../../tools/shell/shell-task-owner.js";
 import { splitShellCommandSegments } from "../../../sandbox/shell/shell-command-segments.js";
 import { resolveEffectiveStrictness } from "../../policy/harness-strictness.js";
 import { resolveEffectiveShellToolName } from "../../../tools/shell/shell-task-actions.js";

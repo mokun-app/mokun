@@ -3,8 +3,11 @@ import { rmSync } from "node:fs";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { handleShellTool } from "../shell-tool-handlers.js";
-import { appendBoundedShellOutput, SHELL_OUTPUT_HEAD_CHARS } from "./shell-output-window.js";
-import { getShellManager } from "./shell-task-manager.js";
+import {
+  appendBoundedShellOutput,
+  SHELL_OUTPUT_HEAD_CHARS
+} from "../../../shell/shell-output-window.js";
+import { getShellManager } from "../../../shell/shell-task-manager.js";
 
 describe("shell_task read pages by absolute offset", () => {
   let workspaceRoot = "";

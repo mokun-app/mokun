@@ -15,7 +15,7 @@ import {
   resolvePageMedium
 } from "../design/design-project-fact.js";
 import type { DesignOutputType } from "../design/design-project.js";
-import { readRecordedMedium } from "../tools/definitions/handlers/artifact-manifest.js";
+import { readRecordedMedium } from "../tools/artifact/artifact-manifest.js";
 import {
   artifactExportFormatsFor,
   isDeckStagePage,

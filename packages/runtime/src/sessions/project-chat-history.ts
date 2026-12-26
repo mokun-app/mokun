@@ -15,7 +15,6 @@ import { CHAT_PROJECT_MANIFEST } from "../chat/chat-session-layout.js";
 import { foldForMatch, graphemeCutIndex } from "../utils/text-segmentation.js";
 import { truncate } from "../utils/text-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import type { ProjectChatHistory } from "../tools/definitions/handlers/project-chat-tool-handlers.js";
 
 const GENERAL_CHAT_PROJECT_ID = "default-chat";
 const MAX_PREVIEW_CHARS = 240; // @provenance cap
@@ -213,6 +212,22 @@ export function readProjectChat(input: {
     messages,
     truncated
   };
+}
+
+interface ProjectChatScope {
+  workspaceRoot: string;
+  currentSessionId?: string;
+}
+
+/** A project's other chats as the history tools read them; the session store answers. */
+export interface ProjectChatHistory {
+  /** False in the general chat space, which is not a project. */
+  enabled(projectRoot: string): boolean;
+  /** The project's other chats, narrowed by `query` when one is given. */
+  find(
+    input: ProjectChatScope & { query?: string; maxResults: number }
+  ): Promise<readonly object[]>;
+  read(input: ProjectChatScope & { sessionId: string; maxChars: number }): object | null;
 }
 
 /**

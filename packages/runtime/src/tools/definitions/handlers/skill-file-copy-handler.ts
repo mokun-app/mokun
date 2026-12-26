@@ -41,7 +41,11 @@ import {
   writeTargetRoots,
   type WriteTargetContext
 } from "../write-target.js";
-import { checkpointSubjectPath, displayGrantedPath, type WorkspaceGrant } from "./sandbox-roots.js";
+import {
+  checkpointSubjectPath,
+  displayGrantedPath,
+  type WorkspaceGrant
+} from "../../sandbox-roots.js";
 
 export interface SkillFileCopyContext {
   workspaceRoot: string;

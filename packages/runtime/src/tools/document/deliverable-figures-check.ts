@@ -17,7 +17,7 @@ import { buildFigureEvidence, inventedFigures } from "../../agent/evidence/deliv
 import type { FigureEvidence } from "../../agent/evidence/deliverable-figures.js";
 import { decodeEntities } from "../../utils/html-to-markdown.js";
 import { RAW_TEXT_TAGS, parseHtmlTree, type HtmlElement } from "../../design/design-html-tree.js";
-import { SKILL_LOADER_TOOL_NAMES } from "../definitions/handlers/skill-loader-tool-handlers.js";
+import { SKILL_LOADER_TOOL_NAMES } from "../skill-loader-tool-names.js";
 import { toolCallWritesFiles } from "../tool-effects.js";
 import {
   currentObservedToolResults,

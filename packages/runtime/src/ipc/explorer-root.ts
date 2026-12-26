@@ -9,10 +9,7 @@
 import path from "node:path";
 
 import { folderEntryPath } from "../checkpoints/checkpoint-folder-changes.js";
-import {
-  workingFolderGrant,
-  type WorkspaceGrant
-} from "../tools/definitions/handlers/sandbox-roots.js";
+import { workingFolderGrant, type WorkspaceGrant } from "../tools/sandbox-roots.js";
 import type { UserChangeRecorder } from "../checkpoints/checkpoint-user-runs.js";
 import { workspaceChangeFeed } from "../tools/workspace/workspace-change-feed.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";

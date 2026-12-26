@@ -1,5 +1,5 @@
-export type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
-export { MAX_DOWNLOAD_BYTES } from "./web-tool-handlers-types.js";
+export type { WebToolHandlerDeps } from "../../web/web-tool-handlers-types.js";
+export { MAX_DOWNLOAD_BYTES } from "../../web/web-tool-handlers-types.js";
 export {
   applySchemaMetricAliases,
   capturedCollectFields,
@@ -18,7 +18,7 @@ import { handleWebFetch } from "./web-fetch-handler.js";
 import { handleWebMonitor } from "./web-monitor-handler.js";
 import { handleWebScrape } from "./web-scrape-handler.js";
 import { handleWebSearch } from "./web-search-handler.js";
-import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
+import type { WebToolHandlerDeps } from "../../web/web-tool-handlers-types.js";
 import { resolveWebFetchMode } from "../../tool-selectors.js";
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";
 

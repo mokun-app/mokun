@@ -35,7 +35,7 @@ import {
 } from "../../../utils/text-segmentation.js";
 import { lexicalTerms } from "../../web/web-passage-select.js";
 import { canonicalSourceKey, sourceSiteKey } from "../../web/web-search-url-normalize.js";
-import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
+import type { WebToolHandlerDeps } from "../../web/web-tool-handlers-types.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import type { ResearchSearchHit, ResearchSearchSource } from "../../research-search-source.js";
 

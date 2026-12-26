@@ -12,7 +12,7 @@ import {
   resolveSkillToolRefusal
 } from "../../skills/skill-workspace-policy.js";
 import { skillDeclaredToolMatches } from "../../skills/skill-tool-vocabulary.js";
-import { executeBuiltinTool } from "../definitions/builtin-tool-executor.js";
+import { executeBuiltinTool } from "../definitions/handlers/builtin-tool-executor.js";
 import {
   ARTIFACT_ACTION_HANDLERS,
   resolveArtifactHandlerName,

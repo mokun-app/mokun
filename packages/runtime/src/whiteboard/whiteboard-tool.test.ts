@@ -5,10 +5,10 @@ import { describe, expect, it } from "vitest";
 import { composerCommandFromInput } from "../agent/commands.js";
 import { CHAT_ARTIFACT_CREATE } from "../tools/chat-tool-groups.js";
 import { resolveChatToolSurface } from "../tools/chat-tool-surface.js";
-import { saveWhiteboardContent } from "../tools/definitions/handlers/artifact-save.js";
+import { saveWhiteboardContent } from "../tools/artifact/artifact-save.js";
 import { WHITEBOARD_EDITOR_ID, readWhiteboardDocument } from "./whiteboard-document.js";
 import { WHITEBOARD_EDITOR_BUNDLE } from "./whiteboard-editor-bundle.generated.js";
-import { executeBuiltinTool } from "../tools/definitions/builtin-tool-executor.js";
+import { executeBuiltinTool } from "../tools/definitions/handlers/builtin-tool-executor.js";
 import { webFetchPageFromContent } from "../tools/web/web-fetch-result.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

@@ -19,7 +19,7 @@ import { isProvablyReadOnlyShellCommand } from "./shell-read-only.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { parseNormalizedToolArguments } from "../../agent/dialect/tool-arg-normalize.js";
 import { resolveEffectiveShellToolName } from "./shell-task-actions.js";
-import { getShellManager } from "../definitions/handlers/shell/shell-task-manager.js";
+import { getShellManager } from "./shell-task-manager.js";
 
 /**
  * Shell effect plane: a model-started command that may mutate the workspace

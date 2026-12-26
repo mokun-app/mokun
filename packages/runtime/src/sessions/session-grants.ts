@@ -6,7 +6,7 @@
 
 import { stripWindowsVerbatimPrefix } from "@mokun/core";
 
-import { normalizeWorkspaceGrants } from "../tools/definitions/handlers/sandbox-roots.js";
+import { normalizeWorkspaceGrants } from "../tools/sandbox-roots.js";
 
 /**
  * The session's working folder: the `working-folder` write grant when the

@@ -1,5 +1,5 @@
 import { renderAppStatus } from "../../../app-help/app-status.js";
-import type { BuiltinToolExecutorDeps } from "../builtin-tool-executor.js";
+import type { BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 
 /** `mokun_app_status`: the host's snapshot through the allowlist; null for every other tool. */
 export async function handleAppStatusTool(

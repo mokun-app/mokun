@@ -29,7 +29,7 @@ import { structuredReplyUsesGrammar } from "../../agent/policy/harness-strictnes
 import type { ServingClass } from "../../contracts/task-shape.js";
 import type { ProviderGateway } from "../../models/provider-types.js";
 import { endpointDecodeWidth } from "../../provider/serving-slots.js";
-import { WEB_FANOUT_MAX_URLS } from "../definitions/handlers/web-tool-handlers-types.js";
+import { WEB_FANOUT_MAX_URLS } from "./web-tool-handlers-types.js";
 import { currentToolCallSignal, scaleToolBudget } from "../../utils/tool-call-context.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 

@@ -19,9 +19,12 @@
 
 import { noteSettledShellCommand } from "../../../approval/session-owned-resources.js";
 import { endSessionState } from "../../../../utils/session-end.js";
-import type { ShellTask } from "./shell-task-manager.js";
-import { getShellManager, killShellTasksOfSession } from "./shell-task-manager.js";
-import { appendOsSandboxHint, sandboxHintContextFor } from "./shell-result-interpretation.js";
+import type { ShellTask } from "../../../shell/shell-task-manager.js";
+import { getShellManager, killShellTasksOfSession } from "../../../shell/shell-task-manager.js";
+import {
+  appendOsSandboxHint,
+  sandboxHintContextFor
+} from "../../../shell/shell-result-interpretation.js";
 
 const registered = new WeakSet<object>();
 

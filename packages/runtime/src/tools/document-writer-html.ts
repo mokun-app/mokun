@@ -20,10 +20,7 @@ import type {
   DocumentTextRun,
   DocxSpec
 } from "./document-writer-types.js";
-import {
-  tryResolveGrantedReadPath,
-  type GrantPathContext
-} from "./definitions/handlers/sandbox-roots.js";
+import { tryResolveGrantedReadPath, type GrantPathContext } from "./sandbox-roots.js";
 import { officeSidecarCandidates } from "./definitions/write-target.js";
 import { officeFileMatchesSidecar, readOfficeSidecar } from "./office-sidecar.js";
 import { detectTextLanguage } from "../utils/chat-language-quality.js";

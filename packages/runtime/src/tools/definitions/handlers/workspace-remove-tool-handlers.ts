@@ -23,7 +23,7 @@ import { canonicalizePathBearingArgs } from "../../../agent/dialect/tool-arg-nor
 import { isSamePath } from "../../../utils/path-identity.js";
 import { toWorkspaceRelativePath } from "../../../workspace/workspace-path-resolve.js";
 import type { HandlerWriteContext } from "../tool-write-plane.js";
-import type { WorkspaceGrant } from "./sandbox-roots.js";
+import type { WorkspaceGrant } from "../../sandbox-roots.js";
 import { CheckpointRefusedError } from "../tool-write-plane.js";
 import { resolveValidatedWriteTarget, type WriteTargetContext } from "../write-target.js";
 import { missingTargetError } from "../../tool-arg-targets.js";

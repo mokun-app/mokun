@@ -13,7 +13,7 @@ import type { ResearchConfidence } from "../../web/web-research-confidence.js";
 import { canonicalSourceKey } from "../../web/web-search-url-normalize.js";
 import type { SearchCallOptions } from "../../web/web-search.js";
 import { readWebPages } from "./web-fetch-handler.js";
-import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
+import type { WebToolHandlerDeps } from "../../web/web-tool-handlers-types.js";
 import { askGaps, askPlan, asQueryList, parsePlannerJson } from "./deep-research-planner.js";
 import { searchQueries, selectRoundCandidates } from "./deep-research-sources.js";
 import {

@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import type { SkillPathLookup } from "../../../skills/skill-path-resolve.js";
-import type { BuiltinToolExecutorDeps } from "../builtin-tool-executor.js";
+import type { BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import { createBuiltinCallScope, dispatchWorkspaceReadTools } from "./builtin-control-dispatch.js";
-import { buildWorkspaceGrants, resolveWriteSandboxRoots } from "./sandbox-roots.js";
+import { buildWorkspaceGrants, resolveWriteSandboxRoots } from "../../sandbox-roots.js";
 import { handleSkillLoaderTool } from "./skill-loader-tool-handlers.js";
 import { handleWorkspaceReadTool } from "./workspace-read-tool-handlers.js";
 

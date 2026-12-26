@@ -1,5 +1,5 @@
 import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
-import { describeShellStartupWaitParam } from "./handlers/shell/shell-startup-wait.js";
+import { describeShellStartupWaitParam } from "../shell/shell-startup-wait.js";
 import { STEP_DESCRIPTION_PARAM } from "./step-description-param.js";
 
 import { toolIcons } from "./tool-icons.js";

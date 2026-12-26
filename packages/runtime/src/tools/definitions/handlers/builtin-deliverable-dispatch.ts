@@ -10,7 +10,7 @@ import {
 } from "../../../skills/skill-build-recovery.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { isRecord } from "../../../utils/unknown-record.js";
-import type { BuiltinToolExecutorDeps } from "../builtin-tool-executor.js";
+import type { BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import type { HandlerWriteContext } from "../tool-write-plane.js";
 import { handleArtifactTool } from "./artifact-tool-handlers.js";
 import { skillGrantRoots } from "../../../skills/skill-path-resolve.js";

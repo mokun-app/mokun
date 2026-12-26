@@ -7,10 +7,7 @@
  * resolve paths themselves.
  */
 
-import {
-  tryResolveGrantedReadPath,
-  type GrantPathContext
-} from "../../tools/definitions/handlers/sandbox-roots.js";
+import { tryResolveGrantedReadPath, type GrantPathContext } from "../../tools/sandbox-roots.js";
 import { extractCallTargetPaths } from "../../tools/tool-effects-read-only.js";
 import { extractWritePathsFromArgs } from "../../tools/tool-effects.js";
 

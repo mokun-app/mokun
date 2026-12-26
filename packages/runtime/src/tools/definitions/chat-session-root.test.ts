@@ -20,8 +20,11 @@ import {
 } from "../../chat/chat-session-layout.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { webFetchPageFromContent } from "../web/web-fetch-result.js";
-import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
-import { buildWorkspaceGrants } from "./handlers/sandbox-roots.js";
+import {
+  executeBuiltinTool,
+  type BuiltinToolExecutorDeps
+} from "./handlers/builtin-tool-executor.js";
+import { buildWorkspaceGrants } from "../sandbox-roots.js";
 
 const SESSION = "7477f2a4-68a1-44ab-9414-e53d048f9749";
 

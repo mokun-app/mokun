@@ -7,13 +7,13 @@ import { chatSessionRoot } from "../../chat/chat-session-layout.js";
 import { buildWhiteboardDocument } from "../../whiteboard/whiteboard-document.js";
 import { WHITEBOARD_EDITOR_BUNDLE } from "../../whiteboard/whiteboard-editor-bundle.generated.js";
 import { normalizeWhiteboardSpec } from "../../whiteboard/whiteboard-spec.js";
-import { resolveArtifactPath } from "../../tools/definitions/handlers/artifact-resolve.js";
+import { resolveArtifactPath } from "../../tools/artifact/artifact-resolve.js";
 import {
   boardIdFor,
   loadWhiteboardSpec,
   saveWhiteboardContent,
   WhiteboardRevisionConflict
-} from "../../tools/definitions/handlers/artifact-save.js";
+} from "../../tools/artifact/artifact-save.js";
 import { truncate } from "../../utils/text-utils.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 

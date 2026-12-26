@@ -29,7 +29,10 @@ import {
   waitForPortReady,
   waitForUrlReady
 } from "./shell-readiness-wait.js";
-import { getShellManager, killAllShellTasksForWorkspace } from "./shell-task-manager.js";
+import {
+  getShellManager,
+  killAllShellTasksForWorkspace
+} from "../../../shell/shell-task-manager.js";
 
 const roots: string[] = [];
 

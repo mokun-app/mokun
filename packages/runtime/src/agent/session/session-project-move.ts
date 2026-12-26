@@ -7,7 +7,7 @@ import { canonicalizeSessionWorkspace } from "../../tools/workspace-write/sessio
 import { dropKeptMoves, readKeptMoves } from "../../chat/chat-kept.js";
 import { listSessions, type updateSessionRecord } from "../../sessions/session-store.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
-import { normalizeWorkspaceGrants } from "../../tools/definitions/handlers/sandbox-roots.js";
+import { normalizeWorkspaceGrants } from "../../tools/sandbox-roots.js";
 import { resolveChatSessionTrees } from "../../sessions/project-deletion.js";
 import { sessionWorkingFolder } from "../../sessions/session-grants.js";
 import type { AgentStore } from "../store/agent-store.js";

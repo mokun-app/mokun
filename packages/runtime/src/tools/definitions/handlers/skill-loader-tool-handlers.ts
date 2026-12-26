@@ -18,13 +18,8 @@ import {
   primaryWriteGrantPath,
   resolveWorkspaceGrants,
   type SandboxRootSource
-} from "./sandbox-roots.js";
-
-export const SKILL_LOADER_TOOL_NAMES = new Set([
-  "enable_mcp_server",
-  "load_skill",
-  "read_skill_file"
-]);
+} from "../../sandbox-roots.js";
+import { SKILL_LOADER_TOOL_NAMES } from "../../skill-loader-tool-names.js";
 
 /** The verdict of a `load_skill`, with the delimited body (`skill-history.ts`) when it fit the budget. */
 export interface SkillLoadAck {

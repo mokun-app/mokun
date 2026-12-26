@@ -18,7 +18,7 @@ import {
   FINAL_TURN_GATES,
   type FinalTurnGateContext
 } from "../final-turn-gates.js";
-import { listRunningShellTasks } from "../../../tools/definitions/handlers/shell/shell-task-manager.js";
+import { listRunningShellTasks } from "../../../tools/shell/shell-task-manager.js";
 import { toolCallDeclaredReadOnly } from "../../../tools/tool-effects-read-only.js";
 import {
   historyExecutedToolSinceLastUser,

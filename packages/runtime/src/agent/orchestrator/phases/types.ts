@@ -234,7 +234,7 @@ export interface TurnContext {
    * This submit's shell-task owner scope (shell-task-owner.ts). Background-work
    * gates act only on tasks it started; absent → no task is considered owned.
    */
-  readonly shellTaskOwner?: import("../../../tools/definitions/handlers/shell/shell-task-owner.js").ShellTaskOwner;
+  readonly shellTaskOwner?: import("../../../tools/shell/shell-task-owner.js").ShellTaskOwner;
 
   // Whole-submit outcome bookkeeping, mutated by phases, read by runLoop.
   runBlocked: boolean;

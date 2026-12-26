@@ -30,7 +30,7 @@ import type { ImageAttachment } from "../../../image/types.js";
 import { renderBlockedRefusal } from "../../../agent/policy/steering-render.js";
 import { coerceStringArray } from "../../../agent/dialect/tool-arg-json.js";
 import { isLoopbackHttpUrl } from "../../../utils/loopback-host.js";
-import { resolveReadSandboxRoots, type WorkspaceGrant } from "./sandbox-roots.js";
+import { resolveReadSandboxRoots, type WorkspaceGrant } from "../../sandbox-roots.js";
 
 function parseRequestedPaths(args: Record<string, unknown>): string[] | undefined {
   const paths = coerceStringArray(args.paths, 500);

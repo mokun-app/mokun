@@ -87,6 +87,12 @@ export const RUNTIME_LAYERS = [
     ]
   },
   {
+    // The handlers run a tool call: they sit on the tool knowledge and the
+    // planes, and nothing below the agent reads them.
+    name: "tool execution",
+    folders: ["tools/definitions/handlers"]
+  },
+  {
     name: "agent",
     folders: [
       "agent",
@@ -112,15 +118,17 @@ export function layerOf(folder) {
 
 /**
  * The layered unit a `src`-relative posix path belongs to: its top-level
- * folder, or the two-segment sub-folder a layer lists by name (a plane under
- * `agent/` that tools build on).
+ * folder, or the deepest sub-folder a layer lists by name (a plane under
+ * `agent/` that tools build on, the tool handlers).
  */
 export function folderOf(relPath) {
   const slash = relPath.indexOf("/");
   if (slash < 0) return ENTRY_FOLDER;
-  const second = relPath.indexOf("/", slash + 1);
-  if (second > 0 && LAYER_INDEX.has(relPath.slice(0, second))) return relPath.slice(0, second);
-  return relPath.slice(0, slash);
+  let unit = relPath.slice(0, slash);
+  for (let end = relPath.indexOf("/", slash + 1); end > 0; end = relPath.indexOf("/", end + 1)) {
+    if (LAYER_INDEX.has(relPath.slice(0, end))) unit = relPath.slice(0, end);
+  }
+  return unit;
 }
 
 function walkSources(dir, out = []) {

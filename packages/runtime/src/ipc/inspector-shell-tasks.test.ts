@@ -6,9 +6,9 @@ import {
   getShellManager,
   killAllShellTasks,
   peekShellManager
-} from "../tools/definitions/handlers/shell/shell-task-manager.js";
-import { isPtyAvailable } from "../tools/definitions/handlers/shell/shell-pty.js";
-import { renderTerminalText } from "../tools/definitions/handlers/shell/terminal-text.js";
+} from "../tools/shell/shell-task-manager.js";
+import { isPtyAvailable } from "../tools/shell/shell-pty.js";
+import { renderTerminalText } from "../tools/shell/terminal-text.js";
 import {
   killInspectorShellTask,
   listInspectorShellTasks,
@@ -17,7 +17,7 @@ import {
   startInspectorShellTask,
   writeInspectorShellTask
 } from "./inspector-shell-tasks.js";
-import { appendBoundedShellOutput } from "../tools/definitions/handlers/shell/shell-output-window.js";
+import { appendBoundedShellOutput } from "../tools/shell/shell-output-window.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { handleWorkspaceInspectorAction } from "./processors/workspace-inspector-processor.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";

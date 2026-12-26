@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { handleKeptWorktreesAction } from "../../ipc/processors/kept-worktrees-processor.js";
 import type { IpcServerDeps } from "../../ipc/ipc-server-deps.js";
-import { runWithShellTaskOwner } from "../../tools/definitions/handlers/shell/shell-task-owner.js";
+import { runWithShellTaskOwner } from "../../tools/shell/shell-task-owner.js";
 import { discardKeptWorktree, listKeptWorktrees } from "./sub-agent-kept-worktrees.js";
 import {
   createSubAgentWorktree,

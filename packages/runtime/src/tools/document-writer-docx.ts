@@ -25,7 +25,7 @@ import { resolveTheme } from "./document-writer-theme.js";
 import { expandDocxGeneratedBlocks } from "./document-writer-citations.js";
 import { docxLanguageDefaults } from "./document-writer-docx-language.js";
 import { buildDocxTocPlan, type DocxTocPlan } from "./docx-toc-plan.js";
-import type { WorkspaceGrant } from "./definitions/handlers/sandbox-roots.js";
+import type { WorkspaceGrant } from "./sandbox-roots.js";
 
 /** A body block as a section takes it (paragraph, table, table of contents). */
 type DocxChild = import("docx").FileChild;

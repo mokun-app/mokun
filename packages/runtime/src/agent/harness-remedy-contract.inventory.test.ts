@@ -13,7 +13,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import { handleShellTool } from "../tools/definitions/handlers/shell-tool-handlers.js";
-import { killAllShellTasksForWorkspace } from "../tools/definitions/handlers/shell/shell-task-manager.js";
+import { killAllShellTasksForWorkspace } from "../tools/shell/shell-task-manager.js";
 import { guardShellPackagePolicies } from "../tools/definitions/handlers/shell/shell-policies.js";
 import { WorkspaceWriteTools } from "../tools/workspace/workspace-write.js";
 import {

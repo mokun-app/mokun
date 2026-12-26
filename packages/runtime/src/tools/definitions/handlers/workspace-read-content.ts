@@ -29,7 +29,7 @@ import {
 import { isWorkspaceVisionImagePath } from "../../tool-result-vision.js";
 import { isNotebookPath, notebookViewFromText } from "../../notebook/notebook-document.js";
 
-import { resolveReadSandboxRoots } from "./sandbox-roots.js";
+import { resolveReadSandboxRoots } from "../../sandbox-roots.js";
 
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import type { WorkspaceReadToolDeps } from "./workspace-read-tool-handlers.js";

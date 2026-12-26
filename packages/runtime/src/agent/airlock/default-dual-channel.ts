@@ -17,7 +17,7 @@ import type { DualChannelPayload } from "./dual-channel.js";
 import {
   extractTestFailureCatalog,
   isTestCommand
-} from "../../tools/definitions/handlers/shell/shell-result-interpretation.js";
+} from "../../tools/shell/shell-result-interpretation.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { truncateWithin } from "../../utils/text-utils.js";
 import { isToolResultFailure } from "../../tools/tool-result/tool-result-outcome.js";

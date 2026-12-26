@@ -1,5 +1,5 @@
 import { currentToolWorkspace } from "../../tools/tool-workspace-scope.js";
-import { currentSubAgentWorker } from "../../tools/definitions/handlers/shell/shell-task-owner.js";
+import { currentSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
 import { createPermissionMiddleware } from "../permission/permission-middleware.js";
 import {
   withShellReach,

@@ -20,7 +20,10 @@ import { webFetchPageFromContent } from "../web/web-fetch-result.js";
 import { parseToolArgumentsStrict } from "../../agent/dialect/tool-arg-normalize.js";
 import { extractWritePathsFromArgs } from "../tool-effects.js";
 import { extractUiDiff } from "../workspace-write/diff-preview.js";
-import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
+import {
+  executeBuiltinTool,
+  type BuiltinToolExecutorDeps
+} from "./handlers/builtin-tool-executor.js";
 import { writeSucceeded } from "./tool-write-plane.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 

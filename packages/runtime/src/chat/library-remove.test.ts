@@ -17,10 +17,7 @@ import {
 import { removeChatLibraryEntry, restoreDeletedLibraryEntry } from "./library-remove.js";
 import { removeChatSessionTrees } from "../sessions/project-deletion.js";
 import { mokunConfigDir } from "../utils/config-dir.js";
-import {
-  buildWorkspaceGrants,
-  tryResolveGrantedReadPath
-} from "../tools/definitions/handlers/sandbox-roots.js";
+import { buildWorkspaceGrants, tryResolveGrantedReadPath } from "../tools/sandbox-roots.js";
 
 function write(file: string, content = "x"): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });

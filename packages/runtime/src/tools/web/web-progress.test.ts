@@ -13,7 +13,7 @@ import { crawlFetchGraph } from "./web-fetch-crawl.js";
 import { webFetchPageFromContent } from "./web-fetch-result.js";
 import { processWebFetchPage } from "../definitions/handlers/web-fetch-digest.js";
 import { handleWebCollect } from "../definitions/handlers/web-collect-handler.js";
-import { runDonsetchFetch } from "../definitions/handlers/web-donsetch.js";
+import { runDonsetchFetch } from "./web-donsetch.js";
 import { runWithToolProgress } from "../../display-catalog/tool-progress.js";
 
 async function activitiesOf<T>(fn: () => Promise<T>): Promise<{ value: T; activities: string[] }> {

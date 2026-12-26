@@ -16,7 +16,7 @@ import {
   tryResolveGrantedReadPath,
   type GrantPathContext,
   type WorkspaceGrant
-} from "./sandbox-roots.js";
+} from "../../sandbox-roots.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 
 export interface EditDocumentDeps {

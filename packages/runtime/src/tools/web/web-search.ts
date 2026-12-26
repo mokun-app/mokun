@@ -23,7 +23,7 @@ import { htmlToMarkdown, extractTitle } from "../../utils/html-to-markdown.js";
 import { searchBrave, searchDuckDuckGo, searchSearXNG } from "./web-search-backends.js";
 import { searchExa } from "./web-search-exa.js";
 import { excerptSearchResults } from "./web-search-excerpt.js";
-import { runDonsetchSearch } from "../definitions/handlers/web-donsetch-search.js";
+import { runDonsetchSearch } from "./web-donsetch-search.js";
 import {
   applySearchFilters,
   filterByRecency,

@@ -3,7 +3,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it, vi } from "vitest";
 
-import { buildLaunchpad } from "./browser-pane-launchpad.js";
+import { buildLaunchpad } from "../definitions/handlers/browser-pane-launchpad.js";
 import { BrowserPaneVisits } from "./browser-pane-visits.js";
 
 vi.mock("./browser-pane-dev-origins.js", async (importOriginal) => ({

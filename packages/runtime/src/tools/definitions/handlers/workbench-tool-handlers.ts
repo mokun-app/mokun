@@ -20,7 +20,7 @@ import {
   resolveReadSandboxRoots,
   tryResolveGrantedReadPath,
   type WorkspaceGrant
-} from "./sandbox-roots.js";
+} from "../../sandbox-roots.js";
 
 export interface WorkbenchToolDeps {
   /** Roots whose shell managers hold the user's terminal panel, besides the tool's own root. */

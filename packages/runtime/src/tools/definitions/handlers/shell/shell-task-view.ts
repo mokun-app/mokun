@@ -1,6 +1,6 @@
-import { interpretShellCommandResult } from "./shell-result-interpretation.js";
-import type { ShellTask } from "./shell-task-manager.js";
-import { modelShellText } from "./terminal-text.js";
+import { interpretShellCommandResult } from "../../../shell/shell-result-interpretation.js";
+import type { ShellTask } from "../../../shell/shell-task-manager.js";
+import { modelShellText } from "../../../shell/terminal-text.js";
 
 const SHELL_PROMPT_PATTERNS = [
   /\((?:y\/n|Y\/n|y\/N)\)\s*$/i,

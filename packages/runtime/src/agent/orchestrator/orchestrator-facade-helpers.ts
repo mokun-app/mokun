@@ -4,7 +4,7 @@
  * hierarchy, and loop accessors.
  */
 
-import { killInFlightShellTasksOwnedBy } from "../../tools/definitions/handlers/shell/shell-task-manager.js";
+import { killInFlightShellTasksOwnedBy } from "../../tools/shell/shell-task-manager.js";
 import type { ToolRegistry } from "../tool-registry.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import type { WarmTurnSurface } from "../side-call/warm-side-call.js";

@@ -11,7 +11,7 @@ import {
 import type { KnowledgeIndex } from "../../../project-knowledge/project-knowledge-index-types.js";
 import { runWithToolCallSignal } from "../../../utils/tool-call-context.js";
 import { handleProjectKnowledgeTool } from "./project-knowledge-tool-handlers.js";
-import { buildWorkspaceGrants } from "./sandbox-roots.js";
+import { buildWorkspaceGrants } from "../../sandbox-roots.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 const SESSION = "535d7a79-1e70-42e9-9424-50604888a519";

@@ -29,7 +29,7 @@ import {
   WEB_DOMAIN_LIST_MAX,
   WEB_FANOUT_MAX_QUERIES,
   WEB_FANOUT_MAX_URLS
-} from "../../tools/definitions/handlers/web-tool-handlers-types.js";
+} from "../../tools/web/web-tool-handlers-types.js";
 import { WORKSPACE_READ_MAX_PATHS } from "../../tools/workspace-read/result-cap.js";
 import { asStringArray } from "../../utils/tool-arg-utils.js";
 

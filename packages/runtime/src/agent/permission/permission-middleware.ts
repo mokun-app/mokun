@@ -1,4 +1,4 @@
-import { currentSubAgentWorker } from "../../tools/definitions/handlers/shell/shell-task-owner.js";
+import { currentSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
 import {
   createSessionShellGrants,
   widenedRunNote,

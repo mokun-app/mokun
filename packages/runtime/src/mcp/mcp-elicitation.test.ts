@@ -7,7 +7,7 @@ import {
   userInputAnswersToElicitResult
 } from "./mcp-elicitation.js";
 import { McpToolBridge } from "./mcp-tool-bridge.js";
-import { runWithShellTaskOwner } from "../tools/definitions/handlers/shell/shell-task-owner.js";
+import { runWithShellTaskOwner } from "../tools/shell/shell-task-owner.js";
 
 describe("mcp elicitation → HITL", () => {
   it("maps enum and boolean schema properties to sequential ask-user steps", () => {

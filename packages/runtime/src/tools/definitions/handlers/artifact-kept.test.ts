@@ -13,8 +13,8 @@ import {
 } from "./artifact-read-handlers.js";
 import { handleCreateOrUpdateArtifact, handlePatchArtifact } from "./artifact-write-handlers.js";
 import { mapReadPath } from "./workspace-read-paths.js";
-import { resolveArtifactPath } from "./artifact-resolve.js";
-import { buildWorkspaceGrants } from "./sandbox-roots.js";
+import { resolveArtifactPath } from "../../artifact/artifact-resolve.js";
+import { buildWorkspaceGrants } from "../../sandbox-roots.js";
 
 const PAGE =
   "<!doctype html><html><head><title>Dash</title></head><body><h1>Dash v1</h1></body></html>";

@@ -31,7 +31,7 @@ import { ensureShellSettleNotices } from "../../../tools/definitions/handlers/sh
 import {
   runWithShellTaskOwner,
   type ShellTaskOwner
-} from "../../../tools/definitions/handlers/shell/shell-task-owner.js";
+} from "../../../tools/shell/shell-task-owner.js";
 import { noteSuppressedError, toError } from "../../../utils/unknown-error.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import {

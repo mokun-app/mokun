@@ -9,7 +9,7 @@ import type { DocumentAttachmentContext } from "./composer/composer-resume.js";
 import {
   executeBuiltinTool,
   type BuiltinToolExecutorDeps
-} from "../tools/definitions/builtin-tool-executor.js";
+} from "../tools/definitions/handlers/builtin-tool-executor.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import type {
   ChatCompletionChunk,

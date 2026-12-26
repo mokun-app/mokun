@@ -10,7 +10,7 @@ import { parseLsofListeners, parseNetstatListeners } from "./listening-port-owne
 import { protectSandboxLoopbackPort } from "../../sandbox/network-policy.js";
 
 const fakeTasks = vi.hoisted(() => ({ list: [] as object[] }));
-vi.mock("../definitions/handlers/shell/shell-task-manager.js", () => ({
+vi.mock("../shell/shell-task-manager.js", () => ({
   getShellManager: () => ({ list: () => fakeTasks.list })
 }));
 

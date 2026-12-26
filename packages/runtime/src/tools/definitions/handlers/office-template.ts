@@ -9,7 +9,7 @@ import {
   readTemplateParts,
   type TemplateParts
 } from "../../office-edit/template-theme.js";
-import { tryResolveGrantedReadPath, type GrantPathContext } from "./sandbox-roots.js";
+import { tryResolveGrantedReadPath, type GrantPathContext } from "../../sandbox-roots.js";
 
 export type OfficeTemplateResolution =
   { ref?: string; parts?: TemplateParts; abs?: string } | { error: string };

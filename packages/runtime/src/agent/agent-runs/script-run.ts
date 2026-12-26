@@ -9,7 +9,7 @@
 import { StringDecoder } from "node:string_decoder";
 import { spawn } from "node:child_process";
 
-import { resolveShellPlan } from "../../tools/definitions/handlers/shell/shell-spawn.js";
+import { resolveShellPlan } from "../../tools/shell/shell-spawn.js";
 import { killProcessGroup, trackProcessGroup } from "../../platform/process-group.js";
 import { describeCut, opClass, startLearnedDeadline } from "../../utils/learned-deadline.js";
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";

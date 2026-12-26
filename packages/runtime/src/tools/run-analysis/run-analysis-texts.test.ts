@@ -14,7 +14,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
 import { ANALYSIS_TOOLS } from "../definitions/analysis-tools.js";
-import { MAX_ANALYSIS_INPUT_FILES } from "../definitions/handlers/analysis-inputs.js";
+import { MAX_ANALYSIS_INPUT_FILES } from "./analysis-inputs.js";
 import { handleAnalysisTool } from "../definitions/handlers/analysis-tool-handlers.js";
 import { buildMinimalPdf } from "../document/fixtures/minimal-pdf.js";
 import {
@@ -427,7 +427,7 @@ describe.skipIf(!hasStagedPython)(
   () => {
     it("resolves relative paths in the working folder, not the session folder (session 2: 0 invoices found)", async () => {
       usePython();
-      const { buildWorkspaceGrants } = await import("../definitions/handlers/sandbox-roots.js");
+      const { buildWorkspaceGrants } = await import("../sandbox-roots.js");
       const session = await makeTempDir("mokun-chat-session-");
       const output = await handleAnalysisTool(
         "run_analysis",

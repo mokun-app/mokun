@@ -8,7 +8,7 @@ import { scaleToolBudget } from "../../../utils/tool-call-context.js";
 import { latinEquivalentLength } from "../../../utils/text-segmentation.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { appendWebResearchNotes, RESEARCH_NOTES_REL } from "../../web/web-research-ledger.js";
-import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
+import type { WebToolHandlerDeps } from "../../web/web-tool-handlers-types.js";
 import { progressHostLabel, reportToolProgress } from "../../../display-catalog/tool-progress.js";
 import { phrase } from "../../../display-catalog/render-phrase.js";
 import { absolutizeMarkdownUrls } from "../../../utils/html-to-markdown.js";

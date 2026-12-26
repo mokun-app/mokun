@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { handleListArtifacts } from "./artifact-read-handlers.js";
-import { buildWorkspaceGrants } from "./sandbox-roots.js";
+import { buildWorkspaceGrants } from "../../sandbox-roots.js";
 
 describe("handleListArtifacts", () => {
   it("lists the project library beside this chat's artifacts when no path is given", async () => {

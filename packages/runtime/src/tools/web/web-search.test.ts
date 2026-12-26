@@ -571,7 +571,7 @@ describe("donsetchSearch chain integration", () => {
 
   async function freshSearch(options: Record<string, unknown>) {
     vi.resetModules();
-    vi.doMock("../definitions/handlers/web-donsetch-search.js", () => ({
+    vi.doMock("./web-donsetch-search.js", () => ({
       runDonsetchSearch: runDonsetchSearchMock
     }));
     const mod = (await import("./web-search.js")) as {

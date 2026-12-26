@@ -9,10 +9,10 @@ import {
   getShellManager,
   killAllShellTasksForWorkspace,
   type ShellTask
-} from "./shell-task-manager.js";
-import type { ShellTaskOwner } from "./shell-task-owner.js";
+} from "../../../shell/shell-task-manager.js";
+import type { ShellTaskOwner } from "../../../shell/shell-task-owner.js";
 import { handleShellTool } from "../shell-tool-handlers.js";
-import { runWithShellTaskOwner, subAgentShellTaskOwner } from "./shell-task-owner.js";
+import { runWithShellTaskOwner, subAgentShellTaskOwner } from "../../../shell/shell-task-owner.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 const roots: string[] = [];

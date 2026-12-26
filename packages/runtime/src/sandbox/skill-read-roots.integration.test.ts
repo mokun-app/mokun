@@ -9,7 +9,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import {
   executeBuiltinTool,
   type BuiltinToolExecutorDeps
-} from "../tools/definitions/builtin-tool-executor.js";
+} from "../tools/definitions/handlers/builtin-tool-executor.js";
 import { canonicalizeSandboxPath, sandboxSocketDirFor } from "./cache-paths.js";
 import { grantableReadRoots } from "./home-read-confinement.js";
 import { buildBwrapArgv } from "./linux-bwrap.js";

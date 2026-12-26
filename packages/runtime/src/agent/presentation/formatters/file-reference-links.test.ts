@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { makeWorkspaceGrant } from "../../../tools/definitions/handlers/sandbox-roots.js";
+import { makeWorkspaceGrant } from "../../../tools/sandbox-roots.js";
 import { resolveFileReferenceLinks } from "./file-reference-links.js";
 
 function workspace(): { root: string; url: (rel: string) => string } {

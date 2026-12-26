@@ -1,6 +1,6 @@
 import type { AnyAgentEvent, EventSubscription } from "../events.js";
 import type { AgentOrchestrator } from "../orchestrator.js";
-import type { WorkspaceGrant } from "../../tools/definitions/handlers/sandbox-roots.js";
+import type { WorkspaceGrant } from "../../tools/sandbox-roots.js";
 import { projectToolCallTransitions } from "../tool-call-record.js";
 import type { AgentStore } from "../store/agent-store.js";
 import { handleBridgeEvent } from "./event-bridge-run-events.js";

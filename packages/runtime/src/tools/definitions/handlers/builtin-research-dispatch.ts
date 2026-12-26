@@ -1,4 +1,4 @@
-import type { BuiltinToolExecutorDeps } from "../builtin-tool-executor.js";
+import type { BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import { handleAnalysisTool } from "./analysis-tool-handlers.js";
 import type { BuiltinCallScope } from "./builtin-control-dispatch.js";
 import { deliverableCheckpointOf } from "./builtin-deliverable-dispatch.js";
@@ -7,7 +7,7 @@ import { handleMemoryTool } from "./memory-tool-handlers.js";
 import { handlePresentationTool } from "./presentation-tool-handlers.js";
 import { handleProjectChatTool } from "./project-chat-tool-handlers.js";
 import { handleProjectKnowledgeTool } from "./project-knowledge-tool-handlers.js";
-import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
+import type { WebToolHandlerDeps } from "../../web/web-tool-handlers-types.js";
 
 /** The web handler's deps, shared with `deep_research`. */
 export function buildWebToolDeps(

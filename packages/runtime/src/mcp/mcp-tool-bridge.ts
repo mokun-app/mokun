@@ -7,7 +7,7 @@ import { formatMcpCircuitOpenError, formatMcpSdkCallResult } from "./mcp-result.
 import { isModelVisibleMcpTool, mcpToolUiResourceUri } from "../contracts/mcp-app-meta.js";
 import { McpAppResourceCache, type McpAppResource } from "./mcp-app-resource.js";
 import { McpServerHealth } from "./mcp-server-health.js";
-import { currentShellTaskOwner } from "../tools/definitions/handlers/shell/shell-task-owner.js";
+import { currentShellTaskOwner } from "../tools/shell/shell-task-owner.js";
 import {
   buildResourcePromptTools,
   listPromptCommandsOf,

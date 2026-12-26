@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import type { ElicitRequest, ElicitResult } from "@modelcontextprotocol/client";
 import type { NormalizedUserInputStep, UserInputStepKind } from "../tools/user-input-request.js";
 import type { McpToolBridge } from "./mcp-tool-bridge.js";
-import { currentShellTaskOwner } from "../tools/definitions/handlers/shell/shell-task-owner.js";
+import { currentShellTaskOwner } from "../tools/shell/shell-task-owner.js";
 import { asRecord } from "../utils/unknown-record.js";
 import { phrase, renderBasePhrase, textPhrase } from "../display-catalog/render-phrase.js";
 import type { DisplayPhrase, UserInputStepPhrases } from "../contracts/presentation-types.js";

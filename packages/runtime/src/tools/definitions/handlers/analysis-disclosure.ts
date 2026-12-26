@@ -9,9 +9,9 @@ import { asScalarString } from "../../../utils/unknown-record.js";
 import { loadSpecRefTable } from "../../chart/chart-source.js";
 import { checkRowSources, formatRowSourceCheck } from "../../document/row-source-check.js";
 import { attachWrittenPaths } from "../../tool-effects.js";
-import { keepInlineProgram } from "./analysis-scripts.js";
+import { keepInlineProgram } from "../../run-analysis/analysis-scripts.js";
 import type { AnalysisToolDeps } from "./analysis-tool-handlers.js";
-import type { GrantPathContext } from "./sandbox-roots.js";
+import type { GrantPathContext } from "../../sandbox-roots.js";
 
 const RUN_ANALYSIS_MAX_RESULT_CHARS = 24_000;
 

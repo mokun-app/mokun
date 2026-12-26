@@ -21,7 +21,7 @@ vi.mock("../../web/web-search.js", async (importOriginal) => ({
 
 import { handleDownloadFile } from "./web-download-handler.js";
 import { makeTempDir } from "@mokun/core/test-support";
-import { makeWorkspaceGrant } from "./sandbox-roots.js";
+import { makeWorkspaceGrant } from "../../sandbox-roots.js";
 
 describe("handleDownloadFile in a chat session root", () => {
   afterEach(() => {

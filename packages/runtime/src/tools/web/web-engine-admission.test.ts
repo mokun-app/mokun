@@ -12,9 +12,10 @@ vi.mock("node:dns/promises", () => ({ lookup: lookupMock }));
 
 import { admitEngineUrl } from "./web-search-ssrf.js";
 
-const ENGINE_FILES = ["web-donsetch.ts", "web-crawl4ai.ts"].map((name) =>
-  path.join(import.meta.dirname, "..", "definitions", "handlers", name)
-);
+const ENGINE_FILES = [
+  path.join(import.meta.dirname, "web-donsetch.ts"),
+  path.join(import.meta.dirname, "..", "definitions", "handlers", "web-crawl4ai.ts")
+];
 const LAUNCHERS = new Set(["execFile", "execFileLearned", "spawn"]);
 
 function launchersWithoutAdmission(file: string): string[] {

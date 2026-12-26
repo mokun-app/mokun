@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   flushSymbolIndexes: vi.fn(async () => undefined)
 }));
 
-vi.mock("./definitions/handlers/shell/shell-task-manager.js", () => ({
+vi.mock("./shell/shell-task-manager.js", () => ({
   killAllShellTasks: mocks.killAllShellTasks
 }));
 vi.mock("./workspace/workspace-change-feed.js", () => ({

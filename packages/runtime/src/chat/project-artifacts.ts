@@ -14,7 +14,7 @@ import {
   chatProjectLibraryRoot,
   chatSessionRoot
 } from "./chat-session-layout.js";
-import { artifactSpecKind } from "../tools/definitions/handlers/artifact-manifest.js";
+import { artifactSpecKind } from "../tools/artifact/artifact-manifest.js";
 import { lineageWireFields, sessionLineageReader } from "./artifact-lineage.js";
 import { lineageFactsReader } from "./artifact-lineage-facts.js";
 import {

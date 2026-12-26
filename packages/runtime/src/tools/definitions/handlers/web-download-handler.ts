@@ -6,10 +6,14 @@ import { pipeline } from "node:stream/promises";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
 import { resolveValidatedWriteTarget } from "../write-target.js";
-import { checkpointSubjectPath, displayGrantedPath, type WorkspaceGrant } from "./sandbox-roots.js";
+import {
+  checkpointSubjectPath,
+  displayGrantedPath,
+  type WorkspaceGrant
+} from "../../sandbox-roots.js";
 import { safeFetch, validateFetchUrl } from "../../web/web-search.js";
 import { pickStringArg } from "../../../utils/tool-arg-utils.js";
-import { MAX_DOWNLOAD_BYTES } from "./web-tool-handlers-types.js";
+import { MAX_DOWNLOAD_BYTES } from "../../web/web-tool-handlers-types.js";
 import { failOpenBounds, isTimeoutError } from "../../../utils/deadline.js";
 import { opClass, startLearnedDeadline } from "../../../utils/learned-deadline.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";

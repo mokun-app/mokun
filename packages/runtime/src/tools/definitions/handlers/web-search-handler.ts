@@ -10,7 +10,7 @@ import {
   WEB_DOMAIN_LIST_MAX,
   WEB_FANOUT_MAX_QUERIES,
   type WebToolHandlerDeps
-} from "./web-tool-handlers-types.js";
+} from "../../web/web-tool-handlers-types.js";
 import { missingTargetError } from "../../tool-arg-targets.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { isRecord } from "../../../utils/unknown-record.js";

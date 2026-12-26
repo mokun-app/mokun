@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { executeBuiltinTool } from "./builtin-tool-executor.js";
+import { executeBuiltinTool } from "./handlers/builtin-tool-executor.js";
 import { webFetchPageFromContent } from "../web/web-fetch-result.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

@@ -11,9 +11,9 @@ import net from "node:net";
 import { isEgressApproved } from "../../../approval/egress-approval.js";
 import { classifyResolvedHostname } from "../../../../utils/url-guard.js";
 import { isLoopbackHttpUrl } from "../../../../utils/loopback-host.js";
-import { shellOutputTotalChars } from "./shell-output-window.js";
-import type { ShellTask } from "./shell-task-types.js";
-import { readModelShellWindow } from "./terminal-text.js";
+import { shellOutputTotalChars } from "../../../shell/shell-output-window.js";
+import type { ShellTask } from "../../../shell/shell-task-types.js";
+import { readModelShellWindow } from "../../../shell/terminal-text.js";
 import { noteSuppressedError } from "../../../../utils/unknown-error.js";
 
 const PROBE_INTERVAL_MS = 250;

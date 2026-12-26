@@ -12,8 +12,11 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { webFetchPageFromContent } from "../web/web-fetch-result.js";
-import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
-import { buildWorkspaceGrants, inContextFileUnder } from "./handlers/sandbox-roots.js";
+import {
+  executeBuiltinTool,
+  type BuiltinToolExecutorDeps
+} from "./handlers/builtin-tool-executor.js";
+import { buildWorkspaceGrants, inContextFileUnder } from "../sandbox-roots.js";
 
 const roots: string[] = [];
 afterEach(() => {

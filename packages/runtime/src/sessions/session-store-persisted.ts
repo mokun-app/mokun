@@ -9,7 +9,7 @@ import { resolvePersistedWorkspaceAttribution } from "../tools/workspace-write/s
 import type { AppSettings } from "../settings/app-settings.js";
 import { isPersistedContextEpoch } from "./context-epoch-persist.js";
 import { normalizeSessionPins } from "./session-pins.js";
-import { makeWorkspaceGrant } from "../tools/definitions/handlers/sandbox-roots.js";
+import { makeWorkspaceGrant } from "../tools/sandbox-roots.js";
 import { sessionWorkingFolder } from "./session-grants.js";
 import { carrySessionFiling } from "./session-list-filing.js";
 import { carrySessionRunOrigin } from "./session-run-origin.js";

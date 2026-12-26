@@ -169,7 +169,7 @@ export interface GeneratePresentationOptions {
   /** Checkpoint sink so Restore checkpoint covers generated decks. */
   checkpointManager?: { recordBeforeWrite(filePath: string): void };
   /** Workspace grants — local image sources may sit in a granted folder. */
-  grants?: readonly import("../definitions/handlers/sandbox-roots.js").WorkspaceGrant[];
+  grants?: readonly import("../sandbox-roots.js").WorkspaceGrant[];
   /**
    * Pre-validated output target (`resolveDeliverableFileTarget`). When set it
    * replaces `spec.outputPath` resolution — the handler owns the boundary.

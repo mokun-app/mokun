@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolveWorkspaceOutputPath } from "./web-collect-records.js";
 import { handleWebCollect } from "./web-collect-handler.js";
-import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
+import type { WebToolHandlerDeps } from "../../web/web-tool-handlers-types.js";
 import {
   webFetchErrorPage,
   webFetchPageFromContent,

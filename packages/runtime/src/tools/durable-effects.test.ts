@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { DURABLE_TOOL_EFFECTS, incognitoRefusal } from "./durable-effects.js";
-import { executeBuiltinTool } from "./definitions/builtin-tool-executor.js";
-import type { BuiltinToolExecutorDeps } from "./definitions/builtin-tool-executor.js";
+import { executeBuiltinTool } from "./definitions/handlers/builtin-tool-executor.js";
+import type { BuiltinToolExecutorDeps } from "./definitions/handlers/builtin-tool-executor.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 
 /** Every builtin that writes outside the chat it runs in. */

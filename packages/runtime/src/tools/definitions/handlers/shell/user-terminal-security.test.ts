@@ -10,9 +10,9 @@ import {
 import { startInspectorShellTask } from "../../../../ipc/inspector-shell-tasks.js";
 import { buildUserToolEnv } from "../../../../platform/user-tool-env.js";
 import { handleShellTool } from "../shell-tool-handlers.js";
-import { resolveInteractiveShell } from "./interactive-shell.js";
-import { isPtyAvailable } from "./shell-pty.js";
-import { getShellManager } from "./shell-task-manager.js";
+import { resolveInteractiveShell } from "../../../shell/interactive-shell.js";
+import { isPtyAvailable } from "../../../shell/shell-pty.js";
+import { getShellManager } from "../../../shell/shell-task-manager.js";
 import { handleReadTerminalTool } from "./user-terminal-read.js";
 
 const SHELL_LANE_METHODS = [

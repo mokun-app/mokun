@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { ANALYSIS_SCRIPTS_DIR } from "../tools/definitions/handlers/analysis-scripts.js";
+import { ANALYSIS_SCRIPTS_DIR } from "../tools/run-analysis/analysis-scripts.js";
 import {
   CHAT_ARTIFACTS_DIR,
   CHAT_LIBRARY_DIR,

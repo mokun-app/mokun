@@ -16,7 +16,7 @@ import { renderBlockedRefusal } from "../policy/steering-render.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../orchestrator/tool-risk-map.js";
 import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
 import { runWithToolWorkspace } from "../../tools/tool-workspace-scope.js";
-import { runAsSubAgentWorker } from "../../tools/definitions/handlers/shell/shell-task-owner.js";
+import { runAsSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
 import { textPhrase } from "../../display-catalog/render-phrase.js";
 import { resolveDeferredExecutionPaths } from "../../sandbox/cache-paths.js";
 import { resolvePermissionAskPreflight } from "./permission-ask-policy.js";

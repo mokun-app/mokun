@@ -9,7 +9,7 @@ import { fetchWithPrefetchCache } from "./web-prefetch-cache.js";
 import { FETCH_MAX_CHARS } from "../../web/web-search-page-fetch.js";
 import { webFetchPageFromContent } from "../../web/web-fetch-result.js";
 import { runCrawl4Ai } from "./web-crawl4ai.js";
-import type { WebToolHandlerDeps } from "./web-tool-handlers-types.js";
+import type { WebToolHandlerDeps } from "../../web/web-tool-handlers-types.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 
 function applyFieldFilter(records: WebCollectRecord[], fields: string[]): WebCollectRecord[] {

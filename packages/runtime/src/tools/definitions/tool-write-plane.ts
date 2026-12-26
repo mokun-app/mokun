@@ -38,7 +38,7 @@ import {
 import { type ChatDeliverableScope } from "../../chat/chat-session-layout.js";
 import { prepareDesignPageAssets } from "../../design/design-system-page-assets.js";
 import { isToolResultFailure } from "../tool-result/tool-result-outcome.js";
-import { versionArtifactPreImage } from "./handlers/artifact-manifest.js";
+import { versionArtifactPreImage } from "../artifact/artifact-manifest.js";
 import { isHarnessOwnedPath } from "../../agent/policy/path-boundary-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { resolveWorkspaceToolAbsPath } from "../../workspace/workspace-path-resolve.js";
@@ -62,7 +62,7 @@ import {
   inContextFileUnder,
   resolveWorkspaceGrants,
   type SandboxRootSource
-} from "./handlers/sandbox-roots.js";
+} from "../sandbox-roots.js";
 
 /** Checkpoint sink as the executor sees it (CheckpointManager or a test double). */
 export interface WritePlaneCheckpointSink {

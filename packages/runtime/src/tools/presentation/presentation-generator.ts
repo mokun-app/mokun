@@ -16,10 +16,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import { normalizePresentationSpec } from "./presentation-spec-normalizer.js";
-import {
-  tryResolveGrantedReadPath,
-  type WorkspaceGrant
-} from "../definitions/handlers/sandbox-roots.js";
+import { tryResolveGrantedReadPath, type WorkspaceGrant } from "../sandbox-roots.js";
 import { normalizeHexColor } from "../document-writer.js";
 import { auroraSpots, renderGlowBackdrop } from "./presentation-backdrop.js";
 import {

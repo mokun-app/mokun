@@ -2,10 +2,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AgentStore } from "../agent/store/agent-store.js";
-import {
-  getShellManager,
-  killAllShellTasks
-} from "../tools/definitions/handlers/shell/shell-task-manager.js";
+import { getShellManager, killAllShellTasks } from "../tools/shell/shell-task-manager.js";
 import type { BrowserPaneHost } from "../tools/browser-pane/browser-pane-host.js";
 import type { BrowserPaneState } from "../tools/browser-pane/browser-pane-types.js";
 import { BrowserPaneBaselines, baselineKey } from "../tools/browser-pane/browser-pane-baselines.js";

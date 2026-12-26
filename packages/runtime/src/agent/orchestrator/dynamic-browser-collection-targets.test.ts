@@ -9,7 +9,7 @@ vi.mock("../../tools/web/web-search.js", async (importOriginal) => ({
 }));
 
 import { handleWebCollect } from "../../tools/definitions/handlers/web-collect-handler.js";
-import { makeWorkspaceGrant } from "../../tools/definitions/handlers/sandbox-roots.js";
+import { makeWorkspaceGrant } from "../../tools/sandbox-roots.js";
 import { toRegisteredTool, ToolRegistry } from "../tool-registry.js";
 import { AgentEventEmitter } from "../events.js";
 import { runDynamicBrowserCollection } from "./dynamic-browser-collection.js";

@@ -275,6 +275,7 @@ const CHAT_AUDIENCE_SOURCE_PREFIXES = [
   "tools/definitions/artifact-", // chat artifact tool descriptions
   "tools/definitions/chat-project-tools.ts", // chat project tool descriptions
   "tools/definitions/handlers/artifact-", // chat artifact handler results
+  "tools/artifact/artifact-html-quality.ts", // quality findings returned to the chat model by the artifact handlers
   "tools/definitions/handlers/document-tool-handlers.ts", // Office renderer results
   "tools/definitions/handlers/edit-document-tool-handler.ts", // edit_document results
   "tools/office-edit/", // edit_document op engine (reasons returned to the chat model)

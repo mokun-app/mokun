@@ -19,13 +19,13 @@ import { readFile } from "node:fs/promises";
 import type { ArtifactPreviewUnit } from "../chat/chat-artifact-previews.js";
 import { chatFileToolPath, resolveChatFileAcrossRoots } from "../chat/chat-files.js";
 import { chatSessionRoot } from "../chat/chat-session-layout.js";
-import { readBoardHidden } from "../tools/definitions/handlers/artifact-manifest.js";
+import { readBoardHidden } from "../tools/artifact/artifact-manifest.js";
 import {
   loadWhiteboardSpec,
   saveWhiteboardContent,
   setArtifactBoardHidden,
   WhiteboardRevisionConflict
-} from "../tools/definitions/handlers/artifact-save.js";
+} from "../tools/artifact/artifact-save.js";
 import { readWhiteboardDocument } from "../whiteboard/whiteboard-document.js";
 import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
 import { emptyDesignBoard, reconcileDesignBoard } from "./design-board.js";

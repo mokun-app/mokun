@@ -11,11 +11,8 @@
 import { asScalarString } from "../../utils/unknown-record.js";
 import { extractDocumentArtifact } from "../document/extract-artifact.js";
 import { formatRefAnchor } from "../../utils/document-ref.js";
-import { splitAnalysisRef } from "../definitions/handlers/analysis-inputs.js";
-import {
-  resolveGrantedReadPath,
-  type GrantPathContext
-} from "../definitions/handlers/sandbox-roots.js";
+import { splitAnalysisRef } from "../run-analysis/analysis-inputs.js";
+import { resolveGrantedReadPath, type GrantPathContext } from "../sandbox-roots.js";
 import { tablesFromArtifact, type AnalysisTable } from "../run-analysis/run-analysis-tables.js";
 import { checkRowSources, type RowSourceCheck } from "../document/row-source-check.js";
 import { chartDataFromTable } from "./chart-spec.js";

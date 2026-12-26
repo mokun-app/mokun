@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ShellTask } from "./shell-task-manager.js";
+import type { ShellTask } from "../../../shell/shell-task-manager.js";
 import { toShellTaskView } from "./shell-task-view.js";
 
 function task(extra: Partial<ShellTask> = {}): ShellTask {

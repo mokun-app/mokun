@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { mokunConfigDir } from "../../../utils/config-dir.js";
-import { donsetchEnv } from "./web-donsetch.js";
+import { donsetchEnv } from "../../web/web-donsetch.js";
 import {
   alignDonsetchGhostProfileWithPinnedChrome,
   chromiumUsernsSandboxDenied,
@@ -12,7 +12,7 @@ import {
   ensureGhostChromeLauncher,
   pinGhostChrome,
   redirectDonsetchState
-} from "./web-donsetch-ghost.js";
+} from "../../web/web-donsetch-ghost.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 const TRACKED = [

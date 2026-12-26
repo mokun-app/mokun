@@ -2,7 +2,10 @@ import { formatDocumentRef } from "../../../utils/document-ref.js";
 import { runAnalysis } from "../../run-analysis/run-analysis.js";
 import { pickStringArg } from "../../../utils/tool-arg-utils.js";
 import type { AnalysisKernelHost } from "../../run-analysis/run-analysis-kernel.js";
-import { readProgramArguments, resolveScriptArgument } from "./analysis-scripts.js";
+import {
+  readProgramArguments,
+  resolveScriptArgument
+} from "../../run-analysis/analysis-scripts.js";
 import { analysisSandboxOptions, approvedReadGrants } from "./analysis-sandbox.js";
 import { resolveAnalysisSources, type AnalysisSources } from "./analysis-sources.js";
 import {
@@ -18,7 +21,7 @@ import {
   resolveGrantedWritePath,
   type GrantPathContext,
   type WorkspaceGrant
-} from "./sandbox-roots.js";
+} from "../../sandbox-roots.js";
 
 const MAX_DISCLOSED_INPUTS = 12; // @provenance cap
 

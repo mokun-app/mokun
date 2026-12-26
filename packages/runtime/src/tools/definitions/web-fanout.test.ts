@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 
 import { RESEARCH_NOTES_REL } from "../web/web-research-ledger.js";
 import { webFetchPageFromContent } from "../web/web-fetch-result.js";
-import { executeBuiltinTool } from "./builtin-tool-executor.js";
+import { executeBuiltinTool } from "./handlers/builtin-tool-executor.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 async function tmpRoot(): Promise<string> {

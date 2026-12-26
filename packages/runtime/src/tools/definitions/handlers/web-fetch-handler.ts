@@ -25,7 +25,7 @@ import {
 } from "../../web/web-fetch-result.js";
 import { FETCH_READ_MAX_CHARS } from "../../web/web-search-page-fetch.js";
 import { escalateFetch, fetchWithPreferredEngine, isBlockedFetchPage } from "./web-fetch-engine.js";
-import { WEB_FANOUT_MAX_URLS, type WebToolHandlerDeps } from "./web-tool-handlers-types.js";
+import { WEB_FANOUT_MAX_URLS, type WebToolHandlerDeps } from "../../web/web-tool-handlers-types.js";
 import { progressHostLabel, reportToolProgress } from "../../../display-catalog/tool-progress.js";
 import { phrase } from "../../../display-catalog/render-phrase.js";
 import { missingTargetError } from "../../tool-arg-targets.js";

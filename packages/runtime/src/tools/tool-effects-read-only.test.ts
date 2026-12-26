@@ -272,9 +272,9 @@ describe("path-bearing arguments of the builtin schemas", () => {
  * callers resolve and bound them.
  */
 const INTERNAL_OPTION_READS: Readonly<Record<string, readonly string[]>> = {
-  "tools/definitions/handlers/shell/shell-pty.ts": ["cwd"],
-  "tools/definitions/handlers/shell/shell-spawn.ts": ["cwd"],
-  "tools/definitions/handlers/shell/shell-task-launch.ts": ["cwd"],
+  "tools/shell/shell-pty.ts": ["cwd"],
+  "tools/shell/shell-spawn.ts": ["cwd"],
+  "tools/shell/shell-task-launch.ts": ["cwd"],
   "design/code-components/bundle-plugin.ts": ["dir"],
   "design/design-pack-system-write.ts": ["dir"],
   "skills/skill-shell-cwd.ts": ["cwd"]

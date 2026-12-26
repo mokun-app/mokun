@@ -12,7 +12,7 @@ import { extractDocumentArtifact } from "../../document/extract-artifact.js";
 import { unitsForAnchor } from "../../document/read-window.js";
 import { tablesFromArtifact } from "../../run-analysis/run-analysis-tables.js";
 import { resolveWorkspaceToolAbsPath } from "../../../workspace/workspace-path-resolve.js";
-import { splitAnalysisRef } from "./analysis-inputs.js";
+import { splitAnalysisRef } from "../../run-analysis/analysis-inputs.js";
 import type { AnalysisToolDeps } from "./analysis-tool-handlers.js";
 import {
   displayGrantedPath,
@@ -20,7 +20,7 @@ import {
   resolveGrantedReadPath,
   type GrantPathContext,
   type WorkspaceGrant
-} from "./sandbox-roots.js";
+} from "../../sandbox-roots.js";
 
 /** A `read` entry is a grant only where the permission plane's approval covers it — never on the argument's word. */
 function isUnderApprovedRead(abs: string): boolean {

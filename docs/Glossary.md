@@ -219,7 +219,7 @@ Three words come up in every entry:
 ## Page medium
 
 - **Meaning:** the output type an HTML page is judged as (a deck, a document, a website, …), one of `DESIGN_OUTPUT_TYPES`. It comes from the Design project's output type, else the medium the page's artifact manifest recorded, else the page's `<html data-mokun-medium>` marker; the manifest keeps a recorded medium when a later write drops the marker. A page with a medium gets design-page treatment (no app-page rubric, contrast and per-type render findings); a page without one is an app page.
-- **Owners:** `design/design-project-fact.ts` (`pageMedium`, `resolvePageMedium`), `tools/definitions/handlers/artifact-manifest.ts` (`medium`, `readRecordedMedium`), `tools/definitions/handlers/artifact-save.ts` (records it).
+- **Owners:** `design/design-project-fact.ts` (`pageMedium`, `resolvePageMedium`), `tools/artifact/artifact-manifest.ts` (`medium`, `readRecordedMedium`), `tools/artifact/artifact-save.ts` (records it).
 - **Not to be confused with:** `auto`, a Design project's choice to let the model pick the medium — never a page medium.
 
 ## Palette knob

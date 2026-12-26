@@ -1,4 +1,4 @@
-import type { SandboxRootSource } from "./sandbox-roots.js";
+import type { SandboxRootSource } from "../../sandbox-roots.js";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { planReplaceBatch, type ReplaceBatchEdit } from "../../workspace-write/batch.js";
@@ -8,14 +8,14 @@ import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import {
   deriveArtifactPathFromContent,
   normalizeArtifactRequestedPath
-} from "./artifact-path-utils.js";
-import { saveArtifactContent } from "./artifact-save.js";
+} from "../../artifact/artifact-path-utils.js";
+import { saveArtifactContent } from "../../artifact/artifact-save.js";
 import { exportArtifactPdf, wantsArtifactPdf, withPdfExport } from "./artifact-pdf-export.js";
 import {
   artifactNamingOnDisk,
   resolveArtifactPath,
   resolveArtifactPathForRead
-} from "./artifact-resolve.js";
+} from "../../artifact/artifact-resolve.js";
 
 export async function handleCreateOrUpdateArtifact(
   name: "create_artifact" | "update_artifact",

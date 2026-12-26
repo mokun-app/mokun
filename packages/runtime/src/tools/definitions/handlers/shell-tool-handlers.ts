@@ -13,8 +13,11 @@ import {
   outputIsOsSandboxDenialOnly,
   reportsProgramExit,
   sandboxHintContextFor
-} from "./shell/shell-result-interpretation.js";
-import { noteShellOutlivedWait, resolveShellStartupWaitMs } from "./shell/shell-startup-wait.js";
+} from "../../shell/shell-result-interpretation.js";
+import {
+  noteShellOutlivedWait,
+  resolveShellStartupWaitMs
+} from "../../shell/shell-startup-wait.js";
 import { tryShellWaitReadiness } from "./shell/shell-readiness-wait.js";
 import {
   guardShellPackagePolicies,
@@ -25,8 +28,8 @@ import {
   getShellManager,
   type ShellStartOptions,
   type ShellTask
-} from "./shell/shell-task-manager.js";
-import { currentShellTaskOwner } from "./shell/shell-task-owner.js";
+} from "../../shell/shell-task-manager.js";
+import { currentShellTaskOwner } from "../../shell/shell-task-owner.js";
 import {
   currentToolCallSignal,
   refuseAsHarness,
@@ -36,9 +39,9 @@ import {
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";
 import { shellPromptHint, toShellTaskView } from "./shell/shell-task-view.js";
 import { shellLiveOutputReporter } from "./shell/shell-live-output.js";
-import { modelShellText, readModelShellWindow } from "./shell/terminal-text.js";
-import { shellOutputTotalChars } from "./shell/shell-output-window.js";
-import { waitForShellChange } from "./shell/shell-output-wait.js";
+import { modelShellText, readModelShellWindow } from "../../shell/terminal-text.js";
+import { shellOutputTotalChars } from "../../shell/shell-output-window.js";
+import { waitForShellChange } from "../../shell/shell-output-wait.js";
 import { resolveShellTaskHandlerName } from "../../shell/shell-task-actions.js";
 import { inSandboxSwitchNote } from "../../../sandbox/in-sandbox-switches.js";
 import type { SandboxWideningStore } from "../../../sandbox/types.js";
@@ -47,7 +50,7 @@ import {
   primaryWriteGrantPath,
   resolveWriteSandboxRoots,
   type WorkspaceGrant
-} from "./sandbox-roots.js";
+} from "../../sandbox-roots.js";
 
 export { resolveShellTaskHandlerName } from "../../shell/shell-task-actions.js";
 
@@ -290,8 +293,8 @@ export function formatForegroundExecBody(
   return `${body}${semanticNote}${suffix}`;
 }
 
-export { buildFileBackedShellScripts } from "./shell/shell-spawn.js";
-export { killAllShellTasks } from "./shell/shell-task-manager.js";
+export { buildFileBackedShellScripts } from "../../shell/shell-spawn.js";
+export { killAllShellTasks } from "../../shell/shell-task-manager.js";
 
 const SHELL_TOOL_NAMES = new Set([
   "shell_exec",

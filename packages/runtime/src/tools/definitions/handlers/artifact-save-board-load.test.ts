@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { loadWhiteboardSpec, saveWhiteboardContent } from "./artifact-save.js";
+import { loadWhiteboardSpec, saveWhiteboardContent } from "../../artifact/artifact-save.js";
 
 const rel = "artifacts/flow/flow.html";
 

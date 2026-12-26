@@ -43,7 +43,7 @@ import { getWorkspaceReader } from "../workspace-tools.js";
 import { asStringArray } from "../../../utils/tool-arg-utils.js";
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";
 import type { WorkspaceReadToolDeps } from "./workspace-read-tool-handlers.js";
-import { resolveReadSandboxRoots } from "./sandbox-roots.js";
+import { resolveReadSandboxRoots } from "../../sandbox-roots.js";
 import { documentDisplayPath, isInsideGrant, mapReadPath } from "./workspace-read-paths.js";
 import {
   isMissingPathError,

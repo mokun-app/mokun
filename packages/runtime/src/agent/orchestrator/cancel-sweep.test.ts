@@ -3,7 +3,7 @@ import { rm } from "node:fs/promises";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AgentOrchestrator } from "../orchestrator.js";
-import { getShellManager } from "../../tools/definitions/handlers/shell/shell-task-manager.js";
+import { getShellManager } from "../../tools/shell/shell-task-manager.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 const tmpDirs: string[] = [];

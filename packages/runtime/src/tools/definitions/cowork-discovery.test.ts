@@ -17,8 +17,11 @@ import { generateCoworkCorpus, type CoworkCorpus } from "../document/fixtures/co
 import { capTotalMatches, isRgMatchLine } from "../ripgrep.js";
 import { webFetchPageFromContent } from "../web/web-fetch-result.js";
 import { numericCandidates } from "../workspace/workspace-document-search.js";
-import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
-import { buildWorkspaceGrants } from "./handlers/sandbox-roots.js";
+import {
+  executeBuiltinTool,
+  type BuiltinToolExecutorDeps
+} from "./handlers/builtin-tool-executor.js";
+import { buildWorkspaceGrants } from "../sandbox-roots.js";
 
 let corpus: CoworkCorpus;
 let d: BuiltinToolExecutorDeps;

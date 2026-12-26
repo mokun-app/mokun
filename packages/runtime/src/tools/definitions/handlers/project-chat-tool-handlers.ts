@@ -1,24 +1,11 @@
 import { chatProjectRootOf } from "../../../chat/chat-session-layout.js";
+import type { ProjectChatHistory } from "../../../sessions/project-chat-history.js";
 
 const PROJECT_CHAT_TOOL_NAMES = new Set(["list_project_chats", "read_project_chat"]);
 
-interface ProjectChatScope {
+export interface ProjectChatToolDeps {
   workspaceRoot: string;
   currentSessionId?: string;
-}
-
-/** A project's other chats as the history tools read them; the session store answers. */
-export interface ProjectChatHistory {
-  /** False in the general chat space, which is not a project. */
-  enabled(projectRoot: string): boolean;
-  /** The project's other chats, narrowed by `query` when one is given. */
-  find(
-    input: ProjectChatScope & { query?: string; maxResults: number }
-  ): Promise<readonly object[]>;
-  read(input: ProjectChatScope & { sessionId: string; maxChars: number }): object | null;
-}
-
-export interface ProjectChatToolDeps extends ProjectChatScope {
   /** Absent → the tools report unavailable. */
   projectChats?: ProjectChatHistory;
 }

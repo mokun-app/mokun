@@ -59,7 +59,7 @@ export { stopAllFileContextWatchers } from "./tools/file-context-watcher.js";
 export {
   killAllShellTasks,
   killAllShellTasksForWorkspace
-} from "./tools/definitions/handlers/shell/shell-task-manager.js";
+} from "./tools/shell/shell-task-manager.js";
 export { endShellSessionWork } from "./tools/definitions/handlers/shell/shell-task-settle-notify.js";
 export {
   disposeRuntimeProcessResources,
@@ -362,7 +362,7 @@ export {
   refreshWorkspaceSummaryFn,
   releaseWorkspaceReadState
 } from "./tools/definitions/workspace-tools.js";
-export { executeBuiltinTool } from "./tools/definitions/builtin-tool-executor.js";
+export { executeBuiltinTool } from "./tools/definitions/handlers/builtin-tool-executor.js";
 export {
   TOOL_EFFECTS,
   extractWritePathsFromArgs,
@@ -572,7 +572,7 @@ export {
   type WorkspaceGrant,
   type WorkspaceGrantAccess,
   type WorkspaceGrantOrigin
-} from "./tools/definitions/handlers/sandbox-roots.js";
+} from "./tools/sandbox-roots.js";
 export { sessionGrantPaths, sessionWorkingFolder } from "./sessions/session-grants.js";
 export { listStoredSessionFolders } from "./sessions/session-list-store.js";
 export { configureDocumentArtifactDiskCache } from "./tools/document/artifact-cache.js";

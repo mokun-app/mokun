@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { makeWorkspaceGrant } from "../../tools/definitions/handlers/sandbox-roots.js";
+import { makeWorkspaceGrant } from "../../tools/sandbox-roots.js";
 import { AgentEventBridge } from "../event-bridge/agent-event-bridge.js";
 import { AgentStore } from "../store/agent-store.js";
 import type { AgentEventHandler, AnyAgentEvent, EventSubscription } from "../events.js";

@@ -24,7 +24,7 @@ const REVIEWED: Record<string, string> = {
     "replays a request of the page under verification, whose URL validateBrowserVerifyUrl admitted",
   "browser-pane/browser-pane-ad-block-lists.ts": "filter-list URLs come from the bundled catalog",
   "document/office-pack.ts": "download URL comes from the bundled pack manifest",
-  "definitions/handlers/web-donsetch-install.ts": "release URL comes from the pinned manifest"
+  "web/web-donsetch-install.ts": "release URL comes from the pinned manifest"
 };
 
 function sourceFiles(dir: string): string[] {

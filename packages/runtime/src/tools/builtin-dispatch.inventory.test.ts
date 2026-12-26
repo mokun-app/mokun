@@ -18,8 +18,8 @@ import { extractWebCitations } from "../agent/presentation/formatters/citations.
 import { resolveToolResultHistoryCharLimit } from "./tool-result-budget.js";
 import { BUILTIN_TOOLS } from "./agent-tools.js";
 import { BUILTIN_TOOL_ICONS } from "./builtin-tool-icons.js";
-import { BUILTIN_INLINE_DISPATCH_TOOLS } from "./definitions/builtin-tool-executor.js";
-import { SKILL_LOADER_TOOL_NAMES } from "./definitions/handlers/skill-loader-tool-handlers.js";
+import { BUILTIN_INLINE_DISPATCH_TOOLS } from "./definitions/handlers/builtin-tool-executor.js";
+import { SKILL_LOADER_TOOL_NAMES } from "./skill-loader-tool-names.js";
 import { CHAT_PROJECT_ONLY_TOOLS } from "../agent/prepare-tools.js";
 import { CHAT_SURFACE_ARTIFACT_TOOL_SET } from "../agent/artifact-tool-names.js";
 import { formatToolLabel } from "../agent/presentation/formatters/tool-labels.js";
@@ -30,7 +30,7 @@ import { TOOL_EFFECTS } from "./tool-effects.js";
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const HANDLERS_DIR = path.join(THIS_DIR, "definitions/handlers");
-const EXECUTOR = path.join(THIS_DIR, "definitions/builtin-tool-executor.ts");
+const EXECUTOR = path.join(THIS_DIR, "definitions/handlers/builtin-tool-executor.ts");
 
 /** Dispatched when a host injects a sub-agent tool; not a built-in definition. */
 const INTERNAL_DISPATCH_WITHOUT_DEFINITION = new Set(["spawn_subagent"]);

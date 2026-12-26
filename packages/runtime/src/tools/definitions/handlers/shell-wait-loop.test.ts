@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { handleShellTool } from "./shell-tool-handlers.js";
-import { killAllShellTasksForWorkspace } from "./shell/shell-task-manager.js";
+import { killAllShellTasksForWorkspace } from "../../shell/shell-task-manager.js";
 
 const roots: string[] = [];
 

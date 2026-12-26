@@ -10,10 +10,14 @@
  * they reach the model (the shell is the user's, so it may have printed any).
  */
 
-import { getShellManager, type ShellTask } from "./shell-task-manager.js";
+import { getShellManager, type ShellTask } from "../../../shell/shell-task-manager.js";
 import { redactSecretText } from "../../../../utils/redaction.js";
 import { graphemeCutIndex } from "../../../../utils/text-segmentation.js";
-import { renderTerminal, startsOnFullScreen, type RenderedTerminal } from "./terminal-text.js";
+import {
+  renderTerminal,
+  startsOnFullScreen,
+  type RenderedTerminal
+} from "../../../shell/terminal-text.js";
 
 const DEFAULT_MAX_CHARS = 6000;
 const MAX_CHARS = 20_000; // @provenance cap

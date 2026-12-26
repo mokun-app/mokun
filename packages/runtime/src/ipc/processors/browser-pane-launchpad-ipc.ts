@@ -2,7 +2,7 @@
  * The browser pane's start page over IPC (`browserPaneLaunchpad`,
  * `browserPaneStartScript`, `browserPaneRecentPages`, `browserPaneDevOrigins`,
  * `browserPaneRestartTask`): the projection and the
- * script start live in `tools/browser-pane/browser-pane-launchpad.ts`, the
+ * script start live in `tools/definitions/handlers/browser-pane-launchpad.ts`, the
  * visited pages in `BrowserPaneVisits`. The deps are the displayed
  * conversation's, like every `browserPane*` method.
  */
@@ -19,7 +19,7 @@ import {
   restartChatTask,
   startProjectScript,
   type LaunchpadScope
-} from "../../tools/browser-pane/browser-pane-launchpad.js";
+} from "../../tools/definitions/handlers/browser-pane-launchpad.js";
 import { normalizeBrowserPaneUrl } from "../../tools/browser-pane/browser-pane-url.js";
 import { asRecordOrEmpty } from "../../utils/unknown-record.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
