@@ -1,6 +1,5 @@
 import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
 import { foreignSourcePathsFromCall } from "./foreign-source-paths.js";
-import { listedFileBlocks } from "./listed-file-blocks.js";
 import { callListsMatchedFiles, capturesExternalPixels, readPathsOfCall } from "./result-origin.js";
 import {
   buildShingleHashes,
@@ -14,33 +13,21 @@ import { EgressGrants } from "./egress-grants.js";
 import { ReuseAllowances } from "./reuse-allowances.js";
 import { SeenUrls } from "./seen-urls.js";
 import { UntrustedEmbeddings } from "./untrusted-embeddings.js";
+import { UntrustedShingleStore } from "./untrusted-shingle-store.js";
+import { TaintedSources } from "./tainted-sources.js";
 import { downloadedPathsFromToolResult } from "./shell-retrieval.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { cosineSimilarity } from "../../embeddings/contrastive-match.js";
 import {
   appendBounded,
-  rootRelativePath,
   singlePageOf,
   type OfferedSources,
   type ResultOrigin
 } from "./ledger-support.js";
-import { trimTrailing } from "../../utils/char-trim.js";
 import type { SubmitUntrustedInput } from "../../contracts/untrusted-input.js";
 
 export type { OfferedSources, ResultOrigin } from "./ledger-support.js";
 
-/**
- * Shingle hashes kept per run: 4 bytes each, 512 KiB, and the merged index a
- * lookup searches is the same size again, so 1.0 MiB in all (the 16,384 hashes
- * of 64 bytes this replaces were 1.0 MB). A result keeps up to 32,768
- * (`tool-result-provenance.ts`), so this holds four of the longest, seven pages
- * of 200,000 characters and five hundred results of ordinary length (3,000
- * characters, 250 shingles). The oldest results go first. Measured with 126,000
- * hashes: rebuilding the index after a change 3.3 ms, scoring a candidate against
- * it 1.6 ms, noting a result of 40,000 characters and scoring 16 ms.
- * @provenance measured
- */
-const MAX_LEDGER_SHINGLES = 131_072;
 const MAX_LEDGER_URLS = 512; // @provenance cap
 const MAX_LEDGER_DOMAINS = 512; // @provenance cap
 /**
@@ -69,68 +56,26 @@ export interface ReuseFloors {
 }
 
 export class UntrustedContentLedger {
-  /** Shingle hashes of each untrusted result, oldest first. */
-  private readonly shingleResults: Uint32Array[] = [];
-  private shingleTotal = 0;
-  /** Where each stored result came from (absent for attachments and re-read files); leaves with its result. */
-  private readonly originOfResult = new WeakMap<Uint32Array, ResultOrigin>();
-  /** Every stored hash, ascending; rebuilt when a lookup follows a change. */
-  private shingleIndex: Uint32Array | null = null;
   private readonly urlOrder: string[] = [];
   private readonly urlSet = new Set<string>();
   private readonly domainOrder: string[] = [];
   private readonly domainSet = new Set<string>();
-  private readonly taintedPaths = new Set<string>();
-  /** Directories and files a clone or download filled with other people's content (read-only taint: running them is not gated). */
-  private readonly foreignRoots = new Set<string>();
+  private readonly sources = new TaintedSources();
   private readonly seenUrls = new SeenUrls();
   private readonly egress = new EgressGrants();
   private readonly embeddings = new UntrustedEmbeddings();
   private readonly reuse = new ReuseAllowances();
+  private readonly shingles = new UntrustedShingleStore(this.reuse);
   private untrustedVisual = false;
-  /** Per file: the merged index without its allowed results; emptied with `shingleIndex`. */
-  private readonly unapprovedShingleIndex = new Map<string, Uint32Array>();
 
   noteToolResult(provenance: ToolResultProvenance, _content: string, origin?: ResultOrigin): void {
     if (provenance.provenanceClass !== "untrusted_origin") return;
-    this.noteShingles(provenance.shingleHashes);
+    this.shingles.note(provenance.shingleHashes);
     if (origin && provenance.shingleHashes.length > 0) {
-      this.originOfResult.set(provenance.shingleHashes, origin);
+      this.shingles.setOrigin(provenance.shingleHashes, origin);
     }
     appendBounded(this.urlOrder, this.urlSet, provenance.urls, MAX_LEDGER_URLS);
     appendBounded(this.domainOrder, this.domainSet, provenance.domains, MAX_LEDGER_DOMAINS);
-  }
-
-  private noteShingles(hashes: Uint32Array): void {
-    if (hashes.length === 0) return;
-    this.shingleResults.push(hashes);
-    this.shingleTotal += hashes.length;
-    while (this.shingleTotal > MAX_LEDGER_SHINGLES && this.shingleResults.length > 1) {
-      this.shingleTotal -= this.shingleResults.shift()!.length;
-    }
-    this.shingleIndex = null;
-    this.unapprovedShingleIndex.clear();
-  }
-
-  private mergedShingles(scope: LedgerScope = "all"): Uint32Array {
-    // A file without an allowance reads everything.
-    const allowed = scope === "all" ? undefined : this.reuse.allowanceFor(scope.approvedFor);
-    const key = allowed && scope !== "all" ? scope.approvedFor : undefined;
-    const cached = key === undefined ? this.shingleIndex : this.unapprovedShingleIndex.get(key);
-    if (cached) return cached;
-    const results = allowed
-      ? this.shingleResults.filter((hashes) => !allowed.results.has(hashes))
-      : this.shingleResults;
-    const merged = new Uint32Array(results.reduce((sum, hashes) => sum + hashes.length, 0));
-    let at = 0;
-    for (const hashes of results) {
-      merged.set(hashes, at);
-      at += hashes.length;
-    }
-    merged.sort();
-    if (key === undefined) this.shingleIndex = merged;
-    else this.unapprovedShingleIndex.set(key, merged);
-    return merged;
   }
 
   /** Record direct attachment text as untrusted input without pretending it was a tool result. */
@@ -148,20 +93,14 @@ export class UntrustedContentLedger {
     );
   }
 
-  /**
-   * Mark a source file untrusted by origin (a user attachment). The shingle
-   * ledger keeps one result's shingles only up to its cap; registering the path
-   * means every later tool read of ANY part of it re-enters as untrusted.
-   */
+  /** Mark a source file untrusted by origin (`TaintedSources.noteTaintedSource`). */
   noteTaintedSource(path: string): void {
-    const normalizedPath = normalizeWorkspaceRelPath(path);
-    if (normalizedPath) this.taintedPaths.add(normalizedPath);
+    this.sources.noteTaintedSource(path);
   }
 
   /** Mark a clone / download location foreign: reading anything under it re-enters as untrusted. */
   noteForeignSource(path: string, workspaceRoot?: string): void {
-    const root = rootRelativePath(path, workspaceRoot);
-    if (root && root !== "." && root !== "..") this.foreignRoots.add(root);
+    this.sources.noteForeignSource(path, workspaceRoot);
   }
 
   /** Record URLs a tool result showed verbatim (search hits, page links, file text). */
@@ -204,10 +143,10 @@ export class UntrustedContentLedger {
   isExposed(): boolean {
     return (
       this.untrustedVisual ||
-      this.shingleResults.length > 0 ||
+      this.shingles.results.length > 0 ||
       this.urlOrder.length > 0 ||
       this.domainOrder.length > 0 ||
-      this.taintedPaths.size > 0
+      this.sources.pathCount > 0
     );
   }
 
@@ -278,7 +217,7 @@ export class UntrustedContentLedger {
     queryVectors: ReadonlyArray<readonly number[]>,
     floors: ReuseFloors
   ): Promise<OfferedSources> {
-    const results = this.shingleResults.filter(
+    const results = this.shingles.results.filter(
       (hashes) => shingleOverlap(write.text, hashes).ratio >= floors.lexical
     );
     const stored = queryVectors.length > 0 ? await this.untrustedEmbeddings() : [];
@@ -287,26 +226,15 @@ export class UntrustedContentLedger {
     );
     this.reuse.offer(callId, normalizeWorkspaceRelPath(write.path), results, vectors);
     return {
-      origins: results.flatMap((hashes) => this.originOfResult.get(hashes) ?? []),
+      origins: results.flatMap((hashes) => this.shingles.originOf(hashes) ?? []),
       unattributed:
-        vectors.length + results.filter((hashes) => !this.originOfResult.has(hashes)).length
+        vectors.length + results.filter((hashes) => !this.shingles.originOf(hashes)).length
     };
   }
 
-  /**
-   * The stored result that holds most of `text`'s shingles, and where it came
-   * from; undefined when none matches or the best one has no recorded origin.
-   * The same scope the assessment ran in, so an allowed source is not named.
-   */
+  /** Where the stored result closest to `text` came from (`UntrustedShingleStore.bestOrigin`). */
   bestOrigin(text: string, scope: LedgerScope = "all"): ResultOrigin | undefined {
-    const allowed = scope === "all" ? undefined : this.reuse.allowanceFor(scope.approvedFor);
-    let best: { matched: number; hashes: Uint32Array } | undefined;
-    for (const hashes of this.shingleResults) {
-      if (allowed?.results.has(hashes)) continue;
-      const { matched } = shingleOverlap(text, hashes);
-      if (matched > (best?.matched ?? 0)) best = { matched, hashes };
-    }
-    return best ? this.originOfResult.get(best.hashes) : undefined;
+    return this.shingles.bestOrigin(text, scope);
   }
 
   /**
@@ -316,7 +244,7 @@ export class UntrustedContentLedger {
    */
   settleOffer(callId: string, allowed: boolean): void {
     this.settleEgressOffer(callId, allowed);
-    if (this.reuse.settle(callId, allowed)) this.unapprovedShingleIndex.clear();
+    if (this.reuse.settle(callId, allowed)) this.shingles.dropUnapprovedIndexes();
   }
 
   /**
@@ -361,10 +289,10 @@ export class UntrustedContentLedger {
     ).map((path) => ({
       path,
       text: content,
-      foreign: this.isUnderForeignRoot(path, workspaceRoot)
+      foreign: this.sources.isUnderForeignRoot(path, workspaceRoot)
     }));
     if (callListsMatchedFiles(toolName, argumentsJson, content)) {
-      const listed = this.untrustedListedIn(content, workspaceRoot);
+      const listed = this.sources.listedIn(content, workspaceRoot);
       if (listed) reads.push(listed);
     }
     for (const { path: sourcePath, text, foreign } of reads) {
@@ -394,7 +322,7 @@ export class UntrustedContentLedger {
     const normalizedPath = normalizeWorkspaceRelPath(path);
     if (!normalizedPath) return;
     if (this.assess(content).overlapRatio >= MAJORITY_UNTRUSTED_OVERLAP) {
-      this.taintedPaths.add(normalizedPath);
+      this.sources.addPath(normalizedPath);
     }
   }
 
@@ -403,63 +331,13 @@ export class UntrustedContentLedger {
     content: string,
     workspaceRoot?: string
   ): ToolResultProvenance | null {
-    const normalizedPath = normalizeWorkspaceRelPath(path);
-    if (!normalizedPath) return null;
-    if (!this.isUnderForeignRoot(path, workspaceRoot) && !this.taintedPaths.has(normalizedPath)) {
-      return null;
-    }
-    const { urls, domains } = extractUrlsAndDomains(content);
-    const shingleHashes = buildShingleHashes(content);
-    const provenance: ToolResultProvenance = {
-      toolName: "tainted_path_reentry",
-      provenanceClass: "untrusted_origin",
-      urls,
-      domains,
-      shingleHashes,
-      reenteredFromTaintedPath: normalizedPath
-    };
-    this.noteToolResult(provenance, content);
+    const provenance = this.sources.reentryProvenance(path, content, workspaceRoot);
+    if (provenance) this.noteToolResult(provenance, content);
     return provenance;
   }
 
-  /**
-   * The lines of a search result that belong to tainted files or foreign roots
-   * (what the search read of them), found by the result's structure; null when
-   * it lists none.
-   */
-  private untrustedListedIn(
-    content: string,
-    workspaceRoot?: string
-  ): { path: string; text: string; foreign: boolean } | null {
-    const root = workspaceRoot ? trimTrailing(normalizeWorkspaceRelPath(workspaceRoot), "/") : "";
-    let first: string | undefined;
-    let foreign = false;
-    const texts: string[] = [];
-    for (const block of listedFileBlocks(content)) {
-      const relative = rootRelativePath(block.path, workspaceRoot);
-      const underForeign = this.isUnderForeignRoot(block.path, workspaceRoot);
-      const tainted = [
-        normalizeWorkspaceRelPath(block.path),
-        relative,
-        root ? `${root}/${relative}` : relative
-      ].find((candidate) => this.taintedPaths.has(candidate));
-      if (!underForeign && tainted === undefined) continue;
-      first ??= underForeign ? block.path : tainted;
-      foreign ||= underForeign;
-      texts.push(block.text);
-    }
-    return first === undefined ? null : { path: first, text: texts.join("\n"), foreign };
-  }
-
-  private isUnderForeignRoot(path: string, workspaceRoot?: string): boolean {
-    const relative = rootRelativePath(path, workspaceRoot);
-    return [...this.foreignRoots].some(
-      (root) => relative === root || relative.startsWith(`${root}/`)
-    );
-  }
-
   hasTaintedPath(path: string): boolean {
-    return this.taintedPaths.has(normalizeWorkspaceRelPath(path));
+    return this.sources.hasTaintedPath(path);
   }
 
   assess(
@@ -471,7 +349,7 @@ export class UntrustedContentLedger {
     totalShingles: number;
     matchedDomains: string[];
   } {
-    const overlap = shingleOverlap(text, this.mergedShingles(scope));
+    const overlap = shingleOverlap(text, this.shingles.merged(scope));
     const { domains } = extractUrlsAndDomains(text);
     const matchedDomains = domains.filter((domain) => this.domainSet.has(domain));
     return {
@@ -489,10 +367,10 @@ export class UntrustedContentLedger {
     taintedPathCount: number;
   } {
     return {
-      shingleCount: this.shingleTotal,
+      shingleCount: this.shingles.total,
       urlCount: this.urlOrder.length,
       domainCount: this.domainOrder.length,
-      taintedPathCount: this.taintedPaths.size
+      taintedPathCount: this.sources.pathCount
     };
   }
 }
