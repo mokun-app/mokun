@@ -8,51 +8,31 @@
  * blur / Escape / ⌘↵; an empty new text element is removed again.
  */
 
-import {
-  connectorFractionAt,
-  connectorLabelPoint,
-  connectorLayout
-} from "../whiteboard/whiteboard-connector-route.js";
+import { connectorLabelPoint, connectorLayout } from "../whiteboard/whiteboard-connector-route.js";
 import { targetBoardRect } from "../whiteboard/whiteboard-geometry.js";
 import { contentText } from "../whiteboard/whiteboard-shorthand.js";
-import {
-  WHITEBOARD_LIMITS,
-  type WhiteboardElement,
-  type WhiteboardSpec,
-  type WhiteboardText
-} from "../whiteboard/whiteboard-spec-types.js";
-import { deleteItems, locate, resizeItem } from "./commands.js";
-import { patchFrame } from "./commands-board.js";
-import { cellRect, fitMindText, patchCard, setCell } from "./commands-blocks.js";
-import { setConnectorLabel } from "./commands-connectors.js";
-import { formatItems, holdsText, setContent, type TextHolder } from "./commands-format.js";
+import type { WhiteboardSpec, WhiteboardText } from "../whiteboard/whiteboard-spec-types.js";
+import { locate } from "./commands.js";
+import { holdsText } from "./commands-format.js";
 import type { EditorContext } from "./context.js";
 import type { BoardView } from "./board-view.js";
 import { selectedRangeIn, selectRange } from "./field-selection.js";
 import type { Point } from "./hit-test.js";
-import { htmlToRich, richToHtml, sameRich } from "./rich-text.js";
+import { htmlToRich } from "./rich-text.js";
+import { committedText, isMindShape } from "./text-edit-commit.js";
+import {
+  editedText,
+  storedSize,
+  textTargetFor,
+  type OpenOptions,
+  type TextTarget
+} from "./text-edit-target.js";
+import { placeCaret, plainTextField, richTextField } from "./text-field.js";
 import { fitFontSize } from "./text-fit.js";
-import { cellLook, lookOf, type FieldLook } from "./text-field-look.js";
-import { fittingText, limitField } from "./ui-limits.js";
-
-type Target =
-  | { kind: "rich"; id: string }
-  | { kind: "frame"; id: string }
-  | { kind: "label"; id: string; index: number | undefined; at: number }
-  | { kind: "cell"; id: string; row: number; col: number }
-  | { kind: "card"; id: string };
-
-type PlainTarget = Exclude<Target, { kind: "rich" }>;
-
-const PLAIN_LIMITS: Record<PlainTarget["kind"], number> = {
-  cell: WHITEBOARD_LIMITS.cellChars,
-  card: WHITEBOARD_LIMITS.cardTitleChars,
-  frame: WHITEBOARD_LIMITS.frameNameChars,
-  label: WHITEBOARD_LIMITS.connectorLabelChars
-};
+import { targetLook, type FieldLook } from "./text-field-look.js";
 
 interface Session {
-  target: Target;
+  target: TextTarget;
   field: HTMLTextAreaElement | HTMLDivElement;
   isNew: boolean;
   /** The undo step that created a new item: abandoning it (left empty) joins that step. */
@@ -66,17 +46,6 @@ interface Session {
   fitSize: number | undefined;
 }
 
-export interface OpenOptions {
-  selectAll?: boolean;
-  isNew?: boolean;
-  /** Edit this label of a connector. */
-  label?: number;
-  /** Add a label to a connector where it was double-clicked. */
-  labelAt?: Point;
-  /** Edit one table cell. */
-  cell?: { row: number; col: number };
-}
-
 type Mark = "bold" | "italic" | "underline" | "strike";
 const COMMANDS: Record<Mark, string> = {
   bold: "bold",
@@ -85,10 +54,6 @@ const COMMANDS: Record<Mark, string> = {
   strike: "strikeThrough"
 };
 const MARK_KEYS: Record<string, Mark> = { b: "bold", i: "italic", u: "underline" };
-
-function storedSize(element: TextHolder): number {
-  return element.kind === "shape" ? (element.fontSize ?? 16) : element.fontSize;
-}
 
 export interface TextEditorHooks {
   /** A mind-map key while typing in a node: the editor commits, then the board adds the node. */
@@ -144,33 +109,13 @@ export class TextEditor {
     const createdStep = options.isNew === true ? this.context.store.historyMark() : undefined;
     this.commit();
     const spec = this.context.store.state.spec;
-    const target = this.targetFor(spec, id, options);
+    const target = textTargetFor(this.context.store, spec, id, options);
     if (!target) return;
-    const found = locate(spec, id);
-    let original: string | WhiteboardText = "";
-    let size = 13;
-    if (target.kind === "rich" && found && holdsText(found.element)) {
-      original = found.element.content ?? "";
-      size = storedSize(found.element);
-    } else if (target.kind === "frame")
-      original = spec.frames.find((item) => item.id === id)?.name ?? "";
-    else if (target.kind === "label")
-      original =
-        target.index === undefined
-          ? ""
-          : ((spec.connectors ?? []).find((item) => item.id === id)?.labels?.[target.index]?.text ??
-            "");
-    else if (target.kind === "cell" && found?.element.kind === "table") {
-      original = found.element.rows[target.row]?.[target.col] ?? "";
-      size = found.element.fontSize ?? 14;
-    } else if (target.kind === "card" && found?.element.kind === "card") {
-      original = found.element.title;
-      size = 15;
-    }
+    const { original, size } = editedText(spec, id, target);
     const field =
       target.kind === "rich"
-        ? this.richField(original)
-        : this.plainField(contentText(original), target);
+        ? richTextField(original)
+        : plainTextField(contentText(original), target);
     this.session = {
       target,
       field,
@@ -198,90 +143,11 @@ export class TextEditor {
     if (target.kind === "rich") this.board.setHidden(id, true);
     // Focus now so keys typed right after the double-click land in the field.
     field.focus({ preventScroll: true });
-    this.placeCaret(field, options.selectAll === true);
+    placeCaret(field, options.selectAll === true);
     requestAnimationFrame(() => {
       if (this.session?.field === field && this.context.layers.shadow.activeElement !== field)
         field.focus({ preventScroll: true });
     });
-  }
-
-  private targetFor(spec: WhiteboardSpec, id: string, options: OpenOptions): Target | undefined {
-    const found = locate(spec, id);
-    if (found?.element.locked) return undefined;
-    if (options.cell && found?.element.kind === "table")
-      return { kind: "cell", id, ...options.cell };
-    if (found?.element.kind === "card") return { kind: "card", id };
-    if (found && holdsText(found.element)) return { kind: "rich", id };
-    if (spec.frames.some((item) => item.id === id)) return { kind: "frame", id };
-    const connector = (spec.connectors ?? []).find((item) => item.id === id);
-    if (!connector) return undefined;
-    if (options.label !== undefined)
-      return {
-        kind: "label",
-        id,
-        index: options.label,
-        at: connector.labels?.[options.label]?.at ?? 0.5
-      };
-    // No label index: add one (where double-clicked, else halfway), unless the line is full.
-    const full = WHITEBOARD_LIMITS.connectorLabels;
-    if ((connector.labels?.length ?? 0) >= full) {
-      this.context.store.toast(`${full}/${full}`);
-      return undefined;
-    }
-    const layout = options.labelAt ? connectorLayout(spec, connector) : undefined;
-    const at = layout && options.labelAt ? connectorFractionAt(layout, options.labelAt) : 0.5;
-    return { kind: "label", id, index: undefined, at };
-  }
-
-  private richField(content: string | WhiteboardText): HTMLDivElement {
-    const field = document.createElement("div");
-    field.className = "wb-editor-field is-rich";
-    field.contentEditable = "true";
-    field.spellcheck = true;
-    field.setAttribute("role", "textbox");
-    field.setAttribute("aria-multiline", "true");
-    field.dataset.placeholder = "Type something…";
-    field.innerHTML = richToHtml(content);
-    field.classList.toggle("is-empty", !field.textContent);
-    // Pasted text arrives plain: the board's own marks are the only formatting.
-    field.addEventListener("paste", (event) => {
-      event.preventDefault();
-      const pasted = event.clipboardData?.getData("text/plain") ?? "";
-      const fits = fittingText(field, pasted);
-      // Inserting nothing would delete what is selected.
-      if (fits) document.execCommand("insertText", false, fits);
-    });
-    return limitField(field, WHITEBOARD_LIMITS.textChars);
-  }
-
-  private plainField(text: string, target: PlainTarget): HTMLTextAreaElement {
-    const field = document.createElement("textarea");
-    const pill = target.kind === "frame" || target.kind === "label";
-    field.className = `wb-editor-field${pill ? " is-pill" : target.kind === "cell" ? " is-cell" : " is-card"}`;
-    field.value = text;
-    field.spellcheck = true;
-    field.rows = 1;
-    field.placeholder =
-      target.kind === "frame"
-        ? "Frame name"
-        : target.kind === "label"
-          ? "Label"
-          : target.kind === "card"
-            ? "Card title"
-            : "";
-    return limitField(field, PLAIN_LIMITS[target.kind]);
-  }
-
-  private placeCaret(field: HTMLTextAreaElement | HTMLDivElement, selectAll: boolean): void {
-    if (field instanceof HTMLTextAreaElement) {
-      if (selectAll) field.select();
-      else field.setSelectionRange(field.value.length, field.value.length);
-      return;
-    }
-    const range = document.createRange();
-    range.selectNodeContents(field);
-    if (!selectAll) range.collapse(false);
-    selectRange(range);
   }
 
   /**
@@ -359,7 +225,7 @@ export class TextEditor {
     }
   }
 
-  private openNextCell(target: Extract<Target, { kind: "cell" }>, step: 1 | -1): void {
+  private openNextCell(target: Extract<TextTarget, { kind: "cell" }>, step: 1 | -1): void {
     const table = locate(this.context.store.state.spec, target.id)?.element;
     if (table?.kind !== "table") return;
     const cols = table.rows[0]?.length ?? 1;
@@ -393,14 +259,14 @@ export class TextEditor {
       });
       return;
     }
-    const look = this.lookFor(spec, target);
+    const look = targetLook(spec, target);
     if (!look) return;
     this.layout(session, look);
   }
 
   private pillPoint(
     spec: WhiteboardSpec,
-    target: Extract<Target, { kind: "frame" | "label" }>
+    target: Extract<TextTarget, { kind: "frame" | "label" }>
   ): Point | undefined {
     if (target.kind === "frame") {
       const rect = targetBoardRect(spec, target.id);
@@ -411,29 +277,6 @@ export class TextEditor {
     if (!layout) return undefined;
     const at = this.context.toScreen(connectorLabelPoint(layout, target.at));
     return { x: at.x - 90, y: at.y - 13 };
-  }
-
-  private lookFor(
-    spec: WhiteboardSpec,
-    target: Extract<Target, { kind: "rich" | "cell" | "card" }>
-  ): FieldLook | undefined {
-    const found = locate(spec, target.id);
-    if (!found) return undefined;
-    if (target.kind === "cell") {
-      const cell = cellRect(spec, target.id, target.row, target.col);
-      const table = targetBoardRect(spec, target.id);
-      if (!cell || !table || found.element.kind === "stroke") return undefined;
-      const box = {
-        x: found.owner.box.x + found.element.box.x,
-        y: found.owner.box.y + found.element.box.y
-      };
-      return cellLook(cell, found.element.rotation ?? 0, {
-        x: box.x + found.element.box.width / 2,
-        y: box.y + found.element.box.height / 2
-      });
-    }
-    const frame = spec.frames.find((item) => item.id === found.owner.id);
-    return lookOf(spec, found.owner, found.element, frame?.font);
   }
 
   private layout(session: Session, look: FieldLook): void {
@@ -516,48 +359,15 @@ export class TextEditor {
     this.board.setHidden(target.id, false);
     const store = this.context.store;
     const spec = store.state.spec;
-    let next = spec;
-    let abandoned = false;
-    switch (target.kind) {
-      case "frame":
-        if (value.trim() && value !== original) next = patchFrame(spec, target.id, { name: value });
-        break;
-      case "label":
-        if (value !== original)
-          next = setConnectorLabel(spec, target.id, value, target.index, target.at);
-        break;
-      case "cell":
-        // Untouched: leave the cell as the board holds it now (it may have been edited meanwhile).
-        if (value !== original) next = setCell(spec, target.id, target.row, target.col, value);
-        break;
-      case "card":
-        if (value !== original) next = patchCard(spec, target.id, { title: value });
-        break;
-      case "rich": {
-        const element = locate(spec, target.id)?.element;
-        if (element?.kind === "text" && !rich?.text.trim()) {
-          next = isNew || contentText(original) ? deleteItems(spec, [target.id]) : spec;
-          abandoned = isNew;
-          break;
-        }
-        if (rich && !sameRich(original, rich)) next = setContent(spec, target.id, rich);
-        const current = locate(next, target.id)?.element;
-        // Keep the auto-fitted size the field showed, so nothing jumps on commit.
-        const mind = isMindShape(current);
-        if (
-          !mind &&
-          fitSize !== undefined &&
-          holdsText(current) &&
-          storedSize(current) !== fitSize
-        ) {
-          next = formatItems(next, [target.id], { fontSize: fitSize });
-        }
-        next = growText(next, target.id, typedHeight);
-        // A mind node grows to its text instead of shrinking the font; its map re-lays out.
-        if (mind) next = fitMindText(next, target.id);
-        break;
-      }
-    }
+    const { next, abandoned } = committedText(spec, {
+      target,
+      isNew,
+      original,
+      fitSize,
+      typedHeight,
+      value,
+      rich
+    });
     store.set({ editingId: undefined }, "ui");
     const exists =
       locate(next, target.id) !== undefined ||
@@ -571,21 +381,4 @@ export class TextEditor {
     // Nothing changed: still re-render, the item was hidden under the field.
     if (!committed) store.set({}, "spec");
   }
-}
-
-/** Free text grows to fit what was typed (never shrinks under the user). */
-function growText(spec: WhiteboardSpec, id: string, needed: number): WhiteboardSpec {
-  const found = locate(spec, id);
-  if (!found || found.element.kind !== "text" || needed <= found.element.box.height + 2)
-    return spec;
-  return resizeItem(spec, id, {
-    x: found.owner.box.x + found.element.box.x,
-    y: found.owner.box.y + found.element.box.y,
-    width: found.element.box.width,
-    height: Math.ceil(needed)
-  });
-}
-
-function isMindShape(element: WhiteboardElement | undefined): boolean {
-  return element?.kind === "shape" && element.mind === true;
 }

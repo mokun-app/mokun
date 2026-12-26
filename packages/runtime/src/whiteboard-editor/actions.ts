@@ -34,7 +34,7 @@ import { mindParent, relayoutMindMaps } from "./commands-blocks.js";
 import { duplicateWithConnectors } from "./commands-connectors.js";
 import type { EditorContext } from "./context.js";
 import type { WhiteboardHost } from "./host.js";
-import type { OpenOptions } from "./text-editor.js";
+import type { OpenOptions } from "./text-edit-target.js";
 import { selectionRect, unionRect } from "./hit-test.js";
 import {
   writeGridPreference,
