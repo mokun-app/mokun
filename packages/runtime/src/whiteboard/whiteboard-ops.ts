@@ -32,66 +32,9 @@ import { boardOwner, type ElementOwner } from "./whiteboard-owners.js";
 import { contentText } from "./whiteboard-shorthand.js";
 import { WHITEBOARD_MIND_MAP_FORM, WHITEBOARD_MIND_NODE_OP } from "./whiteboard-element-forms.js";
 import type { WhiteboardSpec } from "./whiteboard-spec.js";
+import { OP_ALIASES, WHITEBOARD_OP_NAMES } from "./whiteboard-op-names.js";
 
 type Raw = Record<string, unknown>;
-
-const OP_ALIASES: Record<string, string> = {
-  add: "add",
-  add_element: "add",
-  add_text: "add",
-  add_shape: "add",
-  create: "add",
-  add_mindmap: "add",
-  add_mind_map: "add",
-  mindmap: "add",
-  mind_map: "add",
-  update: "update",
-  update_element: "update",
-  edit: "update",
-  set: "update",
-  move: "update",
-  resize: "update",
-  remove: "remove",
-  remove_element: "remove",
-  delete: "remove",
-  delete_element: "remove",
-  add_frame: "add_frame",
-  create_frame: "add_frame",
-  update_frame: "update_frame",
-  edit_frame: "update_frame",
-  move_frame: "update_frame",
-  rename_frame: "update_frame",
-  remove_frame: "remove_frame",
-  delete_frame: "remove_frame",
-  update_board: "update_board",
-  set_board: "update_board",
-  board: "update_board",
-  connect: "connect",
-  add_connector: "connect",
-  arrow: "connect",
-  link: "connect",
-  disconnect: "disconnect",
-  remove_connector: "disconnect",
-  comment: "comment",
-  add_comment: "comment",
-  reply: "comment",
-  resolve_comment: "resolve_comment",
-  resolve: "resolve_comment"
-};
-
-export const WHITEBOARD_OP_NAMES = [
-  "add",
-  "update",
-  "remove",
-  "add_frame",
-  "update_frame",
-  "remove_frame",
-  "update_board",
-  "connect",
-  "disconnect",
-  "comment",
-  "resolve_comment"
-];
 
 function isRaw(value: unknown): value is Raw {
   return value !== null && typeof value === "object" && !Array.isArray(value);

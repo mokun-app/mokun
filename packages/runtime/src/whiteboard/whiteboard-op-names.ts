@@ -1,0 +1,61 @@
+/** The names of the whiteboard edit ops and their accepted aliases. */
+
+/** Every spelling a model sends for an op → the op it means. */
+export const OP_ALIASES: Record<string, string> = {
+  add: "add",
+  add_element: "add",
+  add_text: "add",
+  add_shape: "add",
+  create: "add",
+  add_mindmap: "add",
+  add_mind_map: "add",
+  mindmap: "add",
+  mind_map: "add",
+  update: "update",
+  update_element: "update",
+  edit: "update",
+  set: "update",
+  move: "update",
+  resize: "update",
+  remove: "remove",
+  remove_element: "remove",
+  delete: "remove",
+  delete_element: "remove",
+  add_frame: "add_frame",
+  create_frame: "add_frame",
+  update_frame: "update_frame",
+  edit_frame: "update_frame",
+  move_frame: "update_frame",
+  rename_frame: "update_frame",
+  remove_frame: "remove_frame",
+  delete_frame: "remove_frame",
+  update_board: "update_board",
+  set_board: "update_board",
+  board: "update_board",
+  connect: "connect",
+  add_connector: "connect",
+  arrow: "connect",
+  link: "connect",
+  disconnect: "disconnect",
+  remove_connector: "disconnect",
+  comment: "comment",
+  add_comment: "comment",
+  reply: "comment",
+  resolve_comment: "resolve_comment",
+  resolve: "resolve_comment"
+};
+
+/** The ops named to the model. */
+export const WHITEBOARD_OP_NAMES = [
+  "add",
+  "update",
+  "remove",
+  "add_frame",
+  "update_frame",
+  "remove_frame",
+  "update_board",
+  "connect",
+  "disconnect",
+  "comment",
+  "resolve_comment"
+];
