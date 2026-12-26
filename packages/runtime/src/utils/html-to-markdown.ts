@@ -15,7 +15,7 @@ import { noteSuppressedError } from "./unknown-error.js";
 import { type DomElement, resolveAgainst, createService } from "./html-markdown-writer.js";
 
 // The parser, article finder and writer load on the first conversion; a start without one never pays for them.
-export const requireOwn = createRequire(import.meta.url);
+const requireOwn = createRequire(import.meta.url);
 const linkedom = loadOnce(() => requireOwn("linkedom") as typeof Linkedom);
 // Readability and Turndown read any DOM-shaped node; their types name the DOM lib this package
 // compiles without, so they are typed here for the `Dom` / `DomElement` they are handed.

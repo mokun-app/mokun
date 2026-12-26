@@ -5,12 +5,12 @@ import { existsSync, writeFileSync } from "node:fs";
 
 import {
   describeUnavailable,
-  killLiveUserCommands,
   runUserCommand,
   runUserCommandDetailed,
   runWithUserCommandAbort
 } from "./run-user-command.js";
-import { runContainedExecFile } from "./contained-exec.js";
+import { killLiveUserCommands } from "./user-command-supervision.js";
+import { runContainedExecFile } from "./run-user-command.js";
 import { buildUserToolEnv } from "../platform/user-tool-env.js";
 import { runWithToolCallSignal } from "../utils/tool-call-context.js";
 import { opClass, recordDuration, resolveDeadline } from "../utils/learned-deadline.js";

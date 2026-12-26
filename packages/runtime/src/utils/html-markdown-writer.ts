@@ -2,12 +2,13 @@
  * The Turndown service that writes a parsed document as Markdown, with the
  * rules for code, emphasis, lists, links, images and tables.
  */
+import { createRequire } from "node:module";
 import type TurndownService from "turndown";
 import { loadOnce } from "./load-once.js";
 import { noteSuppressedError } from "./unknown-error.js";
 import { trimEnds } from "./char-trim.js";
-import { requireOwn } from "./html-to-markdown.js";
 
+const requireOwn = createRequire(import.meta.url);
 type DomTurndown = Omit<TurndownService, "turndown"> & { turndown(node: DomElement): string };
 const turndown = loadOnce(
   () => requireOwn("turndown") as new (options?: TurndownService.Options) => DomTurndown
