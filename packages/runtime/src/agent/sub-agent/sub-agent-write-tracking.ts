@@ -1,7 +1,7 @@
 /**
  * Tracks successful file writes within a sub-agent turn: records them onto
  * the run-lifetime `filesModifiedInSubAgent` / append-fingerprint maps (used
- * by the duplicate-write guards in `sub-agent-tool-call-runner.ts`) and
+ * by the duplicate-write guards in `sub-agent-write-conflicts.ts`) and
  * hands them to the shared write-ledger renderer.
  */
 

@@ -6,8 +6,6 @@
  */
 
 import { preToolUseBlockBody } from "../hooks/project-hooks.js";
-import { stat } from "node:fs/promises";
-import path from "node:path";
 import type {
   ProviderMessage,
   ProviderToolCall
@@ -37,17 +35,12 @@ import {
   runWithToolCallSignal,
   type HandlerRefusalProbe
 } from "../../utils/tool-call-context.js";
-import { FULL_FILE_REWRITE_TOOLS, toolCallWritesFiles } from "../../tools/tool-effects.js";
-import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { exploreCallReadOnly } from "./tool-utils.js";
 import { markProgramResult } from "./sub-agent-write-tracking.js";
 import { isToolError } from "../turn/tool-call/tool-result-report.js";
-import { parentAuthoredPath, parentModifiedPathSinceSpawn } from "./sub-agent-executor-helpers.js";
-import {
-  fingerprintAppendContent,
-  parseToolContent,
-  parseWriteToolPaths
-} from "../turn/tool-call/tool-call-parsing.js";
+import { toolMessage } from "./sub-agent-executor-helpers.js";
+import { answerFromEmbeddedContext } from "./sub-agent-context-files.js";
+import { refuseConflictingWrite } from "./sub-agent-write-conflicts.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
 import {
   applySubAgentPerCallGuard,
@@ -164,136 +157,26 @@ function classifyRunResult(
     : classifyToolResultProvenanceClass(name, { argumentsJson, content: rawResult });
 }
 
-function toolMessage(toolCallId: string, content: string): ProviderMessage {
-  return { role: "tool" as const, tool_call_id: toolCallId, content };
-}
-
-/** A whole-file read of a file the brief embeds, answered from the brief while the snapshot is current. */
-async function answerFromEmbeddedContext(
-  toolCall: ProviderToolCall,
-  ctx: SubAgentToolCallContext
-): Promise<ProviderMessage | undefined> {
-  const { config, filesModifiedInSubAgent } = ctx;
-  // Short-circuit only while the embedded snapshot is still current. Any
-  // parent/sub-agent write or post-embed filesystem change must go through the
-  // real workspace_read tool and its middleware chain.
-  if (toolCall.function.name !== "workspace_read" || config.contextFiles.length === 0) {
-    return undefined;
-  }
-  const readArgs = parseNormalizedToolArguments(toolCall.function.arguments);
-  // Only a whole-file read of a wholly embedded file is answered from the
-  // brief; a range, or a file embedded as a head, goes to the real tool.
-  const wholeFileRead = readArgs.offset === undefined && readArgs.limit === undefined;
-  const hit =
-    typeof readArgs.path === "string" && wholeFileRead
-      ? config.contextFiles.find((f) => f.path === readArgs.path && f.embeddedLines === undefined)
-      : undefined;
-  if (!hit) return undefined;
-  try {
-    const currentPath = path.resolve(config.cwd ?? process.cwd(), hit.path);
-    const metadata = await stat(currentPath);
-    const parentWrote = parentModifiedPathSinceSpawn(
-      config.parentFilesModifiedThisSession,
-      config.parentFilesModifiedAtSpawn,
-      hit.path,
-      config.parentFileWriteGenerations,
-      config.parentFileWriteGenerationsAtSpawn
-    );
-    const subAgentWrote = filesModifiedInSubAgent.has(hit.path);
-    const snapshotIsFresh =
-      hit.embeddedAtMs !== undefined &&
-      metadata.mtimeMs <= hit.embeddedAtMs &&
-      hit.mtimeMs === metadata.mtimeMs &&
-      hit.size === metadata.size;
-    if (!parentWrote && !subAgentWrote && snapshotIsFresh) {
-      // The content is already in the brief (kept through compaction):
-      // point at it instead of paying for the same file twice.
-      return toolMessage(
-        toolCall.id,
-        `\`${hit.path}\` is unchanged since you were spawned; its full content is in ` +
-          "REFERENCE FILES in your task message. Use that copy."
-      );
-    }
-  } catch (error) {
-    // Fall through to the real workspace_read tool when the snapshot path
-    // disappeared or its metadata cannot be checked.
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code !== "ENOENT" && code !== "ENOTDIR") {
-      console.warn("[sub-agent] embedded-context freshness check failed:", error);
-    }
-  }
-  return undefined;
-}
-
-/**
- * Parent-write conflict, duplicate-append and full-rewrite-of-a-modified-file
- * refusals (general sub-agents only); a full rewrite that passes is claimed for
- * the rest of the turn.
- */
-function refuseConflictingWrite(
-  toolCall: ProviderToolCall,
-  ctx: SubAgentToolCallContext
-): ProviderMessage | undefined {
-  const { config, state, filesModifiedInSubAgent, appendFingerprintsInSubAgent } = ctx;
-  const { fullRewriteClaimsThisTurn } = ctx;
-  const writePaths = parseWriteToolPaths(toolCall.function.name, toolCall.function.arguments);
-  const targetPath = writePaths[0];
-  const conflictPath = writePaths.find((candidate) =>
-    parentAuthoredPath(config.parentFilesModifiedThisSession, candidate)
-  );
-  if (
-    state.type === "general" &&
-    conflictPath &&
-    toolCallWritesFiles(toolCall.function.name, toolCall.function.arguments)
-  ) {
-    return toolMessage(
-      toolCall.id,
-      renderBlockedRefusal({
-        code: "sub_agent_parent_modified",
-        body:
-          `Parent already modified \`${conflictPath}\` this session. ` +
-          "Do not write this path from the sub-agent. Re-read with workspace_read to see the parent's version, " +
-          "then leave the file alone or report the conflict so the parent can apply any remaining change."
-      })
-    );
-  }
-
-  if (state.type === "general" && targetPath && toolCall.function.name === "workspace_append") {
-    const fingerprint = fingerprintAppendContent(parseToolContent(toolCall.function.arguments));
-    if (fingerprint && appendFingerprintsInSubAgent.get(targetPath)?.has(fingerprint)) {
-      return toolMessage(
-        toolCall.id,
+/** The call as the user's PreToolUse hook leaves it, or the refusal it answers with. */
+async function applyPreToolUseHook(
+  modelCall: ProviderToolCall,
+  call: ProviderToolCall,
+  config: SubAgentConfig
+): Promise<{ call: ProviderToolCall } | { refused: ProviderMessage }> {
+  if (!config.preToolUseHook) return { call };
+  const hook = await config.preToolUseHook(call);
+  if (hook.blocked) {
+    return {
+      refused: toolMessage(
+        modelCall.id,
         renderBlockedRefusal({
-          code: "sub_agent_duplicate_append",
-          body:
-            `Duplicate workspace_append refused for \`${targetPath}\`. ` +
-            "This exact append block was already saved in this sub-agent. Do not append it again. " +
-            "If the file is corrupted, use workspace_create for a clean full-file repair or workspace_replace for a targeted fix."
+          code: "pre_tool_use_hook",
+          body: preToolUseBlockBody(call.function.name, hook.blocked)
         })
-      );
-    }
+      )
+    };
   }
-
-  const previousTool = targetPath
-    ? (filesModifiedInSubAgent.get(targetPath) ?? fullRewriteClaimsThisTurn.get(targetPath))
-    : undefined;
-  const isAppendRepairRewrite =
-    previousTool === "workspace_append" && !fullRewriteClaimsThisTurn.has(targetPath ?? "");
-  const rewritesFile =
-    state.type === "general" && targetPath && FULL_FILE_REWRITE_TOOLS.has(toolCall.function.name);
-  if (rewritesFile && previousTool && !isAppendRepairRewrite) {
-    return toolMessage(
-      toolCall.id,
-      renderBlockedRefusal({
-        code: "sub_agent_rewrite_after_edit",
-        body:
-          `\`${targetPath}\` was already modified in this sub-agent via ${previousTool}. ` +
-          "Do not rebuild or overwrite it from scratch. Read only to verify, then append missing sections, make a targeted replace/edit, or run verification."
-      })
-    );
-  }
-  if (rewritesFile) fullRewriteClaimsThisTurn.set(targetPath, toolCall.function.name);
-  return undefined;
+  return { call: hook.call };
 }
 
 async function runSubAgentToolCall(
@@ -325,20 +208,9 @@ async function runSubAgentToolCall(
   }
   // User PreToolUse hooks first, like the parent's guard spine: a rewritten
   // input (`updatedInput`) then meets every sub-agent guard below.
-  let toolCall = admission?.call ?? modelCall;
-  if (config.preToolUseHook) {
-    const hook = await config.preToolUseHook(toolCall);
-    if (hook.blocked) {
-      return toolMessage(
-        modelCall.id,
-        renderBlockedRefusal({
-          code: "pre_tool_use_hook",
-          body: preToolUseBlockBody(toolCall.function.name, hook.blocked)
-        })
-      );
-    }
-    toolCall = hook.call;
-  }
+  const hooked = await applyPreToolUseHook(modelCall, admission?.call ?? modelCall, config);
+  if ("refused" in hooked) return hooked.refused;
+  const toolCall = hooked.call;
 
   if (
     state.type === "explore" &&

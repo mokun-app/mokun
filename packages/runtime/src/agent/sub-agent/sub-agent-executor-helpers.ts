@@ -85,3 +85,7 @@ export function parentModifiedPathSinceSpawn(
   }
   return true;
 }
+
+export function toolMessage(toolCallId: string, content: string): ProviderMessage {
+  return { role: "tool" as const, tool_call_id: toolCallId, content };
+}

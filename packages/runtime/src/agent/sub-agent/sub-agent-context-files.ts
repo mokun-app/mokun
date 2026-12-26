@@ -18,6 +18,13 @@ import { recordWorkspaceRead } from "../../tools/workspace/workspace-tools.js";
 import { fileLines } from "../../tools/workspace-write/diff.js";
 import { isBinaryFile } from "../../tools/workspace-read/utils.js";
 import { countTokens } from "../../utils/tokenizer.js";
+import type {
+  ProviderMessage,
+  ProviderToolCall
+} from "../../provider/openai-compatible-gateway.js";
+import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
+import { parentModifiedPathSinceSpawn, toolMessage } from "./sub-agent-executor-helpers.js";
+import type { SubAgentToolCallContext } from "./sub-agent-tool-call-runner.js";
 import type { SubAgentContextFile, SubAgentListedContextFile } from "./types.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
@@ -115,4 +122,61 @@ export async function readSubAgentContextFiles(input: {
     remaining -= countTokens(head);
   }
   return { embedded, listed };
+}
+
+/** A whole-file read of a file the brief embeds, answered from the brief while the snapshot is current. */
+export async function answerFromEmbeddedContext(
+  toolCall: ProviderToolCall,
+  ctx: SubAgentToolCallContext
+): Promise<ProviderMessage | undefined> {
+  const { config, filesModifiedInSubAgent } = ctx;
+  // Short-circuit only while the embedded snapshot is still current. Any
+  // parent/sub-agent write or post-embed filesystem change must go through the
+  // real workspace_read tool and its middleware chain.
+  if (toolCall.function.name !== "workspace_read" || config.contextFiles.length === 0) {
+    return undefined;
+  }
+  const readArgs = parseNormalizedToolArguments(toolCall.function.arguments);
+  // Only a whole-file read of a wholly embedded file is answered from the
+  // brief; a range, or a file embedded as a head, goes to the real tool.
+  const wholeFileRead = readArgs.offset === undefined && readArgs.limit === undefined;
+  const hit =
+    typeof readArgs.path === "string" && wholeFileRead
+      ? config.contextFiles.find((f) => f.path === readArgs.path && f.embeddedLines === undefined)
+      : undefined;
+  if (!hit) return undefined;
+  try {
+    const currentPath = path.resolve(config.cwd ?? process.cwd(), hit.path);
+    const metadata = await stat(currentPath);
+    const parentWrote = parentModifiedPathSinceSpawn(
+      config.parentFilesModifiedThisSession,
+      config.parentFilesModifiedAtSpawn,
+      hit.path,
+      config.parentFileWriteGenerations,
+      config.parentFileWriteGenerationsAtSpawn
+    );
+    const subAgentWrote = filesModifiedInSubAgent.has(hit.path);
+    const snapshotIsFresh =
+      hit.embeddedAtMs !== undefined &&
+      metadata.mtimeMs <= hit.embeddedAtMs &&
+      hit.mtimeMs === metadata.mtimeMs &&
+      hit.size === metadata.size;
+    if (!parentWrote && !subAgentWrote && snapshotIsFresh) {
+      // The content is already in the brief (kept through compaction):
+      // point at it instead of paying for the same file twice.
+      return toolMessage(
+        toolCall.id,
+        `\`${hit.path}\` is unchanged since you were spawned; its full content is in ` +
+          "REFERENCE FILES in your task message. Use that copy."
+      );
+    }
+  } catch (error) {
+    // Fall through to the real workspace_read tool when the snapshot path
+    // disappeared or its metadata cannot be checked.
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code !== "ENOENT" && code !== "ENOTDIR") {
+      console.warn("[sub-agent] embedded-context freshness check failed:", error);
+    }
+  }
+  return undefined;
 }

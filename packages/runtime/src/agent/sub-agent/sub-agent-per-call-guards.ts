@@ -190,6 +190,134 @@ async function refuseUntrustedWrite(
     : undefined;
 }
 
+/** A shell command that replays untrusted content: refused when no dialog can ask. */
+async function refuseUntrustedShell(
+  toolCall: ProviderToolCall,
+  ctx: SubAgentGuardContext,
+  shellCommand: string
+): Promise<SubAgentGuardResult | undefined> {
+  if (!ctx.untrustedContentLedger || ctx.hasPermissionChannel) return undefined;
+  ctx.untrustedContentLedger.noteGrantedHosts(ctx.shellGrantedHosts ?? []);
+  const networkContained = shellCallHeldBySandbox(toolCall, ctx.shellNetworkClosed === true);
+  const semanticOverlap = await shellSemanticOverlap(
+    ctx.embeddingProvider ?? provenanceEmbeddingProvider(),
+    ctx.untrustedContentLedger,
+    shellCommand,
+    networkContained
+  );
+  const provenance = assessShellHighRiskAction({
+    command: shellCommand,
+    trustedMessages: ctx.trustedMessages ?? [],
+    ledger: ctx.untrustedContentLedger,
+    heldBySandbox: shellCallHeldBySandbox(toolCall, ctx.shellSandboxClosed === true),
+    networkContained,
+    ...(semanticOverlap !== undefined ? { semanticOverlap } : {})
+  });
+  if (provenance.shouldBlock) {
+    return refuse(UNTRUSTED_ACTION_GUARD, SHELL_UNTRUSTED_INSTRUCTION_BLOCK);
+  }
+  return undefined;
+}
+
+/** An unverified destination or upload while untrusted content is in context. */
+function refuseUntrustedEgress(
+  toolCall: ProviderToolCall,
+  ctx: SubAgentGuardContext
+): SubAgentGuardResult | undefined {
+  if (!ctx.untrustedContentLedger) return undefined;
+  const egress = assessEgressAction({
+    toolName: toolCall.function.name,
+    argumentsJson: toolCall.function.arguments,
+    trustedMessages: ctx.trustedMessages ?? [],
+    ledger: ctx.untrustedContentLedger,
+    workspaceRoot: ctx.workspaceRoot
+  });
+  // With a dialog the middleware asks for a destination the user could allow;
+  // data-carrying URLs and channel-less runs are refused here.
+  if (egress.shouldBlock && !(ctx.hasPermissionChannel && egress.askable)) {
+    return refuse(UNTRUSTED_ACTION_GUARD, buildEgressRefusal(egress));
+  }
+  const uploads = assessFileEgress({
+    toolName: toolCall.function.name,
+    argumentsJson: toolCall.function.arguments,
+    ledger: ctx.untrustedContentLedger
+  });
+  if (uploads.length > 0 && !ctx.hasPermissionChannel) {
+    return refuse(UNTRUSTED_ACTION_GUARD, FILE_EGRESS_REFUSAL);
+  }
+  return undefined;
+}
+
+/** A write outside the boundary the dialog cannot, or may not, answer for. */
+function refuseOutsideWrite(
+  toolCall: ProviderToolCall,
+  ctx: SubAgentGuardContext,
+  callWritesFiles: boolean
+): SubAgentGuardResult | undefined {
+  const writeBoundary = callWritesFiles
+    ? evaluateWriteCallBoundary({
+        toolName: toolCall.function.name,
+        args: toolCall.function.arguments,
+        workspaceRoot: ctx.workspaceRoot
+      })
+    : undefined;
+  if (writeBoundary) {
+    const boundary = writeBoundary;
+    // A `deny` is ours; an `ask` is the middleware's dialog when one exists.
+    const owned =
+      boundary.decision === "deny" || (boundary.decision === "ask" && !ctx.hasPermissionChannel);
+    if (shouldBlockGuard("path_boundary", ctx) && owned) {
+      return refuse("path_boundary", boundaryRefusal(boundary));
+    }
+  }
+  return undefined;
+}
+
+/** A read outside the declared folders with no dialog to ask. */
+function refuseOutsideRead(
+  toolCall: ProviderToolCall,
+  ctx: SubAgentGuardContext
+): SubAgentGuardResult | undefined {
+  // A read outside the declared folders is the middleware's dialog when one
+  // exists; without one it is refused (the parent can ask and run it itself).
+  const readPaths = externalReadPaths(toolCall.function.name, toolCall.function.arguments);
+  if (readPaths.length > 0 && !ctx.hasPermissionChannel && shouldBlockGuard("path_boundary", ctx)) {
+    const boundary = evaluateReadBoundary({
+      paths: readPaths,
+      toolName: toolCall.function.name,
+      workspaceRoot: ctx.workspaceRoot,
+      ...(ctx.readRoots ? { allowedPathPrefixes: ctx.readRoots } : {})
+    });
+    if (boundary.decision !== "allow") {
+      return refuse("path_boundary", boundaryRefusal(boundary));
+    }
+  }
+  return undefined;
+}
+
+/** A generic write onto a spec-owned file, or an empty create over an existing one. */
+async function refuseProtectedFileWrite(
+  toolCall: ProviderToolCall,
+  ctx: SubAgentGuardContext,
+  targetPath: string | undefined
+): Promise<SubAgentGuardResult | undefined> {
+  const owned = rendererOwnedWriteRefusalForCall(toolCall, new Set());
+  if (owned && shouldBlockGuard("renderer_owned_write", ctx)) {
+    return refuse("renderer_owned_write", owned.refusal);
+  }
+  if (toolCall.function.name === "workspace_create" && targetPath) {
+    const refusal = await createOverExistingRefusal({
+      workspaceRoot: ctx.workspaceRoot,
+      toolCall,
+      relativePath: toWorkspaceRelativePath(targetPath, ctx.workspaceRoot)
+    });
+    if (refusal && shouldBlockGuard("workspace_create_existing", ctx)) {
+      return refuse("workspace_create_existing", refusal);
+    }
+  }
+  return undefined;
+}
+
 export async function applySubAgentPerCallGuard(
   toolCall: ProviderToolCall,
   ctx: SubAgentGuardContext
@@ -211,52 +339,13 @@ export async function applySubAgentPerCallGuard(
   }
 
   if (shellCommand) {
-    if (ctx.untrustedContentLedger && !ctx.hasPermissionChannel) {
-      ctx.untrustedContentLedger.noteGrantedHosts(ctx.shellGrantedHosts ?? []);
-      const networkContained = shellCallHeldBySandbox(toolCall, ctx.shellNetworkClosed === true);
-      const semanticOverlap = await shellSemanticOverlap(
-        ctx.embeddingProvider ?? provenanceEmbeddingProvider(),
-        ctx.untrustedContentLedger,
-        shellCommand,
-        networkContained
-      );
-      const provenance = assessShellHighRiskAction({
-        command: shellCommand,
-        trustedMessages: ctx.trustedMessages ?? [],
-        ledger: ctx.untrustedContentLedger,
-        heldBySandbox: shellCallHeldBySandbox(toolCall, ctx.shellSandboxClosed === true),
-        networkContained,
-        ...(semanticOverlap !== undefined ? { semanticOverlap } : {})
-      });
-      if (provenance.shouldBlock) {
-        return refuse(UNTRUSTED_ACTION_GUARD, SHELL_UNTRUSTED_INSTRUCTION_BLOCK);
-      }
-    }
+    const refused = await refuseUntrustedShell(toolCall, ctx, shellCommand);
+    if (refused) return refused;
   }
 
   // Egress after the instruction-replay check: the more specific refusal wins.
-  if (ctx.untrustedContentLedger) {
-    const egress = assessEgressAction({
-      toolName: toolCall.function.name,
-      argumentsJson: toolCall.function.arguments,
-      trustedMessages: ctx.trustedMessages ?? [],
-      ledger: ctx.untrustedContentLedger,
-      workspaceRoot: ctx.workspaceRoot
-    });
-    // With a dialog the middleware asks for a destination the user could allow;
-    // data-carrying URLs and channel-less runs are refused here.
-    if (egress.shouldBlock && !(ctx.hasPermissionChannel && egress.askable)) {
-      return refuse(UNTRUSTED_ACTION_GUARD, buildEgressRefusal(egress));
-    }
-    const uploads = assessFileEgress({
-      toolName: toolCall.function.name,
-      argumentsJson: toolCall.function.arguments,
-      ledger: ctx.untrustedContentLedger
-    });
-    if (uploads.length > 0 && !ctx.hasPermissionChannel) {
-      return refuse(UNTRUSTED_ACTION_GUARD, FILE_EGRESS_REFUSAL);
-    }
-  }
+  const egressRefused = refuseUntrustedEgress(toolCall, ctx);
+  if (egressRefused) return egressRefused;
 
   if (ctx.guardFactsUnavailable && callWritesFiles) {
     return { blocked: true, message: PARENT_GUARD_FACTS_UNAVAILABLE_MESSAGE };
@@ -271,55 +360,17 @@ export async function applySubAgentPerCallGuard(
   );
   if (untrustedWrite) return untrustedWrite;
 
-  const writeBoundary = callWritesFiles
-    ? evaluateWriteCallBoundary({
-        toolName: toolCall.function.name,
-        args: toolCall.function.arguments,
-        workspaceRoot: ctx.workspaceRoot
-      })
-    : undefined;
-  if (writeBoundary) {
-    const boundary = writeBoundary;
-    // A `deny` is ours; an `ask` is the middleware's dialog when one exists.
-    const owned =
-      boundary.decision === "deny" || (boundary.decision === "ask" && !ctx.hasPermissionChannel);
-    if (shouldBlockGuard("path_boundary", ctx) && owned) {
-      return refuse("path_boundary", boundaryRefusal(boundary));
-    }
-  }
+  const outsideWrite = refuseOutsideWrite(toolCall, ctx, callWritesFiles);
+  if (outsideWrite) return outsideWrite;
 
-  // A read outside the declared folders is the middleware's dialog when one
-  // exists; without one it is refused (the parent can ask and run it itself).
-  const readPaths = externalReadPaths(toolCall.function.name, toolCall.function.arguments);
-  if (readPaths.length > 0 && !ctx.hasPermissionChannel && shouldBlockGuard("path_boundary", ctx)) {
-    const boundary = evaluateReadBoundary({
-      paths: readPaths,
-      toolName: toolCall.function.name,
-      workspaceRoot: ctx.workspaceRoot,
-      ...(ctx.readRoots ? { allowedPathPrefixes: ctx.readRoots } : {})
-    });
-    if (boundary.decision !== "allow") {
-      return refuse("path_boundary", boundaryRefusal(boundary));
-    }
-  }
+  const outsideRead = refuseOutsideRead(toolCall, ctx);
+  if (outsideRead) return outsideRead;
 
   // A generic file write onto a spec-owned file, or an empty create over an
   // existing one, is refused as in the parent (both guards are universal).
   if (callWritesFiles) {
-    const owned = rendererOwnedWriteRefusalForCall(toolCall, new Set());
-    if (owned && shouldBlockGuard("renderer_owned_write", ctx)) {
-      return refuse("renderer_owned_write", owned.refusal);
-    }
-    if (toolCall.function.name === "workspace_create" && targetPath) {
-      const refusal = await createOverExistingRefusal({
-        workspaceRoot: ctx.workspaceRoot,
-        toolCall,
-        relativePath: toWorkspaceRelativePath(targetPath, ctx.workspaceRoot)
-      });
-      if (refusal && shouldBlockGuard("workspace_create_existing", ctx)) {
-        return refuse("workspace_create_existing", refusal);
-      }
-    }
+    const refused = await refuseProtectedFileWrite(toolCall, ctx, targetPath);
+    if (refused) return refused;
   }
 
   // Skill scopes are write boundaries — reads (`read_skill_file`, workspace
