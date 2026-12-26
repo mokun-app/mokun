@@ -14,6 +14,7 @@ import { buildExploreRecoveryMode } from "../../policy/recovery/recovery-mode-bu
 import { makeTempDir } from "@mokun/core/test-support";
 import { RunHandleState } from "../host-run-state.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 function submitInputOf(traceSubmitId: string): SubmitInputState {
   const submitInput = new SubmitInputState();
@@ -74,7 +75,7 @@ function makeContext(
     userMessage: "Summarize what changed",
     ...facts
   });
-  const host = {
+  const host = hostStub<OrchestratorHost>({
     responseMode: "chat",
     finalQaGateMode: "off",
     unresolvedPartialDeliverables: new Map(),
@@ -84,7 +85,7 @@ function makeContext(
     workspaceRoot,
     submitInput: submitInputOf("test-submit"),
     recordOutcomeAwareQaNudge: vi.fn(() => qaNudgeEvent(true, 1))
-  } as unknown as OrchestratorHost;
+  });
   const tctx = {
     loopCtx,
     role: "main",

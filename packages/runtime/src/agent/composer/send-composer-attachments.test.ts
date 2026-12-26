@@ -9,16 +9,17 @@ import { prepareTurnAttachments } from "./send-composer-attachments.js";
 import type { DocumentAttachmentContext } from "./composer-resume.js";
 import type { ImageAttachment } from "../../image/types.js";
 import type { SendComposerHost } from "./send-composer-host.js";
+import { hostStub } from "../orchestrator/host-stub-test-support.js";
 
 function hostFor(workspaceRoot: string): SendComposerHost {
-  return {
+  return hostStub<SendComposerHost>({
     store: { getState: () => ({ activeModel: "vision-model", messages: [] }) },
     deps: {
       workspaceRoot,
       selectionStore: { getModelForRole: async () => ({ modelId: "vision-model" }) },
       gateway: {}
     }
-  } as unknown as SendComposerHost;
+  });
 }
 
 function photo(workspaceRoot: string): ImageAttachment {

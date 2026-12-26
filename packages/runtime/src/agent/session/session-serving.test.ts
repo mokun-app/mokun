@@ -22,6 +22,7 @@ import {
   watchContextWindowMeter,
   type ServingHost
 } from "./session-serving.js";
+import { hostStub } from "../orchestrator/host-stub-test-support.js";
 
 function fixture(settings: Partial<ServingHost["settings"]> = {}) {
   const gateways = new Map<string, ProviderGateway>();
@@ -38,16 +39,14 @@ function fixture(settings: Partial<ServingHost["settings"]> = {}) {
     sessionId: "chat-a",
     modelPick: { provider: "llamacpp", model: "qwen-local" }
   });
-  const ctx = {
+  const ctx = hostStub<ServingHost>({
     settings: { ...defaultSettings, provider: "llamacpp", ...settings },
-    store,
     selectionStore: { peekDefaultModel: () => "selection-default" },
-    activeGateway: gatewayFor("settings"),
     roleGateways: new RoleGatewayRegistry(
       () => ({ ...defaultSettings, provider: "llamacpp" }),
       () => gatewayFor("llamacpp")
     )
-  } as unknown as ServingHost;
+  });
   return { ctx, store, gatewayFor };
 }
 
@@ -121,18 +120,16 @@ describe("context window meter", () => {
       sessionId: "chat-a",
       modelPick: { provider: "custom:splash", model: "local/qwen" }
     });
-    const ctx = {
+    const ctx = hostStub<ServingHost>({
       settings: { ...defaultSettings, provider: "custom:splash" },
-      store,
       selectionStore: { peekDefaultModel: () => "local/qwen" },
-      activeGateway: gateway,
       roleGateways: { gatewayForPick: () => gateway },
       contextWindowCache: {
         refresh,
         get: () => cached
       },
       reportError: vi.fn()
-    } as unknown as ServingHost;
+    });
     return { ctx, store, refresh };
   }
 
@@ -199,15 +196,13 @@ describe("hosted window from models.dev", () => {
     } as unknown as ProviderGateway;
     const store = new AgentStore({ activeModel: model });
     store.beginSession({ sessionId: "chat-a", modelPick: { provider, model } });
-    const ctx = {
+    const ctx = hostStub<ServingHost>({
       settings: { ...defaultSettings, provider },
-      store,
       selectionStore: { peekDefaultModel: () => model },
-      activeGateway: gateway,
       roleGateways: { gatewayForPick: () => gateway },
       contextWindowCache: { refresh: async () => discovered, get: () => discovered },
       reportError: vi.fn()
-    } as unknown as ServingHost;
+    });
     return { ctx, store };
   }
 
@@ -278,15 +273,13 @@ describe("send-path window probe", () => {
       modelPick: { provider: "custom:hosted", model: MODEL }
     });
     const cache = new ContextWindowCache();
-    const ctx = {
+    const ctx = hostStub<ServingHost>({
       settings: { ...defaultSettings, provider: "custom:hosted" },
-      store,
       selectionStore: { peekDefaultModel: () => MODEL },
-      activeGateway: gateway,
       roleGateways: { gatewayForPick: () => gateway },
       contextWindowCache: cache,
       reportError: vi.fn()
-    } as unknown as ServingHost;
+    });
     return { ctx, store, cache };
   }
 

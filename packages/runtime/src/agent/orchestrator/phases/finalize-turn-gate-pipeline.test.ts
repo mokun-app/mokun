@@ -9,6 +9,7 @@ import type { LoopSubmitFacts } from "../loop-turn/loop-turn-submit-facts.js";
 import { FINAL_TURN_GATES } from "../final-turn-gates.js";
 import { buildTextOnlyGateContext, runFinalTurnGates } from "./finalize-turn-gate-pipeline.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 const ANSWER =
   "The router resolves a route by walking the registered patterns in order and returning the first match. " +
@@ -21,13 +22,13 @@ function gateContext(
 ) {
   const taskHarness = { ...defaultTaskHarnessContext(), semanticViews: true, ...snapshot };
   const loopCtx = buildCtx({ taskHarness, runGoal: taskHarness.runGoal });
-  const host = {
+  const host = hostStub<OrchestratorHost>({
     responseMode: "code",
     loopGuard: { getConsecutiveTextOnlyTurns: () => 1 },
     registry: { has: () => false, all: () => [] },
     subAgentHandler: { pendingBackground: () => [] },
     workspaceRoot: "/nonexistent-workspace"
-  } as unknown as OrchestratorHost;
+  });
   const tctx = {
     loopCtx,
     modelProfile: { preferredEditFormat: "replace" }
@@ -89,13 +90,13 @@ describe("buildTextOnlyGateContext deliverable gate", () => {
     const loopCtx = new LoopTurnContext({
       taskHarness: { ...defaultTaskHarnessContext(), deliverableFamily: "whiteboard" }
     });
-    const host = {
+    const host = hostStub<OrchestratorHost>({
       responseMode: "chat",
       loopGuard: { getConsecutiveTextOnlyTurns: () => 1 },
       registry: { has: () => false, all: () => [] },
       subAgentHandler: { pendingBackground: () => [] },
       workspaceRoot: "/nonexistent-workspace"
-    } as unknown as OrchestratorHost;
+    });
     const tctx = {
       loopCtx,
       modelProfile: { preferredEditFormat: "replace" }

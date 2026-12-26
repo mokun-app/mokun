@@ -4,6 +4,7 @@ import { resolveModelRuntimeProfile } from "../../models/model-runtime-profile.j
 import { applyLiveSystemPrompt, composeSystemPromptCacheKey } from "./send-composer-live-prompt.js";
 import type { SendComposerHost } from "./send-composer-host.js";
 import { ToolSurfaceState } from "../orchestrator/host-tool-surface-state.js";
+import { hostStub } from "../orchestrator/host-stub-test-support.js";
 
 function hostWithLoadedSkill(): SendComposerHost {
   let systemPrompt = "You are Mokun.";
@@ -21,7 +22,7 @@ function hostWithLoadedSkill(): SendComposerHost {
     }
   };
   let cache: { key: string; prompt: string } | null = null;
-  return {
+  return hostStub<SendComposerHost>({
     getCurrentOrchestrator: () => orchestrator,
     getSessionOrchestrator: () => null,
     getContextEpochController: () => ({
@@ -47,7 +48,7 @@ function hostWithLoadedSkill(): SendComposerHost {
       cache = next;
     },
     getPromptCache: () => cache
-  } as unknown as SendComposerHost;
+  });
 }
 
 describe("composeSystemPromptCacheKey", () => {

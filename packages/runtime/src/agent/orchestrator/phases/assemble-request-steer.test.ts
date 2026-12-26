@@ -14,6 +14,7 @@ import {
 } from "./assemble-request-steer.js";
 import type { RunControlEntry } from "./run-control-types.js";
 import { RunHandleState } from "../host-run-state.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 function runHandles(loopCtx: LoopTurnContext, canary: string): RunHandleState {
   const run = new RunHandleState();
@@ -26,7 +27,7 @@ type SteerHost = Parameters<typeof drainSteeredUserInput>[0];
 
 function steerHost(inputs: SteeredUserInput[]) {
   const messages: Array<{ role: string; content?: unknown }> = [];
-  const host = {
+  const host = hostStub<SteerHost>({
     activeRunControls: new Map<string, RunControlEntry>(),
     run: runHandles(new LoopTurnContext(), "cx-test-canary"),
     controlDeliveries: new Map(),
@@ -38,7 +39,7 @@ function steerHost(inputs: SteeredUserInput[]) {
     },
     untrustedContentLedger: new UntrustedContentLedger(),
     takeSteerMessages: async () => inputs
-  } as unknown as SteerHost;
+  });
   return { host, messages };
 }
 

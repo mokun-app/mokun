@@ -30,6 +30,7 @@ import {
 import type { SendComposerHost } from "./composer/send-composer-host.js";
 import { ToolSurfaceState } from "./orchestrator/host-tool-surface-state.js";
 import { UntrustedContentLedger } from "./provenance/untrusted-content-ledger.js";
+import { hostStub } from "./orchestrator/host-stub-test-support.js";
 
 const WORKSPACE_ROOT = makeTempDirSync("mokun-user-compact-");
 afterAll(() => rmSync(WORKSPACE_ROOT, { recursive: true, force: true }));
@@ -187,7 +188,7 @@ describe("/compact after a cold start", () => {
   function makeHost(messages: StoreMessage[], generating = false) {
     const store = new AgentStore({ sessionId: "cold-session", messages, generating });
     let sessionOrchestrator: AgentOrchestrator | null = null;
-    const host = {
+    const host = hostStub<SendComposerHost>({
       store,
       deps: {
         gateway: makeGateway(),
@@ -204,7 +205,7 @@ describe("/compact after a cold start", () => {
         createContextEpochController(createDefaultContextSourceRegistry()),
       getSessionLedger: () => ({ ledger: new UntrustedContentLedger(), isNew: true }),
       pruneAutoSurfaceAtCompaction: vi.fn()
-    } as unknown as SendComposerHost;
+    });
     const compact = () =>
       handleSlashCommand({ type: "compact" }, host.deps, store, slashCommandHostOf(host));
     const lastNotice = () => store.getState().messages.at(-1)?.text ?? "";

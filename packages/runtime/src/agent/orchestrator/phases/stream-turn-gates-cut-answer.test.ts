@@ -17,6 +17,7 @@ import type {
   StreamTurnGateMutableState
 } from "./stream-turn-gates-shared.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 const CUT_TEXT = "The report has three parts. First, the load profile shows that";
 
@@ -28,7 +29,7 @@ function setup(options: { truncated?: boolean; runaway?: string } = {}) {
   const committed: string[] = [];
   const history: Array<{ role: string; content: string }> = [];
   const loopCtx = new LoopTurnContext();
-  const host = {
+  const host = hostStub<CutAnswerHost>({
     acc,
     history: {
       dropTrailingNoThinkAnchor: () => false,
@@ -41,7 +42,7 @@ function setup(options: { truncated?: boolean; runaway?: string } = {}) {
       limit: number,
       ceiling?: Parameters<OrchestratorHost["recordRecovery"]>[2]
     ) => engine.attempt({ ...input, scopeId: "submit" }, limit, ceiling)
-  } as unknown as CutAnswerHost;
+  });
   const tctx = { loopCtx } as unknown as TurnContext;
   const setRecoveryControl = vi.fn();
   const helpers = {

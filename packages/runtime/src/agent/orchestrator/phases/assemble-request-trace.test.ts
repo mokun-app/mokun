@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { recordContextTrace, type TraceHost } from "./assemble-request-trace.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 function submitInputOf(traceSubmitId: string): SubmitInputState {
   const submitInput = new SubmitInputState();
@@ -12,12 +13,12 @@ function submitInputOf(traceSubmitId: string): SubmitInputState {
 describe("recordContextTrace", () => {
   it("writes every request component, not only the largest", () => {
     const events: Array<Record<string, unknown>> = [];
-    const host = {
+    const host = hostStub<TraceHost>({
       activeRunControls: new Map(),
       systemPrompt: "sys",
       traceRecorder: { record: (event: Record<string, unknown>) => events.push(event) },
       submitInput: submitInputOf("s1")
-    } as unknown as TraceHost;
+    });
     recordContextTrace(host, {
       selectedModel: "m",
       modelProfile: {} as never,

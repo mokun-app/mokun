@@ -7,6 +7,7 @@ import {
 } from "./execute-tools-loop-cycle-guard.js";
 import type { TurnContext } from "./types.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 vi.mock("../run-controls.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../run-controls.js")>()),
@@ -39,7 +40,7 @@ describe("web-collection switch from a browser observation loop", () => {
     const history = collected
       ? [{ role: "tool", content: JSON.stringify({ tool: "web_fetch", mode: "collect" }) }]
       : [];
-    const host = {
+    const host = hostStub<ToolCallLoopCycleHost>({
       history: { getHistory: () => history, addMessage },
       maybeRedirectWebCollectionDetour: () => null,
       loopGuard: {
@@ -55,7 +56,7 @@ describe("web-collection switch from a browser observation loop", () => {
       maxLoopRecoveries: 4,
       recordRecovery: (_input: unknown, limit: number) => ({ allowed: true, attempt: 1, limit }),
       setRunControl
-    } as unknown as ToolCallLoopCycleHost;
+    });
     const tctx = {
       role: "main",
       loopCtx: {
@@ -100,7 +101,7 @@ describe("web-collection switch from a browser observation loop", () => {
 describe("tool-cycle diagnosis", () => {
   it("hands the router the tool names themselves, so a single writer is not read as a no-mutate stall", async () => {
     const invokeLoopRecovery = vi.fn(async () => "edit differently");
-    const host = {
+    const host = hostStub<ToolCallLoopCycleHost>({
       history: { getHistory: () => [] },
       maybeRedirectWebCollectionDetour: () => null,
       loopGuard: {
@@ -115,7 +116,7 @@ describe("tool-cycle diagnosis", () => {
       maxLoopRecoveries: 4,
       recordRecovery: (_input: unknown, limit: number) => ({ allowed: true, attempt: 1, limit }),
       invokeLoopRecovery
-    } as unknown as ToolCallLoopCycleHost;
+    });
     const tctx = { role: "main", loopCtx: new LoopTurnContext() } as unknown as TurnContext;
     const calls = [
       { id: "c1", type: "function", function: { name: "workspace_replace", arguments: "{}" } }

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SubmitCounterState } from "./host-submit-counters-state.js";
 import { recordProvenanceNearMiss, type SpineFacadeHost } from "./orchestrator-spine-facade.js";
 import { SubmitInputState } from "./host-submit-input-state.js";
+import { hostStub } from "./host-stub-test-support.js";
 
 function submitInputOf(traceSubmitId: string): SubmitInputState {
   const submitInput = new SubmitInputState();
@@ -12,11 +13,11 @@ function submitInputOf(traceSubmitId: string): SubmitInputState {
 
 function stubHost() {
   const records: Array<Record<string, unknown>> = [];
-  const host = {
+  const host = hostStub<SpineFacadeHost>({
     submitCounters: new SubmitCounterState(),
     submitInput: submitInputOf("submit-1"),
     traceRecorder: { record: (entry: Record<string, unknown>) => records.push(entry) }
-  } as unknown as SpineFacadeHost;
+  });
   return { host, records };
 }
 

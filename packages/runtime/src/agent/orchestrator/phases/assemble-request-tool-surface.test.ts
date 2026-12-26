@@ -22,6 +22,7 @@ import {
 } from "../../task-harness/task-harness-types.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { SubmitInputState } from "../host-submit-input-state.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 function submitInputOf(traceSubmitId: string): SubmitInputState {
   const submitInput = new SubmitInputState();
@@ -41,7 +42,7 @@ function mockHost(userMessages: string[], tools: ProviderToolDefinition[] = []):
   }));
   const toolSurface = new ToolSurfaceState();
   if (tools.length > 0) toolSurface.invalidateToolSpecs();
-  return {
+  return hostStub<OrchestratorHost>({
     history: {
       getHistory: () => history
     },
@@ -56,7 +57,7 @@ function mockHost(userMessages: string[], tools: ProviderToolDefinition[] = []):
     id: "agent",
     responseMode: "code",
     setRunControl: () => {}
-  } as unknown as OrchestratorHost;
+  });
 }
 
 async function snapshotFor(userMessage: string): Promise<TaskHarnessContext> {

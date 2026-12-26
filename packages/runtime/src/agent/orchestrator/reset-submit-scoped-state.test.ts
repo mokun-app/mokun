@@ -6,6 +6,7 @@ import {
 import { DialectLatchState } from "./host-dialect-state.js";
 import { SubmitCounterState } from "./host-submit-counters-state.js";
 import type { SubmitResetHost } from "./reset-submit-scoped-state.js";
+import { hostStub } from "./host-stub-test-support.js";
 
 describe("resetSubmitScopedState (L1 / M4)", () => {
   it("clears permission ids and transport latches for a fresh submit", () => {
@@ -25,14 +26,14 @@ describe("resetSubmitScopedState (L1 / M4)", () => {
     submitCounters.armRepetitionSampling();
     submitCounters.noteWebCollectionFallback();
     submitCounters.noteMalformedToolJson(4);
-    const host = {
+    const host = hostStub<SubmitResetHost>({
       submitCounters,
       dialect,
       unresolvedPartialDeliverables: unresolved,
       _filesCreatedBySubAgents: subAgentFiles,
       loopGuard: { reset: loopGuardReset },
       clearPendingPermissionCallIds
-    } as unknown as SubmitResetHost;
+    });
 
     resetSubmitScopedState(host);
 
@@ -168,14 +169,14 @@ describe("session dialect latch", () => {
     const dialect = new DialectLatchState();
     dialect.adoptInband("xml");
     dialect.adoptStructuredTools("");
-    const host = {
+    const host = hostStub<SubmitResetHost>({
       dialect,
       submitCounters: new SubmitCounterState(),
       unresolvedPartialDeliverables: { clear: () => undefined },
       _filesCreatedBySubAgents: { clear: () => undefined },
       loopGuard: { reset: () => undefined },
       clearPendingPermissionCallIds: () => undefined
-    } as unknown as SubmitResetHost;
+    });
     resetSubmitScopedState(host);
     expect(host.dialect.dialectLatchCleanSubmits).toBe(1);
     resetSubmitScopedState(host);

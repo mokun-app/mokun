@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import { compactBeforeSend, type CompactBeforeSendHost } from "./assemble-request-compaction.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 describe("compactBeforeSend", () => {
   it("leaves history whole when the run is stopped during the bridge call", async () => {
@@ -11,7 +12,7 @@ describe("compactBeforeSend", () => {
     }));
     const stop = new AbortController();
     const retain = vi.fn();
-    const host = {
+    const host = hostStub<CompactBeforeSendHost>({
       recordRecovery: () => ({ allowed: true }),
       afterStructuralCompaction: vi.fn(),
       history: {
@@ -24,7 +25,7 @@ describe("compactBeforeSend", () => {
         shrinkMessagesForProviderPayload: retain,
         commitPayloadShrinkAsDurable: retain
       }
-    } as unknown as CompactBeforeSendHost;
+    });
 
     const result = await compactBeforeSend(host, {
       role: "main",

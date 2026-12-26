@@ -4,6 +4,7 @@ import { SubmitCounterState } from "../host-submit-counters-state.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { TurnStateMachine } from "../turn-state-machine.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 function fixture(cancelledShellTaskCount = 0) {
   const ended: string[] = [];
@@ -11,13 +12,13 @@ function fixture(cancelledShellTaskCount = 0) {
   turnState.beginSubmit();
   const submitCounters = new SubmitCounterState();
   submitCounters.noteCancelledShellTasks(cancelledShellTaskCount);
-  const host = {
+  const host = hostStub<OrchestratorHost>({
     id: "orch",
     submitCounters,
     turnState,
     transitionTurn: (to: string, reason?: string) => turnState.transition(to as never, reason),
     emitTurnEndedToClient: (content: string) => ended.push(content)
-  } as unknown as OrchestratorHost;
+  });
   const loopCtx = new LoopTurnContext();
   const tctx = { loopCtx, runBlocked: false, traceOutcome: "completed" } as unknown as TurnContext;
   return { host, tctx, loopCtx, ended };

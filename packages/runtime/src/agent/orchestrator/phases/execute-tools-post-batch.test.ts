@@ -15,6 +15,7 @@ import type { OrchestratorHost, TurnContext } from "./types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 function call(id: string, name: string): ProviderToolCall {
   return { id, type: "function", function: { name, arguments: "{}" } };
@@ -26,7 +27,7 @@ function fixture(registryNames: string[] = ["workspace_verify_project"]) {
   turnState.beginSubmit();
   const maybeRefreshToolsForContext = vi.fn(async () => null);
   const resetSubmitRecoveryBudget = vi.fn();
-  const host = {
+  const host = hostStub<OrchestratorHost>({
     submitInput: new SubmitInputState(),
     resetSubmitRecoveryBudget,
     id: "orch",
@@ -49,7 +50,7 @@ function fixture(registryNames: string[] = ["workspace_verify_project"]) {
     modelProfileCache: new Map(),
     invokeLoopRecovery: vi.fn(async () => "diagnosis"),
     setRunControl: vi.fn()
-  } as unknown as OrchestratorHost;
+  });
   const loopCtx = new LoopTurnContext({ responseMode: "code" });
   const tctx = {
     role: "main",

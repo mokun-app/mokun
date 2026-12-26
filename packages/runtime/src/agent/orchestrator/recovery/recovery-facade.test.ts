@@ -5,6 +5,7 @@ import { recordOutcomeAwareQaNudge, type RecoveryFacadeHost } from "./recovery-f
 import type { VerificationBlockerFingerprint } from "../../verification-enablement.js";
 import { MAX_QA_GATE_ABSOLUTE, OPEN_WORK_STALLED_LIMIT } from "../../qa-gate.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 function submitInputOf(traceSubmitId: string): SubmitInputState {
   const submitInput = new SubmitInputState();
@@ -18,12 +19,12 @@ function makeHost(
   const engine = new RecoveryEngine(onRecoveryEvent);
   const run = new RunHandleState();
   run.adoptRecoverySubmitId("submit-1");
-  return {
+  return hostStub<RecoveryFacadeHost>({
     id: "agent-test",
     run,
     submitInput: submitInputOf("submit-1"),
     recoveryEngine: engine
-  } as unknown as RecoveryFacadeHost;
+  });
 }
 
 function fp(checks: string[], findings: string[]): VerificationBlockerFingerprint {

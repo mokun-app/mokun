@@ -12,6 +12,7 @@ import type {
 } from "./stream-turn-gates-shared.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 function submitInputOf(traceSubmitId: string): SubmitInputState {
   const submitInput = new SubmitInputState();
@@ -29,7 +30,7 @@ function thinkingOnlyFixture(allowed: boolean, attempt = allowed ? 1 : 65) {
     allowed,
     limit
   }));
-  const host = {
+  const host = hostStub<OrchestratorHost>({
     responseMode: "code",
     toolSurface: new ToolSurfaceState(),
     history,
@@ -39,7 +40,7 @@ function thinkingOnlyFixture(allowed: boolean, attempt = allowed ? 1 : 65) {
     maybeRefreshToolsForContext: vi.fn(async () => null),
     loopGuard: { recordTurn: vi.fn(), clearTrulyEmptyStreak: vi.fn() },
     acc: { isTruncated: false, toolCalls: [], cutToolCall: () => undefined }
-  } as unknown as OrchestratorHost;
+  });
   const tctx = {
     loopCtx: new LoopTurnContext(),
     modelProfile: { preferredEditFormat: "diff" }
@@ -121,7 +122,7 @@ function toolGateFixture(options: {
     executableToolNames: new Set(options.offered),
     toolSpecs: options.offered.map((name) => ({ function: { name } }))
   } as unknown as ToolRequestSnapshot);
-  const host = {
+  const host = hostStub<OrchestratorHost>({
     responseMode: "code",
     history,
     recordRecovery,
@@ -136,7 +137,7 @@ function toolGateFixture(options: {
     loopGuard: { recordTurn: vi.fn(), clearTrulyEmptyStreak: vi.fn() },
     acc: { isTruncated: false, toolCalls: [], cutToolCall: () => undefined },
     activeRunControls: new Map()
-  } as unknown as OrchestratorHost;
+  });
   const loopCtx = new LoopTurnContext();
   loopCtx.output.setDeliverable("");
   const tctx = {

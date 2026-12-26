@@ -22,6 +22,7 @@ import { renderSessionMessage } from "../session/session-messages.js";
 import type { SendComposerHost } from "./send-composer-host.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { renderStrictLocalMessageSequence } from "../../provider/history-message-sanitizer.js";
+import { hostStub } from "../orchestrator/host-stub-test-support.js";
 
 /** The full 11k tool result the model actually saw during the run. */
 const FULL_TOOL_OUTPUT = `=== Results for query 1: "Jonas Voll" ===\n${"x".repeat(11_000)}`;
@@ -515,12 +516,12 @@ describe("attachEventBridge", () => {
   it("binds the submit's attachment sources to the bridge it builds, replacing the previous one", () => {
     const store = new AgentStore({ messages: [] });
     let bridge: ReturnType<SendComposerHost["getEventBridge"]> = null;
-    const host = {
+    const host = hostStub<SendComposerHost>({
       store,
       deps: { workspaceRoot: makeTempDirSync("mokun-bridge-") },
       getEventBridge: () => bridge,
       setEventBridge: (next: typeof bridge) => (bridge = next)
-    } as unknown as SendComposerHost;
+    });
     const sources = [{ label: "A1", filename: "plan.pdf", path: "/ws/uploads/chat/plan.pdf" }];
 
     attachEventBridge(host, new FakeOrchestrator() as never, 0, true, 0, []);

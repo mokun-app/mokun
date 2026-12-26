@@ -4,6 +4,7 @@ import { TurnStateMachine } from "../turn-state-machine.js";
 import { commitAnswerAndFinalize, type CommitAnswerHost } from "./finalize-turn.js";
 import type { TurnContext } from "./types.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 function submitInputOf(traceSubmitId: string): SubmitInputState {
   const submitInput = new SubmitInputState();
@@ -20,7 +21,7 @@ function makeHost(emitted: string[]): CommitAnswerHost {
   turnState.transition("assembling");
   turnState.transition("streaming");
   turnState.transition("interpreting");
-  return {
+  return hostStub<CommitAnswerHost>({
     id: "fidelity-stop-e2e",
     responseMode: "chat",
     finalQaGateMode: "off",
@@ -71,7 +72,7 @@ function makeHost(emitted: string[]): CommitAnswerHost {
       allowed: false,
       limit: 2
     }))
-  } as unknown as CommitAnswerHost;
+  });
 }
 
 describe("commitAnswerAndFinalize with the fidelity retry budget spent", () => {

@@ -3,9 +3,10 @@ import { describe, expect, it } from "vitest";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import type { HistoryCompactionHost } from "./history-compaction-window.js";
 import { dropIntermediateMessages } from "./history-compaction-commit.js";
+import { hostStub } from "../host-stub-test-support.js";
 
 function makeHost(messages: ProviderMessage[]): HistoryCompactionHost {
-  return {
+  return hostStub<HistoryCompactionHost>({
     messages,
     payloadShrinkBackup: null,
     stickyCompactionSummary: null,
@@ -16,7 +17,7 @@ function makeHost(messages: ProviderMessage[]): HistoryCompactionHost {
     lastProviderPromptTokens: 1234,
     tokensAtLastStructuralCompaction: undefined,
     notifyContextRemoved: () => {}
-  } as unknown as HistoryCompactionHost;
+  });
 }
 
 function toolLoop(count: number): ProviderMessage[] {

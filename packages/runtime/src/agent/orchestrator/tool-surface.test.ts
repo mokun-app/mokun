@@ -9,6 +9,7 @@ import {
   type ToolSurfaceHost
 } from "./tool-surface.js";
 import { RunHandleState } from "./host-run-state.js";
+import { hostStub } from "./host-stub-test-support.js";
 
 function runHandles(loopCtx: LoopTurnContext, canary: string): RunHandleState {
   const run = new RunHandleState();
@@ -18,7 +19,7 @@ function runHandles(loopCtx: LoopTurnContext, canary: string): RunHandleState {
 }
 
 function makeHost(registryNames: string[]): ToolSurfaceHost {
-  return {
+  return hostStub<ToolSurfaceHost>({
     activeRunControls: new Map<string, RunControlEntry>(),
     run: runHandles(new LoopTurnContext(), "cx-test-canary"),
     history: { getHistory: () => [{ role: "user", content: "fix the bug" }] },
@@ -26,7 +27,7 @@ function makeHost(registryNames: string[]): ToolSurfaceHost {
     recoveryCount: () => 0,
     recordRecovery: () => ({ allowed: true, attempt: 1 }),
     refreshToolsForContext: async () => true
-  } as unknown as ToolSurfaceHost;
+  });
 }
 
 function toolRefreshControl(host: ToolSurfaceHost): RunControlEntry | undefined {
@@ -64,10 +65,10 @@ describe("tool refresh control", () => {
 describe("narrated unregistered tools", () => {
   const toolSurface = new ToolSurfaceState();
   toolSurface.setSubAgentTools([{ name: "web_collect" }, { name: "workspace_read" }] as never);
-  const host = {
+  const host = hostStub<ToolSurfaceHost>({
     ...makeHost(["workspace_read"]),
     toolSurface
-  } as unknown as ToolSurfaceHost;
+  });
 
   it("reads the exact tool identifier in any language", () => {
     for (const text of [
