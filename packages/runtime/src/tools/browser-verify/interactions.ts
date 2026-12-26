@@ -1,11 +1,10 @@
 import type {
   BrowserVerifyClick,
   BrowserVerifyClickResult,
-  BrowserVerifyEvaluateResult,
   BrowserVerifyFill,
   BrowserVerifyFillResult
 } from "./types.js";
-import { runEvaluateItems, type BrowserVerifyPage } from "./evaluate.js";
+import type { BrowserVerifyPage } from "./evaluate.js";
 import { explainSelectorFailure } from "./selector-diagnosis.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
