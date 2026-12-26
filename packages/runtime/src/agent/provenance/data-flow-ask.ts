@@ -161,44 +161,40 @@ async function shellAskPhrase(
   return joinedPhrase("ask.layout.paragraphs", parts);
 }
 
-/**
- * The ask phrase when this call reuses untrusted content at a high-risk sink
- * (shell command, written file or persistent-instruction sink), else undefined. Best-effort: a missing model
- * falls back to the shingle signal, exactly like the guard.
- */
-export async function assessUntrustedFlowAskReason(
-  input: UntrustedFlowAskInput
+/** The question for a blocked shell command; undefined when the shell check lets it pass. */
+async function shellFlowAsk(
+  input: UntrustedFlowAskInput,
+  command: string,
+  networkContained: boolean
 ): Promise<DisplayPhrase | undefined> {
-  // A question this call id left unanswered earlier offers nothing to this one.
-  input.ledger.settleOffer(input.toolCall.id, false);
-  input.ledger.noteGrantedHosts(input.grantedHosts ?? []);
-  const shellCommand = parseShellCommandFromToolCall(input.toolCall);
-  const networkContained =
-    shellCommand !== null &&
-    shellCallHeldBySandbox(input.toolCall, input.shellNetworkClosed === true);
-  if (shellCommand) {
-    const semanticOverlap = await shellSemanticOverlap(
-      input.provider,
-      input.ledger,
-      shellCommand,
-      networkContained
-    );
-    const shell = assessShellHighRiskAction({
-      command: shellCommand,
-      trustedMessages: input.trustedMessages,
-      ledger: input.ledger,
-      heldBySandbox: shellCallHeldBySandbox(input.toolCall, input.shellSandboxClosed === true),
-      networkContained,
-      ...(input.ownServerOrigins ? { ownServerOrigins: input.ownServerOrigins } : {}),
-      ...(semanticOverlap !== undefined ? { semanticOverlap } : {})
-    });
-    if (shell.heldBySandbox) input.onHeld?.({ subject: "shell-command", assessment: shell });
-    if (shell.shouldBlock) {
-      input.onAsk?.({ subject: "shell-command", assessment: shell });
-      return await shellAskPhrase(input, shellCommand, networkContained, shell);
-    }
+  const semanticOverlap = await shellSemanticOverlap(
+    input.provider,
+    input.ledger,
+    command,
+    networkContained
+  );
+  const shell = assessShellHighRiskAction({
+    command,
+    trustedMessages: input.trustedMessages,
+    ledger: input.ledger,
+    heldBySandbox: shellCallHeldBySandbox(input.toolCall, input.shellSandboxClosed === true),
+    networkContained,
+    ...(input.ownServerOrigins ? { ownServerOrigins: input.ownServerOrigins } : {}),
+    ...(semanticOverlap !== undefined ? { semanticOverlap } : {})
+  });
+  if (shell.heldBySandbox) input.onHeld?.({ subject: "shell-command", assessment: shell });
+  if (shell.shouldBlock) {
+    input.onAsk?.({ subject: "shell-command", assessment: shell });
+    return await shellAskPhrase(input, command, networkContained, shell);
   }
+  return undefined;
+}
 
+/** The question for an unverified destination the user may allow. */
+function egressFlowAsk(
+  input: UntrustedFlowAskInput,
+  networkContained: boolean
+): DisplayPhrase | undefined {
   const egress = assessEgressAction({
     toolName: input.toolCall.function.name,
     argumentsJson: input.toolCall.function.arguments,
@@ -219,16 +215,11 @@ export async function assessUntrustedFlowAskReason(
       detail: textPhrase(egress.unverified.map((entry) => entry.url).join("\n"))
     });
   }
+  return undefined;
+}
 
-  const uploads = assessFileEgress({
-    toolName: input.toolCall.function.name,
-    argumentsJson: input.toolCall.function.arguments,
-    ledger: input.ledger
-  });
-  if (uploads.length > 0) {
-    return phrase("ask.permission.untrusted_upload", { detail: textPhrase(uploads.join("\n")) });
-  }
-
+/** The question for a written file or persisted field that reuses untrusted content. */
+async function writeFlowAsk(input: UntrustedFlowAskInput): Promise<DisplayPhrase | undefined> {
   const semanticOverlapFor = await buildPersistentWriteOverlap(
     input.provider,
     input.ledger,
@@ -280,6 +271,41 @@ export async function assessUntrustedFlowAskReason(
     question,
     phrase("ask.permission.untrusted_reuse_grant", { source: offeredSourcePhrase(offered) })
   ]);
+}
+
+/**
+ * The ask phrase when this call reuses untrusted content at a high-risk sink
+ * (shell command, written file or persistent-instruction sink), else undefined. Best-effort: a missing model
+ * falls back to the shingle signal, exactly like the guard.
+ */
+export async function assessUntrustedFlowAskReason(
+  input: UntrustedFlowAskInput
+): Promise<DisplayPhrase | undefined> {
+  // A question this call id left unanswered earlier offers nothing to this one.
+  input.ledger.settleOffer(input.toolCall.id, false);
+  input.ledger.noteGrantedHosts(input.grantedHosts ?? []);
+  const shellCommand = parseShellCommandFromToolCall(input.toolCall);
+  const networkContained =
+    shellCommand !== null &&
+    shellCallHeldBySandbox(input.toolCall, input.shellNetworkClosed === true);
+  if (shellCommand) {
+    const asked = await shellFlowAsk(input, shellCommand, networkContained);
+    if (asked) return asked;
+  }
+
+  const destination = egressFlowAsk(input, networkContained);
+  if (destination) return destination;
+
+  const uploads = assessFileEgress({
+    toolName: input.toolCall.function.name,
+    argumentsJson: input.toolCall.function.arguments,
+    ledger: input.ledger
+  });
+  if (uploads.length > 0) {
+    return phrase("ask.permission.untrusted_upload", { detail: textPhrase(uploads.join("\n")) });
+  }
+
+  return writeFlowAsk(input);
 }
 
 const AUTO_RUN_QUESTION = {
