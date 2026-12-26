@@ -102,11 +102,11 @@ export {
   isPermanentlyAllowable,
   isShellSafetyFlagged,
   isShellSafetyPromptRequired,
-  looksLikeSecretAssignment,
   type ShellSafetyLevel,
-  type ShellSafetyScope,
   type ShellSafetyVerdict
 } from "./tools/shell/shell-safety-policy.js";
+export type { ShellSafetyScope } from "./tools/shell/shell-target-scope.js";
+export { looksLikeSecretAssignment } from "./tools/shell/shell-secret-exposure.js";
 export {
   applyShellSandboxSettings,
   isOsShellSandboxActive,

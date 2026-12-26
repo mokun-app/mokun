@@ -25,33 +25,25 @@ import path from "node:path";
 import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
-import {
-  expandShellCommandSegments,
-  segmentCommandWord
-} from "../../sandbox/shell/shell-command-segments.js";
-import { heredocDataLines, pipelineCodeReason, pipelinesOf } from "./shell-pipeline-code.js";
-import { skipAssignmentsAndWrappers } from "../../sandbox/shell/shell-string-carriers.js";
-import { CREDENTIAL_NAME_RE, credentialUseIsHarmless } from "./shell-credential-use.js";
-import { shellWords, type ShellWord } from "../../sandbox/shell/shell-words.js";
-import { canonicalizeSandboxPath } from "../../sandbox/cache-paths.js";
+import { expandShellCommandSegments } from "../../sandbox/shell/shell-command-segments.js";
+import { heredocDataLines, pipelineCodeReason } from "./shell-pipeline-code.js";
+import { shellWords } from "../../sandbox/shell/shell-words.js";
 import { linkedWorktreeCommonDir } from "../../sandbox/git-protected-paths.js";
-import { physicalPath, workspaceEntryRemovals } from "./shell-workspace-removal.js";
-import { expandHome } from "../../workspace/workspace-path-resolve.js";
+import { workspaceEntryRemovals } from "./shell-workspace-removal.js";
 import {
   argvDestructiveReason,
-  commandLineWords,
-  commandOf,
-  type CommandLine
-} from "../../sandbox/shell/shell-safety-commands.js";
-import {
   heredocStatementReason,
   pipedStatementReason,
   stdinStatementReason
-} from "../../sandbox/shell/shell-safety-statements.js";
+} from "../../sandbox/shell/shell-safety-commands.js";
+import {
+  credentialFileReason,
+  dumpsEnvironment,
+  looksLikeSecretAssignment,
+  secretCommandReason
+} from "./shell-secret-exposure.js";
+import { targetScope, type ShellSafetyScope } from "./shell-target-scope.js";
 import type { ShellSafetyLevel } from "../../contracts/permission-types.js";
-
-/** Where the command's target lives, when a target can be identified at all. */
-export type ShellSafetyScope = "inside_workspace" | "outside_workspace" | "unknown";
 
 export interface ShellSafetyVerdict {
   level: ShellSafetyLevel;
@@ -82,239 +74,7 @@ function reasonOf(key: StepProseKey): Pick<ShellSafetyVerdict, "reason" | "reaso
   return { reason: renderBasePhrase(reasonPhrase), reasonPhrase };
 }
 
-/**
- * Credential files named in a command's text. The names are file names, so they
- * are read from the segment as text; every other secret rule reads the parsed
- * command (`secretCommandReason`, `dumpsEnvironment`).
- */
-const CREDENTIAL_FILE_PATTERNS: Array<{
-  re: RegExp;
-  reason: StepProseKey;
-  /** The match is only a name: shell structure may prove the content is never read. */
-  unlessHarmless?: true;
-}> = [
-  {
-    re: CREDENTIAL_NAME_RE,
-    reason: "ask.safety_reason.reads_credentials_file",
-    unlessHarmless: true
-  },
-  { re: /\.(pem|p12|pfx|keystore)\b/i, reason: "ask.safety_reason.reads_key_file" }
-];
-
-/** A variable-name part that marks the variable as a credential (`API_KEY`, `GITHUB_TOKEN`, `DB_PASSWORD`); `PASSWORD_MIN_LENGTH` counts, it cannot be told from a secret by its name. */
-const CREDENTIAL_PARTS = new Set(
-  "KEY TOKEN SECRET SECRETS PASSWORD PASSWD PASSPHRASE CREDENTIAL CREDENTIALS APIKEY ACCESSKEY".split(
-    " "
-  )
-);
-const VARIABLE_REFERENCE = /\$\{?([A-Za-z_][A-Za-z0-9_]*)/g;
-
-const namesCredential = (variable: string): boolean =>
-  variable
-    .toUpperCase()
-    .split("_")
-    .some((part) => CREDENTIAL_PARTS.has(part));
-
-/** A grep pattern that would match credential variables (it is a substring match, so `PASS` counts). */
-function patternNamesCredential(pattern: string): boolean {
-  const upper = pattern.toUpperCase();
-  const parts = [...CREDENTIAL_PARTS];
-  return (
-    parts.some((part) => upper.includes(part)) ||
-    (upper.match(/[A-Z]{3,}/g) ?? []).some((run) => parts.some((part) => part.includes(run)))
-  );
-}
-
-const GREP_PROGRAMS = new Set(["grep", "egrep", "fgrep", "rg"]);
-
-/** Does this pipeline stage keep the environment dump from reaching the model whole? */
-function filtersEnvironment(line: CommandLine | null): boolean {
-  if (!line) return false;
-  if (line.word === "wc") return true;
-  if (!GREP_PROGRAMS.has(line.word)) return false;
-  const patterns: string[] = [];
-  let counting = false;
-  let explicit = false;
-  for (let i = 0; i < line.args.length; i += 1) {
-    const arg = line.args[i]!;
-    if (arg === "--invert-match" || arg === "--file" || arg.startsWith("--file=")) return false;
-    if (/^--(?:count|quiet|silent|files-with-matches)$/.test(arg)) counting = true;
-    else if (arg === "--regexp") patterns.push(line.args[++i] ?? "");
-    else if (arg.startsWith("--regexp=")) patterns.push(arg.slice("--regexp=".length));
-    else if (arg.startsWith("--")) continue;
-    else if (/^-[A-Za-z]/.test(arg)) {
-      const cluster = arg.slice(1);
-      if (/[vf]/.test(cluster)) return false;
-      counting ||= /[cqlL]/.test(cluster);
-      if (cluster.endsWith("e")) {
-        explicit = true;
-        patterns.push(line.args[++i] ?? "");
-      } else if (/[ABCm]$/.test(cluster)) i += 1;
-    } else if (!explicit && patterns.length === 0) patterns.push(arg);
-  }
-  if (counting) return true;
-  return (
-    patterns.length > 0 &&
-    patterns.every((p) => /[A-Za-z0-9]/.test(p) && !patternNamesCredential(p))
-  );
-}
-
-/** `env` / `printenv` with no arguments (also behind wrappers: `sudo env`). */
-function printsWholeEnvironment(words: ShellWord[]): boolean {
-  const texts = words.map((word) => word.text);
-  const at = skipAssignmentsAndWrappers(texts, 0);
-  if (at < words.length) {
-    const line = commandOf(words);
-    return line?.word === "printenv" && line.args.length === 0;
-  }
-  const carriers = texts.map((text) => (text.split("/").pop() ?? text).toLowerCase());
-  return carriers.includes("env") && !carriers.includes("command");
-}
-
-/** An environment dump whose output reaches the model unfiltered: alone, or through programs that pass lines on. */
-function dumpsEnvironment(pipelineText: string): boolean {
-  return pipelinesOf(pipelineText).some((stages) =>
-    stages.some(
-      (stage, i) =>
-        printsWholeEnvironment(stage) &&
-        !stages.slice(i + 1).some((s) => filtersEnvironment(commandOf(s)))
-    )
-  );
-}
-
-const MACOS_SECRET_TOOLS: Readonly<Record<string, (args: string[]) => StepProseKey | null>> = {
-  security: (args) =>
-    [
-      "dump-keychain",
-      "find-generic-password",
-      "find-internet-password",
-      "find-certificate"
-    ].includes(args.find((arg) => !arg.startsWith("-")) ?? "")
-      ? "ask.safety_reason.reads_keychain"
-      : null,
-  defaults: (args) =>
-    ["read", "export", "find"].includes(args.find((arg) => !arg.startsWith("-")) ?? "")
-      ? "ask.safety_reason.reads_defaults"
-      : null,
-  osascript: () => "ask.safety_reason.osascript",
-  dscl: () => "ask.safety_reason.dscl",
-  csrutil: (args) =>
-    args.find((arg) => !arg.startsWith("-")) === "status" ? "ask.safety_reason.csrutil" : null,
-  xattr: (args) =>
-    args.some((arg) => /^-[A-Za-z]*p/.test(arg)) && args.some((arg) => /keychain|login/i.test(arg))
-      ? "ask.safety_reason.xattr_keychain"
-      : null
-};
-
-/** Secret exposure decided from the segment's parsed command: a printed credential variable, a macOS credential tool. */
-function secretCommandReason(segment: string): StepProseKey | null {
-  const line = commandOf(commandLineWords(segment));
-  if (!line) return null;
-  if (line.word === "echo" || line.word === "printf") {
-    const printed = line.argWords.some(
-      (word) =>
-        word.expands &&
-        [...word.text.matchAll(VARIABLE_REFERENCE)].some((m) => namesCredential(m[1]!))
-    );
-    if (printed) return "ask.safety_reason.prints_credential_var";
-  }
-  const tool = Object.hasOwn(MACOS_SECRET_TOOLS, line.word)
-    ? MACOS_SECRET_TOOLS[line.word]
-    : undefined;
-  return tool ? tool(line.args) : null;
-}
-
-/**
- * A literal that looks like a credential being written into a file.
- *
- * Shape-based: a KEY-ish name, an `=` or `:`, and a long opaque value. Recognises
- * the accident (pasting a working key into a config the model then commits), not
- * a determined leak.
- */
-const SECRET_ASSIGNMENT_RE =
-  /\b[A-Za-z0-9_]*(API[_-]?KEY|SECRET|TOKEN|PASSWORD|ACCESS[_-]?KEY)[A-Za-z0-9_]*\s*[=:]\s*["']?[A-Za-z0-9_\-/+]{20,}/i;
-
 const WRITE_REDIRECT_RE = />>?\s*[^\s|&;]+/;
-
-export function looksLikeSecretAssignment(text: string): boolean {
-  return SECRET_ASSIGNMENT_RE.test(text);
-}
-
-/** The segment as the shell reads it: `'rm' -rf`, `r\m` and `$'\x72m'` are all `rm`. */
-function dequotedSegment(segment: string): string {
-  return shellWords(segment)
-    .map((word) => word.text)
-    .join(" ");
-}
-
-/** Words after the command word, flags dropped. */
-function commandOperands(segment: string): ShellWord[] {
-  const words = shellWords(segment);
-  const command = segmentCommandWord(dequotedSegment(segment));
-  const at = words.findIndex(
-    (word) => (word.text.split("/").pop() ?? word.text).toLowerCase() === command
-  );
-  const operands: ShellWord[] = [];
-  let flagsEnded = false;
-  for (const word of words.slice(at + 1)) {
-    if (!flagsEnded && word.text === "--") flagsEnded = true;
-    else if (flagsEnded || !word.text.startsWith("-")) operands.push(word);
-  }
-  return operands;
-}
-
-/** `inner` is `outer` or lies below it. */
-function holdsPath(outer: string, inner: string): boolean {
-  return (
-    inner === outer || inner.startsWith(outer.endsWith(path.sep) ? outer : `${outer}${path.sep}`)
-  );
-}
-
-/**
- * A path as spelled and through its symlinks, in one letter case and one
- * Unicode form: `/tmp/x` and `/private/tmp/x`, `/Users` and `/USERS` name the
- * same folder on the file systems Mokun runs on. Folding may only add matches,
- * and a match here means "ask".
- */
-function comparablePaths(absolute: string): string[] {
-  return [absolute, canonicalizeSandboxPath(absolute)].map((entry) =>
-    entry.normalize("NFC").toLowerCase()
-  );
-}
-
-/**
- * The operand names a place apart from every folder the shell may write:
- * neither in one nor around one (`~`, `/`, a parent folder hold the workspace,
- * and deleting them deletes it). Only an absolute or home path proves that;
- * where a relative one points depends on the directory the command runs in.
- */
-function operandIsOutside(operand: ShellWord, writable: readonly string[]): boolean {
-  if (operand.expands) return false;
-  const spelled = expandHome(operand.text);
-  if (!path.isAbsolute(spelled)) return false;
-  const targets = [path.resolve(spelled), physicalPath(path.sep, spelled)].flatMap(comparablePaths);
-  return writable.every((root) =>
-    comparablePaths(root).every((folder) =>
-      targets.every((target) => !holdsPath(folder, target) && !holdsPath(target, folder))
-    )
-  );
-}
-
-/**
- * Where the segment's targets live. `outside_workspace` only when EVERY
- * operand is provably outside the workspace and the chat's other write roots:
- * one inside, relative or unresolvable operand (`rm -rf src /dev/null`) keeps
- * the segment as dangerous as its worst target.
- */
-function targetScope(segment: string, writable: readonly string[]): ShellSafetyScope {
-  const tokens = segment.match(/(?:^|\s)(~?\/[^\s;|&]*|\.\.\/[^\s;|&]*)/g);
-  if (!tokens || tokens.length === 0) return "unknown";
-  const operands = commandOperands(segment);
-  if (operands.length === 0) return "unknown";
-  return operands.every((operand) => operandIsOutside(operand, writable))
-    ? "outside_workspace"
-    : "inside_workspace";
-}
 
 function destructiveVerdict(
   matched: string,
@@ -327,6 +87,40 @@ function destructiveVerdict(
     matched,
     ...reasonOf(reason)
   };
+}
+
+/** The first way the line would expose a secret: an environment dump, a credential tool or variable, a credential file. */
+function secretExposureVerdict(
+  trimmed: string,
+  {
+    candidates,
+    pipelines,
+    dataLines
+  }: {
+    candidates: readonly string[];
+    pipelines: readonly string[];
+    dataLines: ReadonlySet<string>;
+  },
+  writable: readonly string[]
+): ShellSafetyVerdict | undefined {
+  const exposure = (matched: string, reason: StepProseKey, credentialFile?: true) => ({
+    level: "secret_exposure" as const,
+    scope: targetScope(matched, writable),
+    matched,
+    ...reasonOf(reason),
+    ...(credentialFile ? { credentialFile } : {})
+  });
+  for (const pipeline of pipelines) {
+    if (dumpsEnvironment(pipeline)) return exposure(pipeline, "ask.safety_reason.dumps_env");
+  }
+  const piped = shellWords(trimmed).some((word) => word.text === "|");
+  for (const segment of candidates) {
+    const reason = dataLines.has(segment.trim()) ? null : secretCommandReason(segment);
+    if (reason) return exposure(segment, reason);
+    const fileReason = credentialFileReason(segment, piped);
+    if (fileReason) return exposure(segment, fileReason, true);
+  }
+  return undefined;
 }
 
 /**
@@ -398,30 +192,8 @@ export function classifyShellSafety(
   const fed = pipedStatementReason(trimmed) ?? heredocStatementReason(trimmed);
   if (fed) return destructiveVerdict(fed.matched, fed.reason, writable);
 
-  const exposure = (matched: string, reason: StepProseKey, credentialFile?: true) => ({
-    level: "secret_exposure" as const,
-    scope: targetScope(matched, writable),
-    matched,
-    ...reasonOf(reason),
-    ...(credentialFile ? { credentialFile } : {})
-  });
-  for (const pipeline of pipelines) {
-    if (dumpsEnvironment(pipeline)) return exposure(pipeline, "ask.safety_reason.dumps_env");
-  }
-  const piped = shellWords(trimmed).some((word) => word.text === "|");
-  for (const segment of candidates) {
-    const reason = dataLines.has(segment.trim()) ? null : secretCommandReason(segment);
-    if (reason) return exposure(segment, reason);
-    const dequoted = dequotedSegment(segment);
-    for (const { re, reason: fileReason, unlessHarmless } of CREDENTIAL_FILE_PATTERNS) {
-      const named = re.test(segment) || (unlessHarmless === true && re.test(dequoted));
-      if (named && !(unlessHarmless && credentialUseIsHarmless(segment, piped))) {
-        return exposure(segment, fileReason, true);
-      }
-    }
-  }
-
-  return removal ?? none;
+  const exposure = secretExposureVerdict(trimmed, { candidates, pipelines, dataLines }, writable);
+  return exposure ?? removal ?? none;
 }
 
 const SAFETY_SEVERITY: Record<ShellSafetyLevel, number> = {

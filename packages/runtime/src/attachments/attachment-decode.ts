@@ -14,7 +14,7 @@ import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js
 import { stripHiddenText } from "../utils/hidden-text.js";
 import { isInstructionShapedPayload } from "../agent/provenance/high-risk-action-guard.js";
 import { scanHiddenDocumentContent } from "../tools/document/hidden-content-scan.js";
-import { looksLikeSecretAssignment } from "../tools/shell/shell-safety-policy.js";
+import { looksLikeSecretAssignment } from "../tools/shell/shell-secret-exposure.js";
 import type { AttachmentClassification } from "./attachment-classify.js";
 import type { AttachmentRecord } from "./attachment-types.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
