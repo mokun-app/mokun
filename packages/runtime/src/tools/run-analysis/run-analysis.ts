@@ -250,6 +250,41 @@ function buildSuccessResult(parts: SuccessParts): AnalysisResult {
   );
 }
 
+/** OUT_DIR of a one-shot Python run that delivers plots or data files; a session kernel owns its own. */
+async function stagingPlotDir(
+  usePython: boolean,
+  options: RunAnalysisOptions
+): Promise<string | null> {
+  let plotDir: string | null = null;
+  if (usePython && (options.plotsDirAbs || options.dataDirAbs) && !options.kernelHost) {
+    try {
+      plotDir = await mkdtemp(path.join(tmpdir(), "mokun-analysis-out-"));
+    } catch {
+      plotDir = null;
+    }
+  }
+  return plotDir;
+}
+
+/** The failure envelope; what the program staged is discarded. */
+async function failedRun(
+  engineResult: EngineOutcome,
+  dirs: { plotDir: string | null; stageDir: string | null },
+  textHint: string | null,
+  sandbox: ReturnType<typeof kernelSandbox>
+): Promise<AnalysisResult> {
+  const { plotDir, stageDir } = dirs;
+  if (plotDir) await rm(plotDir, { recursive: true, force: true });
+  else if (stageDir) await emptyDir(stageDir);
+  const error = [engineResult.error, textHint].filter(Boolean).join(" ");
+  return {
+    success: false,
+    ...(error ? { error } : {}),
+    ...(engineResult.logs ? { logs: engineResult.logs } : {}),
+    ...(sandbox ? { sandbox } : {})
+  };
+}
+
 export async function runAnalysis(options: RunAnalysisOptions): Promise<AnalysisResult> {
   const code = options.code ?? "";
   if (!code.trim() && !options.filePath && !options.inputs?.length) {
@@ -279,14 +314,7 @@ export async function runAnalysis(options: RunAnalysisOptions): Promise<Analysis
     options.timeoutMs ?? (usePython ? PYTHON_ANALYSIS_TIMEOUT_MS : ANALYSIS_TIMEOUT_MS);
   // OUT_DIR: the one writable dir of the Python program, host-owned staging.
   // The host finalizes every byte afterwards (images -> plots dir, data -> data dir).
-  let plotDir: string | null = null;
-  if (usePython && (options.plotsDirAbs || options.dataDirAbs) && !options.kernelHost) {
-    try {
-      plotDir = await mkdtemp(path.join(tmpdir(), "mokun-analysis-out-"));
-    } catch {
-      plotDir = null;
-    }
-  }
+  const plotDir = await stagingPlotDir(usePython, options);
   const engineResult = await runEngine(
     code,
     dataPayload,
@@ -303,15 +331,7 @@ export async function runAnalysis(options: RunAnalysisOptions): Promise<Analysis
   // A session kernel's staging dir outlives the call: finalize from it, then empty it.
   const stageDir = plotDir ?? python?.outDir ?? null;
   if (!engineResult.ok) {
-    if (plotDir) await rm(plotDir, { recursive: true, force: true });
-    else if (stageDir) await emptyDir(stageDir);
-    const error = [engineResult.error, textHint].filter(Boolean).join(" ");
-    return {
-      success: false,
-      ...(error ? { error } : {}),
-      ...(engineResult.logs ? { logs: engineResult.logs } : {}),
-      ...(sandbox ? { sandbox } : {})
-    };
+    return await failedRun(engineResult, { plotDir, stageDir }, textHint, sandbox);
   }
 
   const staged = stageDir ? await finalizeStaged(stageDir, plotDir, options) : emptyStaged;

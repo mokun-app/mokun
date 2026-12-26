@@ -105,6 +105,27 @@ export interface JsEngineOptions {
   timeoutMs?: number;
 }
 
+/** The child's one JSON envelope as the engine result. */
+function parseChildEnvelope(stdout: string): JsEngineResult {
+  try {
+    const msg = JSON.parse(stdout) as {
+      ok: boolean;
+      result?: unknown;
+      error?: string;
+      logs?: string[];
+    };
+    return msg.ok
+      ? { ok: true, result: msg.result, logs: (msg.logs ?? []).slice(0, MAX_LOGS) }
+      : {
+          ok: false,
+          error: `Analysis code threw: ${msg.error ?? "unknown error"}`,
+          logs: (msg.logs ?? []).slice(0, MAX_LOGS)
+        };
+  } catch {
+    return { ok: false, error: "Analysis sandbox returned an invalid result envelope." };
+  }
+}
+
 /** Run model-authored JavaScript in the worker sandbox (fallback engine). */
 export function runJsEngine(options: JsEngineOptions): Promise<JsEngineResult> {
   return new Promise((resolve) => {
@@ -165,25 +186,7 @@ export function runJsEngine(options: JsEngineOptions): Promise<JsEngineResult> {
         });
         return;
       }
-      try {
-        const msg = JSON.parse(stdout) as {
-          ok: boolean;
-          result?: unknown;
-          error?: string;
-          logs?: string[];
-        };
-        finish(
-          msg.ok
-            ? { ok: true, result: msg.result, logs: (msg.logs ?? []).slice(0, MAX_LOGS) }
-            : {
-                ok: false,
-                error: `Analysis code threw: ${msg.error ?? "unknown error"}`,
-                logs: (msg.logs ?? []).slice(0, MAX_LOGS)
-              }
-        );
-      } catch {
-        finish({ ok: false, error: "Analysis sandbox returned an invalid result envelope." });
-      }
+      finish(parseChildEnvelope(stdout));
     });
 
     child.stdin.end(
