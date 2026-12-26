@@ -3,7 +3,7 @@
 // folder, an offered settings rule, command prefixes, an MCP tool. Each target
 // comes from the pending ask the runtime parked — the phone confirms an offer,
 // it never names one. The phone reads the ask with its folders as labels
-// (`localized-state.ts`), so a label is mapped back to the absolute value HERE,
+// (`companion-snapshot.ts`), so a label is mapped back to the absolute value HERE,
 // from the ask itself; an absolute path a phone sends matches no label.
 import type { AgentState } from "../contracts/agent-state.js";
 import { isRecord } from "../utils/unknown-record.js";
