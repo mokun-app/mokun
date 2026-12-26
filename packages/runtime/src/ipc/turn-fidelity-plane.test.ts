@@ -10,11 +10,13 @@ import {
   MAX_TOOL_TEXT_WIRE_CHARS,
   IPC_WEBSOCKET_MESSAGE_BYTE_BUDGET,
   TurnFidelityPlane,
-  findTurnInMessages,
-  findTurnInSession,
-  findMessageReasoningInMessages,
   projectMessagesLightUncached
 } from "./turn-fidelity-plane.js";
+import {
+  findTurnInMessages,
+  findTurnInSession,
+  findMessageReasoningInMessages
+} from "./turn-fidelity-details.js";
 
 function toolCall(id: string, name: string, args: string) {
   return { id, type: "function" as const, function: { name, arguments: args } };

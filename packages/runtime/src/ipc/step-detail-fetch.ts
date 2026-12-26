@@ -8,7 +8,7 @@
 import { deriveStepDetail } from "../agent/presentation/display-detail.js";
 import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
 import { isRecord } from "../utils/unknown-record.js";
-import type { HeavyMessageDetails } from "./turn-fidelity-plane.js";
+import type { HeavyMessageDetails } from "./turn-fidelity-details.js";
 
 /** The fields of a stored message (live `StoreMessage` or persisted record) the derivation reads. */
 function stringField(message: Record<string, unknown>, key: string): string | undefined {

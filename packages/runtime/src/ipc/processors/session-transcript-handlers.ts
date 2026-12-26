@@ -5,14 +5,13 @@ import {
   normalizeExportFormat
 } from "../../sessions/session-export.js";
 import { toProviderHistoryMessages } from "../../agent/history-utils.js";
+import { projectMessagesForWire, WIRE_VIEWPORT_BYTE_BUDGET } from "../turn-fidelity-plane.js";
 import {
   findTurnInMessages,
   findTurnInSession,
   findMessageReasoningInMessages,
-  findMessageReasoningInSession,
-  projectMessagesForWire,
-  WIRE_VIEWPORT_BYTE_BUDGET
-} from "../turn-fidelity-plane.js";
+  findMessageReasoningInSession
+} from "../turn-fidelity-details.js";
 import {
   applyTranscriptViewport,
   selectOlderMessagePage,

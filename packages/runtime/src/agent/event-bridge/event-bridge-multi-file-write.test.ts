@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { AgentEventBridge } from "./agent-event-bridge.js";
 import { AgentStore } from "../store/agent-store.js";
 import type { AgentEventHandler, AnyAgentEvent, EventSubscription } from "../events.js";
-import { findMessageReasoningInMessages } from "../../ipc/turn-fidelity-plane.js";
+import { findMessageReasoningInMessages } from "../../ipc/turn-fidelity-details.js";
 import { generateDiff } from "../../tools/workspace-write/diff.js";
 
 class FakeOrchestrator {

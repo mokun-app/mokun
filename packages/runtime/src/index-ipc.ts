@@ -25,18 +25,20 @@ export type {
 export {
   TurnFidelityPlane,
   projectMessagesLightUncached,
-  findTurnInMessages,
-  findTurnInSession,
-  findMessageReasoningInMessages,
-  findMessageReasoningInSession,
   MAX_STEP_ARGS_PREVIEW_CHARS,
   MAX_STEP_REASONING_PREVIEW_CHARS,
   MAX_MESSAGE_REASONING_WIRE_CHARS,
   MAX_PRESENTATION_ARGS_PREVIEW_CHARS,
-  MAX_TOOL_TEXT_WIRE_CHARS,
+  MAX_TOOL_TEXT_WIRE_CHARS
+} from "./ipc/turn-fidelity-plane.js";
+export {
+  findTurnInMessages,
+  findTurnInSession,
+  findMessageReasoningInMessages,
+  findMessageReasoningInSession,
   type HeavyTurnDetails,
   type HeavyMessageDetails
-} from "./ipc/turn-fidelity-plane.js";
+} from "./ipc/turn-fidelity-details.js";
 export {
   diffMessagesDelta,
   diffMessagesDeltaDetailed,

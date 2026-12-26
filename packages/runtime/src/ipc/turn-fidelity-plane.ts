@@ -7,10 +7,8 @@
  *
  * This plane owns the projection end-to-end:
  *  - `projectMessagesLight` — what Swift receives by default (light);
- *  - `findTurnInMessages` / `findTurnInSession` — heavy turn retrieval on demand
- *    (`fetchTurnDetails`), so a turn's full bodies are always one round-trip away;
- *  - `findMessageReasoningIn*` — heavy assistant reasoning (`fetchMessageDetails`)
- *    when `reasoningDeferred` is set on the light message;
+ *  - what it holds back comes back on demand through `turn-fidelity-details.ts`,
+ *    so a turn's full bodies are always one round-trip away;
  *  - the caps live here, centrally, so no caller invents its own rules.
  *
  * The store is intentionally untouched: it keeps full fidelity (model history,
@@ -25,10 +23,8 @@
  * loop otherwise ships every episode in one `state` frame and the client
  * receive buffer drops the socket.
  */
-import { splitDiffByFile, type FileDiff } from "../agent/presentation/file-changes.js";
 import type { LiveTurnPresentation, TurnStepSnapshot } from "../contracts/presentation-types.js";
 import type { StoreMessage } from "../contracts/store-message.js";
-import type { SessionData } from "../agent/theme.js";
 import { truncate, truncateUtf8Bytes } from "../utils/text-utils.js";
 
 /** Per-turn-step args preview on the open payload. Full preview stays on the
@@ -94,40 +90,6 @@ export const WIRE_VIEWPORT_BYTE_BUDGET = 640_000;
  * @provenance design
  */
 export const MAX_CHAT_TEXT_WIRE_BYTES = 1_048_576;
-
-export interface HeavyTurnDetails {
-  turnId: string;
-  assistantMessageId: string;
-  /** Full, un-projected step timeline including command/diff/full reasoning. */
-  turnPresentation: LiveTurnPresentation;
-}
-
-export interface HeavyMessageDetails {
-  messageId: string;
-  /** Full assistant reasoning when present. */
-  reasoning?: string;
-  /** Full message text (tool output / assistant body) when present. */
-  text?: string;
-  /**
-   * UI-only unified diff from `presentation.diff` (write tools). Stripped on the
-   * light open wire; expand recovers it here so Swift can paint Before/After.
-   */
-  diff?: string;
-  /** `diff` taken apart per file when the call changed several; each file's own unified diff. */
-  fileDiffs?: FileDiff[];
-  /** A tool row's whole output (`presentation.detail.output` carries only a preview). */
-  output?: string;
-  /** A tool row's whole failure text, when the light wire cut it. */
-  failure?: string;
-}
-
-/** The write diff of a message, and its per-file sections when the call changed several files. */
-function setDiffDetails(details: HeavyMessageDetails, diff: unknown): void {
-  if (typeof diff !== "string" || !diff) return;
-  details.diff = diff;
-  const files = splitDiffByFile(diff);
-  if (files.length > 1) details.fileDiffs = files;
-}
 
 function projectStepLight(step: TurnStepSnapshot): { step: TurnStepSnapshot; deferred: boolean } {
   let deferred = false;
@@ -199,6 +161,47 @@ export function withoutUntrustedInput(message: StoreMessage): StoreMessage {
   return rest;
 }
 
+/** The trimmed copy of a row's presentation, or null when all of it ships. */
+function projectPresentationLight(
+  presentation: NonNullable<StoreMessage["presentation"]>,
+  textDeferred: boolean
+): NonNullable<StoreMessage["presentation"]> | null {
+  let nextPresentation: typeof presentation | null = null;
+  const argsPreview = presentation.argsPreview;
+  if (argsPreview && argsPreview.length > MAX_PRESENTATION_ARGS_PREVIEW_CHARS) {
+    nextPresentation = nextPresentation ?? { ...presentation };
+    nextPresentation.argsPreview = truncate(argsPreview, MAX_PRESENTATION_ARGS_PREVIEW_CHARS, "");
+  }
+  // Unified diffs are expand-only — same class as step.diff (open hang risk).
+  if (presentation.diff !== undefined) {
+    nextPresentation = nextPresentation ?? { ...presentation };
+    delete nextPresentation.diff;
+  }
+  const failure = presentation.detail?.failure;
+  if (presentation.detail && failure && failure.length > MAX_STEP_FAILURE_WIRE_CHARS) {
+    nextPresentation = nextPresentation ?? { ...presentation };
+    nextPresentation.detail = {
+      ...presentation.detail,
+      failure: truncate(failure, MAX_STEP_FAILURE_WIRE_CHARS, ""),
+      failureTruncated: true
+    };
+  }
+  // A cut body cannot be re-rendered in another language, so its phrase stays home.
+  if (textDeferred && presentation.phrases?.body !== undefined) {
+    const { body: _body, ...stepPhrases } = presentation.phrases;
+    nextPresentation = nextPresentation ?? { ...presentation };
+    nextPresentation.phrases = stepPhrases;
+  }
+  // An MCP App's preserved result (≤ 1 MiB) is page input, not rail data:
+  // `getMcpAppView` reads it from the store when the view mounts.
+  if (presentation.mcpApp?.result !== undefined) {
+    nextPresentation = nextPresentation ?? { ...presentation };
+    const { result: _result, ...binding } = presentation.mcpApp;
+    nextPresentation.mcpApp = binding;
+  }
+  return nextPresentation;
+}
+
 function projectMessageLight(message: StoreMessage): StoreMessage {
   // Lazily allocate a copy only when something is actually trimmed — untouched
   // messages keep their object identity, so repeated projections stay cheap and
@@ -259,39 +262,7 @@ function projectMessageLight(message: StoreMessage): StoreMessage {
 
   const presentation = message.presentation;
   if (presentation) {
-    let nextPresentation: typeof presentation | null = null;
-    const argsPreview = presentation.argsPreview;
-    if (argsPreview && argsPreview.length > MAX_PRESENTATION_ARGS_PREVIEW_CHARS) {
-      nextPresentation = nextPresentation ?? { ...presentation };
-      nextPresentation.argsPreview = truncate(argsPreview, MAX_PRESENTATION_ARGS_PREVIEW_CHARS, "");
-    }
-    // Unified diffs are expand-only — same class as step.diff (open hang risk).
-    if (presentation.diff !== undefined) {
-      nextPresentation = nextPresentation ?? { ...presentation };
-      delete nextPresentation.diff;
-    }
-    const failure = presentation.detail?.failure;
-    if (presentation.detail && failure && failure.length > MAX_STEP_FAILURE_WIRE_CHARS) {
-      nextPresentation = nextPresentation ?? { ...presentation };
-      nextPresentation.detail = {
-        ...presentation.detail,
-        failure: truncate(failure, MAX_STEP_FAILURE_WIRE_CHARS, ""),
-        failureTruncated: true
-      };
-    }
-    // A cut body cannot be re-rendered in another language, so its phrase stays home.
-    if (next?.textDeferred && presentation.phrases?.body !== undefined) {
-      const { body: _body, ...stepPhrases } = presentation.phrases;
-      nextPresentation = nextPresentation ?? { ...presentation };
-      nextPresentation.phrases = stepPhrases;
-    }
-    // An MCP App's preserved result (≤ 1 MiB) is page input, not rail data:
-    // `getMcpAppView` reads it from the store when the view mounts.
-    if (presentation.mcpApp?.result !== undefined) {
-      nextPresentation = nextPresentation ?? { ...presentation };
-      const { result: _result, ...binding } = presentation.mcpApp;
-      nextPresentation.mcpApp = binding;
-    }
+    const nextPresentation = projectPresentationLight(presentation, next?.textDeferred === true);
     if (nextPresentation) {
       next = next ?? { ...message };
       next.presentation = nextPresentation;
@@ -369,111 +340,4 @@ export class TurnFidelityPlane {
     this.projectedTurnBySource.set(turn, light);
     return light;
   }
-}
-
-/** Find the heavy turn detail in an in-memory message list (active session). */
-export function findTurnInMessages(
-  messages: StoreMessage[],
-  turnId: string
-): HeavyTurnDetails | null {
-  if (!turnId) return null;
-  for (const message of messages) {
-    if (message.role !== "assistant" || !message.turnPresentation) continue;
-    if (message.turnPresentation.turnId === turnId) {
-      // Strip the wire-only flag — store copies must never advertise deferred.
-      const { bodiesDeferred: _deferred, ...full } = message.turnPresentation;
-      return {
-        turnId,
-        assistantMessageId: message.id,
-        turnPresentation: full
-      };
-    }
-  }
-  return null;
-}
-
-/** Find the heavy turn detail directly in a persisted session record. */
-export function findTurnInSession(session: SessionData, turnId: string): HeavyTurnDetails | null {
-  if (!turnId) return null;
-  for (const message of session.messages) {
-    const raw = message as {
-      role?: string;
-      id?: unknown;
-      turnPresentation?: LiveTurnPresentation;
-    };
-    if (raw.role !== "assistant" || !raw.turnPresentation) continue;
-    if (raw.turnPresentation.turnId === turnId) {
-      const { bodiesDeferred: _deferred, ...full } = raw.turnPresentation;
-      return {
-        turnId,
-        assistantMessageId: typeof raw.id === "string" ? raw.id : "",
-        turnPresentation: full
-      };
-    }
-  }
-  return null;
-}
-
-/** Find full assistant/tool bodies in an in-memory message list (active session). */
-export function findMessageReasoningInMessages(
-  messages: StoreMessage[],
-  messageId: string
-): HeavyMessageDetails | null {
-  if (!messageId) return null;
-  for (const message of messages) {
-    if (message.id !== messageId) continue;
-    const details: HeavyMessageDetails = { messageId };
-    if (typeof message.reasoning === "string" && message.reasoning) {
-      details.reasoning = message.reasoning;
-    }
-    if (typeof message.text === "string" && message.text) {
-      const toolBody =
-        message.role === "tool" && typeof message.modelText === "string" && message.modelText
-          ? message.modelText
-          : message.text;
-      details.text = toolBody;
-    }
-    setDiffDetails(details, message.presentation?.diff);
-    if (!details.reasoning && details.text === undefined && details.diff === undefined) {
-      return null;
-    }
-    return details;
-  }
-  return null;
-}
-
-/** Find full assistant/tool bodies in a persisted session record. */
-export function findMessageReasoningInSession(
-  session: SessionData,
-  messageId: string
-): HeavyMessageDetails | null {
-  if (!messageId) return null;
-  for (const message of session.messages) {
-    const raw = message as {
-      id?: unknown;
-      role?: unknown;
-      reasoning?: unknown;
-      text?: unknown;
-      modelText?: unknown;
-      presentation?: { diff?: unknown };
-    };
-    if (raw.id !== messageId) continue;
-    const details: HeavyMessageDetails = { messageId };
-    if (typeof raw.reasoning === "string" && raw.reasoning) {
-      details.reasoning = raw.reasoning;
-    }
-    if (typeof raw.text === "string" && raw.text) {
-      const toolBody =
-        raw.role === "tool" && typeof raw.modelText === "string" && raw.modelText
-          ? raw.modelText
-          : raw.text;
-      details.text = toolBody;
-    }
-    setDiffDetails(details, raw.presentation?.diff);
-    if (!details.reasoning && details.text === undefined && details.diff === undefined) {
-      return null;
-    }
-    return details;
-  }
-  return null;
 }
