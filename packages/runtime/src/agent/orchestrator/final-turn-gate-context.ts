@@ -132,6 +132,45 @@ export interface FinalTurnGateContext extends FinalTurnGateInput {
   signals: FinalTurnSignals;
 }
 
+/** The recovery copy for a text-only turn, worded for the route it missed. */
+function buildTextOnlyToolRecoveryMessage(
+  hasDeliverableToolIntent: boolean,
+  hasWebResearchToolIntent: boolean,
+  servingClass: FinalTurnGateInput["servingClass"]
+): string {
+  return hasDeliverableToolIntent
+    ? buildRecoveryModeMessageResolved(
+        buildTextOnlyPlanRecoveryMode(
+          "Your previous response answered a request for a deliverable but called no tool.",
+          {
+            exitCondition: "the tool that creates the deliverable has been called",
+            allowedToolFamilies: ["deliverable creation"]
+          }
+        ),
+        servingClass
+      )
+    : hasWebResearchToolIntent
+      ? buildRecoveryModeMessageResolved(
+          buildTextOnlyPlanRecoveryMode(
+            "Your previous response answered a web-research request, but no web tool was called.",
+            {
+              exitCondition: "a web tool has run and the answer cites its sources",
+              allowedToolFamilies: ["web research"],
+              // Exact tools are justified here: the failure *was* not calling
+              // one of them.
+              suggestedTools: ["web_search", "web_fetch"]
+            }
+          ),
+          servingClass
+        )
+      : buildRecoveryModeMessageResolved(
+          buildTextOnlyPlanRecoveryMode(
+            "Your previous assistant text was only a non-executed plan and has been removed from working context."
+          ),
+          servingClass
+        );
+}
+
 export function buildFinalTurnGateContext(input: FinalTurnGateInput): FinalTurnGateContext {
   const { trimmed, reasoningContent } = input;
   const combined = [trimmed, reasoningContent].join(" ");
@@ -167,37 +206,11 @@ export function buildFinalTurnGateContext(input: FinalTurnGateInput): FinalTurnG
     input.responseMode === "chat" &&
     input.deliverableFamily !== undefined &&
     input.actedThisRequest !== true;
-  const toolRecoveryMessage = hasDeliverableToolIntent
-    ? buildRecoveryModeMessageResolved(
-        buildTextOnlyPlanRecoveryMode(
-          "Your previous response answered a request for a deliverable but called no tool.",
-          {
-            exitCondition: "the tool that creates the deliverable has been called",
-            allowedToolFamilies: ["deliverable creation"]
-          }
-        ),
-        input.servingClass
-      )
-    : hasWebResearchToolIntent
-      ? buildRecoveryModeMessageResolved(
-          buildTextOnlyPlanRecoveryMode(
-            "Your previous response answered a web-research request, but no web tool was called.",
-            {
-              exitCondition: "a web tool has run and the answer cites its sources",
-              allowedToolFamilies: ["web research"],
-              // Exact tools are justified here: the failure *was* not calling
-              // one of them.
-              suggestedTools: ["web_search", "web_fetch"]
-            }
-          ),
-          input.servingClass
-        )
-      : buildRecoveryModeMessageResolved(
-          buildTextOnlyPlanRecoveryMode(
-            "Your previous assistant text was only a non-executed plan and has been removed from working context."
-          ),
-          input.servingClass
-        );
+  const toolRecoveryMessage = buildTextOnlyToolRecoveryMessage(
+    hasDeliverableToolIntent,
+    hasWebResearchToolIntent,
+    input.servingClass
+  );
 
   // A question to the user is a yield for every route: building on guessed
   // inputs is worse than waiting for the answer.

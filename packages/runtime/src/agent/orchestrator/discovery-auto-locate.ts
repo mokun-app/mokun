@@ -71,6 +71,29 @@ export function clearHighRungRecoveryEpisode(
   loopCtx.clearRecoveryMode();
 }
 
+/** A search without candidates: end the episode when no exit is reachable, else name the exits. */
+function settleEmptyAutoLocate(
+  loopCtx: Pick<LoopTurnContext, "clearRecoveryMode">,
+  exitTools: readonly string[],
+  sink: { inject: (key: RunControlKey, text: string) => void }
+): HighRungAutoLocateResult {
+  // No candidates AND no reachable exit means the episode has nothing left to
+  // demand — keeping it armed would block every read.
+  if (exitTools.length === 0) {
+    clearHighRungRecoveryEpisode(loopCtx);
+    return { attempted: true, cleared: true, hitCount: 0 };
+  }
+  sink.inject(
+    HIGH_RUNG_AUTO_LOCATE_CONTROL_KEY,
+    [
+      "## HIGH-RUNG AUTO-LOCATE (harness)",
+      "Browse/locate stalled — harness project-knowledge search returned no candidates.",
+      `Next: ${formatHighRungExitCondition(exitTools)} — not more \`workspace_ls\` / blind reads / shell dumps.`
+    ].join("\n")
+  );
+  return { attempted: true, cleared: false, hitCount: 0 };
+}
+
 /**
  * Once per high-rung episode: search project knowledge and inject candidates.
  * Call from assemble (async) — not from sync pre-guards.
@@ -130,23 +153,7 @@ export async function maybeApplyHighRungAutoLocate(input: {
     if (paths.length >= DEFAULT_MAX_HITS) break;
   }
 
-  if (paths.length === 0) {
-    // No candidates AND no reachable exit means the episode has nothing left to
-    // demand — keeping it armed would block every read.
-    if (exitTools.length === 0) {
-      clearHighRungRecoveryEpisode(loopCtx);
-      return { attempted: true, cleared: true, hitCount: 0 };
-    }
-    input.inject(
-      HIGH_RUNG_AUTO_LOCATE_CONTROL_KEY,
-      [
-        "## HIGH-RUNG AUTO-LOCATE (harness)",
-        "Browse/locate stalled — harness project-knowledge search returned no candidates.",
-        `Next: ${formatHighRungExitCondition(exitTools)} — not more \`workspace_ls\` / blind reads / shell dumps.`
-      ].join("\n")
-    );
-    return { attempted: true, cleared: false, hitCount: 0 };
-  }
+  if (paths.length === 0) return settleEmptyAutoLocate(loopCtx, exitTools, input);
 
   for (const p of paths) {
     loopCtx.explore.addLocalizedPath(p);
