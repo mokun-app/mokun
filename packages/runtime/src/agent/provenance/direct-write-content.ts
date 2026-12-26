@@ -42,7 +42,7 @@ function addedText(write: DirectTextWrite): string {
 }
 
 /**
- * The pieces a call puts into one file, in write order, as one text: a sentence
+ * The pieces a call puts into one file, in the order it gives them, as one text: a sentence
  * cut into short pieces reads as none of them. Pieces that end up on lines of
  * their own and pieces that touch are two readings.
  */
@@ -63,13 +63,21 @@ function joinedPerFile(writes: ResolvedTextWrite[]): ResolvedTextWrite[] {
 }
 
 /**
- * Whether a write is checked. A copy moves text that is in the workspace
- * already: it is checked where the file it lands in takes effect on its own.
+ * Whether a write is checked. A copy places text the workspace already holds:
+ * it is checked where that gives the text an effect its source did not have,
+ * as instructions or as something that runs on its own.
  */
 export function isJudgedWrite(write: ResolvedTextWrite): boolean {
-  const target = classifyWriteTarget(write);
   if (!write.source) return true;
-  return target.standingInstruction || target.autoRun !== undefined;
+  const target = classifyWriteTarget(write);
+  const source = classifyWriteTarget({ path: write.source });
+  // Nothing loads or runs what lies under `artifacts/`, whatever it is named.
+  const instructionsAlready = !source.artifact && source.standingInstruction;
+  const runsAlready = source.artifact ? undefined : source.autoRun;
+  return (
+    (target.standingInstruction && !instructionsAlready) ||
+    (target.autoRun !== undefined && target.autoRun !== runsAlready)
+  );
 }
 
 /** A write with its target resolved, as the checks classify it. */

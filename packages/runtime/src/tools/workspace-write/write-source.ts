@@ -1,6 +1,6 @@
 /**
- * The text of a file a write call copies, read the way the handlers read it:
- * through the read grants, as text, within the copy cap.
+ * The text of a file a write call copies: resolved against the working folder
+ * and the workspace, read as text within the copy caps.
  */
 
 import { readdirSync, readFileSync, statSync } from "node:fs";

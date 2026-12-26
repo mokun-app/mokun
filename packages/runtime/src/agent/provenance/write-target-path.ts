@@ -1,6 +1,6 @@
 /**
- * Which file a written path names. A path is classified as the handlers reach
- * it (`..` resolved, links followed), never as it was spelled.
+ * Which file a written path names. A path is classified with `..` resolved and
+ * the links of the workspace followed, never only as it was spelled.
  */
 
 import path from "node:path";

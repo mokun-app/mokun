@@ -32,6 +32,15 @@ Subordinate to the root `AGENTS.md`. Read before adding or changing an agent too
 
 Tool file writes go through `resolveArtifactPath` / sandbox validation, the chat `deliverableScope` and `checkpointManager.recordBeforeWrite` — skipping one breaks `/rewind` and lets models write outside `artifacts/`. The provenance check of both agent loops and of the permission dialog reads the text a write call puts into each file through `agent/provenance/direct-write-readers.ts`, using the handler's own argument parsers: a new writer or argument shape gets its reader there (`direct-write-readers.inventory.test.ts`). Tool descriptions name only tools offered in that mode.
 
+**What this check does not cover.** It reads tool arguments and, for copies, the files they name, before the call runs.
+
+- Not judged: shell commands that copy or move files, the files a repository clone brings, what `download_file`, `web_fetch` collect, `web_collect`, `web_monitor`, `run_analysis`, `read_skill_file`, `save_project_document` and MCP tools write, Office documents, and artifacts.
+- Pieces given out of file order, or spread over several calls or files, are not joined.
+- A copy is judged only when its target is loaded as instructions or runs on its own in a way its source did not: a move within one such class is not asked, however the source got there.
+- A copy source that is binary, not decodable, over 512 KB, outside the workspace and the working folder, or past 4 MB of a moved folder is judged only by the ledger's mark on it. Past the first 256 files of a moved folder, and behind symbolic links inside it, nothing is looked at.
+- A mark matches the path as it was recorded (no links or letter case resolved). It follows a move or append of a file, not the files inside a moved folder, does not reach the other calls of the same parent batch, and is not rebuilt for written files when a chat is restored.
+- A link inside the working folder is not followed.
+
 ## Tool-argument tolerance & spec-driven output
 
 - Local models routinely **JSON-stringify** object/array arguments. One plane retypes argument values: the airlock (`agent/airlock/wire-normalizer.ts`) decodes a string only at a slot the schema types as array/object, converts a number only when it prints back the same (`"2.0"` stays text), runs lenient JSON repair only on JSON syntax (`isRepairableJsonText`: `"[Datum]"` and a CSS selector `[data-ex="x"]` stay text) and reports every rewrite as a normalization note. A string slot is never decoded. The executor and the in-band dialects only parse; a handler that types its own nested fields may still read them with `coerceLooseJsonValue`; free-text keys (`agent/dialect/tool-arg-text-keys.ts`, schema-checked) keep even exact numbers as text.
