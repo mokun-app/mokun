@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   analyzeSourceDiagnostics,
-  countLspSeverities,
   isCommandNotFoundExit,
   isDiagnosable,
   runPostEditDiagnostics
@@ -144,15 +143,6 @@ describe("isDiagnosable", () => {
       "export const v = <div>hi</div>;\n"
     );
     expect(result.errorCount).toBe(0);
-  });
-
-  it("counts only error-severity LSP lines as errors", () => {
-    expect(
-      countLspSeverities(
-        "error a.ts:1:1 (ts): bad\nwarning a.ts:2:1 (ts): unused\nhint a.ts:3:1: style"
-      )
-    ).toEqual({ errors: 1, other: 2 });
-    expect(countLspSeverities(null)).toEqual({ errors: 0, other: 0 });
   });
 });
 

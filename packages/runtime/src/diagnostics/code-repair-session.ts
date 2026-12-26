@@ -43,6 +43,11 @@ export interface RepairCheckpointRecorder {
   recordAfterWriteBatch?(filePaths: string[]): void;
 }
 
+type RollbackOutcome =
+  | { state: "kept" }
+  | { state: "restored"; repeat: boolean; post: PostEditDiagnosticResult }
+  | { state: "failed"; result: CodeRepairAfterWriteResult };
+
 interface BestCandidate {
   content: string;
   errorCount: number;
@@ -127,36 +132,19 @@ export class CodeRepairSession {
     let repeat = false;
 
     if (worsened && preWriteContent !== null && rollbackArmed) {
-      const authorization = this.authorizeRollback?.({
-        subject: relativePath,
-        cause: `diagnostic errors increased ${baseline.errorCount} -> ${post.errorCount}`,
-        remedy: "restore the file to its pre-write contents"
+      const outcome = await this.rollBackIfAllowed({
+        workspaceRoot,
+        relativePath,
+        preWriteContent,
+        baseline,
+        post
       });
-      const rollbackAllowed = authorization ?? this.consumeUnboundRollbackBudget(relativePath);
-      if (rollbackAllowed) {
-        try {
-          await restoreFile(workspaceRoot, relativePath, preWriteContent, this.checkpointRecorder);
-          rolledBack = true;
-          activeContent = preWriteContent;
-          const seen = this.rolledBackFingerprints.get(relativePath) ?? new Set<string>();
-          repeat = Boolean(post.fingerprint) && seen.has(post.fingerprint);
-          if (post.fingerprint) seen.add(post.fingerprint);
-          this.rolledBackFingerprints.set(relativePath, seen);
-          post = await analyzeSourceDiagnostics(workspaceRoot, relativePath, preWriteContent);
-        } catch (error) {
-          const failed: RepairReport = {
-            path: relativePath,
-            rollback: { state: "failed", message: unknownErrorMessage(error) },
-            revertOffered: this.offersTool("workspace_revert")
-          };
-          return {
-            suffix: renderRepairReport(failed),
-            report: failed,
-            rolledBack: false,
-            postDiagnostics: post,
-            baselineDiagnostics: baseline
-          };
-        }
+      if (outcome.state === "failed") return outcome.result;
+      if (outcome.state === "restored") {
+        rolledBack = true;
+        activeContent = preWriteContent;
+        repeat = outcome.repeat;
+        post = outcome.post;
       }
     } else if (post.lspFresh) {
       this.maybeRecordBestCandidate(relativePath, activeContent, post.errorCount);
@@ -166,37 +154,83 @@ export class CodeRepairSession {
       path: relativePath,
       revertOffered: this.offersTool("workspace_revert")
     };
-    if (rolledBack) {
-      report.rollback = {
-        state: "restored",
-        baselineErrors: baseline.errorCount,
-        rejectedErrors: postErrorCountBeforeRollback,
-        repeat,
-        rejectedReport: rejectedReport
-          ? rejectedEditDiagnostics(rejectedReport, relativePath)
-          : null,
-        rejectedRegion: preWriteContent
-          ? (describeEditedRegion(preWriteContent, postWriteContent)?.text ?? null)
-          : null
+    const rollback = describeRollback({
+      rolledBack,
+      repeat,
+      revertible: worsened && rollbackArmed,
+      relativePath,
+      preWriteContent,
+      postWriteContent,
+      baselineErrors: baseline.errorCount,
+      errorsBeforeRollback: postErrorCountBeforeRollback,
+      errorsNow: post.errorCount,
+      rejectedReport
+    });
+    if (rollback) report.rollback = rollback;
+
+    describeRemainingErrors(report, baseline, post, rolledBack);
+
+    this.trackStall(report, relativePath, post, activeContent);
+
+    const suffix = renderRepairReport(report);
+    return {
+      suffix,
+      report: suffix ? report : null,
+      rolledBack,
+      postDiagnostics: post,
+      baselineDiagnostics: baseline
+    };
+  }
+
+  private async rollBackIfAllowed(input: {
+    workspaceRoot: string;
+    relativePath: string;
+    preWriteContent: string;
+    baseline: PostEditDiagnosticResult;
+    post: PostEditDiagnosticResult;
+  }): Promise<RollbackOutcome> {
+    const { workspaceRoot, relativePath, preWriteContent, baseline, post } = input;
+    const authorization = this.authorizeRollback?.({
+      subject: relativePath,
+      cause: `diagnostic errors increased ${baseline.errorCount} -> ${post.errorCount}`,
+      remedy: "restore the file to its pre-write contents"
+    });
+    const rollbackAllowed = authorization ?? this.consumeUnboundRollbackBudget(relativePath);
+    if (!rollbackAllowed) return { state: "kept" };
+    try {
+      await restoreFile(workspaceRoot, relativePath, preWriteContent, this.checkpointRecorder);
+      const seen = this.rolledBackFingerprints.get(relativePath) ?? new Set<string>();
+      const repeat = Boolean(post.fingerprint) && seen.has(post.fingerprint);
+      if (post.fingerprint) seen.add(post.fingerprint);
+      this.rolledBackFingerprints.set(relativePath, seen);
+      const restored = await analyzeSourceDiagnostics(workspaceRoot, relativePath, preWriteContent);
+      return { state: "restored", repeat, post: restored };
+    } catch (error) {
+      const failed: RepairReport = {
+        path: relativePath,
+        rollback: { state: "failed", message: unknownErrorMessage(error) },
+        revertOffered: this.offersTool("workspace_revert")
       };
-    } else if (worsened && rollbackArmed) {
-      // Budget spent: fail open — the edit stays, the errors below say what to fix.
-      report.rollback = {
-        state: "off",
-        baselineErrors: baseline.errorCount,
-        errors: post.errorCount
+      return {
+        state: "failed",
+        result: {
+          suffix: renderRepairReport(failed),
+          report: failed,
+          rolledBack: false,
+          postDiagnostics: post,
+          baselineDiagnostics: baseline
+        }
       };
     }
+  }
 
-    const grew =
-      !rolledBack && baseline.lspFresh && post.lspFresh && post.errorCount > baseline.errorCount;
-    // Only new errors ask for a fix: hints and warnings in the report, or
-    // errors the file had before the edit, are not this edit's to repair.
-    const newErrors =
-      post.errorCount > 0 && (!baseline.lspFresh || post.errorCount > baseline.errorCount);
-    if (grew) report.delta = { baseline: baseline.errorCount, errors: post.errorCount };
-    if (post.report && newErrors) report.errors = errorLinesOf(post.report);
-
+  /** Counts repeats of one file's error set; a repeat past the limit is a stall. */
+  private trackStall(
+    report: RepairReport,
+    relativePath: string,
+    post: PostEditDiagnosticResult,
+    activeContent: string
+  ): void {
     const stallKey = repairStallKey(relativePath, post.fingerprint);
     if (post.errorCount > 0 && post.fingerprint) {
       const attempts = (this.stallAttempts.get(stallKey) ?? 0) + 1;
@@ -215,15 +249,6 @@ export class CodeRepairSession {
         }
       }
     }
-
-    const suffix = renderRepairReport(report);
-    return {
-      suffix,
-      report: suffix ? report : null,
-      rolledBack,
-      postDiagnostics: post,
-      baselineDiagnostics: baseline
-    };
   }
 
   private maybeRecordBestCandidate(
@@ -251,6 +276,55 @@ export class CodeRepairSession {
     this.unboundRollbackAttempts.set(subject, attempts + 1);
     return true;
   }
+}
+
+function describeRollback(input: {
+  rolledBack: boolean;
+  repeat: boolean;
+  /** The edit broke the parse and rollback is armed for this serving class. */
+  revertible: boolean;
+  relativePath: string;
+  preWriteContent: string | null;
+  postWriteContent: string;
+  baselineErrors: number;
+  errorsBeforeRollback: number;
+  errorsNow: number;
+  rejectedReport: string | null;
+}): RepairReport["rollback"] {
+  const { rejectedReport, relativePath, preWriteContent, postWriteContent } = input;
+  if (input.rolledBack) {
+    return {
+      state: "restored",
+      baselineErrors: input.baselineErrors,
+      rejectedErrors: input.errorsBeforeRollback,
+      repeat: input.repeat,
+      rejectedReport: rejectedReport ? rejectedEditDiagnostics(rejectedReport, relativePath) : null,
+      rejectedRegion: preWriteContent
+        ? (describeEditedRegion(preWriteContent, postWriteContent)?.text ?? null)
+        : null
+    };
+  }
+  if (input.revertible) {
+    // Budget spent: fail open — the edit stays, the errors below say what to fix.
+    return { state: "off", baselineErrors: input.baselineErrors, errors: input.errorsNow };
+  }
+  return undefined;
+}
+
+function describeRemainingErrors(
+  report: RepairReport,
+  baseline: PostEditDiagnosticResult,
+  post: PostEditDiagnosticResult,
+  rolledBack: boolean
+): void {
+  const grew =
+    !rolledBack && baseline.lspFresh && post.lspFresh && post.errorCount > baseline.errorCount;
+  // Only new errors ask for a fix: hints and warnings in the report, or
+  // errors the file had before the edit, are not this edit's to repair.
+  const newErrors =
+    post.errorCount > 0 && (!baseline.lspFresh || post.errorCount > baseline.errorCount);
+  if (grew) report.delta = { baseline: baseline.errorCount, errors: post.errorCount };
+  if (post.report && newErrors) report.errors = errorLinesOf(post.report);
 }
 
 function repairStallKey(relativePath: string, fingerprint: string): string {

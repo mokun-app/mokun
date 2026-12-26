@@ -20,7 +20,6 @@ import { sourceLanguageForExtension } from "../symbols/source-languages.js";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
 
 import { hostSpawnCwd } from "../platform/host-spawn-cwd.js";
@@ -31,6 +30,8 @@ import { opClass, startLearnedDeadline } from "../utils/learned-deadline.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 import { diagnosticTempPath } from "./diagnostic-temp-path.js";
 import { truncate } from "../utils/text-utils.js";
+import { countLspSeverities, mergeDiagnosticReports } from "./lsp-report-merge.js";
+import { checkTypeScriptSyntax } from "./typescript-syntax-check.js";
 
 const MAX_FILE_BYTES = 1024 * 1024; // @provenance cap
 const MAX_OUTPUT_CHARS = 1_200;
@@ -67,46 +68,6 @@ const EMPTY_DIAGNOSTICS: PostEditDiagnosticResult = {
   fingerprint: "",
   lspFresh: true
 };
-
-const require_ = createRequire(import.meta.url);
-
-interface TsModuleLike {
-  transpileModule(
-    input: string,
-    options: {
-      compilerOptions: Record<string, unknown>;
-      reportDiagnostics: boolean;
-      fileName?: string;
-    }
-  ): { diagnostics?: Array<{ messageText: unknown; start?: number }> };
-  flattenDiagnosticMessageText(messageText: unknown, newLine: string): string;
-}
-
-let tsModule: TsModuleLike | null | undefined;
-
-/**
- * Mokun's own bundled TypeScript only: a workspace `node_modules` is writable
- * by sandboxed commands, so loading its code here would run it unsandboxed
- * with the host's credentials. Syntax diagnostics do not need the project's version.
- */
-function loadTypeScript(): TsModuleLike | null {
-  if (tsModule !== undefined) return tsModule;
-  try {
-    tsModule = require_("typescript") as TsModuleLike;
-  } catch (error) {
-    noteSuppressedError("post-edit-diagnostics.loadTypeScript", error, "probe");
-    tsModule = null;
-  }
-  return tsModule;
-}
-
-function lineOfOffset(content: string, offset: number): number {
-  let line = 1;
-  for (let i = 0; i < Math.min(offset, content.length); i++) {
-    if (content[i] === "\n") line++;
-  }
-  return line;
-}
 
 /** argv[1] is the file to parse, argv[2] the path to report it as; a syntax error prints one compiler-style entry. */
 const PYTHON_SYNTAX_CHECK = [
@@ -189,6 +150,118 @@ function runCommand(check: string, command: string, commandArgs: string[]): Prom
   });
 }
 
+async function checkJavaScript(
+  workspaceRoot: string,
+  absPath: string,
+  content: string | undefined,
+  resolvedText: string
+): Promise<SyntaxCheck> {
+  let report: string | null = null;
+  if (typeof content === "string") {
+    const fs = await import("node:fs/promises");
+    const tmpPath = diagnosticTempPath(workspaceRoot, absPath);
+    await openHarnessOwnedDir(workspaceRoot, ".mokun/tmp");
+    try {
+      await fs.writeFile(tmpPath, resolvedText, { encoding: "utf8", flag: "wx" });
+      report = await runCommand("node-check", process.execPath, ["--check", tmpPath]);
+    } finally {
+      await fs.unlink(tmpPath).catch((error: unknown) => {
+        noteSuppressedError("post-edit-diagnostics.analyzeSourceDiagnostics", error, "best-effort");
+        return undefined;
+      });
+    }
+  } else {
+    report = await runCommand("node-check", process.execPath, ["--check", absPath]);
+  }
+  if (report === "") report = null;
+  return { report, syntaxErrorCount: report ? 1 : 0 };
+}
+
+/** null: the text could not be handed to an interpreter. */
+async function checkPython(
+  workspaceRoot: string,
+  absPath: string,
+  content: string | undefined,
+  resolvedText: string
+): Promise<SyntaxCheck | null> {
+  let report: string | null = null;
+  const checkPath =
+    typeof content === "string"
+      ? await writeTempPythonCheck(workspaceRoot, absPath, resolvedText)
+      : absPath;
+  if (!checkPath) return null;
+  // The report names the model's own file and line, not the checker's
+  // traceback through a temp copy the model never saw.
+  for (const interpreter of PYTHON_CHECKERS) {
+    report = await runCommand("python-ast", interpreter, [
+      "-I",
+      "-c",
+      PYTHON_SYNTAX_CHECK,
+      checkPath,
+      path.relative(workspaceRoot, absPath) || path.basename(absPath)
+    ]);
+    if (report !== null) break;
+  }
+  if (typeof content === "string") {
+    const fs = await import("node:fs/promises");
+    await fs.unlink(checkPath).catch((error: unknown) => {
+      noteSuppressedError("post-edit-diagnostics.analyzeSourceDiagnostics-2", error, "best-effort");
+      return undefined;
+    });
+  }
+  if (report === "") report = null;
+  return { report, syntaxErrorCount: report ? 1 : 0 };
+}
+
+interface SyntaxCheck {
+  report: string | null;
+  syntaxErrorCount: number;
+}
+
+/** null: nothing could check the text, which is not the same as finding it clean. */
+async function checkSyntax(
+  workspaceRoot: string,
+  absPath: string,
+  content: string | undefined,
+  resolvedText: string
+): Promise<SyntaxCheck | null> {
+  const ext = path.extname(absPath).toLowerCase();
+  const languageId = sourceLanguageForExtension(ext)?.languageId;
+  if (ext === ".json") {
+    try {
+      JSON.parse(resolvedText);
+    } catch (err) {
+      return { report: unknownErrorMessage(err, "invalid JSON"), syntaxErrorCount: 1 };
+    }
+  } else if (languageId === "typescript" || languageId === "typescriptreact") {
+    return checkTypeScriptSyntax(ext, resolvedText);
+  } else if (languageId === "javascript") {
+    return checkJavaScript(workspaceRoot, absPath, content, resolvedText);
+  } else if (languageId === "python") {
+    return checkPython(workspaceRoot, absPath, content, resolvedText);
+  }
+  return { report: null, syntaxErrorCount: 0 };
+}
+
+/** The text to check; null for a missing, unreadable or oversized file. */
+async function readCheckableText(absPath: string, content?: string): Promise<string | null> {
+  let resolvedText: string;
+  if (typeof content === "string") {
+    resolvedText = content;
+  } else {
+    if (!existsSync(absPath)) return null;
+    if (statSync(absPath).size > MAX_FILE_BYTES) return null;
+    try {
+      const fs = await import("node:fs/promises");
+      resolvedText = await fs.readFile(absPath, "utf8");
+    } catch (error) {
+      noteSuppressedError("post-edit-diagnostics.readEditedFile", error, "probe");
+      return null;
+    }
+  }
+  return Buffer.byteLength(resolvedText, "utf8") > MAX_FILE_BYTES ? null : resolvedText;
+}
+
 /**
  * Run the fastest applicable check for source text (in-memory or on disk).
  */
@@ -199,119 +272,11 @@ export async function analyzeSourceDiagnostics(
 ): Promise<PostEditDiagnosticResult> {
   try {
     const absPath = path.resolve(workspaceRoot, filePath);
-    const ext = path.extname(absPath).toLowerCase();
-    const languageId = sourceLanguageForExtension(ext)?.languageId;
-
-    let resolvedText: string;
-    if (typeof content === "string") {
-      resolvedText = content;
-    } else {
-      if (!existsSync(absPath)) return EMPTY_DIAGNOSTICS;
-      if (statSync(absPath).size > MAX_FILE_BYTES) return EMPTY_DIAGNOSTICS;
-      try {
-        const fs = await import("node:fs/promises");
-        resolvedText = await fs.readFile(absPath, "utf8");
-      } catch (error) {
-        noteSuppressedError("post-edit-diagnostics.readEditedFile", error, "probe");
-        return EMPTY_DIAGNOSTICS;
-      }
-    }
-
-    if (Buffer.byteLength(resolvedText, "utf8") > MAX_FILE_BYTES) {
-      return EMPTY_DIAGNOSTICS;
-    }
-
-    let report: string | null = null;
-    let syntaxErrorCount = 0;
-
-    if (ext === ".json") {
-      try {
-        JSON.parse(resolvedText);
-      } catch (err) {
-        report = unknownErrorMessage(err, "invalid JSON");
-        syntaxErrorCount = 1;
-      }
-    } else if (languageId === "typescript" || languageId === "typescriptreact") {
-      const ts = loadTypeScript();
-      if (!ts) return EMPTY_DIAGNOSTICS;
-      // `fileName` decides the grammar: without it, any `jsx` option parses a
-      // `.ts` file as TSX and `<T>(x: T) => x` / `<number>a` become false errors.
-      const isTsx = ext === ".tsx";
-      const output = ts.transpileModule(resolvedText, {
-        reportDiagnostics: true,
-        fileName: `module${ext}`,
-        compilerOptions: {
-          ...(isTsx ? { jsx: 1 /* Preserve */ } : {}),
-          target: 99 /* ESNext */
-        }
-      });
-      const diagnostics = output.diagnostics ?? [];
-      if (diagnostics.length > 0) {
-        syntaxErrorCount = diagnostics.length;
-        report = diagnostics
-          .slice(0, 8)
-          .map((d) => {
-            const line =
-              typeof d.start === "number" ? `line ${lineOfOffset(resolvedText, d.start)}: ` : "";
-            return `${line}${ts.flattenDiagnosticMessageText(d.messageText, " ")}`;
-          })
-          .join("\n");
-      }
-    } else if (languageId === "javascript") {
-      if (typeof content === "string") {
-        const fs = await import("node:fs/promises");
-        const tmpPath = diagnosticTempPath(workspaceRoot, absPath);
-        await openHarnessOwnedDir(workspaceRoot, ".mokun/tmp");
-        try {
-          await fs.writeFile(tmpPath, resolvedText, { encoding: "utf8", flag: "wx" });
-          report = await runCommand("node-check", process.execPath, ["--check", tmpPath]);
-        } finally {
-          await fs.unlink(tmpPath).catch((error: unknown) => {
-            noteSuppressedError(
-              "post-edit-diagnostics.analyzeSourceDiagnostics",
-              error,
-              "best-effort"
-            );
-            return undefined;
-          });
-        }
-      } else {
-        report = await runCommand("node-check", process.execPath, ["--check", absPath]);
-      }
-      if (report === "") report = null;
-      if (report) syntaxErrorCount = 1;
-    } else if (languageId === "python") {
-      const checkPath =
-        typeof content === "string"
-          ? await writeTempPythonCheck(workspaceRoot, absPath, resolvedText)
-          : absPath;
-      if (!checkPath) return EMPTY_DIAGNOSTICS;
-      // The report names the model's own file and line, not the checker's
-      // traceback through a temp copy the model never saw.
-      for (const interpreter of PYTHON_CHECKERS) {
-        report = await runCommand("python-ast", interpreter, [
-          "-I",
-          "-c",
-          PYTHON_SYNTAX_CHECK,
-          checkPath,
-          path.relative(workspaceRoot, absPath) || path.basename(absPath)
-        ]);
-        if (report !== null) break;
-      }
-      if (typeof content === "string") {
-        const fs = await import("node:fs/promises");
-        await fs.unlink(checkPath).catch((error: unknown) => {
-          noteSuppressedError(
-            "post-edit-diagnostics.analyzeSourceDiagnostics-2",
-            error,
-            "best-effort"
-          );
-          return undefined;
-        });
-      }
-      if (report === "") report = null;
-      if (report) syntaxErrorCount = 1;
-    }
+    const resolvedText = await readCheckableText(absPath, content);
+    if (resolvedText === null) return EMPTY_DIAGNOSTICS;
+    const syntax = await checkSyntax(workspaceRoot, absPath, content, resolvedText);
+    if (!syntax) return EMPTY_DIAGNOSTICS;
+    const { report, syntaxErrorCount } = syntax;
 
     const lsp = await supplementWithLspDiagnostics(
       workspaceRoot,
@@ -338,18 +303,6 @@ export async function analyzeSourceDiagnostics(
   }
 }
 
-function mergeDiagnosticReports(
-  syntaxReport: string | null,
-  lspReport: string | null
-): string | null {
-  const syntax = syntaxReport?.trim() || "";
-  const lsp = lspReport?.trim() || "";
-  if (!syntax && !lsp) return null;
-  if (!syntax) return lsp;
-  if (!lsp) return syntax;
-  return `${syntax}\n${lsp}`;
-}
-
 async function writeTempPythonCheck(
   workspaceRoot: string,
   absPath: string,
@@ -365,19 +318,6 @@ async function writeTempPythonCheck(
     noteSuppressedError("post-edit-diagnostics.writeTempPythonCheck", error, "best-effort");
     return null;
   }
-}
-
-/** LSP ledger lines start with their severity (`error …`, `warning …`, `hint …`). */
-export function countLspSeverities(lspReport: string | null): { errors: number; other: number } {
-  let errors = 0;
-  let other = 0;
-  for (const line of (lspReport ?? "").split("\n")) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-    if (/^error\b/i.test(trimmed)) errors++;
-    else other++;
-  }
-  return { errors, other };
 }
 
 function finalizeDiagnosticResult(
