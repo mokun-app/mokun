@@ -191,6 +191,48 @@ function refusedBatchAction(ctx: PostEffectContext): PostToolTurnAction | null {
   return { kind: "retry", event: refused };
 }
 
+/**
+ * Every call of a failed batch hit a dead MCP server: tell the model, within a
+ * finite budget per server set. Null when the batch is an ordinary failure.
+ */
+function unavailableMcpAction(ctx: PostEffectContext): PostToolTurnAction | null {
+  const { regularCalls, results, loopGuard, requestLoopRecovery, sink } = ctx;
+  const infraFailures = regularCalls.filter((tc, index) => {
+    const res = results[index];
+    return res ? isMcpInfrastructureError(res, tc.function.name) : false;
+  });
+  if (infraFailures.length === regularCalls.length) {
+    const serverIds = [
+      ...new Set(
+        infraFailures
+          .map((tc) => parseMcpServerId(tc.function.name))
+          .filter((id): id is string => Boolean(id))
+      )
+    ].sort();
+    const label = serverIds.length > 0 ? serverIds.join(", ") : "MCP";
+    const mcpNotice = requestLoopRecovery({
+      subject: label,
+      cause: "every tool in the batch failed because its MCP server is unavailable",
+      remedy: "stop calling that server's tools and report the failed integration",
+      // Per server set: one dead server spending the budget must not mute
+      // the notice for a different server that goes down later.
+      budgetKey: `mcp_infrastructure_down:${label}`,
+      causeCode: "mcp_infrastructure_down",
+      limit: MCP_DOWN_NOTICE_LIMIT
+    });
+    // Budget spent: a model that keeps calling a dead server is an ordinary
+    // failure streak from here on (loop_global owns the end of the run).
+    if (mcpNotice.allowed) {
+      sink.addStructuredControl("mcp-unavailable", mcpUnavailableAdvisory(label), {
+        oneShot: true
+      });
+      loopGuard.reset();
+      return { kind: "retry", event: mcpNotice };
+    }
+  }
+  return null;
+}
+
 export async function applyFailureLoopRecovery(
   ctx: PostEffectContext
 ): Promise<PostToolTurnAction> {
@@ -204,39 +246,8 @@ export async function applyFailureLoopRecovery(
     (regularCalls.length > 0 && results.every(callFailedToExecute)) ||
     programFailureRunExhausted(ctx);
   if (allFailed) {
-    const infraFailures = regularCalls.filter((tc, index) => {
-      const res = results[index];
-      return res ? isMcpInfrastructureError(res, tc.function.name) : false;
-    });
-    if (infraFailures.length === regularCalls.length) {
-      const serverIds = [
-        ...new Set(
-          infraFailures
-            .map((tc) => parseMcpServerId(tc.function.name))
-            .filter((id): id is string => Boolean(id))
-        )
-      ].sort();
-      const label = serverIds.length > 0 ? serverIds.join(", ") : "MCP";
-      const mcpNotice = requestLoopRecovery({
-        subject: label,
-        cause: "every tool in the batch failed because its MCP server is unavailable",
-        remedy: "stop calling that server's tools and report the failed integration",
-        // Per server set: one dead server spending the budget must not mute
-        // the notice for a different server that goes down later.
-        budgetKey: `mcp_infrastructure_down:${label}`,
-        causeCode: "mcp_infrastructure_down",
-        limit: MCP_DOWN_NOTICE_LIMIT
-      });
-      // Budget spent: a model that keeps calling a dead server is an ordinary
-      // failure streak from here on (loop_global owns the end of the run).
-      if (mcpNotice.allowed) {
-        sink.addStructuredControl("mcp-unavailable", mcpUnavailableAdvisory(label), {
-          oneShot: true
-        });
-        loopGuard.reset();
-        return { kind: "retry", event: mcpNotice };
-      }
-    }
+    const mcpDown = unavailableMcpAction(ctx);
+    if (mcpDown) return mcpDown;
   }
   const failureStatus = loopGuard.recordToolFailure(allFailed);
   const ceilingStop = allFailed ? failingBatchesCeilingStop(ctx) : null;

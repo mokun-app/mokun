@@ -111,48 +111,7 @@ export async function applyRegularToolPostEffects(
   await applyEditFailureTracking(ctx);
   trackWorkspaceReadEffects(ctx);
   await bookConsumedAttachmentSources(ctx);
-  for (const result of ctx.results) {
-    for (const entry of extractAttachmentAnalysisEvidence(result.name, result.content)) {
-      const subjectHashes = await hashEvidenceSubjects(ctx.workspaceRoot, [entry.path]);
-      ctx.loopCtx.evidenceLedger.append({
-        checkId: ATTACHMENT_DERIVED_RESULT_CHECK_ID,
-        checkVersion: "1",
-        subject: [entry.path],
-        outcome: entry.outcome,
-        summary: `run_analysis ${entry.operation} ${entry.outcome} for the current attachment`,
-        ...(entry.outputFile ? { artifacts: [entry.outputFile] } : {}),
-        identity: {
-          subjectHashes,
-          checkArgsHash: attachmentAnalysisCheckArgsHash(entry.operation),
-          epoch: ctx.traceSubmitId ?? "attachment-submit"
-        },
-        ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
-        ...(ctx.parentId ? { parentId: ctx.parentId } : {})
-      });
-      if (entry.outputFile) {
-        const materializedSubjects = [entry.path, entry.outputFile];
-        const materializedHashes = await hashEvidenceSubjects(
-          ctx.workspaceRoot,
-          materializedSubjects
-        );
-        ctx.loopCtx.evidenceLedger.append({
-          checkId: ATTACHMENT_MATERIALIZED_OUTPUT_CHECK_ID,
-          checkVersion: "1",
-          subject: materializedSubjects,
-          outcome: entry.outcome,
-          summary: `run_analysis materialization ${entry.outcome} for the current attachment`,
-          artifacts: [entry.outputFile],
-          identity: {
-            subjectHashes: materializedHashes,
-            checkArgsHash: attachmentAnalysisCheckArgsHash("materialize"),
-            epoch: ctx.traceSubmitId ?? "attachment-submit"
-          },
-          ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
-          ...(ctx.parentId ? { parentId: ctx.parentId } : {})
-        });
-      }
-    }
-  }
+  await bookAttachmentAnalysisResults(ctx);
   applyNestedInstructionAdmits(ctx);
   await applyToolchainInstallSignals(ctx);
   applyBootstrapAndVerifySignals(ctx);
@@ -226,6 +185,52 @@ async function bookConsumedAttachmentSources(ctx: PostEffectContext): Promise<vo
         ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
         ...(ctx.parentId ? { parentId: ctx.parentId } : {})
       });
+    }
+  }
+}
+
+/** A `run_analysis` of the current attachment is evidence of a derived result, and of its output file. */
+async function bookAttachmentAnalysisResults(ctx: PostEffectContext): Promise<void> {
+  for (const result of ctx.results) {
+    for (const entry of extractAttachmentAnalysisEvidence(result.name, result.content)) {
+      const subjectHashes = await hashEvidenceSubjects(ctx.workspaceRoot, [entry.path]);
+      ctx.loopCtx.evidenceLedger.append({
+        checkId: ATTACHMENT_DERIVED_RESULT_CHECK_ID,
+        checkVersion: "1",
+        subject: [entry.path],
+        outcome: entry.outcome,
+        summary: `run_analysis ${entry.operation} ${entry.outcome} for the current attachment`,
+        ...(entry.outputFile ? { artifacts: [entry.outputFile] } : {}),
+        identity: {
+          subjectHashes,
+          checkArgsHash: attachmentAnalysisCheckArgsHash(entry.operation),
+          epoch: ctx.traceSubmitId ?? "attachment-submit"
+        },
+        ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
+        ...(ctx.parentId ? { parentId: ctx.parentId } : {})
+      });
+      if (entry.outputFile) {
+        const materializedSubjects = [entry.path, entry.outputFile];
+        const materializedHashes = await hashEvidenceSubjects(
+          ctx.workspaceRoot,
+          materializedSubjects
+        );
+        ctx.loopCtx.evidenceLedger.append({
+          checkId: ATTACHMENT_MATERIALIZED_OUTPUT_CHECK_ID,
+          checkVersion: "1",
+          subject: materializedSubjects,
+          outcome: entry.outcome,
+          summary: `run_analysis materialization ${entry.outcome} for the current attachment`,
+          artifacts: [entry.outputFile],
+          identity: {
+            subjectHashes: materializedHashes,
+            checkArgsHash: attachmentAnalysisCheckArgsHash("materialize"),
+            epoch: ctx.traceSubmitId ?? "attachment-submit"
+          },
+          ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
+          ...(ctx.parentId ? { parentId: ctx.parentId } : {})
+        });
+      }
     }
   }
 }

@@ -55,6 +55,37 @@ function isMatchMissFailure(content: string): boolean {
   return diagnostic?.class === "match_miss";
 }
 
+/** A write the read-before-write anchor guard refused opens the write-recovery obligation. */
+async function trackAnchorRecoveryGuardFailures(ctx: PostEffectContext): Promise<void> {
+  const { regularCalls, results, loopCtx, role, resolveModelProfile, sink } = ctx;
+  for (let i = 0; i < regularCalls.length; i++) {
+    const tc = regularCalls[i]!;
+    const res = results[i];
+    if (!res || !isToolError(res.content)) continue;
+    if (!WRITE_TOOLS.has(tc.function.name)) continue;
+    if (!isAnchorRecoveryGuardFailure(res.content)) continue;
+    const failedPath =
+      parseWriteToolPaths(tc.function.name, tc.function.arguments)[0] ??
+      parseToolPath(tc.function.arguments);
+    loopCtx.qaGateState.anchorRecoveryRequired = true;
+    const normalizedFailedPath = normalizeRecoveryPath(failedPath);
+    if (normalizedFailedPath) loopCtx.qaGateState.anchorRecoveryPath = normalizedFailedPath;
+    const { preferredEditFormat } = await resolveModelProfile(role);
+    const mode = buildWriteRecoveryMode(
+      loopCtx.qaGateState.anchorRecoveryPath,
+      preferredEditFormat
+    );
+    sink.addStructuredControl(
+      "write-recovery",
+      {
+        kind: "recovery-mode",
+        mode
+      },
+      { isResolved: (ctx) => !ctx.anchorRecoveryRequired }
+    );
+  }
+}
+
 /**
  * Record precision-edit failures, escalate the enforced recovery ladder, detect
  * anchor-recovery guard failures on writes.
@@ -118,32 +149,7 @@ export async function applyEditFailureTracking(ctx: PostEffectContext): Promise<
     // stops. The diagnostics above keep pointing at the exact old_string.
   }
 
-  for (let i = 0; i < regularCalls.length; i++) {
-    const tc = regularCalls[i]!;
-    const res = results[i];
-    if (!res || !isToolError(res.content)) continue;
-    if (!WRITE_TOOLS.has(tc.function.name)) continue;
-    if (!isAnchorRecoveryGuardFailure(res.content)) continue;
-    const failedPath =
-      parseWriteToolPaths(tc.function.name, tc.function.arguments)[0] ??
-      parseToolPath(tc.function.arguments);
-    loopCtx.qaGateState.anchorRecoveryRequired = true;
-    const normalizedFailedPath = normalizeRecoveryPath(failedPath);
-    if (normalizedFailedPath) loopCtx.qaGateState.anchorRecoveryPath = normalizedFailedPath;
-    const { preferredEditFormat } = await resolveModelProfile(role);
-    const mode = buildWriteRecoveryMode(
-      loopCtx.qaGateState.anchorRecoveryPath,
-      preferredEditFormat
-    );
-    sink.addStructuredControl(
-      "write-recovery",
-      {
-        kind: "recovery-mode",
-        mode
-      },
-      { isResolved: (ctx) => !ctx.anchorRecoveryRequired }
-    );
-  }
+  await trackAnchorRecoveryGuardFailures(ctx);
 }
 
 /**

@@ -30,11 +30,10 @@ import {
 import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
 import { hashEvidenceSubjects, hashEvidenceValue } from "../../evidence/evidence-ledger.js";
 
-/** Record QA marks, evidence, shell-touched paths, and skill-build recovery state. */
-export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Promise<void> {
+/** Shell-authored writes: book them, remediate out-of-slice ones, mark the project map. */
+async function bookShellTouchedPaths(ctx: PostEffectContext): Promise<void> {
   const { regularCalls, results, loopCtx, workspaceRoot, sink } = ctx;
 
-  // Shell-authored writes are booked before the evidence below reads the ledger.
   const shellTouchedPaths: string[] = [];
   for (let i = 0; i < regularCalls.length; i++) {
     const tc = regularCalls[i]!;
@@ -69,24 +68,11 @@ export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Pr
     loopCtx.verify.noteWorkspaceChanged();
     await markPathsAfterWrites(workspaceRoot, [...new Set(shellTouchedPaths)]);
   }
+}
 
-  await recordVerificationEvidence({
-    ledger: loopCtx.evidenceLedger,
-    workspaceRoot,
-    subjects: [...loopCtx.filesModifiedThisSession.keys()],
-    results: regularCalls.map((tc, index) => {
-      const openedFiles = results[index]?.openedFiles;
-      return {
-        name: tc.function.name,
-        content: results[index]?.content ?? "",
-        args: tc.function.arguments,
-        ...(openedFiles ? { openedFiles } : {})
-      };
-    }),
-    modelCall: { writeEpoch: loopCtx.writeEpoch() },
-    ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
-    ...(ctx.parentId ? { parentId: ctx.parentId } : {})
-  });
+/** Failing tests a result reports structurally become a `fail` record on the written files. */
+async function appendFailingTestCatalog(ctx: PostEffectContext): Promise<void> {
+  const { results, loopCtx, workspaceRoot } = ctx;
   for (const result of results) {
     const failingTests = result.structuredEvidence?.failingTests;
     if (!failingTests?.length) continue;
@@ -107,17 +93,11 @@ export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Pr
       ...(ctx.parentId ? { parentId: ctx.parentId } : {})
     });
   }
-  await loopCtx.flushEvidence();
+}
 
-  const greenProgress = results.some((res) => isPassingGreenProgressCheck(res.name, res.content));
-  if (greenProgress) {
-    loopCtx.verify.noteHarnessVerified();
-    if (loopCtx.activeRecoveryMode?.requiredNextAction === "write_known_path") {
-      loopCtx.clearRecoveryMode();
-      sink.retireRunControl?.("recovery-mode");
-    }
-  }
-
+/** A skill build / verify script opens or clears its recovery obligation. */
+function trackSkillBuildRecovery(ctx: PostEffectContext): void {
+  const { regularCalls, results, loopCtx, sink } = ctx;
   for (let i = 0; i < regularCalls.length; i++) {
     const tc = regularCalls[i]!;
     const res = results[i];
@@ -159,4 +139,43 @@ export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Pr
       sink.retireRunControl?.("skill-build-recovery");
     }
   }
+}
+
+/** Record QA marks, evidence, shell-touched paths, and skill-build recovery state. */
+export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Promise<void> {
+  const { regularCalls, results, loopCtx, workspaceRoot, sink } = ctx;
+
+  // Shell-authored writes are booked before the evidence below reads the ledger.
+  await bookShellTouchedPaths(ctx);
+
+  await recordVerificationEvidence({
+    ledger: loopCtx.evidenceLedger,
+    workspaceRoot,
+    subjects: [...loopCtx.filesModifiedThisSession.keys()],
+    results: regularCalls.map((tc, index) => {
+      const openedFiles = results[index]?.openedFiles;
+      return {
+        name: tc.function.name,
+        content: results[index]?.content ?? "",
+        args: tc.function.arguments,
+        ...(openedFiles ? { openedFiles } : {})
+      };
+    }),
+    modelCall: { writeEpoch: loopCtx.writeEpoch() },
+    ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
+    ...(ctx.parentId ? { parentId: ctx.parentId } : {})
+  });
+  await appendFailingTestCatalog(ctx);
+  await loopCtx.flushEvidence();
+
+  const greenProgress = results.some((res) => isPassingGreenProgressCheck(res.name, res.content));
+  if (greenProgress) {
+    loopCtx.verify.noteHarnessVerified();
+    if (loopCtx.activeRecoveryMode?.requiredNextAction === "write_known_path") {
+      loopCtx.clearRecoveryMode();
+      sink.retireRunControl?.("recovery-mode");
+    }
+  }
+
+  trackSkillBuildRecovery(ctx);
 }
