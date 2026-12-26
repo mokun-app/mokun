@@ -47,14 +47,8 @@ import { type RunControlEntry } from "./run-control-types.js";
 /** Provider-neutral control stored before an adapter chooses its wire role. */
 export type { ProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
 
-/**
- * The narrow surface of `AgentOrchestrator` that phase functions call instead
- * of `this`. Passed explicitly so dependencies are visible at the call site
- * (guard code cannot run somewhere in the loop unseen). `AgentOrchestrator`
- * satisfies this structurally; it does not need to `implements` it.
- */
-export interface OrchestratorHost {
-  readonly id: string;
+/** The long-lived collaborators of one orchestrator. */
+export interface OrchestratorServices {
   readonly eventEmitter: AgentEventEmitter;
   readonly registry: ToolRegistry;
   readonly acc: StreamAccumulator;
@@ -70,34 +64,56 @@ export interface OrchestratorHost {
   readonly subAgentHandler: SubAgentHandler;
   readonly subAgentResultCompactor: SubAgentResultCompactor;
   readonly hookRunner: AgentOrchestratorConfig["hookRunner"];
-  readonly onTaskHarnessContext: AgentOrchestratorConfig["onTaskHarnessContext"];
   readonly modelForRole: (role: ModelRole) => Promise<ModelSelectionResult>;
   readonly middlewares: ToolMiddleware[];
   readonly traceRecorder: AgentOrchestratorConfig["traceRecorder"];
+  readonly untrustedContentLedger: UntrustedContentLedger;
+}
+
+/** Mutable run and session state read or written across phase calls. */
+export interface OrchestratorRunState {
   readonly _filesCreatedBySubAgents: Set<string>;
   readonly unresolvedPartialDeliverables: Map<string, ToolOutcomePresentation>;
   readonly activeRunControls: Map<string, RunControlEntry>;
   /** Last history write per served control (`run-control-delivery.ts`). */
   readonly controlDeliveries: Map<string, import("../run-control-delivery.js").ControlDelivery>;
-  readonly untrustedContentLedger: UntrustedContentLedger;
   readonly modelProfileCache: Map<string, ModelRuntimeProfile>;
-
-  // Mutable run/session-level fields read or written across phase calls.
   readonly run: RunHandleState;
   sessionSuccessfulToolchainInstall: boolean;
   readonly toolSurface: ToolSurfaceState;
   readonly dialect: DialectLatchState;
   readonly submitCounters: SubmitCounterState;
   readonly submitInput: SubmitInputState;
+}
 
-  // Config / mode flags.
+/** What the orchestrator was configured with; fixed for its lifetime. */
+export interface OrchestratorSettings {
+  readonly id: string;
   readonly workspaceRoot: string;
   /** The conversation served (`AgentOrchestratorConfig.sessionId`). */
   readonly sessionId: string;
   readonly responseMode: "chat" | "code";
+  readonly maxTurns: number;
+  /** The chat's shell grants: a widened sandbox is not the closed one a provenance hit may rest on. */
+  readonly sessionShellGrants: AgentOrchestratorConfig["sessionShellGrants"];
+  /** A permission controller is wired, so `ask` verdicts can reach a human. */
+  readonly hasPermissionChannel: boolean;
+  readonly finalQaGateMode: NonNullable<AgentOrchestratorConfig["finalQaGateMode"]>;
+  readonly preRunTree: AgentOrchestratorConfig["preRunTree"];
+  readonly enableThinking: boolean;
+  readonly reasoningEffort:
+    "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | undefined;
+  readonly systemPrompt: string;
+  readonly toolContextReminder: string | undefined;
+  readonly maxLoopRecoveries: number;
+  readonly maxStreamRepetitionRetries: number;
+}
+
+/** What the orchestrator asks its owner while a run is in flight. */
+export interface OrchestratorCallbacks {
+  readonly onTaskHarnessContext: AgentOrchestratorConfig["onTaskHarnessContext"];
   readonly forkSkillCall: import("../types.js").AgentOrchestratorConfig["forkSkillCall"];
   readonly resolveCapabilityCall: import("../types.js").AgentOrchestratorConfig["resolveCapabilityCall"];
-  readonly maxTurns: number;
   readonly getTodos:
     (() => Array<{ status: string; content: string; obligationEpochId?: string }>) | undefined;
   readonly getActiveTodoObligationEpochId: (() => string | null) | undefined;
@@ -106,8 +122,6 @@ export interface OrchestratorHost {
     ((role?: ModelRole, modelId?: string) => number | undefined) | undefined;
   readonly prepareServingModel: PrepareServingModel | undefined;
   readonly getWorkingFolder: (() => string | null) | undefined;
-  /** The chat's shell grants: a widened sandbox is not the closed one a provenance hit may rest on. */
-  readonly sessionShellGrants: AgentOrchestratorConfig["sessionShellGrants"];
   readonly getReadRoots: (() => string[]) | undefined;
   readonly getSkillWorkspacePolicy: AgentOrchestratorConfig["getSkillWorkspacePolicy"] | undefined;
   readonly getModelReliabilityTierOverride:
@@ -119,22 +133,13 @@ export interface OrchestratorHost {
   readonly getApprovalMode: AgentOrchestratorConfig["getApprovalMode"] | undefined;
   readonly getTalkMode: AgentOrchestratorConfig["getTalkMode"] | undefined;
   readonly resolveAttachments: AgentOrchestratorConfig["resolveAttachments"];
-  /** A permission controller is wired, so `ask` verdicts can reach a human. */
-  readonly hasPermissionChannel: boolean;
   readonly searchProjectKnowledge: AgentOrchestratorConfig["searchProjectKnowledge"];
   readonly embedTexts: AgentOrchestratorConfig["embedTexts"];
-  readonly finalQaGateMode: NonNullable<AgentOrchestratorConfig["finalQaGateMode"]>;
-  readonly preRunTree: AgentOrchestratorConfig["preRunTree"];
-  readonly enableThinking: boolean;
-  readonly reasoningEffort:
-    "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | undefined;
   refreshToolsForContext?: (input: { query: string; reason: string }) => Promise<boolean>;
-  readonly systemPrompt: string;
-  readonly toolContextReminder: string | undefined;
-  readonly maxLoopRecoveries: number;
-  readonly maxStreamRepetitionRetries: number;
+}
 
-  // Methods (private on the class; structurally satisfied when called with `this`).
+/** The orchestrator's own operations the phases call (private on the class; structurally satisfied when called with `this`). */
+export interface OrchestratorControl {
   transitionTurn(phase: TurnPhase, reason?: string): void;
   beginSpineSubmit(): void;
   buildTodoTailReminder(options?: { suppress?: boolean }): string | undefined;
@@ -218,6 +223,20 @@ export interface OrchestratorHost {
   setStatus(status: import("../types.js").OrchestratorStatus): void;
   withRunControls(messages: ProviderMessage[]): ProviderMessage[];
 }
+
+/**
+ * The narrow surface of `AgentOrchestrator` that phase functions call instead
+ * of `this`. Passed explicitly so dependencies are visible at the call site
+ * (guard code cannot run somewhere in the loop unseen). `AgentOrchestrator`
+ * satisfies this structurally; it does not need to `implements` it.
+ */
+export interface OrchestratorHost
+  extends
+    OrchestratorServices,
+    OrchestratorRunState,
+    OrchestratorSettings,
+    OrchestratorCallbacks,
+    OrchestratorControl {}
 
 /** Recovery scope re-export so phase modules don't need a second import path. */
 export type { RecoveryScope };
