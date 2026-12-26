@@ -4,13 +4,12 @@
  * Same owner as `skill-tool-vocabulary.ts` (skill dialect). The wire schema
  * names stay Mokun; this only remaps the model's *call* before snapshot/execute.
  */
+import { isPlaywrightMcpToolName, rewriteForeignMcpToolNames } from "./skill-tool-vocabulary.js";
+import { mapForeignToolName } from "./skill-tool-vocabulary-declared.js";
 import {
   codeFrontdoorCallForLegacyTool,
-  codeFrontdoorForLegacyTool,
-  isPlaywrightMcpToolName,
-  mapForeignToolName,
-  rewriteForeignMcpToolNames
-} from "./skill-tool-vocabulary.js";
+  codeFrontdoorForLegacyTool
+} from "./skill-tool-vocabulary-map.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export type InboundRewriteOptions = {

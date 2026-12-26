@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   buildSkillToolVocabularyCard,
   detectSkillHostDialect,
-  extractDeclaredMcpServerId,
-  matchDeclaredMcpServersToPool,
-  normalizeDeclaredToolName,
-  skillDeclaredToolMatches,
   rewriteForeignMcpToolNames,
   skillNeedsHostDialectCard,
   skillTextNamesClaudeTools
 } from "./skill-tool-vocabulary.js";
+import {
+  extractDeclaredMcpServerId,
+  matchDeclaredMcpServersToPool,
+  normalizeDeclaredToolName,
+  skillDeclaredToolMatches
+} from "./skill-tool-vocabulary-declared.js";
 import {
   rewriteInboundToolCallJson,
   rewriteInboundToolCalls

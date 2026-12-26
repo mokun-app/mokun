@@ -14,7 +14,7 @@ import { filterMcpServersToPool, mcpActivationPoolFromTools } from "../../tools/
 import { ensureSkillOutputDirs } from "../../skills/skill-output-paths.js";
 import type { ToolDescriptor } from "../sub-agent.js";
 import type { SendComposerHost } from "./send-composer-host.js";
-import { matchDeclaredMcpServersToPool } from "../../skills/skill-tool-vocabulary.js";
+import { matchDeclaredMcpServersToPool } from "../../skills/skill-tool-vocabulary-declared.js";
 
 export interface SubmitToolSetupInput {
   modelText: string;

@@ -17,7 +17,7 @@ import {
 } from "./skill-output-paths.js";
 import { CHAT_ARTIFACT_GROUP, CHAT_DOCUMENT_GROUP } from "../tools/chat-tool-groups.js";
 import { resolveEffectiveArtifactToolName } from "../tools/artifact/artifact-actions.js";
-import { skillDeclaredToolMatches } from "./skill-tool-vocabulary.js";
+import { skillDeclaredToolMatches } from "./skill-tool-vocabulary-declared.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { SkillDeniedOutput } from "./skill-output-policy.js";
 import type { PolicyRefusal } from "../agent/policy/steering-render.js";

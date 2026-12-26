@@ -6,7 +6,10 @@
 import type { DiscoveredSkillMeta } from "./lazy-loader.js";
 import type { SkillOutputPolicyInput } from "./skill-output-policy.js";
 import type { SkillPathLookup } from "../utils/skill-grant-roots.js";
-import { collectDeclaredMcpServerIds, normalizeDeclaredToolName } from "./skill-tool-vocabulary.js";
+import {
+  collectDeclaredMcpServerIds,
+  normalizeDeclaredToolName
+} from "./skill-tool-vocabulary-declared.js";
 
 /** Active skills' ids and on-disk roots — for skill-relative file reads. */
 export function activeSkillPaths(active: readonly DiscoveredSkillMeta[]): SkillPathLookup[] {

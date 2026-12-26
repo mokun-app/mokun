@@ -22,7 +22,7 @@ import {
   type ParsedPermissionRule
 } from "../../permissions/permission-rules.js";
 import { parseJsonLenient } from "../dialect/json-repair.js";
-import { claudeToolFamily } from "../../skills/skill-tool-vocabulary.js";
+import { claudeToolFamily } from "../../skills/skill-tool-vocabulary-map.js";
 import { failOpenBounds, withLearnedDeadline } from "../../utils/deadline.js";
 import { opClass } from "../../utils/learned-deadline.js";
 import { truncate } from "../../utils/text-utils.js";

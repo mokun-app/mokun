@@ -4,10 +4,8 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { parseSource } from "../../../../scripts/release/source-ast.mjs";
-import {
-  buildSkillToolVocabularyCard,
-  CLAUDE_TOOL_VOCABULARY
-} from "../skills/skill-tool-vocabulary.js";
+import { buildSkillToolVocabularyCard } from "../skills/skill-tool-vocabulary.js";
+import { CLAUDE_TOOL_VOCABULARY } from "../skills/skill-tool-vocabulary-map.js";
 import { mapInboundToolName } from "../skills/skill-tool-vocabulary-rewrite.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import { FRONTDOOR_DELEGATES, rewriteDelegatedLegacyError } from "../tools/frontdoor-delegation.js";

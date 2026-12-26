@@ -25,7 +25,7 @@ import { parseFrontmatterDocument } from "../../skills/frontmatter-parser.js";
 import {
   claudeToolFamily,
   codeFrontdoorForLegacyTool
-} from "../../skills/skill-tool-vocabulary.js";
+} from "../../skills/skill-tool-vocabulary-map.js";
 import { toolCallDeclaredReadOnly } from "../../tools/tool-effects-read-only.js";
 import type { SubAgentType } from "./types.js";
 import {

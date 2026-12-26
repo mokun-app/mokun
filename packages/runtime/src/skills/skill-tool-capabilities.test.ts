@@ -8,7 +8,7 @@ import {
   toolCallHasCapability,
   toolsWithCapability
 } from "./skill-tool-capabilities.js";
-import { skillDeclaredToolMatches } from "./skill-tool-vocabulary.js";
+import { skillDeclaredToolMatches } from "./skill-tool-vocabulary-declared.js";
 
 /**
  * Mutating builtins that deliberately belong to no fail-closed capability.

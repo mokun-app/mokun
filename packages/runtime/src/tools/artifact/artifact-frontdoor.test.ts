@@ -11,7 +11,7 @@ import {
   buildSkillWorkspacePolicy,
   resolveSkillToolRefusal
 } from "../../skills/skill-workspace-policy.js";
-import { skillDeclaredToolMatches } from "../../skills/skill-tool-vocabulary.js";
+import { skillDeclaredToolMatches } from "../../skills/skill-tool-vocabulary-declared.js";
 import { executeBuiltinTool } from "../definitions/handlers/builtin-tool-executor.js";
 import {
   ARTIFACT_ACTION_HANDLERS,

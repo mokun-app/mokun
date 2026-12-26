@@ -39,10 +39,10 @@ import {
   isBuiltinToolName
 } from "./skill-tool-capabilities.js";
 import {
-  codeFrontdoorForLegacyTool,
   KNOWN_FOREIGN_TOOL_NAMES,
   normalizeDeclaredToolName
-} from "./skill-tool-vocabulary.js";
+} from "./skill-tool-vocabulary-declared.js";
+import { codeFrontdoorForLegacyTool } from "./skill-tool-vocabulary-map.js";
 
 /** Tools of one MCP server whose (server-native) name starts with `toolPrefix`. */
 export interface SkillHookMcpScope {

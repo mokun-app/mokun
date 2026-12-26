@@ -39,7 +39,7 @@ import { sharesSerialLane } from "../../provider/serving-slots.js";
 import { withSerialLaneNote } from "../spawn-sub-agent-tool.js";
 import { readCodeSessionFacts, resolveCodeDeferredToolNames } from "../code-surface-policy.js";
 import { CHAT_SURFACE_SENTINEL } from "../prepare-tools-shared.js";
-import { matchDeclaredMcpServersToPool } from "../../skills/skill-tool-vocabulary.js";
+import { matchDeclaredMcpServersToPool } from "../../skills/skill-tool-vocabulary-declared.js";
 
 function emptyToolDiagnostics(): ToolDiagnostics {
   return {

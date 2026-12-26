@@ -10,7 +10,7 @@ import {
   claudeToolFamily,
   DELETE_TOOLS,
   EDIT_FAMILY_NAMES
-} from "../skills/skill-tool-vocabulary.js";
+} from "../skills/skill-tool-vocabulary-map.js";
 import { BUILTIN_TOOL_NAMES } from "../skills/skill-tool-capabilities.js";
 import { mcpNameSegment } from "../tools/mcp-tool-names.js";
 import { TOOL_EFFECTS } from "../tools/tool-effects.js";

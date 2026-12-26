@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { claudeRestrictionFamily, claudeToolFamily } from "../skills/skill-tool-vocabulary.js";
+import { claudeRestrictionFamily, claudeToolFamily } from "../skills/skill-tool-vocabulary-map.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import { TOOL_URL_ARGUMENTS } from "../tools/tool-arg-targets.js";
 import { FILE_WRITE_TOOLS } from "../tools/tool-effects.js";
