@@ -225,6 +225,30 @@ function minEncodedBytes(
   return total;
 }
 
+/** The next value of a primitive type; undefined when `type` names a definition of the schema. */
+function readPrimitive(reader: KiwiReader, type: string): KiwiValue | undefined {
+  switch (type) {
+    case "bool":
+      return reader.bool();
+    case "byte":
+      return reader.byte();
+    case "int":
+      return reader.int();
+    case "uint":
+      return reader.uint();
+    case "float":
+      return reader.float();
+    case "string":
+      return reader.string();
+    case "int64":
+      return reader.int64();
+    case "uint64":
+      return reader.uint64();
+    default:
+      return undefined;
+  }
+}
+
 /** Decode one message of `root` (default `Message`, Figma's root type) by `schema`. */
 export function decodeKiwiMessage(
   schema: KiwiSchema,
@@ -248,24 +272,8 @@ export function decodeKiwiMessage(
   };
 
   const decodeOne = (type: string, depth: number): KiwiValue => {
-    switch (type) {
-      case "bool":
-        return reader.bool();
-      case "byte":
-        return reader.byte();
-      case "int":
-        return reader.int();
-      case "uint":
-        return reader.uint();
-      case "float":
-        return reader.float();
-      case "string":
-        return reader.string();
-      case "int64":
-        return reader.int64();
-      case "uint64":
-        return reader.uint64();
-    }
+    const primitive = readPrimitive(reader, type);
+    if (primitive !== undefined) return primitive;
     if (depth > MAX_DEPTH) throw new KiwiFormatError("Message nesting is too deep.");
     const entry = compiled.get(type);
     if (!entry) throw new KiwiFormatError(`Unknown type ${type}.`);

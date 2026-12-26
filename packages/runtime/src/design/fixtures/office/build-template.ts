@@ -180,6 +180,63 @@ const clrMapOvr = (map: Record<string, string> | undefined): string =>
 const withBackground = (paint: SamplePaint, shapes: string): string =>
   `<p:cSld>${paint.background ?? ""}${tree(shapes).slice("<p:cSld>".length)}`;
 
+interface PackageParts {
+  files: Record<string, string | Uint8Array>;
+  overrides: string[];
+}
+
+function addLayout(
+  layout: SampleTemplate["masters"][number]["layouts"][number],
+  { number, master }: { number: number; master: number },
+  { files, overrides }: PackageParts
+): void {
+  const part = `ppt/slideLayouts/slideLayout${number}.xml`;
+  const layoutShapes = layout.placeholders.map((ph, i) => shape(ph, i + 2)).join("");
+  files[part] =
+    `${head}<p:sldLayout ${NS}${layout.showMasterSp === false ? ' showMasterSp="0"' : ""}>${withBackground(layout, layoutShapes + (layout.shapes ?? ""))}${clrMapOvr(layout.clrMapOvr)}</p:sldLayout>`.replace(
+      "<p:cSld>",
+      `<p:cSld name="${layout.name}">`
+    );
+  files[`ppt/slideLayouts/_rels/slideLayout${number}.xml.rels`] = rels([
+    ["rId1", "slideMaster", `../slideMasters/slideMaster${master}.xml`],
+    ...mediaRels(layout)
+  ]);
+  for (const media of layout.media ?? []) files[`ppt/media/${media.file}`] = media.bytes;
+  overrides.push(
+    `<Override PartName="/${part}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>`
+  );
+}
+
+/** Adds the sample slides; returns their entries of the presentation's slide list. */
+function addSlides(
+  slides: NonNullable<SampleTemplate["slides"]>,
+  {
+    files,
+    overrides,
+    presentationRels
+  }: PackageParts & { presentationRels: Array<[string, string, string]> }
+): string[] {
+  const slideIds: string[] = [];
+  slides.forEach((slide, index) => {
+    const n = index + 1;
+    const part = `ppt/slides/slide${n}.xml`;
+    files[part] =
+      `${head}<p:sld ${NS}${slide.showMasterSp === false ? ' showMasterSp="0"' : ""}${slide.hidden ? ' show="0"' : ""}>${withBackground(slide, slide.shapes ?? "")}${clrMapOvr(slide.clrMapOvr)}</p:sld>`;
+    files[`ppt/slides/_rels/slide${n}.xml.rels`] = rels([
+      ["rId1", "slideLayout", `../slideLayouts/slideLayout${slide.layout}.xml`],
+      ...mediaRels(slide)
+    ]);
+    for (const media of slide.media ?? []) files[`ppt/media/${media.file}`] = media.bytes;
+    overrides.push(
+      `<Override PartName="/${part}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`
+    );
+    const id = `rId${100 + n}`;
+    presentationRels.push([id, "slide", `slides/slide${n}.xml`]);
+    slideIds.push(`<p:sldId id="${255 + n}" r:id="${id}"/>`);
+  });
+  return slideIds;
+}
+
 /** The package bytes of a sample template. */
 export function buildSampleTemplate(template: SampleTemplate): Uint8Array {
   const files: Record<string, string | Uint8Array> = {};
@@ -193,21 +250,7 @@ export function buildSampleTemplate(template: SampleTemplate): Uint8Array {
     const layoutIds: string[] = [];
     master.layouts.forEach((layout, position) => {
       layoutNumber += 1;
-      const part = `ppt/slideLayouts/slideLayout${layoutNumber}.xml`;
-      const layoutShapes = layout.placeholders.map((ph, i) => shape(ph, i + 2)).join("");
-      files[part] =
-        `${head}<p:sldLayout ${NS}${layout.showMasterSp === false ? ' showMasterSp="0"' : ""}>${withBackground(layout, layoutShapes + (layout.shapes ?? ""))}${clrMapOvr(layout.clrMapOvr)}</p:sldLayout>`.replace(
-          "<p:cSld>",
-          `<p:cSld name="${layout.name}">`
-        );
-      files[`ppt/slideLayouts/_rels/slideLayout${layoutNumber}.xml.rels`] = rels([
-        ["rId1", "slideMaster", `../slideMasters/slideMaster${n}.xml`],
-        ...mediaRels(layout)
-      ]);
-      for (const media of layout.media ?? []) files[`ppt/media/${media.file}`] = media.bytes;
-      overrides.push(
-        `<Override PartName="/${part}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>`
-      );
+      addLayout(layout, { number: layoutNumber, master: n }, { files, overrides });
       layoutRels.push([
         `rId${position + 2}`,
         "slideLayout",
@@ -242,24 +285,7 @@ export function buildSampleTemplate(template: SampleTemplate): Uint8Array {
     presentationRels.push([`rId${n}`, "slideMaster", `slideMasters/slideMaster${n}.xml`]);
     masterIds.push(`<p:sldMasterId id="${2147483648 + n * 100}" r:id="rId${n}"/>`);
   });
-  const slideIds: string[] = [];
-  (template.slides ?? []).forEach((slide, index) => {
-    const n = index + 1;
-    const part = `ppt/slides/slide${n}.xml`;
-    files[part] =
-      `${head}<p:sld ${NS}${slide.showMasterSp === false ? ' showMasterSp="0"' : ""}${slide.hidden ? ' show="0"' : ""}>${withBackground(slide, slide.shapes ?? "")}${clrMapOvr(slide.clrMapOvr)}</p:sld>`;
-    files[`ppt/slides/_rels/slide${n}.xml.rels`] = rels([
-      ["rId1", "slideLayout", `../slideLayouts/slideLayout${slide.layout}.xml`],
-      ...mediaRels(slide)
-    ]);
-    for (const media of slide.media ?? []) files[`ppt/media/${media.file}`] = media.bytes;
-    overrides.push(
-      `<Override PartName="/${part}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`
-    );
-    const id = `rId${100 + n}`;
-    presentationRels.push([id, "slide", `slides/slide${n}.xml`]);
-    slideIds.push(`<p:sldId id="${255 + n}" r:id="${id}"/>`);
-  });
+  const slideIds = addSlides(template.slides ?? [], { files, overrides, presentationRels });
   const size = template.size ?? { cx: 12192000, cy: 6858000 };
   files["ppt/presentation.xml"] =
     `${head}<p:presentation ${NS}><p:sldMasterIdLst>${masterIds.join("")}</p:sldMasterIdLst>${slideIds.length > 0 ? `<p:sldIdLst>${slideIds.join("")}</p:sldIdLst>` : ""}<p:sldSz cx="${size.cx}" cy="${size.cy}"/></p:presentation>`;
