@@ -8,7 +8,7 @@ import type { AgentState } from "../store/agent-store.js";
 import type { ChatThinkingMode } from "../theme.js";
 import type { ToolDescriptor } from "../sub-agent.js";
 import type { AttachmentEvidenceTarget } from "../attachment-evidence-policy.js";
-import type { AttachmentCitationSource } from "../formatters/attachment-citations.js";
+import type { AttachmentCitationSource } from "../presentation/formatters/attachment-citations.js";
 import type { DesignSelection } from "../../design/design-selection-write-scope.js";
 import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 

@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 
 import { AgentStore } from "../agent/store/agent-store.js";
 import { toStoreDocumentAttachment } from "../agent/composer/composer-resume.js";
-import { resolveAttachmentCitations } from "../agent/formatters/attachment-citations.js";
+import { resolveAttachmentCitations } from "../agent/presentation/formatters/attachment-citations.js";
 import { handleAttachmentAction } from "../ipc/processors/attachment-processor.js";
 import { resolveAttachmentsForSend } from "../ipc/processors/generation-attachments.js";
 import { ATTACHMENT_LIMITS, AttachmentAdmissionError } from "./attachment-limits.js";

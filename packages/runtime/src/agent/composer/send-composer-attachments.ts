@@ -11,7 +11,7 @@
  */
 
 import type { AttachmentPort, ReadmitFailure } from "../../attachments/attachment-types.js";
-import type { AttachmentCitationSource } from "../formatters/attachment-citations.js";
+import type { AttachmentCitationSource } from "../presentation/formatters/attachment-citations.js";
 import type { ImageAttachment } from "../../image/types.js";
 import { DEFAULT_IMAGE_BUDGET_POLICY } from "../../image/types.js";
 import { DOCUMENT_VISION_MAX_IMAGES } from "../../tools/document/page-render.js";

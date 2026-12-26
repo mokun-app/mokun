@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
-import { toolLabelPhrase } from "../../agent/formatters/tool-labels.js";
+import { toolLabelPhrase } from "../../agent/presentation/formatters/tool-labels.js";
 import { buildToolPresentation } from "../../agent/presentation/build-tool-presentation.js";
 import { isWriteCompletionCall } from "../../agent/orchestrator/write-completion-policy.js";
 import { isExecutableWriteToolCall } from "../../agent/orchestrator/truncated-write-gate.js";

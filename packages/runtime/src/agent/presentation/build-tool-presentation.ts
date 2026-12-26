@@ -1,6 +1,6 @@
 import { truncateWithin } from "../../utils/text-utils.js";
-import { browserActionSubject } from "../formatters/tool-labels-browser.js";
-import { toolLabelPhrase } from "../formatters/tool-labels.js";
+import { browserActionSubject } from "./formatters/tool-labels-browser.js";
+import { toolLabelPhrase } from "./formatters/tool-labels.js";
 import { outlineToolPresentationFields } from "./conversation-outline.js";
 import { emailDraftToolPresentationFields } from "./email-draft.js";
 import { followUpsToolPresentationFields } from "./follow-ups.js";

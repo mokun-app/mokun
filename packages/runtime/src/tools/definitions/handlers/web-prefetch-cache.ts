@@ -1,4 +1,4 @@
-import { parseToonTables } from "../../../agent/formatters/toon-formatters.js";
+import { parseToonTables } from "../../../agent/presentation/formatters/toon-formatters.js";
 import { type WebFetchPageResult, webFetchErrorPage } from "../../web/web-fetch-result.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 

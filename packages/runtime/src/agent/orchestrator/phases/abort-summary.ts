@@ -1,7 +1,7 @@
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import { messageContentText } from "../../../provider/openai-provider-types.js";
-import { stripXmlToolCallMarkup } from "../../formatters/xml-tool-markup.js";
+import { stripXmlToolCallMarkup } from "../../presentation/formatters/xml-tool-markup.js";
 import { renderHarnessNote, type HarnessNote } from "../../../display-catalog/harness-stop.js";
 import { completeTurn, type CompletedTurn } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";

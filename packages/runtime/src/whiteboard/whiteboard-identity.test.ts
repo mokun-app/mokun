@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { formatToolResult } from "../agent/formatters/tool-results.js";
+import { formatToolResult } from "../agent/presentation/formatters/tool-results.js";
 import { mergeWhiteboardSpec } from "./whiteboard-edit.js";
 import { coerceWhiteboardInput } from "./whiteboard-input-coerce.js";
 import { whiteboardHints } from "./whiteboard-lint.js";

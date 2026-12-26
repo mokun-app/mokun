@@ -6,7 +6,7 @@ import {
   hostContextForCall,
   isOwnPageBrowserCall
 } from "../agent/permission/permission-browser-ask.js";
-import { describeBrowserCallForApproval } from "../agent/formatters/tool-labels-browser-approval.js";
+import { describeBrowserCallForApproval } from "../agent/presentation/formatters/tool-labels-browser-approval.js";
 import type { PermissionAskHostContext } from "../agent/permission/permission-ask-policy.js";
 import { extractPermissionFacts } from "./permission-facts.js";
 import { evaluatePermissionRules, parsePermissionRule } from "./permission-rules.js";

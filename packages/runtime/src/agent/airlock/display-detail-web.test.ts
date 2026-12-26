@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatToon, padToonRows } from "../formatters/toon-formatters.js";
+import { formatToon, padToonRows } from "../presentation/formatters/toon-formatters.js";
 import { deriveStepDetail } from "./display-detail.js";
 
 const ROWS = [

@@ -7,7 +7,7 @@
  */
 
 import { asScalarString } from "../../utils/unknown-record.js";
-import { chromePhrase, failurePhrase } from "../../agent/formatters/result-phrase.js";
+import { chromePhrase, failurePhrase } from "../../agent/presentation/formatters/result-phrase.js";
 import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import {

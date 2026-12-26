@@ -22,7 +22,7 @@ import {
   runsScriptOrSendsFiles
 } from "../../tools/browser-pane/browser-pane-permission.js";
 import { isLocalDevHost } from "../../tools/browser-pane/browser-pane-url.js";
-import type { BrowserApprovalPage } from "../formatters/tool-labels-browser-approval.js";
+import type { BrowserApprovalPage } from "../presentation/formatters/tool-labels-browser-approval.js";
 import type {
   PermissionAskHostContext,
   PermissionAskPreflightInput,

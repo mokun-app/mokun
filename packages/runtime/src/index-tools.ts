@@ -226,7 +226,7 @@ export {
   withSessionThinkingState,
   type AppScopedState
 } from "./agent/store/agent-store-session-reducers.js";
-export { extractWebCitations } from "./agent/formatters/citations.js";
+export { extractWebCitations } from "./agent/presentation/formatters/citations.js";
 export { setSessionOrigin, markSessionOpened } from "./sessions/session-run-origin-store.js";
 export type { SessionRunOrigin, SessionRunTrigger } from "./sessions/session-run-origin.js";
 export { SessionSearchService, type SessionSearchHit } from "./sessions/session-search.js";
@@ -300,15 +300,15 @@ export {
 } from "./models/role-provider-policy.js";
 export { RoleGatewayRegistry, forwardingGateway } from "./provider/role-gateway-registry.js";
 export { buildResetSettings } from "./settings/settings-reset.js";
-export { formatToolLabel } from "./agent/formatters/tool-labels.js";
-export { formatToolResult } from "./agent/formatters/tool-results.js";
+export { formatToolLabel } from "./agent/presentation/formatters/tool-labels.js";
+export { formatToolResult } from "./agent/presentation/formatters/tool-results.js";
 export {
   formatToon,
   formatToonTable,
   padToonRows,
   parseToonTables,
   type ToonTable
-} from "./agent/formatters/toon-formatters.js";
+} from "./agent/presentation/formatters/toon-formatters.js";
 export {
   createWebContentDigester,
   createResearchPlanner,

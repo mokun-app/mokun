@@ -133,7 +133,8 @@ describe("workspace_navigate mode=type (9.3)", () => {
 
 describe("workspace_navigate presentation", () => {
   it("labels mode=type by the symbol it looks up", async () => {
-    const { formatToolLabel } = await import("../../../agent/formatters/tool-labels.js");
+    const { formatToolLabel } =
+      await import("../../../agent/presentation/formatters/tool-labels.js");
     expect(
       formatToolLabel({
         toolName: "workspace_navigate",

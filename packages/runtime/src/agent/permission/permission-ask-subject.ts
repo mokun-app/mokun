@@ -11,11 +11,11 @@ import { leavesSandbox, resolveGitCall } from "../../tools/tool-selectors.js";
 import { truncate } from "../../utils/text-utils.js";
 import { standingTextPreview } from "../provenance/persistent-instruction-sinks.js";
 import { resolveShellTaskHandlerName } from "../../tools/shell/shell-task-actions.js";
-import { toolLabelPhrase } from "../formatters/tool-labels.js";
+import { toolLabelPhrase } from "../presentation/formatters/tool-labels.js";
 import {
   browserApprovalPhrase,
   type BrowserApprovalPage
-} from "../formatters/tool-labels-browser-approval.js";
+} from "../presentation/formatters/tool-labels-browser-approval.js";
 import {
   joinedPhrase,
   phrase,

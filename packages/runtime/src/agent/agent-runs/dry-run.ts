@@ -45,7 +45,7 @@ import {
 import { isRegistrableHost } from "../../utils/public-suffix.js";
 import { truncate } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { formatToolLabel } from "../formatters/tool-labels.js";
+import { formatToolLabel } from "../presentation/formatters/tool-labels.js";
 import { dryRunMcpCall, type DryRunMcpAsk } from "./dry-run-mcp.js";
 import type { AgentToolAccess } from "./permission-catalog.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";

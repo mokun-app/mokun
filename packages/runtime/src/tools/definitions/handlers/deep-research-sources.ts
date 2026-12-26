@@ -24,7 +24,7 @@
  */
 
 import { decodeEntities } from "../../../utils/html-to-markdown.js";
-import { parseWebSearchResults } from "../../../agent/formatters/citations.js";
+import { parseWebSearchResults } from "../../../agent/presentation/formatters/citations.js";
 import type { SearchCallOptions } from "../../web/web-search.js";
 import { classifySourceHost, type SourceClass } from "../../web/web-search-filters.js";
 import {

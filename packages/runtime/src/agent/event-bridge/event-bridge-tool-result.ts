@@ -5,7 +5,7 @@
  * come from `child_added` / `child_finished` (`event-bridge-child-added.ts`).
  */
 import type { AgentEventBridge } from "./agent-event-bridge.js";
-import { extractWebCitations, withDeclaredSources } from "../formatters/citations.js";
+import { extractWebCitations, withDeclaredSources } from "../presentation/formatters/citations.js";
 import type { ToolResultAgentEvent } from "../events.js";
 import { normalizeTodoListInput } from "../../tools/todo-list-input.js";
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
@@ -18,7 +18,7 @@ import {
 } from "../presentation/index.js";
 import { resolveFileChanges } from "../presentation/file-changes.js";
 import { browserStepFacts } from "../presentation/browser-step-card.js";
-import { formatToolResultBody } from "../formatters/tool-results.js";
+import { formatToolResultBody } from "../presentation/formatters/tool-results.js";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase, StepDetail } from "../../contracts/presentation-types.js";
 import { deriveStepDetail } from "../airlock/display-detail.js";

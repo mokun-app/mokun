@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatToon, padToonRows } from "../../../agent/formatters/toon-formatters.js";
+import { formatToon, padToonRows } from "../../../agent/presentation/formatters/toon-formatters.js";
 import { DEEP_RESEARCH_MAX_TOTAL_FETCHES } from "./deep-research-handler.js";
 import { webFetchErrorPage, webFetchPageFromContent } from "../../web/web-fetch-result.js";
 import {

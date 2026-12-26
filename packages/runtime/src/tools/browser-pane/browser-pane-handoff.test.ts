@@ -10,7 +10,7 @@ import path from "node:path";
 import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { describeBrowserCallForApproval } from "../../agent/formatters/tool-labels-browser-approval.js";
+import { describeBrowserCallForApproval } from "../../agent/presentation/formatters/tool-labels-browser-approval.js";
 import {
   browserShowsExternalPage,
   browserUploadPaths

@@ -12,7 +12,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
-import { describeBrowserCallForApproval } from "../../agent/formatters/tool-labels-browser-approval.js";
+import { describeBrowserCallForApproval } from "../../agent/presentation/formatters/tool-labels-browser-approval.js";
 import { loadPlaywrightModule } from "../browser-verify/playwright.js";
 import { handleBrowserPaneTool } from "../definitions/handlers/browser-pane-tool-handlers.js";
 import { BrowserPaneHost } from "./browser-pane-host.js";

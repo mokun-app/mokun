@@ -6,7 +6,7 @@
  */
 
 import { mcpNameSegment, type McpToolHint } from "../../tools/mcp-tool-policy.js";
-import { mcpToolLabel } from "../formatters/tool-labels-agent.js";
+import { mcpToolLabel } from "../presentation/formatters/tool-labels-agent.js";
 import { classifyGrant, type ClassifiedGrant } from "./grant-classify.js";
 import { serverDisplay } from "./grant-label.js";
 import {

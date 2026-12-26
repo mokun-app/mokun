@@ -68,7 +68,7 @@ export function citationOpenTarget(value: unknown): CitationOpenTarget | null {
 /**
  * A local file link from the answer link plane: the runtime writes file
  * references as absolute `file://` URLs, optionally with a `#L<line>` /
- * `#L<a>-L<b>` anchor (`agent/formatters/file-reference-links.ts`). Clients
+ * `#L<a>-L<b>` anchor (`agent/presentation/formatters/file-reference-links.ts`). Clients
  * route them (editor, canvas, native opener) — they never resolve paths.
  */
 export interface FileLinkTarget {

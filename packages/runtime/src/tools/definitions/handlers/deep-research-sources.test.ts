@@ -10,7 +10,7 @@ import {
   SOURCES_PER_SITE_PER_ROUND,
   type SearchCandidate
 } from "./deep-research-sources.js";
-import { formatToon } from "../../../agent/formatters/toon-formatters.js";
+import { formatToon } from "../../../agent/presentation/formatters/toon-formatters.js";
 import { classifySourceHost } from "../../web/web-search-filters.js";
 
 function candidate(url: string, queryIndex: number, rank: number): SearchCandidate {

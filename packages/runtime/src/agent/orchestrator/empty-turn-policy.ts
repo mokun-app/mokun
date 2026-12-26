@@ -1,6 +1,6 @@
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { messageContentText } from "../../provider/openai-provider-types.js";
-import { splitChannelMarkupContent } from "../formatters/channel-markup.js";
+import { splitChannelMarkupContent } from "../presentation/formatters/channel-markup.js";
 import { normalizeForeignThinkingMarkup } from "../dialect/foreign-markup.js";
 import { outsideQuotes } from "../dialect/quoted-markup.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";

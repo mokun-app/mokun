@@ -9,7 +9,7 @@ import {
 import { finalizeToolCallThroughAirlock, prepareToolCallThroughAirlock } from "./tool-airlock.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { compactToolResultForHistory } from "../../tools/tool-result-budget.js";
-import { formatToolResult } from "../formatters/tool-results.js";
+import { formatToolResult } from "../presentation/formatters/tool-results.js";
 
 function call(name: string, args: string): ProviderToolCall {
   return { id: "call-1", type: "function", function: { name, arguments: args } };

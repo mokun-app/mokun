@@ -232,7 +232,7 @@ enum PlanApprovalDecision: String, Sendable {
     case requestChanges = "request_changes"
 }
 
-/// Runtime `StoreMessage.citations` row (`agent/formatters/citations.ts`).
+/// Runtime `StoreMessage.citations` row (`agent/presentation/formatters/citations.ts`).
 struct MessageCitation: Codable, Hashable {
     let url: String
     var title: String? = nil

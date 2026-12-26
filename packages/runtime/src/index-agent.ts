@@ -49,7 +49,7 @@ export {
   type PermissionResolution,
   type PermissionRejectCode
 } from "./permissions/permission-resolution.js";
-export { browserApprovalPageOf } from "./agent/formatters/tool-labels-browser-approval.js";
+export { browserApprovalPageOf } from "./agent/presentation/formatters/tool-labels-browser-approval.js";
 export { buildNonCommandPermissionReason } from "./agent/permission/permission-ask-subject.js";
 export {
   AUTO_APPROVE_SHELL_CONTROL_TOOLS,

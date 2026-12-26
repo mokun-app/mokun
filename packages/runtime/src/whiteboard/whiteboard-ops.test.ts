@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { formatToolResult } from "../agent/formatters/tool-results.js";
+import { formatToolResult } from "../agent/presentation/formatters/tool-results.js";
 import { handleCanvasAction } from "../ipc/processors/canvas-processor.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
 import { executeBuiltinTool } from "../tools/definitions/builtin-tool-executor.js";

@@ -8,7 +8,7 @@
 
 import { WEB_FETCH_RULE, WEB_SEARCH_RULE } from "../../permissions/permission-rules.js";
 import { serverDisplay } from "./grant-label.js";
-import { mcpToolLabel } from "../formatters/tool-labels-agent.js";
+import { mcpToolLabel } from "../presentation/formatters/tool-labels-agent.js";
 import {
   mcpNameSegment,
   mcpToolHint,

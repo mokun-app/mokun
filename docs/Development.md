@@ -164,7 +164,7 @@ Do **not** grow `builtin-tool-executor.ts` with business logic. Follow the check
 3. **Dispatch** — thin delegation line in `builtin-tool-executor.ts` (`tools/builtin-dispatch.inventory.test.ts` fails without one).
 4. **Effects + risk** — a `TOOL_EFFECTS` row in `tools/tool-effects.ts` and a `DEFAULT_TOOL_RISK_MAP` entry in `agent/orchestrator/tool-risk-map.ts`.
 5. **Chat catalog** — a chat tool joins a group in `tools/chat-tool-groups.ts`. The chat surface is fixed (`tools/chat-tool-surface.ts`) — there is no intent router; update the `chat-surface-final.test.ts` fingerprints.
-6. **Presentation** — `agent/formatters/tool-labels.ts` + `agent/presentation/build-tool-presentation.ts` (`resolveToolPresentationIcon`).
+6. **Presentation** — `agent/presentation/formatters/tool-labels.ts` + `agent/presentation/build-tool-presentation.ts` (`resolveToolPresentationIcon`).
 7. **Prompt / verification** — prompt section only when needed; post-write checks hook into the post-write plane, not a new gate.
 8. **Tests** — colocated `*.test.ts` for pure policy/handler logic.
 

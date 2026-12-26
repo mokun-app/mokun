@@ -1,4 +1,4 @@
-import { formatToon, padToonRows } from "../../agent/formatters/toon-formatters.js";
+import { formatToon, padToonRows } from "../../agent/presentation/formatters/toon-formatters.js";
 import type { WebSearchResult } from "./web-search-types.js";
 
 /**

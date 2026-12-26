@@ -14,7 +14,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { allNodes, parseSource, topLevelConst } from "../../../../scripts/release/source-ast.mjs";
-import { extractWebCitations } from "../agent/formatters/citations.js";
+import { extractWebCitations } from "../agent/presentation/formatters/citations.js";
 import { resolveToolResultHistoryCharLimit } from "./tool-result-budget.js";
 import { BUILTIN_TOOLS } from "./agent-tools.js";
 import { BUILTIN_TOOL_ICONS } from "./builtin-tool-icons.js";
@@ -22,7 +22,7 @@ import { BUILTIN_INLINE_DISPATCH_TOOLS } from "./definitions/builtin-tool-execut
 import { SKILL_LOADER_TOOL_NAMES } from "./definitions/handlers/skill-loader-tool-handlers.js";
 import { CHAT_PROJECT_ONLY_TOOLS } from "../agent/prepare-tools.js";
 import { CHAT_SURFACE_ARTIFACT_TOOL_SET } from "../agent/artifact-tool-names.js";
-import { formatToolLabel } from "../agent/formatters/tool-labels.js";
+import { formatToolLabel } from "../agent/presentation/formatters/tool-labels.js";
 import { resolveToolPresentationIcon } from "../agent/presentation/build-tool-presentation.js";
 import { TOOL_RAIL_TITLES } from "../agent/presentation/tool-rail-titles.js";
 import { DEFAULT_TOOL_RISK_MAP } from "../agent/orchestrator/tool-risk-map.js";

@@ -10,7 +10,7 @@ import type {
 import type { ApprovalMode } from "../../permissions/approval-mode.js";
 import type { OwnedResource } from "../../tools/approval/owned-resource-commands.js";
 import type { SandboxWidening } from "../../sandbox/types.js";
-import type { BrowserApprovalPage } from "../formatters/tool-labels-browser-approval.js";
+import type { BrowserApprovalPage } from "../presentation/formatters/tool-labels-browser-approval.js";
 import type { McpToolFacts } from "../../mcp/mcp-tool-ownership.js";
 import type { ToolSentences } from "../presentation/mcp-tool-sentences.js";
 import type { DisplayPhrase, PermissionFieldPhrases } from "../../contracts/presentation-types.js";

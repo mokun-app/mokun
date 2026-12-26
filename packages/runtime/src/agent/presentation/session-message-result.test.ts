@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { formatToolResult, formatToolResultBody } from "../formatters/tool-results.js";
+import { formatToolResult, formatToolResultBody } from "./formatters/tool-results.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import { STEP_PHRASE_CATALOGS, renderStepPhrase } from "../../display-catalog/step-phrases.js";
 import type { StepPhraseTables } from "../../display-catalog/render-phrase.js";

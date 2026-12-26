@@ -8,14 +8,14 @@ import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { AgentEventBridge } from "./agent-event-bridge.js";
 import { flushPendingStreamingContent } from "./event-bridge-streaming.js";
 import type { TurnDiscardedAgentEvent, TurnEndedAgentEvent } from "../events.js";
-import { stripXmlToolCallMarkup } from "../formatters/xml-tool-markup.js";
+import { stripXmlToolCallMarkup } from "../presentation/formatters/xml-tool-markup.js";
 import {
   answerCitationBase,
   answerSourceList,
   resolveAttachmentCitations
-} from "../formatters/attachment-citations.js";
-import { resolveFileReferenceLinks } from "../formatters/file-reference-links.js";
-import { resolveSourceLabelMarkers } from "../formatters/source-label-citations.js";
+} from "../presentation/formatters/attachment-citations.js";
+import { resolveFileReferenceLinks } from "../presentation/formatters/file-reference-links.js";
+import { resolveSourceLabelMarkers } from "../presentation/formatters/source-label-citations.js";
 import {
   buildAnswerPresentation,
   isHarnessChromeOnlyAssistantText,

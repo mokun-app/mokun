@@ -18,7 +18,7 @@ import type { classifyWorkspaceShellFileAccess } from "../../tools/shell/shell-f
 import { splitShellCommandDisplaySteps } from "../../sandbox/shell/shell-command-segments.js";
 import { readToolCallPurpose } from "../../tools/tool-call-purpose.js";
 import { browserChatSiteRules, browserHostRememberRule } from "./permission-browser-ask.js";
-import type { BrowserApprovalPage } from "../formatters/tool-labels-browser-approval.js";
+import type { BrowserApprovalPage } from "../presentation/formatters/tool-labels-browser-approval.js";
 import {
   joinedPhrase,
   phrase,

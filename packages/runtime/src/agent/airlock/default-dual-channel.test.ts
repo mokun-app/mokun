@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { deriveDefaultDualChannel, deriveDisplayActions } from "./default-dual-channel.js";
 import { attachDualChannelTrailer } from "./dual-channel.js";
-import { formatToon } from "../formatters/toon-formatters.js";
+import { formatToon } from "../presentation/formatters/toon-formatters.js";
 import { finalizeToolCallThroughAirlock } from "./tool-airlock.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 

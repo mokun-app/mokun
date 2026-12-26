@@ -78,7 +78,6 @@ export const RUNTIME_LAYERS = [
       "agent/airlock",
       "agent/contracts",
       "agent/evidence",
-      "agent/formatters",
       "agent/policy",
       "agent/presentation",
       "agent/project-map",

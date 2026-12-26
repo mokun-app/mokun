@@ -13,7 +13,7 @@ import type { BrowserPaneEngineKind } from "../../tools/browser-pane/browser-pan
 import { redactBrowserPaneUrl } from "../../tools/browser-pane/browser-pane-diagnostics.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
-import { browserActionPhrase } from "../formatters/tool-labels-browser.js";
+import { browserActionPhrase } from "./formatters/tool-labels-browser.js";
 import { isChromeEngineCall } from "../../tools/browser-pane/browser-pane-permission.js";
 import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import type {

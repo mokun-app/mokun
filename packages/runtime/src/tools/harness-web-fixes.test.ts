@@ -9,7 +9,7 @@ import {
   findDualDomIdOwnership
 } from "./workspace/workspace-integration-source.js";
 import { workspaceIntegrationCheck } from "./workspace/workspace-integration-check.js";
-import { formatToolResult } from "../agent/formatters/tool-results.js";
+import { formatToolResult } from "../agent/presentation/formatters/tool-results.js";
 import { buildBehavioralRecipe } from "./browser-verify/behavioral-verify-recipes.js";
 import { tryAdvanceSliceFromEvidence } from "../agent/orchestrator/slice-advance.js";
 import type { SlicePlanState } from "../agent/workplan/slice-orchestrator.js";

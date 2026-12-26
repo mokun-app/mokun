@@ -15,9 +15,9 @@ import {
 import {
   stripChannelMarkupForDisplay,
   stripChannelMarkupTokens
-} from "./formatters/channel-markup.js";
+} from "./presentation/formatters/channel-markup.js";
 import { FOREIGN_TOOL_CALL_SIGNAL_RE } from "./dialect/foreign-markup.js";
-import { stripXmlToolCallMarkup } from "./formatters/xml-tool-markup.js";
+import { stripXmlToolCallMarkup } from "./presentation/formatters/xml-tool-markup.js";
 
 /**
  * Anything `stripXmlToolCallMarkup` / `stripChannelMarkupTokens` can remove:

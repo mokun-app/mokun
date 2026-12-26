@@ -26,7 +26,7 @@ import { providerFailureRowPhrase } from "../../provider/provider-errors.js";
 import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { LiveTurnTracker, type LiveTurnPresentation } from "../presentation/index.js";
 import { activeStepTodo } from "../presentation/live-step-fields.js";
-import type { AttachmentCitationSource } from "../formatters/attachment-citations.js";
+import type { AttachmentCitationSource } from "../presentation/formatters/attachment-citations.js";
 import { childDraftCallId, type DesignPageDraft } from "../design-page-draft.js";
 import type { SubAgentRunPresentation } from "../../contracts/presentation-types.js";
 

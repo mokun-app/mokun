@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   stripChannelMarkupForDisplay,
   stripChannelMarkupTokens
-} from "./formatters/channel-markup.js";
-import { stripXmlToolCallMarkup } from "./formatters/xml-tool-markup.js";
+} from "./presentation/formatters/channel-markup.js";
+import { stripXmlToolCallMarkup } from "./presentation/formatters/xml-tool-markup.js";
 import {
   hasHarnessControlSignal,
   normalizeUncontrolledProse,

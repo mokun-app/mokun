@@ -11,8 +11,8 @@
  */
 
 import { resolveEffectiveArtifactToolName } from "../../tools/artifact/artifact-actions.js";
-import { formatToolResultBody } from "../formatters/tool-results.js";
-import { parseToonTables } from "../formatters/toon-formatters.js";
+import { formatToolResultBody } from "../presentation/formatters/tool-results.js";
+import { parseToonTables } from "../presentation/formatters/toon-formatters.js";
 import type { DualChannelPayload } from "./dual-channel.js";
 import {
   extractTestFailureCatalog,
