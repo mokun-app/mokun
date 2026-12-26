@@ -172,6 +172,40 @@ export function hasToolPairingViolation(messages: readonly ProviderMessage[]): b
   return collectToolPairingIssues(messages).length > 0;
 }
 
+/** A strict-local template takes exactly one system message, and takes it first. */
+function leadingSystemIssues(
+  systemIndexes: readonly number[],
+  options: ProviderRequestValidationOptions
+): ProviderRequestLayoutDiagnostic[] {
+  const issues: ProviderRequestLayoutDiagnostic[] = [];
+  if (systemIndexes[0] !== 0) {
+    issues.push(
+      issue("missing_leading_system", options, {
+        index: 0,
+        remedy: "render exactly one leading system message"
+      })
+    );
+  }
+  if (systemIndexes.length > 1) {
+    issues.push(
+      issue("multiple_system_messages", options, {
+        detail: "strict-local templates accept only one system message"
+      })
+    );
+  }
+  for (const systemIndex of systemIndexes) {
+    if (systemIndex > 0) {
+      issues.push(
+        issue("late_system_message", options, {
+          index: systemIndex,
+          remedy: "render the control through the provider's legal control channel"
+        })
+      );
+    }
+  }
+  return issues;
+}
+
 function validateOpenAiMessages(
   body: Record<string, unknown>,
   options: ProviderRequestValidationOptions
@@ -230,31 +264,7 @@ function validateOpenAiMessages(
   }
 
   if (options.systemPlacement === "leading_only") {
-    if (systemIndexes[0] !== 0) {
-      issues.push(
-        issue("missing_leading_system", options, {
-          index: 0,
-          remedy: "render exactly one leading system message"
-        })
-      );
-    }
-    if (systemIndexes.length > 1) {
-      issues.push(
-        issue("multiple_system_messages", options, {
-          detail: "strict-local templates accept only one system message"
-        })
-      );
-    }
-    for (const systemIndex of systemIndexes) {
-      if (systemIndex > 0) {
-        issues.push(
-          issue("late_system_message", options, {
-            index: systemIndex,
-            remedy: "render the control through the provider's legal control channel"
-          })
-        );
-      }
-    }
+    issues.push(...leadingSystemIssues(systemIndexes, options));
   }
 
   return issues;

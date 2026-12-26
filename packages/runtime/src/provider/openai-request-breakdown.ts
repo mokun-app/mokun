@@ -40,11 +40,8 @@ function messageContentBytes(message: ProviderMessage): number {
   );
 }
 
-export function buildComponentBreakdown(
-  body: ProviderPayload,
-  serialized: string
-): ProviderRequestComponentBreakdown {
-  const messages = Array.isArray(body.messages) ? body.messages : [];
+/** What each part of the conversation weighs. */
+function accountMessages(messages: readonly ProviderMessage[]) {
   const roleSummary: Record<string, number> = {};
   let systemBytes = 0;
   let historyTextBytes = 0;
@@ -74,8 +71,20 @@ export function buildComponentBreakdown(
       toolCallArgumentBytes += utf8Bytes(call.function.arguments);
     }
   }
+  return {
+    roleSummary,
+    systemBytes,
+    historyTextBytes,
+    toolCallArgumentBytes,
+    toolResultBytes,
+    reasoningContentBytes,
+    imageBytes,
+    imageEncodedBytes
+  };
+}
 
-  const toolSchemaBytes = Array.isArray(body.tools) ? utf8Bytes(body.tools) : 0;
+/** What the fields beyond the standard request weigh together. */
+function extensionBytes(body: ProviderPayload): number {
   const extensionKeys = [
     "stream_options",
     "cache_prompt",
@@ -85,13 +94,33 @@ export function buildComponentBreakdown(
     "enable_thinking",
     "reasoning_effort"
   ];
-  const providerExtensionBytes = utf8Bytes(
+  return utf8Bytes(
     Object.fromEntries(
       extensionKeys
         .filter((key) => Object.prototype.hasOwnProperty.call(body, key))
         .map((key) => [key, body[key as keyof ProviderPayload]])
     )
   );
+}
+
+export function buildComponentBreakdown(
+  body: ProviderPayload,
+  serialized: string
+): ProviderRequestComponentBreakdown {
+  const messages = Array.isArray(body.messages) ? body.messages : [];
+  const {
+    roleSummary,
+    systemBytes,
+    historyTextBytes,
+    toolCallArgumentBytes,
+    toolResultBytes,
+    reasoningContentBytes,
+    imageBytes,
+    imageEncodedBytes
+  } = accountMessages(messages);
+
+  const toolSchemaBytes = Array.isArray(body.tools) ? utf8Bytes(body.tools) : 0;
+  const providerExtensionBytes = extensionBytes(body);
   const removableComponents = [
     ["system", systemBytes],
     ["history", historyTextBytes],

@@ -181,12 +181,11 @@ function loopbackReasoningEffort(args: {
     : undefined;
 }
 
-/** Shape a `ChatCompletionRequest` into the exact body a specific provider expects. */
-export function buildProviderPayload(
+/** The request with its messages as this target takes them. */
+function toTargetWireRequest(
   request: ChatCompletionRequest,
-  stream: boolean,
   target: ProviderPayloadTarget
-): ProviderPayload {
+): ChatCompletionRequest {
   const wireMessages =
     target.systemPlacement === "leading_only"
       ? renderStrictLocalMessageSequence(request.messages)
@@ -194,10 +193,68 @@ export function buildProviderPayload(
   // Native continuation rides back only to the endpoint + model that minted it;
   // the internal field itself never reaches any wire.
   const origin = continuationOrigin(target.baseUrl, request.model);
-  const wireRequest = {
+  return {
     ...request,
     messages: wireMessages.map((message) => renderChatContinuation(message, origin))
   } as ChatCompletionRequest;
+}
+
+function applyWireToolChoice(
+  payload: Pick<ChatCompletionRequest, "tool_choice">,
+  remoteWire: RemoteWirePolicy | null,
+  enableThinking: boolean
+): void {
+  const coercedToolChoice = coerceWireToolChoice(payload.tool_choice, remoteWire, {
+    enableThinking
+  });
+  if (coercedToolChoice === undefined) {
+    delete payload.tool_choice;
+  } else {
+    payload.tool_choice = coercedToolChoice;
+  }
+}
+
+// Local-only extensions (llama.cpp / LM Studio chat-template kwargs,
+// thinking_budget). Hosted APIs reject unknown body fields with HTTP 400
+// while still serving /models, so the UI looks fine until the first chat.
+function loopbackReasoningFields(args: {
+  endpointUrl: string;
+  modelId: string;
+  modelProfile: ReturnType<typeof resolveServingModelRuntimeProfile>;
+  requested: ChatCompletionRequest["reasoning_effort"];
+  enableThinking: boolean;
+  maySendReasoningControls: boolean;
+  thinkingBudget: number | undefined;
+}) {
+  const served = servedReasoningCapability(args.endpointUrl, args.modelId);
+  const extensions = buildProviderReasoningExtensions({
+    modelId: args.modelId,
+    modelProfile: args.modelProfile,
+    enableThinking: args.enableThinking,
+    ...(args.maySendReasoningControls && args.thinkingBudget
+      ? { thinkingBudget: args.thinkingBudget }
+      : {}),
+    ...(args.requested ? { reasoningEffort: args.requested } : {}),
+    ...(served ? { served } : {})
+  });
+  const reasoningEffort = loopbackReasoningEffort({
+    endpointUrl: args.endpointUrl,
+    modelId: args.modelId,
+    requested: args.requested,
+    enableThinking: args.enableThinking,
+    maySendReasoningControls: args.maySendReasoningControls,
+    templatePlan: served?.templateKwargs !== undefined
+  });
+  return { extensions, reasoningEffort };
+}
+
+/** Shape a `ChatCompletionRequest` into the exact body a specific provider expects. */
+export function buildProviderPayload(
+  request: ChatCompletionRequest,
+  stream: boolean,
+  target: ProviderPayloadTarget
+): ProviderPayload {
+  const wireRequest = toTargetWireRequest(request, target);
   const {
     enable_thinking: _enableThinking,
     reasoning_effort,
@@ -229,14 +286,7 @@ export function buildProviderPayload(
     );
   }
   const enableThinking = _enableThinking !== false;
-  const coercedToolChoice = coerceWireToolChoice(payload.tool_choice, remoteWire, {
-    enableThinking
-  });
-  if (coercedToolChoice === undefined) {
-    delete payload.tool_choice;
-  } else {
-    payload.tool_choice = coercedToolChoice;
-  }
+  applyWireToolChoice(payload, remoteWire, enableThinking);
 
   let wireReasoningEffort: HostedReasoningEffort | undefined;
   if (!remoteWire?.acceptedTopLevelFields.includes("prompt_cache_key")) {
@@ -267,33 +317,19 @@ export function buildProviderPayload(
     });
   }
 
-  // Local-only extensions (llama.cpp / LM Studio chat-template kwargs,
-  // thinking_budget). Hosted APIs reject unknown body fields with HTTP 400
-  // while still serving /models, so the UI looks fine until the first chat.
-  const served = isLoopback
-    ? servedReasoningCapability(target.baseUrl, wireRequest.model)
-    : undefined;
-  const providerExtensions = isLoopback
-    ? buildProviderReasoningExtensions({
-        modelId: wireRequest.model,
-        modelProfile: profile,
-        enableThinking,
-        ...(maySendReasoningControls && thinking_budget ? { thinkingBudget: thinking_budget } : {}),
-        ...(reasoning_effort ? { reasoningEffort: reasoning_effort } : {}),
-        ...(served ? { served } : {})
-      })
-    : {};
-
-  const sentReasoningEffort = isLoopback
-    ? loopbackReasoningEffort({
+  const loopback = isLoopback
+    ? loopbackReasoningFields({
         endpointUrl: target.baseUrl,
         modelId: wireRequest.model,
+        modelProfile: profile,
         requested: reasoning_effort,
         enableThinking,
         maySendReasoningControls,
-        templatePlan: served?.templateKwargs !== undefined
+        thinkingBudget: thinking_budget
       })
-    : wireReasoningEffort;
+    : undefined;
+  const providerExtensions = loopback?.extensions ?? {};
+  const sentReasoningEffort = loopback ? loopback.reasoningEffort : wireReasoningEffort;
 
   const result: ProviderPayload = {
     ...payload,

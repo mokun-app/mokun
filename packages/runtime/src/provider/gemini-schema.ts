@@ -105,6 +105,27 @@ function mergeAllOf(schema: JsonRecord, ctx: LowerContext): JsonRecord {
   return merged;
 }
 
+/** Sets `out` to an object of the lowered properties, when there are any. */
+function lowerProperties(
+  properties: JsonRecord,
+  requiredNames: unknown,
+  ctx: LowerContext,
+  out: JsonRecord
+): void {
+  const lowered: JsonRecord = {};
+  for (const [name, value] of Object.entries(properties)) {
+    lowered[name] = lowerNode(value, { ...ctx, depth: ctx.depth + 1 });
+  }
+  if (Object.keys(lowered).length) {
+    out.type = "OBJECT";
+    out.properties = lowered;
+    const required = Array.isArray(requiredNames)
+      ? requiredNames.filter((key): key is string => typeof key === "string" && key in lowered)
+      : [];
+    if (required.length) out.required = [...new Set(required)];
+  }
+}
+
 function lowerNode(raw: unknown, ctx: LowerContext): JsonRecord {
   let schema = asRecord(raw);
   if (!schema) return {};
@@ -162,18 +183,7 @@ function lowerNode(raw: unknown, ctx: LowerContext): JsonRecord {
 
   const properties = asRecord(schema.properties);
   if (properties && (type === "OBJECT" || !type)) {
-    const lowered: JsonRecord = {};
-    for (const [name, value] of Object.entries(properties)) {
-      lowered[name] = lowerNode(value, { ...ctx, depth: ctx.depth + 1 });
-    }
-    if (Object.keys(lowered).length) {
-      out.type = "OBJECT";
-      out.properties = lowered;
-      const required = Array.isArray(schema.required)
-        ? schema.required.filter((key): key is string => typeof key === "string" && key in lowered)
-        : [];
-      if (required.length) out.required = [...new Set(required)];
-    }
+    lowerProperties(properties, schema.required, ctx, out);
   }
   if (out.type === "OBJECT" && !out.properties && ctx.depth > 0) {
     // Gemini 400s a nested OBJECT without properties; a free-form object
