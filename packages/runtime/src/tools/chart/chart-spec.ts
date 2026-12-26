@@ -144,6 +144,114 @@ function numbersOf(raw: unknown, label: string): number[] | string {
   return out;
 }
 
+interface ChartData {
+  categories: string[];
+  series: ChartSeries[];
+}
+
+/** Categories and series as the spec sends them (`data` shorthand or `series`), or why they cannot be read. */
+function readChartData(spec: RawChartSpec, type: ChartType): ChartData | string {
+  let categories =
+    (parseMaybeJson(spec.categories ?? spec.labels) as unknown[] | undefined)?.map((c) =>
+      asScalarString(c)
+    ) ?? [];
+  let series: ChartSeries[] = [];
+  const data = parseMaybeJson(spec.data);
+  if (Array.isArray(data) && data.every((d) => d && typeof d === "object" && !Array.isArray(d))) {
+    // Shorthand: [{label, value}] → one series.
+    const rows = data as Array<Record<string, unknown>>;
+    categories = rows.map((row) => asScalarString(row.label ?? row.name ?? row.category));
+    const values = numbersOf(
+      rows.map((row) => row.value ?? row.y),
+      "data[].value"
+    );
+    if (typeof values === "string") return values;
+    series = [{ name: asScalarString(spec.title, "Value"), values }];
+  } else {
+    const rawSeries = parseMaybeJson(spec.series);
+    if (!Array.isArray(rawSeries) || rawSeries.length === 0) {
+      return "chart needs series:[{name, values:[…]}] (or data:[{label, value}]).";
+    }
+    for (const [i, entry] of rawSeries.slice(0, MAX_SERIES).entries()) {
+      const record = (parseMaybeJson(entry) ?? {}) as Record<string, unknown>;
+      const values = numbersOf(record.values ?? record.data ?? record.y, `series[${i}].values`);
+      if (typeof values === "string") return values;
+      let x: number[] | undefined;
+      if (type === "scatter") {
+        const xs = numbersOf(record.x, `series[${i}].x`);
+        if (typeof xs === "string") return xs;
+        x = xs;
+      }
+      series.push({
+        name: asScalarString(record.name, `Series ${i + 1}`),
+        values,
+        ...(x ? { x } : {})
+      });
+    }
+  }
+  return { categories, series };
+}
+
+/** One value per category (scatter keeps its points), and one series for a pie. */
+function fitToType(type: ChartType, data: ChartData): ChartData {
+  let { categories, series } = data;
+  if (type !== "scatter") {
+    if (categories.length === 0) categories = series[0]!.values.map((_, i) => String(i + 1));
+    categories = categories.slice(0, MAX_CATEGORIES);
+    series = series.map((s) => ({
+      ...s,
+      values: categories.map((_, i) => s.values[i] ?? Number.NaN)
+    }));
+  }
+  if (type === "pie") series = series.slice(0, 1);
+  return { categories, series };
+}
+
+/** The normalized spec: size clamped, the optional presentation fields only when sent. */
+function chartSpecOf(
+  spec: RawChartSpec,
+  {
+    type,
+    typeKey,
+    categories,
+    series
+  }: { type: ChartType; typeKey: string; categories: string[]; series: ChartSeries[] }
+): ChartSpec {
+  const size = (value: unknown, fallback: number, min: number, max: number) => {
+    const n = typeof value === "number" ? value : Number(value);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+  };
+  const text = (value: unknown) =>
+    typeof value === "string" && value.trim() ? value.trim() : undefined;
+  const title = text(spec.title);
+  const unit = text(spec.unit);
+  const source = text(spec.source);
+  const locale = text(spec.locale);
+  const area =
+    typeKey === "area" || typeKey === "stacked_area"
+      ? typeKey === "stacked_area" || spec.stacked === true
+        ? "stacked"
+        : "plain"
+      : undefined;
+  const ring = typeKey === "doughnut" || typeKey === "donut";
+  return {
+    type,
+    categories,
+    series,
+    width: size(spec.width, 720, 240, 1600),
+    height: size(spec.height, 405, 160, 1200),
+    ...(title ? { title } : {}),
+    ...(unit ? { unit } : {}),
+    ...(source ? { source } : {}),
+    ...(locale ? { locale } : {}),
+    ...(spec.horizontal === true || typeKey === "barh" || typeKey === "horizontal_bar"
+      ? { horizontal: true }
+      : {}),
+    ...(area ? { area } : {}),
+    ...(ring ? { hole: holeShare(spec.hole) } : {})
+  };
+}
+
 /** Normalize a raw spec (inline data). `from` refs are resolved by the caller first. */
 export function normalizeChartSpec(input: unknown): ChartNormalizeResult {
   const raw = parseMaybeJson(input);
@@ -165,95 +273,13 @@ export function normalizeChartSpec(input: unknown): ChartNormalizeResult {
       error: `chart type "${typeKey}" is not supported — use ${CHART_TYPES.join(" | ")}.`
     };
 
-  let categories =
-    (parseMaybeJson(spec.categories ?? spec.labels) as unknown[] | undefined)?.map((c) =>
-      asScalarString(c)
-    ) ?? [];
-  let series: ChartSeries[] = [];
-  const data = parseMaybeJson(spec.data);
-  if (Array.isArray(data) && data.every((d) => d && typeof d === "object" && !Array.isArray(d))) {
-    // Shorthand: [{label, value}] → one series.
-    const rows = data as Array<Record<string, unknown>>;
-    categories = rows.map((row) => asScalarString(row.label ?? row.name ?? row.category));
-    const values = numbersOf(
-      rows.map((row) => row.value ?? row.y),
-      "data[].value"
-    );
-    if (typeof values === "string") return { ok: false, error: values };
-    series = [{ name: asScalarString(spec.title, "Value"), values }];
-  } else {
-    const rawSeries = parseMaybeJson(spec.series);
-    if (!Array.isArray(rawSeries) || rawSeries.length === 0) {
-      return {
-        ok: false,
-        error: "chart needs series:[{name, values:[…]}] (or data:[{label, value}])."
-      };
-    }
-    for (const [i, entry] of rawSeries.slice(0, MAX_SERIES).entries()) {
-      const record = (parseMaybeJson(entry) ?? {}) as Record<string, unknown>;
-      const values = numbersOf(record.values ?? record.data ?? record.y, `series[${i}].values`);
-      if (typeof values === "string") return { ok: false, error: values };
-      let x: number[] | undefined;
-      if (type === "scatter") {
-        const xs = numbersOf(record.x, `series[${i}].x`);
-        if (typeof xs === "string") return { ok: false, error: xs };
-        x = xs;
-      }
-      series.push({
-        name: asScalarString(record.name, `Series ${i + 1}`),
-        values,
-        ...(x ? { x } : {})
-      });
-    }
-  }
-  if (type !== "scatter") {
-    if (categories.length === 0) categories = series[0]!.values.map((_, i) => String(i + 1));
-    categories = categories.slice(0, MAX_CATEGORIES);
-    series = series.map((s) => ({
-      ...s,
-      values: categories.map((_, i) => s.values[i] ?? Number.NaN)
-    }));
-  }
-  if (type === "pie") series = series.slice(0, 1);
+  const read = readChartData(spec, type);
+  if (typeof read === "string") return { ok: false, error: read };
+  const { categories, series } = fitToType(type, read);
   if (series.every((s) => s.values.every((v) => !Number.isFinite(v)))) {
     return { ok: false, error: "chart has no numeric values." };
   }
-  const size = (value: unknown, fallback: number, min: number, max: number) => {
-    const n = typeof value === "number" ? value : Number(value);
-    return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
-  };
-  const text = (value: unknown) =>
-    typeof value === "string" && value.trim() ? value.trim() : undefined;
-  const title = text(spec.title);
-  const unit = text(spec.unit);
-  const source = text(spec.source);
-  const locale = text(spec.locale);
-  const area =
-    typeKey === "area" || typeKey === "stacked_area"
-      ? typeKey === "stacked_area" || spec.stacked === true
-        ? "stacked"
-        : "plain"
-      : undefined;
-  const ring = typeKey === "doughnut" || typeKey === "donut";
-  return {
-    ok: true,
-    spec: {
-      type,
-      categories,
-      series,
-      width: size(spec.width, 720, 240, 1600),
-      height: size(spec.height, 405, 160, 1200),
-      ...(title ? { title } : {}),
-      ...(unit ? { unit } : {}),
-      ...(source ? { source } : {}),
-      ...(locale ? { locale } : {}),
-      ...(spec.horizontal === true || typeKey === "barh" || typeKey === "horizontal_bar"
-        ? { horizontal: true }
-        : {}),
-      ...(area ? { area } : {}),
-      ...(ring ? { hole: holeShare(spec.hole) } : {})
-    }
-  };
+  return { ok: true, spec: chartSpecOf(spec, { type, typeKey, categories, series }) };
 }
 
 /**

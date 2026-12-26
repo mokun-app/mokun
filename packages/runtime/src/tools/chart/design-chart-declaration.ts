@@ -97,7 +97,10 @@ const UNIT_BUDGET = 16;
 
 const LEGEND_POSITIONS = ["top", "right", "bottom", "left"] as const;
 
-const refusal = (reason: DesignChartRefusalReason, detail: string): DesignChartResult => ({
+const refusal = (
+  reason: DesignChartRefusalReason,
+  detail: string
+): Extract<DesignChartResult, { ok: false }> => ({
   ok: false,
   reason,
   detail
@@ -254,17 +257,12 @@ function finiteAll(spec: ChartSpec): boolean {
   );
 }
 
-/** The chart a page declared in the text of its data block, or why the export keeps a picture. */
-export function parseDesignChartDeclaration(text: string): DesignChartResult {
-  if (text.length > MAX_BLOCK_CHARS) return refusal("too_large", "chart block is too large.");
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    return refusal("not_json", "chart block is not JSON.");
-  }
-  if (!isRecord(raw)) return refusal("shape", "chart block must be an object.");
-
+/** The shape and grouping the block asks for, or why PowerPoint cannot draw it. */
+function drawnShapeOf(
+  raw: Record<string, unknown>
+):
+  | { ok: true; shape: DesignChartShape; grouping: DesignChartGrouping }
+  | Extract<DesignChartResult, { ok: false }> {
   const kind = raw.kind ?? raw.type;
   if (!(DESIGN_CHART_KINDS as readonly unknown[]).includes(kind)) {
     return refusal("kind", `kind must be one of ${DESIGN_CHART_KINDS.join(" | ")}.`);
@@ -280,6 +278,56 @@ export function parseDesignChartDeclaration(text: string): DesignChartResult {
   ) {
     return refusal("options", "horizontal is a boolean and applies to bars only.");
   }
+  return { ok: true, shape, grouping };
+}
+
+/** Why the normalized values cannot be drawn whole; undefined when they can. */
+function dataRefusal(spec: ChartSpec, shape: DesignChartShape): string | undefined {
+  if (!finiteAll(spec)) return "every value must be a finite number.";
+  if (shape === "scatter") {
+    const first = spec.series[0]?.x ?? [];
+    const shared = spec.series.every(
+      (entry) => entry.x?.length === first.length && entry.x.every((x, i) => x === first[i])
+    );
+    if (!shared) return "scatter series must share the same x values.";
+  }
+  if ((shape === "pie" || shape === "doughnut") && spec.series[0]!.values.some((v) => v < 0)) {
+    return "pie values must not be negative.";
+  }
+  return undefined;
+}
+
+/** The declared series and point colors, each refused when it is no short CSS colour. */
+function declaredColors(
+  raw: Record<string, unknown>
+):
+  | { seriesColors: Array<string | null>; pointColors: string[] }
+  | Extract<DesignChartResult, { ok: false }> {
+  const seriesColors: Array<string | null> = [];
+  for (const entry of raw.series as Array<Record<string, unknown>>) {
+    const color = colorText(entry.color);
+    if (color === "invalid") return refusal("color", "series color must be a short CSS color.");
+    seriesColors.push(color);
+  }
+  const pointColors = colorList(raw.colors, MAX_CATEGORIES);
+  if (pointColors === "invalid") return refusal("color", "colors must be short CSS colors.");
+  return { seriesColors, pointColors };
+}
+
+/** The chart a page declared in the text of its data block, or why the export keeps a picture. */
+export function parseDesignChartDeclaration(text: string): DesignChartResult {
+  if (text.length > MAX_BLOCK_CHARS) return refusal("too_large", "chart block is too large.");
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return refusal("not_json", "chart block is not JSON.");
+  }
+  if (!isRecord(raw)) return refusal("shape", "chart block must be an object.");
+
+  const drawn = drawnShapeOf(raw);
+  if (!drawn.ok) return drawn;
+  const { shape, grouping } = drawn;
 
   const labels = shape === "scatter" ? [] : categoryLabels(raw.categories);
   if (labels === null) {
@@ -310,17 +358,8 @@ export function parseDesignChartDeclaration(text: string): DesignChartResult {
   });
   if (!normalized.ok) return refusal("data", normalized.error);
   const { spec } = normalized;
-  if (!finiteAll(spec)) return refusal("data", "every value must be a finite number.");
-  if (shape === "scatter") {
-    const first = spec.series[0]?.x ?? [];
-    const shared = spec.series.every(
-      (entry) => entry.x?.length === first.length && entry.x.every((x, i) => x === first[i])
-    );
-    if (!shared) return refusal("data", "scatter series must share the same x values.");
-  }
-  if ((shape === "pie" || shape === "doughnut") && spec.series[0]!.values.some((v) => v < 0)) {
-    return refusal("data", "pie values must not be negative.");
-  }
+  const unfit = dataRefusal(spec, shape);
+  if (unfit) return refusal("data", unfit);
 
   const axis = shape === "pie" || shape === "doughnut" ? {} : axisOf(raw.axis);
   const legend = legendOf(raw.legend);
@@ -330,14 +369,9 @@ export function parseDesignChartDeclaration(text: string): DesignChartResult {
   const style = parseChartStyle(raw, shape === "bar");
   if (!style.ok) return refusal("options", style.detail);
 
-  const seriesColors: Array<string | null> = [];
-  for (const entry of raw.series as Array<Record<string, unknown>>) {
-    const color = colorText(entry.color);
-    if (color === "invalid") return refusal("color", "series color must be a short CSS color.");
-    seriesColors.push(color);
-  }
-  const pointColors = colorList(raw.colors, MAX_CATEGORIES);
-  if (pointColors === "invalid") return refusal("color", "colors must be short CSS colors.");
+  const colors = declaredColors(raw);
+  if ("ok" in colors) return colors;
+  const { seriesColors, pointColors } = colors;
 
   return {
     ok: true,
