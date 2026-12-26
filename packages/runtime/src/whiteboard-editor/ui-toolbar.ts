@@ -4,14 +4,15 @@
  * export. Rebuilt on state changes; they hold no text inputs.
  */
 
-import { WHITEBOARD_SHAPE_LABELS, WHITEBOARD_SHAPES } from "../whiteboard/whiteboard-shapes.js";
 import type { Actions } from "./actions.js";
 import { sendableComments } from "./commands-board.js";
 import type { EditorContext } from "./context.js";
 import { clear, h } from "./dom.js";
-import type { EditorStore, PenMode, Tool } from "./state.js";
+import type { EditorStore, Tool } from "./state.js";
 import { shapeIcon } from "./icons.js";
-import { iconButton, palette, separator, type Popovers } from "./ui-kit.js";
+import { iconButton, separator, type Popovers } from "./ui-kit.js";
+import { emojiPicker, PEN_ICONS, penPicker, shapePicker, stickyPicker } from "./ui-tool-pickers.js";
+import { exportButton, selectedFrameId, workshopButton } from "./ui-top-menus.js";
 
 const TOOLS: Array<{ tool: Tool; icon: string; label: string; key: string }> = [
   { tool: "select", icon: "select", label: "Select", key: "V" },
@@ -33,38 +34,7 @@ const MORE: Array<{ tool: Tool; icon: string; label: string; key?: string }> = [
   { tool: "emoji", icon: "smile", label: "Stickers" }
 ];
 
-const PEN_ICONS: Record<PenMode, string> = {
-  pen: "pen",
-  highlighter: "highlighter",
-  eraser: "eraser"
-};
-
-const STICKERS = [
-  "👍",
-  "👎",
-  "❤️",
-  "🎉",
-  "🔥",
-  "⭐",
-  "✅",
-  "❌",
-  "❓",
-  "❗",
-  "💡",
-  "🚀",
-  "😀",
-  "😂",
-  "😍",
-  "🤔",
-  "😮",
-  "😢",
-  "👀",
-  "🙌",
-  "👏",
-  "💯",
-  "📌",
-  "🎯"
-];
+type ToolEntry = { tool: Tool; icon: string; label: string; key: string };
 
 export class Toolbars {
   private readonly rail = h("div", { class: "wb-surface wb-rail wb-edit-only" });
@@ -137,48 +107,68 @@ export class Toolbars {
     )
       return;
     clear(this.rail);
-    const add = (entry: { tool: Tool; icon: string; label: string; key: string }) => {
-      const active = state.tool === entry.tool && !state.voting;
-      const icon =
-        entry.tool === "shape"
-          ? shapeIcon(state.shape)
-          : entry.tool === "draw"
-            ? PEN_ICONS[state.penMode]
-            : entry.icon;
-      const button = iconButton(
-        icon,
-        `${entry.label} (${entry.key})`,
-        () => {
-          if (entry.tool === "shape")
-            this.popovers.toggle(button, () => this.shapePicker(), "right");
-          else if (entry.tool === "sticky" && state.tool === "sticky")
-            this.popovers.toggle(button, () => this.stickyPicker(), "right");
-          else if (entry.tool === "draw" && state.tool === "draw")
-            this.popovers.toggle(button, () => this.penPicker(), "right");
-          else this.actions.setTool(entry.tool);
-        },
-        { active }
-      );
-      if (entry.tool === "sticky") {
-        const chip = h("span", {
-          style: {
-            position: "absolute",
-            right: "5px",
-            bottom: "5px",
-            width: "8px",
-            height: "8px",
-            borderRadius: "2px",
-            background: state.stickyColor,
-            border: "1px solid rgba(0,0,0,.2)"
-          }
-        });
-        button.append(chip);
-      }
-      this.rail.append(button);
-    };
+    const add = (entry: ToolEntry) => this.rail.append(this.toolButton(entry));
     TOOLS.forEach(add);
     this.rail.append(separator());
     CREATE.forEach(add);
+    const moreButton = this.moreToolsButton();
+    this.rail.append(moreButton);
+    this.rail.append(separator());
+    add({ tool: "comment", icon: "comment", label: "Comment", key: "C" });
+  }
+
+  /** One rail button; the active shape, pen and sticky tools open their picker. */
+  private toolButton(entry: ToolEntry): HTMLButtonElement {
+    const state = this.store.state;
+    const active = state.tool === entry.tool && !state.voting;
+    const icon =
+      entry.tool === "shape"
+        ? shapeIcon(state.shape)
+        : entry.tool === "draw"
+          ? PEN_ICONS[state.penMode]
+          : entry.icon;
+    const button = iconButton(
+      icon,
+      `${entry.label} (${entry.key})`,
+      () => {
+        if (entry.tool === "shape")
+          this.popovers.toggle(
+            button,
+            () => shapePicker(this.store, this.actions, this.popovers),
+            "right"
+          );
+        else if (entry.tool === "sticky" && state.tool === "sticky")
+          this.popovers.toggle(button, () => stickyPicker(this.store, this.popovers), "right");
+        else if (entry.tool === "draw" && state.tool === "draw")
+          this.popovers.toggle(
+            button,
+            () => penPicker(this.store, this.actions, this.popovers),
+            "right"
+          );
+        else this.actions.setTool(entry.tool);
+      },
+      { active }
+    );
+    if (entry.tool === "sticky") {
+      const chip = h("span", {
+        style: {
+          position: "absolute",
+          right: "5px",
+          bottom: "5px",
+          width: "8px",
+          height: "8px",
+          borderRadius: "2px",
+          background: state.stickyColor,
+          border: "1px solid rgba(0,0,0,.2)"
+        }
+      });
+      button.append(chip);
+    }
+    return button;
+  }
+
+  private moreToolsButton(): HTMLButtonElement {
+    const state = this.store.state;
     // Card, table, mind map, and stickers live one click deeper (Miro's "more").
     const more = MORE.find((entry) => entry.tool === state.tool);
     const moreButton: HTMLButtonElement = iconButton(
@@ -195,7 +185,11 @@ export class Toolbars {
                 ...(entry.key ? { shortcut: entry.key } : {}),
                 run: () =>
                   entry.tool === "emoji"
-                    ? this.popovers.toggle(moreButton, () => this.emojiPicker(), "right")
+                    ? this.popovers.toggle(
+                        moreButton,
+                        () => emojiPicker(this.store, this.popovers),
+                        "right"
+                      )
                     : this.actions.setTool(entry.tool)
               }))
             ]),
@@ -203,96 +197,7 @@ export class Toolbars {
         ),
       { active: more !== undefined && !state.voting }
     );
-    this.rail.append(moreButton);
-    this.rail.append(separator());
-    add({ tool: "comment", icon: "comment", label: "Comment", key: "C" });
-  }
-
-  /** Pen, highlighter, or eraser — and the ink color. */
-  private penPicker(): HTMLElement {
-    const state = this.store.state;
-    const pop = h("div", { class: "wb-surface wb-pop wb-pop-col" });
-    const modes = h("div", { class: "wb-seg" });
-    for (const [mode, label] of [
-      ["pen", "Pen (P)"],
-      ["highlighter", "Highlighter"],
-      ["eraser", "Eraser (E)"]
-    ] as const) {
-      modes.append(
-        iconButton(
-          PEN_ICONS[mode],
-          label,
-          () => {
-            this.popovers.close();
-            this.actions.board.setPenMode(mode);
-          },
-          { active: state.penMode === mode }
-        )
-      );
-    }
-    pop.append(
-      modes,
-      palette(state.penColor, (hex) => {
-        this.popovers.close();
-        this.store.set({
-          penColor: hex,
-          tool: "draw",
-          ...(state.penMode === "eraser" ? { penMode: "pen" as const } : {})
-        });
-      })
-    );
-    return pop;
-  }
-
-  /** Emoji stickers: pick one, then click the board to place it. */
-  private emojiPicker(): HTMLElement {
-    const pop = h("div", { class: "wb-surface wb-pop wb-emoji-grid is-wide" });
-    for (const emoji of STICKERS) {
-      pop.append(
-        h("button", {
-          class: `wb-emoji${this.store.state.emoji === emoji ? " is-active" : ""}`,
-          text: emoji,
-          attrs: { type: "button" },
-          on: {
-            click: (event) => {
-              event.stopPropagation();
-              this.popovers.close();
-              this.store.set({ emoji, tool: "emoji", selection: [] }, "selection");
-            }
-          }
-        })
-      );
-    }
-    return pop;
-  }
-
-  private shapePicker(): HTMLElement {
-    const pop = h("div", { class: "wb-surface wb-pop wb-shape-grid" });
-    for (const shape of WHITEBOARD_SHAPES) {
-      pop.append(
-        iconButton(
-          shapeIcon(shape),
-          WHITEBOARD_SHAPE_LABELS[shape],
-          () => {
-            this.popovers.close();
-            this.actions.setTool("shape", shape);
-          },
-          { active: this.store.state.tool === "shape" && this.store.state.shape === shape }
-        )
-      );
-    }
-    return pop;
-  }
-
-  private stickyPicker(): HTMLElement {
-    const pop = h("div", { class: "wb-surface wb-pop" });
-    pop.append(
-      palette(this.store.state.stickyColor, (hex) => {
-        this.popovers.close();
-        this.store.set({ stickyColor: hex, tool: "sticky" });
-      })
-    );
-    return pop;
+    return moreButton;
   }
 
   private renderHistory(): void {
@@ -391,93 +296,6 @@ export class Toolbars {
     return status;
   }
 
-  /** Timer, voting and present menu. */
-  private workshopButton(): HTMLButtonElement {
-    const state = this.store.state;
-    const workshop: HTMLButtonElement = iconButton(
-      "timer",
-      "Workshop: timer, voting, present",
-      () => {
-        this.popovers.toggle(
-          workshop,
-          () =>
-            this.popovers.menu([
-              { label: "Present frames", icon: "present", run: () => this.actions.present(0) },
-              "separator",
-              ...[1, 3, 5, 10, 15].map((minutes) => ({
-                label: `Timer ${minutes} min`,
-                icon: "timer",
-                run: () => this.actions.startTimer(minutes)
-              })),
-              ...(state.timer
-                ? [{ label: "Stop timer", run: () => this.actions.stopTimer() }]
-                : []),
-              "separator",
-              {
-                label: state.voting ? "End dot voting" : "Start dot voting",
-                icon: "vote",
-                run: () => this.actions.toggleVoting()
-              },
-              ...(state.spec.votes
-                ? [{ label: "Clear votes", danger: true, run: () => this.actions.clearVotes() }]
-                : [])
-            ]),
-          "below"
-        );
-      },
-      { active: state.voting || state.timer !== undefined }
-    );
-    return workshop;
-  }
-
-  /** Export and import menu. */
-  private exportButton(): HTMLButtonElement {
-    const state = this.store.state;
-    const exporter: HTMLButtonElement = iconButton("download", "Export / import", () => {
-      this.popovers.toggle(
-        exporter,
-        () =>
-          this.popovers.menu([
-            {
-              label: "PNG — whole board",
-              icon: "image",
-              run: () => void this.actions.hooks.exportAs("png")
-            },
-            {
-              label: "PNG — selected frame",
-              icon: "frame",
-              disabled: !this.selectedFrameId(),
-              run: () => void this.actions.hooks.exportAs("png-frame")
-            },
-            {
-              label: "PDF — one frame per page",
-              icon: "file",
-              run: () => void this.actions.hooks.exportAs("pdf")
-            },
-            "separator",
-            {
-              label: "HTML with editor",
-              icon: "download",
-              run: () => void this.actions.hooks.exportAs("html")
-            },
-            {
-              label: "Board data (JSON)",
-              icon: "file",
-              run: () => void this.actions.hooks.exportAs("json")
-            },
-            ...(state.readOnly
-              ? []
-              : [
-                  "separator" as const,
-                  { label: "Import board…", icon: "upload", run: () => this.pickImport() }
-                ])
-          ]),
-        "below"
-      );
-    });
-    return exporter;
-  }
-
   private renderTop(force = false): void {
     const state = this.store.state;
     const host = this.context.host;
@@ -493,7 +311,7 @@ export class Toolbars {
       state.voting,
       state.timer !== undefined,
       Boolean(state.spec.votes),
-      this.selectedFrameId() !== undefined
+      selectedFrameId(this.store) !== undefined
     ];
     if (!this.changed("top", signature) && !force) return;
     clear(this.top);
@@ -509,8 +327,8 @@ export class Toolbars {
         badge: open
       })
     );
-    const workshop = this.workshopButton();
-    const exporter = this.exportButton();
+    const workshop = workshopButton(this.store, this.actions, this.popovers);
+    const exporter = exportButton(this.store, this.actions, this.popovers);
     bar.append(workshop, exporter);
     if (host.canSendToChat && sendableComments(state.spec).length > 0) {
       bar.append(
@@ -529,25 +347,5 @@ export class Toolbars {
       );
     }
     this.top.append(bar);
-  }
-
-  private selectedFrameId(): string | undefined {
-    const state = this.store.state;
-    const id = state.selection[0];
-    if (id && state.spec.frames.some((frame) => frame.id === id)) return id;
-    return state.spec.frames.find((frame) =>
-      frame.elements.some((element) => state.selection.includes(element.id))
-    )?.id;
-  }
-
-  private pickImport(): void {
-    const input = h("input", {
-      attrs: { type: "file", accept: ".json,.html,.htm,application/json,text/html" }
-    });
-    input.addEventListener("change", () => {
-      const file = input.files?.[0];
-      if (file) void this.actions.hooks.importFile(file);
-    });
-    input.click();
   }
 }
