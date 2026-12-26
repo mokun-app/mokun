@@ -68,10 +68,10 @@ function partitionAttachments(kinds: Harness["attachmentKinds"], ids: string[]) 
   };
 }
 
-export async function harness(): Promise<Harness> {
-  const base = await makeTempDir("mokun-agent-runs-");
-  // Folder triggers are allowed below the home folder only: the temp tree is the test's home.
-  vi.stubEnv("HOME", base);
+type RunChat = NonNullable<ReturnType<Harness["scopes"]["get"]>>;
+
+/** The one chat project of the tree, created on disk. */
+function seedProject(base: string): { projectRoot: string; configDir: string } {
   const projectRoot = path.join(base, "project");
   const configDir = path.join(base, "config");
   mkdirSync(projectRoot, { recursive: true });
@@ -86,6 +86,105 @@ export async function harness(): Promise<Harness> {
     documents: [],
     readOnlyPaths: []
   });
+  return { projectRoot, configDir };
+}
+
+/** What `sessionHost.get` answers for a run chat: its store and a controller that records. */
+function liveRunChat(id: string, scope: RunChat) {
+  return {
+    sessionId: id,
+    store: scope.store,
+    controller: {
+      sendComposer: scope.sendComposer,
+      enqueueComposerFollowUp: (item: { text: string }) => scope.enqueued.push(item),
+      flushItems: {
+        onBegin: (listener: (id: string) => void) => {
+          const live = (scope.beginListeners ??= []);
+          live.push(listener);
+          return () => {
+            live.splice(live.indexOf(listener), 1);
+          };
+        },
+        onSettled: () => {
+          const live = (scope.settledListeners ??= { count: 0 });
+          live.count++;
+          return () => {
+            live.count--;
+          };
+        },
+        phase: () => scope.itemPhase ?? ("queued" as const)
+      }
+    }
+  };
+}
+
+function fakeSessionHost(scopes: Harness["scopes"], activityListeners: Array<() => void>) {
+  return {
+    hasFocus: () => false,
+    liveScopes: () =>
+      [...scopes.entries()].map(([id, scope]) => ({ sessionId: id, store: scope.store })),
+    get: (id: string) => {
+      const scope = scopes.get(id);
+      return scope && liveRunChat(id, scope);
+    },
+    onActivityChange: (listener: () => void) => {
+      activityListeners.push(listener);
+      return () => {};
+    }
+  };
+}
+
+function fakeAttachments(
+  attachmentKinds: Harness["attachmentKinds"],
+  attachmentCalls: Harness["attachmentCalls"]
+) {
+  return {
+    describe: (ids: string[]) =>
+      ids
+        .filter((id) => attachmentKinds.has(id))
+        .map((id) => ({ id, kind: attachmentKinds.get(id) })),
+    resolve: (ids: string[]) => Promise.resolve(partitionAttachments(attachmentKinds, ids)),
+    markSent: (ids: string[]) => attachmentCalls.markSent.push(ids),
+    releaseRun: (ids: string[]) => {
+      attachmentCalls.releaseRun.push(ids);
+      return Promise.resolve();
+    }
+  };
+}
+
+/** Opening a run chat in the background makes its store and records what it is sent. */
+function mockBackgroundChats(
+  chats: Pick<Harness, "scopes" | "gone" | "sentPicks">,
+  gate: () => Promise<void> | null
+): void {
+  const { scopes, gone, sentPicks } = chats;
+  vi.mocked(openBackgroundSession).mockImplementation((_ctx, sessionId) => {
+    if (gone.has(sessionId)) return null;
+    const known = scopes.get(sessionId);
+    if (known) {
+      const deps = { store: known.store, agentController: { sendComposer: known.sendComposer } };
+      return { deps: deps as never, release: vi.fn() };
+    }
+    const store = new AgentStore({ sessionId });
+    const sendComposer = vi.fn(async (text: string) => {
+      await gate();
+      const { activeProvider, activeModel } = store.getState();
+      sentPicks.set(sessionId, { provider: activeProvider, model: activeModel });
+      store.setState((prev) => ({
+        ...prev,
+        messages: [...prev.messages, { id: "u1", role: "user", text } as never]
+      }));
+    });
+    scopes.set(sessionId, { store, sendComposer, enqueued: [] });
+    return { deps: { store, agentController: { sendComposer } } as never, release: vi.fn() };
+  });
+}
+
+export async function harness(): Promise<Harness> {
+  const base = await makeTempDir("mokun-agent-runs-");
+  // Folder triggers are allowed below the home folder only: the temp tree is the test's home.
+  vi.stubEnv("HOME", base);
+  const { projectRoot, configDir } = seedProject(base);
   const mcpStack = { connected: ["linear"], tools: [] as unknown[] };
   const mcpStacks = {
     rootFor: () => projectRoot,
@@ -117,82 +216,14 @@ export async function harness(): Promise<Harness> {
       return { sessionId: `run-${counter}` };
     }),
     projects: { get: () => ({ root: projectRoot }) },
-    sessionHost: {
-      hasFocus: () => false,
-      liveScopes: () =>
-        [...scopes.entries()].map(([id, scope]) => ({ sessionId: id, store: scope.store })),
-      get: (id: string) => {
-        const scope = scopes.get(id);
-        return (
-          scope && {
-            sessionId: id,
-            store: scope.store,
-            controller: {
-              sendComposer: scope.sendComposer,
-              enqueueComposerFollowUp: (item: { text: string }) => scope.enqueued.push(item),
-              flushItems: {
-                onBegin: (listener: (id: string) => void) => {
-                  const live = (scope.beginListeners ??= []);
-                  live.push(listener);
-                  return () => {
-                    live.splice(live.indexOf(listener), 1);
-                  };
-                },
-                onSettled: () => {
-                  const live = (scope.settledListeners ??= { count: 0 });
-                  live.count++;
-                  return () => {
-                    live.count--;
-                  };
-                },
-                phase: () => scope.itemPhase ?? ("queued" as const)
-              }
-            }
-          }
-        );
-      },
-      onActivityChange: (listener: () => void) => {
-        activityListeners.push(listener);
-        return () => {};
-      }
-    },
-    attachments: {
-      describe: (ids: string[]) =>
-        ids
-          .filter((id) => attachmentKinds.has(id))
-          .map((id) => ({ id, kind: attachmentKinds.get(id) })),
-      resolve: (ids: string[]) => Promise.resolve(partitionAttachments(attachmentKinds, ids)),
-      markSent: (ids: string[]) => attachmentCalls.markSent.push(ids),
-      releaseRun: (ids: string[]) => {
-        attachmentCalls.releaseRun.push(ids);
-        return Promise.resolve();
-      }
-    },
+    sessionHost: fakeSessionHost(scopes, activityListeners),
+    attachments: fakeAttachments(attachmentKinds, attachmentCalls),
     ensureWorkspaceBoundaryReady: async () => {},
     ipcServer: { broadcastSessionListUpdated: vi.fn() }
   } as unknown as GuiRuntimeContext;
   ctx.runSessions = runSessionsOf(ctx);
   ctx.changeSettings = (change) => createSettingsUpdater(ctx).changeSettings(change);
-  vi.mocked(openBackgroundSession).mockImplementation((_ctx, sessionId) => {
-    if (gone.has(sessionId)) return null;
-    const known = scopes.get(sessionId);
-    if (known) {
-      const deps = { store: known.store, agentController: { sendComposer: known.sendComposer } };
-      return { deps: deps as never, release: vi.fn() };
-    }
-    const store = new AgentStore({ sessionId });
-    const sendComposer = vi.fn(async (text: string) => {
-      await gate;
-      const { activeProvider, activeModel } = store.getState();
-      sentPicks.set(sessionId, { provider: activeProvider, model: activeModel });
-      store.setState((prev) => ({
-        ...prev,
-        messages: [...prev.messages, { id: "u1", role: "user", text } as never]
-      }));
-    });
-    scopes.set(sessionId, { store, sendComposer, enqueued: [] });
-    return { deps: { store, agentController: { sendComposer } } as never, release: vi.fn() };
-  });
+  mockBackgroundChats({ scopes, gone, sentPicks }, () => gate);
   return {
     ctx,
     mcpStack,
