@@ -10,7 +10,7 @@
 
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
 
 import type {
   CreateMemoryInput,
@@ -32,13 +32,15 @@ import {
 } from "./memory-store-history.js";
 import { rescopeBySession } from "./memory-store-rescope.js";
 import { searchMemories } from "./memory-store-search.js";
+import { insertMemoryRecord, writeMemoryFields } from "./memory-store-write.js";
 import {
-  generateMemoryId,
-  normalizeMemoryTags,
-  rowToRecord,
-  type SqlRow
-} from "./memory-store-schema.js";
-import { escapeLikePattern } from "./like-pattern.js";
+  findPotentialDuplicates,
+  listMemoriesByTags,
+  listMemoriesMissingEmbeddings,
+  listWorkspaceMemories
+} from "./memory-store-lookups.js";
+import { countMemories, countMemoriesByCategory, readStaleMemories } from "./memory-store-stats.js";
+import { rowToRecord, type SqlRow } from "./memory-store-schema.js";
 import { MemoryVectors } from "./memory-store-vectors.js";
 import {
   readMemoryVacuumStats,
@@ -49,7 +51,6 @@ import {
 } from "./memory-store-vacuum.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { SQLITE_BUSY_TIMEOUT_MS, openGuardedSqlite } from "../utils/sqlite-file.js";
-import { rowsOf } from "../utils/sqlite-file.js";
 
 export interface MemoryStoreOptions {
   /** Path to the SQLite database file. Default: ~/.mokun/memory.db */
@@ -87,64 +88,7 @@ export class MemoryStore {
 
   /** Create a new memory record */
   create(input: CreateMemoryInput): MemoryRecord {
-    const now = Date.now();
-    const id = generateMemoryId();
-    const confidence = input.confidence ?? (input.source === "user" ? 1.0 : 0.7);
-    const source = input.source ?? "agent-tool";
-    const createdAt =
-      typeof input.createdAt === "number" && Number.isFinite(input.createdAt) && input.createdAt > 0
-        ? Math.min(input.createdAt, now)
-        : now;
-    const validFrom =
-      typeof input.validFrom === "number" &&
-      Number.isFinite(input.validFrom) &&
-      input.validFrom > 0 &&
-      input.validFrom <= now
-        ? input.validFrom
-        : undefined;
-
-    const statement = this.db.prepare(
-      `INSERT INTO memories (id, workspace_hash, session_id, category, topic, content, confidence, source, last_validated_at, created_at, supersedes, tags, session_id_ref, state, valid_from, outside_content) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'live', ?, ?)`
-    );
-
-    statement.run(
-      id,
-      input.workspaceHash,
-      input.sessionId,
-      input.category,
-      input.topic,
-      input.content,
-      confidence,
-      source,
-      now,
-      createdAt,
-      input.supersedes ?? null,
-      JSON.stringify(normalizeMemoryTags(input.tags ?? [])),
-      input.sessionId,
-      validFrom ?? null,
-      input.fromOutsideContent === true ? 1 : 0
-    );
-
-    const record: MemoryRecord = {
-      id,
-      workspaceHash: input.workspaceHash,
-      sessionId: input.sessionId,
-      category: input.category,
-      topic: input.topic,
-      content: input.content,
-      confidence,
-      source,
-      lastValidatedAt: now,
-      createdAt,
-      supersedes: input.supersedes,
-      tags: normalizeMemoryTags(input.tags ?? []),
-      sessionIdRef: input.sessionId,
-      state: "live",
-      deletedAt: undefined,
-      ...(validFrom !== undefined ? { validFrom } : {}),
-      ...(input.fromOutsideContent === true ? { fromOutsideContent: true } : {})
-    };
-    return record;
+    return insertMemoryRecord(this.db, input);
   }
 
   /** Retrieve a single memory by ID */
@@ -166,16 +110,7 @@ export class MemoryStore {
 
   /** Tag-aware list — memories matching any of the specified tags */
   listByTags(workspaceHash: string, tags: string[], maxResults?: number): MemoryRecord[] {
-    const usable = tags.filter((tag) => tag.trim().length > 0);
-    if (usable.length === 0) return [];
-    const limit = maxResults ?? 50;
-    const placeholders = usable.map(() => "?").join(", ");
-
-    // A row whose tags column is not valid JSON would make json_each throw for the whole query.
-    const query = `SELECT m.* FROM live_memories m JOIN json_each(CASE WHEN json_valid(m.tags) THEN m.tags ELSE '[]' END) AS je ON je.value IN (${placeholders}) WHERE m.workspace_hash = ? GROUP BY m.id ORDER BY m.created_at DESC LIMIT ?`;
-
-    const rows = rowsOf<SqlRow>(this.db.prepare(query), ...usable, workspaceHash, limit);
-    return rows.map((r) => rowToRecord(r));
+    return listMemoriesByTags(this.db, workspaceHash, tags, maxResults);
   }
 
   search(searchQuery: MemorySearchQuery): MemoryRecord[] {
@@ -189,39 +124,9 @@ export class MemoryStore {
       return undefined;
     }
 
-    const updates: string[] = [];
-    const params: SQLInputValue[] = [];
-
-    if (input.topic !== undefined) {
-      updates.push("topic = ?");
-      params.push(input.topic);
-    }
-
-    if (input.content !== undefined) {
-      updates.push("content = ?");
-      params.push(input.content);
-    }
-
-    if (input.confidence !== undefined) {
-      updates.push("confidence = ?");
-      params.push(input.confidence);
-    }
-
-    if (input.tags !== undefined) {
-      updates.push("tags = ?");
-      params.push(JSON.stringify(normalizeMemoryTags(input.tags)));
-    }
-
-    if (updates.length === 0) {
+    if (!writeMemoryFields(this.db, input)) {
       return existing;
     }
-
-    updates.push("last_validated_at = ?");
-    params.push(Date.now());
-    params.push(input.id);
-
-    const sql = `UPDATE memories SET ${updates.join(", ")} WHERE id = ?`;
-    this.db.prepare(sql).run(...params);
 
     return this.getById(input.id);
   }
@@ -324,20 +229,7 @@ export class MemoryStore {
     workspaceHashes: string[],
     limit: number
   ): MemoryRecord[] {
-    if (workspaceHashes.length === 0) return [];
-    const placeholders = workspaceHashes.map(() => "?").join(", ");
-    const rows = rowsOf<SqlRow>(
-      this.db.prepare(
-        `SELECT m.* FROM live_memories m
-         LEFT JOIN memory_embeddings e ON e.memory_id = m.id AND e.model = ?
-         WHERE e.memory_id IS NULL AND m.workspace_hash IN (${placeholders})
-         ORDER BY m.created_at DESC LIMIT ?`
-      ),
-      model,
-      ...workspaceHashes,
-      limit
-    );
-    return rows.map((r) => rowToRecord(r));
+    return listMemoriesMissingEmbeddings(this.db, model, workspaceHashes, limit);
   }
 
   // ------------------------------------------------------------------
@@ -354,17 +246,7 @@ export class MemoryStore {
     topic: string,
     excludeId?: string
   ): MemoryRecord[] {
-    const conditions = ["workspace_hash = ?", "topic LIKE ? ESCAPE '\\'"];
-    const params: SQLInputValue[] = [workspaceHash, `%${escapeLikePattern(topic)}%`];
-
-    if (excludeId) {
-      conditions.push("id != ?");
-      params.push(excludeId);
-    }
-
-    const query = `SELECT * FROM live_memories WHERE ${conditions.join(" AND ")} ORDER BY confidence DESC, created_at DESC`;
-    const rows = rowsOf<SqlRow>(this.db.prepare(query), ...params);
-    return rows.map((r) => rowToRecord(r));
+    return findPotentialDuplicates(this.db, workspaceHash, topic, excludeId);
   }
 
   /**
@@ -373,25 +255,7 @@ export class MemoryStore {
    * the millisecond timestamp as a raw Julian Day Number and yields garbage.
    */
   getStaleMemories(maxAgeDays: number, minConfidence: number): StaleMemory[] {
-    const cutoff = Date.now() - maxAgeDays * 24 * 60 * 60 * 1000;
-
-    const query = `SELECT id, topic, last_validated_at, confidence, (julianday('now') - julianday(created_at / 1000.0, 'unixepoch')) as age_days FROM live_memories WHERE last_validated_at < ? AND confidence < ? ORDER BY last_validated_at ASC`;
-
-    const rows = this.db.prepare(query).all(cutoff, minConfidence) as Array<{
-      id: string;
-      topic: string;
-      last_validated_at: number;
-      confidence: number;
-      age_days: number;
-    }>;
-
-    return rows.map((row) => ({
-      id: row.id,
-      topic: row.topic,
-      lastValidatedAt: row.last_validated_at,
-      confidence: row.confidence,
-      ageDays: Math.round(row.age_days * 10) / 10
-    }));
+    return readStaleMemories(this.db, maxAgeDays, minConfidence);
   }
 
   /** Update last validated timestamp for a record */
@@ -427,48 +291,17 @@ export class MemoryStore {
 
   /** Count memories by category for a workspace */
   countByCategory(workspaceHash: string): Record<MemoryCategory, number> {
-    const categories: MemoryCategory[] = [
-      "project-structure",
-      "decision",
-      "convention",
-      "fact",
-      "context",
-      "preference"
-    ];
-    const result: Record<string, number> = {};
-
-    for (const category of categories) {
-      // Match totalCount's live-record filter — tombstones (confidence zeroed
-      // by soft delete) must not linger as category counts in the UI.
-      const row = this.db
-        .prepare(
-          "SELECT COUNT(*) as count FROM live_memories WHERE workspace_hash = ? AND category = ?"
-        )
-        .get(workspaceHash, category) as { count: number };
-      result[category] = row.count;
-    }
-
-    return result;
+    return countMemoriesByCategory(this.db, workspaceHash);
   }
 
   /** Get total memory count for a workspace */
   totalCount(workspaceHash?: string): number {
-    const query = workspaceHash
-      ? "SELECT COUNT(*) as count FROM live_memories WHERE workspace_hash = ?"
-      : "SELECT COUNT(*) as count FROM live_memories";
-
-    const row = workspaceHash
-      ? (this.db.prepare(query).get(workspaceHash) as { count: number })
-      : (this.db.prepare(query).get() as { count: number });
-
-    return row.count;
+    return countMemories(this.db, workspaceHash);
   }
 
   /** Get all memories for a workspace, ordered by category then topic */
   getAllForWorkspace(workspaceHash: string): MemoryRecord[] {
-    const query = `SELECT * FROM live_memories WHERE workspace_hash = ? ORDER BY category ASC, topic ASC`;
-    const rows = rowsOf<SqlRow>(this.db.prepare(query), workspaceHash);
-    return rows.map((r) => rowToRecord(r));
+    return listWorkspaceMemories(this.db, workspaceHash);
   }
 
   /** Move `fromHash` records to the workspace their session ran in (`memory-store-rescope.ts`). */
