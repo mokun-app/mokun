@@ -38,10 +38,10 @@ export function applyNestedInstructionAdmits(ctx: PostEffectContext): void {
     touchedRelPaths: collectTouchedRelPaths(
       ctx.regularCalls.filter((_, index) => !callNeverRan(ctx.results[index]))
     ),
-    alreadyAdmitted: ctx.loopCtx.admittedNestedInstructionRelPaths
+    alreadyAdmitted: ctx.loopCtx.files.admittedNestedInstructionRelPaths
   });
   for (const admit of admits) {
-    ctx.loopCtx.admittedNestedInstructionRelPaths.add(admit.relPath);
+    ctx.loopCtx.files.admittedNestedInstructionRelPaths.add(admit.relPath);
     ctx.history.addSystemNoticeOnce(admit.notice);
   }
 }

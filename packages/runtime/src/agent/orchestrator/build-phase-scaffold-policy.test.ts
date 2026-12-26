@@ -53,7 +53,9 @@ describe("establishBuildPhaseScaffold", () => {
     expect(ctx.scaffold.establishedPaths.has("package.json")).toBe(true);
     expect(ctx.scaffold.establishedPaths.has("src/app/page.tsx")).toBe(true);
     expect(ctx.scaffold.establishedPaths.has(".mokun/stack-bootstrap.json")).toBe(true);
-    expect(ctx.filesModifiedThisSession.get("package.json")).toBe("workspace_bootstrap_stack");
+    expect(ctx.files.filesModifiedThisSession.get("package.json")).toBe(
+      "workspace_bootstrap_stack"
+    );
   });
 });
 
@@ -65,7 +67,7 @@ describe("noteModelOwnedScaffold", () => {
     expect(ctx.explore.turns).toBe(0);
     expect(ctx.scaffold.establishedPaths.has("build.gradle")).toBe(true);
     expect(ctx.scaffold.establishedPaths.has(".mokun/stack-bootstrap.json")).toBe(false);
-    expect(ctx.filesModifiedThisSession.has(".mokun/stack-bootstrap.json")).toBe(false);
+    expect(ctx.files.filesModifiedThisSession.has(".mokun/stack-bootstrap.json")).toBe(false);
     expect(ctx.scaffold.scaffoldEstablished).toBe(false);
     expect(ctx.scaffold.stackBootstrapped).toBe(false);
   });

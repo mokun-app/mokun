@@ -20,8 +20,10 @@ async function write(now: string, earlier: string | null) {
   await noteChangedTestDefinition({
     workspaceRoot: root,
     loopCtx: {
-      filesModifiedThisSession: new Map([["package.json", "workspace_replace"]]),
-      sessionCreatedPaths: new Set(),
+      files: {
+        filesModifiedThisSession: new Map([["package.json", "workspace_replace"]]),
+        sessionCreatedPaths: new Set()
+      },
       evidenceLedger: ledger
     },
     preRunTree: { currentRunPreImageText: () => earlier }
@@ -59,8 +61,10 @@ describe("the note of a changed test definition", () => {
     await noteChangedTestDefinition({
       workspaceRoot: root,
       loopCtx: {
-        filesModifiedThisSession: new Map([["package.json", "workspace_replace"]]),
-        sessionCreatedPaths: new Set(),
+        files: {
+          filesModifiedThisSession: new Map([["package.json", "workspace_replace"]]),
+          sessionCreatedPaths: new Set()
+        },
         evidenceLedger: ledger
       }
     } as unknown as PostEffectContext);

@@ -25,8 +25,7 @@ export function recordLedgerFileWrite(ledger: FileWriteLedger, path: string, own
 /**
  * Per-run file read/write bookkeeping — the paths the run touched, how often
  * and in which windows it read them, and each file's pre-write baseline.
- * `LoopTurnContext` extends this so every consumer keeps reading
- * `loopCtx.filesReadThisSession` etc. directly.
+ * The run holds one as `LoopTurnContext.files`.
  */
 export class LoopTurnFileLedger {
   readonly filesReadThisSession = new Set<string>();

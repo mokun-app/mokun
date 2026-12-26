@@ -45,14 +45,14 @@ export function noteModelOwnedScaffold(
  * marker counts as session-written grounding and the scaffold is established.
  */
 export function establishBuildPhaseScaffold(
-  loopCtx: Pick<LoopTurnContext, "explore" | "filesModifiedThisSession" | "scaffold">,
+  loopCtx: Pick<LoopTurnContext, "explore" | "files" | "scaffold">,
   filesWritten: readonly string[]
 ): void {
   for (const p of noteModelOwnedScaffold(loopCtx, [BOOTSTRAP_MARKER_REL, ...filesWritten])) {
     // Session-established, so the floor-discovery plane see
     // scaffold inventory as grounding, not blind browse.
-    if (!loopCtx.filesModifiedThisSession.has(p)) {
-      loopCtx.filesModifiedThisSession.set(p, "workspace_bootstrap_stack");
+    if (!loopCtx.files.filesModifiedThisSession.has(p)) {
+      loopCtx.files.filesModifiedThisSession.set(p, "workspace_bootstrap_stack");
     }
   }
   loopCtx.scaffold.markEstablished();

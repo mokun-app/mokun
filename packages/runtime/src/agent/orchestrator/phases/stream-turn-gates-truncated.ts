@@ -161,7 +161,7 @@ function decideTruncatedWrite(
     validToolCalls: state.toolCalls,
     rawToolCalls: host.acc.toolCalls,
     pathExists: (relative) => writePathExistsOnDisk(host.workspaceRoot, relative),
-    sessionHasFile: (relative) => loopCtx.filesModifiedThisSession.has(relative),
+    sessionHasFile: (relative) => loopCtx.files.filesModifiedThisSession.has(relative),
     usesArtifactTool,
     hasDataAnalysisPath: hasDataSourceOnDisk && !usesArtifactTool,
     ...(usesArtifactTool

@@ -75,8 +75,8 @@ describe("collectAndAnnounceWrites observed paths", () => {
       ['{"success":true}']
     );
     expect(summary?.successfulWrites.map((row) => row.path)).toEqual(["src/old.ts", "src/new.ts"]);
-    expect(loopCtx.filesModifiedThisSession.get("src/old.ts")).toBe("workspace_move");
-    expect(loopCtx.filesModifiedThisSession.get("src/new.ts")).toBe("workspace_move");
+    expect(loopCtx.files.filesModifiedThisSession.get("src/old.ts")).toBe("workspace_move");
+    expect(loopCtx.files.filesModifiedThisSession.get("src/new.ts")).toBe("workspace_move");
   });
 
   it("leaves a stub stylesheet on disk when another stylesheet is written", async () => {
@@ -92,7 +92,7 @@ describe("collectAndAnnounceWrites observed paths", () => {
       ['{"success":true,"path":"css/main.css"}']
     );
     await expect(access(path.join(root, "css/styles.css"))).resolves.toBeUndefined();
-    expect(loopCtx.filesModifiedThisSession.has("css/styles.css")).toBe(false);
+    expect(loopCtx.files.filesModifiedThisSession.has("css/styles.css")).toBe(false);
     expect(systemMessages.join("\n")).not.toContain("orphan");
   });
 
@@ -106,7 +106,7 @@ describe("collectAndAnnounceWrites observed paths", () => {
     );
     expect(loopCtx.scaffold.establishedPaths.has("package.json")).toBe(true);
     expect(loopCtx.scaffold.scaffoldEstablished).toBe(false);
-    expect(loopCtx.filesModifiedThisSession.has(".mokun/stack-bootstrap.json")).toBe(false);
+    expect(loopCtx.files.filesModifiedThisSession.has(".mokun/stack-bootstrap.json")).toBe(false);
   });
 
   it("books a create beside a failing verify once, before the batch's evidence reads the ledger", async () => {
@@ -124,12 +124,12 @@ describe("collectAndAnnounceWrites observed paths", () => {
     ];
 
     bookObservedToolWrites(ctx);
-    expect([...loopCtx.filesModifiedThisSession.keys()]).toEqual(["src/new.ts"]);
-    const epoch = loopCtx.writeEpoch();
+    expect([...loopCtx.files.filesModifiedThisSession.keys()]).toEqual(["src/new.ts"]);
+    const epoch = loopCtx.files.writeEpoch();
 
     const summary = collectAndAnnounceWrites(ctx);
     expect(summary?.successfulWrites.map((row) => row.path)).toEqual(["src/new.ts"]);
-    expect(loopCtx.writeEpoch()).toBe(epoch);
+    expect(loopCtx.files.writeEpoch()).toBe(epoch);
   });
 
   it("books nothing for a failed write call", () => {
@@ -140,7 +140,7 @@ describe("collectAndAnnounceWrites observed paths", () => {
     mutable.regularCalls = calls;
     mutable.results = [{ id: "1", name: "workspace_create", content: "Error: target exists" }];
     bookObservedToolWrites(ctx);
-    expect(loopCtx.filesModifiedThisSession.size).toBe(0);
+    expect(loopCtx.files.filesModifiedThisSession.size).toBe(0);
   });
 
   it("records every workspace_delete paths[] entry", async () => {
@@ -191,7 +191,7 @@ describe("collectAndAnnounceWrites observed paths", () => {
       ]
     );
     expect(summary?.successfulWrites.map((row) => row.path)).toEqual(["src/a.ts", "src/new.ts"]);
-    expect(loopCtx.filesModifiedThisSession.get("src/a.ts")).toBe("workspace_revert");
+    expect(loopCtx.files.filesModifiedThisSession.get("src/a.ts")).toBe("workspace_revert");
   });
 
   it("does not treat stdout-only analysis as a file mutation", async () => {
@@ -210,7 +210,7 @@ describe("collectAndAnnounceWrites observed paths", () => {
       ]
     );
     expect(summary).toBeNull();
-    expect(loopCtx.filesModifiedThisSession.size).toBe(0);
+    expect(loopCtx.files.filesModifiedThisSession.size).toBe(0);
   });
 
   it("records bootstrap scaffold from structured writtenPaths, not prose", async () => {
@@ -249,7 +249,7 @@ describe("collectAndAnnounceWrites observed paths", () => {
       ]
     );
     expect(summary?.successfulWrites.map((row) => row.path)).toEqual(["uploads/x.bin"]);
-    expect(loopCtx.filesModifiedThisSession.has("a.ts")).toBe(false);
+    expect(loopCtx.files.filesModifiedThisSession.has("a.ts")).toBe(false);
   });
 
   it("records a same-file prefix-commit without clearing recovery or edit-recovery state", async () => {
@@ -286,7 +286,7 @@ describe("collectAndAnnounceWrites observed paths", () => {
       ]
     );
     expect(summary?.successfulWrites.map((row) => row.path)).toEqual(["app.ts"]);
-    expect(loopCtx.filesModifiedThisSession.get("app.ts")).toBe("workspace_replace");
+    expect(loopCtx.files.filesModifiedThisSession.get("app.ts")).toBe("workspace_replace");
     expect(loopCtx.activeRecoveryMode?.kind).toBe("precision_edit");
     expect(consecutiveMatchMissCount(loopCtx.editRecovery, "app.ts")).toBeGreaterThanOrEqual(
       MAX_CONSECUTIVE_MATCH_MISS

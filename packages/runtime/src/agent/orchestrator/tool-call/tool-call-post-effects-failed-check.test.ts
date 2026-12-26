@@ -36,7 +36,7 @@ const open = (loopCtx: LoopTurnContext): string[] =>
   collectRecoveryObligationBlockers(
     loopCtx.qaGateState,
     loopCtx.evidenceLedger,
-    loopCtx.writeEpoch()
+    loopCtx.files.writeEpoch()
   );
 
 describe("a red check the model ran, read back from the ledger", () => {
@@ -49,7 +49,7 @@ describe("a red check the model ran, read back from the ledger", () => {
     expect(open(loopCtx)).toHaveLength(2);
     await batch(loopCtx, "a.html", GREEN);
     expect(open(loopCtx)).toHaveLength(1);
-    loopCtx.noteFileWrite("b.html", "workspace_edit");
+    loopCtx.files.noteFileWrite("b.html", "workspace_edit");
     expect(open(loopCtx)).toEqual([]);
   });
 });

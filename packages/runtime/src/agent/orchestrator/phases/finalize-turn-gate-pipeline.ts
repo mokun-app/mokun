@@ -120,7 +120,7 @@ export function buildTextOnlyGateContext(
     offeredToolNames: new Set(host.registry.all().map((tool) => tool.name)),
     ...(taskHarness.actClass ? { actClass: taskHarness.actClass } : {}),
     ...(taskHarness.servingClass ? { servingClass: taskHarness.servingClass } : {}),
-    workspaceWritesLanded: loopCtx.filesModifiedThisSession.size > 0,
+    workspaceWritesLanded: loopCtx.files.filesModifiedThisSession.size > 0,
     toolsRanThisRequest: historyHasToolResultSinceLastUser(history),
     // The run goal is evidence only when the views ran and the act class or
     // the investigate overlay decided it, or the model declared it

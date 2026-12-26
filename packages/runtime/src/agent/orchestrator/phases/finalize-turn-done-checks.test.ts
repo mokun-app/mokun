@@ -108,9 +108,11 @@ function setup(
     })
   };
   const loopCtx = {
-    filesModifiedThisSession: new Map(
-      (options.files ?? ["src/a.ts"]).map((f) => [f, "workspace_replace"])
-    ),
+    files: {
+      filesModifiedThisSession: new Map(
+        (options.files ?? ["src/a.ts"]).map((f) => [f, "workspace_replace"])
+      )
+    },
     evidenceLedger: options.ledger ?? new EvidenceLedger(),
     steering: new RunSteeringState(),
     output: new RunOutputState(),

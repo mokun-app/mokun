@@ -154,7 +154,7 @@ describe("runCompletionGates QA exhaustion", () => {
       userMessage: "build the app"
     });
     const loopCtx = tctx.loopCtx;
-    loopCtx.filesModifiedThisSession.set("src/app.ts", "workspace_create");
+    loopCtx.files.filesModifiedThisSession.set("src/app.ts", "workspace_create");
     loopCtx.scaffold.seed({
       stackBootstrapped: false,
       scaffoldEstablished: false,
@@ -257,7 +257,7 @@ describe("runCompletionGates QA exhaustion", () => {
       userMessage: "build the app"
     });
     const loopCtx = tctx.loopCtx;
-    loopCtx.filesModifiedThisSession.set("src/app.ts", "workspace_create");
+    loopCtx.files.filesModifiedThisSession.set("src/app.ts", "workspace_create");
     loopCtx.scaffold.seed({
       stackBootstrapped: false,
       scaffoldEstablished: false,
@@ -322,7 +322,7 @@ describe("runCompletionGates QA exhaustion", () => {
       userMessage: "How is the app coming along?"
     });
     const loopCtx = tctx.loopCtx;
-    loopCtx.filesModifiedThisSession.set("src/app.ts", "workspace_create");
+    loopCtx.files.filesModifiedThisSession.set("src/app.ts", "workspace_create");
     loopCtx.scaffold.seed({
       stackBootstrapped: false,
       scaffoldEstablished: false,
@@ -397,7 +397,7 @@ describe("runCompletionGates open work after the one reminder", () => {
       userMessage: "finish the arena"
     });
     const loopCtx = tctx.loopCtx;
-    loopCtx.filesModifiedThisSession.set("src/app.ts", "workspace_replace");
+    loopCtx.files.filesModifiedThisSession.set("src/app.ts", "workspace_replace");
     if (args.steer)
       expect(loopCtx.armRecoveryMode(buildExploreRecoveryMode(5)).outcome).toBe("armed");
     const discard = vi.fn();
@@ -508,7 +508,7 @@ describe("runCompletionGates structural plan projection", () => {
         }
       });
       const loopCtx = tctx.loopCtx;
-      loopCtx.filesModifiedThisSession.set("index.html", "workspace_create");
+      loopCtx.files.filesModifiedThisSession.set("index.html", "workspace_create");
       loopCtx.plan.setSlicePlan({
         activeIndex: 0,
         slices: ["foundation", "interaction", "polish"].map((id) => ({
@@ -573,7 +573,7 @@ describe("runCompletionGates final verification ownership", () => {
       userMessage: "build the app"
     });
     const loopCtx = tctx.loopCtx;
-    loopCtx.filesModifiedThisSession.set("src/app.ts", "workspace_create");
+    loopCtx.files.filesModifiedThisSession.set("src/app.ts", "workspace_create");
     loopCtx.verify.recordFinalAutoVerify(true);
     expect(
       loopCtx.armRecoveryMode(
@@ -620,7 +620,7 @@ describe("runCompletionGates final verification ownership", () => {
       responseMode: "code",
       userMessage: "build the app"
     });
-    tctx.loopCtx.filesModifiedThisSession.set("src/app.ts", "workspace_create");
+    tctx.loopCtx.files.filesModifiedThisSession.set("src/app.ts", "workspace_create");
     tctx.loopCtx.scaffold.seed({
       stackBootstrapped: false,
       scaffoldEstablished: false,
@@ -695,7 +695,7 @@ describe("runCompletionGates final verification that could not run", () => {
       userMessage: "build the app"
     });
     const loopCtx = tctx.loopCtx;
-    loopCtx.filesModifiedThisSession.set("src/app.ts", "workspace_create");
+    loopCtx.files.filesModifiedThisSession.set("src/app.ts", "workspace_create");
     loopCtx.scaffold.seed({
       stackBootstrapped: false,
       scaffoldEstablished: false,
@@ -785,7 +785,7 @@ describe("runCompletionGates a last slice waiting for the final tier's evidence"
       userMessage: "build the app"
     });
     const loopCtx = tctx.loopCtx;
-    loopCtx.filesModifiedThisSession.set("src/app.ts", "workspace_create");
+    loopCtx.files.filesModifiedThisSession.set("src/app.ts", "workspace_create");
     loopCtx.plan.setSlicePlan({
       activeIndex: 0,
       slices: [

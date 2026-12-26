@@ -103,7 +103,7 @@ async function collectStructuralOpenWork(
   const todos = listOpenTodos(host.getTodos?.(), "work", epochId);
   const verifyTodos = listOpenTodos(host.getTodos?.(), "verify", epochId);
   const changedFiles = presentChangedFiles(host.workspaceRoot, [
-    ...loopCtx.filesModifiedThisSession.keys()
+    ...loopCtx.files.filesModifiedThisSession.keys()
   ]);
   const registryToolNames = host.registry.all().map((tool) => tool.name);
 

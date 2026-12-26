@@ -71,6 +71,6 @@ describe("cancel in the middle of a tool batch", () => {
     expect(toolRows.map((message) => message.tool_call_id)).toEqual(["create-0", "create-1"]);
     expect(String(toolRows[0]?.content)).toContain("Created file");
     expect(String(toolRows[1]?.content)).toContain("not run");
-    expect([...(loopCtx?.filesModifiedThisSession.keys() ?? [])]).toEqual(["first.txt"]);
+    expect([...(loopCtx?.files.filesModifiedThisSession.keys() ?? [])]).toEqual(["first.txt"]);
   }, 30_000);
 });

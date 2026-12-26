@@ -361,7 +361,7 @@ async function runOrchestratorLoopInScope(
     host.eventEmitter.emit({ type: "status", orchestratorId: host.id, status: "closed" });
     return resolveExecuteReturnAnswer({
       totalOutput: loopCtx.output.totalOutput,
-      filesModifiedThisSession: loopCtx.filesModifiedThisSession.keys(),
+      filesModifiedThisSession: loopCtx.files.filesModifiedThisSession.keys(),
       responseMode: host.responseMode
     });
   } catch (error) {

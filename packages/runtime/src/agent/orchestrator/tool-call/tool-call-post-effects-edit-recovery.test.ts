@@ -41,16 +41,16 @@ describe("trackWorkspaceReadEffects read booking", () => {
   it("books a file only after its read succeeded", () => {
     const loopCtx = new LoopTurnContext();
     run(loopCtx, "workspace_read", { path: "src/missing.ts" }, readFailed("file not found"));
-    expect([...loopCtx.filesReadThisSession]).toEqual([]);
+    expect([...loopCtx.files.filesReadThisSession]).toEqual([]);
     run(loopCtx, "workspace_read", { path: "src/a.ts" });
     run(loopCtx, "run_analysis", { file: "data/x.csv" });
-    expect([...loopCtx.filesReadThisSession]).toEqual(["src/a.ts", "data/x.csv"]);
+    expect([...loopCtx.files.filesReadThisSession]).toEqual(["src/a.ts", "data/x.csv"]);
   });
 
   it("books nothing for a list of files when the tool names none as opened", () => {
     const loopCtx = new LoopTurnContext();
     run(loopCtx, "workspace_read", { paths: ["src/a.ts", "src/b.ts"] });
-    expect([...loopCtx.filesReadThisSession]).toEqual([]);
+    expect([...loopCtx.files.filesReadThisSession]).toEqual([]);
   });
 
   it("books exactly the files of a list that were opened", () => {
@@ -59,7 +59,7 @@ describe("trackWorkspaceReadEffects read booking", () => {
       "src/a.ts",
       "src/b.ts"
     ]);
-    expect([...loopCtx.filesReadThisSession]).toEqual(["src/a.ts", "src/b.ts"]);
+    expect([...loopCtx.files.filesReadThisSession]).toEqual(["src/a.ts", "src/b.ts"]);
   });
 
   it("keeps the stale-write obligation open when the guarded file of a list failed to open", () => {
@@ -148,7 +148,7 @@ describe("stale-write guard obligation", () => {
       collectRecoveryObligationBlockers(
         loopCtx.qaGateState,
         loopCtx.evidenceLedger,
-        loopCtx.writeEpoch()
+        loopCtx.files.writeEpoch()
       )
     ).toHaveLength(1);
   });
@@ -169,7 +169,7 @@ describe("stale-write guard obligation", () => {
       collectRecoveryObligationBlockers(
         loopCtx.qaGateState,
         loopCtx.evidenceLedger,
-        loopCtx.writeEpoch()
+        loopCtx.files.writeEpoch()
       )
     ).toEqual([]);
   });
@@ -188,7 +188,7 @@ describe("stale-write guard obligation", () => {
       collectRecoveryObligationBlockers(
         loopCtx.qaGateState,
         loopCtx.evidenceLedger,
-        loopCtx.writeEpoch()
+        loopCtx.files.writeEpoch()
       )
     ).toHaveLength(1);
   });

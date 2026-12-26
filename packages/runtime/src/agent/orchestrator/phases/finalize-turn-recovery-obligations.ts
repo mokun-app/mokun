@@ -33,7 +33,7 @@ export function runRecoveryObligationGate(
   const blockers = collectRecoveryObligationBlockers(
     loopCtx.qaGateState,
     loopCtx.evidenceLedger,
-    loopCtx.writeEpoch()
+    loopCtx.files.writeEpoch()
   );
   if (blockers.length === 0) return null;
 
@@ -62,7 +62,7 @@ export function runRecoveryObligationGate(
         collectRecoveryObligationBlockers(
           loopCtx.qaGateState,
           loopCtx.evidenceLedger,
-          loopCtx.writeEpoch()
+          loopCtx.files.writeEpoch()
         ).length === 0
     }
   );

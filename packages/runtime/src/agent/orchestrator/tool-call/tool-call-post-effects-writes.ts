@@ -132,7 +132,7 @@ function detectWriteChurn(ctx: PostEffectContext): ChurnVerdict {
   for (const [index, tc] of ctx.regularCalls.entries()) {
     if (callRunsProjectCode(tc.function.name, tc.function.arguments)) {
       // A refused call ran nothing, so it observed nothing.
-      if (!callNeverRan(ctx.results[index])) ctx.loopCtx.writeChurn.observations += 1;
+      if (!callNeverRan(ctx.results[index])) ctx.loopCtx.files.writeChurn.observations += 1;
       continue;
     }
     if (!WRITE_TOOLS.has(tc.function.name)) continue;
@@ -143,7 +143,7 @@ function detectWriteChurn(ctx: PostEffectContext): ChurnVerdict {
       toolName: tc.function.name
     });
     if (typeof args.path !== "string") continue;
-    const next = recordWriteForChurn(ctx.loopCtx.writeChurn, {
+    const next = recordWriteForChurn(ctx.loopCtx.files.writeChurn, {
       path: args.path,
       ...(typeof args.old_string === "string" ? { oldString: args.old_string } : {}),
       ...(typeof args.new_string === "string" ? { newString: args.new_string } : {})
@@ -178,7 +178,7 @@ export function bookObservedToolWrites(ctx: PostEffectContext): void {
   for (const [i, tc] of ctx.regularCalls.entries()) {
     try {
       for (const p of landedWritePaths(tc, ctx.results[i]) ?? []) {
-        ctx.loopCtx.noteFileWrite(p, tc.function.name);
+        ctx.loopCtx.files.noteFileWrite(p, tc.function.name);
       }
     } catch (error) {
       console.warn("[post-effects] write booking failed:", error);
@@ -215,13 +215,13 @@ function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
       const modelOwnedScaffoldPaths: string[] = [];
       for (const p of paths) {
         const rel = normalizeWorkspaceRelPath(p);
-        if (!loopCtx.sessionFileLineBaseline.has(rel)) {
+        if (!loopCtx.files.sessionFileLineBaseline.has(rel)) {
           if (
             tc.function.name === "workspace_create" ||
             tc.function.name === "workspace_bootstrap_stack"
           ) {
-            loopCtx.sessionCreatedPaths.add(rel);
-            loopCtx.sessionFileLineBaseline.set(rel, EMPTY_LINE_BASELINE);
+            loopCtx.files.sessionCreatedPaths.add(rel);
+            loopCtx.files.sessionFileLineBaseline.set(rel, EMPTY_LINE_BASELINE);
           }
         }
         if (tc.function.name !== "workspace_bootstrap_stack" && isGreenfieldScaffoldPath(rel)) {
@@ -240,9 +240,9 @@ function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
             typeof args.content === "string" ? args.content : undefined
           );
           if (fingerprint) {
-            const fingerprints = loopCtx.appendFingerprintsByPath.get(p) ?? new Set<string>();
+            const fingerprints = loopCtx.files.appendFingerprintsByPath.get(p) ?? new Set<string>();
             fingerprints.add(fingerprint);
-            loopCtx.appendFingerprintsByPath.set(p, fingerprints);
+            loopCtx.files.appendFingerprintsByPath.set(p, fingerprints);
           }
         }
         successfulWrites.push({
@@ -313,7 +313,7 @@ export function collectAndAnnounceWrites(ctx: PostEffectContext): WriteBatchSumm
 
   // Scratch under .mokun/tmp/ is not project source: it neither counts toward a
   // verification milestone nor makes the tree "changed since the last verify".
-  const changedPaths = [...loopCtx.filesModifiedThisSession.keys()];
+  const changedPaths = [...loopCtx.files.filesModifiedThisSession.keys()];
   const fileCount = changedPaths.filter((file) => !isHarnessScratchPath(file)).length;
   if (successfulWrites.some((write) => !isHarnessScratchPath(write.path))) {
     loopCtx.verify.noteAgentWrites();

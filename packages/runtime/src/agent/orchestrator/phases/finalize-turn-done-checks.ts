@@ -90,7 +90,7 @@ export async function runDoneAttemptChecksGate(
   // already runs the compile floor and the project verifier in the final tier.
   if (host.finalQaGateMode !== "proportional" || host.responseMode !== "code") return null;
   if (loopCtx.resolveDoneGateEvidenceTierSync() === "major") return null;
-  const changed = [...new Set(loopCtx.filesModifiedThisSession.keys())].sort();
+  const changed = [...new Set(loopCtx.files.filesModifiedThisSession.keys())].sort();
   if (changed.length === 0) return null;
 
   const compileFailure = await runProjectCompileFloor(options, changed);

@@ -7,7 +7,7 @@ import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 describe("requiresFinalVerificationTier (H1 / M14)", () => {
   it("is false when finalQaGateMode is off (prompt eval / replay)", () => {
     const loopCtx = new LoopTurnContext({ responseMode: "code" });
-    loopCtx.filesModifiedThisSession.set("src/a.ts", "workspace_create");
+    loopCtx.files.filesModifiedThisSession.set("src/a.ts", "workspace_create");
     expect(requiresFinalVerificationTier({ finalQaGateMode: "off" }, loopCtx)).toBe(false);
   });
 
@@ -29,7 +29,7 @@ describe("requiresFinalVerificationTier (H1 / M14)", () => {
         responseMode: "code",
         taskHarness: { ...defaultTaskHarnessContext(), servingClass }
       });
-      standard.filesModifiedThisSession.set("src/a.ts", "workspace_create");
+      standard.files.filesModifiedThisSession.set("src/a.ts", "workspace_create");
       expect(requiresFinalVerificationTier({ finalQaGateMode: "proportional" }, standard)).toBe(
         false
       );
@@ -45,7 +45,7 @@ describe("requiresFinalVerificationTier (H1 / M14)", () => {
 describe("shouldEnforceStructuralYieldGate", () => {
   it("arms on product path when code mode wrote files (unlike the major-tier final verify)", () => {
     const loopCtx = new LoopTurnContext({ responseMode: "code" });
-    loopCtx.filesModifiedThisSession.set("src/a.ts", "workspace_create");
+    loopCtx.files.filesModifiedThisSession.set("src/a.ts", "workspace_create");
     expect(shouldEnforceStructuralYieldGate({ responseMode: "code" }, loopCtx)).toBe(true);
   });
 
@@ -75,7 +75,7 @@ describe("shouldEnforceStructuralYieldGate", () => {
 
   it("stays off for chat", () => {
     const loopCtx = new LoopTurnContext({ responseMode: "chat" });
-    loopCtx.filesModifiedThisSession.set("src/a.ts", "workspace_create");
+    loopCtx.files.filesModifiedThisSession.set("src/a.ts", "workspace_create");
     expect(shouldEnforceStructuralYieldGate({ responseMode: "chat" }, loopCtx)).toBe(false);
   });
 });

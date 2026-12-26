@@ -80,7 +80,7 @@ describe("post-effects — writes that changed nothing", () => {
 
     expect(summary).toBeNull();
     expect(notch).not.toHaveBeenCalled();
-    expect(loopCtx.filesModifiedThisSession.has(PATH)).toBe(false);
+    expect(loopCtx.files.filesModifiedThisSession.has(PATH)).toBe(false);
     expect(systemMessages).toEqual([]);
     // The handler already explains itself — no replace-specific annotation on top.
     expect(result.content).toBe(spreadsheetResult(true));
@@ -94,7 +94,7 @@ describe("post-effects — writes that changed nothing", () => {
 
     expect(summary?.successfulWrites).toEqual([{ path: PATH, tool: "create_spreadsheet" }]);
     expect(notch).toHaveBeenCalledTimes(1);
-    expect(loopCtx.filesModifiedThisSession.has(PATH)).toBe(true);
+    expect(loopCtx.files.filesModifiedThisSession.has(PATH)).toBe(true);
   });
 
   it("identical deliverable writes that change nothing trip the existing repeat guard", async () => {
@@ -153,6 +153,6 @@ describe("post-effects — a call the user denied", () => {
     ];
     bookObservedToolWrites(ctx);
     expect(collectAndAnnounceWrites(ctx)).toBeNull();
-    expect(loopCtx.appendFingerprintsByPath.size).toBe(0);
+    expect(loopCtx.files.appendFingerprintsByPath.size).toBe(0);
   });
 });

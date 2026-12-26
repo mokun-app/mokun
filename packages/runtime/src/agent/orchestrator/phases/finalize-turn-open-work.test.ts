@@ -61,7 +61,7 @@ async function runGate(marked: string[], verdict: string) {
       holdOpenWorkNote: () => undefined,
       markOpenWorkAccepted: () => undefined
     },
-    filesModifiedThisSession: new Map(),
+    files: { filesModifiedThisSession: new Map() },
     evidenceLedger: ledger,
     workplanScope: scope,
     plan: { slicePlanState: PLAN },

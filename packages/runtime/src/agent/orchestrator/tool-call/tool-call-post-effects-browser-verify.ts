@@ -63,7 +63,7 @@ export async function applyBrowserVerifyRecoveryEffects(ctx: PostEffectContext):
 
     if (!shouldRecordBrowserVerifyAsEvidenceSkip(raw)) continue;
 
-    const subjects = [...loopCtx.filesModifiedThisSession.keys()];
+    const subjects = [...loopCtx.files.filesModifiedThisSession.keys()];
     const webSubjects = subjects.filter((p) =>
       /\.(?:html?|css|scss|sass|less|[cm]?[jt]sx?)$/i.test(p.replace(/\\/g, "/"))
     );

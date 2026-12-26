@@ -49,12 +49,12 @@ function historySink(initial: string[] = []) {
 }
 
 function loopState(
-  overrides: Partial<Omit<PostCompactionLoopState, "bootstrapRecord" | "plan">> & {
+  overrides: Partial<Omit<PostCompactionLoopState, "bootstrapRecord" | "plan" | "files">> & {
     activeWorkplanEpoch?: WorkplanEpoch | null;
     projectLayerBlocks?: readonly string[];
     projectLayerBlockIds?: readonly string[];
   } = {}
-): PostCompactionLoopState & LoopTurnFileLedger {
+): PostCompactionLoopState & { files: LoopTurnFileLedger } {
   const {
     projectLayerBlocks = [],
     projectLayerBlockIds = [],
@@ -69,13 +69,13 @@ function loopState(
     blocks: projectLayerBlocks,
     blockIds: projectLayerBlockIds
   });
-  const ledger = new LoopTurnFileLedger();
-  return Object.assign(ledger, {
+  return {
+    files: new LoopTurnFileLedger(),
     evidenceLedger: new EvidenceLedger(),
     bootstrapRecord,
     plan,
     ...rest
-  });
+  };
 }
 
 describe("compaction facts", () => {
@@ -86,9 +86,10 @@ describe("compaction facts", () => {
     ledger.noteFileWrite("a.ts", "workspace_replace");
     ledger.filesReadThisSession.add("read-only.ts");
     expect(ledger.recentlyTouchedPaths(5)).toEqual(["a.ts", "b.ts", "read-only.ts"]);
-    const facts = await buildCompactionFacts(
-      Object.assign(ledger, { evidenceLedger: new EvidenceLedger() })
-    );
+    const facts = await buildCompactionFacts({
+      files: ledger,
+      evidenceLedger: new EvidenceLedger()
+    });
     expect(facts.changedFiles).toEqual(["a.ts", "b.ts"]);
   });
 
@@ -200,7 +201,7 @@ describe("compaction facts", () => {
       projectLayerBlocks: ["## LIKELY RELEVANT CODE", "[REPO MAP] bootstrap"],
       projectLayerBlockIds: [CODE_LOCALIZATION_BLOCK_ID, REPO_CONTEXT_MAP_CONTROL_KEY]
     });
-    loopCtx.noteFileWrite("src/a.ts", "workspace_replace");
+    loopCtx.files.noteFileWrite("src/a.ts", "workspace_replace");
     await recommitSubmitContextAfterCompaction(loopCtx, sink);
     expect(sink.history).toEqual(["[REPO MAP] bootstrap", "[MEMORY] prefs"]);
   });
@@ -212,9 +213,9 @@ describe("compaction facts", () => {
       await writeFile(path.join(root, file), `// ${file}\n`, "utf8");
     }
     const loopCtx = loopState({ projectLayerBlocks: ["[CONTRACTS] c"] });
-    loopCtx.noteFileWrite("src/a.ts", "workspace_replace");
-    loopCtx.noteFileWrite("src/gone.ts", "shell_exec");
-    loopCtx.filesReadThisSession.add("AGENTS.md");
+    loopCtx.files.noteFileWrite("src/a.ts", "workspace_replace");
+    loopCtx.files.noteFileWrite("src/gone.ts", "shell_exec");
+    loopCtx.files.filesReadThisSession.add("AGENTS.md");
     const sink = historySink();
     await runPostCompactionStep({ loopCtx, history: sink, workspaceRoot: root, taskId: "t1" });
     expect(sink.history.slice(0, 2)).toEqual(["[CONTRACTS] c", "[MEMORY] prefs"]);

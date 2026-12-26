@@ -87,7 +87,7 @@ function resolveControlContext(host: RunControlHost): ControlResolutionContext |
   return loopCtx
     ? {
         anchorRecoveryRequired: loopCtx.qaGateState.anchorRecoveryRequired === true,
-        filesModifiedCount: loopCtx.filesModifiedThisSession.size,
+        filesModifiedCount: loopCtx.files.filesModifiedThisSession.size,
         activeRecoveryKind: loopCtx.activeRecoveryMode?.kind ?? null,
         runGoal: loopCtx.runGoal,
         exploreOnlyTurns: loopCtx.explore.turns

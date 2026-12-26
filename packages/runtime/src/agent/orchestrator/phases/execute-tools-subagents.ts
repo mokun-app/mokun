@@ -70,7 +70,7 @@ function buildSubAgentRunObserver(
         recordVerificationEvidence({
           ledger: loopCtx.evidenceLedger,
           workspaceRoot: host.workspaceRoot,
-          subjects: [...loopCtx.filesModifiedThisSession.keys()],
+          subjects: [...loopCtx.files.filesModifiedThisSession.keys()],
           results,
           agentId,
           parentId: host.id
@@ -131,8 +131,8 @@ function processSpawnCalls(
       subAgentHandler: host.subAgentHandler,
       subAgentResultCompactor: host.subAgentResultCompactor,
       filesCreatedBySubAgents: host._filesCreatedBySubAgents,
-      filesModifiedThisSession: loopCtx.filesModifiedThisSession,
-      fileWriteGenerations: loopCtx.fileWriteGenerations,
+      filesModifiedThisSession: loopCtx.files.filesModifiedThisSession,
+      fileWriteGenerations: loopCtx.files.fileWriteGenerations,
       getHistory: () => host.history.getHistory(),
       // A sub-agent write must trigger the final auto-verification exactly like a
       // parent write does; otherwise the strict gate blocks on stale evidence
@@ -211,8 +211,8 @@ export async function deliverBackgroundSubAgentReports(
   for (const report of reports) {
     bookSubAgentWrites(report.filesWritten, {
       filesCreatedBySubAgents: host._filesCreatedBySubAgents,
-      filesModifiedThisSession: loopCtx.filesModifiedThisSession,
-      fileWriteGenerations: loopCtx.fileWriteGenerations,
+      filesModifiedThisSession: loopCtx.files.filesModifiedThisSession,
+      fileWriteGenerations: loopCtx.files.fileWriteGenerations,
       onWorkspaceMutated: () => {
         loopCtx.verify.noteWorkspaceChanged();
       }

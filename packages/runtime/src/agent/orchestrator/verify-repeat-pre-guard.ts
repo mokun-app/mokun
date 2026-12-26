@@ -15,7 +15,7 @@ import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 
 /** The page of a repeated static-page verify and its earlier passes; null for a URL target (server state is not tracked). */
 export function cachedVerifyPass(
-  loopCtx: Pick<LoopTurnContext, "evidenceLedger" | "writeEpoch">,
+  loopCtx: Pick<LoopTurnContext, "evidenceLedger" | "files">,
   toolCall: ProviderToolCall
 ): { passes: number; summary: string; htmlPath: string } | null {
   const { name, arguments: argumentsJson = "" } = toolCall.function;
@@ -26,7 +26,7 @@ export function cachedVerifyPass(
   const earlier = repeatedModelPass(
     loopCtx.evidenceLedger,
     name,
-    modelCheckCall(name, argumentsJson, loopCtx.writeEpoch())
+    modelCheckCall(name, argumentsJson, loopCtx.files.writeEpoch())
   );
   return earlier ? { ...earlier, htmlPath } : null;
 }
@@ -50,13 +50,13 @@ export function verifyRepeatPreGuardStep(state: GuardExecutionState): void {
   for (const toolCall of state.regularCalls) {
     const hit = cachedVerifyPass(loopCtx, toolCall);
     if (!hit) continue;
-    const epoch = loopCtx.writeEpoch();
+    const epoch = loopCtx.files.writeEpoch();
     state.guard(toolCall, buildCachedVerifyRefusal(hit.htmlPath, hit), {
       guardId: "verify_repeat_cached",
       subject: hit.htmlPath,
       remedy: {
         description: "change code (or the checks) before verifying again",
-        verifiable: () => loopCtx.writeEpoch() === epoch
+        verifiable: () => loopCtx.files.writeEpoch() === epoch
       }
     });
   }

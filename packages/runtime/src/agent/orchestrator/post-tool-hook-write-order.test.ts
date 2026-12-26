@@ -46,7 +46,7 @@ vi.mock("./tool-call/tool-call-post-effects-writes.js", () => ({
     ) {
       return null;
     }
-    ctx.loopCtx.filesModifiedThisSession.set("src/app.ts", "workspace_create");
+    ctx.loopCtx.files.filesModifiedThisSession.set("src/app.ts", "workspace_create");
     return { successfulWrites: [{ path: "src/app.ts", toolName: "workspace_create" }] };
   })
 }));
@@ -167,7 +167,9 @@ describe("PostToolBatch write-effect ordering", () => {
         "quality hook failed"
       );
       expect(probes.order).toEqual(BATCH_ORDER);
-      expect(fixture.loopCtx.filesModifiedThisSession.get("src/app.ts")).toBe("workspace_create");
+      expect(fixture.loopCtx.files.filesModifiedThisSession.get("src/app.ts")).toBe(
+        "workspace_create"
+      );
       expect(fixture.loopCtx.verify.lastFinalAutoVerifyPassed).toBe(true);
       expect(collectAndAnnounceWrites).toHaveBeenCalledTimes(1);
       expect(applyPostWriteVerification).toHaveBeenCalledTimes(1);
@@ -181,7 +183,7 @@ describe("PostToolBatch write-effect ordering", () => {
 
     await expect(applyRegularToolPostEffects(fixture.input)).rejects.toThrow("hook crashed");
     expect(probes.order).toEqual(BATCH_ORDER);
-    expect(fixture.loopCtx.filesModifiedThisSession.has("src/app.ts")).toBe(true);
+    expect(fixture.loopCtx.files.filesModifiedThisSession.has("src/app.ts")).toBe(true);
   });
 
   it("does not invent a landed prefix for an atomic same-file batch miss", async () => {
@@ -203,7 +205,7 @@ describe("PostToolBatch write-effect ordering", () => {
       reason: "post_tool_hook"
     });
     expect(probes.order).toEqual(["book", "evidence", "workplan", "slice", "observe", "hook"]);
-    expect(fixture.loopCtx.filesModifiedThisSession.size).toBe(0);
+    expect(fixture.loopCtx.files.filesModifiedThisSession.size).toBe(0);
     expect(collectAndAnnounceWrites).toHaveBeenCalledTimes(1);
     expect(applyPostWriteVerification).not.toHaveBeenCalled();
     expect(hookRun).toHaveBeenCalledTimes(1);

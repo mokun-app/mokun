@@ -42,8 +42,10 @@ export interface CompactionFacts {
 }
 
 export interface CompactionFactsSource {
-  recentlyTouchedPaths(limit: number): string[];
-  readonly filesModifiedThisSession: ReadonlyMap<string, string>;
+  readonly files: {
+    recentlyTouchedPaths(limit: number): string[];
+    readonly filesModifiedThisSession: ReadonlyMap<string, string>;
+  };
   readonly evidenceLedger: { all(): readonly EvidenceRecord[] };
   readonly plan?: Pick<WorkplanRunState, "activeWorkplanEpoch" | "toolCalledThisSession">;
   readonly workplanScope?: WorkplanScope;
@@ -70,7 +72,7 @@ async function liveWorkplan(source: CompactionFactsSource): Promise<RenderedWork
   return renderLiveWorkplan({
     activeWorkplanEpoch: source.plan.activeWorkplanEpoch,
     workplanScope: source.workplanScope,
-    filesModifiedThisSession: source.filesModifiedThisSession
+    filesModifiedThisSession: source.files.filesModifiedThisSession
   });
 }
 
@@ -78,8 +80,10 @@ export async function buildCompactionFacts(
   source: CompactionFactsSource | undefined
 ): Promise<CompactionFacts> {
   if (!source) return { changedFiles: [], evidenceLines: [] };
-  const written = new Set(source.filesModifiedThisSession.keys());
-  const changedFiles = source.recentlyTouchedPaths(MAX_CHANGED_FILES).filter((p) => written.has(p));
+  const written = new Set(source.files.filesModifiedThisSession.keys());
+  const changedFiles = source.files
+    .recentlyTouchedPaths(MAX_CHANGED_FILES)
+    .filter((p) => written.has(p));
   const workplan = await liveWorkplan(source);
   return {
     changedFiles,
@@ -113,7 +117,9 @@ export interface PostCompactionLoopState extends CompactionFactsSource {
     "projectLayerBlocks" | "projectLayerBlockIds"
   >;
   /** Newest repo-map render (a mid-run refresh replaces the bootstrap one). */
-  readonly admittedNestedInstructionRelPaths?: ReadonlySet<string>;
+  readonly files: CompactionFactsSource["files"] & {
+    readonly admittedNestedInstructionRelPaths?: ReadonlySet<string>;
+  };
 }
 
 export interface PostCompactionHistory {
@@ -133,7 +139,8 @@ async function liveSubmitContextBlock(
   if (id === WORKPLAN_LAYER_BLOCK_ID) return (await liveWorkplan(loopCtx))?.prompt ?? submitted;
   // Pre-retrieved candidates orient the START of a task; once the run has
   // written files their snippets are stale and the re-hydrated files replace them.
-  if (id === CODE_LOCALIZATION_BLOCK_ID && loopCtx.filesModifiedThisSession.size > 0) return null;
+  if (id === CODE_LOCALIZATION_BLOCK_ID && loopCtx.files.filesModifiedThisSession.size > 0)
+    return null;
   return submitted;
 }
 
@@ -162,9 +169,9 @@ export async function recommitSubmitContextAfterCompaction(
  */
 export function resolveSystemBlockPaths(
   workspaceRoot: string,
-  loopCtx: Pick<PostCompactionLoopState, "admittedNestedInstructionRelPaths"> | undefined
+  loopCtx: Pick<PostCompactionLoopState, "files"> | undefined
 ): string[] {
-  const paths = new Set<string>(loopCtx?.admittedNestedInstructionRelPaths ?? []);
+  const paths = new Set<string>(loopCtx?.files.admittedNestedInstructionRelPaths ?? []);
   try {
     for (const source of loadProjectInstructions(workspaceRoot).sources) {
       const rel = path.relative(workspaceRoot, source);
@@ -223,7 +230,7 @@ export async function runPostCompactionStep(
       taskId: host.taskId,
       maxFiles: REHYDRATE_MAX_FILES,
       ...(host.loopCtx
-        ? { recentPaths: host.loopCtx.recentlyTouchedPaths(REHYDRATE_CANDIDATES) }
+        ? { recentPaths: host.loopCtx.files.recentlyTouchedPaths(REHYDRATE_CANDIDATES) }
         : {}),
       ...(rehydrationMaxTokens !== undefined ? { maxTokens: rehydrationMaxTokens } : {}),
       excludePaths: resolveSystemBlockPaths(host.workspaceRoot, host.loopCtx)

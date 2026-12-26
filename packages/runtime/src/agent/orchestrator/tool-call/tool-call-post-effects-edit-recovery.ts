@@ -174,7 +174,7 @@ export function trackWorkspaceReadEffects(ctx: PostEffectContext): void {
     const { openedFiles } = res;
     const paths = openedFiles ? named.filter((p) => openedFiles.includes(p)) : named;
     for (const p of openedFiles || paths.length === 1 ? paths : []) {
-      loopCtx.filesReadThisSession.add(p);
+      loopCtx.files.filesReadThisSession.add(p);
     }
     if (name !== "workspace_read") continue;
     if (

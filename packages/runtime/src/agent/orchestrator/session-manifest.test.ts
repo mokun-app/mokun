@@ -13,7 +13,7 @@ import { ToolRegistry } from "../tool-registry.js";
 describe("formatSessionContextTail", () => {
   it("says nothing on a fresh tree with no open todos", () => {
     const ctx = new LoopTurnContext();
-    ctx.filesModifiedThisSession.set("src/a.ts", "workspace_replace");
+    ctx.files.filesModifiedThisSession.set("src/a.ts", "workspace_replace");
     ctx.taskHarness.occupancy = "sparse";
     expect(formatSessionContextTail(ctx, { todoPendingCount: 0 })).toBeUndefined();
   });
@@ -31,7 +31,7 @@ describe("formatSessionContextTail", () => {
     ctx.taskHarness.occupancy = "existing";
     const before = formatSessionContextTail(ctx, { todoPendingCount: 2 });
     for (let turn = 0; turn < 9; turn++) ctx.output.beginTurn();
-    ctx.filesModifiedThisSession.set("sum-range.js", "workspace_replace");
+    ctx.files.filesModifiedThisSession.set("sum-range.js", "workspace_replace");
     ctx.evidenceLedger.append({
       checkId: "workspace_verify_project",
       checkVersion: "1",

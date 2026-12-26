@@ -155,7 +155,7 @@ describe("completeTurn funnel", () => {
     const tctx = makeTctx(host);
     (host as unknown as { responseMode: "code" }).responseMode = "code";
     (host as unknown as { finalQaGateMode: "proportional" }).finalQaGateMode = "proportional";
-    tctx.loopCtx.filesModifiedThisSession.set("src/a.ts", "workspace_create");
+    tctx.loopCtx.files.filesModifiedThisSession.set("src/a.ts", "workspace_create");
 
     expect(() =>
       completeTurn(host, tctx, {

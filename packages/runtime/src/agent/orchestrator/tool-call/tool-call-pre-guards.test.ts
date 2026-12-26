@@ -465,7 +465,7 @@ describe("filterRegularToolCalls", () => {
     it("an empty create on an existing path names read + replace, never create→append (C6)", async () => {
       const { root, rel } = await largeHtml();
       const loopCtx = new LoopTurnContext();
-      loopCtx.filesModifiedThisSession.set(rel, "workspace_replace");
+      loopCtx.files.filesModifiedThisSession.set(rel, "workspace_replace");
       const sink = makeSink();
       const create: ProviderToolCall = {
         id: "big",

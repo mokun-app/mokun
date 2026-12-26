@@ -184,7 +184,7 @@ describe("identical-call abort", () => {
       submitCounters: { loopRecoveryCount: 1, noteLoopRecovery: vi.fn() }
     });
     const loopCtx = new LoopTurnContext();
-    loopCtx.filesModifiedThisSession.set("src/a.ts", "workspace_replace");
+    loopCtx.files.filesModifiedThisSession.set("src/a.ts", "workspace_replace");
     const turn = { loopCtx } as unknown as TurnContext;
     const read = () => [call("workspace_read", { path: "src/a.ts" })];
     const batches = [read(), read(), read()];

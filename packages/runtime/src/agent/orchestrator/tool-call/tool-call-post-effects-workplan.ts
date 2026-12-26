@@ -38,7 +38,7 @@ export async function applyWorkplanToolEffects(ctx: PostEffectContext): Promise<
       const completion = await evaluatePlanCompletion({
         workspaceRoot,
         changedFiles: presentChangedFiles(workspaceRoot, [
-          ...loopCtx.filesModifiedThisSession.keys()
+          ...loopCtx.files.filesModifiedThisSession.keys()
         ]),
         evidenceLedger: loopCtx.evidenceLedger,
         slicePlanState: nextState,
@@ -53,7 +53,7 @@ export async function applyWorkplanToolEffects(ctx: PostEffectContext): Promise<
       const projected = projectWorkplanStepStatuses({
         epoch,
         workspaceRoot,
-        filesModifiedThisSession: loopCtx.filesModifiedThisSession.keys()
+        filesModifiedThisSession: loopCtx.files.filesModifiedThisSession.keys()
       });
       history.addMessage({
         role: "system",
@@ -90,7 +90,7 @@ export async function advanceSliceFromToolEvidence(ctx: PostEffectContext): Prom
         ledger: loopCtx.evidenceLedger,
         workspaceRoot,
         workplanScope: loopCtx.workplanScope,
-        changedFiles: [...loopCtx.filesModifiedThisSession.keys()],
+        changedFiles: [...loopCtx.files.filesModifiedThisSession.keys()],
         requirements: loopCtx.requirementStore,
         triggerToolName: tc.function.name,
         triggerContent: res.content,

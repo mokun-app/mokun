@@ -49,7 +49,7 @@ describe("final verification that accepts parts it could not run", () => {
       qaGateState: {},
       evidenceLedger: new EvidenceLedger(),
       workplanScope: scope,
-      filesModifiedThisSession: new Map(),
+      files: { filesModifiedThisSession: new Map() },
       plan: { slicePlanState: plan, setSlicePlan: () => undefined },
       steering: {
         openWorkAcceptedNote: "",

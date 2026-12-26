@@ -130,7 +130,7 @@ export function getSlicePlanActive(host: LoopAccessorHost): boolean {
 }
 
 export function getFilesModifiedThisSession(host: LoopAccessorHost): string[] {
-  return [...(host.run.activeLoopCtx?.filesModifiedThisSession.keys() ?? [])];
+  return [...(host.run.activeLoopCtx?.files.filesModifiedThisSession.keys() ?? [])];
 }
 
 export function getQualitySessionDelta(host: LoopAccessorHost): QualitySessionDelta | undefined {
@@ -142,7 +142,7 @@ export function noteSessionFileWriteBaseline(
   relPath: string,
   preWriteContent: string | null
 ): void {
-  host.run.activeLoopCtx?.noteSessionFileWriteBaseline(relPath, preWriteContent);
+  host.run.activeLoopCtx?.files.noteSessionFileWriteBaseline(relPath, preWriteContent);
 }
 
 /** What this run's scans are judged against: the files it created / grew and the tree before it. */

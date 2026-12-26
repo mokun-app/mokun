@@ -142,7 +142,9 @@ function runAutoVerify(
   const { loopCtx, workspaceRoot } = ctx;
   return runHarnessAutoVerification({
     workspaceRoot,
-    changedFiles: presentChangedFiles(workspaceRoot, [...loopCtx.filesModifiedThisSession.keys()]),
+    changedFiles: presentChangedFiles(workspaceRoot, [
+      ...loopCtx.files.filesModifiedThisSession.keys()
+    ]),
     state: loopCtx.qaGateState,
     milestone,
     registryToolNames,
@@ -224,7 +226,7 @@ async function settleAutoVerifyReport(
       workspaceRoot,
       workplanScope: loopCtx.workplanScope,
       changedFiles: presentChangedFiles(workspaceRoot, [
-        ...loopCtx.filesModifiedThisSession.keys()
+        ...loopCtx.files.filesModifiedThisSession.keys()
       ]),
       requirements: loopCtx.requirementStore,
       results: report.results,

@@ -43,7 +43,7 @@ describe("applyNestedInstructionAdmits", () => {
       history: { addSystemNoticeOnce }
     } as unknown as PostEffectContext);
     expect(addSystemNoticeOnce).not.toHaveBeenCalled();
-    expect(loopCtx.admittedNestedInstructionRelPaths.size).toBe(0);
+    expect(loopCtx.files.admittedNestedInstructionRelPaths.size).toBe(0);
   });
 
   it("admits nearest nested AGENTS.md on workspace_read as a history notice", async () => {
@@ -68,7 +68,9 @@ describe("applyNestedInstructionAdmits", () => {
     expect(notices[0]).toContain("Use the web design tokens.");
     expect(notices[0]).toContain("packages/web/AGENTS.md");
     expect(notices[0]).not.toMatch(/^\[TOOL CONTEXT\]/);
-    expect(loopCtx.admittedNestedInstructionRelPaths.has("packages/web/AGENTS.md")).toBe(true);
+    expect(loopCtx.files.admittedNestedInstructionRelPaths.has("packages/web/AGENTS.md")).toBe(
+      true
+    );
 
     applyNestedInstructionAdmits({
       workspaceRoot,

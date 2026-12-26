@@ -46,7 +46,9 @@ import { bootstrapLoopTurnContext, type LoopTurnBootstrapOptions } from "./loop-
 export type { ArmRecoveryOutcome, ArmRecoveryResult } from "./loop-turn-recovery-arm.js";
 
 /** Mutable per-run state shared across turns inside `runLoop`. */
-export class LoopTurnContext extends LoopTurnFileLedger {
+export class LoopTurnContext {
+  /** What this run read and wrote (`loop-turn-file-ledger.ts`). */
+  readonly files = new LoopTurnFileLedger();
   readonly userMessage: string;
   readonly responseMode: "chat" | "code";
   /** Workspace root of this submit (sync tier derivation reads the dependency delta from it). */
@@ -78,7 +80,6 @@ export class LoopTurnContext extends LoopTurnFileLedger {
   private _runGoalOverrideCount = 0;
 
   constructor(facts: Partial<LoopSubmitFacts> = {}) {
-    super();
     this.userMessage = facts.userMessage ?? "";
     this.responseMode = facts.responseMode ?? "code";
     this.workspaceRootForTier = facts.workspaceRootForTier ?? "";
@@ -219,9 +220,9 @@ export class LoopTurnContext extends LoopTurnFileLedger {
 
   qualitySessionDelta(): QualitySessionDelta {
     return buildQualitySessionDelta({
-      createdPaths: this.sessionCreatedPaths,
-      modifiedPaths: this.filesModifiedThisSession.keys(),
-      baselineLineCountByPath: this.sessionFileLineCounts(),
+      createdPaths: this.files.sessionCreatedPaths,
+      modifiedPaths: this.files.filesModifiedThisSession.keys(),
+      baselineLineCountByPath: this.files.sessionFileLineCounts(),
       qualityPassRequested: this.taskHarness.qualityPassRequested
     });
   }
@@ -273,8 +274,8 @@ export class LoopTurnContext extends LoopTurnFileLedger {
 
     const established = new Set([
       ...this.explore.localizedPaths,
-      ...this.filesReadThisSession,
-      ...this.filesModifiedThisSession.keys()
+      ...this.files.filesReadThisSession,
+      ...this.files.filesModifiedThisSession.keys()
     ]);
     this.explore.setLocalizedPaths([...established]);
   }
@@ -298,8 +299,8 @@ export class LoopTurnContext extends LoopTurnFileLedger {
     const { plan, scaffold } = this;
     return {
       responseMode: this.responseMode,
-      filesModifiedThisSession: this.filesModifiedThisSession,
-      sessionFileLineBaseline: this.sessionFileLineBaseline,
+      filesModifiedThisSession: this.files.filesModifiedThisSession,
+      sessionFileLineBaseline: this.files.sessionFileLineBaseline,
       get greenfieldMode() {
         return scaffold.greenfieldMode;
       },

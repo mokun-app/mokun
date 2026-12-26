@@ -158,7 +158,7 @@ describe("a slice whose tests cannot run here", () => {
       loopCtx: {
         evidenceLedger: ledger,
         workplanScope: scope,
-        filesModifiedThisSession: new Map(),
+        files: { filesModifiedThisSession: new Map() },
         plan: {
           get slicePlanState() {
             return plan;

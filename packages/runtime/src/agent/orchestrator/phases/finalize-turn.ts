@@ -291,7 +291,7 @@ function settleClientAnswerCommit(
     deliveryText ??
     resolveFinalDeliverText(
       answer.text,
-      loopCtx.filesModifiedThisSession.keys(),
+      loopCtx.files.filesModifiedThisSession.keys(),
       host.responseMode
     );
   const awaiting = loopCtx.output.answerAwaitingClientCommit;

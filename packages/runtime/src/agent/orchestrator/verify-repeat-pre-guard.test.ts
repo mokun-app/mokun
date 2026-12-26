@@ -15,7 +15,7 @@ function fakeLoop(): { ctx: LoopTurnContext; write: () => void } {
   let epoch = 0;
   const ctx = {
     evidenceLedger: new EvidenceLedger(),
-    writeEpoch: () => epoch
+    files: { writeEpoch: () => epoch }
   } as unknown as LoopTurnContext;
   return { ctx, write: () => (epoch += 1) };
 }
@@ -38,7 +38,7 @@ async function ran(ctx: LoopTurnContext, call: ProviderToolCall, content: string
     workspaceRoot: await makeTempDir("mokun-verify-repeat-"),
     subjects: [],
     results: [{ name: call.function.name, content, args: call.function.arguments }],
-    modelCall: { writeEpoch: ctx.writeEpoch() }
+    modelCall: { writeEpoch: ctx.files.writeEpoch() }
   });
 }
 

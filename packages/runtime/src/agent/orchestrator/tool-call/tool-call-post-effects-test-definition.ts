@@ -12,9 +12,9 @@ export async function noteChangedTestDefinition(ctx: PostEffectContext): Promise
   try {
     await noteWrittenTestDefinition({
       workspaceRoot,
-      writtenFiles: [...loopCtx.filesModifiedThisSession.keys()],
+      writtenFiles: [...loopCtx.files.filesModifiedThisSession.keys()],
       preImage: (rel) =>
-        loopCtx.sessionCreatedPaths.has(rel)
+        loopCtx.files.sessionCreatedPaths.has(rel)
           ? null
           : (preRunTree?.currentRunPreImageText?.(path.resolve(workspaceRoot, rel)) ?? undefined),
       ledger: loopCtx.evidenceLedger

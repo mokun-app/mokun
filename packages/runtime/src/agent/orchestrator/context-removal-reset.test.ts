@@ -99,7 +99,7 @@ describe("context removal reaches the guard counters (H1)", () => {
 
     // H1's contract: context removal clears the counter so the next read is not
     // treated as thrash.
-    loopCtx.filesModifiedThisSession.set("src/pipeline.ts", "workspace_replace");
+    loopCtx.files.filesModifiedThisSession.set("src/pipeline.ts", "workspace_replace");
     loopCtx.explore.setTurns(9);
 
     expect(loopCtx.explore.turns).toBe(9);

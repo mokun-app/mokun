@@ -77,7 +77,7 @@ describe("applyQaEvidenceAndShellEffects shell mutation notch (L10)", () => {
     await applyQaEvidenceAndShellEffects(ctx);
 
     expect(notchWorkspaceMutation).toHaveBeenCalledOnce();
-    expect(loopCtx.filesModifiedThisSession.get("src/a.ts")).toBe("shell_exec");
+    expect(loopCtx.files.filesModifiedThisSession.get("src/a.ts")).toBe("shell_exec");
   });
 
   it("books shell-touched files before the batch's verification evidence reads the ledger", async () => {
@@ -341,7 +341,7 @@ describe("applyQaEvidenceAndShellEffects shell mutation notch (L10)", () => {
 
   it("records structured shell failure catalogs in the evidence ledger", async () => {
     const loopCtx = new LoopTurnContext();
-    loopCtx.filesModifiedThisSession.set("src/app.ts", "workspace_replace");
+    loopCtx.files.filesModifiedThisSession.set("src/app.ts", "workspace_replace");
     const ctx = {
       loopCtx,
       workspaceRoot: "/tmp",

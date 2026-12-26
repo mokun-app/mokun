@@ -42,11 +42,11 @@ async function bookShellTouchedPaths(ctx: PostEffectContext): Promise<void> {
     const effects = parseShellEffects(res.content);
     if (!effects) continue;
     for (const touchedPath of effects.touched) {
-      loopCtx.noteFileWrite(touchedPath, tc.function.name);
+      loopCtx.files.noteFileWrite(touchedPath, tc.function.name);
       shellTouchedPaths.push(touchedPath);
     }
     for (const deletedPath of effects.deleted) {
-      loopCtx.noteFileWrite(deletedPath, tc.function.name);
+      loopCtx.files.noteFileWrite(deletedPath, tc.function.name);
       shellTouchedPaths.push(deletedPath);
     }
     if (loopCtx.plan.slicePlanState) {
@@ -76,7 +76,7 @@ async function appendFailingTestCatalog(ctx: PostEffectContext): Promise<void> {
   for (const result of results) {
     const failingTests = result.structuredEvidence?.failingTests;
     if (!failingTests?.length) continue;
-    const subject = [...loopCtx.filesModifiedThisSession.keys()].sort();
+    const subject = [...loopCtx.files.filesModifiedThisSession.keys()].sort();
     loopCtx.evidenceLedger.append({
       checkId: "shell_test_failure_catalog",
       checkVersion: "1",
@@ -151,7 +151,7 @@ export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Pr
   await recordVerificationEvidence({
     ledger: loopCtx.evidenceLedger,
     workspaceRoot,
-    subjects: [...loopCtx.filesModifiedThisSession.keys()],
+    subjects: [...loopCtx.files.filesModifiedThisSession.keys()],
     results: regularCalls.map((tc, index) => {
       const openedFiles = results[index]?.openedFiles;
       return {
@@ -161,7 +161,7 @@ export async function applyQaEvidenceAndShellEffects(ctx: PostEffectContext): Pr
         ...(openedFiles ? { openedFiles } : {})
       };
     }),
-    modelCall: { writeEpoch: loopCtx.writeEpoch() },
+    modelCall: { writeEpoch: loopCtx.files.writeEpoch() },
     ...(ctx.agentId ? { agentId: ctx.agentId } : {}),
     ...(ctx.parentId ? { parentId: ctx.parentId } : {})
   });

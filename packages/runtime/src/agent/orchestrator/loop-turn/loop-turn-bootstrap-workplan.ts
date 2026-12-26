@@ -190,7 +190,7 @@ export async function seedSubmitImplementationPlan(
 
 /** Workplan prompt block — skipped on an empty tree with nothing planned. */
 export function workplanLayerBlock(
-  ctx: Pick<LoopTurnContext, "plan" | "bootstrapRecord" | "filesModifiedThisSession">,
+  ctx: Pick<LoopTurnContext, "plan" | "bootstrapRecord" | "files">,
   cursor: SubmitWorkplanCursor
 ): ProjectLayerBlock | null {
   const { epoch } = cursor;
@@ -208,7 +208,11 @@ export function workplanLayerBlock(
   return {
     id: WORKPLAN_LAYER_BLOCK_ID,
     priority: 1,
-    text: renderWorkplanPrompt(epoch, cursor.workspaceRoot, ctx.filesModifiedThisSession.keys())
+    text: renderWorkplanPrompt(
+      epoch,
+      cursor.workspaceRoot,
+      ctx.files.filesModifiedThisSession.keys()
+    )
   };
 }
 

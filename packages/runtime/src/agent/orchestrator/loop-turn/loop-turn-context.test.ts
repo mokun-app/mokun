@@ -173,7 +173,7 @@ describe("LoopTurnContext response mode", () => {
 
   it("keeps final QA gates off for routine chat artifact writes", () => {
     const ctx = new LoopTurnContext({ responseMode: "chat" });
-    ctx.filesModifiedThisSession.set("artifacts/notes/report.md", "workspace_create");
+    ctx.files.filesModifiedThisSession.set("artifacts/notes/report.md", "workspace_create");
 
     expect(ctx.shouldEnforceFinalQaGate()).toBe(false);
   });
@@ -188,7 +188,7 @@ describe("LoopTurnContext response mode", () => {
 
   it("keeps final QA gates on for code mode writes", () => {
     const ctx = new LoopTurnContext({ responseMode: "code" });
-    ctx.filesModifiedThisSession.set("src/index.ts", "workspace_create");
+    ctx.files.filesModifiedThisSession.set("src/index.ts", "workspace_create");
 
     expect(ctx.shouldEnforceFinalQaGate()).toBe(true);
   });
@@ -360,8 +360,8 @@ describe("LoopTurnContext context-removal reset (H1)", () => {
   it("promotes already-touched paths to localized so the exit lane admits a re-read", () => {
     const ctx = new LoopTurnContext();
     ctx.explore.setLocalizedPaths(["src/known.ts"]);
-    ctx.filesReadThisSession.add("src/read.ts");
-    ctx.filesModifiedThisSession.set("src/written.ts", "workspace_create");
+    ctx.files.filesReadThisSession.add("src/read.ts");
+    ctx.files.filesModifiedThisSession.set("src/written.ts", "workspace_create");
 
     ctx.noteContextRemoved();
 
