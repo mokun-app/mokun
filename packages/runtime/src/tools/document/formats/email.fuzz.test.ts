@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { fuzzParams } from "../../../fuzz-config.js";
 
-import { emlxMessage, htmlToText, parseMail, parseMsg, splitMbox } from "./email.js";
+import { htmlToText, parseMail } from "./email-mime.js";
+import { parseMsg } from "./email-msg.js";
+import { emlxMessage, splitMbox } from "./email.js";
 
 const HEADER_NAMES = ["From", "To", "Cc", "Subject", "Date", "Content-Type", "MIME-Version"];
 const MIME_FRAGMENTS = [
@@ -50,7 +52,7 @@ const message = fc
 
 const rawBytes = fc.uint8Array({ maxLength: 600 }).map((bytes) => Buffer.from(bytes));
 
-/** @provenance contract MAX_ATTACHMENTS_PER_MESSAGE in email.ts */
+/** @provenance contract MAX_ATTACHMENTS_PER_MESSAGE in email-mime.ts */
 const ATTACHMENT_LIMIT = 20;
 /** @provenance contract MAX_MBOX_MESSAGES in email.ts */
 const MBOX_LIMIT = 2_000;

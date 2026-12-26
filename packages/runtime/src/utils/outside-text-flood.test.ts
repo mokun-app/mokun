@@ -16,7 +16,7 @@ import { extractUrlsAndDomains } from "../agent/provenance/tool-result-provenanc
 import { isInertSvgLogo } from "../design/design-svg-logo.js";
 import { sniffFavicon } from "./favicon-image.js";
 import { extractRelevantFilePaths } from "../tools/compaction-rehydration.js";
-import { htmlToText } from "../tools/document/formats/email.js";
+import { htmlToText } from "../tools/document/formats/email-mime.js";
 import { linkedResultsOf } from "../tools/research-search-source.js";
 import { parseWebFetchEngineNotice } from "../tools/web/web-fetch-result.js";
 import { formatHtmlSkeleton } from "../tools/web/web-search-page-fetch.js";
