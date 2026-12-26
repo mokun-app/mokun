@@ -28,76 +28,14 @@ import {
   extractLeakedInbandCalls,
   type MalformedInbandCall
 } from "./inband-extract.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
-
-/**
- * Canonicalize a tool call into a content signature (name + key-sorted args)
- * so that two calls that differ only by id or argument key order collapse to
- * the same string.
- */
-/** Name + canonical (key-sorted) arguments — equal for semantically identical calls. */
-export function toolCallSignature(call: ProviderToolCall): string {
-  const name = call.function.name.trim();
-  const rawArgs = call.function.arguments ?? "";
-  let canonicalArgs = rawArgs.trim();
-  try {
-    canonicalArgs = JSON.stringify(sortKeysDeep(JSON.parse(rawArgs)));
-  } catch (error) {
-    // Non-JSON / unparseable args — fall back to the trimmed raw string.
-    noteSuppressedError("stream-accumulator.toolCallSignature", error, "probe");
-  }
-  return `${name}${canonicalArgs}`;
-}
-
-function sortKeysDeep(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sortKeysDeep);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.keys(value)
-        .sort()
-        .map((key) => [key, sortKeysDeep((value as Record<string, unknown>)[key])])
-    );
-  }
-  return value;
-}
-
-/** Streamed bytes that already form a closed JSON object — no repair involved. */
-function isCompleteJsonObject(raw: string): boolean {
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed);
-  } catch (error) {
-    noteSuppressedError("stream-accumulator.isCompleteJsonObject", error, "probe");
-    return false;
-  }
-}
-
-/**
- * Drop exact-duplicate tool calls within a single assistant turn. Small local
- * models routinely emit the same call twice (different ids, identical
- * name+arguments); executing both is wasteful and, for non-idempotent tools,
- * actively harmful (duplicate artifacts, double shell commands). Calls that
- * share a name but differ in arguments — legitimate parallel work such as
- * reading two files — are preserved. First occurrence wins.
- */
-export function dedupeToolCallsBySignature(calls: ProviderToolCall[]): ProviderToolCall[] {
-  const seen = new Set<string>();
-  const unique: ProviderToolCall[] = [];
-  for (const call of calls) {
-    const signature = toolCallSignature(call);
-    if (seen.has(signature)) continue;
-    seen.add(signature);
-    unique.push(call);
-  }
-  return unique;
-}
-
-/** One streamed `tool_calls` entry: every field may be absent from a given fragment. */
-type ToolCallDelta = {
-  index?: number;
-  id?: string;
-  function?: { name?: string; arguments?: string };
-};
+import { ReasoningBuffer } from "./reasoning-buffer.js";
+import {
+  appendToolCallDelta,
+  openToolCall,
+  type ToolCallDelta,
+  type ToolCallSlot
+} from "./tool-call-assembly.js";
+import { dedupeToolCallsBySignature } from "./tool-call-signature.js";
 
 /**
  * Accumulates streaming deltas from an LLM chat completion into a single
@@ -111,75 +49,35 @@ export class StreamAccumulator {
   /** Accumulated text content from the assistant. */
   content = "";
 
-  // Safety cap only. `reasoning_content` is replayed verbatim to providers that
-  // require it (DeepSeek thinking + tools: "must be fully passed back"), so it
-  // must never be trimmed at a size a real response reaches — `max_tokens`
-  // already bounds one response far below this. Past the cap (a runaway host
-  // ignoring max_tokens) the LAST chars are kept.
-  // @provenance cap
-  private static readonly MAX_REASONING = 4 * 1024 * 1024;
-
-  // Ring-buffer: append chunks, trim from head when over cap, join on read.
-  // Avoids the O(n) slice(-MAX_REASONING) on every chunk once the cap is hit.
-  private _reasoningChunks: string[] = [];
-  private _reasoningSize = 0;
-  /** Chars dropped from the head by the cap — keeps absolute offsets valid. */
-  private _reasoningDropped = 0;
-  // Joined view, extended with only the chunks appended since the last read.
-  private _reasoningJoined: string | null = null;
-  private _reasoningJoinedChunks = 0;
+  private readonly reasoning = new ReasoningBuffer();
 
   get reasoningContent(): string {
-    if (this._reasoningJoined === null) {
-      this._reasoningJoined = this._reasoningChunks.join("");
-    } else if (this._reasoningJoinedChunks < this._reasoningChunks.length) {
-      this._reasoningJoined += this._reasoningChunks.slice(this._reasoningJoinedChunks).join("");
-    }
-    this._reasoningJoinedChunks = this._reasoningChunks.length;
-    return this._reasoningJoined;
-  }
-
-  /** Swap the whole reasoning body (reset / post-stream extraction). */
-  private replaceReasoning(text: string): void {
-    this._reasoningChunks = text ? [text] : [];
-    this._reasoningSize = text.length;
-    this._reasoningDropped = 0;
-    this._reasoningJoined = null;
-    this._reasoningJoinedChunks = 0;
+    return this.reasoning.content;
   }
 
   /** Byte size of accumulated reasoning — O(1), no join. */
   get reasoningSize(): number {
-    return this._reasoningSize;
+    return this.reasoning.size;
   }
 
   /** Chars ever appended this turn, including any the cap dropped — O(1). */
   get reasoningAppendedChars(): number {
-    return this._reasoningDropped + this._reasoningSize;
+    return this.reasoning.appendedChars;
   }
 
   /**
    * Reasoning appended at or after absolute offset `from` (see
-   * {@link reasoningAppendedChars}). Walks chunks from the tail, so the cost is
-   * O(new text), not O(total). Text the cap already dropped is gone.
+   * {@link reasoningAppendedChars}). Text the cap already dropped is gone.
    */
   reasoningSince(from: number): string {
-    let start = this.reasoningAppendedChars;
-    if (from >= start) return "";
-    let index = this._reasoningChunks.length;
-    while (index > 0 && start > from) {
-      index -= 1;
-      start -= this._reasoningChunks[index]!.length;
-    }
-    const text = this._reasoningChunks.slice(index).join("");
-    return start < from ? text.slice(from - start) : text;
+    return this.reasoning.since(from);
   }
 
   /** Accumulated tool calls, in the order they were opened. */
   toolCalls: ProviderToolCall[] = [];
 
   /** The call each provider tool index currently feeds (see {@link appendToolCallDelta}). */
-  private readonly toolSlots = new Map<number, { call: ProviderToolCall; syntheticId: boolean }>();
+  private readonly toolSlots = new Map<number, ToolCallSlot>();
 
   /**
    * Tool catalog for schema-driven dialect parsing (GLM / XML carry values
@@ -251,83 +149,20 @@ export class StreamAccumulator {
     // Accumulate reasoning — aliases folded to the canonical channel.
     const reasoning = extractReasoningText(delta);
     if (typeof reasoning === "string" && reasoning) {
-      this._reasoningChunks.push(reasoning);
-      this._reasoningSize += reasoning.length;
-      // Trim oldest chunks until we're back under the cap.
-      while (
-        this._reasoningSize > StreamAccumulator.MAX_REASONING &&
-        this._reasoningChunks.length > 0
-      ) {
-        const dropped = this._reasoningChunks.shift()!.length;
-        this._reasoningSize -= dropped;
-        this._reasoningDropped += dropped;
-        if (this._reasoningJoined !== null && this._reasoningJoinedChunks > 0) {
-          // Keep the joined view incremental past the cap: drop the head chunk
-          // from it instead of re-joining the whole buffer on the next read.
-          this._reasoningJoined = this._reasoningJoined.slice(dropped);
-          this._reasoningJoinedChunks -= 1;
-        } else {
-          this._reasoningJoined = null;
-          this._reasoningJoinedChunks = 0;
-        }
-      }
+      this.reasoning.append(reasoning);
     }
 
     const rawToolCalls: unknown = (delta as { tool_calls?: unknown }).tool_calls;
     if (!Array.isArray(rawToolCalls)) return;
     for (const deltaToolCall of rawToolCalls as ToolCallDelta[]) {
-      this.appendToolCallDelta(deltaToolCall);
-    }
-  }
-
-  /**
-   * Merge one `tool_calls` delta. The provider's `index` names a call only
-   * while it keeps one id: it is mapped to the call it opened (never used as a
-   * position in `toolCalls`), and a different non-empty id arriving for an
-   * occupied index starts a new call. That covers providers whose first
-   * index is not 0 and providers that send every parallel call with index 0.
-   */
-  private appendToolCallDelta(deltaToolCall: ToolCallDelta): void {
-    const providerIndex = deltaToolCall.index ?? this.toolCalls.length;
-    const slot = deltaToolCall.index === undefined ? undefined : this.toolSlots.get(providerIndex);
-    const deltaId = deltaToolCall.id || undefined;
-    const startsNewCall =
-      slot === undefined ||
-      (deltaId !== undefined && !slot.syntheticId && deltaId !== slot.call.id);
-    if (startsNewCall) {
-      const call: ProviderToolCall = {
-        id:
-          deltaId ??
-          `call_${providerIndex}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
-        type: "function",
-        function: {
-          name: deltaToolCall.function?.name ?? "",
-          arguments: deltaToolCall.function?.arguments ?? ""
-        }
-      };
-      this.toolCalls.push(call);
-      if (deltaToolCall.index !== undefined) {
-        this.toolSlots.set(providerIndex, { call, syntheticId: deltaId === undefined });
-      }
-      return;
-    }
-    const existing = slot.call;
-    // Only update name if provided (first chunk typically carries it).
-    if (deltaToolCall.function?.name) existing.function.name = deltaToolCall.function.name;
-    // Only concatenate arguments if this chunk actually carries a fragment.
-    if (typeof deltaToolCall.function?.arguments === "string") {
-      existing.function.arguments += deltaToolCall.function.arguments;
-    }
-    if (deltaId) {
-      existing.id = deltaId;
-      slot.syntheticId = false;
+      appendToolCallDelta(this.toolCalls, this.toolSlots, deltaToolCall);
     }
   }
 
   /** Reset all accumulated state for reuse in a new turn. */
   reset(): void {
     this.content = "";
-    this.replaceReasoning("");
+    this.reasoning.replace("");
     this.toolCalls = [];
     this.toolSlots.clear();
     this.bookedMalformed.clear();
@@ -364,12 +199,12 @@ export class StreamAccumulator {
     if (!reasoning) return [];
     const fromReasoning = extractInbandCalls(reasoning, dialect, this.inbandTools);
     if (fromReasoning.calls.length > 0) {
-      this.replaceReasoning(fromReasoning.cleaned);
+      this.reasoning.replace(fromReasoning.cleaned);
       return fromReasoning.calls;
     }
     // A broken block in reasoning is the attempt only when nothing was said.
     if (fromReasoning.malformed.length > 0 && !this.content.trim()) {
-      this.replaceReasoning(fromReasoning.cleaned);
+      this.reasoning.replace(fromReasoning.cleaned);
       return this.admitMalformedInbandCalls(fromReasoning.malformed);
     }
     return [];
@@ -452,17 +287,17 @@ export class StreamAccumulator {
     if (reasoningContent && extracted.length === 0) {
       const leakedInReasoning = extractLeakedInbandCalls(reasoningContent, this.inbandTools);
       if (leakedInReasoning.calls.length > 0) {
-        this.replaceReasoning(leakedInReasoning.cleaned);
+        this.reasoning.replace(leakedInReasoning.cleaned);
         return leakedInReasoning.calls;
       }
       if (leakedInReasoning.malformed.length > 0 && !this.content.trim()) {
-        this.replaceReasoning(leakedInReasoning.cleaned);
+        this.reasoning.replace(leakedInReasoning.cleaned);
         return this.admitMalformedInbandCalls(leakedInReasoning.malformed);
       }
       const inReasoning = extractXmlFunctionCalls(reasoningContent, "orphan");
       if (inReasoning.calls.length > 0) {
         extracted.push(...inReasoning.calls);
-        this.replaceReasoning("");
+        this.reasoning.replace("");
       }
     }
 
@@ -484,7 +319,7 @@ export class StreamAccumulator {
       const reasoning = maskQuotedMarkup(this.reasoningContent);
       const fromReasoning = extractReactTextToolCallsFromText(reasoning.text);
       if (fromReasoning.calls.length > 0) {
-        this.replaceReasoning("");
+        this.reasoning.replace("");
         return fromReasoning.calls.map(reasoning.restoreCall);
       }
     }
@@ -515,27 +350,10 @@ export class StreamAccumulator {
     });
   }
 
-  /**
-   * The call the output limit or a server runaway guard left open, if any.
-   *
-   * Servers stream a call's arguments as a growing prefix and close the JSON
-   * object only when the call ends — Splash cut a `create_document`
-   * after `{"title":…,"theme":{…}`: no `blocks`, no closing brace. Under a
-   * length cut the last streamed call is therefore open exactly when its
-   * arguments are not yet a complete JSON object, and an in-band call is open
-   * when its block never terminated. A last call that closed before the cut is
-   * complete. Repair is never consulted: closing a cut call's brackets is what
-   * would run it with narrowed input.
-   */
+  /** The call the output limit or a server runaway guard left open, if any. */
   cutToolCall(): ProviderToolCall | undefined {
     if (!this.isTruncated && this.serverRunaway === undefined) return undefined;
-    const unterminated = this.toolCalls.find((tc) => this.unterminatedInbandIds.has(tc.id));
-    if (unterminated) return unterminated;
-    const last = this.toolCalls.findLast(
-      (tc) => tc.function.name.trim().length > 0 || tc.function.arguments.trim().length > 0
-    );
-    if (!last || this.bookedMalformed.has(last.id)) return undefined;
-    return isCompleteJsonObject(last.function.arguments) ? undefined : last;
+    return openToolCall(this.toolCalls, this.unterminatedInbandIds, this.bookedMalformed);
   }
 
   /**

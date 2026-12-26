@@ -5,11 +5,11 @@ import { fuzzParams } from "../../fuzz-config.js";
 
 import {
   parseJsonLenient,
-  prepareJsonDocumentWrite,
   repairJsonLikeToolString,
   repairJsonText,
   type ParseJsonLenientOptions
 } from "./json-repair.js";
+import { prepareJsonDocumentWrite } from "./json-document.js";
 
 const container = fc.oneof(
   fc.array(fc.jsonValue({ maxDepth: 3 }), { maxLength: 6 }),

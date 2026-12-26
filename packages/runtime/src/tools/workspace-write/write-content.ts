@@ -1,5 +1,5 @@
 import { stat } from "node:fs/promises";
-import { classifyJson, prepareJsonDocumentWrite } from "../../agent/dialect/json-repair.js";
+import { classifyJson, prepareJsonDocumentWrite } from "../../agent/dialect/json-document.js";
 
 const JSON_FILE_RE = /\.json$/i;
 
