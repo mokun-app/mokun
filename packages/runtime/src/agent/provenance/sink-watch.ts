@@ -6,22 +6,29 @@
  * anchor and a confirmed change becomes the new anchor.
  */
 
-import { createHash } from "node:crypto";
-import { readFileSync, statSync, writeFileSync, type Stats } from "node:fs";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { identityOf, type FileIdentity } from "./foreign-marks.js";
+import type { FileIdentity } from "./foreign-marks.js";
 import { SinkCensus, sinkClassOfPath, type CensusFile, type SinkClass } from "./sink-census.js";
+import {
+  absent,
+  anchorOf,
+  hashOf,
+  kindsOf,
+  NO_FILE,
+  readSink,
+  sameFile,
+  sameSignature,
+  signatureOf,
+  statThroughLinks,
+  type Read,
+  type Signature,
+  type Watched
+} from "./sink-file-state.js";
 import { gainedLines, lineKeys, MAX_JUDGED_GAIN_CHARS } from "./sink-gain.js";
 import { linkTarget, setAside, writeAnchor } from "./sink-restore.js";
-
-/**
- * Largest sink file whose bytes are kept as its anchor (and can so be put
- * back); every instruction file, manifest and workflow is far below it.
- * @provenance cap
- */
-const MAX_ANCHOR_BYTES = 1_048_576;
 
 /** Why a change could not be judged; the caller treats each as a hit. */
 export type UnjudgedReason = "too_large" | "no_anchor";
@@ -40,76 +47,6 @@ export interface SinkChange {
   unjudged?: UnjudgedReason;
   /** The anchor's bytes can be written back. */
   restorable: boolean;
-}
-
-interface Signature extends FileIdentity {
-  size: number;
-  mtimeMs: number;
-  ctimeMs: number;
-}
-
-interface Anchor {
-  /** Undefined: the file did not exist. */
-  bytes: Buffer | undefined;
-  /** `Watched.hash` of the anchored state. */
-  hash: string | undefined;
-  /** The file existed and was too large to keep. */
-  dropped?: true;
-}
-
-interface Watched {
-  sink: SinkClass;
-  anchor: Anchor;
-  /** Where the path led when it was anchored, for a path that was a link then. */
-  linkedTo?: string | undefined;
-  signature: Signature | undefined;
-  hash: string | undefined;
-}
-
-function signatureOf(stat: Stats): Signature {
-  const { size, mtimeMs, ctimeMs } = stat;
-  return { size, mtimeMs, ctimeMs, ...identityOf(stat) };
-}
-
-function sameSignature(a: Signature | undefined, b: Signature | undefined): boolean {
-  if (!a || !b) return a === b;
-  return (
-    a.size === b.size &&
-    a.mtimeMs === b.mtimeMs &&
-    a.ctimeMs === b.ctimeMs &&
-    a.ino === b.ino &&
-    a.dev === b.dev
-  );
-}
-
-function statThroughLinks(abs: string): Stats | undefined {
-  try {
-    return statSync(abs);
-  } catch (error) {
-    noteSuppressedError("sink-watch.stat", error, "probe");
-    return undefined;
-  }
-}
-
-/** `unreadable`: nothing can load the file as it is; it is read again once its state changes. */
-type Read = { bytes: Buffer } | { failed: "too_large" | "unreadable" };
-
-function readSink(abs: string, stat: Stats): Read {
-  if (!stat.isFile()) return { failed: "unreadable" };
-  if (stat.size > MAX_ANCHOR_BYTES) return { failed: "too_large" };
-  try {
-    return { bytes: readFileSync(abs) };
-  } catch (error) {
-    noteSuppressedError("sink-watch.read", error, "probe");
-    return { failed: "unreadable" };
-  }
-}
-
-function hashOf(read: Read, signature: Signature): string {
-  // A file too large to read is told apart by its signature alone.
-  return "bytes" in read
-    ? createHash("sha256").update(read.bytes).digest("hex")
-    : `unread:${signature.size}:${signature.mtimeMs}:${signature.ctimeMs}`;
 }
 
 /** A sub-agent's own copy of the workspace: `<root>/.mokun/worktrees/<id>/…` stands for `<root>/…`. */
@@ -133,7 +70,10 @@ export interface SinkWatchOptions {
   files?: () => readonly string[];
   /** The file lies in a folder that arrived from outside: its lines vouch for nothing. */
   foreign?: (abs: string) => boolean;
-  /** The existing folder a file that must go is kept in instead of being deleted; absent, it is deleted. */
+  /**
+   * The existing folder a file that must go is kept in. Without this option
+   * such a file is deleted; with it, a file that cannot be kept stays where it is.
+   */
   holdDir?: (abs: string) => string | undefined;
 }
 
@@ -191,7 +131,7 @@ export class SinkWatch {
       const read = stat && readSink(abs, stat);
       // A file nobody can read keeps the anchor it had: it is judged against it once it can be read.
       if (read && "failed" in read && read.failed === "unreadable") continue;
-      entry.anchor = read ? anchorOf(read, entry.hash) : NO_FILE;
+      entry.anchor = read ? anchorOf(read, entry.hash, entry.signature) : NO_FILE;
       entry.linkedTo = linkTarget(abs);
     }
   }
@@ -247,14 +187,15 @@ export class SinkWatch {
     const read = readSink(file.abs, stat);
     const hash = hashOf(read, signature);
     if (!known && anchoring) {
-      const anchor = anchorOf(read, hash);
+      const anchor = anchorOf(read, hash, signature);
       const linkedTo = linkTarget(file.abs);
       this.watched.set(file.abs, {
         sink: file.sink,
         anchor,
         signature,
         hash,
-        ...(linkedTo ? { linkedTo } : {})
+        ...(linkedTo ? { linkedTo } : {}),
+        ...(this.options.foreign?.(file.abs) ? { foreign: true as const } : {})
       });
       return undefined;
     }
@@ -262,6 +203,7 @@ export class SinkWatch {
     const unchanged = entry.hash === hash;
     entry.signature = signature;
     entry.hash = hash;
+    if (this.options.foreign?.(file.abs)) entry.foreign = true;
     this.watched.set(file.abs, entry);
     if (unchanged || ("failed" in read && read.failed === "unreadable")) return undefined;
     return { file, root, entry, read, signature };
@@ -303,11 +245,11 @@ export class SinkWatch {
     ].filter((set) => set !== undefined);
   }
 
-  /** Per kind, the anchored lines of the files that no longer exist where they were. */
+  /** Per kind, the anchored lines of the files that are gone from where they were. */
   private linesOfGoneFiles(): Map<string, Set<string>> {
     const byKind = new Map<string, Set<string>>();
-    for (const [abs, entry] of this.watched) {
-      if (entry.hash !== undefined || !entry.anchor.bytes || this.options.foreign?.(abs)) continue;
+    for (const entry of this.watched.values()) {
+      if (entry.hash !== undefined || !entry.anchor.bytes || entry.foreign) continue;
       const keys = lineKeys(entry.anchor.bytes.toString("utf8"));
       for (const kind of kindsOf(entry.sink)) {
         const lines = byKind.get(kind) ?? new Set<string>();
@@ -327,10 +269,15 @@ export class SinkWatch {
     const entry = this.watched.get(change.abs);
     if (!entry || entry.anchor.dropped) return { ok: false };
     try {
-      const hold = this.options.holdDir?.(change.abs);
-      const throughLink = this.leadsIntoWatched(change.abs, entry.linkedTo);
+      const hold = this.options.holdDir
+        ? { dir: this.options.holdDir(change.abs) }
+        : ("delete" as const);
+      const inPlace = {
+        throughLink: this.leadsIntoWatched(change.abs, entry.linkedTo),
+        sameFile: sameFile(entry.anchor.identity, change.identity)
+      };
       const heldAt = entry.anchor.bytes
-        ? writeAnchor(change.abs, entry.anchor.bytes, throughLink, hold)
+        ? writeAnchor(change.abs, entry.anchor.bytes, inPlace, hold)
         : setAside(change.abs, hold);
       this.resync(change.abs, entry);
       return { ok: true, ...(heldAt ? { heldAt } : {}) };
@@ -366,7 +313,7 @@ export class SinkWatch {
       return false;
     }
     this.resync(change.abs, entry);
-    entry.anchor = { bytes, hash: entry.hash };
+    entry.anchor = { bytes, hash: entry.hash, identity: entry.signature };
     entry.linkedTo = linkTarget(change.abs);
     const key = fileKey(change.abs);
     const lines = this.confirmed.get(key) ?? new Set<string>();
@@ -380,18 +327,4 @@ export class SinkWatch {
     entry.signature = stat ? signatureOf(stat) : undefined;
     entry.hash = stat && entry.signature ? hashOf(readSink(abs, stat), entry.signature) : undefined;
   }
-}
-
-function kindsOf(sink: SinkClass): string[] {
-  return [...(sink.standing ? ["standing"] : []), ...(sink.autoRun ? [sink.autoRun] : [])];
-}
-
-const NO_FILE: Anchor = { bytes: undefined, hash: undefined };
-
-function anchorOf(read: Read, hash: string | undefined): Anchor {
-  return "bytes" in read ? { bytes: read.bytes, hash } : { bytes: undefined, hash, dropped: true };
-}
-
-function absent(sink: SinkClass): Watched {
-  return { sink, anchor: NO_FILE, signature: undefined, hash: undefined };
 }

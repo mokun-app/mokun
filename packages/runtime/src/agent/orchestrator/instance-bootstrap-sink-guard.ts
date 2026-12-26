@@ -5,6 +5,8 @@
 
 import path from "node:path";
 
+import { ensureProjectStateDir } from "../../project-state/project-state-dir.js";
+
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { openHarnessOwnedDirSync } from "../../utils/harness-fs.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
@@ -42,9 +44,15 @@ function insideWorkspace(root: string, abs: string): string | undefined {
     : undefined;
 }
 
-function heldDirOf(root: string): string | undefined {
+/**
+ * The folder a file taken out of a sink is kept in: beside Mokun's other
+ * project files for a file of the workspace, in the project's state folder
+ * for one outside it.
+ */
+function heldDirOf(root: string, abs: string): string | undefined {
   try {
-    return openHarnessOwnedDirSync(root, HELD_DIR);
+    if (insideWorkspace(root, abs)) return openHarnessOwnedDirSync(root, HELD_DIR);
+    return openHarnessOwnedDirSync(ensureProjectStateDir(root), "held");
   } catch (error) {
     noteSuppressedError("instance-bootstrap-sink-guard.heldDirOf", error, "best-effort");
     return undefined;
@@ -109,8 +117,7 @@ export function createSinkGuard(
     {
       files: () => standing().files,
       foreign: (abs) => ledger.foreignMarks.arrivedFolderOf(abs) !== undefined,
-      // Inside the workspace, beside Mokun's other project files; a file outside it is deleted.
-      holdDir: (abs) => (insideWorkspace(root, abs) ? heldDirOf(root) : undefined)
+      holdDir: (abs) => heldDirOf(root, abs)
     }
   );
   const checkpoint = config.subAgentWorktreeMerge;

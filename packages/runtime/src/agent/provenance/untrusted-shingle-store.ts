@@ -5,7 +5,7 @@
 
 import { commandWindowHashes, holdsAnyShingle, shingleOverlap } from "./tool-result-provenance.js";
 import type { ReuseAllowances } from "./reuse-allowances.js";
-import type { ResultOrigin } from "./ledger-support.js";
+import { BoundedSet, type ResultOrigin } from "./ledger-support.js";
 import type { LedgerScope } from "./untrusted-content-ledger.js";
 
 /**
@@ -20,9 +20,9 @@ import type { LedgerScope } from "./untrusted-content-ledger.js";
  * @provenance measured
  */
 const MAX_LEDGER_SHINGLES = 131_072;
-/** Command windows kept per chat: the windows around some 380 command words. */
+/** Dense windows kept per chat (`commandWindowHashes`): the short lines of about a dozen pages of code and lists. */
 // @provenance cap
-const MAX_COMMAND_WINDOWS = 65_536;
+const MAX_COMMAND_WINDOWS = 131_072;
 export class UntrustedShingleStore {
   /** Shingle hashes of each untrusted result, oldest first. */
   private readonly shingleResults: Uint32Array[] = [];
@@ -35,18 +35,13 @@ export class UntrustedShingleStore {
   private readonly unapprovedShingleIndex = new Map<string, Uint32Array>();
 
   /** Every window around the command words of the results (`commandWindowHashes`), oldest dropped first. */
-  private readonly commandWindows = new Set<number>();
+  private readonly commandWindows = new BoundedSet<number>(MAX_COMMAND_WINDOWS);
 
   constructor(private readonly reuse: ReuseAllowances) {}
 
   /** A command in a result is found again as a short line, wherever it stood there. */
   noteCommands(content: string): void {
-    for (const hash of commandWindowHashes(content)) {
-      this.commandWindows.add(hash);
-      if (this.commandWindows.size > MAX_COMMAND_WINDOWS) {
-        this.commandWindows.delete(this.commandWindows.values().next().value!);
-      }
-    }
+    for (const hash of commandWindowHashes(content)) this.commandWindows.add(hash);
   }
 
   /** Whether one window of `text` stands in a stored result as it is (`holdsAnyShingle`). */

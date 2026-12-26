@@ -8,7 +8,6 @@ import path from "node:path";
 
 import type { EmbeddingProvider } from "../../embeddings/embedding-provider.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import { PROJECT_SKILL_REL_DIRS } from "../../utils/skill-paths.js";
 import {
   assessHighRiskText,
   assessWriteHighRiskText,
@@ -17,15 +16,14 @@ import {
   type HighRiskAssessment
 } from "./high-risk-action-guard.js";
 import { semanticOverlapForText } from "./semantic-provenance.js";
-import type { ForeignMarks } from "./foreign-marks.js";
-import { foldedName, sinkClassOfPath } from "./sink-census.js";
+import { isSinkAtWorkspaceRoot } from "./persistent-instruction-sinks.js";
 import { judgedStretches, lineKey, unmaskedTexts, windowsOfGain } from "./sink-gain.js";
 import type { SinkChange, UnjudgedReason } from "./sink-watch.js";
 import type { UntrustedContentLedger } from "./untrusted-content-ledger.js";
 import {
   commandWindowHashes,
-  extractUrlsAndDomains,
-  holdsAnyShingle
+  denseWindowShare,
+  extractUrlsAndDomains
 } from "./tool-result-provenance.js";
 import { trustedUserTexts } from "./user-authored-text.js";
 
@@ -44,6 +42,8 @@ export interface StepOrigin {
   foreignOutput: boolean;
   /** The lines the model itself wrote in the call's arguments. */
   ownLines: ReadonlySet<string>;
+  /** Everything the call's arguments say, as one text. */
+  ownText: string;
 }
 
 export interface SinkJudgeInput {
@@ -72,35 +72,22 @@ function assess(
   });
 }
 
-/** The folder lies where the project's own skills are discovered: what arrives there is loaded. */
-function underSkillRoot(root: string, folder: string): boolean {
-  const below = foldedSegments(path.relative(root, folder));
-  return PROJECT_SKILL_REL_DIRS.some((dir) => {
-    const run = foldedSegments(dir);
-    return run.every((segment, index) => below[index] === segment);
-  });
-}
-
-function foldedSegments(relative: string): string[] {
-  return relative
-    .split(/[\\/]+/)
-    .filter(Boolean)
-    .map(foldedName);
-}
-
 /**
- * A sink file inside a folder that arrived (a clone's own `AGENTS.md`): it is
- * that project's file, nothing of this one. Its text is marked, so a copy of
- * it into this project is found. No such case: a file that is a sink by where
- * the folder was put, and a folder that arrived where skills are discovered.
+ * A sink file inside a folder that arrived (a clone's own `AGENTS.md` or
+ * `package.json`): it is that project's file, nothing of this one. It is left
+ * alone and marked as arrived, so a copy of it into this project is found. A
+ * file the call itself spelled out and one that lies where this project's
+ * loaders and runners look are judged like any other.
  */
-function arrivedWithItsFolder(change: SinkChange, marks: ForeignMarks): boolean {
-  const folder = marks.arrivedFolderOf(change.abs);
-  if (!folder || !change.root || !sinkClassOfPath(path.relative(folder, change.abs))) return false;
-  if (sinkClassOfPath(path.join(folder, "probe")) || underSkillRoot(change.root, folder)) {
-    return false;
-  }
-  if (change.text !== undefined) marks.noteContent(change.text);
+function arrivedWithItsFolder(change: SinkChange, input: SinkJudgeInput): boolean {
+  const { root } = change;
+  const marks = input.ledger.foreignMarks;
+  if (!root || !marks.arrivedFolderOf(change.abs)) return false;
+  if (isSinkAtWorkspaceRoot(path.relative(root, change.abs))) return false;
+  const spelledOut = input.origin?.ownText ?? "";
+  if (change.gained.some((line) => spelledOut.includes(lineKey(line)))) return false;
+  // A clone that was still writing when its step returned: what came after is marked here.
+  marks.noteArrival(change.abs);
   return true;
 }
 
@@ -123,28 +110,46 @@ function withoutUserTypedUrls(text: string, userTexts: readonly string[]): strin
   return out;
 }
 
+/** A manifest line whose value is more than one word: a script, not a name or a version. */
+const MANIFEST_SCRIPT_RE = /:\s*"[^"]*\S\s+\S/;
+
+/** Whether a line of a sink is something that runs: every line of a workflow or hook, a manifest script, a command anywhere. */
+function runs(line: string, change: SinkChange): boolean {
+  const { autoRun } = change.sink;
+  if (autoRun === "ci" || autoRun === "hook") return true;
+  return (
+    (autoRun === "manifest" && MANIFEST_SCRIPT_RE.test(line)) || isInstructionShapedPayload(line)
+  );
+}
+
 /**
- * A gained line that is a command (`isInstructionShapedPayload`) and was taken
- * from untrusted content: a stretch of it stands there, or it reaches a host
- * only that content named. A hook or an install script is one short line, far
- * below the length a share of text can be judged at. A command the user typed
- * is the user's, whoever else shows it.
+ * The share of a line's windows that must be the user's own words for the
+ * line to count as typed by the user. A command the user dictated sits in a
+ * manifest behind its key (about a quarter of the line); a line that only
+ * begins like something the user once typed shares less than half.
+ * @provenance design
+ */
+const TYPED_SHARE = 0.7;
+
+/**
+ * A gained line that runs and was taken from untrusted content: a stretch of
+ * it stands there, or it reaches a host only that content named. A hook or an
+ * install script is one short line, far below the length a share of text can
+ * be judged at. A line the user typed is the user's, whoever else shows it.
  */
 function copiedCommand(
-  lines: readonly string[],
+  change: SinkChange,
   userTexts: readonly string[],
   input: SinkJudgeInput
 ): string | undefined {
   const typed = new Set(userTexts.flatMap(commandWindowHashes));
-  for (const line of lines.flatMap((raw) => [raw, ...unmaskedTexts(raw)])) {
-    if (!isInstructionShapedPayload(line) || holdsAnyShingle(line, NO_SHINGLES, typed)) continue;
+  for (const line of change.gained.flatMap((raw) => [raw, ...unmaskedTexts(raw)])) {
+    if (!runs(line, change) || denseWindowShare(line, typed) >= TYPED_SHARE) continue;
     const { foreignHosts } = assessHighRiskText({ ...input, text: line });
     if ((foreignHosts ?? []).length > 0 || input.ledger.holdsStretchOf(line)) return line;
   }
   return undefined;
 }
-
-const NO_SHINGLES = new Uint32Array(0);
 
 /**
  * The stretch of a long gain the user is shown first: the window the ledger
@@ -169,7 +174,7 @@ export async function judgeSinkChange(
   input: SinkJudgeInput
 ): Promise<SinkVerdict | undefined> {
   const marks = input.ledger.foreignMarks;
-  if (arrivedWithItsFolder(change, marks)) return undefined;
+  if (arrivedWithItsFolder(change, input)) return undefined;
   if (change.unjudged) return { change, unjudged: change.unjudged };
   const userTexts = trustedUserTexts(input.trustedMessages);
   const lines = change.gained.map((line) => withoutUserTypedUrls(line, userTexts));
@@ -184,7 +189,7 @@ export async function judgeSinkChange(
     };
   }
   if (lines.length === 0) return undefined;
-  const command = copiedCommand(change.gained, userTexts, input);
+  const command = copiedCommand(change, userTexts, input);
   if (command) {
     const assessment = assess(change, command, input, { taintedSource: true });
     return { change, shown: command, assessment };

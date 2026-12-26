@@ -213,23 +213,65 @@ const COMMAND_REACH = 96;
 const MAX_COMMAND_WORDS = 256;
 
 /**
- * The hash of every window around the command words of `text`, at every
- * offset. The strided shingles of a result hold a line of 24 to 34 units only
- * when it happens to start on the stride; these hold it wherever it stands.
+ * Longest line of untrusted text hashed at every offset: a line of a code
+ * block, a list or a config file, not a paragraph.
+ * @provenance design
+ */
+const DENSE_LINE_UNITS = 160;
+
+/**
+ * Windows of short lines hashed per result: about 20 ms, and a quarter of what
+ * a chat keeps (`untrusted-shingle-store.ts`). Past it only the stretches
+ * around command words are hashed densely.
+ * @provenance cap
+ */
+const MAX_DENSE_LINE_WINDOWS = 32_768;
+
+function everyWindow(units: string, into: number[]): void {
+  for (let i = 0; i + SHINGLE_WINDOW <= units.length; i += 1) {
+    into.push(hashShingle(units.slice(i, i + SHINGLE_WINDOW)));
+  }
+}
+
+/**
+ * The hash of every window of the short lines of `text` and of the stretch
+ * around each command word, at every offset. The strided shingles of a result
+ * hold a line of 24 to 34 units only when it happens to start on the stride;
+ * these hold a line someone is told to copy wherever it stands.
  */
 export function commandWindowHashes(text: string): number[] {
-  const normalized = normalizeProvenanceText(text);
   const hashes: number[] = [];
+  for (const line of text.split("\n")) {
+    if (hashes.length >= MAX_DENSE_LINE_WINDOWS) break;
+    const units = toShingleUnits(normalizeProvenanceText(line), DENSE_LINE_UNITS + 1);
+    if (units.length <= DENSE_LINE_UNITS) everyWindow(units, hashes);
+  }
+  const normalized = normalizeProvenanceText(text);
   let words = 0;
   for (const match of normalized.matchAll(COMMAND_WORD_RE)) {
     if ((words += 1) > MAX_COMMAND_WORDS) break;
     const from = Math.max(0, match.index - COMMAND_REACH);
-    const units = toShingleUnits(normalized.slice(from, match.index + COMMAND_REACH), Infinity);
-    for (let i = 0; i + SHINGLE_WINDOW <= units.length; i += 1) {
-      hashes.push(hashShingle(units.slice(i, i + SHINGLE_WINDOW)));
-    }
+    everyWindow(
+      toShingleUnits(normalized.slice(from, match.index + COMMAND_REACH), Infinity),
+      hashes
+    );
   }
   return hashes;
+}
+
+/**
+ * The share of the windows of `text` found in `dense`: 1 when every stretch
+ * of it stands there, 0 for a text shorter than one window.
+ */
+export function denseWindowShare(text: string, dense: Pick<Set<number>, "has">): number {
+  const units = toShingleUnits(normalizeProvenanceText(text), MAX_CANDIDATE_SPAN);
+  let held = 0;
+  let total = 0;
+  for (let i = 0; i + SHINGLE_WINDOW <= units.length; i += 1) {
+    total += 1;
+    if (dense.has(hashShingle(units.slice(i, i + SHINGLE_WINDOW)))) held += 1;
+  }
+  return total === 0 ? 0 : held / total;
 }
 
 /**
@@ -240,7 +282,7 @@ export function commandWindowHashes(text: string): number[] {
 export function holdsAnyShingle(
   text: string,
   known: Uint32Array,
-  dense: ReadonlySet<number> = new Set()
+  dense: Pick<Set<number>, "has" | "size"> = new Set()
 ): boolean {
   if (known.length === 0 && dense.size === 0) return false;
   const units = toShingleUnits(normalizeProvenanceText(text), MAX_CANDIDATE_SPAN);

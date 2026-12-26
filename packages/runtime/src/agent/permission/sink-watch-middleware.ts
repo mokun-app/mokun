@@ -79,6 +79,7 @@ function originOf(toolCall: ProviderToolCall, broughtFiles: boolean): StepOrigin
   const ownLines = new Set<string>();
   collectLines(parseNormalizedToolArguments(raw, { toolName }), ownLines);
   return {
+    ownText: [...ownLines].join("\n"),
     foreignOutput:
       broughtFiles || classifyToolResultProvenanceClass(toolName) === "untrusted_origin",
     ownLines

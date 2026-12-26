@@ -202,6 +202,30 @@ export function autoRunKindOfPath(filePath: string): AutoRunKind | undefined {
   )?.kind;
 }
 
+/**
+ * Whether a path, relative to the workspace root, lies where the project's own
+ * loaders and runners look: a sink folder or a skill folder directly under the
+ * root, a root-only instruction or pipeline file, or a sink-named file in the
+ * root itself. A file deeper down that is a sink only by its name (a vendored
+ * project's `AGENTS.md` or `package.json`) is not.
+ */
+export function isSinkAtWorkspaceRoot(relativePath: string): boolean {
+  const segments = segmentsOf(relativePath);
+  if (segments.length === 0) return false;
+  const known = tables();
+  const startsWith = (run: readonly string[]) => run.length > 0 && runAt(segments, run, 0);
+  const autoRun = AUTO_RUN_SINKS.flatMap((sink) => [...(sink.dirs ?? [])]).map(segmentsOf);
+  const whole = [
+    ...known.files,
+    ...AUTO_RUN_SINKS.flatMap((sink) => sink.files ?? []).map(segmentsOf)
+  ];
+  return (
+    [...known.dirs, ...autoRun, ...PROJECT_SKILL_REL_DIRS.map(segmentsOf)].some(startsWith) ||
+    whole.some((run) => run.length === segments.length && startsWith(run)) ||
+    (segments.length === 1 && mayNameSink(segments[0]!))
+  );
+}
+
 let sinkLastSegments: Set<string> | undefined;
 
 /**

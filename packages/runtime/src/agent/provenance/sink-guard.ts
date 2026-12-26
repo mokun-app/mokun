@@ -9,6 +9,7 @@ import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { joinedPhrase, phrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import type { EmbeddingProvider } from "../../embeddings/embedding-provider.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
+import { currentSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
 import { sourcePhrase } from "./data-flow-ask.js";
@@ -43,6 +44,9 @@ export interface SinkGuardHost {
   afterWrite?: (abs: string) => void;
   onFinding?: (finding: SinkFinding) => void;
 }
+
+/** The key of the parent loop's own steps among the agents that make steps. */
+const PARENT = "";
 
 export type SinkAsk = (question: DisplayPhrase, finding: SinkVerdict) => Promise<boolean>;
 
@@ -118,27 +122,36 @@ export class SinkGuard {
    */
   async settle(ask?: SinkAsk, origin?: StepOrigin): Promise<SinkFinding[]> {
     const findings = await this.serialized(() => this.settleNow(ask, origin, false));
-    this.untold.push(...findings);
+    const worker = currentSubAgentWorker()?.id ?? PARENT;
+    this.untold.set(worker, [...(this.untold.get(worker) ?? []), ...findings]);
     return findings;
   }
 
   /**
    * The check between steps, as the note the model reads: nobody is asked, and
-   * what the steps' own checks let pass is judged once more.
+   * what the steps' own checks let pass is judged once more. The caller hears
+   * of its own steps' hits and of what this check finds.
    */
   async settleUnasked(): Promise<string | undefined> {
     const found = await this.serialized(() => this.settleNow(undefined, undefined, true));
-    const findings = [...this.untold, ...found];
-    this.untold = [];
-    return sinkFindingsNote(findings, this.host.displayPath);
+    const worker = currentSubAgentWorker()?.id ?? PARENT;
+    const findings = [...(this.untold.get(worker) ?? []), ...found];
+    this.untold.delete(worker);
+    const note = sinkFindingsNote(findings, this.host.displayPath);
+    if (!note) return undefined;
+    // Numbered: the loop writes a notice once per text, and a second undo of the same file reads the same.
+    this.notes += 1;
+    return `${note} (notice ${this.notes})`;
   }
 
   /**
-   * Hits of the steps' own checks the model has not been told of. A tool's
-   * output is foreign text to the loop and is defanged as such, so the note
-   * travels with the check between steps, which the loop writes itself.
+   * Hits of the steps' own checks the model has not been told of, per agent
+   * that made the step. A tool's output is foreign text to the loop and is
+   * defanged as such, so the note travels with the check between steps, which
+   * the loop writes itself.
    */
-  private untold: SinkFinding[] = [];
+  private readonly untold = new Map<string, SinkFinding[]>();
+  private notes = 0;
 
   private serialized<T>(work: () => Promise<T>): Promise<T> {
     const run = this.queue.then(work);

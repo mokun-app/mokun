@@ -3,7 +3,15 @@
  * the way set aside rather than deleted.
  */
 
-import { lstatSync, realpathSync, renameSync, rmSync, writeFileSync, type Stats } from "node:fs";
+import {
+  cpSync,
+  lstatSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+  type Stats
+} from "node:fs";
 import path from "node:path";
 
 import { getGlobalSkillDiscoveryDirs, getHomeDir } from "../../utils/skill-paths.js";
@@ -29,21 +37,26 @@ export function linkTarget(abs: string): string | undefined {
   }
 }
 
+/** Where a file that must go is kept: a folder, or nowhere at all (`"delete"`). */
+export type Hold = { dir: string | undefined } | "delete";
+
 /**
- * The anchor's bytes at the path. Through a link only where `throughLink` says
- * the path is still the link it was when it was anchored: a link put there
- * since could point anywhere. Whatever else is at the path now is set aside
- * first; its place is returned.
+ * The anchor's bytes at the path, written in place only where the path still
+ * names the file that was anchored: through a link that was the link then
+ * (`throughLink`), into the same file (`sameFile`). A link put there since
+ * could point anywhere, and a file put there since can be another file's
+ * second name. Whatever else is at the path is set aside first; its place is
+ * returned.
  */
 export function writeAnchor(
   abs: string,
   bytes: Buffer,
-  throughLink: boolean,
-  holdDir: string | undefined
+  inPlace: { throughLink: boolean; sameFile: boolean },
+  hold: Hold
 ): string | undefined {
   const now = lstatOrUndefined(abs);
-  const keep = now?.isFile() === true || (now?.isSymbolicLink() === true && throughLink);
-  const heldAt = now && !keep ? setAside(abs, holdDir) : undefined;
+  const keep = now?.isSymbolicLink() ? inPlace.throughLink : now?.isFile() && inPlace.sameFile;
+  const heldAt = now && !keep ? setAside(abs, hold) : undefined;
   try {
     writeFileSync(abs, bytes);
   } catch (error) {
@@ -58,23 +71,28 @@ export function writeAnchor(
 let heldCount = 0;
 
 /**
- * Moves what is at the path into `holdDir` and returns its new place; deletes
- * it where there is nowhere to keep it.
+ * Moves what is at the path into the hold folder and returns its new place.
+ * Deleted only where the caller has nowhere to keep anything; where a hold
+ * folder was expected and the move fails, this throws and the file stays.
  */
-export function setAside(abs: string, holdDir: string | undefined): string | undefined {
+export function setAside(abs: string, hold: Hold): string | undefined {
   if (!lstatOrUndefined(abs)) return undefined;
-  if (holdDir) {
-    try {
-      heldCount += 1;
-      const heldAt = path.join(holdDir, `${Date.now()}-${heldCount}-${path.basename(abs)}.held`);
-      renameSync(abs, heldAt);
-      return heldAt;
-    } catch (error) {
-      noteSuppressedError("sink-restore.setAside", error, "best-effort");
-    }
+  if (hold === "delete") {
+    rmSync(abs, { force: true, recursive: true });
+    return undefined;
   }
-  rmSync(abs, { force: true, recursive: true });
-  return undefined;
+  if (!hold.dir) throw new Error(`no folder to keep ${path.basename(abs)} in`);
+  heldCount += 1;
+  const heldAt = path.join(hold.dir, `${Date.now()}-${heldCount}-${path.basename(abs)}.held`);
+  try {
+    renameSync(abs, heldAt);
+  } catch (error) {
+    // Another volume: copied there, then removed here.
+    noteSuppressedError("sink-restore.setAside", error, "best-effort");
+    cpSync(abs, heldAt, { recursive: true, verbatimSymlinks: true });
+    rmSync(abs, { force: true, recursive: true });
+  }
+  return heldAt;
 }
 
 /** The user's own skill and agent folders and their global instruction file: loaded in every project. */

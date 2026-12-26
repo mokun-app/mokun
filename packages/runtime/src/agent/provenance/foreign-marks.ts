@@ -14,6 +14,7 @@ import {
 } from "../../project-state/project-state-dir.js";
 import { writeFileAtomic } from "../../utils/atomic-write.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { BoundedSet } from "./ledger-support.js";
 import { sinkClassOfPath } from "./sink-census.js";
 import { buildShingleHashes, shingleOverlap } from "./tool-result-provenance.js";
 
@@ -109,14 +110,9 @@ function namesIn(dir: string): string[] {
   }
 }
 
-function boundedAdd(set: Set<string>, key: string): void {
-  set.add(key);
-  if (set.size > MAX_MARKS) set.delete(set.values().next().value!);
-}
-
 export class ForeignMarks {
-  private readonly identities = new Set<string>();
-  private readonly contents = new Set<string>();
+  private readonly identities = new BoundedSet<string>(MAX_MARKS);
+  private readonly contents = new BoundedSet<string>(MAX_MARKS);
   /**
    * Shingles of single arrived files. The ledger holds what the model read; a
    * file it never opened can still be copied in part, and is found here.
@@ -133,10 +129,10 @@ export class ForeignMarks {
     try {
       const { identities, contents } = JSON.parse(serialized) as Record<string, unknown>;
       for (const key of Array.isArray(identities) ? identities : []) {
-        if (typeof key === "string") boundedAdd(this.identities, key);
+        if (typeof key === "string") this.identities.add(key);
       }
       for (const key of Array.isArray(contents) ? contents : []) {
-        if (typeof key === "string") boundedAdd(this.contents, key);
+        if (typeof key === "string") this.contents.add(key);
       }
     } catch (error) {
       noteSuppressedError("foreign-marks.attach", error, "best-effort");
@@ -159,15 +155,15 @@ export class ForeignMarks {
     } else this.noteUnread(this.markFile(abs, stat, { left: MAX_HASHED_FILE_BYTES }));
     this.store?.save(
       JSON.stringify({
-        identities: [...this.identities].slice(-MAX_STORED_MARKS),
-        contents: [...this.contents].slice(-MAX_STORED_MARKS)
+        identities: this.identities.values().slice(-MAX_STORED_MARKS),
+        contents: this.contents.values().slice(-MAX_STORED_MARKS)
       })
     );
   }
 
   /** Text that is foreign whatever file holds it (a sink file found inside an arrived folder). */
   noteContent(text: string): void {
-    boundedAdd(this.contents, contentKey(text));
+    this.contents.add(contentKey(text));
   }
 
   private noteUnread(bytes: Buffer | undefined): void {
@@ -194,13 +190,13 @@ export class ForeignMarks {
 
   /** Marks the file and returns its bytes when they were read. */
   private markFile(abs: string, stat: Stats, budget: { left: number }): Buffer | undefined {
-    boundedAdd(this.identities, identityKey(identityOf(stat)));
+    this.identities.add(identityKey(identityOf(stat)));
     if (!stat.isFile() || stat.size > MAX_HASHED_FILE_BYTES || stat.size > budget.left) {
       return undefined;
     }
     try {
       const bytes = readFileSync(abs);
-      boundedAdd(this.contents, contentKey(bytes));
+      this.contents.add(contentKey(bytes));
       budget.left -= stat.size;
       return bytes;
     } catch (error) {
@@ -222,7 +218,7 @@ export class ForeignMarks {
     ) {
       const stat = statOf(dir, false);
       if (!stat?.isDirectory()) continue;
-      boundedAdd(this.identities, identityKey(identityOf(stat)));
+      this.identities.add(identityKey(identityOf(stat)));
       for (const name of namesIn(dir)) {
         const abs = path.join(dir, name);
         const entry = statOf(abs, false);
@@ -247,7 +243,7 @@ export class ForeignMarks {
     return this.unread.reduce((sum, entry) => sum + entry.length, 0);
   }
 
-  /** The file was put back or confirmed by the user: what it holds from here is no longer what arrived. */
+  /** The file was put back or confirmed by the user: what it holds from here is not what arrived. */
   release(identity: FileIdentity | undefined): void {
     if (identity) this.identities.delete(identityKey(identity));
   }

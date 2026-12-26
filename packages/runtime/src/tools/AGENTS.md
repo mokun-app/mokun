@@ -39,13 +39,15 @@ Tool file writes go through `resolveArtifactPath` / sandbox validation, the chat
 
 - A change is found after the step that made it. A shell command that writes a hook or a manifest script and triggers it in the same command has run it by then: the OS sandbox is the boundary for that (`.git` hooks and the configured hooks path are read-only inside it).
 - The anchor is the file as the run found it. Text brought in over several runs, a little each time, is judged run by run. What a background task writes between two runs is taken as found by the next one.
-- A share of text is judged from 48 characters on, a copied command from 24 (`copiedCommand` in `sink-judge.ts`). A rewording that shares no stretch with its source is found only by the semantic comparison, which needs the embedding model loaded. Instructions that arrived only as pixels are not found.
+- A share of text is judged from 48 characters on; a line that runs (every line of a workflow or hook, a manifest script, a command anywhere) from 24, where the untrusted text shows it (`copiedCommand` in `sink-judge.ts`). A shorter line is not found. A rewording that shares no stretch with its source is found only by the semantic comparison, which needs the embedding model loaded. Instructions that arrived only as pixels are not found.
 - A file is foreign by origin when a download or clone brought it (`agent/provenance/foreign-marks.ts`: its identity, so a move, a rename and a second name keep the mark; its bytes up to 1 MB, so a whole copy keeps it; the text of a clone up to 32 MB, so a part copied from it is found; identity and bytes survive a restart, the text does not). A file a shell command fetched in a way `foreign-source-paths.ts` does not recognise carries no mark: its text counts once it was read.
 - After several megabytes of untrusted text in one chat the oldest of it leaves the ledger (`untrusted-shingle-store.ts`).
 - Watched are the workspace, the working folder, the granted write folders, the user's own skill and agent folders and a sink a call names outside them. `node_modules` and `.git` are not walked, nor folders past the first 50,000 of a tree (top levels first). A sink file larger than 1 MB is not kept: a change to it asks and cannot be put back.
 - Removing text from a sink file is not judged.
 
-A file the guard takes out of a sink that did not exist before is kept under `.mokun/held/`, where nothing loads or runs it.
+- A sink file that came with a cloned folder and lies nowhere this project's loaders and runners look (a vendored project's own `AGENTS.md`, `package.json`, workflows) is left alone and marked. A root install that runs the scripts of such a manifest through a workspace glob is not seen as that.
+
+What the guard takes out of a sink — a file that did not exist before, or one that replaced the anchored file — is kept under `.mokun/held/` (in the project's state folder for a file outside the workspace), where nothing loads or runs it. Where it cannot be kept, the file stays and the model is told it could not be put back.
 
 ## Tool-argument tolerance & spec-driven output
 

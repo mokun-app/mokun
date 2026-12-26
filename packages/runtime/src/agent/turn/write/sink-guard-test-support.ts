@@ -91,7 +91,9 @@ export async function sinkTurn(
   if (options.untrusted !== false) ledger.noteAttachment(options.untrusted ?? UNTRUSTED_RULE);
   const asked: string[] = [];
   const guard = new SinkGuard({
-    watch: new SinkWatch(() => [root]),
+    watch: new SinkWatch(() => [root], {
+      foreign: (abs) => ledger.foreignMarks.arrivedFolderOf(abs) !== undefined
+    }),
     ledger,
     trustedMessages: () => options.trusted ?? [],
     provider: () => options.provider,

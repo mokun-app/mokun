@@ -75,3 +75,41 @@ export interface OfferedSources {
  * @provenance cap
  */
 export const MAX_OFFERED_CALLS = 16;
+
+/**
+ * A set that forgets its oldest half once it holds `capacity` values. Dropping
+ * one value at a time from the front of a `Set` walks every value dropped
+ * before it; two generations forget in one step.
+ */
+export class BoundedSet<T> {
+  private older = new Set<T>();
+  private newer = new Set<T>();
+
+  constructor(private readonly capacity: number) {}
+
+  add(value: T): void {
+    if (this.newer.has(value)) return;
+    this.newer.add(value);
+    if (this.newer.size < this.capacity / 2) return;
+    this.older = this.newer;
+    this.newer = new Set<T>();
+  }
+
+  has(value: T): boolean {
+    return this.newer.has(value) || this.older.has(value);
+  }
+
+  delete(value: T): void {
+    this.newer.delete(value);
+    this.older.delete(value);
+  }
+
+  get size(): number {
+    return this.newer.size + this.older.size;
+  }
+
+  /** Oldest first. */
+  values(): T[] {
+    return [...this.older, ...this.newer];
+  }
+}
