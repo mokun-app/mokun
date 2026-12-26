@@ -19,7 +19,8 @@ import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 import type { AgentRunStartKind } from "./run-policy.js";
 import { scriptCoveredByGrants } from "./script-grant.js";
 
-import { agentTrustOf, type AgentProject } from "./agent-catalog.js";
+import { type AgentProject } from "./agent-catalog.js";
+import { agentTrustOf } from "./agent-consent.js";
 import { folderPathProblem } from "./folder-scope.js";
 import { agentRunHub, type RunHubHost } from "./agent-run-hub.js";
 import type { ModelEndpoints, ProjectToolServers } from "./run-host-views.js";

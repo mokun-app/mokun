@@ -10,7 +10,7 @@ import path from "node:path";
 import { hostTimeZone, onHostTimeZoneChange } from "./host-time-zone.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
-import type { LaunchHost } from "./agent-run-launcher.js";
+import type { LaunchHost } from "./agent-run-start.js";
 
 /** The launcher's host, and whether this process is a headless one-shot (which serves no triggers). */
 type AutomationHost = LaunchHost & { headlessRun?: unknown };

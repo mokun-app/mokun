@@ -11,7 +11,8 @@ import type { PermissionPolicyEngine } from "../../permissions/policy-engine.js"
 import type { SessionRunOrigin } from "../../sessions/session-run-origin.js";
 import type { SkillService } from "../../skills/service.js";
 
-import { agentTrustOf, findAgentEntry, loadProjectAgents } from "./agent-catalog.js";
+import { findAgentEntry, loadProjectAgents } from "./agent-catalog.js";
+import { agentTrustOf } from "./agent-consent.js";
 import { allowedFolderPaths } from "./agent-folder-scan.js";
 import { setRunReadFolders } from "./agent-run-read-folders.js";
 

@@ -19,18 +19,20 @@ import type {
 
 import type { ConnectedTools, LiveChats } from "./run-host-views.js";
 import {
-  agentOwnPaused,
   agentTitle,
-  agentTrustOf,
-  entryNotifyMode,
-  hasUnattendedTrigger,
   importedAgents,
-  keepsRuntimeAlive,
-  nextRunOf,
   runProjectOf,
   scheduledAgents,
   type AgentProject
 } from "./agent-catalog.js";
+import {
+  agentOwnPaused,
+  entryNotifyMode,
+  hasUnattendedTrigger,
+  keepsRuntimeAlive,
+  nextRunOf
+} from "./agent-trigger-state.js";
+import { agentTrustOf } from "./agent-consent.js";
 import type { AgentRunLedger } from "./agent-run-ledger.js";
 import { pendingByAgent } from "./agent-status-pending.js";
 import { latestDidNotRun, recentEnds, runsByAgent } from "./agent-status-runs.js";

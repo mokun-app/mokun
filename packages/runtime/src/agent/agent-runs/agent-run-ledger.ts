@@ -5,7 +5,6 @@
 // every runtime of the app opens, so a read sees the other runtimes' committed
 // writes and a write is atomic for all of them; status follows the run chat's
 // activity (`sessionActivity`), never a second clock.
-import { createHash } from "node:crypto";
 import type { SQLInputValue } from "node:sqlite";
 
 import { isNothingNewAnswer } from "../sub-agent/quiet-run.js";
@@ -32,6 +31,7 @@ import {
   statusFromActivity,
   type OrphanProbe
 } from "./agent-run-settle.js";
+import { LIVE, LAST_SEEN, type RunPatch, recordId } from "./agent-run-ledger-rows.js";
 
 export type { LedgerRun } from "./agent-run-ledger-doc.js";
 export { statusFromActivity, type OrphanProbe } from "./agent-run-settle.js";
@@ -48,28 +48,6 @@ const MAX_USED_GRANTS = 64;
 const MAX_RUNS_PER_AGENT = 200;
 /** @provenance cap Skipped-occurrence records kept per agent; they never evict real runs. */
 const MAX_SKIPPED_PER_AGENT = 50;
-
-/** The statuses `isTerminalStatus` calls live; the `runs_live` index covers exactly this predicate. */
-const LIVE = "status IN ('running', 'waiting')";
-/** A skipped record is last seen when it last collapsed; any other run when it started. */
-const LAST_SEEN =
-  "CASE WHEN status = 'skipped' THEN COALESCE(ended_at, started_at) ELSE started_at END";
-
-type RunPatch = Partial<Omit<LedgerRun, "sessionId">>;
-
-/**
- * Id of a record that has no chat. It is unique per project without naming the
- * project's folder: run ids go to every client, the paired phone included.
- */
-function recordId(
-  kind: "skipped" | "blocked",
-  projectRoot: string,
-  agent: string,
-  occurrence: string | number
-): string {
-  const project = createHash("sha256").update(projectRoot).digest("hex").slice(0, 12);
-  return `${kind}:${project}:${agent}:${occurrence}`;
-}
 
 export class AgentRunLedger extends LedgerDue {
   private runs(where: string, ...params: SQLInputValue[]): LedgerRun[] {

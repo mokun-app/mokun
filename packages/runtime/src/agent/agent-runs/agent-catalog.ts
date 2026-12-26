@@ -4,33 +4,11 @@
 // scopes: project agents run in their project, app-wide (`user`) agents in the
 // shared chat space. Chat mode still offers no `spawn_subagent`.
 import {
-  canonicalPathKey,
-  computeAgentTrustDigest,
-  resolveAgentTrust,
-  recordAgentTrust,
-  type AgentTrustStatus,
-  type AgentTrustSubject
-} from "./agent-trust.js";
-import { effectiveNotifyMode, type NotifyMode } from "../sub-agent/quiet-run.js";
-import { grantLabels } from "./grant-label.js";
-import { grantSuggestions } from "./grant-suggestions.js";
-import { hostTimeZone } from "./host-time-zone.js";
-import {
   loadAgentCatalog,
   type AgentCatalog,
   type AgentCatalogEntry
 } from "../sub-agent/agent-definitions.js";
-import { nextOccurrence, scheduleTriggerKey } from "../sub-agent/schedule.js";
-import { scriptCoveredByGrants } from "./script-grant.js";
-import { scriptFilesHash, skillContentHash } from "./agent-trust-content.js";
-import { withTriggerSummary } from "./trigger-summary.js";
-import type {
-  AgentDiagnosticWire,
-  AgentHomeParam,
-  AgentHomeRefusal,
-  AgentSummaryWire
-} from "./agents-wire.js";
-import type { AgentGrantSuggestionWire, AgentPendingWire } from "./agent-run-wire.js";
+import type { AgentHomeParam, AgentHomeRefusal } from "./agents-wire.js";
 import type { SkillService } from "../../skills/service.js";
 
 import {
@@ -41,21 +19,19 @@ import {
 import { SHARED_CHAT_PROJECT_ID } from "../../workspace/chat-session-layout.js";
 import type { ProjectRecord } from "../../chat/chat-project-types.js";
 import { isArchivedProject } from "../../chat/chat-project-archive.js";
-import type { AgentRunLedger } from "./agent-run-ledger.js";
-import { isRealRun, latestDidNotRun } from "./agent-status-runs.js";
 
 export interface AgentProject {
   projectId: string;
   root: string;
 }
 
-interface CatalogHost {
+export interface CatalogHost {
   configDir: string;
   workspaceRoot: string;
   isChatMode: boolean;
 }
 /** The skills a trust digest pins are looked up where the host has a skill service. */
-interface TrustHost {
+export interface TrustHost {
   configDir: string;
   skillService?: SkillService;
   isChatMode?: boolean;
@@ -101,7 +77,7 @@ function discoveredSkillsFor(
  * app-wide agent in the shared space's catalog, the rest in their project's
  * own. A host without a skill service checks nothing.
  */
-function homeSkills(
+export function homeSkills(
   ctx: TrustHost,
   project: AgentProject,
   entry: Pick<AgentCatalogEntry, "source">
@@ -297,242 +273,6 @@ export function servedAgentCatalog(
   return { agents, diagnostics: [...diagnostics.values()] };
 }
 
-/**
- * The definition as consent sees it: the file's own fields plus the content of
- * what it names but does not contain — each skill's instructions and the script
- * file a `script` command runs. Every trust question (state, digest, recording)
- * goes through here, so the content hashes are computed in one place.
- */
-export function agentTrustSubject(
-  ctx: TrustHost,
-  project: AgentProject,
-  entry: AgentTrustSubject
-): AgentTrustSubject {
-  const catalog = entry.skills?.length ? homeSkills(ctx, project, entry) : undefined;
-  const skills = catalog
-    ? Object.fromEntries(
-        (entry.skills ?? []).map((id) => [id, skillContentHash(catalog.getById(id)?.content)])
-      )
-    : undefined;
-  // The script runs where the run lives (`runProjectOf`): app-wide agents in the chat space.
-  const runRoot =
-    entry.source === "user" && ctx.isChatMode ? sharedAgentProject(ctx).root : project.root;
-  const script =
-    entry.mode === "script" && entry.script ? scriptFilesHash(entry.script, runRoot) : undefined;
-  return skills || script
-    ? { ...entry, content: { ...(skills ? { skills } : {}), ...(script ? { script } : {}) } }
-    : entry;
-}
-
-/**
- * Consent state of a project or imported definition found in `project`; undefined
- * when it holds no powers that need consent. Until `trusted` its triggers do
- * not fire, its grants are not applied and its script does not run.
- */
-export function agentTrustOf(
-  ctx: TrustHost,
-  project: AgentProject,
-  entry: AgentTrustSubject
-): AgentTrustStatus | undefined {
-  return resolveAgentTrust(ctx.configDir, project.root, agentTrustSubject(ctx, project, entry));
-}
-
-/** The digest `trustAgentDefinition` must echo for `entry`. */
-export function agentTrustDigestOf(
-  ctx: TrustHost,
-  project: AgentProject,
-  entry: AgentTrustSubject
-): string {
-  return computeAgentTrustDigest(agentTrustSubject(ctx, project, entry));
-}
-
-/** Record the user's consent to `entry` (pinned to `expectedDigest` when given). */
-export function recordAgentConsent(
-  ctx: TrustHost,
-  project: AgentProject,
-  entry: AgentTrustSubject,
-  expectedDigest?: string
-): AgentTrustStatus | undefined {
-  return recordAgentTrust(
-    ctx.configDir,
-    project.root,
-    agentTrustSubject(ctx, project, entry),
-    expectedDigest
-  );
-}
-
-/** The ledger's key for the user's pause of one agent: canonical run root, source, name. */
-export function agentPauseKey(
-  root: string,
-  entry: Pick<AgentCatalogEntry, "source" | "name">
-): string {
-  return `${canonicalPathKey(root)}\n${entry.name.toLowerCase()}\n${entry.source}`;
-}
-
-/**
- * Whether the user paused this agent. The pause lives user-side (the ledger),
- * never in a repository file a clone could pre-pause or un-pause; a user
- * agent's own `paused` key is only the initial value until the user decides.
- */
-export function agentOwnPaused(
-  ledger: Pick<AgentRunLedger, "pausedOf"> | undefined,
-  root: string,
-  entry: Pick<AgentCatalogEntry, "source" | "name" | "paused">
-): boolean {
-  const decided = ledger?.pausedOf(agentPauseKey(root, entry));
-  if (decided !== undefined) return decided;
-  return entry.source === "user" && entry.paused === true;
-}
-
-/** A schedule or folder trigger that can still fire (a spent `once` cannot). */
-export function hasUnattendedTrigger(
-  entry: Pick<AgentCatalogEntry, "triggers">,
-  now: Date = new Date()
-): boolean {
-  return (entry.triggers ?? []).some(
-    (t) =>
-      t.kind === "folder" ||
-      (t.kind === "schedule" &&
-        (t.every !== "once" || nextOccurrence(t, now, hostTimeZone()) !== null))
-  );
-}
-
-/**
- * Whether the agent needs the runtime to stay up: a trusted agent with a
- * trigger that can still fire — paused or not, since the user must be able to
- * resume it. The one predicate behind the status' `keepAlive` and the
- * workspace schedule.
- */
-export function keepsRuntimeAlive(
-  ctx: TrustHost,
-  project: AgentProject,
-  entry: AgentCatalogEntry,
-  now: Date = new Date()
-): boolean {
-  const trust = agentTrustOf(ctx, project, entry);
-  return (!trust || trust.state === "trusted") && hasUnattendedTrigger(entry, now);
-}
-
-/** Earliest next scheduled run of an agent (ISO), if any schedule trigger can fire. */
-export function nextRunOf(
-  entry: Pick<AgentCatalogEntry, "triggers">,
-  now: Date = new Date()
-): string | undefined {
-  let best: Date | null = null;
-  for (const trigger of entry.triggers ?? []) {
-    if (trigger.kind !== "schedule") continue;
-    const next = nextOccurrence(trigger, now, hostTimeZone());
-    if (next && (!best || next < best)) best = next;
-  }
-  return best?.toISOString();
-}
-
-/** The mode the agent notifies in: the written one, else the default for its triggers. */
-export function entryNotifyMode(entry: Pick<AgentCatalogEntry, "notify" | "triggers">): NotifyMode {
-  return effectiveNotifyMode(entry.notify?.mode, hasUnattendedTrigger(entry));
-}
-
 export function agentTitle(entry: Pick<AgentCatalogEntry, "title" | "name">): string {
   return entry.title ?? entry.name;
-}
-
-/** Indices of `once` triggers whose slot has been handled. */
-function doneTriggers(
-  ledger: AgentRunLedger,
-  root: string,
-  entry: AgentCatalogEntry
-): { doneTriggers?: number[] } {
-  const done: number[] = [];
-  (entry.triggers ?? []).forEach((trigger, index) => {
-    if (trigger.kind !== "schedule" || trigger.every !== "once") return;
-    const last = ledger.lastScheduledAt(root, entry.name, scheduleTriggerKey(trigger));
-    const slot = nextOccurrence(trigger, new Date(0), hostTimeZone());
-    if (last && slot && Date.parse(last) >= slot.getTime()) done.push(index);
-  });
-  return done.length > 0 ? { doneTriggers: done } : {};
-}
-
-function suggestionsOf(
-  ledger: AgentRunLedger,
-  root: string,
-  entry: AgentCatalogEntry
-): { grantSuggestions?: AgentGrantSuggestionWire[] } {
-  const found = grantSuggestions(ledger.allowedReadsOf(root, entry.name), entry.grants ?? []);
-  return found.length > 0 ? { grantSuggestions: found } : {};
-}
-
-function grantUse(
-  ledger: AgentRunLedger,
-  root: string,
-  entry: AgentCatalogEntry
-): { grantLastUsedAt?: Record<string, number> } {
-  const used = ledger.grantLastUsedAt(root, entry.name, entry.grants ?? []);
-  return Object.keys(used).length > 0 ? { grantLastUsedAt: used } : {};
-}
-
-export function summarizeAgent(
-  ctx: TrustHost & Pick<CatalogHost, "isChatMode">,
-  project: AgentProject,
-  entry: AgentCatalogEntry,
-  ledger: AgentRunLedger,
-  now: Date = new Date(),
-  diagnostics: AgentDiagnosticWire[] | undefined = undefined,
-  locale?: string,
-  pending?: readonly AgentPendingWire[]
-): AgentSummaryWire {
-  const home = runProjectOf(ctx, project, entry);
-  const runs = ledger.runsOf(home.root, entry.name);
-  const last = runs.find(isRealRun);
-  const didNotRun = latestDidNotRun(runs);
-  const trust = agentTrustOf(ctx, project, entry);
-  const shown: AgentDiagnosticWire[] = [
-    ...(trust && trust.state !== "trusted"
-      ? [{ code: "needs_trust" as const, subject: entry.name }]
-      : []),
-    ...(diagnostics ?? [])
-  ];
-  const nextRunAt = trust && trust.state !== "trusted" ? undefined : nextRunOf(entry, now);
-  return {
-    name: entry.name,
-    title: agentTitle(entry),
-    projectId: runProjectOf(ctx, project, entry).projectId,
-    description: entry.description,
-    prompt: entry.prompt,
-    source: entry.source,
-    readOnly: entry.readOnly,
-    path: entry.path,
-    ...(entry.tools ? { tools: entry.tools } : {}),
-    ...agentHomeOf(ctx, project, entry),
-    ...(entry.model ? { model: entry.model } : {}),
-    ...(entry.thinking ? { thinking: entry.thinking } : {}),
-    triggers: (entry.triggers ?? []).map((trigger) => withTriggerSummary(trigger, locale)),
-    grants: entry.grants ?? [],
-    grantLabels: grantLabels(entry.grants ?? []),
-    ...grantUse(ledger, runProjectOf(ctx, project, entry).root, entry),
-    ...suggestionsOf(ledger, runProjectOf(ctx, project, entry).root, entry),
-    ...(entry.notify ? { notify: entry.notify } : {}),
-    notifyMode: entryNotifyMode(entry),
-    paused: agentOwnPaused(ledger, runProjectOf(ctx, project, entry).root, entry),
-    ...(nextRunAt ? { nextRunAt } : {}),
-    ...(last
-      ? { lastRun: { sessionId: last.sessionId, status: last.status, startedAt: last.startedAt } }
-      : {}),
-    waiting: runs.some((run) => run.status === "waiting"),
-    ...(didNotRun ? { didNotRun } : {}),
-    ...(pending && pending.length > 0 ? { pending: [...pending] } : {}),
-    ...doneTriggers(ledger, runProjectOf(ctx, project, entry).root, entry),
-    session: entry.session ?? "new",
-    deliver: entry.deliver ?? [],
-    skills: entry.skills ?? [],
-    mode: entry.mode ?? "agent",
-    ...(entry.script ? { script: entry.script } : {}),
-    ...(entry.workflow ? { workflow: entry.workflow } : {}),
-    ...(entry.mode === "script" && entry.script
-      ? { scriptGranted: scriptCoveredByGrants(entry.script, entry.grants ?? [], home.root) }
-      : {}),
-    ...(shown.length > 0 ? { diagnostics: shown } : {}),
-    ...(trust ? { trust: trust.state } : {}),
-    // Always: a link's consent card for a definition without powers still echoes the digest it saw.
-    trustDigest: trust?.digest ?? agentTrustDigestOf(ctx, project, entry)
-  };
 }

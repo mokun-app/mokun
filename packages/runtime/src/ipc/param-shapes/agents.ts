@@ -1,4 +1,4 @@
-import type { IpcAgentMethods } from "../../agent/agent-runs/agents-wire.js";
+import type { IpcAgentMethods } from "../../agent/agent-runs/agents-ipc-wire.js";
 import type { ParamShapes } from "./types.js";
 
 const WRITE_SCOPES = ["project", "user"] as const;

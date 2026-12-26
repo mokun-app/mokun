@@ -3,6 +3,7 @@
 import type { SQLInputValue } from "node:sqlite";
 
 import type { LedgerRun } from "./agent-run-ledger-doc.js";
+import { createHash } from "node:crypto";
 
 type Kind = "text" | "int" | "bool" | "json";
 
@@ -96,3 +97,26 @@ export function rowToRun(row: Record<string, unknown>): LedgerRun {
 export const RUN_COLUMN_DDL = RUN_FIELDS.map(
   ([field, column, kind]) => `${column} ${SQL_TYPE[kind]}${REQUIRED.has(field) ? " NOT NULL" : ""}`
 ).join(", ");
+
+/** The statuses `isTerminalStatus` calls live; the `runs_live` index covers exactly this predicate. */
+export const LIVE = "status IN ('running', 'waiting')";
+
+/** A skipped record is last seen when it last collapsed; any other run when it started. */
+export const LAST_SEEN =
+  "CASE WHEN status = 'skipped' THEN COALESCE(ended_at, started_at) ELSE started_at END";
+
+export type RunPatch = Partial<Omit<LedgerRun, "sessionId">>;
+
+/**
+ * Id of a record that has no chat. It is unique per project without naming the
+ * project's folder: run ids go to every client, the paired phone included.
+ */
+export function recordId(
+  kind: "skipped" | "blocked",
+  projectRoot: string,
+  agent: string,
+  occurrence: string | number
+): string {
+  const project = createHash("sha256").update(projectRoot).digest("hex").slice(0, 12);
+  return `${kind}:${project}:${agent}:${occurrence}`;
+}

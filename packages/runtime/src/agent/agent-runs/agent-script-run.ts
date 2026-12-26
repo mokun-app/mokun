@@ -9,6 +9,12 @@ import type { RunChatHost, RunChatScope } from "./run-host-views.js";
 import type { ScriptRunResult } from "./script-run.js";
 
 import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { LaunchHost } from "./agent-run-start.js";
+import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
+import type { AgentProject } from "./agent-catalog.js";
+import { agentRunHub } from "./agent-run-hub.js";
+import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
+import { clearRunPowers } from "./agent-run-grants.js";
 
 /** @provenance cap Characters of the result a run chat shows. */
 const MAX_NOTICE_OUTPUT_CHARS = 20_000;
@@ -69,4 +75,40 @@ export async function executeScriptRun<S extends RunChatScope>(
   });
   ctx.runSessions.save(scope);
   ledger.update(sessionId, { ...scriptVerdict(result), endedAt: Date.now() });
+}
+
+export function runScript<S extends RunChatScope>(
+  ctx: LaunchHost<S>,
+  input: {
+    scope: S;
+    sessionId: string;
+    entry: AgentCatalogEntry;
+    home: AgentProject;
+    stopRecording: () => void;
+    release: () => void;
+  }
+): void {
+  const { ledger } = agentRunHub(ctx);
+  const { sessionId } = input;
+  void executeScriptRun(ctx, {
+    scope: input.scope,
+    ledger,
+    command: input.entry.script!,
+    instruction: input.entry.prompt,
+    cwd: input.home.root
+  })
+    .catch((error: unknown) => {
+      noteSuppressedError("agent-run-launcher.script", error, "best-effort");
+      ledger.update(sessionId, {
+        status: "failed",
+        endedAt: Date.now(),
+        error: unknownErrorMessage(error)
+      });
+    })
+    .finally(() => {
+      input.stopRecording();
+      clearRunPowers(ctx, sessionId);
+      input.release();
+      ctx.ipcServer.broadcastSessionListUpdated();
+    });
 }

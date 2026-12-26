@@ -4,7 +4,7 @@ import { clearServingSlotsCache } from "../../provider/serving-slots.js";
 
 import { defaultSettings } from "../../settings/default-settings.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
-import type { AgentsHost } from "../../agent/agent-runs/agents-wire.js";
+import type { AgentsHost } from "../../agent/agent-runs/agents-ipc-wire.js";
 import { IPC_AGENT_METHODS, assertIpcMethodParams } from "../protocol.js";
 import { handleAgentsAction } from "./agents-processor.js";
 

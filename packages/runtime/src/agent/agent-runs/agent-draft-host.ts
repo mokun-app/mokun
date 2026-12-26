@@ -4,10 +4,11 @@
 // (`draftAgentFromDescription`). Nothing is saved.
 import { buildPermissionCatalog } from "./permission-catalog.js";
 import { defaultMainModelPick } from "../../models/role-provider-policy.js";
-import { draftAgentFromDescription, type AgentDraftCatalog } from "./agent-draft.js";
+import { draftAgentFromDescription } from "./agent-draft.js";
+import { type AgentDraftCatalog } from "./agent-draft-brief.js";
 import { resolveChatToolSurface } from "../../tools/chat-tool-surface.js";
 import { resolveLiveServingClass } from "../../models/serving-class.js";
-import type { AgentsHost } from "./agents-wire.js";
+import type { AgentsHost } from "./agents-ipc-wire.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import type { ModelEndpoints } from "./run-host-views.js";
 import type { ModelSelectionStore } from "../../models/model-selection-store.js";

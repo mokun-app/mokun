@@ -5,7 +5,8 @@
 // pause and consent; run history stays with the old home.
 import { moveAgentDefinition } from "../sub-agent/agent-definition-writer.js";
 import { readAgentDefinition } from "../sub-agent/agent-definitions.js";
-import type { AgentsHost, AgentWriteScope } from "./agents-wire.js";
+import type { AgentWriteScope } from "./agents-wire.js";
+import type { AgentsHost } from "./agents-ipc-wire.js";
 
 import { SHARED_CHAT_PROJECT_ID } from "../../workspace/chat-session-layout.js";
 import type { RunHubHost } from "./agent-run-hub.js";
@@ -14,16 +15,14 @@ import type { RunHubHost } from "./agent-run-hub.js";
 type RouteHost = RunHubHost & { focusedProjectRoot: () => string };
 import { advanceScheduleCursors } from "./agent-pause.js";
 import {
-  agentOwnPaused,
-  agentPauseKey,
-  agentTrustOf,
   findAgentEntry,
   homeRefusal,
   loadProjectAgents,
-  recordAgentConsent,
   runProjectOf,
   type AgentProject
 } from "./agent-catalog.js";
+import { agentOwnPaused, agentPauseKey } from "./agent-trigger-state.js";
+import { agentTrustOf, recordAgentConsent } from "./agent-consent.js";
 import { agentRunHub } from "./agent-run-hub.js";
 import { resolveAgentProject } from "./agent-catalog.js";
 

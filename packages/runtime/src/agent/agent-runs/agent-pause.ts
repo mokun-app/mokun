@@ -10,7 +10,8 @@ import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import type { RunHubHost } from "./agent-run-hub.js";
 
-import { agentOwnPaused, runProjectOf, scheduledAgents } from "./agent-catalog.js";
+import { runProjectOf, scheduledAgents } from "./agent-catalog.js";
+import { agentOwnPaused } from "./agent-trigger-state.js";
 import type { AgentRunLedger } from "./agent-run-ledger.js";
 import { agentRunHub } from "./agent-run-hub.js";
 

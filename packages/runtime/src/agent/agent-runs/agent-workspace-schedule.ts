@@ -10,12 +10,8 @@ import type { AppSettings } from "../../settings/app-settings.js";
 import type { ScheduledWorkspacePlanWire, ScheduledWorkspaceWire } from "./agents-wire.js";
 
 import { AgentRunLedger } from "./agent-run-ledger.js";
-import {
-  agentOwnPaused,
-  keepsRuntimeAlive,
-  loadProjectAgents,
-  nextRunOf
-} from "./agent-catalog.js";
+import { loadProjectAgents } from "./agent-catalog.js";
+import { agentOwnPaused, keepsRuntimeAlive, nextRunOf } from "./agent-trigger-state.js";
 
 /** @provenance cap Workspaces one call inspects; each costs a directory scan. */
 const MAX_WORKSPACES = 32;

@@ -3,13 +3,12 @@ import os from "node:os";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ChatCompletionRequest } from "../../provider/openai-provider-types.js";
+import { draftAgentFromDescription, parseAgentDraft } from "./agent-draft.js";
 import {
   AGENT_DRAFT_RESPONSE_FORMAT,
   buildAgentDraftBrief,
-  draftAgentFromDescription,
-  parseAgentDraft,
   type AgentDraftCatalog
-} from "./agent-draft.js";
+} from "./agent-draft-brief.js";
 
 const catalog: AgentDraftCatalog = {
   tools: ["workspace_read", "workspace_ls", "web_fetch", "web_search", "workspace_delete"],
