@@ -26,7 +26,7 @@ import type { SessionScope, SessionScopeInit } from "./session-scope.js";
 export type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
 /** The handles the executor, controller and checkpoint manager close over are attached after construction. */
-export type ScopeSeed = Omit<
+type ScopeSeed = Omit<
   Mutable<SessionScope>,
   "controller" | "executeBuiltinTool" | "checkpointManager" | "codeRepairSession"
 >;

@@ -28,7 +28,7 @@ export function listFocusedProjectSessions(
 }
 
 /** What a client's chat search covers: its list, and on the phone only the chat runtime's own chats. */
-export function sessionSearchRows(ctx: GuiRuntimeContext, audience: FocusAudience = "host") {
+function sessionSearchRows(ctx: GuiRuntimeContext, audience: FocusAudience = "host") {
   const everyProject = listsEveryProject(ctx, audience);
   return listFocusedProjectSessions(ctx, audience)
     .filter(

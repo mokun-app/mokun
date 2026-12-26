@@ -271,7 +271,7 @@ export function wireIdleForkAndConsolidation(ctx: GuiRuntimeContext): void {
   // ── Idle prompt-fork gate ─────────────────────────────────────────────
   // Continues the chat-stable KV prefix with one ephemeral brief — never an
   // alien short-prompt conversation that evicts the warm multi-GB cache.
-  // Abort when the user submits again (see session-lifecycle generating↑).
+  // Aborted when a run starts (`runStarted` in session-host.ts).
   const idlePromptForkGate = new IdlePromptForkGate();
   ctx.abortIdlePromptFork = () => idlePromptForkGate.abortInFlight();
 
