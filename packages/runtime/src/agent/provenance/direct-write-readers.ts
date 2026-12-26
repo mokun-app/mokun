@@ -3,7 +3,7 @@
  * read through the parsers the handlers use.
  */
 
-import { anchoredEditText } from "../../tools/anchored-edit.js";
+import { anchoredEditText, anchoredFileEdits } from "../../tools/anchored-edit.js";
 import type { WriteSite } from "../../tools/workspace-write/write-site.js";
 import { appendCopyWrites, movedPatchWrites, moveWrites } from "./direct-write-copies.js";
 import { coerceNotebookEdits } from "../../tools/notebook/notebook-edit.js";
@@ -120,13 +120,11 @@ function replaceWrites(args: Args, sent: () => Args, site?: WriteSite): DirectTe
 }
 
 function anchoredWrites(args: Args): DirectTextWrite[] {
-  const files: unknown[] = Array.isArray(args.files) ? args.files : [];
-  return files.flatMap((file) => {
+  return anchoredFileEdits(args).flatMap((file) => {
     if (!isRecord(file) || !Array.isArray(file.edits)) return [];
-    const edits: unknown[] = file.edits;
-    return edits.flatMap((edit) =>
+    return file.edits.flatMap((edit) =>
       isRecord(edit) && typeof edit.text === "string"
-        ? writeOf(file.path, anchoredEditText({ text: edit.text }))
+        ? writeOf(file.path, anchoredEditText(edit))
         : []
     );
   });

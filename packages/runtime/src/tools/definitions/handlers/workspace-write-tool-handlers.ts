@@ -1,6 +1,6 @@
 import { getWriteTools, notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
 import { coerceFileContentArg } from "../../../utils/tool-arg-utils.js";
-import { applyAnchoredEditsBatch, type AnchoredFileEdit } from "../../anchored-edit.js";
+import { anchoredFileEdits, applyAnchoredEditsBatch } from "../../anchored-edit.js";
 import { validateWriteTarget } from "../../../workspace/guards.js";
 import { canonicalizePathBearingArgs } from "../../../agent/dialect/tool-arg-normalize.js";
 import { resolveWriteSandboxRoots } from "../../sandbox-roots.js";
@@ -93,7 +93,7 @@ async function editAnchored(
 ): Promise<string> {
   const { workspaceRoot } = deps;
   const writeExtraRoots = resolveWriteSandboxRoots(deps);
-  const files = Array.isArray(args.files) ? (args.files as AnchoredFileEdit[]) : [];
+  const files = anchoredFileEdits(args);
   if (files.length === 0) {
     return JSON.stringify({ success: false, error: "files array required" });
   }

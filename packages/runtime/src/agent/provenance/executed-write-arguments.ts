@@ -1,14 +1,13 @@
 /**
- * A write call's arguments as its handler will read them: the airlock's own
- * repair and naming of the model's JSON, then the canonical path shapes. The
+ * A write call's arguments as its handler will read them: what the airlock
+ * would execute, in canonical path shapes. The
  * per-call guards see the model's raw call, so a check of what gets written
  * reads through here.
  */
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
-import { normalizeSemanticToolArguments } from "../airlock/semantic-normalizer.js";
-import { normalizeWireArguments } from "../airlock/wire-normalizer.js";
+import { prepareToolCallThroughAirlock } from "../airlock/tool-airlock.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 
 let schemas: ReadonlyMap<string, Record<string, unknown>> | undefined;
@@ -23,10 +22,13 @@ function parametersOf(toolName: string): Record<string, unknown> | undefined {
   return schemas.get(toolName);
 }
 
+/**
+ * The model's normalization profile is not known here, so the airlock's default
+ * applies; a stricter profile refuses spellings this reads, never fewer.
+ */
 export function executedWriteArguments(call: ProviderToolCall): Record<string, unknown> {
   const toolName = call.function.name;
-  const wire = normalizeWireArguments(call.function.arguments, parametersOf(toolName));
-  if (!wire) return parseNormalizedToolArguments(call.function.arguments, { toolName });
-  const { value } = normalizeSemanticToolArguments(toolName, wire.value);
-  return parseNormalizedToolArguments(JSON.stringify(value), { toolName });
+  const { input } = prepareToolCallThroughAirlock(call, parametersOf(toolName), "enforce");
+  const executed = input.canonicalArguments ?? call.function.arguments;
+  return parseNormalizedToolArguments(executed, { toolName });
 }

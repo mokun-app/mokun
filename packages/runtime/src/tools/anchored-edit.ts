@@ -172,6 +172,11 @@ interface LineSplice {
   lines: string[];
 }
 
+/** The `files` of an anchored edit call. */
+export function anchoredFileEdits(args: Record<string, unknown>): AnchoredFileEdit[] {
+  return Array.isArray(args.files) ? (args.files as AnchoredFileEdit[]) : [];
+}
+
 /** The text an edit puts into the file: `text` without pasted hash-line markers. */
 export function anchoredEditText(edit: { text?: string }): string {
   return stripHashes(edit.text || "");
