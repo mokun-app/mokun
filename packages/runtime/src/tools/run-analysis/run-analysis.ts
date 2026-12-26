@@ -250,6 +250,16 @@ function buildSuccessResult(parts: SuccessParts): AnalysisResult {
   );
 }
 
+/** The single frame as records: the JS engine and the result's rowCount. */
+function singleFrame(
+  dataPayload: AnalysisDataPayload
+): Pick<AnalysisDataPayload, "rows" | "columns"> {
+  const onlyTable = dataPayload.tables?.length === 1 ? dataPayload.tables[0]! : null;
+  const rows = dataPayload.rows ?? (onlyTable ? recordsOf(onlyTable) : null);
+  const columns = dataPayload.columns ?? onlyTable?.columns ?? null;
+  return { rows, columns };
+}
+
 /** OUT_DIR of a one-shot Python run that delivers plots or data files; a session kernel owns its own. */
 async function stagingPlotDir(
   usePython: boolean,
@@ -304,10 +314,7 @@ export async function runAnalysis(options: RunAnalysisOptions): Promise<Analysis
   const loadedPayload = await loadPayload(code, options);
   if ("error" in loadedPayload) return { success: false, error: loadedPayload.error };
   const { dataPayload } = loadedPayload;
-  // The single frame as records: the JS engine and the result's rowCount.
-  const onlyTable = dataPayload.tables?.length === 1 ? dataPayload.tables[0]! : null;
-  const rows = dataPayload.rows ?? (onlyTable ? recordsOf(onlyTable) : null);
-  const columns = dataPayload.columns ?? onlyTable?.columns ?? null;
+  const { rows, columns } = singleFrame(dataPayload);
 
   const usePython = pythonEngineAvailable();
   const timeoutMs =

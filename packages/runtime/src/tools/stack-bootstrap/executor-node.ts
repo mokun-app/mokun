@@ -80,6 +80,14 @@ async function writeNodePackageJson(
   return "unchanged";
 }
 
+function npmInstall(workspaceRoot: string): ReturnType<typeof runCommand> {
+  return runCommand("npm", ["install", "--no-audit", "--no-fund"], workspaceRoot, 300_000, {
+    npm_config_fund: "false",
+    npm_config_audit: "false",
+    npm_config_save_exact: "true"
+  });
+}
+
 export async function bootstrapNodeStack(
   workspaceRoot: string,
   stackId: StackId,
@@ -129,17 +137,7 @@ export async function bootstrapNodeStack(
 
   filesWritten.push(...(await writeScaffoldFiles(workspaceRoot, manifest.files(projectName))));
 
-  const install = await runCommand(
-    "npm",
-    ["install", "--no-audit", "--no-fund"],
-    workspaceRoot,
-    300_000,
-    {
-      npm_config_fund: "false",
-      npm_config_audit: "false",
-      npm_config_save_exact: "true"
-    }
-  );
+  const install = await npmInstall(workspaceRoot);
   if (!install || install.code !== 0) {
     return {
       ok: false,
