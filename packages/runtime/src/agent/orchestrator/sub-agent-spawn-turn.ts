@@ -8,15 +8,17 @@ import type { HistoryManager } from "./history/history-manager.js";
 import { SubAgentResultCompactor, verifyFilesExist } from "./sub-agent-results.js";
 import type { SubAgentHandler } from "./sub-agent-handler.js";
 import type { SubAgentCallResult } from "./sub-agent-run-report.js";
-import { parseSpawnSubAgentArgs, parseSubAgentTaskArgs } from "../../skills/sub-agent-tool-args.js";
 import { classifySubAgentResult } from "./sub-agent-partial.js";
-import type { SubAgentParentBrief } from "../sub-agent/types.js";
-import { buildUnavailableParentBrief } from "../sub-agent/sub-agent-per-call-guards.js";
 import { SUB_AGENT_WRITE_OWNER } from "../sub-agent/sub-agent-executor-helpers.js";
 import { recordLedgerFileWrite } from "./loop-turn/loop-turn-file-ledger.js";
-import { isSessionSourced } from "../provenance/session-sourced.js";
-import { messageContentText } from "../../provider/openai-provider-types.js";
-import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
+import {
+  readParentSummary,
+  runSpawnCall,
+  settledCallResult,
+  userWrittenTexts,
+  type ParentBriefBuilder,
+  type SpawnCallContext
+} from "./sub-agent-spawn-call.js";
 import {
   formatToolDiagnosticEnvelope,
   type ToolDiagnosticEnvelope
@@ -67,10 +69,7 @@ export interface SubAgentSpawnTurnOptions {
    * report on the parent's provenance ledger (multi-agent boundary laundering).
    */
   onSubAgentReport?: (reportText: string) => Promise<void> | void;
-  buildParentBrief?: (
-    goal: string,
-    ctxFiles: readonly string[]
-  ) => Promise<SubAgentParentBrief | undefined> | SubAgentParentBrief | undefined;
+  buildParentBrief?: ParentBriefBuilder;
 }
 
 /** Book a sub-agent's workspace writes exactly like the parent's own. */
@@ -159,102 +158,73 @@ function emitSpawnToolCalls(
   }
 }
 
-/**
- * One call's failure is that call's result: the siblings of the batch still
- * run and every call is answered, or one bad spawn would fail the whole run.
- */
-function settledCallResult(settled: PromiseSettledResult<SubAgentCallResult>): SubAgentCallResult {
-  if (settled.status === "fulfilled") return settled.value;
-  return {
-    output: `[error] Sub-agent call failed: ${unknownErrorMessage(settled.reason)}`,
-    isReport: false,
-    filesWritten: []
-  };
+/** The batch's claimed files checked on disk, and from them what each call landed. */
+async function checkSubAgentClaims(
+  workspaceRoot: string,
+  outcomes: readonly SubAgentOutcome[]
+): Promise<{
+  missing: Set<string>;
+  landedBySpawn: Set<string>[];
+  overlaps: ReturnType<typeof findSharedWrites>;
+}> {
+  // Claims are checked against disk before anything is booked: a file the
+  // sub-agent only described never arms verification or the session ledger.
+  // Observed writes need no check — the write tool reported them.
+  const claimed = new Set(outcomes.flatMap((outcome) => outcome.claimedFiles));
+  const missing = new Set(
+    claimed.size > 0 ? (await verifyFilesExist(workspaceRoot, claimed)).missing : []
+  );
+
+  const landedBySpawn = outcomes.map(
+    ({ written, claimedFiles }) =>
+      new Set([...written, ...claimedFiles.filter((filePath) => !missing.has(filePath))])
+  );
+  const overlaps = findSharedWrites(landedBySpawn);
+
+  return { missing, landedBySpawn, overlaps };
 }
 
-/** The summary only enriches the brief; a failing summary model never blocks a spawn. */
-async function readParentSummary(
-  history: HistoryManager,
-  role: ModelRole
-): Promise<string | undefined> {
-  try {
-    return await history.getSummary(role);
-  } catch (error) {
-    noteSuppressedError("sub-agent-spawn-turn.parent-summary", error, "best-effort");
-    return undefined;
-  }
-}
+/** Book each call's writes, then answer it with its report and the batch diagnostics. */
+function answerSubAgentCalls(
+  sinks: Pick<SubAgentSpawnTurnOptions, "orchestratorId" | "history" | "eventEmitter">,
+  batch: {
+    outcomes: readonly SubAgentOutcome[];
+    landedBySpawn: readonly Set<string>[];
+    overlaps: ReturnType<typeof findSharedWrites>;
+    missing: ReadonlySet<string>;
+    reportCount: number;
+    allReportsCompleted: boolean;
+  },
+  booking: SubAgentWriteBooking
+): void {
+  const { orchestratorId, history, eventEmitter } = sinks;
+  const { outcomes, landedBySpawn, overlaps, missing, reportCount, allReportsCompleted } = batch;
+  outcomes.forEach(({ spawnCall, compactResult, claimedFiles }, i) => {
+    const missingFiles = claimedFiles.filter((filePath) => missing.has(filePath));
+    const rewrittenFiles = bookSubAgentWrites(landedBySpawn[i]!, booking);
 
-interface SpawnCallContext {
-  abortSignal: AbortSignal;
-  subAgentHandler: SubAgentHandler;
-  parentFacts: {
-    abortSignal: AbortSignal;
-    parentFilesModifiedThisSession: Map<string, string>;
-    parentFileWriteGenerations: Map<string, number>;
-  };
-  buildParentBrief: SubAgentSpawnTurnOptions["buildParentBrief"];
-  summary: string | undefined;
-  userTexts: readonly string[];
-}
-
-/** What the user wrote in this conversation: another session's message is not theirs. */
-function userWrittenTexts(history: readonly ProviderMessage[]): string[] {
-  return history
-    .filter((message) => message.role === "user" && !isSessionSourced(message))
-    .map((message) => messageContentText(message.content));
-}
-
-/**
- * The brief carries the parent's guard facts (harness snapshot, skill scopes,
- * provenance) — they do not depend on the call args, so the brief is built even
- * when the args do not parse. A builder that still throws is logged and the
- * sub-agent runs on an explicit unavailable brief: universal guards on safe
- * defaults, and file writes refused because their scope guards lack parent facts.
- */
-async function buildBriefFor(
-  buildParentBrief: SubAgentSpawnTurnOptions["buildParentBrief"],
-  callId: string,
-  goal: string,
-  ctxFiles: string[]
-): Promise<SubAgentParentBrief | undefined> {
-  if (!buildParentBrief) return undefined;
-  try {
-    return await buildParentBrief(goal, ctxFiles);
-  } catch (error) {
-    console.warn(
-      `[sub-agent] parent brief failed for ${callId}; sub-agent writes fail closed:`,
-      error
-    );
-    return buildUnavailableParentBrief();
-  }
-}
-
-/** One spawn / task call of the batch, answered even when it fails. */
-async function runSpawnCall(
-  spawnCall: ProviderToolCall,
-  ctx: SpawnCallContext
-): Promise<SubAgentCallResult> {
-  const briefFor = (goal: string, ctxFiles: string[]) =>
-    buildBriefFor(ctx.buildParentBrief, spawnCall.id, goal, ctxFiles);
-  if (spawnCall.function.name !== "spawn_subagent") {
-    const task = parseSubAgentTaskArgs(spawnCall.function.arguments);
-    // A resume (`subagent_task` message) gets a fresh brief: the session must
-    // not run on the facts of the submit that spawned it.
-    const resumes = !("error" in task) && task.action === "message";
-    const parentBrief = resumes ? await briefFor(task.message ?? "", []) : undefined;
-    return ctx.subAgentHandler.handleSubAgentTask(spawnCall, {
-      ...ctx.parentFacts,
-      ...(parentBrief ? { parentBrief } : {})
+    const diagnostics: ToolDiagnosticEnvelope[] = [];
+    const overlap = overlaps.get(i);
+    if (overlap) diagnostics.push(buildSubAgentSharedPathsDiagnostic(overlap));
+    if (rewrittenFiles.length > 0) diagnostics.push(buildSubAgentRewriteDiagnostic(rewrittenFiles));
+    if (missingFiles.length > 0)
+      diagnostics.push(buildSubAgentMissingFilesDiagnostic(missingFiles));
+    if (reportCount > 1 && allReportsCompleted && i === outcomes.length - 1) {
+      diagnostics.push(buildSubAgentBatchCompleteDiagnostic(reportCount));
+    }
+    history.addMessage({
+      role: "tool",
+      tool_call_id: spawnCall.id,
+      content: [compactResult, ...diagnostics.map(formatToolDiagnosticEnvelope)].join("\n\n")
     });
-  }
-  const args = parseSpawnSubAgentArgs(spawnCall.function.arguments);
-  const parentBrief = await briefFor(args?.prompt ?? "", args?.ctxFiles ?? []);
-  return ctx.subAgentHandler.handleSpawnSubAgent(spawnCall, {
-    ...ctx.parentFacts,
-    parentHistorySummary: ctx.summary,
-    userTexts: ctx.userTexts,
-    parentBrief
+    eventEmitter.emit({
+      type: "tool_result",
+      orchestratorId,
+      toolName: spawnCall.function.name,
+      toolCallId: spawnCall.id,
+      arguments: spawnCall.function.arguments,
+      output: compactResult
+    });
   });
 }
 
@@ -321,20 +291,8 @@ export async function processSubAgentSpawnTurn(options: SubAgentSpawnTurnOptions
     await Promise.all(reportTexts.map((text) => Promise.resolve(onSubAgentReport(text))));
   }
 
-  // Claims are checked against disk before anything is booked: a file the
-  // sub-agent only described never arms verification or the session ledger.
-  // Observed writes need no check — the write tool reported them.
-  const claimed = new Set(outcomes.flatMap((outcome) => outcome.claimedFiles));
-  const missing = new Set(
-    claimed.size > 0 ? (await verifyFilesExist(workspaceRoot, claimed)).missing : []
-  );
+  const { missing, landedBySpawn, overlaps } = await checkSubAgentClaims(workspaceRoot, outcomes);
   if (missing.size > 0) allReportsCompleted = false;
-
-  const landedBySpawn = outcomes.map(
-    ({ written, claimedFiles }) =>
-      new Set([...written, ...claimedFiles.filter((filePath) => !missing.has(filePath))])
-  );
-  const overlaps = findSharedWrites(landedBySpawn);
 
   const booking: SubAgentWriteBooking = {
     filesCreatedBySubAgents,
@@ -342,31 +300,9 @@ export async function processSubAgentSpawnTurn(options: SubAgentSpawnTurnOptions
     fileWriteGenerations,
     onWorkspaceMutated
   };
-  outcomes.forEach(({ spawnCall, compactResult, claimedFiles }, i) => {
-    const missingFiles = claimedFiles.filter((filePath) => missing.has(filePath));
-    const rewrittenFiles = bookSubAgentWrites(landedBySpawn[i]!, booking);
-
-    const diagnostics: ToolDiagnosticEnvelope[] = [];
-    const overlap = overlaps.get(i);
-    if (overlap) diagnostics.push(buildSubAgentSharedPathsDiagnostic(overlap));
-    if (rewrittenFiles.length > 0) diagnostics.push(buildSubAgentRewriteDiagnostic(rewrittenFiles));
-    if (missingFiles.length > 0)
-      diagnostics.push(buildSubAgentMissingFilesDiagnostic(missingFiles));
-    if (reportCount > 1 && allReportsCompleted && i === outcomes.length - 1) {
-      diagnostics.push(buildSubAgentBatchCompleteDiagnostic(reportCount));
-    }
-    history.addMessage({
-      role: "tool",
-      tool_call_id: spawnCall.id,
-      content: [compactResult, ...diagnostics.map(formatToolDiagnosticEnvelope)].join("\n\n")
-    });
-    eventEmitter.emit({
-      type: "tool_result",
-      orchestratorId,
-      toolName: spawnCall.function.name,
-      toolCallId: spawnCall.id,
-      arguments: spawnCall.function.arguments,
-      output: compactResult
-    });
-  });
+  answerSubAgentCalls(
+    { orchestratorId, history, eventEmitter },
+    { outcomes, landedBySpawn, overlaps, missing, reportCount, allReportsCompleted },
+    booking
+  );
 }
