@@ -15,10 +15,10 @@ import { resolveSamplingParams } from "../../models/sampling-policy.js";
 import type { ReasoningEffortWire } from "../thinking-mode-config.js";
 import { resolvePreDiscoveryContextTokens } from "../turn/provider-limits/provider-payload-policy.js";
 import type { CompactionBridgeTurn } from "../turn/history/history-manager-types.js";
-import type { AgentOrchestratorState } from "./orchestrator-state.js";
+import type { OrchestratorHost } from "./phases/types.js";
 
 export type CompactionBridgeTurnHost = Pick<
-  AgentOrchestratorState,
+  OrchestratorHost,
   "systemPrompt" | "activeRunControls" | "getServedContextTokens"
 >;
 

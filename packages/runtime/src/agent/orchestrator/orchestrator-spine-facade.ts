@@ -62,6 +62,17 @@ export function suspendForPermission(host: SpineFacadeHost, toolCallId: string):
   transitionTurn(host, "awaiting_permission", `permission:${toolCallId}`);
 }
 
+/** The permission middleware's notices that a call waits for, or got, its answer. */
+export function permissionSpineHooks(host: SpineFacadeHost): {
+  onSuspend: (toolCallId: string) => void;
+  onResume: (toolCallId: string) => void;
+} {
+  return {
+    onSuspend: (id) => suspendForPermission(host, id),
+    onResume: (id) => resumeFromPermission(host, id)
+  };
+}
+
 export function resumeFromPermission(host: SpineFacadeHost, toolCallId: string): void {
   if (!host.pendingPermissionCallIds.delete(toolCallId)) return;
   // The turn is only running again once EVERY prompt is answered.

@@ -346,8 +346,8 @@ describe("loop turn state ownership", () => {
   it("keeps the orchestrator host's assignable fields at or below the baseline", () => {
     const source = (name: string): ts.SourceFile =>
       sourceOf(readFileSync(path.join(REPO_ROOT, ORCHESTRATOR_DIR, name), "utf8"));
-    const assignable = assignableClassProperties(source("orchestrator-state.ts"))
-      .map((property) => property.replace("AgentOrchestratorState.", ""))
+    const assignable = assignableClassProperties(source("orchestrator.ts"))
+      .map((property) => property.replace("AgentOrchestrator.", ""))
       .sort();
     expect(
       assignable,

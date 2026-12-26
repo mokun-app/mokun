@@ -20,12 +20,12 @@ import type {
   CompactionBridgeTurn,
   HistoryCompactionResult
 } from "../turn/history/history-manager-types.js";
-import type { AgentOrchestratorState } from "./orchestrator-state.js";
+import type { OrchestratorHost } from "./phases/types.js";
 import type { RunHandleState } from "./host-run-state.js";
 import type { ToolSurfaceState } from "./host-tool-surface-state.js";
 
 export interface UserCompactionHost extends Pick<
-  AgentOrchestratorState,
+  OrchestratorHost,
   | "systemPrompt"
   | "id"
   | "eventEmitter"

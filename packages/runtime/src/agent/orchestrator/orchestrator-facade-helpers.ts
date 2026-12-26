@@ -18,6 +18,9 @@ import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { buildTodoTailReminder } from "../turn/history/todo-tail-reminder.js";
 import type { AgentOrchestratorConfig } from "./types.js";
 import type { QualitySessionDelta } from "../../tools/workspace/workspace-quality-god-file.js";
+import type { ScanSession } from "../../tools/project-verify-baseline.js";
+import { verifyBaselineRunner } from "../turn/run/done-check-baseline.js";
+import { resolveEditRecoveryLimits } from "./edit-recovery-policy.js";
 
 export interface CancelHost {
   readonly run: Pick<RunHandleState, "abortController">;
@@ -140,6 +143,27 @@ export function noteSessionFileWriteBaseline(
   preWriteContent: string | null
 ): void {
   host.run.activeLoopCtx?.noteSessionFileWriteBaseline(relPath, preWriteContent);
+}
+
+/** What this run's scans are judged against: the files it created / grew and the tree before it. */
+export function getScanSession(
+  host: LoopAccessorHost & {
+    readonly workspaceRoot: string;
+    readonly preRunTree: AgentOrchestratorConfig["preRunTree"];
+  }
+): ScanSession {
+  const sessionDelta = getQualitySessionDelta(host);
+  const memo = host.run.activeLoopCtx?.baselineMemo;
+  return {
+    ...(sessionDelta ? { sessionDelta } : {}),
+    ...(memo && host.preRunTree ? { verifyBaseline: verifyBaselineRunner(host, memo) } : {})
+  };
+}
+
+/** Diagnostic-regression rollback arms per serving class (edit-recovery limits). */
+export function isDiagnosticRollbackArmed(host: LoopAccessorHost): boolean {
+  return resolveEditRecoveryLimits(host.run.activeLoopCtx?.taskHarness.servingClass)
+    .rollbackOnDiagnosticRegression;
 }
 
 export function getTurnPhase(host: LoopAccessorHost): TurnPhase {

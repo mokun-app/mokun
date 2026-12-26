@@ -1,10 +1,4 @@
-/**
- * Agent orchestrator with parent/child hierarchy.
- *
- * Host/façade: lifecycle (submit / execute / cancel / reset), the parent/child
- * tree, and one-line delegation into `orchestrator/` owners. Instance state and
- * its pre-bootstrap defaults live in `orchestrator/orchestrator-state.ts`.
- */
+/** Host/façade of one agent: the state the loop reads, and delegation into `orchestrator/` owners. */
 
 import type { TurnEnding } from "../../contracts/agent-state.js";
 import type {
@@ -12,70 +6,57 @@ import type {
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
 import type { ModelRole } from "../../models/types.js";
-import type { AnyAgentEvent, EventSubscription } from "../events.js";
+import type { ModelRuntimeProfile } from "../../models/model-runtime-profile.js";
+import type { AgentEventEmitter, AnyAgentEvent, EventSubscription } from "../events.js";
 import type { ImageAttachment } from "../../image/types.js";
 import type { AttachmentEvidenceTarget } from "../attachment-evidence-policy.js";
+import { StreamAccumulator } from "../dialect/stream-accumulator.js";
+import { ToolRegistry } from "../tool-registry.js";
+import type { ToolMiddleware } from "../tool-middleware.js";
+import type { ModelSelectionResult } from "../sub-agent.js";
+import type { ToolOutcomePresentation } from "../airlock/types.js";
+import type { HarnessPolicyEngine } from "../policy/policy-engine.js";
+import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import type { OrchestratorStatus, AgentOrchestratorConfig } from "./types.js";
-import type { TurnPhase } from "./turn-state-machine.js";
-import type { RecoveryCeiling, RecoveryEvent, RecoveryScope } from "./recovery/recovery-engine.js";
-import type { WarmTurnSurface } from "../side-call/warm-side-call.js";
+import { PromptStabilityMonitor } from "./prompt-stability.js";
+import type { TurnPhase, TurnStateMachine } from "./turn-state-machine.js";
+import type {
+  RecoveryCeiling,
+  RecoveryEngine,
+  RecoveryEvent,
+  RecoveryScope
+} from "./recovery/recovery-engine.js";
+import type { ControlDelivery } from "./run-control-delivery.js";
+import { LoopGuard } from "./loop-guards.js";
+import type { HistoryManager } from "./history/history-manager.js";
+import type { SubAgentHandler } from "./sub-agent-handler.js";
+import { SubAgentResultCompactor } from "./sub-agent-results.js";
+import { DialectLatchState } from "./host-dialect-state.js";
+import { ownerCallbacksOf, type OwnerCallbacks } from "./host-owner-callbacks.js";
+import { RunHandleState } from "./host-run-state.js";
+import { SubmitCounterState } from "./host-submit-counters-state.js";
+import { SubmitInputState } from "./host-submit-input-state.js";
+import { ToolSurfaceState } from "./host-tool-surface-state.js";
 import type { RunControlEntry } from "./phases/run-control-types.js";
-import { AgentOrchestratorState } from "./orchestrator-state.js";
+import { RECOVERY_BUDGETS, type RecoveryBudgetKey } from "../turn/run/recovery-budgets.js";
+import type { WarmTurnSurface } from "../side-call/warm-side-call.js";
+import { RunLifecycle } from "./orchestrator-run-lifecycle.js";
+import { beginUserMessageRun } from "./orchestrator-run-entry.js";
+import * as facade from "./orchestrator-facade-helpers.js";
+import * as spine from "./orchestrator-spine-facade.js";
+import { beginSubmit } from "./reset-submit-scoped-state.js";
 import { invokeOrchestratorLoopRecovery } from "./loop-recovery.js";
 import { runOrchestratorLoop } from "./phases/run-loop.js";
-import { whenStopHooksSettled } from "./phases/finalize-turn-stop-hook.js";
 import { bootstrapOrchestrator } from "./instance-bootstrap.js";
 import { wirePermissionMiddleware } from "./instance-bootstrap-permission.js";
-import {
-  maybeRedirectWebCollectionDetour as redirectWebCollectionDetour,
-  type WebCollectionDetourRedirectInput
-} from "./web-collection-redirect.js";
-import {
-  setRunControl as setRunControlImpl,
-  type RunControlOptions,
-  withRunControls as withRunControlsImpl
-} from "./run-controls.js";
-import {
-  discardVisibleAssistantTurn as discardVisibleAssistantTurnImpl,
-  emitTurnEndedToClient as emitTurnEndedToClientImpl
-} from "./chat-draft-presentation.js";
-import {
-  replaceTools as replaceToolsImpl,
-  setRefreshToolsForContext as setRefreshToolsForContextImpl,
-  maybeRefreshToolsForContext as maybeRefreshToolsForContextImpl
-} from "./tool-surface.js";
-import {
-  recordRecovery as recordRecoveryImpl,
-  type RecoveryAttempt,
-  recoveryCount as recoveryCountImpl,
-  recordOutcomeAwareQaNudge as recordOutcomeAwareQaNudgeImpl,
-  resetSubmitRecoveryBudget as resetSubmitRecoveryBudgetImpl,
-  authorizeRollbackRecovery as authorizeRollbackRecoveryImpl
-} from "./recovery/recovery-facade.js";
-import { resolveEditRecoveryLimits } from "./edit-recovery-policy.js";
-import { runPostCompactionStep } from "./compaction-facts.js";
-import { verifyBaselineRunner } from "../turn/run/done-check-baseline.js";
-import {
-  assertReadyForRunImpl,
-  beginSpineSubmitImpl,
-  beginUserMessageRunImpl,
-  cancelOrchestratorRun,
-  getEvidenceLedgerImpl,
-  getFilesModifiedThisSessionImpl,
-  getQualitySessionDeltaImpl,
-  getQaGateStateImpl,
-  getSlicePlanActiveImpl,
-  getTurnPhaseImpl,
-  getForkSurfaceImpl,
-  getWarmTurnSurfaceImpl,
-  noteSessionFileWriteBaselineImpl,
-  resumeFromPermissionImpl,
-  suspendForPermissionImpl,
-  transitionTurnImpl
-} from "./orchestrator-delegates.js";
+import * as webCollection from "./web-collection-redirect.js";
+import * as runControls from "./run-controls.js";
+import * as chatDraft from "./chat-draft-presentation.js";
+import * as surfaceRefresh from "./tool-surface.js";
+import * as recovery from "./recovery/recovery-facade.js";
+import { postCompactionHostOf, runPostCompactionStep } from "./compaction-facts.js";
 import { runUserInitiatedCompaction } from "./user-compaction.js";
 import type { RunControlKey } from "./run-control-keys.js";
-import type { RecoveryBudgetKey } from "../turn/run/recovery-budgets.js";
 
 export type { OrchestratorStatus, AgentOrchestratorConfig };
 export type { RunControlEntry };
@@ -83,28 +64,105 @@ export { resolveEffectivePromptBudget } from "../turn/provider-limits/provider-p
 export { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-call/tool-risk-map.js";
 export { tryParseStructuredToolEnvelope } from "../turn/tool-call/structured-tool-mode.js";
 
-type DiscardAudit = Parameters<typeof discardVisibleAssistantTurnImpl>[2];
-type OutcomeAwareQaNudgeOptions = Parameters<typeof recordOutcomeAwareQaNudgeImpl>[1];
-type ReplaceableTools = Parameters<typeof replaceToolsImpl>[1];
+type ReplaceableTools = Parameters<typeof surfaceRefresh.replaceTools>[1];
 
-export class AgentOrchestrator extends AgentOrchestratorState {
-  private _status: OrchestratorStatus = "idle";
-  private liveRun?: Promise<string>;
-  private cancelledRun: Promise<string> | undefined;
-  private cancelledSignal: AbortSignal | undefined;
+export class AgentOrchestrator {
+  // Config-derived fields, the spine engines, `history` and `subAgentHandler`
+  // are assigned by `bootstrapOrchestrator` during construction.
+  readonly id!: string;
+  readonly eventEmitter!: AgentEventEmitter;
+  readonly registry: ToolRegistry = new ToolRegistry();
+
+  systemPrompt!: string;
+  toolContextReminder: string | undefined;
+  readonly acc = new StreamAccumulator();
+
+  maxTurns!: number;
+  middlewares!: ToolMiddleware[];
+  gateway!: AgentOrchestratorConfig["gateway"];
+  gatewayForRole: AgentOrchestratorConfig["gatewayForRole"];
+  modelForRole!: (role: ModelRole) => Promise<ModelSelectionResult>;
+  enableThinking!: boolean;
+  readonly reasoningEffort: AgentOrchestratorConfig["reasoning_effort"];
+  readonly submitInput = new SubmitInputState();
+
+  history!: HistoryManager;
+  loopGuard = new LoopGuard();
+  readonly submitCounters = new SubmitCounterState();
+  refreshToolsForContext?: (input: { query: string; reason: string }) => Promise<boolean>;
+  get maxLoopRecoveries(): number {
+    return RECOVERY_BUDGETS.loopGlobal.limit;
+  }
+  get maxStreamRepetitionRetries(): number {
+    return RECOVERY_BUDGETS.streamRepetition.limit;
+  }
+  subAgentHandler!: SubAgentHandler;
+  readonly subAgentResultCompactor = new SubAgentResultCompactor();
+  readonly hookRunner: AgentOrchestratorConfig["hookRunner"];
+  readonly owner: OwnerCallbacks;
+
+  readonly toolSurface = new ToolSurfaceState();
+  readonly promptStability = new PromptStabilityMonitor();
+  readonly run = new RunHandleState();
+  /** Exit-0 package-manager install seen this session (scaffold-established). */
+  sessionSuccessfulToolchainInstall = false;
+
+  modelProfileCache = new Map<string, ModelRuntimeProfile>();
+  readonly _filesCreatedBySubAgents = new Set<string>();
+  readonly dialect = new DialectLatchState();
+  readonly workspaceRoot!: string;
+  readonly sessionId!: string;
+  readonly responseMode!: "chat" | "code";
+  forkSkillCall: AgentOrchestratorConfig["forkSkillCall"];
+  resolveCapabilityCall: AgentOrchestratorConfig["resolveCapabilityCall"];
+  readonly getTodos: AgentOrchestratorConfig["getTodos"];
+  readonly getActiveTodoObligationEpochId: AgentOrchestratorConfig["getActiveTodoObligationEpochId"];
+  readonly getMaxPromptTokens: AgentOrchestratorConfig["getMaxPromptTokens"];
+  getServedContextTokens: AgentOrchestratorConfig["getServedContextTokens"];
+  readonly prepareServingModel: AgentOrchestratorConfig["prepareServingModel"];
+  readonly getWorkingFolder: AgentOrchestratorConfig["getWorkingFolder"];
+  readonly restateSessionContext: AgentOrchestratorConfig["restateSessionContext"];
+  readonly sessionShellGrants: AgentOrchestratorConfig["sessionShellGrants"];
+  readonly getReadRoots: AgentOrchestratorConfig["getReadRoots"];
+  resolveAttachments: AgentOrchestratorConfig["resolveAttachments"];
+  readonly traceRecorder: AgentOrchestratorConfig["traceRecorder"];
+  /** A permission controller is wired, so `ask` verdicts can reach a human. */
+  readonly hasPermissionChannel: boolean;
+  searchProjectKnowledge: AgentOrchestratorConfig["searchProjectKnowledge"];
+  embedTexts: AgentOrchestratorConfig["embedTexts"];
+  readonly finalQaGateMode!: NonNullable<AgentOrchestratorConfig["finalQaGateMode"]>;
+  readonly preRunTree: AgentOrchestratorConfig["preRunTree"];
+  readonly turnState!: TurnStateMachine;
+  readonly recoveryEngine!: RecoveryEngine;
+  readonly policyEngine!: HarnessPolicyEngine;
+  readonly pendingPermissionCallIds = new Set<string>();
+  readonly unresolvedPartialDeliverables = new Map<string, ToolOutcomePresentation>();
+  readonly untrustedContentLedger: UntrustedContentLedger;
+  readonly activeRunControls = new Map<string, RunControlEntry>();
+  readonly controlDeliveries = new Map<string, ControlDelivery>();
+
+  private readonly lifecycle = new RunLifecycle({
+    beginRun: (message, attachments, contextMessages) =>
+      beginUserMessageRun(this, message, attachments, contextMessages),
+    runLoop: (role) => this.runLoop(role),
+    abortSignal: () => this.run.abortController?.signal,
+    abortRun: () => facade.cancelOrchestratorRun(this)
+  });
 
   constructor(config: AgentOrchestratorConfig) {
-    super(config);
+    this.untrustedContentLedger = config.untrustedContentLedger ?? new UntrustedContentLedger();
+    // An `ask` path-boundary verdict is only answerable when a controller exists;
+    // otherwise the pre-guard has to keep refusing it itself.
+    this.hasPermissionChannel = Boolean(config.permissionPolicy && config.permissionController);
+    this.owner = ownerCallbacksOf(config);
+    this.resolveAttachments = config.resolveAttachments;
 
     bootstrapOrchestrator(this, config);
-    wirePermissionMiddleware(this, config, {
-      onSuspend: (id) => this.suspendForPermission(id),
-      onResume: (id) => this.resumeFromPermission(id)
-    });
+    wirePermissionMiddleware(this, config, spine.permissionSpineHooks(this));
   }
 
   get status(): OrchestratorStatus {
-    return this._status;
+    return this.lifecycle.status;
   }
 
   on(handler: (event: AnyAgentEvent) => void): EventSubscription {
@@ -112,12 +170,12 @@ export class AgentOrchestrator extends AgentOrchestratorState {
   }
 
   discardVisibleAssistantTurn(
-    reason?: Parameters<typeof discardVisibleAssistantTurnImpl>[1],
-    audit?: DiscardAudit,
+    reason?: Parameters<typeof chatDraft.discardVisibleAssistantTurn>[1],
+    audit?: Parameters<typeof chatDraft.discardVisibleAssistantTurn>[2],
     silent = false,
     recommitted = false
   ): void {
-    discardVisibleAssistantTurnImpl(this, reason, audit, silent, recommitted);
+    chatDraft.discardVisibleAssistantTurn(this, reason, audit, silent, recommitted);
   }
 
   emitTurnEndedToClient(
@@ -126,40 +184,25 @@ export class AgentOrchestrator extends AgentOrchestratorState {
     toolCalls: ProviderToolCall[],
     ending?: TurnEnding
   ): void {
-    emitTurnEndedToClientImpl(this, content, reasoningContent, toolCalls, ending);
+    chatDraft.emitTurnEndedToClient(this, content, reasoningContent, toolCalls, ending);
   }
 
-  async execute(
+  execute(
     message: string,
     attachments?: ImageAttachment[],
     role: ModelRole = "main",
     contextMessages: ProviderMessage[] = []
   ): Promise<string> {
-    assertReadyForRunImpl(this._status);
-    try {
-      beginUserMessageRunImpl(this, message, attachments, contextMessages);
-    } catch (error) {
-      this.setStatus("idle");
-      throw error;
-    }
-    this.liveRun = this.runLoop(role);
-    return await this.liveRun;
+    return this.lifecycle.execute(message, attachments, role, contextMessages);
   }
 
   cancel(): void {
-    this.cancelledRun = this.liveRun;
-    // A Stop with no run in flight keeps the last stopped one.
-    this.cancelledSignal = this.run.abortController?.signal ?? this.cancelledSignal;
-    cancelOrchestratorRun(this);
+    this.lifecycle.cancel();
   }
 
-  /**
-   * Resolves once the last cancelled run has unwound (until then `execute`
-   * refuses a new one) and no stop hook it left behind is still running.
-   */
-  async whenCancelledRunSettled(): Promise<void> {
-    await Promise.allSettled([this.cancelledRun]);
-    await whenStopHooksSettled(this.cancelledSignal);
+  /** See `RunLifecycle.whenCancelledRunSettled`. */
+  whenCancelledRunSettled(): Promise<void> {
+    return this.lifecycle.whenCancelledRunSettled();
   }
 
   private async runLoop(role: ModelRole): Promise<string> {
@@ -167,39 +210,37 @@ export class AgentOrchestrator extends AgentOrchestratorState {
   }
 
   beginSpineSubmit(): void {
-    beginSpineSubmitImpl(this);
+    beginSubmit(this);
   }
 
   transitionTurn(phase: TurnPhase, reason?: string): void {
-    transitionTurnImpl(this, phase, reason);
+    spine.transitionTurn(this, phase, reason);
   }
 
-  private suspendForPermission(toolCallId: string): void {
-    suspendForPermissionImpl(this, toolCallId);
-  }
-
-  private resumeFromPermission(toolCallId: string): void {
-    resumeFromPermissionImpl(this, toolCallId);
-  }
-
-  recordRecovery(input: RecoveryAttempt, limit: number, ceiling?: RecoveryCeiling): RecoveryEvent {
-    return recordRecoveryImpl(this, input, limit, ceiling);
+  recordRecovery(
+    input: recovery.RecoveryAttempt,
+    limit: number,
+    ceiling?: RecoveryCeiling
+  ): RecoveryEvent {
+    return recovery.recordRecovery(this, input, limit, ceiling);
   }
 
   recoveryCount(budgetKey: RecoveryBudgetKey, scope: RecoveryScope): number {
-    return recoveryCountImpl(this, budgetKey, scope);
+    return recovery.recoveryCount(this, budgetKey, scope);
   }
 
-  recordOutcomeAwareQaNudge(options: OutcomeAwareQaNudgeOptions): RecoveryEvent {
-    return recordOutcomeAwareQaNudgeImpl(this, options);
+  recordOutcomeAwareQaNudge(
+    options: Parameters<typeof recovery.recordOutcomeAwareQaNudge>[1]
+  ): RecoveryEvent {
+    return recovery.recordOutcomeAwareQaNudge(this, options);
   }
 
   resetSubmitRecoveryBudget(budgetKey: RecoveryBudgetKey): void {
-    resetSubmitRecoveryBudgetImpl(this, budgetKey);
+    recovery.resetSubmitRecoveryBudget(this, budgetKey);
   }
 
   setStatus(status: OrchestratorStatus): void {
-    this._status = status;
+    this.lifecycle.setStatus(status);
   }
 
   setHistory(messages: ProviderMessage[]): void {
@@ -221,12 +262,12 @@ export class AgentOrchestrator extends AgentOrchestratorState {
   }
 
   getWarmTurnSurface(): WarmTurnSurface | undefined {
-    return getWarmTurnSurfaceImpl(this);
+    return facade.getWarmTurnSurface(this);
   }
 
   /** The live surface plus the final answer — for idle side calls (title, memory). */
   getForkSurface(): WarmTurnSurface | undefined {
-    return getForkSurfaceImpl(this);
+    return facade.getForkSurface(this);
   }
 
   async invokeLoopRecovery(
@@ -248,21 +289,23 @@ export class AgentOrchestrator extends AgentOrchestratorState {
     this.toolContextReminder = reminder;
   }
 
-  maybeRedirectWebCollectionDetour(input: WebCollectionDetourRedirectInput): RecoveryEvent | null {
-    return redirectWebCollectionDetour(this, input);
+  maybeRedirectWebCollectionDetour(
+    input: webCollection.WebCollectionDetourRedirectInput
+  ): RecoveryEvent | null {
+    return webCollection.maybeRedirectWebCollectionDetour(this, input);
   }
 
   setRefreshToolsForContext(
     callback: (input: { query: string; reason: string }) => Promise<boolean>
   ): void {
-    setRefreshToolsForContextImpl(this, callback);
+    surfaceRefresh.setRefreshToolsForContext(this, callback);
   }
 
   async maybeRefreshToolsForContext(
     reason: string,
     extraContext = ""
   ): Promise<RecoveryEvent | null> {
-    return maybeRefreshToolsForContextImpl(this, reason, extraContext);
+    return surfaceRefresh.maybeRefreshToolsForContext(this, reason, extraContext);
   }
 
   /** After every structural compaction: re-commit submit context, re-hydrate files. */
@@ -270,17 +313,8 @@ export class AgentOrchestrator extends AgentOrchestratorState {
     bridgeSummary?: string,
     rehydrationMaxTokens?: number
   ): Promise<void> {
-    await runPostCompactionStep(
-      {
-        restateSessionContext: this.restateSessionContext,
-        loopCtx: this.run.activeLoopCtx,
-        history: this.history,
-        workspaceRoot: this.workspaceRoot,
-        taskId: this.id
-      },
-      bridgeSummary,
-      rehydrationMaxTokens
-    );
+    const host = postCompactionHostOf(this);
+    await runPostCompactionStep(host, bridgeSummary, rehydrationMaxTokens);
   }
 
   /** User `/compact` — structural bridge that may bypass the automatic epoch gate. */
@@ -289,19 +323,23 @@ export class AgentOrchestrator extends AgentOrchestratorState {
   }
 
   replaceTools(tools: ReplaceableTools, subAgentTools: ReplaceableTools): boolean {
-    return replaceToolsImpl(this, tools, subAgentTools);
+    return surfaceRefresh.replaceTools(this, tools, subAgentTools);
   }
 
   setAttachmentEvidenceTargets(targets: readonly AttachmentEvidenceTarget[]): void {
     this.submitInput.setAttachmentEvidenceTargets(targets);
   }
 
-  setRunControl(key: RunControlKey, content: string, options?: RunControlOptions): void {
-    setRunControlImpl(this, key, content, options);
+  setRunControl(
+    key: RunControlKey,
+    content: string,
+    options?: runControls.RunControlOptions
+  ): void {
+    runControls.setRunControl(this, key, content, options);
   }
 
   withRunControls(messages: ProviderMessage[]): ProviderMessage[] {
-    return withRunControlsImpl(this, messages);
+    return runControls.withRunControls(this, messages);
   }
 
   setResolveAttachments(resolveAttachments: AgentOrchestratorConfig["resolveAttachments"]): void {
@@ -309,47 +347,39 @@ export class AgentOrchestrator extends AgentOrchestratorState {
   }
 
   getQaGateState(): import("../qa-gate.js").QaGateState | undefined {
-    return getQaGateStateImpl(this);
+    return facade.getQaGateState(this);
   }
 
   getEvidenceLedger(): import("../evidence/evidence-ledger.js").EvidenceLedger | undefined {
-    return getEvidenceLedgerImpl(this);
+    return facade.getEvidenceLedger(this);
   }
 
   getSlicePlanActive(): boolean {
-    return getSlicePlanActiveImpl(this);
+    return facade.getSlicePlanActive(this);
   }
 
   getFilesModifiedThisSession(): string[] {
-    return getFilesModifiedThisSessionImpl(this);
+    return facade.getFilesModifiedThisSession(this);
   }
 
-  /** What this run's scans are judged against: the files it created / grew and the tree before it. */
   getScanSession(): import("../../tools/project-verify-baseline.js").ScanSession {
-    const sessionDelta = getQualitySessionDeltaImpl(this);
-    const memo = this.run.activeLoopCtx?.baselineMemo;
-    return {
-      ...(sessionDelta ? { sessionDelta } : {}),
-      ...(memo && this.preRunTree ? { verifyBaseline: verifyBaselineRunner(this, memo) } : {})
-    };
+    return facade.getScanSession(this);
   }
 
   noteSessionFileWriteBaseline(relPath: string, preWriteContent: string | null): void {
-    noteSessionFileWriteBaselineImpl(this, relPath, preWriteContent);
+    facade.noteSessionFileWriteBaseline(this, relPath, preWriteContent);
   }
 
   getTurnPhase(): TurnPhase {
-    return getTurnPhaseImpl(this);
+    return facade.getTurnPhase(this);
   }
 
   authorizeRollbackRecovery(input: { subject: string; cause: string; remedy: string }): boolean {
-    return authorizeRollbackRecoveryImpl(this, input);
+    return recovery.authorizeRollbackRecovery(this, input);
   }
 
-  /** Diagnostic-regression rollback arms per serving class (edit-recovery limits). */
   isDiagnosticRollbackArmed(): boolean {
-    return resolveEditRecoveryLimits(this.run.activeLoopCtx?.taskHarness.servingClass)
-      .rollbackOnDiagnosticRegression;
+    return facade.isDiagnosticRollbackArmed(this);
   }
 
   /** Whether `name` is on this request's tool surface (the registry is rebuilt from the wire). */

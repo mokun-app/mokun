@@ -185,6 +185,23 @@ export interface PostCompactionHost {
   readonly taskId: string;
 }
 
+/** What the post-compaction step reads of an orchestrator, as of this call. */
+export function postCompactionHostOf(orchestrator: {
+  readonly id: string;
+  readonly workspaceRoot: string;
+  readonly run: { readonly activeLoopCtx: PostCompactionLoopState | undefined };
+  readonly history: PostCompactionHistory;
+  readonly restateSessionContext: PostCompactionHost["restateSessionContext"];
+}): PostCompactionHost {
+  return {
+    restateSessionContext: orchestrator.restateSessionContext,
+    loopCtx: orchestrator.run.activeLoopCtx,
+    history: orchestrator.history,
+    workspaceRoot: orchestrator.workspaceRoot,
+    taskId: orchestrator.id
+  };
+}
+
 /**
  * The one step after EVERY structural compaction (bridge, retention-only,
  * provider overflow, `/compact`): tell the session's ambient facts again,
