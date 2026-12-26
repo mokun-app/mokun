@@ -20,11 +20,8 @@ import {
   saveDesignFolder
 } from "../chat/design-folder-index.js";
 import { designFoldersRoot } from "../chat/design-folder-manifest.js";
-import {
-  designSystemProblem,
-  saveFolderWithSystem,
-  withInheritedSystem
-} from "./design-folder-system.js";
+import { saveFolderWithSystem, withInheritedSystem } from "./design-folder-system.js";
+import { designSystemProblem } from "./design-system-choice.js";
 
 /**
  * Design folders (UI: "Project"): the operations behind `createDesignFolder`,

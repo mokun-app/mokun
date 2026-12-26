@@ -22,12 +22,8 @@ import {
   type DesignProjectFact
 } from "../tools/artifact/design-project.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import {
-  withAppDefaultSystem,
-  withNewDesign,
-  withProjectSystem,
-  withUpdatedDesign
-} from "./design-folder-system.js";
+import { withNewDesign, withProjectSystem, withUpdatedDesign } from "./design-folder-system.js";
+import { withAppDefaultSystem } from "./design-default-system.js";
 import {
   isReorderable,
   orderedChatProjects,

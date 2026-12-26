@@ -28,6 +28,26 @@ interface ProjectDeletionOptions {
   onSessionDeleted?: (id: string) => void;
 }
 
+function managedProjectsRoot(configDir: string): string {
+  return path.join(path.resolve(configDir), CHAT_PROJECTS_DIR, CHAT_PROJECT_FOLDERS_DIR);
+}
+
+/** A deleted chat leaves no engine state and no trace folder. */
+function forgetProjectChat(configDir: string, id: string): void {
+  void localEngine().forgetChat(id);
+  rmSync(path.join(configDir, "traces", id.replace(/[^A-Za-z0-9._-]/g, "_")), {
+    recursive: true,
+    force: true
+  });
+}
+
+/** Remove a validated project folder and the state kept for it and its chats. */
+function removeProjectTree(root: string, configDir: string): void {
+  const stateDirs = chatProjectStateDirs(root, configDir);
+  rmSync(root, { recursive: true, force: true });
+  for (const dir of stateDirs) rmSync(dir, { recursive: true, force: true });
+}
+
 /** Runtime owns cleanup; the Swift store commits its index only after this succeeds. */
 export async function deleteChatProjectData(
   options: ProjectDeletionOptions
@@ -35,11 +55,7 @@ export async function deleteChatProjectData(
   const { configDir, workspaceHash, memoryService, onSessionDeleted } = options;
   const root = path.resolve(options.workspaceRoot);
   const originalFolder = existsSync(root) ? statSync(root) : undefined;
-  const projectsRoot = path.join(
-    path.resolve(configDir),
-    CHAT_PROJECTS_DIR,
-    CHAT_PROJECT_FOLDERS_DIR
-  );
+  const projectsRoot = managedProjectsRoot(configDir);
   if (path.dirname(root) !== projectsRoot)
     throw new Error("Only managed chat projects can be deleted");
   // Check both lexical and real parents: a project-folder symlink must not grant deletion elsewhere.
@@ -92,13 +108,7 @@ export async function deleteChatProjectData(
   // folder) runs before the irreversible memory delete and the folder removal;
   // each session's trace folder goes with its session, after that session's checks.
   const deletedSessionIds = await deleteSessionsForWorkspace(root, {
-    cleanup: (id) => {
-      void localEngine().forgetChat(id);
-      rmSync(path.join(configDir, "traces", id.replace(/[^A-Za-z0-9._-]/g, "_")), {
-        recursive: true,
-        force: true
-      });
-    },
+    cleanup: (id) => forgetProjectChat(configDir, id),
     ...(onSessionDeleted ? { onDeleted: onSessionDeleted } : {})
   });
   if (existsSync(root)) {
@@ -113,9 +123,7 @@ export async function deleteChatProjectData(
   }
   // Errors propagate. A partial deletion keeps the index entry available for an idempotent retry.
   memoryService.deleteWorkspaceMemories(workspaceHash);
-  const stateDirs = chatProjectStateDirs(root, configDir);
-  rmSync(root, { recursive: true, force: true });
-  for (const dir of stateDirs) rmSync(dir, { recursive: true, force: true });
+  removeProjectTree(root, configDir);
   return { deletedSessionIds };
 }
 

@@ -168,6 +168,13 @@ export {
 export * from "./chat/chat-project-archive.js";
 export * from "./chat/chat-project-order.js";
 export * from "./projects/design-folder-system.js";
+export * from "./projects/design-system-choice.js";
+export {
+  appDefault,
+  reapplyAppDefault,
+  withAppDefaultSystem,
+  type AppDefault
+} from "./projects/design-default-system.js";
 export * from "./chat/design-folder-index.js";
 export * from "./agent/agent-runs/agent-run-ledger-bookkeeping.js";
 export * from "./agent/agent-runs/agent-run-ledger-db.js";

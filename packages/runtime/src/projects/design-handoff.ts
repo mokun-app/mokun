@@ -119,25 +119,19 @@ function handoffFolder(target: string, projectName: string, projectId: string): 
   return plain;
 }
 
-export function writeDesignHandoff(input: {
-  projectRoot: string;
-  projectName: string;
-  /** The code folder (absolute, existing — `handoffTargetProblem`). */
-  target: string;
-}): DesignHandoff | null {
-  const { projectRoot, projectName, target } = input;
-  // Newest folder of each design first; a folder name met again in an older chat is skipped.
-  const units = listProjectArtifactPreviews(projectRoot).units;
-  if (units.length === 0) return null;
-  const projectId = path.basename(path.resolve(projectRoot));
-  const relative = handoffFolder(target, projectName, projectId);
-  const dir = path.join(target, relative);
-  openHarnessOwnedDirSync(target, path.dirname(relative));
-  const previous = previousHandoff(dir);
-  rmSync(dir, { recursive: true, force: true });
-  openHarnessOwnedDirSync(target, path.join(relative, "pages"));
-  writeFileAtomic(path.join(dir, OWNER_FILE), projectId);
-
+/** Each design's newest artifact folder into `pages/`, one folder per design name. */
+function copyHandoffDesigns(
+  units: ReturnType<typeof listProjectArtifactPreviews>["units"],
+  handoff: {
+    projectRoot: string;
+    projectName: string;
+    projectId: string;
+    target: string;
+    relative: string;
+    dir: string;
+  }
+): Array<{ folder: string; pages: string[] }> {
+  const { projectRoot, projectName, projectId, target, relative, dir } = handoff;
   const copied: Array<{ folder: string; pages: string[] }> = [];
   const taken = new Set<string>();
   for (const unit of units) {
@@ -165,6 +159,36 @@ export function writeDesignHandoff(input: {
     );
     copied.push({ folder, pages: unit.pages.map((page) => path.basename(page.ref)) });
   }
+  return copied;
+}
+
+export function writeDesignHandoff(input: {
+  projectRoot: string;
+  projectName: string;
+  /** The code folder (absolute, existing — `handoffTargetProblem`). */
+  target: string;
+}): DesignHandoff | null {
+  const { projectRoot, projectName, target } = input;
+  // Newest folder of each design first; a folder name met again in an older chat is skipped.
+  const units = listProjectArtifactPreviews(projectRoot).units;
+  if (units.length === 0) return null;
+  const projectId = path.basename(path.resolve(projectRoot));
+  const relative = handoffFolder(target, projectName, projectId);
+  const dir = path.join(target, relative);
+  openHarnessOwnedDirSync(target, path.dirname(relative));
+  const previous = previousHandoff(dir);
+  rmSync(dir, { recursive: true, force: true });
+  openHarnessOwnedDirSync(target, path.join(relative, "pages"));
+  writeFileAtomic(path.join(dir, OWNER_FILE), projectId);
+
+  const copied = copyHandoffDesigns(units, {
+    projectRoot,
+    projectName,
+    projectId,
+    target,
+    relative,
+    dir
+  });
   const designFile = path.join(projectRoot, PROJECT_DESIGN_SYSTEM_FILE);
   const systemDir = path.join(projectRoot, PROJECT_DESIGN_SYSTEM_DIR);
   if (existsSync(designFile)) cpSync(designFile, path.join(dir, PROJECT_DESIGN_SYSTEM_FILE));
