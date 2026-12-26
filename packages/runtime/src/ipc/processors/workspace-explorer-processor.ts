@@ -20,6 +20,114 @@ function fail(error: string): IpcActionResult {
   return { handled: true, result: { success: false, error } };
 }
 
+type ExplorerTarget = Exclude<ReturnType<typeof resolveExplorerRoot>, { error: string }>;
+
+function listFilesAction(target: ExplorerTarget, input: Record<string, unknown>): IpcActionResult {
+  const {
+    path: listPath,
+    depth,
+    includeHidden
+  } = input as {
+    path?: string;
+    depth?: number;
+    includeHidden?: boolean;
+  };
+  return {
+    handled: true,
+    result: listWorkspaceFiles(target.root, {
+      ...(listPath !== undefined ? { path: listPath } : {}),
+      ...(depth !== undefined ? { depth } : {}),
+      ...(includeHidden !== undefined ? { includeHidden } : {})
+    })
+  };
+}
+
+function readFileAction(
+  target: ExplorerTarget,
+  input: Record<string, unknown>,
+  denyHidden: boolean | undefined
+): IpcActionResult {
+  const {
+    path: filePath,
+    maxBytes,
+    encoding
+  } = input as {
+    path?: string;
+    maxBytes?: number;
+    encoding?: "utf8" | "base64";
+  };
+  if (!filePath?.trim()) return fail("path is required");
+  if (
+    denyHidden &&
+    !resolveFileInRoots(path.join(target.root, filePath.trim()), [target.root], {
+      denyHidden: true
+    }).ok
+  ) {
+    return fail(`File not found: ${filePath.trim()}`);
+  }
+  return {
+    handled: true,
+    result: readWorkspaceFile(target.root, filePath.trim(), maxBytes, encoding)
+  };
+}
+
+async function searchFilesAction(
+  deps: Pick<IpcServerDeps, "getWorkspaceFilesRevision">,
+  target: ExplorerTarget,
+  input: Record<string, unknown>
+): Promise<IpcActionResult> {
+  const { query, limit } = input as { query?: string; limit?: number };
+  return {
+    handled: true,
+    result: await searchWorkspaceFiles(target.root, query ?? "", {
+      ...(typeof limit === "number" ? { limit } : {}),
+      revision: explorerRevision(deps, target)
+    })
+  };
+}
+
+async function fileOperationAction(
+  deps: Pick<
+    IpcServerDeps,
+    "checkpointManager" | "notifyWorkspaceFilesChanged" | "store" | "workspaceRoot"
+  >,
+  target: ExplorerTarget,
+  input: Record<string, unknown>
+): Promise<IpcActionResult> {
+  const {
+    op,
+    path: filePath,
+    newPath,
+    content
+  } = input as {
+    op?: WorkspaceFileOperationKind;
+    path?: string;
+    newPath?: string;
+    content?: string;
+  };
+  if (!op || !filePath?.trim()) return fail("op and path are required");
+  if (!target.writable) return fail("The working folder is read-only.");
+  const userChange = explorerUserChange(deps, target);
+  const result = await applyWorkspaceFileOperationForUser({
+    workspaceRoot: target.root,
+    op,
+    relativePath: filePath,
+    ...(typeof newPath === "string" ? { newRelativePath: newPath } : {}),
+    ...(typeof content === "string" ? { content } : {}),
+    ...(userChange ? { userChange } : {})
+  });
+  if (!result.success) return { handled: true, result };
+  // Settle explorers now instead of after the watcher's write delay.
+  deps.notifyWorkspaceFilesChanged?.(
+    explorerChangedPaths(
+      target,
+      [filePath, result.path].filter((entry): entry is string => Boolean(entry))
+    )
+  );
+  const undoPath = result.path ? explorerUndoPath(target, result.path) : undefined;
+  return { handled: true, result: undoPath ? { ...result, undoPath } : result };
+}
+
 /**
  * The file explorer's calls: listing, reading, searching and file operations
  * over the project workspace or — `root: "working-folder"` — the chat's
@@ -48,96 +156,14 @@ export async function handleWorkspaceExplorerAction(
   if ("error" in target) return fail(target.error);
 
   switch (method) {
-    case "listWorkspaceFiles": {
-      const {
-        path: listPath,
-        depth,
-        includeHidden
-      } = input as {
-        path?: string;
-        depth?: number;
-        includeHidden?: boolean;
-      };
-      return {
-        handled: true,
-        result: listWorkspaceFiles(target.root, {
-          ...(listPath !== undefined ? { path: listPath } : {}),
-          ...(depth !== undefined ? { depth } : {}),
-          ...(includeHidden !== undefined ? { includeHidden } : {})
-        })
-      };
-    }
-
-    case "readWorkspaceFile": {
-      const {
-        path: filePath,
-        maxBytes,
-        encoding
-      } = input as {
-        path?: string;
-        maxBytes?: number;
-        encoding?: "utf8" | "base64";
-      };
-      if (!filePath?.trim()) return fail("path is required");
-      if (
-        options.denyHidden &&
-        !resolveFileInRoots(path.join(target.root, filePath.trim()), [target.root], {
-          denyHidden: true
-        }).ok
-      ) {
-        return fail(`File not found: ${filePath.trim()}`);
-      }
-      return {
-        handled: true,
-        result: readWorkspaceFile(target.root, filePath.trim(), maxBytes, encoding)
-      };
-    }
-
-    case "searchWorkspaceFiles": {
-      const { query, limit } = input as { query?: string; limit?: number };
-      return {
-        handled: true,
-        result: await searchWorkspaceFiles(target.root, query ?? "", {
-          ...(typeof limit === "number" ? { limit } : {}),
-          revision: explorerRevision(deps, target)
-        })
-      };
-    }
-
-    case "workspaceFileOperation": {
-      const {
-        op,
-        path: filePath,
-        newPath,
-        content
-      } = input as {
-        op?: WorkspaceFileOperationKind;
-        path?: string;
-        newPath?: string;
-        content?: string;
-      };
-      if (!op || !filePath?.trim()) return fail("op and path are required");
-      if (!target.writable) return fail("The working folder is read-only.");
-      const userChange = explorerUserChange(deps, target);
-      const result = await applyWorkspaceFileOperationForUser({
-        workspaceRoot: target.root,
-        op,
-        relativePath: filePath,
-        ...(typeof newPath === "string" ? { newRelativePath: newPath } : {}),
-        ...(typeof content === "string" ? { content } : {}),
-        ...(userChange ? { userChange } : {})
-      });
-      if (!result.success) return { handled: true, result };
-      // Settle explorers now instead of after the watcher's write delay.
-      deps.notifyWorkspaceFilesChanged?.(
-        explorerChangedPaths(
-          target,
-          [filePath, result.path].filter((entry): entry is string => Boolean(entry))
-        )
-      );
-      const undoPath = result.path ? explorerUndoPath(target, result.path) : undefined;
-      return { handled: true, result: undoPath ? { ...result, undoPath } : result };
-    }
+    case "listWorkspaceFiles":
+      return listFilesAction(target, input);
+    case "readWorkspaceFile":
+      return readFileAction(target, input, options.denyHidden);
+    case "searchWorkspaceFiles":
+      return searchFilesAction(deps, target, input);
+    case "workspaceFileOperation":
+      return fileOperationAction(deps, target, input);
   }
   return { handled: false };
 }
