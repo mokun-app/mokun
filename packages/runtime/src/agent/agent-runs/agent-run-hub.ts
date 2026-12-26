@@ -77,34 +77,84 @@ export function existingAgentRunHub(ctx: RunHubHost): AgentRunHub | undefined {
   return hubs.get(ctx);
 }
 
+/** Settles the ledger runs no live process or chat carries any more. */
+async function settleLedgerOrphans(ctx: RunHubHost, ledger: AgentRunLedger): Promise<void> {
+  // `ps` is asked first, asynchronously, for the other processes' runs; the settle itself is synchronous.
+  const pids = [...new Set(ledger.active().flatMap((run) => (run.pid ? [run.pid] : [])))].filter(
+    (pid) => processIsAlive(pid)
+  );
+  const starts = new Map<number, number | undefined>();
+  for (let i = 0; i < pids.length; i += PS_CONCURRENCY) {
+    await Promise.all(
+      pids.slice(i, i + PS_CONCURRENCY).map(async (pid) => {
+        starts.set(pid, await processStartedAt(pid));
+      })
+    );
+  }
+  ledger.settleOrphans({
+    isAlive: processIsAlive,
+    startedAtOf: (pid) => starts.get(pid),
+    ownPid: process.pid,
+    bootedAt: bootedAt(),
+    chatExists: (id) => ctx.sessionHost.get(id) !== undefined || sessionStoredExists(id)
+  });
+}
+
+/** Moves every live ledger run on with what its open chat shows. */
+function applyLiveActivity(ctx: RunHubHost, ledger: AgentRunLedger): void {
+  for (const run of ledger.active()) {
+    const scope = ctx.sessionHost.get(run.sessionId);
+    if (!scope) {
+      // A queued run whose chat is no longer open here lost its queue (an item that had started would hold its process).
+      if (run.queuedItemId) ledger.settleReleasedQueue(run.sessionId);
+      continue;
+    }
+    const state = scope.store.getState();
+    ledger.applyActivity(
+      run.sessionId,
+      sessionActivityOf(state),
+      Date.now(),
+      () => finalAnswerOf(state.messages),
+      run.queuedItemId ? scope.controller.flushItems.phase(run.queuedItemId) : undefined
+    );
+    // A run that just settled keeps no power: its chat asks like any other from here on.
+    const settled = ledger.get(run.sessionId);
+    if (settled && isTerminalStatus(settled.status)) clearRunPowers(ctx, run.sessionId);
+  }
+}
+
+/** Keeps the latest preflight of an agent; true when it differs from what was kept. */
+function recordCheck(
+  checks: PreflightChecks,
+  projectRoot: string,
+  agent: string,
+  configKey: string,
+  problems: AgentDiagnosticWire[]
+): boolean {
+  const key = titleKey(projectRoot, agent);
+  const before = checks.get(key);
+  if (before?.configKey === configKey && sameWire(before.problems, problems)) return false;
+  checks.set(key, { configKey, problems });
+  return true;
+}
+
+function checkedProblems(
+  checks: PreflightChecks,
+  projectRoot: string,
+  agent: string,
+  configKey: string
+): AgentDiagnosticWire[] {
+  const found = checks.get(titleKey(projectRoot, agent));
+  return found?.configKey === configKey ? found.problems : [];
+}
+
 export function agentRunHub(ctx: RunHubHost): AgentRunHub {
   const existing = hubs.get(ctx);
   if (existing) return existing;
   const ledger = new AgentRunLedger(ctx.configDir);
-  const settleOrphans = async (): Promise<void> => {
-    // `ps` is asked first, asynchronously, for the other processes' runs; the settle itself is synchronous.
-    const pids = [...new Set(ledger.active().flatMap((run) => (run.pid ? [run.pid] : [])))].filter(
-      (pid) => processIsAlive(pid)
-    );
-    const starts = new Map<number, number | undefined>();
-    for (let i = 0; i < pids.length; i += PS_CONCURRENCY) {
-      await Promise.all(
-        pids.slice(i, i + PS_CONCURRENCY).map(async (pid) => {
-          starts.set(pid, await processStartedAt(pid));
-        })
-      );
-    }
-    ledger.settleOrphans({
-      isAlive: processIsAlive,
-      startedAtOf: (pid) => starts.get(pid),
-      ownPid: process.pid,
-      bootedAt: bootedAt(),
-      chatExists: (id) => ctx.sessionHost.get(id) !== undefined || sessionStoredExists(id)
-    });
-  };
   // Callers fire and forget: a failed sweep is noted, never an unhandled rejection.
   const sweepOrphans = (): Promise<void> =>
-    settleOrphans().catch((error: unknown) =>
+    settleLedgerOrphans(ctx, ledger).catch((error: unknown) =>
       noteSuppressedError("agent-run-hub.sweepOrphans", error, "best-effort")
     );
   void sweepOrphans();
@@ -131,25 +181,7 @@ export function agentRunHub(ctx: RunHubHost): AgentRunHub {
   };
 
   const followActivity = () => {
-    for (const run of ledger.active()) {
-      const scope = ctx.sessionHost.get(run.sessionId);
-      if (!scope) {
-        // A queued run whose chat is no longer open here lost its queue (an item that had started would hold its process).
-        if (run.queuedItemId) ledger.settleReleasedQueue(run.sessionId);
-        continue;
-      }
-      const state = scope.store.getState();
-      ledger.applyActivity(
-        run.sessionId,
-        sessionActivityOf(state),
-        Date.now(),
-        () => finalAnswerOf(state.messages),
-        run.queuedItemId ? scope.controller.flushItems.phase(run.queuedItemId) : undefined
-      );
-      // A run that just settled keeps no power: its chat asks like any other from here on.
-      const settled = ledger.get(run.sessionId);
-      if (settled && isTerminalStatus(settled.status)) clearRunPowers(ctx, run.sessionId);
-    }
+    applyLiveActivity(ctx, ledger);
     publish();
   };
   ctx.sessionHost.onActivityChange(followActivity);
@@ -179,16 +211,10 @@ export function agentRunHub(ctx: RunHubHost): AgentRunHub {
       return () => catalogListeners.delete(listener);
     },
     noteCheck: (projectRoot, agent, configKey, problems) => {
-      const key = titleKey(projectRoot, agent);
-      const before = checks.get(key);
-      if (before?.configKey === configKey && sameWire(before.problems, problems)) return;
-      checks.set(key, { configKey, problems });
-      hub.rescanStatus();
+      if (recordCheck(checks, projectRoot, agent, configKey, problems)) hub.rescanStatus();
     },
-    diagnosticsOf: (projectRoot, agent, configKey) => {
-      const found = checks.get(titleKey(projectRoot, agent));
-      return found?.configKey === configKey ? found.problems : [];
-    },
+    diagnosticsOf: (projectRoot, agent, configKey) =>
+      checkedProblems(checks, projectRoot, agent, configKey),
     setTriggerDiagnostics: (list) => {
       if (sameWire(list, diagnostics)) return;
       diagnostics = list;

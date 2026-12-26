@@ -19,7 +19,7 @@ import { importedAgents, runProjectOf, scheduledAgents, servedProjects } from ".
 import { agentDefinitionDirs, AgentCatalogWatch } from "./agent-catalog-watch.js";
 import { AgentFolderTriggers } from "./agent-folder-triggers.js";
 import { isAgentPaused } from "./agent-pause.js";
-import { agentRunHub } from "./agent-run-hub.js";
+import { agentRunHub, type AgentRunHub } from "./agent-run-hub.js";
 import { generatingChatCount } from "./agent-run-lane.js";
 import { startAgentRun } from "./agent-run-launcher.js";
 import { applyRunRetention } from "./agent-run-retention.js";
@@ -42,19 +42,17 @@ function eligible(ctx: AutomationHost): boolean {
   return hasHome && ctx.headlessRun === undefined;
 }
 
-/** Starts the triggers once per runtime; returns the stop function. */
-export function startAgentAutomation(ctx: AutomationHost): () => void {
-  if (!eligible(ctx)) return () => {};
-  const existing = running.get(ctx);
-  if (existing) return existing;
-
-  const hub = agentRunHub(ctx);
+/** The agents whose triggers this runtime serves, re-read after `reset`. */
+function triggerSources(ctx: AutomationHost, hub: AgentRunHub) {
   let cache: ScheduledAgent[] | null = null;
   const agents = (): ScheduledAgent[] => (cache ??= scheduledAgents(ctx));
   const home = (agent: ScheduledAgent) => runProjectOf(ctx, agent.project, agent.entry);
   const paused = (agent: ScheduledAgent) =>
     isAgentPaused(ctx, hub.ledger, home(agent), agent.entry);
   const startRun = (request: Parameters<typeof startAgentRun>[1]) => startAgentRun(ctx, request);
+  const reset = () => {
+    cache = null;
+  };
 
   const servedRoots = (): string[] => [
     ...new Set([
@@ -62,7 +60,14 @@ export function startAgentAutomation(ctx: AutomationHost): () => void {
       ...agents().map((agent) => home(agent).root)
     ])
   ];
+  return { agents, home, paused, startRun, servedRoots, reset };
+}
 
+type TriggerSources = ReturnType<typeof triggerSources>;
+
+/** The scheduler, the folder triggers, the watch on the definition folders and retention. */
+function triggerServices(ctx: AutomationHost, hub: AgentRunHub, sources: TriggerSources) {
+  const { agents, home, paused, startRun, servedRoots } = sources;
   const scheduler = new AgentScheduler({
     agents,
     home,
@@ -110,14 +115,27 @@ export function startAgentAutomation(ctx: AutomationHost): () => void {
       noteSuppressedError("agent-automation.retention", error, "best-effort");
     }
   };
+  return { scheduler, folders, catalogWatch, retain };
+}
 
+type TriggerServices = ReturnType<typeof triggerServices>;
+
+/** Re-reads and prunes after the definitions changed; returns the unsubscribe. */
+function followCatalogChanges(
+  ctx: AutomationHost,
+  hub: AgentRunHub,
+  sources: TriggerSources,
+  services: TriggerServices
+): () => void {
+  const { agents, home } = sources;
+  const { scheduler, folders } = services;
   const knownPaths = new Map<string, string>();
   const candidatePaths = (root: string, agent: string) => [
     path.join(root, ".mokun", "agents", `${agent}.md`),
     path.join(ctx.configDir, "agents", `${agent}.md`)
   ];
-  const offCatalog = hub.onCatalogChange(() => {
-    cache = null;
+  return hub.onCatalogChange(() => {
+    sources.reset();
     folders.sync();
     void scheduler.refresh();
     try {
@@ -133,6 +151,11 @@ export function startAgentAutomation(ctx: AutomationHost): () => void {
       noteSuppressedError("agent-automation.prune", error, "best-effort");
     }
   });
+}
+
+/** Retries what waits once a run or a chat's answer ends; returns the unsubscribes. */
+function followRunsAndChats(ctx: AutomationHost, hub: AgentRunHub, services: TriggerServices) {
+  const { scheduler, folders, retain } = services;
   // A run ending frees a busy agent: what waits for it (slots, files) tries now.
   let liveRuns = hub.ledger.active().length;
   const offLedger = hub.ledger.onChange(() => {
@@ -155,6 +178,21 @@ export function startAgentAutomation(ctx: AutomationHost): () => void {
     folders.serve({ force: true });
     void scheduler.retryDue();
   });
+  return { offLedger, offActivity };
+}
+
+/** Starts the triggers once per runtime; returns the stop function. */
+export function startAgentAutomation(ctx: AutomationHost): () => void {
+  if (!eligible(ctx)) return () => {};
+  const existing = running.get(ctx);
+  if (existing) return existing;
+
+  const hub = agentRunHub(ctx);
+  const sources = triggerSources(ctx, hub);
+  const services = triggerServices(ctx, hub, sources);
+  const { scheduler, folders, catalogWatch } = services;
+  const offCatalog = followCatalogChanges(ctx, hub, sources, services);
+  const { offLedger, offActivity } = followRunsAndChats(ctx, hub, services);
   // The user travelled: "08:00" means the new zone's 08:00 from now on.
   const offZone = onHostTimeZoneChange(() => {
     void scheduler.refresh();

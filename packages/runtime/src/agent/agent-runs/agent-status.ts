@@ -33,7 +33,7 @@ import {
   nextRunOf
 } from "./agent-trigger-state.js";
 import { agentTrustOf } from "./agent-consent.js";
-import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { AgentRunLedger, LedgerRun } from "./agent-run-ledger.js";
 import { pendingByAgent } from "./agent-status-pending.js";
 import { latestDidNotRun, recentEnds, runsByAgent } from "./agent-status-runs.js";
 
@@ -58,6 +58,34 @@ export type PreflightChecks = Map<string, { configKey: string; problems: AgentDi
 
 export function titleKey(root: string, agent: string): string {
   return `${root}\n${agent}`;
+}
+
+/** Imported definitions are listed for Run now and their trust card; they never fire here. */
+function addImportedAgents(
+  view: TriggerView,
+  ctx: { configDir: string; workspaceRoot: string; isChatMode: boolean },
+  checks: PreflightChecks
+): void {
+  for (const { project, entry } of importedAgents(ctx)) {
+    const trust = agentTrustOf(ctx, project, entry);
+    const check = checks.get(titleKey(project.root, entry.name));
+    const problems = [
+      ...(!trust || trust.state === "trusted"
+        ? []
+        : [{ code: "needs_trust" as const, subject: entry.name }]),
+      ...(check?.configKey === agentConfigKey(entry) ? check.problems : [])
+    ];
+    view.titles.set(titleKey(project.root, entry.name), agentTitle(entry));
+    view.agents.push({
+      name: entry.name,
+      title: agentTitle(entry),
+      projectId: project.projectId,
+      paused: false,
+      notifyMode: entryNotifyMode(entry),
+      ...(problems.length > 0 ? { diagnostics: problems } : {}),
+      ...(trust ? { trust: trust.state } : {})
+    });
+  }
 }
 
 export function scanTriggers(
@@ -112,27 +140,7 @@ export function scanTriggers(
       });
     }
   }
-  // Imported definitions are listed for Run now and their trust card; they never fire here.
-  for (const { project, entry } of importedAgents(ctx)) {
-    const trust = agentTrustOf(ctx, project, entry);
-    const check = checks.get(titleKey(project.root, entry.name));
-    const problems = [
-      ...(!trust || trust.state === "trusted"
-        ? []
-        : [{ code: "needs_trust" as const, subject: entry.name }]),
-      ...(check?.configKey === agentConfigKey(entry) ? check.problems : [])
-    ];
-    view.titles.set(titleKey(project.root, entry.name), agentTitle(entry));
-    view.agents.push({
-      name: entry.name,
-      title: agentTitle(entry),
-      projectId: project.projectId,
-      paused: false,
-      notifyMode: entryNotifyMode(entry),
-      ...(problems.length > 0 ? { diagnostics: problems } : {}),
-      ...(trust ? { trust: trust.state } : {})
-    });
-  }
+  addImportedAgents(view, ctx, checks);
   view.nextRuns.sort((a, b) => a.nextRunAt.localeCompare(b.nextRunAt));
   view.agents.sort(
     (a, b) =>
@@ -157,6 +165,52 @@ function pendingArguments(
   return ask.command ? JSON.stringify({ command: ask.command }) : undefined;
 }
 
+/** A run that waits on the user, with the ask it waits on. */
+function waitingEntry(
+  ctx: { sessionHost: LiveChats; mcpStacks?: ConnectedTools },
+  view: TriggerView,
+  run: LedgerRun
+) {
+  const state = ctx.sessionHost.get(run.sessionId)?.store.getState();
+  const ask = state?.pendingPermission;
+  // Always allow offers the narrowest rule for this very call, never the whole tool.
+  const args = state && ask ? pendingArguments(state, ask) : undefined;
+  const toolOf = (name: string) =>
+    ctx.mcpStacks
+      ?.peek(ctx.mcpStacks.rootFor({ workspaceOverride: run.projectRoot }))
+      ?.tools.find((tool) => tool.name === name);
+  const rule =
+    ask && ask.forced !== true && !ask.dryRun && !ask.safetyWarning && args !== undefined
+      ? alwaysAllowRule(ask.toolName, args, {
+          workspaceRoot: run.projectRoot,
+          mcpServerIdOf: (name) => toolOf(name)?.serverId
+        })
+      : undefined;
+  return {
+    sessionId: run.sessionId,
+    agent: run.agent,
+    title: view.titles.get(titleKey(run.projectRoot, run.agent)) ?? run.agent,
+    projectId: view.projectIds.get(run.projectRoot) ?? "",
+    ...(ask
+      ? {
+          toolName: ask.toolName,
+          toolLabel: toolNameLabel(ask.toolName, ask.command),
+          reason: ask.reason,
+          askId: ask.toolCallId,
+          ...(ask.dryRun
+            ? {
+                dryRun: {
+                  ...(ask.dryRun.hint ? { hint: ask.dryRun.hint } : {}),
+                  ...(ask.dryRun.argsSummary ? { argsSummary: ask.dryRun.argsSummary } : {})
+                }
+              }
+            : {})
+        }
+      : {}),
+    ...(rule ? { rememberRule: rule } : {})
+  };
+}
+
 export function composeAgentsStatus(
   ctx: {
     sessionHost: LiveChats;
@@ -172,46 +226,7 @@ export function composeAgentsStatus(
   const runs = ledger.all();
   const waiting = runs
     .filter((run) => run.status === "waiting")
-    .map((run) => {
-      const state = ctx.sessionHost.get(run.sessionId)?.store.getState();
-      const ask = state?.pendingPermission;
-      // Always allow offers the narrowest rule for this very call, never the whole tool.
-      const args = state && ask ? pendingArguments(state, ask) : undefined;
-      const toolOf = (name: string) =>
-        ctx.mcpStacks
-          ?.peek(ctx.mcpStacks.rootFor({ workspaceOverride: run.projectRoot }))
-          ?.tools.find((tool) => tool.name === name);
-      const rule =
-        ask && ask.forced !== true && !ask.dryRun && !ask.safetyWarning && args !== undefined
-          ? alwaysAllowRule(ask.toolName, args, {
-              workspaceRoot: run.projectRoot,
-              mcpServerIdOf: (name) => toolOf(name)?.serverId
-            })
-          : undefined;
-      return {
-        sessionId: run.sessionId,
-        agent: run.agent,
-        title: view.titles.get(titleKey(run.projectRoot, run.agent)) ?? run.agent,
-        projectId: view.projectIds.get(run.projectRoot) ?? "",
-        ...(ask
-          ? {
-              toolName: ask.toolName,
-              toolLabel: toolNameLabel(ask.toolName, ask.command),
-              reason: ask.reason,
-              askId: ask.toolCallId,
-              ...(ask.dryRun
-                ? {
-                    dryRun: {
-                      ...(ask.dryRun.hint ? { hint: ask.dryRun.hint } : {}),
-                      ...(ask.dryRun.argsSummary ? { argsSummary: ask.dryRun.argsSummary } : {})
-                    }
-                  }
-                : {})
-            }
-          : {}),
-        ...(rule ? { rememberRule: rule } : {})
-      };
-    });
+    .map((run) => waitingEntry(ctx, view, run));
   // What is due changes with every attempt, the definition scan does not: joined here.
   const pending = pendingByAgent(ledger);
   const history = runsByAgent(runs);

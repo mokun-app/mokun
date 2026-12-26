@@ -1,5 +1,6 @@
 // ── Agent run turn ──────────────────────────────────────────────────────────
 // The run chat's side of a start: its list entry, the send and its end.
+import { enqueueRun, watchQueuedRun } from "./agent-run-chat.js";
 import { agentRunHub } from "./agent-run-hub.js";
 import { endDryRun } from "./agent-dry-run-state.js";
 import { clearRunPowers } from "./agent-run-grants.js";
@@ -103,4 +104,50 @@ export function finishOfRun(
     run.release();
     ctx.ipcServer.broadcastSessionListUpdated();
   };
+}
+
+/**
+ * Puts a start into the queue of a chat that is still answering. True when the
+ * start is dealt with: queued, or failed to queue. False = send it now.
+ */
+export function queueBehindRunningTurn<S extends RunChatScope>(
+  ctx: LaunchHost<S>,
+  run: {
+    scope: S;
+    sessionId: string;
+    prompt: string;
+    attachments: readonly string[];
+    untrustedInput: SubmitUntrustedInput | undefined;
+    takePowers: () => void;
+    finish: (clearPowers?: boolean) => void;
+    stopRecording: () => void;
+    release: () => void;
+  }
+): boolean {
+  const { scope, sessionId, prompt, attachments, untrustedInput } = run;
+  const { takePowers, finish, stopRecording } = run;
+  const hub = agentRunHub(ctx);
+  let queuedItemId: string | null = null;
+  try {
+    queuedItemId = enqueueRun(ctx, scope, prompt, attachments, untrustedInput);
+  } catch (error) {
+    noteSuppressedError("agent-run-launcher.enqueue", error, "best-effort");
+    hub.ledger.update(sessionId, {
+      status: "failed",
+      endedAt: Date.now(),
+      error: unknownErrorMessage(error)
+    });
+    // The turn in front is not this run's: its powers stay as they are.
+    finish(false);
+    releaseAttachments(ctx, attachments);
+    return true;
+  }
+  if (queuedItemId) {
+    hub.ledger.update(sessionId, { queuedItemId });
+    watchQueuedRun(ctx, scope, { sessionId, queuedItemId, takePowers });
+    stopRecording();
+    run.release();
+    return true;
+  }
+  return false;
 }

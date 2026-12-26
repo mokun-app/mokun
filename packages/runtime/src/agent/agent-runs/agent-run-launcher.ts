@@ -13,7 +13,7 @@ import type { SessionRunOrigin } from "../../sessions/session-run-origin.js";
 import { ownProcessStartedAt } from "../../platform/process-liveness.js";
 import { agentTitle, runProjectOf, type AgentProject } from "./agent-catalog.js";
 import { entryNotifyMode } from "./agent-trigger-state.js";
-import { acquireRunChat, enqueueRun, watchQueuedRun, type RunChat } from "./agent-run-chat.js";
+import { acquireRunChat, type RunChat } from "./agent-run-chat.js";
 import { deliverWhenCompleted } from "./agent-run-delivery.js";
 import { applyAgentGrants, clearRunPowers, isUnattendedTrigger } from "./agent-run-grants.js";
 import { startDryRun } from "./agent-dry-run.js";
@@ -26,7 +26,13 @@ import type { RunChatScope } from "./run-host-views.js";
 import type { LaunchHost } from "./agent-run-start.js";
 import { buildRunPrompt } from "./agent-run-prompt.js";
 import { reservationKey, decideStart, decideLane, preflightGate } from "./agent-run-admission.js";
-import { recordWhenSaved, sendRun, releaseAttachments, finishOfRun } from "./agent-run-turn.js";
+import {
+  recordWhenSaved,
+  sendRun,
+  releaseAttachments,
+  finishOfRun,
+  queueBehindRunningTurn
+} from "./agent-run-turn.js";
 import { runScript } from "./agent-script-run.js";
 
 export type { AgentRunRequest, AgentRunStart };
@@ -153,6 +159,29 @@ function recordRunStart(
   return { origin, startedAt };
 }
 
+/** The grants and read folders the run's own turn works under. */
+function takeRunPowers(ctx: LaunchHost, sessionId: string, request: AgentRunRequest): void {
+  const { entry, kind } = request;
+  applyAgentGrants(ctx, sessionId, isUnattendedTrigger(kind) ? (entry.grants ?? []) : []);
+  setRunReadFolders(ctx, sessionId, request.readFolders ?? []);
+}
+
+function deliverRunAnswer(
+  ctx: LaunchHost,
+  entry: AgentCatalogEntry,
+  sessionId: string,
+  startedAt: number,
+  store: RunChatScope["store"]
+): void {
+  deliverWhenCompleted({
+    ledger: agentRunHub(ctx).ledger,
+    entry,
+    sessionId,
+    startedAt,
+    messages: () => store.getState().messages
+  });
+}
+
 function beginRun<S extends RunChatScope>(
   ctx: LaunchHost<S>,
   request: AgentRunRequest,
@@ -171,10 +200,7 @@ function beginRun<S extends RunChatScope>(
   // chat's running turn takes its powers when its own turn begins: until then
   // the turn in front keeps the ones it was given.
   const queued = reused && store.getState().generating;
-  const takePowers = () => {
-    applyAgentGrants(ctx, sessionId, isUnattendedTrigger(kind) ? (entry.grants ?? []) : []);
-    setRunReadFolders(ctx, sessionId, request.readFolders ?? []);
-  };
+  const takePowers = () => takeRunPowers(ctx, sessionId, request);
   if (!queued) takePowers();
   // The definition's skills load as a skill the user picked in chat: the same activation a typed `/skill` makes.
   for (const skillId of entry.skills ?? []) scope.skillService.activateForCommand(skillId);
@@ -191,15 +217,7 @@ function beginRun<S extends RunChatScope>(
   }
   const prompt = buildRunPrompt(entry, request);
   // A preview never delivers: its simulated answer is not a result.
-  if (!request.dryRun) {
-    deliverWhenCompleted({
-      ledger: hub.ledger,
-      entry,
-      sessionId,
-      startedAt,
-      messages: () => store.getState().messages
-    });
-  }
+  if (!request.dryRun) deliverRunAnswer(ctx, entry, sessionId, startedAt, store);
   const finish = finishOfRun(ctx, {
     sessionId,
     store,
@@ -210,29 +228,21 @@ function beginRun<S extends RunChatScope>(
   // The persistent chat may still be answering: this run waits its turn there.
   const attachments = request.attachments ?? [];
   const untrustedInput = agentRunUntrustedInput(kind, request);
-  if (queued) {
-    let queuedItemId: string | null = null;
-    try {
-      queuedItemId = enqueueRun(ctx, scope, prompt, attachments, untrustedInput);
-    } catch (error) {
-      noteSuppressedError("agent-run-launcher.enqueue", error, "best-effort");
-      hub.ledger.update(sessionId, {
-        status: "failed",
-        endedAt: Date.now(),
-        error: unknownErrorMessage(error)
-      });
-      // The turn in front is not this run's: its powers stay as they are.
-      finish(false);
-      releaseAttachments(ctx, attachments);
-      return { status: "started" as const, sessionId };
-    }
-    if (queuedItemId) {
-      hub.ledger.update(sessionId, { queuedItemId });
-      watchQueuedRun(ctx, scope, { sessionId, queuedItemId, takePowers });
-      stopRecording();
-      opened.release();
-      return { status: "started" as const, sessionId };
-    }
+  if (
+    queued &&
+    queueBehindRunningTurn(ctx, {
+      scope,
+      sessionId,
+      prompt,
+      attachments,
+      untrustedInput,
+      takePowers,
+      finish,
+      stopRecording,
+      release: opened.release
+    })
+  ) {
+    return { status: "started" as const, sessionId };
   }
   if (queued) takePowers();
   void sendRun(
