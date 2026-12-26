@@ -16,11 +16,10 @@ import { protectedWriteTargetReason } from "../../utils/path-identity.js";
 import { evaluateWriteCallBoundary } from "../policy/path-boundary-policy.js";
 import {
   createSubAgentWorktree,
-  formatSubAgentMerge,
-  mergeSubAgentWorktree,
   removeSubAgentWorktree,
   type SubAgentWorktree
 } from "./sub-agent-worktree.js";
+import { formatSubAgentMerge, mergeSubAgentWorktree } from "./sub-agent-worktree-merge.js";
 
 const git = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, stdio: "pipe" });
 

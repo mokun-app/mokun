@@ -7,7 +7,7 @@ import type { OpenAICompatibleGateway } from "../../provider/openai-compatible-g
 import type { ProviderGateway } from "../../models/provider-types.js";
 import { endpointDecodeWidth, servingEndpointKey } from "../../provider/serving-slots.js";
 import { runSubAgentSession } from "../sub-agent/sub-agent-executor.js";
-import type { SubAgentMergeTarget } from "../sub-agent/sub-agent-worktree.js";
+import type { SubAgentMergeTarget } from "../sub-agent/sub-agent-worktree-merge.js";
 import type { SubAgentEventHandler, SubAgentRunResult } from "../sub-agent/types.js";
 import type { ProjectHookRunner } from "../hooks/project-hooks.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";

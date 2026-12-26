@@ -11,14 +11,16 @@ import { runAsSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
 import { runWithToolWorkspace } from "../../tools/tool-workspace-scope.js";
 import {
   createSubAgentWorktree,
-  formatSubAgentMerge,
   keepSubAgentWorktree,
-  mergeSubAgentWorktree,
   removeSubAgentWorktree,
-  type SubAgentMergeResult,
-  type SubAgentMergeTarget,
   type SubAgentWorktree
 } from "../sub-agent/sub-agent-worktree.js";
+import {
+  formatSubAgentMerge,
+  mergeSubAgentWorktree,
+  type SubAgentMergeResult,
+  type SubAgentMergeTarget
+} from "../sub-agent/sub-agent-worktree-merge.js";
 import { appendParentMessage, type SubAgentSession } from "../sub-agent/sub-agent-executor.js";
 import type { SubAgentRunResult } from "../sub-agent/types.js";
 import { trackStopHook } from "./phases/finalize-turn-stop-hook.js";

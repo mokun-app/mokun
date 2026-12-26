@@ -11,9 +11,9 @@ import { discardKeptWorktree, listKeptWorktrees } from "./sub-agent-kept-worktre
 import {
   createSubAgentWorktree,
   keepSubAgentWorktree,
-  mergeSubAgentWorktree,
   type SubAgentWorktree
 } from "./sub-agent-worktree.js";
+import { mergeSubAgentWorktree } from "./sub-agent-worktree-merge.js";
 
 const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", args, { cwd, stdio: "pipe" }).toString();

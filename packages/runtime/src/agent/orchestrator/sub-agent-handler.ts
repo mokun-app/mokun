@@ -12,7 +12,7 @@ import type { ModelRole, PrepareServingModel } from "../../models/types.js";
 import { readSubAgentContextFiles } from "../sub-agent/sub-agent-context-files.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
 import type { ProjectHookRunner } from "../hooks/project-hooks.js";
-import type { SubAgentMergeTarget } from "../sub-agent/sub-agent-worktree.js";
+import type { SubAgentMergeTarget } from "../sub-agent/sub-agent-worktree-merge.js";
 import type { SubAgentDefinition } from "../sub-agent/agent-definitions.js";
 import {
   parseSpawnSubAgentArgs,

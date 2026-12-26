@@ -19,13 +19,12 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { listKeptWorktrees } from "./sub-agent-kept-worktrees.js";
 import {
   createSubAgentWorktree,
-  formatSubAgentMerge,
   keepSubAgentWorktree,
-  mergeSubAgentWorktree,
   removeSubAgentWorktree,
   sweepSubAgentWorktrees,
   type SubAgentWorktree
 } from "./sub-agent-worktree.js";
+import { formatSubAgentMerge, mergeSubAgentWorktree } from "./sub-agent-worktree-merge.js";
 
 function repo(): string {
   const root = makeTempDirSync("mokun-subagent-wt-");

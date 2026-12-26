@@ -6,6 +6,46 @@
 
 import type { SubAgentConfig } from "./types.js";
 
+/**
+ * Section 4: Reference files — embedded within the budget, the rest listed.
+ * Nothing from ctx_files is dropped silently (sub-agent-context-files.ts).
+ */
+function appendReferenceFiles(parts: string[], config: SubAgentConfig): void {
+  if (config.contextFiles.length > 0) {
+    parts.push("## REFERENCE FILES");
+    parts.push(
+      "[These files were current when you were spawned — use this content instead of re-reading the same paths.]"
+    );
+    parts.push("");
+
+    for (const file of config.contextFiles) {
+      const partial =
+        file.embeddedLines !== undefined && file.totalLines !== undefined
+          ? ` — lines 1-${file.embeddedLines} of ${file.totalLines}; read the rest with workspace_read offset=${file.embeddedLines + 1}`
+          : "";
+      parts.push(`### File: \`${file.path}\`${partial}`);
+      parts.push("```");
+      parts.push(file.content);
+      parts.push("```");
+      parts.push("");
+    }
+  }
+  const listed = config.listedContextFiles ?? [];
+  if (listed.length > 0) {
+    parts.push("## FILES TO OPEN YOURSELF");
+    for (const file of listed) {
+      const why =
+        file.reason === "binary"
+          ? "binary — inspect it with a tool that understands its format"
+          : file.reason === "budget"
+            ? "not embedded (brief budget) — read it with workspace_read"
+            : `could not be read${file.detail ? `: ${file.detail}` : ""}`;
+      parts.push(`- \`${file.path}\` — ${why}`);
+    }
+    parts.push("");
+  }
+}
+
 export function buildSubAgentInitialMessage(config: SubAgentConfig): string {
   const parts: string[] = [];
 
@@ -41,41 +81,7 @@ export function buildSubAgentInitialMessage(config: SubAgentConfig): string {
     parts.push("");
   }
 
-  // Section 4: Reference files — embedded within the budget, the rest listed.
-  // Nothing from ctx_files is dropped silently (sub-agent-context-files.ts).
-  if (config.contextFiles.length > 0) {
-    parts.push("## REFERENCE FILES");
-    parts.push(
-      "[These files were current when you were spawned — use this content instead of re-reading the same paths.]"
-    );
-    parts.push("");
-
-    for (const file of config.contextFiles) {
-      const partial =
-        file.embeddedLines !== undefined && file.totalLines !== undefined
-          ? ` — lines 1-${file.embeddedLines} of ${file.totalLines}; read the rest with workspace_read offset=${file.embeddedLines + 1}`
-          : "";
-      parts.push(`### File: \`${file.path}\`${partial}`);
-      parts.push("```");
-      parts.push(file.content);
-      parts.push("```");
-      parts.push("");
-    }
-  }
-  const listed = config.listedContextFiles ?? [];
-  if (listed.length > 0) {
-    parts.push("## FILES TO OPEN YOURSELF");
-    for (const file of listed) {
-      const why =
-        file.reason === "binary"
-          ? "binary — inspect it with a tool that understands its format"
-          : file.reason === "budget"
-            ? "not embedded (brief budget) — read it with workspace_read"
-            : `could not be read${file.detail ? `: ${file.detail}` : ""}`;
-      parts.push(`- \`${file.path}\` — ${why}`);
-    }
-    parts.push("");
-  }
+  appendReferenceFiles(parts, config);
 
   // Section 5: What done looks like
   parts.push("## DONE MEANS");

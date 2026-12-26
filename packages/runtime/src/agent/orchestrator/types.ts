@@ -150,7 +150,7 @@ export interface AgentOrchestratorConfig {
    * Checkpoint hooks a writing sub-agent's worktree is merged back through.
    * Unset: sub-agents write the shared workspace directly.
    */
-  subAgentWorktreeMerge?: import("../sub-agent/sub-agent-worktree.js").SubAgentMergeTarget;
+  subAgentWorktreeMerge?: import("../sub-agent/sub-agent-worktree-merge.js").SubAgentMergeTarget;
   /** Named sub-agent definitions of this conversation (read once at scope creation). */
   subAgentDefinitions?: readonly import("../sub-agent/agent-definitions.js").SubAgentDefinition[];
   /** Active skill workspace policy — blocks artifact paths and exempts deck rewrites. */

@@ -113,6 +113,66 @@ export interface ChangedEntries {
   consent: string[];
 }
 
+/** The sub-agent's git-ignored files, and the folders too large to list file by file. */
+async function listIgnoredEntries(
+  root: string
+): Promise<{ ignored: string[]; bulk: ChangedEntries["bulk"] }> {
+  const ignoredEntries = nulList(
+    await git(root, [
+      "ls-files",
+      "--others",
+      "--ignored",
+      "--exclude-standard",
+      "--directory",
+      "-z"
+    ])
+  ).filter((entry) => !isHarnessPath(entry.replace(/\/$/, "")));
+  const ignored: string[] = [];
+  const bulk: ChangedEntries["bulk"] = [];
+  let budget = MAX_MERGED_IGNORED_FILES;
+  for (const entry of ignoredEntries) {
+    if (!entry.endsWith("/")) {
+      ignored.push(entry);
+      budget -= 1;
+      continue;
+    }
+    const files = countFiles(path.join(root, entry), Math.max(budget, 0));
+    if (files > budget) {
+      bulk.push({ path: entry, files });
+      continue;
+    }
+    budget -= files;
+    ignored.push(
+      ...nulList(
+        await git(root, [
+          "ls-files",
+          "--others",
+          "--ignored",
+          "--exclude-standard",
+          "-z",
+          "--",
+          entry
+        ])
+      )
+    );
+  }
+  // `.mokun` is listed file by file: its state must not count against the folder budget.
+  ignored.push(
+    ...nulList(
+      await git(root, [
+        "ls-files",
+        "--others",
+        "--ignored",
+        "--exclude-standard",
+        "-z",
+        "--",
+        ".mokun"
+      ])
+    )
+  );
+  return { ignored, bulk };
+}
+
 /**
  * Everything the sub-agent changed: tracked + untracked (git index vs base),
  * entries git could not index, and git-ignored files (never mirrored from the
@@ -144,59 +204,7 @@ export async function collectChangedEntries(worktree: {
   const unreadable = nulList(
     await git(worktree.root, ["ls-files", "--others", "--exclude-standard", "-z"])
   ).map((entry) => ({ path: entry, detail: indexError || "git could not read it" }));
-  const ignoredEntries = nulList(
-    await git(worktree.root, [
-      "ls-files",
-      "--others",
-      "--ignored",
-      "--exclude-standard",
-      "--directory",
-      "-z"
-    ])
-  ).filter((entry) => !isHarnessPath(entry.replace(/\/$/, "")));
-  const ignored: string[] = [];
-  const bulk: ChangedEntries["bulk"] = [];
-  let budget = MAX_MERGED_IGNORED_FILES;
-  for (const entry of ignoredEntries) {
-    if (!entry.endsWith("/")) {
-      ignored.push(entry);
-      budget -= 1;
-      continue;
-    }
-    const files = countFiles(path.join(worktree.root, entry), Math.max(budget, 0));
-    if (files > budget) {
-      bulk.push({ path: entry, files });
-      continue;
-    }
-    budget -= files;
-    ignored.push(
-      ...nulList(
-        await git(worktree.root, [
-          "ls-files",
-          "--others",
-          "--ignored",
-          "--exclude-standard",
-          "-z",
-          "--",
-          entry
-        ])
-      )
-    );
-  }
-  // `.mokun` is listed file by file: its state must not count against the folder budget.
-  ignored.push(
-    ...nulList(
-      await git(worktree.root, [
-        "ls-files",
-        "--others",
-        "--ignored",
-        "--exclude-standard",
-        "-z",
-        "--",
-        ".mokun"
-      ])
-    )
-  );
+  const { ignored, bulk } = await listIgnoredEntries(worktree.root);
   const scopeOf = worktreeEntryScopes(worktree.repoRoot);
   const consent: string[] = [];
   /** Drops `.mokun` state and sets consent files aside; the rest merges. */
