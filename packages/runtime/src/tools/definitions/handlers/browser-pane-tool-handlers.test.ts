@@ -6,12 +6,11 @@ import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
 import { parseToolVisionMarker } from "../../tool-result-vision.js";
 import { runWithToolCallSignal } from "../../../utils/tool-call-context.js";
 import { BROWSER_PANE_TOOLS } from "../browser-pane-tools.js";
-import { coerceNumberArg } from "../../browser-pane/browser-pane-arg-values.js";
+import { coerceNumberArg, targetFromArgs } from "../../browser-pane/browser-pane-arg-values.js";
 import {
   coerceBrowserPaneAction,
   resolveBrowserPaneCall,
-  resolveTabRef,
-  targetFromArgs
+  resolveTabRef
 } from "../../browser-pane/browser-pane-call.js";
 import { BROWSER_PANE_READ_DEFAULT } from "../../browser-pane/browser-pane-diagnostics.js";
 import { readWorkflow, saveWorkflow } from "../../browser-pane/browser-pane-workflows.js";

@@ -17,12 +17,14 @@ import {
   batchStepsFromArgs,
   clickOptionsFromArgs,
   coerceNumberArg,
+  destinationFromArgs,
   emulationFromArgs,
   fieldValueFromArgs,
   filesFromArgs,
   regionFromArgs,
   scaleFromArgs,
-  stringArg
+  stringArg,
+  targetFromArgs
 } from "./browser-pane-arg-values.js";
 import type {
   BrowserPaneClickOptions,
@@ -32,7 +34,6 @@ import type {
   BrowserPaneTab,
   BrowserPaneTarget
 } from "./browser-pane-types.js";
-import { normalizeBrowserPaneRef } from "./browser-pane-targets.js";
 
 export const BROWSER_PANE_ACTION_ALIASES: Record<string, BrowserPaneToolAction> = {
   open: "navigate",
@@ -153,34 +154,6 @@ export function normalizeBrowserPaneArgs(args: Record<string, unknown>): Record<
   return { ...(target ?? {}), ...(options ?? {}), ...(nestedArgs ?? {}), ...args };
 }
 
-/** Pick the element target from root keys; undefined when none is given. */
-export function targetFromArgs(
-  args: Record<string, unknown>,
-  options: { includeText: boolean }
-): BrowserPaneTarget | undefined {
-  const target: BrowserPaneTarget = {};
-  const rawSelector = stringArg(args.selector);
-  // `ref` names a snapshot ref; a ref written into `selector` (the older spelling) is read as one too.
-  const ref = normalizeBrowserPaneRef(stringArg(args.ref)) ?? normalizeBrowserPaneRef(rawSelector);
-  const role = stringArg(args.role);
-  const name = stringArg(args.name);
-  const text = options.includeText ? stringArg(args.text) : undefined;
-  const selector = normalizeBrowserPaneRef(rawSelector) ? undefined : rawSelector;
-  const x = coerceNumberArg(args.x);
-  const y = coerceNumberArg(args.y);
-  const nth = coerceNumberArg(args.nth ?? args.index);
-  if (ref) target.ref = ref;
-  if (role) target.role = role;
-  if (name) target.name = name;
-  if (text) target.text = text;
-  if (selector) target.selector = selector;
-  if (x !== undefined) target.x = x;
-  if (y !== undefined) target.y = y;
-  const hasTarget = Object.keys(target).length > 0;
-  if (hasTarget && nth !== undefined) target.nth = nth;
-  return hasTarget ? target : undefined;
-}
-
 /**
  * A tab by id (`tab-2`), 0-based position (`1`, `"1"`), or title / url text
  * (case-insensitive, first match). Undefined when nothing matches.
@@ -199,14 +172,6 @@ export function resolveTabRef(
   return tabs.find(
     (tab) => tab.title.toLowerCase().includes(lower) || tab.url.toLowerCase().includes(lower)
   );
-}
-
-/** The drop point of a drag: an object of target keys, or a bare ref / selector. */
-function destinationFromArgs(raw: unknown): BrowserPaneTarget | undefined {
-  const keys = coerceJsonObject(raw);
-  if (keys) return targetFromArgs(keys, { includeText: true });
-  const bare = stringArg(raw);
-  return bare ? targetFromArgs({ selector: bare }, { includeText: true }) : undefined;
 }
 
 function resolveSetValueCall(
@@ -258,6 +223,88 @@ function dialogAnswer(value: unknown): boolean | undefined {
   return word === "accept" ? true : word === "dismiss" ? false : undefined;
 }
 
+function resolveClickCall(
+  args: Record<string, unknown>
+): Extract<BrowserPaneCall, { action: "click" }> {
+  const options = clickOptionsFromArgs(args);
+  return {
+    action: "click",
+    target: targetFromArgs(args, { includeText: true }),
+    options: options.value,
+    problem: options.problem
+  };
+}
+
+function resolveDragCall(
+  args: Record<string, unknown>
+): Extract<BrowserPaneCall, { action: "drag" }> {
+  return {
+    action: "drag",
+    target: targetFromArgs(args, { includeText: true }),
+    to: destinationFromArgs(args.to)
+  };
+}
+
+function resolveFindCall(
+  args: Record<string, unknown>
+): Extract<BrowserPaneCall, { action: "find" }> {
+  return {
+    action: "find",
+    target: targetFromArgs({ ...args, text: args.text ?? args.query }, { includeText: true }),
+    max: coerceNumberArg(args.max ?? args.limit)
+  };
+}
+
+function resolveViewportCall(
+  args: Record<string, unknown>
+): Extract<BrowserPaneCall, { action: "viewport" }> {
+  const emulation = emulationFromArgs(args);
+  return { action: "viewport", emulation: emulation.value, problem: emulation.problem };
+}
+
+function resolveScreenshotCall(
+  args: Record<string, unknown>
+): Extract<BrowserPaneCall, { action: "screenshot" }> {
+  const region = regionFromArgs(args.region);
+  const scale = scaleFromArgs(args.scale);
+  return {
+    action: "screenshot",
+    region: region.value,
+    scale: scale.value,
+    problem: region.problem ?? scale.problem
+  };
+}
+
+function resolveEvaluateCall(
+  args: Record<string, unknown>
+): Extract<BrowserPaneCall, { action: "evaluate" }> {
+  return {
+    action: "evaluate",
+    expression:
+      stringArg(args.expression) ??
+      stringArg(args.code) ??
+      stringArg(args.script) ??
+      stringArg(args.value)
+  };
+}
+
+/** `switch_tab` / `close_tab`: whichever key names the tab. */
+function resolveTabChoiceCall(
+  action: "switch_tab" | "close_tab",
+  args: Record<string, unknown>
+): Extract<BrowserPaneCall, { action: "switch_tab" | "close_tab" }> {
+  const ref =
+    args.value ??
+    args.tab ??
+    args.tab_id ??
+    args.id ??
+    args.index ??
+    args.nth ??
+    args.text ??
+    args.name;
+  return { action, tabRef: typeof ref === "number" ? ref : stringArg(ref) };
+}
+
 /** Resolve raw tool arguments; undefined when the action is unknown. */
 export function resolveBrowserPaneCall(
   rawArgs: Record<string, unknown>
@@ -275,45 +322,20 @@ export function resolveBrowserPaneCall(
         target: targetFromArgs(args, { includeText: true }),
         depth: coerceNumberArg(args.depth)
       };
-    case "click": {
-      const options = clickOptionsFromArgs(args);
-      return {
-        action,
-        target: targetFromArgs(args, { includeText: true }),
-        options: options.value,
-        problem: options.problem
-      };
-    }
+    case "click":
+      return resolveClickCall(args);
     case "hover":
       return { action, target: targetFromArgs(args, { includeText: true }) };
     case "drag":
-      return {
-        action,
-        target: targetFromArgs(args, { includeText: true }),
-        to: destinationFromArgs(args.to)
-      };
+      return resolveDragCall(args);
     case "set_value":
       return resolveSetValueCall(args);
     case "find":
-      return {
-        action,
-        target: targetFromArgs({ ...args, text: args.text ?? args.query }, { includeText: true }),
-        max: coerceNumberArg(args.max ?? args.limit)
-      };
-    case "viewport": {
-      const emulation = emulationFromArgs(args);
-      return { action, emulation: emulation.value, problem: emulation.problem };
-    }
-    case "screenshot": {
-      const region = regionFromArgs(args.region);
-      const scale = scaleFromArgs(args.scale);
-      return {
-        action,
-        region: region.value,
-        scale: scale.value,
-        problem: region.problem ?? scale.problem
-      };
-    }
+      return resolveFindCall(args);
+    case "viewport":
+      return resolveViewportCall(args);
+    case "screenshot":
+      return resolveScreenshotCall(args);
     case "batch":
       return { action, steps: batchStepsFromArgs(args.steps) };
     case "type":
@@ -332,14 +354,7 @@ export function resolveBrowserPaneCall(
     case "network":
       return { action, max: coerceNumberArg(args.max ?? args.limit ?? args.count) };
     case "evaluate":
-      return {
-        action,
-        expression:
-          stringArg(args.expression) ??
-          stringArg(args.code) ??
-          stringArg(args.script) ??
-          stringArg(args.value)
-      };
+      return resolveEvaluateCall(args);
     case "record_start":
     case "run_workflow":
       return {
@@ -364,18 +379,8 @@ export function resolveBrowserPaneCall(
     case "new_tab":
       return { action, url: stringArg(args.url) ?? stringArg(args.value) };
     case "switch_tab":
-    case "close_tab": {
-      const ref =
-        args.value ??
-        args.tab ??
-        args.tab_id ??
-        args.id ??
-        args.index ??
-        args.nth ??
-        args.text ??
-        args.name;
-      return { action, tabRef: typeof ref === "number" ? ref : stringArg(ref) };
-    }
+    case "close_tab":
+      return resolveTabChoiceCall(action, args);
     default:
       return { action };
   }

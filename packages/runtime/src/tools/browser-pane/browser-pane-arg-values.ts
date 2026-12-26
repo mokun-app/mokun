@@ -16,8 +16,10 @@ import type {
   BrowserPaneClickOptions,
   BrowserPaneEmulation,
   BrowserPaneFieldValue,
-  BrowserPaneRegion
+  BrowserPaneRegion,
+  BrowserPaneTarget
 } from "./browser-pane-types.js";
+import { normalizeBrowserPaneRef } from "./browser-pane-targets.js";
 
 export function coerceNumberArg(value: unknown): number | undefined {
   if (typeof value === "number") return Number.isFinite(value) ? value : undefined;
@@ -186,4 +188,40 @@ export function filesFromArgs(args: Record<string, unknown>): string[] | undefin
 export function batchStepsFromArgs(raw: unknown): unknown[] | undefined {
   const list = coerceJsonArray(raw);
   return list.length > 0 ? list : undefined;
+}
+
+/** Pick the element target from root keys; undefined when none is given. */
+export function targetFromArgs(
+  args: Record<string, unknown>,
+  options: { includeText: boolean }
+): BrowserPaneTarget | undefined {
+  const target: BrowserPaneTarget = {};
+  const rawSelector = stringArg(args.selector);
+  // `ref` names a snapshot ref; a ref written into `selector` (the older spelling) is read as one too.
+  const ref = normalizeBrowserPaneRef(stringArg(args.ref)) ?? normalizeBrowserPaneRef(rawSelector);
+  const role = stringArg(args.role);
+  const name = stringArg(args.name);
+  const text = options.includeText ? stringArg(args.text) : undefined;
+  const selector = normalizeBrowserPaneRef(rawSelector) ? undefined : rawSelector;
+  const x = coerceNumberArg(args.x);
+  const y = coerceNumberArg(args.y);
+  const nth = coerceNumberArg(args.nth ?? args.index);
+  if (ref) target.ref = ref;
+  if (role) target.role = role;
+  if (name) target.name = name;
+  if (text) target.text = text;
+  if (selector) target.selector = selector;
+  if (x !== undefined) target.x = x;
+  if (y !== undefined) target.y = y;
+  const hasTarget = Object.keys(target).length > 0;
+  if (hasTarget && nth !== undefined) target.nth = nth;
+  return hasTarget ? target : undefined;
+}
+
+/** The drop point of a drag: an object of target keys, or a bare ref / selector. */
+export function destinationFromArgs(raw: unknown): BrowserPaneTarget | undefined {
+  const keys = coerceJsonObject(raw);
+  if (keys) return targetFromArgs(keys, { includeText: true });
+  const bare = stringArg(raw);
+  return bare ? targetFromArgs({ selector: bare }, { includeText: true }) : undefined;
 }
