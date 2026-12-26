@@ -5,7 +5,11 @@ import type { ToolRequestSnapshot } from "../../turn/tool-call/tool-snapshot.js"
 import { resolveReasoningOnlyRetryLimits } from "../../policy/harness-strictness.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { retryCause, type RetryTurn } from "./complete-turn.js";
-import { handleQualityAndToolIntegrity } from "./stream-turn-gates-quality.js";
+import {
+  STREAM_TURN_GATES,
+  STREAM_TURN_GATE_ORDER,
+  runStreamTurnGateList
+} from "./stream-turn-gates.js";
 import type {
   StreamTurnGateHelpers,
   StreamTurnGateMutableState
@@ -13,6 +17,41 @@ import type {
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
 import { hostStub } from "../host-stub-test-support.js";
+
+/** The gates that judge the shape of what arrived, from the call rewrite to truncated writes. */
+const SHAPE_GATES = STREAM_TURN_GATES.slice(
+  STREAM_TURN_GATE_ORDER.indexOf("inbound-rewrite"),
+  STREAM_TURN_GATE_ORDER.indexOf("truncated-write") + 1
+);
+
+type GateArgs = Parameters<typeof runStreamTurnGateList>;
+
+/** Runs the shape gates on a stubbed host: a stub carries only what the gate under test reads. */
+const handleQualityAndToolIntegrity = (
+  host: object,
+  tctx: GateArgs[2],
+  state: GateArgs[3],
+  helpers: GateArgs[4]
+): ReturnType<typeof runStreamTurnGateList> =>
+  runStreamTurnGateList(SHAPE_GATES, host as GateArgs[1], tctx, state, helpers);
+
+describe("stream turn gates", () => {
+  it("keeps the golden decision order", () => {
+    expect(STREAM_TURN_GATE_ORDER).toEqual([
+      "repetition-cut",
+      "write-path-cut",
+      "fabrication-cut",
+      "cut-tool-call",
+      "malformed-tool-json",
+      "inbound-rewrite",
+      "empty-turn",
+      "tool-snapshot-miss",
+      "truncated-write",
+      "answer-channel",
+      "cut-answer"
+    ]);
+  });
+});
 
 function submitInputOf(traceSubmitId: string): SubmitInputState {
   const submitInput = new SubmitInputState();

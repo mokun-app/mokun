@@ -20,7 +20,6 @@ import {
   type StreamTurnGateHelpers,
   type StreamTurnGateMutableState
 } from "./stream-turn-gates-shared.js";
-import { handleTruncatedWrites, type TruncatedWritesHost } from "./stream-turn-gates-truncated.js";
 import {
   isAttachmentDiscoveryToolName,
   tabularReadRedirectResolutionPredicate
@@ -46,7 +45,7 @@ function persistThinkingOnlyTurn(
   });
 }
 
-type EmptyTurnHost = Parameters<typeof completeTurn>[0] &
+export type EmptyTurnHost = Parameters<typeof completeTurn>[0] &
   Parameters<typeof stopWithAnswer>[0] &
   Parameters<typeof chatShortcutMustFinalize>[0] &
   Pick<
@@ -62,7 +61,7 @@ type EmptyTurnHost = Parameters<typeof completeTurn>[0] &
     | "toolSurface"
   >;
 
-type SnapshotMissHost = Parameters<typeof stopWithAnswer>[0] &
+export type SnapshotMissHost = Parameters<typeof stopWithAnswer>[0] &
   RunControlHost &
   Pick<
     OrchestratorHost,
@@ -75,12 +74,6 @@ type SnapshotMissHost = Parameters<typeof stopWithAnswer>[0] &
   > &
   SubmitInputHost<"traceSubmitId"> &
   ToolSurfaceStateHost<"activeToolSnapshot" | "subAgentTools">;
-
-export type QualityGateHost = EmptyTurnHost &
-  SnapshotMissHost &
-  TruncatedWritesHost &
-  Parameters<typeof rewriteInboundTurnToolCalls>[0] &
-  Pick<OrchestratorHost, "acc">;
 
 /** Thinking-only turn: refresh a narrated-missing tool, else spend the continuation budget. */
 async function resolveThinkingOnlyTurn(
@@ -335,7 +328,7 @@ async function restoreMissingTools(
   );
 }
 
-async function handleToolSnapshotMisses(
+export async function handleToolSnapshotMisses(
   host: SnapshotMissHost,
   tctx: TurnContext,
   state: StreamTurnGateMutableState
@@ -369,23 +362,32 @@ async function handleToolSnapshotMisses(
   return null;
 }
 
-export async function handleQualityAndToolIntegrity(
-  host: QualityGateHost,
+/** Inbound tool-call rewrites (aliases, frontdoors) apply before any gate judges the calls. */
+export function rewriteInboundCalls(
+  host: Parameters<typeof rewriteInboundTurnToolCalls>[0],
+  state: StreamTurnGateMutableState
+): null {
+  state.toolCalls = rewriteInboundTurnToolCalls(host, state.toolCalls);
+  return null;
+}
+
+/**
+ * A turn with no text and no tool call. A call the output limit cut open (an
+ * in-band write booked unrepaired) is not such a turn: the truncated-write
+ * gate owns it.
+ */
+export function handleEmptyTurn(
+  host: EmptyTurnHost & Pick<OrchestratorHost, "acc">,
   tctx: TurnContext,
   state: StreamTurnGateMutableState,
   helpers: StreamTurnGateHelpers
-): Promise<StreamTurnOutcome | null> {
-  state.toolCalls = rewriteInboundTurnToolCalls(host, state.toolCalls);
-  // A call the output limit cut open (an in-band write booked unrepaired) is
-  // not an empty or thinking-only turn: the truncated-write gate below owns it.
+): Promise<StreamTurnOutcome> | null {
   if (
-    state.toolCalls.length === 0 &&
-    state.content.trim().length === 0 &&
-    !host.acc.cutToolCall()?.function.name.trim()
+    state.toolCalls.length > 0 ||
+    state.content.trim().length > 0 ||
+    host.acc.cutToolCall()?.function.name.trim()
   ) {
-    return resolveEmptyTurn(host, tctx, state, helpers);
+    return null;
   }
-  const missOutcome = await handleToolSnapshotMisses(host, tctx, state);
-  if (missOutcome) return missOutcome;
-  return handleTruncatedWrites(host, tctx, state);
+  return resolveEmptyTurn(host, tctx, state, helpers);
 }
