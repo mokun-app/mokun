@@ -246,6 +246,53 @@ function snapshotWindow(snapshot: StateSnapshot): MessagesWindow {
   return { olderAvailable: snapshot.transcriptOlderAvailable === true };
 }
 
+/** The cumulative reasoning and text bodies as append or replace deltas; true when one changed. */
+function patchStreamingBodies(
+  patch: LightweightStatePatch,
+  previous: StateSnapshot,
+  next: StateSnapshot,
+  bodies: { previous: StreamingBodies | null; next: StreamingBodies } | undefined
+): boolean {
+  let changed = false;
+  const diffBodies = bodies?.previous ? { previous: bodies.previous, next: bodies.next } : null;
+  const reasoningDiff = diffStreamingReasoningWire(
+    diffBodies ? diffBodies.previous.reasoning : previous.streamingReasoning,
+    diffBodies ? diffBodies.next.reasoning : next.streamingReasoning
+  );
+  switch (reasoningDiff.kind) {
+    case "none":
+      break;
+    case "append":
+      patch.streamingReasoningAppend = reasoningDiff.delta;
+      changed = true;
+      break;
+    case "replace":
+      // A replace ships a full body — keep it within the frame budget.
+      patch.streamingReasoning = diffBodies ? next.streamingReasoning : reasoningDiff.value;
+      changed = true;
+      break;
+  }
+
+  const textDiff = diffStreamingTextWire(
+    diffBodies ? diffBodies.previous.text : previous.streamingText,
+    diffBodies ? diffBodies.next.text : next.streamingText
+  );
+  switch (textDiff.kind) {
+    case "none":
+      break;
+    case "append":
+      patch.streamingTextAppend = textDiff.delta;
+      changed = true;
+      break;
+    case "replace":
+      patch.streamingText = diffBodies ? next.streamingText : textDiff.value;
+      changed = true;
+      break;
+  }
+
+  return changed;
+}
+
 export function lightweightPatch(
   previous: StateSnapshot | null,
   next: StateSnapshot,
@@ -297,41 +344,7 @@ export function lightweightPatch(
     }
   }
 
-  const diffBodies = bodies?.previous ? { previous: bodies.previous, next: bodies.next } : null;
-  const reasoningDiff = diffStreamingReasoningWire(
-    diffBodies ? diffBodies.previous.reasoning : previous.streamingReasoning,
-    diffBodies ? diffBodies.next.reasoning : next.streamingReasoning
-  );
-  switch (reasoningDiff.kind) {
-    case "none":
-      break;
-    case "append":
-      patch.streamingReasoningAppend = reasoningDiff.delta;
-      hasPatch = true;
-      break;
-    case "replace":
-      // A replace ships a full body — keep it within the frame budget.
-      patch.streamingReasoning = diffBodies ? next.streamingReasoning : reasoningDiff.value;
-      hasPatch = true;
-      break;
-  }
-
-  const textDiff = diffStreamingTextWire(
-    diffBodies ? diffBodies.previous.text : previous.streamingText,
-    diffBodies ? diffBodies.next.text : next.streamingText
-  );
-  switch (textDiff.kind) {
-    case "none":
-      break;
-    case "append":
-      patch.streamingTextAppend = textDiff.delta;
-      hasPatch = true;
-      break;
-    case "replace":
-      patch.streamingText = diffBodies ? next.streamingText : textDiff.value;
-      hasPatch = true;
-      break;
-  }
+  if (patchStreamingBodies(patch, previous, next, bodies)) hasPatch = true;
 
   if (!hasPatch) return {};
   return patch;
