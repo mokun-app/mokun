@@ -3,12 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   extractWritePathsFromArgs,
   extractWriteSubjectPaths,
-  extractWrittenPathsFromResult,
   FILE_WRITE_TOOLS,
   FULL_FILE_REWRITE_TOOLS,
-  isUnchangedWriteResult,
   isWorkAffectingTool,
-  markUnchangedWrite,
   resolveObservedWritePaths,
   resolveToolCallEffects,
   SHELL_WRITE_TOOLS,
@@ -19,6 +16,11 @@ import {
   toolCallWritesFiles,
   type ToolEffectSpec
 } from "./tool-effects.js";
+import {
+  extractWrittenPathsFromResult,
+  isUnchangedWriteResult,
+  markUnchangedWrite
+} from "./write-result-contract.js";
 import { BUILTIN_TOOLS } from "./agent-tools.js";
 import {
   DEFAULT_TOOL_RISK_MAP,

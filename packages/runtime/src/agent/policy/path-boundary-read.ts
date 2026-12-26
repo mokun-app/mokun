@@ -10,7 +10,7 @@ import nodePath from "node:path";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { TOOL_EFFECTS } from "../../tools/tool-effects.js";
-import { EXTERNAL_READ_ARGUMENTS } from "../../tools/tool-effects-read-only.js";
+import { EXTERNAL_READ_ARGUMENTS } from "../../tools/tool-effects-path-arguments.js";
 import { parseDocumentRef } from "../../utils/document-ref.js";
 import { resolveWorkspaceToolPath } from "../../workspace/workspace-path-resolve.js";
 import { isCredentialReadPath } from "../../tools/approval/external-read-approval.js";

@@ -27,7 +27,8 @@
 import { createHash } from "node:crypto";
 
 import { BUILTIN_EFFECT_WITHOUT_ROW } from "../../../tools/tool-effects-unrowed.js";
-import { isUnchangedWriteResult, resolveToolCallEffects } from "../../../tools/tool-effects.js";
+import { resolveToolCallEffects } from "../../../tools/tool-effects.js";
+import { isUnchangedWriteResult } from "../../../tools/write-result-contract.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 
 export interface WriteChurnLedger {

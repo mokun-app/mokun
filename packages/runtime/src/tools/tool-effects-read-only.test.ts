@@ -11,25 +11,29 @@ import { BUILTIN_TOOLS } from "./agent-tools.js";
 import { BUILTIN_EFFECT_WITHOUT_ROW } from "./tool-effects-unrowed.js";
 import { FILE_WRITE_TOOLS, resolveToolCallEffects, TOOL_EFFECTS } from "./tool-effects.js";
 import {
-  extractCallTargetPaths,
-  PATH_NAMED_NON_PATH_ARGUMENTS,
-  permissionPathArgumentKeys,
-  undeclaredPathArguments,
-  EXTERNAL_READ_ARGUMENTS,
   READ_ONLY_BUILTIN_TOOLS,
   OBSERVE_ONLY_BUILTIN_TOOLS,
   EXECUTING_OR_WRITING_BUILTIN_TOOLS,
   CHAT_CARD_TOOLS,
-  CONTENT_READ_ARGUMENTS,
   DRY_RUN_READ_TOOLS,
-  FILE_LISTING_READ_TOOLS,
-  READ_ONLY_WITHOUT_FILE_CONTENT,
-  READ_TARGET_ARGUMENTS,
-  readIdentity,
   toolCallDeclaredReadOnly,
   toolCallObservesLiveState,
   resultTimedOutWaiting
 } from "./tool-effects-read-only.js";
+import {
+  PATH_NAMED_NON_PATH_ARGUMENTS,
+  permissionPathArgumentKeys,
+  undeclaredPathArguments,
+  EXTERNAL_READ_ARGUMENTS
+} from "./tool-effects-path-arguments.js";
+import {
+  extractCallTargetPaths,
+  CONTENT_READ_ARGUMENTS,
+  FILE_LISTING_READ_TOOLS,
+  READ_ONLY_WITHOUT_FILE_CONTENT,
+  READ_TARGET_ARGUMENTS,
+  readIdentity
+} from "./tool-effects-read-targets.js";
 
 describe("read-only declaration (complement of TOOL_EFFECTS)", () => {
   it("classifies every registered builtin exactly once", () => {

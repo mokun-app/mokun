@@ -13,11 +13,13 @@ import { resolveShellTaskHandlerName } from "../tools/shell/shell-task-actions.j
 import { declaredUrlTargets } from "../tools/tool-arg-targets.js";
 import { extractWriteSubjectPaths, resolveToolCallEffects } from "../tools/tool-effects.js";
 import {
-  FILE_LISTING_READ_TOOLS,
   permissionPathArgumentKeys,
-  WORKSPACE_SWEEP_READ_TOOLS,
   undeclaredPathArguments
-} from "../tools/tool-effects-read-only.js";
+} from "../tools/tool-effects-path-arguments.js";
+import {
+  FILE_LISTING_READ_TOOLS,
+  WORKSPACE_SWEEP_READ_TOOLS
+} from "../tools/tool-effects-read-targets.js";
 import { delegatedToolName } from "../tools/tool-selectors.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { PermissionCallFacts } from "./permission-rules.js";

@@ -4,7 +4,7 @@ import {
   latinEquivalentLength,
   segmentWords
 } from "../../../utils/text-segmentation.js";
-import { readIdentity } from "../../../tools/tool-effects-read-only.js";
+import { readIdentity } from "../../../tools/tool-effects-read-targets.js";
 import {
   parseNormalizedToolArguments,
   parseToolArgumentsStrict

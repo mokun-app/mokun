@@ -15,10 +15,8 @@ import {
   WEB_FETCH_RULE
 } from "../../permissions/permission-rules.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
-import {
-  extractReadPathsFromArgs,
-  toolCallDeclaredReadOnly
-} from "../../tools/tool-effects-read-only.js";
+import { toolCallDeclaredReadOnly } from "../../tools/tool-effects-read-only.js";
+import { extractReadPathsFromArgs } from "../../tools/tool-effects-read-targets.js";
 import { isRegistrableHost } from "../../utils/public-suffix.js";
 import { hostnameOf, literalRulePath } from "./dry-run.js";
 import { ruleFolderProblem } from "./folder-scope.js";

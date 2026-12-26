@@ -26,11 +26,8 @@ import {
   toolCallIsReadOnly,
   toolCallWritesFiles
 } from "../tool-effects.js";
-import {
-  extractCallTargetPaths,
-  permissionPathArgumentKeys,
-  readIdentity
-} from "../tool-effects-read-only.js";
+import { permissionPathArgumentKeys } from "../tool-effects-path-arguments.js";
+import { extractCallTargetPaths, readIdentity } from "../tool-effects-read-targets.js";
 import { delegatedToolName } from "../tool-selectors.js";
 
 async function run(root: string, name: string, args: Record<string, unknown>) {

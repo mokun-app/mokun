@@ -25,11 +25,11 @@ import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
 import { PACKAGE_MANAGER_DIRS } from "../../workspace/third-party-names.js";
 import { SHELL_WRITE_TOOLS } from "../../tools/tool-effects.js";
+import { TRANSCRIPT_READ_TOOLS } from "../../tools/tool-effects-read-only.js";
 import {
   extractContentReadPaths,
-  FILE_LISTING_READ_TOOLS,
-  TRANSCRIPT_READ_TOOLS
-} from "../../tools/tool-effects-read-only.js";
+  FILE_LISTING_READ_TOOLS
+} from "../../tools/tool-effects-read-targets.js";
 import { resolveGitCall, type GitCall } from "../../tools/tool-selectors.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import {

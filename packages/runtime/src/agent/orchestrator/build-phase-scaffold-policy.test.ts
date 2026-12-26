@@ -6,7 +6,7 @@ import {
 } from "./build-phase-scaffold-policy.js";
 import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { extractWrittenPathsFromResult } from "../../tools/tool-effects.js";
+import { extractWrittenPathsFromResult } from "../../tools/write-result-contract.js";
 import { formatBootstrapToolResult } from "../../tools/stack-bootstrap/bootstrap.js";
 
 function readCall(

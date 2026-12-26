@@ -37,11 +37,8 @@ import {
   establishBuildPhaseScaffold,
   noteModelOwnedScaffold
 } from "../build-phase-scaffold-policy.js";
-import {
-  isUnchangedWriteResult,
-  resolveObservedWritePaths,
-  toolCallWritesFiles
-} from "../../../tools/tool-effects.js";
+import { resolveObservedWritePaths, toolCallWritesFiles } from "../../../tools/tool-effects.js";
+import { isUnchangedWriteResult } from "../../../tools/write-result-contract.js";
 import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
 
 /** One observed write; `partial` marks a replace whose later hunks did not land. */

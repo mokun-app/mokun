@@ -33,10 +33,10 @@ import {
   DRY_RUN_OBSERVING_SHELL_HANDLERS,
   CHAT_CARD_TOOLS,
   DRY_RUN_READ_TOOLS,
-  extractCallTargetPaths,
-  toolCallDeclaredReadOnly,
-  undeclaredPathArguments
+  toolCallDeclaredReadOnly
 } from "../../tools/tool-effects-read-only.js";
+import { undeclaredPathArguments } from "../../tools/tool-effects-path-arguments.js";
+import { extractCallTargetPaths } from "../../tools/tool-effects-read-targets.js";
 import {
   mcpNameSegment,
   parseMcpRawToolName,

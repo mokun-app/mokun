@@ -24,9 +24,9 @@ import {
   EXTERNAL_READ_ARGUMENTS,
   PATH_NAMED_NON_PATH_ARGUMENTS,
   permissionPathArgumentKeys,
-  READ_TARGET_ARGUMENTS,
   TOOL_PERMISSION_PATH_ARGUMENTS
-} from "../tools/tool-effects-read-only.js";
+} from "../tools/tool-effects-path-arguments.js";
+import { READ_TARGET_ARGUMENTS } from "../tools/tool-effects-read-targets.js";
 import { DECLARED_TOOL_CAPABILITY, toolCallHasCapability } from "./skill-tool-capabilities.js";
 import { TOOL_URL_ARGUMENTS } from "../tools/tool-arg-targets.js";
 import { FILE_WRITE_TOOLS } from "../tools/tool-effects.js";

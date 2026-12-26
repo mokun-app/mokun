@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import { withholdListedBlocks } from "../agent/provenance/listed-file-blocks.js";
 import { GIT_ACTIONS, GIT_OPERATIONS } from "../tools/tool-selectors.js";
 import { gitCallCommandLines } from "../tools/git-call-command-lines.js";
-import { FILE_LISTING_READ_TOOLS, READ_TARGET_ARGUMENTS } from "../tools/tool-effects-read-only.js";
+import {
+  FILE_LISTING_READ_TOOLS,
+  READ_TARGET_ARGUMENTS
+} from "../tools/tool-effects-read-targets.js";
 import { resolveToolCallEffects, TOOL_EFFECTS } from "../tools/tool-effects.js";
 import {
   deniedListingPredicate,

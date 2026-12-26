@@ -1,7 +1,7 @@
 import { bootstrapStack, formatBootstrapToolResult } from "../../stack-bootstrap/bootstrap.js";
 import { runWithScaffoldWriteHook } from "../../stack-bootstrap/scaffold-utils.js";
 import { CheckpointRefusedError } from "./tool-write-context.js";
-import { attachWrittenPaths } from "../../tool-effects.js";
+import { attachWrittenPaths } from "../../write-result-contract.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 
 const BOOTSTRAP_CHECKPOINT_PATHS = [

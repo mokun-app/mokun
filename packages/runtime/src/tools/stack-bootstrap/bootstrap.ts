@@ -4,7 +4,7 @@ import {
   syncProjectMapFromDisk
 } from "../../agent/project-map/project-map-store.js";
 import { withToolResultChrome } from "../tool-result/tool-result-outcome.js";
-import { attachWrittenPaths } from "../tool-effects.js";
+import { attachWrittenPaths } from "../write-result-contract.js";
 import {
   bootstrapGoStack,
   bootstrapPythonStack,

@@ -43,7 +43,7 @@ import {
   finalizeStaged,
   type StagedOutputs
 } from "./run-analysis-staging.js";
-import { attachWrittenPaths } from "../tool-effects.js";
+import { attachWrittenPaths } from "../write-result-contract.js";
 import { currentToolCallSignal } from "../../utils/tool-call-context.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { AnalysisResult, RunAnalysisOptions } from "./run-analysis-types.js";

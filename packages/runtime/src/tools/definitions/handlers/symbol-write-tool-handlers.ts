@@ -15,7 +15,7 @@ import {
   type SymbolReplacement
 } from "../../../symbols/index.js";
 import { canonicalizePathBearingArgs } from "../../../agent/dialect/tool-arg-normalize.js";
-import { attachWrittenPaths } from "../../tool-effects.js";
+import { attachWrittenPaths } from "../../write-result-contract.js";
 import { validateWriteTarget } from "../../../workspace/guards.js";
 import { resolveWriteTarget } from "../../artifact/write-target.js";
 import type { ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";

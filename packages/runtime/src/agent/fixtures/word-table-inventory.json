@@ -311,7 +311,7 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "tools/tool-effects-read-only.ts": {
+    "tools/tool-effects-read-targets.ts": {
       "count": 2,
       "kind": "code-or-enum",
       "note": "builtin tool names: the file-listing search tools and the read-only tools whose output carries no file content (tool identifiers, not human words) — reviewed 2026-11-07"

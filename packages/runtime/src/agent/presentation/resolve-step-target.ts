@@ -8,7 +8,7 @@
  */
 
 import { tryResolveGrantedReadPath, type GrantPathContext } from "../../tools/sandbox-roots.js";
-import { extractCallTargetPaths } from "../../tools/tool-effects-read-only.js";
+import { extractCallTargetPaths } from "../../tools/tool-effects-read-targets.js";
 import { extractWritePathsFromArgs } from "../../tools/tool-effects.js";
 
 export interface StepTarget {

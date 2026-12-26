@@ -22,7 +22,7 @@ import { truncate } from "../../utils/text-utils.js";
 import {
   extractCallTargetPaths,
   extractContentReadPaths
-} from "../../tools/tool-effects-read-only.js";
+} from "../../tools/tool-effects-read-targets.js";
 import { extractToolPath } from "./tool-arg-extract.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
