@@ -379,3 +379,13 @@ export function resolveFollowUpRoundDecision(input: {
     reason: floorPending && gap?.done === true ? "floor_retry" : "heuristic"
   };
 }
+
+export const DEEP_RESEARCH_MAX_TOTAL_FETCHES = 40; // @provenance contract stated to the model in the stop note ("Reached the N-page reading budget")
+
+/**
+ * Wall clock for one run. A local model digests pages serially (measured
+ * ~6 min for 4 rounds); past the budget the run stops searching, skips the
+ * cross-check, and reports what it read.
+ * @provenance measured
+ */
+export const DEEP_RESEARCH_TIME_BUDGET_MS = 20 * 60 * 1000;
