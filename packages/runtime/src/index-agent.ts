@@ -181,10 +181,10 @@ export {
   type ThinkingVariants
 } from "./models/thinking-variants.js";
 export {
-  ReasoningCapabilityCache,
   fetchLmStudioReasoningCapabilities,
   type ReasoningCapability
 } from "./models/lmstudio-reasoning-capabilities.js";
+export { ReasoningCapabilityCache } from "./models/reasoning-capability-cache.js";
 export { ModelSelectionStore } from "./models/model-selection-store.js";
 export {
   KvCacheReuseTracker,
