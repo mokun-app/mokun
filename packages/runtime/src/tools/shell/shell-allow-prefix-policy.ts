@@ -192,6 +192,101 @@ function partialPrefixFor(tokens: string[]): string | null {
   return `${literal} ${second}`;
 }
 
+/** Keeps one suggestion per value; a rule the matcher would not apply to `segment` is left out. */
+function addAllowRule(
+  byValue: Map<string, ShellAllowRuleSuggestion>,
+  segment: string,
+  rule: ShellAllowRuleSuggestion
+): void {
+  // A rule the allowlist matcher would not apply to the segment it came from
+  // would be re-asked forever.
+  if (!segmentCoveredByPrefix(segment, rule.value)) return;
+  const existing = byValue.get(rule.value);
+  if (!existing) {
+    byValue.set(rule.value, rule);
+    return;
+  }
+  // Prefer partial over base; keep defaultSelected if either wants it.
+  if (existing.kind === "base" && rule.kind === "partial") {
+    byValue.set(rule.value, {
+      ...rule,
+      defaultSelected: existing.defaultSelected || rule.defaultSelected
+    });
+  } else if (rule.defaultSelected && !existing.defaultSelected) {
+    byValue.set(rule.value, { ...existing, defaultSelected: true });
+  }
+}
+
+/** The tiers one segment offers: its partial prefix, the exact command and the bare program. */
+function segmentAllowRules(segment: string): ShellAllowRuleSuggestion[] {
+  const stripped = stripLeadingEnvAssignments(segment);
+  const tokens = tokenizeSegment(stripped);
+  if (tokens.length === 0) return [];
+  // The matcher compares the literal segment, and an env assignment changes
+  // what runs: the offered value keeps it (`CI=1 npm test`), or "always"
+  // would never apply to the command it was offered for.
+  const envPrefix = segment.trim().slice(0, segment.trim().length - stripped.length);
+
+  // The prefix keeps the program as written (`venv/bin/python`): the matcher
+  // compares the literal segment, so a bare base name would not cover it.
+  const literalBase = tokens[0]!;
+  const base = basenameToken(literalBase);
+  if (!base || SKIP_BASES.has(base)) return [];
+
+  const rules: ShellAllowRuleSuggestion[] = [];
+  const offered = partialPrefixFor(tokens);
+  // Words the shell unquotes (`git 'pull'`) leave a prefix the literal matcher cannot apply.
+  const partial =
+    offered && segmentCoveredByPrefix(segment, `${envPrefix}${offered}`) ? offered : null;
+  if (partial) {
+    rules.push({
+      value: `${envPrefix}${partial}`,
+      kind: "partial",
+      label: `Always allow \`${envPrefix}${partial} …\``,
+      defaultSelected: true
+    });
+  }
+
+  // Only a closed list of inert inspect-only tools may be granted as a bare
+  // base. Any other base (an interpreter, a wrapper, a tool with an exec
+  // option, a subcommand CLI) is a blanket grant for anything it can run, so
+  // it is offered but never selected and the exact command stands in unless
+  // a partial already covers it.
+  const inert = isBlanketSafeCommandBase(base.toLowerCase());
+  if (!inert && !partial && !segment.includes("\n")) {
+    rules.push({
+      value: segment.trim(),
+      kind: "exact",
+      label: "Always allow this exact command",
+      defaultSelected: true
+    });
+  }
+  rules.push({
+    value: `${envPrefix}${literalBase}`,
+    kind: "base",
+    label: `Always allow all \`${envPrefix}${literalBase}\` commands`,
+    defaultSelected: !partial && inert
+  });
+  return rules;
+}
+
+/** The bare base of the first real token, offered when every segment was filtered (e.g. only `cd`). */
+function fallbackBaseRule(segments: readonly string[]): ShellAllowRuleSuggestion | null {
+  for (const segment of segments) {
+    const token = firstShellCommandToken(segment);
+    const base = basenameToken(token);
+    if (!base || SKIP_BASES.has(base)) continue;
+    if (!segmentCoveredByPrefix(segment, token)) continue;
+    return {
+      value: token,
+      kind: "base",
+      label: `Always allow all \`${token}\` commands`,
+      defaultSelected: isBlanketSafeCommandBase(base.toLowerCase())
+    };
+  }
+  return null;
+}
+
 /**
  * Kiro-style trust tiers for a shell command permission prompt.
  *
@@ -204,77 +299,8 @@ export function suggestShellAllowRules(command: string): ShellAllowRuleSuggestio
 
   const segments = splitShellCommandSegments(trimmed);
   const byValue = new Map<string, ShellAllowRuleSuggestion>();
-
-  let current = "";
-  const add = (rule: ShellAllowRuleSuggestion) => {
-    // A rule the allowlist matcher would not apply to the segment it came from
-    // would be re-asked forever.
-    if (!segmentCoveredByPrefix(current, rule.value)) return;
-    const existing = byValue.get(rule.value);
-    if (!existing) {
-      byValue.set(rule.value, rule);
-      return;
-    }
-    // Prefer partial over base; keep defaultSelected if either wants it.
-    if (existing.kind === "base" && rule.kind === "partial") {
-      byValue.set(rule.value, {
-        ...rule,
-        defaultSelected: existing.defaultSelected || rule.defaultSelected
-      });
-    } else if (rule.defaultSelected && !existing.defaultSelected) {
-      byValue.set(rule.value, { ...existing, defaultSelected: true });
-    }
-  };
-
   for (const segment of segments) {
-    current = segment;
-    const stripped = stripLeadingEnvAssignments(segment);
-    const tokens = tokenizeSegment(stripped);
-    if (tokens.length === 0) continue;
-    // The matcher compares the literal segment, and an env assignment changes
-    // what runs: the offered value keeps it (`CI=1 npm test`), or "always"
-    // would never apply to the command it was offered for.
-    const envPrefix = segment.trim().slice(0, segment.trim().length - stripped.length);
-
-    // The prefix keeps the program as written (`venv/bin/python`): the matcher
-    // compares the literal segment, so a bare base name would not cover it.
-    const literalBase = tokens[0]!;
-    const base = basenameToken(literalBase);
-    if (!base || SKIP_BASES.has(base)) continue;
-
-    const offered = partialPrefixFor(tokens);
-    // Words the shell unquotes (`git 'pull'`) leave a prefix the literal matcher cannot apply.
-    const partial =
-      offered && segmentCoveredByPrefix(segment, `${envPrefix}${offered}`) ? offered : null;
-    if (partial) {
-      add({
-        value: `${envPrefix}${partial}`,
-        kind: "partial",
-        label: `Always allow \`${envPrefix}${partial} …\``,
-        defaultSelected: true
-      });
-    }
-
-    // Only a closed list of inert inspect-only tools may be granted as a bare
-    // base. Any other base (an interpreter, a wrapper, a tool with an exec
-    // option, a subcommand CLI) is a blanket grant for anything it can run, so
-    // it is offered but never selected and the exact command stands in unless
-    // a partial already covers it.
-    const inert = isBlanketSafeCommandBase(base.toLowerCase());
-    if (!inert && !partial && !segment.includes("\n")) {
-      add({
-        value: segment.trim(),
-        kind: "exact",
-        label: "Always allow this exact command",
-        defaultSelected: true
-      });
-    }
-    add({
-      value: `${envPrefix}${literalBase}`,
-      kind: "base",
-      label: `Always allow all \`${envPrefix}${literalBase}\` commands`,
-      defaultSelected: !partial && inert
-    });
+    for (const rule of segmentAllowRules(segment)) addAllowRule(byValue, segment, rule);
   }
 
   const rules = [...byValue.values()];
@@ -285,20 +311,8 @@ export function suggestShellAllowRules(command: string): ShellAllowRuleSuggestio
 
   // If everything was filtered (e.g. only `cd`), fall back to first real token.
   if (capped.length === 0) {
-    for (const segment of segments) {
-      const token = firstShellCommandToken(segment);
-      const base = basenameToken(token);
-      if (!base || SKIP_BASES.has(base)) continue;
-      if (!segmentCoveredByPrefix(segment, token)) continue;
-      return [
-        {
-          value: token,
-          kind: "base",
-          label: `Always allow all \`${token}\` commands`,
-          defaultSelected: isBlanketSafeCommandBase(base.toLowerCase())
-        }
-      ];
-    }
+    const fallback = fallbackBaseRule(segments);
+    if (fallback) return [fallback];
   }
 
   return capped;
