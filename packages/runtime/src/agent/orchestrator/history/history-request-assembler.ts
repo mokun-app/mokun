@@ -1,7 +1,4 @@
-/**
- * Request-view assembly for HistoryManager (`buildRequestMessages`).
- * Split out of `history-manager.ts`.
- */
+/** Request-view assembly for HistoryManager (`buildRequestMessages`). */
 import { renderDerivedContextNotices } from "../../../provider/history-message-sanitizer.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import type { ImageAttachment, ImageBudgetPolicy } from "../../../image/types.js";

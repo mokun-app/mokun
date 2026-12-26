@@ -46,7 +46,7 @@ export async function readParentSummary(
   try {
     return await history.getSummary(role);
   } catch (error) {
-    noteSuppressedError("sub-agent-spawn-turn.parent-summary", error, "best-effort");
+    noteSuppressedError("sub-agent-spawn-call.parent-summary", error, "best-effort");
     return undefined;
   }
 }

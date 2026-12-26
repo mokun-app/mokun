@@ -289,8 +289,8 @@ export async function bootstrapLoopTurnContext(
   const strictness = ctx.harnessStrictness;
   ctx.scaffold.seedToolchainInstall(options.sessionSuccessfulToolchainInstall === true);
 
-  // Code mode only: workplan prompt layer. The workplan + evidence plane own
-  // done criteria.
+  // Chat has no workplan prompt layer: the workplan + evidence plane own done criteria in
+  // code mode only.
   if (ctx.responseMode === "chat") {
     await commitChatSubmitContext(ctx, options, {
       userMessage: latestUserMessage,

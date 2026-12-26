@@ -440,17 +440,5 @@
   "apps/tauri-gui/src/ui/primitives/MenuTileRow.tsx#MenuTileRowContent": 91,
   "apps/tauri-gui/src/ui/primitives/PageHeader.tsx#PageHeader": 92,
   "apps/tauri-gui/src/ui/primitives/PopupMenuButton.tsx#PopupMenuButton": 216,
-  "apps/tauri-gui/src/ui/primitives/SegmentedControl.tsx#SegmentedControl": 107,
-  "packages/runtime/src/agent/orchestrator/discovery-auto-locate.ts#maybeApplyHighRungAutoLocate": 84,
-  "packages/runtime/src/agent/orchestrator/dynamic-browser-evaluate-script.ts#buildDynamicBrowserEvaluateScript": 107,
-  "packages/runtime/src/agent/orchestrator/final-turn-gate-context.ts#buildFinalTurnGateContext": 97,
-  "packages/runtime/src/agent/orchestrator/history/history-request-assembler.ts#assembleRequestMessages": 114,
-  "packages/runtime/src/agent/orchestrator/loop-turn/loop-turn-bootstrap.ts#bootstrapLoopTurnContext": 107,
-  "packages/runtime/src/agent/orchestrator/phases/execute-tools-guard-and-run.ts#runToolGuardAndExecute": 87,
-  "packages/runtime/src/agent/orchestrator/phases/finalize-turn-done-checks.ts#runAffectedTests": 95,
-  "packages/runtime/src/agent/orchestrator/sub-agent-spawn-turn.ts#processSubAgentSpawnTurn": 111,
-  "packages/runtime/src/agent/orchestrator/tool-call/tool-call-post-effects-edit-recovery.ts#applyEditFailureTracking": 86,
-  "packages/runtime/src/agent/orchestrator/tool-call/tool-call-post-effects-loop-failure.ts#applyFailureLoopRecovery": 90,
-  "packages/runtime/src/agent/orchestrator/tool-call/tool-call-post-effects-qa-evidence.ts#applyQaEvidenceAndShellEffects": 129,
-  "packages/runtime/src/agent/orchestrator/tool-call/tool-call-post-effects.ts#applyRegularToolPostEffects": 116
+  "apps/tauri-gui/src/ui/primitives/SegmentedControl.tsx#SegmentedControl": 107
 }
