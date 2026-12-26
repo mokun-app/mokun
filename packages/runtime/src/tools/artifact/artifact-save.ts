@@ -10,11 +10,7 @@ import {
   htmlQualityReport
 } from "./artifact-html-quality.js";
 import {
-  artifactStateKey,
   createArtifactVersion,
-  resolveArtifactTemplate,
-  inferArtifactTitle,
-  inferArtifactTypeFromContent,
   inspectArtifactManifest,
   requireArtifactManifest,
   whiteboardSpecAbsPath,
@@ -22,6 +18,12 @@ import {
   type ArtifactManifest,
   type ArtifactQualityReport
 } from "./artifact-manifest.js";
+import {
+  artifactStateKey,
+  resolveArtifactTemplate,
+  inferArtifactTitle,
+  inferArtifactTypeFromContent
+} from "./artifact-page-identity.js";
 import { declaredPageMedium, readDesignProjectFact, resolvePageMedium } from "./page-medium.js";
 import {
   buildWhiteboardDocument,

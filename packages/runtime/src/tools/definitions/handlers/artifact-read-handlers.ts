@@ -8,12 +8,8 @@ import {
   hasActionableArtifactQualityFindings,
   htmlQualityReport
 } from "../../artifact/artifact-html-quality.js";
-import {
-  artifactStateKey,
-  artifactSummary,
-  inferArtifactTypeFromContent,
-  readArtifactManifest
-} from "../../artifact/artifact-manifest.js";
+import { artifactSummary, readArtifactManifest } from "../../artifact/artifact-manifest.js";
+import { artifactStateKey, inferArtifactTypeFromContent } from "../../artifact/artifact-page-identity.js";
 import {
   libraryRoots,
   resolveArtifactPath,

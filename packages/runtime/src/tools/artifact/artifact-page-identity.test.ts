@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveArtifactTemplate } from "./artifact-manifest.js";
+import { resolveArtifactTemplate } from "./artifact-page-identity.js";
 
 describe("resolveArtifactTemplate", () => {
   it("takes the declared template, lowercased", () => {
