@@ -17,7 +17,13 @@ import path from "node:path";
 import { decodeDelimitedBytes } from "../../utils/run-analysis-delimited-text.js";
 import { looksBinary } from "../workspace-read/utils.js";
 import { cachedDocumentArtifact, type ArtifactVariant } from "./artifact-cache.js";
-import { joinDocumentUnits } from "./disclosure.js";
+import {
+  excludedPartsLimitation,
+  finalizeArtifact,
+  mergeLimitations,
+  unavailableArtifact
+} from "./artifact-outcome.js";
+import { transcriptUnits } from "./transcript-units.js";
 import { readDelimitedText, readDelimitedUnits } from "./formats/delimited.js";
 import { readDocxUnits } from "./formats/docx.js";
 import {
@@ -44,11 +50,8 @@ import {
   exportIworkFile,
   IWORK_EXTENSIONS,
   MEDIA_EXTENSIONS,
-  transcriptLanguageNote,
-  transcribeMedia,
-  type TranscriptResult
+  transcribeMedia
 } from "./platform-services.js";
-import { formatRefAnchor } from "../../utils/document-ref.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 /** Mails nested in mail attachments expand this deep (bounded recursion). */
@@ -96,136 +99,8 @@ export function kindForExt(ext: string): { kind: DocumentKind; visionCapable: bo
   return { kind: "unknown", visionCapable: false };
 }
 
-/** Transcript sections of about two minutes, each addressed `t=hh:mm:ss`. */
-const TRANSCRIPT_SECTION_SECONDS = 120; // @provenance design
-
-function transcriptUnits(transcript: TranscriptResult): DocumentUnit[] {
-  const units: DocumentUnit[] = [];
-  let current: { start: number; lines: string[] } | null = null;
-  const flush = () => {
-    if (!current) return;
-    const ref = formatRefAnchor({ kind: "time", seconds: current.start });
-    units.push({
-      kind: "section",
-      index: units.length + 1,
-      title: ref.slice(2),
-      ref,
-      text: current.lines.join("\n")
-    });
-    current = null;
-  };
-  for (const segment of transcript.segments) {
-    if (!segment.text.trim()) continue;
-    if (current && segment.start - current.start >= TRANSCRIPT_SECTION_SECONDS) flush();
-    current ??= { start: Math.floor(segment.start), lines: [] };
-    current.lines.push(
-      `[${formatRefAnchor({ kind: "time", seconds: segment.start }).slice(2)}] ${segment.text.trim()}`
-    );
-  }
-  flush();
-  if (units.length === 0) {
-    units.push({
-      kind: "section",
-      index: 1,
-      title: "00:00:00",
-      ref: "t=00:00:00",
-      text: "(no speech recognized)"
-    });
-  }
-  const head = [
-    `[transcript · ${transcript.locale} · ${Math.round(transcript.duration)} s]`,
-    transcriptLanguageNote(transcript)
-  ].filter(Boolean);
-  units[0] = { ...units[0]!, text: `${head.join("\n")}\n${units[0]!.text}` };
-  return units;
-}
-
 function bodyUnit(kind: DocumentUnit["kind"], text: string, fallbackTitle: string): DocumentUnit {
   return { kind, index: 1, title: firstLineTitle(text) ?? fallbackTitle, text: text.trim() };
-}
-
-function finalizeArtifact(
-  filename: string,
-  kind: DocumentKind,
-  units: DocumentUnit[],
-  visionCapable: boolean,
-  source: DocumentSourceFacts,
-  limitation?: { code: string; message: string }
-): DocumentArtifact {
-  const text = joinDocumentUnits(units);
-  const partial = units.some((unit) => unit.partial) || Boolean(limitation);
-  return {
-    filename,
-    kind,
-    units,
-    text,
-    charCount: text.length,
-    truncated: false,
-    visionCapable,
-    extractionOutcome: partial ? "partial" : "complete",
-    source,
-    ...(limitation ? { limitation } : {})
-  };
-}
-
-type Limitation = { code: string; message: string };
-
-/** Excluded package parts are named, never silently dropped. */
-function excludedPartsLimitation(source: DocumentSourceFacts): Limitation | undefined {
-  const parts = source.excludedParts ?? [];
-  if (parts.length === 0) return undefined;
-  const shown = parts
-    .slice(0, 3)
-    .map((part) => path.basename(part))
-    .join(", ");
-  const more = parts.length > 3 ? ` and ${parts.length - 3} more` : "";
-  return {
-    code: "active_parts_excluded",
-    message: `${parts.length} embedded object or macro part${parts.length === 1 ? " was" : "s were"} not opened (${shown}${more}); the document's own text was read.`
-  };
-}
-
-function mergeLimitations(
-  a: Limitation | undefined,
-  b: Limitation | undefined
-): Limitation | undefined {
-  if (!a || !b) return a ?? b;
-  return { code: a.code, message: `${a.message} ${b.message}` };
-}
-
-function unavailableArtifact(
-  filename: string,
-  source: DocumentSourceFacts,
-  error: unknown
-): DocumentArtifact {
-  const message = unknownErrorMessage(error);
-  const isProtected = error instanceof DocumentSourceAdmissionError && error.code === "protected";
-  // Admission succeeded, so the bytes are real: an image-only (scanned) PDF
-  // still rasterizes for vision even when no text could be read. Encrypted
-  // Office content cannot be rendered either.
-  const ext = path.extname(filename).slice(1).toLowerCase();
-  const visionCapable =
-    !isProtected && (ext === "pdf" || ext === "pptx" || ext === "ppt" || ext === "odp");
-  return {
-    filename,
-    kind: "unknown",
-    units: [],
-    text: "",
-    charCount: 0,
-    truncated: false,
-    visionCapable,
-    extractionOutcome: "unavailable",
-    source,
-    error: message,
-    limitation: {
-      code: isProtected
-        ? "document_protected"
-        : source.detectedMediaType === "application/zip"
-          ? "archive_requires_entry_selection"
-          : "attachment_extraction_unavailable",
-      message
-    }
-  };
 }
 
 /** The native reader failed; readUnits falls back to the generic text extractor. */
