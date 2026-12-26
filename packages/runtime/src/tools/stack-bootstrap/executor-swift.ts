@@ -139,7 +139,7 @@ export async function bootstrapSwiftStack(
   }
 
   const xcodeFailure = await buildXcodeApp(workspaceRoot, stackId);
-  if (xcodeFailure) {
+  if (xcodeFailure !== null) {
     return {
       ok: false,
       stack: stackId,
