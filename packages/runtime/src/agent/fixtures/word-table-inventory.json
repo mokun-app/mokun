@@ -171,7 +171,7 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "provider/provider-errors.ts": {
+    "provider/provider-error-classes.ts": {
       "count": 1,
       "kind": "tool-output",
       "note": "provider error strings"

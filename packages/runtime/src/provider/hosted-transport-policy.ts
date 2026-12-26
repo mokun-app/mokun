@@ -7,7 +7,7 @@
  */
 
 import { CircuitOpenError, isLocalRequestFailure } from "./openai-error-mapping.js";
-import { isModelOutputRejection, isQuotaExhaustedError } from "./provider-errors.js";
+import { isModelOutputRejection, isQuotaExhaustedError } from "./provider-error-classes.js";
 import { isLoopbackProviderUrl } from "../models/provider-url-utils.js";
 import { truncate } from "../utils/text-utils.js";
 

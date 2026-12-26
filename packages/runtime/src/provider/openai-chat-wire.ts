@@ -31,7 +31,7 @@ import {
   isOpenAiGptReasoningGeneration,
   resolveOpenAiChatWireKind
 } from "../models/model-identity.js";
-import { isModelNotFoundError } from "./provider-errors.js";
+import { isModelNotFoundError } from "./provider-error-classes.js";
 import { isLocalProvider } from "../models/provider-registry.js";
 import {
   isDeepSeekEndpoint,

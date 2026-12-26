@@ -5,9 +5,9 @@ import {
   formatModelNotFoundNotice,
   formatProviderError,
   providerFailureRowPhrase,
-  isModelNotFoundError,
   normalizeProviderError
 } from "./provider-errors.js";
+import { isModelNotFoundError } from "./provider-error-classes.js";
 import {
   CircuitOpenError,
   isRefusedByLocalServer,

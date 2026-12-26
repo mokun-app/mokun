@@ -3,7 +3,7 @@ import type {
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
 import { resolveSamplingParams } from "../../models/sampling-policy.js";
-import { isModelOutputRejection } from "../../provider/provider-errors.js";
+import { isModelOutputRejection } from "../../provider/provider-error-classes.js";
 import { rewriteInboundToolCalls } from "../../skills/skill-tool-vocabulary-rewrite.js";
 import { dedupeToolCallsBySignature, StreamAccumulator } from "../dialect/stream-accumulator.js";
 import {

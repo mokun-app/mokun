@@ -54,7 +54,7 @@ import {
   isLocalRequestFailure,
   isRefusedByLocalServer
 } from "../../../provider/openai-error-mapping.js";
-import { isModelOutputRejection } from "../../../provider/provider-errors.js";
+import { isModelOutputRejection } from "../../../provider/provider-error-classes.js";
 import {
   retryRejectedModelOutput,
   type RejectedModelOutputHost

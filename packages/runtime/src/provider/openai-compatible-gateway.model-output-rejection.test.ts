@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { OpenAICompatibleGateway, type ChatCompletionChunk } from "./openai-compatible-gateway.js";
 import { ProviderStreamError } from "./openai-error-mapping.js";
-import { isModelOutputRejection } from "./provider-errors.js";
+import { isModelOutputRejection } from "./provider-error-classes.js";
 
 /**
  * A server that parses the model's tool-call markup refuses a generation it

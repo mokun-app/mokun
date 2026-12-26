@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { isQuotaExhaustedError, normalizeProviderError } from "../provider-errors.js";
+import { normalizeProviderError } from "../provider-errors.js";
+import { isQuotaExhaustedError } from "../provider-error-classes.js";
 import { isChatgptUsageLimitError } from "./chatgpt-plan-errors.js";
 import { ChatgptPlanAuthError } from "./chatgpt-plan-session.js";
 

@@ -3,7 +3,8 @@ import { resolveGenerationResumePolicy } from "../agent/generation-resume-policy
 import { isTransientProviderError } from "./hosted-transport-policy.js";
 import { makeProviderHttpError, ProviderStreamError } from "./openai-error-mapping.js";
 import { createSseParseState, parseSseEventToChunks } from "./openai-stream-parser.js";
-import { isModelOutputRejection, normalizeProviderError } from "./provider-errors.js";
+import { normalizeProviderError } from "./provider-errors.js";
+import { isModelOutputRejection } from "./provider-error-classes.js";
 
 /** A server that parses the generation and refuses it mid-stream (2026-10-05 eval, Splash). */
 const REJECTION_ENVELOPE = {

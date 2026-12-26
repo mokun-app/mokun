@@ -205,7 +205,7 @@ local serving. Reasoning always travels as `reasoning_content`, never inline.
   truncated answer. A final line without a trailing newline is still parsed
   (`SseEventStream.end`).
 - **`model_not_found`.** `ProviderFailureKind` names an absent / retired /
-  invalid model id (`isModelNotFoundError` in `provider-errors.ts`, phrase
+  invalid model id (`isModelNotFoundError` in `provider-error-classes.ts`, phrase
   classes + 404-names-a-model, never 5xx) with fixed copy ending in "Pick
   another model in the model picker". It is non-transient: no gateway or turn
   retry, and it never latches the `/responses` → Chat fallback
