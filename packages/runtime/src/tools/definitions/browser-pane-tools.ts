@@ -100,6 +100,74 @@ const OWN_BROWSER_DESCRIPTION =
   ' engine "chrome" works in the user\'s own browser (Chrome, Edge, Brave…) with their sign-ins: only when they ask for it, and then in every call. ' +
   "Start there with tabs: it connects and lists the tabs they shared; value names the browser if they did.";
 
+/** The keys that say what a call acts on: elements, areas, files, devices and batch steps. */
+function elementProperties() {
+  return {
+    workflow: {
+      type: "string",
+      description: "record_start/run_workflow: the workflow name."
+    },
+    target: {
+      type: "object",
+      description: "The element to act on (also scopes snapshot, filters find).",
+      properties: TARGET_KEYS
+    },
+    files: {
+      type: "array",
+      items: str,
+      description: "upload: paths of the files to send (workspace or granted folders)."
+    },
+    to: {
+      type: "object",
+      description: "drag: drop point, like target.",
+      properties: DESTINATION_KEYS
+    },
+    region: {
+      type: "object",
+      description: "screenshot: zoom area, CSS px.",
+      properties: { x: num, y: num, width: num, height: num }
+    },
+    viewport: {
+      type: "object",
+      description: "viewport: emulated device; desktop resets.",
+      properties: VIEWPORT_KEYS
+    },
+    options: {
+      type: "object",
+      description: "Extras for click, type, snapshot and screenshot.",
+      properties: OPTIONS_KEYS
+    },
+    steps: {
+      type: "array",
+      description: "batch: calls run in order on this tab, stopping at a failure.",
+      items: {
+        type: "object",
+        description: "Like a call; navigate only first, snapshot/find/screenshot only last.",
+        properties: { action: str },
+        required: ["action"],
+        additionalProperties: true
+      }
+    }
+  } as const;
+}
+
+/** The keys that carry what a call enters into the page. */
+function inputProperties() {
+  return {
+    value: {
+      type: "string",
+      description:
+        "type/set_value: text/option/true; wait: text/ms; tab: id; dialog: accept|dismiss"
+    },
+    text: { type: "string", description: "dialog: the answer typed into a prompt()." },
+    key: { type: "string", description: "press: key or chord, e.g. Enter, Escape, Meta+a." },
+    delta_y: {
+      type: "number",
+      description: "scroll: pixels, negative scrolls up; with target, scrolls it into view."
+    }
+  } as const;
+}
+
 /**
  * The `browser` definition for one developer-mode state. With it off the
  * console / network / evaluate actions and the `expression` key are absent
@@ -160,62 +228,8 @@ export function browserPaneToolDefinition(
                 }
               }
             : {}),
-          workflow: {
-            type: "string",
-            description: "record_start/run_workflow: the workflow name."
-          },
-          target: {
-            type: "object",
-            description: "The element to act on (also scopes snapshot, filters find).",
-            properties: TARGET_KEYS
-          },
-          files: {
-            type: "array",
-            items: str,
-            description: "upload: paths of the files to send (workspace or granted folders)."
-          },
-          to: {
-            type: "object",
-            description: "drag: drop point, like target.",
-            properties: DESTINATION_KEYS
-          },
-          region: {
-            type: "object",
-            description: "screenshot: zoom area, CSS px.",
-            properties: { x: num, y: num, width: num, height: num }
-          },
-          viewport: {
-            type: "object",
-            description: "viewport: emulated device; desktop resets.",
-            properties: VIEWPORT_KEYS
-          },
-          options: {
-            type: "object",
-            description: "Extras for click, type, snapshot and screenshot.",
-            properties: OPTIONS_KEYS
-          },
-          steps: {
-            type: "array",
-            description: "batch: calls run in order on this tab, stopping at a failure.",
-            items: {
-              type: "object",
-              description: "Like a call; navigate only first, snapshot/find/screenshot only last.",
-              properties: { action: str },
-              required: ["action"],
-              additionalProperties: true
-            }
-          },
-          value: {
-            type: "string",
-            description:
-              "type/set_value: text/option/true; wait: text/ms; tab: id; dialog: accept|dismiss"
-          },
-          text: { type: "string", description: "dialog: the answer typed into a prompt()." },
-          key: { type: "string", description: "press: key or chord, e.g. Enter, Escape, Meta+a." },
-          delta_y: {
-            type: "number",
-            description: "scroll: pixels, negative scrolls up; with target, scrolls it into view."
-          }
+          ...elementProperties(),
+          ...inputProperties()
         },
         required: ["action"]
       }
