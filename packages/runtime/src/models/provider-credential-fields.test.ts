@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { providerFieldLayout } from "./provider-credential-fields.js";
-import { PROVIDER_REGISTRY } from "./provider-types.js";
+import { PROVIDER_REGISTRY } from "./provider-registry.js";
 
 const rows = Object.values(PROVIDER_REGISTRY);
 

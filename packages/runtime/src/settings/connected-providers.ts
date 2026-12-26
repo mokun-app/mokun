@@ -7,7 +7,8 @@
  */
 
 import type { AppSettings } from "./app-settings.js";
-import { PROVIDER_REGISTRY, isLocalProvider, type ProviderType } from "../models/provider-types.js";
+import { type ProviderType } from "../models/provider-types.js";
+import { PROVIDER_REGISTRY, isLocalProvider } from "../models/provider-registry.js";
 import {
   enabledModelsForPicker,
   listCustomProviderSlots,

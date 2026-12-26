@@ -1,6 +1,6 @@
 // Views/ProviderCatalog.swift
 // Provider rows of the Providers pane, built from the runtime's provider list
-// (`listProviders`, the registry in `provider-types.ts`) — the Mac keeps no
+// (`listProviders`, the registry in `provider-registry.ts`) — the Mac keeps no
 // copy of it. Credential fields come from the runtime's field layout; only the
 // custom endpoint slots are edited through view-model state.
 

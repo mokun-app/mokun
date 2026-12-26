@@ -27,7 +27,7 @@ import {
   type ServingCapabilityIdentity
 } from "../models/request-context-identity.js";
 import { isLocalServingProviderUrl } from "../models/provider-url-utils.js";
-import { isKeyedCredentialProvider, isLocalProvider } from "../models/provider-types.js";
+import { isKeyedCredentialProvider, isLocalProvider } from "../models/provider-registry.js";
 import { isOpenWeightFamilyCertified } from "../models/open-model-family-policy.js";
 import { readVersionedStoreOutcomeSync, writeVersionedStoreSync } from "../utils/storage-kit.js";
 import { isRecord } from "../utils/unknown-record.js";

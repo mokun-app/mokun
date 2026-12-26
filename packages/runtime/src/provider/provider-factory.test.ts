@@ -6,7 +6,7 @@ import {
   getProviderConnectionInfo,
   providerApiKeyOf
 } from "./provider-factory.js";
-import { PROVIDER_REGISTRY } from "../models/provider-types.js";
+import { PROVIDER_REGISTRY } from "../models/provider-registry.js";
 import { ProviderNotSelectedError } from "../models/unselected-provider-gateway.js";
 import { PLACEHOLDER_PROVIDER_API_KEY } from "../settings/app-settings.js";
 import { providerCredential } from "../settings/connected-providers.js";

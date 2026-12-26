@@ -1,7 +1,7 @@
 import type { ServingClass } from "../contracts/task-shape.js";
 import { isCustomProviderId } from "./custom-provider-id.js";
 import type { ModelReliabilityTier } from "./model-adaptivity.js";
-import { isLocalProvider } from "./provider-types.js";
+import { isLocalProvider } from "./provider-registry.js";
 import { isSelfHostedProviderUrl } from "./provider-url-utils.js";
 
 export function resolveServingClass(input: {

@@ -7,7 +7,7 @@ import {
   PROVIDER_REGISTRY,
   isKeyedCredentialProvider,
   isLocalProvider
-} from "../models/provider-types.js";
+} from "../models/provider-registry.js";
 import { providerCredentialKey } from "../settings/settings-redaction.js";
 import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
 

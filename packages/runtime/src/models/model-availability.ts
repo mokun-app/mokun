@@ -19,12 +19,8 @@
  * The rejection itself carries `ProviderFailureKind` `model_not_found`.
  */
 
-import {
-  PROVIDER_REGISTRY,
-  type ProviderGateway,
-  type ProviderMeta,
-  type ProviderType
-} from "./provider-types.js";
+import { type ProviderGateway, type ProviderMeta, type ProviderType } from "./provider-types.js";
+import { PROVIDER_REGISTRY } from "./provider-registry.js";
 
 export type ModelAvailability = "available" | "absent" | "unknown";
 

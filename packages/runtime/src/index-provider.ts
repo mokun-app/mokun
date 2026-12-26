@@ -40,11 +40,11 @@ export {
   type ProviderFieldLayout
 } from "./models/provider-credential-fields.js";
 export {
-  PROVIDER_REGISTRY,
   type ProviderGateway,
   type ProviderMeta,
   type ProviderType
 } from "./models/provider-types.js";
+export { PROVIDER_REGISTRY } from "./models/provider-registry.js";
 export {
   configuredModelEndpointUrls,
   createGateway,

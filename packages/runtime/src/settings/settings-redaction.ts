@@ -1,6 +1,6 @@
 import type { AppSettings, CustomProviderSlot } from "./app-settings.js";
 // Type-only imports below it keep the registry browser-safe.
-import { isKeyedCredentialProvider } from "../models/provider-types.js";
+import { isKeyedCredentialProvider } from "../models/provider-registry.js";
 
 /** Fields that contain API secrets — never write these values to project or session files. */
 export const API_KEY_FIELDS: ReadonlyArray<keyof AppSettings> = [
@@ -23,7 +23,7 @@ export const API_KEY_FIELDS: ReadonlyArray<keyof AppSettings> = [
 
 /**
  * Provider id → settings secret field for the static catalog. Mirrors the
- * provider ids in `models/provider-types.ts`. Dynamic `custom:<id>` slots do
+ * provider ids in `models/provider-registry.ts`. Dynamic `custom:<id>` slots do
  * not have a settings field — they resolve through `customSlotCredentialKey`.
  */
 export const PROVIDER_SECRET_FIELDS: Readonly<Record<string, string>> = {

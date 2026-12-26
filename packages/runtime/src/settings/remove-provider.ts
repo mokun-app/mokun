@@ -5,7 +5,8 @@
  */
 
 import type { AppSettings } from "./app-settings.js";
-import { PROVIDER_REGISTRY, type ProviderType } from "../models/provider-types.js";
+import { type ProviderType } from "../models/provider-types.js";
+import { PROVIDER_REGISTRY } from "../models/provider-registry.js";
 import { providerFieldLayout } from "../models/provider-credential-fields.js";
 import { enabledModelsForPicker, listCustomProviderSlots } from "./global-provider-settings.js";
 import {

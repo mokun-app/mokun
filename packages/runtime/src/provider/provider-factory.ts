@@ -26,12 +26,8 @@ import {
   resolveHostedTransportPolicy
 } from "./hosted-transport-policy.js";
 import { normalizeProviderBaseUrl } from "../models/provider-url-utils.js";
-import {
-  PROVIDER_REGISTRY,
-  isLocalProvider,
-  type ProviderGateway,
-  type ProviderType
-} from "../models/provider-types.js";
+import { type ProviderGateway, type ProviderType } from "../models/provider-types.js";
+import { PROVIDER_REGISTRY, isLocalProvider } from "../models/provider-registry.js";
 import { UnselectedProviderGateway } from "../models/unselected-provider-gateway.js";
 import { defaultProviderId, hasSelectedProvider } from "../models/role-provider-policy.js";
 import type { AppSettings } from "../settings/app-settings.js";

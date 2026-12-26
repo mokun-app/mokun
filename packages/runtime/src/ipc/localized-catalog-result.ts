@@ -10,7 +10,8 @@ import { catalogCopy } from "../display-catalog/catalog-copy.js";
 import type { CatalogCopy } from "../display-catalog/catalog-copy-types.js";
 import { type DisplayLocale } from "../utils/display-locale.js";
 import { SHARED_CHAT_PROJECT_ID, SHARED_CHAT_SUMMARY } from "../workspace/chat-session-layout.js";
-import { PROVIDER_REGISTRY, type ProviderType } from "../models/provider-types.js";
+import { type ProviderType } from "../models/provider-types.js";
+import { PROVIDER_REGISTRY } from "../models/provider-registry.js";
 import { isRecord } from "../utils/unknown-record.js";
 
 type Row = Record<string, unknown>;
