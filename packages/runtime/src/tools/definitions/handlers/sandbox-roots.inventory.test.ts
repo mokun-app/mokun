@@ -37,6 +37,8 @@ const READ_ROOT_NAMES = new Set([
 
 /** Handlers that resolve paths without grants, and why. */
 const EXEMPT: Record<string, string> = {
+  "tool-write-aftermath.ts":
+    "resolves the paths a finished write reports, after its handler validated them; no roots are chosen here",
   "workspace-read-views.ts":
     "skeleton / symbol / excerpt views of paths the dispatcher already mapped; roots are the caller's readOnlyRoots and working folder",
   "lsp-nav-tool-handlers.ts": "code navigation — scopes a workspace-relative symbol search",

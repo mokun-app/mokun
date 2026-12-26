@@ -280,7 +280,7 @@ export async function handleWorkspaceDiscoveryTool(
     );
   }
   if (name === "workspace_ls") return listTool(args, deps, workspaceRoot, extraRoots);
-  if (name === "workspace_glob") return globTool(args, deps, workspaceRoot, extraRoots);
+  if (name === "workspace_glob") return globTool(args, deps, workspaceRoot);
   if (name === "workspace_search") return searchTool(args, deps, workspaceRoot, extraRoots);
 
   throw new Error(`Unsupported discovery tool: ${String(name)}`);

@@ -11,6 +11,7 @@ import {
 } from "../../workspace/workspace-listing.js";
 import { validateSandbox } from "../../../workspace/guards.js";
 import type { WorkspaceReadToolDeps } from "./workspace-read-tool-handlers.js";
+import { resolveReadSandboxRoots } from "../../sandbox-roots.js";
 import { isInsideGrant, mapReadPath } from "./workspace-read-paths.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 
@@ -24,9 +25,9 @@ const LISTING_MATCH_CAP = 5000;
 export async function globTool(
   args: Record<string, unknown>,
   deps: WorkspaceReadToolDeps,
-  workspaceRoot: string,
-  extraRoots: string[]
+  workspaceRoot: string
 ): Promise<string> {
+  const extraRoots = resolveReadSandboxRoots(deps);
   const pattern = typeof args.pattern === "string" ? args.pattern : "*";
   // `limit` alone is the match cap; only another listing option (details, sort,
   // kind, offset, …) switches to the paged listing, where `limit` is the page size.
