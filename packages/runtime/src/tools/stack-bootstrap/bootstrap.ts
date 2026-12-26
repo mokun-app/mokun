@@ -7,12 +7,12 @@ import { withToolResultChrome } from "../tool-result/tool-result-outcome.js";
 import { attachWrittenPaths } from "../write-result-contract.js";
 import {
   bootstrapGoStack,
-  bootstrapPythonStack,
   bootstrapRailsStack,
   bootstrapRustStack,
-  bootstrapSwiftStack,
   bootstrapVanillaWeb
 } from "./executor-ecosystems.js";
+import { bootstrapPythonStack } from "./executor-python.js";
+import { bootstrapSwiftStack } from "./executor-swift.js";
 import { bootstrapNodeStack, detectNodeStackFromDisk, nodeStackFromId } from "./executor-node.js";
 import { listNodeStackSummaries } from "./node-manifest.js";
 import { readBootstrapMarker, writeBootstrapMarker } from "../../agent/project-map/stack-marker.js";

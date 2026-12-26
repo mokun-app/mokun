@@ -296,7 +296,7 @@
       "kind": "code-or-enum",
       "note": "literal denial output of named tools (libc, JDK, Go, npm, pip, git, RubyGems) — reviewed 2026-11-12"
     },
-    "tools/stack-bootstrap/executor-ecosystems.ts": {
+    "tools/stack-bootstrap/executor-swift.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
