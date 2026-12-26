@@ -236,7 +236,9 @@ describe("recovery obligation gate effects", () => {
 describe("open work gate effects", () => {
   function world(options: EffectWorldOptions = {}) {
     const run = effectWorld(options);
-    run.members.getTodos = () => [{ id: "t1", content: "Write the summary", status: "pending" }];
+    run.members.owner.getTodos = () => [
+      { id: "t1", content: "Write the summary", status: "pending" }
+    ];
     run.loopCtx.shouldEnforceFinalQaGate = () => true;
     return { ...run, step: () => run.effectsOf(() => runStructuralYieldGate(run.gate, false)) };
   }

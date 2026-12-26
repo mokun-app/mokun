@@ -130,7 +130,7 @@ function recordedRun(options: EffectWorldOptions, eventEmitter: object, log: Log
   const loopCtx = new LoopTurnContext();
   loopCtx.output.restore({ totalOutput: "Before.\n", lastSubstantialDeliverable: "" });
   if (options.streaming) loopCtx.output.setAwaitingClientCommit(true);
-  for (const file of options.files ?? []) loopCtx.noteFileWrite(file, "workspace_replace");
+  for (const file of options.files ?? []) loopCtx.files.noteFileWrite(file, "workspace_replace");
   observeRun(loopCtx, log);
   observeHistory(history, log);
   return { history, loopCtx };
@@ -166,10 +166,11 @@ function recordingMembers(loopCtx: LoopTurnContext, log: Log) {
     transitionTurn: (phase: string, reason?: string) => log(`phase ${phase} ${reason}`),
     registry: { all: () => [{ name: "workspace_verify_project" }] },
     unresolvedPartialDeliverables: new Map<string, unknown>(),
-    getTodos: (): unknown[] => [],
-    getActiveTodoObligationEpochId: () => null,
     subAgentHandler: { pendingBackground: () => [] },
-    owner: {} as Record<string, unknown>
+    owner: {
+      getTodos: (): unknown[] => [],
+      getActiveTodoObligationEpochId: () => null
+    } as Record<string, unknown>
   };
 }
 
