@@ -30,8 +30,10 @@ and serving-diagnostics owners. It does not create a second request router.
   context meter when it is `assumed`. A context overflow that names no window
   forces a re-probe (`prepareServingModel(role, model, { force: true })`)
   before the compact-and-retry.
-- `serving-model-discovery.ts` is the pure adapter for LM Studio native model
-  metadata, llama.cpp `/props`, Ollama `/api/show`, and generic `/v1/models`.
+- `serving-model-discovery.ts` owns the descriptor and is the pure adapter for
+  generic `/v1/models` and the Gemini and Anthropic listings;
+  `local-serving-model-discovery.ts` for LM Studio native model metadata,
+  llama.cpp `/props` and Ollama `/api/show`.
 - `model-adaptivity.ts` owns the reliability tier and the adaptivity knobs derived from it.
 - `model-runtime-profile.ts` composes the family rows, cached models.dev
   metadata, exact live serving evidence, and learned probes field by field.

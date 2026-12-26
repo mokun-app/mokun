@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { parseLmStudioServingModels } from "./serving-model-discovery.js";
+import { parseLmStudioServingModels } from "./local-serving-model-discovery.js";
 import {
   capabilityIdentityFromDescriptor,
   getObservedServedModel,

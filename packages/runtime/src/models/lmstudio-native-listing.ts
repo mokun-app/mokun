@@ -12,10 +12,8 @@ import {
   type FetchLike,
   type ProbeHeaders
 } from "./serving-metadata-probe.js";
-import {
-  parseLmStudioServingCatalog,
-  type ServingModelDescriptor
-} from "./serving-model-discovery.js";
+import { type ServingModelDescriptor } from "./serving-model-discovery.js";
+import { parseLmStudioServingCatalog } from "./local-serving-model-discovery.js";
 
 /** The descriptors of every model the server lists, or none when it has no native listing. */
 export async function fetchLmStudioServingCatalog(

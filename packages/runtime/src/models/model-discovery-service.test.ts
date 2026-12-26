@@ -6,10 +6,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { ProviderModel } from "../provider/openai-provider-types.js";
 import type { KnownModelCatalog, ModelCatalogSeed } from "./provider-types.js";
 import { ModelDiscoveryService, type ModelDiscoveryDeps } from "./model-discovery-service.js";
-import {
-  parseAnthropicModelServingCatalog,
-  parseLmStudioServingModels
-} from "./serving-model-discovery.js";
+import { parseAnthropicModelServingCatalog } from "./serving-model-discovery.js";
+import { parseLmStudioServingModels } from "./local-serving-model-discovery.js";
 import {
   getServingModelDescriptor,
   recordServingModelDescriptor,

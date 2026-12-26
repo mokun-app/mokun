@@ -143,9 +143,6 @@ export {
   type ModelsDevModel
 } from "./models/models-dev-catalog.js";
 export {
-  parseLlamaCppServingProps,
-  parseLmStudioServingModels,
-  parseOllamaServingShow,
   parseOpenAIModelServingCatalog,
   type ServingConfidence,
   type ServingDiscoverySource,
@@ -153,6 +150,11 @@ export {
   type ServingFingerprintEvidence,
   type ServingModelDescriptor
 } from "./models/serving-model-discovery.js";
+export {
+  parseLlamaCppServingProps,
+  parseLmStudioServingModels,
+  parseOllamaServingShow
+} from "./models/local-serving-model-discovery.js";
 export { isSelfHostedProviderUrl } from "./models/provider-url-utils.js";
 export {
   capabilityIdentityFromDescriptor,

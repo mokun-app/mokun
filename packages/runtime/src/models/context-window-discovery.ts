@@ -43,12 +43,14 @@ import {
 } from "./provider-url-utils.js";
 import { listingBody, type ModelListingSource } from "./model-listing-facts.js";
 import {
-  parseLlamaCppServingProps,
-  parseLmStudioServingModels,
-  parseOllamaServingShow,
   parseOpenAIModelServingCatalog,
   type ServingModelDescriptor
 } from "./serving-model-discovery.js";
+import {
+  parseLlamaCppServingProps,
+  parseLmStudioServingModels,
+  parseOllamaServingShow
+} from "./local-serving-model-discovery.js";
 import {
   describedByGateway,
   getServingModelDescriptor,

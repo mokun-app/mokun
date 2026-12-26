@@ -10,7 +10,7 @@ import { primeModelsDevModel, resetModelsDevCatalogCache } from "./models-dev-ca
 import {
   parseLlamaCppServingProps,
   parseLmStudioServingModels
-} from "./serving-model-discovery.js";
+} from "./local-serving-model-discovery.js";
 import {
   recordServingModelDescriptor,
   resetServingModelDescriptors

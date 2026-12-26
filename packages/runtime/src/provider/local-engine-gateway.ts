@@ -5,10 +5,8 @@
  */
 
 import { probeTemplateReasoning } from "../models/template-reasoning-probe.js";
-import {
-  parseLlamaCppServingProps,
-  type ServingEvidence
-} from "../models/serving-model-discovery.js";
+import { type ServingEvidence } from "../models/serving-model-discovery.js";
+import { parseLlamaCppServingProps } from "../models/local-serving-model-discovery.js";
 import {
   describeEndpointModelsBy,
   getServingModelDescriptor,

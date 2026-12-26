@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { CapabilityRegistry } from "./capability-registry.js";
 import { resolveModelRuntimeProfile } from "./model-runtime-profile.js";
-import { parseLmStudioServingModels } from "./serving-model-discovery.js";
+import { parseLmStudioServingModels } from "./local-serving-model-discovery.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 describe("CapabilityRegistry", () => {
