@@ -215,11 +215,13 @@ function setStyles(
 
 /** Whether the window is a frame inside another; one that may not look at its parent is. */
 function isInFrame(win: Window): boolean {
+  let inFrame = false;
   try {
-    return win.top !== win;
+    inFrame = win.top !== win;
   } catch {
-    return true;
+    inFrame = true;
   }
+  return inFrame;
 }
 
 /**
