@@ -76,6 +76,30 @@ async function commandCheck(
   };
 }
 
+/** Compile runs and `django-check` of a project with its own `.venv`. */
+async function pythonChecks(workspaceRoot: string): Promise<ProjectVerifyCheck[]> {
+  const checks: ProjectVerifyCheck[] = [];
+  const venvPython = venvExecutable(".venv", "python");
+  if (existsSync(path.join(workspaceRoot, venvPython))) {
+    for (const run of await pythonCompileRuns(workspaceRoot)) {
+      checks.push(await commandCheck(run.check, venvPython, run.args, workspaceRoot, 120_000));
+    }
+    if (existsSync(path.join(workspaceRoot, "manage.py"))) {
+      checks.push(
+        await commandCheck(
+          "django-check",
+          venvPython,
+          ["manage.py", "check"],
+          workspaceRoot,
+          120_000
+        )
+      );
+    }
+    // pytest lives in runProjectTests — avoid double-running.
+  }
+  return checks;
+}
+
 /** Runnable/build checks for non-Node ecosystems (Node checks stay in runnable-gate.ts). */
 export async function runEcosystemRunnableChecks(
   workspaceRoot: string,
@@ -122,24 +146,7 @@ export async function runEcosystemRunnableChecks(
     checks.push(await commandCheck("swift-build", "swift", ["build"], workspaceRoot));
   }
 
-  const venvPython = venvExecutable(".venv", "python");
-  if (existsSync(path.join(workspaceRoot, venvPython))) {
-    for (const run of await pythonCompileRuns(workspaceRoot)) {
-      checks.push(await commandCheck(run.check, venvPython, run.args, workspaceRoot, 120_000));
-    }
-    if (existsSync(path.join(workspaceRoot, "manage.py"))) {
-      checks.push(
-        await commandCheck(
-          "django-check",
-          venvPython,
-          ["manage.py", "check"],
-          workspaceRoot,
-          120_000
-        )
-      );
-    }
-    // pytest lives in runProjectTests — avoid double-running.
-  }
+  checks.push(...(await pythonChecks(workspaceRoot)));
 
   const xcodeProjects = xcodeProjectNames(workspaceRoot);
   for (const projectName of xcodeProjects.names) {
@@ -159,18 +166,13 @@ export async function runEcosystemRunnableChecks(
   return checks;
 }
 
-async function xcodeProjectCheck(
+/** The first scheme `xcodebuild -list` names, or the check result that says why there is none. */
+async function xcodeScheme(
   workspaceRoot: string,
-  projectName: string,
-  isWorkspace: boolean
-): Promise<ProjectVerifyCheck> {
-  const check = `xcodebuild:${projectName}`;
-  const targetFlag = isWorkspace ? "-workspace" : "-project";
-  const listed = await runCommand(
-    "xcodebuild",
-    [targetFlag, projectName, "-list", "-json"],
-    workspaceRoot
-  );
+  check: string,
+  target: string[]
+): Promise<{ scheme: string } | ProjectVerifyCheck> {
+  const listed = await runCommand("xcodebuild", [...target, "-list", "-json"], workspaceRoot);
   if (!listed) {
     return {
       check,
@@ -229,6 +231,19 @@ async function xcodeProjectCheck(
       output: "xcodebuild did not report a buildable scheme for this project."
     };
   }
+  return { scheme };
+}
+
+async function xcodeProjectCheck(
+  workspaceRoot: string,
+  projectName: string,
+  isWorkspace: boolean
+): Promise<ProjectVerifyCheck> {
+  const check = `xcodebuild:${projectName}`;
+  const targetFlag = isWorkspace ? "-workspace" : "-project";
+  const listed = await xcodeScheme(workspaceRoot, check, [targetFlag, projectName]);
+  if (!("scheme" in listed)) return listed;
+  const { scheme } = listed;
   const outcome = await runCommandDetailed(
     "xcodebuild",
     [targetFlag, projectName, "-scheme", scheme, "build", "CODE_SIGNING_ALLOWED=NO"],

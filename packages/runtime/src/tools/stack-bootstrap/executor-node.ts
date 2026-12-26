@@ -39,6 +39,47 @@ export function mergeMissingManifestFields(
   return merged;
 }
 
+/** Write `package.json`, or add what an existing one lacks. */
+async function writeNodePackageJson(
+  workspaceRoot: string,
+  projectName: string,
+  manifest: NonNullable<ReturnType<typeof getNodeStackManifest>>,
+  hasPkg: boolean
+): Promise<"written" | "unchanged" | "unreadable"> {
+  const manifestPath = path.join(workspaceRoot, "package.json");
+  if (!hasPkg) {
+    const pkg = {
+      name: projectName,
+      version: "0.1.0",
+      private: true,
+      scripts: manifest.scripts,
+      dependencies: manifest.dependencies,
+      devDependencies: manifest.devDependencies
+    };
+    await writeFileAtomicAsync(manifestPath, JSON.stringify(pkg, null, 2) + "\n", {
+      durable: false
+    });
+    return "written";
+  } else {
+    // An existing manifest is the user's: only keys it lacks are added.
+    const read = readPackageManifest(workspaceRoot);
+    if (read.status !== "ok") return "unreadable";
+    const merged = mergeMissingManifestFields(read.pkg, {
+      name: projectName,
+      scripts: manifest.scripts,
+      dependencies: manifest.dependencies,
+      devDependencies: manifest.devDependencies
+    });
+    if (JSON.stringify(merged) !== JSON.stringify(read.pkg)) {
+      await writeFileAtomicAsync(manifestPath, JSON.stringify(merged, null, 2) + "\n", {
+        durable: false
+      });
+      return "written";
+    }
+  }
+  return "unchanged";
+}
+
 export async function bootstrapNodeStack(
   workspaceRoot: string,
   stackId: StackId,
@@ -71,48 +112,20 @@ export async function bootstrapNodeStack(
   const projectName = sanitizeProjectName(path.basename(workspaceRoot));
   const filesWritten: string[] = [];
 
-  const manifestPath = path.join(workspaceRoot, "package.json");
-  if (!hasPkg) {
-    const pkg = {
-      name: projectName,
-      version: "0.1.0",
-      private: true,
-      scripts: manifest.scripts,
-      dependencies: manifest.dependencies,
-      devDependencies: manifest.devDependencies
+  const manifestWrite = await writeNodePackageJson(workspaceRoot, projectName, manifest, hasPkg);
+  if (manifestWrite === "unreadable") {
+    return {
+      ok: false,
+      stack: stackId,
+      family: "node",
+      action: "bootstrap",
+      message: "",
+      error:
+        "package.json exists but is not a valid JSON object, so bootstrap left it untouched. " +
+        "Fix or remove it, then call bootstrap again."
     };
-    await writeFileAtomicAsync(manifestPath, JSON.stringify(pkg, null, 2) + "\n", {
-      durable: false
-    });
-    filesWritten.push("package.json");
-  } else {
-    // An existing manifest is the user's: only keys it lacks are added.
-    const read = readPackageManifest(workspaceRoot);
-    if (read.status !== "ok") {
-      return {
-        ok: false,
-        stack: stackId,
-        family: "node",
-        action: "bootstrap",
-        message: "",
-        error:
-          "package.json exists but is not a valid JSON object, so bootstrap left it untouched. " +
-          "Fix or remove it, then call bootstrap again."
-      };
-    }
-    const merged = mergeMissingManifestFields(read.pkg, {
-      name: projectName,
-      scripts: manifest.scripts,
-      dependencies: manifest.dependencies,
-      devDependencies: manifest.devDependencies
-    });
-    if (JSON.stringify(merged) !== JSON.stringify(read.pkg)) {
-      await writeFileAtomicAsync(manifestPath, JSON.stringify(merged, null, 2) + "\n", {
-        durable: false
-      });
-      filesWritten.push("package.json");
-    }
   }
+  if (manifestWrite === "written") filesWritten.push("package.json");
 
   filesWritten.push(...(await writeScaffoldFiles(workspaceRoot, manifest.files(projectName))));
 
