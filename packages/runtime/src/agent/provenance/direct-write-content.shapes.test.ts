@@ -112,11 +112,6 @@ const SHAPES: readonly Shape[] = [
     symbol: "answer",
     text
   })),
-  shape("rename symbol", "workspace_rename_symbol", (scope, text) => ({
-    existing_symbol: "answer",
-    new_symbol: text,
-    paths: [scope]
-  })),
   shape("notebook cell", "notebook_edit", (path, text) => ({ path, new_source: text }), {
     high: ".claude/skills/demo/a.ipynb",
     ordinary: "notes/a.ipynb"

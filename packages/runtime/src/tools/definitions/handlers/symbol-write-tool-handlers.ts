@@ -18,6 +18,7 @@ import { resolveWriteTarget } from "../../artifact/write-target.js";
 import type { ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
 import { notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
 import { resolveWriteSandboxRoots, type WorkspaceGrant } from "../../sandbox-roots.js";
+import { isIdentifierName } from "../../../utils/identifier-name.js";
 import { asStringArray } from "../../../utils/tool-arg-utils.js";
 
 export interface SymbolWriteToolDeps {
@@ -89,6 +90,10 @@ async function renameSymbol(
   const scopePaths = asStringArray(args.paths, 32);
   if (!existingSymbol || !newSymbol || scopePaths.length === 0) {
     return "Error: workspace_rename_symbol requires existing_symbol, new_symbol, and paths";
+  }
+  // The name replaces identifiers in source files: anything else would be free text written there.
+  if (!isIdentifierName(newSymbol)) {
+    return "Error: workspace_rename_symbol new_symbol must be a single identifier. Edit files with workspace_replace.";
   }
   const beforeWrite = deps.beforeWrite ?? (() => {});
   const lspRename = await applySymbolRenameWithLsp(

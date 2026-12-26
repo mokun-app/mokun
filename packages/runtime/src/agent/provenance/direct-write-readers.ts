@@ -14,6 +14,7 @@ import {
 } from "../../tools/workspace-write/replace-args.js";
 import { coerceSymbolReplacements } from "../../tools/workspace-write/symbol-replacement-args.js";
 import { stripPairedReplacement } from "../../utils/edit-chrome.js";
+import { isIdentifierName } from "../../utils/identifier-name.js";
 import { asStringArray, coerceFileContentArg } from "../../utils/tool-arg-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
@@ -23,6 +24,8 @@ export interface DirectTextWrite {
   content: string;
   /** The text an edit replaces; absent for a write that adds `content` as new text. */
   replaces?: string;
+  /** Which file receives it is not known before the call runs: judged as one that steers later runs. */
+  anyFile?: true;
 }
 
 type Args = Record<string, unknown>;
@@ -118,9 +121,16 @@ function symbolWrites(args: Args): DirectTextWrite[] {
   );
 }
 
-/** `new_symbol` lands in every file of the scope that holds the old name. */
+/**
+ * `new_symbol` lands in whichever files of the scope the rename resolves; only
+ * the handler's language server knows which.
+ */
 function renameWrites(args: Args): DirectTextWrite[] {
-  return asStringArray(args.paths, 32).flatMap((scope) => writeOf(scope, args.new_symbol));
+  const name = typeof args.new_symbol === "string" ? args.new_symbol.trim() : "";
+  if (!isIdentifierName(name)) return [];
+  return asStringArray(args.paths, 32).flatMap((scope) =>
+    writeOf(scope, name).map((write) => ({ ...write, anyFile: true as const }))
+  );
 }
 
 function notebookWrites(args: Args): DirectTextWrite[] {

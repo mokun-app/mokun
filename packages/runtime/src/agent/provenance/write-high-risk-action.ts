@@ -79,6 +79,7 @@ export function assessWriteHighRiskAction(input: {
       ...(target.autoRun ? { autoRun: target.autoRun } : {}),
       standingInstruction: target.standingInstruction,
       loadedAsInstructions: target.standingInstruction,
+      anyFile: write.anyFile === true,
       scope,
       reusable: scope !== "all"
     };
@@ -94,10 +95,11 @@ export function assessWriteHighRiskAction(input: {
     standingInstruction: !write.publishes,
     loadedAsInstructions: !write.publishes && !write.memory,
     scope: everything,
+    anyFile: false,
     reusable: false,
     ...(write.publishes ? { publishes: true } : {})
   }));
-  return [...files, ...fields].map(({ scope, ...write }) => {
+  return [...files, ...fields].map(({ scope, anyFile, ...write }) => {
     const semanticOverlap = input.semanticOverlapFor?.(write.judged);
     return {
       ...write,
@@ -107,7 +109,7 @@ export function assessWriteHighRiskAction(input: {
         trustedMessages: input.trustedMessages,
         ledger: input.ledger,
         scope,
-        standingInstruction: write.standingInstruction,
+        standingInstruction: write.standingInstruction || anyFile,
         loadedAsInstructions: write.loadedAsInstructions,
         autoRun: "autoRun" in write && write.autoRun !== undefined,
         ...(semanticOverlap !== undefined ? { semanticOverlap } : {})
