@@ -50,12 +50,9 @@ import {
   type ElementOwner
 } from "./whiteboard-owners.js";
 import { coerceWhiteboardInput, parseJsonText } from "./whiteboard-input-coerce.js";
-import {
-  flowSlot,
-  growFrameToContent,
-  namedElementKind,
-  WHITEBOARD_MIND_MAP_FORM
-} from "./whiteboard-shorthand.js";
+import { namedElementKind } from "./whiteboard-shorthand.js";
+import { WHITEBOARD_MIND_MAP_FORM } from "./whiteboard-element-forms.js";
+import { flowSlot, growFrameToContent } from "./whiteboard-flow-layout.js";
 import { elementWords } from "./whiteboard-spec-elements.js";
 import { cutNotes, mindNodeCuts } from "./whiteboard-field-cuts.js";
 import type { WhiteboardElement, WhiteboardSpec } from "./whiteboard-spec-types.js";

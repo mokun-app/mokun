@@ -7,7 +7,8 @@
 import { readFont, readRadius, readShadow } from "./whiteboard-design.js";
 import { cutNotes, frameCuts } from "./whiteboard-field-cuts.js";
 import { ignoredFrameKeyNotes } from "./whiteboard-input-notes.js";
-import { contentBottom, contentRight, expandBoxShorthand } from "./whiteboard-shorthand.js";
+import { expandBoxShorthand } from "./whiteboard-shorthand.js";
+import { contentBottom, contentRight } from "./whiteboard-flow-layout.js";
 import {
   coerceId,
   hasMadeUpId,

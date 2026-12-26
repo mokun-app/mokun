@@ -29,11 +29,8 @@ import { coerceWhiteboardInput, parseJsonText } from "./whiteboard-input-coerce.
 import { addMindMap, splitMindMapInput } from "./whiteboard-mindmap-input.js";
 import { isMindMapInput, nodeWords } from "./whiteboard-mindmap-read.js";
 import { boardOwner, type ElementOwner } from "./whiteboard-owners.js";
-import {
-  contentText,
-  WHITEBOARD_MIND_MAP_FORM,
-  WHITEBOARD_MIND_NODE_OP
-} from "./whiteboard-shorthand.js";
+import { contentText } from "./whiteboard-shorthand.js";
+import { WHITEBOARD_MIND_MAP_FORM, WHITEBOARD_MIND_NODE_OP } from "./whiteboard-element-forms.js";
 import type { WhiteboardSpec } from "./whiteboard-spec.js";
 
 type Raw = Record<string, unknown>;

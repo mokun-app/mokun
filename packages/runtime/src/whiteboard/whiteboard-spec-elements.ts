@@ -11,10 +11,10 @@ import {
   contentText,
   estimateTextHeight,
   expandElementShorthand,
-  explainUnreadableElement,
-  flowSlot,
   hasExplicitBox
 } from "./whiteboard-shorthand.js";
+import { explainUnreadableElement } from "./whiteboard-element-forms.js";
+import { flowSlot } from "./whiteboard-flow-layout.js";
 import { readingNotes } from "./whiteboard-input-notes.js";
 import { whiteboardPageName } from "./whiteboard-page-ref.js";
 import { thinPoints } from "./whiteboard-geometry.js";

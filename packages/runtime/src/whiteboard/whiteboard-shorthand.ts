@@ -1,5 +1,5 @@
 /**
- * Whiteboard input shorthand + flow layout. Local models struggle with deep
+ * Whiteboard input shorthand. Local models struggle with deep
  * `{kind, box:{x,y,width,height}, content:{text,…}, fontSize}` chains, so the
  * normalizer also accepts the flat form a person would write:
  *
@@ -17,25 +17,16 @@
  *   {card: "Ship v2", assignee, due}         → task card
  *   {emoji: "🎉"}                            → emoji sticker
  *
- * An element without a position flows under the previous one in its frame,
- * so a board of stacked notes needs no coordinates at all.
+ * An element without a position flows under the previous one in its frame
+ * (`whiteboard-flow-layout.ts`), so a board of stacked notes needs no
+ * coordinates at all.
  */
 
-import type { WhiteboardElement, WhiteboardFrame } from "./whiteboard-spec-types.js";
+import { KNOWN_KINDS } from "./whiteboard-element-forms.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { glyphWidthUnits } from "../utils/text-segmentation.js";
 
-export interface FlowBox {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
 const BOX_KEYS = ["x", "y", "w", "h", "width", "height"] as const;
-const FLOW_INSET = 24; // @provenance design
-const FLOW_GAP = 14; // @provenance design
-
 /** `{x, y, w, h}` / `{x, y, width, height}` at the top level → `box`. */
 export function expandBoxShorthand(raw: Record<string, unknown>): Record<string, unknown> {
   if (isRecord(raw.box) && Object.keys(raw.box).length > 0) return raw;
@@ -133,28 +124,6 @@ function textAlias(raw: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
-export const WHITEBOARD_ELEMENT_FORMS =
-  '{sticky: "Idea", color?: "yellow"} | {text: "…", size?} | {bullets: ["…"]} | {shape: "roundRect", text?} | ' +
-  '{points: [{x, y}]} | {table: [["…"]]} | {card: "Title"} | {emoji: "🎉"} | {mindmap: "Topic", children: ["…"]}';
-
-/** How a mind map is sent, and how a node is added to one — the one wording every note uses. */
-export const WHITEBOARD_MIND_MAP_FORM =
-  '{mindmap:"Topic", children:[{text:"Branch", children:["…"]}]}';
-export const WHITEBOARD_MIND_NODE_OP = '{op:"add", parent:"<node>", text}';
-
-/** Every element kind, exhaustive by type: a new kind cannot be forgotten here. */
-const ELEMENT_KINDS: Record<WhiteboardElement["kind"], true> = {
-  text: true,
-  sticky: true,
-  shape: true,
-  stroke: true,
-  image: true,
-  table: true,
-  card: true,
-  emoji: true,
-  page: true
-};
-const KNOWN_KINDS = Object.keys(ELEMENT_KINDS);
 /**
  * Expanded elements whose kind no key named: it was read from the words
  * alone (`{text: "…"}`, `{bullets}`, a lone emoji). `text` is also the words
@@ -195,51 +164,6 @@ export function namedElementKind(value: unknown): string | undefined {
 
 const EMOJI_ONLY_RE =
   /^(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*){1,3}$/u;
-
-/**
- * Why an element could not be read, phrased as the fix: what arrived (its
- * keys), what went wrong with it, and the form that works. The model gets
- * this instead of a bare "unknown kind".
- */
-export function explainUnreadableElement(value: unknown): string {
-  if (!isRecord(value)) {
-    return `is ${Array.isArray(value) ? "an array" : typeof value}, not an element object — send e.g. {sticky: "Idea"}`;
-  }
-  const keys = Object.keys(value);
-  const got =
-    keys.length > 0
-      ? `got {${keys.slice(0, 8).join(", ")}${keys.length > 8 ? ", …" : ""}}`
-      : "got {}";
-  const kind =
-    typeof value.kind === "string"
-      ? value.kind
-      : typeof value.type === "string"
-        ? value.type
-        : undefined;
-  if (kind && !KNOWN_KINDS.includes(kind) && kind !== "note" && kind !== "mindmap") {
-    return `${got}: kind "${kind}" is not a whiteboard kind — use one of ${WHITEBOARD_ELEMENT_FORMS}`;
-  }
-  for (const key of ["sticky", "note", "text"] as const) {
-    const field = value[key];
-    if (
-      field !== undefined &&
-      (typeof field !== "string" || !field.trim()) &&
-      field !== true &&
-      !isRecord(field)
-    ) {
-      return `${got}: \`${key}\` must hold the words as a string, e.g. {${key}: "Offline mode"}`;
-    }
-    if (field === true && !(typeof value.text === "string" && value.text.trim())) {
-      return `${got}: \`${key}: true\` needs the words in \`text\` — or send {${key === "text" ? "text" : "sticky"}: "Offline mode"}`;
-    }
-  }
-  const worded = ["title", "name", "description", "value", "message"].find(
-    (key) => typeof value[key] === "string"
-  );
-  if (worded)
-    return `${got}: put the words in \`text\` (or \`sticky\` for a note), e.g. {sticky: "${String(value[worded]).slice(0, 40)}"}`;
-  return `${got}: no content to show — send one of ${WHITEBOARD_ELEMENT_FORMS}`;
-}
 
 type RawElement = Record<string, unknown>;
 
@@ -432,133 +356,4 @@ export function estimateTextHeight(
       0
     );
   return Math.ceil(lines * fontSize * lineHeight + 8);
-}
-
-/** Lowest box edge among placed elements (strokes have no box). */
-function lowestEdge(placed: ReadonlyArray<object>, start: number): number {
-  return placed.reduce((lowest, element) => {
-    const box = "box" in element ? (element.box as FlowBox | undefined) : undefined;
-    return box ? Math.max(lowest, box.y + box.height) : lowest;
-  }, start);
-}
-
-/** Next free slot under the lowest element in a frame (frame-relative). */
-export function flowSlot(
-  placed: ReadonlyArray<object>,
-  frameWidth: number,
-  size: { height: number; width?: number }
-): FlowBox {
-  const bottom = lowestEdge(placed, FLOW_INSET - FLOW_GAP);
-  const width = size.width ?? Math.max(120, frameWidth - FLOW_INSET * 2);
-  return { x: FLOW_INSET, y: bottom + FLOW_GAP, width, height: size.height };
-}
-
-/** Frame height that holds every element plus the bottom inset. */
-export function contentBottom(elements: ReadonlyArray<object>): number {
-  return lowestEdge(elements, 0) + FLOW_INSET;
-}
-
-/** Frame width that holds every element plus the right inset. */
-export function contentRight(elements: ReadonlyArray<object>): number {
-  const right = elements.reduce<number>((edge, element) => {
-    const box = "box" in element ? (element.box as FlowBox | undefined) : undefined;
-    return box ? Math.max(edge, box.x + box.width) : edge;
-  }, 0);
-  return right + FLOW_INSET;
-}
-
-// MARK: frame flow
-
-const BOARD_INSET = 40; // @provenance design
-const FRAME_GAP = 60; // @provenance design
-/**
- * Frames flow left → right and wrap past this board width (three default frames).
- * @provenance design
- */
-const FRAME_ROW_WIDTH = 2400;
-
-interface FlowRect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-/**
- * Frames placed without a position flow into rows (left → right, wrapping at
- * FRAME_ROW_WIDTH) below every placed frame and `obstacles`. Runs once their
- * final sizes are known, so a frame that grew never covers the next one. A
- * frame carries its board-space strokes when it moves.
- */
-export function flowFrames(
-  frames: WhiteboardFrame[],
-  isAuto: (frame: WhiteboardFrame) => boolean,
-  obstacles: FlowRect[] = []
-): void {
-  const auto = frames.filter(isAuto);
-  if (auto.length === 0) return;
-  const fixed = [
-    ...frames.filter((frame) => !isAuto(frame)).map((frame) => frame.box),
-    ...obstacles
-  ];
-  const floor = fixed.reduce((bottom, rect) => Math.max(bottom, rect.y + rect.height), 0);
-  let x = BOARD_INSET;
-  let y = floor > 0 ? floor + FRAME_GAP : BOARD_INSET;
-  let rowBottom = y;
-  for (const frame of auto) {
-    if (x > BOARD_INSET && x + frame.box.width > BOARD_INSET + FRAME_ROW_WIDTH) {
-      x = BOARD_INSET;
-      y = rowBottom + FRAME_GAP;
-    }
-    shiftFrame(frame, x - frame.box.x, y - frame.box.y);
-    x += frame.box.width + FRAME_GAP;
-    rowBottom = Math.max(rowBottom, y + frame.box.height);
-  }
-}
-
-function shiftFrame(frame: WhiteboardFrame, dx: number, dy: number): void {
-  if (dx === 0 && dy === 0) return;
-  frame.box = { ...frame.box, x: frame.box.x + dx, y: frame.box.y + dy };
-  // In place: an element keeps its identity (and its made-up-id mark) through the move.
-  for (const element of frame.elements) {
-    if (element.kind === "stroke")
-      element.points = element.points.map((point) => ({ x: point.x + dx, y: point.y + dy }));
-  }
-}
-
-/**
- * Frame box that also holds every non-stroke element, on every side. Items
- * placed left of / above the frame (negative frame coordinates) grow it
- * left / up: the frame's origin moves and the items shift with it, so
- * nothing moves on the board — no size alone could hold them.
- */
-export function growFrameToContent(frame: {
-  box: FlowBox;
-  elements: ReadonlyArray<WhiteboardElement>;
-}): void {
-  let minX = Infinity;
-  let minY = Infinity;
-  for (const element of frame.elements) {
-    if (element.kind === "stroke") continue;
-    minX = Math.min(minX, element.box.x);
-    minY = Math.min(minY, element.box.y);
-  }
-  const dx = minX < 0 ? FLOW_INSET - minX : 0;
-  const dy = minY < 0 ? FLOW_INSET - minY : 0;
-  if (dx > 0 || dy > 0) {
-    frame.box = {
-      x: frame.box.x - dx,
-      y: frame.box.y - dy,
-      width: frame.box.width + dx,
-      height: frame.box.height + dy
-    };
-    for (const element of frame.elements) {
-      if (element.kind !== "stroke")
-        element.box = { ...element.box, x: element.box.x + dx, y: element.box.y + dy };
-    }
-  }
-  const width = Math.max(frame.box.width, contentRight(frame.elements));
-  const height = Math.max(frame.box.height, contentBottom(frame.elements));
-  if (width !== frame.box.width || height !== frame.box.height)
-    frame.box = { ...frame.box, width, height };
 }

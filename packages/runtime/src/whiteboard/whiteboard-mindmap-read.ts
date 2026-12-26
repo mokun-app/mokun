@@ -14,7 +14,7 @@
 
 import { isRecord } from "../utils/unknown-record.js";
 import { parseJsonText } from "./whiteboard-input-coerce.js";
-import { WHITEBOARD_MIND_MAP_FORM, WHITEBOARD_MIND_NODE_OP } from "./whiteboard-shorthand.js";
+import { WHITEBOARD_MIND_MAP_FORM, WHITEBOARD_MIND_NODE_OP } from "./whiteboard-element-forms.js";
 
 import { truncate } from "../utils/text-utils.js";
 import { WHITEBOARD_LIMITS } from "./whiteboard-spec-types.js";

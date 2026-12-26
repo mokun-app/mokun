@@ -7,12 +7,8 @@
  */
 
 import { BOARD_SPEC_KEYS, edgeListsOutsideSpec } from "./whiteboard-input-coerce.js";
-import {
-  kindWasGuessed,
-  sizedTextWasGuessed,
-  WHITEBOARD_MIND_MAP_FORM,
-  WHITEBOARD_MIND_NODE_OP
-} from "./whiteboard-shorthand.js";
+import { kindWasGuessed, sizedTextWasGuessed } from "./whiteboard-shorthand.js";
+import { WHITEBOARD_MIND_MAP_FORM, WHITEBOARD_MIND_NODE_OP } from "./whiteboard-element-forms.js";
 import {
   isWhiteboardColor,
   normalizeWhiteboardColor,

@@ -32,14 +32,8 @@ import {
   findFrameRef,
   resolveElementRef
 } from "./whiteboard-refs.js";
-import {
-  contentText,
-  expandBoxShorthand,
-  expandElementShorthand,
-  flowFrames,
-  flowSlot,
-  growFrameToContent
-} from "./whiteboard-shorthand.js";
+import { contentText, expandBoxShorthand, expandElementShorthand } from "./whiteboard-shorthand.js";
+import { flowFrames, flowSlot, growFrameToContent } from "./whiteboard-flow-layout.js";
 import { normalizeComments } from "./whiteboard-spec-annotations.js";
 import { claimElementIds } from "./whiteboard-spec-frames.js";
 import {

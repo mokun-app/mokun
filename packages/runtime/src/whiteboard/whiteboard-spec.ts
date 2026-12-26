@@ -20,7 +20,7 @@ import {
   unreadColorNote
 } from "./whiteboard-input-notes.js";
 import { boardRefResolver } from "./whiteboard-refs.js";
-import { flowFrames } from "./whiteboard-shorthand.js";
+import { flowFrames } from "./whiteboard-flow-layout.js";
 import {
   normalizeComments,
   normalizeReactions,
