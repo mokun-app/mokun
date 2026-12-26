@@ -7,7 +7,7 @@
 
 import { createHash } from "node:crypto";
 
-import { parsePermissionRule } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { parseMcpServerId } from "../../tools/mcp-tool-names.js";
 import type { ModelProblemCode } from "../../provider/model-reachability.js";
 

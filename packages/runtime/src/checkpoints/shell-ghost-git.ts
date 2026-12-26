@@ -58,7 +58,7 @@ const GHOST_COMMAND_TIMEOUT_MS = 30_000;
  * Cap: the longest a snapshot may stall the shell command it sits in front of.
  * @provenance cap
  */
-export const GHOST_COMMAND_CEILING_MS = 60_000; // @provenance derived one day in ms
+export const GHOST_COMMAND_CEILING_MS = 60_000;
 
 function sanitizedEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};

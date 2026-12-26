@@ -4,10 +4,8 @@
  * (`permissions/permission-rules.ts`), read back — nothing is stored here.
  */
 
-import {
-  parsePermissionRule,
-  type ParsedPermissionRule
-} from "../../permissions/permission-rules.js";
+import { type ParsedPermissionRule } from "../../permissions/permission-rules.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { parseMcpServerId } from "../../tools/mcp-tool-names.js";
 import { claudeToolFamily } from "../../skills/skill-tool-vocabulary.js";
 import { AGENT_GRANT_TEXT_DE } from "../../display-catalog/agent-grants-de.js";

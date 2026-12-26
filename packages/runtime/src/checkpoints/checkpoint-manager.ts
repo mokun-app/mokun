@@ -18,14 +18,15 @@
 
 import path from "node:path";
 
-import type { CheckpointFileEntry } from "./checkpoint-entry.js";
+import { CheckpointActiveRun } from "./checkpoint-active-run.js";
+import type { CheckpointFileEntry, RunFileRow } from "./checkpoint-entry.js";
 import { CheckpointRunReview } from "./checkpoint-run-review.js";
 import { FirstWriteAnnouncer } from "./checkpoint-first-write.js";
 import { materializePreImages, type MaterializeResult } from "./checkpoint-materialize.js";
 import { revertActiveRun, type ModelRevertRequest } from "./checkpoint-model-revert.js";
 import { CheckpointPathSpace } from "./checkpoint-paths.js";
 import { fingerprintPostWrite } from "./checkpoint-record.js";
-import { checkpointStoreOf } from "./checkpoint-run-store.js";
+import { checkpointStoreOf, type CheckpointRunStore } from "./checkpoint-run-store.js";
 import {
   dropUnchangedCallEntries,
   moveSubjectInto,
@@ -48,8 +49,11 @@ import type {
   CheckpointCoverage,
   CheckpointedMutation,
   CheckpointManifest,
+  CheckpointRunInfo,
   RecordBeforeWriteOptions,
+  RevertFileResult,
   RevertTransactionResult,
+  RewindResult,
   ShellObservedChange,
   UserWriteIntent,
   ShellRecordResult
@@ -66,7 +70,18 @@ export type {
   UserWriteIntent
 } from "./checkpoint-types.js";
 
-export class CheckpointManager extends CheckpointRunReview {
+export class CheckpointManager {
+  /** The conversation this handle records for (stamped on every run it opens). */
+  private sessionId: string;
+  private store!: CheckpointRunStore;
+  private paths!: CheckpointPathSpace;
+  private readonly run = new CheckpointActiveRun();
+  private readonly review = new CheckpointRunReview({
+    sessionId: () => this.sessionId,
+    store: () => this.store,
+    paths: () => this.paths,
+    run: this.run
+  });
   // Re-bound only by `retarget` — the instance itself is a stable handle.
   private root!: string;
   /** Most recent write path this session (even if already snapshotted). */
@@ -80,9 +95,47 @@ export class CheckpointManager extends CheckpointRunReview {
   private readonly toolWrites = new ToolWriteLedger(() => this.paths);
 
   constructor(workspaceRoot: string, sessionId = "") {
-    super();
     this.sessionId = sessionId;
     this.bindRoot(workspaceRoot);
+  }
+
+  /** This conversation's runs that touched a file or carry a mutation marker, newest first. */
+  listRuns(): CheckpointRunInfo[] {
+    return this.review.listRuns();
+  }
+
+  /** Undo the most recent run (`CheckpointRunReview.rewindLast`). */
+  rewindLast(): RewindResult | null {
+    return this.review.rewindLast();
+  }
+
+  /** Per-message restore: the agent's runs down to the given one, sparing `keep`. */
+  rewindTo(runId: string, keep: readonly string[] = []): RewindResult[] {
+    return this.review.rewindTo(runId, keep);
+  }
+
+  /** What `rewindTo` (or `revertFile` of `relPath`) would overwrite although something else wrote it last. */
+  changedSince(runId: string, relPath?: string): string[] {
+    return this.review.changedSince(runId, relPath);
+  }
+
+  /** Undo ONE path from a run (`CheckpointRunReview.revertFile`). */
+  revertFile(runId: string, relPath: string): RevertFileResult | { error: string } {
+    return this.review.revertFile(runId, relPath);
+  }
+
+  /** The file before this conversation's newest run that changed it (read only). */
+  previousVersion = (filePath: string) => this.review.previousVersion(filePath);
+
+  /** Every earlier state of the file this conversation's runs kept, newest first (read only). */
+  fileVersions = (filePath: string) => this.review.fileVersions(filePath);
+
+  /** What an undo / redo of the file would take back and re-apply (read only). */
+  fileHistory = (filePath: string) => this.review.fileHistory(filePath);
+
+  /** Paths a run changed and can still undo, first touch order (one row per path). */
+  listRunFiles(runId: string): RunFileRow[] {
+    return this.review.listRunFiles(runId);
   }
 
   /** Root whose checkpoint store (in the project's state folder) this manager records into and restores from. */
@@ -201,7 +254,8 @@ export class CheckpointManager extends CheckpointRunReview {
       store: this.store,
       newManifest: (label) => this.run.newManifest(label, this.sessionId),
       prune: () => this.run.prune(),
-      superseded: (manifest) => supersededEntries(manifest, this.restoreSpace(manifest)).length > 0
+      superseded: (manifest) =>
+        supersededEntries(manifest, this.review.restoreSpace(manifest)).length > 0
     };
   }
 
@@ -238,7 +292,7 @@ export class CheckpointManager extends CheckpointRunReview {
   settleCall(callId: string): void {
     const manifest = this.run.current;
     if (!manifest) return;
-    const space = this.restoreSpace(manifest);
+    const space = this.review.restoreSpace(manifest);
     const dropped = dropUnchangedCallEntries(manifest, callId, this.entryCalls, space);
     if (dropped.length === 0) return;
     this.store.removeSnapshots(manifest.runId, dropped);
@@ -259,7 +313,7 @@ export class CheckpointManager extends CheckpointRunReview {
       manifest,
       filePaths,
       this.paths,
-      this.restoreSpace(manifest)
+      this.review.restoreSpace(manifest)
     );
     if (recorded.length > 0) {
       this.lastWriteTransactionPaths = Array.from(new Set(recorded));
@@ -280,7 +334,7 @@ export class CheckpointManager extends CheckpointRunReview {
         attempts: this.modelRevertAttempts,
         store: this.store,
         paths: this.paths,
-        restoreSpace: (manifest) => this.restoreSpace(manifest),
+        restoreSpace: (manifest) => this.review.restoreSpace(manifest),
         lastTransactionPaths: this.lastWriteTransactionPaths,
         lastWriteRelPath: this.lastWriteRelPath
       },

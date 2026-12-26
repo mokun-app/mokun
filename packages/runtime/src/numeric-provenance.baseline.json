@@ -157,7 +157,6 @@
   "packages/runtime/src/chat/chat-artifact-previews.ts#MAX_TITLE_LATIN_CHARS",
   "packages/runtime/src/chat/chat-workspace-summary.ts#MAX_LISTED_ENTRIES",
   "packages/runtime/src/chat/upload-files.ts#MAX_UPLOAD_FILENAME_BYTES",
-  "packages/runtime/src/checkpoints/checkpoint-manager.ts#MAX_RUNS",
   "packages/runtime/src/design/design-sources.ts#GIT_TIMEOUT_MS",
   "packages/runtime/src/design/design-sources.ts#WATCH_INTERVAL_MS",
   "packages/runtime/src/design/design-system-library.ts#MAX_SLUG_CHARS",
@@ -330,7 +329,7 @@
   "packages/runtime/src/tools/workspace/workspace-web-smoke.ts#SMOKE_TIMEOUT_MS",
   "packages/runtime/src/utils/replace-diagnosis.ts#EDITED_REGION_CONTEXT_LINES",
   "packages/runtime/src/utils/replace-diagnosis.ts#EDITED_REGION_MAX_LINES",
-  "packages/runtime/src/utils/replacers.ts#UniqueFragmentReplacer.MIN_NEEDLE",
+  "packages/runtime/src/utils/replace-strategies.ts#UniqueFragmentReplacer.MIN_NEEDLE",
   "packages/runtime/src/utils/sqlite-file.ts#SQLITE_BUSY_TIMEOUT_MS",
   "packages/runtime/src/whiteboard-editor/persistence.ts#RETRY_MS"
 ]

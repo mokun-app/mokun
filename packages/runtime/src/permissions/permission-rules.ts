@@ -14,8 +14,7 @@ import {
   claudeToolFamily,
   DELETE_TOOLS
 } from "../skills/skill-tool-vocabulary.js";
-import { mcpNameSegment } from "../tools/mcp-tool-policy.js";
-import {} from "./permission-rule-names.js";
+import { mcpNameSegment } from "../tools/mcp-tool-names.js";
 import { browserEngineMismatch, domainRuleMatches, fileRuleMatches } from "./browser-rule-match.js";
 import {
   shellAllowSegments,

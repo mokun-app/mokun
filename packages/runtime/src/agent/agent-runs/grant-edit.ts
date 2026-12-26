@@ -8,14 +8,11 @@
  * spelling (`//abs/dir/**`).
  */
 
-import {
-  parsePermissionRule,
-  permissionRuleIdentity,
-  WEB_FETCH_RULE,
-  WEB_SEARCH_RULE
-} from "../../permissions/permission-rules.js";
+import { WEB_FETCH_RULE, WEB_SEARCH_RULE } from "../../permissions/permission-rules.js";
+import { permissionRuleIdentity } from "../../permissions/permission-rule-parse.js";
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { mcpNameSegment } from "../../tools/mcp-tool-names.js";
-import { classifyHostname } from "../../utils/url-guard.js";
+import { classifyHostname } from "../../utils/host-address-class.js";
 import { isPublicSuffix, isRegistrableHost } from "../../utils/public-suffix.js";
 import { AGENT_GRANT_MAX_CHARS, AGENT_MAX_GRANTS } from "../sub-agent/agent-definition-fields.js";
 import { familyOfTools } from "./grant-summary.js";

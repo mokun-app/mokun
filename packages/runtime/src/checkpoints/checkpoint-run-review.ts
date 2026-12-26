@@ -3,7 +3,7 @@
  * the earlier versions of a file.
  */
 import { summarizeRunFiles, type RunFileRow } from "./checkpoint-entry.js";
-import { CheckpointActiveRun } from "./checkpoint-active-run.js";
+import type { CheckpointActiveRun } from "./checkpoint-active-run.js";
 import { changedSinceRuns, changedUnder } from "./checkpoint-changed-since.js";
 import { readFileHistory } from "./checkpoint-file-history.js";
 import type { CheckpointPathSpace } from "./checkpoint-paths.js";
@@ -22,12 +22,33 @@ import type {
   RewindResult
 } from "./checkpoint-types.js";
 
+/** What a review reads from the manager that owns the runs; re-read on every use, so a re-root applies. */
+export interface RunReviewScope {
+  /** The conversation the runs are stamped with. */
+  sessionId(): string;
+  store(): CheckpointRunStore;
+  paths(): CheckpointPathSpace;
+  readonly run: CheckpointActiveRun;
+}
+
 export class CheckpointRunReview {
-  /** The conversation this handle records for (stamped on every run it opens). */
-  protected sessionId = "";
-  protected store!: CheckpointRunStore;
-  protected paths!: CheckpointPathSpace;
-  protected readonly run = new CheckpointActiveRun();
+  constructor(private readonly scope: RunReviewScope) {}
+
+  private get sessionId(): string {
+    return this.scope.sessionId();
+  }
+
+  private get store(): CheckpointRunStore {
+    return this.scope.store();
+  }
+
+  private get paths(): CheckpointPathSpace {
+    return this.scope.paths();
+  }
+
+  private get run(): CheckpointActiveRun {
+    return this.scope.run;
+  }
 
   /**
    * This conversation's checkpoint runs that touched a file or carry a
@@ -134,9 +155,7 @@ export class CheckpointRunReview {
       : [];
   }
 
-  // ── Internals ──────────────────────────────────────────────────────────
-
-  protected restoreSpace(manifest: CheckpointManifest): RestoreSpace {
+  restoreSpace(manifest: CheckpointManifest): RestoreSpace {
     return restoreSpaceFor(this.paths, this.run.runDir(manifest), manifest);
   }
 }
