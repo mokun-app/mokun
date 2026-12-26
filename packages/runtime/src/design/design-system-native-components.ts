@@ -1,4 +1,4 @@
-import { findWorkspaceFiles, isTestFilePath } from "../workspace/workspace-scan-utils.js";
+import { findWorkspaceFiles } from "../workspace/workspace-scan-utils.js";
 import { readInputs } from "./code-components/inputs.js";
 import { stampRoots } from "./design-component-mark.js";
 import { formatHtml } from "./design-html-format.js";
@@ -22,17 +22,18 @@ import {
   type View
 } from "./native-components/read-codebase.js";
 import { exprText, walk, type Expr } from "./native-components/swift-expr.js";
-import { findParityTests, planTokens, type TokenPlan } from "./native-components/token-plan.js";
-import { createTokenIndex, type NativeToken, type TokenIndex } from "./native-components/tokens.js";
+import type { TokenPlan } from "./native-components/token-plan.js";
+import type { NativeToken } from "./native-components/tokens.js";
+import {
+  MAX_WEB_FILES,
+  nativeUrl,
+  prepare,
+  type Prepared
+} from "./native-components/read-tokens.js";
 import { tokensDocument, type TokensDocument } from "./native-components/tokens-document.js";
 import type { ViewContext } from "./native-components/view-context.js";
 import { recreateView } from "./native-components/view-html.js";
-import {
-  kebab,
-  readModuleTokens,
-  webTokensFromJson,
-  type WebToken
-} from "./native-components/web-tokens.js";
+import { kebab } from "./native-components/web-tokens.js";
 
 /**
  * The views of a SwiftUI codebase as a design system's components. A native
@@ -69,16 +70,6 @@ const encoder = new TextEncoder();
  */
 export const MAX_NATIVE_COMPONENTS = 60;
 /**
- * Tokens written.
- * @provenance cap
- */
-const MAX_NATIVE_TOKENS = 400;
-/**
- * Files listed in the web client of a repo that also has a native one.
- * @provenance cap
- */
-const MAX_WEB_FILES = 20_000;
-/**
  * Views that use a view make it a shared piece rather than a screen.
  * @provenance design
  */
@@ -114,8 +105,6 @@ export interface NativeComponents {
   readme: string[];
 }
 
-const nativeUrl = (token: NativeToken): string => `${token.owner}.${token.name}`;
-
 /** Names the views call, anywhere in their bodies. */
 function calledViews(view: View): Set<string> {
   const names = new Set<string>();
@@ -139,51 +128,6 @@ function libraryViews(code: SwiftCodebase): View[] {
     (view) =>
       view.isPublic || code.samples.has(view.name) || (fanIn.get(view.name) ?? 0) >= SHARED_FAN_IN
   );
-}
-
-/** Token candidates that are design tokens: every color, and a number that some view reads. */
-function designTokens(
-  code: SwiftCodebase,
-  all: readonly NativeToken[],
-  reads: (expr: Expr) => NativeToken | null
-): NativeToken[] {
-  const referenced = new Set<string>();
-  const visit = (expr: Expr): void => {
-    const token = expr.k === "path" ? reads(expr) : null;
-    if (token) referenced.add(nativeUrl(token));
-  };
-  for (const view of code.views) {
-    for (const statement of [...view.body, ...[...view.helpers.values()].flat()])
-      walk(statement, visit);
-  }
-  return all
-    .filter((token) => token.kind === "color" || referenced.has(nativeUrl(token)))
-    .slice(0, MAX_NATIVE_TOKENS);
-}
-
-async function webSide(
-  root: string,
-  webJson: Record<string, unknown> | null
-): Promise<{ tokens: WebToken[]; files: string[] }> {
-  const listed = await findWorkspaceFiles({
-    workspaceRoot: root,
-    limit: MAX_WEB_FILES,
-    filePattern: /\.(?:[cm]?[jt]sx?|css)$/i
-  });
-  const modules = listed.filter(
-    (file) => !isTestFilePath(file) && /\.(?:[cm]?[jt]sx?)$/i.test(file) && !/\.d\.ts$/.test(file)
-  );
-  const fromModules = await readModuleTokens(root, modules);
-  const tokenFiles = [
-    ...new Set([
-      ...fromModules.map((token) => token.file),
-      ...listed.filter((file) => file.endsWith(".css"))
-    ])
-  ];
-  return {
-    tokens: [...webTokensFromJson(webJson), ...fromModules],
-    files: [...tokenFiles, ...listed.filter(isTestFilePath)]
-  };
 }
 
 function propsOf(view: View, enums: ReadonlyMap<string, string[]>): ComponentProp[] {
@@ -214,36 +158,6 @@ const tokenUse = (
     declared: nativeUrl(token)
   };
 };
-
-interface Prepared {
-  code: SwiftCodebase;
-  index: TokenIndex;
-  tokens: NativeToken[];
-  plan: TokenPlan;
-  /** The planned token by `owner.name`. */
-  planned: ReadonlyMap<string, TokenPlan["tokens"][number]>;
-}
-
-/** Reads the tokens of the Swift side and decides which of them the web client shares. */
-async function prepare(input: NativeComponentsInput, code: SwiftCodebase): Promise<Prepared> {
-  const index = createTokenIndex(code.members);
-  const tokens = designTokens(code, index.tokens, (expr) => index.reference(expr, ""));
-  const web = await webSide(input.root, input.webTokens ?? null);
-  const nativeFiles = [...new Set(tokens.map((token) => token.file))];
-  const webFiles = [
-    ...new Set(web.tokens.map((token) => token.file).filter((file) => file !== "stylesheet")),
-    ...web.files.filter((file) => file.endsWith(".css"))
-  ];
-  const tests = await findParityTests(input.root, web.files, nativeFiles, webFiles);
-  const plan = planTokens(tokens, web.tokens, tests);
-  return {
-    code,
-    index,
-    tokens,
-    plan,
-    planned: new Map(plan.tokens.map((entry) => [nativeUrl(entry.token), entry]))
-  };
-}
 
 interface Job {
   view: View;
@@ -351,7 +265,7 @@ export async function nativeComponentFiles(
     return null;
   const code = await readSwiftCodebase(input.root);
   if (!code) return null;
-  const prepared = await prepare(input, code);
+  const prepared = await prepare(input.root, input.webTokens ?? null, code);
   const jobs = jobsOf(input, code);
   const shared: Shared = {
     prepared,
