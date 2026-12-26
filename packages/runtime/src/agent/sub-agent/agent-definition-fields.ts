@@ -6,11 +6,11 @@
 
 import { BROWSER_WORKFLOW_NAME_MAX_CHARS } from "../../tools/browser-pane/browser-pane-workflows.js";
 import { isRecord } from "../../utils/unknown-record.js";
-import { isNotifyMode, type NotifyMode } from "../agent-runs/quiet-run.js";
-import { parseScheduleTrigger, type ScheduleTrigger } from "../agent-runs/schedule.js";
+import { isNotifyMode, type NotifyMode } from "./quiet-run.js";
+import { parseScheduleTrigger, type ScheduleTrigger } from "./schedule.js";
 import { truncate } from "../../utils/text-utils.js";
 
-export type { ScheduleTrigger } from "../agent-runs/schedule.js";
+export type { ScheduleTrigger } from "./schedule.js";
 
 export interface FolderTrigger {
   kind: "folder";

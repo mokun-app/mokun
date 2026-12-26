@@ -1,7 +1,7 @@
 /** Pure run-list decisions for agent runs; adapters map their records onto these shapes. */
 
 import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
-import type { NotifyMode } from "./quiet-run.js";
+import type { NotifyMode } from "../sub-agent/quiet-run.js";
 
 export type AgentRunStartKind =
   | "mention"

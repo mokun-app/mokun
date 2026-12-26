@@ -56,7 +56,7 @@ describe("resetSubmitScopedState (L1 / M4)", () => {
 // Exercise both public lifecycle paths on the real host; no reset-shaped bag.
 describe("shared submit lifecycle reset", () => {
   it("clears recovery state after cancellation before the next submit", async () => {
-    const { AgentOrchestrator } = await import("../orchestrator.js");
+    const { AgentOrchestrator } = await import("./orchestrator.js");
     const host = new AgentOrchestrator({
       gateway: {} as import("../../models/provider-types.js").ProviderGateway,
       systemPrompt: "unchanged system",
@@ -92,7 +92,7 @@ describe("shared submit lifecycle reset", () => {
   });
 
   it("opens a submit through ONE owner: budgets, spine and counters in one call", async () => {
-    const { AgentOrchestrator } = await import("../orchestrator.js");
+    const { AgentOrchestrator } = await import("./orchestrator.js");
     const host = new AgentOrchestrator({
       gateway: {} as import("../../models/provider-types.js").ProviderGateway,
       systemPrompt: "unchanged system",

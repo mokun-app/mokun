@@ -4,7 +4,7 @@
 
 import type { AgentStore } from "../store/agent-store.js";
 import type { AttachmentCitationSource } from "../presentation/formatters/attachment-citations.js";
-import type { AgentOrchestrator } from "../orchestrator.js";
+import type { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import { AgentEventBridge } from "../event-bridge/agent-event-bridge.js";
 import type { SendComposerHost } from "./send-composer-host.js";
 import {

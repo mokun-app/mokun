@@ -24,10 +24,7 @@
 
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { NoticeArgsByKind, TransportRetryDiscard } from "../contracts/agent-state.js";
-import {
-  isSoftContinueDiscardCode,
-  isVisibleWithdrawCode
-} from "./orchestrator/answer-commit-policy.js";
+import { isSoftContinueDiscardCode, isVisibleWithdrawCode } from "./turn/answer-commit-policy.js";
 
 export interface TurnDiscardSignal {
   /** User-facing prose from the call site, when it owns the wording. */

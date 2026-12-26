@@ -6,7 +6,7 @@ import type {
   ProviderToolDefinition
 } from "../../provider/openai-compatible-gateway.js";
 import { measurePrefixReuse, renderRequestView, type RequestView } from "./prefix-reuse.js";
-import { AgentOrchestrator } from "../orchestrator.js";
+import { AgentOrchestrator } from "./orchestrator.js";
 import { EPHEMERAL_TAIL_BYTE_BUDGET } from "./run-control-pressure.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { ScriptedGateway } from "../loop-scenarios/scripted-gateway.js";

@@ -3,7 +3,7 @@ import { rmSync } from "node:fs";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import type { ProviderGateway } from "../../../models/provider-types.js";
-import { AgentOrchestrator } from "../../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator.js";
 import type { AnyAgentEvent } from "../../events.js";
 import { resolveModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
 import { providerFailureRowPhrase } from "../../../provider/provider-errors.js";

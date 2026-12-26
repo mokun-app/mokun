@@ -7,11 +7,11 @@ import {
   HARNESS_STOP_SURFACE_MISS
 } from "../../../display-catalog/harness-stop.js";
 import { isThinkingOnlyTurn, resolveGracefulStopAnswer } from "../empty-turn-policy.js";
-import { isToolInSnapshot } from "../tool-snapshot.js";
+import { isToolInSnapshot } from "../../turn/tool-snapshot.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { partitionToolSnapshotMisses } from "../offered-surface-fidelity.js";
 import { completeTurn } from "./complete-turn.js";
-import { discardReason } from "../chat-draft-presentation.js";
+import { discardReason } from "../../turn/discard-reason.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
 import {

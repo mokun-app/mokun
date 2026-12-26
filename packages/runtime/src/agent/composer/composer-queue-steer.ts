@@ -16,7 +16,7 @@ import {
   requeueComposerQueueItem,
   takeSteeredComposerItems,
   type ComposerQueueItem
-} from "./composer-queue.js";
+} from "../composer-queue.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export interface SteerHandOffHost {

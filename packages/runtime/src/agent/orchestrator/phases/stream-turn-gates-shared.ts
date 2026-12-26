@@ -4,10 +4,11 @@ import {
   type StreamStopCause
 } from "../../../display-catalog/harness-stop.js";
 import { contextFullError } from "./assemble-request-window-floor.js";
-import { hasUsefulCompletionRoom } from "../provider-payload-policy.js";
+import { hasUsefulCompletionRoom } from "../../turn/provider-payload-policy.js";
 import { completeTurn, retryAfterRecovery, type RetryTurn } from "./complete-turn.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";
-import type { DiscardReason, TurnDiscardAudit } from "../chat-draft-presentation.js";
+import type { TurnDiscardAudit } from "../chat-draft-presentation.js";
+import type { DiscardReason } from "../../turn/discard-reason.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
 import type { RecoveryModeState } from "../../policy/recovery/recovery-mode.js";

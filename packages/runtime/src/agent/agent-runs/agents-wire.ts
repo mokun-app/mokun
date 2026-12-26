@@ -16,7 +16,7 @@ import type { AgentGrantChange } from "./grant-edit.js";
 import type { AgentGrantsEditorDescription } from "./grant-sections.js";
 import type { PermissionCatalogServerWire } from "./permission-catalog.js";
 import type { PreflightProblem } from "./preflight.js";
-import type { NotifyMode } from "./quiet-run.js";
+import type { NotifyMode } from "../sub-agent/quiet-run.js";
 import type { DidNotRun } from "./due-policy.js";
 import type { ModelServingSlots, ServingLane } from "../../provider/serving-slots.js";
 

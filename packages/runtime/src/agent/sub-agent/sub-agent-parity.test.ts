@@ -6,7 +6,7 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import { applySubAgentPerCallGuard } from "./sub-agent-per-call-guards.js";
 import { executeSubAgentToolCall } from "./sub-agent-tool-call-runner.js";
 import { buildSubAgentInitialMessage } from "./sub-agent-prompt-builder.js";
-import { sliceRepoContextMapForPaths } from "./sub-agent-parent-context.js";
+import { sliceRepoContextMapForPaths } from "../orchestrator/sub-agent-parent-context.js";
 import type { SubAgentConfig, SubAgentParentHarness, SubAgentState } from "./types.js";
 import { buildToolResultProvenance } from "../provenance/tool-result-provenance.js";
 import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";

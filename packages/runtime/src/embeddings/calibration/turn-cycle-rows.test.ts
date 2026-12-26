@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { TURN_CYCLE_SIMILARITY_THRESHOLD } from "../../agent/orchestrator/turn-cycle-fingerprint.js";
+import { TURN_CYCLE_SIMILARITY_THRESHOLD } from "../../agent/turn/turn-cycle-fingerprint.js";
 import { KIND_SPEC, TURN_CYCLE_CASES } from "./packs-turn-cycle.js";
 import { turnCycleRows } from "./turn-cycle-rows.js";
 

@@ -1,8 +1,8 @@
 import { classifyReplayTool } from "../../trace/tool-mode.js";
 import { hashReplayValue } from "../../trace/trace-recorder.js";
 import { normalizeToolArgumentsJson } from "../../dialect/tool-arg-json.js";
-import { executeToolCalls } from "../tool-executor.js";
-import { isToolError } from "../tool-result-report.js";
+import { executeToolCalls } from "../../turn/tool-executor.js";
+import { isToolError } from "../../turn/tool-result-report.js";
 import type { ToolOutcomePresentation } from "../../airlock/types.js";
 import type { AirlockInputReport } from "../../airlock/types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";

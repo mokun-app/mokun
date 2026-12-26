@@ -5,7 +5,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import type { ChatCompletionChunk } from "../../../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../../../models/provider-types.js";
 import { resetModelsDevCatalogCache } from "../../../models/models-dev-catalog.js";
-import { AgentOrchestrator } from "../../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator.js";
 
 vi.mock("../../../models/models-dev-snapshot.json", () => ({ default: undefined }));
 

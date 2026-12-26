@@ -12,7 +12,7 @@ import {
   isRecoverableContentInspectionRejection,
   isRecoverableProviderContextPressure,
   PROVIDER_CONTENT_INSPECTION_RETRY_LIMIT
-} from "../prompt-compaction-policy.js";
+} from "../../turn/prompt-compaction-policy.js";
 import { gatewayEndpointUrl } from "../../../models/serving-model-registry.js";
 import {
   canRemediateStrictLeadingSystem,

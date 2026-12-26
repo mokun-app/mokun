@@ -1,4 +1,4 @@
-import { historyExecutedToolSinceLastUser } from "./tool-call/tool-call-parsing.js";
+import { historyExecutedToolSinceLastUser } from "../turn/tool-call-parsing.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 
 const WEB_RESEARCH_TOOL_NAMES = new Set([

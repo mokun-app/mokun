@@ -3,7 +3,7 @@
 // it into the project library (`writeAgentRunToLibrary` is the one writer); a
 // run is delivered once, the ledger remembers the file.
 import { isTerminalStatus } from "./run-policy.js";
-import { finalAnswerOf } from "./quiet-run.js";
+import { finalAnswerOf } from "../sub-agent/quiet-run.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { writeAgentRunToLibrary } from "../../chat/agent-run-library.js";
 import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";

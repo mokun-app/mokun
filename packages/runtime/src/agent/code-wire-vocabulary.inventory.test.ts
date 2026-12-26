@@ -21,11 +21,11 @@ import { buildSystemPrompt } from "./prompts/system-prompts.js";
 import * as recoveryModeBuilders from "./policy/recovery/recovery-mode-builders.js";
 import { buildArtifactWriteRecoveryMode } from "./artifact-write-recovery.js";
 import { buildVerifyThrashRecoveryMode } from "./behavioral-bug-policy.js";
-import { buildCreateOnExistingRecoveryMode } from "./orchestrator/create-on-existing-policy.js";
+import { buildCreateOnExistingRecoveryMode } from "./turn/create-on-existing-policy.js";
 import { buildDiscoveryCraftRecoveryMode } from "./orchestrator/discovery-craft-policy.js";
-import { buildStreamWritePathRecoveryMode } from "./orchestrator/stream-write-path-policy.js";
-import { buildRejectedModelOutputRecoveryMode } from "./orchestrator/rejected-output-recovery-mode.js";
-import { buildWriteCompletionRecoveryMode } from "./orchestrator/write-completion-recovery.js";
+import { buildStreamWritePathRecoveryMode } from "./turn/stream-write-path-policy.js";
+import { buildRejectedModelOutputRecoveryMode } from "./turn/rejected-output-recovery-mode.js";
+import { buildWriteCompletionRecoveryMode } from "./turn/write-completion-recovery.js";
 import {
   buildRecoveryModeMessage,
   type RecoveryModeState

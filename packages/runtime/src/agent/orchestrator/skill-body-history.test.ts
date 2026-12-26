@@ -8,7 +8,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { AgentOrchestrator } from "../orchestrator.js";
+import { AgentOrchestrator } from "./orchestrator.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import {
   ScriptedGateway,

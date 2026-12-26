@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ToolSurfaceState } from "../host-tool-surface-state.js";
-import type { ToolRequestSnapshot } from "../tool-snapshot.js";
+import type { ToolRequestSnapshot } from "../../turn/tool-snapshot.js";
 import { handleRepetitionCut } from "./stream-turn-gates-recovery.js";
 import {
   handleMalformedToolJson,

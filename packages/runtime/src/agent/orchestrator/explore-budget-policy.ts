@@ -19,7 +19,7 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import { resolveEffectiveShellToolName } from "../../tools/shell/shell-task-actions.js";
 import { looksLikeShellFileReadCommand } from "../../tools/shell/shell-file-read-policy.js";
 import { shellCommandFromToolCall } from "./discovery-craft-policy.js";
-import { readTargetPaths } from "./tool-call/tool-call-parsing.js";
+import { readTargetPaths } from "../turn/tool-call-parsing.js";
 import { isWorkspaceDiscoveryCall } from "./tool-progress-classes.js";
 import type { RunGoal } from "../policy/run-goal-policy.js";
 import type { ServingClass, UserActClass } from "../task-harness/task-harness-types.js";

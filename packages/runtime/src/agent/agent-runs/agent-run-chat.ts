@@ -1,9 +1,9 @@
 // ── Run chat ────────────────────────────────────────────────────────────────
 // Which chat a run lands in: a new one per run, or — for `session: same` — the
 // agent's persistent chat (recorded in the ledger, recreated when deleted).
-import { finalAnswerOf } from "./quiet-run.js";
+import { finalAnswerOf } from "../sub-agent/quiet-run.js";
 import { isTerminalStatus } from "./run-policy.js";
-import { normalizeComposerQueueItem } from "../composer/composer-queue.js";
+import { normalizeComposerQueueItem } from "../composer-queue.js";
 import { sessionActivityOf } from "../session/session-activity.js";
 import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 import type { RunChatHost, RunChatScope, RunSessions } from "./run-host-views.js";

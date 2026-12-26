@@ -115,7 +115,7 @@ const REVIEWED_MOKUN_CONSTANT_USERS = new Map<string, string>([
   ["projects/design-handoff.ts", "writes through harness-fs / writeFileAtomic*"],
   ["design/project-design-system.ts", "loads through readPlainWorkspaceFile"],
   [
-    "agent/session/session-manifest.ts",
+    "agent/orchestrator/session-manifest.ts",
     "names the scratch folder in model-facing text, never opens it"
   ]
 ]);

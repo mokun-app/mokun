@@ -1,13 +1,14 @@
-import { buildStructuredToolModeInstruction } from "../structured-tool-mode.js";
+import { buildStructuredToolModeInstruction } from "../../turn/structured-tool-mode.js";
 import { preferredDialect } from "../../dialect/dialect-registry.js";
 import type { Dialect } from "../../dialect/dialect-types.js";
 import { getServingModelDescriptor } from "../../../models/serving-model-registry.js";
 import type { ServingCapabilityIdentity } from "../../../models/request-context-identity.js";
 import { openAiChatToolsRequireReasoningNone } from "../../../provider/openai-chat-wire.js";
 import { modelWireFamilyId } from "../../../models/model-identity.js";
-import { isWriteCompletionCall } from "../write-completion-policy.js";
+import { isWriteCompletionCall } from "../../turn/write-completion-policy.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";
-import { discardReason, type TurnDiscardAudit } from "../chat-draft-presentation.js";
+import { type TurnDiscardAudit } from "../chat-draft-presentation.js";
+import { discardReason } from "../../turn/discard-reason.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
 import type { DialectHost } from "../host-dialect-state.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";

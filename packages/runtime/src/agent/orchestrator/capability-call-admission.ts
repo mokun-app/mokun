@@ -19,24 +19,12 @@
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { ToolRegistry, toRegisteredTool } from "../tool-registry.js";
-import type { ToolRequestSnapshot } from "./tool-snapshot.js";
-
-/** An executable the wrapper resolved to; same shape as a bridged MCP tool. */
-export interface AdmittedTool {
-  name: string;
-  description?: string;
-  parameters?: Record<string, unknown>;
-  readOnly?: boolean;
-  execute: (args: string) => Promise<string>;
-}
-
-export interface CapabilityCallAdmission {
-  /** The inner call — same id as the wrapper call. */
-  call: ProviderToolCall;
-  tool: AdmittedTool;
-}
-
-export type ResolveCapabilityCall = (call: ProviderToolCall) => CapabilityCallAdmission | undefined;
+import type { ToolRequestSnapshot } from "../turn/tool-snapshot.js";
+import type {
+  AdmittedTool,
+  CapabilityCallAdmission,
+  ResolveCapabilityCall
+} from "../turn/capability-call-types.js";
 
 /**
  * Rewrite every admissible wrapper call in a batch; others pass through
@@ -89,3 +77,5 @@ export function overlayAdmittedTools(
       : snapshot
   };
 }
+
+export type { AdmittedTool, CapabilityCallAdmission, ResolveCapabilityCall };

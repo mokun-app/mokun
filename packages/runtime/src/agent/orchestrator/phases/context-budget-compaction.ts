@@ -4,9 +4,9 @@ import type {
 } from "../../../provider/openai-compatible-gateway.js";
 import type { ModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
 import { getTokenEstimateCalibration } from "../../../models/token-calibration.js";
-import { estimatePromptTokens } from "../provider-payload-policy.js";
+import { estimatePromptTokens } from "../../turn/provider-payload-policy.js";
 import type { ModelRole } from "../../../models/types.js";
-import type { CompactionBridgeTurn } from "../history/history-manager-types.js";
+import type { CompactionBridgeTurn } from "../../turn/history-manager-types.js";
 import { type CompactBeforeSendHost } from "./assemble-request-compaction.js";
 import { type TailHost } from "./assemble-request-tails.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";

@@ -23,7 +23,7 @@ import { toolCallDeclaredReadOnly } from "../../../tools/tool-effects-read-only.
 import {
   historyExecutedToolSinceLastUser,
   historyHasToolResultSinceLastUser
-} from "../tool-call/tool-call-parsing.js";
+} from "../../turn/tool-call-parsing.js";
 import { historyIncludesWebResearchExecution } from "../web-research-policy.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";

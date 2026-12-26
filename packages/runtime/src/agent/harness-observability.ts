@@ -1,4 +1,4 @@
-import type { RecoveryEvent } from "./orchestrator/recovery/recovery-engine.js";
+import type { RecoveryEvent } from "./turn/recovery-event.js";
 import type { GuardDecision } from "./policy/types.js";
 import type { ToolOutcomePresentation } from "./airlock/types.js";
 import { phrase, renderBasePhrase } from "../display-catalog/render-phrase.js";

@@ -8,13 +8,13 @@ import type {
 } from "../../../contracts/compaction-checkpoint-types.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import type { HistoryCompactionHost } from "./history-compaction-window.js";
-import { estimateMessageTokens } from "../provider-payload-policy.js";
+import { estimateMessageTokens } from "../../turn/provider-payload-policy.js";
 import { CONTEXT_BRIDGE_HEADER } from "./history-payload-shrink.js";
 import {
   findDroppedActiveBriefIndex,
   reseatDroppedSkillBodies,
   windowFrom
-} from "./history-aging-policy.js";
+} from "../../turn/history-aging-policy.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 
 /** Mark every not-yet-decided message of `[from, to)` as summarized by `summary`. */

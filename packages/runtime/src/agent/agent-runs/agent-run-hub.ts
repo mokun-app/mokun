@@ -3,7 +3,7 @@
 // the cached `agentsStatus` clients receive by push. The status is recomputed
 // on a ledger or activity change and when a definition is saved or deleted,
 // never per state snapshot.
-import { finalAnswerOf } from "./quiet-run.js";
+import { finalAnswerOf } from "../sub-agent/quiet-run.js";
 import { isTerminalStatus } from "./run-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { sessionActivityOf } from "../session/session-activity.js";

@@ -16,7 +16,7 @@ import {
   removeComposerQueueItem,
   requeueComposerQueueItem,
   shouldFlushComposerQueue
-} from "../composer/composer-queue.js";
+} from "../composer-queue.js";
 
 /** What a flush reads and drives on its controller. */
 export interface ComposerFlushHost {

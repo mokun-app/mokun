@@ -10,7 +10,7 @@ import { projectWorkplanStepStatuses } from "../../workplan/progress-projection.
 import { evaluatePlanCompletion, planCompleteAdvisory } from "../../plan-completion.js";
 import { testDefinitionPending } from "../../../tools/project-test-definition.js";
 import { reportsUnrunTestsOnly, tryAdvanceSliceFromEvidence } from "../slice-advance.js";
-import { isToolError } from "../tool-result-report.js";
+import { isToolError } from "../../turn/tool-result-report.js";
 import type { PostEffectContext } from "./tool-call-post-effects-context.js";
 
 const WORKPLAN_UPDATED = "Workplan updated via `workplan`. Continue with the active slice only.";

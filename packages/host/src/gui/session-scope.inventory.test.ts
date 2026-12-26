@@ -14,6 +14,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 /** The per-scope modules the runtime owns: the same rule holds where their host stands in for `ctx`. */
 const RUNTIME_SESSION = "../../../runtime/src/agent/session";
+const RUNTIME_CONTROLLER = "../../../runtime/src/agent/controller";
 
 const PER_SCOPE_MODULES = [
   "session-scope.ts",
@@ -26,8 +27,8 @@ const PER_SCOPE_MODULES = [
   "attachment-wiring.ts",
   "session-messaging-wiring.ts",
   `${RUNTIME_SESSION}/project-context.ts`,
-  `${RUNTIME_SESSION}/session-persist.ts`,
-  `${RUNTIME_SESSION}/session-serving.ts`
+  `${RUNTIME_CONTROLLER}/session-persist.ts`,
+  `${RUNTIME_CONTROLLER}/session-serving.ts`
 ];
 
 const FOCUSED_VIEWS = new Set([
@@ -71,7 +72,7 @@ const PROCESS_ROOT_READS: Record<string, number> = {
   // Code-mode attachment layout (chat resolves the session's project).
   "attachment-wiring.ts": 1,
   // A legacy record without a stored root ran in the process root; the cli side hands the root over.
-  [`${RUNTIME_SESSION}/session-persist.ts`]: 1,
+  [`${RUNTIME_CONTROLLER}/session-persist.ts`]: 1,
   "session-persist.ts": 1
 };
 

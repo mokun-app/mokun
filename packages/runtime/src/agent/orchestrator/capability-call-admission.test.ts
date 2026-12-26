@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { AgentOrchestrator } from "../orchestrator.js";
+import { AgentOrchestrator } from "./orchestrator.js";
 import { ScriptedGateway } from "../loop-scenarios/scripted-gateway.js";
 import { ToolRegistry } from "../tool-registry.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";

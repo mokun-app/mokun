@@ -41,13 +41,13 @@ import { FULL_FILE_REWRITE_TOOLS, toolCallWritesFiles } from "../../tools/tool-e
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { exploreCallReadOnly } from "./tool-utils.js";
 import { markProgramResult } from "./sub-agent-write-tracking.js";
-import { isToolError } from "../orchestrator/tool-result-report.js";
+import { isToolError } from "../turn/tool-result-report.js";
 import { parentAuthoredPath, parentModifiedPathSinceSpawn } from "./sub-agent-executor-helpers.js";
 import {
   fingerprintAppendContent,
   parseToolContent,
   parseWriteToolPaths
-} from "../orchestrator/tool-call/tool-call-parsing.js";
+} from "../turn/tool-call-parsing.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
 import {
   applySubAgentPerCallGuard,

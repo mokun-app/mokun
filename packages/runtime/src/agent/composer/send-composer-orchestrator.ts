@@ -7,7 +7,7 @@
 
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import type { ChatThinkingMode } from "../theme.js";
-import { AgentOrchestrator } from "../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import {
   commandContextMessage,
   keepUnsentSubmits,

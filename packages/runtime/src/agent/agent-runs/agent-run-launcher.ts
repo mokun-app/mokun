@@ -10,7 +10,7 @@ import {
   isTerminalStatus,
   isUnattendedStart
 } from "./run-policy.js";
-import { finalAnswerOf, QUIET_RUN_INSTRUCTION } from "./quiet-run.js";
+import { finalAnswerOf, QUIET_RUN_INSTRUCTION } from "../sub-agent/quiet-run.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { workflowRunInstruction } from "./workflow-step.js";
 import { sessionActivityOf } from "../session/session-activity.js";

@@ -10,12 +10,9 @@ import { truncate } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { countTokens } from "../../utils/tokenizer.js";
 import type { StreamAccumulator } from "../dialect/stream-accumulator.js";
-import { executeToolCallsWithScheduler } from "../orchestrator/tool-executor.js";
-import {
-  resolveTruncatedWriteGate,
-  writePathExistsOnDisk
-} from "../orchestrator/truncated-write-gate.js";
-import type { ProviderUsageReport } from "../orchestrator/usage-ledger.js";
+import { executeToolCallsWithScheduler } from "../turn/tool-executor.js";
+import { resolveTruncatedWriteGate, writePathExistsOnDisk } from "../turn/truncated-write-gate.js";
+import type { ProviderUsageReport } from "../turn/usage-ledger.js";
 import type { ServingClass } from "../task-harness/task-harness-types.js";
 import { resolveReasoningOnlyRetryLimits } from "../policy/harness-strictness.js";
 import { formatParentMessage, pruneSubAgentMessages } from "./sub-agent-executor-helpers.js";

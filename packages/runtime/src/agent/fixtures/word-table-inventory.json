@@ -56,7 +56,7 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "agent/orchestrator/provider-context-rejection.ts": {
+    "agent/turn/provider-context-rejection.ts": {
       "count": 1,
       "kind": "tool-output",
       "note": "provider context-overflow errors"
@@ -126,7 +126,7 @@
       "kind": "code-or-enum",
       "note": "curl/wget option names that take a value (CLI tokens, not words) — reviewed 2026-10-30"
     },
-    "agent/session/session-manifest.ts": {
+    "agent/orchestrator/session-manifest.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool names the peer line may name (send_session_message, read_session)"

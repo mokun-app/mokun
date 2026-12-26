@@ -24,8 +24,8 @@ import {
   getCharsPerToken,
   getTokenEstimateCalibration
 } from "../../../models/token-calibration.js";
-import { toolResultRoomTokens } from "../provider-payload-policy.js";
-import { resolvePostCompactionGrowthThreshold } from "../prompt-compaction-policy.js";
+import { toolResultRoomTokens } from "../../turn/provider-payload-policy.js";
+import { resolvePostCompactionGrowthThreshold } from "../../turn/prompt-compaction-policy.js";
 import { servingIdentityOf } from "../../../models/serving-model-registry.js";
 import { resolveEffectiveVisionSupport } from "../../../models/vision-serving-capability.js";
 import { extractDirectTextWrites } from "../../provenance/direct-write-content.js";

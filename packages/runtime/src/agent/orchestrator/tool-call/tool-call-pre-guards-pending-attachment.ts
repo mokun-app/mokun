@@ -1,7 +1,7 @@
 import pathModule from "node:path";
 import { normalizeAttachmentEvidencePath } from "../../attachment-evidence-policy.js";
 import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";
-import { readTargetPaths } from "./tool-call-parsing.js";
+import { readTargetPaths } from "../../turn/tool-call-parsing.js";
 import type { PolicyRefusal } from "../../policy/steering-render.js";
 import { looksLikeTabularDataFile, measureTabularRead } from "../tabular-bulk-read.js";
 import { parseToolArgumentsStrict } from "../../dialect/tool-arg-normalize.js";

@@ -95,13 +95,24 @@ export const RUNTIME_LAYERS = [
   },
   {
     name: "agent",
+    folders: ["agent", "design-preview-agent", "import", "backup", "embeddings/calibration"]
+  },
+  {
+    // One model turn after another: the loop runs on the agent base (turn
+    // rules, tool registry, sub-agents, sessions) and nothing in the base
+    // reads it.
+    name: "agent loop",
+    folders: ["agent/orchestrator"]
+  },
+  {
+    // What starts and steers a run of the loop.
+    name: "agent drive",
     folders: [
-      "agent",
-      "replay",
-      "design-preview-agent",
-      "import",
-      "backup",
-      "embeddings/calibration"
+      "agent/composer",
+      "agent/controller",
+      "agent/event-bridge",
+      "agent/agent-runs",
+      "replay"
     ]
   },
   { name: "transport", folders: ["ipc", "mokun-mcp-server", "e2e"] },

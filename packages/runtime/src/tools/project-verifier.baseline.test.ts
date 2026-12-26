@@ -6,10 +6,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import { CheckpointManager } from "../checkpoints/checkpoint-manager.js";
-import {
-  createBaselineMemo,
-  verifyBaselineRunner
-} from "../agent/orchestrator/phases/done-check-baseline.js";
+import { createBaselineMemo, verifyBaselineRunner } from "../agent/turn/done-check-baseline.js";
 import type { VerifyBaselineRunner } from "./project-verify-baseline.js";
 import { workspaceProjectVerify } from "./project-verifier.js";
 

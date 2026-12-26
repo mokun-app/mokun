@@ -21,13 +21,13 @@ import {
   reseatDroppedSkillBodies,
   windowFrom,
   type HistoryOptimizationCheckpoint
-} from "./history-aging-policy.js";
+} from "../../turn/history-aging-policy.js";
 import {
   CONTEXT_BRIDGE_HEADER,
   isContextBridgeMessage,
   RETAINED_HISTORY_MARKER,
   type ContextRemovalKind
-} from "./history-manager-types.js";
+} from "../../turn/history-manager-types.js";
 
 export interface PayloadShrinkBackup {
   original: ProviderMessage[];

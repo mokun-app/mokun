@@ -128,7 +128,7 @@ export {
   AgentOrchestrator,
   type OrchestratorStatus,
   type AgentOrchestratorConfig
-} from "./agent/orchestrator.js";
+} from "./agent/orchestrator/orchestrator.js";
 export { createSubAgentToolDescriptors } from "./agent/spawn-sub-agent-tool.js";
 export type {
   SubAgentModelChoice,
@@ -237,7 +237,7 @@ export {
 } from "./agent/global-search.js";
 export { AgentController, type AgentControllerDeps } from "./agent/controller/agent-controller.js";
 export { DocSyncController, type DocSyncControllerState } from "./docsync/docsync-controller.js";
-export { handleSlashCommand } from "./agent/slash-handlers.js";
+export { handleSlashCommand } from "./agent/composer/slash-handlers.js";
 export { sessionDbPathFor } from "./sessions/session-db.js";
 export { surfaceStorageEvents } from "./agent/storage-notices.js";
 export {

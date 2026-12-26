@@ -12,7 +12,7 @@ import type {
 } from "../../provider/openai-compatible-gateway.js";
 import type { AgentEventEmitter } from "../events.js";
 import type { ReplayTraceRecorder } from "../trace/trace-recorder.js";
-import type { ProviderUsageReport } from "../orchestrator/usage-ledger.js";
+import type { ProviderUsageReport } from "../turn/usage-ledger.js";
 
 export type ScriptedToolCall = { name: string; arguments: unknown; id?: string };
 

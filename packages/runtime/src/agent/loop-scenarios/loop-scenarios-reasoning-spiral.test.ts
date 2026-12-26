@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { AgentOrchestrator } from "../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import { CHAT_SURFACE_SENTINEL } from "../prepare-tools.js";
 import {
   createLoopRecorder,

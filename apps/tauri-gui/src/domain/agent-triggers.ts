@@ -1,7 +1,7 @@
 /**
  * How the Agents page words triggers, next runs and run states. Pure over the
  * decoded agent facts (`domain/agents.ts`); timing itself is the runtime's
- * (`agent/agent-runs/schedule.ts`), the client only formats what it reports.
+ * (`agent/sub-agent/schedule.ts`), the client only formats what it reports.
  */
 
 import { uiText } from "../i18n/ui-text.js";

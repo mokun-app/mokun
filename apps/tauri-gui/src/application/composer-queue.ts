@@ -1,6 +1,6 @@
 /**
  * Composer follow-up queue — read side of the runtime `AgentState.composerQueue`
- * (FIFO array; `packages/runtime/src/agent/composer/composer-queue.ts`). While a run
+ * (FIFO array; `packages/runtime/src/agent/composer-queue.ts`). While a run
  * generates, every send is appended; each item can be removed, edited in place,
  * or promoted to steer (the running agent reads it at its next turn boundary).
  *

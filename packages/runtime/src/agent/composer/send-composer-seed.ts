@@ -6,7 +6,7 @@
 
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { workspaceRelativeAttachmentPath } from "../document-attachment-context.js";
-import { AgentOrchestrator } from "../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import { prepareControlInjection } from "../../utils/control-injection.js";
 import { toFullProviderHistoryMessages, toProviderHistoryMessages } from "../history-utils.js";
 import { LOCAL_DEFAULT_MAX_CONTEXT_MESSAGES } from "../../models/model-runtime-profile.js";
@@ -17,7 +17,7 @@ import {
   restateSessionContextOf
 } from "./send-composer-orchestrator-config.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
-import type { SlashCommandHost } from "../slash-handlers.js";
+import type { SlashCommandHost } from "./slash-handlers.js";
 import { provenanceEmbeddingProvider } from "../provenance/provenance-embedding-provider.js";
 import { noteUntrustedProse, replayLedgerFromHistory } from "../provenance/semantic-provenance.js";
 import type {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { compactAfterProviderRejection } from "./stream-turn-overflow-compaction.js";
-import { resolveOverflowCompactionTargetTokens } from "../prompt-compaction-policy.js";
+import { resolveOverflowCompactionTargetTokens } from "../../turn/prompt-compaction-policy.js";
 
 function fakeHistory(compaction: { compacted: boolean; summary?: string }) {
   return {

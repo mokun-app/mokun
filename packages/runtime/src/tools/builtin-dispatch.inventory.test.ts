@@ -25,7 +25,7 @@ import { CHAT_SURFACE_ARTIFACT_TOOL_SET } from "../agent/artifact-tool-names.js"
 import { formatToolLabel } from "../agent/presentation/formatters/tool-labels.js";
 import { resolveToolPresentationIcon } from "../agent/presentation/build-tool-presentation.js";
 import { TOOL_RAIL_TITLES } from "../agent/presentation/tool-rail-titles.js";
-import { DEFAULT_TOOL_RISK_MAP } from "../agent/orchestrator/tool-risk-map.js";
+import { DEFAULT_TOOL_RISK_MAP } from "../agent/turn/tool-risk-map.js";
 import { TOOL_EFFECTS } from "./tool-effects.js";
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));

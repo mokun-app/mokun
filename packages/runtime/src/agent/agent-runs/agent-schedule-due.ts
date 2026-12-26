@@ -5,7 +5,7 @@
 // when this runs (its tick and its signals); the ledger owns what is due.
 import { dueStep, expiredSlotReason, retryDelayMs } from "./due-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { scheduleTriggerKey, slotIsFresh, type ScheduleTrigger } from "./schedule.js";
+import { scheduleTriggerKey, slotIsFresh, type ScheduleTrigger } from "../sub-agent/schedule.js";
 import { SKIP_REASON_PAUSED } from "./run-policy.js";
 
 import type { AgentRunRequest, AgentRunStart } from "./agent-run-start.js";

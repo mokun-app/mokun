@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { PermissionPolicyEngine, type PolicyRule } from "../../permissions/policy-engine.js";
 import { EXTERNAL_READ_ARGUMENTS } from "../../tools/tool-effects-read-only.js";
 import { TOOL_EFFECTS } from "../../tools/tool-effects.js";
-import { DEFAULT_TOOL_RISK_MAP } from "../orchestrator/tool-risk-map.js";
+import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-risk-map.js";
 import { createPermissionMiddleware } from "./permission-middleware.js";
 
 const COVERED = "/granted-folder/a.txt";

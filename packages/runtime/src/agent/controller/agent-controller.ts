@@ -8,7 +8,7 @@ import { cancelAllPermissionAsks } from "../permission/permission-ask-queue.js";
 import { kvSlotLeaseFor } from "../kv-slot-session-guard.js";
 import { cancelAllUserInputAsks } from "../user-input-ask-queue.js";
 import { flushComposerQueue, settlePassiveQueueItems } from "./agent-controller-composer-flush.js";
-import { recordHarnessNote, recordSessionNote } from "../session/session-message-note.js";
+import { recordHarnessNote, recordSessionNote } from "./session-message-note.js";
 import {
   cutAssistantTextInHistory,
   restoreConversationHistory,
@@ -24,7 +24,7 @@ import {
   type ComposerQueueItem,
   type ComposerSteerContext,
   type SteerComposerQueueResult
-} from "../composer/composer-queue.js";
+} from "../composer-queue.js";
 import { ComposerItemTracker } from "../composer/composer-item-tracker.js";
 import { takeSteeredComposerInputs } from "../composer/composer-queue-steer.js";
 import type { SteeredUserInput } from "../orchestrator/types.js";
@@ -38,9 +38,9 @@ import {
   enableMcpServerForTask,
   refreshToolsForActiveRun,
   type McpTaskToolsHost
-} from "../mcp-task-tools.js";
-import { callMcpToolForTask, searchMcpToolsForTask } from "../mcp-capability-tools.js";
-import { runMcpScriptForTask } from "../mcp-script-tool.js";
+} from "./mcp-task-tools.js";
+import { callMcpToolForTask, searchMcpToolsForTask } from "../composer/mcp-capability-tools.js";
+import { runMcpScriptForTask } from "./mcp-script-tool.js";
 import { wireCodeRepairSession, wireSkillHookConsent } from "./agent-controller-wiring.js";
 import { ControllerToolSurface } from "./agent-controller-tool-surface.js";
 import {
@@ -50,8 +50,8 @@ import {
   type ControllerHostInput
 } from "./agent-controller-session-state.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { warmSideCallLane } from "../warm-side-call-host.js";
-import { DesignMomentRecorder } from "../design-moment-recorder.js";
+import { warmSideCallLane } from "./warm-side-call-host.js";
+import { DesignMomentRecorder } from "./design-moment-recorder.js";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 
 export type { ToolDiagnostics };

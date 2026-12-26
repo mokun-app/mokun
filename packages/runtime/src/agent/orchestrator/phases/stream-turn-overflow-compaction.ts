@@ -12,11 +12,11 @@ import type { ModelRole } from "../../../models/types.js";
 import type {
   HistoryCompactionOptions,
   HistoryCompactionResult
-} from "../history/history-manager-types.js";
+} from "../../turn/history-manager-types.js";
 import {
   PROMPT_BUDGET_AGGRESSIVE_KEEP_RECENT_TURNS,
   resolveOverflowCompactionTargetTokens
-} from "../prompt-compaction-policy.js";
+} from "../../turn/prompt-compaction-policy.js";
 
 export interface ProviderRejectionHistory {
   maybeCompactHistory(

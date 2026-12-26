@@ -2,10 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { AgentController } from "./agent-controller.js";
 import { AgentStore } from "../store/agent-store.js";
-import {
-  normalizeComposerQueueItem,
-  resolveComposerSendDisposition
-} from "../composer/composer-queue.js";
+import { normalizeComposerQueueItem, resolveComposerSendDisposition } from "../composer-queue.js";
 import type { ChatCompletionChunk } from "../../provider/openai-compatible-gateway.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 

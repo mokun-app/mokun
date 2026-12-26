@@ -150,7 +150,7 @@ Contract, consistency, asset integration, quality and perf scans, the standalone
 
 A project that was already red is reported, not held hostage. When the compile floor, affected tests, runnable preflight, or project verify fail at Done, Mokun rebuilds the tree as it stood before the submit — a git worktree mirroring the current state with this submit's checkpoint pre-images written back (`checkpoints/checkpoint-materialize.ts`) — and runs the same check there once. Only failure lines absent from that baseline hold Done. Without a baseline (no git, no checkpoint run), only failures that name a changed file count; a failure naming none fails open. There is no cost when checks are green.
 
-Implementation: `packages/runtime/src/agent/orchestrator/phases/done-check-baseline.ts`, `finalize-turn-done-checks.ts`, `finalize-turn-qa-gate.ts`, `packages/runtime/src/agent/qa-gate.ts`
+Implementation: `packages/runtime/src/agent/turn/done-check-baseline.ts`, `finalize-turn-done-checks.ts`, `finalize-turn-qa-gate.ts`, `packages/runtime/src/agent/qa-gate.ts`
 
 ---
 

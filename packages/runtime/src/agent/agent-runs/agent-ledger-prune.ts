@@ -4,7 +4,7 @@
 // the file grows with every agent ever written.
 import { existsSync } from "node:fs";
 
-import { scheduleTriggerKey } from "./schedule.js";
+import { scheduleTriggerKey } from "../sub-agent/schedule.js";
 
 import { folderTriggerKey } from "./agent-folder-triggers.js";
 import type { AgentRunLedger } from "./agent-run-ledger.js";

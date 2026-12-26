@@ -11,7 +11,7 @@ import type { ProviderToolCall } from "../../../provider/openai-compatible-gatew
 import { type ModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
 import type { ToolResultProvenance } from "../../provenance/types.js";
 import { extractShellResultExitCode } from "../../../skills/skill-build-recovery.js";
-import type { UnrunReason } from "../tool-result-report.js";
+import type { UnrunReason } from "../../turn/tool-result-report.js";
 import type { HistoryManager } from "../history/history-manager.js";
 import type { LoopGuard } from "../loop-guards.js";
 import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";

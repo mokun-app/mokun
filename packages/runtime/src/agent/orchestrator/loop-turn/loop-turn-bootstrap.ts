@@ -15,7 +15,7 @@ import {
   FOLDER_LOCALIZATION_BLOCK_ID,
   type KnowledgeSearchFn
 } from "../../code-localization.js";
-import { lastUserAuthoredText } from "../tool-call/tool-call-parsing.js";
+import { lastUserAuthoredText } from "../../turn/tool-call-parsing.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import { BootstrapTimer } from "../../bootstrap-timing.js";
 import {

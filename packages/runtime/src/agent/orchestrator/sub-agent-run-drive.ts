@@ -22,7 +22,7 @@ import {
 import { appendParentMessage, type SubAgentSession } from "../sub-agent/sub-agent-executor.js";
 import type { SubAgentRunResult } from "../sub-agent/types.js";
 import { trackStopHook } from "./phases/finalize-turn-stop-hook.js";
-import { settleUnlessAborted } from "./tool-executor.js";
+import { settleUnlessAborted } from "../turn/tool-executor.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
 /** SubagentStop hooks may send a run back to work this many times. */

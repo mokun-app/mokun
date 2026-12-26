@@ -7,7 +7,8 @@
  * the explicit discriminated unions `runLoop` dispatches on.
  */
 
-import type { DiscardReason, TurnDiscardAudit } from "../chat-draft-presentation.js";
+import type { TurnDiscardAudit } from "../chat-draft-presentation.js";
+import type { DiscardReason } from "../../turn/discard-reason.js";
 import type {
   ProviderMessage,
   ProviderToolCall,
@@ -256,7 +257,7 @@ export interface TurnContext {
   /** Guard against double-counting a turn in the task budget. */
   taskBudgetObservedThisTurn: boolean;
   /** Host-reported usage for this turn only — never guessed from stream deltas. */
-  lastProviderUsage: import("../usage-ledger.js").ProviderUsageReport | undefined;
+  lastProviderUsage: import("../../turn/usage-ledger.js").ProviderUsageReport | undefined;
   toolSpecs: ProviderToolDefinition[] | undefined;
   selectedModel: string;
   modelProfile: ModelRuntimeProfile;
@@ -298,7 +299,7 @@ export interface StreamTelemetryCallbacks {
   onCompletionTokens: () => void;
   onPromptTokens: (count: number) => void;
   onPromptCacheStats: (stats: { promptTokens: number; cachedTokens: number }) => void;
-  onProviderUsage?: (usage: import("../usage-ledger.js").ProviderUsageReport) => void;
+  onProviderUsage?: (usage: import("../../turn/usage-ledger.js").ProviderUsageReport) => void;
 }
 
 /**

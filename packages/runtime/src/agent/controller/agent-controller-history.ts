@@ -9,7 +9,7 @@ import type { AgentStore, StoreMessage } from "../store/agent-store.js";
 import type { AgentControllerDeps } from "./agent-controller-deps.js";
 import type { ControllerSessionState } from "./agent-controller-session-state.js";
 import type { ControllerToolSurface } from "./agent-controller-tool-surface.js";
-import { UsageLedger } from "../orchestrator/usage-ledger.js";
+import { UsageLedger } from "../turn/usage-ledger.js";
 import { resolveHistoryAfterConversationTruncate } from "../history-utils.js";
 
 /**

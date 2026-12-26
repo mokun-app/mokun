@@ -6,7 +6,7 @@ import {
   isImplementationActClass,
   unicodeWordRegExp
 } from "./task-harness-act-class.js";
-import { classifyChatTurnUserIntent } from "../orchestrator/answer-commit-policy.js";
+import { classifyChatTurnUserIntent } from "../turn/answer-commit-policy.js";
 
 describe("classifyUserActClass is structural (no word tables)", () => {
   it("gives the same class to the same request in any language", () => {

@@ -9,7 +9,7 @@ import {
   toolCallChunk
 } from "../../loop-scenarios/scripted-gateway.js";
 import type { ScriptedTurn } from "../../loop-scenarios/scripted-gateway.js";
-import { AgentOrchestrator } from "../../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator.js";
 
 const FOLLOWUPS = { suggestions: ["Show the second option", "Compare both"] };
 

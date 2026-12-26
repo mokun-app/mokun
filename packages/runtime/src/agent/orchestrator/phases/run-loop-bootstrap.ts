@@ -1,6 +1,6 @@
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { resolveLiveProviderContext } from "../../../models/serving-class.js";
-import { resolveEffectivePromptBudget } from "../provider-payload-policy.js";
+import { resolveEffectivePromptBudget } from "../../turn/provider-payload-policy.js";
 import {
   resolveEffectiveReliabilityTier,
   resolveModelRuntimeProfile,

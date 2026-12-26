@@ -42,8 +42,13 @@ import { buildWarmSideCall, looksLikeInBandToolCall } from "../side-call/warm-si
 import { isRegistrableHost } from "../../utils/public-suffix.js";
 import { globFolderProblem } from "./folder-scope.js";
 import { hostTimeZone } from "./host-time-zone.js";
-import { nextOccurrence } from "./schedule.js";
-import { effectiveNotifyMode, isNotifyMode, NOTIFY_MODES, type NotifyMode } from "./quiet-run.js";
+import { nextOccurrence } from "../sub-agent/schedule.js";
+import {
+  effectiveNotifyMode,
+  isNotifyMode,
+  NOTIFY_MODES,
+  type NotifyMode
+} from "../sub-agent/quiet-run.js";
 
 /** What the app has: the draft may name nothing else. */
 export interface AgentDraftCatalog {

@@ -16,15 +16,15 @@ import {
   externalReadPaths
 } from "../policy/path-boundary-policy.js";
 import { parseShellCommandFromToolCall } from "../provenance/verification-pre-guards.js";
-import { parseToolPath } from "../orchestrator/tool-call/tool-call-parsing.js";
+import { parseToolPath } from "../turn/tool-call-parsing.js";
 import type { SlicePlanState } from "../workplan/slice-orchestrator.js";
 import {
   resolveSkillToolRefusal,
   type SkillWorkspacePolicy
 } from "../../skills/skill-workspace-policy.js";
-import { skillWriteScopeRefusal } from "../orchestrator/skill-write-scope.js";
+import { skillWriteScopeRefusal } from "../turn/skill-write-scope.js";
 import { rendererOwnedWriteRefusalForCall } from "../presentation/renderer-owned-write-policy.js";
-import { createOverExistingRefusal } from "../orchestrator/create-on-existing-guard.js";
+import { createOverExistingRefusal } from "../turn/create-on-existing-guard.js";
 import { toWorkspaceRelativePath } from "../../workspace/workspace-path-resolve.js";
 import type { SubAgentParentBrief, SubAgentParentHarness, SubAgentType } from "./types.js";
 import {

@@ -8,7 +8,7 @@ import {
   type TurnCycleInput,
   isSameTurnCycle,
   turnCycleFingerprint
-} from "./turn-cycle-fingerprint.js";
+} from "../turn/turn-cycle-fingerprint.js";
 
 /** How many identical tool-call signatures in a row before warning the agent. */
 const WARN_REPEATED_TOOL_SIGS = 2;

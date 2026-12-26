@@ -1,7 +1,7 @@
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import type { ToolResultProvenance } from "../../provenance/types.js";
 import type { OrchestratorHost } from "./types.js";
-import type { UnrunReason } from "../tool-result-report.js";
+import type { UnrunReason } from "../../turn/tool-result-report.js";
 import type { CollectTargets } from "../../../utils/tool-call-context.js";
 
 export type RawExecutedToolResultRow = {

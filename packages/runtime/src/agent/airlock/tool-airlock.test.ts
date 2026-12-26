@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { ToolRegistry } from "../tool-registry.js";
-import { executeToolWithMiddleware } from "../orchestrator/tool-executor.js";
-import { isToolError } from "../orchestrator/tool-result-report.js";
+import { executeToolWithMiddleware } from "../turn/tool-executor.js";
+import { isToolError } from "../turn/tool-result-report.js";
 import { prepareToolCallThroughAirlock } from "./tool-airlock.js";
 import type { ToolOutcomePresentation } from "./types.js";
 

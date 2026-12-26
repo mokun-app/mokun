@@ -8,7 +8,7 @@ import {
 } from "../../../provider/openai-compatible-gateway.js";
 import { makeProviderHttpError } from "../../../provider/openai-error-mapping.js";
 import type { ProviderGateway } from "../../../models/provider-types.js";
-import { AgentOrchestrator } from "../../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator.js";
 import type { AnyAgentEvent } from "../../events.js";
 
 /** Retry waits taken, in order; a held wait lasts until the run is cancelled. */

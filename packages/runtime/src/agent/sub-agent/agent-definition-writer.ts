@@ -24,7 +24,7 @@ import {
   type SubAgentDefinitionPaths,
   type SubAgentDefinitionSource
 } from "./agent-definitions.js";
-import type { NotifyMode } from "../agent-runs/quiet-run.js";
+import type { NotifyMode } from "./quiet-run.js";
 import {
   parseAgentFields,
   type AgentDelivery,

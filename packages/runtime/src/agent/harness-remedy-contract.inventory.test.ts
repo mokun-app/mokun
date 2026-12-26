@@ -19,7 +19,7 @@ import { WorkspaceWriteTools } from "../tools/workspace/workspace-write.js";
 import {
   buildCreateTargetExistsRefusal,
   resolveCreateOnExistingDisposition
-} from "./orchestrator/create-on-existing-policy.js";
+} from "./turn/create-on-existing-policy.js";
 import { exploreBudgetLimit } from "./orchestrator/explore-budget-policy.js";
 import { LoopTurnContext } from "./orchestrator/loop-turn/loop-turn-context.js";
 import { partitionToolSnapshotMisses } from "./orchestrator/offered-surface-fidelity.js";

@@ -19,11 +19,11 @@ import {
   renderInbandToolPrompt,
   toInbandTools
 } from "../inband-render.js";
-import { createToolRequestSnapshot } from "../tool-snapshot.js";
+import { createToolRequestSnapshot } from "../../turn/tool-snapshot.js";
 import {
   buildStructuredToolCatalogDelta,
   buildStructuredToolModeInstruction
-} from "../structured-tool-mode.js";
+} from "../../turn/structured-tool-mode.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import type { DialectHost } from "../host-dialect-state.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";

@@ -1,7 +1,6 @@
 import { isSubstantialAssistantAnswer } from "../empty-turn-policy.js";
 import { buildRepetitionRetryRecoveryMode } from "../../policy/recovery/recovery-mode-builders.js";
-import { buildStreamWritePathRecoveryMode } from "../stream-write-path-policy.js";
-import type { ServingCapabilityIdentity } from "../../../models/request-context-identity.js";
+import { buildStreamWritePathRecoveryMode } from "../../turn/stream-write-path-policy.js";
 import { openAiChatToolsRequireReasoningNone } from "../../../provider/openai-chat-wire.js";
 import { modelWireFamilyId } from "../../../models/model-identity.js";
 import {
@@ -14,11 +13,10 @@ import {
   MANGLED_KEY_NOTE,
   writesDeclaredKeysOutOfOrder
 } from "../../airlock/wire-normalizer.js";
-import { isLocalServingProviderUrl } from "../../../models/provider-url-utils.js";
 import { STREAM_REPETITION_ABSOLUTE_LIMIT } from "../orchestrator-facade-helpers.js";
 import { completeTurn } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
-import { discardReason } from "../chat-draft-presentation.js";
+import { discardReason } from "../../turn/discard-reason.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
 import type { DialectHost } from "../host-dialect-state.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
@@ -32,6 +30,10 @@ import {
 } from "./stream-turn-gates-shared.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import { resolveInbandDialect } from "./stream-turn-malformed-json.js";
+import {
+  sendsStrictTools,
+  toolTransportEnforcesDeclaredOrder
+} from "../../turn/tool-transport-order.js";
 
 // @provenance cap
 type RepetitionCutHost = Pick<
@@ -211,30 +213,6 @@ export function handleFabricationCut(
     reason: discardReason("discard.fabricated_result"),
     audit: { code: "fabricated_tool_result" }
   });
-}
-
-/** A local serving stack: the endpoints Mokun sends closed, `strict` tool schemas to. */
-function sendsStrictTools(identity: ServingCapabilityIdentity | undefined): boolean {
-  const endpoint = identity?.endpointUrl;
-  return Boolean(endpoint && isLocalServingProviderUrl(endpoint, identity?.provider));
-}
-
-/**
- * Whether tool calls arrive through a grammar compiled from the tool schema:
- * the native channel (no in-band text transport, no structured envelope) of a
- * local serving stack, unless it has since written keys out of declared order.
- * Such a grammar may write keys in declared order; only there can a missing key
- * be the grammar's doing. Hosted APIs get no grammar from Mokun: a key missing
- * there is the model's, and the handler's own error answers it.
- */
-export function toolTransportEnforcesDeclaredOrder(
-  host: ToolSurfaceStateHost<"servingIdentity"> &
-    DialectHost<"dialectModelId" | "inbandDialectActive" | "structuredToolFallbackActive">
-): boolean {
-  if (host.dialect.inbandDialectActive || host.dialect.structuredToolFallbackActive) return false;
-  if (!sendsStrictTools(host.toolSurface.servingIdentity)) return false;
-  const model = host.dialect.dialectModelId;
-  return !model || toolGrammarRung(model, host.toolSurface.servingIdentity) !== "free";
 }
 
 /** A call on the native channel without `strict` that wrote keys out of declared order proves the order free. */

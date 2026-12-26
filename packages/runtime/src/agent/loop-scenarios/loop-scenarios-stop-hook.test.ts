@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { AgentOrchestrator } from "../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import { isHarnessStopText } from "../../display-catalog/harness-stop.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { ScriptedGateway } from "./scripted-gateway.js";

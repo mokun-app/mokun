@@ -17,7 +17,7 @@ import {
   shellResultOutputText
 } from "../../../skills/skill-build-recovery.js";
 import { remediateOutOfSliceShellEffects } from "../shell-slice-remediation.js";
-import { isToolError } from "../tool-result-report.js";
+import { isToolError } from "../../turn/tool-result-report.js";
 import {
   type PostEffectContext,
   SHELL_TOOLS,

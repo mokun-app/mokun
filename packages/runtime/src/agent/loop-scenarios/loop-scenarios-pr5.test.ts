@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { AgentOrchestrator } from "../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import { DialectLatchState } from "../orchestrator/host-dialect-state.js";
 import { LoopTurnContext } from "../orchestrator/loop-turn/loop-turn-context.js";
 import { setStructuredRunControl } from "../orchestrator/run-controls.js";

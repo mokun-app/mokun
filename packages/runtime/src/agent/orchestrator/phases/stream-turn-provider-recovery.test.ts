@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetLearnedSystemPlacement } from "../../../models/system-placement-capability.js";
 import { resetLearnedVisionServingUnavailable } from "../../../models/vision-serving-capability.js";
 import { RequestPreparationError } from "../../../provider/openai-error-mapping.js";
-import { PROVIDER_CONTENT_INSPECTION_RETRY_LIMIT } from "../prompt-compaction-policy.js";
+import { PROVIDER_CONTENT_INSPECTION_RETRY_LIMIT } from "../../turn/prompt-compaction-policy.js";
 import {
   recoverFromProviderError,
   type ProviderRecoveryHost

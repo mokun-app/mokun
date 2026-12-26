@@ -13,7 +13,7 @@ import {
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 const CANDIDATES = [
-  "packages/runtime/src/agent/orchestrator.ts",
+  "packages/runtime/src/agent/orchestrator/orchestrator.ts",
   "packages/runtime/src/agent/orchestrator/phases/run-loop.ts",
   "packages/swift-gui/Mokun/Views/ChatView.swift",
   "packages/swift-gui/Mokun/Views/Chat/ChatInputView.swift",

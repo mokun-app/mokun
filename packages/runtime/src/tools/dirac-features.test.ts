@@ -6,10 +6,7 @@ import { hashLinesStateful } from "../workspace/anchor-state-manager.js";
 import { extractFileSkeleton } from "../symbols/file-skeleton.js";
 import { extractRelevantFilePaths, commitCompactionRehydration } from "./compaction-rehydration.js";
 import { prepareControlInjection } from "../utils/control-injection.js";
-import {
-  createToolRequestSnapshot,
-  isToolInSnapshot
-} from "../agent/orchestrator/tool-snapshot.js";
+import { createToolRequestSnapshot, isToolInSnapshot } from "../agent/turn/tool-snapshot.js";
 import { ToolRegistry } from "../agent/tool-registry.js";
 import { ReadStateTracker } from "../workspace/guards.js";
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
@@ -68,10 +65,10 @@ describe("file skeleton and symbol extraction", () => {
 describe("compaction rehydration paths", () => {
   it("parses relevant file paths from bridge summary", () => {
     const summary = `## Relevant Files
-- src/agent/orchestrator.ts: main loop
+- src/agent/orchestrator/orchestrator.ts: main loop
 - packages/runtime/src/symbols/file-skeleton.ts: new helper`;
     const paths = extractRelevantFilePaths(summary);
-    expect(paths).toContain("src/agent/orchestrator.ts");
+    expect(paths).toContain("src/agent/orchestrator/orchestrator.ts");
     expect(paths).toContain("packages/runtime/src/symbols/file-skeleton.ts");
   });
 

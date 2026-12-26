@@ -11,7 +11,7 @@ import {
   estimatePromptTokens,
   planCompletionShrinkRetry,
   planOutputCapRetry
-} from "../provider-payload-policy.js";
+} from "../../turn/provider-payload-policy.js";
 import { getProviderDiagnostics } from "../../../provider/openai-error-mapping.js";
 import {
   getTokenEstimateCalibration,
@@ -22,8 +22,11 @@ import {
   parseProviderContextBreakdown,
   parseProviderContextLimitTokens,
   recordProviderContextLimit
-} from "../prompt-compaction-policy.js";
-import { parseProviderOutputCapTokens, recordProviderOutputCap } from "../provider-output-cap.js";
+} from "../../turn/prompt-compaction-policy.js";
+import {
+  parseProviderOutputCapTokens,
+  recordProviderOutputCap
+} from "../../turn/provider-output-cap.js";
 import { buildProviderRetryRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { rollbackTurnForRecovery } from "../turn-budget-rollback.js";

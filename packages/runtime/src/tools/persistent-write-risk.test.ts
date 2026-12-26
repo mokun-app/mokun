@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createPermissionMiddleware } from "../agent/permission/permission-middleware.js";
-import { DEFAULT_TOOL_RISK_MAP } from "../agent/orchestrator/tool-risk-map.js";
+import { DEFAULT_TOOL_RISK_MAP } from "../agent/turn/tool-risk-map.js";
 import { assessUntrustedFlowAskReason } from "../agent/provenance/data-flow-ask.js";
 import { UntrustedContentLedger } from "../agent/provenance/untrusted-content-ledger.js";
 import { resolvePermissionAskPreflight } from "../agent/permission/permission-ask-policy.js";

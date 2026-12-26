@@ -4,7 +4,10 @@
  * the client event, the answer-commit latch and the run's output ledger.
  */
 
-import { isInvalidOutputDiscardCode, isSoftContinueDiscardCode } from "../answer-commit-policy.js";
+import {
+  isInvalidOutputDiscardCode,
+  isSoftContinueDiscardCode
+} from "../../turn/answer-commit-policy.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 
 /** The answer a text-only turn produced, as the finalize phase sees it. */

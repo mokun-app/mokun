@@ -9,7 +9,7 @@ import type { AgentsStatusWire, AgentsTrayWire } from "./agents-wire.js";
 import { resolveDisplayLocale } from "../../utils/display-locale.js";
 import { toolKindLabel } from "./grant-summary.js";
 import { hostTimeZone } from "./host-time-zone.js";
-import { DAY_MS, offsetAt } from "./schedule-clock.js";
+import { DAY_MS, offsetAt } from "../sub-agent/schedule-clock.js";
 
 /**
  * Days ahead a next run is written as a weekday and time; further out it gets a date.

@@ -12,7 +12,7 @@ import { classifyToolResultOutcome } from "../../tools/tool-result/tool-result-o
 import { buildSkillOffScopeDeliverableRefusal } from "../../skills/skill-workspace-policy.js";
 import { buildHarnessOwnedPathRefusal } from "./harness-owned-path-messages.js";
 import { buildOutsideWorkspaceRefusal } from "./path-boundary-roots.js";
-import { buildCreateTargetExistsRefusal } from "../orchestrator/create-on-existing-policy.js";
+import { buildCreateTargetExistsRefusal } from "../turn/create-on-existing-policy.js";
 import { buildTabularReadRefusal } from "../orchestrator/tabular-bulk-read.js";
 import { refusalFromMode, renderSteerNote } from "./recovery/recovery-mode.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";

@@ -2,7 +2,7 @@ import { truncate } from "../../../utils/text-utils.js";
 import { type RunControlHost } from "../run-controls.js";
 import { stopWithAnswer } from "./complete-turn.js";
 import type { CompletionGateHost } from "./finalize-turn-qa-gate.js";
-import { attributeFailure, type CheckRerun } from "./done-check-baseline.js";
+import { attributeFailure, type CheckRerun } from "../../turn/done-check-baseline.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 
 export const MAX_FAILURE_OUTPUT_CHARS = 2_400;

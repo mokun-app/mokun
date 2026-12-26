@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { createDryRunMiddleware } from "../agent-runs/dry-run.js";
-import { executeToolWithMiddleware } from "../orchestrator/tool-executor.js";
+import { executeToolWithMiddleware } from "../turn/tool-executor.js";
 import { ToolRegistry } from "../tool-registry.js";
 import { executeSubAgentToolCall } from "./sub-agent-tool-call-runner.js";
 import type { SubAgentConfig, SubAgentState, ToolDescriptor } from "./types.js";

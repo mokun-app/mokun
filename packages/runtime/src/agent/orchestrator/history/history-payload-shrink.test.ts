@@ -4,7 +4,7 @@ import type { MessageContent, ProviderMessage } from "../../../provider/openai-p
 import { AgentEventEmitter } from "../../events.js";
 import { wrapSkillBody } from "../../../skills/skill-history.js";
 import { HistoryManager } from "./history-manager.js";
-import type { ContextRemovalEvent } from "./history-manager-types.js";
+import type { ContextRemovalEvent } from "../../turn/history-manager-types.js";
 
 function makeHistory(): { history: HistoryManager; removals: ContextRemovalEvent[] } {
   const history = new HistoryManager(

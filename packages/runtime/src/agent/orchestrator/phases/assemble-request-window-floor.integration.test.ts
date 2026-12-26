@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AgentOrchestrator } from "../../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator.js";
 import { ContextWindowTooSmallError } from "../../../provider/openai-error-mapping.js";
 import type { ProviderGateway } from "../../../models/provider-types.js";
 import { contentChunk, finishChunk } from "../../loop-scenarios/scripted-gateway.js";

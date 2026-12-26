@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { resolveSlashCommand } from "../../skills/slash-handler.js";
 import type { Skill } from "../../skills/types.js";
-import { resolveComposerSendDisposition } from "./composer-queue.js";
+import { resolveComposerSendDisposition } from "../composer-queue.js";
 import {
   prepareSkillHooksWhileGenerating,
   resolveTypedSkillCommand

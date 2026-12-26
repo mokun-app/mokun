@@ -10,7 +10,7 @@ import { HELD_BY_SANDBOX_REASON } from "../provenance/shell-high-risk-action.js"
 import { type HighRiskAssessment } from "../provenance/high-risk-action-guard.js";
 import { provenanceEmbeddingProvider } from "../provenance/provenance-embedding-provider.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { resolveToolRiskMapForWriteReview } from "./tool-risk-map.js";
+import { resolveToolRiskMapForWriteReview } from "../turn/tool-risk-map.js";
 import type { AgentOrchestratorConfig } from "./types.js";
 import type { RunHandleHost } from "./host-run-state.js";
 import type { SubmitInputHost } from "./host-submit-input-state.js";

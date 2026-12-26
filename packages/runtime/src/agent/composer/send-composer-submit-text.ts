@@ -10,11 +10,7 @@ import {
   splitCommandFile,
   type CommandFile
 } from "../command-files.js";
-import type { ImageAttachment } from "../../image/types.js";
-import type { ReadmitFailure } from "../../attachments/attachment-types.js";
 import type { AgentState } from "../store/agent-store.js";
-import type { SessionMessageOrigin } from "../../contracts/store-message.js";
-import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 import {
   composerCommandFromInput,
   parseComposerInput,
@@ -24,11 +20,7 @@ import {
   stripComposerCommand,
   type ComposerCommandHint
 } from "../commands.js";
-import {
-  buildResumePrompt,
-  attachmentOnlyText,
-  type DocumentAttachmentContext
-} from "./composer-resume.js";
+import { buildResumePrompt, attachmentOnlyText } from "./composer-resume.js";
 import { resolveTypedSkillCommand } from "./send-composer-skill-command.js";
 import { awaitSubmitReadiness } from "../submit-readiness.js";
 import type { SendComposerHost } from "./send-composer-host.js";
@@ -36,25 +28,9 @@ import {
   settleRenderedCommand,
   isWorkspaceCommand,
   type RenderedPromptCommand
-} from "../prompt-command-origin.js";
+} from "./prompt-command-origin.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
-
-export interface SendComposerOptions {
-  isResume?: boolean;
-  imageAttachments?: ImageAttachment[];
-  documentAttachments?: DocumentAttachmentContext[];
-  commandHint?: ComposerCommandHint;
-  /** MCP server ids enabled for this message (overrides settings). */
-  chatMcpServers?: string[];
-  /** Language-free /goal pin (composer chip / IPC). */
-  goal?: boolean;
-  /** Attachments that could not be (re)admitted — surfaced to the model, never dropped. */
-  attachmentFailures?: ReadmitFailure[];
-  /** Another conversation sent this message (`agent/session/session-messages.ts`). */
-  fromSession?: SessionMessageOrigin;
-  /** Outside content the starter declares (an agent run's folder files / external text): noted untrusted. */
-  untrustedInput?: SubmitUntrustedInput;
-}
+import type { SendComposerOptions } from "../send-composer-options.js";
 
 /** The submit text with a `/goal` pin taken off it. */
 export function pinGoal(
@@ -209,3 +185,5 @@ async function renderPromptCommand(
     return null;
   }
 }
+
+export type { SendComposerOptions };

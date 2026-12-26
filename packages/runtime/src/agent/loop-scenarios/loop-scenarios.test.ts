@@ -8,7 +8,7 @@ import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { AgentOrchestrator } from "../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import { createLoopRecorder, ScriptedGateway, type ScriptedTurn } from "./scripted-gateway.js";
 import {
   wrapGatewayWithStreamRecording,

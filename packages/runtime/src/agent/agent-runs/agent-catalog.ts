@@ -11,7 +11,7 @@ import {
   type AgentTrustStatus,
   type AgentTrustSubject
 } from "./agent-trust.js";
-import { effectiveNotifyMode, type NotifyMode } from "./quiet-run.js";
+import { effectiveNotifyMode, type NotifyMode } from "../sub-agent/quiet-run.js";
 import { grantLabels } from "./grant-label.js";
 import { grantSuggestions } from "./grant-suggestions.js";
 import { hostTimeZone } from "./host-time-zone.js";
@@ -20,7 +20,7 @@ import {
   type AgentCatalog,
   type AgentCatalogEntry
 } from "../sub-agent/agent-definitions.js";
-import { nextOccurrence, scheduleTriggerKey } from "./schedule.js";
+import { nextOccurrence, scheduleTriggerKey } from "../sub-agent/schedule.js";
 import { scriptCoveredByGrants } from "./script-grant.js";
 import { scriptFilesHash, skillContentHash } from "./agent-trust-content.js";
 import { withTriggerSummary } from "./trigger-summary.js";

@@ -1,6 +1,6 @@
 /**
  * `search_mcp_tools` / `call_mcp_tool` / `run_mcp_script` dispatch. The host (AgentController,
- * `agent/mcp-capability-tools.ts`) owns the live MCP state; this module only
+ * `agent/composer/mcp-capability-tools.ts`) owns the live MCP state; this module only
  * routes the call.
  *
  * `call_mcp_tool` reaches this handler only when the orchestrator did NOT

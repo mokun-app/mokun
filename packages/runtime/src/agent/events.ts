@@ -8,8 +8,8 @@
 
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import type { ToolOutcomePresentation } from "./airlock/types.js";
-import type { TurnPhase } from "./orchestrator/turn-state-machine.js";
-import type { TaskBudgetSnapshot } from "./orchestrator/task-budget.js";
+import type { TurnPhase } from "./turn/turn-phase.js";
+import type { TaskBudgetSnapshot } from "../contracts/task-budget.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { HarnessStopCode } from "../display-catalog/harness-stop.js";
 import type { HarnessTextBlock, TransportRetryDiscard } from "../contracts/agent-state.js";
@@ -234,7 +234,7 @@ export interface StreamTelemetryAgentEvent extends AgentEvent {
   /** What the request just assembled is made of; sent with its estimated `promptTokens`. */
   contextBreakdown?: import("./context-breakdown.js").ContextBreakdown;
   /** Honest provider usage for the turn that just ended (no guessed USD). */
-  usageTurn?: import("./orchestrator/usage-ledger.js").ProviderUsageReport & {
+  usageTurn?: import("./turn/usage-ledger.js").ProviderUsageReport & {
     submitId?: string;
     /** Set when a sub-agent made the request — booked under its own id. */
     agentId?: string;

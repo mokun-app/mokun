@@ -13,8 +13,8 @@ import {
 } from "./due-policy.js";
 import { hostTimeZone, noteHostTimeZone, onHostTimeZoneChange } from "./host-time-zone.js";
 import { problemsAreTransient } from "./preflight.js";
-import { missedOccurrence, slotIsFresh, type ScheduleTrigger } from "./schedule.js";
-import { offsetAt, validTimeZone } from "./schedule-clock.js";
+import { missedOccurrence, slotIsFresh, type ScheduleTrigger } from "../sub-agent/schedule.js";
+import { offsetAt, validTimeZone } from "../sub-agent/schedule-clock.js";
 
 const d = (iso: string) => new Date(iso);
 

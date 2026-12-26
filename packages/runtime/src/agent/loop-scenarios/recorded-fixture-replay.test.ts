@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { AgentOrchestrator } from "../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import { ScriptedGateway, type ScriptedRequest } from "./scripted-gateway.js";
 import { fixtureTurnsToScript, loadRecordedFixture } from "./recorded-fixtures.js";
 import { makeTempDir } from "@mokun/core/test-support";

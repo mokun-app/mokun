@@ -9,7 +9,7 @@ import {
   detectPrecisionEditFailure,
   recordPrecisionEditFailure
 } from "./edit-recovery-policy.js";
-import { parseWriteToolPaths } from "./tool-call/tool-call-parsing.js";
+import { parseWriteToolPaths } from "../turn/tool-call-parsing.js";
 import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { formatToolDiagnosticEnvelope } from "../../tools/tool-result/tool-diagnostic-envelope.js";

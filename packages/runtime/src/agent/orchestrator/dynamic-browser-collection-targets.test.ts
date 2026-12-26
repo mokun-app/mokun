@@ -13,7 +13,7 @@ import { makeWorkspaceGrant } from "../../tools/sandbox-roots.js";
 import { toRegisteredTool, ToolRegistry } from "../tool-registry.js";
 import { AgentEventEmitter } from "../events.js";
 import { runDynamicBrowserCollection } from "./dynamic-browser-collection.js";
-import { executeToolCalls } from "./tool-executor.js";
+import { executeToolCalls } from "../turn/tool-executor.js";
 
 const THIN_PAGE = { content: "# Feed\n\nnothing", status: 200, url: "https://feed.example.test/" };
 

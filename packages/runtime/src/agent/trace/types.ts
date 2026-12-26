@@ -50,7 +50,7 @@ export interface ReplayPrefixStabilityEventV1 {
   turn: number;
   reusePercent: number;
   commonPrefixBytes: number;
-  turnClass: import("../orchestrator/prefix-reuse.js").PrefixTurnClass;
+  turnClass: import("../turn/turn-phase.js").PrefixTurnClass;
 }
 
 /**
@@ -127,7 +127,7 @@ export interface ReplayProviderEventV1 {
    */
   firstOutputMs?: number;
   /** Host-reported usage (+ list-price estimate for hosted endpoints). */
-  usage?: import("../orchestrator/usage-ledger.js").ProviderUsageReport;
+  usage?: import("../turn/usage-ledger.js").ProviderUsageReport;
 }
 
 export interface ReplayPolicyEventV1 {
@@ -183,8 +183,8 @@ export interface ReplayStateTransitionEventV1 {
   recordedAt: string;
   submitId?: string;
   agentId: string;
-  from: import("../orchestrator/turn-state-machine.js").TurnPhase;
-  to: import("../orchestrator/turn-state-machine.js").TurnPhase;
+  from: import("../turn/turn-phase.js").TurnPhase;
+  to: import("../turn/turn-phase.js").TurnPhase;
   reason?: string;
   artifactId?: string;
   valid: boolean;
@@ -195,7 +195,7 @@ export interface ReplayRecoveryEventV1 {
   sequence: number;
   recordedAt: string;
   submitId?: string;
-  event: import("../orchestrator/recovery/recovery-engine.js").RecoveryEvent;
+  event: import("../turn/recovery-event.js").RecoveryEvent;
 }
 
 export interface ReplayRunControlEventV1 {

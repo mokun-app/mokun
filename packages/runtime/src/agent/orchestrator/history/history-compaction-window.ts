@@ -15,15 +15,15 @@ import {
   resolvePostCompactionKeepTokenBudget,
   shrinkKeepRecentTurnsForTokenBudget,
   COMPACTION_KEEP_TOOL_SLIM
-} from "../prompt-compaction-policy.js";
+} from "../../turn/prompt-compaction-policy.js";
 import {
   findDroppedActiveBriefIndex,
   reseatDroppedSkillBodies,
   findRecentSemanticStart,
   windowFrom
-} from "./history-aging-policy.js";
-import { estimateMessageTokens } from "../provider-payload-policy.js";
-import { slimTailToolResults } from "../tool-result-slim.js";
+} from "../../turn/history-aging-policy.js";
+import { estimateMessageTokens } from "../../turn/provider-payload-policy.js";
+import { slimTailToolResults } from "../../turn/tool-result-slim.js";
 import {
   retainRecentMessagesForPayload,
   type PayloadShrinkMutableState
@@ -34,7 +34,7 @@ import {
   type ContextRemovalKind,
   type HistoryCompactionOptions,
   type HistoryCompactionResult
-} from "./history-manager-types.js";
+} from "../../turn/history-manager-types.js";
 
 export interface HistoryCompactionHost extends PayloadShrinkMutableState {
   semanticTurnClock: number;

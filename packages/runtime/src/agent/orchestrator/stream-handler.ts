@@ -10,7 +10,7 @@ import {
   evaluateStreamWritePaths,
   type StreamWritePathPolicyContext,
   type StreamWritePathVerdict
-} from "./stream-write-path-policy.js";
+} from "../turn/stream-write-path-policy.js";
 
 export type { StreamRepetitionCut };
 

@@ -62,8 +62,8 @@ import {
 } from "../../policy/recovery/recovery-mode-builders.js";
 import { NEXT_ACTION_IMPERATIVES } from "../../policy/recovery/recovery-mode.js";
 import { isRecoveryMoveMade, type ExecutedMove } from "./recovery-mode-exit.js";
-import { buildStreamWritePathRecoveryMode } from "../stream-write-path-policy.js";
-import { buildWriteCompletionRecoveryMode } from "../write-completion-recovery.js";
+import { buildStreamWritePathRecoveryMode } from "../../turn/stream-write-path-policy.js";
+import { buildWriteCompletionRecoveryMode } from "../../turn/write-completion-recovery.js";
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 

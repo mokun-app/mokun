@@ -8,7 +8,7 @@
 import { filterRegularToolCalls, type ToolGuardSink } from "../tool-call/tool-call-pre-guards.js";
 import { classifyReplayTool } from "../../trace/tool-mode.js";
 import { hashReplayValue } from "../../trace/trace-recorder.js";
-import { executeToolCalls } from "../tool-executor.js";
+import { executeToolCalls } from "../../turn/tool-executor.js";
 import type { ToolOutcomePresentation } from "../../airlock/types.js";
 import type { AirlockInputReport } from "../../airlock/types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
@@ -26,10 +26,8 @@ import { overlayAdmittedTools, type AdmittedTool } from "../capability-call-admi
 import { bindNestedToolCalls } from "../../nested-tool-calls.js";
 import { runWithNestedToolCalls } from "../../../utils/tool-call-context.js";
 import { isOsShellSandboxClosed } from "../../../sandbox/index.js";
-import {
-  adoptTextToolTransportOnArgumentOrderEvidence,
-  toolTransportEnforcesDeclaredOrder
-} from "./stream-turn-gates-recovery.js";
+import { adoptTextToolTransportOnArgumentOrderEvidence } from "./stream-turn-gates-recovery.js";
+import { toolTransportEnforcesDeclaredOrder } from "../../turn/tool-transport-order.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import {
   type BatchTables,

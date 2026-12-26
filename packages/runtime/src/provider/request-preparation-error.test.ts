@@ -1,7 +1,7 @@
 import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
-import { AgentOrchestrator } from "../agent/orchestrator.js";
+import { AgentOrchestrator } from "../agent/orchestrator/orchestrator.js";
 import { resolveGenerationResumePolicy } from "../agent/generation-resume-policy.js";
 import { renderBasePhrase } from "../display-catalog/render-phrase.js";
 import { DISPLAY_LOCALES } from "../utils/display-locale.js";

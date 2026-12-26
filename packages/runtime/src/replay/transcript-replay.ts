@@ -14,7 +14,7 @@ import type {
   ProviderModel
 } from "../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../models/provider-types.js";
-import { AgentOrchestrator } from "../agent/orchestrator.js";
+import { AgentOrchestrator } from "../agent/orchestrator/orchestrator.js";
 import type { AgentOrchestratorConfig } from "../agent/orchestrator/types.js";
 import type { ModelRole } from "../models/types.js";
 

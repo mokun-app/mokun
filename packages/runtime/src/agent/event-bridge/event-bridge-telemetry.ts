@@ -12,7 +12,7 @@ import {
   servingAdvisoryNoticePhrase,
   type ServingSnapshot
 } from "../../diagnostics/serving-advisor.js";
-import { UsageLedger } from "../orchestrator/usage-ledger.js";
+import { UsageLedger } from "../turn/usage-ledger.js";
 
 /** Serving facts the composition root supplies for advisory evaluation. */
 export type ServingContextInputs = Pick<

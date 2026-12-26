@@ -1,7 +1,7 @@
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
-import type { RecoveryModeState } from "../../policy/recovery/recovery-mode.js";
 import type { RunGoal } from "../../policy/run-goal-policy.js";
 import type { ProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
+import type { RunControlState, AdvisoryRunControl } from "../../turn/run-control-state.js";
 
 /** Facts a control may consult to decide it is resolved. Deliberately narrow —
  *  widen only with a named reason. */
@@ -48,32 +48,4 @@ export interface RunControlEntry {
   isResolved?: (ctx: ControlResolutionContext) => boolean;
 }
 
-export type RunControlState =
-  | {
-      kind: "recovery-mode";
-      mode: RecoveryModeState;
-      /**
-       * Observation that justifies the recovery (router diagnosis, read count,
-       * failing check). Rendered after the contract as evidence — never as a
-       * second imperative.
-       */
-      evidence?: string;
-    }
-  | {
-      kind: "advisory";
-      summary: string;
-      requiredNextAction?: string;
-      allowedToolFamilies?: string[];
-      forbiddenPatterns?: string[];
-      exitCondition?: string;
-      evidenceScope?: string;
-      family?: import("../control-arbitration.js").ControlSignalKind;
-    }
-  | {
-      kind: "text";
-      summary: string;
-      family?: import("../control-arbitration.js").ControlSignalKind;
-    };
-
-/** The advisory variant of a run-control state: a steer that arms no recovery contract. */
-export type AdvisoryRunControl = Extract<RunControlState, { kind: "advisory" }>;
+export type { RunControlState, AdvisoryRunControl };

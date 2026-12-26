@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { AgentState, PendingUserInputStep } from "../contracts/agent-state.js";
-import { buildMcpConnectQuestion } from "../agent/mcp-capability-tools.js";
+import { buildMcpConnectQuestion } from "../agent/composer/mcp-capability-tools.js";
 import { phrasedQuestion } from "../display-catalog/user-input-phrases.js";
 import type { McpConnectorCatalogEntry } from "../mcp/connector-catalog.js";
 import { elicitationToUserInputSteps } from "../mcp/mcp-elicitation.js";

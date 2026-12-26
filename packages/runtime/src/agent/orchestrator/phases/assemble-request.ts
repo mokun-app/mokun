@@ -15,7 +15,7 @@ import {
   type ModelRuntimeProfile
 } from "../../../models/model-runtime-profile.js";
 import type { ModelRole } from "../../../models/types.js";
-import { lastUserMessageText } from "../tool-call/tool-call-parsing.js";
+import { lastUserMessageText } from "../../turn/tool-call-parsing.js";
 import {
   assembleRequestToolSurface,
   type AssembleToolSurfaceResult
@@ -40,7 +40,7 @@ import { type TraceHost } from "./assemble-request-trace.js";
 import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { COMPACTION_SURFACE_PRUNE_REASON } from "../../prepare-tools-shared.js";
 import { maybeApplyHighRungAutoLocate } from "../discovery-auto-locate.js";
-import { resolveSessionContextTail } from "../../session/session-manifest.js";
+import { resolveSessionContextTail } from "../session-manifest.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import { deliverQueuedShellSettleNotices } from "../../../tools/definitions/handlers/shell/shell-task-settle-notify.js";

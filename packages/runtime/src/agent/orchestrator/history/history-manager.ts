@@ -16,7 +16,7 @@ import { CompactionWatermark } from "../../compaction-watermark.js";
 import {
   noteSuccessfulPromptTokens,
   resolveCompactionPressureTokens
-} from "../prompt-compaction-policy.js";
+} from "../../turn/prompt-compaction-policy.js";
 import { prepareControlInjection } from "../../../utils/control-injection.js";
 import type { HistoryNoticeOrigin } from "../../context-breakdown.js";
 import { notifyHistoryContextRemoved } from "./history-context-removal.js";
@@ -54,7 +54,7 @@ export type {
   ContextRemovalEvent,
   ContextRemovalKind,
   HistoryCompactionResult
-} from "./history-manager-types.js";
+} from "../../turn/history-manager-types.js";
 
 import type {
   CompactionProvenance,
@@ -62,7 +62,7 @@ import type {
   ContextRemovalKind,
   HistoryCompactionOptions,
   HistoryCompactionResult
-} from "./history-manager-types.js";
+} from "../../turn/history-manager-types.js";
 
 export class HistoryManager {
   /**

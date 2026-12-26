@@ -8,7 +8,7 @@
 import { createHash } from "node:crypto";
 import type { SQLInputValue } from "node:sqlite";
 
-import { isNothingNewAnswer } from "./quiet-run.js";
+import { isNothingNewAnswer } from "../sub-agent/quiet-run.js";
 import { isTerminalStatus, type AgentRunStartKind } from "./run-policy.js";
 import { permissionRuleIdentity } from "../../permissions/permission-rules.js";
 import type { AgentDiagnosticWire } from "./agents-wire.js";

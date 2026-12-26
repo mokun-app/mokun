@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { APPROVAL_MODES, type ApprovalMode } from "../../permissions/approval-mode.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
-import { DEFAULT_TOOL_RISK_MAP } from "../orchestrator/tool-risk-map.js";
+import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-risk-map.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { createPermissionMiddleware, type PermissionController } from "./permission-middleware.js";
 import type { McpToolFacts } from "../../mcp/mcp-tool-ownership.js";

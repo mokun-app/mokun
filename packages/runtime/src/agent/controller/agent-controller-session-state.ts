@@ -7,14 +7,14 @@
  */
 import type { AgentStore } from "../store/agent-store.js";
 import type { AgentControllerDeps } from "./agent-controller-deps.js";
-import type { AgentOrchestrator } from "../orchestrator.js";
+import type { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import type { AgentEventBridge } from "../event-bridge/agent-event-bridge.js";
 import type { SendComposerHost } from "../composer/send-composer-host.js";
-import type { McpTaskToolsHost } from "../mcp-task-tools.js";
+import type { McpTaskToolsHost } from "./mcp-task-tools.js";
 import type { ControllerToolSurface } from "./agent-controller-tool-surface.js";
 import { kvSlotLeaseFor, type KvSlotTicket } from "../kv-slot-session-guard.js";
 import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
-import { hasSteeredComposerItems } from "../composer/composer-queue.js";
+import { hasSteeredComposerItems } from "../composer-queue.js";
 import {
   AmbientInputStore,
   createContextEpochController,

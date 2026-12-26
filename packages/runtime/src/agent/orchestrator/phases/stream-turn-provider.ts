@@ -4,7 +4,7 @@
  */
 
 import { buildProviderReasoningExtensions } from "../../../models/open-model-family-policy.js";
-import { STRUCTURED_TOOL_ENVELOPE_RESPONSE_FORMAT } from "../structured-tool-mode.js";
+import { STRUCTURED_TOOL_ENVELOPE_RESPONSE_FORMAT } from "../../turn/structured-tool-mode.js";
 import type { StreamTurnOutcome, OrchestratorHost, TurnContext } from "./types.js";
 import { completeStoppedStream } from "./abort-summary.js";
 import {

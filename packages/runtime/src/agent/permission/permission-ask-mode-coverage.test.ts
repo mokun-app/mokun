@@ -4,8 +4,8 @@ import { approvalModeRequiresAsk, type ApprovalMode } from "../../permissions/ap
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
-import { DEFAULT_TOOL_RISK_MAP } from "../orchestrator/tool-risk-map.js";
-import { executeToolCallsWithScheduler } from "../orchestrator/tool-executor.js";
+import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-risk-map.js";
+import { executeToolCallsWithScheduler } from "../turn/tool-executor.js";
 import { runWithToolBatch } from "./permission-batch-ask.js";
 import { createPermissionMiddleware, type PermissionController } from "./permission-middleware.js";
 

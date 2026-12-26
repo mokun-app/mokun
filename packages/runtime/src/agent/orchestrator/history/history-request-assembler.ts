@@ -10,7 +10,7 @@ import { demoteReasoningInMessages } from "../../dialect/demoted-thinking.js";
 import {
   resolveOptimizationCheckpoint,
   type HistoryOptimizationCheckpoint
-} from "./history-aging-policy.js";
+} from "../../turn/history-aging-policy.js";
 import {
   injectPendingAttachments,
   resolveAttachmentTargetIndex
@@ -33,7 +33,7 @@ import type { PrefixDivergence } from "../prefix-stability-log.js";
 import {
   HISTORY_OPTIMIZATION_EPOCH_TURNS,
   type ContextRemovalKind
-} from "./history-manager-types.js";
+} from "../../turn/history-manager-types.js";
 
 export interface RequestAssemblyCache {
   cachedRequestMessages: ProviderMessage[] | undefined;

@@ -1,5 +1,5 @@
 import type { AnyAgentEvent, EventSubscription } from "../events.js";
-import type { AgentOrchestrator } from "../orchestrator.js";
+import type { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import type { WorkspaceGrant } from "../../tools/sandbox-roots.js";
 import { projectToolCallTransitions } from "../tool-call-record.js";
 import type { AgentStore } from "../store/agent-store.js";

@@ -5,7 +5,7 @@ import {
 } from "../../greenfield-task-detection.js";
 import type { ModelReliabilityTier } from "../../../models/model-runtime-profile.js";
 import { requiresHighRungDiscovery } from "../discovery-craft-policy.js";
-import { createBaselineMemo } from "../phases/done-check-baseline.js";
+import { createBaselineMemo } from "../../turn/done-check-baseline.js";
 import {
   buildQualitySessionDelta,
   type QualitySessionDelta

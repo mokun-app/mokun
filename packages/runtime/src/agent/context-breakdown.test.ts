@@ -6,8 +6,8 @@ import type {
 import { buildContextBreakdown, scaleContextBreakdown } from "./context-breakdown.js";
 import { buildSystemPrompt } from "./prompts/system-prompts.js";
 import { wrapSkillBody } from "../skills/skill-history.js";
-import { CONTEXT_BRIDGE_HEADER } from "./orchestrator/history/history-manager-types.js";
-import { estimatePromptTokens } from "./orchestrator/provider-payload-policy.js";
+import { CONTEXT_BRIDGE_HEADER } from "./turn/history-manager-types.js";
+import { estimatePromptTokens } from "./turn/provider-payload-policy.js";
 import { prepareControlInjection } from "../utils/control-injection.js";
 
 function tool(name: string, description: string): ProviderToolDefinition {

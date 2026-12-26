@@ -39,7 +39,7 @@ import type {
   SessionMessageOrigin,
   StoreMessage
 } from "../../contracts/store-message.js";
-import type { ComposerQueueItem } from "../composer/composer-queue.js";
+import type { ComposerQueueItem } from "../composer-queue.js";
 import {
   deliverHarnessNotice,
   deliverSessionMessage,
@@ -56,7 +56,7 @@ import {
   sessionTitleIsDerived
 } from "../../sessions/session-title.js";
 import type { SessionMeta } from "../../sessions/session-list-store.js";
-import type { SendComposerOptions } from "../composer/send-composer.js";
+import type { SendComposerOptions } from "../send-composer-options.js";
 import { truncate } from "../../utils/text-utils.js";
 import { asRecord } from "../../utils/unknown-record.js";
 import { UNTITLED_SESSION } from "../presentation/session-message-result.js";

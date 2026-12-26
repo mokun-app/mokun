@@ -6,7 +6,7 @@
 
 import { bookSubAgentWrites, processSubAgentSpawnTurn } from "../sub-agent-spawn-turn.js";
 import { recordVerificationEvidence } from "../../evidence/verification-evidence.js";
-import { buildSubAgentParentBrief } from "../../sub-agent/sub-agent-parent-context.js";
+import { buildSubAgentParentBrief } from "../sub-agent-parent-context.js";
 import { sessionThinkingOf } from "../../side-call/warm-side-call.js";
 import { noteUntrustedProse } from "../../provenance/semantic-provenance.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";

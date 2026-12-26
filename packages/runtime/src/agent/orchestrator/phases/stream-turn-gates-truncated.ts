@@ -26,22 +26,22 @@ import {
   isWriteCompletionCall,
   MAX_TRUNCATED_WRITE_RETRIES,
   writeCompletionToolName
-} from "../write-completion-policy.js";
-import { buildCutToolCallRecovery } from "../cut-tool-call-recovery.js";
+} from "../../turn/write-completion-policy.js";
+import { buildCutToolCallRecovery } from "../../turn/cut-tool-call-recovery.js";
 import {
   buildWriteCompletionRecoveryMode,
   writeCompletionDiscardReason
-} from "../write-completion-recovery.js";
+} from "../../turn/write-completion-recovery.js";
 import {
   extractWritePathLenient,
   resolveTruncatedWriteGate,
   writePathExistsOnDisk
-} from "../truncated-write-gate.js";
+} from "../../turn/truncated-write-gate.js";
 import { renderHarnessNote } from "../../../display-catalog/harness-stop.js";
 import { isSubstantialAssistantAnswer } from "../empty-turn-policy.js";
 import { buildCutAnswerRecoveryMode } from "../../policy/recovery/recovery-mode-builders.js";
 import { appendRunOutput, retryAfterRecovery } from "./complete-turn.js";
-import { discardReason } from "../chat-draft-presentation.js";
+import { discardReason } from "../../turn/discard-reason.js";
 import { keepVisibleAnswerAndContinue } from "./finalize-turn-discard.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";

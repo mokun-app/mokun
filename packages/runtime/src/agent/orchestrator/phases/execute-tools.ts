@@ -35,7 +35,7 @@ import {
   type ToolGuardAndExecuteResult
 } from "./execute-tools-guard-and-run.js";
 import { admitCapabilityCalls, type AdmittedTool } from "../capability-call-admission.js";
-import { isToolInSnapshot } from "../tool-snapshot.js";
+import { isToolInSnapshot } from "../../turn/tool-snapshot.js";
 import {
   settleAbortedBatch,
   type PostToolBatchOutcome,

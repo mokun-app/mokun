@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { chatSessionRoot } from "../../workspace/chat-session-layout.js";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
-import type { ControllerWarmSideCallOutcome } from "../../agent/warm-side-call-host.js";
+import type { ControllerWarmSideCallOutcome } from "../../agent/controller/warm-side-call-host.js";
 import { createIpcActionProcessors } from "../action-router.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 

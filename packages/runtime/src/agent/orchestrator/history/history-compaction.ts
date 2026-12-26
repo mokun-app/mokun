@@ -27,14 +27,14 @@ import {
 import {
   resolveContextBridgePolishMode,
   shouldAllowMidEpochStructuralCompaction
-} from "../prompt-compaction-policy.js";
-import { estimateMessageTokens } from "../provider-payload-policy.js";
+} from "../../turn/prompt-compaction-policy.js";
+import { estimateMessageTokens } from "../../turn/provider-payload-policy.js";
 import {
   isContextBridgeMessage,
   MODEL_BRIDGE_EPOCH_TURNS,
   type HistoryCompactionOptions,
   type HistoryCompactionResult
-} from "./history-manager-types.js";
+} from "../../turn/history-manager-types.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 import {
   type CompactionWindow,

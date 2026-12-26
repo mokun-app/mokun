@@ -15,7 +15,7 @@ import type { ToolSurfaceStateHost } from "./host-tool-surface-state.js";
 import type { TurnPhase } from "./turn-state-machine.js";
 import type { TurnStateMachine } from "./turn-state-machine.js";
 import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
-import { buildTodoTailReminder } from "./todo-tail-reminder.js";
+import { buildTodoTailReminder } from "../turn/todo-tail-reminder.js";
 import type { AgentOrchestratorConfig } from "./types.js";
 import type { QualitySessionDelta } from "../../tools/workspace/workspace-quality-scan.js";
 

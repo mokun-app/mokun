@@ -5,7 +5,7 @@
 // `@`, Run now and test runs ignore both.
 // Resuming never catches up: before triggers come back on, every schedule
 // cursor moves to now, so the slots that passed while paused stay skipped.
-import { scheduleTriggerKey } from "./schedule.js";
+import { scheduleTriggerKey } from "../sub-agent/schedule.js";
 import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import type { RunHubHost } from "./agent-run-hub.js";

@@ -17,17 +17,12 @@ import type { ProjectHookRunner } from "../hooks/project-hooks.js";
 import type { ReplayTraceRecorder } from "../trace/trace-recorder.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import type { SessionShellGrants } from "../../permissions/session-shell-grants.js";
+import type { PreRunTreeSource } from "../turn/pre-run-tree-source.js";
 
 /** Status values for an orchestrator. */
 export type OrchestratorStatus = "idle" | "thinking" | "running" | "error" | "closed";
 
 /** Configuration for creating a new agent orchestrator. */
-/** See {@link AgentOrchestratorConfig.preRunTree}; the checkpoint manager implements it. */
-export interface PreRunTreeSource {
-  materializeCurrentRunPreImages(targetRoot: string): { restored: number; skipped: string[] };
-  /** One file's text before this submit's first change to it; null: none kept (design write-scope evidence). */
-  currentRunPreImageText?(filePath: string): string | null;
-}
 
 export interface AgentOrchestratorConfig {
   id?: string;
@@ -249,3 +244,5 @@ export interface SteeredUserInput {
   /** Sent by another conversation (`agent/session/session-messages.ts`), not by the user. */
   fromSession?: boolean;
 }
+
+export type { PreRunTreeSource };

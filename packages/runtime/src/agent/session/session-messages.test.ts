@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AgentStore } from "../store/agent-store.js";
 import type { AgentState } from "../../contracts/agent-state.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
-import type { ComposerQueueItem } from "../composer/composer-queue.js";
+import type { ComposerQueueItem } from "../composer-queue.js";
 import { takeSteeredComposerInputs } from "../composer/composer-queue-steer.js";
 import type { SendComposerOptions } from "../composer/send-composer.js";
 import { noteUntrustedProse } from "../provenance/semantic-provenance.js";

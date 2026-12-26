@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { parsePermissionRule } from "../../permissions/permission-rules.js";
 import { PermissionPolicyEngine } from "../../permissions/policy-engine.js";
-import { DEFAULT_TOOL_RISK_MAP } from "../orchestrator/tool-risk-map.js";
+import { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-risk-map.js";
 import { createPermissionMiddleware } from "./permission-middleware.js";
 
 function engineWith(rules: string[]): PermissionPolicyEngine {

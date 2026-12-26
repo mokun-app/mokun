@@ -11,9 +11,9 @@ import {
   nextOccurrence,
   scheduleTriggerKey,
   type ScheduleTrigger
-} from "./schedule.js";
+} from "../sub-agent/schedule.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { validTimeZone } from "./schedule-clock.js";
+import { validTimeZone } from "../sub-agent/schedule-clock.js";
 import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 
 import type { AgentProject } from "./agent-catalog.js";

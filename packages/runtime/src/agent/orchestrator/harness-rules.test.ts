@@ -19,7 +19,7 @@ import {
   isEffectiveHighRungDiscoveryCall,
   requiresHighRungDiscovery
 } from "./discovery-craft-policy.js";
-import { buildStreamWritePathRecoveryMode } from "./stream-write-path-policy.js";
+import { buildStreamWritePathRecoveryMode } from "../turn/stream-write-path-policy.js";
 import { sanitizeProviderMessageSequence } from "../../provider/history-message-sanitizer.js";
 import { isHarnessStopText } from "../../display-catalog/harness-stop.js";
 import { formatQaGateFailureStop } from "../qa-gate.js";

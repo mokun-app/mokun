@@ -10,7 +10,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { buildMinimalPdf } from "../../document/fixtures/minimal-pdf.js";
 import { jpegWithExif } from "../../document/fixtures/minimal-jpeg.js";
 import { parseToolVisionMarker } from "../../tool-result-vision.js";
-import { isToolError } from "../../../agent/orchestrator/tool-result-report.js";
+import { isToolError } from "../../../agent/turn/tool-result-report.js";
 import {
   runWithHandlerRefusalProbe,
   type HandlerRefusalProbe

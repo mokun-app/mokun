@@ -9,7 +9,7 @@ import {
 } from "./compaction-checkpoint.js";
 import { AgentEventEmitter } from "../agent/events.js";
 import { HistoryManager } from "../agent/orchestrator/history/history-manager.js";
-import { isContextBridgeMessage } from "../agent/orchestrator/history/history-manager-types.js";
+import { isContextBridgeMessage } from "../agent/turn/history-manager-types.js";
 import { restoreSessionMessages } from "./session-restore.js";
 import {
   isModelVisibleStoreMessage,

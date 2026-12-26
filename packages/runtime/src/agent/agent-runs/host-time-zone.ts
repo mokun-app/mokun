@@ -6,7 +6,7 @@
  */
 
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { validTimeZone } from "./schedule-clock.js";
+import { validTimeZone } from "../sub-agent/schedule-clock.js";
 
 export const HOST_TIME_ZONE_HEADER = "x-mokun-time-zone";
 

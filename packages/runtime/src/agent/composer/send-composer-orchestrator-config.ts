@@ -13,7 +13,7 @@ import type {
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
 import type { AgentControllerDeps } from "../controller/agent-controller-deps.js";
-import type { AgentOrchestratorConfig } from "../orchestrator.js";
+import type { AgentOrchestratorConfig } from "../orchestrator/orchestrator.js";
 import { buildSkillWorkspacePolicy } from "../../skills/skill-workspace-policy.js";
 import { resolveLiveProviderContext } from "../../models/serving-class.js";
 import { isThinkingDemotedForSubmit, thinkingConfigForSession } from "../thinking-mode-config.js";
@@ -21,7 +21,7 @@ import type { SendComposerHost } from "./send-composer-host.js";
 import { applyLiveSystemPrompt, type LiveSystemPromptHost } from "./send-composer-live-prompt.js";
 import type { OrchestratorTurnInput } from "./send-composer-turn-input.js";
 import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
-import { admitMcpCapabilityCall } from "../mcp-capability-tools.js";
+import { admitMcpCapabilityCall } from "./mcp-capability-tools.js";
 import { createDryRunMiddleware } from "../agent-runs/dry-run.js";
 import { isDryRunCallApproved } from "../agent-runs/dry-run-mcp.js";
 

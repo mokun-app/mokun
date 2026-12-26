@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_TOOL_RISK_MAP } from "../agent/orchestrator/tool-risk-map.js";
+import { DEFAULT_TOOL_RISK_MAP } from "../agent/turn/tool-risk-map.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import { TOOL_EFFECTS } from "../tools/tool-effects.js";
 import {

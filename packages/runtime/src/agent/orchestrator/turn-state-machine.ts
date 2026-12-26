@@ -1,20 +1,4 @@
-export type TurnPhase =
-  | "idle"
-  | "submit"
-  | "assembling"
-  | "streaming"
-  | "interpreting"
-  | "policy"
-  | "executing"
-  | "recording"
-  | "verifying"
-  | "awaiting_permission"
-  | "awaiting_input"
-  | "completing"
-  | "completed"
-  | "cancelled"
-  | "failed"
-  | "blocked";
+import type { TurnPhase } from "../turn/turn-phase.js";
 
 const TERMINAL = new Set<TurnPhase>(["completed", "cancelled", "failed", "blocked"]);
 /**
@@ -114,3 +98,5 @@ export class TurnStateMachine {
     return TERMINAL.has(this.phase);
   }
 }
+
+export type { TurnPhase };

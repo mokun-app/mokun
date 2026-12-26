@@ -9,30 +9,8 @@ import type { OrchestratorHost } from "./phases/types.js";
 import type { TurnEnding } from "../../contracts/agent-state.js";
 import type { StreamRepetitionCut } from "./stream-handler.js";
 import { truncate, truncateStart } from "../../utils/text-utils.js";
-import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
-import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
-import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { SubmitInputHost } from "./host-submit-input-state.js";
-
-/**
- * Why a visible discard happened. `text` is the base-language sentence (log,
- * event); `copy` is the catalog phrase each client shows in its UI language.
- * A discard that is not silent takes this type, so its wording cannot ship as
- * a bare English string.
- */
-export interface DiscardReason {
-  text: string;
-  copy: DisplayPhrase;
-}
-
-/** The reason for a `discard.*` catalog key; its base text is rendered from the same phrase. */
-export function discardReason(
-  key: Extract<StepProseKey, `discard.${string}`>,
-  args?: Record<string, string>
-): DiscardReason {
-  const copy = phrase(key, args);
-  return { text: renderBasePhrase(copy), copy };
-}
+import { type DiscardReason } from "../turn/discard-reason.js";
 
 /** Trace-only: the repeating text is model output, so it never rides the client event. */
 export interface TurnDiscardAudit extends TurnDiscardEventAudit {

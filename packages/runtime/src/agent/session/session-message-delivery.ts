@@ -16,7 +16,7 @@ import {
   normalizeComposerQueueItem,
   resolveComposerSendDisposition,
   type ComposerQueueItem
-} from "../composer/composer-queue.js";
+} from "../composer-queue.js";
 import type { SessionMessageEndpoint } from "./session-messages.js";
 
 /** `steered`: a running chat reads it at its next step; `noted`: kept in an idle chat; `started`: an idle chat runs with it. */

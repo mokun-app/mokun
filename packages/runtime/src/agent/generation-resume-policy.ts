@@ -6,7 +6,7 @@ import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import {
   looksLikeContentInspectionNotice,
   looksLikeContextOverflowNotice
-} from "./orchestrator/prompt-compaction-policy.js";
+} from "./turn/prompt-compaction-policy.js";
 
 export interface GenerationResumePolicy {
   canResume: boolean;

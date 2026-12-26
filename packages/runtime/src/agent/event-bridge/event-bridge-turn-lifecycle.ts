@@ -3,7 +3,7 @@
  * the two largest turn-boundary cases (assistant commit/finalize, and the
  * Cursor-style failed-tool-rail preservation on mid-stream retries).
  */
-import { discardReason } from "../orchestrator/chat-draft-presentation.js";
+import { discardReason } from "../turn/discard-reason.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { AgentEventBridge } from "./agent-event-bridge.js";
 import { flushPendingStreamingContent } from "./event-bridge-streaming.js";

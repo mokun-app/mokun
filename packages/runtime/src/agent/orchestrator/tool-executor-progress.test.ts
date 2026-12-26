@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ToolRegistry } from "../tool-registry.js";
-import { executeToolCalls } from "./tool-executor.js";
+import { executeToolCalls } from "../turn/tool-executor.js";
 import {
   reportToolProgress,
   type ToolProgressUpdate

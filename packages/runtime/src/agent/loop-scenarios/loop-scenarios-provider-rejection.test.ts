@@ -12,7 +12,7 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 
-import { AgentOrchestrator } from "../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import { ProviderStreamError } from "../../provider/openai-error-mapping.js";
 import { resetWireSupportEvidence } from "../../provider/wire-support-evidence.js";
 import {

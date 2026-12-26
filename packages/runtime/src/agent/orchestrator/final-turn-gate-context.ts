@@ -20,7 +20,10 @@ import {
   buildRecoveryModeMessageResolved,
   buildTextOnlyPlanRecoveryMode
 } from "../policy/recovery/recovery-mode.js";
-import { classifyChatTurnUserIntent, type ChatTurnUserIntent } from "./answer-commit-policy.js";
+import {
+  classifyChatTurnUserIntent,
+  type ChatTurnUserIntent
+} from "../turn/answer-commit-policy.js";
 
 /**
  * Leaked tool-call markup in the model's OWN words. Fenced code, blockquotes,

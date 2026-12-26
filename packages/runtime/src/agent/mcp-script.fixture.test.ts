@@ -12,8 +12,8 @@ import { McpToolBridge } from "../mcp/mcp-tool-bridge.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import type { McpCapabilityTool } from "../tools/mcp-capability-search.js";
 import { runWithNestedToolCalls } from "../utils/tool-call-context.js";
-import type { McpCapabilityStateHost } from "./mcp-capability-tools.js";
-import { runMcpScriptForTask } from "./mcp-script-tool.js";
+import type { McpCapabilityStateHost } from "./composer/mcp-capability-tools.js";
+import { runMcpScriptForTask } from "./controller/mcp-script-tool.js";
 import { bindNestedToolCalls } from "./nested-tool-calls.js";
 
 const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../mcp/fixtures");

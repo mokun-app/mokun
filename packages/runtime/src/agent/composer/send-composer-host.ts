@@ -10,7 +10,7 @@
 
 import type { AgentStore } from "../store/agent-store.js";
 import type { AgentControllerDeps } from "../controller/agent-controller.js";
-import type { AgentOrchestrator } from "../orchestrator.js";
+import type { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import type { AgentEventBridge } from "../event-bridge/agent-event-bridge.js";
 import type { McpServerHold } from "../../tools/mcp-server-hold.js";
 import type { ToolDescriptor } from "../sub-agent.js";

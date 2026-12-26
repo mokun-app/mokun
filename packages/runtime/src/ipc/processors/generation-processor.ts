@@ -1,7 +1,7 @@
 import { APPROVAL_MODES, parseApprovalMode } from "../../permissions/approval-mode.js";
 import { setSessionApprovalMode } from "../../agent/session/session-approval-mode.js";
 import { resolvePlanApprovalAction } from "./plan-approval-processor.js";
-import { normalizeComposerQueueItem } from "../../agent/composer/composer-queue.js";
+import { normalizeComposerQueueItem } from "../../agent/composer-queue.js";
 import { resolveGenerationResumePolicy } from "../../agent/generation-resume-policy.js";
 import type { ComposerCommandHint } from "../../agent/commands.js";
 import type { StoreMessage } from "../../contracts/store-message.js";

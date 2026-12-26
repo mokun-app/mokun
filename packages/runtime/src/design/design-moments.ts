@@ -4,7 +4,7 @@
  * runtime's own moments and the ones only a client can see (a paint), one
  * event (`design_moment` on the session's `ReplayTraceRecorder`), one report
  * (`replay/design-moment-report.ts`). Every row is split by serving class by
- * the recorder (`agent/design-moment-recorder.ts`), never by model name.
+ * the recorder (`agent/controller/design-moment-recorder.ts`), never by model name.
  */
 
 import type { ReplayDesignMomentEventV1 } from "./design-moment-event.js";

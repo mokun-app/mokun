@@ -193,7 +193,7 @@ export {
   type ServingAdvisory,
   type ServingSnapshot
 } from "./diagnostics/serving-advisor.js";
-export { getLearnedProviderContextLimit } from "./agent/orchestrator/prompt-compaction-policy.js";
+export { getLearnedProviderContextLimit } from "./agent/turn/prompt-compaction-policy.js";
 export { ContextWindowCache } from "./models/context-window-cache.js";
 export {
   DEFAULT_MAX_CONTEXT_TOKENS,
@@ -363,14 +363,14 @@ export {
   NOTHING_NEW_TOKEN,
   QUIET_RUN_INSTRUCTION,
   type NotifyMode
-} from "./agent/agent-runs/quiet-run.js";
+} from "./agent/sub-agent/quiet-run.js";
 export { workflowRunInstruction } from "./agent/agent-runs/workflow-step.js";
 export {
   missedOccurrence,
   nextOccurrence,
   scheduleTriggerKey,
   slotIsFresh
-} from "./agent/agent-runs/schedule.js";
+} from "./agent/sub-agent/schedule.js";
 export {
   dueStep,
   expiredSlotReason,
@@ -381,7 +381,7 @@ export {
   type LookedSignature,
   type StartAnswer
 } from "./agent/agent-runs/due-policy.js";
-export { validTimeZone } from "./agent/agent-runs/schedule-clock.js";
+export { validTimeZone } from "./agent/sub-agent/schedule-clock.js";
 export {
   HOST_TIME_ZONE_HEADER,
   hostTimeZone,
@@ -399,7 +399,7 @@ export {
   type ChatStatus,
   type SessionActivity
 } from "./agent/session/session-activity.js";
-export { normalizeComposerQueueItem } from "./agent/composer/composer-queue.js";
+export { normalizeComposerQueueItem } from "./agent/composer-queue.js";
 export {
   MAX_SESSION_MESSAGE_HOPS,
   listSessionPeers,

@@ -3,7 +3,7 @@
 import type { AgentDiagnosticWire } from "./agents-wire.js";
 import type { AgentRunRecord } from "./run-policy.js";
 import type { AgentWouldDoWire } from "./agent-run-wire.js";
-import type { NotifyMode } from "./quiet-run.js";
+import type { NotifyMode } from "../sub-agent/quiet-run.js";
 
 export interface LedgerRun extends AgentRunRecord {
   /** Root of the chat project the run lives in (the shared chat space for app-wide agents). */

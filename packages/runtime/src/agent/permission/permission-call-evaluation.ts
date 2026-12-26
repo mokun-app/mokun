@@ -8,7 +8,7 @@ import type {
   RiskTier
 } from "../../permissions/policy-engine.js";
 import type { PathBoundaryVerdict } from "../policy/path-boundary-policy.js";
-import { resolveToolCallRisk } from "../orchestrator/tool-risk-map.js";
+import { resolveToolCallRisk } from "../turn/tool-risk-map.js";
 import type { PermissionAskHostContext } from "./permission-ask-policy.js";
 import { gitCallIsInertLocalCommit } from "./permission-owed-asks.js";
 

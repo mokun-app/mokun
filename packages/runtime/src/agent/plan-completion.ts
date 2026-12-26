@@ -18,7 +18,7 @@ import {
   evaluateSliceAcceptanceFromEvidence,
   type SliceAcceptanceResult
 } from "./slice-acceptance.js";
-import type { AdvisoryRunControl } from "./orchestrator/phases/run-control-types.js";
+import type { AdvisoryRunControl } from "./turn/run-control-state.js";
 import {
   canAdvanceSlice,
   getActiveSlice,

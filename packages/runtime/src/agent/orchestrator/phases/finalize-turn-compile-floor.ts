@@ -10,7 +10,7 @@ import {
   detectWorkspaceManifest,
   workspaceRunnablePreflight
 } from "../../../tools/runnable-preflight.js";
-import { checkResultText } from "./done-check-baseline.js";
+import { checkResultText } from "../../turn/done-check-baseline.js";
 import {
   type DoneCheckFailure,
   type DoneCheckGateOptions,

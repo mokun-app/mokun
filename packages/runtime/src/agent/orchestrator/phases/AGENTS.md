@@ -4,7 +4,7 @@ Subordinate to the root `AGENTS.md`. Read before editing the loop spine, guards,
 
 ## Orchestrator / agent-loop behavior
 
-`agent/orchestrator.ts` is a host/facade; the loop spine lives in `agent/orchestrator/phases/`. **Extract policy** into dedicated modules rather than growing either inline. The loop as it runs today (paths relative to `packages/runtime/src/agent/orchestrator/`):
+`agent/orchestrator/orchestrator.ts` is a host/facade; the loop spine lives in `agent/orchestrator/phases/`. **Extract policy** into dedicated modules rather than growing either inline. The loop as it runs today (paths relative to `packages/runtime/src/agent/orchestrator/`):
 
 | Stage                 | Owner                                                                                                                                                                                                                           | Notes                                                                                                                     |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |

@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import { toRegisteredTool } from "../tool-registry.js";
 import { AgentEventEmitter } from "../events.js";
 import { HistoryManager } from "./history/history-manager.js";
-import { resolveDefaultCompactionThreshold } from "./prompt-compaction-policy.js";
+import { resolveDefaultCompactionThreshold } from "../turn/prompt-compaction-policy.js";
 import { SubAgentHandler } from "./sub-agent-handler.js";
 import { TurnStateMachine } from "./turn-state-machine.js";
 import { RecoveryEngine } from "./recovery/recovery-engine.js";

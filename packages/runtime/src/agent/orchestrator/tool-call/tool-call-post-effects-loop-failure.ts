@@ -8,8 +8,8 @@ import { isMcpInfrastructureError } from "../../../mcp/mcp-server-health.js";
 import { parseMcpServerId } from "../../../tools/mcp-tool-policy.js";
 import { buildFailureRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 
-import { parseToolPath } from "./tool-call-parsing.js";
-import { isToolError } from "../tool-result-report.js";
+import { parseToolPath } from "../../turn/tool-call-parsing.js";
+import { isToolError } from "../../turn/tool-result-report.js";
 import { didOnlyRefuseAndNeverRun } from "../turn-budget-rollback.js";
 import {
   MCP_DOWN_NOTICE_LIMIT,

@@ -11,8 +11,8 @@ import { normalizeWorkspaceRelPath } from "../../../workspace/workspace-scan-uti
 import { isGreenfieldScaffoldPath } from "../../../tools/stack-bootstrap/scaffold-guard.js";
 import { isMatchingRecoveryPath } from "../../policy/anchor-recovery-policy.js";
 import { isHarnessScratchPath } from "../../../workspace/harness-owned-paths.js";
-import { fingerprintAppendContent } from "./tool-call-parsing.js";
-import { buildWriteLedgerMessage } from "../write-ledger-message.js";
+import { fingerprintAppendContent } from "../../turn/tool-call-parsing.js";
+import { buildWriteLedgerMessage } from "../../turn/write-ledger-message.js";
 import {
   buildWriteChurnRecoveryMode,
   shouldClearRecoveryOnSuccessfulWrite
@@ -23,11 +23,11 @@ import {
   isNoopWriteResult,
   recordWriteForChurn,
   type ChurnVerdict
-} from "../write-churn-policy.js";
+} from "../../turn/write-churn-policy.js";
 import { formatToolDiagnosticEnvelope } from "../../../tools/tool-result/tool-diagnostic-envelope.js";
 import { resolveHarnessBudgetLimit } from "../../policy/harness-strictness.js";
 import { EMPTY_LINE_BASELINE } from "../../line-fingerprint.js";
-import { isToolError } from "../tool-result-report.js";
+import { isToolError } from "../../turn/tool-result-report.js";
 import { callNeverRan } from "../turn-budget-rollback.js";
 import { isPartialReplaceCommit } from "../../../tools/workspace/workspace-write.js";
 import { type PostEffectContext, WRITE_TOOLS } from "./tool-call-post-effects-context.js";

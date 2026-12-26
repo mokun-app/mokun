@@ -52,9 +52,9 @@ import {
   extractAttachmentAnalysisEvidence
 } from "../../attachment-evidence-policy.js";
 import { normalizeAttachmentEvidencePath } from "../../attachment-evidence-ledger.js";
-import { readTargetPaths } from "./tool-call-parsing.js";
+import { readTargetPaths } from "../../turn/tool-call-parsing.js";
 import { HARNESS_STOP_PROJECT_HOOK } from "../../../display-catalog/harness-stop.js";
-import { isToolError } from "../tool-result-report.js";
+import { isToolError } from "../../turn/tool-result-report.js";
 import type {
   ApplyRegularToolPostEffectsOptions,
   PostEffectContext,

@@ -16,10 +16,7 @@ import {
 import { evaluateReadBoundary } from "../policy/path-boundary-policy.js";
 import { handleWorkspaceReadTool } from "../../tools/definitions/handlers/workspace-read-tool-handlers.js";
 import { createPermissionMiddleware, type PermissionController } from "./permission-middleware.js";
-import {
-  DEFAULT_TOOL_RISK_MAP,
-  resolveToolRiskMapForWriteReview
-} from "../orchestrator/tool-risk-map.js";
+import { DEFAULT_TOOL_RISK_MAP, resolveToolRiskMapForWriteReview } from "../turn/tool-risk-map.js";
 import { formatPermissionRejection } from "../../permissions/permission-resolution.js";
 
 const call = (name: string, args: Record<string, unknown>) => ({

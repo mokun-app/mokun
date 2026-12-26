@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { isNoopWriteResult } from "../../../agent/orchestrator/write-churn-policy.js";
+import { isNoopWriteResult } from "../../../agent/turn/write-churn-policy.js";
 import { handleDocumentTool } from "./document-tool-handlers.js";
 import { handlePresentationTool } from "./presentation-tool-handlers.js";
 import { handleSpreadsheetTool } from "./spreadsheet-tool-handlers.js";

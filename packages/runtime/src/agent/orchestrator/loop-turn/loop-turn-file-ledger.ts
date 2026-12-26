@@ -1,6 +1,6 @@
 import { normalizeWorkspaceRelPath } from "../../../workspace/workspace-scan-utils.js";
 import { lineBaselineOf, type LineBaseline } from "../../line-fingerprint.js";
-import { createWriteChurnLedger, type WriteChurnLedger } from "../write-churn-policy.js";
+import { createWriteChurnLedger, type WriteChurnLedger } from "../../turn/write-churn-policy.js";
 
 /** The write half of the ledger — shared by the run and by sub-agent write booking. */
 export interface FileWriteLedger {

@@ -6,7 +6,7 @@ import { resolveModelRuntimeProfile } from "../../../models/model-runtime-profil
 import {
   recordProviderContextLimit,
   resetLearnedProviderContextLimit
-} from "../prompt-compaction-policy.js";
+} from "../../turn/prompt-compaction-policy.js";
 import { resolvePromptBudgetForFixedRequest } from "./assemble-request-window-floor.js";
 import type { AssembleContextBudgetInput } from "./context-budget-compaction.js";
 

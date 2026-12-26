@@ -5,13 +5,13 @@
 
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { FULL_FILE_REWRITE_TOOLS } from "../slice-write-policy.js";
-import { parseToolContent, parseToolPath } from "./tool-call-parsing.js";
+import { parseToolContent, parseToolPath } from "../../turn/tool-call-parsing.js";
 import { loadProjectMap, validateProjectMapWrite } from "../../project-map/index.js";
 import { steerOnShellFileAccess } from "./tool-call-per-call-guards-shell-access.js";
 import { parseShellCommandFromToolCall } from "../../provenance/verification-pre-guards.js";
 import { resolveSkillToolRefusal } from "../../../skills/skill-workspace-policy.js";
-import { skillWriteScopeRefusal } from "../skill-write-scope.js";
-import { applyCreateExistingGuard } from "../create-on-existing-guard.js";
+import { skillWriteScopeRefusal } from "../../turn/skill-write-scope.js";
+import { applyCreateExistingGuard } from "../apply-create-existing-guard.js";
 import { renderRefusal } from "../../policy/steering-render.js";
 import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";
 import {

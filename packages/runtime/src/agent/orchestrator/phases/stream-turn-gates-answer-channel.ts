@@ -6,7 +6,7 @@ import {
 import { messageContentText } from "../../../provider/openai-provider-types.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
 import type { RunHandleHost } from "../host-run-state.js";
-import { discardReason } from "../chat-draft-presentation.js";
+import { discardReason } from "../../turn/discard-reason.js";
 import {
   retryDiscardedTurn,
   type StreamTurnGateHelpers,

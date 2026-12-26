@@ -5,8 +5,8 @@ import { makeTempDir } from "@mokun/core/test-support";
 
 import { toolLabelPhrase } from "../../agent/presentation/formatters/tool-labels.js";
 import { buildToolPresentation } from "../../agent/presentation/build-tool-presentation.js";
-import { isWriteCompletionCall } from "../../agent/orchestrator/write-completion-policy.js";
-import { isExecutableWriteToolCall } from "../../agent/orchestrator/truncated-write-gate.js";
+import { isWriteCompletionCall } from "../../agent/turn/write-completion-policy.js";
+import { isExecutableWriteToolCall } from "../../agent/turn/truncated-write-gate.js";
 import {
   buildSkillWorkspacePolicy,
   resolveSkillToolRefusal

@@ -108,7 +108,7 @@ const SYSTEM_ARTIFACT_BUILDERS: Record<string, "predicate" | "bridge-source"> = 
 /** Compaction-adjacent modules that name the user role only to count or order messages. */
 const ROLE_COUNTING_ONLY = new Set([
   "agent/orchestrator/history/history-compaction.ts",
-  "agent/orchestrator/prompt-compaction-policy.ts",
+  "agent/turn/prompt-compaction-policy.ts",
   "sessions/compaction-checkpoint.ts"
 ]);
 

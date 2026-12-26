@@ -51,7 +51,7 @@ import { setStructuredRunControl } from "../run-controls.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
 import { acceptOpenWork } from "./finalize-turn-open-work.js";
-import { type CheckRerun } from "./done-check-baseline.js";
+import { type CheckRerun } from "../../turn/done-check-baseline.js";
 import type { TurnOutcome } from "./types.js";
 import { runProjectCompileFloor } from "./finalize-turn-compile-floor.js";
 import {

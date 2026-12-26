@@ -18,8 +18,8 @@ import { AGENT_TRIGGER_TEXT_ZH_HANS } from "../../display-catalog/agent-triggers
 import type { AgentTriggerWords } from "../../display-catalog/agent-trigger-text-types.js";
 import { resolveDisplayLocale, type DisplayLocale } from "../../utils/display-locale.js";
 import { parseTriggers, type AgentTrigger } from "../sub-agent/agent-definition-fields.js";
-import { parseCron, type CronExpr } from "./cron.js";
-import { nextOccurrence, type ScheduleDay, type ScheduleTrigger } from "./schedule.js";
+import { parseCron, type CronExpr } from "../sub-agent/cron.js";
+import { nextOccurrence, type ScheduleDay, type ScheduleTrigger } from "../sub-agent/schedule.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 
 const TEXT: { readonly [L in DisplayLocale]: AgentTriggerWords } = {

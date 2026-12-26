@@ -10,7 +10,7 @@
 import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
 import { delegatedToolName } from "../../tools/tool-selectors.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { readTargetPaths } from "./tool-call/tool-call-parsing.js";
+import { readTargetPaths } from "../turn/tool-call-parsing.js";
 import { isExploreOnlyCall } from "./explore-budget-policy.js";
 import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { trimTrailing } from "../../utils/char-trim.js";

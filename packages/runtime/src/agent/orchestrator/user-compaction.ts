@@ -9,8 +9,8 @@
 import type { ModelRole } from "../../models/types.js";
 import { getTokenEstimateCalibration } from "../../models/token-calibration.js";
 import { buildContextBreakdown } from "../context-breakdown.js";
-import { estimatePromptTokens } from "./provider-payload-policy.js";
-import { PROMPT_BUDGET_AGGRESSIVE_KEEP_RECENT_TURNS } from "./prompt-compaction-policy.js";
+import { estimatePromptTokens } from "../turn/provider-payload-policy.js";
+import { PROMPT_BUDGET_AGGRESSIVE_KEEP_RECENT_TURNS } from "../turn/prompt-compaction-policy.js";
 import {
   buildCompactionBridgeTurn,
   type CompactionBridgeTurnHost
@@ -19,7 +19,7 @@ import type { HistoryManager } from "./history/history-manager.js";
 import type {
   CompactionBridgeTurn,
   HistoryCompactionResult
-} from "./history/history-manager-types.js";
+} from "../turn/history-manager-types.js";
 import type { AgentOrchestratorState } from "./orchestrator-state.js";
 import type { RunHandleState } from "./host-run-state.js";
 import type { ToolSurfaceState } from "./host-tool-surface-state.js";

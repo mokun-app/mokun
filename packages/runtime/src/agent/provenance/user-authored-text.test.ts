@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { settleRenderedCommand, isWorkspaceCommand } from "../prompt-command-origin.js";
+import { settleRenderedCommand, isWorkspaceCommand } from "../composer/prompt-command-origin.js";
 import { assessHighRiskText } from "./high-risk-action-guard.js";
 import { collectUserDestinations } from "./egress-destination-policy.js";
 import { UntrustedContentLedger } from "./untrusted-content-ledger.js";

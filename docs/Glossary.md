@@ -22,6 +22,11 @@ Three words come up in every entry:
 - **Owners:** `agent/task-harness/task-harness-act-class.ts`, `embeddings/task-harness-semantic.ts`, `agent/task-harness/task-harness-types.ts` (`UserActClass`).
 - **Not to be confused with:** the _run goal_ (`change` or `investigate`, `agent/policy/run-goal-policy.ts`), which says what the request ends in (a workspace change or an answer); a [serving class](#serving-class), which describes the model, not the request.
 
+## Agent base, loop, drive
+
+- **Meaning:** the three layers of the agent folder, lowest first. The _base_ is what both loops (the main one and the sub-agent runner) share: turn rules, tool registry, sub-agents, sessions, prompts. The _loop_ runs one model turn after another on that base. The _drive_ starts and steers a run of the loop: composer, controller, event bridge, unattended runs, replay. Each imports only downward.
+- **Owners:** `agent/` (base, shared turn rules in `agent/turn/`), `agent/orchestrator/` (loop), `agent/composer/`, `agent/controller/`, `agent/event-bridge/`, `agent/agent-runs/`, `replay/` (drive); the order is `RUNTIME_LAYERS` in `scripts/release/runtime-layering.mjs`.
+
 ## Agent run
 
 - **Meaning:** one chat started by an agent definition (`.mokun/agents/<name>.md`) rather than typed by the user. The chat carries an _origin_ (`agent`, `trigger`: `mention` / `schedule` / `folder` / `manual` / `test` / `external`, `scheduledFor`, `dryRun` for a preview whose writes were only listed) and an `openedAt` once the user first looks at it; the run ledger records its status (`running`, `waiting`, `completed`, `failed`, `cancelled`, `skipped`, `blocked`; a run that answered nothing new carries the `quiet` flag) and the occurrences that were skipped. Runs live in the agent's run history and join the normal chat list only while they wait, have failed, were started with `@`, or were opened by the user; the last 50 per agent stay, older never-opened ones are archived. See [Trigger](#trigger) and [Grant](#grant).
@@ -49,7 +54,7 @@ Three words come up in every entry:
 ## Bridge
 
 - **Meaning:** the context bridge: the structured summary (goals, done, decisions, next steps, files, errors, config key names) that replaces old history when a conversation is compacted. Built mostly by deterministic extraction; the model fills narrative gaps.
-- **Owners:** `agent/orchestrator/context-bridge.ts` (seed extraction), `agent/orchestrator/context-bridge-render.ts` (bridge format, fidelity, compaction prompt), `agent/orchestrator/history/history-compaction.ts`, `agent/orchestrator/compaction-facts.ts`, `agent/orchestrator/prompt-compaction-policy.ts`.
+- **Owners:** `agent/orchestrator/context-bridge.ts` (seed extraction), `agent/orchestrator/context-bridge-render.ts` (bridge format, fidelity, compaction prompt), `agent/orchestrator/history/history-compaction.ts`, `agent/orchestrator/compaction-facts.ts`, `agent/turn/prompt-compaction-policy.ts`.
 - **Not to be confused with:** `AgentEventBridge` (`agent/event-bridge/agent-event-bridge.ts`, turns agent events into store messages for the GUI); `McpToolBridge` (`mcp/mcp-tool-bridge.ts`, exposes MCP server tools as agent tools); `symbols/symbol-bridge.ts` (symbol-level read and edit over tree-sitter).
 - **Stored form:** the [compaction checkpoint](#compaction-checkpoint) — what a cold start needs to rebuild the bridge at the head of the history.
 
@@ -133,7 +138,7 @@ Three words come up in every entry:
 
 - **Meaning:** a span during which something is held stable, then changed once. Three unrelated uses:
   - _Context epoch_: the baseline of ambient facts (environment, date, mode) with notices for later changes (`agent/context-epoch/`).
-  - _Optimization / model-bridge epoch_: the interval between history optimizations or bridge compactions (`HISTORY_OPTIMIZATION_EPOCH_TURNS`, `MODEL_BRIDGE_EPOCH_TURNS` in `agent/orchestrator/history/history-manager-types.ts`).
+  - _Optimization / model-bridge epoch_: the interval between history optimizations or bridge compactions (`HISTORY_OPTIMIZATION_EPOCH_TURNS`, `MODEL_BRIDGE_EPOCH_TURNS` in `agent/turn/history-manager-types.ts`).
   - _Workplan epoch_: one planning generation inside the persisted workplan (`agent/workplan/store.ts`).
 
 ## Eyebrow
@@ -259,13 +264,13 @@ Three words come up in every entry:
 ## Quick edit
 
 - **Meaning:** a small change asked on a selection in a design viewer, answered by one warm side call on the live conversation (no agent loop turn): exact replacements inside the selected markup, validated, written as one undoable `quick` change and noted once in history. Anything ambiguous, oversized or refused falls back to an ordinary turn.
-- **Owners:** `design/design-quick-edit.ts`, `ipc/processors/design-quick-edit.ts`, `agent/side-call/warm-side-call.ts` (`runWarmSideCall`), `agent/warm-side-call-host.ts`.
+- **Owners:** `design/design-quick-edit.ts`, `ipc/processors/design-quick-edit.ts`, `agent/side-call/warm-side-call.ts` (`runWarmSideCall`), `agent/controller/warm-side-call-host.ts`.
 - **Not to be confused with:** a [warm side call](#warm-side-call) in general (the mechanism), or a direct edit (a gesture the user makes, no model call).
 
 ## Quiet run
 
 - **Meaning:** an unattended [agent run](#agent-run) whose final answer is exactly the token `[NOTHING_NEW]` (notify mode `when_result`): no notification, not unread, listed under All only. A model declaration, never a matched wording.
-- **Owners:** `agent/agent-runs/quiet-run.ts`.
+- **Owners:** `agent/sub-agent/quiet-run.ts`.
 
 ## Ratchet
 
@@ -293,7 +298,7 @@ Three words come up in every entry:
 ## Served prefix
 
 - **Meaning:** the leading part of the request the provider has already received and cached (the KV cache). If the next request keeps those bytes unchanged, the server only processes the new part. Mid-conversation rewrites of served bytes force a full re-read, so history and steering are written append-only.
-- **Owners:** `agent/orchestrator/history/history-prefix-guard.ts` (pins served history), `agent/orchestrator/prefix-reuse.ts` (measures reuse), `agent/orchestrator/history/history-aging-policy.ts`, `agent/orchestrator/request-prefix-stability.inventory.test.ts`.
+- **Owners:** `agent/orchestrator/history/history-prefix-guard.ts` (pins served history), `agent/orchestrator/prefix-reuse.ts` (measures reuse), `agent/turn/history-aging-policy.ts`, `agent/orchestrator/request-prefix-stability.inventory.test.ts`.
 
 ## Serving class
 
@@ -361,7 +366,7 @@ Three words come up in every entry:
 ## Trigger
 
 - **Meaning:** what starts an [agent run](#agent-run). there are four kinds: `@name` in a chat composer (implicit for every agent, the rest of the message is extra input), a **schedule** (`every: hour|day|weekday|week|once|cron`, local wall-clock `at` or `cron`, `hours`, `days`) a **folder** (new files matching `pattern` in `path`, `recursive`; one run per settled batch) and an **external start** (`mokun agent run`, `mokun://agent/run`). A paused agent skips schedule slots and drops folder events without replaying them; resume never catches up. Schedule and folder triggers fire in the GUI server of the runtime that serves the agent (chat projects and app-wide agents; a code runtime for its own workspace); on start or wake only the most recent missed schedule occurrence runs, once, and only if it lies at most one interval back (older ones are recorded as skipped). While a run of an agent runs or waits, further unattended starts are skipped (schedule) or deferred (folder).
-- **Owners:** `agent/sub-agent/agent-definition-fields.ts` (`triggers` frontmatter), `agent/agent-runs/schedule.ts`, `agent/agent-runs/folder-pattern.ts`, `agent/agent-runs/run-policy.ts`, `packages/runtime/src/agent/agent-runs/agent-scheduler.ts`, `agent-folder-triggers.ts`.
+- **Owners:** `agent/sub-agent/agent-definition-fields.ts` (`triggers` frontmatter), `agent/sub-agent/schedule.ts`, `agent/agent-runs/folder-pattern.ts`, `agent/agent-runs/run-policy.ts`, `packages/runtime/src/agent/agent-runs/agent-scheduler.ts`, `agent-folder-triggers.ts`.
 - **Not to be confused with:** a hook (`hooks/`, runs a command on a harness event); a [latch](#latch) or a guard's firing condition.
 
 ## Voice

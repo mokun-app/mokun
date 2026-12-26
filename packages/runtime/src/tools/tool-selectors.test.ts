@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveToolCallRisk, DEFAULT_TOOL_RISK_MAP } from "../agent/orchestrator/tool-risk-map.js";
+import { resolveToolCallRisk, DEFAULT_TOOL_RISK_MAP } from "../agent/turn/tool-risk-map.js";
 import { leavesSandbox, resolveGitCall, resolveWebFetchMode } from "./tool-selectors.js";
 import { resolveToolCallEffects, toolCallIsReadOnly, toolCallWritesFiles } from "./tool-effects.js";
 

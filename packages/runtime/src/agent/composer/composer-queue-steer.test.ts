@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { AgentEventBridge } from "../event-bridge/agent-event-bridge.js";
 import { AgentStore } from "../store/agent-store.js";
 import type { AgentEventHandler, AnyAgentEvent, EventSubscription } from "../events.js";
-import { normalizeComposerQueueItem } from "./composer-queue.js";
+import { normalizeComposerQueueItem } from "../composer-queue.js";
 import { takeSteeredComposerInputs, type SteerHandOffHost } from "./composer-queue-steer.js";
 import type { HookRunResult } from "../hooks/project-hooks.js";
 

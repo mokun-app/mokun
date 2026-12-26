@@ -24,7 +24,7 @@ import type {
   AgentSessionMode,
   AgentTrigger
 } from "../sub-agent/agent-definition-fields.js";
-import type { NotifyMode } from "./quiet-run.js";
+import type { NotifyMode } from "../sub-agent/quiet-run.js";
 import { withTriggerSummary, type AgentTriggerWire } from "./trigger-summary.js";
 
 export type AgentTemplateCategory =

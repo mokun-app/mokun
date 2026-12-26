@@ -4,7 +4,7 @@ import { shellCommandFromToolCall } from "../discovery-craft-policy.js";
 import { isToolOutputArchiveCall } from "../explore-budget-policy.js";
 import { parseShellCommandFromToolCall } from "../../provenance/verification-pre-guards.js";
 import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
-import { canRunToolInParallel } from "../tool-executor.js";
+import { canRunToolInParallel } from "../../turn/tool-executor.js";
 
 function call(name: string, args: string): ProviderToolCall {
   return { id: "c1", type: "function", function: { name, arguments: args } };

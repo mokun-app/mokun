@@ -4,7 +4,7 @@
  */
 
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import { findRecentSemanticStart } from "../orchestrator/history/history-aging-policy.js";
+import { findRecentSemanticStart } from "../turn/history-aging-policy.js";
 import type { SubAgentConfig } from "./types.js";
 
 /** Wrap a main-agent message the way the sub-agent sees it. */

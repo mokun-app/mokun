@@ -6,7 +6,7 @@ import {
 } from "../../../provider/wire-support-evidence.js";
 import { SubmitCounterState } from "../host-submit-counters-state.js";
 import { ToolSurfaceState } from "../host-tool-surface-state.js";
-import type { ToolRequestSnapshot } from "../tool-snapshot.js";
+import type { ToolRequestSnapshot } from "../../turn/tool-snapshot.js";
 import { resolveTurnSampling, resolveTurnThinking } from "./assemble-request-turn-model.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
 

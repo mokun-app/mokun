@@ -10,8 +10,8 @@ import {
   capabilityIdentityFromDescriptor,
   getServingModelDescriptor
 } from "../../models/serving-model-registry.js";
-import { toolTransportEnforcesDeclaredOrder } from "../orchestrator/phases/stream-turn-gates-recovery.js";
-import { buildStructuredToolModeInstruction } from "../orchestrator/structured-tool-mode.js";
+import { toolTransportEnforcesDeclaredOrder } from "../turn/tool-transport-order.js";
+import { buildStructuredToolModeInstruction } from "../turn/structured-tool-mode.js";
 import type {
   SubAgentConfig,
   SubAgentRunResult,
@@ -20,7 +20,7 @@ import type {
   ToolDescriptor
 } from "./types.js";
 import { countTokens } from "../../utils/tokenizer.js";
-import { resolveDefaultCompactionThreshold } from "../orchestrator/prompt-compaction-policy.js";
+import { resolveDefaultCompactionThreshold } from "../turn/prompt-compaction-policy.js";
 
 import { getStaticSubAgentPrompt, getDynamicSubAgentContext } from "./prompts.js";
 import { generateSubAgentName } from "../presentation/name-generator.js";
@@ -32,7 +32,7 @@ import {
   type SubAgentRunProgress,
   type SubAgentRunSetup
 } from "./sub-agent-executor-turns.js";
-import { resolveSubAgentExploreBudget } from "./sub-agent-parent-context.js";
+import { resolveSubAgentExploreBudget } from "./sub-agent-explore-budget.js";
 import { toError } from "../../utils/unknown-error.js";
 
 export { formatParentMessage };

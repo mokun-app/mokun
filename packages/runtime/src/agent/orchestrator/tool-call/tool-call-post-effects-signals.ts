@@ -11,7 +11,7 @@ import {
 import { isScaffoldEstablished } from "../../../tools/stack-bootstrap/scaffold-guard.js";
 import { shellCommandFromToolCall } from "../discovery-craft-policy.js";
 import { buildVerificationBlockedRecoveryMode } from "../../policy/recovery/recovery-mode.js";
-import { isToolError } from "../tool-result-report.js";
+import { isToolError } from "../../turn/tool-result-report.js";
 import { resolveEffectiveShellToolName } from "../../../tools/shell/shell-task-actions.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { shellResultExitedZero, type PostEffectContext } from "./tool-call-post-effects-context.js";

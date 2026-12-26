@@ -6,7 +6,7 @@
  */
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import { rewriteInboundToolCalls } from "../../../skills/skill-tool-vocabulary-rewrite.js";
-import { collectToolCallIds, ensureUniqueToolCallIds } from "../tool-call/tool-call-ids.js";
+import { collectToolCallIds, ensureUniqueToolCallIds } from "../../turn/tool-call-ids.js";
 import type { OrchestratorHost } from "./types.js";
 
 export function rewriteInboundTurnToolCalls<

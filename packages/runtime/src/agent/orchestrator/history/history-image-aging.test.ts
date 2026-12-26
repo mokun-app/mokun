@@ -10,7 +10,7 @@ import {
   IMAGE_WIRE_CEILING_CHARS,
   IMAGE_WIRE_KEEP_CHARS
 } from "./history-image-aging.js";
-import { estimatePromptTokens } from "../provider-payload-policy.js";
+import { estimatePromptTokens } from "../../turn/provider-payload-policy.js";
 import { HistoryManager } from "./history-manager.js";
 import {
   createServedUserContentState,

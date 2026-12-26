@@ -20,7 +20,7 @@ import {
   requestContextIdentityKey,
   resolveEndpointDialect
 } from "../../../models/request-context-identity.js";
-import { resolveEffectivePromptBudget } from "../provider-payload-policy.js";
+import { resolveEffectivePromptBudget } from "../../turn/provider-payload-policy.js";
 import {
   commitStructuredToolModeCatalog,
   type AssembleToolSurfaceResult

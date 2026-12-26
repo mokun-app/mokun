@@ -6,14 +6,10 @@ import { STEP_PROSE_EN, type StepProseKey } from "../../../display-catalog/step-
 import { renderStepPhrase } from "../../../display-catalog/step-phrases.js";
 import { DISPLAY_LOCALES } from "../../../utils/display-locale.js";
 import { resolveTurnDiscardNotice } from "../../turn-discard-policy.js";
-import {
-  discardReason,
-  discardVisibleAssistantTurn,
-  type DiscardReason,
-  type TurnDiscardAudit
-} from "../chat-draft-presentation.js";
-import { writeCompletionDiscardReason } from "../write-completion-recovery.js";
-import type { WriteCompletionStrategy } from "../write-completion-policy.js";
+import { discardVisibleAssistantTurn, type TurnDiscardAudit } from "../chat-draft-presentation.js";
+import { discardReason, type DiscardReason } from "../../turn/discard-reason.js";
+import { writeCompletionDiscardReason } from "../../turn/write-completion-recovery.js";
+import type { WriteCompletionStrategy } from "../../turn/write-completion-policy.js";
 import { handleFabricationCut, handleWritePathCut } from "./stream-turn-gates-recovery.js";
 import type { StreamTurnGateHelpers } from "./stream-turn-gates-shared.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";

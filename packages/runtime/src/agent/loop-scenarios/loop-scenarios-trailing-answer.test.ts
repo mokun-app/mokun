@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { AgentOrchestrator } from "../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import { isHarnessStopText } from "../../display-catalog/harness-stop.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { contentChunk, finishChunk, toolCallChunk } from "./scripted-gateway.js";

@@ -14,7 +14,7 @@ import type {
   ChatCompletionRequest,
   ProviderMessage
 } from "../provider/openai-compatible-gateway.js";
-import { AgentOrchestrator } from "./orchestrator.js";
+import { AgentOrchestrator } from "./orchestrator/orchestrator.js";
 import { resolveUserCompactionBridgeTurn } from "./orchestrator/user-compaction.js";
 import { AgentStore } from "./store/agent-store.js";
 import {
@@ -22,7 +22,7 @@ import {
   createDefaultContextSourceRegistry
 } from "./context-epoch/index.js";
 import type { StoreMessage } from "../contracts/store-message.js";
-import { handleSlashCommand } from "./slash-handlers.js";
+import { handleSlashCommand } from "./composer/slash-handlers.js";
 import {
   seedHistoryForNewOrchestrator,
   slashCommandHostOf

@@ -27,7 +27,7 @@ vi.mock("./sub-agent/sub-agent-worktree.js", () => ({
 
 const { runHarnessAutoVerification, autoVerifyFailuresResolvedPredicate } =
   await import("./harness-auto-verify.js");
-const { createBaselineMemo } = await import("./orchestrator/phases/done-check-baseline.js");
+const { createBaselineMemo } = await import("./turn/done-check-baseline.js");
 const { createQaGateState, latestEvidenceOutcome } = await import("./qa-gate.js");
 
 // Maintainer decision: the final tier blocks only on failures this run caused.

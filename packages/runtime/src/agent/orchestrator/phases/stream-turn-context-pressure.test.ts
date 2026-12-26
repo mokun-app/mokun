@@ -1,7 +1,7 @@
 import { ContextWindowTooSmallError } from "../../../provider/openai-error-mapping.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AgentOrchestrator } from "../../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../../../models/provider-types.js";
 import { contentChunk, finishChunk } from "../../loop-scenarios/scripted-gateway.js";
@@ -11,11 +11,11 @@ import { countTokens } from "../../../utils/tokenizer.js";
 import {
   getLearnedProviderContextLimit,
   resetLearnedProviderContextLimit
-} from "../prompt-compaction-policy.js";
+} from "../../turn/prompt-compaction-policy.js";
 import {
   getLearnedProviderOutputCap,
   resetLearnedProviderOutputCap
-} from "../provider-output-cap.js";
+} from "../../turn/provider-output-cap.js";
 import { RunOutputState } from "../loop-turn/loop-turn-output-state.js";
 import { retryAfterContextPressure } from "./stream-turn-context-pressure.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";

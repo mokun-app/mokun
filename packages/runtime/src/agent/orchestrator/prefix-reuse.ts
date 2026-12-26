@@ -16,6 +16,7 @@ import type {
 } from "../../provider/openai-compatible-gateway.js";
 import { serializeToolSpecs } from "../../tools/wire-tool-specs.js";
 import { wireSnapshot } from "./prefix-stability-log.js";
+import type { PrefixTurnClass } from "../turn/turn-phase.js";
 
 export interface RequestView {
   messages: ProviderMessage[];
@@ -23,8 +24,6 @@ export interface RequestView {
   /** Serialized template kwargs / thinking flag — part of the cacheable head. */
   templateKwargs?: string | undefined;
 }
-
-export type PrefixTurnClass = "normal" | "CONFIG-SWITCH" | "HISTORY-REWRITE" | "KALT";
 
 export interface PrefixReuseResult {
   previousRender: string;
@@ -135,3 +134,5 @@ export function measurePrefixReuse(previous: RequestView, next: RequestView): Pr
     )
   };
 }
+
+export type { PrefixTurnClass };

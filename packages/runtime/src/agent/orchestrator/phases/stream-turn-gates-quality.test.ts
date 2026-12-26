@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ToolSurfaceState } from "../host-tool-surface-state.js";
-import type { ToolRequestSnapshot } from "../tool-snapshot.js";
+import type { ToolRequestSnapshot } from "../../turn/tool-snapshot.js";
 import { resolveReasoningOnlyRetryLimits } from "../../policy/harness-strictness.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { retryCause, type RetryTurn } from "./complete-turn.js";

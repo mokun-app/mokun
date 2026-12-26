@@ -13,8 +13,8 @@ import type { ModelRuntimeProfile } from "../../models/model-runtime-profile.js"
 import type { ModelRole } from "../../models/types.js";
 import { resolveSamplingParams } from "../../models/sampling-policy.js";
 import type { ReasoningEffortWire } from "../thinking-mode-config.js";
-import { resolvePreDiscoveryContextTokens } from "./provider-payload-policy.js";
-import type { CompactionBridgeTurn } from "./history/history-manager-types.js";
+import { resolvePreDiscoveryContextTokens } from "../turn/provider-payload-policy.js";
+import type { CompactionBridgeTurn } from "../turn/history-manager-types.js";
 import type { AgentOrchestratorState } from "./orchestrator-state.js";
 
 export type CompactionBridgeTurnHost = Pick<

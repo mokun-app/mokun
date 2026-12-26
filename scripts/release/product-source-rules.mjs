@@ -260,7 +260,7 @@ export function noticeMarkers(sf) {
  * `packages/runtime/src/`.
  */
 export const NOT_NOTICE_SOURCES = [
-  "agent/agent-runs/quiet-run.ts",
+  "agent/sub-agent/quiet-run.ts",
   "agent/task-harness/task-harness-act-class.ts",
   "display-catalog/",
   "embeddings/calibration/packs-",

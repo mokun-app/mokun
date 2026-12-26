@@ -1,12 +1,12 @@
 import { ContextWindowTooSmallError } from "../../../provider/openai-error-mapping.js";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { AgentOrchestrator } from "../../orchestrator.js";
+import { AgentOrchestrator } from "../orchestrator.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../../../models/provider-types.js";
 import { contentChunk, finishChunk, toolCallChunk } from "../../loop-scenarios/scripted-gateway.js";
 import { makeTempDir } from "@mokun/core/test-support";
-import { isContextBridgeMessage } from "../history/history-manager-types.js";
+import { isContextBridgeMessage } from "../../turn/history-manager-types.js";
 import { resetTokenEstimateCalibration } from "../../../models/token-calibration.js";
 import { countTokens } from "../../../utils/tokenizer.js";
 
