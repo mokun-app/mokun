@@ -93,6 +93,65 @@ async function projectLibraryEntries(
   return dirs.length > 0 ? { path: root, entries: dirs } : undefined;
 }
 
+type LoadedBoard = NonNullable<Awaited<ReturnType<typeof loadWhiteboardSpec>>>;
+type ReadManifest = Awaited<ReturnType<typeof readArtifactManifest>>;
+
+/**
+ * A saved board answers with its outline: it includes the user's canvas edits,
+ * and its HTML is renderer output — the ids in the outline are what the model
+ * edits against.
+ */
+function whiteboardOutlineResult(rel: string, board: LoadedBoard, manifest: ReadManifest): string {
+  const hints = whiteboardHints(board.spec);
+  return JSON.stringify({
+    success: true,
+    path: rel,
+    kind: "whiteboard",
+    revision: board.revision,
+    content: outlineWhiteboard(board.spec, 12_000),
+    contentMode: "whiteboard-outline",
+    ...(hints.length > 0 ? { hints } : {}),
+    versions: manifest?.versions ?? [],
+    message:
+      "Current board (including the user's edits). Change it with create_whiteboard_artifact ops on these ids; the renderer owns the HTML."
+  });
+}
+
+/** The file's text, or for large HTML a compact summary unless `mode: "full"` asks for all of it. */
+function artifactContentResult(
+  args: Record<string, unknown>,
+  rel: string,
+  content: string,
+  manifest: ReadManifest
+): string {
+  const mode = typeof args.mode === "string" ? args.mode : "auto";
+  const maxChars = clampArtifactReadLimit(args.max_chars);
+  const isLargeHtml =
+    inferArtifactTypeFromContent(rel, content) === "html" && content.length > maxChars;
+  const shouldSummarize = mode === "summary" || (mode !== "full" && isLargeHtml);
+  const returnedContent = shouldSummarize
+    ? compactHtmlArtifactContent(content, rel, manifest, maxChars)
+    : content;
+  return JSON.stringify({
+    success: true,
+    path: rel,
+    content: returnedContent,
+    contentMode: shouldSummarize ? "summary" : "full",
+    truncated: shouldSummarize,
+    totalLength: content.length,
+    fullContentAvailable: shouldSummarize,
+    manifest,
+    quality: manifest?.quality,
+    versions: manifest?.versions ?? [],
+    ...(shouldSummarize
+      ? {
+          message:
+            'Large HTML artifact returned as a compact summary to avoid prompt bloat. Use artifact action=read with mode:"full" only for exact patch spans.'
+        }
+      : {})
+  });
+}
+
 export async function handleReadArtifact(
   workspaceRoot: string,
   args: Record<string, unknown>,
@@ -142,48 +201,9 @@ export async function handleReadArtifact(
   );
   const board = await loadWhiteboardSpec(target.abs);
   if (board && args.mode !== "full") {
-    // The saved board includes the user's canvas edits. Its HTML is renderer
-    // output — the outline (ids for ops) is what the model edits against.
-    const hints = whiteboardHints(board.spec);
-    return JSON.stringify({
-      success: true,
-      path: target.rel,
-      kind: "whiteboard",
-      revision: board.revision,
-      content: outlineWhiteboard(board.spec, 12_000),
-      contentMode: "whiteboard-outline",
-      ...(hints.length > 0 ? { hints } : {}),
-      versions: manifest?.versions ?? [],
-      message:
-        "Current board (including the user's edits). Change it with create_whiteboard_artifact ops on these ids; the renderer owns the HTML."
-    });
+    return whiteboardOutlineResult(target.rel, board, manifest);
   }
-  const mode = typeof args.mode === "string" ? args.mode : "auto";
-  const maxChars = clampArtifactReadLimit(args.max_chars);
-  const isLargeHtml =
-    inferArtifactTypeFromContent(target.rel, content) === "html" && content.length > maxChars;
-  const shouldSummarize = mode === "summary" || (mode !== "full" && isLargeHtml);
-  const returnedContent = shouldSummarize
-    ? compactHtmlArtifactContent(content, target.rel, manifest, maxChars)
-    : content;
-  return JSON.stringify({
-    success: true,
-    path: target.rel,
-    content: returnedContent,
-    contentMode: shouldSummarize ? "summary" : "full",
-    truncated: shouldSummarize,
-    totalLength: content.length,
-    fullContentAvailable: shouldSummarize,
-    manifest,
-    quality: manifest?.quality,
-    versions: manifest?.versions ?? [],
-    ...(shouldSummarize
-      ? {
-          message:
-            'Large HTML artifact returned as a compact summary to avoid prompt bloat. Use artifact action=read with mode:"full" only for exact patch spans.'
-        }
-      : {})
-  });
+  return artifactContentResult(args, target.rel, content, manifest);
 }
 
 /** Office / PDF deliverables: structural QA through the document plane. */
@@ -221,6 +241,23 @@ async function validateOfficeDeliverable(
   });
 }
 
+/** A board's HTML is renderer output: only its layout hints are reported. */
+function whiteboardValidationResult(
+  rel: string,
+  type: ReturnType<typeof inferArtifactTypeFromContent>,
+  board: LoadedBoard
+): string {
+  return JSON.stringify({
+    success: true,
+    valid: true,
+    needsFixes: false,
+    path: rel,
+    type,
+    quality: whiteboardQualityReport(board.spec),
+    message: "Whiteboard markup is renderer-owned; layout hints (if any) are optional."
+  });
+}
+
 export async function handleValidateArtifact(
   workspaceRoot: string,
   args: Record<string, unknown>,
@@ -248,16 +285,7 @@ export async function handleValidateArtifact(
   const manifest = await readArtifactManifest(target.abs);
   const board = await loadWhiteboardSpec(target.abs);
   if (board) {
-    const quality = whiteboardQualityReport(board.spec);
-    return JSON.stringify({
-      success: true,
-      valid: true,
-      needsFixes: false,
-      path: target.rel,
-      type,
-      quality,
-      message: "Whiteboard markup is renderer-owned; layout hints (if any) are optional."
-    });
+    return whiteboardValidationResult(target.rel, type, board);
   }
   // Pages with a medium carry no app-page rubric (`artifact-save.ts`); the
   // render check after each write reports what actually breaks.
