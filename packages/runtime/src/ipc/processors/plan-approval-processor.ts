@@ -10,7 +10,7 @@
 
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { AgentState } from "../../contracts/agent-state.js";
-import { stripPlanApprovalMarkersState } from "../../agent/store/agent-store-message-reducers.js";
+import { stripPlanApprovalMarkersState } from "../../agent/store/agent-store-assistant-reducers.js";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import { PLAN_APPROVAL_PROCEED_MESSAGE } from "../../permissions/approval-mode.js";

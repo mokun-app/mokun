@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { AgentStore } from "./agent-store.js";
-import { stripPlanApprovalMarkersState } from "./agent-store-message-reducers.js";
+import { stripPlanApprovalMarkersState } from "./agent-store-assistant-reducers.js";
 import type { AgentState } from "../../contracts/agent-state.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
 

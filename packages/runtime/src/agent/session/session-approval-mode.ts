@@ -1,6 +1,6 @@
 import type { ApprovalMode } from "../../permissions/approval-mode.js";
 import type { AgentStore } from "../store/agent-store.js";
-import { stripPlanApprovalMarkersState } from "../store/agent-store-message-reducers.js";
+import { stripPlanApprovalMarkersState } from "../store/agent-store-assistant-reducers.js";
 
 /**
  * Switch one chat's approval mode. Leaving plan answers any pending plan card:
