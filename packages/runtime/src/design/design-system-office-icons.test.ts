@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { AmbientInputStore } from "../agent/context-epoch/ambient-inputs.js";
 import { createDesignSystemContextSource } from "../agent/context-epoch/sources/design-system.js";
-import { setQuickLookForTest } from "../tools/document/office-render.js";
+import { setQuickLookForTest } from "../tools/document/quicklook-render.js";
 import type { DesignPackCatalog } from "./design-pack.js";
 import { applyLibraryDesignSystem, importDesignSystemToLibrary } from "./design-system-library.js";
 import { setIconSheetRendererForTest } from "./design-system-icon-sheet.js";

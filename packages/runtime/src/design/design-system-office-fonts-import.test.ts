@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { setQuickLookForTest } from "../tools/document/office-render.js";
+import { setQuickLookForTest } from "../tools/document/quicklook-render.js";
 import { readDesignSystem, writeDesignSystem } from "./design-system-import.js";
 import { ensureDesignSystemFonts } from "./design-system-fonts.js";
 import { type FontFetch } from "./design-system-font-download.js";

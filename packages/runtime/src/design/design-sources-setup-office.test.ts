@@ -4,7 +4,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { setQuickLookForTest } from "../tools/document/office-render.js";
+import { setQuickLookForTest } from "../tools/document/quicklook-render.js";
 import { prepareDesignSystemSetup } from "./design-sources-setup.js";
 import type { RenderDeckPages } from "./design-system-office-render.js";
 import { FIG_SAMPLE_STRUCTURE } from "./fixtures/figma/build-fig.js";

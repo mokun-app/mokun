@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { chatSessionRoot } from "../../workspace/chat-session-layout.js";
 import { FIG_SAMPLE_STRUCTURE } from "../../design/fixtures/figma/build-fig.js";
 import { buildSampleTemplate } from "../../design/fixtures/office/build-template.js";
-import { setQuickLookForTest } from "../../tools/document/office-render.js";
+import { setQuickLookForTest } from "../../tools/document/quicklook-render.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { localizeActionResult } from "../localized-state.js";
 import { handleDesignProjectAction } from "./design-project-processor.js";

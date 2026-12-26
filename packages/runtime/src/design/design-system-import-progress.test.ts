@@ -5,7 +5,7 @@ import { strToU8, zipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { setQuickLookForTest } from "../tools/document/office-render.js";
+import { setQuickLookForTest } from "../tools/document/quicklook-render.js";
 import type { DesignPackCatalog } from "./design-pack.js";
 import {
   createDesignImportProgressSlot,

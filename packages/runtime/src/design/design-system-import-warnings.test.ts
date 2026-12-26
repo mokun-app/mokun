@@ -9,7 +9,7 @@ import { STEP_PROSE_EN } from "../display-catalog/step-prose-en.js";
 import { renderStepPhrase } from "../display-catalog/step-phrases.js";
 import { DISPLAY_LOCALES } from "../utils/display-locale.js";
 import { localizeActionResult } from "../ipc/localized-state.js";
-import { setQuickLookForTest } from "../tools/document/office-render.js";
+import { setQuickLookForTest } from "../tools/document/quicklook-render.js";
 import type { DesignPackCatalog } from "./design-pack.js";
 import { importDesignSystemToLibrary } from "./design-system-library.js";
 import { designWarning, warningsResult, type DesignWarningCode } from "./design-warning.js";
