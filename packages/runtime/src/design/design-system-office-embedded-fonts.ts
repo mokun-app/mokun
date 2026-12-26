@@ -4,7 +4,7 @@ import { MAX_EMBEDDED_FONT_BYTES } from "../tools/deck/deck-font-collect.js";
 import { parseEot } from "../tools/font-eot.js";
 import { embeddingInstallable } from "../tools/font-embed-prepare.js";
 import { detectFontFormat, parseSfnt, readEmbeddingBits } from "../tools/font-sfnt.js";
-import { fontFileSlug } from "./design-system-fonts.js";
+import { fontFileSlug } from "./design-system-font-download.js";
 import { designWarning, type DesignWarning } from "./design-warning.js";
 
 /**

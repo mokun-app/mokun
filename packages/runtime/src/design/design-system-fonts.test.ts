@@ -8,9 +8,9 @@ import {
   ensureDesignSystemFonts,
   missingFontFamilies,
   neededFontFamilies,
-  stylesheetFontFaces,
-  type FontFetch
+  stylesheetFontFaces
 } from "./design-system-fonts.js";
+import { type FontFetch } from "./design-system-font-download.js";
 import { designThemeFromCss } from "./design-system-theme.js";
 
 // No staged pack unless a test names one: Inter must go through the fetch path here.

@@ -39,9 +39,9 @@ import {
   DESIGN_FONT_WAIT_MS,
   neededFontFamilies,
   stylesheetFontFaces,
-  type FontFetch,
   type StylesheetFonts
 } from "./design-system-fonts.js";
+import { type FontFetch } from "./design-system-font-download.js";
 import { withDeadline } from "../utils/deadline.js";
 import { designSystemSpecimenHtml } from "./design-system-specimen.js";
 

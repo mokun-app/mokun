@@ -8,7 +8,7 @@ import { designCatalogPreview, warmDesignCatalogPreview } from "./design-catalog
 import { designSystemSpecimenHtml } from "./design-system-specimen.js";
 import { stageDesignPackPreviews } from "./design-pack-previews.js";
 import { resetDesignPackCacheForTests } from "./design-pack.js";
-import type { FontFetch } from "./design-system-fonts.js";
+import type { FontFetch } from "./design-system-font-download.js";
 
 // No network and no real config dir: Google answers "no such family" to every font a test's system names, unless a test serves it.
 beforeEach(() => {
