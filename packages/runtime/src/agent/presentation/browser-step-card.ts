@@ -10,7 +10,7 @@
  */
 
 import type { BrowserPaneEngineKind } from "../../tools/browser-pane/browser-pane-engine.js";
-import { redactBrowserPaneUrl } from "../../tools/browser-pane/browser-pane-diagnostics.js";
+import { redactBrowserPaneUrl } from "../../tools/browser-pane/browser-pane-url-redaction.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { browserActionPhrase } from "./formatters/tool-labels-browser.js";

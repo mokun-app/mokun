@@ -7,7 +7,7 @@
  * conversation's, like every `browserPane*` method.
  */
 
-import { redactBrowserPaneUrl } from "../../tools/browser-pane/browser-pane-diagnostics.js";
+import { redactBrowserPaneUrl } from "../../tools/browser-pane/browser-pane-url-redaction.js";
 import type { BrowserPaneHost } from "../../tools/browser-pane/browser-pane-host.js";
 import {
   announcedOriginsOfSession,

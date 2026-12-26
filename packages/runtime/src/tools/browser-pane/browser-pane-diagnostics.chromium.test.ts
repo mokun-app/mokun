@@ -8,7 +8,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { Browser } from "playwright";
 import { loadPlaywrightModule } from "../browser-verify/playwright.js";
-import { BrowserPaneDiagnostics, evaluateInPage } from "./browser-pane-diagnostics.js";
+import { BrowserPaneDiagnostics } from "./browser-pane-diagnostics.js";
+import { evaluateInPage } from "./browser-pane-evaluate.js";
 
 let browser: Browser | null = null;
 

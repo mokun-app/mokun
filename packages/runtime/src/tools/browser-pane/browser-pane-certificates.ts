@@ -13,7 +13,7 @@
 
 import type { Page, Request } from "playwright";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { redactBrowserPaneUrl } from "./browser-pane-diagnostics.js";
+import { redactBrowserPaneUrl } from "./browser-pane-url-redaction.js";
 import type {
   BrowserPaneCertificateKind,
   BrowserPaneCertificateWarning

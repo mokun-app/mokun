@@ -7,7 +7,7 @@
 
 import { pageSnapshot, pageText, type PaneSnapshotOptions } from "./browser-pane-actions.js";
 import { guardedPageCall } from "./browser-pane-agent-guard.js";
-import type { BrowserPaneEvaluateResult } from "./browser-pane-diagnostics.js";
+import type { BrowserPaneEvaluateResult } from "./browser-pane-evaluate.js";
 import {
   screenshotActiveTab,
   type PaneLogRead,

@@ -18,11 +18,8 @@ import {
   type PaneActionOutcome
 } from "./browser-pane-actions.js";
 import type { BrowserPaneCookieJar } from "./browser-pane-cookie-jar.js";
-import type {
-  BrowserPaneEvaluateResult,
-  BrowserPaneLogEntry,
-  BrowserPaneNetworkEntry
-} from "./browser-pane-diagnostics.js";
+import type { BrowserPaneEvaluateResult } from "./browser-pane-evaluate.js";
+import type { BrowserPaneLogEntry, BrowserPaneNetworkEntry } from "./browser-pane-log-entries.js";
 import { resolveBrowserPaneEngine, type BrowserPaneEngine } from "./browser-pane-engine.js";
 import { BrowserPaneNetworkGuard } from "./browser-pane-network-guard.js";
 import { BrowserPaneAgentActivity } from "./browser-pane-activity.js";
@@ -81,11 +78,8 @@ import {
 } from "./browser-pane-host-state.js";
 
 export * from "./browser-pane-types.js";
-export type {
-  BrowserPaneEvaluateResult,
-  BrowserPaneLogEntry,
-  BrowserPaneNetworkEntry
-} from "./browser-pane-diagnostics.js";
+export type { BrowserPaneEvaluateResult } from "./browser-pane-evaluate.js";
+export type { BrowserPaneLogEntry, BrowserPaneNetworkEntry } from "./browser-pane-log-entries.js";
 export {
   formatPickedElementReference,
   type PickedElement,

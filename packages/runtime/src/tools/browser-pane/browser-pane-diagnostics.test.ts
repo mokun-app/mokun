@@ -3,14 +3,11 @@ import type { CDPSession } from "playwright";
 
 import {
   BROWSER_PANE_CONSOLE_CAP,
-  BROWSER_PANE_ENTRY_TEXT_MAX,
   BROWSER_PANE_NETWORK_CAP,
-  BROWSER_PANE_URL_MAX,
-  BrowserPaneDiagnostics,
-  evaluateInPage,
-  redactBrowserPaneUrl,
-  remoteObjectText
+  BrowserPaneDiagnostics
 } from "./browser-pane-diagnostics.js";
+import { BROWSER_PANE_ENTRY_TEXT_MAX } from "./browser-pane-log-entries.js";
+import { BROWSER_PANE_URL_MAX } from "./browser-pane-url-redaction.js";
 
 interface FakeCdp {
   session: CDPSession;
@@ -40,35 +37,6 @@ function fakeCdp(): FakeCdp {
     }
   };
 }
-
-describe("redactBrowserPaneUrl", () => {
-  it("redacts token-bearing query values and leaves the rest", () => {
-    expect(
-      redactBrowserPaneUrl("https://api.example.test/cb?code=abc123&state=x&q=hi&token=zzz")
-    ).toBe("https://api.example.test/cb?code=redacted&state=x&q=hi&token=redacted");
-  });
-
-  it("redacts an implicit-flow fragment token and returns non-URL text unchanged", () => {
-    expect(redactBrowserPaneUrl("https://app.example.test/#access_token=abc&x=1")).toBe(
-      "https://app.example.test/#redacted"
-    );
-    expect(redactBrowserPaneUrl("not a url")).toBe("not a url");
-  });
-});
-
-describe("remoteObjectText", () => {
-  it("renders primitives, objects and CDP fallbacks", () => {
-    expect(remoteObjectText({ type: "string", value: "hello" })).toBe("hello");
-    expect(remoteObjectText({ type: "number", value: 42 })).toBe("42");
-    expect(remoteObjectText({ type: "object", value: { a: 1 } })).toBe('{"a":1}');
-    expect(remoteObjectText({ type: "object", subtype: "null", value: null })).toBe("null");
-    expect(remoteObjectText({ type: "number", unserializableValue: "-0" })).toBe("-0");
-    expect(remoteObjectText({ type: "function", description: "function f() {}" })).toBe(
-      "function f() {}"
-    );
-    expect(remoteObjectText({ type: "object" })).toBe("<object>");
-  });
-});
 
 describe("BrowserPaneDiagnostics", () => {
   it("collects console, exception and log entries with source location", async () => {
@@ -239,38 +207,5 @@ describe("BrowserPaneDiagnostics", () => {
     }
     expect(diagnostics.networkLog()).toHaveLength(BROWSER_PANE_NETWORK_CAP);
     expect(diagnostics.networkLog()[0]?.url).toBe("https://h.test/10");
-  });
-});
-
-describe("evaluateInPage", () => {
-  it("returns the value by value", async () => {
-    const cdp = fakeCdp();
-    cdp.send.mockResolvedValueOnce({ result: { type: "number", value: 3 } });
-    expect(await evaluateInPage(cdp.session, "1+2")).toEqual({ ok: true, value: 3 });
-    expect(cdp.send).toHaveBeenCalledWith(
-      "Runtime.evaluate",
-      expect.objectContaining({
-        expression: "1+2",
-        awaitPromise: true,
-        replMode: true
-      })
-    );
-  });
-
-  it("reports a thrown expression as an error", async () => {
-    const cdp = fakeCdp();
-    cdp.send.mockResolvedValueOnce({
-      exceptionDetails: { exception: { description: "ReferenceError: nope is not defined" } }
-    });
-    expect(await evaluateInPage(cdp.session, "nope")).toEqual({
-      ok: false,
-      error: "ReferenceError: nope is not defined"
-    });
-  });
-
-  it("reports a rejected CDP call as an error", async () => {
-    const cdp = fakeCdp();
-    cdp.send.mockRejectedValueOnce(new Error("Target closed"));
-    expect(await evaluateInPage(cdp.session, "1")).toEqual({ ok: false, error: "Target closed" });
   });
 });

@@ -1,7 +1,7 @@
 import type { Page } from "playwright";
 import type { BrowserPaneCookieJar } from "./browser-pane-cookie-jar.js";
 import type { ActionChanges } from "./browser-pane-action-watch.js";
-import { redactBrowserPaneUrl } from "./browser-pane-diagnostics.js";
+import { redactBrowserPaneUrl } from "./browser-pane-url-redaction.js";
 import type { BrowserPaneLocalFiles } from "./browser-pane-local-files.js";
 import {
   conciseError,

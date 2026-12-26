@@ -6,7 +6,7 @@
  * vocabulary, so matching it is language-free.
  */
 
-import { redactBrowserPaneUrl } from "./browser-pane-diagnostics.js";
+import { redactBrowserPaneUrl } from "./browser-pane-url-redaction.js";
 import { truncate } from "../../utils/text-utils.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 

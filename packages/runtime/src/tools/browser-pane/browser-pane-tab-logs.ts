@@ -10,11 +10,11 @@
 
 import type { BrowserContext, CDPSession, Frame, Page } from "playwright";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { BrowserPaneDiagnostics } from "./browser-pane-diagnostics.js";
 import {
-  BrowserPaneDiagnostics,
   type BrowserPaneLogEntry,
   type BrowserPaneNetworkEntry
-} from "./browser-pane-diagnostics.js";
+} from "./browser-pane-log-entries.js";
 import type { BrowserPanePageErrors } from "./browser-pane-types.js";
 
 interface TabLog {

@@ -5,7 +5,7 @@
 
 import type { Page } from "playwright";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { capBrowserPaneUrl } from "./browser-pane-diagnostics.js";
+import { capBrowserPaneUrl } from "./browser-pane-url-redaction.js";
 import { renderedTextScript, frameValue } from "./browser-pane-page-text.js";
 import { PROBE_RACE_MS, racePageRead } from "./browser-pane-page-state.js";
 import { paneDeadlineMs } from "./browser-pane-deadline.js";

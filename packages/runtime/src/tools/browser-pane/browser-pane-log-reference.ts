@@ -22,7 +22,7 @@ import {
   type DevtoolsConsoleRow,
   type DevtoolsNetworkRow
 } from "./browser-pane-devtools.js";
-import type { BrowserPaneLogEntry, BrowserPaneNetworkEntry } from "./browser-pane-diagnostics.js";
+import type { BrowserPaneLogEntry, BrowserPaneNetworkEntry } from "./browser-pane-log-entries.js";
 import type { BrowserPanePageSession } from "./browser-pane-page-session.js";
 import {
   chipLabel,

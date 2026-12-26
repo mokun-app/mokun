@@ -10,11 +10,13 @@
 import {
   BROWSER_PANE_CONSOLE_CAP,
   BROWSER_PANE_NETWORK_CAP,
-  redactBrowserPaneUrl,
-  type BrowserPaneDiagnostics,
+  type BrowserPaneDiagnostics
+} from "./browser-pane-diagnostics.js";
+import { redactBrowserPaneUrl } from "./browser-pane-url-redaction.js";
+import {
   type BrowserPaneLogEntry,
   type BrowserPaneNetworkEntry
-} from "./browser-pane-diagnostics.js";
+} from "./browser-pane-log-entries.js";
 import type { BrowserPanePageSession } from "./browser-pane-page-session.js";
 
 export type DevtoolsLevel = "error" | "warning" | "info" | "debug";

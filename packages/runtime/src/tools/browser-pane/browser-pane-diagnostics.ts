@@ -12,47 +12,21 @@
  * keeps the recent window — and never stores request headers (they carry
  * `Authorization` / `Cookie`). URLs keep their shape but sensitive query
  * values are redacted, because the pane's URLs routinely carry tokens.
- *
- * `evaluateInPage` runs an expression in the page for the agent's `evaluate`
- * action; it is a separate concern (execution, not observation) and lives here
- * only because both speak CDP `Runtime`.
- */
+ * */
 
 import type { CDPSession } from "playwright";
 import { truncate } from "../../utils/text-utils.js";
-import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
-import { asRecord, asScalarString } from "../../utils/unknown-record.js";
-import { paneDeadlineMs } from "./browser-pane-deadline.js";
+import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { asRecord } from "../../utils/unknown-record.js";
 import { FrameOrigins } from "./browser-pane-frame-origin.js";
-
-export interface BrowserPaneLogEntry {
-  kind: "console" | "log" | "exception";
-  /** Console API type (`log`, `error`, …) or CDP log level (`error`, `warning`, …, `info`). */
-  level: string;
-  text: string;
-  /** Receipt time in epoch ms (CDP timestamps are not comparable across domains). */
-  at: number;
-  url?: string;
-  line?: number;
-  /** Origin of the subframe that wrote it; absent for the main frame. */
-  frame?: string;
-}
-
-export interface BrowserPaneNetworkEntry {
-  method: string;
-  url: string;
-  at: number;
-  /** Resource type (`Document`, `XHR`, `Fetch`, `Script`, …). */
-  type?: string;
-  status?: number;
-  ok?: boolean;
-  mimeType?: string;
-  durationMs?: number;
-  /** Request-level failure text (blocked, aborted, DNS, …); absent when it completed. */
-  failed?: string;
-  /** Origin of the subframe that made the request; absent for the main frame. */
-  frame?: string;
-}
+import {
+  consoleEntryFromEvent,
+  exceptionEntryFromEvent,
+  logEntryFromEvent,
+  type BrowserPaneLogEntry,
+  type BrowserPaneNetworkEntry
+} from "./browser-pane-log-entries.js";
+import { capBrowserPaneUrl } from "./browser-pane-url-redaction.js";
 
 /**
  * Most recent entries kept per buffer (a ring, oldest dropped first).
@@ -60,25 +34,8 @@ export interface BrowserPaneNetworkEntry {
  */
 export const BROWSER_PANE_CONSOLE_CAP = 200;
 export const BROWSER_PANE_NETWORK_CAP = 300; // @provenance cap
-/**
- * Per-entry text cap; a page can log an unbounded string in one call.
- * @provenance cap
- */
-export const BROWSER_PANE_ENTRY_TEXT_MAX = 2_000;
-/**
- * Per-URL cap: ordinary request URLs are far shorter, so only pathological ones
- * (`data:` payloads, inlined query blobs) are cut, past the route and params.
- * @provenance cap
- */
-export const BROWSER_PANE_URL_MAX = 500;
 /** Newest entries a read returns when the caller names no `max`; the ring may hold more. */
 export const BROWSER_PANE_READ_DEFAULT = 50;
-/**
- * Budget of an agent-written script (developer mode): the script sets its own duration, so there is no latency to learn.
- * @provenance cap
- */
-export const BROWSER_PANE_EVALUATE_TIMEOUT_MS = 5_000;
-
 /**
  * Uncaught exceptions a collector keeps for {@link BrowserPaneDiagnostics.exceptionsSince}.
  * @provenance cap
@@ -89,222 +46,6 @@ const EXCEPTION_KEEP = 20;
  * @provenance cap
  */
 const PAGE_ERROR_LINE_MAX = 240;
-
-/**
- * Query parameters whose value never reaches the agent or the pane: the pane's
- * pages are sign-in flows and APIs, where these routinely carry live tokens.
- */
-const SENSITIVE_QUERY_PARAM_RE =
-  /^(?:access_?token|refresh_?token|id_?token|token|api_?key|apikey|key|secret|password|passwd|pwd|sig|signature|auth|authorization|session|session_?id|sid|jwt|bearer|code)$/i;
-
-const REDACTED = "redacted";
-
-/** Strip the values of token-bearing query parameters and fragment tokens. */
-export function redactBrowserPaneUrl(raw: string): string {
-  let url: URL;
-  try {
-    url = new URL(raw);
-  } catch {
-    return raw;
-  }
-  let changed = false;
-  for (const name of [...url.searchParams.keys()]) {
-    if (SENSITIVE_QUERY_PARAM_RE.test(name) && url.searchParams.get(name) !== REDACTED) {
-      url.searchParams.set(name, REDACTED);
-      changed = true;
-    }
-  }
-  if (url.hash && /(?:access_token|id_token|token|code)=/i.test(url.hash)) {
-    url.hash = `#${REDACTED}`;
-    changed = true;
-  }
-  return changed ? url.toString() : raw;
-}
-
-function capEntryText(text: string): string {
-  return truncate(text.trim(), BROWSER_PANE_ENTRY_TEXT_MAX);
-}
-
-/** A URL as stored: token values redacted, kept whole up to the cap, then cut with the shared truncation marker. */
-export function capBrowserPaneUrl(url: string): string {
-  return truncate(redactBrowserPaneUrl(url), BROWSER_PANE_URL_MAX);
-}
-
-/** A RemoteObject as one printable string (console args, evaluate result). */
-export function remoteObjectText(remote: unknown): string {
-  const object = asRecord(remote);
-  if (!object) return "";
-  if ("value" in object) {
-    const { value } = object;
-    if (value === null) return "null";
-    if (typeof value === "string") return value;
-    if (typeof value === "object") {
-      try {
-        return JSON.stringify(value);
-      } catch (error) {
-        noteSuppressedError("browser-pane-diagnostics.remoteObjectText", error, "probe");
-        return "[unserializable]";
-      }
-    }
-    return asScalarString(value, "undefined");
-  }
-  if (typeof object.unserializableValue === "string") return object.unserializableValue;
-  if (typeof object.description === "string") return object.description;
-  if (typeof object.type === "string") return `<${object.type}>`;
-  return "";
-}
-
-function firstCallFrame(stackTrace: unknown): { url?: string; line?: number } {
-  const frames = asRecord(stackTrace)?.callFrames;
-  const first = Array.isArray(frames) ? asRecord(frames[0]) : undefined;
-  if (!first) return {};
-  const url = typeof first.url === "string" && first.url ? capBrowserPaneUrl(first.url) : undefined;
-  const line = typeof first.lineNumber === "number" ? first.lineNumber : undefined;
-  return { ...(url ? { url } : {}), ...(line !== undefined ? { line } : {}) };
-}
-
-function consoleEntryFromEvent(event: Record<string, unknown>): BrowserPaneLogEntry {
-  const args = Array.isArray(event.args) ? event.args : [];
-  const text = args.map(remoteObjectText).filter(Boolean).join(" ");
-  const level = typeof event.type === "string" ? event.type : "log";
-  return {
-    kind: "console",
-    level,
-    text: capEntryText(text),
-    at: Date.now(),
-    ...firstCallFrame(event.stackTrace)
-  };
-}
-
-function exceptionEntryFromEvent(event: Record<string, unknown>): BrowserPaneLogEntry {
-  const details = asRecord(event.exceptionDetails) ?? {};
-  const exception = asRecord(details.exception);
-  const description =
-    exception && typeof exception.description === "string" ? exception.description : "";
-  const text =
-    description || (typeof details.text === "string" ? details.text : "Uncaught exception");
-  const url =
-    typeof details.url === "string" && details.url ? capBrowserPaneUrl(details.url) : undefined;
-  const line = typeof details.lineNumber === "number" ? details.lineNumber + 1 : undefined;
-  return {
-    kind: "exception",
-    level: "error",
-    text: capEntryText(text),
-    at: Date.now(),
-    ...(url ? { url } : {}),
-    ...(line !== undefined ? { line } : {})
-  };
-}
-
-function logEntryFromEvent(event: Record<string, unknown>): BrowserPaneLogEntry | undefined {
-  const entry = asRecord(event.entry);
-  if (!entry) return undefined;
-  const text = typeof entry.text === "string" ? entry.text : "";
-  if (!text) return undefined;
-  const level = typeof entry.level === "string" ? entry.level : "info";
-  const url = typeof entry.url === "string" && entry.url ? capBrowserPaneUrl(entry.url) : undefined;
-  const line = typeof entry.lineNumber === "number" ? entry.lineNumber : undefined;
-  return {
-    kind: "log",
-    level,
-    text: capEntryText(text),
-    at: Date.now(),
-    ...(url ? { url } : {}),
-    ...(line !== undefined ? { line } : {})
-  };
-}
-
-export interface BrowserPaneEvaluateResult {
-  ok: boolean;
-  value?: unknown;
-  error?: string;
-}
-
-function exceptionDetailsText(details: unknown): string {
-  const record = asRecord(details) ?? {};
-  const exception = asRecord(record.exception);
-  if (exception && typeof exception.description === "string" && exception.description) {
-    return exception.description;
-  }
-  return typeof record.text === "string" && record.text ? record.text : "The expression failed.";
-}
-
-/**
- * The value behind an evaluate result. REPL mode hands back a promise the
- * script returned without settling it, so an object result is read through
- * `callFunctionOn`, which awaits; primitives arrive by value.
- */
-async function settledValue(cdp: CDPSession, result: unknown): Promise<BrowserPaneEvaluateResult> {
-  const remote = asRecord(result) ?? {};
-  if (typeof remote.objectId !== "string") return { ok: true, value: remote.value };
-  const settled = asRecord(
-    await cdp.send("Runtime.callFunctionOn", {
-      objectId: remote.objectId,
-      functionDeclaration: "function () { return this; }",
-      returnByValue: true,
-      awaitPromise: true
-    })
-  );
-  if (settled?.exceptionDetails) {
-    return { ok: false, error: exceptionDetailsText(settled.exceptionDetails) };
-  }
-  return { ok: true, value: asRecord(settled?.result)?.value };
-}
-
-/** Resolves to `undefined` after `ms`; `cancel` drops the timer. */
-function wallClock(ms: number): { elapsed: Promise<undefined>; cancel: () => void } {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const elapsed = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => resolve(undefined), ms);
-    timer.unref?.();
-  });
-  return { elapsed, cancel: () => clearTimeout(timer) };
-}
-
-/**
- * Run a script in the page's main world; a rejected or throwing script reads as
- * `error`. REPL mode lets one call redeclare what an earlier call declared with
- * `const` / `let`, allows top-level `await`, and answers the completion value
- * of a statement list. The CDP `timeout` bounds synchronous run time only, so
- * the whole call — including awaiting a returned promise — also has a wall-clock
- * deadline; a promise that never settles is abandoned and answered as a failure.
- */
-export async function evaluateInPage(
-  cdp: CDPSession,
-  expression: string,
-  options: { timeoutMs?: number; deadlineMs?: number } = {}
-): Promise<BrowserPaneEvaluateResult> {
-  const timeoutMs = Math.max(1, options.timeoutMs ?? BROWSER_PANE_EVALUATE_TIMEOUT_MS);
-  const deadlineMs = Math.max(1, options.deadlineMs ?? paneDeadlineMs("read"));
-  const clock = wallClock(deadlineMs);
-  const run = (async (): Promise<BrowserPaneEvaluateResult> => {
-    const result = await cdp.send("Runtime.evaluate", {
-      expression,
-      awaitPromise: true,
-      replMode: true,
-      allowUnsafeEvalBlockedByCSP: true,
-      timeout: timeoutMs
-    });
-    const record = asRecord(result) ?? {};
-    if (record.exceptionDetails) {
-      return { ok: false, error: exceptionDetailsText(record.exceptionDetails) };
-    }
-    return await settledValue(cdp, record.result);
-  })().catch((error: unknown): BrowserPaneEvaluateResult => ({
-    ok: false,
-    error: unknownErrorMessage(error)
-  }));
-  try {
-    const finished = await Promise.race([run, clock.elapsed]);
-    if (finished) return finished;
-    return {
-      ok: false,
-      error: `The script did not finish within ${Math.max(1, Math.round(deadlineMs / 1_000))} s (a promise that never settles, a pending dialog, or a loop). Return a value that does not wait on it.`
-    };
-  } finally {
-    clock.cancel();
-  }
-}
 
 /** One CDP session feeding the collector; `id` keeps request ids of different sessions apart. */
 interface EventSource {

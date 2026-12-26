@@ -22,14 +22,13 @@ import type { BrowserPaneNetworkGuard } from "./browser-pane-network-guard.js";
 import type { BrowserPaneEngine, BrowserPaneEngineSession } from "./browser-pane-engine.js";
 import { readPageDisplay, type BrowserPaneDisplay } from "./browser-pane-display.js";
 import { BrowserPaneTabLogs } from "./browser-pane-tab-logs.js";
+import { type BrowserPaneDiagnostics } from "./browser-pane-diagnostics.js";
+import { evaluateInPage, type BrowserPaneEvaluateResult } from "./browser-pane-evaluate.js";
+import { redactBrowserPaneUrl } from "./browser-pane-url-redaction.js";
 import {
-  type BrowserPaneDiagnostics,
-  evaluateInPage,
-  redactBrowserPaneUrl,
-  type BrowserPaneEvaluateResult,
   type BrowserPaneLogEntry,
   type BrowserPaneNetworkEntry
-} from "./browser-pane-diagnostics.js";
+} from "./browser-pane-log-entries.js";
 import { BrowserPaneTabBook } from "./browser-pane-tab-book.js";
 import { BrowserPaneLoadErrors } from "./browser-pane-load-errors.js";
 import { installPagePrompts, watchPagePrompts } from "./browser-pane-page-prompts.js";

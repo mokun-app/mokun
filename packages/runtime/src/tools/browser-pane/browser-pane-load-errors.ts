@@ -7,7 +7,7 @@
  */
 
 import type { Page } from "playwright";
-import { redactBrowserPaneUrl } from "./browser-pane-diagnostics.js";
+import { redactBrowserPaneUrl } from "./browser-pane-url-redaction.js";
 import type { BrowserPaneLoadError } from "./browser-pane-types.js";
 
 /** Chromium's own error document: a committed navigation that is no page. */

@@ -2,7 +2,7 @@
 
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
-import { redactBrowserPaneUrl } from "./browser-pane-diagnostics.js";
+import { redactBrowserPaneUrl } from "./browser-pane-url-redaction.js";
 
 /** First line of a Playwright error — the call log below it is noise for a model. */
 export function conciseError(error: unknown): string {
