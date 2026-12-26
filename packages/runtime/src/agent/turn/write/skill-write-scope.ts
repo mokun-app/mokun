@@ -33,33 +33,29 @@ export function skillWriteSubjectPaths(toolName: string, argumentsJson: string):
   return fallback ? [fallback] : [];
 }
 
-/** The first scope refusal over all paths of the call; `active` lets a caller mute a guard id. */
+/** The first scope refusal over all paths of the call. */
 export function skillWriteScopeRefusal(
   toolName: string,
   argumentsJson: string,
-  policy: SkillWorkspacePolicy | undefined,
-  active: (guardId: SkillScopeGuardId) => boolean = () => true
+  policy: SkillWorkspacePolicy | undefined
 ): SkillWriteRefusal | undefined {
   if (!policy) return undefined;
   for (const path of skillWriteSubjectPaths(toolName, argumentsJson)) {
-    if (active("skill_package_scope") && shouldBlockSkillPackageWrite(path, policy)) {
+    if (shouldBlockSkillPackageWrite(path, policy)) {
       return {
         guardId: "skill_package_scope",
         refusal: buildSkillPackageWriteRefusal(policy),
         subject: path
       };
     }
-    if (active("skill_artifact_scope") && shouldBlockSkillArtifactWrite(path, policy)) {
+    if (shouldBlockSkillArtifactWrite(path, policy)) {
       return {
         guardId: "skill_artifact_scope",
         refusal: buildSkillArtifactRefusal(policy),
         subject: path
       };
     }
-    if (
-      active("skill_deliverable_scope") &&
-      shouldBlockSkillOffScopeDeliverableWrite(path, policy)
-    ) {
+    if (shouldBlockSkillOffScopeDeliverableWrite(path, policy)) {
       return {
         guardId: "skill_deliverable_scope",
         refusal: buildSkillOffScopeDeliverableRefusal(path, policy),

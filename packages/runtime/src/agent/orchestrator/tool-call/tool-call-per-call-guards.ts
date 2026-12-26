@@ -86,10 +86,10 @@ async function applyVerdict(
   tc: ProviderToolCall,
   verdict: PerCallVerdict
 ): Promise<boolean> {
-  const { guardId, refusal, subject, remedy } = verdict;
+  const { guardId, refusal, subject, remedy, arms } = verdict;
   const { policyEngine, sink, workspaceRoot } = state.options;
-  // Its block also arms a recovery mode, which the guard's own applier owns.
-  if (guardId === "workspace_create_existing" && policyEngine) {
+  // The applier that arms the mode owns this block's trace and steer note too.
+  if (arms === "create_on_existing" && policyEngine) {
     return applyCreateExistingGuard({
       workspaceRoot,
       toolCall: tc,

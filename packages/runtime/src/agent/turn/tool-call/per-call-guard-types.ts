@@ -13,11 +13,11 @@ import type { SkillWorkspacePolicy } from "../../../skills/skill-workspace-polic
 import type { PolicyRefusal } from "../../policy/steering-render.js";
 import type { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
 import type { ProvenanceClass } from "../../provenance/types.js";
-import type { SkillScopeGuardId } from "../write/skill-write-scope.js";
 
 /**
- * Where the two loops differ on purpose. A field here is the only place a loop
- * may run a guard differently.
+ * Which guards a loop runs differently, by kind of loop. The loops also differ
+ * in the facts they can fill (`PerCallGuardFacts`) and in how they apply a
+ * verdict: a sub-agent asks the serving class whether a guard blocks.
  */
 export interface PerCallLoopRules {
   /**
@@ -68,8 +68,6 @@ export interface PerCallGuardFacts {
   readonly hasPermissionChannel: boolean;
   readonly provenance?: PerCallProvenanceFacts | undefined;
   readonly skillWorkspacePolicy?: SkillWorkspacePolicy | undefined;
-  /** Mutes a skill write scope this loop does not block on. */
-  readonly skillScopeActive?: ((guardId: SkillScopeGuardId) => boolean) | undefined;
   /** Folders beside the workspace that may be written. */
   readonly writePrefixes?: string[] | undefined;
   /** Folders beside the workspace that may be read without a question. */
@@ -86,9 +84,14 @@ export interface PerCallVerdict {
   readonly subject: string;
   /** What the model can do instead; without one the policy engine cannot hold a recoverable block. */
   readonly remedy?: string;
+  /** Blocking also arms the recovery mode of this kind, where the loop has one. */
+  readonly arms?: "create_on_existing";
   /** The refusal stands whatever the serving class says about the guard. */
   readonly unconditional?: true;
-  /** A block result names no guard for it. */
+  /**
+   * The refusal of missing parent facts is no guard's own: a sub-agent's block
+   * result carries no guard id, `guardId` names the boundary it stands in for.
+   */
   readonly unnamed?: true;
 }
 

@@ -21,8 +21,6 @@ import {
 } from "../turn/tool-call/per-call-guard-types.js";
 import { PER_CALL_GUARDS } from "../turn/tool-call/per-call-guards.js";
 
-export { PARENT_GUARD_FACTS_UNAVAILABLE_MESSAGE } from "../turn/tool-call/per-call-guards.js";
-
 export interface SubAgentGuardContext {
   harness: SubAgentParentHarness;
   workspaceRoot: string;
@@ -129,8 +127,6 @@ function subAgentGuardFacts(ctx: SubAgentGuardContext): PerCallGuardFacts {
         }
       : {}),
     skillWorkspacePolicy: ctx.skillWorkspacePolicy,
-    skillScopeActive: (guardId) =>
-      resolveSubAgentGuardBlocksExecution(guardId, ctx.harness.servingClass),
     readPrefixes: () => ctx.readRoots ?? [],
     checksCreateOverExisting: true,
     guardFactsUnavailable: ctx.guardFactsUnavailable

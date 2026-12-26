@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+
+import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
+import { PER_CALL_GUARDS } from "../turn/tool-call/per-call-guards.js";
+import {
+  guardWorkspace,
+  SHARED_GUARD_CASES,
+  SHARED_PRECEDENCE_CASES,
+  SUB_AGENT_GUARD_CASES,
+  SUB_AGENT_PRECEDENCE_CASES,
+  untrustedLedger,
+  type GuardScenario
+} from "../turn/tool-call/per-call-guard-test-support.js";
+import {
+  applySubAgentPerCallGuard,
+  SAFE_DEFAULT_SUB_AGENT_HARNESS
+} from "./sub-agent-per-call-guards.js";
+
+async function guard(call: ProviderToolCall, scenario: GuardScenario) {
+  const workspaceRoot = await guardWorkspace();
+  return applySubAgentPerCallGuard(call, {
+    harness: SAFE_DEFAULT_SUB_AGENT_HARNESS,
+    workspaceRoot,
+    agentType: "general",
+    untrustedContentLedger: untrustedLedger(),
+    trustedMessages: [],
+    ...(scenario.skillPolicy ? { skillWorkspacePolicy: scenario.skillPolicy(workspaceRoot) } : {}),
+    ...(scenario.guardFactsUnavailable ? { guardFactsUnavailable: true } : {})
+  });
+}
+
+const cases = [...SHARED_GUARD_CASES, ...SUB_AGENT_GUARD_CASES];
+
+describe("sub-agent loop, every entry of the per-call guard list", () => {
+  it("has a case for each entry", () => {
+    expect(cases.map((entry) => entry.entry).sort()).toEqual(
+      PER_CALL_GUARDS.map((entry) => entry.id).sort()
+    );
+  });
+
+  it.each(cases)("$entry refuses its call and lets the other pass", async (guardCase) => {
+    expect(await guard(guardCase.refused, guardCase)).toMatchObject({
+      blocked: true,
+      message: expect.stringContaining(guardCase.refusal)
+    });
+    expect(await guard(guardCase.allowed, guardCase)).toEqual({ blocked: false });
+  });
+
+  it.each([...SHARED_PRECEDENCE_CASES, ...SUB_AGENT_PRECEDENCE_CASES])(
+    "$winner answers before $over",
+    async (precedence) => {
+      expect(await guard(precedence.refused, precedence)).toMatchObject({
+        blocked: true,
+        message: expect.stringContaining(precedence.refusal)
+      });
+    }
+  );
+});

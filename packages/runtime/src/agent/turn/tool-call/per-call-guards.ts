@@ -160,7 +160,14 @@ const createOverExisting: PerCallGuard = {
       relativePath
     });
     if (!refusal) return undefined;
-    return { verdict: { guardId: "workspace_create_existing", refusal, subject: relativePath } };
+    return {
+      verdict: {
+        guardId: "workspace_create_existing",
+        refusal,
+        subject: relativePath,
+        arms: "create_on_existing"
+      }
+    };
   }
 };
 
@@ -175,8 +182,7 @@ const skillWriteScope: PerCallGuard = {
     const refused = skillWriteScopeRefusal(
       call.function.name,
       call.function.arguments,
-      facts.skillWorkspacePolicy,
-      facts.skillScopeActive
+      facts.skillWorkspacePolicy
     );
     if (!refused) return undefined;
     const { guardId, refusal, subject } = refused;

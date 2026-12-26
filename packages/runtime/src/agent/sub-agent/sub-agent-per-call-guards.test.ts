@@ -7,9 +7,9 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import {
   applySubAgentPerCallGuard,
   buildUnavailableParentBrief,
-  PARENT_GUARD_FACTS_UNAVAILABLE_MESSAGE,
   resolveSubAgentGuardContext
 } from "./sub-agent-per-call-guards.js";
+import { PARENT_GUARD_FACTS_UNAVAILABLE_MESSAGE } from "../turn/tool-call/per-call-guards.js";
 import { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 
 function call(name: string, args: Record<string, unknown>): ProviderToolCall {
