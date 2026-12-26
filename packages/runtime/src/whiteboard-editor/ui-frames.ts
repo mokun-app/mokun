@@ -11,7 +11,8 @@ import {
 } from "../whiteboard/whiteboard-spec-types.js";
 import type { Actions } from "./actions.js";
 import { limitField } from "./ui-limits.js";
-import { deleteItems, duplicateItems, insertItem } from "./commands.js";
+import { deleteItems, duplicateItems } from "./commands.js";
+import { insertItem } from "./commands-insert.js";
 import { addTweak, moveFrameInOrder, patchFrame, setTweak } from "./commands-board.js";
 import type { EditorContext } from "./context.js";
 import { clear, h } from "./dom.js";

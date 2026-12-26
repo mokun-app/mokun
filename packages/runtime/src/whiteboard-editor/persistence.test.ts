@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
-import { insertItem, locate, moveItems } from "./commands.js";
+import { locate, moveItems } from "./commands.js";
+import { insertItem } from "./commands-insert.js";
 import type { EditorContext } from "./context.js";
 import type { SaveResult, WhiteboardHost } from "./host.js";
 import { Persistence } from "./persistence.js";

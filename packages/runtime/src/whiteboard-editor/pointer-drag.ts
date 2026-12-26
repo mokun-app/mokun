@@ -4,7 +4,8 @@
  * insert and connector drawing. `pointer.ts` routes events here.
  */
 
-import { moveItems, insertItem, type InsertKind } from "./commands.js";
+import { moveItems } from "./commands.js";
+import { insertItem, type InsertKind } from "./commands-insert.js";
 import { selectionUnits, unlockedIds } from "./commands-arrange.js";
 import { duplicateWithConnectors } from "./commands-connectors.js";
 import type { GestureEnv } from "./gesture.js";

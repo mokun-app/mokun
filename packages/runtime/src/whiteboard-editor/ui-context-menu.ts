@@ -4,7 +4,8 @@
  */
 
 import type { Actions } from "./actions.js";
-import { insertItem, locate } from "./commands.js";
+import { locate } from "./commands.js";
+import { insertItem } from "./commands-insert.js";
 import type { EditorContext } from "./context.js";
 import { hitTest } from "./hit-test.js";
 import type { PointerController } from "./pointer.js";

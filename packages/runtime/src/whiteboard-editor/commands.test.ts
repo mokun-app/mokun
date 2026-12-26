@@ -3,14 +3,8 @@ import { describe, expect, it } from "vitest";
 import { connectorLabelPoint, connectorLayout } from "../whiteboard/whiteboard-connector-route.js";
 import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
-import {
-  deleteItems,
-  duplicateItems,
-  insertItem,
-  locate,
-  moveItems,
-  reorderItems
-} from "./commands.js";
+import { deleteItems, duplicateItems, locate, moveItems, reorderItems } from "./commands.js";
+import { insertItem } from "./commands-insert.js";
 import { formatItems, hasMark, setText, toggleMark } from "./commands-format.js";
 import {
   addComment,

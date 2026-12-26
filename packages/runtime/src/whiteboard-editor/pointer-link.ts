@@ -30,13 +30,11 @@ import { locate } from "./commands.js";
 import { holdsText } from "./commands-format.js";
 import {
   connect,
-  connectCopyAt,
-  planQuickConnect,
-  quickConnect,
   rewireConnector,
   type ConnectorEnds,
   type EndRef
 } from "./commands-connectors.js";
+import { connectCopyAt, planQuickConnect, quickConnect } from "./commands-quick-connect.js";
 import { mindQuickAdd } from "./commands-blocks.js";
 import { hitTest, type Point } from "./hit-test.js";
 import type { Transient } from "./overlay.js";

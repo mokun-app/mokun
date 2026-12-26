@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { ownedElements } from "../whiteboard/whiteboard-owners.js";
 import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import { WHITEBOARD_LIMITS, type WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
-import { insertItem, insertStroke, moveItems } from "./commands.js";
+import { moveItems } from "./commands.js";
+import { insertItem, insertStroke } from "./commands-insert.js";
 import { connect } from "./commands-connectors.js";
 
 const note = (id: string) => ({

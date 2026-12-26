@@ -6,7 +6,8 @@ import {
 } from "../whiteboard/whiteboard-document.js";
 import { normalizeWhiteboardSpec } from "../whiteboard/whiteboard-spec.js";
 import type { WhiteboardSpec } from "../whiteboard/whiteboard-spec-types.js";
-import { deleteItems, insertItem, locate } from "./commands.js";
+import { deleteItems, locate } from "./commands.js";
+import { insertItem } from "./commands-insert.js";
 import { fileBoardKey, reconcileLocalCopy } from "./host-standalone.js";
 
 function board(): WhiteboardSpec {

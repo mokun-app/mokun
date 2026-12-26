@@ -15,7 +15,8 @@ import {
 import { contentText } from "../whiteboard/whiteboard-shorthand.js";
 import { truncate } from "../utils/text-utils.js";
 import type { Actions } from "./actions.js";
-import { editorSession, finalize, insertItem, locate, ownerAt } from "./commands.js";
+import { editorSession, finalize, locate, ownerAt } from "./commands.js";
+import { insertItem } from "./commands-insert.js";
 import { selectionUnits } from "./commands-arrange.js";
 import { cloneConnectors, connectorsAmong } from "./commands-connectors.js";
 import type { EditorContext } from "./context.js";

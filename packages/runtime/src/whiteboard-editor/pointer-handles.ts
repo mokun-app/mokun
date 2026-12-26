@@ -9,7 +9,8 @@
 
 import { elementBoardRect, rotatedBounds } from "../whiteboard/whiteboard-geometry.js";
 import { findOwnedElement } from "../whiteboard/whiteboard-owners.js";
-import { insertItem, locate } from "./commands.js";
+import { locate } from "./commands.js";
+import { insertItem } from "./commands-insert.js";
 import { selectionUnits, unlockedIds } from "./commands-arrange.js";
 import { cellAt } from "./commands-blocks.js";
 import { setWaypoints } from "./commands-connectors.js";

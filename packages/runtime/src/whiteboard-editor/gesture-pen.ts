@@ -5,7 +5,8 @@
  */
 
 import { ownedElements } from "../whiteboard/whiteboard-owners.js";
-import { deleteItems, insertStroke } from "./commands.js";
+import { deleteItems } from "./commands.js";
+import { insertStroke } from "./commands-insert.js";
 import { unlockedIds } from "./commands-arrange.js";
 import type { Gesture, GestureEnv } from "./gesture.js";
 import { distanceToSegment, type Point } from "./hit-test.js";
