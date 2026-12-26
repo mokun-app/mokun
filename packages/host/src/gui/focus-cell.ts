@@ -10,7 +10,7 @@ import {
 } from "./companion-session-route.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { saveSessionScope } from "./session-persist.js";
-import { openSessionScope } from "./session-lifecycle.js";
+import { openSessionScope } from "./session-focus.js";
 import { projectOf } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
 import type { ProjectContext } from "@mokun/runtime";

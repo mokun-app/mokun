@@ -40,11 +40,9 @@ import { bootstrapProviderAndSettings } from "./gui/provider-bootstrap.js";
 import { bootstrapMemory } from "./gui/memory-bootstrap.js";
 import { wireSharedAgentServices } from "./gui/wire-agent-controller.js";
 import { setupMcpLifecycle } from "./gui/mcp-lifecycle.js";
-import {
-  openBootSession,
-  setupCrossProcessSessionWatch,
-  setupSessionLifecycle
-} from "./gui/session-lifecycle.js";
+import { openBootSession } from "./gui/chat-project-open.js";
+import { setupSessionLifecycle } from "./gui/session-lifecycle.js";
+import { setupCrossProcessSessionWatch } from "./gui/session-store-watch.js";
 import { installFocusedSessionView, SessionHost } from "./gui/session-host.js";
 import { UnsavedSessionStash } from "./gui/unsaved-session-stash.js";
 import { sweepOrphanedIncognitoChats } from "./gui/incognito-session-wiring.js";

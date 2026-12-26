@@ -8,7 +8,7 @@ import {
   type ChatCompletionRequest
 } from "@mokun/runtime";
 
-import { listFocusedProjectSessions } from "./session-lifecycle.js";
+import { listFocusedProjectSessions } from "./session-search-wiring.js";
 import {
   createSessionHostFixture,
   GatedGateway,

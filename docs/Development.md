@@ -110,7 +110,7 @@ Which mark points at which cost:
 | -------------------------------------------------- | ------------------------------------ | --------------------------------------------------- |
 | `boot_ms`                                          | gui-server ready line                | Node spawn + module load (cold start)               |
 | `list.scan` / `list.rpc`                           | runtime list scan / Swift round trip | sidebar list path                                   |
-| `open.scope`, `switch.total`, `switch.savePrev`    | `session-lifecycle.ts`               | chat switch — transcript load and the previous save |
+| `open.scope`, `switch.total`, `switch.savePrev`    | `session-focus.ts`                   | chat switch — transcript load and the previous save |
 | `load.read`, `load.migrateRewrite`                 | `session-persist.ts`                 | restoring one session's transcript                  |
 | `state.broadcast` / `state.decode` / `state.apply` | runtime → Swift over the WS frame    | frame build, decode (off main) and apply (on main)  |
 | `timeline.build`, `list.recompute`                 | Swift view models                    | client-side derivation                              |

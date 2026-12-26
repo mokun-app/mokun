@@ -31,7 +31,7 @@ import {
 import { bootRuntime } from "./gui-server.js";
 import { setSessionPermissionRules } from "./gui/permission-settings-wiring.js";
 import { headlessRefusal } from "./headless-permission.js";
-import { openSessionScope } from "./gui/session-lifecycle.js";
+import { openSessionScope } from "./gui/session-focus.js";
 import type { SessionScope } from "./gui/session-scope.js";
 import { appDefaultPickOf } from "@mokun/runtime";
 

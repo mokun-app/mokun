@@ -23,7 +23,7 @@ import { archivedProjectRoots } from "@mokun/runtime";
 import { classifyChatSession, isDesignProjectRoot } from "@mokun/runtime";
 import { codeRootState, isServableCodeRoot } from "./companion-code-projects.js";
 import { hostFocusCell, type FocusCell } from "./focus-cell.js";
-import { listFocusedProjectSessions } from "./session-lifecycle.js";
+import { listFocusedProjectSessions } from "./session-search-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { effectiveWorkingFolder } from "@mokun/runtime";
 import { loadSessionMigrating } from "./session-persist.js";

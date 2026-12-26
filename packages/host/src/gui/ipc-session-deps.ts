@@ -13,7 +13,7 @@ import {
 import { focusedProjectOf, hostFocusCell, type FocusCell } from "./focus-cell.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { effectiveWorkingFolder, projectRootOf } from "@mokun/runtime";
-import { openSessionScope } from "./session-lifecycle.js";
+import { openSessionScope } from "./session-focus.js";
 import { isScopeBusy, type SessionScope } from "./session-scope.js";
 import { applyChatWorkingFolder, saveSessionScope } from "./session-persist.js";
 import { patchLiveSessionPins } from "./session-pins-wiring.js";

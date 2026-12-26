@@ -10,7 +10,7 @@ import { attachChatProjectReadOnlyPath, createChatProject } from "@mokun/runtime
 import { knowledgeRootsOf, narrowKnowledgeSearch } from "./knowledge-roots.js";
 import { chatScopeSummary, projectMemoryScope, projectOf, projectRootOf } from "@mokun/runtime";
 import { openInDesign } from "@mokun/runtime";
-import { listFocusedProjectSessions } from "./session-lifecycle.js";
+import { listFocusedProjectSessions } from "./session-search-wiring.js";
 import { sessionMessagingHost } from "./session-messaging-wiring.js";
 import { sessionWorkspaceGrants } from "./wire-builtin-tool-executor.js";
 import {

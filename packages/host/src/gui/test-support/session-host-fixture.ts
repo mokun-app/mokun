@@ -27,7 +27,8 @@ import { FolderManifestCache } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "../gui-runtime-context.js";
 import { ProjectContexts } from "@mokun/runtime";
 import { installFocusedSessionView, SessionHost } from "../session-host.js";
-import { openBootSession, setupSessionLifecycle } from "../session-lifecycle.js";
+import { openBootSession } from "../chat-project-open.js";
+import { setupSessionLifecycle } from "../session-lifecycle.js";
 import { UnsavedSessionStash } from "../unsaved-session-stash.js";
 
 /** Every user message of a request (the conversation's own questions plus harness tails). */
