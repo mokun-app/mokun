@@ -17,7 +17,8 @@ import {
   isRecencyActivity
 } from "./session-data-shape.js";
 import { storedActivityHashes } from "./session-db-record.js";
-import type { SessionMessageLayout, SessionRow } from "./session-db.js";
+import type { SessionRow } from "./session-db.js";
+import type { SessionMessageLayout } from "./session-db-messages.js";
 import type { SessionData } from "./session-store.js";
 
 type TranscriptMessage = SessionData["messages"][number];

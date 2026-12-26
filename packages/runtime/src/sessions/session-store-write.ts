@@ -7,20 +7,22 @@
  */
 import type { DatabaseSync } from "node:sqlite";
 import {
-  deleteMessagesFrom,
   getSessionRow,
+  upsertSessionRow,
+  withReadTx,
+  withSessionTx,
+  type SessionRow
+} from "./session-db.js";
+import {
+  deleteMessagesFrom,
   selectSessionMessageCount,
   selectSessionMessageJsonAt,
   selectSessionMessageJsons,
   selectSessionMessageLayouts,
   upsertMessages,
-  upsertSessionRow,
-  withReadTx,
-  withSessionTx,
   type SessionMessageLayout,
-  type SessionMessageRow,
-  type SessionRow
-} from "./session-db.js";
+  type SessionMessageRow
+} from "./session-db-messages.js";
 import {
   messageRowsFor,
   splitMatchesRow,

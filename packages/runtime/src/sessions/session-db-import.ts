@@ -21,20 +21,16 @@ import { getSessionsDir, readSessionData, sessionTranscriptCache } from "./sessi
 import { isReadOnlyHandle } from "../utils/sqlite-file.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
+import { isBusyError, getSessionRow, upsertSessionRow, withSessionTx } from "./session-db.js";
 import {
-  isBusyError,
   getImportedFile,
   getImportedDirMtime,
   sessionImportsMap,
   recordImportedDir,
-  upsertMessages,
-  deleteAllMessages,
   recordImportedFile,
-  getSessionRow,
-  upsertSessionRow,
-  withSessionTx,
   type ImportedFileState
-} from "./session-db.js";
+} from "./session-db-import-state.js";
+import { upsertMessages, deleteAllMessages } from "./session-db-messages.js";
 import { sharedChatWorkspaceRoot } from "../tools/workspace-write/session-workspace-scope.js";
 import { messageRowsFor, splitSessionRecord, toSessionRow } from "./session-db-record.js";
 import { restoreIndexByPosition } from "./session-restore.js";

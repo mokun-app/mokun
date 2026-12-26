@@ -4,12 +4,8 @@ import type { AppSettings } from "../settings/app-settings.js";
 import type { StoreMessage } from "../contracts/store-message.js";
 import type { SessionData, SessionSaveState } from "./session-data.js";
 import { sessionTranscriptCache } from "./session-file-io.js";
-import {
-  ensureSessionDb,
-  getSessionRow,
-  selectMessagePage,
-  sessionRowExists
-} from "./session-db.js";
+import { ensureSessionDb, getSessionRow, sessionRowExists } from "./session-db.js";
+import { selectMessagePage } from "./session-db-messages.js";
 import { assembleSessionData, assembleSessionMetadata } from "./session-db-record.js";
 import { planPersist, writePlanned } from "./session-store-write.js";
 import {

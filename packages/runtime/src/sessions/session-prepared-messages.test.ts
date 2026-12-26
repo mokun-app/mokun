@@ -27,8 +27,8 @@ vi.mock("./session-data-shape.js", async (importOriginal) => {
   };
 });
 
-vi.mock("./session-db.js", async (importOriginal) => {
-  const real = await importOriginal<typeof import("./session-db.js")>();
+vi.mock("./session-db-messages.js", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./session-db-messages.js")>();
   return {
     ...real,
     selectSessionMessageJsons: (...args: Parameters<typeof real.selectSessionMessageJsons>) => {

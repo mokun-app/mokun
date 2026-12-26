@@ -4,7 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { upsertMessages, openSessionDbFile, upsertSessionRow } from "./session-db.js";
+import { openSessionDbFile, upsertSessionRow } from "./session-db.js";
+import { upsertMessages } from "./session-db-messages.js";
 import {
   INCOGNITO_REGISTRY_DIR,
   purgeIncognitoSession,
