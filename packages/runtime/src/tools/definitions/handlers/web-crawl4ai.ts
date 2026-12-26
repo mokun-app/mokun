@@ -52,25 +52,14 @@ function parseJsonFromProcessOutput(stdout: string): Record<string, unknown> | n
   return null;
 }
 
-export async function runCrawl4Ai(
-  url: string,
-  options: { deep?: boolean } = {}
-): Promise<{ markdown: string; error?: string } | null> {
-  // Deep mode adds an explicit scroll loop (for infinite feeds / lazy-loaded
-  // grids) and a longer render budget. It is used by the dynamic-collection
-  // escalation so chat can recover client-side pages WITHOUT a browser MCP.
-  const deep = options.deep === true;
-  const refusal = await admitEngineUrl(url, currentHopAdmission());
-  if (refusal !== undefined) return { markdown: "", error: `Page not rendered: ${refusal}` };
-  reportToolProgress({
-    activity: phrase("progress.rendering_in_browser", { host: progressHostLabel(url) })
-  });
+/** The Python program that renders one page with Crawl4AI and prints one JSON line. */
+function crawl4AiScript(deep: boolean): string {
   const deepConfigArgs = deep
     ? String.raw`, page_timeout=60000, delay_before_return_html=2.0, js_code=[
                 "await (async () => { for (let i = 0; i < 24; i++) { window.scrollTo({ top: document.body.scrollHeight, left: 0, behavior: \"instant\" }); await new Promise(r => setTimeout(r, 700)); } })();"
             ]`
     : "";
-  const script = String.raw`
+  return String.raw`
 import asyncio, json, sys
 
 async def main():
@@ -121,9 +110,12 @@ async def main():
 
 asyncio.run(main())
 `;
+}
 
+/** `PATH` for the interpreter spawn: the usual Python install places before the inherited one. */
+function pythonSearchPath(): string {
   const home = process.env.HOME ?? process.env.USERPROFILE ?? "";
-  const extraPath = [
+  return [
     "/opt/homebrew/bin",
     "/usr/local/bin",
     home ? `${home}/.local/bin` : "",
@@ -134,7 +126,14 @@ asyncio.run(main())
   ]
     .filter(Boolean)
     .join(":");
+}
 
+/** Run the script with the first Python found; null when there is none. */
+async function runCrawlScript(
+  script: string,
+  url: string,
+  extraPath: string
+): Promise<{ markdown: string; error?: string } | null> {
   const commands = ["python3", "python"];
   for (const command of commands) {
     try {
@@ -174,6 +173,24 @@ asyncio.run(main())
     }
   }
   return null;
+}
+
+export async function runCrawl4Ai(
+  url: string,
+  options: { deep?: boolean } = {}
+): Promise<{ markdown: string; error?: string } | null> {
+  // Deep mode adds an explicit scroll loop (for infinite feeds / lazy-loaded
+  // grids) and a longer render budget. It is used by the dynamic-collection
+  // escalation so chat can recover client-side pages WITHOUT a browser MCP.
+  const deep = options.deep === true;
+  const refusal = await admitEngineUrl(url, currentHopAdmission());
+  if (refusal !== undefined) return { markdown: "", error: `Page not rendered: ${refusal}` };
+  reportToolProgress({
+    activity: phrase("progress.rendering_in_browser", { host: progressHostLabel(url) })
+  });
+  const script = crawl4AiScript(deep);
+  const extraPath = pythonSearchPath();
+  return runCrawlScript(script, url, extraPath);
 }
 
 /**
