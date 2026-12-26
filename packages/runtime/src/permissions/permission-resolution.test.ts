@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   formatPermissionRejection,
-  normalizePermissionResolution
+  normalizePermissionResolution,
+  REFUSED_NEXT_STEP
 } from "./permission-resolution.js";
 
 describe("permission-resolution", () => {
@@ -36,5 +37,33 @@ describe("permission-resolution", () => {
     expect(message).toMatch(/needs the user's approval/);
     expect(message).toMatch(/this run cannot ask/);
     expect(message).not.toMatch(/cancelled/);
+  });
+
+  it("passes a structured resolution through untouched, with what it asks to remember", () => {
+    const resolution = { allowed: true as const, rememberPathPrefix: "/data/out" };
+    expect(normalizePermissionResolution(resolution)).toBe(resolution);
+    const refusal = { allowed: false as const, code: "superseded" as const };
+    expect(normalizePermissionResolution(refusal)).toBe(refusal);
+  });
+
+  it("invites a retry only for a request a newer one cancelled", () => {
+    const superseded = formatPermissionRejection("superseded");
+    expect(superseded).toContain("[permission denied: superseded]");
+    expect(superseded).toMatch(/Retry the command if still needed/);
+    expect(formatPermissionRejection("cancelled")).toBe("[permission denied: run cancelled]");
+  });
+
+  it("tells an unattended run that the unconfirmed command did not run", () => {
+    const message = formatPermissionRejection("needs_user_confirmation");
+    expect(message).toMatch(/It was not run/);
+    expect(message).toMatch(/nobody can/);
+    expect(message).not.toMatch(/Retry/);
+  });
+
+  it("tells the model not to repeat a call the user refused", () => {
+    expect(formatPermissionRejection("user_denied")).toBe(
+      `[permission denied by user] ${REFUSED_NEXT_STEP}`
+    );
+    expect(REFUSED_NEXT_STEP).toMatch(/^Do not repeat this call/);
   });
 });
