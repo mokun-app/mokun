@@ -5,15 +5,10 @@ import {
   type BrowserPaneActiveViewParts
 } from "./browser-pane-active-view.js";
 import type { BrowserPaneEngine } from "./browser-pane-engine.js";
+import { fakeCdpSession, fakePage } from "./browser-pane-page-fixture.js";
 
-function fakePage(url: string, title: string): Page {
-  return {
-    url: () => url,
-    title: () => Promise.resolve(title),
-    viewportSize: () => ({ width: 800, height: 600 }),
-    setViewportSize: () => Promise.resolve()
-  } as unknown as Page;
-}
+const tab = (url: string, title: string): Page =>
+  fakePage({} as BrowserContext, { url: () => url, title: async () => title });
 
 function viewOf(first: Page, overrides: Partial<BrowserPaneActiveViewParts> = {}) {
   const newCDPSession = vi.fn(() => Promise.reject(new Error("no session")));
@@ -34,8 +29,8 @@ function viewOf(first: Page, overrides: Partial<BrowserPaneActiveViewParts> = {}
 
 describe("BrowserPaneActiveView", () => {
   it("reads the address and title of the tab brought into view", async () => {
-    const next = fakePage("https://example.test/next", "Next");
-    const { view, parts } = viewOf(fakePage("about:blank", ""));
+    const next = tab("https://example.test/next", "Next");
+    const { view, parts } = viewOf(tab("about:blank", ""));
 
     await view.show(next);
 
@@ -46,8 +41,8 @@ describe("BrowserPaneActiveView", () => {
   });
 
   it("neither attaches to a crashed tab nor reads its title", async () => {
-    const dead = fakePage("https://example.test/dead", "Dead");
-    const { view, parts, newCDPSession } = viewOf(fakePage("about:blank", ""), {
+    const dead = tab("https://example.test/dead", "Dead");
+    const { view, parts, newCDPSession } = viewOf(tab("about:blank", ""), {
       isCrashed: (page) => page === dead
     });
 
@@ -60,7 +55,7 @@ describe("BrowserPaneActiveView", () => {
   });
 
   it("stops loading when the tab in view crashes", () => {
-    const { view, parts } = viewOf(fakePage("about:blank", ""));
+    const { view, parts } = viewOf(tab("about:blank", ""));
     view.markLoading();
 
     view.dropCrashed();
@@ -70,10 +65,24 @@ describe("BrowserPaneActiveView", () => {
   });
 
   it("has nothing to wait for when a tab inherits no emulation", () => {
-    const first = fakePage("about:blank", "");
+    const first = tab("about:blank", "");
     const { view } = viewOf(first);
 
-    expect(view.inheritEmulation(fakePage("about:blank", ""), first)).toBeUndefined();
+    expect(view.inheritEmulation(tab("about:blank", ""), first)).toBeUndefined();
     expect(view.inheritEmulation(first, undefined)).toBeUndefined();
+  });
+
+  it("attaches a DevTools session and a screencast to the tab brought into view", async () => {
+    const cdp = fakeCdpSession();
+    const newCDPSession = vi.fn(async () => cdp);
+    const context = { newCDPSession } as unknown as BrowserContext;
+    const next = tab("https://example.test/next", "Next");
+    const { view } = viewOf(tab("about:blank", ""), { context });
+
+    await view.show(next);
+
+    expect(newCDPSession).toHaveBeenCalledWith(next);
+    expect(view.shows(next)).toBe(true);
+    expect(view.pickScope).toEqual({ cdp, page: next, context });
   });
 });

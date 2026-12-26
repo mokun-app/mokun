@@ -1,7 +1,7 @@
 /**
  * The view of the tab the pane shows: its page and DevTools session, address,
  * title, loading and history, its size and appearance, and its screencast.
- * Which tabs exist and which one is shown is `browser-pane-page-session.ts`.
+ * Which tabs exist and which one is shown is `browser-pane-open-tabs.ts`.
  */
 
 import type { Browser, BrowserContext, CDPSession, Page } from "playwright";

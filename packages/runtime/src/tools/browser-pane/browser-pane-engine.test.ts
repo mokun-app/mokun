@@ -11,6 +11,7 @@ import {
   type ExtensionProfile
 } from "./chrome-extension/extension-profiles.js";
 import { FakeExtension } from "./chrome-extension/extension-fixture.js";
+import { fakeCdpSession, fakePage } from "./browser-pane-page-fixture.js";
 
 const connectOverCDP = vi.fn();
 vi.mock("../browser-verify/playwright.js", () => ({
@@ -32,25 +33,6 @@ const PROFILE: ExtensionProfile = {
   executablePath: "/invented/chrome/bin"
 };
 
-/** A page of the user's Chrome as Playwright shows it over the extension: no viewport of its own. */
-function fakePage(context: BrowserContext): Page {
-  const page = Object.assign(new EventEmitter(), {
-    url: () => "https://garden.example/beds",
-    title: async () => "Raised beds",
-    isClosed: () => false,
-    opener: async () => null,
-    mainFrame: () => ({}),
-    frames: () => [],
-    context: () => context,
-    viewportSize: () => null,
-    setViewportSize: vi.fn(async () => undefined),
-    evaluate: vi.fn(async (expression: string) =>
-      expression.includes("innerWidth") ? [901, 702, 2] : "complete"
-    )
-  });
-  return page as unknown as Page;
-}
-
 function fakeBrowser(): {
   browser: Browser;
   context: BrowserContext;
@@ -58,12 +40,7 @@ function fakeBrowser(): {
   newContext: ReturnType<typeof vi.fn>;
 } {
   const newContext = vi.fn();
-  const cdp = {
-    send: vi.fn(async () => ({})),
-    on: vi.fn(),
-    off: vi.fn(),
-    detach: vi.fn(async () => undefined)
-  };
+  const cdp = fakeCdpSession();
   const context = Object.assign(new EventEmitter(), {
     newCDPSession: vi.fn(async () => cdp),
     newPage: vi.fn(),
@@ -73,6 +50,7 @@ function fakeBrowser(): {
     exposeBinding: vi.fn(),
     addInitScript: vi.fn()
   }) as unknown as BrowserContext;
+  // A page of the user's Chrome as Playwright shows it over the extension.
   const page = fakePage(context);
   (context as unknown as { pages: () => Page[] }).pages = () => [page];
   const browser = Object.assign(new EventEmitter(), {
