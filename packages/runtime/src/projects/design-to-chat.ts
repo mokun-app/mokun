@@ -26,9 +26,9 @@ import type { LineageSource } from "../tools/artifact/artifact-lineage.js";
 import {
   chatProjectSummary,
   createChatProject,
-  withReadOnlyPath,
   type ChatProjectSummary
 } from "./chat-project-admin.js";
+import { withReadOnlyPath } from "./chat-project-read-only-paths.js";
 import { withRepoSystem } from "./design-folder-system.js";
 import { recordDesignSourceBaseline } from "./design-source-sync.js";
 import {

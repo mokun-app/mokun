@@ -11,13 +11,11 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listChatProjects } from "./chat-project-admin.js";
 import { readChatProjectIndex } from "../chat/chat-project-index.js";
+import { createChatProject, getChatProject, updateChatProject } from "./chat-project-admin.js";
 import {
   attachChatProjectReadOnlyPath,
-  removeChatProjectReadOnlyPath,
-  createChatProject,
-  getChatProject,
-  updateChatProject
-} from "./chat-project-admin.js";
+  removeChatProjectReadOnlyPath
+} from "./chat-project-read-only-paths.js";
 import {
   attachChatProjectDocument,
   removeChatProjectDocument

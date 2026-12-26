@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { normalizeDesignProjectFact } from "../tools/artifact/design-project.js";
 
-import { withReadOnlyPath } from "./chat-project-admin.js";
+import { withReadOnlyPath } from "./chat-project-read-only-paths.js";
 import { slugifyChatName } from "../chat/chat-name-slug.js";
 import {
   findChatProject,

@@ -160,6 +160,11 @@ export * from "./chat/chat-project-context.js";
 export { slugifyChatName } from "./chat/chat-name-slug.js";
 export { chatProjectSources } from "./chat/chat-project-sources.js";
 export * from "./projects/chat-project-admin.js";
+export {
+  attachChatProjectReadOnlyPath,
+  removeChatProjectReadOnlyPath,
+  withReadOnlyPath
+} from "./projects/chat-project-read-only-paths.js";
 export * from "./chat/chat-project-archive.js";
 export * from "./chat/chat-project-order.js";
 export * from "./projects/design-folder-system.js";
