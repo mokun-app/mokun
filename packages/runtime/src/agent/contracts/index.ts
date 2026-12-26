@@ -10,7 +10,8 @@ export {
   type ProjectContracts
 } from "./types.js";
 
-export { detectContractDrift, scanProjectContracts } from "./scanner.js";
+export { detectContractDrift } from "./contract-drift.js";
+export { scanProjectContracts } from "./scanner.js";
 
 export {
   contractMapExists,

@@ -8,7 +8,8 @@ import {
   type ContractMapUpdateResult,
   type ProjectContracts
 } from "./types.js";
-import { detectContractDrift, scanProjectContracts } from "./scanner.js";
+import { detectContractDrift } from "./contract-drift.js";
+import { scanProjectContracts } from "./scanner.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 function relPath(root: string, rel: string): string {
