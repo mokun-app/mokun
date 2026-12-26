@@ -133,3 +133,18 @@ export {
   type McpSecretVault,
   type McpSecretVaultOptions
 } from "./mcp/mcp-secret-vault.js";
+export {
+  readAndValidateMcpFile,
+  assertSupportedMcpTransport,
+  MCP_SSE_UNSUPPORTED
+} from "./mcp/validator.js";
+export { readMcpConfigDocument, type NormalizedMcpServer } from "./mcp/mcp-config-normalize.js";
+export { parsePastedMcpText } from "./mcp/mcp-paste-text.js";
+export {
+  installMcpBundle,
+  mcpBundlesRoot,
+  previewMcpBundle,
+  removeMcpBundleDir,
+  type McpbInstallResult,
+  type McpbPreview
+} from "./mcp/mcpb-install.js";

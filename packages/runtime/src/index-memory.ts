@@ -73,3 +73,21 @@ export {
 
 export { memoryOfferChoice, memoryOfferRequest } from "./memory/memory-offer.js";
 export type { MemoryOfferVerdict } from "./tools/definitions/handlers/memory-tool-handlers.js";
+export {
+  MemoryContextInjector,
+  type MemoryInjectionConfig,
+  type MemoryInjectionResult,
+  type MemoryProjectScope
+} from "./memory/memory-context-injector.js";
+export {
+  normalizeMemoryLinkIds,
+  selectMemoriesPreferringPrimary,
+  isForeignMemoryWorkspace,
+  MAX_MEMORY_LINKS
+} from "./memory/memory-link-scope.js";
+export { LEGACY_UNSCOPED_WORKSPACE_HASH } from "./memory/workspace-scope.js";
+export { MemoryConsolidator } from "./memory/memory-consolidator.js";
+export {
+  MEMORY_NEAR_DUPLICATE_SIMILARITY,
+  MEMORY_RELATED_SIMILARITY
+} from "./memory/memory-embedding-service.js";

@@ -94,3 +94,97 @@ export {
 } from "./provider/serving-slots.js";
 export { suggestAgentHandle } from "./agent/agent-runs/agent-handle.js";
 export type { AgentDidNotRunWire, AgentRunEndWire } from "./agent/agent-runs/agents-wire.js";
+export type {
+  AgentDiagnosticWire,
+  AgentGrantLabelWire,
+  AgentGrantSuggestionWire,
+  AgentInboxFilter,
+  AgentInboxRunWire,
+  AgentNextRunWire,
+  AgentPendingWire,
+  AgentStatusEntryWire,
+  AgentTriggerDiagnosticWire,
+  AgentRunWire,
+  AgentSummaryWire,
+  AgentsHost,
+  AgentsStatusWire,
+  AgentWaitingWire,
+  AgentWouldDoWire,
+  AgentHomeParam,
+  AgentHomeRefusal,
+  AgentWriteScope,
+  ScheduledWorkspaceWire,
+  ScheduledWorkspacePlanWire,
+  AgentsTrayWire
+} from "./agent/agent-runs/agents-wire.js";
+export {
+  AGENT_RUN_RETENTION,
+  decideRunStart,
+  isListedInChatList,
+  isProblemRun,
+  isTerminalStatus,
+  isUnreadRun,
+  pickRunsToArchive,
+  SKIP_REASON_PAUSED,
+  type AgentRunRecord,
+  agentRunUntrustedInput,
+  type AgentRunStartKind,
+  type AgentRunStatus,
+  type RunStartDecision
+} from "./agent/agent-runs/run-policy.js";
+export type { SubmitUntrustedInput } from "./agent/provenance/untrusted-content-ledger.js";
+export { registerProvenanceEmbeddingProvider } from "./agent/provenance/provenance-embedding-provider.js";
+export {
+  agentConfigKey,
+  blockedReason,
+  evaluatePreflight,
+  mcpServersOf,
+  type PreflightFacts,
+  type PreflightProblem
+} from "./agent/agent-runs/preflight.js";
+export { chatAgentSeedOf, type ChatAgentSeed } from "./agent/agent-runs/chat-seed.js";
+export {
+  listAgentTemplates,
+  type AgentTemplateCategory,
+  type AgentTemplateSetup,
+  type AgentTemplateWire
+} from "./agent/agent-runs/agent-templates.js";
+export { runAgentScript, type ScriptRunResult } from "./agent/agent-runs/script-run.js";
+export { scriptCoveredByGrants } from "./agent/agent-runs/script-grant.js";
+export { writeAgentRunToLibrary } from "./chat/agent-run-library.js";
+export { addFileToProjectLibrary, type LibraryAddResult } from "./chat/library-add.js";
+export { checkModelReachable } from "./provider/model-reachability.js";
+export { grantLabel, grantLabels, toolNameLabel } from "./agent/agent-runs/grant-label.js";
+export {
+  effectiveNotifyMode,
+  finalAnswerOf,
+  isNothingNewAnswer,
+  NOTHING_NEW_TOKEN,
+  QUIET_RUN_INSTRUCTION,
+  type NotifyMode
+} from "./agent/sub-agent/quiet-run.js";
+export { workflowRunInstruction } from "./agent/agent-runs/workflow-step.js";
+export {
+  missedOccurrence,
+  nextOccurrence,
+  scheduleTriggerKey,
+  slotIsFresh
+} from "./agent/sub-agent/schedule.js";
+export {
+  dueStep,
+  expiredSlotReason,
+  fileIsStable,
+  FILE_STABLE_MS,
+  retryDelayMs,
+  type DueStep,
+  type LookedSignature,
+  type StartAnswer
+} from "./agent/agent-runs/due-policy.js";
+export { validTimeZone } from "./agent/sub-agent/schedule-clock.js";
+export {
+  HOST_TIME_ZONE_HEADER,
+  hostTimeZone,
+  noteHostTimeZone,
+  onHostTimeZoneChange
+} from "./agent/agent-runs/host-time-zone.js";
+export { folderTriggerMatcher } from "./agent/agent-runs/folder-pattern.js";
