@@ -48,12 +48,28 @@ export interface WsConnectionParts {
   ): void;
 }
 
-/** Authenticates one upgraded socket and wires it to the state broadcaster. */
-export function handleWsConnection(
+/** `handleWsConnection` behind a catch: a socket that fails to wire is closed, never fatal. */
+export function acceptWsConnection(
   ws: WebSocket,
   req: IncomingMessage,
   parts: WsConnectionParts
 ): void {
+  try {
+    handleWsConnection(ws, req, parts);
+  } catch (error) {
+    // A throw here would reach uncaughtException and shut the runtime down.
+    noteSuppressedError("ipc-server.handleConnection", error, "best-effort");
+    parts.broadcaster.removeClient(ws);
+    try {
+      ws.close(1011, "Internal error");
+    } catch (closeError) {
+      noteSuppressedError("ipc-server.handleConnection.close", closeError, "best-effort");
+    }
+  }
+}
+
+/** Authenticates one upgraded socket and wires it to the state broadcaster. */
+function handleWsConnection(ws: WebSocket, req: IncomingMessage, parts: WsConnectionParts): void {
   guardWebSocket(ws);
   const allowQueryToken =
     (process.env.MOKUN_WS_QUERY_TOKEN ?? "").trim().toLowerCase() === "1" ||
