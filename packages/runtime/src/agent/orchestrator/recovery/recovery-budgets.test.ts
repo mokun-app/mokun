@@ -151,8 +151,10 @@ describe("recovery budget table", () => {
       "sub_agent:reasoning_only",
       "sub_agent:empty_response"
     ]);
-    expect(subAgentRefundKeys("workingBatch")).toEqual(["sub_agent:failed_turns"]);
-    expect(subAgentRefundKeys("executedBatch")).toEqual(["sub_agent:malformed_call"]);
+    expect(subAgentRefundKeys("executedBatch")).toEqual([
+      "sub_agent:malformed_call",
+      "sub_agent:failed_turns"
+    ]);
     expect(subAgentRefundKeys("actingTurn")).toEqual(["sub_agent:explore_only"]);
   });
 

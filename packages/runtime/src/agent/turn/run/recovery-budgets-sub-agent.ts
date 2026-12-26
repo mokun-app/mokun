@@ -40,11 +40,15 @@ export const SUB_AGENT_RECOVERY_BUDGETS = {
     limit: 2,
     refundedBySubAgent: "toolTurn"
   },
-  /** All-failed tool turns in a row that are re-asked; the next one ends the run. @provenance cap */
+  /**
+   * Tool turns in a row in which no call succeeded that are re-asked; the next
+   * one ends the run.
+   * @provenance cap
+   */
   subAgentFailedTurns: {
     budgetKey: "sub_agent:failed_turns",
     limit: 2,
-    refundedBySubAgent: "workingBatch"
+    refundedBySubAgent: "executedBatch"
   },
   /**
    * Read-only turns in a row at which a general sub-agent is told to act, and

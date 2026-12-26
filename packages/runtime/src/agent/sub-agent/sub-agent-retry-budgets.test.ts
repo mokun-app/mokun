@@ -267,14 +267,46 @@ describe("sub-agent — an explore agent whose calls are all refused", () => {
   it.each([
     ["a read that failed", { name: "workspace_read", args: '{"path":"missing"}' }],
     ["a call that named no tool", { name: "no_such_tool", args: "{}" }]
-  ])("does not count a refusal beside %s", async (_, sibling) => {
-    await expectFinished(times({ calls: [refusedCall, sibling] }, 20), { denyShell: true });
+  ])("counts a refusal beside %s as a failed turn instead", async (_, sibling) => {
+    const script = times({ calls: [refusedCall, sibling] }, TURN_CAP);
+    const { result, requests } = await run(script, { denyShell: true });
+    expect(requests).toBe(3);
+    expect(result.stoppedBy).toBe("subAgentFailedTurns");
   });
 
   it("counts a call the permission chain answered", async () => {
     await expectStopped(times(refused, TURN_CAP), 17, "refused tool calls", { denyShell: true });
   });
 });
+
+describe("sub-agent — turns in which no call succeeded", () => {
+  const failedRead = { name: "workspace_read", args: '{"path":"missing"}' };
+  const mixed: Turn = { calls: [refusedCall, failedRead] };
+
+  it("ends a run that mixes a refusal and a failure at the all-failed limit", async () => {
+    const result = await expectStoppedAfterFailures(times(mixed, TURN_CAP), 3);
+    expect(result.stoppedBy).toBe("subAgentFailedTurns");
+  });
+
+  it("is not given back by a turn that was refused as a whole", async () => {
+    await expectStoppedAfterFailures([mixed, refused, mixed, refused, mixed], 5);
+  });
+
+  it("is given back by a turn with a success", async () => {
+    await expectFinished(
+      times(mixed, 8).flatMap((turn) => [turn, turn, read]),
+      explore
+    );
+  });
+});
+
+async function expectStoppedAfterFailures(script: Turn[], after: number) {
+  const { result, requests } = await run(script, explore);
+  expect(requests).toBe(after);
+  expect(result.output).toContain("[sub-agent aborted after 3 consecutive tool failures:");
+  expect(subAgentOutcome(result)).toBe("partial");
+  return result;
+}
 
 describe("sub-agent — turns without text or call", () => {
   it.each([

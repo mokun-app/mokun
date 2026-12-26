@@ -232,9 +232,10 @@ function applyRefusedBatchGuard(
 }
 
 /**
- * Tool-failure loop guard: if ALL tool calls this turn returned errors, the
- * turn is a failure. Abort early with a clear error summary rather than
- * letting the sub-agent spiral through every possible tool.
+ * Tool-failure loop guard: a turn in which no call succeeded — each one failed
+ * or was refused — is a failure, and only a turn with a success gives the
+ * budget back. Abort early with a clear error summary rather than letting the
+ * sub-agent spiral through every possible tool.
  */
 export function applyFailureGuard(
   messages: ProviderMessage[],
@@ -243,18 +244,18 @@ export function applyFailureGuard(
   setup: SubAgentRunSetup,
   progress: SubAgentRunProgress
 ): TurnStep | "proceed" {
-  if (ranSuccessfully(toolResults)) recovery.giveBack(subAgentRefundKeys("executedBatch"));
-  if (!allToolResultsFailed(toolResults)) {
-    recovery.giveBack(subAgentRefundKeys("workingBatch"));
-    return allToolCallsRefused(toolResults)
-      ? applyRefusedBatchGuard(recovery, progress)
-      : "proceed";
+  if (ranSuccessfully(toolResults)) {
+    recovery.giveBack(subAgentRefundKeys("executedBatch"));
+    return "proceed";
+  }
+  if (allToolCallsRefused(toolResults) && !allToolResultsFailed(toolResults)) {
+    return applyRefusedBatchGuard(recovery, progress);
   }
   const failed = spendRecovery(recovery, RECOVERY_BUDGETS.subAgentFailedTurns, {
     kind: "loop_recovery",
     subject: "all-failed sub-agent turn",
     causeCode: "all_tools_failed",
-    cause: "every tool call of the turn failed",
+    cause: "no tool call of the turn succeeded",
     remedy: "diagnose the error and try a different strategy"
   });
   if (!failed.allowed) {

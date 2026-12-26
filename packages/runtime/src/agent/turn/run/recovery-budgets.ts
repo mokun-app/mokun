@@ -12,10 +12,10 @@
 import { SUB_AGENT_RECOVERY_BUDGETS } from "./recovery-budgets-sub-agent.js";
 
 /**
- * What a sub-agent turn did: made tool calls, a batch that did not fail
- * wholesale, a batch in which a call ran and succeeded, or an acting call.
+ * What a sub-agent turn did: made tool calls, ran a batch in which a call
+ * succeeded, or ran an acting call.
  */
-export type SubAgentProgressMark = "toolTurn" | "workingBatch" | "executedBatch" | "actingTurn";
+export type SubAgentProgressMark = "toolTurn" | "executedBatch" | "actingTurn";
 
 export interface BudgetDeclaration {
   budgetKey?: string;
