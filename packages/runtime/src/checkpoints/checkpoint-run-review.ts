@@ -1,0 +1,142 @@
+/**
+ * The recorded runs of one conversation: listing, rewinding, per-file Undo and
+ * the earlier versions of a file.
+ */
+import { summarizeRunFiles, type RunFileRow } from "./checkpoint-entry.js";
+import { CheckpointActiveRun } from "./checkpoint-active-run.js";
+import { changedSinceRuns, changedUnder } from "./checkpoint-changed-since.js";
+import { readFileHistory } from "./checkpoint-file-history.js";
+import type { CheckpointPathSpace } from "./checkpoint-paths.js";
+import {
+  readFileVersions,
+  readPreviousVersion,
+  type PreviousVersionHost
+} from "./checkpoint-previous-version.js";
+import { restoreSpaceFor, type RestoreSpace } from "./checkpoint-restore.js";
+import { rewindRun, rewindRunsTo, undoRunFile, type RewindHost } from "./checkpoint-rewind.js";
+import { runHasContent, type CheckpointRunStore } from "./checkpoint-run-store.js";
+import type {
+  CheckpointManifest,
+  CheckpointRunInfo,
+  RevertFileResult,
+  RewindResult
+} from "./checkpoint-types.js";
+
+export class CheckpointRunReview {
+  /** The conversation this handle records for (stamped on every run it opens). */
+  protected sessionId = "";
+  protected store!: CheckpointRunStore;
+  protected paths!: CheckpointPathSpace;
+  protected readonly run = new CheckpointActiveRun();
+
+  /**
+   * This conversation's checkpoint runs that touched a file or carry a
+   * mutation marker, newest first. Another chat's runs in the same checkout
+   * are never listed — nor rewound through `rewindLast` / `rewindTo`.
+   */
+  listRuns(): CheckpointRunInfo[] {
+    return this.store.list().filter((run) => this.ownsRun(run));
+  }
+
+  /** Legacy unstamped runs belong to everyone; stamped ones to their conversation. */
+  private ownsRun(run: { sessionId?: string | undefined }): boolean {
+    return run.sessionId === undefined || run.sessionId === this.sessionId;
+  }
+
+  /** A run by id — only this conversation's (a foreign id reads as unknown). */
+  private readOwnRun(runId: string): CheckpointManifest | null {
+    const manifest = this.store.read(runId);
+    return manifest && this.ownsRun(manifest) ? manifest : null;
+  }
+
+  /**
+   * Undo the most recent run: restore every entry, then consume the checkpoint
+   * (repeat to go back further). A run whose restorable entries failed is
+   * KEPT with exactly those entries (`incomplete`) — its data is never
+   * deleted while it may still be needed.
+   */
+  rewindLast(): RewindResult | null {
+    this.run.flush();
+    const last = this.listRuns()[0];
+    if (!last) return null;
+    const manifest = this.store.read(last.runId);
+    return manifest ? rewindRun(this.rewindHost(), manifest) : null;
+  }
+
+  /** Per-message restore: the agent's runs down to the given one, sparing `keep` (`rewindRunsTo`). */
+  rewindTo(runId: string, keep: readonly string[] = []): RewindResult[] {
+    this.run.flush();
+    return rewindRunsTo(this.rewindHost(), runId, keep);
+  }
+
+  /** What `rewindTo` (or `revertFile` of `relPath`) would overwrite although something else wrote it last. */
+  changedSince(runId: string, relPath?: string): string[] {
+    this.run.flush();
+    const host = this.rewindHost();
+    return relPath === undefined
+      ? changedSinceRuns(host, runId)
+      : changedUnder(host, runId, relPath);
+  }
+
+  private rewindHost(): RewindHost {
+    return {
+      store: this.store,
+      listRuns: () => this.listRuns(),
+      restoreSpace: (manifest) => this.restoreSpace(manifest),
+      rewritten: (runId, manifest) => {
+        if (this.run.current?.runId === runId) this.run.current = manifest;
+      }
+    };
+  }
+
+  /**
+   * Undo ONE path from a run (Files Changed "Undo"), leaving the rest of the
+   * run — and the conversation — untouched. The path expands through the same
+   * closure as rewind and model revert: a directory row brings back its whole
+   * tree, and either end of a move undoes the move as a unit. Consumed
+   * entries leave the review list.
+   */
+  revertFile(runId: string, relPath: string): RevertFileResult | { error: string } {
+    this.run.flush();
+    const manifest = this.readOwnRun(runId);
+    if (!manifest) return { error: `unknown checkpoint run: ${runId}` };
+    const result = undoRunFile(this.store, this.restoreSpace(manifest), manifest, relPath);
+    if (this.run.current?.runId === manifest.runId) {
+      this.run.current = runHasContent(manifest) ? manifest : null;
+    }
+    return result;
+  }
+
+  /** The file before this conversation's newest run that changed it (read only). */
+  previousVersion = (filePath: string) => readPreviousVersion(this.versionHost(), filePath);
+
+  /** Every earlier state of the file this conversation's runs kept, newest first (read only). */
+  fileVersions = (filePath: string) => readFileVersions(this.versionHost(), filePath);
+
+  /** What an undo / redo of the file would take back and re-apply (read only). */
+  fileHistory = (filePath: string) => readFileHistory(this.versionHost(), filePath);
+
+  private versionHost(): PreviousVersionHost {
+    this.run.flush();
+    return {
+      listRuns: () => this.listRuns(),
+      readRun: (runId) => this.readOwnRun(runId),
+      runDir: (manifest) => this.run.runDir(manifest),
+      paths: this.paths
+    };
+  }
+
+  /** Paths a run changed and can still undo, first touch order (one row per path). */
+  listRunFiles(runId: string): RunFileRow[] {
+    const manifest = this.readOwnRun(runId);
+    return manifest
+      ? summarizeRunFiles(manifest.files, (relPath) => this.paths.keyOf(relPath))
+      : [];
+  }
+
+  // ── Internals ──────────────────────────────────────────────────────────
+
+  protected restoreSpace(manifest: CheckpointManifest): RestoreSpace {
+    return restoreSpaceFor(this.paths, this.run.runDir(manifest), manifest);
+  }
+}

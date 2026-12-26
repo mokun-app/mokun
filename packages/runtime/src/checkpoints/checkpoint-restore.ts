@@ -30,6 +30,8 @@ import {
 import path from "node:path";
 
 import { isEntryRestorable, lstatOrNull, type CheckpointFileEntry } from "./checkpoint-entry.js";
+import type { CheckpointPathSpace } from "./checkpoint-paths.js";
+import type { CheckpointManifest } from "./checkpoint-types.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 export interface RestoreSpace {
@@ -42,6 +44,22 @@ export interface RestoreSpace {
   keyOf(entryPath: string): string;
   /** Where a path of a unit the chat has since kept in the project sits now; its pre-image goes there, never to a ghost at the old path. */
   kept?(entryPath: string): { abs: string; root: string } | null;
+}
+
+/** Where the entries of one run are restored from and to. */
+export function restoreSpaceFor(
+  paths: CheckpointPathSpace,
+  runDir: string,
+  manifest: CheckpointManifest
+): RestoreSpace {
+  const roots = manifest.roots ?? [];
+  return {
+    runDir,
+    toAbs: (entryPath) => paths.restoreTarget(entryPath, roots),
+    rootOf: (entryPath) => paths.rootOf(entryPath, roots),
+    keyOf: (entryPath) => paths.keyOf(entryPath),
+    kept: (entryPath) => paths.kept(entryPath)
+  };
 }
 
 export type RestoreOutcome = "restored" | "deleted" | "unchanged";
