@@ -173,7 +173,7 @@ async function resolveSubmitFacts(
 
 /** Behavioral-bug recovery, single-file contract, scaffold facts and greenfield bootstrap. */
 async function prepareHarnessRecovery(
-  ctx: LoopTurnContext,
+  ctx: Pick<LoopTurnContext, "scaffold" | "userMessage">,
   workspaceRoot: string,
   harness: TaskHarnessContext,
   strictness: HarnessContextStrictness,

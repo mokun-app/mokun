@@ -15,7 +15,7 @@ import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js"
 
 /** The page of a repeated static-page verify and its earlier passes; null for a URL target (server state is not tracked). */
 export function cachedVerifyPass(
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<LoopTurnContext, "evidenceLedger" | "writeEpoch">,
   toolCall: ProviderToolCall
 ): { passes: number; summary: string; htmlPath: string } | null {
   const { name, arguments: argumentsJson = "" } = toolCall.function;

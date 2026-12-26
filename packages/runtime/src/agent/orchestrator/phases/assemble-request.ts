@@ -160,7 +160,13 @@ async function openAssembleTurn(host: TurnOpenHost, tctx: TurnContext): Promise<
 }
 
 /** Sets or clears the per-turn informational run controls. */
-export function refreshTurnRunControls(host: TurnRunControlsHost, loopCtx: LoopTurnContext): void {
+export function refreshTurnRunControls(
+  host: TurnRunControlsHost,
+  loopCtx: Pick<
+    LoopTurnContext,
+    "bootstrapRecord" | "responseMode" | "taskHarness" | "workplanScope"
+  >
+): void {
   host.activeRunControls.delete("occupancy");
   host.activeRunControls.delete("session-manifest");
   if (loopCtx.responseMode === "code") {

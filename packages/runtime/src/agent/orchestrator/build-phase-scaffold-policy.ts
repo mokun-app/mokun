@@ -29,7 +29,7 @@ export function normalizeScaffoldPath(value: string): string {
  * Returns the normalized paths it recorded.
  */
 export function noteModelOwnedScaffold(
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<LoopTurnContext, "explore" | "scaffold">,
   filesWritten: readonly string[]
 ): string[] {
   const paths = [...new Set(filesWritten.map(normalizeScaffoldPath))].filter(
@@ -45,7 +45,7 @@ export function noteModelOwnedScaffold(
  * marker counts as session-written grounding and the scaffold is established.
  */
 export function establishBuildPhaseScaffold(
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<LoopTurnContext, "explore" | "filesModifiedThisSession" | "scaffold">,
   filesWritten: readonly string[]
 ): void {
   for (const p of noteModelOwnedScaffold(loopCtx, [BOOTSTRAP_MARKER_REL, ...filesWritten])) {

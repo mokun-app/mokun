@@ -20,7 +20,7 @@ const PEER_PATHS_SHOWN = 8;
  * changing line would be written into history again on every edit.
  */
 export function formatSessionContextTail(
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<LoopTurnContext, "responseMode" | "taskHarness">,
   options?: {
     todoPendingCount?: number;
     occupancy?: WorkspaceOccupancy;
@@ -100,7 +100,10 @@ function currentPeers(
 }
 
 export function resolveSessionContextTail(
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<
+    LoopTurnContext,
+    "bootstrapRecord" | "responseMode" | "taskHarness" | "workplanScope"
+  >,
   host: TodoTailHost
 ): string | undefined {
   const sessionId = loopCtx.workplanScope.sessionId;

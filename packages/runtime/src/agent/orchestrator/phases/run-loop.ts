@@ -242,7 +242,7 @@ function createStreamTelemetryCallbacks(
 async function runTurns(
   host: TurnsHost,
   tctx: TurnContext,
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<LoopTurnContext, "output">,
   abortSignal: AbortSignal
 ): Promise<void> {
   while (loopCtx.output.turnCount < host.maxTurns && !abortSignal.aborted) {
@@ -277,7 +277,7 @@ async function runTurns(
 function stopAtTurnLimit(
   host: TurnLimitHost,
   tctx: TurnContext,
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<LoopTurnContext, "output">,
   abortSignal: AbortSignal
 ): void {
   if (

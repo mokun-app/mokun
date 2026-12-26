@@ -167,7 +167,7 @@ function splitTurnContent(
 /** Commits a chat answer that completes the turn straight from a stream gate. */
 function commitVisibleChatTurn(
   host: Pick<OrchestratorHost, "emitTurnEndedToClient" | "history">,
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<LoopTurnContext, "output">,
   content: string,
   reasoningContentForTurn: string | undefined
 ): void {
@@ -191,7 +191,7 @@ function commitVisibleChatTurn(
  * retire through their channel-owned `isResolved` predicate.
  */
 function clearTransientRecoveryAfterWellFormedTurn(
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<LoopTurnContext, "activeRecoveryMode" | "clearRecoveryMode">,
   modeBeforeGates: LoopTurnContext["activeRecoveryMode"]
 ): void {
   const modeAfterGates = loopCtx.activeRecoveryMode;

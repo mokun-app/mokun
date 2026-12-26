@@ -39,12 +39,12 @@ export interface TurnBudgetSnapshot {
   exploreBudgetSubjects: string[];
 }
 
-export function captureBudgets(loopCtx: LoopTurnContext): TurnBudgetSnapshot {
+export function captureBudgets(loopCtx: Pick<LoopTurnContext, "explore">): TurnBudgetSnapshot {
   return loopCtx.explore.snapshot();
 }
 
 export function rollbackDeniedBudgets(
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<LoopTurnContext, "explore">,
   snapshot: TurnBudgetSnapshot
 ): void {
   loopCtx.explore.restore(snapshot);
@@ -78,7 +78,10 @@ export function didOnlyRefuseAndNeverRun(
 }
 
 /** Roll back a counted turn only for a finite recovery retry. */
-export function rollbackTurnForRecovery(loopCtx: LoopTurnContext, retry: RetryTurn): void {
+export function rollbackTurnForRecovery(
+  loopCtx: Pick<LoopTurnContext, "output">,
+  retry: RetryTurn
+): void {
   if (retryCause(retry).kind !== "recovery") {
     throw new Error("Only recovery retries may roll back turnCount");
   }

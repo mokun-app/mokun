@@ -59,12 +59,14 @@ function formatCompactAutoLocateBlock(
  * Mark a freshly armed high-rung recovery episode: allow one auto-locate attempt.
  * The steer never forces `tool_choice` — a forced call forbids the answer too.
  */
-export function markHighRungRecoveryArmed(loopCtx: LoopTurnContext): void {
+export function markHighRungRecoveryArmed(loopCtx: Pick<LoopTurnContext, "explore">): void {
   loopCtx.explore.rearmHighRungAutoLocate();
 }
 
 /** Clear the active high-rung recovery. */
-export function clearHighRungRecoveryEpisode(loopCtx: LoopTurnContext): void {
+export function clearHighRungRecoveryEpisode(
+  loopCtx: Pick<LoopTurnContext, "clearRecoveryMode">
+): void {
   loopCtx.clearRecoveryMode();
 }
 

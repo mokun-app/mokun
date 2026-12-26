@@ -93,7 +93,7 @@ function traceGuardBlock(
 /** A guard verdict (allow, steer, nudge, block, ...) as one policy-decision trace row. */
 function traceGuardDecision(
   host: TraceHost,
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<LoopTurnContext, "submitModelId" | "submitReliabilityTier" | "taskHarness">,
   tc: ProviderToolCall,
   decision: Parameters<GuardDecisionRecorder>[1]
 ): void {
@@ -123,7 +123,7 @@ type ToolGuardSinkHost = RunControlHost &
 /** Where the pre-guards write: history, run controls, client events, trace rows and the steer-note table. */
 function buildToolGuardSink(
   host: ToolGuardSinkHost,
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<LoopTurnContext, "submitModelId" | "submitReliabilityTier" | "taskHarness">,
   guardSteerNotes: Map<string, string[]>,
   guardDisplayNotes: Map<string, DisplayPhrase[]>
 ): ToolGuardSink {

@@ -46,7 +46,7 @@ export function sliceRepoContextMapForPaths(
 }
 
 export function buildSubAgentParentHarness(
-  loopCtx: LoopTurnContext
+  loopCtx: Pick<LoopTurnContext, "harnessStrictness" | "scaffold" | "taskHarness" | "userMessage">
 ): SubAgentParentBrief["harness"] {
   return {
     servingClass: loopCtx.taskHarness.servingClass,
@@ -60,7 +60,10 @@ export function buildSubAgentParentHarness(
 }
 
 export function buildSubAgentParentBrief(
-  loopCtx: LoopTurnContext,
+  loopCtx: Pick<
+    LoopTurnContext,
+    "bootstrapRecord" | "harnessStrictness" | "plan" | "scaffold" | "taskHarness" | "userMessage"
+  >,
   workspaceRoot: string,
   goal: string,
   ctxFiles: readonly string[],

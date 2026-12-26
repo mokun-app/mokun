@@ -14,7 +14,9 @@ export interface PolicyDecisionHarnessStamp {
   reliabilityTier?: ModelReliabilityTier;
 }
 
-export function stampPolicyDecisionHarness(loopCtx: LoopTurnContext): PolicyDecisionHarnessStamp {
+export function stampPolicyDecisionHarness(
+  loopCtx: Pick<LoopTurnContext, "submitModelId" | "submitReliabilityTier" | "taskHarness">
+): PolicyDecisionHarnessStamp {
   return {
     servingClass: loopCtx.taskHarness.servingClass,
     actClass: loopCtx.taskHarness.actClass,
