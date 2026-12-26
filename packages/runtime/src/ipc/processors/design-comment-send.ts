@@ -19,7 +19,7 @@ import { artifactCommentsSend } from "../../chat/artifact-comments-send.js";
 import { designFailure } from "../../design/design-error.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
-import { designPageFile } from "./chat-files-processor.js";
+import { designPageFile } from "./chat-files-design-actions.js";
 import { admitSendOnce } from "./generation-send.js";
 import { sendOutcome, type RequestOutcome } from "./design-send-outcome.js";
 
