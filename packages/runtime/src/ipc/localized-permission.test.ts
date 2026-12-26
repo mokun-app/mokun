@@ -12,7 +12,7 @@ import {
   renderPermissionCard
 } from "../agent/presentation/permission-card.js";
 import { localizeStateSnapshot, snapshotDisplayPhrases } from "./localized-state.js";
-import type { StateSnapshot } from "./state-broadcaster.js";
+import type { StateSnapshot } from "./state-snapshot-types.js";
 
 function ask(
   toolName: string,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { localizeStateSnapshot, snapshotDisplayPhrases } from "../ipc/localized-state.js";
-import type { StateSnapshot } from "../ipc/state-broadcaster.js";
+import type { StateSnapshot } from "../ipc/state-snapshot-types.js";
 import { ContextWindowTooSmallError } from "../provider/openai-error-mapping.js";
 import {
   formatProviderError,

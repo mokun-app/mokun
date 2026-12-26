@@ -34,7 +34,7 @@ import {
 } from "../agent/presentation/permission-card.js";
 import { LITTLE_MEMORY_PHRASE, knownFailurePhrase } from "../local-engine/engine-failure-text.js";
 import { localizeDesignPackResult } from "../design/design-output-type-copy.js";
-import type { StateSnapshot } from "./state-broadcaster.js";
+import type { StateSnapshot } from "./state-snapshot-types.js";
 import { CATALOG_RESULT_METHODS, localizeCatalogResult } from "./localized-catalog-result.js";
 import { withAgentsTray } from "../agent/agent-runs/tray-summary.js";
 import type { CompanionPathScope } from "./companion-path-scrub.js";

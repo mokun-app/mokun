@@ -12,7 +12,7 @@ import {
   skillHookConsentQuestionPhrase
 } from "../skills/skill-hook-consent.js";
 import { localizeStateSnapshot, snapshotDisplayPhrases } from "./localized-state.js";
-import type { StateSnapshot } from "./state-broadcaster.js";
+import type { StateSnapshot } from "./state-snapshot-types.js";
 
 const NO_FIELDS = { type: "object" as const, properties: {} };
 

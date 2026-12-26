@@ -6,9 +6,9 @@ import {
   IpcStateBroadcaster,
   PATCHABLE_STATE_KEYS,
   createStateSnapshot as createStateSnapshotWith,
-  lightweightPatch,
-  type StateSnapshot
+  lightweightPatch
 } from "./state-broadcaster.js";
+import type { StateSnapshot } from "./state-snapshot-types.js";
 import {
   STATE_FRAME_HIGH_WATER_BYTES,
   STATE_FRAME_RESYNC_LOW_WATER_BYTES,

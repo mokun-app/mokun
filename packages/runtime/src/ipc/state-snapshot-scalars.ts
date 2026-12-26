@@ -5,7 +5,7 @@ import { contextUsageLevel } from "../agent/context-budget-advisor.js";
 import type { ShownGenerationPhase } from "../contracts/generation-phase.js";
 import type { LocalEngineStatus } from "../local-engine/local-library-types.js";
 import { LOCAL_ENGINE_PROVIDER_ID } from "../local-engine/local-engine-settings.js";
-import type { StateSnapshot } from "./state-broadcaster.js";
+import type { StateSnapshot } from "./state-snapshot-types.js";
 
 /** The context-window scalars; the level is decided here so no client carries its own cut-offs. */
 export function contextWindowScalars(

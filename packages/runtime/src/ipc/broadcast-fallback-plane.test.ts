@@ -1,10 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BroadcastFallbackPlane, broadcastFallbackPlane } from "./broadcast-fallback-plane.js";
-import {
-  diagnoseFullStateFallback,
-  lightweightPatch,
-  type StateSnapshot
-} from "./state-broadcaster.js";
+import { diagnoseFullStateFallback, lightweightPatch } from "./state-broadcaster.js";
+import type { StateSnapshot } from "./state-snapshot-types.js";
 
 function baseSnapshot(overrides: Partial<StateSnapshot> = {}): StateSnapshot {
   return {

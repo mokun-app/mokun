@@ -2,7 +2,7 @@
  * The `statePatch` wire diff: which snapshot keys are patchable and how two
  * broadcast snapshots reduce to a lightweight patch (or a full-state fallback).
  */
-import type { StateSnapshot } from "./state-broadcaster.js";
+import type { StateSnapshot } from "./state-snapshot-types.js";
 import {
   diffMessagesDelta,
   diffMessagesDeltaDetailed,

@@ -7,7 +7,7 @@ import {
   scrubCompanionValueOnce,
   type CompanionPathScope
 } from "./companion-path-scrub.js";
-import type { StateSnapshot } from "./state-broadcaster.js";
+import type { StateSnapshot } from "./state-snapshot-types.js";
 
 const companionDialogs = new WeakMap<object, { signature: string; result: object }>();
 

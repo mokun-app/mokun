@@ -32,7 +32,7 @@ import {
   withMessageActions,
   type MessageActionKind
 } from "../agent/presentation/message-actions.js";
-import type { StateSnapshot } from "./state-broadcaster.js";
+import type { StateSnapshot } from "./state-snapshot-types.js";
 
 /** Stable empty queue so an idle store does not look changed to the patch differ. */
 const EMPTY_COMPOSER_QUEUE: ComposerQueueState[] = [];

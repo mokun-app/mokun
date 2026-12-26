@@ -15,7 +15,7 @@ import type { IpcServerDeps } from "./ipc-server-deps.js";
 import { assertIpcMethodAuthorized } from "./method-risk-map.js";
 import { projectSnapshotForCompanion } from "./companion-snapshot.js";
 import { localizeStateSnapshotForTier } from "./localized-state.js";
-import type { StateSnapshot } from "./state-broadcaster.js";
+import type { StateSnapshot } from "./state-snapshot-types.js";
 
 const REPO = "/Volumes/dev/acme-shop";
 const TREE = "/Volumes/dev/acme-shop-tree";

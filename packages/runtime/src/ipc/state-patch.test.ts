@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { diagnoseFullStateFallback, lightweightPatch } from "./state-patch.js";
-import type { StateSnapshot } from "./state-broadcaster.js";
+import type { StateSnapshot } from "./state-snapshot-types.js";
 
 // Shared like the production snapshot's identity-stable fields: a fresh equal
 // object per call would read as a change.

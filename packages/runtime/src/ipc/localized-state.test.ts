@@ -5,7 +5,7 @@ import { renderBasePhrase } from "../display-catalog/render-phrase.js";
 import { LITTLE_MEMORY_PHRASE, knownFailurePhrase } from "../local-engine/engine-failure-text.js";
 import { modelNotFoundNoticePhrase } from "../provider/provider-errors.js";
 import { localizeActionResult, localizeStateSnapshot } from "./localized-state.js";
-import type { StateSnapshot } from "./state-broadcaster.js";
+import type { StateSnapshot } from "./state-snapshot-types.js";
 
 /** Stand-in for a catalog localizer: German titles for tool steps. */
 const GERMAN: WireLocalizers = {
