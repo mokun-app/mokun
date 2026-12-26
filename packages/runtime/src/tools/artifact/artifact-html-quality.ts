@@ -199,106 +199,116 @@ function overflowGuardCheck(content: string): PageCheck {
   ];
 }
 
-export function htmlQualityReport(
-  content: string,
-  rel: string,
-  stateKey: string
-): ArtifactQualityReport {
-  const checks: ArtifactQualityCheck[] = [];
-  const add = (id: string, label: string, status: ArtifactQualityStatus, message: string) => {
-    checks.push({ id, label, status, message });
-  };
+/** The page as a document: shell, look and the honesty of its data. */
+function documentChecks(content: string): PageCheck[] {
+  return [
+    [
+      "doctype",
+      "Document shell",
+      /<!doctype\s+html/i.test(content) ? "pass" : "warn",
+      "Include an HTML5 doctype."
+    ],
+    [
+      "viewport",
+      "Mobile viewport",
+      /<meta[^>]+name=["']viewport["']/i.test(content) ? "pass" : "fail",
+      "Add a viewport meta tag for mobile rendering."
+    ],
+    [
+      "icons",
+      "Icon system",
+      hasEmojiIconUsage(content) ? "warn" : "pass",
+      `Use Phosphor Icons or inline SVG/text labels instead of emoji icons.${whereFound(content, EMOJI_ICON_RE)}`
+    ],
+    [
+      "accent-strips",
+      "No accent strips",
+      /border-left\s*:\s*[2-9]px\s+solid/i.test(content) ? "warn" : "pass",
+      "Remove left accent color strips from cards (AI-slop trope). Use a --panel to --raised background shift with a --border hairline instead."
+    ],
+    realisticDataCheck(content),
+    duplicateRowsCheck(content)
+  ];
+}
+
+/** Only a page the user types or picks into has state to keep. */
+function inputStateChecks(content: string, stateKey: string): PageCheck[] {
+  if (!/<(?:input|textarea|select)\b|contenteditable/i.test(content)) return [];
   const lower = content.toLowerCase();
-  // Only a page the user types or picks into has state to keep.
-  const hasEditableControls = /<(?:input|textarea|select)\b|contenteditable/i.test(content);
-
-  add(
-    "doctype",
-    "Document shell",
-    /<!doctype\s+html/i.test(content) ? "pass" : "warn",
-    "Include an HTML5 doctype."
-  );
-  add(
-    "viewport",
-    "Mobile viewport",
-    /<meta[^>]+name=["']viewport["']/i.test(content) ? "pass" : "fail",
-    "Add a viewport meta tag for mobile rendering."
-  );
-  add(
-    "icons",
-    "Icon system",
-    hasEmojiIconUsage(content) ? "warn" : "pass",
-    `Use Phosphor Icons or inline SVG/text labels instead of emoji icons.${whereFound(content, EMOJI_ICON_RE)}`
-  );
-  add(
-    "accent-strips",
-    "No accent strips",
-    /border-left\s*:\s*[2-9]px\s+solid/i.test(content) ? "warn" : "pass",
-    "Remove left accent color strips from cards (AI-slop trope). Use a --panel to --raised background shift with a --border hairline instead."
-  );
-  add(...realisticDataCheck(content));
-  add(...duplicateRowsCheck(content));
-
-  if (hasEditableControls) {
-    add(
+  return [
+    [
       "persistence",
       "Local persistence",
       lower.includes("localstorage") || lower.includes("indexeddb") ? "pass" : "warn",
       "The page takes input: keep what the user enters in localStorage."
-    );
-    add(
+    ],
+    [
       "state-key",
       "State key",
       content.includes(stateKey) ? "pass" : "info",
       `Preferred state key: ${stateKey}`
-    );
-  }
-  add(
-    "responsive-css",
-    "Responsive layout",
-    /@media\s*\(|clamp\(|minmax\(|auto-fit|auto-fill/i.test(content) ? "pass" : "warn",
-    "Use responsive CSS for narrow screens and avoid horizontal overflow."
-  );
-  add(...accessibilityCheck(content));
-  add(
-    "reduced-motion",
-    "Motion safety",
-    /prefers-reduced-motion/i.test(content) ? "pass" : "info",
-    "Respect prefers-reduced-motion when animations are present."
-  );
+    ]
+  ];
+}
+
+/** How the page behaves on other screens and for other readers. */
+function presentationChecks(content: string): PageCheck[] {
+  return [
+    [
+      "responsive-css",
+      "Responsive layout",
+      /@media\s*\(|clamp\(|minmax\(|auto-fit|auto-fill/i.test(content) ? "pass" : "warn",
+      "Use responsive CSS for narrow screens and avoid horizontal overflow."
+    ],
+    accessibilityCheck(content),
+    [
+      "reduced-motion",
+      "Motion safety",
+      /prefers-reduced-motion/i.test(content) ? "pass" : "info",
+      "Respect prefers-reduced-motion when animations are present."
+    ]
+  ];
+}
+
+/** Faults in the markup itself: ids, tags, overflow, controls and links. */
+function markupChecks(content: string): PageCheck[] {
   // `(?<![\w-])`: `data-section-id="x"` is not an id attribute.
   const ids = [...content.matchAll(/(?<![\w-])id=["']([^"']+)["']/gi)].map((match) => match[1]);
   const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
-  add(
-    "duplicate-ids",
-    "Unique element IDs",
-    duplicateIds.length === 0 ? "pass" : "warn",
-    duplicateIds.length === 0
-      ? "No duplicate id attributes found."
-      : `Duplicate id attributes: ${duplicateIds.slice(0, 6).join(", ")}`
-  );
-  add(
-    "malformed-tags",
-    "Malformed closing tags",
-    MALFORMED_CLOSING_TAG_RE.test(content) ? "warn" : "pass",
-    `Closing tags should not contain attributes; fix malformed tags with artifact action=patch.${whereFound(content, MALFORMED_CLOSING_TAG_RE)}`
-  );
-  add(...overflowGuardCheck(content));
-  add(
-    "dead-controls",
-    "No dead controls",
-    DEAD_CONTROL_RE.test(content) ? "warn" : "pass",
-    `Remove or wire placeholder links/buttons: each must reach a real section ID or run working JavaScript (a link back to the top may stay).${whereFound(content, DEAD_CONTROL_RE)}`
-  );
-  add(
-    "markdown-link-rendering",
-    "Markdown links rendered",
-    /\[[^\]]+\]\(https?:\/\/[^)]+\)/i.test(content) ? "warn" : "pass",
-    /\[[^\]]+\]\(https?:\/\/[^)]+\)/i.test(content)
-      ? "Markdown links are visible as raw text. Convert them into real anchor actions."
-      : "No raw Markdown links are visible in the artifact."
-  );
+  return [
+    [
+      "duplicate-ids",
+      "Unique element IDs",
+      duplicateIds.length === 0 ? "pass" : "warn",
+      duplicateIds.length === 0
+        ? "No duplicate id attributes found."
+        : `Duplicate id attributes: ${duplicateIds.slice(0, 6).join(", ")}`
+    ],
+    [
+      "malformed-tags",
+      "Malformed closing tags",
+      MALFORMED_CLOSING_TAG_RE.test(content) ? "warn" : "pass",
+      `Closing tags should not contain attributes; fix malformed tags with artifact action=patch.${whereFound(content, MALFORMED_CLOSING_TAG_RE)}`
+    ],
+    overflowGuardCheck(content),
+    [
+      "dead-controls",
+      "No dead controls",
+      DEAD_CONTROL_RE.test(content) ? "warn" : "pass",
+      `Remove or wire placeholder links/buttons: each must reach a real section ID or run working JavaScript (a link back to the top may stay).${whereFound(content, DEAD_CONTROL_RE)}`
+    ],
+    [
+      "markdown-link-rendering",
+      "Markdown links rendered",
+      /\[[^\]]+\]\(https?:\/\/[^)]+\)/i.test(content) ? "warn" : "pass",
+      /\[[^\]]+\]\(https?:\/\/[^)]+\)/i.test(content)
+        ? "Markdown links are visible as raw text. Convert them into real anchor actions."
+        : "No raw Markdown links are visible in the artifact."
+    ]
+  ];
+}
 
+function scoredReport(checks: ArtifactQualityCheck[]): ArtifactQualityReport {
   const passWeight = checks.reduce((sum, check) => {
     if (check.status === "pass") return sum + 1;
     if (check.status === "info") return sum + 0.75;
@@ -328,6 +338,20 @@ export function htmlQualityReport(
         "Preview rendering is available in the inspector; static QA is recorded here for automation and review."
     }
   };
+}
+
+export function htmlQualityReport(
+  content: string,
+  rel: string,
+  stateKey: string
+): ArtifactQualityReport {
+  const checks: ArtifactQualityCheck[] = [
+    ...documentChecks(content),
+    ...inputStateChecks(content, stateKey),
+    ...presentationChecks(content),
+    ...markupChecks(content)
+  ].map(([id, label, status, message]) => ({ id, label, status, message }));
+  return scoredReport(checks);
 }
 
 export function hasActionableArtifactQualityFindings(
