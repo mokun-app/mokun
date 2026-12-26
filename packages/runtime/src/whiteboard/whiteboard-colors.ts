@@ -3,7 +3,7 @@
  * color, color reading and contrast. Browser-safe.
  */
 
-import { contrastRatio, type Rgb } from "../utils/design-system-contrast.js";
+import { contrastRatio, type Rgb } from "../utils/srgb-color.js";
 
 /** Sticky paper colors by name (the model may say "yellow"). */
 export const WHITEBOARD_STICKY_COLORS: Record<string, string> = {

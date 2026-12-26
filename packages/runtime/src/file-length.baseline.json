@@ -60,7 +60,6 @@
   "apps/tauri-gui/src/ui/primitives/Menu.tsx": 406,
   "apps/tauri-gui/src/ui/primitives/PopupMenuButton.tsx": 411,
   "apps/tauri-gui/src/ui/theme/tokens.ts": 641,
-  "packages/runtime/src/utils/design-system-contrast.ts": 414,
   "packages/swift-gui/Mokun/App/MokunAppState.swift": 431,
   "packages/swift-gui/Mokun/App/MokunControls.swift": 589,
   "packages/swift-gui/Mokun/App/MokunFonts.swift": 520,

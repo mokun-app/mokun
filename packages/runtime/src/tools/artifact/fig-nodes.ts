@@ -1,4 +1,4 @@
-import { contrastRatio, relativeLuminance } from "../../utils/design-system-contrast.js";
+import { contrastRatio, relativeLuminance } from "../../utils/srgb-color.js";
 import type { KiwiValue } from "../../design/fig-kiwi.js";
 
 /**

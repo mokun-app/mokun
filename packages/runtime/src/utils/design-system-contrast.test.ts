@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  contrastRatio,
-  relativeLuminance,
-  repairSystemContrast
-} from "./design-system-contrast.js";
+import { repairSystemContrast } from "./design-system-contrast.js";
+import { contrastRatio, relativeLuminance } from "./srgb-color.js";
 
 const rgb = (hex: string): [number, number, number] => [
   Number.parseInt(hex.slice(1, 3), 16) / 255,
