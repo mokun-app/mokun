@@ -7,7 +7,10 @@ import type { CompactionWatermark } from "../../compaction-watermark.js";
 import { retainedAnchorsOf } from "../../../sessions/compaction-checkpoint.js";
 import type { CompactionFacts } from "../compaction-facts.js";
 import type { HistoryCompactionHost } from "./history-compaction-window.js";
-import type { ContextRemovalKind } from "../../turn/history/history-manager-types.js";
+import type {
+  CompactionProvenance,
+  ContextRemovalKind
+} from "../../turn/history/history-manager-types.js";
 
 export type ManagedCompactionHost = HistoryCompactionHost & {
   cachedRequestContextIdentity: string;
@@ -77,5 +80,16 @@ export function createHistoryCompactionHost(wiring: CompactionHostWiring): Manag
       });
     },
     ...(wiring.gatewayForRole !== undefined ? { gatewayForRole: wiring.gatewayForRole } : {})
+  };
+}
+
+/** A copy of the last compaction's provenance a caller may keep. */
+export function compactionProvenanceOf(host: ManagedCompactionHost): CompactionProvenance | null {
+  const provenance = host.lastCompactionProvenance;
+  if (!provenance) return null;
+  return {
+    bridgeFingerprint: provenance.bridgeFingerprint,
+    replacedRange: [...provenance.replacedRange] as [number, number],
+    decisions: [...provenance.decisions]
   };
 }

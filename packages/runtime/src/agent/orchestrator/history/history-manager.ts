@@ -9,15 +9,10 @@ import type { ImageAttachment, ImageBudgetPolicy } from "../../../image/types.js
 import type { MemoryContextInjector } from "../../../memory/memory-context-injector.js";
 import type { AgentEventEmitter } from "../../events.js";
 import type { ModelRole } from "../../../models/types.js";
-import { stripImageUrlContentBlocks } from "../../../models/vision-serving-capability.js";
 import type { ModelSelectionResult } from "../../sub-agent.js";
 import type { WarmTurnSurface } from "../../side-call/warm-side-call.js";
 import { CompactionWatermark } from "../../compaction-watermark.js";
-import {
-  noteSuccessfulPromptTokens,
-  resolveCompactionPressureTokens
-} from "../../turn/history/prompt-compaction-policy.js";
-import { prepareControlInjection } from "../../../utils/control-injection.js";
+import { resolveCompactionPressureTokens } from "../../turn/history/prompt-compaction-policy.js";
 import type { HistoryNoticeOrigin } from "../../context-breakdown.js";
 import { notifyHistoryContextRemoved } from "./history-context-removal.js";
 import { HistoryPrefixGuard } from "./history-prefix-guard.js";
@@ -27,23 +22,29 @@ import { maybeCompactHistory } from "./history-compaction.js";
 import { summarizeRecentHistory } from "./history-summary.js";
 import { presentSkillBodyIds, skillBodiesIn } from "../../../skills/skill-history.js";
 import {
+  compactionProvenanceOf,
   createHistoryCompactionHost,
   type ManagedCompactionHost
 } from "./history-compaction-host.js";
-import { assembleRequestMessages, type RequestAssemblyCache } from "./history-request-assembler.js";
+import { assembleRequestMessages } from "./history-request-assembler.js";
+import { NoticeOrigins, hasSystemNotice } from "./history-notices.js";
+import { HistoryRequestView } from "./history-request-view.js";
 import {
   commitPayloadShrinkAsDurable,
   restoreShrunkPayloadHistory,
   retainRecentMessagesForPayload,
-  shrinkMessagesForProviderPayload,
-  markPayloadShrinkServed
+  shrinkMessagesForProviderPayload
 } from "./history-payload-shrink.js";
 import {
-  buildNoThinkAnchorMessage,
-  isNoThinkAnchorMessage,
-  needsNoThinkAnchorAfter,
-  shouldUseNoThinkAnchor
-} from "../no-think-anchor.js";
+  appendHistoryMessage,
+  dropLastAssistantTextTurn,
+  dropTrailingNoThinkAnchor,
+  dueNoThinkAnchor,
+  markHistoryChanged,
+  observeProviderPrompt,
+  replaceHistory,
+  stripImageAttachments
+} from "./history-writes.js";
 import { PendingAttachments } from "./history-pending-attachments.js";
 import { createServedUserContentState } from "./history-served-user-content.js";
 import { commitPreparedMemoryInjectionToHistory } from "../memory-history-commit.js";
@@ -75,13 +76,8 @@ export class HistoryManager {
    */
   private readonly host: ManagedCompactionHost;
   private readonly pending = new PendingAttachments();
-  /** Which writer a notice in history came from (served content → origin); read by the context breakdown. */
-  private readonly noticeOrigins = new Map<string, HistoryNoticeOrigin>();
-  private cachedRequestMessagesVersion = -1;
-  private cachedRequestSystemPrompt = "";
-  /** Last provider-history view plus the raw-history boundary it represented. */
-  private lastBuiltRequestMessages: ProviderMessage[] | undefined;
-  private lastBuiltRawHistoryLength = 0;
+  private readonly notices = new NoticeOrigins();
+  private readonly requestView = new HistoryRequestView();
   /**
    * Append-only guard over the stable request prefix (system prompt +
    * history). The ephemeral tail (run controls) is deliberately outside it.
@@ -164,56 +160,17 @@ export class HistoryManager {
     });
   }
 
-  private gatewayFor(role: ModelRole): ProviderGateway | OpenAICompatibleGateway {
-    return this.gatewayForRole?.(role) ?? this.gateway;
-  }
-
-  private get requestCache(): RequestAssemblyCache {
-    return {
-      cachedRequestMessages: this.host.cachedRequestMessages,
-      cachedRequestMessagesVersion: this.cachedRequestMessagesVersion,
-      cachedRequestSystemPrompt: this.cachedRequestSystemPrompt,
-      cachedRequestContextIdentity: this.host.cachedRequestContextIdentity
-    };
-  }
-
-  private set requestCache(cache: RequestAssemblyCache) {
-    this.host.cachedRequestMessages = cache.cachedRequestMessages;
-    this.cachedRequestMessagesVersion = cache.cachedRequestMessagesVersion;
-    this.cachedRequestSystemPrompt = cache.cachedRequestSystemPrompt;
-    this.host.cachedRequestContextIdentity = cache.cachedRequestContextIdentity;
-  }
-
   getHistory(): ProviderMessage[] {
     return [...this.host.messages];
   }
 
-  /**
-   * Last fully assembled history prefix, without rebuilding any cache
-   * state. Idle prompt forks run after `run_finish`; they must snapshot the
-   * bytes already served rather than re-entering request assembly on a closed
-   * submit.
-   */
+  /** The bytes already served plus what was appended since (`HistoryRequestView.lastBuiltMessages`). */
   getLastBuiltRequestMessages(): ProviderMessage[] {
-    if (!this.lastBuiltRequestMessages) return [];
-    return [
-      ...this.lastBuiltRequestMessages.map((message) => ({ ...message })),
-      ...this.host.messages.slice(this.lastBuiltRawHistoryLength).map((message) => ({ ...message }))
-    ];
+    return this.requestView.lastBuiltMessages(this.host.messages);
   }
 
   getCompactionProvenance(): CompactionProvenance | null {
-    return this.host.lastCompactionProvenance
-      ? {
-          bridgeFingerprint: this.host.lastCompactionProvenance.bridgeFingerprint,
-          replacedRange: [...this.host.lastCompactionProvenance.replacedRange] as [number, number],
-          decisions: [...this.host.lastCompactionProvenance.decisions]
-        }
-      : null;
-  }
-
-  setMemorySubmitGated(gated: boolean): void {
-    this.memoryInjector?.setSubmitGated(gated);
+    return compactionProvenanceOf(this.host);
   }
 
   commitMemoryInjectionForSubmit(promptBudgetTokens?: number): Promise<boolean> {
@@ -239,59 +196,28 @@ export class HistoryManager {
   }
 
   setHistory(messages: ProviderMessage[]) {
-    this.host.messages = messages;
-    const kept = new Set(messages.map((message) => message.content));
-    for (const content of this.noticeOrigins.keys()) {
-      if (!kept.has(content)) this.noticeOrigins.delete(content);
-    }
-    // A wholesale replacement (hydration, session switch) is a new conversation
-    // as far as the model-bridge epoch is concerned.
-    this.host.semanticTurnClock = 0;
-    this.host.lastModelBridgeTurnClock = null;
-    this.host.tokensAtLastStructuralCompaction = undefined;
-    this.host.payloadShrinkBackup = null;
-    this.host.lastProviderPromptTokens = undefined;
-    this.host.messageVersion++;
-    this.host.historyStructureVersion++;
-    this.host.cachedRequestMessages = undefined;
-    this.lastBuiltRequestMessages = undefined;
-    this.lastBuiltRawHistoryLength = 0;
-    this.servedUserContent.servedUserContentByIndex.clear();
-    this.servedUserContent.servedUserContentStructureVersion = this.host.historyStructureVersion;
+    this.notices.keepOnly(messages);
+    replaceHistory(this.host, this.servedUserContent, messages);
+    this.requestView.forgetBuilt();
   }
 
   /** Invalidate the provider request view at a model/provider/template boundary. */
   setRequestContextIdentity(identity: string): boolean {
-    if (identity === this.host.cachedRequestContextIdentity) return false;
-    this.host.cachedRequestContextIdentity = identity;
-    this.host.cachedRequestMessages = undefined;
-    this.cachedRequestMessagesVersion = -1;
-    return true;
+    return this.requestView.setContextIdentity(this.host, identity);
   }
 
   setPromptBudgetTokens(tokens: number | undefined): void {
     this.promptBudgetTokens = tokens;
   }
 
-  /** Record live provider prompt size so the next assemble cannot under-trigger Safety Buffer. */
+  /** Record live provider prompt size (`observeProviderPrompt`). */
   noteProviderPromptTokens(promptTokens: number, modelId?: string): void {
-    if (modelId) {
-      if (this.reasoningDemotion.observeModel(modelId)) {
-        this.host.historyStructureVersion++;
-        this.host.cachedRequestMessages = undefined;
-      }
-      this.lastProviderModelId = modelId;
-    }
-    if (!Number.isFinite(promptTokens) || promptTokens <= 0) return;
-    this.host.lastProviderPromptTokens = Math.floor(promptTokens);
-    if (this.host.payloadShrinkBackup) {
-      markPayloadShrinkServed(this.host);
-    }
-    // The provider accepted this prompt, so any learned limit BELOW it is stale
-    // — a server restart with a larger window must not stay invisible.
-    noteSuccessfulPromptTokens(
-      this.host.lastProviderPromptTokens,
-      modelId ?? this.lastProviderModelId
+    this.lastProviderModelId = observeProviderPrompt(
+      this.host,
+      this.reasoningDemotion,
+      promptTokens,
+      modelId,
+      this.lastProviderModelId
     );
   }
 
@@ -337,22 +263,7 @@ export class HistoryManager {
   }
 
   addMessage(message: ProviderMessage) {
-    // Only a message carrying model output (calls or reasoning) takes it — a
-    // synthetic harness reply (stop text) must not inherit a discarded turn's
-    // signed blocks.
-    if (
-      message.role === "assistant" &&
-      !message.continuation &&
-      (message.tool_calls?.length || message.reasoning_content)
-    ) {
-      const continuation = this.assistantContinuationSource?.();
-      if (continuation) message = { ...message, continuation };
-    }
-    this.host.messages.push(message);
-    this.pending.noteAdded(message);
-    if (message.role === "user" || message.role === "assistant") this.host.semanticTurnClock++;
-    this.host.messageVersion++;
-    this.host.cachedRequestMessages = undefined;
+    appendHistoryMessage(this.host, this.pending, message, this.assistantContinuationSource);
   }
 
   /**
@@ -369,90 +280,43 @@ export class HistoryManager {
     return true;
   }
 
-  /**
-   * Append a harness notice unless the identical text is already in history.
-   * Returns true when it was appended.
-   *
-   * The post-write notices (write ledger, auto-verify report,
-   * contract map) are CUMULATIVE SNAPSHOTS: each one restates the full current
-   * state. Re-appending an unchanged snapshot tells the model nothing it cannot
-   * already see and permanently occupies context (a repeated contract map
-   * dominates).
-   *
-   * Deliberately exact-match and append-only: a CHANGED snapshot still appends
-   * (the older one stays where the provider already cached it), so the KV prefix
-   * is never rewritten. Use `addMessage` for notices that are meant to repeat,
-   * such as recovery nudges that re-fire after a repeated failure.
-   *
-   * `latestOnly` is for state deltas ("folder F attached"): a value that comes
-   * back after another one was announced is news again, so only the newest
-   * system message counts as "already stated".
-   */
+  /** Append a harness notice unless the identical text is already in history; true when appended. */
   addSystemNoticeOnce(
     content: string,
     options?: { latestOnly?: boolean; origin?: HistoryNoticeOrigin }
   ): boolean {
-    // Durable history: wrap as control audience, but no per-submit canary —
-    // canaries would break exact-match dedup and rewrite the KV prefix.
-    const prepared = prepareControlInjection(content);
-    if (options?.origin) this.noticeOrigins.set(prepared, options.origin);
-    if (this.hasSystemNotice(content, options)) return false;
-    this.addMessage({ role: "system", content: prepared });
+    const notice = this.notices.noticeToAppend(this.host.messages, content, options);
+    if (!notice) return false;
+    this.addMessage(notice);
     return true;
   }
 
-  /** The writer of a notice as served, when it named itself (`addSystemNoticeOnce` `origin`). */
   noticeOriginOf(content: string): HistoryNoticeOrigin | undefined {
-    return this.noticeOrigins.get(content);
+    return this.notices.of(content);
   }
 
-  /** The identical notice is already in history (the newest system message only with `latestOnly`). */
   hasSystemNotice(content: string, options?: { latestOnly?: boolean }): boolean {
-    const prepared = prepareControlInjection(content);
-    for (let i = this.host.messages.length - 1; i >= 0; i--) {
-      const msg = this.host.messages[i]!;
-      if (msg.role !== "system") continue;
-      if (msg.content === prepared) return true;
-      if (options?.latestOnly) break;
-    }
-    return false;
+    return hasSystemNotice(this.host.messages, content, options);
   }
 
   dropLastAssistantTextTurn(): boolean {
-    const last = this.host.messages[this.host.messages.length - 1];
-    if (!last || last.role !== "assistant" || last.tool_calls?.length) return false;
-    this.host.messages.pop();
-    this.host.messageVersion++;
-    this.host.cachedRequestMessages = undefined;
-    return true;
+    return dropLastAssistantTextTurn(this.host);
   }
 
-  /**
-   * Qwen no-think anchor: append a closed empty thinking block to history when
-   * the model is about to start an assistant turn. Request assembly must not
-   * duplicate it as a trailing ghost message.
-   */
+  /** Append the Qwen no-think anchor when the model is about to start an assistant turn. */
   ensureNoThinkAnchor(args: {
     modelId: string;
     enableThinking: boolean;
     structuredToolMode: boolean;
   }): boolean {
-    if (!shouldUseNoThinkAnchor(args)) return false;
-    const last = this.host.messages[this.host.messages.length - 1];
-    if (isNoThinkAnchorMessage(last)) return false;
-    if (!needsNoThinkAnchorAfter(last)) return false;
-    this.addMessage(buildNoThinkAnchorMessage());
+    const anchor = dueNoThinkAnchor(this.host.messages, args);
+    if (!anchor) return false;
+    this.addMessage(anchor);
     return true;
   }
 
-  /** Remove a trailing no-think anchor before committing the real assistant turn. */
   dropTrailingNoThinkAnchor(): boolean {
-    const last = this.host.messages[this.host.messages.length - 1];
-    if (!isNoThinkAnchorMessage(last)) return false;
-    this.host.messages.pop();
-    this.host.messageVersion++;
-    this.host.cachedRequestMessages = undefined;
-    return true;
+    return dropTrailingNoThinkAnchor(this.host);
   }
 
   getImagePolicy(): ImageBudgetPolicy | undefined {
@@ -462,8 +326,7 @@ export class HistoryManager {
   /** The user message just added (or the next one added) becomes the attachments' anchor. */
   addAttachments(attachments: ImageAttachment[]) {
     this.pending.set(attachments, this.host.messages[this.host.messages.length - 1]);
-    this.host.messageVersion++;
-    this.host.cachedRequestMessages = undefined;
+    markHistoryChanged(this.host);
   }
 
   /**
@@ -474,25 +337,11 @@ export class HistoryManager {
   clearPendingAttachments() {
     if (this.pending.isEmpty) return;
     this.pending.clear();
-    this.host.messageVersion++;
-    this.host.cachedRequestMessages = undefined;
+    markHistoryChanged(this.host);
   }
 
-  /**
-   * Drop pending + in-history `image_url` blocks after the serving stack
-   * rejected image input (learn-once vision-serving plane). Next assemble
-   * stays text-only so the retry does not re-pay a multimodal prefix break.
-   */
   stripImageAttachmentsForTextOnlyServing(): boolean {
-    const stripped = stripImageUrlContentBlocks(this.host.messages);
-    const hadPending = !this.pending.isEmpty;
-    if (hadPending) this.pending.clear();
-    if (stripped || hadPending) {
-      this.host.messageVersion++;
-      this.host.cachedRequestMessages = undefined;
-      return true;
-    }
-    return false;
+    return stripImageAttachments(this.host, this.pending);
   }
 
   getHistoryLength(): number {
@@ -515,7 +364,7 @@ export class HistoryManager {
       reasoningDemotion: this.reasoningDemotion,
       prefixGuard: this.prefixGuard,
       compactionWatermark: this.compactionWatermark,
-      cache: this.requestCache,
+      cache: this.requestView.cache(this.host),
       requestContextIdentity: this.host.cachedRequestContextIdentity,
       notifyContextRemoved: (kind, reason) => this.notifyContextRemoved(kind, reason),
       ...(this.imagePolicy !== undefined ? { imagePolicy: this.imagePolicy } : {}),
@@ -525,9 +374,7 @@ export class HistoryManager {
       servedUserContent: this.servedUserContent
     });
     this.host.optimizationCheckpoint = result.optimizationCheckpoint;
-    this.requestCache = result.cache;
-    this.lastBuiltRequestMessages = result.messages.map((message) => ({ ...message }));
-    this.lastBuiltRawHistoryLength = this.host.messages.length;
+    this.requestView.store(this.host, result.cache, result.messages);
     return result.messages;
   }
 
@@ -544,7 +391,7 @@ export class HistoryManager {
       messages: this.host.messages,
       role,
       modelForRole: this.modelForRole,
-      gateway: this.gatewayFor(role),
+      gateway: this.gatewayForRole?.(role) ?? this.gateway,
       surface: this.getWarmTurnSurface?.()
     });
   }

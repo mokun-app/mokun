@@ -89,8 +89,6 @@
   "packages/runtime/src/agent/harness-auto-verify.ts": 546,
   "packages/runtime/src/agent/harness-check-plan.ts": 527,
   "packages/runtime/src/agent/hooks/project-hooks.ts": 478,
-  "packages/runtime/src/agent/orchestrator/history/history-manager.ts": 552,
-  "packages/runtime/src/agent/orchestrator/sub-agent-handler.ts": 547,
   "packages/runtime/src/agent/permission/permission-middleware.ts": 505,
   "packages/runtime/src/agent/policy/path-boundary-policy.ts": 563,
   "packages/runtime/src/agent/policy/recovery/recovery-mode-builders.ts": 546,

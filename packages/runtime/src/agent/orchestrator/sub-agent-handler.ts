@@ -1,36 +1,25 @@
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import {
-  appendParentMessage,
-  createSubAgentSession,
-  runSubAgentSession,
-  type SubAgentSession
-} from "../sub-agent/sub-agent-executor.js";
-import { generateSubAgentName } from "../presentation/name-generator.js";
+import { appendParentMessage } from "../sub-agent/sub-agent-executor.js";
 import type {
   ModelSelectionResult,
-  SubAgentEventHandler,
   SubAgentRunObserver,
-  SubAgentRunResult,
   ToolDescriptor
 } from "../sub-agent/types.js";
 import type { AgentEventEmitter } from "../events.js";
 import type { OpenAICompatibleGateway } from "../../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../../models/provider-types.js";
-import { endpointDecodeWidth, servingEndpointKey } from "../../provider/serving-slots.js";
 import type { ModelRole, PrepareServingModel } from "../../models/types.js";
 import { readSubAgentContextFiles } from "../sub-agent/sub-agent-context-files.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
 import type { ProjectHookRunner } from "../hooks/project-hooks.js";
-import { driveSubAgentRun, SubAgentRunFailure } from "./sub-agent-run-drive.js";
 import type { SubAgentMergeTarget } from "../sub-agent/sub-agent-worktree.js";
-import { findSubAgentDefinition, type SubAgentDefinition } from "../sub-agent/agent-definitions.js";
+import type { SubAgentDefinition } from "../sub-agent/agent-definitions.js";
 import {
   parseSpawnSubAgentArgs,
   parseSubAgentTaskArgs,
   type SpawnSubAgentArgs
 } from "../../skills/sub-agent-tool-args.js";
 import type { ResolveCapabilityCall } from "./capability-call-admission.js";
-import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import {
   formatRoster,
   plain,
@@ -40,12 +29,26 @@ import {
   type SubAgentCallContext,
   type SubAgentCallResult
 } from "./sub-agent-run-report.js";
+import type { SubAgentModelServing } from "../sub-agent/sub-agent-model-pick.js";
 import {
-  resolveSubAgentModelPick,
-  type SubAgentModelPick,
-  type SubAgentModelServing
-} from "../sub-agent/sub-agent-model-pick.js";
-import { RunSlots } from "./sub-agent-run-slots.js";
+  claimResult,
+  lookupEntry,
+  pendingBackgroundEntries,
+  rememberEntry,
+  takeBackgroundReports,
+  waitForFirstReports,
+  type SubAgentEntries
+} from "./sub-agent-entries.js";
+import {
+  executeSubAgentRun,
+  type RunLanes,
+  type SubAgentRunHost
+} from "./sub-agent-run-execute.js";
+import {
+  createSpawnSession,
+  resolveSpawnServing,
+  type SpawnSessionHost
+} from "./sub-agent-spawn-session.js";
 import {
   announceRun,
   forwardProgress,
@@ -56,24 +59,14 @@ import {
 
 export { parseSpawnSubAgentArgs } from "../../skills/sub-agent-tool-args.js";
 
-const MAX_KEPT_SESSIONS = 16; // @provenance cap
-
-/**
- * Sub-agent runs a hosted endpoint is sent at once; a local server is lowered
- * to the slots it reports (`endpointDecodeWidth`).
- * @provenance design
- */
-export const HOSTED_SUB_AGENT_WIDTH = 4;
-
 /**
  * Owns every sub-agent of one orchestrator: spawn, resume by message, queued
  * messages into running agents, background runs and their unseen reports, and
  * the per-endpoint concurrency limit shared by foreground and background runs.
  */
 export class SubAgentHandler {
-  private readonly entries = new Map<string, SubAgentEntry>();
-  /** One lane per serving endpoint (`""` when the gateway names none): runs on different servers never wait on each other. */
-  private readonly runLanes = new Map<string, RunSlots>();
+  private readonly entries: SubAgentEntries = new Map();
+  private readonly runLanes: RunLanes = new Map();
 
   constructor(
     private readonly orchestratorId: string,
@@ -140,7 +133,7 @@ export class SubAgentHandler {
         "[error] SubAgentHandler not properly initialized: subAgentTools is missing. Cannot spawn sub-agent."
       );
     }
-    const serving = this.resolveServing(args, context);
+    const serving = resolveSpawnServing(this.modelServing, this.definitions, args, context);
     if ("error" in serving) return plain(serving.error);
     const contextFiles = await readSubAgentContextFiles({
       workspaceRoot: this.workspaceRoot,
@@ -148,7 +141,7 @@ export class SubAgentHandler {
       maxPromptTokens: this.getMaxPromptTokens?.(),
       readStateSessionKey: this.readStateSessionKey
     });
-    const session = this.createSpawnSession(args, context, contextFiles, serving.pick);
+    const session = createSpawnSession(this.spawnHost(), args, context, contextFiles, serving.pick);
     const entry: SubAgentEntry = {
       session,
       ...(serving.pick ? { pick: serving.pick } : {}),
@@ -158,33 +151,11 @@ export class SubAgentHandler {
       lastResult: null,
       resultSeen: false
     };
-    this.remember(session.state.id, entry);
+    rememberEntry(this.entries, session.state.id, entry);
     return this.startRun(entry, { label: spawnGoalLabel(args), brief: args.prompt }, false, {
       ...context,
       toolCallId: toolCall.id
     });
-  }
-
-  /** The model rule for this spawn; `pick` is set only for a model other than the chat's. */
-  private resolveServing(
-    args: SpawnSubAgentArgs,
-    context: SubAgentCallContext
-  ): { pick?: SubAgentModelPick } | { error: string } {
-    const serving = this.modelServing;
-    if (!serving) return {};
-    const main = serving.mainPick();
-    const resolved = resolveSubAgentModelPick({
-      requested: args.model,
-      requestedProvider: args.provider,
-      definitionModel: findSubAgentDefinition(this.definitions, args.agentName)?.model,
-      main,
-      catalog: serving.catalog,
-      userTexts: context.userTexts ?? []
-    });
-    if ("error" in resolved) return resolved;
-    const { provider, model } = resolved.pick;
-    if (provider === main.provider && model === main.model) return {};
-    return { pick: { ...resolved.pick, onChatProvider: provider === main.provider } };
   }
 
   /** The gateway a run of this entry serves on: its own pick's, else the role's. */
@@ -192,79 +163,6 @@ export class SubAgentHandler {
     return entry.pick && this.modelServing
       ? this.modelServing.gatewayForProvider(entry.pick.provider)
       : this.roleGateway();
-  }
-
-  /** The config of a run on another model: its model, its provider's probe and its window's budget. */
-  private pickServingConfig(pick: { provider: string; model: string }) {
-    const promptTokens = this.modelServing?.maxPromptTokensFor(pick);
-    const prepare = this.prepareServingModel;
-    return {
-      modelForRole: (role: ModelRole): Promise<ModelSelectionResult> =>
-        Promise.resolve({ role, modelId: pick.model, source: "session" as const }),
-      ...(prepare
-        ? {
-            prepareServingModel: ((role, modelId, options) =>
-              prepare(role, modelId, {
-                ...options,
-                provider: pick.provider
-              })) as PrepareServingModel
-          }
-        : {}),
-      ...(promptTokens !== undefined ? { maxPromptTokens: promptTokens } : {})
-    };
-  }
-
-  /** The session a spawn runs in, built from the brief, the named definition and the parent's facts. */
-  private createSpawnSession(
-    args: SpawnSubAgentArgs,
-    context: SubAgentCallContext,
-    contextFiles: Awaited<ReturnType<typeof readSubAgentContextFiles>>,
-    pick: { provider: string; model: string } | undefined
-  ): SubAgentSession {
-    const definition = findSubAgentDefinition(this.definitions, args.agentName);
-    return createSubAgentSession({
-      parentId: this.orchestratorId,
-      goal: args.prompt,
-      contextFiles: contextFiles.embedded,
-      ...(contextFiles.listed.length > 0 ? { listedContextFiles: contextFiles.listed } : {}),
-      agentType: definition?.agentType ?? args.agentType,
-      ...(definition
-        ? {
-            definition: {
-              name: definition.name,
-              prompt: definition.prompt,
-              ...(definition.tools ? { tools: definition.tools } : {})
-            }
-          }
-        : {}),
-      parentTools: this.subAgentTools!,
-      toolMiddlewares: this.toolMiddlewares,
-      ...(this.hookRunner
-        ? {
-            preToolUseHook: (call: ProviderToolCall) => this.hookRunner!.preToolUse(call),
-            releasePreToolUse: (id: string) => this.hookRunner!.discard(id)
-          }
-        : {}),
-      ...(this.resolveCapabilityCall ? { resolveCapabilityCall: this.resolveCapabilityCall } : {}),
-      gateway: pick ? this.modelServing!.gatewayForProvider(pick.provider) : this.roleGateway(),
-      modelForRole: this.modelForRole,
-      ...(this.prepareServingModel ? { prepareServingModel: this.prepareServingModel } : {}),
-      cwd: this.workspaceRoot,
-      name: generateSubAgentName(),
-      parentHistorySummary: context.parentHistorySummary,
-      ...(context.parentFilesModifiedThisSession
-        ? { parentFilesModifiedThisSession: context.parentFilesModifiedThisSession }
-        : {}),
-      parentFilesModifiedAtSpawn: new Map(context.parentFilesModifiedThisSession ?? []),
-      ...(context.parentFileWriteGenerations
-        ? { parentFileWriteGenerations: context.parentFileWriteGenerations }
-        : {}),
-      parentFileWriteGenerationsAtSpawn: new Map(context.parentFileWriteGenerations ?? []),
-      ...this.maxPromptTokensConfig(),
-      ...(pick ? this.pickServingConfig(pick) : {}),
-      ...(context.parentBrief ? { parentBrief: context.parentBrief } : {}),
-      ...(this.getSkillsContext?.() ? { skillsContext: this.getSkillsContext() } : {})
-    });
   }
 
   async handleSubAgentTask(
@@ -277,14 +175,16 @@ export class SubAgentHandler {
 
     if (args.action === "wait") {
       const targets = args.agentId
-        ? [this.lookup(args.agentId)].filter((entry): entry is SubAgentEntry => entry !== null)
+        ? [lookupEntry(this.entries, args.agentId)].filter(
+            (entry): entry is SubAgentEntry => entry !== null
+          )
         : [...this.entries.values()].filter((entry) => entry.running !== null || !entry.resultSeen);
       if (args.agentId && targets.length === 0) return plain(unknownAgentMessage(args.agentId));
       if (targets.length === 0) return plain("No sub-agent is running or has an unseen report.");
-      return this.waitForFirstReports(targets);
+      return waitForFirstReports(targets);
     }
 
-    const entry = this.lookup(args.agentId!);
+    const entry = lookupEntry(this.entries, args.agentId!);
     if (!entry) return plain(unknownAgentMessage(args.agentId!));
     const { name, id } = entry.session.state;
 
@@ -292,7 +192,7 @@ export class SubAgentHandler {
       if (entry.running === null) return plain(`Sub-agent ${name} (${id}) is not running.`);
       entry.abort?.abort();
       await entry.running;
-      return this.claimResult(entry);
+      return claimResult(entry);
     }
 
     // message: queue into a running agent, or resume a finished one.
@@ -306,7 +206,7 @@ export class SubAgentHandler {
     // A finished report the main agent has not seen yet (a background run
     // that settled while it was writing this message) rides along with the
     // resumed run's report instead of being overwritten.
-    const unseen = !entry.resultSeen && entry.lastResult ? this.claimResult(entry) : undefined;
+    const unseen = !entry.resultSeen && entry.lastResult ? claimResult(entry) : undefined;
     appendParentMessage(entry.session, args.message!);
     entry.background = args.background ?? entry.background;
     return this.startRun(
@@ -318,62 +218,45 @@ export class SubAgentHandler {
     );
   }
 
-  /**
-   * `wait` returns as soon as ONE target finished, with every report that is
-   * ready by then, and names the agents still running — the main agent reads
-   * early reports while the slow one works, and waits again when it needs it.
-   */
-  private async waitForFirstReports(targets: SubAgentEntry[]): Promise<SubAgentCallResult> {
-    const running = targets.filter((entry) => entry.running !== null);
-    const anyReady = targets.some((entry) => entry.running === null);
-    if (!anyReady && running.length > 0) {
-      await Promise.race(running.flatMap((entry) => (entry.running ? [entry.running] : [])));
-    }
-    const ready = targets.filter((entry) => entry.running === null);
-    const results = ready.map((entry) => this.claimResult(entry));
-    const stillRunning = targets.filter((entry) => entry.running !== null);
-    const pending =
-      stillRunning.length > 0
-        ? `Still running: ${stillRunning
-            .map(({ session }) => `${session.state.name} (${session.state.id})`)
-            .join(", ")} — call subagent_task with action="wait" again for their reports.`
-        : "";
-    const reports = results.filter((r) => r.isReport);
-    const parts = [...results.map((r) => r.output), ...(pending ? [pending] : [])];
-    if (reports.length === 0) return plain(parts.join("\n"));
-    return {
-      output: parts.join("\n\n---\n\n"),
-      isReport: true,
-      filesWritten: reports.flatMap((r) => r.filesWritten)
-    };
-  }
-
   /** Background agents still running, or finished with a report the parent has not seen. */
   pendingBackground(): Array<{ id: string; name: string; status: string }> {
-    return [...this.entries.values()]
-      .filter((entry) => entry.background && (entry.running !== null || !entry.resultSeen))
-      .map((entry) => ({
-        id: entry.session.state.id,
-        name: entry.session.state.name,
-        status: entry.running !== null ? "running" : "finished"
-      }));
+    return pendingBackgroundEntries(this.entries);
   }
 
   /** Finished background runs the parent has not seen; marks them seen. */
   takeBackgroundReports(): SubAgentBackgroundReport[] {
-    const reports: SubAgentBackgroundReport[] = [];
-    for (const entry of this.entries.values()) {
-      if (!entry.background || entry.running !== null || entry.resultSeen || !entry.lastResult)
-        continue;
-      entry.resultSeen = true;
-      reports.push({
-        agentId: entry.session.state.id,
-        name: entry.session.state.name,
-        report: entry.lastResult.output,
-        filesWritten: entry.lastResult.filesWritten
-      });
-    }
-    return reports;
+    return takeBackgroundReports(this.entries);
+  }
+
+  /** What a new session takes from this orchestrator, read at the spawn. */
+  private spawnHost(): SpawnSessionHost {
+    return {
+      orchestratorId: this.orchestratorId,
+      workspaceRoot: this.workspaceRoot,
+      parentTools: this.subAgentTools!,
+      toolMiddlewares: this.toolMiddlewares,
+      definitions: this.definitions,
+      hookRunner: this.hookRunner,
+      resolveCapabilityCall: this.resolveCapabilityCall,
+      modelServing: this.modelServing,
+      roleGateway: this.roleGateway(),
+      modelForRole: this.modelForRole,
+      prepareServingModel: this.prepareServingModel,
+      maxPromptTokens: this.getMaxPromptTokens?.(),
+      skillsContext: this.getSkillsContext?.()
+    };
+  }
+
+  /** What a run reads from this orchestrator, read when it starts. */
+  private runHost(entry: SubAgentEntry): SubAgentRunHost {
+    return {
+      lanes: this.runLanes,
+      gateway: this.gatewayOf(entry),
+      workspaceRoot: this.workspaceRoot,
+      sessionKey: this.readStateSessionKey,
+      hookRunner: this.hookRunner,
+      worktreeMerge: this.worktreeMerge
+    };
   }
 
   /** Cancel every running sub-agent (submit ended or the session was reset). */
@@ -403,15 +286,19 @@ export class SubAgentHandler {
     announceRun(events, entry, goal, resumed, context, observer);
     const onProgress = forwardProgress(events, entry, observer);
     const run = (async (): Promise<SubAgentCallResult> => {
-      const executed = await this.executeRun(entry, abort.signal, onProgress, () =>
-        parentSignal?.removeEventListener("abort", onParentAbort)
+      const executed = await executeSubAgentRun(
+        this.runHost(entry),
+        entry,
+        abort.signal,
+        onProgress,
+        () => parentSignal?.removeEventListener("abort", onParentAbort)
       );
       return settleRun(events, entry, executed, carried, observer);
     })();
     entry.running = run;
 
     if (!entry.background) {
-      return run.then(() => this.claimResult(entry));
+      return run.then(() => claimResult(entry));
     }
     return Promise.resolve(
       plain(
@@ -422,122 +309,8 @@ export class SubAgentHandler {
     );
   }
 
-  /** Wait for a slot, drive the session to its result, release the slot. */
-  private async executeRun(
-    entry: SubAgentEntry,
-    signal: AbortSignal,
-    onProgress: SubAgentEventHandler,
-    detachParentAbort: () => void
-  ): Promise<{ result: SubAgentRunResult; written: Set<string> }> {
-    const { state } = entry.session;
-    const releaseSlot = await this.acquireRunSlot(entry, signal);
-    try {
-      if (!releaseSlot) {
-        return {
-          result: {
-            output: "[sub-agent cancelled before it started]",
-            finalMessage: "",
-            completedNaturally: false,
-            filesWritten: []
-          },
-          written: new Set<string>()
-        };
-      }
-      return await driveSubAgentRun({
-        session: entry.session,
-        run: () => runSubAgentSession(entry.session, onProgress),
-        worker: { id: state.id, name: state.name },
-        abortSignal: signal,
-        runSignal: entry.runSignal,
-        workspaceRoot: this.workspaceRoot,
-        sessionKey: this.readStateSessionKey,
-        hookRunner: this.hookRunner,
-        // A writing agent works in its own worktree; explore agents never write.
-        worktreeMerge: state.type === "general" ? this.worktreeMerge : undefined
-      });
-    } catch (error) {
-      // The session loop maps provider failures itself; this is the last
-      // line so a background run can never reject unobserved.
-      const msg = unknownErrorMessage(error);
-      const merged = error instanceof SubAgentRunFailure ? error : undefined;
-      const mergeNote = merged?.mergeNote ? `\n${merged.mergeNote}` : "";
-      return {
-        result: {
-          output: `<error>\nSubagent ${state.name} failed: ${msg}\n</error>${mergeNote}`,
-          finalMessage: "",
-          completedNaturally: false,
-          filesWritten: merged?.applied ?? []
-        },
-        written: new Set<string>(merged?.applied)
-      };
-    } finally {
-      releaseSlot?.();
-      detachParentAbort();
-    }
-  }
-
-  /** The slot's release; null when the run was cancelled while it waited (no slot is held then). */
-  private async acquireRunSlot(
-    entry: SubAgentEntry,
-    signal: AbortSignal
-  ): Promise<(() => void) | null> {
-    const gateway = this.gatewayOf(entry);
-    const url = gateway.getEndpointUrl?.() ?? "";
-    const key = url ? servingEndpointKey(url) : "";
-    let lane = this.runLanes.get(key);
-    if (!lane) {
-      lane = new RunSlots();
-      this.runLanes.set(key, lane);
-    }
-    const slots = lane;
-    const limit = await endpointDecodeWidth(HOSTED_SUB_AGENT_WIDTH, gateway);
-    const ahead = slots.runsAhead(limit);
-    if (ahead > 0) entry.queuedBehind = ahead;
-    else delete entry.queuedBehind;
-    return (await slots.acquire(limit, signal)) ? () => slots.release() : null;
-  }
-
-  /** Hand `lastResult` over once; a second consumer gets a pointer, not a re-booking. */
-  private claimResult(entry: SubAgentEntry): SubAgentCallResult {
-    const { name, id } = entry.session.state;
-    if (!entry.lastResult) return plain(`Sub-agent ${name} (${id}) has no report yet.`);
-    if (entry.resultSeen) {
-      return plain(`Sub-agent ${name} (${id}) already reported to you; see its earlier result.`);
-    }
-    entry.resultSeen = true;
-    return entry.lastResult;
-  }
-
-  private lookup(idOrName: string): SubAgentEntry | null {
-    const key = idOrName.trim();
-    const direct = this.entries.get(key);
-    if (direct) return direct;
-    const lower = key.toLowerCase();
-    for (const entry of this.entries.values()) {
-      if (entry.session.state.name.toLowerCase() === lower) return entry;
-    }
-    return null;
-  }
-
-  /** Keep the newest sessions; drop the oldest idle one past the cap. */
-  private remember(id: string, entry: SubAgentEntry): void {
-    this.entries.set(id, entry);
-    if (this.entries.size <= MAX_KEPT_SESSIONS) return;
-    for (const [oldId, old] of this.entries) {
-      if (old.running === null && old.resultSeen) {
-        this.entries.delete(oldId);
-        return;
-      }
-    }
-  }
-
   private roleGateway(): ProviderGateway | OpenAICompatibleGateway {
     return this.gatewayForRole?.("subagent") ?? this.gateway;
-  }
-
-  private maxPromptTokensConfig(): { maxPromptTokens?: number } {
-    const maxPromptTokens = this.getMaxPromptTokens?.();
-    return maxPromptTokens !== undefined ? { maxPromptTokens } : {};
   }
 }
 
