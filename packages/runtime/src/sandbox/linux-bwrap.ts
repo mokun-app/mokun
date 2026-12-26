@@ -15,32 +15,17 @@
 import { existsSync, lstatSync, readdirSync } from "node:fs";
 import os from "node:os";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { readableCredentialFiles } from "./committed-credentials.js";
-import {
-  credentialRoots,
-  findCredentialFiles,
-  findUnscannedCredentialDirectories
-} from "./credential-deny.js";
-import { isDockerAuthConfigPath } from "./docker-socket.js";
-import {
-  projectConsentPaths,
-  checkpointStorePath,
-  readOnlyFilePaths
-} from "./project-protected-paths.js";
-import { gitProtectedPaths } from "./git-protected-paths.js";
 import { homeContainmentTargets } from "./home-containment.js";
-import { homeReadMaskTargets, isDirectory } from "./home-read-confinement.js";
 import {
   canonicalizeSandboxPath,
   resolveMokunStateProtection,
   rootsInsideMokunState,
   type MokunStateProtection,
-  resolveDeferredWriteDenials,
-  resolveSandboxSecretDenyPaths,
   resolveToolchainCachePaths
 } from "./cache-paths.js";
 import { buildSocketMaskArgs } from "./socket-protection.js";
 import type { ShellSandboxProfileInput } from "./types.js";
+import { buildProtectionMasks } from "./linux-bwrap-masks.js";
 
 const BWRAP_CANDIDATES = ["/usr/bin/bwrap", "/bin/bwrap"];
 
@@ -220,164 +205,14 @@ export function buildMokunStateMountArgs(
   return args;
 }
 
-/**
- * Home entries masked by default: every top-level dot-entry nothing opened
- * (`home-read-confinement.ts`), so an unknown secret store is hidden. The Docker
- * opt-in opens the registry auth file it asks for.
- */
-function buildHomeReadMasks(input: ShellSandboxProfileInput, roots: readonly string[]): string[] {
-  const dockerAuth = input.dockerAccess
-    ? resolveSandboxSecretDenyPaths().files.filter(isDockerAuthConfigPath)
-    : [];
-  return homeReadMaskTargets({
-    ...(input.pathEnv ? { pathEnv: input.pathEnv } : {}),
-    toolchains: !input.readRoots,
-    ...(input.dockerAccess ? { dockerAccess: true } : {}),
-    grantedRoots: [
-      ...roots,
-      ...dockerAuth,
-      ...(input.readRoots ?? []),
-      ...(input.extraReadOnlyPaths ?? [])
-    ]
-  });
-}
-
 /** POSIX single-quote for embedding into an inner shell -c string. */
 export function quotePosixShellArg(value: string): string {
   return `'${value.replaceAll("'", "'\\''")}'`;
 }
 
-/**
- * Masks and read-only rebinds placed after every writable bind, so they also
- * cover a protected path inside a writable root (workspace = home). A missing
- * path has nothing to leak, and bwrap cannot create a mount point on the
- * read-only `/` view.
- */
-function buildProtectionMasks(
-  input: ShellSandboxProfileInput,
-  workspace: string,
-  writable: ReadonlySet<string>,
-  state: { directories: readonly string[]; boundBack: readonly string[] }
-): string[] {
-  const argv: string[] = [];
-  const secrets = resolveSandboxSecretDenyPaths();
-  const masked = new Set<string>();
-  const within = (target: string, root: string) => target === root || target.startsWith(`${root}/`);
-  // Mokun's state is an empty read-only tmpfs (buildMokunStateMountArgs): a mask
-  // or rebind laid on a host path inside it cannot create its mount point, and
-  // one on the directory itself would wipe what was bound back. A root bound
-  // back into it (readable or writable) is a mount of its own and keeps every
-  // protection mount inside it.
-  const hiddenByState = (target: string) =>
-    state.directories.some((dir) => within(target, dir)) &&
-    !state.boundBack.some((root) => within(target, root));
-  for (const target of buildHomeReadMasks(input, [...writable, workspace])) {
-    if (hiddenByState(target)) continue;
-    masked.add(target);
-    argv.push(...(isDirectory(target) ? ["--tmpfs", target] : ["--ro-bind", "/dev/null", target]));
-  }
-  // The walk into a closed folder stops at a depth: a root named below a mask
-  // comes back over it, ahead of the secret and credential masks.
-  for (const root of input.extraReadOnlyPaths ?? []) {
-    const canonical = canonicalizeSandboxPath(root);
-    if ([...masked].some((dir) => canonical.startsWith(`${dir}/`)) && existsSync(canonical)) {
-      argv.push("--ro-bind", canonical, canonical);
-    }
-  }
-  for (const dir of secrets.directories) {
-    const canonical = canonicalizeSandboxPath(dir);
-    if (masked.has(canonical) || hiddenByState(canonical) || !existsSync(canonical)) continue;
-    masked.add(canonical);
-    argv.push("--tmpfs", canonical);
-  }
-  for (const file of secrets.files) {
-    if (input.dockerAccess && isDockerAuthConfigPath(file)) {
-      // Lifted from the masks; under read confinement /home is empty again.
-      if (input.readRoots && existsSync(file)) argv.push("--ro-bind", file, file);
-      continue;
-    }
-    const canonical = canonicalizeSandboxPath(file);
-    if (masked.has(canonical) || hiddenByState(canonical) || !existsSync(canonical)) continue;
-    masked.add(canonical);
-    argv.push("--ro-bind", "/dev/null", canonical);
-  }
-
-  // bwrap has no path patterns: a credential file that exists now is masked
-  // with /dev/null. One created during the run is not (the mask is a mount,
-  // set up before the command starts).
-  const widened = readableCredentialFiles(input);
-  for (const root of credentialRoots(input)) {
-    const canonicalRoot = canonicalizeSandboxPath(root);
-    if (!canonicalRoot || !existsSync(canonicalRoot)) continue;
-    for (const file of findCredentialFiles(canonicalRoot)) {
-      if (masked.has(file) || widened.has(file) || hiddenByState(file)) continue;
-      masked.add(file);
-      argv.push("--ro-bind", "/dev/null", file);
-    }
-    // A walk cut short cannot list the credential files below it: close those directories whole.
-    for (const dir of findUnscannedCredentialDirectories(canonicalRoot)) {
-      if (masked.has(dir) || hiddenByState(dir)) continue;
-      masked.add(dir);
-      argv.push("--tmpfs", dir, "--remount-ro", dir);
-    }
-  }
-
-  // The git control entries run later outside the sandbox and the rewind
-  // store is trusted by /rewind; a mounted path cannot be renamed or replaced
-  // either (a store that does not exist yet cannot be bound).
-  if (input.workspaceWritable !== false) {
-    const { dirs, files } = gitProtectedPaths(workspace);
-    const consent = projectConsentPaths(workspace);
-    for (const target of [
-      ...dirs,
-      ...files,
-      checkpointStorePath(workspace).store,
-      ...consent.dirs,
-      ...consent.files
-    ]) {
-      if (masked.has(target) || hiddenByState(target) || !existsSync(target)) continue;
-      masked.add(target);
-      argv.push("--ro-bind", target, target);
-    }
-  }
-
-  // Project documents kept In context sit inside a writable folder; a
-  // read-only bind of the file over itself also stops unlink and rename.
-  for (const file of readOnlyFilePaths(input.readOnlyFiles)) {
-    if (masked.has(file) || hiddenByState(file) || !existsSync(file)) continue;
-    masked.add(file);
-    argv.push("--ro-bind", file, file);
-  }
-
-  // A read-only rebind of a deferred-execution location inside a writable
-  // root (workspace = home); a path that does not exist yet cannot be bound.
-  for (const location of resolveDeferredWriteDenials([...writable])) {
-    if (masked.has(location) || hiddenByState(location) || !existsSync(location)) continue;
-    masked.add(location);
-    argv.push("--ro-bind", location, location);
-  }
-  return argv;
-}
-
-/**
- * Build `bwrap … -- <inner argv>` for child_process.spawn.
- * `innerArgv` is typically `[shell, "-c", command]`.
- */
-export function buildBwrapArgv(
-  input: ShellSandboxProfileInput,
-  innerArgv: string[]
-): { bwrap: string; argv: string[] } {
-  const bwrap = resolveBwrapExecutable();
-  if (!bwrap) {
-    throw new Error("bubblewrap (bwrap) is not available");
-  }
-  if (innerArgv.length === 0) {
-    throw new Error("bwrap inner argv is empty");
-  }
-
-  const workspace = canonicalizeSandboxPath(input.workspaceRoot);
-  const argv: string[] = [
-    bwrap,
+/** The namespaces and base mounts every sandboxed command gets, the private /tmp included. */
+function baseIsolationArgs(input: ShellSandboxProfileInput): string[] {
+  return [
     "--die-with-parent",
     "--new-session",
     "--unshare-pid",
@@ -400,6 +235,48 @@ export function buildBwrapArgv(
     "/dev",
     ...buildPrivateSocketScopeArgs(input)
   ];
+}
+
+/** Toolchain caches and extra write roots; each one bound is added to `writable`. */
+function buildWritableBindArgs(input: ShellSandboxProfileInput, writable: Set<string>): string[] {
+  // Under a home-folder workspace the home's dot-entries and `~/Library` go
+  // read-only before the cache and extra binds below put their roots back.
+  const args = buildHomeContainmentBindArgs([...writable]);
+  for (const cachePath of resolveToolchainCachePaths()) {
+    if (!existsSync(cachePath)) continue;
+    if (writable.has(cachePath)) continue;
+    writable.add(cachePath);
+    args.push("--bind", cachePath, cachePath);
+  }
+
+  for (const extra of input.extraWritablePaths ?? []) {
+    const canonical = canonicalizeSandboxPath(extra);
+    if (!canonical || !existsSync(canonical)) continue;
+    if (writable.has(canonical)) continue;
+    writable.add(canonical);
+    args.push("--bind", canonical, canonical);
+  }
+  return args;
+}
+
+/**
+ * Build `bwrap … -- <inner argv>` for child_process.spawn.
+ * `innerArgv` is typically `[shell, "-c", command]`.
+ */
+export function buildBwrapArgv(
+  input: ShellSandboxProfileInput,
+  innerArgv: string[]
+): { bwrap: string; argv: string[] } {
+  const bwrap = resolveBwrapExecutable();
+  if (!bwrap) {
+    throw new Error("bubblewrap (bwrap) is not available");
+  }
+  if (innerArgv.length === 0) {
+    throw new Error("bwrap inner argv is empty");
+  }
+
+  const workspace = canonicalizeSandboxPath(input.workspaceRoot);
+  const argv: string[] = [bwrap, ...baseIsolationArgs(input)];
   // The writable binds below come after the read binds, so a writable path
   // inside a masked area is visible again too.
   argv.push(...buildReadBindArgs(input));
@@ -408,23 +285,7 @@ export function buildBwrapArgv(
   }
 
   const writable = new Set<string>(input.workspaceWritable === false ? [] : [workspace]);
-  // Under a home-folder workspace the home's dot-entries and `~/Library` go
-  // read-only before the cache and extra binds below put their roots back.
-  argv.push(...buildHomeContainmentBindArgs([...writable]));
-  for (const cachePath of resolveToolchainCachePaths()) {
-    if (!existsSync(cachePath)) continue;
-    if (writable.has(cachePath)) continue;
-    writable.add(cachePath);
-    argv.push("--bind", cachePath, cachePath);
-  }
-
-  for (const extra of input.extraWritablePaths ?? []) {
-    const canonical = canonicalizeSandboxPath(extra);
-    if (!canonical || !existsSync(canonical)) continue;
-    if (writable.has(canonical)) continue;
-    writable.add(canonical);
-    argv.push("--bind", canonical, canonical);
-  }
+  argv.push(...buildWritableBindArgs(input, writable));
 
   // Mokun's own state is replaced by an empty read-only tmpfs; only the
   // readable entries (skill packages, a language server's files) and the write

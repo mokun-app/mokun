@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -16,12 +15,6 @@ import { isDockerAuthConfigPath } from "./docker-socket.js";
 import { buildHomeContainmentRules } from "./home-containment.js";
 import { buildHomeReadConfinementRules } from "./home-read-confinement.js";
 import {
-  projectConsentPaths,
-  checkpointStorePath,
-  readOnlyFilePaths
-} from "./project-protected-paths.js";
-import { gitProtectedPaths } from "./git-protected-paths.js";
-import {
   escapeSeatbeltPath,
   buildDockerAccessRules,
   buildFullNetworkRules,
@@ -31,6 +24,12 @@ import {
 } from "./network-policy.js";
 import { buildSocketPinRules } from "./socket-protection.js";
 import type { ShellSandboxProfileInput } from "./types.js";
+import {
+  buildGitProtectionRules,
+  buildCheckpointStoreRules,
+  buildProjectConsentRules,
+  buildReadOnlyFileRules
+} from "./seatbelt-protection-rules.js";
 
 export { escapeSeatbeltPath };
 
@@ -135,57 +134,6 @@ function buildSecretDenyRules(dockerAccess?: boolean): string[] {
 }
 
 /**
- * Every Seatbelt write operation but `file-write-unlink`: create (also a
- * rename onto the path), data (write, truncate), mode, owner, flags, times and
- * xattr. A path denied these can be deleted and never made or changed.
- */
-const WRITE_OPS_EXCEPT_UNLINK =
-  "file-write-create file-write-data file-write-mode file-write-owner file-write-setugid file-write-flags file-write-times file-write-xattr";
-
-/**
- * Write denials for what runs later outside the sandbox ({@link gitProtectedPaths}).
- * Each `.git` entry, every control entry and every folder from a repository's
- * top level up to the workspace root loses `file-write-unlink`, so a rename
- * cannot move the repository (or its parent) aside and recreate it. Seatbelt
- * path patterns would also cover a repository not there yet, but they deny
- * the `.git/config` and `hooks/` a `git clone` or `git init` writes; denying
- * the rename of discovered repositories keeps both working. A workspace with no repository
- * yet must let `git init` write its hooks and config, so nothing is denied
- * until `.git` exists.
- */
-function buildGitProtectionRules(workspaceRoot: string): string[] {
-  const { gitEntries, ancestors, dirs, files, removable, pinned } =
-    gitProtectedPaths(workspaceRoot);
-  const keep = new Set(removable);
-  const sealed = (list: readonly string[]) => list.filter((target) => !keep.has(target));
-  const rule = (ops: string, filter: "subpath" | "literal", target: string) =>
-    `(deny ${ops} (${filter} ${escapeSeatbeltPath(target)}))`;
-  return [
-    ...sealed(dirs).map((dir) => rule("file-write*", "subpath", dir)),
-    ...sealed(files).map((file) => rule("file-write*", "literal", file)),
-    ...removable.map((target) =>
-      rule(WRITE_OPS_EXCEPT_UNLINK, dirs.includes(target) ? "subpath" : "literal", target)
-    ),
-    ...pinned.map((dir) => rule("file-write-create", "literal", dir)),
-    ...sealed([...gitEntries, ...ancestors, ...dirs, ...files]).map((target) =>
-      rule("file-write-unlink", "literal", target)
-    )
-  ];
-}
-
-/**
- * Project documents kept In context: no write, unlink or rename over them,
- * inside a writable folder too ({@link readOnlyFilePaths}). Emitted after the
- * write allows, so a folder's allow cannot win; the folder stays writable.
- */
-function buildReadOnlyFileRules(files: readonly string[] | undefined): string[] {
-  return readOnlyFilePaths(files).flatMap((file) => [
-    `(deny file-write* (literal ${escapeSeatbeltPath(file)}))`,
-    `(deny file-write-unlink (literal ${escapeSeatbeltPath(file)}))`
-  ]);
-}
-
-/**
  * Mokun's own state is read-only to the shell and unreadable but for
  * `readableInside` ({@link resolveMokunStateProtection}); the write roots
  * inside it are allowed again, last-match-wins. Only `file-read-data` is
@@ -204,40 +152,6 @@ function buildMokunStateRules(writable: readonly string[], readable: readonly st
       (root) => `(allow file-read-data (subpath ${subpath(root)}))`
     ),
     ...writableInside.map((root) => `(allow file-write* (subpath ${subpath(root)}))`)
-  ];
-}
-
-/** The rewind store is denied even before it exists; its parent only when it does. */
-function buildCheckpointStoreRules(workspaceRoot: string): string[] {
-  const { harnessDir, store } = checkpointStorePath(workspaceRoot);
-  return [
-    `(deny file-write* (subpath ${escapeSeatbeltPath(store)}))`,
-    ...(existsSync(harnessDir)
-      ? [`(deny file-write-unlink (literal ${escapeSeatbeltPath(harnessDir)}))`]
-      : [])
-  ];
-}
-
-/**
- * Project consent files are denied even before they exist. Their parent folders
- * can be made as folders only (a link would take the writes to a path no rule
- * names), and an existing one cannot be unlinked. A missing one can still be
- * made by renaming a filled folder into place; no rule tells that from `mkdir`,
- * so the loaders' trust checks judge what such a folder holds.
- */
-function buildProjectConsentRules(workspaceRoot: string): string[] {
-  const { dirs, files, parents } = projectConsentPaths(workspaceRoot);
-  return [
-    ...dirs.map((dir) => `(deny file-write* (subpath ${escapeSeatbeltPath(dir)}))`),
-    ...files.map((file) => `(deny file-write* (literal ${escapeSeatbeltPath(file)}))`),
-    ...files.map((file) => `(deny file-write-unlink (literal ${escapeSeatbeltPath(file)}))`),
-    ...parents.map(
-      (parent) =>
-        `(deny file-write-create (require-all (literal ${escapeSeatbeltPath(parent)}) (require-not (vnode-type DIRECTORY))))`
-    ),
-    ...parents
-      .filter((parent) => existsSync(parent))
-      .map((parent) => `(deny file-write-unlink (literal ${escapeSeatbeltPath(parent)}))`)
   ];
 }
 
@@ -270,28 +184,13 @@ function buildReadConfinementRules(
   return rules;
 }
 
-/**
- * Build an inline Seatbelt profile for sandbox-exec -p.
- *
- * Uses deny-default + explicit write allowlist. Reads stay broad — modern macOS
- * does not reliably enforce read subpath filters without a preceding allow-all.
- * Device nodes stay writable so the agent zsh preamble and ordinary redirects
- * are not themselves a deny. Outbound network is allowed only when `fullNetwork`
- * is set (Seatbelt cannot host-filter). Writes outside the workspace remain
- * fail-closed except for `extraWritablePaths` (Mokun skill-state — the wrap
- * injects `mkdir` there). `workspaceWritable: false` is Codex read-only: tmp
- * and toolchain caches stay writable, the project tree does not. Credential-named files
- * ({@link buildCredentialDenyRules}) and IPC secret files are denied last.
- */
-export function buildSeatbeltProfile(input: ShellSandboxProfileInput): string {
-  const workspace = canonicalizeSandboxPath(input.workspaceRoot);
-  const writable = [
-    ...(input.workspaceWritable === false ? [] : [workspace]),
-    ...resolveSandboxTempPaths(),
-    ...resolveToolchainCachePaths(),
-    ...(input.extraWritablePaths ?? [])
-  ];
-  const lines: string[] = [
+/** Deny-default, the process rules, reads (confined when the profile says so) and device writes. */
+function buildBaseRules(
+  input: ShellSandboxProfileInput,
+  workspace: string,
+  writable: readonly string[]
+): string[] {
+  return [
     "(version 1)",
     "(deny default)",
     "(allow process*)",
@@ -319,57 +218,75 @@ export function buildSeatbeltProfile(input: ShellSandboxProfileInput): string {
       : [`(allow file-write* (subpath ${escapeSeatbeltPath(workspace)}))`]),
     ...buildDeviceWriteRules()
   ];
+}
 
+/** Write allows for the temp dirs, toolchain caches and extra roots. */
+function buildExtraWriteRules(input: ShellSandboxProfileInput): string[] {
+  const rules: string[] = [];
   for (const tempPath of resolveSandboxTempPaths()) {
-    lines.push(`(allow file-write* (subpath ${escapeSeatbeltPath(tempPath)}))`);
+    rules.push(`(allow file-write* (subpath ${escapeSeatbeltPath(tempPath)}))`);
   }
 
   for (const cachePath of resolveToolchainCachePaths()) {
-    lines.push(`(allow file-write* (subpath ${escapeSeatbeltPath(cachePath)}))`);
+    rules.push(`(allow file-write* (subpath ${escapeSeatbeltPath(cachePath)}))`);
   }
 
   for (const extra of input.extraWritablePaths ?? []) {
     const canonical = canonicalizeSandboxPath(extra);
     if (!canonical) continue;
-    lines.push(`(allow file-write* (subpath ${escapeSeatbeltPath(canonical)}))`);
+    rules.push(`(allow file-write* (subpath ${escapeSeatbeltPath(canonical)}))`);
   }
+  return rules;
+}
 
-  lines.push(
-    ...(input.fullNetwork
-      ? buildFullNetworkRules()
-      : buildOfflineNetworkRules({
-          registryProxyPort: input.registryProxyPort,
-          protectedPorts: input.protectedLoopbackPorts,
-          dockerAccess: input.dockerAccess
-        }))
-  );
-  if (input.localServers) {
-    lines.push(...buildLocalServerRules());
-    lines.push(
-      ...buildUnixSocketRules([
-        ...(input.unixSocketDir ? [input.unixSocketDir] : []),
-        ...(input.workspaceWritable === false ? [] : [workspace])
-      ])
-    );
-  }
-  if (input.dockerAccess) {
-    lines.push(...buildDockerAccessRules(input.dockerSocketPaths));
-    // Under read confinement /Users is denied above; this allow sits later and
-    // wins (last-match-wins) — plus the secret deny is lifted for the file.
-    // Only this user's file: the secret list already carries its resolved spellings.
-    for (const file of resolveSandboxSecretDenyPaths().files) {
-      if (isDockerAuthConfigPath(file)) {
-        // `file-read-data` too: a rule naming the specific operation beats a
-        // later wildcard allow, so the home read confinement above would win.
-        lines.push(`(allow file-read* file-read-data (literal ${escapeSeatbeltPath(file)}))`);
-      }
+/** The network fence, plus local servers when the profile allows them. */
+function buildNetworkRules(input: ShellSandboxProfileInput, workspace: string): string[] {
+  const rules = input.fullNetwork
+    ? buildFullNetworkRules()
+    : buildOfflineNetworkRules({
+        registryProxyPort: input.registryProxyPort,
+        protectedPorts: input.protectedLoopbackPorts,
+        dockerAccess: input.dockerAccess
+      });
+  if (!input.localServers) return rules;
+  return [
+    ...rules,
+    ...buildLocalServerRules(),
+    ...buildUnixSocketRules([
+      ...(input.unixSocketDir ? [input.unixSocketDir] : []),
+      ...(input.workspaceWritable === false ? [] : [workspace])
+    ])
+  ];
+}
+
+/** The Docker opt-in: its sockets, and the registry auth file the CLI needs. */
+function buildDockerOptInRules(input: ShellSandboxProfileInput): string[] {
+  if (!input.dockerAccess) return [];
+  const rules = [...buildDockerAccessRules(input.dockerSocketPaths)];
+  // Under read confinement /Users is denied above; this allow sits later and
+  // wins (last-match-wins) — plus the secret deny is lifted for the file.
+  // Only this user's file: the secret list already carries its resolved spellings.
+  for (const file of resolveSandboxSecretDenyPaths().files) {
+    if (isDockerAuthConfigPath(file)) {
+      // `file-read-data` too: a rule naming the specific operation beats a
+      // later wildcard allow, so the home read confinement above would win.
+      rules.push(`(allow file-read* file-read-data (literal ${escapeSeatbeltPath(file)}))`);
     }
   }
-  lines.push(...buildHomeContainmentRules(writable));
+  return rules;
+}
+
+/** Everything denied after the allows; the order within it decides which rule wins. */
+function buildDenyRules(
+  input: ShellSandboxProfileInput,
+  workspace: string,
+  writable: readonly string[]
+): string[] {
+  const rules = [...buildHomeContainmentRules(writable)];
   for (const location of resolveDeferredWriteDenials(writable)) {
-    lines.push(`(deny file-write* (subpath ${escapeSeatbeltPath(location)}))`);
+    rules.push(`(deny file-write* (subpath ${escapeSeatbeltPath(location)}))`);
   }
-  lines.push(
+  rules.push(
     ...buildMokunStateRules(writable, [
       workspace,
       ...(input.readRoots ?? []),
@@ -391,5 +308,36 @@ export function buildSeatbeltProfile(input: ShellSandboxProfileInput): string {
     ...buildSocketPinRules(input.pinnedSocketPaths),
     ...buildSecretDenyRules(input.dockerAccess)
   );
+  return rules;
+}
+
+/**
+ * Build an inline Seatbelt profile for sandbox-exec -p.
+ *
+ * Uses deny-default + explicit write allowlist. Reads stay broad — modern macOS
+ * does not reliably enforce read subpath filters without a preceding allow-all.
+ * Device nodes stay writable so the agent zsh preamble and ordinary redirects
+ * are not themselves a deny. Outbound network is allowed only when `fullNetwork`
+ * is set (Seatbelt cannot host-filter). Writes outside the workspace remain
+ * fail-closed except for `extraWritablePaths` (Mokun skill-state — the wrap
+ * injects `mkdir` there). `workspaceWritable: false` is Codex read-only: tmp
+ * and toolchain caches stay writable, the project tree does not. Credential-named files
+ * ({@link buildCredentialDenyRules}) and IPC secret files are denied last.
+ */
+export function buildSeatbeltProfile(input: ShellSandboxProfileInput): string {
+  const workspace = canonicalizeSandboxPath(input.workspaceRoot);
+  const writable = [
+    ...(input.workspaceWritable === false ? [] : [workspace]),
+    ...resolveSandboxTempPaths(),
+    ...resolveToolchainCachePaths(),
+    ...(input.extraWritablePaths ?? [])
+  ];
+  const lines: string[] = [
+    ...buildBaseRules(input, workspace, writable),
+    ...buildExtraWriteRules(input),
+    ...buildNetworkRules(input, workspace),
+    ...buildDockerOptInRules(input),
+    ...buildDenyRules(input, workspace, writable)
+  ];
   return lines.join("");
 }
