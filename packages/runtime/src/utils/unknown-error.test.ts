@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   describeNetworkError,
+  isMissingPathError,
   noteSuppressedError,
+  toError,
   unknownErrorCode,
   unknownErrorMessage,
   unknownErrorStderr
@@ -90,5 +92,68 @@ describe("describeNetworkError", () => {
   it("falls back to the cause text for an unknown code", () => {
     const error = Object.assign(new TypeError("fetch failed"), { cause: new Error("odd socket") });
     expect(describeNetworkError(error)).toBe("fetch failed: odd socket");
+  });
+});
+
+describe("unknown-error helpers on values that are not Errors", () => {
+  it("uses a value's own text and falls back when it has none worth showing", () => {
+    expect(unknownErrorMessage("disk full", "fallback")).toBe("disk full");
+    expect(unknownErrorMessage(404, "fallback")).toBe("404");
+    expect(unknownErrorMessage("", "fallback")).toBe("fallback");
+    expect(unknownErrorMessage({ status: 1 }, "fallback")).toBe("fallback");
+    expect(unknownErrorMessage(undefined)).toBe("Unknown error");
+    // No toString at all: reading it throws, which must not escape a catch clause.
+    expect(unknownErrorMessage(Object.create(null), "fallback")).toBe("fallback");
+  });
+
+  it("keeps an Error as it is and wraps anything else with its text", () => {
+    const original = new RangeError("out of range");
+    expect(toError(original)).toBe(original);
+    const wrapped = toError("worker exited");
+    expect(wrapped).toBeInstanceOf(Error);
+    expect(wrapped.message).toBe("worker exited");
+  });
+
+  it("ignores a code that is not a string and a stderr that is not text", () => {
+    expect(unknownErrorCode({ code: 1 })).toBeUndefined();
+    expect(unknownErrorCode("ENOENT")).toBeUndefined();
+    expect(unknownErrorStderr({ stderr: "fatal: no repo" })).toBe("fatal: no repo");
+    expect(unknownErrorStderr({ stderr: 2 })).toBe("");
+    expect(unknownErrorStderr(null)).toBe("");
+  });
+
+  it("counts only an absent path as missing, never a refused one", () => {
+    expect(isMissingPathError({ code: "ENOENT" })).toBe(true);
+    expect(isMissingPathError({ code: "ENOTDIR" })).toBe(true);
+    expect(isMissingPathError({ code: "EACCES" })).toBe(false);
+    expect(isMissingPathError(new Error("ENOENT"))).toBe(false);
+  });
+
+  it("files a suppressed non-Error under its type", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    noteSuppressedError("test.nonError", "first");
+    noteSuppressedError("test.nonError", "second");
+    expect(warn.mock.calls).toEqual([["[suppressed] test.nonError (best-effort): first"]]);
+    warn.mockRestore();
+  });
+});
+
+describe("describeNetworkError with a message of its own", () => {
+  const coded = (message: string, code: string) => Object.assign(new Error(message), { code });
+
+  it("adds the plain cause once to a message that says more than `fetch failed`", () => {
+    expect(describeNetworkError(coded("upload aborted", "EPIPE"))).toBe(
+      "upload aborted (connection reset by the server)"
+    );
+    const already = "connect failed [ECONNREFUSED]";
+    expect(describeNetworkError(coded(already, "ECONNREFUSED"))).toBe(already);
+  });
+
+  it("appends a code it cannot name, unless the message already carries it", () => {
+    const cause = coded("odd socket", "EODD");
+    const wrapped = Object.assign(new TypeError("fetch failed"), { cause });
+    expect(describeNetworkError(wrapped)).toBe("fetch failed: odd socket [EODD]");
+    expect(describeNetworkError(coded("request failed", "EODD"))).toBe("request failed [EODD]");
+    expect(describeNetworkError(coded("EODD while reading", "EODD"))).toBe("EODD while reading");
   });
 });
