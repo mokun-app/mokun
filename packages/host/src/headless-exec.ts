@@ -24,15 +24,16 @@ import {
   parsePermissionRule,
   type ApprovalMode,
   type ParsedPermissionRule,
-  type StoreMessage,
   unknownErrorMessage
 } from "@mokun/runtime";
 
 import { bootRuntime } from "./gui-server.js";
+import type { GuiRuntimeContext } from "./gui/gui-runtime-context.js";
 import { setSessionPermissionRules } from "./gui/permission-settings-wiring.js";
 import { headlessRefusal } from "./headless-permission.js";
 import { openSessionScope } from "./gui/session-focus.js";
 import type { SessionScope } from "./gui/session-scope.js";
+import { streamMessages } from "./headless-stream.js";
 import { appDefaultPickOf } from "@mokun/runtime";
 
 export type ExecOutputFormat = "text" | "json" | "stream-json";
@@ -186,76 +187,6 @@ export function answerAsksHeadless(
   });
 }
 
-const TERMINAL_TOOL_PHASES = new Set(["completed", "failed", "cancelled"]);
-
-/**
- * A message is final once nothing will change it: a tool step when its result
- * is attached (terminal presentation phase — with parallel calls a placeholder
- * can stop being the last message long before its result lands), anything else
- * once a later message exists. `all` (run end) settles everything.
- */
-function isSettled(message: StoreMessage, isLast: boolean, all: boolean): boolean {
-  if (all) return true;
-  if (message.role === "tool" && message.presentation) {
-    return TERMINAL_TOOL_PHASES.has(message.presentation.phase);
-  }
-  return !isLast;
-}
-
-function messageSignature(message: StoreMessage): string {
-  return JSON.stringify([message.text, message.isError, message.presentation?.phase]);
-}
-
-/**
- * stream-json lines for the messages that are final now. Each line carries the
- * message `id`; if a message already written changes afterwards (a late edit
- * in place), it is written again with the same id — consumers key by id and
- * the later line wins.
- */
-export function settledMessageLines(
-  messages: readonly StoreMessage[],
-  emitted: Map<string, string>,
-  all: boolean
-): unknown[] {
-  const lines: unknown[] = [];
-  messages.forEach((message, index) => {
-    if (!isSettled(message, index === messages.length - 1, all)) return;
-    const signature = messageSignature(message);
-    const previous = emitted.get(message.id);
-    if (previous === signature) return;
-    emitted.set(message.id, signature);
-    lines.push({
-      type: "message",
-      id: message.id,
-      role: message.role,
-      text: message.text,
-      ...(message.toolName ? { tool_name: message.toolName } : {}),
-      ...(message.toolCallId ? { tool_call_id: message.toolCallId } : {}),
-      ...(message.isError !== undefined ? { is_error: message.isError } : {}),
-      ...(previous !== undefined ? { update: true } : {})
-    });
-  });
-  return lines;
-}
-
-/** stream-json: one line per final message of this run. */
-function streamMessages(scope: SessionScope, write: (line: unknown) => void): () => void {
-  // A resumed conversation's earlier messages are not part of this run.
-  const emitted = new Map<string, string>(
-    scope.store.getState().messages.map((message) => [message.id, messageSignature(message)])
-  );
-  const flush = (all: boolean) => {
-    for (const line of settledMessageLines(scope.store.getState().messages, emitted, all)) {
-      write(line);
-    }
-  };
-  const unsubscribe = scope.store.subscribe(() => flush(false));
-  return () => {
-    unsubscribe();
-    flush(true);
-  };
-}
-
 /**
  * Resolves once everything written to `stream` so far has reached the OS. On
  * macOS a pipe is async: `process.exit` right after a large write truncates it.
@@ -296,31 +227,16 @@ export function routeConsoleToStderr(): void {
   console.debug = toStderr;
 }
 
-export async function runExec(options: ExecOptions): Promise<number> {
-  routeConsoleToStderr();
-  const rules = sessionRules(options);
-  if ("error" in rules) {
-    console.error(`[mokun exec] ${rules.error}`);
-    return 2;
-  }
-  setSessionPermissionRules(rules);
-  const startedAt = Date.now();
-  const { ctx, stopKnowledgeFreshnessSync } = await bootRuntime(
-    { workspace: options.workspace },
-    // The skip is run-level: every sandbox re-apply reads it (`shell-sandbox-wiring.ts`).
-    { headless: true, dangerouslySkipSandbox: options.dangerouslySkipSandbox }
-  );
-  ctx.reportError = (category, error) =>
-    console.error(`[mokun exec] [${category}] ${unknownErrorMessage(error)}`);
-
+/** The conversation the run continues or starts, focused; a bad `--resume` / `--continue` is a usage error. */
+function openExecScope(
+  ctx: GuiRuntimeContext,
+  options: ExecOptions
+): SessionScope | { error: string } {
   const resolved = resolveExecSessionId(options, {
     latestSessionId: () => listSessions(ctx.workspaceRoot)[0]?.id,
     sessionExists: (id) => readSession(id) !== null
   });
-  if ("error" in resolved) {
-    console.error(`[mokun exec] ${resolved.error}`);
-    return 2;
-  }
+  if ("error" in resolved) return resolved;
   const resumeId = resolved.sessionId;
   const scope = resumeId
     ? openSessionScope(ctx, resumeId)
@@ -334,36 +250,57 @@ export async function runExec(options: ExecOptions): Promise<number> {
       });
   // Focus without persisting it as the project's active chat (the GUI's choice).
   ctx.sessionHost.focus(scope.sessionId);
-  if (options.permissionMode) {
-    scope.store.setState((prev) => ({ ...prev, approvalMode: options.permissionMode! }));
-  }
+  return scope;
+}
 
-  const write = (line: unknown) => process.stdout.write(`${JSON.stringify(line)}\n`);
-  const denied: string[] = [];
-  const stopAnswering = answerAsksHeadless(scope, options, denied);
-  const stopStreaming =
-    options.outputFormat === "stream-json" ? streamMessages(scope, write) : undefined;
-  if (options.outputFormat === "stream-json") {
-    write({ type: "start", session_id: scope.sessionId, workspace: ctx.workspaceRoot });
-  }
-
+/** One submit in `scope`; a throw is a harness error. */
+async function runExecPrompt(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope,
+  prompt: string
+): Promise<{ exitCode: number; outcome: string | undefined }> {
   let exitCode = 2;
   let outcome: string | undefined;
   try {
     await ctx.ensureWorkspaceBoundaryReady();
     await ctx.mcpStacks.ensure(ctx.mcpStacks.rootFor(scope));
-    await scope.controller.sendComposer(options.prompt);
+    await scope.controller.sendComposer(prompt);
     outcome = scope.controller.lastRunOutcome();
     exitCode = execExitCode(outcome);
   } catch (error) {
     console.error(`[mokun exec] run failed: ${unknownErrorMessage(error)}`);
     outcome = "failed";
     exitCode = 2;
-  } finally {
-    stopAnswering();
-    stopStreaming?.();
   }
+  return { exitCode, outcome };
+}
 
+/** Save the conversation (for --resume) and stop everything this run started. */
+async function shutdownExecRuntime(
+  ctx: GuiRuntimeContext,
+  stopKnowledgeFreshnessSync: () => void
+): Promise<void> {
+  try {
+    ctx.sessionHost.shutdown();
+    await disposeRuntimeProcessResources();
+    stopKnowledgeFreshnessSync();
+    await ctx.mcpStacks.shutdown();
+    ctx.memoryService?.close();
+    await ctx.projectKnowledgeIndex?.close();
+    ctx.docsyncController.close();
+  } catch (error) {
+    console.error(`[mokun exec] cleanup: ${unknownErrorMessage(error)}`);
+  }
+}
+
+/** The result line (stream-json / json), or the final text with the refusals on stderr. */
+function writeExecResult(
+  options: ExecOptions,
+  write: (line: unknown) => void,
+  denied: string[],
+  run: { scope: SessionScope; exitCode: number; outcome: string | undefined; startedAt: number }
+): void {
+  const { scope, exitCode, outcome, startedAt } = run;
   const finalText =
     [...scope.store.getState().messages].reverse().find((message) => message.role === "assistant")
       ?.text ?? "";
@@ -382,18 +319,52 @@ export async function runExec(options: ExecOptions): Promise<number> {
   } else {
     write(result);
   }
+}
 
-  // Save the conversation (for --resume) and stop everything this run started.
-  try {
-    ctx.sessionHost.shutdown();
-    await disposeRuntimeProcessResources();
-    stopKnowledgeFreshnessSync();
-    await ctx.mcpStacks.shutdown();
-    ctx.memoryService?.close();
-    await ctx.projectKnowledgeIndex?.close();
-    ctx.docsyncController.close();
-  } catch (error) {
-    console.error(`[mokun exec] cleanup: ${unknownErrorMessage(error)}`);
+export async function runExec(options: ExecOptions): Promise<number> {
+  routeConsoleToStderr();
+  const rules = sessionRules(options);
+  if ("error" in rules) {
+    console.error(`[mokun exec] ${rules.error}`);
+    return 2;
   }
+  setSessionPermissionRules(rules);
+  const startedAt = Date.now();
+  const { ctx, stopKnowledgeFreshnessSync } = await bootRuntime(
+    { workspace: options.workspace },
+    // The skip is run-level: every sandbox re-apply reads it (`shell-sandbox-wiring.ts`).
+    { headless: true, dangerouslySkipSandbox: options.dangerouslySkipSandbox }
+  );
+  ctx.reportError = (category, error) =>
+    console.error(`[mokun exec] [${category}] ${unknownErrorMessage(error)}`);
+
+  const scope = openExecScope(ctx, options);
+  if ("error" in scope) {
+    console.error(`[mokun exec] ${scope.error}`);
+    return 2;
+  }
+  if (options.permissionMode) {
+    scope.store.setState((prev) => ({ ...prev, approvalMode: options.permissionMode! }));
+  }
+
+  const write = (line: unknown) => process.stdout.write(`${JSON.stringify(line)}\n`);
+  const denied: string[] = [];
+  const stopAnswering = answerAsksHeadless(scope, options, denied);
+  const stopStreaming =
+    options.outputFormat === "stream-json" ? streamMessages(scope, write) : undefined;
+  if (options.outputFormat === "stream-json") {
+    write({ type: "start", session_id: scope.sessionId, workspace: ctx.workspaceRoot });
+  }
+
+  let run: { exitCode: number; outcome: string | undefined };
+  try {
+    run = await runExecPrompt(ctx, scope, options.prompt);
+  } finally {
+    stopAnswering();
+    stopStreaming?.();
+  }
+  const { exitCode } = run;
+  writeExecResult(options, write, denied, { scope, ...run, startedAt });
+  await shutdownExecRuntime(ctx, stopKnowledgeFreshnessSync);
   return exitCode;
 }
