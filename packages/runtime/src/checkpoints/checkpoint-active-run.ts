@@ -6,6 +6,7 @@ import { existsSync } from "node:fs";
 import { runHasContent, type CheckpointRunStore } from "./checkpoint-run-store.js";
 import type { CheckpointManifest } from "./checkpoint-types.js";
 
+/** Runs kept per conversation. @provenance cap */
 const MAX_RUNS = 20;
 
 export class CheckpointActiveRun {

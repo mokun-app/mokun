@@ -1,5 +1,5 @@
 /**
- * The journal of a restore: what was replaced, where the original is kept, and
+ * The journal of a restore: what it overwrites, where the original is kept, and
  * how to put everything back after a crash, an error or an undo.
  */
 import path from "node:path";

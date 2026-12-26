@@ -104,11 +104,11 @@ const INLINE_ERROR_MESSAGE_OWNERS = new Set([
   "apps/tauri-gui/src/domain/unknown-error.ts"
 ]);
 /**
- * `checkpoint-manager.ts` sits one line under the 650-line god-file threshold; `host-standalone.ts`
- * is compiled into `whiteboard-editor-bundle.generated.ts` (`npm run whiteboard:bundle`).
+ * `checkpoint-subject-changes.ts` reports a thrown value's text only when it is an `Error`;
+ * `host-standalone.ts` is compiled into `whiteboard-editor-bundle.generated.ts` (`npm run whiteboard:bundle`).
  */
 const INLINE_ERROR_MESSAGE_FROZEN = [
-  "packages/runtime/src/checkpoints/checkpoint-manager.ts",
+  "packages/runtime/src/checkpoints/checkpoint-subject-changes.ts",
   "packages/runtime/src/whiteboard-editor/host-standalone.ts"
 ];
 

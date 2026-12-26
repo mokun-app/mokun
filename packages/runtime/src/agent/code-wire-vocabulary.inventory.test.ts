@@ -341,7 +341,11 @@ const SOURCE_AUDIENCE_ALLOWLIST = new Set([
  * the permission-rule parser (`Bash(npm test:*)` / `WebFetch(domain:…)` in
  * settings files). Neither text reaches the model.
  */
-const FOREIGN_VOCABULARY_OWNERS = ["skills/skill-tool-vocabulary", "permissions/permission-rules"];
+const FOREIGN_VOCABULARY_OWNERS = [
+  "skills/skill-tool-vocabulary",
+  "permissions/permission-rules",
+  "permissions/permission-rule-parse"
+];
 
 /**
  * A tool handler's own argument / result error that names the tool it

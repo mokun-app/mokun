@@ -45,7 +45,7 @@ import { probeUserRepo, PROBE_INCONCLUSIVE, indexIsByteFaithful } from "./shell-
  */
 export const MAX_GHOST_STORE_BYTES = 4 * MAX_TREE_SNAPSHOT_BYTES;
 const NO_CONVERSION_ATTRIBUTES = "* -text -filter -ident -working-tree-encoding\n";
-const STALE_SCRATCH_MS = 24 * 60 * 60 * 1000;
+const STALE_SCRATCH_MS = 24 * 60 * 60 * 1000; // @provenance derived one day in ms
 
 interface GhostLayout {
   mode: "repo" | "standalone";
