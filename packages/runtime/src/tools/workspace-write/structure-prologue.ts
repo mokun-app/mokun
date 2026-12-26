@@ -7,12 +7,7 @@
 import * as path from "node:path";
 import { findDocumentRootErrors } from "../html-markup-policy.js";
 import { STYLE_RE, TS_JS_RE, hasDashComments, hasHashComments } from "./structure-file-kinds.js";
-
-export interface ProloguePattern {
-  regex: RegExp;
-  description: string;
-  columnZeroOnly?: boolean;
-}
+import { appendProloguePatterns, type ProloguePattern } from "./structure-prologue-patterns.js";
 
 function netBraceDelta(line: string): number {
   let delta = 0;
@@ -239,129 +234,6 @@ export function findPlacementErrors(relativePath: string, content: string): stri
       (description, line) => `Line ${line}: ${description} appears after body code.`
     )
   ];
-}
-
-function appendProloguePatterns(relativePath: string): ProloguePattern[] {
-  const ext = path.extname(relativePath).toLowerCase();
-  const base = path.basename(relativePath).toLowerCase();
-
-  if (TS_JS_RE.test(relativePath)) {
-    return [
-      {
-        regex: /^["']use\s+(?:client|server)["'];?$/,
-        description: "a new module directive"
-      },
-      {
-        regex: /^import\s+(?:type\s+)?(?:[\w*{]|["'])/,
-        description: "a new import declaration"
-      },
-      {
-        regex: /^export\s+(?:type\s+)?(?:[\w*{].*\s+from\s+["']|\*\s+from\s+["'])/,
-        description: "a new re-export declaration"
-      }
-    ];
-  }
-
-  if (ext === ".py" || ext === ".pyw") {
-    return [
-      { regex: /^#!/, description: "a shebang", columnZeroOnly: true },
-      {
-        regex: /^#.*coding[:=]\s*[-\w.]+/,
-        description: "a source encoding directive",
-        columnZeroOnly: true
-      },
-      {
-        regex: /^(?:from\s+[\w.]+\s+import|import\s+[\w.])/,
-        description: "a new top-level import",
-        columnZeroOnly: true
-      }
-    ];
-  }
-
-  if (ext === ".rb") {
-    return [
-      { regex: /^#!/, description: "a shebang", columnZeroOnly: true },
-      {
-        regex: /^(?:require(?:_relative)?|gem)\s+["']/,
-        description: "a new top-level require",
-        columnZeroOnly: true
-      }
-    ];
-  }
-
-  if (ext === ".php") {
-    return [
-      { regex: /^<\?php\b/, description: "a PHP opening prologue" },
-      { regex: /^namespace\s+[\w\\]+/, description: "a namespace declaration" },
-      { regex: /^use\s+[\w\\{]/, description: "a namespace import" }
-    ];
-  }
-
-  if (ext === ".go") {
-    return [
-      { regex: /^package\s+\w+/, description: "a package declaration" },
-      { regex: /^import\s*(?:\(|"|\w)/, description: "a new import block" }
-    ];
-  }
-
-  if ([".java", ".kt", ".kts", ".scala"].includes(ext)) {
-    return [
-      { regex: /^package\s+[\w.]+/, description: "a package declaration" },
-      { regex: /^import\s+[\w.*]+/, description: "a new import declaration" }
-    ];
-  }
-
-  if (ext === ".swift") {
-    return [{ regex: /^import\s+[A-Za-z_]\w*/, description: "a new import declaration" }];
-  }
-
-  if ([".c", ".cc", ".cpp", ".cxx", ".m", ".mm", ".h", ".hh", ".hpp"].includes(ext)) {
-    return [
-      { regex: /^#\s*(?:include|import)\b/, description: "a new include/import directive" },
-      { regex: /^#\s*pragma\s+once\b/, description: "a pragma-once directive" }
-    ];
-  }
-
-  if (ext === ".cs") {
-    return [
-      { regex: /^using\s+[\w.]+/, description: "a new using declaration" },
-      { regex: /^namespace\s+[\w.]+/, description: "a namespace declaration" }
-    ];
-  }
-
-  if ([".css", ".scss", ".sass", ".less"].includes(ext)) {
-    return [
-      { regex: /^@charset\b/, description: "a charset directive" },
-      { regex: /^@import\b/, description: "an import directive" },
-      { regex: /^@namespace\b/, description: "a namespace directive" }
-    ];
-  }
-
-  if ([".html", ".htm", ".xhtml"].includes(ext)) {
-    return [
-      { regex: /^<!doctype\b/i, description: "a document doctype" },
-      { regex: /^<html\b/i, description: "a document root" },
-      { regex: /^<head\b/i, description: "a head section" },
-      { regex: /^<body\b/i, description: "a body section" }
-    ];
-  }
-
-  if (ext === ".svg") {
-    return [
-      { regex: /^<\?xml\b/i, description: "an XML declaration" },
-      { regex: /^<svg\b/i, description: "an SVG document root" }
-    ];
-  }
-
-  if ([".sh", ".bash", ".zsh", ".fish"].includes(ext) || base === "dockerfile") {
-    return [{ regex: /^#!/, description: "a shebang", columnZeroOnly: true }];
-  }
-
-  if (ext === ".yaml" || ext === ".yml") {
-    return [{ regex: /^---\s*$/, description: "a YAML document marker", columnZeroOnly: true }];
-  }
-
-  return [];
 }
 
 function placementProloguePatterns(relativePath: string): ProloguePattern[] {

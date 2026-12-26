@@ -11,16 +11,100 @@ import {
   hasHashComments
 } from "./structure-file-kinds.js";
 
+interface OpenDelimiter {
+  char: string;
+  expected: string;
+  line: number;
+  column: number;
+}
+
+interface OpenString {
+  quote: "'" | '"' | "`";
+  triple: boolean;
+  line: number;
+  column: number;
+}
+
+/** What opens at a character; `skip` counts the further characters of the opening. */
+type TokenOpening =
+  | { kind: "lineComment"; skip: number }
+  | { kind: "blockComment"; skip: number }
+  | { kind: "string"; quote: OpenString["quote"]; triple: boolean; skip: number };
+
+function openingToken(
+  syntax: { relativePath: string; hashComments: boolean; dashComments: boolean },
+  char: string,
+  next: string,
+  next2: string
+): TokenOpening | null {
+  if (char === "/" && next === "/") return { kind: "lineComment", skip: 1 };
+  if (char === "/" && next === "*") return { kind: "blockComment", skip: 1 };
+  if (syntax.hashComments && char === "#") return { kind: "lineComment", skip: 0 };
+  if (syntax.dashComments && char === "-" && next === "-") return { kind: "lineComment", skip: 1 };
+  if (char === "'" || char === '"' || char === "`") {
+    const triple =
+      (syntax.relativePath.endsWith(".py") || syntax.relativePath.endsWith(".pyw")) &&
+      char !== "`" &&
+      next === char &&
+      next2 === char;
+    return { kind: "string", quote: char, triple, skip: triple ? 2 : 0 };
+  }
+  return null;
+}
+
+/** One character inside an open string: whether it closes there, and how many more belong to it. */
+function stringStep(
+  open: OpenString,
+  char: string,
+  next: string,
+  next2: string
+): { closed: boolean; skip: number } {
+  if (open.triple) {
+    const closed = char === open.quote && next === open.quote && next2 === open.quote;
+    return { closed, skip: closed ? 2 : 0 };
+  }
+  if (char === "\\") return { closed: false, skip: 1 };
+  return { closed: char === open.quote, skip: 0 };
+}
+
+function matchBracket(
+  stack: OpenDelimiter[],
+  errors: string[],
+  char: string,
+  line: number,
+  column: number
+): void {
+  if (char === "(" || char === "[" || char === "{") {
+    stack.push({ char, expected: closingDelimiter(char), line, column });
+    return;
+  }
+  if (char === ")" || char === "]" || char === "}") {
+    const last = stack.pop();
+    if (!last) {
+      errors.push(`Line ${line}, column ${column}: unexpected closing "${char}".`);
+      return;
+    }
+    if (last.expected !== char) {
+      errors.push(
+        `Line ${line}, column ${column}: expected "${last.expected}" to close "${last.char}" from line ${last.line}, found "${char}".`
+      );
+    }
+  }
+}
+
 function findDelimitedTextErrors(relativePath: string, content: string): string[] {
   const errors: string[] = [];
-  const stack: Array<{ char: string; expected: string; line: number; column: number }> = [];
-  const hashComments = hasHashComments(relativePath);
-  const dashComments = hasDashComments(relativePath);
+  const stack: OpenDelimiter[] = [];
+  const syntax = {
+    relativePath,
+    hashComments: hasHashComments(relativePath),
+    dashComments: hasDashComments(relativePath)
+  };
   let line = 1;
   let column = 0;
   let lineComment = false;
   let blockComment: { line: number; column: number } | undefined;
-  let string: { quote: "'" | '"' | "`"; triple: boolean; line: number; column: number } | undefined;
+  let string: OpenString | undefined;
 
   for (let index = 0; index < content.length; index++) {
     const char = content[index] ?? "";
@@ -47,78 +131,23 @@ function findDelimitedTextErrors(relativePath: string, content: string): string[
     }
 
     if (string) {
-      if (string.triple) {
-        if (char === string.quote && next === string.quote && next2 === string.quote) {
-          string = undefined;
-          index += 2;
-          column += 2;
-        }
-        continue;
-      }
-      if (char === "\\") {
-        index += 1;
-        column += 1;
-        continue;
-      }
-      if (char === string.quote) {
-        string = undefined;
-      }
+      const step = stringStep(string, char, next, next2);
+      if (step.closed) string = undefined;
+      index += step.skip;
+      column += step.skip;
       continue;
     }
 
-    if (char === "/" && next === "/") {
-      lineComment = true;
-      index += 1;
-      column += 1;
+    const opening = openingToken(syntax, char, next, next2);
+    if (!opening) {
+      matchBracket(stack, errors, char, line, column);
       continue;
     }
-    if (char === "/" && next === "*") {
-      blockComment = { line, column };
-      index += 1;
-      column += 1;
-      continue;
-    }
-    if (hashComments && char === "#") {
-      lineComment = true;
-      continue;
-    }
-    if (dashComments && char === "-" && next === "-") {
-      lineComment = true;
-      index += 1;
-      column += 1;
-      continue;
-    }
-
-    if (char === "'" || char === '"' || char === "`") {
-      const triple =
-        (relativePath.endsWith(".py") || relativePath.endsWith(".pyw")) &&
-        char !== "`" &&
-        next === char &&
-        next2 === char;
-      string = { quote: char, triple, line, column };
-      if (triple) {
-        index += 2;
-        column += 2;
-      }
-      continue;
-    }
-
-    if (char === "(" || char === "[" || char === "{") {
-      stack.push({ char, expected: closingDelimiter(char), line, column });
-      continue;
-    }
-    if (char === ")" || char === "]" || char === "}") {
-      const last = stack.pop();
-      if (!last) {
-        errors.push(`Line ${line}, column ${column}: unexpected closing "${char}".`);
-        continue;
-      }
-      if (last.expected !== char) {
-        errors.push(
-          `Line ${line}, column ${column}: expected "${last.expected}" to close "${last.char}" from line ${last.line}, found "${char}".`
-        );
-      }
-    }
+    if (opening.kind === "lineComment") lineComment = true;
+    else if (opening.kind === "blockComment") blockComment = { line, column };
+    else string = { quote: opening.quote, triple: opening.triple, line, column };
+    index += opening.skip;
+    column += opening.skip;
   }
 
   if (blockComment) {

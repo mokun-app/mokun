@@ -112,6 +112,42 @@ function slugFromUrl(url: string): string {
   }
 }
 
+/**
+ * Rotate before the ledger outgrows the model's reading budget: move the full
+ * file into a timestamped archive and start fresh with a pointer.
+ */
+async function rotateOutgrownNotes(notes: {
+  workspaceRoot: string;
+  notesAbs: string;
+  notesRel: string;
+  header: string;
+  appendedLength: number;
+  checkpointManager: { recordBeforeWrite(filePath: string): void } | undefined;
+}): Promise<void> {
+  const { workspaceRoot, notesAbs, notesRel, header, appendedLength, checkpointManager } = notes;
+  try {
+    const { size } = await stat(notesAbs);
+    if (size + appendedLength > scaleToolBudget(RESEARCH_NOTES_MAX_BYTES)) {
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+      const archiveRel = notesRel.replace(MARKDOWN_EXTENSION, `-archive-${stamp}.md`);
+      const archiveAbs = confineResearchPath(workspaceRoot, archiveRel).abs;
+      // Renaming onto itself and then writing the header would erase the ledger.
+      if (archiveAbs === notesAbs) {
+        throw new Error(`Research notes archive would replace the ledger: ${notesRel}`);
+      }
+      checkpointManager?.recordBeforeWrite(archiveRel);
+      await rename(notesAbs, archiveAbs);
+      await writeFileAtomicAsync(
+        notesAbs,
+        `${header}\n> Older findings rotated to \`${archiveRel}\` — read it only when the current notes lack what you need.\n`
+      );
+    }
+  } catch (error) {
+    // Rotation is best-effort; appending to an oversized ledger still works.
+    noteSuppressedError("web-research-ledger.appendWebResearchNotes", error);
+  }
+}
+
 export async function appendWebResearchNotes(args: {
   workspaceRoot: string;
   url: string;
@@ -162,30 +198,15 @@ export async function appendWebResearchNotes(args: {
       notesExist = false;
     }
 
-    // Rotate before the ledger outgrows the model's reading budget: move the
-    // full file into a timestamped archive and start fresh with a pointer.
     if (notesExist) {
-      try {
-        const { size } = await stat(notesAbs);
-        if (size + block.length > scaleToolBudget(RESEARCH_NOTES_MAX_BYTES)) {
-          const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-          const archiveRel = notesRel.replace(MARKDOWN_EXTENSION, `-archive-${stamp}.md`);
-          const archiveAbs = confineResearchPath(args.workspaceRoot, archiveRel).abs;
-          // Renaming onto itself and then writing the header would erase the ledger.
-          if (archiveAbs === notesAbs) {
-            throw new Error(`Research notes archive would replace the ledger: ${notesRel}`);
-          }
-          args.checkpointManager?.recordBeforeWrite(archiveRel);
-          await rename(notesAbs, archiveAbs);
-          await writeFileAtomicAsync(
-            notesAbs,
-            `${header}\n> Older findings rotated to \`${archiveRel}\` — read it only when the current notes lack what you need.\n`
-          );
-        }
-      } catch (error) {
-        // Rotation is best-effort; appending to an oversized ledger still works.
-        noteSuppressedError("web-research-ledger.appendWebResearchNotes", error);
-      }
+      await rotateOutgrownNotes({
+        workspaceRoot: args.workspaceRoot,
+        notesAbs,
+        notesRel,
+        header,
+        appendedLength: block.length,
+        checkpointManager: args.checkpointManager
+      });
     }
 
     if (!notesExist) {

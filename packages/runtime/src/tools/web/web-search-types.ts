@@ -95,3 +95,10 @@ export interface WebSearchOptions {
   /** Optional Exa API key for higher rate limits. Implies exaEnabled. */
   exaApiKey?: string;
 }
+
+/** The LLM-facing schema of one web tool. */
+export type WebToolDefinition = {
+  name: string;
+  description: string;
+  parameters: Record<string, unknown>;
+};
