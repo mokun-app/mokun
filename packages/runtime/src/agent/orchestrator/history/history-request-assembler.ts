@@ -98,9 +98,8 @@ function freezeServedUserContent(
   );
 }
 
-export async function assembleRequestMessages(
-  input: RequestAssemblyInput
-): Promise<RequestAssemblyResult> {
+/** The previous view, when history, system prompt and context identity are unchanged. */
+function cachedAssembly(input: RequestAssemblyInput): RequestAssemblyResult | undefined {
   // Return cached result if history hasn't changed.
   if (
     input.messageVersion === input.cache.cachedRequestMessagesVersion &&
@@ -114,6 +113,64 @@ export async function assembleRequestMessages(
       cache: input.cache
     };
   }
+  return undefined;
+}
+
+/** The history as this request starts from it: scrubbed, served bytes restored, aged per epoch. */
+function prepareHistoryCopy(input: RequestAssemblyInput): {
+  historyCopy: ProviderMessage[];
+  optimizationCheckpoint: HistoryOptimizationCheckpoint | null;
+} {
+  // Shallow copy with selective deep clone of mutable fields only.
+  // Avoids full JSON.parse/stringify round-trip which is O(n) but with high constant factor.
+  const historyCopy = input.messages.map((msg) => scrubMessageContent({ ...msg }));
+
+  // Aging / dedup / large-result pruning, epoch-gated for prefix stability.
+  resetServedUserContentForStructure(input.servedUserContent, input.historyStructureVersion);
+  restoreServedUserContentInHistory(historyCopy, input.servedUserContent);
+
+  const optimizationCheckpoint = resolveOptimizationCheckpoint(
+    historyCopy,
+    input.optimizationCheckpoint,
+    input.historyStructureVersion,
+    HISTORY_OPTIMIZATION_EPOCH_TURNS,
+    input.promptBudgetTokens
+  );
+
+  return { historyCopy, optimizationCheckpoint };
+}
+
+/** Sanitized and (if active) reasoning-demoted history, pinned to the bytes already served. */
+function pinServedHistory(
+  input: RequestAssemblyInput,
+  historyCopy: ProviderMessage[]
+): ReturnType<HistoryPrefixGuard["apply"]> {
+  const sanitizedHistory = sanitizeProviderMessageSequence(historyCopy);
+  const demotedHistory =
+    input.reasoningDemotion.active && input.lastProviderModelId
+      ? demoteReasoningInMessages(sanitizedHistory, input.lastProviderModelId)
+      : sanitizedHistory;
+  // Append-only enforcement over the HISTORY region only — the system prompt
+  // (before) and the ephemeral tail (after) are outside it on purpose: both
+  // are SUPPOSED to change between submits, and the tail's index shifts as
+  // history grows, so index-wise pinning there would compare unrelated
+  // messages. Which rewrites count as sanctioned lives in the guard.
+  const pinned = input.prefixGuard.apply(
+    demotedHistory.map((message) => ({ ...message })),
+    {
+      structureVersion: input.historyStructureVersion,
+      attachmentKey: `${input.pendingAttachments.map((a) => a.id).join(",")}#${input.servedUserContent.imageAgingEpoch}`
+    }
+  );
+  if (pinned.divergence) input.onPrefixDivergence?.(pinned.divergence);
+  return pinned;
+}
+
+export async function assembleRequestMessages(
+  input: RequestAssemblyInput
+): Promise<RequestAssemblyResult> {
+  const cached = cachedAssembly(input);
+  if (cached) return cached;
 
   const requestMessages: ProviderMessage[] = [];
 
@@ -133,21 +190,7 @@ export async function assembleRequestMessages(
   // doing so would move changing bytes in front of the tools and break prefix
   // reuse on every turn.
 
-  // Shallow copy with selective deep clone of mutable fields only.
-  // Avoids full JSON.parse/stringify round-trip which is O(n) but with high constant factor.
-  const historyCopy = input.messages.map((msg) => scrubMessageContent({ ...msg }));
-
-  // Aging / dedup / large-result pruning, epoch-gated for prefix stability.
-  resetServedUserContentForStructure(input.servedUserContent, input.historyStructureVersion);
-  restoreServedUserContentInHistory(historyCopy, input.servedUserContent);
-
-  const optimizationCheckpoint = resolveOptimizationCheckpoint(
-    historyCopy,
-    input.optimizationCheckpoint,
-    input.historyStructureVersion,
-    HISTORY_OPTIMIZATION_EPOCH_TURNS,
-    input.promptBudgetTokens
-  );
+  const { historyCopy, optimizationCheckpoint } = prepareHistoryCopy(input);
 
   // NOTE: pendingAttachments are intentionally NOT cleared after injection.
   // The orchestrator rebuilds the request messages several times before the
@@ -170,24 +213,7 @@ export async function assembleRequestMessages(
   );
   freezeServedUserContent(input, historyCopy, attachedIdx);
 
-  const sanitizedHistory = sanitizeProviderMessageSequence(historyCopy);
-  const demotedHistory =
-    input.reasoningDemotion.active && input.lastProviderModelId
-      ? demoteReasoningInMessages(sanitizedHistory, input.lastProviderModelId)
-      : sanitizedHistory;
-  // Append-only enforcement over the HISTORY region only — the system prompt
-  // (before) and the ephemeral tail (after) are outside it on purpose: both
-  // are SUPPOSED to change between submits, and the tail's index shifts as
-  // history grows, so index-wise pinning there would compare unrelated
-  // messages. Which rewrites count as sanctioned lives in the guard.
-  const pinned = input.prefixGuard.apply(
-    demotedHistory.map((message) => ({ ...message })),
-    {
-      structureVersion: input.historyStructureVersion,
-      attachmentKey: `${input.pendingAttachments.map((a) => a.id).join(",")}#${input.servedUserContent.imageAgingEpoch}`
-    }
-  );
-  if (pinned.divergence) input.onPrefixDivergence?.(pinned.divergence);
+  const pinned = pinServedHistory(input, historyCopy);
   // Derived-context notices render the same bytes for every consumer of this
   // view — the live request, the compaction bridge and every warm side call —
   // so a side call extends the served prefix instead of diverging at the
