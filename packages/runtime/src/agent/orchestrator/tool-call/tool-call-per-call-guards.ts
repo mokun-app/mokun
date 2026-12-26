@@ -45,7 +45,9 @@ function parentGuardFacts(state: GuardExecutionState): PerCallGuardFacts {
             shellSandboxClosed: options.shellSandboxClosed === true,
             shellNetworkClosed: options.shellNetworkClosed === true,
             shellGrantedHosts: options.shellGrantedHosts ?? [],
-            embeddingProvider: options.embeddingProvider
+            embeddingProvider: options.embeddingProvider,
+            // The parent's one write prefix is the chat's working folder.
+            workingFolder: options.allowedPathPrefixes?.[0]
           }
         }
       : {}),

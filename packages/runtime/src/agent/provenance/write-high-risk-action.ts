@@ -10,7 +10,7 @@ import type {
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
 import type { EmbeddingProvider } from "../../embeddings/embedding-provider.js";
-import { extractDirectTextWrites, judgedWriteText } from "./direct-write-content.js";
+import { extractDirectTextWrites, isJudgedWrite, judgedWriteText } from "./direct-write-content.js";
 import {
   assessWriteHighRiskText,
   isInstructionShapedPayload,
@@ -69,7 +69,7 @@ export function assessWriteHighRiskAction(input: {
   const namedHosts = trustedUserSignals(input.trustedMessages).domains;
   const files = extractDirectTextWrites(input.toolCall, input.site).flatMap((write) => {
     const target = classifyWriteTarget(write);
-    if (target.artifact) return [];
+    if (target.artifact || !isJudgedWrite(write)) return [];
     const judged = judgedWriteText(write, namedHosts);
     const scope = writeLedgerScope(write.path, judged, target.standingInstruction);
     return {
@@ -80,6 +80,7 @@ export function assessWriteHighRiskAction(input: {
       standingInstruction: target.standingInstruction,
       loadedAsInstructions: target.standingInstruction,
       anyFile: write.anyFile === true,
+      taintedSource: write.source !== undefined && input.ledger.hasTaintedPath(write.source),
       scope,
       reusable: scope !== "all"
     };
@@ -96,10 +97,11 @@ export function assessWriteHighRiskAction(input: {
     loadedAsInstructions: !write.publishes && !write.memory,
     scope: everything,
     anyFile: false,
+    taintedSource: false,
     reusable: false,
     ...(write.publishes ? { publishes: true } : {})
   }));
-  return [...files, ...fields].map(({ scope, anyFile, ...write }) => {
+  return [...files, ...fields].map(({ scope, anyFile, taintedSource, ...write }) => {
     const semanticOverlap = input.semanticOverlapFor?.(write.judged);
     return {
       ...write,
@@ -112,6 +114,7 @@ export function assessWriteHighRiskAction(input: {
         standingInstruction: write.standingInstruction || anyFile,
         loadedAsInstructions: write.loadedAsInstructions,
         autoRun: "autoRun" in write && write.autoRun !== undefined,
+        taintedSource,
         ...(semanticOverlap !== undefined ? { semanticOverlap } : {})
       })
     };

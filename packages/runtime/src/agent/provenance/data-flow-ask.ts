@@ -52,6 +52,8 @@ export interface UntrustedFlowAskInput {
   toolCall: ProviderToolCall;
   /** The workspace a scheme-less browser address is looked up in. */
   workspaceRoot?: string | undefined;
+  /** The chat's working folder: the write tools resolve relative paths there. */
+  workingFolder?: string | null | undefined;
   /** Told the scores a question rests on, so a wrong question can be diagnosed from the trace. */
   onAsk?: ((hit: { subject: string; assessment: HighRiskAssessment }) => void) | undefined;
   /** The OS sandbox is closed for this chat's shell: a shell hit it holds is not asked. */
@@ -220,7 +222,9 @@ function egressFlowAsk(
 
 /** The question for a written file or persisted field that reuses untrusted content. */
 async function writeFlowAsk(input: UntrustedFlowAskInput): Promise<DisplayPhrase | undefined> {
-  const site = input.workspaceRoot ? { workspaceRoot: input.workspaceRoot } : undefined;
+  const site = input.workspaceRoot
+    ? { workspaceRoot: input.workspaceRoot, workingFolder: input.workingFolder }
+    : undefined;
   const semanticOverlapFor = await buildPersistentWriteOverlap(
     input.provider,
     input.ledger,

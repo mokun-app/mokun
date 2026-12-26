@@ -11,14 +11,9 @@ import { stat } from "node:fs/promises";
 import { readGuardedText } from "../../workspace-read/text-source.js";
 import { readAppendSlots } from "../../workspace-write/append-args.js";
 import { fillSlots } from "../../workspace-write/slot-fill.js";
+import { APPEND_FROM_MAX_BYTES } from "../../workspace-write/write-source.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { resolveGrantedReadPath, type SandboxRootSource } from "../../sandbox-roots.js";
-
-/**
- * Largest source a single copy appends.
- * @provenance cap
- */
-export const APPEND_FROM_MAX_BYTES = 512 * 1024;
 
 export type AppendSource =
   | { kind: "text"; text: string }

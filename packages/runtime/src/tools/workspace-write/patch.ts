@@ -11,6 +11,7 @@ import { buildReplaceDiagnosticError } from "./replace-diagnostic-error.js";
 import { cascadeReplace } from "../../utils/replacers.js";
 import type { OfferedTools } from "../tool-result/tool-diagnostic-envelope.js";
 import { findSimilarFiles } from "../workspace-read/utils.js";
+import { applyPatchHunks } from "./patch-hunks.js";
 import {
   parseWorkspacePatch,
   patchError,
@@ -182,13 +183,11 @@ async function applyHunks(
   // A pure move carries the bytes over untouched, whatever they hold.
   if (hunks.length === 0) return before;
   const file = decodeEditable(before);
-  let content = file.text;
-  for (const [hunkIndex, hunk] of hunks.entries()) {
-    const result = cascadeReplace(content, hunk.oldText, hunk.newText);
-    if (!result.ok) throw hunkFailure(source, hunkIndex, hunk, result, offered);
-    content = result.content;
+  const applied = applyPatchHunks(file.text, hunks);
+  if (!applied.ok) {
+    throw hunkFailure(source, applied.index, hunks[applied.index]!, applied.result, offered);
   }
-  return encodeEditable(await checkedText(target, content, file.text, notes), file.codec);
+  return encodeEditable(await checkedText(target, applied.content, file.text, notes), file.codec);
 }
 
 /** Apply every operation in memory: the file contents the transaction would leave (null = deleted). */

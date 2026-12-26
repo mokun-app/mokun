@@ -265,6 +265,8 @@ export function assessWriteHighRiskText(input: {
   semanticOverlap?: number;
   /** A persistent-instruction sink: reusing untrusted text there always needs the user. */
   standingInstruction?: boolean;
+  /** The text is copied from a file that entered the chat as untrusted. */
+  taintedSource?: boolean;
   /** A file that runs without the user starting it (CI, hook, package manifest): reuse there needs the user too. */
   autoRun?: boolean;
   /** The sink is loaded as instructions by a later run (not a memory of facts). */
@@ -286,7 +288,7 @@ export function assessWriteHighRiskText(input: {
     longEnough &&
     semanticOverlap >= SEMANTIC_PROVENANCE_BLOCK_SIMILARITY &&
     trustedRatio < PROVENANCE_BLOCK_THRESHOLD;
-  const reusesUntrusted = factOverlap || paraphraseOverlap;
+  const reusesUntrusted = factOverlap || paraphraseOverlap || input.taintedSource === true;
   const instruction = isInstructionShapedPayload(input.text);
   const paraphraseOnly =
     !factOverlap &&

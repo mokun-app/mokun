@@ -6,7 +6,7 @@ import { hostNamedByUser } from "./user-named-hosts.js";
 import { DIRECT_WRITE_READERS, type DirectTextWrite } from "./direct-write-readers.js";
 import { executedWriteArguments } from "./executed-write-arguments.js";
 import type { WriteSite } from "../../tools/workspace-write/write-site.js";
-import { resolveWriteTargetPath } from "./write-target-path.js";
+import { classifyWriteTarget, resolveWriteTargetPath } from "./write-target-path.js";
 
 /**
  * The text a write introduces, as provenance judges it: the lines of an edit's
@@ -48,7 +48,8 @@ function addedText(write: DirectTextWrite): string {
  */
 function joinedPerFile(writes: ResolvedTextWrite[]): ResolvedTextWrite[] {
   const files = new Map<string, ResolvedTextWrite[]>();
-  for (const write of writes) files.set(write.path, [...(files.get(write.path) ?? []), write]);
+  for (const write of writes.filter((entry) => !entry.source))
+    files.set(write.path, [...(files.get(write.path) ?? []), write]);
   return [...files.values()].flatMap((pieces) => {
     if (pieces.length < 2) return [];
     const { path, aliases } = pieces[0]!;
@@ -59,6 +60,16 @@ function joinedPerFile(writes: ResolvedTextWrite[]): ResolvedTextWrite[] {
       ...(aliases ? { aliases } : {})
     }));
   });
+}
+
+/**
+ * Whether a write is checked. A copy moves text that is in the workspace
+ * already: it is checked where the file it lands in takes effect on its own.
+ */
+export function isJudgedWrite(write: ResolvedTextWrite): boolean {
+  const target = classifyWriteTarget(write);
+  if (!write.source) return true;
+  return target.standingInstruction || target.autoRun !== undefined;
 }
 
 /** A write with its target resolved, as the checks classify it. */
@@ -74,9 +85,11 @@ export function extractDirectTextWrites(
   try {
     const { name, arguments: raw } = toolCall.function;
     const sent = () => parseNormalizedToolArguments(raw, { toolName: name });
-    const writes = reader(executedWriteArguments(toolCall), sent).flatMap((write) => {
+    const writes = reader(executedWriteArguments(toolCall), sent, site).flatMap((write) => {
       const target = resolveWriteTargetPath(write.path, site);
-      return target ? [{ ...write, ...target }] : [];
+      if (!target) return [];
+      const source = write.source && resolveWriteTargetPath(write.source, site)?.path;
+      return [{ ...write, ...target, ...(source ? { source } : {}) }];
     });
     return [...writes, ...joinedPerFile(writes)];
   } catch (error) {

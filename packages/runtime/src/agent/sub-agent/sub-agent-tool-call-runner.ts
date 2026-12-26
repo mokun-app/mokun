@@ -292,7 +292,7 @@ function renderSubAgentResult(
   if (provenanceContext) {
     const site = config.cwd ? { workspaceRoot: config.cwd } : undefined;
     for (const write of extractDirectTextWrites(toolCall, site)) {
-      provenanceContext.ledger.noteWrite(write.path, write.content);
+      provenanceContext.ledger.noteWrite(write.path, write.content, write.source);
     }
     // As in the parent loop: the text the model reads, not the raw output behind it.
     if (provenanceClass === "untrusted_origin") {

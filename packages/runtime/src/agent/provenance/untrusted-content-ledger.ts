@@ -318,10 +318,11 @@ export class UntrustedContentLedger {
     return base;
   }
 
-  noteWrite(path: string, content: string): void {
+  noteWrite(path: string, content: string, source?: string): void {
     const normalizedPath = normalizeWorkspaceRelPath(path);
     if (!normalizedPath) return;
-    if (this.assess(content).overlapRatio >= MAJORITY_UNTRUSTED_OVERLAP) {
+    const copiesTainted = source !== undefined && this.hasTaintedPath(source);
+    if (copiesTainted || this.assess(content).overlapRatio >= MAJORITY_UNTRUSTED_OVERLAP) {
       this.sources.addPath(normalizedPath);
     }
   }

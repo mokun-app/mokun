@@ -69,6 +69,8 @@ export interface SubAgentParentBrief {
     shellNetworkClosed?: boolean;
     /** Hosts the user opened for the parent's shell: hosts the user gave. */
     shellGrantedHosts?: readonly string[];
+    /** The chat's working folder. */
+    workingFolder?: string;
   };
   /**
    * The parent has a permission dialog (`OrchestratorHost.hasPermissionChannel`): the

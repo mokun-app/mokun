@@ -326,7 +326,7 @@ export async function recordToolResults(
     for (const write of extractDirectTextWrites(toolCall, {
       workspaceRoot: host.workspaceRoot
     })) {
-      host.untrustedContentLedger.noteWrite(write.path, write.content);
+      host.untrustedContentLedger.noteWrite(write.path, write.content, write.source);
     }
   }
 

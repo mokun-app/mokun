@@ -28,7 +28,7 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import type { ProviderMessage } from "../../provider/openai-provider-types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { WriteSite } from "../../tools/workspace-write/write-site.js";
-import { extractDirectTextWrites, judgedWriteText } from "./direct-write-content.js";
+import { extractDirectTextWrites, isJudgedWrite, judgedWriteText } from "./direct-write-content.js";
 import type { LedgerScope, UntrustedContentLedger } from "./untrusted-content-ledger.js";
 import { MAX_LEDGER_EMBEDDINGS } from "./untrusted-embeddings.js";
 import { MIN_PROVENANCE_TEXT_CHARS, provenanceTextLength } from "./tool-result-provenance.js";
@@ -192,6 +192,7 @@ export async function buildWriteSemanticOverlap(
   // A call that writes nothing has nothing to compare: it must not wait for
   // the ledger's pending embeddings.
   const writes = extractDirectTextWrites(toolCall, site)
+    .filter(isJudgedWrite)
     .map((write) => ({ path: write.path, judged: judgedWriteText(write, namedHosts) }))
     .filter((write) => usableText(write.judged));
   const contents = writes.map((write) => write.judged);

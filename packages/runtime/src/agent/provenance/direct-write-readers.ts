@@ -4,6 +4,8 @@
  */
 
 import { anchoredEditText } from "../../tools/anchored-edit.js";
+import type { WriteSite } from "../../tools/workspace-write/write-site.js";
+import { appendCopyWrites, movedPatchWrites, moveWrites } from "./direct-write-copies.js";
 import { coerceNotebookEdits } from "../../tools/notebook/notebook-edit.js";
 import { parseWorkspacePatch } from "../../tools/workspace-write/patch-parse.js";
 import { readAppendSlots } from "../../tools/workspace-write/append-args.js";
@@ -24,6 +26,8 @@ export interface DirectTextWrite {
   content: string;
   /** The text an edit replaces; absent for a write that adds `content` as new text. */
   replaces?: string;
+  /** The file the text is copied from. */
+  source?: string;
   /** Which file receives it is not known before the call runs: judged as one that steers later runs. */
   anyFile?: true;
 }
@@ -34,10 +38,14 @@ type Args = Record<string, unknown>;
  * `args` are what the handler reads behind the airlock, `sent` the model's own
  * arguments in canonical path shapes, which the handler reads with it off.
  */
-export type DirectWriteReader = (args: Args, sent: () => Args) => DirectTextWrite[];
+export type DirectWriteReader = (
+  args: Args,
+  sent: () => Args,
+  site?: WriteSite
+) => DirectTextWrite[];
 
 /** One write when the call names both a file and a text for it. */
-function writeOf(path: unknown, content: unknown, replaces?: unknown): DirectTextWrite[] {
+export function writeOf(path: unknown, content: unknown, replaces?: unknown): DirectTextWrite[] {
   if (typeof path !== "string" || !path || typeof content !== "string") return [];
   return [{ path, content, ...(typeof replaces === "string" ? { replaces } : {}) }];
 }
@@ -46,10 +54,14 @@ function wholeFileWrites(args: Args): DirectTextWrite[] {
   return writeOf(args.path, coerceFileContentArg(args.content).content);
 }
 
-function appendWrites(args: Args): DirectTextWrite[] {
+function appendWrites(args: Args, _sent: () => Args, site?: WriteSite): DirectTextWrite[] {
   const slots = readAppendSlots(args.slots);
   const texts = typeof slots === "string" ? [] : Object.values(slots);
-  return [...wholeFileWrites(args), ...texts.flatMap((text) => writeOf(args.path, text))];
+  return [
+    ...wholeFileWrites(args),
+    ...texts.flatMap((text) => writeOf(args.path, text)),
+    ...appendCopyWrites(args, typeof slots === "string" ? {} : slots, site)
+  ];
 }
 
 /**
@@ -66,14 +78,19 @@ function editWrites(path: unknown, newText: unknown, oldText: unknown): DirectTe
 }
 
 /** A patch that does not parse writes nothing. */
-function patchWrites(patch: unknown): DirectTextWrite[] {
+function patchWrites(patch: unknown, site?: WriteSite): DirectTextWrite[] {
   if (typeof patch !== "string" || !patch.trim()) return [];
   try {
     return parseWorkspacePatch(patch.trim()).operations.flatMap((operation) => {
       if (operation.kind === "add") return writeOf(operation.path, operation.content);
       if (operation.kind === "delete") return [];
       const target = operation.moveTo ?? operation.path;
-      return operation.hunks.flatMap((hunk) => editWrites(target, hunk.newText, hunk.oldText));
+      const added = operation.hunks.flatMap((hunk) =>
+        editWrites(target, hunk.newText, hunk.oldText)
+      );
+      return operation.moveTo
+        ? [...added, ...movedPatchWrites(operation.path, operation.moveTo, operation.hunks, site)]
+        : added;
     });
   } catch (error) {
     noteSuppressedError("direct-write-readers.patchWrites", error, "probe");
@@ -86,7 +103,7 @@ function refusedForm(args: Args): boolean {
   return Boolean(patch) && classicKeys.length > 0;
 }
 
-function replaceWrites(args: Args, sent: () => Args): DirectTextWrite[] {
+function replaceWrites(args: Args, sent: () => Args, site?: WriteSite): DirectTextWrite[] {
   // Refused however the arguments reach the handler: nothing is written.
   if (refusedForm(args) && refusedForm(sent())) return [];
   const topPath = typeof args.path === "string" ? args.path : "";
@@ -98,7 +115,7 @@ function replaceWrites(args: Args, sent: () => Args): DirectTextWrite[] {
   return [
     ...editWrites(topPath, args.new_string, args.old_string),
     ...edits,
-    ...patchWrites(args.patch)
+    ...patchWrites(args.patch, site)
   ];
 }
 
@@ -145,11 +162,14 @@ export const DIRECT_WRITE_READERS: Readonly<Record<string, DirectWriteReader>> =
   workspace_edit_anchored: anchoredWrites,
   workspace_replace_symbol: symbolWrites,
   workspace_rename_symbol: renameWrites,
-  notebook_edit: notebookWrites
+  notebook_edit: notebookWrites,
+  workspace_move: moveWrites
 };
 
 const OFFICE_TEXT = "not judged: the text of an Office or PDF file";
 const ARTIFACT_TEXT = "not judged: artifact files lie under `artifacts/` or the project library";
+
+const FETCHED = "not judged: fetched content, target path chosen by the model";
 
 /** Writers whose arguments are not judged, and why. */
 export const UNJUDGED_WRITERS: Readonly<Record<string, string>> = {
@@ -163,14 +183,14 @@ export const UNJUDGED_WRITERS: Readonly<Record<string, string>> = {
   patch_artifact: ARTIFACT_TEXT,
   create_whiteboard_artifact: ARTIFACT_TEXT,
   workspace_delete: "removes files",
-  workspace_move: "moves files",
   workspace_revert: "restores files from checkpoints",
-  download_file: "writes the fetched bytes",
-  web_fetch: "writes the fetched pages",
-  web_collect: "writes the fetched pages",
-  web_monitor: "writes a snapshot of the fetched page",
-  read_skill_file: "copies a skill file",
-  save_project_document: "copies an existing file",
+  download_file: FETCHED,
+  web_fetch: FETCHED,
+  web_collect: FETCHED,
+  web_monitor: FETCHED,
+  read_skill_file: "not judged: copies a skill file into the chat, target path chosen by the model",
+  save_project_document: "not judged: copies an existing file into the project",
   workspace_bootstrap_stack: "writes the stack's template files",
-  run_analysis: "a saved script lands under `artifacts/`; other files are the program's output"
+  run_analysis:
+    "not judged: a program's output, target path chosen by the model; a saved script lands under `artifacts/`"
 };

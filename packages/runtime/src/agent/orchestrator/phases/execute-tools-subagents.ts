@@ -156,11 +156,17 @@ function processSpawnCalls(
               !host.owner.getWorkingFolder?.() &&
               host.owner.sessionShellGrants?.widened() !== true,
             shellNetworkClosed: isOsShellSandboxClosed(),
-            shellGrantedHosts: host.owner.sessionShellGrants?.granted().hosts ?? []
+            shellGrantedHosts: host.owner.sessionShellGrants?.granted().hosts ?? [],
+            ...workingFolderFact(host)
           }
         })
     })
   );
+}
+
+function workingFolderFact(host: OwnerCallbacksHost<"getWorkingFolder">) {
+  const workingFolder = host.owner.getWorkingFolder?.();
+  return workingFolder ? { workingFolder } : {};
 }
 
 export async function runSpawnSubAgentsPhase(

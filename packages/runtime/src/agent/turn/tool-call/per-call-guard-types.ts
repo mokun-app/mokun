@@ -46,6 +46,8 @@ export interface PerCallProvenanceFacts {
   readonly shellSandboxClosed: boolean;
   readonly shellNetworkClosed: boolean;
   readonly shellGrantedHosts: readonly string[];
+  /** The chat's working folder: the write tools resolve relative paths there. */
+  readonly workingFolder?: string | undefined;
   /** Absent: the shared local model (`provenance-embedding-provider.ts`). */
   readonly embeddingProvider?: EmbeddingProvider | undefined;
 }

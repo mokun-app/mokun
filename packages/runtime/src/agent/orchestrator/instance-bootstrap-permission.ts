@@ -149,6 +149,7 @@ export function wirePermissionMiddleware(
           ownServerOrigins,
           grantedHosts: config.sessionShellGrants?.granted().hosts ?? [],
           workspaceRoot: currentToolWorkspace()?.root ?? target.workspaceRoot,
+          workingFolder: config.getWorkingFolder?.(),
           onAsk: flowDecisionRecorder(target, toolCall, "ask"),
           onHeld: flowDecisionRecorder(target, toolCall, "pass")
         }),
