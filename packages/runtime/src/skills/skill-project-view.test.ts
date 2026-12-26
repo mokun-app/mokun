@@ -27,7 +27,8 @@ describe("SkillProjectView on its own", () => {
       makeTempDirSync("mokun-view-base-")
     );
     const processView = new SkillProjectView({ catalog });
-    const projectView = new SkillProjectView({ catalog, root: makeTempDirSync("mokun-view-") });
+    const projectView = new SkillProjectView({ catalog });
+    projectView.lookAt(makeTempDirSync("mokun-view-"));
 
     projectView.addSkills([kilnSkill]);
     projectView.setDisabledSkills(["kiln-notes"]);

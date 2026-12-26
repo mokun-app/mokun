@@ -24,10 +24,9 @@ import { resolveSkillKey, type SkillKeyResolution } from "./skill-lookup.js";
 import { rootSkillsOf, type RootSkills, type SkillCatalog } from "./skill-catalog.js";
 import { skillCatalogEntries, skillCommandHints } from "./skill-command-hints.js";
 
-/** The catalog a view reads and the project root it starts at (default: the process root). */
+/** The catalog a view reads; it starts at the process root. */
 export interface SkillProjectViewDeps {
   catalog: SkillCatalog;
-  root?: string;
 }
 
 export class SkillProjectView {
@@ -35,9 +34,9 @@ export class SkillProjectView {
   /** The project root this view looks at (resolved). */
   private currentRoot: string;
 
-  constructor({ catalog, root }: SkillProjectViewDeps) {
+  constructor({ catalog }: SkillProjectViewDeps) {
     this.catalog = catalog;
-    this.currentRoot = root ?? catalog.baseDir;
+    this.currentRoot = catalog.baseDir;
   }
 
   get root(): string {

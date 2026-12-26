@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -14,6 +14,16 @@ function writeSkill(dir: string, id: string): void {
     path.join(dir, id, "SKILL.md"),
     `---\nname: ${id}\ndescription: Skill ${id} for the tests.\n---\nBody of ${id}.\n`
   );
+}
+
+/** A whole-second mtime that can be put back exactly. */
+const STAMP = new Date("2030-01-01T00:00:00Z");
+
+/** Write a skill body under the same mtime, so only a dropped cache shows a change. */
+function writeStamped(dir: string, id: string, body: string): void {
+  const file = path.join(dir, id, "SKILL.md");
+  writeFileSync(file, `---\nname: ${id}\ndescription: Skill ${id} for the tests.\n---\n${body}\n`);
+  utimesSync(file, STAMP, STAMP);
 }
 
 function catalogIds(service: SkillService): string[] {
@@ -82,6 +92,54 @@ describe("skills per project root", () => {
   it("forgets a project once its last chat is gone, never the process root", () => {
     const chatA = owner.forSession().bindProject(rootA);
     expect(owner.knownRoots()).toEqual([path.resolve(processRoot), path.resolve(rootA)]);
+
+    chatA.release();
+
+    expect(owner.knownRoots()).toEqual([path.resolve(processRoot)]);
+  });
+
+  it("drops a skill switched off between turns at the next prompt", () => {
+    const chat = owner.forSession().bindProject(rootA);
+    chat.loadSkill("only-in-a");
+    chat.prepareForPrompt();
+    expect(chat.getActiveSkillSnapshots().map((s) => s.id)).toEqual(["only-in-a"]);
+
+    chat.setDisabledSkills(["only-in-a"]);
+    chat.prepareForPrompt();
+
+    expect(chat.getActiveSkillSnapshots()).toEqual([]);
+  });
+
+  it("gives no injection text once the project's skills are off", () => {
+    const chat = owner.forSession().bindProject(rootA);
+    chat.loadSkill("only-in-a");
+    expect(chat.getInjectionText()).toContain("Body of only-in-a.");
+
+    chat.setEnabled(false);
+    // A switched-off skill is not even read, so a vanished file cannot fail the call.
+    rmSync(path.join(rootA, ".mokun", "skills", "only-in-a", "SKILL.md"));
+    clearSkillCache();
+
+    expect(chat.getInjectionText()).toBe("");
+  });
+
+  it("clears the rendered bodies of every conversation", () => {
+    const skillsDir = path.join(rootA, ".mokun", "skills");
+    writeStamped(skillsDir, "only-in-a", "Body of only-in-a.");
+    const chatA = owner.forSession().bindProject(rootA);
+    const chatB = owner.forSession().bindProject(rootA);
+    expect(chatB.renderBody("only-in-a")?.text).toContain("Body of only-in-a.");
+    writeStamped(skillsDir, "only-in-a", "Glaze twice.");
+    expect(chatB.renderBody("only-in-a")?.text).toContain("Body of only-in-a.");
+
+    chatA.clearCache();
+
+    expect(chatB.renderBody("only-in-a")?.text).toContain("Glaze twice.");
+  });
+
+  it("lets go of a project whose admin view was used once its chat is gone", () => {
+    const chatA = owner.forSession().bindProject(rootA);
+    owner.forProject(rootA).discover();
 
     chatA.release();
 
