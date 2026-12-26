@@ -213,6 +213,15 @@ function setStyles(
   return styles;
 }
 
+/** Whether the window is a frame inside another; one that may not look at its parent is. */
+function isInFrame(win: Window): boolean {
+  try {
+    return win.top !== win;
+  } catch {
+    return true;
+  }
+}
+
 /**
  * Plain facts of an element (validated in the runtime — page data is untrusted).
  * `styleProperties` adds the element's computed values of those properties,
@@ -268,12 +277,6 @@ export function describeElement(
     Document | ShadowRoot;
   const path = ancestorPath(el, win, root);
   const rect = el.getBoundingClientRect();
-  let inFrame = false;
-  try {
-    inFrame = win.top !== win;
-  } catch {
-    inFrame = true;
-  }
   const facts: PageElementFacts = {
     tag: el.localName,
     classes: Array.prototype.slice.call(el.classList || [], 0, 12) as string[],
@@ -293,7 +296,7 @@ export function describeElement(
     path
   };
   if (el.id) facts.id = el.id;
-  if (inFrame) facts.frameUrl = win.location.href;
+  if (isInFrame(win)) facts.frameUrl = win.location.href;
   if (styleProperties && styleProperties.length > 0) {
     const styles = setStyles(win.getComputedStyle(el), styleProperties);
     if (Object.keys(styles).length > 0) facts.computedStyles = styles;
