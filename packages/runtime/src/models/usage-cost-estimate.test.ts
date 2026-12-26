@@ -4,11 +4,8 @@ import {
   summarizeUsageLedger,
   type UsageLedgerEvent
 } from "../agent/turn/provider-limits/usage-ledger.js";
-import {
-  parseModelsDevCatalog,
-  primeModelsDevModel,
-  resetModelsDevCatalogCache
-} from "./models-dev-catalog.js";
+import { primeModelsDevModel, resetModelsDevCatalogCache } from "./models-dev-catalog.js";
+import { parseModelsDevCatalog } from "./models-dev-record.js";
 import { estimateUsageCostUsd, withEstimatedCost } from "./usage-cost-estimate.js";
 
 const catalog = {

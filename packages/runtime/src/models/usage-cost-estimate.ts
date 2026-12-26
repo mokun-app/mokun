@@ -9,7 +9,8 @@
 
 import type { ProviderUsageReport } from "../contracts/provider-usage.js";
 import { isLocalServingProviderUrl } from "./provider-url-utils.js";
-import { cachedModelsDevModel, type ModelsDevCost } from "./models-dev-catalog.js";
+import { cachedModelsDevModel } from "./models-dev-catalog.js";
+import { type ModelsDevCost } from "./models-dev-record.js";
 
 // @provenance derived models.dev prices are USD per 1M tokens
 const PER_TOKEN = 1 / 1_000_000;

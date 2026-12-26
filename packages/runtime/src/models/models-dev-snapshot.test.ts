@@ -5,9 +5,9 @@ import {
   MODELS_DEV_UNLISTED_PROVIDERS,
   getModelsDevModel,
   modelsDevProviderKey,
-  parseModelsDevCatalog,
   resetModelsDevCatalogCache
 } from "./models-dev-catalog.js";
+import { parseModelsDevCatalog } from "./models-dev-record.js";
 import { listedModel } from "./models-dev-model-list.js";
 import snapshot from "./models-dev-snapshot.json" with { type: "json" };
 

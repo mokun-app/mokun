@@ -130,19 +130,6 @@ export {
   type AnswerChannelDiscipline
 } from "./models/model-adaptivity.js";
 export {
-  cachedModelsDevModel,
-  getModelsDevModel,
-  modelsDevNeedsPriming,
-  parseModelsDevCatalog,
-  primeModelsDevModel,
-  resetModelsDevCatalogCache,
-  type ModelsDevCapabilities,
-  type ModelsDevCatalogOptions,
-  type ModelsDevLimits,
-  type ModelsDevModalities,
-  type ModelsDevModel
-} from "./models/models-dev-catalog.js";
-export {
   parseOpenAIModelServingCatalog,
   type ServingConfidence,
   type ServingDiscoverySource,

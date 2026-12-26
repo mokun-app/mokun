@@ -1,6 +1,6 @@
 import type { DeclaredModelOverride } from "./model-identity.js";
 import type { ModelRuntimeProfile } from "./model-runtime-profile.js";
-import type { ModelsDevModel } from "./models-dev-catalog.js";
+import type { ModelsDevModel } from "./models-dev-record.js";
 import { uniformSampling } from "./sampling-policy.js";
 import type { ServingModelDescriptor } from "./serving-model-discovery.js";
 

@@ -9,7 +9,7 @@
  * machine.
  */
 import { asNonEmptyString, asRecord } from "../utils/unknown-record.js";
-import { modelsDevRecord, type ModelsDevModel } from "./models-dev-catalog.js";
+import { modelsDevRecord, type ModelsDevModel } from "./models-dev-record.js";
 import bundledSnapshot from "./models-dev-snapshot.json" with { type: "json" };
 import {
   lastModelsDevFile,
