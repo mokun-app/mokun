@@ -6,7 +6,7 @@ import { asScalarString } from "../../../utils/unknown-record.js";
 import { phrase, textPhrase } from "../../../display-catalog/render-phrase.js";
 import type { StepProseKey } from "../../../display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
-import { joinPhrases, linesOf } from "./result-phrase.js";
+import { joinPhrases, linesOf } from "../../../tools/tool-result/result-phrase.js";
 
 /** `[✓] {text}`: a tool's own line (or a default) behind the success mark. */
 function checkLine(text: unknown, fallback: StepProseKey): DisplayPhrase {

@@ -6,8 +6,8 @@ import {
   mcpSchemaDigest,
   type McpCapabilityState,
   type McpCapabilityTool
-} from "./mcp-capability-search.js";
-import { MCP_NATIVE_ROUTE_MAX_TOOLS } from "./mcp-tool-policy.js";
+} from "../tools/mcp-capability-search.js";
+import { MCP_NATIVE_ROUTE_MAX_TOOLS } from "../tools/mcp-tool-policy.js";
 
 const SCHEMA = {
   type: "object",

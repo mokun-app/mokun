@@ -11,13 +11,7 @@
 import { readdirSync, readlinkSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
-
-/** True when `target` is `root` or lies beneath it (both absolute, same resolution). */
-export function isPathInsideRoot(root: string, target: string): boolean {
-  const rel = path.relative(root, target);
-  if (rel === "") return true;
-  return rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
-}
+import { isPathInsideRoot } from "../utils/path-inside-root.js";
 
 /** Realpath of a skill root; throws when it does not exist. */
 export function realSkillRoot(sourceDir: string): string {

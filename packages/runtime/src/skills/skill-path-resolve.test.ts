@@ -5,11 +5,11 @@ import {
   readActiveSkillFile,
   resolveActiveSkillPath,
   resolveActiveSkillForPath,
-  skillGrantRoots,
   rewriteHarnessSkillInstallPaths,
   substituteSkillPathPlaceholders
 } from "./skill-path-resolve.js";
-import type { SkillPathLookup } from "./skill-path-resolve.js";
+import { skillGrantRoots } from "../utils/skill-grant-roots.js";
+import type { SkillPathLookup } from "../utils/skill-grant-roots.js";
 import { getSkillStateDir } from "../utils/skill-paths.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 

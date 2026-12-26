@@ -10,7 +10,7 @@ import {
   HARNESS_EXCLUDE_COMMENT,
   harnessExcludeAddition
 } from "./harness-owned-exclude.js";
-import { HARNESS_OWNED_DIRECTORIES } from "./path-boundary-policy.js";
+import { HARNESS_OWNED_DIRECTORIES } from "./harness-owned-paths.js";
 
 const git = (cwd: string, ...args: string[]): string =>
   execFileSync("git", args, { cwd, encoding: "utf8" });

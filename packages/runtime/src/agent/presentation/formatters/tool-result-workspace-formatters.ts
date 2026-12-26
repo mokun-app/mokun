@@ -8,7 +8,12 @@ import { countSearchMatchLines } from "../result-evidence.js";
 import { stripHashesFromNumberedRead } from "../../../utils/line-hashing.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { asRecordOrEmpty, asScalarString } from "../../../utils/unknown-record.js";
-import { chromePhrase, failurePhrase, joinPhrases, linesOf } from "./result-phrase.js";
+import {
+  chromePhrase,
+  failurePhrase,
+  joinPhrases,
+  linesOf
+} from "../../../tools/tool-result/result-phrase.js";
 
 /** Keep write-gate recovery payloads visible to the model (not just the one-line error). */
 function formatWriteToolFailure(parsed: Record<string, unknown>): DisplayPhrase {

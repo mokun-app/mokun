@@ -41,8 +41,8 @@ import { toolCallIsReadOnly } from "../../tool-effects.js";
 import { invalidateDocumentFileListings } from "../../workspace/workspace-document-search.js";
 import type { CodeRepairSession } from "../../../diagnostics/code-repair-session.js";
 import { type SearchCallOptions } from "../../web/web-search.js";
-import type { ResearchPlanner } from "../../web/web-digest.js";
-import type { SkillPathLookup } from "../../../skills/skill-path-resolve.js";
+import type { ResearchPlanner } from "./web-digest.js";
+import type { SkillPathLookup } from "../../../utils/skill-grant-roots.js";
 import { type ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
 import type { ImageAttachment } from "../../../image/types.js";
 import { baselineGitControl } from "../../../workspace/host-git.js";
@@ -54,7 +54,7 @@ import {
   ToolWriteSession,
   type HandlerWriteContext,
   type WritePlaneCheckpointSink
-} from "../tool-write-plane.js";
+} from "./tool-write-plane.js";
 
 export type {
   UserInputOption,

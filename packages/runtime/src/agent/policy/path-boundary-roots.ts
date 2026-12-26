@@ -13,9 +13,7 @@ import { noApprovalClause } from "./path-boundary-read.js";
 import { gitControlEntryOf } from "../../sandbox/git-protected-paths.js";
 import { PROJECT_CONSENT_ENTRIES } from "../../utils/path-identity.js";
 import { isCodeMockupSegments } from "../../utils/code-mockups.js";
-
-/** Directories Mokun owns inside a project; see `HARNESS_OWNED_DIRECTORIES` in the policy. */
-export const HARNESS_OWNED_DIRECTORY_NAMES = [".codegraph", ".mokun"] as const;
+import { HARNESS_OWNED_DIRECTORY_NAMES } from "../../workspace/harness-owned-directory-names.js";
 
 const CLAUDE_SETTINGS_NAME_RE = /^settings[^/]*\.json$/;
 

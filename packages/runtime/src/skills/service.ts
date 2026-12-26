@@ -37,7 +37,7 @@ import {
   activeSkillPaths,
   activeSkillPolicyInputs
 } from "./active-skill-queries.js";
-import type { SkillPathLookup } from "./skill-path-resolve.js";
+import type { SkillPathLookup } from "../utils/skill-grant-roots.js";
 import { metadataToSkill, skillToMetadata } from "./skill-metadata.js";
 import {
   describeUnresolvedSkillKey,

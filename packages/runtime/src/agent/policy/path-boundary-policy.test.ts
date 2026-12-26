@@ -7,12 +7,14 @@ import {
   evaluatePathBoundary,
   evaluateWriteCallBoundary,
   findConsentBearingWrite,
-  isHarnessOwnedPath,
   leavesWorkspace,
-  HARNESS_OWNED_DIRECTORIES,
   evaluateReadBoundary,
   externalReadPaths
 } from "./path-boundary-policy.js";
+import {
+  isHarnessOwnedPath,
+  HARNESS_OWNED_DIRECTORIES
+} from "../../workspace/harness-owned-paths.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { GIT_CONTROL_ENTRIES } from "../../sandbox/git-protected-paths.js";
 

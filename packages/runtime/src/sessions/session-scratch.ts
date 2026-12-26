@@ -10,7 +10,7 @@ import path from "node:path";
 
 import { openHarnessOwnedDirSync } from "../utils/harness-fs.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { HARNESS_SCRATCH_PREFIX } from "../agent/policy/path-boundary-policy.js";
+import { HARNESS_SCRATCH_PREFIX } from "../workspace/harness-owned-paths.js";
 
 /** The scratch folder of `sessionId`, relative to the workspace root. */
 export function sessionScratchRel(sessionId: string): string {

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { handleWorkspaceRemoveTool } from "./workspace-remove-tool-handlers.js";
 import { extractWritePathsFromArgs, TOOL_EFFECTS } from "../../tool-effects.js";
-import { ToolWriteSession } from "../tool-write-plane.js";
+import { ToolWriteSession } from "./tool-write-plane.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 let root = "";

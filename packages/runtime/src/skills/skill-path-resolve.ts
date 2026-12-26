@@ -6,31 +6,16 @@ import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { escapeRegExp } from "../utils/literal-string.js";
 import { readSkillFileContent } from "./skill-files.js";
-import { isPathInsideRoot, resolveRealPathInsideSkill } from "./skill-package-links.js";
+import { resolveRealPathInsideSkill } from "./skill-package-links.js";
+import { isPathInsideRoot } from "../utils/path-inside-root.js";
 import { describeUnresolvedSkillKey, resolveSkillKey } from "./skill-lookup.js";
 import { describeSkillPathMiss } from "./skill-path-suggest.js";
 import { defaultAgentSkillReadMaxBytes } from "./skill-progressive-disclosure.js";
-import {
-  getHomeDir,
-  getSkillStateDir,
-  HARNESS_SKILL_INSTALL_PREFIXES
-} from "../utils/skill-paths.js";
+import { getSkillStateDir, HARNESS_SKILL_INSTALL_PREFIXES } from "../utils/skill-paths.js";
 import { rewriteForeignMcpToolNames } from "./skill-tool-vocabulary.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { trimTrailing } from "../utils/char-trim.js";
-
-export interface SkillPathLookup {
-  id: string;
-  /** Display name — models often pass it as `skill_id`. */
-  name?: string | undefined;
-  /** Ids earlier Mokun versions derived (lowercased display name). */
-  legacyIds?: string[] | undefined;
-  sourceDir: string;
-  /** Where the skill was discovered — project skills get their own state dir. */
-  source?: string | undefined;
-  /** Claude plugin install root for plugin skills; standalone skills have none. */
-  pluginRoot?: string | undefined;
-}
+import { type SkillPathLookup } from "../utils/skill-grant-roots.js";
 
 function isSafeSkillPathId(id: string): boolean {
   return /^[a-zA-Z0-9._-]+$/.test(id);
@@ -152,19 +137,6 @@ function locateSkillPath(skill: SkillPathLookup, rel: string): { root: string; r
   return isPathInsideRoot(pluginRoot, target)
     ? { root: pluginRoot, rel: path.relative(pluginRoot, target) }
     : own;
-}
-
-/**
- * Folders a readable skill grants read access to: its package and its plugin
- * install root. A root that holds the home folder (a SKILL.md dropped in `~`)
- * would grant the whole account, so it grants nothing.
- */
-export function skillGrantRoots(skills: readonly SkillPathLookup[]): string[] {
-  const home = getHomeDir();
-  const roots = skills.flatMap((skill) => [skill.sourceDir, skill.pluginRoot ?? ""]);
-  return [...new Set(roots.filter(Boolean).map((root) => path.resolve(root)))].filter(
-    (root) => !home || !isPathInsideRoot(root, path.resolve(home))
-  );
 }
 
 /**

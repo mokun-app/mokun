@@ -10,7 +10,7 @@
 import { normalizeWorkspaceRelPath } from "../../../workspace/workspace-scan-utils.js";
 import { isGreenfieldScaffoldPath } from "../../../tools/stack-bootstrap/scaffold-guard.js";
 import { isMatchingRecoveryPath } from "../../policy/anchor-recovery-policy.js";
-import { isHarnessScratchPath } from "../../policy/path-boundary-policy.js";
+import { isHarnessScratchPath } from "../../../workspace/harness-owned-paths.js";
 import { fingerprintAppendContent } from "./tool-call-parsing.js";
 import { buildWriteLedgerMessage } from "../write-ledger-message.js";
 import {

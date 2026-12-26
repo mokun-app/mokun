@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { asScalarString } from "../utils/unknown-record.js";
 import path from "node:path";
-import { isHarnessScratchPath } from "./policy/path-boundary-policy.js";
+import { isHarnessScratchPath } from "../workspace/harness-owned-paths.js";
 
 import { workspaceAssetIntegrationCheck } from "../tools/workspace/workspace-asset-integration-check.js";
 import { workspaceBrowserVerify } from "../tools/workspace/workspace-browser-verify.js";

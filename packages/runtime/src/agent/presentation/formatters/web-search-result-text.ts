@@ -1,5 +1,5 @@
-import { formatToon, padToonRows } from "../../agent/presentation/formatters/toon-formatters.js";
-import type { WebSearchResult } from "./web-search-types.js";
+import { formatToon, padToonRows } from "./toon-formatters.js";
+import type { WebSearchResult } from "../../../tools/web/web-search-types.js";
 
 /**
  * One search as the model reads it. An empty list says why (nothing found or

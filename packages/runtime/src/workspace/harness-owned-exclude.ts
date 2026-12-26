@@ -14,11 +14,11 @@ import path from "node:path";
 
 import ignoreModule, { type Ignore } from "ignore";
 
-import { gitDeadline } from "../../platform/learned-exec.js";
-import { hostGitLearned } from "../../workspace/host-git.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { HARNESS_OWNED_DIRECTORIES } from "./path-boundary-policy.js";
-import { trimTrailing } from "../../utils/char-trim.js";
+import { gitDeadline } from "../platform/learned-exec.js";
+import { hostGitLearned } from "./host-git.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
+import { HARNESS_OWNED_DIRECTORIES } from "./harness-owned-paths.js";
+import { trimTrailing } from "../utils/char-trim.js";
 
 /** The package is CommonJS: its export is the factory, typed differently per module mode. */
 const newIgnore = ignoreModule as unknown as () => Ignore;

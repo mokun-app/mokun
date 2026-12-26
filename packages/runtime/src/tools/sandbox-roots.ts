@@ -22,7 +22,7 @@ import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { isEscapingRelative, stripWindowsVerbatimPrefix } from "@mokun/core";
 
-import { skillGrantRoots, type SkillPathLookup } from "../skills/skill-path-resolve.js";
+import { skillGrantRoots, type SkillPathLookup } from "../utils/skill-grant-roots.js";
 import { approvedExternalReadRoots } from "./approval/external-read-approval.js";
 import { mapPathToWorkingFolder } from "../chat/chat-deliverable-path-policy.js";
 import type { ProjectKnowledgeSource } from "../project-knowledge/project-knowledge-types.js";

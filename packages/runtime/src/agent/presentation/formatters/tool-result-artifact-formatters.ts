@@ -4,7 +4,7 @@ import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { phrase } from "../../../display-catalog/render-phrase.js";
 import type { StepProseKey } from "../../../display-catalog/step-prose-en.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
-import { chromePhrase, failurePhrase } from "./result-phrase.js";
+import { chromePhrase, failurePhrase } from "../../../tools/tool-result/result-phrase.js";
 
 const ARTIFACT_RESULT_TOOLS: ReadonlySet<string> = new Set([
   "create_artifact",

@@ -4,7 +4,7 @@ import {
   coerceOptionalBoolean,
   pickStringArg
 } from "../../../utils/tool-arg-utils.js";
-import type { SkillPathLookup } from "../../../skills/skill-path-resolve.js";
+import type { SkillPathLookup } from "../../../utils/skill-grant-roots.js";
 import type { ImageAttachment } from "../../../image/types.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
 import type { WorkspaceGrant } from "../../sandbox-roots.js";

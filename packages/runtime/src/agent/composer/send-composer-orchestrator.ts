@@ -18,7 +18,7 @@ import {
   liveConventionMemories,
   loadProjectConventionsFile
 } from "../../tools/project-conventions.js";
-import { ensureHarnessOwnedExclude } from "../policy/harness-owned-exclude.js";
+import { ensureHarnessOwnedExclude } from "../../workspace/harness-owned-exclude.js";
 import { buildPreflightContextPack } from "../preflight-context.js";
 import { isThinkingDemotedForSubmit, thinkingContextMessages } from "../thinking-mode-config.js";
 import type { ReasoningCapability } from "../../models/lmstudio-reasoning-capabilities.js";

@@ -8,7 +8,7 @@ import {
   parseSessionToolError
 } from "../session-message-result.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
-import { chromePhrase, linesOf } from "./result-phrase.js";
+import { chromePhrase, linesOf } from "../../../tools/tool-result/result-phrase.js";
 
 const STATUS_WORDS: Readonly<Record<string, StepProseKey>> = {
   running: "result.session.status_running",

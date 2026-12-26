@@ -4,7 +4,7 @@ import { designFailure, refusalFailure, typedFailure } from "../../design/design
 import { readDesignPackCatalog } from "../../design/design-pack.js";
 import { fetchDesignSource } from "../../design/design-sources.js";
 import { prepareDesignSystemSetup } from "../../design/design-sources-setup.js";
-import { ensureHarnessOwnedExclude } from "../../agent/policy/harness-owned-exclude.js";
+import { ensureHarnessOwnedExclude } from "../../workspace/harness-owned-exclude.js";
 import { handoffTargetProblem, writeDesignHandoff } from "../../design/design-handoff.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";

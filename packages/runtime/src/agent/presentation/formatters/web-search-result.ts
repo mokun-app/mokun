@@ -10,7 +10,7 @@ import { formatToon } from "./toon-formatters.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { phrase, textPhrase } from "../../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
-import { chromePhrase, failurePhrase } from "./result-phrase.js";
+import { chromePhrase, failurePhrase } from "../../../tools/tool-result/result-phrase.js";
 
 /** Count result rows from CLI adapter array / fanout sections / success envelopes. */
 export function countWebSearchHits(rawOutput: string): number | null {

@@ -17,7 +17,7 @@ import {
   describePlannerFailure,
   type ResearchPlanner,
   type ResearchPlannerDiagnostics
-} from "../../web/web-digest.js";
+} from "./web-digest.js";
 import type { ResearchCorroboration } from "../../web/web-research-confidence.js";
 import { scaleToolBudget } from "../../../utils/tool-call-context.js";
 import { unseenWordsIn } from "./deep-research-term-support.js";

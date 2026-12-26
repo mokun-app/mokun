@@ -7,9 +7,9 @@ import {
   looksLikeContaminatedWebDigest,
   WEB_DIGEST_NOT_RELEVANT
 } from "./web-digest.js";
-import type { WarmTurnSurface } from "../../agent/side-call/warm-side-call.js";
+import type { WarmTurnSurface } from "../../../agent/side-call/warm-side-call.js";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
-import { runWithToolContextBudget } from "../../utils/tool-call-context.js";
+import { runWithToolContextBudget } from "../../../utils/tool-call-context.js";
 
 const LIVE_PREFIX = [
   { role: "system" as const, content: "LIVE SYSTEM PROMPT" },

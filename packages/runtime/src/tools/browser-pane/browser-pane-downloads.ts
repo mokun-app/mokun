@@ -17,7 +17,7 @@ import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { Download, Page, Request } from "playwright";
 import { CHAT_UPLOADS_DIR } from "../../chat/chat-session-layout.js";
-import { ensureHarnessOwnedExclude } from "../../agent/policy/harness-owned-exclude.js";
+import { ensureHarnessOwnedExclude } from "../../workspace/harness-owned-exclude.js";
 import { truncateUtf8Bytes } from "../../utils/text-utils.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { openHarnessOwnedDir } from "../../utils/harness-fs.js";

@@ -365,7 +365,7 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "agent/presentation/formatters/tool-result-shell-formatters.ts": 1,
   "agent/presentation/formatters/tool-results.ts": 1,
   "agent/harness-check-plan.ts": 5,
-  "agent/airlock/intent-field.ts": 1,
+  "tools/intent-field.ts": 1,
   "agent/orchestrator/chat-html-render-check.ts": 1,
   "agent/orchestrator/discovery-craft-policy.ts": 1,
   "agent/orchestrator/explore-budget-policy.ts": 1,

@@ -11,7 +11,7 @@ import {
   resolveToolchainCachePaths
 } from "../sandbox/cache-paths.js";
 import { buildSeatbeltProfile } from "../sandbox/profile-generator.js";
-import { isPathInsideRoot } from "./skill-package-links.js";
+import { isPathInsideRoot } from "../utils/path-inside-root.js";
 import { computeSkillPackageDigest } from "./skill-hook-package-digest.js";
 import { defaultSkillHookSnapshotsRoot, skillHookSnapshotDir } from "./skill-hook-snapshot.js";
 import { getSkillStateRoot } from "../utils/skill-paths.js";

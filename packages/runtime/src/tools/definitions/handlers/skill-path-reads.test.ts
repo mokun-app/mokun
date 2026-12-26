@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import type { SkillPathLookup } from "../../../skills/skill-path-resolve.js";
+import type { SkillPathLookup } from "../../../utils/skill-grant-roots.js";
 import type { BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import { createBuiltinCallScope, dispatchWorkspaceReadTools } from "./builtin-control-dispatch.js";
 import { buildWorkspaceGrants, resolveWriteSandboxRoots } from "../../sandbox-roots.js";

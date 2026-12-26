@@ -17,21 +17,21 @@ import {
   isSearchableWord,
   latinEquivalentCutIndex,
   segmentWords
-} from "../../utils/text-segmentation.js";
-import { StreamAccumulator } from "../../agent/dialect/stream-accumulator.js";
+} from "../../../utils/text-segmentation.js";
+import { StreamAccumulator } from "../../../agent/dialect/stream-accumulator.js";
 import {
   buildWarmSideCall,
   looksLikeInBandToolCall,
   type WarmTurnSurface
-} from "../../agent/side-call/warm-side-call.js";
-import { readSideCallReply } from "../../agent/side-call/side-call-reply.js";
-import { structuredReplyUsesGrammar } from "../../agent/policy/harness-strictness.js";
-import type { ServingClass } from "../../contracts/task-shape.js";
-import type { ProviderGateway } from "../../models/provider-types.js";
-import { endpointDecodeWidth } from "../../provider/serving-slots.js";
-import { WEB_FANOUT_MAX_URLS } from "./web-tool-handlers-types.js";
-import { currentToolCallSignal, scaleToolBudget } from "../../utils/tool-call-context.js";
-import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
+} from "../../../agent/side-call/warm-side-call.js";
+import { readSideCallReply } from "../../../agent/side-call/side-call-reply.js";
+import { structuredReplyUsesGrammar } from "../../../agent/policy/harness-strictness.js";
+import type { ServingClass } from "../../../contracts/task-shape.js";
+import type { ProviderGateway } from "../../../models/provider-types.js";
+import { endpointDecodeWidth } from "../../../provider/serving-slots.js";
+import { WEB_FANOUT_MAX_URLS } from "../../web/web-tool-handlers-types.js";
+import { currentToolCallSignal, scaleToolBudget } from "../../../utils/tool-call-context.js";
+import { unknownErrorMessage, noteSuppressedError } from "../../../utils/unknown-error.js";
 
 /**
  * The digester's verdict that a page holds nothing for the goal. Distinct from

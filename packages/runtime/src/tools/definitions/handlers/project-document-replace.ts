@@ -17,8 +17,8 @@ import {
   resolveLibraryDocument
 } from "../../../chat/project-documents.js";
 import { writeFileAtomic } from "../../../utils/atomic-write.js";
-import type { HandlerWriteContext } from "../tool-write-plane.js";
-import { CheckpointRefusedError } from "../tool-write-plane.js";
+import type { HandlerWriteContext } from "./tool-write-plane.js";
+import { CheckpointRefusedError } from "./tool-write-plane.js";
 
 export interface ProjectDocumentReplaceResult {
   success: boolean;

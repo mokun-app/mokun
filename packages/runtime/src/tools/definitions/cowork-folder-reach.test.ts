@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { resolveContainedWorkingDirectory } from "../shell/shell-working-directory.js";
+import { resolveContainedWorkingDirectory } from "./handlers/shell/shell-working-directory.js";
 import { webFetchPageFromContent } from "../web/web-fetch-result.js";
 import {
   executeBuiltinTool,

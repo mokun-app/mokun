@@ -20,7 +20,7 @@ import { parseJsonLenient } from "../../dialect/json-repair.js";
 import { looksLikePolicyBlockContent } from "../../../tools/tool-result/tool-result-outcome.js";
 import { renderBasePhrase, textPhrase } from "../../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
-import { chromePhrase, failurePhrase } from "./result-phrase.js";
+import { chromePhrase, failurePhrase } from "../../../tools/tool-result/result-phrase.js";
 import {
   parseToolDiagnosticEnvelope,
   summarizeToolDiagnosticEnvelope

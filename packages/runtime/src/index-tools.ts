@@ -314,7 +314,7 @@ export {
   createResearchPlanner,
   looksLikeContaminatedWebDigest,
   type WebContentDigester
-} from "./tools/web/web-digest.js";
+} from "./tools/definitions/handlers/web-digest.js";
 export {
   webFetchErrorPage,
   webFetchPageFromContent,

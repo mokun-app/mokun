@@ -7,11 +7,8 @@
 
 import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
-import {
-  isPathInsideRoot,
-  realSkillRoot,
-  resolveRealPathInsideSkill
-} from "./skill-package-links.js";
+import { realSkillRoot, resolveRealPathInsideSkill } from "./skill-package-links.js";
+import { isPathInsideRoot } from "../utils/path-inside-root.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /** A node in a skill's file tree. */

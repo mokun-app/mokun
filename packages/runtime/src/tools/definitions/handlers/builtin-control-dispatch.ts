@@ -5,7 +5,7 @@ import { toolImageDeps } from "../../tool-result-vision.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
 import type { BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import { resolveWriteTarget } from "../write-target.js";
-import type { HandlerWriteContext } from "../tool-write-plane.js";
+import type { HandlerWriteContext } from "./tool-write-plane.js";
 import { handleCheckpointTool } from "./checkpoint-tool-handlers.js";
 import { handleLspNavigationTool } from "./lsp-nav-tool-handlers.js";
 import { handleMcpCapabilityTool } from "./mcp-capability-tool-handlers.js";
@@ -17,7 +17,7 @@ import {
   resolveReadOnlySandboxRoots,
   resolveWorkspaceGrants
 } from "../../sandbox-roots.js";
-import { skillGrantRoots, type SkillPathLookup } from "../../../skills/skill-path-resolve.js";
+import { skillGrantRoots, type SkillPathLookup } from "../../../utils/skill-grant-roots.js";
 import { handleSessionMessageTool } from "./session-message-tool-handlers.js";
 import { runFrontdoorDelegate } from "../../frontdoor-delegation.js";
 import { resolveSessionHandlerName } from "../../session-actions.js";

@@ -19,10 +19,7 @@ import type {
 } from "../../sandbox/types.js";
 import { proxyRefusedSince, takeProxyRefusals } from "../../sandbox/registry-proxy.js";
 import type { ShellTask } from "./shell-task-types.js";
-import {
-  buildSkillScriptPathRecoveryHint,
-  interpretSkillBuildShellResult
-} from "../../skills/skill-build-recovery.js";
+import { interpretSkillBuildShellResult } from "./skill-recovery-report.js";
 
 /** The command words of every simple command in `command`, read from the one shell parse. */
 function commandLines(command: string): Array<NonNullable<ReturnType<typeof commandOf>>> {
@@ -289,20 +286,6 @@ export function appendOsSandboxHint(
   });
   if (output.includes(hint)) return output;
   return `${output.trimEnd()}\n\n${hint}`;
-}
-
-export function appendSkillBuildRecoveryHint(
-  output: string,
-  command: string,
-  exitCode: number,
-  /** Spawn fact; an uncontained run has none and gets no hint. */
-  sandboxFact?: SandboxHintContext
-): string {
-  // A skill's own recovery block is already in `output` verbatim; only Mokun's
-  // path guidance is added.
-  const script = buildSkillScriptPathRecoveryHint(command, exitCode, output);
-  const base = script ? `${output.trimEnd()}\n\n${script}` : output;
-  return appendOsSandboxHint(base, output, sandboxFact);
 }
 
 const SIGPIPE_EXIT_CODE = 128 + 13; // @provenance external POSIX shell: 128 + signal number (SIGPIPE = 13)

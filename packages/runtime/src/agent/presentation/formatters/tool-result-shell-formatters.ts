@@ -6,7 +6,12 @@ import { phrase, textPhrase } from "../../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
 import { resolveEffectiveShellToolName } from "../../../tools/shell/shell-task-actions.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../../utils/unknown-error.js";
-import { cappedPhrase, chromePhrase, failurePhrase, linesOf } from "./result-phrase.js";
+import {
+  cappedPhrase,
+  chromePhrase,
+  failurePhrase,
+  linesOf
+} from "../../../tools/tool-result/result-phrase.js";
 
 const SHELL_TASK_TOOLS: ReadonlySet<string> = new Set([
   "shell_start",

@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { neutralizeControlMarkers } from "../../utils/control-marker-neutralizer.js";
 import { classifySubAgentResult } from "./sub-agent-partial.js";
-import { isPathInsideRoot } from "../../skills/skill-package-links.js";
+import { isPathInsideRoot } from "../../utils/path-inside-root.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 interface SubAgentResultCapsule {

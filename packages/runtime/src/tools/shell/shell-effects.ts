@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { isUnsanctionedHarnessPath } from "../../agent/policy/path-boundary-policy.js";
+import { isUnsanctionedHarnessPath } from "../../workspace/harness-owned-paths.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export interface ShellWorkspaceEffects {

@@ -45,7 +45,7 @@ import {
   skillSnapshotsDir
 } from "./skill-hook-snapshot-paths.js";
 import { skillHookTrustHashFor, type SkillHookOwner } from "./skill-hooks.js";
-import { isPathInsideRoot } from "./skill-package-links.js";
+import { isPathInsideRoot } from "../utils/path-inside-root.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 
 export {

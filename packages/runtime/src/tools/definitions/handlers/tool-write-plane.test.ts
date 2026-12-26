@@ -12,25 +12,22 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CheckpointManager } from "../../checkpoints/checkpoint-manager.js";
-import { MAX_SNAPSHOT_BYTES } from "../../checkpoints/checkpoint-preimage.js";
-import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { initializeSymbolIndex, reindexSymbolFile } from "../../symbols/symbol-index.js";
-import { webFetchPageFromContent } from "../web/web-fetch-result.js";
-import { parseToolArgumentsStrict } from "../../agent/dialect/tool-arg-normalize.js";
-import { extractWritePathsFromArgs } from "../tool-effects.js";
-import { extractUiDiff } from "../workspace-write/diff-preview.js";
-import {
-  executeBuiltinTool,
-  type BuiltinToolExecutorDeps
-} from "./handlers/builtin-tool-executor.js";
+import { CheckpointManager } from "../../../checkpoints/checkpoint-manager.js";
+import { MAX_SNAPSHOT_BYTES } from "../../../checkpoints/checkpoint-preimage.js";
+import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
+import { initializeSymbolIndex, reindexSymbolFile } from "../../../symbols/symbol-index.js";
+import { webFetchPageFromContent } from "../../web/web-fetch-result.js";
+import { parseToolArgumentsStrict } from "../../../agent/dialect/tool-arg-normalize.js";
+import { extractWritePathsFromArgs } from "../../tool-effects.js";
+import { extractUiDiff } from "../../workspace-write/diff-preview.js";
+import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import { writeSucceeded } from "./tool-write-plane.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 // Keep rename on the deterministic tree-sitter path (no language server spawn).
-vi.mock("../../lsp/server-session.js", async () => {
-  const actual = await vi.importActual<typeof import("../../lsp/server-session.js")>(
-    "../../lsp/server-session.js"
+vi.mock("../../../lsp/server-session.js", async () => {
+  const actual = await vi.importActual<typeof import("../../../lsp/server-session.js")>(
+    "../../../lsp/server-session.js"
   );
   return { ...actual, getLspClientForFile: vi.fn(async () => null) };
 });

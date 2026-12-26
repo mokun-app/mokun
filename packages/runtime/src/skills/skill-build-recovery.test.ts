@@ -5,11 +5,13 @@ import {
   runsSkillScript,
   withoutUnattestedRecoveryBlock,
   evaluateSkillBuildRecoveryState,
-  interpretSkillBuildShellResult,
-  parseSkillRecoveryReport,
   SKILL_RECOVERY_MARKER,
   skillScriptKey
 } from "./skill-build-recovery.js";
+import {
+  interpretSkillBuildShellResult,
+  parseSkillRecoveryReport
+} from "../tools/shell/skill-recovery-report.js";
 
 // Shape of a real skill build log: free-form check sections first (whose
 // headings Mokun must NOT interpret), then the structured contract block.

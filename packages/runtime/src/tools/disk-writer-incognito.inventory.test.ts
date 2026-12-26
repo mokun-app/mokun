@@ -96,7 +96,8 @@ const NO_CHAT_CONTENT = [
   "skill-synthesis.ts",
   "../sandbox/cache-paths.ts",
   "../sandbox/sandbox-temp-paths.ts",
-  "../workspace/git-control-store.ts"
+  "../workspace/git-control-store.ts",
+  "../workspace/harness-owned-exclude.ts"
 ];
 
 const WRITER_CALLS = new Set([

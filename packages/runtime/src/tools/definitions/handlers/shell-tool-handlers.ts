@@ -5,15 +5,15 @@ import {
   overlapsDeferredExecution,
   resolveDeferredExecutionPaths
 } from "../../../sandbox/cache-paths.js";
-import { resolveContainedWorkingDirectory } from "../../shell/shell-working-directory.js";
+import { resolveContainedWorkingDirectory } from "./shell/shell-working-directory.js";
 import {
   appendOsSandboxHint,
-  appendSkillBuildRecoveryHint,
   interpretShellCommandResult,
   outputIsOsSandboxDenialOnly,
   reportsProgramExit,
   sandboxHintContextFor
 } from "../../shell/shell-result-interpretation.js";
+import { appendSkillBuildRecoveryHint } from "./shell/shell-recovery-hint.js";
 import {
   noteShellOutlivedWait,
   resolveShellStartupWaitMs

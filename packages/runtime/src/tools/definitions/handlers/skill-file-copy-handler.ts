@@ -19,15 +19,13 @@ import {
 } from "../../../chat/chat-deliverable-path-policy.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
 import { resolveRealPathInsideSkill } from "../../../skills/skill-package-links.js";
-import {
-  normalizeSkillRelativePath,
-  type SkillPathLookup
-} from "../../../skills/skill-path-resolve.js";
+import { normalizeSkillRelativePath } from "../../../skills/skill-path-resolve.js";
+import { type SkillPathLookup } from "../../../utils/skill-grant-roots.js";
 import { planFolderCopy, skillFolderFiles } from "../../../skills/skill-folder-copy-plan.js";
 import { skillPathFailureMessage } from "../../../skills/skill-path-suggest.js";
 import { isStarterSource, noteStarterCopy } from "../../../design/design-starter-copy-check.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
-import { CheckpointRefusedError } from "../tool-write-plane.js";
+import { CheckpointRefusedError } from "./tool-write-plane.js";
 import {
   canonicalizeFsPath,
   relativeInside,

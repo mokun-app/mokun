@@ -45,7 +45,7 @@ describe("user writes stay out of the agent's checkpoint run", () => {
     .map((abs) => path.relative(SRC_DIR, abs).split(path.sep).join("/"));
 
   it("finds the agent's own callers", () => {
-    expect(callers).toContain("tools/definitions/tool-write-plane.ts");
+    expect(callers).toContain("tools/definitions/handlers/tool-write-plane.ts");
   });
 
   it("records before a write only from the agent's planes", () => {

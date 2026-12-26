@@ -18,7 +18,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { listChatArtifactPreviews } from "../../../chat/chat-artifact-previews.js";
 import { chatDeliverableScope, chatSessionRoot } from "../../../chat/chat-session-layout.js";
 import { resetStarterCopiesForTests } from "../../../design/design-starter-copy-check.js";
-import type { SkillPathLookup } from "../../../skills/skill-path-resolve.js";
+import type { SkillPathLookup } from "../../../utils/skill-grant-roots.js";
 import { copySkillPackagePath } from "./skill-file-copy-handler.js";
 import { handleSkillLoaderTool } from "./skill-loader-tool-handlers.js";
 

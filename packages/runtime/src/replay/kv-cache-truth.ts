@@ -125,7 +125,7 @@ export const PROMPT_FAMILY_MARKERS: ReadonlyArray<{
   {
     family: "web-digest",
     marker: "extract the parts of a web page",
-    sourceFile: "packages/runtime/src/tools/web/web-digest.ts"
+    sourceFile: "packages/runtime/src/tools/definitions/handlers/web-digest.ts"
   },
   {
     family: "research-planner",

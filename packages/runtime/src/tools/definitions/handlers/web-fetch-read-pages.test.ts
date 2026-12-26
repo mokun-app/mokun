@@ -6,7 +6,7 @@ import {
   webFetchPageFromContent,
   type WebFetchPageResult
 } from "../../web/web-fetch-result.js";
-import { WEB_DIGEST_NOT_RELEVANT } from "../../web/web-digest.js";
+import { WEB_DIGEST_NOT_RELEVANT } from "./web-digest.js";
 import { handleWebFetch, readWebPages } from "./web-fetch-handler.js";
 
 function deps(

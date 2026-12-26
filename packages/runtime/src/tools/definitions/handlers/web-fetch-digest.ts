@@ -1,4 +1,4 @@
-import { WEB_DIGEST_NOT_RELEVANT } from "../../web/web-digest.js";
+import { WEB_DIGEST_NOT_RELEVANT } from "./web-digest.js";
 import {
   selectGoalPassages,
   semanticPassageScores,

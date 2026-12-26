@@ -1,4 +1,4 @@
-import { isHarnessOwnedPath } from "../policy/path-boundary-policy.js";
+import { isHarnessOwnedPath } from "../../workspace/harness-owned-paths.js";
 import { findEntryByPath } from "./project-map-store.js";
 import type { ProjectMap } from "./types.js";
 import { normalizeProjectPath } from "./path-roles.js";

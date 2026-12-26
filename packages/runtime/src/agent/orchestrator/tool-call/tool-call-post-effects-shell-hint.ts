@@ -11,7 +11,7 @@
  * submit; nothing is refused.
  */
 
-import { isUnsanctionedHarnessPath } from "../../policy/path-boundary-policy.js";
+import { isUnsanctionedHarnessPath } from "../../../workspace/harness-owned-paths.js";
 import { parseShellEffects } from "../../../tools/shell/shell-effects.js";
 import { splitShellCommandSegments } from "../../../sandbox/shell/shell-command-segments.js";
 import {

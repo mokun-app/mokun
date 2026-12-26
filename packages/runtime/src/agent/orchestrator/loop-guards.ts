@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { truncate } from "../../utils/text-utils.js";
-import { stripIntentField } from "../airlock/intent-field.js";
+import { stripIntentField } from "../../tools/intent-field.js";
 import {
   type TurnCycleFingerprint,
   type TurnCycleInput,

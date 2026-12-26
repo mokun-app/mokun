@@ -8,7 +8,12 @@ import { formatFindingsPreview, type RankableFinding } from "../../../tools/find
 import { parseJsonLenient } from "../../dialect/json-repair.js";
 import { phrase, textPhrase } from "../../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
-import { cappedPhrase, chromePhrase, joinPhrases, linesOf } from "./result-phrase.js";
+import {
+  cappedPhrase,
+  chromePhrase,
+  joinPhrases,
+  linesOf
+} from "../../../tools/tool-result/result-phrase.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 
 function formatBrowserVerifyResult(rawOutput: string): DisplayPhrase | null {

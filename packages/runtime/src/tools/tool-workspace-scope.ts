@@ -17,7 +17,7 @@ import path from "node:path";
 
 import { isPathInsideOrSame } from "@mokun/core";
 
-import type { WritePlaneCheckpointSink } from "./definitions/tool-write-plane.js";
+import type { WritePlaneCheckpointSink } from "./write-plane-checkpoint-sink.js";
 
 export interface ToolWorkspaceScope {
   /** Absolute root every workspace-relative path resolves against. */

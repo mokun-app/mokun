@@ -24,74 +24,43 @@ import path from "node:path";
 
 import type {
   CheckpointCoverage,
-  CheckpointedMutation,
-  RecordBeforeWriteOptions,
-  RevertTransactionResult
-} from "../../checkpoints/checkpoint-manager.js";
-import type { ShellObservedChange, ShellRecordResult } from "../../checkpoints/checkpoint-types.js";
-import type { CodeRepairSession } from "../../diagnostics/code-repair-session.js";
+  RecordBeforeWriteOptions
+} from "../../../checkpoints/checkpoint-manager.js";
+import type { CodeRepairSession } from "../../../diagnostics/code-repair-session.js";
 import {
   findCrossSessionWriteConflicts,
   formatCrossSessionWriteWarning,
   noteSessionFileWrite
-} from "../workspace-write/session-write-conflict.js";
-import { type ChatDeliverableScope } from "../../chat/chat-session-layout.js";
-import { prepareDesignPageAssets } from "../../design/design-system-page-assets.js";
-import { isToolResultFailure } from "../tool-result/tool-result-outcome.js";
-import { versionArtifactPreImage } from "../artifact/artifact-manifest.js";
-import { isHarnessOwnedPath } from "../../agent/policy/path-boundary-policy.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { resolveWorkspaceToolAbsPath } from "../../workspace/workspace-path-resolve.js";
+} from "../../workspace-write/session-write-conflict.js";
+import { type ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
+import { prepareDesignPageAssets } from "../../../design/design-system-page-assets.js";
+import { isToolResultFailure } from "../../tool-result/tool-result-outcome.js";
+import { versionArtifactPreImage } from "../../artifact/artifact-manifest.js";
+import { isHarnessOwnedPath } from "../../../workspace/harness-owned-paths.js";
+import { noteSuppressedError } from "../../../utils/unknown-error.js";
+import { resolveWorkspaceToolAbsPath } from "../../../workspace/workspace-path-resolve.js";
 import {
   extractWritePathsFromArgs,
   extractWrittenPathsFromResult,
   resolveToolCallEffects,
   toolCallMutatesOutsideCheckpoint,
   type ToolEffectSpec
-} from "../tool-effects.js";
-import { coerceFileContentArg } from "../../utils/tool-arg-utils.js";
-import { notifyWorkspaceAgentEdit } from "./workspace-tools.js";
+} from "../../tool-effects.js";
+import { coerceFileContentArg } from "../../../utils/tool-arg-utils.js";
+import { notifyWorkspaceAgentEdit } from "../workspace-tools.js";
 import {
   composeWriteResult,
   evaluateWrittenSubjects,
   isRegularFile,
   readTextOrNull
-} from "./tool-write-evaluation.js";
-import { resolveValidatedWriteTarget, writeTargetRoots } from "./write-target.js";
+} from "../tool-write-evaluation.js";
+import { resolveValidatedWriteTarget, writeTargetRoots } from "../write-target.js";
 import {
   inContextFileUnder,
   resolveWorkspaceGrants,
   type SandboxRootSource
-} from "../sandbox-roots.js";
-
-/** Checkpoint sink as the executor sees it (CheckpointManager or a test double). */
-export interface WritePlaneCheckpointSink {
-  recordBeforeWrite(
-    filePath: string,
-    options?: RecordBeforeWriteOptions
-  ): CheckpointCoverage | void;
-  /** Relocating delete (see CheckpointManager.removeSubject). */
-  removeSubject?(filePath: string, options?: RecordBeforeWriteOptions): CheckpointedMutation;
-  /** Recorded move (see CheckpointManager.moveSubject). */
-  moveSubject?(from: string, to: string, options?: RecordBeforeWriteOptions): CheckpointedMutation;
-  /** Prune entries of one call whose write never happened. */
-  settleCall?(callId: string): void;
-  recordAfterWrite?(filePath: string): void;
-  recordAfterWriteBatch?(filePaths: string[]): void;
-  currentRunId?(): string | undefined;
-  revertCurrentTransaction?(input: {
-    runId?: string;
-    paths?: string[];
-    lastTransaction?: boolean;
-    cause: string;
-  }): RevertTransactionResult;
-  /** Flags the run as shell-active so rewind can warn about partial restores. */
-  markShellActivity?(): void;
-  /** Records a settled shell command's ghost-snapshot changes (CheckpointManager). */
-  recordShellChanges?: (changes: readonly ShellObservedChange[]) => ShellRecordResult;
-  /** True when a tool write of this session left the path as it is now (shell attribution). */
-  isToolAuthored?(absPath: string): boolean;
-}
+} from "../../sandbox-roots.js";
+import type { WritePlaneCheckpointSink } from "../../write-plane-checkpoint-sink.js";
 
 /** Write grants (the chat working folder) are extra write roots, checkpointed like the workspace. */
 export interface WritePlaneDeps extends SandboxRootSource {
@@ -578,3 +547,5 @@ export class ToolWriteSession {
     else for (const p of paths) sink.recordAfterWrite?.(p);
   }
 }
+
+export type { WritePlaneCheckpointSink };

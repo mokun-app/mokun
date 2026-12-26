@@ -22,7 +22,7 @@ import {
 import { buildUserToolEnv } from "../../platform/user-tool-env.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { HOST_GIT_FETCH_ENV, hostGitFetchArgs } from "../../workspace/host-git.js";
-import { isPathInsideRoot } from "../skill-package-links.js";
+import { isPathInsideRoot } from "../../utils/path-inside-root.js";
 import { makeHostStagingDirSync } from "../../platform/host-staging.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 

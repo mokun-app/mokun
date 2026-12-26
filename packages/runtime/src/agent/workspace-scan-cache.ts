@@ -23,7 +23,7 @@ import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { gitDeadline } from "../platform/learned-exec.js";
 import type { WorkspaceOccupancy } from "./task-harness/task-harness-types.js";
-import { HARNESS_OWNED_DIRECTORIES } from "./policy/path-boundary-policy.js";
+import { HARNESS_OWNED_DIRECTORIES } from "../workspace/harness-owned-paths.js";
 import { hostGitLearned } from "../workspace/host-git.js";
 import { DEFAULT_SCAN_IGNORED_DIRS } from "../workspace/workspace-scan-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

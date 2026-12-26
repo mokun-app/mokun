@@ -331,7 +331,7 @@ const SOURCE_AUDIENCE_ALLOWLIST = new Set([
   // The In-context refusal exists only where `in-context-file` grants exist, and
   // only chat projects build them (`inContextFiles` from the chat project's
   // documents); a code workspace has none, so its model never reads the name.
-  "tools/definitions/tool-write-plane.ts -> save_project_document"
+  "tools/definitions/handlers/tool-write-plane.ts -> save_project_document"
 ]);
 
 /**

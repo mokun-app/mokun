@@ -12,7 +12,7 @@
 import { randomUUID } from "node:crypto";
 
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
-import { resolveMcpCapabilityCall } from "../tools/mcp-capability-call.js";
+import { resolveMcpCapabilityCall } from "./mcp-capability-call.js";
 import {
   runMcpScript,
   type McpScriptCall,

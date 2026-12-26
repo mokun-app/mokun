@@ -17,8 +17,8 @@
  */
 
 import type { McpConnectorCatalogEntry } from "../mcp/connector-catalog.js";
-import { normalizeWireArguments } from "../agent/airlock/wire-normalizer.js";
-import { validateToolArguments } from "../agent/airlock/schema-validator.js";
+import { normalizeWireArguments } from "./airlock/wire-normalizer.js";
+import { validateToolArguments } from "./airlock/schema-validator.js";
 import {
   connectorStatus,
   findCapabilityConnector,
@@ -27,7 +27,7 @@ import {
   mcpSchemaDigest,
   type McpCapabilityState,
   type ResolvedMcpTool
-} from "./mcp-capability-search.js";
+} from "../tools/mcp-capability-search.js";
 
 export type McpCapabilityCallVerdict =
   | {

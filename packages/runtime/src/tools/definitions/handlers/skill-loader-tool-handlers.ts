@@ -3,16 +3,16 @@ import path from "node:path";
 import {
   readActiveSkillFile,
   resolveActiveSkillForPath,
-  resolveActiveSkillPath,
-  type SkillPathLookup
+  resolveActiveSkillPath
 } from "../../../skills/skill-path-resolve.js";
+import { type SkillPathLookup } from "../../../utils/skill-grant-roots.js";
 import { skillPathFailureMessage } from "../../../skills/skill-path-suggest.js";
 import {
   mediumEntryOpen,
   type DesignMediumEntryDeps
 } from "../../../design/design-medium-entry.js";
 import type { ChatDeliverableScope } from "../../../chat/chat-session-layout.js";
-import type { HandlerWriteContext } from "../tool-write-plane.js";
+import type { HandlerWriteContext } from "./tool-write-plane.js";
 import { copySkillPackagePath } from "./skill-file-copy-handler.js";
 import {
   primaryWriteGrantPath,

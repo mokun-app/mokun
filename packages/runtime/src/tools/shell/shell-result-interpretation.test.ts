@@ -9,13 +9,13 @@ import { WITHHELD_LAUNCH_REFUSAL } from "../../sandbox/denial-signatures.js";
 import type { ShellContainment } from "../../sandbox/types.js";
 import {
   appendOsSandboxHint,
-  appendSkillBuildRecoveryHint,
   interpretShellCommandResult,
   isTestCommand,
   outputIsOsSandboxDenialOnly,
   reportsProgramExit,
   sandboxHintContextFor
 } from "./shell-result-interpretation.js";
+import { appendSkillBuildRecoveryHint } from "../definitions/handlers/shell/shell-recovery-hint.js";
 
 describe("OS sandbox shell result interpretation", () => {
   const deny =

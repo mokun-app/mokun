@@ -26,7 +26,7 @@ import {
   type WorkspaceGrant
 } from "../../sandbox-roots.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
-import { CheckpointRefusedError, type HandlerWriteContext } from "../tool-write-plane.js";
+import { CheckpointRefusedError, type HandlerWriteContext } from "./tool-write-plane.js";
 import { replaceProjectDocument } from "./project-document-replace.js";
 
 import { truncate } from "../../../utils/text-utils.js";

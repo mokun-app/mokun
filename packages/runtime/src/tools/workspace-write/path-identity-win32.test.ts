@@ -1,10 +1,8 @@
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
-import {
-  consentBearingTarget,
-  isHarnessOwnedPath
-} from "../../agent/policy/path-boundary-policy.js";
+import { consentBearingTarget } from "../../agent/policy/path-boundary-policy.js";
+import { isHarnessOwnedPath } from "../../workspace/harness-owned-paths.js";
 import {
   canonicalizeFsPath,
   foldWin32Aliases,

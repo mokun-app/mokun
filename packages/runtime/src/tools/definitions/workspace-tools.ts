@@ -1,6 +1,6 @@
 import { stat } from "node:fs/promises";
 import path from "node:path";
-import { ensureHarnessOwnedExclude } from "../../agent/policy/harness-owned-exclude.js";
+import { ensureHarnessOwnedExclude } from "../../workspace/harness-owned-exclude.js";
 import {
   describeGitWorkspaceLine,
   describeHarnessSandboxLine,

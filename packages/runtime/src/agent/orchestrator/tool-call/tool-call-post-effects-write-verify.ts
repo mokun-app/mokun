@@ -9,7 +9,7 @@
  */
 
 import { truncate } from "../../../utils/text-utils.js";
-import { isHarnessScratchPath } from "../../policy/path-boundary-policy.js";
+import { isHarnessScratchPath } from "../../../workspace/harness-owned-paths.js";
 import { presentChangedFiles, runHarnessAutoVerification } from "../../harness-auto-verify.js";
 import {
   nextMidTaskMilestone,

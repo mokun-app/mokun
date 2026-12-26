@@ -20,10 +20,8 @@ import {
 } from "../../../../../scripts/release/product-source-scan.mjs";
 import { findWorkspaceFiles } from "../../workspace/workspace-scan-utils.js";
 import { HARNESS_NOTICE_HEADS } from "../../utils/control-notice-heads.js";
-import {
-  SKILL_RECOVERY_MARKER,
-  parseSkillRecoveryReport
-} from "../../skills/skill-build-recovery.js";
+import { SKILL_RECOVERY_MARKER } from "../../skills/skill-build-recovery.js";
+import { parseSkillRecoveryReport } from "../../tools/shell/skill-recovery-report.js";
 import { neutralizeControlMarkers } from "../../utils/control-marker-neutralizer.js";
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
