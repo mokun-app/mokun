@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { bridgedMcpToolName, setLiveMcpServerIds } from "../../tools/mcp-tool-policy.js";
+import { bridgedMcpToolName, setLiveMcpServerIds } from "../../tools/mcp-tool-names.js";
 import { mcpLabelParts, mcpToolParts } from "./mcp-result-records.js";
 
 const owner = {};

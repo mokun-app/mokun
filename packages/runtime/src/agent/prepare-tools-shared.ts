@@ -1,7 +1,8 @@
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import type { RankableTool } from "../tools/tool-reranker.js";
 import type { ChatClientProfile, ChatToolCatalogGroup } from "../tools/chat-tool-profiles.js";
-import { parseMcpServerId, type McpServerCatalogEntry } from "../tools/mcp-tool-policy.js";
+import { type McpServerCatalogEntry } from "../tools/mcp-tool-policy.js";
+import { parseMcpServerId } from "../tools/mcp-tool-names.js";
 import type { ToolDescriptor } from "./sub-agent.js";
 
 export const CHAT_SURFACE_SENTINEL = "[MOKUN_CHAT_MODE]";

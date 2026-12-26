@@ -5,16 +5,13 @@
  * since the tool refresh needs the router's last query/mode too).
  */
 
-import {
-  groupToolsByMcpServer,
-  mcpActivationPoolFromTools,
-  parseMcpServerId
-} from "../../tools/mcp-tool-policy.js";
+import { groupToolsByMcpServer, mcpActivationPoolFromTools } from "../../tools/mcp-tool-policy.js";
+import { parseMcpServerId } from "../../tools/mcp-tool-names.js";
 import {
   connectorStatus,
   findCapabilityConnector,
   listCapabilityTools
-} from "../../tools/mcp-capability-search.js";
+} from "../../tools/mcp-capability-state.js";
 import {
   buildMcpCapabilityState,
   connectMcpConnectorForTask

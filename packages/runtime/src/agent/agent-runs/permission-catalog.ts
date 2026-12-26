@@ -9,12 +9,8 @@
 import { WEB_FETCH_RULE, WEB_SEARCH_RULE } from "../../permissions/permission-rules.js";
 import { serverDisplay } from "./grant-label.js";
 import { mcpToolLabel } from "../presentation/formatters/tool-labels-agent.js";
-import {
-  mcpNameSegment,
-  mcpToolHint,
-  parseMcpRawToolName,
-  type McpToolHint
-} from "../../tools/mcp-tool-policy.js";
+import { mcpToolHint, type McpToolHint } from "../../tools/mcp-tool-policy.js";
+import { mcpNameSegment, parseMcpRawToolName } from "../../tools/mcp-tool-names.js";
 
 /** What a builtin tool family may do to the world (Mokun's own effect registries, not a server's claim). */
 export type AgentToolAccess = "read" | "write" | "delete";

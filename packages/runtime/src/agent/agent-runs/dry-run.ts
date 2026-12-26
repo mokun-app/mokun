@@ -37,11 +37,8 @@ import {
 } from "../../tools/tool-effects-read-only.js";
 import { undeclaredPathArguments } from "../../tools/tool-effects-path-arguments.js";
 import { extractCallTargetPaths } from "../../tools/tool-effects-read-targets.js";
-import {
-  mcpNameSegment,
-  parseMcpRawToolName,
-  type McpToolHint
-} from "../../tools/mcp-tool-policy.js";
+import { type McpToolHint } from "../../tools/mcp-tool-policy.js";
+import { mcpNameSegment, parseMcpRawToolName } from "../../tools/mcp-tool-names.js";
 import { isRegistrableHost } from "../../utils/public-suffix.js";
 import { truncate } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

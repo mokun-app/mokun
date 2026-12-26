@@ -1,4 +1,4 @@
-import { parseMcpServerId } from "./mcp-tool-policy.js";
+import { parseMcpServerId } from "./mcp-tool-names.js";
 
 /**
  * MCP servers the model loaded mid-session (`enable_mcp_server`), held until

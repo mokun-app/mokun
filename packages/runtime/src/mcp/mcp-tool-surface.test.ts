@@ -8,7 +8,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { McpToolBridge } from "./mcp-tool-bridge.js";
 import type { HttpMcpClient } from "./mcp-client.js";
-import { setLiveMcpServerIds } from "../tools/mcp-tool-policy.js";
+import { setLiveMcpServerIds } from "../tools/mcp-tool-names.js";
 import {
   approvePendingToolSurface,
   createToolSurfaceTrust,

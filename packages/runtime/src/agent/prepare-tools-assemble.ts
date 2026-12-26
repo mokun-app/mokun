@@ -3,7 +3,8 @@ import {
   isToolAllowedForClientProfile,
   type ChatClientProfile
 } from "../tools/chat-tool-profiles.js";
-import { filterToolsForLazyMcpLoad, parseMcpServerId } from "../tools/mcp-tool-policy.js";
+import { filterToolsForLazyMcpLoad } from "../tools/mcp-tool-policy.js";
+import { parseMcpServerId } from "../tools/mcp-tool-names.js";
 import type { ToolDescriptor } from "./sub-agent.js";
 import {
   toControllerTool,

@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { StdioMcpClient } from "../mcp/mcp-client.js";
 import { McpToolBridge } from "../mcp/mcp-tool-bridge.js";
 import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
-import type { McpCapabilityTool } from "../tools/mcp-capability-search.js";
+import type { McpCapabilityTool } from "../tools/mcp-capability-state.js";
 import { runWithNestedToolCalls } from "../utils/tool-call-context.js";
 import type { McpCapabilityStateHost } from "./composer/mcp-capability-tools.js";
 import { runMcpScriptForTask } from "./controller/mcp-script-tool.js";

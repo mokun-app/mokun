@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { McpToolBridge } from "./mcp-tool-bridge.js";
 import type { HttpMcpClient } from "./mcp-client.js";
-import { parseMcpServerId, setLiveMcpServerIds } from "../tools/mcp-tool-policy.js";
+import { parseMcpServerId, setLiveMcpServerIds } from "../tools/mcp-tool-names.js";
 
 interface ListedTool {
   name: string;

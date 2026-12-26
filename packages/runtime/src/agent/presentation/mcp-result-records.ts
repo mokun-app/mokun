@@ -6,7 +6,7 @@
  */
 
 import { parseJsonLenient } from "../dialect/json-repair.js";
-import { parseMcpRawToolName, parseMcpServerId } from "../../tools/mcp-tool-policy.js";
+import { parseMcpRawToolName, parseMcpServerId } from "../../tools/mcp-tool-names.js";
 import { isRecord } from "../../utils/unknown-record.js";
 
 /** Longest unbroken token shown as a value; longer ones are ids, tokens or links. @provenance cap */

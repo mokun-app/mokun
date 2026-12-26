@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   attachMcpToolInventory,
-  bridgedMcpToolName,
   buildMcpServerCatalog,
   buildMcpToolInventory,
   filterMcpServersToPool,
@@ -13,12 +12,15 @@ import {
   mcpActivationPool,
   mcpActivationPoolFromTools,
   omitDisabledMcpTools,
+  resolveMcpServerRoute,
+  resolvePinnedMcpServerIds
+} from "./mcp-tool-policy.js";
+import {
+  bridgedMcpToolName,
   parseMcpRawToolName,
   parseMcpServerId,
-  resolveMcpServerRoute,
-  resolvePinnedMcpServerIds,
   setLiveMcpServerIds
-} from "./mcp-tool-policy.js";
+} from "./mcp-tool-names.js";
 
 describe("mcp-tool-policy", () => {
   it("parses bridged MCP server ids", () => {

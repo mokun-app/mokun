@@ -5,7 +5,7 @@ import {
   toolCallDeclaredReadOnly
 } from "../../tools/tool-effects-read-only.js";
 import { isReadOnlyShellCall } from "../../permissions/approval-mode.js";
-import { parseMcpServerId } from "../../tools/mcp-tool-policy.js";
+import { parseMcpServerId } from "../../tools/mcp-tool-names.js";
 import type { SubAgentType, ToolDescriptor } from "./types.js";
 
 /**

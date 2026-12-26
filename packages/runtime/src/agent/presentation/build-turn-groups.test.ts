@@ -1,4 +1,4 @@
-import { setLiveMcpServerIds } from "../../tools/mcp-tool-policy.js";
+import { setLiveMcpServerIds } from "../../tools/mcp-tool-names.js";
 import { describe, expect, it } from "vitest";
 import { buildTurnCollapsePhrases, turnCollapseFields } from "./build-turn-collapse-summary.js";
 import { buildTurnGroups } from "./build-turn-groups.js";

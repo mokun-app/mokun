@@ -18,7 +18,7 @@ import {
   EDIT_FAMILY_NAMES
 } from "../skills/skill-tool-vocabulary.js";
 import { isLocalNetworkHost, isPublicSuffix } from "../utils/public-suffix.js";
-import { mcpNameSegment } from "../tools/mcp-tool-policy.js";
+import { mcpNameSegment } from "../tools/mcp-tool-names.js";
 import { parseMcpRule, resolveRuleName, ruleTools } from "./permission-rule-names.js";
 import {
   browserEngineMismatch,

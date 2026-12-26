@@ -27,7 +27,7 @@ import {
   mcpSchemaDigest,
   type McpCapabilityState,
   type ResolvedMcpTool
-} from "../tools/mcp-capability-search.js";
+} from "../tools/mcp-capability-state.js";
 
 export type McpCapabilityCallVerdict =
   | {

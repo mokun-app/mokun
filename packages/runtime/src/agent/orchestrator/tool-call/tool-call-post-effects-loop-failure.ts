@@ -5,7 +5,7 @@
  */
 
 import { isMcpInfrastructureError } from "../../../mcp/mcp-server-health.js";
-import { parseMcpServerId } from "../../../tools/mcp-tool-policy.js";
+import { parseMcpServerId } from "../../../tools/mcp-tool-names.js";
 import { buildFailureRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 
 import { parseToolPath } from "../../turn/tool-call/tool-call-parsing.js";

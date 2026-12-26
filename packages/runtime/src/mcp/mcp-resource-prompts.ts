@@ -7,7 +7,7 @@ import {
   readResourceText,
   serverSupports
 } from "./mcp-resource-prompt.js";
-import { mcpNameSegment } from "../tools/mcp-tool-policy.js";
+import { mcpNameSegment } from "../tools/mcp-tool-names.js";
 import { capDescription, coercePromptArgs, parseToolArgs } from "./mcp-tool-bridge-helpers.js";
 import { sanitizeServerDeclaredText } from "../agent/provenance/hidden-text-sanitizer.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";

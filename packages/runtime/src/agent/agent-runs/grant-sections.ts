@@ -5,7 +5,8 @@
  * (`grant-classify.ts`) and the permission catalog — nothing is stored here.
  */
 
-import { mcpNameSegment, type McpToolHint } from "../../tools/mcp-tool-policy.js";
+import { type McpToolHint } from "../../tools/mcp-tool-policy.js";
+import { mcpNameSegment } from "../../tools/mcp-tool-names.js";
 import { mcpToolLabel } from "../presentation/formatters/tool-labels-agent.js";
 import { classifyGrant, type ClassifiedGrant } from "./grant-classify.js";
 import { serverDisplay } from "./grant-label.js";

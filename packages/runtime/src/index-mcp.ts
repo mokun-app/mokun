@@ -95,10 +95,10 @@ export {
 } from "./mcp/mcp-preflight.js";
 export {
   attachMcpToolInventory,
-  bridgedMcpToolName,
   buildMcpToolInventory,
   type McpToolInventoryEntry
 } from "./tools/mcp-tool-policy.js";
+export { bridgedMcpToolName } from "./tools/mcp-tool-names.js";
 export {
   linkedResultsOf,
   type ResearchSearchHit,

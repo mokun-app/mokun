@@ -12,7 +12,7 @@ import type {
   ProviderMessage,
   ProviderToolDefinition
 } from "../provider/openai-compatible-gateway.js";
-import { mcpToolServerId } from "../tools/mcp-tool-policy.js";
+import { mcpToolServerId } from "../tools/mcp-tool-names.js";
 import { countTokensMemo } from "../utils/tokenizer.js";
 import { skillBodiesIn } from "../skills/skill-history.js";
 import { serializeToolSpecs } from "../tools/wire-tool-specs.js";

@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { MCP_CONNECTOR_CATALOG } from "../mcp/connector-catalog.js";
+import { searchMcpCapabilities, tokenizeCapabilityText } from "./mcp-capability-search.js";
 import {
   findCapabilityTool,
   listCapabilityTools,
   mcpSchemaDigest,
-  searchMcpCapabilities,
-  tokenizeCapabilityText,
   type McpCapabilityState,
   type McpCapabilityTool
-} from "./mcp-capability-search.js";
+} from "./mcp-capability-state.js";
 import { MCP_NATIVE_ROUTE_MAX_TOOLS } from "./mcp-tool-policy.js";
 
 const run = async () => "ok";

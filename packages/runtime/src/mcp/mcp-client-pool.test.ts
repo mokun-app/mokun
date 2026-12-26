@@ -8,7 +8,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { McpClientPool } from "./mcp-client-pool.js";
 import { McpToolBridge } from "./mcp-tool-bridge.js";
 import { StdioMcpClient, type HttpMcpClient } from "./mcp-client.js";
-import { parseMcpServerId } from "../tools/mcp-tool-policy.js";
+import { parseMcpServerId } from "../tools/mcp-tool-names.js";
 
 /** A client double with the surface the pool and the bridge use. */
 function fakeClient(id: string) {

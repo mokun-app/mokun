@@ -18,7 +18,7 @@
 
 import { findLibreOffice } from "../tools/document/office-render.js";
 import { resolveEffectiveArtifactToolName } from "../tools/artifact/artifact-actions.js";
-import { parseMcpServerId } from "../tools/mcp-tool-policy.js";
+import { parseMcpServerId } from "../tools/mcp-tool-names.js";
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
 import {
   EXTERNAL_READ_ARGUMENTS,

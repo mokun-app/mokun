@@ -1,4 +1,4 @@
-import { parseMcpServerId } from "../../tools/mcp-tool-policy.js";
+import { parseMcpServerId } from "../../tools/mcp-tool-names.js";
 
 /**
  * Tools that stay in observe (or off) even when the run requests enforce.

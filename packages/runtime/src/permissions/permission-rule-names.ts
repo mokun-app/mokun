@@ -12,7 +12,7 @@ import {
   EDIT_FAMILY_NAMES
 } from "../skills/skill-tool-vocabulary.js";
 import { BUILTIN_TOOL_NAMES } from "../skills/skill-tool-capabilities.js";
-import { mcpNameSegment } from "../tools/mcp-tool-policy.js";
+import { mcpNameSegment } from "../tools/mcp-tool-names.js";
 import { TOOL_EFFECTS } from "../tools/tool-effects.js";
 import type {
   ParsedPermissionRule,

@@ -8,7 +8,7 @@ import {
   parsePermissionRule,
   type ParsedPermissionRule
 } from "../../permissions/permission-rules.js";
-import { parseMcpServerId } from "../../tools/mcp-tool-policy.js";
+import { parseMcpServerId } from "../../tools/mcp-tool-names.js";
 import { claudeToolFamily } from "../../skills/skill-tool-vocabulary.js";
 import { AGENT_GRANT_TEXT_DE } from "../../display-catalog/agent-grants-de.js";
 import { AGENT_GRANT_TEXT_EN } from "../../display-catalog/agent-grants-en.js";
