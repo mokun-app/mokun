@@ -1,6 +1,8 @@
 import type { Arg, Closure, Expr } from "./swift-expr.js";
 import { splitCallee } from "./tokens.js";
-import { wrap, type El } from "./view-dom.js";
+import type { El } from "./view-dom.js";
+import { byLabel, positional, word } from "./view-args.js";
+import { frame, padding } from "./view-box-modifiers.js";
 import { colorCss, lengthCss, note, numberOf, type Env } from "./view-context.js";
 
 /**
@@ -60,117 +62,6 @@ const FONT_DESIGNS: Readonly<Record<string, string>> = {
   rounded: "ui-rounded, system-ui, sans-serif",
   default: "system-ui, -apple-system, sans-serif"
 };
-
-const SIDES = {
-  top: "padding-block-start",
-  bottom: "padding-block-end",
-  leading: "padding-inline-start",
-  trailing: "padding-inline-end"
-} as const;
-type Side = keyof typeof SIDES;
-const ALL_SIDES: Side[] = ["top", "bottom", "leading", "trailing"];
-
-const word = (expr: Expr | undefined): string | undefined =>
-  expr?.k === "path" ? expr.parts[expr.parts.length - 1] : undefined;
-
-const byLabel = (args: readonly Arg[], label: string): Expr | undefined =>
-  args.find((arg) => arg.label === label)?.value;
-
-const positional = (args: readonly Arg[]): Expr[] =>
-  args.filter((arg) => !arg.label).map((arg) => arg.value);
-
-const EDGE_NAMES = new Set([
-  "horizontal",
-  "vertical",
-  "top",
-  "bottom",
-  "leading",
-  "trailing",
-  "all"
-]);
-
-/** `.horizontal`, `[.top, .bottom]`: an edge set rather than an amount. */
-const isEdgeSet = (expr: Expr): boolean =>
-  expr.k === "array" || (expr.k === "path" && expr.implicit && EDGE_NAMES.has(word(expr) ?? ""));
-
-/** The sides an edge set names (`.horizontal`, `[.top, .bottom]`, none = all). */
-function sidesOf(edges: Expr | undefined): Side[] {
-  const names = edges?.k === "array" ? edges.items.map(word) : [word(edges)];
-  const sides = new Set<Side>();
-  for (const name of names) {
-    if (name === "horizontal") sides.add("leading").add("trailing");
-    else if (name === "vertical") sides.add("top").add("bottom");
-    else if (name === "top" || name === "bottom" || name === "leading" || name === "trailing") {
-      sides.add(name);
-    } else if (name === "all" || name === undefined) ALL_SIDES.forEach((side) => sides.add(side));
-  }
-  return [...sides];
-}
-
-/** The padding each side gets from the arguments of `.padding(…)`; empty when no amount is stated. */
-function paddingSides(args: readonly Arg[], env: Env): Map<Side, string> {
-  const values = new Map<Side, string>();
-  const [first, second] = args.map((arg) => arg.value);
-  if (first?.k === "call" && word(first.fn) === "EdgeInsets") {
-    for (const side of ALL_SIDES) {
-      const value = byLabel(first.args, side);
-      const css = value ? lengthCss(value, env, "spacing") : null;
-      if (css) values.set(side, css);
-    }
-    return values;
-  }
-  const edged = first !== undefined && isEdgeSet(first);
-  const amount = edged ? second : first;
-  const css = amount ? lengthCss(amount, env, "spacing") : null;
-  if (css) for (const side of sidesOf(edged ? first : undefined)) values.set(side, css);
-  return values;
-}
-
-function padding(els: El[], args: readonly Arg[], env: Env): El[] {
-  const values = paddingSides(args, env);
-  if (values.size === 0) {
-    note(env, "padding without a value (the platform's default) is not reproduced");
-    return els;
-  }
-  return els.map((node) => {
-    const overlaps = [...values.keys()].some((side) => node.style.has(SIDES[side]));
-    const target = node.painted || overlaps ? wrap(node, {}) : node;
-    for (const [side, css] of values) target.style.set(SIDES[side], css);
-    target.style.set("box-sizing", "border-box");
-    return target;
-  });
-}
-
-function frame(els: El[], args: readonly Arg[], env: Env): El[] {
-  const sizes: Array<[string, string]> = [
-    ["width", "width"],
-    ["height", "height"],
-    ["minWidth", "min-width"],
-    ["minHeight", "min-height"],
-    ["maxWidth", "max-width"],
-    ["maxHeight", "max-height"]
-  ];
-  const style = new Map<string, string>();
-  for (const [label, property] of sizes) {
-    const value = byLabel(args, label);
-    if (!value) continue;
-    const flexible = word(value) === "infinity";
-    const css = flexible ? "100%" : lengthCss(value, env, "size");
-    if (css)
-      style.set(
-        flexible && property.startsWith("max") ? property.replace("max-", "") : property,
-        css
-      );
-  }
-  if (style.size === 0) return els;
-  return els.map((node) => {
-    const target = node.painted ? wrap(node, {}) : node;
-    for (const [property, css] of style) target.style.set(property, css);
-    target.style.set("box-sizing", "border-box");
-    if (style.has("width") && !node.painted) target.style.set("flex-shrink", "0");
-    return target;
-  });
-}
 
 /** The corner radius a shape expression states (`RoundedRectangle(cornerRadius:)`, `Circle()`, `Capsule()`). */
 function shapeRadius(shape: Expr, env: Env): string | null {
@@ -299,6 +190,33 @@ const TEXT_ALIGN: Readonly<Record<string, string>> = {
   trailing: "end"
 };
 
+function lineLimit(els: El[], lines: number | null): El[] {
+  if (lines === 1) {
+    for (const node of els) {
+      node.style.set("white-space", "nowrap");
+      node.style.set("overflow", "hidden");
+      node.style.set("text-overflow", "ellipsis");
+    }
+  } else if (lines !== null && lines > 1) {
+    setStyle(els, "display", "-webkit-box");
+    setStyle(els, "-webkit-line-clamp", String(lines));
+    setStyle(els, "-webkit-box-orient", "vertical");
+    setStyle(els, "overflow", "hidden");
+  }
+  return els;
+}
+
+/** A shape's `.stroke` / `.strokeBorder`: an inner ring, the inside left transparent. */
+function stroke(els: El[], args: readonly Arg[], env: Env): El[] {
+  const first = positional(args)[0];
+  const color = first ? colorCss(first, env, "border") : null;
+  const widthExpr = byLabel(args, "lineWidth");
+  const width = (widthExpr ? lengthCss(widthExpr, env, "border") : null) ?? "1px";
+  if (!color) return els;
+  paint(els, { "box-shadow": `inset 0 0 0 ${width} ${color}`, background: "transparent" });
+  return els;
+}
+
 /** `els` with the modifier `name(args) { closures }` applied. */
 export function applyModifier(
   els: El[],
@@ -334,22 +252,8 @@ export function applyModifier(
       return setStyle(els, "font-family", FONT_DESIGNS.monospaced!);
     case "multilineTextAlignment":
       return setStyle(els, "text-align", TEXT_ALIGN[word(first) ?? ""] ?? null);
-    case "lineLimit": {
-      const lines = first ? numberOf(first, env) : null;
-      if (lines === 1) {
-        for (const node of els) {
-          node.style.set("white-space", "nowrap");
-          node.style.set("overflow", "hidden");
-          node.style.set("text-overflow", "ellipsis");
-        }
-      } else if (lines !== null && lines > 1) {
-        setStyle(els, "display", "-webkit-box");
-        setStyle(els, "-webkit-line-clamp", String(lines));
-        setStyle(els, "-webkit-box-orient", "vertical");
-        setStyle(els, "overflow", "hidden");
-      }
-      return els;
-    }
+    case "lineLimit":
+      return lineLimit(els, first ? numberOf(first, env) : null);
     case "opacity": {
       const amount = first ? numberOf(first, env) : null;
       return setStyle(els, "opacity", amount === null ? null : String(amount));
@@ -384,14 +288,8 @@ export function applyModifier(
       return setStyle(els, "background", color);
     }
     case "stroke":
-    case "strokeBorder": {
-      const color = first ? colorCss(first, env, "border") : null;
-      const widthExpr = byLabel(args, "lineWidth");
-      const width = (widthExpr ? lengthCss(widthExpr, env, "border") : null) ?? "1px";
-      if (!color) return els;
-      paint(els, { "box-shadow": `inset 0 0 0 ${width} ${color}`, background: "transparent" });
-      return els;
-    }
+    case "strokeBorder":
+      return stroke(els, args, env);
     default:
       void closures;
       if (!NON_VISUAL.has(name) && !BEHAVIOR_PREFIX.test(name)) {

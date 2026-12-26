@@ -1,6 +1,7 @@
 import type { Arg, Closure, Expr } from "./swift-expr.js";
 import type { ViewDecl } from "./swift-read.js";
 import { splitCallee } from "./tokens.js";
+import { byLabel, word } from "./view-args.js";
 import { el, serialize, type El } from "./view-dom.js";
 import { applyModifier } from "./view-modifiers.js";
 import { lengthCss, note, textOf, type Bound, type Env, type ViewContext } from "./view-context.js";
@@ -20,12 +21,6 @@ import { lengthCss, note, textOf, type Bound, type Env, type ViewContext } from 
  * @provenance design
  */
 const MAX_INLINE_DEPTH = 3;
-
-const word = (expr: Expr | undefined): string | undefined =>
-  expr?.k === "path" ? expr.parts[expr.parts.length - 1] : undefined;
-
-const byLabel = (args: readonly Arg[], label: string): Expr | undefined =>
-  args.find((arg) => arg.label === label)?.value;
 
 const FLEX_ALIGN: Readonly<Record<string, string>> = {
   leading: "flex-start",
@@ -191,6 +186,70 @@ const CONTAINERS = new Set([
   "ViewThatFits"
 ]);
 
+function image(args: readonly Arg[], env: Env): El {
+  const system = byLabel(args, "systemName");
+  if (system) return symbol(textOf(system, env), env);
+  const [first] = args.filter((arg) => !arg.label).map((arg) => arg.value);
+  return el(
+    "div",
+    { "background-color": "currentColor", opacity: "0.15" },
+    [],
+    [
+      ["data-asset", first ? textOf(first, env) : ""],
+      ["role", "img"]
+    ]
+  );
+}
+
+/** A form control, labeled or filled with its first argument where it has one. */
+function control(name: string, first: Expr | undefined, env: Env): El {
+  switch (name) {
+    case "Toggle":
+      return el("label", { display: "inline-flex", "align-items": "center", gap: "0.5em" }, [
+        el("input", {}, [], [["type", "checkbox"]]),
+        first ? textOf(first, env) : ""
+      ]);
+    case "TextEditor":
+      return el("textarea", { font: "inherit" });
+    case "Slider":
+      return el("input", {}, [], [["type", "range"]]);
+    default:
+      return el(
+        "input",
+        { font: "inherit" },
+        [],
+        [
+          ["type", name === "SecureField" ? "password" : "text"],
+          ["placeholder", first ? textOf(first, env) : ""]
+        ]
+      );
+  }
+}
+
+function shape(name: string, args: readonly Arg[], env: Env): El {
+  const radius: Record<string, string> = {
+    Rectangle: "0",
+    Circle: "50%",
+    Ellipse: "50%",
+    Capsule: "9999px"
+  };
+  const corner = byLabel(args, "cornerRadius");
+  const css =
+    name === "RoundedRectangle" && corner
+      ? lengthCss(corner, env, "corner radius")
+      : (radius[name] ?? null);
+  return el("div", { background: "currentColor", ...(css ? { "border-radius": css } : {}) });
+}
+
+/** One pass of a `ForEach`, its parameters bound to their own names. */
+function oneEntry(closure: Closure | undefined, env: Env): El[] {
+  if (!closure) return [];
+  const scope = new Map(env.scope);
+  for (const param of closure.params)
+    scope.set(param, { expr: { k: "path", parts: [param], implicit: false }, env });
+  return statements(closure.body, { ...env, scope });
+}
+
 /** A view written as `Name(args) { closures }`. */
 function construct(
   name: string,
@@ -223,50 +282,18 @@ function construct(
       ];
     case "Text":
       return [el("span", {}, first ? [textOf(first, env)] : [])];
-    case "Image": {
-      const system = byLabel(args, "systemName");
-      return [
-        system
-          ? symbol(textOf(system, env), env)
-          : el(
-              "div",
-              { "background-color": "currentColor", opacity: "0.15" },
-              [],
-              [
-                ["data-asset", first ? textOf(first, env) : ""],
-                ["role", "img"]
-              ]
-            )
-      ];
-    }
+    case "Image":
+      return [image(args, env)];
     case "Label":
       return [label(args, closures, env)];
     case "Button":
       return [button(args, closures, env)];
     case "Toggle":
-      return [
-        el("label", { display: "inline-flex", "align-items": "center", gap: "0.5em" }, [
-          el("input", {}, [], [["type", "checkbox"]]),
-          first ? textOf(first, env) : ""
-        ])
-      ];
     case "TextField":
     case "SecureField":
-      return [
-        el(
-          "input",
-          { font: "inherit" },
-          [],
-          [
-            ["type", name === "SecureField" ? "password" : "text"],
-            ["placeholder", first ? textOf(first, env) : ""]
-          ]
-        )
-      ];
     case "TextEditor":
-      return [el("textarea", { font: "inherit" })];
     case "Slider":
-      return [el("input", {}, [], [["type", "range"]])];
+      return [control(name, first, env)];
     case "ProgressView":
       return [el("progress", {})];
     case "Divider":
@@ -285,30 +312,12 @@ function construct(
     case "RoundedRectangle":
     case "Circle":
     case "Capsule":
-    case "Ellipse": {
-      const radius: Record<string, string> = {
-        Rectangle: "0",
-        Circle: "50%",
-        Ellipse: "50%",
-        Capsule: "9999px"
-      };
-      const corner = byLabel(args, "cornerRadius");
-      const css =
-        name === "RoundedRectangle" && corner
-          ? lengthCss(corner, env, "corner radius")
-          : (radius[name] ?? null);
-      return [el("div", { background: "currentColor", ...(css ? { "border-radius": css } : {}) })];
-    }
+    case "Ellipse":
+      return [shape(name, args, env)];
     case "EmptyView":
       return [];
-    case "ForEach": {
-      const closure = closures[0];
-      if (!closure) return [];
-      const scope = new Map(env.scope);
-      for (const param of closure.params)
-        scope.set(param, { expr: { k: "path", parts: [param], implicit: false }, env });
-      return statements(closure.body, { ...env, scope });
-    }
+    case "ForEach":
+      return oneEntry(closures[0], env);
     default: {
       const target = env.ctx.views.get(name);
       if (target) return inline(target, args, closures, env);
