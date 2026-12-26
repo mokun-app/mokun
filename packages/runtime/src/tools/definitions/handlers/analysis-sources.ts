@@ -37,12 +37,12 @@ export interface AnalysisSources {
   headerRow: ReturnType<typeof parseHeaderRow>;
 }
 
-export function resolveAnalysisSources(
+/** The files a call names, and the chat's attached documents that stand in when it names none. */
+function fileArguments(
   args: Record<string, unknown>,
   deps: AnalysisToolDeps,
-  grantCtx: GrantPathContext,
   program: ReturnType<typeof readProgramArguments>
-): AnalysisSources | { error: string } {
+) {
   const explicitFileArg = program.fileAsScript ? undefined : pickStringArg(args, ["file", "path"]);
   const explicitFileArgs = [
     ...new Set(asStringArray(args.files ?? args.paths, RUN_ANALYSIS_MAX_FILES + 1))
@@ -57,24 +57,19 @@ export function resolveAnalysisSources(
       )
     )
   ];
-  if (
-    explicitFileArgs.length > RUN_ANALYSIS_MAX_FILES ||
-    attachmentFileArgs.length > RUN_ANALYSIS_MAX_FILES
-  ) {
-    return {
-      error: `run_analysis accepts at most ${RUN_ANALYSIS_MAX_FILES} distinct files per call. Split the request into bounded batches.`
-    };
-  }
-  const requestedFileArgs =
-    explicitFileArgs.length > 0
-      ? explicitFileArgs
-      : explicitFileArg
-        ? [explicitFileArg]
-        : attachmentFileArgs;
-  const headerRow = parseHeaderRow(args.header_row ?? args.headerRow);
+  return { explicitFileArg, explicitFileArgs, attachmentFileArgs };
+}
+
+/** `inputs`: many refs loaded together into one sandbox; null when the call has none. */
+function loadInputs(
+  rawInputs: unknown,
+  explicitFileArgs: readonly string[],
+  explicitFileArg: string | undefined,
+  grantCtx: GrantPathContext
+): { analysisInputs: AnalysisInput[] | null } | { error: string } {
   // One sandbox, many inputs: refs load together as dfs[name].
   // A single file argument with an anchor (`Budget.xlsx#Plan`) is one input.
-  const requestedInputs = parseRequestedInputs(args.inputs);
+  const requestedInputs = parseRequestedInputs(rawInputs);
   if (
     requestedInputs.length === 0 &&
     explicitFileArgs.length === 0 &&
@@ -83,31 +78,46 @@ export function resolveAnalysisSources(
   ) {
     requestedInputs.push({ ref: explicitFileArg });
   }
-  let analysisInputs: AnalysisInput[] | null = null;
-  if (requestedInputs.length > 0) {
-    if (explicitFileArgs.length > 0) {
-      return {
-        error:
-          "run_analysis: pass either inputs (one sandbox with dfs) or files (one sandbox per file), not both."
-      };
-    }
-    if (requestedInputs.length > MAX_ANALYSIS_INPUT_FILES) {
-      return {
-        error: `run_analysis accepts at most ${MAX_ANALYSIS_INPUT_FILES} inputs per call — pass a folder ref ("dir/") or split the run.`
-      };
-    }
-    const resolved = resolveAnalysisInputs(requestedInputs, grantCtx);
-    if (!resolved.ok) return { error: resolved.error };
-    analysisInputs = resolved.inputs;
+  if (requestedInputs.length === 0) return { analysisInputs: null };
+  if (explicitFileArgs.length > 0) {
+    return {
+      error:
+        "run_analysis: pass either inputs (one sandbox with dfs) or files (one sandbox per file), not both."
+    };
   }
+  if (requestedInputs.length > MAX_ANALYSIS_INPUT_FILES) {
+    return {
+      error: `run_analysis accepts at most ${MAX_ANALYSIS_INPUT_FILES} inputs per call — pass a folder ref ("dir/") or split the run.`
+    };
+  }
+  const resolved = resolveAnalysisInputs(requestedInputs, grantCtx);
+  if (!resolved.ok) return { error: resolved.error };
+  return { analysisInputs: resolved.inputs };
+}
+
+/** The granted absolute paths of the requested files, one run each. */
+function resolveFilePaths(
+  requestedFileArgs: readonly string[],
+  call: {
+    explicitFileArg: string | undefined;
+    attachmentFileArgs: readonly string[];
+    usedAttachmentFallback: boolean;
+  },
+  grantCtx: GrantPathContext
+):
+  | {
+      filePaths: string[];
+      fileLabels: Map<string, string>;
+      recoveredFromMissingExplicitPath: boolean;
+    }
+  | { error: string } {
+  const { explicitFileArg, attachmentFileArgs, usedAttachmentFallback } = call;
   const attachmentFileArg = attachmentFileArgs.at(-1);
-  const usedAttachmentFallback =
-    explicitFileArgs.length === 0 && !explicitFileArg && requestedFileArgs.length > 0;
   let recoveredFromMissingExplicitPath = false;
   const filePaths: string[] = [];
   // Refs in results are built from the path as the model named it.
   const fileLabels = new Map<string, string>();
-  for (const requestedFileArg of analysisInputs ? [] : requestedFileArgs) {
+  for (const requestedFileArg of requestedFileArgs) {
     let abs: string;
     try {
       abs = resolveGrantedReadPath(requestedFileArg, grantCtx);
@@ -139,6 +149,47 @@ export function resolveAnalysisSources(
     if (!recoveredFromMissingExplicitPath && !usedAttachmentFallback)
       fileLabels.set(abs, requestedFileArg);
   }
+  return { filePaths, fileLabels, recoveredFromMissingExplicitPath };
+}
+
+export function resolveAnalysisSources(
+  args: Record<string, unknown>,
+  deps: AnalysisToolDeps,
+  grantCtx: GrantPathContext,
+  program: ReturnType<typeof readProgramArguments>
+): AnalysisSources | { error: string } {
+  const { explicitFileArg, explicitFileArgs, attachmentFileArgs } = fileArguments(
+    args,
+    deps,
+    program
+  );
+  if (
+    explicitFileArgs.length > RUN_ANALYSIS_MAX_FILES ||
+    attachmentFileArgs.length > RUN_ANALYSIS_MAX_FILES
+  ) {
+    return {
+      error: `run_analysis accepts at most ${RUN_ANALYSIS_MAX_FILES} distinct files per call. Split the request into bounded batches.`
+    };
+  }
+  const requestedFileArgs =
+    explicitFileArgs.length > 0
+      ? explicitFileArgs
+      : explicitFileArg
+        ? [explicitFileArg]
+        : attachmentFileArgs;
+  const headerRow = parseHeaderRow(args.header_row ?? args.headerRow);
+  const loaded = loadInputs(args.inputs, explicitFileArgs, explicitFileArg, grantCtx);
+  if ("error" in loaded) return { error: loaded.error };
+  const { analysisInputs } = loaded;
+  const usedAttachmentFallback =
+    explicitFileArgs.length === 0 && !explicitFileArg && requestedFileArgs.length > 0;
+  const resolved = resolveFilePaths(
+    analysisInputs ? [] : requestedFileArgs,
+    { explicitFileArg, attachmentFileArgs, usedAttachmentFallback },
+    grantCtx
+  );
+  if ("error" in resolved) return { error: resolved.error };
+  const { filePaths, fileLabels, recoveredFromMissingExplicitPath } = resolved;
   const labelOf = (abs: string) => fileLabels.get(abs) ?? displayGrantedPath(abs, grantCtx);
 
   return {
