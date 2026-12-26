@@ -387,6 +387,46 @@ describe("loop turn state ownership", () => {
     ).toEqual([]);
   });
 
+  /**
+   * Members of each group of the host surface (`phases/types.ts`). The numbers
+   * only shrink: a phase that needs something new takes it as a parameter or
+   * from the state unit that owns it, and a member that left lowers its row.
+   */
+  const HOST_SURFACE_BASELINE: Record<string, number> = {
+    OrchestratorServices: 18,
+    OrchestratorRunState: 11,
+    OrchestratorSettings: 15,
+    OrchestratorCallbacks: 22,
+    OrchestratorControl: 23
+  };
+
+  it("keeps each group of the orchestrator host surface at its baseline size", () => {
+    const types = sourceOf(
+      readFileSync(path.join(REPO_ROOT, ORCHESTRATOR_DIR, "phases", "types.ts"), "utf8")
+    );
+    const sizes: Record<string, number> = {};
+    let hostGroups: string[] = [];
+    for (const statement of types.statements) {
+      if (!ts.isInterfaceDeclaration(statement)) continue;
+      if (statement.name.text in HOST_SURFACE_BASELINE) {
+        sizes[statement.name.text] = statement.members.length;
+      }
+      if (statement.name.text === "OrchestratorHost") {
+        expect(statement.members, "OrchestratorHost declares no member of its own").toHaveLength(0);
+        hostGroups = (statement.heritageClauses ?? [])
+          .flatMap((clause) => clause.types.map((type) => type.expression.getText(types)))
+          .sort();
+      }
+    }
+    expect(hostGroups, "a new group is a new row here, with its size").toEqual(
+      Object.keys(HOST_SURFACE_BASELINE).sort()
+    );
+    expect(
+      sizes,
+      "The host surface only shrinks: pass what one phase needs as a parameter or keep it in its state unit; when a member leaves, lower the row."
+    ).toEqual(HOST_SURFACE_BASELINE);
+  });
+
   it("recognizes an assignable property and skips readonly and private ones", () => {
     const sample = sourceOf(
       "class Sample { open = 0; readonly fixed = 1; private hidden = 2; private readonly both = 3; method() {} }"
