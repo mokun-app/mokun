@@ -269,6 +269,25 @@ function refusedByCoverage(
     : null;
 }
 
+/** Copies a file or folder beside itself, or to the path asked for. */
+async function duplicateEntry(
+  root: string,
+  change: UserChangeRecorder,
+  subject: Exclude<ReturnType<typeof resolveSubject>, { error: string }>,
+  newRelativePath: string | undefined
+): Promise<{ path: string } | { error: string }> {
+  if (!pathExists(subject.abs)) return { error: `Not found: ${subject.rel}` };
+  const requested = newRelativePath?.trim()
+    ? newRelativePath
+    : duplicateTargetPath(subject.rel, (candidate) => pathExists(path.join(root, candidate)));
+  const target = resolveSubject(root, requested, "newPath");
+  if ("error" in target) return { error: target.error };
+  if (pathExists(target.abs)) return { error: `Already exists: ${target.rel}` };
+  change.record(path.join(root, target.rel));
+  await cp(subject.abs, target.abs, { recursive: true, errorOnExist: true, force: false });
+  return { path: target.rel };
+}
+
 export async function applyWorkspaceFileOperationForUser(
   options: WorkspaceFileOperationOptions
 ): Promise<WorkspaceFileOperationResult> {
@@ -322,17 +341,8 @@ export async function applyWorkspaceFileOperationForUser(
       }
 
       case "duplicate": {
-        if (!pathExists(subject.abs)) return { success: false, error: `Not found: ${subject.rel}` };
-        const requested = options.newRelativePath?.trim()
-          ? options.newRelativePath
-          : duplicateTargetPath(subject.rel, (candidate) => pathExists(path.join(root, candidate)));
-        const target = resolveSubject(root, requested, "newPath");
-        if ("error" in target) return { success: false, error: target.error };
-        if (pathExists(target.abs))
-          return { success: false, error: `Already exists: ${target.rel}` };
-        change.record(at(target.rel));
-        await cp(subject.abs, target.abs, { recursive: true, errorOnExist: true, force: false });
-        return done(target.rel);
+        const copy = await duplicateEntry(root, change, subject, options.newRelativePath);
+        return "error" in copy ? { success: false, error: copy.error } : done(copy.path);
       }
 
       case "delete": {

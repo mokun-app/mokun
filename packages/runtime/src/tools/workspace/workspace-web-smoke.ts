@@ -72,6 +72,48 @@ async function collectLinkedScripts(workspaceRoot: string, entryRels: string[]):
   return ordered;
 }
 
+/** Serves the page once and fetches it: the check, and the port it was served on. */
+async function runHttpSmoke(
+  entry: { htmlPath: string; serveDir: string },
+  scriptCount: number,
+  timeoutMs: number
+): Promise<{ port: number | null; check: { check: string; success: boolean; output: string } }> {
+  const { htmlPath, serveDir } = entry;
+  let server: StaticServer | null = null;
+  let startError = "";
+  try {
+    server = await startStaticServer(serveDir);
+  } catch (error) {
+    startError = unknownErrorMessage(error);
+  }
+  if (!server) {
+    return {
+      port: null,
+      check: {
+        check: "http-smoke",
+        success: false,
+        output: `Failed to start the ephemeral static server (${startError}) — rerun this smoke check instead of manual server loops.`
+      }
+    };
+  }
+  const { port } = server;
+  try {
+    const url = buildStaticPageUrl(server.port, htmlPath);
+    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    const body = await res.text();
+    // A page without scripts is a valid deliverable; script health is node-syntax's job.
+    const httpDetail = `GET ${url} → ${res.status}, ${body.length} bytes, ${scriptCount} script ref(s)`;
+    return { port, check: { check: "http-smoke", success: res.ok, output: httpDetail } };
+  } catch (error) {
+    return {
+      port,
+      check: { check: "http-smoke", success: false, output: unknownErrorMessage(error) }
+    };
+  } finally {
+    await server.close();
+  }
+}
+
 /**
  * One-shot static HTML smoke: integration check, node --check on scripts,
  * ephemeral local server, HTTP fetch. Avoids agent loops killing/restarting servers.
@@ -127,45 +169,8 @@ export async function workspaceWebSmoke(options: WorkspaceWebSmokeOptions): Prom
     output: truncate(syntax.output, 1_200, "")
   });
 
-  let server: StaticServer | null = null;
-  let startError = "";
-  try {
-    server = await startStaticServer(entry.serveDir);
-  } catch (error) {
-    startError = unknownErrorMessage(error);
-  }
-  let httpOk = false;
-  let httpDetail = "";
-
-  if (!server) {
-    checks.push({
-      check: "http-smoke",
-      success: false,
-      output: `Failed to start the ephemeral static server (${startError}) — rerun this smoke check instead of manual server loops.`
-    });
-  } else {
-    try {
-      const url = buildStaticPageUrl(server.port, entry.htmlPath);
-      const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
-      const body = await res.text();
-      // A page without scripts is a valid deliverable; script health is node-syntax's job.
-      httpOk = res.ok;
-      httpDetail = `GET ${url} → ${res.status}, ${body.length} bytes, ${scriptPaths.length} script ref(s)`;
-      checks.push({
-        check: "http-smoke",
-        success: httpOk,
-        output: httpDetail
-      });
-    } catch (error) {
-      checks.push({
-        check: "http-smoke",
-        success: false,
-        output: unknownErrorMessage(error)
-      });
-    } finally {
-      await server.close();
-    }
-  }
+  const http = await runHttpSmoke(entry, scriptPaths.length, timeoutMs);
+  checks.push(http.check);
 
   const failures = checks.filter((c) => !c.success);
   const success = failures.length === 0;
@@ -177,7 +182,7 @@ export async function workspaceWebSmoke(options: WorkspaceWebSmokeOptions): Prom
       : `Web smoke failed: ${failures.map((f) => f.check).join(", ")}.`,
     html_path: page.displayPath ?? entry.htmlPath,
     script_count: scriptPaths.length,
-    port: server?.port ?? null,
+    port: http.port,
     ephemeral_server: true,
     url_reusable: false,
     warning:

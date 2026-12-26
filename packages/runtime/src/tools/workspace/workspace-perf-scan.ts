@@ -35,12 +35,9 @@ export interface PerfFinding {
   hint?: string;
 }
 
-function scanAnimationPerfRules(rel: string, content: string): PerfFinding[] {
-  if (!looksLikeInteractiveWebSource(content)) return [];
-
+/** The per-line rules: calls that are too expensive for a frame loop. */
+function scanHotLineRules(rel: string, lines: string[]): PerfFinding[] {
   const findings: PerfFinding[] = [];
-  const lines = content.split(/\r?\n/);
-
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
 
@@ -66,6 +63,13 @@ function scanAnimationPerfRules(rel: string, content: string): PerfFinding[] {
       });
     }
   }
+  return findings;
+}
+
+function scanAnimationPerfRules(rel: string, content: string): PerfFinding[] {
+  if (!looksLikeInteractiveWebSource(content)) return [];
+
+  const findings: PerfFinding[] = scanHotLineRules(rel, content.split(/\r?\n/));
 
   if (/particleCount\s*[:=]\s*[3-9]\d{3,}/.test(content)) {
     findings.push({

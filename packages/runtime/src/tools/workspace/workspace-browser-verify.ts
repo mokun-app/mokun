@@ -110,29 +110,35 @@ export function reportServedFiles(
   );
 }
 
-/**
- * One-shot headless browser verification using builtin Playwright (not Playwright MCP).
- * Returns structured JSON — console errors, evaluate assertions, click results.
- */
-export async function workspaceBrowserVerify(
-  options: WorkspaceBrowserVerifyOptions
-): Promise<string> {
+/** The page asked for (a granted one is served from its grant folder) and the URL to drive. */
+async function resolveVerifyPage(options: WorkspaceBrowserVerifyOptions) {
   const page = resolveStaticPageRoot(options.workspaceRoot, options.htmlPath, options.grantRoots);
   const target = await resolveTargetUrl(page.root, {
     ...options,
     ...(page.htmlPath ? { htmlPath: page.htmlPath } : {})
   });
   if (target.ok && page.displayPath) target.htmlPath = page.displayPath;
-  if (!target.ok) {
-    return JSON.stringify({
-      success: false,
-      summary: target.summary,
-      tip: "workspace_browser_verify takes the url of a running server, or html_path for static HTML."
-    });
-  }
+  return { page, target };
+}
 
-  const ephemeral = target.ephemeralServer !== null;
-  const compareTo = options.compareTo?.trim() || undefined;
+/** Without a working browser, a static page still gets the smoke check. */
+async function smokeFallbackFor(options: WorkspaceBrowserVerifyOptions) {
+  return options.htmlPath
+    ? await runStaticSmokeFallback({
+        workspaceRoot: options.workspaceRoot,
+        htmlPath: options.htmlPath,
+        ...(options.grantRoots ? { grantRoots: options.grantRoots } : {})
+      })
+    : undefined;
+}
+
+/** The profile and the interaction plan of one call, with what a recipe added to it. */
+async function planBrowserVerify(
+  options: WorkspaceBrowserVerifyOptions,
+  page: ReturnType<typeof resolveStaticPageRoot>,
+  ephemeral: boolean,
+  compareTo: string | undefined
+) {
   // A comparison is two pictures and a measurement; a recipe's clicks would change the page it measures.
   const lookOnly = compareTo
     ? { screenshot: true, autoBehavioralRecipe: options.autoBehavioralRecipe === true }
@@ -163,6 +169,61 @@ export async function workspaceBrowserVerify(
     profile.autoBehavioralRecipe && ephemeral
       ? await mergeAutoRecipe(page.root, page.htmlPath, requested)
       : { plan: requested, ...noMerge };
+  return { profile, plan, merge };
+}
+
+/** The comparison as the report carries it, with both screenshots when there are two. */
+function compareField(
+  compared: Awaited<ReturnType<typeof compareWithPage>>,
+  absoluteShot: string | undefined,
+  relativeToRoot: (file: string) => string
+) {
+  const compareShot = compared.screenshotAbs;
+  return {
+    ...compared.report,
+    ...(compareShot && absoluteShot
+      ? { screenshot_paths: [relativeToRoot(absoluteShot), relativeToRoot(compareShot)] }
+      : {})
+  };
+}
+
+/** The report with the screenshots marked for the model to see. */
+function withVerifyPictures(
+  json: string,
+  options: WorkspaceBrowserVerifyOptions,
+  pictures: string[],
+  compared: boolean
+) {
+  return appendBrowserVerifyVisionMarker(
+    json,
+    pictures,
+    {
+      ...(options.sessionId ? { sessionId: options.sessionId } : {}),
+      ...(options.attachImageFromPath ? { attachImageFromPath: options.attachImageFromPath } : {})
+    },
+    compared ? COMPARE_WORDING : undefined
+  );
+}
+
+/**
+ * One-shot headless browser verification using builtin Playwright (not Playwright MCP).
+ * Returns structured JSON — console errors, evaluate assertions, click results.
+ */
+export async function workspaceBrowserVerify(
+  options: WorkspaceBrowserVerifyOptions
+): Promise<string> {
+  const { page, target } = await resolveVerifyPage(options);
+  if (!target.ok) {
+    return JSON.stringify({
+      success: false,
+      summary: target.summary,
+      tip: "workspace_browser_verify takes the url of a running server, or html_path for static HTML."
+    });
+  }
+
+  const ephemeral = target.ephemeralServer !== null;
+  const compareTo = options.compareTo?.trim() || undefined;
+  const { profile, plan, merge } = await planBrowserVerify(options, page, ephemeral, compareTo);
   const screenshots = await planScreenshotPaths(options.workspaceRoot, profile);
 
   try {
@@ -179,14 +240,7 @@ export async function workspaceBrowserVerify(
     // Convergence thaws the failure brake: without this a pass never reset
     // the FIXATION / LOOP CAP maps and the next failure re-fixated instantly.
     if (result.success && !infraUnavailable) clearVerifyFailures(verifyKey);
-    const staticFallback =
-      infraUnavailable && options.htmlPath
-        ? await runStaticSmokeFallback({
-            workspaceRoot: options.workspaceRoot,
-            htmlPath: options.htmlPath,
-            ...(options.grantRoots ? { grantRoots: options.grantRoots } : {})
-          })
-        : undefined;
+    const staticFallback = infraUnavailable ? await smokeFallbackFor(options) : undefined;
 
     const failure = assessVerifyFailure(result, verifyKey, infraUnavailable);
     const compared = compareTo
@@ -219,16 +273,7 @@ export async function workspaceBrowserVerify(
       ...(options.device ? { device: options.device } : {}),
       ...(options.colorScheme ? { color_scheme: options.colorScheme } : {}),
       ...(options.camera ? { camera: options.camera.shows } : {}),
-      ...(compared
-        ? {
-            compare: {
-              ...compared.report,
-              ...(compareShot && absoluteShot
-                ? { screenshot_paths: [relativeToRoot(absoluteShot), relativeToRoot(compareShot)] }
-                : {})
-            }
-          }
-        : {})
+      ...(compared ? { compare: compareField(compared, absoluteShot, relativeToRoot) } : {})
     });
 
     if (absoluteShot && options.visionAvailable !== false) {
@@ -236,17 +281,7 @@ export async function workspaceBrowserVerify(
         ...(absoluteSheets ?? [absoluteShot]),
         ...(compareShot ? [compareShot] : [])
       ];
-      return appendBrowserVerifyVisionMarker(
-        json,
-        pictures,
-        {
-          ...(options.sessionId ? { sessionId: options.sessionId } : {}),
-          ...(options.attachImageFromPath
-            ? { attachImageFromPath: options.attachImageFromPath }
-            : {})
-        },
-        compareShot ? COMPARE_WORDING : undefined
-      );
+      return withVerifyPictures(json, options, pictures, Boolean(compareShot));
     }
     return json;
   } finally {

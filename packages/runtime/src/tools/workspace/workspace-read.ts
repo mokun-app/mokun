@@ -9,7 +9,8 @@ import {
   readIndentationWindow,
   readNotice,
   readSliceWindow,
-  stoppedAtLimit
+  stoppedAtLimit,
+  type ReadWindow
 } from "../workspace-read/windows.js";
 import { validateSandbox } from "../../workspace/guards.js";
 import { hashLinesStateful } from "../../workspace/anchor-state-manager.js";
@@ -65,6 +66,38 @@ function messageResult(relativePath: string, content: string): ReadFileResult {
     readLines: 0,
     truncated: false,
     truncationReason: "none"
+  };
+}
+
+/** The read window as numbered lines, hash-anchored on request, with what was left out. */
+function formatReadWindow(
+  relativePath: string,
+  window: ReadWindow,
+  limit: number,
+  anchors: {
+    absPath: string;
+    includeAnchors: boolean | undefined;
+    anchorTaskId: string | undefined;
+  }
+): ReadFileResult {
+  const { absPath, includeAnchors, anchorTaskId } = anchors;
+  // Format with line numbers (optionally hash-anchored for precise edits)
+  const lines = window.lineCount === 0 ? [] : window.content.split("\n");
+  const anchored = includeAnchors && lines.length > 0;
+  const displayLines = anchored
+    ? hashLinesStateful(absPath, window.content, anchorTaskId).split("\n")
+    : lines;
+  const formatted = formatNumberedRead(displayLines, window.displayOffset, anchored);
+  const lineLimited = stoppedAtLimit(window, limit) || window.truncatedByLines;
+
+  return {
+    success: true,
+    path: relativePath,
+    content: formatted + readNotice(window, limit),
+    totalLines: window.totalLines,
+    readLines: lines.length,
+    truncated: window.truncatedByBytes || lineLimited,
+    truncationReason: window.truncatedByBytes ? "byteLimit" : lineLimited ? "lineLimit" : "none"
   };
 }
 
@@ -141,24 +174,11 @@ export class WorkspaceRead {
         ? await readIndentationWindow(absPath, stats.size, indentation, limit)
         : await readSliceWindow(absPath, stats.size, offset, limit);
 
-    // Format with line numbers (optionally hash-anchored for precise edits)
-    const lines = window.lineCount === 0 ? [] : window.content.split("\n");
-    const anchored = includeAnchors && lines.length > 0;
-    const displayLines = anchored
-      ? hashLinesStateful(absPath, window.content, anchorTaskId).split("\n")
-      : lines;
-    const formatted = formatNumberedRead(displayLines, window.displayOffset, anchored);
-    const lineLimited = stoppedAtLimit(window, limit) || window.truncatedByLines;
-
-    return {
-      success: true,
-      path: relativePath,
-      content: formatted + readNotice(window, limit),
-      totalLines: window.totalLines,
-      readLines: lines.length,
-      truncated: window.truncatedByBytes || lineLimited,
-      truncationReason: window.truncatedByBytes ? "byteLimit" : lineLimited ? "lineLimit" : "none"
-    };
+    return formatReadWindow(relativePath, window, limit, {
+      absPath,
+      includeAnchors,
+      anchorTaskId
+    });
   }
 
   private async statFailure(

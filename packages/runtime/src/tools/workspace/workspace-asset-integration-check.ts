@@ -81,41 +81,17 @@ async function fileExists(workspaceRoot: string, relPath: string): Promise<boole
   }
 }
 
-export async function workspaceAssetIntegrationCheck(
+/** How the code loads images: by element or canvas, and which quoted paths name no file. */
+async function scanImageWiring(
   workspaceRoot: string,
-  args: Record<string, unknown> = {}
-): Promise<string> {
-  const maxFiles = Math.max(1, Math.min(200, Math.floor(Number(args.max_files) || 120)));
-  const requestedPaths = Array.isArray(args.paths)
-    ? (args.paths as unknown[])
-        .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
-        .map((item) => normalizeRelPath(item.trim()))
-    : undefined;
-
-  const { paths: scanPaths, thirdParty } = await resolveCandidateScanPaths({
-    workspaceRoot,
-    ...(requestedPaths && requestedPaths.length > 0 ? { requestedPaths } : {}),
-    filePattern: IMAGE_WIRING_FILE_RE,
-    maxFiles
-  });
-
-  const wiringFromDisk = await findWorkspaceFiles({
-    workspaceRoot,
-    limit: maxFiles,
-    filePattern: IMAGE_WIRING_FILE_RE,
-    ignoredDirs: DEFAULT_SCAN_IGNORED_DIRS
-  });
-  const wiringPaths = [...new Set([...scanPaths, ...wiringFromDisk])];
-  const codePaths = wiringPaths.filter((filePath) => IMAGE_WIRING_FILE_RE.test(filePath));
-  const findings: AssetIntegrationFinding[] = [];
-
-  const collected = await collectWorkspaceAssetFiles(workspaceRoot, maxFiles);
-  const zips = collected.zips;
-  const images = collected.images.filter((file) => !DOC_DIR_RE.test(file));
-
+  codePaths: readonly string[]
+): Promise<{
+  usesImageLoading: boolean;
+  usesProceduralCanvas: boolean;
+  missingRefs: Set<string>;
+}> {
   let usesImageLoading = false;
   let usesProceduralCanvas = false;
-  const hasHtmlSurface = codePaths.some((filePath) => HTML_FILE_RE.test(filePath));
   const missingRefs = new Set<string>();
 
   for (const relPath of codePaths) {
@@ -135,6 +111,22 @@ export async function workspaceAssetIntegrationCheck(
       missingRefs.add(`${relPath} → ${ref}`);
     }
   }
+
+  return { usesImageLoading, usesProceduralCanvas, missingRefs };
+}
+
+function assetFindings(facts: {
+  zips: string[];
+  images: string[];
+  codePaths: string[];
+  hasHtmlSurface: boolean;
+  usesImageLoading: boolean;
+  usesProceduralCanvas: boolean;
+  missingRefs: Set<string>;
+}): AssetIntegrationFinding[] {
+  const { zips, images, codePaths, missingRefs } = facts;
+  const { hasHtmlSurface, usesImageLoading, usesProceduralCanvas } = facts;
+  const findings: AssetIntegrationFinding[] = [];
 
   if (zips.length > 0 && images.length === 0 && !usesProceduralCanvas) {
     findings.push({
@@ -168,6 +160,55 @@ export async function workspaceAssetIntegrationCheck(
       detail: sample
     });
   }
+
+  return findings;
+}
+
+export async function workspaceAssetIntegrationCheck(
+  workspaceRoot: string,
+  args: Record<string, unknown> = {}
+): Promise<string> {
+  const maxFiles = Math.max(1, Math.min(200, Math.floor(Number(args.max_files) || 120)));
+  const requestedPaths = Array.isArray(args.paths)
+    ? (args.paths as unknown[])
+        .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+        .map((item) => normalizeRelPath(item.trim()))
+    : undefined;
+
+  const { paths: scanPaths, thirdParty } = await resolveCandidateScanPaths({
+    workspaceRoot,
+    ...(requestedPaths && requestedPaths.length > 0 ? { requestedPaths } : {}),
+    filePattern: IMAGE_WIRING_FILE_RE,
+    maxFiles
+  });
+
+  const wiringFromDisk = await findWorkspaceFiles({
+    workspaceRoot,
+    limit: maxFiles,
+    filePattern: IMAGE_WIRING_FILE_RE,
+    ignoredDirs: DEFAULT_SCAN_IGNORED_DIRS
+  });
+  const wiringPaths = [...new Set([...scanPaths, ...wiringFromDisk])];
+  const codePaths = wiringPaths.filter((filePath) => IMAGE_WIRING_FILE_RE.test(filePath));
+  const collected = await collectWorkspaceAssetFiles(workspaceRoot, maxFiles);
+  const zips = collected.zips;
+  const images = collected.images.filter((file) => !DOC_DIR_RE.test(file));
+
+  const hasHtmlSurface = codePaths.some((filePath) => HTML_FILE_RE.test(filePath));
+  const { usesImageLoading, usesProceduralCanvas, missingRefs } = await scanImageWiring(
+    workspaceRoot,
+    codePaths
+  );
+
+  const findings = assetFindings({
+    zips,
+    images,
+    codePaths,
+    hasHtmlSurface,
+    usesImageLoading,
+    usesProceduralCanvas,
+    missingRefs
+  });
 
   const errors = findings.filter((f) => f.severity === "error");
   const warnings = findings.filter((f) => f.severity === "warning");

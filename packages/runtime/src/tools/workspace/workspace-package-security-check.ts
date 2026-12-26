@@ -142,31 +142,82 @@ function scanInstalledDirectDeps(
   }
 }
 
-export function workspacePackageSecurityCheck(workspaceRoot: string): string {
-  const findings: PackageSecurityFinding[] = [];
-  const read = readPackageManifest(workspaceRoot);
-
-  if (read.status === "missing") {
+function unreadableManifestResult(status: "missing" | "invalid"): string {
+  if (status === "missing") {
     return JSON.stringify({
       success: true,
       summary: "No package.json — Node package security check skipped.",
       findings: []
     } satisfies PackageSecurityCheckResult);
   }
+  return JSON.stringify({
+    success: false,
+    summary: "package.json is invalid JSON.",
+    findings: [
+      {
+        severity: "error",
+        rule: "invalid-package-json",
+        message: "Could not parse package.json."
+      }
+    ]
+  } satisfies PackageSecurityCheckResult);
+}
 
-  if (read.status === "invalid") {
-    return JSON.stringify({
-      success: false,
-      summary: "package.json is invalid JSON.",
-      findings: [
-        {
-          severity: "error",
-          rule: "invalid-package-json",
-          message: "Could not parse package.json."
-        }
-      ]
-    } satisfies PackageSecurityCheckResult);
+/** Lifecycle scripts that changed since they were last recorded. */
+function lifecycleDiffFindings(workspaceRoot: string): PackageSecurityFinding[] {
+  const found: PackageSecurityFinding[] = [];
+  const currentLifecycle = captureNpmLifecycleBaseline(workspaceRoot);
+  const baselineLifecycle = loadNpmLifecycleBaseline(workspaceRoot);
+  const lifecycleDiffs = diffNpmLifecycleScripts(baselineLifecycle, currentLifecycle);
+  for (const diff of lifecycleDiffs) {
+    found.push({
+      severity: diff.severity,
+      rule: "lifecycle-script-diff",
+      message: diff.message,
+      file: diff.source
+    });
   }
+  // A difference is reported once and then recorded as known; the first record
+  // is taken once packages are installed.
+  const firstRecord = !baselineLifecycle && existsSync(path.join(workspaceRoot, "node_modules"));
+  if (firstRecord || lifecycleDiffs.length > 0) {
+    saveNpmLifecycleBaseline(workspaceRoot, currentLifecycle);
+  }
+  return found;
+}
+
+function orphanNodeModulesFindings(
+  workspaceRoot: string,
+  depCount: number
+): PackageSecurityFinding[] {
+  const found: PackageSecurityFinding[] = [];
+  try {
+    const nmEntries = readdirSync(path.join(workspaceRoot, "node_modules"));
+    if (nmEntries.includes(".bin") && depCount === 0) {
+      found.push({
+        severity: "warning",
+        rule: "orphan-node-modules",
+        message:
+          "node_modules exists but package.json lists no dependencies — verify install location.",
+        file: "package.json"
+      });
+    }
+  } catch (error) {
+    // no node_modules
+    noteSuppressedError(
+      "workspace-package-security-check.workspacePackageSecurityCheck",
+      error,
+      "probe"
+    );
+  }
+  return found;
+}
+
+export function workspacePackageSecurityCheck(workspaceRoot: string): string {
+  const findings: PackageSecurityFinding[] = [];
+  const read = readPackageManifest(workspaceRoot);
+
+  if (read.status !== "ok") return unreadableManifestResult(read.status);
 
   const pkg: Record<string, unknown> = read.pkg;
   const depCount =
@@ -201,43 +252,9 @@ export function workspacePackageSecurityCheck(workspaceRoot: string): string {
   );
   scanInstalledDirectDeps(workspaceRoot, pkg, findings);
 
-  const currentLifecycle = captureNpmLifecycleBaseline(workspaceRoot);
-  const baselineLifecycle = loadNpmLifecycleBaseline(workspaceRoot);
-  const lifecycleDiffs = diffNpmLifecycleScripts(baselineLifecycle, currentLifecycle);
-  for (const diff of lifecycleDiffs) {
-    findings.push({
-      severity: diff.severity,
-      rule: "lifecycle-script-diff",
-      message: diff.message,
-      file: diff.source
-    });
-  }
-  // A difference is reported once and then recorded as known; the first record
-  // is taken once packages are installed.
-  const firstRecord = !baselineLifecycle && existsSync(path.join(workspaceRoot, "node_modules"));
-  if (firstRecord || lifecycleDiffs.length > 0) {
-    saveNpmLifecycleBaseline(workspaceRoot, currentLifecycle);
-  }
+  findings.push(...lifecycleDiffFindings(workspaceRoot));
 
-  try {
-    const nmEntries = readdirSync(path.join(workspaceRoot, "node_modules"));
-    if (nmEntries.includes(".bin") && depCount === 0) {
-      findings.push({
-        severity: "warning",
-        rule: "orphan-node-modules",
-        message:
-          "node_modules exists but package.json lists no dependencies — verify install location.",
-        file: "package.json"
-      });
-    }
-  } catch (error) {
-    // no node_modules
-    noteSuppressedError(
-      "workspace-package-security-check.workspacePackageSecurityCheck",
-      error,
-      "probe"
-    );
-  }
+  findings.push(...orphanNodeModulesFindings(workspaceRoot, depCount));
 
   const errors = findings.filter((f) => f.severity === "error");
   const warnings = findings.filter((f) => f.severity === "warning");
