@@ -14,6 +14,7 @@
 
 import { DECK_CHART_NATIVE_ATTRIBUTE } from "./deck-chart-script.js";
 import { DECK_PAGE_STYLE_SOURCE, DECK_UNFIT_SOURCE } from "./deck-page-script-common.js";
+import { DECK_TABLE_PAINT_SOURCE } from "./deck-table-paint-script.js";
 import type { DeckTextParagraph } from "./deck-slide-text-script.js";
 
 /**
@@ -157,31 +158,7 @@ export const DECK_TABLE_SCRIPT = String.raw`(() => {
     }
   };
 
-  const sideOf = (style, name, sf) => {
-    const kind = style["border" + name + "Style"];
-    if (kind === "hidden") return { w: 0, style: "hidden", color: "000000", alpha: 0 };
-    const w = num(style["border" + name + "Width"]) * sf;
-    if (kind === "none" || !(w > 0)) return null;
-    const ink = color(style["border" + name + "Color"]);
-    return { w, style: kind, color: ink.hex, alpha: ink.a };
-  };
-  const boxOf = (style, sf) => ({
-    top: sideOf(style, "Top", sf), right: sideOf(style, "Right", sf),
-    bottom: sideOf(style, "Bottom", sf), left: sideOf(style, "Left", sf)
-  });
-
-  const rgb = (hex) => [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
-  const fillOf = (style) => { const ink = color(style.backgroundColor); return ink.a > 0.004 ? { color: ink.hex, alpha: ink.a } : null; };
-  /** The layer over the one under it (source-over, straight alpha). */
-  const over = (top, bottom) => {
-    if (!top) return bottom;
-    if (!bottom) return top;
-    const alpha = top.alpha + bottom.alpha * (1 - top.alpha);
-    const t = rgb(top.color);
-    const b = rgb(bottom.color);
-    const mixed = t.map((v, i) => Math.round((v * top.alpha + b[i] * bottom.alpha * (1 - top.alpha)) / alpha));
-    return { color: mixed.map((n) => n.toString(16).padStart(2, "0")).join("").toUpperCase(), alpha };
-  };
+  ${DECK_TABLE_PAINT_SOURCE}
 
   /** Column or row boundaries: the sorted positions, those closer than half a pixel one. */
   const clusters = (values) => {
