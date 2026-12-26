@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
-import { hoverContentsToText } from "./client.js";
+import { hoverContentsToText } from "./protocol-results.js";
 import type { LspLocation } from "../contracts/lsp-types.js";
 import { findServerForExtension } from "./detect.js";
 import {

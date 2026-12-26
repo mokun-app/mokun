@@ -2,12 +2,8 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  LspClient,
-  MAX_SYNCED_DOCUMENTS,
-  languageIdForExtension,
-  workspaceEditToRenameResult
-} from "./client.js";
+import { LspClient, MAX_SYNCED_DOCUMENTS, languageIdForExtension } from "./client.js";
+import { workspaceEditToRenameResult } from "./protocol-results.js";
 import type { DetectedServer } from "../contracts/lsp-types.js";
 
 describe("LspClient", () => {
