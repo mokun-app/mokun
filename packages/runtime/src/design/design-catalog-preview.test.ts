@@ -4,11 +4,8 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import {
-  designCatalogPreview,
-  designSystemSpecimenHtml,
-  warmDesignCatalogPreview
-} from "./design-catalog-preview.js";
+import { designCatalogPreview, warmDesignCatalogPreview } from "./design-catalog-preview.js";
+import { designSystemSpecimenHtml } from "./design-system-specimen.js";
 import { stageDesignPackPreviews } from "./design-pack-previews.js";
 import { resetDesignPackCacheForTests } from "./design-pack.js";
 import type { FontFetch } from "./design-system-fonts.js";
