@@ -118,6 +118,101 @@ export interface PdfPlan {
   failed: Array<{ index: number; op: string; reason: string }>;
 }
 
+/** Where the helper ops of one model op, and its refusals, are collected. */
+interface PlanSink {
+  emit: (next: Raw) => void;
+  fail: (reason: string) => void;
+}
+
+function planMerge(
+  op: Raw,
+  resolveInput: (ref: string) => string | null,
+  { emit, fail }: PlanSink
+): void {
+  const refs = Array.isArray(op.inputs)
+    ? op.inputs
+    : Array.isArray(op.files)
+      ? op.files
+      : (op.input ?? op.file)
+        ? [op.input ?? op.file]
+        : [];
+  if (refs.length === 0) {
+    fail('merge needs inputs: ["Appendix.pdf", "Scan.pdf#p=2-3"]');
+    return;
+  }
+  for (const ref of refs.map(String)) {
+    const parsed = parseDocumentRef(ref);
+    const input = resolveInput(parsed.file);
+    if (!input) {
+      fail(`merge input not found or not readable: ${ref}`);
+      continue;
+    }
+    emit({
+      op: "merge",
+      paths: [input],
+      ...(parsed.anchor?.kind === "page"
+        ? { pages: `${parsed.anchor.from}-${parsed.anchor.to}` }
+        : {})
+    });
+  }
+}
+
+async function planSplit(
+  abs: string,
+  op: Raw,
+  targets: { taken: Set<string>; outputs: string[] },
+  { emit, fail }: PlanSink
+): Promise<void> {
+  let groups: string[] = [];
+  if (Array.isArray(op.ranges)) {
+    groups = op.ranges.map((r) => String(pages(r)));
+  } else {
+    const every = Number(op.every ?? op.size ?? 1);
+    const total = await pdfPageCount(abs).catch((error: unknown) => {
+      noteSuppressedError("pdf-ops.planPdfOps", error, "probe");
+      return 0;
+    });
+    if (!total || !(every >= 1)) {
+      fail(
+        total
+          ? "split needs every (pages per part) or ranges"
+          : "could not count the pages (password-protected? remove the password first)"
+      );
+      return;
+    }
+    for (let start = 1; start <= total; start += every)
+      groups.push(`${start}-${Math.min(total, start + every - 1)}`);
+  }
+  const parts = groups.map((range, i) => {
+    const out = siblingPath(abs, `part ${i + 1}`, targets.taken);
+    targets.outputs.push(out);
+    return { pages: range, out };
+  });
+  emit({ op: "split", parts });
+}
+
+function planStamp(
+  name: string,
+  op: Raw,
+  resolveInput: (ref: string) => string | null,
+  { emit, fail }: PlanSink
+): void {
+  // An image comes by ref through the read grants (PNG / JPEG), never as a page-chosen path.
+  const ref = typeof op.image === "string" ? op.image : "";
+  const imagePath = ref ? resolveInput(parseDocumentRef(ref).file) : null;
+  if (ref && (!imagePath || !/\.(?:png|jpe?g)$/i.test(imagePath))) {
+    fail(`${name}: image not found or not a PNG/JPEG: ${ref}`);
+    return;
+  }
+  const { image: _image, ...rest } = op;
+  emit({
+    ...rest,
+    op: name,
+    ...(imagePath ? { imagePath } : {}),
+    ...(op.pages !== undefined ? { pages: pages(op.pages) } : {})
+  });
+}
+
 /** Translate model ops into helper ops. `resolveInput` maps a ref to a readable absolute path (grants). */
 export async function planPdfOps(
   abs: string,
@@ -136,40 +231,15 @@ export async function planPdfOps(
       sources.push(index);
     };
     const fail = (reason: string) => failed.push({ index, op: name || "(missing op)", reason });
+    const sink: PlanSink = { emit, fail };
     if (!(PDF_OPS as readonly string[]).includes(name)) {
       fail(`"${name}" is not a PDF op — use ${PDF_OPS.join(", ")}`);
       continue;
     }
     switch (name) {
-      case "merge": {
-        const refs = Array.isArray(op.inputs)
-          ? op.inputs
-          : Array.isArray(op.files)
-            ? op.files
-            : (op.input ?? op.file)
-              ? [op.input ?? op.file]
-              : [];
-        if (refs.length === 0) {
-          fail('merge needs inputs: ["Appendix.pdf", "Scan.pdf#p=2-3"]');
-          continue;
-        }
-        for (const ref of refs.map(String)) {
-          const parsed = parseDocumentRef(ref);
-          const input = resolveInput(parsed.file);
-          if (!input) {
-            fail(`merge input not found or not readable: ${ref}`);
-            continue;
-          }
-          emit({
-            op: "merge",
-            paths: [input],
-            ...(parsed.anchor?.kind === "page"
-              ? { pages: `${parsed.anchor.from}-${parsed.anchor.to}` }
-              : {})
-          });
-        }
+      case "merge":
+        planMerge(op, resolveInput, sink);
         break;
-      }
       case "extract_pages": {
         const out = siblingPath(
           abs,
@@ -180,53 +250,13 @@ export async function planPdfOps(
         emit({ op: "extract_pages", pages: pages(op.pages), out });
         break;
       }
-      case "split": {
-        let groups: string[] = [];
-        if (Array.isArray(op.ranges)) {
-          groups = op.ranges.map((r) => String(pages(r)));
-        } else {
-          const every = Number(op.every ?? op.size ?? 1);
-          const total = await pdfPageCount(abs).catch((error: unknown) => {
-            noteSuppressedError("pdf-ops.planPdfOps", error, "probe");
-            return 0;
-          });
-          if (!total || !(every >= 1)) {
-            fail(
-              total
-                ? "split needs every (pages per part) or ranges"
-                : "could not count the pages (password-protected? remove the password first)"
-            );
-            continue;
-          }
-          for (let start = 1; start <= total; start += every)
-            groups.push(`${start}-${Math.min(total, start + every - 1)}`);
-        }
-        const parts = groups.map((range, i) => {
-          const out = siblingPath(abs, `part ${i + 1}`, taken);
-          outputs.push(out);
-          return { pages: range, out };
-        });
-        emit({ op: "split", parts });
+      case "split":
+        await planSplit(abs, op, { taken, outputs }, sink);
         break;
-      }
       case "watermark":
-      case "sign": {
-        // An image comes by ref through the read grants (PNG / JPEG), never as a page-chosen path.
-        const ref = typeof op.image === "string" ? op.image : "";
-        const imagePath = ref ? resolveInput(parseDocumentRef(ref).file) : null;
-        if (ref && (!imagePath || !/\.(?:png|jpe?g)$/i.test(imagePath))) {
-          fail(`${name}: image not found or not a PNG/JPEG: ${ref}`);
-          continue;
-        }
-        const { image: _image, ...rest } = op;
-        emit({
-          ...rest,
-          op: name,
-          ...(imagePath ? { imagePath } : {}),
-          ...(op.pages !== undefined ? { pages: pages(op.pages) } : {})
-        });
+      case "sign":
+        planStamp(name, op, resolveInput, sink);
         break;
-      }
       case "delete_pages":
       case "rotate":
         emit({ ...op, op: name, ...(op.pages !== undefined ? { pages: pages(op.pages) } : {}) });

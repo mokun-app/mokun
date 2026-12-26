@@ -15,7 +15,15 @@ import path from "node:path";
 import { resolvePartPath as resolve } from "../document/zip-read.js";
 import { parseXml, slideListEntries } from "../../utils/xml-lite.js";
 import { OoxmlPackage, unescapeXml } from "./ooxml-package.js";
-import { contentTypeOf, removeOverride, rels, type Rel } from "./pptx-package-graph.js";
+import { removeOverride, rels, type Rel } from "./pptx-package-graph.js";
+import {
+  copyPart,
+  ensureType,
+  freeName,
+  relative,
+  REL_NOTES_MASTER,
+  type DeckTransplant
+} from "./pptx-template-parts.js";
 import { withLayoutPlaceholders } from "./pptx-slide-placeholders.js";
 import {
   carryDocumentProperties,
@@ -24,52 +32,10 @@ import {
   REL_SLIDE
 } from "./pptx-slide-list.js";
 import { fitSlide, stretchSlide } from "./pptx-template-scale.js";
-import { trimTrailing } from "../../utils/char-trim.js";
 
 export { rels, type Rel };
 
-const REL_NOTES_MASTER =
-  "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesMaster";
 const PRESENTATION = "ppt/presentation.xml";
-const DEFAULT_TYPES: Record<string, string> = {
-  png: "image/png",
-  jpeg: "image/jpeg",
-  jpg: "image/jpeg",
-  gif: "image/gif",
-  svg: "image/svg+xml",
-  emf: "image/x-emf",
-  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-};
-
-function relative(fromPart: string, toPart: string): string {
-  return path.posix.relative(path.posix.dirname(fromPart), toPart);
-}
-
-function ensureType(pkg: OoxmlPackage, part: string, type: string | null): void {
-  if (type) {
-    pkg.ensureOverride(part, type);
-    return;
-  }
-  const ext = path.posix.extname(part).slice(1).toLowerCase();
-  const xml = pkg.text("[Content_Types].xml") ?? "";
-  if (DEFAULT_TYPES[ext] && !new RegExp(`Extension="${ext}"`, "i").test(xml)) {
-    pkg.setText(
-      "[Content_Types].xml",
-      xml.replace(
-        /(<Types[^>]*>)/,
-        `$1<Default Extension="${ext}" ContentType="${DEFAULT_TYPES[ext]}"/>`
-      )
-    );
-  }
-}
-
-function freeName(pkg: OoxmlPackage, wanted: string): string {
-  if (!pkg.has(wanted)) return wanted;
-  const ext = path.posix.extname(wanted);
-  const stem = trimTrailing(wanted.slice(0, wanted.length - ext.length), "0123456789");
-  for (let n = 1; ; n++) if (!pkg.has(`${stem}${n}${ext}`)) return `${stem}${n}${ext}`;
-}
-
 export function slideSize(pkg: OoxmlPackage): { cx: number; cy: number } {
   const m = /<p:sldSz\b[^>]*\bcx="(\d+)"[^>]*\bcy="(\d+)"/.exec(pkg.text(PRESENTATION) ?? "");
   return { cx: Number(m?.[1] ?? 12192000), cy: Number(m?.[2] ?? 6858000) };
@@ -207,6 +173,42 @@ export interface TemplateMasterOutcome {
   unmatched: number[];
 }
 
+/** Write one generated slide into the template package: background, scale, layout and relationships. */
+function transplantSlide(
+  transplant: DeckTransplant,
+  slide: { sourceSlide: string; resultSlide: string; layout: string; index: number },
+  options: TemplateMasterOptions,
+  size: { from: { cx: number; cy: number }; to: { cx: number; cy: number } }
+): void {
+  const { source, result } = transplant;
+  const { sourceSlide, resultSlide, layout, index } = slide;
+  const rescale = options.fit ? fitSlide : stretchSlide;
+  const withBackground = options.slides?.[index]?.keepBackground
+    ? (source.text(sourceSlide) ?? "")
+    : (source.text(sourceSlide) ?? "").replace(/<p:bg>[\s\S]*?<\/p:bg>/, "");
+  const scaled = rescale(withBackground, size.from, size.to);
+  result.setText(
+    resultSlide,
+    options.layoutPlaceholders && !options.slides?.[index]?.keepBackground
+      ? withLayoutPlaceholders(scaled, result.text(layout) ?? "", index + 1)
+      : scaled
+  );
+  let relXml = source.text(source.relsPath(sourceSlide)) ?? "";
+  for (const child of rels(source, sourceSlide)) {
+    if (child.external) continue;
+    const abs = resolve(sourceSlide, child.target);
+    const mapped = child.type.endsWith("/slideLayout")
+      ? layout
+      : copyPart(transplant, abs, abs, { source: sourceSlide, result: resultSlide });
+    relXml = relXml.replace(
+      `Target="${child.target}"`,
+      `Target="${relative(resultSlide, mapped)}"`
+    );
+  }
+  result.setText(result.relsPath(resultSlide), relXml);
+  registerSlide(result, resultSlide);
+}
+
 /** Rebuild `generated` (a .pptx Mokun wrote) on the masters of `template`; returns the new bytes. */
 export async function applyPptxTemplateMaster(
   generated: Uint8Array,
@@ -228,53 +230,15 @@ export async function applyPptxTemplateMaster(
   };
   const from = slideSize(source);
   const to = slideSize(result);
-  const rescale = options.fit ? fitSlide : stretchSlide;
 
-  const copied = new Map<string, string>(); // source part → result part
-  let resultNotesMaster =
-    result.names().find((n) => /^ppt\/notesMasters\/notesMaster\d+\.xml$/.test(n)) ?? null;
-  let notesMasterAdded = false;
-
-  const copyPart = (
-    part: string,
-    wanted: string,
-    contextSlide?: { source: string; result: string }
-  ): string => {
-    const existing = copied.get(part);
-    if (existing) return existing;
-    const target = freeName(result, wanted);
-    copied.set(part, target);
-    const isXml = /\.(xml|rels)$/i.test(part);
-    let relXml = source.text(source.relsPath(part));
-    for (const rel of rels(source, part)) {
-      if (rel.external || !relXml) continue;
-      const abs = resolve(part, rel.target);
-      let mapped: string;
-      if (rel.type.endsWith("/slideLayout")) mapped = blank;
-      else if (contextSlide && abs === contextSlide.source) mapped = contextSlide.result;
-      else if (rel.type === REL_NOTES_MASTER) {
-        if (!resultNotesMaster) {
-          resultNotesMaster = copyPart(abs, "ppt/notesMasters/notesMaster1.xml");
-          notesMasterAdded = true;
-        }
-        mapped = resultNotesMaster;
-      } else
-        mapped = copyPart(
-          abs,
-          path.posix.join(path.posix.dirname(abs), path.posix.basename(abs)),
-          contextSlide
-        );
-      relXml = relXml.replace(`Target="${rel.target}"`, `Target="${relative(target, mapped)}"`);
-    }
-    // XML parts as text (their relationships were rewritten above); media and embedded workbooks byte-exact.
-    if (isXml) result.setText(target, source.text(part) ?? "");
-    else {
-      const bytes = source.bytes(part);
-      if (bytes) result.setBytes(target, bytes);
-    }
-    if (relXml) result.setText(result.relsPath(target), relXml);
-    ensureType(result, target, contentTypeOf(source, part));
-    return target;
+  const transplant: DeckTransplant = {
+    source,
+    result,
+    blank,
+    copied: new Map<string, string>(),
+    notesMaster:
+      result.names().find((n) => /^ppt\/notesMasters\/notesMaster\d+\.xml$/.test(n)) ?? null,
+    notesMasterAdded: false
   };
 
   const order = rels(source, PRESENTATION).filter((r) => r.type === REL_SLIDE);
@@ -284,38 +248,19 @@ export async function applyPptxTemplateMaster(
     .filter((r): r is Rel => Boolean(r));
   // A link to a later slide names its part before that slide is written.
   for (const [i, rel] of slides.entries()) {
-    copied.set(resolve(PRESENTATION, rel.target), `ppt/slides/slide${i + 1}.xml`);
+    transplant.copied.set(resolve(PRESENTATION, rel.target), `ppt/slides/slide${i + 1}.xml`);
   }
   for (const [i, rel] of slides.entries()) {
     const sourceSlide = resolve(PRESENTATION, rel.target);
-    const resultSlide = copied.get(sourceSlide)!;
+    const resultSlide = transplant.copied.get(sourceSlide)!;
     const layout = layoutFor(i);
-    const withBackground = options.slides?.[i]?.keepBackground
-      ? (source.text(sourceSlide) ?? "")
-      : (source.text(sourceSlide) ?? "").replace(/<p:bg>[\s\S]*?<\/p:bg>/, "");
-    const scaled = rescale(withBackground, from, to);
-    result.setText(
-      resultSlide,
-      options.layoutPlaceholders && !options.slides?.[i]?.keepBackground
-        ? withLayoutPlaceholders(scaled, result.text(layout) ?? "", i + 1)
-        : scaled
-    );
-    let relXml = source.text(source.relsPath(sourceSlide)) ?? "";
-    for (const child of rels(source, sourceSlide)) {
-      if (child.external) continue;
-      const abs = resolve(sourceSlide, child.target);
-      const mapped = child.type.endsWith("/slideLayout")
-        ? layout
-        : copyPart(abs, abs, { source: sourceSlide, result: resultSlide });
-      relXml = relXml.replace(
-        `Target="${child.target}"`,
-        `Target="${relative(resultSlide, mapped)}"`
-      );
-    }
-    result.setText(result.relsPath(resultSlide), relXml);
-    registerSlide(result, resultSlide);
+    transplantSlide(transplant, { sourceSlide, resultSlide, layout, index: i }, options, {
+      from,
+      to
+    });
   }
-  if (notesMasterAdded && resultNotesMaster) registerNotesMaster(result, resultNotesMaster);
+  if (transplant.notesMasterAdded && transplant.notesMaster)
+    registerNotesMaster(result, transplant.notesMaster);
   carrySections(source, result);
   carryDocumentProperties(source, result);
   const sx = to.cx / from.cx;

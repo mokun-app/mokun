@@ -109,6 +109,53 @@ function regionBoxes(doc: PdfDoc, op: Raw): Map<number, PdfBox[]> {
   return boxes;
 }
 
+/** Swap the boxed pages for image pages with the boxes burned in; a reason when one cannot be rendered. */
+async function burnRedactedPages(
+  lib: PdfLib,
+  doc: PdfDoc,
+  current: Uint8Array,
+  boxes: Map<number, PdfBox[]>
+): Promise<string | null> {
+  const { rasterizePdfPages } = await import("../document/platform-services.js");
+  const scratch = await mkdtemp(path.join(tmpdir(), "mokun-redact-"));
+  try {
+    const snapshot = path.join(scratch, "current.pdf");
+    await writeFile(snapshot, current);
+    const rendered = await rasterizePdfPages(snapshot, [...boxes.keys()], {
+      outDir: scratch,
+      dpi: 200
+    });
+    const missing = [...boxes.keys()].filter(
+      (page) => !rendered.pages.some((image) => image.page === page)
+    );
+    if (missing.length)
+      return `page(s) ${missing.join(", ")} could not be rendered, so nothing was redacted`;
+    const burned = new Map<number, Buffer>();
+    for (const image of rendered.pages) {
+      const { width, height } = doc.getPage(image.page - 1).getSize();
+      burned.set(
+        image.page,
+        await burnRedactionBoxes(
+          await readFile(image.path),
+          boxes.get(image.page) ?? [],
+          width,
+          height
+        )
+      );
+    }
+    for (const [page, bytes] of burned) {
+      const { width, height } = doc.getPage(page - 1).getSize();
+      const png = await doc.embedPng(bytes);
+      const replacement = doc.insertPage(page - 1, [width, height]);
+      replacement.drawImage(png, { x: 0, y: 0, width, height });
+      removePages(lib, doc, [page]);
+    }
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+  return null;
+}
+
 /** Replace the pages holding matches (`find`), whole pages or one area with burned image pages. */
 async function redactPages(
   lib: PdfLib,
@@ -141,45 +188,8 @@ async function redactPages(
           : "redact needs find, pages or area"
       };
   }
-  const { rasterizePdfPages } = await import("../document/platform-services.js");
-  const scratch = await mkdtemp(path.join(tmpdir(), "mokun-redact-"));
-  try {
-    const snapshot = path.join(scratch, "current.pdf");
-    await writeFile(snapshot, current);
-    const rendered = await rasterizePdfPages(snapshot, [...boxes.keys()], {
-      outDir: scratch,
-      dpi: 200
-    });
-    const missing = [...boxes.keys()].filter(
-      (page) => !rendered.pages.some((image) => image.page === page)
-    );
-    if (missing.length)
-      return {
-        reason: `page(s) ${missing.join(", ")} could not be rendered, so nothing was redacted`
-      };
-    const burned = new Map<number, Buffer>();
-    for (const image of rendered.pages) {
-      const { width, height } = doc.getPage(image.page - 1).getSize();
-      burned.set(
-        image.page,
-        await burnRedactionBoxes(
-          await readFile(image.path),
-          boxes.get(image.page) ?? [],
-          width,
-          height
-        )
-      );
-    }
-    for (const [page, bytes] of burned) {
-      const { width, height } = doc.getPage(page - 1).getSize();
-      const png = await doc.embedPng(bytes);
-      const replacement = doc.insertPage(page - 1, [width, height]);
-      replacement.drawImage(png, { x: 0, y: 0, width, height });
-      removePages(lib, doc, [page]);
-    }
-  } finally {
-    await rm(scratch, { recursive: true, force: true });
-  }
+  const unrendered = await burnRedactedPages(lib, doc, current, boxes);
+  if (unrendered) return { reason: unrendered };
   const total = [...boxes.values()].reduce((n, list) => n + list.length, 0);
   const pages = [...boxes.keys()].join(", ");
   const { places, unchecked } = find

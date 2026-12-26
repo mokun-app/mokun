@@ -235,32 +235,12 @@ function inheritRowFormat(ws: Worksheet, start: number, count: number): void {
     for (let r = start; r < start + count; r++) ws.getRow(r).height = sourceRow.height;
 }
 
-export function applyXlsxLibraryOp(workbook: Workbook, op: XlsxLibraryOp): OpOutcome {
-  if (op.op === "add_sheet") {
-    if (workbook.worksheets.some((ws) => String(ws.name).toLowerCase() === op.name.toLowerCase())) {
-      return { ok: false, reason: `sheet "${op.name}" already exists` };
-    }
-    const ws = workbook.addWorksheet(op.name.slice(0, 31));
-    if (op.columns.length) ws.addRow(op.columns);
-    for (const row of op.rows) ws.addRow(row);
-    return {
-      ok: true,
-      summary: `added sheet "${op.name}" (${op.rows.length} row(s))`,
-      formulaText: formulaTextCells(ws.name, op.rows, op.columns.length ? 1 : 0)
-    };
-  }
-  if (op.op === "rename_sheet") {
-    const ws = sheetOf(workbook, op.sheet);
-    if (typeof ws === "string") return { ok: false, reason: ws };
-    const before = ws.name;
-    ws.name = op.name.slice(0, 31);
-    return {
-      ok: true,
-      summary: `renamed sheet "${before}" → "${ws.name}" (formulas referring to the old name are not rewritten)`
-    };
-  }
-  const ws = sheetOf(workbook, op.sheet);
-  if (typeof ws === "string") return { ok: false, reason: ws };
+/** Rows or columns inserted / deleted, with the references to them moved along. */
+function applySpliceOp(
+  workbook: Workbook,
+  ws: Exclude<ReturnType<typeof sheetOf>, string>,
+  op: Extract<XlsxLibraryOp, { op: "insert_rows" | "delete_rows" | "insert_cols" | "delete_cols" }>
+): OpOutcome {
   switch (op.op) {
     case "insert_rows": {
       const inserted = op.rows.length || op.count;
@@ -321,6 +301,41 @@ export function applyXlsxLibraryOp(workbook: Workbook, op: XlsxLibraryOp): OpOut
         summary: `${ws.name}: deleted ${op.count} column(s) from column ${op.at}${note}`
       };
     }
+  }
+}
+
+export function applyXlsxLibraryOp(workbook: Workbook, op: XlsxLibraryOp): OpOutcome {
+  if (op.op === "add_sheet") {
+    if (workbook.worksheets.some((ws) => String(ws.name).toLowerCase() === op.name.toLowerCase())) {
+      return { ok: false, reason: `sheet "${op.name}" already exists` };
+    }
+    const ws = workbook.addWorksheet(op.name.slice(0, 31));
+    if (op.columns.length) ws.addRow(op.columns);
+    for (const row of op.rows) ws.addRow(row);
+    return {
+      ok: true,
+      summary: `added sheet "${op.name}" (${op.rows.length} row(s))`,
+      formulaText: formulaTextCells(ws.name, op.rows, op.columns.length ? 1 : 0)
+    };
+  }
+  if (op.op === "rename_sheet") {
+    const ws = sheetOf(workbook, op.sheet);
+    if (typeof ws === "string") return { ok: false, reason: ws };
+    const before = ws.name;
+    ws.name = op.name.slice(0, 31);
+    return {
+      ok: true,
+      summary: `renamed sheet "${before}" → "${ws.name}" (formulas referring to the old name are not rewritten)`
+    };
+  }
+  const ws = sheetOf(workbook, op.sheet);
+  if (typeof ws === "string") return { ok: false, reason: ws };
+  switch (op.op) {
+    case "insert_rows":
+    case "delete_rows":
+    case "insert_cols":
+    case "delete_cols":
+      return applySpliceOp(workbook, ws, op);
     case "copy_style": {
       const source = cellsOf(op.from).cells[0];
       const targets = cellsOf(op.to);
