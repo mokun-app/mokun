@@ -263,10 +263,13 @@ function finishSubAgentRun(
   const { completedNaturally } = progress;
   // Parent abort after a natural final answer is not incompleteness — the child
   // already finished (Anvil class: parent mid-stream retry while spawn returns).
+  let stoppedBy = progress.stoppedBy;
   if (config.abortSignal?.aborted && !completedNaturally) {
     progress.output += "\n[sub-agent cancelled]";
+    stoppedBy ??= "cancelled";
   } else if (!completedNaturally && progress.turnCount >= setup.maxTurns) {
     progress.output += `\n[Reached maximum turn limit (${setup.maxTurns}) — task may be incomplete]`;
+    stoppedBy ??= "turnLimit";
   }
 
   const trimmedOutput = progress.output.trim();
@@ -281,6 +284,7 @@ function finishSubAgentRun(
     output: finalOutput,
     finalMessage: progress.finalMessage,
     completedNaturally,
+    ...(stoppedBy ? { stoppedBy } : {}),
     filesWritten
   };
 }
@@ -301,6 +305,7 @@ function failedSubAgentRun(
       output: cancelledOutput,
       finalMessage: "",
       completedNaturally: false,
+      stoppedBy: progress.stoppedBy ?? "cancelled",
       filesWritten
     };
   }
@@ -320,6 +325,7 @@ function failedSubAgentRun(
     output: `<error>\nSubagent ${state.name} failed: ${errorMessage}\n</error>`,
     finalMessage: "",
     completedNaturally: false,
+    stoppedBy: "error",
     filesWritten
   };
 }

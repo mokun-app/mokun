@@ -34,6 +34,7 @@ import type { ToolMiddleware } from "../tool-middleware.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import type { SubAgentType } from "../../contracts/task-shape.js";
 import type { SubAgentProgress } from "../../contracts/sub-agent-progress.js";
+import type { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
 
 /** Parent harness snapshot — sub-agents inherit classification; no re-sniff. */
 export interface SubAgentParentHarness {
@@ -182,6 +183,20 @@ export interface SubAgentState {
   status: "pending" | "running" | "completed" | "error";
 }
 
+/** The budgets whose end stops a sub-agent run short. */
+export type SubAgentAbortBudget = Extract<
+  keyof typeof RECOVERY_BUDGETS,
+  | "subAgentMalformedCall"
+  | "subAgentReasoningOnly"
+  | "subAgentEmptyResponse"
+  | "subAgentFailedTurns"
+  | "truncatedWrite"
+  | "refusedBatch"
+>;
+
+/** Why a run ended short of its own final answer. */
+export type SubAgentStop = SubAgentAbortBudget | "turnLimit" | "cancelled" | "error";
+
 /** What one run of a sub-agent session (spawn or resume) produced. */
 export interface SubAgentRunResult {
   /** The run's accumulated assistant text plus harness markers (abort, turn limit). */
@@ -189,6 +204,11 @@ export interface SubAgentRunResult {
   /** The closing message of a naturally completed run — the report. */
   finalMessage: string;
   completedNaturally: boolean;
+  /**
+   * Set when the run, or an earlier pass of it, stopped short: what the parent
+   * classifies from. The markers in `output` are for the model to read.
+   */
+  stoppedBy?: SubAgentStop;
   /** Workspace paths this run wrote (observed writes, not claims). */
   filesWritten: string[];
 }

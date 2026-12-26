@@ -59,23 +59,14 @@ export function isSubAgentActingCall(toolCall: Pick<ProviderToolCall, "function"
   return isWorkAffectingTool(name, args ?? "{}") || SHELL_TASK_CONTROL_TOOLS.has(name);
 }
 
-/**
- * The summary stands inside the abort marker, and the parent looks for that
- * marker only in the last 2,000 characters (`SUBAGENT_PARTIAL_TAIL_WINDOW`);
- * the rest of that window is for the marker's own text and what follows it.
- * @provenance derived
- */
-const FAILURE_SUMMARY_CHARS = 1_500;
-
 /** Consecutive tool call names + truncated content, for the abort summary. */
 export function buildConsecutiveFailureSummary(toolResults: ToolResultMessage[]): string {
-  const summary = toolResults
+  return toolResults
     .map((r) => {
       const text = messageContentText(r.content);
       return `${r.tool_call_id ?? "?"}: ${text.slice(0, graphemeCutIndex(text, 200))}`;
     })
     .join("\n");
-  return summary.slice(0, graphemeCutIndex(summary, FAILURE_SUMMARY_CHARS));
 }
 
 /** Nudge injected after an all-failed turn, before the hard-stop threshold. */

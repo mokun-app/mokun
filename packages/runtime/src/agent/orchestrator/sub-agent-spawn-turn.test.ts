@@ -9,8 +9,12 @@ import { processSubAgentSpawnTurn } from "./sub-agent-spawn-turn.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
-function report(output: string, filesWritten: string[] = []) {
-  return { output, isReport: true, filesWritten };
+function report(
+  output: string,
+  filesWritten: string[] = [],
+  outcome: "completed" | "partial" = "completed"
+) {
+  return { output, isReport: true, outcome, filesWritten };
 }
 
 function spawnCall(args: Record<string, unknown>): ProviderToolCall {

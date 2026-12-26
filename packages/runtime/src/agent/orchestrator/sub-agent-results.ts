@@ -3,7 +3,7 @@ import { access } from "node:fs/promises";
 import path from "node:path";
 
 import { neutralizeControlMarkers } from "../../utils/control-marker-neutralizer.js";
-import { classifySubAgentResult } from "./sub-agent-partial.js";
+import type { SubAgentResultOutcome } from "./sub-agent-partial.js";
 import { isPathInsideRoot } from "../../utils/path-inside-root.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
@@ -18,6 +18,11 @@ interface SubAgentResultCapsule {
 
 /** Report body kept in parent history (the report was already capped at run end). */
 const REPORT_BODY_CHARS = 12_000;
+const HEADERLESS: Record<SubAgentResultOutcome, string> = {
+  completed: "[sub-agent completed]",
+  partial: "[sub-agent returned partial or interrupted result - verify before relying on it]",
+  failed: "[sub-agent failed]"
+};
 const CAPSULE_BLOCK_RE = /```(?:sub_agent_result|json)\s*[\s\S]*?```/i;
 
 export class SubAgentResultCompactor {
@@ -28,14 +33,11 @@ export class SubAgentResultCompactor {
    * `capsule.files_changed` is listed as claimed files — free prose
    * mentions are never booked as workspace mutations.
    */
-  compact(fullResult: string): string {
+  compact(fullResult: string, outcome: SubAgentResultOutcome = "completed"): string {
     const lines = fullResult.split("\n");
     const hasHeader = lines[0]?.startsWith("[sub-agent ") === true;
-    const header = hasHeader
-      ? lines[0]!
-      : classifySubAgentResult(fullResult) === "failed"
-        ? "[sub-agent failed]"
-        : "[sub-agent completed]";
+    // Several reports handed over as one may start with a note instead.
+    const header = hasHeader ? lines[0]! : HEADERLESS[outcome];
     // The body is the sub-agent model's words: it reaches the parent as a tool
     // result or a system notice, so a marker inside it must not read as the app.
     const bodyText = neutralizeControlMarkers((hasHeader ? lines.slice(1) : lines).join("\n"));

@@ -9,6 +9,7 @@ import {
   type SubAgentCallResult
 } from "./sub-agent-run-report.js";
 import type { SubAgentEntry } from "./sub-agent-run-lifecycle.js";
+import { worstOutcome } from "./sub-agent-partial.js";
 
 export type SubAgentEntries = Map<string, SubAgentEntry>;
 
@@ -74,6 +75,7 @@ export async function waitForFirstReports(targets: SubAgentEntry[]): Promise<Sub
   return {
     output: parts.join("\n\n---\n\n"),
     isReport: true,
+    outcome: worstOutcome(reports.map((r) => r.outcome)),
     filesWritten: reports.flatMap((r) => r.filesWritten)
   };
 }
@@ -102,6 +104,7 @@ export function takeBackgroundReports(entries: SubAgentEntries): SubAgentBackgro
       agentId: entry.session.state.id,
       name: entry.session.state.name,
       report: entry.lastResult.output,
+      outcome: worstOutcome([entry.lastResult.outcome]),
       filesWritten: entry.lastResult.filesWritten
     });
   }

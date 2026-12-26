@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ChatCompletionChunk } from "../../provider/openai-compatible-gateway.js";
 import { ProviderStreamError } from "../../provider/openai-error-mapping.js";
-import { classifySubAgentResult } from "../orchestrator/sub-agent-partial.js";
+import { subAgentOutcome } from "../orchestrator/sub-agent-partial.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
 import { createSubAgentSession, runSubAgentSession } from "./sub-agent-executor.js";
 import { SAFE_DEFAULT_SUB_AGENT_HARNESS } from "./sub-agent-per-call-guards.js";
@@ -139,7 +139,7 @@ async function expectStopped(script: Turn[], after: number, reason: string, opti
   expect(requests).toBe(after);
   expect(result.output).toContain(`[sub-agent aborted after repeated ${reason}]`);
   expect(result.completedNaturally).toBe(false);
-  expect(classifySubAgentResult(result.output)).toBe("partial");
+  expect(subAgentOutcome(result)).toBe("partial");
   return result;
 }
 
@@ -273,18 +273,6 @@ describe("sub-agent — an explore agent whose calls are all refused", () => {
 
   it("counts a call the permission chain answered", async () => {
     await expectStopped(times(refused, TURN_CAP), 17, "refused tool calls", { denyShell: true });
-  });
-});
-
-describe("sub-agent — the abort marker after many failed calls", () => {
-  it("stays where the parent looks for it", async () => {
-    const calls = Array.from({ length: 20 }, (_, i) => ({
-      name: "workspace_read",
-      args: `{"path":"missing-${i}-${"x".repeat(200)}"}`
-    }));
-    const { result } = await run(times({ calls }, TURN_CAP));
-    expect(result.output).toContain("consecutive tool failures");
-    expect(classifySubAgentResult(result.output)).toBe("partial");
   });
 });
 

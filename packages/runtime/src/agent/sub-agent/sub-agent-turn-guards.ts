@@ -31,12 +31,26 @@ import {
 } from "./sub-agent-write-tracking.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import type { SubAgentSession } from "./sub-agent-executor.js";
+import type { SubAgentAbortBudget } from "./types.js";
 import type { SubAgentRunProgress, SubAgentRunSetup } from "./sub-agent-executor-turns.js";
 
 export type TurnStep = "continue" | "break";
 
-/** How the abort marker names a spent malformed-call budget, from either of its two sources. */
-export const MALFORMED_CALLS = "malformed tool calls";
+/** Ends the run on a spent budget: the marker the model reads, the field the parent reads. */
+export function abortRun(
+  progress: SubAgentRunProgress,
+  budget: SubAgentAbortBudget,
+  after: string
+): "break" {
+  progress.output += `\n[sub-agent aborted after ${after}]`;
+  progress.stoppedBy = budget;
+  return "break";
+}
+
+/** A spent malformed-call budget, from either of its two sources. */
+export function abortOnMalformedCalls(progress: SubAgentRunProgress): "break" {
+  return abortRun(progress, "subAgentMalformedCall", "repeated malformed tool calls");
+}
 
 const REASONING_ONLY: RecoveryIncident = {
   kind: "response_repair",
@@ -82,8 +96,7 @@ function continueReasoningOnlyTurn(
   const { window } = resolveReasoningOnlyRetryLimits(setup.servingClass);
   const budget = withLimit(RECOVERY_BUDGETS.subAgentReasoningOnly, window);
   if (!spendRecovery(run.recovery, budget, REASONING_ONLY).allowed) {
-    run.progress.output += "\n[sub-agent aborted after repeated reasoning-only turns]";
-    return "break";
+    return abortRun(run.progress, "subAgentReasoningOnly", "repeated reasoning-only turns");
   }
   const continuation = acc.takeContinuation();
   session.messages.push({
@@ -131,8 +144,7 @@ function retryEmptyTurn(
     session.messages.push(buildEmptyResponseNudge(setup.servingClass));
     return "continue";
   }
-  run.progress.output += "\n[sub-agent aborted after repeated empty responses]";
-  return "break";
+  return abortRun(run.progress, "subAgentEmptyResponse", "repeated empty responses");
 }
 
 /** Calls whose arguments could not be repaired: re-asked within the run's malformed-call budget. */
@@ -154,10 +166,7 @@ function retryMalformedCall(
     cause: "model-emitted tool arguments could not be repaired as JSON",
     remedy: "call the tool again with valid arguments"
   });
-  if (!decision.allowed) {
-    run.progress.output += `\n[sub-agent aborted after repeated ${MALFORMED_CALLS}]`;
-    return "break";
-  }
+  if (!decision.allowed) return abortOnMalformedCalls(run.progress);
   session.messages.push(buildMalformedToolJsonNudge(failedNames, setup.servingClass));
   return "continue";
 }
@@ -208,11 +217,9 @@ export function settleToolCallFreeTurn(
  * does read so is the failure guard's.
  */
 function applyRefusedBatchGuard(
-  toolResults: ProviderMessage[],
   recovery: RunRecovery,
   progress: SubAgentRunProgress
 ): TurnStep | "proceed" {
-  if (!allToolCallsRefused(toolResults)) return "proceed";
   const refused = spendRecovery(recovery, RECOVERY_BUDGETS.refusedBatch, {
     kind: "loop_recovery",
     subject: "wholly refused sub-agent turn",
@@ -221,8 +228,7 @@ function applyRefusedBatchGuard(
     remedy: "report what should change instead"
   });
   if (refused.allowed) return "proceed";
-  progress.output += "\n[sub-agent aborted after repeated refused tool calls]";
-  return "break";
+  return abortRun(progress, "refusedBatch", "repeated refused tool calls");
 }
 
 /**
@@ -240,7 +246,9 @@ export function applyFailureGuard(
   if (ranSuccessfully(toolResults)) recovery.giveBack(subAgentRefundKeys("executedBatch"));
   if (!allToolResultsFailed(toolResults)) {
     recovery.giveBack(subAgentRefundKeys("workingBatch"));
-    return applyRefusedBatchGuard(toolResults, recovery, progress);
+    return allToolCallsRefused(toolResults)
+      ? applyRefusedBatchGuard(recovery, progress)
+      : "proceed";
   }
   const failed = spendRecovery(recovery, RECOVERY_BUDGETS.subAgentFailedTurns, {
     kind: "loop_recovery",
@@ -250,8 +258,11 @@ export function applyFailureGuard(
     remedy: "diagnose the error and try a different strategy"
   });
   if (!failed.allowed) {
-    progress.output += `\n[sub-agent aborted after ${failed.attempt} consecutive tool failures:\n${buildConsecutiveFailureSummary(toolResults)}]`;
-    return "break";
+    return abortRun(
+      progress,
+      "subAgentFailedTurns",
+      `${failed.attempt} consecutive tool failures:\n${buildConsecutiveFailureSummary(toolResults)}`
+    );
   }
   messages.push(buildAllFailedNudge(failed.attempt, failed.limit + 1, setup.servingClass));
   return "proceed";

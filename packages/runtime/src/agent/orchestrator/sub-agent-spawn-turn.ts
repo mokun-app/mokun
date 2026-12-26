@@ -8,7 +8,6 @@ import type { HistoryManager } from "./history/history-manager.js";
 import { SubAgentResultCompactor, verifyFilesExist } from "./sub-agent-results.js";
 import type { SubAgentHandler } from "./sub-agent-handler.js";
 import type { SubAgentCallResult } from "./sub-agent-run-report.js";
-import { classifySubAgentResult } from "./sub-agent-partial.js";
 import { SUB_AGENT_WRITE_OWNER } from "../sub-agent/sub-agent-executor-helpers.js";
 import { recordLedgerFileWrite } from "./loop-turn/loop-turn-file-ledger.js";
 import {
@@ -126,11 +125,8 @@ function collectSubAgentOutcomes(
       return { spawnCall, compactResult: result.output, claimedFiles: [], written: [] };
     }
     reportCount += 1;
-    // Structured outcome only — free-text "error"/"failed" in summaries must not
-    // mark a successful run incomplete (see classifySubAgentResult).
-    const outcome = classifySubAgentResult(result.output);
-    if (outcome === "failed" || outcome === "partial") allReportsCompleted = false;
-    const compactResult = subAgentResultCompactor.compact(result.output);
+    if (result.outcome !== "completed") allReportsCompleted = false;
+    const compactResult = subAgentResultCompactor.compact(result.output, result.outcome);
     reportTexts.push(compactResult);
     return {
       spawnCall,

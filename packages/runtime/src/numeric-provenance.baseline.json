@@ -114,7 +114,6 @@
   "packages/runtime/src/agent/orchestrator/run-control-pressure.ts#MAX_TURNS_ALIVE_UNSERVED",
   "packages/runtime/src/agent/orchestrator/sub-agent-parent-context.ts#MAX_REPO_EXCERPT_CHARS",
   "packages/runtime/src/agent/orchestrator/sub-agent-parent-context.ts#MAX_WORKPLAN_EXCERPT_CHARS",
-  "packages/runtime/src/agent/orchestrator/sub-agent-partial.ts#SUBAGENT_PARTIAL_TAIL_WINDOW",
   "packages/runtime/src/agent/orchestrator/sub-agent-results.ts#REPORT_BODY_CHARS",
   "packages/runtime/src/agent/orchestrator/turn-efficiency-advisor.ts#SINGLE_READ_EXPANDING_LIMIT",
   "packages/runtime/src/agent/orchestrator/turn-efficiency-advisor.ts#SINGLE_READ_STAGNANT_LIMIT",

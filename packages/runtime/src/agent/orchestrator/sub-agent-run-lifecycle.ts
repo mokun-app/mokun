@@ -18,6 +18,7 @@ import {
   type SubAgentCallContext,
   type SubAgentCallResult
 } from "./sub-agent-run-report.js";
+import { worstOutcome } from "./sub-agent-partial.js";
 
 export interface SubAgentEntry {
   readonly session: SubAgentSession;
@@ -107,9 +108,15 @@ export function settleRun(
     ? {
         output: `${carried.output}\n\n---\n\n${formatted.text}`,
         isReport: true,
+        outcome: worstOutcome([carried.outcome, formatted.outcome]),
         filesWritten: [...new Set([...carried.filesWritten, ...written])]
       }
-    : { output: formatted.text, isReport: true, filesWritten: [...written] };
+    : {
+        output: formatted.text,
+        isReport: true,
+        outcome: formatted.outcome,
+        filesWritten: [...written]
+      };
   // Settle the entry before any listener runs: a throwing listener must
   // never leave it "running" and hold every later final answer.
   entry.lastResult = callResult;

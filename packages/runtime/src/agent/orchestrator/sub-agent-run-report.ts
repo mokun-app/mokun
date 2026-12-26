@@ -7,7 +7,7 @@ import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text
 import type { SubAgentSession } from "../sub-agent/sub-agent-executor.js";
 import type { SubAgentModelPick } from "../sub-agent/sub-agent-model-pick.js";
 import type { SubAgentParentBrief, SubAgentRunResult } from "../sub-agent/types.js";
-import { classifySubAgentResult, type SubAgentResultOutcome } from "./sub-agent-partial.js";
+import { subAgentOutcome, type SubAgentResultOutcome } from "./sub-agent-partial.js";
 
 /** Parent-side facts a spawn or resume runs under (built per parent turn). */
 export interface SubAgentCallContext {
@@ -28,6 +28,8 @@ export interface SubAgentCallResult {
   output: string;
   /** True when `output` is a run report (booked + compacted by the spawn turn). */
   isReport: boolean;
+  /** Set with `isReport`: how the run, or the worst of several, ended. */
+  outcome?: SubAgentResultOutcome;
   filesWritten: string[];
 }
 
@@ -36,6 +38,7 @@ export interface SubAgentBackgroundReport {
   agentId: string;
   name: string;
   report: string;
+  outcome: SubAgentResultOutcome;
   filesWritten: string[];
 }
 
@@ -49,10 +52,7 @@ export function plain(output: string): SubAgentCallResult {
   return { output, isReport: false, filesWritten: [] };
 }
 
-/**
- * The report the main agent reads. The header keeps the harness markers
- * `classifySubAgentResult` reads (`[sub-agent NAME failed]`, partial label).
- */
+/** The report the main agent reads; its header states the outcome. */
 export function formatRunReport(
   session: SubAgentSession,
   result: SubAgentRunResult,
@@ -62,7 +62,7 @@ export function formatRunReport(
   const { id, name, type } = session.state;
   const body =
     result.completedNaturally && result.finalMessage ? result.finalMessage : result.output;
-  const outcome = classifySubAgentResult(result.output);
+  const outcome = subAgentOutcome(result);
   const header =
     outcome === "failed"
       ? `[sub-agent ${name} failed]`

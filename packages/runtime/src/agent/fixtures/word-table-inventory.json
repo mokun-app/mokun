@@ -71,11 +71,6 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "agent/orchestrator/sub-agent-partial.ts": {
-      "count": 1,
-      "kind": "code-or-enum",
-      "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
-    },
     "agent/orchestrator/tool-progress-classes.ts": {
       "count": 1,
       "kind": "code-or-enum",

@@ -74,6 +74,7 @@ export async function executeSubAgentRun(
           output: "[sub-agent cancelled before it started]",
           finalMessage: "",
           completedNaturally: false,
+          stoppedBy: "cancelled",
           filesWritten: []
         },
         written: new Set<string>()
@@ -102,6 +103,7 @@ export async function executeSubAgentRun(
         output: `<error>\nSubagent ${state.name} failed: ${msg}\n</error>${mergeNote}`,
         finalMessage: "",
         completedNaturally: false,
+        stoppedBy: "error",
         filesWritten: merged?.applied ?? []
       },
       written: new Set<string>(merged?.applied)

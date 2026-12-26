@@ -25,12 +25,13 @@ import {
 } from "./sub-agent-loop-guards.js";
 import { bookToolResults, executeToolBatch } from "./sub-agent-executor-tool-batch.js";
 import type { SubAgentAirlockProfile } from "./sub-agent-tool-call-runner.js";
-import type { SubAgentEventHandler } from "./types.js";
+import type { SubAgentEventHandler, SubAgentStop } from "./types.js";
 import type { SubAgentSession } from "./sub-agent-executor.js";
 import {
+  abortOnMalformedCalls,
+  abortRun,
   applyExploreGuard,
   applyFailureGuard,
-  MALFORMED_CALLS,
   settleToolCallFreeTurn
 } from "./sub-agent-turn-guards.js";
 import { RunRecovery, spendRecovery } from "../turn/run/recovery-engine.js";
@@ -62,11 +63,13 @@ export interface SubAgentRunProgress {
   turnCount: number;
   /** True when the loop exited with a final answer (not abort / max-turns). */
   completedNaturally: boolean;
+  /** Set by the guard that ended the loop. */
+  stoppedBy?: SubAgentStop;
 }
 
-/** The bound that ran out, named as the run's abort marker names it. */
+/** A spent cut-call budget, named as the run's abort marker names what was cut. */
 interface Exhausted {
-  exhausted: string;
+  exhausted: "cut-off tool calls" | "cut-off writes";
 }
 
 /**
@@ -167,7 +170,6 @@ export async function driveSubAgentTurns(
   const { config } = session;
   const recovery = new RunRecovery();
 
-  let stoppedByGuard = false;
   while (progress.turnCount < setup.maxTurns && !config.abortSignal?.aborted) {
     progress.turnCount++;
     enqueueInbox(session);
@@ -177,8 +179,7 @@ export async function driveSubAgentTurns(
     const streamed = await streamSubAgentTurn(config, setup, messages, recovery, onEvent);
     if (streamed === "retry") continue;
     if (streamed === "exhausted") {
-      progress.output += `\n[sub-agent aborted after repeated ${MALFORMED_CALLS}]`;
-      stoppedByGuard = true;
+      abortOnMalformedCalls(progress);
       break;
     }
     const { acc, turnUsage } = streamed;
@@ -191,8 +192,7 @@ export async function driveSubAgentTurns(
     const admitted = admitTurnCalls(session, setup, acc, toolCalls, turnUsage, recovery);
     if (admitted === "retry") continue;
     if ("exhausted" in admitted) {
-      progress.output += `\n[sub-agent aborted after repeated ${admitted.exhausted}]`;
-      stoppedByGuard = true;
+      abortRun(progress, "truncatedWrite", `repeated ${admitted.exhausted}`);
       break;
     }
     toolCalls = admitted.toolCalls;
@@ -203,10 +203,7 @@ export async function driveSubAgentTurns(
         recovery,
         resumedSession
       });
-      if (step === "break") {
-        stoppedByGuard = true;
-        break;
-      }
+      if (step === "break") break;
       continue;
     }
     recovery.giveBack(subAgentRefundKeys("toolTurn"));
@@ -219,15 +216,12 @@ export async function driveSubAgentTurns(
     );
 
     bookToolResults(session, toolCalls, toolResults, writtenThisRun);
-    if (applyFailureGuard(messages, toolResults, recovery, setup, progress) === "break") {
-      stoppedByGuard = true;
-      break;
-    }
+    if (applyFailureGuard(messages, toolResults, recovery, setup, progress) === "break") break;
     applyExploreGuard(session, toolCalls, recovery, setup);
   }
 
   const budgetSpent =
-    !stoppedByGuard &&
+    progress.stoppedBy === undefined &&
     !progress.completedNaturally &&
     !config.abortSignal?.aborted &&
     progress.turnCount >= setup.maxTurns;

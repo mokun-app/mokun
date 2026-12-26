@@ -214,7 +214,7 @@ export async function deliverBackgroundSubAgentReports(
         loopCtx.verify.noteWorkspaceChanged();
       }
     });
-    const compacted = host.subAgentResultCompactor.compact(report.report);
+    const compacted = host.subAgentResultCompactor.compact(report.report, report.outcome);
     noteUntrustedProse(host.untrustedContentLedger, compacted);
     host.history.addSystemNoticeOnce(
       `[BACKGROUND SUB-AGENT FINISHED] ${report.name} (${report.agentId}). Its report is below; ` +

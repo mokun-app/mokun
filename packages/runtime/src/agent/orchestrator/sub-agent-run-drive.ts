@@ -22,7 +22,7 @@ import {
   type SubAgentMergeTarget
 } from "../sub-agent/sub-agent-worktree-merge.js";
 import { appendParentMessage, type SubAgentSession } from "../sub-agent/sub-agent-executor.js";
-import type { SubAgentRunResult } from "../sub-agent/types.js";
+import type { SubAgentRunResult, SubAgentStop } from "../sub-agent/types.js";
 import { trackStopHook } from "./phases/finalize-turn-stop-hook.js";
 import { RunRecovery, spendRecovery } from "../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
@@ -63,7 +63,14 @@ export interface SubAgentRunOutcome {
 async function driveInPlace(drive: SubAgentRunDrive): Promise<SubAgentRunOutcome> {
   const { session, abortSignal, hookRunner } = drive;
   const written = new Set<string>();
-  const again = () => runAsSubAgentWorker(drive.worker, drive.run);
+  // A later pass answers a queued message or a hook's reason, not the whole
+  // task: one that finishes does not undo that an earlier pass stopped short.
+  let stoppedBy: SubAgentStop | undefined;
+  const again = async (): Promise<SubAgentRunResult> => {
+    const pass = await runAsSubAgentWorker(drive.worker, drive.run);
+    stoppedBy = pass.stoppedBy ?? stoppedBy;
+    return stoppedBy ? { ...pass, stoppedBy } : pass;
+  };
   let result = await again();
   const answerInbox = async (): Promise<void> => {
     while (session.inbox.length > 0 && !abortSignal.aborted) {

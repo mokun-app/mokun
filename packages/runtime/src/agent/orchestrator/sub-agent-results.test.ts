@@ -93,10 +93,13 @@ describe("SubAgentResultCompactor", () => {
     expect(failed).toContain("[sub-agent Glyph failed]");
   });
 
-  it("labels a report without a harness header from its markers", () => {
+  it("labels a report without a harness header from its outcome", () => {
     const compactor = new SubAgentResultCompactor();
-    expect(compactor.compact("<error>\nSubagent X failed: boom\n</error>")).toContain(
+    expect(compactor.compact("<error>\nSubagent X failed: boom\n</error>", "failed")).toContain(
       "[sub-agent failed]"
+    );
+    expect(compactor.compact("Already reported.", "partial")).toContain(
+      "returned partial or interrupted result"
     );
     expect(compactor.compact("[sub-agent Glyph failed] trailing")).toContain(
       "[sub-agent Glyph failed]"
