@@ -7,9 +7,9 @@ import type { runEvaluateItems } from "./evaluate.js";
 import type {
   runCanvasPointerProbe,
   runClickInteractions,
-  runFillInteractions,
-  runKeyboardInteractions
+  runFillInteractions
 } from "./interactions.js";
+import type { runKeyboardInteractions } from "./keyboard-interactions.js";
 import {
   BROWSER_VERIFY_INFRA_MESSAGE,
   looksLikeBrowserInfrastructureError

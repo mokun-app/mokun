@@ -12,9 +12,9 @@ import {
   detectCanvasApp,
   runCanvasPointerProbe,
   runClickInteractions,
-  runFillInteractions,
-  runKeyboardInteractions
+  runFillInteractions
 } from "./interactions.js";
+import { runKeyboardInteractions } from "./keyboard-interactions.js";
 import { measureDeviceOverflow } from "./verify-device.js";
 import { loadPlaywrightModule, verifyTimeouts } from "./playwright.js";
 import { captureVerifyScreenshot } from "./screenshot.js";
