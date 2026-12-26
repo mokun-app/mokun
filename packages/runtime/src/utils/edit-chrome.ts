@@ -137,3 +137,20 @@ export function stripPairedEditChrome(text: string, classes: ReadonlySet<EditChr
   if (classes.has("hash-anchor")) out = stripHashAnchorPrefixes(out);
   return out;
 }
+
+/**
+ * The pair a replacement retries with when the needle carries tool chrome: the
+ * needle stripped, the new text by the same classes. Undefined without chrome.
+ */
+export function stripPairedReplacement(
+  oldText: string,
+  newText: string
+): { oldText: string; newText: string; classes: ReadonlySet<EditChromeClass> } | undefined {
+  const stripped = stripEditChromeDetailed(oldText);
+  if (stripped.classes.size === 0) return undefined;
+  return {
+    oldText: stripped.text,
+    newText: stripPairedEditChrome(newText, stripped.classes),
+    classes: stripped.classes
+  };
+}

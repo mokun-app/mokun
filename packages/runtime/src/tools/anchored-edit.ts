@@ -172,9 +172,14 @@ interface LineSplice {
   lines: string[];
 }
 
+/** The text an edit puts into the file: `text` without pasted hash-line markers. */
+export function anchoredEditText(edit: { text?: string }): string {
+  return stripHashes(edit.text || "");
+}
+
 function toSplice({ lineIdx, endIdx, edit }: ResolvedEdit): LineSplice {
   const editType = edit.edit_type ?? "replace";
-  const cleanText = stripHashes(edit.text || "");
+  const cleanText = anchoredEditText(edit);
   const lines = cleanText === "" ? [] : cleanText.split(/\r?\n/);
   switch (editType) {
     case "insert_after":

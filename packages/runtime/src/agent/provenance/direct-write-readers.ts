@@ -3,6 +3,7 @@
  * read through the parsers the handlers use.
  */
 
+import { anchoredEditText } from "../../tools/anchored-edit.js";
 import { coerceNotebookEdits } from "../../tools/notebook/notebook-edit.js";
 import { parseWorkspacePatch } from "../../tools/workspace-write/patch-parse.js";
 import { readAppendSlots } from "../../tools/workspace-write/append-args.js";
@@ -12,6 +13,7 @@ import {
   replaceEditPath
 } from "../../tools/workspace-write/replace-args.js";
 import { coerceSymbolReplacements } from "../../tools/workspace-write/symbol-replacement-args.js";
+import { stripPairedReplacement } from "../../utils/edit-chrome.js";
 import { asStringArray, coerceFileContentArg } from "../../utils/tool-arg-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
@@ -47,6 +49,19 @@ function appendWrites(args: Args): DirectTextWrite[] {
   return [...wholeFileWrites(args), ...texts.flatMap((text) => writeOf(args.path, text))];
 }
 
+/**
+ * An edit's new text as it can land: as sent, and as the handler retries it
+ * when the needle was pasted with read-output chrome.
+ */
+function editWrites(path: unknown, newText: unknown, oldText: unknown): DirectTextWrite[] {
+  const sent = writeOf(path, newText, oldText);
+  if (typeof newText !== "string" || typeof oldText !== "string") return sent;
+  const stripped = stripPairedReplacement(oldText, newText);
+  return stripped && stripped.newText !== newText
+    ? [...sent, ...writeOf(path, stripped.newText, stripped.oldText)]
+    : sent;
+}
+
 /** A patch that does not parse writes nothing. */
 function patchWrites(patch: unknown): DirectTextWrite[] {
   if (typeof patch !== "string" || !patch.trim()) return [];
@@ -55,7 +70,7 @@ function patchWrites(patch: unknown): DirectTextWrite[] {
       if (operation.kind === "add") return writeOf(operation.path, operation.content);
       if (operation.kind === "delete") return [];
       const target = operation.moveTo ?? operation.path;
-      return operation.hunks.flatMap((hunk) => writeOf(target, hunk.newText, hunk.oldText));
+      return operation.hunks.flatMap((hunk) => editWrites(target, hunk.newText, hunk.oldText));
     });
   } catch (error) {
     noteSuppressedError("direct-write-readers.patchWrites", error, "probe");
@@ -74,11 +89,11 @@ function replaceWrites(args: Args, sent: () => Args): DirectTextWrite[] {
   const topPath = typeof args.path === "string" ? args.path : "";
   const edits = replaceEditEntries(args.edits).flatMap((entry) =>
     isRecord(entry)
-      ? writeOf(replaceEditPath(entry) ?? topPath, entry.new_string, entry.old_string)
+      ? editWrites(replaceEditPath(entry) ?? topPath, entry.new_string, entry.old_string)
       : []
   );
   return [
-    ...writeOf(topPath, args.new_string, args.old_string),
+    ...editWrites(topPath, args.new_string, args.old_string),
     ...edits,
     ...patchWrites(args.patch)
   ];
@@ -89,7 +104,11 @@ function anchoredWrites(args: Args): DirectTextWrite[] {
   return files.flatMap((file) => {
     if (!isRecord(file) || !Array.isArray(file.edits)) return [];
     const edits: unknown[] = file.edits;
-    return edits.flatMap((edit) => (isRecord(edit) ? writeOf(file.path, edit.text) : []));
+    return edits.flatMap((edit) =>
+      isRecord(edit) && typeof edit.text === "string"
+        ? writeOf(file.path, anchoredEditText({ text: edit.text }))
+        : []
+    );
   });
 }
 

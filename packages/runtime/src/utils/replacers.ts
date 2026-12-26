@@ -1,9 +1,5 @@
 import { withLineEnding } from "./text-file-codec.js";
-import {
-  stripEditChromeDetailed,
-  stripPairedEditChrome,
-  type EditChromeClass
-} from "./edit-chrome.js";
+import { stripPairedReplacement, type EditChromeClass } from "./edit-chrome.js";
 import {
   buildFailurePreview,
   countOccurrences,
@@ -148,10 +144,15 @@ function cascadeWithChrome(
   // Models paste workspace_read `N: ` prefixes or unified-diff `+/-` into
   // needles. Only after the verbatim needle missed, retry with the chrome
   // stripped — and strip new_string only by the classes the needle needed.
-  const stripped = stripEditChromeDetailed(oldText);
-  if (stripped.classes.size === 0) return raw;
-  const pairedNew = stripPairedEditChrome(newText, stripped.classes);
-  const retry = cascadeReplaceVerbatim(content, stripped.text, pairedNew, replacers, options);
+  const stripped = stripPairedReplacement(oldText, newText);
+  if (!stripped) return raw;
+  const retry = cascadeReplaceVerbatim(
+    content,
+    stripped.oldText,
+    stripped.newText,
+    replacers,
+    options
+  );
   if (!retry.ok) return retry;
   return withEditedRegion(content, { ...retry, strippedChrome: [...stripped.classes] });
 }
