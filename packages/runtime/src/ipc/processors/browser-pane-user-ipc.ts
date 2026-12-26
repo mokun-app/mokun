@@ -2,7 +2,7 @@
  * The browser pane's user controls over IPC beyond navigation and input: stop,
  * handing the page to the user, find in page, zoom, address suggestions and the marked-area reference. Each
  * answers `{ success }` like the other `browserPane*` methods; the session
- * scoping and the host come from the workbench processor.
+ * scoping and the host come from `browser-pane-ipc.ts` and the workbench processor.
  */
 
 import { AttachmentAdmissionError } from "../../attachments/attachment-limits.js";

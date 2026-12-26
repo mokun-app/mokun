@@ -38,7 +38,7 @@ import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { IpcActionResult } from "../protocol.js";
-import { admitPickedReference } from "./workbench-processor.js";
+import { admitPickedReference } from "./browser-pane-ipc.js";
 
 function text(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value : undefined;

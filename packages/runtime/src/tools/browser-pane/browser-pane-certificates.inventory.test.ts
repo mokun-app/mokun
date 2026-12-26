@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 const RUNTIME_SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 /** The files that may call the exception grant, relative to the runtime source root. */
-const OWNERS = ["tools/browser-pane/browser-pane-host.ts", "ipc/processors/workbench-processor.ts"];
+const OWNERS = ["tools/browser-pane/browser-pane-host.ts", "ipc/processors/browser-pane-ipc.ts"];
 
 function productFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
