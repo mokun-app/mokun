@@ -12,6 +12,7 @@ import {
   collectSuccessfulWrites,
   isPreviewedCall
 } from "./sub-agent-write-tracking.js";
+import { parseWriteToolPaths } from "../turn/tool-call/tool-call-parsing.js";
 import type { SubAgentEventHandler } from "./types.js";
 import type { SubAgentSession } from "./sub-agent-executor.js";
 
@@ -71,6 +72,13 @@ export function bookToolResults(
     session.appendFingerprints
   );
   for (const write of successfulWrites) writtenThisRun.add(write.path);
+  for (const [index, tc] of toolCalls.entries()) {
+    const result = toolResults[index];
+    if (!result || !isPreviewedCall(result)) continue;
+    for (const path of parseWriteToolPaths(tc.function.name, tc.function.arguments)) {
+      session.previewedPaths.add(path);
+    }
+  }
   if (successfulWrites.length > 0) {
     session.messages.push(buildWriteLedgerMessage(successfulWrites));
   }

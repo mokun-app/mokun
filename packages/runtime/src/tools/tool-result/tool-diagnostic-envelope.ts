@@ -14,6 +14,7 @@ export type ToolDiagnosticClass =
   | "noop_replace"
   | "overlapping_write"
   | "claimed_files_missing"
+  | "claimed_files_previewed"
   | "subagent_batch_complete";
 
 export type ToolDiagnosticSeverity = "info" | "warning" | "error";

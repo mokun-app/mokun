@@ -95,7 +95,8 @@ function withCarried(carried: SubAgentCallResult, own: SubAgentCallResult): SubA
     output: headedByWorst(`${carried.output}\n\n---\n\n${own.output}`, carried.outcome, outcome),
     isReport: true,
     outcome,
-    filesWritten: [...new Set([...carried.filesWritten, ...own.filesWritten])]
+    filesWritten: [...new Set([...carried.filesWritten, ...own.filesWritten])],
+    filesPreviewed: [...(carried.filesPreviewed ?? []), ...(own.filesPreviewed ?? [])]
   };
 }
 
@@ -119,7 +120,8 @@ export function settleRun(
     output: formatted.text,
     isReport: true,
     outcome: formatted.outcome,
-    filesWritten: [...written]
+    filesWritten: [...written],
+    filesPreviewed: [...entry.session.previewedPaths]
   };
   const callResult = carried ? withCarried(carried, own) : own;
   // Settle the entry before any listener runs: a throwing listener must

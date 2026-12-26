@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import type { ModelRole } from "../../models/types.js";
 import type {
   ProviderMessage,
@@ -25,6 +27,7 @@ import {
 import {
   buildSubAgentBatchCompleteDiagnostic,
   buildSubAgentMissingFilesDiagnostic,
+  buildSubAgentPreviewedFilesDiagnostic,
   buildSubAgentRewriteDiagnostic,
   buildSubAgentSharedPathsDiagnostic,
   findSharedWrites
@@ -104,6 +107,7 @@ interface SubAgentOutcome {
   compactResult: string;
   claimedFiles: string[];
   written: string[];
+  previewed: string[];
 }
 
 function collectSubAgentOutcomes(
@@ -122,7 +126,8 @@ function collectSubAgentOutcomes(
   const outcomes = spawnCalls.map((spawnCall, i) => {
     const result = rawResults[i]!;
     if (!result.isReport) {
-      return { spawnCall, compactResult: result.output, claimedFiles: [], written: [] };
+      const compactResult = result.output;
+      return { spawnCall, compactResult, claimedFiles: [], written: [], previewed: [] };
     }
     reportCount += 1;
     if (result.outcome !== "completed") allReportsCompleted = false;
@@ -132,7 +137,8 @@ function collectSubAgentOutcomes(
       spawnCall,
       compactResult,
       claimedFiles: subAgentResultCompactor.claimedFiles(result.output),
-      written: result.filesWritten
+      written: result.filesWritten,
+      previewed: result.filesPreviewed ?? []
     };
   });
   return { outcomes, reportCount, allReportsCompleted, reportTexts };
@@ -152,6 +158,20 @@ function emitSpawnToolCalls(
       arguments: spawnCall.function.arguments
     });
   }
+}
+
+/** Splits off the claims that name a file the run only previewed: a dry run put none on disk. */
+function separatePreviewedClaims(
+  workspaceRoot: string,
+  outcome: SubAgentOutcome
+): SubAgentOutcome & { previewedClaims: string[] } {
+  const previewed = new Set(outcome.previewed.map((p) => path.resolve(workspaceRoot, p)));
+  const isPreviewed = (p: string): boolean => previewed.has(path.resolve(workspaceRoot, p));
+  return {
+    ...outcome,
+    claimedFiles: outcome.claimedFiles.filter((p) => !isPreviewed(p)),
+    previewedClaims: outcome.claimedFiles.filter(isPreviewed)
+  };
 }
 
 /** The batch's claimed files checked on disk, and from them what each call landed. */
@@ -184,7 +204,7 @@ async function checkSubAgentClaims(
 function answerSubAgentCalls(
   sinks: Pick<SubAgentSpawnTurnOptions, "orchestratorId" | "history" | "eventEmitter">,
   batch: {
-    outcomes: readonly SubAgentOutcome[];
+    outcomes: ReadonlyArray<SubAgentOutcome & { previewedClaims: string[] }>;
     landedBySpawn: readonly Set<string>[];
     overlaps: ReturnType<typeof findSharedWrites>;
     missing: ReadonlySet<string>;
@@ -195,7 +215,7 @@ function answerSubAgentCalls(
 ): void {
   const { orchestratorId, history, eventEmitter } = sinks;
   const { outcomes, landedBySpawn, overlaps, missing, reportCount, allReportsCompleted } = batch;
-  outcomes.forEach(({ spawnCall, compactResult, claimedFiles }, i) => {
+  outcomes.forEach(({ spawnCall, compactResult, claimedFiles, previewedClaims }, i) => {
     const missingFiles = claimedFiles.filter((filePath) => missing.has(filePath));
     const rewrittenFiles = bookSubAgentWrites(landedBySpawn[i]!, booking);
 
@@ -203,6 +223,8 @@ function answerSubAgentCalls(
     const overlap = overlaps.get(i);
     if (overlap) diagnostics.push(buildSubAgentSharedPathsDiagnostic(overlap));
     if (rewrittenFiles.length > 0) diagnostics.push(buildSubAgentRewriteDiagnostic(rewrittenFiles));
+    if (previewedClaims.length > 0)
+      diagnostics.push(buildSubAgentPreviewedFilesDiagnostic(previewedClaims));
     if (missingFiles.length > 0)
       diagnostics.push(buildSubAgentMissingFilesDiagnostic(missingFiles));
     if (reportCount > 1 && allReportsCompleted && i === outcomes.length - 1) {
@@ -287,7 +309,8 @@ export async function processSubAgentSpawnTurn(options: SubAgentSpawnTurnOptions
     await Promise.all(reportTexts.map((text) => Promise.resolve(onSubAgentReport(text))));
   }
 
-  const { missing, landedBySpawn, overlaps } = await checkSubAgentClaims(workspaceRoot, outcomes);
+  const checked = outcomes.map((o) => separatePreviewedClaims(workspaceRoot, o));
+  const { missing, landedBySpawn, overlaps } = await checkSubAgentClaims(workspaceRoot, checked);
   if (missing.size > 0) allReportsCompleted = false;
 
   const booking: SubAgentWriteBooking = {
@@ -298,7 +321,7 @@ export async function processSubAgentSpawnTurn(options: SubAgentSpawnTurnOptions
   };
   answerSubAgentCalls(
     { orchestratorId, history, eventEmitter },
-    { outcomes, landedBySpawn, overlaps, missing, reportCount, allReportsCompleted },
+    { outcomes: checked, landedBySpawn, overlaps, missing, reportCount, allReportsCompleted },
     booking
   );
 }

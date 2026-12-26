@@ -36,6 +36,8 @@ export interface SubAgentCallResult {
   /** Set with `isReport`: how the run, or the worst of several, ended. */
   outcome?: SubAgentResultOutcome;
   filesWritten: string[];
+  /** Write targets the run only previewed (dry run). */
+  filesPreviewed?: string[];
 }
 
 /** One finished run the main agent has not seen yet (background completion). */

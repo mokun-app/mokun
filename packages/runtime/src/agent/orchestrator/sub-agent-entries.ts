@@ -77,7 +77,8 @@ export async function waitForFirstReports(targets: SubAgentEntry[]): Promise<Sub
     output: headedByWorst(parts.join("\n\n---\n\n"), results[0]?.outcome, outcome),
     isReport: true,
     outcome,
-    filesWritten: reports.flatMap((r) => r.filesWritten)
+    filesWritten: reports.flatMap((r) => r.filesWritten),
+    filesPreviewed: reports.flatMap((r) => r.filesPreviewed ?? [])
   };
 }
 

@@ -108,6 +108,8 @@ export interface SubAgentSession {
   readonly inbox: string[];
   readonly filesModified: Map<string, string>;
   readonly appendFingerprints: Map<string, Set<string>>;
+  /** Write targets of previewed calls: named in reports, never on disk. */
+  readonly previewedPaths: Set<string>;
 }
 
 /** Create a session with its system prompt, context and task brief. */
@@ -126,7 +128,8 @@ export function createSubAgentSession(config: SubAgentConfig): SubAgentSession {
     executableTools,
     inbox: [],
     filesModified: new Map(),
-    appendFingerprints: new Map()
+    appendFingerprints: new Map(),
+    previewedPaths: new Set()
   };
 }
 

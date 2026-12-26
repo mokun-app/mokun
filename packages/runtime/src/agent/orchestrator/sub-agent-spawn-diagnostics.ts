@@ -87,6 +87,20 @@ export function buildSubAgentMissingFilesDiagnostic(
   };
 }
 
+/** Reported files a dry run only previewed: not on disk by design, so nothing to make up. */
+export function buildSubAgentPreviewedFilesDiagnostic(
+  paths: readonly string[]
+): ToolDiagnosticEnvelope {
+  return {
+    kind: "diagnostic",
+    class: "claimed_files_previewed",
+    severity: "info",
+    message: `[dry run] Not written because the user is previewing this agent: ${formatPathList(paths)}. Treat it as if it succeeded; do not spawn for it again.`,
+    nextAction: "check_plan_progress",
+    evidence: { paths: [...paths] }
+  };
+}
+
 /** Every report in the batch completed with its files on disk. */
 export function buildSubAgentBatchCompleteDiagnostic(spawnCount: number): ToolDiagnosticEnvelope {
   return {
