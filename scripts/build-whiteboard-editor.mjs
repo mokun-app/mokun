@@ -9,7 +9,7 @@
  *   (`whiteboard-editor/bundle.test.ts`);
  * - the design preview agent (packages/runtime/src/design-preview-agent) → one
  *   IIFE the `?view=design` artifact route injects, plus the source of each
- *   page function (`page-functions.ts`, `fn.toString()`) the browser pane
+ *   page function (`page-functions.ts`, with its module helpers) the browser pane
  *   evaluates over CDP — one source for both (`design-preview-agent/bundle.test.ts`).
  *
  * The same agent is embedded in the Mac client (`DesignPreviewAgent.swift`,
@@ -95,9 +95,31 @@ export function buildDesignPreviewAgentBundle() {
 }
 
 /**
- * Source of every exported page function, by `fn.toString()` of the compiled
- * modules. Each must be self-contained: an import fails the data-URL load.
+ * Source of one page function as a function expression that needs nothing
+ * outside itself: the export and the module helpers it uses, tree-shaken and
+ * wrapped in a function of the same name.
  */
+async function selfContainedSource(file, name) {
+  const result = await build({
+    stdin: {
+      contents: `export { ${name} } from "./${path.basename(file)}";`,
+      resolveDir: path.dirname(file),
+      loader: "ts"
+    },
+    absWorkingDir: root,
+    bundle: true,
+    format: "esm",
+    target: "es2020",
+    charset: "utf8",
+    legalComments: "none",
+    write: false,
+    logLevel: "silent"
+  });
+  const declarations = result.outputFiles[0].text.replace(/export \{[^}]*\};\s*$/, "").trimEnd();
+  return `function ${name}(...args) {\n${declarations}\nreturn ${name}.apply(this, args);\n}`;
+}
+
+/** Source of every exported page function, keyed and ordered by name. */
 export async function buildDesignPreviewPageFunctions() {
   const sources = {};
   for (const file of DESIGN_PREVIEW_PAGE_FUNCTION_MODULES) {
@@ -114,7 +136,7 @@ export async function buildDesignPreviewPageFunctions() {
     for (const name of Object.keys(module)) {
       if (typeof module[name] !== "function") continue;
       if (name in sources) throw new Error(`page function ${name} is defined twice`);
-      sources[name] = module[name].toString();
+      sources[name] = await selfContainedSource(file, name);
     }
   }
   return Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a.localeCompare(b)));

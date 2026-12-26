@@ -1,8 +1,8 @@
 /**
  * Page-side functions, second half (see `page-functions.ts` for the rules):
  * comment pins, the Edit-mode preview stylesheet and the computed-style read.
- * Every function is SELF-CONTAINED, like its sibling's (the bundle script
- * serialises both modules the same way).
+ * No imports, like its sibling: the bundle script serialises each export of
+ * both modules with the module helpers it uses.
  */
 
 import type { PageOverlayColors } from "./overlay-colors.js";
@@ -21,6 +21,127 @@ export interface PageMarker {
   n: number;
   selector: string;
   label?: string;
+}
+
+/** The stylesheet of the pin layer: the numbered badge and the outline of its element. */
+function markerStyle(colors: PageOverlayColors): HTMLStyleElement {
+  const style = document.createElement("style");
+  style.textContent =
+    ".m{position:fixed;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:" +
+    colors.pin +
+    ";color:" +
+    colors.pinInk +
+    ";font:600 11px/20px -apple-system,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px " +
+    colors.pinInk +
+    ",0 2px 6px " +
+    colors.pinShadow +
+    ";}" +
+    ".o{position:fixed;border:2px solid " +
+    colors.pinOutline +
+    ";border-radius:4px;box-sizing:border-box;}";
+  return style;
+}
+
+interface MarkerItem {
+  marker: PageMarker;
+  outline: HTMLElement;
+  badge: HTMLElement;
+}
+
+/**
+ * The first element a pin's selector names. A pin picked inside an open shadow
+ * root or a same-origin frame stores a selector relative to that tree, so the
+ * walk mirrors `findElementBySelector`, leaving out the pin layer itself.
+ */
+function findPinned(
+  tree: Document | ShadowRoot,
+  selector: string,
+  depth: number,
+  layerHost: Element
+): Element | null {
+  let hit: Element | null = null;
+  try {
+    hit = tree.querySelector(selector);
+  } catch {
+    return null;
+  }
+  if (hit || depth > 8) return hit;
+  const all = tree.querySelectorAll("*");
+  for (let index = 0; index < all.length; index++) {
+    const el = all[index]!;
+    if (el === layerHost) continue;
+    let inner: Element | null = null;
+    if (el.shadowRoot) inner = findPinned(el.shadowRoot, selector, depth + 1, layerHost);
+    if (!inner && (el.localName === "iframe" || el.localName === "frame")) {
+      let doc: Document | null = null;
+      try {
+        doc = (el as HTMLIFrameElement).contentDocument;
+      } catch {
+        doc = null;
+      }
+      if (doc) inner = findPinned(doc, selector, depth + 1, layerHost);
+    }
+    if (inner) return inner;
+  }
+  return null;
+}
+
+/** Put each pin and outline on its element's box; a pin without a box is hidden. */
+function placeMarkers(
+  items: readonly MarkerItem[],
+  find: (selector: string) => Element | null
+): void {
+  for (const { marker, outline, badge } of items) {
+    const el = find(marker.selector);
+    const box = el ? el.getBoundingClientRect() : null;
+    const shown = !!box && box.width + box.height > 0;
+    outline.style.display = badge.style.display = shown ? "" : "none";
+    if (!box || !shown) continue;
+    Object.assign(outline.style, {
+      left: box.left + "px",
+      top: box.top + "px",
+      width: box.width + "px",
+      height: box.height + "px"
+    });
+    Object.assign(badge.style, {
+      left: Math.max(0, box.right - 10) + "px",
+      top: Math.max(0, box.top - 10) + "px"
+    });
+  }
+}
+
+/**
+ * Run `place` after scrolling, resizing and DOM changes, at most once a frame;
+ * `changed` runs on a DOM change before it. Returns the undo.
+ */
+function followPage(place: () => void, changed: () => void): () => void {
+  let frame = 0;
+  const schedule = (): void => {
+    if (!frame) {
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        place();
+      });
+    }
+  };
+  addEventListener("scroll", schedule, true);
+  addEventListener("resize", schedule);
+  const observer = new MutationObserver(() => {
+    changed();
+    schedule();
+  });
+  observer.observe(document.documentElement, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    characterData: true
+  });
+  return () => {
+    observer.disconnect();
+    removeEventListener("scroll", schedule, true);
+    removeEventListener("resize", schedule);
+    if (frame) cancelAnimationFrame(frame);
+  };
 }
 
 /**
@@ -50,21 +171,7 @@ export function paintCommentMarkers(markers: PageMarker[], colors: PageOverlayCo
   host.style.cssText =
     "position:fixed;inset:0;pointer-events:none;z-index:2147483647;contain:strict;";
   const root = host.attachShadow({ mode: "open" });
-  const style = document.createElement("style");
-  style.textContent =
-    ".m{position:fixed;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:" +
-    colors.pin +
-    ";color:" +
-    colors.pinInk +
-    ";font:600 11px/20px -apple-system,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px " +
-    colors.pinInk +
-    ",0 2px 6px " +
-    colors.pinShadow +
-    ";}" +
-    ".o{position:fixed;border:2px solid " +
-    colors.pinOutline +
-    ";border-radius:4px;box-sizing:border-box;}";
-  root.appendChild(style);
+  root.appendChild(markerStyle(colors));
   const items = markers.map((marker) => {
     const outline = document.createElement("div");
     outline.className = "o";
@@ -76,94 +183,19 @@ export function paintCommentMarkers(markers: PageMarker[], colors: PageOverlayCo
     return { marker, outline, badge };
   });
   document.documentElement.appendChild(host);
-  // A pin picked inside an open shadow root or a same-origin frame stores a
-  // selector relative to that tree, so the walk mirrors `findElementBySelector`
-  // (this function must stay self-contained). A found element (or the miss) is kept
-  // until the document mutates, so scrolling never rescans the page.
+  // A found element (or the miss) is kept until the document mutates, so
+  // scrolling never rescans the page.
   const found = new Map<string, Element | null>();
-  const search = (tree: Document | ShadowRoot, selector: string, depth: number): Element | null => {
-    let hit: Element | null = null;
-    try {
-      hit = tree.querySelector(selector);
-    } catch {
-      return null;
-    }
-    if (hit || depth > 8) return hit;
-    const all = tree.querySelectorAll("*");
-    for (let index = 0; index < all.length; index++) {
-      const el = all[index]!;
-      if (el === host) continue;
-      let inner: Element | null = null;
-      if (el.shadowRoot) inner = search(el.shadowRoot, selector, depth + 1);
-      if (!inner && (el.localName === "iframe" || el.localName === "frame")) {
-        let doc: Document | null = null;
-        try {
-          doc = (el as HTMLIFrameElement).contentDocument;
-        } catch {
-          doc = null;
-        }
-        if (doc) inner = search(doc, selector, depth + 1);
-      }
-      if (inner) return inner;
-    }
-    return null;
-  };
   const find = (selector: string): Element | null => {
     if (found.has(selector)) return found.get(selector) ?? null;
-    const hit = search(document, selector, 0);
+    const hit = findPinned(document, selector, 0, host);
     found.set(selector, hit);
     return hit;
   };
-  const place = (): void => {
-    for (const { marker, outline, badge } of items) {
-      const el = find(marker.selector);
-      const box = el ? el.getBoundingClientRect() : null;
-      const shown = !!box && box.width + box.height > 0;
-      outline.style.display = badge.style.display = shown ? "" : "none";
-      if (!box || !shown) continue;
-      Object.assign(outline.style, {
-        left: box.left + "px",
-        top: box.top + "px",
-        width: box.width + "px",
-        height: box.height + "px"
-      });
-      Object.assign(badge.style, {
-        left: Math.max(0, box.right - 10) + "px",
-        top: Math.max(0, box.top - 10) + "px"
-      });
-    }
-  };
-  let frame = 0;
-  const schedule = (): void => {
-    if (!frame) {
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        place();
-      });
-    }
-  };
-  addEventListener("scroll", schedule, true);
-  addEventListener("resize", schedule);
-  const observer = new MutationObserver(() => {
-    found.clear();
-    schedule();
-  });
-  observer.observe(document.documentElement, {
-    subtree: true,
-    childList: true,
-    attributes: true,
-    characterData: true
-  });
+  const place = (): void => placeMarkers(items, find);
+  const stop = followPage(place, () => found.clear());
   place();
-  const layer: LayerState = {
-    sig,
-    stop: () => {
-      observer.disconnect();
-      removeEventListener("scroll", schedule, true);
-      removeEventListener("resize", schedule);
-      if (frame) cancelAnimationFrame(frame);
-    }
-  };
+  const layer: LayerState = { sig, stop };
   Reflect.set(window, KEY, layer);
   return items.length;
 }

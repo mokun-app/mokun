@@ -6,12 +6,12 @@
  *   preview (Mac WKWebView, Tauri iframe), calls them directly;
  * - the browser pane (headless Chromium over CDP) evaluates the same functions
  *   by source: `scripts/build-whiteboard-editor.mjs` serialises each export
- *   (`fn.toString()`) into `tools/design-preview-agent-bundle.generated.ts`.
+ *   into `tools/design-preview-agent-bundle.generated.ts`.
  *
  * (`page-overlays.ts` holds the second half: pins, preview styles, style reads.)
- * So every function here is SELF-CONTAINED: no imports, no reference to
- * anything outside its own body (a helper it needs is passed in or written
- * inside). A catch never stays empty (`error-observability.inventory.test.ts`).
+ * So this module has NO imports: an exported function reaches only its own body
+ * and the helpers of this module, which the bundle script inlines into its
+ * source. A catch never stays empty (`error-observability.inventory.test.ts`).
  */
 
 import type { PageOverlayColors } from "./overlay-colors.js";
@@ -150,6 +150,70 @@ export function clearElementOutline(slot: string): boolean {
 }
 
 /**
+ * The steps from an element up to the body, or to the first ancestor whose id
+ * is unique in its tree.
+ */
+function ancestorPath(
+  el: Element,
+  win: Window,
+  root: Document | ShadowRoot
+): PageElementFacts["path"] {
+  const MAX_STEPS = 40;
+  const path: PageElementFacts["path"] = [];
+  let node: Element | null = el;
+  while (node && node.nodeType === 1 && path.length < MAX_STEPS) {
+    const tag = node.localName;
+    const step: PageElementFacts["path"][number] = { tag, nthOfType: 1, ofType: 1 };
+    if (node.id) {
+      step.id = node.id;
+      try {
+        step.idUnique =
+          root.querySelectorAll("#" + (win as Window & typeof globalThis).CSS.escape(node.id))
+            .length === 1;
+      } catch {
+        step.idUnique = false;
+      }
+    }
+    const parent: Element | null = node.parentElement;
+    if (parent) {
+      let same = 0;
+      for (let child = parent.firstElementChild; child; child = child.nextElementSibling) {
+        if (child.localName === tag) {
+          same++;
+          if (child === node) step.nthOfType = same;
+        }
+      }
+      step.ofType = same;
+    }
+    path.push(step);
+    if (step.idUnique || tag === "body") break;
+    node = parent;
+  }
+  return path;
+}
+
+/** The computed values of `properties` that are not empty or an unset initial value. */
+function setStyles(
+  computed: CSSStyleDeclaration,
+  properties: readonly string[]
+): Record<string, string> {
+  const styles: Record<string, string> = {};
+  for (const name of properties) {
+    const value = computed.getPropertyValue(name).trim();
+    const unset =
+      value === "" ||
+      value === "none" ||
+      value === "normal" ||
+      value === "auto" ||
+      value === "0px" ||
+      value === "rgba(0, 0, 0, 0)" ||
+      value.startsWith("0px none");
+    if (!unset) styles[name] = value;
+  }
+  return styles;
+}
+
+/**
  * Plain facts of an element (validated in the runtime — page data is untrusted).
  * `styleProperties` adds the element's computed values of those properties,
  * leaving out an empty one and the initial value of a property that is not
@@ -165,7 +229,6 @@ export function describeElement(
   const MAX_HTML = 2000;
   const MAX_TEXT = 600;
   const MAX_ATTR = 200;
-  const MAX_STEPS = 40;
   const KEEP = [
     "type",
     "name",
@@ -203,36 +266,7 @@ export function describeElement(
   const win: Window = (el.ownerDocument && el.ownerDocument.defaultView) || window;
   const root: Document | ShadowRoot = (el.getRootNode ? el.getRootNode() : el.ownerDocument) as
     Document | ShadowRoot;
-  const path: PageElementFacts["path"] = [];
-  let node: Element | null = el;
-  while (node && node.nodeType === 1 && path.length < MAX_STEPS) {
-    const tag = node.localName;
-    const step: PageElementFacts["path"][number] = { tag, nthOfType: 1, ofType: 1 };
-    if (node.id) {
-      step.id = node.id;
-      try {
-        step.idUnique =
-          root.querySelectorAll("#" + (win as Window & typeof globalThis).CSS.escape(node.id))
-            .length === 1;
-      } catch {
-        step.idUnique = false;
-      }
-    }
-    const parent: Element | null = node.parentElement;
-    if (parent) {
-      let same = 0;
-      for (let child = parent.firstElementChild; child; child = child.nextElementSibling) {
-        if (child.localName === tag) {
-          same++;
-          if (child === node) step.nthOfType = same;
-        }
-      }
-      step.ofType = same;
-    }
-    path.push(step);
-    if (step.idUnique || tag === "body") break;
-    node = parent;
-  }
+  const path = ancestorPath(el, win, root);
   const rect = el.getBoundingClientRect();
   let inFrame = false;
   try {
@@ -261,20 +295,7 @@ export function describeElement(
   if (el.id) facts.id = el.id;
   if (inFrame) facts.frameUrl = win.location.href;
   if (styleProperties && styleProperties.length > 0) {
-    const computed = win.getComputedStyle(el);
-    const styles: Record<string, string> = {};
-    for (const name of styleProperties) {
-      const value = computed.getPropertyValue(name).trim();
-      const unset =
-        value === "" ||
-        value === "none" ||
-        value === "normal" ||
-        value === "auto" ||
-        value === "0px" ||
-        value === "rgba(0, 0, 0, 0)" ||
-        value.startsWith("0px none");
-      if (!unset) styles[name] = value;
-    }
+    const styles = setStyles(win.getComputedStyle(el), styleProperties);
     if (Object.keys(styles).length > 0) facts.computedStyles = styles;
   }
   return facts;
