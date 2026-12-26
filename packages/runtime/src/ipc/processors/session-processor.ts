@@ -1,7 +1,4 @@
-import { setSessionApprovalMode } from "../../agent/session/session-approval-mode.js";
 import { orderSessionList } from "../../sessions/session-list-filing.js";
-import { DEFAULT_APPROVAL_MODE } from "../../permissions/approval-mode.js";
-import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { IpcRequestError } from "../ipc-request-error.js";
 import { IPC_SESSION_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
 import {
@@ -10,26 +7,35 @@ import {
   handleRemoveChatProjectReadOnlyPath,
   handleSetChatProjectWorkingFolder,
   handleAddChatProjectLibraryFile,
-  handleAttachDesignFolderReadOnlyPath,
-  handleCreateDesignFolder,
-  handleDeleteDesignFolder,
-  handleMoveDesignToFolder,
-  handleUpdateDesignFolder,
   handleCreateChatProject,
   handleCreateDesignSystemSetupProject,
   handleDeleteProject,
-  handleHandOffDesignToChatProject,
   handleGetChatProject,
   handleListProjects,
   handleReorderChatProjects,
   handleMarkChatProjectViewed,
   handleOpenChatProject,
-  handleOpenInDesign,
-  handleOpenRepoInDesign,
   handleRebuildChatProjectIndex,
   handleRemoveChatProjectDocument,
   handleUpdateChatProject
 } from "./session-project-handlers.js";
+import {
+  handleCreateDesignFolder,
+  handleUpdateDesignFolder,
+  handleDeleteDesignFolder,
+  handleMoveDesignToFolder,
+  handleAttachDesignFolderReadOnlyPath,
+  handleHandOffDesignToChatProject,
+  handleOpenRepoInDesign,
+  handleOpenInDesign
+} from "./session-design-handlers.js";
+import {
+  handleGetFolderIndexPlan,
+  handleGetFolderTranscriptionPlan,
+  handleSetChatWorkingFolder,
+  handleSetFolderIndexPaused,
+  handleSetFolderTranscription
+} from "./session-folder-handlers.js";
 import { keepingRestoredGrants } from "./restored-grant-actions.js";
 import type { SessionHandler, SessionProcessorContext } from "./session-processor-types.js";
 import {
@@ -258,68 +264,6 @@ async function handleDeleteSession(
   }
   context.broadcastSessionListUpdated();
   return { success: true };
-}
-
-function handleSetChatWorkingFolder(context: SessionProcessorContext, params: unknown): unknown {
-  const { deps } = context;
-  if (!deps.setChatWorkingFolder) {
-    throw new Error("setChatWorkingFolder not available");
-  }
-  const { path } = (params ?? {}) as { path?: string | null };
-  const result = deps.setChatWorkingFolder(path ?? null);
-  // Without a folder the chat writes only its own deliverables and clients hide the
-  // approval-mode chip, so the mode returns to the default instead of acting unseen.
-  if (result.success && !deps.getWorkingFolder?.() && deps.store) {
-    setSessionApprovalMode(deps.store, DEFAULT_APPROVAL_MODE);
-  }
-  context.broadcastState?.();
-  return result;
-}
-
-function handleSetFolderIndexPaused(context: SessionProcessorContext, params: unknown): unknown {
-  const { deps } = context;
-  if (!deps.setFolderIndexPaused) {
-    throw new Error("setFolderIndexPaused not available");
-  }
-  const { paused } = (params ?? {}) as { paused?: boolean };
-  const result = deps.setFolderIndexPaused(paused === true);
-  context.broadcastState?.();
-  return result;
-}
-
-async function handleGetFolderIndexPlan(
-  { deps }: SessionProcessorContext,
-  params: unknown
-): Promise<unknown> {
-  if (!deps.getFolderIndexPlan) throw new Error("getFolderIndexPlan not available");
-  const { path } = (params ?? {}) as { path?: string };
-  if (typeof path !== "string" || path.trim() === "") return { error: "path is required" };
-  try {
-    return await deps.getFolderIndexPlan(path);
-  } catch (error) {
-    return { error: unknownErrorMessage(error) };
-  }
-}
-
-async function handleGetFolderTranscriptionPlan({
-  deps
-}: SessionProcessorContext): Promise<unknown> {
-  const plan = (await deps.getFolderTranscriptionPlan?.()) ?? null;
-  return { success: true, plan };
-}
-
-async function handleSetFolderTranscription(
-  context: SessionProcessorContext,
-  params: unknown
-): Promise<unknown> {
-  const { deps } = context;
-  if (!deps.setFolderTranscription) {
-    throw new Error("setFolderTranscription not available");
-  }
-  const { enabled } = (params ?? {}) as { enabled?: boolean };
-  const result = await deps.setFolderTranscription(enabled === true);
-  context.broadcastState?.();
-  return result;
 }
 
 function handlePatchSessionPins(context: SessionProcessorContext, params: unknown): unknown {
