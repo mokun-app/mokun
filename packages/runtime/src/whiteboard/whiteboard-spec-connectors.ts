@@ -103,6 +103,52 @@ function describeEnd(value: unknown): string {
     : (JSON.stringify(value)?.slice(0, 60) ?? "");
 }
 
+/** Labels, bends, look, anchor and derived mark of a connector whose ends are settled. */
+function connectorAttributes(
+  entry: Record<string, unknown>,
+  from: string | undefined,
+  to: string | undefined
+): Omit<WhiteboardConnector, "id" | "from" | "to" | "fromPoint" | "toPoint"> {
+  const labels = connectorLabels(entry);
+  const waypoints = (Array.isArray(entry.waypoints) ? entry.waypoints : [])
+    .slice(0, WHITEBOARD_LIMITS.waypoints)
+    .flatMap((point) => {
+      const at = readConnectorPoint(point);
+      return at ? [at] : [];
+    });
+  const shape = connectorShape(entry.shape);
+  const fromSide = connectorSide(entry.fromSide);
+  const toSide = connectorSide(entry.toSide);
+  const width =
+    typeof entry.width === "number" && Number.isFinite(entry.width)
+      ? Math.round(
+          clampNumber(
+            entry.width,
+            WHITEBOARD_LIMITS.connectorWidthMin,
+            WHITEBOARD_LIMITS.connectorWidthMax,
+            2
+          ) * 2
+        ) / 2
+      : undefined;
+  const anchor =
+    from && to && typeof entry.anchor === "string"
+      ? entry.anchor.trim().slice(0, WHITEBOARD_LIMITS.anchorChars)
+      : "";
+  return {
+    ...(labels.length > 0 ? { labels } : {}),
+    ...(waypoints.length > 0 ? { waypoints } : {}),
+    color: normalizeWhiteboardColor(entry.color, "#5f6b7a", "ink"),
+    style: connectorStyle(entry.style),
+    ...(shape && shape !== "curved" ? { shape } : {}),
+    ...(fromSide && from ? { fromSide } : {}),
+    ...(toSide && to ? { toSide } : {}),
+    ...(width !== undefined && width !== 2 ? { width } : {}),
+    ...(entry.dash === true || entry.style === "dashed" ? { dash: true } : {}),
+    ...(anchor ? { anchor } : {}),
+    ...(entry.derived === true && from && to ? { derived: true as const } : {})
+  };
+}
+
 /**
  * Connectors whose ends each name an existing item (`resolve`: id, frame name,
  * or exact text — see whiteboard-refs.ts) or are a free board point; at most
@@ -152,46 +198,11 @@ export function normalizeConnectors(
     let id = coerceId(entry.id, "cn");
     if (seenIds.has(id)) id = assignId("cn");
     seenIds.add(id);
-    const labels = connectorLabels(entry);
-    const waypoints = (Array.isArray(entry.waypoints) ? entry.waypoints : [])
-      .slice(0, WHITEBOARD_LIMITS.waypoints)
-      .flatMap((point) => {
-        const at = readConnectorPoint(point);
-        return at ? [at] : [];
-      });
-    const shape = connectorShape(entry.shape);
-    const fromSide = connectorSide(entry.fromSide);
-    const toSide = connectorSide(entry.toSide);
-    const width =
-      typeof entry.width === "number" && Number.isFinite(entry.width)
-        ? Math.round(
-            clampNumber(
-              entry.width,
-              WHITEBOARD_LIMITS.connectorWidthMin,
-              WHITEBOARD_LIMITS.connectorWidthMax,
-              2
-            ) * 2
-          ) / 2
-        : undefined;
-    const anchor =
-      from && to && typeof entry.anchor === "string"
-        ? entry.anchor.trim().slice(0, WHITEBOARD_LIMITS.anchorChars)
-        : "";
     out.push({
       id,
       ...(from ? { from } : { fromPoint: fromPoint! }),
       ...(to ? { to } : { toPoint: toPoint! }),
-      ...(labels.length > 0 ? { labels } : {}),
-      ...(waypoints.length > 0 ? { waypoints } : {}),
-      color: normalizeWhiteboardColor(entry.color, "#5f6b7a", "ink"),
-      style: connectorStyle(entry.style),
-      ...(shape && shape !== "curved" ? { shape } : {}),
-      ...(fromSide && from ? { fromSide } : {}),
-      ...(toSide && to ? { toSide } : {}),
-      ...(width !== undefined && width !== 2 ? { width } : {}),
-      ...(entry.dash === true || entry.style === "dashed" ? { dash: true } : {}),
-      ...(anchor ? { anchor } : {}),
-      ...(entry.derived === true && from && to ? { derived: true as const } : {})
+      ...connectorAttributes(entry, from, to)
     });
   }
   return out;
