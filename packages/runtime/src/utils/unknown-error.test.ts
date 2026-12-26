@@ -100,6 +100,8 @@ describe("unknown-error helpers on values that are not Errors", () => {
     expect(unknownErrorMessage("disk full", "fallback")).toBe("disk full");
     expect(unknownErrorMessage(404, "fallback")).toBe("404");
     expect(unknownErrorMessage("", "fallback")).toBe("fallback");
+    expect(unknownErrorMessage("   ", "fallback")).toBe("fallback");
+    expect(unknownErrorMessage({ toString: () => " \n" }, "fallback")).toBe("fallback");
     expect(unknownErrorMessage({ status: 1 }, "fallback")).toBe("fallback");
     expect(unknownErrorMessage(undefined)).toBe("Unknown error");
     // No toString at all: reading it throws, which must not escape a catch clause.

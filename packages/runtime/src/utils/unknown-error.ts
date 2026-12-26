@@ -9,7 +9,7 @@ export function unknownErrorMessage(error: unknown, fallback = "Unknown error"):
   if (error == null) return fallback;
   try {
     const text = (error as { toString: () => string }).toString();
-    return text && text !== "[object Object]" ? text : fallback;
+    return text.trim() && text !== "[object Object]" ? text : fallback;
   } catch {
     return fallback;
   }
