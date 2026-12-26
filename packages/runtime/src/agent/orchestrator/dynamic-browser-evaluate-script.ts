@@ -28,15 +28,8 @@ export const DYNAMIC_BROWSER_ITEM_SELECTORS = [
  */
 export const DYNAMIC_BROWSER_PERMALINK_RE_SOURCE = String.raw`\/(?:p|posts?|status(?:es)?|entr(?:y|ies)|items?|notes?|permalink)\/`;
 
-export function buildDynamicBrowserEvaluateScript(
-  maxItems: number,
-  metricOrder: readonly string[] = ENGAGEMENT_METRIC_ORDER
-): string {
-  return `
-async () => {
-  const maxItems = ${maxItems};
-  const metricOrder = ${JSON.stringify([...metricOrder])};
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Page-side helpers: waiting, URL and whitespace cleanup, and counter rows read as metrics. */
+const PAGE_VALUE_HELPERS_SCRIPT = `  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const absolute = (value) => {
     try { return value ? new URL(value, location.href).href : undefined; } catch { return undefined; }
   };
@@ -65,8 +58,10 @@ async () => {
     const metrics = {};
     nums.slice(0, metricOrder.length).forEach((v, i) => { metrics[metricOrder[i]] = v; });
     return metrics;
-  };
-  const seen = new Map();
+  };`;
+
+/** Page-side `collect()`: turns the visible feed/card nodes into deduplicated records. */
+const PAGE_COLLECT_SCRIPT = `  const seen = new Map();
   // Text weight in Latin-character equivalents (page-side copy of the dense
   // rule in utils/text-segmentation.ts): a Japanese title carries in 12
   // characters what an English one does in 36.
@@ -112,9 +107,10 @@ async () => {
       });
       if (seen.size >= maxItems) break;
     }
-  };
+  };`;
 
-  let lastHeight = -1;
+/** Page-side run: scroll until full or stable, then return the records. */
+const PAGE_SCROLL_AND_REPORT_SCRIPT = `  let lastHeight = -1;
   let stableRounds = 0;
   for (let round = 0; round < 18 && seen.size < maxItems; round++) {
     collect();
@@ -132,6 +128,19 @@ async () => {
     title: document.title,
     record_count: seen.size,
     records: Array.from(seen.values()).slice(0, maxItems)
-  };
+  };`;
+
+export function buildDynamicBrowserEvaluateScript(
+  maxItems: number,
+  metricOrder: readonly string[] = ENGAGEMENT_METRIC_ORDER
+): string {
+  return `
+async () => {
+  const maxItems = ${maxItems};
+  const metricOrder = ${JSON.stringify([...metricOrder])};
+${PAGE_VALUE_HELPERS_SCRIPT}
+${PAGE_COLLECT_SCRIPT}
+
+${PAGE_SCROLL_AND_REPORT_SCRIPT}
 }`.trim();
 }
