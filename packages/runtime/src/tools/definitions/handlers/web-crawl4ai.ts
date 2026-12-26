@@ -128,12 +128,21 @@ function pythonSearchPath(): string {
     .join(":");
 }
 
-/** Run the script with the first Python found; null when there is none. */
-async function runCrawlScript(
-  script: string,
+export async function runCrawl4Ai(
   url: string,
-  extraPath: string
+  options: { deep?: boolean } = {}
 ): Promise<{ markdown: string; error?: string } | null> {
+  // Deep mode adds an explicit scroll loop (for infinite feeds / lazy-loaded
+  // grids) and a longer render budget. It is used by the dynamic-collection
+  // escalation so chat can recover client-side pages WITHOUT a browser MCP.
+  const deep = options.deep === true;
+  const refusal = await admitEngineUrl(url, currentHopAdmission());
+  if (refusal !== undefined) return { markdown: "", error: `Page not rendered: ${refusal}` };
+  reportToolProgress({
+    activity: phrase("progress.rendering_in_browser", { host: progressHostLabel(url) })
+  });
+  const script = crawl4AiScript(deep);
+  const extraPath = pythonSearchPath();
   const commands = ["python3", "python"];
   for (const command of commands) {
     try {
@@ -173,24 +182,6 @@ async function runCrawlScript(
     }
   }
   return null;
-}
-
-export async function runCrawl4Ai(
-  url: string,
-  options: { deep?: boolean } = {}
-): Promise<{ markdown: string; error?: string } | null> {
-  // Deep mode adds an explicit scroll loop (for infinite feeds / lazy-loaded
-  // grids) and a longer render budget. It is used by the dynamic-collection
-  // escalation so chat can recover client-side pages WITHOUT a browser MCP.
-  const deep = options.deep === true;
-  const refusal = await admitEngineUrl(url, currentHopAdmission());
-  if (refusal !== undefined) return { markdown: "", error: `Page not rendered: ${refusal}` };
-  reportToolProgress({
-    activity: phrase("progress.rendering_in_browser", { host: progressHostLabel(url) })
-  });
-  const script = crawl4AiScript(deep);
-  const extraPath = pythonSearchPath();
-  return runCrawlScript(script, url, extraPath);
 }
 
 /**
