@@ -1,7 +1,7 @@
 import { documentParts } from "../utils/html-tree.js";
 import { PROJECT_DESIGN_SYSTEM_DIR } from "./design-pack.js";
 import { designSystemRefs } from "./design-system-page-copy.js";
-import { topLevelStylesheets } from "./project-design-system.js";
+import { topLevelStylesheets } from "./project-design-system-files.js";
 
 /**
  * Putting a design system's stylesheet on a page: the one place that knows

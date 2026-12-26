@@ -4,7 +4,7 @@ import path from "node:path";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { PROJECT_DESIGN_SYSTEM_DIR, readDesignPackCatalog } from "./design-pack.js";
 import { readDesignSystemLibraryEntry } from "./design-system-library.js";
-import { topLevelStylesheets } from "./project-design-system.js";
+import { topLevelStylesheets } from "./project-design-system-files.js";
 
 /** The files of one design system as a preview page links them. */
 export interface PreviewSystemFiles {

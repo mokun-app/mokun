@@ -4,7 +4,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 
 import { chatProjectRootOf } from "../workspace/chat-session-layout.js";
-import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
+import { cutDesignSystemText } from "./design-system-text-cut.js";
 import { readPlainWorkspaceFile } from "../utils/harness-fs.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
@@ -26,9 +26,15 @@ import {
 } from "./design-system-theme-source.js";
 import type {
   DesignThemeColorRole,
-  DesignThemeNames,
   ProjectDesignSystemTheme
 } from "./design-system-theme-types.js";
+import {
+  listFiles,
+  tokensOf,
+  topLevelStylesheets,
+  type ProjectDesignSystemFiles,
+  type ProjectDesignSystemTokens
+} from "./project-design-system-files.js";
 
 /**
  * A design system for the `mokun/design-system` history source. On the chat
@@ -93,191 +99,6 @@ export interface ProjectDesignSystem {
   drift?: SystemDrift;
 }
 
-export interface ProjectDesignSystemFiles {
-  /** Font files with the family their stylesheet declares (when it does). */
-  fonts: Array<{ file: string; family?: string }>;
-  /** Logos, marks, illustrations and other images. */
-  images: string[];
-  /** Guidelines and reference pages (`README.md`, component docs and previews). */
-  docs: string[];
-  /** Stylesheets below the top level (component bundles). */
-  styles: string[];
-  /** Files left out of the listing because it is bounded. */
-  more: number;
-}
-
-export interface ProjectDesignSystemTokens {
-  names: DesignThemeNames;
-  /** First family of each font role's stack (`Inter`). */
-  families: Partial<Record<"body" | "display" | "mono", string>>;
-  /** Selectors of the alternate theme blocks (dark variants), as the stylesheet writes them. */
-  themeSelectors: string[];
-  /** Where the names come from, relative to the project root. */
-  source: string;
-}
-
-const FONT_FILE = /\.(?:woff2?|ttf|otf)$/i;
-const IMAGE_FILE = /\.(?:svg|png|jpe?g|webp|gif|avif)$/i;
-const DOC_FILE = /\.(?:md|html?)$/i;
-/**
- * Listing bound (a system folder with thousands of icons stays a few lines).
- * @provenance cap
- */
-const MAX_LISTED_FILES = 60;
-const MAX_WALKED_ENTRIES = 2_000; // @provenance cap
-
-/** Files under `filesDir` (relative, `/`-separated), breadth-first, hidden entries skipped. */
-function walkFiles(filesDir: string): string[] {
-  const out: string[] = [];
-  let level: string[] = [""];
-  let walked = 0;
-  for (let depth = 0; depth < 6 && level.length > 0 && walked < MAX_WALKED_ENTRIES; depth += 1) {
-    const next: string[] = [];
-    for (const rel of level) {
-      let entries: import("node:fs").Dirent[];
-      try {
-        entries = readdirSync(path.join(filesDir, rel), { withFileTypes: true });
-      } catch (error) {
-        noteSuppressedError("design.project-design-system.walk", error, "probe");
-        continue;
-      }
-      for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-        walked += 1;
-        if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
-        const child = rel ? `${rel}/${entry.name}` : entry.name;
-        if (entry.isDirectory()) next.push(child);
-        else if (entry.isFile()) out.push(child);
-      }
-    }
-    level = next;
-  }
-  return out;
-}
-
-function listFiles(
-  filesDir: string,
-  stylesheets: readonly string[],
-  fontFamilyOf: Map<string, string>,
-  /** Files a notice line of their own already covers (layout pictures, the icon set, component snippets and pictures). */
-  covered: ReadonlySet<string>
-): ProjectDesignSystemFiles {
-  const all = walkFiles(filesDir).filter(
-    (file) => !stylesheets.includes(file) && !covered.has(file)
-  );
-  const fonts = all.filter((file) => FONT_FILE.test(file));
-  const images = all.filter((file) => IMAGE_FILE.test(file));
-  const docs = all.filter((file) => DOC_FILE.test(file));
-  const styles = all.filter((file) => /\.css$/i.test(file));
-  // Fonts first (every one), then images, then docs, within the bound.
-  let room = MAX_LISTED_FILES - fonts.length;
-  const keep = (files: string[]): string[] => {
-    const kept = files.slice(0, Math.max(0, room));
-    room -= kept.length;
-    return kept;
-  };
-  const listedImages = keep(images);
-  const listedDocs = keep(docs);
-  return {
-    fonts: fonts.map((file) => {
-      const family = fontFamilyOf.get(file);
-      return family ? { file, family } : { file };
-    }),
-    images: listedImages,
-    docs: listedDocs,
-    styles,
-    more: images.length - listedImages.length + (docs.length - listedDocs.length)
-  };
-}
-
-const firstFamily = (stack: string | undefined): string | undefined =>
-  stack
-    ?.split(",")[0]
-    ?.trim()
-    .replace(/^(['"])(.*)\1$/, "$2") || undefined;
-
-function tokensOf(theme: ProjectDesignSystemTheme | null): {
-  tokens: ProjectDesignSystemTokens | undefined;
-  fontFamilyOf: Map<string, string>;
-} {
-  const fontFamilyOf = new Map<string, string>();
-  if (!theme?.names) return { tokens: undefined, fontFamilyOf };
-  const sourceDir = theme.source.includes("/") ? path.posix.dirname(theme.source) : "";
-  for (const face of theme.fontFaces ?? []) {
-    const file = path.posix.normalize(path.posix.join(sourceDir, face.src));
-    if (file.startsWith(`${PROJECT_DESIGN_SYSTEM_DIR}/`)) {
-      fontFamilyOf.set(file.slice(PROJECT_DESIGN_SYSTEM_DIR.length + 1), face.family);
-    }
-  }
-  const families: ProjectDesignSystemTokens["families"] = {};
-  for (const role of ["display", "body", "mono"] as const) {
-    const family = firstFamily(theme.fonts[role]);
-    if (family) families[role] = family;
-  }
-  return {
-    tokens: {
-      names: theme.names,
-      families,
-      themeSelectors: theme.themeSelectors ?? [],
-      source: theme.source
-    },
-    fontFamilyOf
-  };
-}
-
-const HEADING_LINE = /^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/;
-const FENCE_LINE = /^[ \t]{0,3}(```|~~~)/;
-const MAX_OMITTED_HEADINGS = 16;
-
-interface MarkdownHeading {
-  offset: number;
-  level: number;
-  title: string;
-}
-
-/** ATX headings of a markdown file outside code fences, with their line offsets. */
-function markdownHeadings(raw: string): MarkdownHeading[] {
-  const headings: MarkdownHeading[] = [];
-  let fence: string | null = null;
-  let offset = 0;
-  for (const line of raw.split("\n")) {
-    const marker = FENCE_LINE.exec(line)?.[1];
-    if (marker) fence = fence === null ? marker : fence === marker ? null : fence;
-    else if (fence === null) {
-      const match = HEADING_LINE.exec(line);
-      if (match) headings.push({ offset, level: match[1]!.length, title: match[2]! });
-    }
-    offset += line.length + 1;
-  }
-  return headings;
-}
-
-/**
- * Where a too-long file is cut: at the last top-level heading before the
- * budget (a section is never shown half), unless that would drop more than
- * half the budget. The headings of everything not shown are listed so the
- * model knows what to read.
- */
-export function cutDesignSystemText(
-  raw: string,
-  maxLatinChars: number
-): { content: string; omittedSections: string[] } {
-  const budgetCut = latinEquivalentCutIndex(raw, maxLatinChars);
-  if (budgetCut >= raw.length) return { content: raw, omittedSections: [] };
-  const headings = markdownHeadings(raw);
-  const top = Math.min(...headings.map((heading) => heading.level), 6);
-  const boundary = headings
-    .filter((heading) => heading.level <= top + 1 && heading.offset <= budgetCut)
-    .at(-1)?.offset;
-  const cut = boundary !== undefined && boundary * 2 >= budgetCut ? boundary : budgetCut;
-  const omitted = headings
-    .filter((heading) => heading.level <= top + 1 && heading.offset >= cut)
-    .map((heading) => heading.title);
-  return {
-    content: raw.slice(0, cut),
-    omittedSections: omitted.slice(0, MAX_OMITTED_HEADINGS)
-  };
-}
-
 /**
  * Output types that cannot link a stylesheet or use custom properties: their own
  * skill says how the tokens are written (HTML email inlines the values).
@@ -303,21 +124,6 @@ export const NOTICE_COLOR_ROLES: readonly DesignThemeColorRole[] = [
   "focus"
 ];
 
-/** Top-level `.css` files of a design-system folder, `tokens.css` first (the one a page links). */
-export function topLevelStylesheets(filesDir: string): string[] {
-  try {
-    return readdirSync(filesDir, { withFileTypes: true })
-      .filter((entry) => entry.isFile() && /\.css$/i.test(entry.name))
-      .map((entry) => entry.name)
-      .sort(
-        (a, b) => Number(b === "tokens.css") - Number(a === "tokens.css") || a.localeCompare(b)
-      );
-  } catch (error) {
-    noteSuppressedError("design.project-design-system.stylesheets", error, "probe");
-    return [];
-  }
-}
-
 interface DesignSystemSource {
   /** The folder holding `DESIGN.md` (and `design-system/` beside it). */
   root: string;
@@ -330,6 +136,63 @@ interface DesignSystemSource {
   /** Chat surface: the design's last source sync. */
   drift?: SystemDrift;
 }
+
+/** A hash of everything the notice tells beyond `DESIGN.md` itself, so a change of it is a new version. */
+function noticeDigest(told: {
+  files: ProjectDesignSystemFiles | undefined;
+  tokens: ProjectDesignSystemTokens | undefined;
+  officeTemplate: ProjectOfficeTemplate | undefined;
+  outputType: string | undefined;
+  icons: ReturnType<typeof readDesignSystemIcons>;
+  components: DesignSystemComponents | null;
+  code: DesignSystemSource["code"];
+  drift: SystemDrift | undefined;
+}): string {
+  const { files, tokens, officeTemplate, outputType, icons, components, code, drift } = told;
+  // Font files a system gains later (fetched for its families) keep the
+  // version: the notice names families, which do not change.
+  return createHash("sha256")
+    .update(
+      JSON.stringify([
+        files
+          ? { ...files, fonts: files.fonts.filter((font) => font.family === undefined).length }
+          : null,
+        tokens ?? null,
+        // The notice tells an Office template by the medium, so the medium is part of its version.
+        ...(officeTemplate ? [officeTemplate, outputType ?? null] : []),
+        ...(icons ? [icons] : []),
+        // The notice names the components and their sections, so they are part of its version.
+        ...(components ? [{ ...components, files: undefined }] : []),
+        // The notice names the system's workspace path, so a newer hand-off folder is a new version.
+        ...(code ? [code] : []),
+        // The notice names what the last sync changed, so a later sync is a new version.
+        ...(drift ? [drift] : [])
+      ])
+    )
+    .digest("hex")
+    .slice(0, 12);
+}
+
+const iconsSummary = (
+  icons: NonNullable<ReturnType<typeof readDesignSystemIcons>>
+): NonNullable<ProjectDesignSystem["icons"]> => ({
+  count: icons.count,
+  file: icons.file,
+  ...(icons.sheets ? { sheets: icons.sheets } : {})
+});
+
+const componentsSummary = (
+  components: DesignSystemComponents
+): NonNullable<ProjectDesignSystem["components"]> => ({
+  count: components.count,
+  file: components.file,
+  sections: components.sections,
+  items: components.items,
+  byLayout: components.byLayout,
+  ...(components.code ? { code: components.code } : {}),
+  ...(components.picturePattern ? { picturePattern: components.picturePattern } : {}),
+  ...(components.htmlPattern ? { htmlPattern: components.htmlPattern } : {})
+});
 
 function buildDesignSystem(source: DesignSystemSource): ProjectDesignSystem | null {
   const { root, stat, theme, outputType, code, drift } = source;
@@ -365,28 +228,16 @@ function buildDesignSystem(source: DesignSystemSource): ProjectDesignSystem | nu
           ])
         )
       : undefined;
-    // Font files a system gains later (fetched for its families) keep the
-    // version: the notice names families, which do not change.
-    const digest = createHash("sha256")
-      .update(
-        JSON.stringify([
-          files
-            ? { ...files, fonts: files.fonts.filter((font) => font.family === undefined).length }
-            : null,
-          tokens ?? null,
-          // The notice tells an Office template by the medium, so the medium is part of its version.
-          ...(officeTemplate ? [officeTemplate, outputType ?? null] : []),
-          ...(icons ? [icons] : []),
-          // The notice names the components and their sections, so they are part of its version.
-          ...(components ? [{ ...components, files: undefined }] : []),
-          // The notice names the system's workspace path, so a newer hand-off folder is a new version.
-          ...(code ? [code] : []),
-          // The notice names what the last sync changed, so a later sync is a new version.
-          ...(drift ? [drift] : [])
-        ])
-      )
-      .digest("hex")
-      .slice(0, 12);
+    const digest = noticeDigest({
+      files,
+      tokens,
+      officeTemplate,
+      outputType,
+      icons,
+      components,
+      code,
+      drift
+    });
     return {
       version: `${stat.mtimeMs}:${stat.size}${hasFiles ? ":files" : ""}${
         stylesheets.length > 0 ? `:${stylesheets.join(",")}` : ""
@@ -400,29 +251,8 @@ function buildDesignSystem(source: DesignSystemSource): ProjectDesignSystem | nu
       ...(hasFiles ? { filesDir } : {}),
       ...(stylesheets.length > 0 ? { stylesheets } : {}),
       ...(files ? { files } : {}),
-      ...(icons
-        ? {
-            icons: {
-              count: icons.count,
-              file: icons.file,
-              ...(icons.sheets ? { sheets: icons.sheets } : {})
-            }
-          }
-        : {}),
-      ...(components
-        ? {
-            components: {
-              count: components.count,
-              file: components.file,
-              sections: components.sections,
-              items: components.items,
-              byLayout: components.byLayout,
-              ...(components.code ? { code: components.code } : {}),
-              ...(components.picturePattern ? { picturePattern: components.picturePattern } : {}),
-              ...(components.htmlPattern ? { htmlPattern: components.htmlPattern } : {})
-            }
-          }
-        : {}),
+      ...(icons ? { icons: iconsSummary(icons) } : {}),
+      ...(components ? { components: componentsSummary(components) } : {}),
       ...(tokens ? { tokens } : {}),
       ...(officeTemplate ? { officeTemplate } : {}),
       ...(drift ? { drift } : {})

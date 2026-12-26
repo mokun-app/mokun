@@ -20,7 +20,7 @@ import { codeAndNativeComponentFiles } from "./design-system-code-and-native.js"
 import { PROJECT_DESIGN_SYSTEM_DIR, PROJECT_DESIGN_SYSTEM_FILE } from "./design-pack.js";
 import { COMPONENTS_FILE, readComponentIndex } from "./design-system-components.js";
 import { parseDesignTokensCss } from "./design-system-tokens.js";
-import { topLevelStylesheets } from "./project-design-system.js";
+import { topLevelStylesheets } from "./project-design-system-files.js";
 
 /**
  * A design's code components kept in step with the codebase they came from:
