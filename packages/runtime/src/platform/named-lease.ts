@@ -119,16 +119,17 @@ function takeOverLease(
   return readLeaseDoc(file)?.pid === pid;
 }
 
-export function createNamedLease(file: string, options: NamedLeaseOptions): NamedLease {
-  const pid = options.pid ?? process.pid;
-  const now = options.now ?? Date.now;
-  const isAlive = options.isAlive ?? processIsAlive;
+/** The owner-identity probe of a lease: a process start time, memoized for one lease window. */
+function startTimeReader(
+  options: NamedLeaseOptions,
+  now: () => number
+): (pid: number) => string | undefined {
   // `ps` never blocks a tick: without an injected probe the start time is read in the background and
   // used from the next tick on (until then an owner's identity is unproven, which only ever drops a stale file).
   // A start time is reused for one lease window; inside it a recycled pid still has a fresh heartbeat to yield to.
   const startMemo = new Map<number, { value: string | undefined; until: number }>();
   const reading = new Set<number>();
-  const readStart = (target: number): string | undefined => {
+  return (target) => {
     const known = startMemo.get(target);
     if (known && known.until > now()) return known.value;
     if (options.readStart) {
@@ -145,6 +146,13 @@ export function createNamedLease(file: string, options: NamedLeaseOptions): Name
     }
     return undefined;
   };
+}
+
+export function createNamedLease(file: string, options: NamedLeaseOptions): NamedLease {
+  const pid = options.pid ?? process.pid;
+  const now = options.now ?? Date.now;
+  const isAlive = options.isAlive ?? processIsAlive;
+  const readStart = startTimeReader(options, now);
   // The identity this process claims; kept once it is known.
   let ownStart: string | undefined;
   const textAt = (heartbeatAt: number): string => {

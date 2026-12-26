@@ -7,7 +7,7 @@
  * stopped here: SIGTERM to the group, then SIGKILL after a grace period.
  */
 
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
 
 import {
@@ -124,6 +124,46 @@ export interface ProcessGroupExecOptions {
   onStderr?: ((chunk: string) => void) | undefined;
 }
 
+/** Collects the child's output as it arrives; `onOverflow` fires once it passes `maxBuffer`. */
+function captureOutput(
+  child: ChildProcess,
+  maxBuffer: number,
+  onStderr: ProcessGroupExecOptions["onStderr"],
+  onOverflow: () => void
+): { stdout: string; stderr: string } {
+  const output = { stdout: "", stderr: "" };
+  const onChunk = (chunk: string, which: "stdout" | "stderr"): void => {
+    if (which === "stdout") output.stdout += chunk;
+    else {
+      output.stderr += chunk;
+      onStderr?.(chunk);
+    }
+    if (output.stdout.length + output.stderr.length > maxBuffer) onOverflow();
+  };
+  // Decoded as streams: a multibyte character split across two chunks stays whole.
+  child.stdout?.setEncoding("utf8").on("data", (chunk: string) => onChunk(chunk, "stdout"));
+  child.stderr?.setEncoding("utf8").on("data", (chunk: string) => onChunk(chunk, "stderr"));
+  return output;
+}
+
+function feedInput(child: ChildProcess, input: string): void {
+  if (!child.stdin) return;
+  // A child that exits without reading its stdin raises EPIPE here; its exit code tells the story.
+  child.stdin.on("error", (error) =>
+    noteSuppressedError("process-group.stdin", error, "best-effort")
+  );
+  child.stdin.end(input);
+}
+
+function commandFailure(
+  file: string,
+  args: readonly string[],
+  ending: NodeJS.Signals | string,
+  output: { stderr: string }
+): Error {
+  return new Error(`Command failed: ${file} ${args.join(" ")} (${ending})\n${output.stderr}`);
+}
+
 /**
  * `execFile` for host helpers (Quick Look, sips, LibreOffice) that must never
  * outlive their caller. Unlike `execFile`'s timeout — SIGTERM to the direct
@@ -157,8 +197,6 @@ export function execFileInProcessGroup(
     });
     const pid = child.pid;
     const release = trackProcessGroup(pid);
-    let stdout = "";
-    let stderr = "";
     let failure: Error | null = null;
     let settled = false;
     let backstop: NodeJS.Timeout | undefined;
@@ -170,6 +208,7 @@ export function execFileInProcessGroup(
       if (backstop) clearTimeout(backstop);
       options.signal?.removeEventListener("abort", onAbort);
       release();
+      const { stdout, stderr } = output;
       if (failure) {
         Object.assign(failure, { stdout, stderr });
         reject(failure);
@@ -191,25 +230,10 @@ export function execFileInProcessGroup(
       stop(new Error(`${path.basename(file)} timed out after ${timeoutMs} ms${cut}`));
     }, timeoutMs);
     options.signal?.addEventListener("abort", onAbort, { once: true });
-    const onChunk = (chunk: string, which: "stdout" | "stderr"): void => {
-      if (which === "stdout") stdout += chunk;
-      else {
-        stderr += chunk;
-        options.onStderr?.(chunk);
-      }
-      if (stdout.length + stderr.length > maxBuffer)
-        stop(new Error(`${path.basename(file)} exceeded maxBuffer`));
-    };
-    // Decoded as streams: a multibyte character split across two chunks stays whole.
-    child.stdout?.setEncoding("utf8").on("data", (chunk: string) => onChunk(chunk, "stdout"));
-    child.stderr?.setEncoding("utf8").on("data", (chunk: string) => onChunk(chunk, "stderr"));
-    if (options.input !== undefined && child.stdin) {
-      // A child that exits without reading its stdin raises EPIPE here; its exit code tells the story.
-      child.stdin.on("error", (error) =>
-        noteSuppressedError("process-group.stdin", error, "best-effort")
-      );
-      child.stdin.end(options.input);
-    }
+    const output = captureOutput(child, maxBuffer, options.onStderr, () =>
+      stop(new Error(`${path.basename(file)} exceeded maxBuffer`))
+    );
+    if (options.input !== undefined) feedInput(child, options.input);
     child.on("error", (error) => {
       failure ??= error;
       if (typeof pid === "number") signalProcessGroup(pid, "SIGKILL");
@@ -219,10 +243,7 @@ export function execFileInProcessGroup(
       if (!failure) {
         // A group killed from outside (no exit code) says nothing about the duration.
         if (code !== null) ended = "ok";
-        if (code !== 0)
-          failure = new Error(
-            `Command failed: ${file} ${args.join(" ")} (${signal ?? `exit ${code}`})\n${stderr}`
-          );
+        if (code !== 0) failure = commandFailure(file, args, signal ?? `exit ${code}`, output);
       }
       settle();
     });
