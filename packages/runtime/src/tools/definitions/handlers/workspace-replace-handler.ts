@@ -1,7 +1,7 @@
 /** `workspace_replace`: a patch, a batch of exact edits, or one old/new pair. */
 
 import { getWriteTools } from "../../workspace/workspace-tools.js";
-import { isNullSpelling } from "../../../agent/airlock/wire-normalizer.js";
+import { isNullSpelling } from "../../../agent/airlock/grammar-key-order.js";
 import { coerceJsonArray } from "../../../utils/tool-arg-utils.js";
 import type { EditFileResult } from "../../workspace-write/write-results.js";
 import { formatTargetKeys, toolTargetKeys } from "../../tool-arg-targets.js";

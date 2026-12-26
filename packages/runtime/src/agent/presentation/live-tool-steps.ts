@@ -87,7 +87,11 @@ export function restreamedToolStep(
   };
 }
 
-export function openedToolStep(id: string, facts: LiveToolFacts): TurnStepSnapshot {
+export function openedToolStep(
+  id: string,
+  facts: LiveToolFacts,
+  todo: Pick<TurnStepSnapshot, "todo"> | Record<string, never>
+): TurnStepSnapshot {
   const { input, presentation, browser, streamActivity } = facts;
   return {
     id,
@@ -102,6 +106,7 @@ export function openedToolStep(id: string, facts: LiveToolFacts): TurnStepSnapsh
     startedAt: Date.now(),
     ...outlineStamp(presentation),
     ...browser,
+    ...todo,
     ...(presentation.mcpServer ? { mcpServer: presentation.mcpServer } : {}),
     ...(presentation.subtitle ? { subtitle: presentation.subtitle } : {}),
     ...(presentation.targetPath ? { targetPath: presentation.targetPath } : {}),

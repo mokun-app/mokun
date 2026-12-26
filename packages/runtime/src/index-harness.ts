@@ -82,11 +82,11 @@ export type {
 } from "./agent/workplan/index.js";
 export { WorkspaceEvidenceStore } from "./agent/evidence/workspace-evidence-store.js";
 export {
-  hasFreshVerificationPass,
   recordVerificationEvidence,
   requirementForVerification,
   verificationCheckSpec
 } from "./agent/evidence/verification-evidence.js";
+export { hasFreshVerificationPass } from "./agent/evidence/verification-freshness.js";
 export type {
   CheckSpec,
   EvidenceIdentity,

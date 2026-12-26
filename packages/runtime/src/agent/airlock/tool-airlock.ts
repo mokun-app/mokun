@@ -1,8 +1,6 @@
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import type {
-  NormalizationAggressiveness,
-  ResultRendering
-} from "../../models/model-runtime-profile.js";
+import type { ResultRendering } from "../../models/model-adaptivity.js";
+import type { NormalizationAggressiveness } from "../../models/model-adaptivity.js";
 import { applyDeclaredArgumentRules } from "./declared-argument-rules.js";
 import { adaptLegacyToolOutcome, notExecutedOutcome } from "./compatibility-shim.js";
 import { appendModelAttachments, splitDualChannelTrailer } from "./dual-channel.js";

@@ -59,7 +59,8 @@ function digestSignature(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
 
-function toolCallSignature(toolCall: ProviderToolCall): string {
+/** Name plus a digest of the canonical arguments: what the loop guard counts as the same call. */
+function callFingerprint(toolCall: ProviderToolCall): string {
   const signature = {
     name: toolCall.function.name,
     args: canonicalizeToolArguments(toolCall.function.arguments)
@@ -195,7 +196,7 @@ export class LoopGuard {
   } {
     if (toolCalls.length === 0) return { shouldWarn: false, shouldAbort: false, count: 0 };
 
-    const sig = toolCalls.map((tc) => toolCallSignature(tc)).join("|");
+    const sig = toolCalls.map((tc) => callFingerprint(tc)).join("|");
     if (observing && !this.observationExhausted(sig)) {
       return { shouldWarn: false, shouldAbort: false, count: 0 };
     }
@@ -254,7 +255,7 @@ export class LoopGuard {
     waitedFullTimeout: boolean
   ): { steer: boolean; repeats: number } {
     if (toolCalls.length === 0) return { steer: false, repeats: 0 };
-    const sig = toolCalls.map((tc) => toolCallSignature(tc)).join("|");
+    const sig = toolCalls.map((tc) => callFingerprint(tc)).join("|");
     const normalized = normalizeVolatileDigits(resultText);
     const same = this.observation?.sig === sig && this.observation.normalized === normalized;
     if (waitedFullTimeout || !same) {
@@ -297,7 +298,7 @@ export class LoopGuard {
    */
   rememberToolResults(toolCalls: ProviderToolCall[], resultText: string): void {
     if (toolCalls.length === 0) return;
-    const sig = toolCalls.map((tc) => toolCallSignature(tc)).join("|");
+    const sig = toolCalls.map((tc) => callFingerprint(tc)).join("|");
     const summary = resultText.replace(/\s+/g, " ").trim();
     if (!summary) return;
     this.lastResultBySig.set(sig, truncate(summary, LoopGuard.RESULT_SUMMARY_LIMIT, "…"));
@@ -313,7 +314,7 @@ export class LoopGuard {
    * somewhere narrower first): that send is not a repeat of the next one.
    */
   forgetRepeat(toolCalls: ProviderToolCall[]): void {
-    const sig = toolCalls.map((tc) => toolCallSignature(tc)).join("|");
+    const sig = toolCalls.map((tc) => callFingerprint(tc)).join("|");
     if (this.recentToolSigs[this.recentToolSigs.length - 1] === sig) this.recentToolSigs.pop();
     this.warnedRepetition = false;
   }
@@ -321,7 +322,7 @@ export class LoopGuard {
   /** What this exact batch returned last time, if it has run before. */
   previousResultSummary(toolCalls: ProviderToolCall[]): string | undefined {
     if (toolCalls.length === 0) return undefined;
-    return this.lastResultBySig.get(toolCalls.map((tc) => toolCallSignature(tc)).join("|"));
+    return this.lastResultBySig.get(toolCalls.map((tc) => callFingerprint(tc)).join("|"));
   }
 
   checkTurnCycle(input: TurnCycleInput): {

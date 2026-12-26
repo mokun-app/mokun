@@ -159,12 +159,12 @@ export class LiveTurnTracker {
     );
   }
 
-  /** `reasoning` is the wire head of the thought; `full` its whole text so far. */
   /** The running thought's own text out of the cumulative reasoning stream (`ThoughtEpisodes.openBody`). */
   openThoughtBody(full: string): string {
     return this.thoughts.openBody(full);
   }
 
+  /** `reasoning` is the wire head of the thought; `full` its whole text so far. */
   upsertThinking(reasoning: string, full?: string): LiveTurnPresentation | null {
     this.ensureStarted();
     // Tool streaming often overlaps trailing reasoning tokens. Completing thinking
@@ -251,10 +251,9 @@ export class LiveTurnTracker {
     const id = `step_tool_${randomUUID().slice(0, 8)}`;
     this.toolStepIds.set(input.toolCallId, id);
     this.modelTurnToolStepIds.add(id);
-    this.steps.push({
-      ...openedToolStep(id, { input, presentation, browser, streamActivity }),
-      ...this.todoStamp()
-    });
+    this.steps.push(
+      openedToolStep(id, { input, presentation, browser, streamActivity }, this.todoStamp())
+    );
     if (streamActivity || input.designDraft) this.argumentStreamSteps.add(id);
     return this.getPresentation();
   }

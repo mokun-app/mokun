@@ -7,11 +7,9 @@ import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /**
- * Canonicalize a tool call into a content signature (name + key-sorted args)
- * so that two calls that differ only by id or argument key order collapse to
- * the same string.
+ * Name + canonical (key-sorted) arguments: two calls that differ only by id or
+ * argument key order collapse to the same string.
  */
-/** Name + canonical (key-sorted) arguments — equal for semantically identical calls. */
 export function toolCallSignature(call: ProviderToolCall): string {
   const name = call.function.name.trim();
   const rawArgs = call.function.arguments ?? "";
