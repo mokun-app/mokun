@@ -4,7 +4,7 @@
  * the status row clients render. Pure; the service owns the state and the I/O.
  */
 
-import { isLocalServingProviderUrl } from "./provider-url-utils.js";
+import { isLocalServingProviderUrl, isSelfHostedProviderUrl } from "./provider-url-utils.js";
 
 export type ProviderCatalogState = "ok" | "stale" | "unreachable" | "unchecked";
 
@@ -118,4 +118,37 @@ export function catalogStatusRow(
     lastError: facts.lastError,
     nextRetryAt: inBackoff(facts, now) ? facts.nextRetryAt : null
   };
+}
+
+/** `explicit` is a user or settings action and ignores backoff; `automatic` honors it. */
+export type CatalogTrigger = "automatic" | "explicit";
+
+/**
+ * Least time between two re-lists of one self-hosted provider that a client
+ * view's opening asks for; reopening the Providers page or the model picker
+ * faster than this reuses the last answer.
+ * @provenance design
+ */
+const OPEN_RELIST_INTERVAL_MS = 30_000;
+
+/** Which refresh the opening of a client view asks for; null asks for none. */
+export function openViewTrigger(view: {
+  entry: { lastError: string | null; fetchedAt: number | null } | undefined;
+  /** When an opening last asked this provider again. */
+  askedAt: number | undefined;
+  now: number;
+  automatic: boolean;
+  endpoint: () => string;
+  due: () => boolean;
+}): CatalogTrigger | null {
+  const { entry, askedAt, now, automatic } = view;
+  const down = entry === undefined || entry.lastError !== null || entry.fetchedAt === null;
+  if (
+    down &&
+    isSelfHostedProviderUrl(view.endpoint()) &&
+    (askedAt === undefined || now - askedAt >= OPEN_RELIST_INTERVAL_MS)
+  ) {
+    return "explicit";
+  }
+  return automatic && view.due() ? "automatic" : null;
 }
