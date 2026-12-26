@@ -7,12 +7,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
+import type { ImportHost } from "./import-host.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { ImportedProject, ImportedProjectFile } from "./import-bundle.js";
 
 export type ProjectDeps = Pick<
-  IpcServerDeps,
+  ImportHost,
   "createChatProject" | "updateChatProject" | "attachChatProjectDocument"
 >;
 

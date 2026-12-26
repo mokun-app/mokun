@@ -6,7 +6,7 @@
  */
 
 import { isValidSessionId } from "../../chat/session-id.js";
-import type { ForkServing } from "../warm-side-call.js";
+import type { ForkServing } from "../warm-side-call-run.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { failOpenBounds } from "../../utils/deadline.js";
 import { opClass, recordDuration, resolveDeadline } from "../../utils/learned-deadline.js";
@@ -16,7 +16,7 @@ import { outsideQuotes } from "../dialect/quoted-markup.js";
 import { ensureSessionDb, getSessionRow } from "../../sessions/session-db.js";
 import { updateSessionRecord } from "../../sessions/session-store.js";
 import { cleanModelTitle, sessionTitleIsDerived } from "../../sessions/session-title.js";
-import { buildWarmSideCall, looksLikeInBandToolCall } from "../warm-side-call.js";
+import { buildWarmSideCall, looksLikeInBandToolCall } from "../side-call/warm-side-call.js";
 
 /**
  * User messages up to which a chat still asks for a model title: the first

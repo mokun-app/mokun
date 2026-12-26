@@ -1,13 +1,4 @@
-/**
- * Every harness-originated system message names its channel.
- * - "history": durable, append-only, canary-free notice recorded in history.
- * - "steering": ephemeral guidance for future turns — MUST reference a
- *   registered run-control key; served via the tail, never appended to history.
- * Free-floating steering prose is unrepresentable: the steering variant
- * without a controlKey does not compile.
- */
-export type HarnessMessageChannel =
-  { channel: "history" } | { channel: "steering"; controlKey: string };
+import type { HarnessMessageChannel } from "../policy/types.js";
 
 export const HISTORY_CHANNEL: HarnessMessageChannel = { channel: "history" };
 
@@ -39,3 +30,5 @@ export function routeHarnessMessage(
   }
   deps.onHistory(content);
 }
+
+export type { HarnessMessageChannel };

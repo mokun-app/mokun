@@ -197,7 +197,7 @@ export {
   buildChatToolCatalog,
   type ChatToolCatalogGroup
 } from "./tools/chat-tool-profiles.js";
-export type { ForkServing } from "./agent/warm-side-call.js";
+export type { ForkServing } from "./agent/warm-side-call-run.js";
 export { MemoryConsolidator } from "./memory/memory-consolidator.js";
 export { runSessionTitleFork, sessionTitlePending } from "./agent/session/session-title-fork.js";
 export {
@@ -328,7 +328,7 @@ export {
   looksLikeInBandToolCall,
   type WarmTurnSurface,
   type WarmSideCall
-} from "./agent/warm-side-call.js";
+} from "./agent/side-call/warm-side-call.js";
 export { htmlToMarkdown, extractTitle } from "./utils/html-to-markdown.js";
 export { formatTodoListForPrompt, type TodoItem } from "./tools/todo.js";
 export {

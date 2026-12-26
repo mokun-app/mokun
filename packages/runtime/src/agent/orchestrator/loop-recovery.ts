@@ -14,7 +14,7 @@ import {
   buildWarmSideCall,
   looksLikeInBandToolCall,
   type WarmTurnSurface
-} from "../warm-side-call.js";
+} from "../side-call/warm-side-call.js";
 import type { ModelSelectionResult } from "../sub-agent.js";
 import type { RunHandleState } from "./host-run-state.js";
 import type { ToolSurfaceState } from "./host-tool-surface-state.js";
@@ -33,7 +33,7 @@ export interface RunLoopRecoveryOptions {
    * Surface of the live turn's request. When given — and the router resolves to
    * the same model — the diagnosis runs as an APPEND-TURN on the live
    * conversation instead of a side request with its own system prompt
-   * (mechanism in `agent/warm-side-call.ts`).
+   * (mechanism in `agent/side-call/warm-side-call.ts`).
    *
    * This analyst is the most perverse of the utility families: it fires exactly
    * when the agent is already struggling, and on a single-slot server its cold
@@ -179,7 +179,7 @@ export async function invokeOrchestratorLoopRecovery(
     recentHistory: host.history.getHistory().slice(-12),
     // Append-turn on the request this turn actually sent — the recorded
     // surface carries the live tool block and template kwargs, so no caller
-    // has to thread them down. See `agent/warm-side-call.ts`.
+    // has to thread them down. See `agent/side-call/warm-side-call.ts`.
     ...(host.toolSurface.lastLiveTurnSurface
       ? { warmSurface: host.toolSurface.lastLiveTurnSurface }
       : {}),

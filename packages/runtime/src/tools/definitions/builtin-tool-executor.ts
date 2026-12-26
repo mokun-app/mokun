@@ -150,7 +150,8 @@ export interface BuiltinToolExecutorDeps
   getScanSession?: () => import("../project-verify-baseline.js").ScanSession | undefined;
   /** First-write line-count snapshot — call with pre-write content (null = created). */
   noteSessionFileWriteBaseline?: (relPath: string, preWriteContent: string | null) => void;
-  getWarmTurnSurface?: () => import("../../agent/warm-side-call.js").WarmTurnSurface | undefined;
+  getWarmTurnSurface?: () =>
+    import("../../provider/warm-turn-surface.js").WarmTurnSurface | undefined;
   /** Compiler-grounded repair gate — rollback, stall detection, best-candidate hints. */
   codeRepairSession?: CodeRepairSession;
   /** Rebuilds the chat workspace summary after the agent edits the project manifest. */

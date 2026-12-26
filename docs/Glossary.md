@@ -259,7 +259,7 @@ Three words come up in every entry:
 ## Quick edit
 
 - **Meaning:** a small change asked on a selection in a design viewer, answered by one warm side call on the live conversation (no agent loop turn): exact replacements inside the selected markup, validated, written as one undoable `quick` change and noted once in history. Anything ambiguous, oversized or refused falls back to an ordinary turn.
-- **Owners:** `design/design-quick-edit.ts`, `ipc/processors/design-quick-edit.ts`, `agent/warm-side-call.ts` (`runWarmSideCall`), `agent/warm-side-call-host.ts`.
+- **Owners:** `design/design-quick-edit.ts`, `ipc/processors/design-quick-edit.ts`, `agent/side-call/warm-side-call.ts` (`runWarmSideCall`), `agent/warm-side-call-host.ts`.
 - **Not to be confused with:** a [warm side call](#warm-side-call) in general (the mechanism), or a direct edit (a gesture the user makes, no model call).
 
 ## Quiet run
@@ -377,7 +377,7 @@ Three words come up in every entry:
 ## Warm side call
 
 - **Meaning:** a utility inference (context bridge, loop-recovery analysis, web digest, memory extraction) sent as an extra turn on the live conversation: same system prompt, tool block and template settings, with the brief in the last user message. The cached prefix survives, so only the brief is processed.
-- **Owners:** `agent/warm-side-call.ts`, `agent/orchestrator/phases/stream-turn-provider.ts` (`getWarmTurnSurface`).
+- **Owners:** `agent/side-call/warm-side-call.ts`, `agent/orchestrator/phases/stream-turn-provider.ts` (`getWarmTurnSurface`).
 - **Not to be confused with:** an isolated side request with its own prompt, which evicts the main conversation's cache.
 
 ## Workplan

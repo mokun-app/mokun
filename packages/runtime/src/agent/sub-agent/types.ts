@@ -33,6 +33,7 @@ import type { SlicePlanState } from "../workplan/slice-orchestrator.js";
 import type { ToolMiddleware } from "../tool-middleware.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import type { SubAgentType } from "../../contracts/task-shape.js";
+import type { SubAgentProgress } from "../../contracts/sub-agent-progress.js";
 
 /** Parent harness snapshot — sub-agents inherit classification; no re-sniff. */
 export interface SubAgentParentHarness {
@@ -49,7 +50,7 @@ export interface SubAgentParentHarness {
 export interface SubAgentParentBrief {
   harness: SubAgentParentHarness;
   /** The parent session's thinking: the sub-agent thinks as the user set it (default: on). */
-  thinking?: import("../warm-side-call.js").SessionThinking;
+  thinking?: import("../side-call/warm-side-call.js").SessionThinking;
   repoContextExcerpt?: string;
   workplanExcerpt?: string;
   slicePlanState?: SlicePlanState | null;
@@ -192,51 +193,6 @@ export interface SubAgentRunResult {
   filesWritten: string[];
 }
 
-/**
- * Structured progress of a sub-agent run. Lifecycle (start / finish) is the
- * handler's `child_added` / `child_finished`; these fill the run in between.
- */
-export type SubAgentProgress =
-  /**
-   * A tool call's arguments are still streaming (`argumentsJson` is the partial
-   * text so far). `cwd` is the directory the call's paths resolve against when
-   * it is not the parent's (a worktree).
-   */
-  | {
-      kind: "tool_streaming";
-      toolCallId: string;
-      toolName: string;
-      argumentsJson: string;
-      cwd?: string;
-    }
-  /** A tool call starts executing. */
-  | { kind: "tool_started"; toolCallId: string; toolName: string; argumentsJson: string }
-  /** A tool call returned (`failed`: an error result or a refused call). */
-  | {
-      kind: "tool_finished";
-      toolCallId: string;
-      toolName: string;
-      argumentsJson: string;
-      failed: boolean;
-    }
-  /** The agent's own prose between tool calls (activity line only). */
-  | { kind: "note"; text: string }
-  /** What a running tool reports it does right now (`display-catalog/tool-progress.ts`). */
-  | {
-      kind: "tool_activity";
-      toolCallId: string;
-      activity: string;
-      activityPhrase?: import("../../contracts/presentation-types.js").DisplayPhrase;
-    }
-  /** One model turn ended: host-reported usage and how the turn ended. */
-  | {
-      kind: "turn";
-      turn: number;
-      /** Tools the model called this turn (empty: it answered). */
-      toolNames: string[];
-      usage?: import("../orchestrator/usage-ledger.js").ProviderUsageReport;
-    };
-
 export type SubAgentEventHandler = (progress: SubAgentProgress) => void;
 
 /** One trace row of a sub-agent run (`ReplaySubAgentEventV1` without metadata). */
@@ -287,3 +243,5 @@ export interface SubAgentGuardBlockRow {
   /** The guard that refused; absent only when the refusal has no registered guard. */
   guardId?: string | undefined;
 }
+
+export type { SubAgentProgress };

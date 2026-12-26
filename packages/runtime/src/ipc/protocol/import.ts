@@ -6,20 +6,13 @@ import type {
   StyleProposal
 } from "../../import/import-bundle.js";
 import type { ImportReadErrorCode } from "../../import/import-read.js";
+import type { ImportUndoKept, UndoResult } from "../../import/import-undo-types.js";
 
 /** `download_list`: the picked file only lists the links of the real export. */
 export type ImportErrorCode = ImportReadErrorCode | "expired" | "unavailable" | "invalid";
 export type ImportRefused = { success: false; code: ImportErrorCode; error: string };
 
 export type ImportChatChoice = "sidebar" | "searchable" | "none";
-
-/** What an undo left in place because the user has used it since the import. */
-export interface ImportUndoKept {
-  /** Imported chats with a turn of the user's after the import. */
-  chats: Array<{ id: string; title?: string }>;
-  /** Imported projects that hold such a chat, or a chat, memory or file of the user's. */
-  projects: Array<{ id: string; name?: string }>;
-}
 
 export interface IpcImportMethods {
   // Importing memories, chats and projects from another assistant (`import/`).
@@ -103,12 +96,7 @@ export interface IpcImportMethods {
    */
   undoImport: {
     params: { batchId: string };
-    result: {
-      success: boolean;
-      removed: { memories: number; chats: number; projects: number };
-      kept?: ImportUndoKept;
-      error?: string;
-    };
+    result: UndoResult;
   };
   /** Past batches (newest last) and the learning pass in flight, if any. */
   getImportStatus: {
@@ -124,3 +112,5 @@ export interface IpcImportMethods {
     };
   };
 }
+
+export type { ImportUndoKept };

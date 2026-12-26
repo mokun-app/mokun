@@ -10,7 +10,7 @@
 
 import type { AgentStore } from "../store/agent-store.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
-import type { ForkServing } from "../warm-side-call.js";
+import type { ForkServing } from "../warm-side-call-run.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";
 import {

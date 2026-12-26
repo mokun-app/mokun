@@ -8,7 +8,7 @@
  * under the structural-debt ceiling as extraction grows.
  */
 
-import { looksLikeInBandToolCall } from "../warm-side-call.js";
+import { looksLikeInBandToolCall } from "../side-call/warm-side-call.js";
 import type { StructuredBridgeSeed } from "./context-bridge.js";
 import { renderConfigKeysBullet } from "./context-bridge-config-keys.js";
 import {

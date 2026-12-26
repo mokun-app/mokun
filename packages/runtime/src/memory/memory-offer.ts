@@ -6,7 +6,7 @@
 
 import { phrase } from "../display-catalog/render-phrase.js";
 import { phrasedQuestion } from "../display-catalog/user-input-phrases.js";
-import type { UserInputRequest } from "../tools/definitions/handlers/user-input-tool-handlers.js";
+import type { UserInputRequest } from "../contracts/user-input-request.js";
 
 const TURN_ON = { id: "on", label: phrase("ask.memory_offer.approve") } as const;
 const NOT_NOW = { id: "off", label: phrase("ask.memory_offer.deny") } as const;

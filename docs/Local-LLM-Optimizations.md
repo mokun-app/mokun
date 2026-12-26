@@ -46,7 +46,7 @@ The gateway captures llama.cpp `timings` (`prompt_n` = tokens prefilled, `cache_
 
 ### Warm-side utility calls
 
-Utility inferences that are **not** the user-facing turn (context bridge, loop-recovery analyst, web digest, stack inference) must not open a cold side request on a single-slot local server — that costs a full re-prefill both ways. They go through `packages/runtime/src/agent/warm-side-call.ts` as **append-turns**: live system prompt, live tool block re-served with `tool_choice: "none"`, live template kwargs, whole brief in the last user message. Measured reuse is ~93–99% vs ~0% for isolated calls. The plane also rejects replies that look like in-band `<tool_call>` syntax (`looksLikeInBandToolCall`) and requires the warm prefix to belong to exactly one model.
+Utility inferences that are **not** the user-facing turn (context bridge, loop-recovery analyst, web digest, stack inference) must not open a cold side request on a single-slot local server — that costs a full re-prefill both ways. They go through `packages/runtime/src/agent/side-call/warm-side-call.ts` as **append-turns**: live system prompt, live tool block re-served with `tool_choice: "none"`, live template kwargs, whole brief in the last user message. Measured reuse is ~93–99% vs ~0% for isolated calls. The plane also rejects replies that look like in-band `<tool_call>` syntax (`looksLikeInBandToolCall`) and requires the warm prefix to belong to exactly one model.
 
 ---
 

@@ -31,7 +31,7 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
-import type { ProviderToolCall } from "../provider/openai-compatible-gateway.js";
+import type { ProviderToolCall } from "../contracts/provider-tool-call.js";
 
 const signalScope = new AsyncLocalStorage<AbortSignal | undefined>();
 const budgetScope = new AsyncLocalStorage<number | undefined>();

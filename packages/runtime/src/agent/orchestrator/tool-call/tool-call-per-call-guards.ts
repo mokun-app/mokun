@@ -11,7 +11,7 @@ import { steerOnShellFileAccess } from "./tool-call-per-call-guards-shell-access
 import { parseShellCommandFromToolCall } from "../../provenance/verification-pre-guards.js";
 import { resolveSkillToolRefusal } from "../../../skills/skill-workspace-policy.js";
 import { skillWriteScopeRefusal } from "../skill-write-scope.js";
-import { applyCreateExistingGuard } from "../../policy/pre-guard-policy.js";
+import { applyCreateExistingGuard } from "../create-on-existing-guard.js";
 import { renderRefusal } from "../../policy/steering-render.js";
 import type { GuardExecutionState } from "./tool-call-pre-guards-types.js";
 import {

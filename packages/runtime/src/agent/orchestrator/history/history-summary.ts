@@ -10,7 +10,7 @@ import {
   buildWarmSideCall,
   looksLikeInBandToolCall,
   type WarmTurnSurface
-} from "../../warm-side-call.js";
+} from "../../side-call/warm-side-call.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 
 /** A 2-3 sentence recap of the last 20 messages; a fixed notice when the call fails. */

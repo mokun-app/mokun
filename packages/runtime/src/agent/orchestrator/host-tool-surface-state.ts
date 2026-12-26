@@ -1,7 +1,7 @@
 import type { ProviderToolDefinition } from "../../provider/openai-compatible-gateway.js";
 import type { ServingCapabilityIdentity } from "../../models/request-context-identity.js";
 import type { ToolDescriptor } from "../sub-agent.js";
-import type { WarmTurnSurface } from "../warm-side-call.js";
+import type { WarmTurnSurface } from "../side-call/warm-side-call.js";
 import type { ToolRequestSnapshot } from "./tool-snapshot.js";
 
 /** What the model is offered: the wire tool specs with their version, the sub-agent capability set and the surface the last live request sent. */

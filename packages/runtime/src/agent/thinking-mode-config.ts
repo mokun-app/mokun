@@ -3,10 +3,7 @@
  * Pure functions — no controller state.
  */
 
-import type {
-  ChatCompletionRequest,
-  ProviderMessage
-} from "../provider/openai-compatible-gateway.js";
+import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
 import type { ChatThinkingMode } from "./theme.js";
 import {
   resolveThinkingVariants,
@@ -16,9 +13,7 @@ import {
 import type { ReasoningCapability } from "../models/lmstudio-reasoning-capabilities.js";
 import { normalizeChatThinkingModeForModel } from "../models/chat-thinking-capabilities.js";
 import { detectOpenModelFamily } from "../models/open-model-family-policy.js";
-
-/** Wire values of `reasoning_effort` (the provider request type). */
-export type ReasoningEffortWire = NonNullable<ChatCompletionRequest["reasoning_effort"]>;
+import type { ReasoningEffortWire } from "../provider/openai-provider-types.js";
 
 export type ThinkingModeWireExtras = {
   enable_thinking?: boolean;
@@ -218,3 +213,5 @@ export function thinkingContextMessages(
   }
   return [];
 }
+
+export type { ReasoningEffortWire };

@@ -17,32 +17,15 @@ import { resolveWorkspaceToolPath } from "../workspace/workspace-path-resolve.js
 import { missingTargetError } from "./tool-arg-targets.js";
 import { truncate } from "../utils/text-utils.js";
 import * as path from "node:path";
-
-export type UserInputStepKind = "choice" | "text" | "treeSelect" | "fileSelect" | "form";
+import type {
+  UserInputStepKind,
+  NormalizedUserInputOption,
+  NormalizedUserInputTreeNode,
+  NormalizedUserInputFormField
+} from "../contracts/user-input-request.js";
 
 export const USER_INPUT_MAX_TREE_NODES = 40; // @provenance cap
 export const USER_INPUT_MAX_FORM_FIELDS = 8; // @provenance cap
-
-export interface NormalizedUserInputOption {
-  id: string;
-  label: string;
-  description?: string;
-}
-
-export interface NormalizedUserInputTreeNode {
-  name: string;
-  value?: string;
-  children?: NormalizedUserInputTreeNode[];
-}
-
-export interface NormalizedUserInputFormField {
-  id: string;
-  kind: "choice" | "text";
-  label: string;
-  options?: NormalizedUserInputOption[];
-  allowFreeform?: boolean;
-  placeholder?: string;
-}
 
 export interface NormalizedUserInputStep {
   id: string;
@@ -352,3 +335,10 @@ export function sanitizeFileSelectAnswer(
   }
   return { ok: true, answer: sanitized.join("\n") };
 }
+
+export type {
+  UserInputStepKind,
+  NormalizedUserInputOption,
+  NormalizedUserInputTreeNode,
+  NormalizedUserInputFormField
+};

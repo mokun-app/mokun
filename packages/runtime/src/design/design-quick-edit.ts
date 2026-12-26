@@ -1,6 +1,6 @@
 /**
  * Quick edit — a small change to a selection in a design viewer ("bolder",
- * "more air") answered by one warm side call (`agent/warm-side-call.ts`)
+ * "more air") answered by one warm side call (`agent/side-call/warm-side-call.ts`)
  * instead of an agent turn. The model gets the selected markup as the page
  * file holds it and answers exact text replacements inside it; nothing it
  * says is applied unless every replacement is evidence-checked here against

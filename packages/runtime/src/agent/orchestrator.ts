@@ -20,7 +20,7 @@ import type {
   RecoveryEvent,
   RecoveryScope
 } from "./orchestrator/recovery/recovery-engine.js";
-import type { WarmTurnSurface } from "./warm-side-call.js";
+import type { WarmTurnSurface } from "./side-call/warm-side-call.js";
 import type { RunControlEntry } from "./orchestrator/phases/run-control-types.js";
 import { AgentOrchestratorState } from "./orchestrator/orchestrator-state.js";
 import { invokeOrchestratorLoopRecovery } from "./orchestrator/loop-recovery.js";

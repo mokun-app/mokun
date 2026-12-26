@@ -4,7 +4,7 @@
  * same `createWithSemanticDedup` every other write uses.
  */
 import { SHARED_CHAT_PROJECT_ID } from "../chat/chat-session-layout.js";
-import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
+import type { ImportHost } from "./import-host.js";
 import { normalizeMemoryTags } from "../memory/memory-store-schema.js";
 import type { MemoryService } from "../memory/memory-service.js";
 import type { MemoryCategory, MemorySource } from "../memory/types.js";
@@ -13,7 +13,7 @@ import { asRecord } from "../utils/unknown-record.js";
 import type { ImportApp } from "./import-bundle.js";
 
 export type MemoryDeps = Pick<
-  IpcServerDeps,
+  ImportHost,
   "projectMemoryFor" | "memoryService" | "workspaceHash" | "listChatProjectRecords"
 >;
 
@@ -30,7 +30,7 @@ const TOPIC_MAX_CHARS = 60;
 
 /** The folder of the Mokun Chat space, or undefined when the runtime keeps no project index. */
 export function sharedChatRoot(
-  deps: Pick<IpcServerDeps, "listChatProjectRecords">
+  deps: Pick<ImportHost, "listChatProjectRecords">
 ): string | undefined {
   for (const record of deps.listChatProjectRecords?.() ?? []) {
     const row = asRecord(record);

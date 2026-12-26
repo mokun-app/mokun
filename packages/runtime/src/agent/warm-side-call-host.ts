@@ -11,7 +11,7 @@ import type { AgentControllerDeps } from "./controller/agent-controller-deps.js"
 import type { ControllerSessionState } from "./controller/agent-controller-session-state.js";
 import type { AgentStore } from "./store/agent-store.js";
 import { kvSlotLeaseFor } from "./kv-slot-session-guard.js";
-import { runWarmSideCall, type WarmSideCallOutcome } from "./warm-side-call.js";
+import { runWarmSideCall, type WarmSideCallOutcome } from "./warm-side-call-run.js";
 
 export type WarmSideCallRefusal = "turn_running" | "endpoint_busy";
 

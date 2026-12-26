@@ -5,12 +5,12 @@
  * or tool name). The stored text keeps the base-language note for history.
  */
 
+import type { OpenWorkNote } from "../../contracts/notice-types.js";
 import {
   renderLegacyOpenWorkNote,
   renderOpenWorkNote,
-  unverifiedCheckOf,
-  type OpenWorkNote
-} from "../done-arbitration.js";
+  unverifiedCheckOf
+} from "./open-work-note.js";
 import {
   BASE_DISPLAY_LOCALE,
   isDisplayLocale,

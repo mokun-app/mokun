@@ -1,40 +1,10 @@
 import { randomUUID } from "node:crypto";
-import type { UserInputStepPhrases } from "../../../contracts/presentation-types.js";
-import {
-  normalizeRequestUserInputArgs,
-  type NormalizedUserInputFormField,
-  type NormalizedUserInputTreeNode,
-  type UserInputStepKind
-} from "../../user-input-request.js";
-
-export interface UserInputOption {
-  id: string;
-  label: string;
-  description?: string;
-}
-
-export interface UserInputStep {
-  id: string;
-  /** Missing ≡ choice when options exist, else text (legacy callers). */
-  kind?: UserInputStepKind;
-  question: string;
-  reason?: string;
-  options: UserInputOption[];
-  allowFreeform: boolean;
-  multiSelect?: boolean;
-  placeholder?: string;
-  tree?: NormalizedUserInputTreeNode[];
-  allowFiles?: boolean;
-  allowDirectories?: boolean;
-  formFields?: NormalizedUserInputFormField[];
-  phrases?: UserInputStepPhrases;
-}
-
-/** One pause may carry multiple sequential steps (UI asks one after another). */
-export interface UserInputRequest {
-  id: string;
-  steps: UserInputStep[];
-}
+import { normalizeRequestUserInputArgs } from "../../user-input-request.js";
+import type {
+  UserInputOption,
+  UserInputStep,
+  UserInputRequest
+} from "../../../contracts/user-input-request.js";
 
 export interface UserInputStepAnswer {
   stepId: string;
@@ -112,3 +82,5 @@ export async function handleUserInputTool(
       : {})
   });
 }
+
+export type { UserInputOption, UserInputStep, UserInputRequest };

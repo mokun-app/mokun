@@ -1,4 +1,5 @@
 import type { SubAgentTraceRow } from "../sub-agent/types.js";
+import type { ReplayDesignMomentEventV1 } from "../../design/design-moment-event.js";
 
 export const REPLAY_TRACE_VERSION = 1 as const;
 export const INCIDENT_FIXTURE_VERSION = 1 as const;
@@ -329,25 +330,6 @@ export interface ReplayVerificationCheckEventV1 {
   detail?: string;
 }
 
-/**
- * One timed design moment (U1–U5 of the Design-Everywhere plan): how long the
- * user waited between an action and its visible result. The vocabulary and the
- * split by serving class are `design/design-moments.ts`; the report is
- * `replay/design-moment-report.ts`.
- */
-export interface ReplayDesignMomentEventV1 {
-  type: "design_moment";
-  sequence: number;
-  recordedAt: string;
-  submitId?: string;
-  moment: import("../../design/design-moments.js").DesignMoment;
-  /** Which kind of the moment (e.g. `undo` / `redo`); a bounded token. */
-  variant?: string;
-  outcome: import("../../design/design-moments.js").DesignMomentOutcome;
-  durationMs: number;
-  servingClass?: import("../task-harness/task-harness-types.js").ServingClass;
-}
-
 export type ReplayTraceEventV1 =
   | ReplayTraceHeaderV1
   | ReplayContextEventV1
@@ -399,3 +381,5 @@ export interface ReplayReport {
   calls: ReplayCallResult[];
   matched: boolean;
 }
+
+export type { ReplayDesignMomentEventV1 };

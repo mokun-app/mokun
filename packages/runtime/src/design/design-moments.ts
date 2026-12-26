@@ -7,7 +7,7 @@
  * the recorder (`agent/design-moment-recorder.ts`), never by model name.
  */
 
-import type { ReplayDesignMomentEventV1 } from "../agent/trace/types.js";
+import type { ReplayDesignMomentEventV1 } from "./design-moment-event.js";
 import { isRecord } from "../utils/unknown-record.js";
 
 /** Moments the runtime measures itself, from the request it receives to the result it has written. */

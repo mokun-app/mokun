@@ -1,6 +1,6 @@
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import type { ToolDescriptor } from "../sub-agent.js";
-import type { WarmTurnSurface } from "../warm-side-call.js";
+import type { WarmTurnSurface } from "../side-call/warm-side-call.js";
 import type { AgentStore, StoreMessage } from "../store/agent-store.js";
 import type { AgentControllerDeps } from "./agent-controller-deps.js";
 import type { SessionMessageOrigin } from "../../contracts/store-message.js";
@@ -460,7 +460,7 @@ export class AgentController {
    * Surface of the live turn's last request, for side calls wired outside the
    * orchestrator (web digest, research planner). Undefined when nothing is
    * running — those callers then send their isolated form.
-   * See `agent/warm-side-call.ts`.
+   * See `agent/side-call/warm-side-call.ts`.
    */
   public getWarmTurnSurface(): WarmTurnSurface | undefined {
     return this.session.currentOrchestrator?.getWarmTurnSurface();

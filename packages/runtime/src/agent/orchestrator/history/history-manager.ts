@@ -11,7 +11,7 @@ import type { AgentEventEmitter } from "../../events.js";
 import type { ModelRole } from "../../../models/types.js";
 import { stripImageUrlContentBlocks } from "../../../models/vision-serving-capability.js";
 import type { ModelSelectionResult } from "../../sub-agent.js";
-import type { WarmTurnSurface } from "../../warm-side-call.js";
+import type { WarmTurnSurface } from "../../side-call/warm-side-call.js";
 import { CompactionWatermark } from "../../compaction-watermark.js";
 import {
   noteSuccessfulPromptTokens,

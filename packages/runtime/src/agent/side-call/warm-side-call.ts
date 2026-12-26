@@ -35,21 +35,15 @@
  *    the whole live conversation, and evicts it for the next main turn.
  */
 
-import { hasForeignToolCallMarkup } from "./dialect/foreign-markup.js";
-import { maskQuotedMarkup } from "./dialect/quoted-markup.js";
+import { hasForeignToolCallMarkup } from "../dialect/foreign-markup.js";
+import { maskQuotedMarkup } from "../dialect/quoted-markup.js";
 import type {
-  ChatCompletionChunk,
   ProviderMessage,
   ProviderToolDefinition
-} from "../provider/openai-compatible-gateway.js";
-import type { ProviderGateway } from "../models/provider-types.js";
-import { sideCallCacheKey } from "../provider/host-cache-policy.js";
-import type { SamplingParams } from "../models/sampling-policy.js";
-import { unknownErrorMessage } from "../utils/unknown-error.js";
-import { StreamAccumulator } from "./dialect/stream-accumulator.js";
-import { countTokens } from "../utils/tokenizer.js";
-import { StreamHandler } from "./orchestrator/stream-handler.js";
-import { AgentEventEmitter } from "./events.js";
+} from "../../provider/openai-compatible-gateway.js";
+import { sideCallCacheKey } from "../../provider/host-cache-policy.js";
+import type { SamplingParams } from "../../models/sampling-policy.js";
+import type { WarmTurnSurface } from "../../provider/warm-turn-surface.js";
 
 /**
  * Reply budget added on top of a caller's own allowance when the live turn has
@@ -67,37 +61,6 @@ import { AgentEventEmitter } from "./events.js";
  * @provenance measured
  */
 export const WARM_SIDE_CALL_THINKING_SURCHARGE_TOKENS = 8_192;
-
-/**
- * Byte-identical surface of the live request: what a warm side call has to
- * reproduce to keep the prefix intact.
- */
-export interface WarmTurnSurface {
-  /** Model the live turn ran on — the only model whose KV state is warm. */
-  modelId: string;
-  /** Live prefix: system prompt, history, ephemeral run-control tail. */
-  livePrefix: ProviderMessage[];
-  /** Native history → the live view, for a caller that starts from native history (the compaction bridge). */
-  renderLivePrefix?: ((messages: ProviderMessage[]) => ProviderMessage[]) | undefined;
-  /** Raw history length when this request was sent: what follows it is the live answer. */
-  historyLength?: number | undefined;
-  /** Live tool block, re-served verbatim. Undefined when the live turn sent none. */
-  tools?: ProviderToolDefinition[] | undefined;
-  /** Session-frozen template kwargs flag for this run (2-07). */
-  enableThinking: boolean;
-  /** Session `reasoning_effort` (template input) — re-served so the side call renders the same head. */
-  reasoningEffort?: import("./thinking-mode-config.js").ReasoningEffortWire | undefined;
-  /** The live turn's sampling row; a thinking side call samples like the turn it extends. */
-  sampling?: SamplingParams | undefined;
-  /** The live turn's session cache key; a side call routes under its own key derived from it (`sideCallCacheKey`). */
-  promptCacheKey?: string | undefined;
-  /**
-   * Whether the live turn's model, as served, takes image input — the value the
-   * vision injection plane uses. Tools read it to decide if an image is attached
-   * or stays a path; absent when no turn has resolved it.
-   */
-  imagesAccepted?: boolean | undefined;
-}
 
 export interface WarmSideCallInput {
   /**
@@ -127,7 +90,7 @@ export interface WarmSideCallRequest extends SamplingParams {
   messages: ProviderMessage[];
   max_tokens?: number;
   enable_thinking: boolean;
-  reasoning_effort?: import("./thinking-mode-config.js").ReasoningEffortWire;
+  reasoning_effort?: import("../../provider/openai-provider-types.js").ReasoningEffortWire;
   tools?: ProviderToolDefinition[];
   tool_choice?: "none";
   prompt_cache_key?: string;
@@ -154,7 +117,7 @@ function sideCallSampling(thinking: boolean, live: SamplingParams | undefined): 
 /** The thinking the user set for the session, as its live turn sent it: switch and level. */
 export interface SessionThinking {
   enable_thinking: boolean;
-  reasoning_effort?: import("./thinking-mode-config.js").ReasoningEffortWire;
+  reasoning_effort?: import("../../provider/openai-provider-types.js").ReasoningEffortWire;
 }
 
 export function sessionThinkingOf(
@@ -216,38 +179,6 @@ export function buildWarmSideCall(input: WarmSideCallInput): WarmSideCall {
 }
 
 /**
- * How far an answer may outgrow its caller's allowance. The thinking surcharge is
- * room to reason, not to write: an answer keeps at most the room it had beside a
- * 2_048-token surcharge.
- * @provenance design
- */
-const WARM_SIDE_CALL_ANSWER_SLACK_TOKENS = 2_048;
-
-/**
- * Read a side call's reply into `acc`. False when it was cut, and the text is no
- * whole answer: a loop the live turn's repetition detectors see, or an answer
- * past its allowance — a loop of near-identical sentences passes the detectors
- * and would run to the token ceiling.
- */
-export async function readSideCallReply(
-  chunks: AsyncIterable<ChatCompletionChunk>,
-  acc: StreamAccumulator,
-  replyTokens: number | undefined
-): Promise<boolean> {
-  const watch = new StreamHandler("side-call", new AgentEventEmitter(), acc);
-  const ceiling =
-    replyTokens === undefined ? Infinity : replyTokens + WARM_SIDE_CALL_ANSWER_SLACK_TOKENS;
-  let answerTokens = 0;
-  for await (const chunk of chunks) {
-    if (watch.processChunk(chunk)) return false;
-    answerTokens += countTokens(chunk.choices[0]?.delta?.content ?? "");
-    // Thinking written into the content channel is bounded by `max_tokens` alone.
-    if (answerTokens > ceiling && !/<\/?think/i.test(acc.content)) return false;
-  }
-  return true;
-}
-
-/**
  * True when a reply contains in-band tool-call syntax instead of an answer.
  *
  * `tool_choice: "none"` only blocks the native path. Measured once in a
@@ -260,55 +191,4 @@ export function looksLikeInBandToolCall(text: string): boolean {
   return hasForeignToolCallMarkup(maskQuotedMarkup(text).text);
 }
 
-/** Why a warm-only side call produced no answer. */
-export type WarmSideCallFailure = "cold" | "error" | "empty" | "truncated" | "tool_call";
-
-export type WarmSideCallOutcome =
-  { ok: true; text: string } | { ok: false; reason: WarmSideCallFailure; detail?: string };
-
-/**
- * Run one side call that is worth sending ONLY as an append-turn on the live
- * prefix (a caller with no cheap cold form): without a live surface nothing is
- * sent. The reply is plain text — an in-band tool call, a reply cut by the token
- * limit and an empty reply are failures, never answers (the tool call's text is
- * the failure's `detail`). Never throws.
- */
-export async function runWarmSideCall(
-  gateway: Pick<ProviderGateway, "streamChatCompletion">,
-  input: { brief: string; replyTokens: number; surface: WarmTurnSurface | undefined },
-  signal?: AbortSignal
-): Promise<WarmSideCallOutcome> {
-  const { surface } = input;
-  if (!surface) return { ok: false, reason: "cold" };
-  const { request } = buildWarmSideCall({
-    brief: input.brief,
-    replyTokens: input.replyTokens,
-    surface,
-    isolated: { modelId: surface.modelId, messages: [], enableThinking: surface.enableThinking }
-  });
-  const acc = new StreamAccumulator();
-  let whole: boolean;
-  try {
-    const chunks = gateway.streamChatCompletion(request, undefined, signal);
-    whole = await readSideCallReply(chunks, acc, input.replyTokens);
-  } catch (error) {
-    return { ok: false, reason: "error", detail: unknownErrorMessage(error) };
-  }
-  const text = acc.content.trim();
-  if (!text) return { ok: false, reason: "empty" };
-  // The reply rides along: a caller whose answer has a tool-call form can still read it.
-  if (looksLikeInBandToolCall(text)) return { ok: false, reason: "tool_call", detail: text };
-  return whole && !acc.isTruncated ? { ok: true, text } : { ok: false, reason: "truncated" };
-}
-
-/**
- * The provider, model and live surface of the conversation an idle fork
- * continues. Pinned when the pass is scheduled: reading them when it runs
- * (after a session switch) would send chat A's history to chat B's provider.
- */
-export interface ForkServing {
-  gateway: ProviderGateway;
-  modelId: string;
-  /** Live surface for the warm side-call path. Absent → isolated form. */
-  surface?: WarmTurnSurface | undefined;
-}
+export type { WarmTurnSurface };

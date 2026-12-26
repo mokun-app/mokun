@@ -8,12 +8,17 @@
  * classify the user's words for it; no topic means the surface's general pool.
  */
 
-import type { TaskHarnessContext } from "../task-harness/task-harness-types.js";
+import type { UserActClass } from "../../contracts/task-shape.js";
 import type { SubmitTopic } from "../../contracts/agent-state.js";
 
-export function submitTopicOf(
-  context: Pick<TaskHarnessContext, "actClass" | "webIntent" | "deliverableFamily">
-): SubmitTopic | undefined {
+/** The fields of a submit's task context the topic is read from. */
+export interface SubmitTopicFacts {
+  actClass: UserActClass;
+  webIntent: string;
+  deliverableFamily?: string | undefined;
+}
+
+export function submitTopicOf(context: SubmitTopicFacts): SubmitTopic | undefined {
   if (context.actClass === "bug_report") return "bug";
   if (context.deliverableFamily === "dashboard") return "data";
   if (context.deliverableFamily !== undefined) return "plan";

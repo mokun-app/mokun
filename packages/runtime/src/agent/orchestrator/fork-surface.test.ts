@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import type { WarmTurnSurface } from "../warm-side-call.js";
+import type { WarmTurnSurface } from "../side-call/warm-side-call.js";
 import { ToolSurfaceState } from "./host-tool-surface-state.js";
 import { getForkSurface, recordLiveTurnSurface } from "./orchestrator-facade-helpers.js";
 

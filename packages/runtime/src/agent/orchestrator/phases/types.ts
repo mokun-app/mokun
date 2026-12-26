@@ -159,11 +159,11 @@ export interface OrchestratorHost {
    * Records what the request just sent looked like, so side calls (context
    * bridge, loop-recovery analyst, web digest, research planner) can append to
    * the warm prefix instead of opening a second prompt family on the single
-   * slot. See `agent/warm-side-call.ts`.
+   * slot. See `agent/side-call/warm-side-call.ts`.
    */
-  recordLiveTurnSurface(surface: import("../../warm-side-call.js").WarmTurnSurface): void;
+  recordLiveTurnSurface(surface: import("../../side-call/warm-side-call.js").WarmTurnSurface): void;
   /** Last recorded live surface, or undefined before the first request. */
-  getWarmTurnSurface(): import("../../warm-side-call.js").WarmTurnSurface | undefined;
+  getWarmTurnSurface(): import("../../side-call/warm-side-call.js").WarmTurnSurface | undefined;
   maybeRedirectWebCollectionDetour(input: {
     webIntent: import("../../task-harness/task-harness-types.js").SubmitWebIntent;
     toolCalls: ProviderToolCall[];

@@ -11,6 +11,7 @@
 import type { ServingModelDescriptor } from "../models/serving-model-discovery.js";
 import type { ProviderContinuation } from "./provider-continuation.js";
 import type { NormalizedProviderUsage } from "./provider-usage.js";
+import type { ProviderToolCall } from "../contracts/provider-tool-call.js";
 
 export interface ProviderConfig {
   baseUrl: string;
@@ -98,15 +99,6 @@ export function messageContentText(content: ProviderMessage["content"]): string 
     .filter((part): part is MessageContentText => part.type === "text")
     .map((part) => part.text)
     .join("\n");
-}
-
-export interface ProviderToolCall {
-  id: string;
-  type: "function";
-  function: {
-    name: string;
-    arguments: string;
-  };
 }
 
 export interface ProviderToolDefinition {
@@ -323,3 +315,8 @@ export interface StreamingTelemetryCallbacks {
    */
   onPromptCacheStats?: (stats: { promptTokens: number; cachedTokens: number }) => void;
 }
+
+export type { ProviderToolCall };
+
+/** Wire values of `reasoning_effort` (the provider request type). */
+export type ReasoningEffortWire = NonNullable<ChatCompletionRequest["reasoning_effort"]>;

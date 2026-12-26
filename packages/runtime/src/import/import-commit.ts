@@ -10,7 +10,7 @@ import path from "node:path";
 import { withNormalizedPersonalization } from "../settings/personalization.js";
 import { defaultSettings } from "../settings/app-settings.js";
 import type { AppSettings } from "../settings/app-settings.js";
-import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
+import type { ImportHost } from "./import-host.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { writeImportedChat } from "./import-chat-write.js";
 import type {
@@ -71,7 +71,7 @@ export interface CommitResult {
 export type CommitDeps = MemoryDeps &
   ProjectDeps &
   Pick<
-    IpcServerDeps,
+    ImportHost,
     "configDir" | "getSettings" | "changeSettings" | "gatewayForProvider" | "listChatProjectRecords"
   >;
 

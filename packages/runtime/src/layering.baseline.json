@@ -1,26 +1,6 @@
 {
-  "value": [
-    "agent/policy/pre-guard-policy.ts -> agent/orchestrator/create-on-existing-policy.ts",
-    "agent/presentation/open-work-card.ts -> agent/done-arbitration.ts",
-    "tools/web/web-digest.ts -> agent/warm-side-call.ts"
-  ],
-  "type": [
-    "agent/policy/pre-guard-policy.ts -> agent/orchestrator/harness-message-channel.ts",
-    "agent/policy/pre-guard-policy.ts -> agent/orchestrator/phases/run-control-types.ts",
-    "agent/policy/pre-guard-policy.ts -> agent/orchestrator/run-controls.ts",
-    "agent/presentation/sub-agent-run.ts -> agent/sub-agent/types.ts",
-    "agent/presentation/submit-topic.ts -> agent/task-harness/task-harness-types.ts",
-    "design/design-moments.ts -> agent/trace/types.ts",
-    "import/import-commit.ts -> ipc/ipc-server-deps.ts",
-    "import/import-memory-write.ts -> ipc/ipc-server-deps.ts",
-    "import/import-project-write.ts -> ipc/ipc-server-deps.ts",
-    "import/import-undo.ts -> ipc/ipc-server-deps.ts",
-    "import/import-undo.ts -> ipc/protocol/import.ts",
-    "memory/memory-offer.ts -> tools/definitions/handlers/user-input-tool-handlers.ts",
-    "tools/definitions/builtin-tool-executor.ts -> agent/warm-side-call.ts",
-    "tools/workspace/workspace-vision-inject.ts -> agent/orchestrator/history/history-manager.ts",
-    "utils/tool-call-context.ts -> provider/openai-compatible-gateway.ts"
-  ],
+  "value": ["tools/web/web-digest.ts -> agent/warm-side-call-reply.ts"],
+  "type": [],
   "mutual": [
     "agent/airlock <-> agent/presentation",
     "agent/airlock <-> tools",

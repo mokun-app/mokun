@@ -203,7 +203,7 @@ The orchestrator defaults every Harness plane to `enforce`. Unit tests that need
 
 ### Warm-side utility calls
 
-Utility inferences that are not the user-facing turn (context bridge, loop-recovery analyst, web digest and research planner, stack inference) go through `agent/warm-side-call.ts` as **append-turns** on the live prompt prefix — not as isolated side requests. On a single-slot local server that keeps the KV cache hot (measured ~93–99% reuse vs 0% for cold side calls). See [Local-LLM Optimizations](Local-LLM-Optimizations.md#warm-side-utility-calls).
+Utility inferences that are not the user-facing turn (context bridge, loop-recovery analyst, web digest and research planner, stack inference) go through `agent/side-call/warm-side-call.ts` as **append-turns** on the live prompt prefix — not as isolated side requests. On a single-slot local server that keeps the KV cache hot (measured ~93–99% reuse vs 0% for cold side calls). See [Local-LLM Optimizations](Local-LLM-Optimizations.md#warm-side-utility-calls).
 
 ### Run goal
 

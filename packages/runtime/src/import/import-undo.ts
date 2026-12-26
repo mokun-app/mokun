@@ -11,8 +11,8 @@
 import fs from "node:fs";
 
 import { listSessions } from "../sessions/session-store.js";
-import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
-import type { ImportUndoKept, IpcImportMethods } from "../ipc/protocol/import.js";
+import type { ImportHost } from "./import-host.js";
+import type { ImportUndoKept, UndoResult } from "./import-undo-types.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
 import { importedChatContinued } from "./import-chat-write.js";
@@ -28,9 +28,9 @@ import { resolveMemoryTarget, type MemoryDeps } from "./import-memory-write.js";
 import { sharedImportSession, type ImportSession } from "./import-preview.js";
 
 export type UndoDeps = MemoryDeps &
-  Pick<IpcServerDeps, "configDir" | "deleteSession" | "deleteProject">;
+  Pick<ImportHost, "configDir" | "deleteSession" | "deleteProject">;
 
-export type UndoResult = IpcImportMethods["undoImport"]["result"];
+export type { UndoResult };
 
 interface UndoRun {
   deps: UndoDeps;

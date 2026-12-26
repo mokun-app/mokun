@@ -7,7 +7,7 @@
 import { killInFlightShellTasksOwnedBy } from "../../tools/definitions/handlers/shell/shell-task-manager.js";
 import type { ToolRegistry } from "../tool-registry.js";
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import type { WarmTurnSurface } from "../warm-side-call.js";
+import type { WarmTurnSurface } from "../side-call/warm-side-call.js";
 import { renderDerivedContextNotices } from "../../provider/history-message-sanitizer.js";
 import type { RunHandleState } from "./host-run-state.js";
 import type { SubmitCounterState } from "./host-submit-counters-state.js";

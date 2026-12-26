@@ -1,7 +1,7 @@
 /**
  * Describe -> draft: one utility inference turns a free-text description of a
  * job into the fields of an agent definition. The request is built by the
- * utility-inference owner (`agent/warm-side-call.ts`, isolated form: a draft
+ * utility-inference owner (`agent/side-call/warm-side-call.ts`, isolated form: a draft
  * has no live conversation to append to), the reply is read leniently
  * (`agent/dialect/json-repair.ts`) and every field then goes through the same
  * validators a definition file does (`sub-agent/agent-definition-fields.ts`,
@@ -38,7 +38,7 @@ import {
   type AgentTrigger
 } from "../sub-agent/agent-definition-fields.js";
 import { isValidAgentName, mapDefinitionTools } from "../sub-agent/agent-definitions.js";
-import { buildWarmSideCall, looksLikeInBandToolCall } from "../warm-side-call.js";
+import { buildWarmSideCall, looksLikeInBandToolCall } from "../side-call/warm-side-call.js";
 import { isRegistrableHost } from "../../utils/public-suffix.js";
 import { globFolderProblem } from "./folder-scope.js";
 import { hostTimeZone } from "./host-time-zone.js";

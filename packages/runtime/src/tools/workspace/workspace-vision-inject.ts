@@ -1,11 +1,20 @@
-import { DEFAULT_IMAGE_BUDGET_POLICY, type ImageAttachment } from "../../image/types.js";
-import type { HistoryManager } from "../../agent/orchestrator/history/history-manager.js";
+import {
+  DEFAULT_IMAGE_BUDGET_POLICY,
+  type ImageAttachment,
+  type ImageBudgetPolicy
+} from "../../image/types.js";
+import type { ProviderMessage } from "../../provider/openai-provider-types.js";
 import { selectImagePayloadCandidates } from "../../image/image-payload-builder.js";
 import { parseToolVisionMarker } from "../tool-result-vision.js";
 
 export interface WorkspaceVisionInjectDeps {
   resolveAttachments?: (ids: string[]) => Promise<ImageAttachment[]>;
-  history: HistoryManager;
+  /** The run's history: where the image turn and its attachments go. */
+  history: {
+    getImagePolicy(): ImageBudgetPolicy | undefined;
+    addMessage(message: ProviderMessage): void;
+    addAttachments(attachments: ImageAttachment[]): void;
+  };
   /**
    * When false, keep screenshot paths in tool JSON only — do not inject
    * multimodal user turns. Catalog may still say the family supports vision;

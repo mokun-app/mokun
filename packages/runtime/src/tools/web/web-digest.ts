@@ -10,7 +10,7 @@
  * Both calls here run through the warm-side-call plane:
  * on a single-slot local server an isolated utility request evicts the main
  * conversation, so the digest paid for itself twice — once for its own cold
- * prefill and once for the main agent's cold return. See `agent/warm-side-call.ts`.
+ * prefill and once for the main agent's cold return. See `agent/side-call/warm-side-call.ts`.
  */
 
 import {
@@ -22,9 +22,9 @@ import { StreamAccumulator } from "../../agent/dialect/stream-accumulator.js";
 import {
   buildWarmSideCall,
   looksLikeInBandToolCall,
-  readSideCallReply,
   type WarmTurnSurface
-} from "../../agent/warm-side-call.js";
+} from "../../agent/side-call/warm-side-call.js";
+import { readSideCallReply } from "../../agent/warm-side-call-reply.js";
 import { structuredReplyUsesGrammar } from "../../agent/policy/harness-strictness.js";
 import type { ServingClass } from "../../contracts/task-shape.js";
 import type { ProviderGateway } from "../../models/provider-types.js";

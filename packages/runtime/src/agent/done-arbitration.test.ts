@@ -3,13 +3,12 @@ import {
   fingerprintOpenWork,
   decodeOpenWorkNote,
   formatOpenWorkAcceptedNote,
-  renderOpenWorkNote,
   decideOpenWorkYield,
   shouldAcceptOpenWorkBySteer,
   steersAuthorizeTerminalDone,
-  unverifiedCheckOf,
   unverifiedOpenWorkItem
 } from "./done-arbitration.js";
+import { renderOpenWorkNote, unverifiedCheckOf } from "./presentation/open-work-note.js";
 import { isHarnessStopText } from "../display-catalog/harness-stop.js";
 import { formatQaGateFailureStop } from "./qa-gate.js";
 import {

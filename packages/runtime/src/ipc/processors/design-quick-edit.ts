@@ -1,7 +1,7 @@
 /**
  * `requestDesignAction` kind `quickEdit` — the fast lane of the refine loop: a
  * small change to a selection ("bolder", "more air") answered by ONE warm side
- * call on the live conversation (`agent/warm-side-call.ts`: same prefix, brief
+ * call on the live conversation (`agent/side-call/warm-side-call.ts`: same prefix, brief
  * last) and written through the Design tab's one user-write path, so the page's
  * undo reverts it. The conversation learns of it by one append-only history
  * notice. The lane fails open: whatever stops it — a running turn, no warm

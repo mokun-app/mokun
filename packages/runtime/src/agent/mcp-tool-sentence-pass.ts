@@ -24,7 +24,8 @@ import {
   type ToolSentences
 } from "./presentation/mcp-tool-sentences.js";
 import { visibleTitleReply } from "./session/session-title-fork.js";
-import { buildWarmSideCall, type ForkServing } from "./warm-side-call.js";
+import { buildWarmSideCall } from "./side-call/warm-side-call.js";
+import { type ForkServing } from "./warm-side-call-run.js";
 
 /** Tools one side call words; the rest wait for the next idle pass. @provenance cap */
 const TOOLS_PER_PASS = 4;

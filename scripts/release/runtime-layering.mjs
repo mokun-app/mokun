@@ -82,6 +82,7 @@ export const RUNTIME_LAYERS = [
       "agent/presentation",
       "agent/project-map",
       "agent/provenance",
+      "agent/side-call",
       "agent/workplan"
     ]
   },

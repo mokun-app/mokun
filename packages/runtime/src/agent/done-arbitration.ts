@@ -13,6 +13,11 @@ import {
 } from "./verification-enablement.js";
 import type { UserActClass } from "./task-harness/task-harness-types.js";
 import type { OpenWorkNote } from "../contracts/notice-types.js";
+import {
+  OPEN_WORK_NOTE_HEADING,
+  UNVERIFIED_STATUS,
+  renderOpenWorkNote
+} from "./presentation/open-work-note.js";
 
 export function fingerprintOpenWork(
   openWorkContents: readonly string[]
@@ -82,11 +87,6 @@ export function formatOpenWorkAcceptedNote(
 /** Todos the note lists; the rest is counted. @provenance cap */
 const OPEN_WORK_NOTE_ITEMS = 12;
 
-export const OPEN_WORK_NOTE_HEADING = "**Still open after this answer:**";
-
-/** Status of a check that did not run: nothing failed, nothing was shown to pass. */
-export const UNVERIFIED_STATUS = "unverified";
-
 /** A part of the final verification that did not run, as a note item (`check` is an id, `reason` verifier text). */
 export function unverifiedOpenWorkItem(
   check: string,
@@ -95,42 +95,7 @@ export function unverifiedOpenWorkItem(
   return { status: UNVERIFIED_STATUS, content: `${check}: ${reason || "no reason recorded"}` };
 }
 
-/** The check id an unverified item names — its content up to the first `: ` — or undefined for any other item. */
-export function unverifiedCheckOf(item: { status: string; content: string }): string | undefined {
-  if (item.status !== UNVERIFIED_STATUS) return undefined;
-  const at = item.content.indexOf(": ");
-  const check = (at < 0 ? item.content : item.content.slice(0, at)).trim();
-  return check || undefined;
-}
-
 export type { OpenWorkNote };
-
-/** A todo status as words (`in_progress` → `in progress`); the enum name is never shown. */
-function openWorkStatusWords(status: string): string {
-  return status.replaceAll("_", " ");
-}
-
-/** The note as it was stored before statuses were spelled as words — old answers still localize. */
-export function renderLegacyOpenWorkNote(note: OpenWorkNote): string {
-  return [
-    OPEN_WORK_NOTE_HEADING,
-    ...note.items.map((todo) => `- [${todo.status}] ${todo.content}`),
-    note.more > 0 ? `- …and ${note.more} more` : ""
-  ]
-    .filter(Boolean)
-    .join("\n");
-}
-
-/** The base-language note (model history and stored answer). */
-export function renderOpenWorkNote(note: OpenWorkNote): string {
-  return [
-    OPEN_WORK_NOTE_HEADING,
-    ...note.items.map((todo) => `- [${openWorkStatusWords(todo.status)}] ${todo.content}`),
-    note.more > 0 ? `- …and ${note.more} more` : ""
-  ]
-    .filter(Boolean)
-    .join("\n");
-}
 
 /**
  * The note a delivered answer carries, read back from the harness's own block —

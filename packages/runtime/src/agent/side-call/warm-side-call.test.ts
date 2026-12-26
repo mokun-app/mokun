@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   buildWarmSideCall,
   looksLikeInBandToolCall,
-  runWarmSideCall,
   WARM_SIDE_CALL_THINKING_SURCHARGE_TOKENS,
   type WarmTurnSurface
 } from "./warm-side-call.js";
+import { runWarmSideCall } from "../warm-side-call-run.js";
 
 const LIVE_PREFIX = [
   { role: "system" as const, content: "live system prompt" },
@@ -208,7 +208,7 @@ describe("warm-side-call architectural guard", () => {
   // or add an intentional exception annotation with a documented reason.
   it("no new createChatCompletion calls bypass buildWarmSideCall without an exception annotation", async () => {
     const { execSync } = await import("node:child_process");
-    const runtimeSrc = new URL("../", import.meta.url).pathname;
+    const runtimeSrc = new URL("../..", import.meta.url).pathname;
     // Find all .ts files (not tests) that call createChatCompletion
     const grepResult = execSync(
       `grep -rl "createChatCompletion" "${runtimeSrc}" --include="*.ts" | grep -v ".test.ts" | grep -v "node_modules" || true`,

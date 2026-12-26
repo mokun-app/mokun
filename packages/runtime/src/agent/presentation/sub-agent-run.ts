@@ -7,7 +7,7 @@
 
 import { parseNormalizedToolArguments } from "../../tools/tool-arg-normalize.js";
 import { subAgentIconKey } from "./name-generator.js";
-import type { SubAgentProgress } from "../sub-agent/types.js";
+import type { SubAgentProgress } from "../../contracts/sub-agent-progress.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import { ACTIVITY_MAX_CHARS } from "./live-step-fields.js";
 import type {
