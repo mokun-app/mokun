@@ -56,6 +56,40 @@ export async function refreshToolsForActiveRun(
   return promptChanged || toolsChanged;
 }
 
+/** The answer for a server outside the pool: the connect consent for a catalog connector, else why not. */
+function unavailableServerReply(
+  host: McpTaskToolsHost,
+  normalized: string,
+  pool: ReadonlySet<string>
+): string | Promise<string> {
+  // A catalog connector the user has not connected: ask, never connect silently.
+  const capabilityState = buildMcpCapabilityState(host);
+  const connector = findCapabilityConnector(capabilityState, normalized);
+  if (
+    connector &&
+    connectorStatus(capabilityState, connector, listCapabilityTools(capabilityState)) ===
+      "needs_connection"
+  ) {
+    return connectMcpConnectorForTask(host, connector);
+  }
+  const connected = [...groupToolsByMcpServer(host.deps.mcpTools ?? []).keys()].sort();
+  const unavailable = host.resolveMcpUnavailableServers();
+  return JSON.stringify({
+    success: false,
+    error:
+      `MCP server "${normalized}" is not available to enable: it is switched off or not set up on the Connectors page in the sidebar. ` +
+      "Only the user can turn it on there: ask them to, or continue without it.",
+    availableServers: [...pool].sort(),
+    connectedServers: connected,
+    ...(unavailable.length > 0
+      ? {
+          unavailableServers: unavailable,
+          hint: "A configured server is listed in unavailableServers when it is down or still waiting for the user's approval (Connectors page). Name it to the user instead of guessing other servers."
+        }
+      : {})
+  });
+}
+
 export async function enableMcpServerForTask(
   host: McpTaskToolsHost,
   server: string,
@@ -66,34 +100,7 @@ export async function enableMcpServerForTask(
     return JSON.stringify({ success: false, error: "enable_mcp_server requires server" });
   }
   const pool = mcpActivationPoolFromTools(host.deps.mcpTools, host.deps.mcpDisabledServerNames);
-  if (!pool.has(normalized)) {
-    // A catalog connector the user has not connected: ask, never connect silently.
-    const capabilityState = buildMcpCapabilityState(host);
-    const connector = findCapabilityConnector(capabilityState, normalized);
-    if (
-      connector &&
-      connectorStatus(capabilityState, connector, listCapabilityTools(capabilityState)) ===
-        "needs_connection"
-    ) {
-      return connectMcpConnectorForTask(host, connector);
-    }
-    const connected = [...groupToolsByMcpServer(host.deps.mcpTools ?? []).keys()].sort();
-    const unavailable = host.resolveMcpUnavailableServers();
-    return JSON.stringify({
-      success: false,
-      error:
-        `MCP server "${normalized}" is not available to enable: it is switched off or not set up on the Connectors page in the sidebar. ` +
-        "Only the user can turn it on there: ask them to, or continue without it.",
-      availableServers: [...pool].sort(),
-      connectedServers: connected,
-      ...(unavailable.length > 0
-        ? {
-            unavailableServers: unavailable,
-            hint: "A configured server is listed in unavailableServers when it is down or still waiting for the user's approval (Connectors page). Name it to the user instead of guessing other servers."
-          }
-        : {})
-    });
-  }
+  if (!pool.has(normalized)) return unavailableServerReply(host, normalized, pool);
   // Already task-enabled AND already loaded on the wire → no-op. Calling
   // refreshToolsForActiveRun here would rebuild the tool surface, and the
   // rebuild may reorder schemas (especially after compaction) → full KV

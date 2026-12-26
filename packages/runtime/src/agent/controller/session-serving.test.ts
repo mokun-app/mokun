@@ -10,18 +10,20 @@ import {
 import { resetModelsDevCatalogCache } from "../../models/models-dev-catalog.js";
 import type { ProviderGateway } from "../../models/provider-types.js";
 
+import { buildServingContext } from "./session-serving.js";
 import {
-  appDefaultPickOf,
-  buildServingContext,
   SEND_PROBE_WAIT_MS,
-  pinIdleForkServing,
   prepareServingModel,
   refreshContextWindowMeter,
   resolveMaxPromptTokens,
+  watchContextWindowMeter
+} from "./session-context-window.js";
+import {
+  appDefaultPickOf,
+  pinIdleForkServing,
   sessionPickOf,
-  watchContextWindowMeter,
   type ServingHost
-} from "./session-serving.js";
+} from "./session-model-pick.js";
 import { hostStub } from "../orchestrator/host-stub-test-support.js";
 
 function fixture(settings: Partial<ServingHost["settings"]> = {}) {

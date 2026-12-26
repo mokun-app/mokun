@@ -262,6 +262,8 @@ export type { McpSurface, McpStackIo, McpStackHost } from "./mcp/mcp-stack-host.
 export * from "./agent/session/live-session-host.js";
 export * from "./agent/session/session-project-move.js";
 export * from "./agent/controller/session-persist.js";
+export * from "./agent/controller/session-model-pick.js";
+export * from "./agent/controller/session-context-window.js";
 export * from "./agent/controller/session-serving.js";
 export * from "./agent/session/project-context.js";
 export * from "./agent/session/project-memory.js";
