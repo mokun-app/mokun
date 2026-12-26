@@ -48,9 +48,9 @@ import {
   ATTACHMENT_MATERIALIZED_OUTPUT_CHECK_ID,
   ATTACHMENT_SOURCE_CONSUMED_CHECK_ID,
   attachmentAnalysisCheckArgsHash,
-  attachmentSourceConsumedArgsHash,
-  extractAttachmentAnalysisEvidence
+  attachmentSourceConsumedArgsHash
 } from "../../attachment-evidence-policy.js";
+import { extractAttachmentAnalysisEvidence } from "../../attachment-analysis-evidence.js";
 import { normalizeAttachmentEvidencePath } from "../../attachment-evidence-ledger.js";
 import { readTargetPaths } from "../../turn/tool-call/tool-call-parsing.js";
 import { HARNESS_STOP_PROJECT_HOOK } from "../../../display-catalog/harness-stop.js";

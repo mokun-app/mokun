@@ -7,10 +7,8 @@ import {
   resolveWorkspaceScanCacheKey,
   writeWorkspaceScanCache
 } from "./workspace-scan-cache.js";
-import {
-  detectTaskHarnessContext,
-  scanWorkspaceBootstrapSnapshot
-} from "./greenfield-task-detection.js";
+import { detectTaskHarnessContext } from "./greenfield-task-detection.js";
+import { scanWorkspaceBootstrapSnapshot } from "./workspace-occupancy.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 /** Warm-submit harness bootstrap budget (model latency excluded). */

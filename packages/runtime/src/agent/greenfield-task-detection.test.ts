@@ -3,13 +3,15 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   detectTaskHarnessContext,
+  formatSpecMarkdownHarnessMessage
+} from "./greenfield-task-detection.js";
+import {
   findSpecMarkdownFiles,
-  formatSpecMarkdownHarnessMessage,
   formatOccupancyTailNotice,
   isSparseWorkspace,
   isSpecMarkdownPath,
   resolveWorkspaceOccupancy
-} from "./greenfield-task-detection.js";
+} from "./workspace-occupancy.js";
 import { resolveLiveProviderContext, resolveServingClass } from "../models/serving-class.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

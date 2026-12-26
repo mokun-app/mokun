@@ -9,11 +9,11 @@ import { DESIGN_DRAFT_MIN_INTERVAL_MS } from "../design/design-edit-properties.j
 import {
   bindDesignDraft,
   childDraftCallId,
-  DESIGN_DRAFT_MAX_CHARS,
   designDraftOf,
-  DesignPageDraft,
-  draftTargetRef
+  DesignPageDraft
 } from "./design-page-draft.js";
+import { DESIGN_DRAFT_MAX_CHARS } from "./design-draft-target.js";
+import { draftTargetRef } from "./design-draft-target.js";
 import {
   noteStarterCopy,
   resetStarterCopiesForTests

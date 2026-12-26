@@ -4,12 +4,12 @@ import { describe, expect, it } from "vitest";
 import {
   ATTACHMENT_EVIDENCE_SENTINEL,
   collectAttachmentEvidenceTargets,
-  extractAttachmentAnalysisEvidence,
   hasFreshAttachmentSourceAvailability,
   recordAttachmentSourceAvailability,
   parseAttachmentEvidenceTargetsFromControls,
   TEXT_ONLY_VISION_LIMITATION
 } from "./attachment-evidence-policy.js";
+import { extractAttachmentAnalysisEvidence } from "./attachment-analysis-evidence.js";
 import {
   attachmentEvidenceMissing,
   attachmentEvidenceRecoveryMessage,
