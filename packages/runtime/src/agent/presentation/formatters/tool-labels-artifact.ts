@@ -13,7 +13,8 @@ export function artifactToolLabelPhrase(
   toolName: string,
   parsedArgs: Record<string, unknown>
 ): DisplayPhrase | undefined {
-  switch (resolveEffectiveArtifactToolName(toolName, parsedArgs)) {
+  const effective = resolveEffectiveArtifactToolName(toolName, parsedArgs);
+  switch (effective) {
     case "list_artifacts": {
       const path = extractPath(parsedArgs);
       return path
@@ -60,6 +61,17 @@ export function artifactToolLabelPhrase(
         ? phrase("label.checking_path", { path: displayArtifactPath(path) })
         : phrase("label.checking_artifact");
     }
+    default:
+      return officeDocumentLabelPhrase(effective, parsedArgs);
+  }
+}
+
+/** Presentations, Word documents and spreadsheets. */
+function officeDocumentLabelPhrase(
+  toolName: string,
+  parsedArgs: Record<string, unknown>
+): DisplayPhrase | undefined {
+  switch (toolName) {
     case "create_presentation": {
       const title =
         typeof parsedArgs.title === "string" ? truncate(parsedArgs.title.trim(), 50, "") : "";

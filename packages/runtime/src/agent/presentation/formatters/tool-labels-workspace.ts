@@ -23,23 +23,6 @@ export function workspaceToolLabelPhrase(
       return phrase("label.listing_path", { path: extractPath(parsedArgs) || "." });
     }
 
-    case "workspace_read": {
-      const path = extractPath(parsedArgs);
-      const view = typeof parsedArgs?.view === "string" ? parsedArgs.view.toLowerCase() : "full";
-      const vision = parsedArgs?.include_vision === true;
-      if (path) {
-        const display = { path: shortPath(path) };
-        if (vision) return phrase("label.reading_path_vision", display);
-        if (view === "skeleton") return phrase("label.reading_path_skeleton", display);
-        if (view === "excerpt") return phrase("label.reading_path_excerpt", display);
-        if (view === "reduce") return phrase("label.reading_path_reduced", display);
-        return phrase("label.reading_path", display);
-      }
-      if (view === "skeleton") return phrase("label.reading_file_skeleton_view");
-      if (view === "excerpt") return phrase("label.reading_file_excerpt");
-      if (view === "reduce") return phrase("label.reading_file_reduced");
-      return phrase(vision ? "label.reading_file_vision" : "label.reading_file");
-    }
     case "workspace_create": {
       const path = extractPath(parsedArgs);
       return path
@@ -72,20 +55,38 @@ export function workspaceToolLabelPhrase(
       const query = extractQuery(parsedArgs);
       return query ? phrase("label.searching_for", { query }) : phrase("label.searching_workspace");
     }
-    case "workspace_find_references": {
-      const symbol = typeof parsedArgs?.symbol === "string" ? parsedArgs.symbol : "";
-      return symbol
-        ? phrase("label.finding_references_to", { symbol })
-        : phrase("label.finding_references");
+    default:
+      return (
+        readLabelPhrase(toolName, parsedArgs) ??
+        symbolLabelPhrase(toolName, parsedArgs) ??
+        editLabelPhrase(toolName, parsedArgs)
+      );
+  }
+}
+
+/** Reading a file, whole or condensed. */
+function readLabelPhrase(
+  toolName: string,
+  parsedArgs: Record<string, unknown>
+): DisplayPhrase | undefined {
+  switch (toolName) {
+    case "workspace_read": {
+      const path = extractPath(parsedArgs);
+      const view = typeof parsedArgs?.view === "string" ? parsedArgs.view.toLowerCase() : "full";
+      const vision = parsedArgs?.include_vision === true;
+      if (path) {
+        const display = { path: shortPath(path) };
+        if (vision) return phrase("label.reading_path_vision", display);
+        if (view === "skeleton") return phrase("label.reading_path_skeleton", display);
+        if (view === "excerpt") return phrase("label.reading_path_excerpt", display);
+        if (view === "reduce") return phrase("label.reading_path_reduced", display);
+        return phrase("label.reading_path", display);
+      }
+      if (view === "skeleton") return phrase("label.reading_file_skeleton_view");
+      if (view === "excerpt") return phrase("label.reading_file_excerpt");
+      if (view === "reduce") return phrase("label.reading_file_reduced");
+      return phrase(vision ? "label.reading_file_vision" : "label.reading_file");
     }
-    case "workspace_search_structural": {
-      const pattern = typeof parsedArgs?.pattern === "string" ? parsedArgs.pattern : "";
-      return pattern
-        ? phrase("label.matching_shape", { pattern: truncate(pattern, 60, "") })
-        : phrase("label.searching_by_structure");
-    }
-    case "scip_index_workspace":
-      return phrase("label.building_code_index");
     case "workspace_reduce": {
       const path = extractPath(parsedArgs);
       return path ? phrase("label.reducing_path", { path }) : phrase("label.reducing_file");
@@ -103,6 +104,31 @@ export function workspaceToolLabelPhrase(
       if (symbol) return phrase("label.reading_symbol_named", { symbol });
       return phrase("label.reading_symbol");
     }
+    default:
+      return undefined;
+  }
+}
+
+/** Symbols, structural search and the code index. */
+function symbolLabelPhrase(
+  toolName: string,
+  parsedArgs: Record<string, unknown>
+): DisplayPhrase | undefined {
+  switch (toolName) {
+    case "workspace_find_references": {
+      const symbol = typeof parsedArgs?.symbol === "string" ? parsedArgs.symbol : "";
+      return symbol
+        ? phrase("label.finding_references_to", { symbol })
+        : phrase("label.finding_references");
+    }
+    case "workspace_search_structural": {
+      const pattern = typeof parsedArgs?.pattern === "string" ? parsedArgs.pattern : "";
+      return pattern
+        ? phrase("label.matching_shape", { pattern: truncate(pattern, 60, "") })
+        : phrase("label.searching_by_structure");
+    }
+    case "scip_index_workspace":
+      return phrase("label.building_code_index");
     case "workspace_replace_symbol": {
       const symbol = typeof parsedArgs?.symbol === "string" ? parsedArgs.symbol : "";
       return symbol
@@ -116,6 +142,17 @@ export function workspaceToolLabelPhrase(
         ? phrase("label.renaming_from_to", { from, to })
         : phrase("label.renaming_symbol");
     }
+    default:
+      return undefined;
+  }
+}
+
+/** Edits of an existing file. */
+function editLabelPhrase(
+  toolName: string,
+  parsedArgs: Record<string, unknown>
+): DisplayPhrase | undefined {
+  switch (toolName) {
     case "workspace_append": {
       const path = extractPath(parsedArgs);
       return path ? phrase("label.appending_to_path", { path }) : phrase("label.appending_to_file");

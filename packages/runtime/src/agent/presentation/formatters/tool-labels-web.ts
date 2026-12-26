@@ -9,6 +9,38 @@ import { phrase } from "../../../display-catalog/render-phrase.js";
 import { extractQuery, extractUrls, urlHost } from "./tool-label-args.js";
 import { browserActionPhrase } from "./tool-labels-browser.js";
 
+/** One `web_fetch`, by the mode it runs in. */
+function webFetchLabelPhrase(parsedArgs: Record<string, unknown>): DisplayPhrase {
+  const mode =
+    typeof parsedArgs.mode === "string"
+      ? parsedArgs.mode.trim().toLowerCase()
+      : typeof parsedArgs.action === "string"
+        ? parsedArgs.action.trim().toLowerCase()
+        : "fetch";
+  const urls = extractUrls(parsedArgs);
+  const url = urls[0];
+  if (mode === "collect") {
+    return urls.length > 1
+      ? phrase("label.collecting_urls", { count: urls.length })
+      : phrase("label.collecting_web_page");
+  }
+  if (mode === "scrape") {
+    return url ? phrase("label.scraping_target", { target: url }) : phrase("label.scraping_page");
+  }
+  if (urls.length > 1) return phrase("label.fetching_urls", { count: urls.length });
+  if (url) {
+    try {
+      const parsed = new URL(url);
+      return phrase("label.fetching_target", {
+        target: `${parsed.hostname}${parsed.pathname.slice(0, 30)}`
+      });
+    } catch {
+      return phrase("label.fetching_target", { target: url.slice(0, 50) });
+    }
+  }
+  return phrase("label.fetching_url");
+}
+
 export function webToolLabelPhrase(
   toolName: string,
   parsedArgs: Record<string, unknown>
@@ -31,38 +63,8 @@ export function webToolLabelPhrase(
         ? phrase("label.deep_research_topic", { topic })
         : phrase("label.running_deep_research");
     }
-    case "web_fetch": {
-      const mode =
-        typeof parsedArgs.mode === "string"
-          ? parsedArgs.mode.trim().toLowerCase()
-          : typeof parsedArgs.action === "string"
-            ? parsedArgs.action.trim().toLowerCase()
-            : "fetch";
-      const urls = extractUrls(parsedArgs);
-      const url = urls[0];
-      if (mode === "collect") {
-        return urls.length > 1
-          ? phrase("label.collecting_urls", { count: urls.length })
-          : phrase("label.collecting_web_page");
-      }
-      if (mode === "scrape") {
-        return url
-          ? phrase("label.scraping_target", { target: url })
-          : phrase("label.scraping_page");
-      }
-      if (urls.length > 1) return phrase("label.fetching_urls", { count: urls.length });
-      if (url) {
-        try {
-          const parsed = new URL(url);
-          return phrase("label.fetching_target", {
-            target: `${parsed.hostname}${parsed.pathname.slice(0, 30)}`
-          });
-        } catch {
-          return phrase("label.fetching_target", { target: url.slice(0, 50) });
-        }
-      }
-      return phrase("label.fetching_url");
-    }
+    case "web_fetch":
+      return webFetchLabelPhrase(parsedArgs);
     case "web_scrape": {
       const host = extractUrls(parsedArgs)[0] ? urlHost(extractUrls(parsedArgs)[0]!) : undefined;
       return host !== undefined

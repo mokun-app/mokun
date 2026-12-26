@@ -19,6 +19,11 @@ export function agentToolLabelPhrase(
   if (sessionLabel !== undefined) return sessionLabel;
   const integrationLabel = integrationToolLabelPhrase(toolName, parsedArgs);
   if (integrationLabel !== undefined) return integrationLabel;
+  const familyLabel =
+    memorySkillLabelPhrase(toolName, parsedArgs) ??
+    projectLabelPhrase(toolName, parsedArgs) ??
+    subAgentLabelPhrase(toolName, parsedArgs);
+  if (familyLabel !== undefined) return familyLabel;
   switch (toolName) {
     case "request_user_input":
       return phrase("label.asking_for_input");
@@ -32,6 +37,21 @@ export function agentToolLabelPhrase(
       const query = extractQuery(parsedArgs);
       return query ? phrase("label.searching_docs_for", { query }) : phrase("label.searching_docs");
     }
+    case "run_analysis":
+      return phrase("label.running_analysis");
+    case "read_terminal":
+      return phrase("label.reading_your_terminal");
+    default:
+      return undefined;
+  }
+}
+
+/** Memory, todo and skill steps. */
+function memorySkillLabelPhrase(
+  toolName: string,
+  parsedArgs: Record<string, unknown>
+): DisplayPhrase | undefined {
+  switch (toolName) {
     case "synthesize_skill":
       return phrase("label.synthesizing_skill");
     case "extract_memory":
@@ -56,8 +76,17 @@ export function agentToolLabelPhrase(
         ? phrase("label.reading_skill_file_path", { path })
         : phrase("label.reading_skill_file");
     }
-    case "run_analysis":
-      return phrase("label.running_analysis");
+    default:
+      return undefined;
+  }
+}
+
+/** Project chats, documents, instructions and knowledge. */
+function projectLabelPhrase(
+  toolName: string,
+  parsedArgs: Record<string, unknown>
+): DisplayPhrase | undefined {
+  switch (toolName) {
     case "list_project_chats": {
       const query = typeof parsedArgs?.query === "string" ? parsedArgs.query.trim() : "";
       return query
@@ -66,8 +95,6 @@ export function agentToolLabelPhrase(
     }
     case "read_project_chat":
       return phrase("label.reading_project_chat");
-    case "read_terminal":
-      return phrase("label.reading_your_terminal");
     case "list_project_documents":
       return phrase("label.listing_project_documents");
     case "save_project_document": {
@@ -84,6 +111,17 @@ export function agentToolLabelPhrase(
         ? phrase("label.searching_project_knowledge_for", { query })
         : phrase("label.searching_project_knowledge");
     }
+    default:
+      return undefined;
+  }
+}
+
+/** Spawning and steering sub-agents. */
+function subAgentLabelPhrase(
+  toolName: string,
+  parsedArgs: Record<string, unknown>
+): DisplayPhrase | undefined {
+  switch (toolName) {
     case "spawn_subagent": {
       const brief =
         stringArg(parsedArgs.description) ??

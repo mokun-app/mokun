@@ -16,6 +16,81 @@ import {
 } from "../../../tools/tool-result/result-phrase.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 
+type BrowserVerifyOutput = {
+  success?: boolean;
+  behavioral_complete?: boolean;
+  summary?: string;
+  error?: string;
+  next_step?: string;
+  auto_merged?: boolean;
+  auto_merged_asserts?: Array<{ phase?: string; label?: string }>;
+  failure_class?: string;
+  playwright_available?: boolean;
+  install_hint?: string;
+  console_errors?: string[];
+  evaluate_results?: Array<{
+    success?: boolean;
+    label?: string;
+    expression?: string;
+    error?: string;
+  }>;
+  click_results?: Array<{
+    success?: boolean;
+    description?: string;
+    selector?: string;
+    error?: string;
+  }>;
+  keyboard_results?: Array<{
+    success?: boolean;
+    description?: string;
+    key?: string;
+    error?: string;
+  }>;
+};
+
+/** The answer when no browser could run at all; null for a run that checked something. */
+function browserUnavailablePhrase(parsed: BrowserVerifyOutput): DisplayPhrase | null {
+  const infra =
+    parsed.failure_class === "infrastructure" ||
+    (parsed.playwright_available === false && Boolean(parsed.install_hint));
+  if (!infra) return null;
+  const detail =
+    parsed.summary?.trim() || parsed.install_hint?.trim() || parsed.error?.trim() || undefined;
+  return chromePhrase(
+    "warning",
+    phrase("result.verify.browser_unavailable", {
+      detail:
+        detail === undefined ? phrase("result.verify.default_infra_detail") : truncate(detail, 400)
+    })
+  );
+}
+
+/** One line per failed assertion, click, key press and console error. */
+function browserCheckFailures(
+  parsed: BrowserVerifyOutput,
+  consoleErrorLines: readonly string[]
+): DisplayPhrase[] {
+  const failures: DisplayPhrase[] = [];
+  const unknown = phrase("result.default_unknown");
+  const failure = (
+    key: "assertion" | "click" | "keyboard" | "console",
+    label: string | DisplayPhrase
+  ) => failures.push(phrase(`result.verify.${key}`, { label }));
+  for (const result of parsed.evaluate_results ?? []) {
+    if (result.success === false)
+      failure("assertion", result.label ?? result.expression ?? unknown);
+  }
+  for (const result of parsed.click_results ?? []) {
+    if (result.success === false)
+      failure("click", result.description ?? result.selector ?? unknown);
+  }
+  for (const result of parsed.keyboard_results ?? []) {
+    if (result.success === false) failure("keyboard", result.description ?? result.key ?? unknown);
+  }
+  for (const error of consoleErrorLines) failure("console", error.trim());
+  return failures;
+}
+
 function formatBrowserVerifyResult(rawOutput: string): DisplayPhrase | null {
   if (!rawOutput.trimStart().startsWith("{")) return null;
   const parsedResult = parseJsonLenient(rawOutput, {
@@ -24,74 +99,12 @@ function formatBrowserVerifyResult(rawOutput: string): DisplayPhrase | null {
   });
   if (!parsedResult.ok) return null;
   try {
-    const parsed = parsedResult.value as {
-      success?: boolean;
-      behavioral_complete?: boolean;
-      summary?: string;
-      error?: string;
-      next_step?: string;
-      auto_merged?: boolean;
-      auto_merged_asserts?: Array<{ phase?: string; label?: string }>;
-      failure_class?: string;
-      playwright_available?: boolean;
-      install_hint?: string;
-      console_errors?: string[];
-      evaluate_results?: Array<{
-        success?: boolean;
-        label?: string;
-        expression?: string;
-        error?: string;
-      }>;
-      click_results?: Array<{
-        success?: boolean;
-        description?: string;
-        selector?: string;
-        error?: string;
-      }>;
-      keyboard_results?: Array<{
-        success?: boolean;
-        description?: string;
-        key?: string;
-        error?: string;
-      }>;
-    };
-    const infra =
-      parsed.failure_class === "infrastructure" ||
-      (parsed.playwright_available === false && Boolean(parsed.install_hint));
-    if (infra) {
-      const detail =
-        parsed.summary?.trim() || parsed.install_hint?.trim() || parsed.error?.trim() || undefined;
-      return chromePhrase(
-        "warning",
-        phrase("result.verify.browser_unavailable", {
-          detail:
-            detail === undefined
-              ? phrase("result.verify.default_infra_detail")
-              : truncate(detail, 400)
-        })
-      );
-    }
+    const parsed = parsedResult.value as BrowserVerifyOutput;
+    const unavailable = browserUnavailablePhrase(parsed);
+    if (unavailable) return unavailable;
     const consoleErrorLines = (parsed.console_errors ?? []).filter((line) => line.trim());
     const passed = parsed.success === true && consoleErrorLines.length === 0;
-    const failures: DisplayPhrase[] = [];
-    const unknown = phrase("result.default_unknown");
-    const failure = (
-      key: "assertion" | "click" | "keyboard" | "console",
-      label: string | DisplayPhrase
-    ) => failures.push(phrase(`result.verify.${key}`, { label }));
-    for (const result of parsed.evaluate_results ?? []) {
-      if (result.success === false)
-        failure("assertion", result.label ?? result.expression ?? unknown);
-    }
-    for (const result of parsed.click_results ?? []) {
-      if (result.success === false)
-        failure("click", result.description ?? result.selector ?? unknown);
-    }
-    for (const result of parsed.keyboard_results ?? []) {
-      if (result.success === false)
-        failure("keyboard", result.description ?? result.key ?? unknown);
-    }
-    for (const error of consoleErrorLines) failure("console", error.trim());
+    const failures = browserCheckFailures(parsed, consoleErrorLines);
     const next =
       typeof parsed.next_step === "string" && parsed.next_step.trim()
         ? phrase("result.verify.next_clause", { text: truncate(parsed.next_step.trim(), 280) })

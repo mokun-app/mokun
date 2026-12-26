@@ -122,12 +122,8 @@ function collapseRepeatedLabels(labels: DisplayPhrase[]): DisplayPhrase[] {
   );
 }
 
-/**
- * Cursor-style collapse header: "Thought for Xs" + compact action counts, as
- * display-catalog phrases (joined by " · "). Never repeats the same title —
- * use "Searched web, 2 times" like "Edited 3 files".
- */
-export function buildTurnCollapsePhrases(steps: TurnStepSnapshot[]): DisplayPhrase[] {
+/** What the turn's tool steps did, counted by kind, with their titles. */
+function countToolSteps(steps: TurnStepSnapshot[]) {
   let writeCount = 0;
   let readCount = 0;
   let searchCount = 0;
@@ -181,6 +177,38 @@ export function buildTurnCollapsePhrases(steps: TurnStepSnapshot[]): DisplayPhra
         otherToolCount += 1;
     }
   }
+  return {
+    writeCount,
+    readCount,
+    searchCount,
+    localSearchCount,
+    webSearchCount,
+    browserCount,
+    otherToolCount,
+    failedCount,
+    cancelledCount,
+    toolLabels
+  };
+}
+
+/**
+ * Cursor-style collapse header: "Thought for Xs" + compact action counts, as
+ * display-catalog phrases (joined by " · "). Never repeats the same title —
+ * use "Searched web, 2 times" like "Edited 3 files".
+ */
+export function buildTurnCollapsePhrases(steps: TurnStepSnapshot[]): DisplayPhrase[] {
+  const {
+    writeCount,
+    readCount,
+    searchCount,
+    localSearchCount,
+    webSearchCount,
+    browserCount,
+    otherToolCount,
+    failedCount,
+    cancelledCount,
+    toolLabels
+  } = countToolSteps(steps);
 
   const parts: DisplayPhrase[] = [];
   const thinkingLabel = thinkingDurationPhrase(steps);

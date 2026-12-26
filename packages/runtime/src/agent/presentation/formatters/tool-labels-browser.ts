@@ -36,6 +36,93 @@ export function browserActionPhrase(rawArgs: Record<string, unknown>): DisplayPh
   return rawArgs.engine === "chrome" ? phrase("label.in_your_browser", { action: step }) : step;
 }
 
+/** Steps that act on an element or the page. */
+function interactionPhrase(
+  action: string,
+  args: Record<string, unknown>,
+  quoted: { target: string } | Record<string, never>
+): DisplayPhrase | undefined {
+  switch (action) {
+    case "click":
+      return phrase("label.clicking", quoted);
+    case "hover":
+      return phrase("label.hovering", quoted);
+    case "drag":
+      return phrase("label.dragging", quoted);
+    case "type":
+      return phrase("label.typing_into", quoted);
+    case "set_value":
+      return phrase("label.setting_a_value", quoted);
+    case "find":
+      return phrase("label.finding_elements");
+    case "press":
+      return typeof args.key === "string"
+        ? phrase("label.pressing_key", { key: args.key })
+        : phrase("label.pressing_a_key");
+    case "scroll":
+      return phrase("label.scrolling_the_page");
+    case "dialog":
+      return phrase("label.answering_a_dialog");
+    case "upload":
+      return phrase("label.uploading_files");
+    default:
+      return undefined;
+  }
+}
+
+/** Steps on the pane's tabs, and closing it. */
+function tabStepPhrase(action: string, args: Record<string, unknown>): DisplayPhrase | undefined {
+  switch (action) {
+    case "tabs":
+      return phrase("label.listing_browser_tabs");
+    case "new_tab": {
+      const url = shortUrl(args.url);
+      return url ? phrase("label.opening_url_new_tab", { url }) : phrase("label.opening_new_tab");
+    }
+    case "switch_tab":
+      return phrase("label.switching_tabs");
+    case "close_tab":
+      return phrase("label.closing_a_tab");
+    case "close":
+      return phrase("label.closing_the_browser");
+    default:
+      return undefined;
+  }
+}
+
+/** Batches and recorded workflows. */
+function workflowStepPhrase(
+  action: string,
+  args: Record<string, unknown>
+): DisplayPhrase | undefined {
+  switch (action) {
+    case "batch": {
+      const count = batchStepsFromArgs(args.steps)?.length;
+      return count
+        ? phrase("label.running_browser_steps", { count })
+        : phrase("label.running_a_batch");
+    }
+    case "record_start":
+      return phrase("label.starting_recording");
+    case "record_stop":
+      return phrase("label.saving_workflow");
+    case "run_workflow": {
+      const workflow =
+        (typeof args.workflow === "string" && args.workflow.trim()) ||
+        (typeof args.name === "string" && args.name.trim()) ||
+        (typeof args.value === "string" && args.value.trim()) ||
+        "";
+      return workflow
+        ? phrase("label.running_workflow", { workflow: workflow.slice(0, 50) })
+        : phrase("label.running_a_workflow");
+    }
+    case "list_workflows":
+      return phrase("label.listing_workflows");
+    default:
+      return undefined;
+  }
+}
+
 function actionPhrase(rawArgs: Record<string, unknown>): DisplayPhrase {
   // The schema nests the element keys under `target`; the older flat spelling reads the same.
   const args = normalizeBrowserPaneArgs(rawArgs);
@@ -64,32 +151,8 @@ function actionPhrase(rawArgs: Record<string, unknown>): DisplayPhrase {
       return phrase("label.running_page_code");
     case "screenshot":
       return phrase("label.taking_screenshot");
-    case "click":
-      return phrase("label.clicking", quoted);
-    case "hover":
-      return phrase("label.hovering", quoted);
-    case "drag":
-      return phrase("label.dragging", quoted);
-    case "type":
-      return phrase("label.typing_into", quoted);
-    case "set_value":
-      return phrase("label.setting_a_value", quoted);
-    case "find":
-      return phrase("label.finding_elements");
     case "viewport":
       return phrase("label.changing_the_viewport");
-    case "batch": {
-      const count = batchStepsFromArgs(args.steps)?.length;
-      return count
-        ? phrase("label.running_browser_steps", { count })
-        : phrase("label.running_a_batch");
-    }
-    case "press":
-      return typeof args.key === "string"
-        ? phrase("label.pressing_key", { key: args.key })
-        : phrase("label.pressing_a_key");
-    case "scroll":
-      return phrase("label.scrolling_the_page");
     case "back":
       return phrase("label.going_back");
     case "forward":
@@ -98,43 +161,16 @@ function actionPhrase(rawArgs: Record<string, unknown>): DisplayPhrase {
       return phrase("label.reloading_the_page");
     case "wait":
       return phrase("label.waiting_for_the_page");
-    case "tabs":
-      return phrase("label.listing_browser_tabs");
-    case "new_tab": {
-      const url = shortUrl(args.url);
-      return url ? phrase("label.opening_url_new_tab", { url }) : phrase("label.opening_new_tab");
-    }
-    case "switch_tab":
-      return phrase("label.switching_tabs");
-    case "close_tab":
-      return phrase("label.closing_a_tab");
-    case "close":
-      return phrase("label.closing_the_browser");
-    case "record_start":
-      return phrase("label.starting_recording");
-    case "record_stop":
-      return phrase("label.saving_workflow");
-    case "run_workflow": {
-      const workflow =
-        (typeof args.workflow === "string" && args.workflow.trim()) ||
-        (typeof args.name === "string" && args.name.trim()) ||
-        (typeof args.value === "string" && args.value.trim()) ||
-        "";
-      return workflow
-        ? phrase("label.running_workflow", { workflow: workflow.slice(0, 50) })
-        : phrase("label.running_a_workflow");
-    }
-    case "list_workflows":
-      return phrase("label.listing_workflows");
-    case "dialog":
-      return phrase("label.answering_a_dialog");
-    case "upload":
-      return phrase("label.uploading_files");
     case "downloads":
       return phrase("label.listing_downloads");
     case "pdf":
       return phrase("label.saving_page_as_pdf");
     default:
-      return phrase("label.using_the_browser");
+      return (
+        interactionPhrase(action, args, quoted) ??
+        tabStepPhrase(action, args) ??
+        workflowStepPhrase(action, args) ??
+        phrase("label.using_the_browser")
+      );
   }
 }
