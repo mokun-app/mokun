@@ -121,6 +121,55 @@ export function withShellPathNote(result: string, note: string): string {
   return `${result}\n${note}`;
 }
 
+type ShellDispatchDeps = Pick<
+  BuiltinToolExecutorDeps,
+  "getActiveSkillPaths" | "getReadableSkillPaths" | "sandboxWidening"
+>;
+
+/**
+ * Shell tools: a command is wrapped for the active skills before it starts, and
+ * its result names the paths that wrapping changed. A recovery block stays only
+ * on a command that ran a skill's script.
+ */
+async function dispatchShellTool(
+  name: string,
+  args: Record<string, unknown>,
+  deps: ShellDispatchDeps,
+  scope: BuiltinCallScope,
+  offeredTools: string[] | undefined
+): Promise<string | null> {
+  const { workspaceRoot, grants, deliverableScope } = scope;
+  const activeSkills = deps.getActiveSkillPaths?.() ?? [];
+  const wrap =
+    name.startsWith("shell_") && typeof args.command === "string"
+      ? wrapShellCommandForActiveSkills(
+          args.command,
+          activeSkills,
+          workspaceRoot,
+          deliverableScope,
+          shellWrapOptions(workspaceRoot, args, grants)
+        )
+      : null;
+  const shellArgs = wrap ? { ...args, command: wrap.command } : args;
+  const skillStateDir = wrap && workspaceRoot ? shellSkillStateDir(activeSkills) : undefined;
+  const shellResult = await handleShellTool(name, workspaceRoot, shellArgs, {
+    ...(offeredTools ? { offeredTools: new Set(offeredTools) } : {}),
+    ...(skillStateDir ? { skillStateDir } : {}),
+    ...(wrap?.envPrefix ? { envPrefix: wrap.envPrefix } : {}),
+    ...(deps.sandboxWidening ? { sandboxWidening: deps.sandboxWidening } : {}),
+    skillReadRoots: skillGrantRoots(readableSkillsOf(deps)),
+    grants
+  });
+  if (shellResult === null) return null;
+  const note = wrap ? describeShellPathChanges(wrap.changes) : null;
+  const attested =
+    wrap !== null &&
+    (runsSkillScript(args.command as string, activeSkills) ||
+      runsSkillScript(wrap.command, activeSkills));
+  const output = attested ? shellResult : withoutUnattestedRecoveryBlock(shellResult);
+  return note ? withShellPathNote(output, note) : output;
+}
+
 /** Office documents, spreadsheets, shell, workspace writes / removals, notebooks and git. */
 export async function dispatchOfficeShellWriteTools(
   name: string,
@@ -152,37 +201,9 @@ export async function dispatchOfficeShellWriteTools(
   });
   if (spreadsheetResult !== null) return spreadsheetResult;
 
-  const activeSkills = deps.getActiveSkillPaths?.() ?? [];
-  const wrap =
-    name.startsWith("shell_") && typeof args.command === "string"
-      ? wrapShellCommandForActiveSkills(
-          args.command,
-          activeSkills,
-          workspaceRoot,
-          deliverableScope,
-          shellWrapOptions(workspaceRoot, args, grants)
-        )
-      : null;
-  const shellArgs = wrap ? { ...args, command: wrap.command } : args;
   const offeredTools = deps.getWarmTurnSurface?.()?.tools?.map((tool) => tool.function.name);
-  const skillStateDir = wrap && workspaceRoot ? shellSkillStateDir(activeSkills) : undefined;
-  const shellResult = await handleShellTool(name, workspaceRoot, shellArgs, {
-    ...(offeredTools ? { offeredTools: new Set(offeredTools) } : {}),
-    ...(skillStateDir ? { skillStateDir } : {}),
-    ...(wrap?.envPrefix ? { envPrefix: wrap.envPrefix } : {}),
-    ...(deps.sandboxWidening ? { sandboxWidening: deps.sandboxWidening } : {}),
-    skillReadRoots: skillGrantRoots(readableSkillsOf(deps)),
-    grants
-  });
-  if (shellResult !== null) {
-    const note = wrap ? describeShellPathChanges(wrap.changes) : null;
-    const attested =
-      wrap !== null &&
-      (runsSkillScript(args.command as string, activeSkills) ||
-        runsSkillScript(wrap.command, activeSkills));
-    const output = attested ? shellResult : withoutUnattestedRecoveryBlock(shellResult);
-    return note ? withShellPathNote(output, note) : output;
-  }
+  const shellResult = await dispatchShellTool(name, args, deps, scope, offeredTools);
+  if (shellResult !== null) return shellResult;
 
   const writeResult = await handleWorkspaceWriteTool(name, args, {
     ...(offeredTools ? { offeredTools: new Set(offeredTools) } : {}),

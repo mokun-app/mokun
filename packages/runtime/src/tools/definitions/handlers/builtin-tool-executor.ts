@@ -49,7 +49,11 @@ import { baselineGitControl } from "../../../workspace/host-git.js";
 import { resolveEffectiveSessionToolName } from "../../session-actions.js";
 import { finalizeShellGovernance, prepareShellGovernance } from "../../shell/shell-governance.js";
 import { ToolWriteSession, type WritePlaneCheckpointSink } from "./tool-write-plane.js";
-import { CheckpointRefusedError, formatCheckpointRefusal, type HandlerWriteContext } from "./tool-write-context.js";
+import {
+  CheckpointRefusedError,
+  formatCheckpointRefusal,
+  type HandlerWriteContext
+} from "./tool-write-context.js";
 
 export type {
   UserInputOption,
@@ -272,6 +276,19 @@ export async function executeBuiltinTool(
     }
   };
 
+  return runUnderWritePlanes(deps, normalizedToolCall, normalizedArgs);
+}
+
+/**
+ * Run one admitted call inside shell governance and the write plane: pre-images
+ * before the write (fail closed when one cannot be captured), shell-activity
+ * marking, then post-write diagnostics, fingerprints and diffs.
+ */
+async function runUnderWritePlanes(
+  deps: BuiltinToolExecutorDeps,
+  normalizedToolCall: ProviderToolCall,
+  normalizedArgs: Record<string, unknown>
+): Promise<string> {
   baselineGitControl(deps.workspaceRoot);
   const shellGovernance = await prepareShellGovernance({
     workspaceRoot: deps.workspaceRoot,
@@ -288,8 +305,6 @@ export async function executeBuiltinTool(
       : {})
   });
 
-  // Pre-images before the write (fail closed when one cannot be captured),
-  // shell-activity marking, then post-write diagnostics/fingerprints/diffs.
   const writes = ToolWriteSession.begin(deps, normalizedToolCall.function.name, normalizedArgs, {
     shellMutationCovered: shellGovernance.mutationCovered === true
   });
