@@ -10,7 +10,7 @@ import {
   type McpAppCspDomains
 } from "../tools/artifact/artifact-network-policy.js";
 import { isRecord } from "../utils/unknown-record.js";
-import type { HostClass } from "../utils/url-guard.js";
+import type { HostClass } from "../utils/host-address-class.js";
 import { MCP_APP_MAX_RESOURCE_BYTES, MCP_APP_MIME_TYPE } from "../contracts/mcp-app-meta.js";
 
 export interface McpAppResource {

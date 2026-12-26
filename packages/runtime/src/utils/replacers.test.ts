@@ -2,15 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   BLOCK_ANCHOR_MAX_EXTRA_LINES,
   BlockAnchorReplacer,
-  cascadeReplace,
   foldPunctuation,
   PunctuationFoldReplacer,
-  revealWhitespace,
   SimpleReplacer,
   UniqueFragmentReplacer,
   LineTrimReplacer,
   IndentFlexReplacer
-} from "./replacers.js";
+} from "./replace-strategies.js";
+import { cascadeReplace, revealWhitespace } from "./replacers.js";
 
 describe("cascadeReplace", () => {
   it("exact match wins", () => {

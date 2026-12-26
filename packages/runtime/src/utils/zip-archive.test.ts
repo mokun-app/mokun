@@ -5,13 +5,8 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { strToU8, zipSync, type Zippable } from "fflate";
 import { describe, expect, it } from "vitest";
 
-import {
-  extractZip,
-  openZipEntries,
-  readZipDirectory,
-  zipDirectorySync,
-  type ZipLimits
-} from "./zip-archive.js";
+import { extractZip, openZipEntries, readZipDirectory, type ZipLimits } from "./zip-archive.js";
+import { zipDirectorySync } from "./zip-write.js";
 
 const LIMITS: ZipLimits = { maxEntries: 50, maxExpandedBytes: 1024 * 1024 };
 

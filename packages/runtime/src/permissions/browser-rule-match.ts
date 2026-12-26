@@ -4,7 +4,7 @@
  */
 
 import { domainToASCII } from "node:url";
-import { classifyHostname } from "../utils/url-guard.js";
+import { classifyHostname } from "../utils/host-address-class.js";
 import { isFileUrlInsideDir } from "../tools/browser-pane/browser-pane-local-files.js";
 import { isLocalDevHost } from "../tools/browser-pane/browser-pane-url.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

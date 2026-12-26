@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-import { drainStorageEvents } from "../utils/sqlite-file.js";
+import { drainStorageEvents } from "../utils/sqlite-storage-events.js";
 import { MEMORIES_TABLE_BODY } from "./memory-store-schema.js";
 import { MemoryStore } from "./memory-store.js";
 

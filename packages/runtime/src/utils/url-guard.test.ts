@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   assertMcpOutboundUrl,
-  classifyHostname,
-  classifyIpAddress,
   classifyResolvedHostname,
   createDialGuard,
   createGuardedMcpFetch,
@@ -11,6 +9,7 @@ import {
   resolveMcpTrust,
   type ResolveHost
 } from "./url-guard.js";
+import { classifyHostname, classifyIpAddress } from "./host-address-class.js";
 
 const DNS: Record<string, string[]> = {
   "mcp.example.com": ["93.184.216.34"],

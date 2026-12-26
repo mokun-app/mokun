@@ -15,7 +15,8 @@
  */
 
 import { cssUrl, maskUrlTokens } from "../../utils/css-rules.js";
-import { VOID_TAGS, parseHtmlTree, scanStartTag, type HtmlElement } from "../../utils/html-tree.js";
+import { VOID_TAGS, parseHtmlTree, type HtmlElement } from "../../utils/html-tree.js";
+import { scanStartTag } from "../../utils/html-tag-scan.js";
 
 export type SlotFillResult = { ok: true; text: string } | { ok: false; error: string };
 

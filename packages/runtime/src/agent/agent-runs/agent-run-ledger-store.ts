@@ -7,11 +7,8 @@ import { existsSync, renameSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import {
-  isReadOnlyHandle,
-  openGuardedSqlite,
-  recordStorageEvent
-} from "../../utils/sqlite-file.js";
+import { isReadOnlyHandle, openGuardedSqlite } from "../../utils/sqlite-file.js";
+import { recordStorageEvent } from "../../utils/sqlite-storage-events.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
 import { importLegacyLedger, legacyLedgerPath } from "./agent-run-ledger-import.js";

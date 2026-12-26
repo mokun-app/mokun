@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { DISPLAY_LOCALES } from "../utils/display-locale.js";
 import { renderNoticeText } from "../display-catalog/notices.js";
-import { drainStorageEvents, recordStorageEvent } from "../utils/sqlite-file.js";
+import { drainStorageEvents, recordStorageEvent } from "../utils/sqlite-storage-events.js";
 import { surfaceStorageEvents } from "./storage-notices.js";
 
 afterEach(() => {

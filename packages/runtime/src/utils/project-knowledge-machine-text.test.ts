@@ -7,17 +7,14 @@ import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import { runSteps } from "./cooperative-slice.js";
-import {
-  MACHINE_TEXT_LIMITS,
-  MACHINE_TEXT_MARKER,
-  reduceMachineTextsSteps
-} from "./project-knowledge-machine-text.js";
+import { MACHINE_TEXT_LIMITS } from "./project-knowledge-machine-spans.js";
+import { MACHINE_TEXT_MARKER, reduceMachineTextsSteps } from "./project-knowledge-machine-text.js";
 import {
   machineFixtures,
   markdownWithImage,
-  prose,
   readableFixtures
 } from "./project-knowledge-machine-text-fixtures.js";
+import { prose } from "./project-knowledge-prose-fixtures.js";
 
 const reduceMachineTexts = (texts: readonly string[]) => runSteps(reduceMachineTextsSteps(texts));
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { foreignConfigKeys } from "./git-control-fingerprint.js";
+import { foreignConfigKeys } from "./git-control-config.js";
 
 const change = (key: string, value: string, was?: string): string[] =>
   foreignConfigKeys(was === undefined ? undefined : new Map([[key, was]]), new Map([[key, value]]));

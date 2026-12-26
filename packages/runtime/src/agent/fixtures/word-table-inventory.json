@@ -1,8 +1,13 @@
 {
   "reviewed": "2026-10-07",
   "files": {
-    "utils/chat-language-quality.ts": {
-      "count": 6,
+    "utils/language-signals-germanic.ts": {
+      "count": 2,
+      "kind": "language-id",
+      "note": "detectTextLanguage function words — output locale only"
+    },
+    "utils/language-signals-romance.ts": {
+      "count": 4,
       "kind": "language-id",
       "note": "detectTextLanguage function words — output locale only"
     },

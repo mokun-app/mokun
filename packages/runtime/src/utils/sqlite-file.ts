@@ -23,6 +23,7 @@ import { DatabaseSync, backup, type SQLInputValue, type StatementSync } from "no
 import { fsyncDirSync } from "./atomic-write.js";
 import { instrumentSqliteDatabase } from "./sqlite-op-timing.js";
 import { noteSuppressedError, unknownErrorMessage } from "./unknown-error.js";
+import { recordStorageEvent } from "./sqlite-storage-events.js";
 
 /**
  * Pause between retries of a backup that found the destination locked by a peer; the retry loop
@@ -113,30 +114,6 @@ export async function replaceSqliteContents(sourceFile: string, destFile: string
     source.close();
   }
   chmodSync(destFile, 0o600); // owner-only, like the stores that create these files
-}
-
-/** What happened to a database at open that the user must hear about (`surfaceStorageEvents`). */
-export type StorageEvent =
-  | { kind: "database_set_aside"; database: string; movedTo: string; recovered: boolean }
-  | { kind: "database_newer"; database: string; found: number; supported: number }
-  | { kind: "database_migration_failed"; database: string; error: string; backup?: string };
-
-/** Events kept until a chat drains them; a database that fails every open must not grow this. @provenance cap */
-const MAX_PENDING_EVENTS = 20;
-const pendingEvents: StorageEvent[] = [];
-const announced = new Set<string>();
-
-/** Queue `event` once per kind and file; transient handles reopen the same file many times. */
-export function recordStorageEvent(event: StorageEvent, file: string): void {
-  const key = `${event.kind}:${file}`;
-  if (announced.has(key) || pendingEvents.length >= MAX_PENDING_EVENTS) return;
-  announced.add(key);
-  pendingEvents.push(event);
-}
-
-/** Hand the queued events to the chat that tells the user; each is returned once. */
-export function drainStorageEvents(): StorageEvent[] {
-  return pendingEvents.splice(0);
 }
 
 /** SQLite result codes SQLITE_CORRUPT and SQLITE_NOTADB. @provenance external */

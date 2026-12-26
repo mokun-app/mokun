@@ -7,7 +7,8 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
-import { addressRangeOf, McpUrlGuardError, publicOnlyDispatcher } from "../../utils/url-guard.js";
+import { addressRangeOf } from "../../utils/host-address-class.js";
+import { McpUrlGuardError, publicOnlyDispatcher } from "../../utils/url-guard.js";
 import { isCredentialEntryName } from "../../utils/redaction.js";
 import {
   describeNetworkError,

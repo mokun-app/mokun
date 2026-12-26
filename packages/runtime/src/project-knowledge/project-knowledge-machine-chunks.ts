@@ -15,8 +15,8 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import type { KnowledgeChunk } from "./project-knowledge-chunking.js";
 import { CARD_EXTRACT_CHARS } from "./project-knowledge-document-chunks.js";
+import { MACHINE_TEXT_LIMITS } from "../utils/project-knowledge-machine-spans.js";
 import {
-  MACHINE_TEXT_LIMITS,
   MACHINE_TEXT_MARKER,
   reduceMachineTextsSteps,
   type MachineTextReduction

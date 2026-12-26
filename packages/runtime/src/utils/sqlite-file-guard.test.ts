@@ -14,12 +14,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { openSessionDbFile } from "../sessions/session-db.js";
-import {
-  backupBeforeMigration,
-  drainStorageEvents,
-  openGuardedSqlite,
-  rowsOf
-} from "./sqlite-file.js";
+import { backupBeforeMigration, openGuardedSqlite, rowsOf } from "./sqlite-file.js";
+import { drainStorageEvents } from "./sqlite-storage-events.js";
 
 const sha = (file: string): string => createHash("sha256").update(readFileSync(file)).digest("hex");
 const names = (dir: string): string[] => readdirSync(dir).sort();

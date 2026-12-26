@@ -1,8 +1,5 @@
-import {
-  cascadeReplace,
-  type ReplaceFailure,
-  type ReplaceStrategy
-} from "../../utils/replacers.js";
+import { cascadeReplace, type ReplaceFailure } from "../../utils/replacers.js";
+import { type ReplaceStrategy } from "../../utils/replace-strategies.js";
 import { rm } from "node:fs/promises";
 import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";

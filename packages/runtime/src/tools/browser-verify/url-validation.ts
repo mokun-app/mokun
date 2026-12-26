@@ -1,12 +1,8 @@
 import { isIP } from "node:net";
 
 import { invalidUrlReason } from "../web/web-search-ssrf.js";
-import {
-  classifyHostname,
-  classifyResolvedHostname,
-  type HostClass,
-  type ResolveHost
-} from "../../utils/url-guard.js";
+import { classifyHostname, type HostClass } from "../../utils/host-address-class.js";
+import { classifyResolvedHostname, type ResolveHost } from "../../utils/url-guard.js";
 import { blockedIpReason } from "../web/web-search.js";
 
 const DEFAULT_REFUSED_CLASSES: readonly HostClass[] = ["metadata", "link-local"];

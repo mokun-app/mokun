@@ -14,9 +14,9 @@ import { FolderIndexProgressTracker } from "./project-knowledge-progress.js";
 import type { ProjectKnowledgeSourceKind } from "./project-knowledge-types.js";
 import {
   machineFixtures,
-  markdownWithImage,
-  prose
+  markdownWithImage
 } from "../utils/project-knowledge-machine-text-fixtures.js";
+import { prose } from "../utils/project-knowledge-prose-fixtures.js";
 
 const opened: ProjectKnowledgeIndex[] = [];
 afterEach(async () => {

@@ -143,9 +143,9 @@ export { updateFileAtomic, writeFileAtomic } from "./utils/atomic-write.js";
 export {
   SQLITE_BUSY_TIMEOUT_MS,
   isReadOnlyHandle,
-  openGuardedSqlite,
-  recordStorageEvent
+  openGuardedSqlite
 } from "./utils/sqlite-file.js";
+export { recordStorageEvent } from "./utils/sqlite-storage-events.js";
 export {
   readJsonStore,
   writeJsonStore,

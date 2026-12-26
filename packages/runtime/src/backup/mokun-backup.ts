@@ -56,9 +56,9 @@ import {
   ARCHIVE_MAX_ENTRIES,
   extractZip,
   readZipDirectory,
-  zipDirectorySync,
   type ZipLimits
 } from "../utils/zip-archive.js";
+import { zipDirectorySync } from "../utils/zip-write.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { makeHostStagingDir } from "../platform/host-staging.js";
 
