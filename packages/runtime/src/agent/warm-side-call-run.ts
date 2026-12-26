@@ -3,7 +3,7 @@ import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { StreamAccumulator } from "./dialect/stream-accumulator.js";
 import type { WarmTurnSurface } from "../provider/warm-turn-surface.js";
 import { buildWarmSideCall, looksLikeInBandToolCall } from "./side-call/warm-side-call.js";
-import { readSideCallReply } from "./warm-side-call-reply.js";
+import { readSideCallReply } from "./side-call/side-call-reply.js";
 
 /** Why a warm-only side call produced no answer. */
 export type WarmSideCallFailure = "cold" | "error" | "empty" | "truncated" | "tool_call";

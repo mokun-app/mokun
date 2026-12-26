@@ -24,7 +24,7 @@ import {
   looksLikeInBandToolCall,
   type WarmTurnSurface
 } from "../../agent/side-call/warm-side-call.js";
-import { readSideCallReply } from "../../agent/warm-side-call-reply.js";
+import { readSideCallReply } from "../../agent/side-call/side-call-reply.js";
 import { structuredReplyUsesGrammar } from "../../agent/policy/harness-strictness.js";
 import type { ServingClass } from "../../contracts/task-shape.js";
 import type { ProviderGateway } from "../../models/provider-types.js";

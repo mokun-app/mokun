@@ -1,5 +1,5 @@
 {
-  "value": ["tools/web/web-digest.ts -> agent/warm-side-call-reply.ts"],
+  "value": [],
   "type": [],
   "mutual": [
     "agent/airlock <-> agent/presentation",

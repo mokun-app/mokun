@@ -13,7 +13,7 @@ import type { ProviderGateway } from "../../../models/provider-types.js";
 import type { ModelRole } from "../../../models/types.js";
 import { StreamAccumulator } from "../../dialect/stream-accumulator.js";
 import { buildWarmSideCall } from "../../side-call/warm-side-call.js";
-import { readSideCallReply } from "../../warm-side-call-reply.js";
+import { readSideCallReply } from "../../side-call/side-call-reply.js";
 import { extractWorkplanExcerpt, type StructuredBridgeSeed } from "../context-bridge.js";
 import {
   buildCompactionSummaryPrompt,
