@@ -9,7 +9,7 @@ import {
   resolvePaneTarget,
   userLocalFileTarget
 } from "./browser-pane-local-files.js";
-import { resolveServedFile } from "../workspace/workspace-static-serve.js";
+import { resolveServedFile } from "../workspace/workspace-static-server.js";
 import { grantedLocalFileResolver } from "../definitions/handlers/workbench-tool-handlers.js";
 
 async function site(): Promise<{ root: string; outside: string }> {

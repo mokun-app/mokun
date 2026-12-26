@@ -38,7 +38,7 @@ import { type AnalysisKernelDeps } from "./analysis-tool-handlers.js";
 import type { MemoryService } from "../../../memory/memory-service.js";
 import { notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
 import { toolCallIsReadOnly } from "../../tool-effects.js";
-import { invalidateDocumentFileListings } from "../../workspace/workspace-document-search.js";
+import { invalidateDocumentFileListings } from "../../workspace/workspace-document-listing.js";
 import type { CodeRepairSession } from "../../../diagnostics/code-repair-session.js";
 import { type SearchCallOptions } from "../../web/web-search.js";
 import type { ResearchPlanner } from "./web-digest.js";

@@ -8,7 +8,7 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { workspaceBrowserVerifyFromArgs } from "../workspace/workspace-browser-verify.js";
-import { startStaticServer, type StaticServer } from "../workspace/workspace-static-serve.js";
+import { startStaticServer, type StaticServer } from "../workspace/workspace-static-server.js";
 import type { CompareReport } from "./verify-compare.js";
 import { resetBrowserVerifyLoopTrackers } from "./verify-loop-trackers.js";
 import { disposeAllWarmBrowsers } from "./warm-session.js";

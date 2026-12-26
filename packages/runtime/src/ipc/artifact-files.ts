@@ -37,7 +37,7 @@ import { CHATS_DIR, chatSessionRoot } from "../workspace/chat-session-layout.js"
 import { isValidSessionId } from "../workspace/session-id.js";
 import { canonicalizeFsPath, relativeInside } from "../utils/path-identity.js";
 import { docxWithTableWidths } from "../tools/office-edit/docx-table-grid.js";
-import { staticContentType } from "../tools/workspace/workspace-static-serve.js";
+import { staticContentType } from "../tools/workspace/workspace-static-server.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { resolveFileInRoots } from "./document-preview.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";

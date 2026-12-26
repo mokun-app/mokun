@@ -497,7 +497,7 @@ describe("repo context map reads", () => {
 
 describe("host readers fed by a request path", () => {
   const STATIC_SERVING_READERS = [
-    "tools/workspace/workspace-static-serve.ts",
+    "tools/workspace/workspace-static-server.ts",
     "tools/browser-verify/served-files.ts"
   ];
 
@@ -509,7 +509,7 @@ describe("host readers fed by a request path", () => {
 
   it("a request-path read in the serving modules goes through a resolver", () => {
     const serving = [
-      "tools/workspace/workspace-static-serve.ts",
+      "tools/workspace/workspace-static-server.ts",
       "tools/browser-verify/artifact-page.ts",
       "tools/artifact/design-content-key.ts"
     ];

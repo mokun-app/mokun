@@ -14,10 +14,9 @@ import {
 import {
   buildStaticPageUrl,
   detectHtmlEntry,
-  startStaticServer,
-  resolveStaticPageRoot,
-  type StaticServer
+  resolveStaticPageRoot
 } from "./workspace-static-serve.js";
+import { startStaticServer, type StaticServer } from "./workspace-static-server.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 import { truncate } from "../../utils/text-utils.js";

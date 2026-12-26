@@ -3,11 +3,8 @@ import { writeFile } from "node:fs/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
-import {
-  formatDocumentSearchSection,
-  invalidateDocumentFileListings,
-  searchDocuments
-} from "./workspace-document-search.js";
+import { formatDocumentSearchSection, searchDocuments } from "./workspace-document-search.js";
+import { invalidateDocumentFileListings } from "./workspace-document-listing.js";
 
 afterEach(() => {
   vi.restoreAllMocks();

@@ -7,10 +7,9 @@
 import {
   buildStaticPageUrl,
   detectHtmlEntry,
-  startStaticServer,
-  tryWorkspaceHtmlPathFromFileUrl,
-  type StaticServer
+  tryWorkspaceHtmlPathFromFileUrl
 } from "../workspace/workspace-static-serve.js";
+import { startStaticServer, type StaticServer } from "../workspace/workspace-static-server.js";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 

@@ -29,7 +29,7 @@ const SPAWNERS = new Set([
 const FULL_ENV_ALLOW: Record<string, string> = {
   "packages/runtime/src/scip/scip-indexer.ts":
     "bundled SCIP indexer reads the workspace's sources and tsconfig and runs none of them (toolExecEnv only adds the bundled PATH)",
-  "packages/runtime/src/tools/workspace/workspace-document-search.ts":
+  "packages/runtime/src/tools/workspace/workspace-document-listing.ts":
     "bundled ripgrep file listing; toolExecEnv only adds the bundled PATH"
 };
 

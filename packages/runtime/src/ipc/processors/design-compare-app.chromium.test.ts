@@ -10,7 +10,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import {
   startStaticServer,
   type StaticServer
-} from "../../tools/workspace/workspace-static-serve.js";
+} from "../../tools/workspace/workspace-static-server.js";
 import { disposeAllWarmBrowsers } from "../../tools/browser-verify/warm-session.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { compareMockupWithApp } from "./design-compare-app.js";

@@ -14,7 +14,8 @@ import {
   runWithHandlerRefusalProbe,
   type HandlerRefusalProbe
 } from "../../utils/tool-call-context.js";
-import { startStaticServer, tryWorkspaceHtmlPathFromFileUrl } from "./workspace-static-serve.js";
+import { tryWorkspaceHtmlPathFromFileUrl } from "./workspace-static-serve.js";
+import { startStaticServer } from "./workspace-static-server.js";
 
 describe("tryWorkspaceHtmlPathFromFileUrl", () => {
   it("maps workspace file:// HTML URLs to relative html paths", () => {

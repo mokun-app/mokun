@@ -5,15 +5,17 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   detectHtmlEntry,
-  isLoopbackHostHeader,
   isServedSource,
-  loopbackRequestRefusal,
-  resolveServedFile,
   resolveStaticPageRoot,
   resolveWorkspaceHtmlPath,
-  startStaticServer,
   tryWorkspaceHtmlPathFromFileUrl
 } from "./workspace-static-serve.js";
+import {
+  isLoopbackHostHeader,
+  loopbackRequestRefusal,
+  resolveServedFile,
+  startStaticServer
+} from "./workspace-static-server.js";
 import { makeTempDir, makeTempDirSync } from "@mokun/core/test-support";
 
 describe("resolveWorkspaceHtmlPath / detectHtmlEntry", () => {
