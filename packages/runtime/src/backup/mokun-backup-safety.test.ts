@@ -18,12 +18,12 @@ import { MemoryStore } from "../memory/memory-store.js";
 import { BackupCryptoError, decryptBackupFile, encryptBackupFile } from "./backup-crypto.js";
 import { rewriteAsVersion1 } from "./backup-test-fixtures.js";
 import { exportMokunBackup, importMokunBackup } from "./mokun-backup.js";
+import { RestoreInterrupted } from "./backup-restore.js";
 import {
-  RestoreInterrupted,
   recoverInterruptedRestore,
   undoMokunRestore,
   undoDirFor
-} from "./backup-restore.js";
+} from "./backup-restore-journal.js";
 
 const PASSWORD = "correct horse battery";
 const RAW_KEY = `sk-${"Ab12".repeat(8)}`;

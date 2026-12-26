@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { journalFromJson } from "./backup-restore.js";
+import { journalFromJson } from "./backup-restore-journal.js";
 
 describe("journalFromJson", () => {
   it("reads a well-formed journal as written", () => {

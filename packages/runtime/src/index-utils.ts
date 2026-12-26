@@ -115,7 +115,7 @@ export {
   type ImportMokunBackupInput,
   type ImportMokunBackupResult
 } from "./backup/mokun-backup.js";
-export { recoverInterruptedRestore } from "./backup/backup-restore.js";
+export { recoverInterruptedRestore } from "./backup/backup-restore-journal.js";
 export {
   exportSetupBundle,
   listSetupExportCandidates,

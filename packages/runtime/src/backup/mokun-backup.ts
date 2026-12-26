@@ -50,7 +50,8 @@ import {
 } from "./backup-include.js";
 import { assertDatabasesRestorable, sha256OfFile, verifyBackupFiles } from "./backup-integrity.js";
 import { prepareSessionSnapshot, stageProjectState } from "./backup-project-state.js";
-import { applyRestore, recoverInterruptedRestore, type RestoreOutcome } from "./backup-restore.js";
+import { applyRestore, type RestoreOutcome } from "./backup-restore.js";
+import { recoverInterruptedRestore } from "./backup-restore-journal.js";
 import {
   ARCHIVE_MAX_ENTRIES,
   extractZip,

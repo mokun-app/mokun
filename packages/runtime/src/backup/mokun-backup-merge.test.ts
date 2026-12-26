@@ -9,7 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { MemoryStore } from "../memory/memory-store.js";
-import { undoMokunRestore } from "./backup-restore.js";
+import { undoMokunRestore } from "./backup-restore-journal.js";
 import { exportMokunBackup, importMokunBackup } from "./mokun-backup.js";
 
 const open: Array<{ close(): void }> = [];

@@ -12,7 +12,7 @@ import {
 } from "../ipc/processors/restored-grant-actions.js";
 import type { IpcServerDeps } from "../ipc/ipc-server-deps.js";
 import { loadAllowedPathEntries, saveAllowedPathEntries } from "../permissions/path-allowlist.js";
-import { undoMokunRestore } from "./backup-restore.js";
+import { undoMokunRestore } from "./backup-restore-journal.js";
 import { exportMokunBackup, importMokunBackup } from "./mokun-backup.js";
 import { listPendingFolderGrants } from "./restored-grant-withhold.js";
 
