@@ -4,7 +4,7 @@
  * in `SubAgentViews.swift`.
  *
  * Runtime owners: `activeSubAgents` (`SubAgentInfo[]` in
- * `agent/store/agent-store-types.ts`, patched as a scalar) carries the live roster
+ * `contracts/agent-state.ts`, patched as a scalar) carries the live roster
  * and `currentAction`; the transcript carries each run as one `system`
  * start notice with the run record (`StoreMessage.subAgentRun`,
  * `presentation/sub-agent-run.ts`): status, steps, activity. The record marks

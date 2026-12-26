@@ -1,7 +1,7 @@
 import type { AgentController } from "../agent/controller/agent-controller.js";
 import type { AgentStore } from "../agent/store/agent-store.js";
 import type { SessionActivity } from "../agent/session/session-activity.js";
-import type { StoreMessage } from "../agent/store/agent-store-types.js";
+import type { StoreMessage } from "../contracts/store-message.js";
 import type { SessionData, SessionMeta, DeleteSessionResult } from "../agent/theme.js";
 import type { TurnFidelityPlane } from "./turn-fidelity-plane.js";
 import type { IpcMethodMap } from "./protocol/method-map.js";

@@ -13,7 +13,7 @@ import {
 import type { ImageAttachment } from "../../image/types.js";
 import type { ReadmitFailure } from "../../attachments/attachment-types.js";
 import type { AgentState } from "../store/agent-store.js";
-import type { SessionMessageOrigin } from "../store/agent-store-types.js";
+import type { SessionMessageOrigin } from "../../contracts/store-message.js";
 import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 import {
   composerCommandFromInput,

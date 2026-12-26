@@ -8,7 +8,7 @@
  */
 
 import type { AgentStore } from "../store/agent-store.js";
-import type { AgentState } from "../store/agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import { createInteractionSlotQueue, type QueuedInteraction } from "../interaction-slot-queue.js";
 import {
   normalizePermissionResolution,

@@ -2,7 +2,7 @@
  * Pure state reducers for the sub-agent roster (`AgentState.activeSubAgents`).
  */
 
-import type { AgentState, SubAgentInfo } from "./agent-store-types.js";
+import type { AgentState, SubAgentInfo } from "../../contracts/agent-state.js";
 
 export function addSubAgentState(
   prev: AgentState,

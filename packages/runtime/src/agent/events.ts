@@ -12,12 +12,12 @@ import type { TurnPhase } from "./orchestrator/turn-state-machine.js";
 import type { TaskBudgetSnapshot } from "./orchestrator/task-budget.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import type { HarnessStopCode } from "../display-catalog/harness-stop.js";
-import type { HarnessTextBlock, TransportRetryDiscard } from "./store/agent-store-types.js";
+import type { HarnessTextBlock, TransportRetryDiscard } from "../contracts/agent-state.js";
 import type {
   CompactionBridgeSource,
   CompactionTrigger,
   RetainedAnchor
-} from "./compaction-checkpoint-types.js";
+} from "../contracts/compaction-checkpoint-types.js";
 
 // ---------------------------------------------------------------------------
 // Event types

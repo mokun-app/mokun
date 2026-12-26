@@ -8,7 +8,7 @@
  * `ContextEpochController.requestEpochReplace()` when this module commits a
  * bridge.
  */
-import type { CompactionTrigger } from "../../compaction-checkpoint-types.js";
+import type { CompactionTrigger } from "../../../contracts/compaction-checkpoint-types.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import type { ModelRole } from "../../../models/types.js";
 import { CompactionWatermark } from "../../compaction-watermark.js";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StoreMessage } from "../../agent/store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import { cutTranscriptToHeard } from "./talk-truncate.js";
 
 function message(id: string, role: StoreMessage["role"], text: string, extra = {}): StoreMessage {

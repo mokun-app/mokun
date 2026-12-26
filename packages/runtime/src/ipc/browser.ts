@@ -6,7 +6,7 @@
  * and the IPC server.
  */
 
-export type { ShownGenerationPhase } from "../agent/generation-phase.js";
+export type { ShownGenerationPhase } from "../contracts/generation-phase.js";
 export type * from "../local-engine/local-library-types.js";
 export type { HubAccountStatus } from "../local-engine/hub-account.js";
 export type { HubMaker } from "../local-engine/hub-makers.js";

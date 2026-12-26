@@ -1,29 +1,19 @@
 /**
- * Shape declarations for `AgentStore`/`AgentState` — split out from
- * `agent-store.ts` so the store module can stay focused on behavior. All
- * public types re-exported from `agent-store.ts` (and from `index.ts`) keep
- * their original names/paths for callers.
+ * The state of one conversation as the store holds it and clients receive it.
+ * Types only: every layer may read the shape, the behavior is `agent/store/`.
  */
-import type { ApprovalMode } from "../../permissions/approval-mode.js";
-import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
-import type { ChatThinkingMode } from "../theme.js";
-import type { GenerationPhase } from "../generation-phase.js";
-import type { TodoItem } from "../../tools/todo.js";
-import type { CompactionCheckpoint } from "../compaction-checkpoint-types.js";
-import type { HarnessStopCode } from "../../display-catalog/harness-stop.js";
-import type { DisplayPhrase, UserInputStepPhrases } from "../../contracts/presentation-types.js";
-import type { MessageActionKind } from "../presentation/message-actions.js";
-import type { ProviderFailureKind } from "../../provider/provider-error-copy.js";
-import type { ContextWindowSource } from "../../models/context-window-resolve.js";
-import type { ToolOutcomePresentation } from "../airlock/types.js";
-import type {
-  LiveTurnPresentation,
-  MessagePresentation,
-  SubAgentRunPresentation
-} from "../../contracts/presentation-types.js";
-import type { ToolCallRecord, ToolCallTransition } from "../tool-call-record.js";
-import type { HarnessObservabilitySnapshot } from "../harness-observability.js";
-import type { TaskBudgetSnapshot } from "../orchestrator/task-budget.js";
+import type { ApprovalMode } from "./permission-types.js";
+import type { SubmitUntrustedInput } from "./untrusted-input.js";
+import type { ChatThinkingMode } from "./model-run-types.js";
+import type { GenerationPhase } from "./generation-phase.js";
+import type { TodoItem } from "./todo-types.js";
+import type { DisplayPhrase, UserInputStepPhrases } from "./presentation-types.js";
+import type { ProviderFailureKind } from "./provider-failure.js";
+import type { ContextWindowSource } from "./model-run-types.js";
+import type { LiveTurnPresentation } from "./presentation-types.js";
+import type { ToolCallRecord, ToolCallTransition } from "./tool-call-record.js";
+import type { HarnessObservabilitySnapshot } from "./harness-observability.js";
+import type { TaskBudgetSnapshot } from "./task-budget.js";
 
 export type ProviderHealth = "healthy" | "degraded" | "down";
 /** `explore` is read-only; `general` has the parent's full code surface. */
@@ -41,11 +31,6 @@ export interface SubAgentInfo {
   currentAction?: string;
 }
 
-export type StoreRole = "user" | "assistant" | "system" | "tool";
-
-/** Who should see this store message in the chat UI (OpenCode synthetic analogue). */
-export type StoreMessageAudience = "user" | "control";
-
 export {
   START_FAILED_SOURCES,
   type HarnessTextBlock,
@@ -57,207 +42,19 @@ export {
   type StartFailedSource,
   type TransportRetryDiscard,
   type TurnEnding
-} from "../../display-catalog/notice-types.js";
-import type {
-  HarnessTextBlock,
-  NoticeArgs,
-  NoticeKind,
-  NoticePhraseArgs
-} from "../../display-catalog/notice-types.js";
-import type { MessageCitation } from "../../contracts/message-citation.js";
+} from "./notice-types.js";
+import type { MessageCitation } from "./message-citation.js";
 import type {
   StoreAttachment,
   StoreAttachmentReference,
   StoreDocumentAttachment
-} from "../../attachments/attachment-types.js";
-import type { InlineWidgetKind } from "../../contracts/presentation-types.js";
-
-export type StoreMessage = {
-  id: string;
-  order: number;
-  role: StoreRole;
-  text: string;
-  reasoning?: string | undefined;
-  createdAt: number;
-  /** Presentation audience; `"control"` is harness-only and never renders. Omitted = `"user"`. */
-  audience?: StoreMessageAudience;
-  /** User messages: short outline title from the idle side call (`session-request-titles.ts`). */
-  /** System notices: the language-free kind (+ args) of this notice. */
-  noticeKind?: NoticeKind;
-  noticeArgs?: NoticeArgs;
-  /** Notice args that are display phrases (e.g. a provider error's `copy`); clients ignore them. */
-  noticePhrases?: NoticePhraseArgs;
-  agentId?: string;
-  toolName?: string;
-  toolCallId?: string;
-  toolCalls?: Array<{
-    id: string;
-    type: "function";
-    function: { name: string; arguments: string };
-  }>;
-  /**
-   * Dual-channel: model-facing tool body for cold restore / provider history.
-   * `text` may be a short GUI displaySummary; never rehydrate the model from
-   * that alone (AGENTS.md). Omitted when identical to `text`.
-   */
-  modelText?: string;
-  /**
-   * Sub-agent run record on the run's start notice — status, steps, activity
-   * and usage, updated in place (`agent/event-bridge/event-bridge-child-added.ts`).
-   */
-  subAgentRun?: SubAgentRunPresentation;
-  /**
-   * Compaction checkpoint on a `context_compacted` row — the stored side of a
-   * committed context bridge, updated in place (`compaction-checkpoint.ts`).
-   */
-  compaction?: CompactionCheckpoint;
-  requestTitle?: string;
-  /** Original file paths of images attached to this user message. Used by the
-   *  Swift UI to render thumbnails inside the sent message bubble. */
-  attachmentPaths?: string[];
-  /** Document attachments shown as compact chips in the UI. The extracted text
-   *  is not stored here; it is sent as hidden one-turn model context. */
-  documentAttachments?: StoreDocumentAttachment[];
-  /** True when the tool result indicates a failure (error, non-zero exit, etc). */
-  isError?: boolean;
-  /** Bounded outcome metadata; raw/large tool values stay in text only. */
-  toolOutcome?: ToolOutcomePresentation;
-  /** Checkpoint run started by this user message — enables per-message restore in the UI. */
-  checkpointRunId?: string;
-  /** Said or answered inside a talk session that began at `startedAt` (`speech/talk/talk-stamp.ts`); clients draw one divider per session. */
-  talk?: { startedAt: number };
-  /**
-   * A user-role message another conversation of this runtime sent
-   * (`send_session_message`) — not typed by the user. `text` carries the
-   * rendered envelope; this is the structured sender for clients and the hop
-   * budget (`agent/session/session-messages.ts`).
-   */
-  fromSession?: SessionMessageOrigin;
-  /** Outside content the starter of this submit declared (an agent run) — replayed into the ledger when the session is restored. */
-  untrustedInput?: SubmitUntrustedInput;
-  /** Web sources behind this tool result — rendered as clickable chips in the UI. */
-  citations?: MessageCitation[];
-  /** Structured inline UI rendered by the host app from safe data, not model-written JS. */
-  inlineWidget?: InlineWidget;
-  /** Canonical turn-step presentation — Swift renders from this, not glyph prefixes. */
-  presentation?: MessagePresentation;
-  /**
-   * Final assistant message of a run the harness stopped (`harness-stop.ts`):
-   * the language-free reason. Absent on ordinary answers and old transcripts.
-   */
-  stopCode?: HarnessStopCode;
-  /**
-   * Harness-authored blocks inside this answer (stop line, still-open note) as
-   * data: the stored text keeps their base-language rendering, the wire shows
-   * them in each client's UI language. Absent on old transcripts.
-   */
-  harnessBlocks?: HarnessTextBlock[];
-  /**
-   * Finished-turn step timeline attached to the turn-final assistant message.
-   * Survives session restore so Swift can collapse/expand the same steps
-   * that were shown live (Claude/Cursor-style).
-   */
-  turnPresentation?: LiveTurnPresentation;
-  /**
-   * Wire-only: Turn-Fidelity Plane truncated `reasoning` for the open snapshot.
-   * Clients call `fetchMessageDetails` before painting full Thinking expand.
-   * Never set on the store/persist path.
-   */
-  reasoningDeferred?: boolean;
-  /**
-   * Wire-only: `text` was truncated for the open snapshot (tool/system output,
-   * or a user/assistant body over the wire cap). Clients call
-   * `fetchMessageDetails` for the full body.
-   */
-  textDeferred?: boolean;
-  /**
-   * Wire-only: the transcript actions this row offers while the chat is idle
-   * (`agent/presentation/message-actions.ts`). Absent = none. Never stored.
-   */
-  actions?: MessageActionKind[];
-  /**
-   * Plan-mode answer awaiting the user's approval (`permissions/approval-mode.ts`).
-   * Set by the runtime when a plan-mode run ends; cleared when the plan is
-   * answered or the mode leaves `plan`. Absent on old transcripts.
-   */
-  planApproval?: true;
-};
-
-/**
- * What the sender declares a session message is: `inform` asks nothing of the
- * receiver, `request` asks for work, `reply` answers a request the receiver sent.
- */
-export type SessionMessageIntent = "inform" | "request" | "reply";
-
-/** Sender of a message one conversation sent another (`send_session_message`). */
-export interface SessionMessageOrigin {
-  sessionId: string;
-  /** The sender's own title (a rename or a model title), never the prompt it was derived from. */
-  title?: string;
-  /** Absent on rows stored before the sender declared one. */
-  intent?: SessionMessageIntent;
-  /** Messages in the chain so far, this one included — reset by every user message. */
-  hop: number;
-  /** The message without its model-facing envelope and footer — what clients draw. */
-  body?: string;
-}
+} from "./attachment-types.js";
+import type { InlineWidgetKind } from "./presentation-types.js";
+import { type SessionMessageOrigin, type StoreMessage } from "./store-message.js";
 
 export type { MessageCitation };
 
 export type { InlineWidgetKind };
-
-export interface InlineWidgetColumn {
-  key: string;
-  label: string;
-  numeric?: boolean;
-}
-
-export interface InlineWidgetMetric {
-  label: string;
-  value: string;
-  detail?: string;
-  tone?: "neutral" | "success" | "warning" | "danger";
-}
-
-export interface InlineWidgetItem {
-  title: string;
-  subtitle?: string;
-  detail?: string;
-  status?: string;
-  tone?: "neutral" | "success" | "warning" | "danger";
-  /** Direct https image link rendered inline (image-gallery, cards). */
-  imageUrl?: string;
-  /** https page opened when the user clicks the image. */
-  linkUrl?: string;
-  /** Clicking the item sends this as the user's next message (`chooseInlineWidgetReply`). */
-  reply?: string;
-}
-
-/** The reply a widget was answered with — one per widget; the others go inert. */
-export interface InlineWidgetChoice {
-  /** Index into `items` (an item's `reply`). */
-  item?: number;
-  /** Index into `replies`. */
-  reply?: number;
-}
-
-export interface InlineWidget {
-  kind: InlineWidgetKind;
-  /** What produced the widget, when a client draws it specially (`artifact_quality`: an artifact QA verdict). */
-  role?: "artifact_quality";
-  title: string;
-  subtitle?: string;
-  columns?: InlineWidgetColumn[];
-  rows?: Array<Record<string, string | number | boolean | null>>;
-  metrics?: InlineWidgetMetric[];
-  items?: InlineWidgetItem[];
-  /** Follow-up buttons; the text is the message a click sends. */
-  replies?: string[];
-  /** chart: the drawing (`chart-svg.ts`, host ink — inherits the text color). */
-  chartSvg?: string;
-  /** Set once the user answered the widget. */
-  chosen?: InlineWidgetChoice;
-}
 
 /** A pending (attached, not yet sent) attachment — all kinds, all clients. */
 export type { StoreAttachment, StoreAttachmentReference, StoreDocumentAttachment };
@@ -412,7 +209,7 @@ export interface AgentState {
         toolName: string;
         reason: string;
         /** Runtime-only phrases behind `reason` / `safetyWarning` (never on the wire). */
-        phrases?: import("../../contracts/presentation-types.js").PermissionPromptPhrases;
+        phrases?: import("./presentation-types.js").PermissionPromptPhrases;
         command?: string;
         commandSegments?: string[];
         suggestedPrefixes?: string[];
@@ -422,7 +219,7 @@ export interface AgentState {
          * NOT offer "always allow" — see `safetyLevel`.
          */
         safetyWarning?: string;
-        safetyLevel?: import("../../tools/shell/shell-safety-policy.js").ShellSafetyLevel;
+        safetyLevel?: import("./permission-types.js").ShellSafetyLevel;
         /**
          * Folder the dialog may offer as "always allow" — set only for a write
          * that left the workspace. Answering once is what makes the path
@@ -455,13 +252,10 @@ export interface AgentState {
          * "skip it". Never offers "always allow"; `argsSummary` stays off the state wire.
          */
         dryRun?: {
-          hint?: import("../../tools/mcp-tool-policy.js").McpToolHint;
+          hint?: import("./permission-types.js").McpToolHint;
           argsSummary: string;
         };
-        resolve: (
-          allowed:
-            boolean | import("../../permissions/permission-resolution.js").PermissionResolution
-        ) => void;
+        resolve: (allowed: boolean | import("./permission-types.js").PermissionResolution) => void;
       }
     | undefined;
   pendingUserInput?:
@@ -518,7 +312,7 @@ export interface AgentState {
    * Session usage ledger (tokens when reported; USD only if the host sent
    * a finite `usage.cost`). Undefined until the first recorded turn.
    */
-  usageLedger?: import("../orchestrator/usage-ledger.js").UsageLedgerView;
+  usageLedger?: import("./usage-ledger.js").UsageLedgerView;
   isLoading: boolean;
   currentView:
     | "chat"
@@ -532,7 +326,7 @@ export interface AgentState {
     | "skills";
   contextTokens: number;
   /** What the last served request was made of, as counted when it was assembled. */
-  contextBreakdown?: import("../context-breakdown.js").ContextBreakdown | undefined;
+  contextBreakdown?: import("./context-breakdown.js").ContextBreakdown | undefined;
   maxContextTokens: number;
   /** Where {@link maxContextTokens} came from; `assumed` = no server or catalog reported it. */
   contextWindowSource: ContextWindowSource;
@@ -559,9 +353,9 @@ export interface AgentState {
   /** Display-catalog phrase behind `harnessInlineNotice` — runtime-only (per-connection language). */
   harnessInlineNoticePhrase?: DisplayPhrase | undefined;
   /** What the last submit is about (`presentation/submit-topic.ts`); clients theme their copy by it. */
-  submitTopic?: import("../presentation/submit-topic.js").SubmitTopic | undefined;
+  submitTopic?: SubmitTopic | undefined;
   /** Talk mode of this conversation (`speech/talk/talk-session.ts`); absent / `null` = off. */
-  talk?: import("../../speech/talk/talk-types.js").TalkState | null | undefined;
+  talk?: import("./talk-state.js").TalkState | null | undefined;
   /**
    * Monotonic counter bumped whenever the installed skill set changes (install,
    * delete, or external/agent edits detected by the skills watcher). The GUI
@@ -571,3 +365,6 @@ export interface AgentState {
 }
 
 export type StateListener = (state: AgentState) => void;
+
+/** What the last submit is about; clients pick their phrase pool by it (`agent/presentation/submit-topic.ts`). */
+export type SubmitTopic = "bug" | "research" | "data" | "plan" | "explain";

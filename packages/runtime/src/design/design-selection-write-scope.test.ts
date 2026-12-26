@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import type { StoreAttachmentReference } from "../agent/store/agent-store-types.js";
+import type { StoreAttachmentReference } from "../contracts/agent-state.js";
 import {
   designSelectionsOf,
   runSelectionWriteScopeCheck,

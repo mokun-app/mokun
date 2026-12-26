@@ -1,3 +1,8 @@
+import type {
+  HarnessNote,
+  HarnessStopArgs,
+  HarnessStopCode
+} from "../contracts/harness-stop-types.js";
 /**
  * Every text with which the harness ENDS a run, in one place. Producers import
  * the builders here and `decodeHarnessStop` reads a stored stop back to its
@@ -25,15 +30,6 @@ export const HARNESS_STOP_MAX_TURNS = (maxTurns: number): string =>
     "Work is paused, not failed. I stopped cleanly before making another model call.",
     "Ask me to continue and I will resume from the current workspace state, reread only the files needed for the next step, and keep going."
   ].join("\n");
-
-/**
- * A harness-authored sentence inside a delivered answer that is not a stop:
- * the answer ended short of what the model meant to say, or the run was
- * cancelled with work still running. Carried as a `note` block so each client
- * reads it in its UI language.
- */
-export type HarnessNote =
-  { code: "answer_cut_off" } | { code: "shell_tasks_cancelled"; count: number };
 
 /** The base-language text of a note (the stored spelling the wire swaps). */
 export function renderHarnessNote(note: HarnessNote): string {
@@ -126,28 +122,6 @@ export const HARNESS_STOP_SURFACE_MISS = (tools: string): string =>
   `Mokun paused because tool(s) ${tools} could not be restored onto the live surface (refresh budget exhausted). Continue if you want to try again with one of the tools on the current request.`;
 
 /**
- * Language-free code of a harness stop: carried on `turn_ended` and the stored
- * message (`StoreMessage.stopCode`) so the store and clients decide on the
- * code, never on the English stop line.
- */
-export type HarnessStopCode =
-  | "verification_failing"
-  | "deliverable_partial"
-  | "project_hook"
-  | "max_turns"
-  | "stream_recovery_exhausted"
-  | "repeated_tool_call"
-  | "reasoning_cycle"
-  | "empty_responses"
-  | "guard_rejections"
-  | "tool_failures"
-  | "tool_surface_miss"
-  // Retired stops — decoded from old transcripts only.
-  | "residual_open_work"
-  | "unknown_tool"
-  | "task_budget";
-
-/**
  * One matcher per stop above, keyed by its code. Written as prefixes/patterns
  * rather than equality because blocked delivery may preserve the model draft
  * after the authoritative stop under an explicit unverified-progress label.
@@ -216,9 +190,6 @@ export type LiveHarnessStopCode = Exclude<
   HarnessStopCode,
   "residual_open_work" | "unknown_tool" | "task_budget"
 >;
-
-/** The values a live stop line was rendered from (numbers, tool names, a stream cause). */
-export type HarnessStopArgs = Record<string, string | number>;
 
 export interface HarnessStop {
   code: HarnessStopCode;
@@ -359,3 +330,5 @@ export function renderHarnessStopLine(stop: HarnessStop): string | undefined {
 export function isHarnessStopText(text: string): boolean {
   return harnessStopCodeOf(text) !== undefined;
 }
+
+export type { HarnessNote, HarnessStopArgs, HarnessStopCode };

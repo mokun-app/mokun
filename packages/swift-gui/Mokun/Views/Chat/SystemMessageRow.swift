@@ -48,7 +48,7 @@ struct SystemNoticePresentation {
     let icon: String
 }
 
-/// `NoticeKind` values (runtime `agent-store-types.ts`) that report a failure.
+/// `NoticeKind` values (runtime `contracts/notice-types.ts`) that report a failure.
 private let failureNoticeKinds: Set<String> = [
     "run_failed", "start_failed", "mcp_prompt_failed", "compaction_failed"
 ]

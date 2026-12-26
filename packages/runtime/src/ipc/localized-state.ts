@@ -7,7 +7,7 @@
 
 import { renderStepPhrase } from "../display-catalog/step-phrases.js";
 import type { AgentsStatusWire } from "../agent/agent-runs/agents-wire.js";
-import type { AgentState } from "../agent/store/agent-store-types.js";
+import type { AgentState } from "../contracts/agent-state.js";
 import { projectIpcResultForTier } from "./companion-projection.js";
 import type { IpcClientAuthTier } from "./method-risk-map.js";
 import { resolveGenerationResumePolicy } from "../agent/generation-resume-policy.js";

@@ -5,7 +5,7 @@
  * starting or stopping in the background must not re-ship the transcript.
  */
 import type { AgentStore } from "../store/agent-store.js";
-import type { AgentState, RunOutcome } from "../store/agent-store-types.js";
+import type { AgentState, RunOutcome } from "../../contracts/agent-state.js";
 
 /**
  * The one status word of a chat, ranked: an open ask outranks the spinner (the

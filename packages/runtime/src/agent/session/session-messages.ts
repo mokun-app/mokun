@@ -33,13 +33,12 @@
  */
 import { SESSION_MESSAGE_ENVELOPE_HEAD } from "../provenance/session-sourced.js";
 import type { AgentStore } from "../store/agent-store.js";
+import type { AgentState, RunOutcome } from "../../contracts/agent-state.js";
 import type {
-  AgentState,
-  RunOutcome,
   SessionMessageIntent,
   SessionMessageOrigin,
   StoreMessage
-} from "../store/agent-store-types.js";
+} from "../../contracts/store-message.js";
 import type { ComposerQueueItem } from "../composer/composer-queue.js";
 import {
   deliverHarnessNotice,

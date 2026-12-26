@@ -1,19 +1,4 @@
-/**
- * Document plane — structured units for PDF / Office / spreadsheets.
- * One artifact model feeds attach disclosure, workspace_read, and page vision.
- */
-
-export type DocumentKind =
-  | "pdf"
-  | "presentation"
-  | "spreadsheet"
-  | "word"
-  | "epub"
-  | "email"
-  | "media"
-  | "image"
-  | "text"
-  | "unknown";
+import type { DocumentKind } from "../../contracts/attachment-types.js";
 
 export type DocumentUnitKind = "page" | "slide" | "sheet" | "section" | "body";
 
@@ -109,3 +94,5 @@ export interface DocumentDisclosure {
   kind: DocumentKind;
   visionCapable: boolean;
 }
+
+export type { DocumentKind };

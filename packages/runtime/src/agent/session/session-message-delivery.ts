@@ -10,7 +10,8 @@
  *   run.
  */
 import type { AgentStore } from "../store/agent-store.js";
-import type { RunOutcome, SessionMessageOrigin } from "../store/agent-store-types.js";
+import type { RunOutcome } from "../../contracts/agent-state.js";
+import type { SessionMessageOrigin } from "../../contracts/store-message.js";
 import {
   normalizeComposerQueueItem,
   resolveComposerSendDisposition,

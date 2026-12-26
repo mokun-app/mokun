@@ -17,8 +17,7 @@ import type { BrowserPaneNetworkGuard } from "./browser-pane-network-guard.js";
 import { launchChromium } from "./browser-pane-chromium.js";
 import type { BrowserPaneHostOptions } from "./browser-pane-types.js";
 import { createChromeEngine } from "./chrome-extension/extension-engine.js";
-
-export type BrowserPaneEngineKind = "pane" | "chrome";
+import type { BrowserPaneEngineKind } from "../../contracts/browser-step-card.js";
 
 export interface BrowserPaneEngineCapabilities {
   /** The pane sets the page size and scale; otherwise the browser's own window does and the pane reads it. */
@@ -111,3 +110,5 @@ export function resolveBrowserPaneEngine(
   if (engine === "chrome") return createChromeEngine(options.chromeEngine);
   return typeof engine === "object" ? engine : PANE_ENGINE;
 }
+
+export type { BrowserPaneEngineKind };

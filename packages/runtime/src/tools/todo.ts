@@ -7,25 +7,7 @@
  */
 
 import { createHash } from "node:crypto";
-
-export type TodoStatus = "pending" | "in_progress" | "completed" | "cancelled";
-
-/** Structured obligation class — NOT inferred from content. */
-export type TodoKind = "work" | "verify_project" | "verify_runtime";
-
-export interface TodoItem {
-  id: string;
-  content: string;
-  status: TodoStatus;
-  /** Default when omitted: work. Never regex-backfill from content in production. */
-  kind?: TodoKind;
-  /**
-   * Ask/submit obligation epoch. Prior-epoch todos stay visible but do not
-   * block Done or appear in the task-tracker / resume mandate
-   * (`todo-obligation-scope.ts`).
-   */
-  obligationEpochId?: string;
-}
+import type { TodoKind, TodoStatus, TodoItem } from "../contracts/todo-types.js";
 
 /** Draft item before stable id assignment (write-path input). */
 export type TodoDraft = Omit<TodoItem, "id"> & { id?: string };
@@ -264,3 +246,5 @@ export function formatTodoListForPrompt(todos: TodoItem[]): string {
   const body = `Task list (${completed}/${todos.length} done):\n${lines.join("\n")}`;
   return mandate ? `${body}\n${mandate}` : body;
 }
+
+export type { TodoKind, TodoStatus, TodoItem };

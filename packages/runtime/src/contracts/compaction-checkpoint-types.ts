@@ -1,7 +1,7 @@
 /**
  * Wire/storage shape of a compaction checkpoint. Types only: the store message
  * type imports this, so the logic in `compaction-checkpoint.ts` stays out of
- * the type graph of `agent-store-types.ts`.
+ * its type graph.
  */
 
 export type CompactionTrigger = "auto" | "manual" | "overflow";

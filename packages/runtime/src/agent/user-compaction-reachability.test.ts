@@ -21,7 +21,7 @@ import {
   createContextEpochController,
   createDefaultContextSourceRegistry
 } from "./context-epoch/index.js";
-import type { StoreMessage } from "./store/agent-store-types.js";
+import type { StoreMessage } from "../contracts/store-message.js";
 import { handleSlashCommand } from "./slash-handlers.js";
 import {
   seedHistoryForNewOrchestrator,

@@ -25,6 +25,7 @@ import {
   type ResultOrigin
 } from "./ledger-support.js";
 import { trimTrailing } from "../../utils/char-trim.js";
+import type { SubmitUntrustedInput } from "../../contracts/untrusted-input.js";
 
 export type { OfferedSources, ResultOrigin } from "./ledger-support.js";
 
@@ -65,13 +66,6 @@ export interface ReuseFloors {
   lexical: number;
   /** Cosine of one stored window to one window of the text. */
   semantic: number;
-}
-
-/** What a submit's starter declares as outside content: prose, files, and folders whose contents are foreign. */
-export interface SubmitUntrustedInput {
-  text?: string;
-  sourcePaths?: readonly string[];
-  foreignRoots?: readonly string[];
 }
 
 export class UntrustedContentLedger {
@@ -502,3 +496,5 @@ export class UntrustedContentLedger {
     };
   }
 }
+
+export type { SubmitUntrustedInput };

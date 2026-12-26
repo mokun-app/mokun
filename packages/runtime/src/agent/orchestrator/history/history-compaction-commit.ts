@@ -5,7 +5,7 @@
 import type {
   CompactionBridgeSource,
   CompactionTrigger
-} from "../../compaction-checkpoint-types.js";
+} from "../../../contracts/compaction-checkpoint-types.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import type { HistoryCompactionHost } from "./history-compaction-window.js";
 import { estimateMessageTokens } from "../provider-payload-policy.js";

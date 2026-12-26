@@ -9,7 +9,7 @@
  * only ever adds sessions, it never overrides a row (a backup restore in
  * replace mode asks for that explicitly).
  */
-import type { StoreMessage } from "../store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import path from "node:path";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { StoreMessage } from "../store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import { reconstructTurnSteps } from "./turn-presentation-reconstruct.js";
 

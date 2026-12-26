@@ -4,7 +4,7 @@ import { resolvePlanApprovalAction } from "./plan-approval-processor.js";
 import { normalizeComposerQueueItem } from "../../agent/composer/composer-queue.js";
 import { resolveGenerationResumePolicy } from "../../agent/generation-resume-policy.js";
 import type { ComposerCommandHint } from "../../agent/commands.js";
-import type { StoreMessage } from "../../agent/store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import type { SendComposerOptions } from "../../agent/composer/send-composer.js";
 import {
   assertLatestAssistantExchange,

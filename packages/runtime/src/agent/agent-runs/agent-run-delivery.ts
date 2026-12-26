@@ -7,7 +7,7 @@ import { finalAnswerOf } from "./quiet-run.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { writeAgentRunToLibrary } from "../../chat/agent-run-library.js";
 import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
-import type { StoreMessage } from "../store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 
 import type { AgentRunLedger } from "./agent-run-ledger.js";
 

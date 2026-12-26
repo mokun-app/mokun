@@ -3,7 +3,7 @@
  * draws on the "Context compacted" row, so no client parses the markdown.
  * Display only — the bridge text the model sees is never rewritten.
  */
-import type { CompactionDigestSection } from "../compaction-checkpoint-types.js";
+import type { CompactionDigestSection } from "../../contracts/compaction-checkpoint-types.js";
 import {
   BRIDGE_EMPTY_MARKER,
   BRIDGE_UNKNOWN_MARKER,

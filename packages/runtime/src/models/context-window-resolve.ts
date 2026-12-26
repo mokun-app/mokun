@@ -3,6 +3,7 @@ import { servesAsLocalStack, type DiscoveredContextWindow } from "./context-wind
 import { MIN_CREDIBLE_CONTEXT_TOKENS } from "./serving-metadata-probe.js";
 import { declaredModelOverride } from "./model-identity.js";
 import { resolveServingModelRuntimeProfile } from "./model-runtime-profile.js";
+import type { ContextWindowSource } from "../contracts/model-run-types.js";
 
 export interface ResolveContextWindowOptions {
   /** Session provider URL — discovery and local-vs-hosted clamp key off this. */
@@ -44,14 +45,6 @@ export function contextWindowResolveOptions(input: {
   }
   return opts;
 }
-
-/**
- * Where a resolved window came from. `assumed` means nothing reported it — the
- * server did not answer (or not with a window) and no catalog row knows the
- * model — so the number is a conservative guess the user should confirm.
- * Clients mark the context meter for it; this is the only owner of the call.
- */
-export type ContextWindowSource = "discovered" | "profile" | "manual" | "assumed";
 
 export interface ResolvedContextWindow {
   tokens: number;
@@ -151,3 +144,5 @@ function resolveContextWindowTokens(
   }
   return { tokens: configuredTokens, source: "assumed" };
 }
+
+export type { ContextWindowSource };

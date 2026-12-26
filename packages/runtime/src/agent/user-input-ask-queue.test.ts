@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { AgentStore } from "./store/agent-store.js";
-import type { PendingUserInputStep } from "./store/agent-store-types.js";
+import type { PendingUserInputStep } from "../contracts/agent-state.js";
 import { handleInteractionAction } from "../ipc/processors/interaction-processor.js";
 import {
   answeredUserInputStep,

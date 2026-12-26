@@ -3,7 +3,8 @@
  * one transcript row per compaction, opened when the work starts and updated
  * in place when the bridge commits or the work ends without one.
  */
-import type { AgentState, StoreMessage } from "./agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import {
   locateCheckpointBoundary,
   type CompactionBridgeSource,

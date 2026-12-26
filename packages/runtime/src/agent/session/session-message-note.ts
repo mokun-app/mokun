@@ -6,7 +6,7 @@
  * cold chat has no history yet and builds it from the stored row.
  */
 import type { AgentStore } from "../store/agent-store.js";
-import type { SessionMessageOrigin } from "../store/agent-store-types.js";
+import type { SessionMessageOrigin } from "../../contracts/store-message.js";
 import type { ComposerQueueItem } from "../composer/composer-queue.js";
 import type { ControllerSessionState } from "../controller/agent-controller-session-state.js";
 import { noteUntrustedProse } from "../provenance/semantic-provenance.js";

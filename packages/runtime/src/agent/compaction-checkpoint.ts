@@ -7,8 +7,11 @@
  */
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
 import { messageContentText } from "../provider/openai-provider-types.js";
-import type { StoreMessage } from "./store/agent-store-types.js";
-import type { CompactionCheckpoint, RetainedAnchor } from "./compaction-checkpoint-types.js";
+import type { StoreMessage } from "../contracts/store-message.js";
+import type {
+  CompactionCheckpoint,
+  RetainedAnchor
+} from "../contracts/compaction-checkpoint-types.js";
 import { truncate } from "../utils/text-utils.js";
 
 export type {
@@ -18,7 +21,7 @@ export type {
   CompactionStatus,
   CompactionTrigger,
   RetainedAnchor
-} from "./compaction-checkpoint-types.js";
+} from "../contracts/compaction-checkpoint-types.js";
 
 const ANCHOR_TEXT_CHARS = 400; // @provenance cap
 const STORE_HEAD_CHARS = 80;

@@ -4,7 +4,7 @@
 import type { AgentController } from "../controller/agent-controller.js";
 import { migrateTurnPresentations } from "../presentation/turn-presentation-migrate.js";
 import type { AgentStore } from "../store/agent-store.js";
-import type { StoreMessage } from "../store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import { timeSessionOp } from "../../utils/session-timing.js";
 import { chatProjectRootFor } from "./project-context.js";

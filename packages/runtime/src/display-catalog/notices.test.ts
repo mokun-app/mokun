@@ -4,7 +4,7 @@ import {
   START_FAILED_SOURCES,
   type NoticeArgsByKind,
   type NoticeKind
-} from "../agent/store/agent-store-types.js";
+} from "../contracts/agent-state.js";
 import { DISPLAY_LOCALES } from "../utils/display-locale.js";
 import { localizeWireMessages } from "../agent/presentation/localize-wire.js";
 import { localizeNoticeMessage, NOTICE_CATALOGS, renderNoticeText } from "./notices.js";

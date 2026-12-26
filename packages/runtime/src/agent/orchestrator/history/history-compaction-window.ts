@@ -1,5 +1,5 @@
 import type { CompactionFacts } from "../compaction-facts.js";
-import type { CompactionTrigger } from "../../compaction-checkpoint-types.js";
+import type { CompactionTrigger } from "../../../contracts/compaction-checkpoint-types.js";
 import type {
   ProviderMessage,
   OpenAICompatibleGateway

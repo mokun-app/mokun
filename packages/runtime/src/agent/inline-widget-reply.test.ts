@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { AgentStore } from "./store/agent-store.js";
-import type { StoreMessage } from "./store/agent-store-types.js";
+import type { StoreMessage } from "../contracts/store-message.js";
 import { ComposerAdmissionLedger } from "./composer/composer-admission-ledger.js";
 import {
   inlineWidgetReplyAdmissionId,

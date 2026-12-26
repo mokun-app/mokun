@@ -1,6 +1,6 @@
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import type { AgentStore } from "../../agent/store/agent-store.js";
-import type { AgentState } from "../../agent/store/agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import { IPC_INTERACTION_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
 import { sanitizeFileSelectAnswer } from "../../tools/user-input-request.js";
 import { resolveUserInputStepAnswer } from "../../tools/user-input-answer.js";

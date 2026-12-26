@@ -18,7 +18,7 @@ import {
   type NoticeKind,
   type ProviderRetryFailure,
   type StartFailedSource
-} from "./notice-types.js";
+} from "../contracts/notice-types.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 
 /** What a notice renders from: its scalar args and its phrase args. */

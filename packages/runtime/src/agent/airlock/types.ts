@@ -1,3 +1,9 @@
+import type {
+  FidelityReport,
+  OutcomeNote,
+  ToolOutcome,
+  ToolOutcomePresentation
+} from "../../contracts/tool-outcome.js";
 /**
  * Airlock types — input validation, outcome, and dual-channel tool results.
  *
@@ -9,24 +15,6 @@
 
 export type AirlockMode = "off" | "observe" | "enforce";
 
-export interface FidelityReport {
-  requested: Record<string, number>;
-  delivered: Record<string, number>;
-  dropped: Array<{ what: string; why: string; remedy: string }>;
-  normalizations: string[];
-}
-
-/** Typed fact about how the harness handled a call; `renderModelContent` writes its one line. */
-export interface OutcomeNote {
-  code: string;
-  fields?: Record<string, string | number>;
-}
-
-export type ToolOutcome<Out = unknown> =
-  | { status: "ok"; value: Out; notes?: OutcomeNote[] }
-  | { status: "ok_partial"; value: Out; fidelity: FidelityReport; notes?: OutcomeNote[] }
-  | { status: "error"; error: { code: string; message: string; retryable?: boolean } };
-
 /**
  * A call the harness answered itself without running it. `renderHarnessAnswer`
  * is the one writer of the model-facing head.
@@ -37,12 +25,6 @@ export interface HarnessAnswer {
   fields?: Record<string, string | number>;
   /** The instruction the model acts on, after the head line. */
   body?: string;
-}
-
-export interface ToolOutcomePresentation {
-  status: ToolOutcome["status"];
-  fidelity?: FidelityReport;
-  error?: { code: string; message: string; retryable?: boolean };
 }
 
 export interface AirlockInputReport {
@@ -90,3 +72,5 @@ export interface AirlockExecutionResult {
   /** Harness-only evidence stripped from model/display content. */
   structuredEvidence?: { failingTests?: string[] };
 }
+
+export type { FidelityReport, OutcomeNote, ToolOutcome, ToolOutcomePresentation };

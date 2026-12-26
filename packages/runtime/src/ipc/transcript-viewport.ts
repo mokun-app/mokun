@@ -6,7 +6,7 @@
  * The count cap is not a byte cap. A rail-heavy tail still has to stay inside
  * `WIRE_VIEWPORT_BYTE_BUDGET`, so callers pass `byteBudget`.
  */
-import type { StoreMessage } from "../agent/store/agent-store-types.js";
+import type { StoreMessage } from "../contracts/store-message.js";
 import { IPC_WEBSOCKET_MESSAGE_BYTE_BUDGET } from "./turn-fidelity-plane.js";
 
 /** Recent messages on open/full snapshot. Older rows load via IPC. */

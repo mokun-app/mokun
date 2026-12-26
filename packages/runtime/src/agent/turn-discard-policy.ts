@@ -23,7 +23,7 @@
  */
 
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
-import type { NoticeArgsByKind, TransportRetryDiscard } from "./store/agent-store-types.js";
+import type { NoticeArgsByKind, TransportRetryDiscard } from "../contracts/agent-state.js";
 import {
   isSoftContinueDiscardCode,
   isVisibleWithdrawCode

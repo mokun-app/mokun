@@ -17,6 +17,7 @@ import { resolveSessionEventsPath, isValidSessionId } from "../../chat/session-i
 import { getSessionsDir } from "../session/session-store.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { ProviderUsageReport } from "../../contracts/provider-usage.js";
+import type { UsageScopeTotals, UsageLedgerView } from "../../contracts/usage-ledger.js";
 
 export interface UsageLedgerEvent extends ProviderUsageReport {
   kind: "usage";
@@ -27,28 +28,6 @@ export interface UsageLedgerEvent extends ProviderUsageReport {
   /** Turn number within the submit, counted per agent (the parent has none). */
   turn: number;
   at: number;
-}
-
-export interface UsageScopeTotals {
-  promptTokens?: number;
-  completionTokens?: number;
-  cachedTokens?: number;
-  cacheWriteTokens?: number;
-  reasoningTokens?: number;
-  /** Present only when every event in the scope has a finite costUsd. */
-  costUsd?: number;
-  /** Some of `costUsd` is a list-price estimate. */
-  costEstimated?: boolean;
-}
-
-export interface UsageLedgerView {
-  thisSubmit: UsageScopeTotals;
-  session: UsageScopeTotals & {
-    incomplete: boolean;
-    /** Set when a session total is omitted because some turns lack usage. */
-    incompleteReason?: string;
-    eventCount: number;
-  };
 }
 
 const INCOMPLETE_REASON = "Incomplete — some turns have no provider usage";
@@ -237,3 +216,5 @@ export class UsageLedger {
 }
 
 export type { ProviderUsageReport };
+
+export type { UsageScopeTotals, UsageLedgerView };

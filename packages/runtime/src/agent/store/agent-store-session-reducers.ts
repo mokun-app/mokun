@@ -12,7 +12,8 @@
  * One reducer owns the boundary. A new session-scoped field is cleared for
  * every transition by being listed here once.
  */
-import type { AgentState, StoreMessage } from "./agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import { emptyHarnessObservability } from "../harness-observability.js";
 import type { TodoItem } from "../../tools/todo.js";
 import type { MainModelPick } from "../../models/role-provider-policy.js";

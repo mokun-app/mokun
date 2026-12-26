@@ -8,7 +8,8 @@
  * so the reply the user saw is the reply that is sent. A widget answers once:
  * `InlineWidget.chosen` records the target and every client draws the rest inert.
  */
-import type { AgentState, InlineWidgetChoice, StoreMessage } from "./store/agent-store-types.js";
+import type { AgentState } from "../contracts/agent-state.js";
+import type { InlineWidgetChoice, StoreMessage } from "../contracts/store-message.js";
 import { isRecord } from "../utils/unknown-record.js";
 
 export interface InlineWidgetReplyRequest {

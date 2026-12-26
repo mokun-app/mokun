@@ -7,7 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { statSync } from "node:fs";
 import path from "node:path";
-import type { StoreMessage } from "../../agent/store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import {
   buildEmailDraftPresentation,
   normalizeEmailDraftFields

@@ -1,6 +1,6 @@
 /**
  * Compaction checkpoint on a `context_compacted` row (runtime
- * `agent/compaction-checkpoint-types.ts`): the stored side of a committed
+ * `sessions/compaction-checkpoint-types.ts`): the stored side of a committed
  * context bridge. The row's `text` is already in the UI language.
  */
 import { isRecord } from "./is-record.js";

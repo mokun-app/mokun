@@ -148,7 +148,7 @@ export interface OrchestratorHost {
     content: string,
     reasoningContent: string | undefined,
     toolCalls: ProviderToolCall[],
-    ending?: import("../../store/agent-store-types.js").TurnEnding
+    ending?: import("../../../contracts/agent-state.js").TurnEnding
   ): void;
   invokeLoopRecovery(
     stuckOn: string,

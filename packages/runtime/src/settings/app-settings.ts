@@ -1,12 +1,11 @@
 import { DEFAULT_REQUEST_TIMEOUT_MS } from "@mokun/core";
 import type { LocalEngineSettings } from "../local-engine/local-engine-settings.js";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "../models/context-window-discovery.js";
+import type { ChatThinkingMode } from "../contracts/model-run-types.js";
 
 export type CavemanLevel = "off" | "lite" | "full" | "ultra";
 export type ToonOutput = "off" | "on";
 export type ToonDelimiter = "comma" | "tab" | "pipe";
-/** Thinking level id — legacy fast/auto/deep plus provider-declared levels. */
-export type ChatThinkingMode = string;
 /** Swift GUI appearance. */
 export type AppearanceThemeId = "system" | "light" | "dark";
 /** OS notification level — see `AppSettings.notificationLevel`. */
@@ -558,3 +557,5 @@ export function getCavemanSystemPrompt(level: CavemanLevel): string {
   if (level === "off") return "";
   return `RESPONSE STYLE — ${CAVEMAN_RULES[level]}\n${CAVEMAN_SCOPE}`;
 }
+
+export type { ChatThinkingMode };

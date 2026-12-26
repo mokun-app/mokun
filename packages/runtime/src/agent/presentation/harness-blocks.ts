@@ -9,7 +9,7 @@
  */
 
 import { isRecord } from "../../utils/unknown-record.js";
-import type { HarnessTextBlock } from "../../display-catalog/notice-types.js";
+import type { HarnessTextBlock } from "../../contracts/notice-types.js";
 import type { HarnessStopArgs, HarnessStopCode } from "../../display-catalog/harness-stop.js";
 import { BASE_DISPLAY_LOCALE, type DisplayLocale } from "../../utils/display-locale.js";
 import type { WireMessageLocalizer } from "./localize-wire.js";

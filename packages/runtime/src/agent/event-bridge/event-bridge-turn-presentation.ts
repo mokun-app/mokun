@@ -6,7 +6,7 @@
  */
 import { outlineStamp } from "../presentation/conversation-outline.js";
 import type { AgentStore } from "../store/agent-store.js";
-import type { StoreMessage } from "../store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import {
   buildDeliverableFiles,
   openTurnMessages

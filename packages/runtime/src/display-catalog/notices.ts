@@ -7,7 +7,7 @@
  */
 
 import { isRecord } from "../utils/unknown-record.js";
-import type { NoticeArgs, NoticeKind, NoticePhraseArgs } from "./notice-types.js";
+import type { NoticeArgs, NoticeKind, NoticePhraseArgs } from "../contracts/notice-types.js";
 import {
   BASE_DISPLAY_LOCALE,
   isDisplayLocale,

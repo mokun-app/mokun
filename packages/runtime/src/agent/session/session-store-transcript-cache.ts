@@ -1,6 +1,6 @@
 import { restoreSessionMessages } from "./session-restore.js";
 import { migrateTurnPresentations } from "../presentation/turn-presentation-migrate.js";
-import type { StoreMessage } from "../store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import type { SessionData } from "./session-store.js";
 
 // A held transcript is an object graph several times its stored size: a chat above the

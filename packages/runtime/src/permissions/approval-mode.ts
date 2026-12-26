@@ -26,8 +26,7 @@ import {
   unrowedToolMayChangeUserWork,
   type ReadOnlyCallContext
 } from "../tools/tool-effects-read-only.js";
-
-export type ApprovalMode = "ask" | "accept-edits" | "full-auto" | "plan";
+import type { ApprovalMode } from "../contracts/permission-types.js";
 
 export const DEFAULT_APPROVAL_MODE: ApprovalMode = "accept-edits";
 
@@ -152,3 +151,5 @@ export function approvalModeAutoAllows(
   if (call.executesShellCommand || call.isStdinDelivery) return call.osSandboxActive;
   return true;
 }
+
+export type { ApprovalMode };

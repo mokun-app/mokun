@@ -53,48 +53,52 @@ import {
   type AssistantCommitPresentation
 } from "./agent-store-message-reducers.js";
 
-// Re-exported for stable public API — see packages/runtime/src/index.ts and
-// AGENTS.md ("shape declarations moved to agent-store-types.ts").
+// Re-exported for the public API (`index.ts`); the shapes live in `contracts/`.
 export type {
   ActiveSkillSnapshot,
   AgentState,
   ComposerQueueState,
   GenerationPhase,
-  InlineWidget,
-  InlineWidgetChoice,
-  InlineWidgetColumn,
-  InlineWidgetItem,
   InlineWidgetKind,
-  InlineWidgetMetric,
   MessageCitation,
   PendingUserInputOption,
   PendingUserInputResolution,
   PendingUserInputStep,
   PendingUserInputStepAnswer,
   ProviderHealth,
-  SessionMessageOrigin,
   StateListener,
   StoreAttachment,
   StoreDocumentAttachment,
-  StoreMessage,
-  StoreMessageAudience,
-  StoreRole,
   SubAgentInfo,
   SubAgentStatus,
   SubAgentType
-} from "./agent-store-types.js";
+} from "../../contracts/agent-state.js";
+export type {
+  InlineWidget,
+  InlineWidgetChoice,
+  InlineWidgetColumn,
+  InlineWidgetItem,
+  InlineWidgetMetric,
+  SessionMessageOrigin,
+  StoreMessage,
+  StoreMessageAudience,
+  StoreRole
+} from "../../contracts/store-message.js";
 import type {
   AgentState,
   GenerationPhase,
-  InlineWidget,
   MessageCitation,
-  SessionMessageOrigin,
   StateListener,
   StoreDocumentAttachment,
-  StoreMessage,
   SubAgentInfo
-} from "./agent-store-types.js";
-import type { NoticeArgsByKind, NoticeKind, StoreMessageAudience } from "./agent-store-types.js";
+} from "../../contracts/agent-state.js";
+import type {
+  InlineWidget,
+  SessionMessageOrigin,
+  StoreMessage
+} from "../../contracts/store-message.js";
+import type { NoticeArgsByKind, NoticeKind } from "../../contracts/agent-state.js";
+import type { StoreMessageAudience } from "../../contracts/store-message.js";
 import { renderNoticeText, splitNoticeArgs } from "../../display-catalog/notices.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { SubmitTopic } from "../presentation/submit-topic.js";

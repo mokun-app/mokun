@@ -3,7 +3,7 @@
  *
  * Authority: runtime `contracts/presentation-types.ts` (`MessagePresentation`,
  * `TurnStepSnapshot`, `LiveTurnPresentation`, `PresentationIcon`) and
- * `agent/store/agent-store-types.ts` (`StoreMessage`). The runtime resolves labels
+ * `contracts/store-message.ts` (`StoreMessage`). The runtime resolves labels
  * and icon IDs once (`formatToolLabel`, `resolveToolPresentationIcon`); this
  * client renders those scalars and never re-derives them. The readers are
  * local mirrors for the web bundle, split by view: `presentation-vocabulary`
@@ -153,7 +153,7 @@ export interface ChatCitation {
 
 /**
  * User-message document chip (runtime `StoreDocumentAttachment`,
- * `agent/store/agent-store-types.ts`). Only the display scalars the chip needs;
+ * `contracts/attachment-types.ts`). Only the display scalars the chip needs;
  * extracted text never rides the store message.
  */
 export interface ChatDocumentAttachment {

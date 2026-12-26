@@ -17,7 +17,7 @@ import type {
   PendingUserInputResolution,
   PendingUserInputStep,
   PendingUserInputStepAnswer
-} from "./store/agent-store-types.js";
+} from "../contracts/agent-state.js";
 import { createInteractionSlotQueue } from "./interaction-slot-queue.js";
 
 export type ParkedUserInput = NonNullable<AgentState["pendingUserInput"]>;

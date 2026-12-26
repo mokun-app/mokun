@@ -8,7 +8,7 @@
  * falls back to one entry per user request — the outline is useful either way.
  */
 
-import type { StoreMessage } from "../store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import { truncate } from "../../utils/text-utils.js";
 import type {
   ChapterPresentation,

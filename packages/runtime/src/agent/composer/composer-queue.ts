@@ -14,8 +14,8 @@
 
 import type { ComposerCommandHint } from "../commands.js";
 import type { SendComposerOptions } from "./send-composer.js";
-import type { SessionMessageOrigin } from "../store/agent-store-types.js";
-import type { NoticeArgs, NoticeKind } from "../../display-catalog/notice-types.js";
+import type { SessionMessageOrigin } from "../../contracts/store-message.js";
+import type { NoticeArgs, NoticeKind } from "../../contracts/notice-types.js";
 import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 
 export interface ComposerQueueItem {

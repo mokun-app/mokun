@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createInitialAgentState } from "../store/agent-store-initial-state.js";
-import type { AgentState } from "../store/agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import {
   anySessionBusy,
   chatStatus,

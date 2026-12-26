@@ -3,7 +3,7 @@
  * turns persisted their presentation (restore-time backfill, see
  * `turn-presentation-migrate.ts`).
  */
-import type { StoreMessage } from "../store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import {
   buildAnswerPresentation,
   buildThinkingPresentation

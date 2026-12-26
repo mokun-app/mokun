@@ -5,7 +5,7 @@
 // it never names one. The phone reads the ask with its folders as labels
 // (`localized-state.ts`), so a label is mapped back to the absolute value HERE,
 // from the ask itself; an absolute path a phone sends matches no label.
-import type { AgentState } from "../agent/store/agent-store-types.js";
+import type { AgentState } from "../contracts/agent-state.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { IpcRequestError } from "./ipc-request-error.js";
 import {

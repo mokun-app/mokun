@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { AgentState } from "../store/agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import { TOOL_RAIL_TITLES } from "./tool-rail-titles.js";
 import { permissionCardPhrases, renderPermissionCard } from "./permission-card.js";
 import { phrase, textPhrase } from "../../display-catalog/render-phrase.js";

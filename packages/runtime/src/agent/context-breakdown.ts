@@ -24,39 +24,15 @@ import {
 } from "./orchestrator/provider-payload-policy.js";
 import { CONTEXT_BRIDGE_HEADER } from "./orchestrator/history/history-manager-types.js";
 import { isControlInjectionWrapped } from "../utils/control-injection.js";
+import type {
+  ContextPartKind,
+  ContextBreakdownPart,
+  ContextBreakdownItem,
+  ContextBreakdown
+} from "../contracts/context-breakdown.js";
 
 /** Where a harness notice in history came from, when its writer said so. */
 export type HistoryNoticeOrigin = "memory" | "session_context";
-
-export type ContextPartKind =
-  "system" | "tools" | "context" | "conversation" | "toolResults" | "attachments";
-
-/**
- * One line inside a part. Fixed keys: `rules`, `project` (system); `builtin`,
- * `mcp:<server>` (tools); `memory`, `skills`, `sessionContext`, `notices`
- * (context); `user`, `assistant`, `toolCalls`, `reasoning`, `summary`
- * (conversation); `tool:<name>`, `otherTools` (tool results); `images`.
- */
-export interface ContextBreakdownItem {
-  key: string;
-  tokens: number;
-  /** Tools offered, calls made, skill bodies, images or, for `otherTools`, tool names folded in. */
-  count?: number;
-}
-
-export interface ContextBreakdownPart {
-  kind: ContextPartKind;
-  tokens: number;
-  items: ContextBreakdownItem[];
-}
-
-export interface ContextBreakdown {
-  /** Sum of the parts; the scale `scaleContextBreakdown` maps from. */
-  totalTokens: number;
-  /** Prompt size at which older history is compacted (the turn's context budget); 0 when read outside a turn. */
-  compactAtTokens: number;
-  parts: ContextBreakdownPart[];
-}
 
 const PART_ORDER: readonly ContextPartKind[] = [
   "system",
@@ -269,3 +245,5 @@ export function scaleContextBreakdown(
     parts
   };
 }
+
+export type { ContextPartKind, ContextBreakdownPart, ContextBreakdownItem, ContextBreakdown };

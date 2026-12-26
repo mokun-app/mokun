@@ -6,7 +6,7 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildPlacesPresentation } from "../../agent/presentation/places.js";
 import { AgentStore } from "../../agent/store/agent-store.js";
-import type { StoreMessage } from "../../agent/store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { BrowserPaneCookieJar } from "../../tools/browser-pane/browser-pane-cookie-jar.js";
 import type { BrowserPaneHost } from "../../tools/browser-pane/browser-pane-host.js";

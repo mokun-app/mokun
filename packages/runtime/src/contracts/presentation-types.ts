@@ -489,7 +489,7 @@ export interface TurnStepSnapshot {
    */
   designDraft?: StepDesignDraft;
   /** A `browser` step: the page it ended on, its picture, and the card its stretch folds into (`browser-step-card.ts`). */
-  browser?: import("../agent/presentation/browser-step-card.js").BrowserStepFacts;
+  browser?: import("./browser-step-card.js").BrowserStepFacts;
 }
 
 /** The live draft a streaming write step publishes; clients reload the draft view when `revision` changes. */

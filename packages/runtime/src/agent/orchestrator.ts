@@ -6,7 +6,7 @@
  * its pre-bootstrap defaults live in `orchestrator/orchestrator-state.ts`.
  */
 
-import type { TurnEnding } from "./store/agent-store-types.js";
+import type { TurnEnding } from "../contracts/agent-state.js";
 import type { ProviderMessage, ProviderToolCall } from "../provider/openai-compatible-gateway.js";
 import type { ModelRole } from "../models/types.js";
 import type { AnyAgentEvent, EventSubscription } from "./events.js";

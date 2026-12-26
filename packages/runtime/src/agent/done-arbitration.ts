@@ -12,7 +12,7 @@ import {
   type VerificationBlockerFingerprint
 } from "./verification-enablement.js";
 import type { UserActClass } from "./task-harness/task-harness-types.js";
-import type { OpenWorkNote } from "../display-catalog/notice-types.js";
+import type { OpenWorkNote } from "../contracts/notice-types.js";
 
 export function fingerprintOpenWork(
   openWorkContents: readonly string[]

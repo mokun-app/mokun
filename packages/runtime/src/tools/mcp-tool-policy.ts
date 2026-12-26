@@ -1,6 +1,7 @@
 import { mcpDescriptionPrefix } from "../contracts/mcp-types.js";
 import type { RiskTier } from "../permissions/policy-engine.js";
 import type { RankableTool } from "./tool-reranker.js";
+import type { McpToolHint } from "../contracts/permission-types.js";
 
 export interface McpServerCatalogEntry {
   serverId: string;
@@ -413,14 +414,6 @@ export interface McpToolAnnotations {
   idempotentHint?: boolean;
 }
 
-/**
- * What a server says about a tool, when it says anything: `reads` (it only
- * reads) or `destructive` (it deletes or overwrites). A label to show next to
- * the tool; the dialog default reads the live bridge's declaration instead
- * (`lookupMcpToolRisk`).
- */
-export type McpToolHint = "reads" | "destructive";
-
 export function mcpToolHint(tool: {
   readOnly?: boolean;
   destructiveHint?: boolean;
@@ -449,3 +442,5 @@ export function lookupMcpToolRisk(
   if (isReadOnly?.(toolName) === true) return "low";
   return undefined;
 }
+
+export type { McpToolHint };

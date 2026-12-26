@@ -1,6 +1,6 @@
 import type { ApprovalMode } from "../permissions/approval-mode.js";
-import type { ComposerQueueState, AgentState } from "../agent/store/agent-store-types.js";
-import type { ShownGenerationPhase } from "../agent/generation-phase.js";
+import type { ComposerQueueState, AgentState } from "../contracts/agent-state.js";
+import type { ShownGenerationPhase } from "../contracts/generation-phase.js";
 import type { SubmitTopic } from "../agent/presentation/submit-topic.js";
 import type { TalkState } from "../speech/talk/talk-types.js";
 import type { DesignSystemImportProgress } from "../design/design-system-import-progress.js";

@@ -2,28 +2,11 @@ import {
   finishedCallLaunchedBrowser,
   launchesBrowserEveryCall
 } from "../tools/browser-launch-evidence.js";
-
-export type ToolCallStatus = "created" | "running" | "finished" | "cancelled";
-
-export interface ToolCallRecord {
-  id: string;
-  toolName: string;
-  arguments: string;
-  status: ToolCallStatus;
-  createdAt: number;
-  startedAt?: number;
-  finishedAt?: number;
-  result?: string;
-  error?: string;
-  /** The call spawned (or tried to spawn) the bundled Chromium; set by the runtime, never inferred by clients. */
-  launchedBrowser?: true;
-}
-
-export type ToolCallTransition =
-  | { type: "created"; id: string; toolName: string; arguments: string; at: number }
-  | { type: "started"; id: string; at: number }
-  | { type: "finished"; id: string; result: string; error?: string; at: number }
-  | { type: "cancelled"; id: string; result: string; error?: string; at: number };
+import type {
+  ToolCallStatus,
+  ToolCallTransition,
+  ToolCallRecord
+} from "../contracts/tool-call-record.js";
 
 /** Idempotent projection of the append-only lifecycle log used by UI/session consumers. */
 export function applyToolCallTransition(
@@ -73,3 +56,5 @@ export function projectToolCallTransitions(
   for (const transition of transitions) records = applyToolCallTransition(records, transition);
   return [...records.values()].sort((left, right) => left.createdAt - right.createdAt);
 }
+
+export type { ToolCallStatus, ToolCallTransition, ToolCallRecord };

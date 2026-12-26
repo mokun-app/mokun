@@ -14,7 +14,7 @@ import { createMcpHandler, McpServer, type McpHttpHandler } from "@modelcontextp
 import { afterEach, describe, expect, it } from "vitest";
 
 import { splitDualChannelTrailer } from "../agent/airlock/dual-channel.js";
-import type { StoreMessage } from "../agent/store/agent-store-types.js";
+import type { StoreMessage } from "../contracts/store-message.js";
 import { createMcpClient } from "./mcp-capabilities.js";
 import type { StdioMcpClient } from "./mcp-client.js";
 import { formatMcpSdkCallResult } from "./mcp-result.js";

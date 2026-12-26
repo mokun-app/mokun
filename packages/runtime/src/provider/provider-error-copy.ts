@@ -21,29 +21,7 @@ import {
 } from "./openai-error-mapping.js";
 import { looksLikeJsonBlob } from "./provider-error-fields.js";
 import { ProviderNotSelectedError } from "../models/unselected-provider-gateway.js";
-
-export type ProviderFailureKind =
-  | "model_unloaded"
-  | "model_not_found"
-  | "local_model_failed"
-  | "deployment_not_found"
-  | "provider_unreachable"
-  | "provider_unselected"
-  | "stream_stalled"
-  | "provider_crashed"
-  | "malformed_sse"
-  | "model_output_rejected"
-  | "client_cancelled"
-  | "provider_rejected"
-  | "quota_exhausted"
-  | "rate_limited"
-  | "timeout"
-  | "auth_missing"
-  | "circuit_open"
-  | "invalid_layout"
-  | "request_preparation"
-  | "context_window_too_small"
-  | "unknown";
+import type { ProviderFailureKind } from "../contracts/provider-failure.js";
 
 export interface NormalizedProviderError {
   kind: ProviderFailureKind;
@@ -158,3 +136,5 @@ export function classifiedErrorCopy(error: unknown): NormalizedProviderError | u
   }
   return undefined;
 }
+
+export type { ProviderFailureKind };

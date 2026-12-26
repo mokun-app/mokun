@@ -22,7 +22,7 @@ import {
   WIRE_MESSAGE_VIEWPORT,
   WIRE_OLDER_MESSAGES_PAGE
 } from "../transcript-viewport.js";
-import type { StoreMessage } from "../../agent/store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import {
   messageActionsById,
   runtimeSurface,

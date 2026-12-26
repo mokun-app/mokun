@@ -5,7 +5,7 @@
  * connection like the rest of the dialog (`ipc/localized-state.ts`).
  */
 
-import type { AgentState } from "../store/agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import { ACCEPT_EDITS_MODE } from "../../permissions/approval-mode.js";
 import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { renderStepPhrase } from "../../display-catalog/step-phrases.js";

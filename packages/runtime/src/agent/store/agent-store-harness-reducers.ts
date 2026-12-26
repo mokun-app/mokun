@@ -3,7 +3,7 @@
  * and observability counters on `AgentStore`. Split out from `agent-store.ts`
  * so the store class stays a thin façade over these behaviors.
  */
-import type { AgentState } from "./agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import type { ToolCallTransition } from "../tool-call-record.js";
 import { applyToolCallTransition, projectToolCallTransitions } from "../tool-call-record.js";
 import {

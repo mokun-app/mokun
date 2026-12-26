@@ -6,7 +6,7 @@
  * the producer put into a blocked answer, and the note this run itself wrote.
  */
 
-import type { HarnessTextBlock, TurnEnding } from "../store/agent-store-types.js";
+import type { HarnessTextBlock, TurnEnding } from "../../contracts/agent-state.js";
 import { decodeOpenWorkNote } from "../done-arbitration.js";
 import {
   decodeHarnessStop,

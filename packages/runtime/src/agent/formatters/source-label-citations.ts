@@ -16,7 +16,7 @@
  * the turn printed a labeled list, a bare single number is that label.
  */
 
-import type { MessageCitation } from "../store/agent-store-types.js";
+import type { MessageCitation } from "../../contracts/agent-state.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 /**

@@ -11,7 +11,7 @@
 // What a scope is made of belongs to the host process: it hands in how one is
 // built and taken down (`LiveSessionHostDeps`).
 import type { AgentStore } from "../store/agent-store.js";
-import type { AgentState } from "../store/agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import type { AppScopedState } from "../store/agent-store-session-reducers.js";
 import type { SessionShellGrantsState } from "../../permissions/session-shell-grants.js";
 import { sessionActivityKey } from "./session-activity.js";

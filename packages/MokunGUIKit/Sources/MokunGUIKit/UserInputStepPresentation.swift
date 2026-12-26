@@ -1,7 +1,7 @@
 import Foundation
 
 /// Discriminant for a `pendingUserInput` step — mirrors `PendingUserInputStepKind`
-/// in `runtime/src/agent/store/agent-store-types.ts`. Missing ≡ choice/text back-compat.
+/// in `runtime/src/contracts/agent-state.ts`. Missing ≡ choice/text back-compat.
 public enum UserInputStepKind: String, Codable, Sendable {
     case choice
     case text

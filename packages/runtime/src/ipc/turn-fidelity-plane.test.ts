@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StoreMessage } from "../agent/store/agent-store-types.js";
+import type { StoreMessage } from "../contracts/store-message.js";
 import type { LiveTurnPresentation } from "../contracts/presentation-types.js";
 import {
   MAX_CHAT_TEXT_WIRE_BYTES,

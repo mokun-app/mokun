@@ -9,7 +9,7 @@ import type { WatermarkDecision } from "../../compaction-watermark.js";
 import type {
   CompactionBridgeSource,
   CompactionTrigger
-} from "../../compaction-checkpoint-types.js";
+} from "../../../contracts/compaction-checkpoint-types.js";
 
 /**
  * Everything the compaction call needs to run as an APPEND-TURN on the live

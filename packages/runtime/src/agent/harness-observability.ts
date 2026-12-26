@@ -3,20 +3,7 @@ import type { GuardDecision } from "./policy/types.js";
 import type { ToolOutcomePresentation } from "./airlock/types.js";
 import { phrase, renderBasePhrase } from "../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
-
-/** Session-scoped harness counters for the GUI Reliability page. */
-export interface HarnessObservabilitySnapshot {
-  normalizations: number;
-  fidelityWarnings: number;
-  verdictsAllow: number;
-  verdictsSteer: number;
-  verdictsRecoverableBlock: number;
-  verdictsDeny: number;
-  demotions: number;
-  rollbacks: number;
-  recoveryEvents: number;
-  evidenceRecords: number;
-}
+import type { HarnessObservabilitySnapshot } from "../contracts/harness-observability.js";
 
 export function emptyHarnessObservability(): HarnessObservabilitySnapshot {
   return {
@@ -113,3 +100,5 @@ export function bumpEvidenceRecord(
 ): HarnessObservabilitySnapshot {
   return { ...current, evidenceRecords: current.evidenceRecords + 1 };
 }
+
+export type { HarnessObservabilitySnapshot };

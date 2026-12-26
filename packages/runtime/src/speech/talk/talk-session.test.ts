@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentStore } from "../../agent/store/agent-store.js";
-import type { ComposerQueueState, StoreMessage } from "../../agent/store/agent-store-types.js";
+import type { ComposerQueueState } from "../../contracts/agent-state.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import { createSpeechStreamRegistry } from "../speech-stream-registry.js";
 import type { SpeechSynthesizer, SynthesisRequest } from "../speech-types.js";
 import { createSpeechFrameDecoder, type SpeechFrame } from "../speech-wire.js";

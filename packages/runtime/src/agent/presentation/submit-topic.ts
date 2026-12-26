@@ -9,8 +9,7 @@
  */
 
 import type { TaskHarnessContext } from "../task-harness/task-harness-types.js";
-
-export type SubmitTopic = "bug" | "research" | "data" | "plan" | "explain";
+import type { SubmitTopic } from "../../contracts/agent-state.js";
 
 export function submitTopicOf(
   context: Pick<TaskHarnessContext, "actClass" | "webIntent" | "deliverableFamily">
@@ -22,3 +21,5 @@ export function submitTopicOf(
   if (context.actClass === "ask") return "explain";
   return undefined;
 }
+
+export type { SubmitTopic };

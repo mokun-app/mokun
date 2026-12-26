@@ -1,5 +1,5 @@
 /** Default `AgentState` construction for a fresh `AgentStore`. */
-import type { AgentState } from "./agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "../../models/context-window-discovery.js";
 import { emptyHarnessObservability } from "../harness-observability.js";
 

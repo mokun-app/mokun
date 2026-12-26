@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { AgentStore } from "./agent-store.js";
 import { stripPlanApprovalMarkersState } from "./agent-store-message-reducers.js";
-import type { AgentState, StoreMessage } from "./agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 
 describe("plan-approval marker stripping", () => {
   it("strips only marked rows, keeps identity elsewhere and is idempotent", () => {

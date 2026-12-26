@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { attachmentOnlyText, buildResumePrompt, lastUserTextForResume } from "./composer-resume.js";
 import { renderSessionMessage } from "../session/session-messages.js";
-import type { AgentState, StoreMessage } from "../store/agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 
 function row(order: number, text: string, extra: Partial<StoreMessage> = {}): StoreMessage {
   return { id: `m${order}`, order, createdAt: order, role: "user", text, ...extra };

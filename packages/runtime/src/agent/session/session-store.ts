@@ -1,7 +1,7 @@
 import { assertValidSessionId, isValidSessionId } from "../../chat/session-id.js";
 import { redactSessionRecordForPersistence } from "../../settings/settings-redaction.js";
 import type { AppSettings } from "../../settings/app-settings.js";
-import type { StoreMessage } from "../store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import type { SessionData, SessionSaveState } from "./session-data.js";
 import { sessionTranscriptCache } from "./session-file-io.js";
 import {

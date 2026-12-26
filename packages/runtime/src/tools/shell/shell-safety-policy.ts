@@ -46,8 +46,7 @@ import {
   stdinStatementReason,
   type CommandLine
 } from "../../sandbox/shell/shell-safety-commands.js";
-
-export type ShellSafetyLevel = "none" | "destructive" | "secret_exposure" | "secret_write";
+import type { ShellSafetyLevel } from "../../contracts/permission-types.js";
 
 /** Where the command's target lives, when a target can be identified at all. */
 export type ShellSafetyScope = "inside_workspace" | "outside_workspace" | "unknown";
@@ -531,3 +530,5 @@ export function buildShellSafetyWarning(verdict: ShellSafetyVerdict): string {
   const warning = shellSafetyWarningPhrase(verdict);
   return warning ? renderBasePhrase(warning) : "";
 }
+
+export type { ShellSafetyLevel };

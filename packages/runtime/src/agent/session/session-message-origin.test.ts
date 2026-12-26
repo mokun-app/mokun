@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decodeSessionMessageEnvelope, withSessionOrigin } from "./session-message-origin.js";
-import type { SessionMessageOrigin } from "../store/agent-store-types.js";
+import type { SessionMessageOrigin } from "../../contracts/store-message.js";
 import { renderSessionMessage } from "./session-messages.js";
 
 describe("decodeSessionMessageEnvelope", () => {

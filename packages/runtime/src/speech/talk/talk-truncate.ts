@@ -4,7 +4,7 @@
  * after it (never heard) lose their text. Pure over the message list.
  */
 
-import type { StoreMessage } from "../../agent/store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import type { SegmentRecord } from "./talk-segment-feed.js";
 
 export interface PlayedMark {

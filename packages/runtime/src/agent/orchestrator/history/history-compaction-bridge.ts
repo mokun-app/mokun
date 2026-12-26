@@ -4,7 +4,7 @@
  */
 import type { CompactionFacts } from "../compaction-facts.js";
 import type { WorkplanStepProgress } from "../../workplan/index.js";
-import type { CompactionBridgeSource } from "../../compaction-checkpoint-types.js";
+import type { CompactionBridgeSource } from "../../../contracts/compaction-checkpoint-types.js";
 import type {
   ProviderMessage,
   OpenAICompatibleGateway

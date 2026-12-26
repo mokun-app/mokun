@@ -1,5 +1,5 @@
 import type { TodoItem } from "../../tools/todo.js";
-import type { AgentState, GenerationPhase } from "./agent-store-types.js";
+import type { AgentState, GenerationPhase } from "../../contracts/agent-state.js";
 
 export { capMessages } from "../store-message-retention.js";
 

@@ -23,7 +23,7 @@ import {
   buildTransportRetryRecoveryMode,
   type RecoveryModeState
 } from "../policy/recovery/recovery-mode.js";
-import type { TransportRetryDiscard } from "../store/agent-store-types.js";
+import type { TransportRetryDiscard } from "../../contracts/agent-state.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export const TRANSPORT_STREAM_RECOVERY_BUDGET_KEY = "transport_stream";

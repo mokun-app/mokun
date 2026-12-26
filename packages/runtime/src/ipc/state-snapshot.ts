@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { answeredUserInputStep } from "../agent/user-input-ask-queue.js";
 import { DEFAULT_APPROVAL_MODE } from "../permissions/approval-mode.js";
-import type { ComposerQueueState, AgentState } from "../agent/store/agent-store-types.js";
+import type { ComposerQueueState, AgentState } from "../contracts/agent-state.js";
 import { projectTodosForWire } from "../agent/presentation/todo-obligation-scope.js";
 import { resolveGenerationResumePolicy } from "../agent/generation-resume-policy.js";
 import {

@@ -16,7 +16,7 @@ import {
   onHistoryCompactedOf,
   restateSessionContextOf
 } from "./send-composer-orchestrator-config.js";
-import type { StoreMessage } from "../store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import type { SlashCommandHost } from "../slash-handlers.js";
 import { provenanceEmbeddingProvider } from "../provenance/provenance-embedding-provider.js";
 import { noteUntrustedProse, replayLedgerFromHistory } from "../provenance/semantic-provenance.js";

@@ -6,7 +6,7 @@
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { ProviderFailureKind } from "../../provider/provider-error-copy.js";
 import { settleTodosAtRunEnd } from "./agent-store-reducers.js";
-import type { AgentState, GenerationPhase } from "./agent-store-types.js";
+import type { AgentState, GenerationPhase } from "../../contracts/agent-state.js";
 
 export function setTelemetryState(
   prev: AgentState,

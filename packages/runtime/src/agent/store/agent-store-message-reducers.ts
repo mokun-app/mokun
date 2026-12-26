@@ -7,17 +7,19 @@
 import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 import type {
   AgentState,
-  InlineWidget,
   MessageCitation,
-  SessionMessageOrigin,
   StoreDocumentAttachment,
-  StoreMessage,
-  StoreMessageAudience,
   HarnessTextBlock,
   NoticeArgs,
   NoticeKind,
   NoticePhraseArgs
-} from "./agent-store-types.js";
+} from "../../contracts/agent-state.js";
+import type {
+  InlineWidget,
+  SessionMessageOrigin,
+  StoreMessage,
+  StoreMessageAudience
+} from "../../contracts/store-message.js";
 import type { ToolOutcomePresentation } from "../airlock/types.js";
 import type { HarnessStopCode } from "../../display-catalog/harness-stop.js";
 import type {

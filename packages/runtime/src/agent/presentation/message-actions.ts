@@ -7,9 +7,8 @@
  * flip of it must not rewrite every row of the transcript on the wire.
  */
 
-import type { StoreMessage } from "../store/agent-store-types.js";
-
-export type MessageActionKind = "regenerate" | "edit" | "fork" | "rewind";
+import type { StoreMessage } from "../../contracts/store-message.js";
+import type { MessageActionKind } from "../../contracts/store-message.js";
 
 export interface MessageActionScope {
   /** Code chats rewind a message; chat chats regenerate the latest answer. */
@@ -109,3 +108,5 @@ export function withMessageActions(
   decoratedRows.set(rows, { actions, result });
   return result;
 }
+
+export type { MessageActionKind };

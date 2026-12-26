@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
 import { toolDisplayCard } from "../../tools/builtin-tool-display.js";
 import { localizeWireMessages } from "../presentation/localize-wire.js";
-import type { StoreMessage } from "../store/agent-store-types.js";
+import type { StoreMessage } from "../../contracts/store-message.js";
 import type { StepDetail } from "../../contracts/presentation-types.js";
 import { deriveStepDetail } from "./display-detail.js";
 import {

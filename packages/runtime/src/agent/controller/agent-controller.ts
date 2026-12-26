@@ -3,7 +3,7 @@ import type { ToolDescriptor } from "../sub-agent.js";
 import type { WarmTurnSurface } from "../warm-side-call.js";
 import type { AgentStore, StoreMessage } from "../store/agent-store.js";
 import type { AgentControllerDeps } from "./agent-controller-deps.js";
-import type { SessionMessageOrigin } from "../store/agent-store-types.js";
+import type { SessionMessageOrigin } from "../../contracts/store-message.js";
 import { cancelAllPermissionAsks } from "../permission/permission-ask-queue.js";
 import { kvSlotLeaseFor } from "../kv-slot-session-guard.js";
 import { cancelAllUserInputAsks } from "../user-input-ask-queue.js";

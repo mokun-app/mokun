@@ -12,7 +12,7 @@
  * rewriting every reducer.
  */
 
-import type { StoreMessage } from "./store/agent-store-types.js";
+import type { StoreMessage } from "../contracts/store-message.js";
 
 /** No count ceiling — wire viewport + dual-channel slim own UI/payload size. */
 export function capMessages(messages: StoreMessage[]): StoreMessage[] {

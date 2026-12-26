@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgentState } from "../agent/store/agent-store-types.js";
+import type { AgentState } from "../contracts/agent-state.js";
 import type { LocalEngineStatus } from "../local-engine/local-library-types.js";
 import { generationOutcomeScalars } from "./state-snapshot-scalars.js";
 

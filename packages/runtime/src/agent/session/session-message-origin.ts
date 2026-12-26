@@ -3,7 +3,7 @@
  * runtime itself wrote (`renderSessionMessage` in `session-messages.ts`) — for
  * rows stored before the origin carried the displayed body.
  */
-import type { SessionMessageOrigin } from "../store/agent-store-types.js";
+import type { SessionMessageOrigin } from "../../contracts/store-message.js";
 import { SESSION_MESSAGE_ENVELOPE_HEAD } from "../provenance/session-sourced.js";
 
 const ENVELOPE_HEAD_PATTERN = new RegExp(

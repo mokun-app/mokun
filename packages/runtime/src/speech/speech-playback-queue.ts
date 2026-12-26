@@ -13,8 +13,7 @@ import { routeSpeech } from "./speech-routing.js";
 import type { SpeechStream } from "./speech-stream.js";
 import type { SpeechSynthesizer } from "./speech-types.js";
 import { floatToS16le } from "./speech-wire.js";
-
-export type SpeechOutputMode = "audio" | "text";
+import type { SpeechOutputMode } from "../contracts/talk-state.js";
 
 export interface PlaybackChunk {
   chunkId: string;
@@ -147,3 +146,5 @@ export function createSpeechPlaybackQueue(options: PlaybackQueueOptions): Speech
     }
   };
 }
+
+export type { SpeechOutputMode };

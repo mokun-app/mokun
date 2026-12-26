@@ -5,7 +5,7 @@
  * locale — nothing is composed per call, nothing reaches the transcript.
  */
 
-import type { AgentState } from "../../agent/store/agent-store-types.js";
+import type { AgentState } from "../../contracts/agent-state.js";
 import { talkPhrasesFor } from "../../display-catalog/talk-phrases.js";
 import { resolveDisplayLocale } from "../../utils/display-locale.js";
 import type { PresentationIcon, TurnStepSnapshot } from "../../contracts/presentation-types.js";
