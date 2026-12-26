@@ -5,16 +5,32 @@ import type { DatabaseSync, SQLInputValue, StatementSync } from "node:sqlite";
 
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
-import { openLedgerDb } from "./agent-run-ledger-store.js";
+import { capSeenFiles, openLedgerDb } from "./agent-run-ledger-store.js";
 
 export type Row = Record<string, unknown>;
 
+/** The class stays unexported, so only `LedgerDb.write` can hand one out. */
+class OpenWrite {
+  constructor(private readonly touch: () => void) {}
+
+  /** Marks the write as a change worth telling listeners about. */
+  changed(): void {
+    this.touch();
+  }
+}
+
+/** What only a write in progress may do; `LedgerDb.write` passes it to its function. */
+export type LedgerTx = OpenWrite;
+
 export class LedgerDb {
-  readonly db: DatabaseSync;
+  private readonly db: DatabaseSync;
   private readonly statements = new Map<string, StatementSync>();
   private readonly listeners = new Set<() => void>();
   private depth = 0;
   private touched = false;
+  private readonly tx: LedgerTx = new OpenWrite(() => {
+    this.touched = true;
+  });
 
   constructor(configDir: string) {
     this.db = openLedgerDb(configDir);
@@ -49,14 +65,14 @@ export class LedgerDb {
    * outermost commit, and only when something was written. A failed write
    * rolls back and is noted, never thrown into the caller's turn.
    */
-  write<T>(fn: () => T, fallback: T): T {
-    if (this.depth > 0) return fn();
+  write<T>(fn: (tx: LedgerTx) => T, fallback: T): T {
+    if (this.depth > 0) return fn(this.tx);
     this.depth++;
     let result = fallback;
     try {
       this.db.exec("BEGIN IMMEDIATE");
       try {
-        result = fn();
+        result = fn(this.tx);
         this.db.exec("COMMIT");
       } catch (error) {
         this.touched = false;
@@ -75,13 +91,13 @@ export class LedgerDb {
     return result;
   }
 
-  /** Marks the current write as a change worth telling listeners about. */
-  changed(): void {
-    this.touched = true;
+  /** Holds the files remembered for one folder trigger to their cap. */
+  capSeenFiles(triggerKey: string): void {
+    capSeenFiles(this.db, triggerKey);
   }
 
   /** Several writes as one transaction and one notification. */
   batch(fn: () => void): void {
-    this.write(fn, undefined);
+    this.write(() => fn(), undefined);
   }
 }

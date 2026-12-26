@@ -4,7 +4,7 @@
 import type { SQLInputValue } from "node:sqlite";
 
 import { isTerminalStatus } from "./run-policy.js";
-import type { LedgerDb, Row } from "./agent-run-ledger-db.js";
+import type { LedgerDb, LedgerTx, Row } from "./agent-run-ledger-db.js";
 import type { LedgerRun } from "./agent-run-ledger-doc.js";
 import {
   INSERT_RUN,
@@ -22,7 +22,7 @@ const MAX_RUNS_PER_AGENT = 200;
 const MAX_SKIPPED_PER_AGENT = 50;
 
 export class LedgerRuns {
-  constructor(private readonly database: Pick<LedgerDb, "sql" | "rows" | "write" | "changed">) {}
+  constructor(private readonly database: Pick<LedgerDb, "sql" | "rows" | "write">) {}
 
   /** The rows `where` (the clause after the SELECT) picks, as runs. */
   query(where: string, ...params: SQLInputValue[]): LedgerRun[] {
@@ -52,10 +52,10 @@ export class LedgerRuns {
   }
 
   start(run: LedgerRun): void {
-    this.database.write(() => {
+    this.database.write((tx) => {
       this.database.sql(INSERT_RUN).run(...runParams({ ...run, updatedAt: Date.now() }));
       this.trim(run.projectRoot, run.agent);
-      this.database.changed();
+      tx.changed();
     }, undefined);
   }
 
@@ -76,16 +76,16 @@ export class LedgerRuns {
 
   /** One patch for several runs in one write (retention archives dozens at once). */
   updateMany(sessionIds: readonly string[], patch: RunPatch): void {
-    this.database.write(() => this.patch(sessionIds, patch), undefined);
+    this.database.write((tx) => this.patch(tx, sessionIds, patch), undefined);
   }
 
-  /** Inside a write: the patch applied field by field to the runs that exist. */
-  patch(sessionIds: readonly string[], patch: RunPatch): void {
+  /** The patch applied field by field to the runs that exist, as part of the write `tx`. */
+  patch(tx: LedgerTx, sessionIds: readonly string[], patch: RunPatch): void {
     const clause = patchClause({ ...patch, updatedAt: Date.now() });
     if (!clause) return;
     const statement = this.database.sql(`UPDATE runs SET ${clause.set} WHERE session_id = ?`);
     for (const id of sessionIds) {
-      if (Number(statement.run(...clause.params, id).changes) > 0) this.database.changed();
+      if (Number(statement.run(...clause.params, id).changes) > 0) tx.changed();
     }
   }
 

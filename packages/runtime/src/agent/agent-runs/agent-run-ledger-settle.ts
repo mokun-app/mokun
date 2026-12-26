@@ -71,12 +71,12 @@ export function settleOrphans(
   probe: OrphanProbe,
   now: number
 ): string[] {
-  return database.write(() => {
+  return database.write((tx) => {
     const settled: string[] = [];
     for (const run of runs.active()) {
       const patch = orphanPatch(run, probe, now);
       if (!patch) continue;
-      runs.patch([run.sessionId], patch);
+      runs.patch(tx, [run.sessionId], patch);
       settled.push(run.sessionId);
     }
     return settled;

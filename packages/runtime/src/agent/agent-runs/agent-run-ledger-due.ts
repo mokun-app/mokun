@@ -63,7 +63,7 @@ const keyParams = (k: DueKey): SQLInputValue[] => [k.projectRoot, k.agent, k.tri
 
 /** The database, and the two bookkeeping steps a due occurrence is claimed and handed over with. */
 interface DueDeps {
-  database: Pick<LedgerDb, "sql" | "rows" | "write" | "changed">;
+  database: Pick<LedgerDb, "sql" | "rows" | "write">;
   claimSchedule: LedgerBookkeeping["claimSchedule"];
   markSeen: LedgerBookkeeping["markSeen"];
 }
@@ -109,7 +109,7 @@ export class LedgerDue {
     sig: FileSignature,
     now: number
   ): void {
-    this.deps.database.write(() => {
+    this.deps.database.write((tx) => {
       const result = this.deps.database
         .sql(
           `INSERT INTO due_occurrences (project_root, agent, trigger_key, target, kind, due_at,
@@ -132,7 +132,7 @@ export class LedgerDue {
           sig.mtimeMs,
           now
         );
-      if (Number(result.changes) > 0) this.deps.database.changed();
+      if (Number(result.changes) > 0) tx.changed();
     }, undefined);
   }
 
@@ -156,7 +156,7 @@ export class LedgerDue {
 
   /** An attempt did not start the occurrences: count it and say when the next one is. */
   failedDue(keys: readonly DueKey[], attempt: { nextAttemptAt: number; reason: string }): void {
-    this.deps.database.write(() => {
+    this.deps.database.write((tx) => {
       const statement = this.deps.database.sql(
         `UPDATE due_occurrences SET attempts = attempts + 1, next_attempt_at = ?, last_reason = ?
          WHERE ${KEY_WHERE}`
@@ -165,7 +165,7 @@ export class LedgerDue {
         if (
           Number(statement.run(attempt.nextAttemptAt, attempt.reason, ...keyParams(key)).changes)
         ) {
-          this.deps.database.changed();
+          tx.changed();
         }
       }
     }, undefined);
@@ -173,17 +173,17 @@ export class LedgerDue {
 
   /** Forgets occurrences (started, expired, dropped). */
   settleDue(keys: readonly DueKey[]): void {
-    this.deps.database.write(() => {
+    this.deps.database.write((tx) => {
       const statement = this.deps.database.sql(`DELETE FROM due_occurrences WHERE ${KEY_WHERE}`);
       for (const key of keys) {
-        if (Number(statement.run(...keyParams(key)).changes) > 0) this.deps.database.changed();
+        if (Number(statement.run(...keyParams(key)).changes) > 0) tx.changed();
       }
     }, undefined);
   }
 
   /** Forgets every due occurrence of an agent, optionally of one kind. */
   dropDueOf(projectRoot: string, agent: string, kind?: DueKind): void {
-    this.deps.database.write(() => {
+    this.deps.database.write((tx) => {
       const result = kind
         ? this.deps.database
             .sql("DELETE FROM due_occurrences WHERE project_root = ? AND agent = ? AND kind = ?")
@@ -191,7 +191,7 @@ export class LedgerDue {
         : this.deps.database
             .sql("DELETE FROM due_occurrences WHERE project_root = ? AND agent = ?")
             .run(projectRoot, agent);
-      if (Number(result.changes) > 0) this.deps.database.changed();
+      if (Number(result.changes) > 0) tx.changed();
     }, undefined);
   }
 
@@ -203,7 +203,7 @@ export class LedgerDue {
     key: Omit<DueKey, "target">,
     taken: ReadonlyArray<readonly [string, FileSignature]>
   ): void {
-    this.deps.database.write(() => {
+    this.deps.database.write((tx) => {
       this.deps.markSeen(key.triggerKey, taken);
       const statement = this.deps.database.sql(
         `DELETE FROM due_occurrences WHERE ${KEY_WHERE} AND size = ? AND mtime_ms = ?`
@@ -211,17 +211,17 @@ export class LedgerDue {
       for (const [file, sig] of taken) {
         statement.run(...keyParams({ ...key, target: file }), sig.size, sig.mtimeMs);
       }
-      this.deps.database.changed();
+      tx.changed();
     }, undefined);
   }
 
   /** A signal that plausibly fixes the cause arrived: every waiting occurrence may try now. */
   expediteDue(now: number): void {
-    this.deps.database.write(() => {
+    this.deps.database.write((tx) => {
       const result = this.deps.database
         .sql("UPDATE due_occurrences SET next_attempt_at = ? WHERE next_attempt_at > ?")
         .run(now, now);
-      if (Number(result.changes) > 0) this.deps.database.changed();
+      if (Number(result.changes) > 0) tx.changed();
     }, undefined);
   }
 

@@ -14,7 +14,7 @@ const MAX_WOULD_DO = 200;
 const MAX_USED_GRANTS = 64;
 
 export interface CallDeps {
-  database: Pick<LedgerDb, "sql" | "rows" | "write" | "changed">;
+  database: Pick<LedgerDb, "sql" | "rows" | "write">;
   runs: Pick<LedgerRuns, "get" | "patch">;
 }
 
@@ -29,7 +29,7 @@ export function noteGrantUsed(
   rule: string,
   at: number
 ): void {
-  database.write(() => {
+  database.write((tx) => {
     const run = runs.get(sessionId);
     if (!run) return;
     const identity = permissionRuleIdentity(rule);
@@ -47,9 +47,9 @@ export function noteGrantUsed(
       .run(run.projectRoot, run.agent, identity, at);
     if (!run.usedGrants?.some((used) => permissionRuleIdentity(used) === identity)) {
       const used = [...(run.usedGrants ?? []), rule].slice(0, MAX_USED_GRANTS);
-      runs.patch([sessionId], { usedGrants: used });
+      runs.patch(tx, [sessionId], { usedGrants: used });
     } else if (previous === undefined || at - previous > GRANT_USE_NOTIFY_MS) {
-      database.changed();
+      tx.changed();
     }
   }, undefined);
 }
@@ -60,7 +60,7 @@ export function noteDryCall(
   sessionId: string,
   note: DryRunNote
 ): void {
-  database.write(() => {
+  database.write((tx) => {
     const run = runs.get(sessionId);
     if (!run) return;
     const wouldDo = [...(run.wouldDo ?? [])];
@@ -81,6 +81,6 @@ export function noteDryCall(
         ? [...needed, rule]
         : needed;
     if (wouldDo.length === (run.wouldDo?.length ?? 0) && neededGrants === needed) return;
-    runs.patch([sessionId], { wouldDo, neededGrants });
+    runs.patch(tx, [sessionId], { wouldDo, neededGrants });
   }, undefined);
 }

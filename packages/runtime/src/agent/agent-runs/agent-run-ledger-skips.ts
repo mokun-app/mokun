@@ -30,7 +30,7 @@ export function recordSkipped(
   }
 ): void {
   const at = input.now ?? Date.now();
-  database.write(() => {
+  database.write((tx) => {
     const newest = runs.query(
       `WHERE project_root = ? AND agent = ? ORDER BY ${LAST_SEEN} DESC, rowid LIMIT 1`,
       input.projectRoot,
@@ -44,7 +44,7 @@ export function recordSkipped(
       newest.trigger === input.trigger &&
       newest.error === input.reason
     ) {
-      runs.patch([newest.sessionId], {
+      runs.patch(tx, [newest.sessionId], {
         skipCount: (newest.skipCount ?? 1) + 1,
         endedAt: Math.max(at, newest.endedAt ?? 0),
         ...(input.scheduledFor ? { scheduledFor: input.scheduledFor } : {})

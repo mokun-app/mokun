@@ -41,8 +41,8 @@ describe("LedgerDb.write", () => {
   it("notifies once after the outermost commit", async () => {
     const { database, heard } = await open();
     database.batch(() => {
-      database.write(() => database.changed(), undefined);
-      database.write(() => database.changed(), undefined);
+      database.write((tx) => tx.changed(), undefined);
+      database.write((tx) => tx.changed(), undefined);
       expect(heard).not.toHaveBeenCalled();
     });
     expect(heard).toHaveBeenCalledTimes(1);
