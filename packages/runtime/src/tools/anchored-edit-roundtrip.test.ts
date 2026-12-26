@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { applyAnchoredEditsToFile } from "./anchored-edit.js";
-import { AnchorStateManager } from "./anchor-state-manager.js";
+import { AnchorStateManager } from "../workspace/anchor-state-manager.js";
 import { decodeTextFile, detectLineEnding, encodeTextFile } from "../utils/text-file-codec.js";
 import { makeTempDir } from "@mokun/core/test-support";
 

@@ -72,7 +72,7 @@
     "wikipedia-mcp": "^1.0.3"
   },
   "scripts": {
-    "build": "tsc -b && cp src/tools/hash-anchors.dict dist/tools/ && rm -rf dist/app-help/mokun-help && cp -R src/app-help/mokun-help dist/app-help/",
+    "build": "tsc -b && cp src/workspace/hash-anchors.dict dist/workspace/ && rm -rf dist/app-help/mokun-help && cp -R src/app-help/mokun-help dist/app-help/",
     "typecheck": "tsc -b --pretty false"
   },
   "devDependencies": {

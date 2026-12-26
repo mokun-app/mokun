@@ -8,8 +8,8 @@ import {
   applyAnchoredEditsToFile,
   type AnchoredEdit
 } from "./anchored-edit.js";
-import { AnchorStateManager } from "./anchor-state-manager.js";
-import { hashLinesStateful } from "./anchor-state-manager.js";
+import { AnchorStateManager } from "../workspace/anchor-state-manager.js";
+import { hashLinesStateful } from "../workspace/anchor-state-manager.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 describe("resolveAnchorTarget (local-model tolerance)", () => {

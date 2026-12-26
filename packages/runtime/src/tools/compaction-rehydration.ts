@@ -1,6 +1,6 @@
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
 import { getWorkspaceReader } from "./definitions/workspace-tools.js";
-import { hashLinesStateful } from "./anchor-state-manager.js";
+import { hashLinesStateful } from "../workspace/anchor-state-manager.js";
 import { validateSandbox } from "../workspace/guards.js";
 import { countTokensMemo } from "../utils/tokenizer.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

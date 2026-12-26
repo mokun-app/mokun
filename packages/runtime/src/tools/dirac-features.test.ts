@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { writeFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { applyAnchoredEditsToFile } from "./anchored-edit.js";
-import { hashLinesStateful } from "./anchor-state-manager.js";
+import { hashLinesStateful } from "../workspace/anchor-state-manager.js";
 import { extractFileSkeleton } from "../symbols/file-skeleton.js";
 import { extractRelevantFilePaths, commitCompactionRehydration } from "./compaction-rehydration.js";
 import { prepareControlInjection } from "../utils/control-injection.js";

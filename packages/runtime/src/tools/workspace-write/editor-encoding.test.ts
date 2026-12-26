@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 
-import { AnchorStateManager } from "../anchor-state-manager.js";
+import { AnchorStateManager } from "../../workspace/anchor-state-manager.js";
 import { WorkspaceWriteTools } from "../workspace/workspace-write.js";
 import { applySymbolReplacements } from "../../symbols/symbol-edit.js";
 import { transformWorkspaceFile } from "./transform-file.js";

@@ -36,7 +36,7 @@ export class AnchorStateManager {
 
   private static getDictionary(): string[] {
     if (AnchorStateManager.dictionary.length === 0) {
-      const dictionaryPath = resolveRuntimeAssetPath("hash-anchors.dict");
+      const dictionaryPath = resolveRuntimeAssetPath("workspace/hash-anchors.dict");
       if (dictionaryPath) {
         AnchorStateManager.dictionary = readFileSync(dictionaryPath, "utf8")
           .split(/\r?\n/)

@@ -12,7 +12,7 @@ import {
   stoppedAtLimit
 } from "../workspace-read/windows.js";
 import { validateSandbox } from "../../workspace/guards.js";
-import { hashLinesStateful } from "../anchor-state-manager.js";
+import { hashLinesStateful } from "../../workspace/anchor-state-manager.js";
 import { withHashlineDisclosure } from "../../utils/line-hashing.js";
 import { clampReadWindow } from "./workspace-read-seek-policy.js";
 import { isMissingPathError, unknownErrorMessage } from "../../utils/unknown-error.js";

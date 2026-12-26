@@ -3,9 +3,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Resolve a file shipped next to compiled runtime modules (e.g. hash-anchors.dict).
- * Handles dev (`dist/tools/`), monorepo source, and macOS app bundle layouts
- * (`Resources/runtime/runtime-dist/tools/` with optional nested `Resources/`).
+ * Resolve a file shipped next to compiled runtime modules, named with its
+ * folder (e.g. `workspace/hash-anchors.dict`; a bare file name means `tools/`).
+ * Handles dev (`dist/<folder>/`), monorepo source, and macOS app bundle layouts
+ * (`Resources/runtime/runtime-dist/<folder>/` with optional nested `Resources/`).
  */
 export function resolveRuntimeAssetPath(relativePath: string): string | null {
   const moduleDir = dirname(fileURLToPath(import.meta.url));
@@ -55,7 +56,7 @@ export function resolveRuntimeAssetPath(relativePath: string): string | null {
     join(moduleDir, relativePath),
     join(moduleDir, fileName),
     join(moduleDir, "..", relativePath),
-    join(moduleDir, "..", "..", "src", "tools", fileName)
+    join(moduleDir, "..", "..", "src", subdir || "tools", fileName)
   );
 
   for (const candidate of candidates) {

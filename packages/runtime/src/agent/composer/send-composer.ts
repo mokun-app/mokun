@@ -15,7 +15,7 @@ import { ensureTodoObligationEpoch } from "../presentation/todo-obligation-scope
 import { buildAttachmentEvidenceDirective } from "../attachment-evidence-directive.js";
 import { prepareTurnAttachments, turnAttachmentFacts } from "./send-composer-attachments.js";
 import { buildSkillTurnDirectives } from "../../skills/skill-turn-directives.js";
-import { AnchorStateManager } from "../../tools/anchor-state-manager.js";
+import { AnchorStateManager } from "../../workspace/anchor-state-manager.js";
 import {
   formatProviderError,
   normalizeProviderError,

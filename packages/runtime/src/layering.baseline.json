@@ -2,7 +2,6 @@
   "value": [
     "agent/policy/pre-guard-policy.ts -> agent/orchestrator/create-on-existing-policy.ts",
     "agent/presentation/open-work-card.ts -> agent/done-arbitration.ts",
-    "symbols/symbol-bridge.ts -> tools/anchor-state-manager.ts",
     "tools/web/web-digest.ts -> agent/warm-side-call.ts"
   ],
   "type": [

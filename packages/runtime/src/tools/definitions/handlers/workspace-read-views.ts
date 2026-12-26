@@ -4,7 +4,7 @@ import {
   getFileSkeletonAst,
   getSymbolBlock
 } from "../../../symbols/index.js";
-import { hashLinesStateful } from "../../anchor-state-manager.js";
+import { hashLinesStateful } from "../../../workspace/anchor-state-manager.js";
 import { ANCHOR_DELIMITER, withHashlineDisclosure } from "../../../utils/line-hashing.js";
 import { validateSandbox } from "../../../workspace/guards.js";
 
