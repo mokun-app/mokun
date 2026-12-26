@@ -2,9 +2,7 @@
 import type { ProjectDesignSystem } from "../../../design/project-design-system.js";
 import path from "node:path";
 
-const MAX_LISTED_NAMES = 24;
-
-// @provenance cap
+const MAX_LISTED_NAMES = 24; // @provenance cap
 
 export const list = (names: readonly string[]): string =>
   names.length > MAX_LISTED_NAMES

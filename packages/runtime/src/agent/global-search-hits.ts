@@ -11,8 +11,7 @@ import { type GlobalSearchScope, recentChatsInScope } from "./global-search-scop
 import { globalMatchRanges, bestScore, WEIGHT } from "./global-search-match.js";
 import path from "node:path";
 
-// @provenance cap
-export const SNIPPET_CHARS = 140;
+export const SNIPPET_CHARS = 140; // @provenance cap
 
 /** The project index stores seconds (Swift model); everything else is ms. */
 function epochMs(value: number | undefined): number {

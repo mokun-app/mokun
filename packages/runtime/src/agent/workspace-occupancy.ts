@@ -62,18 +62,12 @@ async function hasProjectManifest(workspaceRoot: string): Promise<boolean> {
   return false;
 }
 
-const BOOTSTRAP_CODE_SAMPLE_LIMIT = 40;
-
-// @provenance cap
-const BOOTSTRAP_SPEC_SAMPLE_LIMIT = 40;
-
-// @provenance cap
+const BOOTSTRAP_CODE_SAMPLE_LIMIT = 40; // @provenance cap
+const BOOTSTRAP_SPEC_SAMPLE_LIMIT = 40; // @provenance cap
 /** Minimum sampled code files before occupancy is `existing`. */
 const MIN_CODE_FILES_FOR_EXISTING = 3;
 
-const MONOREPO_PACKAGE_SAMPLE_LIMIT = 4;
-
-// @provenance cap
+const MONOREPO_PACKAGE_SAMPLE_LIMIT = 4; // @provenance cap
 
 const DOC_ROOT_BASENAMES = new Set([
   "readme",

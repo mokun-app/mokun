@@ -372,6 +372,4 @@ export async function planHarnessAutoChecksFromEvidence(
   return applicable.filter((_, index) => !satisfied[index]);
 }
 
-// ── Done-gate proportionality (ChangeMagnitude → EvidenceRequirementTier) ──
-
 export type { EvidenceRequirementTier };
