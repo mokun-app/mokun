@@ -291,3 +291,101 @@ describe("session grant observer", () => {
     ).toBe("allow");
   });
 });
+
+describe("policy engine — rule scope", () => {
+  const decide = (engine: PermissionPolicyEngine, tool: string, access?: "read" | "write") =>
+    engine.evaluate({ tool, risk: "medium", path: "/a/x", ...(access ? { access } : {}) }).decision;
+
+  it("a rule for another tool or risk tier does not answer", () => {
+    const engine = new PermissionPolicyEngine([
+      { id: "tool", decision: "allow", tool: "workspace_read" },
+      { id: "risk", decision: "deny", risk: "low" }
+    ]);
+    expect(decide(engine, "workspace_create")).toBe("ask");
+    expect(decide(engine, "workspace_read")).toBe("allow");
+  });
+
+  it("a read remember answers reads and never writes", () => {
+    const engine = new PermissionPolicyEngine([
+      { id: "r", decision: "allow", pathPrefix: "/a", access: "read" }
+    ]);
+    expect(decide(engine, "workspace_read", "read")).toBe("allow");
+    expect(decide(engine, "workspace_create", "write")).toBe("ask");
+    expect(decide(engine, "workspace_create")).toBe("ask");
+  });
+
+  it("a weaker rule listed later does not override a deny, and only allows cover paths", () => {
+    const engine = new PermissionPolicyEngine([
+      { id: "deny", decision: "deny", pathPrefix: "/a" },
+      { id: "allow", decision: "allow", pathPrefix: "/a" }
+    ]);
+    const denied = engine.evaluate({ tool: "workspace_create", risk: "medium", path: "/a/x" });
+    expect(denied).toMatchObject({ decision: "deny", matchedRuleId: "deny" });
+    expect(denied.coversPaths).toBeUndefined();
+  });
+});
+
+describe("policy engine — what settings rules report", () => {
+  const settings = (raw: string, decision: "allow" | "ask" | "deny" = "deny") => {
+    const engine = new PermissionPolicyEngine([]);
+    engine.setSettingsRules("/ws", [parsePermissionRule(raw, decision, "user")!]);
+    return engine;
+  };
+  const call = (tool: string, facts: { command?: string; paths?: string[] }) => ({
+    tool,
+    risk: "medium" as const,
+    workspaceRoot: "/ws",
+    facts: { toolName: tool, ...facts }
+  });
+
+  it("a path allow rule covers the call's paths, a command allow rule does not", () => {
+    const path = settings("Read(docs/**)", "allow").evaluate(
+      call("workspace_read", { paths: ["docs/a.md"] })
+    );
+    expect(path).toMatchObject({ decision: "allow", coversPaths: true });
+    const command = settings("Bash(npm test)", "allow").evaluate(
+      call("shell_exec", { command: "npm test" })
+    );
+    expect(command.decision).toBe("allow");
+    expect(command.coversPaths).toBeUndefined();
+  });
+
+  it("asks and says why when a deny rule cannot be checked", () => {
+    expect(settings("Bash(rm:*)").evaluate(call("shell_exec", { command: "$CMD -rf x" }))).toEqual({
+      decision: "ask",
+      matchedRuleId: "user:Bash(rm:*)",
+      reason: "Command cannot be checked against user permission rule Bash(rm:*)",
+      fromSettingsRule: true
+    });
+    const reader = settings("Read(secrets/**)").evaluate(call("workspace_read", { paths: ["."] }));
+    expect(reader.decision).toBe("ask");
+    expect(reader.reason).toBe(
+      "Call scope cannot be checked against user permission rule Read(secrets/**)"
+    );
+  });
+
+  it("knows whether a deny or ask rule guards paths in this workspace", () => {
+    expect(settings("Read(secrets/**)").guardsPaths("/ws")).toBe(true);
+    expect(settings("Read(secrets/**)", "ask").guardsPaths("/ws")).toBe(true);
+    expect(settings("Read(secrets/**)").guardsPaths("/other")).toBe(false);
+    expect(settings("Read(docs/**)", "allow").guardsPaths("/ws")).toBe(false);
+    expect(settings("Bash(rm:*)").guardsPaths("/ws")).toBe(false);
+    const folder = (decision: "allow" | "deny") =>
+      new PermissionPolicyEngine([{ id: "f", decision, pathPrefix: "/a" }]).guardsPaths("/ws");
+    expect(folder("deny")).toBe(true);
+    expect(folder("allow")).toBe(false);
+  });
+
+  it("withholds listed files under a denied or asked path, per decision and workspace", () => {
+    const search = call("workspace_search", {});
+    const denied = settings("Read(secrets/**)").deniedListing(search);
+    expect(denied?.("secrets/a.txt")).toBe(true);
+    expect(denied?.("src/a.ts")).toBe(false);
+    const asked = settings("Read(secrets/**)", "ask");
+    expect(asked.deniedListing(search)).toBeUndefined();
+    expect(asked.deniedListing(search, "ask")?.("secrets/a.txt")).toBe(true);
+    const engine = settings("Read(secrets/**)");
+    expect(engine.deniedListing({ ...search, workspaceRoot: "/other" })).toBeUndefined();
+    expect(engine.deniedListing({ tool: "workspace_search", risk: "low" })).toBeUndefined();
+  });
+});
