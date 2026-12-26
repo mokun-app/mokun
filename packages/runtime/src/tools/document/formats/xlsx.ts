@@ -133,7 +133,6 @@ function ownFormulaValue(cell: { value: unknown; formula?: string }): unknown {
   return { formula: cell.formula, result: (value as { result?: unknown }).result };
 }
 
-/** Read one worksheet into an addressed sheet unit (or null when it is empty). */
 /** The non-empty rows of a sheet, read until the workbook's cell budget runs out. */
 function readSheetRows(
   worksheet: WorksheetLike,
@@ -236,6 +235,7 @@ function sheetTable(
   return { table, range };
 }
 
+/** Read one worksheet into an addressed sheet unit (or null when it is empty). */
 function readWorksheet(
   worksheet: WorksheetLike,
   sheetIndex: number,

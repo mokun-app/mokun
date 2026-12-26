@@ -30,7 +30,7 @@ export function sheetRows(sheetXml: string): Array<{ index: number; xml: string;
   });
 }
 
-export function findRow(sheetXml: string, row: number): CellHit | null {
+function findRow(sheetXml: string, row: number): CellHit | null {
   const m = sheetRows(sheetXml).find((candidate) => candidate.num === row);
   return m ? { start: m.index, end: m.index + m.xml.length, xml: m.xml } : null;
 }
@@ -72,7 +72,7 @@ function upsertIntoRow(rowXmlIn: string, ref: string, col: number, cell: string)
 }
 
 /** Insert `cell` into its row keeping column order (creating the row in order when needed). */
-export function upsertCell(sheetXml: string, row: number, col: number, cell: string): string {
+function upsertCell(sheetXml: string, row: number, col: number, cell: string): string {
   const ref = `${columnLetters(col)}${row}`;
   const rowHit = findRow(sheetXml, row);
   if (!rowHit) {

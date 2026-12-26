@@ -28,6 +28,8 @@ import {
   type AnalysisKernelConfig,
   type AnalysisProcessLimits
 } from "./run-analysis-kernel-spawn.js";
+import { watchProcessTreeMemory } from "../../sandbox/process-tree-memory.js";
+import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 /**
  * How long a kernel asked to exit gets before it is stopped: the harness ends at
@@ -43,9 +45,6 @@ const exiting = new Set<Promise<void>>();
 export async function analysisKernelsExited(): Promise<void> {
   await Promise.all([...exiting]);
 }
-
-import { watchProcessTreeMemory } from "../../sandbox/process-tree-memory.js";
-import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
 export interface AnalysisKernelRequest {
   code: string;
