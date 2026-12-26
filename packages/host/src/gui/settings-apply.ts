@@ -231,106 +231,143 @@ function assertWholeSettings(next: AppSettings | undefined): void {
   }
 }
 
-export function createSettingsUpdater(ctx: GuiRuntimeContext): SettingsUpdater {
-  const applySettingsUpdate = async (
-    nextSettings: AppSettings,
-    options: ApplyOptions = {}
-  ): Promise<void> => {
-    assertWholeSettings(nextSettings);
-    // The chat the pick was made in: focus may move while the awaits below run.
-    const store = options.chatStore ?? ctx.store;
-    const previous = ctx.settings;
-    const previousDefaultModel = ctx.settings.defaultModel;
-    const merged: AppSettings = {
-      ...nextSettings,
-      allowedCommands: resolveAllowedCommandsForSettingsUpdate(
-        ctx.settings.allowedCommands,
-        nextSettings.allowedCommands,
-        options.replaceAllowedCommands === true
-      )
-    };
-    // Personalization: omitted fields keep their value; a sent value is validated here.
-    Object.assign(merged, normalizePersonalization(merged, personalizationOf(previous)));
-    keepRouteOwnedSettings(merged, nextSettings, previous);
-    Object.assign(merged, withProviderListInvariants(ctx, merged, previous));
-
-    // restoreSettingsToNode always round-trips; skip disk/gateway churn when
-    // Keychain + preferences are already in sync with this process.
-    if (options.replaceAllowedCommands !== true && settingsAreEquivalent(previous, merged)) {
-      return;
-    }
-
-    ctx.settings = merged;
-    // Only the app's switches that changed: a client's older copy of the others must not undo another runtime's.
-    const switchChanges = GLOBAL_PROJECT_DEFAULT_KEYS.filter(
-      (key) => !isDeepStrictEqual(previous[key], merged[key])
-    );
-    if (switchChanges.length > 0) {
-      updateGlobalProjectDefaults(
-        ctx.configDir,
-        pickGlobalProjectDefaults(
-          Object.fromEntries(switchChanges.map((key) => [key, merged[key]]))
-        )
-      );
-    }
-    saveGlobalProviderSettings(ctx.configDir, ctx.settings);
-    saveGlobalAllowedCommands(ctx.configDir, ctx.settings.allowedCommands);
-    ctx.persistProjectSettingsOrThrow(ctx.settings);
-    refreshDesignDefaultFollowers(ctx, previous, merged);
-    applyAgentsPauseChange(ctx, previous.agentsPaused === true, merged.agentsPaused === true);
-    ctx.syncNpmIgnoreScriptsEnv(ctx.settings);
-    declareEnabledModelOverrides(ctx.settings);
-    await syncKnowledgeIndex(ctx);
-    if (ctx.settings.defaultModel && ctx.settings.defaultModel !== previousDefaultModel) {
-      await ctx.selectionStore.setDefaultModel(ctx.settings.defaultModel);
-    }
-    // A provider/model change made from THIS client (composer pick or the
-    // Settings provider card) retargets the chat it was made in; other chats
-    // keep their own pick, and new chats start from the new default.
-    if (
-      ctx.settings.defaultModel &&
-      (ctx.settings.defaultModel !== previousDefaultModel ||
-        previous.provider !== ctx.settings.provider)
-    ) {
-      const pick = defaultMainModelPick(ctx.settings);
-      store.setState((prev) => ({
-        ...prev,
-        activeModel: pick.model,
-        activeProvider: pick.provider
-      }));
-    }
-    // A thinking level picked in this client answers for the chat it was picked in,
-    // replacing the level an agent run gave it.
-    if (previous.chatThinkingMode !== ctx.settings.chatThinkingMode) {
-      store.setState((prev) => withSessionThinkingState(prev, undefined));
-    }
-    ctx.applySemanticMemorySetting();
-    ctx.applyMemoryFeatureSetting();
-    // A code workspace's read-only memory links reach its injector live.
-    if (
-      !ctx.isChatMode &&
-      JSON.stringify(previous.memoryLinks ?? []) !== JSON.stringify(ctx.settings.memoryLinks ?? [])
-    ) {
-      await ctx.projects.refresh(ctx.workspaceRoot);
-    }
-    // Hot-swap the gateway only when provider identity/credentials change.
-    const connectionChanged = providerConnectionChanged(previous, ctx.settings);
-    if (connectionChanged) {
-      swapGateway(ctx);
-    }
-    ctx.gateway.updateConfig({
-      requestTimeoutMs: ctx.settings.requestTimeoutMs,
-      maxRetries: ctx.settings.maxRetries
-    });
-    ctx.webSearchInstance = new WebSearch(ctx.webSearchOptionsFromSettings());
-    // Window settings / credentials may have changed without a pick change.
-    for (const scope of ctx.sessionHost.liveScopes()) {
-      await refreshContextWindowMeter(ctx, scope.store, { force: connectionChanged });
-    }
-    ctx.docsyncController.toggleEnabled(ctx.settings.docSyncEnabled);
-    // The app's switches moved: every project that still follows them re-applies.
-    applySwitchEffects(ctx, undefined, switchChanges);
+/** The whole object a write leads to: allowlist, personalization, route-owned keys and provider lists settled. */
+function mergeSettingsWrite(
+  ctx: GuiRuntimeContext,
+  previous: AppSettings,
+  nextSettings: AppSettings,
+  options: ApplyOptions
+): AppSettings {
+  const merged: AppSettings = {
+    ...nextSettings,
+    allowedCommands: resolveAllowedCommandsForSettingsUpdate(
+      previous.allowedCommands,
+      nextSettings.allowedCommands,
+      options.replaceAllowedCommands === true
+    )
   };
+  // Personalization: omitted fields keep their value; a sent value is validated here.
+  Object.assign(merged, normalizePersonalization(merged, personalizationOf(previous)));
+  keepRouteOwnedSettings(merged, nextSettings, previous);
+  Object.assign(merged, withProviderListInvariants(ctx, merged, previous));
+  return merged;
+}
+
+/** Stores what changed; returns the app switches this write moved. */
+function persistSettingsWrite(
+  ctx: GuiRuntimeContext,
+  previous: AppSettings,
+  merged: AppSettings
+): Array<(typeof GLOBAL_PROJECT_DEFAULT_KEYS)[number]> {
+  // Only the app's switches that changed: a client's older copy of the others must not undo another runtime's.
+  const switchChanges = GLOBAL_PROJECT_DEFAULT_KEYS.filter(
+    (key) => !isDeepStrictEqual(previous[key], merged[key])
+  );
+  if (switchChanges.length > 0) {
+    updateGlobalProjectDefaults(
+      ctx.configDir,
+      pickGlobalProjectDefaults(Object.fromEntries(switchChanges.map((key) => [key, merged[key]])))
+    );
+  }
+  saveGlobalProviderSettings(ctx.configDir, ctx.settings);
+  saveGlobalAllowedCommands(ctx.configDir, ctx.settings.allowedCommands);
+  ctx.persistProjectSettingsOrThrow(ctx.settings);
+  return switchChanges;
+}
+
+/** Carries a model or thinking pick made in this write into the chat it was made in. */
+function retargetChatPick(
+  ctx: GuiRuntimeContext,
+  store: GuiRuntimeContext["store"],
+  previous: AppSettings
+): void {
+  // A provider/model change made from THIS client (composer pick or the
+  // Settings provider card) retargets the chat it was made in; other chats
+  // keep their own pick, and new chats start from the new default.
+  if (
+    ctx.settings.defaultModel &&
+    (ctx.settings.defaultModel !== previous.defaultModel ||
+      previous.provider !== ctx.settings.provider)
+  ) {
+    const pick = defaultMainModelPick(ctx.settings);
+    store.setState((prev) => ({
+      ...prev,
+      activeModel: pick.model,
+      activeProvider: pick.provider
+    }));
+  }
+  // A thinking level picked in this client answers for the chat it was picked in,
+  // replacing the level an agent run gave it.
+  if (previous.chatThinkingMode !== ctx.settings.chatThinkingMode) {
+    store.setState((prev) => withSessionThinkingState(prev, undefined));
+  }
+}
+
+/** Hands the changed settings to the gateway, web search and the live context meters. */
+async function reconnectProviders(ctx: GuiRuntimeContext, previous: AppSettings): Promise<void> {
+  // Hot-swap the gateway only when provider identity/credentials change.
+  const connectionChanged = providerConnectionChanged(previous, ctx.settings);
+  if (connectionChanged) {
+    swapGateway(ctx);
+  }
+  ctx.gateway.updateConfig({
+    requestTimeoutMs: ctx.settings.requestTimeoutMs,
+    maxRetries: ctx.settings.maxRetries
+  });
+  ctx.webSearchInstance = new WebSearch(ctx.webSearchOptionsFromSettings());
+  // Window settings / credentials may have changed without a pick change.
+  for (const scope of ctx.sessionHost.liveScopes()) {
+    await refreshContextWindowMeter(ctx, scope.store, { force: connectionChanged });
+  }
+}
+
+/** One settings write, applied: stored, then every subsystem it moves brought up to date. */
+async function applyWholeSettings(
+  ctx: GuiRuntimeContext,
+  nextSettings: AppSettings,
+  options: ApplyOptions = {}
+): Promise<void> {
+  assertWholeSettings(nextSettings);
+  // The chat the pick was made in: focus may move while the awaits below run.
+  const store = options.chatStore ?? ctx.store;
+  const previous = ctx.settings;
+  const merged = mergeSettingsWrite(ctx, previous, nextSettings, options);
+
+  // restoreSettingsToNode always round-trips; skip disk/gateway churn when
+  // Keychain + preferences are already in sync with this process.
+  if (options.replaceAllowedCommands !== true && settingsAreEquivalent(previous, merged)) {
+    return;
+  }
+
+  ctx.settings = merged;
+  const switchChanges = persistSettingsWrite(ctx, previous, merged);
+  refreshDesignDefaultFollowers(ctx, previous, merged);
+  applyAgentsPauseChange(ctx, previous.agentsPaused === true, merged.agentsPaused === true);
+  ctx.syncNpmIgnoreScriptsEnv(ctx.settings);
+  declareEnabledModelOverrides(ctx.settings);
+  await syncKnowledgeIndex(ctx);
+  if (ctx.settings.defaultModel && ctx.settings.defaultModel !== previous.defaultModel) {
+    await ctx.selectionStore.setDefaultModel(ctx.settings.defaultModel);
+  }
+  retargetChatPick(ctx, store, previous);
+  ctx.applySemanticMemorySetting();
+  ctx.applyMemoryFeatureSetting();
+  // A code workspace's read-only memory links reach its injector live.
+  if (
+    !ctx.isChatMode &&
+    JSON.stringify(previous.memoryLinks ?? []) !== JSON.stringify(ctx.settings.memoryLinks ?? [])
+  ) {
+    await ctx.projects.refresh(ctx.workspaceRoot);
+  }
+  await reconnectProviders(ctx, previous);
+  ctx.docsyncController.toggleEnabled(ctx.settings.docSyncEnabled);
+  // The app's switches moved: every project that still follows them re-applies.
+  applySwitchEffects(ctx, undefined, switchChanges);
+}
+
+export function createSettingsUpdater(ctx: GuiRuntimeContext): SettingsUpdater {
+  const applySettingsUpdate: SettingsUpdater["applySettingsUpdate"] = (nextSettings, options) =>
+    applyWholeSettings(ctx, nextSettings, options);
 
   const applyProjectSettingsUpdate: SettingsUpdater["applyProjectSettingsUpdate"] = (
     root,
