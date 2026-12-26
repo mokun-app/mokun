@@ -41,6 +41,7 @@ import { type McpToolHint } from "../../tools/mcp-tool-policy.js";
 import { mcpNameSegment, parseMcpRawToolName } from "../../tools/mcp-tool-names.js";
 import { isRegistrableHost } from "../../utils/public-suffix.js";
 import { truncate } from "../../utils/text-utils.js";
+import { reportSimulatedResult } from "../../utils/tool-call-context.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { formatToolLabel } from "../presentation/formatters/tool-labels.js";
 import { dryRunMcpCall, type DryRunMcpAsk } from "./dry-run-mcp.js";
@@ -298,6 +299,7 @@ export function createDryRunMiddleware(
     const { note, access } = describeDryRunCall(call, session);
     if (access === undefined) return dryRunMcpCall(session, call, note, next);
     session.onCall(note);
-    return access === "read" ? next(call) : simulatedToolResult(note.tool, access);
+    if (access === "read") return next(call);
+    return reportSimulatedResult(simulatedToolResult(note.tool, access));
   };
 }

@@ -65,6 +65,7 @@ export interface SubAgentRunProgress {
   completedNaturally: boolean;
   /** Set by the guard that ended the loop. */
   stoppedBy?: SubAgentStop;
+  stopMarker?: string;
 }
 
 /** A spent cut-call budget, named as the run's abort marker names what was cut. */
@@ -130,7 +131,7 @@ function admitTurnCalls(
   return { toolCalls, notice: cutCall.notice };
 }
 
-/** Records the assistant turn, runs its calls and appends their results (then any cut-call notice). */
+/** Runs the turn's calls, then records the assistant turn with their results (then any cut-call notice). */
 async function runToolBatchTurn(
   session: SubAgentSession,
   setup: SubAgentRunSetup,
@@ -145,15 +146,18 @@ async function runToolBatchTurn(
   const { messages } = session;
   const { toolCalls, reasoningContent } = turn;
   const assistantContinuation = turn.acc.takeContinuation();
-  messages.push({
-    role: "assistant",
-    tool_calls: toolCalls,
-    ...(reasoningContent ? { reasoning_content: reasoningContent } : {}),
-    ...(assistantContinuation ? { continuation: assistantContinuation } : {})
-  });
-
   const toolResults = await executeToolBatch(session, setup.airlockProfile, toolCalls, onEvent);
-  messages.push(...toolResults);
+  // Appended together: a batch that throws leaves no call without its result
+  // in a conversation a later message resumes.
+  messages.push(
+    {
+      role: "assistant",
+      tool_calls: toolCalls,
+      ...(reasoningContent ? { reasoning_content: reasoningContent } : {}),
+      ...(assistantContinuation ? { continuation: assistantContinuation } : {})
+    },
+    ...toolResults
+  );
   if (turn.notice) messages.push(turn.notice);
   return toolResults;
 }

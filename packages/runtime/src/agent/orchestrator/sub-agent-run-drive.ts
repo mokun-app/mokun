@@ -22,7 +22,7 @@ import {
   type SubAgentMergeTarget
 } from "../sub-agent/sub-agent-worktree-merge.js";
 import { appendParentMessage, type SubAgentSession } from "../sub-agent/sub-agent-executor.js";
-import type { SubAgentRunResult, SubAgentStop } from "../sub-agent/types.js";
+import type { SubAgentRunResult, SubAgentStop, SubAgentStoppedPass } from "../sub-agent/types.js";
 import { trackStopHook } from "./phases/finalize-turn-stop-hook.js";
 import { RunRecovery, spendRecovery } from "../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
@@ -60,17 +60,32 @@ export interface SubAgentRunOutcome {
   written: Set<string>;
 }
 
+/** `run`, whose every result also states the earlier passes that stopped short. */
+function carryStoppedPasses(
+  run: () => Promise<SubAgentRunResult>
+): () => Promise<SubAgentRunResult> {
+  const stoppedPasses: SubAgentStoppedPass[] = [];
+  let previous: SubAgentRunResult | undefined;
+  let stoppedBy: SubAgentStop | undefined;
+  return async () => {
+    if (previous?.stoppedBy) {
+      const { output, stopMarker } = previous;
+      stoppedPasses.push({ output, ...(stopMarker ? { marker: stopMarker } : {}) });
+    }
+    const pass = await run();
+    previous = pass;
+    stoppedBy = pass.stoppedBy ?? stoppedBy;
+    if (!stoppedBy) return pass;
+    return { ...pass, stoppedBy, ...(stoppedPasses.length > 0 ? { stoppedPasses } : {}) };
+  };
+}
+
 async function driveInPlace(drive: SubAgentRunDrive): Promise<SubAgentRunOutcome> {
   const { session, abortSignal, hookRunner } = drive;
   const written = new Set<string>();
   // A later pass answers a queued message or a hook's reason, not the whole
   // task: one that finishes does not undo that an earlier pass stopped short.
-  let stoppedBy: SubAgentStop | undefined;
-  const again = async (): Promise<SubAgentRunResult> => {
-    const pass = await runAsSubAgentWorker(drive.worker, drive.run);
-    stoppedBy = pass.stoppedBy ?? stoppedBy;
-    return stoppedBy ? { ...pass, stoppedBy } : pass;
-  };
+  const again = carryStoppedPasses(() => runAsSubAgentWorker(drive.worker, drive.run));
   let result = await again();
   const answerInbox = async (): Promise<void> => {
     while (session.inbox.length > 0 && !abortSignal.aborted) {

@@ -11,6 +11,7 @@
 
 import { formatPermissionRejection } from "../../permissions/permission-resolution.js";
 import type { McpToolHint } from "../../tools/mcp-tool-policy.js";
+import { reportSimulatedResult } from "../../utils/tool-call-context.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type { ToolRunner } from "../tool-middleware.js";
 import type { DryRunNote, DryRunSession } from "./dry-run.js";
@@ -95,7 +96,7 @@ export async function dryRunMcpCall(
   if (answer === "cancelled") return formatPermissionRejection("cancelled");
   if (answer === "skip") {
     session.onCall({ ...note, simulated: true, declined: true });
-    return skippedResult(note.tool);
+    return reportSimulatedResult(skippedResult(note.tool));
   }
   memoryOf(session).approvedCalls.add(call.id);
   session.onCall({ ...note, simulated: false });

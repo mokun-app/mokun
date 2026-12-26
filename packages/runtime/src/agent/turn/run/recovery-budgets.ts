@@ -9,7 +9,7 @@
  * `withLimit`, `gateBudget` or `qaBudget`.
  */
 
-import { SUB_AGENT_RECOVERY_BUDGETS } from "./recovery-budgets-sub-agent.js";
+import { subAgentRecoveryBudgets } from "./recovery-budgets-sub-agent.js";
 
 /**
  * What a sub-agent turn did: made tool calls, ran a batch in which a call
@@ -50,6 +50,9 @@ const QA_GATE_BRANCH_COUNT = 3;
 const TRUNCATED_WRITE_LIMIT = 2;
 /** Refused provider requests of one turn before the run stops. @provenance cap */
 const PROVIDER_REJECTION_LIMIT = 2;
+
+/** @provenance cap */
+const MALFORMED_TOOL_JSON = { budgetKey: "malformed_tool_json", limit: 4 } as const;
 
 const DECLARED = {
   /*
@@ -153,9 +156,9 @@ const DECLARED = {
   /**
    * The model's tool call did not survive, whether Mokun's repair or the
    * provider's own parser found it: one budget, so alternating between the two
-   * cannot loop. @provenance cap
+   * cannot loop.
    */
-  malformedToolJson: { budgetKey: "malformed_tool_json", limit: 4 },
+  malformedToolJson: MALFORMED_TOOL_JSON,
   /**
    * Cut calls and cut writes, per path or tool, under one submit ceiling (the
    * per-path key is fresh per path).
@@ -274,7 +277,7 @@ const DECLARED = {
   /** Rollbacks of one regressed subject. @provenance cap */
   rollback: { keyPrefix: "rollback", limit: 3 },
 
-  ...SUB_AGENT_RECOVERY_BUDGETS
+  ...subAgentRecoveryBudgets(MALFORMED_TOOL_JSON.limit)
 } as const satisfies Record<string, BudgetDeclaration>;
 
 type Declared = (typeof DECLARED)[keyof typeof DECLARED];

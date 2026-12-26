@@ -20,6 +20,31 @@ export function subAgentOutcome(
   return result.stoppedBy === "error" && !result.completedNaturally ? "failed" : "partial";
 }
 
+const OUTCOME_HEADERS: Record<SubAgentResultOutcome, string> = {
+  completed: "[sub-agent completed]",
+  partial: "[sub-agent returned partial or interrupted result - verify before relying on it]",
+  failed: "[sub-agent failed]"
+};
+
+/** The header of a text that states no report header of its own. */
+export function outcomeHeader(outcome: SubAgentResultOutcome): string {
+  return OUTCOME_HEADERS[outcome];
+}
+
+/**
+ * `text` of several reports as one. The parent history keeps the first header
+ * line only, so a first report that reads better than the worst gets the worst
+ * one's header in front.
+ */
+export function headedByWorst(
+  text: string,
+  first: SubAgentResultOutcome | undefined,
+  worst: SubAgentResultOutcome
+): string {
+  if (worst === "completed" || first === worst) return text;
+  return `${outcomeHeader(worst)}\n\n${text}`;
+}
+
 /** The outcome of several reports handed over as one. */
 export function worstOutcome(
   outcomes: ReadonlyArray<SubAgentResultOutcome | undefined>

@@ -4,6 +4,7 @@ import type {
 } from "../../provider/openai-compatible-gateway.js";
 import { resolveSamplingParams } from "../../models/sampling-policy.js";
 import { isModelOutputRejection } from "../../provider/provider-error-classes.js";
+import type { ProviderStreamError } from "../../provider/openai-error-mapping.js";
 import { rewriteInboundToolCalls } from "../../skills/skill-tool-vocabulary-rewrite.js";
 import { StreamAccumulator } from "../dialect/stream-accumulator.js";
 import { dedupeToolCallsBySignature } from "../dialect/tool-call-signature.js";
@@ -72,6 +73,12 @@ function reportStreamingCalls(
   }
 }
 
+/** The provider's code for a refusal, else the error's class: never its message, which quotes the output. */
+function rejectionClass(error: unknown): string {
+  const { providerCode, providerType } = error as Partial<ProviderStreamError>;
+  return providerCode ?? providerType ?? (error as Error).name;
+}
+
 /**
  * Streams one provider turn. A refused model output is nudged into `messages`
  * and answered with "retry" while the run's malformed-call budget lasts, then
@@ -128,7 +135,12 @@ export async function streamSubAgentTurn(
     // part of a call that streamed, and re-ask on a small budget.
     if (config.abortSignal?.aborted || !isModelOutputRejection(error)) throw error;
     const budget = RECOVERY_BUDGETS.subAgentMalformedCall;
-    if (!spendRecovery(recovery, budget, REJECTED_OUTPUT).allowed) return "exhausted";
+    const decision = spendRecovery(recovery, budget, {
+      ...REJECTED_OUTPUT,
+      cause: `${REJECTED_OUTPUT.cause} (${rejectionClass(error)})`
+    });
+    config.recordRecovery?.(decision);
+    if (!decision.allowed) return "exhausted";
     messages.push(
       buildRejectedModelOutputNudge(calledToolNames(acc.toolCalls), setup.servingClass)
     );

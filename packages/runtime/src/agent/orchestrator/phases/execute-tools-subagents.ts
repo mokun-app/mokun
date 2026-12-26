@@ -90,6 +90,7 @@ function buildSubAgentRunObserver(
       });
     },
     trace: (row) => host.traceRecorder?.record({ type: "subagent", submitId, ...row }),
+    recordRecovery: (event) => host.traceRecorder?.record({ type: "recovery", submitId, event }),
     // A guard block inside the run is a guard-layer intervention like the
     // parent's — without this row it was invisible in every guard metric.
     recordGuardBlock: ({ guardId, ...row }) =>

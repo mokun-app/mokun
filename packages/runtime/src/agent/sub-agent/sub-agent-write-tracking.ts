@@ -67,11 +67,15 @@ export function collectSuccessfulWrites(
   return successfulWrites;
 }
 
-/** Tool results that are a program's own report (see `reportProgramResult`); a fact beside the message, never on the wire. */
-const programResultMessages = new WeakSet<ProviderMessage>();
+/** Results that count as a call that ran; a fact beside the message, never on the wire. */
+const ranMessages = new WeakSet<ProviderMessage>();
 
-export function markProgramResult(message: ProviderMessage): ProviderMessage {
-  programResultMessages.add(message);
+/**
+ * States that the call counts as run whatever its text reads: a program's own
+ * report (`reportProgramResult`) or a previewed call (`reportSimulatedResult`).
+ */
+export function markRanCall(message: ProviderMessage): ProviderMessage {
+  ranMessages.add(message);
   return message;
 }
 
@@ -93,12 +97,10 @@ export function allToolCallsRefused(toolResults: ProviderMessage[]): boolean {
   return toolResults.length > 0 && toolResults.every((r) => refusedMessages.has(r));
 }
 
-/** A result that reads as a failure; a program's own report never does. */
+/** A result that reads as a failure; one marked as run never does. */
 function isFailedResult(result: ProviderMessage): boolean {
   return (
-    typeof result.content === "string" &&
-    !programResultMessages.has(result) &&
-    isToolError(result.content)
+    typeof result.content === "string" && !ranMessages.has(result) && isToolError(result.content)
   );
 }
 

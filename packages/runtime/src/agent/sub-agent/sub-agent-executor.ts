@@ -16,6 +16,7 @@ import type {
   SubAgentConfig,
   SubAgentRunResult,
   SubAgentState,
+  SubAgentStop,
   SubAgentEventHandler,
   ToolDescriptor
 } from "./types.js";
@@ -263,13 +264,16 @@ function finishSubAgentRun(
   const { completedNaturally } = progress;
   // Parent abort after a natural final answer is not incompleteness — the child
   // already finished (Anvil class: parent mid-stream retry while spawn returns).
-  let stoppedBy = progress.stoppedBy;
+  let { stoppedBy, stopMarker } = progress;
+  const stop = (reason: SubAgentStop, marker: string): void => {
+    progress.output += `\n${marker}`;
+    stoppedBy ??= reason;
+    stopMarker ??= marker;
+  };
   if (config.abortSignal?.aborted && !completedNaturally) {
-    progress.output += "\n[sub-agent cancelled]";
-    stoppedBy ??= "cancelled";
+    stop("cancelled", "[sub-agent cancelled]");
   } else if (!completedNaturally && progress.turnCount >= setup.maxTurns) {
-    progress.output += `\n[Reached maximum turn limit (${setup.maxTurns}) — task may be incomplete]`;
-    stoppedBy ??= "turnLimit";
+    stop("turnLimit", `[Reached maximum turn limit (${setup.maxTurns}) — task may be incomplete]`);
   }
 
   const trimmedOutput = progress.output.trim();
@@ -285,6 +289,7 @@ function finishSubAgentRun(
     finalMessage: progress.finalMessage,
     completedNaturally,
     ...(stoppedBy ? { stoppedBy } : {}),
+    ...(stopMarker ? { stopMarker } : {}),
     filesWritten
   };
 }
@@ -300,12 +305,14 @@ function failedSubAgentRun(
   // run is interrupted, not failed, and the session stays resumable.
   if (config.abortSignal?.aborted) {
     state.status = "completed";
-    const cancelledOutput = `${progress.output.trim()}\n[sub-agent cancelled]`.trim();
+    const stopMarker = "[sub-agent cancelled]";
+    const cancelledOutput = `${progress.output.trim()}\n${stopMarker}`.trim();
     return {
       output: cancelledOutput,
       finalMessage: "",
       completedNaturally: false,
       stoppedBy: progress.stoppedBy ?? "cancelled",
+      stopMarker,
       filesWritten
     };
   }

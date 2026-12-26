@@ -7,7 +7,7 @@ import type {
 import {
   allToolResultsFailed,
   collectSuccessfulWrites,
-  markProgramResult
+  markRanCall
 } from "./sub-agent-write-tracking.js";
 
 function call(id: string, name: string, args: Record<string, unknown>): ProviderToolCall {
@@ -67,7 +67,7 @@ describe("sub-agent write tracking — failure is read from the result envelope"
   });
 
   it("does not count a program that ran and exited non-zero as a failed call", () => {
-    const ran = markProgramResult({
+    const ran = markRanCall({
       role: "tool",
       tool_call_id: "p",
       content: "Error: command exited with code 1\nFAIL check.js"

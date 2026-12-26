@@ -100,6 +100,8 @@ export interface HandlerRefusalProbe {
   programResult?: boolean;
   /** The program's own verdict on itself was failure (a non-zero exit that is not a normal answer). */
   programFailed?: boolean;
+  /** A preview answered in the tool's place, as if the call had succeeded. */
+  simulated?: boolean;
   /** The files a collection call resolved on the write plane, for the browser-rendered follow-up. */
   collectTargets?: CollectTargets;
   /** The workspace files a multi-file read or a static page check really opened; absent = the tool did not say. */
@@ -147,6 +149,16 @@ export function reportProgramResult(text: string, failed = false): string {
     probe.programResult = true;
     if (failed) probe.programFailed = true;
   }
+  return text;
+}
+
+/**
+ * Return `text` as the answer of a call that is previewed instead of run: it
+ * counts as a success, unlike any other answer given in the tool's place.
+ */
+export function reportSimulatedResult(text: string): string {
+  const probe = refusalScope.getStore();
+  if (probe) probe.simulated = true;
   return text;
 }
 

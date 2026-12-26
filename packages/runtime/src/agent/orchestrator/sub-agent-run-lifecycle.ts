@@ -18,7 +18,7 @@ import {
   type SubAgentCallContext,
   type SubAgentCallResult
 } from "./sub-agent-run-report.js";
-import { worstOutcome } from "./sub-agent-partial.js";
+import { headedByWorst, worstOutcome } from "./sub-agent-partial.js";
 
 export interface SubAgentEntry {
   readonly session: SubAgentSession;
@@ -88,6 +88,17 @@ export function announceRun(
   });
 }
 
+/** An unseen earlier report handed over together with the new one. */
+function withCarried(carried: SubAgentCallResult, own: SubAgentCallResult): SubAgentCallResult {
+  const outcome = worstOutcome([carried.outcome, own.outcome]);
+  return {
+    output: headedByWorst(`${carried.output}\n\n---\n\n${own.output}`, carried.outcome, outcome),
+    isReport: true,
+    outcome,
+    filesWritten: [...new Set([...carried.filesWritten, ...own.filesWritten])]
+  };
+}
+
 /** The run ended: book its report on the entry, then tell listeners. */
 export function settleRun(
   host: RunEvents,
@@ -104,19 +115,13 @@ export function settleRun(
     entry.pick,
     entry.queuedBehind
   );
-  const callResult: SubAgentCallResult = carried
-    ? {
-        output: `${carried.output}\n\n---\n\n${formatted.text}`,
-        isReport: true,
-        outcome: worstOutcome([carried.outcome, formatted.outcome]),
-        filesWritten: [...new Set([...carried.filesWritten, ...written])]
-      }
-    : {
-        output: formatted.text,
-        isReport: true,
-        outcome: formatted.outcome,
-        filesWritten: [...written]
-      };
+  const own: SubAgentCallResult = {
+    output: formatted.text,
+    isReport: true,
+    outcome: formatted.outcome,
+    filesWritten: [...written]
+  };
+  const callResult = carried ? withCarried(carried, own) : own;
   // Settle the entry before any listener runs: a throwing listener must
   // never leave it "running" and hold every later final answer.
   entry.lastResult = callResult;
@@ -201,4 +206,10 @@ export function refreshRunConfig(
   if (context.parentBrief) config.parentBrief = context.parentBrief;
   if (observer?.onToolResults) config.onToolResults = observer.onToolResults;
   if (observer?.recordGuardBlock) config.recordGuardBlock = observer.recordGuardBlock;
+  const recordRecovery = observer?.recordRecovery;
+  if (recordRecovery) {
+    const { id } = session.state;
+    config.recordRecovery = (event) =>
+      recordRecovery({ ...event, subject: `${event.subject} (${id})` });
+  }
 }

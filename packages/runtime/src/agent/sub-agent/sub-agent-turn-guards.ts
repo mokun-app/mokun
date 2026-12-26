@@ -42,7 +42,9 @@ export function abortRun(
   budget: SubAgentAbortBudget,
   after: string
 ): "break" {
-  progress.output += `\n[sub-agent aborted after ${after}]`;
+  const marker = `[sub-agent aborted after ${after}]`;
+  progress.output += `\n${marker}`;
+  progress.stopMarker = marker;
   progress.stoppedBy = budget;
   return "break";
 }

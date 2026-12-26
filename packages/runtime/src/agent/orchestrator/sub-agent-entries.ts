@@ -9,7 +9,7 @@ import {
   type SubAgentCallResult
 } from "./sub-agent-run-report.js";
 import type { SubAgentEntry } from "./sub-agent-run-lifecycle.js";
-import { worstOutcome } from "./sub-agent-partial.js";
+import { headedByWorst, worstOutcome } from "./sub-agent-partial.js";
 
 export type SubAgentEntries = Map<string, SubAgentEntry>;
 
@@ -72,10 +72,11 @@ export async function waitForFirstReports(targets: SubAgentEntry[]): Promise<Sub
   const reports = results.filter((r) => r.isReport);
   const parts = [...results.map((r) => r.output), ...(pending ? [pending] : [])];
   if (reports.length === 0) return plain(parts.join("\n"));
+  const outcome = worstOutcome(reports.map((r) => r.outcome));
   return {
-    output: parts.join("\n\n---\n\n"),
+    output: headedByWorst(parts.join("\n\n---\n\n"), results[0]?.outcome, outcome),
     isReport: true,
-    outcome: worstOutcome(reports.map((r) => r.outcome)),
+    outcome,
     filesWritten: reports.flatMap((r) => r.filesWritten)
   };
 }

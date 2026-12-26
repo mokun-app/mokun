@@ -36,7 +36,7 @@ import {
   type HandlerRefusalProbe
 } from "../../utils/tool-call-context.js";
 import { exploreCallReadOnly } from "./tool-utils.js";
-import { markProgramResult, markRefusedCall } from "./sub-agent-write-tracking.js";
+import { markRanCall, markRefusedCall } from "./sub-agent-write-tracking.js";
 import { isToolError } from "../turn/tool-call/tool-result-report.js";
 import { toolMessage } from "./sub-agent-executor-helpers.js";
 import { answerFromEmbeddedContext } from "./sub-agent-context-files.js";
@@ -337,7 +337,7 @@ async function runThroughAirlock(
   let handlerRan = false;
   const runner = composeMiddlewares(config.toolMiddlewares ?? [], async (call) => {
     handlerRan = true;
-    return runWithHandlerRefusalProbe(probe, () => execute(call.function.arguments));
+    return execute(call.function.arguments);
   });
 
   try {
@@ -347,14 +347,18 @@ async function runThroughAirlock(
       config.parentBrief?.provenance?.ledger,
       config.cwd
     );
-    const output = extractUiDiff(
-      await runWithNestedToolCalls(nested, () => runner(executedCall))
-    ).clean;
+    // Around the whole chain: a middleware that answers in the tool's place says what kind of answer.
+    const answered = await runWithHandlerRefusalProbe(probe, () =>
+      runWithNestedToolCalls(nested, () => runner(executedCall))
+    );
+    const output = extractUiDiff(answered).clean;
     const truncated = renderSubAgentResult(toolCall, output, prepared, finalizeOptions, config);
     const message = { role: "tool" as const, tool_call_id: toolCall.id, content: truncated };
-    // As in the main loop (`harnessRefusal`): a middleware or the handler said no.
+    // As in the main loop (`harnessRefusal`): a permission or hook middleware, or
+    // the handler, said no. A previewed call was not refused.
+    if (!handlerRan && probe.simulated) return markRanCall(message);
     if (!handlerRan || probe.refused) return markRefusedCall(message);
-    return probe.programResult ? markProgramResult(message) : message;
+    return probe.programResult ? markRanCall(message) : message;
   } catch (error) {
     return {
       role: "tool" as const,

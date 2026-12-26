@@ -6,7 +6,12 @@
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";
 import type { SubAgentSession } from "../sub-agent/sub-agent-executor.js";
 import type { SubAgentModelPick } from "../sub-agent/sub-agent-model-pick.js";
-import type { SubAgentParentBrief, SubAgentRunResult } from "../sub-agent/types.js";
+import type {
+  SubAgentParentBrief,
+  SubAgentRunResult,
+  SubAgentStoppedPass
+} from "../sub-agent/types.js";
+import { REPORT_BODY_CHARS } from "./sub-agent-results.js";
 import { subAgentOutcome, type SubAgentResultOutcome } from "./sub-agent-partial.js";
 
 /** Parent-side facts a spawn or resume runs under (built per parent turn). */
@@ -52,6 +57,26 @@ export function plain(output: string): SubAgentCallResult {
   return { output, isReport: false, filesWritten: [] };
 }
 
+function capReport(text: string, cap: number): string {
+  if (latinEquivalentLength(text) <= cap) return text;
+  const cutIndex = latinEquivalentCutIndex(text, cap);
+  return `${text.slice(0, cutIndex)}\n…[${Math.ceil((text.length - cutIndex) / 1024)} KB truncated]`;
+}
+
+/**
+ * The work of the passes a later one replaced, each ending on what stopped it.
+ * Together they take at most half of what parent history keeps of a report, so
+ * the latest pass is still there.
+ */
+function stoppedPassReports(passes: readonly SubAgentStoppedPass[] = []): string[] {
+  const share = Math.floor(REPORT_BODY_CHARS / 2 / Math.max(1, passes.length));
+  return passes.map(({ output, marker }) => {
+    if (!marker) return capReport(output, share);
+    const work = output.split(marker).join("").trim();
+    return [capReport(work, share), marker].filter(Boolean).join("\n");
+  });
+}
+
 /** The report the main agent reads; its header states the outcome. */
 export function formatRunReport(
   session: SubAgentSession,
@@ -60,8 +85,11 @@ export function formatRunReport(
   queuedBehind?: number
 ): { text: string; outcome: SubAgentResultOutcome } {
   const { id, name, type } = session.state;
-  const body =
+  const latest =
     result.completedNaturally && result.finalMessage ? result.finalMessage : result.output;
+  const body = [...stoppedPassReports(result.stoppedPasses), latest]
+    .filter(Boolean)
+    .join("\n\n---\n\n");
   const outcome = subAgentOutcome(result);
   const header =
     outcome === "failed"
@@ -69,14 +97,7 @@ export function formatRunReport(
       : outcome === "partial"
         ? `[sub-agent ${name} returned partial or interrupted result - verify before relying on it; subagent_task action="message" with agent_id "${id}" continues it with its context]`
         : `[sub-agent ${name} completed]`;
-  const cutIndex =
-    latinEquivalentLength(body) > SUBAGENT_REPORT_CAP
-      ? latinEquivalentCutIndex(body, SUBAGENT_REPORT_CAP)
-      : body.length;
-  const capped =
-    cutIndex < body.length
-      ? `${body.slice(0, cutIndex)}\n…[${Math.ceil((body.length - cutIndex) / 1024)} KB truncated]`
-      : body;
+  const capped = capReport(body, SUBAGENT_REPORT_CAP);
   const written =
     result.filesWritten.length > 0 ? `\nFiles written: ${result.filesWritten.join(", ")}` : "";
   return {

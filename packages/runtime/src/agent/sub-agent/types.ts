@@ -34,6 +34,7 @@ import type { ToolMiddleware } from "../tool-middleware.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import type { SubAgentType } from "../../contracts/task-shape.js";
 import type { SubAgentProgress } from "../../contracts/sub-agent-progress.js";
+import type { RecoveryEvent } from "../turn/run/recovery-event.js";
 import type { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
 
 /** Parent harness snapshot — sub-agents inherit classification; no re-sniff. */
@@ -170,6 +171,8 @@ export interface SubAgentConfig {
     results: ReadonlyArray<{ name: string; content: string }>,
     agentId: string
   ) => void;
+  /** Set from the run observer: a recovery the parent records, such as a refused output. */
+  recordRecovery?: (event: RecoveryEvent) => void;
   /** Set from the run observer: parent-side tracing of guard blocks. */
   recordGuardBlock?: (row: SubAgentGuardBlockRow) => void;
 }
@@ -197,6 +200,11 @@ export type SubAgentAbortBudget = Extract<
 /** Why a run ended short of its own final answer. */
 export type SubAgentStop = SubAgentAbortBudget | "turnLimit" | "cancelled" | "error";
 
+export interface SubAgentStoppedPass {
+  output: string;
+  marker?: string;
+}
+
 /** What one run of a sub-agent session (spawn or resume) produced. */
 export interface SubAgentRunResult {
   /** The run's accumulated assistant text plus harness markers (abort, turn limit). */
@@ -209,6 +217,10 @@ export interface SubAgentRunResult {
    * classifies from. The markers in `output` are for the model to read.
    */
   stoppedBy?: SubAgentStop;
+  /** The marker line this pass appended to `output` when it stopped short. */
+  stopMarker?: string;
+  /** Passes of the drive that stopped short and that a later pass answered after. */
+  stoppedPasses?: readonly SubAgentStoppedPass[];
   /** Workspace paths this run wrote (observed writes, not claims). */
   filesWritten: string[];
 }
@@ -250,6 +262,8 @@ export interface SubAgentRunObserver {
   ) => void;
   /** Trace rows: run start, every model turn, run finish. */
   trace?: (row: SubAgentTraceRow) => void;
+  /** A recovery attempt inside the run — traced as the main loop traces its own. */
+  recordRecovery?: (event: RecoveryEvent) => void;
   /** A per-call guard blocked inside the run — traced as a guard-layer row. */
   recordGuardBlock?: (row: SubAgentGuardBlockRow) => void;
 }
