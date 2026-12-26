@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { elementBoardRect, type Rect } from "./whiteboard-geometry.js";
-import { layoutMindTree, mindChildLinks, mindNodeSize, mindRoot } from "./whiteboard-mindmap.js";
+import { mindChildLinks, mindNodeSize, mindRoot } from "./whiteboard-mindmap.js";
 import { splitMindMapInput } from "./whiteboard-mindmap-input.js";
 import { parseMindMapInput } from "./whiteboard-mindmap-read.js";
 import { mergeWhiteboardSpec } from "./whiteboard-edit.js";
@@ -395,18 +395,6 @@ describe("tree shapes the model writes for a mind map", () => {
 });
 
 describe("mind layout", () => {
-  it("fills the right side first and reads the left bottom → top (clockwise)", () => {
-    const leaf = (id: string) => ({ id, width: 100, height: 40, children: [] });
-    const placements = layoutMindTree(
-      { id: "r", width: 200, height: 60, children: ["a", "b", "c", "d"].map(leaf) },
-      { x: 0, y: 0 }
-    );
-    expect(["a", "b"].map((id) => placements.get(id)!.side)).toEqual(["right", "right"]);
-    expect(["c", "d"].map((id) => placements.get(id)!.side)).toEqual(["left", "left"]);
-    expect(placements.get("a")!.y).toBeLessThan(placements.get("b")!.y);
-    expect(placements.get("d")!.y).toBeLessThan(placements.get("c")!.y);
-  });
-
   it("sizes nodes to their text, wrapping past the level's max width", () => {
     expect(mindNodeSize("Hi", 2).width).toBe(96);
     const long = mindNodeSize("A much longer branch label here", 1);

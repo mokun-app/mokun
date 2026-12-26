@@ -12,7 +12,6 @@ import type { WhiteboardEditSession } from "./whiteboard-edit.js";
 import { elementBounds, type Point } from "./whiteboard-geometry.js";
 import {
   layoutMindMap,
-  layoutMindTree,
   MIND_BRANCH_COLORS,
   MIND_ROOT_INK,
   mindBranchColor,
@@ -26,9 +25,9 @@ import {
   mindParent,
   mindRoot,
   nextBranchColor,
-  nextBranchSide,
-  type MindLayoutNode
+  nextBranchSide
 } from "./whiteboard-mindmap.js";
+import { layoutMindTree, type MindLayoutNode } from "./whiteboard-mindmap-tree-layout.js";
 import {
   childEntries,
   isMindMapInput,

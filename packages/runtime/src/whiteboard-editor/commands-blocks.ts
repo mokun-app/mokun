@@ -21,9 +21,9 @@ import {
   mindParent,
   mindRoot,
   nextBranchColor,
-  nextBranchSide,
-  type MindSide
+  nextBranchSide
 } from "../whiteboard/whiteboard-mindmap.js";
+import { type MindSide } from "../whiteboard/whiteboard-mindmap-tree-layout.js";
 import type {
   WhiteboardConnector,
   WhiteboardElement,
