@@ -61,7 +61,7 @@ The orchestrator monitors every turn for failure patterns:
 | Native channel loses arguments (a declared key arrives mangled or absent behind a later-declared one) | Climbs one rung per response, learned per serving identity: tools go without `strict`, then the in-band dialect (`adoptTextToolTransportOnArgumentOrderEvidence`)                                                                                   |
 | Loop/failure recovery triggered                                                                       | The loop-recovery analyst runs on the live model as an append-turn (no separate model)                                                                                                                                                              |
 
-Detector thresholds live in `orchestrator/loop-guards.ts`; every retry spends a budget declared in `agent/turn/run/recovery-budgets.ts`.
+Detector thresholds live in `orchestrator/loop-guards.ts`; every retry of the main loop spends a budget declared in `agent/turn/run/recovery-budgets.ts`, with serving-class limits resolved by `agent/policy/harness-strictness.ts` and transport limits by `provider/hosted-transport-policy.ts`. A sub-agent run counts in its own turn counters.
 
 ### Small-model scaffolding
 

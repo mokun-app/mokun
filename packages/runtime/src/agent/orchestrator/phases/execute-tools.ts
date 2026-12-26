@@ -47,7 +47,6 @@ import { HARNESS_STOP_GUARD_REJECTIONS } from "../../../display-catalog/harness-
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { verificationOptOut } from "./completion-verification.js";
-import {} from "../tool-call/tool-call-post-effects-context.js";
 import { SUB_AGENT_TOOL_NAMES } from "../sub-agent-spawn-turn.js";
 import { outsideContentCheckOf } from "../../provenance/outside-content-check.js";
 import {
