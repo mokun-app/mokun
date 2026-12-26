@@ -17,6 +17,7 @@ import type { ProviderToolCall } from "../../../provider/openai-compatible-gatew
 import { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
 import { hostStub } from "../host-stub-test-support.js";
+import { testBudget } from "../recovery/recovery-budget-test-support.js";
 
 function call(id: string, name: string): ProviderToolCall {
   return { id, type: "function", function: { name, arguments: "{}" } };
@@ -102,14 +103,12 @@ describe("runPostToolBatchEffects", () => {
     (f.host as unknown as { recordRecovery: unknown }).recordRecovery = recordRecovery;
     await runPostToolBatchEffects(f.host, f.tctx, [call("t1", "shell_exec")], [], [], [], "");
     const ctx = vi.mocked(applyRegularToolPostEffects).mock.calls.at(-1)![0];
-    const ceiling = { budgetKey: "loop_global:failures_absolute" as const, limit: 16 };
+    const ceiling = { budgetKey: "loop_global:failures_absolute", limit: 16 };
     ctx.requestLoopRecovery({
       subject: "s",
       cause: "c",
       remedy: "r",
-      budgetKey: "loop_global:failures_total",
-      limit: 8,
-      ceiling
+      ...testBudget("loop_global:failures_total", 8, ceiling)
     });
     expect(recordRecovery).toHaveBeenCalledWith(expect.anything(), 8, ceiling);
   });

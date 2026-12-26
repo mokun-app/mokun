@@ -1,17 +1,22 @@
 /**
  * Every recovery budget of the loop: its key, its limit, its ceiling and
- * whether a tool batch gives it back. A spend site names an entry here and
- * writes no key and no limit of its own.
+ * whether a tool batch gives it back.
  *
- * An entry with `budgetKey` is one budget per submit; one with `keyPrefix` is
- * one budget per subject or turn (`forSubject`). An entry without `limit` takes
- * it from the serving class or the host configuration (`withLimit`).
+ * Only this module makes a `RecoveryBudget`, so a spend site does not assemble a
+ * key and a limit by hand. A fixed entry with `budgetKey` is one already.
+ * A `keyPrefix` entry is one budget per subject (`forSubject`, per turn where
+ * `per` says so). An entry with `limitFrom` takes its limit from there:
+ * `withLimit`, `gateBudget` or `qaBudget`.
  */
 
 interface BudgetDeclaration {
   budgetKey?: string;
   keyPrefix?: string;
   limit?: number;
+  /** A keyed entry counted per turn number; otherwise per name. */
+  per?: "turn";
+  /** Who resolves the limit of a run; `limit` is then the default. */
+  limitFrom?: "servingClass" | "transportPolicy" | "host" | "gate" | "qaBranch";
   /** A second budget charged with the same attempt that nothing refunds. */
   ceiling?: { budgetKey: string; limit?: number };
   /** A successful tool batch resets it (in declaration order). */
@@ -36,7 +41,7 @@ const TRUNCATED_WRITE_LIMIT = 2;
 /** Refused provider requests of one turn before the run stops. @provenance cap */
 const PROVIDER_REJECTION_LIMIT = 2;
 
-export const RECOVERY_BUDGETS = {
+const DECLARED = {
   /*
    * Given back by a tool batch: the windows of the recoveries that only count
    * turns in a row. Their ceilings stay charged.
@@ -45,6 +50,7 @@ export const RECOVERY_BUDGETS = {
   /** Window and ceiling: `resolveReasoningOnlyRetryLimits` (serving class). */
   reasoningOnly: {
     budgetKey: "reasoning_only",
+    limitFrom: "servingClass",
     ceiling: { budgetKey: "reasoning_only:ceiling" },
     refundedByToolBatch: true
   },
@@ -59,17 +65,22 @@ export const RECOVERY_BUDGETS = {
    */
   streamRepetition: {
     budgetKey: "stream_repetition",
+    limitFrom: "host",
     limit: 3,
     ceiling: { budgetKey: "stream_repetition:ceiling", limit: 6 },
     refundedByToolBatch: true
   },
   /** Limit: `transportRecoveryLimit` (provider policy and error). */
-  transportStream: { budgetKey: "transport_stream", refundedByToolBatch: true },
+  transportStream: {
+    budgetKey: "transport_stream",
+    limitFrom: "transportPolicy",
+    refundedByToolBatch: true
+  },
 
   /* Loop guards. */
 
   /** Submit-scoped loop recoveries (`host.maxLoopRecoveries`). @provenance cap */
-  loopGlobal: { budgetKey: "loop_global", limit: 3 },
+  loopGlobal: { budgetKey: "loop_global", limit: 3, limitFrom: "host" },
   /**
    * Warn-threshold repeats of one identical call; the abort threshold
    * (`loop_global`) still bounds the class. @provenance cap
@@ -102,6 +113,7 @@ export const RECOVERY_BUDGETS = {
    */
   failingBatches: {
     budgetKey: "loop_global:failures_total",
+    limitFrom: "servingClass",
     ceiling: { budgetKey: "loop_global:failures_absolute" }
   },
   /** Wholesale-refused batches (pre-guard and execution). @provenance cap */
@@ -112,7 +124,7 @@ export const RECOVERY_BUDGETS = {
    */
   mcpDown: { keyPrefix: "mcp_infrastructure_down", limit: 2 },
   /** The revert steer. Limit: `write_churn` of `resolveHarnessBudgetLimit`. */
-  writeChurn: { budgetKey: "write_churn" },
+  writeChurn: { budgetKey: "write_churn", limitFrom: "servingClass" },
   /** Steers per explored subject set, under a submit ceiling. @provenance cap */
   exploreExhaustedSteer: {
     keyPrefix: "explore_exhausted_steer",
@@ -162,12 +174,17 @@ export const RECOVERY_BUDGETS = {
   /* Provider requests. */
 
   /** Shrink-and-retry of a request refused for its size. */
-  providerPayload: { keyPrefix: "provider_payload", limit: PROVIDER_REJECTION_LIMIT },
+  providerPayload: { keyPrefix: "provider_payload", per: "turn", limit: PROVIDER_REJECTION_LIMIT },
   /** Retry under the output cap the provider named. */
-  providerOutputCap: { keyPrefix: "provider_output_cap", limit: PROVIDER_REJECTION_LIMIT },
+  providerOutputCap: {
+    keyPrefix: "provider_output_cap",
+    per: "turn",
+    limit: PROVIDER_REJECTION_LIMIT
+  },
   /** Content-inspection refusals: the same ladder as payload pressure, another remedy. */
   providerContentInspection: {
     keyPrefix: "provider_content_inspection",
+    per: "turn",
     limit: PROVIDER_REJECTION_LIMIT
   },
   /** @provenance cap */
@@ -181,11 +198,11 @@ export const RECOVERY_BUDGETS = {
    * Compaction attempts per turn: one retry past a failed summary call, one
    * more for a shrunk keep window. @provenance design
    */
-  compaction: { keyPrefix: "compaction", limit: 3 },
+  compaction: { keyPrefix: "compaction", per: "turn", limit: 3 },
   /** @provenance cap */
-  compactionPreflight: { keyPrefix: "compaction:preflight", limit: 2 },
+  compactionPreflight: { keyPrefix: "compaction:preflight", per: "turn", limit: 2 },
   /** @provenance cap */
-  compactionHardCut: { keyPrefix: "compaction:hard-cut", limit: 1 },
+  compactionHardCut: { keyPrefix: "compaction:hard-cut", per: "turn", limit: 1 },
 
   /* Text-only answers and completion. */
 
@@ -205,7 +222,12 @@ export const RECOVERY_BUDGETS = {
    * `singleSteerLimit` is for a gate that says its piece once.
    * @provenance cap
    */
-  finalTurnGate: { keyPrefix: "final_turn_gate", limit: 3, singleSteerLimit: 1 },
+  finalTurnGate: {
+    keyPrefix: "final_turn_gate",
+    limit: 3,
+    limitFrom: "gate",
+    singleSteerLimit: 1
+  },
   /** Refusals of the project's Stop hook before they end the run. @provenance cap */
   stopHook: { budgetKey: "stop_hook", limit: 3 },
   /** @provenance cap */
@@ -233,6 +255,7 @@ export const RECOVERY_BUDGETS = {
    */
   qaGate: {
     keyPrefix: "qa_global",
+    limitFrom: "qaBranch",
     limit: QA_STALLED_LIMIT,
     openWorkStalledLimit: 1,
     absoluteLimit: 5,
@@ -242,62 +265,107 @@ export const RECOVERY_BUDGETS = {
   rollback: { keyPrefix: "rollback", limit: 3 }
 } as const satisfies Record<string, BudgetDeclaration>;
 
-type Declared = (typeof RECOVERY_BUDGETS)[keyof typeof RECOVERY_BUDGETS];
+type Declared = (typeof DECLARED)[keyof typeof DECLARED];
 type KeyOf<T> = T extends { budgetKey: infer K extends string } ? K : never;
-type KeyPrefixOf<T> = T extends { keyPrefix: infer P extends string } ? P : never;
 type CeilingKeyOf<T> = T extends { ceiling: { budgetKey: infer K extends string } } ? K : never;
+type PrefixedKeyOf<T> = T extends { keyPrefix: infer P extends string }
+  ? T extends { per: "turn" }
+    ? `${P}:${number}`
+    : `${P}:${string}`
+  : never;
 
-export type RecoveryBudgetKey =
-  KeyOf<Declared> | CeilingKeyOf<Declared> | `${KeyPrefixOf<Declared>}:${string}`;
+export type RecoveryBudgetKey = KeyOf<Declared> | CeilingKeyOf<Declared> | PrefixedKeyOf<Declared>;
+
+declare const spendable: unique symbol;
 
 /** A budget ready to spend. */
 export interface RecoveryBudget {
   budgetKey: RecoveryBudgetKey;
   limit: number;
   ceiling?: { budgetKey: RecoveryBudgetKey; limit: number };
+  readonly [spendable]: true;
 }
 
-/** The budget of one subject or turn of a keyed entry. */
-export function forSubject(
-  budget: {
-    keyPrefix: KeyPrefixOf<Declared>;
-    limit: number;
-    ceiling?: NonNullable<RecoveryBudget["ceiling"]>;
-  },
-  subject: string | number
-): RecoveryBudget {
-  return {
-    budgetKey: `${budget.keyPrefix}:${subject}`,
-    limit: budget.limit,
-    ...(budget.ceiling ? { ceiling: budget.ceiling } : {})
-  };
-}
+type Spendable<T> = T extends { limitFrom: string }
+  ? T
+  : T extends { budgetKey: string; limit: number }
+    ? T & RecoveryBudget
+    : T;
 
-/** `budget` at the limits the run resolved from its serving class or host configuration. */
-export function withLimit(
-  budget: {
-    budgetKey: RecoveryBudgetKey;
-    ceiling?: { budgetKey: RecoveryBudgetKey; limit?: number };
-  },
+export const RECOVERY_BUDGETS = DECLARED as {
+  readonly [Name in keyof typeof DECLARED]: Spendable<(typeof DECLARED)[Name]>;
+};
+
+function mint(
+  budgetKey: RecoveryBudgetKey,
   limit: number,
-  ceilingLimit?: number
+  ceiling?: RecoveryBudget["ceiling"]
 ): RecoveryBudget {
-  const { ceiling } = budget;
-  if (!ceiling) return { budgetKey: budget.budgetKey, limit };
-  const resolvedCeiling = ceilingLimit ?? ceiling.limit;
-  if (resolvedCeiling === undefined) {
-    throw new Error(`Recovery ceiling without a limit: ${ceiling.budgetKey}`);
+  return { budgetKey, limit, ...(ceiling ? { ceiling } : {}) } as RecoveryBudget;
+}
+
+/** The budget of one subject or turn of a keyed entry with a fixed limit. */
+export function forSubject<
+  const T extends {
+    keyPrefix: string;
+    limit: number;
+    per?: "turn";
+    limitFrom?: never;
+    ceiling?: NonNullable<RecoveryBudget["ceiling"]>;
   }
-  return {
-    budgetKey: budget.budgetKey,
+>(budget: T, subject: T extends { per: "turn" } ? number : string): RecoveryBudget {
+  return mint(`${budget.keyPrefix}:${subject}` as RecoveryBudgetKey, budget.limit, budget.ceiling);
+}
+
+/** A final-turn gate's budget; `limit` is what the gate declares for itself. */
+export function gateBudget(
+  gateId: string,
+  limit: number = DECLARED.finalTurnGate.limit
+): RecoveryBudget {
+  return mint(`${DECLARED.finalTurnGate.keyPrefix}:${gateId}`, limit);
+}
+
+/** A done-gate branch's budget of stalled attempts. */
+export function qaBudget(
+  subject: string,
+  stalledLimit: number = DECLARED.qaGate.limit
+): RecoveryBudget {
+  return mint(`${DECLARED.qaGate.keyPrefix}:${subject}`, stalledLimit);
+}
+
+/** Entries whose limit the site resolves from its serving class, provider policy or host. */
+type ResolvedAtSite = Extract<
+  Declared,
+  { budgetKey: string; limitFrom: "servingClass" | "transportPolicy" | "host" }
+>;
+
+/** A ceiling declared without a limit takes the resolved one; no other entry takes a second number. */
+type CeilingArgument<T> = T extends { ceiling: infer C }
+  ? C extends { limit: number }
+    ? []
+    : [ceilingLimit: number]
+  : [];
+
+/** `budget` at the limits this run resolved. */
+export function withLimit<T extends ResolvedAtSite>(
+  budget: T,
+  limit: number,
+  ...[ceilingLimit]: CeilingArgument<T>
+): RecoveryBudget {
+  const { ceiling } = budget as { ceiling?: { budgetKey: RecoveryBudgetKey; limit?: number } };
+  return mint(
+    budget.budgetKey,
     limit,
-    ceiling: { budgetKey: ceiling.budgetKey, limit: resolvedCeiling }
-  };
+    ceiling && {
+      budgetKey: ceiling.budgetKey,
+      limit: (ceilingLimit as number | undefined) ?? ceiling.limit!
+    }
+  );
 }
 
 /** The budgets a successful tool batch gives back, in declaration order. */
 export function toolBatchRefundKeys(): RecoveryBudgetKey[] {
-  return Object.values(RECOVERY_BUDGETS).flatMap((budget) =>
+  return Object.values(DECLARED).flatMap((budget) =>
     "refundedByToolBatch" in budget ? [budget.budgetKey] : []
   );
 }

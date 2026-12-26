@@ -7,6 +7,7 @@ import { DialectLatchState } from "./host-dialect-state.js";
 import { SubmitCounterState } from "./host-submit-counters-state.js";
 import type { SubmitResetHost } from "./reset-submit-scoped-state.js";
 import { hostStub } from "./host-stub-test-support.js";
+import { testAttempt } from "./recovery/recovery-budget-test-support.js";
 
 describe("resetSubmitScopedState (L1 / M4)", () => {
   it("clears permission ids and transport latches for a fresh submit", () => {
@@ -100,15 +101,15 @@ describe("shared submit lifecycle reset", () => {
       modelForRole: async (role) => ({ role, modelId: "test", source: "default" })
     });
     host.beginSpineSubmit();
-    const input = {
-      kind: "loop_recovery" as const,
+    const input = testAttempt({
+      kind: "loop_recovery",
       subject: "x",
       causeCode: "x",
-      budgetKey: "loop_global" as const,
+      budgetKey: "loop_global",
       cause: "x",
       remedy: "x",
-      scope: "submit" as const
-    };
+      scope: "submit"
+    });
     host.recordRecovery(input, 1);
     expect(host.recordRecovery(input, 1).allowed).toBe(false);
     host.submitCounters.noteLoopRecovery(3);

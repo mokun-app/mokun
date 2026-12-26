@@ -72,21 +72,17 @@ export type PostToolTurnAction =
  * this only bounds a model that keeps choosing forbidden calls.
  */
 /**
- * One loop recovery. The budget fields come from a declared budget
- * (`RECOVERY_BUDGETS`); without them it charges the shared `loop_global`.
+ * One loop recovery: spread a `RecoveryBudget` into it, or none to charge the
+ * loop's default budget.
  */
-export interface LoopRecoveryRequest {
+export type LoopRecoveryRequest = {
   subject: string;
   cause: string;
   remedy: string;
-  budgetKey?: RecoveryBudget["budgetKey"];
   causeCode?: string;
-  limit?: number;
-  /** An absolute budget on top of `limit` that no refund resets. */
-  ceiling?: NonNullable<RecoveryBudget["ceiling"]>;
   /** A counter, not an incident: no recovery event unless the budget denies. */
   countOnly?: true;
-}
+} & (RecoveryBudget | { budgetKey?: never; limit?: never; ceiling?: never });
 
 export interface PostToolEffectsSink {
   addSystemMessage(content: string): void;

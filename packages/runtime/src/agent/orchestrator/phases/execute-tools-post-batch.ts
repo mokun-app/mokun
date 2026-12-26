@@ -47,7 +47,7 @@ import { verificationOptOut } from "./completion-verification.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import type { ExecutePhaseHost } from "./phase-hosts.js";
 import { spendRecovery } from "../recovery/recovery-facade.js";
-import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
+import { RECOVERY_BUDGETS, withLimit } from "../../turn/run/recovery-budgets.js";
 
 type ExecutedToolResultRow = {
   id: string;
@@ -126,22 +126,13 @@ type PostEffectsRecoveryHost = Pick<OrchestratorHost, "recordRecovery"> &
 /** Spends a submit recovery budget for the post-effects; the default `loop_global` charge counts as a loop recovery. */
 function chargePostEffectsRecovery(
   host: PostEffectsRecoveryHost,
-  {
-    subject,
-    cause,
-    remedy,
-    budgetKey,
-    causeCode,
-    limit,
-    ceiling,
-    countOnly
-  }: Parameters<PostEffectsOptions["requestLoopRecovery"]>[0]
+  request: Parameters<PostEffectsOptions["requestLoopRecovery"]>[0]
 ): RecoveryEvent {
-  const budget = {
-    budgetKey: budgetKey ?? RECOVERY_BUDGETS.loopGlobal.budgetKey,
-    limit: limit ?? host.maxLoopRecoveries,
-    ...(ceiling ? { ceiling } : {})
-  };
+  const { subject, cause, remedy, causeCode, countOnly } = request;
+  const budget =
+    request.budgetKey === undefined
+      ? withLimit(RECOVERY_BUDGETS.loopGlobal, host.maxLoopRecoveries)
+      : request;
   const event = spendRecovery(host, budget, {
     kind: "loop_recovery",
     subject,
@@ -150,7 +141,7 @@ function chargePostEffectsRecovery(
     remedy,
     ...(countOnly ? { countOnly } : {})
   });
-  if (!budgetKey) host.submitCounters.noteLoopRecovery(event.attempt);
+  if (request.budgetKey === undefined) host.submitCounters.noteLoopRecovery(event.attempt);
   return event;
 }
 

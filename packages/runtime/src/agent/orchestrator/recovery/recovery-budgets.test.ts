@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { RECOVERY_BUDGETS, toolBatchRefundKeys } from "../../turn/run/recovery-budgets.js";
+import {
+  RECOVERY_BUDGETS,
+  toolBatchRefundKeys,
+  withLimit
+} from "../../turn/run/recovery-budgets.js";
 import { MAX_RECOVERY_LIMIT } from "../phases/complete-turn.js";
 import { spendRecovery, type RecoveryIncident } from "./recovery-facade.js";
 
@@ -132,7 +136,7 @@ describe("recovery budget table", () => {
       remedy: "act"
     };
     spendRecovery({ recordRecovery }, RECOVERY_BUDGETS.steeringEcho, incident);
-    spendRecovery({ recordRecovery }, RECOVERY_BUDGETS.streamRepetition, incident);
+    spendRecovery({ recordRecovery }, withLimit(RECOVERY_BUDGETS.streamRepetition, 3), incident);
     expect(recordRecovery.mock.calls).toStrictEqual([
       [{ ...incident, budgetKey: "steering_echo", scope: "submit" }, 2],
       [

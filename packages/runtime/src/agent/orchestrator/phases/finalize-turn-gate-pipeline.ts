@@ -32,9 +32,8 @@ import { rollbackAssistantTurnOutput, type FinalizedAnswer } from "./finalize-tu
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { spendRecovery } from "../recovery/recovery-facade.js";
 import {
-  forSubject,
+  gateBudget,
   RECOVERY_BUDGETS,
-  withLimit,
   type RecoveryBudget
 } from "../../turn/run/recovery-budgets.js";
 
@@ -210,10 +209,7 @@ export function runFinalTurnGates(
     }
     // A gate whose steer is spent has said its piece: the answer that follows
     // (a correction note quoting the figures it named) is not judged by it again.
-    const budget = withLimit(
-      forSubject(RECOVERY_BUDGETS.finalTurnGate, gate.id),
-      gate.maxRetries ?? RECOVERY_BUDGETS.finalTurnGate.limit
-    );
+    const budget = gateBudget(gate.id, gate.maxRetries);
     if (host.recoveryCount(budget.budgetKey, "submit") >= budget.limit) continue;
     const action = gate.evaluate(gateCtx);
     if (!action) continue;

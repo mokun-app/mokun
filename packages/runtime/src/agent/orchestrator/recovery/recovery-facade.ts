@@ -5,6 +5,7 @@
 import { asScalarString } from "../../../utils/unknown-record.js";
 import {
   forSubject,
+  qaBudget,
   RECOVERY_BUDGETS,
   type RecoveryBudget,
   type RecoveryBudgetKey
@@ -28,11 +29,13 @@ export type RecoveryFacadeHost = Pick<OrchestratorHost, "id" | "recoveryEngine">
   SubmitInputHost<"traceSubmitId"> &
   RunHandleHost<"activeRecoverySubmitId">;
 
-/** One attempt as a caller hands it in: the key is a declared budget's. */
+declare const spentFromBudget: unique symbol;
+
+/** One attempt on its way to the engine; only `spendRecovery` makes one. */
 export type RecoveryAttempt = Omit<
   RecoveryEvent,
   "attempt" | "allowed" | "limit" | "scopeId" | "budgetKey"
-> & { budgetKey: RecoveryBudgetKey };
+> & { budgetKey: RecoveryBudgetKey; readonly [spentFromBudget]: true };
 
 /** What happened; the budget names the key and the limits. */
 export type RecoveryIncident = Pick<
@@ -46,10 +49,21 @@ export function spendRecovery(
   budget: RecoveryBudget,
   incident: RecoveryIncident
 ): RecoveryEvent {
-  const input = { ...incident, budgetKey: budget.budgetKey, scope: "submit" as const };
+  const input = {
+    ...incident,
+    budgetKey: budget.budgetKey,
+    scope: "submit" as const
+  } as RecoveryAttempt;
   return budget.ceiling
     ? host.recordRecovery(input, budget.limit, budget.ceiling)
     : host.recordRecovery(input, budget.limit);
+}
+
+/** `spendRecovery` for the facade's own callers, which hold no host method. */
+function facadeSpender(host: RecoveryFacadeHost): Pick<OrchestratorHost, "recordRecovery"> {
+  return {
+    recordRecovery: (input, limit, ceiling) => recordRecovery(host, input, limit, ceiling)
+  };
 }
 
 function submitScopeId(host: RecoveryFacadeHost): string {
@@ -80,11 +94,6 @@ export function recoveryCount(
   return host.recoveryEngine.count(budgetKey, scope, scopeId);
 }
 
-/** Budget key for one done-gate branch (`RECOVERY_BUDGETS.qaGate`). */
-function qaBudgetKey(subject: string): RecoveryBudgetKey {
-  return forSubject(RECOVERY_BUDGETS.qaGate, subject).budgetKey;
-}
-
 /**
  * Flat-counting QA nudge. Internal to `recordOutcomeAwareQaNudge`, which is the
  * only entry point: every done-gate branch spends its budget through the same
@@ -95,21 +104,15 @@ function recordQaNudge(
   host: RecoveryFacadeHost,
   subject: string,
   cause: string,
-  limit: number = RECOVERY_BUDGETS.qaGate.limit
+  budget: RecoveryBudget
 ): RecoveryEvent {
-  return recordRecovery(
-    host,
-    {
-      kind: "verify_nudge",
-      subject,
-      causeCode: "verification_incomplete",
-      budgetKey: qaBudgetKey(subject),
-      cause,
-      remedy: "run the missing or failed verification and repair before completion",
-      scope: "submit"
-    },
-    limit
-  );
+  return spendRecovery(facadeSpender(host), budget, {
+    kind: "verify_nudge",
+    subject,
+    causeCode: "verification_incomplete",
+    cause,
+    remedy: "run the missing or failed verification and repair before completion"
+  });
 }
 
 /**
@@ -131,6 +134,7 @@ export function recordOutcomeAwareQaNudge(
   }
 ): RecoveryEvent {
   recordIntervention();
+  const budget = qaBudget(options.subject, options.stalledLimit);
   // Progress is measured WITHIN a blocker family. Across families the two
   // fingerprints have different units, so comparing them would produce both
   // false "improved" (refunding a stalled budget) and false "regressed"
@@ -143,7 +147,7 @@ export function recordOutcomeAwareQaNudge(
   options.loopCtx.qaNudgeAbsoluteCounts.set(options.subject, absoluteAfter);
 
   if (progress === "improved") {
-    resetSubmitRecoveryBudget(host, qaBudgetKey(options.subject));
+    resetSubmitRecoveryBudget(host, budget.budgetKey);
   }
 
   options.loopCtx.qaBlockerFingerprints.set(options.subject, options.fingerprint);
@@ -152,20 +156,15 @@ export function recordOutcomeAwareQaNudge(
   // `resolveQaNudgeAllowance`, so a shared counter would let three DIFFERENT
   // branches firing once each exhaust the two-nudge limit, one level below the
   // absolute cap. The cross-family backstop below keeps the total bounded.
-  const stalledBefore = host.recoveryEngine.count(
-    qaBudgetKey(options.subject),
-    "submit",
-    submitScopeId(host)
-  );
+  const stalledBefore = host.recoveryEngine.count(budget.budgetKey, "submit", submitScopeId(host));
   let totalAfter = 0;
   for (const count of options.loopCtx.qaNudgeAbsoluteCounts.values()) totalAfter += count;
-  const stalledLimit = options.stalledLimit ?? RECOVERY_BUDGETS.qaGate.limit;
   const allowance = resolveQaNudgeAllowance({
     progress,
     stalledAttemptsAfterThis: progress === "improved" ? 1 : stalledBefore + 1,
     absoluteAttemptsAfterThis: absoluteAfter,
     totalAttemptsAfterThis: totalAfter,
-    stalledLimit,
+    stalledLimit: budget.limit,
     ...(options.absoluteLimit !== undefined ? { absoluteLimit: options.absoluteLimit } : {})
   });
 
@@ -174,18 +173,18 @@ export function recordOutcomeAwareQaNudge(
       kind: "verify_nudge",
       subject: options.subject,
       causeCode: "verification_incomplete",
-      budgetKey: qaBudgetKey(options.subject),
+      budgetKey: budget.budgetKey,
       cause: options.cause,
       remedy: "run the missing or failed verification and repair before completion",
       scope: "submit",
       scopeId: submitScopeId(host),
       attempt: absoluteAfter,
       allowed: false,
-      limit: stalledLimit
+      limit: budget.limit
     });
   }
 
-  return recordQaNudge(host, options.subject, options.cause, stalledLimit);
+  return recordQaNudge(host, options.subject, options.cause, budget);
 }
 
 export function resetSubmitRecoveryBudget(
@@ -295,18 +294,11 @@ export function authorizeRollbackRecovery(
   host: RecoveryFacadeHost,
   input: { subject: string; cause: string; remedy: string }
 ): boolean {
-  const budget = forSubject(RECOVERY_BUDGETS.rollback, input.subject);
-  return recordRecovery(
-    host,
-    {
-      kind: "rollback",
-      subject: input.subject,
-      causeCode: "diagnostic_regression",
-      budgetKey: budget.budgetKey,
-      cause: input.cause,
-      remedy: input.remedy,
-      scope: "submit"
-    },
-    budget.limit
-  ).allowed;
+  return spendRecovery(facadeSpender(host), forSubject(RECOVERY_BUDGETS.rollback, input.subject), {
+    kind: "rollback",
+    subject: input.subject,
+    causeCode: "diagnostic_regression",
+    cause: input.cause,
+    remedy: input.remedy
+  }).allowed;
 }
