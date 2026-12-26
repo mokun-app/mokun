@@ -14,22 +14,20 @@
  * records are released after the run and only their durable file remains.
  */
 
-import { randomUUID } from "node:crypto";
 import { unlink } from "node:fs/promises";
-import path from "node:path";
 
 import type { DocumentAttachmentContext } from "./attachment-types.js";
 import type { ImageAttachment } from "../image/types.js";
 import { safeUploadFilename } from "../chat/upload-files.js";
 import { classifyAttachmentFile } from "./attachment-classify.js";
+import { retainToolImageCopy } from "./attachment-tool-images.js";
 import { AttachmentDocumentDecoder, toDocumentContext } from "./attachment-decode.js";
 import { assertAdmissibleSource, storeDurableCopy } from "./attachment-durable-store.js";
 import { withDecodedInlinePayload } from "./attachment-inline.js";
-import {
-  ATTACHMENT_LIMITS,
-  AttachmentAdmissionError,
-  formatAttachmentBytes
-} from "./attachment-limits.js";
+import { newAttachmentRecord, reserveSessionBytes } from "./attachment-admission.js";
+import { decodeImage, livePixels, releasePixels } from "./attachment-pixels.js";
+import { readmitStoredAttachments, type StoredAttachmentMessage } from "./attachment-readmit.js";
+import { ATTACHMENT_LIMITS, AttachmentAdmissionError } from "./attachment-limits.js";
 import type {
   AttachmentOrigin,
   AttachmentPort,
@@ -40,7 +38,6 @@ import type {
   ReadmitResult,
   ResolvedAttachmentSet
 } from "./attachment-types.js";
-import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 
 /**
  * Picked references live beside the session's uploads in a dot folder: chat
@@ -48,9 +45,6 @@ import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error
  * a file of the chat (it is context, not a deliverable or an upload).
  */
 const REFERENCE_SUBDIRECTORY = ".references";
-
-/** Images tools produced, in a dot folder for the same reason: context, not an upload of the chat. */
-const TOOL_IMAGE_SUBDIRECTORY = ".tool-images";
 
 export class AttachmentRegistry implements AttachmentPort {
   private readonly records = new Map<string, AttachmentRecord>();
@@ -151,7 +145,7 @@ export class AttachmentRegistry implements AttachmentPort {
         continue;
       }
       if (record.summary.kind === "image") {
-        const image = await this.livePixels(record);
+        const image = await livePixels(this.deps, record);
         if (image) images.push(image);
         else documents.push(toDocumentContext(record));
         continue;
@@ -190,7 +184,7 @@ export class AttachmentRegistry implements AttachmentPort {
     for (const id of new Set(ids)) {
       const record = this.records.get(id);
       if (!record || record.pending) continue;
-      await this.releasePixels(record);
+      await releasePixels(this.deps, record);
       this.records.delete(id);
     }
   }
@@ -200,7 +194,7 @@ export class AttachmentRegistry implements AttachmentPort {
     const record = this.records.get(id);
     if (!record) return;
     this.records.delete(id);
-    await this.releasePixels(record);
+    await releasePixels(this.deps, record);
     await this.deleteOrphanFile(record);
     this.emit();
   }
@@ -216,70 +210,13 @@ export class AttachmentRegistry implements AttachmentPort {
    * Durable files are reused in place; anything unreadable or changed is a
    * structured failure the model is told about — never a silent drop.
    */
-  async readmitStored(
-    sessionId: string,
-    message: {
-      attachmentPaths?: readonly string[];
-      documentAttachments?: ReadonlyArray<{
-        filename: string;
-        originalPath?: string;
-        sourceHash?: string;
-        reference?: AttachmentReference;
-      }>;
-    }
-  ): Promise<ReadmitResult> {
-    const result: ReadmitResult = { images: [], documents: [], ids: [], failures: [] };
-    const readmit = async (
-      storedPath: string,
-      label: string,
-      expectedHash?: string,
-      reference?: AttachmentReference
-    ) => {
-      try {
-        const summary = await this.admitResubmit(sessionId, storedPath, label, reference);
-        result.ids.push(summary.id);
-        const record = this.records.get(summary.id)!;
-        if (expectedHash && summary.sourceHash !== expectedHash) {
-          result.failures.push({
-            label,
-            path: storedPath,
-            code: "attachment_source_changed",
-            message: "The file at the saved attachment path changed since it was attached."
-          });
-          return;
-        }
-        if (record.summary.kind === "image") {
-          const image = await this.livePixels(record);
-          if (image) result.images.push(image);
-          else result.documents.push(toDocumentContext(record));
-        } else {
-          result.documents.push(toDocumentContext(record));
-        }
-      } catch (error) {
-        result.failures.push({
-          label,
-          path: storedPath,
-          code: error instanceof AttachmentAdmissionError ? error.code : "attachment_unavailable",
-          message: unknownErrorMessage(error)
-        });
-      }
-    };
-    for (const storedPath of message.attachmentPaths ?? []) {
-      await readmit(storedPath, labelFromPath(storedPath));
-    }
-    for (const doc of message.documentAttachments ?? []) {
-      if (!doc.originalPath) {
-        result.failures.push({
-          label: doc.filename,
-          path: "",
-          code: "attachment_missing",
-          message: "The attachment has no saved path."
-        });
-        continue;
-      }
-      await readmit(doc.originalPath, doc.filename, doc.sourceHash, doc.reference);
-    }
-    return result;
+  async readmitStored(sessionId: string, message: StoredAttachmentMessage): Promise<ReadmitResult> {
+    return readmitStoredAttachments(message, {
+      admit: (storedPath, label, reference) =>
+        this.admitResubmit(sessionId, storedPath, label, reference),
+      record: (id) => this.records.get(id)!,
+      pixels: (record) => livePixels(this.deps, record)
+    });
   }
 
   /**
@@ -290,26 +227,12 @@ export class AttachmentRegistry implements AttachmentPort {
    * Any failure keeps the original path.
    */
   async retainToolImage(sessionId: string, sourcePath: string): Promise<string> {
-    try {
-      await assertAdmissibleSource(sourcePath);
-      const label = path.basename(sourcePath);
-      const classification = await classifyAttachmentFile(sourcePath, label);
-      if (classification.kind !== "image") return sourcePath;
-      const stored = await storeDurableCopy({
-        sessionId,
-        sourcePath,
-        label,
-        classification,
-        layout: this.deps.layout,
-        hashIndex: this.sessionMap(this.hashIndexBySession, sessionId),
-        subdirectory: TOOL_IMAGE_SUBDIRECTORY,
-        copyManaged: true
-      });
-      return stored.storedPath;
-    } catch (error) {
-      noteSuppressedError("attachment-registry.retainToolImage", error, "best-effort");
-      return sourcePath;
-    }
+    return retainToolImageCopy(
+      sessionId,
+      sourcePath,
+      this.deps.layout,
+      this.sessionMap(this.hashIndexBySession, sessionId)
+    );
   }
 
   /** Session switch / new chat: pending chips of the old session are void. */
@@ -319,7 +242,7 @@ export class AttachmentRegistry implements AttachmentPort {
       for (const [id, record] of this.records) {
         if (record.sessionId !== sessionId) continue;
         this.records.delete(id);
-        await this.releasePixels(record);
+        await releasePixels(this.deps, record);
         if (record.pending) await this.deleteOrphanFile(record);
       }
       this.hashIndexBySession.delete(sessionId);
@@ -391,51 +314,27 @@ export class AttachmentRegistry implements AttachmentPort {
       hashIndex,
       ...(reference ? { subdirectory: REFERENCE_SUBDIRECTORY } : {})
     });
-    const storedBytes = this.sessionMap(this.storedBytesBySession, sessionId);
-    if (!storedBytes.has(durable.sourceHash)) {
-      const total = [...storedBytes.values()].reduce((sum, bytes) => sum + bytes, durable.bytes);
-      if (total > ATTACHMENT_LIMITS.maxSessionStoredBytes) {
-        if (!durable.reused)
-          await unlink(durable.storedPath).catch((error: unknown) => {
-            noteSuppressedError("attachment-registry.admitPathSerialized", error, "best-effort");
-            return undefined;
-          });
-        throw new AttachmentAdmissionError(
-          "attachment_session_budget",
-          `This chat already stores ${formatAttachmentBytes(total - durable.bytes)} of attachments — the limit is ${formatAttachmentBytes(ATTACHMENT_LIMITS.maxSessionStoredBytes)}.`
-        );
-      }
-      storedBytes.set(durable.sourceHash, durable.bytes);
-    }
+    await reserveSessionBytes(this.sessionMap(this.storedBytesBySession, sessionId), durable);
 
-    const record: AttachmentRecord = {
-      summary: {
-        id: `att-${randomUUID()}`,
-        kind: classification.kind,
-        mediaClass: classification.mediaClass,
-        mediaType: classification.mediaType,
-        label,
-        originalPath: durable.storedPath,
-        bytes: durable.bytes,
-        sourceHash: durable.sourceHash,
-        status: "ready",
-        ...(reference ? { reference } : {})
-      },
+    const record = newAttachmentRecord({
       sessionId,
+      sourcePath,
+      label,
       origin,
       pending,
-      createdFile: !durable.reused,
-      ...(origin === "path" ? { clientPath: sourcePath } : {})
-    };
+      classification,
+      durable,
+      ...(reference ? { reference } : {})
+    });
 
     if (classification.kind === "image") {
-      await this.decodeImage(record);
+      await decodeImage(this.deps, record);
     } else {
       await this.decoder.decode(record, classification);
     }
 
     if (generation !== this.generation(sessionId)) {
-      await this.releasePixels(record);
+      await releasePixels(this.deps, record);
       await this.deleteOrphanFile(record);
       throw new AttachmentAdmissionError(
         "attachment_session_changed",
@@ -445,49 +344,6 @@ export class AttachmentRegistry implements AttachmentPort {
     this.records.set(record.summary.id, record);
     if (pending) this.emit();
     return { ...record.summary };
-  }
-
-  private async decodeImage(record: AttachmentRecord): Promise<void> {
-    try {
-      record.image = await this.ingest(record);
-    } catch (error) {
-      // Undecodable pixels stay attached as a file the model can reach by path.
-      record.summary.kind = "document";
-      record.summary.status = "limited";
-      record.summary.extractionOutcome = "unavailable";
-      record.summary.limitation = {
-        code: "attachment_image_unreadable",
-        message: `The image could not be decoded for vision: ${unknownErrorMessage(error)}`
-      };
-    }
-  }
-
-  private async ingest(record: AttachmentRecord): Promise<ImageAttachment> {
-    const image = await this.deps.ingestImage(record.sessionId, record.summary.originalPath);
-    return record.clientPath ? { ...image, sourcePath: record.clientPath } : image;
-  }
-
-  private async livePixels(record: AttachmentRecord): Promise<ImageAttachment | null> {
-    if (record.summary.kind !== "image") return null;
-    if (record.image) return record.image;
-    try {
-      record.image = await this.ingest(record);
-      return record.image;
-    } catch (error) {
-      record.summary.status = "limited";
-      record.summary.limitation = {
-        code: "attachment_image_unreadable",
-        message: unknownErrorMessage(error)
-      };
-      return null;
-    }
-  }
-
-  private async releasePixels(record: AttachmentRecord): Promise<void> {
-    const image = record.image;
-    if (!image) return;
-    delete record.image;
-    await this.deps.releaseImage(image.id);
   }
 
   private async deleteOrphanFile(record: AttachmentRecord): Promise<void> {
@@ -528,8 +384,4 @@ export class AttachmentRegistry implements AttachmentPort {
   private emit(): void {
     for (const listener of this.listeners) listener();
   }
-}
-
-function labelFromPath(filePath: string): string {
-  return filePath.split(/[\\/]/).pop() || "attachment";
 }
