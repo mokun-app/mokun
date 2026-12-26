@@ -4,7 +4,7 @@ import WebSocket from "ws";
 import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
 import { IpcServer } from "./ipc-server.js";
 import { ComposerAdmissionLedger } from "../agent/composer/composer-admission-ledger.js";
-import { lightweightPatch } from "./state-broadcaster.js";
+import { lightweightPatch } from "./state-patch.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 afterEach(() => {

@@ -14,40 +14,37 @@ export { CapabilityRegistry, type CapabilityProbeRunner } from "./models/capabil
 export {
   resolveModelRuntimeProfile,
   resolveServingModelRuntimeProfile,
-  deriveModelAdaptivity,
-  reliabilityTierFromProfile,
-  resolveEffectiveReliabilityTier,
   shouldEnableThinkingForModel,
   resolveMaxContextMessages,
   LOCAL_DEFAULT_MAX_CONTEXT_MESSAGES,
   HOSTED_MIN_CONTEXT_MESSAGES,
   type ModelRuntimeProfile,
-  type ModelAdaptivity,
-  type ModelReliabilityTier,
-  type NormalizationAggressiveness,
-  type SteeringVerbosity,
-  type VerificationEagerness,
-  type ResultRendering,
-  type AnswerChannelDiscipline,
   type ReasoningRequestMode
 } from "./models/model-runtime-profile.js";
+export { type AnswerChannelDiscipline } from "./models/model-adaptivity.js";
+export { type ResultRendering } from "./models/model-adaptivity.js";
+export { type VerificationEagerness } from "./models/model-adaptivity.js";
+export { type SteeringVerbosity } from "./models/model-adaptivity.js";
+export { type NormalizationAggressiveness } from "./models/model-adaptivity.js";
+export { type ModelReliabilityTier } from "./models/model-adaptivity.js";
+export { type ModelAdaptivity } from "./models/model-adaptivity.js";
+export { resolveEffectiveReliabilityTier } from "./models/model-adaptivity.js";
+export { reliabilityTierFromProfile } from "./models/model-adaptivity.js";
+export { deriveModelAdaptivity } from "./models/model-adaptivity.js";
 export {
   cachedModelsDevModel,
   getModelsDevModel,
   modelsDevNeedsPriming,
-  parseModelsDevCatalog,
   primeModelsDevModel,
   resetModelsDevCatalogCache,
-  type ModelsDevCapabilities,
-  type ModelsDevCatalogOptions,
-  type ModelsDevLimits,
-  type ModelsDevModalities,
-  type ModelsDevModel
+  type ModelsDevCatalogOptions
 } from "./models/models-dev-catalog.js";
+export { type ModelsDevModel } from "./models/models-dev-record.js";
+export { type ModelsDevModalities } from "./models/models-dev-record.js";
+export { type ModelsDevLimits } from "./models/models-dev-record.js";
+export { type ModelsDevCapabilities } from "./models/models-dev-record.js";
+export { parseModelsDevCatalog } from "./models/models-dev-record.js";
 export {
-  parseLlamaCppServingProps,
-  parseLmStudioServingModels,
-  parseOllamaServingShow,
   parseOpenAIModelServingCatalog,
   type ServingConfidence,
   type ServingDiscoverySource,
@@ -55,6 +52,9 @@ export {
   type ServingFingerprintEvidence,
   type ServingModelDescriptor
 } from "./models/serving-model-discovery.js";
+export { parseOllamaServingShow } from "./models/local-serving-model-discovery.js";
+export { parseLmStudioServingModels } from "./models/local-serving-model-discovery.js";
+export { parseLlamaCppServingProps } from "./models/local-serving-model-discovery.js";
 export { isSelfHostedProviderUrl } from "./models/provider-url-utils.js";
 export {
   capabilityIdentityFromDescriptor,
@@ -85,10 +85,10 @@ export {
   type ThinkingVariants
 } from "./models/thinking-variants.js";
 export {
-  ReasoningCapabilityCache,
   fetchLmStudioReasoningCapabilities,
   type ReasoningCapability
 } from "./models/lmstudio-reasoning-capabilities.js";
+export { ReasoningCapabilityCache } from "./models/reasoning-capability-cache.js";
 export { ModelSelectionStore } from "./models/model-selection-store.js";
 export {
   KvCacheReuseTracker,

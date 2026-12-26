@@ -2,12 +2,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import {
-  IpcStateBroadcaster,
-  PATCHABLE_STATE_KEYS,
-  createStateSnapshot as createStateSnapshotWith,
-  lightweightPatch
-} from "./state-broadcaster.js";
+import { IpcStateBroadcaster } from "./state-broadcaster.js";
+import { PATCHABLE_STATE_KEYS, lightweightPatch } from "./state-patch.js";
+import { createStateSnapshot as createStateSnapshotWith } from "./state-snapshot.js";
 import type { StateSnapshot } from "./state-snapshot-types.js";
 import {
   STATE_FRAME_HIGH_WATER_BYTES,

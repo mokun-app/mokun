@@ -11,7 +11,7 @@ import {
   renderPromptCommandOf,
   type ResourceOpRunner
 } from "./mcp-resource-prompts.js";
-import { setLiveMcpServerIds } from "../tools/mcp-tool-policy.js";
+import { setLiveMcpServerIds } from "../tools/mcp-tool-names.js";
 import type { Tool } from "@modelcontextprotocol/client";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 import { claimToolName, isAuthorizationIncomplete } from "./mcp-tool-bridge-helpers.js";

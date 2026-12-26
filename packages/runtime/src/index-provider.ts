@@ -30,26 +30,6 @@ export {
   type ProviderRequestWire
 } from "./provider/openai-request-validate.js";
 export {
-  fetchLmStudioReasoningCapabilities,
-  type ReasoningCapability
-} from "./models/lmstudio-reasoning-capabilities.js";
-export { ReasoningCapabilityCache } from "./models/reasoning-capability-cache.js";
-export {
-  cachedModelsDevModel,
-  getModelsDevModel,
-  modelsDevNeedsPriming,
-  primeModelsDevModel,
-  resetModelsDevCatalogCache,
-  type ModelsDevCatalogOptions
-} from "./models/models-dev-catalog.js";
-export {
-  parseModelsDevCatalog,
-  type ModelsDevCapabilities,
-  type ModelsDevLimits,
-  type ModelsDevModalities,
-  type ModelsDevModel
-} from "./models/models-dev-record.js";
-export {
   providerFieldLayout,
   type ProviderCredentialField,
   type ProviderFieldLayout

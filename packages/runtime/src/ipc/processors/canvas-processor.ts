@@ -104,11 +104,11 @@ async function saveBoardForUser(
  * `rel` is the spelling the tools use for it. Code: `artifacts/` of the root.
  */
 function boardTargetOf(
-  deps: Pick<IpcServerDeps, "resolveChatProjectRoots" | "workspaceRoot">,
+  workspaceRoot: string,
+  projectRoots: string[],
   sessionId: string | undefined,
   requestedPath: string
 ): BoardTarget {
-  const projectRoots = sessionId ? (deps.resolveChatProjectRoots?.(sessionId) ?? []) : [];
   if (sessionId && projectRoots.length > 0) {
     const file = resolveChatFileAcrossRoots(projectRoots, sessionId, requestedPath);
     if (file.area === "session" && !file.ref.startsWith("artifacts/")) {
@@ -117,10 +117,7 @@ function boardTargetOf(
     const saveRoot = chatSessionRoot(file.projectRoot, sessionId);
     return { saveRoot, abs: file.abs, rel: chatFileToolPath(file) };
   }
-  return {
-    saveRoot: deps.workspaceRoot,
-    ...resolveArtifactPath(deps.workspaceRoot, requestedPath)
-  };
+  return { saveRoot: workspaceRoot, ...resolveArtifactPath(workspaceRoot, requestedPath) };
 }
 
 async function loadBoard(abs: string, args: Record<string, unknown>): Promise<IpcActionResult> {
@@ -214,9 +211,10 @@ export async function handleCanvasAction(
   if (!requestedPath)
     return { handled: true, result: { success: false, error: "path is required" } };
 
+  const projectRoots = sessionId ? (deps.resolveChatProjectRoots?.(sessionId) ?? []) : [];
   let target: BoardTarget;
   try {
-    target = boardTargetOf(deps, sessionId, requestedPath);
+    target = boardTargetOf(deps.workspaceRoot, projectRoots, sessionId, requestedPath);
   } catch (error) {
     return failure(error, "invalid path");
   }

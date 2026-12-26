@@ -6,7 +6,7 @@ import type { DesignPageEditWire } from "./design-edit-wire.js";
 import type { AttachResult, DesignResultCode } from "./wire-types.js";
 
 /** One element that differs between a copied page and its source (`previewTakeOver`). */
-export type DesignTakeOverChange = import("../../design/design-merge3.js").MergeChange;
+export type DesignTakeOverChange = import("../../design/design-merge3-changes.js").MergeChange;
 
 /** One style difference of a mockup-versus-app comparison (`compareMockupWithApp`). */
 export type CompareDifference =

@@ -26,14 +26,6 @@ import {
 
 import type { StateSnapshot } from "./state-snapshot-types.js";
 
-export { createStateSnapshot } from "./state-snapshot.js";
-export {
-  PATCHABLE_STATE_KEYS,
-  diagnoseFullStateFallback,
-  lightweightPatch,
-  type LightweightStatePatch
-} from "./state-patch.js";
-
 const WS_OPEN = 1;
 
 /** Minimum spacing between state broadcasts (matches the stream emit cadence). */
