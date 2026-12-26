@@ -16,7 +16,7 @@ beforeEach(() => {
   }));
 });
 const gitCommit = async (root: string, args: { message: string; stageAll: boolean }) =>
-  (await import("./git-tools.js")).gitCommit(root, args);
+  (await import("./git-commit.js")).gitCommit(root, args);
 
 function repoWithHook(hook: string, script: string): { root: string; head: () => string } {
   const root = makeTempDirSync("git-commit-hook-");

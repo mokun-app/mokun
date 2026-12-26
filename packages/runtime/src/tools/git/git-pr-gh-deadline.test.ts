@@ -14,7 +14,7 @@ vi.mock("../../workspace/host-git.js", async (importOriginal) => ({
   }
 }));
 
-const { gitPrReview } = await import("./git-tools.js");
+const { gitPrReview } = await import("./git-pr-review.js");
 
 beforeEach(() => {
   calls.length = 0;

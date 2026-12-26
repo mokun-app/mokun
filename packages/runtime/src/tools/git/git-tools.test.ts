@@ -11,7 +11,8 @@ import {
   resetShellSandboxRuntimeConfig,
   setShellSandboxRuntimeConfig
 } from "../../sandbox/sandbox-runtime-config.js";
-import { authorIdentityEnv, gitDiff, gitCommit, gitPush, gitStatus } from "./git-tools.js";
+import { authorIdentityEnv, gitCommit } from "./git-commit.js";
+import { gitDiff, gitPush, gitStatus } from "./git-tools.js";
 
 /**
  * The test run moves HOME, so the commit path reads the account's own global
