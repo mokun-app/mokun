@@ -31,7 +31,8 @@ import {
 } from "./product-source-rules.mjs";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-export const FUNCTION_LENGTH_THRESHOLD = 150;
+/** @provenance contract — the function size rule in the root AGENTS.md */
+export const FUNCTION_LENGTH_THRESHOLD = 81;
 export const FUNCTION_LENGTH_BASELINE_PATH = path.join(
   REPO_ROOT,
   "packages/runtime/src/function-length.baseline.json"

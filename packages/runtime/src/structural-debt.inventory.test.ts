@@ -209,7 +209,7 @@ describe("product source AST ratchets", () => {
       .map(([key, length]) => `${key}: ${length} lines`);
     expect(
       offenders,
-      `Extract named functions with explicit parameters (target ≤80 lines, ${FUNCTION_LENGTH_THRESHOLD}+ is a refactor trigger); do not add a baseline row.`
+      "Extract named functions with explicit parameters; do not add a baseline row."
     ).toEqual([]);
   });
 
