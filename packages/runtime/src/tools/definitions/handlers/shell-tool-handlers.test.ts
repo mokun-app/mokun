@@ -5,11 +5,8 @@ vi.mock("../../../platform/login-shell-env.js", () => ({
   getLoginShellEnv: () => ({ PATH: `/opt/tools/bin:${os.homedir()}/.local/bin:/usr/bin` })
 }));
 
-import {
-  formatForegroundExecBody,
-  handleShellTool,
-  resolveShellStartOptions
-} from "./shell-tool-handlers.js";
+import { handleShellTool, resolveShellStartOptions } from "./shell-tool-handlers.js";
+import { formatForegroundExecBody } from "./shell/shell-foreground-result.js";
 import {
   runWithHandlerRefusalProbe,
   runWithToolCallSignal,

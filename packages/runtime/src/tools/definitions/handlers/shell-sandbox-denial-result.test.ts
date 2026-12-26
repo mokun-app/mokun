@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatForegroundExecResult } from "./shell-tool-handlers.js";
+import { formatForegroundExecResult } from "./shell/shell-foreground-result.js";
 import {
   runWithHandlerRefusalProbe,
   type HandlerRefusalProbe
