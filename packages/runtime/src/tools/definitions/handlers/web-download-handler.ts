@@ -82,6 +82,86 @@ async function startsWithHtmlDocument(filePath: string): Promise<boolean> {
   }
 }
 
+/** The file name of the URL; chat keeps downloads in its reserved folders, a repo gets the plain name. */
+function defaultDownloadPath(url: string, deps: DownloadFileDeps): string {
+  let basename = "download.bin";
+  try {
+    const parsed = new URL(url);
+    const last = path.posix.basename(parsed.pathname);
+    if (last && last !== "/" && last !== ".") basename = last.split("?")[0] || basename;
+  } catch (error) {
+    // keep default
+    noteSuppressedError("web-download-handler.handleDownloadFile", error, "probe");
+  }
+  const looksImage = /\.(?:png|jpe?g|gif|webp|svg|avif)$/i.test(basename);
+  return !deps.deliverableScope
+    ? basename
+    : looksImage
+      ? `artifacts/assets/${basename}`
+      : `uploads/${basename}`;
+}
+
+/** Check the response, write it beside the target and move it into place. */
+async function saveDownload(
+  response: Response,
+  url: string,
+  absPath: string,
+  relPhysical: string,
+  learned: ReturnType<typeof startLearnedDeadline>
+): Promise<string> {
+  const httpStatus = response.status;
+
+  if (httpStatus >= 400) {
+    return JSON.stringify({
+      success: false,
+      error: `HTTP ${httpStatus} — server rejected the request. Try a different URL or check if the asset requires authentication.`,
+      http_status: httpStatus,
+      url
+    });
+  }
+
+  const declaredBytes = Number(response.headers.get("content-length") ?? "");
+  if (Number.isFinite(declaredBytes) && declaredBytes > MAX_DOWNLOAD_BYTES) {
+    await response.body?.cancel().catch((error: unknown) => {
+      noteSuppressedError("web-download-handler.handleDownloadFile", error, "probe");
+    });
+    return JSON.stringify({
+      success: false,
+      error: `File is ${Math.round(declaredBytes / 1024 / 1024)} MB — larger than the ${MAX_DOWNLOAD_BYTES / 1024 / 1024} MB download limit.`,
+      url
+    });
+  }
+
+  // Land the body beside the target so a refused page never replaces an existing file.
+  const partPath = `${absPath}.${process.pid}.part`;
+  await writeResponseBody(response, partPath);
+  learned.settle("ok");
+
+  // A 200 that serves an HTML page for a non-HTML destination is a login or error page.
+  if (!HTML_DESTINATION.test(absPath) && (await startsWithHtmlDocument(partPath))) {
+    await rm(partPath, { force: true });
+    return JSON.stringify({
+      success: false,
+      error: `The server answered with an HTML page, not the file for ${path.basename(absPath)} — likely an error, login or consent page. Nothing was written; try a different URL.`,
+      content_type: response.headers.get("content-type") ?? undefined,
+      http_status: httpStatus,
+      url
+    });
+  }
+  await rename(partPath, absPath);
+  const fileStats = await stat(absPath);
+
+  const destRel = relPhysical;
+  return JSON.stringify({
+    success: true,
+    path: destRel,
+    writtenPaths: [destRel],
+    size_bytes: fileStats.size,
+    http_status: httpStatus,
+    url
+  });
+}
+
 export async function handleDownloadFile(
   workspaceRoot: string,
   args: Record<string, unknown>,
@@ -96,24 +176,7 @@ export async function handleDownloadFile(
       error: "download_file requires `url` — pass the direct file URL to download."
     });
   }
-  if (!destPath) {
-    let basename = "download.bin";
-    try {
-      const parsed = new URL(url);
-      const last = path.posix.basename(parsed.pathname);
-      if (last && last !== "/" && last !== ".") basename = last.split("?")[0] || basename;
-    } catch (error) {
-      // keep default
-      noteSuppressedError("web-download-handler.handleDownloadFile", error, "probe");
-    }
-    const looksImage = /\.(?:png|jpe?g|gif|webp|svg|avif)$/i.test(basename);
-    // Chat keeps downloads in its reserved folders; a repo gets the plain file name.
-    destPath = !deps.deliverableScope
-      ? basename
-      : looksImage
-        ? `artifacts/assets/${basename}`
-        : `uploads/${basename}`;
-  }
+  if (!destPath) destPath = defaultDownloadPath(url, deps);
 
   const urlValidation = validateFetchUrl(url);
   if (!urlValidation.ok) {
@@ -160,57 +223,7 @@ export async function handleDownloadFile(
       currentHopAdmission()
     );
 
-    const httpStatus = response.status;
-
-    if (httpStatus >= 400) {
-      return JSON.stringify({
-        success: false,
-        error: `HTTP ${httpStatus} — server rejected the request. Try a different URL or check if the asset requires authentication.`,
-        http_status: httpStatus,
-        url
-      });
-    }
-
-    const declaredBytes = Number(response.headers.get("content-length") ?? "");
-    if (Number.isFinite(declaredBytes) && declaredBytes > MAX_DOWNLOAD_BYTES) {
-      await response.body?.cancel().catch((error: unknown) => {
-        noteSuppressedError("web-download-handler.handleDownloadFile", error, "probe");
-      });
-      return JSON.stringify({
-        success: false,
-        error: `File is ${Math.round(declaredBytes / 1024 / 1024)} MB — larger than the ${MAX_DOWNLOAD_BYTES / 1024 / 1024} MB download limit.`,
-        url
-      });
-    }
-
-    // Land the body beside the target so a refused page never replaces an existing file.
-    const partPath = `${absPath}.${process.pid}.part`;
-    await writeResponseBody(response, partPath);
-    learned.settle("ok");
-
-    // A 200 that serves an HTML page for a non-HTML destination is a login or error page.
-    if (!HTML_DESTINATION.test(absPath) && (await startsWithHtmlDocument(partPath))) {
-      await rm(partPath, { force: true });
-      return JSON.stringify({
-        success: false,
-        error: `The server answered with an HTML page, not the file for ${path.basename(absPath)} — likely an error, login or consent page. Nothing was written; try a different URL.`,
-        content_type: response.headers.get("content-type") ?? undefined,
-        http_status: httpStatus,
-        url
-      });
-    }
-    await rename(partPath, absPath);
-    const fileStats = await stat(absPath);
-
-    const destRel = relPhysical;
-    return JSON.stringify({
-      success: true,
-      path: destRel,
-      writtenPaths: [destRel],
-      size_bytes: fileStats.size,
-      http_status: httpStatus,
-      url
-    });
+    return await saveDownload(response, url, absPath, relPhysical, learned);
   } catch (e) {
     learned.settle(isTimeoutError(e) ? "timeout" : "error");
     // Return a soft error (not a throw) so it doesn't trigger the consecutive-failure abort.
