@@ -66,13 +66,19 @@ export const ROOT_ONLY_INSTRUCTION_REL_PATHS = [
 const MAX_PROJECT_CHARS = 32_768; // @provenance external
 const MAX_GLOBAL_CHARS = 6_000;
 /**
- * Longest instruction text `update_project_instructions` accepts (the tool
- * card and the handler's refusal share it).
+ * Longest chat project instruction text that is stored: what
+ * `update_project_instructions` accepts (the tool card and the handler's
+ * refusal share it) and what a save from a client keeps.
  * @provenance cap
  */
-export const CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS = 8_000;
-/** Matches the GUI field cap so Epoch and the old env paste stay the same bound. */
-const MAX_CHAT_MANIFEST_INSTRUCTION_CHARS = 8_192;
+export const CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS = 32_000;
+/**
+ * How much of the chat project instructions every request carries. A longer
+ * text shows this much and says how to read the rest, so a long rule book does
+ * not weigh on each turn.
+ * @provenance cap
+ */
+const CHAT_INSTRUCTIONS_PROMPT_CHARS = 8_192;
 const MAX_NESTED_BODY_CHARS = 12_000;
 const NESTED_SCAN_DEPTH = 4; // @provenance cap
 const MAX_NESTED_LISTED = 24; // @provenance cap
@@ -192,10 +198,13 @@ function readChatManifestInstructions(workspaceRoot: string): ChatManifestInstru
   }
 }
 
-function boundInstructionText(rawText: string, maxChars: number): string {
+/** The chat project instructions as the prompt carries them: whole, or their start with the way to the rest. */
+function chatInstructionsForPrompt(rawText: string): string {
   const text = neutralizeControlMarkers(rawText);
-  if (text.length <= maxChars) return text;
-  return `${truncate(text, maxChars, "")}\n\n[… truncated — file exceeds ${maxChars} chars]`;
+  if (text.length <= CHAT_INSTRUCTIONS_PROMPT_CHARS) return text;
+  const head = truncate(text, CHAT_INSTRUCTIONS_PROMPT_CHARS, "");
+  const rest = text.length - head.length;
+  return `${head}\n\n[… ${rest} more characters of these instructions are not shown here. They apply too: call list_project_documents to read the instructions in full before you rely on a rule you cannot see above.]`;
 }
 
 function isInstructionFile(filePath: string): boolean {
@@ -413,7 +422,7 @@ export function loadProjectInstructions(workspaceRoot: string): ProjectInstructi
   if (chatManifest?.instructions) {
     sources.push(chatManifest.filePath);
     parts.push(
-      `### Chat project instructions\n${boundInstructionText(chatManifest.instructions, MAX_CHAT_MANIFEST_INSTRUCTION_CHARS)}`
+      `### Chat project instructions\n${chatInstructionsForPrompt(chatManifest.instructions)}`
     );
   }
 

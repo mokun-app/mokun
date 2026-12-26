@@ -269,7 +269,9 @@ describe("update_project_instructions", () => {
       ))!
     ) as { success: boolean; error: string };
     expect(result.success).toBe(false);
-    expect(result.error).toContain("25 characters over the 8000 limit");
+    expect(result.error).toContain(
+      `25 characters over the ${CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS} limit`
+    );
     expect(manifestOf(root).instructions).toBe("Keep me.");
   });
 });

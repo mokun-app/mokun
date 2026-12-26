@@ -165,20 +165,40 @@ describe("loadProjectInstructions", () => {
     expect(result.content).toContain("Prefer short replies.");
   });
 
-  it("caps chat manifest instructions", async () => {
+  it("carries the start of long chat instructions and says how to read the rest", async () => {
     const root = await tmpRoot();
+    const opening = "Answer in formal German. ";
+    const late = "Never quote prices without the price list.";
     await writeFile(
       path.join(root, ".mokun-chat-project.json"),
       JSON.stringify({
         id: "big-abc",
         name: "Big",
-        instructions: "x".repeat(10_000)
+        instructions: `${opening}${"x".repeat(10_000)}${late}`
       }),
       "utf8"
     );
     const result = loadProjectInstructions(root);
-    expect(result.content).toContain("truncated");
+    expect(result.content).toContain(opening);
+    expect(result.content).not.toContain(late);
+    expect(result.content).toMatch(
+      /\[… \d+ more characters of these instructions are not shown here\./
+    );
+    expect(result.content).toContain("list_project_documents");
     expect(result.content.length).toBeLessThan(9_500);
+  });
+
+  it("carries chat instructions under the prompt share unchanged", async () => {
+    const root = await tmpRoot();
+    const text = `Keep answers short.\n${"y".repeat(7_000)}`;
+    await writeFile(
+      path.join(root, ".mokun-chat-project.json"),
+      JSON.stringify({ id: "mid-abc", name: "Mid", instructions: text }),
+      "utf8"
+    );
+    const result = loadProjectInstructions(root);
+    expect(result.content).toContain(`### Chat project instructions\n${text}`);
+    expect(result.content).not.toContain("more characters");
   });
 
   it("picks up chat manifest instruction edits inside the stat interval", async () => {

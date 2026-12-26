@@ -28,6 +28,7 @@ import {
 import { isReorderable, orderedChatProjects, reorderedProjectIds } from "./chat-project-order.js";
 import { sanitizeDocuments } from "./chat-project-documents.js";
 import { admitMemoryLinks } from "./memory-links.js";
+import { CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS } from "../tools/project-instructions.js";
 
 /**
  * Chat-project operations behind the IPC methods every client uses (Mac,
@@ -347,7 +348,10 @@ export function updateChatProject(
     ...(input.icon !== undefined ? { icon: input.icon } : {}),
     ...(input.color !== undefined ? { color: input.color } : {}),
     ...(input.instructions !== undefined
-      ? { instructions: input.instructions.trim().slice(0, 8000) || null }
+      ? {
+          instructions:
+            input.instructions.trim().slice(0, CHAT_PROJECT_INSTRUCTIONS_MAX_CHARS) || null
+        }
       : {}),
     ...(input.summary !== undefined ? { summary: input.summary.trim().slice(0, 4000) } : {}),
     ...(input.pinned !== undefined ? { pinned: input.pinned } : {}),

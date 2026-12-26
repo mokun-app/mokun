@@ -302,7 +302,6 @@
   "packages/runtime/src/tools/office-sidecar.ts#LEGACY_FRESH_SLACK_MS",
   "packages/runtime/src/tools/parameter-description-shortener.ts#PARAMETER_DESCRIPTION_MAX_CHARS",
   "packages/runtime/src/tools/presentation/presentation-slide-layouts-media.ts#IMAGE_W",
-  "packages/runtime/src/tools/project-instructions.ts#MAX_CHAT_MANIFEST_INSTRUCTION_CHARS",
   "packages/runtime/src/tools/project-instructions.ts#MAX_GLOBAL_CHARS",
   "packages/runtime/src/tools/project-instructions.ts#MAX_NESTED_BODY_CHARS",
   "packages/runtime/src/tools/project-instructions.ts#STAT_INTERVAL_MS",

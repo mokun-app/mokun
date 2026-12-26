@@ -20,7 +20,7 @@ Mokun follows the cross-tool [AGENTS.md](https://agents.md) convention — the s
 
 - Injected as user-authored, high-priority rules. Root and global rules are part of the Context Epoch baseline at the start of the conversation; nested files arrive as history notices on first touch
 - Editing a rules file mid-conversation never rewrites the prompt prefix: on your next message the complete current set arrives once as a "Project instructions updated" notice that supersedes the earlier copy (KV-cache-stable)
-- Size-bounded (32 KiB project / 6K chars global / 12K chars nested body / 8K chars chat-project instructions) with visible truncation markers
+- Size-bounded (32 KiB project / 6K chars global / 12K chars nested body / chat-project instructions: 32K chars stored, the first 8K in every request with a note that names `list_project_documents` for the rest) with visible truncation markers
 
 Rules vs. skills: AGENTS.md (and harness aliases) are always-on and zero-config; [SKILL.md plugins](Skill-System.md) are richer, on-demand packages the model loads from a catalog (or you run via `/`). Use rules for "always do X here", skills for domain playbooks.
 

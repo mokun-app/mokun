@@ -134,6 +134,20 @@ describe("listChatProjects", () => {
   });
 });
 
+describe("updateChatProject instructions", () => {
+  it("keeps a long instruction text whole and cuts only past the stored limit", () => {
+    const configDir = tempConfig();
+    const created = createChatProject(configDir, { name: "Rules" });
+    const late = "Always cite the contract clause.";
+    const long = `${"r".repeat(20_000)}${late}`;
+    updateChatProject(configDir, { id: created.id, instructions: long });
+    expect(getChatProject(configDir, created.id)?.instructions).toBe(long);
+
+    updateChatProject(configDir, { id: created.id, instructions: "z".repeat(40_000) });
+    expect(getChatProject(configDir, created.id)?.instructions).toHaveLength(32_000);
+  });
+});
+
 describe("updateChatProject ids", () => {
   it("refuses an id that is not one of the project folders", () => {
     const configDir = tempConfig();
