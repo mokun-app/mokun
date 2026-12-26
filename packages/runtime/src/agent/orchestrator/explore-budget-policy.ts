@@ -25,14 +25,14 @@ import type { RunGoal } from "../policy/run-goal-policy.js";
 import type { ServingClass, UserActClass } from "../task-harness/task-harness-types.js";
 import type { EvidenceRequirementTier } from "../harness-check-plan.js";
 import { resolveHarnessBudgetLimit } from "../policy/harness-strictness.js";
-import { TOOL_RESULT_ARCHIVE_DIR } from "../../tools/tool-result-budget.js";
+import { TOOL_RESULT_ARCHIVE_DIR } from "../../tools/tool-result-archive.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 
 /**
  * Re-reading a tool result the harness itself truncated is recovery, not
  * browsing.
  *
- * `tool-result-budget.ts` archives oversized results under
+ * `tool-result-archive.ts` archives oversized results under
  * `.mokun/tool-output/` and tells the model the way back — "`workspace_read`
  * with that path plus offset/limit, or `workspace_search` scoped to
  * `.mokun/tool-output`". Both of those are explore-only tools, so following the

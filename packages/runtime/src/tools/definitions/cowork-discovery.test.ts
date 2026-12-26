@@ -14,7 +14,7 @@ import { splitDualChannelTrailer } from "../../agent/airlock/dual-channel.js";
 import { countSearchMatchLines } from "../../agent/presentation/result-evidence.js";
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { generateCoworkCorpus, type CoworkCorpus } from "../document/fixtures/cowork-corpus.js";
-import { capTotalMatches, isRgMatchLine } from "../ripgrep.js";
+import { capTotalMatches, isRgMatchLine } from "../ripgrep-output.js";
 import { webFetchPageFromContent } from "../web/web-fetch-result.js";
 import { numericCandidates } from "../workspace/workspace-document-search.js";
 import {

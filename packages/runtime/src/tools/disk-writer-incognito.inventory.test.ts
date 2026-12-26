@@ -63,7 +63,7 @@ const SESSION_ROOT = [
   "run-analysis/run-analysis-output.ts",
   "stack-bootstrap/executor-node.ts",
   "stack-bootstrap/scaffold-utils.ts",
-  "tool-result-budget.ts",
+  "tool-result-archive.ts",
   "web/web-research-ledger.ts",
   "web/web-search-page-fetch.ts",
   "workspace/workspace-user-write.ts",

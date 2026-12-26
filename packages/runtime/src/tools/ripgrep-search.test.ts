@@ -3,7 +3,8 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { countSearchMatchLines } from "../agent/presentation/result-evidence.js";
-import { describeRgFailure, rgGlob, rgSearch } from "./ripgrep.js";
+import { rgGlob, rgSearch } from "./ripgrep.js";
+import { describeRgFailure } from "./ripgrep-output.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 let root = "";

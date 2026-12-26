@@ -14,7 +14,7 @@ export interface ReadRangeResult {
   truncatedLongLines?: boolean;
 }
 
-// Stated to the model in the archived-output note (`tool-result-budget.ts`).
+// Stated to the model in the archived-output note (`tool-result-archive.ts`).
 // @provenance contract
 export const MAX_LINE_LENGTH = 2000;
 

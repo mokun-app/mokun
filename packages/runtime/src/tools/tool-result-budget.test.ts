@@ -9,13 +9,12 @@ import {
   NOISY_TOOL_RESULT_HISTORY_CHAR_LIMIT,
   RETRIEVAL_TOOL_RESULT_HISTORY_CHAR_LIMIT,
   SEARCH_CLASS_TURN_BUDGET_CHARS,
-  TOOL_RESULT_ARCHIVE_DIR,
-  cleanupArchivedToolOutputs,
   compactToolResultForHistory,
   isSearchClassTool,
   resolveToolResultHistoryCharLimit,
   SearchClassTurnBudget
 } from "./tool-result-budget.js";
+import { TOOL_RESULT_ARCHIVE_DIR, cleanupArchivedToolOutputs } from "./tool-result-archive.js";
 import { makeTempDir, makeTempDirSync } from "@mokun/core/test-support";
 
 describe("compactToolResultForHistory", () => {
