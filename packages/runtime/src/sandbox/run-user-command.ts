@@ -284,9 +284,10 @@ function superviseContainedExec(
 }
 
 /**
- * argv execFile for git / similar CLIs, routed through the same OS sandbox
- * plan as shell tools. Default `fullNetwork: true` because remotes are the
- * job (push/fetch); filesystem still follows the runtime sandbox config.
+ * argv execFile for the git tool's reads, spawned as the shell tools' plan says:
+ * inside the OS sandbox, or directly where there is none. Network is open unless
+ * told otherwise (a partial clone's `diff` and `log` fetch missing objects);
+ * the filesystem follows the runtime sandbox config.
  */
 export function runContainedExecFile(
   file: string,
