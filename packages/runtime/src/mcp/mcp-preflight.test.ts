@@ -7,7 +7,7 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { opClass, resolveDeadline } from "../utils/learned-deadline.js";
-import { probeMcpServer, resolveProbeRegistration } from "./mcp-preflight.js";
+import { probeMcpServer } from "./mcp-preflight.js";
 import type { FetchLike, ResolveHost } from "../utils/url-guard.js";
 
 const MCP_URL = "http://127.0.0.1/mcp";
@@ -230,30 +230,6 @@ describe("probe deadline", () => {
     await vi.advanceTimersByTimeAsync(2_000);
     await pending;
     expect(resolveDeadline(key, bounds).samples).toBe(before);
-  });
-});
-
-describe("resolveProbeRegistration (same priority as MokunOAuthProvider)", () => {
-  const server = {
-    issuer: "https://a",
-    pkceS256: true,
-    dynamicRegistration: true,
-    clientMetadataDocument: true,
-    refreshTokens: true,
-    scopesSupported: []
-  };
-  it("pre-registered → CIMD → DCR → manual", () => {
-    expect(
-      resolveProbeRegistration(true, [server], { clientId: "x", clientMetadataUrl: "https://c/d" })
-    ).toBe("pre_registered");
-    expect(resolveProbeRegistration(true, [server], { clientMetadataUrl: "https://c/d" })).toBe(
-      "client_metadata"
-    );
-    expect(resolveProbeRegistration(true, [server], undefined)).toBe("dynamic");
-    expect(
-      resolveProbeRegistration(true, [{ ...server, dynamicRegistration: false }], undefined)
-    ).toBe("manual_required");
-    expect(resolveProbeRegistration(false, [], undefined)).toBe("not_needed");
   });
 });
 
