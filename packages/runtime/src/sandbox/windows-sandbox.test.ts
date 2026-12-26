@@ -6,18 +6,19 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import {
   buildWindowsSandboxArgv,
   installWindowsSandbox,
+  probeWindowsSandbox,
+  WINDOWS_REGISTRY_PROXY_PORTS
+} from "./windows-sandbox.js";
+import { setWindowsSandboxModulesForTest } from "./windows-sandbox-session.js";
+import {
   isWindowsSandboxSessionReady,
   prepareWindowsSandboxSession,
-  probeWindowsSandbox,
   windowsLoopbackClosed,
   windowsProfileReadCurrent,
-  resolveSrtWinExecutable,
-  setWindowsSandboxModulesForTest,
   windowsSandboxSessionError,
-  windowsWritableRoots,
-  WINDOWS_REGISTRY_PROXY_PORTS,
-  type WindowsSandboxModules
-} from "./windows-sandbox.js";
+  windowsWritableRoots
+} from "./windows-sandbox-session.js";
+import { resolveSrtWinExecutable, type WindowsSandboxModules } from "./windows-sandbox-library.js";
 import { sandboxEscalateHint } from "./escalate-guidance.js";
 import { DEFAULT_WINDOWS_PROXY_PORT_RANGE } from "@anthropic-ai/sandbox-runtime";
 import {

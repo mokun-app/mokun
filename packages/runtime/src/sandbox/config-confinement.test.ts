@@ -15,7 +15,7 @@ import {
 import { buildHomeContainmentRules } from "./home-containment.js";
 import { buildHomeContainmentBindArgs, buildBwrapArgv } from "./linux-bwrap.js";
 import { PROCESS_ENV_ISOLATION_RULES, buildSeatbeltProfile } from "./profile-generator.js";
-import { windowsProjectDenies } from "./windows-sandbox.js";
+import { windowsProjectDenies } from "./windows-project-denies.js";
 
 afterEach(() => {
   vi.restoreAllMocks();

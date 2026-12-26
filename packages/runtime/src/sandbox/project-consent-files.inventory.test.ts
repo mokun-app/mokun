@@ -113,7 +113,7 @@ describe("project consent files: one declaration", () => {
     vi.stubEnv("MOKUN_SRT_WIN", process.execPath);
     const { buildSeatbeltProfile } = await import("./profile-generator.js");
     const { buildBwrapArgv } = await import("./linux-bwrap.js");
-    const { windowsProjectDenies } = await import("./windows-sandbox.js");
+    const { windowsProjectDenies } = await import("./windows-project-denies.js");
 
     const input = { workspaceRoot: root, fullNetwork: false };
     const profile = buildSeatbeltProfile(input);

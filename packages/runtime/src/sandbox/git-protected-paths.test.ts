@@ -175,7 +175,7 @@ describe("git control entries across adapters", () => {
     vi.stubEnv("MOKUN_BWRAP_PATH", path.join(bin, "bwrap"));
     const { buildSeatbeltProfile } = await import("./profile-generator.js");
     const { buildBwrapArgv } = await import("./linux-bwrap.js");
-    const { windowsProjectDenies } = await import("./windows-sandbox.js");
+    const { windowsProjectDenies } = await import("./windows-project-denies.js");
 
     const input = { workspaceRoot: root, fullNetwork: false };
     const profile = buildSeatbeltProfile(input);

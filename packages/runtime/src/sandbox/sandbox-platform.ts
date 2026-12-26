@@ -10,7 +10,7 @@ import { LINUX_USER_DATA_ROOTS, isBwrapAvailable } from "./linux-bwrap.js";
 import { getCachedOsSandboxReadiness } from "./os-sandbox-readiness.js";
 import { DARWIN_USER_DATA_ROOTS } from "./profile-generator.js";
 import { getShellSandboxRuntimeConfig } from "./sandbox-runtime-config.js";
-import { isWindowsSandboxSessionReady } from "./windows-sandbox.js";
+import { isWindowsSandboxSessionReady } from "./windows-sandbox-session.js";
 
 export const SANDBOX_EXEC_PATH = "/usr/bin/sandbox-exec";
 

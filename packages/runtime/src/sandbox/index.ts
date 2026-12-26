@@ -37,11 +37,9 @@ export {
   resolveBwrapExecutable
 } from "./linux-bwrap.js";
 
-export {
-  buildWindowsSandboxArgv,
-  isWindowsSandboxSessionReady,
-  resolveSrtWinExecutable
-} from "./windows-sandbox.js";
+export { buildWindowsSandboxArgv } from "./windows-sandbox.js";
+export { isWindowsSandboxSessionReady } from "./windows-sandbox-session.js";
+export { resolveSrtWinExecutable } from "./windows-sandbox-library.js";
 
 export {
   getCachedOsSandboxReadiness,

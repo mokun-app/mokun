@@ -7,7 +7,7 @@ import { sandboxEscalateHint } from "./escalate-guidance.js";
 import { readOnlyFilePaths } from "./project-protected-paths.js";
 import { buildBwrapArgv } from "./linux-bwrap.js";
 import { buildSeatbeltProfile, escapeSeatbeltPath } from "./profile-generator.js";
-import { windowsProjectDenies } from "./windows-sandbox.js";
+import { windowsProjectDenies } from "./windows-project-denies.js";
 
 function libraryWithDocument(): { workspace: string; library: string; document: string } {
   const workspace = fs.realpathSync(makeTempDirSync("mokun-ro-ws-"));

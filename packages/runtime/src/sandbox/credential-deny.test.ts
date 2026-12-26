@@ -23,12 +23,10 @@ import { deniedCredentialFile, sandboxDenialFacts } from "./denial-targets.js";
 import { sandboxEscalateHint } from "./escalate-guidance.js";
 import { gitProtectedPaths } from "./git-protected-paths.js";
 import { buildSeatbeltProfile } from "./profile-generator.js";
-import {
-  buildWindowsSandboxArgv,
-  prepareWindowsSandboxSession,
-  setWindowsSandboxModulesForTest,
-  type WindowsSandboxModules
-} from "./windows-sandbox.js";
+import { buildWindowsSandboxArgv } from "./windows-sandbox.js";
+import { setWindowsSandboxModulesForTest } from "./windows-sandbox-session.js";
+import { prepareWindowsSandboxSession } from "./windows-sandbox-session.js";
+import { type WindowsSandboxModules } from "./windows-sandbox-library.js";
 
 function seedProject(): string {
   const root = canonicalizeSandboxPath(makeTempDirSync("mokun-cred-"));
@@ -357,7 +355,7 @@ describe("widened credential files", () => {
 
   it("drops the granted file from the Windows read denies", async () => {
     vi.stubEnv("MOKUN_SRT_WIN", process.execPath);
-    const { windowsProjectDenies } = await import("./windows-sandbox.js");
+    const { windowsProjectDenies } = await import("./windows-project-denies.js");
     const root = seedProject();
     vi.spyOn(os, "homedir").mockReturnValue(makeTempDirSync("mokun-cred-home-"));
     const denies = windowsProjectDenies({

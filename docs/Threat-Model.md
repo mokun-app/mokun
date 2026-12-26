@@ -57,7 +57,7 @@ Every `shell_exec` / `shell_start` command runs through `resolveShellSpawnPlan` 
 | -------- | ---------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | macOS    | Seatbelt via `sandbox-exec`, deny-default profile (`profile-generator.ts`)         | workspace, OS temp, toolchain caches, skill state | loopback plus a registry-allowlist proxy; Mokun's IPC port and configured model-server ports denied |
 | Linux    | bubblewrap (`linux-bwrap.ts`): read-only bind of `/`, private `/tmp`, empty `/run` | same set                                          | `--unshare-net`; registry proxy through a bound Unix socket                                         |
-| Windows  | `srt-win` session policy (`windows-sandbox.ts`)                                    | session ACL grants                                | offline (WFP fence), plus all of loopback once the setup opened it (no per-port deny)               |
+| Windows  | `srt-win` session policy (`windows-sandbox-session.ts`)                            | session ACL grants                                | offline (WFP fence), plus all of loopback once the setup opened it (no per-port deny)               |
 
 What the profile closes, verified in the profile and bwrap builders:
 

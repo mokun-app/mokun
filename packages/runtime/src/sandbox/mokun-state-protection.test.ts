@@ -14,12 +14,10 @@ import {
 import { resolveShellSpawnPlan } from "./resolve-shell-spawn-plan.js";
 import { setShellSandboxRuntimeConfig } from "./sandbox-runtime-config.js";
 import { buildSeatbeltProfile } from "./profile-generator.js";
-import {
-  buildWindowsSandboxArgv,
-  prepareWindowsSandboxSession,
-  setWindowsSandboxModulesForTest,
-  type WindowsSandboxModules
-} from "./windows-sandbox.js";
+import { buildWindowsSandboxArgv } from "./windows-sandbox.js";
+import { setWindowsSandboxModulesForTest } from "./windows-sandbox-session.js";
+import { prepareWindowsSandboxSession } from "./windows-sandbox-session.js";
+import { type WindowsSandboxModules } from "./windows-sandbox-library.js";
 
 afterEach(() => {
   vi.restoreAllMocks();

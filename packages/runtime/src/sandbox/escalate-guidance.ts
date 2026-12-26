@@ -3,7 +3,7 @@
  * withholds, what works inside it, and when to escalate.
  */
 import type { OsSandboxHelper } from "./os-sandbox-readiness.js";
-import { windowsLoopbackClosed } from "./windows-sandbox.js";
+import { windowsLoopbackClosed } from "./windows-sandbox-session.js";
 import { splitShellCommandSegments, segmentCommandWord } from "./shell/shell-command-segments.js";
 import type { SandboxWidening, ReadOnlyDocument } from "./types.js";
 import { SWIFT_IN_SANDBOX_FLAG } from "./in-sandbox-switches.js";

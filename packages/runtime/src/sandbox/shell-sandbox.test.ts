@@ -29,11 +29,9 @@ import {
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { posixShellCommandArgv } from "./agent-shell-path.js";
 import { getSkillStateRoot } from "../utils/skill-paths.js";
-import {
-  prepareWindowsSandboxSession,
-  setWindowsSandboxModulesForTest,
-  type WindowsSandboxModules
-} from "./windows-sandbox.js";
+import { prepareWindowsSandboxSession } from "./windows-sandbox-session.js";
+import { setWindowsSandboxModulesForTest } from "./windows-sandbox-session.js";
+import { type WindowsSandboxModules } from "./windows-sandbox-library.js";
 
 describe("buildSeatbeltProfile", () => {
   it("scopes signals to the sandbox so a command cannot kill unrelated processes", () => {

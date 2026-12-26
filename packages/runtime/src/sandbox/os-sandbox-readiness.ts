@@ -23,14 +23,13 @@ import { existsSync } from "node:fs";
 import os from "node:os";
 import { buildBwrapArgv, resolveBwrapExecutable } from "./linux-bwrap.js";
 import type { ShellSandboxProfileInput } from "./types.js";
+import { installWindowsSandbox, probeWindowsSandbox } from "./windows-sandbox.js";
 import {
-  installWindowsSandbox,
   isWindowsSandboxSessionReady,
   windowsLoopbackClosed,
   prepareWindowsSandboxSession,
-  probeWindowsSandbox,
   windowsSandboxSessionError
-} from "./windows-sandbox.js";
+} from "./windows-sandbox-session.js";
 
 const SANDBOX_EXEC_PATH = "/usr/bin/sandbox-exec";
 const PROBE_TIMEOUT_MS = 5_000;

@@ -19,11 +19,11 @@ import {
   type ResolveShellSpawnPlanInput
 } from "./spawn-plan-common.js";
 import type { ShellSandboxConfig, ShellSandboxProfileInput, ShellSpawnPlan } from "./types.js";
+import { buildWindowsSandboxArgv } from "./windows-sandbox.js";
 import {
-  buildWindowsSandboxArgv,
   isWindowsSandboxSessionReady,
   windowsProfileReadCurrent
-} from "./windows-sandbox.js";
+} from "./windows-sandbox-session.js";
 
 /**
  * Names the library or the sandbox account owns: PATH / PATHEXT (set from the
