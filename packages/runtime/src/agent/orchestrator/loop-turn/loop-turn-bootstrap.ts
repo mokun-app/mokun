@@ -218,6 +218,60 @@ async function prepareHarnessRecovery(
   });
 }
 
+/** Chat's append-only submit context: folder localization and the deliverable routing note. */
+async function commitChatSubmitContext(
+  ctx: Pick<LoopTurnContext, "bootstrapRecord">,
+  options: LoopTurnBootstrapOptions,
+  submit: { userMessage: string; harness: TaskHarnessContext; timer: BootstrapTimer }
+): Promise<void> {
+  const { userMessage: latestUserMessage, harness, timer } = submit;
+  const submitted: Array<{ text: string; id: string }> = [];
+  // A chat with a working folder: the files its index matches for this request, append-only
+  // (`code-localization.ts`) — every request, in any language; a greeting finds nothing.
+  if (options.workingFolder && options.searchProjectKnowledge) {
+    const endFolder = timer.startPhase("semantic_overlays");
+    const block = await buildFolderLocalizationBlock({
+      userMessage: latestUserMessage,
+      search: options.searchProjectKnowledge,
+      folderRoot: options.workingFolder,
+      offeredToolNames: options.offeredToolNames ?? new Set()
+    });
+    endFolder();
+    if (block) submitted.push({ text: block, id: FOLDER_LOCALIZATION_BLOCK_ID });
+  }
+  // Spec-driven artifact family of the request (any language) — a routing hint, append-only.
+  const routing = harness.deliverableFamily
+    ? formatDeliverableRoutingNote(harness.deliverableFamily)
+    : undefined;
+  if (routing) submitted.push({ text: routing, id: DELIVERABLE_ROUTING_BLOCK_ID });
+  // Recorded like the code-mode layer, so a compaction re-seats them.
+  ctx.bootstrapRecord.commitProjectLayer({
+    text: submitted.map((block) => block.text).join("\n\n"),
+    blocks: submitted.map((block) => block.text),
+    blockIds: submitted.map((block) => block.id)
+  });
+  for (const block of submitted) options.addSystemMessage(block.text, block.id);
+}
+
+/** Renders the plan stores' blocks within budget, records the layer and adds its blocks. */
+function commitCodeProjectLayer(
+  ctx: Pick<LoopTurnContext, "bootstrapRecord">,
+  options: Pick<LoopTurnBootstrapOptions, "addSystemMessage">,
+  layerBlocks: ProjectLayerBlock[],
+  budget: number,
+  harness: TaskHarnessContext
+): void {
+  const layer = renderProjectLayer(layerBlocks, budget, {
+    compactDerived: resolveSteeringForServingClass(harness.servingClass) === "minimal"
+  });
+  ctx.bootstrapRecord.commitProjectLayer({
+    text: layer.blocks.join("\n\n"),
+    blocks: [...layer.blocks],
+    blockIds: [...layer.keptIds]
+  });
+  layer.blocks.forEach((text, i) => options.addSystemMessage(text, layer.keptIds[i]));
+}
+
 /**
  * Submit start: resolves the submit facts, builds the `LoopTurnContext` from
  * them, and (code mode) renders the budgeted project layer.
@@ -238,32 +292,11 @@ export async function bootstrapLoopTurnContext(
   // Code mode only: workplan prompt layer. The workplan + evidence plane own
   // done criteria.
   if (ctx.responseMode === "chat") {
-    const submitted: Array<{ text: string; id: string }> = [];
-    // A chat with a working folder: the files its index matches for this request, append-only
-    // (`code-localization.ts`) — every request, in any language; a greeting finds nothing.
-    if (options.workingFolder && options.searchProjectKnowledge) {
-      const endFolder = timer.startPhase("semantic_overlays");
-      const block = await buildFolderLocalizationBlock({
-        userMessage: latestUserMessage,
-        search: options.searchProjectKnowledge,
-        folderRoot: options.workingFolder,
-        offeredToolNames: options.offeredToolNames ?? new Set()
-      });
-      endFolder();
-      if (block) submitted.push({ text: block, id: FOLDER_LOCALIZATION_BLOCK_ID });
-    }
-    // Spec-driven artifact family of the request (any language) — a routing hint, append-only.
-    const routing = harness.deliverableFamily
-      ? formatDeliverableRoutingNote(harness.deliverableFamily)
-      : undefined;
-    if (routing) submitted.push({ text: routing, id: DELIVERABLE_ROUTING_BLOCK_ID });
-    // Recorded like the code-mode layer, so a compaction re-seats them.
-    ctx.bootstrapRecord.commitProjectLayer({
-      text: submitted.map((block) => block.text).join("\n\n"),
-      blocks: submitted.map((block) => block.text),
-      blockIds: submitted.map((block) => block.id)
+    await commitChatSubmitContext(ctx, options, {
+      userMessage: latestUserMessage,
+      harness,
+      timer
     });
-    for (const block of submitted) options.addSystemMessage(block.text, block.id);
     ctx.bootstrapRecord.setTiming(timer.finish());
     return ctx;
   }
@@ -317,15 +350,7 @@ export async function bootstrapLoopTurnContext(
     timer,
     layerBlocks
   });
-  const layer = renderProjectLayer(layerBlocks, projectLayerBudget, {
-    compactDerived: resolveSteeringForServingClass(harness.servingClass) === "minimal"
-  });
-  ctx.bootstrapRecord.commitProjectLayer({
-    text: layer.blocks.join("\n\n"),
-    blocks: [...layer.blocks],
-    blockIds: [...layer.keptIds]
-  });
-  layer.blocks.forEach((text, i) => options.addSystemMessage(text, layer.keptIds[i]));
+  commitCodeProjectLayer(ctx, options, layerBlocks, projectLayerBudget, harness);
   ctx.bootstrapRecord.setTiming(timer.finish());
   return ctx;
 }
