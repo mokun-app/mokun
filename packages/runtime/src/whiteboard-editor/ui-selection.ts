@@ -79,6 +79,112 @@ function currentColor(spec: WhiteboardSpec, id: string | undefined): string | un
   }
 }
 
+/** Alignment for the first item, when it holds text. */
+function firstAlignControls(scope: FormatScope): HTMLElement[] {
+  const first = scope.first;
+  if (first && (first.kind === "text" || first.kind === "sticky" || first.kind === "shape")) {
+    return [
+      alignControls(scope.actions, first.align ?? (first.kind === "text" ? "left" : "center"))
+    ];
+  }
+  return [];
+}
+
+/** While typing: text formatting only. */
+function textEditControls(scope: FormatScope): HTMLElement[] {
+  return [...textControls(scope), ...firstAlignControls(scope)];
+}
+
+/** Locked: nothing to format — unlock, react, or comment. */
+function lockedControls(actions: Actions, popovers: Popovers): HTMLElement[] {
+  return [
+    lockButton(actions, true),
+    reactButton(actions, popovers),
+    iconButton("comment", "Comment", () => actions.commentOnSelection())
+  ];
+}
+
+/** Only lines selected: their format and path tools. */
+function lineControls(scope: FormatScope): HTMLElement[] {
+  const controls = [
+    ...connectorControls(scope),
+    iconButton("shapes", "Insert shape", () => scope.actions.board.insertShapeOnLine())
+  ];
+  if (scope.connector?.waypoints)
+    controls.push(iconButton("curved", "Reset path", () => scope.actions.board.resetPath()));
+  controls.push(separator());
+  return controls;
+}
+
+/** The format controls of the selected kinds: shape, table, card, color and text. */
+function kindControls(
+  scope: FormatScope,
+  kinds: Set<Kind>,
+  single: Kind | undefined,
+  firstId: string | undefined
+): HTMLElement[] {
+  const first = scope.first;
+  const controls: HTMLElement[] = [];
+  if (single === "shape") controls.push(...shapeControls(scope));
+  else if (single === "table" && first?.kind === "table")
+    controls.push(...tableControls(scope.actions, first.header === true));
+  else if (single === "card" && first?.kind === "card")
+    controls.push(...cardControls(scope.actions, scope.popovers, first));
+  else if (
+    [...kinds].some(
+      (kind) =>
+        kind !== "image" &&
+        kind !== "frame" &&
+        kind !== "emoji" &&
+        kind !== "table" &&
+        kind !== "page"
+    )
+  ) {
+    const color = currentColor(scope.spec, firstId);
+    controls.push(
+      colorButton(scope, "Color", color, (hex) => scope.actions.format({ color: hex }, "color"))
+    );
+  }
+  if (kinds.has("text") || kinds.has("sticky") || kinds.has("shape")) {
+    controls.push(separator(), ...textControls(scope), ...firstAlignControls(scope));
+  }
+  return controls;
+}
+
+/** Arrange, group, react, comment, duplicate, paint order and lock. */
+function arrangeControls(
+  scope: FormatScope,
+  kinds: Set<Kind>,
+  count: number,
+  elements: Array<{ group?: string | undefined }>
+): HTMLElement[] {
+  const { actions, popovers } = scope;
+  const controls: HTMLElement[] = [separator()];
+  if (count > 1) {
+    controls.push(arrangeButton(actions, popovers, count));
+    if (elements.length > 1)
+      controls.push(
+        groupButton(
+          actions,
+          elements.some((element) => element.group !== undefined)
+        )
+      );
+  }
+  if (elements.length > 0) controls.push(reactButton(actions, popovers));
+  controls.push(
+    iconButton("comment", "Comment", () => actions.commentOnSelection()),
+    iconButton("duplicate", "Duplicate (⌘D)", () => actions.duplicateSelection())
+  );
+  if (!kinds.has("frame") && !kinds.has("connector")) {
+    controls.push(
+      iconButton("front", "Bring to front", () => actions.reorder(true)),
+      iconButton("back", "Send to back", () => actions.reorder(false))
+    );
+  }
+  controls.push(lockButton(actions, false));
+  return controls;
+}
+
 export class SelectionBar {
   private readonly bar = h("div", { class: "wb-surface wb-bar wb-edit-only" });
   private signature = "";
@@ -147,82 +253,15 @@ export class SelectionBar {
           locate(spec, id)?.element.locked ||
           spec.frames.some((frame) => frame.id === id && frame.locked)
       );
-    const first = scope.first;
-    if (editingText) {
-      this.bar.append(...textControls(scope));
-      if (first && (first.kind === "text" || first.kind === "sticky" || first.kind === "shape")) {
-        this.bar.append(
-          alignControls(this.actions, first.align ?? (first.kind === "text" ? "left" : "center"))
-        );
-      }
-    } else if (allLocked) {
-      // Locked: nothing to format — unlock, react, or comment.
-      this.bar.append(
-        lockButton(this.actions, true),
-        reactButton(this.actions, this.popovers),
-        iconButton("comment", "Comment", () => this.actions.commentOnSelection())
-      );
-    } else if (onlyConnectors) {
-      this.bar.append(...connectorControls(scope));
-      this.bar.append(
-        iconButton("shapes", "Insert shape", () => this.actions.board.insertShapeOnLine())
-      );
-      if (scope.connector?.waypoints)
-        this.bar.append(iconButton("curved", "Reset path", () => this.actions.board.resetPath()));
-      this.bar.append(separator());
-    } else {
+    if (editingText) this.bar.append(...textEditControls(scope));
+    else if (allLocked) this.bar.append(...lockedControls(this.actions, this.popovers));
+    else if (onlyConnectors) this.bar.append(...lineControls(scope));
+    else {
       const single = kinds.size === 1 ? [...kinds][0] : undefined;
-      if (single === "shape") this.bar.append(...shapeControls(scope));
-      else if (single === "table" && first?.kind === "table")
-        this.bar.append(...tableControls(this.actions, first.header === true));
-      else if (single === "card" && first?.kind === "card")
-        this.bar.append(...cardControls(this.actions, this.popovers, first));
-      else if (
-        [...kinds].some(
-          (kind) =>
-            kind !== "image" &&
-            kind !== "frame" &&
-            kind !== "emoji" &&
-            kind !== "table" &&
-            kind !== "page"
-        )
-      ) {
-        const color = currentColor(spec, ids[0]);
-        this.bar.append(
-          colorButton(scope, "Color", color, (hex) => this.actions.format({ color: hex }, "color"))
-        );
-      }
-      if (kinds.has("text") || kinds.has("sticky") || kinds.has("shape")) {
-        this.bar.append(separator(), ...textControls(scope));
-        if (first && (first.kind === "text" || first.kind === "sticky" || first.kind === "shape")) {
-          this.bar.append(
-            alignControls(this.actions, first.align ?? (first.kind === "text" ? "left" : "center"))
-          );
-        }
-      }
-      this.bar.append(separator());
-      if (ids.length > 1) {
-        this.bar.append(arrangeButton(this.actions, this.popovers, ids.length));
-        if (elements.length > 1)
-          this.bar.append(
-            groupButton(
-              this.actions,
-              elements.some((element) => element.group !== undefined)
-            )
-          );
-      }
-      if (elements.length > 0) this.bar.append(reactButton(this.actions, this.popovers));
       this.bar.append(
-        iconButton("comment", "Comment", () => this.actions.commentOnSelection()),
-        iconButton("duplicate", "Duplicate (⌘D)", () => this.actions.duplicateSelection())
+        ...kindControls(scope, kinds, single, ids[0]),
+        ...arrangeControls(scope, kinds, ids.length, elements)
       );
-      if (!kinds.has("frame") && !kinds.has("connector")) {
-        this.bar.append(
-          iconButton("front", "Bring to front", () => this.actions.reorder(true)),
-          iconButton("back", "Send to back", () => this.actions.reorder(false))
-        );
-      }
-      this.bar.append(lockButton(this.actions, false));
     }
     if (!editingText && !allLocked)
       this.bar.append(
