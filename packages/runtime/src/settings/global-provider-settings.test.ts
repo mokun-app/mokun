@@ -9,7 +9,6 @@ import {
   resetModelIdentityRefs
 } from "../models/model-identity.js";
 import {
-  customProviderWireId,
   declareEnabledModelOverrides,
   enabledModelsForPicker,
   hasGlobalProviderSettings,
@@ -18,13 +17,13 @@ import {
   migrateProviderCatalog,
   migrateSeededProvider,
   migrateUntouchedWebSearch,
-  parseCustomSlotId,
   pickGlobalProviderSettings,
   resolveCustomSlot,
   resolveSettingsWithGlobalProvider,
   saveGlobalProviderSettings,
   stripGlobalProviderSettings
 } from "./global-provider-settings.js";
+import { customProviderWireId, parseCustomSlotId } from "../models/custom-provider-id.js";
 import { makeTempDir } from "@mokun/core/test-support";
 
 describe("global provider settings", () => {

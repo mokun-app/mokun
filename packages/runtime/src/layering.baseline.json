@@ -32,7 +32,6 @@
     "design <-> skills",
     "design <-> tools",
     "local-engine <-> provider",
-    "models <-> settings",
     "skills <-> tools"
   ]
 }

@@ -1,6 +1,6 @@
 import type { ModelChoice } from "../models/model-choices.js";
 import type { ProviderModelRef } from "../models/model-availability.js";
-import type { ConnectedProviderRow } from "../models/connected-providers.js";
+import type { ConnectedProviderRow } from "../settings/connected-providers.js";
 import type { LocalEngineStatus } from "../local-engine/local-library-types.js";
 import type { ProviderCatalogStatusRow } from "../models/provider-catalog-status.js";
 import type { SnapshotIdentityCache } from "./state-snapshot-cache.js";

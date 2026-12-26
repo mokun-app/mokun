@@ -6,18 +6,20 @@
  * (`connectedProviders`).
  */
 
-import type { AppSettings } from "../settings/app-settings.js";
-import { PROVIDER_REGISTRY, isLocalProvider, type ProviderType } from "./provider-types.js";
+import type { AppSettings } from "./app-settings.js";
+import { PROVIDER_REGISTRY, isLocalProvider, type ProviderType } from "../models/provider-types.js";
+import {
+  enabledModelsForPicker,
+  listCustomProviderSlots,
+  resolveCustomSlot
+} from "./global-provider-settings.js";
 import {
   customProviderWireId,
-  enabledModelsForPicker,
   isCustomProviderId,
-  listCustomProviderSlots,
-  LEGACY_CUSTOM_SLOT_ID,
-  resolveCustomSlot
-} from "../settings/global-provider-settings.js";
-import { isSelfHostedProviderUrl } from "./provider-url-utils.js";
-import { defaultProviderId } from "./role-provider-policy.js";
+  LEGACY_CUSTOM_SLOT_ID
+} from "../models/custom-provider-id.js";
+import { isSelfHostedProviderUrl } from "../models/provider-url-utils.js";
+import { defaultProviderId } from "../models/role-provider-policy.js";
 
 export type ConnectedProviderKind = "local" | "apiKey" | "plan" | "custom";
 export type ProviderCredential = "ok" | "missing" | "rejected" | "expired" | "notRequired";

@@ -16,7 +16,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { getGlobalProviderSettingsPath, parseCustomSlotId } from "./global-provider-settings.js";
+import { getGlobalProviderSettingsPath } from "./global-provider-settings.js";
+import { parseCustomSlotId } from "../models/custom-provider-id.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";

@@ -631,9 +631,9 @@ export {
   type CredentialEvidence,
   type ModelChoicePause,
   type PlanCredential
-} from "./models/connected-providers.js";
+} from "./settings/connected-providers.js";
 export { liveModelCorrection, modelChoiceSuccessor } from "./models/live-model-invariant.js";
-export { removeProviderFromSettings } from "./models/remove-provider.js";
+export { removeProviderFromSettings } from "./settings/remove-provider.js";
 export {
   modelChoiceFactsResolver,
   type ModelChoiceEvidence,

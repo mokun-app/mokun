@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultSettings, type AppSettings } from "../settings/app-settings.js";
+import { defaultSettings, type AppSettings } from "./app-settings.js";
 import { configuredProviders } from "./connected-providers.js";
 import { removeProviderFromSettings } from "./remove-provider.js";
 

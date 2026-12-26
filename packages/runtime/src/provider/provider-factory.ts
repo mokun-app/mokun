@@ -37,12 +37,14 @@ import { defaultProviderId, hasSelectedProvider } from "../models/role-provider-
 import type { AppSettings } from "../settings/app-settings.js";
 import { PLACEHOLDER_PROVIDER_API_KEY } from "../settings/app-settings.js";
 import {
-  customProviderWireId,
-  isCustomProviderId,
-  LEGACY_CUSTOM_SLOT_ID,
   listCustomProviderSlots,
   resolveCustomSlot
 } from "../settings/global-provider-settings.js";
+import {
+  customProviderWireId,
+  isCustomProviderId,
+  LEGACY_CUSTOM_SLOT_ID
+} from "../models/custom-provider-id.js";
 
 function resolveProviderKind(provider: string): ProviderType {
   const id = provider.trim();

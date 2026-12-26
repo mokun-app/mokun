@@ -1,5 +1,5 @@
 import type { ProviderModelRef } from "./model-availability.js";
-import type { ModelChoicePause } from "./connected-providers.js";
+import type { ModelChoicePause } from "../settings/connected-providers.js";
 import type { ModelChoiceFacts } from "./model-choice-facts.js";
 
 /** One selectable model in the chat picker, with the provider it runs on. */

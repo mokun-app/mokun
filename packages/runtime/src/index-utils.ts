@@ -64,10 +64,15 @@ export {
   getProjectSettingsPath
 } from "./settings/settings-persistence.js";
 export {
-  GLOBAL_PROVIDER_SETTINGS_FILE,
-  GLOBAL_PROVIDER_SETTING_KEYS,
   LEGACY_CUSTOM_SLOT_ID,
   CUSTOM_PROVIDER_PREFIX,
+  customProviderWireId,
+  parseCustomSlotId,
+  isCustomProviderId
+} from "./models/custom-provider-id.js";
+export {
+  GLOBAL_PROVIDER_SETTINGS_FILE,
+  GLOBAL_PROVIDER_SETTING_KEYS,
   getGlobalProviderSettingsPath,
   hasGlobalProviderSettings,
   pickGlobalProviderSettings,
@@ -77,9 +82,6 @@ export {
   saveGlobalProviderSettings,
   resolveSettingsWithGlobalProvider,
   GLOBAL_PROJECT_DEFAULT_KEYS,
-  customProviderWireId,
-  parseCustomSlotId,
-  isCustomProviderId,
   listCustomProviderSlots,
   resolveCustomSlot,
   declareEnabledModelOverrides,

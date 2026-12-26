@@ -4,17 +4,16 @@
  * The live-model invariant then picks the successor on the save that follows.
  */
 
-import type { AppSettings } from "../settings/app-settings.js";
-import { PROVIDER_REGISTRY, type ProviderType } from "./provider-types.js";
-import { providerFieldLayout } from "./provider-credential-fields.js";
+import type { AppSettings } from "./app-settings.js";
+import { PROVIDER_REGISTRY, type ProviderType } from "../models/provider-types.js";
+import { providerFieldLayout } from "../models/provider-credential-fields.js";
+import { enabledModelsForPicker, listCustomProviderSlots } from "./global-provider-settings.js";
 import {
   LEGACY_CUSTOM_SLOT_ID,
   customProviderWireId,
-  enabledModelsForPicker,
-  listCustomProviderSlots,
   parseCustomSlotId
-} from "../settings/global-provider-settings.js";
-import { defaultProviderId } from "./role-provider-policy.js";
+} from "../models/custom-provider-id.js";
+import { defaultProviderId } from "../models/role-provider-policy.js";
 
 const MAP_FIELD = /^map:([A-Za-z]+):(.+)$/;
 

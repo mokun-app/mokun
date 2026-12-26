@@ -1,5 +1,5 @@
 import type { ServingClass } from "../contracts/task-shape.js";
-import { isCustomProviderId } from "../settings/global-provider-settings.js";
+import { isCustomProviderId } from "./custom-provider-id.js";
 import type { ModelReliabilityTier } from "./model-runtime-profile.js";
 import { isLocalProvider } from "./provider-types.js";
 import { isSelfHostedProviderUrl } from "./provider-url-utils.js";
