@@ -9,7 +9,7 @@
  * open, server gone) has no owner and is not read-only — fail closed.
  */
 
-import type { BridgedTool } from "./mcp-tool-bridge.js";
+import type { BridgedTool } from "./mcp-bridged-tool.js";
 
 export type McpOwnedTool = Pick<BridgedTool, "name" | "serverId" | "readOnly"> &
   Partial<

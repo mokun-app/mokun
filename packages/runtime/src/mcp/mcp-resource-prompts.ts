@@ -11,7 +11,7 @@ import { mcpNameSegment } from "../tools/mcp-tool-names.js";
 import { capDescription, coercePromptArgs, parseToolArgs } from "./mcp-tool-bridge-helpers.js";
 import { sanitizeServerDeclaredText } from "../agent/provenance/hidden-text-sanitizer.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
-import type { BridgedTool, McpPromptCommand } from "./mcp-tool-bridge.js";
+import type { BridgedTool, McpPromptCommand } from "./mcp-bridged-tool.js";
 
 type AnyMcpClient = StdioMcpClient | HttpMcpClient;
 

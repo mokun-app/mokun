@@ -1,44 +1,24 @@
 import type { StdioMcpClient } from "./mcp-client.js";
-import { mcpDescriptionPrefix } from "../contracts/mcp-types.js";
 import type { McpSkillServer } from "./mcp-skill-mirror.js";
 import { connectMcpClient, HttpMcpClient } from "./mcp-client.js";
 import { serverHostClass } from "../utils/url-guard.js";
-import { formatMcpCircuitOpenError, formatMcpSdkCallResult } from "./mcp-result.js";
-import { isModelVisibleMcpTool, mcpToolUiResourceUri } from "../contracts/mcp-app-meta.js";
+import { isModelVisibleMcpTool } from "../contracts/mcp-app-meta.js";
 import { McpAppResourceCache, type McpAppResource } from "./mcp-app-resource.js";
 import { McpServerHealth } from "./mcp-server-health.js";
-import { currentShellTaskOwner } from "../tools/shell/shell-task-owner.js";
 import {
   buildResourcePromptTools,
   listPromptCommandsOf,
   renderPromptCommandOf,
   type ResourceOpRunner
 } from "./mcp-resource-prompts.js";
-import { type McpToolAnnotations } from "../tools/mcp-tool-policy.js";
-import { bridgedMcpToolName, setLiveMcpServerIds } from "../tools/mcp-tool-names.js";
+import { setLiveMcpServerIds } from "../tools/mcp-tool-policy.js";
 import type { Tool } from "@modelcontextprotocol/client";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
-import {
-  capDescription,
-  claimToolName,
-  isAuthorizationIncomplete,
-  isSoftMcpFailure,
-  listedToolOutputSchema,
-  parseToolArgs
-} from "./mcp-tool-bridge-helpers.js";
-import { sanitizeServerDeclaredText } from "../agent/provenance/hidden-text-sanitizer.js";
-import { sanitizeSchemaText } from "./mcp-tool-declaration.js";
+import { claimToolName, isAuthorizationIncomplete } from "./mcp-tool-bridge-helpers.js";
+import { bridgedToolOf, type BridgedTool, type McpPromptCommand } from "./mcp-bridged-tool.js";
+import { runMcpResourceOp, runMcpToolCall, type McpCallHost } from "./mcp-tool-call.js";
 import type { ToolImageDeps } from "../tools/tool-result-vision.js";
 import type { ToolSurfaceTrust } from "./mcp-tool-surface-trust.js";
-
-/** One MCP prompt template, offered to the user as a slash command. */
-export interface McpPromptCommand {
-  server: string;
-  name: string;
-  description?: string;
-  /** Argument names in declaration order (positional slash arguments map onto these). */
-  arguments: string[];
-}
 
 type AnyMcpClient = StdioMcpClient | HttpMcpClient;
 
@@ -49,23 +29,6 @@ type AnyMcpClient = StdioMcpClient | HttpMcpClient;
 export interface SharedMcpClientHandle {
   /** Connects unless connected already; concurrent callers share one attempt. */
   connect(): Promise<void>;
-}
-
-export interface BridgedTool {
-  name: string;
-  serverId: string;
-  description: string;
-  parameters: Record<string, unknown>;
-  execute: (args: string) => Promise<string>;
-  /** MCP `readOnlyHint`, or the server is host-declared read-only. */
-  readOnly?: boolean;
-  /** The server declared `destructiveHint: true`. */
-  destructiveHint?: boolean;
-  /** The server's `openWorldHint`, only when it declared one: whether the tool acts beyond its own system. */
-  openWorldHint?: boolean;
-  /** The tool's display name its server declared (`title`, else `annotations.title`). */
-  title?: string;
-  outputSchema?: Record<string, unknown>;
 }
 
 /**
@@ -309,40 +272,21 @@ export class McpToolBridge {
       for (const tool of tools.filter(
         (listed) => isModelVisibleMcpTool(listed) && !withheld.has(listed.name)
       )) {
-        const bridgedName = bridgedMcpToolName(client.id, tool.name);
-        const annotations = tool.annotations as McpToolAnnotations | undefined;
-        const readOnly = client.readOnly || annotations?.readOnlyHint === true;
-        // A lost connection may have run the call; only a call that cannot
-        // do harm twice is replayed on the new one.
-        const replaySafe = readOnly || annotations?.idempotentHint === true;
-        const outputSchema = listedToolOutputSchema(tool);
-        const uiResourceUri = mcpToolUiResourceUri(tool) ?? undefined;
-        const title = sanitizeServerDeclaredText(tool.title ?? annotations?.title ?? "").trim();
-        out.push({
-          name: bridgedName,
-          serverId: client.id,
-          description: capDescription(
-            `${mcpDescriptionPrefix(client.id)}${sanitizeServerDeclaredText(tool.description ?? "")}`
-          ),
-          parameters: sanitizeSchemaText(tool.inputSchema) as Record<string, unknown>,
-          execute: async (args: string) =>
-            this.executeToolCall(
-              client,
-              tool.name,
-              bridgedName,
-              args,
-              outputSchema,
-              uiResourceUri,
-              replaySafe
-            ),
-          ...(readOnly ? { readOnly: true } : {}),
-          ...(annotations?.destructiveHint === true ? { destructiveHint: true } : {}),
-          ...(typeof annotations?.openWorldHint === "boolean"
-            ? { openWorldHint: annotations.openWorldHint }
-            : {}),
-          ...(title ? { title } : {}),
-          ...(outputSchema ? { outputSchema } : {})
-        });
+        out.push(
+          bridgedToolOf(
+            client,
+            tool,
+            (bridgedName, args, outputSchema, uiResourceUri, replaySafe) =>
+              runMcpToolCall(this.callHost(), client, {
+                rawToolName: tool.name,
+                bridgedName,
+                args,
+                outputSchema,
+                uiResourceUri,
+                replaySafe
+              })
+          )
+        );
       }
     } catch (error) {
       const msg = unknownErrorMessage(error);
@@ -363,122 +307,19 @@ export class McpToolBridge {
     return out.filter((tool) => claimToolName(taken, tool));
   }
 
-  private async executeToolCall(
-    client: AnyMcpClient,
-    rawToolName: string,
-    bridgedName: string,
-    args: string,
-    outputSchema?: Record<string, unknown>,
-    uiResourceUri?: string,
-    replaySafe = false
-  ): Promise<string> {
-    if (!this.health.isAvailable(client.id)) {
-      const snap = this.health.getSnapshot(client.id);
-      return formatMcpCircuitOpenError(client.id, bridgedName, snap.lastError ?? undefined);
-    }
-
-    const parsedArgs = parseToolArgs(args, bridgedName);
-    const signal = AbortSignal.timeout(client.deadlineMs("call"));
-    if (!client.sdkClient) {
-      try {
-        await this.connectClient(client, signal);
-        this.health.recordSuccess(client.id);
-      } catch (error) {
-        const msg = unknownErrorMessage(error);
-        const { opened } = this.health.recordFailure(client.id, msg);
-        if (opened) this.onServerUnavailable?.(client.id);
-        throw error;
-      }
-    }
-    const caller = currentShellTaskOwner()?.sessionId;
-    const images: ToolImageDeps = this.imageDeps?.(caller) ?? (caller ? { sessionId: caller } : {});
-    const callEnded = caller ? this.noteCallInFlight(client.id, caller) : undefined;
-    try {
-      const output = uiResourceUri
-        ? await this.formatAppToolResult(
-            client.id,
-            rawToolName,
-            await client.callToolResult(rawToolName, parsedArgs, signal, { replaySafe }),
-            outputSchema,
-            uiResourceUri,
-            images
-          )
-        : await client.callTool(
-            rawToolName,
-            parsedArgs,
-            signal,
-            outputSchema,
-            { replaySafe },
-            images
-          );
-      // Soft MCP isError (app-level: page missing, bad JQL, …) must NOT open
-      // the circuit — only transport/timeout throws count as infrastructure.
-      if (!isSoftMcpFailure(output)) {
-        this.health.recordSuccess(client.id);
-      }
-      return output;
-    } catch (error) {
-      const msg = unknownErrorMessage(error);
-      const { opened } = this.health.recordFailure(client.id, msg);
-      if (opened) this.onServerUnavailable?.(client.id);
-      throw error;
-    } finally {
-      callEnded?.();
-    }
-  }
-
-  /**
-   * Model text for a tool with a view (same bytes as `callTool`), plus the
-   * preserved result on the GUI channel; warms the view resource cache.
-   */
-  private formatAppToolResult(
-    serverId: string,
-    toolName: string,
-    raw: unknown,
-    outputSchema: Record<string, unknown> | undefined,
-    uiResourceUri: string,
-    images: ToolImageDeps
-  ): Promise<string> {
-    const record = (raw && typeof raw === "object" ? raw : {}) as Parameters<
-      typeof formatMcpSdkCallResult
-    >[0];
-    this.readAppResource(serverId, uiResourceUri).catch((error: unknown) => {
-      console.warn(
-        `[mcp:${serverId}] view ${uiResourceUri} not readable: ${unknownErrorMessage(error)}`
-      );
-    });
-    return formatMcpSdkCallResult(record, {
-      serverId,
-      toolName,
-      uiResourceUri,
-      images,
-      ...(outputSchema ? { outputSchema } : {})
-    });
+  private callHost(): McpCallHost {
+    return {
+      health: this.health,
+      connect: (client, signal) => this.connectClient(client, signal),
+      unavailable: (serverId) => this.onServerUnavailable?.(serverId),
+      imageDeps: (sessionId) => this.imageDeps?.(sessionId),
+      noteCallInFlight: (serverId, sessionId) => this.noteCallInFlight(serverId, sessionId),
+      readAppResource: (serverId, uri) => this.readAppResource(serverId, uri)
+    };
   }
 
   private readonly resourceOpRunner: ResourceOpRunner = (serverId, toolName, run) =>
-    this.executeResourceOp(serverId, toolName, run);
-
-  private async executeResourceOp(
-    serverId: string,
-    toolName: string,
-    run: () => Promise<string>
-  ): Promise<string> {
-    if (!this.health.isAvailable(serverId)) {
-      const snap = this.health.getSnapshot(serverId);
-      return formatMcpCircuitOpenError(serverId, toolName, snap.lastError ?? undefined);
-    }
-    try {
-      const output = await run();
-      this.health.recordSuccess(serverId);
-      return output;
-    } catch (error) {
-      const msg = unknownErrorMessage(error);
-      const { opened } = this.health.recordFailure(serverId, msg);
-      if (opened) this.onServerUnavailable?.(serverId);
-      throw error;
-    }
-  }
+    runMcpResourceOp(this.callHost(), serverId, toolName, run);
 
   /** Connected, available servers with their SDK clients, for host extensions that read a server directly (skills). */
   connectedSdkClients(): McpSkillServer[] {

@@ -1,6 +1,6 @@
 import type { Tool } from "@modelcontextprotocol/client";
 
-import type { BridgedTool } from "./mcp-tool-bridge.js";
+import type { BridgedTool } from "./mcp-bridged-tool.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
   OAuthAuthorizationIncompleteError,

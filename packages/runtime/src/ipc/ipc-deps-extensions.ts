@@ -61,7 +61,7 @@ export interface IpcExtensionDeps {
   /** Markdown command files of the workspace (offered as `/<name>`). */
   listCommandFiles?: () => readonly import("../agent/command-files.js").CommandFile[];
   /** Connected MCP servers' prompt templates (offered as `/mcp__<server>__<prompt>`). */
-  listMcpPromptCommands?: () => Promise<import("../mcp/mcp-tool-bridge.js").McpPromptCommand[]>;
+  listMcpPromptCommands?: () => Promise<import("../mcp/mcp-bridged-tool.js").McpPromptCommand[]>;
   /** `.mokun/hooks.json` plus whether the user approved it (hooks run only then). */
   getProjectHooks?: () => ProjectHooksPayload;
   /** A local user's Settings save — writes the file AND records consent to it. */
