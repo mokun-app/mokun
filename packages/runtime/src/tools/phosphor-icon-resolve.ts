@@ -8,7 +8,7 @@
  * alias table elsewhere.
  */
 
-import { PHOSPHOR_ICON_NAMES, PHOSPHOR_WEIGHT_CLASSES } from "./phosphor-icon-names.js";
+import { PHOSPHOR_ICON_NAMES, PHOSPHOR_WEIGHT_CLASSES } from "./phosphor-icon-names.generated.js";
 
 /** Safe generic icon used when a guessed name is too garbled to map. */
 export const PHOSPHOR_FALLBACK_ICON = "ph-circle";

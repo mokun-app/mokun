@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, it, expect } from "vitest";
 import { parseSource, topLevelConst } from "../../../../scripts/release/source-ast.mjs";
-import { PHOSPHOR_ICON_NAMES } from "./phosphor-icon-names.js";
+import { PHOSPHOR_ICON_NAMES } from "./phosphor-icon-names.generated.js";
 import {
   PHOSPHOR_FALLBACK_ICON,
   phosphorIconName,

@@ -29,7 +29,8 @@ const PRODUCT_ROOTS = [
 ];
 const SKIPPED_DIRS = new Set(["node_modules", "dist", "Resources", "Fixtures", "PreviewSupport"]);
 const PRODUCT_FILE = /\.(ts|tsx|swift)$/;
-const NOT_PRODUCT_FILE = /\.test\.tsx?$|\.d\.ts$/;
+// A generated file is data its generator sizes, like the files the AST scan skips.
+const NOT_PRODUCT_FILE = /\.(test|generated)\.tsx?$|\.d\.ts$/;
 
 function countLines(content) {
   if (!content) return 0;

@@ -19,6 +19,6 @@ export function danglingMockPaths(
 ): Array<{ specifier: string; line: number }>;
 export function renamedFiles(base: string, cwd?: string): Array<{ from: string; to: string }>;
 export function removedFiles(base: string, cwd?: string): string[];
-export function mentionsOf(needle: string, text: string): number[];
+export function mentionsOf(needle: string, text: string, movedTo?: string): number[];
 export function packageRelativeStem(repoPath: string): string;
 export function checkMoves(base?: string, cwd?: string): MoveCheckResult;

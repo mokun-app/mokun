@@ -40,13 +40,7 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
  * Adding a path requires a subtraction-ledger row and expiry.
  */
 export const GOD_FILE_WAIVERS: Record<string, { owner: string; expiresAt: string; plan: string }> =
-  {
-    "packages/runtime/src/tools/phosphor-icon-names.ts": {
-      owner: "artifact schemas",
-      expiresAt: "2026-12-31",
-      plan: "Generated icon catalog — split only if hand-edited"
-    }
-  };
+  {};
 
 function listGodFiles(): string[] {
   return Object.keys(measureFileLengths(FILE_LENGTH_WAIVER_AT));

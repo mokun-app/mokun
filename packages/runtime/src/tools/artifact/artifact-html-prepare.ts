@@ -1,4 +1,4 @@
-import { PHOSPHOR_ICONS_STYLESHEET } from "../phosphor-icon-names.js";
+import { PHOSPHOR_ICONS_STYLESHEET } from "../phosphor-icon-names.generated.js";
 import { resolvePhosphorIcon } from "../phosphor-icon-resolve.js";
 
 /** An emoji that opens an element's text stands in for an icon; one inside a sentence is content. */

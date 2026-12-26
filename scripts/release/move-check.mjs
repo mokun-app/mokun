@@ -181,15 +181,21 @@ const WORD_OR_SEGMENT = /[A-Za-z0-9_/-]/;
 /** Calibration packs hold invented sample text; a path in them is data, not a reference. */
 const SAMPLE_DATA = /\/embeddings\/calibration\//;
 
-/** Lines of `text` that still write `needle` as a whole path segment run. */
-export function mentionsOf(needle, text) {
+/**
+ * Lines of `text` that still write `needle` as a whole path segment run. `movedTo` is the
+ * new stem when it only extends the old one (`a/list` → `a/list.generated`): that spelling
+ * is the new path, not a stale one.
+ */
+export function mentionsOf(needle, text, movedTo = "") {
+  const extended = movedTo.startsWith(needle) ? movedTo : "";
   const lines = [];
   text.split("\n").forEach((line, index) => {
     let at = line.indexOf(needle);
     while (at >= 0) {
       const before = line[at - 1] ?? "";
       const after = line[at + needle.length] ?? "";
-      if (!WORD.test(before) && !WORD_OR_SEGMENT.test(after)) {
+      const isNewPath = extended !== "" && line.startsWith(extended, at);
+      if (!isNewPath && !WORD.test(before) && !WORD_OR_SEGMENT.test(after)) {
         lines.push(index + 1);
         break;
       }
@@ -227,7 +233,11 @@ function staleMentions(renames, cwd) {
     }
     for (const file of hits.split("\0").filter(Boolean)) {
       if (SAMPLE_DATA.test(`/${file}`)) continue;
-      const lines = mentionsOf(needle, readFileSync(path.join(cwd, file), "utf8"));
+      const lines = mentionsOf(
+        needle,
+        readFileSync(path.join(cwd, file), "utf8"),
+        packageRelativeStem(to)
+      );
       if (lines.length) found.push({ needle, file, lines });
     }
   }

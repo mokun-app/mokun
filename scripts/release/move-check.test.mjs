@@ -99,6 +99,14 @@ describe("mentionsOf", () => {
     expect(mentionsOf("utils/ledger", text)).toEqual([1, 2]);
   });
 
+  it("reads a new name that only extends the old one as the new path", () => {
+    const text = [
+      'import a from "../utils/ledger.generated.js";',
+      'import b from "../utils/ledger.js";'
+    ].join("\n");
+    expect(mentionsOf("utils/ledger", text, "utils/ledger.generated")).toEqual([2]);
+  });
+
   it("names a moved file by its path inside the package", () => {
     expect(packageRelativeStem("packages/runtime/src/utils/ledger.ts")).toBe("utils/ledger");
     expect(packageRelativeStem("apps/tauri-gui/src/app/pane.tsx")).toBe("app/pane");

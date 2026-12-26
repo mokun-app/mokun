@@ -12,7 +12,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { JSDOM, VirtualConsole } from "jsdom";
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { PHOSPHOR_ICON_NAMES } from "../packages/runtime/src/tools/phosphor-icon-names.js";
+import { PHOSPHOR_ICON_NAMES } from "../packages/runtime/src/tools/phosphor-icon-names.generated.js";
 import { CODE_CRAFT_NOTES } from "./design-pack-code-skill.mjs";
 import {
   SHELL_SCRIPT_MARKER,

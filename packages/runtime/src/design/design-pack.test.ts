@@ -10,7 +10,7 @@ import { ARTIFACT_LIBRARY_HOSTS } from "../tools/artifact/artifact-network-polic
 import { chatWorkspaceSummaryHead } from "../chat/chat-workspace-summary.js";
 import { readSkillMetadata } from "../skills/skill-metadata.js";
 import { skillOwnsVisualOutput } from "../skills/skill-output-policy.js";
-import { PHOSPHOR_ICON_NAMES } from "../tools/phosphor-icon-names.js";
+import { PHOSPHOR_ICON_NAMES } from "../tools/phosphor-icon-names.generated.js";
 import {
   designFactProblem,
   designPackSkillDir,
