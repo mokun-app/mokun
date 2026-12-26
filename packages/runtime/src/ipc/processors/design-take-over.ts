@@ -21,7 +21,8 @@ import { pageCopy, type PageCopy } from "../../tools/artifact/artifact-lineage.j
 import { readBasePage } from "../../chat/design-unit-base.js";
 import { refreshCopyBase } from "../../chat/design-unit-copy.js";
 import { designFailure, type DesignFailure } from "../../design/design-error.js";
-import { mergePages, type MergeResult, type Resolution } from "../../design/design-merge3.js";
+import { mergePages, type MergeResult } from "../../design/design-merge3.js";
+import type { Resolution } from "../../design/design-merge3-changes.js";
 import { runSerialized } from "../../utils/keyed-serial.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
