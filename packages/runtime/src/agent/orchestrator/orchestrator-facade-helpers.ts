@@ -19,19 +19,6 @@ import { buildTodoTailReminder } from "../turn/history/todo-tail-reminder.js";
 import type { AgentOrchestratorConfig } from "./types.js";
 import type { QualitySessionDelta } from "../../tools/workspace/workspace-quality-god-file.js";
 
-/** Submit-scoped loop recovery and stream-repetition retry caps. @provenance cap */
-export const MAX_LOOP_RECOVERIES = 3;
-/** Repetition cuts in a row; a tool batch between two cuts refunds it. @provenance cap */
-export const MAX_STREAM_REPETITION_RETRIES = 3;
-/**
- * Repetition cuts per submit, refunded by nothing. The window alone never
- * refills, so separate spirals in a long, productive submit add up even when
- * every retry produced a valid tool call. Twice the window keeps a model that
- * spirals after every step finite.
- * @provenance cap
- */
-export const STREAM_REPETITION_ABSOLUTE_LIMIT = 6;
-
 export interface CancelHost {
   readonly run: Pick<RunHandleState, "abortController">;
   readonly workspaceRoot: string;

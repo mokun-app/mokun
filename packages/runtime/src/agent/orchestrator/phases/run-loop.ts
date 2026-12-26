@@ -25,7 +25,6 @@ import { resolvePostLoopTraceOutcome, shouldOverrideTraceWithCancel } from "./po
 import { resolveExecuteReturnAnswer } from "../empty-turn-policy.js";
 import { verificationOptOut } from "./completion-verification.js";
 import { recoveryCount, type RecoveryFacadeHost } from "../recovery/recovery-facade.js";
-import { FAILING_BATCHES_ABSOLUTE_KEY } from "../tool-call/tool-call-post-effects-context.js";
 import { aggregateSubmitTelemetry } from "../../trace/submit-telemetry.js";
 import { ensureShellSettleNotices } from "../../../tools/definitions/handlers/shell/shell-task-settle-notify.js";
 import {
@@ -40,6 +39,7 @@ import {
   bootstrapSubmitLoop
 } from "./run-loop-bootstrap.js";
 import type { RunLoopPhaseHost } from "./phase-hosts.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 type FailedRunHost = Pick<
   OrchestratorHost,
@@ -133,7 +133,11 @@ async function closeRunTrace(
   const recorder = host.traceRecorder;
   if (recorder && typeof recorder.getSubmitEvents === "function") {
     // `run_finish` is not recorded yet, so the aggregate takes the outcome directly.
-    const failingBatches = recoveryCount(host, FAILING_BATCHES_ABSOLUTE_KEY, "submit");
+    const failingBatches = recoveryCount(
+      host,
+      RECOVERY_BUDGETS.failingBatches.ceiling.budgetKey,
+      "submit"
+    );
     const summary = {
       ...aggregateSubmitTelemetry(recorder.getSubmitEvents(), outcome),
       ...(failingBatches > 0 ? { failingBatches } : {})

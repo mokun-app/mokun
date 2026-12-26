@@ -7,6 +7,8 @@ import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { ExecutePhaseHost } from "./phase-hosts.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS, withLimit } from "../../turn/run/recovery-budgets.js";
 
 export type LoopEscalationHost = RunControlHost &
   Parameters<typeof stopWithAnswer>[0] &
@@ -46,17 +48,16 @@ export async function escalateStuckLoop(
   tctx: TurnContext,
   loop: StuckLoop
 ): Promise<TurnOutcome> {
-  const loopRecovery = host.recordRecovery(
+  const loopRecovery = spendRecovery(
+    host,
+    withLimit(RECOVERY_BUDGETS.loopGlobal, host.maxLoopRecoveries),
     {
       kind: "loop_recovery",
       subject: loop.stuckOn,
       causeCode: loop.causeCode,
-      budgetKey: "loop_global",
       cause: loop.cause,
-      remedy: "ask the recovery router for a different approach",
-      scope: "submit"
-    },
-    host.maxLoopRecoveries
+      remedy: "ask the recovery router for a different approach"
+    }
   );
   host.submitCounters.noteLoopRecovery(loopRecovery.attempt);
   if (!loopRecovery.allowed) {

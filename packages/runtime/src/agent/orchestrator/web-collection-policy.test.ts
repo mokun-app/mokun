@@ -7,9 +7,11 @@ import {
   isWebFetchCollectionCall,
   resolveWebCollectionContext,
   shouldOfferWebCollectionLoopRecovery,
-  shouldRedirectWebCollectionDetour,
-  MAX_WEB_COLLECTION_DETOUR_REDIRECTS
+  shouldRedirectWebCollectionDetour
 } from "./web-collection-policy.js";
+import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
+
+const MAX_WEB_COLLECTION_DETOUR_REDIRECTS = RECOVERY_BUDGETS.webCollectionDetour.limit;
 
 describe("web collection detour policy", () => {
   it("detects prior canonical collection execution from tool results", () => {

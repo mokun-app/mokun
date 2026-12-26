@@ -40,6 +40,7 @@ import {
 import { resolveObservedWritePaths, toolCallWritesFiles } from "../../../tools/tool-effects.js";
 import { isUnchangedWriteResult } from "../../../tools/write-result-contract.js";
 import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
+import { RECOVERY_BUDGETS, withLimit } from "../../turn/run/recovery-budgets.js";
 
 /** One observed write; `partial` marks a replace whose later hunks did not land. */
 export type SuccessfulWrite = { path: string; tool: string; partial?: true };
@@ -97,12 +98,14 @@ function armWriteChurnRecovery(ctx: PostEffectContext, verdict: ChurnVerdict): v
   const budget = requestLoopRecovery({
     subject: paths[0] ?? "workspace writes",
     causeCode: "write_churn",
-    budgetKey: "write_churn",
-    limit: resolveHarnessBudgetLimit({
-      kind: "write_churn",
-      servingClass: loopCtx.taskHarness.servingClass,
-      goal: loopCtx.runGoal
-    }),
+    ...withLimit(
+      RECOVERY_BUDGETS.writeChurn,
+      resolveHarnessBudgetLimit({
+        kind: "write_churn",
+        servingClass: loopCtx.taskHarness.servingClass,
+        goal: loopCtx.runGoal
+      })
+    ),
     cause: "an edit was reverted back to a state it already had",
     remedy: "try a materially different approach"
   });

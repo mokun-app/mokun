@@ -44,6 +44,7 @@ import {
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import type { FinalizePhaseHost } from "./phase-hosts.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 type SteerAbsorbHost = RunControlHost &
   Pick<OrchestratorHost, "emitTurnEndedToClient" | "untrustedContentLedger"> &
@@ -128,7 +129,7 @@ async function runFinalizeTurnPhase(
   const answer: FinalizedAnswer = { text: content.trim(), reasoningContent };
   host.loopGuard.recordTurn(false);
   if (answer.text.length > 0) {
-    host.resetSubmitRecoveryBudget("reasoning_only");
+    host.resetSubmitRecoveryBudget(RECOVERY_BUDGETS.reasoningOnly.budgetKey);
   }
   const steered = await absorbSteeredInput(host, tctx, answer);
   if (steered) return steered;
@@ -270,7 +271,7 @@ export async function recoverUnreadAttachments(
     answer,
     attachmentEvidenceRecoveryMessage(unread),
     "attachment_evidence_unread",
-    "attachment_evidence_unread"
+    RECOVERY_BUDGETS.attachmentEvidenceUnread
   );
   if (recovery) loopCtx.notes.mark("attachment_evidence");
   return recovery;

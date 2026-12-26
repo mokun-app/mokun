@@ -104,7 +104,7 @@ describe("shared submit lifecycle reset", () => {
       kind: "loop_recovery" as const,
       subject: "x",
       causeCode: "x",
-      budgetKey: "loop_global",
+      budgetKey: "loop_global" as const,
       cause: "x",
       remedy: "x",
       scope: "submit" as const

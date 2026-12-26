@@ -14,13 +14,15 @@ import { RecoveryEngine, type RecoveryEvent } from "../recovery/recovery-engine.
 import { buildVerificationBlockedRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call-pre-guards.js";
 import {
-  EXPLORE_EXHAUSTED_STEER_CEILING,
-  EXPLORE_EXHAUSTED_STEER_LIMIT,
   exploreBudgetStep,
   resolveRunExploreBudgetLimit
 } from "./tool-call-pre-guards-explore-budget.js";
 import type { PreGuardStep } from "./tool-call-pre-guards-types.js";
 import { armingStructuredControl } from "../run-control-test-support.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
+
+const EXPLORE_EXHAUSTED_STEER_LIMIT = RECOVERY_BUDGETS.exploreExhaustedSteer.limit;
+const EXPLORE_EXHAUSTED_STEER_CEILING = RECOVERY_BUDGETS.exploreExhaustedSteer.ceiling.limit;
 
 const read = (id: string, path = "src/a.ts"): ProviderToolCall => ({
   id,

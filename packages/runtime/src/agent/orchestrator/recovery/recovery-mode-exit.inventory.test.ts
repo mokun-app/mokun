@@ -86,8 +86,11 @@ type ExitPath =
   | { path: "terminal_answer" }
   /** A dedicated evidence handler clears it: `owner` names the kind and clears. */
   | { path: "dedicated_clear"; owner: string }
-  /** A completion contract: the finalize gate that minted it passes, the submit completes. */
-  | { path: "completion_gate"; owner: string };
+  /**
+   * A completion contract: the finalize gate that minted it passes, the submit completes.
+   * `mints` names the mode's builder for a gate that never names the kind itself.
+   */
+  | { path: "completion_gate"; owner: string; mints?: string };
 
 const DISCOVERY_REGISTRY = ["workspace_search_structural", "search_project_knowledge"];
 
@@ -150,7 +153,11 @@ const EXITS: Record<RecoveryModeKind, { sample: () => RecoveryModeState; exit: E
   },
   deliverable_fidelity: {
     sample: () => buildDeliverableFidelityRecoveryMode(["report.docx"]),
-    exit: { path: "completion_gate", owner: "phases/finalize-turn-qa-gate.ts" }
+    exit: {
+      path: "completion_gate",
+      owner: "phases/finalize-turn-qa-gate.ts",
+      mints: "buildDeliverableFidelityRecoveryMode"
+    }
   },
   verification_blocked: {
     sample: () => buildVerificationBlockedRecoveryMode("typecheck failed"),
@@ -345,7 +352,9 @@ function proveExit(mode: RecoveryModeState, exit: ExitPath): void {
     case "completion_gate": {
       // Deliberately NOT cleared by a write — a write cannot prove completion.
       expect(shouldClearRecoveryOnSuccessfulWrite(mode)).toBe(false);
-      expect(namesKind(ownerSource(exit.owner), mode.kind)).toBe(true);
+      const gate = ownerSource(exit.owner);
+      if (exit.mints) expect(calls(gate, exit.mints).length).toBeGreaterThan(0);
+      else expect(namesKind(gate, mode.kind)).toBe(true);
       break;
     }
   }

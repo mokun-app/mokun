@@ -13,7 +13,6 @@ import {
   MANGLED_KEY_NOTE,
   writesDeclaredKeysOutOfOrder
 } from "../../airlock/grammar-key-order.js";
-import { STREAM_REPETITION_ABSOLUTE_LIMIT } from "../orchestrator-facade-helpers.js";
 import { completeTurn } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
 import { discardReason } from "../../turn/run/discard-reason.js";
@@ -35,6 +34,8 @@ import {
   toolTransportEnforcesDeclaredOrder
 } from "../../turn/tool-call/tool-transport-order.js";
 import type { StreamPhaseHost } from "./phase-hosts.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS, withLimit } from "../../turn/run/recovery-budgets.js";
 
 // @provenance cap
 type RepetitionCutHost = Pick<
@@ -82,18 +83,16 @@ export function handleRepetitionCut(
       verification: verificationOptOut("chat_mode_no_writes")
     });
   }
-  const repetitionRecovery = host.recordRecovery(
+  const repetitionRecovery = spendRecovery(
+    host,
+    withLimit(RECOVERY_BUDGETS.streamRepetition, host.maxStreamRepetitionRetries),
     {
       kind: "loop_recovery",
       subject: "repetitive provider output",
       causeCode: "stream_repetition",
-      budgetKey: "stream_repetition",
       cause: "the provider repeated an identical output pattern",
-      remedy: "retry with a concise tool-or-final instruction",
-      scope: "submit"
-    },
-    host.maxStreamRepetitionRetries,
-    { budgetKey: "stream_repetition:ceiling", limit: STREAM_REPETITION_ABSOLUTE_LIMIT }
+      remedy: "retry with a concise tool-or-final instruction"
+    }
   );
   // Submit-wide count, not the refundable window: the banner shows once per submit.
   host.submitCounters.countStreamRepetition();
@@ -143,18 +142,13 @@ export function handleWritePathCut(
 ): StreamTurnOutcome | null {
   if (!tctx.streamHandler.isStreamCutForWritePath()) return null;
   const abort = tctx.streamHandler.getWritePathAbort();
-  const writePathRecovery = host.recordRecovery(
-    {
-      kind: "loop_recovery",
-      subject: abort?.path ?? "write path",
-      causeCode: "stream_write_path",
-      budgetKey: "stream_write_path",
-      cause: "write tool targeted a forbidden path while arguments were still streaming",
-      remedy: "retry with the redirected deliverable path",
-      scope: "submit"
-    },
-    4
-  );
+  const writePathRecovery = spendRecovery(host, RECOVERY_BUDGETS.streamWritePath, {
+    kind: "loop_recovery",
+    subject: abort?.path ?? "write path",
+    causeCode: "stream_write_path",
+    cause: "write tool targeted a forbidden path while arguments were still streaming",
+    remedy: "retry with the redirected deliverable path"
+  });
   if (!writePathRecovery.allowed) {
     return stopAfterExhaustedStreamRecovery(host, tctx, { cause: "forbidden_write_paths" });
   }
@@ -190,18 +184,13 @@ export function handleFabricationCut(
 ): StreamTurnOutcome | null {
   if (!tctx.streamHandler.isStreamCutForFabrication()) return null;
   const marker = tctx.streamHandler.getFabricatedMarker() ?? "a tool result";
-  const fabricationRecovery = host.recordRecovery(
-    {
-      kind: "loop_recovery",
-      subject: marker,
-      causeCode: "fabricated_tool_result",
-      budgetKey: "fabricated_tool_result",
-      cause: "model wrote its own tool result instead of waiting for the host",
-      remedy: "re-issue the tool call and stop after it",
-      scope: "submit"
-    },
-    6
-  );
+  const fabricationRecovery = spendRecovery(host, RECOVERY_BUDGETS.fabricatedToolResult, {
+    kind: "loop_recovery",
+    subject: marker,
+    causeCode: "fabricated_tool_result",
+    cause: "model wrote its own tool result instead of waiting for the host",
+    remedy: "re-issue the tool call and stop after it"
+  });
   if (!fabricationRecovery.allowed) {
     return stopAfterExhaustedStreamRecovery(host, tctx, { cause: "fabricated_tool_results" });
   }

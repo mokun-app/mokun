@@ -25,6 +25,8 @@ import { countTokens, truncateToTokenLimit } from "../../utils/tokenizer.js";
 import type { GuardExecutionState } from "./tool-call/tool-call-pre-guards-types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { PolicyRefusal } from "../policy/steering-render.js";
+import { spendRecovery } from "./recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS, forSubject } from "../turn/run/recovery-budgets.js";
 
 /**
  * Above this size a file is an analysis input without a full measurement:
@@ -37,15 +39,6 @@ const TABULAR_FILE_SIZE_HINT = 512 * 1024; // @provenance design
 const SNIFF_SAMPLE_BYTES = 64 * 1024; // @provenance cap
 /** Leading lines a text-table preview starts from (header + first records). */
 const TEXT_PREVIEW_LINES = 12; // @provenance design
-
-/**
- * One redirect per path and submit, a few per submit in all: a model that
- * reads the same table whole after seeing its shape has a reason (the read
- * window is capped and compacted like any result) — the heuristic accepts it.
- */
-const TABULAR_BULK_READ_STEER_LIMIT = 1;
-const TABULAR_BULK_READ_STEER_CEILING = 4; // @provenance cap
-const TABULAR_BULK_READ_BUDGET_KEY = "tabular_bulk_read";
 
 const TABULAR_EXT_RE = /\.(?:csv|tsv|xls|xlsx|xlsm|ods|jsonl|ndjson)$/i;
 /** Binary workbooks: measured through the document plane, as `workspace_read` renders them. */
@@ -269,17 +262,15 @@ export function buildTabularReadRefusal(
 export function spendBulkReadRedirect(state: GuardExecutionState, tablePath: string): boolean {
   const record = state.options.recordRecovery;
   if (!record) return true;
-  return record(
+  return spendRecovery(
+    { recordRecovery: record },
+    forSubject(RECOVERY_BUDGETS.tabularBulkRead, tablePath),
     {
       kind: "loop_recovery",
       subject: tablePath,
       causeCode: "tabular_bulk_read",
-      budgetKey: `${TABULAR_BULK_READ_BUDGET_KEY}:${tablePath}`,
       cause: "a whole-file read of a table whose measured size is bulk for the live context window",
-      remedy: "run_analysis on the path, or a targeted ref/line window",
-      scope: "submit"
-    },
-    TABULAR_BULK_READ_STEER_LIMIT,
-    { budgetKey: `${TABULAR_BULK_READ_BUDGET_KEY}:total`, limit: TABULAR_BULK_READ_STEER_CEILING }
+      remedy: "run_analysis on the path, or a targeted ref/line window"
+    }
   ).allowed;
 }

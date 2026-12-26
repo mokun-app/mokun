@@ -5,11 +5,13 @@ import {
   formatProjectMapRequirement,
   formatQaGateFailureStop,
   isBrowserQaToolName,
-  MAX_QA_GATE_ABSOLUTE,
-  MAX_QA_GATE_NUDGES,
-  OPEN_WORK_STALLED_LIMIT,
   summarizeQaFailureForUser
 } from "./qa-gate.js";
+import { RECOVERY_BUDGETS } from "./turn/run/recovery-budgets.js";
+
+const MAX_QA_GATE_ABSOLUTE = RECOVERY_BUDGETS.qaGate.absoluteLimit;
+const MAX_QA_GATE_NUDGES = RECOVERY_BUDGETS.qaGate.limit;
+const OPEN_WORK_STALLED_LIMIT = RECOVERY_BUDGETS.qaGate.openWorkStalledLimit;
 
 describe("qa-gate", () => {
   it("createQaGateState holds only open recovery obligations", () => {
@@ -88,7 +90,6 @@ describe("qa-gate", () => {
   });
 
   it("MAX_QA_GATE_ABSOLUTE bounds progress-reset loops", async () => {
-    const { MAX_QA_GATE_ABSOLUTE } = await import("./qa-gate.js");
     expect(MAX_QA_GATE_ABSOLUTE).toBeGreaterThan(MAX_QA_GATE_NUDGES);
     expect(MAX_QA_GATE_ABSOLUTE).toBeLessThanOrEqual(8);
   });

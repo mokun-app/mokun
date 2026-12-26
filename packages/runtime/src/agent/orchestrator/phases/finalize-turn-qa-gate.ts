@@ -41,6 +41,8 @@ import {
 } from "./completion-verification.js";
 import { composeAnswerWithNote, runStructuralYieldGate } from "./finalize-turn-open-work.js";
 import type { FinalizePhaseHost } from "./phase-hosts.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 export type CompletionGatesResult =
   TurnOutcome | { kind: "gates_passed"; evidence: VerificationEvidence; deliveryText?: string };
@@ -136,18 +138,13 @@ function runFidelityGate(options: CompletionGateOptions): TurnOutcome | null {
     .flatMap((outcome) => outcome.fidelity?.dropped ?? [])
     .map((drop) => `${drop.what}: ${drop.why}. Remedy: ${drop.remedy}`)
     .join("\n");
-  const fidelityRecovery = host.recordRecovery(
-    {
-      kind: "fidelity_nudge",
-      subject: [...host.unresolvedPartialDeliverables.keys()].join(", "),
-      causeCode: "deliverable_partial",
-      budgetKey: "deliverable_fidelity",
-      cause: details || "requested deliverable units were not fully delivered",
-      remedy: "retry the deliverable tool with corrected canonical input",
-      scope: "submit"
-    },
-    2
-  );
+  const fidelityRecovery = spendRecovery(host, RECOVERY_BUDGETS.deliverableFidelity, {
+    kind: "fidelity_nudge",
+    subject: [...host.unresolvedPartialDeliverables.keys()].join(", "),
+    causeCode: "deliverable_partial",
+    cause: details || "requested deliverable units were not fully delivered",
+    remedy: "retry the deliverable tool with corrected canonical input"
+  });
   if (fidelityRecovery.allowed) {
     discardCurrentAssistantTurn("deliverable_partial");
     const mode = buildDeliverableFidelityRecoveryMode([

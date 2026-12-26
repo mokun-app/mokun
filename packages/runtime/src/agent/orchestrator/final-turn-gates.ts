@@ -35,6 +35,7 @@ import {
   type FinalTurnSignals
 } from "./final-turn-gate-context.js";
 import type { RunControlKey } from "./run-control-keys.js";
+import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
 
 export {
   buildFinalTurnGateContext,
@@ -83,7 +84,7 @@ export interface FinalTurnGate {
   /** Serving classes it applies to; the pipeline skips a gate its class resolves `off` for. */
   strictnessClass: StrictnessClass;
   evidence: InterventionEvidence;
-  /** Per-submit discard budget; default FINAL_TURN_GATE_RETRY_LIMIT. */
+  /** Per-submit discard budget; default `RECOVERY_BUDGETS.finalTurnGate.limit`. */
   maxRetries?: number;
   evaluate(ctx: FinalTurnGateContext): FinalTurnGateAction | null;
 }
@@ -161,7 +162,7 @@ export const FINAL_TURN_GATES: FinalTurnGate[] = [
       kind: "unmeasured",
       note: "Figures absent from tool results are guessed to be invented; the gate did not fire in the ablation run."
     },
-    maxRetries: 1,
+    maxRetries: RECOVERY_BUDGETS.finalTurnGate.singleSteerLimit,
     evaluate(ctx) {
       const evidence = ctx.documentEvidence;
       if (ctx.responseMode !== "chat" || !evidence?.documentToolsRan) return null;

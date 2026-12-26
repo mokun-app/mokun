@@ -20,15 +20,8 @@ import {
   type StreamTurnGateHelpers,
   type StreamTurnGateMutableState
 } from "./stream-turn-gates-shared.js";
-
-export const MALFORMED_TOOL_JSON_RETRY_LIMIT = 4;
-
-/**
- * One budget for the class "the model's tool call did not survive", whether
- * Mokun's repair or the provider's own parser found it
- * (`stream-turn-rejected-output.ts`), so alternating between the two cannot loop.
- */
-export const MALFORMED_TOOL_JSON_BUDGET_KEY = "malformed_tool_json";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 /**
  * The in-band dialect for this serving identity: the syntax the served chat
@@ -222,19 +215,14 @@ export function handleMalformedToolJson(
   helpers: StreamTurnGateHelpers
 ): StreamTurnOutcome | null {
   if (!turnHasUnrepairedToolCall(host, state)) return null;
-  const malformedRecovery = host.recordRecovery(
-    {
-      kind: "response_repair",
-      subject: host.acc.toolCalls.map((call) => call.function.name).join(", "),
-      causeCode: "malformed_tool_json",
-      budgetKey: MALFORMED_TOOL_JSON_BUDGET_KEY,
-      cause: "model-emitted tool arguments could not be repaired as JSON",
-      remedy:
-        "retry in the model's in-band call syntax, then grammar-constrained structured output, then a repair hint in plain text",
-      scope: "submit"
-    },
-    MALFORMED_TOOL_JSON_RETRY_LIMIT
-  );
+  const malformedRecovery = spendRecovery(host, RECOVERY_BUDGETS.malformedToolJson, {
+    kind: "response_repair",
+    subject: host.acc.toolCalls.map((call) => call.function.name).join(", "),
+    causeCode: "malformed_tool_json",
+    cause: "model-emitted tool arguments could not be repaired as JSON",
+    remedy:
+      "retry in the model's in-band call syntax, then grammar-constrained structured output, then a repair hint in plain text"
+  });
   host.submitCounters.noteMalformedToolJson(malformedRecovery.attempt);
   const failedNames = host.acc.toolCalls
     .map((tc) => tc.function.name)

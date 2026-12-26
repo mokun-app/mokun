@@ -61,9 +61,10 @@ import {
   noteDetailOf,
   ownFailures
 } from "./finalize-turn-done-check-failures.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
-export const AFFECTED_TESTS_CHECK_ID = "affected_tests";
-export const AFFECTED_TESTS_RETRY_LIMIT = 3; // @provenance cap
+export const AFFECTED_TESTS_CHECK_ID = RECOVERY_BUDGETS.affectedTests.budgetKey;
 // @provenance cap
 /**
  * The full suite stands in for affected tests only while it is cheap enough to
@@ -188,7 +189,7 @@ function affectedTestsFailure(
     headline: "Tests affected by your changes fail.",
     stopHeading: `Tests still fail (${resolved.label}):`,
     evidence: `$ ${[resolved.command, ...resolved.args].join(" ")}\n${tail}`,
-    limit: AFFECTED_TESTS_RETRY_LIMIT,
+    budget: RECOVERY_BUDGETS.affectedTests,
     noteLabel: `Affected tests (${resolved.label})`,
     noteDetail: noteDetailOf(own)
   };
@@ -312,18 +313,13 @@ function blockDone(
   failure: DoneCheckFailure
 ): TurnOutcome {
   const { host, tctx, assistantText } = options;
-  const recovery = host.recordRecovery(
-    {
-      kind: "verify_nudge",
-      subject: failure.checkId,
-      causeCode: failure.causeCode,
-      budgetKey: failure.checkId,
-      cause: failure.cause,
-      remedy: failure.remedy,
-      scope: "submit"
-    },
-    failure.limit
-  );
+  const recovery = spendRecovery(host, failure.budget, {
+    kind: "verify_nudge",
+    subject: failure.checkId,
+    causeCode: failure.causeCode,
+    cause: failure.cause,
+    remedy: failure.remedy
+  });
   if (!recovery.allowed) {
     return stopWithAnswer(
       host,

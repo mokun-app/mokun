@@ -11,7 +11,6 @@ import type { ProviderToolCall } from "../../../provider/openai-compatible-gatew
 import { toolCallSignature } from "../../dialect/tool-call-signature.js";
 import { retryAfterRecovery } from "./complete-turn.js";
 import { escalateStuckLoop, type LoopEscalationHost } from "./execute-tools-loop-escalation.js";
-import { IDENTICAL_CALL_WARN_LIMIT, OBSERVATION_STALL_STEER_LIMIT } from "./loop-guard-budgets.js";
 import {
   resultTimedOutWaiting,
   toolCallObservesLiveState
@@ -20,8 +19,9 @@ import { HARNESS_STOP_LOOP_EXHAUSTED } from "../../../display-catalog/harness-st
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import { renderHarnessAnswer } from "../../airlock/outcome-renderer.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
-import { TRANSPORT_STREAM_RECOVERY_BUDGET_KEY } from "../stream-transport-recovery.js";
 import { buildToolCycleRecoveryMode } from "../../policy/recovery/recovery-mode.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS, toolBatchRefundKeys } from "../../turn/run/recovery-budgets.js";
 
 /**
  * A tool batch is progress: it refunds the windows of the stream-level
@@ -33,10 +33,7 @@ export function applyPostToolCallBookkeeping(
   host: Pick<OrchestratorHost, "loopGuard" | "resetSubmitRecoveryBudget">
 ): void {
   host.loopGuard.recordTurn(true);
-  host.resetSubmitRecoveryBudget("reasoning_only");
-  host.resetSubmitRecoveryBudget("empty_response");
-  host.resetSubmitRecoveryBudget("stream_repetition");
-  host.resetSubmitRecoveryBudget(TRANSPORT_STREAM_RECOVERY_BUDGET_KEY);
+  for (const budgetKey of toolBatchRefundKeys()) host.resetSubmitRecoveryBudget(budgetKey);
 }
 
 /**
@@ -131,18 +128,13 @@ function warnIdenticalCall(
   toolCalls: ProviderToolCall[],
   rep: RepetitionVerdict
 ): TurnOutcome | null {
-  const warnRecovery = host.recordRecovery(
-    {
-      kind: "loop_recovery",
-      subject: toolCalls.map((tc) => tc.function.name).join(", "),
-      causeCode: "identical_tool_call_warn",
-      budgetKey: "identical_tool_call_warn",
-      cause: "the exact same tool call and arguments repeated (warn threshold)",
-      remedy: "hand back the previous result and require a different call",
-      scope: "submit"
-    },
-    IDENTICAL_CALL_WARN_LIMIT
-  );
+  const warnRecovery = spendRecovery(host, RECOVERY_BUDGETS.identicalToolCallWarn, {
+    kind: "loop_recovery",
+    subject: toolCalls.map((tc) => tc.function.name).join(", "),
+    causeCode: "identical_tool_call_warn",
+    cause: "the exact same tool call and arguments repeated (warn threshold)",
+    remedy: "hand back the previous result and require a different call"
+  });
   // Budget spent: let the call run — the abort threshold (loop_global) still bounds it.
   if (!warnRecovery.allowed) return null;
   // Hand the model back what the repeated call actually returned. A model
@@ -224,18 +216,13 @@ export function judgeObservationBatch(
     : false;
   const verdict = host.loopGuard.recordObservation([...toolCalls], raw, waited);
   if (!verdict.steer) return;
-  const steer = host.recordRecovery(
-    {
-      kind: "loop_recovery",
-      subject: toolCalls.map((tc) => tc.function.name).join(", "),
-      causeCode: "observation_stalled",
-      budgetKey: "observation_stalled",
-      cause: "a live-state observation returned the same result again",
-      remedy: "act on the unchanged state instead of observing it again",
-      scope: "submit"
-    },
-    OBSERVATION_STALL_STEER_LIMIT
-  );
+  const steer = spendRecovery(host, RECOVERY_BUDGETS.observationStalled, {
+    kind: "loop_recovery",
+    subject: toolCalls.map((tc) => tc.function.name).join(", "),
+    causeCode: "observation_stalled",
+    cause: "a live-state observation returned the same result again",
+    remedy: "act on the unchanged state instead of observing it again"
+  });
   if (!steer.allowed) return;
   const mode = buildToolCycleRecoveryMode(
     `This observation returned the same result ${verdict.repeats} times in a row, so waiting or polling it again will not change it. Act on what it shows, or observe something else.`,

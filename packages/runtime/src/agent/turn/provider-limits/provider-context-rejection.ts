@@ -30,9 +30,6 @@ const CONTEXT_OVERFLOW_RE =
 const CONTENT_INSPECTION_RE =
   /data.?inspection|inappropriate content|content.?filter|content.?policy|moderation|safety.?system|input.?text.?data.?may.?contain|blocked.?by.?content|sensitive.?content|content.?violat|flagged.?as.?sensitive|responsible.?ai|content.?management.?policy/i;
 
-/** Shared retry budget with payload/overflow — same ladder, different remedy. */
-export const PROVIDER_CONTENT_INSPECTION_RETRY_LIMIT = 2;
-
 /**
  * Sum form: "… exceed the context window: 95108 + 65536 > 160000" (llama.cpp),
  * "… exceed context limit: 188240 + 21333 > 200000" (Anthropic-style) — the

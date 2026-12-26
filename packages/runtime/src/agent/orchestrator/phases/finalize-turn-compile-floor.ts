@@ -18,10 +18,9 @@ import {
   noteDetailOf,
   ownFailures
 } from "./finalize-turn-done-check-failures.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
-export const PROJECT_COMPILE_CHECK_ID = "stack_runnable_preflight";
-
-export const PROJECT_COMPILE_RETRY_LIMIT = 3;
+export const PROJECT_COMPILE_CHECK_ID = RECOVERY_BUDGETS.projectCompile.budgetKey;
 
 export async function runProjectCompileFloor(
   options: DoneCheckGateOptions,
@@ -89,7 +88,7 @@ export async function runProjectCompileFloor(
     headline: "The project no longer compiles / type-checks after your changes.",
     stopHeading: "Project compile/type check still fails:",
     evidence,
-    limit: PROJECT_COMPILE_RETRY_LIMIT,
+    budget: RECOVERY_BUDGETS.projectCompile,
     noteLabel: "Project compile/type check",
     noteDetail: noteDetailOf(own)
   };

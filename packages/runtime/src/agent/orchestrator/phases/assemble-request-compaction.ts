@@ -8,6 +8,8 @@ import type { ModelRole } from "../../../models/types.js";
 import type { CompactionBridgeTurn } from "../../turn/history/history-manager-types.js";
 import { hardCutHistory } from "./stream-turn-overflow-compaction.js";
 import type { OrchestratorHost } from "./types.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS, forSubject } from "../../turn/run/recovery-budgets.js";
 
 export type CompactBeforeSendHost = Pick<
   OrchestratorHost,
@@ -39,19 +41,18 @@ export async function compactBeforeSend(
 ): Promise<{ attempted: boolean; rewrote: boolean }> {
   const subject = `turn ${input.turn}`;
   const exceeded = input.pressureTokens > input.contextBudget;
-  const recovery = host.recordRecovery(
+  const recovery = spendRecovery(
+    host,
+    forSubject(RECOVERY_BUDGETS.compactionPreflight, input.turn),
     {
       kind: "compaction",
       subject,
       causeCode: "prompt_budget_preflight",
-      budgetKey: `compaction:preflight:${input.turn}`,
       cause: `post-tail pressure ${input.pressureTokens} (estimate ${input.estimatedPromptTokens}) ${
         exceeded ? `exceeded ${input.contextBudget}` : "leaves no useful completion room"
       }`,
-      remedy: "force aggressive compact / retain before provider call",
-      scope: "submit"
-    },
-    2
+      remedy: "force aggressive compact / retain before provider call"
+    }
   );
   let attempted = recovery.allowed;
   let rewrote = false;
@@ -72,18 +73,13 @@ export async function compactBeforeSend(
   // A stopped bridge reports "not compacted"; that is no reason to cut.
   const stopped = () => input.bridgeTurn.abortSignal?.aborted === true;
   if (stopped() || (await input.roomLeft(rewrote)) || stopped()) return { attempted, rewrote };
-  const cut = host.recordRecovery(
-    {
-      kind: "compaction",
-      subject,
-      causeCode: "prompt_budget_hard_cut",
-      budgetKey: `compaction:hard-cut:${input.turn}`,
-      cause: "bridge compaction left no useful completion room",
-      remedy: "retain recent messages and shrink bodies before provider call",
-      scope: "submit"
-    },
-    1
-  );
+  const cut = spendRecovery(host, forSubject(RECOVERY_BUDGETS.compactionHardCut, input.turn), {
+    kind: "compaction",
+    subject,
+    causeCode: "prompt_budget_hard_cut",
+    cause: "bridge compaction left no useful completion room",
+    remedy: "retain recent messages and shrink bodies before provider call"
+  });
   if (cut.allowed) {
     const tokensBefore = estimatePromptTokens(host.history.getHistory(), undefined);
     hardCutHistory(host.history, "the request left no room for a reply", 1);

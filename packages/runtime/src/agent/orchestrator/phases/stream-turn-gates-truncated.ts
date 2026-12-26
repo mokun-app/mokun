@@ -24,7 +24,6 @@ import { setStructuredRunControl } from "../run-controls.js";
 import { buildOrchestratorArtifactRecoveryOptions } from "../orchestrator-facade-helpers.js";
 import {
   isWriteCompletionCall,
-  MAX_TRUNCATED_WRITE_RETRIES,
   writeCompletionToolName
 } from "../../turn/write/write-completion-policy.js";
 import { buildCutToolCallRecovery } from "../../turn/tool-call/cut-tool-call-recovery.js";
@@ -54,21 +53,8 @@ import {
 } from "./stream-turn-gates-shared.js";
 import type { RunControlHost } from "../run-controls.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
-
-/** Truncated-write retries per submit across every path (the per-path key is fresh per path). @provenance derived */
-export const TRUNCATED_WRITE_ABSOLUTE_LIMIT = MAX_TRUNCATED_WRITE_RETRIES * 3;
-
-const TRUNCATED_OUTPUT_CEILING = {
-  budgetKey: "truncated_write:ceiling",
-  limit: TRUNCATED_WRITE_ABSOLUTE_LIMIT
-} as const;
-
-/**
- * Continuations of one text answer the output limit cut, per submit. Each one
- * is a full completion, so this bounds a runaway answer, not a normal long one.
- * @provenance cap
- */
-export const MAX_CUT_ANSWER_CONTINUATIONS = 3;
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS, forSubject } from "../../turn/run/recovery-budgets.js";
 
 /** The offered schema of `name` this request (the dialect path sends no `tools`). */
 function offeredParameters(
@@ -105,21 +91,19 @@ export function handleCutToolCall(
     outputLimit: tctx.completionMaxTokens,
     runaway
   });
-  const decision = host.recordRecovery(
+  const decision = spendRecovery(
+    host,
+    forSubject(RECOVERY_BUDGETS.truncatedWrite, recovery.subject),
     {
       kind: "response_repair",
       subject: recovery.subject,
       causeCode: "truncated_tool_call",
-      budgetKey: `truncated_write:${recovery.subject}`,
       cause:
         runaway === undefined
           ? `the output limit cut the ${toolName} call before its arguments were complete`
           : `the server's runaway guard cut the ${toolName} call: ${runaway}`,
-      remedy: "do not run the cut call; re-ask for it in parts or with shorter arguments",
-      scope: "submit"
-    },
-    MAX_TRUNCATED_WRITE_RETRIES,
-    TRUNCATED_OUTPUT_CEILING
+      remedy: "do not run the cut call; re-ask for it in parts or with shorter arguments"
+    }
   );
   if (!decision.allowed) {
     host.discardVisibleAssistantTurn(undefined, { code: "truncated_tool_call" });
@@ -212,18 +196,16 @@ export function handleTruncatedWrites(
     }
   } else if (decision.action === "retry") {
     const subject = decision.strategy.path ?? decision.strategy.toolName ?? "write";
-    const truncatedRecovery = host.recordRecovery(
+    const truncatedRecovery = spendRecovery(
+      host,
+      forSubject(RECOVERY_BUDGETS.truncatedWrite, subject),
       {
         kind: "response_repair",
         subject,
         causeCode: "truncated_write",
-        budgetKey: `truncated_write:${subject}`,
         cause: "write tool call hit the token limit with args that could not execute",
-        remedy: "chunk via create/append; do not re-emit the same oversized payload",
-        scope: "submit"
-      },
-      MAX_TRUNCATED_WRITE_RETRIES,
-      TRUNCATED_OUTPUT_CEILING
+        remedy: "chunk via create/append; do not re-emit the same oversized payload"
+      }
     );
     if (!truncatedRecovery.allowed) {
       return stopAfterExhaustedStreamRecovery(host, tctx, {
@@ -274,18 +256,13 @@ export function handleCutAnswer(
   if (!acc.isTruncated || acc.serverRunaway !== undefined || !text) return null;
   if (state.toolCalls.length > 0 || acc.toolCalls.length > 0) return null;
   const { loopCtx } = tctx;
-  const recovery = host.recordRecovery(
-    {
-      kind: "response_repair",
-      subject: "text answer cut at the output limit",
-      causeCode: "truncated_answer",
-      budgetKey: "truncated_answer",
-      cause: "the answer text hit the token limit before it was complete",
-      remedy: "continue the text where it stopped without repeating it",
-      scope: "submit"
-    },
-    MAX_CUT_ANSWER_CONTINUATIONS
-  );
+  const recovery = spendRecovery(host, RECOVERY_BUDGETS.truncatedAnswer, {
+    kind: "response_repair",
+    subject: "text answer cut at the output limit",
+    causeCode: "truncated_answer",
+    cause: "the answer text hit the token limit before it was complete",
+    remedy: "continue the text where it stopped without repeating it"
+  });
   if (!recovery.allowed) {
     const note = { code: "answer_cut_off" } as const;
     loopCtx.deliveryNotes.push(note);

@@ -2,10 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ToolSurfaceState } from "../host-tool-surface-state.js";
 import type { ToolRequestSnapshot } from "../../turn/tool-call/tool-snapshot.js";
 import { handleRepetitionCut } from "./stream-turn-gates-recovery.js";
-import {
-  handleMalformedToolJson,
-  MALFORMED_TOOL_JSON_RETRY_LIMIT
-} from "./stream-turn-malformed-json.js";
+import { handleMalformedToolJson } from "./stream-turn-malformed-json.js";
 import type { StreamPhaseHost } from "./phase-hosts.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { StreamAccumulator } from "../../dialect/stream-accumulator.js";
@@ -17,6 +14,9 @@ import type {
   StreamTurnGateHelpers,
   StreamTurnGateMutableState
 } from "./stream-turn-gates-shared.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
+
+const MALFORMED_TOOL_JSON_RETRY_LIMIT = RECOVERY_BUDGETS.malformedToolJson.limit;
 
 function setup(allowed: boolean) {
   const host = {

@@ -3,9 +3,12 @@ import { RunHandleState } from "../host-run-state.js";
 import { RecoveryEngine } from "./recovery-engine.js";
 import { recordOutcomeAwareQaNudge, type RecoveryFacadeHost } from "./recovery-facade.js";
 import type { VerificationBlockerFingerprint } from "../../verification-enablement.js";
-import { MAX_QA_GATE_ABSOLUTE, OPEN_WORK_STALLED_LIMIT } from "../../qa-gate.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
 import { hostStub } from "../host-stub-test-support.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
+
+const MAX_QA_GATE_ABSOLUTE = RECOVERY_BUDGETS.qaGate.absoluteLimit;
+const OPEN_WORK_STALLED_LIMIT = RECOVERY_BUDGETS.qaGate.openWorkStalledLimit;
 
 function submitInputOf(traceSubmitId: string): SubmitInputState {
   const submitInput = new SubmitInputState();

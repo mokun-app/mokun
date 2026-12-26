@@ -85,7 +85,7 @@ export interface FilterRegularToolCallsOptions {
    * exhaustion). Absent only in unit fixtures that drive a single step.
    */
   recordRecovery?: (
-    input: Omit<RecoveryEvent, "attempt" | "allowed" | "limit" | "scopeId">,
+    input: import("../recovery/recovery-facade.js").RecoveryAttempt,
     limit: number,
     ceiling?: import("../recovery/recovery-engine.js").RecoveryCeiling
   ) => RecoveryEvent;

@@ -6,7 +6,9 @@ import { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import { isHarnessStopText } from "../../display-catalog/harness-stop.js";
 import { makeTempDir } from "@mokun/core/test-support";
 import { ScriptedGateway } from "./scripted-gateway.js";
-import { STOP_HOOK_RETRY_LIMIT } from "../orchestrator/phases/finalize-turn-stop-hook.js";
+import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
+
+const STOP_HOOK_RETRY_LIMIT = RECOVERY_BUDGETS.stopHook.limit;
 
 const ANSWER =
   "Implemented the parser changes and updated the call sites so the new token stream flows through " +

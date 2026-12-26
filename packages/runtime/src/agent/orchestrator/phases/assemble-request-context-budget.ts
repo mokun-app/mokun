@@ -32,13 +32,12 @@ import {
   type AssembleContextBudgetHost,
   type AssembleContextBudgetInput,
   type BudgetPass,
-  COMPACTION_ATTEMPTS_PER_TURN,
   type CompactionProgress,
   compactOverBudget,
-  compactionBudgetKey,
   createPromptEstimator,
   renderServedRequestView
 } from "./context-budget-compaction.js";
+import { forSubject, RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 export { formatResearchModeTail, shouldInjectResearchModeTail } from "./assemble-request-tails.js";
 
@@ -111,14 +110,13 @@ function sessionReasoningEffortOf(
 
 function applyContextBudgetNudge(pass: BudgetPass, compactionPressureTokens: number): void {
   const { host, input, loopCtx, contextBudget } = pass;
+  const attempts = forSubject(RECOVERY_BUDGETS.compaction, loopCtx.output.turnCount);
   const budgetNudge = buildContextBudgetNudge({
     estimatedTokens: compactionPressureTokens,
     budgetTokens: contextBudget,
     lastTier: loopCtx.notes.contextBudgetTier,
     steering: input.modelProfile.steering,
-    compactionAvailable:
-      host.recoveryCount(compactionBudgetKey(loopCtx.output.turnCount), "submit") <
-      COMPACTION_ATTEMPTS_PER_TURN
+    compactionAvailable: host.recoveryCount(attempts.budgetKey, "submit") < attempts.limit
   });
   if (budgetNudge) {
     loopCtx.notes.setContextBudgetTier(budgetNudge.tier);

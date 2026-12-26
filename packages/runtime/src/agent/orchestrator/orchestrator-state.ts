@@ -35,10 +35,8 @@ import { SubmitCounterState } from "./host-submit-counters-state.js";
 import { SubmitInputState } from "./host-submit-input-state.js";
 import { ToolSurfaceState } from "./host-tool-surface-state.js";
 import type { RunControlEntry } from "./phases/run-control-types.js";
-import {
-  MAX_LOOP_RECOVERIES,
-  MAX_STREAM_REPETITION_RETRIES
-} from "./orchestrator-facade-helpers.js";
+import {} from "./orchestrator-facade-helpers.js";
+import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
 
 export abstract class AgentOrchestratorState {
   readonly id: string;
@@ -64,10 +62,10 @@ export abstract class AgentOrchestratorState {
   readonly submitCounters = new SubmitCounterState();
   refreshToolsForContext?: (input: { query: string; reason: string }) => Promise<boolean>;
   get maxLoopRecoveries(): number {
-    return MAX_LOOP_RECOVERIES;
+    return RECOVERY_BUDGETS.loopGlobal.limit;
   }
   get maxStreamRepetitionRetries(): number {
-    return MAX_STREAM_REPETITION_RETRIES;
+    return RECOVERY_BUDGETS.streamRepetition.limit;
   }
   subAgentHandler!: SubAgentHandler;
   readonly subAgentResultCompactor = new SubAgentResultCompactor();

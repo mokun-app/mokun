@@ -13,7 +13,6 @@ import {
   type RunControlHost
 } from "../run-controls.js";
 import {
-  FAILING_BATCHES_TOTAL_KEY,
   type ApplyRegularToolPostEffectsOptions,
   type PostToolEffectsSink,
   type PostToolTurnAction
@@ -47,6 +46,8 @@ import { commitAnswerAndFinalize } from "./finalize-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import type { ExecutePhaseHost } from "./phase-hosts.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 type ExecutedToolResultRow = {
   id: string;
@@ -65,7 +66,7 @@ function refundFailingBatchesOnProgress(
   results: readonly ExecutedToolResultRow[]
 ): void {
   if (batchMadeWorkspaceProgress(regularCalls, results)) {
-    host.resetSubmitRecoveryBudget(FAILING_BATCHES_TOTAL_KEY);
+    host.resetSubmitRecoveryBudget(RECOVERY_BUDGETS.failingBatches.budgetKey);
   }
 }
 
@@ -136,20 +137,19 @@ function chargePostEffectsRecovery(
     countOnly
   }: Parameters<PostEffectsOptions["requestLoopRecovery"]>[0]
 ): RecoveryEvent {
-  const event = host.recordRecovery(
-    {
-      kind: "loop_recovery",
-      subject,
-      causeCode: causeCode ?? "consecutive_tool_failures",
-      budgetKey: budgetKey ?? "loop_global",
-      cause,
-      remedy,
-      scope: "submit",
-      ...(countOnly ? { countOnly } : {})
-    },
-    limit ?? host.maxLoopRecoveries,
-    ceiling
-  );
+  const budget = {
+    budgetKey: budgetKey ?? RECOVERY_BUDGETS.loopGlobal.budgetKey,
+    limit: limit ?? host.maxLoopRecoveries,
+    ...(ceiling ? { ceiling } : {})
+  };
+  const event = spendRecovery(host, budget, {
+    kind: "loop_recovery",
+    subject,
+    causeCode: causeCode ?? "consecutive_tool_failures",
+    cause,
+    remedy,
+    ...(countOnly ? { countOnly } : {})
+  });
   if (!budgetKey) host.submitCounters.noteLoopRecovery(event.attempt);
   return event;
 }

@@ -47,10 +47,7 @@ import { HARNESS_STOP_GUARD_REJECTIONS } from "../../../display-catalog/harness-
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { verificationOptOut } from "./completion-verification.js";
-import {
-  REFUSED_BATCH_BUDGET_KEY,
-  REFUSED_BATCH_LIMIT
-} from "../tool-call/tool-call-post-effects-context.js";
+import {} from "../tool-call/tool-call-post-effects-context.js";
 import { SUB_AGENT_TOOL_NAMES } from "../sub-agent-spawn-turn.js";
 import { outsideContentCheckOf } from "../../provenance/outside-content-check.js";
 import {
@@ -64,6 +61,8 @@ import {
   recordBatchAndRunEffects
 } from "./execute-tools-batch-effects.js";
 import type { ExecutePhaseHost } from "./phase-hosts.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 /** Drops the streamed assistant turn from the client view and rewinds the output counters it added. */
 function discardAssistantTurn(
@@ -140,20 +139,13 @@ function settleRejectedBatch(
   regularCalls: readonly ProviderToolCall[],
   spawnCalls: readonly ProviderToolCall[]
 ): TurnOutcome {
-  const rejectedRecovery = host.recordRecovery(
-    {
-      kind: "loop_recovery",
-      subject: regularCalls.map((tc) => tc.function.name).join(", "),
-      causeCode: "pre_guard_rejected_batch",
-      // One budget for every wholesale-refused batch — pre-guard here,
-      // execution-time refusals in the post-effect failure cluster.
-      budgetKey: REFUSED_BATCH_BUDGET_KEY,
-      cause: "every tool call in the batch was rejected by the pre-guards",
-      remedy: "follow the guard results and choose an allowed call",
-      scope: "submit"
-    },
-    REFUSED_BATCH_LIMIT
-  );
+  const rejectedRecovery = spendRecovery(host, RECOVERY_BUDGETS.refusedBatch, {
+    kind: "loop_recovery",
+    subject: regularCalls.map((tc) => tc.function.name).join(", "),
+    causeCode: "pre_guard_rejected_batch",
+    cause: "every tool call in the batch was rejected by the pre-guards",
+    remedy: "follow the guard results and choose an allowed call"
+  });
   if (!rejectedRecovery.allowed) {
     recordUnrunCalls(host, spawnCalls, "the run stopped before sub-agents were started");
     return stopWithAnswer(

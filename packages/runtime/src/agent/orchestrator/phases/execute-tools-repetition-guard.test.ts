@@ -9,10 +9,12 @@ import {
   judgeObservationBatch,
   type RepetitionGuardHost
 } from "./execute-tools-repetition-guard.js";
-import { OBSERVATION_STALL_STEER_LIMIT } from "./loop-guard-budgets.js";
 import { setStructuredRunControl } from "../run-controls.js";
 import { armingStructuredControl } from "../run-control-test-support.js";
 import type { TurnContext } from "./types.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
+
+const OBSERVATION_STALL_STEER_LIMIT = RECOVERY_BUDGETS.observationStalled.limit;
 
 vi.mock("../run-controls.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../run-controls.js")>()),

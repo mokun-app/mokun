@@ -26,9 +26,13 @@ interface CallSite {
   discarded: boolean;
 }
 
-/** `host.recordRecovery(...)`, `this.recordRecovery(...)` and the facade's `recordRecovery(host, ...)`. */
+/**
+ * `host.recordRecovery(...)`, `this.recordRecovery(...)`, the facade's `recordRecovery(host, ...)`
+ * and `spendRecovery(...)`.
+ */
 function isRecordRecoveryCall(node: ts.CallExpression): boolean {
   const callee = node.expression;
+  if (ts.isIdentifier(callee) && callee.text === "spendRecovery") return true;
   if (ts.isPropertyAccessExpression(callee) && callee.name.text === "recordRecovery") {
     return (
       callee.expression.kind === ts.SyntaxKind.ThisKeyword ||
@@ -59,7 +63,7 @@ function isDiscarded(node: ts.Node): boolean {
 }
 
 function callSites(fileName: string, source: string): CallSite[] {
-  if (!source.includes("recordRecovery")) return [];
+  if (!source.includes("recordRecovery") && !source.includes("spendRecovery")) return [];
   const tree = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true);
   const sites: CallSite[] = [];
   const visit = (node: ts.Node): void => {
@@ -102,7 +106,9 @@ describe("every recordRecovery call site reads its verdict", () => {
       "return recordRecovery(host, e, 3);",
       "host.recordRecovery(e, 3);",
       "await host.recordRecovery(e, 3);",
-      "void recordRecovery(host, e, 3);"
+      "void recordRecovery(host, e, 3);",
+      "return spendRecovery(host, budget, e);",
+      "spendRecovery(host, budget, e);"
     ].join("\n");
     expect(callSites("a.ts", source).map((site) => site.discarded)).toEqual([
       false,
@@ -110,6 +116,8 @@ describe("every recordRecovery call site reads its verdict", () => {
       false,
       true,
       true,
+      true,
+      false,
       true
     ]);
   });

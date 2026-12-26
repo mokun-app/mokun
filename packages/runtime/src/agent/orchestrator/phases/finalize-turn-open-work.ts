@@ -6,7 +6,6 @@
  */
 
 import { presentChangedFiles } from "../../harness-auto-verify.js";
-import { OPEN_WORK_STALLED_LIMIT } from "../../qa-gate.js";
 import { listOpenTodos } from "../../todo-completion-gate.js";
 import { isVerifyKind } from "../../../tools/todo.js";
 import { classifyStructuralPlanOpenWork } from "../../plan-completion.js";
@@ -31,6 +30,7 @@ import {
   verificationOptOut
 } from "./completion-verification.js";
 import type { CompletionGateOptions } from "./finalize-turn-qa-gate.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 /**
  * Code mode: text-only Done gets one reminder while structured obligations
@@ -210,7 +210,7 @@ export async function runStructuralYieldGate(
     cause: openContents.join("; "),
     fingerprint: fingerprintOpenWork(openContents),
     loopCtx,
-    stalledLimit: OPEN_WORK_STALLED_LIMIT
+    stalledLimit: RECOVERY_BUDGETS.qaGate.openWorkStalledLimit
   });
   const yieldDecision = decideOpenWorkYield({
     actClass,

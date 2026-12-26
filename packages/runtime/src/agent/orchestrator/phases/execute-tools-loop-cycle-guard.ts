@@ -18,7 +18,6 @@ import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import { retryAfterRecovery, type RetryTurn } from "./complete-turn.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import { escalateStuckLoop, type LoopEscalationHost } from "./execute-tools-loop-escalation.js";
-import { spendWebCollectionSwitch } from "./loop-guard-budgets.js";
 import { HARNESS_STOP_REASONING_CYCLE_EXHAUSTED } from "../../../display-catalog/harness-stop.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
@@ -31,6 +30,8 @@ import {
 import { isNoMutateStuckPattern } from "../loop-recovery.js";
 import { hasControlMomentum } from "../control-arbitration.js";
 import type { ExecutePhaseHost } from "./phase-hosts.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 /**
  * First-strike loop warning (WARN executes; only ABORT discards). A structured
@@ -124,6 +125,20 @@ function diagnoseToolCycle(
         : buildToolCycleRecoveryMode(summary, toolNames, !canSwitchToWebCollection);
     }
   });
+}
+
+/** Spend the once-per-submit web-collection switch; `null` when already used. */
+function spendWebCollectionSwitch(
+  host: Pick<OrchestratorHost, "recordRecovery">
+): RecoveryEvent | null {
+  const event = spendRecovery(host, RECOVERY_BUDGETS.webCollectionSwitch, {
+    kind: "loop_recovery",
+    subject: "web collection switch",
+    causeCode: "web_collection_switch",
+    cause: "browser/screenshot observation loop while web collection was possible",
+    remedy: 'switch to web_fetch with {"mode":"collect"}'
+  });
+  return event.allowed ? event : null;
 }
 
 type AbortToolCycleHost = DiagnoseToolCycleHost &

@@ -196,7 +196,7 @@ Three words come up in every entry:
 ## Latch
 
 - **Meaning:** state that is set once and stays until a defined release, so the loop does not repeat a one-time decision: a learned provider omission, the in-band tool dialect, an exploration voice that speaks once per streak. Scope is either one submit or the whole session.
-- **Owners:** `agent/orchestrator/reset-submit-scoped-state.ts` (submit-scoped reset), `provider/wire-support-evidence.ts` (learned omissions), `agent/orchestrator/phases/loop-guard-budgets.ts`.
+- **Owners:** `agent/orchestrator/reset-submit-scoped-state.ts` (submit-scoped reset), `provider/wire-support-evidence.ts` (learned omissions), `agent/turn/run/recovery-budgets.ts` (the finite budgets of the one-time voices).
 
 ## Local engine
 

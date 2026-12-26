@@ -26,8 +26,6 @@ import {
 import type { TransportRetryDiscard } from "../../contracts/agent-state.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
-export const TRANSPORT_STREAM_RECOVERY_BUDGET_KEY = "transport_stream";
-
 /** What `recordRecovery` records for a transport retry. */
 export function describeTransportFailure(error: unknown): {
   subject: string;

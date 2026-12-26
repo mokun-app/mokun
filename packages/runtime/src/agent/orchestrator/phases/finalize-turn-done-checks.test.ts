@@ -4,6 +4,7 @@ import { EvidenceLedger } from "../../evidence/evidence-ledger.js";
 import { RunSteeringState } from "../loop-turn/loop-turn-steering-state.js";
 import { RunOutputState } from "../loop-turn/loop-turn-output-state.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 function submitInputOf(traceSubmitId: string): SubmitInputState {
   const submitInput = new SubmitInputState();
@@ -69,9 +70,10 @@ vi.mock("../../sub-agent/sub-agent-worktree.js", () => ({
   removeSubAgentWorktree: async () => undefined
 }));
 
-const { runDoneAttemptChecksGate, AFFECTED_TESTS_RETRY_LIMIT, FULL_SUITE_DONE_BUDGET_MS } =
+const { runDoneAttemptChecksGate, FULL_SUITE_DONE_BUDGET_MS } =
   await import("./finalize-turn-done-checks.js");
-const { PROJECT_COMPILE_RETRY_LIMIT } = await import("./finalize-turn-compile-floor.js");
+const AFFECTED_TESTS_RETRY_LIMIT = RECOVERY_BUDGETS.affectedTests.limit;
+const PROJECT_COMPILE_RETRY_LIMIT = RECOVERY_BUDGETS.projectCompile.limit;
 
 function setup(
   options: {

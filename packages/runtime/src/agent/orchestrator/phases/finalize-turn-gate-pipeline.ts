@@ -30,16 +30,13 @@ import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import type { BackgroundTaskRef } from "../../policy/recovery/recovery-mode-background-wait.js";
 import { rollbackAssistantTurnOutput, type FinalizedAnswer } from "./finalize-turn-discard.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
-
-/**
- * One steer per submit, then the answer is delivered: the text-only plan
- * gates read structure, not certainty, and a heuristic interception fails
- * open (AGENTS.md).
- */
-const TEXT_ONLY_TOOL_PLAN_RECOVERY_LIMIT = 1;
-
-/** Per-gate submit budget for `discard_retry` final-turn gates (dead stream, XML remnant, …). @provenance cap */
-export const FINAL_TURN_GATE_RETRY_LIMIT = 3;
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import {
+  forSubject,
+  RECOVERY_BUDGETS,
+  withLimit,
+  type RecoveryBudget
+} from "../../turn/run/recovery-budgets.js";
 
 /**
  * `shell_exec` work THIS submit auto-backgrounded and the model has not engaged
@@ -157,20 +154,15 @@ export function recoverTextOnlyAssistantTurn(
   answer: FinalizedAnswer,
   message: string,
   code: string,
-  budgetKey = "text_only_tool_plan"
+  budget: RecoveryBudget = RECOVERY_BUDGETS.textOnlyToolPlan
 ): RecoveryEvent | null {
-  const recovery = host.recordRecovery(
-    {
-      kind: "response_repair",
-      subject: "text-only tool plan",
-      causeCode: code,
-      budgetKey,
-      cause: "the assistant narrated a required action without calling its tool",
-      remedy: "discard the plan and require the corresponding tool call",
-      scope: "submit"
-    },
-    TEXT_ONLY_TOOL_PLAN_RECOVERY_LIMIT
-  );
+  const recovery = spendRecovery(host, budget, {
+    kind: "response_repair",
+    subject: "text-only tool plan",
+    causeCode: code,
+    cause: "the assistant narrated a required action without calling its tool",
+    remedy: "discard the plan and require the corresponding tool call"
+  });
   if (!recovery.allowed) return null;
   tctx.loopCtx.steering.requireToolChoiceNextTurn();
   // Keeps the visible answer when the user already watched it stream; either
@@ -218,25 +210,22 @@ export function runFinalTurnGates(
     }
     // A gate whose steer is spent has said its piece: the answer that follows
     // (a correction note quoting the figures it named) is not judged by it again.
-    const budgetKey = `final_turn_gate:${gate.id}`;
-    const limit = gate.maxRetries ?? FINAL_TURN_GATE_RETRY_LIMIT;
-    if (host.recoveryCount(budgetKey, "submit") >= limit) continue;
+    const budget = withLimit(
+      forSubject(RECOVERY_BUDGETS.finalTurnGate, gate.id),
+      gate.maxRetries ?? RECOVERY_BUDGETS.finalTurnGate.limit
+    );
+    if (host.recoveryCount(budget.budgetKey, "submit") >= budget.limit) continue;
     const action = gate.evaluate(gateCtx);
     if (!action) continue;
     if (action.kind === "deliver") return { kind: "deliver" };
     if (action.kind === "discard_retry") {
-      const recovery = host.recordRecovery(
-        {
-          kind: "response_repair",
-          subject: `final-turn gate ${gate.id}`,
-          causeCode: action.code,
-          budgetKey,
-          cause: `final-turn gate ${gate.id} discarded the text-only answer`,
-          remedy: "retry the turn under the gate's recovery mode",
-          scope: "submit"
-        },
-        limit
-      );
+      const recovery = spendRecovery(host, budget, {
+        kind: "response_repair",
+        subject: `final-turn gate ${gate.id}`,
+        causeCode: action.code,
+        cause: `final-turn gate ${gate.id} discarded the text-only answer`,
+        remedy: "retry the turn under the gate's recovery mode"
+      });
       if (!recovery.allowed) continue;
       rollbackAssistantTurnOutput(host, tctx, answer, {
         kind: "text_only_retry",

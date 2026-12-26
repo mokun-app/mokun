@@ -20,9 +20,8 @@ import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
-
-/** Per-submit attempts before the hook's refusal ends the run. @provenance cap */
-export const STOP_HOOK_RETRY_LIMIT = 3;
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 /** The history-channel notice that carries the hook's reason to the model. */
 export function formatStopHookNotice(reason: string): string {
@@ -101,18 +100,13 @@ export async function runStopHookGate(options: {
     subject: "completion",
     refusal: { code: "stop_hook_blocked", body: reason }
   });
-  const recovery = host.recordRecovery(
-    {
-      kind: "verify_nudge",
-      subject: "stop_hook",
-      causeCode: "stop_hook_blocked",
-      budgetKey: "stop_hook",
-      cause: reason,
-      remedy: "address the Stop hook's reason, then finish",
-      scope: "submit"
-    },
-    STOP_HOOK_RETRY_LIMIT
-  );
+  const recovery = spendRecovery(host, RECOVERY_BUDGETS.stopHook, {
+    kind: "verify_nudge",
+    subject: "stop_hook",
+    causeCode: "stop_hook_blocked",
+    cause: reason,
+    remedy: "address the Stop hook's reason, then finish"
+  });
   if (!recovery.allowed) {
     return stopWithAnswer(
       host,

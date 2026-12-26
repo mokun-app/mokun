@@ -11,9 +11,8 @@ import { messageContentText } from "../../provider/openai-provider-types.js";
 import { setStructuredRunControl } from "./run-controls.js";
 import type { RecoveryEvent } from "./recovery/recovery-engine.js";
 import type { RunControlHost } from "./run-controls.js";
-
-/** Max tool-rerank recoveries per submit — see orchestrator.ts comment. */
-export const MAX_TOOL_RERANK_RECOVERIES = 4; // @provenance cap
+import { spendRecovery } from "./recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
 
 export function toolSchemaFingerprint(
   tools: Array<{ name: string; description?: string; parameters?: Record<string, unknown> }>
@@ -82,7 +81,10 @@ export async function maybeRefreshToolsForContext(
   // Gate WITHOUT charging: the attempt is booked only once the refresh
   // actually succeeded. Charging first burned a slot whenever the rerank
   // returned false or threw — a failed refresh spent budget it never used.
-  if (host.recoveryCount("tool_refresh_global", "submit") >= MAX_TOOL_RERANK_RECOVERIES) {
+  if (
+    host.recoveryCount(RECOVERY_BUDGETS.toolRefresh.budgetKey, "submit") >=
+    RECOVERY_BUDGETS.toolRefresh.limit
+  ) {
     return null;
   }
   const recent = host.history
@@ -101,18 +103,13 @@ export async function maybeRefreshToolsForContext(
     return null;
   }
   if (!refreshed) return null;
-  const recovery = host.recordRecovery(
-    {
-      kind: "tool_refresh",
-      subject: reason,
-      causeCode: "tool_surface_missing",
-      budgetKey: "tool_refresh_global",
-      cause: `the current tool snapshot did not cover ${reason}`,
-      remedy: "refresh and freeze a widened tool surface",
-      scope: "submit"
-    },
-    MAX_TOOL_RERANK_RECOVERIES
-  );
+  const recovery = spendRecovery(host, RECOVERY_BUDGETS.toolRefresh, {
+    kind: "tool_refresh",
+    subject: reason,
+    causeCode: "tool_surface_missing",
+    cause: `the current tool snapshot did not cover ${reason}`,
+    remedy: "refresh and freeze a widened tool surface"
+  });
   if (!recovery.allowed) return null;
   // Structured recovery control (no free-form `[SYSTEM: …]` prose). Name only
   // loaders actually on this surface: `enable_mcp_server` is

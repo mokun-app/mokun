@@ -46,6 +46,7 @@ import {
 } from "./tool-surface.js";
 import {
   recordRecovery as recordRecoveryImpl,
+  type RecoveryAttempt,
   recoveryCount as recoveryCountImpl,
   recordOutcomeAwareQaNudge as recordOutcomeAwareQaNudgeImpl,
   resetSubmitRecoveryBudget as resetSubmitRecoveryBudgetImpl,
@@ -74,6 +75,7 @@ import {
 } from "./orchestrator-delegates.js";
 import { runUserInitiatedCompaction } from "./user-compaction.js";
 import type { RunControlKey } from "./run-control-keys.js";
+import type { RecoveryBudgetKey } from "../turn/run/recovery-budgets.js";
 
 export type { OrchestratorStatus, AgentOrchestratorConfig };
 export type { RunControlEntry };
@@ -180,15 +182,11 @@ export class AgentOrchestrator extends AgentOrchestratorState {
     resumeFromPermissionImpl(this, toolCallId);
   }
 
-  recordRecovery(
-    input: Omit<RecoveryEvent, "attempt" | "allowed" | "limit" | "scopeId">,
-    limit: number,
-    ceiling?: RecoveryCeiling
-  ): RecoveryEvent {
+  recordRecovery(input: RecoveryAttempt, limit: number, ceiling?: RecoveryCeiling): RecoveryEvent {
     return recordRecoveryImpl(this, input, limit, ceiling);
   }
 
-  recoveryCount(budgetKey: string, scope: RecoveryScope): number {
+  recoveryCount(budgetKey: RecoveryBudgetKey, scope: RecoveryScope): number {
     return recoveryCountImpl(this, budgetKey, scope);
   }
 
@@ -196,7 +194,7 @@ export class AgentOrchestrator extends AgentOrchestratorState {
     return recordOutcomeAwareQaNudgeImpl(this, options);
   }
 
-  resetSubmitRecoveryBudget(budgetKey: string): void {
+  resetSubmitRecoveryBudget(budgetKey: RecoveryBudgetKey): void {
     resetSubmitRecoveryBudgetImpl(this, budgetKey);
   }
 

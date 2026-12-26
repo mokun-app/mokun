@@ -6,7 +6,7 @@
  *
  * This is the malformed-tool-call class, detected by the server instead of by
  * Mokun's repair, so it spends the same budget as `handleMalformedToolJson`
- * (`MALFORMED_TOOL_JSON_BUDGET_KEY`). It does not get a recovery plane of its
+ * (`RECOVERY_BUDGETS.malformedToolJson`). It does not get a recovery plane of its
  * own. The partial call is never salvaged. The server aborted it before
  * validating it, so running the part that streamed would silently narrow the
  * model's input. The turn is discarded and re-asked once per budget unit, and
@@ -30,10 +30,7 @@ import {
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { rollbackTurnForRecovery } from "../turn-budget-rollback.js";
 import { adoptTextToolTransportOnArgumentOrderEvidence } from "./stream-turn-gates-recovery.js";
-import {
-  MALFORMED_TOOL_JSON_BUDGET_KEY,
-  MALFORMED_TOOL_JSON_RETRY_LIMIT
-} from "./stream-turn-malformed-json.js";
+import {} from "./stream-turn-malformed-json.js";
 import {
   retryDiscardedTurn,
   stopAfterExhaustedStreamRecovery,
@@ -42,6 +39,8 @@ import {
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 /** The provider's own diagnosis is evidence for the model, capped like other evidence lines. @provenance cap */
 const PROVIDER_DIAGNOSIS_MAX_CHARS = 160;
@@ -80,18 +79,13 @@ export function retryRejectedModelOutput(
   const diagnosis = unknownErrorMessage(error).replace(/\s+/g, " ").trim();
   const tools = calledToolNames(host.acc.toolCalls);
   const named = tools.join(", ");
-  const recovery = host.recordRecovery(
-    {
-      kind: "response_repair",
-      subject: named || "model output",
-      causeCode: "provider_rejected_model_output",
-      budgetKey: MALFORMED_TOOL_JSON_BUDGET_KEY,
-      cause: diagnosis || "the provider refused the model's output as invalid",
-      remedy: "discard the refused output and re-ask for one valid tool call",
-      scope: "submit"
-    },
-    MALFORMED_TOOL_JSON_RETRY_LIMIT
-  );
+  const recovery = spendRecovery(host, RECOVERY_BUDGETS.malformedToolJson, {
+    kind: "response_repair",
+    subject: named || "model output",
+    causeCode: "provider_rejected_model_output",
+    cause: diagnosis || "the provider refused the model's output as invalid",
+    remedy: "discard the refused output and re-ask for one valid tool call"
+  });
   host.submitCounters.noteMalformedToolJson(recovery.attempt);
   if (!recovery.allowed) {
     host.discardVisibleAssistantTurn(undefined, { code: "malformed_tool_json" });

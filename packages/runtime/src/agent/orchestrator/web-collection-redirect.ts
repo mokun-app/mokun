@@ -6,7 +6,6 @@
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { isBrowserQaToolName } from "../qa-gate.js";
 import {
-  MAX_WEB_COLLECTION_DETOUR_REDIRECTS,
   isWebFetchCollectionCall,
   resolveWebCollectionContext,
   shouldRedirectWebCollectionDetour,
@@ -18,6 +17,8 @@ import type { SubmitWebIntent } from "../task-harness/task-harness-types.js";
 import { recoveryCount, type RecoveryFacadeHost } from "./recovery/recovery-facade.js";
 import type { RecoveryEvent } from "./recovery/recovery-engine.js";
 import type { SubmitCountersHost } from "./host-submit-counters-state.js";
+import { spendRecovery } from "./recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
 
 export interface WebCollectionDetourRedirectInput {
   /** Submit snapshot (`TaskHarnessContext.webIntent`). */
@@ -60,25 +61,23 @@ export function maybeRedirectWebCollectionDetour(
       hasWebCollectionContext,
       webCollectionAlreadyRan: input.webCollectionAlreadyRan,
       dynamicBrowserRecommended: input.dynamicBrowserRecommended,
-      detourRedirectCount: recoveryCount(host, "web_collection_detour", "submit"),
+      detourRedirectCount: recoveryCount(
+        host,
+        RECOVERY_BUDGETS.webCollectionDetour.budgetKey,
+        "submit"
+      ),
       toolCallsIncludeWebFetchCollection: input.toolCalls.some(isWebFetchCollectionCall),
       usesStaticWebFetch: input.usesStaticWebFetch,
       usesBrowserQaTool
     })
   ) {
-    const recovery = host.recordRecovery(
-      {
-        kind: "loop_recovery",
-        subject: "web collection detour",
-        causeCode: "web_collection_detour",
-        budgetKey: "web_collection_detour",
-        cause:
-          "the model chose static fetch or browser observation before web_fetch collection mode",
-        remedy: "discard the detour and require web_fetch with mode=collect",
-        scope: "submit"
-      },
-      MAX_WEB_COLLECTION_DETOUR_REDIRECTS
-    );
+    const recovery = spendRecovery(host, RECOVERY_BUDGETS.webCollectionDetour, {
+      kind: "loop_recovery",
+      subject: "web collection detour",
+      causeCode: "web_collection_detour",
+      cause: "the model chose static fetch or browser observation before web_fetch collection mode",
+      remedy: "discard the detour and require web_fetch with mode=collect"
+    });
     if (!recovery.allowed) return null;
     input.discardTurn();
     host.setRunControl("web-collection-detour", webCollectionInstruction(), { ttlTurns: 3 });

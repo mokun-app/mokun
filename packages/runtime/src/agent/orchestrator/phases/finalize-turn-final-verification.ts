@@ -19,7 +19,7 @@ import {
   sliceRequiresBrowserVerification
 } from "../../verification-router.js";
 import { checkBlocksDone, shouldRunFinalAutoVerifyForTier } from "../../change-magnitude.js";
-import { formatQaGateFailureStop, MAX_QA_GATE_NUDGES } from "../../qa-gate.js";
+import { formatQaGateFailureStop } from "../../qa-gate.js";
 import { decodeOpenWorkNote, unverifiedOpenWorkItem } from "../../done-arbitration.js";
 import { retireRecoveryRunControl, setStructuredRunControl } from "../run-controls.js";
 import {
@@ -32,6 +32,7 @@ import { completeAbortedTurn } from "./abort-summary.js";
 import { verificationOptOut } from "./completion-verification.js";
 import { acceptOpenWork, unverifiedSliceWork } from "./finalize-turn-open-work.js";
 import type { CompletionGateOptions } from "./finalize-turn-qa-gate.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 type EvidenceTier = Awaited<ReturnType<TurnContext["loopCtx"]["resolveDoneGateEvidenceTier"]>>;
 type OutstandingAutoChecks = Awaited<
@@ -268,7 +269,9 @@ function stopForQaFailure(
 ): TurnOutcome {
   const { host, tctx, assistantText } = options;
   const counted =
-    typeof attempts === "number" && attempts > 0 ? Math.floor(attempts) : MAX_QA_GATE_NUDGES;
+    typeof attempts === "number" && attempts > 0
+      ? Math.floor(attempts)
+      : RECOVERY_BUDGETS.qaGate.limit;
   const status = formatQaGateFailureStop(details, counted);
   // Blocked soft-stop. Every failed attempt that came back here followed a
   // text-only report the gate kept visible, so from the second attempt on the

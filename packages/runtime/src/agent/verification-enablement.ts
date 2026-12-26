@@ -14,7 +14,7 @@ import {
 import type { ServingClass } from "./task-harness/task-harness-types.js";
 import { buildRepairPacket, type RepairPacket } from "./repair-packet.js";
 import { defaultCheckRank } from "./verification-check-family.js";
-import { MAX_QA_GATE_ABSOLUTE, MAX_QA_GATE_NUDGES, MAX_QA_GATE_TOTAL } from "./qa-gate.js";
+import { RECOVERY_BUDGETS } from "./turn/run/recovery-budgets.js";
 import {
   dynamicEvidenceScope,
   RECOVERY_EVIDENCE_SCOPE
@@ -275,9 +275,9 @@ export function resolveQaNudgeAllowance(options: {
   absoluteLimit?: number;
   totalLimit?: number;
 }): { allowed: boolean; resetStalledBudget: boolean } {
-  const stalledLimit = options.stalledLimit ?? MAX_QA_GATE_NUDGES;
-  const absoluteLimit = options.absoluteLimit ?? MAX_QA_GATE_ABSOLUTE;
-  const totalLimit = options.totalLimit ?? MAX_QA_GATE_TOTAL;
+  const stalledLimit = options.stalledLimit ?? RECOVERY_BUDGETS.qaGate.limit;
+  const absoluteLimit = options.absoluteLimit ?? RECOVERY_BUDGETS.qaGate.absoluteLimit;
+  const totalLimit = options.totalLimit ?? RECOVERY_BUDGETS.qaGate.totalLimit;
   const resetStalledBudget = options.progress === "improved";
   if (options.absoluteAttemptsAfterThis > absoluteLimit) {
     return { allowed: false, resetStalledBudget };

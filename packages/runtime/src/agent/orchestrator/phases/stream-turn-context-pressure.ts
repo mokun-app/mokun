@@ -39,8 +39,8 @@ import {
 } from "./stream-turn-gates-shared.js";
 import { compactAfterProviderRejection } from "./stream-turn-overflow-compaction.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
-
-const PROVIDER_PAYLOAD_REJECTION_RETRY_LIMIT = 2;
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS, forSubject } from "../../turn/run/recovery-budgets.js";
 
 export type ContextPressureHost = RunControlHost &
   CompactForContextPressureHost &
@@ -113,21 +113,20 @@ export async function retryAfterContextPressure(
     return retryWithOutputCap(host, tctx, error, outputCap);
   }
   const { overflow, learnedLimit, completionOnly } = learnFromProviderRejection(tctx, error);
-  const recovery = host.recordRecovery(
+  const recovery = spendRecovery(
+    host,
+    forSubject(RECOVERY_BUDGETS.providerPayload, loopCtx.output.turnCount),
     {
       kind: "provider_retry",
       subject: overflow ? "provider context overflow" : "provider payload rejection",
       causeCode: overflow ? "provider_context_overflow" : "provider_payload_rejected",
-      budgetKey: `provider_payload:${loopCtx.output.turnCount}`,
       cause: unknownErrorMessage(error),
       remedy: completionOnly
         ? "retry with a smaller max_tokens against the prompt the server counted"
         : overflow
           ? "force compact recent history against the live context window and retry"
-          : "compact recent history and retry the same logical turn",
-      scope: "submit"
-    },
-    PROVIDER_PAYLOAD_REJECTION_RETRY_LIMIT
+          : "compact recent history and retry the same logical turn"
+    }
   );
   tctx.providerPayloadRejectionRetries = recovery.attempt;
   if (!recovery.allowed) {
@@ -159,17 +158,16 @@ function retryWithOutputCap(
     requestedMaxTokens: tctx.completionMaxTokens
   });
   if (completion === undefined) throw error;
-  const recovery = host.recordRecovery(
+  const recovery = spendRecovery(
+    host,
+    forSubject(RECOVERY_BUDGETS.providerOutputCap, loopCtx.output.turnCount),
     {
       kind: "provider_retry",
       subject: "provider output cap",
       causeCode: "provider_output_cap",
-      budgetKey: `provider_output_cap:${loopCtx.output.turnCount}`,
       cause: unknownErrorMessage(error),
-      remedy: `retry with max_tokens at the model's output cap (${completion})`,
-      scope: "submit"
-    },
-    PROVIDER_PAYLOAD_REJECTION_RETRY_LIMIT
+      remedy: `retry with max_tokens at the model's output cap (${completion})`
+    }
   );
   if (!recovery.allowed) {
     return stopAfterExhaustedStreamRecovery(host, tctx, { cause: "provider_rejection" });

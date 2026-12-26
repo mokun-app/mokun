@@ -37,7 +37,6 @@ export {
   looksLikeContextOverflowNotice,
   parseProviderContextBreakdown,
   parseProviderContextLimitTokens,
-  PROVIDER_CONTENT_INSPECTION_RETRY_LIMIT,
   type ProviderContextBreakdown
 } from "../provider-limits/provider-context-rejection.js";
 export {

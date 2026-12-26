@@ -12,11 +12,6 @@ import { parseToolPath } from "../../turn/tool-call/tool-call-parsing.js";
 import { isToolError } from "../../turn/tool-call/tool-result-report.js";
 import { didOnlyRefuseAndNeverRun } from "../turn-budget-rollback.js";
 import {
-  MCP_DOWN_NOTICE_LIMIT,
-  FAILING_BATCHES_ABSOLUTE_KEY,
-  FAILING_BATCHES_TOTAL_KEY,
-  REFUSED_BATCH_BUDGET_KEY,
-  REFUSED_BATCH_LIMIT,
   type ExecutedToolResult,
   type PostEffectContext,
   type PostToolTurnAction
@@ -28,6 +23,7 @@ import {
 } from "../../../display-catalog/harness-stop.js";
 import { truncate } from "../../../utils/text-utils.js";
 import type { AdvisoryRunControl } from "../phases/run-control-types.js";
+import { forSubject, RECOVERY_BUDGETS, withLimit } from "../../turn/run/recovery-budgets.js";
 
 /**
  * A call that failed the way the streak exists to catch: it produced an error
@@ -143,14 +139,13 @@ function failingBatchesCeilingStop(ctx: PostEffectContext): PostToolTurnAction |
     subject: "failing tool batches this submit",
     cause: "tool batches failed across the whole submit, including reset streaks",
     remedy: "change strategy for real: the current approach is not executing",
-    budgetKey: FAILING_BATCHES_TOTAL_KEY,
     causeCode: "failing_batches_total",
     countOnly: true,
-    limit,
-    ceiling: {
-      budgetKey: FAILING_BATCHES_ABSOLUTE_KEY,
-      limit: resolveHarnessBudgetLimit({ kind: "failing_batches_total", ...budget })
-    }
+    ...withLimit(
+      RECOVERY_BUDGETS.failingBatches,
+      limit,
+      resolveHarnessBudgetLimit({ kind: "failing_batches_total", ...budget })
+    )
   });
   if (total.allowed) return null;
   return {
@@ -177,15 +172,14 @@ function refusedBatchAction(ctx: PostEffectContext): PostToolTurnAction | null {
     subject: regularCalls.map((tc) => tc.function.name).join(", "),
     cause: "every tool call in the batch was refused at execution",
     remedy: "follow the refusal and choose an allowed call",
-    budgetKey: REFUSED_BATCH_BUDGET_KEY,
     causeCode: "execution_refused_batch",
-    limit: REFUSED_BATCH_LIMIT
+    ...RECOVERY_BUDGETS.refusedBatch
   });
   if (!refused.allowed) {
     return {
       kind: "stop",
       reason: "refused_batches_exhausted",
-      stopText: HARNESS_STOP_GUARD_REJECTIONS(REFUSED_BATCH_LIMIT)
+      stopText: HARNESS_STOP_GUARD_REJECTIONS(RECOVERY_BUDGETS.refusedBatch.limit)
     };
   }
   return { kind: "retry", event: refused };
@@ -216,9 +210,8 @@ function unavailableMcpAction(ctx: PostEffectContext): PostToolTurnAction | null
       remedy: "stop calling that server's tools and report the failed integration",
       // Per server set: one dead server spending the budget must not mute
       // the notice for a different server that goes down later.
-      budgetKey: `mcp_infrastructure_down:${label}`,
       causeCode: "mcp_infrastructure_down",
-      limit: MCP_DOWN_NOTICE_LIMIT
+      ...forSubject(RECOVERY_BUDGETS.mcpDown, label)
     });
     // Budget spent: a model that keeps calling a dead server is an ordinary
     // failure streak from here on (loop_global owns the end of the run).

@@ -13,6 +13,8 @@ import {
   type StreamTurnGateMutableState
 } from "./stream-turn-gates-shared.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 type AnswerChannelHost = Pick<
   OrchestratorHost,
@@ -69,18 +71,13 @@ function retryOrCleanEchoedAnswer(
   // Budgeted: an over-firing detector must not be able to storm — when the
   // budget is spent, deliver the cleaned answer instead of discarding again
   // (presentation sanitizer still strips control text downstream).
-  const echoRecovery = host.recordRecovery(
-    {
-      kind: "response_repair",
-      subject: "assistant answer echoed harness steering",
-      causeCode: "steering_echo",
-      budgetKey: "steering_echo",
-      cause: "the visible answer was mostly harness control text",
-      remedy: "retry once without the echo, then deliver the cleaned answer",
-      scope: "submit"
-    },
-    2
-  );
+  const echoRecovery = spendRecovery(host, RECOVERY_BUDGETS.steeringEcho, {
+    kind: "response_repair",
+    subject: "assistant answer echoed harness steering",
+    causeCode: "steering_echo",
+    cause: "the visible answer was mostly harness control text",
+    remedy: "retry once without the echo, then deliver the cleaned answer"
+  });
   if (echoRecovery.allowed) {
     helpers.setStreamRetryText(
       "steering-echo",

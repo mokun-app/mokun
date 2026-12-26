@@ -31,6 +31,8 @@ import {
 } from "../../policy/recovery/recovery-mode.js";
 import type { GuardExecutionState, PreGuardStep } from "./tool-call-pre-guards-types.js";
 import { isBuildPhaseScaffoldReadBatch } from "../build-phase-scaffold-policy.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS, forSubject } from "../../turn/run/recovery-budgets.js";
 
 /**
  * A read/locate explicitly named as the active recovery's next tool is progress
@@ -94,10 +96,6 @@ export function isRunExploreBudgetExhausted(loopCtx: LoopCtx): boolean {
  * there is the loop plane every turn is subject to — identical-call repetition
  * and reasoning/tool-cycle aborts (`loop_global`) — and the submit turn cap.
  */
-export const EXPLORE_EXHAUSTED_STEER_LIMIT = 2;
-export const EXPLORE_EXHAUSTED_STEER_CEILING = 6; // @provenance cap
-export const EXPLORE_EXHAUSTED_STEER_BUDGET_KEY = "explore_exhausted_steer";
-
 function spendExploreExhaustedSteer(state: GuardExecutionState, role: string): boolean {
   const record = state.options.recordRecovery;
   if (!record) return true;
@@ -106,20 +104,15 @@ function spendExploreExhaustedSteer(state: GuardExecutionState, role: string): b
     .update(loopCtx.explore.fingerprint?.key ?? "none")
     .digest("hex")
     .slice(0, 12);
-  const event = record(
+  const event = spendRecovery(
+    { recordRecovery: record },
+    forSubject(RECOVERY_BUDGETS.exploreExhaustedSteer, subjectKey),
     {
       kind: "loop_recovery",
       subject: role,
       causeCode: "explore_budget_exhausted",
-      budgetKey: `${EXPLORE_EXHAUSTED_STEER_BUDGET_KEY}:${subjectKey}`,
       cause: "consecutive explore-only turns on the same subjects past the explore budget",
-      remedy: "act on what was already read (edit or answer)",
-      scope: "submit"
-    },
-    EXPLORE_EXHAUSTED_STEER_LIMIT,
-    {
-      budgetKey: `${EXPLORE_EXHAUSTED_STEER_BUDGET_KEY}:total`,
-      limit: EXPLORE_EXHAUSTED_STEER_CEILING
+      remedy: "act on what was already read (edit or answer)"
     }
   );
   return event.allowed;

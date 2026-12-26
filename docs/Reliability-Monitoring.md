@@ -10,18 +10,18 @@ The `LoopGuard` (`agent/orchestrator/loop-guards.ts`) and the stream/finalize ga
 
 ### What it catches
 
-| Condition                                                 | Response                                                                                                                                                                                          |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Empty response** (no text, no reasoning, no tool calls) | Discards the turn and retries (2 retries, refunded by a tool batch); then delivers the last substantial answer or stops                                                                           |
-| **Thinking-only turn** (reasoning but no visible output)  | Persists reasoning and continues without an act-nudge; continuations spend a finite budget (`resolveReasoningOnlyRetryLimits`), then the turn goes to the ordinary final gates                    |
-| **Repeated tool call** (same tool + same canonical args)  | 2 in a row: not run, previous result handed back with a `RecoveryMode`; 3 in a row: tool-surface refresh or the loop-recovery analyst (`MAX_LOOP_RECOVERIES` = 3 per submit), then a harness stop |
-| **Repeated reasoning/tool cycle**                         | 2: structured loop-warning advisory; 3: loop-recovery analyst + `RecoveryMode` (same budget); skipped while the model shows momentum                                                              |
-| **Consecutive failing tool batches**                      | 2: failure `RecoveryMode`; 3: loop-recovery analyst, then a harness stop                                                                                                                          |
-| **Tool name not on the frozen block**                     | Capability-pool tools are restored via the `tool_failure` refresh; anything else gets a "not available" tool result                                                                               |
-| **Truncated file write** (arguments cut off mid-JSON)     | Write-completion plane (`write-completion-policy.ts`): path-aware create/append or read-then-replace recovery                                                                                     |
-| **XML tool-call remnant** in a code-mode answer           | Discards the answer and retries with a `text_only_plan` `RecoveryMode`                                                                                                                            |
-| **Stream repetition**                                     | Cuts the stream and retries with the anti-repetition sampling row (3 in a row, 6 per submit), then stops                                                                                          |
-| **Unrepairable tool-call JSON**                           | In-band tool dialect first, then grammar-constrained structured output (`response_format`) after 2–3 strikes when the server supports it (`phases/stream-turn-gates-recovery.ts`)                 |
+| Condition                                                 | Response                                                                                                                                                                                                  |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Empty response** (no text, no reasoning, no tool calls) | Discards the turn and retries (2 retries, refunded by a tool batch); then delivers the last substantial answer or stops                                                                                   |
+| **Thinking-only turn** (reasoning but no visible output)  | Persists reasoning and continues without an act-nudge; continuations spend a finite budget (`resolveReasoningOnlyRetryLimits`), then the turn goes to the ordinary final gates                            |
+| **Repeated tool call** (same tool + same canonical args)  | 2 in a row: not run, previous result handed back with a `RecoveryMode`; 3 in a row: tool-surface refresh or the loop-recovery analyst (`RECOVERY_BUDGETS.loopGlobal` = 3 per submit), then a harness stop |
+| **Repeated reasoning/tool cycle**                         | 2: structured loop-warning advisory; 3: loop-recovery analyst + `RecoveryMode` (same budget); skipped while the model shows momentum                                                                      |
+| **Consecutive failing tool batches**                      | 2: failure `RecoveryMode`; 3: loop-recovery analyst, then a harness stop                                                                                                                                  |
+| **Tool name not on the frozen block**                     | Capability-pool tools are restored via the `tool_failure` refresh; anything else gets a "not available" tool result                                                                                       |
+| **Truncated file write** (arguments cut off mid-JSON)     | Write-completion plane (`write-completion-policy.ts`): path-aware create/append or read-then-replace recovery                                                                                             |
+| **XML tool-call remnant** in a code-mode answer           | Discards the answer and retries with a `text_only_plan` `RecoveryMode`                                                                                                                                    |
+| **Stream repetition**                                     | Cuts the stream and retries with the anti-repetition sampling row (3 in a row, 6 per submit), then stops                                                                                                  |
+| **Unrepairable tool-call JSON**                           | In-band tool dialect first, then grammar-constrained structured output (`response_format`) after 2–3 strikes when the server supports it (`phases/stream-turn-gates-recovery.ts`)                         |
 
 A workspace write clears the repetition and cycle history (`notchWorkspaceMutation`): re-running `npm test` after a fix is verification, not a loop.
 
@@ -82,7 +82,7 @@ prints p50 / p90 per moment, variant and serving class over the `ok` rows (`repl
 Long runs are **not** wall-clock capped. `orchestrator/task-budget.ts` is a submit **meter** (active time + prompt/completion tokens) for the GUI:
 
 - Tracks usage for the current submit; never warns or soft-stops the loop
-- Stuck / runaway work is owned by **loop detection** (`LoopGuard` repetition and turn-cycle checks, consecutive tool-failure recovery, the explore budget — whose exhausted steer is itself finite, `EXPLORE_EXHAUSTED_STEER_LIMIT` — and the **write-completion** / edit-recovery planes). Write thrash is not a task-budget concern.
+- Stuck / runaway work is owned by **loop detection** (`LoopGuard` repetition and turn-cycle checks, consecutive tool-failure recovery, the explore budget — whose exhausted steer is itself finite, `RECOVERY_BUDGETS.exploreExhaustedSteer` — and the **write-completion** / edit-recovery planes). Write thrash is not a task-budget concern.
 - Manual Stop still ends a run immediately
 
 ## IPC broadcast (GUI wire)
@@ -124,7 +124,7 @@ The **Compact tool data** setting (`toonOutput` + `toonDelimiter`) changes what 
 
 To optimize reliability for a specific local model:
 
-- **Adjust loop guard thresholds** — `packages/runtime/src/agent/orchestrator/loop-guards.ts` and the recovery limits in `orchestrator/phases/loop-guard-budgets.ts` / `orchestrator-facade-helpers.ts`
+- **Adjust loop guard thresholds** — `packages/runtime/src/agent/orchestrator/loop-guards.ts` and the recovery limits in `packages/runtime/src/agent/turn/run/recovery-budgets.ts`
 - **Serving-class budgets** — `packages/runtime/src/agent/policy/harness-strictness.ts` (one place for fragile vs capable/hosted limits)
 - **Adjust context compaction threshold** — `compactionThreshold` in `AgentOrchestratorConfig`, or Settings → Safety Buffer
 - **Tune corrective prompts** — `RecoveryMode` builders in `policy/recovery/recovery-mode-builders.ts`; stop copy in `display-catalog/harness-stop.ts`

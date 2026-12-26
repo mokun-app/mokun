@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetLearnedSystemPlacement } from "../../../models/system-placement-capability.js";
 import { resetLearnedVisionServingUnavailable } from "../../../models/vision-serving-capability.js";
 import { RequestPreparationError } from "../../../provider/openai-error-mapping.js";
-import { PROVIDER_CONTENT_INSPECTION_RETRY_LIMIT } from "../../turn/history/prompt-compaction-policy.js";
 import {
   recoverFromProviderError,
   type ProviderRecoveryHost
@@ -11,6 +10,9 @@ import {
 import { stopAfterExhaustedStreamRecovery } from "./stream-turn-gates-shared.js";
 import type { StreamTurnOutcome, TurnContext } from "./types.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
+
+const PROVIDER_CONTENT_INSPECTION_RETRY_LIMIT = RECOVERY_BUDGETS.providerContentInspection.limit;
 
 function submitInputOf(traceSubmitId: string): SubmitInputState {
   const submitInput = new SubmitInputState();

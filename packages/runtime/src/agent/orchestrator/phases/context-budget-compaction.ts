@@ -13,6 +13,8 @@ import type { OrchestratorHost, TurnContext } from "./types.js";
 import { applyInbandDialectToRequest } from "../inband-render.js";
 import type { UserActClass } from "../../task-harness/task-harness-types.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS, forSubject } from "../../turn/run/recovery-budgets.js";
 
 export interface AssembleContextBudgetInput {
   role: ModelRole;
@@ -104,16 +106,6 @@ export interface CompactionProgress {
   compactedThisAssemble: boolean;
 }
 
-/**
- * Compaction attempts the recovery budget allows per turn.
- * @provenance design — one retry past a failed summary call, one more for a shrunk keep window.
- */
-export const COMPACTION_ATTEMPTS_PER_TURN = 3;
-
-export function compactionBudgetKey(turnCount: number): string {
-  return `compaction:${turnCount}`;
-}
-
 /** Compacts over-budget history, then rebuilds the served request view. */
 export async function compactOverBudget(
   pass: BudgetPass,
@@ -126,17 +118,16 @@ export async function compactOverBudget(
   // `contextBudget` already includes Settings → Safety Buffer
   // (maxContextTokens × (100 - safetyBufferPercent) / 100).
   try {
-    const compactionRecovery = host.recordRecovery(
+    const compactionRecovery = spendRecovery(
+      host,
+      forSubject(RECOVERY_BUDGETS.compaction, loopCtx.output.turnCount),
       {
         kind: "compaction",
         subject: `turn ${loopCtx.output.turnCount}`,
         causeCode: "prompt_budget_exceeded",
-        budgetKey: compactionBudgetKey(loopCtx.output.turnCount),
         cause: `prompt pressure tokens ${compactionPressureTokens} (estimate ${progress.estimatedPromptTokens}) exceeded budget ${contextBudget}`,
-        remedy: "compact older history while preserving recent turns and anchors",
-        scope: "submit"
-      },
-      COMPACTION_ATTEMPTS_PER_TURN
+        remedy: "compact older history while preserving recent turns and anchors"
+      }
     );
     // Pass pressure tokens so history compaction agrees with the assemble gate
     // (token-pressure shrinks keep-recent instead of turn-count vetoing).

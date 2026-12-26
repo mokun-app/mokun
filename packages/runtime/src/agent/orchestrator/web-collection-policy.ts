@@ -5,9 +5,7 @@ import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text
 import { messagesSinceLastUser } from "../turn/tool-call/tool-call-parsing.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { WebCollectRecord } from "../../tools/definitions/handlers/web-collect-records.js";
-
-/** Max times we discard a browser/fetch detour and nudge collection before allowing fallback. */
-export const MAX_WEB_COLLECTION_DETOUR_REDIRECTS = 2;
+import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
 
 /** `observation_loop` is the steer for a browser/screenshot loop; `detour` the first redirect toward collection. */
 export function webCollectionInstruction(
@@ -116,7 +114,7 @@ export function shouldRedirectWebCollectionDetour(input: WebCollectionDetourInpu
   if (!input.hasWebCollectionContext) return false;
   if (input.toolCallsIncludeWebFetchCollection) return false;
   if (input.webCollectionAlreadyRan || input.dynamicBrowserRecommended) return false;
-  if (input.detourRedirectCount >= MAX_WEB_COLLECTION_DETOUR_REDIRECTS) return false;
+  if (input.detourRedirectCount >= RECOVERY_BUDGETS.webCollectionDetour.limit) return false;
   // What the turn did, never what it said: a plain fetch or a browser tool
   // before the collection ran.
   return input.usesStaticWebFetch || input.usesBrowserQaTool;

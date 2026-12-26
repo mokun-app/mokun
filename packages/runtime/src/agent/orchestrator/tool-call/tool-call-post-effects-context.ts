@@ -17,8 +17,9 @@ import type { LoopGuard } from "../loop-guards.js";
 import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { FILE_WRITE_TOOLS } from "../../../tools/tool-effects.js";
 import type { PreRunTreeSource } from "../types.js";
-import type { RecoveryCeiling, RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../recovery/recovery-engine.js";
 import type { RunControlKey } from "../run-control-keys.js";
+import type { RecoveryBudget } from "../../turn/run/recovery-budgets.js";
 
 export interface ExecutedToolResult {
   id: string;
@@ -70,27 +71,22 @@ export type PostToolTurnAction =
  * run pauses. Generous on purpose: individual guards own their own budgets;
  * this only bounds a model that keeps choosing forbidden calls.
  */
-export const REFUSED_BATCH_LIMIT = 16; // @provenance cap
-
-/** Shared submit budget key for wholesale-refused batches (pre-guard + execution). */
-export const REFUSED_BATCH_BUDGET_KEY = "pre_guard_rejected_batch";
-
-/** Dead-MCP notices before an all-infra-failed batch counts as an ordinary failure. */
-export const MCP_DOWN_NOTICE_LIMIT = 2;
-
 /**
- * Submit-wide ceiling on ordinary all-failed batches (limit: `failing_batches`
- * in harness-strictness). The consecutive streak is adjacency-based —
- * [fail, fail, success] resets it to zero forever — so this budget counts every
- * failing batch across the submit on its own key, bounding the class without
- * burning loop_global's three router attempts. A batch that lands a successful
- * workspace change refunds it (`batchMadeWorkspaceProgress`): a red/fix/red
- * loop that keeps editing is working, not stuck. The refund is bounded by
- * `FAILING_BATCHES_ABSOLUTE_KEY` (`failing_batches_total`).
+ * One loop recovery. The budget fields come from a declared budget
+ * (`RECOVERY_BUDGETS`); without them it charges the shared `loop_global`.
  */
-export const FAILING_BATCHES_TOTAL_KEY = "loop_global:failures_total";
-/** Charged by the same attempt, never refunded: bounds a fail/progress/fail loop. */
-export const FAILING_BATCHES_ABSOLUTE_KEY = "loop_global:failures_absolute";
+export interface LoopRecoveryRequest {
+  subject: string;
+  cause: string;
+  remedy: string;
+  budgetKey?: RecoveryBudget["budgetKey"];
+  causeCode?: string;
+  limit?: number;
+  /** An absolute budget on top of `limit` that no refund resets. */
+  ceiling?: NonNullable<RecoveryBudget["ceiling"]>;
+  /** A counter, not an incident: no recovery event unless the budget denies. */
+  countOnly?: true;
+}
 
 export interface PostToolEffectsSink {
   addSystemMessage(content: string): void;
@@ -118,18 +114,7 @@ export interface ApplyRegularToolPostEffectsOptions {
    * shared `loop_global` budget; refused batches and dead-MCP notices pass their
    * own key/limit.
    */
-  requestLoopRecovery: (input: {
-    subject: string;
-    cause: string;
-    remedy: string;
-    budgetKey?: string;
-    causeCode?: string;
-    limit?: number;
-    /** An absolute budget on top of `limit` that no refund resets. */
-    ceiling?: RecoveryCeiling;
-    /** A counter, not an incident: no recovery event unless the budget denies. */
-    countOnly?: true;
-  }) => RecoveryEvent;
+  requestLoopRecovery: (input: LoopRecoveryRequest) => RecoveryEvent;
   getTodos?: () => Array<{ status: string; content: string }>;
   hookRunner?: {
     run: (

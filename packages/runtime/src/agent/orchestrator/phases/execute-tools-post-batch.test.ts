@@ -102,7 +102,7 @@ describe("runPostToolBatchEffects", () => {
     (f.host as unknown as { recordRecovery: unknown }).recordRecovery = recordRecovery;
     await runPostToolBatchEffects(f.host, f.tctx, [call("t1", "shell_exec")], [], [], [], "");
     const ctx = vi.mocked(applyRegularToolPostEffects).mock.calls.at(-1)![0];
-    const ceiling = { budgetKey: "loop_global:failures_absolute", limit: 16 };
+    const ceiling = { budgetKey: "loop_global:failures_absolute" as const, limit: 16 };
     ctx.requestLoopRecovery({
       subject: "s",
       cause: "c",

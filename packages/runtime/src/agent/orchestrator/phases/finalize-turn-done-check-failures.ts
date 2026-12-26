@@ -5,6 +5,7 @@ import type { CompletionGateHost } from "./finalize-turn-qa-gate.js";
 import { attributeFailure, type CheckRerun } from "../../turn/run/done-check-baseline.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import type { FinalizePhaseHost } from "./phase-hosts.js";
+import type { RecoveryBudget } from "../../turn/run/recovery-budgets.js";
 
 export const MAX_FAILURE_OUTPUT_CHARS = 2_400;
 
@@ -42,7 +43,7 @@ export interface DoneCheckFailure {
   headline: string;
   stopHeading: string;
   evidence: string;
-  limit: number;
+  budget: RecoveryBudget;
   /** What a delivered note calls the check, and the first failure lines it quotes. */
   noteLabel: string;
   noteDetail: string;

@@ -7,7 +7,6 @@ import { resolveTurnEnding } from "../turn-ending.js";
 import { renderHarnessNote } from "../../../display-catalog/harness-stop.js";
 import { retryCause } from "./complete-turn.js";
 import {
-  MAX_CUT_ANSWER_CONTINUATIONS,
   handleCutAnswer,
   handleCutToolCall,
   type CutAnswerHost
@@ -18,6 +17,9 @@ import type {
 } from "./stream-turn-gates-shared.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 import { hostStub } from "../host-stub-test-support.js";
+import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
+
+const MAX_CUT_ANSWER_CONTINUATIONS = RECOVERY_BUDGETS.truncatedAnswer.limit;
 
 const CUT_TEXT = "The report has three parts. First, the load profile shows that";
 

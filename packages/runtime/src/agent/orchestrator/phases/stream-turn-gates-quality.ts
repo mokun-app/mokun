@@ -28,9 +28,8 @@ import { rewriteInboundTurnToolCalls } from "./stream-turn-inbound-rewrite.js";
 import { hasAttachmentAnalysisPass } from "../../attachment-evidence-policy.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import { narratedUnregisteredTools } from "../tool-surface.js";
-
-/** Submit budget for discarding discovery calls that conflict with a tabular attachment. */
-const TABULAR_REDIRECT_RETRY_LIMIT = 2;
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS, withLimit } from "../../turn/run/recovery-budgets.js";
 
 function persistThinkingOnlyTurn(
   host: Pick<OrchestratorHost, "emitTurnEndedToClient" | "history">,
@@ -101,7 +100,7 @@ async function resolveThinkingOnlyTurn(
       "The tool(s) you referenced are now available for this turn. Call them now instead of reasoning again.",
       { oneShot: true }
     );
-    host.resetSubmitRecoveryBudget("reasoning_only");
+    host.resetSubmitRecoveryBudget(RECOVERY_BUDGETS.reasoningOnly.budgetKey);
     host.loopGuard.recordTurn(false);
     host.loopGuard.clearTrulyEmptyStreak();
     return retryAfterRecovery(toolRefresh);
@@ -109,18 +108,20 @@ async function resolveThinkingOnlyTurn(
   const reasoningOnlyLimits = resolveReasoningOnlyRetryLimits(
     tctx.loopCtx.taskHarness.servingClass
   );
-  const reasoningOnlyRecovery = host.recordRecovery(
+  const reasoningOnlyRecovery = spendRecovery(
+    host,
+    withLimit(
+      RECOVERY_BUDGETS.reasoningOnly,
+      reasoningOnlyLimits.window,
+      reasoningOnlyLimits.ceiling
+    ),
     {
       kind: "response_repair",
       subject: "thinking-only assistant turn",
       causeCode: "reasoning_only",
-      budgetKey: "reasoning_only",
       cause: "the model returned reasoning without visible text or a tool call",
-      remedy: "continue with a tool call or a user-facing answer",
-      scope: "submit"
-    },
-    reasoningOnlyLimits.window,
-    { budgetKey: "reasoning_only:ceiling", limit: reasoningOnlyLimits.ceiling }
+      remedy: "continue with a tool call or a user-facing answer"
+    }
   );
   if (!reasoningOnlyRecovery.allowed) {
     host.loopGuard.recordTurn(false);
@@ -152,18 +153,13 @@ function retryEmptyResponse(
   helpers: StreamTurnGateHelpers
 ): StreamTurnOutcome {
   host.loopGuard.recordTrulyEmptyTurn();
-  const emptyRecovery = host.recordRecovery(
-    {
-      kind: "response_repair",
-      subject: "empty model response",
-      causeCode: "empty_response",
-      budgetKey: "empty_response",
-      cause: "the provider returned no text, reasoning, or tool calls",
-      remedy: "retry with an explicit tool-or-visible-answer instruction",
-      scope: "submit"
-    },
-    2
-  );
+  const emptyRecovery = spendRecovery(host, RECOVERY_BUDGETS.emptyResponse, {
+    kind: "response_repair",
+    subject: "empty model response",
+    causeCode: "empty_response",
+    cause: "the provider returned no text, reasoning, or tool calls",
+    remedy: "retry with an explicit tool-or-visible-answer instruction"
+  });
   if (!emptyRecovery.allowed) {
     return stopWithAnswer(
       host,
@@ -249,18 +245,13 @@ function redirectAttachmentDiscovery(
     : [];
   const tabularRecovery =
     attachmentDiscoveryMisses.length > 0
-      ? host.recordRecovery(
-          {
-            kind: "response_repair",
-            subject: attachmentDiscoveryMisses.join(", "),
-            causeCode: "tabular_read_redirect",
-            budgetKey: "tabular_read_redirect",
-            cause: "workspace discovery was called while a tabular attachment is authoritative",
-            remedy: "call run_analysis with the exact current attachment path",
-            scope: "submit"
-          },
-          TABULAR_REDIRECT_RETRY_LIMIT
-        )
+      ? spendRecovery(host, RECOVERY_BUDGETS.tabularReadRedirect, {
+          kind: "response_repair",
+          subject: attachmentDiscoveryMisses.join(", "),
+          causeCode: "tabular_read_redirect",
+          cause: "workspace discovery was called while a tabular attachment is authoritative",
+          remedy: "call run_analysis with the exact current attachment path"
+        })
       : null;
   if (tabularRecovery?.allowed) {
     setStructuredRunControl(

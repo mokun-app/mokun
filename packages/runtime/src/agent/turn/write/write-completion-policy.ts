@@ -40,13 +40,6 @@ export function isWriteCompletionCall(call: {
   return WRITE_COMPLETION_TOOLS.has(writeCompletionToolName(call));
 }
 
-/**
- * Identical unparseable truncated writes of the same path — one retry with
- * chunked recovery, then stop. Re-emitting the same oversized dump is a loop
- * the host must not feed.
- */
-export const MAX_TRUNCATED_WRITE_RETRIES = 2;
-
 export type WriteCompletionReason = "truncated" | "create_exists";
 
 export type WriteCompletionKind =

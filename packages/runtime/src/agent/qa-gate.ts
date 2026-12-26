@@ -3,6 +3,7 @@ import type { EvidenceLedger } from "./evidence/evidence-ledger.js";
 import type { EvidenceRecord } from "./evidence/types.js";
 import { stripHarnessControlProse } from "./provenance/steering-echo-policy.js";
 import { truncate } from "../utils/text-utils.js";
+import { RECOVERY_BUDGETS } from "./turn/run/recovery-budgets.js";
 
 /** One-line gate summary on the rail and in the gate message. @provenance cap */
 const QA_SUMMARY_CHARS = 320;
@@ -10,31 +11,6 @@ const QA_SUMMARY_CHARS = 320;
 function clipSummary(text: string): string {
   return truncate(text.replace(/\s+/g, " ").trim(), QA_SUMMARY_CHARS, "");
 }
-
-/** Stalled identical-blocker completion attempts before hard stop, PER subject. */
-export const MAX_QA_GATE_NUDGES = 2;
-/**
- * Absolute verify/done nudges per submit and **per subject**, including progress
- * resets. Bounds “tiny improvement forever” loops while still rewarding real
- * progress.
- *
- * Per subject, not global: the completion chain has five branches with
- * incomparable blocker units, and counting them together meant a run that hit
- * each branch once and repaired each one correctly stood at the ceiling with
- * nothing actually wrong.
- */
-export const MAX_QA_GATE_ABSOLUTE = 5; // @provenance cap
-
-/**
- * Backstop across ALL subjects for one submit.
- *
- * Per-subject budgets can otherwise multiply across the outcome-aware Done
- * branches (open_work, final_auto_verify, recovery_obligation). Sized to the
- * branch count times the stalled limit, so it can only bind when genuinely
- * every branch is fighting.
- */
-export const QA_GATE_BRANCH_COUNT = 3;
-export const MAX_QA_GATE_TOTAL = QA_GATE_BRANCH_COUNT * MAX_QA_GATE_NUDGES;
 
 export function formatVerificationRequirementTag(label: string): string {
   return `[${label}]`;
@@ -58,15 +34,6 @@ export function formatProjectMapRequirement(
       : "Run `workplan` with scope=project_map and action=check, then fix before finishing.";
   return formatVerificationFixRequirement("PROJECT MAP CHECK", preview, { followUp });
 }
-
-/**
- * One stalled reminder per open-work fingerprint, then the answer is delivered
- * with the residual list (`decideOpenWorkYield`). Progress refunds the budget,
- * so a run that keeps closing items is never cut short. The same for every act
- * class: stale todo bookkeeping, not unfinished work, was what kept act runs
- * redirecting up to five times before a blocked stop.
- */
-export const OPEN_WORK_STALLED_LIMIT = 1;
 
 /**
  * User-facing QA stop text must never leak host controls (repair packets,
@@ -125,11 +92,13 @@ export function summarizeQaFailureForUser(details: string): string {
 
 export function formatQaGateFailureStop(
   details: string,
-  attempts: number = MAX_QA_GATE_NUDGES
+  attempts: number = RECOVERY_BUDGETS.qaGate.limit
 ): string {
   const summary = summarizeQaFailureForUser(details);
   const counted =
-    Number.isFinite(attempts) && attempts > 0 ? Math.floor(attempts) : MAX_QA_GATE_NUDGES;
+    Number.isFinite(attempts) && attempts > 0
+      ? Math.floor(attempts)
+      : RECOVERY_BUDGETS.qaGate.limit;
   return [
     HARNESS_STOP_QA_GATE(counted),
     "",

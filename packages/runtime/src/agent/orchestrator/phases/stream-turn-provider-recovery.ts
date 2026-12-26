@@ -10,8 +10,7 @@ import {
 } from "./stream-turn-context-pressure.js";
 import {
   isRecoverableContentInspectionRejection,
-  isRecoverableProviderContextPressure,
-  PROVIDER_CONTENT_INSPECTION_RETRY_LIMIT
+  isRecoverableProviderContextPressure
 } from "../../turn/history/prompt-compaction-policy.js";
 import { gatewayEndpointUrl } from "../../../models/serving-model-registry.js";
 import {
@@ -33,7 +32,6 @@ import {
   buildTransportRecoveryPlan,
   describeTransportFailure,
   retryAfterTooLongDiscard,
-  TRANSPORT_STREAM_RECOVERY_BUDGET_KEY,
   waitForTransportRetry
 } from "../stream-transport-recovery.js";
 import {
@@ -62,6 +60,8 @@ import {
 import type { withEstimatedCost } from "../../../models/usage-cost-estimate.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 import type { ServingCapabilityIdentity } from "../../../models/request-context-identity.js";
+import { spendRecovery } from "../recovery/recovery-facade.js";
+import { RECOVERY_BUDGETS, forSubject, withLimit } from "../../turn/run/recovery-budgets.js";
 
 /** Trace facts for one provider request (OTel provider span / usage metrics read them). */
 export interface ProviderTraceFacts {
@@ -122,15 +122,14 @@ async function retryAfterTransportFailure(
     });
     throw error;
   }
-  const recovery = host.recordRecovery(
+  const recovery = spendRecovery(
+    host,
+    withLimit(RECOVERY_BUDGETS.transportStream, transportRecoveryLimit(policy, error)),
     {
       kind: "provider_retry",
       ...describeTransportFailure(error),
-      budgetKey: TRANSPORT_STREAM_RECOVERY_BUDGET_KEY,
-      cause: unknownErrorMessage(error),
-      scope: "submit"
-    },
-    transportRecoveryLimit(policy, error)
+      cause: unknownErrorMessage(error)
+    }
   );
   if (!recovery.allowed) throw error;
 
@@ -203,17 +202,16 @@ function retryWithLeadingOnlySystem(
   identity: ServingCapabilityIdentity | undefined
 ): StreamTurnOutcome {
   const { selectedModel } = tctx;
-  const recovery = host.recordRecovery(
+  const recovery = spendRecovery(
+    host,
+    forSubject(RECOVERY_BUDGETS.systemPlacement, selectedModel),
     {
       kind: "provider_retry",
       subject: "strict leading system placement",
       causeCode: "provider_system_placement",
-      budgetKey: `system_placement:${selectedModel}`,
       cause: unknownErrorMessage(error),
-      remedy: "fold late system rows via leading_only and retry the same turn",
-      scope: "submit"
-    },
-    1
+      remedy: "fold late system rows via leading_only and retry the same turn"
+    }
   );
   if (!recovery.allowed) {
     return stopAfterExhaustedStreamRecovery(host, tctx, { cause: "provider_rejection" });
@@ -240,18 +238,13 @@ function retryWithoutImageInput(
   identity: ServingCapabilityIdentity | undefined
 ): StreamTurnOutcome {
   const { selectedModel } = tctx;
-  const recovery = host.recordRecovery(
-    {
-      kind: "provider_retry",
-      subject: "image input unsupported on serving load",
-      causeCode: "provider_vision_serving",
-      budgetKey: `vision_serving:${selectedModel}`,
-      cause: unknownErrorMessage(error),
-      remedy: "strip image_url blocks and retry without multimodal content",
-      scope: "submit"
-    },
-    1
-  );
+  const recovery = spendRecovery(host, forSubject(RECOVERY_BUDGETS.visionServing, selectedModel), {
+    kind: "provider_retry",
+    subject: "image input unsupported on serving load",
+    causeCode: "provider_vision_serving",
+    cause: unknownErrorMessage(error),
+    remedy: "strip image_url blocks and retry without multimodal content"
+  });
   if (!recovery.allowed) {
     return stopAfterExhaustedStreamRecovery(host, tctx, { cause: "provider_rejection" });
   }
@@ -276,17 +269,16 @@ function retryAfterContentInspection(
   tctx: TurnContext,
   error: unknown
 ): StreamTurnOutcome {
-  const recovery = host.recordRecovery(
+  const recovery = spendRecovery(
+    host,
+    forSubject(RECOVERY_BUDGETS.providerContentInspection, tctx.loopCtx.output.turnCount),
     {
       kind: "provider_retry",
       subject: "provider content inspection",
       causeCode: "provider_content_inspection",
-      budgetKey: `provider_content_inspection:${tctx.loopCtx.output.turnCount}`,
       cause: unknownErrorMessage(error),
-      remedy: "shrink recent tool dumps and retry the synthesis turn",
-      scope: "submit"
-    },
-    PROVIDER_CONTENT_INSPECTION_RETRY_LIMIT
+      remedy: "shrink recent tool dumps and retry the synthesis turn"
+    }
   );
   tctx.providerPayloadRejectionRetries = recovery.attempt;
   if (!recovery.allowed) {

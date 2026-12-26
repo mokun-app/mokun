@@ -8,18 +8,18 @@ import { LoopGuard } from "./loop-guards.js";
 import { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { defaultTaskHarnessContext } from "../greenfield-task-detection.js";
 import { prepareToolCallThroughAirlock, refuseThroughAirlock } from "../airlock/tool-airlock.js";
-import {
-  FAILING_BATCHES_ABSOLUTE_KEY,
-  FAILING_BATCHES_TOTAL_KEY,
-  REFUSED_BATCH_BUDGET_KEY,
-  REFUSED_BATCH_LIMIT,
-  type PostEffectContext
-} from "./tool-call/tool-call-post-effects-context.js";
+import { type PostEffectContext } from "./tool-call/tool-call-post-effects-context.js";
 import type { ToolResultProvenance } from "../provenance/types.js";
 import { RecoveryEngine, type RecoveryCeiling } from "./recovery/recovery-engine.js";
 import { batchMadeWorkspaceProgress } from "./tool-progress-classes.js";
 import { resolveHarnessBudgetLimit } from "../policy/harness-strictness.js";
 import { isHarnessStopText } from "../../display-catalog/harness-stop.js";
+import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
+
+const FAILING_BATCHES_ABSOLUTE_KEY = RECOVERY_BUDGETS.failingBatches.ceiling.budgetKey;
+const FAILING_BATCHES_TOTAL_KEY = RECOVERY_BUDGETS.failingBatches.budgetKey;
+const REFUSED_BATCH_BUDGET_KEY = RECOVERY_BUDGETS.refusedBatch.budgetKey;
+const REFUSED_BATCH_LIMIT = RECOVERY_BUDGETS.refusedBatch.limit;
 
 const REFUSAL = "[BLOCKED: Workspace file search via shell] Use workspace tools.";
 

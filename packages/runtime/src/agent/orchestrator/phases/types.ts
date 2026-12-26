@@ -44,6 +44,7 @@ import type { SubmitCounterState } from "../host-submit-counters-state.js";
 import type { SubmitInputState } from "../host-submit-input-state.js";
 import { type RunControlEntry } from "./run-control-types.js";
 import type { RunControlKey } from "../run-control-keys.js";
+import type { RecoveryBudgetKey } from "../../turn/run/recovery-budgets.js";
 
 /** Provider-neutral control stored before an adapter chooses its wire role. */
 export type { ProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
@@ -130,18 +131,18 @@ export interface OrchestratorControl {
   ): void;
   maybeRefreshToolsForContext(reason: string, extraContext?: string): Promise<RecoveryEvent | null>;
   recordRecovery(
-    input: Omit<RecoveryEvent, "attempt" | "allowed" | "limit" | "scopeId">,
+    input: import("../recovery/recovery-facade.js").RecoveryAttempt,
     limit: number,
     ceiling?: import("../recovery/recovery-engine.js").RecoveryCeiling
   ): RecoveryEvent;
   /** Read-only attempt count — lets a caller gate WITHOUT burning the budget. */
   recoveryCount(
-    budgetKey: string,
+    budgetKey: RecoveryBudgetKey,
     scope: import("../recovery/recovery-engine.js").RecoveryScope
   ): number;
   /** The one post-compaction step — call after EVERY structural compaction (summary absent for retention). */
   afterStructuralCompaction(bridgeSummary?: string, rehydrationMaxTokens?: number): Promise<void>;
-  resetSubmitRecoveryBudget(budgetKey: string): void;
+  resetSubmitRecoveryBudget(budgetKey: RecoveryBudgetKey): void;
   setRunControl(key: RunControlKey, content: string, options?: RunControlOptions): void;
   setStatus(status: import("../types.js").OrchestratorStatus): void;
   withRunControls(messages: ProviderMessage[]): ProviderMessage[];
