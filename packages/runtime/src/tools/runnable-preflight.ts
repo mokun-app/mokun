@@ -3,7 +3,7 @@ import path from "node:path";
 import { describeUnavailable } from "../sandbox/run-user-command.js";
 import { venvCreators, venvExecutable } from "../platform/venv-paths.js";
 import { runCommandDetailed, tailOutput } from "./stack-bootstrap/run-command.js";
-import { resolveNodeBin } from "./project-test-resolve.js";
+import { resolveNodeBin } from "./project-test-binaries.js";
 import { pythonCompileRuns } from "./python-compile-targets.js";
 import { opClass } from "../utils/learned-deadline.js";
 import { truncateTrimmed } from "../utils/text-utils.js";

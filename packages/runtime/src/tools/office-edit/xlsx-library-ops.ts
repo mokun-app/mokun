@@ -10,7 +10,7 @@ import path from "node:path";
 
 import { isRecord } from "../../utils/unknown-record.js";
 import { columnIndex } from "../../utils/document-ref.js";
-import { formulaTextCells } from "../office-table-normalize.js";
+import { formulaTextCells } from "../office-formula-text.js";
 import { OoxmlPackage } from "./ooxml-package.js";
 import type { OpOutcome } from "./docx-ops.js";
 import { MAX_COLUMN, MAX_ROW } from "./xlsx-formula-shift.js";

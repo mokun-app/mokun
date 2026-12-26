@@ -6,9 +6,7 @@
 import { coerceLooseJsonValue, exactScalarFromText } from "../agent/dialect/tool-arg-json.js";
 import { OFFICE_LIMITS } from "./definitions/office-spec-limits.js";
 import type { OfficeDroppedItem } from "./office-dropped.js";
-import { truncate } from "../utils/text-utils.js";
 import { isRecord, asScalarString } from "../utils/unknown-record.js";
-import { trimEnds, trimTrailing } from "../utils/char-trim.js";
 
 /** Table theme — same fields as DocumentTheme; kept here to avoid import cycles. */
 export interface OfficeTableTheme {
@@ -28,35 +26,6 @@ export function coerceObject(value: unknown): Record<string, unknown> | null {
 export function coerceArray(value: unknown): unknown[] {
   const coerced = coerceLooseJsonValue(value);
   return Array.isArray(coerced) ? coerced : [];
-}
-
-const MAX_TITLE_FILE_STEM_CHARS = 80; // @provenance cap
-/** Path separators plus characters macOS, Linux or Windows reject in a file name. */
-const FILE_NAME_HAZARD_RUN = /\s*[<>:"/\\|?*\u0000-\u001f\u007f]+\s*/g;
-const WINDOWS_RESERVED_STEM = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])$/i;
-
-/**
- * File stem for a deliverable the model titled but did not give a `path`.
- * The user named it ("Angebot Wartung", "Kostenbericht 2025"), so the name
- * keeps their casing and spacing; only path separators and characters invalid
- * in file names are replaced (a hyphen between words, a space next to one).
- * Leading dots never make a hidden file, trailing dots/spaces never survive.
- */
-export function titleFileStem(raw: string, fallback: string): string {
-  const cleaned = trimEnds(
-    raw
-      .normalize("NFC")
-      .replace(FILE_NAME_HAZARD_RUN, (run) => (/\s/.test(run) ? " " : "-"))
-      .replace(/\s+/g, " "),
-    ".-",
-    true
-  );
-  const stem = trimTrailing(
-    Array.from(cleaned).slice(0, MAX_TITLE_FILE_STEM_CHARS).join(""),
-    ".-",
-    true
-  );
-  return stem && !WINDOWS_RESERVED_STEM.test(stem) ? stem : fallback;
 }
 
 /** 0-based {row, col} → "B7" style spreadsheet address. */
@@ -137,88 +106,6 @@ export function coerceSheetCell(cell: unknown): OfficeSheetCell {
   if (align) out.align = align;
   if (typeof record.link === "string" && record.link.trim()) out.link = record.link.trim();
   return out;
-}
-
-/** A text cell that reads like a formula: the cell address with sheet, and what it holds. */
-export interface FormulaTextCell {
-  ref: string;
-  text: string;
-}
-
-/**
- * Formula-looking cells named in one result.
- * @provenance cap
- */
-const MAX_FORMULA_TEXT_LISTED = 10;
-/**
- * Longest cell text quoted in the result sentence.
- * @provenance cap
- */
-const MAX_FORMULA_TEXT_QUOTED = 40;
-
-const FORMULA_FUNCTION_CALL = /^=\s*\p{L}[\p{L}\p{N}._]*\(/u;
-const FORMULA_CELL_REFERENCE = /^=\s*(?:[\p{L}\p{N}_.']+!)?\$?[A-Z]{1,3}\$?\d+(?![\p{L}\p{N}])/u;
-const FORMULA_PAREN_ARITHMETIC = /^=\s*[-+]?\([^)]*[-+*/^%\d][^)]*\)/u;
-
-/**
- * Plain text that is shaped like a formula: "=" then a function call
- * (any locale's name), a cell reference or parenthesised arithmetic. Pure
- * structure, so "=", "== Teil 1 ==" and "=> Weiter" stay ordinary text.
- */
-export function looksLikeFormulaText(text: string): boolean {
-  return (
-    FORMULA_FUNCTION_CALL.test(text) ||
-    FORMULA_CELL_REFERENCE.test(text) ||
-    FORMULA_PAREN_ARITHMETIC.test(text)
-  );
-}
-
-/**
- * Text cells of `rows` that look like formulas. `firstRow` is the 0-based
- * sheet row of `rows[0]`; cells written as {formula} never count.
- */
-export function formulaTextCells(
-  sheet: string,
-  rows: ReadonlyArray<ReadonlyArray<OfficeSheetCell | undefined>>,
-  firstRow: number
-): FormulaTextCell[] {
-  const found: FormulaTextCell[] = [];
-  rows.forEach((cells, r) =>
-    cells.forEach((cell, c) => {
-      const text =
-        typeof cell === "string"
-          ? cell
-          : cell && typeof cell === "object" && cell.formula === undefined
-            ? cell.value
-            : undefined;
-      if (typeof text === "string" && looksLikeFormulaText(text))
-        found.push({ ref: `${sheet}!${formatA1CellRef(firstRow + r, c)}`, text });
-    })
-  );
-  return found;
-}
-
-/** The structured field and the one model-facing sentence for formula-looking text cells, or null. */
-export function formulaTextReport(
-  cells: readonly FormulaTextCell[],
-  formulaForm: "cell" | "set"
-): { refs: string[]; sentence: string } | null {
-  if (cells.length === 0) return null;
-  const listed = cells.slice(0, MAX_FORMULA_TEXT_LISTED);
-  const shown = listed
-    .map((cell) => `${cell.ref} ${JSON.stringify(truncate(cell.text, MAX_FORMULA_TEXT_QUOTED))}`)
-    .join(", ");
-  const more = cells.length > listed.length ? `, +${cells.length - listed.length} more` : "";
-  const example = listed[0]!.text.replace(/^=\s*/, "");
-  const form =
-    formulaForm === "set"
-      ? `use a set op with {ref, formula: ${JSON.stringify(example)}}`
-      : `write it as {formula: ${JSON.stringify(example)}}`;
-  const many = cells.length > 1;
-  return {
-    refs: listed.map((cell) => cell.ref),
-    sentence: `${cells.length} cell${many ? "s hold" : " holds"} text that starts with "=" (${shown}${more}); ${many ? "they stay" : "it stays"} text. To make ${many ? "one" : "it"} a formula, ${form}.`
-  };
 }
 
 function columnLabel(entry: unknown): string | null {

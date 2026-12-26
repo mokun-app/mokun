@@ -6,7 +6,7 @@ import path from "node:path";
 
 import { sizedCheckBounds } from "../check-size-deadline.js";
 import { hasEslintConfig } from "../project-tooling-probe.js";
-import { resolveNodeBin } from "../project-test-resolve.js";
+import { resolveNodeBin } from "../project-test-binaries.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import {
   CHECK_CEILING_MS,

@@ -4,13 +4,15 @@
 
 import {
   COMMAND_NOT_FOUND_EXIT,
-  collectedNoTests,
-  resolveAffectedTestCommand,
   resolveProjectTestCommand,
   testRunDeadline,
-  type AffectedTestResolution,
   type ProjectTestResolution
 } from "../project-test-resolve.js";
+import {
+  resolveAffectedTestCommand,
+  type AffectedTestResolution
+} from "../project-test-affected.js";
+import { collectedNoTests } from "../project-test-python.js";
 import { environmentBlockedReason } from "../test-environment.js";
 import { truncateStart } from "../../utils/text-utils.js";
 import {

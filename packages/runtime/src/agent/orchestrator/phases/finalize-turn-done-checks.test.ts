@@ -31,8 +31,8 @@ vi.mock("../../../tools/runnable-preflight.js", () => ({
   detectWorkspaceManifest: () => manifest,
   workspaceRunnablePreflight: (...args: unknown[]) => workspaceRunnablePreflight(...args)
 }));
-vi.mock("../../../tools/project-test-resolve.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../../tools/project-test-resolve.js")>()),
+vi.mock("../../../tools/project-test-affected.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../tools/project-test-affected.js")>()),
   resolveAffectedTestCommand: async (_root: string, changed: string[]) =>
     changed.some((p) => p.endsWith(".ts"))
       ? {

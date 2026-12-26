@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { generateCoworkCorpus, type CoworkCorpus } from "../document/fixtures/cowork-corpus.js";
 import { openZip } from "../document/zip-read.js";
-import { formulaTextReport, looksLikeFormulaText } from "../office-table-normalize.js";
+import { formulaTextReport, looksLikeFormulaText } from "../office-formula-text.js";
 import { editDocument, type EditDocumentOutcome } from "./edit-document.js";
 
 let corpus: CoworkCorpus;

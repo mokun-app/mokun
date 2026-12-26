@@ -11,11 +11,10 @@ import {
 import {
   coerceArray,
   coerceObject,
-  formulaTextCells,
-  type FormulaTextCell,
   normalizeTable,
   normalizeMergeRanges
 } from "../../office-table-normalize.js";
+import { formulaTextCells, type FormulaTextCell } from "../../office-formula-text.js";
 
 import { normalizeChartSpec } from "../../chart/chart-spec.js";
 import { type RefSourceBinding } from "../../chart/chart-source.js";

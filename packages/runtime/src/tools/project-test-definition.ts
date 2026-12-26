@@ -18,12 +18,8 @@ import {
 import { INSTRUCTION_BASENAMES } from "./project-instruction-files.js";
 import type { EvidenceRecord } from "../agent/evidence/types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import {
-  binaryOnPath,
-  followScriptHandoff,
-  resolveNodeBin,
-  simpleScriptProgram
-} from "./project-test-resolve.js";
+import { followScriptHandoff, simpleScriptProgram } from "./project-test-resolve.js";
+import { binaryOnPath, resolveNodeBin } from "./project-test-binaries.js";
 import type { VerifyBaselineRunner } from "./project-verify-baseline.js";
 import { readPackageManifest } from "./project-tooling-probe.js";
 import { MAX_SCANNED_FILE_BYTES } from "../workspace/workspace-scan-utils.js";

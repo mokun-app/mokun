@@ -36,13 +36,12 @@ import {
   runWithUserCommandAbort
 } from "../../../sandbox/run-user-command.js";
 import { showsSandboxDenial } from "../../../sandbox/denial-signatures.js";
+import { testRunDeadline, type ResolvedProjectTest } from "../../../tools/project-test-resolve.js";
 import {
   isTestableSourceChange,
-  collectedNoTests,
-  resolveAffectedTestCommand,
-  testRunDeadline,
-  type ResolvedProjectTest
-} from "../../../tools/project-test-resolve.js";
+  resolveAffectedTestCommand
+} from "../../../tools/project-test-affected.js";
+import { collectedNoTests } from "../../../tools/project-test-python.js";
 import { environmentBlockedReason } from "../../../tools/test-environment.js";
 import { isTestFilePath } from "../../../workspace/workspace-scan-utils.js";
 import { RECOVERY_EVIDENCE_SCOPE } from "../../policy/recovery/recovery-evidence-scope.js";

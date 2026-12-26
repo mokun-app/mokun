@@ -11,7 +11,7 @@ import path from "node:path";
 import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { PackageJsonShape } from "./project-tooling-probe.js";
-import { binaryOnPath } from "./project-test-resolve.js";
+import { binaryOnPath } from "./project-test-binaries.js";
 import { commandLineWords, commandOf } from "../sandbox/shell/shell-safety-commands.js";
 import { parseShell } from "../sandbox/shell/shell-parse.js";
 import {

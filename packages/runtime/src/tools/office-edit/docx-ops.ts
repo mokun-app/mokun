@@ -4,7 +4,7 @@
  * headers, images and fields the op does not touch stay exactly as they were.
  */
 
-import type { FormulaTextCell } from "../office-table-normalize.js";
+import type { FormulaTextCell } from "../office-formula-text.js";
 import { createFootnotes, droppedLabelsNote } from "./docx-footnote-ops.js";
 import {
   docxHeadingOutline,

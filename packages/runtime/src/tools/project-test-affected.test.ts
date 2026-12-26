@@ -4,13 +4,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import {
-  binaryOnPath,
-  followScriptHandoff,
-  isTestableSourceChange,
-  resolveAffectedTestCommand,
-  resolveProjectTestCommand
-} from "./project-test-resolve.js";
+import { followScriptHandoff, resolveProjectTestCommand } from "./project-test-resolve.js";
+import { isTestableSourceChange, resolveAffectedTestCommand } from "./project-test-affected.js";
+import { binaryOnPath } from "./project-test-binaries.js";
 
 async function fixture(files: Record<string, string>, executables: string[] = []): Promise<string> {
   const root = await makeTempDir("mokun-affected-");

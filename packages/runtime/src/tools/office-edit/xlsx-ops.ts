@@ -12,7 +12,7 @@ import {
   formulaTextCells,
   looksLikeFormulaText,
   type FormulaTextCell
-} from "../office-table-normalize.js";
+} from "../office-formula-text.js";
 import { formulaReferencesCell } from "../xlsx-formula-eval.js";
 import { escapeXml, unescapeXml, type OoxmlPackage } from "./ooxml-package.js";
 import type { OpOutcome } from "./docx-ops.js";

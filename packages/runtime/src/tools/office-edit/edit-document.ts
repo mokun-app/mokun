@@ -22,7 +22,7 @@ import {
   DocumentSourceAdmissionError
 } from "../document/source-admission.js";
 import type { OfficeIgnoredItem } from "../office-dropped.js";
-import { formulaTextReport, type FormulaTextCell } from "../office-table-normalize.js";
+import { formulaTextReport, type FormulaTextCell } from "../office-formula-text.js";
 import {
   docxXmlNoteUnits,
   scanTypedNoteMarkers,

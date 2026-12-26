@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { normalizeTable, titleFileStem, unwrapRowCells } from "./office-table-normalize.js";
+import { normalizeTable, unwrapRowCells } from "./office-table-normalize.js";
+import { titleFileStem } from "./title-file-stem.js";
 
 describe("titleFileStem", () => {
   it("keeps the name the user gave — casing, spaces, umlauts", () => {
