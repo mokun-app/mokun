@@ -39,31 +39,21 @@ describe("done-arbitration open-work exhaustion", () => {
     expect(
       decideOpenWorkYield({
         actClass: "until_done",
-        mode: thrash,
-        recoveryAllowed: true
+        mode: thrash
       })
     ).toBe("retry_turn");
     expect(
       decideOpenWorkYield({
         actClass: "bounded_act",
-        mode: buildExploreRecoveryMode(5),
-        recoveryAllowed: true
+        mode: buildExploreRecoveryMode(5)
       })
     ).toBe("retry_turn");
     expect(
       decideOpenWorkYield({
         actClass: "ask",
-        mode: buildExploreRecoveryMode(5),
-        recoveryAllowed: true
+        mode: buildExploreRecoveryMode(5)
       })
     ).toBe("accept_steer");
-    expect(
-      decideOpenWorkYield({
-        actClass: "until_done",
-        mode: thrash,
-        recoveryAllowed: false
-      })
-    ).toBe("accept_budget_spent");
   });
 
   it("the residual open-work note is delivered with the answer, not a harness stop", () => {

@@ -52,18 +52,17 @@ export function shouldAcceptOpenWorkBySteer(input: {
 }
 
 /** Why a delivery carries the residual list: the reminder budget ran out, or a steer authorized Done. */
-export type OpenWorkYieldDecision = "retry_turn" | "accept_budget_spent" | "accept_steer";
+export type OpenWorkAcceptCause = "accept_budget_spent" | "accept_steer";
 
+/**
+ * Decided before a reminder is counted: an answer a steer already authorized is
+ * delivered without one, so it must not use up the QA budget.
+ */
 export function decideOpenWorkYield(input: {
   actClass: UserActClass;
   mode: RecoveryModeState | null | undefined;
-  recoveryAllowed: boolean;
-}): OpenWorkYieldDecision {
-  // A spent reminder budget delivers with the residual list — open work is
-  // reported, never a blocked stop (stale bookkeeping blocked finished runs).
-  if (!input.recoveryAllowed) return "accept_budget_spent";
-  if (shouldAcceptOpenWorkBySteer(input)) return "accept_steer";
-  return "retry_turn";
+}): "retry_turn" | "accept_steer" {
+  return shouldAcceptOpenWorkBySteer(input) ? "accept_steer" : "retry_turn";
 }
 
 /**

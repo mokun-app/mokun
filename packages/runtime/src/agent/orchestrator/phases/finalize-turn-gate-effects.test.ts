@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
+import { qaBudget, RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 import { runCompletionGates } from "./finalize-turn-qa-gate.js";
 import { runStopHookGate, type StopHookVerdict } from "./finalize-turn-stop-hook.js";
 import { runRecoveryObligationGate } from "./finalize-turn-recovery-obligations.js";
@@ -283,18 +284,60 @@ describe("open work gate effects", () => {
     ]);
   });
 
-  it("delivers at once when a steer already authorized Done, after the spend", async () => {
-    const run = world();
+  /** An ask run whose active steer already authorizes a final answer. */
+  function authorizeDone(run: ReturnType<typeof world>): void {
     Object.assign(run.loopCtx.taskHarness, { actClass: "ask" });
     run.loopCtx.armRecoveryMode({
       kind: "explore_exhausted",
       requiredNextAction: "finish_with_done"
     } as never);
+  }
+
+  const reminderCount = (run: ReturnType<typeof world>) =>
+    run.host.recoveryCount(qaBudget("open_work").budgetKey, "submit");
+
+  it("delivers at once when a steer already authorized Done, spending nothing", async () => {
+    const run = world();
+    authorizeDone(run);
+    // A spend or a denial would be written down as a line of its own.
     expect(await run.step()).toEqual([
       "phase verifying qa_gate",
-      "spend qa_global:open_work 1/1",
       ...delivered("open_work_accepted_by_steer")
     ]);
+    expect(reminderCount(run)).toBe(0);
+  });
+
+  it("a steer delivers even when the reminder was already spent, traced as accepted by steer", async () => {
+    const run = world();
+    await run.step();
+    // The reminder's own recovery is over before the steer arrives.
+    run.loopCtx.clearRecoveryMode();
+    authorizeDone(run);
+    expect(await run.step()).toEqual([
+      "phase verifying qa_gate",
+      ...delivered("open_work_accepted_by_steer")
+    ]);
+    expect(reminderCount(run)).toBe(1);
+  });
+
+  it("a later QA nudge in the same run still has its full room after a steered delivery", async () => {
+    const run = world();
+    authorizeDone(run);
+    await run.step();
+    run.loopCtx.qaGateState.skillBuildRecoveryOpen = true;
+    // As many attempts of other subjects as leave one under the cross-subject total.
+    for (let index = 1; index < RECOVERY_BUDGETS.qaGate.totalLimit; index++) {
+      run.loopCtx.qaNudgeAbsoluteCounts.set(`earlier_${index}`, 1);
+    }
+    const lines = await run.effectsOf(() =>
+      runRecoveryObligationGate({
+        host: run.host,
+        tctx: run.tctx,
+        discardCurrentAssistantTurn: run.gate.discardCurrentAssistantTurn
+      })
+    );
+    expect(lines[0]).toBe("spend qa_global:recovery_obligation 1/2");
+    expect(lines.at(-1)).toBe("=> retry qa_global:recovery_obligation");
   });
 
   it("holds the note for the final tier instead of delivering", async () => {

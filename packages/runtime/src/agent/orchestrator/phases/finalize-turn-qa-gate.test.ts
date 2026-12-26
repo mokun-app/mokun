@@ -341,10 +341,7 @@ describe("runCompletionGates QA exhaustion", () => {
       owner: { getTodos: () => [{ status: "pending", content: "Finish the docs" }] },
       history: { addMessage: vi.fn(), addSystemNoticeOnce: vi.fn(), hasSystemNotice: () => false },
       recordRecovery: vi.fn(),
-      recordOutcomeAwareQaNudge: vi
-        .fn()
-        .mockReturnValueOnce(qaNudgeEvent(true, 1))
-        .mockReturnValue(qaNudgeEvent(false, 3))
+      recordOutcomeAwareQaNudge: vi.fn(() => qaNudgeEvent(false, 3))
     });
     Object.assign(tctx, { modelProfile: { verification: "eager" } });
     vi.mocked(buildOutstandingVerificationPlan).mockResolvedValue({

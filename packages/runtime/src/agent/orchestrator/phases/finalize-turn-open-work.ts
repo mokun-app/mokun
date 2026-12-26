@@ -15,7 +15,7 @@ import { canAdvanceSlice, getActiveSlice } from "../../workplan/slice-orchestrat
 import { unverifiedSteps } from "../../workplan/tool.js";
 import {
   decideOpenWorkYield,
-  type OpenWorkYieldDecision,
+  type OpenWorkAcceptCause,
   formatOpenWorkAcceptedNote,
   fingerprintOpenWork,
   unverifiedOpenWorkItem
@@ -173,6 +173,7 @@ function yieldPassed(acceptedNote?: string, evidencePending = false): Structural
 
 /**
  * Open todos / unfinished slices: one reminder, then the answer is delivered with the residual list.
+ * A steer that authorized Done delivers it at once.
  * `evidenceMayArrive`: the final verification tier runs after this gate, so a
  * last slice that only lacks its check evidence passes with `evidencePending`
  * and the caller asks again once the tier has run.
@@ -202,8 +203,12 @@ export async function runStructuralYieldGate(
   // request adds a model call and nothing the user does not know.
   if (host.history.hasSystemNotice(formatOpenWorkAcceptedNote(listed))) return yieldPassed();
   if (openWork.length === 0) return acceptOpenWork(options, listed, "accept_budget_spent");
+  const steer = decideOpenWorkYield({
+    actClass: loopCtx.taskHarness.actClass,
+    mode: loopCtx.activeRecoveryMode
+  });
+  if (steer === "accept_steer") return acceptOpenWork(options, listed, steer);
   const openContents = openWork.map((todo) => todo.content);
-  const actClass = loopCtx.taskHarness.actClass;
   const openWorkRecovery = host.recordOutcomeAwareQaNudge({
     subject: "open_work",
     cause: openContents.join("; "),
@@ -211,12 +216,7 @@ export async function runStructuralYieldGate(
     loopCtx,
     stalledLimit: RECOVERY_BUDGETS.qaGate.openWorkStalledLimit
   });
-  const yieldDecision = decideOpenWorkYield({
-    actClass,
-    mode: loopCtx.activeRecoveryMode,
-    recoveryAllowed: openWorkRecovery.allowed
-  });
-  if (yieldDecision !== "retry_turn") return acceptOpenWork(options, listed, yieldDecision);
+  if (!openWorkRecovery.allowed) return acceptOpenWork(options, listed, "accept_budget_spent");
   return deferForOpenWork(options, structuralOpenWork, openWorkRecovery);
 }
 
@@ -227,7 +227,7 @@ export async function runStructuralYieldGate(
 export function acceptOpenWork(
   options: CompletionGateOptions,
   openWork: StructuralOpenWork["items"],
-  cause: Exclude<OpenWorkYieldDecision, "retry_turn">
+  cause: OpenWorkAcceptCause
 ): StructuralYieldResult {
   const { host, tctx, discardCurrentAssistantTurn, assistantText } = options;
   const { loopCtx } = tctx;

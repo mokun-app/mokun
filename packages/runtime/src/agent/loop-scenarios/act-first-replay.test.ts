@@ -193,8 +193,7 @@ describe("act-first replay golden (Phase 10)", () => {
     expect(
       decideOpenWorkYield({
         actClass: untilDone.taskHarness.actClass,
-        mode: buildOpenWorkRecoveryMode(["wire the remaining polish"]),
-        recoveryAllowed: true
+        mode: buildOpenWorkRecoveryMode(["wire the remaining polish"])
       })
     ).toBe("retry_turn");
     expect(
