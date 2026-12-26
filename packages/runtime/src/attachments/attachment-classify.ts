@@ -9,7 +9,7 @@
 import { open } from "node:fs/promises";
 import path from "node:path";
 
-import { detectDocumentMediaType } from "../tools/document/source-admission.js";
+import { detectDocumentMediaType } from "../tools/document/source-signatures.js";
 
 export type AttachmentKind = "image" | "document";
 

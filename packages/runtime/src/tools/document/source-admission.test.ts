@@ -7,18 +7,10 @@ import {
   activeArchiveParts,
   assertArchiveInventoryWithinLimits,
   assertArchiveShapeForExtension,
-  describeOoxmlOverOle,
-  detectDocumentMediaType
+  describeOoxmlOverOle
 } from "./source-admission.js";
 
 describe("document source admission", () => {
-  it("detects common opaque formats from bytes instead of trusting extensions", () => {
-    expect(detectDocumentMediaType(Buffer.from([0x50, 0x4b, 0x03, 0x04]))).toBe("application/zip");
-    expect(detectDocumentMediaType(Buffer.from("SQLite format 3\0", "binary"))).toBe(
-      "application/vnd.sqlite3"
-    );
-    expect(detectDocumentMediaType(Buffer.from("plain text", "utf8"))).toBe("text/plain");
-  });
   it("fails closed for entry-count, single-entry, and total expansion bombs", () => {
     expect(() =>
       assertArchiveInventoryWithinLimits({
