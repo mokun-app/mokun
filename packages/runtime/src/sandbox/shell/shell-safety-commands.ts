@@ -13,17 +13,10 @@
 import type { StepProseKey } from "../../display-catalog/step-prose-en.js";
 import {
   expandShellCommandSegments,
-  segmentCommandWord,
-  splitShellCommandSegments,
   stripLeadingEnvAssignments,
   tokenizeSegment
 } from "./shell-command-segments.js";
-import {
-  DOCKER_GLOBAL_VALUE_OPTIONS,
-  HELM_GLOBAL_VALUE_OPTIONS,
-  KUBECTL_GLOBAL_VALUE_OPTIONS,
-  withoutGlobalOptions
-} from "./shell-global-options.js";
+import { withoutGlobalOptions } from "./shell-global-options.js";
 import { isWriteRedirect, looseWords, parseShell, type ShellWord } from "./shell-parse.js";
 import {
   executedShellStrings,
@@ -33,126 +26,15 @@ import {
   runsFollowingOperands,
   skipAssignmentsAndWrappers
 } from "./shell-string-carriers.js";
+import {
+  dockerReason,
+  composeReason,
+  kubectlReason,
+  helmReason
+} from "./shell-safety-containers.js";
+import { clientArgumentReason } from "./shell-safety-statements.js";
 
-type Reason = StepProseKey;
-type FlagSet = ReadonlySet<string>;
-
-const flags = (...names: string[]): FlagSet => new Set(names);
-
-const DOCKER_VALUE_FLAGS = DOCKER_GLOBAL_VALUE_OPTIONS;
-const COMPOSE_VALUE_FLAGS = flags(
-  "-f",
-  "--file",
-  "-p",
-  "--project-name",
-  "--project-directory",
-  "--env-file",
-  "--profile",
-  "--ansi",
-  "--parallel",
-  "--progress",
-  "-H",
-  "--host",
-  "--context"
-);
-const KUBECTL_VALUE_FLAGS = KUBECTL_GLOBAL_VALUE_OPTIONS;
-const HELM_VALUE_FLAGS = HELM_GLOBAL_VALUE_OPTIONS;
-
-/** Operands of `args` (flags and the values of known value-flags stepped over), with their positions. */
-function operands(args: readonly string[], valueFlags: FlagSet, from = 0): Array<[string, number]> {
-  const found: Array<[string, number]> = [];
-  for (let i = from; i < args.length; i++) {
-    const arg = args[i]!;
-    if (arg === "--") {
-      args.slice(i + 1).forEach((rest, k) => found.push([rest, i + 1 + k]));
-      break;
-    }
-    if (arg.startsWith("-") && arg !== "-") {
-      if (!arg.includes("=") && valueFlags.has(arg)) i += 1;
-      continue;
-    }
-    found.push([arg, i]);
-  }
-  return found;
-}
-
-const isVolumesFlag = (arg: string): boolean => /^(?:-v|--volumes(?:=true)?)$/.test(arg);
-
-function composeReason(args: readonly string[], from: number): Reason | null {
-  const [verb] = operands(args, COMPOSE_VALUE_FLAGS, from);
-  const rest = verb ? args.slice(verb[1] + 1) : [];
-  if (verb?.[0] === "rm" && rest.some(isRecursiveOrForceFlag)) {
-    return "ask.safety_reason.rm_recursive_or_forced";
-  }
-  if (verb?.[0] !== "down") return null;
-  return rest.some(isVolumesFlag) ? "ask.safety_reason.docker_compose_down_volumes" : null;
-}
-
-const DOCKER_PRUNABLE = new Set(["system", "container", "image", "network", "builder", "buildx"]);
-
-/** `docker <group> <verb>` object groups: `container rm` is `rm` for containers. */
-const DOCKER_OBJECT_GROUPS = new Set([
-  "buildx",
-  "container",
-  "image",
-  "network",
-  "volume",
-  "service",
-  "secret",
-  "config",
-  "plugin",
-  "context",
-  "node",
-  "stack"
-]);
-
-/** A flag the generic delete pattern read as recursive or forced: a short cluster with `r` or `f`, or the long forms. */
-const isRecursiveOrForceFlag = (arg: string): boolean =>
-  /^(?:-[a-zA-Z]*[rf][a-zA-Z]*|--force(?:=true)?|--recursive)$/.test(arg);
-
-/** The verb a docker / podman argv runs, with its object group (`container rm` → group `container`) and its index in `args`. */
-function dockerVerb(
-  args: readonly string[]
-): { group?: string; verb: string; at: number; rest: string[] } | null {
-  const [first, second] = operands(args, DOCKER_VALUE_FLAGS, 0);
-  if (!first) return null;
-  if (second && DOCKER_OBJECT_GROUPS.has(first[0])) {
-    return { group: first[0], verb: second[0], at: second[1], rest: args.slice(second[1] + 1) };
-  }
-  return { verb: first[0], at: first[1], rest: args.slice(first[1] + 1) };
-}
-
-function dockerReason(args: readonly string[]): Reason | null {
-  const [verb, sub] = operands(args, DOCKER_VALUE_FLAGS, 0);
-  if (!verb) return null;
-  if (verb[0] === "compose") return composeReason(args, verb[1] + 1);
-  if (verb[0] === "volume" && sub && ["rm", "remove", "prune"].includes(sub[0])) {
-    return "ask.safety_reason.docker_volume_rm";
-  }
-  if (DOCKER_PRUNABLE.has(verb[0]) && sub?.[0] === "prune")
-    return "ask.safety_reason.docker_system_prune";
-  const run = dockerVerb(args);
-  if (!run) return null;
-  const ofContainers = run.group === undefined || run.group === "container";
-  if (ofContainers && run.verb === "kill") return "ask.safety_reason.docker_container_remove";
-  if (run.verb === "rm" && run.rest.some(isRecursiveOrForceFlag)) {
-    return ofContainers
-      ? "ask.safety_reason.docker_container_remove"
-      : "ask.safety_reason.rm_recursive_or_forced";
-  }
-  return null;
-}
-
-function kubectlReason(args: readonly string[]): Reason | null {
-  return operands(args, KUBECTL_VALUE_FLAGS)[0]?.[0] === "delete"
-    ? "ask.safety_reason.kubectl_delete"
-    : null;
-}
-
-function helmReason(args: readonly string[]): Reason | null {
-  const verb = operands(args, HELM_VALUE_FLAGS)[0]?.[0];
-  return verb === "uninstall" || verb === "delete" ? "ask.safety_reason.helm_uninstall" : null;
-}
+export type Reason = StepProseKey;
 
 const FORCE_CLUSTER = /^-[a-zA-Z]*f[a-zA-Z]*$/;
 const SHORT_CLUSTER = /^-[a-zA-Z]+$/;
@@ -427,79 +309,4 @@ function segmentReason(segment: string, depth: number): Reason | null {
  */
 export function argvDestructiveReason(segment: string): Reason | null {
   return segmentReason(segment, 0);
-}
-
-interface StatementRule {
-  re: RegExp;
-  reason: Reason;
-}
-
-const SQL_STATEMENTS: readonly StatementRule[] = [
-  { re: /\bDROP\s+TABLE\b/i, reason: "ask.safety_reason.sql_drop_table" },
-  { re: /\bDROP\s+(?:DATABASE|SCHEMA)\b/i, reason: "ask.safety_reason.sql_drop_database" },
-  { re: /\bTRUNCATE\s+(?:TABLE\s+)?[\w"`[]/i, reason: "ask.safety_reason.sql_truncate_table" }
-];
-const REDIS_STATEMENTS: readonly StatementRule[] = [
-  { re: /\bFLUSH(?:ALL|DB)\b/i, reason: "ask.safety_reason.redis_flush" }
-];
-
-/** Clients that execute statements given as arguments, piped in or heredoc'd. */
-const STATEMENT_CLIENTS: Readonly<Record<string, readonly StatementRule[]>> = {
-  psql: SQL_STATEMENTS,
-  pgcli: SQL_STATEMENTS,
-  mysql: SQL_STATEMENTS,
-  mycli: SQL_STATEMENTS,
-  mariadb: SQL_STATEMENTS,
-  sqlite3: SQL_STATEMENTS,
-  litecli: SQL_STATEMENTS,
-  sqlcmd: SQL_STATEMENTS,
-  duckdb: SQL_STATEMENTS,
-  usql: SQL_STATEMENTS,
-  snowsql: SQL_STATEMENTS,
-  "clickhouse-client": SQL_STATEMENTS,
-  "redis-cli": REDIS_STATEMENTS,
-  "valkey-cli": REDIS_STATEMENTS
-};
-
-function firstMatch(rules: readonly StatementRule[], text: string): Reason | null {
-  return rules.find(({ re }) => re.test(text))?.reason ?? null;
-}
-
-/** Statements in the client's own arguments (`psql -c '…'`, `sqlite3 db '…'`, `redis-cli flushall`). */
-function clientArgumentReason(segment: string): Reason | null {
-  const word = segmentCommandWord(segment);
-  const rules = Object.hasOwn(STATEMENT_CLIENTS, word) ? STATEMENT_CLIENTS[word] : undefined;
-  return rules ? firstMatch(rules, tokenizeSegment(segment).join(" ")) : null;
-}
-
-/** Statements fed to a client by the rest of its pipeline (`echo '…' | psql`). */
-export function pipedStatementReason(command: string): { reason: Reason; matched: string } | null {
-  for (const step of splitShellCommandSegments(command, { splitPipes: false })) {
-    const stages = splitShellCommandSegments(step);
-    if (stages.length < 2) continue;
-    for (const [index, stage] of stages.entries()) {
-      const rules = STATEMENT_CLIENTS[segmentCommandWord(stage)];
-      const feeders = stages.filter((_, other) => other < index).join("\n");
-      const reason = rules ? firstMatch(rules, feeders) : null;
-      if (reason) return { reason, matched: step };
-    }
-  }
-  return null;
-}
-
-/** Statements in a here-document whose host command is, or pipes into, a client. */
-export function heredocStatementReason(
-  command: string
-): { reason: Reason; matched: string } | null {
-  for (const { body, hosts } of parseShell(command).heredocs) {
-    const rules = hosts.map((host) => STATEMENT_CLIENTS[segmentCommandWord(host)]).find(Boolean);
-    const reason = rules ? firstMatch(rules, body) : null;
-    if (reason) return { reason, matched: hosts.join(" | ") };
-  }
-  return null;
-}
-
-/** Statements typed into a running task: its reader is unknown, so any client's keywords count. */
-export function stdinStatementReason(input: string): Reason | null {
-  return firstMatch(SQL_STATEMENTS, input) ?? firstMatch(REDIS_STATEMENTS, input);
 }

@@ -41,11 +41,13 @@ import {
   argvDestructiveReason,
   commandLineWords,
   commandOf,
-  heredocStatementReason,
-  pipedStatementReason,
-  stdinStatementReason,
   type CommandLine
 } from "../../sandbox/shell/shell-safety-commands.js";
+import {
+  heredocStatementReason,
+  pipedStatementReason,
+  stdinStatementReason
+} from "../../sandbox/shell/shell-safety-statements.js";
 import type { ShellSafetyLevel } from "../../contracts/permission-types.js";
 
 /** Where the command's target lives, when a target can be identified at all. */
