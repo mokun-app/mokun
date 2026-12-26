@@ -21,27 +21,11 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
-
-import type {
-  CheckpointCoverage,
-  RecordBeforeWriteOptions
-} from "../../../checkpoints/checkpoint-manager.js";
-import type { CodeRepairSession } from "../../../diagnostics/code-repair-session.js";
-import {
-  findCrossSessionWriteConflicts,
-  formatCrossSessionWriteWarning,
-  noteSessionFileWrite
-} from "../../workspace-write/session-write-conflict.js";
-import { type ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
-import { prepareDesignPageAssets } from "../../../design/design-system-page-assets.js";
-import { isToolResultFailure } from "../../tool-result/tool-result-outcome.js";
-import { versionArtifactPreImage } from "../../artifact/artifact-manifest.js";
+import type { RecordBeforeWriteOptions } from "../../../checkpoints/checkpoint-manager.js";
 import { isHarnessOwnedPath } from "../../../workspace/harness-owned-paths.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
-import { resolveWorkspaceToolAbsPath } from "../../../workspace/workspace-path-resolve.js";
 import {
   extractWritePathsFromArgs,
-  extractWrittenPathsFromResult,
   resolveToolCallEffects,
   toolCallMutatesOutsideCheckpoint,
   type ToolEffectSpec
@@ -55,141 +39,26 @@ import {
   readTextOrNull
 } from "../../workspace-write/tool-write-evaluation.js";
 import { resolveValidatedWriteTarget, writeTargetRoots } from "../../artifact/write-target.js";
-import {
-  inContextFileUnder,
-  resolveWorkspaceGrants,
-  type SandboxRootSource
-} from "../../sandbox-roots.js";
+import { inContextFileUnder, resolveWorkspaceGrants } from "../../sandbox-roots.js";
 import type { WritePlaneCheckpointSink } from "../../write-plane-checkpoint-sink.js";
-
-/** Write grants (the chat working folder) are extra write roots, checkpointed like the workspace. */
-export interface WritePlaneDeps extends SandboxRootSource {
-  workspaceRoot: string;
-  chatDeliverableScope?: ChatDeliverableScope | null;
-  /** Active skill owns visual output (write-target author profile parity). */
-  skillOwnsOutput?: boolean;
-  checkpointManager?: WritePlaneCheckpointSink;
-  sessionId?: string;
-  sessionWriteScope?: { repoRoot: string; onConflictWarning?: (warning: string) => void };
-  noteSessionFileWriteBaseline?: (relPath: string, preWriteContent: string | null) => void;
-  codeRepairSession?: CodeRepairSession;
-  /** Every successful write, as a workspace-relative path (skill progressive disclosure). */
-  noteDeliverableWrite?: (relPath: string) => void;
-}
-
-/** What a handler-owned writer receives from the plane. */
-export interface HandlerWriteContext {
-  /**
-   * Call before writing each file (a physical path: workspace-relative or
-   * absolute). Throws `CheckpointRefusedError` when the existing pre-image
-   * cannot be captured — the handler must then not write it.
-   */
-  beforeWrite: (physicalPath: string) => void;
-  /**
-   * `beforeWrite` for the one sanctioned write to a project document kept In
-   * context: `save_project_document {replaces}` on a document Mokun saved
-   * itself (the handler checks that). Every other writer keeps the refusal.
-   */
-  beforeProjectDocumentReplace(absPath: string): void;
-  /** Checkpointed delete of a validated absolute target. Throws `CheckpointRefusedError`. */
-  remove(absPath: string, logical: string): Promise<void>;
-  /** Checkpointed move between validated absolute targets. Throws `CheckpointRefusedError`. */
-  move(fromAbs: string, toAbs: string, logical: { from: string; to: string }): Promise<void>;
-  /** Sink handed to deliverable writers: same capture + refusal as `beforeWrite`. */
-  deliverableSink: { recordBeforeWrite(filePath: string): void };
-  /** A checkpoint sink is wired (restores are possible at all). */
-  checkpointAvailable: boolean;
-  /** Absolute targets this call touched outside checkpoint coverage. */
-  uncoveredPaths: ReadonlySet<string>;
-}
-
-export class CheckpointRefusedError extends Error {
-  constructor(
-    readonly subject: string,
-    readonly reason: string,
-    hint?: string
-  ) {
-    super(
-      `Refused: the current state of ${subject} cannot be checkpointed (${reason}), so this change could not be undone. Nothing was changed for it.${hint ? ` ${hint}` : ""}`
-    );
-    this.name = "CheckpointRefusedError";
-  }
-}
-
-/** A mutation that would change a project document the project keeps In context. */
-export class InContextFileRefusedError extends CheckpointRefusedError {
-  constructor(subject: string, name: string) {
-    super(subject, "project document");
-    this.message = `${name} is a project document kept In context, which is read-only for Mokun. If Mokun saved it, write the changed version as a new file and call save_project_document {path, replaces: ${JSON.stringify(name)}}, which replaces its content; a document the user added stays read-only, so ask the user to take it out of context in the project's files first.`;
-  }
-}
-
-/** Tool result for a refusal that escaped a handler. */
-export function formatCheckpointRefusal(error: CheckpointRefusedError): string {
-  if (error instanceof InContextFileRefusedError) {
-    return JSON.stringify({ success: false, error: error.message });
-  }
-  return JSON.stringify({
-    success: false,
-    error: error.message,
-    checkpoint_refused: { path: error.subject, reason: error.reason }
-  });
-}
-
-interface WriteSubject {
-  logical: string;
-  physicalRel: string;
-  abs: string;
-}
-
-/** Record a cross-session write + the checkpoint pre-image. Shared with shell governance. */
-export function trackSessionWriteForCheckpoint(
-  deps: WritePlaneDeps,
-  relativePath: string,
-  options?: RecordBeforeWriteOptions
-): CheckpointCoverage | undefined {
-  if (deps.sessionWriteScope && deps.sessionId) {
-    const conflicts = findCrossSessionWriteConflicts({
-      sessionId: deps.sessionId,
-      repoRoot: deps.sessionWriteScope.repoRoot,
-      effectiveRoot: deps.workspaceRoot,
-      filePath: relativePath
-    });
-    const warning = formatCrossSessionWriteWarning(conflicts);
-    if (warning) deps.sessionWriteScope.onConflictWarning?.(warning);
-    noteSessionFileWrite({
-      sessionId: deps.sessionId,
-      repoRoot: deps.sessionWriteScope.repoRoot,
-      effectiveRoot: deps.workspaceRoot,
-      filePath: relativePath
-    });
-  }
-  return deps.checkpointManager?.recordBeforeWrite(relativePath, options) ?? undefined;
-}
-
-function parseResult(result: string): Record<string, unknown> | null {
-  try {
-    const parsed = JSON.parse(result) as unknown;
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : null;
-  } catch (error) {
-    noteSuppressedError("tool-write-plane.parseResult", error, "probe");
-    return null;
-  }
-}
-
-/** Whether a write-tool result reports success (JSON-aware, not substring matching). */
-export function writeSucceeded(result: string): boolean {
-  const parsed = parseResult(result);
-  if (parsed) return parsed.success !== false;
-  return !isToolResultFailure(result);
-}
-
-/** A failed result that still changed something (e.g. 2 of 3 deletes landed). */
-function writePartiallySucceeded(result: string): boolean {
-  return parseResult(result)?.partial === true;
-}
+import {
+  type HandlerWriteContext,
+  CheckpointRefusedError,
+  InContextFileRefusedError,
+  formatCheckpointRefusal,
+  type WritePlaneDeps,
+  trackSessionWriteForCheckpoint
+} from "./tool-write-context.js";
+import {
+  noteDeliverableWrites,
+  prepareWrittenPageAssets,
+  recordPostWriteFingerprints,
+  versionEditedArtifacts,
+  writePartiallySucceeded,
+  writeSubject,
+  writeSucceeded,
+  type WriteSubject
+} from "./tool-write-aftermath.js";
 
 const REMOVE_HINT =
   "Delete smaller parts (individual files or subfolders) so each can be checkpointed, or ask the user to remove it — do not fall back to shell rm, which is never undoable.";
@@ -288,13 +157,6 @@ export class ToolWriteSession {
     };
   }
 
-  private subjectFor(physical: string, logical: string): WriteSubject {
-    const abs = path.resolve(this.deps.workspaceRoot, physical);
-    const rel = path.relative(this.deps.workspaceRoot, abs);
-    const physicalRel = rel.startsWith("..") || path.isAbsolute(rel) ? abs : rel;
-    return { logical, physicalRel, abs };
-  }
-
   private register(subject: WriteSubject): WriteSubject {
     const existing = this.subjects.get(subject.physicalRel);
     if (existing) return existing;
@@ -317,7 +179,7 @@ export class ToolWriteSession {
     logical: string,
     options: { projectDocumentReplace?: boolean } = {}
   ): WriteSubject {
-    const subject = this.subjectFor(physical, logical);
+    const subject = writeSubject(this.deps.workspaceRoot, physical, logical);
     if (!options.projectDocumentReplace) this.refuseInContextFile(subject.abs, logical);
     const existing = this.subjects.get(subject.physicalRel);
     if (existing) return existing;
@@ -334,7 +196,7 @@ export class ToolWriteSession {
   }
 
   private async remove(absPath: string, logical: string): Promise<void> {
-    const subject = this.subjectFor(absPath, logical);
+    const subject = writeSubject(this.deps.workspaceRoot, absPath, logical);
     this.refuseInContextFile(subject.abs, logical);
     const sink = this.deps.checkpointManager;
     if (sink?.removeSubject) {
@@ -366,8 +228,8 @@ export class ToolWriteSession {
     toAbs: string,
     logical: { from: string; to: string }
   ): Promise<void> {
-    const from = this.subjectFor(fromAbs, logical.from);
-    const to = this.subjectFor(toAbs, logical.to);
+    const from = writeSubject(this.deps.workspaceRoot, fromAbs, logical.from);
+    const to = writeSubject(this.deps.workspaceRoot, toAbs, logical.to);
     this.refuseInContextFile(from.abs, logical.from);
     this.refuseInContextFile(to.abs, logical.to);
     const sink = this.deps.checkpointManager;
@@ -410,9 +272,26 @@ export class ToolWriteSession {
     // Last, so the copies stay out of this call's diagnostics and diff: a
     // design project's page gets the design-system files it links next to it.
     if (writeSucceeded(result)) {
-      this.noteDeliverableWrites(result);
-      await this.versionEditedArtifacts();
-      await this.prepareDesignPageAssets(result);
+      noteDeliverableWrites(
+        this.deps.workspaceRoot,
+        this.subjects,
+        result,
+        this.deps.noteDeliverableWrite
+      );
+      await versionEditedArtifacts(
+        this.deps.workspaceRoot,
+        this.executorSubjects,
+        this.preWriteContents,
+        this.toolName
+      );
+      await prepareWrittenPageAssets(
+        this.deps.workspaceRoot,
+        this.subjects,
+        result,
+        (targetAbs) => {
+          this.capture(targetAbs, targetAbs);
+        }
+      );
     }
     return settled;
   }
@@ -421,12 +300,12 @@ export class ToolWriteSession {
     this.deps.checkpointManager?.settleCall?.(this.callId);
     if (!writeSucceeded(result)) {
       // A structured partial success changed files: they stay model-revertable.
-      if (writePartiallySucceeded(result)) this.recordPostWriteFingerprints(result);
+      if (writePartiallySucceeded(result)) this.recordFingerprints(result);
       return result;
     }
     if (this.subjects.size === 0) {
       // Handler-owned writers report their subjects as structured writtenPaths.
-      this.recordPostWriteFingerprints(result);
+      this.recordFingerprints(result);
       return result;
     }
     const { workspaceRoot, codeRepairSession } = this.deps;
@@ -449,7 +328,7 @@ export class ToolWriteSession {
       if (rolledBack) {
         return `[tool ${this.toolName} failed: edit was rolled back]\n${evaluation.suffixParts.join("\n\n")}`;
       }
-      this.recordPostWriteFingerprints(result);
+      this.recordFingerprints(result);
       return composeWriteResult(
         result,
         evaluation,
@@ -458,9 +337,13 @@ export class ToolWriteSession {
       );
     } catch (error) {
       console.warn("[tool-executor] post-write diagnostics failed:", error);
-      if (!rolledBack) this.recordPostWriteFingerprints(result);
+      if (!rolledBack) this.recordFingerprints(result);
       return result;
     }
+  }
+
+  private recordFingerprints(result: string): void {
+    recordPostWriteFingerprints(this.deps, this.subjects, result);
   }
 
   /**
@@ -471,80 +354,6 @@ export class ToolWriteSession {
    */
   private showsDiffFor(subject: WriteSubject): boolean {
     return this.effects?.writesFiles === true || !isHarnessOwnedPath(subject.physicalRel);
-  }
-
-  private noteDeliverableWrites(result: string): void {
-    const note = this.deps.noteDeliverableWrite;
-    if (!note) return;
-    const written = new Set([...this.subjects.values()].map((subject) => subject.physicalRel));
-    for (const path of extractWrittenPathsFromResult(result)) {
-      written.add(
-        this.subjectFor(resolveWorkspaceToolAbsPath(path, this.deps.workspaceRoot), path)
-          .physicalRel
-      );
-    }
-    for (const path of written) note(path.replace(/\\/g, "/"));
-  }
-
-  /**
-   * Executor-owned writes are the tools outside the artifact family (the
-   * artifact tools write through their handler and version themselves): an
-   * artifact they changed keeps its replaced content as a version too.
-   */
-  private async versionEditedArtifacts(): Promise<void> {
-    for (const subject of this.executorSubjects) {
-      const before = this.preWriteContents.get(subject.physicalRel);
-      if (before == null || !isRegularFile(subject.abs)) continue;
-      if (readTextOrNull(subject.abs) === before) continue;
-      try {
-        await versionArtifactPreImage(this.deps.workspaceRoot, subject.abs, before, this.toolName);
-      } catch (error) {
-        noteSuppressedError("tool-write-plane.version-artifact", error, "best-effort");
-      }
-    }
-  }
-
-  /** Copies are checkpointed like any write (rewind removes them); a refused one is skipped. */
-  private async prepareDesignPageAssets(result: string): Promise<void> {
-    const written = [
-      ...[...this.subjects.values()].map((subject) => subject.abs),
-      ...extractWrittenPathsFromResult(result).map((written) =>
-        resolveWorkspaceToolAbsPath(written, this.deps.workspaceRoot)
-      )
-    ];
-    try {
-      await prepareDesignPageAssets({
-        workspaceRoot: this.deps.workspaceRoot,
-        written,
-        beforeCopy: (targetAbs) => {
-          this.capture(targetAbs, targetAbs);
-        }
-      });
-    } catch (error) {
-      noteSuppressedError("tool-write-plane.design-page-assets", error, "best-effort");
-    }
-  }
-
-  private recordPostWriteFingerprints(result: string): void {
-    const physical = new Set(this.subjects.keys());
-    for (const written of extractWrittenPathsFromResult(result)) {
-      const abs = resolveWorkspaceToolAbsPath(written, this.deps.workspaceRoot);
-      const subject = this.subjectFor(abs, written);
-      physical.add(subject.physicalRel);
-      // A handler-owned write is this session's own edit too: without the note the
-      // file watcher calls it external and the next text edit is refused until a re-read.
-      notifyWorkspaceAgentEdit(
-        this.deps.workspaceRoot,
-        subject.physicalRel,
-        this.deps.sessionId ?? ""
-      );
-    }
-    const sink = this.deps.checkpointManager;
-    if (!sink) return;
-    const paths = [...physical];
-    if (paths.length === 0) return;
-    if (sink.recordAfterWriteBatch) sink.recordAfterWriteBatch(paths);
-    else for (const p of paths) sink.recordAfterWrite?.(p);
   }
 }
 

@@ -19,7 +19,7 @@ import {
   tryResolveGrantedReadPath
 } from "../../sandbox-roots.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
-import { CheckpointRefusedError } from "./tool-write-plane.js";
+import { CheckpointRefusedError } from "./tool-write-context.js";
 import { replaceProjectDocument } from "./project-document-replace.js";
 import type { ProjectKnowledgeToolDeps } from "./project-knowledge-tool-handlers.js";
 

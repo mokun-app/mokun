@@ -21,7 +21,7 @@ import { parseToolArgumentsStrict } from "../../../agent/dialect/tool-arg-normal
 import { extractWritePathsFromArgs } from "../../tool-effects.js";
 import { extractUiDiff } from "../../workspace-write/diff-preview.js";
 import { executeBuiltinTool, type BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
-import { writeSucceeded } from "./tool-write-plane.js";
+import { writeSucceeded } from "./tool-write-aftermath.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
 // Keep rename on the deterministic tree-sitter path (no language server spawn).

@@ -10,7 +10,7 @@ import {
   tryResolveGrantedReadPath,
   type WorkspaceGrant
 } from "../../sandbox-roots.js";
-import { type HandlerWriteContext } from "./tool-write-plane.js";
+import { type HandlerWriteContext } from "./tool-write-context.js";
 
 import { truncate } from "../../../utils/text-utils.js";
 import {

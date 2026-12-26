@@ -48,13 +48,8 @@ import type { ImageAttachment } from "../../../image/types.js";
 import { baselineGitControl } from "../../../workspace/host-git.js";
 import { resolveEffectiveSessionToolName } from "../../session-actions.js";
 import { finalizeShellGovernance, prepareShellGovernance } from "../../shell/shell-governance.js";
-import {
-  CheckpointRefusedError,
-  formatCheckpointRefusal,
-  ToolWriteSession,
-  type HandlerWriteContext,
-  type WritePlaneCheckpointSink
-} from "./tool-write-plane.js";
+import { ToolWriteSession, type WritePlaneCheckpointSink } from "./tool-write-plane.js";
+import { CheckpointRefusedError, formatCheckpointRefusal, type HandlerWriteContext } from "./tool-write-context.js";
 
 export type {
   UserInputOption,

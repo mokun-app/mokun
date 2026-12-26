@@ -12,7 +12,7 @@ import {
   type DesignMediumEntryDeps
 } from "../../../design/design-medium-entry.js";
 import type { ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
-import type { HandlerWriteContext } from "./tool-write-plane.js";
+import type { HandlerWriteContext } from "./tool-write-context.js";
 import { copySkillPackagePath } from "./skill-file-copy-handler.js";
 import {
   primaryWriteGrantPath,

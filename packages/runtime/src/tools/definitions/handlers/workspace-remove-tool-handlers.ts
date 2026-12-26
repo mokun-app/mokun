@@ -22,9 +22,9 @@ import type { ChatDeliverableScope } from "../../../workspace/chat-session-layou
 import { canonicalizePathBearingArgs } from "../../../agent/dialect/tool-arg-normalize.js";
 import { isSamePath } from "../../../utils/path-identity.js";
 import { toWorkspaceRelativePath } from "../../../workspace/workspace-path-resolve.js";
-import type { HandlerWriteContext } from "./tool-write-plane.js";
+import type { HandlerWriteContext } from "./tool-write-context.js";
 import type { WorkspaceGrant } from "../../sandbox-roots.js";
-import { CheckpointRefusedError } from "./tool-write-plane.js";
+import { CheckpointRefusedError } from "./tool-write-context.js";
 import {
   resolveValidatedWriteTarget,
   type WriteTargetContext

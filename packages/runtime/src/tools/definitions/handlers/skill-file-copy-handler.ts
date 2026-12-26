@@ -25,7 +25,7 @@ import { planFolderCopy, skillFolderFiles } from "../../../skills/skill-folder-c
 import { skillPathFailureMessage } from "../../../skills/skill-path-suggest.js";
 import { isStarterSource, noteStarterCopy } from "../../../design/design-starter-copy-check.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
-import { CheckpointRefusedError } from "./tool-write-plane.js";
+import { CheckpointRefusedError } from "./tool-write-context.js";
 import {
   canonicalizeFsPath,
   relativeInside,

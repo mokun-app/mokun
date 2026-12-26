@@ -5,7 +5,7 @@ import { toolImageDeps } from "../../tool-result-vision.js";
 import type { ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
 import type { BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
 import { resolveWriteTarget } from "../../artifact/write-target.js";
-import type { HandlerWriteContext } from "./tool-write-plane.js";
+import type { HandlerWriteContext } from "./tool-write-context.js";
 import { handleCheckpointTool } from "./checkpoint-tool-handlers.js";
 import { handleLspNavigationTool } from "./lsp-nav-tool-handlers.js";
 import { handleMcpCapabilityTool } from "./mcp-capability-tool-handlers.js";
