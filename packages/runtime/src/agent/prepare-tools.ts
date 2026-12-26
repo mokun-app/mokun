@@ -156,6 +156,27 @@ export function readChatProjectFacts(workspaceSummary: string): ChatProjectFacts
   };
 }
 
+function prepareToolsResult(
+  executableRouterTools: PrepareToolsResult["routerTools"],
+  routerVisibleTools: PrepareToolsResult["subAgentTools"],
+  mcpAlwaysOnNames: ReadonlySet<string>,
+  toolDiagnostics: PrepareToolsResult["toolDiagnostics"]
+): PrepareToolsResult {
+  // Sub-agents get all tools — role-based filtering and goal-based reranking
+  // happens in sub-agent-executor.ts (which has the actual agentType and goal).
+  // No pre-ranking here to avoid double-reranking and unintended tool drops.
+  return {
+    routerTools: executableRouterTools,
+    exposedToolNames: executableRouterTools.map((tool) => tool.name),
+    // MCP the user pinned or the session loaded stays on a sub-agent's wire
+    // whatever its goal (host declaration — never a server-name guess).
+    subAgentTools: routerVisibleTools.map((tool) =>
+      mcpAlwaysOnNames.has(tool.name) ? { ...tool, pinned: true } : tool
+    ),
+    toolDiagnostics
+  };
+}
+
 export function prepareControllerTools(ctx: PrepareControllerToolsContext): PrepareToolsResult {
   const { query, rerankReason = INITIAL_RERANK_REASON, workspaceSummary, mcpTools } = ctx;
 
@@ -227,17 +248,10 @@ export function prepareControllerTools(ctx: PrepareControllerToolsContext): Prep
     totalToolCount: routerVisibleTools.length
   });
 
-  // Sub-agents get all tools — role-based filtering and goal-based reranking
-  // happens in sub-agent-executor.ts (which has the actual agentType and goal).
-  // No pre-ranking here to avoid double-reranking and unintended tool drops.
-  return {
-    routerTools: executableRouterTools,
-    exposedToolNames: executableRouterTools.map((tool) => tool.name),
-    // MCP the user pinned or the session loaded stays on a sub-agent's wire
-    // whatever its goal (host declaration — never a server-name guess).
-    subAgentTools: routerVisibleTools.map((tool) =>
-      mcpAlwaysOnNames.has(tool.name) ? { ...tool, pinned: true } : tool
-    ),
+  return prepareToolsResult(
+    executableRouterTools,
+    routerVisibleTools,
+    mcpAlwaysOnNames,
     toolDiagnostics
-  };
+  );
 }

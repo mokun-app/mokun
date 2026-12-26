@@ -69,6 +69,37 @@ export interface McpCapabilityCallOptions {
   inScript?: boolean;
 }
 
+/** A name that is no integration tool: an own tool, a connector without a tool, or nothing. */
+function unresolvedToolVerdict(state: McpCapabilityState, name: string): McpCapabilityCallVerdict {
+  if (state.wireToolNames.has(name)) {
+    return reject("call_directly", {
+      name,
+      hint: `${name} is one of your own tools, not an integration: call \`${name}\` directly.`
+    });
+  }
+  const connector = findCapabilityConnector(state, name);
+  if (!connector) return unknownTool(name);
+  const status = connectorStatus(state, connector, listCapabilityTools(state));
+  if (status === "needs_connection") return { kind: "connect", connector };
+  if (status === "needs_auth") {
+    return reject("needs_auth", {
+      name,
+      hint: `${connector.title} is added but not signed in. Ask the user to finish sign-in under Connectors, then search again.`
+    });
+  }
+  if (status === "unavailable") {
+    return reject("unavailable", {
+      name,
+      hint: `${connector.title} is unreachable right now. Tell the user; do not retry.`
+    });
+  }
+  // Connected connector named without a tool.
+  return reject("tool_required", {
+    name,
+    hint: `${connector.title} is connected. Call search_mcp_tools to pick one of its tools, then pass "${connector.name}/<tool>".`
+  });
+}
+
 export function resolveMcpCapabilityCall(
   state: McpCapabilityState,
   args: McpCapabilityCallArgs,
@@ -82,35 +113,7 @@ export function resolveMcpCapabilityCall(
     });
   }
   const resolved = findCapabilityTool(state, name);
-  if (!resolved) {
-    if (state.wireToolNames.has(name)) {
-      return reject("call_directly", {
-        name,
-        hint: `${name} is one of your own tools, not an integration: call \`${name}\` directly.`
-      });
-    }
-    const connector = findCapabilityConnector(state, name);
-    if (!connector) return unknownTool(name);
-    const status = connectorStatus(state, connector, listCapabilityTools(state));
-    if (status === "needs_connection") return { kind: "connect", connector };
-    if (status === "needs_auth") {
-      return reject("needs_auth", {
-        name,
-        hint: `${connector.title} is added but not signed in. Ask the user to finish sign-in under Connectors, then search again.`
-      });
-    }
-    if (status === "unavailable") {
-      return reject("unavailable", {
-        name,
-        hint: `${connector.title} is unreachable right now. Tell the user; do not retry.`
-      });
-    }
-    // Connected connector named without a tool.
-    return reject("tool_required", {
-      name,
-      hint: `${connector.title} is connected. Call search_mcp_tools to pick one of its tools, then pass "${connector.name}/<tool>".`
-    });
-  }
+  if (!resolved) return unresolvedToolVerdict(state, name);
   if (resolved.builtin && options.inScript === true) {
     return reject("not_in_script", {
       name: resolved.qualifiedName,

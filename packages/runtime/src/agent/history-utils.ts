@@ -204,6 +204,88 @@ export function toFullProviderHistoryMessages(state: AgentState): ProviderMessag
   return projectToProviderMessages(state.messages.filter(isModelVisibleStoreMessage));
 }
 
+function documentIdentityStub(documents: NonNullable<StoreMessage["documentAttachments"]>): string {
+  return buildAgedDocumentContextStub(
+    [
+      "[DOC_CONTEXT]",
+      ...documents.map((doc) => {
+        // The store keeps absolute paths; the model-facing layout is
+        // relative to the chat session root (uploads/<file> — see
+        // chat-session-layout / Chat storage layout in AGENTS.md).
+        // Derive deterministically from the uploads marker; omit
+        // path= when the layout marker is absent rather than
+        // inventing a path.
+        const toolPath = doc.originalPath ? storedAttachmentToolPath(doc.originalPath) : undefined;
+        const attrs = [
+          ...(doc.id ? [`id="${doc.id}"`] : []),
+          ...(doc.filename ? [`filename="${doc.filename}"`] : []),
+          ...(toolPath ? [`path="${toolPath}"`] : []),
+          ...(doc.kind ? [`kind="${doc.kind}"`] : [])
+        ].join(" ");
+        return `<document ${attrs} />`;
+      })
+    ].join("\n")
+  );
+}
+
+function userProviderMessage(m: StoreMessage): ProviderMessage {
+  // If images were attached to this message, note them in the text so the
+  // model knows images were part of the conversation. The actual image data
+  // is only available for the current turn via pendingAttachments; for
+  // history messages we preserve awareness that images existed.
+  let text = m.text;
+  if (m.attachmentPaths && m.attachmentPaths.length > 0) {
+    const imageNote = m.attachmentPaths
+      .map((p) => {
+        const name = p.split("/").pop() ?? p;
+        const toolPath = storedAttachmentToolPath(p);
+        return toolPath
+          ? `[attached image: ${name} path="${toolPath}"]`
+          : `[attached image: ${name}]`;
+      })
+      .join(" ");
+    text = `${imageNote}\n\n${m.text}`;
+  }
+  // Cold-start identity stub for document attachments: the extracted
+  // full text was never stored (by design — the store is a display
+  // projection), but the model must still KNOW the attachment existed
+  // and where it lives, or it starts hunting uploads/ (session
+  // 4a45c6c5). Path-preserving stub only — never model content; the
+  // model reads the file on demand through its path= (workspace_read / run_analysis).
+  if (m.documentAttachments?.length) {
+    text = `${text}\n${documentIdentityStub(m.documentAttachments)}`;
+  }
+  return { role: "user", content: text };
+}
+
+/** Keeps only the calls whose result is present and records them as emitted. */
+function assistantProviderMessage(
+  m: StoreMessage,
+  availableToolResultIds: ReadonlySet<string>,
+  emittedToolCallIds: Set<string>
+): ProviderMessage {
+  const validToolCalls =
+    m.toolCalls && m.toolCalls.length > 0
+      ? m.toolCalls.filter((tc) => availableToolResultIds.has(tc.id))
+      : [];
+  const msg: ProviderMessage = {
+    role: "assistant",
+    content: validToolCalls.length > 0 ? "" : m.text
+  };
+  if (m.toolCalls && m.toolCalls.length > 0) {
+    if (validToolCalls.length > 0) {
+      msg.tool_calls = validToolCalls;
+      for (const toolCall of validToolCalls) {
+        emittedToolCallIds.add(toolCall.id);
+      }
+    }
+  }
+  if (m.reasoning) {
+    msg.reasoning_content = m.reasoning;
+  }
+  return msg;
+}
+
 /**
  * Store rows → provider messages. Assistant tool calls are only provider-valid
  * when their result is present, and a result only after its call was emitted.
@@ -223,79 +305,9 @@ function projectToProviderMessages(trimmed: StoreMessage[]): ProviderMessage[] {
 
   return trimmed
     .map((m: StoreMessage): ProviderMessage | null => {
-      if (m.role === "user") {
-        // If images were attached to this message, note them in the text so the
-        // model knows images were part of the conversation. The actual image data
-        // is only available for the current turn via pendingAttachments; for
-        // history messages we preserve awareness that images existed.
-        let text = m.text;
-        if (m.attachmentPaths && m.attachmentPaths.length > 0) {
-          const imageNote = m.attachmentPaths
-            .map((p) => {
-              const name = p.split("/").pop() ?? p;
-              const toolPath = storedAttachmentToolPath(p);
-              return toolPath
-                ? `[attached image: ${name} path="${toolPath}"]`
-                : `[attached image: ${name}]`;
-            })
-            .join(" ");
-          text = `${imageNote}\n\n${m.text}`;
-        }
-        // Cold-start identity stub for document attachments: the extracted
-        // full text was never stored (by design — the store is a display
-        // projection), but the model must still KNOW the attachment existed
-        // and where it lives, or it starts hunting uploads/ (session
-        // 4a45c6c5). Path-preserving stub only — never model content; the
-        // model reads the file on demand through its path= (workspace_read / run_analysis).
-        if (m.documentAttachments?.length) {
-          const stub = buildAgedDocumentContextStub(
-            [
-              "[DOC_CONTEXT]",
-              ...m.documentAttachments.map((doc) => {
-                // The store keeps absolute paths; the model-facing layout is
-                // relative to the chat session root (uploads/<file> — see
-                // chat-session-layout / Chat storage layout in AGENTS.md).
-                // Derive deterministically from the uploads marker; omit
-                // path= when the layout marker is absent rather than
-                // inventing a path.
-                const toolPath = doc.originalPath
-                  ? storedAttachmentToolPath(doc.originalPath)
-                  : undefined;
-                const attrs = [
-                  ...(doc.id ? [`id="${doc.id}"`] : []),
-                  ...(doc.filename ? [`filename="${doc.filename}"`] : []),
-                  ...(toolPath ? [`path="${toolPath}"`] : []),
-                  ...(doc.kind ? [`kind="${doc.kind}"`] : [])
-                ].join(" ");
-                return `<document ${attrs} />`;
-              })
-            ].join("\n")
-          );
-          text = `${text}\n${stub}`;
-        }
-        return { role: "user", content: text };
-      }
+      if (m.role === "user") return userProviderMessage(m);
       if (m.role === "assistant") {
-        const validToolCalls =
-          m.toolCalls && m.toolCalls.length > 0
-            ? m.toolCalls.filter((tc) => availableToolResultIds.has(tc.id))
-            : [];
-        const msg: ProviderMessage = {
-          role: "assistant",
-          content: validToolCalls.length > 0 ? "" : m.text
-        };
-        if (m.toolCalls && m.toolCalls.length > 0) {
-          if (validToolCalls.length > 0) {
-            msg.tool_calls = validToolCalls;
-            for (const toolCall of validToolCalls) {
-              emittedToolCallIds.add(toolCall.id);
-            }
-          }
-        }
-        if (m.reasoning) {
-          msg.reasoning_content = m.reasoning;
-        }
-        return msg;
+        return assistantProviderMessage(m, availableToolResultIds, emittedToolCallIds);
       }
       if (m.role === "tool") {
         if (!m.toolCallId || !emittedToolCallIds.has(m.toolCallId)) {

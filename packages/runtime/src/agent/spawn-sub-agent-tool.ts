@@ -100,6 +100,63 @@ export function withSerialLaneNote(tools: readonly ToolDescriptor[]): ToolDescri
   );
 }
 
+function spawnParameters(
+  definitions: readonly SubAgentDefinition[],
+  catalog: readonly SubAgentModelChoice[]
+): NonNullable<ToolDescriptor["parameters"]> {
+  return {
+    type: "object",
+    properties: {
+      prompt: {
+        type: "string",
+        description:
+          "Full brief for the sub-agent: goal, relevant paths/symbols, constraints, and what its report must contain."
+      },
+      description: {
+        type: "string",
+        description: "3–7 word label shown to the user (e.g. 'Trace auth token refresh')."
+      },
+      agent_type: {
+        type: "string",
+        enum: ["explore", "general", ...definitions.map((definition) => definition.name)],
+        description:
+          definitions.length > 0
+            ? '"explore" = read-only (locate, trace, review, plan); "general" = may edit, run commands and verify; or a project agent name.'
+            : '"explore" = read-only (locate, trace, review, plan); "general" = may edit, run commands and verify.'
+      },
+      background: {
+        type: "boolean",
+        description: "true = return immediately and deliver the report later as a notice."
+      },
+      ...(catalog.length >= MIN_MODEL_CHOICES
+        ? {
+            model: {
+              type: "string",
+              description:
+                "Model id from the Models list. Omit to run on this chat's current model."
+            }
+          }
+        : {}),
+      ...(listsSharedModelIds(catalog)
+        ? {
+            provider: {
+              type: "string",
+              description:
+                "Provider name from the Models list, only when that model id is listed under several providers."
+            }
+          }
+        : {}),
+      ctx_files: {
+        type: "array",
+        items: { type: "string" },
+        description:
+          "Workspace files the sub-agent needs. Their current content is embedded in the brief within its context budget; the rest are listed for it to open."
+      }
+    },
+    required: ["prompt", "agent_type"]
+  };
+}
+
 /**
  * `spawn_subagent` and `subagent_task` — pass both or neither to the tool
  * surface. `definitions` (project / user / imported agent files) are read
@@ -114,57 +171,7 @@ export function createSubAgentToolDescriptors(
     {
       name: "spawn_subagent",
       description: `${spawnDescription(definitions.length > 0)}${agentCatalog(definitions)}${modelCatalog(catalog)}`,
-      parameters: {
-        type: "object",
-        properties: {
-          prompt: {
-            type: "string",
-            description:
-              "Full brief for the sub-agent: goal, relevant paths/symbols, constraints, and what its report must contain."
-          },
-          description: {
-            type: "string",
-            description: "3–7 word label shown to the user (e.g. 'Trace auth token refresh')."
-          },
-          agent_type: {
-            type: "string",
-            enum: ["explore", "general", ...definitions.map((definition) => definition.name)],
-            description:
-              definitions.length > 0
-                ? '"explore" = read-only (locate, trace, review, plan); "general" = may edit, run commands and verify; or a project agent name.'
-                : '"explore" = read-only (locate, trace, review, plan); "general" = may edit, run commands and verify.'
-          },
-          background: {
-            type: "boolean",
-            description: "true = return immediately and deliver the report later as a notice."
-          },
-          ...(catalog.length >= MIN_MODEL_CHOICES
-            ? {
-                model: {
-                  type: "string",
-                  description:
-                    "Model id from the Models list. Omit to run on this chat's current model."
-                }
-              }
-            : {}),
-          ...(listsSharedModelIds(catalog)
-            ? {
-                provider: {
-                  type: "string",
-                  description:
-                    "Provider name from the Models list, only when that model id is listed under several providers."
-                }
-              }
-            : {}),
-          ctx_files: {
-            type: "array",
-            items: { type: "string" },
-            description:
-              "Workspace files the sub-agent needs. Their current content is embedded in the brief within its context budget; the rest are listed for it to open."
-          }
-        },
-        required: ["prompt", "agent_type"]
-      },
+      parameters: spawnParameters(definitions, catalog),
       execute: () => Promise.resolve(NOT_IN_LOOP)
     },
     {

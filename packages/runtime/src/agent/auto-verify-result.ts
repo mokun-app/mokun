@@ -25,40 +25,114 @@ function collapseAndClip(text: string, limit = MAX_SUMMARY_CHARS): string {
   return trimmed.length <= limit ? trimmed : truncate(trimmed, limit - 1, "…");
 }
 
+/** The fields of a check's JSON reply that carry findings. */
+interface RawCheckReport {
+  findings?: Array<{ severity?: string; message?: string; file?: string }>;
+  failed_checks?: string[];
+  checks?: Array<{
+    check?: string;
+    success?: boolean;
+    skipped?: boolean;
+    output?: string;
+    evidence?: string;
+  }>;
+  html_path?: string;
+  console_errors?: string[];
+  evaluate_results?: Array<{
+    success?: boolean;
+    label?: string;
+    expression?: string;
+    value?: unknown;
+    error?: string;
+  }>;
+  click_results?: Array<{
+    success?: boolean;
+    description?: string;
+    selector?: string;
+    error?: string;
+  }>;
+  keyboard_results?: Array<{
+    success?: boolean;
+    description?: string;
+    key?: string;
+    error?: string;
+  }>;
+}
+
+function addCheckFindings(findings: AutoVerifyFinding[], parsed: RawCheckReport): void {
+  for (const check of parsed.checks ?? []) {
+    if (check.skipped || check.success !== false || !check.check) continue;
+    const output = typeof check.output === "string" ? check.output : "";
+    const file = check.evidence ? undefined : extractPathFromCheckOutput(output);
+    const detail = check.evidence || collapseAndClip(output, 160);
+    findings.push({
+      severity: "error",
+      message: detail ? `${check.check}: ${detail}` : `${check.check} failed`,
+      ...(file ? { file } : {})
+    });
+  }
+  if (findings.length === 0) {
+    for (const name of parsed.failed_checks ?? []) {
+      if (!name.trim()) continue;
+      findings.push({ severity: "error", message: `${name.trim()} failed` });
+    }
+  }
+}
+
+/** Assertion, click, keyboard and console failures of a browser check. */
+function addBrowserFindings(findings: AutoVerifyFinding[], parsed: RawCheckReport): void {
+  const browserFile = parsed.html_path?.trim();
+  for (const result of parsed.evaluate_results ?? []) {
+    if (result.success !== false) continue;
+    const label = result.label?.trim() || result.expression?.trim() || "browser assertion";
+    const detail = result.error?.trim() || `value=${JSON.stringify(result.value)}`;
+    findings.push({
+      severity: "error",
+      message: `Assertion failed: ${label} (${detail})`,
+      ...(browserFile ? { file: browserFile } : {})
+    });
+  }
+  for (const result of parsed.click_results ?? []) {
+    if (result.success !== false) continue;
+    findings.push({
+      severity: "error",
+      message: `Click failed: ${result.description ?? result.selector ?? "unknown control"}${result.error ? ` (${result.error.split("\n")[0]})` : ""}`,
+      ...(browserFile ? { file: browserFile } : {})
+    });
+  }
+  for (const result of parsed.keyboard_results ?? []) {
+    if (result.success !== false) continue;
+    findings.push({
+      severity: "error",
+      message: `Keyboard action failed: ${result.description ?? result.key ?? "unknown key"}${result.error ? ` (${result.error.split("\n")[0]})` : ""}`,
+      ...(browserFile ? { file: browserFile } : {})
+    });
+  }
+  for (const error of parsed.console_errors ?? []) {
+    if (!error.trim()) continue;
+    findings.push({
+      severity: "error",
+      message: `Console error: ${error.trim()}`,
+      ...(browserFile ? { file: browserFile } : {})
+    });
+  }
+}
+
+function uniqueFindings(findings: AutoVerifyFinding[]): AutoVerifyFinding[] {
+  const seen = new Set<string>();
+  return findings
+    .filter((finding) => {
+      const key = `${finding.file ?? ""}:${finding.message}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, MAX_FINDINGS_PER_CHECK);
+}
+
 function parseFindings(raw: string): AutoVerifyFinding[] {
   try {
-    const parsed = JSON.parse(raw) as {
-      findings?: Array<{ severity?: string; message?: string; file?: string }>;
-      failed_checks?: string[];
-      checks?: Array<{
-        check?: string;
-        success?: boolean;
-        skipped?: boolean;
-        output?: string;
-        evidence?: string;
-      }>;
-      html_path?: string;
-      console_errors?: string[];
-      evaluate_results?: Array<{
-        success?: boolean;
-        label?: string;
-        expression?: string;
-        value?: unknown;
-        error?: string;
-      }>;
-      click_results?: Array<{
-        success?: boolean;
-        description?: string;
-        selector?: string;
-        error?: string;
-      }>;
-      keyboard_results?: Array<{
-        success?: boolean;
-        description?: string;
-        key?: string;
-        error?: string;
-      }>;
-    };
+    const parsed = JSON.parse(raw) as RawCheckReport;
     const findings = (parsed.findings ?? [])
       .filter((f) => typeof f.message === "string" && f.message.trim())
       .map((f) => ({
@@ -66,67 +140,9 @@ function parseFindings(raw: string): AutoVerifyFinding[] {
         message: f.message!.trim(),
         ...(f.file ? { file: f.file } : {})
       }));
-    for (const check of parsed.checks ?? []) {
-      if (check.skipped || check.success !== false || !check.check) continue;
-      const output = typeof check.output === "string" ? check.output : "";
-      const file = check.evidence ? undefined : extractPathFromCheckOutput(output);
-      const detail = check.evidence || collapseAndClip(output, 160);
-      findings.push({
-        severity: "error",
-        message: detail ? `${check.check}: ${detail}` : `${check.check} failed`,
-        ...(file ? { file } : {})
-      });
-    }
-    if (findings.length === 0) {
-      for (const name of parsed.failed_checks ?? []) {
-        if (!name.trim()) continue;
-        findings.push({ severity: "error", message: `${name.trim()} failed` });
-      }
-    }
-    const browserFile = parsed.html_path?.trim();
-    for (const result of parsed.evaluate_results ?? []) {
-      if (result.success !== false) continue;
-      const label = result.label?.trim() || result.expression?.trim() || "browser assertion";
-      const detail = result.error?.trim() || `value=${JSON.stringify(result.value)}`;
-      findings.push({
-        severity: "error",
-        message: `Assertion failed: ${label} (${detail})`,
-        ...(browserFile ? { file: browserFile } : {})
-      });
-    }
-    for (const result of parsed.click_results ?? []) {
-      if (result.success !== false) continue;
-      findings.push({
-        severity: "error",
-        message: `Click failed: ${result.description ?? result.selector ?? "unknown control"}${result.error ? ` (${result.error.split("\n")[0]})` : ""}`,
-        ...(browserFile ? { file: browserFile } : {})
-      });
-    }
-    for (const result of parsed.keyboard_results ?? []) {
-      if (result.success !== false) continue;
-      findings.push({
-        severity: "error",
-        message: `Keyboard action failed: ${result.description ?? result.key ?? "unknown key"}${result.error ? ` (${result.error.split("\n")[0]})` : ""}`,
-        ...(browserFile ? { file: browserFile } : {})
-      });
-    }
-    for (const error of parsed.console_errors ?? []) {
-      if (!error.trim()) continue;
-      findings.push({
-        severity: "error",
-        message: `Console error: ${error.trim()}`,
-        ...(browserFile ? { file: browserFile } : {})
-      });
-    }
-    const seen = new Set<string>();
-    return findings
-      .filter((finding) => {
-        const key = `${finding.file ?? ""}:${finding.message}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      })
-      .slice(0, MAX_FINDINGS_PER_CHECK);
+    addCheckFindings(findings, parsed);
+    addBrowserFindings(findings, parsed);
+    return uniqueFindings(findings);
   } catch (error) {
     noteSuppressedError("harness-auto-verify.parseFindings", error, "probe");
     return [];

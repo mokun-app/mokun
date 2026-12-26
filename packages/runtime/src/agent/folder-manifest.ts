@@ -54,6 +54,60 @@ function insertTop(
   if (list.length > HIGHLIGHTS) list.length = HIGHLIGHTS;
 }
 
+/** Counts one walked file into the totals, the ranked lists and its top-level entry. */
+async function addManifestFile(
+  manifest: FolderManifest,
+  topFolders: Map<string, FolderManifestTopEntry>,
+  found: {
+    root: string;
+    abs: string;
+    name: string;
+    current: { depth: number };
+    top: string;
+  }
+): Promise<void> {
+  const { root, abs, name, current, top } = found;
+  const info = await stat(abs).catch((error: unknown) => {
+    noteSuppressedError("folder-manifest.buildFolderManifest-2", error, "probe");
+    return null;
+  });
+  if (!info) return;
+  const kind = fileKind(name, false);
+  manifest.totalFiles += 1;
+  manifest.totalBytes += info.size;
+  manifest.byKind[kind] = (manifest.byKind[kind] ?? 0) + 1;
+  const rel = path.relative(root, abs).split(path.sep).join("/");
+  const file = {
+    path: rel,
+    bytes: info.size,
+    modified: new Date(info.mtimeMs).toISOString().slice(0, 10)
+  };
+  insertTop(manifest.newest, file, (e) => e.modified);
+  insertTop(manifest.largest, file, (e) => e.bytes);
+  if (current.depth === 0) {
+    manifest.topLevel.push({ name, kind, bytes: info.size });
+  } else {
+    const folder = topFolders.get(top);
+    if (folder) {
+      folder.files = (folder.files ?? 0) + 1;
+      folder.bytes = (folder.bytes ?? 0) + info.size;
+    }
+  }
+}
+
+function boundTopLevel(manifest: FolderManifest): void {
+  // Folders first (by size), then files; bounded.
+  manifest.topLevel.sort((a, b) =>
+    a.kind === "folder" && b.kind !== "folder"
+      ? -1
+      : a.kind !== "folder" && b.kind === "folder"
+        ? 1
+        : (b.files ?? 0) - (a.files ?? 0) || a.name.localeCompare(b.name)
+  );
+  manifest.topLevelMore = Math.max(0, manifest.topLevel.length - TOP_LEVEL_SHOWN);
+  manifest.topLevel = manifest.topLevel.slice(0, TOP_LEVEL_SHOWN);
+}
+
 /** Walk `root` (bounded) and summarize it. */
 export async function buildFolderManifest(root: string): Promise<FolderManifest> {
   const manifest: FolderManifest = {
@@ -104,44 +158,10 @@ export async function buildFolderManifest(root: string): Promise<FolderManifest>
         queue.length = 0;
         break;
       }
-      const info = await stat(abs).catch((error: unknown) => {
-        noteSuppressedError("folder-manifest.buildFolderManifest-2", error, "probe");
-        return null;
-      });
-      if (!info) continue;
-      const kind = fileKind(entry.name, false);
-      manifest.totalFiles += 1;
-      manifest.totalBytes += info.size;
-      manifest.byKind[kind] = (manifest.byKind[kind] ?? 0) + 1;
-      const rel = path.relative(root, abs).split(path.sep).join("/");
-      const file = {
-        path: rel,
-        bytes: info.size,
-        modified: new Date(info.mtimeMs).toISOString().slice(0, 10)
-      };
-      insertTop(manifest.newest, file, (e) => e.modified);
-      insertTop(manifest.largest, file, (e) => e.bytes);
-      if (current.depth === 0) {
-        manifest.topLevel.push({ name: entry.name, kind, bytes: info.size });
-      } else {
-        const folder = topFolders.get(top);
-        if (folder) {
-          folder.files = (folder.files ?? 0) + 1;
-          folder.bytes = (folder.bytes ?? 0) + info.size;
-        }
-      }
+      await addManifestFile(manifest, topFolders, { root, abs, name: entry.name, current, top });
     }
   }
-  // Folders first (by size), then files; bounded.
-  manifest.topLevel.sort((a, b) =>
-    a.kind === "folder" && b.kind !== "folder"
-      ? -1
-      : a.kind !== "folder" && b.kind === "folder"
-        ? 1
-        : (b.files ?? 0) - (a.files ?? 0) || a.name.localeCompare(b.name)
-  );
-  manifest.topLevelMore = Math.max(0, manifest.topLevel.length - TOP_LEVEL_SHOWN);
-  manifest.topLevel = manifest.topLevel.slice(0, TOP_LEVEL_SHOWN);
+  boundTopLevel(manifest);
   return manifest;
 }
 
