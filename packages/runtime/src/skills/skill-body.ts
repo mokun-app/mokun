@@ -2,9 +2,10 @@
 
 import fs from "node:fs";
 import type { Skill, SkillSettings } from "./types.js";
+import { wrapSkillBody } from "./skill-history.js";
 import { injectSkills } from "./injector.js";
 import type { SkillSurfaceMode } from "./skill-surface.js";
-import { resolveSkillBody, type DiscoveredSkillMeta } from "./lazy-loader.js";
+import { resolveSkillBody, resolveSkillContent, type DiscoveredSkillMeta } from "./lazy-loader.js";
 import { metadataToSkill } from "./skill-metadata.js";
 import { substituteSkillPathPlaceholders } from "./skill-path-resolve.js";
 import { formatSkillArgumentBinding } from "./skill-arguments.js";
@@ -84,4 +85,25 @@ export function renderSkillBodies(
 ): { block: string; injected: Skill[] } {
   const { result } = injectSkills(skills, settings, "", surfaceMode, { workspaceRoot });
   return { block: result.promptText, injected: result.injected };
+}
+
+/** The delimited body text; empty when the scaffold does not fit the budget or SKILL.md is unreadable. */
+export function renderDelimitedSkillBody(
+  meta: DiscoveredSkillMeta,
+  settings: SkillSettings,
+  surfaceMode: SkillSurfaceMode,
+  baseDir: string
+): string {
+  try {
+    const { block, injected } = renderSkillBodies(
+      [prepareSkillBody(resolveSkillContent(meta), baseDir)],
+      settings,
+      surfaceMode,
+      baseDir
+    );
+    return injected.length > 0 && block ? wrapSkillBody(meta.id, block) : "";
+  } catch (error) {
+    noteSuppressedError("service.renderBody", error, "best-effort");
+    return "";
+  }
 }

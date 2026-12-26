@@ -7,25 +7,10 @@
  */
 
 import path from "node:path";
-import type { ActiveSkillSnapshot, OpenedSkill, Skill, SkillSettings } from "./types.js";
-import {
-  discoverSkillsMetadata,
-  resolveSkillContent,
-  type DiscoveredSkillMeta,
-  clearSkillCache
-} from "./lazy-loader.js";
-import {
-  resolveSlashCommand,
-  listSkills as formatList,
-  type SlashCommandResult
-} from "./slash-handler.js";
+import type { ActiveSkillSnapshot, OpenedSkill, SkillSettings } from "./types.js";
+import { resolveSkillContent, type DiscoveredSkillMeta, clearSkillCache } from "./lazy-loader.js";
+import { resolveSlashCommand, type SlashCommandResult } from "./slash-handler.js";
 import { resolveSkillInjectionTokenBudget } from "./skill-injection-budget.js";
-import type { ComposerCommandHint } from "../contracts/composer-command-hint.js";
-import {
-  projectSkillsOntoSurface,
-  skillMatchesSurface,
-  type SkillSurfaceMode
-} from "./skill-surface.js";
 import {
   activeSkillOutputPolicy,
   type ActiveSkillOutputPolicy,
@@ -38,12 +23,8 @@ import {
   activeSkillPolicyInputs
 } from "./active-skill-queries.js";
 import type { SkillPathLookup } from "../utils/skill-grant-roots.js";
-import { metadataToSkill, skillToMetadata } from "./skill-metadata.js";
-import {
-  describeUnresolvedSkillKey,
-  resolveSkillKey,
-  type SkillKeyResolution
-} from "./skill-lookup.js";
+import { metadataToSkill } from "./skill-metadata.js";
+import { describeUnresolvedSkillKey } from "./skill-lookup.js";
 import {
   createSkillProgressiveDisclosureState,
   noteSkillDeliverableWrite,
@@ -51,24 +32,17 @@ import {
   type SkillProgressiveDisclosureState
 } from "./skill-progressive-disclosure.js";
 import type { SkillHookOwner } from "./skill-hooks.js";
-import {
-  createSkillCatalog,
-  pruneUnusedRoots,
-  rootSkillsOf,
-  type RootSkills,
-  type SkillCatalog
-} from "./skill-catalog.js";
+import { createSkillCatalog, pruneUnusedRoots, type SkillCatalog } from "./skill-catalog.js";
 import { decideSkillLoad, type SkillLoadResult } from "./skill-load-decision.js";
-import { skillCatalogEntries, skillCommandHints } from "./skill-command-hints.js";
+import { SkillProjectView } from "./skill-project-view.js";
 import {
   invocationArgumentBinding,
   lightSkillWithBody,
-  prepareSkillBody,
+  renderDelimitedSkillBody,
   renderSkillBodies,
   skillBodyCacheKey
 } from "./skill-body.js";
-import { wrapSkillBody, type SkillBodySpan } from "./skill-history.js";
-import { noteSuppressedError } from "../utils/unknown-error.js";
+import type { SkillBodySpan } from "./skill-history.js";
 
 /**
  * Central skill service. An instance is one conversation's view (active and
@@ -76,10 +50,7 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
  * at one project root; the instance the host constructs is the catalog owner
  * and its first view (the process root).
  */
-export class SkillService {
-  private readonly catalog: SkillCatalog;
-  /** The project root this view looks at (resolved). */
-  private root: string;
+export class SkillService extends SkillProjectView {
   private sessionActiveSkills: Set<string> = new Set();
   /** Skills that stay active across follow-up turns until /clear or a new session. */
   private stickySessionSkills: Set<string> = new Set();
@@ -114,8 +85,7 @@ export class SkillService {
   private openedSkills: Set<string> = new Set();
 
   constructor(settings: SkillSettings, baseDir?: string, sharedCatalog?: SkillCatalog) {
-    this.catalog = sharedCatalog ?? createSkillCatalog(settings, baseDir ?? process.cwd());
-    this.root = this.catalog.baseDir;
+    super(sharedCatalog ?? createSkillCatalog(settings, baseDir ?? process.cwd()));
     this.catalog.members.add(this);
   }
 
@@ -145,24 +115,6 @@ export class SkillService {
     return view;
   }
 
-  /**
-   * Look at project `root` from now on (a chat of that project): its own
-   * skill folders are discovered, its own switches apply. A root nobody
-   * looked at yet is discovered here.
-   */
-  bindProject(root: string): this {
-    const next = path.resolve(root);
-    if (next === this.root) return this;
-    this.root = next;
-    this.discover();
-    return this;
-  }
-
-  /** The project roots the catalog knows (the process root first). */
-  knownRoots(): string[] {
-    return [...this.catalog.roots.keys()];
-  }
-
   /** Stop receiving catalog-wide updates (the conversation is gone); a root nobody looks at any more is dropped. */
   release(): void {
     this.catalog.members.delete(this);
@@ -170,59 +122,6 @@ export class SkillService {
       this.catalog,
       [...this.catalog.members].map((member) => member.root)
     );
-  }
-
-  private get rootSkills(): RootSkills {
-    return rootSkillsOf(this.catalog, this.root);
-  }
-
-  private get allMeta(): DiscoveredSkillMeta[] {
-    return this.rootSkills.allMeta;
-  }
-
-  private get settings(): SkillSettings {
-    return this.rootSkills.settings;
-  }
-
-  private get baseDir(): string {
-    return this.root;
-  }
-
-  private get surfaceMode(): SkillSurfaceMode {
-    return this.catalog.surfaceMode;
-  }
-
-  /** Discover skills (metadata only — fast, no body content or asset scanning). */
-  discover(): this {
-    // With the whole skill system off, keep allMeta intact (once discovered) so
-    // the UI can still list the skills.
-    if (this.settings.enabled || this.allMeta.length === 0) {
-      this.rootSkills.allMeta = discoverSkillsMetadata(this.baseDir, this.settings.discoveryDirs);
-    }
-    return this;
-  }
-
-  /** Add pre-loaded skills (for testing or builtin). */
-  addSkills(skills: Skill[]): this {
-    // Pre-loaded full skills are stored directly (bypass lazy loading)
-    this.allMeta.push(...skills.map(skillToMetadata));
-    return this;
-  }
-
-  /** Every skill on the current surface, metadata only — content and assets load per skill via `getById`. */
-  listMeta(): DiscoveredSkillMeta[] {
-    return this.surfaceMeta();
-  }
-
-  /** Resolve a single skill by id (full content + assets), or undefined. */
-  getById(id: string): Skill | undefined {
-    const meta = this.metaById(id);
-    return meta ? resolveSkillContent(meta) : undefined;
-  }
-
-  /** Check if any skills are loaded (including disabled). */
-  hasSkills(): boolean {
-    return this.allMeta.length > 0;
   }
 
   /**
@@ -237,75 +136,9 @@ export class SkillService {
     return this;
   }
 
-  /** Limit visible skills to chat or code surfaces. */
-  setSurfaceMode(mode: SkillSurfaceMode): this {
-    this.catalog.surfaceMode = mode;
-    return this;
-  }
-
-  /** Current chat/code surface — shared with builtin composer command filtering. */
-  getSurfaceMode(): SkillSurfaceMode {
-    return this.surfaceMode;
-  }
-
-  /**
-   * Id-unique view for the current surface: discovery keeps same-id skills on
-   * disjoint surfaces, and every id-keyed read goes through this projection.
-   */
-  private surfaceMeta(): DiscoveredSkillMeta[] {
-    return projectSkillsOntoSurface(this.allMeta, this.surfaceMode);
-  }
-
-  private metaById(id: string): DiscoveredSkillMeta | undefined {
-    return this.surfaceMeta().find((m) => m.id === id);
-  }
-
-  /** Every discovered skill's id, root, and surface — installer collision checks. */
-  listDiscoveredIdentities(): Array<{ id: string; sourceDir: string; mode: string | undefined }> {
-    return this.allMeta.map((m) => ({ id: m.id, sourceDir: m.sourceDir, mode: m.mode }));
-  }
-
-  private isDisabled(id: string): boolean {
-    return this.settings.projectDisabledSkills?.includes(id) === true;
-  }
-
-  private isMetaVisible(meta: DiscoveredSkillMeta): boolean {
-    return skillMatchesSurface(meta.mode, this.surfaceMode) && !this.isDisabled(meta.id);
-  }
-
-  private visibleMeta(): DiscoveredSkillMeta[] {
-    return this.surfaceMeta().filter((m) => this.isMetaVisible(m));
-  }
-
-  /** Resolve a `load_skill` key; ambiguity narrows to what the catalog offers. */
-  private findMeta(skillIdOrName: string): SkillKeyResolution<DiscoveredSkillMeta> {
-    return resolveSkillKey(
-      this.surfaceMeta().filter((m) => !this.isDisabled(m.id)),
-      skillIdOrName,
-      {
-        matchName: true,
-        loose: true,
-        prefer: (m) => this.isMetaVisible(m) && m.modelInvocable !== false
-      }
-    );
-  }
-
   private markSkillActive(skillId: string): void {
     this.sessionActiveSkills.add(skillId);
     this.stickySessionSkills.add(skillId);
-  }
-
-  /** Toggle the master skills enabled flag. */
-  setEnabled(enabled: boolean): this {
-    if (this.settings.enabled === enabled) return this;
-    this.settings.enabled = enabled;
-    return this;
-  }
-
-  /** Switch these skills off for this project (the ids it lists); the rest of the catalog is untouched. */
-  setDisabledSkills(ids: readonly string[]): this {
-    this.settings.projectDisabledSkills = [...ids];
-    return this;
   }
 
   /**
@@ -463,26 +296,10 @@ export class SkillService {
     const key = skillBodyCacheKey(meta, this.surfaceMode, settings.tokenBudget, this.baseDir);
     let text = this.renderedBodies.get(key);
     if (text === undefined) {
-      text = this.renderBodyText(meta, settings);
+      text = renderDelimitedSkillBody(meta, settings, this.surfaceMode, this.baseDir);
       this.renderedBodies.set(key, text);
     }
     return text ? { id: meta.id, text } : null;
-  }
-
-  /** The delimited body text; empty when the scaffold does not fit the budget or SKILL.md is unreadable. */
-  private renderBodyText(meta: DiscoveredSkillMeta, settings: SkillSettings): string {
-    try {
-      const { block, injected } = renderSkillBodies(
-        [prepareSkillBody(resolveSkillContent(meta), this.baseDir)],
-        settings,
-        this.surfaceMode,
-        this.baseDir
-      );
-      return injected.length > 0 && block ? wrapSkillBody(meta.id, block) : "";
-    } catch (error) {
-      noteSuppressedError("service.renderBody", error, "best-effort");
-      return "";
-    }
   }
 
   /** The bodies of every active skill — a submit writes the ones its history lacks. */
@@ -541,16 +358,6 @@ export class SkillService {
     return argumentBinding ? { ...result, argumentBinding } : result;
   }
 
-  /** The skills of the current surface as composer slash command descriptors. */
-  listCommandHints(): ComposerCommandHint[] {
-    return skillCommandHints(this.visibleMeta());
-  }
-
-  /** List all skills as a formatted string (metadata only — no content resolution). */
-  list(): string {
-    return formatList(this.surfaceMeta().map(metadataToSkill));
-  }
-
   /**
    * Return just the formatted skill sections text that would be appended to a
    * system prompt — without any base prompt prefix.
@@ -565,11 +372,6 @@ export class SkillService {
     const lightSkills = active.map((m) => lightSkillWithBody(m, this.baseDir));
     return renderSkillBodies(lightSkills, this.injectionSettings(), this.surfaceMode, this.baseDir)
       .block;
-  }
-
-  /** Enabled, model-invocable skills for Context Epoch `mokun/skill-catalog` (see {@link skillCatalogEntries}). */
-  listCatalogEntries(): Array<{ id: string; name: string; description: string }> {
-    return this.settings.enabled ? skillCatalogEntries(this.visibleMeta()) : [];
   }
 
   /** Clear all skill content caches. */
