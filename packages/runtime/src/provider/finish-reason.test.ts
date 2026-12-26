@@ -8,7 +8,7 @@ import {
   createOpenAiResponsesStreamState,
   mapOpenAiResponsesSseEvent,
   parseOpenAiResponsesResponse
-} from "./openai-responses-adapter.js";
+} from "./openai-responses-response.js";
 
 function finishOf(chunks: ChatCompletionChunk[]): { reason: string | undefined; detail: unknown } {
   const last = chunks.flatMap((c) => c.choices).filter((c) => c.finish_reason)[0];

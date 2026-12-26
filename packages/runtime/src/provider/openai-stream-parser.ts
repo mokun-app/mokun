@@ -20,7 +20,7 @@ import {
   createOpenAiResponsesStreamState,
   mapOpenAiResponsesSseEvent,
   type OpenAiResponsesStreamState
-} from "./openai-responses-adapter.js";
+} from "./openai-responses-response.js";
 import { ProviderNetworkError, ProviderStreamError } from "./openai-error-mapping.js";
 import { normalizeProviderUsage, reportProviderUsage } from "./provider-usage.js";
 import {

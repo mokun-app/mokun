@@ -69,13 +69,13 @@ export {
 export { onProviderAuthRejected } from "./provider/auth-rejection-report.js";
 export { hostKeyHandoff } from "./provider/host-key-handoff.js";
 export {
-  parseOpenAiResponsesResponse,
   renderOpenAiResponsesRequest,
   type OpenAiResponsesRenderedRequest,
   type OpenAiResponsesRequest,
   type OpenAiResponsesTool,
   type ResponsesInputItem
 } from "./provider/openai-responses-adapter.js";
+export { parseOpenAiResponsesResponse } from "./provider/openai-responses-response.js";
 export {
   requestContextIdentityKey,
   resolveEndpointDialect,
