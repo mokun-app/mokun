@@ -12,7 +12,7 @@ import { applyWhiteboardOps, coerceWhiteboardOps } from "../../../whiteboard/whi
 import {
   splitMindMapInput,
   type MindMapSplit
-} from "../../../whiteboard/whiteboard-mindmap-input.js";
+} from "../../../whiteboard/whiteboard-mindmap-split.js";
 import { ownedElements } from "../../../whiteboard/whiteboard-owners.js";
 import { findFrameRef } from "../../../whiteboard/whiteboard-refs.js";
 import {

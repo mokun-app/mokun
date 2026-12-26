@@ -26,7 +26,8 @@ import {
   type WhiteboardEditResult
 } from "./whiteboard-edit.js";
 import { coerceWhiteboardInput, parseJsonText } from "./whiteboard-input-coerce.js";
-import { addMindMap, splitMindMapInput } from "./whiteboard-mindmap-input.js";
+import { addMindMap } from "./whiteboard-mindmap-input.js";
+import { splitMindMapInput } from "./whiteboard-mindmap-split.js";
 import { isMindMapInput, nodeWords } from "./whiteboard-mindmap-read.js";
 import { boardOwner, type ElementOwner } from "./whiteboard-owners.js";
 import { contentText } from "./whiteboard-shorthand.js";
