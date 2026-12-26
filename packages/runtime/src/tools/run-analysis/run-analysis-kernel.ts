@@ -15,25 +15,20 @@
  * request — one code path.
  */
 
-import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import type { ChildProcessWithoutNullStreams } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { unsandboxedCodeAllowed } from "../approval/unsandboxed-code-approval.js";
-import {
-  inboxChannel,
-  sandboxPassesNoStdin,
-  stdinChannel,
-  type HostChannel
-} from "./run-analysis-host-channel.js";
+import { inboxChannel, stdinChannel, type HostChannel } from "./run-analysis-host-channel.js";
 import { ensureAnalysisKernelRoot } from "./run-analysis-python-cache.js";
-import { SANDBOX_HARNESS } from "./run-analysis-python-harness.js";
+import {
+  DEFAULT_ANALYSIS_LIMITS,
+  spawnKernelProcess,
+  type AnalysisKernelConfig,
+  type AnalysisProcessLimits
+} from "./run-analysis-kernel-spawn.js";
 
-/**
- * Where the harness file sits in the kernel's out dir: a folder, which plot and data
- * collection skip (they deliver only the files directly in the out dir).
- */
 /**
  * How long a kernel asked to exit gets before it is stopped: the harness ends at
  * once, its sandbox then removes the command's access entries.
@@ -49,43 +44,8 @@ export async function analysisKernelsExited(): Promise<void> {
   await Promise.all([...exiting]);
 }
 
-const ANALYSIS_HARNESS_FOLDER = ".analysis-harness";
-import { isInUserDataArea, resolveShellSpawnPlan } from "../../sandbox/index.js";
 import { watchProcessTreeMemory } from "../../sandbox/process-tree-memory.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
-
-export interface AnalysisProcessLimits {
-  cpuSeconds: number;
-  memoryBytes: number;
-  fileBytes: number;
-  openFiles: number;
-}
-
-/**
- * Defaults sized for a laptop doing real work: minutes of CPU per request, a
- * few GB of frames, files the size of a large export — and no further.
- */
-export const DEFAULT_ANALYSIS_LIMITS: AnalysisProcessLimits = {
-  cpuSeconds: 600,
-  memoryBytes: 4 * 1024 * 1024 * 1024,
-  fileBytes: 512 * 1024 * 1024,
-  openFiles: 512
-};
-
-export interface AnalysisKernelConfig {
-  pythonBin: string;
-  allowlist: readonly string[];
-  /** Read roots of the user-data areas (audit hook + OS profile). */
-  readRoots: readonly string[];
-  cwd?: string;
-  workspace?: string;
-  /** Staging dir for writes; a host-owned kernel makes its own. */
-  outDir?: string;
-  cacheDir?: string;
-  limits?: AnalysisProcessLimits;
-  /** Root of the OS sandbox profile (read-only; outDir + cache writable). */
-  workspaceRoot?: string;
-}
 
 export interface AnalysisKernelRequest {
   code: string;
@@ -131,12 +91,6 @@ type Waiter = {
   detachAbort: () => void;
 };
 
-/** The interpreter's prefix as a read root, when it sits in a confined user-data area (a venv under the home). */
-function interpreterReadRoot(pythonBin: string): string[] {
-  const prefix = path.dirname(path.dirname(pythonBin));
-  return isInUserDataArea(prefix) ? [prefix] : [];
-}
-
 export class AnalysisKernel {
   readonly outDir: string;
   readonly readRoots: ReadonlySet<string>;
@@ -166,64 +120,13 @@ export class AnalysisKernel {
       );
     this.readRoots = new Set(config.readRoots);
     this.cwd = config.cwd;
-    const env: NodeJS.ProcessEnv = {
-      ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
-      ...(process.env.LANG ? { LANG: process.env.LANG } : {}),
-      ...(process.env.LC_ALL ? { LC_ALL: process.env.LC_ALL } : {}),
-      ...(process.env.TMPDIR ? { TMPDIR: process.env.TMPDIR } : {}),
-      MOKUN_PY_ALLOWLIST: JSON.stringify([...config.allowlist]),
-      MOKUN_PY_OUT_DIR: this.outDir,
-      ...(config.workspace ? { MOKUN_PY_WORKSPACE: config.workspace } : {}),
-      MOKUN_PY_READ_ROOTS: JSON.stringify([...config.readRoots]),
-      MOKUN_PY_LIMITS: JSON.stringify({
-        cpuSeconds: this.limits.cpuSeconds,
-        fileBytes: this.limits.fileBytes,
-        openFiles: this.limits.openFiles
-      }),
-      // matplotlib's font cache lives in the stable host-owned cache dir so the
-      // font scan is paid once, not per kernel.
-      ...(config.cacheDir ? { MPLCONFIGDIR: config.cacheDir } : {})
-    };
-    // Read-only OS sandbox: writes below the interpreter (sqlite, C extensions)
-    // reach only OUT_DIR and the cache; user-data areas outside the read roots
-    // are unreadable even for C-level opens.
-    // The harness runs from a file: inline (`-c`) it alone exceeds the 32 767-character
-    // CreateProcess limit of a Windows command line. It is written fresh before every start,
-    // so code that ran in an earlier kernel of this dir cannot have changed it.
-    const harnessDir = path.join(this.outDir, ANALYSIS_HARNESS_FOLDER);
-    mkdirSync(harnessDir, { recursive: true });
-    const harnessFile = path.join(harnessDir, "harness.py");
-    writeFileSync(harnessFile, SANDBOX_HARNESS);
-    const inbox = sandboxPassesNoStdin() ? path.join(harnessDir, "inbox") : undefined;
-    if (inbox) env.MOKUN_PY_INBOX = inbox;
-    const plan = resolveShellSpawnPlan({
-      command: "",
-      workspaceRoot: config.workspaceRoot ?? os.tmpdir(),
-      env,
-      wrapCommand: (cmd) => cmd,
-      transport: "pipe",
-      directArgv: [config.pythonBin, "-I", "-B", harnessFile],
-      extraWritablePaths: [
-        kernelRoot ?? this.outDir,
-        ...(config.cacheDir ? [config.cacheDir] : [])
-      ],
-      readRoots: [...config.readRoots, ...interpreterReadRoot(config.pythonBin)],
-      config: { fullNetwork: false, localServers: false, filesystem: "read-only" }
+    const { child, inbox } = spawnKernelProcess(config, {
+      limits: this.limits,
+      outDir: this.outDir,
+      kernelRoot,
+      ownsOutDir: this.ownsOutDir
     });
-    const binary = plan.argv[0];
-    if (!binary) throw new Error("Analysis sandbox spawn plan missing executable.");
-    if (!plan.sandboxed && !unsandboxedCodeAllowed()) {
-      if (this.ownsOutDir) rmSync(this.outDir, { recursive: true, force: true });
-      throw new Error(
-        "No OS sandbox is active and the user has not approved running analysis code without one."
-      );
-    }
-    // Never the runtime's own cwd: under read confinement it may be unreadable
-    // (a checkout under /Users), and relative paths must not land there anyway.
-    this.child = spawn(binary, plan.argv.slice(1), {
-      env: plan.env,
-      cwd: config.cwd ?? this.outDir
-    });
+    this.child = child;
     this.stopMemoryWatch = watchProcessTreeMemory(this.child.pid, this.limits.memoryBytes, (rss) =>
       this.kill(
         `memory limit: used ${Math.round(rss / 1024 ** 2)} MB, over ${Math.round(this.limits.memoryBytes / 1024 ** 3)} GB — process the files in chunks (usecols, chunksize) or aggregate earlier`

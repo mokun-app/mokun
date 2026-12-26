@@ -23,11 +23,10 @@ import path from "node:path";
 import { ensureAnalysisCacheDir } from "./run-analysis-python-cache.js";
 import {
   AnalysisKernel,
-  type AnalysisKernelConfig,
   type AnalysisKernelHost,
-  type AnalysisKernelResult,
-  type AnalysisProcessLimits
+  type AnalysisKernelResult
 } from "./run-analysis-kernel.js";
+import type { AnalysisKernelConfig, AnalysisProcessLimits } from "./run-analysis-kernel-spawn.js";
 import type { AnalysisDataPayload } from "./run-analysis-load.js";
 import { ANALYSIS_PRELOADED_NAMES } from "./run-analysis-python-harness.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
