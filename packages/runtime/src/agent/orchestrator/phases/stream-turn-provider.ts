@@ -27,11 +27,12 @@ import type { ChatCompletionChunk } from "../../../provider/openai-compatible-ga
 import type { ProviderGateway } from "../../../models/provider-types.js";
 import type { ServingCapabilityIdentity } from "../../../models/request-context-identity.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
+import { recordLiveTurnSurface } from "../orchestrator-facade-helpers.js";
 
 export type StreamProviderHost = ProviderRecoveryHost &
   Pick<
     OrchestratorHost,
-    "promptStability" | "reasoningEffort" | "recordLiveTurnSurface" | "sessionId"
+    "history" | "promptStability" | "reasoningEffort" | "sessionId" | "toolSurface"
   > &
   SubmitInputHost<"reasoningDisableEffort" | "thinkingDemotedThisSubmit">;
 
@@ -90,13 +91,13 @@ function providerTraceFacts(
  * of prefilling a prompt family of its own.
  */
 function recordRequestSurface(
-  host: Pick<OrchestratorHost, "promptStability" | "recordLiveTurnSurface" | "sessionId">,
+  host: Pick<OrchestratorHost, "history" | "promptStability" | "sessionId" | "toolSurface">,
   tctx: TurnContext,
   serving: ServingFacts
 ): void {
   const { selectedModel, requestMessages, sessionTemplateThinking } = tctx;
   const sessionReasoningEffort = serving.reasoningEffort;
-  host.recordLiveTurnSurface({
+  recordLiveTurnSurface(host, {
     modelId: selectedModel,
     livePrefix: requestMessages,
     tools: tctx.toolSpecs,

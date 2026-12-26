@@ -36,7 +36,6 @@ function thinkingOnlyFixture(allowed: boolean, attempt = allowed ? 1 : 65) {
     emitTurnEndedToClient,
     recordRecovery,
     registry: { has: vi.fn(() => false) },
-    narratedUnregisteredTools: vi.fn(() => []),
     maybeRefreshToolsForContext: vi.fn(async () => null),
     loopGuard: { recordTurn: vi.fn(), clearTrulyEmptyStreak: vi.fn() },
     acc: { isTruncated: false, toolCalls: [], cutToolCall: () => undefined }

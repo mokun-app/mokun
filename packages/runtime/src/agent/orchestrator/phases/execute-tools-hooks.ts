@@ -16,6 +16,7 @@ import {
   observeFreeArgumentOrder
 } from "./stream-turn-gates-recovery.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
+import { recordDeliverableFidelity } from "../recovery/recovery-facade.js";
 
 export type TraceHost = Pick<OrchestratorHost, "traceRecorder"> & SubmitInputHost<"traceSubmitId">;
 
@@ -37,7 +38,7 @@ export type ExecutionHooksHost = TraceHost &
   Parameters<typeof observeFreeArgumentOrder>[0] &
   Pick<
     OrchestratorHost,
-    "eventEmitter" | "id" | "recordDeliverableFidelity" | "transitionTurn" | "turnState"
+    "eventEmitter" | "id" | "transitionTurn" | "turnState" | "unresolvedPartialDeliverables"
   >;
 
 const isInputRequestTool = (toolName: string): boolean =>
@@ -132,7 +133,8 @@ function recordAirlockOutcome(
   tables.airlockOutcomes.set(tc.id, outcome);
   tables.airlockInputs.set(tc.id, airlock.input);
   observeFreeArgumentOrder(host, tc.function.name, airlock.input.rawArguments);
-  host.recordDeliverableFidelity(
+  recordDeliverableFidelity(
+    host,
     tc.function.name,
     outcome,
     airlock.input.canonicalArguments,

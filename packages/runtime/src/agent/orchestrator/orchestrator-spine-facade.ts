@@ -35,7 +35,7 @@ export function transitionTurn(
 }
 
 export function recordProvenanceNearMiss(
-  host: SpineFacadeHost,
+  host: Pick<SpineFacadeHost, "submitCounters" | "submitInput" | "traceRecorder">,
   toolName: string,
   score: number,
   sourceProvenanceClass: import("../provenance/types.js").ProvenanceClass

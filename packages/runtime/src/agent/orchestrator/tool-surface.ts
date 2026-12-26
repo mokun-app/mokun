@@ -50,7 +50,10 @@ export type ToolSurfaceHost = RunControlHost &
  * Callers spend a finite refresh budget; a mention in a negation costs at most
  * one widened surface.
  */
-export function narratedUnregisteredTools(host: ToolSurfaceHost, text: string): string[] {
+export function narratedUnregisteredTools(
+  host: ToolSurfaceStateHost<"subAgentTools"> & Pick<OrchestratorHost, "registry">,
+  text: string
+): string[] {
   if (!text || !host.toolSurface.subAgentTools?.length) return [];
   const known = new Set(host.toolSurface.subAgentTools.map((tool) => tool.name));
   const missing = new Set<string>();

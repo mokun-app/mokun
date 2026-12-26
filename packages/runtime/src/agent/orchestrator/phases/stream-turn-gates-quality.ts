@@ -28,6 +28,7 @@ import {
 import { rewriteInboundTurnToolCalls } from "./stream-turn-inbound-rewrite.js";
 import { hasAttachmentAnalysisPass } from "../../attachment-evidence-policy.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
+import { narratedUnregisteredTools } from "../tool-surface.js";
 
 /** Submit budget for discarding discovery calls that conflict with a tabular attachment. */
 const TABULAR_REDIRECT_RETRY_LIMIT = 2;
@@ -54,10 +55,11 @@ type EmptyTurnHost = Parameters<typeof completeTurn>[0] &
     | "history"
     | "loopGuard"
     | "maybeRefreshToolsForContext"
-    | "narratedUnregisteredTools"
     | "recordRecovery"
+    | "registry"
     | "resetSubmitRecoveryBudget"
     | "responseMode"
+    | "toolSurface"
   >;
 
 type SnapshotMissHost = Parameters<typeof stopWithAnswer>[0] &
@@ -94,7 +96,7 @@ async function resolveThinkingOnlyTurn(
   // ordinary final gates instead of blocking it.
   if (
     host.responseMode === "code" &&
-    host.narratedUnregisteredTools(reasoningForTurn).length > 0 &&
+    narratedUnregisteredTools(host, reasoningForTurn).length > 0 &&
     (toolRefresh = await host.maybeRefreshToolsForContext(
       "narrated_missing_tool",
       reasoningForTurn

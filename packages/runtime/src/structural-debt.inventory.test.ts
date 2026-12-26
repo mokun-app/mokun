@@ -397,7 +397,7 @@ describe("loop turn state ownership", () => {
     OrchestratorRunState: 11,
     OrchestratorSettings: 15,
     OrchestratorCallbacks: 22,
-    OrchestratorControl: 23
+    OrchestratorControl: 15
   };
 
   it("keeps each group of the orchestrator host surface at its baseline size", () => {

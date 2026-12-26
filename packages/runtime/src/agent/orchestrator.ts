@@ -13,7 +13,6 @@ import type { AnyAgentEvent, EventSubscription } from "./events.js";
 import type { ImageAttachment } from "../image/types.js";
 import type { AttachmentEvidenceTarget } from "./attachment-evidence-policy.js";
 import type { OrchestratorStatus, AgentOrchestratorConfig } from "./orchestrator/types.js";
-import type { ToolOutcomePresentation } from "./airlock/types.js";
 import type { TurnPhase } from "./orchestrator/turn-state-machine.js";
 import type {
   RecoveryCeiling,
@@ -34,7 +33,6 @@ import {
 } from "./orchestrator/web-collection-redirect.js";
 import {
   setRunControl as setRunControlImpl,
-  nextRunControlKey as nextRunControlKeyImpl,
   type RunControlOptions,
   withRunControls as withRunControlsImpl
 } from "./orchestrator/run-controls.js";
@@ -45,15 +43,13 @@ import {
 import {
   replaceTools as replaceToolsImpl,
   setRefreshToolsForContext as setRefreshToolsForContextImpl,
-  maybeRefreshToolsForContext as maybeRefreshToolsForContextImpl,
-  narratedUnregisteredTools as narratedUnregisteredToolsImpl
+  maybeRefreshToolsForContext as maybeRefreshToolsForContextImpl
 } from "./orchestrator/tool-surface.js";
 import {
   recordRecovery as recordRecoveryImpl,
   recoveryCount as recoveryCountImpl,
   recordOutcomeAwareQaNudge as recordOutcomeAwareQaNudgeImpl,
   resetSubmitRecoveryBudget as resetSubmitRecoveryBudgetImpl,
-  recordDeliverableFidelity as recordDeliverableFidelityImpl,
   authorizeRollbackRecovery as authorizeRollbackRecoveryImpl
 } from "./orchestrator/recovery/recovery-facade.js";
 import { resolveEditRecoveryLimits } from "./orchestrator/edit-recovery-policy.js";
@@ -63,7 +59,6 @@ import {
   assertReadyForRunImpl,
   beginSpineSubmitImpl,
   beginUserMessageRunImpl,
-  buildOrchestratorTodoTailReminder,
   cancelOrchestratorRun,
   getEvidenceLedgerImpl,
   getFilesModifiedThisSessionImpl,
@@ -74,8 +69,6 @@ import {
   getForkSurfaceImpl,
   getWarmTurnSurfaceImpl,
   noteSessionFileWriteBaselineImpl,
-  recordLiveTurnSurfaceImpl,
-  recordProvenanceNearMissImpl,
   resumeFromPermissionImpl,
   suspendForPermissionImpl,
   transitionTurnImpl
@@ -175,14 +168,6 @@ export class AgentOrchestrator extends AgentOrchestratorState {
     beginSpineSubmitImpl(this);
   }
 
-  recordProvenanceNearMiss(
-    toolName: string,
-    score: number,
-    sourceProvenanceClass: import("./provenance/types.js").ProvenanceClass
-  ): void {
-    recordProvenanceNearMissImpl(this, toolName, score, sourceProvenanceClass);
-  }
-
   transitionTurn(phase: TurnPhase, reason?: string): void {
     transitionTurnImpl(this, phase, reason);
   }
@@ -215,15 +200,6 @@ export class AgentOrchestrator extends AgentOrchestratorState {
     resetSubmitRecoveryBudgetImpl(this, budgetKey);
   }
 
-  recordDeliverableFidelity(
-    toolName: string,
-    outcome: ToolOutcomePresentation,
-    canonicalArguments?: string,
-    resultContent?: string
-  ): void {
-    recordDeliverableFidelityImpl(this, toolName, outcome, canonicalArguments, resultContent);
-  }
-
   setStatus(status: OrchestratorStatus): void {
     this._status = status;
   }
@@ -244,10 +220,6 @@ export class AgentOrchestrator extends AgentOrchestratorState {
   /** Chat-stable fork prefix: system + memory + history (no tools/run-controls). */
   getForkPrefix(): Promise<ProviderMessage[]> {
     return Promise.resolve(this.history.getLastBuiltRequestMessages());
-  }
-
-  recordLiveTurnSurface(surface: WarmTurnSurface): void {
-    recordLiveTurnSurfaceImpl(this, surface);
   }
 
   getWarmTurnSurface(): WarmTurnSurface | undefined {
@@ -282,10 +254,6 @@ export class AgentOrchestrator extends AgentOrchestratorState {
     return redirectWebCollectionDetour(this, input);
   }
 
-  narratedUnregisteredTools(text: string): string[] {
-    return narratedUnregisteredToolsImpl(this, text);
-  }
-
   setRefreshToolsForContext(
     callback: (input: { query: string; reason: string }) => Promise<boolean>
   ): void {
@@ -297,15 +265,6 @@ export class AgentOrchestrator extends AgentOrchestratorState {
     extraContext = ""
   ): Promise<RecoveryEvent | null> {
     return maybeRefreshToolsForContextImpl(this, reason, extraContext);
-  }
-
-  buildTodoTailReminder(options: { suppress?: boolean } = {}): string | undefined {
-    return buildOrchestratorTodoTailReminder(
-      this.getTodos,
-      this.getActiveTodoObligationEpochId,
-      this.registry,
-      options
-    );
   }
 
   /** After every structural compaction: re-commit submit context, re-hydrate files. */
@@ -341,10 +300,6 @@ export class AgentOrchestrator extends AgentOrchestratorState {
 
   setRunControl(key: string, content: string, options?: RunControlOptions): void {
     setRunControlImpl(this, key, content, options);
-  }
-
-  nextRunControlKey(prefix: string): string {
-    return nextRunControlKeyImpl(this, prefix);
   }
 
   withRunControls(messages: ProviderMessage[]): ProviderMessage[] {

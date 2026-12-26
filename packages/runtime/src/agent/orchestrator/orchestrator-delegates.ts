@@ -8,13 +8,11 @@ export {
 } from "./orchestrator-run-entry.js";
 export { beginSubmit as beginSpineSubmitImpl } from "./reset-submit-scoped-state.js";
 export {
-  recordProvenanceNearMiss as recordProvenanceNearMissImpl,
   resumeFromPermission as resumeFromPermissionImpl,
   suspendForPermission as suspendForPermissionImpl,
   transitionTurn as transitionTurnImpl
 } from "./orchestrator-spine-facade.js";
 export {
-  buildOrchestratorTodoTailReminder,
   cancelOrchestratorRun,
   getEvidenceLedger as getEvidenceLedgerImpl,
   getFilesModifiedThisSession as getFilesModifiedThisSessionImpl,
@@ -24,6 +22,5 @@ export {
   getTurnPhase as getTurnPhaseImpl,
   getForkSurface as getForkSurfaceImpl,
   getWarmTurnSurface as getWarmTurnSurfaceImpl,
-  noteSessionFileWriteBaseline as noteSessionFileWriteBaselineImpl,
-  recordLiveTurnSurface as recordLiveTurnSurfaceImpl
+  noteSessionFileWriteBaseline as noteSessionFileWriteBaselineImpl
 } from "./orchestrator-facade-helpers.js";

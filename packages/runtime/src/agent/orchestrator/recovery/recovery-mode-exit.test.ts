@@ -9,6 +9,7 @@ import {
 import { resolveRecoveryMoveExit } from "./recovery-mode-exit.js";
 import { buildPendingBackgroundWorkRecoveryMode } from "../../policy/recovery/recovery-mode-background-wait.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
+import { ToolSurfaceState } from "../host-tool-surface-state.js";
 
 vi.mock("../sub-agent-spawn-turn.js", () => ({
   processSubAgentSpawnTurn: vi.fn(
@@ -79,7 +80,7 @@ describe("sub-agent batch resolves the background wait mode", () => {
       turnState: { current: "executing" },
       transitionTurn: vi.fn(),
       subAgentHandler: {},
-      getWarmTurnSurface: () => undefined,
+      toolSurface: new ToolSurfaceState(),
       eventEmitter: { emit: vi.fn() },
       history: {
         addMessage: (message: Record<string, unknown>) => messages.push(message),

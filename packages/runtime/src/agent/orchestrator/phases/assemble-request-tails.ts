@@ -20,6 +20,7 @@ import type { UserActClass } from "../../task-harness/task-harness-types.js";
 import type { AssembleContextBudgetInput } from "./context-budget-compaction.js";
 import type { OrchestratorHost } from "./types.js";
 import type { RunHandleHost } from "../host-run-state.js";
+import { buildOrchestratorTodoTailReminder } from "../orchestrator-facade-helpers.js";
 
 export function shouldInjectResearchModeTail(input: {
   researchOnlyTurn: boolean;
@@ -59,7 +60,7 @@ export type TailInput = Pick<
 
 export type TailHost = Pick<
   OrchestratorHost,
-  "acc" | "activeRunControls" | "buildTodoTailReminder"
+  "acc" | "activeRunControls" | "getActiveTodoObligationEpochId" | "getTodos" | "registry"
 > &
   RunHandleHost<"controlCanary"> &
   Parameters<typeof deliverControlsToHistory>[0];
@@ -96,9 +97,12 @@ function collectTailControls(host: TailHost, input: TailInput): ServedControl[] 
   const sessionContextEntry = host.activeRunControls.get("session-context");
   const sessionContextHasTodos =
     messageContentText(sessionContextEntry?.message.content).includes("todos:") ?? false;
-  const todoTailReminder = host.buildTodoTailReminder({
-    suppress: effectiveResearchOnlyTurn || sessionContextHasTodos
-  });
+  const todoTailReminder = buildOrchestratorTodoTailReminder(
+    host.getTodos,
+    host.getActiveTodoObligationEpochId,
+    host.registry,
+    { suppress: effectiveResearchOnlyTurn || sessionContextHasTodos }
+  );
   if (todoTailReminder) {
     tails.push(asTailControl(canary, "tail:todos", todoTailReminder, false));
   }

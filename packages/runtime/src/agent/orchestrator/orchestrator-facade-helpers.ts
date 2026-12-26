@@ -51,10 +51,15 @@ export function cancelOrchestratorRun(host: CancelHost): void {
 }
 
 export function recordLiveTurnSurface(
-  host: ToolSurfaceStateHost<"noteLiveTurnSurface"> & { getHistory(): ProviderMessage[] },
+  host: ToolSurfaceStateHost<"noteLiveTurnSurface"> & {
+    history: { getHistory(): ProviderMessage[] };
+  },
   surface: WarmTurnSurface
 ): void {
-  host.toolSurface.noteLiveTurnSurface({ ...surface, historyLength: host.getHistory().length });
+  host.toolSurface.noteLiveTurnSurface({
+    ...surface,
+    historyLength: host.history.getHistory().length
+  });
 }
 
 /** Surface of the most recent live request, or undefined before the first turn. */

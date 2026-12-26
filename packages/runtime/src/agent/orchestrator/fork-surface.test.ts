@@ -14,6 +14,7 @@ const surface = (livePrefix: ProviderMessage[]): WarmTurnSurface => ({
 function hostWith(history: ProviderMessage[]) {
   return {
     toolSurface: new ToolSurfaceState(),
+    history: { getHistory: () => history },
     getHistory: () => history
   };
 }

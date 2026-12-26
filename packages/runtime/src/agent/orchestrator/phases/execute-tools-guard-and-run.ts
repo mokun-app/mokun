@@ -37,6 +37,7 @@ import {
   type TraceHost,
   buildExecutionHooks
 } from "./execute-tools-hooks.js";
+import { recordProvenanceNearMiss } from "../orchestrator-spine-facade.js";
 
 export interface ToolGuardAndExecuteResult {
   /** Set when the caller must return this outcome immediately. */
@@ -178,17 +179,18 @@ function buildToolGuardSink(
 
 type PreGuardHost = Pick<
   OrchestratorHost,
-  | "getSkillWorkspacePolicy"
   | "getReadRoots"
+  | "getSkillWorkspacePolicy"
   | "getWorkingFolder"
-  | "sessionShellGrants"
   | "hasPermissionChannel"
   | "history"
   | "hookRunner"
   | "policyEngine"
-  | "recordProvenanceNearMiss"
   | "recordRecovery"
   | "registry"
+  | "sessionShellGrants"
+  | "submitCounters"
+  | "submitInput"
   | "traceRecorder"
   | "untrustedContentLedger"
   | "workspaceRoot"
@@ -229,7 +231,7 @@ function runPreGuards(
     ...(host.traceRecorder ? { traceRecorder: host.traceRecorder } : {}),
     ...(host.submitInput.traceSubmitId ? { traceSubmitId: host.submitInput.traceSubmitId } : {}),
     recordProvenanceNearMiss: ({ toolName, score, sourceProvenanceClass }) => {
-      host.recordProvenanceNearMiss(toolName, score, sourceProvenanceClass);
+      recordProvenanceNearMiss(host, toolName, score, sourceProvenanceClass);
     },
     hasPermissionChannel: host.hasPermissionChannel === true,
     shellSandboxClosed:

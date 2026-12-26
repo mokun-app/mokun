@@ -20,21 +20,22 @@ import {
   subAgentShellTaskOwner
 } from "../../../tools/definitions/handlers/shell/shell-task-owner.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
+import { getWarmTurnSurface } from "../orchestrator-facade-helpers.js";
 
 export type SpawnSubAgentsHost = Pick<
   OrchestratorHost,
   | "_filesCreatedBySubAgents"
   | "eventEmitter"
   | "getReadRoots"
-  | "hasPermissionChannel"
-  | "getWorkingFolder"
-  | "sessionShellGrants"
   | "getSkillWorkspacePolicy"
+  | "getWorkingFolder"
+  | "hasPermissionChannel"
   | "history"
-  | "getWarmTurnSurface"
   | "id"
+  | "sessionShellGrants"
   | "subAgentHandler"
   | "subAgentResultCompactor"
+  | "toolSurface"
   | "traceRecorder"
   | "transitionTurn"
   | "turnState"
@@ -108,7 +109,7 @@ function processSpawnCalls(
   spawnCalls: ProviderToolCall[]
 ): Promise<unknown> {
   const { role, loopCtx } = tctx;
-  const liveSurface = host.getWarmTurnSurface();
+  const liveSurface = getWarmTurnSurface(host);
   // Sub-agents reuse the parent's tool closures, so they run in their own
   // shell scope: their background tasks never hold the parent's answer and
   // never become the parent's settle notices, yet the parent's cancel still

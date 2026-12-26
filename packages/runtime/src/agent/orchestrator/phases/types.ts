@@ -142,7 +142,6 @@ export interface OrchestratorCallbacks {
 export interface OrchestratorControl {
   transitionTurn(phase: TurnPhase, reason?: string): void;
   beginSpineSubmit(): void;
-  buildTodoTailReminder(options?: { suppress?: boolean }): string | undefined;
   discardVisibleAssistantTurn(
     reason?: DiscardReason,
     audit?: TurnDiscardAudit,
@@ -160,15 +159,6 @@ export interface OrchestratorControl {
     loopDescription: string | undefined,
     activeRole: ModelRole
   ): Promise<string>;
-  /**
-   * Records what the request just sent looked like, so side calls (context
-   * bridge, loop-recovery analyst, web digest, research planner) can append to
-   * the warm prefix instead of opening a second prompt family on the single
-   * slot. See `agent/side-call/warm-side-call.ts`.
-   */
-  recordLiveTurnSurface(surface: import("../../side-call/warm-side-call.js").WarmTurnSurface): void;
-  /** Last recorded live surface, or undefined before the first request. */
-  getWarmTurnSurface(): import("../../side-call/warm-side-call.js").WarmTurnSurface | undefined;
   maybeRedirectWebCollectionDetour(input: {
     webIntent: import("../../task-harness/task-harness-types.js").SubmitWebIntent;
     toolCalls: ProviderToolCall[];
@@ -178,19 +168,6 @@ export interface OrchestratorControl {
     discardTurn: () => void;
   }): RecoveryEvent | null;
   maybeRefreshToolsForContext(reason: string, extraContext?: string): Promise<RecoveryEvent | null>;
-  narratedUnregisteredTools(text: string): string[];
-  nextRunControlKey(prefix: string): string;
-  recordProvenanceNearMiss(
-    toolName: string,
-    score: number,
-    sourceProvenanceClass: import("../../provenance/types.js").ProvenanceClass
-  ): void;
-  recordDeliverableFidelity(
-    toolName: string,
-    outcome: ToolOutcomePresentation,
-    canonicalArguments?: string,
-    resultContent?: string
-  ): void;
   recordOutcomeAwareQaNudge(options: {
     subject: string;
     cause: string;
@@ -218,7 +195,6 @@ export interface OrchestratorControl {
   /** The one post-compaction step — call after EVERY structural compaction (summary absent for retention). */
   afterStructuralCompaction(bridgeSummary?: string, rehydrationMaxTokens?: number): Promise<void>;
   resetSubmitRecoveryBudget(budgetKey: string): void;
-  clearPendingPermissionCallIds(): void;
   setRunControl(key: string, content: string, options?: RunControlOptions): void;
   setStatus(status: import("../types.js").OrchestratorStatus): void;
   withRunControls(messages: ProviderMessage[]): ProviderMessage[];
