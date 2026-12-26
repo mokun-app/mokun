@@ -277,12 +277,14 @@ const CHAT_AUDIENCE_SOURCE_PREFIXES = [
   "tools/definitions/handlers/artifact-", // chat artifact handler results
   "tools/artifact/artifact-html-quality.ts", // quality findings returned to the chat model by the artifact handlers
   "tools/definitions/handlers/document-tool-handlers.ts", // Office renderer results
+  "tools/definitions/handlers/document-write-result.ts", // create_document result message
   "tools/definitions/handlers/edit-document-tool-handler.ts", // edit_document results
   "tools/office-edit/", // edit_document op engine (reasons returned to the chat model)
   "tools/definitions/handlers/presentation-tool-handlers.ts", // create_presentation results
   "tools/definitions/handlers/spreadsheet-tool-handlers.ts", // create_spreadsheet results
   "tools/definitions/handlers/project-chat-tool-handlers.ts", // chat project handler results
   "tools/definitions/handlers/project-knowledge-tool-handlers.ts", // chat project knowledge results
+  "tools/definitions/handlers/chat-project-document-handlers.ts", // chat project document results
   "tools/definitions/handlers/web-monitor-handler.ts" // web_monitor results (chat-only since D5)
 ];
 
@@ -327,11 +329,11 @@ const SOURCE_AUDIENCE_ALLOWLIST = new Set([
   // workspace_search_structural's own description (chat surface) names its chat
   // sibling; code offers both only through workspace_navigate, whose own
   // description names the modes instead.
-  "tools/definitions/workspace-read-tool-schemas.ts -> search_project_knowledge",
+  "tools/definitions/workspace-symbol-tool-schemas.ts -> search_project_knowledge",
   // The In-context refusal exists only where `in-context-file` grants exist, and
   // only chat projects build them (`inContextFiles` from the chat project's
   // documents); a code workspace has none, so its model never reads the name.
-  "tools/definitions/handlers/tool-write-plane.ts -> save_project_document"
+  "tools/definitions/handlers/tool-write-context.ts -> save_project_document"
 ]);
 
 /**

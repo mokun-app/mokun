@@ -84,7 +84,7 @@ const CALL_SCRATCH = ["browser-verify/fake-camera.ts", "../speech/transcribe-whi
 const NO_CHAT_CONTENT = [
   "browser-pane/browser-pane-ad-block.ts",
   "browser-pane/browser-pane-recent-pages.ts",
-  "definitions/handlers/project-knowledge-tool-handlers.ts",
+  "definitions/handlers/chat-project-document-handlers.ts",
   "definitions/handlers/project-document-replace.ts",
   "definitions/handlers/skill-file-copy-handler.ts",
   "web/web-donsetch-ghost.ts",
