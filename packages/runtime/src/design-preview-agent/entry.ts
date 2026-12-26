@@ -3,6 +3,6 @@
  * the runtime injects the IIFE into a design page served with `?view=design`.
  */
 
-import { bootDesignPreviewAgent } from "./agent.js";
+import { bootDesignPreviewAgent } from "./agent-boot.js";
 
 bootDesignPreviewAgent(window);

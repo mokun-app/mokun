@@ -22,10 +22,10 @@ import {
   PICKED_STYLE_PROPERTIES,
   SELECTION_MAX_ELEMENTS,
   designPreviewMotionSceneAt,
-  parseDesignPreviewAgentMessage,
-  parseDesignPreviewHostMessage,
   zoomKeyOf
 } from "./protocol.js";
+import { parseDesignPreviewAgentMessage } from "./protocol-agent-message.js";
+import { parseDesignPreviewHostMessage } from "./protocol-host-message.js";
 
 const fixture = JSON.parse(
   readFileSync(new URL("../../../../contracts/design-preview-agent.json", import.meta.url), "utf8")

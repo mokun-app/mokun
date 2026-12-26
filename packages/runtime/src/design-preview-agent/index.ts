@@ -5,3 +5,5 @@
  */
 
 export * from "./protocol.js";
+export * from "./protocol-agent-message.js";
+export * from "./protocol-host-message.js";

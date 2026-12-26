@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { designPreviewSender } from "./agent.js";
+import { designPreviewSender } from "./agent-boot.js";
 
 type FakeWindow = Parameters<typeof designPreviewSender>[0];
 

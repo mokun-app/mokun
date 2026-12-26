@@ -55,3 +55,22 @@ export function messageRecord(raw: unknown): Loose | null {
   }
   return record(raw);
 }
+
+/**
+ * The longest text either side sends for an inline edit (one element's own text).
+ * @provenance contract
+ */
+export const TEXT_LIMIT = 20_000;
+
+/**
+ * Own text nodes of one line the agent reports or the host sends back.
+ * @provenance cap
+ */
+const RUNS_LIMIT = 200;
+
+/** The own text nodes of an inline-markup line, when `value` is a non-empty list of strings within the size limits. */
+export function runsOf(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.length === 0 || value.length > RUNS_LIMIT) return null;
+  const runs = value.filter((run): run is string => typeof run === "string");
+  return runs.length === value.length && runs.join("").length <= TEXT_LIMIT ? runs : null;
+}

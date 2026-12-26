@@ -11,7 +11,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { Browser, Page } from "playwright";
 import { loadPlaywrightModule } from "../tools/browser-verify/playwright.js";
 import { DESIGN_PREVIEW_AGENT_BUNDLE } from "../tools/design-preview-agent-bundle.generated.js";
-import { parseDesignPreviewAgentMessage, type DesignPreviewMotionState } from "./protocol.js";
+import { parseDesignPreviewAgentMessage } from "./protocol-agent-message.js";
+import type { DesignPreviewMotionState } from "./protocol.js";
 
 let browser: Browser | null = null;
 

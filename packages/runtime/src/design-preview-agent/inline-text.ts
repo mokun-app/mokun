@@ -1,4 +1,6 @@
 import { TEXT_RUN_INLINE_TAGS } from "../design/design-edit-properties.js";
+import { reachedEditable, EDITABLE } from "./agent-keys.js";
+import { findElementBySelector } from "./page-functions.js";
 
 /**
  * Edit mode's typing: the leaf element the host names (or a line whose child
@@ -130,6 +132,28 @@ export class InlineText {
   /** Type in `selector` as soon as the host names it. */
   typeWhenArmed(selector: string): void {
     this.wanted = selector;
+  }
+
+  /**
+   * A double-click on the selected element types into it (a click only selected it). The host may not have
+   * named the element for typing yet; then typing starts when it does.
+   */
+  typeFromDoubleClick(event: MouseEvent, selector: string | undefined): boolean {
+    if (this.armedAt(event)) return this.type({ x: event.clientX, y: event.clientY });
+    const el = selector ? findElementBySelector(selector) : null;
+    if (!selector || !el || !event.composedPath().includes(el)) return false;
+    this.typeWhenArmed(selector);
+    return true;
+  }
+
+  /** Enter on the selected element types into it; a key a text field or the page's own editor has is theirs. */
+  typeFromEnter(event: KeyboardEvent): boolean {
+    if (event.key !== "Enter" || event.isComposing) return false;
+    if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return false;
+    if (reachedEditable(event, EDITABLE) || !this.type()) return false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return true;
   }
 
   /** Whether the event happened inside the element being typed into. */

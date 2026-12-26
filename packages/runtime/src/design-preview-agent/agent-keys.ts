@@ -1,6 +1,11 @@
 /** Key reading of the design preview agent: which chords the host takes (history, mode letters) and where a key was meant for the page itself. */
 
-import type { DesignPreviewHistoryDirection, DesignPreviewMode } from "./protocol.js";
+import {
+  zoomKeyOf,
+  type DesignPreviewAgentMessage,
+  type DesignPreviewHistoryDirection,
+  type DesignPreviewMode
+} from "./protocol.js";
 
 /**
  * ⌘Z / ⇧⌘Z (Ctrl+Z / Ctrl+Shift+Z elsewhere; Ctrl+Y too on Windows) → the history step the host takes.
@@ -43,7 +48,7 @@ export function escapeBelongsToPage(event: KeyboardEvent): boolean {
 }
 
 /** The history step a key asks for, unless someone is typing: a text field or the in-place text edit keeps its own undo. */
-export function historyKeyWhenIdle(
+function historyKeyWhenIdle(
   event: KeyboardEvent,
   platform: string,
   textActive: boolean
@@ -63,4 +68,16 @@ export function pageKeyOf(
   if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return null;
   if (event.key.length !== 1 || !/^\p{L}$/u.test(event.key)) return null;
   return reachedEditable(event, EDITABLE) ? null : event.key.toLowerCase();
+}
+
+/** The zoom or history chord the host takes from the page, as its message; null for any other key. */
+export function hostChordOf(
+  event: KeyboardEvent,
+  platform: string,
+  typing: boolean
+): DesignPreviewAgentMessage | null {
+  const zoom = zoomKeyOf(event);
+  if (zoom) return { type: "zoomKey", key: zoom };
+  const direction = historyKeyWhenIdle(event, platform, typing);
+  return direction ? { type: "historyKey", direction } : null;
 }
