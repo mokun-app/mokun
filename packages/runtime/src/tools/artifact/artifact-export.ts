@@ -225,6 +225,87 @@ export async function renderArtifactPdf(
   );
 }
 
+function exportedFile(
+  body: Buffer | Uint8Array,
+  ext: string,
+  format: ArtifactExportFormat,
+  stem: string
+): ArtifactExport {
+  return {
+    ok: true,
+    body: Buffer.from(body),
+    mimeType: EXPORT_MIME[format],
+    filename: `${stem}.${ext}`
+  };
+}
+
+const NO_CHROMIUM: ArtifactExport = {
+  ok: false,
+  status: 503,
+  message: "The bundled Chromium renderer is not available"
+};
+
+/** The page's source, or the refusal when it cannot be exported. */
+function readExportSource(abs: string): string | ArtifactExport {
+  if (!/\.html?$/i.test(abs)) return { ok: false, status: 415, message: "Only HTML pages export" };
+  try {
+    if (statSync(abs).size > MAX_EXPORT_SOURCE_BYTES) {
+      return { ok: false, status: 413, message: "Page too large to export" };
+    }
+    return readFileSync(abs, "utf8");
+  } catch (error) {
+    noteSuppressedError("artifact-export.read", error, "best-effort");
+    return { ok: false, status: 404, message: "Page not found" };
+  }
+}
+
+/** One picture per PDF page. */
+async function pictureDeckExport(
+  html: string,
+  baseDir: string,
+  format: ArtifactExportFormat,
+  stem: string
+): Promise<ArtifactExport> {
+  const pdf = await renderArtifactPdf(html, { baseDir });
+  if (!pdf) return NO_CHROMIUM;
+  const { pdfToSlideDeck } = await import("./artifact-export-pptx.js");
+  const deck = await pdfToSlideDeck(pdf, stem);
+  return deck
+    ? exportedFile(deck, "pptx", format, stem)
+    : { ok: false, status: 503, message: "The slides could not be rendered" };
+}
+
+/** The editable deck of a deck stage page; a picture deck for every other page and when the capture fails. */
+async function pptxExport(
+  html: string,
+  baseDir: string,
+  stem: string,
+  video: VideoExportOptions,
+  template: DeckTemplateSource | undefined
+): Promise<ArtifactExport> {
+  if (isDeckStagePage(html)) {
+    const { exportEditableDeck } = await import("./artifact-export-pptx-editable.js");
+    const editable = await exportEditableDeck(html, {
+      title: stem,
+      baseDir,
+      ...(video.signal ? { signal: video.signal } : {}),
+      ...(template ? { template } : {})
+    });
+    if (editable) {
+      const note = exportNote(
+        editable.pictureSlides,
+        missingFontFamilies(editable.fonts),
+        editable.chartFallbacks,
+        editable.tableFallbacks,
+        editable.template
+      );
+      return { ...exportedFile(editable.body, "pptx", "pptx", stem), ...(note ? { note } : {}) };
+    }
+    if (video.signal?.aborted) return { ok: false, status: 499, message: "Export cancelled" };
+  }
+  return pictureDeckExport(html, baseDir, "pptx", stem);
+}
+
 /**
  * Export the HTML page at `abs`. `unitDir` is its artifact folder (the ZIP
  * unit); relative assets resolve from the page's own folder.
@@ -238,92 +319,50 @@ export async function exportHtmlArtifact(
   /** `pptx` only: the project's PowerPoint template the editable deck is built on. */
   template?: DeckTemplateSource
 ): Promise<ArtifactExport> {
-  if (!/\.html?$/i.test(abs)) return { ok: false, status: 415, message: "Only HTML pages export" };
-  let html: string;
-  try {
-    if (statSync(abs).size > MAX_EXPORT_SOURCE_BYTES) {
-      return { ok: false, status: 413, message: "Page too large to export" };
-    }
-    html = readFileSync(abs, "utf8");
-  } catch (error) {
-    noteSuppressedError("artifact-export.read", error, "best-effort");
-    return { ok: false, status: 404, message: "Page not found" };
-  }
+  const html = readExportSource(abs);
+  if (typeof html !== "string") return html;
   const baseDir = path.dirname(abs);
   const stem = path.basename(abs).replace(/\.html?$/i, "");
-  const done = (body: Buffer | Uint8Array, ext: string): ArtifactExport => ({
-    ok: true,
-    body: Buffer.from(body),
-    mimeType: EXPORT_MIME[format],
-    filename: `${stem}.${ext}`
-  });
-  const noChromium: ArtifactExport = {
-    ok: false,
-    status: 503,
-    message: "The bundled Chromium renderer is not available"
-  };
-  const pictureDeck = async (): Promise<ArtifactExport> => {
-    const pdf = await renderArtifactPdf(html, { baseDir });
-    if (!pdf) return noChromium;
-    const { pdfToSlideDeck } = await import("./artifact-export-pptx.js");
-    const deck = await pdfToSlideDeck(pdf, stem);
-    return deck
-      ? done(deck, "pptx")
-      : { ok: false, status: 503, message: "The slides could not be rendered" };
-  };
   if (isVideoExportFormat(format)) {
     const clip = await exportHtmlVideo(html, format, baseDir, video);
     if (!clip.ok) return clip;
-    return { ...done(clip.body, clip.extension), ...(clip.note ? { note: clip.note } : {}) };
+    return {
+      ...exportedFile(clip.body, clip.extension, format, stem),
+      ...(clip.note ? { note: clip.note } : {})
+    };
   }
   switch (format) {
     case "html":
-      return done(Buffer.from(inlineHtmlAssets(html, baseDir), "utf8"), "html");
+      return exportedFile(
+        Buffer.from(inlineHtmlAssets(html, baseDir), "utf8"),
+        "html",
+        format,
+        stem
+      );
     case "zip": {
       const entries = folderEntries(unitDir, path.basename(unitDir));
       return entries
-        ? done(zipSync(entries, { level: 6 }), "zip")
+        ? exportedFile(zipSync(entries, { level: 6 }), "zip", format, stem)
         : { ok: false, status: 413, message: "Page too large to export" };
     }
     case "pdf": {
       const pdf = await renderArtifactPdf(html, { baseDir });
-      return pdf ? done(pdf, "pdf") : noChromium;
+      return pdf ? exportedFile(pdf, "pdf", format, stem) : NO_CHROMIUM;
     }
-    case "pptx": {
-      if (isDeckStagePage(html)) {
-        const { exportEditableDeck } = await import("./artifact-export-pptx-editable.js");
-        const editable = await exportEditableDeck(html, {
-          title: stem,
-          baseDir,
-          ...(video.signal ? { signal: video.signal } : {}),
-          ...(template ? { template } : {})
-        });
-        if (editable) {
-          const note = exportNote(
-            editable.pictureSlides,
-            missingFontFamilies(editable.fonts),
-            editable.chartFallbacks,
-            editable.tableFallbacks,
-            editable.template
-          );
-          return { ...done(editable.body, "pptx"), ...(note ? { note } : {}) };
-        }
-        if (video.signal?.aborted) return { ok: false, status: 499, message: "Export cancelled" };
-      }
-      return pictureDeck();
-    }
+    case "pptx":
+      return pptxExport(html, baseDir, stem, video, template);
     case "pptx_image":
-      return pictureDeck();
+      return pictureDeckExport(html, baseDir, format, stem);
     case "wav": {
       const track = await motionSoundtrackFor(html, baseDir);
       return track
-        ? done(track.wav, "wav")
+        ? exportedFile(track.wav, "wav", format, stem)
         : { ok: false, status: 404, message: "This page declares no sound" };
     }
     case "png": {
       const { rasterizeHtml } = await import("../browser-verify/render-export.js");
       const png = await rasterizeHtml(html, { fullPage: true, scale: 2, baseDir });
-      return png ? done(png, "png") : noChromium;
+      return png ? exportedFile(png, "png", format, stem) : NO_CHROMIUM;
     }
   }
 }
