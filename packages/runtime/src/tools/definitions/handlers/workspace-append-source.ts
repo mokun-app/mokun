@@ -9,7 +9,7 @@
 import { stat } from "node:fs/promises";
 
 import { readGuardedText } from "../../workspace-read/text-source.js";
-import { strictJsonStructure } from "../../../agent/dialect/tool-arg-text-keys.js";
+import { readAppendSlots } from "../../workspace-write/append-args.js";
 import { fillSlots } from "../../workspace-write/slot-fill.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { resolveGrantedReadPath, type SandboxRootSource } from "../../sandbox-roots.js";
@@ -25,28 +25,10 @@ export type AppendSource =
   | { kind: "copy"; from: string; slots: Record<string, string> }
   | { kind: "refused"; error: string };
 
-/** The `slots` argument as text by slot id: an object or its strict-JSON string; empty means none. */
-function readSlots(value: unknown): Record<string, string> | string {
-  if (value === undefined || value === null || (typeof value === "string" && !value.trim())) {
-    return {};
-  }
-  const record = typeof value === "string" ? strictJsonStructure(value) : value;
-  if (typeof record !== "object" || record === null || Array.isArray(record)) {
-    return 'workspace_append slots must be an object of slot id to text, e.g. {"t1": "Title"}.';
-  }
-  const slots: Record<string, string> = {};
-  for (const [slot, entry] of Object.entries(record)) {
-    if (typeof entry === "string") slots[slot] = entry;
-    else if (typeof entry === "number" || typeof entry === "boolean") slots[slot] = String(entry);
-    else return `workspace_append slots: "${slot}" must be text.`;
-  }
-  return slots;
-}
-
 /** Which text a `workspace_append` call adds: its `content`, or the `from` file's text with its `slots` filled. */
 export function chooseAppendSource(args: Record<string, unknown>, content: string): AppendSource {
   const from = typeof args.from === "string" ? args.from.trim() : "";
-  const slots = readSlots(args.slots);
+  const slots = readAppendSlots(args.slots);
   if (typeof slots === "string") return { kind: "refused", error: slots };
   if (!from) {
     if (Object.keys(slots).length > 0) {

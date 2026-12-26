@@ -34,7 +34,6 @@ import {
   readSymbolSection
 } from "./workspace-read-views.js";
 
-export { coerceSymbolReplacements } from "./symbol-write-tool-handlers.js";
 export { isExtractableDocumentPath } from "./workspace-document-read.js";
 export { mapReadPath } from "./workspace-read-paths.js";
 

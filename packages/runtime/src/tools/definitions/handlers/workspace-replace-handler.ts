@@ -1,63 +1,15 @@
 /** `workspace_replace`: a patch, a batch of exact edits, or one old/new pair. */
 
 import { getWriteTools } from "../../workspace/workspace-tools.js";
-import { isNullSpelling } from "../../../agent/airlock/grammar-key-order.js";
-import { coerceJsonArray } from "../../../utils/tool-arg-utils.js";
+import {
+  parseReplaceEdits,
+  readReplaceForm,
+  replacePairOf,
+  type ReplaceEdit
+} from "../../workspace-write/replace-args.js";
 import type { EditFileResult } from "../../workspace-write/write-results.js";
 import { formatTargetKeys, toolTargetKeys } from "../../tool-arg-targets.js";
-import { patchNamesAFile } from "../../workspace-write/patch-parse.js";
 import { type WorkspaceWriteToolDeps, targetFor } from "./workspace-write-target.js";
-
-/** The canonical replace pair; the airlock has already named aliases and typed the text. */
-function replacePairOf(
-  args: Record<string, unknown>
-): { oldText: string; newText: string } | undefined {
-  const { old_string: oldText, new_string: newText } = args;
-  if (typeof oldText !== "string" || !oldText || typeof newText !== "string") return undefined;
-  return { oldText, newText };
-}
-
-type ReplaceEdit = { path?: string; oldText: string; newText: string; replaceAll?: boolean };
-
-/** An entry naming no text on either side is a forced-open slot, not an edit. */
-function isStubEntry(entry: unknown): boolean {
-  if (entry === null || entry === undefined) return true;
-  if (typeof entry !== "object") return entry === "";
-  const { old_string: oldText, new_string: newText } = entry as Record<string, unknown>;
-  return !oldText && !newText;
-}
-
-/**
- * Normalize `workspace_replace.edits`. Accepts an array, a JSON-stringified
- * array, or a single edit object (models omit the wrapping `[]`). An entry that
- * names text but no usable pair is listed in `invalid`, never dropped: the
- * batch is one transaction. Key aliases go through the shared edit-arg plane.
- */
-function parseReplaceEdits(value: unknown): { edits: ReplaceEdit[]; invalid: number[] } {
-  let entries = coerceJsonArray(value);
-  if (entries.length === 0 && value && typeof value === "object" && !Array.isArray(value)) {
-    entries = [value];
-  }
-  const edits: ReplaceEdit[] = [];
-  const invalid: number[] = [];
-  entries.forEach((entry, index) => {
-    const row = (entry && typeof entry === "object" ? entry : {}) as Record<string, unknown>;
-    const pair = replacePairOf(row);
-    if (!pair) {
-      if (!isStubEntry(entry)) invalid.push(index);
-      return;
-    }
-    const replaceAll =
-      row.replace_all === true || row.replaceAll === true || row.replace_all === "true";
-    const editPath = typeof row.path === "string" && row.path.trim() ? row.path.trim() : undefined;
-    edits.push({
-      ...pair,
-      ...(editPath ? { path: editPath } : {}),
-      ...(replaceAll ? { replaceAll: true } : {})
-    });
-  });
-  return { edits, invalid };
-}
 
 /** Refuse a batch holding an entry that cannot be applied. */
 function unusableEntriesError(invalid: number[], applicable: number): string {
@@ -119,11 +71,6 @@ function singleReplaceResponse(result: EditFileResult): Record<string, unknown> 
 function classicEditKeys(): string[] {
   const targets = (toolTargetKeys("workspace_replace") ?? []).filter((key) => key !== "patch");
   return [...targets, "old_string", "new_string"];
-}
-
-/** The call's patch text; a slot spelled "None" is no patch, so the call is judged by the fields it does carry. */
-function patchOf(args: Record<string, unknown>): string {
-  return typeof args.patch === "string" && !isNullSpelling(args.patch) ? args.patch.trim() : "";
 }
 
 /** `workspace_replace` with a `patch`: one atomic transaction over its own paths. */
@@ -240,16 +187,7 @@ export async function replaceInFiles(
   writeTools: ReturnType<typeof getWriteTools>
 ): Promise<string> {
   const rawPath = typeof args.path === "string" ? args.path.trim() : "";
-  const classicKeys = [
-    ...(rawPath ? ["path"] : []),
-    ...(parseReplaceEdits(args.edits).edits.length > 0 ? ["edits"] : []),
-    ...(replacePairOf(args) !== undefined ? ["old_string", "new_string"] : []),
-    ...(args.replace_all === true ? ["replace_all"] : [])
-  ];
-  // Beside classic fields, a patch that names no file is a stub (a grammar can force the
-  // slot open), so the call is judged by the fields it does carry.
-  const rawPatch = patchOf(args);
-  const patch = classicKeys.length > 0 && !patchNamesAFile(rawPatch) ? "" : rawPatch;
+  const { patch, classicKeys } = readReplaceForm(args);
   if (patch && classicKeys.length > 0) {
     return JSON.stringify({
       success: false,

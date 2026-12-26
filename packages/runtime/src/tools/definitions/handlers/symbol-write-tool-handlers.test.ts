@@ -4,7 +4,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
-import { coerceSymbolReplacements, handleSymbolWriteTool } from "./symbol-write-tool-handlers.js";
+import { coerceSymbolReplacements } from "../../workspace-write/symbol-replacement-args.js";
+import { handleSymbolWriteTool } from "./symbol-write-tool-handlers.js";
 
 describe("coerceSymbolReplacements", () => {
   it("returns readable entries and names the position of every unreadable one", () => {

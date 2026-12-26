@@ -4,6 +4,7 @@
  * target keys, and the evidence both leave behind.
  */
 
+import { isNullSpelling } from "../../utils/tool-arg-utils.js";
 import { parseJsonLenient } from "../dialect/json-repair.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { trimEnds } from "../../utils/char-trim.js";
@@ -177,14 +178,6 @@ export function foreclosedTargetNotes(
   const later = declared.slice(firstTarget + 1).find((key) => key in args);
   if (!later || targets.includes(later)) return [];
   return [`${FORECLOSED_KEY_NOTE}/${targets.join("|")}<${later}`];
-}
-
-/** A slot filled with a language's spelling of "no value" (`"None"`, `"null"`) is as empty as `""`. */
-const NULL_SPELLINGS: ReadonlySet<string> = new Set(["None", "null", "nil", "undefined"]);
-
-/** A string that only spells "no value" — a grammar slot the model filled with nothing. */
-export function isNullSpelling(value: unknown): boolean {
-  return typeof value === "string" && NULL_SPELLINGS.has(value.trim());
 }
 
 function carriesValue(args: Record<string, unknown>, key: string): boolean {

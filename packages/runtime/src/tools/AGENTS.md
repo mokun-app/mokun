@@ -30,7 +30,7 @@ Subordinate to the root `AGENTS.md`. Read before adding or changing an agent too
 
 ## Writes and model-facing text
 
-Tool file writes go through `resolveArtifactPath` / sandbox validation, the chat `deliverableScope` and `checkpointManager.recordBeforeWrite` — skipping one breaks `/rewind` and lets models write outside `artifacts/`. Tool descriptions name only tools offered in that mode.
+Tool file writes go through `resolveArtifactPath` / sandbox validation, the chat `deliverableScope` and `checkpointManager.recordBeforeWrite` — skipping one breaks `/rewind` and lets models write outside `artifacts/`. The provenance check of both agent loops and of the permission dialog reads the text a write call puts into each file through `agent/provenance/direct-write-readers.ts`, using the handler's own argument parsers: a new writer or argument shape gets its reader there (`direct-write-readers.inventory.test.ts`). Tool descriptions name only tools offered in that mode.
 
 ## Tool-argument tolerance & spec-driven output
 

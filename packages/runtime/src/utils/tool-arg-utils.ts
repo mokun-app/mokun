@@ -136,3 +136,11 @@ export function coerceFileContentArg(value: unknown): {
   }
   return { content: undefined };
 }
+
+/** A slot filled with a language's spelling of "no value" (`"None"`, `"null"`) is as empty as `""`. */
+const NULL_SPELLINGS: ReadonlySet<string> = new Set(["None", "null", "nil", "undefined"]);
+
+/** A string that only spells "no value" — a grammar slot the model filled with nothing. */
+export function isNullSpelling(value: unknown): boolean {
+  return typeof value === "string" && NULL_SPELLINGS.has(value.trim());
+}
