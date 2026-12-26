@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { fromGeminiResponse, GeminiStreamParser } from "./gemini-stream-parser.js";
 import { geminiHttpError, geminiStreamError } from "./gemini-transport.js";
-import { isTransientProviderError, resolveGatewayRetryDelayMs } from "./hosted-transport-policy.js";
+import { isTransientProviderError } from "./hosted-transport-policy.js";
+import { resolveGatewayRetryDelayMs } from "./gateway-retry.js";
 import { normalizeProviderUsage } from "./provider-usage.js";
 import type { ChatCompletionChunk } from "./openai-provider-types.js";
 

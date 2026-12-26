@@ -6,15 +6,15 @@ import {
 } from "../models/serving-model-registry.js";
 import { LOCAL_ENGINE_PROVIDER_ID } from "../local-engine/local-engine-settings.js";
 import { isLoopbackProviderUrl } from "../models/provider-url-utils.js";
+import { isProviderHealthFailure } from "./hosted-transport-policy.js";
 import {
   applyGatewayConfigPatch,
   gatewayRetryDefaults,
   gatewayRetryOptions,
-  isProviderHealthFailure,
   requestWithGatewayRetry,
   streamWithGatewayRetry,
   type GatewayRetryOptions
-} from "./hosted-transport-policy.js";
+} from "./gateway-retry.js";
 import { getLearnedOmittedWireFields, observeContinuationReplay } from "./wire-support-evidence.js";
 import { buildNonStreamingToolFallbackChunks } from "./openai-stream-parser.js";
 import { parseOpenAiResponsesResponse } from "./openai-responses-adapter.js";

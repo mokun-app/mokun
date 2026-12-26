@@ -25,7 +25,7 @@ import {
   requestWithGatewayRetry,
   streamWithGatewayRetry,
   type GatewayRetryOptions
-} from "./hosted-transport-policy.js";
+} from "./gateway-retry.js";
 import { gatewayServingIdentity } from "./openai-gateway-wire.js";
 import { preparingRequest } from "./openai-error-mapping.js";
 import {

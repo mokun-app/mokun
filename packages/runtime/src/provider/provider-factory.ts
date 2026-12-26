@@ -21,10 +21,8 @@ import {
   parseAzureDeploymentRefs
 } from "./azure-openai-config.js";
 import { setDeclaredModelRefs } from "../models/model-identity.js";
-import {
-  DEFAULT_GATEWAY_MAX_RETRIES,
-  resolveHostedTransportPolicy
-} from "./hosted-transport-policy.js";
+import { resolveHostedTransportPolicy } from "./hosted-transport-policy.js";
+import { DEFAULT_GATEWAY_MAX_RETRIES } from "./gateway-retry.js";
 import { normalizeProviderBaseUrl } from "../models/provider-url-utils.js";
 import { type ProviderGateway, type ProviderType } from "../models/provider-types.js";
 import { PROVIDER_REGISTRY, isLocalProvider } from "../models/provider-registry.js";

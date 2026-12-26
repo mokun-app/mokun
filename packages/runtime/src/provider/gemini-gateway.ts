@@ -33,7 +33,7 @@ import {
   requestWithGatewayRetry,
   streamWithGatewayRetry,
   type GatewayRetryOptions
-} from "./hosted-transport-policy.js";
+} from "./gateway-retry.js";
 import { gatewayServingIdentity } from "./openai-gateway-wire.js";
 import { toGeminiContents, toGeminiTools, type GeminiRequest } from "./gemini-content-wire.js";
 import { fromGeminiResponse, GeminiStreamParser } from "./gemini-stream-parser.js";
