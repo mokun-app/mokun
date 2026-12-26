@@ -6,7 +6,10 @@ import { hashLinesStateful } from "../workspace/anchor-state-manager.js";
 import { extractFileSkeleton } from "../symbols/file-skeleton.js";
 import { extractRelevantFilePaths, commitCompactionRehydration } from "./compaction-rehydration.js";
 import { prepareControlInjection } from "../utils/control-injection.js";
-import { createToolRequestSnapshot, isToolInSnapshot } from "../agent/turn/tool-snapshot.js";
+import {
+  createToolRequestSnapshot,
+  isToolInSnapshot
+} from "../agent/turn/tool-call/tool-snapshot.js";
 import { ToolRegistry } from "../agent/tool-registry.js";
 import { ReadStateTracker } from "../workspace/guards.js";
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";

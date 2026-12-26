@@ -1,4 +1,4 @@
-import type { RecoveryKind, RecoveryScope, RecoveryEvent } from "../../turn/recovery-event.js";
+import type { RecoveryKind, RecoveryScope, RecoveryEvent } from "../../turn/run/recovery-event.js";
 
 /**
  * A second budget charged with the same attempt that NOTHING refunds — for a

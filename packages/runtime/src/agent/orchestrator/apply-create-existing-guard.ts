@@ -1,9 +1,9 @@
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
-import { buildCreateOnExistingRecoveryMode } from "../turn/create-on-existing-policy.js";
+import { buildCreateOnExistingRecoveryMode } from "../turn/write/create-on-existing-policy.js";
 import type { HarnessPolicyEngine } from "../policy/policy-engine.js";
 import { type PolicyGuardSink, applyPolicyGuard } from "../policy/pre-guard-policy.js";
 import type { ToolGuardSink } from "./tool-call/tool-call-pre-guards-types.js";
-import { createOverExistingRefusal } from "../turn/create-on-existing-guard.js";
+import { createOverExistingRefusal } from "../turn/write/create-on-existing-guard.js";
 
 export async function applyCreateExistingGuard(input: {
   workspaceRoot: string;

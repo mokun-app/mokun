@@ -10,8 +10,8 @@ import {
   capabilityIdentityFromDescriptor,
   getServingModelDescriptor
 } from "../../models/serving-model-registry.js";
-import { toolTransportEnforcesDeclaredOrder } from "../turn/tool-transport-order.js";
-import { buildStructuredToolModeInstruction } from "../turn/structured-tool-mode.js";
+import { toolTransportEnforcesDeclaredOrder } from "../turn/tool-call/tool-transport-order.js";
+import { buildStructuredToolModeInstruction } from "../turn/tool-call/structured-tool-mode.js";
 import type {
   SubAgentConfig,
   SubAgentRunResult,
@@ -20,7 +20,7 @@ import type {
   ToolDescriptor
 } from "./types.js";
 import { countTokens } from "../../utils/tokenizer.js";
-import { resolveDefaultCompactionThreshold } from "../turn/prompt-compaction-policy.js";
+import { resolveDefaultCompactionThreshold } from "../turn/history/prompt-compaction-policy.js";
 
 import { getStaticSubAgentPrompt, getDynamicSubAgentContext } from "./prompts.js";
 import { generateSubAgentName } from "../presentation/name-generator.js";

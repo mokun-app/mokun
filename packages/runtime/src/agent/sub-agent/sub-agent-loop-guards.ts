@@ -18,16 +18,16 @@ import type {
 import { isWorkAffectingTool } from "../../tools/tool-effects.js";
 import type { ServingClass } from "../task-harness/task-harness-types.js";
 import { buildRecoveryModeMessageForServing } from "../policy/recovery/recovery-mode.js";
-import { isWriteCompletionCall } from "../turn/write-completion-policy.js";
-import { buildCutToolCallRecovery } from "../turn/cut-tool-call-recovery.js";
-import { extractWritePathLenient } from "../turn/truncated-write-gate.js";
-import type { ProviderUsageReport } from "../turn/usage-ledger.js";
+import { isWriteCompletionCall } from "../turn/write/write-completion-policy.js";
+import { buildCutToolCallRecovery } from "../turn/tool-call/cut-tool-call-recovery.js";
+import { extractWritePathLenient } from "../turn/write/truncated-write-gate.js";
+import type { ProviderUsageReport } from "../turn/provider-limits/usage-ledger.js";
 import type { StreamAccumulator } from "../dialect/stream-accumulator.js";
 import {
   renderRecoveryModeMessageWithEvidence,
   resolveSteeringForServingClass
 } from "../policy/steering-render.js";
-import { buildRejectedModelOutputRecoveryMode } from "../turn/rejected-output-recovery-mode.js";
+import { buildRejectedModelOutputRecoveryMode } from "../turn/run/rejected-output-recovery-mode.js";
 import {
   buildExploreRecoveryMode,
   buildFailureRecoveryMode,

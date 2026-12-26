@@ -15,7 +15,7 @@ import {
   type ModelRuntimeProfile
 } from "../../../models/model-runtime-profile.js";
 import type { ModelRole } from "../../../models/types.js";
-import { lastUserMessageText } from "../../turn/tool-call-parsing.js";
+import { lastUserMessageText } from "../../turn/tool-call/tool-call-parsing.js";
 import {
   assembleRequestToolSurface,
   type AssembleToolSurfaceResult

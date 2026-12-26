@@ -193,7 +193,7 @@ export {
   type ServingAdvisory,
   type ServingSnapshot
 } from "./diagnostics/serving-advisor.js";
-export { getLearnedProviderContextLimit } from "./agent/turn/prompt-compaction-policy.js";
+export { getLearnedProviderContextLimit } from "./agent/turn/history/prompt-compaction-policy.js";
 export { ContextWindowCache } from "./models/context-window-cache.js";
 export {
   DEFAULT_MAX_CONTEXT_TOKENS,

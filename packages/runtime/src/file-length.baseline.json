@@ -107,7 +107,7 @@
   "packages/runtime/src/agent/session/session-project-move.ts": 443,
   "packages/runtime/src/agent/store/agent-store-message-reducers.ts": 548,
   "packages/runtime/src/agent/store/agent-store.ts": 577,
-  "packages/runtime/src/agent/sub-agent/sub-agent-executor-turns.ts": 504,
+  "packages/runtime/src/agent/sub-agent/sub-agent-executor-turns.ts": 443,
   "packages/runtime/src/agent/sub-agent/sub-agent-tool-call-runner.ts": 486,
   "packages/runtime/src/agent/sub-agent/sub-agent-worktree.ts": 522,
   "packages/runtime/src/agent/workplan/tool.ts": 555,

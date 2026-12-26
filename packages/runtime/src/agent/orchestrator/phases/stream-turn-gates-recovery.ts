@@ -1,6 +1,6 @@
 import { isSubstantialAssistantAnswer } from "../empty-turn-policy.js";
 import { buildRepetitionRetryRecoveryMode } from "../../policy/recovery/recovery-mode-builders.js";
-import { buildStreamWritePathRecoveryMode } from "../../turn/stream-write-path-policy.js";
+import { buildStreamWritePathRecoveryMode } from "../../turn/write/stream-write-path-policy.js";
 import { openAiChatToolsRequireReasoningNone } from "../../../provider/openai-chat-wire.js";
 import { modelWireFamilyId } from "../../../models/model-identity.js";
 import {
@@ -16,7 +16,7 @@ import {
 import { STREAM_REPETITION_ABSOLUTE_LIMIT } from "../orchestrator-facade-helpers.js";
 import { completeTurn } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
-import { discardReason } from "../../turn/discard-reason.js";
+import { discardReason } from "../../turn/run/discard-reason.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
 import type { DialectHost } from "../host-dialect-state.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
@@ -33,7 +33,7 @@ import { resolveInbandDialect } from "./stream-turn-malformed-json.js";
 import {
   sendsStrictTools,
   toolTransportEnforcesDeclaredOrder
-} from "../../turn/tool-transport-order.js";
+} from "../../turn/tool-call/tool-transport-order.js";
 
 // @provenance cap
 type RepetitionCutHost = Pick<

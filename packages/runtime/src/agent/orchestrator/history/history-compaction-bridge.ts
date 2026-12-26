@@ -23,7 +23,7 @@ import type { HistoryCompactionHost } from "./history-compaction-window.js";
 import type {
   CompactionBridgeTurn,
   HistoryCompactionOptions
-} from "../../turn/history-manager-types.js";
+} from "../../turn/history/history-manager-types.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 
 /** @provenance cap */

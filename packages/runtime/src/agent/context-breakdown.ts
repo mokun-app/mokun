@@ -21,8 +21,8 @@ import {
   IMAGE_BLOCK_TOKEN_ESTIMATE,
   estimateMessageTokens,
   splitContentForEstimation
-} from "./turn/provider-payload-policy.js";
-import { CONTEXT_BRIDGE_HEADER } from "./turn/history-manager-types.js";
+} from "./turn/provider-limits/provider-payload-policy.js";
+import { CONTEXT_BRIDGE_HEADER } from "./turn/history/history-manager-types.js";
 import { isControlInjectionWrapped } from "../utils/control-injection.js";
 import type {
   ContextPartKind,

@@ -1,7 +1,7 @@
 import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 import { formatOccupancyTailNotice } from "../greenfield-task-detection.js";
 import type { WorkspaceOccupancy } from "../task-harness/task-harness-types.js";
-import { countPendingTodos, type TodoTailHost } from "../turn/todo-tail-reminder.js";
+import { countPendingTodos, type TodoTailHost } from "../turn/history/todo-tail-reminder.js";
 import { HARNESS_SCRATCH_PREFIX } from "../../workspace/harness-owned-paths.js";
 import { openSessionScratch, sessionScratchRel } from "../../sessions/session-scratch.js";
 import {

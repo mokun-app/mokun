@@ -1,0 +1,70 @@
+import type {
+  ProviderMessage,
+  ProviderToolCall
+} from "../../provider/openai-compatible-gateway.js";
+import { executeToolCallsWithScheduler } from "../turn/tool-call/tool-executor.js";
+import {
+  executeSubAgentToolCall,
+  type SubAgentAirlockProfile
+} from "./sub-agent-tool-call-runner.js";
+import { buildWriteLedgerMessage, collectSuccessfulWrites } from "./sub-agent-write-tracking.js";
+import type { SubAgentEventHandler } from "./types.js";
+import type { SubAgentSession } from "./sub-agent-executor.js";
+
+/** Runs one turn's tool calls through the shared scheduler and the sub-agent call runner. */
+export function executeToolBatch(
+  session: SubAgentSession,
+  airlockProfile: SubAgentAirlockProfile,
+  toolCalls: ProviderToolCall[],
+  onEvent?: SubAgentEventHandler
+): Promise<ProviderMessage[]> {
+  const { config, state, executableTools } = session;
+  const fullRewriteClaimsThisTurn = new Map<string, string>();
+  return executeToolCallsWithScheduler(
+    toolCalls,
+    (toolCall) =>
+      executeSubAgentToolCall(toolCall, {
+        config,
+        state,
+        executableTools,
+        filesModifiedInSubAgent: session.filesModified,
+        appendFingerprintsInSubAgent: session.appendFingerprints,
+        fullRewriteClaimsThisTurn,
+        airlockProfile,
+        ...(onEvent ? { onEvent } : {}),
+        ...(config.recordGuardBlock ? { recordGuardBlock: config.recordGuardBlock } : {})
+      }),
+    undefined,
+    { isMcpToolReadOnly: (toolName) => executableTools.get(toolName)?.readOnly === true }
+  );
+}
+
+/** Reports what actually ran so the parent can book verification evidence under this sub-agent's id, then appends the write ledger. */
+export function bookToolResults(
+  session: SubAgentSession,
+  toolCalls: ProviderToolCall[],
+  toolResults: ProviderMessage[],
+  writtenThisRun: Set<string>
+): void {
+  const { config, state } = session;
+  if (config.onToolResults) {
+    config.onToolResults(
+      toolCalls.map((tc, index) => ({
+        name: tc.function.name,
+        content: typeof toolResults[index]?.content === "string" ? toolResults[index].content : ""
+      })),
+      state.id
+    );
+  }
+
+  const successfulWrites = collectSuccessfulWrites(
+    toolCalls,
+    toolResults,
+    session.filesModified,
+    session.appendFingerprints
+  );
+  for (const write of successfulWrites) writtenThisRun.add(write.path);
+  if (successfulWrites.length > 0) {
+    session.messages.push(buildWriteLedgerMessage(successfulWrites));
+  }
+}

@@ -17,7 +17,7 @@ import type { ProjectHookRunner } from "../hooks/project-hooks.js";
 import type { ReplayTraceRecorder } from "../trace/trace-recorder.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import type { SessionShellGrants } from "../../permissions/session-shell-grants.js";
-import type { PreRunTreeSource } from "../turn/pre-run-tree-source.js";
+import type { PreRunTreeSource } from "../turn/write/pre-run-tree-source.js";
 
 /** Status values for an orchestrator. */
 export type OrchestratorStatus = "idle" | "thinking" | "running" | "error" | "closed";

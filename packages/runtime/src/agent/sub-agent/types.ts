@@ -121,7 +121,7 @@ export interface SubAgentConfig {
    * The parent's capability-call admission: `call_mcp_tool` runs as its inner
    * MCP tool, before the hook and every guard (`capability-call-admission.ts`).
    */
-  resolveCapabilityCall?: import("../turn/capability-call-types.js").ResolveCapabilityCall;
+  resolveCapabilityCall?: import("../turn/tool-call/capability-call-types.js").ResolveCapabilityCall;
   /** The parent's PreToolUse hook stage (runs before the sub-agent's guards). */
   preToolUseHook?: (
     toolCall: import("../../provider/openai-compatible-gateway.js").ProviderToolCall
@@ -208,7 +208,7 @@ export interface SubAgentTraceRow {
   background?: boolean;
   turn?: number;
   toolNames?: string[];
-  usage?: import("../turn/usage-ledger.js").ProviderUsageReport;
+  usage?: import("../turn/provider-limits/usage-ledger.js").ProviderUsageReport;
   outcome?: "completed" | "partial" | "failed";
 }
 
@@ -224,7 +224,10 @@ export interface SubAgentRunObserver {
     agentId: string
   ) => void;
   /** Host-reported usage of one sub-agent turn — usage ledger and submit meter. */
-  onUsage?: (usage: import("../turn/usage-ledger.js").ProviderUsageReport, agentId: string) => void;
+  onUsage?: (
+    usage: import("../turn/provider-limits/usage-ledger.js").ProviderUsageReport,
+    agentId: string
+  ) => void;
   /** Trace rows: run start, every model turn, run finish. */
   trace?: (row: SubAgentTraceRow) => void;
   /** A per-call guard blocked inside the run — traced as a guard-layer row. */

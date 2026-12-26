@@ -14,11 +14,11 @@ import {
   judgeFixedRequestFit,
   neededWindowTokens,
   resolveEffectivePromptBudget
-} from "../../turn/provider-payload-policy.js";
+} from "../../turn/provider-limits/provider-payload-policy.js";
 import {
   resetLearnedProviderContextLimit,
   getLearnedProviderContextLimit
-} from "../../turn/prompt-compaction-policy.js";
+} from "../../turn/history/prompt-compaction-policy.js";
 import type { AssembleContextBudgetInput } from "./context-budget-compaction.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
 

@@ -19,12 +19,12 @@
 
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { ToolRegistry, toRegisteredTool } from "../tool-registry.js";
-import type { ToolRequestSnapshot } from "../turn/tool-snapshot.js";
+import type { ToolRequestSnapshot } from "../turn/tool-call/tool-snapshot.js";
 import type {
   AdmittedTool,
   CapabilityCallAdmission,
   ResolveCapabilityCall
-} from "../turn/capability-call-types.js";
+} from "../turn/tool-call/capability-call-types.js";
 
 /**
  * Rewrite every admissible wrapper call in a batch; others pass through

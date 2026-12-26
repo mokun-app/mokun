@@ -53,7 +53,7 @@ import {
 } from "./recovery/recovery-facade.js";
 import { resolveEditRecoveryLimits } from "./edit-recovery-policy.js";
 import { runPostCompactionStep } from "./compaction-facts.js";
-import { verifyBaselineRunner } from "../turn/done-check-baseline.js";
+import { verifyBaselineRunner } from "../turn/run/done-check-baseline.js";
 import {
   assertReadyForRunImpl,
   beginSpineSubmitImpl,
@@ -76,9 +76,9 @@ import { runUserInitiatedCompaction } from "./user-compaction.js";
 
 export type { OrchestratorStatus, AgentOrchestratorConfig };
 export type { RunControlEntry };
-export { resolveEffectivePromptBudget } from "../turn/provider-payload-policy.js";
-export { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-risk-map.js";
-export { tryParseStructuredToolEnvelope } from "../turn/structured-tool-mode.js";
+export { resolveEffectivePromptBudget } from "../turn/provider-limits/provider-payload-policy.js";
+export { DEFAULT_TOOL_RISK_MAP } from "../turn/tool-call/tool-risk-map.js";
+export { tryParseStructuredToolEnvelope } from "../turn/tool-call/structured-tool-mode.js";
 
 type DiscardAudit = Parameters<typeof discardVisibleAssistantTurnImpl>[2];
 type OutcomeAwareQaNudgeOptions = Parameters<typeof recordOutcomeAwareQaNudgeImpl>[1];

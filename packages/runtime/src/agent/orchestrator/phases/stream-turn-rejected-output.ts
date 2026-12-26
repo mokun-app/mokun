@@ -21,12 +21,12 @@
  */
 
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
-import { discardReason } from "../../turn/discard-reason.js";
+import { discardReason } from "../../turn/run/discard-reason.js";
 import { normalizeWireArguments } from "../../airlock/wire-normalizer.js";
 import {
   buildRejectedModelOutputRecoveryMode,
   calledToolNames
-} from "../../turn/rejected-output-recovery-mode.js";
+} from "../../turn/run/rejected-output-recovery-mode.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { rollbackTurnForRecovery } from "../turn-budget-rollback.js";
 import { adoptTextToolTransportOnArgumentOrderEvidence } from "./stream-turn-gates-recovery.js";

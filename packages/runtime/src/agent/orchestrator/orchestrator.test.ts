@@ -25,7 +25,7 @@ import type { ModelRuntimeProfile } from "../../models/model-runtime-profile.js"
 import {
   recordProviderContextLimit,
   resetLearnedProviderContextLimit
-} from "../turn/prompt-compaction-policy.js";
+} from "../turn/history/prompt-compaction-policy.js";
 import { makeTempDir, makeTempDirSync } from "@mokun/core/test-support";
 import { ACT_CLASS_EXAMPLES, SNIFF_VIEW_EXAMPLES } from "../../embeddings/task-harness-semantic.js";
 

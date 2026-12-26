@@ -10,7 +10,7 @@ import type { TurnEnding } from "../../contracts/agent-state.js";
 import type { StreamRepetitionCut } from "./stream-handler.js";
 import { truncate, truncateStart } from "../../utils/text-utils.js";
 import type { SubmitInputHost } from "./host-submit-input-state.js";
-import { type DiscardReason } from "../turn/discard-reason.js";
+import { type DiscardReason } from "../turn/run/discard-reason.js";
 
 /** Trace-only: the repeating text is model output, so it never rides the client event. */
 export interface TurnDiscardAudit extends TurnDiscardEventAudit {

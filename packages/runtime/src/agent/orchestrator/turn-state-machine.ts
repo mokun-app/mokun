@@ -1,4 +1,4 @@
-import type { TurnPhase } from "../turn/turn-phase.js";
+import type { TurnPhase } from "../turn/run/turn-phase.js";
 
 const TERMINAL = new Set<TurnPhase>(["completed", "cancelled", "failed", "blocked"]);
 /**

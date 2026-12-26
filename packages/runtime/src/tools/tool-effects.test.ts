@@ -20,7 +20,10 @@ import {
   type ToolEffectSpec
 } from "./tool-effects.js";
 import { BUILTIN_TOOLS } from "./agent-tools.js";
-import { DEFAULT_TOOL_RISK_MAP, resolveToolCallRisk } from "../agent/turn/tool-risk-map.js";
+import {
+  DEFAULT_TOOL_RISK_MAP,
+  resolveToolCallRisk
+} from "../agent/turn/tool-call/tool-risk-map.js";
 import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
 
 /** The executor snapshots these from their arguments before the write. */

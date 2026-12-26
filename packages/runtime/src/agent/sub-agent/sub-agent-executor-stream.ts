@@ -9,10 +9,13 @@ import { dedupeToolCallsBySignature, StreamAccumulator } from "../dialect/stream
 import {
   resolveStructuredToolEnvelope,
   STRUCTURED_TOOL_ENVELOPE_RESPONSE_FORMAT
-} from "../turn/structured-tool-mode.js";
-import { calledToolNames } from "../turn/rejected-output-recovery-mode.js";
-import { collectToolCallIds, ensureUniqueToolCallIds } from "../turn/tool-call-ids.js";
-import { mergeProviderUsageReports, type ProviderUsageReport } from "../turn/usage-ledger.js";
+} from "../turn/tool-call/structured-tool-mode.js";
+import { calledToolNames } from "../turn/run/rejected-output-recovery-mode.js";
+import { collectToolCallIds, ensureUniqueToolCallIds } from "../turn/tool-call/tool-call-ids.js";
+import {
+  mergeProviderUsageReports,
+  type ProviderUsageReport
+} from "../turn/provider-limits/usage-ledger.js";
 import { buildRejectedModelOutputNudge } from "./sub-agent-loop-guards.js";
 import type { SubAgentRunSetup } from "./sub-agent-executor-turns.js";
 import type { SubAgentConfig, SubAgentEventHandler } from "./types.js";

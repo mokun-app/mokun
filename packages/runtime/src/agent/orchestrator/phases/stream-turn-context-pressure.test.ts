@@ -11,11 +11,11 @@ import { countTokens } from "../../../utils/tokenizer.js";
 import {
   getLearnedProviderContextLimit,
   resetLearnedProviderContextLimit
-} from "../../turn/prompt-compaction-policy.js";
+} from "../../turn/history/prompt-compaction-policy.js";
 import {
   getLearnedProviderOutputCap,
   resetLearnedProviderOutputCap
-} from "../../turn/provider-output-cap.js";
+} from "../../turn/provider-limits/provider-output-cap.js";
 import { RunOutputState } from "../loop-turn/loop-turn-output-state.js";
 import { retryAfterContextPressure } from "./stream-turn-context-pressure.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";

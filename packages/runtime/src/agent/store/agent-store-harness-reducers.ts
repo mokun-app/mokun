@@ -11,7 +11,7 @@ import {
   applyRecoveryToObservability,
   applyToolOutcomeToObservability
 } from "../harness-observability.js";
-import type { RecoveryEvent } from "../turn/recovery-event.js";
+import type { RecoveryEvent } from "../turn/run/recovery-event.js";
 import type { GuardDecision } from "../policy/types.js";
 import type { ToolOutcomePresentation } from "../airlock/types.js";
 

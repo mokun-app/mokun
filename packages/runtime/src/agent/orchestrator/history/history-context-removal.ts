@@ -2,7 +2,10 @@
  * Context-removal notification for HistoryManager.
  * Split out of `history-manager.ts`.
  */
-import type { CompactionProvenance, ContextRemovalKind } from "../../turn/history-manager-types.js";
+import type {
+  CompactionProvenance,
+  ContextRemovalKind
+} from "../../turn/history/history-manager-types.js";
 
 export interface ContextRemovalNotifierState {
   lastCompactionProvenance: CompactionProvenance | null;

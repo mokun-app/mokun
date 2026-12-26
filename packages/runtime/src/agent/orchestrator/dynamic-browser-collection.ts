@@ -10,8 +10,8 @@ import {
   runCrawl4AiDeepCollect,
   type WebCollectRecord
 } from "../../tools/definitions/handlers/web-tool-handlers.js";
-import { executeToolCalls, settleUnlessAborted } from "../turn/tool-executor.js";
-import type { ToolRequestSnapshot } from "../turn/tool-snapshot.js";
+import { executeToolCalls, settleUnlessAborted } from "../turn/tool-call/tool-executor.js";
+import type { ToolRequestSnapshot } from "../turn/tool-call/tool-snapshot.js";
 import {
   coerceDynamicBrowserRecords,
   parseJsonObjectFromToolText,

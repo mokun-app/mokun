@@ -17,7 +17,7 @@ import {
   imagesAreRecoverable,
   planImageElision
 } from "./history-payload-shrink.js";
-import type { ContextRemovalKind } from "../../turn/history-manager-types.js";
+import type { ContextRemovalKind } from "../../turn/history/history-manager-types.js";
 import type { ServedUserContentState } from "./history-served-user-content.js";
 
 /**

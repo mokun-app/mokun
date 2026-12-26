@@ -12,7 +12,7 @@ import {
   mergeUniqueSubjects,
   nextStagnantBudgetTurns
 } from "../intervention-fingerprint-budget.js";
-import { readTargetPaths } from "../../turn/tool-call-parsing.js";
+import { readTargetPaths } from "../../turn/tool-call/tool-call-parsing.js";
 import {
   isEffectiveHighRungDiscoveryCall,
   isHighRungDiscoveryToolName

@@ -10,9 +10,11 @@ import { truncate } from "../../utils/text-utils.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { countTokens } from "../../utils/tokenizer.js";
 import type { StreamAccumulator } from "../dialect/stream-accumulator.js";
-import { executeToolCallsWithScheduler } from "../turn/tool-executor.js";
-import { resolveTruncatedWriteGate, writePathExistsOnDisk } from "../turn/truncated-write-gate.js";
-import type { ProviderUsageReport } from "../turn/usage-ledger.js";
+import {
+  resolveTruncatedWriteGate,
+  writePathExistsOnDisk
+} from "../turn/write/truncated-write-gate.js";
+import type { ProviderUsageReport } from "../turn/provider-limits/usage-ledger.js";
 import type { ServingClass } from "../task-harness/task-harness-types.js";
 import { resolveReasoningOnlyRetryLimits } from "../policy/harness-strictness.js";
 import { formatParentMessage, pruneSubAgentMessages } from "./sub-agent-executor-helpers.js";
@@ -29,15 +31,9 @@ import {
   dropCutToolCall,
   isSubAgentActingCall
 } from "./sub-agent-loop-guards.js";
-import {
-  executeSubAgentToolCall,
-  type SubAgentAirlockProfile
-} from "./sub-agent-tool-call-runner.js";
-import {
-  allToolResultsFailed,
-  buildWriteLedgerMessage,
-  collectSuccessfulWrites
-} from "./sub-agent-write-tracking.js";
+import { bookToolResults, executeToolBatch } from "./sub-agent-executor-tool-batch.js";
+import type { SubAgentAirlockProfile } from "./sub-agent-tool-call-runner.js";
+import { allToolResultsFailed } from "./sub-agent-write-tracking.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import type { SubAgentEventHandler } from "./types.js";
 import type { SubAgentSession } from "./sub-agent-executor.js";
@@ -387,63 +383,6 @@ function settleToolCallFreeTurn(
   progress.finalMessage = content.trim();
   progress.completedNaturally = true;
   return "break";
-}
-
-function executeToolBatch(
-  session: SubAgentSession,
-  airlockProfile: SubAgentAirlockProfile,
-  toolCalls: ProviderToolCall[],
-  onEvent?: SubAgentEventHandler
-): Promise<ProviderMessage[]> {
-  const { config, state, executableTools } = session;
-  const fullRewriteClaimsThisTurn = new Map<string, string>();
-  return executeToolCallsWithScheduler(
-    toolCalls,
-    (toolCall) =>
-      executeSubAgentToolCall(toolCall, {
-        config,
-        state,
-        executableTools,
-        filesModifiedInSubAgent: session.filesModified,
-        appendFingerprintsInSubAgent: session.appendFingerprints,
-        fullRewriteClaimsThisTurn,
-        airlockProfile,
-        ...(onEvent ? { onEvent } : {}),
-        ...(config.recordGuardBlock ? { recordGuardBlock: config.recordGuardBlock } : {})
-      }),
-    undefined,
-    { isMcpToolReadOnly: (toolName) => executableTools.get(toolName)?.readOnly === true }
-  );
-}
-
-/** Reports what actually ran so the parent can book verification evidence under this sub-agent's id, then appends the write ledger. */
-function bookToolResults(
-  session: SubAgentSession,
-  toolCalls: ProviderToolCall[],
-  toolResults: ProviderMessage[],
-  writtenThisRun: Set<string>
-): void {
-  const { config, state } = session;
-  if (config.onToolResults) {
-    config.onToolResults(
-      toolCalls.map((tc, index) => ({
-        name: tc.function.name,
-        content: typeof toolResults[index]?.content === "string" ? toolResults[index].content : ""
-      })),
-      state.id
-    );
-  }
-
-  const successfulWrites = collectSuccessfulWrites(
-    toolCalls,
-    toolResults,
-    session.filesModified,
-    session.appendFingerprints
-  );
-  for (const write of successfulWrites) writtenThisRun.add(write.path);
-  if (successfulWrites.length > 0) {
-    session.messages.push(buildWriteLedgerMessage(successfulWrites));
-  }
 }
 
 /**

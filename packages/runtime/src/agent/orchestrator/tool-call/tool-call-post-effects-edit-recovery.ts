@@ -26,8 +26,8 @@ import {
   parseToolPath,
   parseWriteToolPaths,
   readTargetPaths
-} from "../../turn/tool-call-parsing.js";
-import { isToolError } from "../../turn/tool-result-report.js";
+} from "../../turn/tool-call/tool-call-parsing.js";
+import { isToolError } from "../../turn/tool-call/tool-result-report.js";
 import {
   isAnchorRecoveryGuardFailure,
   type PostEffectContext,

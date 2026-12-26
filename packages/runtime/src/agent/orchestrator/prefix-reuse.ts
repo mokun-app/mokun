@@ -16,7 +16,7 @@ import type {
 } from "../../provider/openai-compatible-gateway.js";
 import { serializeToolSpecs } from "../../tools/wire-tool-specs.js";
 import { wireSnapshot } from "./prefix-stability-log.js";
-import type { PrefixTurnClass } from "../turn/turn-phase.js";
+import type { PrefixTurnClass } from "../turn/run/turn-phase.js";
 
 export interface RequestView {
   messages: ProviderMessage[];

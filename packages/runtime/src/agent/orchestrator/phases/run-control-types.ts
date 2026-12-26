@@ -1,7 +1,7 @@
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import type { RunGoal } from "../../policy/run-goal-policy.js";
 import type { ProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
-import type { RunControlState, AdvisoryRunControl } from "../../turn/run-control-state.js";
+import type { RunControlState, AdvisoryRunControl } from "../../turn/run/run-control-state.js";
 
 /** Facts a control may consult to decide it is resolved. Deliberately narrow —
  *  widen only with a named reason. */
