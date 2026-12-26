@@ -1,9 +1,9 @@
 import {
-  hasFreshVerificationSatisfied,
   outcomeFromVerificationResult,
   preexistingFailureResult,
   recordVerificationEvidence
 } from "../../evidence/verification-evidence.js";
+import { hasFreshVerificationSatisfied } from "../../evidence/verification-freshness.js";
 import { QA_CODE_FILE_RE } from "../../qa-gate.js";
 import { runWithUserCommandAbort } from "../../../sandbox/run-user-command.js";
 import {

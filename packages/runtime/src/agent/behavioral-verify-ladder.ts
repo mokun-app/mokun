@@ -15,7 +15,7 @@ import {
   hasFreshVerificationPass,
   hasFreshVerificationSkip,
   isBrowserVerifyInfrastructureWaived
-} from "./evidence/verification-evidence.js";
+} from "./evidence/verification-freshness.js";
 
 /**
  * Interactive-page done ladder:

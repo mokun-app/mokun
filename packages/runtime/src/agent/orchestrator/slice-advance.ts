@@ -1,9 +1,7 @@
 import type { EvidenceLedger } from "../evidence/evidence-ledger.js";
 import type { RequirementStore } from "../evidence/requirement-store.js";
-import {
-  hasFreshUnrunTestsOnly,
-  outcomeFromVerificationResult
-} from "../evidence/verification-evidence.js";
+import { outcomeFromVerificationResult } from "../evidence/verification-evidence.js";
+import { hasFreshUnrunTestsOnly } from "../evidence/verification-freshness.js";
 import { evaluatePlanCompletion, planCompleteAdvisory } from "../plan-completion.js";
 import {
   evaluateSliceAcceptanceFromEvidence,

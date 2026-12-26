@@ -4,15 +4,17 @@ import path from "node:path";
 import { makeTempDir } from "@mokun/core/test-support";
 import { EvidenceLedger } from "./evidence-ledger.js";
 import {
-  hasFreshVerificationPass,
-  hasFreshVerificationSatisfied,
-  hasFreshVerificationSkip,
   outcomeFromVerificationResult,
   preexistingFailureResult,
   recordVerificationEvidence,
-  isBrowserVerifyInfrastructureWaived,
   modelCheckCall
 } from "./verification-evidence.js";
+import {
+  hasFreshVerificationPass,
+  hasFreshVerificationSatisfied,
+  hasFreshVerificationSkip,
+  isBrowserVerifyInfrastructureWaived
+} from "./verification-freshness.js";
 
 describe("verification evidence — browser infra skip", () => {
   it("maps infrastructure browser failures to skip", () => {

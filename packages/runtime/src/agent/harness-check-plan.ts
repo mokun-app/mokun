@@ -26,7 +26,7 @@ export interface HarnessCheckIntentContext {
   explicitDeclaration?: boolean;
 }
 import { detectWorkspaceManifest } from "../tools/runnable-preflight.js";
-import { hasFreshVerificationSatisfied } from "./evidence/verification-evidence.js";
+import { hasFreshVerificationSatisfied } from "./evidence/verification-freshness.js";
 import type { EvidenceLedger } from "./evidence/evidence-ledger.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";

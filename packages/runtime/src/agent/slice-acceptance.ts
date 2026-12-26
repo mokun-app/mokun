@@ -1,8 +1,6 @@
 import { pathMatchesScopePatterns, type WorkSlice } from "./workplan/slice-orchestrator.js";
-import {
-  hasFreshVerificationPass,
-  requirementForVerification
-} from "./evidence/verification-evidence.js";
+import { requirementForVerification } from "./evidence/verification-evidence.js";
+import { hasFreshVerificationPass } from "./evidence/verification-freshness.js";
 import type { EvidenceLedger } from "./evidence/evidence-ledger.js";
 import type { RequirementStore } from "./evidence/requirement-store.js";
 import type { AdvisoryRunControl } from "./turn/run/run-control-state.js";
