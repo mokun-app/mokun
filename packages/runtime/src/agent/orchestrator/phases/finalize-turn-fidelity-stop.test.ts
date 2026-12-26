@@ -42,7 +42,7 @@ function makeHost(emitted: string[]): CommitAnswerHost {
     subAgentHandler: { pendingBackground: () => [] },
     registry: { has: () => false, all: () => [] },
     resetSubmitRecoveryBudget: vi.fn(),
-    hasSteerMessages: () => false,
+    owner: { hasSteerMessages: () => false },
     activeRunControls: new Map(),
     unresolvedPartialDeliverables: new Map([
       [

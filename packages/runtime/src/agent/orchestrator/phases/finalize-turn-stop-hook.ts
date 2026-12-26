@@ -19,6 +19,7 @@ import { completeAbortedTurn } from "./abort-summary.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 
 /** Per-submit attempts before the hook's refusal ends the run. @provenance cap */
 export const STOP_HOOK_RETRY_LIMIT = 3;
@@ -62,13 +63,9 @@ export type StopHookHost = RunControlHost &
   Parameters<typeof completeAbortedTurn>[0] &
   Pick<
     OrchestratorHost,
-    | "emitTurnEndedToClient"
-    | "id"
-    | "recordRecovery"
-    | "runStopHook"
-    | "transitionTurn"
-    | "turnState"
-  >;
+    "emitTurnEndedToClient" | "id" | "recordRecovery" | "transitionTurn" | "turnState"
+  > &
+  OwnerCallbacksHost<"runStopHook">;
 
 export async function runStopHookGate(options: {
   host: StopHookHost;
@@ -79,10 +76,10 @@ export async function runStopHookGate(options: {
   const { host, tctx, assistantText } = options;
   // The hook runs the user's shell command: a cancelled run never starts it.
   if (tctx.abortSignal.aborted) return completeAbortedTurn(host, tctx, assistantText);
-  if (!host.runStopHook) return null;
+  if (!host.owner.runStopHook) return null;
   let verdict: StopHookVerdict;
   try {
-    const runHook = host.runStopHook;
+    const runHook = host.owner.runStopHook;
     verdict = await settleUnlessAborted(
       tctx.abortSignal,
       () => trackStopHook(tctx.abortSignal, runHook(assistantText)),

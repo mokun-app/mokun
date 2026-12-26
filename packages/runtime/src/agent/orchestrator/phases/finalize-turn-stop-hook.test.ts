@@ -16,7 +16,7 @@ function fixture(aborted: boolean) {
     turnState,
     transitionTurn: (to: string, reason?: string) => turnState.transition(to as never, reason),
     emitTurnEndedToClient: vi.fn(),
-    runStopHook
+    owner: { runStopHook }
   } as unknown as Parameters<typeof runStopHookGate>[0]["host"];
   const abort = new AbortController();
   if (aborted) abort.abort();
@@ -62,9 +62,11 @@ describe("Stop hook still running when the user stops", () => {
     const stop = new AbortController();
     Object.assign(tctx, { abortSignal: stop.signal });
     Object.assign(host, {
-      runStopHook: () => {
-        setImmediate(() => stop.abort());
-        return new Promise<never>(() => undefined);
+      owner: {
+        runStopHook: () => {
+          setImmediate(() => stop.abort());
+          return new Promise<never>(() => undefined);
+        }
       }
     });
 
@@ -87,11 +89,13 @@ describe("Stop hook still running after its run was stopped", () => {
     let endHook = (): void => {};
     Object.assign(tctx, { abortSignal: stop.signal });
     Object.assign(host, {
-      runStopHook: () =>
-        new Promise<{ blocked: boolean }>((resolve) => {
-          endHook = () => resolve({ blocked: false });
-          setImmediate(() => stop.abort());
-        })
+      owner: {
+        runStopHook: () =>
+          new Promise<{ blocked: boolean }>((resolve) => {
+            endHook = () => resolve({ blocked: false });
+            setImmediate(() => stop.abort());
+          })
+      }
     });
     await runStopHookGate({
       host,

@@ -38,6 +38,7 @@ import {
   buildExecutionHooks
 } from "./execute-tools-hooks.js";
 import { recordProvenanceNearMiss } from "../orchestrator-spine-facade.js";
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 
 export interface ToolGuardAndExecuteResult {
   /** Set when the caller must return this outcome immediately. */
@@ -180,7 +181,6 @@ function buildToolGuardSink(
 type PreGuardHost = Pick<
   OrchestratorHost,
   | "getReadRoots"
-  | "getSkillWorkspacePolicy"
   | "getWorkingFolder"
   | "hasPermissionChannel"
   | "history"
@@ -195,6 +195,7 @@ type PreGuardHost = Pick<
   | "untrustedContentLedger"
   | "workspaceRoot"
 > &
+  OwnerCallbacksHost<"getSkillWorkspacePolicy"> &
   SubmitInputHost<"traceSubmitId">;
 
 /** The guard/airlock layer over the batch: the calls that survive, and whether the guards asked to retry. */
@@ -222,8 +223,8 @@ function runPreGuards(
     preferredEditFormat: modelProfile.preferredEditFormat,
     workspaceRoot: host.workspaceRoot,
     registryToolNames: host.registry.all().map((tool) => tool.name),
-    ...(host.getSkillWorkspacePolicy?.()
-      ? { skillWorkspacePolicy: host.getSkillWorkspacePolicy() }
+    ...(host.owner.getSkillWorkspacePolicy?.()
+      ? { skillWorkspacePolicy: host.owner.getSkillWorkspacePolicy() }
       : {}),
     policyEngine: host.policyEngine,
     history: host.history,

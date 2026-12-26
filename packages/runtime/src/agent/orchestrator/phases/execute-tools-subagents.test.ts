@@ -40,6 +40,7 @@ describe("runSpawnSubAgentsPhase", () => {
       transitionTurn: vi.fn(),
       subAgentHandler: {},
       toolSurface,
+      owner: {},
       hasPermissionChannel: false,
       eventEmitter: { emit: vi.fn() },
       history: { addMessage: vi.fn(), getHistory: () => [] },

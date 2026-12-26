@@ -21,13 +21,13 @@ import {
 } from "../../../tools/definitions/handlers/shell/shell-task-owner.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import { getWarmTurnSurface } from "../orchestrator-facade-helpers.js";
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 
 export type SpawnSubAgentsHost = Pick<
   OrchestratorHost,
   | "_filesCreatedBySubAgents"
   | "eventEmitter"
   | "getReadRoots"
-  | "getSkillWorkspacePolicy"
   | "getWorkingFolder"
   | "hasPermissionChannel"
   | "history"
@@ -42,6 +42,7 @@ export type SpawnSubAgentsHost = Pick<
   | "untrustedContentLedger"
   | "workspaceRoot"
 > &
+  OwnerCallbacksHost<"getSkillWorkspacePolicy"> &
   SubmitInputHost<"traceSubmitId">;
 
 type SubAgentRunObserver = NonNullable<SpawnSubAgentsHost["subAgentHandler"]["runObserver"]>;
@@ -142,8 +143,8 @@ function processSpawnCalls(
           hasPermissionChannel: host.hasPermissionChannel,
           ...(liveSurface ? { thinking: sessionThinkingOf(liveSurface) } : {}),
           ...(host.getReadRoots ? { readRoots: host.getReadRoots() } : {}),
-          ...(host.getSkillWorkspacePolicy
-            ? { skillWorkspacePolicy: host.getSkillWorkspacePolicy() }
+          ...(host.owner.getSkillWorkspacePolicy
+            ? { skillWorkspacePolicy: host.owner.getSkillWorkspacePolicy() }
             : {}),
           provenance: {
             trustedMessages: host.history.getHistory(),

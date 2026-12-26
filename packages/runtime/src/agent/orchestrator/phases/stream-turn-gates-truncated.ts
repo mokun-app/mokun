@@ -53,6 +53,7 @@ import {
   type StreamTurnGateMutableState
 } from "./stream-turn-gates-shared.js";
 import type { RunControlHost } from "../run-controls.js";
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 
 /** Truncated-write retries per submit across every path (the per-path key is fresh per path). @provenance derived */
 export const TRUNCATED_WRITE_ABSOLUTE_LIMIT = MAX_TRUNCATED_WRITE_RETRIES * 3;
@@ -147,12 +148,12 @@ export type TruncatedWritesHost = StreamStopHost &
     OrchestratorHost,
     | "acc"
     | "discardVisibleAssistantTurn"
-    | "getSkillWorkspacePolicy"
     | "loopGuard"
     | "recordRecovery"
     | "registry"
     | "workspaceRoot"
-  >;
+  > &
+  OwnerCallbacksHost<"getSkillWorkspacePolicy">;
 
 function decideTruncatedWrite(
   host: TruncatedWritesHost,
@@ -181,7 +182,9 @@ function decideTruncatedWrite(
     hasDataAnalysisPath: hasDataSourceOnDisk && !usesArtifactTool,
     ...(usesArtifactTool
       ? {
-          artifactRecovery: buildOrchestratorArtifactRecoveryOptions(host.getSkillWorkspacePolicy)
+          artifactRecovery: buildOrchestratorArtifactRecoveryOptions(
+            host.owner.getSkillWorkspacePolicy
+          )
         }
       : {})
   });

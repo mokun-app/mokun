@@ -13,7 +13,7 @@ function host(talk: boolean) {
     activeRunControls,
     setRunControl,
     registry: { all: () => [] },
-    getTalkMode: () => talk
+    owner: { getTalkMode: () => talk }
   } as unknown as Parameters<typeof refreshTurnRunControls>[0];
 }
 

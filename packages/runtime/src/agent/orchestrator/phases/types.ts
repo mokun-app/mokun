@@ -38,6 +38,7 @@ import type { RunControlOptions } from "../run-controls.js";
 import type { CompletedTurn, RetryTurn } from "./complete-turn.js";
 import type { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
 import type { DialectLatchState } from "../host-dialect-state.js";
+import type { OwnerCallbacks } from "../host-owner-callbacks.js";
 import type { RunHandleState } from "../host-run-state.js";
 import type { ToolSurfaceState } from "../host-tool-surface-state.js";
 import type { SubmitCounterState } from "../host-submit-counters-state.js";
@@ -111,7 +112,8 @@ export interface OrchestratorSettings {
 
 /** What the orchestrator asks its owner while a run is in flight. */
 export interface OrchestratorCallbacks {
-  readonly onTaskHarnessContext: AgentOrchestratorConfig["onTaskHarnessContext"];
+  /** The callbacks handed over at construction (`host-owner-callbacks.ts`). */
+  readonly owner: OwnerCallbacks;
   readonly forkSkillCall: import("../types.js").AgentOrchestratorConfig["forkSkillCall"];
   readonly resolveCapabilityCall: import("../types.js").AgentOrchestratorConfig["resolveCapabilityCall"];
   readonly getTodos:
@@ -123,15 +125,6 @@ export interface OrchestratorCallbacks {
   readonly prepareServingModel: PrepareServingModel | undefined;
   readonly getWorkingFolder: (() => string | null) | undefined;
   readonly getReadRoots: (() => string[]) | undefined;
-  readonly getSkillWorkspacePolicy: AgentOrchestratorConfig["getSkillWorkspacePolicy"] | undefined;
-  readonly getModelReliabilityTierOverride:
-    AgentOrchestratorConfig["getModelReliabilityTierOverride"] | undefined;
-  readonly getLiveProviderContext: AgentOrchestratorConfig["getLiveProviderContext"] | undefined;
-  readonly takeSteerMessages: AgentOrchestratorConfig["takeSteerMessages"] | undefined;
-  readonly hasSteerMessages: AgentOrchestratorConfig["hasSteerMessages"] | undefined;
-  readonly runStopHook: AgentOrchestratorConfig["runStopHook"] | undefined;
-  readonly getApprovalMode: AgentOrchestratorConfig["getApprovalMode"] | undefined;
-  readonly getTalkMode: AgentOrchestratorConfig["getTalkMode"] | undefined;
   readonly resolveAttachments: AgentOrchestratorConfig["resolveAttachments"];
   readonly searchProjectKnowledge: AgentOrchestratorConfig["searchProjectKnowledge"];
   readonly embedTexts: AgentOrchestratorConfig["embedTexts"];

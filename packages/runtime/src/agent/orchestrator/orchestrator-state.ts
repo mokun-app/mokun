@@ -29,6 +29,7 @@ import type { HistoryManager } from "./history/history-manager.js";
 import type { SubAgentHandler } from "./sub-agent-handler.js";
 import { SubAgentResultCompactor } from "./sub-agent-results.js";
 import { DialectLatchState } from "./host-dialect-state.js";
+import { ownerCallbacksOf, type OwnerCallbacks } from "./host-owner-callbacks.js";
 import { RunHandleState } from "./host-run-state.js";
 import { SubmitCounterState } from "./host-submit-counters-state.js";
 import { SubmitInputState } from "./host-submit-input-state.js";
@@ -71,7 +72,7 @@ export abstract class AgentOrchestratorState {
   subAgentHandler!: SubAgentHandler;
   readonly subAgentResultCompactor = new SubAgentResultCompactor();
   readonly hookRunner: AgentOrchestratorConfig["hookRunner"];
-  readonly onTaskHarnessContext: AgentOrchestratorConfig["onTaskHarnessContext"];
+  readonly owner: OwnerCallbacks;
 
   readonly toolSurface = new ToolSurfaceState();
   readonly promptStability = new PromptStabilityMonitor();
@@ -98,15 +99,6 @@ export abstract class AgentOrchestratorState {
   readonly restateSessionContext: AgentOrchestratorConfig["restateSessionContext"];
   readonly sessionShellGrants: AgentOrchestratorConfig["sessionShellGrants"];
   readonly getReadRoots: (() => string[]) | undefined;
-  readonly getSkillWorkspacePolicy: AgentOrchestratorConfig["getSkillWorkspacePolicy"] | undefined;
-  readonly getModelReliabilityTierOverride:
-    AgentOrchestratorConfig["getModelReliabilityTierOverride"] | undefined;
-  readonly getLiveProviderContext: AgentOrchestratorConfig["getLiveProviderContext"] | undefined;
-  readonly takeSteerMessages: AgentOrchestratorConfig["takeSteerMessages"] | undefined;
-  readonly hasSteerMessages: AgentOrchestratorConfig["hasSteerMessages"] | undefined;
-  readonly runStopHook: AgentOrchestratorConfig["runStopHook"] | undefined;
-  readonly getApprovalMode: AgentOrchestratorConfig["getApprovalMode"] | undefined;
-  readonly getTalkMode: AgentOrchestratorConfig["getTalkMode"] | undefined;
   resolveAttachments: AgentOrchestratorConfig["resolveAttachments"];
   readonly traceRecorder: AgentOrchestratorConfig["traceRecorder"];
   /** A permission controller is wired, so `ask` verdicts can reach a human. */
@@ -145,15 +137,7 @@ export abstract class AgentOrchestratorState {
     this.hasPermissionChannel = Boolean(config.permissionPolicy && config.permissionController);
     this.finalQaGateMode = "off";
     this.enableThinking = true;
-    this.onTaskHarnessContext = config.onTaskHarnessContext;
-    this.getSkillWorkspacePolicy = config.getSkillWorkspacePolicy;
-    this.getModelReliabilityTierOverride = config.getModelReliabilityTierOverride;
-    this.getLiveProviderContext = config.getLiveProviderContext;
-    this.takeSteerMessages = config.takeSteerMessages;
-    this.hasSteerMessages = config.hasSteerMessages;
-    this.runStopHook = config.runStopHook;
-    this.getApprovalMode = config.getApprovalMode;
-    this.getTalkMode = config.getTalkMode;
+    this.owner = ownerCallbacksOf(config);
     this.resolveAttachments = config.resolveAttachments;
   }
 }

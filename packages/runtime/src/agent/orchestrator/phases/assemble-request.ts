@@ -48,6 +48,7 @@ import { deliverBackgroundSubAgentReports } from "./execute-tools-subagents.js";
 import { drainSteeredUserInput } from "./assemble-request-steer.js";
 import { renderProviderControlBlock } from "../../../provider/history-message-sanitizer.js";
 import { type TurnToolSurface, publishSettledRequest } from "./assemble-request-publish.js";
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 
 const MODEL_CACHE_TTL = 5 * 60 * 1000; // 5 minutes @provenance derived
 
@@ -77,23 +78,20 @@ type TurnRunControlsHost = Pick<
   OrchestratorHost,
   | "activeRunControls"
   | "getActiveTodoObligationEpochId"
-  | "getApprovalMode"
-  | "getTalkMode"
   | "getTodos"
   | "registry"
   | "setRunControl"
   | "toolContextReminder"
->;
+> &
+  OwnerCallbacksHost<"getApprovalMode" | "getTalkMode">;
 
 type PreRequestHost = Pick<
   OrchestratorHost,
   "history" | "registry" | "searchProjectKnowledge" | "setRunControl" | "workspaceRoot"
 >;
 
-type StreamResetHost = Pick<
-  OrchestratorHost,
-  "acc" | "eventEmitter" | "getSkillWorkspacePolicy" | "id" | "setStatus"
->;
+type StreamResetHost = Pick<OrchestratorHost, "acc" | "eventEmitter" | "id" | "setStatus"> &
+  OwnerCallbacksHost<"getSkillWorkspacePolicy">;
 
 type SelectModelHost = Pick<OrchestratorHost, "dialect" | "modelForRole" | "prepareServingModel">;
 
@@ -185,12 +183,12 @@ export function refreshTurnRunControls(
   } else {
     host.activeRunControls.delete("session-context");
   }
-  if (host.getApprovalMode?.() === "plan") {
+  if (host.owner.getApprovalMode?.() === "plan") {
     host.setRunControl("plan-mode", PLAN_MODE_NOTICE, { family: "informational_note" });
   } else {
     host.activeRunControls.delete("plan-mode");
   }
-  if (host.getTalkMode?.()) {
+  if (host.owner.getTalkMode?.()) {
     host.setRunControl("talk-mode", TALK_MODE_NOTICE, { family: "informational_note" });
   } else {
     host.activeRunControls.delete("talk-mode");
@@ -226,7 +224,7 @@ function startStreamForTurn(host: StreamResetHost, tctx: TurnContext): number {
   host.acc.reset();
   tctx.streamHandler.reset();
   // Stream-time write-path airlock (skill owns_output → no artifacts/, package read-only).
-  const skillWorkspacePolicy = host.getSkillWorkspacePolicy?.();
+  const skillWorkspacePolicy = host.owner.getSkillWorkspacePolicy?.();
   tctx.streamHandler.writePathPolicyCtx = skillWorkspacePolicy ? { skillWorkspacePolicy } : null;
 
   host.setStatus("thinking");

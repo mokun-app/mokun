@@ -13,6 +13,7 @@ import { shouldInjectMemoryForQuery } from "../../turn-policy.js";
 import { parseAttachmentEvidenceTargetsFromControls } from "../../attachment-evidence-policy.js";
 import { noteSessionRunStarted } from "../../../tools/workspace-write/session-write-conflict.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 
 /** The history the submit spine drives beyond what its phases need. */
 type RunLoopHistory = OrchestratorHost["history"] & {
@@ -36,14 +37,11 @@ export type BootstrapHost = SubmitMemoryHost &
     | "beginSpineSubmit"
     | "embedTexts"
     | "gateway"
-    | "getLiveProviderContext"
     | "getMaxPromptTokens"
-    | "getModelReliabilityTierOverride"
     | "getTodos"
     | "getWorkingFolder"
     | "modelForRole"
     | "modelProfileCache"
-    | "onTaskHarnessContext"
     | "registry"
     | "responseMode"
     | "searchProjectKnowledge"
@@ -51,6 +49,9 @@ export type BootstrapHost = SubmitMemoryHost &
     | "sessionSuccessfulToolchainInstall"
     | "traceRecorder"
     | "workspaceRoot"
+  > &
+  OwnerCallbacksHost<
+    "getLiveProviderContext" | "getModelReliabilityTierOverride" | "onTaskHarnessContext"
   > &
   SubmitInputHost<
     "attachmentEvidenceTargets" | "designSelections" | "goalThisSubmit" | "traceSubmitId"
@@ -114,7 +115,7 @@ export async function bootstrapSubmitLoop(
   host.beginSpineSubmit();
   const roleSelection = await host.modelForRole(role);
   const cachedProfile = submitModelProfile(host.modelProfileCache, roleSelection.modelId);
-  const tierOverride = host.getModelReliabilityTierOverride?.();
+  const tierOverride = host.owner.getModelReliabilityTierOverride?.();
   const reliabilityTier = cachedProfile
     ? resolveEffectiveReliabilityTier(cachedProfile, tierOverride)
     : undefined;
@@ -122,7 +123,7 @@ export async function bootstrapSubmitLoop(
   // Fallback is tests/eval: leftover settings URLs must not be the sole input —
   // hosted registry identity still wins inside resolveServingClass.
   const liveProvider =
-    host.getLiveProviderContext?.() ??
+    host.owner.getLiveProviderContext?.() ??
     resolveLiveProviderContext({
       endpointUrl: host.gateway.getEndpointUrl?.(),
       gatewayIdentity: host.gateway.getProviderIdentity?.()
@@ -161,7 +162,7 @@ export async function bootstrapSubmitLoop(
   });
   host.run.attachLoopCtx(loopCtx);
   noteSessionRunStarted(host.sessionId);
-  host.onTaskHarnessContext?.(loopCtx.taskHarness);
+  host.owner.onTaskHarnessContext?.(loopCtx.taskHarness);
   await commitSubmitMemory(host, loopCtx.userMessage, promptBudgetTokens);
   if (loopCtx.bootstrapRecord.bootstrapTiming && host.traceRecorder) {
     host.traceRecorder.record({

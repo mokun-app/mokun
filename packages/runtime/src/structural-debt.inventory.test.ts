@@ -396,7 +396,7 @@ describe("loop turn state ownership", () => {
     OrchestratorServices: 18,
     OrchestratorRunState: 11,
     OrchestratorSettings: 15,
-    OrchestratorCallbacks: 22,
+    OrchestratorCallbacks: 14,
     OrchestratorControl: 15
   };
 

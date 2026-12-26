@@ -42,12 +42,11 @@ import {
   type TextOnlyRecoveryHost
 } from "./finalize-turn-gate-pipeline.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 
 type SteerAbsorbHost = RunControlHost &
-  Pick<
-    OrchestratorHost,
-    "emitTurnEndedToClient" | "hasSteerMessages" | "takeSteerMessages" | "untrustedContentLedger"
-  >;
+  Pick<OrchestratorHost, "emitTurnEndedToClient" | "untrustedContentLedger"> &
+  OwnerCallbacksHost<"hasSteerMessages" | "takeSteerMessages">;
 
 type UnreadAttachmentsHost = RunControlHost &
   Pick<
@@ -214,7 +213,7 @@ async function absorbSteeredInput(
   tctx: TurnContext,
   answer: FinalizedAnswer
 ): Promise<TurnOutcome | null> {
-  if (!host.hasSteerMessages?.()) return null;
+  if (!host.owner.hasSteerMessages?.()) return null;
   keepVisibleAnswerAndContinue(host, tctx, answer, undefined);
   if ((await drainSteeredUserInput(host)) > 0) return continueAfterProgress("user_input_steered");
   return null;

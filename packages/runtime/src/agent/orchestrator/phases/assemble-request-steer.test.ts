@@ -38,7 +38,7 @@ function steerHost(inputs: SteeredUserInput[]) {
       }
     },
     untrustedContentLedger: new UntrustedContentLedger(),
-    takeSteerMessages: async () => inputs
+    owner: { takeSteerMessages: async () => inputs }
   });
   return { host, messages };
 }

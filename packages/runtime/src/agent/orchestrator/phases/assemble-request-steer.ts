@@ -13,8 +13,10 @@ import type { SteeredUserInput } from "../types.js";
 import { noteUntrustedProse } from "../../provenance/semantic-provenance.js";
 import type { OrchestratorHost } from "./types.js";
 import type { RunControlState } from "./run-control-types.js";
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 
-type SteerHost = Pick<OrchestratorHost, "takeSteerMessages" | "untrustedContentLedger"> &
+type SteerHost = Pick<OrchestratorHost, "untrustedContentLedger"> &
+  OwnerCallbacksHost<"takeSteerMessages"> &
   RunControlHost;
 
 export const MID_RUN_USER_INPUT_CONTROL_KEY = "mid-run-user-input";
@@ -60,7 +62,7 @@ export function buildMidRunUserInputControl(
 
 /** Append every steered item as a user turn. Returns how many joined. */
 export async function drainSteeredUserInput(host: SteerHost): Promise<number> {
-  const inputs = (await host.takeSteerMessages?.()) ?? [];
+  const inputs = (await host.owner.takeSteerMessages?.()) ?? [];
   let joined = 0;
   let fromSessions = 0;
   for (const input of inputs) {
