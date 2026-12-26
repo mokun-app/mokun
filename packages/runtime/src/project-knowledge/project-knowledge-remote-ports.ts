@@ -16,7 +16,7 @@ import {
   type KnowledgeEvents,
   type KnowledgeReverseCalls
 } from "./project-knowledge-protocol.js";
-import type { FolderIndexProgressSink } from "./project-knowledge-progress.js";
+import type { FolderIndexProgressSink } from "./project-knowledge-progress-types.js";
 import type { ProjectKnowledgeSyncControl } from "./project-knowledge-types.js";
 
 function callOwner<M extends keyof KnowledgeReverseCalls>(

@@ -1,7 +1,7 @@
 /** The knowledge freshness service's timings and what its owner hands it. */
 
 import type { KnowledgeIndex } from "./project-knowledge-index-types.js";
-import type { FolderIndexProgress } from "./project-knowledge-progress.js";
+import type { FolderIndexProgress } from "./project-knowledge-progress-types.js";
 import type { ProjectKnowledgeSource } from "./project-knowledge-types.js";
 
 /**

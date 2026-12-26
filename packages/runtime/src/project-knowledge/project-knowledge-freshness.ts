@@ -27,10 +27,8 @@ import {
   MAX_TARGETED_PATHS_PER_PASS,
   type ProjectKnowledgeFreshnessOptions
 } from "./project-knowledge-freshness-options.js";
-import {
-  FolderIndexProgressTracker,
-  type FolderIndexProgress
-} from "./project-knowledge-progress.js";
+import { FolderIndexProgressTracker } from "./project-knowledge-progress.js";
+import { type FolderIndexProgress } from "./project-knowledge-progress-types.js";
 import type { ProjectKnowledgeSource } from "./project-knowledge-types.js";
 
 export class ProjectKnowledgeFreshnessService {

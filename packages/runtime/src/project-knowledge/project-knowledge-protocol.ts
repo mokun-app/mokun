@@ -11,7 +11,7 @@
 import type { EmbedLane } from "../embeddings/embed-lane-scheduler.js";
 import type { EmbeddingKind } from "../embeddings/embedding-provider.js";
 import type { KnowledgeCandidateQuery } from "./project-knowledge-index-types.js";
-import type { FolderIndexProgressSink } from "./project-knowledge-progress.js";
+import type { FolderIndexProgressSink } from "./project-knowledge-progress-types.js";
 import type {
   ProjectKnowledgeIndexOptions,
   ProjectKnowledgeSearchResult,

@@ -5,7 +5,7 @@ import type { ChatgptPlanSession } from "../provider/chatgpt-plan/chatgpt-plan-s
 import type { CheckpointedMutation } from "../checkpoints/checkpoint-types.js";
 import type { RecordBeforeWriteOptions } from "../checkpoints/checkpoint-types.js";
 import type { FolderIndexPlan } from "../project-knowledge/project-knowledge-plan.js";
-import type { FolderIndexProgress } from "../project-knowledge/project-knowledge-progress.js";
+import type { FolderIndexProgress } from "../project-knowledge/project-knowledge-progress-types.js";
 import type { KnowledgeIndexStatusReader } from "../project-knowledge/project-knowledge-index-types.js";
 
 import type { WorkspaceGitInspectorDeps } from "./workspace-git-inspector.js";

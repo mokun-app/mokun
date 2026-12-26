@@ -24,7 +24,7 @@ import {
   sourceWithoutMachineTextSteps,
   withoutMachineTextSteps
 } from "./project-knowledge-machine-chunks.js";
-import type { FileOutcome } from "./project-knowledge-progress.js";
+import type { FileOutcome } from "./project-knowledge-progress-types.js";
 import { extractDocumentArtifact } from "../tools/document/extract-artifact.js";
 import {
   CooperativeSlice,

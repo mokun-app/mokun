@@ -21,7 +21,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { readKnowledgeFamilies } from "./project-knowledge-families.js";
 import { readLiveBytes } from "./project-knowledge-footprint.js";
-import type { FolderIndexBudget } from "./project-knowledge-progress.js";
+import type { FolderIndexBudget } from "./project-knowledge-progress-types.js";
 import type {
   KnowledgeBudgetConfig,
   KnowledgeBudgetEntry,

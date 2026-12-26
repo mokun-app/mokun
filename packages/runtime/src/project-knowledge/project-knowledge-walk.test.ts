@@ -8,10 +8,8 @@ import { describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
 import { ProjectKnowledgeIndex } from "./project-knowledge-index.js";
 import { isCloudPlaceholder } from "./project-knowledge-helpers.js";
-import {
-  FolderIndexProgressTracker,
-  type FolderIndexProgress
-} from "./project-knowledge-progress.js";
+import { FolderIndexProgressTracker } from "./project-knowledge-progress.js";
+import { type FolderIndexProgress } from "./project-knowledge-progress-types.js";
 import { walkKnowledgeSources, type KnowledgeWalkStat } from "./project-knowledge-walk.js";
 
 const OPTIONS = { maxFiles: 100, maxDepth: 8, maxFileBytes: 8 * 1024 * 1024 };

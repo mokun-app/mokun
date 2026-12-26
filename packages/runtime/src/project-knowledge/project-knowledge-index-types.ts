@@ -1,4 +1,4 @@
-import type { FolderIndexProgressSink } from "./project-knowledge-progress.js";
+import type { FolderIndexProgressSink } from "./project-knowledge-progress-types.js";
 import type { KnowledgeSearchLevel } from "./project-knowledge-search.js";
 import type {
   ProjectKnowledgeRerankerConfig,

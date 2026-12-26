@@ -23,12 +23,14 @@ export type { ProjectKnowledgeFreshnessOptions } from "./project-knowledge-fresh
 
 export {
   FolderIndexProgressTracker,
-  idleFolderIndexProgress,
-  type FolderIndexBudget,
-  type FolderIndexProgress,
-  type FolderIndexReason,
-  type FolderIndexStage
+  idleFolderIndexProgress
 } from "./project-knowledge-progress.js";
+export type {
+  FolderIndexBudget,
+  FolderIndexProgress,
+  FolderIndexReason,
+  FolderIndexStage
+} from "./project-knowledge-progress-types.js";
 
 export { measureKnowledgeFootprint } from "./project-knowledge-footprint.js";
 export type {

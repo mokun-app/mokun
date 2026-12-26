@@ -18,10 +18,8 @@ import {
   type CoworkCorpus
 } from "../tools/document/fixtures/cowork-corpus.js";
 import { ProjectKnowledgeIndex } from "./project-knowledge-index.js";
-import {
-  FolderIndexProgressTracker,
-  type FolderIndexProgress
-} from "./project-knowledge-progress.js";
+import { FolderIndexProgressTracker } from "./project-knowledge-progress.js";
+import { type FolderIndexProgress } from "./project-knowledge-progress-types.js";
 import { toTrigramQuery, toWordFtsQuery, trigramTerms } from "./project-knowledge-search.js";
 
 /** Vectors that never point at anything the lexical lanes find (orthogonal noise). */

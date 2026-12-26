@@ -15,7 +15,7 @@ import { mokunConfigDir } from "../utils/config-dir.js";
 import { resetMediaTranscriptionCache } from "../tools/document/media-transcription.js";
 import { currentToolCallSignal } from "../utils/tool-call-context.js";
 import { ProjectKnowledgeIndex } from "./project-knowledge-index.js";
-import type { FolderIndexProgressSink } from "./project-knowledge-progress.js";
+import type { FolderIndexProgressSink } from "./project-knowledge-progress-types.js";
 
 const opened: ProjectKnowledgeIndex[] = [];
 afterEach(async () => {

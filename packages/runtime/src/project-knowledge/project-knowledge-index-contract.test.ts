@@ -17,10 +17,8 @@ import { initializeProjectKnowledgeSchema } from "./project-knowledge-schema.js"
 import { KnowledgeIndexClient } from "./project-knowledge-index-client.js";
 import type { KnowledgeIndex } from "./project-knowledge-index-types.js";
 import { loopbackTransport } from "./project-knowledge-loopback.js";
-import {
-  FolderIndexProgressTracker,
-  type FolderIndexProgressSink
-} from "./project-knowledge-progress.js";
+import { FolderIndexProgressTracker } from "./project-knowledge-progress.js";
+import { type FolderIndexProgressSink } from "./project-knowledge-progress-types.js";
 import { writeV4Index } from "./project-knowledge-v4-fixture.js";
 import { KnowledgeWorkerHost, knowledgeWorkerAvailable } from "./project-knowledge-worker-host.js";
 import type {

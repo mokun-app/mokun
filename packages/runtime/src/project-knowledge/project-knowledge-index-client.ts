@@ -20,7 +20,7 @@ import type {
   KnowledgeSearchOptions,
   KnowledgeSyncOptions
 } from "./project-knowledge-index-types.js";
-import type { FolderIndexProgressSink } from "./project-knowledge-progress.js";
+import type { FolderIndexProgressSink } from "./project-knowledge-progress-types.js";
 import {
   isProgressSinkMethod,
   KNOWLEDGE_PROTOCOL_VERSION,

@@ -24,7 +24,7 @@ import type { DatabaseSync } from "node:sqlite";
 
 import type { EmbeddingProvider } from "../embeddings/embedding-provider.js";
 import { toFolderIndexBudget, type KnowledgeBudgetMonitor } from "./project-knowledge-budget.js";
-import type { FolderIndexProgressSink } from "./project-knowledge-progress.js";
+import type { FolderIndexProgressSink } from "./project-knowledge-progress-types.js";
 import type { ProjectKnowledgeSyncControl } from "./project-knowledge-types.js";
 import { CooperativeSlice, STEPS_PER_CLOCK_READ } from "../utils/cooperative-slice.js";
 import { logRuntimeEvent } from "../utils/runtime-log.js";
