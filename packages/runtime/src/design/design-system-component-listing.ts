@@ -1,5 +1,5 @@
 import { latinEquivalentLength } from "../utils/text-segmentation.js";
-import type { ComponentItem, DesignSystemComponents } from "./design-system-components.js";
+import type { ComponentItem, DesignSystemComponents } from "./design-system-component-summary.js";
 import { slugBase } from "./fig-slug.js";
 
 /**

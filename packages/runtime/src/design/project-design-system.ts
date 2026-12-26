@@ -16,7 +16,7 @@ import { readDesignProjectFact } from "../tools/artifact/page-medium.js";
 import {
   readDesignSystemComponents,
   type DesignSystemComponents
-} from "./design-system-components.js";
+} from "./design-system-component-summary.js";
 import { latestSystemDrift, readSystemSync, type SystemDrift } from "./design-system-drift.js";
 import { readDesignSystemIcons } from "./design-system-icons.js";
 import { readOfficeTemplate, type ProjectOfficeTemplate } from "./project-office-template.js";

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { parseThemeScheme } from "../tools/office-edit/template-theme.js";
-import { componentItem, type ComponentEntry } from "./design-system-components.js";
+import { type ComponentEntry } from "./design-system-components.js";
+import { componentItem } from "./design-system-component-summary.js";
 import { componentListingLines } from "./design-system-component-listing.js";
 import type { TemplateStructure } from "./design-system-office-catalog.js";
 import { officeReadme } from "./design-system-office-files.js";

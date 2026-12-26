@@ -4,11 +4,10 @@ import type { TemplateStructure } from "./design-system-office-catalog.js";
 import { paletteLines, type Palette } from "../tools/artifact/design-system-office-palette.js";
 import {
   COMPONENTS_FILE,
-  componentItem,
   componentsByLayout,
-  filePatterns,
   type ComponentEntry
 } from "./design-system-components.js";
+import { componentItem, filePatterns } from "./design-system-component-summary.js";
 import { bySection, entryText, NO_SECTION } from "./design-system-component-listing.js";
 import { ICONS_FILE, type IconEntry } from "./design-system-icons.js";
 import type { EmbeddedFace } from "./design-system-office-embedded-fonts.js";

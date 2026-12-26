@@ -15,7 +15,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { disposeAllWarmBrowsers } from "../tools/browser-verify/warm-session.js";
 import { ownToolchain } from "./code-components/bundle.js";
 import { codeComponentFiles } from "./design-system-code-components.js";
-import { readDesignSystemComponents } from "./design-system-components.js";
+import { readDesignSystemComponents } from "./design-system-component-summary.js";
 import { writeReactLibrary } from "./fixtures/react-library/build.js";
 import { writeSvelteLibrary } from "./fixtures/svelte-library/build.js";
 import { writeTailwindLibrary } from "./fixtures/tailwind-library/build.js";

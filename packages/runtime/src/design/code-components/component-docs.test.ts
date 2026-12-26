@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { codeComponentFiles } from "../design-system-code-components.js";
 import { componentListingLines } from "../design-system-component-listing.js";
-import { readDesignSystemComponents } from "../design-system-components.js";
+import { readDesignSystemComponents } from "../design-system-component-summary.js";
 import { writeReactLibrary } from "../fixtures/react-library/build.js";
 import { ownToolchain } from "./bundle.js";
 import { bundleDeclarations } from "./declarations.js";
