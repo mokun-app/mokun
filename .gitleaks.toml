@@ -19,19 +19,19 @@ description = "invented credentials in redaction, export and sandbox tests"
 targetRules = ["generic-api-key", "aws-access-token"]
 paths = [
   '''^apps/tauri-gui/src/domain/(browser-pane-keys|browser-pane|design-frame-url)\.test\.ts$''',
-  '''^packages/runtime/src/agent/(session/)?(session-export|session-transcript-text|session-store-write)\.test\.ts$''',
+  '''^packages/runtime/src/(agent/(session/)?|sessions/)(session-export|session-transcript-text|session-store-write)\.test\.ts$''',
   '''^packages/runtime/src/project-knowledge/project-knowledge-folder\.test\.ts$''',
-  '''^packages/runtime/src/support/(diagnostic-redaction|diagnostics-export)\.test\.ts$''',
+  '''^packages/runtime/src/(support|backup)/(diagnostic-redaction|diagnostics-export)\.test\.ts$''',
   '''^packages/runtime/src/(replay|utils)/redaction\.test\.ts$''',
   '''^packages/runtime/src/backup/setup-bundle\.test\.ts$''',
   '''^packages/runtime/src/mcp/auto-onboarding-service\.test\.ts$''',
-  '''^packages/runtime/src/sandbox/shell-sandbox\.integration\.test\.ts$''',
+  '''^packages/runtime/src/(tools/shell-sandbox|sandbox)/shell-sandbox\.integration\.test\.ts$''',
   '''^packages/runtime/src/tools/definitions/handlers/inline-widget-handlers\.test\.ts$''',
   '''^packages/runtime/src/utils/runtime-log\.test\.ts$''',
   '''^packages/runtime/src/agent/provenance/egress-destination-policy\.test\.ts$''',
   '''^packages/runtime/src/tools/definitions/handlers/skill-path-reads\.test\.ts$''',
   '''^packages/codegraph/__tests__/config-values\.test\.ts$''',
-  '''^packages/runtime/src/mcp/mcp-secret-sealing\.test\.ts$''',
+  '''^packages/(runtime/src/mcp|cli/src/gui)/mcp-secret-sealing\.test\.ts$''',
 ]
 
 # The extension manifest's `key` is the public half of the key pair that fixes the
