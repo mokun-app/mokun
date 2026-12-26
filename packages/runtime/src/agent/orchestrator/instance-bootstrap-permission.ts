@@ -111,7 +111,7 @@ export function wirePermissionMiddleware(
   if (!config.permissionPolicy || !config.permissionController) return;
   const riskMap = resolveToolRiskMapForWriteReview(config.writeReviewMode);
   const ledger = target.untrustedContentLedger;
-  target.middlewares!.push(
+  target.middlewares.push(
     createPermissionMiddleware(
       config.permissionPolicy,
       config.permissionController,

@@ -129,7 +129,7 @@ function applyPolicyFields(
   enableThinking: boolean
 ): void {
   if (remoteWire) {
-    applyWireParameterMappings(payload as Record<string, unknown>, remoteWire);
+    applyWireParameterMappings(payload, remoteWire);
     payload.messages = applyToolCallContinuationFallback(
       payload.messages,
       remoteWire.toolCallContinuationFallback

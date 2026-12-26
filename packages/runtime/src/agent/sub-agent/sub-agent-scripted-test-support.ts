@@ -45,7 +45,7 @@ function chunks(turn: Turn, request: number): ChatCompletionChunk[] {
     ...(turn.text ? { content: turn.text } : {})
   };
   return [
-    { choices: [{ index: 0, delta: delta as never, finish_reason: null }] },
+    { choices: [{ index: 0, delta, finish_reason: null }] },
     { choices: [{ index: 0, delta: {}, finish_reason: "stop" }] }
   ];
 }
@@ -61,10 +61,11 @@ const tools = (root: string): ToolDescriptor[] => {
     parameters: { type: "object", properties: { path: { type: "string" } } },
     execute
   });
-  const ok = async (raw: string): Promise<string> => {
-    const file = (JSON.parse(raw) as { path?: string }).path ?? "a.txt";
-    return JSON.stringify({ success: true, path: file, content: "text" });
-  };
+  const ok = (raw: string): Promise<string> =>
+    Promise.resolve().then(() => {
+      const file = (JSON.parse(raw) as { path?: string }).path ?? "a.txt";
+      return JSON.stringify({ success: true, path: file, content: "text" });
+    });
   return [
     tool("workspace_read", async (raw) => {
       if (raw.includes("broken")) throw new Error("tool broke");
@@ -77,7 +78,7 @@ const tools = (root: string): ToolDescriptor[] => {
       return ok(raw);
     }),
     tool("shell_run", ok),
-    tool("held", async () => refuseAsHarness("Held for later.")),
+    tool("held", () => Promise.resolve().then(() => refuseAsHarness("Held for later."))),
     {
       ...tool("strict", ok),
       parameters: {
@@ -98,7 +99,7 @@ export function scriptedSession(script: Turn[], config: Partial<SubAgentConfig> 
       requests.push(structuredClone(request.messages));
       const turn = script[requests.length - 1] ?? report;
       if (turn.error) throw turn.error;
-      yield* chunks(turn, requests.length);
+      for (const chunk of chunks(turn, requests.length)) yield await Promise.resolve(chunk);
     }
   };
   const session = createSubAgentSession({
@@ -109,11 +110,8 @@ export function scriptedSession(script: Turn[], config: Partial<SubAgentConfig> 
     cwd: root,
     parentTools: tools(root),
     gateway: gateway as never,
-    modelForRole: async () => ({
-      role: "subagent",
-      modelId: "qwen3-coder-30b-a3b",
-      source: "default"
-    }),
+    modelForRole: () =>
+      Promise.resolve({ role: "subagent", modelId: "qwen3-coder-30b-a3b", source: "default" }),
     maxTurns: 40,
     ...config
   });

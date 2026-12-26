@@ -122,7 +122,7 @@ function recordedRun(options: EffectWorldOptions, eventEmitter: object, log: Log
     "agent-effects",
     eventEmitter as AgentEventEmitter,
     {} as never,
-    async () => ({ modelId: "invented-model" }) as never,
+    () => Promise.resolve({ modelId: "invented-model" }) as never,
     0.8
   );
   history.addMessage({ role: "user", content: "Write the report." });
@@ -182,11 +182,11 @@ function wireHostMethods(members: object): void {
     (...args: unknown[]) =>
       method(...([host, ...args] as never[]));
   Object.assign(members, {
-    discardVisibleAssistantTurn: bound(discardVisibleAssistantTurn as Method, members),
-    emitTurnEndedToClient: bound(emitTurnEndedToClient as Method, members),
-    recordRecovery: bound(recordRecovery as Method, facadeHost),
-    recordOutcomeAwareQaNudge: bound(recordOutcomeAwareQaNudge as Method, facadeHost),
-    recoveryCount: bound(recoveryCount as Method, facadeHost)
+    discardVisibleAssistantTurn: bound(discardVisibleAssistantTurn, members),
+    emitTurnEndedToClient: bound(emitTurnEndedToClient, members),
+    recordRecovery: bound(recordRecovery, facadeHost),
+    recordOutcomeAwareQaNudge: bound(recordOutcomeAwareQaNudge, facadeHost),
+    recoveryCount: bound(recoveryCount, facadeHost)
   });
 }
 

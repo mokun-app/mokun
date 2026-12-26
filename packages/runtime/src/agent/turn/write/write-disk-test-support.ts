@@ -57,7 +57,7 @@ export function judgeWrite(
 
 export async function runWrite(call: ProviderToolCall, workspaceRoot: string): Promise<string> {
   const schema = BUILTIN_TOOLS.find((tool) => tool.function.name === call.function.name)?.function
-    .parameters as Record<string, unknown> | undefined;
+    .parameters;
   const prepared = prepareToolCallThroughAirlock(call, schema, "enforce");
   const deps = { workspaceRoot } as BuiltinToolExecutorDeps;
   return executeBuiltinTool(deps, prepared.toolCall);

@@ -373,7 +373,7 @@ export function withLimit<T extends ResolvedAtSite>(
     limit,
     ceiling && {
       budgetKey: ceiling.budgetKey,
-      limit: (ceilingLimit as number | undefined) ?? ceiling.limit!
+      limit: ceilingLimit ?? ceiling.limit!
     }
   );
 }

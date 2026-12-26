@@ -9,12 +9,14 @@ import { vi } from "vitest";
 
 export function fakeCdpSession(): CDPSession {
   return {
-    send: vi.fn(async (method: string) =>
-      method === "Page.getNavigationHistory" ? { currentIndex: 0, entries: [{}] } : {}
+    send: vi.fn((method: string) =>
+      Promise.resolve(
+        method === "Page.getNavigationHistory" ? { currentIndex: 0, entries: [{}] } : {}
+      )
     ),
     on: vi.fn(),
     off: vi.fn(),
-    detach: vi.fn(async () => undefined)
+    detach: vi.fn(() => Promise.resolve())
   } as unknown as CDPSession;
 }
 
@@ -22,16 +24,16 @@ export function fakeCdpSession(): CDPSession {
 export function fakePage(context: BrowserContext, overrides: object = {}): Page {
   const page = Object.assign(new EventEmitter(), {
     url: () => "https://garden.example/beds",
-    title: async () => "Raised beds",
+    title: () => Promise.resolve("Raised beds"),
     isClosed: () => false,
-    opener: async () => null,
+    opener: () => Promise.resolve(null),
     mainFrame: () => ({}),
     frames: () => [],
     context: () => context,
     viewportSize: () => null,
-    setViewportSize: vi.fn(async () => undefined),
-    evaluate: vi.fn(async (expression: string) =>
-      expression.includes("innerWidth") ? [901, 702, 2] : "complete"
+    setViewportSize: vi.fn(() => Promise.resolve()),
+    evaluate: vi.fn((expression: string) =>
+      Promise.resolve(expression.includes("innerWidth") ? [901, 702, 2] : "complete")
     ),
     ...overrides
   });
