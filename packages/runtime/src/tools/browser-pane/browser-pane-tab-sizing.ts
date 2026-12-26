@@ -89,15 +89,14 @@ export class BrowserPaneTabSizing {
     }
   }
 
-  /** A popup takes over its opener's emulation, unless it has one already. */
-  async inherit(page: Page, opener: Page | undefined): Promise<void> {
+  /** A popup takes over its opener's emulation, unless it has one already; nothing to wait for otherwise. */
+  inherit(page: Page, opener: Page | undefined): Promise<void> | undefined {
     const inherited = opener ? this.emulations.get(opener) : undefined;
-    if (inherited && !this.emulations.has(page)) {
-      this.storeEmulation(page, inherited);
-      await applyColorScheme(page, inherited.colorScheme).catch((error: unknown) => {
-        noteSuppressedError("browser-pane-page-session.inheritScheme", error, "best-effort");
-      });
-    }
+    if (!inherited || this.emulations.has(page)) return undefined;
+    this.storeEmulation(page, inherited);
+    return applyColorScheme(page, inherited.colorScheme).catch((error: unknown) => {
+      noteSuppressedError("browser-pane-page-session.inheritScheme", error, "best-effort");
+    });
   }
 
   /** The page replacing `from` is emulated like it. */

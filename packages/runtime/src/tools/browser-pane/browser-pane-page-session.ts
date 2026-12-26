@@ -9,42 +9,99 @@
  * active tab while the pane is visible. The agent always acts on the active tab.
  */
 
-import type { Page } from "playwright";
-import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
+import type { Browser, CDPSession, Page } from "playwright";
+import { unknownErrorMessage } from "../../utils/unknown-error.js";
 export { clampBrowserPaneDisplay, type BrowserPaneDisplay } from "./browser-pane-display.js";
 import type { BrowserPaneNetworkGuard } from "./browser-pane-network-guard.js";
 import type { BrowserPaneEngine, BrowserPaneEngineSession } from "./browser-pane-engine.js";
 import type { BrowserPaneDisplay } from "./browser-pane-display.js";
-import { redactBrowserPaneUrl } from "./browser-pane-url-redaction.js";
 import { BrowserPaneLoadErrors } from "./browser-pane-load-errors.js";
-import { installPagePrompts, watchPagePrompts } from "./browser-pane-page-prompts.js";
+import { installPagePrompts } from "./browser-pane-page-prompts.js";
 import type { BrowserPaneCookieJar } from "./browser-pane-cookie-jar.js";
-import type { BrowserPaneTab } from "./browser-pane-types.js";
-import { racePageRead } from "./browser-pane-page-state.js";
+import type {
+  BrowserPaneEmulationStatus,
+  BrowserPanePageErrors,
+  BrowserPaneTab,
+  BrowserPaneViewport
+} from "./browser-pane-types.js";
+import { BrowserPaneActiveView } from "./browser-pane-active-view.js";
+import { BrowserPaneOpenTabs } from "./browser-pane-open-tabs.js";
+import { type BrowserPaneDiagnostics } from "./browser-pane-diagnostics.js";
+import type { BrowserPaneEvaluateResult } from "./browser-pane-evaluate.js";
 import {
-  BrowserPaneActiveTab,
-  type BrowserPanePageSessionCallbacks
-} from "./browser-pane-active-tab.js";
+  type BrowserPaneLogEntry,
+  type BrowserPaneNetworkEntry
+} from "./browser-pane-log-entries.js";
+import {
+  BrowserPanePrompts,
+  untilPageBlocks,
+  type BrowserPanePageWork
+} from "./browser-pane-prompts.js";
+import type { PickScope } from "./browser-pane-pick.js";
+import type { BrowserPaneCapturedFrame } from "./browser-pane-screencast.js";
+
+export interface BrowserPanePageSessionCallbacks {
+  /** url / title / loading / history changed. */
+  onChange(): void;
+  onFrame(frame: BrowserPaneCapturedFrame): void;
+  /** A tab's listeners are being attached (once per tab). */
+  onPage(page: Page): void;
+  /** The browser died or its last page closed — the host drops the session. */
+  onClosed(): void;
+}
 
 /** A dropdown click this soon after the user's own input is theirs (agent clicks open nothing). */
 const USER_INPUT_WINDOW_MS = 1_500;
 
-export class BrowserPanePageSession extends BrowserPaneActiveTab {
+export class BrowserPanePageSession {
+  /** The tab in view: what is read and set on it. */
+  private readonly view: BrowserPaneActiveView;
+  /** Every open tab: its listeners, logs, and the switches between them. */
+  private readonly openTabs: BrowserPaneOpenTabs;
   private closed = false;
   /** Failed main-frame navigations per tab, until a page commits. */
   readonly loadErrors = new BrowserPaneLoadErrors();
-  /** Tab switches run one after another; the page asked for last wins. */
-  private adoptChain: Promise<void> = Promise.resolve();
-  private wanted: Page | undefined;
+  /** What pages ask of the browser's own UI (dialogs, passkeys, dropdowns, files). */
+  readonly prompts: BrowserPanePrompts;
+  /** Last user input from the pane (ms) — dropdowns open only for the user. */
+  private userInputAt = 0;
+  private readonly browser: Browser;
 
   private constructor(
     engine: BrowserPaneEngine,
     private readonly opened: BrowserPaneEngineSession,
     first: Page,
     display: BrowserPaneDisplay,
-    callbacks: BrowserPanePageSessionCallbacks
+    private readonly callbacks: BrowserPanePageSessionCallbacks
   ) {
-    super(engine, opened, first, display, callbacks);
+    const { browser, context } = opened;
+    this.browser = browser;
+    this.view = new BrowserPaneActiveView(
+      {
+        engine,
+        browser,
+        context,
+        display,
+        onFrame: (frame) => callbacks.onFrame(frame),
+        onChange: () => callbacks.onChange(),
+        isCrashed: (page) => this.openTabs.isCrashed(page),
+        isBlocked: (page) => Boolean(this.prompts.blocking(page)),
+        onTitle: (page, title) => this.openTabs.noteTitle(page, title)
+      },
+      first
+    );
+    this.prompts = new BrowserPanePrompts(() => callbacks.onChange());
+    this.openTabs = new BrowserPaneOpenTabs({
+      context,
+      view: this.view,
+      prompts: this.prompts,
+      loadErrors: this.loadErrors,
+      borrowsTabs: engine.capabilities.borrowsTabs,
+      isClosed: () => this.closed,
+      onPage: (page) => callbacks.onPage(page),
+      onChange: () => callbacks.onChange(),
+      onGone: () => this.handleGone()
+    });
   }
 
   /** Opens the engine's browser and adopts its first tab (a tab the browser already holds, else a new one). */
@@ -55,28 +112,28 @@ export class BrowserPanePageSession extends BrowserPaneActiveTab {
     options: { cookies?: BrowserPaneCookieJar; guard?: BrowserPaneNetworkGuard } = {}
   ): Promise<BrowserPanePageSession> {
     const opened = await engine.open(display, options);
-    const { browser, context } = opened;
+    const { context } = opened;
     try {
       const [existing, ...others] = opened.pages;
       const page = existing ?? (await context.newPage());
       const session = new BrowserPanePageSession(engine, opened, page, display, callbacks);
       // A connection that was lent no tab starts on a blank one of its own (first still the connect page).
-      if (!existing || !/^(?:https?|file):/i.test(page.url())) session.book.markOwn(page);
+      if (!existing || !/^(?:https?|file):/i.test(page.url())) session.openTabs.markOwn(page);
       if (engine.capabilities.drawsPageUi) {
         await installPagePrompts(context, session.prompts, {
           userInputRecent: () => Date.now() - session.userInputAt < USER_INPUT_WINDOW_MS
         });
       }
-      browser.on("disconnected", () => session.handleGone());
+      session.browser.on("disconnected", () => session.handleGone());
       context.on("page", (popup) => {
-        session.tabLogs.track(popup);
+        session.openTabs.track(popup);
         void session.adopt(popup);
       });
       for (const other of others) {
-        session.tabLogs.track(other);
-        await session.register(other);
+        session.openTabs.track(other);
+        await session.openTabs.register(other);
       }
-      session.tabLogs.track(page);
+      session.openTabs.track(page);
       await session.adopt(page);
       return session;
     } catch (error) {
@@ -93,231 +150,212 @@ export class BrowserPanePageSession extends BrowserPaneActiveTab {
     return this.closed;
   }
 
+  get page(): Page {
+    return this.view.page;
+  }
+
+  get url(): string {
+    return this.view.url;
+  }
+
+  set url(url: string) {
+    this.view.url = url;
+  }
+
+  get title(): string {
+    return this.view.title;
+  }
+
+  get loading(): boolean {
+    return this.view.loading;
+  }
+
+  set loading(loading: boolean) {
+    this.view.loading = loading;
+  }
+
+  get canGoBack(): boolean {
+    return this.view.canGoBack;
+  }
+
+  get canGoForward(): boolean {
+    return this.view.canGoForward;
+  }
+
+  /** The user just clicked or typed in the pane. */
+  noteUserInput(): void {
+    this.userInputAt = Date.now();
+  }
+
+  /** How the active tab is shown instead of following the pane; undefined = it follows. */
+  get emulation(): BrowserPaneEmulationStatus | undefined {
+    return this.view.emulation;
+  }
+
+  /** The CSS-px viewport the active tab renders at: the emulated size, else the pane's, divided by the page zoom. */
+  get viewport(): BrowserPaneViewport {
+    return this.view.viewport;
+  }
+
+  /** The active tab's page zoom factor (1 = 100 %). */
+  get zoom(): number {
+    return this.view.zoom;
+  }
+
+  /** Zoom the active tab (`zoomedViewport`); input, frames and screenshots follow in the zoomed CSS px. */
+  setZoom(factor: number): Promise<void> {
+    return this.view.setZoom(factor);
+  }
+
+  /** Show the active tab as `status` (undefined = back to the pane's size and the browser's scheme). */
+  setEmulation(status: BrowserPaneEmulationStatus | undefined): Promise<void> {
+    return this.view.setEmulation(status);
+  }
+
+  /** The active tab's DevTools session while it renders as a touch device, which Playwright's own captures would undo. */
+  get deviceCdp(): CDPSession | undefined {
+    return this.view.deviceCdp;
+  }
+
+  /** Playwright's own captures undo a mobile or zoom override: put it back. */
+  restoreEmulation(): Promise<void> {
+    return this.view.restoreEmulation();
+  }
+
+  get screencastRunning(): boolean {
+    return this.view.screencastRunning;
+  }
+
+  markLoading(): void {
+    this.view.markLoading();
+  }
+
+  setVisible(visible: boolean): Promise<void> {
+    return this.view.setVisible(visible);
+  }
+
+  setDisplay(display: BrowserPaneDisplay): Promise<void> {
+    return this.view.setDisplay(display);
+  }
+
+  /** `work` on the active tab, let go once the tab opens a dialog, time runs out or `signal` aborts (`untilPageBlocks`). */
+  untilBlocked<T>(
+    work: Promise<T>,
+    options: { timeoutMs?: number; signal?: AbortSignal } = {}
+  ): Promise<BrowserPanePageWork<T>> {
+    return untilPageBlocks(this.prompts, this.page, work, options.timeoutMs, options.signal);
+  }
+
+  /** A client read the latest frame. */
+  ackFrame(): void {
+    this.view.ackFrame();
+  }
+
+  // ── element picking (active tab) ──────────────────────────────────────────
+
+  /** What element picking runs on; none until the page is ready. */
+  get pickScope(): PickScope | undefined {
+    return this.view.pickScope;
+  }
+
+  // ── diagnostics (active tab) ──────────────────────────────────────────────
+
+  /** The console / network collector of tab `id` (the active tab when none) and that tab's id. */
+  logsOf(id?: string): { tabId: string; logs: BrowserPaneDiagnostics } | undefined {
+    return this.openTabs.logsOf(id);
+  }
+
+  consoleEntries(): BrowserPaneLogEntry[] {
+    return this.openTabs.consoleEntries();
+  }
+
+  networkEntries(): BrowserPaneNetworkEntry[] {
+    return this.openTabs.networkEntries();
+  }
+
+  /** What the active tab throws uncaught from now on (see `BrowserPaneTabLogs.watchErrors`). */
+  watchPageErrors(): { report: () => BrowserPanePageErrors | undefined } {
+    return this.openTabs.watchPageErrors();
+  }
+
+  evaluate(expression: string): Promise<BrowserPaneEvaluateResult> {
+    return this.view.evaluate(expression);
+  }
+
+  refreshHistory(): Promise<void> {
+    return this.view.refreshHistory();
+  }
+
+  refreshTitle(): Promise<void> {
+    return this.view.refreshTitle();
+  }
+
+  /** The active tab's renderer died. */
+  get activeCrashed(): boolean {
+    return this.openTabs.isCrashed(this.page);
+  }
+
   /** Open tabs in order; the active one is marked. */
   tabs(): BrowserPaneTab[] {
-    return this.book.order.map((page) => ({
-      id: this.book.idOf(page),
-      title: page === this.active ? this.title : (this.tabTitles.get(page) ?? ""),
-      url: redactBrowserPaneUrl(page === this.active ? this.url : page.url()),
-      active: page === this.active,
-      ...(this.crashed.has(page) ? { crashed: true as const } : {})
-    }));
+    return this.openTabs.list();
   }
 
   /** A new blank tab, made active. */
-  async openTab(): Promise<void> {
-    await this.adopt(this.book.markOwn(await this.context.newPage()));
+  openTab(): Promise<void> {
+    return this.openTabs.open();
   }
 
   /** The active tab is one the user lent: Mokun did not open it. */
   get activeIsBorrowed(): boolean {
-    return this.engine.capabilities.borrowsTabs && this.book.isForeign(this.active);
+    return this.openTabs.activeIsBorrowed;
   }
 
   /** The user lent at least one of the open tabs. */
   get holdsBorrowedTab(): boolean {
-    const { order } = this.book;
-    return this.engine.capabilities.borrowsTabs && order.some((page) => this.book.isForeign(page));
+    return this.openTabs.holdsBorrowedTab;
   }
 
   /** False when no open tab has `id`. */
-  async selectTab(id: string): Promise<boolean> {
-    const page = this.book.byId(id);
-    if (!page) return false;
-    if (page !== this.active || !this.screencast.isAttached) await this.adopt(page);
-    return true;
+  selectTab(id: string): Promise<boolean> {
+    return this.openTabs.select(id);
   }
 
   /** False when no open tab has `id`. Closing the last tab ends the session. */
-  async closeTab(id: string): Promise<boolean> {
-    const page = this.book.byId(id);
-    if (!page) return false;
-    await page.close();
-    return true;
+  closeTab(id: string): Promise<boolean> {
+    return this.openTabs.close(id);
   }
 
   /** Make `page` the active tab: listeners, CDP session, screencast. Switches run in order; the last request wins. */
   adopt(page: Page): Promise<void> {
-    this.wanted = page;
-    const run = this.adoptChain.then(() => this.adoptNow(page));
-    this.adoptChain = run.catch((error: unknown) => {
-      noteSuppressedError("browser-pane-page-session.adopt", error, "probe");
-    });
-    return run;
+    return this.openTabs.adopt(page);
   }
 
   /** Resolves once every requested tab switch has run. */
-  async whenAdopted(): Promise<void> {
-    let tail: Promise<void>;
-    do {
-      tail = this.adoptChain;
-      await tail;
-    } while (tail !== this.adoptChain);
-  }
-
-  /** The tab's listeners, opener, id and place in the tab order, once. */
-  private async register(page: Page): Promise<void> {
-    if (!(await this.book.meet(page))) return;
-    await this.sizing.inherit(page, this.book.openerOf(page));
-    this.attachListeners(page);
-    this.book.enter(page);
-  }
-
-  private async adoptNow(page: Page): Promise<void> {
-    if (this.closed || page.isClosed()) return;
-    await this.register(page);
-    if (this.wanted !== page || (page === this.active && this.screencast.isAttached)) return;
-    const previous = this.screencast.take();
-    const previousCdp = this.cdp;
-    this.active = page;
-    this.cdp = undefined;
-    if (previous) await previous.detach();
-    else
-      await previousCdp?.detach().catch((error: unknown) => {
-        noteSuppressedError("browser-pane-page-session.adoptNow-2", error, "probe");
-      });
-    if (!this.crashed.has(page)) await this.attachActive(page);
-    this.url = page.url();
-    await this.refreshTitle();
-    await this.refreshHistory();
-    this.callbacks.onChange();
-  }
-
-  private async attachActive(page: Page): Promise<void> {
-    try {
-      const cdp = await this.context.newCDPSession(page);
-      this.cdp = cdp;
-      await this.sizing.apply(page);
-      await this.screencast.attach(cdp);
-    } catch (error) {
-      console.warn(`[browser-pane] CDP attach failed: ${unknownErrorMessage(error)}`);
-    }
+  whenAdopted(): Promise<void> {
+    return this.openTabs.whenAdopted();
   }
 
   /** Swap the crashed active tab for a fresh page; the address to open in it. */
-  async replaceCrashedActive(): Promise<string> {
-    const dead = this.active;
-    const url = dead.url();
-    const fresh = this.book.markOwn(await this.context.newPage());
-    this.sizing.carryEmulation(dead, fresh);
-    await this.adopt(fresh);
-    await dead.close().catch((error: unknown) => {
-      noteSuppressedError("browser-pane-page-session.replaceCrashed", error, "probe");
-    });
-    return url;
-  }
-
-  private handleCrash(page: Page): void {
-    this.crashed.add(page);
-    this.prompts.dropPage(page);
-    this.tabLogs.release(page);
-    if (page === this.active) {
-      // A dead renderer answers nothing: never wait on its screencast or session.
-      const screencast = this.screencast.take();
-      if (screencast) screencast.abandon();
-      else {
-        void this.cdp?.detach().catch((error: unknown) => {
-          noteSuppressedError("browser-pane-page-session.crash", error, "probe");
-        });
-      }
-      this.cdp = undefined;
-      this.loading = false;
-    }
-    this.callbacks.onChange();
+  replaceCrashedActive(): Promise<string> {
+    return this.openTabs.replaceCrashedActive();
   }
 
   async close(): Promise<void> {
     if (this.closed) return;
     this.closed = true;
-    this.releaseTabLogs();
-    await this.screencast.detach();
+    this.openTabs.releaseLogs();
+    await this.view.detachScreencast();
     this.prompts.clear();
     await this.opened.close().catch((error: unknown) => {
       console.warn(`[browser-pane] closing browser failed: ${unknownErrorMessage(error)}`);
     });
   }
 
-  private releaseTabLogs(): void {
-    for (const tab of this.book.order) this.tabLogs.release(tab);
-  }
-
-  /** A background tab keeps its title / url current for the tab strip. */
-  private async refreshBackgroundTab(page: Page): Promise<void> {
-    try {
-      const title = await racePageRead(page.title());
-      if (title !== undefined) this.tabTitles.set(page, title);
-    } catch (error) {
-      console.debug(`[browser-pane] background title read skipped: ${unknownErrorMessage(error)}`);
-    }
-    this.callbacks.onChange();
-  }
-
-  private attachListeners(page: Page): void {
-    watchPagePrompts(page, this.prompts);
-    this.callbacks.onPage(page);
-    this.loadErrors.track(page);
-    // A background tab only keeps its strip entry current.
-    const isActive = (): boolean => {
-      if (page === this.active) return true;
-      void this.refreshBackgroundTab(page);
-      return false;
-    };
-    const retitle = (): void => void this.refreshTitle().then(() => this.callbacks.onChange());
-    page.on("framenavigated", (frame) => {
-      if (frame !== page.mainFrame() || !isActive()) return;
-      this.url = page.url();
-      void this.afterNavigation(page);
-    });
-    page.on("domcontentloaded", () => {
-      if (isActive()) retitle();
-    });
-    page.on("load", () => {
-      if (!isActive()) return;
-      this.loading = false;
-      retitle();
-    });
-    page.on("close", () => void this.handlePageClosed(page));
-    page.on("crash", () => this.handleCrash(page));
-  }
-
-  private async afterNavigation(page: Page): Promise<void> {
-    // Same-document navigations (pushState) never fire `load`.
-    try {
-      const state = await page.evaluate("document.readyState");
-      if (page === this.active) this.loading = state !== "complete";
-    } catch (error) {
-      if (page === this.active) this.loading = true;
-      console.debug(`[browser-pane] readyState read skipped: ${unknownErrorMessage(error)}`);
-    }
-    await this.refreshTitle();
-    await this.refreshHistory();
-    if (!this.engine.capabilities.sizesViewport) await this.sizing.apply(page);
-    this.callbacks.onChange();
-  }
-
-  private async handlePageClosed(page: Page): Promise<void> {
-    const index = this.book.leave(page);
-    if (this.closed) return;
-    if (page !== this.active) {
-      this.callbacks.onChange();
-      return;
-    }
-    const opener = this.book.openerOf(page);
-    const open = this.book.order.filter((candidate) => !candidate.isClosed());
-    const neighbour = open[Math.min(Math.max(index, 0), open.length - 1)];
-    const next = opener && !opener.isClosed() ? opener : neighbour;
-    if (next) {
-      await this.adopt(next);
-      return;
-    }
-    this.handleGone();
-  }
-
   private handleGone(): void {
     if (this.closed) return;
     this.closed = true;
-    void this.screencast.take()?.detach();
-    this.releaseTabLogs();
+    this.view.releaseScreencast();
+    this.openTabs.releaseLogs();
     this.prompts.clear();
     // The last tab closing leaves the context alive: its sign-ins still flow back.
     void this.opened.close().catch((error: unknown) => {
