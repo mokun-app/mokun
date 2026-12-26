@@ -123,13 +123,9 @@ export function liveSessionActivity(
   };
 }
 
-export function createStateSnapshot(
-  deps: StateSnapshotDeps,
-  wire: SnapshotWireCaches
-): StateSnapshot {
+/** The transcript page and the model picked for it. */
+function conversationFields(deps: StateSnapshotDeps, wire: SnapshotWireCaches, state: AgentState) {
   const { identity: snapshotIdentity } = wire;
-  const state = deps.store.getState();
-  const resumePolicy = resolveGenerationResumePolicy(state);
   const projectedMessages = deps.turnFidelity
     ? deps.turnFidelity.projectMessagesLight(state.messages)
     : wire.untrusted.messages.project(state.messages);
@@ -147,7 +143,19 @@ export function createStateSnapshot(
     chatThinkingEffective: effectiveThinkingLevel(deps, state),
     providerHealth: state.providerHealth,
     mcpConnected: state.mcpConnected,
-    mcpTotal: state.mcpTotal,
+    mcpTotal: state.mcpTotal
+  } satisfies Partial<StateSnapshot>;
+}
+
+/** The current run: progress, queue, todos and the live turn. */
+function runFields(
+  deps: StateSnapshotDeps,
+  wire: SnapshotWireCaches,
+  state: AgentState,
+  resumePolicy: ReturnType<typeof resolveGenerationResumePolicy>
+) {
+  const { identity: snapshotIdentity } = wire;
+  return {
     generating: state.generating,
     ...generationOutcomeScalars(state, deps.localLibrary?.status()),
     companionMood: resolveCompanionMood(state),
@@ -176,7 +184,14 @@ export function createStateSnapshot(
       : state.liveTurnPresentation,
     toolCallRecords: wire.toolCallRecords.project(state.toolCallRecords),
     harnessObservability: state.harnessObservability,
-    harnessInlineNotice: state.harnessInlineNotice,
+    harnessInlineNotice: state.harnessInlineNotice
+  } satisfies Partial<StateSnapshot>;
+}
+
+/** Usage, context window, active tool and the model catalog. */
+function meterFields(deps: StateSnapshotDeps, wire: SnapshotWireCaches, state: AgentState) {
+  const { identity: snapshotIdentity } = wire;
+  return {
     promptProgress: state.promptProgress,
     tokensPerSecond: state.tokensPerSecond,
     cacheHitRatio: state.cacheHitRatio,
@@ -194,7 +209,14 @@ export function createStateSnapshot(
     activeToolCallId: state.activeToolCallId,
     skillsVersion: state.skillsVersion,
     availableModels: snapshotIdentity.stable("availableModels", deps.getAvailableModels()),
-    ...catalogSnapshotFields(deps, snapshotIdentity),
+    ...catalogSnapshotFields(deps, snapshotIdentity)
+  } satisfies Partial<StateSnapshot>;
+}
+
+/** The workspace and the panels beside the chat. */
+function surfaceFields(deps: StateSnapshotDeps, wire: SnapshotWireCaches, state: AgentState) {
+  const { identity: snapshotIdentity } = wire;
+  return {
     workspaceSummary: deps.getWorkspaceSummary(),
     workspaceRoot: deps.workspaceRoot,
     workspaceFilesRevision: deps.getWorkspaceFilesRevision?.() ?? 0,
@@ -232,41 +254,62 @@ export function createStateSnapshot(
         deps.getReasoningCapability?.(state.activeModel),
         state.activeProvider || deps.getSettings?.().provider
       )
-    ),
+    )
+  } satisfies Partial<StateSnapshot>;
+}
+
+function pendingUserInputWire(
+  pending: AgentState["pendingUserInput"]
+): StateSnapshot["pendingUserInput"] {
+  if (!pending) return undefined;
+  return {
+    id: pending.id,
+    ...(pending.kind ? { kind: pending.kind } : {}),
+    question: pending.question,
+    ...(pending.reason ? { reason: pending.reason } : {}),
+    options: pending.options,
+    allowFreeform: pending.allowFreeform,
+    ...(pending.multiSelect ? { multiSelect: true } : {}),
+    ...(pending.placeholder ? { placeholder: pending.placeholder } : {}),
+    ...(pending.tree ? { tree: pending.tree } : {}),
+    ...(pending.allowFiles !== undefined ? { allowFiles: pending.allowFiles } : {}),
+    ...(pending.allowDirectories !== undefined
+      ? { allowDirectories: pending.allowDirectories }
+      : {}),
+    ...(pending.formFields ? { formFields: pending.formFields } : {}),
+    stepIndex: pending.stepIndex,
+    stepCount: pending.steps.length,
+    ...answeredWire(pending)
+  };
+}
+
+/** The dialogs the run is waiting on. */
+function askFields(wire: SnapshotWireCaches, state: AgentState) {
+  const { identity: snapshotIdentity } = wire;
+  return {
     pendingPermission: snapshotIdentity.stable(
       "pendingPermission",
       pendingPermissionWire(state.pendingPermission)
     ),
     pendingUserInput: snapshotIdentity.stable(
       "pendingUserInput",
-      state.pendingUserInput
-        ? {
-            id: state.pendingUserInput.id,
-            ...(state.pendingUserInput.kind ? { kind: state.pendingUserInput.kind } : {}),
-            question: state.pendingUserInput.question,
-            ...(state.pendingUserInput.reason ? { reason: state.pendingUserInput.reason } : {}),
-            options: state.pendingUserInput.options,
-            allowFreeform: state.pendingUserInput.allowFreeform,
-            ...(state.pendingUserInput.multiSelect ? { multiSelect: true } : {}),
-            ...(state.pendingUserInput.placeholder
-              ? { placeholder: state.pendingUserInput.placeholder }
-              : {}),
-            ...(state.pendingUserInput.tree ? { tree: state.pendingUserInput.tree } : {}),
-            ...(state.pendingUserInput.allowFiles !== undefined
-              ? { allowFiles: state.pendingUserInput.allowFiles }
-              : {}),
-            ...(state.pendingUserInput.allowDirectories !== undefined
-              ? { allowDirectories: state.pendingUserInput.allowDirectories }
-              : {}),
-            ...(state.pendingUserInput.formFields
-              ? { formFields: state.pendingUserInput.formFields }
-              : {}),
-            stepIndex: state.pendingUserInput.stepIndex,
-            stepCount: state.pendingUserInput.steps.length,
-            ...answeredWire(state.pendingUserInput)
-          }
-        : undefined
+      pendingUserInputWire(state.pendingUserInput)
     )
+  } satisfies Partial<StateSnapshot>;
+}
+
+export function createStateSnapshot(
+  deps: StateSnapshotDeps,
+  wire: SnapshotWireCaches
+): StateSnapshot {
+  const state = deps.store.getState();
+  const resumePolicy = resolveGenerationResumePolicy(state);
+  return {
+    ...conversationFields(deps, wire, state),
+    ...runFields(deps, wire, state, resumePolicy),
+    ...meterFields(deps, wire, state),
+    ...surfaceFields(deps, wire, state),
+    ...askFields(wire, state)
   };
 }
 
