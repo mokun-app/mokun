@@ -276,7 +276,7 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
-    "tools/presentation/presentation-spec-normalizer.ts": {
+    "tools/presentation/presentation-slide-layout-rules.ts": {
       "count": 1,
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
