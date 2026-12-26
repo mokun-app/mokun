@@ -27,7 +27,7 @@
 import path from "node:path";
 
 import { parseShell, type ShellUnit } from "../../sandbox/shell/shell-parse.js";
-import { workspaceRelativeFile } from "./shell-read-only.js";
+import { workspaceRelativeFile } from "./shell-runner-hazards.js";
 import { canonicalizeSandboxPath } from "../../sandbox/cache-paths.js";
 import { physicalPath } from "./shell-workspace-removal.js";
 

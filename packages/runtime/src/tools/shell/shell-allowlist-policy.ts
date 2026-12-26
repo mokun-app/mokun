@@ -8,7 +8,7 @@ import {
   shellCommandHasUnbalancedQuotes,
   splitShellCommandSegments
 } from "../../sandbox/shell/shell-command-segments.js";
-import { runnerCallLoadsForeignCode } from "./shell-read-only.js";
+import { runnerCallLoadsForeignCode } from "./shell-runner-hazards.js";
 import { classifyShellSafety, isPermanentlyAllowable } from "./shell-safety-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 

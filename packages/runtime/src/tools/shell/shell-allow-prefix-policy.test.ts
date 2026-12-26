@@ -7,7 +7,7 @@ import {
   suggestShellEscalationGrants
 } from "./shell-allow-prefix-policy.js";
 import { splitShellCommandDisplaySteps } from "../../sandbox/shell/shell-command-segments.js";
-import { RUNNER_OPTION_HAZARDS } from "./shell-read-only.js";
+import { RUNNER_OPTION_HAZARDS } from "./shell-runner-hazards.js";
 import { isShellCommandAllowed } from "./shell-allowlist-policy.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
