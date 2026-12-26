@@ -1,7 +1,6 @@
 import { APPROVAL_MODES, parseApprovalMode } from "../../permissions/approval-mode.js";
 import { setSessionApprovalMode } from "../../agent/session/session-approval-mode.js";
 import { resolvePlanApprovalAction } from "./plan-approval-processor.js";
-import { normalizeComposerQueueItem } from "../../agent/composer-queue.js";
 import { resolveGenerationResumePolicy } from "../../agent/generation-resume-policy.js";
 import type { ComposerCommandHint } from "../../agent/commands.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
@@ -25,6 +24,11 @@ import {
   type RevertFileParams,
   type RewindParams
 } from "./checkpoint-rewind-actions.js";
+import {
+  clearComposerQueue,
+  steerComposerQueue,
+  updateComposerQueue
+} from "./generation-queue-actions.js";
 import { rejectUnavailableModel } from "./generation-model-preflight.js";
 import { admitSendOnce, type SendMessageParams } from "./generation-send.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
@@ -65,67 +69,17 @@ export async function handleGenerationAction(
     case "clearComposerQueue":
       return { handled: true, result: clearComposerQueue(deps, params) };
 
-    case "updateComposerQueue": {
-      const text =
-        typeof (params as { text?: unknown })?.text === "string"
-          ? (params as { text: string }).text
-          : "";
-      const queue = deps.store.getState().composerQueue ?? [];
-      const id = queueItemIdParam(params);
-      const current = id === undefined ? queue[0] : queue.find((item) => item.id === id);
-      if (!current) {
-        return { handled: true, result: { success: false, reason: "no queued message" } };
-      }
-      const next = normalizeComposerQueueItem({
-        text,
-        id: current.id,
-        now: current.queuedAt,
-        ...(current.imageAttachmentIds ? { imageAttachmentIds: current.imageAttachmentIds } : {}),
-        ...(current.documentAttachmentIds
-          ? { documentAttachmentIds: current.documentAttachmentIds }
-          : {}),
-        ...(current.chatMcpServers ? { chatMcpServers: current.chatMcpServers } : {}),
-        ...(current.commandHint !== undefined ? { commandHint: current.commandHint } : {}),
-        ...(current.goal ? { goal: true } : {}),
-        ...(current.steer ? { steer: true } : {}),
-        ...(current.fromSession ? { fromSession: current.fromSession } : {}),
-        ...(current.untrustedInput ? { untrustedInput: current.untrustedInput } : {})
-      });
-      if (!next) {
-        deps.agentController.clearComposerQueue(current.id);
-        return { handled: true, result: { success: true, cleared: true } };
-      }
-      deps.agentController.replaceComposerQueueItem(next);
-      return { handled: true, result: { success: true } };
-    }
+    case "updateComposerQueue":
+      return { handled: true, result: updateComposerQueue(deps, params) };
 
-    case "setApprovalMode": {
-      const mode = parseApprovalMode((params as { mode?: unknown } | undefined)?.mode);
-      if (!mode) {
-        return {
-          handled: true,
-          result: { success: false, reason: `mode must be ${APPROVAL_MODES.join("|")}` }
-        };
-      }
-      setSessionApprovalMode(deps.store, mode);
-      context.broadcastState();
-      return { handled: true, result: { success: true } };
-    }
+    case "setApprovalMode":
+      return { handled: true, result: setApprovalMode(context, params) };
 
     case "resolvePlanApproval":
       return resolvePlanApprovalAction(deps, params, context.signal);
 
-    case "steerComposerQueue": {
-      const id = queueItemIdParam(params);
-      if (id === undefined) {
-        return { handled: true, result: { success: false, reason: "id is required" } };
-      }
-      const steered = deps.agentController.steerComposerQueue(id);
-      return {
-        handled: true,
-        result: steered.ok ? { success: true } : { success: false, reason: steered.reason }
-      };
-    }
+    case "steerComposerQueue":
+      return { handled: true, result: steerComposerQueue(deps, params) };
 
     case "rewindTo":
       return { handled: true, result: rewindTo(deps, params as RewindParams) };
@@ -150,35 +104,16 @@ export async function handleGenerationAction(
         result: await editUserMessage(deps, params as EditUserMessageParams)
       };
 
-    case "refreshWorkspaceSummary": {
-      if (!deps.refreshWorkspaceSummary) {
-        return { handled: true, result: { success: false, reason: "refresh not available" } };
-      }
-      const { workspaceRoot } = (params ?? {}) as { workspaceRoot?: string };
-      await deps.refreshWorkspaceSummary(workspaceRoot);
-      context.broadcastState();
-      return { handled: true, result: { success: true } };
-    }
+    case "refreshWorkspaceSummary":
+      return { handled: true, result: await refreshWorkspaceSummary(context, params) };
 
     case "cancel":
       deps.agentController.cancel();
       deps.getBrowserPane?.()?.drive.reset();
       return { handled: true, result: { success: true } };
 
-    case "resume": {
-      const resumePolicy = resolveGenerationResumePolicy(deps.store.getState());
-      if (!resumePolicy.canResume) {
-        return {
-          handled: true,
-          result: {
-            success: false,
-            reason: resumePolicy.unavailableReason ?? "No interrupted generation to continue"
-          }
-        };
-      }
-      await deps.agentController.sendComposer("", { isResume: true });
-      return { handled: true, result: { success: true } };
-    }
+    case "resume":
+      return { handled: true, result: await resumeGeneration(deps) };
 
     case "clearMessages":
       deps.store.setState((prev) => ({
@@ -190,6 +125,60 @@ export async function handleGenerationAction(
   }
 
   return { handled: false };
+}
+
+function setApprovalMode(context: GenerationProcessorContext, params: unknown): unknown {
+  const mode = parseApprovalMode((params as { mode?: unknown } | undefined)?.mode);
+  if (!mode) return { success: false, reason: `mode must be ${APPROVAL_MODES.join("|")}` };
+  setSessionApprovalMode(context.deps.store, mode);
+  context.broadcastState();
+  return { success: true };
+}
+
+async function refreshWorkspaceSummary(
+  context: GenerationProcessorContext,
+  params: unknown
+): Promise<unknown> {
+  const { deps } = context;
+  if (!deps.refreshWorkspaceSummary) return { success: false, reason: "refresh not available" };
+  const { workspaceRoot } = (params ?? {}) as { workspaceRoot?: string };
+  await deps.refreshWorkspaceSummary(workspaceRoot);
+  context.broadcastState();
+  return { success: true };
+}
+
+async function resumeGeneration(
+  deps: Pick<IpcServerDeps, "agentController" | "store">
+): Promise<unknown> {
+  const resumePolicy = resolveGenerationResumePolicy(deps.store.getState());
+  if (!resumePolicy.canResume) {
+    return {
+      success: false,
+      reason: resumePolicy.unavailableReason ?? "No interrupted generation to continue"
+    };
+  }
+  await deps.agentController.sendComposer("", { isResume: true });
+  return { success: true };
+}
+
+/** A resend runs on its own; a failure to start ends the run and says why. */
+function reportFailedResend(
+  deps: Pick<IpcServerDeps, "store">,
+  sendPromise: Promise<unknown>,
+  action: "regenerateResponse" | "editUserMessage"
+): void {
+  void sendPromise.catch((error) => {
+    console.error(`[ipc-server] ${action} failed:`, error);
+    deps.store.setState((prev) => ({
+      ...prev,
+      generating: false,
+      isLoading: false
+    }));
+    deps.store.applyNotice("start_failed", {
+      source: "stream",
+      detail: unknownErrorMessage(error)
+    });
+  });
 }
 
 /** What made the original row not purely the user's: a re-send keeps its sender and declared outside content. */
@@ -251,18 +240,7 @@ async function regenerateResponse(
     documentAttachments: readmitted.documents,
     ...(readmitted.failures.length > 0 ? { attachmentFailures: readmitted.failures } : {})
   });
-  void sendPromise.catch((error) => {
-    console.error("[ipc-server] regenerateResponse failed:", error);
-    deps.store.setState((prev) => ({
-      ...prev,
-      generating: false,
-      isLoading: false
-    }));
-    deps.store.applyNotice("start_failed", {
-      source: "stream",
-      detail: unknownErrorMessage(error)
-    });
-  });
+  reportFailedResend(deps, sendPromise, "regenerateResponse");
   releaseAfterRun(deps.attachments, readmitted.ids, sendPromise);
   return { success: true };
 }
@@ -336,36 +314,7 @@ async function editUserMessage(
     ...(Array.isArray(params.chatMcpServers) ? { chatMcpServers: params.chatMcpServers } : {}),
     ...(params.goal ? { goal: true } : {})
   });
-  void sendPromise.catch((error) => {
-    console.error("[ipc-server] editUserMessage failed:", error);
-    deps.store.setState((prev) => ({
-      ...prev,
-      generating: false,
-      isLoading: false
-    }));
-    deps.store.applyNotice("start_failed", {
-      source: "stream",
-      detail: unknownErrorMessage(error)
-    });
-  });
+  reportFailedResend(deps, sendPromise, "editUserMessage");
   releaseAfterRun(deps.attachments, runIds, sendPromise);
   return { success: true };
-}
-
-/** No id means "clear all"; an id that is present but unusable is a client bug, never "clear all". */
-function clearComposerQueue(
-  deps: Pick<IpcServerDeps, "agentController">,
-  params: unknown
-): { success: boolean; reason?: string } {
-  const rawId = (params as { id?: unknown } | undefined)?.id;
-  const named = rawId !== undefined && rawId !== null;
-  const id = named ? queueItemIdParam(params) : undefined;
-  if (named && id === undefined) return { success: false, reason: "id must be a non-empty string" };
-  deps.agentController.clearComposerQueue(id);
-  return { success: true };
-}
-
-function queueItemIdParam(params: unknown): string | undefined {
-  const id = (params as { id?: unknown } | undefined)?.id;
-  return typeof id === "string" && id.trim() ? id : undefined;
 }
