@@ -99,6 +99,74 @@ export interface GitControlTripwire {
   run: <T>(cwd: string, fn: () => Promise<T>, refuse: (message: string) => T) => Promise<T>;
 }
 
+/** What a tripwire knows: the accepted state per repository and where it comes from. */
+interface TripwireMemory {
+  repositories: Map<string, RepositoryState>;
+  listConfig: (cwd: string) => string;
+  store: (() => GitControlStore | undefined) | undefined;
+  claim: ((dirs: GitDirs, inert: () => boolean) => void) | undefined;
+}
+
+function setAccepted(
+  memory: TripwireMemory,
+  repository: string,
+  state: RepositoryState,
+  snapshot: GitControlSnapshot
+): void {
+  state.accepted = snapshot;
+  const target = memory.store?.();
+  const digest = digestOfControl(snapshot);
+  if (!target || state.persisted === digest) return;
+  state.persisted = digest;
+  target.save(repository, snapshot);
+}
+
+/**
+ * The files are read again until the set of files read matches the set whose
+ * stat was taken beforehand: a write landing during a read then always shows
+ * on the next look.
+ */
+function readStable(memory: TripwireMemory, dirs: GitDirs, previous: readonly string[]) {
+  const listing = () => memory.listConfig(dirs.toplevel);
+  let watched = previous;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const statKey = statKeyOf(watched);
+    const snapshot = readGitControl(dirs, listing);
+    if (snapshot.watched.join("\0") === watched.join("\0")) return { snapshot, statKey };
+    watched = snapshot.watched;
+  }
+  return { snapshot: readGitControl(dirs, listing), statKey: "" };
+}
+
+/** The repository at `cwd` as it is now; the first look accepts it (or what the store kept). */
+function observeRepository(
+  memory: TripwireMemory,
+  cwd: string
+): { repository: string; state: RepositoryState } | null {
+  const dirs = locateGitDirs(cwd);
+  if (!dirs) return null;
+  memory.claim?.(dirs, () =>
+    controlIsInert(readGitControl(dirs, () => memory.listConfig(dirs.toplevel)))
+  );
+  const known = memory.repositories.get(dirs.gitDir);
+  if (known && statKeyOf(known.observed.snapshot.watched) === known.observed.statKey) {
+    return { repository: dirs.gitDir, state: known };
+  }
+  const observed = readStable(memory, dirs, known?.observed.snapshot.watched ?? []);
+  if (known) {
+    known.observed = observed;
+    return { repository: dirs.gitDir, state: known };
+  }
+  const stored = memory.store?.()?.load(dirs.gitDir);
+  const state: RepositoryState = {
+    accepted: stored ? adoptOwnWrites(stored, observed.snapshot) : observed.snapshot,
+    observed
+  };
+  memory.repositories.set(dirs.gitDir, state);
+  setAccepted(memory, dirs.gitDir, state, state.accepted);
+  return { repository: dirs.gitDir, state };
+}
+
 /**
  * `listConfig(cwd)` returns `git config --list --show-origin -z` for the repository at `cwd`.
  * `claim` sees each repository before it is read, with whether its control files are inert
@@ -109,55 +177,8 @@ export function createGitControlTripwire(
   store?: () => GitControlStore | undefined,
   claim?: (dirs: GitDirs, inert: () => boolean) => void
 ): GitControlTripwire {
-  const repositories = new Map<string, RepositoryState>();
-
-  function setAccepted(repository: string, state: RepositoryState, snapshot: GitControlSnapshot) {
-    state.accepted = snapshot;
-    const target = store?.();
-    const digest = digestOfControl(snapshot);
-    if (!target || state.persisted === digest) return;
-    state.persisted = digest;
-    target.save(repository, snapshot);
-  }
-
-  /**
-   * The files are read again until the set of files read matches the set whose
-   * stat was taken beforehand: a write landing during a read then always shows
-   * on the next look.
-   */
-  function read(dirs: GitDirs, previous: readonly string[]) {
-    let watched = previous;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      const statKey = statKeyOf(watched);
-      const snapshot = readGitControl(dirs, () => listConfig(dirs.toplevel));
-      if (snapshot.watched.join("\0") === watched.join("\0")) return { snapshot, statKey };
-      watched = snapshot.watched;
-    }
-    return { snapshot: readGitControl(dirs, () => listConfig(dirs.toplevel)), statKey: "" };
-  }
-
-  function observe(cwd: string): { repository: string; state: RepositoryState } | null {
-    const dirs = locateGitDirs(cwd);
-    if (!dirs) return null;
-    claim?.(dirs, () => controlIsInert(readGitControl(dirs, () => listConfig(dirs.toplevel))));
-    const known = repositories.get(dirs.gitDir);
-    if (known && statKeyOf(known.observed.snapshot.watched) === known.observed.statKey) {
-      return { repository: dirs.gitDir, state: known };
-    }
-    const observed = read(dirs, known?.observed.snapshot.watched ?? []);
-    if (known) {
-      known.observed = observed;
-      return { repository: dirs.gitDir, state: known };
-    }
-    const stored = store?.()?.load(dirs.gitDir);
-    const state: RepositoryState = {
-      accepted: stored ? adoptOwnWrites(stored, observed.snapshot) : observed.snapshot,
-      observed
-    };
-    repositories.set(dirs.gitDir, state);
-    setAccepted(dirs.gitDir, state, state.accepted);
-    return { repository: dirs.gitDir, state };
-  }
+  const memory: TripwireMemory = { repositories: new Map(), listConfig, store, claim };
+  const observe = (cwd: string) => observeRepository(memory, cwd);
 
   function check(cwd: string): GitControlChange | null {
     const seen = observe(cwd);
@@ -170,8 +191,8 @@ export function createGitControlTripwire(
   }
 
   function accept(change: GitControlChange): void {
-    const state = repositories.get(change.repository);
-    if (state) setAccepted(change.repository, state, change.snapshot);
+    const state = memory.repositories.get(change.repository);
+    if (state) setAccepted(memory, change.repository, state, change.snapshot);
   }
 
   function gate(cwd: string): string | null {
@@ -199,6 +220,7 @@ export function createGitControlTripwire(
       const seen = observe(cwd);
       if (seen && before) {
         setAccepted(
+          memory,
           seen.repository,
           seen.state,
           adoptOwnWrites(before, seen.state.observed.snapshot)

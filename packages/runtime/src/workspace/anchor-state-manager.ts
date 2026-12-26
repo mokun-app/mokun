@@ -128,24 +128,46 @@ export class AnchorStateManager {
     }
 
     if (!tracked) {
-      const usedWords = new Set<string>();
-      const pool = [...AnchorStateManager.getDictionary()];
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j]!, pool[i]!];
-      }
-
-      const anchors = currentLines.map(() => {
-        const w = AnchorStateManager.getUniqueWord(usedWords, pool);
-        usedWords.add(w);
-        return w;
-      });
-
-      tracked = { hashes: currentHashes, anchors, usedWords, availablePool: pool };
+      tracked = AnchorStateManager.freshDocument(currentLines, currentHashes);
       AnchorStateManager.updateState(absolutePath, tracked, taskId);
-      return anchors;
+      return tracked.anchors;
     }
 
+    tracked = AnchorStateManager.carryAnchors(tracked, currentHashes);
+    AnchorStateManager.updateState(absolutePath, tracked, taskId);
+    return tracked.anchors;
+  }
+
+  private static shuffle(pool: string[]): void {
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+    }
+  }
+
+  /** A document seen for the first time: every line takes an unused word from a shuffled pool. */
+  private static freshDocument(
+    currentLines: string[],
+    currentHashes: TrackedDocument["hashes"]
+  ): TrackedDocument {
+    const usedWords = new Set<string>();
+    const pool = [...AnchorStateManager.getDictionary()];
+    AnchorStateManager.shuffle(pool);
+
+    const anchors = currentLines.map(() => {
+      const w = AnchorStateManager.getUniqueWord(usedWords, pool);
+      usedWords.add(w);
+      return w;
+    });
+
+    return { hashes: currentHashes, anchors, usedWords, availablePool: pool };
+  }
+
+  /** Unchanged lines keep their anchor; added lines take new words. */
+  private static carryAnchors(
+    tracked: TrackedDocument,
+    currentHashes: TrackedDocument["hashes"]
+  ): TrackedDocument {
     const changes = diffLibrary().diffArrays(Array.from(tracked.hashes), Array.from(currentHashes));
 
     const newAnchors: string[] = [];
@@ -156,10 +178,7 @@ export class AnchorStateManager {
       for (const word of dict) {
         if (!newUsedWords.has(word)) pool.push(word);
       }
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j]!, pool[i]!];
-      }
+      AnchorStateManager.shuffle(pool);
     }
 
     let oldIdx = 0;
@@ -182,14 +201,12 @@ export class AnchorStateManager {
       }
     }
 
-    tracked = {
+    return {
       hashes: currentHashes,
       anchors: newAnchors,
       usedWords: newUsedWords,
       availablePool: pool
     };
-    AnchorStateManager.updateState(absolutePath, tracked, taskId);
-    return newAnchors;
   }
 
   private static updateState(

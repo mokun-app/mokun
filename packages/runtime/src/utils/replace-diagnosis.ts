@@ -201,10 +201,66 @@ function firstDivergingLine(
   return null;
 }
 
-export function diagnoseMiss(
-  content: string,
-  oldText: string
-): { diagnosis: string; suggestedOldString?: string; mismatch?: MissMismatch } {
+type MissDiagnosis = {
+  diagnosis: string;
+  suggestedOldString?: string;
+  mismatch?: MissMismatch;
+};
+
+/** The needle's first line is on exactly one file line (`hit`): say where the block parts from it. */
+function diagnoseSingleHit(
+  lines: readonly string[],
+  oldText: string,
+  hit: number,
+  suggestion: ReturnType<typeof findSuggestedOldString>
+): MissDiagnosis {
+  const line = lines[hit] ?? "";
+  const want = oldText.split("\n")[0] ?? "";
+  const start = (suggestion?.startLine ?? hit + 1) - 1;
+  const mismatch = firstDivergingLine(lines, oldText.split("\n"), start);
+  const wantWs = leadingWs(want);
+  const haveWs = leadingWs(line);
+  // Name only what differs: an indent comparison of two equal indents sends
+  // the model hunting for whitespace when the block's content moved on.
+  const indent =
+    wantWs !== haveWs
+      ? `Its leading whitespace differs: "${revealWhitespace(wantWs)}" vs file "${revealWhitespace(haveWs)}". `
+      : "";
+  const divergence = mismatch
+    ? `The block diverges at old_string line ${mismatch.needle_line} = file line ${mismatch.file_line} (see mismatch): the file there no longer reads as your old_string. `
+    : suggestion?.kind === "first-line-substring-window"
+      ? "The first line is only part of the file line; old_string lines must match whole file lines. "
+      : "";
+  return {
+    diagnosis:
+      `old_string not found as an exact block; its first line matches file line ${hit + 1}. ` +
+      indent +
+      divergence +
+      (suggestion
+        ? "NEXT: paste suggested_old_string (the file's current bytes for this window) as old_string, or re-read that region, then retry."
+        : "NEXT: copy the exact bytes of the file lines from the line named above into old_string and retry."),
+    ...(suggestion ? { suggestedOldString: suggestion.suggestedOldString } : {}),
+    ...(mismatch ? { mismatch } : {})
+  };
+}
+
+function diagnoseLooseHits(trimmedHits: readonly number[]): MissDiagnosis {
+  const listed = trimmedHits
+    .slice(0, LOOSE_HIT_LINES_LISTED)
+    .map((i) => i + 1)
+    .join(", ");
+  const more =
+    trimmedHits.length > LOOSE_HIT_LINES_LISTED
+      ? `, … (+${trimmedHits.length - LOOSE_HIT_LINES_LISTED})`
+      : "";
+  return {
+    diagnosis:
+      `old_string not found exactly; ${trimmedHits.length} lines loosely match the first line (lines ${listed}${more}). ` +
+      "Enlarge old_string with the lines around one of them so it is unique, then retry."
+  };
+}
+
+export function diagnoseMiss(content: string, oldText: string): MissDiagnosis {
   const first = oldText.trim().split("\n")[0]?.trim() ?? "";
   if (!first) {
     return { diagnosis: "old_string not found (empty/whitespace-only needle)." };
@@ -217,52 +273,9 @@ export function diagnoseMiss(
     if (lines[i]?.trim().includes(first) || lines[i]?.trim() === first) trimmedHits.push(i);
   }
 
-  if (trimmedHits.length === 1) {
-    const line = lines[trimmedHits[0]!] ?? "";
-    const want = oldText.split("\n")[0] ?? "";
-    const start = (suggestion?.startLine ?? trimmedHits[0]! + 1) - 1;
-    const mismatch = firstDivergingLine(lines, oldText.split("\n"), start);
-    const wantWs = leadingWs(want);
-    const haveWs = leadingWs(line);
-    // Name only what differs: an indent comparison of two equal indents sends
-    // the model hunting for whitespace when the block's content moved on.
-    const indent =
-      wantWs !== haveWs
-        ? `Its leading whitespace differs: "${revealWhitespace(wantWs)}" vs file "${revealWhitespace(haveWs)}". `
-        : "";
-    const divergence = mismatch
-      ? `The block diverges at old_string line ${mismatch.needle_line} = file line ${mismatch.file_line} (see mismatch): the file there no longer reads as your old_string. `
-      : suggestion?.kind === "first-line-substring-window"
-        ? "The first line is only part of the file line; old_string lines must match whole file lines. "
-        : "";
-    return {
-      diagnosis:
-        `old_string not found as an exact block; its first line matches file line ${trimmedHits[0]! + 1}. ` +
-        indent +
-        divergence +
-        (suggestion
-          ? "NEXT: paste suggested_old_string (the file's current bytes for this window) as old_string, or re-read that region, then retry."
-          : "NEXT: copy the exact bytes of the file lines from the line named above into old_string and retry."),
-      ...(suggestion ? { suggestedOldString: suggestion.suggestedOldString } : {}),
-      ...(mismatch ? { mismatch } : {})
-    };
-  }
-
-  if (trimmedHits.length > 1) {
-    const listed = trimmedHits
-      .slice(0, LOOSE_HIT_LINES_LISTED)
-      .map((i) => i + 1)
-      .join(", ");
-    const more =
-      trimmedHits.length > LOOSE_HIT_LINES_LISTED
-        ? `, … (+${trimmedHits.length - LOOSE_HIT_LINES_LISTED})`
-        : "";
-    return {
-      diagnosis:
-        `old_string not found exactly; ${trimmedHits.length} lines loosely match the first line (lines ${listed}${more}). ` +
-        "Enlarge old_string with the lines around one of them so it is unique, then retry."
-    };
-  }
+  if (trimmedHits.length === 1)
+    return diagnoseSingleHit(lines, oldText, trimmedHits[0]!, suggestion);
+  if (trimmedHits.length > 1) return diagnoseLooseHits(trimmedHits);
 
   const frag = oldText.trim();
   if (frag.length >= 12) {

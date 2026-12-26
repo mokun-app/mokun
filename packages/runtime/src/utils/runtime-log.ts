@@ -130,6 +130,38 @@ function createLineSplitter(): {
   };
 }
 
+type RecordBody = { line: string } | { tag?: string; msg: string; fields?: RuntimeLogFields };
+
+/** Stamps, renders and redacts one record and writes it through the stream's own `write`. */
+function recordWriter(target: {
+  stream: RuntimeLogStream;
+  original: RuntimeLogStream["write"];
+  format: RuntimeLogFormat;
+  now: () => Date;
+  pid: number;
+  role: string;
+}): (body: RecordBody, cb?: WriteCallback) => boolean {
+  const { stream, original, format, now, pid, role } = target;
+  return (body, cb) => {
+    const record = { ts: now().toISOString(), pid, role, ...body };
+    // The one gate every stderr line passes: provider error bodies and thrown objects reach
+    // it unfiltered, and the log file outlives the run.
+    const text = `${redactSecretText(formatRuntimeLogLine(record, format))}\n`;
+    return cb ? original.call(stream, text, cb) : original.call(stream, text);
+  };
+}
+
+function passThrough(
+  stream: RuntimeLogStream,
+  original: RuntimeLogStream["write"],
+  chunk: string | Uint8Array,
+  encoding: BufferEncoding | undefined,
+  cb: WriteCallback | undefined
+): boolean {
+  if (encoding) return original.call(stream, chunk, encoding, cb);
+  return cb ? original.call(stream, chunk, cb) : original.call(stream, chunk);
+}
+
 /**
  * Stamps every complete line written to `stream` (default stderr). Idempotent:
  * a second call returns the first call's uninstall. Partial text is held until
@@ -148,25 +180,7 @@ export function installRuntimeLogStamp(options: RuntimeLogStampOptions): () => v
   let enabled = true;
   let busy = false;
 
-  const writeRecord = (
-    body: { line: string } | { tag?: string; msg: string; fields?: RuntimeLogFields },
-    cb?: WriteCallback
-  ): boolean => {
-    const record = { ts: now().toISOString(), pid, role: options.role, ...body };
-    // The one gate every stderr line passes: provider error bodies and thrown objects reach
-    // it unfiltered, and the log file outlives the run.
-    const text = `${redactSecretText(formatRuntimeLogLine(record, format))}\n`;
-    return cb ? original.call(stream, text, cb) : original.call(stream, text);
-  };
-  const passThrough = (
-    chunk: string | Uint8Array,
-    encoding: BufferEncoding | undefined,
-    cb: WriteCallback | undefined
-  ): boolean => {
-    if (encoding) return original.call(stream, chunk, encoding, cb);
-    return cb ? original.call(stream, chunk, cb) : original.call(stream, chunk);
-  };
-
+  const writeRecord = recordWriter({ stream, original, format, now, pid, role: options.role });
   const wrapped = (
     chunk: string | Uint8Array,
     encodingOrCb?: BufferEncoding | WriteCallback,
@@ -174,7 +188,7 @@ export function installRuntimeLogStamp(options: RuntimeLogStampOptions): () => v
   ): boolean => {
     const encoding = typeof encodingOrCb === "string" ? encodingOrCb : undefined;
     const cb = typeof encodingOrCb === "function" ? encodingOrCb : maybeCb;
-    if (!enabled || busy) return passThrough(chunk, encoding, cb);
+    if (!enabled || busy) return passThrough(stream, original, chunk, encoding, cb);
     busy = true;
     try {
       const lines = splitter.push(chunk, encoding);
@@ -187,7 +201,7 @@ export function installRuntimeLogStamp(options: RuntimeLogStampOptions): () => v
     } catch (error) {
       noteSuppressedError("runtime-log.write", error, "best-effort");
       try {
-        return passThrough(chunk, encoding, cb);
+        return passThrough(stream, original, chunk, encoding, cb);
       } catch (inner) {
         noteSuppressedError("runtime-log.write-fallback", inner, "best-effort");
         return false;
