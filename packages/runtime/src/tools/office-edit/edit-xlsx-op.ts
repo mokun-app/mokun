@@ -8,7 +8,8 @@ import { unwrapRowCells } from "../office-table-normalize.js";
 import { type FormulaTextCell } from "../office-formula-text.js";
 import type { OoxmlPackage } from "./ooxml-package.js";
 import type { XlsxLibraryOp } from "./xlsx-library-ops.js";
-import { xlsxAppendRows, xlsxSetCells, type XlsxCellInput } from "./xlsx-ops.js";
+import { xlsxAppendRows, xlsxSetCells } from "./xlsx-ops.js";
+import type { XlsxCellInput } from "./xlsx-sheet-xml.js";
 
 /**
  * A cell value as a person means it. Models wrap it — `{text: "Apr"}`,
