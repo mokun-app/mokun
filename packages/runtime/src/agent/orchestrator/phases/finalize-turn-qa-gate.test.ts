@@ -77,6 +77,7 @@ function makeContext(
     ...facts
   });
   const host = hostStub<OrchestratorHost & FinalizePhaseHost>({
+    owner: {},
     responseMode: "chat",
     finalQaGateMode: "off",
     unresolvedPartialDeliverables: new Map(),
@@ -272,7 +273,7 @@ describe("runCompletionGates QA exhaustion", () => {
       registry: { all: () => [] },
       transitionTurn: vi.fn(),
       emitTurnEndedToClient: vi.fn(),
-      getTodos: () => [],
+      owner: { getTodos: () => [] },
       history: { addMessage: vi.fn(), addSystemNoticeOnce: vi.fn(), hasSystemNotice: () => false },
       recordRecovery: vi.fn(),
       recordOutcomeAwareQaNudge: vi.fn(() => qaNudgeEvent(true, 1))
@@ -337,7 +338,7 @@ describe("runCompletionGates QA exhaustion", () => {
       registry: { all: () => [] },
       transitionTurn: vi.fn(),
       emitTurnEndedToClient: vi.fn(),
-      getTodos: () => [{ status: "pending", content: "Finish the docs" }],
+      owner: { getTodos: () => [{ status: "pending", content: "Finish the docs" }] },
       history: { addMessage: vi.fn(), addSystemNoticeOnce: vi.fn(), hasSystemNotice: () => false },
       recordRecovery: vi.fn(),
       recordOutcomeAwareQaNudge: vi
@@ -414,7 +415,7 @@ describe("runCompletionGates open work after the one reminder", () => {
       turnState: { isTerminal: () => false },
       transitionTurn: vi.fn(),
       emitTurnEndedToClient: vi.fn(),
-      getTodos: () => [{ id: "1", status: "pending", content: "Add health pickups" }],
+      owner: { getTodos: () => [{ id: "1", status: "pending", content: "Add health pickups" }] },
       history,
       recordRecovery: vi.fn(),
       recordOutcomeAwareQaNudge: vi.fn(() => qaNudgeEvent(args.reminderAllowed, 2))
@@ -534,7 +535,7 @@ describe("runCompletionGates structural plan projection", () => {
         responseMode: "code",
         finalQaGateMode: "off",
         registry: { all: () => [{ name: "workspace_browser_verify" }] },
-        getTodos: () => [],
+        owner: { getTodos: () => [] },
         transitionTurn: vi.fn(),
         history: {
           addMessage: vi.fn(),
@@ -638,7 +639,7 @@ describe("runCompletionGates final verification ownership", () => {
       emitTurnEndedToClient: vi.fn(),
       history: { addMessage: vi.fn(), addSystemNoticeOnce: vi.fn(), hasSystemNotice: () => false },
       recordRecovery: vi.fn(),
-      getTodos: () => [],
+      owner: { getTodos: () => [] },
       recordOutcomeAwareQaNudge: vi.fn(() => qaNudgeEvent(true, 1)),
       traceRecorder: { record: (event: unknown) => traced.push(event) }
     });
@@ -710,7 +711,7 @@ describe("runCompletionGates final verification that could not run", () => {
       registry: { all: () => [] },
       transitionTurn: vi.fn(),
       emitTurnEndedToClient: vi.fn(),
-      getTodos: () => [],
+      owner: { getTodos: () => [] },
       history: { addMessage: vi.fn(), addSystemNoticeOnce: vi.fn(), hasSystemNotice: () => false },
       recordRecovery: vi.fn(),
       recordOutcomeAwareQaNudge: nudge
@@ -805,7 +806,7 @@ describe("runCompletionGates a last slice waiting for the final tier's evidence"
       registry: { all: () => [{ name: "workspace_verify_project" }] },
       transitionTurn: vi.fn(),
       emitTurnEndedToClient: vi.fn(),
-      getTodos: () => [],
+      owner: { getTodos: () => [] },
       history: { addMessage: vi.fn(), addSystemNoticeOnce: vi.fn(), hasSystemNotice: () => false },
       recordRecovery: vi.fn(),
       recordOutcomeAwareQaNudge: vi.fn(() => qaNudgeEvent(true, 1))

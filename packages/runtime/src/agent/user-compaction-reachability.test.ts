@@ -167,7 +167,7 @@ describe("/compact on a live orchestrator", () => {
       systemPrompt: "system",
       toolSurface,
       activeRunControls: new Map(),
-      getServedContextTokens: undefined,
+      owner: { getServedContextTokens: undefined },
       modelProfileCache: new Map(),
       modelForRole: modelForRole as never
     };

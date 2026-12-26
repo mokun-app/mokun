@@ -5,6 +5,7 @@
  * same way (`acceptOpenWork`).
  */
 
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import { presentChangedFiles } from "../../harness-auto-verify.js";
 import { listOpenTodos } from "../../todo-completion-gate.js";
 import { isVerifyKind } from "../../../tools/todo.js";
@@ -87,10 +88,8 @@ export async function unverifiedSliceWork(
 }
 
 async function collectStructuralOpenWork(
-  host: Pick<
-    OrchestratorHost,
-    "getActiveTodoObligationEpochId" | "getTodos" | "registry" | "workspaceRoot"
-  >,
+  host: Pick<OrchestratorHost, "registry" | "workspaceRoot"> &
+    OwnerCallbacksHost<"getActiveTodoObligationEpochId" | "getTodos">,
   loopCtx: TurnContext["loopCtx"],
   evidenceMayArrive: boolean
 ): Promise<{
@@ -99,9 +98,9 @@ async function collectStructuralOpenWork(
   reconciliationAvailable: boolean;
   evidencePending: boolean;
 }> {
-  const epochId = host.getActiveTodoObligationEpochId?.() ?? null;
-  const todos = listOpenTodos(host.getTodos?.(), "work", epochId);
-  const verifyTodos = listOpenTodos(host.getTodos?.(), "verify", epochId);
+  const epochId = host.owner.getActiveTodoObligationEpochId?.() ?? null;
+  const todos = listOpenTodos(host.owner.getTodos?.(), "work", epochId);
+  const verifyTodos = listOpenTodos(host.owner.getTodos?.(), "verify", epochId);
   const changedFiles = presentChangedFiles(host.workspaceRoot, [
     ...loopCtx.files.filesModifiedThisSession.keys()
   ]);

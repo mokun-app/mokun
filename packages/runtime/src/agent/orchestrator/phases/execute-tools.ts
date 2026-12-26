@@ -17,6 +17,7 @@
  * to `execute-tools-guard-and-run.ts`, never on `TurnContext`.
  */
 
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import type { RunHandleHost } from "../host-run-state.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import { commitAnswerAndFinalize } from "./finalize-turn.js";
@@ -59,7 +60,6 @@ import {
   type RecordAndEffectsHost,
   recordBatchAndRunEffects
 } from "./execute-tools-batch-effects.js";
-import type { ExecutePhaseHost } from "./phase-hosts.js";
 import { spendRecovery } from "../recovery/recovery-facade.js";
 import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
@@ -105,21 +105,22 @@ interface SplitBatch {
 
 /** Resolves fork-skill and capability calls to what really runs, then splits off the sub-agent calls. */
 function splitToolBatch(
-  host: Pick<OrchestratorHost, "registry" | "resolveCapabilityCall"> &
-    Pick<ExecutePhaseHost, "forkSkillCall"> &
+  host: Pick<OrchestratorHost, "registry"> &
+    OwnerCallbacksHost<"resolveCapabilityCall"> &
+    OwnerCallbacksHost<"forkSkillCall"> &
     ToolSurfaceStateHost<"activeToolSnapshot">,
   loopCtx: TurnContext["loopCtx"],
   toolCalls: ProviderToolCall[]
 ): SplitBatch {
   // A `context: fork` skill runs as a sub-agent.
-  const forked = host.forkSkillCall
-    ? toolCalls.map((tc) => host.forkSkillCall!(tc, loopCtx.userMessage) ?? tc)
+  const forked = host.owner.forkSkillCall
+    ? toolCalls.map((tc) => host.owner.forkSkillCall!(tc, loopCtx.userMessage) ?? tc)
     : toolCalls;
   // `call_mcp_tool` runs as its inner `mcp_*` tool from here on (same call id),
   // so every guard / permission / budget plane sees the real tool.
   const { calls: batch, admitted } = admitCapabilityCalls(
     forked,
-    host.resolveCapabilityCall,
+    host.owner.resolveCapabilityCall,
     (name) => isToolInSnapshot(host.toolSurface.activeToolSnapshot, name) && host.registry.has(name)
   );
   const spawnCalls = batch.filter((tc) => SUB_AGENT_TOOL_NAMES.has(tc.function.name));
@@ -240,11 +241,9 @@ export type ExecuteToolsHost = GuardAndExecuteStepHost &
   Parameters<typeof applyPostToolCallBookkeeping>[0] &
   Parameters<typeof runSpawnSubAgentsPhase>[0] &
   Parameters<typeof commitAnswerAndFinalize>[0] &
-  Pick<
-    OrchestratorHost,
-    "discardVisibleAssistantTurn" | "emitTurnEndedToClient" | "resolveCapabilityCall"
-  > &
-  Pick<ExecutePhaseHost, "forkSkillCall">;
+  Pick<OrchestratorHost, "discardVisibleAssistantTurn" | "emitTurnEndedToClient"> &
+  OwnerCallbacksHost<"resolveCapabilityCall"> &
+  OwnerCallbacksHost<"forkSkillCall">;
 
 /** Runs policy + executing + recording for one turn's resolved tool calls (possibly empty). */
 export async function runExecuteToolsPhase(

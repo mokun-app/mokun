@@ -43,9 +43,11 @@ describe("resolvePromptBudgetForFixedRequest", () => {
     let probes = 0;
     const budget = await resolvePromptBudgetForFixedRequest(
       {
-        getServedContextTokens: () => 32_768,
-        getMaxPromptTokens: () => 29_491,
-        prepareServingModel: async () => void (probes += 1)
+        owner: {
+          getServedContextTokens: () => 32_768,
+          getMaxPromptTokens: () => 29_491,
+          prepareServingModel: async () => void (probes += 1)
+        }
       },
       inputWithFixedRequest(),
       identity
@@ -58,11 +60,13 @@ describe("resolvePromptBudgetForFixedRequest", () => {
     let probes = 0;
     const failure = await resolvePromptBudgetForFixedRequest(
       {
-        getServedContextTokens: () => 2_048,
-        getMaxPromptTokens: () => 1_843,
-        prepareServingModel: async (_role, _model, options) => {
-          expect(options?.force).toBe(true);
-          probes += 1;
+        owner: {
+          getServedContextTokens: () => 2_048,
+          getMaxPromptTokens: () => 1_843,
+          prepareServingModel: async (_role, _model, options) => {
+            expect(options?.force).toBe(true);
+            probes += 1;
+          }
         }
       },
       inputWithFixedRequest(),
@@ -80,9 +84,11 @@ describe("resolvePromptBudgetForFixedRequest", () => {
     let window = 2_048;
     const budget = await resolvePromptBudgetForFixedRequest(
       {
-        getServedContextTokens: () => window,
-        getMaxPromptTokens: () => Math.floor(window * 0.9),
-        prepareServingModel: async () => void (window = 32_768)
+        owner: {
+          getServedContextTokens: () => window,
+          getMaxPromptTokens: () => Math.floor(window * 0.9),
+          prepareServingModel: async () => void (window = 32_768)
+        }
       },
       inputWithFixedRequest(),
       identity
@@ -94,9 +100,11 @@ describe("resolvePromptBudgetForFixedRequest", () => {
     let window: number | undefined = 2_048;
     const budget = await resolvePromptBudgetForFixedRequest(
       {
-        getServedContextTokens: () => window,
-        getMaxPromptTokens: () => 58_982,
-        prepareServingModel: async () => void (window = undefined)
+        owner: {
+          getServedContextTokens: () => window,
+          getMaxPromptTokens: () => 58_982,
+          prepareServingModel: async () => void (window = undefined)
+        }
       },
       inputWithFixedRequest(),
       identity
@@ -108,9 +116,11 @@ describe("resolvePromptBudgetForFixedRequest", () => {
     recordProviderContextLimit(2_048, MODEL);
     const budget = await resolvePromptBudgetForFixedRequest(
       {
-        getServedContextTokens: () => 32_768,
-        getMaxPromptTokens: () => 29_491,
-        prepareServingModel: async () => undefined
+        owner: {
+          getServedContextTokens: () => 32_768,
+          getMaxPromptTokens: () => 29_491,
+          prepareServingModel: async () => undefined
+        }
       },
       inputWithFixedRequest(),
       identity

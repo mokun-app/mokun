@@ -27,7 +27,6 @@ import type { ExecutePhaseHost } from "./phase-hosts.js";
 export type SpawnSubAgentsHost = Pick<
   OrchestratorHost,
   | "eventEmitter"
-  | "getWorkingFolder"
   | "history"
   | "id"
   | "subAgentHandler"
@@ -38,14 +37,12 @@ export type SpawnSubAgentsHost = Pick<
   | "untrustedContentLedger"
   | "workspaceRoot"
 > &
+  OwnerCallbacksHost<"getWorkingFolder"> &
   Pick<
     ExecutePhaseHost,
-    | "_filesCreatedBySubAgents"
-    | "getReadRoots"
-    | "hasPermissionChannel"
-    | "sessionShellGrants"
-    | "subAgentResultCompactor"
+    "_filesCreatedBySubAgents" | "hasPermissionChannel" | "subAgentResultCompactor"
   > &
+  OwnerCallbacksHost<"getReadRoots" | "sessionShellGrants"> &
   OwnerCallbacksHost<"getSkillWorkspacePolicy"> &
   SubmitInputHost<"traceSubmitId">;
 
@@ -146,7 +143,7 @@ function processSpawnCalls(
         buildSubAgentParentBrief(loopCtx, host.workspaceRoot, goal, ctxFiles, {
           hasPermissionChannel: host.hasPermissionChannel,
           ...(liveSurface ? { thinking: sessionThinkingOf(liveSurface) } : {}),
-          ...(host.getReadRoots ? { readRoots: host.getReadRoots() } : {}),
+          ...(host.owner.getReadRoots ? { readRoots: host.owner.getReadRoots() } : {}),
           ...(host.owner.getSkillWorkspacePolicy
             ? { skillWorkspacePolicy: host.owner.getSkillWorkspacePolicy() }
             : {}),
@@ -155,10 +152,10 @@ function processSpawnCalls(
             ledger: host.untrustedContentLedger,
             shellSandboxClosed:
               isOsShellSandboxClosed() &&
-              !host.getWorkingFolder?.() &&
-              host.sessionShellGrants?.widened() !== true,
+              !host.owner.getWorkingFolder?.() &&
+              host.owner.sessionShellGrants?.widened() !== true,
             shellNetworkClosed: isOsShellSandboxClosed(),
-            shellGrantedHosts: host.sessionShellGrants?.granted().hosts ?? []
+            shellGrantedHosts: host.owner.sessionShellGrants?.granted().hosts ?? []
           }
         })
     })

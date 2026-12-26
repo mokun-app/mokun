@@ -6,6 +6,7 @@
  * before the provider is asked.
  */
 
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import { ContextWindowTooSmallError } from "../../../provider/openai-error-mapping.js";
 import { getTokenEstimateCalibration } from "../../../models/token-calibration.js";
@@ -20,10 +21,9 @@ import {
   getLearnedProviderContextLimit
 } from "../../turn/history/prompt-compaction-policy.js";
 import type { AssembleContextBudgetInput } from "./context-budget-compaction.js";
-import type { OrchestratorHost, TurnContext } from "./types.js";
+import type { TurnContext } from "./types.js";
 
-type WindowHost = Pick<
-  OrchestratorHost,
+type WindowHost = OwnerCallbacksHost<
   "getMaxPromptTokens" | "getServedContextTokens" | "prepareServingModel"
 >;
 
@@ -34,7 +34,7 @@ function fixedRequestMessages(history: readonly ProviderMessage[]): ProviderMess
 }
 
 function servedWindowOf(host: WindowHost, input: AssembleContextBudgetInput): number | undefined {
-  const served = host.getServedContextTokens?.(input.role, input.selectedModel);
+  const served = host.owner.getServedContextTokens?.(input.role, input.selectedModel);
   if (typeof served !== "number" || !Number.isFinite(served) || served <= 0) return undefined;
   return Math.floor(served);
 }
@@ -56,7 +56,7 @@ export async function resolvePromptBudgetForFixedRequest(
       getTokenEstimateCalibration(selectedModel)
   );
   const budgetNow = () =>
-    resolveEffectivePromptBudget(modelProfile, host.getMaxPromptTokens?.(), selectedModel);
+    resolveEffectivePromptBudget(modelProfile, host.owner.getMaxPromptTokens?.(), selectedModel);
   const verdictNow = () => {
     const window = servedWindowOf(host, input);
     if (window === undefined) return { fits: true as const };
@@ -73,7 +73,7 @@ export async function resolvePromptBudgetForFixedRequest(
   };
   const first = verdictNow();
   if ("fits" in first || first.verdict.fits) return budgetNow();
-  await host.prepareServingModel?.(input.role, selectedModel, { force: true });
+  await host.owner.prepareServingModel?.(input.role, selectedModel, { force: true });
   let second = verdictNow();
   if (
     !("fits" in second) &&
@@ -96,7 +96,7 @@ export async function resolvePromptBudgetForFixedRequest(
  * was served and the smallest one that would hold the request as it stands.
  */
 export function contextFullError(
-  host: Pick<OrchestratorHost, "getServedContextTokens">,
+  host: OwnerCallbacksHost<"getServedContextTokens">,
   tctx: Pick<
     TurnContext,
     "role" | "selectedModel" | "contextBudget" | "requestMessages" | "toolSpecs"
@@ -107,7 +107,7 @@ export function contextFullError(
     estimatePromptTokens(tctx.requestMessages, tctx.toolSpecs) *
       getTokenEstimateCalibration(selectedModel)
   );
-  const served = host.getServedContextTokens?.(tctx.role, selectedModel);
+  const served = host.owner.getServedContextTokens?.(tctx.role, selectedModel);
   const windowTokens =
     typeof served === "number" && Number.isFinite(served) && served > 0
       ? Math.floor(served)

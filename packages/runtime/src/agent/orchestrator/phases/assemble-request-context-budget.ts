@@ -139,7 +139,7 @@ function completionBudgetFor(
     desiredMaxTokens,
     modelProfile: input.modelProfile,
     promptTokens,
-    servedContextTokens: host.getServedContextTokens?.(input.role, input.selectedModel),
+    servedContextTokens: host.owner.getServedContextTokens?.(input.role, input.selectedModel),
     modelId: input.selectedModel
   });
 }

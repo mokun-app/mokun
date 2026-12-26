@@ -1,4 +1,5 @@
 import { judgeObservationBatch } from "./execute-tools-repetition-guard.js";
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import { type ToolGuardAndExecuteResult } from "./execute-tools-guard-and-run.js";
 import { recordToolResults } from "./execute-tools-record-results.js";
 import { type RecordToolResultsHost } from "./execute-tools-record-types.js";
@@ -17,7 +18,6 @@ import {
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { applyTaskBudgetObservation } from "./task-budget-observe.js";
 import { batchCountsAsMomentum } from "../tool-progress-classes.js";
-import type { ExecutePhaseHost } from "./phase-hosts.js";
 
 /** Counts the batch toward the productive-turn streak and the active recovery's progress. */
 function trackBatchMomentum(
@@ -75,7 +75,7 @@ export type RecordAndEffectsHost = RecordToolResultsHost &
   Parameters<typeof applyTaskBudgetObservation>[0] &
   Parameters<typeof recordUnrunCalls>[0] &
   Pick<OrchestratorHost, "loopGuard"> &
-  Pick<ExecutePhaseHost, "sessionShellGrants">;
+  OwnerCallbacksHost<"sessionShellGrants">;
 
 /** Records the batch's results, tracks its progress, then runs the post-effects. */
 export async function recordBatchAndRunEffects(
@@ -109,7 +109,9 @@ export async function recordBatchAndRunEffects(
     recorded.results.map((row) => `${row.name}: ${row.modelContent}`).join(" | ")
   );
   // Every flag is read, so none is left for a later batch that reuses a call id.
-  const ranInSandbox = regularCalls.filter((tc) => host.sessionShellGrants?.takeSandboxRun(tc.id));
+  const ranInSandbox = regularCalls.filter((tc) =>
+    host.owner.sessionShellGrants?.takeSandboxRun(tc.id)
+  );
   if (ranInSandbox.length > 0) host.loopGuard.forgetRepeat(regularCalls);
   if (spawnCalls.length === 0) {
     judgeObservationBatch(host, tctx.loopCtx, regularCalls, recorded.results);

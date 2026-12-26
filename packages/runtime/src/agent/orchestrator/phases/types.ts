@@ -15,7 +15,7 @@ import type {
   ProviderToolDefinition
 } from "../../../provider/openai-compatible-gateway.js";
 import type { ProviderGateway } from "../../../models/provider-types.js";
-import type { ModelRole, PrepareServingModel } from "../../../models/types.js";
+import type { ModelRole } from "../../../models/types.js";
 import type { ModelSelectionResult } from "../../sub-agent.js";
 import type { ModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
 import type { AgentEventEmitter } from "../../events.js";
@@ -101,16 +101,6 @@ export interface OrchestratorSettings {
 export interface OrchestratorCallbacks {
   /** The callbacks handed over at construction (`host-owner-callbacks.ts`). */
   readonly owner: OwnerCallbacks;
-  readonly resolveCapabilityCall: import("../types.js").AgentOrchestratorConfig["resolveCapabilityCall"];
-  readonly getTodos:
-    (() => Array<{ status: string; content: string; obligationEpochId?: string }>) | undefined;
-  readonly getActiveTodoObligationEpochId: (() => string | null) | undefined;
-  readonly getMaxPromptTokens: (() => number | undefined) | undefined;
-  readonly getServedContextTokens:
-    ((role?: ModelRole, modelId?: string) => number | undefined) | undefined;
-  readonly prepareServingModel: PrepareServingModel | undefined;
-  readonly getWorkingFolder: (() => string | null) | undefined;
-  readonly searchProjectKnowledge: AgentOrchestratorConfig["searchProjectKnowledge"];
   refreshToolsForContext?: (input: { query: string; reason: string }) => Promise<boolean>;
 }
 

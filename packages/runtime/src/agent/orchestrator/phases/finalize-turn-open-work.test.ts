@@ -44,6 +44,7 @@ async function runGate(marked: string[], verdict: string) {
   const notices: string[] = [];
   const nudge = vi.fn(() => ({ allowed: false, attempt: 1 }));
   const host = {
+    owner: {},
     responseMode: "code",
     workspaceRoot: root,
     registry: { all: () => [{ name: "workspace_verify_project" }] },

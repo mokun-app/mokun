@@ -5,6 +5,7 @@
  * the live request's prefix or lose the run's cancel signal.
  */
 
+import type { OwnerCallbacksHost } from "./host-owner-callbacks.js";
 import type {
   ProviderMessage,
   ProviderToolDefinition
@@ -19,8 +20,9 @@ import type { OrchestratorHost } from "./phases/types.js";
 
 export type CompactionBridgeTurnHost = Pick<
   OrchestratorHost,
-  "systemPrompt" | "activeRunControls" | "getServedContextTokens"
->;
+  "systemPrompt" | "activeRunControls"
+> &
+  OwnerCallbacksHost<"getServedContextTokens">;
 
 export interface CompactionBridgeTurnSource {
   role: ModelRole;
@@ -57,7 +59,7 @@ export function buildCompactionBridgeTurn(
     readRunControlTail: (): ProviderMessage[] =>
       [...host.activeRunControls.values()].map((entry) => entry.message),
     contextCeilingTokens:
-      host.getServedContextTokens?.(role, modelId) ??
+      host.owner.getServedContextTokens?.(role, modelId) ??
       (modelProfile ? resolvePreDiscoveryContextTokens(modelProfile) : undefined),
     ...(source.renderLivePrefix ? { renderLivePrefix: source.renderLivePrefix } : {}),
     ...(source.abortSignal ? { abortSignal: source.abortSignal } : {})

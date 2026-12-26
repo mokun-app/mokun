@@ -30,6 +30,7 @@ function fixture(registryNames: string[] = ["workspace_verify_project"]) {
   const maybeRefreshToolsForContext = vi.fn(async () => null);
   const resetSubmitRecoveryBudget = vi.fn();
   const host = hostStub<OrchestratorHost & ExecutePhaseHost & FinalizePhaseHost>({
+    owner: {},
     submitInput: new SubmitInputState(),
     resetSubmitRecoveryBudget,
     id: "orch",

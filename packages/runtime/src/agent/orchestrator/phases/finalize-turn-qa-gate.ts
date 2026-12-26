@@ -22,6 +22,7 @@
  * to the mode; the branch only supplies what it observed.
  */
 
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import { buildDeliverableFidelityRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { HARNESS_STOP_DELIVERABLE_PARTIAL } from "../../../display-catalog/harness-stop.js";
@@ -53,8 +54,6 @@ export type CompletionGateHost = RunControlHost &
   RecoveryObligationGateOptions["host"] &
   Pick<
     OrchestratorHost,
-    | "getActiveTodoObligationEpochId"
-    | "getTodos"
     | "preRunTree"
     | "recordRecovery"
     | "registry"
@@ -62,6 +61,7 @@ export type CompletionGateHost = RunControlHost &
     | "unresolvedPartialDeliverables"
     | "workspaceRoot"
   > &
+  OwnerCallbacksHost<"getActiveTodoObligationEpochId" | "getTodos"> &
   Pick<FinalizePhaseHost, "recordOutcomeAwareQaNudge">;
 
 export interface CompletionGateOptions {

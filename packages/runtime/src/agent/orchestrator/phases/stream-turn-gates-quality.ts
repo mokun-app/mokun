@@ -1,4 +1,5 @@
 import { resolveReasoningOnlyRetryLimits } from "../../policy/harness-strictness.js";
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";
@@ -68,9 +69,9 @@ export type SnapshotMissHost = Parameters<typeof stopWithAnswer>[0] &
     | "loopGuard"
     | "maybeRefreshToolsForContext"
     | "recordRecovery"
-    | "resolveCapabilityCall"
     | "responseMode"
   > &
+  OwnerCallbacksHost<"resolveCapabilityCall"> &
   SubmitInputHost<"traceSubmitId"> &
   ToolSurfaceStateHost<"activeToolSnapshot" | "subAgentTools">;
 
@@ -329,7 +330,7 @@ export async function handleToolSnapshotMisses(
     (tc) =>
       tc.function.name &&
       !isToolInSnapshot(host.toolSurface.activeToolSnapshot, tc.function.name) &&
-      host.resolveCapabilityCall?.(tc)?.call.function.name !== tc.function.name
+      host.owner.resolveCapabilityCall?.(tc)?.call.function.name !== tc.function.name
   );
   if (snapshotMissCalls.length === 0) return null;
   const capabilityNames = new Set((host.toolSurface.subAgentTools ?? []).map((tool) => tool.name));

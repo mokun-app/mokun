@@ -2,6 +2,7 @@ import type {
   ProviderMessage,
   ProviderToolDefinition
 } from "../../../provider/openai-compatible-gateway.js";
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import type { ModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
 import { getTokenEstimateCalibration } from "../../../models/token-calibration.js";
 import { estimatePromptTokens } from "../../turn/provider-limits/provider-payload-policy.js";
@@ -77,9 +78,6 @@ export type AssembleContextBudgetHost = TailHost &
     OrchestratorHost,
     | "gateway"
     | "gatewayForRole"
-    | "getMaxPromptTokens"
-    | "getServedContextTokens"
-    | "prepareServingModel"
     | "recoveryCount"
     | "reasoningEffort"
     | "responseMode"
@@ -87,6 +85,7 @@ export type AssembleContextBudgetHost = TailHost &
     | "systemPrompt"
     | "withRunControls"
   > &
+  OwnerCallbacksHost<"getMaxPromptTokens" | "getServedContextTokens" | "prepareServingModel"> &
   SubmitInputHost<"reasoningDisableEffort" | "thinkingDemotedThisSubmit">;
 
 /** What one assemble pass fixes before it measures anything. */

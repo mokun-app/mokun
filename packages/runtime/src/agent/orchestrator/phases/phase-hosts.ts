@@ -26,7 +26,6 @@ export interface StreamPhaseHost {
 export interface ExecutePhaseHost {
   readonly subAgentResultCompactor: SubAgentResultCompactor;
   readonly _filesCreatedBySubAgents: Set<string>;
-  readonly forkSkillCall: AgentOrchestratorConfig["forkSkillCall"];
   readonly resolveAttachments: AgentOrchestratorConfig["resolveAttachments"];
   maybeRedirectWebCollectionDetour(input: {
     webIntent: import("../../task-harness/task-harness-types.js").SubmitWebIntent;
@@ -36,10 +35,7 @@ export interface ExecutePhaseHost {
     usesStaticWebFetch: boolean;
     discardTurn: () => void;
   }): RecoveryEvent | null;
-  readonly hookRunner: AgentOrchestratorConfig["hookRunner"];
   readonly middlewares: ToolMiddleware[];
-  /** The chat's shell grants: a widened sandbox is not the closed one a provenance hit may rest on. */
-  readonly sessionShellGrants: AgentOrchestratorConfig["sessionShellGrants"];
   readonly maxLoopRecoveries: number;
   invokeLoopRecovery(
     stuckOn: string,
@@ -48,7 +44,6 @@ export interface ExecutePhaseHost {
   ): Promise<string>;
   /** A permission controller is wired, so `ask` verdicts can reach a human. */
   readonly hasPermissionChannel: boolean;
-  readonly getReadRoots: (() => string[]) | undefined;
 }
 
 /** Read while a turn without tool calls is checked for completion. */

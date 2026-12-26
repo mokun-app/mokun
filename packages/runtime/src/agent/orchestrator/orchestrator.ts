@@ -47,7 +47,8 @@ import * as spine from "./orchestrator-spine-facade.js";
 import { beginSubmit } from "./reset-submit-scoped-state.js";
 import { invokeOrchestratorLoopRecovery } from "./loop-recovery.js";
 import { runOrchestratorLoop } from "./phases/run-loop.js";
-import { bootstrapOrchestrator } from "./instance-bootstrap.js";
+import { bootstrapOrchestrator, createOrchestratorFields } from "./instance-bootstrap.js";
+import type { OrchestratorConfigFields, OrchestratorParts } from "./instance-bootstrap-types.js";
 import { wirePermissionMiddleware } from "./instance-bootstrap-permission.js";
 import * as webCollection from "./web-collection-redirect.js";
 import * as runControls from "./run-controls.js";
@@ -66,9 +67,8 @@ export { tryParseStructuredToolEnvelope } from "../turn/tool-call/structured-too
 
 type ReplaceableTools = Parameters<typeof surfaceRefresh.replaceTools>[1];
 
-export class AgentOrchestrator {
-  // Config-derived fields, the spine engines, `history` and `subAgentHandler`
-  // are assigned by `bootstrapOrchestrator` during construction.
+export class AgentOrchestrator implements OrchestratorConfigFields, OrchestratorParts {
+  // Every `!` field is a key of the typed records the constructor assigns.
   readonly id!: string;
   readonly eventEmitter!: AgentEventEmitter;
   readonly registry: ToolRegistry = new ToolRegistry();
@@ -98,7 +98,6 @@ export class AgentOrchestrator {
   }
   subAgentHandler!: SubAgentHandler;
   readonly subAgentResultCompactor = new SubAgentResultCompactor();
-  readonly hookRunner: AgentOrchestratorConfig["hookRunner"];
   readonly owner: OwnerCallbacks;
 
   readonly toolSurface = new ToolSurfaceState();
@@ -113,22 +112,10 @@ export class AgentOrchestrator {
   readonly workspaceRoot!: string;
   readonly sessionId!: string;
   readonly responseMode!: "chat" | "code";
-  forkSkillCall: AgentOrchestratorConfig["forkSkillCall"];
-  resolveCapabilityCall: AgentOrchestratorConfig["resolveCapabilityCall"];
-  readonly getTodos: AgentOrchestratorConfig["getTodos"];
-  readonly getActiveTodoObligationEpochId: AgentOrchestratorConfig["getActiveTodoObligationEpochId"];
-  readonly getMaxPromptTokens: AgentOrchestratorConfig["getMaxPromptTokens"];
-  getServedContextTokens: AgentOrchestratorConfig["getServedContextTokens"];
-  readonly prepareServingModel: AgentOrchestratorConfig["prepareServingModel"];
-  readonly getWorkingFolder: AgentOrchestratorConfig["getWorkingFolder"];
-  readonly restateSessionContext: AgentOrchestratorConfig["restateSessionContext"];
-  readonly sessionShellGrants: AgentOrchestratorConfig["sessionShellGrants"];
-  readonly getReadRoots: AgentOrchestratorConfig["getReadRoots"];
   resolveAttachments: AgentOrchestratorConfig["resolveAttachments"];
   readonly traceRecorder: AgentOrchestratorConfig["traceRecorder"];
   /** A permission controller is wired, so `ask` verdicts can reach a human. */
   readonly hasPermissionChannel: boolean;
-  searchProjectKnowledge: AgentOrchestratorConfig["searchProjectKnowledge"];
   embedTexts: AgentOrchestratorConfig["embedTexts"];
   readonly finalQaGateMode!: NonNullable<AgentOrchestratorConfig["finalQaGateMode"]>;
   readonly preRunTree: AgentOrchestratorConfig["preRunTree"];
@@ -157,7 +144,8 @@ export class AgentOrchestrator {
     this.owner = ownerCallbacksOf(config);
     this.resolveAttachments = config.resolveAttachments;
 
-    bootstrapOrchestrator(this, config);
+    Object.assign(this, createOrchestratorFields(config));
+    Object.assign(this, bootstrapOrchestrator(this, config));
     wirePermissionMiddleware(this, config, spine.permissionSpineHooks(this));
   }
 

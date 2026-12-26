@@ -181,8 +181,10 @@ describe("ephemeral tail byte budget", () => {
     const host = Object.assign(makeHost(), {
       acc: { inbandTools: [] },
       registry: { get: (name: string) => (name === "update_todo_list" ? {} : undefined) },
-      getTodos: () => [{ status: "in_progress", content: "t".repeat(900) }],
-      getActiveTodoObligationEpochId: undefined
+      owner: {
+        getTodos: () => [{ status: "in_progress", content: "t".repeat(900) }],
+        getActiveTodoObligationEpochId: undefined
+      }
     }) as unknown as Parameters<typeof appendEphemeralTails>[0] & Host;
     const input = { researchOnlyTurn: false } as Parameters<typeof appendEphemeralTails>[1];
     setRunControl(host, testKey("contracts"), "[PROJECT CONTRACTS] " + "stable.".repeat(230));

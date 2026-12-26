@@ -70,6 +70,7 @@ function thinkingOnlyFixture(allowed: boolean, attempt = allowed ? 1 : 65) {
     limit
   }));
   const host = hostStub<OrchestratorHost>({
+    owner: {},
     responseMode: "code",
     toolSurface: new ToolSurfaceState(),
     history,
@@ -162,6 +163,7 @@ function toolGateFixture(options: {
     toolSpecs: options.offered.map((name) => ({ function: { name } }))
   } as unknown as ToolRequestSnapshot);
   const host = hostStub<OrchestratorHost>({
+    owner: {},
     responseMode: "code",
     history,
     recordRecovery,

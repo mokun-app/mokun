@@ -36,17 +36,16 @@ export type BootstrapHost = SubmitMemoryHost &
     OrchestratorHost,
     | "activeRunControls"
     | "gateway"
-    | "getMaxPromptTokens"
-    | "getTodos"
-    | "getWorkingFolder"
     | "modelForRole"
     | "modelProfileCache"
     | "registry"
     | "responseMode"
-    | "searchProjectKnowledge"
     | "sessionId"
     | "traceRecorder"
     | "workspaceRoot"
+  > &
+  OwnerCallbacksHost<
+    "getMaxPromptTokens" | "getTodos" | "getWorkingFolder" | "searchProjectKnowledge"
   > &
   Pick<RunLoopPhaseHost, "beginSpineSubmit" | "embedTexts" | "sessionSuccessfulToolchainInstall"> &
   OwnerCallbacksHost<
@@ -76,11 +75,11 @@ export function submitModelProfile(
 }
 
 function submitPromptBudget(
-  host: Pick<OrchestratorHost, "getMaxPromptTokens">,
+  host: OwnerCallbacksHost<"getMaxPromptTokens">,
   profile: ModelRuntimeProfile | undefined,
   modelId: string
 ): number | undefined {
-  const configured = host.getMaxPromptTokens?.();
+  const configured = host.owner.getMaxPromptTokens?.();
   return profile ? resolveEffectivePromptBudget(profile, configured, modelId) : configured;
 }
 
@@ -136,7 +135,7 @@ export async function bootstrapSubmitLoop(
     workspaceRoot: host.workspaceRoot,
     sessionId: host.sessionId,
     getHistory: () => host.history.getHistory(),
-    ...(host.getTodos ? { getTodos: host.getTodos } : {}),
+    ...(host.owner.getTodos ? { getTodos: host.owner.getTodos } : {}),
     addSystemMessage: (content) => {
       host.history.addSystemNoticeOnce(content);
     },
@@ -148,8 +147,10 @@ export async function bootstrapSubmitLoop(
     onScaffoldProgress: () => {
       host.sessionSuccessfulToolchainInstall = true;
     },
-    ...(host.searchProjectKnowledge ? { searchProjectKnowledge: host.searchProjectKnowledge } : {}),
-    workingFolder: host.getWorkingFolder?.() ?? null,
+    ...(host.owner.searchProjectKnowledge
+      ? { searchProjectKnowledge: host.owner.searchProjectKnowledge }
+      : {}),
+    workingFolder: host.owner.getWorkingFolder?.() ?? null,
     offeredToolNames: new Set(host.registry.all().map((tool) => tool.name)),
     ...(host.embedTexts ? { embedTexts: host.embedTexts } : {}),
     ...(host.submitInput.goalThisSubmit ? { goalRequested: true } : {}),

@@ -75,24 +75,22 @@ type TurnOpenHost = Pick<
 
 type TurnRunControlsHost = Pick<
   OrchestratorHost,
-  | "activeRunControls"
-  | "getActiveTodoObligationEpochId"
-  | "getTodos"
-  | "registry"
-  | "setRunControl"
-  | "toolContextReminder"
+  "activeRunControls" | "registry" | "setRunControl" | "toolContextReminder"
 > &
+  OwnerCallbacksHost<"getActiveTodoObligationEpochId" | "getTodos"> &
   OwnerCallbacksHost<"getApprovalMode" | "getTalkMode">;
 
 type PreRequestHost = Pick<
   OrchestratorHost,
-  "history" | "registry" | "searchProjectKnowledge" | "setRunControl" | "workspaceRoot"
->;
+  "history" | "registry" | "setRunControl" | "workspaceRoot"
+> &
+  OwnerCallbacksHost<"searchProjectKnowledge">;
 
 type StreamResetHost = Pick<OrchestratorHost, "acc" | "eventEmitter" | "id" | "setStatus"> &
   OwnerCallbacksHost<"getSkillWorkspacePolicy">;
 
-type SelectModelHost = Pick<OrchestratorHost, "dialect" | "modelForRole" | "prepareServingModel">;
+type SelectModelHost = Pick<OrchestratorHost, "dialect" | "modelForRole"> &
+  OwnerCallbacksHost<"prepareServingModel">;
 
 type StaleSurfaceHost = Pick<OrchestratorHost, "history" | "refreshToolsForContext"> &
   ToolSurfaceStateHost<"toolSurfaceStaleAfterCompaction" | "clearStaleAfterCompaction">;
@@ -166,9 +164,9 @@ export function refreshTurnRunControls(
 ): void {
   if (loopCtx.responseMode === "code") {
     const sessionContext = resolveSessionContextTail(loopCtx, {
-      ...(host.getTodos ? { getTodos: host.getTodos } : {}),
-      ...(host.getActiveTodoObligationEpochId
-        ? { getActiveTodoObligationEpochId: host.getActiveTodoObligationEpochId }
+      ...(host.owner.getTodos ? { getTodos: host.owner.getTodos } : {}),
+      ...(host.owner.getActiveTodoObligationEpochId
+        ? { getActiveTodoObligationEpochId: host.owner.getActiveTodoObligationEpochId }
         : {}),
       registry: host.registry
     });
@@ -206,7 +204,7 @@ async function refreshContextBeforeRequest(
   // request is assembled so the compact candidate block is in run-controls.
   await maybeApplyHighRungAutoLocate({
     loopCtx,
-    ...(host.searchProjectKnowledge ? { search: host.searchProjectKnowledge } : {}),
+    ...(host.owner.searchProjectKnowledge ? { search: host.owner.searchProjectKnowledge } : {}),
     workspaceRoot: host.workspaceRoot,
     // So the injected block can only ever name locate tools that are on the
     // wire and that the enforcing gate accepts.
@@ -239,7 +237,7 @@ async function selectModelForTurn(host: SelectModelHost, tctx: TurnContext): Pro
     host.dialect.reset();
   }
   host.dialect.noteModel(selectedModel);
-  const prepare = host.prepareServingModel;
+  const prepare = host.owner.prepareServingModel;
   if (prepare) await fromProvider(() => prepare(tctx.role, selectedModel));
   return selectedModel;
 }

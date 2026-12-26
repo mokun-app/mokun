@@ -6,6 +6,7 @@
  * bridge mid-epoch and pay one re-prefill to free context now.
  */
 
+import type { OwnerCallbacksHost } from "./host-owner-callbacks.js";
 import type { ModelRole } from "../../models/types.js";
 import { getTokenEstimateCalibration } from "../../models/token-calibration.js";
 import { buildContextBreakdown } from "../context-breakdown.js";
@@ -24,16 +25,18 @@ import type { OrchestratorHost } from "./phases/types.js";
 import type { RunHandleState } from "./host-run-state.js";
 import type { ToolSurfaceState } from "./host-tool-surface-state.js";
 
-export interface UserCompactionHost extends Pick<
-  OrchestratorHost,
-  | "systemPrompt"
-  | "id"
-  | "eventEmitter"
-  | "activeRunControls"
-  | "getServedContextTokens"
-  | "modelProfileCache"
-  | "modelForRole"
-> {
+export interface UserCompactionHost
+  extends
+    Pick<
+      OrchestratorHost,
+      | "systemPrompt"
+      | "id"
+      | "eventEmitter"
+      | "activeRunControls"
+      | "modelProfileCache"
+      | "modelForRole"
+    >,
+    OwnerCallbacksHost<"getServedContextTokens"> {
   readonly toolSurface: Pick<ToolSurfaceState, "lastLiveTurnSurface">;
   readonly run: Pick<RunHandleState, "abortController" | "holdAbort" | "releaseAbort">;
   history: HistoryManager;

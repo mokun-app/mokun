@@ -73,7 +73,7 @@ function setup(options: { allowed: boolean; attempt?: number }) {
       allowed: options.allowed
     })),
     transitionTurn: vi.fn(),
-    getServedContextTokens: () => undefined
+    owner: { getServedContextTokens: () => undefined }
   };
   const tctx = {
     selectedModel: MODEL,

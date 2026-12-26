@@ -6,6 +6,7 @@
  * overall phase spine.
  */
 
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import { applyRegularToolPostEffects } from "../tool-call/tool-call-post-effects.js";
 import {
   setStructuredRunControl,
@@ -181,7 +182,7 @@ type ApplyPostEffectsHost = PostEffectsRecoveryHost &
     OrchestratorHost,
     "id" | "loopGuard" | "preRunTree" | "registry" | "traceRecorder" | "workspaceRoot"
   > &
-  Pick<ExecutePhaseHost, "hookRunner"> &
+  OwnerCallbacksHost<"hookRunner"> &
   SubmitInputHost<"traceSubmitId">;
 
 /** The tool-call post-effects (write ledger, QA evidence, edit recovery, failure clusters) for one batch. */
@@ -208,7 +209,7 @@ function applyPostEffects(
     ...(host.traceRecorder ? { traceRecorder: host.traceRecorder } : {}),
     abortSignal: tctx.abortSignal,
     ...(host.id ? { agentId: host.id } : {}),
-    ...(host.hookRunner ? { hookRunner: host.hookRunner } : {}),
+    ...(host.owner.hookRunner ? { hookRunner: host.owner.hookRunner } : {}),
     ...(host.preRunTree ? { preRunTree: host.preRunTree } : {}),
     registryToolNames: host.registry.all().map((tool) => tool.name),
     resolveModelProfile: (activeRole) => resolveProfileForRole(host, activeRole),

@@ -3,6 +3,7 @@
  * research latch), written append-only into history.
  */
 
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import { messageContentText } from "../../../provider/openai-provider-types.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import {
@@ -59,10 +60,8 @@ export type TailInput = Pick<
   "researchOnlyTurn" | "actClass" | "toolSpecs" | "modelFamilyTailHint"
 >;
 
-export type TailHost = Pick<
-  OrchestratorHost,
-  "acc" | "activeRunControls" | "getActiveTodoObligationEpochId" | "getTodos" | "registry"
-> &
+export type TailHost = Pick<OrchestratorHost, "acc" | "activeRunControls" | "registry"> &
+  OwnerCallbacksHost<"getActiveTodoObligationEpochId" | "getTodos"> &
   RunHandleHost<"controlCanary"> &
   Parameters<typeof deliverControlsToHistory>[0];
 
@@ -99,8 +98,8 @@ function collectTailControls(host: TailHost, input: TailInput): ServedControl[] 
   const sessionContextHasTodos =
     messageContentText(sessionContextEntry?.message.content).includes("todos:") ?? false;
   const todoTailReminder = buildOrchestratorTodoTailReminder(
-    host.getTodos,
-    host.getActiveTodoObligationEpochId,
+    host.owner.getTodos,
+    host.owner.getActiveTodoObligationEpochId,
     host.registry,
     { suppress: effectiveResearchOnlyTurn || sessionContextHasTodos }
   );

@@ -1,4 +1,5 @@
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import {
   HARNESS_STOP_STREAM_RECOVERY_EXHAUSTED,
   type StreamStopCause
@@ -112,7 +113,7 @@ export function stopAfterExhaustedStreamRecovery(
  * model whose window is too small (`contextFullError`).
  */
 export function assertReplyRoom(
-  host: Pick<OrchestratorHost, "getServedContextTokens">,
+  host: OwnerCallbacksHost<"getServedContextTokens">,
   tctx: TurnContext
 ): void {
   if (!hasUsefulCompletionRoom(tctx.completionMaxTokens)) throw contextFullError(host, tctx);

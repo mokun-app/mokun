@@ -116,7 +116,6 @@ export interface PostCompactionLoopState extends CompactionFactsSource {
     LoopBootstrapRecord,
     "projectLayerBlocks" | "projectLayerBlockIds"
   >;
-  /** Newest repo-map render (a mid-run refresh replaces the bootstrap one). */
   readonly files: CompactionFactsSource["files"] & {
     readonly admittedNestedInstructionRelPaths?: ReadonlySet<string>;
   };
@@ -198,10 +197,10 @@ export function postCompactionHostOf(orchestrator: {
   readonly workspaceRoot: string;
   readonly run: { readonly activeLoopCtx: PostCompactionLoopState | undefined };
   readonly history: PostCompactionHistory;
-  readonly restateSessionContext: PostCompactionHost["restateSessionContext"];
+  readonly owner: Pick<PostCompactionHost, "restateSessionContext">;
 }): PostCompactionHost {
   return {
-    restateSessionContext: orchestrator.restateSessionContext,
+    restateSessionContext: orchestrator.owner.restateSessionContext,
     loopCtx: orchestrator.run.activeLoopCtx,
     history: orchestrator.history,
     workspaceRoot: orchestrator.workspaceRoot,

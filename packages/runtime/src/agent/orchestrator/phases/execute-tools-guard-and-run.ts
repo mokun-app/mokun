@@ -167,7 +167,6 @@ function buildToolGuardSink(
 
 type PreGuardHost = Pick<
   OrchestratorHost,
-  | "getWorkingFolder"
   | "history"
   | "policyEngine"
   | "recordRecovery"
@@ -178,10 +177,9 @@ type PreGuardHost = Pick<
   | "untrustedContentLedger"
   | "workspaceRoot"
 > &
-  Pick<
-    ExecutePhaseHost,
-    "getReadRoots" | "hasPermissionChannel" | "hookRunner" | "sessionShellGrants"
-  > &
+  OwnerCallbacksHost<"getWorkingFolder"> &
+  Pick<ExecutePhaseHost, "hasPermissionChannel"> &
+  OwnerCallbacksHost<"getReadRoots" | "hookRunner" | "sessionShellGrants"> &
   OwnerCallbacksHost<"getSkillWorkspacePolicy"> &
   SubmitInputHost<"traceSubmitId">;
 
@@ -195,13 +193,13 @@ function runPreGuards(
   modelProfile: ModelRuntimeProfile,
   sink: ToolGuardSink
 ): ReturnType<typeof filterRegularToolCalls> {
-  const workingFolder = host.getWorkingFolder?.();
+  const workingFolder = host.owner.getWorkingFolder?.();
   return filterRegularToolCalls({
     regularCalls,
-    ...(host.hookRunner
+    ...(host.owner.hookRunner
       ? {
-          preToolUseHook: (call: ProviderToolCall) => host.hookRunner!.preToolUse(call),
-          releasePreToolUse: (id: string) => host.hookRunner!.discard(id)
+          preToolUseHook: (call: ProviderToolCall) => host.owner.hookRunner!.preToolUse(call),
+          releasePreToolUse: (id: string) => host.owner.hookRunner!.discard(id)
         }
       : {}),
     spawnCallCount,
@@ -223,12 +221,14 @@ function runPreGuards(
     },
     hasPermissionChannel: host.hasPermissionChannel === true,
     shellSandboxClosed:
-      isOsShellSandboxClosed() && !workingFolder && host.sessionShellGrants?.widened() !== true,
+      isOsShellSandboxClosed() &&
+      !workingFolder &&
+      host.owner.sessionShellGrants?.widened() !== true,
     shellNetworkClosed: isOsShellSandboxClosed(),
-    shellGrantedHosts: host.sessionShellGrants?.granted().hosts ?? [],
+    shellGrantedHosts: host.owner.sessionShellGrants?.granted().hosts ?? [],
     recordRecovery: (input, limit, ceiling) => host.recordRecovery(input, limit, ceiling),
     ...(workingFolder ? { allowedPathPrefixes: [workingFolder] } : {}),
-    ...(host.getReadRoots ? { getReadRoots: host.getReadRoots } : {}),
+    ...(host.owner.getReadRoots ? { getReadRoots: host.owner.getReadRoots } : {}),
     sink
   });
 }

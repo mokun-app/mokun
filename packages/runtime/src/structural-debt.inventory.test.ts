@@ -323,10 +323,8 @@ describe("loop turn state ownership", () => {
   const HOST_ASSIGNABLE_BASELINE = [
     "embedTexts",
     "enableThinking",
-    "forkSkillCall",
     "gateway",
     "gatewayForRole",
-    "getServedContextTokens",
     "history",
     "loopGuard",
     "maxTurns",
@@ -335,8 +333,6 @@ describe("loop turn state ownership", () => {
     "modelProfileCache",
     "refreshToolsForContext",
     "resolveAttachments",
-    "resolveCapabilityCall",
-    "searchProjectKnowledge",
     "sessionSuccessfulToolchainInstall",
     "subAgentHandler",
     "systemPrompt",
@@ -374,7 +370,7 @@ describe("loop turn state ownership", () => {
     OrchestratorServices: 15,
     OrchestratorRunState: 9,
     OrchestratorSettings: 8,
-    OrchestratorCallbacks: 10,
+    OrchestratorCallbacks: 2,
     OrchestratorControl: 11
   };
 
@@ -387,7 +383,7 @@ describe("loop turn state ownership", () => {
   const PHASE_HOST_BASELINE: Record<string, { members: number; files: RegExp }> = {
     AssemblePhaseHost: { members: 1, files: /^assemble-request/ },
     StreamPhaseHost: { members: 1, files: /^stream-turn/ },
-    ExecutePhaseHost: { members: 12, files: /^execute-tools/ },
+    ExecutePhaseHost: { members: 8, files: /^execute-tools/ },
     FinalizePhaseHost: { members: 2, files: /^(finalize-turn|completion-verification)/ },
     RunLoopPhaseHost: { members: 4, files: /^run-loop/ }
   };

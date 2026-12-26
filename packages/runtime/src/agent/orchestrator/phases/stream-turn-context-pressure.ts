@@ -7,6 +7,7 @@
  * ladder in `stream-turn-overflow-compaction.ts`.
  */
 
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import {
   estimatePromptTokens,
   planCompletionShrinkRetry,
@@ -45,7 +46,8 @@ import { RECOVERY_BUDGETS, forSubject } from "../../turn/run/recovery-budgets.js
 export type ContextPressureHost = RunControlHost &
   CompactForContextPressureHost &
   StreamStopHost &
-  Pick<OrchestratorHost, "getServedContextTokens" | "recordRecovery" | "transitionTurn">;
+  Pick<OrchestratorHost, "recordRecovery" | "transitionTurn"> &
+  OwnerCallbacksHost<"getServedContextTokens">;
 
 /** Parses the rejection, records what it taught, and decides whether shrinking max_tokens suffices. */
 function learnFromProviderRejection(
@@ -180,8 +182,9 @@ function retryWithOutputCap(
 
 type CompactForContextPressureHost = Pick<
   OrchestratorHost,
-  "afterStructuralCompaction" | "history" | "prepareServingModel" | "systemPrompt"
->;
+  "afterStructuralCompaction" | "history" | "systemPrompt"
+> &
+  OwnerCallbacksHost<"prepareServingModel">;
 
 async function compactForContextPressure(
   host: CompactForContextPressureHost,
@@ -195,7 +198,7 @@ async function compactForContextPressure(
     // The server named no window: re-probe it past the discovery cache so
     // the retry's assemble budgets against what is served, not a stale or
     // assumed window.
-    await host.prepareServingModel?.(role, selectedModel, { force: true });
+    await host.owner.prepareServingModel?.(role, selectedModel, { force: true });
   }
   const diagnostics = getProviderDiagnostics(error);
   const payloadKb =

@@ -3,6 +3,7 @@
  * identity, thinking hints and sampling.
  */
 
+import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import { randomInt } from "node:crypto";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
 import {
@@ -54,17 +55,16 @@ export type ModelProfileHost = Pick<
   "history" | "modelProfileCache" | "policyEngine"
 >;
 
-export type ContextIdentityHost = Pick<
-  OrchestratorHost,
-  "getServedContextTokens" | "history" | "promptStability"
-> &
+export type ContextIdentityHost = Pick<OrchestratorHost, "history" | "promptStability"> &
+  OwnerCallbacksHost<"getServedContextTokens"> &
   Pick<AssemblePhaseHost, "enableThinking"> &
   SubmitInputHost<"thinkingDemotedThisSubmit"> &
   ToolSurfaceStateHost<"toolSpecsVersion"> &
   DialectHost<"inbandDialectActive" | "structuredToolFallbackActive">;
 
 export type BaseMessagesHost = Parameters<typeof commitStructuredToolModeCatalog>[0] &
-  Pick<OrchestratorHost, "getMaxPromptTokens" | "history" | "systemPrompt" | "withRunControls">;
+  Pick<OrchestratorHost, "history" | "systemPrompt" | "withRunControls"> &
+  OwnerCallbacksHost<"getMaxPromptTokens">;
 
 export type ThinkingHost = Pick<OrchestratorHost, "reasoningEffort" | "responseMode"> &
   Pick<AssemblePhaseHost, "enableThinking"> &
@@ -121,7 +121,7 @@ export function commitRequestContextIdentity(
   const contextEndpoint = contextGateway.getEndpointUrl?.();
   const contextProvider = contextGateway.getProviderIdentity?.() ?? "unknown";
   const runLevelThinking = shouldEnableThinkingForModel(modelProfile, host.enableThinking);
-  const servedContextLimit = host.getServedContextTokens?.(role, selectedModel);
+  const servedContextLimit = host.owner.getServedContextTokens?.(role, selectedModel);
   const contextIdentity = requestContextIdentityKey({
     provider: contextProvider,
     endpointDialect: resolveEndpointDialect(contextEndpoint),
@@ -161,7 +161,7 @@ export async function buildNativeRequestMessages(
   // Structured-mode catalog lands in history before the request is built.
   commitStructuredToolModeCatalog(host, tctx, modelProfile);
   host.history.setPromptBudgetTokens(
-    resolveEffectivePromptBudget(modelProfile, host.getMaxPromptTokens?.(), selectedModel)
+    resolveEffectivePromptBudget(modelProfile, host.owner.getMaxPromptTokens?.(), selectedModel)
   );
   const historyMessages = await host.history.buildRequestMessages(host.systemPrompt);
   return host.withRunControls(historyMessages);
