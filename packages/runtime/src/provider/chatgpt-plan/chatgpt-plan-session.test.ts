@@ -189,6 +189,7 @@ describe("sign-in", () => {
     expect(exchange?.form.get("redirect_uri")).toBe(web.seen[0]?.get("redirect_uri"));
     expect(exchange?.form.get("resource")).toBe("https://api.openai.com/v1");
     expect(store.held?.agentHostId).toMatch(/^urn:uuid:/);
+    expect(store.held?.agentHostId).toBe(web.seen[0]?.get("ext_agent_host_id"));
     expect(store.held?.registration?.clientId).toBe("oaiapp_issued");
     await expect(chat.accessToken()).resolves.toBe("access-1");
   });

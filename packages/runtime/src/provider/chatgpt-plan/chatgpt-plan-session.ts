@@ -254,8 +254,11 @@ export class ChatgptPlanSession {
     }
   }
 
-  private async commit(registration: ChatgptPlanRegistration | undefined): Promise<void> {
-    const agentHostId = this.creds?.agentHostId ?? mintAgentHostId();
+  /** Stores the registration under the host id it was made with (`signIn` hands in the one in its link). */
+  private async commit(
+    registration: ChatgptPlanRegistration | undefined,
+    agentHostId: string = this.creds?.agentHostId ?? mintAgentHostId()
+  ): Promise<void> {
     this.creds = { agentHostId, ...(registration ? { registration } : {}) };
     try {
       await this.deps.store.write(this.creds);
@@ -312,9 +315,11 @@ export class ChatgptPlanSession {
   }
 
   private async signIn(server: CallbackServer, openBrowser: boolean): Promise<void> {
+    // The client is registered with this id, so the same one is stored.
+    const agentHostId = this.creds?.agentHostId ?? mintAgentHostId();
     await this.commit(
       await runSignIn(server, {
-        agentHostId: this.creds?.agentHostId ?? mintAgentHostId(),
+        agentHostId,
         known: this.creds?.registration,
         request: this.request,
         oidcDocument: () => this.oidcDocument(),
@@ -322,7 +327,8 @@ export class ChatgptPlanSession {
           this.signInUrl = url;
           if (openBrowser) this.deps.openUrl(url);
         }
-      })
+      }),
+      agentHostId
     );
   }
 
