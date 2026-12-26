@@ -5,7 +5,7 @@ import { isNullSpelling } from "../../../agent/airlock/wire-normalizer.js";
 import { coerceJsonArray } from "../../../utils/tool-arg-utils.js";
 import type { EditFileResult } from "../../workspace-write/write-results.js";
 import { formatTargetKeys, toolTargetKeys } from "../../tool-arg-targets.js";
-import { patchNamesAFile } from "../../workspace-write/patch.js";
+import { patchNamesAFile } from "../../workspace-write/patch-parse.js";
 import { type WorkspaceWriteToolDeps, targetFor } from "./workspace-write-target.js";
 
 /** The canonical replace pair; the airlock has already named aliases and typed the text. */

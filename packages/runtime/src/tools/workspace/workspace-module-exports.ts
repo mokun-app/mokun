@@ -3,12 +3,8 @@
  * relative import specifier leads.
  */
 
-import { stat } from "node:fs/promises";
-import path from "node:path";
-import { validateSandbox } from "../../workspace/guards.js";
-import { normalizeRelPath } from "../../workspace/workspace-scan-utils.js";
 import { stripComments } from "../../utils/source-lexer.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { relativeImportCandidates } from "../reference-coherence.js";
 
 export interface ModuleInfo {
   path: string;
@@ -67,55 +63,6 @@ export function resolveRelativeImport(
   if (!specifier.startsWith(".")) return null;
   const candidates = relativeImportCandidates(importer, specifier);
   return candidates.find((candidate) => modulePaths.has(candidate)) ?? null;
-}
-
-function relativeImportCandidates(importer: string, specifier: string): string[] {
-  const rawBase = normalizeRelPath(
-    path.posix.normalize(path.posix.join(path.posix.dirname(importer), specifier))
-  );
-  const ext = path.posix.extname(rawBase);
-  const sourceBase = [".js", ".jsx", ".mjs", ".cjs"].includes(ext)
-    ? rawBase.slice(0, -ext.length)
-    : rawBase;
-  return [
-    rawBase,
-    sourceBase,
-    `${sourceBase}.ts`,
-    `${sourceBase}.tsx`,
-    `${sourceBase}.js`,
-    `${sourceBase}.jsx`,
-    `${sourceBase}.mts`,
-    `${sourceBase}.cts`,
-    `${sourceBase}/index.ts`,
-    `${sourceBase}/index.tsx`,
-    `${sourceBase}/index.js`,
-    `${sourceBase}/index.jsx`
-  ];
-}
-
-export async function resolveRelativeImportOnDisk(
-  workspaceRoot: string,
-  importer: string,
-  specifier: string
-): Promise<string | null> {
-  if (!specifier.startsWith(".")) return null;
-  const candidates = relativeImportCandidates(importer, specifier);
-  for (const candidate of candidates) {
-    try {
-      const abs = validateSandbox(workspaceRoot, candidate);
-      const s = await stat(abs);
-      if (s.isFile()) return candidate;
-    } catch (error) {
-      noteSuppressedError(
-        "workspace-consistency-check.resolveRelativeImportOnDisk",
-        error,
-        "probe"
-      );
-
-      continue;
-    }
-  }
-  return null;
 }
 
 export function parseNamedImports(content: string): Array<{ names: string[]; specifier: string }> {

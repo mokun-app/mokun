@@ -21,7 +21,8 @@ import {
   typedNoteMarkerSummary,
   type TypedNoteMarkerScan
 } from "../../office-qa-typed-notes.js";
-import { markUnchangedWrite, unchangedWriteMessage } from "../../tool-effects.js";
+import { unchangedWriteMessage } from "../../write-result-contract.js";
+import { markUnchangedWrite } from "../../write-result-contract.js";
 import { coerceArray, coerceObject } from "../../office-table-normalize.js";
 import type { PathRedirect } from "../../../workspace/chat-deliverable-path-policy.js";
 import { officeFiguresWarning } from "../../document/deliverable-figures-check.js";

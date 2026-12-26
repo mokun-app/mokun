@@ -24,7 +24,8 @@ import {
   resolveOfficeMode,
   saveOfficeSidecar
 } from "../../office-sidecar.js";
-import { coerceArray, coerceObject, titleFileStem } from "../../office-table-normalize.js";
+import { coerceArray, coerceObject } from "../../office-table-normalize.js";
+import { titleFileStem } from "../../title-file-stem.js";
 import { resolveDeliverableFileTarget } from "../../artifact/write-target.js";
 import type { WorkspaceGrant } from "../../sandbox-roots.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";

@@ -14,9 +14,9 @@ import { buildDefinitionHints, withDefinitionHints } from "../../search-definiti
 import { documentSource } from "../../document/citation-source.js";
 import {
   formatDocumentSearchSection,
-  SEARCHABLE_DOCUMENT_GLOB,
   searchDocuments
 } from "../../workspace/workspace-document-search.js";
+import { SEARCHABLE_DOCUMENT_GLOB } from "../../workspace/workspace-document-listing.js";
 import { validateSandbox } from "../../../workspace/guards.js";
 import { asStringArray } from "../../../utils/tool-arg-utils.js";
 import type { WorkspaceReadToolDeps } from "./workspace-read-tool-handlers.js";

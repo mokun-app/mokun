@@ -5,7 +5,8 @@ import { outlineWhiteboard, whiteboardHints } from "../../../whiteboard/whiteboa
 import { ownedElements } from "../../../whiteboard/whiteboard-owners.js";
 import { findFrameRef } from "../../../whiteboard/whiteboard-refs.js";
 import { whiteboardSpecRelPath, type WhiteboardSpec } from "../../../whiteboard/whiteboard-spec.js";
-import { markUnchangedWrite, unchangedWriteMessage } from "../../tool-effects.js";
+import { unchangedWriteMessage } from "../../write-result-contract.js";
+import { markUnchangedWrite } from "../../write-result-contract.js";
 import { saveWhiteboardContent } from "../../artifact/artifact-save.js";
 
 export function resultJson(result: {

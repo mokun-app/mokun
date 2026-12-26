@@ -19,12 +19,9 @@ import {
   resolveOfficeMode,
   saveOfficeSidecar
 } from "../../office-sidecar.js";
-import {
-  coerceArray,
-  coerceObject,
-  type FormulaTextCell,
-  titleFileStem
-} from "../../office-table-normalize.js";
+import { coerceArray, coerceObject } from "../../office-table-normalize.js";
+import { titleFileStem } from "../../title-file-stem.js";
+import { type FormulaTextCell } from "../../office-formula-text.js";
 import { resolveDeliverableFileTarget } from "../../artifact/write-target.js";
 import { type WorkspaceGrant } from "../../sandbox-roots.js";
 import { resolveChartSources, resolveSheetSources } from "../../chart/chart-source.js";

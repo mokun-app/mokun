@@ -20,7 +20,8 @@ import {
   type OfficeMutateMode,
   saveOfficeSidecar
 } from "../../office-sidecar.js";
-import { coerceArray, coerceObject, titleFileStem } from "../../office-table-normalize.js";
+import { coerceArray, coerceObject } from "../../office-table-normalize.js";
+import { titleFileStem } from "../../title-file-stem.js";
 import type {
   PresentationSpec,
   SlideSpec

@@ -23,9 +23,9 @@ import {
   extractModuleInfo,
   parseNamedImports,
   resolveRelativeImport,
-  resolveRelativeImportOnDisk,
   type ModuleInfo
 } from "./workspace-module-exports.js";
+import { resolveRelativeImportOnDisk } from "../reference-coherence.js";
 
 type ConsistencySeverity = "error" | "warning";
 

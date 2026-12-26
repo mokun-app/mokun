@@ -11,12 +11,11 @@ import {
   type OfficeMutateMode,
   type OfficePatchApplied
 } from "../../office-sidecar.js";
-import { markUnchangedWrite, unchangedWriteMessage } from "../../tool-effects.js";
-import {
-  coerceArray,
-  formulaTextReport,
-  type FormulaTextCell
-} from "../../office-table-normalize.js";
+import { unchangedWriteMessage } from "../../write-result-contract.js";
+import { markUnchangedWrite } from "../../write-result-contract.js";
+import { coerceArray } from "../../office-table-normalize.js";
+import { type FormulaTextCell } from "../../office-formula-text.js";
+import { formulaTextReport } from "../../office-formula-text.js";
 import type { PathRedirect } from "../../../workspace/chat-deliverable-path-policy.js";
 import { type RefSourceBinding } from "../../chart/chart-source.js";
 import { countRows, sourcesNote, spreadsheetSheetInventory } from "./spreadsheet-spec-parse.js";

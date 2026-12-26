@@ -10,7 +10,7 @@ import { versionArtifactPreImage } from "../../artifact/artifact-manifest.js";
 import { prepareDesignPageAssets } from "../../../design/design-system-page-assets.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 import { resolveWorkspaceToolAbsPath } from "../../../workspace/workspace-path-resolve.js";
-import { extractWrittenPathsFromResult } from "../../tool-effects.js";
+import { extractWrittenPathsFromResult } from "../../write-result-contract.js";
 import { notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
 import { isRegularFile, readTextOrNull } from "../../workspace-write/tool-write-evaluation.js";
 import type { WritePlaneDeps } from "./tool-write-context.js";

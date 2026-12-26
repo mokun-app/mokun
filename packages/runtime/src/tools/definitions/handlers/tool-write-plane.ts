@@ -30,7 +30,6 @@ import {
   toolCallMutatesOutsideCheckpoint,
   type ToolEffectSpec
 } from "../../tool-effects.js";
-import { extractWrittenPathsFromResult } from "../../write-result-contract.js";
 import { coerceFileContentArg } from "../../../utils/tool-arg-utils.js";
 import { notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
 import {

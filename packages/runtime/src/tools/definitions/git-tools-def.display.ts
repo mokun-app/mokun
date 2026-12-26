@@ -1,6 +1,6 @@
 import type { ToolDisplayMap } from "./tool-display-card.js";
 
-// One card for every action; each action's result carries its own keys (`git-tools.ts`, `git-pr-tools.ts`).
+// One card for every action; each action's result carries its own keys (`tools/git/git-tools.ts`, `git-commit.ts`, `git-pr-tools.ts`).
 export const GIT_TOOLS_DEF_DISPLAY: ToolDisplayMap = {
   git: {
     kind: "fields",
