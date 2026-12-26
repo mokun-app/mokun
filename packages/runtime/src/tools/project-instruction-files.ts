@@ -79,12 +79,17 @@ function listRuleDirFiles(root: string, relDir: string, extensions: readonly str
     .sort();
 }
 
+/** Folders whose files other coding tools load as rules; Mokun lists them with the project's instructions. */
+export const HARNESS_RULE_DIRS: ReadonlyArray<{ dir: string; extensions: readonly string[] }> = [
+  { dir: ".cursor/rules", extensions: [".mdc"] },
+  { dir: ".clinerules", extensions: [".md"] },
+  { dir: ".github/instructions", extensions: [".md"] }
+];
+
 export function findHarnessRuleFiles(root: string): string[] {
-  return [
-    ...listRuleDirFiles(root, path.join(".cursor", "rules"), [".mdc"]),
-    ...listRuleDirFiles(root, ".clinerules", [".md"]),
-    ...listRuleDirFiles(root, path.join(".github", "instructions"), [".md"])
-  ].slice(0, MAX_HARNESS_RULES_LISTED);
+  return HARNESS_RULE_DIRS.flatMap(({ dir, extensions }) =>
+    listRuleDirFiles(root, path.join(...dir.split("/")), extensions)
+  ).slice(0, MAX_HARNESS_RULES_LISTED);
 }
 
 export function findNestedAgentFiles(root: string): string[] {

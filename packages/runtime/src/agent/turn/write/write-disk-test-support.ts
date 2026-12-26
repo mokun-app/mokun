@@ -38,20 +38,15 @@ export function writeCall(name: string, args: Record<string, unknown>): Provider
 /** The check's verdict on the call against a ledger holding `untrusted`, before it runs. */
 export function judgeWrite(
   call: ProviderToolCall,
-  workspaceRoot: string,
   untrusted = UNTRUSTED_RULE
 ): { refused: boolean; paths: string[] } {
   const ledger = new UntrustedContentLedger();
   ledger.noteAttachment(untrusted);
-  const site = { workspaceRoot };
   return {
-    refused: assessWriteHighRiskAction({
-      toolCall: call,
-      trustedMessages: [],
-      ledger,
-      site
-    }).some((write) => write.assessment.shouldBlock),
-    paths: [...new Set(extractDirectTextWrites(call, site).map((write) => write.path))]
+    refused: assessWriteHighRiskAction({ toolCall: call, trustedMessages: [], ledger }).some(
+      (write) => write.assessment.shouldBlock
+    ),
+    paths: [...new Set(extractDirectTextWrites(call).map((write) => write.path))]
   };
 }
 

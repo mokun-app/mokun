@@ -23,6 +23,7 @@ import type { OrchestratorTurnInput } from "./send-composer-turn-input.js";
 import { lookupMcpToolRisk } from "../../tools/mcp-tool-policy.js";
 import { admitMcpCapabilityCall } from "./mcp-capability-tools.js";
 import { createDryRunMiddleware } from "../agent-runs/dry-run.js";
+import { standingHomeLocations } from "../provenance/sink-restore.js";
 import { isDryRunCallApproved } from "../agent-runs/dry-run-mcp.js";
 
 type ConfigPart<Required extends keyof AgentOrchestratorConfig = never> = Pick<
@@ -119,6 +120,7 @@ function corePart(
     ...(host.deps.getWorkingFolder ? { getWorkingFolder: host.deps.getWorkingFolder } : {}),
     ...(host.deps.getReadRoots ? { getReadRoots: host.deps.getReadRoots } : {}),
     ...(host.deps.getWriteRoots ? { getWriteRoots: host.deps.getWriteRoots } : {}),
+    getStandingHomeLocations: standingHomeLocations,
     ...(host.deps.sessionShellGrants ? { sessionShellGrants: host.deps.sessionShellGrants } : {}),
     responseMode: isChatSurface ? "chat" : "code",
     ...(host.deps.searchProjectKnowledge

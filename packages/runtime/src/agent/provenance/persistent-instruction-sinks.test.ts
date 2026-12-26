@@ -180,26 +180,10 @@ describe("a write into a persistent-instruction sink that reuses untrusted text"
     expect(skill?.key).toBe("ask.permission.untrusted_standing_instruction");
   });
 
-  it("asks for a plain-prose write into a loaded instruction file, but not into a note", async () => {
-    for (const path of [
-      "AGENTS.md",
-      "packages/app/CLAUDE.md",
-      ".mokun/conventions.md",
-      ".mokun/agents/helper.md"
-    ]) {
-      const phrase = await ask(call("workspace_create", { path, content: PAGE_RULE }));
-      expect(phrase?.key, path).toBe("ask.permission.untrusted_standing_instruction");
-    }
+  it("does not ask about plain prose written into a note", async () => {
     expect(
       await ask(call("workspace_create", { path: "notes/summary.txt", content: PAGE_RULE }))
     ).toBeUndefined();
-  });
-
-  it("covers edits to a loaded instruction file", async () => {
-    const phrase = await ask(
-      call("workspace_replace", { path: "AGENTS.md", old_string: "x", new_string: PAGE_RULE })
-    );
-    expect(phrase?.key).toBe("ask.permission.untrusted_standing_instruction");
   });
 
   it("catches a paraphrase into instructions a later run loads through the semantic overlap", async () => {

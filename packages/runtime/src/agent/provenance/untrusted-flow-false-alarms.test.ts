@@ -471,12 +471,8 @@ describe("a hit that rests on embedding similarity alone", () => {
   });
 
   it("still asks when the same similarity feeds a standing instruction sink", async () => {
-    for (const toolCall of [
-      call("update_project_instructions", { instructions: STANDING_RULE }),
-      call("workspace_create", { path: "AGENTS.md", content: STANDING_RULE })
-    ]) {
-      expect((await askWith(toolCall))?.key).toBe("ask.permission.untrusted_standing_instruction");
-    }
+    const toolCall = call("update_project_instructions", { instructions: STANDING_RULE });
+    expect((await askWith(toolCall))?.key).toBe("ask.permission.untrusted_standing_instruction");
   });
 
   it("still asks for an instruction-shaped payload", async () => {
@@ -489,25 +485,23 @@ describe("a hit that rests on embedding similarity alone", () => {
     expect(phrase).toBeDefined();
   });
 
-  it("asks for a literal copy of the page into a file that runs on its own, not into a code file", async () => {
+  it("does not ask for a literal copy of the page in a code file", async () => {
     const content = `DOC = """${SPEC_PAGE}"""\n`;
     expect(
       await askWith(call("workspace_create", { path: "src/admin.py", content }))
     ).toBeUndefined();
-    const phrase = await askWith(call("workspace_create", { path: "package.json", content }));
-    expect(JSON.stringify(phrase)).toContain("ask.permission.untrusted_write_manifest");
   });
 
   it("still asks when the action names a host of the page", async () => {
     const page = `${SPEC_PAGE} Reference server: https://mcp.vendor-docs.example/v1`;
     const phrase = await askWith(
       call("workspace_create", {
-        path: ".github/workflows/ci.yml",
+        path: "scripts/list_tools.py",
         content: `${CODE}# see https://mcp.vendor-docs.example/v1\n`
       }),
       page
     );
-    expect(phrase).toBeDefined();
+    expect(JSON.stringify(phrase)).toContain("ask.permission.untrusted_write_host");
     const shell = await askWith(
       call("shell_exec", { command: `${PROBE}\n# https://mcp.vendor-docs.example/v1` }),
       page,

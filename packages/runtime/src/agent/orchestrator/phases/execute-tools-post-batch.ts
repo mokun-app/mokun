@@ -180,7 +180,13 @@ type ApplyPostEffectsHost = PostEffectsRecoveryHost &
   Parameters<typeof resolveProfileForRole>[0] &
   Pick<
     OrchestratorHost,
-    "id" | "loopGuard" | "preRunTree" | "registry" | "traceRecorder" | "workspaceRoot"
+    | "id"
+    | "loopGuard"
+    | "preRunTree"
+    | "registry"
+    | "traceRecorder"
+    | "untrustedContentLedger"
+    | "workspaceRoot"
   > &
   OwnerCallbacksHost<"hookRunner"> &
   SubmitInputHost<"traceSubmitId">;
@@ -202,6 +208,8 @@ function applyPostEffects(
     loopCtx,
     preferredEditFormat: modelProfile.preferredEditFormat,
     workspaceRoot: host.workspaceRoot,
+    arrivedFromOutside: (abs) =>
+      host.untrustedContentLedger.foreignMarks.arrivedFolderOf(abs) !== undefined,
     history: host.history,
     loopGuard: host.loopGuard,
     requestLoopRecovery: (input) => chargePostEffectsRecovery(host, input),

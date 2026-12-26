@@ -6,6 +6,7 @@
  * budget / compaction lives in `assemble-request-context-budget.ts`.
  */
 
+import type { RunHandleHost } from "../host-run-state.js";
 import { PLAN_MODE_NOTICE } from "../../../permissions/approval-mode.js";
 import { TALK_MODE_NOTICE } from "../../../speech/talk/talk-mode-notice.js";
 import { fromProvider, inRequestPreparation } from "../../../provider/openai-error-mapping.js";
@@ -70,6 +71,7 @@ type TurnOpenHost = Pick<
   OrchestratorHost,
   "history" | "sessionId" | "systemPrompt" | "transitionTurn"
 > &
+  RunHandleHost<"sinkGuard"> &
   Parameters<typeof deliverBackgroundSubAgentReports>[0] &
   Parameters<typeof drainSteeredUserInput>[0];
 
@@ -149,6 +151,9 @@ async function openAssembleTurn(host: TurnOpenHost, tctx: TurnContext): Promise<
     }
   });
   await deliverBackgroundSubAgentReports(host, tctx);
+  // What the last batch, a background task or a merged sub-agent left in a file that takes effect on its own.
+  const sinkNote = await host.run.sinkGuard.settleUnasked();
+  if (sinkNote) host.history.addSystemNoticeOnce(sinkNote);
   // Steered user messages (queue "Steer" button) join the run here, after the
   // previous batch's tool results — append-only, as real user turns.
   await drainSteeredUserInput(host);

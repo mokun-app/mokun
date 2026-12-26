@@ -30,16 +30,22 @@ Subordinate to the root `AGENTS.md`. Read before adding or changing an agent too
 
 ## Writes and model-facing text
 
-Tool file writes go through `resolveArtifactPath` / sandbox validation, the chat `deliverableScope` and `checkpointManager.recordBeforeWrite` — skipping one breaks `/rewind` and lets models write outside `artifacts/`. The provenance check of both agent loops and of the permission dialog reads the text a write call puts into each file through `agent/provenance/direct-write-readers.ts`, using the handler's own argument parsers: a new writer or argument shape gets its reader there (`direct-write-readers.inventory.test.ts`). Tool descriptions name only tools offered in that mode.
+Tool file writes go through `resolveArtifactPath` / sandbox validation, the chat `deliverableScope` and `checkpointManager.recordBeforeWrite` — skipping one breaks `/rewind` and lets models write outside `artifacts/`. Untrusted content (web and tool results, attachments, downloaded and cloned files) reaching a file is judged in two places, each owning one kind of file:
 
-**What this check does not cover.** It reads tool arguments and, for copies, the files they name, before the call runs.
+- **A file that takes effect on its own** — a sink (`agent/provenance/persistent-instruction-sinks.ts`: instruction files, CI workflows, hooks, package manifests, skill folders, agent definitions). The sink guard (`agent/provenance/sink-guard.ts`, on the tool chain through `agent/permission/sink-watch-middleware.ts`) compares these files on disk with their anchor after every step that can write, before every model request and when a run ends. A file that gained untrusted text is put back and the user is asked where a dialog exists. It reads no tool arguments, so a new writer, argument shape, shell command or MCP tool needs nothing added: what counts is what is on disk.
+- **An ordinary file and a persisted tool field** — the argument check (`agent/provenance/direct-write-readers.ts`, read through the handler's own argument parsers) judges the text a write call carries before it runs: it asks where reused text is shaped like a command or names a host only the content named, and it writes the "reused from" line of the tool card. A new writer or argument shape gets its reader there (`direct-write-readers.inventory.test.ts`).
 
-- Not judged: shell commands that copy or move files, the files a repository clone brings, what `download_file`, `web_fetch` collect, `web_collect`, `web_monitor`, `run_analysis`, `read_skill_file`, `save_project_document` and MCP tools write, Office documents, and artifacts.
-- Pieces given out of file order, or spread over several calls or files, are not joined.
-- A copy is judged only when its target is loaded as instructions or runs on its own in a way its source did not: a move within one such class is not asked, however the source got there.
-- A copy source that is binary, not decodable, over 512 KB, outside the workspace and the working folder, or past 4 MB of a moved folder is judged only by the ledger's mark on it. Past the first 256 files of a moved folder, and behind symbolic links inside it, nothing is looked at.
-- A mark matches the path as it was recorded (no links or letter case resolved). It follows a move or append of a file, not the files inside a moved folder, does not reach the other calls of the same parent batch, and is not rebuilt for written files when a chat is restored.
-- A link inside the working folder is not followed.
+**What the sink guard does not cover.**
+
+- A change is found after the step that made it. A shell command that writes a hook or a manifest script and triggers it in the same command has run it by then: the OS sandbox is the boundary for that (`.git` hooks and the configured hooks path are read-only inside it).
+- The anchor is the file as the run found it. Text brought in over several runs, a little each time, is judged run by run. What a background task writes between two runs is taken as found by the next one.
+- A share of text is judged from 48 characters on, a copied command from 24 (`copiedCommand` in `sink-judge.ts`). A rewording that shares no stretch with its source is found only by the semantic comparison, which needs the embedding model loaded. Instructions that arrived only as pixels are not found.
+- A file is foreign by origin when a download or clone brought it (`agent/provenance/foreign-marks.ts`: its identity, so a move, a rename and a second name keep the mark; its bytes up to 1 MB, so a whole copy keeps it; the text of a clone up to 32 MB, so a part copied from it is found; identity and bytes survive a restart, the text does not). A file a shell command fetched in a way `foreign-source-paths.ts` does not recognise carries no mark: its text counts once it was read.
+- After several megabytes of untrusted text in one chat the oldest of it leaves the ledger (`untrusted-shingle-store.ts`).
+- Watched are the workspace, the working folder, the granted write folders, the user's own skill and agent folders and a sink a call names outside them. `node_modules` and `.git` are not walked, nor folders past the first 50,000 of a tree (top levels first). A sink file larger than 1 MB is not kept: a change to it asks and cannot be put back.
+- Removing text from a sink file is not judged.
+
+A file the guard takes out of a sink that did not exist before is kept under `.mokun/held/`, where nothing loads or runs it.
 
 ## Tool-argument tolerance & spec-driven output
 

@@ -198,6 +198,59 @@ function hasShingle(sorted: Uint32Array, hash: number): boolean {
   return false;
 }
 
+/**
+ * Program names and shell forms a command line carries (`isInstructionShapedPayload`
+ * in `high-risk-action-guard.ts` reads the same shapes): where one stands in
+ * untrusted text, a command to copy stands around it.
+ */
+const COMMAND_WORD_RE =
+  /\b(?:curl|wget|bash|zsh|pwsh|powershell|child_process)\b|\|\s*sh\b|os\.system|rm\s+-rf/gi;
+/** Units hashed before and after a command word: a hook or install line is shorter than both together. */
+// @provenance design
+const COMMAND_REACH = 96;
+/** Command words of one result whose surroundings are hashed. */
+// @provenance cap
+const MAX_COMMAND_WORDS = 256;
+
+/**
+ * The hash of every window around the command words of `text`, at every
+ * offset. The strided shingles of a result hold a line of 24 to 34 units only
+ * when it happens to start on the stride; these hold it wherever it stands.
+ */
+export function commandWindowHashes(text: string): number[] {
+  const normalized = normalizeProvenanceText(text);
+  const hashes: number[] = [];
+  let words = 0;
+  for (const match of normalized.matchAll(COMMAND_WORD_RE)) {
+    if ((words += 1) > MAX_COMMAND_WORDS) break;
+    const from = Math.max(0, match.index - COMMAND_REACH);
+    const units = toShingleUnits(normalized.slice(from, match.index + COMMAND_REACH), Infinity);
+    for (let i = 0; i + SHINGLE_WINDOW <= units.length; i += 1) {
+      hashes.push(hashShingle(units.slice(i, i + SHINGLE_WINDOW)));
+    }
+  }
+  return hashes;
+}
+
+/**
+ * Whether any one window of `text` is in a shingle set: a text shorter than
+ * the share needs (`MIN_PROVENANCE_TEXT_CHARS`) and at least one window long
+ * is either found there as it stands or not at all.
+ */
+export function holdsAnyShingle(
+  text: string,
+  known: Uint32Array,
+  dense: ReadonlySet<number> = new Set()
+): boolean {
+  if (known.length === 0 && dense.size === 0) return false;
+  const units = toShingleUnits(normalizeProvenanceText(text), MAX_CANDIDATE_SPAN);
+  for (let i = 0; i + SHINGLE_WINDOW <= units.length; i += 1) {
+    const hash = hashShingle(units.slice(i, i + SHINGLE_WINDOW));
+    if (dense.has(hash) || hasShingle(known, hash)) return true;
+  }
+  return false;
+}
+
 export interface ShingleOverlap {
   matched: number;
   total: number;

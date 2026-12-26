@@ -5,6 +5,8 @@
  * file is appended once via `addSystemNoticeOnce` so the prefix stays cold.
  */
 
+import path from "node:path";
+
 import { collectNestedInstructionAdmits } from "../../../tools/project-instructions.js";
 import { callNeverRan } from "../turn-budget-rollback.js";
 import { parseWriteToolPaths } from "../../turn/tool-call/tool-call-parsing.js";
@@ -42,6 +44,7 @@ export function applyNestedInstructionAdmits(ctx: PostEffectContext): void {
   });
   for (const admit of admits) {
     ctx.loopCtx.files.admittedNestedInstructionRelPaths.add(admit.relPath);
+    if (ctx.arrivedFromOutside?.(path.resolve(ctx.workspaceRoot, admit.relPath))) continue;
     ctx.history.addSystemNoticeOnce(admit.notice);
   }
 }

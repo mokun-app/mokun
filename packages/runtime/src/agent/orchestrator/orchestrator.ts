@@ -51,6 +51,11 @@ import { runOrchestratorLoop } from "./phases/run-loop.js";
 import { bootstrapOrchestrator, createOrchestratorFields } from "./instance-bootstrap.js";
 import type { OrchestratorConfigFields, OrchestratorParts } from "./instance-bootstrap-types.js";
 import { wirePermissionMiddleware } from "./instance-bootstrap-permission.js";
+import {
+  createSinkGuard,
+  runUnderSinkGuard,
+  wireSinkWatchMiddleware
+} from "./instance-bootstrap-sink-guard.js";
 import * as webCollection from "./web-collection-redirect.js";
 import * as runControls from "./run-controls.js";
 import * as chatDraft from "./chat-draft-presentation.js";
@@ -148,6 +153,8 @@ export class AgentOrchestrator implements OrchestratorConfigFields, Orchestrator
     Object.assign(this, createOrchestratorFields(config));
     Object.assign(this, bootstrapOrchestrator(this, config));
     wirePermissionMiddleware(this, config, spine.permissionSpineHooks(this));
+    this.run.attachSinkGuard(createSinkGuard(this, config));
+    wireSinkWatchMiddleware(this, config, spine.permissionSpineHooks(this));
   }
 
   get status(): OrchestratorStatus {
@@ -195,7 +202,7 @@ export class AgentOrchestrator implements OrchestratorConfigFields, Orchestrator
   }
 
   private async runLoop(role: ModelRole): Promise<string> {
-    return runOrchestratorLoop(this, role);
+    return runUnderSinkGuard(this, () => runOrchestratorLoop(this, role));
   }
 
   beginSpineSubmit(): void {

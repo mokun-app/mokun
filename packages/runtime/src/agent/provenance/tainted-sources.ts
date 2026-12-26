@@ -3,6 +3,11 @@
  * writes, downloads) and the directories a clone or download filled.
  */
 
+import nodePath from "node:path";
+
+import { ForeignMarks } from "./foreign-marks.js";
+import { foreignSourcePathsFromCall } from "./foreign-source-paths.js";
+import { downloadedPathsFromToolResult } from "./shell-retrieval.js";
 import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
 import { listedFileBlocks } from "./listed-file-blocks.js";
 import { buildShingleHashes, extractUrlsAndDomains } from "./tool-result-provenance.js";
@@ -10,10 +15,20 @@ import type { ToolResultProvenance } from "./types.js";
 import { rootRelativePath } from "./ledger-support.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 
+/** A finished call as the origin checks read it. */
+export interface ArrivingCall {
+  toolName: string;
+  argumentsJson: string;
+  content: string;
+  workspaceRoot?: string | undefined;
+}
+
 export class TaintedSources {
   private readonly taintedPaths = new Set<string>();
   /** Directories and files a clone or download filled with other people's content (read-only taint: running them is not gated). */
   private readonly foreignRoots = new Set<string>();
+  /** The same files as they are on disk, wherever they are moved or copied to. */
+  readonly marks = new ForeignMarks();
 
   get pathCount(): number {
     return this.taintedPaths.size;
@@ -29,15 +44,52 @@ export class TaintedSources {
    * ledger keeps one result's shingles only up to its cap; registering the path
    * means every later tool read of ANY part of it re-enters as untrusted.
    */
-  noteTaintedSource(path: string): void {
+  noteTaintedSource(path: string, workspaceRoot?: string): void {
     const normalizedPath = normalizeWorkspaceRelPath(path);
     if (normalizedPath) this.taintedPaths.add(normalizedPath);
+    if (workspaceRoot !== undefined || nodePath.isAbsolute(path)) {
+      this.marks.noteArrival(nodePath.resolve(workspaceRoot ?? "", path));
+    }
   }
 
-  /** Mark a clone / download location foreign: reading anything under it re-enters as untrusted. */
-  noteForeignSource(path: string, workspaceRoot?: string): void {
+  /**
+   * Mark a clone / download location foreign: reading anything under it
+   * re-enters as untrusted. On disk it is marked when the step that brought it
+   * names its start (`since`), and never where it holds the workspace itself.
+   */
+  noteForeignSource(path: string, workspaceRoot?: string, since?: number): void {
     const root = rootRelativePath(path, workspaceRoot);
-    if (root && root !== "." && root !== "..") this.foreignRoots.add(root);
+    if (!root || root === "." || root === "..") return;
+    this.foreignRoots.add(root);
+    if (workspaceRoot === undefined) return;
+    const abs = nodePath.resolve(workspaceRoot, path);
+    const holdsWorkspace = !nodePath.relative(abs, workspaceRoot).startsWith("..");
+    if (!holdsWorkspace) this.marks.noteArrival(abs, since);
+  }
+
+  /**
+   * The files a call brought from outside (a download, a clone), marked. True
+   * when it brought any. `since` is when the call started: a folder older than
+   * that did not arrive with it. A file fetched from an untrusted domain is
+   * untrusted by origin: reading it re-enters as untrusted, running it needs the user.
+   */
+  noteArrivals(
+    call: ArrivingCall,
+    isUntrustedDomain: (domain: string) => boolean,
+    since?: number
+  ): boolean {
+    const { toolName, argumentsJson, content, workspaceRoot } = call;
+    for (const path of downloadedPathsFromToolResult(
+      toolName,
+      argumentsJson,
+      content,
+      isUntrustedDomain
+    )) {
+      this.noteTaintedSource(path, workspaceRoot);
+    }
+    const arrived = foreignSourcePathsFromCall(toolName, argumentsJson, content);
+    for (const path of arrived) this.noteForeignSource(path, workspaceRoot, since);
+    return arrived.length > 0;
   }
 
   /** What reading this path re-enters as, when it is tainted or under a foreign root. */

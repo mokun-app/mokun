@@ -26,6 +26,20 @@ export function userNamedHosts(texts: readonly string[]): Set<string> {
   return hosts;
 }
 
+/** `text` without the URLs of hosts the user named: those are the user's words. */
+export function withoutUserNamedUrls(text: string, named: ReadonlySet<string>): string {
+  if (named.size === 0) return text;
+  let out = text;
+  for (const url of extractUrlsAndDomains(text).urls) {
+    if (hostNamedByUser(hostOfUrl(url), named)) out = out.split(url).join(" ");
+  }
+  return out;
+}
+
+function hostOfUrl(url: string): string {
+  return URL.canParse(url) ? new URL(url).hostname : "";
+}
+
 const LABEL_CHAR_RE = /[\p{L}\p{N}_-]/u;
 
 /**

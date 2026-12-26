@@ -1,3 +1,4 @@
+import type { RunHandleHost } from "../host-run-state.js";
 import { judgeObservationBatch } from "./execute-tools-repetition-guard.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import { type ToolGuardAndExecuteResult } from "./execute-tools-guard-and-run.js";
@@ -74,7 +75,8 @@ export type RecordAndEffectsHost = RecordToolResultsHost &
   PostToolBatchHost &
   Parameters<typeof applyTaskBudgetObservation>[0] &
   Parameters<typeof recordUnrunCalls>[0] &
-  Pick<OrchestratorHost, "loopGuard"> &
+  Pick<OrchestratorHost, "history" | "loopGuard"> &
+  RunHandleHost<"sinkGuard"> &
   OwnerCallbacksHost<"sessionShellGrants">;
 
 /** Records the batch's results, tracks its progress, then runs the post-effects. */
@@ -95,6 +97,11 @@ export async function recordBatchAndRunEffects(
     guardAndRun.guardSteerNotes
   );
   if (recorded.outcome) return { outcome: recorded.outcome };
+
+  // The results are on the ledger: what the batch left in a file that takes effect on its own is
+  // put back before a post-effect reads such a file from disk.
+  const sinkNote = await host.run.sinkGuard.settleUnasked();
+  if (sinkNote) host.history.addSystemNoticeOnce(sinkNote);
 
   trackBatchMomentum(loopCtx, regularCalls, guardAndRun.results);
   adviseTurnEfficiency(host, loopCtx, regularCalls);

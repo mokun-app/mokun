@@ -291,8 +291,7 @@ function renderSubAgentResult(
     { stripHidden: provenanceClass === "untrusted_origin", defang: true }
   );
   if (provenanceContext) {
-    const site = config.cwd ? { workspaceRoot: config.cwd } : undefined;
-    for (const write of extractDirectTextWrites(toolCall, site)) {
+    for (const write of extractDirectTextWrites(toolCall)) {
       provenanceContext.ledger.noteWrite(write.path, write.content, write.source);
     }
     // As in the parent loop: the text the model reads, not the raw output behind it.
@@ -354,7 +353,10 @@ async function runThroughAirlock(
       runWithNestedToolCalls(nested, () => runner(executedCall))
     );
     const output = extractUiDiff(answered).clean;
-    const truncated = renderSubAgentResult(toolCall, output, prepared, finalizeOptions, config);
+    const rendered = renderSubAgentResult(toolCall, output, prepared, finalizeOptions, config);
+    // The result is on the ledger now: what the call brought into a sink file is judged with it.
+    const sinkNote = await config.parentBrief?.provenance?.settleSinks?.();
+    const truncated = sinkNote ? `${rendered}\n\n${sinkNote}` : rendered;
     const message = { role: "tool" as const, tool_call_id: toolCall.id, content: truncated };
     const outcome = classifyCallOutcome(handlerRan, probe);
     if (outcome === "previewed") return markPreviewedCall(message);

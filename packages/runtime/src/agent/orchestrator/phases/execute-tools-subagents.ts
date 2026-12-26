@@ -4,6 +4,7 @@
  * overall phase spine.
  */
 
+import type { RunHandleHost } from "../host-run-state.js";
 import { bookSubAgentWrites, processSubAgentSpawnTurn } from "../sub-agent-spawn-turn.js";
 import { recordVerificationEvidence } from "../../evidence/verification-evidence.js";
 import { buildSubAgentParentBrief } from "../sub-agent-parent-context.js";
@@ -37,6 +38,7 @@ export type SpawnSubAgentsHost = Pick<
   | "untrustedContentLedger"
   | "workspaceRoot"
 > &
+  RunHandleHost<"sinkGuard"> &
   OwnerCallbacksHost<"getWorkingFolder"> &
   Pick<
     ExecutePhaseHost,
@@ -151,22 +153,17 @@ function processSpawnCalls(
           provenance: {
             trustedMessages: host.history.getHistory(),
             ledger: host.untrustedContentLedger,
+            settleSinks: () => host.run.sinkGuard.settleUnasked(),
             shellSandboxClosed:
               isOsShellSandboxClosed() &&
               !host.owner.getWorkingFolder?.() &&
               host.owner.sessionShellGrants?.widened() !== true,
             shellNetworkClosed: isOsShellSandboxClosed(),
-            shellGrantedHosts: host.owner.sessionShellGrants?.granted().hosts ?? [],
-            ...workingFolderFact(host)
+            shellGrantedHosts: host.owner.sessionShellGrants?.granted().hosts ?? []
           }
         })
     })
   );
-}
-
-function workingFolderFact(host: OwnerCallbacksHost<"getWorkingFolder">) {
-  const workingFolder = host.owner.getWorkingFolder?.();
-  return workingFolder ? { workingFolder } : {};
 }
 
 export async function runSpawnSubAgentsPhase(

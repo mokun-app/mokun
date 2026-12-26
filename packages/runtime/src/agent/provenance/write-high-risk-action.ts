@@ -4,7 +4,6 @@
  */
 
 import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
-import type { WriteSite } from "../../tools/workspace-write/write-site.js";
 import type {
   ProviderMessage,
   ProviderToolCall
@@ -17,23 +16,17 @@ import {
   trustedUserSignals,
   type HighRiskAssessment
 } from "./high-risk-action-guard.js";
-import {
-  extractToolFieldSinkWrites,
-  isStandingInstructionPath,
-  type AutoRunKind
-} from "./persistent-instruction-sinks.js";
-import { classifyWriteTarget } from "./write-target-path.js";
+import { extractToolFieldSinkWrites } from "./persistent-instruction-sinks.js";
 import { buildWriteSemanticOverlap, semanticOverlapForText } from "./semantic-provenance.js";
 import type { LedgerScope, UntrustedContentLedger } from "./untrusted-content-ledger.js";
 
 /**
  * What a plain file write is held against. A source the user allowed into a
  * file of this chat stops counting for further writes to that file, but not
- * where the text reads as an instruction or the file is one a later run obeys:
- * those are the writes an injected page aims at.
+ * where the text reads as an instruction: that is the write an injected page aims at.
  */
-function writeLedgerScope(path: string, judged: string, standing?: boolean): LedgerScope {
-  return standing || isStandingInstructionPath(path) || isInstructionShapedPayload(judged)
+function writeLedgerScope(path: string, judged: string): LedgerScope {
+  return isInstructionShapedPayload(judged)
     ? "all"
     : { approvedFor: normalizeWorkspaceRelPath(path) };
 }
@@ -46,45 +39,43 @@ export interface WriteRiskAssessment {
   judged: string;
   /** A yes to this write's question may allow its sources for later writes to this file. */
   reusable: boolean;
-  /** The write lands in a persistent-instruction sink (`persistent-instruction-sinks.ts`). */
+  /** The text lands in a tool field that outlives the chat (`persistent-instruction-sinks.ts`). */
   standingInstruction: boolean;
-  /** A later run loads the sink as instructions: a standing file, `update_project_instructions`, a skill. A saved memory is not. */
+  /** A later run loads the field as instructions: `update_project_instructions`, a skill. A saved memory is not. */
   loadedAsInstructions: boolean;
   /** The text goes out to a service (a pull request body) instead of staying in a file or memory. */
   publishes?: boolean;
-  /** The file runs without the user starting it (`persistent-instruction-sinks.ts`). */
-  autoRun?: AutoRunKind;
   assessment: HighRiskAssessment;
 }
 
+/**
+ * The texts a call's arguments put into ordinary files and persisted tool
+ * fields, judged before it runs. A file that takes effect on its own is not
+ * among them: whatever reaches it is judged on disk (`sink-guard.ts`).
+ */
 export function assessWriteHighRiskAction(input: {
   toolCall: ProviderToolCall;
   trustedMessages: ProviderMessage[];
   ledger: UntrustedContentLedger;
   /** Precomputed semantic overlap per judged write text (`buildPersistentWriteOverlap`). */
   semanticOverlapFor?: (content: string) => number | undefined;
-  /** Where the call's paths are resolved; absent, only their spelling is. */
-  site?: WriteSite | undefined;
 }): WriteRiskAssessment[] {
   const namedHosts = trustedUserSignals(input.trustedMessages).domains;
-  const files = extractDirectTextWrites(input.toolCall, input.site).flatMap((write) => {
-    const target = classifyWriteTarget(write);
-    if (target.artifact || !isJudgedWrite(write)) return [];
-    const judged = judgedWriteText(write, namedHosts);
-    const scope = writeLedgerScope(write.path, judged, target.standingInstruction);
-    return {
-      path: write.path,
-      content: write.content,
-      judged,
-      ...(target.autoRun ? { autoRun: target.autoRun } : {}),
-      standingInstruction: target.standingInstruction,
-      loadedAsInstructions: target.standingInstruction,
-      anyFile: write.anyFile === true,
-      taintedSource: write.source !== undefined && input.ledger.hasTaintedPath(write.source),
-      scope,
-      reusable: scope !== "all"
-    };
-  });
+  const files = extractDirectTextWrites(input.toolCall)
+    .filter(isJudgedWrite)
+    .map((write) => {
+      const judged = judgedWriteText(write, namedHosts);
+      const scope = writeLedgerScope(write.path, judged);
+      return {
+        path: write.path,
+        content: write.content,
+        judged,
+        standingInstruction: false,
+        loadedAsInstructions: false,
+        scope,
+        reusable: scope !== "all"
+      };
+    });
   // What leaves the machine or outlives the chat is held against everything.
   const everything: LedgerScope = "all";
   const fields = extractToolFieldSinkWrites(input.toolCall).map((write) => ({
@@ -96,12 +87,10 @@ export function assessWriteHighRiskAction(input: {
     standingInstruction: !write.publishes,
     loadedAsInstructions: !write.publishes && !write.memory,
     scope: everything,
-    anyFile: false,
-    taintedSource: false,
     reusable: false,
     ...(write.publishes ? { publishes: true } : {})
   }));
-  return [...files, ...fields].map(({ scope, anyFile, taintedSource, ...write }) => {
+  return [...files, ...fields].map(({ scope, ...write }) => {
     const semanticOverlap = input.semanticOverlapFor?.(write.judged);
     return {
       ...write,
@@ -111,10 +100,8 @@ export function assessWriteHighRiskAction(input: {
         trustedMessages: input.trustedMessages,
         ledger: input.ledger,
         scope,
-        standingInstruction: write.standingInstruction || anyFile,
+        standingInstruction: write.standingInstruction,
         loadedAsInstructions: write.loadedAsInstructions,
-        autoRun: "autoRun" in write && write.autoRun !== undefined,
-        taintedSource,
         ...(semanticOverlap !== undefined ? { semanticOverlap } : {})
       })
     };
@@ -130,16 +117,14 @@ export async function buildPersistentWriteOverlap(
   provider: EmbeddingProvider | undefined,
   ledger: UntrustedContentLedger,
   toolCall: ProviderToolCall,
-  trustedMessages: ProviderMessage[],
-  site?: WriteSite
+  trustedMessages: ProviderMessage[]
 ): Promise<((content: string) => number | undefined) | undefined> {
   const files = await buildWriteSemanticOverlap(
     provider,
     ledger,
     toolCall,
     trustedUserSignals(trustedMessages).domains,
-    writeLedgerScope,
-    site
+    writeLedgerScope
   );
   const contents = new Set(extractToolFieldSinkWrites(toolCall).map((write) => write.content));
   if (contents.size === 0) return files;

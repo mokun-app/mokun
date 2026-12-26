@@ -35,8 +35,6 @@ export interface SubAgentGuardContext {
   shellSandboxClosed?: boolean;
   /** The OS sandbox is active with its network closed: a yes may cover later contained commands. */
   shellNetworkClosed?: boolean;
-  /** The chat's working folder. */
-  workingFolder?: string;
   /** Hosts the user opened for the parent's shell. */
   shellGrantedHosts?: readonly string[];
   /** Provider for the semantic provenance check (defaults to the shared local model). */
@@ -99,9 +97,6 @@ export function resolveSubAgentGuardContext(input: {
           trustedMessages: brief.provenance.trustedMessages,
           ...(brief.provenance.shellSandboxClosed ? { shellSandboxClosed: true } : {}),
           ...(brief.provenance.shellNetworkClosed ? { shellNetworkClosed: true } : {}),
-          ...(brief.provenance.workingFolder
-            ? { workingFolder: brief.provenance.workingFolder }
-            : {}),
           ...(brief.provenance.shellGrantedHosts
             ? { shellGrantedHosts: brief.provenance.shellGrantedHosts }
             : {})
@@ -127,8 +122,7 @@ function subAgentGuardFacts(ctx: SubAgentGuardContext): PerCallGuardFacts {
             shellSandboxClosed: ctx.shellSandboxClosed === true,
             shellNetworkClosed: ctx.shellNetworkClosed === true,
             shellGrantedHosts: ctx.shellGrantedHosts ?? [],
-            embeddingProvider: ctx.embeddingProvider,
-            workingFolder: ctx.workingFolder
+            embeddingProvider: ctx.embeddingProvider
           }
         }
       : {}),

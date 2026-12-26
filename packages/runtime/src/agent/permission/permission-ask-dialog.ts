@@ -108,7 +108,7 @@ export function consentWriteAsk(
   toolName: string,
   consentWrite: { message: string; messagePhrase?: DisplayPhrase },
   parsedArgs: Record<string, unknown>
-): PermissionAskPreflight {
+): Extract<PermissionAskPreflight, { kind: "ask" }> {
   return {
     kind: "ask",
     prompt: {

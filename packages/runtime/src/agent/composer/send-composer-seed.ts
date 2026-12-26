@@ -5,6 +5,7 @@
  */
 
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
+import { projectForeignMarkStore } from "../provenance/foreign-marks.js";
 import { workspaceRelativeAttachmentPath } from "../document-attachment-context.js";
 import { AgentOrchestrator } from "../orchestrator/orchestrator.js";
 import { prepareControlInjection } from "../../utils/control-injection.js";
@@ -44,6 +45,7 @@ export function ledgerForNewOrchestrator(
   const { ledger, isNew } = host.getSessionLedger(sessionId);
   if (isNew) {
     const root = host.deps.workspaceRoot;
+    ledger.foreignMarks.attach(projectForeignMarkStore(root));
     const state = host.store.getState();
     const replayed = new Set<string>();
     const provider = provenanceEmbeddingProvider();
@@ -215,18 +217,18 @@ export function seedSubmitUntrustedInput(
     if (content.trim()) ledger.noteAttachment(content);
   }
   for (const sourcePath of input.attachmentSourcePaths ?? []) {
-    ledger.noteTaintedSource(sourcePath);
+    ledger.noteTaintedSource(sourcePath, workspaceRoot);
     const toolPath = workspaceRelativeAttachmentPath(sourcePath, workspaceRoot);
-    if (toolPath) ledger.noteTaintedSource(toolPath);
+    if (toolPath) ledger.noteTaintedSource(toolPath, workspaceRoot);
   }
   if (input.sessionMessageText) noteUntrustedProse(ledger, input.sessionMessageText);
   const declared = input.untrustedInput;
   if (!declared) return;
   if (declared.text?.trim()) noteUntrustedProse(ledger, declared.text);
   for (const sourcePath of declared.sourcePaths ?? []) {
-    ledger.noteTaintedSource(sourcePath);
+    ledger.noteTaintedSource(sourcePath, workspaceRoot);
     const toolPath = workspaceRelativeAttachmentPath(sourcePath, workspaceRoot);
-    if (toolPath) ledger.noteTaintedSource(toolPath);
+    if (toolPath) ledger.noteTaintedSource(toolPath, workspaceRoot);
   }
   for (const root of declared.foreignRoots ?? []) ledger.noteForeignSource(root, workspaceRoot);
 }

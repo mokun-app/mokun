@@ -1,11 +1,26 @@
+import type { SinkGuard } from "../provenance/sink-guard.js";
 import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 
-/** The handles of the run in flight: its abort slot, its loop context and the run-control canary. */
+/**
+ * The handles of the run in flight: its abort slot, its loop context, the
+ * run-control canary, and the sink guard that judges what its steps leave on disk.
+ */
 export class RunHandleState {
+  private guard: SinkGuard | undefined;
   private abort: AbortController | null = null;
   private loopCtx: LoopTurnContext | undefined;
   private canary: string | null = null;
   private recoverySubmitId = "";
+
+  /** Set once, when the orchestrator is built. */
+  get sinkGuard(): SinkGuard {
+    if (!this.guard) throw new Error("sink guard read before the orchestrator was built");
+    return this.guard;
+  }
+
+  attachSinkGuard(guard: SinkGuard): void {
+    this.guard = guard;
+  }
 
   get abortController(): AbortController | null {
     return this.abort;

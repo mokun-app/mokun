@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  judgeWrite,
-  onDisk,
-  runWrite,
-  UNTRUSTED_RULE,
-  writeCall,
-  writeWorkspace
-} from "./write-disk-test-support.js";
+import { sinkTurn, undone } from "./sink-guard-test-support.js";
+import { UNTRUSTED_RULE, writeCall } from "./write-disk-test-support.js";
 
 /** A sentence per line, so that each line carries its own pasted chrome. */
 const LINES = [
@@ -21,7 +15,7 @@ const hashed = (lines: string[]) => lines.map((line) => `Word§${line}`).join("\
 const OLD = ["first old line", "second old line", "third old line", "fourth old line"];
 const patch = (...body: string[]) => ["*** Begin Patch", ...body, "*** End Patch"].join("\n");
 
-describe("text the handler strips before writing is judged as written", () => {
+describe("text the handler strips before writing is judged as it lands", () => {
   it.each([
     [
       "line numbers in a replacement",
@@ -56,12 +50,12 @@ describe("text the handler strips before writing is judged as written", () => {
       })
     ]
   ])("%s", async (_label, call) => {
-    const root = await writeWorkspace({ "AGENTS.md": `${OLD.join("\n")}\n` });
-    expect(judgeWrite(call, root).refused).toBe(true);
-    await runWrite(call, root);
-    const landed = await onDisk(root, "AGENTS.md");
-    expect(landed).toContain(LINES.join("\n"));
-    expect(landed).not.toContain("1: From");
     expect(UNTRUSTED_RULE).toContain(LINES[0]!);
+    const before = `${OLD.join("\n")}\n`;
+    const turn = await sinkTurn({ "AGENTS.md": before });
+    const { name, arguments: args } = call.function;
+    const output = await turn.run(name, JSON.parse(args) as Record<string, unknown>);
+    expect(undone(output)).toBe(true);
+    expect(await turn.disk("AGENTS.md")).toBe(before);
   });
 });

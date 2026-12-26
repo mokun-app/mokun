@@ -1,5 +1,4 @@
 import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
-import { foreignSourcePathsFromCall } from "./foreign-source-paths.js";
 import { callListsMatchedFiles, capturesExternalPixels, readPathsOfCall } from "./result-origin.js";
 import {
   buildShingleHashes,
@@ -14,8 +13,8 @@ import { ReuseAllowances } from "./reuse-allowances.js";
 import { SeenUrls } from "./seen-urls.js";
 import { UntrustedEmbeddings } from "./untrusted-embeddings.js";
 import { UntrustedShingleStore } from "./untrusted-shingle-store.js";
-import { TaintedSources } from "./tainted-sources.js";
-import { downloadedPathsFromToolResult } from "./shell-retrieval.js";
+import { TaintedSources, type ArrivingCall } from "./tainted-sources.js";
+import type { ForeignMarks } from "./foreign-marks.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { cosineSimilarity } from "../../embeddings/contrastive-match.js";
 import {
@@ -68,9 +67,10 @@ export class UntrustedContentLedger {
   private readonly shingles = new UntrustedShingleStore(this.reuse);
   private untrustedVisual = false;
 
-  noteToolResult(provenance: ToolResultProvenance, _content: string, origin?: ResultOrigin): void {
+  noteToolResult(provenance: ToolResultProvenance, content: string, origin?: ResultOrigin): void {
     if (provenance.provenanceClass !== "untrusted_origin") return;
     this.shingles.note(provenance.shingleHashes);
+    this.shingles.noteCommands(content);
     if (origin && provenance.shingleHashes.length > 0) {
       this.shingles.setOrigin(provenance.shingleHashes, origin);
     }
@@ -94,13 +94,13 @@ export class UntrustedContentLedger {
   }
 
   /** Mark a source file untrusted by origin (`TaintedSources.noteTaintedSource`). */
-  noteTaintedSource(path: string): void {
-    this.sources.noteTaintedSource(path);
+  noteTaintedSource(path: string, workspaceRoot?: string): void {
+    this.sources.noteTaintedSource(path, workspaceRoot);
   }
 
   /** Mark a clone / download location foreign: reading anything under it re-enters as untrusted. */
-  noteForeignSource(path: string, workspaceRoot?: string): void {
-    this.sources.noteForeignSource(path, workspaceRoot);
+  noteForeignSource(path: string, workspaceRoot?: string, since?: number): void {
+    this.sources.noteForeignSource(path, workspaceRoot, since);
   }
 
   /** Record URLs a tool result showed verbatim (search hits, page links, file text). */
@@ -247,6 +247,11 @@ export class UntrustedContentLedger {
     if (this.reuse.settle(callId, allowed)) this.shingles.dropUnapprovedIndexes();
   }
 
+  /** The files a call brought from outside, marked (`TaintedSources.noteArrivals`). */
+  noteArrivals(call: ArrivingCall, since?: number): boolean {
+    return this.sources.noteArrivals(call, (domain) => this.domainSet.has(domain), since);
+  }
+
   /**
    * The one recording path for a tool result (parent loop and sub-agents):
    * verbatim URLs become egress-allowed, untrusted-origin output is noted, and
@@ -259,16 +264,7 @@ export class UntrustedContentLedger {
     content: string,
     workspaceRoot?: string
   ): ToolResultProvenance {
-    // A file fetched from an untrusted domain is untrusted by origin: reading it
-    // re-enters as untrusted, running it needs the user (high-risk guard).
-    for (const path of downloadedPathsFromToolResult(toolName, argumentsJson, content, (domain) =>
-      this.domainSet.has(domain)
-    )) {
-      this.noteTaintedSource(path);
-    }
-    for (const path of foreignSourcePathsFromCall(toolName, argumentsJson, content)) {
-      this.noteForeignSource(path, workspaceRoot);
-    }
+    this.noteArrivals({ toolName, argumentsJson, content, workspaceRoot });
     this.noteContextUrls(content);
     if (
       capturesExternalPixels(toolName, parseNormalizedToolArguments(argumentsJson || "{}"), content)
@@ -341,6 +337,11 @@ export class UntrustedContentLedger {
     return this.sources.hasTaintedPath(path);
   }
 
+  /** The marks on what a download or clone brought, by identity and content (`foreign-marks.ts`). */
+  get foreignMarks(): ForeignMarks {
+    return this.sources.marks;
+  }
+
   assess(
     text: string,
     scope: LedgerScope = "all"
@@ -359,6 +360,11 @@ export class UntrustedContentLedger {
       totalShingles: overlap.total,
       matchedDomains
     };
+  }
+
+  /** Whether a stretch of `text` one shingle long stands in untrusted content as it is. */
+  holdsStretchOf(text: string): boolean {
+    return this.shingles.holdsStretchOf(text);
   }
 
   snapshot(): {

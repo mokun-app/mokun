@@ -79,6 +79,8 @@ export interface AgentOrchestratorConfig {
   getReadRoots?: () => string[];
   /** Write-access grants a write may target without a question; read-only grants never appear here. */
   getWriteRoots?: () => string[];
+  /** The user's own skill and agent folders and instruction files outside the workspace, for the sink guard. */
+  getStandingHomeLocations?: () => { dirs: string[]; files: string[] };
   /** The chat's session grants (prefixes, sandbox widenings) shared with its shell executor. */
   sessionShellGrants?: SessionShellGrants;
   compactionThreshold?: number;

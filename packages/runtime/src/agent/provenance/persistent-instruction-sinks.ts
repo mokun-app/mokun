@@ -16,6 +16,7 @@ import { toApprovalLine } from "../../tools/definitions/tool-call-purpose.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import { CONVENTION_FILES } from "../../tools/project-conventions.js";
 import {
+  HARNESS_RULE_DIRS,
   INSTRUCTION_BASENAMES,
   ROOT_ONLY_INSTRUCTION_REL_PATHS
 } from "../../tools/project-instruction-files.js";
@@ -106,6 +107,9 @@ function endsWithRun(segments: readonly string[], run: readonly string[]): boole
   );
 }
 
+/** Claude Code loads every file of this folder as project rules; no loader of Mokun's reads it. */
+const CLAUDE_RULES_DIR = ".claude/rules";
+
 interface PathTables {
   names: Set<string>;
   files: string[][];
@@ -129,7 +133,9 @@ function tables(): PathTables {
     // SKILL.md counts, so dotted harness folders are the whole-folder sinks.
     dirs: [
       ...skillDirs.filter((dir) => dir.startsWith(".")),
-      ...Object.values(PROJECT_AGENT_DEFINITION_REL_DIRS)
+      ...Object.values(PROJECT_AGENT_DEFINITION_REL_DIRS),
+      ...HARNESS_RULE_DIRS.map((rules) => rules.dir),
+      CLAUDE_RULES_DIR
     ].map(segmentsOf)
   };
   return pathTables;
@@ -194,4 +200,27 @@ export function autoRunKindOfPath(filePath: string): AutoRunKind | undefined {
       sink.files?.some((file) => endsWithRun(segments, segmentsOf(file))) === true ||
       sink.names?.some((name) => segments[segments.length - 1] === name) === true
   )?.kind;
+}
+
+let sinkLastSegments: Set<string> | undefined;
+
+/**
+ * Whether a file of this (lower-case) name can be a sink outside a sink
+ * folder: the last segment of every name and path the tables above hold. A
+ * walk over a whole tree asks this before it classifies a path.
+ */
+export function mayNameSink(fileName: string): boolean {
+  if (!sinkLastSegments) {
+    const known = tables();
+    const autoRun = AUTO_RUN_SINKS.flatMap((sink) => [
+      ...(sink.names ?? []),
+      ...(sink.files ?? []).map((file) => segmentsOf(file).at(-1) ?? "")
+    ]);
+    sinkLastSegments = new Set([
+      ...known.names,
+      ...known.files.map((run) => run.at(-1) ?? ""),
+      ...autoRun
+    ]);
+  }
+  return sinkLastSegments.has(fileName);
 }

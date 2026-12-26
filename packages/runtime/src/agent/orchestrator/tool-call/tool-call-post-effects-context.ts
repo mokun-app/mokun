@@ -105,6 +105,8 @@ export interface ApplyRegularToolPostEffectsOptions {
   loopCtx: LoopTurnContext;
   preferredEditFormat: ModelRuntimeProfile["preferredEditFormat"];
   workspaceRoot: string;
+  /** The file lies in a folder a clone or download brought: its instruction files are that project's, not this one's. */
+  arrivedFromOutside?: (abs: string) => boolean;
   history: HistoryManager;
   loopGuard: LoopGuard;
   /**

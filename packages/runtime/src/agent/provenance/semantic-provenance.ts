@@ -27,7 +27,6 @@ import { overlappingWindows, type TextWindowSpec } from "../../embeddings/text-w
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import type { ProviderMessage } from "../../provider/openai-provider-types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import type { WriteSite } from "../../tools/workspace-write/write-site.js";
 import { extractDirectTextWrites, isJudgedWrite, judgedWriteText } from "./direct-write-content.js";
 import type { LedgerScope, UntrustedContentLedger } from "./untrusted-content-ledger.js";
 import { MAX_LEDGER_EMBEDDINGS } from "./untrusted-embeddings.js";
@@ -185,13 +184,12 @@ export async function buildWriteSemanticOverlap(
   ledger: UntrustedContentLedger,
   toolCall: ProviderToolCall,
   namedHosts: ReadonlySet<string> = new Set(),
-  scopeOf: (path: string, judged: string) => LedgerScope = () => "all",
-  site?: WriteSite
+  scopeOf: (path: string, judged: string) => LedgerScope = () => "all"
 ): Promise<((content: string) => number | undefined) | undefined> {
   if (!provider) return undefined;
   // A call that writes nothing has nothing to compare: it must not wait for
   // the ledger's pending embeddings.
-  const writes = extractDirectTextWrites(toolCall, site)
+  const writes = extractDirectTextWrites(toolCall)
     .filter(isJudgedWrite)
     .map((write) => ({ path: write.path, judged: judgedWriteText(write, namedHosts) }))
     .filter((write) => usableText(write.judged));

@@ -9,7 +9,7 @@ import {
   SHARED_PRECEDENCE_CASES,
   SUB_AGENT_GUARD_CASES,
   SUB_AGENT_PRECEDENCE_CASES,
-  UNTRUSTED_RULE,
+  UNTRUSTED_COMMAND,
   untrustedLedger,
   type GuardScenario
 } from "../turn/tool-call/per-call-guard-test-support.js";
@@ -63,8 +63,8 @@ describe("sub-agent writes without a path argument", () => {
   const editOf = (file: string, text: string) =>
     guardCall("workspace_edit_anchored", { files: [{ path: file, edits: [{ text }] }] });
 
-  it("refuses untrusted text written into a standing instruction file", async () => {
-    expect(await guard(editOf("AGENTS.md", UNTRUSTED_RULE), {})).toMatchObject({
+  it("refuses a command copied from untrusted text", async () => {
+    expect(await guard(editOf("docs/setup.md", UNTRUSTED_COMMAND), {})).toMatchObject({
       blocked: true,
       message: expect.stringContaining("This write would copy externally sourced instructions")
     });

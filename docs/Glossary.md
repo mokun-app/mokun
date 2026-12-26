@@ -306,6 +306,12 @@ Three words come up in every entry:
 - **Owners:** `agent/policy/harness-strictness.ts`, `contracts/task-shape.ts` (`ServingClass`), `models/model-adaptivity.ts`, `models/model-runtime-profile.ts`, `agent/policy/steering-render.ts`.
 - **Not to be confused with:** a guard's `strictnessClass` (`universal`, `evidence_gated`, `fragile_baseline`), which says how that guard reacts to a serving class.
 
+## Sink
+
+- **Meaning:** a file that takes effect without the user starting it: one a later run loads as instructions (`AGENTS.md` and its siblings, skill folders, agent definitions) or one that runs on its own (a CI workflow, a Git hook, a package manifest's scripts). Also the tool fields that outlive the chat (a saved memory, project instructions). The **sink watch** holds every sink file under the watched folders against its **anchor** — its content when the run began or when the user last confirmed a change — and names what a file gained since. The **sink guard** judges that gain against untrusted content after each step, puts the file back on a hit and asks the user where a dialog exists.
+- **Owners:** `agent/provenance/persistent-instruction-sinks.ts` (the list), `agent/provenance/sink-census.ts` + `sink-watch.ts` (files on disk, anchors), `agent/provenance/sink-judge.ts` + `sink-guard.ts` (verdict, undo, question), `agent/permission/sink-watch-middleware.ts` (on the tool chain).
+- **Not to be confused with:** a [guard](#guard), which runs on a tool call before it executes and reads its arguments — the sink guard runs after the step and reads the disk; a [checkpoint](#checkpoint), which keeps pre-images for `/rewind` and judges nothing.
+
 ## Slice
 
 - **Meaning:** one model-authored unit of work in a plan, with allowed path patterns and acceptance checks; slices live in the workplan and out-of-scope writes steer rather than block.

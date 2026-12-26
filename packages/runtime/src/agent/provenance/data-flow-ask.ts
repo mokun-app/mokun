@@ -52,8 +52,6 @@ export interface UntrustedFlowAskInput {
   toolCall: ProviderToolCall;
   /** The workspace a scheme-less browser address is looked up in. */
   workspaceRoot?: string | undefined;
-  /** The chat's working folder: the write tools resolve relative paths there. */
-  workingFolder?: string | null | undefined;
   /** Told the scores a question rests on, so a wrong question can be diagnosed from the trace. */
   onAsk?: ((hit: { subject: string; assessment: HighRiskAssessment }) => void) | undefined;
   /** The OS sandbox is closed for this chat's shell: a shell hit it holds is not asked. */
@@ -222,21 +220,16 @@ function egressFlowAsk(
 
 /** The question for a written file or persisted field that reuses untrusted content. */
 async function writeFlowAsk(input: UntrustedFlowAskInput): Promise<DisplayPhrase | undefined> {
-  const site = input.workspaceRoot
-    ? { workspaceRoot: input.workspaceRoot, workingFolder: input.workingFolder }
-    : undefined;
   const semanticOverlapFor = await buildPersistentWriteOverlap(
     input.provider,
     input.ledger,
     input.toolCall,
-    input.trustedMessages,
-    site
+    input.trustedMessages
   );
   const blockedWrite = assessWriteHighRiskAction({
     toolCall: input.toolCall,
     trustedMessages: input.trustedMessages,
     ledger: input.ledger,
-    site,
     ...(semanticOverlapFor ? { semanticOverlapFor } : {})
   }).find((write) => write.assessment.shouldBlock);
   if (!blockedWrite) return undefined;
@@ -258,11 +251,9 @@ async function writeFlowAsk(input: UntrustedFlowAskInput): Promise<DisplayPhrase
   }
   const args = { source, path: blockedWrite.path };
   const host = blockedWrite.assessment.askedForHost;
-  const question = blockedWrite.autoRun
-    ? phrase(AUTO_RUN_QUESTION[blockedWrite.autoRun], args)
-    : host
-      ? phrase("ask.permission.untrusted_write_host", { ...args, host })
-      : phrase("ask.permission.untrusted_write_instruction", args);
+  const question = host
+    ? phrase("ask.permission.untrusted_write_host", { ...args, host })
+    : phrase("ask.permission.untrusted_write_instruction", args);
   if (!blockedWrite.reusable) return question;
   // A yes allows where its text came from for the chat's later writes to this file, and the question says so.
   const vectors = input.provider
@@ -282,7 +273,7 @@ async function writeFlowAsk(input: UntrustedFlowAskInput): Promise<DisplayPhrase
 
 /**
  * The ask phrase when this call reuses untrusted content at a high-risk sink
- * (shell command, written file or persistent-instruction sink), else undefined. Best-effort: a missing model
+ * (shell command, ordinary file or persisted tool field), else undefined. Best-effort: a missing model
  * falls back to the shingle signal, exactly like the guard.
  */
 export async function assessUntrustedFlowAskReason(
@@ -314,9 +305,3 @@ export async function assessUntrustedFlowAskReason(
 
   return writeFlowAsk(input);
 }
-
-const AUTO_RUN_QUESTION = {
-  ci: "ask.permission.untrusted_write_ci",
-  hook: "ask.permission.untrusted_write_hook",
-  manifest: "ask.permission.untrusted_write_manifest"
-} as const;

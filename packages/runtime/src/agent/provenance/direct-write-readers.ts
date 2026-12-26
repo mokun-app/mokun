@@ -4,8 +4,6 @@
  */
 
 import { anchoredEditText, anchoredFileEdits } from "../../tools/anchored-edit.js";
-import type { WriteSite } from "../../tools/workspace-write/write-site.js";
-import { appendCopyWrites, movedPatchWrites, moveWrites } from "./direct-write-copies.js";
 import { coerceNotebookEdits } from "../../tools/notebook/notebook-edit.js";
 import { parseWorkspacePatch } from "../../tools/workspace-write/patch-parse.js";
 import { readAppendSlots } from "../../tools/workspace-write/append-args.js";
@@ -26,10 +24,11 @@ export interface DirectTextWrite {
   content: string;
   /** The text an edit replaces; absent for a write that adds `content` as new text. */
   replaces?: string;
-  /** The file the text is copied from. */
+  /**
+   * The file the target is a copy of. Its text is not read: what a copy puts
+   * into a file that takes effect on its own is judged on disk (`sink-guard.ts`).
+   */
   source?: string;
-  /** Which file receives it is not known before the call runs: judged as one that steers later runs. */
-  anyFile?: true;
 }
 
 type Args = Record<string, unknown>;
@@ -38,11 +37,7 @@ type Args = Record<string, unknown>;
  * `args` are what the handler reads behind the airlock, `sent` the model's own
  * arguments in canonical path shapes, which the handler reads with it off.
  */
-export type DirectWriteReader = (
-  args: Args,
-  sent: () => Args,
-  site?: WriteSite
-) => DirectTextWrite[];
+export type DirectWriteReader = (args: Args, sent: () => Args) => DirectTextWrite[];
 
 /** One write when the call names both a file and a text for it. */
 export function writeOf(path: unknown, content: unknown, replaces?: unknown): DirectTextWrite[] {
@@ -54,13 +49,20 @@ function wholeFileWrites(args: Args): DirectTextWrite[] {
   return writeOf(args.path, coerceFileContentArg(args.content).content);
 }
 
-function appendWrites(args: Args, _sent: () => Args, site?: WriteSite): DirectTextWrite[] {
+/** A copy of `from` at `to`, named without its text. */
+function copyOf(from: unknown, to: unknown): DirectTextWrite[] {
+  const source = typeof from === "string" ? from.trim() : "";
+  const path = typeof to === "string" ? to.trim() : "";
+  return source && path ? [{ path, content: "", source }] : [];
+}
+
+function appendWrites(args: Args): DirectTextWrite[] {
   const slots = readAppendSlots(args.slots);
   const texts = typeof slots === "string" ? [] : Object.values(slots);
   return [
     ...wholeFileWrites(args),
     ...texts.flatMap((text) => writeOf(args.path, text)),
-    ...appendCopyWrites(args, typeof slots === "string" ? {} : slots, site)
+    ...copyOf(args.from, args.path)
   ];
 }
 
@@ -78,7 +80,7 @@ function editWrites(path: unknown, newText: unknown, oldText: unknown): DirectTe
 }
 
 /** A patch that does not parse writes nothing. */
-function patchWrites(patch: unknown, site?: WriteSite): DirectTextWrite[] {
+function patchWrites(patch: unknown): DirectTextWrite[] {
   if (typeof patch !== "string" || !patch.trim()) return [];
   try {
     return parseWorkspacePatch(patch.trim()).operations.flatMap((operation) => {
@@ -88,9 +90,7 @@ function patchWrites(patch: unknown, site?: WriteSite): DirectTextWrite[] {
       const added = operation.hunks.flatMap((hunk) =>
         editWrites(target, hunk.newText, hunk.oldText)
       );
-      return operation.moveTo
-        ? [...added, ...movedPatchWrites(operation.path, operation.moveTo, operation.hunks, site)]
-        : added;
+      return operation.moveTo ? [...added, ...copyOf(operation.path, operation.moveTo)] : added;
     });
   } catch (error) {
     noteSuppressedError("direct-write-readers.patchWrites", error, "probe");
@@ -103,7 +103,7 @@ function refusedForm(args: Args): boolean {
   return Boolean(patch) && classicKeys.length > 0;
 }
 
-function replaceWrites(args: Args, sent: () => Args, site?: WriteSite): DirectTextWrite[] {
+function replaceWrites(args: Args, sent: () => Args): DirectTextWrite[] {
   // Refused however the arguments reach the handler: nothing is written.
   if (refusedForm(args) && refusedForm(sent())) return [];
   const topPath = typeof args.path === "string" ? args.path : "";
@@ -115,7 +115,7 @@ function replaceWrites(args: Args, sent: () => Args, site?: WriteSite): DirectTe
   return [
     ...editWrites(topPath, args.new_string, args.old_string),
     ...edits,
-    ...patchWrites(args.patch, site)
+    ...patchWrites(args.patch)
   ];
 }
 
@@ -136,16 +136,11 @@ function symbolWrites(args: Args): DirectTextWrite[] {
   );
 }
 
-/**
- * `new_symbol` lands in whichever files of the scope the rename resolves; only
- * the handler's language server knows which.
- */
+/** `new_symbol` lands in whichever files of the scope the rename resolves. */
 function renameWrites(args: Args): DirectTextWrite[] {
   const name = typeof args.new_symbol === "string" ? args.new_symbol.trim() : "";
   if (!isIdentifierName(name)) return [];
-  return asStringArray(args.paths, 32).flatMap((scope) =>
-    writeOf(scope, name).map((write) => ({ ...write, anyFile: true as const }))
-  );
+  return asStringArray(args.paths, 32).flatMap((scope) => writeOf(scope, name));
 }
 
 function notebookWrites(args: Args): DirectTextWrite[] {
@@ -161,7 +156,7 @@ export const DIRECT_WRITE_READERS: Readonly<Record<string, DirectWriteReader>> =
   workspace_replace_symbol: symbolWrites,
   workspace_rename_symbol: renameWrites,
   notebook_edit: notebookWrites,
-  workspace_move: moveWrites
+  workspace_move: (args) => copyOf(args.from, args.to)
 };
 
 const OFFICE_TEXT = "not judged: the text of an Office or PDF file";
@@ -169,7 +164,10 @@ const ARTIFACT_TEXT = "not judged: artifact files lie under `artifacts/` or the 
 
 const FETCHED = "not judged: fetched content, target path chosen by the model";
 
-/** Writers whose arguments are not judged, and why. */
+/**
+ * Writers whose arguments are not judged, and why. What any of them leaves in
+ * a file that takes effect on its own is judged on disk (`sink-guard.ts`).
+ */
 export const UNJUDGED_WRITERS: Readonly<Record<string, string>> = {
   create_document: OFFICE_TEXT,
   create_spreadsheet: OFFICE_TEXT,

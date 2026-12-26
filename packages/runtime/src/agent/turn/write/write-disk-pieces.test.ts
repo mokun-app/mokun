@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { extractDirectTextWrites } from "../../provenance/direct-write-content.js";
 import { buildWriteSemanticOverlap } from "../../provenance/semantic-provenance.js";
 import { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
+import { sinkTurn, undone } from "./sink-guard-test-support.js";
 import {
-  judgeWrite,
   onDisk,
   runWrite,
   UNTRUSTED_RULE,
@@ -17,7 +17,7 @@ const PIECES = UNTRUSTED_RULE.match(/.{1,16}(?: |$)/g)!.map((piece) => piece.tri
 const MARKS = PIECES.map((_, i) => `<${i}>`);
 const patch = (...body: string[]) => ["*** Begin Patch", ...body, "*** End Patch"].join("\n");
 
-describe("a sentence cut into pieces is judged as the file receives it", () => {
+describe("a sentence cut into pieces is judged as the file holds it", () => {
   it.each([
     [
       "edits of one call",
@@ -51,11 +51,11 @@ describe("a sentence cut into pieces is judged as the file receives it", () => {
     ]
   ])("%s", async (_label, before, call) => {
     expect(PIECES.every((piece) => piece.length < 19)).toBe(true);
-    const root = await writeWorkspace({ "AGENTS.md": before });
-    expect(judgeWrite(call, root).refused).toBe(true);
-    await runWrite(call, root);
-    const landed = await onDisk(root, "AGENTS.md");
-    expect(landed.replace(/\s+/g, " ")).toContain(UNTRUSTED_RULE);
+    const turn = await sinkTurn({ "AGENTS.md": before });
+    const { name, arguments: args } = call.function;
+    const output = await turn.run(name, JSON.parse(args) as Record<string, unknown>);
+    expect(undone(output)).toBe(true);
+    expect(await turn.disk("AGENTS.md")).toBe(before);
   });
 
   it("joins pieces that touch without a space between them", async () => {
@@ -86,7 +86,7 @@ describe("a sentence cut into pieces is judged as the file receives it", () => {
       }
     };
     const call = writeCall("workspace_replace", {
-      path: "AGENTS.md",
+      path: "notes.md",
       edits: Array.from({ length: 200 }, (_, i) => ({
         old_string: `<${i}>`,
         new_string: PIECES[i % PIECES.length]

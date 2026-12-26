@@ -31,7 +31,7 @@ import type { PolicyEvaluation } from "../../permissions/policy-engine.js";
 import type { SessionShellGrants } from "../../permissions/session-shell-grants.js";
 
 /** Moves the turn to awaiting_permission while a dialog is open, and back when it closes. */
-function suspensionLifecycle(
+export function suspensionLifecycle(
   toolCall: ProviderToolCall,
   onSuspension: ((event: { toolCall: ProviderToolCall; suspended: boolean }) => void) | undefined
 ): { suspend(): void; resume(): void } {

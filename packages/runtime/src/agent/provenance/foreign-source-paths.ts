@@ -79,15 +79,29 @@ function cloneTarget(
   return path.posix.isAbsolute(destination) ? destination : path.posix.join(...base, destination);
 }
 
+/** The folder a `cd` segment moves to; undefined for any other segment. */
+function changedDirectory(segment: string): string | undefined {
+  if (segmentCommandWord(segment) !== "cd") return undefined;
+  return tokenizeSegment(segment).find((token, index) => index > 0 && !token.startsWith("-"));
+}
+
 /** Directories `git clone` / `gh repo clone` create in a command line (the workspace itself, `.`, is never a root). */
 export function cloneDestinations(command: string): string[] {
   const destinations: string[] = [];
+  // Where the line stands by the time a segment runs: a clone after `cd vendor` lands under `vendor`.
+  const moved: string[] = [];
   for (const segment of expandShellCommandSegments(command)) {
+    const into = changedDirectory(segment);
+    if (into !== undefined) {
+      if (path.posix.isAbsolute(into)) moved.length = 0;
+      moved.push(into);
+      continue;
+    }
     const git = gitSegment(segment);
     const ghArgs = git ? undefined : ghCloneArguments(segment);
     if (git?.subcommand !== "clone" && !ghArgs) continue;
     const [repository, directory] = cloneOperands(git ? git.args : (ghArgs ?? []));
-    const target = cloneTarget(repository, directory, git?.directories ?? []);
+    const target = cloneTarget(repository, directory, [...moved, ...(git?.directories ?? [])]);
     if (target) destinations.push(target);
   }
   return destinations;
