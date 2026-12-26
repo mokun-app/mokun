@@ -2,8 +2,9 @@
  * The budgets only a sub-agent run spends, part of `RECOVERY_BUDGETS`. A run
  * counts them on an engine of its own (`RunRecovery`), so the "submit" of an
  * attempt is that run. Incidents it shares with the main loop at the main
- * loop's limit (`malformedToolJson`, `truncatedWrite`, `refusedBatch`) have no
- * entry here.
+ * loop's limit have no entry here: `malformedToolJson` (refused output and
+ * unrepairable arguments), `truncatedWrite` (re-asks of a turn whose call the
+ * output limit cut) and `refusedBatch` (turns refused as a whole).
  */
 
 import type { BudgetDeclaration } from "./recovery-budgets.js";

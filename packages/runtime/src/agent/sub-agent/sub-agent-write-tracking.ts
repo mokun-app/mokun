@@ -75,6 +75,24 @@ export function markProgramResult(message: ProviderMessage): ProviderMessage {
   return message;
 }
 
+/** Refusals of a call that do not read as a failed result; a fact beside the message, never on the wire. */
+const refusedMessages = new WeakSet<ProviderMessage>();
+
+export function markRefusedCall(message: ProviderMessage): ProviderMessage {
+  refusedMessages.add(message);
+  return message;
+}
+
+/** True when nothing of this turn ran: each result is a refusal or a block, at least one marked. */
+export function allToolCallsRefused(toolResults: ProviderMessage[]): boolean {
+  return (
+    toolResults.some((r) => refusedMessages.has(r)) &&
+    toolResults.every(
+      (r) => refusedMessages.has(r) || (typeof r.content === "string" && isToolError(r.content))
+    )
+  );
+}
+
 /**
  * True when every tool result this turn is a failure or block — judged by the
  * result envelope the parent loop reads, never by words inside a read file. A

@@ -24,7 +24,7 @@ import {
   buildNarratedImplementationNudge,
   isSubAgentActingCall
 } from "./sub-agent-loop-guards.js";
-import { allToolResultsFailed } from "./sub-agent-write-tracking.js";
+import { allToolCallsRefused, allToolResultsFailed } from "./sub-agent-write-tracking.js";
 import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import type { SubAgentSession } from "./sub-agent-executor.js";
 import type { SubAgentRunProgress, SubAgentRunSetup } from "./sub-agent-executor-turns.js";
@@ -128,6 +128,33 @@ function retryEmptyTurn(
   return "break";
 }
 
+/** Calls whose arguments could not be repaired: re-asked within the main loop's malformed-call budget. */
+function retryMalformedCall(
+  session: SubAgentSession,
+  setup: SubAgentRunSetup,
+  acc: StreamAccumulator,
+  run: ToolFreeTurnRun
+): TurnStep {
+  const failedNames = acc.toolCalls
+    .map((tc) => tc.function.name)
+    .filter(Boolean)
+    .join(", ");
+  const budget = RECOVERY_BUDGETS.malformedToolJson;
+  const decision = spendRecovery(run.recovery, budget, {
+    kind: "response_repair",
+    subject: failedNames || "model output",
+    causeCode: "malformed_tool_json",
+    cause: "model-emitted tool arguments could not be repaired as JSON",
+    remedy: "call the tool again with valid arguments"
+  });
+  if (!decision.allowed) {
+    run.progress.output += "\n[sub-agent aborted after repeated malformed tool calls]";
+    return "break";
+  }
+  session.messages.push(buildMalformedToolJsonNudge(failedNames, setup.servingClass));
+  return "continue";
+}
+
 /** A turn without a tool call: nudge and re-ask, abort on repeated emptiness, or take the final answer. */
 export function settleToolCallFreeTurn(
   session: SubAgentSession,
@@ -143,14 +170,7 @@ export function settleToolCallFreeTurn(
     return continueReasoningOnlyTurn(session, setup, acc, run);
   }
 
-  if (acc.toolCalls.length > 0) {
-    const failedNames = acc.toolCalls
-      .map((tc) => tc.function.name)
-      .filter(Boolean)
-      .join(", ");
-    messages.push(buildMalformedToolJsonNudge(failedNames, servingClass));
-    return "continue";
-  }
+  if (acc.toolCalls.length > 0) return retryMalformedCall(session, setup, acc, run);
 
   if (
     isNarratedImplementation(session, content, run) &&
@@ -174,6 +194,28 @@ export function settleToolCallFreeTurn(
 }
 
 /**
+ * A batch refused as a whole without counting as failed (the explore read-only
+ * refusals) spends the main loop's refused-batch budget.
+ */
+function applyRefusedBatchGuard(
+  toolResults: ProviderMessage[],
+  recovery: RunRecovery,
+  progress: SubAgentRunProgress
+): TurnStep | "proceed" {
+  if (!allToolCallsRefused(toolResults)) return "proceed";
+  const refused = spendRecovery(recovery, RECOVERY_BUDGETS.refusedBatch, {
+    kind: "loop_recovery",
+    subject: "wholly refused sub-agent turn",
+    causeCode: "pre_guard_rejected_batch",
+    cause: "every tool call of the turn was refused",
+    remedy: "report what should change instead"
+  });
+  if (refused.allowed) return "proceed";
+  progress.output += "\n[sub-agent aborted after repeated refused tool calls]";
+  return "break";
+}
+
+/**
  * Tool-failure loop guard: if ALL tool calls this turn returned errors, the
  * turn is a failure. Abort early with a clear error summary rather than
  * letting the sub-agent spiral through every possible tool.
@@ -187,7 +229,7 @@ export function applyFailureGuard(
 ): TurnStep | "proceed" {
   if (!allToolResultsFailed(toolResults)) {
     recovery.giveBack(subAgentRefundKeys("workingBatch"));
-    return "proceed";
+    return applyRefusedBatchGuard(toolResults, recovery, progress);
   }
   const failed = spendRecovery(recovery, RECOVERY_BUDGETS.subAgentFailedTurns, {
     kind: "loop_recovery",

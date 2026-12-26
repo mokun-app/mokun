@@ -36,7 +36,7 @@ import {
   type HandlerRefusalProbe
 } from "../../utils/tool-call-context.js";
 import { exploreCallReadOnly } from "./tool-utils.js";
-import { markProgramResult } from "./sub-agent-write-tracking.js";
+import { markProgramResult, markRefusedCall } from "./sub-agent-write-tracking.js";
 import { isToolError } from "../turn/tool-call/tool-result-report.js";
 import { toolMessage } from "./sub-agent-executor-helpers.js";
 import { answerFromEmbeddedContext } from "./sub-agent-context-files.js";
@@ -194,9 +194,11 @@ async function runSubAgentToolCall(
   const admission =
     resolved && resolved.call.function.name !== modelCall.function.name ? resolved : undefined;
   if (admission && state.type === "explore" && admission.tool.readOnly !== true) {
-    return toolMessage(
-      modelCall.id,
-      `[error] ${admission.tool.name} is not declared read-only by its server; this explore sub-agent is read-only. Report what should change instead.`
+    return markRefusedCall(
+      toolMessage(
+        modelCall.id,
+        `[error] ${admission.tool.name} is not declared read-only by its server; this explore sub-agent is read-only. Report what should change instead.`
+      )
     );
   }
   // Respect cancellation — no new tool call, and no user hook, starts after abort.
@@ -216,9 +218,11 @@ async function runSubAgentToolCall(
     state.type === "explore" &&
     !exploreCallReadOnly(toolCall.function.name, toolCall.function.arguments)
   ) {
-    return toolMessage(
-      toolCall.id,
-      `[error] ${toolCall.function.name} is not declared read-only; this explore sub-agent is read-only. Report what should change instead.`
+    return markRefusedCall(
+      toolMessage(
+        toolCall.id,
+        `[error] ${toolCall.function.name} is not declared read-only; this explore sub-agent is read-only. Report what should change instead.`
+      )
     );
   }
 

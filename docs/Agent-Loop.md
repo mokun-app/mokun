@@ -102,6 +102,7 @@ Several `spawn_subagent` calls in one response run in parallel per serving endpo
 - Recursive cancellation: cancelling the parent cancels foreground and background runs
 - `general` sub-agents maintain a write ledger and block repeated whole-file rewrites of the same path, including duplicate full rewrites in one tool batch
 - A structured `sub_agent_result` capsule ends the report
+- Every re-ask without progress is bounded (`RECOVERY_BUDGETS`, counted per run): unrepairable tool arguments and refused model output share `malformedToolJson`, a turn whose only call or write the output limit cut spends `truncatedWrite`, wholly refused turns `refusedBatch`, beside the run's own limits for reasoning-only, empty and all-failed turns. A spent budget ends the run as `[sub-agent aborted …]`, which the main agent reads as a partial result
 
 ---
 

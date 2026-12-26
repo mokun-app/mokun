@@ -32,8 +32,8 @@ import {
   applyFailureGuard,
   settleToolCallFreeTurn
 } from "./sub-agent-turn-guards.js";
-import { RunRecovery } from "../turn/run/recovery-engine.js";
-import { subAgentRefundKeys } from "../turn/run/recovery-budgets.js";
+import { RunRecovery, spendRecovery } from "../turn/run/recovery-engine.js";
+import { forSubject, RECOVERY_BUDGETS, subAgentRefundKeys } from "../turn/run/recovery-budgets.js";
 
 /** Per-run values resolved once before the turn loop. */
 export interface SubAgentRunSetup {
@@ -63,6 +63,33 @@ export interface SubAgentRunProgress {
   completedNaturally: boolean;
 }
 
+/** The bound that ran out, named as the run's abort marker names it. */
+interface Exhausted {
+  exhausted: string;
+}
+
+/**
+ * Re-asks a turn that ran nothing because the output limit cut its only call,
+ * within the main loop's budget per path or tool and its ceiling.
+ */
+function reaskCutTurn(
+  session: SubAgentSession,
+  recovery: RunRecovery,
+  cut: { subject: string; notice: ProviderMessage; what: "cut-off tool calls" | "cut-off writes" }
+): "retry" | Exhausted {
+  const budget = forSubject(RECOVERY_BUDGETS.truncatedWrite, cut.subject);
+  const decision = spendRecovery(recovery, budget, {
+    kind: "response_repair",
+    subject: cut.subject,
+    causeCode: "truncated_tool_call",
+    cause: "the output limit cut the only call of the turn",
+    remedy: "re-ask for it in parts or with shorter arguments"
+  });
+  if (!decision.allowed) return { exhausted: cut.what };
+  session.messages.push(cut.notice);
+  return "retry";
+}
+
 /**
  * The calls of a turn that may run: a call the output limit cut open is dropped,
  * a truncated turn's writes pass the gate. "retry" re-asks without running.
@@ -72,8 +99,9 @@ function admitTurnCalls(
   setup: SubAgentRunSetup,
   acc: StreamAccumulator,
   parsedCalls: ProviderToolCall[],
-  turnUsage: ProviderUsageReport | undefined
-): { toolCalls: ProviderToolCall[]; notice: ProviderMessage | undefined } | "retry" {
+  turnUsage: ProviderUsageReport | undefined,
+  recovery: RunRecovery
+): { toolCalls: ProviderToolCall[]; notice: ProviderMessage | undefined } | "retry" | Exhausted {
   // A call the output limit cut open never runs (main loop: `handleCutToolCall`);
   // the notice follows this turn's tool results, or replaces the turn.
   const cutCall = dropCutToolCall(
@@ -85,13 +113,16 @@ function admitTurnCalls(
   );
   let toolCalls = cutCall.toolCalls;
   if (cutCall.notice && toolCalls.length === 0) {
-    session.messages.push(cutCall.notice);
-    return "retry";
+    return reaskCutTurn(session, recovery, {
+      subject: cutCall.subject!,
+      notice: cutCall.notice,
+      what: "cut-off tool calls"
+    });
   }
 
   if (acc.isTruncated) {
     const gated = applyTruncatedWriteGate(session, setup, acc, toolCalls);
-    if (gated === "retry") return "retry";
+    if (!Array.isArray(gated)) return reaskCutTurn(session, recovery, gated);
     toolCalls = gated;
   }
   return { toolCalls, notice: cutCall.notice };
@@ -153,8 +184,13 @@ export async function driveSubAgentTurns(
     let toolCalls = resolved.toolCalls;
     reportTurn(toolCalls, content, turnUsage, progress, setup, onEvent);
 
-    const admitted = admitTurnCalls(session, setup, acc, toolCalls, turnUsage);
+    const admitted = admitTurnCalls(session, setup, acc, toolCalls, turnUsage, recovery);
     if (admitted === "retry") continue;
+    if ("exhausted" in admitted) {
+      progress.output += `\n[sub-agent aborted after repeated ${admitted.exhausted}]`;
+      stoppedByGuard = true;
+      break;
+    }
     toolCalls = admitted.toolCalls;
 
     if (toolCalls.length === 0) {
@@ -297,13 +333,13 @@ function reportTurn(
   }
 }
 
-/** Decides what a length-truncated turn may still execute; "retry" re-asks with a recovery message. */
+/** What a length-truncated turn may still execute, or the re-ask when none of its writes can run. */
 function applyTruncatedWriteGate(
   session: SubAgentSession,
   setup: SubAgentRunSetup,
   acc: StreamAccumulator,
   toolCalls: ProviderToolCall[]
-): ProviderToolCall[] | "retry" {
+): ProviderToolCall[] | Parameters<typeof reaskCutTurn>[2] {
   const { config } = session;
   const decision = resolveTruncatedWriteGate({
     validToolCalls: toolCalls,
@@ -317,10 +353,12 @@ function applyTruncatedWriteGate(
     return decision.toolCallsToKeep;
   }
   if (decision.action === "retry") {
-    session.messages.push(
-      buildTruncatedWriteRecoveryMessage(decision.strategy.toolName ?? "write", setup.servingClass)
-    );
-    return "retry";
+    const { path, toolName } = decision.strategy;
+    return {
+      subject: path ?? toolName ?? "write",
+      notice: buildTruncatedWriteRecoveryMessage(toolName ?? "write", setup.servingClass),
+      what: "cut-off writes"
+    };
   }
   return toolCalls;
 }

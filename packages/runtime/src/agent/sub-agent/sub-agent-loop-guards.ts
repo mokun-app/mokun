@@ -131,7 +131,7 @@ export function dropCutToolCall(
   offeredTools: readonly ProviderToolDefinition[] | undefined,
   usage: Pick<ProviderUsageReport, "completionTokens"> | undefined,
   servingClass: ServingClass = "local_fragile"
-): { toolCalls: ProviderToolCall[]; notice?: ProviderMessage } {
+): { toolCalls: ProviderToolCall[]; notice?: ProviderMessage; subject?: string } {
   const cut = acc.cutToolCall();
   const toolName = cut?.function.name.trim();
   const runaway = acc.serverRunaway;
@@ -148,6 +148,7 @@ export function dropCutToolCall(
   });
   return {
     toolCalls: toolCalls.filter((tc) => tc.id !== cut.id),
+    subject: recovery.subject,
     notice: {
       role: "system" as const,
       content: renderRecoveryModeMessageWithEvidence(
