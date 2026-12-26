@@ -7,19 +7,9 @@
  */
 
 import type { Page } from "playwright";
-import {
-  clickTarget,
-  pressKey,
-  scrollPage,
-  type PageHistoryDirection,
-  type PaneSnapshotOptions,
-  typeIntoTarget,
-  waitOnPage,
-  type PaneActionOutcome
-} from "./browser-pane-actions.js";
+import type { PageHistoryDirection, PaneActionOutcome } from "./browser-pane-actions.js";
 import type { BrowserPaneCookieJar } from "./browser-pane-cookie-jar.js";
-import type { BrowserPaneEvaluateResult } from "./browser-pane-evaluate.js";
-import type { BrowserPaneLogEntry, BrowserPaneNetworkEntry } from "./browser-pane-log-entries.js";
+import { BrowserPaneAgentSurface } from "./browser-pane-agent-surface.js";
 import { resolveBrowserPaneEngine, type BrowserPaneEngine } from "./browser-pane-engine.js";
 import { BrowserPaneNetworkGuard } from "./browser-pane-network-guard.js";
 import { BrowserPaneAgentActivity } from "./browser-pane-activity.js";
@@ -48,9 +38,7 @@ import {
 import { BrowserPaneAgentReads } from "./browser-pane-agent-reads.js";
 import { BrowserPaneDownloads } from "./browser-pane-downloads.js";
 import { BrowserPaneTabs } from "./browser-pane-tabs.js";
-import { waitBudgetMs } from "./browser-pane-wait.js";
 import { BrowserPaneInteractions } from "./browser-pane-interactions.js";
-import type { BrowserPaneZoomOptions } from "./browser-pane-zoom.js";
 import { BrowserWorkflowRecorder } from "./browser-pane-workflows.js";
 import type { BrowserPanePageSession } from "./browser-pane-page-session.js";
 import { createThrottledNotifier } from "./browser-pane-screencast.js";
@@ -58,13 +46,11 @@ import {
   BROWSER_PANE_IDLE_CLOSE_MS,
   type BrowserPaneActionResult,
   type BrowserPaneActor,
-  type BrowserPaneClickOptions,
   type BrowserPaneFrame,
   type BrowserPaneHostOptions,
   type BrowserPaneInputOutcome,
   type BrowserPanePickResult,
   type BrowserPaneState,
-  type BrowserPaneTarget,
   type BrowserPaneUserInput
 } from "./browser-pane-types.js";
 import { BrowserPaneLocalFiles } from "./browser-pane-local-files.js";
@@ -72,9 +58,7 @@ import {
   paneResult,
   paneStateOf,
   refreshPaneSession,
-  shownPaneUrl,
-  type PaneLogRead,
-  type PaneScreenshot
+  shownPaneUrl
 } from "./browser-pane-host-state.js";
 
 export * from "./browser-pane-types.js";
@@ -91,7 +75,7 @@ export { clampBrowserPaneDisplay } from "./browser-pane-display.js";
 
 const STATE_NOTIFY_INTERVAL_MS = 250; // @provenance design state-change notifications are throttled to four per second
 
-export class BrowserPaneHost {
+export class BrowserPaneHost extends BrowserPaneAgentSurface {
   private readonly life: BrowserPaneLifecycle;
   private readonly localFiles = new BrowserPaneLocalFiles();
   private lastAction: BrowserPaneState["lastAction"];
@@ -102,7 +86,7 @@ export class BrowserPaneHost {
   private readonly input = new BrowserPaneInputLane();
   /** The agent's page actions, one at a time in call order; each is bounded, so none holds the lane for ever. */
   private readonly agentLane = new BrowserPaneInputLane();
-  private readonly reads = new BrowserPaneAgentReads({
+  protected readonly reads = new BrowserPaneAgentReads({
     session: () => this.life.require(),
     shownUrl: (session) => this.shownUrl(session),
     lane: this.agentLane
@@ -124,7 +108,7 @@ export class BrowserPaneHost {
   /** Files the pages download, saved into the chat's folder (`browser-pane-downloads.ts`). */
   readonly downloads: BrowserPaneDownloads;
   /** New, selected and closed tabs. */
-  private readonly tabs = new BrowserPaneTabs({
+  protected readonly tabs = new BrowserPaneTabs({
     live: () => this.life.live(),
     ensure: () => this.life.ensure(),
     arm: () => this.life.arm(),
@@ -138,7 +122,7 @@ export class BrowserPaneHost {
   /** Where the browser comes from: the pane's own Chromium or the user's Chrome. */
   readonly engine: BrowserPaneEngine;
   /** Whether the agent is acting (`BrowserPaneState.agentActing`). */
-  private readonly activity = new BrowserPaneAgentActivity(() => this.notify());
+  protected readonly activity = new BrowserPaneAgentActivity(() => this.notify());
   /** What the agent is about to do and where (`BrowserPaneState.agentIntent`). */
   private readonly intent = new BrowserPaneIntentTracker(() => this.notify());
   /** Whether the user drives; the agent's page calls wait for the hand-back. */
@@ -152,6 +136,7 @@ export class BrowserPaneHost {
   private readonly navigationHooks: PaneNavigationHooks;
 
   constructor(options: BrowserPaneHostOptions = {}) {
+    super();
     this.engine = resolveBrowserPaneEngine(options);
     this.visits = new BrowserPaneVisits(options.recentPages);
     const favicons = new BrowserPaneFavicons(this.visits, () => this.notify());
@@ -309,88 +294,6 @@ export class BrowserPaneHost {
     return this.history(actor, "reload");
   }
 
-  // ── tabs (the agent acts on the active one) ───────────────────────────────
-
-  /** A new tab, made active; opens `url` when given (the first tab launches the browser). */
-  newTab(
-    url: string | undefined,
-    actor: BrowserPaneActor,
-    options: BrowserPaneNavigateOptions = {}
-  ): Promise<BrowserPaneActionResult> {
-    return this.tabs.open(url, actor, options);
-  }
-
-  selectTab(id: string, actor: BrowserPaneActor): Promise<BrowserPaneActionResult> {
-    return this.tabs.select(id, actor, "select");
-  }
-
-  closeTab(id: string, actor: BrowserPaneActor): Promise<BrowserPaneActionResult> {
-    return this.tabs.select(id, actor, "close");
-  }
-
-  // ── agent actions ─────────────────────────────────────────────────────────
-
-  snapshot(
-    options: PaneSnapshotOptions = {}
-  ): Promise<{ url: string; title: string; snapshot: string }> {
-    return this.activity.track(() => this.reads.snapshot(options));
-  }
-
-  click(
-    target: BrowserPaneTarget,
-    options?: BrowserPaneClickOptions
-  ): Promise<BrowserPaneActionResult> {
-    return this.act((page, session) => clickTarget(page, target, session.viewport, options));
-  }
-
-  type(
-    target: BrowserPaneTarget | undefined,
-    text: string,
-    options: { submit?: boolean; clear?: boolean } = {}
-  ): Promise<BrowserPaneActionResult> {
-    return this.act((page, { viewport }) => typeIntoTarget(page, target, text, options, viewport));
-  }
-
-  press(key: string): Promise<BrowserPaneActionResult> {
-    return this.act((page) => pressKey(page, key));
-  }
-
-  scroll(options: {
-    deltaY?: number;
-    target?: BrowserPaneTarget;
-  }): Promise<BrowserPaneActionResult> {
-    return this.act((page, session) => scrollPage(page, options, session.viewport));
-  }
-
-  readText(
-    options: { maxChars?: number } = {}
-  ): Promise<{ url: string; title: string; text: string; truncated: boolean }> {
-    return this.activity.track(() => this.reads.text(options.maxChars));
-  }
-
-  /** CSS-px sized, like the coordinates the agent clicks with (the page renders at 2×). */
-  screenshot(zoom?: BrowserPaneZoomOptions): Promise<PaneScreenshot> {
-    return this.activity.track(() => this.reads.screenshot(zoom));
-  }
-
-  waitFor(options: { text?: string; ms?: number }): Promise<BrowserPaneActionResult> {
-    return this.act((page) => waitOnPage(page, options), waitBudgetMs(options));
-  }
-
-  // ── diagnostics (active tab) ──────────────────────────────────────────────
-
-  consoleLog(): Promise<PaneLogRead<BrowserPaneLogEntry>> {
-    return this.activity.track(() => this.reads.log((session) => session.consoleEntries()));
-  }
-
-  networkLog(): Promise<PaneLogRead<BrowserPaneNetworkEntry>> {
-    return this.activity.track(() => this.reads.log((session) => session.networkEntries()));
-  }
-
-  evaluate(expression: string): Promise<BrowserPaneEvaluateResult> {
-    return this.activity.track(() => this.reads.evaluate(expression));
-  }
-
   // ── pane ──────────────────────────────────────────────────────────────────
 
   /** One user input event, after the ones before it (`BrowserPaneInputLane`). */
@@ -451,7 +354,7 @@ export class BrowserPaneHost {
 
   // ── internals ─────────────────────────────────────────────────────────────
 
-  private act(
+  protected act(
     run: (page: Page, session: BrowserPanePageSession) => Promise<PaneActionOutcome>,
     budgetMs?: number
   ): Promise<BrowserPaneActionResult> {
