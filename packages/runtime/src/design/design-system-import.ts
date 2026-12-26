@@ -3,7 +3,7 @@ import path from "node:path";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { DesignRefusalError, refuse, type DesignRefusal } from "./design-error.js";
 import { PROJECT_DESIGN_SYSTEM_FILE } from "./design-pack.js";
-import { renderDesignTokens } from "./design-system-tokens.js";
+import { renderDesignTokens } from "./design-system-tokens-markdown.js";
 import { NO_IMPORT_REPORT, type DesignImportReporter } from "./design-system-import-progress.js";
 import type { DesignWarning } from "./design-warning.js";
 import {

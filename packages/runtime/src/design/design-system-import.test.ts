@@ -17,7 +17,7 @@ import {
   writeDesignSystem,
   type DesignSystemImportLayout
 } from "./design-system-import.js";
-import { renderDesignTokens } from "./design-system-tokens.js";
+import { renderDesignTokens } from "./design-system-tokens-markdown.js";
 import { MAX_DESIGN_SYSTEM_LATIN_CHARS } from "./project-design-system.js";
 
 const TOKENS = {

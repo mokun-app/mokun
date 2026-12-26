@@ -2,7 +2,7 @@ import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-se
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { PROJECT_DESIGN_SYSTEM_DIR } from "./design-pack.js";
-import { renderDesignTokens } from "./design-system-tokens.js";
+import { renderDesignTokens } from "./design-system-tokens-markdown.js";
 import { safeRelativePath, README_FILE } from "./design-system-source-read.js";
 import { MAX_DESIGN_SYSTEM_LATIN_CHARS } from "./project-design-system.js";
 
