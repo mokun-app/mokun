@@ -10,7 +10,7 @@
 
 import { pickedElementSelector } from "../tools/browser-pane/browser-pane-pick-reference.js";
 import { moveDeck, readDeckPosition } from "./deck-sync.js";
-import { escapeBelongsToPage, historyKeyOf, hostChordOf, pageKeyOf } from "./agent-keys.js";
+import { escapeBelongsToPage, hostChordOf, pageKeyOf } from "./agent-keys.js";
 import {
   editRefusal,
   pickedElementOf,
@@ -43,8 +43,6 @@ import { parseDesignPreviewHostMessage } from "./protocol-host-message.js";
 const HOVER_SLOT = "__mokunPickOverlay";
 // @provenance design scroll events coalesce into one report per interval
 const SCROLL_REPORT_MS = 100;
-
-export { escapeBelongsToPage, historyKeyOf };
 
 export class DesignPreviewAgent {
   private mode: DesignPreviewMode = "none";

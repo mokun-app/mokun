@@ -11,7 +11,7 @@ import {
  * ⌘Z / ⇧⌘Z (Ctrl+Z / Ctrl+Shift+Z elsewhere; Ctrl+Y too on Windows) → the history step the host takes.
  * `platform` is `navigator.platform`: the chord's modifier is the one the host's menu uses there.
  */
-export function historyKeyOf(
+function historyKeyOf(
   event: { key: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean },
   platform: string
 ): DesignPreviewHistoryDirection | null {

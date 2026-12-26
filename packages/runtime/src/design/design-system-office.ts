@@ -5,7 +5,6 @@ import { MAX_DOCUMENT_SOURCE_BYTES } from "../tools/document/source-admission.js
 import { openZip } from "../tools/document/zip-read.js";
 import { unescapeXml, OoxmlPackage } from "../tools/office-edit/ooxml-package.js";
 import { withoutSlides } from "../tools/office-edit/pptx-template-master.js";
-import { parseThemeScheme, type ThemeScheme } from "../tools/office-edit/template-theme.js";
 import { DesignRefusalError, refuse } from "./design-error.js";
 import { designWarning, type DesignWarning } from "./design-warning.js";
 import type { DesignImportReporter } from "./design-system-import-progress.js";
@@ -17,7 +16,7 @@ import { officeCatalog, officeReadme, officeTokens } from "./design-system-offic
 import { readEmbeddedFonts } from "./design-system-office-embedded-fonts.js";
 import { fontReport, planFonts } from "./design-system-office-fonts.js";
 import { buildPalette } from "../tools/artifact/design-system-office-palette.js";
-import { readColorUsage, slidePartsOf } from "./design-system-office-usage.js";
+import { readColorUsage, slidePartsOf, themeOf } from "./design-system-office-usage.js";
 import { renderLayoutPictures, type RenderDeckPages } from "./design-system-office-render.js";
 import { OFFICE_TEMPLATE_FILE } from "./project-office-template.js";
 import { ICONS_FILE } from "./design-system-icons.js";
@@ -102,13 +101,6 @@ const stem = (base: string): string => base.slice(0, base.length - path.extname(
 export function titleOf(pkg: OoxmlPackage, base: string): string {
   const title = /<dc:title>([\s\S]*?)<\/dc:title>/.exec(pkg.text("docProps/core.xml") ?? "")?.[1];
   return (title ? unescapeXml(title).trim() : "") || stem(base);
-}
-
-/** The first master's theme (its own color map decides which slot is background and text). */
-function themeOf(pkg: OoxmlPackage, themePart: string | null): ThemeScheme {
-  const part =
-    themePart ?? pkg.names().find((name) => /^ppt\/theme\/theme\d+\.xml$/.test(name)) ?? null;
-  return parseThemeScheme(part ? (pkg.text(part) ?? "") : "");
 }
 
 const json = (value: unknown): Uint8Array => encoder.encode(`${JSON.stringify(value, null, 2)}\n`);

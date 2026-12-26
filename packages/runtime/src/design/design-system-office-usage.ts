@@ -145,7 +145,8 @@ function addGradient(tally: Tally, gradient: GradientPaint): void {
   else tally.gradients.set(key, { stops, angle: gradient.angle, share: gradient.area });
 }
 
-function themeOf(pkg: OoxmlPackage, themePart: string | null): ThemeScheme {
+/** The first master's theme (its own color map decides which slot is background and text). */
+export function themeOf(pkg: OoxmlPackage, themePart: string | null): ThemeScheme {
   const part =
     themePart ?? pkg.names().find((name) => /^ppt\/theme\/theme\d+\.xml$/.test(name)) ?? null;
   return parseThemeScheme(part ? (pkg.text(part) ?? "") : "");

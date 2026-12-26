@@ -163,7 +163,6 @@
   "packages/runtime/src/design/design-system-library.ts#MAX_SLUG_CHARS",
   "packages/runtime/src/design/design-tweaks.ts#LABEL_BUDGET",
   "packages/runtime/src/design/design-tweaks.ts#MAX_VALUE_CHARS",
-  "packages/runtime/src/design/project-design-system.ts#MAX_OMITTED_HEADINGS",
   "packages/runtime/src/diagnostics/post-edit-diagnostics.ts#MAX_OUTPUT_CHARS",
   "packages/runtime/src/diagnostics/serving-advisor.ts#CONTEXT_UNDERUSE_RATIO",
   "packages/runtime/src/diagnostics/serving-advisor.ts#KV_REUSE_FLOOR",

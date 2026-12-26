@@ -4,7 +4,7 @@ import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 
 const HEADING_LINE = /^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/;
 const FENCE_LINE = /^[ \t]{0,3}(```|~~~)/;
-const MAX_OMITTED_HEADINGS = 16;
+const MAX_OMITTED_HEADINGS = 16; // @provenance cap
 
 interface MarkdownHeading {
   offset: number;
