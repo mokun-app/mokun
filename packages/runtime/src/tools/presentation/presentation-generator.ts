@@ -153,39 +153,13 @@ function resolvePresentationOutput(
   return { absPath, relPath, checkpointPath: relPath };
 }
 
-/** One slide: its layout, free text, links, number, footnote and speaker notes. */
-async function renderSlide(
-  pptx: PptxDeck,
+/** What a slide carries beside its layout: rich body runs, free text boxes and links. */
+function addSlideFreeContent(
+  slide: ReturnType<PptxDeck["addSlide"]>,
   slideSpec: SlideSpec,
-  spec: PresentationSpec,
-  theme: ReturnType<typeof resolvePresentationTheme>,
-  workspaceRoot: string,
-  grants: NonNullable<GeneratePresentationOptions["grants"]>
-): Promise<void> {
-  const accent = slideSpec.accentOverride
-    ? normalizeHexColor(slideSpec.accentOverride, theme.accent)
-    : theme.accent;
-  const hero = HERO_LAYOUTS.has(slideSpec.layout);
-  const slide = pptx.addSlide({ masterName: hero ? HERO_MASTER : CONTENT_MASTER });
-  if (slideSpec.background) {
-    slide.background = { color: normalizeHexColor(slideSpec.background, theme.background) };
-  }
-  const ctx: SlideRenderContext = {
-    theme,
-    accent,
-    deckTitle: spec.title,
-    ...(spec.author ? { author: spec.author } : {}),
-    ...(spec.company ? { company: spec.company } : {}),
-    label: slideSpec.section?.trim() || spec.title
-  };
-  const { imageUrl: requestedImage, ...slideRest } = slideSpec;
-  const imageUrl = requestedImage
-    ? await materializePresentationImage(requestedImage, workspaceRoot, grants)
-    : undefined;
-  renderSlideLayout(slide, imageUrl ? { ...slideRest, imageUrl } : slideRest, ctx);
-  // A studio section slide is an accent field: chrome text follows it.
-  const onAccentField = theme.style === "studio" && slideSpec.layout === "section";
-  const chromeColor = onAccentField ? mixHex(accent, theme.onAccent, 0.7) : theme.mutedColor;
+  theme: ResolvedPresentationTheme,
+  accent: ResolvedPresentationTheme["accent"]
+): void {
   if (slideSpec.bodyRuns && slideSpec.bodyRuns.length > 0 && !slideSpec.body) {
     slide.addText(
       slideSpec.bodyRuns.map((run) => ({
@@ -245,6 +219,42 @@ async function renderSlide(
       hyperlink
     });
   }
+}
+
+/** One slide: its layout, free text, links, number, footnote and speaker notes. */
+async function renderSlide(
+  pptx: PptxDeck,
+  slideSpec: SlideSpec,
+  spec: PresentationSpec,
+  theme: ReturnType<typeof resolvePresentationTheme>,
+  workspaceRoot: string,
+  grants: NonNullable<GeneratePresentationOptions["grants"]>
+): Promise<void> {
+  const accent = slideSpec.accentOverride
+    ? normalizeHexColor(slideSpec.accentOverride, theme.accent)
+    : theme.accent;
+  const hero = HERO_LAYOUTS.has(slideSpec.layout);
+  const slide = pptx.addSlide({ masterName: hero ? HERO_MASTER : CONTENT_MASTER });
+  if (slideSpec.background) {
+    slide.background = { color: normalizeHexColor(slideSpec.background, theme.background) };
+  }
+  const ctx: SlideRenderContext = {
+    theme,
+    accent,
+    deckTitle: spec.title,
+    ...(spec.author ? { author: spec.author } : {}),
+    ...(spec.company ? { company: spec.company } : {}),
+    label: slideSpec.section?.trim() || spec.title
+  };
+  const { imageUrl: requestedImage, ...slideRest } = slideSpec;
+  const imageUrl = requestedImage
+    ? await materializePresentationImage(requestedImage, workspaceRoot, grants)
+    : undefined;
+  renderSlideLayout(slide, imageUrl ? { ...slideRest, imageUrl } : slideRest, ctx);
+  // A studio section slide is an accent field: chrome text follows it.
+  const onAccentField = theme.style === "studio" && slideSpec.layout === "section";
+  const chromeColor = onAccentField ? mixHex(accent, theme.onAccent, 0.7) : theme.mutedColor;
+  addSlideFreeContent(slide, slideSpec, theme, accent);
   if (spec.slideNumber) {
     slide.slideNumber = {
       x: W - MARGIN - 0.8,

@@ -18,6 +18,56 @@ import {
   type SlideRenderContext
 } from "./presentation-slide-primitives.js";
 
+/** The options only one chart type takes, and the legend and axes of the rest. */
+function chartTypeOptions(
+  type: string,
+  chart: NonNullable<SlideSpec["chart"]>,
+  ctx: SlideRenderContext,
+  pad: number
+): Record<string, unknown> {
+  const { theme } = ctx;
+  return {
+    ...(type === "bar"
+      ? {
+          barDir: chart.horizontal ? "bar" : "col",
+          barGrouping: chart.type === "stacked" ? "stacked" : "clustered",
+          barGapWidthPct: chart.series.length > 1 ? 60 : 90,
+          ...(chart.type === "stacked" ? { overlap: 100 } : {})
+        }
+      : {}),
+    ...(type === "area" ? { barGrouping: chart.area === "stacked" ? "stacked" : "standard" } : {}),
+    ...(type === "line"
+      ? {
+          lineSize: 2.5,
+          lineDataSymbol: "circle",
+          lineDataSymbolSize: 7,
+          lineDataSymbolLineColor: theme.background
+        }
+      : {}),
+    ...(type === "scatter" ? { lineSize: 0, lineDataSymbol: "circle", lineDataSymbolSize: 8 } : {}),
+    ...(type === "doughnut"
+      ? {
+          holeSize: 62,
+          showPercent: true,
+          showLegend: true,
+          legendPos: "r",
+          dataLabelColor: theme.onAccent,
+          dataLabelFontSize: 11,
+          dataBorder: { pt: 1.5, color: pad ? theme.surface : theme.background }
+        }
+      : {
+          showLegend: chart.series.length > 1,
+          legendPos: "t",
+          valAxisLabelFormatCode: numberFormat(chart),
+          valAxisLineShow: false,
+          catAxisLineShow: true,
+          catAxisLineColor: theme.hairline,
+          valGridLine: { color: theme.hairline, size: 0.75 },
+          catGridLine: { style: "none" }
+        })
+  };
+}
+
 export function renderChartSlide(slide: PptxSlide, s: SlideSpec, ctx: SlideRenderContext): void {
   const { theme } = ctx;
   addRunningHeader(slide, ctx);
@@ -58,44 +108,7 @@ export function renderChartSlide(slide: PptxSlide, s: SlideSpec, ctx: SlideRende
     h: boxH - (pad ? 0.24 : 0),
     chartColors: palette,
     ...labelOptions,
-    ...(type === "bar"
-      ? {
-          barDir: chart.horizontal ? "bar" : "col",
-          barGrouping: chart.type === "stacked" ? "stacked" : "clustered",
-          barGapWidthPct: chart.series.length > 1 ? 60 : 90,
-          ...(chart.type === "stacked" ? { overlap: 100 } : {})
-        }
-      : {}),
-    ...(type === "area" ? { barGrouping: chart.area === "stacked" ? "stacked" : "standard" } : {}),
-    ...(type === "line"
-      ? {
-          lineSize: 2.5,
-          lineDataSymbol: "circle",
-          lineDataSymbolSize: 7,
-          lineDataSymbolLineColor: theme.background
-        }
-      : {}),
-    ...(type === "scatter" ? { lineSize: 0, lineDataSymbol: "circle", lineDataSymbolSize: 8 } : {}),
-    ...(type === "doughnut"
-      ? {
-          holeSize: 62,
-          showPercent: true,
-          showLegend: true,
-          legendPos: "r",
-          dataLabelColor: theme.onAccent,
-          dataLabelFontSize: 11,
-          dataBorder: { pt: 1.5, color: pad ? theme.surface : theme.background }
-        }
-      : {
-          showLegend: chart.series.length > 1,
-          legendPos: "t",
-          valAxisLabelFormatCode: numberFormat(chart),
-          valAxisLineShow: false,
-          catAxisLineShow: true,
-          catAxisLineColor: theme.hairline,
-          valGridLine: { color: theme.hairline, size: 0.75 },
-          catGridLine: { style: "none" }
-        }),
+    ...chartTypeOptions(type, chart, ctx, pad),
     showTitle,
     ...(showTitle ? { title: chart.title, titleFontSize: 13 } : {})
   });

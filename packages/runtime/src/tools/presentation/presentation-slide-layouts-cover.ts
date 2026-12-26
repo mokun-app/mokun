@@ -34,13 +34,10 @@ function rule(
   slide.addShape("line", { x, y, w, h: 0, line: { color, width } });
 }
 
-function renderTitleSlide(slide: PptxSlide, s: SlideSpec, ctx: SlideRenderContext): void {
+/** The cover's ornament and kicker: orbs, masthead row or marker, by theme style. */
+function addCoverMasthead(slide: PptxSlide, ctx: SlideRenderContext, kicker: string): void {
   const { theme, accent } = ctx;
   const style = theme.style;
-  const kicker = ctx.company ?? ctx.author ?? "";
-  // Studio leaves the right third to the orb composition.
-  const textW = style === "studio" ? 7.9 : style === "midnight" ? 10.6 : CONTENT_W - 0.8;
-
   if (style === "studio") {
     circle(slide, W - 4.75, -1.35, 6.6, accent);
     circle(slide, W - 4.35, 4.7, 1.6, theme.accentSecondary);
@@ -84,6 +81,40 @@ function renderTitleSlide(slide: PptxSlide, s: SlideSpec, ctx: SlideRenderContex
       style === "midnight" ? accent : theme.mutedColor
     );
   }
+}
+
+/** The rule above the foot of the cover, with the byline under it. */
+function addCoverByline(
+  slide: PptxSlide,
+  ctx: SlideRenderContext,
+  byline: string | undefined,
+  textW: number
+): void {
+  const { theme } = ctx;
+  const style = theme.style;
+  rule(slide, MARGIN, H - 1.0, style === "studio" ? textW : CONTENT_W, theme.hairline);
+  if (byline) {
+    slide.addText(byline, {
+      ...textBase(ctx),
+      x: MARGIN,
+      y: H - 0.82,
+      w: textW,
+      h: 0.3,
+      fontSize: 11,
+      color: theme.mutedColor,
+      valign: "middle"
+    });
+  }
+}
+
+function renderTitleSlide(slide: PptxSlide, s: SlideSpec, ctx: SlideRenderContext): void {
+  const { theme, accent } = ctx;
+  const style = theme.style;
+  const kicker = ctx.company ?? ctx.author ?? "";
+  // Studio leaves the right third to the orb composition.
+  const textW = style === "studio" ? 7.9 : style === "midnight" ? 10.6 : CONTENT_W - 0.8;
+
+  addCoverMasthead(slide, ctx, kicker);
 
   // Title block: studio sits it beside the orbs; the full-width covers anchor
   // it to the lower half, like a poster or magazine cover.
@@ -135,45 +166,40 @@ function renderTitleSlide(slide: PptxSlide, s: SlideSpec, ctx: SlideRenderContex
     });
   }
 
-  const byline = s.body?.trim();
-  rule(slide, MARGIN, H - 1.0, style === "studio" ? textW : CONTENT_W, theme.hairline);
-  if (byline) {
-    slide.addText(byline, {
-      ...textBase(ctx),
-      x: MARGIN,
-      y: H - 0.82,
-      w: textW,
-      h: 0.3,
-      fontSize: 11,
-      color: theme.mutedColor,
-      valign: "middle"
-    });
+  addCoverByline(slide, ctx, s.body?.trim(), textW);
+}
+
+/** The ground of a section slide and the colours text takes on it. */
+function paintSectionGround(
+  slide: PptxSlide,
+  ctx: SlideRenderContext
+): { ink: string; soft: string; numberColor: string } {
+  const { theme, accent } = ctx;
+  if (theme.style !== "studio") {
+    return { ink: theme.textColor, soft: theme.mutedColor, numberColor: accent };
   }
+  // Full accent field with tonal orbs — the deck's rhythm break.
+  slide.addShape("rect", {
+    x: 0,
+    y: 0,
+    w: W,
+    h: H,
+    fill: { color: accent },
+    line: { type: "none" }
+  });
+  circle(slide, W - 5.2, 1.6, 7.4, mixHex(accent, theme.onAccent, 0.1));
+  circle(slide, W - 3.0, 3.8, 2.2, mixHex(accent, theme.onAccent, 0.2));
+  return {
+    ink: theme.onAccent,
+    soft: mixHex(accent, theme.onAccent, 0.78),
+    numberColor: theme.onAccent
+  };
 }
 
 function renderSection(slide: PptxSlide, s: SlideSpec, ctx: SlideRenderContext): void {
-  const { theme, accent } = ctx;
+  const { theme } = ctx;
   const style = theme.style;
-  let ink = theme.textColor;
-  let soft = theme.mutedColor;
-  let numberColor = accent;
-
-  if (style === "studio") {
-    // Full accent field with tonal orbs — the deck's rhythm break.
-    slide.addShape("rect", {
-      x: 0,
-      y: 0,
-      w: W,
-      h: H,
-      fill: { color: accent },
-      line: { type: "none" }
-    });
-    circle(slide, W - 5.2, 1.6, 7.4, mixHex(accent, theme.onAccent, 0.1));
-    circle(slide, W - 3.0, 3.8, 2.2, mixHex(accent, theme.onAccent, 0.2));
-    ink = theme.onAccent;
-    soft = mixHex(accent, theme.onAccent, 0.78);
-    numberColor = theme.onAccent;
-  }
+  const { ink, soft, numberColor } = paintSectionGround(slide, ctx);
 
   const number = s.sectionNumber !== undefined ? String(s.sectionNumber) : "";
   if (number) {

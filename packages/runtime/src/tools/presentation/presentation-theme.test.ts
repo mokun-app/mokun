@@ -3,7 +3,7 @@ import { inflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 
 import { auroraSpots, renderGlowBackdrop } from "./presentation-backdrop.js";
-import { bulletsAsCards } from "./presentation-slide-primitives.js";
+import { bulletsAsCards } from "./presentation-slide-lists.js";
 import {
   PRESENTATION_THEME_PRESETS,
   mixHex,

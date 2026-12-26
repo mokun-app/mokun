@@ -6,12 +6,12 @@ import {
   MARGIN,
   addEyebrow,
   fitFontSize,
-  renderBulletList,
   textBase,
   textHeight,
   type PptxSlide,
   type SlideRenderContext
 } from "./presentation-slide-primitives.js";
+import { renderBulletList } from "./presentation-slide-lists.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
 const IMAGE_W = 6.15;
@@ -55,6 +55,33 @@ function renderImagePane(slide: PptxSlide, s: SlideSpec, ctx: SlideRenderContext
   });
 }
 
+/** The title beside the image; returns where the content below it starts. */
+function addSideTitle(
+  slide: PptxSlide,
+  ctx: SlideRenderContext,
+  title: string | undefined,
+  box: { x: number; y: number; w: number }
+): number {
+  const { theme } = ctx;
+  const { x, y, w } = box;
+  if (!title) return y;
+  const pt = fitFontSize(title, { w, h: 1.9 }, theme.style === "editorial" ? 38 : 34, 22, 1.08);
+  const h = textHeight(title, pt, w, 1.08);
+  slide.addText(title, {
+    ...textBase(ctx, true),
+    x,
+    y,
+    w,
+    h: h + 0.1,
+    fontSize: pt,
+    bold: theme.headingBold,
+    color: theme.textColor,
+    lineSpacingMultiple: 0.95,
+    charSpacing: theme.headingBold ? -0.4 : -0.2
+  });
+  return y + h + 0.25;
+}
+
 function renderImageSide(
   slide: PptxSlide,
   s: SlideSpec,
@@ -70,30 +97,7 @@ function renderImageSide(
   const textW = W - IMAGE_W - gutter - MARGIN;
   addEyebrow(slide, ctx, ctx.label, textX, 0.38, textW);
 
-  let y = 1.3;
-  if (s.title) {
-    const pt = fitFontSize(
-      s.title,
-      { w: textW, h: 1.9 },
-      theme.style === "editorial" ? 38 : 34,
-      22,
-      1.08
-    );
-    const h = textHeight(s.title, pt, textW, 1.08);
-    slide.addText(s.title, {
-      ...textBase(ctx, true),
-      x: textX,
-      y,
-      w: textW,
-      h: h + 0.1,
-      fontSize: pt,
-      bold: theme.headingBold,
-      color: theme.textColor,
-      lineSpacingMultiple: 0.95,
-      charSpacing: theme.headingBold ? -0.4 : -0.2
-    });
-    y += h + 0.25;
-  }
+  let y = addSideTitle(slide, ctx, s.title, { x: textX, y: 1.3, w: textW });
   slide.addShape("rect", {
     x: textX,
     y,

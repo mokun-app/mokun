@@ -6,15 +6,13 @@ import {
   addHeading,
   addRunningHeader,
   addSurface,
-  bulletsAsCards,
   fitFontSize,
-  renderBulletList,
-  renderCardGrid,
   textBase,
   textHeight,
   type PptxSlide,
   type SlideRenderContext
 } from "./presentation-slide-primitives.js";
+import { bulletsAsCards, renderBulletList, renderCardGrid } from "./presentation-slide-lists.js";
 
 const CONTENT_BOTTOM = H - 0.75; // @provenance derived
 
