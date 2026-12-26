@@ -182,6 +182,7 @@ export interface HarnessAutoVerifyOptions {
   /** User cancel: stop between and during checks instead of finishing them. */
   abortSignal?: AbortSignal;
   /**
+   * Test seam: replaces the attribution built from `attributionHost`.
    * Every milestone: which failure lines of a whole-project check this run
    * caused (pre-run baseline, `done-check-baseline.ts`). Empty → the check
    * counts as satisfied — the project already failed it before this run.

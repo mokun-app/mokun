@@ -33,8 +33,7 @@ import {
   type DesignDraftSurface,
   draftTargetRef,
   readFileBase,
-  realWithMissingTail,
-  rootOf
+  realWithMissingTail
 } from "./design-draft-target.js";
 import { DESIGN_DRAFT_MAX_CHARS } from "./design-draft-target.js";
 
@@ -349,4 +348,8 @@ export function bindDesignDraft(owner: object, draft: DesignPageDraft | null): v
 
 export function designDraftOf(owner: object): DesignPageDraft | null {
   return DRAFTS.get(owner) ?? null;
+}
+
+function rootOf(options: Pick<DesignPageDraftOptions, "chatRoot">): string {
+  return typeof options.chatRoot === "function" ? options.chatRoot() : options.chatRoot;
 }

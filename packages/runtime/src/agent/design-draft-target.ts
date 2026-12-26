@@ -4,7 +4,6 @@ import path from "node:path";
 import { isCodeMockupSegments } from "../utils/code-mockups.js";
 import { normalizeArtifactRequestedPath } from "../tools/artifact/artifact-path-utils.js";
 import fs from "node:fs";
-import { type DesignPageDraftOptions } from "./design-page-draft.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export type DraftMode = "replace" | "append" | "edit";
@@ -100,10 +99,6 @@ export function realWithMissingTail(target: string): string {
       probe = parent;
     }
   }
-}
-
-export function rootOf(options: Pick<DesignPageDraftOptions, "chatRoot">): string {
-  return typeof options.chatRoot === "function" ? options.chatRoot() : options.chatRoot;
 }
 
 /**

@@ -54,7 +54,13 @@ export {
   type AgentGrantsDescription,
   type GrantItemWire
 } from "./agent/agent-runs/grant-summary.js";
-export { draftAgentFromDescription, parseAgentDraft, type AgentDraft, type AgentDraftResult, type AgentDraftWarning } from "./agent/agent-runs/agent-draft.js";
+export {
+  draftAgentFromDescription,
+  parseAgentDraft,
+  type AgentDraft,
+  type AgentDraftResult,
+  type AgentDraftWarning
+} from "./agent/agent-runs/agent-draft.js";
 export { type AgentDraftCatalog } from "./agent/agent-runs/agent-draft-brief.js";
 export {
   scriptFilesHash,
