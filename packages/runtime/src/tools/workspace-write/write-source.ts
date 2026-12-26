@@ -8,6 +8,7 @@ import path from "node:path";
 
 import { decodeTextFile } from "../../utils/text-file-codec.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
+import { toWorkspaceRelativePath } from "../../workspace/workspace-path-resolve.js";
 import { resolveGrantedReadPath } from "../sandbox-roots.js";
 import type { WriteSite } from "./write-site.js";
 
@@ -51,8 +52,21 @@ function folderFiles(abs: string): CopiedFile[] {
   return files;
 }
 
-/** The file, or the files of the folder, that `from` names; empty when the handler could not read it. */
-export function readCopySource(from: string, site: WriteSite): CopiedFile[] {
+/** What earlier calls of the batch put at `from`, or below it, follows the text on disk. */
+function withPending(files: CopiedFile[], from: string, site: WriteSite): CopiedFile[] {
+  if (!site.pending?.size) return files;
+  const base = toWorkspaceRelativePath(from, site.workspaceRoot);
+  const merged = new Map(files.map((file) => [file.below, file.text]));
+  for (const [written, text] of site.pending) {
+    if (written !== base && !written.startsWith(`${base}/`)) continue;
+    const below = written.slice(base.length + 1);
+    const before = merged.get(below);
+    merged.set(below, before === undefined ? text : `${before}\n${text}`);
+  }
+  return [...merged].map(([below, text]) => ({ below, text }));
+}
+
+function filesOnDisk(from: string, site: WriteSite): CopiedFile[] {
   try {
     const abs = resolveGrantedReadPath(from, {
       workspaceRoot: site.workspaceRoot,
@@ -61,7 +75,12 @@ export function readCopySource(from: string, site: WriteSite): CopiedFile[] {
     const stats = statSync(abs);
     return stats.isDirectory() ? folderFiles(abs) : [{ below: "", text: textOf(abs, stats.size) }];
   } catch (error) {
-    noteSuppressedError("write-source.readCopySource", error, "probe");
+    noteSuppressedError("write-source.filesOnDisk", error, "probe");
     return [];
   }
+}
+
+/** The file, or the files of the folder, that `from` names; empty when there is nothing to read. */
+export function readCopySource(from: string, site: WriteSite): CopiedFile[] {
+  return withPending(filesOnDisk(from, site), from, site);
 }

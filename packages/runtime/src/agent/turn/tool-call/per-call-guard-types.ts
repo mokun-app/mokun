@@ -48,6 +48,8 @@ export interface PerCallProvenanceFacts {
   readonly shellGrantedHosts: readonly string[];
   /** The chat's working folder: the write tools resolve relative paths there. */
   readonly workingFolder?: string | undefined;
+  /** `WriteSite.pending`, for a loop that checks a batch before any of it runs. */
+  readonly pendingWrites?: ReadonlyMap<string, string> | undefined;
   /** Absent: the shared local model (`provenance-embedding-provider.ts`). */
   readonly embeddingProvider?: EmbeddingProvider | undefined;
 }

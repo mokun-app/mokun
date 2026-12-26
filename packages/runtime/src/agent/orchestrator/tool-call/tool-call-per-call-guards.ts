@@ -8,6 +8,7 @@
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { loadProjectMap, validateProjectMapWrite } from "../../project-map/index.js";
 import { renderRefusal } from "../../policy/steering-render.js";
+import { extractDirectTextWrites } from "../../provenance/direct-write-content.js";
 import { parseShellCommandFromToolCall } from "../../provenance/verification-pre-guards.js";
 import {
   PARENT_LOOP_RULES,
@@ -28,9 +29,14 @@ interface PerCallBatch {
   readonly state: GuardExecutionState;
   readonly projectMap: Awaited<ReturnType<typeof loadProjectMap>>;
   readonly facts: PerCallGuardFacts;
+  /** What the calls that passed will write (`WriteSite.pending`). */
+  readonly pendingWrites: Map<string, string>;
 }
 
-function parentGuardFacts(state: GuardExecutionState): PerCallGuardFacts {
+function parentGuardFacts(
+  state: GuardExecutionState,
+  pendingWrites: ReadonlyMap<string, string>
+): PerCallGuardFacts {
   const { options } = state;
   const ledger = options.untrustedContentLedger;
   return {
@@ -47,7 +53,8 @@ function parentGuardFacts(state: GuardExecutionState): PerCallGuardFacts {
             shellGrantedHosts: options.shellGrantedHosts ?? [],
             embeddingProvider: options.embeddingProvider,
             // The parent's one write prefix is the chat's working folder.
-            workingFolder: options.allowedPathPrefixes?.[0]
+            workingFolder: options.allowedPathPrefixes?.[0],
+            pendingWrites
           }
         }
       : {}),
@@ -149,6 +156,17 @@ function steerOnProjectMapWrite(batch: PerCallBatch, tc: ProviderToolCall): void
   if (mapCheck.message) sink.addSteerNote?.(tc.id, mapCheck.message);
 }
 
+/** Records what a call that passed will write, for the copies checked after it. */
+function notePendingWrites(batch: PerCallBatch, tc: ProviderToolCall): void {
+  const { facts, pendingWrites } = batch;
+  if (!facts.provenance) return;
+  const site = { workspaceRoot: facts.workspaceRoot, pending: pendingWrites };
+  for (const write of extractDirectTextWrites(tc, site)) {
+    const before = pendingWrites.get(write.path);
+    pendingWrites.set(write.path, before ? `${before}\n${write.content}` : write.content);
+  }
+}
+
 /** Runs one call through the ordered guards; true = call blocked and dropped. */
 async function blocksOnPerCallGuards(batch: PerCallBatch, tc: ProviderToolCall): Promise<boolean> {
   const { state, facts } = batch;
@@ -158,6 +176,7 @@ async function blocksOnPerCallGuards(batch: PerCallBatch, tc: ProviderToolCall):
   }
   steerOnProjectMapWrite(batch, tc);
   steerOnShellFileAccess(state, tc, parseShellCommandFromToolCall(tc));
+  notePendingWrites(batch, tc);
   return false;
 }
 
@@ -166,10 +185,12 @@ export const perCallPipelineStep = async (state: GuardExecutionState): Promise<v
   const { loopCtx, workspaceRoot } = state.options;
 
   const allowedRegularCalls: ProviderToolCall[] = [];
+  const pendingWrites = new Map<string, string>();
   const batch: PerCallBatch = {
     state,
     projectMap: loopCtx.bootstrapRecord.projectMapEnabled ? loadProjectMap(workspaceRoot) : null,
-    facts: parentGuardFacts(state)
+    facts: parentGuardFacts(state, pendingWrites),
+    pendingWrites
   };
 
   for (const tc of state.regularCalls) {
