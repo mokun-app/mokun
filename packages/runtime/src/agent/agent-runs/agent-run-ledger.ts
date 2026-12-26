@@ -30,11 +30,6 @@ import {
 import { recordBlocked, recordSkipped } from "./agent-run-ledger-skips.js";
 import type { OrphanProbe, QueuedFacts } from "./agent-run-settle.js";
 
-export type { LedgerRun } from "./agent-run-ledger-doc.js";
-export { statusFromActivity, type OrphanProbe } from "./agent-run-settle.js";
-export type { FileSignature } from "./agent-run-ledger-bookkeeping.js";
-export type { DueKey, DueOccurrence } from "./agent-run-ledger-due.js";
-
 /** Each member is described where it is done: the part it forwards to. */
 export class AgentRunLedger {
   private readonly database: LedgerDb;

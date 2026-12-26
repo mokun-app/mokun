@@ -5,7 +5,8 @@ import { makeTempDir } from "@mokun/core/test-support";
 import type { SessionActivity } from "../session/session-activity.js";
 import { describe, expect, it, vi } from "vitest";
 
-import { AgentRunLedger, statusFromActivity } from "./agent-run-ledger.js";
+import { AgentRunLedger } from "./agent-run-ledger.js";
+import { statusFromActivity } from "./agent-run-settle.js";
 import { ledgerDbPath } from "./agent-run-ledger-store.js";
 import { legacyLedgerPath } from "./agent-run-ledger-import.js";
 

@@ -33,7 +33,8 @@ import {
   nextRunOf
 } from "./agent-trigger-state.js";
 import { agentTrustOf } from "./agent-consent.js";
-import type { AgentRunLedger, LedgerRun } from "./agent-run-ledger.js";
+import type { AgentRunLedger } from "./agent-run-ledger.js";
+import type { LedgerRun } from "./agent-run-ledger-doc.js";
 import { pendingByAgent } from "./agent-status-pending.js";
 import { latestDidNotRun, recentEnds, runsByAgent } from "./agent-status-runs.js";
 
