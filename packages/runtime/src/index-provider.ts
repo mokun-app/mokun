@@ -30,6 +30,11 @@ export {
   type ProviderRequestWire
 } from "./provider/openai-request-validate.js";
 export {
+  fetchLmStudioReasoningCapabilities,
+  type ReasoningCapability
+} from "./models/lmstudio-reasoning-capabilities.js";
+export { ReasoningCapabilityCache } from "./models/reasoning-capability-cache.js";
+export {
   providerFieldLayout,
   type ProviderCredentialField,
   type ProviderFieldLayout

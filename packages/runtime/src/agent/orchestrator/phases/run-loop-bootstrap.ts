@@ -2,10 +2,10 @@ import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { resolveLiveProviderContext } from "../../../models/serving-class.js";
 import { resolveEffectivePromptBudget } from "../../turn/provider-limits/provider-payload-policy.js";
 import {
-  resolveEffectiveReliabilityTier,
   resolveModelRuntimeProfile,
   type ModelRuntimeProfile
 } from "../../../models/model-runtime-profile.js";
+import { resolveEffectiveReliabilityTier } from "../../../models/model-adaptivity.js";
 import type { ModelRole } from "../../../models/types.js";
 import type { OrchestratorHost } from "./types.js";
 import type { RunHandleHost } from "../host-run-state.js";

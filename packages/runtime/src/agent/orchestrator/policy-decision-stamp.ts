@@ -2,7 +2,7 @@
  * Harness identity fields stamped on `policy_decision` trace rows.
  */
 
-import type { ModelReliabilityTier } from "../../models/model-runtime-profile.js";
+import type { ModelReliabilityTier } from "../../models/model-adaptivity.js";
 import type { ServingClass } from "../task-harness/task-harness-types.js";
 import type { LoopTurnContext } from "./loop-turn/loop-turn-context.js";
 

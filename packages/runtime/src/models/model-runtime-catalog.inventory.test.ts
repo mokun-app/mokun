@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { buildModelRuntimeProfiles } from "./model-runtime-catalog.js";
-import {
-  deriveModelAdaptivity,
-  reliabilityTierFromProfile,
-  type ModelRuntimeProfile
-} from "./model-runtime-profile.js";
+import { type ModelRuntimeProfile } from "./model-runtime-profile.js";
+import { deriveModelAdaptivity, reliabilityTierFromProfile } from "./model-adaptivity.js";
 
 const DEFAULT_PROFILE: Omit<ModelRuntimeProfile, "idPattern" | "label"> = {
   ...deriveModelAdaptivity("unknown"),

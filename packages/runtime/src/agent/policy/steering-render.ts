@@ -4,7 +4,7 @@
  * so `steering: "minimal"` cannot be bypassed by a parallel shorten helper.
  */
 
-import type { SteeringVerbosity } from "../../models/model-runtime-profile.js";
+import type { SteeringVerbosity } from "../../models/model-adaptivity.js";
 import type { RecoveryNextAction } from "./recovery/recovery-mode.js";
 import type { GuardVerdict } from "./types.js";
 import type { ServingClass } from "../../contracts/task-shape.js";

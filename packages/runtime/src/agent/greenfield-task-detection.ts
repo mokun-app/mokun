@@ -9,7 +9,7 @@ import {
   normalizeRelPath,
   REPO_CONTEXT_MAP_FILE_RE
 } from "../workspace/workspace-scan-utils.js";
-import type { ModelReliabilityTier } from "../models/model-runtime-profile.js";
+import type { ModelReliabilityTier } from "../models/model-adaptivity.js";
 import { resolveServingClass } from "../models/serving-class.js";
 import {
   filterPlannableMapPaths,

@@ -9,10 +9,10 @@
 import { DEFAULT_MAX_CONTEXT_TOKENS } from "@mokun/core";
 import {
   LOCAL_DEFAULT_MAX_CONTEXT_MESSAGES,
-  resolveEffectiveReliabilityTier,
   resolveMaxContextMessages,
   resolveServingModelRuntimeProfile
 } from "../../models/model-runtime-profile.js";
+import { resolveEffectiveReliabilityTier } from "../../models/model-adaptivity.js";
 import {
   capabilityIdentityFromDescriptor,
   getObservedServedModel,

@@ -303,7 +303,7 @@ Three words come up in every entry:
 ## Serving class
 
 - **Meaning:** how the live model is served: `local_fragile`, `local_capable` or `hosted`, resolved from the provider URL and reliability tier, never from a model name. It sizes grammar, contracts, steering verbosity and the _scaffold tier_ (how early bootstrap guidance and recovery arm); it never changes the tool set or the job.
-- **Owners:** `agent/policy/harness-strictness.ts`, `contracts/task-shape.ts` (`ServingClass`), `models/model-runtime-profile.ts`, `agent/policy/steering-render.ts`.
+- **Owners:** `agent/policy/harness-strictness.ts`, `contracts/task-shape.ts` (`ServingClass`), `models/model-adaptivity.ts`, `models/model-runtime-profile.ts`, `agent/policy/steering-render.ts`.
 - **Not to be confused with:** a guard's `strictnessClass` (`universal`, `evidence_gated`, `fragile_baseline`), which says how that guard reacts to a serving class.
 
 ## Slice

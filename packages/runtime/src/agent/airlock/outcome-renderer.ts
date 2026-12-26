@@ -1,4 +1,4 @@
-import type { ResultRendering } from "../../models/model-runtime-profile.js";
+import type { ResultRendering } from "../../models/model-adaptivity.js";
 import { NOT_EXECUTED_CODE } from "./compatibility-shim.js";
 import { isLossNote, noteSaying } from "./normalization-kinds.js";
 import type {

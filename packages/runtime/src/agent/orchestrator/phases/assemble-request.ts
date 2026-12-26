@@ -10,10 +10,8 @@ import { PLAN_MODE_NOTICE } from "../../../permissions/approval-mode.js";
 import { TALK_MODE_NOTICE } from "../../../speech/talk/talk-mode-notice.js";
 import { fromProvider, inRequestPreparation } from "../../../provider/openai-error-mapping.js";
 import type { ProviderMessage } from "../../../provider/openai-compatible-gateway.js";
-import {
-  resolveRequestIntentTracing,
-  type ModelRuntimeProfile
-} from "../../../models/model-runtime-profile.js";
+import { type ModelRuntimeProfile } from "../../../models/model-runtime-profile.js";
+import { resolveRequestIntentTracing } from "../../../models/model-adaptivity.js";
 import type { ModelRole } from "../../../models/types.js";
 import { lastUserMessageText } from "../../turn/tool-call/tool-call-parsing.js";
 import {

@@ -3,7 +3,7 @@ import {
   defaultTaskHarnessContext,
   type TaskHarnessContext
 } from "../../greenfield-task-detection.js";
-import type { ModelReliabilityTier } from "../../../models/model-runtime-profile.js";
+import type { ModelReliabilityTier } from "../../../models/model-adaptivity.js";
 import { requiresHighRungDiscovery } from "../discovery-craft-policy.js";
 import { createBaselineMemo } from "../../turn/run/done-check-baseline.js";
 import {

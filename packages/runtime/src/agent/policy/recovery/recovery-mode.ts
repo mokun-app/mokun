@@ -1,4 +1,4 @@
-import type { SteeringVerbosity } from "../../../models/model-runtime-profile.js";
+import type { SteeringVerbosity } from "../../../models/model-adaptivity.js";
 import {
   NEXT_ACTION_IMPERATIVES,
   renderRecoveryModeMessage,

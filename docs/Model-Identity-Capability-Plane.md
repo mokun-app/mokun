@@ -32,6 +32,7 @@ and serving-diagnostics owners. It does not create a second request router.
   before the compact-and-retry.
 - `serving-model-discovery.ts` is the pure adapter for LM Studio native model
   metadata, llama.cpp `/props`, Ollama `/api/show`, and generic `/v1/models`.
+- `model-adaptivity.ts` owns the reliability tier and the adaptivity knobs derived from it.
 - `model-runtime-profile.ts` composes the family rows, cached models.dev
   metadata, exact live serving evidence, and learned probes field by field.
 - Existing system-placement, vision, reasoning, and capability registries are

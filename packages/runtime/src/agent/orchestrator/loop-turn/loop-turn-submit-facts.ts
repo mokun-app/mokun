@@ -5,7 +5,7 @@ import type { WorkspaceEvidenceStore } from "../../evidence/workspace-evidence-s
 import type { TaskHarnessContext } from "../../greenfield-task-detection.js";
 import type { HarnessContextStrictness } from "../../policy/harness-strictness.js";
 import type { WorkplanScope } from "../../workplan/types.js";
-import type { ModelReliabilityTier } from "../../../models/model-runtime-profile.js";
+import type { ModelReliabilityTier } from "../../../models/model-adaptivity.js";
 import type { RunGoal } from "../../policy/run-goal-policy.js";
 
 /**

@@ -166,7 +166,7 @@ export interface ReplayPolicyEventV1 {
   occupancy?: string;
   effectiveStrictness?: string;
   modelId?: string;
-  reliabilityTier?: import("../../models/model-runtime-profile.js").ModelReliabilityTier;
+  reliabilityTier?: import("../../models/model-adaptivity.js").ModelReliabilityTier;
 }
 
 export interface ReplayRunEventV1 {

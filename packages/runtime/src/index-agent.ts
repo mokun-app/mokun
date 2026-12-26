@@ -110,23 +110,25 @@ export { CapabilityRegistry, type CapabilityProbeRunner } from "./models/capabil
 export {
   resolveModelRuntimeProfile,
   resolveServingModelRuntimeProfile,
-  deriveModelAdaptivity,
-  reliabilityTierFromProfile,
-  resolveEffectiveReliabilityTier,
   shouldEnableThinkingForModel,
   resolveMaxContextMessages,
   LOCAL_DEFAULT_MAX_CONTEXT_MESSAGES,
   HOSTED_MIN_CONTEXT_MESSAGES,
   type ModelRuntimeProfile,
+  type ReasoningRequestMode
+} from "./models/model-runtime-profile.js";
+export {
+  deriveModelAdaptivity,
+  reliabilityTierFromProfile,
+  resolveEffectiveReliabilityTier,
   type ModelAdaptivity,
   type ModelReliabilityTier,
   type NormalizationAggressiveness,
   type SteeringVerbosity,
   type VerificationEagerness,
   type ResultRendering,
-  type AnswerChannelDiscipline,
-  type ReasoningRequestMode
-} from "./models/model-runtime-profile.js";
+  type AnswerChannelDiscipline
+} from "./models/model-adaptivity.js";
 export {
   cachedModelsDevModel,
   getModelsDevModel,
@@ -180,11 +182,6 @@ export {
   resolveThinkingWireFromLevel,
   type ThinkingVariants
 } from "./models/thinking-variants.js";
-export {
-  fetchLmStudioReasoningCapabilities,
-  type ReasoningCapability
-} from "./models/lmstudio-reasoning-capabilities.js";
-export { ReasoningCapabilityCache } from "./models/reasoning-capability-cache.js";
 export { ModelSelectionStore } from "./models/model-selection-store.js";
 export {
   KvCacheReuseTracker,

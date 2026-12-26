@@ -157,7 +157,7 @@ export interface AgentOrchestratorConfig {
   getSkillWorkspacePolicy?: () => import("../../skills/skill-workspace-policy.js").SkillWorkspacePolicy;
   /** Settings override for local model reliability tier (`auto` = catalog). */
   getModelReliabilityTierOverride?: () =>
-    import("../../models/model-runtime-profile.js").ModelReliabilityTierOverride | undefined;
+    import("../../models/model-adaptivity.js").ModelReliabilityTierOverride | undefined;
   /**
    * Live serving-class facts (URL + registry id). Hosted identity / non-loopback
    * URL win over leftover localhost on the gateway.

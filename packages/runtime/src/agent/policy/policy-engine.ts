@@ -6,7 +6,7 @@ import type {
   GuardVerdict,
   PermissionRequest
 } from "./types.js";
-import type { SteeringVerbosity } from "../../models/model-runtime-profile.js";
+import type { SteeringVerbosity } from "../../models/model-adaptivity.js";
 import { recordIntervention } from "./intervention-telemetry.js";
 import { resolveEffectiveGuardTier } from "./harness-strictness.js";
 import type { ServingClass } from "../../contracts/task-shape.js";

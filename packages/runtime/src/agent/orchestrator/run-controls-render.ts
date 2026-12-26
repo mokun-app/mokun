@@ -1,6 +1,6 @@
 /** Model-facing rendering of structured run-control states. */
 
-import type { SteeringVerbosity } from "../../models/model-runtime-profile.js";
+import type { SteeringVerbosity } from "../../models/model-adaptivity.js";
 import {
   formatSteeringGuidance,
   nextActionSentence,

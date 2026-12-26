@@ -8,7 +8,7 @@ import {
   type TaskHarnessContext
 } from "../../greenfield-task-detection.js";
 import type { DesignSelection } from "../../../design/design-selection-write-scope.js";
-import type { ModelReliabilityTier } from "../../../models/model-runtime-profile.js";
+import type { ModelReliabilityTier } from "../../../models/model-adaptivity.js";
 import { resolveSteeringForServingClass } from "../../policy/steering-render.js";
 import {
   buildFolderLocalizationBlock,

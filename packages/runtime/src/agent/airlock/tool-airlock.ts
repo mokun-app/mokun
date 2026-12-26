@@ -3,7 +3,7 @@ import { asScalarString } from "../../utils/unknown-record.js";
 import type {
   NormalizationAggressiveness,
   ResultRendering
-} from "../../models/model-runtime-profile.js";
+} from "../../models/model-adaptivity.js";
 import type { InterventionEvidence } from "../policy/types.js";
 import { applyDeclaredArgumentRules } from "./declared-argument-rules.js";
 import { adaptLegacyToolOutcome, notExecutedOutcome } from "./compatibility-shim.js";

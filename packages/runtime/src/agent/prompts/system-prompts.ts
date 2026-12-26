@@ -10,7 +10,7 @@ import { buildSurfaceContractSections, buildSurfaceRole } from "./mode-reminder.
 import { CHAT_SURFACE_SENTINEL } from "../prepare-tools.js";
 
 import type { McpServerCatalogEntry } from "../../tools/mcp-tool-policy.js";
-import type { SteeringVerbosity } from "../../models/model-runtime-profile.js";
+import type { SteeringVerbosity } from "../../models/model-adaptivity.js";
 import { truncateWithin } from "../../utils/text-utils.js";
 
 export interface PromptDeps {
