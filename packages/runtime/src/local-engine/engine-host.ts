@@ -20,32 +20,21 @@
  * `node engine-host.js <address> <engine home> <grace ms>`.
  */
 
-import { randomBytes, timingSafeEqual } from "node:crypto";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { countOpenEndpointSubmits } from "../models/kv-slot-endpoint-presence.js";
-import {
-  encodeHostMessage,
-  hostMessageReader,
-  listenAsOnlyHost,
-  type SharedHostAddress
-} from "../platform/shared-host.js";
+import { listenAsOnlyHost, type SharedHostAddress } from "../platform/shared-host.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { EngineHome } from "./engine-home.js";
+import { HostClients } from "./engine-host-clients.js";
+import { HostDownloads } from "./engine-host-downloads.js";
 import { HubAccount, hubSignInFile, withHubAccess } from "./hub-account.js";
 import type { HubFetch } from "./hub-library.js";
 import { availableMiB } from "./memory-measure.js";
-import { ModelDownloads, type DownloadState } from "./model-downloads.js";
 import { EngineProcess, endLeftoverEngine, idleTime } from "./engine-process.js";
-import type {
-  EngineFailure,
-  EngineLaunch,
-  EngineReply,
-  EngineRequest,
-  EngineState
-} from "./engine-types.js";
+import type { EngineFailure, EngineLaunch, EngineRequest, EngineState } from "./engine-types.js";
 
 export interface EngineHostOptions extends SharedHostAddress {
   home: EngineHome;
@@ -83,9 +72,7 @@ interface LoadedEngine {
 }
 
 class EngineHost {
-  /** Every open connection; `clients` are those that proved themselves. */
-  private readonly sockets = new Set<net.Socket>();
-  private readonly clients = new Set<net.Socket>();
+  private readonly clients: HostClients;
   private readonly waiting: Lease[] = [];
   private loaded: LoadedEngine | null = null;
   private state: EngineState = { phase: "off" };
@@ -93,13 +80,11 @@ class EngineHost {
   private changing = false;
   private unloadAsked = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private graceTimer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
   private starting: EngineProcess | null = null;
   /** One that was stopped while it loaded, because nobody waited for it any more. */
   private abandoned: EngineProcess | null = null;
-  /** By folder: a change of folder does not end what goes to the one before. */
-  private readonly downloads = new Map<string, ModelDownloads>();
+  private readonly downloads: HostDownloads;
   private resolveClosed!: () => void;
   readonly closed = new Promise<void>((resolve) => (this.resolveClosed = resolve));
 
@@ -107,51 +92,22 @@ class EngineHost {
     private readonly server: net.Server,
     private readonly options: EngineHostOptions
   ) {
-    server.on("connection", (socket) => this.accept(socket));
-    this.armGrace();
+    this.downloads = new HostDownloads(options.signedInFetch, (downloads) =>
+      this.clients.tell({ type: "downloads", downloads })
+    );
+    this.clients = new HostClients(server, {
+      home: options.home,
+      graceMs: options.graceMs,
+      log: (line) => this.log(line),
+      greeting: () => this.state,
+      receive: (socket, request) => this.receive(socket, request),
+      left: (socket) => this.drop((lease) => lease.socket === socket),
+      expired: () => void this.close()
+    });
   }
 
   private log(line: string): void {
     this.options.log?.(`[engine-host] ${line}`);
-  }
-
-  private accept(socket: net.Socket): void {
-    this.sockets.add(socket);
-    const nonce = randomBytes(32).toString("hex");
-    socket.on(
-      "data",
-      hostMessageReader(
-        (message) => {
-          const request = message as unknown as EngineRequest;
-          if (this.clients.has(socket)) this.receive(socket, request);
-          else if (request.type === "hello" && this.isProof(request.proof, nonce)) {
-            this.welcome(socket);
-          } else socket.destroy();
-        },
-        (line) => this.log(`unreadable message dropped (${line.length} chars)`)
-      )
-    );
-    socket.resume();
-    socket.on("error", (error) => noteSuppressedError("engine-host.socket", error, "best-effort"));
-    socket.on("close", () => {
-      this.sockets.delete(socket);
-      if (!this.clients.delete(socket)) return;
-      this.drop((lease) => lease.socket === socket);
-      if (this.clients.size === 0) this.armGrace();
-    });
-    this.reply(socket, { type: "challenge", nonce });
-  }
-
-  private isProof(proof: unknown, nonce: string): boolean {
-    const expected = Buffer.from(this.options.home.proof(nonce));
-    const given = Buffer.from(String(proof));
-    return given.length === expected.length && timingSafeEqual(given, expected);
-  }
-
-  private welcome(socket: net.Socket): void {
-    if (this.graceTimer) clearTimeout(this.graceTimer);
-    this.clients.add(socket);
-    this.reply(socket, { type: "state", state: this.state });
   }
 
   private receive(socket: net.Socket, message: EngineRequest): void {
@@ -170,41 +126,23 @@ class EngineHost {
       this.unloadAsked = true;
       this.advance();
     } else if (message.type === "downloads") {
-      this.downloadsOf(message.dir);
-      this.reply(socket, { type: "downloads", downloads: this.allDownloads() });
+      this.downloads.of(message.dir);
+      this.clients.reply(socket, { type: "downloads", downloads: this.downloads.states() });
     } else if (message.type === "download") {
       const { dir, download } = message;
-      (this.holderOf(download.id) ?? this.downloadsOf(dir)).start(download);
+      (this.downloads.holderOf(download.id) ?? this.downloads.of(dir)).start(download);
     } else if (message.type === "resume-download") {
-      this.holderOf(message.id)?.resume(message.id);
+      this.downloads.holderOf(message.id)?.resume(message.id);
     } else if (message.type === "pause-download") {
-      this.holderOf(message.id)?.pause(message.id);
+      this.downloads.holderOf(message.id)?.pause(message.id);
     } else if (message.type === "cancel-download") {
-      this.holderOf(message.id)
+      this.downloads
+        .holderOf(message.id)
         ?.cancel(message.id)
         .catch((error: unknown) => {
           noteSuppressedError("engine-host.cancel-download", error, "best-effort");
         });
     }
-  }
-
-  private downloadsOf(dir: string): ModelDownloads {
-    let downloads = this.downloads.get(dir);
-    if (!downloads) {
-      const { signedInFetch } = this.options;
-      const tell = () => this.tell({ type: "downloads", downloads: this.allDownloads() });
-      downloads = new ModelDownloads(dir, tell, { signedInFetch });
-      this.downloads.set(dir, downloads);
-    }
-    return downloads;
-  }
-
-  private holderOf(id: string): ModelDownloads | undefined {
-    return [...this.downloads.values()].find((downloads) => downloads.has(id));
-  }
-
-  private allDownloads(): DownloadState[] {
-    return [...this.downloads.values()].flatMap((downloads) => downloads.states());
   }
 
   /** Ends the matching leases and waits. */
@@ -267,7 +205,7 @@ class EngineHost {
       if (lease.chat !== loaded.keep) loaded.keep = undefined;
       loaded.idleMs = idleTime(lease.launch.idleMs, loaded.process.launch.idleMs);
       const { baseUrl, contextTokens } = loaded.process;
-      this.reply(lease.socket, {
+      this.clients.reply(lease.socket, {
         type: "ready",
         id: lease.id,
         baseUrl,
@@ -363,7 +301,7 @@ class EngineHost {
     const failed = this.waiting.filter((lease) => key === undefined || lease.launch.key === key);
     for (const lease of failed) {
       this.waiting.splice(this.waiting.indexOf(lease), 1);
-      this.reply(lease.socket, { type: "failed", id: lease.id, failure });
+      this.clients.reply(lease.socket, { type: "failed", id: lease.id, failure });
     }
     const model = failed[0]?.launch.model;
     this.setState({ phase: "failed", ...(model ? { model } : {}), failure });
@@ -372,33 +310,20 @@ class EngineHost {
   private setState(state: EngineState): void {
     if (JSON.stringify(state) === JSON.stringify(this.state)) return;
     this.state = state;
-    this.tell({ type: "state", state });
-  }
-
-  private tell(message: EngineReply): void {
-    for (const socket of this.clients) this.reply(socket, message);
-  }
-
-  private reply(socket: net.Socket, message: EngineReply): void {
-    if (!socket.destroyed) socket.write(encodeHostMessage(message));
-  }
-
-  private armGrace(): void {
-    if (this.graceTimer) clearTimeout(this.graceTimer);
-    this.graceTimer = setTimeout(() => void this.close(), this.options.graceMs);
+    this.clients.tell({ type: "state", state });
   }
 
   async close(): Promise<void> {
     if (this.stopped) return this.closed;
     this.stopped = true;
-    if (this.graceTimer) clearTimeout(this.graceTimer);
+    this.clients.stopGrace();
     if (this.timer) clearTimeout(this.timer);
     await Promise.all([
       this.starting?.stop(),
       this.loaded?.process.stop(this.loaded.keep),
-      ...[...this.downloads.values()].map((downloads) => downloads.close())
+      ...this.downloads.close()
     ]);
-    for (const socket of this.sockets) socket.destroy();
+    this.clients.destroyAll();
     await new Promise<void>((resolve) => this.server.close(() => resolve()));
     this.log("stopped");
     this.resolveClosed();

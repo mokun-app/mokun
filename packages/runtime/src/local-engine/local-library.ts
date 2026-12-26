@@ -28,7 +28,6 @@ import {
 } from "./hub-library.js";
 import { hubMakers, type HubMaker } from "./hub-makers.js";
 import { measureHubVersion } from "./hub-measure.js";
-import { makerOf } from "./hub-names.js";
 import { localEngine, type LocalEngine } from "./local-engine.js";
 import {
   readModelChoices,
@@ -41,27 +40,22 @@ import {
 import type {
   LocalEngineStatus,
   LocalLibraryView,
-  LocalModelRow,
   LocalModelSetup,
   LocalRepositoryView,
   LocalSearchRow
 } from "./local-library-types.js";
-import { downloadRow, fitOf, memoryOf, suggestionRows } from "./local-library-rows.js";
+import { downloadRow, modelRows, suggestionRows } from "./local-library-rows.js";
 import { machineMemory, type MachineMemory } from "./memory-measure.js";
 import { measuredView, repositoryView, sampleOf } from "./local-repository.js";
 import { totalOf } from "./memory-plan.js";
 import { modelRoots, otherAppsRoots, ownModelsDir } from "./model-roots.js";
-import { installedModels, type InstalledModel } from "./model-store.js";
+import { installedModels } from "./model-store.js";
 import { checkedFolder, modelFolders } from "./model-folders.js";
 import { modelTitle } from "./model-title.js";
 import { engineFileOf, modelSetup } from "./model-setup.js";
 import { readStartOptions, RefusedStartOption } from "./start-options.js";
 import { removeModel } from "./remove-model.js";
 import { searchRows } from "./search-rows.js";
-
-/** Models measured side by side; each starts two short programs.
- * @provenance design */
-const MEASURE_LANES = 3;
 
 export interface LocalLibraryDeps {
   settings: () => LocalEngineSettings | undefined;
@@ -85,17 +79,6 @@ export interface LocalLibraryDeps {
     measure: typeof measureHubVersion;
     makers?: typeof hubMakers;
   };
-}
-
-async function inLanes<T, R>(items: readonly T[], work: (item: T) => Promise<R>): Promise<R[]> {
-  const results: R[] = [];
-  const queue = [...items.entries()];
-  const lane = async () => {
-    for (let next = queue.shift(); next; next = queue.shift())
-      results[next[0]] = await work(next[1]);
-  };
-  await Promise.all(Array.from({ length: MEASURE_LANES }, lane));
-  return results;
 }
 
 export class LocalLibrary {
@@ -193,7 +176,7 @@ export class LocalLibrary {
     ]);
     const surroundings = await (this.deps.surroundings ?? thisMachine)(machine.devices);
     if (available) await this.followDownloads();
-    const rows = await inLanes(models, (model) => this.modelRow(model, settings));
+    const rows = await modelRows(this.engine, models, settings);
     const engine = engineFileOf(settings);
     const faster = fasterEngineHint(
       surroundings,
@@ -402,26 +385,5 @@ export class LocalLibrary {
     } catch (error) {
       noteSuppressedError("local-library.use", error, "best-effort");
     }
-  }
-
-  private async modelRow(
-    model: InstalledModel,
-    settings: LocalEngineSettings | undefined
-  ): Promise<LocalModelRow> {
-    const { plan, line, trainedTokens } = await this.engine.opening(model, settings);
-    return {
-      id: model.id,
-      name: modelTitle(model.repo),
-      maker: makerOf(model.repo, model.header.baseModels),
-      file: model.file,
-      ...(model.version.quant ? { quant: model.version.quant } : {}),
-      ...(model.version.bits ? { bits: model.version.bits } : {}),
-      sizeBytes: model.version.size + (model.projector?.size ?? 0),
-      images: model.projector !== undefined,
-      source: model.root.kind,
-      fit: fitOf(plan, trainedTokens),
-      contextTokens: plan.contextTokens,
-      memory: memoryOf(plan.need, line?.tableMiB ?? 0)
-    };
   }
 }
