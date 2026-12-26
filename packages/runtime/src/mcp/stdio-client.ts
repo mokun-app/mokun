@@ -244,7 +244,7 @@ export class StdioMcpClient {
       await transport?.close();
     } catch (error) {
       // Ignore errors during disconnect — the process may already be dead.
-      noteSuppressedError("mcp-client.disconnect#2", error, "probe");
+      noteSuppressedError("stdio-client.disconnect#2", error, "probe");
     }
   }
 

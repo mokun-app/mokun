@@ -24,7 +24,7 @@ function readSmallFile(file: string): string | null {
   try {
     return readFileSync(file, "utf8");
   } catch (error) {
-    noteSuppressedError("design-system-theme.read", error, "probe");
+    noteSuppressedError("design-system-theme-source.read", error, "probe");
     return null;
   }
 }
@@ -39,7 +39,7 @@ function shallowestFile(dir: string, name: string, maxDepth = 3): string | null 
       try {
         entries = readdirSync(current, { withFileTypes: true });
       } catch (error) {
-        noteSuppressedError("design-system-theme.scan", error, "probe");
+        noteSuppressedError("design-system-theme-source.scan", error, "probe");
         continue;
       }
       if (entries.some((entry) => entry.isFile() && entry.name === name)) {
@@ -63,7 +63,7 @@ function themeFromFile(file: string | null): DesignSystemTheme | null {
     try {
       return designThemeFromTokens(parseDesignTokens(JSON.parse(content) as unknown));
     } catch (error) {
-      noteSuppressedError("design-system-theme.json", error, "probe");
+      noteSuppressedError("design-system-theme-source.json", error, "probe");
       return null;
     }
   }

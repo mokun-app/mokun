@@ -64,7 +64,7 @@ export function coercePromptArgs(value: unknown): Record<string, string> | undef
     try {
       raw = JSON.parse(raw);
     } catch (error) {
-      noteSuppressedError("mcp-tool-bridge.coercePromptArgs", error, "probe");
+      noteSuppressedError("mcp-tool-bridge-helpers.coercePromptArgs", error, "probe");
       return undefined;
     }
   }
@@ -81,7 +81,7 @@ export function isSoftMcpFailure(output: string): boolean {
     const parsed = JSON.parse(output) as { success?: unknown; code?: unknown };
     return parsed?.success === false;
   } catch (error) {
-    noteSuppressedError("mcp-tool-bridge.isSoftMcpFailure", error, "probe");
+    noteSuppressedError("mcp-tool-bridge-helpers.isSoftMcpFailure", error, "probe");
     return false;
   }
 }

@@ -33,7 +33,7 @@ export async function retainToolImageCopy(
     });
     return stored.storedPath;
   } catch (error) {
-    noteSuppressedError("attachment-registry.retainToolImage", error, "best-effort");
+    noteSuppressedError("attachment-tool-images.retainToolImage", error, "best-effort");
     return sourcePath;
   }
 }

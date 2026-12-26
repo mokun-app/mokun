@@ -39,7 +39,7 @@ function readChatProjectManifest(workspaceRoot: string): ChatProjectManifestShap
     const parsed = JSON.parse(readFileSync(manifestPath, "utf8")) as unknown;
     return parsed && typeof parsed === "object" ? (parsed as ChatProjectManifestShape) : null;
   } catch (error) {
-    noteSuppressedError("project-knowledge-tool-handlers.readChatProjectManifest", error, "probe");
+    noteSuppressedError("chat-project-document-handlers.readChatProjectManifest", error, "probe");
     return null;
   }
 }

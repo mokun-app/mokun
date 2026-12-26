@@ -119,7 +119,7 @@ export function loadUserDocSources(workspaceRoot: string): DocSource[] {
     }
     return sources;
   } catch (error) {
-    noteSuppressedError("docsync.load-user-sources", error, "best-effort");
+    noteSuppressedError("source-registry.load-user-sources", error, "best-effort");
     return [];
   }
 }

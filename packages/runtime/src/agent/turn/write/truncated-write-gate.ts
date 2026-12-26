@@ -23,7 +23,7 @@ export function writeArgsParseNatively(argumentsJson: string): boolean {
   try {
     return isRecord(JSON.parse(argumentsJson));
   } catch (error) {
-    noteSuppressedError("write-completion-policy.writeArgsParseNatively", error, "probe");
+    noteSuppressedError("truncated-write-gate.writeArgsParseNatively", error, "probe");
     return false;
   }
 }
@@ -116,7 +116,7 @@ export function writePathExistsOnDisk(workspaceRoot: string, relative: string): 
     if (target !== root && !target.startsWith(`${root}${sep}`)) return false;
     return existsSync(target);
   } catch (error) {
-    noteSuppressedError("write-completion.writePathExistsOnDisk", error, "probe");
+    noteSuppressedError("truncated-write-gate.writePathExistsOnDisk", error, "probe");
     return false;
   }
 }

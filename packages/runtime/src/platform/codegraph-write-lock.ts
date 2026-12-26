@@ -55,7 +55,7 @@ function readCodegraphLock(lockPath: string): CodegraphLock | null {
       ...(typeof raw.token === "string" ? { token: raw.token } : {})
     };
   } catch (error) {
-    noteSuppressedError("codegraph-manager.readCodegraphLock", error, "probe");
+    noteSuppressedError("codegraph-write-lock.readCodegraphLock", error, "probe");
     return null;
   }
 }
@@ -87,23 +87,23 @@ function underCodegraphBreakFile(lockPath: string, fn: () => void): boolean {
           fs.unlinkSync(breakPath);
         }
       } catch (statError) {
-        noteSuppressedError("codegraph-manager.underCodegraphBreakFile", statError, "probe");
+        noteSuppressedError("codegraph-write-lock.underCodegraphBreakFile", statError, "probe");
       }
     } else {
-      noteSuppressedError("codegraph-manager.underCodegraphBreakFile", error, "probe");
+      noteSuppressedError("codegraph-write-lock.underCodegraphBreakFile", error, "probe");
     }
     return false;
   }
   try {
     fn();
   } catch (error) {
-    noteSuppressedError("codegraph-manager.underCodegraphBreakFile", error, "probe");
+    noteSuppressedError("codegraph-write-lock.underCodegraphBreakFile", error, "probe");
   } finally {
     fs.closeSync(fd);
     try {
       fs.unlinkSync(breakPath);
     } catch (unlinkError) {
-      noteSuppressedError("codegraph-manager.underCodegraphBreakFile", unlinkError, "probe");
+      noteSuppressedError("codegraph-write-lock.underCodegraphBreakFile", unlinkError, "probe");
     }
   }
   return true;
@@ -160,7 +160,7 @@ export async function withCodegraphWriteLock<T>(
   try {
     fs.mkdirSync(codegraphDir, { recursive: true });
   } catch (error) {
-    noteSuppressedError("codegraph-manager.withCodegraphWriteLock", error, "probe");
+    noteSuppressedError("codegraph-write-lock.withCodegraphWriteLock", error, "probe");
   }
 
   let acquired = false;
@@ -173,7 +173,7 @@ export async function withCodegraphWriteLock<T>(
       break;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
-        noteSuppressedError("codegraph-manager.withCodegraphWriteLock", error, "probe");
+        noteSuppressedError("codegraph-write-lock.withCodegraphWriteLock", error, "probe");
         break; // unusable lock dir — run unlocked
       }
     }

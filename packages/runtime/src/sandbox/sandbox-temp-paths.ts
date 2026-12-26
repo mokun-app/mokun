@@ -90,7 +90,7 @@ export function ensureSandboxSocketDir(workspaceRoot: string, tmpDir?: string): 
     }
     return isOwnFolder(dir) ? dir : null;
   } catch (error) {
-    noteSuppressedError("cache-paths.ensureSandboxSocketDir", error, "best-effort");
+    noteSuppressedError("sandbox-temp-paths.ensureSandboxSocketDir", error, "best-effort");
     return null;
   }
 }

@@ -50,7 +50,7 @@ export function isPlainLocalRequest(url: string): boolean {
       )
     );
   } catch (error) {
-    noteSuppressedError("egress-destination-policy.isPlainLocalRequest", error, "probe");
+    noteSuppressedError("egress-url-shape.isPlainLocalRequest", error, "probe");
     return false;
   }
 }
@@ -73,7 +73,7 @@ function safeDecode(value: string): string {
   try {
     return decodeURIComponent(value);
   } catch (error) {
-    noteSuppressedError("egress-destination-policy.safeDecode", error, "probe");
+    noteSuppressedError("egress-url-shape.safeDecode", error, "probe");
     return value;
   }
 }
@@ -95,7 +95,7 @@ export function urlCarriesData(url: string): boolean {
       (value) => looksOpaque(value) || SECRET_SHAPE_RE.test(value)
     );
   } catch (error) {
-    noteSuppressedError("egress-destination-policy.urlCarriesData", error, "probe");
+    noteSuppressedError("egress-url-shape.urlCarriesData", error, "probe");
     return true;
   }
 }
@@ -123,7 +123,7 @@ export function isPlainAddress(url: string): boolean {
       .split(/[^A-Za-z0-9]+/)
       .every((piece) => piece.length <= PLAIN_RUN_MAX_CHARS);
   } catch (error) {
-    noteSuppressedError("egress-destination-policy.isPlainAddress", error, "probe");
+    noteSuppressedError("egress-url-shape.isPlainAddress", error, "probe");
     return false;
   }
 }
@@ -150,7 +150,7 @@ export function looksConstructed(url: string): boolean {
     const parsed = new URL(url);
     return parsed.search.length > 1 || hasOpaquePathSegment(parsed.pathname);
   } catch (error) {
-    noteSuppressedError("egress-destination-policy.looksConstructed", error, "probe");
+    noteSuppressedError("egress-url-shape.looksConstructed", error, "probe");
     return true;
   }
 }

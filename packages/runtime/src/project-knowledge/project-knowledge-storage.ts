@@ -15,7 +15,7 @@ export function withTransaction<T>(db: DatabaseSync, fn: () => T): T {
     try {
       db.exec("ROLLBACK");
     } catch (rollbackError) {
-      noteSuppressedError("knowledge-storage.rollback", rollbackError, "probe");
+      noteSuppressedError("project-knowledge-storage.rollback", rollbackError, "probe");
     }
     throw error;
   }

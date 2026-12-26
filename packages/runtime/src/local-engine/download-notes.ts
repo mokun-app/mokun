@@ -81,6 +81,6 @@ export function writeNotes(dir: string, notes: FolderNotes): void {
   try {
     writeVersionedStoreSync(notesFileOf(dir), SCHEMA_VERSION, notes, { validate: isFolderNotes });
   } catch (error) {
-    noteSuppressedError("model-downloads.notes", error, "best-effort");
+    noteSuppressedError("download-notes.notes", error, "best-effort");
   }
 }

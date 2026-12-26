@@ -19,7 +19,7 @@ import { validateSandbox } from "../../workspace/guards.js";
 /** Remove what a staging dir still holds (unsupported leftovers) — the dir itself stays. */
 export async function emptyDir(dir: string): Promise<void> {
   for (const entry of await readdir(dir).catch((error: unknown) => {
-    noteSuppressedError("run-analysis.emptyDir", error, "probe");
+    noteSuppressedError("run-analysis-staging.emptyDir", error, "probe");
     return [] as string[];
   })) {
     await rm(path.join(dir, entry), { recursive: true, force: true });
@@ -49,7 +49,7 @@ function destinationConfinement(destAbs: string, workspace: string | undefined):
     validateSandbox(workspace, destAbs);
     return null;
   } catch (error) {
-    noteSuppressedError("run-analysis.stagingDestination", error, "probe");
+    noteSuppressedError("run-analysis-staging.stagingDestination", error, "probe");
     return "destination folder resolves outside the workspace";
   }
 }
@@ -60,7 +60,7 @@ async function dropStaged(
   reason: string
 ): Promise<PlotFinalizeResult["dropped"]> {
   const names = await readdir(stageDir).catch((error: unknown) => {
-    noteSuppressedError("run-analysis.dropStaged", error, "probe");
+    noteSuppressedError("run-analysis-staging.dropStaged", error, "probe");
     return [] as string[];
   });
   return names

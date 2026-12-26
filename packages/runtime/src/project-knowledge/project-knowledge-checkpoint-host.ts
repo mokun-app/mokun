@@ -110,7 +110,7 @@ export function spawnCheckpointWorker(
       void worker
         .terminate()
         .catch((error: unknown) =>
-          noteSuppressedError("knowledge-checkpoint.terminate", error, "best-effort")
+          noteSuppressedError("project-knowledge-checkpoint-host.terminate", error, "best-effort")
         ),
     readFamilies: () =>
       new Promise((resolve, reject) => {
@@ -195,7 +195,7 @@ export class KnowledgeCheckpointWorker {
         `PRAGMA wal_autocheckpoint = 0; PRAGMA synchronous = ${SYNCHRONOUS_NORMAL}; PRAGMA journal_size_limit = ${JOURNAL_SIZE_LIMIT_BYTES};`
       );
     } catch (error) {
-      noteSuppressedError("knowledge-checkpoint.tune", error, "best-effort");
+      noteSuppressedError("project-knowledge-checkpoint-host.tune", error, "best-effort");
       this.release(run);
       run.terminate();
     }
@@ -213,7 +213,7 @@ export class KnowledgeCheckpointWorker {
       );
     } catch (error) {
       // The connection is already closed: nothing left to restore.
-      noteSuppressedError("knowledge-checkpoint.restore", error, "probe");
+      noteSuppressedError("project-knowledge-checkpoint-host.restore", error, "probe");
     }
   }
 }

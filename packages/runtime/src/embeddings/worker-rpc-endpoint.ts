@@ -107,7 +107,7 @@ export class WorkerEndpoint {
     try {
       this.port.postMessage(message);
     } catch (error) {
-      if (!fallback) return noteSuppressedError("worker-rpc.send", error, "best-effort");
+      if (!fallback) return noteSuppressedError("worker-rpc-endpoint.send", error, "best-effort");
       this.send({ ...fallback, ...serializeRpcError(error) });
     }
   }

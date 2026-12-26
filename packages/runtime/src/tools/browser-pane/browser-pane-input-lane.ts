@@ -108,7 +108,7 @@ export class BrowserPaneInputLane {
           const at = await dispatchUserInput(page, event, pointer, this.gestures);
           if (event.kind === "click" || event.kind === "up") {
             const editable = await focusTakesText(page).catch((error: unknown) => {
-              noteSuppressedError("browser-pane.focusTakesText", error, "probe");
+              noteSuppressedError("browser-pane-input-lane.focusTakesText", error, "probe");
               return undefined;
             });
             if (editable !== undefined) outcome.editable = editable;

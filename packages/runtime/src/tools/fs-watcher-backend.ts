@@ -57,7 +57,7 @@ export function statKind(absPath: string): PathKind | null {
   try {
     return lstatSync(absPath).isDirectory() ? "directory" : "file";
   } catch (error) {
-    noteSuppressedError("fs-watcher.stat", error, "probe");
+    noteSuppressedError("fs-watcher-backend.stat", error, "probe");
     return null;
   }
 }

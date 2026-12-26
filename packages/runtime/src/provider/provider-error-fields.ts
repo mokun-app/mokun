@@ -43,7 +43,7 @@ function parseJsonObject(raw: string): Record<string, unknown> | undefined {
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return undefined;
         return parsed as Record<string, unknown>;
       } catch (error) {
-        noteSuppressedError("provider-errors.parseJsonObject", error, "probe");
+        noteSuppressedError("provider-error-fields.parseJsonObject", error, "probe");
         return undefined;
       }
     }

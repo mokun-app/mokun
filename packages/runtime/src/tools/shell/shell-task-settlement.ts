@@ -124,7 +124,7 @@ function fileSizeOf(file: string): number {
     return statSync(file).size;
   } catch (error) {
     // The runner has not created the log yet, or the task's dir is already gone.
-    noteSuppressedError("shell-task-launch.logSize", error, "probe");
+    noteSuppressedError("shell-task-settlement.logSize", error, "probe");
     return 0;
   }
 }

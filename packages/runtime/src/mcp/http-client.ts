@@ -239,7 +239,7 @@ export class HttpMcpClient {
       // A transport can only be started once, so reconnect on a fresh one — it
       // now finds the saved access token and connects without prompting again.
       await this.transport?.close().catch((error: unknown) => {
-        noteSuppressedError("mcp-client.connect", error, "best-effort");
+        noteSuppressedError("http-client.connect", error, "best-effort");
       });
       assertWanted();
       this.open();
@@ -366,7 +366,7 @@ export class HttpMcpClient {
       await transport?.close();
     } catch (error) {
       // Ignore errors during disconnect — the server may already be unavailable.
-      noteSuppressedError("mcp-client.disconnect#1", error, "probe");
+      noteSuppressedError("http-client.disconnect#1", error, "probe");
     } finally {
       if (!this.authorization) this.oauth?.closeCallbackServer();
     }

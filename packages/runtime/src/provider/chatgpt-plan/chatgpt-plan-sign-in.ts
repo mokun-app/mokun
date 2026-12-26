@@ -54,7 +54,7 @@ export async function runSignIn(
   });
   const waiting = server.waitForCallback(state, SIGN_IN_TIMEOUT_MS);
   waiting.catch((error: unknown) =>
-    noteSuppressedError("chatgpt-plan-session.wait", error, "probe")
+    noteSuppressedError("chatgpt-plan-sign-in.wait", error, "probe")
   );
   attempt.announceUrl(url);
   const callback = await waiting;

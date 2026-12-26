@@ -7,7 +7,7 @@ export function hostOf(serverUrl: string | undefined): string | null {
   try {
     return new URL(serverUrl).hostname;
   } catch (error) {
-    noteSuppressedError("mcp-oauth.server-host", error, "probe");
+    noteSuppressedError("authorization-url.server-host", error, "probe");
     return null;
   }
 }

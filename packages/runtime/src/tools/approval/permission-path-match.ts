@@ -120,7 +120,7 @@ export function pathGlobMatches(glob: string, target: string, onOverBudget: bool
   const depth = target.split("/").length;
   if (spanning > 1 && depth ** spanning > GLOB_WORK_BUDGET) {
     noteSuppressedError(
-      "permission-rules.glob-budget",
+      "permission-path-match.glob-budget",
       new Error(
         `rule glob with ${spanning} directory-spanning wildcards over a ${depth}-segment path is too costly to match; answering ${onOverBudget ? "as matched" : "as not matched"}`
       ),

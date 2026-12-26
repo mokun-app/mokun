@@ -58,7 +58,7 @@ export function committedCredentialFiles(root: string): string[] {
       .map((rel) => canonicalizeSandboxPath(path.join(root, rel)));
     copies = identicalUntrackedCopies(root, files);
   } catch (error) {
-    noteSuppressedError("credential-deny.committed", error, "probe");
+    noteSuppressedError("committed-credentials.committed", error, "probe");
   }
   committedCache.set(root, { at: now, files, copies });
   if (committedCache.size > COMMITTED_SCAN_CACHE_ROOTS) {

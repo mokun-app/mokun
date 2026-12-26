@@ -30,6 +30,8 @@ export function localLibraryFor(ctx: GuiRuntimeContext, updater: SettingsUpdater
   ctx.localLibrary = library;
   void library
     .start()
-    .catch((error: unknown) => noteSuppressedError("local-library.start", error, "best-effort"));
+    .catch((error: unknown) =>
+      noteSuppressedError("local-library-wiring.start", error, "best-effort")
+    );
   return library;
 }

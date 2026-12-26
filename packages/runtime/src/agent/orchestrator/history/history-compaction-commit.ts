@@ -87,7 +87,7 @@ export function commitCompactedHistory(
       `${input.compactedCount} messages bridged${input.reasonSuffix ?? ""}`
     );
   } catch (error) {
-    noteSuppressedError("history-compaction.context-removed", error, "best-effort");
+    noteSuppressedError("history-compaction-commit.context-removed", error, "best-effort");
   }
   try {
     host.onBridgeCommitted?.({
@@ -98,7 +98,7 @@ export function commitCompactedHistory(
       retained
     });
   } catch (error) {
-    noteSuppressedError("history-compaction.bridge-committed", error, "best-effort");
+    noteSuppressedError("history-compaction-commit.bridge-committed", error, "best-effort");
   }
 }
 

@@ -141,7 +141,7 @@ function stringifyFunctionArguments(value: unknown): string {
   try {
     return JSON.stringify(value);
   } catch (error) {
-    noteSuppressedError("openai-responses-adapter.stringifyFunctionArguments", error, "probe");
+    noteSuppressedError("openai-responses-response.stringifyFunctionArguments", error, "probe");
     return "";
   }
 }

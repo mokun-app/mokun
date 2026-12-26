@@ -57,7 +57,7 @@ export function ownPackage<Compiler>(
     const dir = path.dirname(createRequire(import.meta.url).resolve(`${name}/package.json`));
     return { compiler, dir, nodeModules: path.dirname(dir) };
   } catch (error) {
-    noteSuppressedError("design-code-components.package-dir", error, "probe");
+    noteSuppressedError("bundle-plugin.package-dir", error, "probe");
     return null;
   }
 }
@@ -69,7 +69,7 @@ export function withRealPaths(dirs: readonly string[]): string[] {
     try {
       return [lexical, realpathSync(lexical)];
     } catch (error) {
-      noteSuppressedError("design-code-components.realpath", error, "probe");
+      noteSuppressedError("bundle-plugin.realpath", error, "probe");
       return [lexical];
     }
   });

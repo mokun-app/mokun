@@ -121,7 +121,11 @@ function bundleNamespace(componentsDir: string): string | undefined {
     const declarations = readFileSync(path.join(componentsDir, "bundle.d.ts"), "utf8");
     return /^declare const (\w+): \1Api;$/m.exec(declarations)?.[1];
   } catch (error) {
-    noteSuppressedError("design.design-system-components.bundle-namespace", error, "probe");
+    noteSuppressedError(
+      "design-system-component-summary.design-system-components.bundle-namespace",
+      error,
+      "probe"
+    );
     return undefined;
   }
 }

@@ -53,13 +53,13 @@ export async function addAccepted(
       await context.addCookies(chunk);
       accepted.push(...chunk);
     } catch (chunkError) {
-      noteSuppressedError("browser-pane-cookies.add-chunk", chunkError, "probe");
+      noteSuppressedError("browser-pane-cookie-set.add-chunk", chunkError, "probe");
       for (const cookie of chunk) {
         try {
           await context.addCookies([cookie]);
           accepted.push(cookie);
         } catch (error) {
-          noteSuppressedError("browser-pane-cookies.add", error, "probe");
+          noteSuppressedError("browser-pane-cookie-set.add", error, "probe");
         }
       }
     }

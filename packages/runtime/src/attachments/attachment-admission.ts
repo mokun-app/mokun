@@ -32,7 +32,7 @@ export async function reserveSessionBytes(
     if (total > ATTACHMENT_LIMITS.maxSessionStoredBytes) {
       if (!durable.reused)
         await unlink(durable.storedPath).catch((error: unknown) => {
-          noteSuppressedError("attachment-registry.admitPathSerialized", error, "best-effort");
+          noteSuppressedError("attachment-admission.admitPathSerialized", error, "best-effort");
           return undefined;
         });
       throw new AttachmentAdmissionError(

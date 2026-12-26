@@ -258,7 +258,7 @@ export class ChromeConnector implements BrowserPaneConnection {
           void this.options.pairing
             ?.set(profile.id, paired)
             .catch((error: unknown) =>
-              noteSuppressedError("chrome-extension.pairing-save", error, "best-effort")
+              noteSuppressedError("extension-connect.pairing-save", error, "best-effort")
             );
         },
         onStopped: () => {

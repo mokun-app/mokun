@@ -119,7 +119,7 @@ export function readOfficeTemplate(filesDir: string): ProjectOfficeTemplate | un
     if (!stat?.isFile() || stat.size > MAX_CATALOG_BYTES) return undefined;
     return parseOfficeTemplate(JSON.parse(readFileSync(file, "utf8")));
   } catch (error) {
-    noteSuppressedError("design.project-office-template.read", error, "probe");
+    noteSuppressedError("project-office-template.project-office-template.read", error, "probe");
     return undefined;
   }
 }

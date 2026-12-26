@@ -63,7 +63,7 @@ export class OAuthCallbackServer {
     // Swallow the rejection if nobody is awaiting (e.g. server needed no auth):
     // an unhandled rejection would otherwise crash the runtime.
     this.codePromise.catch((error: unknown) => {
-      noteSuppressedError("oauth-provider.ensureCallbackServer", error, "probe");
+      noteSuppressedError("oauth-callback-server.ensureCallbackServer", error, "probe");
     });
 
     this.server = createServer((req, res) => {

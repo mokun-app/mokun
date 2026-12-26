@@ -78,7 +78,7 @@ export class BrowserPaneActiveView {
     if (previous) await previous.detach();
     else
       await previousCdp?.detach().catch((error: unknown) => {
-        noteSuppressedError("browser-pane-page-session.adoptNow-2", error, "probe");
+        noteSuppressedError("browser-pane-active-view.adoptNow-2", error, "probe");
       });
     if (!this.parts.isCrashed(page)) await this.attach(page);
     this.url = page.url();
@@ -104,7 +104,7 @@ export class BrowserPaneActiveView {
     if (screencast) screencast.abandon();
     else {
       void this.cdp?.detach().catch((error: unknown) => {
-        noteSuppressedError("browser-pane-page-session.crash", error, "probe");
+        noteSuppressedError("browser-pane-active-view.crash", error, "probe");
       });
     }
     this.cdp = undefined;

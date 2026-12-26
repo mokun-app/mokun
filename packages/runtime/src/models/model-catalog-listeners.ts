@@ -23,7 +23,7 @@ export class CatalogListeners {
       try {
         listener(baseUrl);
       } catch (error) {
-        noteSuppressedError("model-discovery.live-listener", error, "best-effort");
+        noteSuppressedError("model-catalog-listeners.live-listener", error, "best-effort");
       }
     }
   }
@@ -37,7 +37,7 @@ export class CatalogListeners {
       try {
         listener();
       } catch (error) {
-        noteSuppressedError("model-discovery.listener", error, "best-effort");
+        noteSuppressedError("model-catalog-listeners.listener", error, "best-effort");
       }
     }
   }

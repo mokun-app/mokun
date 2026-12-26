@@ -38,7 +38,7 @@ async function isSolutionConfig(
     const config = JSON.parse(shown.stdout) as { files?: unknown[]; references?: unknown[] };
     return (config.references?.length ?? 0) > 0 && (config.files?.length ?? 0) === 0;
   } catch (error) {
-    noteSuppressedError("checks.typescript.isSolutionConfig", error, "probe");
+    noteSuppressedError("typescript.typescript.isSolutionConfig", error, "probe");
     return false;
   }
 }

@@ -34,7 +34,7 @@ export async function exists(filePath: string): Promise<boolean> {
     await lstat(filePath);
     return true;
   } catch (error) {
-    noteSuppressedError("backup-restore.exists", error, "probe");
+    noteSuppressedError("backup-restore-journal.exists", error, "probe");
     return false;
   }
 }
@@ -56,7 +56,7 @@ async function readJournal(undoDir: string): Promise<RestoreJournal | null> {
   try {
     raw = JSON.parse(await readFile(path.join(undoDir, JOURNAL_NAME), "utf8"));
   } catch (error) {
-    noteSuppressedError("backup-restore.readJournal", error, "probe");
+    noteSuppressedError("backup-restore-journal.readJournal", error, "probe");
     return null;
   }
   return journalFromJson(raw);

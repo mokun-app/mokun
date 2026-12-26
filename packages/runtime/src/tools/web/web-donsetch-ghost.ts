@@ -140,7 +140,7 @@ export function chromeVersionLine(chromePath: string): string | undefined {
     const version = plistString(plist, "CFBundleShortVersionString");
     return name && version ? `${name} ${version} ` : undefined;
   } catch (error) {
-    noteSuppressedError("web-donsetch.chromeVersionLine", error, "probe");
+    noteSuppressedError("web-donsetch-ghost.chromeVersionLine", error, "probe");
     return undefined;
   }
 }
@@ -179,7 +179,7 @@ export function ensureGhostChromeLauncher(
     chmodSync(launcher, 0o755);
     return launcher;
   } catch (error) {
-    noteSuppressedError("web-donsetch.ensureGhostChromeLauncher", error, "best-effort");
+    noteSuppressedError("web-donsetch-ghost.ensureGhostChromeLauncher", error, "best-effort");
 
     return null;
   }
@@ -201,7 +201,7 @@ export function alignDonsetchGhostProfileWithPinnedChrome(cache: string, chromeP
     } catch (error) {
       // first pin
       noteSuppressedError(
-        "web-donsetch.alignDonsetchGhostProfileWithPinnedChrome#1",
+        "web-donsetch-ghost.alignDonsetchGhostProfileWithPinnedChrome#1",
         error,
         "probe"
       );
@@ -216,7 +216,7 @@ export function alignDonsetchGhostProfileWithPinnedChrome(cache: string, chromeP
     writeFileSync(stampPath, chromePath);
   } catch (error) {
     // fail open — fetch still falls through if ghost launch fails
-    noteSuppressedError("web-donsetch.alignDonsetchGhostProfileWithPinnedChrome#2", error);
+    noteSuppressedError("web-donsetch-ghost.alignDonsetchGhostProfileWithPinnedChrome#2", error);
   }
 }
 

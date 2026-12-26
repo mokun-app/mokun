@@ -230,7 +230,7 @@ function currentBranchLabel(root: string | undefined): string {
     const head = readFileSync(path.join(root, ".git", "HEAD"), "utf8").trim();
     return head.startsWith("ref: refs/heads/") ? head.slice("ref: refs/heads/".length) : "HEAD";
   } catch (error) {
-    noteSuppressedError("owed-asks.current-branch", error, "probe");
+    noteSuppressedError("permission-owed-asks.current-branch", error, "probe");
     return "HEAD";
   }
 }

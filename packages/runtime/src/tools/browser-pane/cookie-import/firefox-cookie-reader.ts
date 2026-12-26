@@ -44,7 +44,7 @@ export function parseFirefoxOriginAttributes(raw: string): {
     try {
       attributes.set(pair.slice(0, eq), decodeURIComponent(pair.slice(eq + 1)));
     } catch (error) {
-      noteSuppressedError("firefox-cookie.origin-attributes", error, "probe");
+      noteSuppressedError("firefox-cookie-reader.origin-attributes", error, "probe");
       return { usable: false, topLevelSite: null };
     }
   }

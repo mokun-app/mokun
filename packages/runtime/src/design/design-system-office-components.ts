@@ -135,7 +135,7 @@ function convertAll(
       });
       return { slide, html, notes };
     } catch (error) {
-      noteSuppressedError("design-system-office.convert-slide", error, "best-effort");
+      noteSuppressedError("design-system-office-components.convert-slide", error, "best-effort");
       warnings.push(
         designWarning("slide_not_converted", {
           slide: slide.position,

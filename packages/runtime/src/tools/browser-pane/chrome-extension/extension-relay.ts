@@ -104,7 +104,7 @@ export class ExtensionRelay {
       this.settleReady = { resolve, reject };
     });
     this.ready.catch((error: unknown) =>
-      noteSuppressedError("chrome-extension.relay-ready", error, "best-effort")
+      noteSuppressedError("extension-relay.relay-ready", error, "best-effort")
     );
     this.http = createServer((_request, response) => {
       response.statusCode = 404;
@@ -241,7 +241,7 @@ export class ExtensionRelay {
       this.stop();
     });
     ws.on("error", (error) =>
-      noteSuppressedError("chrome-extension.cdp-socket", error, "best-effort")
+      noteSuppressedError("extension-relay.cdp-socket", error, "best-effort")
     );
   }
 
@@ -256,7 +256,7 @@ export class ExtensionRelay {
     try {
       message = asRecord(JSON.parse(text));
     } catch (error) {
-      noteSuppressedError("chrome-extension.cdp-json", error, "probe");
+      noteSuppressedError("extension-relay.cdp-json", error, "probe");
     }
     if (!message || typeof message.id !== "number" || typeof message.method !== "string") return;
     const id = message.id;

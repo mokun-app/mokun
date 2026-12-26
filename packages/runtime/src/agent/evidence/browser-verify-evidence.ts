@@ -83,7 +83,7 @@ export function parseBrowserVerifyEvidenceWaiver(raw: string): BrowserVerifyEvid
     }
   } catch (error) {
     // unreadable
-    noteSuppressedError("verify-evidence.parseBrowserVerifyEvidenceWaiver", error, "probe");
+    noteSuppressedError("browser-verify-evidence.parseBrowserVerifyEvidenceWaiver", error, "probe");
   }
   return null;
 }

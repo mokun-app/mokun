@@ -19,7 +19,7 @@ export class KnowledgeChangeSignal {
     try {
       this.probe = new DatabaseSync(dbPath, { readOnly: true });
     } catch (error) {
-      noteSuppressedError("knowledge-change-signal.open", error, "best-effort");
+      noteSuppressedError("project-knowledge-change-signal.open", error, "best-effort");
     }
   }
 
@@ -30,7 +30,7 @@ export class KnowledgeChangeSignal {
         { data_version: number } | undefined;
       if (row) return String(row.data_version);
     } catch (error) {
-      noteSuppressedError("knowledge-change-signal.read", error, "probe");
+      noteSuppressedError("project-knowledge-change-signal.read", error, "probe");
     }
     // No probe: every call is a change, so a cache in front of it never serves stale data.
     return `unwatched-${++this.undetectable}`;

@@ -134,7 +134,7 @@ export class ReasoningCapabilityCache {
       try {
         listener();
       } catch (error) {
-        noteSuppressedError("ReasoningCapabilityCache.onChange", error, "best-effort");
+        noteSuppressedError("reasoning-capability-cache.onChange", error, "best-effort");
       }
     }
   }

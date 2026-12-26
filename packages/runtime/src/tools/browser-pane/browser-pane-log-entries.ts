@@ -58,7 +58,7 @@ export function remoteObjectText(remote: unknown): string {
       try {
         return JSON.stringify(value);
       } catch (error) {
-        noteSuppressedError("browser-pane-diagnostics.remoteObjectText", error, "probe");
+        noteSuppressedError("browser-pane-log-entries.remoteObjectText", error, "probe");
         return "[unserializable]";
       }
     }

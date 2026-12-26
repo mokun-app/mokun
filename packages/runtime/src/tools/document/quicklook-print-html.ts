@@ -63,7 +63,7 @@ export async function inlineAttachments(
     let ext = name.split(".").pop()!.toLowerCase();
     if (ext === "html") continue;
     let bytes: Buffer | null = await readFile(path.join(dir, name)).catch((error: unknown) => {
-      noteSuppressedError("office-render.inlineAttachments", error, "probe");
+      noteSuppressedError("quicklook-print-html.inlineAttachments", error, "probe");
       return null;
     });
     if (!bytes) continue;
@@ -143,7 +143,7 @@ export async function spreadsheetHtml(
   for (const sheet of sheets) {
     const raw = sheet.file
       ? await readFile(path.join(dir, sheet.file), "utf8").catch((error: unknown) => {
-          noteSuppressedError("office-render.spreadsheetHtml", error, "probe");
+          noteSuppressedError("quicklook-print-html.spreadsheetHtml", error, "probe");
           return "";
         })
       : preview;

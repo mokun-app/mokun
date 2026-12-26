@@ -23,12 +23,12 @@ export function openInBrowser(url: string): void {
     try {
       const child = spawn(attempt.command, attempt.args, { detached: true, stdio: "ignore" });
       child.on("error", (error) =>
-        noteSuppressedError("oauth-provider.open#spawn", error, "probe")
+        noteSuppressedError("open-in-browser.open#spawn", error, "probe")
       );
       child.unref();
       return;
     } catch (error) {
-      noteSuppressedError("oauth-provider.open#try", error, "probe");
+      noteSuppressedError("open-in-browser.open#try", error, "probe");
     }
   }
 }

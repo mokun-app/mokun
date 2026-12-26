@@ -110,7 +110,7 @@ export async function parseMsg(
     );
   } catch (error) {
     if (!(error instanceof ParseIsolationError)) throw error;
-    noteSuppressedError("email.parse-msg", error, "best-effort");
+    noteSuppressedError("email-msg.parse-msg", error, "best-effort");
     return {
       from: "",
       to: "",

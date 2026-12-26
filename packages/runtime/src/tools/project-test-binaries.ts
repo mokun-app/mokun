@@ -11,7 +11,7 @@ export async function isExecutable(binPath: string): Promise<boolean> {
     await access(binPath, constants.X_OK);
     return true;
   } catch (error) {
-    noteSuppressedError("project-test-resolve.isExecutable", error, "probe");
+    noteSuppressedError("project-test-binaries.isExecutable", error, "probe");
     return false;
   }
 }

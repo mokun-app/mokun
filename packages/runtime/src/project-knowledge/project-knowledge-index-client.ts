@@ -267,7 +267,7 @@ export class KnowledgeIndexClient implements KnowledgeIndex {
       try {
         (sink[method] as (...replayed: unknown[]) => void)(...args);
       } catch (error) {
-        noteSuppressedError("knowledge-client.progress", error, "best-effort");
+        noteSuppressedError("project-knowledge-index-client.progress", error, "best-effort");
       }
       if (method === "finish") this.passes.delete(passId);
     }

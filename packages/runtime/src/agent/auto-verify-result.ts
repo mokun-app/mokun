@@ -144,7 +144,7 @@ function parseFindings(raw: string): AutoVerifyFinding[] {
     addBrowserFindings(findings, parsed);
     return uniqueFindings(findings);
   } catch (error) {
-    noteSuppressedError("harness-auto-verify.parseFindings", error, "probe");
+    noteSuppressedError("auto-verify-result.parseFindings", error, "probe");
     return [];
   }
 }

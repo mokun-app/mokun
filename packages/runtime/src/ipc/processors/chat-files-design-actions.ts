@@ -39,7 +39,7 @@ export function designPageFile(
   try {
     return resolveReviewPage(deps, sessionId, requested);
   } catch (error) {
-    noteSuppressedError("chat-files.design-page", error, "probe");
+    noteSuppressedError("chat-files-design-actions.design-page", error, "probe");
     return designFailure("page_not_found");
   }
 }

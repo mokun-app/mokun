@@ -40,7 +40,7 @@ export async function refTip(workspaceRoot: string, ref: string): Promise<string
     });
     return stdout.trim();
   } catch (error) {
-    noteSuppressedError("git-tools.refTip", error, "probe");
+    noteSuppressedError("git-failure.refTip", error, "probe");
     return "";
   }
 }

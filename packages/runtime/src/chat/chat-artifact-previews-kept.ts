@@ -60,7 +60,7 @@ export function keptPreviewPages(sessionRoot: string): PreviewPageFile[] {
         found.push({ abs, ref: from, unit: from, stat: fs.statSync(abs) });
       }
     } catch (error) {
-      noteSuppressedError("chat-artifact-previews.kept", error, "probe");
+      noteSuppressedError("chat-artifact-previews-kept.kept", error, "probe");
     }
   }
   return found;
@@ -101,7 +101,7 @@ export function libraryPreviewPages(
   try {
     tops = fs.readdirSync(libraryRoot, { withFileTypes: true });
   } catch (error) {
-    noteSuppressedError("chat-artifact-previews.library", error, "probe");
+    noteSuppressedError("chat-artifact-previews-kept.library", error, "probe");
     return byOwner;
   }
   for (const top of tops) {

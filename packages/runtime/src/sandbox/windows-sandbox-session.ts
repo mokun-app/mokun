@@ -81,7 +81,7 @@ export async function dropSession(srt: WindowsSandboxModules["srt"]): Promise<vo
   try {
     await srt.SandboxManager.reset();
   } catch (error) {
-    noteSuppressedError("windows-sandbox.dropSession", error, "best-effort");
+    noteSuppressedError("windows-sandbox-session.dropSession", error, "best-effort");
   }
 }
 
@@ -139,7 +139,7 @@ async function profileReadIsCurrent(
   try {
     return (await srt.getWindowsProfileReadStatusAsync({ srtWin })).state === "current";
   } catch (error) {
-    noteSuppressedError("windows-sandbox.profileReadIsCurrent", error, "probe");
+    noteSuppressedError("windows-sandbox-session.profileReadIsCurrent", error, "probe");
     return false;
   }
 }

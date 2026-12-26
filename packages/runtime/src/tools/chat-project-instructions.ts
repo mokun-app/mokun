@@ -46,7 +46,7 @@ export function readChatManifestInstructions(
       mtime: safeMtime(filePath)
     };
   } catch (error) {
-    noteSuppressedError("project-instructions.readChatManifestInstructions", error, "probe");
+    noteSuppressedError("chat-project-instructions.readChatManifestInstructions", error, "probe");
     return undefined;
   }
 }

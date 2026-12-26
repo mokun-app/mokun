@@ -59,7 +59,7 @@ function confinedFs(folders: readonly string[]): {
     try {
       return inside(realpathSync(file), folders);
     } catch (error) {
-      noteSuppressedError("design-code-components.vue-fs", error, "probe");
+      noteSuppressedError("vue-bundle.vue-fs", error, "probe");
       return false;
     }
   };

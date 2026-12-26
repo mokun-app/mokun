@@ -23,7 +23,7 @@ async function readTextFile(workspaceRoot: string, rel: string): Promise<string 
     if (!s.isFile()) return null;
     return await readFile(abs, "utf8");
   } catch (error) {
-    noteSuppressedError("ecosystem-consistency.readTextFile", error, "probe");
+    noteSuppressedError("index.readTextFile", error, "probe");
     return null;
   }
 }

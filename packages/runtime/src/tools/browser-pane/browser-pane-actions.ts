@@ -86,19 +86,19 @@ async function bypassCacheForPage(page: Page): Promise<() => Promise<void>> {
     await session.send("Network.enable");
     await session.send("Network.setCacheDisabled", { cacheDisabled: true });
   } catch (error) {
-    noteSuppressedError("browser-pane.reload-bypass-cache", error, "probe");
+    noteSuppressedError("browser-pane-actions.reload-bypass-cache", error, "probe");
   }
   return async () => {
     if (!session) return;
     try {
       await session.send("Network.setCacheDisabled", { cacheDisabled: false });
     } catch (error) {
-      noteSuppressedError("browser-pane.reload-restore-cache", error, "probe");
+      noteSuppressedError("browser-pane-actions.reload-restore-cache", error, "probe");
     }
     await session
       .detach()
       .catch((error: unknown) =>
-        noteSuppressedError("browser-pane.reload-detach", error, "best-effort")
+        noteSuppressedError("browser-pane-actions.reload-detach", error, "best-effort")
       );
   };
 }

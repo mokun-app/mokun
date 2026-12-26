@@ -226,7 +226,7 @@ export async function tokensOfModule(file: string, source: string): Promise<WebT
     }
     return out;
   } catch (error) {
-    noteSuppressedError("design-native-components.web-tokens", error, "best-effort");
+    noteSuppressedError("web-tokens.web-tokens", error, "best-effort");
     return [];
   } finally {
     tree?.delete();
@@ -250,7 +250,7 @@ export async function readModuleTokens(
       parsed += 1;
       out.push(...(await tokensOfModule(file, source)));
     } catch (error) {
-      noteSuppressedError("design-native-components.web-tokens.read", error, "probe");
+      noteSuppressedError("web-tokens.web-tokens.read", error, "probe");
     }
   }
   return out;

@@ -167,7 +167,7 @@ export async function findParityTests(
           found.set(nativeFile, [...(found.get(nativeFile) ?? []), test]);
       }
     } catch (error) {
-      noteSuppressedError("design-native-components.parity-tests", error, "probe");
+      noteSuppressedError("token-plan.parity-tests", error, "probe");
     }
   }
   return found;

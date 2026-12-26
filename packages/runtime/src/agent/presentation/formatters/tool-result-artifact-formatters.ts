@@ -31,7 +31,7 @@ export function formatInlineWidgetResult(
     }
     return failurePhrase(parsed.error, "result.widget.failed");
   } catch (error) {
-    noteSuppressedError("tool-results.formatToolResult#2", error, "probe");
+    noteSuppressedError("tool-result-artifact-formatters.formatToolResult#2", error, "probe");
   }
   return null;
 }
@@ -64,7 +64,7 @@ export function formatArtifactResult(toolName: string, rawOutput: string): Displ
       return chromePhrase("success", phrase("result.artifact.ready", { path }));
     }
   } catch (error) {
-    noteSuppressedError("tool-results.formatToolResult#3", error, "probe");
+    noteSuppressedError("tool-result-artifact-formatters.formatToolResult#3", error, "probe");
   }
   return null;
 }

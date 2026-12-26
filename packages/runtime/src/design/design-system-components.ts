@@ -266,7 +266,7 @@ export function readComponentIndex(filesDir: string): ComponentEntry[] {
     if (!stat?.isFile() || stat.size > MAX_CATALOG_BYTES) return [];
     return parseComponentIndex(JSON.parse(readFileSync(file, "utf8")));
   } catch (error) {
-    noteSuppressedError("design.design-system-components.read", error, "probe");
+    noteSuppressedError("design-system-components.design-system-components.read", error, "probe");
     return [];
   }
 }

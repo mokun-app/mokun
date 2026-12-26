@@ -109,7 +109,7 @@ export class LocalEmbeddingProvider implements EmbeddingProvider {
           const out = await this.worker
             .embed(batch, kind, dtype, device, lane)
             .catch((err: unknown) => {
-              noteSuppressedError("embeddings.worker-embed", err, "best-effort");
+              noteSuppressedError("local-embedding-provider.worker-embed", err, "best-effort");
               return null;
             });
           if (out?.length === batch.length) return { rows: out, consumed: batch.length };

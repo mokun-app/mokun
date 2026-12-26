@@ -31,7 +31,7 @@ export function stopConversationRun(host: RunStopHost, options: { silent?: boole
   try {
     deps.cancelSideEffects?.();
   } catch (error) {
-    noteSuppressedError("agent-controller.cancel", error);
+    noteSuppressedError("agent-controller-stop.cancel", error);
   }
   const state = store.getState();
   if (state.pendingPermission) {

@@ -90,7 +90,7 @@ function reportLines(stdout: string): ReportLine[] {
       const value: unknown = JSON.parse(text);
       return value && typeof value === "object" ? [value] : [];
     } catch (error) {
-      noteSuppressedError("checks.audit.reportLines", error, "probe");
+      noteSuppressedError("audit.audit.reportLines", error, "probe");
       return [];
     }
   };

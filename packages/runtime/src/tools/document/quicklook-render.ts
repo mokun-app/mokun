@@ -84,7 +84,7 @@ async function quickLookDeckHtml(
   outer: AbortSignal | undefined
 ): Promise<string | null> {
   const deck = await openSlideSplitDeck(filePath).catch((error: unknown) => {
-    noteSuppressedError("office-render.quickLookDeckHtml", error, "probe");
+    noteSuppressedError("quicklook-render.quickLookDeckHtml", error, "probe");
     return null;
   });
   if (!deck || deck.slideCount < 2) return null;
@@ -180,7 +180,7 @@ export async function renderWithQuickLook(
     return null;
   } finally {
     await rm(out, { recursive: true, force: true }).catch((error: unknown) => {
-      noteSuppressedError("office-render.renderWithQuickLook", error, "best-effort");
+      noteSuppressedError("quicklook-render.renderWithQuickLook", error, "best-effort");
       return undefined;
     });
   }

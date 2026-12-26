@@ -41,7 +41,7 @@ export function readEntryLineages(entryDir: string): EntryLineage[] {
     folders = fs.readdirSync(path.join(entryDir, "pages"), { withFileTypes: true });
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-      noteSuppressedError("artifact-lineage.pages", error, "probe");
+      noteSuppressedError("artifact-lineage-entries.pages", error, "probe");
     }
   }
   for (const folder of folders) {

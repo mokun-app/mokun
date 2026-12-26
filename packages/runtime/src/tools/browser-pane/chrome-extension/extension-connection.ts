@@ -56,7 +56,7 @@ export class ExtensionConnection {
       handlers.onClose(reason.toString() || `closed (${code})`);
     });
     socket.on("error", (error) => {
-      noteSuppressedError("chrome-extension.socket", error, "best-effort");
+      noteSuppressedError("extension-connection.socket", error, "best-effort");
       this.dispose();
     });
   }
@@ -85,7 +85,7 @@ export class ExtensionConnection {
     try {
       message = JSON.parse(text);
     } catch (error) {
-      noteSuppressedError("chrome-extension.malformed-json", error, "probe");
+      noteSuppressedError("extension-connection.malformed-json", error, "probe");
       this.socket.close();
       return;
     }
@@ -96,7 +96,7 @@ export class ExtensionConnection {
     try {
       this.handle(message);
     } catch (error) {
-      noteSuppressedError("chrome-extension.handler", error, "best-effort");
+      noteSuppressedError("extension-connection.handler", error, "best-effort");
       this.socket.close();
     }
   }

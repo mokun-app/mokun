@@ -50,7 +50,7 @@ function parseEslintJson(stdout: string): EslintFileResult[] | null {
     const parsed: unknown = JSON.parse(stdout);
     return Array.isArray(parsed) ? (parsed as EslintFileResult[]) : null;
   } catch (error) {
-    noteSuppressedError("eslint-check.parseEslintJson", error, "probe");
+    noteSuppressedError("eslint.parseEslintJson", error, "probe");
     return null;
   }
 }

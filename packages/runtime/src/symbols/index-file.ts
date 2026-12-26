@@ -63,7 +63,7 @@ export async function indexFile(
       tree?.delete();
     }
   } catch (error) {
-    noteSuppressedError("symbol-index.indexFile", error, "probe");
+    noteSuppressedError("index-file.indexFile", error, "probe");
     return null;
   }
 }

@@ -63,7 +63,7 @@ function isExistingFile(file: string): boolean {
   try {
     return statSync(file).isFile();
   } catch (error) {
-    noteSuppressedError("denial-signatures.isExistingFile", error, "probe");
+    noteSuppressedError("denial-targets.isExistingFile", error, "probe");
     return false;
   }
 }
@@ -83,7 +83,7 @@ export function deniedRepositoryFolder(output: string, cwd: string): string | un
       try {
         if (statSync(target).isDirectory() && holdsGitRepository(target)) return token;
       } catch (error) {
-        noteSuppressedError("denial-signatures.deniedRepositoryFolder", error, "probe");
+        noteSuppressedError("denial-targets.deniedRepositoryFolder", error, "probe");
       }
     }
   }

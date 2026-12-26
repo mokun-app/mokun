@@ -39,7 +39,7 @@ function parseResult(result: string): Record<string, unknown> | null {
       ? (parsed as Record<string, unknown>)
       : null;
   } catch (error) {
-    noteSuppressedError("tool-write-plane.parseResult", error, "probe");
+    noteSuppressedError("tool-write-aftermath.parseResult", error, "probe");
     return null;
   }
 }
@@ -91,7 +91,7 @@ export async function versionEditedArtifacts(
     try {
       await versionArtifactPreImage(workspaceRoot, subject.abs, before, toolName);
     } catch (error) {
-      noteSuppressedError("tool-write-plane.version-artifact", error, "best-effort");
+      noteSuppressedError("tool-write-aftermath.version-artifact", error, "best-effort");
     }
   }
 }
@@ -112,7 +112,7 @@ export async function prepareWrittenPageAssets(
   try {
     await prepareDesignPageAssets({ workspaceRoot, written, beforeCopy });
   } catch (error) {
-    noteSuppressedError("tool-write-plane.design-page-assets", error, "best-effort");
+    noteSuppressedError("tool-write-aftermath.design-page-assets", error, "best-effort");
   }
 }
 

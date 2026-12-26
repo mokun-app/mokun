@@ -155,10 +155,10 @@ export class CodeActivityFeed {
     for (const dir of this.options.watchDirs ?? []) {
       try {
         const watcher = watch(dir, () => this.scheduleRefresh());
-        watcher.on("error", (error) => noteSuppressedError("code-activity.watch", error));
+        watcher.on("error", (error) => noteSuppressedError("code-session-activity.watch", error));
         this.watchers.push(watcher);
       } catch (error) {
-        noteSuppressedError("code-activity.watch", error, "probe"); // The timer still re-reads.
+        noteSuppressedError("code-session-activity.watch", error, "probe"); // The timer still re-reads.
       }
     }
   }

@@ -85,7 +85,7 @@ const UNTRACKED_PATCH_MAX_BYTES = 2 * 1024 * 1024;
 export async function untrackedPatch(workspaceRoot: string, relPath: string): Promise<string> {
   const absolutePath = path.join(workspaceRoot, relPath);
   const info = await lstat(absolutePath).catch((error: unknown) => {
-    noteSuppressedError("workspace-git-inspector.untrackedPatch", error, "probe");
+    noteSuppressedError("workspace-git-patch.untrackedPatch", error, "probe");
     return null;
   });
   if (!info) return "";

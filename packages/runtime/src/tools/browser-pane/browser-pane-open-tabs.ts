@@ -109,7 +109,7 @@ export class BrowserPaneOpenTabs {
     this.wanted = page;
     const run = this.adoptChain.then(() => this.adoptNow(page));
     this.adoptChain = run.catch((error: unknown) => {
-      noteSuppressedError("browser-pane-page-session.adopt", error, "probe");
+      noteSuppressedError("browser-pane-open-tabs.adopt", error, "probe");
     });
     return run;
   }
@@ -146,7 +146,7 @@ export class BrowserPaneOpenTabs {
     this.parts.view.carryEmulation(dead, fresh);
     await this.adopt(fresh);
     await dead.close().catch((error: unknown) => {
-      noteSuppressedError("browser-pane-page-session.replaceCrashed", error, "probe");
+      noteSuppressedError("browser-pane-open-tabs.replaceCrashed", error, "probe");
     });
     return url;
   }

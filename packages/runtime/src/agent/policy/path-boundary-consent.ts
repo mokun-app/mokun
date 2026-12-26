@@ -57,7 +57,7 @@ function followedRelative(
     const real = canonicalizeFsPath(realpathFollowingLinks(target));
     return relativeInside(root, real)?.split(nodePath.sep).join("/");
   } catch (error) {
-    noteSuppressedError("path-boundary-policy.followedRelative", error, "probe");
+    noteSuppressedError("path-boundary-consent.followedRelative", error, "probe");
     return undefined;
   }
 }

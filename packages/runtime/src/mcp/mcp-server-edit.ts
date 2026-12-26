@@ -21,7 +21,7 @@ function editedServerObject(serverJson: string): Record<string, unknown> | undef
   try {
     document = JSON.parse(serverJson);
   } catch (error) {
-    noteSuppressedError("mcp-server-manager.editedServerObject", error, "probe");
+    noteSuppressedError("mcp-server-edit.editedServerObject", error, "probe");
     return undefined;
   }
   if (!isRecord(document)) return undefined;

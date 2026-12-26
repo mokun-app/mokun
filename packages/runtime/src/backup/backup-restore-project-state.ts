@@ -64,7 +64,7 @@ export async function restoreProjectState(
       try {
         openHarnessOwnedDirSync(project.root, path.posix.dirname(rel));
       } catch (error) {
-        noteSuppressedError("backup-restore.projectStateDir", error, "best-effort");
+        noteSuppressedError("backup-restore-project-state.projectStateDir", error, "best-effort");
         continue;
       }
       await applier.place(name, dest, project.root);

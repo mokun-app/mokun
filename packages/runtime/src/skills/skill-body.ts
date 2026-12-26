@@ -16,7 +16,7 @@ export function statMtimeMs(filePath: string): number {
   try {
     return fs.statSync(filePath).mtimeMs;
   } catch (error) {
-    noteSuppressedError("service.statMtimeMs", error, "probe");
+    noteSuppressedError("skill-body.statMtimeMs", error, "probe");
     return 0;
   }
 }
@@ -49,7 +49,7 @@ export function invocationArgumentBinding(
       argumentHint: meta.argumentHint
     });
   } catch (error) {
-    noteSuppressedError("service.invocationArgumentBinding", error, "probe");
+    noteSuppressedError("skill-body.invocationArgumentBinding", error, "probe");
     return undefined; // unreadable SKILL.md: the body injection reports it
   }
 }
@@ -103,7 +103,7 @@ export function renderDelimitedSkillBody(
     );
     return injected.length > 0 && block ? wrapSkillBody(meta.id, block) : "";
   } catch (error) {
-    noteSuppressedError("service.renderBody", error, "best-effort");
+    noteSuppressedError("skill-body.renderBody", error, "best-effort");
     return "";
   }
 }

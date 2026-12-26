@@ -152,7 +152,7 @@ export class BrowserModel {
     await Promise.all(
       tabIds.map((tabId) =>
         this.attachTab(tabId).catch((error: unknown) =>
-          noteSuppressedError("chrome-extension.auto-attach", error, "best-effort")
+          noteSuppressedError("extension-browser-model.auto-attach", error, "best-effort")
         )
       )
     );
@@ -225,7 +225,7 @@ export class BrowserModel {
         this.knownTabIds.add(tab.id);
         if (this.autoAttach) {
           void this.attachTab(tab.id).catch((error: unknown) =>
-            noteSuppressedError("chrome-extension.attach-created", error, "best-effort")
+            noteSuppressedError("extension-browser-model.attach-created", error, "best-effort")
           );
         }
         break;

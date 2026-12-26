@@ -30,7 +30,7 @@ export function handleProjectContextFilesAction(
     if (!result.success) return refuse(result.error);
     if (result.changed) {
       void Promise.resolve(deps.refreshWorkspaceSummary?.(root)).catch((error: unknown) => {
-        noteSuppressedError("project-context-files.refresh", error, "best-effort");
+        noteSuppressedError("project-context-files-processor.refresh", error, "best-effort");
       });
       const abs = resolveLibraryDocument(root, ref);
       if (abs) deps.notifyWorkspaceFilesChanged?.([abs]);

@@ -79,7 +79,7 @@ export function readFileBase(abs: string, within?: string): string | null {
     }
     return fs.readFileSync(abs, "utf8");
   } catch (error) {
-    noteSuppressedError("design-page-draft.readFileBase", error, "probe");
+    noteSuppressedError("design-draft-target.readFileBase", error, "probe");
     return null;
   }
 }
@@ -92,7 +92,7 @@ export function realWithMissingTail(target: string): string {
     try {
       return path.join(fs.realpathSync(probe), ...missing.reverse());
     } catch (error) {
-      noteSuppressedError("design-page-draft.realWithMissingTail", error, "probe");
+      noteSuppressedError("design-draft-target.realWithMissingTail", error, "probe");
       const parent = path.dirname(probe);
       if (parent === probe) return path.resolve(target);
       missing.push(path.basename(probe));

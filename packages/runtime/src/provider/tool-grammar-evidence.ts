@@ -137,7 +137,7 @@ function persistOrderGrammar(): void {
     );
   } catch (error) {
     // An optimization: the next process relearns it.
-    noteSuppressedError("wire-support-evidence.persistOrderGrammar", error, "best-effort");
+    noteSuppressedError("tool-grammar-evidence.persistOrderGrammar", error, "best-effort");
   }
 }
 

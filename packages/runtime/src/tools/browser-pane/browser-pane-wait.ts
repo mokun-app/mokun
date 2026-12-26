@@ -139,7 +139,7 @@ async function pageStallSuffix(page: Page): Promise<string> {
   try {
     parts.push(`url=${capBrowserPaneUrl(page.url())}`);
   } catch (error) {
-    noteSuppressedError("browser-pane.stall-suffix-url", error, "probe");
+    noteSuppressedError("browser-pane-wait.stall-suffix-url", error, "probe");
   }
   const title = await racePageRead(
     page.title().catch((error: unknown) => {

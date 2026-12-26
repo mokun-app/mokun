@@ -77,7 +77,7 @@ export function loadTailwind(): TailwindSupport | null {
     const dir = path.dirname(require.resolve("tailwindcss/package.json"));
     support = { compile: api.compile as TailwindSupport["compile"], dir };
   } catch (error) {
-    noteSuppressedError("design-code-components.tailwind", error, "probe");
+    noteSuppressedError("tailwind.tailwind", error, "probe");
     support = null;
   }
   return support;
@@ -163,7 +163,7 @@ async function stylesheetAt(place: string): Promise<string | null> {
     try {
       return (await stat(file)).isFile();
     } catch (error) {
-      noteSuppressedError("design-code-components.tailwind.stat", error, "probe");
+      noteSuppressedError("tailwind.tailwind.stat", error, "probe");
       return false;
     }
   };
@@ -176,7 +176,7 @@ async function stylesheetAt(place: string): Promise<string | null> {
     const style = manifest?.style;
     return typeof style === "string" ? path.join(place, style) : null;
   } catch (error) {
-    noteSuppressedError("design-code-components.tailwind.manifest", error, "probe");
+    noteSuppressedError("tailwind.tailwind.manifest", error, "probe");
     return null;
   }
 }
@@ -208,7 +208,7 @@ export function stylesheetLoader(options: StylesheetLoaderOptions): StylesheetLo
     try {
       return realpathSync(dir);
     } catch (error) {
-      noteSuppressedError("design-code-components.tailwind.realpath", error, "probe");
+      noteSuppressedError("tailwind.tailwind.realpath", error, "probe");
       return path.resolve(dir);
     }
   };
@@ -241,7 +241,7 @@ export function stylesheetLoader(options: StylesheetLoaderOptions): StylesheetLo
       }
       throw new Error(`${id} was not found`);
     } catch (error) {
-      noteSuppressedError("design-code-components.tailwind.sheet", error, "best-effort");
+      noteSuppressedError("tailwind.tailwind.sheet", error, "best-effort");
       return { path: id, base, content: "" };
     }
   };
@@ -310,7 +310,7 @@ export async function compileTailwind(input: TailwindInput): Promise<TailwindRes
     });
     return result(compiler.build(candidatesOf(input.js)));
   } catch (error) {
-    noteSuppressedError("design-code-components.tailwind.compile", error, "best-effort");
+    noteSuppressedError("tailwind.tailwind.compile", error, "best-effort");
     return result("", truncate(unknownErrorMessage(error).split("\n")[0]!, 200, ""));
   }
 }

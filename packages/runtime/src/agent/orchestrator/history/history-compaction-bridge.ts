@@ -162,7 +162,7 @@ export async function requestBridgeSummary(
     // Append-turn rejected or transport failed. Never retry as an isolated
     // `bridge-side` family: it evicts the single-slot cache.
     // Do not update lastModelBridgeTurnClock so a later turn can retry.
-    noteSuppressedError("history-compaction.append-turn-bridge", error, "best-effort");
+    noteSuppressedError("history-compaction-bridge.append-turn-bridge", error, "best-effort");
     return {
       summary: structuredBridge,
       bridgeSource: "deterministic",

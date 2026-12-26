@@ -63,7 +63,7 @@ async function sealStorage(
   try {
     await jar.saveStorageState(await context.storageState(), epoch);
   } catch (error) {
-    noteSuppressedError("browser-pane.storage-snapshot", error, "best-effort");
+    noteSuppressedError("browser-pane-engine.storage-snapshot", error, "best-effort");
   }
 }
 

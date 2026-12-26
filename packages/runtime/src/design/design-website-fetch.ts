@@ -37,7 +37,7 @@ export function parseWebsiteUrl(input: string): URL | null {
   try {
     url = new URL(input.trim());
   } catch (error) {
-    noteSuppressedError("design-website.parse-url", error, "probe");
+    noteSuppressedError("design-website-fetch.parse-url", error, "probe");
     return null;
   }
   if ((url.protocol !== "https:" && url.protocol !== "http:") || !url.hostname) return null;

@@ -244,11 +244,11 @@ export async function captureSlideLayers(
       tables: plan.tables
     };
   } catch (error) {
-    noteSuppressedError("artifact-export.layers", error, "best-effort");
+    noteSuppressedError("artifact-export-pptx-layers.layers", error, "best-effort");
     return null;
   } finally {
     await page.evaluate(`${DECK_LAYER_API}.clear()`).catch((error: unknown) => {
-      noteSuppressedError("artifact-export.layers-clear", error, "best-effort");
+      noteSuppressedError("artifact-export-pptx-layers.layers-clear", error, "best-effort");
     });
   }
 }

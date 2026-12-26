@@ -251,7 +251,7 @@ export async function parseModule(file: string, source: string): Promise<ParsedM
     const stem = path.basename(file, path.extname(file));
     return walk(tree.rootNode, stem);
   } catch (error) {
-    noteSuppressedError("design-code-components.parse", error, "best-effort");
+    noteSuppressedError("parse.parse", error, "best-effort");
     return null;
   } finally {
     tree?.delete();

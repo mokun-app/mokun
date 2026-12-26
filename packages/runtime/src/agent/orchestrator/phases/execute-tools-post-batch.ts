@@ -327,14 +327,14 @@ export async function settleAbortedBatch(
       recorded = await recordToolResults(host, tctx, ranCalls, ranRows, guardSteerNotes);
     }
   } catch (error) {
-    noteSuppressedError("execute-tools.settleAbortedBatch.record", error, "best-effort");
+    noteSuppressedError("execute-tools-post-batch.settleAbortedBatch.record", error, "best-effort");
   }
   // Answering the unrun calls keeps the assistant message paired; it never
   // depends on the ran rows having been recorded.
   try {
     recordUnrunCalls(host, unrunCalls, "the run was cancelled");
   } catch (error) {
-    noteSuppressedError("execute-tools.settleAbortedBatch.unrun", error, "best-effort");
+    noteSuppressedError("execute-tools-post-batch.settleAbortedBatch.unrun", error, "best-effort");
   }
   try {
     if (recorded) {
@@ -357,7 +357,7 @@ export async function settleAbortedBatch(
       }
     }
   } catch (error) {
-    noteSuppressedError("execute-tools.settleAbortedBatch", error, "best-effort");
+    noteSuppressedError("execute-tools-post-batch.settleAbortedBatch", error, "best-effort");
   }
   return completeAbortedTurn(host, tctx);
 }

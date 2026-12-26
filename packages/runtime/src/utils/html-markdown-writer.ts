@@ -25,7 +25,7 @@ export function resolveAgainst(
   try {
     return new URL(url, baseUrl).toString();
   } catch (error) {
-    noteSuppressedError("html-to-markdown.resolveAgainst", error, "probe");
+    noteSuppressedError("html-markdown-writer.resolveAgainst", error, "probe");
     return url;
   }
 }

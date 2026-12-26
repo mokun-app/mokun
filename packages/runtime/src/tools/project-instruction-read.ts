@@ -17,7 +17,7 @@ export function safeMtime(filePath: string): number {
   try {
     return statSync(filePath).mtimeMs;
   } catch (error) {
-    noteSuppressedError("project-instructions.safeMtime", error, "probe");
+    noteSuppressedError("project-instruction-read.safeMtime", error, "probe");
     return 0;
   }
 }
@@ -68,7 +68,7 @@ export function readBoundedDetailed(
     const readPath = root === undefined ? filePath : path.relative(root, filePath);
     return { text: boundInstructionBody(raw, maxChars, readPath, lineOffset), refused: false };
   } catch (error) {
-    noteSuppressedError("project-instructions.readBounded", error, "probe");
+    noteSuppressedError("project-instruction-read.readBounded", error, "probe");
     return { text: "", refused: false };
   }
 }

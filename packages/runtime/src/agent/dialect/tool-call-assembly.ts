@@ -67,7 +67,7 @@ function isCompleteJsonObject(raw: string): boolean {
     const parsed: unknown = JSON.parse(raw);
     return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed);
   } catch (error) {
-    noteSuppressedError("stream-accumulator.isCompleteJsonObject", error, "probe");
+    noteSuppressedError("tool-call-assembly.isCompleteJsonObject", error, "probe");
     return false;
   }
 }

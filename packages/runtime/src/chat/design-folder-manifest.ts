@@ -48,7 +48,7 @@ function readFolderManifest(folderPath: string): DesignFolderRecord | null {
       readOnlyPaths: Array.isArray(parsed.readOnlyPaths) ? parsed.readOnlyPaths : []
     };
   } catch (error) {
-    noteSuppressedError("chat-project-index.readFolderManifest", error, "probe");
+    noteSuppressedError("design-folder-manifest.readFolderManifest", error, "probe");
     return null;
   }
 }

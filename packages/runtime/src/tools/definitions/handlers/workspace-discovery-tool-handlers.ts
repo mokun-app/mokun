@@ -47,7 +47,7 @@ async function describeListedFile(
     const [entry] = await describePaths(path.dirname(abs), [path.basename(abs)]);
     return entry ?? null;
   } catch (error) {
-    noteSuppressedError("workspace-ls.describeListedFile", error, "probe");
+    noteSuppressedError("workspace-discovery-tool-handlers.describeListedFile", error, "probe");
     return null;
   }
 }

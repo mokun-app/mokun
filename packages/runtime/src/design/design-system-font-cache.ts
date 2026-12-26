@@ -23,7 +23,7 @@ function readCache(dir: string): CachedFamily | null {
       files: index.files.map((name) => ({ name, bytes: readFileSync(path.join(dir, name)) }))
     };
   } catch (error) {
-    noteSuppressedError("design-fonts.cache-read", error, "probe");
+    noteSuppressedError("design-system-font-cache.cache-read", error, "probe");
     return null;
   }
 }
@@ -39,7 +39,7 @@ export function writeCache(dir: string, family: CachedFamily): void {
       { durable: false }
     );
   } catch (error) {
-    noteSuppressedError("design-fonts.cache-write", error, "best-effort");
+    noteSuppressedError("design-system-font-cache.cache-write", error, "best-effort");
   }
 }
 

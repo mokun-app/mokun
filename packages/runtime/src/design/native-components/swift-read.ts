@@ -213,7 +213,7 @@ export async function readSwiftModule(file: string, source: string): Promise<Swi
     readPreviews(tree.rootNode, mod);
     return mod;
   } catch (error) {
-    noteSuppressedError("design-native-components.swift-read", error, "best-effort");
+    noteSuppressedError("swift-read.swift-read", error, "best-effort");
     return null;
   } finally {
     tree?.delete();

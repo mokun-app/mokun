@@ -46,7 +46,7 @@ export function copySessionMemories(
       });
       copied += 1;
     } catch (error) {
-      noteSuppressedError("session-project-move.copy-memory", error, "best-effort");
+      noteSuppressedError("session-project-move-memories.copy-memory", error, "best-effort");
     }
   }
   return { copied };

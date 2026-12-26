@@ -76,7 +76,7 @@ function tryReadActiveSkillFile(filePath: string, deps: WorkspaceReadToolDeps): 
       projectDir: deps.workingFolder ?? deps.workspaceRoot
     });
   } catch (error) {
-    noteSuppressedError("workspace-read-tool-handlers.tryReadActiveSkillFile", error, "probe");
+    noteSuppressedError("workspace-read-content.tryReadActiveSkillFile", error, "probe");
     return null;
   }
 }
@@ -124,7 +124,7 @@ async function readNotebookCells(
     );
     return view;
   } catch (error) {
-    noteSuppressedError("workspace-read-tool-handlers.readNotebookCells", error, "probe");
+    noteSuppressedError("workspace-read-content.readNotebookCells", error, "probe");
     // Unreadable or out of sandbox: the plain reader reports it properly.
     return null;
   }
@@ -244,7 +244,7 @@ export async function readWorkspacePathContent(
     extraReadRoots(deps),
     deps.sessionId ?? ""
   ).catch((error: unknown) => {
-    noteSuppressedError("workspace-read-tool-handlers.readWorkspacePathContent", error, "probe");
+    noteSuppressedError("workspace-read-content.readWorkspacePathContent", error, "probe");
   });
   return result.content;
 }

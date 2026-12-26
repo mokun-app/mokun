@@ -30,7 +30,7 @@ export function parseToolResultEnvelope(raw: string): ToolResultEnvelope | null 
       result: parsed.result
     };
   } catch (error) {
-    noteSuppressedError("tool-result-envelope.parseToolResultEnvelope", error, "probe");
+    noteSuppressedError("tool-result-envelope-parse.parseToolResultEnvelope", error, "probe");
     return null;
   }
 }

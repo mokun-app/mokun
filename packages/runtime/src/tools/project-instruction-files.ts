@@ -43,7 +43,7 @@ function isInstructionFile(filePath: string): boolean {
   try {
     return statSync(filePath).isFile();
   } catch (error) {
-    noteSuppressedError("project-instructions.isInstructionFile", error, "probe");
+    noteSuppressedError("project-instruction-files.isInstructionFile", error, "probe");
     return false;
   }
 }
@@ -65,7 +65,7 @@ function listRuleDirFiles(root: string, relDir: string, extensions: readonly str
   try {
     entries = readdirSync(dir, { withFileTypes: true });
   } catch (error) {
-    noteSuppressedError("project-instructions.listRuleDirFiles", error, "probe");
+    noteSuppressedError("project-instruction-files.listRuleDirFiles", error, "probe");
     return [];
   }
   const want = new Set(extensions.map((ext) => ext.toLowerCase()));
@@ -95,7 +95,7 @@ export function findNestedAgentFiles(root: string): string[] {
     try {
       entries = readdirSync(dir, { withFileTypes: true });
     } catch (error) {
-      noteSuppressedError("project-instructions.walk", error, "probe");
+      noteSuppressedError("project-instruction-files.walk", error, "probe");
       return;
     }
     for (const entry of entries) {

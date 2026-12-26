@@ -59,7 +59,7 @@ function readIndex(fontsDir: string): IndexEntry[] {
     if (!Array.isArray(raw)) throw new Error("index.json is not an array");
     return raw.flatMap((entry) => indexEntry(entry) ?? []);
   } catch (error) {
-    noteSuppressedError("design-fonts.bundled-index", error, "best-effort");
+    noteSuppressedError("design-system-bundled-fonts.bundled-index", error, "best-effort");
     return [];
   }
 }
@@ -99,7 +99,7 @@ export function bundledFontFamily(
       }))
     };
   } catch (error) {
-    noteSuppressedError("design-fonts.bundled-read", error, "best-effort");
+    noteSuppressedError("design-system-bundled-fonts.bundled-read", error, "best-effort");
     return null;
   }
 }

@@ -96,7 +96,7 @@ export function killStaleProcesses(workspaceHash: string): void {
   try {
     entries = readdirSync(dir);
   } catch (error) {
-    noteSuppressedError("lockfile.killStaleProcesses", error, "probe");
+    noteSuppressedError("lockfile-reaper.killStaleProcesses", error, "probe");
     return; // No run dir yet — nothing to reap.
   }
 
@@ -120,7 +120,7 @@ function readLeaseForReap(lockfilePath: string): Partial<LockfileData> | null {
     try {
       return JSON.parse(readFileSync(lockfilePath, "utf-8")) as Partial<LockfileData>;
     } catch (error) {
-      noteSuppressedError("lockfile.readLeaseForReap", error, "probe");
+      noteSuppressedError("lockfile-reaper.readLeaseForReap", error, "probe");
       if (attempt === 0)
         Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, CORRUPT_LEASE_RECHECK_MS);
     }
@@ -207,12 +207,12 @@ function killTarget(pgid: number, pid: number, signal: NodeJS.Signals): void {
     process.kill(-pgid, signal);
   } catch (error) {
     // group may not exist
-    noteSuppressedError("lockfile.killTarget#1", error, "probe");
+    noteSuppressedError("lockfile-reaper.killTarget#1", error, "probe");
   }
   try {
     process.kill(pid, signal);
   } catch (error) {
     // already gone
-    noteSuppressedError("lockfile.killTarget#2", error, "probe");
+    noteSuppressedError("lockfile-reaper.killTarget#2", error, "probe");
   }
 }

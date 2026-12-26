@@ -97,7 +97,7 @@ function parseBaselineChecks(raw: string): Array<{ check: string; output: string
         : []
     );
   } catch (error) {
-    noteSuppressedError("project-verifier.parseBaselineChecks", error, "probe");
+    noteSuppressedError("project-verify-baseline.parseBaselineChecks", error, "probe");
     return null;
   }
 }

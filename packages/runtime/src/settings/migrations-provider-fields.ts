@@ -75,7 +75,7 @@ function readStoredSettings(file: string): Record<string, unknown> | null {
       ? (parsed as Record<string, unknown>)
       : null;
   } catch (error) {
-    noteSuppressedError("migrations.readStoredProviderSettings", error, "probe");
+    noteSuppressedError("migrations-provider-fields.readStoredProviderSettings", error, "probe");
     return null;
   }
 }

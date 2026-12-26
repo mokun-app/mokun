@@ -78,7 +78,7 @@ export function loadVueCompiler(): VueCompiler | null {
   try {
     compiler = createRequire(import.meta.url)("vue/compiler-sfc") as VueCompiler;
   } catch (error) {
-    noteSuppressedError("design-code-components.vue", error, "probe");
+    noteSuppressedError("vue.vue", error, "probe");
     compiler = null;
   }
   return compiler;
@@ -121,7 +121,7 @@ function scriptOf(sfc: VueCompiler, block: VueBlock | null): VueScript | null {
     const body = sfc.babelParse(block.content, { sourceType: "module", plugins }).program.body;
     return { body: body.flatMap((node) => asNode(node) ?? []), source: block.content };
   } catch (error) {
-    noteSuppressedError("design-code-components.vue-script", error, "probe");
+    noteSuppressedError("vue.vue-script", error, "probe");
     return null;
   }
 }
@@ -159,7 +159,7 @@ export function parseVueModule(file: string, source: string): ParsedModule | nul
       imports: [...importsOf(setup), ...importsOf(plain)]
     };
   } catch (error) {
-    noteSuppressedError("design-code-components.vue-parse", error, "probe");
+    noteSuppressedError("vue.vue-parse", error, "probe");
     return null;
   }
 }

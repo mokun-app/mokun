@@ -88,7 +88,7 @@ export class Applier {
     try {
       snapshotSqliteFile(dest, `${kept}.partial`);
     } catch (error) {
-      noteSuppressedError("backup-restore.replaceDatabase", error, "best-effort");
+      noteSuppressedError("backup-restore-applier.replaceDatabase", error, "best-effort");
       await rm(`${kept}.partial`, { force: true });
       return false;
     }

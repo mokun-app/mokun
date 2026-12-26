@@ -134,7 +134,7 @@ async function attempt(
       scheduledFor: row.target
     });
   } catch (error) {
-    noteSuppressedError("agent-scheduler.start", error, "best-effort");
+    noteSuppressedError("agent-schedule-due.start", error, "best-effort");
     ledger.batch(() => {
       ledger.settleDue([row]);
       skip(deps, agent, row.target, "start_failed", Date.now());

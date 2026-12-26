@@ -97,7 +97,7 @@ export function readIconIndex(filesDir: string): IconEntry[] {
   try {
     return parseIconIndex(JSON.parse(readFileSync(file, "utf8")));
   } catch (error) {
-    noteSuppressedError("design.design-system-icons.read", error, "probe");
+    noteSuppressedError("design-system-icons.design-system-icons.read", error, "probe");
     return [];
   }
 }
@@ -113,7 +113,7 @@ export function readIconSheets(filesDir: string): string[] {
       .sort((a, b) => a.n - b.n)
       .map((sheet) => sheet.name);
   } catch (error) {
-    noteSuppressedError("design.design-system-icons.sheets", error, "probe");
+    noteSuppressedError("design-system-icons.design-system-icons.sheets", error, "probe");
     return [];
   }
 }

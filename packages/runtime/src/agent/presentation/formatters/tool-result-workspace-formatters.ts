@@ -80,7 +80,7 @@ export function formatWorkspaceReplaceResult(
     }
     return chromePhrase("failure", parsed.error || phrase("result.workspace.edit_failed"));
   } catch (error) {
-    noteSuppressedError("tool-results.formatToolResult#1", error, "probe");
+    noteSuppressedError("tool-result-workspace-formatters.formatToolResult#1", error, "probe");
   }
   return null;
 }
@@ -117,7 +117,7 @@ export function formatWorkspaceWriteResult(
     }
     return formatWriteToolFailure(parsed);
   } catch (error) {
-    noteSuppressedError("tool-results.formatToolResult#4", error, "probe");
+    noteSuppressedError("tool-result-workspace-formatters.formatToolResult#4", error, "probe");
   }
   return null;
 }

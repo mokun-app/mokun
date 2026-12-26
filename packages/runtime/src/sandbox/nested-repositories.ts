@@ -58,14 +58,14 @@ function readFolder(dir: string): FolderListing | undefined {
       count: listed.length
     };
   } catch (error) {
-    noteSuppressedError("git-protected-paths.nested", error, "probe");
+    noteSuppressedError("nested-repositories.nested", error, "probe");
     return undefined;
   }
 }
 
 function noteNestedCap(root: string, what: string): void {
   noteSuppressedError(
-    "git-protected-paths.nested-cap",
+    "nested-repositories.nested-cap",
     new Error(`${what} below ${root}`),
     "best-effort"
   );

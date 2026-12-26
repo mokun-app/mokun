@@ -42,7 +42,7 @@ function readLegacy(file: string): Dict {
   try {
     return asDict(JSON.parse(readFileSync(file, "utf8")));
   } catch (error) {
-    noteSuppressedError("agent-run-ledger.import-read", error, "probe");
+    noteSuppressedError("agent-run-ledger-import.import-read", error, "probe");
     return {};
   }
 }

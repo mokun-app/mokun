@@ -30,7 +30,7 @@ function loadTypeScript(): TsModuleLike | null {
   try {
     tsModule = require_("typescript") as TsModuleLike;
   } catch (error) {
-    noteSuppressedError("post-edit-diagnostics.loadTypeScript", error, "probe");
+    noteSuppressedError("typescript-syntax-check.loadTypeScript", error, "probe");
     tsModule = null;
   }
   return tsModule;

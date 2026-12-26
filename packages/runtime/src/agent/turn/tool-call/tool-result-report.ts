@@ -311,7 +311,7 @@ export function isToolError(output: string, toolName?: string): boolean {
       if (isBrowserVerificationInfrastructureFailure(trimmed)) return false;
     } catch (error) {
       // Fall through to envelope classifier.
-      noteSuppressedError("tool-executor.isToolError", error, "probe");
+      noteSuppressedError("tool-result-report.isToolError", error, "probe");
     }
   }
   return isToolResultFailure(output, toolName);

@@ -258,7 +258,7 @@ function buildDesignSystem(source: DesignSystemSource): ProjectDesignSystem | nu
       ...(drift ? { drift } : {})
     };
   } catch (error) {
-    noteSuppressedError("design.load-project-design-system", error, "best-effort");
+    noteSuppressedError("project-design-system.load-project-design-system", error, "best-effort");
     return null;
   }
 }
@@ -315,7 +315,7 @@ function codeDesignSystemSource(workspaceRoot: string): DesignSystemSource | nul
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name);
   } catch (error) {
-    noteSuppressedError("design.code-design-system.handoffs", error, "probe");
+    noteSuppressedError("project-design-system.code-design-system.handoffs", error, "probe");
     return null;
   }
   const found = folders.flatMap((name) => {

@@ -107,7 +107,7 @@ export function ownToolchain(): Toolchain | null {
     );
     return { esbuild, nodePaths: [...new Set(nodePaths)] };
   } catch (error) {
-    noteSuppressedError("design-code-components.toolchain", error, "probe");
+    noteSuppressedError("bundle.toolchain", error, "probe");
     return null;
   }
 }
@@ -362,7 +362,7 @@ async function buildEntries(
   try {
     return { ...(await bundleOnce(tool, root, entries, namespace, aliases)), failed: new Map() };
   } catch (error) {
-    noteSuppressedError("design-code-components.bundle", error, "best-effort");
+    noteSuppressedError("bundle.bundle", error, "best-effort");
   }
   const failed = new Map<string, string>();
   const kept: BundleEntry[] = [];
@@ -378,7 +378,7 @@ async function buildEntries(
   try {
     return { ...(await bundleOnce(tool, root, kept, namespace, aliases)), failed };
   } catch (error) {
-    noteSuppressedError("design-code-components.bundle", error, "best-effort");
+    noteSuppressedError("bundle.bundle", error, "best-effort");
     return null;
   }
 }

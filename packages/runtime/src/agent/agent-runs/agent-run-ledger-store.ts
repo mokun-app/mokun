@@ -77,7 +77,7 @@ function setUp(db: DatabaseSync, configDir: string): void {
     db.exec("PRAGMA journal_mode = WAL");
   } catch (error) {
     // A peer's first open switches the mode at the same moment; its result is the one we want.
-    noteSuppressedError("agent-run-ledger.wal", error, "probe");
+    noteSuppressedError("agent-run-ledger-store.wal", error, "probe");
   }
   db.exec("PRAGMA synchronous = NORMAL");
   db.exec("BEGIN IMMEDIATE");
@@ -105,7 +105,7 @@ function setLegacyAside(file: string): void {
   try {
     renameSync(file, `${file}.imported-${Date.now()}`);
   } catch (error) {
-    noteSuppressedError("agent-run-ledger.legacy-aside", error, "probe");
+    noteSuppressedError("agent-run-ledger-store.legacy-aside", error, "probe");
   }
 }
 
@@ -125,7 +125,7 @@ export function openLedgerDb(configDir: string): DatabaseSync {
     if (!isReadOnlyHandle(db)) return db;
     db.close();
   } catch (error) {
-    noteSuppressedError("agent-run-ledger.open", error, "best-effort");
+    noteSuppressedError("agent-run-ledger-store.open", error, "best-effort");
     recordStorageEvent(
       {
         kind: "database_migration_failed",

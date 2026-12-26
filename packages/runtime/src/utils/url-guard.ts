@@ -85,7 +85,7 @@ export async function classifyResolvedHostname(
   try {
     addresses = await resolveHost(host);
   } catch (error) {
-    noteSuppressedError("mcp-url-guard.classifyResolvedHostname", error, "probe");
+    noteSuppressedError("url-guard.classifyResolvedHostname", error, "probe");
     return localhostName ? "loopback" : "public";
   }
   const classes = addresses.map(classifyIpAddress);
@@ -117,7 +117,7 @@ export async function serverHostClass(
   try {
     return (await resolveMcpTrust(serverUrl, resolveHost)).serverClass;
   } catch (error) {
-    noteSuppressedError("mcp-url-guard.serverHostClass", error, "probe");
+    noteSuppressedError("url-guard.serverHostClass", error, "probe");
     return "public";
   }
 }

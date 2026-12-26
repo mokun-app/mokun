@@ -37,7 +37,7 @@ export function previewSystemFiles(
   try {
     return { dir, sheet, css: readFileSync(path.join(dir, sheet), "utf8") };
   } catch (error) {
-    noteSuppressedError("design-catalog-preview.system-stylesheet", error, "probe");
+    noteSuppressedError("design-catalog-preview-system.system-stylesheet", error, "probe");
     return null;
   }
 }

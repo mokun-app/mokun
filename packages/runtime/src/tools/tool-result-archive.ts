@@ -63,7 +63,7 @@ export function cleanupArchivedToolOutputs(dir: string, now = Date.now()): void 
   try {
     entries = readdirSync(dir);
   } catch (error) {
-    noteSuppressedError("tool-result-budget.cleanupArchivedToolOutputs", error, "probe");
+    noteSuppressedError("tool-result-archive.cleanupArchivedToolOutputs", error, "probe");
     return;
   }
 
@@ -76,7 +76,7 @@ export function cleanupArchivedToolOutputs(dir: string, now = Date.now()): void 
       }
     } catch (error) {
       // best-effort cleanup only
-      noteSuppressedError("tool-result-budget.cleanupArchivedToolOutputs", error);
+      noteSuppressedError("tool-result-archive.cleanupArchivedToolOutputs", error);
     }
   }
 }
@@ -135,7 +135,7 @@ export function archiveFullToolResult(
       hasClippedLines: hasLineLongerThan(content, MAX_LINE_LENGTH)
     };
   } catch (error) {
-    noteSuppressedError("tool-result-budget.archiveFullToolResult", error, "best-effort");
+    noteSuppressedError("tool-result-archive.archiveFullToolResult", error, "best-effort");
     return undefined;
   }
 }

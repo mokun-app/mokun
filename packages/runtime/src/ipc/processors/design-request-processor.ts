@@ -154,7 +154,7 @@ async function releaseAttachments(
     try {
       await deps.attachments?.detach(id);
     } catch (error) {
-      noteSuppressedError("design-request.release-attachment", error, "best-effort");
+      noteSuppressedError("design-request-processor.release-attachment", error, "best-effort");
     }
   }
 }
@@ -243,7 +243,7 @@ function resolveRequestPages(
       ? designFailure("invalid_params")
       : { page, other };
   } catch (error) {
-    noteSuppressedError("design-request.resolve-page", error, "probe");
+    noteSuppressedError("design-request-processor.resolve-page", error, "probe");
     return designFailure("page_not_found");
   }
 }

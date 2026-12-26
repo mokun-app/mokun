@@ -103,7 +103,7 @@ export async function inspectServedFile(root: string, urlPath: string): Promise<
   try {
     decoded = decodeURIComponent(urlPath.split("?")[0]!.split("#")[0]!);
   } catch (error) {
-    noteSuppressedError("workspace-static-serve.resolveServedFile", error, "probe");
+    noteSuppressedError("workspace-static-server.resolveServedFile", error, "probe");
     return { malformed: true };
   }
   const segments = decoded.split("/").filter(Boolean);
@@ -127,7 +127,7 @@ export async function inspectServedFile(root: string, urlPath: string): Promise<
       return { refused: "hidden", spelling: "link" };
     return (await stat(file)).isFile() ? { file } : null;
   } catch (error) {
-    noteSuppressedError("workspace-static-serve.resolveServedFile-2", error, "probe");
+    noteSuppressedError("workspace-static-server.resolveServedFile-2", error, "probe");
     return null;
   }
 }
@@ -229,7 +229,7 @@ export async function startStaticServer(
       onServed?.(file);
       // pipeline closes the file when the client goes away; a bare pipe() would keep the fd open.
       pipeline(createReadStream(file), res, (error) => {
-        if (error) noteSuppressedError("workspace-static-serve.serve", error, "best-effort");
+        if (error) noteSuppressedError("workspace-static-server.serve", error, "best-effort");
       });
     });
   });

@@ -112,12 +112,12 @@ export async function parseMail(raw: Buffer): Promise<ParsedMail> {
     // message/rfc822 parts stay attachments so a forwarded mail is read as its own unit.
     return toParsedMail(await (await postalMime()).parse(raw, { rfc822Attachments: true }));
   } catch (error) {
-    noteSuppressedError("email.parse", error, "best-effort");
+    noteSuppressedError("email-mime.parse", error, "best-effort");
     const note = `(message could not be read in full: ${unknownErrorMessage(error)})`;
     try {
       return { ...toParsedMail(await (await postalMime()).parse(headerBlock(raw))), text: note };
     } catch (headerError) {
-      noteSuppressedError("email.parse-headers", headerError, "best-effort");
+      noteSuppressedError("email-mime.parse-headers", headerError, "best-effort");
       return { from: "", to: "", cc: "", date: "", subject: "", text: note, attachments: [] };
     }
   }

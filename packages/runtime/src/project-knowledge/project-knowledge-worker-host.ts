@@ -147,7 +147,7 @@ export class KnowledgeWorkerHost implements KnowledgeTransport {
         this.rpc.call(worker, { type: "call", method: "close", args: undefined }),
         sleep(this.policy.closeGraceMs)
       ]).catch((error: unknown) =>
-        noteSuppressedError("project-knowledge-host.close", error, "best-effort")
+        noteSuppressedError("project-knowledge-worker-host.close", error, "best-effort")
       );
     }
     this.closed = true;

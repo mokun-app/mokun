@@ -72,7 +72,7 @@ export function startKnowledgeService(
       opened
         .close()
         .catch((error: unknown) =>
-          noteSuppressedError("knowledge-service.dispose", error, "probe")
+          noteSuppressedError("project-knowledge-service.dispose", error, "probe")
         );
     }
   };

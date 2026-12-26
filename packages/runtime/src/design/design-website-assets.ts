@@ -73,7 +73,7 @@ export async function takeStyles(
         bytes: `/* ${href} */\n${sheet.body.toString("utf8")}`
       });
     } catch (error) {
-      noteSuppressedError("design-website.style", error, "best-effort");
+      noteSuppressedError("design-website-assets.style", error, "best-effort");
       notes.push(`${href}: ${unknownErrorMessage(error).split("\n")[0]}`);
     }
   }
@@ -158,7 +158,7 @@ export async function takeLogos(
       files.push({ rel: file, bytes: image.body });
       logos.push({ ...meta, file, contentType: image.contentType });
     } catch (error) {
-      noteSuppressedError("design-website.logo", error, "best-effort");
+      noteSuppressedError("design-website-assets.logo", error, "best-effort");
       notes.push(`${source.url}: ${unknownErrorMessage(error).split("\n")[0]}`);
     }
   }

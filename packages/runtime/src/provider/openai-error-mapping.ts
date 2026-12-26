@@ -260,7 +260,7 @@ export async function readErrorBodyText(response: { text(): Promise<string> }): 
   try {
     return await response.text();
   } catch (error) {
-    noteSuppressedError("provider.error-body", error, "best-effort");
+    noteSuppressedError("openai-error-mapping.error-body", error, "best-effort");
     return "";
   }
 }

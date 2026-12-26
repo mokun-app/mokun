@@ -154,7 +154,7 @@ export class KnowledgeVectorCache {
   private refresh(model: string): Promise<void> {
     const run = this.loading.then(() => this.follow(model));
     this.loading = run.catch((error: unknown) =>
-      noteSuppressedError("project-knowledge.vector-cache", error, "best-effort")
+      noteSuppressedError("project-knowledge-vector-cache.vector-cache", error, "best-effort")
     );
     return run;
   }

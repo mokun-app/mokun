@@ -41,7 +41,7 @@ export async function isFile(workspaceRoot: string, relPath: string): Promise<bo
   try {
     return (await stat(abs)).isFile();
   } catch (error) {
-    noteSuppressedError("workspace-integration-check.isFile", error, "probe");
+    noteSuppressedError("workspace-integration-pages.isFile", error, "probe");
     return false;
   }
 }

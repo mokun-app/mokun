@@ -234,7 +234,7 @@ function iconDrawing(filesDir: string, file: string): string | null {
     const svg = firstSvg(root);
     return svg ? drawingKey(svg, idIndex(root)) || null : null;
   } catch (error) {
-    noteSuppressedError("design.page-kit-use.icon", error, "best-effort");
+    noteSuppressedError("design-page-kit-use.page-kit-use.icon", error, "best-effort");
     return null;
   }
 }
@@ -253,7 +253,7 @@ function readSnippetBoxes(filesDir: string, file: string): Box[] {
     const slide = firstSlide(parseHtmlTree(readFileSync(path.join(filesDir, file), "utf8")));
     return slide ? topLevelBoxes(slide) : [];
   } catch (error) {
-    noteSuppressedError("design.page-kit-use.snippet-boxes", error, "best-effort");
+    noteSuppressedError("design-page-kit-use.page-kit-use.snippet-boxes", error, "best-effort");
     return [];
   }
 }
@@ -262,7 +262,7 @@ function snippetsMarked(filesDir: string, html: string): boolean {
   try {
     return readFileSync(path.join(filesDir, html), "utf8").includes(`${COMPONENT_MARK}="`);
   } catch (error) {
-    noteSuppressedError("design.page-kit-use.snippet", error, "best-effort");
+    noteSuppressedError("design-page-kit-use.page-kit-use.snippet", error, "best-effort");
     return false;
   }
 }

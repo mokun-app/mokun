@@ -115,7 +115,7 @@ async function namespaceOf(root: string): Promise<string> {
     if (typeof manifest?.name === "string") name = manifest.name;
   } catch (error) {
     // No readable manifest at the root: the folder's name serves.
-    noteSuppressedError("design-code-components.namespace", error, "probe");
+    noteSuppressedError("design-system-code-components.namespace", error, "probe");
   }
   const words = name.split(/[^A-Za-z0-9]+/).filter(Boolean);
   const pascal = words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join("");

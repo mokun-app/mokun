@@ -56,7 +56,7 @@ export function retireRemoteFetchAgent(agent: Agent): boolean {
   if (agent !== remoteAgent) return false;
   remoteAgent = newRemoteFetchAgent();
   agent.close().catch((error: unknown) => {
-    noteSuppressedError("provider.retire-agent", error, "best-effort");
+    noteSuppressedError("gateway-request.retire-agent", error, "best-effort");
   });
   return true;
 }
@@ -243,7 +243,7 @@ export async function* streamSseRequest<C>(request: SseRequest<C>): AsyncGenerat
     scope.dispose();
     // Releases the TCP connection when the caller breaks out before stream end.
     reader?.cancel().catch((error: unknown) => {
-      noteSuppressedError("provider.stream-cancel", error, "probe");
+      noteSuppressedError("gateway-request.stream-cancel", error, "probe");
     });
   }
 }

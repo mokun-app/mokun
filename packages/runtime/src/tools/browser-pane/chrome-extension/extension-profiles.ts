@@ -102,7 +102,7 @@ async function readPreferences(file: string): Promise<Record<string, unknown> | 
     const parsed: unknown = JSON.parse(await fs.readFile(file, "utf-8"));
     return isRecord(parsed) ? parsed : undefined;
   } catch (error) {
-    noteSuppressedError("chrome-extension.preferences", error, "probe");
+    noteSuppressedError("extension-profiles.preferences", error, "probe");
     return undefined;
   }
 }
@@ -121,7 +121,7 @@ async function isDirectory(folder: string): Promise<boolean> {
   try {
     return (await fs.stat(folder)).isDirectory();
   } catch (error) {
-    noteSuppressedError("chrome-extension.extensions-folder", error, "probe");
+    noteSuppressedError("extension-profiles.extensions-folder", error, "probe");
     return false;
   }
 }

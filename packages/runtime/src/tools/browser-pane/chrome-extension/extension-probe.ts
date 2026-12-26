@@ -66,7 +66,7 @@ export class ExtensionProbe {
         this.known = true;
       })
       .catch((error: unknown) => {
-        noteSuppressedError("chrome-extension.probe", error, "best-effort");
+        noteSuppressedError("extension-probe.probe", error, "best-effort");
       })
       .finally(() => {
         this.scannedAt = this.now();

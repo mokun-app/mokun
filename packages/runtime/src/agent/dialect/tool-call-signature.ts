@@ -18,7 +18,7 @@ export function toolCallSignature(call: ProviderToolCall): string {
     canonicalArgs = JSON.stringify(sortKeysDeep(JSON.parse(rawArgs)));
   } catch (error) {
     // Non-JSON / unparseable args — fall back to the trimmed raw string.
-    noteSuppressedError("stream-accumulator.toolCallSignature", error, "probe");
+    noteSuppressedError("tool-call-signature.toolCallSignature", error, "probe");
   }
   return `${name}${canonicalArgs}`;
 }

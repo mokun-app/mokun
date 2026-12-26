@@ -55,7 +55,11 @@ function walkFiles(filesDir: string): string[] {
       try {
         entries = readdirSync(path.join(filesDir, rel), { withFileTypes: true });
       } catch (error) {
-        noteSuppressedError("design.project-design-system.walk", error, "probe");
+        noteSuppressedError(
+          "project-design-system-files.project-design-system.walk",
+          error,
+          "probe"
+        );
         continue;
       }
       for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
@@ -151,7 +155,11 @@ export function topLevelStylesheets(filesDir: string): string[] {
         (a, b) => Number(b === "tokens.css") - Number(a === "tokens.css") || a.localeCompare(b)
       );
   } catch (error) {
-    noteSuppressedError("design.project-design-system.stylesheets", error, "probe");
+    noteSuppressedError(
+      "project-design-system-files.project-design-system.stylesheets",
+      error,
+      "probe"
+    );
     return [];
   }
 }

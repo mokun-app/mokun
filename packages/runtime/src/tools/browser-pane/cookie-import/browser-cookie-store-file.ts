@@ -57,7 +57,7 @@ export function copyStoreFile(
     try {
       rmSync(dir, { recursive: true, force: true });
     } catch (error) {
-      noteSuppressedError("browser-cookie-store.cleanup", error);
+      noteSuppressedError("browser-cookie-store-file.cleanup", error);
     }
   };
   const copy = path.join(dir, path.basename(filePath));
@@ -101,7 +101,7 @@ export function withCopiedDatabase<T>(
     try {
       db?.close();
     } catch (error) {
-      noteSuppressedError("browser-cookie-store.close", error);
+      noteSuppressedError("browser-cookie-store-file.close", error);
     }
     cleanup();
   }
@@ -158,7 +158,7 @@ export function ownPartitionKey(cookieDomain: string, topLevelSite: string): str
   try {
     host = new URL(topLevelSite).hostname;
   } catch (error) {
-    noteSuppressedError("browser-cookie-store.partition", error, "probe");
+    noteSuppressedError("browser-cookie-store-file.partition", error, "probe");
     return null;
   }
   return host && cookieSiteOf(host) === cookieSiteOf(cookieDomain) ? `https://${host}` : null;

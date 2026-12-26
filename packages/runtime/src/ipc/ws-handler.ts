@@ -58,12 +58,12 @@ export function acceptWsConnection(
     handleWsConnection(ws, req, parts);
   } catch (error) {
     // A throw here would reach uncaughtException and shut the runtime down.
-    noteSuppressedError("ipc-server.handleConnection", error, "best-effort");
+    noteSuppressedError("ws-handler.handleConnection", error, "best-effort");
     parts.broadcaster.removeClient(ws);
     try {
       ws.close(1011, "Internal error");
     } catch (closeError) {
-      noteSuppressedError("ipc-server.handleConnection.close", closeError, "best-effort");
+      noteSuppressedError("ws-handler.handleConnection.close", closeError, "best-effort");
     }
   }
 }
@@ -129,6 +129,6 @@ function handleWsMessage(ws: WebSocket, data: string, broadcaster: IpcStateBroad
     else if (message.type === "resync") broadcaster.resync(ws);
   } catch (error) {
     // Ignore invalid messages
-    noteSuppressedError("ipc-server.handleWsMessage", error, "probe");
+    noteSuppressedError("ws-handler.handleWsMessage", error, "probe");
   }
 }

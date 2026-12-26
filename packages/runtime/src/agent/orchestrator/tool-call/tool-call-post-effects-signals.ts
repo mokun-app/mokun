@@ -30,7 +30,7 @@ function taskViewCommand(content: string): string | undefined {
     const { command } = JSON.parse(content) as { command?: unknown };
     return typeof command === "string" ? command : undefined;
   } catch (error) {
-    noteSuppressedError("post-effects.taskViewCommand", error, "probe");
+    noteSuppressedError("tool-call-post-effects-signals.taskViewCommand", error, "probe");
     return undefined;
   }
 }

@@ -28,7 +28,7 @@ export function readProjectExportTemplate(projectRoot: string): ProjectExportTem
     if (inside.startsWith("..") || path.isAbsolute(inside)) return undefined;
     return statSync(file).isFile() ? { file, catalog } : undefined;
   } catch (error) {
-    noteSuppressedError("design.project-export-template", error, "probe");
+    noteSuppressedError("project-export-template.project-export-template", error, "probe");
     return undefined;
   }
 }

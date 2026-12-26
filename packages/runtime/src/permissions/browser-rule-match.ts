@@ -31,7 +31,7 @@ function endpointOf(url: string): { host: string; port: string } | undefined {
     const port = parsed.port || (parsed.protocol === "https:" ? "443" : "80");
     return { host: canonicalHost(parsed.hostname), port };
   } catch (error) {
-    noteSuppressedError("permission-rules.endpointOf", error, "probe");
+    noteSuppressedError("browser-rule-match.endpointOf", error, "probe");
     return undefined;
   }
 }

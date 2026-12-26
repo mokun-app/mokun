@@ -79,7 +79,7 @@ function chosenFiles(value: unknown): string[] | null {
     try {
       if (!statSync(file).isFile()) return null;
     } catch (error) {
-      noteSuppressedError("workbench.browser-prompt-file", error, "probe");
+      noteSuppressedError("browser-pane-answers-ipc.browser-prompt-file", error, "probe");
       return null;
     }
   }

@@ -114,7 +114,7 @@ export async function renderComponents(
             ...(picture ? { picture } : {})
           });
         } catch (error) {
-          noteSuppressedError("design-code-components.render", error, "best-effort");
+          noteSuppressedError("render.render", error, "best-effort");
           out.set(request.key, { variants: [], error: "the page could not render it" });
         }
       }

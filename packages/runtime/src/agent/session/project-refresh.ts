@@ -60,7 +60,7 @@ export function refreshedProject<T>(
   const root = findChatProject(ctx.configDir, id)?.rootPath;
   if (root && ctx.projects.has(root)) {
     void ctx.refreshWorkspaceSummary(root).catch((error: unknown) => {
-      noteSuppressedError("project-context.refreshedProject", error, "best-effort");
+      noteSuppressedError("project-refresh.refreshedProject", error, "best-effort");
     });
   }
   return result;

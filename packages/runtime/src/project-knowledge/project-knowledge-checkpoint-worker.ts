@@ -61,7 +61,7 @@ export function checkpointPassive(db: DatabaseSync): CheckpointProgress | null {
     const row = db.prepare("PRAGMA wal_checkpoint(PASSIVE)").get();
     return isCheckpointProgress(row) ? row : null;
   } catch (error) {
-    noteSuppressedError("knowledge-checkpoint.passive", error, "best-effort");
+    noteSuppressedError("project-knowledge-checkpoint-worker.passive", error, "best-effort");
     return null;
   }
 }

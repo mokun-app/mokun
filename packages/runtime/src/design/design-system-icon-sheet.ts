@@ -167,7 +167,7 @@ export async function renderIconSheets(
       }
       out.files.push({ path: iconSheetFile(sheet + 1), bytes: png });
     } catch (error) {
-      noteSuppressedError("design.icon-sheet.render", error, "best-effort");
+      noteSuppressedError("design-system-icon-sheet.icon-sheet.render", error, "best-effort");
       out.warnings.push(designWarning("icon_sheet_failed", { detail: unknownErrorMessage(error) }));
       break;
     }

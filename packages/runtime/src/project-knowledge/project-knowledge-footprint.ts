@@ -74,7 +74,7 @@ function readSchemaVersion(db: DatabaseSync): number | null {
       .get() as { value: string } | undefined;
     return row ? Number(row.value) : null;
   } catch (error) {
-    noteSuppressedError("knowledge-footprint.schema-version", error, "probe");
+    noteSuppressedError("project-knowledge-footprint.schema-version", error, "probe");
     return null;
   }
 }

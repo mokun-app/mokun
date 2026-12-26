@@ -82,7 +82,7 @@ function parseCheckSuccess(raw: string): boolean {
   try {
     return (JSON.parse(raw) as { success?: unknown }).success === true;
   } catch (error) {
-    noteSuppressedError("project-verifier.parseCheckSuccess", error, "probe");
+    noteSuppressedError("project-verify-static-checks.parseCheckSuccess", error, "probe");
     return false;
   }
 }

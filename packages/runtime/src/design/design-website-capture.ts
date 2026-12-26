@@ -144,7 +144,9 @@ async function renderPage(landing: URL, guard: WebsiteGuard): Promise<RenderedPa
       await page.goto(landing.href, { waitUntil: "load", timeout: PAGE_TIMEOUT_MS });
       await page
         .waitForLoadState("networkidle", { timeout: SETTLE_NETWORK_MS })
-        .catch((error: unknown) => noteSuppressedError("design-website.idle", error, "probe"));
+        .catch((error: unknown) =>
+          noteSuppressedError("design-website-capture.idle", error, "probe")
+        );
       await settleFonts(page);
       await page.evaluate(FINISH_ANIMATIONS_SCRIPT);
       const raw = await page.evaluate<RawPageCapture>(PAGE_SCRIPT);

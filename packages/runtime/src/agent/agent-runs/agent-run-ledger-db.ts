@@ -80,7 +80,7 @@ export class LedgerDb {
         throw error;
       }
     } catch (error) {
-      noteSuppressedError("agent-run-ledger.write", error, "best-effort");
+      noteSuppressedError("agent-run-ledger-db.write", error, "best-effort");
     } finally {
       this.depth--;
     }

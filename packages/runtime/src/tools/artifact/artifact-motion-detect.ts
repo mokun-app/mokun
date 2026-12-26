@@ -79,7 +79,7 @@ export function pageHasMotion(abs: string, stat: { mtimeMs: number; size: number
       }
     }
   } catch (error) {
-    noteSuppressedError("artifact-video.motion-scan", error, "probe");
+    noteSuppressedError("artifact-motion-detect.motion-scan", error, "probe");
   }
   if (motionCache.size >= MAX_MOTION_CACHE) motionCache.clear();
   motionCache.set(key, motion);

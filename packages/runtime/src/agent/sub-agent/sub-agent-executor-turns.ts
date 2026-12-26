@@ -276,7 +276,7 @@ async function runReportTurn(
     }
   } catch (error) {
     if (config.abortSignal?.aborted) throw error;
-    noteSuppressedError("sub-agent.report-turn", error, "best-effort");
+    noteSuppressedError("sub-agent-executor-turns.report-turn", error, "best-effort");
   }
   session.messages.length = rollback;
 }

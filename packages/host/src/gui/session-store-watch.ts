@@ -89,7 +89,7 @@ export function setupCrossProcessSessionWatch(ctx: GuiRuntimeContext, sessionsDi
       });
       walWatcher = armed;
     } catch (err) {
-      noteSuppressedError("session-lifecycle.walWatch", err, "probe"); // no WAL file yet
+      noteSuppressedError("session-store-watch.walWatch", err, "probe"); // no WAL file yet
     }
   };
   try {

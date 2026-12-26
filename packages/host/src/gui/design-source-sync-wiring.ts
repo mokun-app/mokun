@@ -98,7 +98,7 @@ export function startDesignSourceSync(
 
   const enqueue = (run: () => Promise<void>): void => {
     queue = queue.then(run).catch((error: unknown) => {
-      noteSuppressedError("design-source-sync.queue", error, "best-effort");
+      noteSuppressedError("design-source-sync-wiring.queue", error, "best-effort");
     });
   };
 

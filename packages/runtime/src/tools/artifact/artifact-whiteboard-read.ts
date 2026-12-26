@@ -32,7 +32,7 @@ export async function latestSpecArtifactPath(
   try {
     entries = await readdir(artifactsRoot, { recursive: true });
   } catch (error) {
-    noteSuppressedError("artifact-save.latestSpecArtifactPath", error, "probe");
+    noteSuppressedError("artifact-whiteboard-read.latestSpecArtifactPath", error, "probe");
     return null; // no artifacts yet
   }
   let latest: { rel: string; mtime: number } | null = null;
@@ -43,7 +43,7 @@ export async function latestSpecArtifactPath(
     const dir = posix.slice(0, posix.length - match[0].length);
     const html = `${dir ? `${dir}/` : ""}${match[1]}`;
     const info = await stat(path.join(artifactsRoot, html)).catch((error: unknown) => {
-      noteSuppressedError("artifact-save.latestSpecArtifactPath-2", error, "probe");
+      noteSuppressedError("artifact-whiteboard-read.latestSpecArtifactPath-2", error, "probe");
       return null;
     });
     if (!info) continue;
@@ -133,7 +133,7 @@ async function readSpecSidecar(
     const parsed: unknown = JSON.parse(text);
     if (isRecord(parsed)) return { spec: normalizeWhiteboardSpec(parsed).spec, text };
   } catch (error) {
-    noteSuppressedError("artifact-save.readSpecSidecar", error, "probe");
+    noteSuppressedError("artifact-whiteboard-read.readSpecSidecar", error, "probe");
   }
   return "damaged";
 }
@@ -155,7 +155,7 @@ async function externallyEditedSpec(abs: string, specAbs: string): Promise<White
     if (html.mtimeMs <= sidecar.mtimeMs + 1000) return null;
     return await embeddedSpec(abs);
   } catch (error) {
-    noteSuppressedError("artifact-save.externallyEditedSpec", error, "probe");
+    noteSuppressedError("artifact-whiteboard-read.externallyEditedSpec", error, "probe");
     return null;
   }
 }

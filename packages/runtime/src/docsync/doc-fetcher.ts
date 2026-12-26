@@ -210,7 +210,7 @@ export class HttpDocFetcher implements DocFetcher {
       // Probe failure is expected for sites without llms.txt support; a
       // refused address is noted, and the page loop meets the same refusal.
       noteSuppressedError(
-        "docsync.llms-full-probe",
+        "doc-fetcher.llms-full-probe",
         error,
         error instanceof DocAddressRefused ? "best-effort" : "probe"
       );

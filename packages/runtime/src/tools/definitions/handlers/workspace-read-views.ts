@@ -38,7 +38,7 @@ function formatReadFanoutSection(logicalPath: string, content: string): string {
     }
   } catch (error) {
     // plain file content
-    noteSuppressedError("workspace-read-tool-handlers.formatReadFanoutSection", error, "probe");
+    noteSuppressedError("workspace-read-views.formatReadFanoutSection", error, "probe");
   }
   // Belt-and-braces: an error envelope must NEVER surface as raw JSON in a
   // fan-out section (seen once as a suite-order-dependent flake). If the
@@ -79,7 +79,7 @@ export async function readSkeletonSections(
         );
         await recordWorkspaceRead(workspaceRoot, relPath, extraRoots, sessionId ?? "").catch(
           (error: unknown) =>
-            noteSuppressedError("workspace-read.document-skeleton", error, "best-effort")
+            noteSuppressedError("workspace-read-views.document-skeleton", error, "best-effort")
         );
         opened.push(logicalPath);
         continue;
@@ -100,7 +100,7 @@ export async function readSkeletonSections(
       }
       await recordWorkspaceRead(workspaceRoot, relPath, extraRoots, sessionId ?? "").catch(
         (error: unknown) => {
-          noteSuppressedError("workspace-read-tool-handlers.readSkeletonSections", error, "probe");
+          noteSuppressedError("workspace-read-views.readSkeletonSections", error, "probe");
         }
       );
       sections.push(`=== ${logicalPath} (skeleton) ===\n${skeleton}`);
@@ -138,7 +138,7 @@ export async function readSymbolSection(
     if (includeAnchors) block = hashLinesStateful(abs, block, sessionId);
     await recordWorkspaceRead(workspaceRoot, relPath, extraRoots, sessionId ?? "").catch(
       (error: unknown) => {
-        noteSuppressedError("workspace-read-tool-handlers.readSymbolSection", error, "probe");
+        noteSuppressedError("workspace-read-views.readSymbolSection", error, "probe");
       }
     );
     const section = `=== ${logicalPath} :: ${symbol} ===\n${block}`;

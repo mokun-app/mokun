@@ -144,7 +144,7 @@ export async function withAnsweredTexts(
       heldTexts.set(filePath, await readDecodedText(filePath));
     } catch (error) {
       // Without a text the file cannot pass the check before writing.
-      noteSuppressedError("client.withAnsweredTexts", error, "probe");
+      noteSuppressedError("protocol-results.withAnsweredTexts", error, "probe");
     }
   }
   return { ...result, answeredTexts: heldTexts };

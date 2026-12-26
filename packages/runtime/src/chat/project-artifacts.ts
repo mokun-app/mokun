@@ -82,7 +82,7 @@ function projectChatIds(projectRoot: string): string[] {
       .filter((entry) => entry.isDirectory() && isValidSessionId(entry.name))
       .map((entry) => entry.name);
   } catch (error) {
-    noteSuppressedError("chat-files.projectChatIds", error, "probe");
+    noteSuppressedError("project-artifacts.projectChatIds", error, "probe");
     return [];
   }
 }

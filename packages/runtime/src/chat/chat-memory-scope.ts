@@ -90,7 +90,7 @@ function addOldFormatProjectScopes(
       if (match) addIndexedProjectScopes(scopePaths, match, oldDirSlug);
     } catch (error) {
       // non-fatal — no index or parse error
-      noteSuppressedError("chat-project-context.buildMemoryWorkspaceHashes", error, "probe");
+      noteSuppressedError("chat-memory-scope.buildMemoryWorkspaceHashes", error, "probe");
     }
   }
 }

@@ -40,7 +40,7 @@ export function formatShellExecResult(
         });
       }
     } catch (error) {
-      noteSuppressedError("tool-results.formatToolResult#6", error, "probe");
+      noteSuppressedError("tool-result-shell-formatters.formatToolResult#6", error, "probe");
     }
   }
   const command = typeof args?.command === "string" ? args.command.trim() : "";

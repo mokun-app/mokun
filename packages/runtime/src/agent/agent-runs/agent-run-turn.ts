@@ -59,7 +59,7 @@ export async function sendRun(
     if (Object.keys(options).length > 0) await scope.controller.sendComposer(text, options);
     else await scope.controller.sendComposer(text);
   } catch (error) {
-    noteSuppressedError("agent-run-launcher.send", error, "best-effort");
+    noteSuppressedError("agent-run-turn.send", error, "best-effort");
     scope.store.setState((prev) => ({ ...prev, generating: false, isLoading: false }));
     scope.store.applyNotice("start_failed", {
       source: "side_task",
@@ -131,7 +131,7 @@ export function queueBehindRunningTurn<S extends RunChatScope>(
   try {
     queuedItemId = enqueueRun(ctx, scope, prompt, attachments, untrustedInput);
   } catch (error) {
-    noteSuppressedError("agent-run-launcher.enqueue", error, "best-effort");
+    noteSuppressedError("agent-run-turn.enqueue", error, "best-effort");
     hub.ledger.update(sessionId, {
       status: "failed",
       endedAt: Date.now(),

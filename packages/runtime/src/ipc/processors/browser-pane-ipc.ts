@@ -147,7 +147,7 @@ async function browserWorkflowCall(
   try {
     return raw ? JSON.parse(raw) : { success: false, error: "no result" };
   } catch (error) {
-    noteSuppressedError("browser-pane-workflows.ipc", error, "probe");
+    noteSuppressedError("browser-pane-ipc.ipc", error, "probe");
     return { success: false, error: "unexpected result" };
   }
 }

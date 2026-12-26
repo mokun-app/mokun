@@ -101,7 +101,7 @@ export function listLiveRuntimeLeases(
   try {
     entries = readdirSync(dir);
   } catch (error) {
-    noteSuppressedError("lockfile.listLiveRuntimeLeases", error, "probe");
+    noteSuppressedError("lease.listLiveRuntimeLeases", error, "probe");
     return []; // No run dir: no runtime ever started.
   }
   const leases: LiveRuntimeLease[] = [];
@@ -186,7 +186,7 @@ export function listCodeLeaseActivity(opts: LeaseProbe = {}): CodeLeaseActivity[
   try {
     entries = readdirSync(dir);
   } catch (error) {
-    noteSuppressedError("lockfile.listCodeLeaseActivity", error, "probe");
+    noteSuppressedError("lease.listCodeLeaseActivity", error, "probe");
     return [];
   }
   const rows: CodeLeaseActivity[] = [];

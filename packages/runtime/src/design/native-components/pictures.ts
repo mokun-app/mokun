@@ -68,7 +68,7 @@ async function readPng(abs: string): Promise<Uint8Array | null> {
     const bytes = new Uint8Array(await readFile(abs));
     return PNG_SIGNATURE.every((byte, at) => bytes[at] === byte) ? bytes : null;
   } catch (error) {
-    noteSuppressedError("design-native-components.pictures.read", error, "probe");
+    noteSuppressedError("pictures.pictures.read", error, "probe");
     return null;
   }
 }
@@ -128,7 +128,7 @@ export async function referencePictures(
       const bytes = await sources.render({ root: sources.root, view, file });
       if (bytes) found.set(view, { bytes, from: "rendered from the view's #Preview" });
     } catch (error) {
-      noteSuppressedError("design-native-components.pictures.render", error, "best-effort");
+      noteSuppressedError("pictures.pictures.render", error, "best-effort");
     }
   }
   return { found, why: NO_PICTURE_REASON };

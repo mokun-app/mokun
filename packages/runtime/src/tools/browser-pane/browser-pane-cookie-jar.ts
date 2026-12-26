@@ -289,7 +289,7 @@ export class BrowserPaneCookieJar {
       await this.capture(attachment);
     } catch (error) {
       // A closed context answers nothing new; its last capture already ran.
-      noteSuppressedError("browser-pane-cookies.capture", error, "probe");
+      noteSuppressedError("browser-pane-cookie-jar.capture", error, "probe");
     }
   }
 

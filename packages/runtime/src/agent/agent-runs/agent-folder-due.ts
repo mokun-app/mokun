@@ -157,7 +157,7 @@ export async function serveFolderPass(
       readFolders: [target.folder]
     });
   } catch (error) {
-    noteSuppressedError("agent-folder-triggers.start", error, "best-effort");
+    noteSuppressedError("agent-folder-due.start", error, "best-effort");
   }
   const step = answer
     ? dueStep(answer, false)

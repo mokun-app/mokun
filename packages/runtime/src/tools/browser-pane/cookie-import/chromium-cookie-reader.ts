@@ -86,7 +86,7 @@ export function decryptChromiumValue(
       plain = Buffer.concat([decipher.update(body), decipher.final()]);
     }
   } catch (error) {
-    noteSuppressedError("chromium-cookie.decrypt", error, "probe");
+    noteSuppressedError("chromium-cookie-reader.decrypt", error, "probe");
     return null;
   }
   if (hostHashPrefix) {
@@ -148,7 +148,7 @@ async function linuxKeys(
       const password = result.stdout.replace(/\n$/, "");
       if (result.code === 0 && password) keys.cbcV11 = deriveChromiumCbcKey(password, 1);
     } catch (error) {
-      noteSuppressedError("chromium-cookie.secret-tool", error);
+      noteSuppressedError("chromium-cookie-reader.secret-tool", error);
     }
   }
   return keys;
@@ -163,7 +163,7 @@ async function windowsKeys(source: BrowserCookieSource): Promise<ChromiumCookieK
     if (isRecord(osCrypt) && typeof osCrypt.encrypted_key === "string")
       encryptedKey = osCrypt.encrypted_key;
   } catch (error) {
-    noteSuppressedError("chromium-cookie.local-state", error);
+    noteSuppressedError("chromium-cookie-reader.local-state", error);
   }
   const sealed = encryptedKey ? Buffer.from(encryptedKey, "base64") : null;
   if (!sealed || sealed.subarray(0, 5).toString("latin1") !== "DPAPI") {

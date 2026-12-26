@@ -30,7 +30,7 @@ function readManifest(rootPath: string): Partial<ProjectRecord> | null {
     );
     return parsed && typeof parsed === "object" ? parsed : null;
   } catch (error) {
-    noteSuppressedError("chat-project-index.readManifest", error, "probe");
+    noteSuppressedError("chat-project-manifest.readManifest", error, "probe");
     return null;
   }
 }

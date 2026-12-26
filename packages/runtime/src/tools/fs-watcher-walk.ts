@@ -54,7 +54,7 @@ export function directoryWatchBudget(limitFile = INOTIFY_LIMIT_FILE): number {
     const limit = Number.parseInt(readFileSync(limitFile, "utf8").trim(), 10);
     if (Number.isFinite(limit) && limit > 0) return Math.floor(limit * INOTIFY_WATCH_SHARE);
   } catch (error) {
-    noteSuppressedError("fs-watcher.inotify-limit", error, "probe");
+    noteSuppressedError("fs-watcher-walk.inotify-limit", error, "probe");
   }
   return FALLBACK_DIRECTORY_WATCH_BUDGET;
 }
@@ -83,7 +83,7 @@ class DirectoryWalker {
     try {
       handle.close();
     } catch (error) {
-      noteSuppressedError("fs-watcher.close", error, "best-effort");
+      noteSuppressedError("fs-watcher-walk.close", error, "best-effort");
     }
   }
 
@@ -98,7 +98,7 @@ class DirectoryWalker {
       try {
         entries = await readdir(current, { withFileTypes: true });
       } catch (error) {
-        noteSuppressedError("fs-watcher.readdir", error, "probe");
+        noteSuppressedError("fs-watcher-walk.readdir", error, "probe");
         continue;
       }
       for (const entry of entries) {
@@ -129,7 +129,7 @@ class DirectoryWalker {
     } catch (error) {
       // A directory removed between listing and watching is a race, not a failure.
       if (isMissingPathError(error)) {
-        noteSuppressedError("fs-watcher.watch-vanished", error, "probe");
+        noteSuppressedError("fs-watcher-walk.watch-vanished", error, "probe");
         return;
       }
       this.context.fail(error);

@@ -115,7 +115,7 @@ export async function indexIsByteFaithful(user: UserRepo): Promise<boolean> {
     try {
       text = readFileSync(file, "utf8");
     } catch (error) {
-      noteSuppressedError("shell-ghost-repo.indexIsByteFaithful", error, "probe");
+      noteSuppressedError("shell-ghost-user-repo.indexIsByteFaithful", error, "probe");
       continue;
     }
     if (CONVERTING_ATTRIBUTE_RE.test(text)) return false;

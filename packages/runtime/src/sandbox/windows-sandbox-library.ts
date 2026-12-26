@@ -73,7 +73,7 @@ export function resolveSrtWinExecutable(): string | null {
     const vendored = path.join(path.dirname(main), "..", "vendor", "srt-win", arch, "srt-win.exe");
     return existsSync(vendored) ? vendored : null;
   } catch (error) {
-    noteSuppressedError("windows-sandbox.resolveSrtWinExecutable", error, "probe");
+    noteSuppressedError("windows-sandbox-library.resolveSrtWinExecutable", error, "probe");
     return null;
   }
 }

@@ -289,7 +289,7 @@ function withWaitingPrompt(result: string, host: BrowserPaneHost): string {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return result;
     return JSON.stringify({ ...parsed, waitingOnUser: describeBrowserPanePrompt(prompt) });
   } catch (error) {
-    noteSuppressedError("browser-pane-tool.waiting-prompt", error, "probe");
+    noteSuppressedError("browser-pane-tool-handlers.waiting-prompt", error, "probe");
     return result;
   }
 }

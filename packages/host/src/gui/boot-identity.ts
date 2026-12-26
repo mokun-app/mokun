@@ -44,7 +44,7 @@ export async function prepareConfigDir(configDir: string): Promise<void> {
   try {
     await recoverInterruptedRestore(configDir);
   } catch (error) {
-    noteSuppressedError("gui-server.recoverInterruptedRestore", error, "best-effort");
+    noteSuppressedError("boot-identity.recoverInterruptedRestore", error, "best-effort");
   }
   configureConfigDirStores(configDir);
   void pruneStaleCompileCaches(configDir);

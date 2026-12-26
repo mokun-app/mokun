@@ -53,7 +53,7 @@ async function identityResolves(workspaceRoot: string, env: Record<string, strin
     }
     return true;
   } catch (error) {
-    noteSuppressedError("git-tools.gitCommit.identity", error, "probe");
+    noteSuppressedError("git-commit.gitCommit.identity", error, "probe");
     return false;
   }
 }

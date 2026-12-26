@@ -22,7 +22,7 @@ function realPlaceOf(candidate: string): string {
     try {
       return path.join(realpathSync.native(current), ...tail);
     } catch (error) {
-      noteSuppressedError("shell-read-only.realPlaceOf", error, "probe");
+      noteSuppressedError("shell-read-only-roots.realPlaceOf", error, "probe");
       const parent = path.dirname(current);
       if (parent === current) return candidate;
       tail.unshift(path.basename(current));

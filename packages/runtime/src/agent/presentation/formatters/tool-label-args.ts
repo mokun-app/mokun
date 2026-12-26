@@ -41,7 +41,7 @@ export function urlHost(url: string): string | undefined {
   try {
     return new URL(url).hostname;
   } catch (error) {
-    noteSuppressedError("tool-labels.urlHost", error, "probe");
+    noteSuppressedError("tool-label-args.urlHost", error, "probe");
     return undefined;
   }
 }

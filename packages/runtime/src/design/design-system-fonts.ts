@@ -153,7 +153,7 @@ export function ensureDesignSystemFonts(
   if (running) return running;
   const work = runEnsure(key, options)
     .catch((error: unknown): DesignFontsResult => {
-      noteSuppressedError("design-fonts.ensure", error, "best-effort");
+      noteSuppressedError("design-system-fonts.ensure", error, "best-effort");
       return { added: [], unavailable: [], error: unknownErrorMessage(error) };
     })
     .finally(() => inFlight.delete(key));
@@ -294,7 +294,7 @@ async function runEnsure(
   try {
     tokens = readFileSync(tokensFile, "utf8");
   } catch (error) {
-    noteSuppressedError("design-fonts.read-tokens", error, "probe");
+    noteSuppressedError("design-system-fonts.read-tokens", error, "probe");
     return { added: [], unavailable: [] };
   }
   const { fetch: families, substituted } = stackNeeds(tokens);
@@ -380,7 +380,7 @@ export async function stylesheetFontFaces(
     const files = [...bundled, ...fetched].flatMap((entry) => entry.files);
     return { css: inlineFontFiles(css, files), complete: result.error === undefined };
   } catch (error) {
-    noteSuppressedError("design-fonts.stylesheet", error, "best-effort");
+    noteSuppressedError("design-system-fonts.stylesheet", error, "best-effort");
     return { css: "", complete: false };
   }
 }

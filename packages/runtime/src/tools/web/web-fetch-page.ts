@@ -122,7 +122,7 @@ function prettyJson(body: string): string {
   try {
     return JSON.stringify(JSON.parse(body), null, 2);
   } catch (error) {
-    noteSuppressedError("web-search.prettyJson", error, "probe");
+    noteSuppressedError("web-fetch-page.prettyJson", error, "probe");
     return body;
   }
 }
@@ -144,7 +144,7 @@ export async function decodeResponseText(response: Response, contentType: string
     try {
       return new TextDecoder(label as ConstructorParameters<typeof TextDecoder>[0]).decode(bytes);
     } catch (error) {
-      noteSuppressedError("web-search.decodeResponseText", error, "probe");
+      noteSuppressedError("web-fetch-page.decodeResponseText", error, "probe");
     }
   }
   return new TextDecoder("utf-8").decode(bytes);

@@ -184,7 +184,7 @@ export function hostOf(url: string): string | null {
   try {
     return new URL(url).hostname.toLowerCase();
   } catch (error) {
-    noteSuppressedError("egress-destination-policy.hostOf", error, "probe");
+    noteSuppressedError("egress-destinations.hostOf", error, "probe");
     return null;
   }
 }

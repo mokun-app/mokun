@@ -53,7 +53,7 @@ export function unwrapMcpContentEnvelope(text: string, maxDepth = 4): string {
     try {
       parsed = JSON.parse(trimmed);
     } catch (error) {
-      noteSuppressedError("mcp-result.unwrapMcpContentEnvelope", error, "probe");
+      noteSuppressedError("mcp-content-envelope.unwrapMcpContentEnvelope", error, "probe");
       break;
     }
     if (!isMcpContentEnvelope(parsed)) break;

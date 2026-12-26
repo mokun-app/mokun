@@ -14,7 +14,7 @@ export function serverReadOnlyPaths(commandPath: string): string[] {
   try {
     paths.add(path.dirname(realpathSync(commandPath)));
   } catch (error) {
-    noteSuppressedError("lsp.serverReadOnlyPaths", error, "probe");
+    noteSuppressedError("server-paths.serverReadOnlyPaths", error, "probe");
   }
   return [...paths];
 }

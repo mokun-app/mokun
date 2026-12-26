@@ -71,7 +71,7 @@ function resultRecord(content: string): Record<string, unknown> | null {
       ? (parsed as Record<string, unknown>)
       : null;
   } catch (error) {
-    noteSuppressedError("tool-effects.resultRecord", error, "probe");
+    noteSuppressedError("write-result-contract.resultRecord", error, "probe");
     return null;
   }
 }

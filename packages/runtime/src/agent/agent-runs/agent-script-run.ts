@@ -98,7 +98,7 @@ export function runScript<S extends RunChatScope>(
     cwd: input.home.root
   })
     .catch((error: unknown) => {
-      noteSuppressedError("agent-run-launcher.script", error, "best-effort");
+      noteSuppressedError("agent-script-run.script", error, "best-effort");
       ledger.update(sessionId, {
         status: "failed",
         endedAt: Date.now(),

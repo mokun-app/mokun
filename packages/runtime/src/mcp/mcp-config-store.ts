@@ -35,7 +35,7 @@ export function readStoredMcpConfig(text: string | undefined): McpConfig | undef
     if (isRecord(parsed) && Object.keys(parsed).length === 0) return emptyMcpConfig();
     return readMcpConfigDocument(parsed);
   } catch (error) {
-    noteSuppressedError("mcp-server-manager.readStoredMcpConfig", error, "probe");
+    noteSuppressedError("mcp-config-store.readStoredMcpConfig", error, "probe");
     return undefined;
   }
 }

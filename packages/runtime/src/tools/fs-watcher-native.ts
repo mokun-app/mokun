@@ -20,7 +20,7 @@ function closeQuietly(handle: FsWatchHandle | null): void {
   try {
     handle?.close();
   } catch (error) {
-    noteSuppressedError("fs-watcher.close", error, "best-effort");
+    noteSuppressedError("fs-watcher-native.close", error, "best-effort");
   }
 }
 

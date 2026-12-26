@@ -76,7 +76,7 @@ export async function loadDeckTemplate(
       letterboxed: Math.abs(size.cx / size.cy / deckShape - 1) > SHAPE_TOLERANCE
     };
   } catch (error) {
-    noteSuppressedError("export.pptx-template", error, "best-effort");
+    noteSuppressedError("artifact-export-pptx-template.pptx-template", error, "best-effort");
     return null;
   }
 }

@@ -62,7 +62,7 @@ async function readText(root: string, file: string): Promise<string | null> {
     const abs = path.join(root, file);
     return (await stat(abs)).size <= MAX_SWIFT_BYTES ? await readFile(abs, "utf8") : null;
   } catch (error) {
-    noteSuppressedError("design-native-components.read", error, "probe");
+    noteSuppressedError("read-codebase.read", error, "probe");
     return null;
   }
 }

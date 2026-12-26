@@ -151,7 +151,7 @@ export function parseFrame(line: string): CallFrame | DoneFrame | null {
     value = JSON.parse(line);
   } catch (error) {
     // The program owns its stdout: a stray line is not a frame.
-    noteSuppressedError("mcp-script.parseFrame", error, "probe");
+    noteSuppressedError("mcp-script-engine.parseFrame", error, "probe");
     return null;
   }
   if (!value || typeof value !== "object") return null;
@@ -271,7 +271,9 @@ function listenToSandbox(
     });
   });
   // A reply to a program that already ended meets a closed pipe.
-  child.stdin.on("error", (error) => noteSuppressedError("mcp-script.stdin", error, "best-effort"));
+  child.stdin.on("error", (error) =>
+    noteSuppressedError("mcp-script-engine.stdin", error, "best-effort")
+  );
   child.stderr.setEncoding("utf8");
   child.stderr.on("data", (chunk: string) => {
     if (stderr.length < MAX_STDERR_BYTES) stderr += chunk;

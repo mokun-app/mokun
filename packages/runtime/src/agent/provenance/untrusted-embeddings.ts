@@ -38,7 +38,7 @@ export class UntrustedEmbeddings {
   trackWork(work: Promise<void>): void {
     const tracked: Promise<void> = work
       .catch((error: unknown) =>
-        noteSuppressedError("untrusted-ledger.embedding-work", error, "best-effort")
+        noteSuppressedError("untrusted-embeddings.embedding-work", error, "best-effort")
       )
       .finally(() => this.pendingWork.delete(tracked));
     this.pendingWork.add(tracked);

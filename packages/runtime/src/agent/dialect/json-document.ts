@@ -70,7 +70,7 @@ export function classifyJson(text: string): JsonKind {
     try {
       JSON.parse(blanked.text);
     } catch (error) {
-      noteSuppressedError("json-repair.classifyJson", error, "probe");
+      noteSuppressedError("json-document.classifyJson", error, "probe");
       return { kind: "neither", error: unknownErrorMessage(strictError) };
     }
     if (!blanked.first) return { kind: "neither", error: unknownErrorMessage(strictError) };

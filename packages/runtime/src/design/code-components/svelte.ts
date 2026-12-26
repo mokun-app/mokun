@@ -38,7 +38,7 @@ export function loadSvelteCompiler(): SvelteCompiler | null {
   try {
     compiler = createRequire(import.meta.url)("svelte/compiler") as SvelteCompiler;
   } catch (error) {
-    noteSuppressedError("design-code-components.svelte", error, "probe");
+    noteSuppressedError("svelte.svelte", error, "probe");
     compiler = null;
   }
   return compiler;
@@ -81,7 +81,7 @@ export function parseLenient(svelte: SvelteCompiler, source: string, filename: s
   try {
     return svelte.parse(source, { modern: true, filename });
   } catch (error) {
-    noteSuppressedError("design-code-components.svelte-style", error, "probe");
+    noteSuppressedError("svelte.svelte-style", error, "probe");
     const blanked = source.replace(
       STYLE_BLOCK,
       (_all, open: string, body: string, close: string) =>
@@ -113,7 +113,7 @@ export function parseSvelteModule(file: string, source: string): ParsedModule | 
       imports: [...importsOf(root.instance), ...importsOf(root.module)]
     };
   } catch (error) {
-    noteSuppressedError("design-code-components.svelte-parse", error, "probe");
+    noteSuppressedError("svelte.svelte-parse", error, "probe");
     return null;
   }
 }

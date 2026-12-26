@@ -101,7 +101,7 @@ export async function runKeyboardInteractions(
             `new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`
           )
           .catch((error: unknown) => {
-            noteSuppressedError("interactions.runKeyboardInteractions", error, "probe");
+            noteSuppressedError("keyboard-interactions.runKeyboardInteractions", error, "probe");
           });
       }
 
@@ -113,7 +113,7 @@ export async function runKeyboardInteractions(
     } catch (error) {
       if (held)
         await page.keyboard.up(key).catch((error: unknown) => {
-          noteSuppressedError("interactions.runKeyboardInteractions-2", error, "probe");
+          noteSuppressedError("keyboard-interactions.runKeyboardInteractions-2", error, "probe");
         });
       keyboardEvaluateResults.push(...actionEvaluates);
       keyboardResults.push({

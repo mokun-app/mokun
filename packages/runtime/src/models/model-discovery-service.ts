@@ -105,7 +105,7 @@ export class ModelDiscoveryService {
     try {
       return this.deps.resolveGateway(provider);
     } catch (error) {
-      noteSuppressedError("model-discovery.resolveGateway", error, "probe");
+      noteSuppressedError("model-discovery-service.resolveGateway", error, "probe");
       return null;
     }
   }
@@ -201,7 +201,7 @@ export class ModelDiscoveryService {
       if (provider === "" || !this.needsRevalidation(provider)) continue;
       started.push(
         this.refresh(provider, "automatic").catch((error: unknown) => {
-          noteSuppressedError("model-discovery.revalidateProviders", error, "best-effort");
+          noteSuppressedError("model-discovery-service.revalidateProviders", error, "best-effort");
         })
       );
     }
@@ -225,7 +225,7 @@ export class ModelDiscoveryService {
       if (trigger === "explicit") this.openRelistAt.set(provider, now);
       started.push(
         this.refresh(provider, trigger).catch((error: unknown) => {
-          noteSuppressedError("model-discovery.revalidateOnOpen", error, "best-effort");
+          noteSuppressedError("model-discovery-service.revalidateOnOpen", error, "best-effort");
         })
       );
     }

@@ -56,7 +56,7 @@ export class SearchResultCache {
 
       return entry;
     } catch (error) {
-      noteSuppressedError("web-search.getCachedResult", error, "probe");
+      noteSuppressedError("web-search-cache.getCachedResult", error, "probe");
       return null;
     }
   }
@@ -96,7 +96,7 @@ export class SearchResultCache {
       writeFileAtomic(cachePath, JSON.stringify(entry), { durable: false });
     } catch (error) {
       // Ignore cache errors
-      noteSuppressedError("web-search.cacheResult", error);
+      noteSuppressedError("web-search-cache.cacheResult", error);
     }
   }
 }

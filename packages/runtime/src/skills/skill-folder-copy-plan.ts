@@ -30,7 +30,7 @@ export function skillFolderFiles(sourceDir: string, folderRel: string): string[]
         else out.push(child);
       } catch (error) {
         // A link that escapes the package or dangles is not copied.
-        noteSuppressedError("skill-file-copy.walk", error, "probe");
+        noteSuppressedError("skill-folder-copy-plan.walk", error, "probe");
       }
     }
   };

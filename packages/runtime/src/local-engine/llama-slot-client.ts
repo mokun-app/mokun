@@ -123,7 +123,7 @@ async function fetchLlamaSlots(
     if (!response.ok) return undefined;
     return parseLlamaSlotStates(await response.json());
   } catch (error) {
-    noteSuppressedError("kv-slot-flush.fetchLlamaSlots", error, "probe");
+    noteSuppressedError("llama-slot-client.fetchLlamaSlots", error, "probe");
     return undefined;
   } finally {
     clearTimeout(timer);

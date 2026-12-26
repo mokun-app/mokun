@@ -85,7 +85,7 @@ export function splitResponse(response: string): {
     const parsed: unknown = JSON.parse(head);
     return { json: isRecord(parsed) ? parsed : undefined, tail };
   } catch (error) {
-    noteSuppressedError("browser-pane-tool.split-response", error, "probe");
+    noteSuppressedError("browser-pane-handler-shared.split-response", error, "probe");
     return { json: undefined, tail };
   }
 }

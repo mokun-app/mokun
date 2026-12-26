@@ -93,7 +93,7 @@ function isDirectory(abs: string): boolean {
   try {
     return statSync(abs).isDirectory();
   } catch (error) {
-    noteSuppressedError("skill-file-copy.stat", error, "probe");
+    noteSuppressedError("skill-file-copy-handler.stat", error, "probe");
     return false;
   }
 }

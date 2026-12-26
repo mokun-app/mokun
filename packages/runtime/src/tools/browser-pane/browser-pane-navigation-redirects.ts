@@ -93,7 +93,7 @@ export async function refusedRedirectHop(
     try {
       next = new URL(location, base).href;
     } catch (error) {
-      noteSuppressedError("browser-pane-network-guard.location", error, "probe");
+      noteSuppressedError("browser-pane-navigation-redirects.location", error, "probe");
       return undefined;
     }
     const verdict = await admit(next, { pageUrl: base, mainFrameNavigation });
@@ -105,7 +105,7 @@ export async function refusedRedirectHop(
     try {
       current = await fetchHop(next, method);
     } catch (error) {
-      noteSuppressedError("browser-pane-network-guard.probe", error, "probe");
+      noteSuppressedError("browser-pane-navigation-redirects.probe", error, "probe");
       return undefined;
     }
     base = next;

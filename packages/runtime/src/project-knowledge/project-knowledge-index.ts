@@ -94,7 +94,7 @@ function openWorkspaceKnowledgeDbPath(workspaceRoot: string): string {
   try {
     return path.join(openHarnessOwnedDirSync(workspaceRoot, ".mokun"), "project-knowledge.db");
   } catch (error) {
-    noteSuppressedError("knowledge-index.mokun-dir", error, "best-effort");
+    noteSuppressedError("project-knowledge-index.mokun-dir", error, "best-effort");
     // Mokun's config dir, not os.tmpdir(): a sandboxed command may write TMPDIR
     // and could otherwise tamper with the index the model retrieves from.
     const key = createHash("sha256").update(workspaceRoot).digest("hex").slice(0, 16);
@@ -194,7 +194,7 @@ export class ProjectKnowledgeIndex implements KnowledgeIndex {
       try {
         return statSync(file).size;
       } catch (error) {
-        noteSuppressedError("project-knowledge.storage", error, "probe");
+        noteSuppressedError("project-knowledge-index.storage", error, "probe");
         return 0;
       }
     };

@@ -76,7 +76,7 @@ function isSourceMap(text: string): boolean {
       Array.isArray(parsed.sources)
     );
   } catch (error) {
-    noteSuppressedError("knowledge.source-map", error, "probe");
+    noteSuppressedError("project-knowledge-machine-chunks.source-map", error, "probe");
     return false;
   }
 }

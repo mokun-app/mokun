@@ -51,7 +51,7 @@ export class ChromePairingStore {
       await this.save(tokens);
     });
     this.chain = run.catch((error: unknown) =>
-      noteSuppressedError("chrome-extension.pairing-write", error, "best-effort")
+      noteSuppressedError("extension-pairing.pairing-write", error, "best-effort")
     );
     return run;
   }
@@ -83,7 +83,7 @@ export class ChromePairingStore {
       );
     } catch (error) {
       if (unknownErrorCode(error) !== "ENOENT") {
-        noteSuppressedError("chrome-extension.pairing-read", error, "probe");
+        noteSuppressedError("extension-pairing.pairing-read", error, "probe");
       }
       return {};
     }

@@ -77,7 +77,7 @@ function scanAssetDir(
   try {
     entries = readdirSync(currentDir, { withFileTypes: true });
   } catch (error) {
-    noteSuppressedError("lazy-loader.scanAssetDir", error, "probe");
+    noteSuppressedError("skill-assets.scanAssetDir", error, "probe");
     return;
   }
 
@@ -114,7 +114,7 @@ function scanAssetDir(
         out.push({ relativePath, content });
       } catch (error) {
         // skip unreadable
-        noteSuppressedError("lazy-loader.scanAssetDir", error, "probe");
+        noteSuppressedError("skill-assets.scanAssetDir", error, "probe");
       }
     }
   }

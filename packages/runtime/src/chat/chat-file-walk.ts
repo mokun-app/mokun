@@ -40,7 +40,7 @@ export function walkFiles(
   try {
     entries = fs.readdirSync(absoluteDir, { withFileTypes: true });
   } catch (error) {
-    noteSuppressedError("chat-files.walkFiles", error, "probe");
+    noteSuppressedError("chat-file-walk.walkFiles", error, "probe");
     return;
   }
   for (const entry of entries) {
@@ -56,7 +56,7 @@ export function walkFiles(
     try {
       visit(abs, ref, fs.statSync(abs));
     } catch (error) {
-      noteSuppressedError("chat-files.walkFiles-2", error, "probe");
+      noteSuppressedError("chat-file-walk.walkFiles-2", error, "probe");
       continue; // raced deletion — the file is gone, list the rest
     }
   }
@@ -130,7 +130,7 @@ export function libraryTops(libraryRoot: string): LibraryTop[] {
   try {
     entries = fs.readdirSync(libraryRoot, { withFileTypes: true });
   } catch (error) {
-    noteSuppressedError("chat-files.libraryTops", error, "probe");
+    noteSuppressedError("chat-file-walk.libraryTops", error, "probe");
     return [];
   }
   return entries

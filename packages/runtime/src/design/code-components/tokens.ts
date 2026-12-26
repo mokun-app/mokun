@@ -119,7 +119,7 @@ export async function readSheetFiles(root: string): Promise<SheetFile[]> {
         sheets.push({ file, text: await readFile(abs, "utf8") });
       }
     } catch (error) {
-      noteSuppressedError("design-code-components.tokens.read", error, "probe");
+      noteSuppressedError("tokens.tokens.read", error, "probe");
     }
   }
   return sheets;

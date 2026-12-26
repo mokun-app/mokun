@@ -52,7 +52,7 @@ export function readKnowledgeFamilies(
     for (const table of tables) families[table.family] += table.bytes;
     return { families, tables };
   } catch (error) {
-    noteSuppressedError("knowledge-footprint.dbstat", error, "probe");
+    noteSuppressedError("project-knowledge-families.dbstat", error, "probe");
     return null;
   }
 }

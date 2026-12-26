@@ -97,7 +97,7 @@ export function extractAttachmentAnalysisEvidence(
     parsed = value as Record<string, unknown>;
   } catch (error) {
     noteSuppressedError(
-      "attachment-evidence-policy.extractAttachmentAnalysisEvidence",
+      "attachment-analysis-evidence.extractAttachmentAnalysisEvidence",
       error,
       "probe"
     );

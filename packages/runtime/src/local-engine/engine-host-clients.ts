@@ -55,7 +55,9 @@ export class HostClients {
       )
     );
     socket.resume();
-    socket.on("error", (error) => noteSuppressedError("engine-host.socket", error, "best-effort"));
+    socket.on("error", (error) =>
+      noteSuppressedError("engine-host-clients.socket", error, "best-effort")
+    );
     socket.on("close", () => {
       this.sockets.delete(socket);
       if (!this.clients.delete(socket)) return;

@@ -119,7 +119,7 @@ export async function renderPackagePages(
     return await render(file, pages, workDir, longEdge);
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch((error: unknown) =>
-      noteSuppressedError("design-system-office.render-cleanup", error, "best-effort")
+      noteSuppressedError("design-system-office-render.render-cleanup", error, "best-effort")
     );
   }
 }
@@ -153,7 +153,7 @@ export async function renderLayoutPictures(
           : null
     };
   } catch (error) {
-    noteSuppressedError("design-system-office.render-layouts", error, "best-effort");
+    noteSuppressedError("design-system-office-render.render-layouts", error, "best-effort");
     return {
       pictures: new Map(),
       warning: designWarning("layout_pictures_failed", { detail: unknownErrorMessage(error) })

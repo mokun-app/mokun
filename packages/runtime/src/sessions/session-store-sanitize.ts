@@ -21,6 +21,6 @@ export function applyPendingSourceSanitize(db: DatabaseSync, id: string): void {
     const safe = redactSessionRecordForPersistence(data);
     writeSessionData(source, safe);
   } catch (error) {
-    noteSuppressedError("session-store.applyPendingSourceSanitize", error, "probe");
+    noteSuppressedError("session-store-sanitize.applyPendingSourceSanitize", error, "probe");
   }
 }

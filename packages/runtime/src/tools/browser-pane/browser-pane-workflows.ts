@@ -173,7 +173,7 @@ export async function listWorkflows(workspaceRoot: string): Promise<BrowserWorkf
   try {
     names = (await readdir(dir)).filter((entry) => entry.endsWith(".json"));
   } catch (error) {
-    noteSuppressedError("browser-workflows.list", error, "probe");
+    noteSuppressedError("browser-pane-workflows.list", error, "probe");
     return [];
   }
   const summaries: BrowserWorkflowSummary[] = [];
@@ -279,7 +279,7 @@ function parseWorkflowText(text: string): BrowserWorkflow | null {
   try {
     return parseWorkflow(JSON.parse(text));
   } catch (error) {
-    noteSuppressedError("browser-workflows.read", error, "probe");
+    noteSuppressedError("browser-pane-workflows.read", error, "probe");
     return null;
   }
 }

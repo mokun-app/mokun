@@ -66,7 +66,7 @@ export function modifiedSince(abs: string, expected: number): number | null {
     const current = statSync(abs).mtimeMs;
     return current > expected + MTIME_EPSILON_MS ? current : null;
   } catch (error) {
-    noteSuppressedError("design-page-edit.modifiedSince", error, "probe");
+    noteSuppressedError("design-page-access.modifiedSince", error, "probe");
     return null;
   }
 }

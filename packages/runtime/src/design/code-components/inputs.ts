@@ -21,7 +21,7 @@ export function hashFile(abs: string): string | null {
     if (!statSync(abs, { throwIfNoEntry: false })?.isFile()) return null;
     return createHash("sha256").update(readFileSync(abs)).digest("hex").slice(0, 16);
   } catch (error) {
-    noteSuppressedError("design-code-components.hash", error, "probe");
+    noteSuppressedError("inputs.hash", error, "probe");
     return null;
   }
 }

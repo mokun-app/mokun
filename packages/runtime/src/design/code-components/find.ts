@@ -105,7 +105,7 @@ async function readCapped(abs: string): Promise<string | null> {
     const info = await stat(abs);
     return info.isFile() && info.size <= MAX_MODULE_BYTES ? await readFile(abs, "utf8") : null;
   } catch (error) {
-    noteSuppressedError("design-code-components.read", error, "probe");
+    noteSuppressedError("find.read", error, "probe");
     return null;
   }
 }
@@ -116,7 +116,7 @@ async function readJson(abs: string): Promise<Record<string, unknown> | null> {
   try {
     return asRecord(JSON.parse(jsonrepair(text))) ?? null;
   } catch (error) {
-    noteSuppressedError("design-code-components.json", error, "probe");
+    noteSuppressedError("find.json", error, "probe");
     return null;
   }
 }

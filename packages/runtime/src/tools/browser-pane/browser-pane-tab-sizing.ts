@@ -95,7 +95,7 @@ export class BrowserPaneTabSizing {
     if (!inherited || this.emulations.has(page)) return undefined;
     this.storeEmulation(page, inherited);
     return applyColorScheme(page, inherited.colorScheme).catch((error: unknown) => {
-      noteSuppressedError("browser-pane-page-session.inheritScheme", error, "best-effort");
+      noteSuppressedError("browser-pane-tab-sizing.inheritScheme", error, "best-effort");
     });
   }
 
@@ -116,7 +116,7 @@ export class BrowserPaneTabSizing {
     const { page, cdp } = this.active();
     if (!cdp || (!clobbersDevice(this.emulationOf(page)) && this.zoomOf(page) === 1)) return;
     await cdp.send("Emulation.clearDeviceMetricsOverride").catch((error: unknown) => {
-      noteSuppressedError("browser-pane-page-session.restoreEmulation", error, "best-effort");
+      noteSuppressedError("browser-pane-tab-sizing.restoreEmulation", error, "best-effort");
     });
     await this.apply(this.active().page, true);
   }

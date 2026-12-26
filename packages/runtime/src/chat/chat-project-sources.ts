@@ -67,7 +67,7 @@ export function loadChatProjectManifest(workspaceRoot: string): ChatProjectManif
     if (!fs.existsSync(manifestPath)) return null;
     return JSON.parse(fs.readFileSync(manifestPath, "utf8")) as ChatProjectManifest;
   } catch (error) {
-    noteSuppressedError("chat-project-context.loadChatProjectManifest", error, "probe");
+    noteSuppressedError("chat-project-sources.loadChatProjectManifest", error, "probe");
     return null;
   }
 }
@@ -130,7 +130,7 @@ export function projectDocumentLine(workspaceRoot: string, doc: ChatProjectDocum
   try {
     if (stored) size = `, ${Math.max(1, Math.round(fs.statSync(stored).size / 1024))} KB`;
   } catch (error) {
-    noteSuppressedError("chat-project-context.projectDocumentLine", error, "probe");
+    noteSuppressedError("chat-project-sources.projectDocumentLine", error, "probe");
   }
   return `- ${doc.name ?? path.basename(stored ?? "")} (${stored ?? "(missing path)"}${size})`;
 }

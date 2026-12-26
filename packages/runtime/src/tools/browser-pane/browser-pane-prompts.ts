@@ -246,7 +246,7 @@ export async function untilPageBlocks<T>(
     ]);
     if (!outcome.settled) {
       work.catch((error: unknown) => {
-        noteSuppressedError("browser-pane.released-page-work", error, "best-effort");
+        noteSuppressedError("browser-pane-prompts.released-page-work", error, "best-effort");
       });
     }
     return outcome;

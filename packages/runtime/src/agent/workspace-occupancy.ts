@@ -44,7 +44,7 @@ export async function findSpecMarkdownFiles(workspaceRoot: string): Promise<stri
     });
     return markdownFiles.filter(isSpecMarkdownPath).sort();
   } catch (error) {
-    noteSuppressedError("greenfield-task-detection.findSpecMarkdownFiles", error, "probe");
+    noteSuppressedError("workspace-occupancy.findSpecMarkdownFiles", error, "probe");
     return [];
   }
 }
@@ -56,7 +56,7 @@ async function hasProjectManifest(workspaceRoot: string): Promise<boolean> {
       return true;
     } catch (error) {
       // missing this manifest
-      noteSuppressedError("greenfield-task-detection.hasProjectManifest", error, "probe");
+      noteSuppressedError("workspace-occupancy.hasProjectManifest", error, "probe");
     }
   }
   return false;
@@ -121,7 +121,7 @@ async function listVisibleRootEntries(workspaceRoot: string): Promise<string[]> 
       .filter((e) => !e.name.startsWith(".") && e.name !== "node_modules")
       .map((e) => e.name);
   } catch (error) {
-    noteSuppressedError("greenfield-task-detection.listVisibleRootEntries", error, "probe");
+    noteSuppressedError("workspace-occupancy.listVisibleRootEntries", error, "probe");
     return [];
   }
 }
@@ -144,7 +144,7 @@ async function sampleWorkspaceCodeAndSpec(
     try {
       entries = await readdir(current.abs, { withFileTypes: true });
     } catch (error) {
-      noteSuppressedError("greenfield-task-detection.sampleWorkspaceCodeAndSpec", error, "probe");
+      noteSuppressedError("workspace-occupancy.sampleWorkspaceCodeAndSpec", error, "probe");
       continue;
     }
 

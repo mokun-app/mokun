@@ -24,7 +24,7 @@ export function readBootstrapMarker(workspaceRoot: string): Promise<StackBootstr
     const parsed = JSON.parse(raw) as StackBootstrapMarker;
     if (parsed?.version === 1 && parsed.stack && parsed.family) return Promise.resolve(parsed);
   } catch (error) {
-    noteSuppressedError("marker.readBootstrapMarker", error, "probe");
+    noteSuppressedError("stack-marker.readBootstrapMarker", error, "probe");
   }
   return Promise.resolve(null);
 }

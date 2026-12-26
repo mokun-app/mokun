@@ -238,7 +238,7 @@ function singleReadTarget(absolute: string): Pick<PathBoundaryVerdict, "path" | 
   try {
     if (statSync(absolute).isFile()) return { path: absolute, rememberPrefix: absolute };
   } catch (error) {
-    noteSuppressedError("path-boundary-policy.singleReadTarget", error, "probe");
+    noteSuppressedError("path-boundary-read.singleReadTarget", error, "probe");
   }
   return { rememberPrefix: absolute };
 }

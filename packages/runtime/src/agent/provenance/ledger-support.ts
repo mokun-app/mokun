@@ -59,7 +59,7 @@ export function parsedUrl(url: string): URL | undefined {
   try {
     return new URL(url);
   } catch (error) {
-    noteSuppressedError("untrusted-content-ledger.parsedUrl", error, "probe");
+    noteSuppressedError("ledger-support.parsedUrl", error, "probe");
     return undefined;
   }
 }

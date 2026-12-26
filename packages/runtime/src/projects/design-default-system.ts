@@ -36,7 +36,8 @@ export function appDefault(configDir: string): AppDefault {
   const settings = loadGlobalProviderSettings(configDir);
   const id = settings.defaultDesignSystem?.trim() ?? "";
   const problem = id ? designSystemProblem(configDir, id) : null;
-  if (problem) noteSuppressedError("design-folder-system.app-default", new Error(problem), "probe");
+  if (problem)
+    noteSuppressedError("design-default-system.app-default", new Error(problem), "probe");
   const usable = id && !problem ? id : null;
   return {
     design: usable,

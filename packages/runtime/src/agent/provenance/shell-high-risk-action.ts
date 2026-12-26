@@ -229,7 +229,7 @@ function hostOfAnyUrl(url: string): string | undefined {
   try {
     return new URL(url).hostname.toLowerCase();
   } catch (error) {
-    noteSuppressedError("high-risk-action-guard.hostOfAnyUrl", error, "probe");
+    noteSuppressedError("shell-high-risk-action.hostOfAnyUrl", error, "probe");
     return undefined;
   }
 }

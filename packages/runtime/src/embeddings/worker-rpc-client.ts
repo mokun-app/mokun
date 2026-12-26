@@ -203,7 +203,7 @@ export class WorkerRpcClient {
       try {
         worker.postMessage({ type: "cancel", id } satisfies RpcCancel);
       } catch (error) {
-        noteSuppressedError("worker-rpc.cancel", error, "best-effort");
+        noteSuppressedError("worker-rpc-client.cancel", error, "best-effort");
       }
     };
     if (signal.aborted) {

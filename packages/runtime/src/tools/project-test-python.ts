@@ -60,7 +60,7 @@ export function hasPythonTestMarker(workspaceRoot: string): boolean {
   try {
     return readdirSync(path.join(workspaceRoot, "tests")).some((name) => name.endsWith(".py"));
   } catch (error) {
-    noteSuppressedError("project-test-resolve.hasPythonTestMarker", error, "probe");
+    noteSuppressedError("project-test-python.hasPythonTestMarker", error, "probe");
     return false;
   }
 }

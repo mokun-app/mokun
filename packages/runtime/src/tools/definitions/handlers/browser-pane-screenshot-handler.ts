@@ -24,7 +24,7 @@ async function keptScreenshot(
   try {
     return await deps.keepToolImage(sessionId, file);
   } catch (error) {
-    noteSuppressedError("browser-pane-tool.keep-screenshot", error, "best-effort");
+    noteSuppressedError("browser-pane-screenshot-handler.keep-screenshot", error, "best-effort");
     return file;
   }
 }

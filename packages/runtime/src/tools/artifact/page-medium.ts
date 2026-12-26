@@ -30,7 +30,7 @@ export function readDesignProjectFact(workspaceRoot: string): DesignProjectFact 
     );
     return isRecord(parsed) ? normalizeDesignProjectFact(parsed.design) : null;
   } catch (error) {
-    noteSuppressedError("design-project-fact.parse", error, "probe");
+    noteSuppressedError("page-medium.parse", error, "probe");
     return null;
   }
 }

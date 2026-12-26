@@ -181,7 +181,7 @@ export function createAgentsHost(ctx: AgentRoutesHost): AgentsHost {
       try {
         return requireEntry(ctx, name, projectId).entry.mode ?? "agent";
       } catch (error) {
-        noteSuppressedError("agent-ipc-host.agentMode", error, "probe");
+        noteSuppressedError("agent-routes.agentMode", error, "probe");
         return undefined;
       }
     },

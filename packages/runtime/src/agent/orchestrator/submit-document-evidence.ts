@@ -32,7 +32,7 @@ function readsOnlyOwnOutput(argumentsJson: string, written: readonly string[]): 
   try {
     args = JSON.parse(argumentsJson);
   } catch (error) {
-    noteSuppressedError("numeric-claims.readsOnlyOwnOutput", error, "probe");
+    noteSuppressedError("submit-document-evidence.readsOnlyOwnOutput", error, "probe");
     return false;
   }
   const record = isRecord(args) ? args : {};

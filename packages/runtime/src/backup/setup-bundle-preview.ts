@@ -66,7 +66,7 @@ function sameTree(a: string, b: string): boolean {
   try {
     return skillContentDigest(realpathSync(a)) === skillContentDigest(realpathSync(b));
   } catch (error) {
-    noteSuppressedError("setup-bundle-import.sameTree", error, "probe");
+    noteSuppressedError("setup-bundle-preview.sameTree", error, "probe");
     return false;
   }
 }

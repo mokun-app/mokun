@@ -58,7 +58,7 @@ function relativeReference(reference: string): string | null {
   try {
     return decodeURIComponent(bare);
   } catch (error) {
-    noteSuppressedError("design-catalog-preview.reference", error, "probe");
+    noteSuppressedError("design-content-key.reference", error, "probe");
     return bare;
   }
 }
@@ -93,7 +93,7 @@ function hashFile(file: string): HashedFile | null {
     rememberHashed(file, hashed);
     return hashed;
   } catch (error) {
-    noteSuppressedError("design-catalog-preview.hash-file", error, "probe");
+    noteSuppressedError("design-content-key.hash-file", error, "probe");
     return null;
   }
 }

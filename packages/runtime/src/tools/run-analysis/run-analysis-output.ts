@@ -255,7 +255,7 @@ export async function writeOrAdoptOutput(
         }),
         options
       ).catch((error: unknown) => {
-        noteSuppressedError("run-analysis.adoptWrittenOutput", error, "best-effort");
+        noteSuppressedError("run-analysis-output.adoptWrittenOutput", error, "best-effort");
         return null;
       })
     : null;

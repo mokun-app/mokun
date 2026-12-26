@@ -112,6 +112,6 @@ export function guardRequestListener(
  */
 export function guardWebSocket(ws: WebSocket): void {
   ws.on("error", (error: Error) => {
-    noteSuppressedError("ipc-server.ws", error, "best-effort");
+    noteSuppressedError("ipc-crash-boundary.ws", error, "best-effort");
   });
 }

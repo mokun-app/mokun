@@ -110,7 +110,11 @@ export async function renderSlidePictures(
         if (png) pictures.set(from + offset, await slideJpeg(png));
       }
     } catch (error) {
-      noteSuppressedError("design-system-office.render-slides", error, "best-effort");
+      noteSuppressedError(
+        "design-system-office-slide-pictures.render-slides",
+        error,
+        "best-effort"
+      );
       const reason = unknownErrorMessage(error);
       failed.set(reason, [...(failed.get(reason) ?? []), ...numbers]);
     }

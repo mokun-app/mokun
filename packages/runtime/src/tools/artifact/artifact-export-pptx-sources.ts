@@ -258,7 +258,7 @@ export async function resolveLayerSource(
       ? candidate
       : null;
   } catch (error) {
-    noteSuppressedError("artifact-export.layer-source", error, "best-effort");
+    noteSuppressedError("artifact-export-pptx-sources.layer-source", error, "best-effort");
     return null;
   }
 }

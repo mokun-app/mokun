@@ -46,7 +46,7 @@ export async function writeStorageSnapshot(
     };
     await writeOwnerOnlyFileAtomic(storageStatePathOf(jarFilePath), JSON.stringify(doc));
   } catch (error) {
-    noteSuppressedError("browser-pane-cookies.storage-save", error, "best-effort");
+    noteSuppressedError("browser-pane-storage-state.storage-save", error, "best-effort");
   }
 }
 
@@ -60,7 +60,7 @@ export async function readStorageSnapshot(
     parsed = JSON.parse(await readFile(storageStatePathOf(jarFilePath), "utf8"));
   } catch (error) {
     if (unknownErrorCode(error) !== "ENOENT") {
-      noteSuppressedError("browser-pane-cookies.storage-load", error, "probe");
+      noteSuppressedError("browser-pane-storage-state.storage-load", error, "probe");
     }
     return null;
   }
@@ -73,7 +73,7 @@ export async function readStorageSnapshot(
     const state = unsealJson(parsed.sealed, key);
     return typeof state === "object" && state !== null ? JSON.stringify(state) : null;
   } catch (error) {
-    noteSuppressedError("browser-pane-cookies.storage-load", error, "probe");
+    noteSuppressedError("browser-pane-storage-state.storage-load", error, "probe");
     return null;
   }
 }
@@ -82,6 +82,6 @@ export async function removeStorageSnapshot(jarFilePath: string): Promise<void> 
   try {
     await rm(storageStatePathOf(jarFilePath), { force: true });
   } catch (error) {
-    noteSuppressedError("browser-pane-cookies.storage-remove", error, "best-effort");
+    noteSuppressedError("browser-pane-storage-state.storage-remove", error, "best-effort");
   }
 }

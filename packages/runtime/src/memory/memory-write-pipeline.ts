@@ -292,7 +292,7 @@ async function createWithSemanticDedup(
     await embedAndStoreExactlyOnce(deps, created.record);
   } catch (error) {
     // Best-effort; backfill will catch it.
-    noteSuppressedError("memory-service.createWithSemanticDedup", error);
+    noteSuppressedError("memory-write-pipeline.createWithSemanticDedup", error);
   }
   const kept = related && !created.superseded?.includes(related.id) ? [related] : undefined;
   return { ...created, related: kept, confirmedExisting: false };
