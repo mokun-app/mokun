@@ -8,8 +8,8 @@ import type { SQLInputValue } from "node:sqlite";
 
 import type { LookedSignature } from "./due-policy.js";
 
-import { LedgerBookkeeping, type FileSignature } from "./agent-run-ledger-bookkeeping.js";
-import type { Row } from "./agent-run-ledger-db.js";
+import type { FileSignature, LedgerBookkeeping } from "./agent-run-ledger-bookkeeping.js";
+import type { LedgerDb, Row } from "./agent-run-ledger-db.js";
 
 export type DueKind = "schedule" | "folder";
 
@@ -61,7 +61,16 @@ function toDue(row: Row): DueOccurrence {
 const KEY_WHERE = "project_root = ? AND agent = ? AND trigger_key = ? AND target = ?";
 const keyParams = (k: DueKey): SQLInputValue[] => [k.projectRoot, k.agent, k.triggerKey, k.target];
 
-export class LedgerDue extends LedgerBookkeeping {
+/** The database, and the two bookkeeping steps a due occurrence is claimed and handed over with. */
+interface DueDeps {
+  database: Pick<LedgerDb, "sql" | "rows" | "write" | "changed">;
+  claimSchedule: LedgerBookkeeping["claimSchedule"];
+  markSeen: LedgerBookkeeping["markSeen"];
+}
+
+export class LedgerDue {
+  constructor(private readonly deps: DueDeps) {}
+
   /**
    * Claims a schedule slot (see `claimSchedule`) and, when `due`, remembers it
    * as waiting to start — one transaction, so of two runtimes exactly one gets
@@ -75,14 +84,16 @@ export class LedgerDue extends LedgerBookkeeping {
     now: number;
     due: boolean;
   }): boolean {
-    return this.write(() => {
+    return this.deps.database.write(() => {
       const { projectRoot, agent, triggerKey, iso } = input;
-      if (!this.claimSchedule(projectRoot, agent, triggerKey, iso)) return false;
+      if (!this.deps.claimSchedule(projectRoot, agent, triggerKey, iso)) return false;
       if (input.due) {
-        this.sql(
-          `INSERT OR IGNORE INTO due_occurrences (project_root, agent, trigger_key, target, kind,
+        this.deps.database
+          .sql(
+            `INSERT OR IGNORE INTO due_occurrences (project_root, agent, trigger_key, target, kind,
              due_at, attempts, next_attempt_at) VALUES (?, ?, ?, ?, 'schedule', ?, 0, ?)`
-        ).run(projectRoot, agent, triggerKey, iso, input.now, input.now);
+          )
+          .run(projectRoot, agent, triggerKey, iso, input.now, input.now);
       }
       return true;
     }, false);
@@ -98,9 +109,10 @@ export class LedgerDue extends LedgerBookkeeping {
     sig: FileSignature,
     now: number
   ): void {
-    this.write(() => {
-      const result = this.sql(
-        `INSERT INTO due_occurrences (project_root, agent, trigger_key, target, kind, due_at,
+    this.deps.database.write(() => {
+      const result = this.deps.database
+        .sql(
+          `INSERT INTO due_occurrences (project_root, agent, trigger_key, target, kind, due_at,
            attempts, next_attempt_at, size, mtime_ms, looked_at)
          VALUES (?, ?, ?, ?, 'folder', ?, 0, ?, ?, ?, ?)
          ON CONFLICT (project_root, agent, trigger_key, target) DO UPDATE SET
@@ -108,18 +120,19 @@ export class LedgerDue extends LedgerBookkeeping {
            attempts = 0, next_attempt_at = excluded.next_attempt_at, last_reason = NULL
          WHERE due_occurrences.size IS NOT excluded.size
             OR due_occurrences.mtime_ms IS NOT excluded.mtime_ms`
-      ).run(
-        key.projectRoot,
-        key.agent,
-        key.triggerKey,
-        key.file,
-        now,
-        now,
-        sig.size,
-        sig.mtimeMs,
-        now
-      );
-      if (Number(result.changes) > 0) this.changed();
+        )
+        .run(
+          key.projectRoot,
+          key.agent,
+          key.triggerKey,
+          key.file,
+          now,
+          now,
+          sig.size,
+          sig.mtimeMs,
+          now
+        );
+      if (Number(result.changes) > 0) this.deps.database.changed();
     }, undefined);
   }
 
@@ -136,16 +149,15 @@ export class LedgerDue extends LedgerBookkeeping {
       params.push(filter.triggerKey);
     }
     const clause = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
-    return this.rows(
-      `SELECT * FROM due_occurrences ${clause} ORDER BY due_at, target`,
-      ...params
-    ).map(toDue);
+    return this.deps.database
+      .rows(`SELECT * FROM due_occurrences ${clause} ORDER BY due_at, target`, ...params)
+      .map(toDue);
   }
 
   /** An attempt did not start the occurrences: count it and say when the next one is. */
   failedDue(keys: readonly DueKey[], attempt: { nextAttemptAt: number; reason: string }): void {
-    this.write(() => {
-      const statement = this.sql(
+    this.deps.database.write(() => {
+      const statement = this.deps.database.sql(
         `UPDATE due_occurrences SET attempts = attempts + 1, next_attempt_at = ?, last_reason = ?
          WHERE ${KEY_WHERE}`
       );
@@ -153,7 +165,7 @@ export class LedgerDue extends LedgerBookkeeping {
         if (
           Number(statement.run(attempt.nextAttemptAt, attempt.reason, ...keyParams(key)).changes)
         ) {
-          this.changed();
+          this.deps.database.changed();
         }
       }
     }, undefined);
@@ -161,26 +173,25 @@ export class LedgerDue extends LedgerBookkeeping {
 
   /** Forgets occurrences (started, expired, dropped). */
   settleDue(keys: readonly DueKey[]): void {
-    this.write(() => {
-      const statement = this.sql(`DELETE FROM due_occurrences WHERE ${KEY_WHERE}`);
+    this.deps.database.write(() => {
+      const statement = this.deps.database.sql(`DELETE FROM due_occurrences WHERE ${KEY_WHERE}`);
       for (const key of keys) {
-        if (Number(statement.run(...keyParams(key)).changes) > 0) this.changed();
+        if (Number(statement.run(...keyParams(key)).changes) > 0) this.deps.database.changed();
       }
     }, undefined);
   }
 
   /** Forgets every due occurrence of an agent, optionally of one kind. */
   dropDueOf(projectRoot: string, agent: string, kind?: DueKind): void {
-    this.write(() => {
+    this.deps.database.write(() => {
       const result = kind
-        ? this.sql(
-            "DELETE FROM due_occurrences WHERE project_root = ? AND agent = ? AND kind = ?"
-          ).run(projectRoot, agent, kind)
-        : this.sql("DELETE FROM due_occurrences WHERE project_root = ? AND agent = ?").run(
-            projectRoot,
-            agent
-          );
-      if (Number(result.changes) > 0) this.changed();
+        ? this.deps.database
+            .sql("DELETE FROM due_occurrences WHERE project_root = ? AND agent = ? AND kind = ?")
+            .run(projectRoot, agent, kind)
+        : this.deps.database
+            .sql("DELETE FROM due_occurrences WHERE project_root = ? AND agent = ?")
+            .run(projectRoot, agent);
+      if (Number(result.changes) > 0) this.deps.database.changed();
     }, undefined);
   }
 
@@ -192,32 +203,34 @@ export class LedgerDue extends LedgerBookkeeping {
     key: Omit<DueKey, "target">,
     taken: ReadonlyArray<readonly [string, FileSignature]>
   ): void {
-    this.write(() => {
-      this.markSeen(key.triggerKey, taken);
-      const statement = this.sql(
+    this.deps.database.write(() => {
+      this.deps.markSeen(key.triggerKey, taken);
+      const statement = this.deps.database.sql(
         `DELETE FROM due_occurrences WHERE ${KEY_WHERE} AND size = ? AND mtime_ms = ?`
       );
       for (const [file, sig] of taken) {
         statement.run(...keyParams({ ...key, target: file }), sig.size, sig.mtimeMs);
       }
-      this.changed();
+      this.deps.database.changed();
     }, undefined);
   }
 
   /** A signal that plausibly fixes the cause arrived: every waiting occurrence may try now. */
   expediteDue(now: number): void {
-    this.write(() => {
-      const result = this.sql(
-        "UPDATE due_occurrences SET next_attempt_at = ? WHERE next_attempt_at > ?"
-      ).run(now, now);
-      if (Number(result.changes) > 0) this.changed();
+    this.deps.database.write(() => {
+      const result = this.deps.database
+        .sql("UPDATE due_occurrences SET next_attempt_at = ? WHERE next_attempt_at > ?")
+        .run(now, now);
+      if (Number(result.changes) > 0) this.deps.database.changed();
     }, undefined);
   }
 
   hasFolderBaseline(triggerKey: string): boolean {
     return (
-      this.rows("SELECT 1 AS hit FROM folder_baselines WHERE trigger_key = ?", triggerKey).length >
-      0
+      this.deps.database.rows(
+        "SELECT 1 AS hit FROM folder_baselines WHERE trigger_key = ?",
+        triggerKey
+      ).length > 0
     );
   }
 
@@ -231,12 +244,12 @@ export class LedgerDue extends LedgerBookkeeping {
     existing: ReadonlyArray<readonly [string, FileSignature]>,
     now: number
   ): boolean {
-    return this.write(() => {
-      const result = this.sql(
-        "INSERT OR IGNORE INTO folder_baselines (trigger_key, at) VALUES (?, ?)"
-      ).run(triggerKey, now);
+    return this.deps.database.write(() => {
+      const result = this.deps.database
+        .sql("INSERT OR IGNORE INTO folder_baselines (trigger_key, at) VALUES (?, ?)")
+        .run(triggerKey, now);
       if (Number(result.changes) === 0) return false;
-      this.markSeen(triggerKey, existing);
+      this.deps.markSeen(triggerKey, existing);
       return true;
     }, false);
   }

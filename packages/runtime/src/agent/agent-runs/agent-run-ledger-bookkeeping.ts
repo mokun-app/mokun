@@ -4,7 +4,7 @@
 import { permissionRuleIdentity } from "../../permissions/permission-rule-parse.js";
 import type { AllowedReadHits } from "./grant-suggestions.js";
 
-import { LedgerDb } from "./agent-run-ledger-db.js";
+import type { LedgerDb } from "./agent-run-ledger-db.js";
 import { capSeenFiles } from "./agent-run-ledger-store.js";
 
 /** What tells a replaced file from the one a run already took. */
@@ -13,10 +13,15 @@ export interface FileSignature {
   mtimeMs: number;
 }
 
-export class LedgerBookkeeping extends LedgerDb {
+/** What the bookkeeping reads and writes the ledger database through. */
+type BookkeepingDb = Pick<LedgerDb, "db" | "sql" | "rows" | "write" | "changed">;
+
+export class LedgerBookkeeping {
+  constructor(private readonly database: BookkeepingDb) {}
+
   /** The persistent run chat of a `session: same` agent, if one was recorded. */
   sameChatOf(projectRoot: string, agent: string): string | undefined {
-    const row = this.rows(
+    const row = this.database.rows(
       "SELECT session_id FROM same_chats WHERE project_root = ? AND agent = ?",
       projectRoot,
       agent
@@ -25,34 +30,32 @@ export class LedgerBookkeeping extends LedgerDb {
   }
 
   setSameChat(projectRoot: string, agent: string, sessionId: string): void {
-    this.write(() => {
-      this.sql(
-        "INSERT OR REPLACE INTO same_chats (project_root, agent, session_id) VALUES (?, ?, ?)"
-      ).run(projectRoot, agent, sessionId);
-      this.changed();
+    this.database.write(() => {
+      this.database
+        .sql("INSERT OR REPLACE INTO same_chats (project_root, agent, session_id) VALUES (?, ?, ?)")
+        .run(projectRoot, agent, sessionId);
+      this.database.changed();
     }, undefined);
   }
 
   /** The user's pause of an agent (`undefined`: never decided); see `agentPauseKey`. */
   pausedOf(pauseKey: string): boolean | undefined {
-    const row = this.rows("SELECT paused FROM pauses WHERE pause_key = ?", pauseKey)[0];
+    const row = this.database.rows("SELECT paused FROM pauses WHERE pause_key = ?", pauseKey)[0];
     return row ? row.paused === 1 : undefined;
   }
 
   setPaused(pauseKey: string, paused: boolean): void {
-    this.write(() => {
-      this.sql("INSERT OR REPLACE INTO pauses (pause_key, paused, at) VALUES (?, ?, ?)").run(
-        pauseKey,
-        paused ? 1 : 0,
-        Date.now()
-      );
-      this.changed();
+    this.database.write(() => {
+      this.database
+        .sql("INSERT OR REPLACE INTO pauses (pause_key, paused, at) VALUES (?, ?, ?)")
+        .run(pauseKey, paused ? 1 : 0, Date.now());
+      this.database.changed();
     }, undefined);
   }
 
   /** The reads the user allowed one at a time in runs of this agent. */
   allowedReadsOf(projectRoot: string, agent: string): AllowedReadHits {
-    const row = this.rows(
+    const row = this.database.rows(
       "SELECT hits FROM allowed_reads WHERE project_root = ? AND agent = ?",
       projectRoot,
       agent
@@ -61,11 +64,11 @@ export class LedgerBookkeeping extends LedgerDb {
   }
 
   setAllowedReads(projectRoot: string, agent: string, hits: AllowedReadHits): void {
-    this.write(() => {
-      this.sql(
-        "INSERT OR REPLACE INTO allowed_reads (project_root, agent, hits) VALUES (?, ?, ?)"
-      ).run(projectRoot, agent, JSON.stringify(hits));
-      this.changed();
+    this.database.write(() => {
+      this.database
+        .sql("INSERT OR REPLACE INTO allowed_reads (project_root, agent, hits) VALUES (?, ?, ?)")
+        .run(projectRoot, agent, JSON.stringify(hits));
+      this.database.changed();
     }, undefined);
   }
 
@@ -76,7 +79,7 @@ export class LedgerBookkeeping extends LedgerDb {
    */
   grantLastUsedAt(projectRoot: string, agent: string, rules: readonly string[]) {
     const latest = new Map<string, number>();
-    for (const row of this.rows(
+    for (const row of this.database.rows(
       "SELECT rule, at FROM grant_use WHERE project_root = ? AND agent = ?",
       projectRoot,
       agent
@@ -93,7 +96,7 @@ export class LedgerBookkeeping extends LedgerDb {
   }
 
   lastScheduledAt(projectRoot: string, agent: string, triggerKey: string): string | undefined {
-    const row = this.rows(
+    const row = this.database.rows(
       "SELECT at FROM schedule_cursors WHERE project_root = ? AND agent = ? AND trigger_key = ?",
       projectRoot,
       agent,
@@ -108,14 +111,16 @@ export class LedgerBookkeeping extends LedgerDb {
    * statement, so of two runtimes claiming one slot exactly one gets it.
    */
   claimSchedule(projectRoot: string, agent: string, triggerKey: string, iso: string): boolean {
-    return this.write(() => {
-      const result = this.sql(
-        `INSERT INTO schedule_cursors (project_root, agent, trigger_key, at) VALUES (?, ?, ?, ?)
+    return this.database.write(() => {
+      const result = this.database
+        .sql(
+          `INSERT INTO schedule_cursors (project_root, agent, trigger_key, at) VALUES (?, ?, ?, ?)
          ON CONFLICT (project_root, agent, trigger_key) DO UPDATE SET at = excluded.at
          WHERE schedule_cursors.at < excluded.at`
-      ).run(projectRoot, agent, triggerKey, iso);
+        )
+        .run(projectRoot, agent, triggerKey, iso);
       const advanced = Number(result.changes) > 0;
-      if (advanced) this.changed();
+      if (advanced) this.database.changed();
       return advanced;
     }, false);
   }
@@ -128,7 +133,7 @@ export class LedgerBookkeeping extends LedgerDb {
   /** The file is already known to the trigger with this size and mtime. */
   isSeen(triggerKey: string, file: string, sig: FileSignature): boolean {
     return (
-      this.rows(
+      this.database.rows(
         "SELECT 1 AS hit FROM seen_files WHERE trigger_key = ? AND file = ? AND size = ? AND mtime_ms = ?",
         triggerKey,
         file,
@@ -141,13 +146,13 @@ export class LedgerBookkeeping extends LedgerDb {
   /** Files handed to a run: a later add event of the same file and signature is no news. */
   markSeen(triggerKey: string, files: ReadonlyArray<readonly [string, FileSignature]>): void {
     if (files.length === 0) return;
-    this.write(() => {
-      const insert = this.sql(
+    this.database.write(() => {
+      const insert = this.database.sql(
         "INSERT OR REPLACE INTO seen_files (trigger_key, file, size, mtime_ms) VALUES (?, ?, ?, ?)"
       );
       for (const [file, sig] of files) insert.run(triggerKey, file, sig.size, sig.mtimeMs);
-      capSeenFiles(this.db, triggerKey);
-      this.changed();
+      capSeenFiles(this.database.db, triggerKey);
+      this.database.changed();
     }, undefined);
   }
 
@@ -178,17 +183,19 @@ export class LedgerBookkeeping extends LedgerDb {
       ["seen_files", ["trigger_key"], (k) => served.folderKeys.has(k)],
       ["folder_baselines", ["trigger_key"], (k) => served.folderKeys.has(k)]
     ];
-    this.write(() => {
+    this.database.write(() => {
       for (const [table, columns, keep] of tables) {
-        for (const row of this.rows(`SELECT DISTINCT ${columns.join(", ")} FROM ${table}`)) {
+        for (const row of this.database.rows(
+          `SELECT DISTINCT ${columns.join(", ")} FROM ${table}`
+        )) {
           const values = columns.map((column) => row[column] as string);
           const key = values.join("\n");
           const [root = "", agent = ""] = key.split("\n");
           if (!served.roots.has(root) || served.retain?.(root, agent)) continue;
           if (keep(key) && served.agents.has(`${root}\n${agent}`)) continue;
           const where = columns.map((column) => `${column} = ?`).join(" AND ");
-          this.sql(`DELETE FROM ${table} WHERE ${where}`).run(...values);
-          this.changed();
+          this.database.sql(`DELETE FROM ${table} WHERE ${where}`).run(...values);
+          this.database.changed();
         }
       }
       this.pruneDue(served);
@@ -197,7 +204,7 @@ export class LedgerBookkeeping extends LedgerDb {
 
   /** Inside a prune: due occurrences of agents and triggers that are gone. */
   private pruneDue(served: Parameters<LedgerBookkeeping["prune"]>[0]): void {
-    for (const row of this.rows(
+    for (const row of this.database.rows(
       "SELECT DISTINCT project_root, agent, kind, trigger_key FROM due_occurrences"
     )) {
       const root = row.project_root as string;
@@ -210,10 +217,10 @@ export class LedgerBookkeeping extends LedgerDb {
           ? served.scheduleKeys.has(`${root}\n${agent}\n${trigger}`)
           : served.folderKeys.has(trigger));
       if (alive) continue;
-      this.sql(
-        "DELETE FROM due_occurrences WHERE project_root = ? AND agent = ? AND trigger_key = ?"
-      ).run(root, agent, trigger);
-      this.changed();
+      this.database
+        .sql("DELETE FROM due_occurrences WHERE project_root = ? AND agent = ? AND trigger_key = ?")
+        .run(root, agent, trigger);
+      this.database.changed();
     }
   }
 }

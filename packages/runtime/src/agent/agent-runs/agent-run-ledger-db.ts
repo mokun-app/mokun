@@ -10,11 +10,11 @@ import { openLedgerDb } from "./agent-run-ledger-store.js";
 export type Row = Record<string, unknown>;
 
 export class LedgerDb {
-  protected readonly db: DatabaseSync;
-  protected readonly statements = new Map<string, StatementSync>();
-  protected readonly listeners = new Set<() => void>();
-  protected depth = 0;
-  protected touched = false;
+  readonly db: DatabaseSync;
+  private readonly statements = new Map<string, StatementSync>();
+  private readonly listeners = new Set<() => void>();
+  private depth = 0;
+  private touched = false;
 
   constructor(configDir: string) {
     this.db = openLedgerDb(configDir);
@@ -31,7 +31,7 @@ export class LedgerDb {
     return () => this.listeners.delete(listener);
   }
 
-  protected sql(text: string): StatementSync {
+  sql(text: string): StatementSync {
     let statement = this.statements.get(text);
     if (!statement) {
       statement = this.db.prepare(text);
@@ -40,7 +40,7 @@ export class LedgerDb {
     return statement;
   }
 
-  protected rows(text: string, ...params: SQLInputValue[]): Row[] {
+  rows(text: string, ...params: SQLInputValue[]): Row[] {
     return this.sql(text).all(...params);
   }
 
@@ -49,7 +49,7 @@ export class LedgerDb {
    * outermost commit, and only when something was written. A failed write
    * rolls back and is noted, never thrown into the caller's turn.
    */
-  protected write<T>(fn: () => T, fallback: T): T {
+  write<T>(fn: () => T, fallback: T): T {
     if (this.depth > 0) return fn();
     this.depth++;
     let result = fallback;
@@ -76,7 +76,7 @@ export class LedgerDb {
   }
 
   /** Marks the current write as a change worth telling listeners about. */
-  protected changed(): void {
+  changed(): void {
     this.touched = true;
   }
 
