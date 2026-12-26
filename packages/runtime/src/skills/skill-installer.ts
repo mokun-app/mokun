@@ -221,6 +221,40 @@ async function stageSkillRoots(
   return { error: "Unsupported file type. Drop a .skill, .zip, skill folder, or SKILL.md." };
 }
 
+function installedResult(
+  first: SkillInstallPlan,
+  outcome: {
+    plans: readonly SkillInstallPlan[];
+    skippedSkills: Array<{ path: string; error: string }>;
+    idCollisions: SkillIdCollision[];
+  },
+  scope: "global" | "project" | undefined
+): SkillInstallResult {
+  const { plans, skippedSkills, idCollisions } = outcome;
+  return {
+    success: true,
+    skillId: first.skillId,
+    skillName: first.skillName,
+    installPath: first.installPath,
+    ...(scope ? { scope } : {}),
+    installedSkills: plans.map(({ skillId, skillName, installPath }) => ({
+      skillId,
+      skillName,
+      installPath
+    })),
+    ...(skippedSkills.length > 0 ? { skippedSkills } : {}),
+    ...(idCollisions.length > 0 ? { idCollisions } : {})
+  };
+}
+
+function removeStagingDir(dir: string): void {
+  try {
+    rmSync(dir, { recursive: true, force: true });
+  } catch (error) {
+    console.warn(`[skills] temp cleanup failed for ${dir}: ${unknownErrorMessage(error)}`);
+  }
+}
+
 export async function installSkillPackage(options: {
   sourcePath: string;
   targetRoot: string;
@@ -280,34 +314,13 @@ export async function installSkillPackage(options: {
     const origin = options.origin ?? LOCAL_INSTALL_ORIGIN;
     for (const plan of plans) replaceInstalledSkill(plan.skillRoot, plan.installPath, origin);
 
-    return {
-      success: true,
-      skillId: first.skillId,
-      skillName: first.skillName,
-      installPath: first.installPath,
-      ...(scope ? { scope } : {}),
-      installedSkills: plans.map(({ skillId, skillName, installPath }) => ({
-        skillId,
-        skillName,
-        installPath
-      })),
-      ...(skippedSkills.length > 0 ? { skippedSkills } : {}),
-      ...(idCollisions.length > 0 ? { idCollisions } : {})
-    };
+    return installedResult(first, { plans, skippedSkills, idCollisions }, scope);
   } catch (error) {
     return {
       success: false,
       error: unknownErrorMessage(error)
     };
   } finally {
-    if (staging.dir) {
-      try {
-        rmSync(staging.dir, { recursive: true, force: true });
-      } catch (error) {
-        console.warn(
-          `[skills] temp cleanup failed for ${staging.dir}: ${unknownErrorMessage(error)}`
-        );
-      }
-    }
+    if (staging.dir) removeStagingDir(staging.dir);
   }
 }

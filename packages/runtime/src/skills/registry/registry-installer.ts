@@ -6,6 +6,25 @@ import { reviewSkillPackage, withRegistryAudits } from "./skill-install-review.j
 import type { RegistryInstallProvenance, RegistryInstallResult } from "./types.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 
+function registryInstallSuccess(
+  installResult: Awaited<ReturnType<typeof installSkillPackage>>,
+  installPath: string,
+  review: ReturnType<typeof withRegistryAudits>,
+  provenance: RegistryInstallProvenance
+): RegistryInstallResult {
+  return {
+    success: true,
+    ...(installResult.skillId ? { skillId: installResult.skillId } : {}),
+    ...(installResult.skillName ? { skillName: installResult.skillName } : {}),
+    installPath,
+    ...(installResult.installedSkills ? { installedSkills: installResult.installedSkills } : {}),
+    ...(installResult.idCollisions?.length ? { idCollisions: installResult.idCollisions } : {}),
+    ...(installResult.scope ? { scope: installResult.scope } : {}),
+    review,
+    provenance
+  };
+}
+
 export async function installSkillFromRegistry(options: {
   namespace: string;
   slug: string;
@@ -63,17 +82,7 @@ export async function installSkillFromRegistry(options: {
       };
     }
 
-    return {
-      success: true,
-      ...(installResult.skillId ? { skillId: installResult.skillId } : {}),
-      ...(installResult.skillName ? { skillName: installResult.skillName } : {}),
-      installPath: installResult.installPath,
-      ...(installResult.installedSkills ? { installedSkills: installResult.installedSkills } : {}),
-      ...(installResult.idCollisions?.length ? { idCollisions: installResult.idCollisions } : {}),
-      ...(installResult.scope ? { scope: installResult.scope } : {}),
-      review,
-      provenance
-    };
+    return registryInstallSuccess(installResult, installResult.installPath, review, provenance);
   } catch (error) {
     return {
       success: false,

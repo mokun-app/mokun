@@ -157,23 +157,7 @@ function mcpServers(config: unknown): Array<[string, Record<string, unknown>]> {
   );
 }
 
-/** Preview of the plugin at `pluginRoot` (a staged copy or an install). */
-export function previewClaudePluginDir(pluginRoot: string): ClaudePluginLocalPreview {
-  const manifest = readJson(path.join(pluginRoot, CLAUDE_PLUGIN_MANIFEST));
-  if (!isRecord(manifest)) {
-    throw new Error(".claude-plugin/plugin.json is missing or not valid JSON.");
-  }
-  const name = typeof manifest["name"] === "string" ? manifest["name"].trim() : "";
-  if (!name) throw new Error(".claude-plugin/plugin.json has no plugin name.");
-  const install: ClaudePluginInstall = {
-    key: `${name}@${MOKUN_PLUGIN_MARKETPLACE}`,
-    pluginName: name,
-    marketplace: MOKUN_PLUGIN_MARKETPLACE,
-    installPath: pluginRoot,
-    scope: "user",
-    projectPath: undefined
-  };
-  const parts = readClaudePluginComponents(install);
+function skillComponents(pluginRoot: string): ClaudePluginComponentSummary[] {
   const components: ClaudePluginComponentSummary[] = [];
   for (const skillDir of claudePluginSkillDirs(pluginRoot)) {
     let meta: Record<string, unknown> = {};
@@ -186,19 +170,17 @@ export function previewClaudePluginDir(pluginRoot: string): ClaudePluginLocalPre
     const description = typeof meta["description"] === "string" ? meta["description"] : undefined;
     components.push({ kind: "skill", name: skillName, ...(description ? { description } : {}) });
   }
-  components.push(...markdownEntries(parts.commandsDir, "command"));
-  components.push(...markdownEntries(parts.agentsDir, "agent"));
+  return components;
+}
 
-  const warnings: ClaudePluginWarning[] = [];
-  const hookCount = parts.hooks ? hookCommandCount(parts.hooks.config) : 0;
-  if (hookCount > 0) {
-    components.push({ kind: "hook", name: `${hookCount} hook command(s)` });
-    warnings.push({
-      code: "hooks_need_approval",
-      message: `Declares ${hookCount} hook command(s). They run only after you approve the imported hooks in Settings → Hooks.`
-    });
-  }
-  for (const [serverName, server] of parts.mcp ? mcpServers(parts.mcp.config) : []) {
+/** Each declared server as a component, with what the user will be asked about it. */
+function addMcpComponents(
+  name: string,
+  config: unknown,
+  components: ClaudePluginComponentSummary[],
+  warnings: ClaudePluginWarning[]
+): void {
+  for (const [serverName, server] of config ? mcpServers(config) : []) {
     const mokunName = pluginMcpServerName(name, serverName);
     const remote = typeof server["url"] === "string";
     components.push({
@@ -220,6 +202,39 @@ export function previewClaudePluginDir(pluginRoot: string): ClaudePluginLocalPre
       });
     }
   }
+}
+
+/** Preview of the plugin at `pluginRoot` (a staged copy or an install). */
+export function previewClaudePluginDir(pluginRoot: string): ClaudePluginLocalPreview {
+  const manifest = readJson(path.join(pluginRoot, CLAUDE_PLUGIN_MANIFEST));
+  if (!isRecord(manifest)) {
+    throw new Error(".claude-plugin/plugin.json is missing or not valid JSON.");
+  }
+  const name = typeof manifest["name"] === "string" ? manifest["name"].trim() : "";
+  if (!name) throw new Error(".claude-plugin/plugin.json has no plugin name.");
+  const install: ClaudePluginInstall = {
+    key: `${name}@${MOKUN_PLUGIN_MARKETPLACE}`,
+    pluginName: name,
+    marketplace: MOKUN_PLUGIN_MARKETPLACE,
+    installPath: pluginRoot,
+    scope: "user",
+    projectPath: undefined
+  };
+  const parts = readClaudePluginComponents(install);
+  const components = skillComponents(pluginRoot);
+  components.push(...markdownEntries(parts.commandsDir, "command"));
+  components.push(...markdownEntries(parts.agentsDir, "agent"));
+
+  const warnings: ClaudePluginWarning[] = [];
+  const hookCount = parts.hooks ? hookCommandCount(parts.hooks.config) : 0;
+  if (hookCount > 0) {
+    components.push({ kind: "hook", name: `${hookCount} hook command(s)` });
+    warnings.push({
+      code: "hooks_need_approval",
+      message: `Declares ${hookCount} hook command(s). They run only after you approve the imported hooks in Settings → Hooks.`
+    });
+  }
+  addMcpComponents(name, parts.mcp?.config, components, warnings);
 
   const review = reviewSkillPackage(pluginRoot);
   const scripts = review.findings.filter((finding) => finding.code === "script_file").length;

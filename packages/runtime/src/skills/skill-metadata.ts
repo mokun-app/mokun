@@ -89,6 +89,38 @@ function parseOwnsOutput(raw: unknown): boolean | string | undefined {
 }
 
 /**
+ * `when_to_use` is appended to the description in the skill listing — it is
+ * where authors put trigger phrases, and the AVAILABLE SKILLS catalog is the
+ * model's only way to pick a skill (there is no lexical auto-activation).
+ */
+function listingDescription(meta: Record<string, unknown>): string {
+  const baseDescription = (meta["description"] as string) ?? "";
+  const whenToUse = typeof meta["when_to_use"] === "string" ? meta["when_to_use"].trim() : "";
+  return [baseDescription, whenToUse].filter(Boolean).join(" ");
+}
+
+function parsePriority(value: unknown): SkillPriority {
+  const rawPriority = value as string | undefined;
+  return (
+    rawPriority && ["low", "normal", "high", "critical"].includes(rawPriority)
+      ? rawPriority
+      : "normal"
+  ) as SkillPriority;
+}
+
+function parseDisallowedTools(raw: unknown): string[] | undefined {
+  const list = (Array.isArray(raw) ? raw : typeof raw === "string" ? [raw] : []).flatMap(
+    splitAllowedTools
+  );
+  return list.length > 0 ? list : undefined;
+}
+
+function parseAllowlistEntries(raw: unknown): string[] | undefined {
+  const list = parseInjectAllowlist(raw);
+  return list.length > 0 ? list : undefined;
+}
+
+/**
  * A discovered skill with metadata only — no body content, no assets.
  * Used during discovery for fast startup.
  */
@@ -210,18 +242,8 @@ export function readSkillMetadata(
       pluginName: context.pluginName,
       pluginMarketplace: context.pluginMarketplace
     });
-    // `when_to_use` is appended to the description in the skill listing — it is
-    // where authors put trigger phrases, and the AVAILABLE SKILLS catalog is the
-    // model's only way to pick a skill (there is no lexical auto-activation).
-    const baseDescription = (meta["description"] as string) ?? "";
-    const whenToUse = typeof meta["when_to_use"] === "string" ? meta["when_to_use"].trim() : "";
-    const description = [baseDescription, whenToUse].filter(Boolean).join(" ");
-    const rawPriority = meta["priority"] as string | undefined;
-    const priority: SkillPriority = (
-      rawPriority && ["low", "normal", "high", "critical"].includes(rawPriority)
-        ? rawPriority
-        : "normal"
-    ) as SkillPriority;
+    const description = listingDescription(meta);
+    const priority = parsePriority(meta["priority"]);
 
     return {
       id,
@@ -241,13 +263,7 @@ export function readSkillMetadata(
         typeof meta["argument-hint"] === "string" ? meta["argument-hint"].trim() : undefined,
       userInvocable:
         meta["user-invocable"] === undefined ? true : parseBooleanFlag(meta["user-invocable"]),
-      disallowedTools: (() => {
-        const raw = meta["disallowed-tools"];
-        const list = (Array.isArray(raw) ? raw : typeof raw === "string" ? [raw] : []).flatMap(
-          splitAllowedTools
-        );
-        return list.length > 0 ? list : undefined;
-      })(),
+      disallowedTools: parseDisallowedTools(meta["disallowed-tools"]),
       executionContext: parseSkillExecutionContext(meta["context"]),
       agent:
         typeof meta["agent"] === "string" && meta["agent"].trim()
@@ -263,12 +279,9 @@ export function readSkillMetadata(
       intermediateFiles: parseIntermediateFiles(meta["intermediate_files"]),
       deniedOutputs: parseDeniedOutputs(meta["denied_outputs"]),
       injectAssets: parseInjectAssets(meta["inject_assets"]),
-      injectAllowlist: (() => {
-        const list = parseInjectAllowlist(
-          meta["inject_allowlist"] ?? meta["inject_assets_allowlist"]
-        );
-        return list.length > 0 ? list : undefined;
-      })(),
+      injectAllowlist: parseAllowlistEntries(
+        meta["inject_allowlist"] ?? meta["inject_assets_allowlist"]
+      ),
       dependencies: parseSkillDependencies(meta)
     };
   } catch (error) {
