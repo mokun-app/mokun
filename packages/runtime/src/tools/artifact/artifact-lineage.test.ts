@@ -5,13 +5,12 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { copyArtifactUnit, writeUnitLineage } from "../../chat/design-unit-copy.js";
 import {
-  lineageCovering,
   normalizeLineageSource,
-  readEntryLineages,
   readLineage,
   writeLineage,
   type Lineage
 } from "./artifact-lineage.js";
+import { readEntryLineages } from "./artifact-lineage-entries.js";
 import { listChatArtifactPreviews } from "../../chat/chat-artifact-previews.js";
 import { listChatFiles, listProjectArtifacts } from "../../chat/chat-files.js";
 import { chatSessionRoot } from "../../workspace/chat-session-layout.js";
@@ -109,31 +108,6 @@ describe("readLineage", () => {
       title: "Wild Fern",
       folderName: "Brand"
     });
-  });
-});
-
-describe("lineageCovering", () => {
-  const unit = (ref: string): Lineage => ({
-    source: { kind: "design", projectId: "fern-1", title: "Wild Fern", ref },
-    base: BASE,
-    target: { kind: "library", ref: `library/Fern/${ref}` },
-    at: "2026-01-02T00:00:00.000Z"
-  });
-
-  it("picks the deepest covered root and falls back to the source alone", () => {
-    const lineages = [
-      { root: "pages/a", lineage: unit("a") },
-      { root: "pages/b", lineage: unit("b") }
-    ];
-    expect(lineageCovering(lineages, "pages/b/index.html", "library/Fern")?.source.ref).toBe("b");
-    expect(lineageCovering(lineages, "pages/ab/index.html", "library/Fern")?.base).toBeUndefined();
-    const outside = lineageCovering(lineages, "DESIGN.md", "library/Fern");
-    expect(outside).toMatchObject({
-      source: { kind: "design", projectId: "fern-1" },
-      target: { ref: "library/Fern" }
-    });
-    expect(outside?.base).toBeUndefined();
-    expect(lineageCovering([], "DESIGN.md", "library/Fern")).toBeNull();
   });
 });
 

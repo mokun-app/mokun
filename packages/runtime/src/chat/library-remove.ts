@@ -8,11 +8,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import {
-  readEntryLineages,
-  readLineage,
-  writeLineage
-} from "../tools/artifact/artifact-lineage.js";
+import { readLineage, writeLineage } from "../tools/artifact/artifact-lineage.js";
+import { readEntryLineages } from "../tools/artifact/artifact-lineage-entries.js";
 import { assertRealContainment, libraryNameFor, resolveChatFileRef } from "./chat-files.js";
 import { moveTree } from "./chat-keep.js";
 import { pruneKeptMoves, readKeptMoves, recordKeptMoves } from "../workspace/chat-kept.js";

@@ -2,7 +2,7 @@ import path from "node:path";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { IPC_CHAT_FILE_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
 import { disconnectCopy } from "../../chat/artifact-copies-index.js";
-import { pageLineageRoot } from "../../tools/artifact/artifact-lineage.js";
+import { pageLineageRoot } from "../../tools/artifact/artifact-lineage-entries.js";
 import {
   listChatFiles,
   listProjectArtifacts,

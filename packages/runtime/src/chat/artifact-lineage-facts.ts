@@ -4,10 +4,10 @@ import { folderVersion, unitStamp, unitVersion, type UnitStamp } from "./design-
 import { loadCopiesIndex, type CopiesIndex } from "./artifact-copies-index.js";
 import {
   readLineage,
-  type EntryLineage,
   type Lineage,
   type LineageTarget
 } from "../tools/artifact/artifact-lineage.js";
+import { type EntryLineage } from "../tools/artifact/artifact-lineage-entries.js";
 import { chatSessionRoot } from "../workspace/chat-session-layout.js";
 import { isValidSessionId } from "../workspace/session-id.js";
 

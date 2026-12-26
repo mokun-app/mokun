@@ -11,7 +11,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isUntouchedStarterCopy } from "../design/design-starter-copy-check.js";
-import { readEntryLineages, type Lineage } from "../tools/artifact/artifact-lineage.js";
+import { type Lineage } from "../tools/artifact/artifact-lineage.js";
+import { readEntryLineages } from "../tools/artifact/artifact-lineage-entries.js";
 import { promotionUnit, walkFiles } from "./chat-files.js";
 import { listKeptFiles } from "../workspace/chat-kept.js";
 import {

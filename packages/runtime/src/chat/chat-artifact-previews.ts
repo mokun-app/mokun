@@ -28,7 +28,8 @@ import { isMotionOutputType, pageHasMotion } from "../tools/artifact/artifact-vi
 import { isUntouchedStarterCopy } from "../design/design-starter-copy-check.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { sessionLineageReader, type Lineage } from "../tools/artifact/artifact-lineage.js";
+import { type Lineage } from "../tools/artifact/artifact-lineage.js";
+import { sessionLineageReader } from "../tools/artifact/artifact-lineage-entries.js";
 import { lineageFactsReader, type LineageFacts } from "./artifact-lineage-facts.js";
 import { isDesignSeedablePage, promotionUnit, walkFiles } from "./chat-files.js";
 import {

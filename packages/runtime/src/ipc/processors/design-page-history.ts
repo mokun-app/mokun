@@ -13,7 +13,8 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 
-import { pageLineage, type Lineage } from "../../tools/artifact/artifact-lineage.js";
+import { type Lineage } from "../../tools/artifact/artifact-lineage.js";
+import { pageLineage } from "../../tools/artifact/artifact-lineage-entries.js";
 import {
   runAuthor,
   type FileChange,

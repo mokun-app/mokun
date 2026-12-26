@@ -13,13 +13,12 @@ import {
   CHAT_LIBRARY_DIR,
   CHAT_SKILL_OUTPUT_DIR
 } from "../workspace/chat-session-layout.js";
+import { lineageWireFields, type Lineage } from "../tools/artifact/artifact-lineage.js";
 import {
   lineageCovering,
-  lineageWireFields,
   readEntryLineages,
-  type EntryLineage,
-  type Lineage
-} from "../tools/artifact/artifact-lineage.js";
+  type EntryLineage
+} from "../tools/artifact/artifact-lineage-entries.js";
 import { keptOriginOf, type KeptMove } from "../workspace/chat-kept.js";
 import { hasUserAddedMarker, libraryOriginOf, type LibraryOrigin } from "./library-origin.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";

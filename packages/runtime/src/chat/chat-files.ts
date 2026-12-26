@@ -16,11 +16,13 @@ import {
 } from "../workspace/chat-session-layout.js";
 import {
   lineageWireFields,
-  readEntryLineage,
-  sessionLineageReader,
   type DesignHandoffSource,
   type Lineage
 } from "../tools/artifact/artifact-lineage.js";
+import {
+  readEntryLineage,
+  sessionLineageReader
+} from "../tools/artifact/artifact-lineage-entries.js";
 import { lineageFactsReader, type LineageFacts } from "./artifact-lineage-facts.js";
 import { readKeptMoves } from "../workspace/chat-kept.js";
 import type { LibraryOrigin } from "./library-origin.js";
