@@ -2,15 +2,15 @@
  * "Sign in with ChatGPT" plan usage for an open-source / locally hosted app:
  * OAuth 2.0 + OIDC with PKCE against auth.openai.com, a public client (no
  * secret) registered dynamically on first sign-in. Pure protocol steps here —
- * URL building, the three token-endpoint calls, ID-token verification; the
- * loopback callback and PKCE are `utils/oauth-loopback.ts`, state and storage
- * live beside it.
+ * URL building and the three token-endpoint calls; ID-token verification is
+ * `chatgpt-plan-identity.ts`, the loopback callback and PKCE are
+ * `utils/oauth-loopback.ts`, state and storage live beside it.
  *
  * Model calls go to the public Responses API (`api.openai.com/v1`), never to
  * ChatGPT's `backend-api`.
  */
 
-import { createPublicKey, randomBytes, verify, type JsonWebKey } from "node:crypto";
+import { randomBytes } from "node:crypto";
 
 import { signInFailure } from "./chatgpt-plan-copy.js";
 import { truncate } from "../../utils/text-utils.js";
@@ -49,12 +49,6 @@ export const CHATGPT_PLAN_CALLBACK_PATH = "/auth/callback";
 
 const DYNAMIC_CLIENT_ID = "dynamic_agent_client";
 const HOST_ID_PREFIX = "urn:uuid:";
-
-/**
- * Clock drift an ID token's expiry tolerates.
- * @provenance contract
- */
-const ID_TOKEN_CLOCK_SKEW_MS = 60_000;
 
 export type FetchLike = (
   url: string,
@@ -125,6 +119,9 @@ export interface ChatgptPlanTokens {
   scopes: string[];
 }
 
+export const hasPlanScope = (tokens: ChatgptPlanTokens | undefined): boolean =>
+  !!tokens?.scopes.includes(CHATGPT_PLAN_DIRECT_SCOPE);
+
 /** The token endpoint's reply; `previous` fills what a refresh omits. */
 export function parseTokenResponse(
   body: unknown,
@@ -176,7 +173,7 @@ function oauthErrorCode(body: unknown): string | undefined {
 }
 
 /** A body that is not JSON (an HTML error page) is `undefined`, so the status decides the error. */
-function parseJsonBody(text: string): unknown {
+export function parseJsonBody(text: string): unknown {
   try {
     return text ? JSON.parse(text) : undefined;
   } catch (error) {
@@ -301,106 +298,4 @@ export async function revokeRefreshToken(
   );
   if (status !== 200)
     throw new ChatgptPlanHttpError(status, undefined, `Revocation answered ${status}`);
-}
-
-export interface OidcDocument {
-  jwksUri: string;
-  revocationEndpoint?: string;
-}
-
-export async function fetchOidcDocument(
-  fetchFn: FetchLike,
-  signal?: AbortSignal
-): Promise<OidcDocument> {
-  const reply = await fetchFn(CHATGPT_PLAN_DISCOVERY_URL, {
-    method: "GET",
-    headers: { accept: "application/json", "user-agent": CHATGPT_PLAN_AGENT_NAME },
-    ...(signal ? { signal } : {})
-  });
-  const parsed = reply.status === 200 ? parseJsonBody(await reply.text()) : undefined;
-  if (!isRecord(parsed)) {
-    throw new ChatgptPlanHttpError(reply.status, undefined, "OIDC discovery failed");
-  }
-  return {
-    jwksUri: typeof parsed.jwks_uri === "string" ? parsed.jwks_uri : CHATGPT_PLAN_JWKS_URL,
-    ...(typeof parsed.revocation_endpoint === "string"
-      ? { revocationEndpoint: parsed.revocation_endpoint }
-      : {})
-  };
-}
-
-export async function fetchJwks(
-  fetchFn: FetchLike,
-  jwksUri: string,
-  signal?: AbortSignal
-): Promise<JsonWebKey[]> {
-  const reply = await fetchFn(jwksUri, {
-    method: "GET",
-    headers: { accept: "application/json", "user-agent": CHATGPT_PLAN_AGENT_NAME },
-    ...(signal ? { signal } : {})
-  });
-  const parsed = reply.status === 200 ? parseJsonBody(await reply.text()) : undefined;
-  if (!isRecord(parsed) || !Array.isArray(parsed.keys)) {
-    throw new ChatgptPlanHttpError(reply.status, undefined, "JWKS fetch failed");
-  }
-  return parsed.keys.filter(isRecord);
-}
-
-export interface VerifiedIdentity {
-  subject: string;
-  email?: string;
-}
-
-function decodePart(part: string | undefined): Record<string, unknown> {
-  const parsed: unknown = JSON.parse(Buffer.from(part ?? "", "base64url").toString("utf8"));
-  if (!isRecord(parsed)) throw new Error("ID token part is not an object");
-  return parsed;
-}
-
-/**
- * Signature (RS256 / ES256 against the published keys), issuer, audience =
- * the issued client id, expiry and the attempt's nonce. A valid ID token only
- * proves who signed in; the plan permission is a scope on the token response.
- */
-export function verifyIdToken(
-  idToken: string,
-  args: { keys: JsonWebKey[]; clientId: string; nonce?: string; now: number }
-): VerifiedIdentity {
-  const [headerPart, payloadPart, signaturePart] = idToken.split(".");
-  if (!headerPart || !payloadPart || !signaturePart) throw new Error("ID token is malformed");
-  const header = decodePart(headerPart);
-  const alg = header.alg;
-  if (alg !== "RS256" && alg !== "ES256") throw new Error("ID token uses an unsupported algorithm");
-  const candidates = args.keys.filter(
-    (key) => (!header.kid || key.kid === header.kid) && key.kty === (alg === "RS256" ? "RSA" : "EC")
-  );
-  const signature = Buffer.from(signaturePart, "base64url");
-  const signed = Buffer.from(`${headerPart}.${payloadPart}`);
-  const valid = candidates.some((jwk) =>
-    verify(
-      "sha256",
-      signed,
-      alg === "ES256"
-        ? { key: createPublicKey({ key: jwk, format: "jwk" }), dsaEncoding: "ieee-p1363" }
-        : createPublicKey({ key: jwk, format: "jwk" }),
-      signature
-    )
-  );
-  if (!valid) throw new Error("ID token signature does not verify");
-
-  const claims = decodePart(payloadPart);
-  const audience = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (claims.iss !== CHATGPT_PLAN_ISSUER) throw new Error("ID token issuer is not OpenAI");
-  if (!audience.includes(args.clientId)) throw new Error("ID token is for another client");
-  if (typeof claims.exp !== "number" || claims.exp * 1000 < args.now - ID_TOKEN_CLOCK_SKEW_MS) {
-    throw new Error("ID token has expired");
-  }
-  if (args.nonce !== undefined && claims.nonce !== args.nonce) {
-    throw new Error("ID token nonce does not match");
-  }
-  if (typeof claims.sub !== "string" || !claims.sub) throw new Error("ID token has no subject");
-  return {
-    subject: claims.sub,
-    ...(typeof claims.email === "string" && claims.email ? { email: claims.email } : {})
-  };
 }

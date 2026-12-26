@@ -10,39 +10,27 @@ import type {
 } from "./chatgpt-plan-credentials.js";
 import {
   CHATGPT_PLAN_CALLBACK_PATH,
-  CHATGPT_PLAN_DIRECT_SCOPE,
   CHATGPT_PLAN_USAGE_URL,
-  buildAuthorizeUrl,
   classifyRefreshFailure,
-  describeExchangeFailure,
-  exchangeAuthorizationCode,
-  fetchJwks,
-  fetchOidcDocument,
+  hasPlanScope,
   mintAgentHostId,
   refreshAccessToken,
   revokeRefreshToken,
-  verifyIdToken,
   type ChatgptPlanTokens,
-  type FetchLike,
-  type OidcDocument
+  type FetchLike
 } from "./chatgpt-plan-protocol.js";
+import { fetchOidcDocument, type OidcDocument } from "./chatgpt-plan-identity.js";
+import { logSignIn, runSignIn } from "./chatgpt-plan-sign-in.js";
 import {
   authErrorPhrase,
   signInErrorPhrase,
-  signInFailure,
   type ChatgptPlanAuthErrorKind
 } from "./chatgpt-plan-copy.js";
 import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import { failOpenBounds, withLearnedRequest } from "../../utils/deadline.js";
 import { opClass } from "../../utils/learned-deadline.js";
-import {
-  createPkcePair,
-  randomUrlToken,
-  startCallbackServer,
-  type CallbackServer
-} from "../../utils/oauth-loopback.js";
-import { logRuntimeEvent } from "../../utils/runtime-log.js";
+import { startCallbackServer, type CallbackServer } from "../../utils/oauth-loopback.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export type ChatgptPlanState = "signed_out" | "signing_in" | "signed_in" | "needs_reauth";
@@ -92,22 +80,10 @@ export interface ChatgptPlanSessionDeps {
  */
 const REFRESH_SKEW_MS = 5 * 60_000;
 /**
- * The user may take their time in the browser (password manager, 2FA).
- * @provenance design
- */
-const SIGN_IN_TIMEOUT_MS = 10 * 60_000;
-
-/**
  * Deadline until the machine's own auth round trips are learned.
  * @provenance prior
  */
 const AUTH_REQUEST_PRIOR_MS = 15_000;
-
-const hasPlanScope = (tokens: ChatgptPlanTokens | undefined): boolean =>
-  !!tokens?.scopes.includes(CHATGPT_PLAN_DIRECT_SCOPE);
-
-/** One line per sign-in step in the runtime log (stderr): where an attempt stopped, never a token or a code. */
-const log = (message: string): void => logRuntimeEvent("chatgpt-plan", message);
 
 export class ChatgptPlanSession {
   private creds: ChatgptPlanCredentials | undefined;
@@ -308,11 +284,11 @@ export class ChatgptPlanSession {
           path: CHATGPT_PLAN_CALLBACK_PATH,
           connected: "ChatGPT is connected. You can return to Mokun."
         });
-        log(`sign-in started, waiting on ${server.redirectUri}`);
-        const done = this.runSignIn(server, options.openBrowser !== false)
+        logSignIn(`sign-in started, waiting on ${server.redirectUri}`);
+        const done = this.signIn(server, options.openBrowser !== false)
           .catch((error: unknown) => {
             this.lastError = signInErrorPhrase(error);
-            log(`sign-in ended: ${unknownErrorMessage(error)}`);
+            logSignIn(`sign-in ended: ${unknownErrorMessage(error)}`);
           })
           .finally(() => {
             server.close();
@@ -335,76 +311,19 @@ export class ChatgptPlanSession {
     return this.status();
   }
 
-  private async runSignIn(server: CallbackServer, openBrowser: boolean): Promise<void> {
-    const agentHostId = this.creds?.agentHostId ?? mintAgentHostId();
-    const known = this.creds?.registration;
-    const { verifier, challenge } = createPkcePair();
-    const state = randomUrlToken();
-    const nonce = randomUrlToken();
-    const url = buildAuthorizeUrl({
-      ...(known ? { clientId: known.clientId } : {}),
-      agentHostId,
-      redirectUri: server.redirectUri,
-      state,
-      nonce,
-      codeChallenge: challenge,
-      ...(known?.idToken ? { idTokenHint: known.idToken } : {}),
-      ...(known?.email ? { loginHint: known.email } : {}),
-      ...(known && !hasPlanScope(known.tokens) ? { forceConsent: true } : {})
-    });
-    const waiting = server.waitForCallback(state, SIGN_IN_TIMEOUT_MS);
-    waiting.catch((error: unknown) =>
-      noteSuppressedError("chatgpt-plan-session.wait", error, "probe")
+  private async signIn(server: CallbackServer, openBrowser: boolean): Promise<void> {
+    await this.commit(
+      await runSignIn(server, {
+        agentHostId: this.creds?.agentHostId ?? mintAgentHostId(),
+        known: this.creds?.registration,
+        request: this.request,
+        oidcDocument: () => this.oidcDocument(),
+        announceUrl: (url) => {
+          this.signInUrl = url;
+          if (openBrowser) this.deps.openUrl(url);
+        }
+      })
     );
-    this.signInUrl = url;
-    if (openBrowser) this.deps.openUrl(url);
-    const callback = await waiting;
-    log(
-      callback.kind === "code"
-        ? "browser returned with an authorization code"
-        : `browser returned with an error: ${callback.error}`
-    );
-    if (callback.kind === "error") {
-      throw callback.error === "access_denied"
-        ? signInFailure("chatgpt.signin.declined")
-        : signInFailure("chatgpt.signin.not_finished", { reason: callback.error });
-    }
-    const clientId = known?.clientId ?? callback.clientId;
-    if (!clientId) throw signInFailure("chatgpt.signin.no_client");
-    if (known && callback.clientId && callback.clientId !== known.clientId) {
-      throw signInFailure("chatgpt.signin.other_registration");
-    }
-    const tokens = await exchangeAuthorizationCode(this.request, {
-      clientId,
-      code: callback.code,
-      verifier,
-      redirectUri: server.redirectUri,
-      now: Date.now()
-    }).catch((error: unknown) => {
-      throw describeExchangeFailure(error);
-    });
-    if (!tokens.idToken) throw signInFailure("chatgpt.signin.no_id_token");
-    const { jwksUri } = await this.oidcDocument();
-    const identity = verifyIdToken(tokens.idToken, {
-      keys: await fetchJwks(this.request, jwksUri),
-      clientId,
-      nonce,
-      now: Date.now()
-    });
-    if (known && known.subject !== identity.subject) {
-      throw signInFailure("chatgpt.signin.other_account");
-    }
-    log(
-      `signed in; plan usage ${hasPlanScope(tokens) ? "granted" : "not granted"} (scopes: ${tokens.scopes.join(" ")})`
-    );
-    await this.commit({
-      clientId,
-      subject: identity.subject,
-      ...(identity.email ? { email: identity.email } : {}),
-      idToken: tokens.idToken,
-      tokens,
-      savedAt: Date.now()
-    });
   }
 
   /**
