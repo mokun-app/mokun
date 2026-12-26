@@ -17,7 +17,7 @@ import type { DirectEdit } from "../design/design-direct-edit.js";
 import {
   parsePickedElement,
   pickedElementSelector
-} from "../tools/browser-pane/browser-pane-pick-reference.js";
+} from "../tools/browser-pane/browser-pane-picked-element.js";
 import {
   alignParts,
   handleParts,

@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { CHAT_SURFACE_ARTIFACT_TOOL_SET } from "../agent/artifact-tool-names.js";
-import {
-  parsePickedElement,
-  type PickedElementSurface
-} from "../tools/browser-pane/browser-pane-pick-reference.js";
+import { type PickedElementSurface } from "../tools/browser-pane/browser-pane-pick-reference.js";
+import { parsePickedElement } from "../tools/browser-pane/browser-pane-picked-element.js";
 import { CHAT_TOOL_GROUP_MEMBERS } from "../tools/chat-tool-groups.js";
 import { isToolAllowedForClientProfile } from "../tools/chat-tool-surface.js";
 import { readDeckSlideNotes } from "../tools/artifact/design-deck-notes.js";

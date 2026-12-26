@@ -14,7 +14,7 @@ import { neutralizeControlMarkers } from "../utils/control-marker-neutralizer.js
 import {
   pickedElementSelector,
   type PickedElement
-} from "../tools/browser-pane/browser-pane-pick-reference.js";
+} from "../tools/browser-pane/browser-pane-picked-element.js";
 import { extractLeakedInbandCalls } from "../agent/dialect/inband-extract.js";
 import { parseJsonLenient } from "../agent/dialect/json-repair.js";
 import { coerceLooseJsonValue } from "../agent/dialect/tool-arg-json.js";

@@ -10,11 +10,11 @@
 
 import { selectionScope, sourceOuterExcerpt } from "../design/design-selection-context.js";
 import {
-  collapse,
   fenced,
   inlineCode,
   type PickedElementSurface
 } from "../tools/browser-pane/browser-pane-pick-reference.js";
+import { collapse } from "../tools/browser-pane/browser-pane-picked-element.js";
 import { sendableArtifactComments } from "../tools/artifact/artifact-comment-model.js";
 import {
   selectedArtifactComments,

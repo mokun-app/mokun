@@ -29,11 +29,13 @@ import { readHtmlTitle } from "../../chat/chat-artifact-previews.js";
 import { workspaceRefOf } from "../design-code-page.js";
 import {
   formatPickedElementReference,
+  pickedElementName
+} from "../../tools/browser-pane/browser-pane-pick-reference.js";
+import {
   parsePickedElement,
-  pickedElementName,
   pickedElementSelector,
   type PickedElement
-} from "../../tools/browser-pane/browser-pane-pick-reference.js";
+} from "../../tools/browser-pane/browser-pane-picked-element.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";

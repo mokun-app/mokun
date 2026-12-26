@@ -9,7 +9,7 @@ import {
   type SelectorCompound,
   type SelectorPart
 } from "./design-edit-selector.js";
-import { cssEscapeIdentifier } from "../browser-pane/browser-pane-pick-reference.js";
+import { cssEscapeIdentifier } from "../browser-pane/browser-pane-picked-element.js";
 import { RAW_TEXT_TAGS, type HtmlElement, type HtmlText } from "../../utils/html-tree.js";
 
 const lowerClassList = (el: HtmlElement): string[] =>

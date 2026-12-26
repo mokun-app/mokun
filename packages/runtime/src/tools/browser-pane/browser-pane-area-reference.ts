@@ -9,7 +9,8 @@
 import type { Page } from "playwright";
 import type { AttachmentReference } from "../../attachments/attachment-types.js";
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";
-import { collapse, fenced } from "./browser-pane-pick-reference.js";
+import { fenced } from "./browser-pane-pick-reference.js";
+import { collapse } from "./browser-pane-picked-element.js";
 import type { BrowserPaneRegion, BrowserPaneViewport } from "./browser-pane-types.js";
 
 /**

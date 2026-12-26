@@ -23,7 +23,7 @@ import {
 } from "../../design/design-quick-edit.js";
 import { momentVariant, timedDesignMoment } from "../../design/design-moments.js";
 import { parseDesignViewState, type DesignViewState } from "../../design/design-view-state.js";
-import type { PickedElement } from "../../tools/browser-pane/browser-pane-pick-reference.js";
+import type { PickedElement } from "../../tools/browser-pane/browser-pane-picked-element.js";
 import { runSerialized } from "../../utils/keyed-serial.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";

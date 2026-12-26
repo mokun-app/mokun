@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { pickedElementLabel } from "../tools/browser-pane/browser-pane-pick-reference.js";
 import {
   parsePickedElement,
-  pickedElementLabel,
   pickedElementSelector
-} from "../tools/browser-pane/browser-pane-pick-reference.js";
+} from "../tools/browser-pane/browser-pane-picked-element.js";
 import {
   DESIGN_DRAFT_MIN_INTERVAL_MS,
   DESIGN_PAINT_BUDGET_MS,

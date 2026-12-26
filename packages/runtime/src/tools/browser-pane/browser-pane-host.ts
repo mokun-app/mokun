@@ -66,9 +66,9 @@ export type { BrowserPaneEvaluateResult } from "./browser-pane-evaluate.js";
 export type { BrowserPaneLogEntry, BrowserPaneNetworkEntry } from "./browser-pane-log-entries.js";
 export {
   formatPickedElementReference,
-  type PickedElement,
   type PickedElementReference
 } from "./browser-pane-pick-reference.js";
+export { type PickedElement } from "./browser-pane-picked-element.js";
 export { normalizeBrowserPaneUrl } from "./browser-pane-url.js";
 export { BrowserPaneCookieJar } from "./browser-pane-cookie-jar.js";
 export { clampBrowserPaneDisplay } from "./browser-pane-display.js";

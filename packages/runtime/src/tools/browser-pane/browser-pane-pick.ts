@@ -23,7 +23,7 @@ import {
   parsePickedElement,
   pickedElementSelector,
   type PickedElement
-} from "./browser-pane-pick-reference.js";
+} from "./browser-pane-picked-element.js";
 import {
   boxInTop,
   frameOwnerChain,

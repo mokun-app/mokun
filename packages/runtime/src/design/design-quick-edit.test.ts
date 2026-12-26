@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   parsePickedElement,
   type PickedElement
-} from "../tools/browser-pane/browser-pane-pick-reference.js";
+} from "../tools/browser-pane/browser-pane-picked-element.js";
 import {
   applyQuickEdits,
   buildQuickEditBrief,

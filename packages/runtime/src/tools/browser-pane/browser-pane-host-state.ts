@@ -19,7 +19,7 @@ import { captureRegionPng, captureViewportPng } from "./browser-pane-emulation.j
 import type { BrowserPanePageSession } from "./browser-pane-page-session.js";
 import { currentToolCallSignal } from "../../utils/tool-call-context.js";
 import type { BrowserPaneDownload } from "./browser-pane-downloads.js";
-import type { PickedElement } from "./browser-pane-pick-reference.js";
+import type { PickedElement } from "./browser-pane-picked-element.js";
 import { pngDimensions } from "./browser-pane-screencast.js";
 import { zoomedScreenshot, type BrowserPaneZoomOptions } from "./browser-pane-zoom.js";
 import type {

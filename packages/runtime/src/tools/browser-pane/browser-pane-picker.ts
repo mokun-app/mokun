@@ -11,7 +11,7 @@ import {
   highlightElementAt,
   type PickScope
 } from "./browser-pane-pick.js";
-import type { PickedElement } from "./browser-pane-pick-reference.js";
+import type { PickedElement } from "./browser-pane-picked-element.js";
 import type { BrowserPaneUserInput } from "./browser-pane-types.js";
 
 /** The slice of the page session picking drives. */

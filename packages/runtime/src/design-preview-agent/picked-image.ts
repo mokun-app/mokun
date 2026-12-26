@@ -8,7 +8,7 @@
 import {
   parsePickedElement,
   pickedElementSelector
-} from "../tools/browser-pane/browser-pane-pick-reference.js";
+} from "../tools/browser-pane/browser-pane-picked-element.js";
 import { ariaOf, describeElement, findElementBySelector } from "./page-functions.js";
 import type { DesignPreviewImage } from "./protocol-shapes.js";
 

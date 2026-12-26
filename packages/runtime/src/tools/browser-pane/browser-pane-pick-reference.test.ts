@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { formatPickedElementReference, pickedElementLabel } from "./browser-pane-pick-reference.js";
 import {
   cssEscapeIdentifier,
-  formatPickedElementReference,
   parsePickedElement,
-  pickedElementLabel,
   pickedElementSelector
-} from "./browser-pane-pick-reference.js";
+} from "./browser-pane-picked-element.js";
 
 const raw = {
   tag: "button",

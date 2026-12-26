@@ -8,11 +8,13 @@
  */
 
 import {
-  pickedElementSelector,
-  type PickedElement,
   type PickedSlide,
   type PickedElementSurface
 } from "../tools/browser-pane/browser-pane-pick-reference.js";
+import {
+  pickedElementSelector,
+  type PickedElement
+} from "../tools/browser-pane/browser-pane-picked-element.js";
 import { scaleToolBudget } from "../utils/tool-call-context.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 import { deckSlidesAt } from "../tools/artifact/design-deck-notes.js";

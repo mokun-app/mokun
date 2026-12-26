@@ -11,7 +11,7 @@ import type {
   BrowserPaneDownloadNote
 } from "./browser-pane-downloads.js";
 import type { BrowserPaneEngine, BrowserPaneEngineKind } from "./browser-pane-engine.js";
-import type { PickedElement } from "./browser-pane-pick-reference.js";
+import type { PickedElement } from "./browser-pane-picked-element.js";
 import type { BrowserPanePrompt } from "./browser-pane-prompts.js";
 import type { RecentPagesStore } from "./browser-pane-recent-pages.js";
 
