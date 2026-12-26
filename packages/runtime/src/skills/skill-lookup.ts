@@ -1,7 +1,7 @@
 /**
  * Skill lookup — one resolver for "which skill does this key name?".
  *
- * Shared by `load_skill` (via SkillService.findMeta) and typed slash commands,
+ * Shared by `load_skill` (via SkillProjectView.findMeta) and typed slash commands,
  * so an id, a legacy id from persisted settings, a plugin skill's bare name,
  * and a separator-loose spelling resolve the same way everywhere.
  */

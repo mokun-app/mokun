@@ -7,10 +7,9 @@
  */
 
 import path from "node:path";
-import type { ActiveSkillSnapshot, OpenedSkill, SkillSettings } from "./types.js";
-import { resolveSkillContent, type DiscoveredSkillMeta, clearSkillCache } from "./lazy-loader.js";
-import { resolveSlashCommand, type SlashCommandResult } from "./slash-handler.js";
-import { resolveSkillInjectionTokenBudget } from "./skill-injection-budget.js";
+import type { ActiveSkillSnapshot, OpenedSkill, Skill, SkillSettings } from "./types.js";
+import { type DiscoveredSkillMeta, clearSkillCache } from "./lazy-loader.js";
+import type { SlashCommandResult } from "./slash-handler.js";
 import {
   activeSkillOutputPolicy,
   type ActiveSkillOutputPolicy,
@@ -23,8 +22,6 @@ import {
   activeSkillPolicyInputs
 } from "./active-skill-queries.js";
 import type { SkillPathLookup } from "../utils/skill-grant-roots.js";
-import { metadataToSkill } from "./skill-metadata.js";
-import { describeUnresolvedSkillKey } from "./skill-lookup.js";
 import {
   createSkillProgressiveDisclosureState,
   noteSkillDeliverableWrite,
@@ -33,15 +30,13 @@ import {
 } from "./skill-progressive-disclosure.js";
 import type { SkillHookOwner } from "./skill-hooks.js";
 import { createSkillCatalog, pruneUnusedRoots, type SkillCatalog } from "./skill-catalog.js";
-import { decideSkillLoad, type SkillLoadResult } from "./skill-load-decision.js";
+import type { ComposerCommandHint } from "../contracts/composer-command-hint.js";
+import type { SkillSurfaceMode } from "./skill-surface.js";
+import type { SkillLoadResult } from "./skill-load-decision.js";
 import { SkillProjectView } from "./skill-project-view.js";
-import {
-  invocationArgumentBinding,
-  lightSkillWithBody,
-  renderDelimitedSkillBody,
-  renderSkillBodies,
-  skillBodyCacheKey
-} from "./skill-body.js";
+import { SkillActivations } from "./skill-activations.js";
+import { SkillBodies } from "./skill-bodies.js";
+import { SkillInvocations } from "./skill-invocations.js";
 import type { SkillBodySpan } from "./skill-history.js";
 
 /**
@@ -50,43 +45,27 @@ import type { SkillBodySpan } from "./skill-history.js";
  * at one project root; the instance the host constructs is the catalog owner
  * and its first view (the process root).
  */
-export class SkillService extends SkillProjectView {
-  private sessionActiveSkills: Set<string> = new Set();
-  /** Skills that stay active across follow-up turns until /clear or a new session. */
-  private stickySessionSkills: Set<string> = new Set();
+export class SkillService {
+  /** The project this conversation looks at: its skills and switches. */
+  private readonly project: SkillProjectView;
+  /** What this conversation has activated and opened. */
+  private readonly activations = new SkillActivations();
   /** Tracks reference/* preload vs skill_output writes for progressive disclosure hints. */
   private progressiveDisclosure: SkillProgressiveDisclosureState =
     createSkillProgressiveDisclosureState();
 
-  /** Rendered bodies by skill, so a submit does not re-resolve SKILL.md files while they are unchanged. */
-  private readonly renderedBodies = new Map<string, string>();
-  /** Live prompt window (tokens) from the last submit; scales the body budget. */
-  private maxPromptTokens: number | undefined;
-  /**
-   * Skills a structural fact of THIS conversation's project keeps active —
-   * today the design skill of a Design tab project. Restored on every submit
-   * and kept across `/clear`; never chosen from the catalog. Per view: one
-   * runtime serves chats of several projects, so a deck project's skill must
-   * never reach a website project's chat.
-   */
-  private structuralSkills: string[] = [];
-  /**
-   * User-invoked-only skills the project's structural fact lets the model
-   * load itself — today the output-type skills of a Design tab project of type
-   * `auto`, whose skill picks the medium and loads that type's skill. Never
-   * active by itself.
-   */
-  private admissibleSkills: string[] = [];
-  /**
-   * Skills a tool result delivered to the model (the design medium entry):
-   * their files are readable with `read_skill_file`, but the skill is never
-   * active, so the body is not carried across compaction.
-   */
-  private openedSkills: Set<string> = new Set();
+  private readonly bodies: SkillBodies;
+  private readonly invocations: SkillInvocations;
 
   constructor(settings: SkillSettings, baseDir?: string, sharedCatalog?: SkillCatalog) {
-    super(sharedCatalog ?? createSkillCatalog(settings, baseDir ?? process.cwd()));
-    this.catalog.members.add(this);
+    const catalog = sharedCatalog ?? createSkillCatalog(settings, baseDir ?? process.cwd());
+    this.project = new SkillProjectView({ catalog });
+    this.bodies = new SkillBodies({ project: this.project });
+    this.invocations = new SkillInvocations({
+      project: this.project,
+      activations: this.activations
+    });
+    catalog.members.add(this);
   }
 
   /**
@@ -95,7 +74,8 @@ export class SkillService extends SkillProjectView {
    * clear or bust each other's skills. {@link release} it with the session.
    */
   forSession(): SkillService {
-    return new SkillService(this.catalog.defaults, this.catalog.baseDir, this.catalog);
+    const { catalog } = this.project;
+    return new SkillService(catalog.defaults, catalog.baseDir, catalog);
   }
 
   /**
@@ -105,40 +85,102 @@ export class SkillService extends SkillProjectView {
    */
   forProject(root: string): SkillService {
     const key = path.resolve(root);
-    let view = this.catalog.projectViews.get(key);
+    const { catalog } = this.project;
+    let view = catalog.projectViews.get(key);
     if (!view) {
-      view = new SkillService(this.catalog.defaults, this.catalog.baseDir, this.catalog);
-      this.catalog.members.delete(view);
-      view.root = key;
-      this.catalog.projectViews.set(key, view);
+      view = this.forSession();
+      catalog.members.delete(view);
+      view.project.lookAt(key);
+      catalog.projectViews.set(key, view);
     }
     return view;
   }
 
   /** Stop receiving catalog-wide updates (the conversation is gone); a root nobody looks at any more is dropped. */
   release(): void {
-    this.catalog.members.delete(this);
+    const { catalog } = this.project;
+    catalog.members.delete(this);
     pruneUnusedRoots(
-      this.catalog,
-      [...this.catalog.members].map((member) => member.root)
+      catalog,
+      [...catalog.members].map((member) => member.project.root)
     );
+  }
+
+  bindProject(root: string): this {
+    this.project.bindProject(root);
+    return this;
+  }
+
+  knownRoots(): string[] {
+    return this.project.knownRoots();
+  }
+
+  discover(): this {
+    this.project.discover();
+    return this;
+  }
+
+  addSkills(skills: Skill[]): this {
+    this.project.addSkills(skills);
+    return this;
+  }
+
+  listMeta(): DiscoveredSkillMeta[] {
+    return this.project.listMeta();
+  }
+
+  getById(id: string): Skill | undefined {
+    return this.project.getById(id);
+  }
+
+  hasSkills(): boolean {
+    return this.project.hasSkills();
+  }
+
+  setSurfaceMode(mode: SkillSurfaceMode): this {
+    this.project.setSurfaceMode(mode);
+    return this;
+  }
+
+  getSurfaceMode(): SkillSurfaceMode {
+    return this.project.getSurfaceMode();
+  }
+
+  listDiscoveredIdentities(): Array<{ id: string; sourceDir: string; mode: string | undefined }> {
+    return this.project.listDiscoveredIdentities();
+  }
+
+  setEnabled(enabled: boolean): this {
+    this.project.setEnabled(enabled);
+    return this;
+  }
+
+  setDisabledSkills(ids: readonly string[]): this {
+    this.project.setDisabledSkills(ids);
+    return this;
+  }
+
+  listCommandHints(): ComposerCommandHint[] {
+    return this.project.listCommandHints();
+  }
+
+  list(): string {
+    return this.project.list();
+  }
+
+  listCatalogEntries(): Array<{ id: string; name: string; description: string }> {
+    return this.project.listCatalogEntries();
   }
 
   /**
    * Keep these skills active in THIS conversation (its project's structural
-   * fact, see {@link structuralSkills}); `admissible` skills the model may load
-   * although they are user-invoked only. Takes effect at the next
+   * fact, see {@link SkillActivations.setStructural}); `admissible` skills the
+   * model may load although they are user-invoked only. Takes effect at the next
    * {@link prepareForPrompt}; an unchanged set costs nothing.
    */
   setStructuralSkills(ids: readonly string[], admissible: readonly string[] = []): this {
-    this.structuralSkills = [...new Set(ids)].sort();
-    this.admissibleSkills = [...new Set(admissible)].sort();
+    this.activations.setStructural(ids, admissible);
     return this;
-  }
-
-  private markSkillActive(skillId: string): void {
-    this.sessionActiveSkills.add(skillId);
-    this.stickySessionSkills.add(skillId);
   }
 
   /**
@@ -148,28 +190,17 @@ export class SkillService extends SkillProjectView {
    * No lexical auto-activation — the model picks from AVAILABLE SKILLS.
    */
   prepareForPrompt(options: { maxPromptTokens?: number | undefined } = {}): void {
-    if (!this.settings.enabled) return;
-    this.maxPromptTokens = options.maxPromptTokens;
-    this.sessionActiveSkills.clear();
-    for (const id of [...this.stickySessionSkills, ...this.structuralSkills]) {
-      const meta = this.metaById(id);
-      if (meta && this.isMetaVisible(meta)) this.sessionActiveSkills.add(id);
-    }
-  }
-
-  private effectiveTokenBudget(): number {
-    return resolveSkillInjectionTokenBudget(this.maxPromptTokens, this.settings.tokenBudget);
-  }
-
-  private injectionSettings(): SkillSettings {
-    return { ...this.settings, tokenBudget: this.effectiveTokenBudget() };
+    if (!this.project.settings.enabled) return;
+    this.bodies.setPromptWindow(options.maxPromptTokens);
+    this.activations.restore((id) => {
+      const meta = this.project.metaById(id);
+      return meta !== undefined && this.project.isMetaVisible(meta);
+    });
   }
 
   /** Clear sticky + active skills for the session. */
   clearSessionSkills(): void {
-    this.sessionActiveSkills.clear();
-    this.stickySessionSkills.clear();
-    this.openedSkills.clear();
+    this.activations.clear();
     this.progressiveDisclosure = createSkillProgressiveDisclosureState();
   }
 
@@ -181,7 +212,7 @@ export class SkillService extends SkillProjectView {
     const result = noteSkillReferenceRead(
       this.progressiveDisclosure,
       relativePath,
-      this.surfaceMode
+      this.project.getSurfaceMode()
     );
     this.progressiveDisclosure = result.state;
     return result.hint;
@@ -194,7 +225,7 @@ export class SkillService extends SkillProjectView {
 
   /** True when at least one skill is active for the current turn. */
   hasSessionActiveSkills(): boolean {
-    return this.sessionActiveSkills.size > 0;
+    return this.activations.hasActive();
   }
 
   /** UI snapshot of skills active this turn. */
@@ -204,7 +235,7 @@ export class SkillService extends SkillProjectView {
 
   /** The surface's skills active this turn (every active-skill query reads these). */
   private activeMeta(): DiscoveredSkillMeta[] {
-    return this.surfaceMeta().filter((m) => this.sessionActiveSkills.has(m.id));
+    return this.project.surfaceMeta().filter((m) => this.activations.isActive(m.id));
   }
 
   /** Active skills' ids and on-disk roots — for skill-relative file reads. */
@@ -217,10 +248,14 @@ export class SkillService extends SkillProjectView {
    * may read. Shell wrapping and policy keep reading the active set only.
    */
   getReadableSkillPaths(): SkillPathLookup[] {
-    const opened = this.surfaceMeta().filter(
-      (m) =>
-        this.openedSkills.has(m.id) && !this.sessionActiveSkills.has(m.id) && this.isMetaVisible(m)
-    );
+    const opened = this.project
+      .surfaceMeta()
+      .filter(
+        (m) =>
+          this.activations.isOpened(m.id) &&
+          !this.activations.isActive(m.id) &&
+          this.project.isMetaVisible(m)
+      );
     return activeSkillPaths([...this.activeMeta(), ...opened]);
   }
 
@@ -231,15 +266,7 @@ export class SkillService extends SkillProjectView {
    * surface.
    */
   openSkill(skillId: string): OpenedSkill | null {
-    const meta = this.metaById(skillId);
-    if (!this.settings.enabled || !meta || !this.isMetaVisible(meta)) return null;
-    this.openedSkills.add(meta.id);
-    return {
-      id: meta.id,
-      name: meta.name,
-      sourceDir: meta.sourceDir,
-      body: lightSkillWithBody(meta, this.baseDir).content
-    };
+    return this.invocations.open(skillId);
   }
 
   /** Policy inputs for active skills (output ownership, directives). */
@@ -267,20 +294,7 @@ export class SkillService extends SkillProjectView {
    * Adds the skill to the sticky session set and returns a short ack for the tool.
    */
   loadSkill(skillIdOrName: string): SkillLoadResult {
-    const { match: meta, candidates } = this.findMeta(skillIdOrName);
-    if (!meta) {
-      return {
-        success: false,
-        message: describeUnresolvedSkillKey(skillIdOrName, candidates, "load_skill")
-      };
-    }
-    const result = decideSkillLoad(meta, {
-      surfaceMode: this.surfaceMode,
-      active: this.sessionActiveSkills.has(meta.id),
-      admissible: this.admissibleSkills.includes(meta.id)
-    });
-    if (result.success) this.markSkillActive(meta.id);
-    return result;
+    return this.invocations.load(skillIdOrName);
   }
 
   /**
@@ -290,21 +304,12 @@ export class SkillService extends SkillProjectView {
    * AVAILABLE SKILLS metadata is owned by Context Epoch `mokun/skill-catalog`.
    */
   renderBody(skillId: string): SkillBodySpan | null {
-    const meta = this.metaById(skillId);
-    if (!meta || !this.settings.enabled || this.isDisabled(meta.id)) return null;
-    const settings = this.injectionSettings();
-    const key = skillBodyCacheKey(meta, this.surfaceMode, settings.tokenBudget, this.baseDir);
-    let text = this.renderedBodies.get(key);
-    if (text === undefined) {
-      text = renderDelimitedSkillBody(meta, settings, this.surfaceMode, this.baseDir);
-      this.renderedBodies.set(key, text);
-    }
-    return text ? { id: meta.id, text } : null;
+    return this.bodies.render(skillId);
   }
 
   /** The bodies of every active skill — a submit writes the ones its history lacks. */
   renderActiveBodies(): SkillBodySpan[] {
-    if (!this.settings.enabled) return [];
+    if (!this.project.settings.enabled) return [];
     return this.activeMeta().flatMap((meta) => this.renderBody(meta.id) ?? []);
   }
 
@@ -319,19 +324,12 @@ export class SkillService extends SkillProjectView {
    * Eligibility + user consent: `skill-hooks.ts` / `skill-hook-consent.ts`.
    */
   getActiveSkillHookOwners(): SkillHookOwner[] {
-    return this.settings.enabled ? this.activeMeta().filter((m) => m.hooks) : [];
+    return this.project.settings.enabled ? this.activeMeta().filter((m) => m.hooks) : [];
   }
 
   /** Resolve a slash command against enabled skills. Optionally marks the skill active. */
   resolveSlash(input: string, options: { activate?: boolean } = {}): SlashCommandResult {
-    const visible = this.visibleMeta();
-    const matched = resolveSlashCommand(input, visible.map(metadataToSkill));
-    const meta = matched.skill ? visible.find((m) => m.id === matched.skill?.id) : undefined;
-    const result = meta ? { ...matched, skill: resolveSkillContent(meta) } : matched;
-    if (options.activate && result.matched && result.skill) {
-      this.markSkillActive(result.skill.id);
-    }
-    return result;
+    return this.invocations.resolveSlash(input, options);
   }
 
   /**
@@ -341,21 +339,12 @@ export class SkillService extends SkillProjectView {
    * context (undefined when the body has no placeholders).
    */
   activateForCommand(skillId: string, args = ""): string | undefined {
-    const meta = this.metaById(skillId);
-    if (!meta) return undefined;
-    this.markSkillActive(skillId);
-    return invocationArgumentBinding(meta, args);
+    return this.invocations.activateForCommand(skillId, args);
   }
 
   /** Resolve and activate a skill slash command; carries the argument binding like `activateForCommand`. */
   activateSlash(input: string): SlashCommandResult & { argumentBinding?: string } {
-    const result = this.resolveSlash(input, { activate: true });
-    if (!result.matched || !result.skill) return result;
-    const meta = this.metaById(result.skill.id);
-    const argumentBinding = meta
-      ? invocationArgumentBinding(meta, result.arguments ?? "")
-      : undefined;
-    return argumentBinding ? { ...result, argumentBinding } : result;
+    return this.invocations.activateSlash(input);
   }
 
   /**
@@ -366,17 +355,13 @@ export class SkillService extends SkillProjectView {
    * better performance when propagating to sub-agents.
    */
   getInjectionText(): string {
-    if (!this.settings.enabled) return "";
-    const active = this.activeMeta();
-    if (active.length === 0) return "";
-    const lightSkills = active.map((m) => lightSkillWithBody(m, this.baseDir));
-    return renderSkillBodies(lightSkills, this.injectionSettings(), this.surfaceMode, this.baseDir)
-      .block;
+    if (!this.project.settings.enabled) return "";
+    return this.bodies.block(this.activeMeta());
   }
 
   /** Clear all skill content caches. */
   clearCache(): void {
     clearSkillCache();
-    for (const member of this.catalog.members) member.renderedBodies.clear();
+    for (const member of this.project.catalog.members) member.bodies.clear();
   }
 }

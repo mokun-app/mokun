@@ -1,7 +1,7 @@
 /**
  * The catalog side of a skill view: which skills one project root sees on the
- * current surface, and the project's own switches. `SkillService` adds what a
- * conversation has loaded.
+ * current surface, and the project's own switches. It holds nothing a
+ * conversation has loaded; each `SkillService` owns one.
  */
 
 import path from "node:path";
@@ -24,12 +24,29 @@ import { resolveSkillKey, type SkillKeyResolution } from "./skill-lookup.js";
 import { rootSkillsOf, type RootSkills, type SkillCatalog } from "./skill-catalog.js";
 import { skillCatalogEntries, skillCommandHints } from "./skill-command-hints.js";
 
-export class SkillProjectView {
-  /** The project root this view looks at (resolved). */
-  protected root: string;
+/** The catalog a view reads and the project root it starts at (default: the process root). */
+export interface SkillProjectViewDeps {
+  catalog: SkillCatalog;
+  root?: string;
+}
 
-  constructor(protected readonly catalog: SkillCatalog) {
-    this.root = catalog.baseDir;
+export class SkillProjectView {
+  readonly catalog: SkillCatalog;
+  /** The project root this view looks at (resolved). */
+  private currentRoot: string;
+
+  constructor({ catalog, root }: SkillProjectViewDeps) {
+    this.catalog = catalog;
+    this.currentRoot = root ?? catalog.baseDir;
+  }
+
+  get root(): string {
+    return this.currentRoot;
+  }
+
+  /** Look at `root` (already resolved) without discovering it. */
+  lookAt(root: string): void {
+    this.currentRoot = root;
   }
 
   /**
@@ -40,7 +57,7 @@ export class SkillProjectView {
   bindProject(root: string): this {
     const next = path.resolve(root);
     if (next === this.root) return this;
-    this.root = next;
+    this.lookAt(next);
     this.discover();
     return this;
   }
@@ -50,24 +67,16 @@ export class SkillProjectView {
     return [...this.catalog.roots.keys()];
   }
 
-  protected get rootSkills(): RootSkills {
+  private get rootSkills(): RootSkills {
     return rootSkillsOf(this.catalog, this.root);
   }
 
-  protected get allMeta(): DiscoveredSkillMeta[] {
+  private get allMeta(): DiscoveredSkillMeta[] {
     return this.rootSkills.allMeta;
   }
 
-  protected get settings(): SkillSettings {
+  get settings(): SkillSettings {
     return this.rootSkills.settings;
-  }
-
-  protected get baseDir(): string {
-    return this.root;
-  }
-
-  protected get surfaceMode(): SkillSurfaceMode {
-    return this.catalog.surfaceMode;
   }
 
   /** Discover skills (metadata only — fast, no body content or asset scanning). */
@@ -75,7 +84,7 @@ export class SkillProjectView {
     // With the whole skill system off, keep allMeta intact (once discovered) so
     // the UI can still list the skills.
     if (this.settings.enabled || this.allMeta.length === 0) {
-      this.rootSkills.allMeta = discoverSkillsMetadata(this.baseDir, this.settings.discoveryDirs);
+      this.rootSkills.allMeta = discoverSkillsMetadata(this.root, this.settings.discoveryDirs);
     }
     return this;
   }
@@ -111,18 +120,18 @@ export class SkillProjectView {
 
   /** Current chat/code surface — shared with builtin composer command filtering. */
   getSurfaceMode(): SkillSurfaceMode {
-    return this.surfaceMode;
+    return this.catalog.surfaceMode;
   }
 
   /**
    * Id-unique view for the current surface: discovery keeps same-id skills on
    * disjoint surfaces, and every id-keyed read goes through this projection.
    */
-  protected surfaceMeta(): DiscoveredSkillMeta[] {
-    return projectSkillsOntoSurface(this.allMeta, this.surfaceMode);
+  surfaceMeta(): DiscoveredSkillMeta[] {
+    return projectSkillsOntoSurface(this.allMeta, this.getSurfaceMode());
   }
 
-  protected metaById(id: string): DiscoveredSkillMeta | undefined {
+  metaById(id: string): DiscoveredSkillMeta | undefined {
     return this.surfaceMeta().find((m) => m.id === id);
   }
 
@@ -131,20 +140,20 @@ export class SkillProjectView {
     return this.allMeta.map((m) => ({ id: m.id, sourceDir: m.sourceDir, mode: m.mode }));
   }
 
-  protected isDisabled(id: string): boolean {
+  isDisabled(id: string): boolean {
     return this.settings.projectDisabledSkills?.includes(id) === true;
   }
 
-  protected isMetaVisible(meta: DiscoveredSkillMeta): boolean {
-    return skillMatchesSurface(meta.mode, this.surfaceMode) && !this.isDisabled(meta.id);
+  isMetaVisible(meta: DiscoveredSkillMeta): boolean {
+    return skillMatchesSurface(meta.mode, this.getSurfaceMode()) && !this.isDisabled(meta.id);
   }
 
-  protected visibleMeta(): DiscoveredSkillMeta[] {
+  visibleMeta(): DiscoveredSkillMeta[] {
     return this.surfaceMeta().filter((m) => this.isMetaVisible(m));
   }
 
   /** Resolve a `load_skill` key; ambiguity narrows to what the catalog offers. */
-  protected findMeta(skillIdOrName: string): SkillKeyResolution<DiscoveredSkillMeta> {
+  findMeta(skillIdOrName: string): SkillKeyResolution<DiscoveredSkillMeta> {
     return resolveSkillKey(
       this.surfaceMeta().filter((m) => !this.isDisabled(m.id)),
       skillIdOrName,
