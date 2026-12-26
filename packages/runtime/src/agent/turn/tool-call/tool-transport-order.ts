@@ -1,5 +1,5 @@
 import type { ServingCapabilityIdentity } from "../../../models/request-context-identity.js";
-import { toolGrammarRung } from "../../../provider/wire-support-evidence.js";
+import { toolGrammarRung } from "../../../provider/tool-grammar-evidence.js";
 import { isLocalServingProviderUrl } from "../../../models/provider-url-utils.js";
 
 /** A local serving stack: the endpoints Mokun sends closed, `strict` tool schemas to. */

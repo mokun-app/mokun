@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { coerceWireToolChoice, resolveRemoteWirePolicy } from "./remote-wire-policy.js";
+import { resolveRemoteWirePolicy } from "./remote-wire-policy.js";
+import { coerceWireToolChoice } from "./wire-policy-application.js";
 import {
   extractRejectedParameterName,
   extractRejectedParameterRename,

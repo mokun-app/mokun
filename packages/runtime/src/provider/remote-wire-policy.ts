@@ -303,24 +303,6 @@ const STRICT_COMPAT: RemoteWirePolicy = {
   acceptedTopLevelFields: HOSTED_CHAT_FIELDS.filter((field) => field !== "stream_options")
 };
 
-/**
- * Loopback keeps `required`. Hosted policies that disallow it coerce to `auto`
- * unless thinking is explicitly off (forced-tool still works on Fast).
- * `none` / `auto` / undefined pass through unchanged.
- */
-export function coerceWireToolChoice(
-  toolChoice: "auto" | "none" | "required" | undefined,
-  policy: RemoteWirePolicy | null,
-  options?: { enableThinking?: boolean }
-): "auto" | "none" | "required" | undefined {
-  if (toolChoice !== "required") return toolChoice;
-  if (policy === null || policy.allowToolChoiceRequired) return toolChoice;
-  // Explicit no-think turns may keep required — Dashscope only rejects the
-  // combo while thinking mode is active.
-  if (options?.enableThinking === false) return toolChoice;
-  return "auto";
-}
-
 /** First match wins; a host the list does not know falls back to the provider id, then to the generic hosted policy. */
 const HOST_POLICIES: readonly (readonly [
   (provider: string | undefined, baseUrl: string) => boolean,
@@ -390,26 +372,6 @@ function applyModelCapabilityOverride(
     ...patch,
     parameterMappings: { ...policy.parameterMappings, ...(patch.parameterMappings ?? {}) }
   };
-}
-
-/** Move each present `source` field to its `target` name; an already-set target wins. */
-export function renameWireFields(
-  payload: Record<string, unknown>,
-  renames: Readonly<Record<string, string>>
-): void {
-  for (const [source, target] of Object.entries(renames)) {
-    if (payload[source] === undefined || payload[target] !== undefined) continue;
-    payload[target] = payload[source];
-    delete payload[source];
-  }
-}
-
-/** Apply only mappings declared by the resolved capability row. */
-export function applyWireParameterMappings(
-  payload: Record<string, unknown>,
-  policy: RemoteWirePolicy
-): void {
-  renameWireFields(payload, policy.parameterMappings);
 }
 
 export { applyHostedChatWire, type HostedReasoningEffort } from "./hosted-chat-wire.js";

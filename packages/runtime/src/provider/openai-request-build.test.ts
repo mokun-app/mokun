@@ -10,7 +10,8 @@ import {
   hasToolPairingViolation,
   validateProviderRequest
 } from "./openai-request-validate.js";
-import { recordArgumentOrderEvidence, resetWireSupportEvidence } from "./wire-support-evidence.js";
+import { resetWireSupportEvidence } from "./wire-support-evidence.js";
+import { recordArgumentOrderEvidence } from "./tool-grammar-evidence.js";
 
 afterEach(() => {
   resetModelIdentityRefs();

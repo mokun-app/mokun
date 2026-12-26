@@ -7,7 +7,7 @@ import {
   recordArgumentOrderEvidence,
   recordFreeArgumentOrder,
   toolGrammarRung
-} from "../../../provider/wire-support-evidence.js";
+} from "../../../provider/tool-grammar-evidence.js";
 import {
   isArgumentOrderEvidence,
   MANGLED_KEY_NOTE,

@@ -19,13 +19,16 @@ import {
 import { toWireToolDefinitions } from "./strict-tools.js";
 import {
   applyHostedChatWire,
-  applyWireParameterMappings,
-  coerceWireToolChoice,
-  renameWireFields,
   resolveRemoteWirePolicy,
   type HostedReasoningEffort
 } from "./remote-wire-policy.js";
-import { getLearnedWireRenames, toolGrammarRung } from "./wire-support-evidence.js";
+import {
+  applyWireParameterMappings,
+  coerceWireToolChoice,
+  renameWireFields
+} from "./wire-policy-application.js";
+import { getLearnedWireRenames } from "./wire-support-evidence.js";
+import { toolGrammarRung } from "./tool-grammar-evidence.js";
 import { applyHostCacheAndRouting } from "./host-cache-policy.js";
 import { renderStrictLocalMessageSequence } from "./history-message-sanitizer.js";
 import { modelWireFamilyId } from "../models/model-identity.js";
