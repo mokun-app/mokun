@@ -149,17 +149,63 @@ async function indexWorkspaceScip(
   });
 }
 
-export async function handleLspNavigationTool(
-  name: string,
+type SymbolSites = NonNullable<Awaited<ReturnType<typeof resolveSymbolSites>>>;
+
+/** The sites as the model reads them, with whatever makes the list partial or dated said beside it. */
+function symbolSitesResult(
+  sites: SymbolSites,
+  symbol: string,
+  preferredRelPath: string | undefined
+): string {
+  return JSON.stringify({
+    success: true,
+    symbol: sites.symbol,
+    source: sites.source,
+    seed_path: sites.seedPath,
+    definitions: sites.definitions,
+    references: sites.references,
+    definition_count: sites.definitionCount,
+    reference_count: sites.referenceCount,
+    ...(sites.truncated ? { truncated: true } : {}),
+    // Each source has one way of being wrong, and both are invisible in the
+    // result itself: a cold server under-reports, a SCIP index reports the
+    // commit it was built from. Name whichever applies rather than let the
+    // model act on a partial or dated list.
+    ...(sites.complete
+      ? {}
+      : {
+          complete: false,
+          warning:
+            "The language server was still loading the project, so this list is INCOMPLETE. Do not conclude the symbol is unused. Re-run this tool, or confirm with workspace_search, before deleting or changing a signature."
+        }),
+    ...(sites.source === "scip" && sites.indexedAt !== undefined
+      ? {
+          indexed_at: new Date(sites.indexedAt).toISOString(),
+          ...(sites.staleFiles?.length
+            ? {
+                stale_files: sites.staleFiles,
+                warning: `These files changed after the SCIP index was built and no language server could answer live: ${sites.staleFiles.join(", ")}. Lines there may have moved — read the file before editing.`
+              }
+            : isStale(sites.indexedAt)
+              ? {
+                  warning: `This answer comes from a SCIP index built ${describeAge(sites.indexedAt)} ago and does not include edits made since — read the file before editing if the code changed.`
+                }
+              : {})
+        }
+      : {}),
+    ...(preferredRelPath && sites.seedPath !== preferredRelPath
+      ? {
+          note: `'${symbol}' was not indexed in ${preferredRelPath}; resolved from ${sites.seedPath} instead.`
+        }
+      : {})
+  });
+}
+
+/** `workspace_find_references`: definition and reference sites of one symbol. */
+async function findReferences(
   args: Record<string, unknown>,
   deps: LspNavToolDeps
-): Promise<string | null> {
-  if (!LSP_NAV_TOOL_NAMES.has(name)) return null;
-
-  if (name === "workspace_search_structural") return searchStructural(args, deps);
-
-  if (name === "scip_index_workspace") return indexWorkspaceScip(args, deps);
-
+): Promise<string> {
   // Local models reach for `name`/`identifier` and `file` about as often as the
   // documented keys; accepting the synonyms costs nothing and saves a retry.
   const symbol = pickStringArg(args, ["symbol", "name", "identifier"]);
@@ -205,48 +251,21 @@ export async function handleLspNavigationTool(
     });
   }
 
-  return JSON.stringify({
-    success: true,
-    symbol: sites.symbol,
-    source: sites.source,
-    seed_path: sites.seedPath,
-    definitions: sites.definitions,
-    references: sites.references,
-    definition_count: sites.definitionCount,
-    reference_count: sites.referenceCount,
-    ...(sites.truncated ? { truncated: true } : {}),
-    // Each source has one way of being wrong, and both are invisible in the
-    // result itself: a cold server under-reports, a SCIP index reports the
-    // commit it was built from. Name whichever applies rather than let the
-    // model act on a partial or dated list.
-    ...(sites.complete
-      ? {}
-      : {
-          complete: false,
-          warning:
-            "The language server was still loading the project, so this list is INCOMPLETE. Do not conclude the symbol is unused. Re-run this tool, or confirm with workspace_search, before deleting or changing a signature."
-        }),
-    ...(sites.source === "scip" && sites.indexedAt !== undefined
-      ? {
-          indexed_at: new Date(sites.indexedAt).toISOString(),
-          ...(sites.staleFiles?.length
-            ? {
-                stale_files: sites.staleFiles,
-                warning: `These files changed after the SCIP index was built and no language server could answer live: ${sites.staleFiles.join(", ")}. Lines there may have moved — read the file before editing.`
-              }
-            : isStale(sites.indexedAt)
-              ? {
-                  warning: `This answer comes from a SCIP index built ${describeAge(sites.indexedAt)} ago and does not include edits made since — read the file before editing if the code changed.`
-                }
-              : {})
-        }
-      : {}),
-    ...(preferredRelPath && sites.seedPath !== preferredRelPath
-      ? {
-          note: `'${symbol}' was not indexed in ${preferredRelPath}; resolved from ${sites.seedPath} instead.`
-        }
-      : {})
-  });
+  return symbolSitesResult(sites, symbol, preferredRelPath);
+}
+
+export async function handleLspNavigationTool(
+  name: string,
+  args: Record<string, unknown>,
+  deps: LspNavToolDeps
+): Promise<string | null> {
+  if (!LSP_NAV_TOOL_NAMES.has(name)) return null;
+
+  if (name === "workspace_search_structural") return searchStructural(args, deps);
+
+  if (name === "scip_index_workspace") return indexWorkspaceScip(args, deps);
+
+  return findReferences(args, deps);
 }
 
 /** An index older than this predates enough editing to be worth flagging. */

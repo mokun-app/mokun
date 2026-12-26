@@ -51,13 +51,9 @@ function compactWidgetString(value: unknown, fallback = "", max = 180): string {
   return fallback;
 }
 
-function normalizeInlineWidget(args: Record<string, unknown>) {
-  const rawKind = compactWidgetString(args.kind, "cards", 40);
-  const kind = INLINE_WIDGET_KINDS.has(rawKind as InlineWidgetKind) ? rawKind : "cards";
-  const title = compactWidgetString(args.title, "Inline widget", 80);
-  const subtitle = compactWidgetString(args.subtitle, "", 180);
-
-  const columns = coerceJsonArray(args.columns)
+/** Up to six table columns with safe keys. */
+function normalizeColumns(value: unknown) {
+  return coerceJsonArray(value)
     .slice(0, 6)
     .map((entry, index) => {
       const column = asRecordOrEmpty(entry);
@@ -71,8 +67,11 @@ function normalizeInlineWidget(args: Record<string, unknown>) {
         ...(column.numeric === true ? { numeric: true } : {})
       };
     });
+}
 
-  const rows = coerceJsonArray(args.rows)
+/** Up to twelve table rows, read by the column keys when there are columns. */
+function normalizeRows(value: unknown, columns: ReturnType<typeof normalizeColumns>) {
+  return coerceJsonArray(value)
     .slice(0, 12)
     .map((entry) => {
       const row = asRecordOrEmpty(entry);
@@ -94,8 +93,11 @@ function normalizeInlineWidget(args: Record<string, unknown>) {
       }
       return out;
     });
+}
 
-  const metrics = coerceJsonArray(args.metrics)
+/** Up to six metrics of a metric strip. */
+function normalizeMetrics(value: unknown) {
+  return coerceJsonArray(value)
     .slice(0, 6)
     .map((entry, index) => {
       const metric = asRecordOrEmpty(entry);
@@ -109,8 +111,11 @@ function normalizeInlineWidget(args: Record<string, unknown>) {
         tone: INLINE_WIDGET_TONES.has(tone) ? tone : "neutral"
       };
     });
+}
 
-  const items = coerceJsonArray(args.items)
+/** Up to twelve cards, checklist entries, timeline steps or gallery pictures. */
+function normalizeItems(value: unknown, kind: string) {
+  return coerceJsonArray(value)
     .slice(0, 12)
     .map((entry, index) => {
       const item = asRecordOrEmpty(entry);
@@ -142,6 +147,18 @@ function normalizeInlineWidget(args: Record<string, unknown>) {
         tone: INLINE_WIDGET_TONES.has(tone) ? tone : "neutral"
       };
     });
+}
+
+function normalizeInlineWidget(args: Record<string, unknown>) {
+  const rawKind = compactWidgetString(args.kind, "cards", 40);
+  const kind = INLINE_WIDGET_KINDS.has(rawKind as InlineWidgetKind) ? rawKind : "cards";
+  const title = compactWidgetString(args.title, "Inline widget", 80);
+  const subtitle = compactWidgetString(args.subtitle, "", 180);
+
+  const columns = normalizeColumns(args.columns);
+  const rows = normalizeRows(args.rows, columns);
+  const metrics = normalizeMetrics(args.metrics);
+  const items = normalizeItems(args.items, kind);
 
   const replies = [
     ...new Set(
