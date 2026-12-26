@@ -9,21 +9,19 @@ import { isBrowserQaToolName } from "../../qa-gate.js";
 import { shouldOfferWebCollectionLoopRecovery } from "../web-collection-policy.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import { toolCallSignature } from "../../dialect/stream-accumulator.js";
-import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
+import { retryAfterRecovery } from "./complete-turn.js";
+import { escalateStuckLoop, type LoopEscalationHost } from "./execute-tools-loop-escalation.js";
 import { IDENTICAL_CALL_WARN_LIMIT, OBSERVATION_STALL_STEER_LIMIT } from "./loop-guard-budgets.js";
 import {
   resultTimedOutWaiting,
   toolCallObservesLiveState
 } from "../../../tools/tool-effects-read-only.js";
 import { HARNESS_STOP_LOOP_EXHAUSTED } from "../../../display-catalog/harness-stop.js";
-import { verificationOptOut } from "./completion-verification.js";
-import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import { renderHarnessAnswer } from "../../airlock/outcome-renderer.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { TRANSPORT_STREAM_RECOVERY_BUDGET_KEY } from "../stream-transport-recovery.js";
 import { buildToolCycleRecoveryMode } from "../../policy/recovery/recovery-mode.js";
-import type { ExecutePhaseHost } from "./phase-hosts.js";
 
 /**
  * A tool batch is progress: it refunds the windows of the stream-level
@@ -76,38 +74,17 @@ function recordGuardRejectionInHistory(
 
 type RepetitionVerdict = ReturnType<OrchestratorHost["loopGuard"]["checkRepetition"]>;
 
-type IdenticalCallLoopHost = RunControlHost &
-  Parameters<typeof stopWithAnswer>[0] &
-  Pick<
-    OrchestratorHost,
-    "eventEmitter" | "history" | "id" | "loopGuard" | "recordRecovery" | "registry"
-  > &
-  Pick<ExecutePhaseHost, "invokeLoopRecovery" | "maxLoopRecoveries"> &
-  SubmitCountersHost<"loopRecoveryCount" | "noteLoopRecovery">;
+type IdenticalCallLoopHost = LoopEscalationHost & Pick<OrchestratorHost, "history" | "registry">;
 
-/** The exact same call again past the abort threshold: router-diagnosed recovery. */
-async function recoverIdenticalCallLoop(
+/** The exact same call again past the abort threshold: the shared loop escalation, the batch answered as rejected. */
+function recoverIdenticalCallLoop(
   host: IdenticalCallLoopHost,
   tctx: TurnContext,
   toolCalls: readonly ProviderToolCall[],
   rep: RepetitionVerdict
 ): Promise<TurnOutcome> {
-  const { role, loopCtx } = tctx;
   const stuckTool = toolCalls.map((tc) => tc.function.name).join(", ");
-  const loopRecovery = host.recordRecovery(
-    {
-      kind: "loop_recovery",
-      subject: stuckTool,
-      causeCode: "identical_tool_call",
-      budgetKey: "loop_global",
-      cause: "the exact same tool call and arguments repeated",
-      remedy: "ask the recovery router for a different approach",
-      scope: "submit"
-    },
-    host.maxLoopRecoveries
-  );
-  host.submitCounters.noteLoopRecovery(loopRecovery.attempt);
-  const rejectBatch = () =>
+  const rejectBatch = (): void =>
     recordGuardRejectionInHistory(
       host,
       toolCalls,
@@ -118,42 +95,30 @@ async function recoverIdenticalCallLoop(
         body: "This exact call with these exact arguments was rejected. Change approach."
       })
     );
-  if (!loopRecovery.allowed) {
-    rejectBatch();
-    return stopWithAnswer(
-      host,
-      tctx,
-      HARNESS_STOP_LOOP_EXHAUSTED(loopRecovery.limit, stuckTool),
-      "loop_exhausted",
-      verificationOptOut("harness_stop")
-    );
-  }
-  host.eventEmitter.emit({
-    type: "tool_call",
-    orchestratorId: host.id,
-    toolName: "loop_recovery",
-    toolCallId: `recovery-${host.submitCounters.loopRecoveryCount}`,
-    arguments: "{}"
-  });
-  const recovery = await host.invokeLoopRecovery(
-    stuckTool,
-    "The agent repeated the exact same tool call with identical arguments.",
-    role
-  );
-  const mode = buildToolCycleRecoveryMode(
-    recovery,
-    toolCalls.map((tc) => tc.function.name),
-    !shouldOfferWebCollectionLoopRecovery({
-      hasWebFetchTool: host.registry.has("web_fetch"),
-      webIntent: loopCtx.taskHarness.webIntent,
-      usesBrowserQaTool: toolCalls.some((tc) => isBrowserQaToolName(tc.function.name))
+  return escalateStuckLoop(host, tctx, {
+    stuckOn: stuckTool,
+    causeCode: "identical_tool_call",
+    cause: "the exact same tool call and arguments repeated",
+    stepArguments: "{}",
+    description: "The agent repeated the exact same tool call with identical arguments.",
+    exhausted: (limit) => ({
+      text: HARNESS_STOP_LOOP_EXHAUSTED(limit, stuckTool),
+      reason: "loop_exhausted"
     }),
-    toolCalls.map(toolCallSignature)
-  );
-  setStructuredRunControl(host, "recovery-mode", { kind: "recovery-mode", mode }, { ttlTurns: 3 });
-  rejectBatch();
-  host.loopGuard.reset();
-  return retryAfterRecovery(loopRecovery);
+    beforeExhaustedStop: rejectBatch,
+    buildMode: (diagnosis) =>
+      buildToolCycleRecoveryMode(
+        diagnosis,
+        toolCalls.map((tc) => tc.function.name),
+        !shouldOfferWebCollectionLoopRecovery({
+          hasWebFetchTool: host.registry.has("web_fetch"),
+          webIntent: tctx.loopCtx.taskHarness.webIntent,
+          usesBrowserQaTool: toolCalls.some((tc) => isBrowserQaToolName(tc.function.name))
+        }),
+        toolCalls.map(toolCallSignature)
+      ),
+    afterArmed: rejectBatch
+  });
 }
 
 type IdenticalCallWarnHost = RunControlHost &

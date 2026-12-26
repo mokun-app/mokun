@@ -10,20 +10,20 @@ import {
   historyRecommendedDynamicBrowser,
   isWebFetchCollectionCall,
   shouldOfferWebCollectionLoopRecovery,
-  webCollectionBrowserFallbackInstruction,
   webCollectionInstruction
 } from "../web-collection-policy.js";
+import { noteWebCollectionFallbackOnce } from "../web-collection-redirect.js";
 import { isBrowserQaToolName } from "../../qa-gate.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
-import { retryAfterRecovery, stopWithAnswer, type RetryTurn } from "./complete-turn.js";
+import { retryAfterRecovery, type RetryTurn } from "./complete-turn.js";
 import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import { escalateStuckLoop, type LoopEscalationHost } from "./execute-tools-loop-escalation.js";
 import { spendWebCollectionSwitch } from "./loop-guard-budgets.js";
 import { HARNESS_STOP_REASONING_CYCLE_EXHAUSTED } from "../../../display-catalog/harness-stop.js";
-import { verificationOptOut } from "./completion-verification.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import type { RunControlState } from "./run-control-types.js";
-import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
+import { setStructuredRunControl } from "../run-controls.js";
 import {
   buildToolCycleRecoveryMode,
   buildNoMutateToolCycleRecoveryMode
@@ -78,24 +78,17 @@ function switchLoopToWebCollection(
     host.setRunControl("web-collection-detour", webCollectionInstruction("observation_loop"), {
       ttlTurns: 3
     });
-  } else if (!host.submitCounters.webCollectionBrowserFallbackNotified) {
-    host.submitCounters.noteWebCollectionFallback();
-    host.setRunControl("web-collection-fallback", webCollectionBrowserFallbackInstruction(), {
-      oneShot: true
-    });
+  } else {
+    noteWebCollectionFallbackOnce(host);
   }
   host.loopGuard.reset();
   return retryAfterRecovery(webSwitch);
 }
 
-type DiagnoseToolCycleHost = RunControlHost &
-  Parameters<typeof stopWithAnswer>[0] &
-  Pick<OrchestratorHost, "eventEmitter" | "id" | "loopGuard" | "recordRecovery"> &
-  Pick<ExecutePhaseHost, "invokeLoopRecovery" | "maxLoopRecoveries"> &
-  SubmitCountersHost<"loopRecoveryCount" | "noteLoopRecovery">;
+type DiagnoseToolCycleHost = LoopEscalationHost;
 
-/** The same reasoning/tool pattern across turns: charge the loop budget, get a router diagnosis, arm the recovery mode. */
-async function diagnoseToolCycle(
+/** The same reasoning/tool pattern across turns: the shared loop escalation with the cycle's evidence and mode. */
+function diagnoseToolCycle(
   host: DiagnoseToolCycleHost,
   tctx: TurnContext,
   toolCalls: ProviderToolCall[],
@@ -104,60 +97,33 @@ async function diagnoseToolCycle(
 ): Promise<TurnOutcome> {
   const stuckPattern = toolCalls.map((tc) => tc.function.name).join(", ");
   const priorRecoveries = host.submitCounters.loopRecoveryCount;
-  const loopRecovery = host.recordRecovery(
-    {
-      kind: "loop_recovery",
-      subject: stuckPattern,
-      causeCode: "reasoning_tool_cycle",
-      budgetKey: "loop_global",
-      cause: "the same reasoning and tool pattern repeated across turns",
-      remedy: "ask the recovery router for a different approach",
-      scope: "submit"
-    },
-    host.maxLoopRecoveries
-  );
-  host.submitCounters.noteLoopRecovery(loopRecovery.attempt);
-  if (!loopRecovery.allowed) {
-    return stopWithAnswer(
-      host,
-      tctx,
-      HARNESS_STOP_REASONING_CYCLE_EXHAUSTED(loopRecovery.limit),
-      "reasoning_cycle_exhausted",
-      verificationOptOut("harness_stop")
-    );
-  }
-  host.eventEmitter.emit({
-    type: "tool_call",
-    orchestratorId: host.id,
-    toolName: "loop_recovery",
-    toolCallId: `recovery-${host.submitCounters.loopRecoveryCount}`,
-    arguments: JSON.stringify({ pattern: stuckPattern, kind: "reasoning_tool_cycle" })
-  });
   const previousResult = host.loopGuard.previousResultSummary(toolCalls);
-  const loopDescriptionWithEvidence = [
-    "The agent repeated the same reasoning and tool pattern across multiple turns, even though tool arguments may have changed.",
-    previousResult ? `Last tool result already in context: ${previousResult}` : ""
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const recovery = await host.invokeLoopRecovery(
-    stuckPattern,
-    loopDescriptionWithEvidence,
-    tctx.role
-  );
-  discardCurrentAssistantTurn();
   const toolNames = toolCalls.map((tc) => tc.function.name);
-  const noMutateStall = isNoMutateStuckPattern(stuckPattern);
-  const recoverySummary = previousResult
-    ? `${recovery}\n\nEvidence already fetched: ${previousResult}`
-    : recovery;
-  const mode =
-    noMutateStall && priorRecoveries >= 1
-      ? buildNoMutateToolCycleRecoveryMode(recoverySummary, toolNames)
-      : buildToolCycleRecoveryMode(recoverySummary, toolNames, !canSwitchToWebCollection);
-  setStructuredRunControl(host, "recovery-mode", { kind: "recovery-mode", mode }, { ttlTurns: 3 });
-  host.loopGuard.reset();
-  return retryAfterRecovery(loopRecovery);
+  return escalateStuckLoop(host, tctx, {
+    stuckOn: stuckPattern,
+    causeCode: "reasoning_tool_cycle",
+    cause: "the same reasoning and tool pattern repeated across turns",
+    stepArguments: JSON.stringify({ pattern: stuckPattern, kind: "reasoning_tool_cycle" }),
+    description: [
+      "The agent repeated the same reasoning and tool pattern across multiple turns, even though tool arguments may have changed.",
+      previousResult ? `Last tool result already in context: ${previousResult}` : ""
+    ]
+      .filter(Boolean)
+      .join(" "),
+    exhausted: (limit) => ({
+      text: HARNESS_STOP_REASONING_CYCLE_EXHAUSTED(limit),
+      reason: "reasoning_cycle_exhausted"
+    }),
+    afterDiagnosis: () => discardCurrentAssistantTurn(),
+    buildMode: (diagnosis) => {
+      const summary = previousResult
+        ? `${diagnosis}\n\nEvidence already fetched: ${previousResult}`
+        : diagnosis;
+      return isNoMutateStuckPattern(stuckPattern) && priorRecoveries >= 1
+        ? buildNoMutateToolCycleRecoveryMode(summary, toolNames)
+        : buildToolCycleRecoveryMode(summary, toolNames, !canSwitchToWebCollection);
+    }
+  });
 }
 
 type AbortToolCycleHost = DiagnoseToolCycleHost &

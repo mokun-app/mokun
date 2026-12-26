@@ -33,6 +33,18 @@ export type WebCollectionRedirectHost = RecoveryFacadeHost &
   Pick<OrchestratorHost, "registry" | "recordRecovery" | "setRunControl"> &
   SubmitCountersHost<"webCollectionBrowserFallbackNotified" | "noteWebCollectionFallback">;
 
+/** Tell the model once per submit that collection already ran and the browser is the fallback. */
+export function noteWebCollectionFallbackOnce(
+  host: Pick<OrchestratorHost, "setRunControl"> &
+    SubmitCountersHost<"webCollectionBrowserFallbackNotified" | "noteWebCollectionFallback">
+): void {
+  if (host.submitCounters.webCollectionBrowserFallbackNotified) return;
+  host.submitCounters.noteWebCollectionFallback();
+  host.setRunControl("web-collection-fallback", webCollectionBrowserFallbackInstruction(), {
+    oneShot: true
+  });
+}
+
 export function maybeRedirectWebCollectionDetour(
   host: WebCollectionRedirectHost,
   input: WebCollectionDetourRedirectInput
@@ -73,16 +85,8 @@ export function maybeRedirectWebCollectionDetour(
     return recovery;
   }
 
-  if (
-    hasWebCollectionContext &&
-    input.webCollectionAlreadyRan &&
-    !host.submitCounters.webCollectionBrowserFallbackNotified &&
-    usesBrowserQaTool
-  ) {
-    host.submitCounters.noteWebCollectionFallback();
-    host.setRunControl("web-collection-fallback", webCollectionBrowserFallbackInstruction(), {
-      oneShot: true
-    });
+  if (hasWebCollectionContext && input.webCollectionAlreadyRan && usesBrowserQaTool) {
+    noteWebCollectionFallbackOnce(host);
   }
 
   return null;
