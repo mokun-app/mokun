@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { RecoveryEngine } from "./recovery-engine.js";
+import { RecoveryEngine } from "../../turn/run/recovery-engine.js";
 
 const base = {
   kind: "loop_recovery" as const,

@@ -30,9 +30,10 @@ import type { SubAgentSession } from "./sub-agent-executor.js";
 import {
   applyExploreGuard,
   applyFailureGuard,
-  settleToolCallFreeTurn,
-  type TurnCounters
+  settleToolCallFreeTurn
 } from "./sub-agent-turn-guards.js";
+import { RunRecovery } from "../turn/run/recovery-engine.js";
+import { subAgentRefundKeys } from "../turn/run/recovery-budgets.js";
 
 /** Per-run values resolved once before the turn loop. */
 export interface SubAgentRunSetup {
@@ -51,7 +52,6 @@ export interface SubAgentRunSetup {
   compactTokens: number;
   servingClass: ServingClass;
   maxExploreTurns: number;
-  rejectedOutputRetryLimit: number;
 }
 
 /** What the turn loop has produced so far; read by the run's catch block too. */
@@ -135,13 +135,7 @@ export async function driveSubAgentTurns(
   onEvent?: SubAgentEventHandler
 ): Promise<void> {
   const { config } = session;
-  const counters: TurnCounters = {
-    exploreOnlyTurns: 0,
-    consecutiveFailureTurns: 0,
-    emptyResponseTurns: 0,
-    reasoningOnlyTurns: 0,
-    rejectedOutputRetries: 0
-  };
+  const recovery = new RunRecovery();
 
   let stoppedByGuard = false;
   while (progress.turnCount < setup.maxTurns && !config.abortSignal?.aborted) {
@@ -150,7 +144,7 @@ export async function driveSubAgentTurns(
     compactHistory(session, setup);
     const messages = session.messages;
 
-    const streamed = await streamSubAgentTurn(config, setup, messages, counters, onEvent);
+    const streamed = await streamSubAgentTurn(config, setup, messages, recovery, onEvent);
     if (streamed === "retry") continue;
     const { acc, turnUsage } = streamed;
 
@@ -166,7 +160,7 @@ export async function driveSubAgentTurns(
     if (toolCalls.length === 0) {
       const step = settleToolCallFreeTurn(session, setup, acc, content, {
         progress,
-        counters,
+        recovery,
         resumedSession
       });
       if (step === "break") {
@@ -175,8 +169,7 @@ export async function driveSubAgentTurns(
       }
       continue;
     }
-    counters.emptyResponseTurns = 0;
-    counters.reasoningOnlyTurns = 0;
+    recovery.giveBack(subAgentRefundKeys("toolTurn"));
 
     const toolResults = await runToolBatchTurn(
       session,
@@ -186,11 +179,11 @@ export async function driveSubAgentTurns(
     );
 
     bookToolResults(session, toolCalls, toolResults, writtenThisRun);
-    if (applyFailureGuard(messages, toolResults, counters, setup, progress) === "break") {
+    if (applyFailureGuard(messages, toolResults, recovery, setup, progress) === "break") {
       stoppedByGuard = true;
       break;
     }
-    applyExploreGuard(session, toolCalls, counters, setup);
+    applyExploreGuard(session, toolCalls, recovery, setup);
   }
 
   const budgetSpent =
@@ -198,7 +191,7 @@ export async function driveSubAgentTurns(
     !progress.completedNaturally &&
     !config.abortSignal?.aborted &&
     progress.turnCount >= setup.maxTurns;
-  if (budgetSpent) await runReportTurn(session, setup, progress, counters, onEvent);
+  if (budgetSpent) await runReportTurn(session, setup, progress, recovery, onEvent);
 }
 
 /**
@@ -210,7 +203,7 @@ async function runReportTurn(
   session: SubAgentSession,
   setup: SubAgentRunSetup,
   progress: SubAgentRunProgress,
-  counters: TurnCounters,
+  recovery: RunRecovery,
   onEvent?: SubAgentEventHandler
 ): Promise<void> {
   const { config } = session;
@@ -226,7 +219,7 @@ async function runReportTurn(
       config,
       reportSetup,
       session.messages,
-      counters,
+      recovery,
       onEvent
     );
     if (streamed !== "retry") {

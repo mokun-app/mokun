@@ -7,7 +7,7 @@ import {
 import { contextFullError } from "./assemble-request-window-floor.js";
 import { hasUsefulCompletionRoom } from "../../turn/provider-limits/provider-payload-policy.js";
 import { completeTurn, retryAfterRecovery, type RetryTurn } from "./complete-turn.js";
-import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../../turn/run/recovery-engine.js";
 import type { TurnDiscardAudit } from "../chat-draft-presentation.js";
 import type { DiscardReason } from "../../turn/run/discard-reason.js";
 import { verificationOptOut } from "./completion-verification.js";

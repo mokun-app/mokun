@@ -7,7 +7,7 @@ import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { ExecutePhaseHost } from "./phase-hosts.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS, withLimit } from "../../turn/run/recovery-budgets.js";
 
 export type LoopEscalationHost = RunControlHost &

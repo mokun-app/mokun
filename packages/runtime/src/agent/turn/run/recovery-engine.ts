@@ -1,4 +1,11 @@
-import type { RecoveryKind, RecoveryScope, RecoveryEvent } from "../../turn/run/recovery-event.js";
+/**
+ * Counting recovery attempts against the declared budgets
+ * (`recovery-budgets.ts`), for the main loop's submit and for each sub-agent
+ * run.
+ */
+
+import type { RecoveryBudget, RecoveryBudgetKey } from "./recovery-budgets.js";
+import type { RecoveryKind, RecoveryScope, RecoveryEvent } from "./recovery-event.js";
 
 /**
  * A second budget charged with the same attempt that NOTHING refunds — for a
@@ -82,6 +89,61 @@ export class RecoveryEngine {
 
   private key(budgetKey: string, scope: RecoveryScope, scopeId: string): string {
     return JSON.stringify([budgetKey, scope, scopeId]);
+  }
+}
+
+declare const spentFromBudget: unique symbol;
+
+/** One attempt on its way to the engine; only `spendRecovery` makes one. */
+export type RecoveryAttempt = Omit<
+  RecoveryEvent,
+  "attempt" | "allowed" | "limit" | "scopeId" | "budgetKey"
+> & { budgetKey: RecoveryBudgetKey; readonly [spentFromBudget]: true };
+
+/** What happened; the budget names the key and the limits. */
+export type RecoveryIncident = Pick<
+  RecoveryEvent,
+  "kind" | "subject" | "causeCode" | "cause" | "remedy" | "countOnly"
+>;
+
+/** What an attempt is charged to: the main loop's host, or a sub-agent run's own budgets. */
+export interface RecoverySpender {
+  recordRecovery(input: RecoveryAttempt, limit: number, ceiling?: RecoveryCeiling): RecoveryEvent;
+}
+
+/** Spend one attempt of a declared budget (`RECOVERY_BUDGETS`). */
+export function spendRecovery(
+  spender: RecoverySpender,
+  budget: RecoveryBudget,
+  incident: RecoveryIncident
+): RecoveryEvent {
+  const input = {
+    ...incident,
+    budgetKey: budget.budgetKey,
+    scope: "submit" as const
+  } as RecoveryAttempt;
+  return budget.ceiling
+    ? spender.recordRecovery(input, budget.limit, budget.ceiling)
+    : spender.recordRecovery(input, budget.limit);
+}
+
+const RUN_SCOPE_ID = "run";
+
+/**
+ * The budgets of one run on an engine of its own: nothing it spends or gives
+ * back touches another run's. The "submit" scope of its attempts is the run.
+ */
+export class RunRecovery implements RecoverySpender {
+  private readonly engine = new RecoveryEngine();
+
+  recordRecovery(input: RecoveryAttempt, limit: number, ceiling?: RecoveryCeiling): RecoveryEvent {
+    return this.engine.attempt({ ...input, scopeId: RUN_SCOPE_ID }, limit, ceiling);
+  }
+
+  giveBack(budgetKeys: readonly RecoveryBudgetKey[]): void {
+    for (const budgetKey of budgetKeys) {
+      this.engine.resetBudget(budgetKey, "submit", RUN_SCOPE_ID);
+    }
   }
 }
 

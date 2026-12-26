@@ -8,7 +8,7 @@ import type { AgentEventEmitter } from "../../events.js";
 import { HarnessPolicyEngine } from "../../policy/policy-engine.js";
 import { HistoryManager } from "../history/history-manager.js";
 import { discardVisibleAssistantTurn, emitTurnEndedToClient } from "../chat-draft-presentation.js";
-import { RecoveryEngine } from "../recovery/recovery-engine.js";
+import { RecoveryEngine } from "../../turn/run/recovery-engine.js";
 import {
   recordOutcomeAwareQaNudge,
   recordRecovery,

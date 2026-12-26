@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { RunHandleState } from "../host-run-state.js";
-import { RecoveryEngine } from "./recovery-engine.js";
+import { RecoveryEngine } from "../../turn/run/recovery-engine.js";
 import { recordOutcomeAwareQaNudge, type RecoveryFacadeHost } from "./recovery-facade.js";
 import type { VerificationBlockerFingerprint } from "../../verification-enablement.js";
 import { SubmitInputState } from "../host-submit-input-state.js";
@@ -17,7 +17,7 @@ function submitInputOf(traceSubmitId: string): SubmitInputState {
 }
 
 function makeHost(
-  onRecoveryEvent?: (event: import("./recovery-engine.js").RecoveryEvent) => void
+  onRecoveryEvent?: (event: import("../../turn/run/recovery-engine.js").RecoveryEvent) => void
 ): RecoveryFacadeHost {
   const engine = new RecoveryEngine(onRecoveryEvent);
   const run = new RunHandleState();

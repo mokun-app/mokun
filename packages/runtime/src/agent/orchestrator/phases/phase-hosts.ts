@@ -9,7 +9,7 @@ import type { ProviderToolCall } from "../../../provider/openai-compatible-gatew
 import type { ModelRole } from "../../../models/types.js";
 import type { ToolMiddleware } from "../../tool-middleware.js";
 import type { SubAgentResultCompactor } from "../sub-agent-results.js";
-import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../../turn/run/recovery-engine.js";
 import type { AgentOrchestratorConfig } from "../types.js";
 
 /** Read while a request is assembled. */

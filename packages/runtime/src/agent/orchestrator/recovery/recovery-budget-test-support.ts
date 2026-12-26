@@ -4,7 +4,7 @@
  */
 
 import type { RecoveryBudget, RecoveryBudgetKey } from "../../turn/run/recovery-budgets.js";
-import type { RecoveryAttempt } from "./recovery-facade.js";
+import type { RecoveryAttempt } from "../../turn/run/recovery-engine.js";
 
 export function testBudget(
   budgetKey: string,

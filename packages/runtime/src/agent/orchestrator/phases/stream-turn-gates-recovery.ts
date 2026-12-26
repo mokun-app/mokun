@@ -34,7 +34,7 @@ import {
   toolTransportEnforcesDeclaredOrder
 } from "../../turn/tool-call/tool-transport-order.js";
 import type { StreamPhaseHost } from "./phase-hosts.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS, withLimit } from "../../turn/run/recovery-budgets.js";
 
 // @provenance cap

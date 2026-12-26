@@ -38,7 +38,7 @@ import {
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 /** The provider's own diagnosis is evidence for the model, capped like other evidence lines. @provenance cap */

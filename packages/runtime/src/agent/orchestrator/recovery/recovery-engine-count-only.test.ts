@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RecoveryEngine, type RecoveryEvent } from "./recovery-engine.js";
+import { RecoveryEngine, type RecoveryEvent } from "../../turn/run/recovery-engine.js";
 
 const base = {
   kind: "loop_recovery" as const,

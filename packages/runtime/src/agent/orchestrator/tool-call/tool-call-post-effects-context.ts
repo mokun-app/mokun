@@ -17,7 +17,7 @@ import type { LoopGuard } from "../loop-guards.js";
 import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { FILE_WRITE_TOOLS } from "../../../tools/tool-effects.js";
 import type { PreRunTreeSource } from "../types.js";
-import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../../turn/run/recovery-engine.js";
 import type { RunControlKey } from "../run-control-keys.js";
 import type { RecoveryBudget } from "../../turn/run/recovery-budgets.js";
 

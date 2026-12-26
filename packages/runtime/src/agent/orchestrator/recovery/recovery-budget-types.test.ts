@@ -12,7 +12,7 @@ import {
   type RecoveryBudgetKey
 } from "../../turn/run/recovery-budgets.js";
 import type { LoopRecoveryRequest } from "../tool-call/tool-call-post-effects-context.js";
-import { spendRecovery, type RecoveryIncident } from "./recovery-facade.js";
+import { spendRecovery, type RecoveryIncident } from "../../turn/run/recovery-engine.js";
 
 type Host = Parameters<typeof spendRecovery>[0];
 

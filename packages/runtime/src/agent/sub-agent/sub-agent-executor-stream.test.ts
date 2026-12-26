@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ChatCompletionChunk } from "../../provider/openai-compatible-gateway.js";
 import { streamSubAgentTurn } from "./sub-agent-executor-stream.js";
+import { RunRecovery } from "../turn/run/recovery-engine.js";
 import type { SubAgentRunSetup } from "./sub-agent-executor-turns.js";
 import type { SubAgentConfig, SubAgentProgress } from "./types.js";
 
@@ -43,10 +44,9 @@ async function streamTurn(chunks: ChatCompletionChunk[], cwd?: string) {
     modelProfile: { sampling: undefined },
     useStructuredToolMode: false,
     requestTools: undefined,
-    servingClass: "hosted",
-    rejectedOutputRetryLimit: 0
+    servingClass: "hosted"
   } as unknown as SubAgentRunSetup;
-  await streamSubAgentTurn(config, setup, [], { rejectedOutputRetries: 0 }, (e) => events.push(e));
+  await streamSubAgentTurn(config, setup, [], new RunRecovery(), (e) => events.push(e));
   return events;
 }
 

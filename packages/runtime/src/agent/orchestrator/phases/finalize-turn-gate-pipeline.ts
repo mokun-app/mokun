@@ -26,11 +26,11 @@ import {
 } from "../../turn/tool-call/tool-call-parsing.js";
 import { historyIncludesWebResearchExecution } from "../web-research-policy.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
-import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../../turn/run/recovery-engine.js";
 import type { BackgroundTaskRef } from "../../policy/recovery/recovery-mode-background-wait.js";
 import { rollbackAssistantTurnOutput, type FinalizedAnswer } from "./finalize-turn-discard.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import {
   gateBudget,
   RECOVERY_BUDGETS,

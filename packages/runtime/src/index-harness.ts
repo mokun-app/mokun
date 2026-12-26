@@ -30,7 +30,7 @@ export {
   type RecoveryEvent,
   type RecoveryKind,
   type RecoveryScope
-} from "./agent/orchestrator/recovery/recovery-engine.js";
+} from "./agent/turn/run/recovery-engine.js";
 export { HarnessPolicyEngine } from "./agent/policy/policy-engine.js";
 export { DEFAULT_GUARD_REGISTRY, getGuardDefinition } from "./agent/policy/guard-registry.js";
 export type {

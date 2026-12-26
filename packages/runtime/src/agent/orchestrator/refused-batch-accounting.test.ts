@@ -10,7 +10,7 @@ import { defaultTaskHarnessContext } from "../greenfield-task-detection.js";
 import { prepareToolCallThroughAirlock, refuseThroughAirlock } from "../airlock/tool-airlock.js";
 import { type PostEffectContext } from "./tool-call/tool-call-post-effects-context.js";
 import type { ToolResultProvenance } from "../provenance/types.js";
-import { RecoveryEngine, type RecoveryCeiling } from "./recovery/recovery-engine.js";
+import { RecoveryEngine, type RecoveryCeiling } from "../turn/run/recovery-engine.js";
 import { batchMadeWorkspaceProgress } from "./tool-progress-classes.js";
 import { resolveHarnessBudgetLimit } from "../policy/harness-strictness.js";
 import { isHarnessStopText } from "../../display-catalog/harness-stop.js";

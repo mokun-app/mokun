@@ -40,7 +40,7 @@ import {
 } from "./stream-turn-gates-shared.js";
 import { compactAfterProviderRejection } from "./stream-turn-overflow-compaction.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS, forSubject } from "../../turn/run/recovery-budgets.js";
 
 export type ContextPressureHost = RunControlHost &

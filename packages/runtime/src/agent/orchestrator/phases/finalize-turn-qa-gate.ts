@@ -42,7 +42,7 @@ import {
 } from "./completion-verification.js";
 import { composeAnswerWithNote, runStructuralYieldGate } from "./finalize-turn-open-work.js";
 import type { FinalizePhaseHost } from "./phase-hosts.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 export type CompletionGatesResult =

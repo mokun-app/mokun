@@ -8,7 +8,7 @@ import type { ModelRole } from "../../../models/types.js";
 import type { CompactionBridgeTurn } from "../../turn/history/history-manager-types.js";
 import { hardCutHistory } from "./stream-turn-overflow-compaction.js";
 import type { OrchestratorHost } from "./types.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS, forSubject } from "../../turn/run/recovery-budgets.js";
 
 export type CompactBeforeSendHost = Pick<

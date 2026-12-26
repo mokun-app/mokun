@@ -2,11 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   RECOVERY_BUDGETS,
+  subAgentRefundKeys,
   toolBatchRefundKeys,
   withLimit
 } from "../../turn/run/recovery-budgets.js";
 import { MAX_RECOVERY_LIMIT } from "../phases/complete-turn.js";
-import { spendRecovery, type RecoveryIncident } from "./recovery-facade.js";
+import { spendRecovery, type RecoveryIncident } from "../../turn/run/recovery-engine.js";
 
 interface Declared {
   budgetKey?: string;
@@ -54,7 +55,14 @@ describe("recovery budget table", () => {
   it("leaves only the serving-class and provider budgets without a limit", () => {
     expect(
       entries.filter(([, budget]) => budget.limit === undefined).map(([name]) => name)
-    ).toEqual(["reasoningOnly", "transportStream", "failingBatches", "writeChurn"]);
+    ).toEqual([
+      "reasoningOnly",
+      "transportStream",
+      "failingBatches",
+      "writeChurn",
+      "subAgentReasoningOnly",
+      "subAgentExploreOnly"
+    ]);
   });
 
   it("pins every static key and limit", () => {
@@ -113,7 +121,13 @@ describe("recovery budget table", () => {
       projectCompile: ["stack_runnable_preflight", 3],
       deliverableFidelity: ["deliverable_fidelity", 2],
       qaGate: ["qa_global", 2, 1, 5, 6],
-      rollback: ["rollback", 3]
+      rollback: ["rollback", 3],
+      subAgentReasoningOnly: ["sub_agent:reasoning_only"],
+      subAgentEmptyResponse: ["sub_agent:empty_response", 2],
+      subAgentFailedTurns: ["sub_agent:failed_turns", 2],
+      subAgentExploreOnly: ["sub_agent:explore_only"],
+      subAgentNarratedPlan: ["sub_agent:narrated_plan", 2],
+      subAgentStopHook: ["sub_agent:stop_hook", 3]
     });
   });
 
@@ -124,6 +138,15 @@ describe("recovery budget table", () => {
       "stream_repetition",
       "transport_stream"
     ]);
+  });
+
+  it("gives a sub-agent run's budgets back by what its turn did", () => {
+    expect(subAgentRefundKeys("toolTurn")).toEqual([
+      "sub_agent:reasoning_only",
+      "sub_agent:empty_response"
+    ]);
+    expect(subAgentRefundKeys("workingBatch")).toEqual(["sub_agent:failed_turns"]);
+    expect(subAgentRefundKeys("actingTurn")).toEqual(["sub_agent:explore_only"]);
   });
 
   it("spends the declared key, limit and ceiling in one attempt", () => {

@@ -24,11 +24,10 @@ import {
 import { appendParentMessage, type SubAgentSession } from "../sub-agent/sub-agent-executor.js";
 import type { SubAgentRunResult } from "../sub-agent/types.js";
 import { trackStopHook } from "./phases/finalize-turn-stop-hook.js";
+import { RunRecovery, spendRecovery } from "../turn/run/recovery-engine.js";
+import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
 import { settleUnlessAborted } from "../turn/tool-call/tool-executor.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
-
-/** SubagentStop hooks may send a run back to work this many times. */
-export const SUBAGENT_STOP_HOOK_RETRY_LIMIT = 3; // @provenance cap
 
 export interface SubAgentRunDrive {
   session: SubAgentSession;
@@ -76,7 +75,8 @@ async function driveInPlace(drive: SubAgentRunDrive): Promise<SubAgentRunOutcome
   await answerInbox();
   // SubagentStop (Claude semantics): a blocking hook hands its reason back to
   // the sub-agent, which keeps working — bounded per run.
-  for (let round = 0; hookRunner && !abortSignal.aborted; round++) {
+  const hookRounds = new RunRecovery();
+  for (let hookRan = false; hookRunner && !abortSignal.aborted; hookRan = true) {
     const stop = await settleUnlessAborted(
       abortSignal,
       () =>
@@ -87,7 +87,7 @@ async function driveInPlace(drive: SubAgentRunDrive): Promise<SubAgentRunOutcome
             session_id: drive.sessionKey,
             agent_id: session.state.id,
             agent_type: session.state.type,
-            stop_hook_active: round > 0,
+            stop_hook_active: hookRan,
             last_assistant_message: result.finalMessage.slice(
               0,
               latinEquivalentCutIndex(result.finalMessage, 8_000)
@@ -97,6 +97,13 @@ async function driveInPlace(drive: SubAgentRunDrive): Promise<SubAgentRunOutcome
       () => undefined
     );
     if (!stop) break;
+    const sendBack = spendRecovery(hookRounds, RECOVERY_BUDGETS.subAgentStopHook, {
+      kind: "verify_nudge",
+      subject: session.state.id,
+      causeCode: "subagent_stop_hook",
+      cause: stop.reason ?? "a SubagentStop hook ran",
+      remedy: "hand the hook's reason back to the sub-agent"
+    });
     const notRun = formatHooksNotRun(stop.notRun);
     const hookNotes = [
       notRun,
@@ -105,7 +112,7 @@ async function driveInPlace(drive: SubAgentRunDrive): Promise<SubAgentRunOutcome
       .filter(Boolean)
       .join("\n\n");
     if (hookNotes) result = { ...result, finalMessage: `${result.finalMessage}\n\n${hookNotes}` };
-    if (!stop.blocked || round >= SUBAGENT_STOP_HOOK_RETRY_LIMIT) {
+    if (!stop.blocked || !sendBack.allowed) {
       // A message may have arrived while the hook ran.
       if (session.inbox.length === 0) break;
       await answerInbox();

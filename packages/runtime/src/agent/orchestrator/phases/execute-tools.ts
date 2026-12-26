@@ -60,7 +60,7 @@ import {
   type RecordAndEffectsHost,
   recordBatchAndRunEffects
 } from "./execute-tools-batch-effects.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 /** Drops the streamed assistant turn from the client view and rewinds the output counters it added. */

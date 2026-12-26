@@ -9,9 +9,9 @@ import type { OrchestratorHost } from "./phases/types.js";
 import type { ToolSurfaceStateHost } from "./host-tool-surface-state.js";
 import { messageContentText } from "../../provider/openai-provider-types.js";
 import { setStructuredRunControl } from "./run-controls.js";
-import type { RecoveryEvent } from "./recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../turn/run/recovery-engine.js";
 import type { RunControlHost } from "./run-controls.js";
-import { spendRecovery } from "./recovery/recovery-facade.js";
+import { spendRecovery } from "../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
 
 export function toolSchemaFingerprint(

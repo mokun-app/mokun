@@ -6,7 +6,7 @@ import type { ServingCapabilityIdentity } from "../../../models/request-context-
 import { openAiChatToolsRequireReasoningNone } from "../../../provider/openai-chat-wire.js";
 import { modelWireFamilyId } from "../../../models/model-identity.js";
 import { isWriteCompletionCall } from "../../turn/write/write-completion-policy.js";
-import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../../turn/run/recovery-engine.js";
 import { type TurnDiscardAudit } from "../chat-draft-presentation.js";
 import { discardReason } from "../../turn/run/discard-reason.js";
 import type { OrchestratorHost, StreamTurnOutcome, TurnContext } from "./types.js";
@@ -20,7 +20,7 @@ import {
   type StreamTurnGateHelpers,
   type StreamTurnGateMutableState
 } from "./stream-turn-gates-shared.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 /**

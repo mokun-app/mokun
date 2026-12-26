@@ -20,7 +20,7 @@ import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import { renderHarnessAnswer } from "../../airlock/outcome-renderer.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import { buildToolCycleRecoveryMode } from "../../policy/recovery/recovery-mode.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS, toolBatchRefundKeys } from "../../turn/run/recovery-budgets.js";
 
 /**

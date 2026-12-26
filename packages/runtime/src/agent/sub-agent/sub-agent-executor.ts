@@ -38,12 +38,6 @@ import { toError } from "../../utils/unknown-error.js";
 export { formatParentMessage };
 
 /**
- * Refused-output re-asks per sub-agent run, like the main loop's malformed-call budget.
- * @provenance cap
- */
-const SUB_AGENT_REJECTED_OUTPUT_RETRY_LIMIT = 4;
-
-/**
  * Create a new sub-agent from configuration.
  */
 export function createSubAgent(config: SubAgentConfig): {
@@ -92,8 +86,8 @@ export function createSubAgent(config: SubAgentConfig): {
 
 /**
  * Turn budget of ONE run (a spawn or a resume). Autonomous sub-agents explore,
- * edit and verify on their own; livelock protection is the loop guards below
- * (consecutive failures, empty responses), not a tight turn cap.
+ * edit and verify on their own; livelock protection is the run's recovery
+ * budgets, not a tight turn cap.
  * @provenance cap
  */
 export const SUB_AGENT_DEFAULT_MAX_TURNS = 50;
@@ -255,8 +249,7 @@ async function prepareSubAgentRun(session: SubAgentSession): Promise<SubAgentRun
     maxOutput: MAX_OUTPUT,
     compactTokens,
     servingClass,
-    maxExploreTurns,
-    rejectedOutputRetryLimit: SUB_AGENT_REJECTED_OUTPUT_RETRY_LIMIT
+    maxExploreTurns
   };
 }
 

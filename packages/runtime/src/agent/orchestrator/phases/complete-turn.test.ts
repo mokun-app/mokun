@@ -214,7 +214,7 @@ describe("stopWithAnswer and the pending client commit", () => {
 
 describe("branded retries", () => {
   const recovery = (
-    overrides: Partial<import("../recovery/recovery-engine.js").RecoveryEvent> = {}
+    overrides: Partial<import("../../turn/run/recovery-engine.js").RecoveryEvent> = {}
   ) => ({
     kind: "response_repair" as const,
     subject: "test",

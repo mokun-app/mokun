@@ -4,7 +4,7 @@ import type { HistoryManager } from "./history/history-manager.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import type { SubAgentHandler } from "./sub-agent-handler.js";
 import type { TurnStateMachine } from "./turn-state-machine.js";
-import type { RecoveryEngine } from "./recovery/recovery-engine.js";
+import type { RecoveryEngine } from "../turn/run/recovery-engine.js";
 import type { HarnessPolicyEngine } from "../policy/policy-engine.js";
 import type { AgentOrchestratorConfig } from "./types.js";
 import type { StreamAccumulator } from "../dialect/stream-accumulator.js";

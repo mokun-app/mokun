@@ -10,7 +10,7 @@ import type { ProviderToolCall } from "../../../provider/openai-compatible-gatew
 import type { ServingClass, UserActClass } from "../../task-harness/task-harness-types.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { defaultTaskHarnessContext } from "../../greenfield-task-detection.js";
-import { RecoveryEngine, type RecoveryEvent } from "../recovery/recovery-engine.js";
+import { RecoveryEngine, type RecoveryEvent } from "../../turn/run/recovery-engine.js";
 import { buildVerificationBlockedRecoveryMode } from "../../policy/recovery/recovery-mode.js";
 import { filterRegularToolCalls, type ToolGuardSink } from "./tool-call-pre-guards.js";
 import {

@@ -2,7 +2,7 @@ import { resolveReasoningOnlyRetryLimits } from "../../policy/harness-strictness
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
 import type { ToolSurfaceStateHost } from "../host-tool-surface-state.js";
 import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
-import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../../turn/run/recovery-engine.js";
 import {
   HARNESS_STOP_EMPTY_RESPONSES,
   HARNESS_STOP_SURFACE_MISS
@@ -29,7 +29,7 @@ import { rewriteInboundTurnToolCalls } from "./stream-turn-inbound-rewrite.js";
 import { hasAttachmentAnalysisPass } from "../../attachment-evidence-policy.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import { narratedUnregisteredTools } from "../tool-surface.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS, withLimit } from "../../turn/run/recovery-budgets.js";
 
 function persistThinkingOnlyTurn(

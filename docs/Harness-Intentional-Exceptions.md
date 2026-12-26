@@ -198,7 +198,7 @@ Named agents (`.mokun/agents`, `<configDir>/agents`, read-only `.claude/agents` 
 
 ### 15. User-hook feedback to a sub-agent
 
-A blocking `SubagentStop` hook sends its reason back to the sub-agent as a parent message (`[SubagentStop hook] <reason>`, `orchestrator/sub-agent-run-drive.ts`), at most `SUBAGENT_STOP_HOOK_RETRY_LIMIT` (3) times per run. The text is the user's hook output, not harness steering; the parent's own Stop hook uses the structured `verification_blocked` RecoveryMode instead. If a second user-hook voice to the model appears, lift both into a structured control.
+A blocking `SubagentStop` hook sends its reason back to the sub-agent as a parent message (`[SubagentStop hook] <reason>`, `orchestrator/sub-agent-run-drive.ts`), at most three times per run (`RECOVERY_BUDGETS.subAgentStopHook`, which every hook round of the run spends). The text is the user's hook output, not harness steering; the parent's own Stop hook uses the structured `verification_blocked` RecoveryMode instead. If a second user-hook voice to the model appears, lift both into a structured control.
 
 ### 17. Sub-agents skip parent budget guards
 

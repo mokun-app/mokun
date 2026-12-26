@@ -190,7 +190,7 @@ export interface AgentOrchestratorConfig {
   /** Local-only execution trace sidecar. It is never added to session persistence. */
   traceRecorder?: ReplayTraceRecorder;
   /** Optional sink for harness Reliability counters. */
-  onRecoveryEvent?: (event: import("./recovery/recovery-engine.js").RecoveryEvent) => void;
+  onRecoveryEvent?: (event: import("../turn/run/recovery-engine.js").RecoveryEvent) => void;
   /** Optional sink for policy-plane decisions (demotions → GUI inline notice). */
   onPolicyDecision?: (decision: import("../policy/types.js").GuardDecision) => void;
   /**

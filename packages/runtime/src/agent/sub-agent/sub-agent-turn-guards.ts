@@ -8,6 +8,12 @@ import type {
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
 import type { StreamAccumulator } from "../dialect/stream-accumulator.js";
+import {
+  spendRecovery,
+  type RecoveryIncident,
+  type RunRecovery
+} from "../turn/run/recovery-engine.js";
+import { RECOVERY_BUDGETS, subAgentRefundKeys, withLimit } from "../turn/run/recovery-budgets.js";
 import { resolveReasoningOnlyRetryLimits } from "../policy/harness-strictness.js";
 import {
   buildAllFailedNudge,
@@ -23,15 +29,104 @@ import { latinEquivalentLength } from "../../utils/text-segmentation.js";
 import type { SubAgentSession } from "./sub-agent-executor.js";
 import type { SubAgentRunProgress, SubAgentRunSetup } from "./sub-agent-executor-turns.js";
 
-export interface TurnCounters {
-  exploreOnlyTurns: number;
-  consecutiveFailureTurns: number;
-  emptyResponseTurns: number;
-  reasoningOnlyTurns: number;
-  rejectedOutputRetries: number;
+export type TurnStep = "continue" | "break";
+
+const REASONING_ONLY: RecoveryIncident = {
+  kind: "response_repair",
+  subject: "thinking-only sub-agent turn",
+  causeCode: "reasoning_only",
+  cause: "the model returned reasoning without visible text or a tool call",
+  remedy: "continue with a tool call or a report"
+};
+
+const NARRATED_PLAN: RecoveryIncident = {
+  kind: "response_repair",
+  subject: "narrated sub-agent implementation",
+  causeCode: "text_only_tool_plan",
+  cause: "a fresh sub-agent described the work instead of doing it",
+  remedy: "call the write tools"
+};
+
+const EMPTY_RESPONSE: RecoveryIncident = {
+  kind: "response_repair",
+  subject: "empty sub-agent response",
+  causeCode: "empty_response",
+  cause: "the provider returned no text, reasoning, or tool calls",
+  remedy: "resume with the next tool call or a brief error summary"
+};
+
+interface ToolFreeTurnRun {
+  progress: SubAgentRunProgress;
+  recovery: RunRecovery;
+  resumedSession: boolean;
 }
 
-export type TurnStep = "continue" | "break";
+/**
+ * Thinking without text: the same class as in the parent loop, where long CoT
+ * is not a repair. The reasoning is kept and the run continues, within the
+ * parent loop's consecutive limit.
+ */
+function continueReasoningOnlyTurn(
+  session: SubAgentSession,
+  setup: SubAgentRunSetup,
+  acc: StreamAccumulator,
+  run: ToolFreeTurnRun
+): TurnStep {
+  const { window } = resolveReasoningOnlyRetryLimits(setup.servingClass);
+  const budget = withLimit(RECOVERY_BUDGETS.subAgentReasoningOnly, window);
+  if (!spendRecovery(run.recovery, budget, REASONING_ONLY).allowed) {
+    run.progress.output += "\n[sub-agent aborted after repeated reasoning-only turns]";
+    return "break";
+  }
+  const continuation = acc.takeContinuation();
+  session.messages.push({
+    role: "assistant" as const,
+    content: "",
+    reasoning_content: acc.reasoningContent,
+    ...(continuation ? { continuation } : {})
+  });
+  return "continue";
+}
+
+/**
+ * A general sub-agent that answers with prose on its first turns of a fresh
+ * spawn has "described" the work instead of doing it. Explore agents answer in
+ * text by design, and a resumed agent may simply reply to the main agent's
+ * question.
+ */
+function isNarratedImplementation(
+  session: SubAgentSession,
+  content: string,
+  run: ToolFreeTurnRun
+): boolean {
+  const hasStructuredSubAgentResult =
+    /```sub_agent_result\b|["']status["']\s*:\s*["'](?:completed|failed|partial)["']/i.test(
+      content
+    );
+  const freshSpawn = !run.resumedSession && !session.messages.some((m) => m.role === "tool");
+  return (
+    session.state.type === "general" &&
+    freshSpawn &&
+    run.progress.turnCount <= RECOVERY_BUDGETS.subAgentNarratedPlan.limit &&
+    latinEquivalentLength(content.trim()) > 30 &&
+    !hasStructuredSubAgentResult
+  );
+}
+
+/** An empty response is re-asked; repeated emptiness ends the run. */
+function retryEmptyTurn(
+  session: SubAgentSession,
+  setup: SubAgentRunSetup,
+  run: ToolFreeTurnRun
+): TurnStep {
+  const budget = RECOVERY_BUDGETS.subAgentEmptyResponse;
+  if (spendRecovery(run.recovery, budget, EMPTY_RESPONSE).allowed) {
+    session.messages.push(buildEmptyResponseNudge(setup.servingClass));
+    return "continue";
+  }
+  run.progress.output += "\n[sub-agent aborted after repeated empty responses]";
+  return "break";
+}
 
 /** A turn without a tool call: nudge and re-ask, abort on repeated emptiness, or take the final answer. */
 export function settleToolCallFreeTurn(
@@ -39,27 +134,13 @@ export function settleToolCallFreeTurn(
   setup: SubAgentRunSetup,
   acc: StreamAccumulator,
   content: string,
-  run: { progress: SubAgentRunProgress; counters: TurnCounters; resumedSession: boolean }
+  run: ToolFreeTurnRun
 ): TurnStep {
-  const { progress, counters } = run;
+  const { progress } = run;
   const { servingClass } = setup;
   const messages = session.messages;
   if (content.trim().length === 0 && acc.reasoningContent.trim().length > 0) {
-    // Same class as the parent loop: long CoT is not a repair. Persist
-    // reasoning and continue, within the parent loop's consecutive limit.
-    counters.reasoningOnlyTurns++;
-    if (counters.reasoningOnlyTurns > resolveReasoningOnlyRetryLimits(servingClass).window) {
-      progress.output += "\n[sub-agent aborted after repeated reasoning-only turns]";
-      return "break";
-    }
-    const continuation = acc.takeContinuation();
-    messages.push({
-      role: "assistant" as const,
-      content: "",
-      reasoning_content: acc.reasoningContent,
-      ...(continuation ? { continuation } : {})
-    });
-    return "continue";
+    return continueReasoningOnlyTurn(session, setup, acc, run);
   }
 
   if (acc.toolCalls.length > 0) {
@@ -71,36 +152,16 @@ export function settleToolCallFreeTurn(
     return "continue";
   }
 
-  // A general sub-agent that answers with prose on its first turn of a
-  // fresh spawn has "described" the work instead of doing it. Explore
-  // agents answer in text by design, and a resumed agent may simply
-  // reply to the main agent's question.
-  const hasStructuredSubAgentResult =
-    /```sub_agent_result\b|["']status["']\s*:\s*["'](?:completed|failed|partial)["']/i.test(
-      content
-    );
-  const freshSpawn = !run.resumedSession && !messages.some((m) => m.role === "tool");
   if (
-    session.state.type === "general" &&
-    freshSpawn &&
-    progress.turnCount <= 2 &&
-    latinEquivalentLength(content.trim()) > 30 &&
-    !hasStructuredSubAgentResult
+    isNarratedImplementation(session, content, run) &&
+    spendRecovery(run.recovery, RECOVERY_BUDGETS.subAgentNarratedPlan, NARRATED_PLAN).allowed
   ) {
     // The narrated prose is not fed back: the retry must act, not re-read a plan.
     messages.push(buildNarratedImplementationNudge(servingClass));
     return "continue"; // Force another turn with the correction in context
   }
 
-  if (content.trim().length === 0) {
-    counters.emptyResponseTurns++;
-    if (counters.emptyResponseTurns <= 2) {
-      messages.push(buildEmptyResponseNudge(servingClass));
-      return "continue";
-    }
-    progress.output += "\n[sub-agent aborted after repeated empty responses]";
-    return "break";
-  }
+  if (content.trim().length === 0) return retryEmptyTurn(session, setup, run);
   // Final answer — natural completion. It stays in the conversation so
   // a later message from the main agent resumes from it.
   messages.push({ role: "assistant", content });
@@ -113,57 +174,61 @@ export function settleToolCallFreeTurn(
 }
 
 /**
- * Tool-failure loop guard: if ALL tool calls this turn returned errors, count
- * the turn as a failure. Abort early with a clear error summary rather than
+ * Tool-failure loop guard: if ALL tool calls this turn returned errors, the
+ * turn is a failure. Abort early with a clear error summary rather than
  * letting the sub-agent spiral through every possible tool.
  */
 export function applyFailureGuard(
   messages: ProviderMessage[],
   toolResults: ProviderMessage[],
-  counters: TurnCounters,
+  recovery: RunRecovery,
   setup: SubAgentRunSetup,
   progress: SubAgentRunProgress
 ): TurnStep | "proceed" {
-  const MAX_CONSECUTIVE_FAILURES = 3;
-  if (allToolResultsFailed(toolResults)) {
-    counters.consecutiveFailureTurns++;
-    if (counters.consecutiveFailureTurns >= MAX_CONSECUTIVE_FAILURES) {
-      progress.output += `\n[sub-agent aborted after ${counters.consecutiveFailureTurns} consecutive tool failures:\n${buildConsecutiveFailureSummary(toolResults)}]`;
-      return "break";
-    }
-    messages.push(
-      buildAllFailedNudge(
-        counters.consecutiveFailureTurns,
-        MAX_CONSECUTIVE_FAILURES,
-        setup.servingClass
-      )
-    );
-  } else {
-    counters.consecutiveFailureTurns = 0;
+  if (!allToolResultsFailed(toolResults)) {
+    recovery.giveBack(subAgentRefundKeys("workingBatch"));
+    return "proceed";
   }
+  const failed = spendRecovery(recovery, RECOVERY_BUDGETS.subAgentFailedTurns, {
+    kind: "loop_recovery",
+    subject: "all-failed sub-agent turn",
+    causeCode: "all_tools_failed",
+    cause: "every tool call of the turn failed",
+    remedy: "diagnose the error and try a different strategy"
+  });
+  if (!failed.allowed) {
+    progress.output += `\n[sub-agent aborted after ${failed.attempt} consecutive tool failures:\n${buildConsecutiveFailureSummary(toolResults)}]`;
+    return "break";
+  }
+  messages.push(buildAllFailedNudge(failed.attempt, failed.limit + 1, setup.servingClass));
   return "proceed";
 }
 
 /**
- * Exploration guard: if every tool call this turn was read-only (no writes),
- * increment the counter. After the explore budget of consecutive read-only
- * turns, inject a nudge so the general sub-agent stops gathering and acts.
- * Reset the counter whenever a write tool is used.
+ * Exploration guard: a turn of a general sub-agent whose calls only read spends
+ * the explore budget; from its limit on, a nudge tells the sub-agent to stop
+ * gathering and act. An acting call gives the budget back.
  */
 export function applyExploreGuard(
   session: SubAgentSession,
   toolCalls: ProviderToolCall[],
-  counters: TurnCounters,
+  recovery: RunRecovery,
   setup: SubAgentRunSetup
 ): void {
   if (session.state.type !== "general") return;
-  const anyWrite = toolCalls.some((tc) => isSubAgentActingCall(tc));
-  if (anyWrite) {
-    counters.exploreOnlyTurns = 0;
-  } else {
-    counters.exploreOnlyTurns++;
-    if (counters.exploreOnlyTurns >= setup.maxExploreTurns) {
-      session.messages.push(buildExploreOnlyNudge(counters.exploreOnlyTurns, setup.servingClass));
-    }
+  if (toolCalls.some((tc) => isSubAgentActingCall(tc))) {
+    recovery.giveBack(subAgentRefundKeys("actingTurn"));
+    return;
+  }
+  const budget = withLimit(RECOVERY_BUDGETS.subAgentExploreOnly, setup.maxExploreTurns);
+  const quiet = spendRecovery(recovery, budget, {
+    kind: "loop_recovery",
+    subject: "read-only sub-agent turn",
+    causeCode: "explore_only",
+    cause: "the turn only read",
+    remedy: "change the workspace"
+  });
+  if (quiet.attempt >= quiet.limit) {
+    session.messages.push(buildExploreOnlyNudge(quiet.attempt, setup.servingClass));
   }
 }

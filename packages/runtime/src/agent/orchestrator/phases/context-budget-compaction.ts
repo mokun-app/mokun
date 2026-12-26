@@ -14,7 +14,7 @@ import type { OrchestratorHost, TurnContext } from "./types.js";
 import { applyInbandDialectToRequest } from "../inband-render.js";
 import type { UserActClass } from "../../task-harness/task-harness-types.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS, forSubject } from "../../turn/run/recovery-budgets.js";
 
 export interface AssembleContextBudgetInput {

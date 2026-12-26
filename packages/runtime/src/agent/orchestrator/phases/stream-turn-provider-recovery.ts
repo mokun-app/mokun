@@ -26,7 +26,7 @@ import {
   buildProviderRetryRecoveryMode,
   type RecoveryModeState
 } from "../../policy/recovery/recovery-mode.js";
-import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../../turn/run/recovery-engine.js";
 import { setStructuredRunControl, type RunControlHost } from "../run-controls.js";
 import {
   buildTransportRecoveryPlan,
@@ -60,7 +60,7 @@ import {
 import type { withEstimatedCost } from "../../../models/usage-cost-estimate.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
 import type { ServingCapabilityIdentity } from "../../../models/request-context-identity.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS, forSubject, withLimit } from "../../turn/run/recovery-budgets.js";
 
 /** Trace facts for one provider request (OTel provider span / usage metrics read them). */

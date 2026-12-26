@@ -53,7 +53,7 @@ import {
 } from "./stream-turn-gates-shared.js";
 import type { RunControlHost } from "../run-controls.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS, forSubject } from "../../turn/run/recovery-budgets.js";
 
 /** The offered schema of `name` this request (the dialect path sends no `tools`). */

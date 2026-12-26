@@ -21,11 +21,12 @@ import type { OrchestratorStatus, AgentOrchestratorConfig } from "./types.js";
 import { PromptStabilityMonitor } from "./prompt-stability.js";
 import type { TurnPhase, TurnStateMachine } from "./turn-state-machine.js";
 import type {
+  RecoveryAttempt,
   RecoveryCeiling,
   RecoveryEngine,
   RecoveryEvent,
   RecoveryScope
-} from "./recovery/recovery-engine.js";
+} from "../turn/run/recovery-engine.js";
 import type { ControlDelivery } from "./run-control-delivery.js";
 import { LoopGuard } from "./loop-guards.js";
 import type { HistoryManager } from "./history/history-manager.js";
@@ -205,11 +206,7 @@ export class AgentOrchestrator implements OrchestratorConfigFields, Orchestrator
     spine.transitionTurn(this, phase, reason);
   }
 
-  recordRecovery(
-    input: recovery.RecoveryAttempt,
-    limit: number,
-    ceiling?: RecoveryCeiling
-  ): RecoveryEvent {
+  recordRecovery(input: RecoveryAttempt, limit: number, ceiling?: RecoveryCeiling): RecoveryEvent {
     return recovery.recordRecovery(this, input, limit, ceiling);
   }
 

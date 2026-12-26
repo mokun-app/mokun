@@ -27,7 +27,7 @@ import { recordUnrunCalls } from "./execute-tools-subagents.js";
 import type { ModelRole } from "../../../models/types.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
-import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../../turn/run/recovery-engine.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import { recordToolResults, type CompactedToolResultRow } from "./execute-tools-record-results.js";
 import {
@@ -47,7 +47,7 @@ import { commitAnswerAndFinalize } from "./finalize-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
 import type { ExecutePhaseHost } from "./phase-hosts.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS, withLimit } from "../../turn/run/recovery-budgets.js";
 
 type ExecutedToolResultRow = {

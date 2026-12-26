@@ -28,7 +28,11 @@ import type { LoopGuard } from "../loop-guards.js";
 import type { PromptStabilityMonitor } from "../prompt-stability.js";
 import type { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import type { TurnStateMachine, TurnPhase } from "../turn-state-machine.js";
-import type { RecoveryEngine, RecoveryEvent, RecoveryScope } from "../recovery/recovery-engine.js";
+import type {
+  RecoveryEngine,
+  RecoveryEvent,
+  RecoveryScope
+} from "../../turn/run/recovery-engine.js";
 import type { HarnessPolicyEngine } from "../../policy/policy-engine.js";
 import type { ToolOutcomePresentation } from "../../airlock/types.js";
 import type { AgentOrchestratorConfig } from "../types.js";
@@ -121,14 +125,14 @@ export interface OrchestratorControl {
   ): void;
   maybeRefreshToolsForContext(reason: string, extraContext?: string): Promise<RecoveryEvent | null>;
   recordRecovery(
-    input: import("../recovery/recovery-facade.js").RecoveryAttempt,
+    input: import("../../turn/run/recovery-engine.js").RecoveryAttempt,
     limit: number,
-    ceiling?: import("../recovery/recovery-engine.js").RecoveryCeiling
+    ceiling?: import("../../turn/run/recovery-engine.js").RecoveryCeiling
   ): RecoveryEvent;
   /** Read-only attempt count — lets a caller gate WITHOUT burning the budget. */
   recoveryCount(
     budgetKey: RecoveryBudgetKey,
-    scope: import("../recovery/recovery-engine.js").RecoveryScope
+    scope: import("../../turn/run/recovery-engine.js").RecoveryScope
   ): number;
   /** The one post-compaction step — call after EVERY structural compaction (summary absent for retention). */
   afterStructuralCompaction(bridgeSummary?: string, rehydrationMaxTokens?: number): Promise<void>;

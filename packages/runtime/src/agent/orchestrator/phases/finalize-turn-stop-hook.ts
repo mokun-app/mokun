@@ -20,7 +20,7 @@ import { retryAfterRecovery, stopWithAnswer } from "./complete-turn.js";
 import { verificationOptOut } from "./completion-verification.js";
 import type { OrchestratorHost, TurnContext, TurnOutcome } from "./types.js";
 import type { OwnerCallbacksHost } from "../host-owner-callbacks.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 /** The history-channel notice that carries the hook's reason to the model. */

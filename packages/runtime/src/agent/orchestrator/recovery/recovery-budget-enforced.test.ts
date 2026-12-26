@@ -10,7 +10,11 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { RecoveryEngine, type RecoveryEvent, type RecoveryScope } from "./recovery-engine.js";
+import {
+  RecoveryEngine,
+  type RecoveryEvent,
+  type RecoveryScope
+} from "../../turn/run/recovery-engine.js";
 
 function spend(engine: RecoveryEngine, budgetKey: string, limit: number, times: number) {
   const events: RecoveryEvent[] = [];

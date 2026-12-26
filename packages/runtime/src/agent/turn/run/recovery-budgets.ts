@@ -1,6 +1,6 @@
 /**
- * Every recovery budget of the loop: its key, its limit, its ceiling and
- * whether a tool batch gives it back.
+ * Every recovery budget of the agent loop and of a sub-agent run: its key, its
+ * limit, its ceiling and what gives it back.
  *
  * Only this module makes a `RecoveryBudget`, so a spend site does not assemble a
  * key and a limit by hand. A fixed entry with `budgetKey` is one already.
@@ -9,7 +9,15 @@
  * `withLimit`, `gateBudget` or `qaBudget`.
  */
 
-interface BudgetDeclaration {
+import { SUB_AGENT_RECOVERY_BUDGETS } from "./recovery-budgets-sub-agent.js";
+
+/**
+ * What a sub-agent turn did: ran tool calls at all, ran a batch that did not
+ * fail wholesale, or ran a call that acts on the workspace.
+ */
+export type SubAgentProgressMark = "toolTurn" | "workingBatch" | "actingTurn";
+
+export interface BudgetDeclaration {
   budgetKey?: string;
   keyPrefix?: string;
   limit?: number;
@@ -21,6 +29,8 @@ interface BudgetDeclaration {
   ceiling?: { budgetKey: string; limit?: number };
   /** A successful tool batch resets it (in declaration order). */
   refundedByToolBatch?: true;
+  /** A sub-agent run gives it back after a turn that did this. */
+  refundedBySubAgent?: SubAgentProgressMark;
   openWorkStalledLimit?: number;
   absoluteLimit?: number;
   totalLimit?: number;
@@ -262,7 +272,9 @@ const DECLARED = {
     totalLimit: QA_GATE_BRANCH_COUNT * QA_STALLED_LIMIT
   },
   /** Rollbacks of one regressed subject. @provenance cap */
-  rollback: { keyPrefix: "rollback", limit: 3 }
+  rollback: { keyPrefix: "rollback", limit: 3 },
+
+  ...SUB_AGENT_RECOVERY_BUDGETS
 } as const satisfies Record<string, BudgetDeclaration>;
 
 type Declared = (typeof DECLARED)[keyof typeof DECLARED];
@@ -360,6 +372,13 @@ export function withLimit<T extends ResolvedAtSite>(
       budgetKey: ceiling.budgetKey,
       limit: (ceilingLimit as number | undefined) ?? ceiling.limit!
     }
+  );
+}
+
+/** The budgets a sub-agent run gives back after a turn that did `mark`. */
+export function subAgentRefundKeys(mark: SubAgentProgressMark): RecoveryBudgetKey[] {
+  return Object.values(DECLARED).flatMap((budget) =>
+    "refundedBySubAgent" in budget && budget.refundedBySubAgent === mark ? [budget.budgetKey] : []
   );
 }
 

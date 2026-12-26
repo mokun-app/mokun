@@ -12,7 +12,7 @@
  */
 
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
-import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../../turn/run/recovery-engine.js";
 import { truncate } from "../../../utils/text-utils.js";
 import { isSubstantialAssistantAnswer } from "../empty-turn-policy.js";
 import type { OrchestratorHost, TurnContext } from "./types.js";

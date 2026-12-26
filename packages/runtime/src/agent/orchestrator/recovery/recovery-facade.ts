@@ -19,7 +19,13 @@ import {
   type VerificationBlockerFingerprint
 } from "../../verification-enablement.js";
 import { recordIntervention } from "../../policy/intervention-telemetry.js";
-import type { RecoveryCeiling, RecoveryEvent, RecoveryScope } from "./recovery-engine.js";
+import {
+  spendRecovery,
+  type RecoveryAttempt,
+  type RecoveryCeiling,
+  type RecoveryEvent,
+  type RecoveryScope
+} from "../../turn/run/recovery-engine.js";
 import type { OrchestratorHost } from "../phases/types.js";
 import type { RunHandleHost } from "../host-run-state.js";
 import { parseNormalizedToolArguments } from "../../dialect/tool-arg-normalize.js";
@@ -28,36 +34,6 @@ import type { SubmitInputHost } from "../host-submit-input-state.js";
 export type RecoveryFacadeHost = Pick<OrchestratorHost, "id" | "recoveryEngine"> &
   SubmitInputHost<"traceSubmitId"> &
   RunHandleHost<"activeRecoverySubmitId">;
-
-declare const spentFromBudget: unique symbol;
-
-/** One attempt on its way to the engine; only `spendRecovery` makes one. */
-export type RecoveryAttempt = Omit<
-  RecoveryEvent,
-  "attempt" | "allowed" | "limit" | "scopeId" | "budgetKey"
-> & { budgetKey: RecoveryBudgetKey; readonly [spentFromBudget]: true };
-
-/** What happened; the budget names the key and the limits. */
-export type RecoveryIncident = Pick<
-  RecoveryEvent,
-  "kind" | "subject" | "causeCode" | "cause" | "remedy" | "countOnly"
->;
-
-/** Spend one attempt of a declared budget (`RECOVERY_BUDGETS`) for this submit. */
-export function spendRecovery(
-  host: Pick<OrchestratorHost, "recordRecovery">,
-  budget: RecoveryBudget,
-  incident: RecoveryIncident
-): RecoveryEvent {
-  const input = {
-    ...incident,
-    budgetKey: budget.budgetKey,
-    scope: "submit" as const
-  } as RecoveryAttempt;
-  return budget.ceiling
-    ? host.recordRecovery(input, budget.limit, budget.ceiling)
-    : host.recordRecovery(input, budget.limit);
-}
 
 /** `spendRecovery` for the facade's own callers, which hold no host method. */
 function facadeSpender(host: RecoveryFacadeHost): Pick<OrchestratorHost, "recordRecovery"> {

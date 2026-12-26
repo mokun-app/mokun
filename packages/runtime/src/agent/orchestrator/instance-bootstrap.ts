@@ -11,12 +11,12 @@ import { HistoryManager } from "./history/history-manager.js";
 import { resolveDefaultCompactionThreshold } from "../turn/history/prompt-compaction-policy.js";
 import { SubAgentHandler } from "./sub-agent-handler.js";
 import { TurnStateMachine } from "./turn-state-machine.js";
-import { RecoveryEngine } from "./recovery/recovery-engine.js";
+import { RecoveryEngine } from "../turn/run/recovery-engine.js";
 import { HarnessPolicyEngine } from "../policy/policy-engine.js";
 import { decayDialectLatchAfterCompaction } from "./reset-submit-scoped-state.js";
 import { DEFAULT_AGENT_MAX_TURNS } from "../../settings/app-settings.js";
 import type { AgentOrchestratorConfig } from "./types.js";
-import type { RecoveryEvent } from "./recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../turn/run/recovery-engine.js";
 import type {
   OrchestratorBootstrapTarget,
   OrchestratorConfigFields,

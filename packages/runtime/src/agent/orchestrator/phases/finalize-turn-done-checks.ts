@@ -61,7 +61,7 @@ import {
   noteDetailOf,
   ownFailures
 } from "./finalize-turn-done-check-failures.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 export const AFFECTED_TESTS_CHECK_ID = RECOVERY_BUDGETS.affectedTests.budgetKey;

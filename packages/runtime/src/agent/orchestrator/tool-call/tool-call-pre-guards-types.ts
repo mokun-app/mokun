@@ -8,7 +8,7 @@ import type { HistoryManager } from "../history/history-manager.js";
 import type { UntrustedContentLedger } from "../../provenance/untrusted-content-ledger.js";
 import type { EmbeddingProvider } from "../../../embeddings/embedding-provider.js";
 import type { ReplayTraceRecorder } from "../../trace/trace-recorder.js";
-import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../../turn/run/recovery-engine.js";
 import type { PolicyRefusal } from "../../policy/steering-render.js";
 import {
   type GuardMeta,
@@ -85,9 +85,9 @@ export interface FilterRegularToolCallsOptions {
    * exhaustion). Absent only in unit fixtures that drive a single step.
    */
   recordRecovery?: (
-    input: import("../recovery/recovery-facade.js").RecoveryAttempt,
+    input: import("../../turn/run/recovery-engine.js").RecoveryAttempt,
     limit: number,
-    ceiling?: import("../recovery/recovery-engine.js").RecoveryCeiling
+    ceiling?: import("../../turn/run/recovery-engine.js").RecoveryCeiling
   ) => RecoveryEvent;
   sink: ToolGuardSink;
 }

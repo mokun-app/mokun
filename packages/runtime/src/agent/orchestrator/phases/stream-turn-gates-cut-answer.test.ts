@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { StreamAccumulator } from "../../dialect/stream-accumulator.js";
-import { RecoveryEngine } from "../recovery/recovery-engine.js";
+import { RecoveryEngine } from "../../turn/run/recovery-engine.js";
 import { LoopTurnContext } from "../loop-turn/loop-turn-context.js";
 import { resolveTurnEnding } from "../turn-ending.js";
 import { renderHarnessNote } from "../../../display-catalog/harness-stop.js";

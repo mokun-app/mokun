@@ -25,7 +25,7 @@ import { countTokens, truncateToTokenLimit } from "../../utils/tokenizer.js";
 import type { GuardExecutionState } from "./tool-call/tool-call-pre-guards-types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { PolicyRefusal } from "../policy/steering-render.js";
-import { spendRecovery } from "./recovery/recovery-facade.js";
+import { spendRecovery } from "../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS, forSubject } from "../turn/run/recovery-budgets.js";
 
 /**

@@ -31,7 +31,7 @@ import {
 } from "../../policy/recovery/recovery-mode.js";
 import type { GuardExecutionState, PreGuardStep } from "./tool-call-pre-guards-types.js";
 import { isBuildPhaseScaffoldReadBatch } from "../build-phase-scaffold-policy.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS, forSubject } from "../../turn/run/recovery-budgets.js";
 
 /**

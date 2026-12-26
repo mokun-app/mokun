@@ -16,7 +16,7 @@ import { noteWebCollectionFallbackOnce } from "../web-collection-redirect.js";
 import { isBrowserQaToolName } from "../../qa-gate.js";
 import type { SubmitCountersHost } from "../host-submit-counters-state.js";
 import { retryAfterRecovery, type RetryTurn } from "./complete-turn.js";
-import type { RecoveryEvent } from "../recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../../turn/run/recovery-engine.js";
 import { escalateStuckLoop, type LoopEscalationHost } from "./execute-tools-loop-escalation.js";
 import { HARNESS_STOP_REASONING_CYCLE_EXHAUSTED } from "../../../display-catalog/harness-stop.js";
 import type { ProviderToolCall } from "../../../provider/openai-compatible-gateway.js";
@@ -30,7 +30,7 @@ import {
 import { isNoMutateStuckPattern } from "../loop-recovery.js";
 import { hasControlMomentum } from "../control-arbitration.js";
 import type { ExecutePhaseHost } from "./phase-hosts.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 /**

@@ -20,6 +20,20 @@ import {
 import { buildRejectedModelOutputNudge } from "./sub-agent-loop-guards.js";
 import type { SubAgentRunSetup } from "./sub-agent-executor-turns.js";
 import type { SubAgentConfig, SubAgentEventHandler } from "./types.js";
+import {
+  spendRecovery,
+  type RecoveryIncident,
+  type RecoverySpender
+} from "../turn/run/recovery-engine.js";
+import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
+
+const REJECTED_OUTPUT: RecoveryIncident = {
+  kind: "response_repair",
+  subject: "sub-agent model output",
+  causeCode: "provider_rejected_model_output",
+  cause: "the provider refused the model's output as invalid",
+  remedy: "discard the refused output and re-ask for one valid tool call"
+};
 
 export interface StreamedTurn {
   acc: StreamAccumulator;
@@ -60,13 +74,13 @@ function reportStreamingCalls(
 
 /**
  * Streams one provider turn. A refused model output is nudged into `messages`
- * and answered with "retry" until `rejectedOutputRetries` reaches the limit.
+ * and answered with "retry" while the run's malformed-call budget lasts.
  */
 export async function streamSubAgentTurn(
   config: SubAgentConfig,
   setup: SubAgentRunSetup,
   messages: ProviderMessage[],
-  counters: { rejectedOutputRetries: number },
+  recovery: RecoverySpender,
   onEvent?: SubAgentEventHandler
 ): Promise<StreamedTurn | "retry"> {
   const { selectedModel, enableThinking, reasoningEffort, modelProfile } = setup;
@@ -114,11 +128,10 @@ export async function streamSubAgentTurn(
     if (
       config.abortSignal?.aborted ||
       !isModelOutputRejection(error) ||
-      counters.rejectedOutputRetries >= setup.rejectedOutputRetryLimit
+      !spendRecovery(recovery, RECOVERY_BUDGETS.malformedToolJson, REJECTED_OUTPUT).allowed
     ) {
       throw error;
     }
-    counters.rejectedOutputRetries += 1;
     messages.push(
       buildRejectedModelOutputNudge(calledToolNames(acc.toolCalls), setup.servingClass)
     );

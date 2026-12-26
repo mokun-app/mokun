@@ -15,9 +15,9 @@ import {
 import type { OrchestratorHost } from "./phases/types.js";
 import type { SubmitWebIntent } from "../task-harness/task-harness-types.js";
 import { recoveryCount, type RecoveryFacadeHost } from "./recovery/recovery-facade.js";
-import type { RecoveryEvent } from "./recovery/recovery-engine.js";
+import type { RecoveryEvent } from "../turn/run/recovery-engine.js";
 import type { SubmitCountersHost } from "./host-submit-counters-state.js";
-import { spendRecovery } from "./recovery/recovery-facade.js";
+import { spendRecovery } from "../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
 
 export interface WebCollectionDetourRedirectInput {

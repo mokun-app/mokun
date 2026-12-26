@@ -13,7 +13,7 @@ import {
   type StreamTurnGateMutableState
 } from "./stream-turn-gates-shared.js";
 import type { SubmitInputHost } from "../host-submit-input-state.js";
-import { spendRecovery } from "../recovery/recovery-facade.js";
+import { spendRecovery } from "../../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../../turn/run/recovery-budgets.js";
 
 type AnswerChannelHost = Pick<
