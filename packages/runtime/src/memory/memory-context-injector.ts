@@ -212,21 +212,6 @@ export class MemoryContextInjector {
     this.pendingQuery = trimmed && trimmed.length > 0 ? trimmed.slice(0, 1_200) : undefined;
   }
 
-  /** Skip memory retrieval for the current user submit (trivial or non-task messages). */
-  setSubmitGated(gated: boolean): void {
-    this.submitGated = gated;
-    if (this.preparedSubmitKey !== null) return;
-    if (gated) {
-      this.cachedInjection = emptyInjection();
-    } else {
-      this.cachedInjection = null;
-    }
-  }
-
-  isSubmitGated(): boolean {
-    return this.submitGated;
-  }
-
   hasPreparedSnapshot(): boolean {
     return this.preparedSubmitKey !== null;
   }
