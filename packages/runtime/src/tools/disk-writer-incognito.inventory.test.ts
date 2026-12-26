@@ -68,6 +68,7 @@ const SESSION_ROOT = [
   "web/web-search-page-fetch.ts",
   "workspace/workspace-user-write.ts",
   "workspace/workspace-write.ts",
+  "workspace-write/replace-in-file.ts",
   "workspace-write/batch.ts",
   "workspace-write/transform-file.ts",
   "../agent/project-map/project-map-store.ts",

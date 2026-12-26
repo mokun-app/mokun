@@ -439,6 +439,7 @@ const FILE_EDITORS = [
   "symbols/symbol-edit.ts",
   "tools/anchored-edit.ts",
   "tools/workspace/workspace-write.ts",
+  "tools/workspace-write/replace-in-file.ts",
   "tools/workspace-write/patch.ts",
   "tools/workspace-write/replace-across-files.ts",
   "tools/workspace-write/transform-file.ts"
