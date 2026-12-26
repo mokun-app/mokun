@@ -25,6 +25,8 @@ const PER_SCOPE_MODULES = [
   "session-pins-wiring.ts",
   "session-worktree-wiring.ts",
   "wire-builtin-tool-executor.ts",
+  "session-grants.ts",
+  "latest-user-turn.ts",
   "wire-agent-controller.ts",
   "attachment-wiring.ts",
   "session-messaging-wiring.ts",

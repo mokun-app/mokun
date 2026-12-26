@@ -25,7 +25,7 @@ import {
   type ScriptedReply,
   type SessionHostFixture
 } from "./test-support/session-host-fixture.js";
-import { sessionWorkspaceGrants } from "./wire-builtin-tool-executor.js";
+import { sessionWorkspaceGrants } from "./session-grants.js";
 
 vi.mock("@mokun/runtime", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@mokun/runtime")>();

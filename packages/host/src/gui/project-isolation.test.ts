@@ -12,7 +12,7 @@ import { chatScopeSummary, projectMemoryScope, projectOf, projectRootOf } from "
 import { openInDesign } from "@mokun/runtime";
 import { listFocusedProjectSessions } from "./session-search-wiring.js";
 import { sessionMessagingHost } from "./session-messaging-wiring.js";
-import { sessionWorkspaceGrants } from "./wire-builtin-tool-executor.js";
+import { sessionWorkspaceGrants } from "./session-grants.js";
 import {
   createSessionHostFixture,
   GatedGateway,

@@ -5,26 +5,18 @@
 // ONE `SessionScope`: every session fact comes from the scope, never from
 // `ctx`'s focused-session view. Controller callbacks resolve `scope.controller`
 // lazily — the controller is constructed after this closure.
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { browserPanesOf } from "./chrome-browser-pane.js";
 
 import {
-  buildWorkspaceGrants,
   chatDeliverableScope,
-  chatProjectLibraryRoot,
   ensureChatSessionRoot,
   createResearchPlanner,
   createWebContentDigester,
   executeBuiltinTool,
   getLocalEmbeddingProvider,
   isSemanticMemoryEnabled,
-  allowedPathEntriesForProject,
-  loadAllowedPathEntries,
   parkUserInputAsk,
   prepareShellSandboxForWorkspace,
-  PROJECT_DESIGN_SYSTEM_DIR,
-  PROJECT_DESIGN_SYSTEM_FILE,
   type AgentState,
   type ProviderToolCall,
   type SearchCallOptions,
@@ -35,23 +27,16 @@ import {
   projectChatHistory
 } from "@mokun/runtime";
 
-import { runReadFolders } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { SessionScope } from "./session-scope.js";
 import { researchSearchSourcesFor } from "./research-search-wiring.js";
 import { sessionMessagingHost } from "./session-messaging-wiring.js";
-import {
-  projectInContextFiles,
-  projectKnowledgeSources,
-  projectReadOnlyRoots
-} from "./knowledge-roots.js";
+import { projectKnowledgeSources } from "./knowledge-roots.js";
 import {
   managedProjectRootOf,
   memoryEnabledFor,
-  effectiveWorkingFolder,
   projectMemoryHashes,
-  projectOf,
-  projectRootOf
+  projectOf
 } from "@mokun/runtime";
 import { memoryOfferFor } from "./memory-offer.js";
 import { knowledgeIndexOf } from "./scoped-knowledge-index.js";
@@ -71,10 +56,11 @@ import {
   resolveGuiServingClass,
   resolveLiveModelProfile
 } from "@mokun/runtime";
+import { sessionWorkspaceGrants } from "./session-grants.js";
+import { latestUserAttachmentDeps, latestUserMessage } from "./latest-user-turn.js";
 
 export type PendingUserInput = NonNullable<AgentState["pendingUserInput"]>;
 
-/** web_fetch's live engine setting, and the local embedder that ranks a page's passages unless semantic embeddings are off. */
 /**
  * This chat's project memory. The Mokun Chat space's opt-in flips it live; the
  * tools stay on the surface, and a save while it is off offers the opt-in once.
@@ -102,6 +88,7 @@ function mcpCapabilityDeps(scope: SessionScope) {
   };
 }
 
+/** web_fetch's live engine setting, and the local embedder that ranks a page's passages unless semantic embeddings are off. */
 function webFetchDeps(ctx: GuiRuntimeContext) {
   return {
     getWebFetchEngine: () => ctx.settings.webFetchEngine,
@@ -109,89 +96,6 @@ function webFetchDeps(ctx: GuiRuntimeContext) {
       ? { passageEmbedder: getLocalEmbeddingProvider() }
       : {})
   };
-}
-
-/**
- * Project-level `uploads/<chat>/` folders this chat's attachments live in —
- * uploads made before they moved into `chats/<sessionId>/uploads/`. The
- * transcript names them by absolute path; reading them needs a read grant.
- */
-function legacyUploadRoots(ctx: GuiRuntimeContext, scope: SessionScope): string[] {
-  const legacyUploads =
-    path.join(path.resolve(chatProjectRootFor(ctx, scope)), "uploads") + path.sep;
-  const roots = new Set<string>();
-  for (const message of scope.store.getState().messages) {
-    const paths = [
-      ...(message.attachmentPaths ?? []),
-      ...(message.documentAttachments ?? []).flatMap((doc) =>
-        doc?.originalPath ? [doc.originalPath] : []
-      )
-    ];
-    for (const stored of paths) {
-      const dir = path.dirname(path.resolve(stored));
-      if ((dir + path.sep).startsWith(legacyUploads)) roots.add(dir);
-    }
-  }
-  return [...roots];
-}
-
-/** The project library is a write grant once something was promoted into it. */
-function projectLibraryGrant(
-  ctx: GuiRuntimeContext,
-  scope: SessionScope
-): { projectLibrary?: string } {
-  const library = chatProjectLibraryRoot(chatProjectRootFor(ctx, scope));
-  return existsSync(library) ? { projectLibrary: library } : {};
-}
-
-/**
- * An imported design system's files (fonts, stylesheets, images) and its
- * `DESIGN.md` are readable from every chat of the project; the
- * `mokun/design-system` notice names them (a long DESIGN.md is cut there and
- * read in full from this path).
- */
-function projectDesignSystemRoots(ctx: GuiRuntimeContext, scope: SessionScope): string[] {
-  const projectRoot = chatProjectRootFor(ctx, scope);
-  return [PROJECT_DESIGN_SYSTEM_DIR, PROJECT_DESIGN_SYSTEM_FILE]
-    .map((name) => path.join(projectRoot, name))
-    .filter((target) => existsSync(target));
-}
-
-/**
- * The session's one grant list (working folder + project library = write,
- * user-remembered "always allow" folders = write, project context + this
- * chat's earlier uploads + an imported design system = read). Tools resolve
- * their roots from it; answer file links resolve through the same list.
- */
-export function sessionWorkspaceGrants(
-  ctx: GuiRuntimeContext,
-  scope: SessionScope
-): WorkspaceGrant[] {
-  // The folders answered "always allow" in this chat's project (and the older
-  // answers that were never tied to one), like the engine's path rules
-  // (`PermissionPolicyEngine.forProject`). Scoped by the access the question
-  // covered — a read remember must never become write consent.
-  const remembered = allowedPathEntriesForProject(
-    loadAllowedPathEntries(ctx.configDir),
-    projectRootOf(ctx, scope)
-  );
-  return buildWorkspaceGrants({
-    workingFolder: effectiveWorkingFolder(ctx, scope)?.path ?? null,
-    ...(ctx.isChatMode ? projectLibraryGrant(ctx, scope) : {}),
-    allowedWriteRoots: remembered
-      .filter((entry) => entry.access === "write")
-      .map((entry) => entry.pathPrefix),
-    inContextFiles: projectInContextFiles(projectOf(ctx, scope)),
-    readOnlyRoots: [
-      ...remembered.filter((entry) => entry.access === "read").map((entry) => entry.pathPrefix),
-      // This chat's project only — a runtime serves chats of several projects.
-      ...projectReadOnlyRoots(projectOf(ctx, scope)),
-      ...(ctx.isChatMode ? legacyUploadRoots(ctx, scope) : []),
-      // The folder a folder-triggered run was started for.
-      ...runReadFolders(ctx, scope.sessionId),
-      ...(ctx.isChatMode ? projectDesignSystemRoots(ctx, scope) : [])
-    ]
-  });
 }
 
 type BuiltinDeps = Parameters<typeof executeBuiltinTool>[0];
@@ -213,58 +117,6 @@ function skillReadDeps(
           }
         }
       : {})
-  };
-}
-
-/** Paths attached to the CURRENT turn (the last user message); an earlier turn's attachment is never reused. */
-function latestUserAttachmentDeps(
-  store: SessionScope["store"]
-): Pick<
-  BuiltinDeps,
-  "getLatestAttachmentImagePath" | "getAttachmentDocumentPaths" | "getLatestAttachmentDocumentPath"
-> {
-  return {
-    // Path of the image attached to the CURRENT turn (the last user message).
-    // Restricted to that message so "transform this image" never grabs a stale
-    // attachment from an earlier turn. Attachments carry image paths only.
-    getLatestAttachmentImagePath: () => {
-      const messages = store.getState().messages;
-      for (let i = messages.length - 1; i >= 0; i--) {
-        const message = messages[i];
-        if (message?.role !== "user") continue;
-        const paths = message.attachmentPaths;
-        return paths && paths.length > 0 ? (paths[paths.length - 1] ?? null) : null;
-      }
-      return null;
-    },
-    getAttachmentDocumentPaths: () => {
-      const messages = store.getState().messages;
-      for (let i = messages.length - 1; i >= 0; i--) {
-        const message = messages[i];
-        if (message?.role !== "user") continue;
-        return (
-          message.documentAttachments
-            ?.map((document) => document?.originalPath)
-            .filter((value): value is string => Boolean(value)) ?? []
-        );
-      }
-      return [];
-    },
-    getLatestAttachmentDocumentPath: () => {
-      const messages = store.getState().messages;
-      for (let i = messages.length - 1; i >= 0; i--) {
-        const message = messages[i];
-        if (message?.role !== "user") continue;
-        const docs = message.documentAttachments;
-        if (!docs?.length) return null;
-        for (let j = docs.length - 1; j >= 0; j--) {
-          const p = docs[j]?.originalPath;
-          if (p) return p;
-        }
-        return null;
-      }
-      return null;
-    }
   };
 }
 
@@ -299,6 +151,197 @@ function searchFor(
   );
 }
 
+/** web_search / web_fetch and the side calls that read what they return. */
+function webToolDeps(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope,
+  warmSideCalls: ReturnType<typeof warmSideCallDeps>
+): Pick<
+  BuiltinDeps,
+  | "researchSearchSources"
+  | "webSearch"
+  | "summarizeWebContent"
+  | "getWebFetchEngine"
+  | "passageEmbedder"
+  | "runResearchPlanner"
+> {
+  return {
+    researchSearchSources: () => researchSearchSourcesFor(ctx, scope),
+    webSearch: {
+      search: async (query: string, searchOptions?: SearchCallOptions) => {
+        const result = await searchFor(ctx, scope, query, searchOptions);
+        const toon = (ctx.settings.toonOutput ?? "off") === "on";
+        return webSearchResultText(result, toon ? ctx.toonDelimiterChar() : undefined);
+      },
+      fetchUrl: async (url: string) => {
+        const result = await ctx.webSearchInstance.fetchUrl(url);
+        if (!result.success) {
+          return webFetchErrorPage(
+            result.requestedUrl,
+            result.error ?? "fetch failed",
+            result.finalUrl
+          );
+        }
+        return {
+          content: result.content || "",
+          requestedUrl: result.requestedUrl,
+          finalUrl: result.finalUrl,
+          redirected: result.redirected,
+          ...(result.icons ? { icons: result.icons } : {})
+        };
+      },
+      favicon: pageFavicon
+    },
+    summarizeWebContent: createWebContentDigester(warmSideCalls),
+    ...webFetchDeps(ctx),
+    runResearchPlanner: createResearchPlanner(warmSideCalls)
+  };
+}
+
+/** The handles on the chat's controller, which is assigned to the scope after this closure exists. */
+function controllerDeps(
+  scope: SessionScope
+): Pick<
+  BuiltinDeps,
+  | "enableMcpServerForTask"
+  | "mcpCapabilities"
+  | "getRunGoalState"
+  | "commitRunGoal"
+  | "getWarmTurnSurface"
+  | "getScanSession"
+  | "noteSessionFileWriteBaseline"
+> {
+  return {
+    enableMcpServerForTask: (server, reason) =>
+      scope.controller.enableMcpServerForTask(server, reason),
+    mcpCapabilities: mcpCapabilityDeps(scope),
+    getRunGoalState: () => scope.controller?.getRunGoalState() ?? null,
+    commitRunGoal: (goal, meta) => scope.controller?.commitRunGoal(goal, meta),
+    getWarmTurnSurface: () => scope.controller?.getWarmTurnSurface(),
+    getScanSession: () => scope.controller?.getScanSession(),
+    noteSessionFileWriteBaseline: (relPath, preWriteContent) =>
+      scope.controller?.noteSessionFileWriteBaseline(relPath, preWriteContent)
+  };
+}
+
+/** What a tool call knows about its own conversation: identity, peers, panes and images. */
+function conversationDeps(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope
+): Pick<
+  BuiltinDeps,
+  | "projectChats"
+  | "sessionId"
+  | "incognito"
+  | "sessionWriteScope"
+  | "sessionMessaging"
+  | "analysisKernels"
+  | keyof ReturnType<typeof browserPanesOf>
+  | "userTerminalRoots"
+  | "attachImageFromPath"
+  | "keepToolImage"
+  | "chatDeliverableScope"
+> {
+  const { sessionId } = scope;
+  return {
+    projectChats: projectChatHistory((query, sessions, limit) =>
+      ctx.sessionSearchService.search(query, limit, { sessions, conversationOnly: true })
+    ),
+    sessionId,
+    ...(scope.incognito ? { incognito: true } : {}),
+    sessionWriteScope: {
+      repoRoot: getSessionRepoRoot(ctx, scope),
+      onConflictWarning: (warning) => scope.controller?.noteCrossSessionWriteWarning(warning)
+    },
+    sessionMessaging: sessionMessaging(sessionMessagingHost(ctx, scope)),
+    analysisKernels: scope.analysisKernels,
+    ...browserPanesOf(scope),
+    // The terminal panel runs in the process root; a worktree chat's tools do not.
+    userTerminalRoots: () => [ctx.workspaceRoot],
+    attachImageFromPath: (sessionId, sourcePath) => attachToolImage(ctx, sessionId, sourcePath),
+    keepToolImage: (sessionId, sourcePath) =>
+      ctx.attachments.retainToolImage(sessionId, sourcePath),
+    chatDeliverableScope: ctx.isChatMode ? chatDeliverableScope(sessionId) : null
+  };
+}
+
+/** The files a tool call may reach, the index over them and what follows a write. */
+function workspaceFileDeps(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope,
+  call: {
+    project: ReturnType<typeof projectOf>;
+    grants: WorkspaceGrant[];
+    knowledgeIndex: ReturnType<typeof knowledgeIndexOf>;
+  }
+): Pick<
+  BuiltinDeps,
+  | "grants"
+  | "skillOwnsOutput"
+  | "projectKnowledgeIndex"
+  | "projectKnowledgeSources"
+  | "noteDocumentsTouched"
+  | "checkpointManager"
+  | "codeRepairSession"
+  | "refreshChatWorkspaceContext"
+> {
+  const { project, grants, knowledgeIndex } = call;
+  return {
+    // One grant list; every tool consumer resolves its roots from it.
+    grants,
+    skillOwnsOutput: scope.skillService.getActiveSkillOutputPolicy().suppressArtifactTools,
+    ...(knowledgeIndex ? { projectKnowledgeIndex: knowledgeIndex } : {}),
+    projectKnowledgeSources: projectKnowledgeSources(project),
+    noteDocumentsTouched: (paths) => ctx.projectKnowledgeFreshness?.prioritize(paths),
+    checkpointManager: scope.checkpointManager,
+    codeRepairSession: scope.codeRepairSession,
+    // Agent-managed project container: after the agent edits the project
+    // manifest (instructions/documents), rebuild the chat workspace
+    // summary so the change is live on the very next turn.
+    refreshChatWorkspaceContext: async () => {
+      await ctx.refreshWorkspaceSummary(project.root);
+    }
+  };
+}
+
+/** Loading, reading and installing skills for this chat, and the app status a skill asks about. */
+function skillToolDeps(
+  ctx: GuiRuntimeContext,
+  scope: SessionScope
+): Pick<
+  BuiltinDeps,
+  | "installSynthesizedSkill"
+  | "getActiveSkillPaths"
+  | "getReadableSkillPaths"
+  | "designMediumEntry"
+  | "noteSkillFileRead"
+  | "noteDeliverableWrite"
+  | "readAppStatus"
+  | "loadSkill"
+> {
+  const { store } = scope;
+  return {
+    installSynthesizedSkill: synthesizedSkillInstaller(ctx, managedProjectRootOf(ctx, scope)),
+    ...skillReadDeps(ctx, scope),
+    noteSkillFileRead: (relativePath) => scope.skillService.noteSkillFileRead(relativePath),
+    noteDeliverableWrite: (logicalPath) => scope.skillService.noteDeliverableWrite(logicalPath),
+    readAppStatus: () => appStatusFor(ctx, scope),
+    loadSkill: async (skillIdOrName) => {
+      const result = scope.skillService.loadSkill(skillIdOrName);
+      if (!result.success) return result;
+      // Hook consent first: the body's hooks notice states what will run.
+      await scope.controller?.prepareSkillHooks();
+      const snapshots = scope.skillService.getActiveSkillSnapshots();
+      store.setState((prev) => ({
+        ...prev,
+        activeSkills: snapshots.length > 0 ? snapshots : undefined
+      }));
+      const body = result.skillId ? scope.skillService.renderBody(result.skillId) : null;
+      return body ? { ...result, body: body.text } : result;
+    }
+  };
+}
+
 /** Bound builtin executor — typed to the same ProviderToolCall surface as AgentController. */
 export function createBoundExecuteBuiltinTool(
   ctx: GuiRuntimeContext,
@@ -325,107 +368,15 @@ export function createBoundExecuteBuiltinTool(
         sandboxWidening: scope.shellGrants,
         preferredEditFormat: resolveLiveModelProfile(ctx, store, store.getState().activeModel)
           .preferredEditFormat,
-        enableMcpServerForTask: (server, reason) =>
-          scope.controller.enableMcpServerForTask(server, reason),
-        mcpCapabilities: mcpCapabilityDeps(scope),
-        researchSearchSources: () => researchSearchSourcesFor(ctx, scope),
-        webSearch: {
-          search: async (query: string, searchOptions?: SearchCallOptions) => {
-            const result = await searchFor(ctx, scope, query, searchOptions);
-            const toon = (ctx.settings.toonOutput ?? "off") === "on";
-            return webSearchResultText(result, toon ? ctx.toonDelimiterChar() : undefined);
-          },
-          fetchUrl: async (url: string) => {
-            const result = await ctx.webSearchInstance.fetchUrl(url);
-            if (!result.success) {
-              return webFetchErrorPage(
-                result.requestedUrl,
-                result.error ?? "fetch failed",
-                result.finalUrl
-              );
-            }
-            return {
-              content: result.content || "",
-              requestedUrl: result.requestedUrl,
-              finalUrl: result.finalUrl,
-              redirected: result.redirected,
-              ...(result.icons ? { icons: result.icons } : {})
-            };
-          },
-          favicon: pageFavicon
-        },
-        summarizeWebContent: createWebContentDigester(warmSideCalls),
-        ...webFetchDeps(ctx),
-        runResearchPlanner: createResearchPlanner(warmSideCalls),
+        ...controllerDeps(scope),
+        ...webToolDeps(ctx, scope, warmSideCalls),
         requestUserInput: async (request) => parkUserInputAsk(scope.store, request),
-        getRunGoalState: () => scope.controller?.getRunGoalState() ?? null,
-        commitRunGoal: (goal, meta) => scope.controller?.commitRunGoal(goal, meta),
         ...latestUserAttachmentDeps(store),
+        getLatestUserMessage: () => latestUserMessage(store),
         ...memoryToolDeps(ctx, scope, project),
-        projectChats: projectChatHistory((query, sessions, limit) =>
-          ctx.sessionSearchService.search(query, limit, { sessions, conversationOnly: true })
-        ),
-        sessionId,
-        ...(scope.incognito ? { incognito: true } : {}),
-        sessionWriteScope: {
-          repoRoot: getSessionRepoRoot(ctx, scope),
-          onConflictWarning: (warning) => scope.controller?.noteCrossSessionWriteWarning(warning)
-        },
-        sessionMessaging: sessionMessaging(sessionMessagingHost(ctx, scope)),
-        analysisKernels: scope.analysisKernels,
-        ...browserPanesOf(scope),
-        // The terminal panel runs in the process root; a worktree chat's tools do not.
-        userTerminalRoots: () => [ctx.workspaceRoot],
-        attachImageFromPath: (sessionId, sourcePath) => attachToolImage(ctx, sessionId, sourcePath),
-        keepToolImage: (sessionId, sourcePath) =>
-          ctx.attachments.retainToolImage(sessionId, sourcePath),
-        chatDeliverableScope: ctx.isChatMode ? chatDeliverableScope(sessionId) : null,
-        // One grant list; every tool consumer resolves its roots from it.
-        grants,
-        skillOwnsOutput: scope.skillService.getActiveSkillOutputPolicy().suppressArtifactTools,
-        ...(knowledgeIndex ? { projectKnowledgeIndex: knowledgeIndex } : {}),
-        projectKnowledgeSources: projectKnowledgeSources(project),
-        noteDocumentsTouched: (paths) => ctx.projectKnowledgeFreshness?.prioritize(paths),
-        checkpointManager: scope.checkpointManager,
-        codeRepairSession: scope.codeRepairSession,
-        getLatestUserMessage: () => {
-          const messages = store.getState().messages;
-          for (let i = messages.length - 1; i >= 0; i--) {
-            const message = messages[i];
-            if (message?.role === "user" && typeof message.text === "string") {
-              return message.text;
-            }
-          }
-          return undefined;
-        },
-        getWarmTurnSurface: () => scope.controller?.getWarmTurnSurface(),
-        getScanSession: () => scope.controller?.getScanSession(),
-        noteSessionFileWriteBaseline: (relPath, preWriteContent) =>
-          scope.controller?.noteSessionFileWriteBaseline(relPath, preWriteContent),
-        // Agent-managed project container: after the agent edits the project
-        // manifest (instructions/documents), rebuild the chat workspace
-        // summary so the change is live on the very next turn.
-        refreshChatWorkspaceContext: async () => {
-          await ctx.refreshWorkspaceSummary(project.root);
-        },
-        installSynthesizedSkill: synthesizedSkillInstaller(ctx, managedProjectRootOf(ctx, scope)),
-        ...skillReadDeps(ctx, scope),
-        noteSkillFileRead: (relativePath) => scope.skillService.noteSkillFileRead(relativePath),
-        noteDeliverableWrite: (logicalPath) => scope.skillService.noteDeliverableWrite(logicalPath),
-        readAppStatus: () => appStatusFor(ctx, scope),
-        loadSkill: async (skillIdOrName) => {
-          const result = scope.skillService.loadSkill(skillIdOrName);
-          if (!result.success) return result;
-          // Hook consent first: the body's hooks notice states what will run.
-          await scope.controller?.prepareSkillHooks();
-          const snapshots = scope.skillService.getActiveSkillSnapshots();
-          store.setState((prev) => ({
-            ...prev,
-            activeSkills: snapshots.length > 0 ? snapshots : undefined
-          }));
-          const body = result.skillId ? scope.skillService.renderBody(result.skillId) : null;
-          return body ? { ...result, body: body.text } : result;
-        },
+        ...conversationDeps(ctx, scope),
+        ...workspaceFileDeps(ctx, scope, { project, grants, knowledgeIndex }),
+        ...skillToolDeps(ctx, scope),
         // Resolved lazily at call time — docsyncController initializes after
         // this closure is defined, and the service may be toggled off.
         ...(ctx.docsyncController.service

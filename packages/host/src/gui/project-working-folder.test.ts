@@ -26,7 +26,7 @@ import {
   GatedGateway,
   type SessionHostFixture
 } from "./test-support/session-host-fixture.js";
-import { sessionWorkspaceGrants } from "./wire-builtin-tool-executor.js";
+import { sessionWorkspaceGrants } from "./session-grants.js";
 
 const fixtures: SessionHostFixture[] = [];
 afterEach(() => {

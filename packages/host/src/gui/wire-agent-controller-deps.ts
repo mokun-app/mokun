@@ -40,7 +40,7 @@ import {
   resolveMaxPromptTokens,
   resolveServedContextWindow
 } from "@mokun/runtime";
-import { sessionWorkspaceGrants } from "./wire-builtin-tool-executor.js";
+import { sessionWorkspaceGrants } from "./session-grants.js";
 
 type McpSurface = ReturnType<ReturnType<GuiRuntimeContext["mcpStacks"]["stackFor"]>["surface"]>;
 
