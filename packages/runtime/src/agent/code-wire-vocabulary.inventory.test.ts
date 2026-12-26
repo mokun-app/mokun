@@ -19,6 +19,8 @@ import {
 import { CHAT_PROJECT_ONLY_TOOLS } from "./prepare-tools.js";
 import { buildSystemPrompt } from "./prompts/system-prompts.js";
 import * as recoveryModeBuilders from "./policy/recovery/recovery-mode-builders.js";
+import * as recoveryModeEditBuilders from "./policy/recovery/recovery-mode-edit-builders.js";
+import * as recoveryModeStreamBuilders from "./policy/recovery/recovery-mode-stream-builders.js";
 import { buildArtifactWriteRecoveryMode } from "./artifact-write-recovery.js";
 import { buildVerifyThrashRecoveryMode } from "./behavioral-bug-policy.js";
 import { buildCreateOnExistingRecoveryMode } from "./turn/write/create-on-existing-policy.js";
@@ -561,7 +563,11 @@ describe("code wire vocabulary inventory", () => {
 
   it("renders code-mode prompts and every RecoveryMode builder without unreachable calls", () => {
     const summary = "root: /tmp/mokun-code-wire\nproject: code";
-    const b = recoveryModeBuilders;
+    const b = {
+      ...recoveryModeBuilders,
+      ...recoveryModeEditBuilders,
+      ...recoveryModeStreamBuilders
+    };
     // One row per exported RecoveryMode builder; the coverage assertion below
     // fails when a new builder lands without being rendered here.
     const renders: Record<string, () => RecoveryModeState[]> = {

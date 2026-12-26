@@ -31,7 +31,7 @@ import {
   relativeInside,
   type CanonicalPath
 } from "../../../utils/path-identity.js";
-import { consentBearingTarget } from "../../../agent/policy/path-boundary-policy.js";
+import { consentBearingTarget } from "../../../agent/policy/path-boundary-consent.js";
 import { projectControlEntry } from "../../../agent/policy/path-boundary-roots.js";
 import { validateWriteTarget } from "../../../workspace/guards.js";
 import {

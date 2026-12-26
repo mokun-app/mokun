@@ -8,7 +8,7 @@
  * workspace-local script the command references: a changed (or newly
  * created) script is a changed hook, which stays off until the user approves
  * it again. The same references make those files consent-bearing for the
- * model's writes (`agent/policy/path-boundary-policy.ts`).
+ * model's writes (`agent/policy/path-boundary-consent.ts`).
  *
  * What counts as a reference is decided per command segment in
  * `hook-command-analysis.ts`; a hook it cannot pin does not run.

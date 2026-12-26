@@ -7,9 +7,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   CONSENT_BEARING_CONFIG_DIRECTORIES,
-  CONSENT_BEARING_CONFIG_PATHS,
-  evaluatePathBoundary
-} from "../agent/policy/path-boundary-policy.js";
+  CONSENT_BEARING_CONFIG_PATHS
+} from "../agent/policy/path-boundary-consent.js";
+import { evaluatePathBoundary } from "../agent/policy/path-boundary-policy.js";
 import { FOREIGN_MCP_CONFIG_FILES } from "../mcp/foreign-repo-config.js";
 import { claudeHookImportPaths } from "../agent/hooks/hook-layers.js";
 import { getProjectHooksPath } from "../agent/hooks/project-hooks.js";

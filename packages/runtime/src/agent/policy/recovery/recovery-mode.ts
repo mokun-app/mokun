@@ -310,24 +310,28 @@ export {
   verificationBlockedStands,
   obligationStandsAgainstStall,
   browseStallWriteMode,
-  buildPrecisionEditRecoveryMode,
-  buildMatchMissStreakRecoveryMode,
-  buildWriteRecoveryMode,
   buildTextOnlyPlanRecoveryMode,
   buildChatContinuationRecoveryMode,
   buildFailureRecoveryMode,
   buildWriteChurnRecoveryMode,
-  buildProviderRetryRecoveryMode,
-  buildTransportRetryRecoveryMode,
   buildToolCycleRecoveryMode,
   buildNoMutateToolCycleRecoveryMode,
-  buildStreamRetryRecoveryMode,
   buildOpenWorkRecoveryMode,
   buildDeliverableFidelityRecoveryMode,
   buildVerificationBlockedRecoveryMode,
   buildBackgroundWaitRecoveryMode,
   buildPendingBackgroundWorkRecoveryMode
 } from "./recovery-mode-builders.js";
+export {
+  buildPrecisionEditRecoveryMode,
+  buildMatchMissStreakRecoveryMode,
+  buildWriteRecoveryMode
+} from "./recovery-mode-edit-builders.js";
+export {
+  buildProviderRetryRecoveryMode,
+  buildTransportRetryRecoveryMode,
+  buildStreamRetryRecoveryMode
+} from "./recovery-mode-stream-builders.js";
 
 /**
  * Plain remedy prose for a no-mutate stall, NOT a rendered control.

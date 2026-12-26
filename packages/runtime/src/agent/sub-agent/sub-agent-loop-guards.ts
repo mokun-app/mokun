@@ -31,9 +31,9 @@ import { buildRejectedModelOutputRecoveryMode } from "../turn/run/rejected-outpu
 import {
   buildExploreRecoveryMode,
   buildFailureRecoveryMode,
-  buildStreamRetryRecoveryMode,
   buildTextOnlyPlanRecoveryMode
 } from "../policy/recovery/recovery-mode-builders.js";
+import { buildStreamRetryRecoveryMode } from "../policy/recovery/recovery-mode-stream-builders.js";
 
 type ToolResultMessage = Pick<ProviderMessage, "tool_call_id" | "content">;
 

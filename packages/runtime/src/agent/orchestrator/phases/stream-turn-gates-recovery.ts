@@ -1,5 +1,5 @@
 import { isSubstantialAssistantAnswer } from "../empty-turn-policy.js";
-import { buildRepetitionRetryRecoveryMode } from "../../policy/recovery/recovery-mode-builders.js";
+import { buildRepetitionRetryRecoveryMode } from "../../policy/recovery/recovery-mode-stream-builders.js";
 import { buildStreamWritePathRecoveryMode } from "../../turn/write/stream-write-path-policy.js";
 import { openAiChatToolsRequireReasoningNone } from "../../../provider/openai-chat-wire.js";
 import { modelWireFamilyId } from "../../../models/model-identity.js";

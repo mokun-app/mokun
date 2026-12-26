@@ -3,7 +3,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
-  consentBearingTarget,
   evaluatePathBoundary,
   evaluateWriteCallBoundary,
   findConsentBearingWrite,
@@ -11,6 +10,7 @@ import {
   evaluateReadBoundary,
   externalReadPaths
 } from "./path-boundary-policy.js";
+import { consentBearingTarget } from "./path-boundary-consent.js";
 import {
   isHarnessOwnedPath,
   HARNESS_OWNED_DIRECTORIES

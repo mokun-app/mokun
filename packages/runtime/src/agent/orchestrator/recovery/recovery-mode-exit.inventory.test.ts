@@ -32,7 +32,7 @@ import {
 import {
   buildCutAnswerRecoveryMode,
   buildRepetitionRetryRecoveryMode
-} from "../../policy/recovery/recovery-mode-builders.js";
+} from "../../policy/recovery/recovery-mode-stream-builders.js";
 import {
   buildBackgroundWaitRecoveryMode,
   buildChatContinuationRecoveryMode,
@@ -57,9 +57,9 @@ import {
 import { buildPendingBackgroundWorkRecoveryMode } from "../../policy/recovery/recovery-mode-background-wait.js";
 import {
   browseStallWriteMode,
-  buildMatchMissStreakRecoveryMode,
   buildNoMutateToolCycleRecoveryMode
 } from "../../policy/recovery/recovery-mode-builders.js";
+import { buildMatchMissStreakRecoveryMode } from "../../policy/recovery/recovery-mode-edit-builders.js";
 import { NEXT_ACTION_IMPERATIVES } from "../../policy/recovery/recovery-mode.js";
 import { isRecoveryMoveMade, type ExecutedMove } from "./recovery-mode-exit.js";
 import { buildStreamWritePathRecoveryMode } from "../../turn/write/stream-write-path-policy.js";
