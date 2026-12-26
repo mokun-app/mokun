@@ -3,7 +3,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { renderSourceFindings, runDeepResearch } from "./deep-research-handler.js";
+import { runDeepResearch } from "./deep-research-handler.js";
+import { renderSourceFindings } from "./deep-research-report.js";
 import { DEEP_RESEARCH_TIME_BUDGET_MS } from "./deep-research-round-control.js";
 import { RESEARCH_NOTES_REL } from "../../web/web-research-ledger.js";
 import { handleWebTool } from "./web-tool-handlers.js";

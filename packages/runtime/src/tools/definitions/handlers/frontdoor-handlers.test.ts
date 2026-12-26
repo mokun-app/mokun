@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { resolveGitCall } from "../../tool-selectors.js";
-import { handleShellTool, resolveShellTaskHandlerName } from "./shell-tool-handlers.js";
+import { resolveShellTaskHandlerName } from "../../shell/shell-task-actions.js";
+import { handleShellTool } from "./shell-tool-handlers.js";
 import { resolveWebFetchMode } from "./web-tool-handlers.js";
 
 describe("canonical shell_task frontdoor", () => {

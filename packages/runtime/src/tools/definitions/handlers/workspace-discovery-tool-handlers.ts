@@ -2,7 +2,7 @@
  * Discovery tools: `workspace_ls`, `workspace_glob`, `workspace_search`.
  * Listings take optional metadata/sort/filter/paging (workspace-listing.ts);
  * search covers text files (ripgrep) and document content (document plane,
- * hits carry refs). Split out of workspace-read-tool-handlers.ts.
+ * hits carry refs).
  * Glob and search have their own modules beside this one.
  */
 

@@ -3,7 +3,7 @@ import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { wrapAgentShellCommand } from "../../../sandbox/agent-shell-path.js";
-import { buildFileBackedShellScripts } from "./shell-tool-handlers.js";
+import { buildFileBackedShellScripts } from "../../shell/shell-spawn.js";
 import { interpretShellCommandResult } from "../../shell/shell-result-interpretation.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 

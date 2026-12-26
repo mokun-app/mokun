@@ -59,8 +59,6 @@ const DEEP_RESEARCH_DEFAULT_ROUNDS = 6;
 
 const SEARCH_RESULTS_PER_QUERY = 8;
 
-export { renderSourceFindings } from "./deep-research-report.js";
-
 export interface DeepResearchDeps extends WebToolHandlerDeps {
   runResearchPlanner?: ResearchPlanner;
   /**

@@ -33,8 +33,6 @@ import {
   runShellList
 } from "./shell/shell-task-operations.js";
 
-export { resolveShellTaskHandlerName } from "../../shell/shell-task-actions.js";
-
 /**
  * A remembered "always allow" folder keeps working in the shell sandbox — the
  * user granted exactly that path — unless it is, holds or lies in a place that
@@ -94,9 +92,6 @@ export function resolveShellStartOptions(
     }
   };
 }
-
-export { buildFileBackedShellScripts } from "../../shell/shell-spawn.js";
-export { killAllShellTasks } from "../../shell/shell-task-manager.js";
 
 const SHELL_TOOL_NAMES = new Set([
   "shell_exec",

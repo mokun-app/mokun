@@ -17,7 +17,7 @@ import type { SpreadsheetToolDeps } from "./spreadsheet-tool-handlers.js";
  * a read-only grant is never editable. Returns a user-facing error on
  * violation; `checkpointPath` is the physical subject for the write plane.
  */
-export function resolveSpreadsheetEditTarget(
+function resolveSpreadsheetEditTarget(
   workspaceRoot: string,
   requestedPath: string,
   grants: readonly WorkspaceGrant[] = []
