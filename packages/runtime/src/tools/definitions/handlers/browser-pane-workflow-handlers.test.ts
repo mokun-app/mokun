@@ -7,6 +7,7 @@ import {
 } from "../../browser-pane/browser-pane-workflows.js";
 import { withWorkflowSteps } from "../../browser-pane/browser-pane-permission.js";
 import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
+import { fakeAgent } from "./browser-pane-agent-fixture.js";
 import { handleBrowserPaneTool } from "./browser-pane-tool-handlers.js";
 import { BrowserPaneDrive } from "../../browser-pane/browser-pane-drive.js";
 
@@ -29,12 +30,14 @@ function pane(options: { start?: string; moveOnClick?: string; prompt?: unknown 
       url = target;
       return result();
     }),
-    click: vi.fn(async () => {
-      if (options.moveOnClick) url = options.moveOnClick;
-      return result();
-    }),
-    type: vi.fn(async () => result()),
-    snapshot: vi.fn(async () => ({ url, title: "Page", snapshot: SNAPSHOT }))
+    agent: fakeAgent({
+      click: vi.fn(async () => {
+        if (options.moveOnClick) url = options.moveOnClick;
+        return result();
+      }),
+      type: vi.fn(async () => result()),
+      snapshot: vi.fn(async () => ({ url, title: "Page", snapshot: SNAPSHOT }))
+    })
   };
   Object.assign(host, {
     drive: new BrowserPaneDrive(() => undefined),
@@ -44,8 +47,6 @@ function pane(options: { start?: string; moveOnClick?: string; prompt?: unknown 
       return prompt?.kind === "dialog" ? prompt : null;
     }
   });
-  // The fake answers the agent's calls itself, so one set of spies serves both.
-  Object.assign(host, { agent: host });
   return host as unknown as BrowserPaneHost & typeof host;
 }
 
@@ -74,8 +75,8 @@ describe("recording a ref-targeted step", () => {
     expect(flow).toMatchObject({ workflows: [{ name: "Pay", stepCount: 2 }] });
     const replay = pane();
     const out = await run({ action: "run_workflow", workflow: "Pay" }, replay, root);
-    expect(replay.click).toHaveBeenCalledTimes(1);
-    expect(replay.click).toHaveBeenCalledWith({ role: "button", name: "Pay now" });
+    expect(replay.agent.click).toHaveBeenCalledTimes(1);
+    expect(replay.agent.click).toHaveBeenCalledWith({ role: "button", name: "Pay now" });
     const results = out.results as Array<Record<string, unknown>>;
     expect(results[1]).toMatchObject({ success: false });
     expect(String(results[1]!.detail)).toMatch(/no stable name/);
@@ -91,7 +92,7 @@ describe("replaying a stored workflow", () => {
     });
     const host = pane();
     const out = await run({ action: "run_workflow", workflow: "Ref" }, host, root);
-    expect(host.click).not.toHaveBeenCalled();
+    expect(host.agent.click).not.toHaveBeenCalled();
     expect(out).toMatchObject({ success: false });
     expect(JSON.stringify(out)).toMatch(/snapshot ref/);
   });
@@ -107,7 +108,7 @@ describe("replaying a stored workflow", () => {
     });
     const host = pane({ moveOnClick: "https://elsewhere.test/x" });
     const out = await run({ action: "run_workflow", workflow: "Drift" }, host, root);
-    expect(host.click).toHaveBeenCalledTimes(1);
+    expect(host.agent.click).toHaveBeenCalledTimes(1);
     expect(out).toMatchObject({ success: false, ran: 0 });
     expect(JSON.stringify(out)).toMatch(/elsewhere\.test/);
   });
@@ -127,7 +128,7 @@ describe("replaying a stored workflow", () => {
       }
     });
     const out = await run({ action: "run_workflow", workflow: "Dialog" }, host, root);
-    expect(host.click).not.toHaveBeenCalled();
+    expect(host.agent.click).not.toHaveBeenCalled();
     expect(out).toMatchObject({ success: false });
     expect(JSON.stringify(out)).toMatch(/confirm dialog from shop\.test/);
   });

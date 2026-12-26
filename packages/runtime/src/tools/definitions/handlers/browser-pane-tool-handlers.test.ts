@@ -15,38 +15,22 @@ import {
 } from "../../browser-pane/browser-pane-call.js";
 import { BROWSER_PANE_READ_DEFAULT } from "../../browser-pane/browser-pane-diagnostics.js";
 import { readWorkflow, saveWorkflow } from "../../browser-pane/browser-pane-workflows.js";
+import { fakeAgent } from "./browser-pane-agent-fixture.js";
 import { handleBrowserPaneTool } from "./browser-pane-tool-handlers.js";
 import { BrowserPaneDrive } from "../../browser-pane/browser-pane-drive.js";
 
 const okResult = { ok: true, url: "http://localhost:3000/", title: "App" };
 
 function fakeHost(
-  overrides: Partial<Record<keyof BrowserPaneHost | keyof BrowserPaneAgentSurface, unknown>> = {}
+  overrides: Partial<Record<keyof BrowserPaneHost, unknown>> = {},
+  answers: Partial<Record<keyof BrowserPaneAgentSurface, unknown>> = {}
 ) {
   const host = {
     navigate: vi.fn(async () => okResult),
-    click: vi.fn(async () => okResult),
-    type: vi.fn(async () => okResult),
-    press: vi.fn(async () => okResult),
-    scroll: vi.fn(async () => okResult),
     back: vi.fn(async () => okResult),
     forward: vi.fn(async () => okResult),
     reload: vi.fn(async () => okResult),
-    waitFor: vi.fn(async () => okResult),
     close: vi.fn(async () => undefined),
-    snapshot: vi.fn(async () => ({ url: okResult.url, title: "App", snapshot: '- button "Go"' })),
-    readText: vi.fn(async () => ({
-      url: okResult.url,
-      title: "App",
-      text: "Hello",
-      truncated: false
-    })),
-    screenshot: vi.fn(async () => ({
-      mime: "image/png",
-      base64: Buffer.from("png").toString("base64"),
-      width: 2,
-      height: 1
-    })),
     state: vi.fn(() => ({ url: okResult.url, title: "App" })),
     developerMode: vi.fn(() => true),
     isOpen: vi.fn(() => true),
@@ -60,6 +44,27 @@ function fakeHost(
       peek: vi.fn(() => null),
       add: vi.fn()
     },
+    agent: fakeAgent({
+      click: vi.fn(async () => okResult),
+      type: vi.fn(async () => okResult),
+      press: vi.fn(async () => okResult),
+      scroll: vi.fn(async () => okResult),
+      waitFor: vi.fn(async () => okResult),
+      snapshot: vi.fn(async () => ({ url: okResult.url, title: "App", snapshot: '- button "Go"' })),
+      readText: vi.fn(async () => ({
+        url: okResult.url,
+        title: "App",
+        text: "Hello",
+        truncated: false
+      })),
+      screenshot: vi.fn(async () => ({
+        mime: "image/png",
+        base64: Buffer.from("png").toString("base64"),
+        width: 2,
+        height: 1
+      })),
+      ...answers
+    }),
     ...overrides
   };
   if (!("drive" in host)) Object.assign(host, { drive: new BrowserPaneDrive(() => undefined) });
@@ -71,9 +76,7 @@ function fakeHost(
         return prompt?.kind === "dialog" ? prompt : null;
       }
     });
-  // The fake answers the agent's calls itself, so one set of spies serves both.
-  Object.assign(host, { agent: host });
-  return host as unknown as BrowserPaneHost & BrowserPaneAgentSurface & typeof host;
+  return host as unknown as BrowserPaneHost & typeof host;
 }
 
 async function call(args: Record<string, unknown>, host = fakeHost()) {
@@ -107,35 +110,43 @@ describe("handleBrowserPaneTool", () => {
       target: '{"role":"button","name":"Sign in"}',
       nth: "1"
     });
-    expect(click.host.click).toHaveBeenCalledWith({ role: "button", name: "Sign in", nth: 1 });
+    expect(click.host.agent.click).toHaveBeenCalledWith({
+      role: "button",
+      name: "Sign in",
+      nth: 1
+    });
     expect(click.json.hint).toBeUndefined();
 
     const byRef = await call({ action: "click", selector: "[ref=e12]", name: "Save" });
-    expect(byRef.host.click).toHaveBeenCalledWith({ ref: "e12", name: "Save" });
+    expect(byRef.host.agent.click).toHaveBeenCalledWith({ ref: "e12", name: "Save" });
     const aliased = await call({ action: "click", ref: "f1e7" });
-    expect(aliased.host.click).toHaveBeenCalledWith({ ref: "f1e7" });
+    expect(aliased.host.agent.click).toHaveBeenCalledWith({ ref: "f1e7" });
     const css = await call({ action: "click", selector: "#e12-panel" });
-    expect(css.host.click).toHaveBeenCalledWith({ selector: "#e12-panel" });
+    expect(css.host.agent.click).toHaveBeenCalledWith({ selector: "#e12-panel" });
 
     const point = await call({ action: "click", x: "120", y: "40px" });
-    expect(point.host.click).toHaveBeenCalledWith({ x: 120, y: 40 });
+    expect(point.host.agent.click).toHaveBeenCalledWith({ x: 120, y: 40 });
   });
 
   it("treats text as the typed value unless another target is given", async () => {
     const focused = await call({ action: "type", text: "hello", submit: "true" });
-    expect(focused.host.type).toHaveBeenCalledWith(undefined, "hello", { submit: true });
+    expect(focused.host.agent.type).toHaveBeenCalledWith(undefined, "hello", { submit: true });
 
     const targeted = await call({
       action: "type",
       target: { selector: ".search" },
       text: "slam"
     });
-    expect(targeted.host.type).toHaveBeenCalledWith({ selector: ".search" }, "slam", {});
+    expect(targeted.host.agent.type).toHaveBeenCalledWith({ selector: ".search" }, "slam", {});
     const field = await call({ action: "type", role: "textbox", name: "Email", value: "a@b.c" });
-    expect(field.host.type).toHaveBeenCalledWith({ role: "textbox", name: "Email" }, "a@b.c", {});
+    expect(field.host.agent.type).toHaveBeenCalledWith(
+      { role: "textbox", name: "Email" },
+      "a@b.c",
+      {}
+    );
 
     const byText = await call({ action: "type", text: "Email", value: "a@b.c" });
-    expect(byText.host.type).toHaveBeenCalledWith({ text: "Email" }, "a@b.c", {});
+    expect(byText.host.agent.type).toHaveBeenCalledWith({ text: "Email" }, "a@b.c", {});
 
     const missing = await call({ action: "type", role: "textbox" });
     expect(missing.json).toMatchObject({ success: false, action: "type" });
@@ -143,9 +154,9 @@ describe("handleBrowserPaneTool", () => {
 
   it("scopes a snapshot to its target and depth", async () => {
     const scoped = await call({ action: "snapshot", selector: "e18", depth: "2" });
-    expect(scoped.host.snapshot).toHaveBeenCalledWith({ target: { ref: "e18" }, depth: 2 });
+    expect(scoped.host.agent.snapshot).toHaveBeenCalledWith({ target: { ref: "e18" }, depth: 2 });
     const whole = await call({ action: "snapshot" });
-    expect(whole.host.snapshot).toHaveBeenCalledWith({});
+    expect(whole.host.agent.snapshot).toHaveBeenCalledWith({});
   });
 
   it("returns snapshot and read_text payloads", async () => {
@@ -159,20 +170,21 @@ describe("handleBrowserPaneTool", () => {
 
   it("maps scroll, press, wait and close", async () => {
     const scroll = await call({ action: "scroll", delta_y: "-400" });
-    expect(scroll.host.scroll).toHaveBeenCalledWith({ deltaY: -400 });
+    expect(scroll.host.agent.scroll).toHaveBeenCalledWith({ deltaY: -400 });
     const press = await call({ action: "press", key: "Enter" });
-    expect(press.host.press).toHaveBeenCalledWith("Enter");
+    expect(press.host.agent.press).toHaveBeenCalledWith("Enter");
     const wait = await call({ action: "wait", text: "Welcome" });
-    expect(wait.host.waitFor).toHaveBeenCalledWith({ text: "Welcome" });
+    expect(wait.host.agent.waitFor).toHaveBeenCalledWith({ text: "Welcome" });
     const close = await call({ action: "close" });
     expect(close.host.close).toHaveBeenCalled();
     expect(close.json).toMatchObject({ success: true, action: "close" });
   });
 
   it("converts host rejections and unknown actions into JSON errors", async () => {
-    const host = fakeHost({
-      snapshot: vi.fn(async () => Promise.reject(new Error("No page is open in the browser.")))
-    });
+    const host = fakeHost(
+      {},
+      { snapshot: vi.fn(async () => Promise.reject(new Error("No page is open in the browser."))) }
+    );
     expect((await call({ action: "snapshot" }, host)).json).toEqual({
       success: false,
       action: "snapshot",
@@ -404,10 +416,17 @@ describe("developer mode actions", () => {
   });
 
   it("lists console and network entries when developer mode is on", async () => {
-    const host = fakeHost({
-      consoleLog: vi.fn(async () => ({ url: "https://a.test/", title: "A", entries: logEntries })),
-      networkLog: vi.fn(async () => ({ url: "https://a.test/", title: "A", entries: netEntries }))
-    });
+    const host = fakeHost(
+      {},
+      {
+        consoleLog: vi.fn(async () => ({
+          url: "https://a.test/",
+          title: "A",
+          entries: logEntries
+        })),
+        networkLog: vi.fn(async () => ({ url: "https://a.test/", title: "A", entries: netEntries }))
+      }
+    );
     expect(await run({ action: "console" }, host)).toMatchObject({
       success: true,
       action: "console",
@@ -429,9 +448,10 @@ describe("developer mode actions", () => {
       text: `line ${index}`,
       at: index
     }));
-    const host = fakeHost({
-      consoleLog: vi.fn(async () => ({ url: "https://a.test/", title: "A", entries: many }))
-    });
+    const host = fakeHost(
+      {},
+      { consoleLog: vi.fn(async () => ({ url: "https://a.test/", title: "A", entries: many })) }
+    );
     const byDefault = await run({ action: "console" }, host);
     const shown = byDefault.entries as Array<{ text: string }>;
     expect(byDefault.count).toBe(many.length);
@@ -445,7 +465,7 @@ describe("developer mode actions", () => {
 
   it("cuts a long evaluate result at a character boundary with a marker", async () => {
     const value = `a${"😀".repeat(5_000)}`;
-    const host = fakeHost({ evaluate: vi.fn(async () => ({ ok: true, value })) });
+    const host = fakeHost({}, { evaluate: vi.fn(async () => ({ ok: true, value })) });
     const json = await run({ action: "evaluate", expression: "x" }, host);
     const result = String(json.result);
     expect(result).toMatch(/\[truncated\]$/);
@@ -454,25 +474,29 @@ describe("developer mode actions", () => {
   });
 
   it("refuses the developer actions when developer mode is off", async () => {
-    const host = fakeHost({ developerMode: vi.fn(() => false), consoleLog: vi.fn() });
+    const host = fakeHost({ developerMode: vi.fn(() => false) }, { consoleLog: vi.fn() });
     for (const action of ["console", "network", "evaluate"]) {
       const json = await run({ action }, host);
       expect(json.success, action).toBe(false);
       expect(String(json.error)).toMatch(/developer mode is off/i);
       expect(String(json.error)).toContain("Web & browser › Browser pane › Developer mode");
     }
-    expect(host.consoleLog).not.toHaveBeenCalled();
+    expect(host.agent.consoleLog).not.toHaveBeenCalled();
   });
 
   it("runs an expression, serializes the result, and reports failures", async () => {
-    const host = fakeHost({ evaluate: vi.fn(async () => ({ ok: true, value: { answer: 42 } })) });
+    const host = fakeHost(
+      {},
+      { evaluate: vi.fn(async () => ({ ok: true, value: { answer: 42 } })) }
+    );
     const ok = await run({ action: "evaluate", expression: "call()" }, host);
-    expect(host.evaluate).toHaveBeenCalledWith("call()");
+    expect(host.agent.evaluate).toHaveBeenCalledWith("call()");
     expect(ok).toMatchObject({ success: true, action: "evaluate", result: '{"answer":42}' });
 
-    const failed = fakeHost({
-      evaluate: vi.fn(async () => ({ ok: false, error: "ReferenceError" }))
-    });
+    const failed = fakeHost(
+      {},
+      { evaluate: vi.fn(async () => ({ ok: false, error: "ReferenceError" })) }
+    );
     expect(await run({ action: "evaluate", expression: "nope" }, failed)).toMatchObject({
       success: false,
       error: "ReferenceError"
@@ -570,7 +594,7 @@ describe("workflow actions", () => {
       "agent",
       expect.objectContaining({})
     );
-    expect(host.click).toHaveBeenCalled();
+    expect(host.agent.click).toHaveBeenCalled();
 
     await saveWorkflow(root, {
       name: "Broken",
@@ -600,8 +624,8 @@ describe("workflow actions", () => {
       workspaceRoot: root
     });
     expect(json).toMatchObject({ success: false, steps: 2, ran: 0 });
-    expect(host.type).not.toHaveBeenCalled();
-    expect(host.click).not.toHaveBeenCalled();
+    expect(host.agent.type).not.toHaveBeenCalled();
+    expect(host.agent.click).not.toHaveBeenCalled();
   });
 
   it("reports a missing workflow and a session without a workspace", async () => {
@@ -647,7 +671,7 @@ describe("page prompts the user answers", () => {
     const { json } = await call({ action: "click", selector: "#buy" }, host);
     expect(json.success).toBe(false);
     expect(String(json.error)).toContain('a confirm dialog from shop.test: "Delete the cart?"');
-    expect(host.click).not.toHaveBeenCalled();
+    expect(host.agent.click).not.toHaveBeenCalled();
     expect((await call({ action: "tabs" }, host)).json.success).toBe(true);
   });
 
@@ -663,7 +687,7 @@ describe("page prompts the user answers", () => {
     const { json } = await call({ action: "click", selector: "#buy" }, host);
     expect(json.success).toBe(false);
     expect(String(json.error)).toContain("confirm dialog from shop.test");
-    expect(host.click).not.toHaveBeenCalled();
+    expect(host.agent.click).not.toHaveBeenCalled();
   });
 
   it("names a non-blocking prompt in the result", async () => {
@@ -705,19 +729,22 @@ describe("a stopped turn", () => {
       handleBrowserPaneTool("browser", { action: "click", selector: "#go" }, host)
     );
     expect(JSON.parse(raw ?? "null")).toMatchObject({ success: false });
-    expect(host.click).not.toHaveBeenCalled();
+    expect(host.agent.click).not.toHaveBeenCalled();
   });
 });
 
 describe("what an action reports beside its own effect", () => {
   it("carries the tab change and the page errors of the host's answer", async () => {
-    const host = fakeHost({
-      click: vi.fn(async () => ({
-        ...okResult,
-        tabChange: { count: 2, activeTab: "tab-2", url: "https://example.test/new", opened: 1 },
-        pageErrors: { count: 1, first: "TypeError: x is undefined" }
-      }))
-    });
+    const host = fakeHost(
+      {},
+      {
+        click: vi.fn(async () => ({
+          ...okResult,
+          tabChange: { count: 2, activeTab: "tab-2", url: "https://example.test/new", opened: 1 },
+          pageErrors: { count: 1, first: "TypeError: x is undefined" }
+        }))
+      }
+    );
     const { json } = await call({ action: "click", selector: "#go" }, host);
     expect(json).toMatchObject({
       tabChange: { activeTab: "tab-2", opened: 1 },

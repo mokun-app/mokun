@@ -6,6 +6,7 @@ import type {
 } from "../../browser-pane/browser-pane-connection.js";
 import { BrowserPaneDrive } from "../../browser-pane/browser-pane-drive.js";
 import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
+import { fakeAgent } from "./browser-pane-agent-fixture.js";
 import { handleBrowserPaneTool } from "./browser-pane-tool-handlers.js";
 
 const WAITING =
@@ -63,19 +64,19 @@ function userBrowser(offer: { tabs?: Tab[]; lent?: boolean; refusal?: string; ot
     recorder: { noteSnapshot: vi.fn(), isActive: () => false, add: vi.fn() },
     newTab: connect,
     navigate: connect,
-    click: vi.fn(async () => ok()),
     close: vi.fn(async () => {
       open = false;
       state = "connection_ended";
     }),
-    snapshot: vi.fn(async () => ({ url: LENT.url, title: LENT.title, snapshot: "- heading" }))
+    agent: fakeAgent({
+      click: vi.fn(async () => ok()),
+      snapshot: vi.fn(async () => ({ url: LENT.url, title: LENT.title, snapshot: "- heading" }))
+    })
   };
   const drop = () => {
     open = false;
     state = "connection_ended";
   };
-  // The fake answers the agent's calls itself, so one set of spies serves both.
-  Object.assign(host, { agent: host });
   return { host: host as unknown as BrowserPaneHost & typeof host, connect, drop };
 }
 
@@ -180,7 +181,7 @@ describe("a call before the connection", () => {
     const first = await call("snapshot", host);
     expect(first).toMatchObject({ success: false, tabs: [{ title: "Beds" }] });
     expect(first.error).toMatch(/connected to Microsoft Edge just now.*Call snapshot again/);
-    expect(host.snapshot).not.toHaveBeenCalled();
+    expect(host.agent.snapshot).not.toHaveBeenCalled();
     // The rules now know the page; the same call reads it, and the connection is no longer news.
     const second = await call("snapshot", host);
     expect(second).toMatchObject({ success: true, snapshot: "- heading" });
@@ -193,7 +194,7 @@ describe("a call before the connection", () => {
     expect(answer.success).toBe(false);
     expect(answer.error).toMatch(/nothing was done.*Call tabs/);
     expect(connect).not.toHaveBeenCalled();
-    expect(host.click).not.toHaveBeenCalled();
+    expect(host.agent.click).not.toHaveBeenCalled();
   });
 
   it("puts browser, state and tabs on the first navigate", async () => {

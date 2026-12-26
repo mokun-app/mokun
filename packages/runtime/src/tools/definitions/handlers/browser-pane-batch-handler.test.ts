@@ -1,27 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
+import type { BrowserPaneAgentSurface } from "../../browser-pane/browser-pane-agent-surface.js";
 import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
 import { BROWSER_BATCH_MAX_STEPS } from "../../browser-pane/browser-pane-batch.js";
 import { parseToolVisionMarker } from "../../tool-result-vision.js";
 import { toolCallIsReadOnly } from "../../tool-effects.js";
+import { fakeAgent } from "./browser-pane-agent-fixture.js";
 import { handleBrowserPaneTool } from "./browser-pane-tool-handlers.js";
 import { BrowserPaneDrive } from "../../browser-pane/browser-pane-drive.js";
 
 const ok = { ok: true, url: "http://shop.test/cart", title: "Cart", detail: "page settled" };
 
-function host(overrides: Record<string, unknown> = {}) {
+function host(
+  overrides: Record<string, unknown> = {},
+  answers: Partial<Record<keyof BrowserPaneAgentSurface, unknown>> = {}
+) {
   const value = {
     navigate: vi.fn(async () => ({ ...ok, detail: "" })),
-    click: vi.fn(async () => ok),
-    type: vi.fn(async () => ({ ...ok, detail: "focus textbox “Coupon” value=“SAVE5”" })),
-    press: vi.fn(async () => ok),
-    snapshot: vi.fn(async () => ({ url: ok.url, title: ok.title, snapshot: '- button "Pay"' })),
-    screenshot: vi.fn(async () => ({
-      mime: "image/png",
-      base64: Buffer.from("png").toString("base64"),
-      width: 40,
-      height: 20
-    })),
     state: vi.fn(() => ({ url: ok.url, title: ok.title })),
     isOpen: () => true,
     engine: {},
@@ -32,6 +27,19 @@ function host(overrides: Record<string, unknown> = {}) {
       isActive: vi.fn(() => false),
       add: vi.fn()
     },
+    agent: fakeAgent({
+      click: vi.fn(async () => ok),
+      type: vi.fn(async () => ({ ...ok, detail: "focus textbox “Coupon” value=“SAVE5”" })),
+      press: vi.fn(async () => ok),
+      snapshot: vi.fn(async () => ({ url: ok.url, title: ok.title, snapshot: '- button "Pay"' })),
+      screenshot: vi.fn(async () => ({
+        mime: "image/png",
+        base64: Buffer.from("png").toString("base64"),
+        width: 40,
+        height: 20
+      })),
+      ...answers
+    }),
     ...overrides
   };
   Object.assign(value, {
@@ -42,8 +50,6 @@ function host(overrides: Record<string, unknown> = {}) {
       return prompt?.kind === "dialog" ? prompt : null;
     }
   });
-  // The fake answers the agent's calls itself, so one set of spies serves both.
-  Object.assign(value, { agent: value });
   return value as unknown as BrowserPaneHost & typeof value;
 }
 
@@ -85,8 +91,8 @@ describe("browser batch", () => {
       host(),
       { workspaceRoot, sessionId: "s1", attachImageFromPath: attach }
     );
-    expect(h.type).toHaveBeenCalledWith({ role: "textbox", name: "Coupon" }, "SAVE5", {});
-    expect(h.click).toHaveBeenCalledWith({ role: "button", name: "Apply" });
+    expect(h.agent.type).toHaveBeenCalledWith({ role: "textbox", name: "Coupon" }, "SAVE5", {});
+    expect(h.agent.click).toHaveBeenCalledWith({ role: "button", name: "Apply" });
     expect(json).toMatchObject({
       success: true,
       action: "batch",
@@ -113,9 +119,10 @@ describe("browser batch", () => {
   });
 
   it("stops at the first failed step and says which steps did not run", async () => {
-    const h = host({
-      click: vi.fn(async () => ({ ...ok, ok: false, error: "Ref e9 is not on the page" }))
-    });
+    const h = host(
+      {},
+      { click: vi.fn(async () => ({ ...ok, ok: false, error: "Ref e9 is not on the page" })) }
+    );
     const { json } = await batch(
       [
         { action: "press", key: "Tab" },
@@ -130,33 +137,37 @@ describe("browser batch", () => {
       "1 press ok: page settled",
       "2 click FAILED: Ref e9 is not on the page"
     ]);
-    expect(h.type).not.toHaveBeenCalled();
-    expect(h.screenshot).not.toHaveBeenCalled();
+    expect(h.agent.type).not.toHaveBeenCalled();
+    expect(h.agent.screenshot).not.toHaveBeenCalled();
   });
 
   it("stops when a step leaves a dialog waiting for the user", async () => {
     let dialog = false;
-    const h = host({
-      click: vi.fn(async () => {
-        dialog = true;
-        return ok;
-      }),
-      state: vi.fn(() => ({
-        url: ok.url,
-        title: ok.title,
-        ...(dialog
-          ? {
-              prompt: {
-                id: "p",
-                kind: "dialog",
-                site: "shop.test",
-                dialog: "confirm",
-                message: "Pay?"
+    const h = host(
+      {
+        state: vi.fn(() => ({
+          url: ok.url,
+          title: ok.title,
+          ...(dialog
+            ? {
+                prompt: {
+                  id: "p",
+                  kind: "dialog",
+                  site: "shop.test",
+                  dialog: "confirm",
+                  message: "Pay?"
+                }
               }
-            }
-          : {})
-      }))
-    });
+            : {})
+        }))
+      },
+      {
+        click: vi.fn(async () => {
+          dialog = true;
+          return ok;
+        })
+      }
+    );
     const { json } = await batch(
       [
         { action: "click", target: { ref: "e1" } },
@@ -166,7 +177,7 @@ describe("browser batch", () => {
     );
     expect(json).toMatchObject({ success: false, failed_step: 2 });
     expect(String((json.results as string[])[1])).toContain("waiting for the user");
-    expect(h.press).not.toHaveBeenCalled();
+    expect(h.agent.press).not.toHaveBeenCalled();
   });
 
   it("records each successful step while a workflow records", async () => {
@@ -192,14 +203,17 @@ describe("browser batch", () => {
   it("accepts the steps as a JSON string and navigation as the first step", async () => {
     const { host: h, json } = await batch(
       JSON.stringify([{ action: "navigate", url: "shop.test/cart" }, { action: "read_text" }]),
-      host({
-        readText: vi.fn(async () => ({
-          url: ok.url,
-          title: "Cart",
-          text: "Total 9",
-          truncated: false
-        }))
-      })
+      host(
+        {},
+        {
+          readText: vi.fn(async () => ({
+            url: ok.url,
+            title: "Cart",
+            text: "Total 9",
+            truncated: false
+          }))
+        }
+      )
     );
     expect(h.navigate).toHaveBeenCalledWith("shop.test/cart", "agent", {});
     expect(json.output).toMatchObject({ text: "Total 9" });
@@ -210,7 +224,7 @@ describe("browser batch refusals and stops", () => {
   const refused = async (steps: unknown) => {
     const { host: h, json } = await batch(steps);
     expect(json.success).toBe(false);
-    expect(h.click).not.toHaveBeenCalled();
+    expect(h.agent.click).not.toHaveBeenCalled();
     expect(h.navigate).not.toHaveBeenCalled();
     return String(json.error);
   };
@@ -233,7 +247,7 @@ describe("browser batch refusals and stops", () => {
       { action: "click", target: { ref: "e1" } },
       { action: "dance" }
     ]);
-    expect(h.click).toHaveBeenCalledTimes(1);
+    expect(h.agent.click).toHaveBeenCalledTimes(1);
     expect(json).toMatchObject({ success: false, stopped_before_step: 2 });
     expect(String(json.stopped_reason)).toMatch(/known action/);
   });
@@ -244,11 +258,11 @@ describe("browser batch refusals and stops", () => {
       { action: "evaluate", expression: "document.querySelectorAll('li').length" },
       { action: "click", target: { ref: "e1" } }
     ];
-    const { json } = await batch(steps, host({ evaluate, developerMode: () => true }));
+    const { json } = await batch(steps, host({ developerMode: () => true }, { evaluate }));
     expect(json.success).toBe(true);
     expect((json.results as string[])[0]).toBe("1 evaluate ok: 3");
 
-    const off = await batch(steps, host({ evaluate, developerMode: () => false }));
+    const off = await batch(steps, host({ developerMode: () => false }, { evaluate }));
     expect(off.json).toMatchObject({ success: false, failed_step: 1 });
   });
 
@@ -277,7 +291,7 @@ describe("browser batch refusals and stops", () => {
         { action: "click", target: { ref: "e1" } },
         { action }
       ]);
-      expect(h.click, action).toHaveBeenCalledTimes(1);
+      expect(h.agent.click, action).toHaveBeenCalledTimes(1);
       expect(json, action).toMatchObject({ success: false, stopped_before_step: 2 });
       expect(String(json.stopped_reason), action).toMatch(/cannot run inside a batch/);
     }
@@ -288,7 +302,7 @@ describe("browser batch refusals and stops", () => {
       { action: "click", target: { ref: "e1" } },
       { action: "navigate", url: "b.test" }
     ]);
-    expect(later.host.click).toHaveBeenCalledTimes(1);
+    expect(later.host.agent.click).toHaveBeenCalledTimes(1);
     expect(later.host.navigate).not.toHaveBeenCalled();
     expect(later.json).toMatchObject({ success: false, stopped_before_step: 2 });
     expect(String(later.json.stopped_reason)).toMatch(/navigate can only be the first step/);
@@ -307,7 +321,7 @@ describe("browser batch refusals and stops", () => {
         { action },
         { action: "click", target: { ref: "e1" } }
       ]);
-      expect(h.click, action).not.toHaveBeenCalled();
+      expect(h.agent.click, action).not.toHaveBeenCalled();
       expect(json, action).toMatchObject({ success: false, stopped_before_step: 2 });
       expect(String(json.stopped_reason), action).toMatch(/ends the batch/);
     }

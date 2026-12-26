@@ -1,25 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
+import type { BrowserPaneAgentSurface } from "../../browser-pane/browser-pane-agent-surface.js";
 import type { BrowserPaneHost } from "../../browser-pane/browser-pane-host.js";
 import { shortenParameterDescription } from "../../parameter-description-shortener.js";
 import { TOOL_CALL_PURPOSE_ARGUMENT } from "../tool-call-purpose.js";
 import { browserPaneToolDefinition } from "../browser-pane-tools.js";
+import { fakeAgent } from "./browser-pane-agent-fixture.js";
 import { handleBrowserPaneTool } from "./browser-pane-tool-handlers.js";
 import { BrowserPaneDrive } from "../../browser-pane/browser-pane-drive.js";
 
 const ok = { ok: true, url: "http://localhost:3000/", title: "Shop" };
 
-function host(overrides: Record<string, unknown> = {}) {
+function host(
+  overrides: Record<string, unknown> = {},
+  answers: Partial<Record<keyof BrowserPaneAgentSurface, unknown>> = {}
+) {
   const value = {
-    click: vi.fn(async () => ok),
-    type: vi.fn(async () => ok),
-    snapshot: vi.fn(async () => ({ url: ok.url, title: ok.title, snapshot: "- button" })),
-    screenshot: vi.fn(async () => ({
-      mime: "image/png",
-      base64: Buffer.from("png").toString("base64"),
-      width: 40,
-      height: 20
-    })),
     state: vi.fn(() => ({ url: ok.url, title: ok.title })),
     isOpen: () => true,
     engine: {},
@@ -39,6 +35,18 @@ function host(overrides: Record<string, unknown> = {}) {
       isActive: vi.fn(() => false),
       add: vi.fn()
     },
+    agent: fakeAgent({
+      click: vi.fn(async () => ok),
+      type: vi.fn(async () => ok),
+      snapshot: vi.fn(async () => ({ url: ok.url, title: ok.title, snapshot: "- button" })),
+      screenshot: vi.fn(async () => ({
+        mime: "image/png",
+        base64: Buffer.from("png").toString("base64"),
+        width: 40,
+        height: 20
+      })),
+      ...answers
+    }),
     ...overrides
   };
   Object.assign(value, {
@@ -49,8 +57,6 @@ function host(overrides: Record<string, unknown> = {}) {
       return prompt?.kind === "dialog" ? prompt : null;
     }
   });
-  // The fake answers the agent's calls itself, so one set of spies serves both.
-  Object.assign(value, { agent: value });
   return value as unknown as BrowserPaneHost & typeof value;
 }
 
@@ -74,16 +80,20 @@ describe("nested target keys", () => {
 
   it("scopes a snapshot with options.depth and types with options.submit", async () => {
     const snap = await run({ action: "snapshot", target: { ref: "e3" }, options: { depth: 2 } });
-    expect(snap.host.snapshot).toHaveBeenCalledWith({ target: { ref: "e3" }, depth: 2 });
+    expect(snap.host.agent.snapshot).toHaveBeenCalledWith({ target: { ref: "e3" }, depth: 2 });
     const typed = await run({
       action: "type",
       target: { role: "textbox", name: "Search" },
       value: "shoes",
       options: { submit: true }
     });
-    expect(typed.host.type).toHaveBeenCalledWith({ role: "textbox", name: "Search" }, "shoes", {
-      submit: true
-    });
+    expect(typed.host.agent.type).toHaveBeenCalledWith(
+      { role: "textbox", name: "Search" },
+      "shoes",
+      {
+        submit: true
+      }
+    );
   });
 });
 
@@ -94,7 +104,7 @@ describe("click options", () => {
       target: { ref: "e1" },
       options: { button: "Right", count: 2, modifiers: ["cmd", "shift"] }
     });
-    expect(h.click).toHaveBeenCalledWith(
+    expect(h.agent.click).toHaveBeenCalledWith(
       { ref: "e1" },
       { button: "right", count: 2, modifiers: ["Meta", "Shift"] }
     );
@@ -106,11 +116,11 @@ describe("click options", () => {
       target: { ref: "e1" },
       options: { button: "left" }
     });
-    expect(plain.host.click).toHaveBeenCalledWith({ ref: "e1" });
+    expect(plain.host.agent.click).toHaveBeenCalledWith({ ref: "e1" });
     for (const options of [{ button: "rigth" }, { count: 4 }, { modifiers: ["Hyper"] }]) {
       const bad = await run({ action: "click", target: { ref: "e1" }, options });
       expect(bad.json.success).toBe(false);
-      expect(bad.host.click).not.toHaveBeenCalled();
+      expect(bad.host.agent.click).not.toHaveBeenCalled();
     }
   });
 });
@@ -203,7 +213,7 @@ describe("zoomed screenshots", () => {
       host(),
       { workspaceRoot }
     );
-    expect(h.screenshot).toHaveBeenCalledWith({
+    expect(h.agent.screenshot).toHaveBeenCalledWith({
       region: { x: 10, y: 20, width: 300, height: 200 },
       scale: 0.5
     });
@@ -224,14 +234,14 @@ describe("zoomed screenshots", () => {
         workspaceRoot
       });
       expect(json.success).toBe(false);
-      expect(h.screenshot).not.toHaveBeenCalled();
+      expect(h.agent.screenshot).not.toHaveBeenCalled();
     }
   });
 
   it("takes the plain screenshot when no zoom is asked", async () => {
     const workspaceRoot = await makeTempDir("mokun-pane-zoom-");
     const { host: h } = await run({ action: "screenshot" }, host(), { workspaceRoot });
-    expect(h.screenshot).toHaveBeenCalledWith();
+    expect(h.agent.screenshot).toHaveBeenCalledWith();
   });
 });
 
