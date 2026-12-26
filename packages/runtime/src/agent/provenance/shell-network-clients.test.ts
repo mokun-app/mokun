@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { lineRunsNetworkClient } from "./shell-sink-hosts.js";
+import { lineRunsNetworkClient } from "./shell-network-clients.js";
 
 describe("lineRunsNetworkClient", () => {
   it("is false for local programs and project scripts", () => {

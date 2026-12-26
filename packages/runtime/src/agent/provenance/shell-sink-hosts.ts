@@ -16,12 +16,9 @@
 import { isProvablyReadOnlyShellCommand } from "../../tools/shell/shell-read-only.js";
 import {
   expandShellCommandSegments,
-  isPackageManagerInstallSegment,
   stripLeadingEnvAssignments,
   tokenizeSegment
 } from "../../sandbox/shell/shell-command-segments.js";
-import { parseShell } from "../../sandbox/shell/shell-parse.js";
-import { hasInlineCodeFlag, shellWords } from "../../sandbox/shell/shell-words.js";
 import { commandWord, FETCH_FLAGS } from "./shell-retrieval.js";
 
 /** Where a command puts the host it connects to. */
@@ -132,7 +129,7 @@ const NC_VALUE_FLAGS = set("-p", "-s", "-w", "-x", "-X", "-i", "-I", "-T", "-q")
 const NONE = set();
 
 /** Command words that connect to a remote host, by where it sits in their arguments. */
-const NETWORK_COMMANDS: Readonly<Record<string, NetworkCommand>> = {
+export const NETWORK_COMMANDS: Readonly<Record<string, NetworkCommand>> = {
   curl: {
     slot: "every_operand",
     valueFlags: CURL_VALUE_FLAGS,
@@ -171,7 +168,7 @@ const WRAPPERS: Readonly<Record<string, { operands: number; valueFlags: Readonly
   stdbuf: { operands: 0, valueFlags: set("-i", "-o", "-e") }
 };
 /** Container CLIs: `<cli> exec|run [options] <container|image> <command…>`. */
-const CONTAINER_CLIS = new Set(["docker", "podman", "nerdctl"]);
+export const CONTAINER_CLIS = new Set(["docker", "podman", "nerdctl"]);
 const CONTAINER_VALUE_FLAGS = set(
   "-e",
   "--env",
@@ -198,7 +195,7 @@ const FIND_TERMINATORS = new Set([";", "\\;", "+"]);
  * Wrappers followed down to the command they run, as deep as `expandShellCommandSegments` follows nested shells.
  * @provenance derived
  */
-const MAX_NESTING = 4;
+export const MAX_NESTING = 4;
 
 /** A dotted name with an alphabetic last label, or an IPv4 literal: a file name has neither a user nor a port. */
 const HOST = String.raw`(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*|\d{1,3}(?:\.\d{1,3}){3})`;
@@ -295,7 +292,7 @@ function skipOptionsAndOperands(
 }
 
 /** Command lines nested in this one by a wrapper, empty when `word` runs nothing else. */
-function nestedCommands(word: string, args: string[]): string[][] {
+export function nestedCommands(word: string, args: string[]): string[][] {
   const wrapper = WRAPPERS[word];
   if (wrapper) return [skipOptionsAndOperands(args, wrapper.operands, wrapper.valueFlags)];
   if (CONTAINER_CLIS.has(word)) {
@@ -327,7 +324,7 @@ function lineDestinations(tokens: string[], depth: number): string[] {
 }
 
 /** bash opens a socket for a redirect to `/dev/tcp/<host>/<port>` (or `udp`), whatever command runs. */
-const DEV_SOCKET_RE = /\/dev\/(?:tcp|udp)\/([^/\s"'<>|;&]+)\//g;
+export const DEV_SOCKET_RE = /\/dev\/(?:tcp|udp)\/([^/\s"'<>|;&]+)\//g;
 
 function segmentDestinations(segment: string): string[] {
   const sockets = [...segment.matchAll(DEV_SOCKET_RE)]
@@ -338,98 +335,6 @@ function segmentDestinations(segment: string): string[] {
   // provably only inspects files has no sink word, so it is skipped.
   if (isProvablyReadOnlyShellCommand(segment)) return sockets;
   return [...sockets, ...lineDestinations(tokenizeSegment(stripLeadingEnvAssignments(segment)), 0)];
-}
-
-/**
- * Programs that publish to a package registry or a code host, or run code they
- * fetch from one: what the OS sandbox's registry network leaves reachable.
- */
-const REGISTRY_CLIENTS = new Set(
-  "npm npx pnpm pnpx yarn bun bunx pip pip3 pipx uv uvx poetry cargo go gem bundle gh hub gradle gradlew mvn twine deno brew pod hg svn".split(
-    " "
-  )
-);
-/** Words that run text as commands, or name one: what they run is not on the line. */
-const INDIRECT_RUNNERS = new Set(["eval", "source", ".", "alias", "open", "osascript"]);
-const INTERPRETER_RE =
-  /^(?:python|py|node|perl|ruby|php|bash|sh|zsh|dash|ksh|fish|pwsh|powershell)[\d.]*$/;
-/** The JavaScript package managers' verbs that run a script of the project's own `package.json`. */
-const SCRIPT_RUNNERS = new Set(["npm", "pnpm", "yarn", "bun"]);
-const SCRIPT_VERBS = new Set(["run", "run-script", "test", "start"]);
-/** `git` verbs that work on the local repository and never contact a remote. */
-const GIT_LOCAL_VERBS = new Set(
-  "add commit status diff log show branch checkout switch restore stash tag merge rebase reset rm mv init worktree cherry-pick revert blame grep describe rev-parse apply".split(
-    " "
-  )
-);
-
-const baseName = (token: string): string => (token.split("/").pop() ?? token).toLowerCase();
-
-const isClientName = (word: string): boolean =>
-  Object.hasOwn(NETWORK_COMMANDS, word) || CONTAINER_CLIS.has(word) || REGISTRY_CLIENTS.has(word);
-
-/** A client whose verb, the word right after it, stays on this machine; an option before the verb is not read. */
-function staysOnThisMachine(word: string, verb: string): boolean {
-  return (
-    (SCRIPT_RUNNERS.has(word) && SCRIPT_VERBS.has(verb)) ||
-    (word === "git" && GIT_LOCAL_VERBS.has(verb))
-  );
-}
-
-/** An interpreter given no script file runs what its input carries: a pipe, a here-document, a redirect. */
-function readsCodeFromInput(word: string, args: readonly string[]): boolean {
-  if (!INTERPRETER_RE.test(word)) return false;
-  const script = args.find((arg) => !arg.startsWith("-"));
-  return script === undefined || script === "-" || /^[<|]/.test(script);
-}
-
-function lineRunsClient(segment: string, tokens: string[], depth: number): boolean {
-  const { word, rest } = commandWord(tokens);
-  if (
-    INDIRECT_RUNNERS.has(word) ||
-    hasInlineCodeFlag(word, segment) ||
-    readsCodeFromInput(word, rest) ||
-    (isClientName(word) && !staysOnThisMachine(word, rest[0] ?? ""))
-  ) {
-    return true;
-  }
-  // A wrapper this table does not know (`env -i`, `sudo -n`, `arch`) hands its
-  // tail to a program: any later word that names a client counts as one.
-  if (rest.some((arg) => isClientName(baseName(arg)))) return true;
-  if (depth >= MAX_NESTING) return true;
-  return nestedCommands(word, rest).some((line) => lineRunsClient(line.join(" "), line, depth + 1));
-}
-
-/** The program of the segment is spelled by an expansion (`$TOOL`, `=curl`): the text does not say what runs. */
-function programIsExpanded(segment: string): boolean {
-  return shellWords(segment).find((word) => word.role === "name")?.expands === true;
-}
-
-/**
- * True when a command of the line can talk to the network by itself: a network
- * program, a container CLI, a registry client, code an interpreter takes from
- * its command line or its input, a package install, a socket redirect, a
- * program named by an expansion, or text the parser cannot read. A line of local
- * programs and project scripts (`python3 tool.py`, `make test`, `npm run
- * build`, `git commit`) is false. Unsure counts as true.
- */
-export function lineRunsNetworkClient(command: string): boolean {
-  if (!parseShell(command).ok || command.search(DEV_SOCKET_RE) >= 0) return true;
-  return expandShellCommandSegments(command).some(
-    (segment) =>
-      !isProvablyReadOnlyShellCommand(segment) &&
-      (programIsExpanded(segment) ||
-        isPackageManagerInstallSegment(segment) ||
-        lineRunsClient(segment, tokenizeSegment(stripLeadingEnvAssignments(segment)), 0))
-  );
-}
-
-/** A command of the line installs packages; a line the parser cannot read counts, since the text does not say what it installs. */
-export function lineInstallsPackages(command: string): boolean {
-  return (
-    !parseShell(command).ok ||
-    expandShellCommandSegments(command).some(isPackageManagerInstallSegment)
-  );
 }
 
 /** `http://host[:port][/path]` for every host a command in `command` connects to without a URL. */

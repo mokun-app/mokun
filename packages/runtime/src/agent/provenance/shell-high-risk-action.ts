@@ -23,11 +23,8 @@ import {
   isPlainRetrievalCommand,
   runnerTargets
 } from "./shell-retrieval.js";
-import {
-  lineInstallsPackages,
-  lineRunsNetworkClient,
-  schemelessSinkUrls
-} from "./shell-sink-hosts.js";
+import { schemelessSinkUrls } from "./shell-sink-hosts.js";
+import { lineInstallsPackages, lineRunsNetworkClient } from "./shell-network-clients.js";
 import { shellTextToJudge } from "./inert-git-text.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { semanticOverlapForText } from "./semantic-provenance.js";

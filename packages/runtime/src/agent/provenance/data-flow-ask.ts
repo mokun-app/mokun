@@ -22,7 +22,7 @@ import type {
   UntrustedContentLedger
 } from "./untrusted-content-ledger.js";
 import { runnerTargets } from "./shell-retrieval.js";
-import { lineInstallsPackages } from "./shell-sink-hosts.js";
+import { lineInstallsPackages } from "./shell-network-clients.js";
 import type { EmbeddingProvider } from "../../embeddings/embedding-provider.js";
 import {
   assessShellHighRiskAction,
