@@ -84,6 +84,58 @@ export function settleUnlessAborted<T>(
   });
 }
 
+/** Presents what a call that ran returned, and reports it with what the handler declared. */
+function reportToolOutput(
+  toolCall: ProviderToolCall,
+  executedToolCall: ProviderToolCall,
+  run: {
+    output: string;
+    prepared: ReturnType<typeof planThroughAirlock>["prepared"];
+    finalizeOptions: ReturnType<typeof planThroughAirlock>["finalizeOptions"];
+    hooks: ToolExecutionHooks | undefined;
+    handlerRan: boolean;
+    probe: HandlerRefusalProbe;
+    signal: AbortSignal | undefined;
+  }
+): ExecutedToolResult {
+  const { output, prepared, finalizeOptions, hooks, handlerRan, probe, signal } = run;
+  const { clean: outputClean, uiDiff } = extractUiDiff(output);
+  const harnessRefusal = !handlerRan || probe.refused;
+  const presented = prepared
+    ? presentThroughAirlock(
+        prepared,
+        executedToolCall,
+        outputClean,
+        finalizeOptions,
+        hooks,
+        harnessRefusal
+      )
+    : presentWithoutAirlock(executedToolCall, outputClean);
+  return reportExecutedTool(toolCall, presented, uiDiff, hooks, {
+    harnessRefusal,
+    unrun: signal?.aborted && output === CANCELLED_TOOL_RESULT ? "cancelled" : undefined,
+    programResult: probe.programResult === true && !harnessRefusal,
+    programFailed: probe.programResult === true && probe.programFailed === true && !harnessRefusal,
+    collectTargets: harnessRefusal ? undefined : probe.collectTargets,
+    openedFiles: harnessRefusal ? undefined : probe.openedFiles
+  });
+}
+
+function runAbortably(
+  toolCall: ProviderToolCall,
+  run: () => Promise<string>,
+  hooks: ToolExecutionHooks | undefined,
+  signal: AbortSignal | undefined
+): Promise<string> {
+  // Race the tool with the run abort signal. Shell process groups are already
+  // swept by cancel(); this returns a cancelled result to the model without
+  // waiting on non-shell long-runners that ignore AbortSignal.
+  const onProgress = hooks?.onProgress;
+  return runWithToolProgress(onProgress ? (update) => onProgress(toolCall, update) : null, () =>
+    runWithToolCallSignal(signal, () => runToolWithOptionalAbort(signal, () => run()))
+  );
+}
+
 /**
  * Execute a single tool call with middleware wrapping.
  */
@@ -145,37 +197,15 @@ export async function executeToolWithMiddleware(
   const runner = composeMiddlewares(middlewares, baseRunner);
 
   try {
-    // Race the tool with the run abort signal. Shell process groups are already
-    // swept by cancel(); this returns a cancelled result to the model without
-    // waiting on non-shell long-runners that ignore AbortSignal.
-    const onProgress = hooks?.onProgress;
-    const output = await runWithToolProgress(
-      onProgress ? (update) => onProgress(toolCall, update) : null,
-      () =>
-        runWithToolCallSignal(signal, () =>
-          runToolWithOptionalAbort(signal, () => runner(executedToolCall))
-        )
-    );
-    const { clean: outputClean, uiDiff } = extractUiDiff(output);
-    const harnessRefusal = !handlerRan || probe.refused;
-    const presented = prepared
-      ? presentThroughAirlock(
-          prepared,
-          executedToolCall,
-          outputClean,
-          finalizeOptions,
-          hooks,
-          harnessRefusal
-        )
-      : presentWithoutAirlock(executedToolCall, outputClean);
-    return reportExecutedTool(toolCall, presented, uiDiff, hooks, {
-      harnessRefusal,
-      unrun: signal?.aborted && output === CANCELLED_TOOL_RESULT ? "cancelled" : undefined,
-      programResult: probe.programResult === true && !harnessRefusal,
-      programFailed:
-        probe.programResult === true && probe.programFailed === true && !harnessRefusal,
-      collectTargets: harnessRefusal ? undefined : probe.collectTargets,
-      openedFiles: harnessRefusal ? undefined : probe.openedFiles
+    const output = await runAbortably(toolCall, () => runner(executedToolCall), hooks, signal);
+    return reportToolOutput(toolCall, executedToolCall, {
+      output,
+      prepared,
+      finalizeOptions,
+      hooks,
+      handlerRan,
+      probe,
+      signal
     });
   } catch (error) {
     return reportToolFailure(toolCall, executedToolCall, prepared, finalizeOptions, hooks, error);

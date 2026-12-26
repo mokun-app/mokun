@@ -41,6 +41,53 @@ function normalizeRepoPaths(paths: string[]): string[] {
   return [...new Set(paths.map((p) => p.replace(/\\/g, "/")))];
 }
 
+async function collectRepoPaths(workspaceRoot: string, hasCodegraph: boolean) {
+  const scanned = await findWorkspaceFiles({
+    workspaceRoot: workspaceRoot,
+    limit: 400,
+    filePattern: REPO_CONTEXT_MAP_FILE_RE
+  });
+  const indexedFiles = readSymbolIndexFilesIfPresent(workspaceRoot);
+  const codegraphPaths = hasCodegraph ? await listCodegraphFilePaths(workspaceRoot) : [];
+  const allPaths = normalizeRepoPaths([
+    ...scanned,
+    ...Object.keys(indexedFiles),
+    ...codegraphPaths
+  ]);
+  return { indexedFiles, allPaths };
+}
+
+/** Ranks by the code graph, else by the symbol index; null when neither has files. */
+async function rankRepoFiles(
+  input: RepoContextMapInput,
+  personalization: Awaited<ReturnType<typeof buildPersonalization>>,
+  chatPaths: Set<string>
+) {
+  let source: RepoContextMapResult["source"] = "symbol-index";
+  let ranked =
+    (await rankFilesFromCodegraph({
+      workspaceRoot: input.workspaceRoot,
+      personalization,
+      chatPaths
+    })) ?? null;
+
+  if (ranked) {
+    source = "codegraph";
+  } else {
+    const files = await loadSymbolIndexFiles(input.workspaceRoot);
+    if (Object.keys(files).length === 0) {
+      return null;
+    }
+    ranked = rankFilesFromSymbolIndex({
+      files,
+      personalization,
+      userMessage: input.userMessage,
+      chatPaths
+    });
+  }
+  return { ranked, source };
+}
+
 export async function buildRepoContextMap(
   input: RepoContextMapInput
 ): Promise<RepoContextMapResult> {
@@ -48,18 +95,7 @@ export async function buildRepoContextMap(
   const chatPaths = new Set((input.chatPaths ?? []).map((p) => p.replace(/\\/g, "/")));
   const hasCodegraph = isCodegraphDatabaseAvailable(input.workspaceRoot);
 
-  const scanned = await findWorkspaceFiles({
-    workspaceRoot: input.workspaceRoot,
-    limit: 400,
-    filePattern: REPO_CONTEXT_MAP_FILE_RE
-  });
-  const indexedFiles = readSymbolIndexFilesIfPresent(input.workspaceRoot);
-  const codegraphPaths = hasCodegraph ? await listCodegraphFilePaths(input.workspaceRoot) : [];
-  const allPaths = normalizeRepoPaths([
-    ...scanned,
-    ...Object.keys(indexedFiles),
-    ...codegraphPaths
-  ]);
+  const { indexedFiles, allPaths } = await collectRepoPaths(input.workspaceRoot, hasCodegraph);
 
   if (!hasCodegraph && Object.keys(indexedFiles).length === 0 && allPaths.length < 3) {
     return emptyResult("none");
@@ -76,28 +112,10 @@ export async function buildRepoContextMap(
     ...(input.modifiedPaths !== undefined ? { modifiedPaths: input.modifiedPaths } : {})
   });
 
-  let source: RepoContextMapResult["source"] = "symbol-index";
-  let ranked =
-    (await rankFilesFromCodegraph({
-      workspaceRoot: input.workspaceRoot,
-      personalization,
-      chatPaths
-    })) ?? null;
-
-  if (ranked) {
-    source = "codegraph";
-  } else {
-    const files = await loadSymbolIndexFiles(input.workspaceRoot);
-    if (Object.keys(files).length === 0) {
-      return emptyResult("none");
-    }
-    ranked = rankFilesFromSymbolIndex({
-      files,
-      personalization,
-      userMessage: input.userMessage,
-      chatPaths
-    });
-  }
+  const base = await rankRepoFiles(input, personalization, chatPaths);
+  if (!base) return emptyResult("none");
+  let { ranked } = base;
+  let source: RepoContextMapResult["source"] = base.source;
 
   const semantic = await maybeBoostWithSemantic({
     rankedFiles: ranked.rankedFiles,

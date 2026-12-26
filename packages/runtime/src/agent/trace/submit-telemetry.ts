@@ -171,116 +171,116 @@ function tallyGuardRow(tally: GuardTally, event: ReplayTraceEventV1): boolean {
   return true;
 }
 
-/**
- * Aggregate one submit's counters from its replay trace events (excluding
- * `submit_telemetry` rows if present). The live recorder aggregates before it
- * records `run_finish`, so it passes `runOutcome`; a `run_finish` in `events`
- * overrides it.
- */
-export function aggregateSubmitTelemetry(
-  events: readonly ReplayTraceEventV1[],
-  runOutcome?: string
-): SubmitTelemetrySummary {
-  let submitId: string | undefined;
-  let outcome = runOutcome;
-  const controls = emptyControlTally();
-  let toolSurfaceGrowEvents = 0;
-  let permissionPrompts = 0;
-  let verifyRounds = 0;
-  let turnsToDone = 0;
-  let editToolCalls = 0;
-  let editRecoveryInterventions = 0;
-  let previousToolSchemaHash: string | undefined;
-  let bootstrap: SubmitBootstrapTelemetry | undefined;
+interface RecoveryRow {
+  kind: string;
+  subject: string;
+  causeCode: string;
+  budgetKey: string;
+  allowed: boolean;
+}
 
-  const guardTally: GuardTally = { rows: [] };
-  const recoveryRows: Array<{
-    kind: string;
-    subject: string;
-    causeCode: string;
-    budgetKey: string;
-    allowed: boolean;
-  }> = [];
+/** The counters one pass over the events fills. */
+interface SubmitTally {
+  submitId?: string | undefined;
+  outcome: string | undefined;
+  controls: ControlTally;
+  toolSurfaceGrowEvents: number;
+  permissionPrompts: number;
+  verifyRounds: number;
+  turnsToDone: number;
+  editToolCalls: number;
+  editRecoveryInterventions: number;
+  previousToolSchemaHash?: string | undefined;
+  bootstrap?: SubmitBootstrapTelemetry | undefined;
+  recoveryRows: RecoveryRow[];
+}
 
-  for (const event of events) {
-    if (event.type === "submit_telemetry") continue;
-    const guardCounted = tallyGuardRow(guardTally, event);
+function emptySubmitTally(runOutcome: string | undefined): SubmitTally {
+  return {
+    outcome: runOutcome,
+    controls: emptyControlTally(),
+    toolSurfaceGrowEvents: 0,
+    permissionPrompts: 0,
+    verifyRounds: 0,
+    turnsToDone: 0,
+    editToolCalls: 0,
+    editRecoveryInterventions: 0,
+    recoveryRows: []
+  };
+}
 
-    switch (event.type) {
-      case "run_finish":
-        submitId = event.submitId ?? submitId;
-        outcome = event.outcome;
-        break;
-      case "bootstrap_timing":
-        submitId = event.submitId ?? submitId;
-        bootstrap = event.timing;
-        break;
-      case "context": {
-        submitId = event.submitId ?? submitId;
-        const hash = event.toolSchemaHash;
-        if (hash) {
-          if (previousToolSchemaHash !== undefined && hash !== previousToolSchemaHash) {
-            toolSurfaceGrowEvents += 1;
-          }
-          previousToolSchemaHash = hash;
+function tallyEvent(tally: SubmitTally, event: ReplayTraceEventV1, guardCounted: boolean): void {
+  switch (event.type) {
+    case "run_finish":
+      tally.submitId = event.submitId ?? tally.submitId;
+      tally.outcome = event.outcome;
+      break;
+    case "bootstrap_timing":
+      tally.submitId = event.submitId ?? tally.submitId;
+      tally.bootstrap = event.timing;
+      break;
+    case "context": {
+      tally.submitId = event.submitId ?? tally.submitId;
+      const hash = event.toolSchemaHash;
+      if (hash) {
+        if (tally.previousToolSchemaHash !== undefined && hash !== tally.previousToolSchemaHash) {
+          tally.toolSurfaceGrowEvents += 1;
         }
-        break;
+        tally.previousToolSchemaHash = hash;
       }
-      case "run_control":
-        submitId = event.submitId ?? submitId;
-        tallyRunControl(controls, event);
-        break;
-      case "policy_decision": {
-        submitId = event.submitId ?? submitId;
-        if (guardCounted && event.guardId?.startsWith("edit_recovery")) {
-          editRecoveryInterventions += 1;
-        }
-        if (event.layer === "permission" && PERMISSION_PROMPT_DECISIONS.has(event.decision)) {
-          permissionPrompts += 1;
-        }
-        break;
-      }
-      case "tool_call": {
-        submitId = event.submitId ?? submitId;
-        if (isEditTelemetryToolName(event.toolName)) {
-          editToolCalls += 1;
-        }
-        break;
-      }
-      case "recovery": {
-        submitId = event.submitId ?? submitId;
-        recoveryRows.push({
-          kind: event.event.kind,
-          subject: event.event.subject,
-          causeCode: event.event.causeCode,
-          budgetKey: event.event.budgetKey,
-          allowed: event.event.allowed
-        });
-        if (event.event.kind === "verify_nudge" && event.event.allowed) {
-          verifyRounds += 1;
-        }
-        break;
-      }
-      case "prefix_stability":
-        submitId = event.submitId ?? submitId;
-        turnsToDone = Math.max(turnsToDone, event.turn);
-        break;
-      case "state_transition":
-        submitId = event.submitId ?? submitId;
-        if (event.reason?.startsWith("verification_evidence:gates_ran")) {
-          verifyRounds += 1;
-        }
-        break;
+      break;
     }
+    case "run_control":
+      tally.submitId = event.submitId ?? tally.submitId;
+      tallyRunControl(tally.controls, event);
+      break;
+    case "policy_decision": {
+      tally.submitId = event.submitId ?? tally.submitId;
+      if (guardCounted && event.guardId?.startsWith("edit_recovery")) {
+        tally.editRecoveryInterventions += 1;
+      }
+      if (event.layer === "permission" && PERMISSION_PROMPT_DECISIONS.has(event.decision)) {
+        tally.permissionPrompts += 1;
+      }
+      break;
+    }
+    case "tool_call": {
+      tally.submitId = event.submitId ?? tally.submitId;
+      if (isEditTelemetryToolName(event.toolName)) {
+        tally.editToolCalls += 1;
+      }
+      break;
+    }
+    case "recovery": {
+      tally.submitId = event.submitId ?? tally.submitId;
+      tally.recoveryRows.push({
+        kind: event.event.kind,
+        subject: event.event.subject,
+        causeCode: event.event.causeCode,
+        budgetKey: event.event.budgetKey,
+        allowed: event.event.allowed
+      });
+      if (event.event.kind === "verify_nudge" && event.event.allowed) {
+        tally.verifyRounds += 1;
+      }
+      break;
+    }
+    case "prefix_stability":
+      tally.submitId = event.submitId ?? tally.submitId;
+      tally.turnsToDone = Math.max(tally.turnsToDone, event.turn);
+      break;
+    case "state_transition":
+      tally.submitId = event.submitId ?? tally.submitId;
+      if (event.reason?.startsWith("verification_evidence:gates_ran")) {
+        tally.verifyRounds += 1;
+      }
+      break;
   }
+}
 
-  const guardGrouped = countByKey(guardTally.rows, (row) => `${row.guardId}\0${row.tier}`);
-  const recoveryGrouped = countByKey(
-    recoveryRows.filter((row) => row.allowed),
-    (row) => row.kind
-  );
+function recoveryBreakdownOf(rows: readonly RecoveryRow[]): RecoveryBreakdownCount[] {
   const recoveryBreakdownByKey = new Map<string, RecoveryBreakdownCount>();
-  for (const row of recoveryRows) {
+  for (const row of rows) {
     const key = JSON.stringify([row.kind, row.subject, row.causeCode, row.budgetKey]);
     const grouped = recoveryBreakdownByKey.get(key) ?? {
       kind: row.kind,
@@ -299,26 +299,54 @@ export function aggregateSubmitTelemetry(
   const recoveryBreakdown = [...recoveryBreakdownByKey.entries()]
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([, grouped]) => grouped);
+  return recoveryBreakdown;
+}
+
+/**
+ * Aggregate one submit's counters from its replay trace events (excluding
+ * `submit_telemetry` rows if present). The live recorder aggregates before it
+ * records `run_finish`, so it passes `runOutcome`; a `run_finish` in `events`
+ * overrides it.
+ */
+export function aggregateSubmitTelemetry(
+  events: readonly ReplayTraceEventV1[],
+  runOutcome?: string
+): SubmitTelemetrySummary {
+  const tally = emptySubmitTally(runOutcome);
+  const guardTally: GuardTally = { rows: [] };
+
+  for (const event of events) {
+    if (event.type === "submit_telemetry") continue;
+    const guardCounted = tallyGuardRow(guardTally, event);
+    tallyEvent(tally, event, guardCounted);
+  }
+
+  const guardGrouped = countByKey(guardTally.rows, (row) => `${row.guardId}\0${row.tier}`);
+  const recoveryGrouped = countByKey(
+    tally.recoveryRows.filter((row) => row.allowed),
+    (row) => row.kind
+  );
+  const recoveryBreakdown = recoveryBreakdownOf(tally.recoveryRows);
 
   return {
-    ...(submitId ? { submitId } : {}),
+    ...(tally.submitId ? { submitId: tally.submitId } : {}),
     guardInterventions: guardTally.rows.length,
     guardFires: guardGrouped.map(({ key, count }) => {
       const [guardId, tier] = key.split("\0");
       return { guardId: guardId ?? "unknown", tier: tier ?? "unknown", count };
     }),
-    recoveryEventsAllowed: recoveryRows.filter((row) => row.allowed).length,
+    recoveryEventsAllowed: tally.recoveryRows.filter((row) => row.allowed).length,
     recoveryEventsByKind: recoveryGrouped.map(({ key, count }) => ({ kind: key, count })),
     recoveryBreakdown,
-    ...controls,
-    toolSurfaceGrowEvents,
-    permissionPrompts,
-    turnsToDone,
-    verifyRounds,
-    editToolCalls,
-    editRecoveryInterventions,
-    ...(outcome ? { outcome } : {}),
-    ...(bootstrap ? { bootstrap } : {})
+    ...tally.controls,
+    toolSurfaceGrowEvents: tally.toolSurfaceGrowEvents,
+    permissionPrompts: tally.permissionPrompts,
+    turnsToDone: tally.turnsToDone,
+    verifyRounds: tally.verifyRounds,
+    editToolCalls: tally.editToolCalls,
+    editRecoveryInterventions: tally.editRecoveryInterventions,
+    ...(tally.outcome ? { outcome: tally.outcome } : {}),
+    ...(tally.bootstrap ? { bootstrap: tally.bootstrap } : {})
   };
 }
 

@@ -40,6 +40,100 @@ function buildToolAvailability(toolNames: string[] | undefined): ToolAvailabilit
   };
 }
 
+/** What the two inventory renderings read of this request's MCP surface. */
+interface McpInventoryState {
+  mcpToolNames: string[];
+  unavailable: string[];
+  unavailableSet: ReadonlySet<string>;
+  canLoadDeferred: boolean;
+  canSearch: boolean;
+  viaSearch: (entry: McpServerCatalogEntry) => boolean;
+  partlyLoaded: (entry: McpServerCatalogEntry) => boolean;
+}
+
+function minimalMcpInventory(
+  state: McpInventoryState,
+  catalog: McpServerCatalogEntry[] | undefined
+): string {
+  const { mcpToolNames, unavailable, unavailableSet } = state;
+  const { canLoadDeferred, canSearch, viaSearch, partlyLoaded } = state;
+  if (catalog && catalog.length > 0) {
+    const parts = catalog.map((entry) => {
+      const status = unavailableSet.has(entry.serverId)
+        ? "down"
+        : partlyLoaded(entry)
+          ? `${entry.loadedToolCount}/${entry.toolCount}`
+          : entry.loaded
+            ? "loaded"
+            : viaSearch(entry)
+              ? "search"
+              : entry.taskEnabled
+                ? "deferred"
+                : "idle";
+      return `${entry.serverId}:${status}`;
+    });
+    const down = unavailable.length > 0 ? ` UNAVAILABLE: ${unavailable.join(", ")}.` : "";
+    const load = canLoadDeferred ? " Call enable_mcp_server for idle/deferred." : "";
+    const search =
+      canSearch && catalog.some((entry) => viaSearch(entry) || partlyLoaded(entry))
+        ? " search: search_mcp_tools → call_mcp_tool."
+        : "";
+    return `MCP: ${parts.join(", ")}.${down}${load}${search} Do not invent servers.`;
+  }
+  if (mcpToolNames.length === 0) {
+    return unavailable.length > 0 ? `MCP UNAVAILABLE: ${unavailable.join(", ")}.` : "";
+  }
+  return `MCP tools loaded (${mcpToolNames.length}). Do not invent servers.`;
+}
+
+function mcpCatalogBlock(
+  state: McpInventoryState,
+  catalog: McpServerCatalogEntry[],
+  unavailableBlock: string | null
+): string {
+  const { mcpToolNames, unavailable, unavailableSet } = state;
+  const { canLoadDeferred, viaSearch, partlyLoaded } = state;
+  const loaded = catalog.filter((entry) => entry.loaded);
+  const deferred = catalog.filter((entry) => !entry.loaded && !viaSearch(entry));
+  const searchOnly = catalog.filter(viaSearch);
+  const partial = catalog.filter(partlyLoaded);
+  return [
+    "MCP integrations (lazy-loaded to save context):",
+    ...catalog.map((entry) => {
+      const down = unavailableSet.has(entry.serverId) ? " — UNAVAILABLE" : "";
+      const status = partlyLoaded(entry)
+        ? ` — ${entry.loadedToolCount} loaded, the rest via search`
+        : entry.loaded
+          ? " — loaded this task"
+          : viaSearch(entry)
+            ? " — large, via search"
+            : entry.taskEnabled
+              ? " — task-enabled, schemas not on this request"
+              : " — not loaded";
+      return `- **${entry.serverId}**: ${entry.toolCount} tool(s)${status}${down}`;
+    }),
+    loaded.length > 0
+      ? `Loaded MCP tools in this request: ${mcpToolNames.map((name) => `\`${name}\``).join(", ") || "(none yet)"}`
+      : "No MCP server schemas are loaded yet.",
+    deferred.length > 0
+      ? canLoadDeferred
+        ? "Call `enable_mcp_server` with the server id to put a deferred server's tools on this request."
+        : null
+      : searchOnly.length === 0 && partial.length === 0
+        ? "All connected MCP servers needed for this task are already loaded."
+        : null,
+    searchOnly.length > 0 || partial.length > 0
+      ? "Reach MCP tools not in this request via `search_mcp_tools` → `call_mcp_tool`."
+      : null,
+    unavailableBlock,
+    unavailable.length > 0
+      ? "You MAY tell the user an MCP server is unavailable when it is listed as UNAVAILABLE above."
+      : "Do not claim an MCP server is unavailable when it appears in this catalog as loaded/connected."
+  ]
+    .filter((line): line is string => Boolean(line))
+    .join("\n");
+}
+
 function buildChatMcpInventory(
   tools: ToolAvailability,
   fullCatalog: McpServerCatalogEntry[] | undefined,
@@ -67,35 +161,17 @@ function buildChatMcpInventory(
     entry.loaded || entry.taskEnabled || (viaSearch(entry) ? canSearch : canLoadDeferred);
   const catalog = fullCatalog?.filter(hasRoute);
 
-  if (steering === "minimal") {
-    if (catalog && catalog.length > 0) {
-      const parts = catalog.map((entry) => {
-        const status = unavailableSet.has(entry.serverId)
-          ? "down"
-          : partlyLoaded(entry)
-            ? `${entry.loadedToolCount}/${entry.toolCount}`
-            : entry.loaded
-              ? "loaded"
-              : viaSearch(entry)
-                ? "search"
-                : entry.taskEnabled
-                  ? "deferred"
-                  : "idle";
-        return `${entry.serverId}:${status}`;
-      });
-      const down = unavailable.length > 0 ? ` UNAVAILABLE: ${unavailable.join(", ")}.` : "";
-      const load = canLoadDeferred ? " Call enable_mcp_server for idle/deferred." : "";
-      const search =
-        canSearch && catalog.some((entry) => viaSearch(entry) || partlyLoaded(entry))
-          ? " search: search_mcp_tools → call_mcp_tool."
-          : "";
-      return `MCP: ${parts.join(", ")}.${down}${load}${search} Do not invent servers.`;
-    }
-    if (mcpToolNames.length === 0) {
-      return unavailable.length > 0 ? `MCP UNAVAILABLE: ${unavailable.join(", ")}.` : "";
-    }
-    return `MCP tools loaded (${mcpToolNames.length}). Do not invent servers.`;
-  }
+  const state = {
+    mcpToolNames,
+    unavailable,
+    unavailableSet,
+    canLoadDeferred,
+    canSearch,
+    viaSearch,
+    partlyLoaded
+  };
+
+  if (steering === "minimal") return minimalMcpInventory(state, catalog);
 
   const unavailableBlock =
     unavailable.length > 0
@@ -107,47 +183,7 @@ function buildChatMcpInventory(
         ].join("\n")
       : null;
 
-  if (catalog && catalog.length > 0) {
-    const loaded = catalog.filter((entry) => entry.loaded);
-    const deferred = catalog.filter((entry) => !entry.loaded && !viaSearch(entry));
-    const searchOnly = catalog.filter(viaSearch);
-    const partial = catalog.filter(partlyLoaded);
-    return [
-      "MCP integrations (lazy-loaded to save context):",
-      ...catalog.map((entry) => {
-        const down = unavailableSet.has(entry.serverId) ? " — UNAVAILABLE" : "";
-        const status = partlyLoaded(entry)
-          ? ` — ${entry.loadedToolCount} loaded, the rest via search`
-          : entry.loaded
-            ? " — loaded this task"
-            : viaSearch(entry)
-              ? " — large, via search"
-              : entry.taskEnabled
-                ? " — task-enabled, schemas not on this request"
-                : " — not loaded";
-        return `- **${entry.serverId}**: ${entry.toolCount} tool(s)${status}${down}`;
-      }),
-      loaded.length > 0
-        ? `Loaded MCP tools in this request: ${mcpToolNames.map((name) => `\`${name}\``).join(", ") || "(none yet)"}`
-        : "No MCP server schemas are loaded yet.",
-      deferred.length > 0
-        ? canLoadDeferred
-          ? "Call `enable_mcp_server` with the server id to put a deferred server's tools on this request."
-          : null
-        : searchOnly.length === 0 && partial.length === 0
-          ? "All connected MCP servers needed for this task are already loaded."
-          : null,
-      searchOnly.length > 0 || partial.length > 0
-        ? "Reach MCP tools not in this request via `search_mcp_tools` → `call_mcp_tool`."
-        : null,
-      unavailableBlock,
-      unavailable.length > 0
-        ? "You MAY tell the user an MCP server is unavailable when it is listed as UNAVAILABLE above."
-        : "Do not claim an MCP server is unavailable when it appears in this catalog as loaded/connected."
-    ]
-      .filter((line): line is string => Boolean(line))
-      .join("\n");
-  }
+  if (catalog && catalog.length > 0) return mcpCatalogBlock(state, catalog, unavailableBlock);
 
   if (mcpToolNames.length === 0) {
     return [

@@ -64,21 +64,12 @@ function edgeWeightMultiplier(
   return mul;
 }
 
-export function rankFilesFromSymbolIndex(input: {
-  files: Record<string, FileIndexEntry>;
-  personalization: GraphPersonalization;
-  userMessage: string;
-  chatPaths?: Set<string>;
-}): { rankedFiles: RankedFileEntry[]; edges: WeightedEdge[] } {
+/** Who defines and who references each identifier, and where definitions sit. */
+function collectSymbolTables(files: Record<string, FileIndexEntry>) {
   const defines = new Map<string, Set<string>>();
   const references = new Map<string, string[]>();
   const definitions = new Map<string, Array<{ line: number }>>();
-
-  const allPaths = Object.keys(input.files).map((p) => p.replace(/\\/g, "/"));
-  const chatPaths = input.chatPaths ?? new Set<string>();
-  const mentioned = mentionedIdentsFromMessage(input.userMessage);
-
-  for (const [relPath, entry] of Object.entries(input.files)) {
+  for (const [relPath, entry] of Object.entries(files)) {
     const normalized = relPath.replace(/\\/g, "/");
     for (const sym of entry.symbols) {
       const name = sym.n;
@@ -97,7 +88,18 @@ export function rankFilesFromSymbolIndex(input: {
       }
     }
   }
+  return { defines, references, definitions };
+}
 
+/** The reference graph between files, weighted by how telling each identifier is. */
+function referenceEdges(input: {
+  allPaths: readonly string[];
+  defines: ReadonlyMap<string, Set<string>>;
+  references: ReadonlyMap<string, string[]>;
+  mentioned: ReturnType<typeof mentionedIdentsFromMessage>;
+  chatPaths: ReadonlySet<string>;
+}) {
+  const { allPaths, defines, references, mentioned, chatPaths } = input;
   const idents = new Set([...defines.keys()].filter((name) => references.has(name)));
   const edges: WeightedEdge[] = [];
   const nodes = new Set(allPaths);
@@ -132,9 +134,15 @@ export function rankFilesFromSymbolIndex(input: {
       edges.push({ from: definer, to: definer, weight: 0.1 });
     }
   }
+  return { nodes, edges };
+}
 
-  const fileRanks = computePageRank([...nodes], edges, input.personalization);
-
+function rankSymbols(
+  definitions: ReadonlyMap<string, Array<{ line: number }>>,
+  references: ReadonlyMap<string, string[]>,
+  fileRanks: Record<string, number>,
+  chatPaths: ReadonlySet<string>
+): RankedSymbolTag[] {
   const rankedSymbols: RankedSymbolTag[] = [];
   for (const [key, defs] of definitions) {
     const [relPath, ident] = key.split("::");
@@ -149,7 +157,16 @@ export function rankFilesFromSymbolIndex(input: {
   }
 
   rankedSymbols.sort((a, b) => b.rank - a.rank);
+  return rankedSymbols;
+}
 
+function rankedFileList(input: {
+  nodes: ReadonlySet<string>;
+  allPaths: readonly string[];
+  rankedSymbols: readonly RankedSymbolTag[];
+  fileRanks: Record<string, number>;
+}): RankedFileEntry[] {
+  const { nodes, allPaths, rankedSymbols, fileRanks } = input;
   const byFile = new Map<string, RankedSymbolTag[]>();
   for (const tag of rankedSymbols) {
     const list = byFile.get(tag.relPath) ?? [];
@@ -173,5 +190,32 @@ export function rankFilesFromSymbolIndex(input: {
   }
 
   rankedFiles.sort((a, b) => b.fileRank - a.fileRank);
+  return rankedFiles;
+}
+
+export function rankFilesFromSymbolIndex(input: {
+  files: Record<string, FileIndexEntry>;
+  personalization: GraphPersonalization;
+  userMessage: string;
+  chatPaths?: Set<string>;
+}): { rankedFiles: RankedFileEntry[]; edges: WeightedEdge[] } {
+  const { defines, references, definitions } = collectSymbolTables(input.files);
+
+  const allPaths = Object.keys(input.files).map((p) => p.replace(/\\/g, "/"));
+  const chatPaths = input.chatPaths ?? new Set<string>();
+  const mentioned = mentionedIdentsFromMessage(input.userMessage);
+
+  const { nodes, edges } = referenceEdges({
+    allPaths,
+    defines,
+    references,
+    mentioned,
+    chatPaths
+  });
+
+  const fileRanks = computePageRank([...nodes], edges, input.personalization);
+
+  const rankedSymbols = rankSymbols(definitions, references, fileRanks, chatPaths);
+  const rankedFiles = rankedFileList({ nodes, allPaths, rankedSymbols, fileRanks });
   return { rankedFiles, edges };
 }

@@ -60,6 +60,32 @@ interface SymbolRow {
   export_boost: number;
 }
 
+function rankedFileEntries(
+  nodes: ReadonlySet<string>,
+  fileRanks: Record<string, number>,
+  symbolsByFile: ReturnType<typeof groupByNormalizedPath>,
+  chatPaths: ReadonlySet<string> | undefined
+): RankedFileEntry[] {
+  const rankedFiles: RankedFileEntry[] = [...nodes]
+    .map((relPath) => {
+      const fileRank = fileRanks[relPath] ?? 0;
+      const symbols = chatPaths?.has(relPath)
+        ? []
+        : (symbolsByFile.get(relPath) ?? [])
+            .map((row) => ({
+              relPath,
+              name: row.name,
+              line: row.start_line,
+              rank: fileRank * Number(row.export_boost ?? 1)
+            }))
+            .sort((a, b) => b.rank - a.rank)
+            .slice(0, 12);
+      return { relPath, fileRank, symbols };
+    })
+    .sort((a, b) => b.fileRank - a.fileRank);
+  return rankedFiles;
+}
+
 export async function rankFilesFromCodegraph(input: {
   workspaceRoot: string;
   personalization: GraphPersonalization;
@@ -119,23 +145,7 @@ export async function rankFilesFromCodegraph(input: {
     const symbolsByFile = groupByNormalizedPath(symbolRows);
     await slice.yield();
 
-    const rankedFiles: RankedFileEntry[] = [...nodes]
-      .map((relPath) => {
-        const fileRank = fileRanks[relPath] ?? 0;
-        const symbols = input.chatPaths?.has(relPath)
-          ? []
-          : (symbolsByFile.get(relPath) ?? [])
-              .map((row) => ({
-                relPath,
-                name: row.name,
-                line: row.start_line,
-                rank: fileRank * Number(row.export_boost ?? 1)
-              }))
-              .sort((a, b) => b.rank - a.rank)
-              .slice(0, 12);
-        return { relPath, fileRank, symbols };
-      })
-      .sort((a, b) => b.fileRank - a.fileRank);
+    const rankedFiles = rankedFileEntries(nodes, fileRanks, symbolsByFile, input.chatPaths);
 
     return { rankedFiles, edges };
   } finally {
