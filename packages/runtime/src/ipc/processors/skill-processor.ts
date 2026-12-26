@@ -69,73 +69,13 @@ export async function handleSkillAction(
       };
     }
 
-    case "getSkill": {
-      const { id, workspaceRoot } = params as { id: string; workspaceRoot?: string };
-      return {
-        handled: true,
-        result: { skill: (await deps.getSkill?.(id, workspaceRoot)) ?? null }
-      };
-    }
-
-    case "listSkillFiles": {
-      const { id, workspaceRoot } = params as { id: string; workspaceRoot?: string };
-      return {
-        handled: true,
-        result: (await deps.listSkillFiles?.(id, workspaceRoot)) ?? { files: [] }
-      };
-    }
-
-    case "readSkillFile": {
-      const { id, relativePath, workspaceRoot } = params as {
-        id: string;
-        relativePath: string;
-        workspaceRoot?: string;
-      };
-      if (!deps.readSkillFile) {
-        throw new Error("Reading skill files is not available in this runtime");
-      }
-      return { handled: true, result: await deps.readSkillFile(id, relativePath, workspaceRoot) };
-    }
-
-    case "exportSkill": {
-      const { id, destinationPath, workspaceRoot } = params as {
-        id: string;
-        destinationPath?: string;
-        workspaceRoot?: string;
-      };
-      if (!deps.exportSkill) {
-        throw new Error("Skill export is not available in this runtime");
-      }
-      return {
-        handled: true,
-        result: await deps.exportSkill({
-          id,
-          ...(destinationPath ? { destinationPath } : {}),
-          ...(workspaceRoot ? { workspaceRoot } : {})
-        })
-      };
-    }
-
-    case "deleteSkill": {
-      const { id, workspaceRoot } = params as { id: string; workspaceRoot?: string };
-      if (!deps.deleteSkill) {
-        throw new Error("Skill deletion is not available in this runtime");
-      }
-      return { handled: true, result: await deps.deleteSkill(id, workspaceRoot) };
-    }
-
-    case "setSkillEnabled": {
-      const { id, enabled, workspaceRoot } = params as {
-        id: string;
-        enabled: boolean;
-        workspaceRoot: string;
-      };
-      if (!deps.setSkillEnabled) {
-        throw new Error("Per-project skill switches are not available in this runtime");
-      }
-      await deps.setSkillEnabled({ id, enabled, workspaceRoot });
-      return { handled: true, result: { success: true } };
-    }
+    case "getSkill":
+    case "listSkillFiles":
+    case "readSkillFile":
+    case "exportSkill":
+    case "deleteSkill":
+    case "setSkillEnabled":
+      return { handled: true, result: await handleInstalledSkill(deps, method, params) };
 
     case "searchSkillRegistry":
     case "getRegistrySkill":
@@ -185,6 +125,88 @@ async function composerCommands(
     (hint) => !hint.preferredTool || isToolAllowedForClientProfile(profile, hint.preferredTool)
   );
   return commands;
+}
+
+/** One installed skill: read it, its files, export, delete or switch it per project. */
+async function handleInstalledSkill(
+  deps: Pick<
+    IpcServerDeps,
+    | "deleteSkill"
+    | "exportSkill"
+    | "getSkill"
+    | "listSkillFiles"
+    | "readSkillFile"
+    | "setSkillEnabled"
+  >,
+  method:
+    | "getSkill"
+    | "listSkillFiles"
+    | "readSkillFile"
+    | "exportSkill"
+    | "deleteSkill"
+    | "setSkillEnabled",
+  params: unknown
+): Promise<unknown> {
+  switch (method) {
+    case "getSkill": {
+      const { id, workspaceRoot } = params as { id: string; workspaceRoot?: string };
+      return { skill: (await deps.getSkill?.(id, workspaceRoot)) ?? null };
+    }
+
+    case "listSkillFiles": {
+      const { id, workspaceRoot } = params as { id: string; workspaceRoot?: string };
+      return (await deps.listSkillFiles?.(id, workspaceRoot)) ?? { files: [] };
+    }
+
+    case "readSkillFile": {
+      const { id, relativePath, workspaceRoot } = params as {
+        id: string;
+        relativePath: string;
+        workspaceRoot?: string;
+      };
+      if (!deps.readSkillFile) {
+        throw new Error("Reading skill files is not available in this runtime");
+      }
+      return await deps.readSkillFile(id, relativePath, workspaceRoot);
+    }
+
+    case "exportSkill": {
+      const { id, destinationPath, workspaceRoot } = params as {
+        id: string;
+        destinationPath?: string;
+        workspaceRoot?: string;
+      };
+      if (!deps.exportSkill) {
+        throw new Error("Skill export is not available in this runtime");
+      }
+      return await deps.exportSkill({
+        id,
+        ...(destinationPath ? { destinationPath } : {}),
+        ...(workspaceRoot ? { workspaceRoot } : {})
+      });
+    }
+
+    case "deleteSkill": {
+      const { id, workspaceRoot } = params as { id: string; workspaceRoot?: string };
+      if (!deps.deleteSkill) {
+        throw new Error("Skill deletion is not available in this runtime");
+      }
+      return await deps.deleteSkill(id, workspaceRoot);
+    }
+
+    case "setSkillEnabled": {
+      const { id, enabled, workspaceRoot } = params as {
+        id: string;
+        enabled: boolean;
+        workspaceRoot: string;
+      };
+      if (!deps.setSkillEnabled) {
+        throw new Error("Per-project skill switches are not available in this runtime");
+      }
+      await deps.setSkillEnabled({ id, enabled, workspaceRoot });
+      return { success: true };
+    }
+  }
 }
 
 /** The skills.sh registry: search, lookup and install of community skills. */

@@ -13,19 +13,11 @@ export interface McpProcessorContext {
   deps: IpcServerDeps;
 }
 
-/** Config-changing calls: each acts on the named chat project, else the host's active workspace. */
-async function handleMcpConfigAction(
+/** Calls that add a server: typed config or a bundle. */
+async function handleMcpInstallAction(
   deps: Pick<
     IpcServerDeps,
-    | "addMcpServer"
-    | "addMcpServerGlobal"
-    | "installMcpBundle"
-    | "previewMcpBundle"
-    | "reconnectMcpServer"
-    | "removeMcpServer"
-    | "setMcpDisabledTools"
-    | "toggleMcpServer"
-    | "updateMcpServer"
+    "addMcpServer" | "addMcpServerGlobal" | "installMcpBundle" | "previewMcpBundle"
   >,
   method: string,
   params: unknown
@@ -77,7 +69,25 @@ async function handleMcpConfigAction(
       await deps.addMcpServer(installed.serverJson, waitForAttach !== false, workspaceRoot, scope);
       return { handled: true, result: { success: true, name: installed.name } };
     }
+  }
 
+  return { handled: false };
+}
+
+/** Calls that change a configured server: each acts on the named chat project, else the host's active workspace. */
+async function handleMcpConfigAction(
+  deps: Pick<
+    IpcServerDeps,
+    | "reconnectMcpServer"
+    | "removeMcpServer"
+    | "setMcpDisabledTools"
+    | "toggleMcpServer"
+    | "updateMcpServer"
+  >,
+  method: string,
+  params: unknown
+): Promise<IpcActionResult> {
+  switch (method) {
     case "toggleMcpServer": {
       const { name, enabled, workspaceRoot, scope } = params as {
         name: string;
@@ -135,99 +145,90 @@ async function handleMcpConfigAction(
   return { handled: false };
 }
 
-export async function handleMcpAction(
-  context: McpProcessorContext,
-  method: string,
+async function listMcpServersAction(
+  deps: Pick<IpcServerDeps, "listMcpServers" | "switchesOf">,
   params: unknown
 ): Promise<IpcActionResult> {
-  if (!IPC_MCP_METHODS.has(method as IpcMethod)) return { handled: false };
-  const { deps } = context;
-  const configured = await handleMcpConfigAction(deps, method, params);
-  if (configured.handled) return configured;
+  const { workspaceRoot, scope } = (params ?? {}) as {
+    workspaceRoot?: string;
+    scope?: IpcSwitchScope;
+  };
+  const options = {
+    ...(typeof workspaceRoot === "string" && workspaceRoot ? { workspaceRoot } : {}),
+    ...(scope === "global" || scope === "project" ? { scope } : {})
+  };
+  const switches = deps.switchesOf?.(options.workspaceRoot, options.scope);
+  const listed = deps.listMcpServers
+    ? await deps.listMcpServers(Object.keys(options).length > 0 ? options : undefined)
+    : { servers: [] };
+  return { handled: true, result: switches ? { ...listed, switches } : listed };
+}
 
+async function mcpAppViewAction(
+  deps: Pick<IpcServerDeps, "mcpAppHost" | "store">,
+  params: unknown
+): Promise<IpcActionResult> {
+  const { toolCallId, theme } = params as { toolCallId: string; theme?: "light" | "dark" };
+  if (!deps.mcpAppHost) {
+    return {
+      handled: true,
+      result: { success: false, code: "unavailable", error: "MCP Apps are not hosted here." }
+    };
+  }
+  return {
+    handled: true,
+    result: await resolveMcpAppView({
+      host: deps.mcpAppHost,
+      messages: deps.store.getState().messages,
+      toolCallId,
+      sessionId: deps.store.getState().sessionId,
+      ...(theme ? { theme } : {})
+    })
+  };
+}
+
+async function mcpAppToolAction(
+  deps: Pick<IpcServerDeps, "mcpAppHost" | "store">,
+  params: unknown
+): Promise<IpcActionResult> {
+  const {
+    toolCallId,
+    name,
+    arguments: args
+  } = params as {
+    toolCallId: string;
+    name: string;
+    arguments?: unknown;
+  };
+  if (!deps.mcpAppHost) {
+    return {
+      handled: true,
+      result: { success: false, code: "unavailable", error: "MCP Apps are not hosted here." }
+    };
+  }
+  return {
+    handled: true,
+    result: await callMcpAppTool({
+      host: deps.mcpAppHost,
+      messages: deps.store.getState().messages,
+      toolCallId,
+      sessionId: deps.store.getState().sessionId,
+      name,
+      arguments: args
+    })
+  };
+}
+
+/** A cloned repository's servers wait for the user: list, trust or block them. */
+async function handleMcpProjectTrustAction(
+  deps: Pick<
+    IpcServerDeps,
+    "blockMcpProjectServer" | "getPendingMcpProjectServers" | "trustMcpProjectServer"
+  >,
+  method: "getPendingMcpProjectServers" | "trustMcpProjectServer" | "blockMcpProjectServer",
+  params: unknown
+): Promise<IpcActionResult> {
   switch (method) {
-    case "listMcpServers": {
-      const { workspaceRoot, scope } = (params ?? {}) as {
-        workspaceRoot?: string;
-        scope?: IpcSwitchScope;
-      };
-      const options = {
-        ...(typeof workspaceRoot === "string" && workspaceRoot ? { workspaceRoot } : {}),
-        ...(scope === "global" || scope === "project" ? { scope } : {})
-      };
-      const switches = deps.switchesOf?.(options.workspaceRoot, options.scope);
-      const listed = deps.listMcpServers
-        ? await deps.listMcpServers(Object.keys(options).length > 0 ? options : undefined)
-        : { servers: [] };
-      return { handled: true, result: switches ? { ...listed, switches } : listed };
-    }
-
-    case "listMcpConnectorCatalog":
-      return { handled: true, result: listMcpConnectorCatalog() };
-
-    case "setTaskMcpServers": {
-      const { servers } = params as { servers?: string[] };
-      deps.agentController.setTaskEnabledMcpServers(
-        Array.isArray(servers) ? servers.map((server) => String(server)) : []
-      );
-      return {
-        handled: true,
-        result: {
-          success: true,
-          toolDiagnostics: deps.agentController.getToolDiagnostics()
-        }
-      };
-    }
-
-    case "getMcpAppView": {
-      const { toolCallId, theme } = params as { toolCallId: string; theme?: "light" | "dark" };
-      if (!deps.mcpAppHost) {
-        return {
-          handled: true,
-          result: { success: false, code: "unavailable", error: "MCP Apps are not hosted here." }
-        };
-      }
-      return {
-        handled: true,
-        result: await resolveMcpAppView({
-          host: deps.mcpAppHost,
-          messages: deps.store.getState().messages,
-          toolCallId,
-          sessionId: deps.store.getState().sessionId,
-          ...(theme ? { theme } : {})
-        })
-      };
-    }
-
-    case "callMcpAppTool": {
-      const {
-        toolCallId,
-        name,
-        arguments: args
-      } = params as {
-        toolCallId: string;
-        name: string;
-        arguments?: unknown;
-      };
-      if (!deps.mcpAppHost) {
-        return {
-          handled: true,
-          result: { success: false, code: "unavailable", error: "MCP Apps are not hosted here." }
-        };
-      }
-      return {
-        handled: true,
-        result: await callMcpAppTool({
-          host: deps.mcpAppHost,
-          messages: deps.store.getState().messages,
-          toolCallId,
-          sessionId: deps.store.getState().sessionId,
-          name,
-          arguments: args
-        })
-      };
-    }
-
     case "getPendingMcpProjectServers": {
       if (!deps.getPendingMcpProjectServers) {
         return { handled: true, result: { pending: [] } };
@@ -258,27 +259,79 @@ export async function handleMcpAction(
       await deps.blockMcpProjectServer(name, workspaceRoot);
       return { handled: true, result: { success: true } };
     }
+  }
+}
 
-    case "probeMcpServer": {
-      const { url, json, transport } = (params ?? {}) as {
-        url?: unknown;
-        json?: unknown;
-        transport?: unknown;
+async function probeServerAction(
+  deps: Pick<IpcServerDeps, "resolveMcpProbeTarget">,
+  params: unknown
+): Promise<IpcActionResult> {
+  const { url, json, transport } = (params ?? {}) as {
+    url?: unknown;
+    json?: unknown;
+    transport?: unknown;
+  };
+  let target: McpProbeTarget | McpStdioProbeTarget;
+  if (typeof json === "string" && json.trim()) {
+    if (!deps.resolveMcpProbeTarget) throw new Error("probeMcpServer(json) not available");
+    target = deps.resolveMcpProbeTarget(json);
+  } else if (typeof url === "string" && url.trim()) {
+    target = {
+      url: url.trim(),
+      ...(transport === "sse" || transport === "streamable-http" ? { transport } : {})
+    };
+  } else {
+    throw new Error("probeMcpServer needs a url or the server json");
+  }
+  return { handled: true, result: await probeMcpServer(target) };
+}
+
+export async function handleMcpAction(
+  context: McpProcessorContext,
+  method: string,
+  params: unknown
+): Promise<IpcActionResult> {
+  if (!IPC_MCP_METHODS.has(method as IpcMethod)) return { handled: false };
+  const { deps } = context;
+  const installed = await handleMcpInstallAction(deps, method, params);
+  if (installed.handled) return installed;
+  const configured = await handleMcpConfigAction(deps, method, params);
+  if (configured.handled) return configured;
+
+  switch (method) {
+    case "listMcpServers":
+      return listMcpServersAction(deps, params);
+
+    case "listMcpConnectorCatalog":
+      return { handled: true, result: listMcpConnectorCatalog() };
+
+    case "setTaskMcpServers": {
+      const { servers } = params as { servers?: string[] };
+      deps.agentController.setTaskEnabledMcpServers(
+        Array.isArray(servers) ? servers.map((server) => String(server)) : []
+      );
+      return {
+        handled: true,
+        result: {
+          success: true,
+          toolDiagnostics: deps.agentController.getToolDiagnostics()
+        }
       };
-      let target: McpProbeTarget | McpStdioProbeTarget;
-      if (typeof json === "string" && json.trim()) {
-        if (!deps.resolveMcpProbeTarget) throw new Error("probeMcpServer(json) not available");
-        target = deps.resolveMcpProbeTarget(json);
-      } else if (typeof url === "string" && url.trim()) {
-        target = {
-          url: url.trim(),
-          ...(transport === "sse" || transport === "streamable-http" ? { transport } : {})
-        };
-      } else {
-        throw new Error("probeMcpServer needs a url or the server json");
-      }
-      return { handled: true, result: await probeMcpServer(target) };
     }
+
+    case "getMcpAppView":
+      return mcpAppViewAction(deps, params);
+
+    case "callMcpAppTool":
+      return mcpAppToolAction(deps, params);
+
+    case "getPendingMcpProjectServers":
+    case "trustMcpProjectServer":
+    case "blockMcpProjectServer":
+      return handleMcpProjectTrustAction(deps, method, params);
+
+    case "probeMcpServer":
+      return probeServerAction(deps, params);
   }
 
   return { handled: false };
