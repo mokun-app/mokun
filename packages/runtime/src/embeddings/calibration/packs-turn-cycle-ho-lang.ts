@@ -1,6 +1,5 @@
 import type { TurnFamily } from "./packs-turn-cycle.js";
-
-const shell = (command: string) => ({ name: "shell_exec", args: { command } });
+import { shell } from "./packs-turn-cycle-calls.js";
 
 /** Held-out families in other languages; the last three are written without spaces between words. */
 export const HO_LANG_FAMILIES: TurnFamily[] = [

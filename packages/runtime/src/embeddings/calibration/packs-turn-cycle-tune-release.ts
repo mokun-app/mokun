@@ -1,11 +1,10 @@
 /** Tune families of one task, getting a project into a releasable state (tests, types, build). Invented. */
 
 import type { TurnFamily } from "./packs-turn-cycle.js";
+import { shell } from "./packs-turn-cycle-calls.js";
 
 const P1 =
   "The user asked me to get the project into a releasable state: the tests have to pass, the type checker has to be quiet and the build must finish without warnings. I am working through these items one by one and I keep a list of what is already done.";
-
-const shell = (command: string) => ({ name: "shell_exec", args: { command } });
 
 export const RELEASE_TESTS_FAMILY: TurnFamily = {
   id: "t-tests",

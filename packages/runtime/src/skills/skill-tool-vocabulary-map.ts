@@ -4,13 +4,11 @@
  */
 
 import { BUILTIN_TOOLS } from "../tools/agent-tools.js";
-import {
-  EXTERNAL_READ_ARGUMENTS,
-  PATH_NAMED_NON_PATH_ARGUMENTS,
-  permissionPathArgumentKeys,
-  READ_TARGET_ARGUMENTS,
-  TOOL_PERMISSION_PATH_ARGUMENTS
-} from "../tools/tool-effects-read-only.js";
+import { TOOL_PERMISSION_PATH_ARGUMENTS } from "../tools/tool-effects-path-arguments.js";
+import { READ_TARGET_ARGUMENTS } from "../tools/tool-effects-read-targets.js";
+import { permissionPathArgumentKeys } from "../tools/tool-effects-path-arguments.js";
+import { PATH_NAMED_NON_PATH_ARGUMENTS } from "../tools/tool-effects-path-arguments.js";
+import { EXTERNAL_READ_ARGUMENTS } from "../tools/tool-effects-path-arguments.js";
 import { TOOL_URL_ARGUMENTS } from "../tools/tool-arg-targets.js";
 import { FILE_WRITE_TOOLS } from "../tools/tool-effects.js";
 import type { SkillSurfaceMode } from "./skill-surface.js";

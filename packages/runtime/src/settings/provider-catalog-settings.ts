@@ -20,8 +20,7 @@ import {
 
 function normalizeSlot(raw: CustomProviderSlot): CustomProviderSlot | undefined {
   const id = String(raw.id ?? "").trim() || LEGACY_CUSTOM_SLOT_ID;
-  const name =
-    String(raw.name ?? "").trim() || (id === LEGACY_CUSTOM_SLOT_ID ? "Custom" : "Custom");
+  const name = String(raw.name ?? "").trim() || "Custom";
   const baseUrl = String(raw.baseUrl ?? "").trim();
   const apiKey = String(raw.apiKey ?? "").trim();
   return {

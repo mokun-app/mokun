@@ -4,7 +4,7 @@
  */
 
 import { resolveEffectiveArtifactToolName } from "../tools/artifact/artifact-actions.js";
-import { parseMcpServerId } from "../tools/mcp-tool-policy.js";
+import { parseMcpServerId } from "../tools/mcp-tool-names.js";
 import { DECLARED_TOOL_CAPABILITY, toolCallHasCapability } from "./skill-tool-capabilities.js";
 import { isPlaywrightMcpToolName, rewriteForeignMcpToolNames } from "./skill-tool-vocabulary.js";
 import { CLAUDE_TOOL_VOCABULARY, codeFrontdoorForLegacyTool } from "./skill-tool-vocabulary-map.js";

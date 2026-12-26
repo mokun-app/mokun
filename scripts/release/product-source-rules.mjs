@@ -391,6 +391,7 @@ export function isHumanTextLayer(file) {
     ) ||
     file === "packages/runtime/src/provider/provider-errors.ts" ||
     file === "packages/runtime/src/settings/app-settings.ts" ||
+    file === "packages/runtime/src/settings/caveman-prompt.ts" ||
     file === "packages/runtime/src/utils/chat-language-quality.ts" ||
     file === "packages/runtime/src/utils/display-locale.ts"
   );

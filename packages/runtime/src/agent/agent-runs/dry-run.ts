@@ -24,7 +24,8 @@ import {
   type PermissionCallFacts
 } from "../../permissions/permission-rules.js";
 import { exactShellRule, parsePermissionRule } from "../../permissions/permission-rule-parse.js";
-import { claudeToolFamily, DELETE_TOOLS } from "../../skills/skill-tool-vocabulary.js";
+import { DELETE_TOOLS } from "../../skills/skill-tool-vocabulary-map.js";
+import { claudeToolFamily } from "../../skills/skill-tool-vocabulary-map.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
 import { resolveEffectiveShellToolName } from "../../tools/shell/shell-task-actions.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";

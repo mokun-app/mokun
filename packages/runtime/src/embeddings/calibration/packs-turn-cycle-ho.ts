@@ -1,13 +1,12 @@
 import type { TurnFamily } from "./packs-turn-cycle.js";
 import { HO_LANG_FAMILIES } from "./packs-turn-cycle-ho-lang.js";
+import { shell } from "./packs-turn-cycle-calls.js";
 
 const P4 =
   "This task is about cleaning up the service before the audit: the database has to be migrated, the lint rules have to pass and the configuration must not contain secrets. I handle one part per turn and keep the others in mind.";
 
 const P5 =
   "The client library needs to support the new API version. I read the reference page by page and note which parameters changed, because the old wrapper hides several details.";
-
-const shell = (command: string) => ({ name: "shell_exec", args: { command } });
 
 /** Held-out families: other tools, other topics and other sentence frames than the tune set. */
 export const HO_FAMILIES: TurnFamily[] = [

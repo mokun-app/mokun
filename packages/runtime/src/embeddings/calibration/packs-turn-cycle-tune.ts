@@ -4,14 +4,13 @@ import {
   RELEASE_TESTS_FAMILY,
   RELEASE_TYPES_FAMILY
 } from "./packs-turn-cycle-tune-release.js";
+import { shell } from "./packs-turn-cycle-calls.js";
 
 const P2 =
   "The goal is to rename the account loader across the whole code base without breaking any caller. Before I touch a file I want a complete picture of where the old name is used, and I do not want to rely on memory for that.";
 
 const P3 =
   "I am in the middle of upgrading the framework to the next major version. The upgrade has several parts: the dependency bump, the code changes for the removed APIs and a final check of the test suite.";
-
-const shell = (command: string) => ({ name: "shell_exec", args: { command } });
 
 /**
  * Tune families: one turn template, four fills in which a model makes progress

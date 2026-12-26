@@ -6,7 +6,7 @@ import type { ShownGenerationPhase } from "../contracts/generation-phase.js";
 import type { SubmitTopic } from "../agent/presentation/submit-topic.js";
 import type { TalkState } from "../speech/talk/talk-types.js";
 import type { DesignSystemImportProgress } from "../design/design-system-import-progress.js";
-import type { FolderIndexProgress } from "../project-knowledge/project-knowledge-progress.js";
+import type { FolderIndexProgress } from "../project-knowledge/project-knowledge-progress-types.js";
 import type { AgentController } from "../agent/controller/agent-controller.js";
 import type { resolveChatThinkingCapabilities } from "../models/chat-thinking-capabilities.js";
 import type { CatalogSnapshotFields } from "./catalog-snapshot-fields.js";

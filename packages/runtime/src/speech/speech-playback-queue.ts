@@ -70,7 +70,9 @@ function announceChunk(options: PlaybackQueueOptions, chunk: PlaybackChunk): voi
 async function synthesizeChunk(
   options: PlaybackQueueOptions,
   chunk: PlaybackChunk,
-  signal: AbortSignal
+  signal: AbortSignal,
+  /** Called once the chunk's audio is complete, before its closing frame is sent. */
+  noteSpoken: () => void
 ): Promise<"spoken" | "nothing" | Exclude<PlaybackEnd, "done">> {
   const { stream, synthesizer } = options;
   if (signal.aborted || stream.isClosed) return "nothing";
@@ -114,6 +116,7 @@ async function synthesizeChunk(
   if (sampleRate === 0) return "failed";
   const tail = trimmer?.finish(endsSentence(chunk.text));
   if (tail) send(tail);
+  noteSpoken();
   stream.push({ kind: "audio", sampleRate, endOfChunk: true, ...head });
   return "spoken";
 }
@@ -131,9 +134,8 @@ export function createSpeechPlaybackQueue(options: PlaybackQueueOptions): Speech
   }
 
   async function synthesize(chunk: PlaybackChunk, signal: AbortSignal): Promise<void> {
-    const result = await synthesizeChunk(options, chunk, signal);
-    if (result === "spoken") spoken++;
-    else if (result !== "nothing") skip(chunk, result);
+    const result = await synthesizeChunk(options, chunk, signal, () => spoken++);
+    if (result !== "spoken" && result !== "nothing") skip(chunk, result);
   }
 
   return {

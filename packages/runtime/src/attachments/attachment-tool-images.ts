@@ -13,7 +13,8 @@ export async function retainToolImageCopy(
   sessionId: string,
   sourcePath: string,
   layout: Parameters<typeof storeDurableCopy>[0]["layout"],
-  hashIndex: Map<string, string>
+  /** Read only once the source is known to be an image, so other files leave no session entry. */
+  hashIndex: () => Map<string, string>
 ): Promise<string> {
   try {
     await assertAdmissibleSource(sourcePath);
@@ -26,7 +27,7 @@ export async function retainToolImageCopy(
       label,
       classification,
       layout,
-      hashIndex,
+      hashIndex: hashIndex(),
       subdirectory: TOOL_IMAGE_SUBDIRECTORY,
       copyManaged: true
     });

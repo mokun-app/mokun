@@ -9,7 +9,8 @@ import {
   shellSegmentMatchesAllowRule
 } from "./shell-rule-match.js";
 import { parseMcpRule, resolveRuleName, ruleTools } from "./permission-rule-names.js";
-import { EDIT_FAMILY_NAMES, claudeToolFamily } from "../skills/skill-tool-vocabulary.js";
+import { claudeToolFamily } from "../skills/skill-tool-vocabulary-map.js";
+import { EDIT_FAMILY_NAMES } from "../skills/skill-tool-vocabulary-map.js";
 import { isUnresolvableHomeForm } from "../tools/approval/permission-path-match.js";
 import { canonicalHost, isLoopbackHost } from "./browser-rule-match.js";
 import { isPublicSuffix, isLocalNetworkHost } from "../utils/public-suffix.js";

@@ -227,10 +227,7 @@ export class AttachmentRegistry implements AttachmentPort {
    * Any failure keeps the original path.
    */
   async retainToolImage(sessionId: string, sourcePath: string): Promise<string> {
-    return retainToolImageCopy(
-      sessionId,
-      sourcePath,
-      this.deps.layout,
+    return retainToolImageCopy(sessionId, sourcePath, this.deps.layout, () =>
       this.sessionMap(this.hashIndexBySession, sessionId)
     );
   }

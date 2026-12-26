@@ -9,11 +9,9 @@
  * rule that matches the call.
  */
 
-import {
-  claudeRestrictionFamily,
-  claudeToolFamily,
-  DELETE_TOOLS
-} from "../skills/skill-tool-vocabulary.js";
+import { DELETE_TOOLS } from "../skills/skill-tool-vocabulary-map.js";
+import { claudeToolFamily } from "../skills/skill-tool-vocabulary-map.js";
+import { claudeRestrictionFamily } from "../skills/skill-tool-vocabulary-map.js";
 import { mcpNameSegment } from "../tools/mcp-tool-names.js";
 import { browserEngineMismatch, domainRuleMatches, fileRuleMatches } from "./browser-rule-match.js";
 import {
