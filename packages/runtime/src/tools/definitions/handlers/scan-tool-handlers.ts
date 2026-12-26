@@ -4,9 +4,9 @@ import {
 } from "../../workspace/workspace-perf-scan.js";
 import {
   workspaceQualityScan,
-  type QualitySessionDelta,
   type WorkspaceQualityScanOptions
 } from "../../workspace/workspace-quality-scan.js";
+import { type QualitySessionDelta } from "../../workspace/workspace-quality-god-file.js";
 import { workspaceProjectVerify } from "../../project-verifier.js";
 import type { VerifyBaselineRunner } from "../../project-verify-baseline.js";
 import {

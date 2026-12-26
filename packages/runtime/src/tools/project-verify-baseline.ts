@@ -3,7 +3,7 @@ import { sameFailureAsBaseline } from "./failure-lines.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import type { ProjectVerifyOptions } from "./project-verifier.js";
 import type { ProjectVerifyCheck } from "./project-verify-static-checks.js";
-import type { QualitySessionDelta } from "./workspace/workspace-quality-scan.js";
+import type { QualitySessionDelta } from "./workspace/workspace-quality-god-file.js";
 
 /**
  * Runs `rerun` (this same verification, in another root) on the pre-change tree.

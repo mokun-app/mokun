@@ -37,10 +37,8 @@ import {
 } from "./project-verify-static-checks.js";
 import { runStackRunnableChecks } from "./runnable-gate.js";
 import { reportToolProgress } from "../display-catalog/tool-progress.js";
-import {
-  workspaceQualityScan,
-  type QualitySessionDelta
-} from "./workspace/workspace-quality-scan.js";
+import { workspaceQualityScan } from "./workspace/workspace-quality-scan.js";
+import { type QualitySessionDelta } from "./workspace/workspace-quality-god-file.js";
 import {
   isVanillaStaticWebWorkspace,
   listHtmlLinkedScripts,

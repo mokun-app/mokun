@@ -2,13 +2,13 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeTempDir } from "@mokun/core/test-support";
+import { workspaceQualityScan } from "./workspace-quality-scan.js";
 import {
   countLines,
   GOD_FILE_ERROR_LINES,
   GOD_FILE_SMELL_LINES,
-  godFileErrorArmed,
-  workspaceQualityScan
-} from "./workspace-quality-scan.js";
+  godFileErrorArmed
+} from "./workspace-quality-god-file.js";
 
 describe("quality size semantics", () => {
   it("pins the canonical thresholds and trailing-newline line count", () => {

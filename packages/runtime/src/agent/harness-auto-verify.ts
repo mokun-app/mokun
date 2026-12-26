@@ -11,10 +11,8 @@ import { workspaceContractCheck } from "./contracts/index.js";
 import { workspaceIntegrationCheck } from "../tools/workspace/workspace-integration-check.js";
 import { workspaceWebSmoke } from "../tools/workspace/workspace-web-smoke.js";
 import { workspaceProjectVerify } from "../tools/project-verifier.js";
-import {
-  workspaceQualityScan,
-  type QualitySessionDelta
-} from "../tools/workspace/workspace-quality-scan.js";
+import { workspaceQualityScan } from "../tools/workspace/workspace-quality-scan.js";
+import { type QualitySessionDelta } from "../tools/workspace/workspace-quality-god-file.js";
 import { workspacePerfScan } from "../tools/workspace/workspace-perf-scan.js";
 import { workspaceRunnablePreflight } from "../tools/runnable-preflight.js";
 import { hasPackageManifestChanges, latestEvidenceOutcome, type QaGateState } from "./qa-gate.js";

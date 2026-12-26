@@ -11,10 +11,8 @@ import { workspaceEnvironmentCheck } from "./workspace/workspace-environment-che
 import { workspaceIntegrationCheck } from "./workspace/workspace-integration-check.js";
 import { workspacePackageSecurityCheck } from "./workspace/workspace-package-security-check.js";
 import { workspacePerfScan } from "./workspace/workspace-perf-scan.js";
-import {
-  workspaceQualityScan,
-  type QualitySessionDelta
-} from "./workspace/workspace-quality-scan.js";
+import { workspaceQualityScan } from "./workspace/workspace-quality-scan.js";
+import { type QualitySessionDelta } from "./workspace/workspace-quality-god-file.js";
 import { workspaceWebSmoke } from "./workspace/workspace-web-smoke.js";
 import { detectHtmlEntry } from "./workspace/workspace-static-serve.js";
 import { reportToolProgress } from "../display-catalog/tool-progress.js";
