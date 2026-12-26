@@ -134,6 +134,68 @@ function visionIndexes(request: DocumentReadRequest, artifact: DocumentArtifact)
   return request.unitIndexes ?? [];
 }
 
+/** The window of the artifact the request names, with what limited the extraction. */
+function documentWindowText(
+  artifact: DocumentArtifact,
+  logicalPath: string,
+  request: DocumentReadRequest
+): string {
+  let text = readDocumentWindow(artifact, {
+    file: logicalPath,
+    ...(request.anchor ? { anchor: request.anchor } : {}),
+    ...(request.unitIndexes ? { unitIndexes: request.unitIndexes } : {}),
+    ...(request.offset !== undefined ? { offset: request.offset } : {}),
+    ...(request.limit !== undefined ? { limit: request.limit } : {})
+  });
+  if (artifact.limitation) text += `\n\n[note: ${artifact.limitation.message}]`;
+  return text;
+}
+
+/** Rasterize the wanted pages/slides and attach them; `notes` carries the renderer's warnings. */
+async function renderForVision(
+  absolutePath: string,
+  artifact: DocumentArtifact,
+  ctx: DocumentReadContext,
+  request: DocumentReadRequest
+): Promise<{ notes: string; attachments: ImageAttachment[] }> {
+  const wanted = visionIndexes(request, artifact);
+  const indexes = (wanted.length ? wanted : artifact.units.map((u) => u.index)).slice(
+    0,
+    DOCUMENT_VISION_MAX_IMAGES
+  );
+  const rendered = await renderDocumentVisionPages({
+    filePath: absolutePath,
+    indexes,
+    cacheDir: path.join(ctx.workspaceRoot, ".mokun", "doc-vision"),
+    ...(artifact.source.sourceHash ? { sourceHash: artifact.source.sourceHash } : {}),
+    unitTitles: Object.fromEntries(
+      artifact.units.filter((unit) => unit.title).map((unit) => [unit.index, unit.title!])
+    ),
+    ...(/\.docx$/i.test(absolutePath)
+      ? {
+          twin: async () =>
+            (await import("../../document-writer-html.js")).docxTwinPdf(absolutePath, {
+              workspaceRoot: ctx.workspaceRoot,
+              grants: []
+            })
+        }
+      : {})
+  });
+  const notes = rendered.warnings.length ? `\n\n[${rendered.warnings.join(" ")}]` : "";
+  const sessionId = ctx.sessionId?.trim();
+  const attachments: ImageAttachment[] = [];
+  if (sessionId && ctx.attachImageFromPath) {
+    for (const png of rendered.paths) {
+      try {
+        attachments.push(await ctx.attachImageFromPath(sessionId, png));
+      } catch (error) {
+        console.warn(`[workspace_read] vision attach skipped: ${unknownErrorMessage(error)}`);
+      }
+    }
+  }
+  return { notes, attachments };
+}
+
 /** Read a document window; null when the path is not a document. */
 export async function readWorkspaceDocument(
   filePath: string,
@@ -164,14 +226,7 @@ export async function readWorkspaceDocument(
         : "";
       return `Error: document extraction failed for ${logicalPath}: ${artifact.error ?? "unreadable"}.${hint}`;
     }
-    let text = readDocumentWindow(artifact, {
-      file: logicalPath,
-      ...(request.anchor ? { anchor: request.anchor } : {}),
-      ...(request.unitIndexes ? { unitIndexes: request.unitIndexes } : {}),
-      ...(request.offset !== undefined ? { offset: request.offset } : {}),
-      ...(request.limit !== undefined ? { limit: request.limit } : {})
-    });
-    if (artifact.limitation) text += `\n\n[note: ${artifact.limitation.message}]`;
+    let text = documentWindowText(artifact, logicalPath, request);
     // GUI source chip for the unit read (never model history).
     const firstUnit = request.anchor
       ? null
@@ -190,44 +245,11 @@ export async function readWorkspaceDocument(
     }
 
     if (request.includeVision && artifact.visionCapable) {
-      const wanted = visionIndexes(request, artifact);
-      const indexes = (wanted.length ? wanted : artifact.units.map((u) => u.index)).slice(
-        0,
-        DOCUMENT_VISION_MAX_IMAGES
-      );
-      const rendered = await renderDocumentVisionPages({
-        filePath: absolutePath,
-        indexes,
-        cacheDir: path.join(ctx.workspaceRoot, ".mokun", "doc-vision"),
-        ...(artifact.source.sourceHash ? { sourceHash: artifact.source.sourceHash } : {}),
-        unitTitles: Object.fromEntries(
-          artifact.units.filter((unit) => unit.title).map((unit) => [unit.index, unit.title!])
-        ),
-        ...(/\.docx$/i.test(absolutePath)
-          ? {
-              twin: async () =>
-                (await import("../../document-writer-html.js")).docxTwinPdf(absolutePath, {
-                  workspaceRoot: ctx.workspaceRoot,
-                  grants: []
-                })
-            }
-          : {})
-      });
-      if (rendered.warnings.length) text += `\n\n[${rendered.warnings.join(" ")}]`;
-      const sessionId = ctx.sessionId?.trim();
-      if (sessionId && ctx.attachImageFromPath && rendered.paths.length > 0) {
-        const attachments: ImageAttachment[] = [];
-        for (const png of rendered.paths) {
-          try {
-            attachments.push(await ctx.attachImageFromPath(sessionId, png));
-          } catch (error) {
-            console.warn(`[workspace_read] vision attach skipped: ${unknownErrorMessage(error)}`);
-          }
-        }
-        if (attachments.length > 0) {
-          text += `\n\n[Rendered ${attachments.length} page/slide image(s) at 1280px long edge for vision.]`;
-          return appendToolVisionMarker(text, attachments);
-        }
+      const vision = await renderForVision(absolutePath, artifact, ctx, request);
+      text += vision.notes;
+      if (vision.attachments.length > 0) {
+        text += `\n\n[Rendered ${vision.attachments.length} page/slide image(s) at 1280px long edge for vision.]`;
+        return appendToolVisionMarker(text, vision.attachments);
       }
     } else if (
       !request.anchor &&

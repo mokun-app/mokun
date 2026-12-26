@@ -130,6 +130,48 @@ async function readNotebookCells(
   }
 }
 
+/** What the document plane needs to read a path for its text. */
+function textReadContext(deps: WorkspaceReadToolDeps) {
+  return {
+    workspaceRoot: deps.workspaceRoot,
+    readRoots: extraReadRoots(deps),
+    ...(deps.noteDocumentsTouched ? { noteDocumentsTouched: deps.noteDocumentsTouched } : {}),
+    ...(deps.sessionId ? { sessionId: deps.sessionId } : {})
+  };
+}
+
+/**
+ * Binary documents and ref/unit/vision reads go to the document plane, with the
+ * caller's offset/limit applied to the document text.
+ */
+function windowedRequest(
+  documentRequest: DocumentReadRequest,
+  readOptions: Record<string, unknown>
+): DocumentReadRequest {
+  return {
+    ...documentRequest,
+    ...(typeof readOptions.offset === "number" && !documentRequest.anchor
+      ? { offset: readOptions.offset }
+      : {}),
+    ...(typeof readOptions.limit === "number" && !documentRequest.anchor
+      ? { limit: readOptions.limit }
+      : {})
+  };
+}
+
+/** A path neither reader could open: a skill file of that name, else the error with near matches. */
+function unreadPathResult(
+  logicalPath: string,
+  result: { error: string; suggestions?: Parameters<typeof didYouMeanHint>[0] },
+  deps: WorkspaceReadToolDeps
+): string {
+  const skillContent = tryReadActiveSkillFile(logicalPath, deps);
+  if (skillContent) return skillContent;
+  const hint = didYouMeanHint(result.suggestions);
+  const kind = /does not exist/i.test(result.error) ? "not_found" : "error";
+  return formatErrorEnvelope(kind, logicalPath, `${result.error}${hint}`);
+}
+
 export async function readWorkspacePathContent(
   logicalPath: string,
   physicalPath: string,
@@ -142,12 +184,7 @@ export async function readWorkspacePathContent(
     const notebookView = await readNotebookCells(logicalPath, physicalPath, deps);
     if (notebookView) return notebookView;
   }
-  const textContext = {
-    workspaceRoot: deps.workspaceRoot,
-    readRoots: extraReadRoots(deps),
-    ...(deps.noteDocumentsTouched ? { noteDocumentsTouched: deps.noteDocumentsTouched } : {}),
-    ...(deps.sessionId ? { sessionId: deps.sessionId } : {})
-  };
+  const textContext = textReadContext(deps);
   if (deps.visionAvailable === false && isWorkspaceVisionImagePath(logicalPath)) {
     return unseenImageRead(
       logicalPath,
@@ -161,17 +198,7 @@ export async function readWorkspacePathContent(
   const vision = await tryWorkspaceReadVisionResult(logicalPath, physicalPath, visionDeps(deps));
   if (vision && !vision.includes("vision attach failed")) return vision;
 
-  // Binary documents and ref/unit/vision reads go to the document plane, with
-  // the caller's offset/limit applied to the document text.
-  const withWindow: DocumentReadRequest = {
-    ...documentRequest,
-    ...(typeof readOptions.offset === "number" && !documentRequest.anchor
-      ? { offset: readOptions.offset }
-      : {}),
-    ...(typeof readOptions.limit === "number" && !documentRequest.anchor
-      ? { limit: readOptions.limit }
-      : {})
-  };
+  const withWindow = windowedRequest(documentRequest, readOptions);
   if (wantsDocumentPlane(physicalPath, withWindow)) {
     const documentText = await readWorkspaceDocument(
       physicalPath,
@@ -193,12 +220,7 @@ export async function readWorkspacePathContent(
       documentContext,
       documentRequest
     );
-    if (documentText) return documentText;
-    const skillContent = tryReadActiveSkillFile(logicalPath, deps);
-    if (skillContent) return skillContent;
-    const hint = didYouMeanHint(result.suggestions);
-    const kind = /does not exist/i.test(result.error) ? "not_found" : "error";
-    return formatErrorEnvelope(kind, logicalPath, `${result.error}${hint}`);
+    return documentText || unreadPathResult(logicalPath, result, deps);
   }
   if ("entries" in result) {
     return formatListingEnvelope(logicalPath, result.entries, {
