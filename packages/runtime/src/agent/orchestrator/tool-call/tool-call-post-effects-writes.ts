@@ -186,6 +186,44 @@ export function bookObservedToolWrites(ctx: PostEffectContext): void {
   }
 }
 
+/** A write that succeeded resolves the standing contract it was asked for. */
+function clearRecoveryByWrite(ctx: PostEffectContext, completedPaths: string[]): void {
+  if (
+    completedPaths.length > 0 &&
+    shouldClearRecoveryOnSuccessfulWrite(ctx.loopCtx.activeRecoveryMode, completedPaths)
+  ) {
+    ctx.loopCtx.clearRecoveryMode();
+  }
+}
+
+/** A write on the guarded path repairs a stale-write obligation. */
+function clearAnchorRecoveryByWrite(ctx: PostEffectContext, writtenPaths: string[]): void {
+  const { qaGateState } = ctx.loopCtx;
+  if (!qaGateState.anchorRecoveryRequired) return;
+  // The write tool re-checks freshness itself, so a write it accepted on the
+  // guarded path is the repair — no harness-side read bookkeeping required.
+  if (!writtenPaths.some((p) => isMatchingRecoveryPath(p, qaGateState.anchorRecoveryPath))) return;
+  qaGateState.anchorRecoveryRequired = false;
+  delete qaGateState.anchorRecoveryPath;
+  // Retire the dominant write-recovery control so verification_follow_ups
+  // can occupy the slot on subsequent turns.
+  ctx.sink.retireRunControl?.("write-recovery");
+}
+
+/**
+ * A previewed write resolves the model's repair state as a successful one does.
+ * Nothing landed, so it is not booked, verified or counted as a workspace change.
+ */
+export function settlePreviewedWrites(ctx: PostEffectContext): void {
+  const paths = ctx.regularCalls.flatMap((tc, index) => {
+    const res = ctx.results[index];
+    return res?.simulated ? (landedWritePaths(tc, res) ?? []) : [];
+  });
+  for (const p of paths) clearEditRecoveryForPath(ctx.loopCtx.editRecovery, p);
+  clearRecoveryByWrite(ctx, paths);
+  clearAnchorRecoveryByWrite(ctx, paths);
+}
+
 function collectSuccessfulWrites(ctx: PostEffectContext): SuccessfulWrite[] {
   const { regularCalls, results, loopCtx } = ctx;
   const successfulWrites: SuccessfulWrite[] = [];
@@ -279,30 +317,15 @@ export function collectAndAnnounceWrites(ctx: PostEffectContext): WriteBatchSumm
   ctx.loopGuard?.notchWorkspaceMutation();
   // A partial replace did not land in full: it satisfies nothing for its own path.
   const completedPaths = successfulWrites.filter((w) => !w.partial).map((w) => w.path);
-  if (
-    completedPaths.length > 0 &&
-    shouldClearRecoveryOnSuccessfulWrite(loopCtx.activeRecoveryMode, completedPaths)
-  ) {
-    loopCtx.clearRecoveryMode();
-  }
+  clearRecoveryByWrite(ctx, completedPaths);
   // After the generic clear, so a churn verdict from THIS batch survives it —
   // a write is exactly what a churning run keeps producing.
   armWriteChurnRecovery(ctx, churn);
 
-  if (loopCtx.qaGateState.anchorRecoveryRequired) {
-    // The write tool re-checks freshness itself, so a write it accepted on the
-    // guarded path is the repair — no harness-side read bookkeeping required.
-    const recoveryWrite = successfulWrites.find((entry) =>
-      isMatchingRecoveryPath(entry.path, loopCtx.qaGateState.anchorRecoveryPath)
-    );
-    if (recoveryWrite) {
-      loopCtx.qaGateState.anchorRecoveryRequired = false;
-      delete loopCtx.qaGateState.anchorRecoveryPath;
-      // Retire the dominant write-recovery control so verification_follow_ups
-      // can occupy the slot on subsequent turns.
-      sink.retireRunControl?.("write-recovery");
-    }
-  }
+  clearAnchorRecoveryByWrite(
+    ctx,
+    successfulWrites.map((w) => w.path)
+  );
   sink.addSystemMessage(
     buildWriteLedgerMessage({
       writes: successfulWrites,

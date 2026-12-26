@@ -21,6 +21,7 @@ import {
   type HandlerRefusalProbe
 } from "../../../utils/tool-call-context.js";
 import { unknownErrorMessage } from "../../../utils/unknown-error.js";
+import { classifyCallOutcome } from "./call-outcome.js";
 import {
   type ExecutedToolResult,
   type ToolExecutionHooks,
@@ -100,7 +101,8 @@ function reportToolOutput(
 ): ExecutedToolResult {
   const { output, prepared, finalizeOptions, hooks, handlerRan, probe, signal } = run;
   const { clean: outputClean, uiDiff } = extractUiDiff(output);
-  const harnessRefusal = !handlerRan || probe.refused;
+  const outcome = classifyCallOutcome(handlerRan, probe);
+  const harnessAuthored = outcome !== "ran";
   const presented = prepared
     ? presentThroughAirlock(
         prepared,
@@ -108,16 +110,17 @@ function reportToolOutput(
         outputClean,
         finalizeOptions,
         hooks,
-        harnessRefusal
+        harnessAuthored
       )
     : presentWithoutAirlock(executedToolCall, outputClean);
   return reportExecutedTool(toolCall, presented, uiDiff, hooks, {
-    harnessRefusal,
+    harnessRefusal: outcome === "refused",
+    simulated: outcome === "previewed",
     unrun: signal?.aborted && output === CANCELLED_TOOL_RESULT ? "cancelled" : undefined,
-    programResult: probe.programResult === true && !harnessRefusal,
-    programFailed: probe.programResult === true && probe.programFailed === true && !harnessRefusal,
-    collectTargets: harnessRefusal ? undefined : probe.collectTargets,
-    openedFiles: harnessRefusal ? undefined : probe.openedFiles
+    programResult: probe.programResult === true && !harnessAuthored,
+    programFailed: probe.programResult === true && probe.programFailed === true && !harnessAuthored,
+    collectTargets: harnessAuthored ? undefined : probe.collectTargets,
+    openedFiles: harnessAuthored ? undefined : probe.openedFiles
   });
 }
 
@@ -181,8 +184,8 @@ export async function executeToolWithMiddleware(
   }
   const executedToolCall = prepared?.toolCall ?? toolCall;
 
-  // A middleware that answers without reaching the handler (permission, policy)
-  // wrote the result itself; so did a handler that refused through `refuseAsHarness`.
+  // A middleware that answers without reaching the handler (permission, policy,
+  // preview) wrote the result itself; so did a handler that refused through `refuseAsHarness`.
   let handlerRan = false;
   const probe: HandlerRefusalProbe = { refused: false };
   const baseRunner = async (tc: ProviderToolCall): Promise<string> => {
@@ -191,13 +194,16 @@ export async function executeToolWithMiddleware(
     if (!t) {
       return `[tool ${tc.function.name} not found]`;
     }
-    return runWithHandlerRefusalProbe(probe, () => t.execute(tc.function.arguments));
+    return t.execute(tc.function.arguments);
   };
 
   const runner = composeMiddlewares(middlewares, baseRunner);
 
   try {
-    const output = await runAbortably(toolCall, () => runner(executedToolCall), hooks, signal);
+    // Around the whole chain: a middleware that answers in the tool's place says what kind of answer.
+    const output = await runWithHandlerRefusalProbe(probe, () =>
+      runAbortably(toolCall, () => runner(executedToolCall), hooks, signal)
+    );
     return reportToolOutput(toolCall, executedToolCall, {
       output,
       prepared,
@@ -313,6 +319,7 @@ export async function executeToolCalls(
     displayActions?: string[];
     structuredEvidence?: { failingTests?: string[] };
     harnessRefusal?: true;
+    simulated?: true;
     unrun?: UnrunReason;
     programResult?: true;
     programFailed?: true;
@@ -342,6 +349,7 @@ export async function executeToolCalls(
           ...(result.displayActions ? { displayActions: result.displayActions } : {}),
           ...(result.structuredEvidence ? { structuredEvidence: result.structuredEvidence } : {}),
           ...(result.harnessRefusal ? { harnessRefusal: true as const } : {}),
+          ...(result.simulated ? { simulated: true as const } : {}),
           ...(result.unrun ? { unrun: result.unrun } : {}),
           ...(result.programResult ? { programResult: true as const } : {}),
           ...(result.programFailed ? { programFailed: true as const } : {}),

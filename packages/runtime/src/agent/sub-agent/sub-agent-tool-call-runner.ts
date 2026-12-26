@@ -36,7 +36,8 @@ import {
   type HandlerRefusalProbe
 } from "../../utils/tool-call-context.js";
 import { exploreCallReadOnly } from "./tool-utils.js";
-import { markRanCall, markRefusedCall } from "./sub-agent-write-tracking.js";
+import { markPreviewedCall, markRanCall, markRefusedCall } from "./sub-agent-write-tracking.js";
+import { classifyCallOutcome } from "../turn/tool-call/call-outcome.js";
 import { isToolError } from "../turn/tool-call/tool-result-report.js";
 import { toolMessage } from "./sub-agent-executor-helpers.js";
 import { answerFromEmbeddedContext } from "./sub-agent-context-files.js";
@@ -355,10 +356,9 @@ async function runThroughAirlock(
     const output = extractUiDiff(answered).clean;
     const truncated = renderSubAgentResult(toolCall, output, prepared, finalizeOptions, config);
     const message = { role: "tool" as const, tool_call_id: toolCall.id, content: truncated };
-    // As in the main loop (`harnessRefusal`): a permission or hook middleware, or
-    // the handler, said no. A previewed call was not refused.
-    if (!handlerRan && probe.simulated) return markRanCall(message);
-    if (!handlerRan || probe.refused) return markRefusedCall(message);
+    const outcome = classifyCallOutcome(handlerRan, probe);
+    if (outcome === "previewed") return markPreviewedCall(message);
+    if (outcome === "refused") return markRefusedCall(message);
     return probe.programResult ? markRanCall(message) : message;
   } catch (error) {
     return {

@@ -34,6 +34,7 @@ export function collectSuccessfulWrites(
     const toolCall = toolCalls[i]!;
     const result = toolResults[i];
     if (!toolCallWritesFiles(toolCall.function.name, toolCall.function.arguments)) continue;
+    if (result && isPreviewedCall(result)) continue;
     const resultContent = messageContentText(result?.content);
     if (isToolError(resultContent) && !isPartialReplaceCommit(resultContent)) {
       continue;
@@ -72,11 +73,23 @@ const ranMessages = new WeakSet<ProviderMessage>();
 
 /**
  * States that the call counts as run whatever its text reads: a program's own
- * report (`reportProgramResult`) or a previewed call (`reportSimulatedResult`).
+ * report (`reportProgramResult`).
  */
 export function markRanCall(message: ProviderMessage): ProviderMessage {
   ranMessages.add(message);
   return message;
+}
+
+const previewedMessages = new WeakSet<ProviderMessage>();
+
+/** States that the call was previewed: it counts as run, and nothing happened on disk. */
+export function markPreviewedCall(message: ProviderMessage): ProviderMessage {
+  previewedMessages.add(message);
+  return markRanCall(message);
+}
+
+export function isPreviewedCall(result: ProviderMessage): boolean {
+  return previewedMessages.has(result);
 }
 
 /** Results of calls refused before they ran (see `markRefusedCall`); a fact beside the message, never on the wire. */

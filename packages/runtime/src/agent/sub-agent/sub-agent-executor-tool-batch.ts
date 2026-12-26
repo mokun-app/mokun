@@ -7,7 +7,11 @@ import {
   executeSubAgentToolCall,
   type SubAgentAirlockProfile
 } from "./sub-agent-tool-call-runner.js";
-import { buildWriteLedgerMessage, collectSuccessfulWrites } from "./sub-agent-write-tracking.js";
+import {
+  buildWriteLedgerMessage,
+  collectSuccessfulWrites,
+  isPreviewedCall
+} from "./sub-agent-write-tracking.js";
 import type { SubAgentEventHandler } from "./types.js";
 import type { SubAgentSession } from "./sub-agent-executor.js";
 
@@ -48,11 +52,14 @@ export function bookToolResults(
 ): void {
   const { config, state } = session;
   if (config.onToolResults) {
+    // A previewed check ran nothing: it is no evidence.
     config.onToolResults(
-      toolCalls.map((tc, index) => ({
-        name: tc.function.name,
-        content: typeof toolResults[index]?.content === "string" ? toolResults[index].content : ""
-      })),
+      toolCalls.flatMap((tc, index) => {
+        const result = toolResults[index];
+        if (result && isPreviewedCall(result)) return [];
+        const content = typeof result?.content === "string" ? result.content : "";
+        return [{ name: tc.function.name, content }];
+      }),
       state.id
     );
   }

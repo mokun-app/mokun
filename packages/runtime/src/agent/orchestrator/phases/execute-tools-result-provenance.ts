@@ -34,7 +34,8 @@ export function annotateResultProvenance(
     // cannot see (tag smuggling, bidi overrides, zero-width payloads).
     const modelContent = sanitizeToolResultText(result.modelContent, result.content, {
       stripHidden: provenance.provenanceClass === "untrusted_origin",
-      defang: result.harnessRefusal !== true
+      // The harness's own answers stay as written.
+      defang: result.harnessRefusal !== true && result.simulated !== true
     });
     return {
       ...result,

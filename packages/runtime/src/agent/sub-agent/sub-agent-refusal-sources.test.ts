@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { createDryRunMiddleware, type DryRunSession } from "../agent-runs/dry-run.js";
@@ -127,6 +129,17 @@ describe("sub-agent — a previewed call is a success", () => {
 
   it("lets a dry run of writes between reads finish", async () => {
     await expectFinished(writes.flatMap((turn) => [turn, read]));
+  });
+
+  it("is not a written file and no evidence", async () => {
+    const checked: string[] = [];
+    const { result, root } = await run([write(0), report], {
+      ...preview,
+      onToolResults: (results) => checked.push(...results.map((r) => r.name))
+    });
+    expect(result.filesWritten).toEqual([]);
+    expect(checked).toEqual([]);
+    expect(existsSync(path.join(root, "f0.txt"))).toBe(false);
   });
 
   it("gives the failed-turn budget back", async () => {

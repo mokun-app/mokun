@@ -50,8 +50,8 @@ export function rollbackDeniedBudgets(
   loopCtx.explore.restore(snapshot);
 }
 
-/** A tool-call result row, with the fact that the harness wrote it in place of the tool's output. */
-export type RefusalReadableResult = { harnessRefusal?: true };
+/** A tool-call result row, with the facts about who answered it in place of the tool. */
+export type RefusalReadableResult = { harnessRefusal?: true; simulated?: true };
 
 /**
  * True when this call never reached its tool: a middleware (permission, policy),

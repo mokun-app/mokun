@@ -33,7 +33,8 @@ import { applyBrowserVerifyRecoveryEffects } from "./tool-call-post-effects-brow
 import { runPostToolBatchHook } from "./tool-call-post-effects-hooks.js";
 import {
   bookObservedToolWrites,
-  collectAndAnnounceWrites
+  collectAndAnnounceWrites,
+  settlePreviewedWrites
 } from "./tool-call-post-effects-writes.js";
 import { noteChangedTestDefinition } from "./tool-call-post-effects-test-definition.js";
 import { applySiblingWriteNote } from "./tool-call-post-effects-sibling-writes.js";
@@ -96,31 +97,36 @@ export async function applyRegularToolPostEffects(
   // if this batch made its required move (recovery-mode-exit.ts).
   applyRecoveryMoveExit(ctx);
 
+  // From here, what reads the batch as a fact about the workspace sees only the
+  // calls that were not previewed; budgets and progress keep the whole batch.
+  const onDisk = withoutPreviews(ctx);
+  settlePreviewedWrites(ctx);
+
   // Tool writes land in the file ledger before evidence, workplan and slice
   // evaluation of this batch read it; shell writes are booked first thing in
   // the QA/evidence cluster.
-  bookObservedToolWrites(ctx);
-  await applyQaEvidenceAndShellEffects(ctx);
+  bookObservedToolWrites(onDisk);
+  await applyQaEvidenceAndShellEffects(onDisk);
   // Shell writes are booked now too; the slice advance below reads the note.
   await noteChangedTestDefinition(ctx);
-  await applyBrowserVerifyRecoveryEffects(ctx);
+  await applyBrowserVerifyRecoveryEffects(onDisk);
   applyBackgroundWaitEscalation(ctx);
-  applyShellEditHint(ctx);
-  applyShellHarnessPathNote(ctx);
+  applyShellEditHint(onDisk);
+  applyShellHarnessPathNote(onDisk);
   await applyWorkplanToolEffects(ctx);
   await applyEditFailureTracking(ctx);
-  trackWorkspaceReadEffects(ctx);
-  await bookConsumedAttachmentSources(ctx);
-  await bookAttachmentAnalysisResults(ctx);
+  trackWorkspaceReadEffects(onDisk);
+  await bookConsumedAttachmentSources(onDisk);
+  await bookAttachmentAnalysisResults(onDisk);
   applyNestedInstructionAdmits(ctx);
-  await applyToolchainInstallSignals(ctx);
-  applyBootstrapAndVerifySignals(ctx);
-  await advanceSliceFromToolEvidence(ctx);
+  await applyToolchainInstallSignals(onDisk);
+  applyBootstrapAndVerifySignals(onDisk);
+  await advanceSliceFromToolEvidence(onDisk);
 
   // Tool execution has already mutated disk before PostToolBatch runs. Observe
   // and verify every landed write first so a later hook block (or exception)
   // cannot leave the write ledger, evidence, and verification state stale.
-  const writeSummary = collectAndAnnounceWrites(ctx);
+  const writeSummary = collectAndAnnounceWrites(onDisk);
   if (writeSummary) {
     applySiblingWriteNote(ctx, writeSummary);
     await applyPostWriteVerification(ctx, writeSummary);
@@ -144,6 +150,18 @@ export async function applyRegularToolPostEffects(
   applyDiscoveryCraftPostEffects(ctx);
 
   return applyFailureLoopRecovery(ctx);
+}
+
+/** The batch without its previewed calls, index-aligned as before. */
+function withoutPreviews(ctx: PostEffectContext): PostEffectContext {
+  if (!ctx.results.some((result) => result.simulated)) return ctx;
+  const kept = ctx.regularCalls.flatMap((_, i) => (ctx.results[i]?.simulated ? [] : [i]));
+  return {
+    ...ctx,
+    regularCalls: kept.map((i) => ctx.regularCalls[i]!),
+    results: kept.map((i) => ctx.results[i]!),
+    compactedResults: kept.map((i) => ctx.compactedResults[i]!)
+  };
 }
 
 /** A successful `workspace_read` of the current attachment is evidence its source was consumed. */

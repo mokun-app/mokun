@@ -28,6 +28,8 @@ export interface ExecutedToolResult {
   provenance: ToolResultProvenance;
   /** The harness wrote this result instead of the tool (see `ExecutedToolResult.harnessRefusal` in tool-executor). */
   harnessRefusal?: true;
+  /** A preview: a success that changed nothing on disk (see `ExecutedToolResult.simulated` in tool-executor). */
+  simulated?: true;
   /** The executor answered without running the call (see `ExecutedToolResult.unrun` in tool-executor). */
   unrun?: UnrunReason;
   /** The result is a program's own report (see `ExecutedToolResult.programResult` in tool-executor). */

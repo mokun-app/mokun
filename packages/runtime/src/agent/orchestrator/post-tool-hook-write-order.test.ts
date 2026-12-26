@@ -34,6 +34,7 @@ vi.mock("./tool-call/tool-call-post-effects-browser-verify.js", () => ({
   applyBrowserVerifyRecoveryEffects: vi.fn(async () => undefined)
 }));
 vi.mock("./tool-call/tool-call-post-effects-writes.js", () => ({
+  settlePreviewedWrites: vi.fn(),
   bookObservedToolWrites: vi.fn(() => {
     probes.order.push("book");
   }),

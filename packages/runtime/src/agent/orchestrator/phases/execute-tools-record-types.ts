@@ -13,6 +13,8 @@ export type RawExecutedToolResultRow = {
   structuredEvidence?: { failingTests?: string[] };
   /** The harness wrote this result instead of the tool: its own refusals stay readable. */
   harnessRefusal?: true;
+  /** A preview answered in the tool's place: nothing happened on disk. */
+  simulated?: true;
   /** The executor answered without running the call (see `ExecutedToolResult.unrun` in tool-executor). */
   unrun?: UnrunReason;
   /** A program's own report: the tool ran. */

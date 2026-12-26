@@ -52,6 +52,11 @@ export interface ExecutedToolResult {
    */
   harnessRefusal?: true;
   /**
+   * A preview answered in the tool's place (`reportSimulatedResult`): the call
+   * counts as a success and changed nothing on disk.
+   */
+  simulated?: true;
+  /**
    * The result is the report of a program the tool ran to its own end (its
    * output and exit status). Whatever it says, the call executed: the loop's
    * failure budgets read this fact, never the text.
@@ -225,6 +230,7 @@ export function reportExecutedTool(
   hooks: ToolExecutionHooks | undefined,
   facts: {
     harnessRefusal: boolean;
+    simulated: boolean;
     unrun?: UnrunReason | undefined;
     programResult: boolean;
     programFailed: boolean;
@@ -251,6 +257,7 @@ export function reportExecutedTool(
     content: contentForUi,
     modelContent,
     ...(facts.harnessRefusal ? { harnessRefusal: true as const } : {}),
+    ...(facts.simulated ? { simulated: true as const } : {}),
     ...(facts.unrun ? { unrun: facts.unrun } : {}),
     ...(facts.programResult ? { programResult: true as const } : {}),
     ...(facts.programFailed ? { programFailed: true as const } : {}),
