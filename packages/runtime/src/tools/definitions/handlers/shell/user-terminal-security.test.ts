@@ -12,7 +12,7 @@ import { buildUserToolEnv } from "../../../../platform/user-tool-env.js";
 import { handleShellTool } from "../shell-tool-handlers.js";
 import { resolveInteractiveShell } from "../../../shell/interactive-shell.js";
 import { isPtyAvailable } from "../../../shell/shell-pty.js";
-import { getShellManager } from "../../../shell/shell-task-manager.js";
+import { getShellManager } from "../../../shell/shell-task-registry.js";
 import { handleReadTerminalTool } from "./user-terminal-read.js";
 
 const SHELL_LANE_METHODS = [

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { rmSync } from "node:fs";
-import { getShellManager } from "./shell-task-manager.js";
+import { getShellManager } from "./shell-task-registry.js";
 import {
   isPtyAvailable,
   ptyStdinPayload,

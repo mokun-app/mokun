@@ -6,7 +6,7 @@
  * asks, never with each state push.
  */
 
-import { getShellManager } from "../../shell/shell-task-manager.js";
+import { getShellManager } from "../../shell/shell-task-registry.js";
 import { handleShellTool } from "./shell-tool-handlers.js";
 import { runWithShellTaskOwner } from "../../shell/shell-task-owner.js";
 import { listProjectScripts, type ProjectScript } from "../../project-tooling-probe.js";

@@ -59,7 +59,7 @@ export { stopAllFileContextWatchers } from "./tools/file-context-watcher.js";
 export {
   killAllShellTasks,
   killAllShellTasksForWorkspace
-} from "./tools/shell/shell-task-manager.js";
+} from "./tools/shell/shell-task-registry.js";
 export { endShellSessionWork } from "./tools/definitions/handlers/shell/shell-task-settle-notify.js";
 export {
   disposeRuntimeProcessResources,

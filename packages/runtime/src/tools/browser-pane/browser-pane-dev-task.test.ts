@@ -1,7 +1,7 @@
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { getShellManager, killAllShellTasks } from "../shell/shell-task-manager.js";
+import { getShellManager, killAllShellTasks } from "../shell/shell-task-registry.js";
 import type { ShellTask } from "../shell/shell-task-manager.js";
 import { announcedOriginsOfSession } from "./browser-pane-dev-origins.js";
 import { devTaskOfUrl } from "./browser-pane-dev-task.js";

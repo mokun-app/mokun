@@ -32,7 +32,7 @@ import {
 import {
   getShellManager,
   killAllShellTasksForWorkspace
-} from "../../../shell/shell-task-manager.js";
+} from "../../../shell/shell-task-registry.js";
 
 const roots: string[] = [];
 

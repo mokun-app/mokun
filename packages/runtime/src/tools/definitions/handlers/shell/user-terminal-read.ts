@@ -10,7 +10,8 @@
  * they reach the model (the shell is the user's, so it may have printed any).
  */
 
-import { getShellManager, type ShellTask } from "../../../shell/shell-task-manager.js";
+import { type ShellTask } from "../../../shell/shell-task-manager.js";
+import { getShellManager } from "../../../shell/shell-task-registry.js";
 import { redactSecretText } from "../../../../utils/redaction.js";
 import { graphemeCutIndex } from "../../../../utils/text-segmentation.js";
 import {

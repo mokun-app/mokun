@@ -1,8 +1,5 @@
 import { buildSkillScriptPathRecoveryHint } from "../../../../skills/skill-build-recovery.js";
-import {
-  type SandboxHintContext,
-  appendOsSandboxHint
-} from "../../../shell/shell-result-interpretation.js";
+import { type SandboxHintContext, appendOsSandboxHint } from "../../../shell/shell-sandbox-hint.js";
 
 export function appendSkillBuildRecoveryHint(
   output: string,

@@ -17,7 +17,7 @@ import { shellStartDirectory } from "../../permissions/session-shell-escalation.
 import { gitGrantCovers } from "../../permissions/session-shell-rules.js";
 import { classifyWorkspaceShellFileAccess } from "../../tools/shell/shell-file-access.js";
 import { resolveShellTaskHandlerName } from "../../tools/shell/shell-task-actions.js";
-import { isRunningTaskUnsandboxed } from "../../tools/shell/shell-task-manager.js";
+import { isRunningTaskUnsandboxed } from "../../tools/shell/shell-task-registry.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import {
   browserHostRememberRule,

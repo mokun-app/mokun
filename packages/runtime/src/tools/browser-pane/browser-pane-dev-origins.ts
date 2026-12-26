@@ -10,7 +10,7 @@
  * every remote page.
  */
 
-import { getShellManager } from "../shell/shell-task-manager.js";
+import { getShellManager } from "../shell/shell-task-registry.js";
 import { isLocalDevHost } from "./browser-pane-url.js";
 import { isSandboxLoopbackPortProtected } from "../../sandbox/network-policy.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";

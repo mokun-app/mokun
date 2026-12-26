@@ -5,11 +5,11 @@ import {
   ensureShellSettleNotices,
   formatShellTaskSettledNotice
 } from "./shell-task-settle-notify.js";
+import { type ShellTask } from "../../../shell/shell-task-manager.js";
 import {
   getShellManager,
-  killAllShellTasksForWorkspace,
-  type ShellTask
-} from "../../../shell/shell-task-manager.js";
+  killAllShellTasksForWorkspace
+} from "../../../shell/shell-task-registry.js";
 import type { ShellTaskOwner } from "../../../shell/shell-task-owner.js";
 import { handleShellTool } from "../shell-tool-handlers.js";
 import { runWithShellTaskOwner, subAgentShellTaskOwner } from "../../../shell/shell-task-owner.js";

@@ -7,7 +7,7 @@ import {
   appendBoundedShellOutput,
   SHELL_OUTPUT_HEAD_CHARS
 } from "../../../shell/shell-output-window.js";
-import { getShellManager } from "../../../shell/shell-task-manager.js";
+import { getShellManager } from "../../../shell/shell-task-registry.js";
 
 describe("shell_task read pages by absolute offset", () => {
   let workspaceRoot = "";

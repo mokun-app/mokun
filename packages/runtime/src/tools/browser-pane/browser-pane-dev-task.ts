@@ -7,7 +7,8 @@
  */
 
 import { renderTerminalText } from "../shell/terminal-text.js";
-import { getShellManager, type ShellTask } from "../shell/shell-task-manager.js";
+import { type ShellTask } from "../shell/shell-task-manager.js";
+import { getShellManager } from "../shell/shell-task-registry.js";
 import { redactSecretText } from "../../utils/redaction.js";
 import { truncate } from "../../utils/text-utils.js";
 import { extractLocalServerOrigins, localOriginKey } from "./browser-pane-dev-origins.js";

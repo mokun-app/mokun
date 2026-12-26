@@ -6,7 +6,7 @@ import {
   getShellManager,
   killAllShellTasks,
   peekShellManager
-} from "../tools/shell/shell-task-manager.js";
+} from "../tools/shell/shell-task-registry.js";
 import { isPtyAvailable } from "../tools/shell/shell-pty.js";
 import { renderTerminalText } from "../tools/shell/terminal-text.js";
 import {

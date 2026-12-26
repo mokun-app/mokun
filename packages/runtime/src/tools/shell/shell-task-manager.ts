@@ -1,7 +1,6 @@
 import { observeShellRun } from "./shell-startup-wait.js";
 import { rmSync } from "node:fs";
 import path from "node:path";
-import { isPathInsideOrSame } from "@mokun/core";
 import { killProcessGroup } from "../../platform/process-group.js";
 import { isPtyAvailable } from "./shell-pty.js";
 import { shouldUseFileBackedShell, isSpawnBadFileDescriptor } from "./shell-spawn.js";
@@ -10,22 +9,14 @@ import {
   launchInteractiveShell,
   launchPipeTask,
   launchPtyTask,
-  refreshFileBackedTask,
-  refusedLaunchTask,
-  type ShellLaunchHost
+  refusedLaunchTask
 } from "./shell-task-launch.js";
+import { refreshFileBackedTask, type ShellLaunchHost } from "./shell-task-settlement.js";
 import { WithheldLaunchRefusal } from "../../sandbox/spawn-plan-seatbelt.js";
 import { notifyShellOutput, waitForShellChange } from "./shell-output-wait.js";
 import { shellOutputTotalChars } from "./shell-output-window.js";
 import { resizeShellTask, writeShellTaskInput } from "./shell-task-io.js";
-import { isShellTaskOfSession, isShellTaskOwnedBy } from "./shell-task-owner.js";
-import type {
-  ShellStartOptions,
-  ShellTask,
-  ShellTaskOrigin,
-  ShellTaskSettledHandler,
-  ShellTaskStatus
-} from "./shell-task-types.js";
+import type { ShellStartOptions, ShellTask, ShellTaskSettledHandler } from "./shell-task-types.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 
 export type {
@@ -357,131 +348,4 @@ export class ShellTaskManager {
       })
       .filter((t): t is ShellTask => !!t);
   }
-}
-
-const shellManagers = new Map<string, ShellTaskManager>();
-
-/** The manager of `workspaceRoot` if one exists; reads never create one. */
-export function peekShellManager(workspaceRoot: string): ShellTaskManager | undefined {
-  return shellManagers.get(workspaceRoot);
-}
-
-/** A running model-started task spawned without OS containment (an escalated command). */
-export function isRunningTaskUnsandboxed(workspaceRoot: string, taskId: string): boolean {
-  const task = peekShellManager(workspaceRoot)?.get(taskId);
-  return task !== undefined && task.status === "running" && !task.containment && !task.interactive;
-}
-
-export function getShellManager(workspaceRoot: string): ShellTaskManager {
-  const existing = shellManagers.get(workspaceRoot);
-  if (existing) return existing;
-  const manager = new ShellTaskManager(workspaceRoot);
-  shellManagers.set(workspaceRoot, manager);
-  return manager;
-}
-
-/**
- * Which running tasks a harness decision may act on. Every model-facing
- * consumer passes an owner scope: tasks of other orchestrators, sub-agents and
- * the user's inspector terminal are never listed.
- */
-export interface RunningShellTaskFilter {
-  limit?: number;
-  origin?: ShellTaskOrigin;
-  /** Only tasks started by this orchestrator (any submit). */
-  orchestrator?: object;
-  /** Only tasks started in this submit. */
-  submit?: object;
-  /** Only tasks the model holds as a background handle and has not engaged since. */
-  unobservedBackgroundOnly?: boolean;
-}
-
-export function shellTaskMatchesFilter(task: ShellTask, filter: RunningShellTaskFilter): boolean {
-  if (filter.origin && task.origin !== filter.origin) return false;
-  if (filter.orchestrator && task.owner?.orchestrator !== filter.orchestrator) return false;
-  if (filter.submit && task.owner?.submit !== filter.submit) return false;
-  if (
-    filter.unobservedBackgroundOnly &&
-    (!task.backgrounded || task.modelObservedAt !== undefined)
-  ) {
-    return false;
-  }
-  return true;
-}
-
-/**
- * Running background tasks (newest first) for final-turn / recovery steering.
- * Filters BEFORE limiting, so an older running server is never hidden behind a
- * burst of finished quick commands.
- */
-export function listRunningShellTasks(
-  workspaceRoot: string,
-  filter: RunningShellTaskFilter = {}
-): Array<{ id: string; command?: string; status: ShellTaskStatus; origin: ShellTaskOrigin }> {
-  return getShellManager(workspaceRoot)
-    .list(Number.MAX_SAFE_INTEGER)
-    .filter((task) => task.status === "running")
-    .filter((task) => shellTaskMatchesFilter(task, filter))
-    .slice(0, filter.limit ?? 5)
-    .map(({ id, command, status, origin }) => ({ id, command, status, origin }));
-}
-
-/**
- * Kill every running background shell task across all workspaces and remove
- * their on-disk artifacts. Call on agent cancel and on process shutdown so
- * detached dev servers / installs don't outlive the session.
- * Returns the number of tasks that were killed.
- */
-export function killAllShellTasks(): number {
-  let killed = 0;
-  for (const manager of shellManagers.values()) {
-    killed += manager.killAll();
-  }
-  return killed;
-}
-
-export function killAllShellTasksForWorkspace(workspaceRoot: string): number {
-  return getShellManager(workspaceRoot).killAll();
-}
-
-/**
- * Run cancel (Stop, or a new message superseding the run): kill the commands
- * `orchestrator`'s model and sub-agents are still waiting on in the foreground.
- * A task the model holds as a background handle lives until its conversation
- * ends (`killShellTasksOfSession`) or the runtime shuts down. The user's
- * inspector terminal and other chats' tasks never match.
- */
-export function killInFlightShellTasksOwnedBy(workspaceRoot: string, orchestrator: object): number {
-  return getShellManager(workspaceRoot).killWhere(
-    (task) => !task.backgrounded && isShellTaskOwnedBy(task, orchestrator)
-  );
-}
-
-/**
- * Conversation end (deleted, or the runtime shutting it down): kill every
- * model task of `sessionId` in any workspace. Keyed by session, not by
- * orchestrator — a conversation may have been served by several orchestrators,
- * and a chat released while idle leaves its tasks behind with none.
- */
-export function killShellTasksOfSession(sessionId: string): number {
-  let killed = 0;
-  for (const manager of shellManagers.values()) {
-    killed += manager.killWhere((task) => isShellTaskOfSession(task, sessionId));
-  }
-  return killed;
-}
-
-/**
- * A checkout is removed (a discarded worktree): kill the model's running tasks
- * started inside it, so a dev server never outlives its folder. The user's
- * inspector terminal is left alone.
- */
-export function killShellTasksInside(folder: string): number {
-  let killed = 0;
-  for (const manager of shellManagers.values()) {
-    killed += manager.killWhere(
-      (task) => task.origin !== "inspector" && isPathInsideOrSame(folder, task.cwd)
-    );
-  }
-  return killed;
 }

@@ -3,7 +3,7 @@ import path from "node:path";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { getShellManager, killAllShellTasks } from "../../shell/shell-task-manager.js";
+import { getShellManager, killAllShellTasks } from "../../shell/shell-task-registry.js";
 import { buildLaunchpad, startProjectScript } from "./browser-pane-launchpad.js";
 import { BrowserPaneVisits } from "../../browser-pane/browser-pane-visits.js";
 

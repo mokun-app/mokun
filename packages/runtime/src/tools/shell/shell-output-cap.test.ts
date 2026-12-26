@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { getShellManager, killAllShellTasksForWorkspace } from "./shell-task-manager.js";
+import { getShellManager, killAllShellTasksForWorkspace } from "./shell-task-registry.js";
 import { SHELL_OUTPUT_CAP } from "./shell-output-cap.js";
 
 const roots: string[] = [];

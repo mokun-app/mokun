@@ -6,11 +6,8 @@
  * it never writes to it.
  */
 
-import {
-  getShellManager,
-  peekShellManager,
-  type ShellTaskManager
-} from "../tools/shell/shell-task-manager.js";
+import { type ShellTaskManager } from "../tools/shell/shell-task-manager.js";
+import { getShellManager, peekShellManager } from "../tools/shell/shell-task-registry.js";
 import { toShellTaskView } from "../tools/definitions/handlers/shell/shell-task-view.js";
 import { readShellOutputWindow } from "../tools/shell/shell-output-window.js";
 import type { ShellTaskOrigin } from "../tools/shell/shell-task-types.js";

@@ -9,7 +9,7 @@ import {
   killShellTasksOfSession,
   killInFlightShellTasksOwnedBy,
   listRunningShellTasks
-} from "./shell-task-manager.js";
+} from "./shell-task-registry.js";
 import { subAgentShellTaskOwner, type ShellTaskOwner } from "./shell-task-owner.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import {
