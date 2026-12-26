@@ -14,7 +14,7 @@ import { handleChatFilesAction } from "../ipc/processors/chat-files-processor.js
 import type { IpcActionResult } from "../ipc/protocol.js";
 import { readBoardHidden } from "../tools/artifact/artifact-manifest.js";
 import { saveArtifactContent } from "../tools/artifact/artifact-save.js";
-import { mergeWhiteboardSpec } from "../whiteboard/whiteboard-edit.js";
+import { mergeWhiteboardSpec } from "../whiteboard/whiteboard-edit-merge.js";
 import type { WhiteboardElement } from "../whiteboard/whiteboard-spec-types.js";
 import { DESIGN_BOARD_REF } from "./design-board-file.js";
 

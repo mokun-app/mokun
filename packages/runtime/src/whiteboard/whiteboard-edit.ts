@@ -7,7 +7,7 @@
  * same primitives below, so the two can never drift apart.
  */
 
-import { asScalarString } from "../utils/unknown-record.js";
+import { asScalarString, isRecord } from "../utils/unknown-record.js";
 import { removeConnector, upsertConnector } from "./whiteboard-connector-edit.js";
 import { mergeLook } from "./whiteboard-design.js";
 import {
@@ -17,33 +17,40 @@ import {
   cutNotes,
   frameCuts
 } from "./whiteboard-field-cuts.js";
-import { coerceWhiteboardInput } from "./whiteboard-input-coerce.js";
 import {
   boardOwner,
   findOwnedElement,
   isBoardOwner,
+  ownerLabel,
   type ElementOwner
 } from "./whiteboard-owners.js";
-import { elementBoardRect, elementBounds } from "./whiteboard-geometry.js";
-import { resolveKindChange } from "./whiteboard-kind-change.js";
+import { elementBounds } from "./whiteboard-geometry.js";
+import {
+  matchElementByContent,
+  patchedElement,
+  readNewElement,
+  same,
+  slotMovedElement,
+  wantsRemoval
+} from "./whiteboard-element-edit.js";
 import {
   boardItemIds,
   boardRefResolver,
+  dropReferences,
   findFrameRef,
   resolveElementRef
 } from "./whiteboard-refs.js";
-import { contentText, expandBoxShorthand, expandElementShorthand } from "./whiteboard-shorthand.js";
-import { flowFrames, flowSlot, growFrameToContent } from "./whiteboard-flow-layout.js";
+import { expandBoxShorthand } from "./whiteboard-shorthand.js";
+import { flowFrames, growFrameToContent, placeNewFrame } from "./whiteboard-flow-layout.js";
 import { normalizeComments } from "./whiteboard-spec-annotations.js";
 import { claimElementIds } from "./whiteboard-spec-frames.js";
 import {
-  elementWords,
   hasMadeUpId,
   normalizeBox,
-  normalizeElement,
   normalizeWhiteboardSpec,
   uniqueElementId,
   WHITEBOARD_LIMITS,
+  type WhiteboardComment,
   type WhiteboardElement,
   type WhiteboardFrame,
   type WhiteboardSpec
@@ -69,25 +76,25 @@ export interface WhiteboardEditResult {
 
 type Raw = Record<string, unknown>;
 
-function isRaw(value: unknown): value is Raw {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function parseRaw(input: unknown): Raw {
-  const coerced = coerceWhiteboardInput(input);
-  return isRaw(coerced) ? coerced : {};
-}
-
-function wantsRemoval(raw: Raw): boolean {
-  return raw.remove === true || raw.delete === true || raw.deleted === true;
-}
-
-function frameName(owner: ElementOwner): string {
-  return "name" in owner && typeof owner.name === "string" ? owner.name : owner.id;
-}
-
-function same(a: unknown, b: unknown): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+/** A comment pinned to the named item, else to a board point. */
+function anchoredComment(
+  value: Raw,
+  author: "user" | "mokun",
+  target: string | undefined,
+  isFrame: boolean
+): WhiteboardComment | undefined {
+  const [comment] = normalizeComments([
+    {
+      text: value.text,
+      author,
+      anchor: target
+        ? isFrame
+          ? { frameId: target, fx: 1, fy: 0 }
+          : { elementId: target, fx: 1, fy: 0 }
+        : { x: value.x ?? 40, y: value.y ?? 40 }
+    }
+  ]);
+  return comment;
 }
 
 /** Mutable working copy the primitives edit in place. */
@@ -163,22 +170,8 @@ export class WhiteboardEditSession {
     }
     taken.add(frame.id);
     claimElementIds(frame.elements, taken, this.dropped);
-    const rawBox = isRaw(raw.box) ? raw.box : undefined;
-    if (rawBox?.x === undefined && rawBox?.y === undefined) {
-      // No position: provisionally under the lowest frame; `result()` flows it into rows.
-      const lowest = this.spec.frames.reduce(
-        (bottom, item) => Math.max(bottom, item.box.y + item.box.height),
-        0
-      );
-      frame.box = { ...frame.box, x: 40, y: lowest + (lowest > 0 ? 60 : 40) };
+    if (placeNewFrame(this.spec.frames, frame, isRecord(raw.box) ? raw.box : undefined))
       this.unplacedFrames.add(frame);
-    } else if (rawBox?.y === undefined) {
-      const lowest = this.spec.frames.reduce(
-        (bottom, item) => Math.max(bottom, item.box.y + item.box.height),
-        0
-      );
-      frame.box = { ...frame.box, y: lowest + (lowest > 0 ? 60 : 40) };
-    }
     if (raw.name === undefined) frame.name = `Frame ${this.spec.frames.length + 1}`;
     this.spec.frames.push(frame);
     this.changes.framesAdded += 1;
@@ -217,31 +210,7 @@ export class WhiteboardEditSession {
     this.spec.frames = this.spec.frames.filter((item) => item !== frame);
     this.changes.framesRemoved += 1;
     this.changes.elementsRemoved += frame.elements.length;
-    this.dropReferences(new Set([frame.id, ...frame.elements.map((element) => element.id)]));
-  }
-
-  /** Connectors, pins, votes, and reactions never point at something that is gone. */
-  dropReferences(ids: ReadonlySet<string>): void {
-    if (this.spec.connectors) {
-      this.spec.connectors = this.spec.connectors.filter(
-        (item) =>
-          !(item.from !== undefined && ids.has(item.from)) &&
-          !(item.to !== undefined && ids.has(item.to))
-      );
-    }
-    if (this.spec.comments) {
-      this.spec.comments = this.spec.comments.filter(
-        (item) =>
-          !(item.anchor.elementId && ids.has(item.anchor.elementId)) &&
-          !(!item.anchor.elementId && item.anchor.frameId && ids.has(item.anchor.frameId))
-      );
-    }
-    if (this.spec.reactions) {
-      for (const id of ids) delete this.spec.reactions[id];
-    }
-    if (this.spec.votes) {
-      for (const id of ids) delete this.spec.votes[id];
-    }
+    dropReferences(this.spec, new Set([frame.id, ...frame.elements.map((element) => element.id)]));
   }
 
   // MARK: connectors + comments
@@ -271,17 +240,7 @@ export class WhiteboardEditSession {
   addComment(value: Raw, author: "user" | "mokun"): void {
     const target = this.resolveTarget(value.on ?? value.id ?? value.frame);
     const isFrame = target !== undefined && this.spec.frames.some((frame) => frame.id === target);
-    const [comment] = normalizeComments([
-      {
-        text: value.text,
-        author,
-        anchor: target
-          ? isFrame
-            ? { frameId: target, fx: 1, fy: 0 }
-            : { elementId: target, fx: 1, fy: 0 }
-          : { x: value.x ?? 40, y: value.y ?? 40 }
-      }
-    ]);
+    const comment = anchoredComment(value, author, target, isFrame);
     if (!comment || !comment.text.trim()) {
       this.errors.push("comment: needs text");
       return;
@@ -317,40 +276,8 @@ export class WhiteboardEditSession {
     return match.id ? this.findElement(match.id) : undefined;
   }
 
-  /**
-   * Input without a known id that re-sends an existing element — the same
-   * words (any worded kind), or a wordless shape at the same box — updates it
-   * instead of duplicating it. So re-sending a whole board to move things is
-   * idempotent; only a kind the re-send NAMES changes the matched one
-   * (`resolveKindChange`). Each existing element matches once per edit, and
-   * never one this edit added.
-   */
-  private matchByContent(frame: ElementOwner, raw: Raw): number {
-    const expanded = expandElementShorthand(raw) as Raw;
-    const free = (element: WhiteboardElement) => !this.touched.has(element.id);
-    const words = contentText(expanded.content ?? expanded.title)
-      .replace(/\s+/g, " ")
-      .trim()
-      .toLowerCase();
-    if (words) {
-      const sameWords = (element: WhiteboardElement) =>
-        free(element) && elementWords(element).replace(/\s+/g, " ").trim().toLowerCase() === words;
-      const sameKind = frame.elements.findIndex(
-        (element) => element.kind === expanded.kind && sameWords(element)
-      );
-      return sameKind >= 0 ? sameKind : frame.elements.findIndex(sameWords);
-    }
-    if (expanded.kind === "shape" && isRaw(expanded.box)) {
-      const box = normalizeBox(expanded.box, { x: 0, y: 0, width: 0, height: 0 });
-      return frame.elements.findIndex(
-        (element) => free(element) && element.kind === "shape" && same(element.box, box)
-      );
-    }
-    return -1;
-  }
-
   upsertElement(frame: ElementOwner, value: unknown, index = 0): void {
-    if (!isRaw(value)) return;
+    if (!isRecord(value)) return;
     const hasId = typeof value.id === "string" && value.id.trim().length > 0;
     const found = hasId ? this.findElement(value.id) : undefined;
     // An id that is not on the board (a stale or invented one) falls back to the words.
@@ -358,7 +285,7 @@ export class WhiteboardEditSession {
       ? found.owner.id === frame.id
         ? found.index
         : -1
-      : this.matchByContent(frame, value);
+      : matchElementByContent(frame.elements, value, this.touched);
     if (!found && localIndex >= 0) this.touched.add(frame.elements[localIndex]!.id);
     if (wantsRemoval(value)) {
       if (found) this.removeElementAt(found.owner, found.index);
@@ -384,17 +311,12 @@ export class WhiteboardEditSession {
   addElement(frame: ElementOwner, value: Raw, index = 0): WhiteboardElement | undefined {
     const board = isBoardOwner(frame);
     const cap = board ? WHITEBOARD_LIMITS.freeElements : WHITEBOARD_LIMITS.elementsPerFrame;
-    const where = board ? "the board" : `frame "${frameName(frame)}"`;
+    const where = ownerLabel(frame);
     if (this.budgeted && frame.elements.length >= cap) {
       this.errors.push(`${where}: already has ${cap} elements`);
       return undefined;
     }
-    const reasons: string[] = [];
-    const element = normalizeElement(value, index, reasons, {
-      frameWidth: frame.box.width,
-      placed: frame.elements,
-      paper: this.spec.board.color
-    });
+    const { element, reasons } = readNewElement(frame, value, index, this.spec.board.color);
     if (!element) {
       // The normalizer's reason names what arrived and the form that works.
       const why = reasons.map((reason) => reason.replace(/^element \d+: /, "")).join("; ");
@@ -424,41 +346,14 @@ export class WhiteboardEditSession {
   /** Previous element + the fields the model sent → normalized again. A named other kind converts it (`resolveKindChange`). */
   patchElementAt(frame: ElementOwner, index: number, value: Raw): void {
     const previous = frame.elements[index]!;
-    const reasons: string[] = [];
-    const commit = (next: WhiteboardElement | null) => {
-      this.dropped.push(
-        ...reasons.map((reason) => reason.replace(/^element \d+/, () => `element "${previous.id}"`))
-      );
-      if (!next || same(next, previous)) return;
-      frame.elements[index] = next;
-      this.changes.elementsUpdated += 1;
-    };
-    const kindChange = resolveKindChange(previous, value);
-    if (typeof kindChange === "object") {
-      commit(normalizeElement(kindChange, index, reasons));
-      return;
-    }
-    if (kindChange) this.dropped.push(kindChange);
-    const keepsText =
-      previous.kind === "text" &&
-      value.text === undefined &&
-      value.content === undefined &&
-      value.bullets === undefined &&
-      value.numbered === undefined;
-    const expanded = expandElementShorthand({
-      kind: previous.kind,
-      ...(keepsText ? { content: previous.content } : {}),
-      ...value
-    }) as Raw;
-    const merged: Raw = { ...previous, ...expanded, id: previous.id, kind: previous.kind };
-    if ("box" in previous) {
-      merged.box = isRaw(expanded.box) ? { ...previous.box, ...expanded.box } : previous.box;
-    }
-    // A literal value replaces the tweak binding that painted it.
-    if ("color" in expanded && !("colorTweak" in expanded)) delete merged.colorTweak;
-    if ("fontSize" in expanded && !("sizeTweak" in expanded)) delete merged.sizeTweak;
-    if ("fill" in expanded && !("fillTweak" in expanded)) delete merged.fillTweak;
-    commit(normalizeElement(merged, index, reasons));
+    const { next, reasons, note } = patchedElement(previous, value, index);
+    if (note) this.dropped.push(note);
+    this.dropped.push(
+      ...reasons.map((reason) => reason.replace(/^element \d+/, () => `element "${previous.id}"`))
+    );
+    if (!next || same(next, previous)) return;
+    frame.elements[index] = next;
+    this.changes.elementsUpdated += 1;
   }
 
   /**
@@ -476,23 +371,12 @@ export class WhiteboardEditSession {
       ? WHITEBOARD_LIMITS.freeElements
       : WHITEBOARD_LIMITS.elementsPerFrame;
     if (this.budgeted && target.elements.length >= cap) {
-      this.errors.push(
-        `${isBoardOwner(target) ? "the board" : `frame "${frameName(target)}"`}: already has ${cap} elements`
-      );
+      this.errors.push(`${ownerLabel(target)}: already has ${cap} elements`);
       return undefined;
     }
     const [element] = from.elements.splice(index, 1);
     if (!element) return undefined;
-    if (element.kind !== "stroke" && !positioned) {
-      const onBoard = elementBoardRect(from, element);
-      const slot = isBoardOwner(target)
-        ? { x: onBoard.x, y: onBoard.y }
-        : flowSlot(target.elements, target.box.width, {
-            width: element.box.width,
-            height: element.box.height
-          });
-      element.box = { ...element.box, x: slot.x, y: slot.y };
-    }
+    if (!positioned) slotMovedElement(from, element, target);
     target.elements.push(element);
     this.touched.add(element.id);
     this.fitOwner(target);
@@ -507,66 +391,6 @@ export class WhiteboardEditSession {
   removeElementAt(frame: ElementOwner, index: number): void {
     const [removed] = frame.elements.splice(index, 1);
     this.changes.elementsRemoved += 1;
-    if (removed) this.dropReferences(new Set([removed.id]));
+    if (removed) dropReferences(this.spec, new Set([removed.id]));
   }
-}
-
-/**
- * Merge a model's full-or-partial spec onto the saved board. Omitted frames,
- * elements, and frame keys all stay; `notes: ""` clears; `remove: true` on a
- * frame or element deletes it. Tweaks merge per id.
- */
-export function mergeWhiteboardSpec(
-  previous: WhiteboardSpec,
-  incomingRaw: unknown
-): WhiteboardEditResult {
-  const raw = parseRaw(incomingRaw);
-  const session = new WhiteboardEditSession(previous);
-  // Frames, elements and comments are not merged from this reading, so it reports nothing on them.
-  const { spec: incoming, dropped } = normalizeWhiteboardSpec({
-    ...raw,
-    frames: [],
-    elements: [],
-    comments: []
-  });
-  session.dropped.push(...dropped);
-
-  if (raw.title !== undefined) session.spec.title = incoming.title;
-  if (isRaw(raw.board)) {
-    session.spec.board = {
-      color: raw.board.color === undefined ? previous.board.color : incoming.board.color,
-      ...mergeLook(previous.board, incoming.board, raw.board)
-    };
-  }
-  if (Array.isArray(raw.tweaks)) {
-    const byId = new Map(session.spec.tweaks.map((tweak) => [tweak.id, tweak]));
-    for (const tweak of incoming.tweaks) byId.set(tweak.id, { ...byId.get(tweak.id), ...tweak });
-    session.spec.tweaks = [...byId.values()];
-  }
-
-  const frameValues = Array.isArray(raw.frames) ? raw.frames : [];
-  for (const value of frameValues) {
-    if (!isRaw(value)) continue;
-    const frame =
-      session.findFrame(value.id) ??
-      (value.id === undefined ? session.findFrame(value.name) : undefined);
-    if (wantsRemoval(value)) {
-      if (frame) session.removeFrame(frame);
-      else session.errors.push(`remove: no frame "${asScalarString(value.id ?? value.name)}"`);
-    } else if (frame) {
-      session.patchFrame(frame, value);
-    } else {
-      session.addFrame(value);
-    }
-  }
-  // Free board items merge by id (or identical content) like frame elements.
-  for (const [index, value] of (Array.isArray(raw.elements) ? raw.elements : []).entries()) {
-    session.upsertElement(boardOwner(session.spec, true), value, index);
-  }
-  for (const value of Array.isArray(raw.connectors) ? raw.connectors : []) {
-    if (!isRaw(value)) continue;
-    if (wantsRemoval(value)) session.disconnect(value);
-    else session.connect(value);
-  }
-  return session.result();
 }

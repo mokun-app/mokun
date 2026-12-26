@@ -4,7 +4,7 @@ import { elementBoardRect, type Rect } from "./whiteboard-geometry.js";
 import { mindChildLinks, mindNodeSize, mindRoot } from "./whiteboard-mindmap.js";
 import { splitMindMapInput } from "./whiteboard-mindmap-split.js";
 import { parseMindMapInput } from "./whiteboard-mindmap-read.js";
-import { mergeWhiteboardSpec } from "./whiteboard-edit.js";
+import { mergeWhiteboardSpec } from "./whiteboard-edit-merge.js";
 import { applyWhiteboardOps } from "./whiteboard-ops.js";
 import { findOwnedElement, ownedElements } from "./whiteboard-owners.js";
 import { contentText } from "./whiteboard-shorthand.js";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildWhiteboardDocument, readWhiteboardDocument } from "./whiteboard-document.js";
-import { mergeWhiteboardSpec } from "./whiteboard-edit.js";
+import { mergeWhiteboardSpec } from "./whiteboard-edit-merge.js";
 import { outlineWhiteboard, whiteboardHints } from "./whiteboard-lint.js";
 import { mergeWhiteboard3 } from "./whiteboard-merge3.js";
 import { applyWhiteboardOps } from "./whiteboard-ops.js";

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
 import { formatToolResult } from "../agent/presentation/formatters/tool-results.js";
-import { mergeWhiteboardSpec } from "./whiteboard-edit.js";
+import { mergeWhiteboardSpec } from "./whiteboard-edit-merge.js";
 import { coerceWhiteboardInput } from "./whiteboard-input-coerce.js";
 import { whiteboardHints } from "./whiteboard-lint.js";
 import { mindChildLinks, mindRoot } from "./whiteboard-mindmap.js";

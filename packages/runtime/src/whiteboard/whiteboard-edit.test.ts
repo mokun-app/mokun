@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mergeWhiteboardSpec } from "./whiteboard-edit.js";
+import { mergeWhiteboardSpec } from "./whiteboard-edit-merge.js";
 import { applyWhiteboardOps } from "./whiteboard-ops.js";
 import {
   normalizeWhiteboardSpec,

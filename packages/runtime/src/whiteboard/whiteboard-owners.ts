@@ -98,3 +98,9 @@ export function withoutCarried(spec: WhiteboardSpec, ids: ReadonlyArray<string>)
     return !owner || !frames.has(owner.id);
   });
 }
+
+/** How an owner is named to the model: the board, or a frame by its name. */
+export function ownerLabel(owner: ElementOwner): string {
+  if (isBoardOwner(owner)) return "the board";
+  return `frame "${"name" in owner && typeof owner.name === "string" ? owner.name : owner.id}"`;
+}

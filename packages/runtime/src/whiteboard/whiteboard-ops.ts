@@ -20,11 +20,8 @@
  */
 
 import { asScalarString } from "../utils/unknown-record.js";
-import {
-  mergeWhiteboardSpec,
-  WhiteboardEditSession,
-  type WhiteboardEditResult
-} from "./whiteboard-edit.js";
+import { WhiteboardEditSession, type WhiteboardEditResult } from "./whiteboard-edit.js";
+import { mergeWhiteboardSpec } from "./whiteboard-edit-merge.js";
 import { coerceWhiteboardInput, parseJsonText } from "./whiteboard-input-coerce.js";
 import { addMindMap } from "./whiteboard-mindmap-input.js";
 import { splitMindMapInput } from "./whiteboard-mindmap-split.js";

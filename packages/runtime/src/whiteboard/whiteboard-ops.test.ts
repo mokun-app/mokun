@@ -10,7 +10,7 @@ import { executeBuiltinTool } from "../tools/definitions/handlers/builtin-tool-e
 import { loadWhiteboardSpec } from "../tools/artifact/artifact-save.js";
 import { buildWhiteboardDocument } from "./whiteboard-document.js";
 import { hasActionableArtifactQualityFindings } from "../tools/artifact/artifact-html-quality.js";
-import { mergeWhiteboardSpec } from "./whiteboard-edit.js";
+import { mergeWhiteboardSpec } from "./whiteboard-edit-merge.js";
 import { outlineWhiteboard, whiteboardHints } from "./whiteboard-lint.js";
 import { applyWhiteboardOps, coerceWhiteboardOps } from "./whiteboard-ops.js";
 import { normalizeWhiteboardSpec, type WhiteboardSpec } from "./whiteboard-spec.js";

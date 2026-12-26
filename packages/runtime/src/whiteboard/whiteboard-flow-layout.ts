@@ -97,6 +97,30 @@ export function flowFrames(
   }
 }
 
+/**
+ * Where a frame added without a full position goes: under the lowest one.
+ * True when it has neither x nor y, so `flowFrames` places it once its size
+ * is final.
+ */
+export function placeNewFrame(
+  existing: ReadonlyArray<WhiteboardFrame>,
+  frame: WhiteboardFrame,
+  rawBox: Record<string, unknown> | undefined
+): boolean {
+  const lowest = existing.reduce(
+    (bottom, item) => Math.max(bottom, item.box.y + item.box.height),
+    0
+  );
+  const y = lowest + (lowest > 0 ? 60 : 40);
+  if (rawBox?.x === undefined && rawBox?.y === undefined) {
+    // No position: provisionally under the lowest frame.
+    frame.box = { ...frame.box, x: 40, y };
+    return true;
+  }
+  if (rawBox?.y === undefined) frame.box = { ...frame.box, y };
+  return false;
+}
+
 function shiftFrame(frame: WhiteboardFrame, dx: number, dy: number): void {
   if (dx === 0 && dy === 0) return;
   frame.box = { ...frame.box, x: frame.box.x + dx, y: frame.box.y + dy };

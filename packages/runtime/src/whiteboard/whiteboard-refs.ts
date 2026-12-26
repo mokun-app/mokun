@@ -8,7 +8,11 @@
  */
 
 import { elementWords, idSlug } from "./whiteboard-spec-elements.js";
-import type { WhiteboardElement, WhiteboardFrame } from "./whiteboard-spec-types.js";
+import type {
+  WhiteboardElement,
+  WhiteboardFrame,
+  WhiteboardSpec
+} from "./whiteboard-spec-types.js";
 
 /** The parts of a board a reference can name (a whole spec, or one being built). */
 export interface BoardItems {
@@ -98,4 +102,28 @@ export function boardRefResolver(board: BoardItems): (ref: unknown) => string | 
     const match = resolveElementRef(board, key);
     return match.id ?? match.ambiguous?.[0];
   };
+}
+
+/** Connectors, pins, votes, and reactions never point at something that is gone. */
+export function dropReferences(spec: WhiteboardSpec, ids: ReadonlySet<string>): void {
+  if (spec.connectors) {
+    spec.connectors = spec.connectors.filter(
+      (item) =>
+        !(item.from !== undefined && ids.has(item.from)) &&
+        !(item.to !== undefined && ids.has(item.to))
+    );
+  }
+  if (spec.comments) {
+    spec.comments = spec.comments.filter(
+      (item) =>
+        !(item.anchor.elementId && ids.has(item.anchor.elementId)) &&
+        !(!item.anchor.elementId && item.anchor.frameId && ids.has(item.anchor.frameId))
+    );
+  }
+  if (spec.reactions) {
+    for (const id of ids) delete spec.reactions[id];
+  }
+  if (spec.votes) {
+    for (const id of ids) delete spec.votes[id];
+  }
 }

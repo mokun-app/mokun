@@ -6,7 +6,7 @@ import {
   whiteboardSpecRelPath,
   type WhiteboardSpec
 } from "./whiteboard-spec.js";
-import { mergeWhiteboardSpec } from "./whiteboard-edit.js";
+import { mergeWhiteboardSpec } from "./whiteboard-edit-merge.js";
 
 describe("normalizeWhiteboardSpec", () => {
   it("accepts a JSON-string spec (coerceArtifactSpec class)", () => {
