@@ -153,52 +153,12 @@ async function runTitleSteps(
   });
 }
 
-/**
- * Wires the idle fork pass (titles after an answer or a session switch) and the
- * session-switch memory consolidation onto `ctx`.
- */
-export function wireIdleForkAndConsolidation(ctx: GuiRuntimeContext): void {
-  // ── Idle fork pass (idle-time only) ───────────────────────────────────
-  // Idle background work (titles) calls the local model, so it
-  // must NOT fire while the model is actively generating — that would stall
-  // the conversation on a single-GPU setup. Two triggers: (1) session switch
-  // (natural idle point), (2) a debounce after the model stops generating and
-  // no new messages arrive. Both run in ONE exclusive lane sharing one
-  // warm prefix — see scheduleIdleForkPass below.
-  /**
-   * Quiet time after the model stops generating before the fork pass starts.
-   * @provenance design
-   */
-  const IDLE_FORK_DEBOUNCE_MS = 45_000;
-  let idleForkTimer: ReturnType<typeof setTimeout> | null = null;
-
-  // ── Idle prompt-fork gate ─────────────────────────────────────────────
-  // Continues the chat-stable KV prefix with one ephemeral brief — never an
-  // alien short-prompt conversation that evicts the warm multi-GB cache.
-  // Abort when the user submits again (see session-lifecycle generating↑).
-  const idlePromptForkGate = new IdlePromptForkGate();
-  ctx.abortIdlePromptFork = () => idlePromptForkGate.abortInFlight();
-
-  let memoryConsolidator: MemoryConsolidator | null = null;
-  let consolidatorBackingService: unknown = null;
-
-  // Consolidation sends memories, not chat history: the focused pick serves it.
-  const consolidationGateway = forwardingGateway(() => mainGatewayOf(ctx, ctx.store));
-  const ensureMemoryConsolidator = (): void => {
-    if (!ctx.memoryService) return;
-    if (!memoryConsolidator || consolidatorBackingService !== ctx.memoryService) {
-      consolidatorBackingService = ctx.memoryService;
-      // Consolidation is a separate alien rewrite — only on session switch
-      // (scheduleMemoryConsolidation), never chained after a fork pass.
-      memoryConsolidator = new MemoryConsolidator({
-        gateway: consolidationGateway,
-        memoryService: ctx.memoryService,
-        getModelId: () => ctx.store.getState().activeModel
-      });
-    }
-  };
-
-  const runForkJob = (job: IdleForkJob): void => {
+/** One fork pass in the gate's exclusive lane: titles on the chat's prefix, then tool sentences. */
+function createForkJobRunner(
+  ctx: GuiRuntimeContext,
+  idlePromptForkGate: IdlePromptForkGate
+): (job: IdleForkJob) => void {
+  return (job) => {
     void idlePromptForkGate
       .runExclusive(async (signal) => {
         const prefix = await job.prefixPromise;
@@ -218,12 +178,30 @@ export function wireIdleForkAndConsolidation(ctx: GuiRuntimeContext): void {
       })
       .catch((e) => console.error("[gui-server] idle fork pass failed:", e));
   };
+}
 
-  const scheduleForkJob = createForkJobScheduler(ctx.sessionHost, runForkJob);
+/** Consolidates the focused project's memories; a session switch is its trigger. */
+function createMemoryConsolidationTrigger(ctx: GuiRuntimeContext): () => void {
+  let memoryConsolidator: MemoryConsolidator | null = null;
+  let consolidatorBackingService: unknown = null;
 
-  ctx.scheduleIdleForkPass = (scope) => scheduleForkJob(idleForkJobFor(ctx, scope));
+  // Consolidation sends memories, not chat history: the focused pick serves it.
+  const consolidationGateway = forwardingGateway(() => mainGatewayOf(ctx, ctx.store));
+  const ensureMemoryConsolidator = (): void => {
+    if (!ctx.memoryService) return;
+    if (!memoryConsolidator || consolidatorBackingService !== ctx.memoryService) {
+      consolidatorBackingService = ctx.memoryService;
+      // Consolidation is a separate alien rewrite — only on session switch
+      // (scheduleMemoryConsolidation), never chained after a fork pass.
+      memoryConsolidator = new MemoryConsolidator({
+        gateway: consolidationGateway,
+        memoryService: ctx.memoryService,
+        getModelId: () => ctx.store.getState().activeModel
+      });
+    }
+  };
 
-  ctx.scheduleMemoryConsolidation = () => {
+  return () => {
     // The project the user is in now (a session switch is its trigger).
     const project = focusedProject(ctx);
     if (
@@ -249,8 +227,21 @@ export function wireIdleForkAndConsolidation(ctx: GuiRuntimeContext): void {
       })
       .catch(() => {});
   };
+}
 
-  ctx.debounceIdleForkPass = (scope) => {
+/**
+ * Quiet time after the model stops generating before the fork pass starts.
+ * @provenance design
+ */
+const IDLE_FORK_DEBOUNCE_MS = 45_000;
+
+/** A finished answer: its title pass now, and one more once the chat stays quiet. */
+function createDebouncedForkPass(
+  ctx: GuiRuntimeContext,
+  scheduleForkJob: (job: IdleForkJob | null) => void
+): (scope: SessionScope) => void {
+  let idleForkTimer: ReturnType<typeof setTimeout> | null = null;
+  return (scope) => {
     // The title shows right after the answer; a submit aborts it like any fork.
     scheduleForkJob(idleForkJobFor(ctx, scope));
     if (idleForkTimer) clearTimeout(idleForkTimer);
@@ -262,4 +253,37 @@ export function wireIdleForkAndConsolidation(ctx: GuiRuntimeContext): void {
     }, IDLE_FORK_DEBOUNCE_MS);
     idleForkTimer.unref?.();
   };
+}
+
+/**
+ * Wires the idle fork pass (titles after an answer or a session switch) and the
+ * session-switch memory consolidation onto `ctx`.
+ */
+export function wireIdleForkAndConsolidation(ctx: GuiRuntimeContext): void {
+  // ── Idle fork pass (idle-time only) ───────────────────────────────────
+  // Idle background work (titles) calls the local model, so it
+  // must NOT fire while the model is actively generating — that would stall
+  // the conversation on a single-GPU setup. Two triggers: (1) session switch
+  // (natural idle point), (2) a debounce after the model stops generating and
+  // no new messages arrive. Both run in ONE exclusive lane sharing one
+  // warm prefix — see scheduleIdleForkPass below.
+
+  // ── Idle prompt-fork gate ─────────────────────────────────────────────
+  // Continues the chat-stable KV prefix with one ephemeral brief — never an
+  // alien short-prompt conversation that evicts the warm multi-GB cache.
+  // Abort when the user submits again (see session-lifecycle generating↑).
+  const idlePromptForkGate = new IdlePromptForkGate();
+  ctx.abortIdlePromptFork = () => idlePromptForkGate.abortInFlight();
+
+  const consolidateMemory = createMemoryConsolidationTrigger(ctx);
+  const scheduleForkJob = createForkJobScheduler(
+    ctx.sessionHost,
+    createForkJobRunner(ctx, idlePromptForkGate)
+  );
+
+  ctx.scheduleIdleForkPass = (scope) => scheduleForkJob(idleForkJobFor(ctx, scope));
+
+  ctx.scheduleMemoryConsolidation = consolidateMemory;
+
+  ctx.debounceIdleForkPass = createDebouncedForkPass(ctx, scheduleForkJob);
 }

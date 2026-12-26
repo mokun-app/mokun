@@ -132,27 +132,35 @@ export interface CompanionProxy extends IpcRouteExtension {
   announceListChange(): void;
 }
 
-export function createCompanionProxy(host: CompanionProxyHost): CompanionProxy {
-  const healthy = new Map<string, number>();
-  const chatSockets = new Set<WebSocket>();
-  const findLease = host.findLease ?? findPhoneListenerLease;
-  const probe =
-    host.probe ?? ((lease) => probeIncumbentHealth({ port: lease.port, authToken: lease.token }));
-  const legOf = (target: ProxyTarget, lease: PhoneListenerLease): ProxyLeg => ({
+/** Where one request goes: the hosting runtime's lease and how the switch screens it. */
+function proxyLegOf(
+  host: CompanionProxyHost,
+  target: ProxyTarget,
+  lease: PhoneListenerLease
+): ProxyLeg {
+  return {
     lease,
     upstream: target.upstream,
     label: target.mode === "chat" ? "chat" : `code ${target.projectId}`,
     allowed: target.mode === "chat" ? () => true : () => host.allowCodeChats(),
-    frameScreen: () => screenFor(target)?.cleared,
+    frameScreen: () => screenFor(host, target)?.cleared,
     audit: host.audit
-  });
+  };
+}
 
-  /** Read per request and per frame, so the switch holds for a phone that is already connected. */
-  const screenFor = (target: ProxyTarget): HiddenChatScreen | undefined =>
-    target.mode === "chat" && !host.allowCodeChats()
-      ? hiddenChatScreen(host.codeChatIds())
-      : undefined;
+/** Read per request and per frame, so the switch holds for a phone that is already connected. */
+function screenFor(host: CompanionProxyHost, target: ProxyTarget): HiddenChatScreen | undefined {
+  return target.mode === "chat" && !host.allowCodeChats()
+    ? hiddenChatScreen(host.codeChatIds())
+    : undefined;
+}
 
+/** Finds the hosting runtime of a target; a healthy answer is remembered for `HEALTH_TTL_MS`. */
+function createLegResolver(host: CompanionProxyHost): (target: ProxyTarget) => Promise<Resolved> {
+  const healthy = new Map<string, number>();
+  const findLease = host.findLease ?? findPhoneListenerLease;
+  const probe =
+    host.probe ?? ((lease) => probeIncumbentHealth({ port: lease.port, authToken: lease.token }));
   async function resolve(target: ProxyTarget): Promise<Resolved> {
     const { projectId, mode } = target;
     if (mode === "code" && !host.allowCodeChats()) {
@@ -164,66 +172,94 @@ export function createCompanionProxy(host: CompanionProxyHost): CompanionProxy {
       return { refusal: { status: 503, body: { error: "runtime_not_running", projectId } } };
     }
     const key = `${lease.port}:${lease.token}`;
-    if ((healthy.get(key) ?? 0) > Date.now()) return { leg: legOf(target, lease) };
+    if ((healthy.get(key) ?? 0) > Date.now()) return { leg: proxyLegOf(host, target, lease) };
     const health = await probe(lease);
     // A live lease whose runtime is too busy to answer in time (a turn starting, a large
     // load) is still the owner: forward and let the request wait, without trusting it longer.
-    if (health.timedOut) return { leg: legOf(target, lease) };
+    if (health.timedOut) return { leg: proxyLegOf(host, target, lease) };
     if (!health.ok || !health.compatible) {
       healthy.delete(key);
       return { refusal: { status: 503, body: { error: "runtime_unhealthy", projectId } } };
     }
     healthy.set(key, Date.now() + HEALTH_TTL_MS);
-    return { leg: legOf(target, lease) };
+    return { leg: proxyLegOf(host, target, lease) };
   }
+  return resolve;
+}
 
+interface ProxyRoutes {
+  resolve: (target: ProxyTarget) => Promise<Resolved>;
+  screenFor: (target: ProxyTarget) => HiddenChatScreen | undefined;
+}
+
+/** One forwarded HTTP request; false leaves it to the gateway's own routes. */
+async function proxyHttp(
+  chatProjectId: string,
+  routes: ProxyRoutes,
+  [req, res, url, identity, server]: Parameters<NonNullable<IpcRouteExtension["http"]>>
+): Promise<boolean> {
+  const target = parseProxyTarget(req.url ?? url.pathname, chatProjectId);
+  // The gateway's own route; it serves nothing else of a runtime, and only a phone is forwarded.
+  if (target?.mode === "chat" && target.rest === "/health") return false;
+  if (!target || identity.kind !== "device" || !isForwardedPath(target)) {
+    sendJson(res, 404, { error: "Not found" });
+    return true;
+  }
+  if (target.rest === "/api/action" && req.method === "POST") {
+    await forwardAction(req, res, identity, server, target, routes);
+    return true;
+  }
+  const screen = routes.screenFor(target);
+  if (screen?.namedByUrl(target.upstream)) {
+    sendJson(res, 404, { error: "Not found" });
+    return true;
+  }
+  const resolved = await routes.resolve(target);
+  if ("refusal" in resolved) sendJson(res, resolved.refusal.status, resolved.refusal.body);
+  else {
+    const state = target.rest === "/api/state" ? screen?.cleared : undefined;
+    forwardHttp(resolved.leg, req, res, identity, undefined, state);
+  }
+  return true;
+}
+
+/** One phone socket: queued until its hosting runtime is known, then bridged. */
+function proxySocket(
+  chatProjectId: string,
+  chatSockets: Set<WebSocket>,
+  resolve: ProxyRoutes["resolve"],
+  [ws, req, identity]: Parameters<NonNullable<IpcRouteExtension["websocket"]>>
+): boolean {
+  const target = parseProxyTarget(req.url, chatProjectId);
+  if (!target || identity.kind !== "device") {
+    ws.close(4403, "Forbidden");
+    return true;
+  }
+  if (target.mode === "chat") {
+    chatSockets.add(ws);
+    ws.on("close", () => chatSockets.delete(ws));
+  }
+  const queued: Array<{ data: RawData; isBinary: boolean }> = [];
+  ws.on("message", (data, isBinary) => queued.push({ data, isBinary }));
+  void resolve(target).then((resolved) => {
+    if ("refusal" in resolved) {
+      ws.close(resolved.refusal.status === 403 ? 4403 : 4503, resolved.refusal.body.error);
+    } else {
+      bridgeSocket(resolved.leg, ws, req, identity, queued);
+    }
+  });
+  return true;
+}
+
+export function createCompanionProxy(host: CompanionProxyHost): CompanionProxy {
+  const chatSockets = new Set<WebSocket>();
+  const routes: ProxyRoutes = {
+    resolve: createLegResolver(host),
+    screenFor: (target) => screenFor(host, target)
+  };
   return {
-    http: async (req, res, url, identity, server) => {
-      const target = parseProxyTarget(req.url ?? url.pathname, host.chatProjectId);
-      // The gateway's own route; it serves nothing else of a runtime, and only a phone is forwarded.
-      if (target?.mode === "chat" && target.rest === "/health") return false;
-      if (!target || identity.kind !== "device" || !isForwardedPath(target)) {
-        sendJson(res, 404, { error: "Not found" });
-        return true;
-      }
-      if (target.rest === "/api/action" && req.method === "POST") {
-        await forwardAction(req, res, identity, server, target, { resolve, screenFor });
-        return true;
-      }
-      const screen = screenFor(target);
-      if (screen?.namedByUrl(target.upstream)) {
-        sendJson(res, 404, { error: "Not found" });
-        return true;
-      }
-      const resolved = await resolve(target);
-      if ("refusal" in resolved) sendJson(res, resolved.refusal.status, resolved.refusal.body);
-      else {
-        const state = target.rest === "/api/state" ? screen?.cleared : undefined;
-        forwardHttp(resolved.leg, req, res, identity, undefined, state);
-      }
-      return true;
-    },
-    websocket: (ws, req, identity) => {
-      const target = parseProxyTarget(req.url, host.chatProjectId);
-      if (!target || identity.kind !== "device") {
-        ws.close(4403, "Forbidden");
-        return true;
-      }
-      if (target.mode === "chat") {
-        chatSockets.add(ws);
-        ws.on("close", () => chatSockets.delete(ws));
-      }
-      const queued: Array<{ data: RawData; isBinary: boolean }> = [];
-      ws.on("message", (data, isBinary) => queued.push({ data, isBinary }));
-      void resolve(target).then((resolved) => {
-        if ("refusal" in resolved) {
-          ws.close(resolved.refusal.status === 403 ? 4403 : 4503, resolved.refusal.body.error);
-        } else {
-          bridgeSocket(resolved.leg, ws, req, identity, queued);
-        }
-      });
-      return true;
-    },
+    http: (...request) => proxyHttp(host.chatProjectId, routes, request),
+    websocket: (...socket) => proxySocket(host.chatProjectId, chatSockets, routes.resolve, socket),
     announceListChange: () => {
       for (const ws of chatSockets) {
         if (ws.readyState === WebSocket.OPEN) ws.send('{"type":"sessionListUpdated"}');
@@ -239,10 +275,7 @@ async function forwardAction(
   identity: IpcClientIdentity,
   server: IpcRouteServer,
   target: ProxyTarget,
-  legs: {
-    resolve: (target: ProxyTarget) => Promise<Resolved>;
-    screenFor: (target: ProxyTarget) => HiddenChatScreen | undefined;
-  }
+  legs: ProxyRoutes
 ): Promise<void> {
   const body = await readIpcActionBody(req, res);
   if (body === null) return;

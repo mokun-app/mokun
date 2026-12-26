@@ -59,6 +59,24 @@ function designRecord(configDir: string, projectRoot: string): ProjectRecord | u
   );
 }
 
+/** Add one settled batch of `root` to what the design at `projectRoot` waits to sync. */
+function addToPending(
+  pending: Map<string, Map<string, Pending>>,
+  projectRoot: string,
+  root: string,
+  batch: WorkspaceChangeBatch
+): void {
+  const roots = pending.get(projectRoot) ?? new Map<string, Pending>();
+  const entry = roots.get(root) ?? { paths: new Set<string>(), overflow: false };
+  entry.overflow ||= batch.overflow;
+  for (const rel of batch.paths) {
+    if (entry.paths.size < MAX_PENDING_PATHS) entry.paths.add(rel);
+    else entry.overflow = true;
+  }
+  roots.set(root, entry);
+  pending.set(projectRoot, roots);
+}
+
 /** Start syncing designs with their sources; returns the stop function. No-op outside chat mode. */
 export function startDesignSourceSync(
   ctx: WiringContext,
@@ -111,15 +129,7 @@ export function startDesignSourceSync(
     for (const project of ctx.projects.known()) {
       if (!project.designProject) continue;
       if (!project.chat?.readOnlyRoots.some((entry) => path.resolve(entry) === root)) continue;
-      const roots = pending.get(project.root) ?? new Map<string, Pending>();
-      const entry = roots.get(root) ?? { paths: new Set<string>(), overflow: false };
-      entry.overflow ||= batch.overflow;
-      for (const rel of batch.paths) {
-        if (entry.paths.size < MAX_PENDING_PATHS) entry.paths.add(rel);
-        else entry.overflow = true;
-      }
-      roots.set(root, entry);
-      pending.set(project.root, roots);
+      addToPending(pending, project.root, root, batch);
       const waiting = timers.get(project.root);
       if (waiting) clearTimeout(waiting);
       const timer = setTimeout(() => flush(project.root), debounceMs);

@@ -71,6 +71,26 @@ export function wireSharedAgentServices(ctx: GuiRuntimeContext): void {
   );
 }
 
+/** A chat's replay trace beside its session, mirrored under the config dir and into OTLP. */
+function sessionTraceRecorder(ctx: GuiRuntimeContext, sessionId: string): ReplayTraceRecorder {
+  const harnessBuild = process.env.MOKUN_BUILD_HASH ?? "development";
+  const safeId = sessionId.replace(/[^A-Za-z0-9._-]/g, "_");
+  const primary = new ReplayTraceRecorder(resolveSessionEventsPath(ctx.sessionsDir, sessionId), {
+    sessionId,
+    harnessBuild
+  });
+  // Keep soak/debug traces under configDir as a mirror of the session-sidecar log.
+  primary.mirrorTo(
+    new ReplayTraceRecorder(
+      path.join(ctx.configDir, "traces", safeId, `${Date.now()}-${randomUUID()}.jsonl`),
+      { sessionId, harnessBuild, traceId: primary.traceId }
+    )
+  );
+  // OTLP export is a sink of this trace stream; inert unless OTEL_EXPORTER_OTLP_* is set.
+  attachOtelTraceSink(primary, { sessionId, serviceVersion: getBuildHash() });
+  return primary;
+}
+
 /**
  * Construct one conversation's `AgentController`. Every dep reads THIS scope
  * (store, pick, folder, pins, checkpoints, executor) — never the focused-
@@ -102,27 +122,7 @@ export function buildSessionController(
     selectionStore: ctx.selectionStore,
     workspaceRoot: getEffectiveWorkspaceRoot(ctx, scope),
     sessionsDir: ctx.sessionsDir,
-    traceRecorderFactory: (sessionId) => {
-      const harnessBuild = process.env.MOKUN_BUILD_HASH ?? "development";
-      const safeId = sessionId.replace(/[^A-Za-z0-9._-]/g, "_");
-      const primary = new ReplayTraceRecorder(
-        resolveSessionEventsPath(ctx.sessionsDir, sessionId),
-        {
-          sessionId,
-          harnessBuild
-        }
-      );
-      // Keep soak/debug traces under configDir as a mirror of the session-sidecar log.
-      primary.mirrorTo(
-        new ReplayTraceRecorder(
-          path.join(ctx.configDir, "traces", safeId, `${Date.now()}-${randomUUID()}.jsonl`),
-          { sessionId, harnessBuild, traceId: primary.traceId }
-        )
-      );
-      // OTLP export is a sink of this trace stream; inert unless OTEL_EXPORTER_OTLP_* is set.
-      attachOtelTraceSink(primary, { sessionId, serviceVersion: getBuildHash() });
-      return primary;
-    },
+    traceRecorderFactory: (sessionId) => sessionTraceRecorder(ctx, sessionId),
     docsyncManager: ctx.docsyncController,
     memoryInjector: scope.memoryInjector ?? null,
     checkpointManager: scope.checkpointManager,
