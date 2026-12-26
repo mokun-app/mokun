@@ -33,13 +33,8 @@ import {
   type StatSignature
 } from "./checkpoint-entry.js";
 import type { ShellObservedChange } from "./checkpoint-types.js";
-import {
-  addHashedBytes,
-  ensureGhostRepo,
-  ghostGit,
-  scopePathspec,
-  type GhostRepo
-} from "./shell-ghost-repo.js";
+import { addHashedBytes, ensureGhostRepo } from "./shell-ghost-repo.js";
+import { ghostGit, scopePathspec, type GhostRepo } from "./shell-ghost-git.js";
 
 export interface ShellGhostBudget {
   entries: number;
@@ -203,6 +198,110 @@ async function blobSizes(ghost: ShellGhost, oids: string[]): Promise<Map<string,
   return sizes;
 }
 
+/** What differs from the ghost index: snapshotted files changed or gone, and every untracked file. */
+async function diffSinceCapture(
+  ghost: ShellGhost
+): Promise<{ diffed: IndexChange[]; postUntracked: string[] }> {
+  const { repo, indexFile } = ghost;
+  const spec = scopePathspec(repo);
+  await ghostGit(repo, indexFile, ["update-index", "-q", "--refresh", "--ignore-submodules"], {
+    allowFailure: true
+  });
+  const diffed = parseRawDiff(
+    await ghostGit(repo, indexFile, [
+      "diff-files",
+      "-z",
+      "--raw",
+      "--no-renames",
+      "--ignore-submodules",
+      "--",
+      spec
+    ])
+  ).filter((change) => change.mode !== "160000");
+  const postUntracked = nulList(
+    await ghostGit(repo, indexFile, ["ls-files", "-o", "--exclude-standard", "-z", "--", spec])
+  ).filter((rel) => !rel.endsWith("/"));
+  return { diffed, postUntracked };
+}
+
+/** Modified / deleted snapshotted files: pre-images from the index, within budget. */
+async function stagePreImages(
+  ghost: ShellGhost,
+  diffed: IndexChange[],
+  stageDir: string
+): Promise<Set<string>> {
+  const { repo, indexFile, budget } = ghost;
+  const sizes = await blobSizes(
+    ghost,
+    diffed.map((change) => change.oid)
+  );
+  const staged: IndexChange[] = [];
+  let bytes = 0;
+  for (const change of diffed) {
+    const size = sizes.get(change.oid);
+    if (size === undefined || size > budget.fileBytes || bytes + size > budget.bytes) continue;
+    if (staged.length >= budget.entries) break;
+    staged.push(change);
+    bytes += size;
+  }
+  if (staged.length > 0) {
+    await ghostGit(
+      repo,
+      indexFile,
+      ["checkout-index", "-f", "-z", "--stdin", `--prefix=${stageDir}/`],
+      {
+        input: `${staged.map((change) => change.rel).join("\0")}\0`
+      }
+    );
+  }
+  return new Set(staged.map((change) => change.rel));
+}
+
+function reportSnapshotted(
+  repo: GhostRepo,
+  diffed: IndexChange[],
+  stagedSet: Set<string>,
+  stageDir: string,
+  push: (change: ShellObservedChange) => void
+): void {
+  for (const change of diffed) {
+    const absPath = absOf(repo, change.rel);
+    const kind = change.status === "D" || !lstatOrNull(absPath) ? "deleted" : "modified";
+    const preImage = path.join(stageDir, ...change.rel.split("/"));
+    if (stagedSet.has(change.rel) && lstatOrNull(preImage)) {
+      push({ absPath, change: kind, preImage });
+    } else {
+      push({ absPath, change: kind, unrestorable: OVER_BUDGET });
+    }
+  }
+}
+
+/**
+ * Files outside the snapshot: a changed signature is reported, never restored.
+ * Returns how many could not be compared.
+ */
+function reportUncovered(
+  ghost: ShellGhost,
+  postUntracked: string[],
+  push: (change: ShellObservedChange) => void
+): number {
+  let untrackedUnknown = 0;
+  const post = new Set(postUntracked);
+  for (const [rel, before] of ghost.uncovered) {
+    const absPath = absOf(ghost.repo, rel);
+    const now = signatureOf(absPath);
+    if (before === null) {
+      untrackedUnknown += 1;
+      continue;
+    }
+    if (now === null) push({ absPath, change: "deleted", unrestorable: OVER_BUDGET });
+    else if (post.has(rel) && !sameSignature(before, now)) {
+      push({ absPath, change: "modified", unrestorable: OVER_BUDGET });
+    }
+  }
+  return untrackedUnknown;
+}
+
 /**
  * Compare the workspace with the ghost after the command settled. Consumes
  * the ghost (its index is removed); the caller owns `stageDir` and removes it
@@ -210,85 +309,20 @@ async function blobSizes(ghost: ShellGhost, oids: string[]): Promise<Map<string,
  */
 export async function observeShellGhost(ghost: ShellGhost): Promise<ShellGhostObservation> {
   const { repo, indexFile, budget } = ghost;
-  const spec = scopePathspec(repo);
   const stageDir = path.join(repo.ghostDir, `stage-${randomUUID().slice(0, 12)}`);
   try {
-    await ghostGit(repo, indexFile, ["update-index", "-q", "--refresh", "--ignore-submodules"], {
-      allowFailure: true
-    });
-    const diffed = parseRawDiff(
-      await ghostGit(repo, indexFile, [
-        "diff-files",
-        "-z",
-        "--raw",
-        "--no-renames",
-        "--ignore-submodules",
-        "--",
-        spec
-      ])
-    ).filter((change) => change.mode !== "160000");
-    const postUntracked = nulList(
-      await ghostGit(repo, indexFile, ["ls-files", "-o", "--exclude-standard", "-z", "--", spec])
-    ).filter((rel) => !rel.endsWith("/"));
+    const { diffed, postUntracked } = await diffSinceCapture(ghost);
 
     const changes: ShellObservedChange[] = [];
     let omitted = 0;
-    let untrackedUnknown = 0;
     const push = (change: ShellObservedChange): void => {
       if (changes.length >= budget.entries) omitted += 1;
       else changes.push(change);
     };
 
-    // Modified / deleted snapshotted files: pre-images from the index, within budget.
-    const sizes = await blobSizes(
-      ghost,
-      diffed.map((change) => change.oid)
-    );
-    const staged: IndexChange[] = [];
-    let bytes = 0;
-    for (const change of diffed) {
-      const size = sizes.get(change.oid);
-      if (size === undefined || size > budget.fileBytes || bytes + size > budget.bytes) continue;
-      if (staged.length >= budget.entries) break;
-      staged.push(change);
-      bytes += size;
-    }
-    if (staged.length > 0) {
-      await ghostGit(
-        repo,
-        indexFile,
-        ["checkout-index", "-f", "-z", "--stdin", `--prefix=${stageDir}/`],
-        {
-          input: `${staged.map((change) => change.rel).join("\0")}\0`
-        }
-      );
-    }
-    const stagedSet = new Set(staged.map((change) => change.rel));
-    for (const change of diffed) {
-      const absPath = absOf(repo, change.rel);
-      const kind = change.status === "D" || !lstatOrNull(absPath) ? "deleted" : "modified";
-      const preImage = path.join(stageDir, ...change.rel.split("/"));
-      if (stagedSet.has(change.rel) && lstatOrNull(preImage)) {
-        push({ absPath, change: kind, preImage });
-      } else {
-        push({ absPath, change: kind, unrestorable: OVER_BUDGET });
-      }
-    }
-
-    // Files outside the snapshot: a changed signature is reported, never restored.
-    const post = new Set(postUntracked);
-    for (const [rel, before] of ghost.uncovered) {
-      const absPath = absOf(repo, rel);
-      const now = signatureOf(absPath);
-      if (before === null) {
-        untrackedUnknown += 1;
-        continue;
-      }
-      if (now === null) push({ absPath, change: "deleted", unrestorable: OVER_BUDGET });
-      else if (post.has(rel) && !sameSignature(before, now)) {
-        push({ absPath, change: "modified", unrestorable: OVER_BUDGET });
-      }
-    }
+    const stagedSet = await stagePreImages(ghost, diffed, stageDir);
+    reportSnapshotted(repo, diffed, stagedSet, stageDir, push);
+    const untrackedUnknown = reportUncovered(ghost, postUntracked, push);
     // Created: neither in the snapshot nor known before.
     for (const rel of postUntracked.sort()) {
       if (ghost.uncovered.has(rel)) continue;

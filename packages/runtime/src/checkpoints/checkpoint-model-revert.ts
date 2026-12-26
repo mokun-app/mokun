@@ -65,13 +65,50 @@ export type ModelRevertOutcome =
   | { ok: true; restored: string[]; deleted: string[]; consumed: Set<CheckpointFileEntry> }
   | { ok: false; error: string; conflicts: string[] };
 
-export function commitModelRevert(input: {
+interface ModelRevertInput {
   files: readonly CheckpointFileEntry[];
   /** Requested subjects already in entry form; unlocatable ones come in `preConflicts`. */
   subjects: readonly string[];
   preConflicts: readonly string[];
   space: RestoreSpace;
-}): ModelRevertOutcome {
+}
+
+/** Why an entry may not be reverted, or null when it may. */
+function revertConflict(
+  entry: CheckpointFileEntry,
+  space: RestoreSpace,
+  cache: FingerprintCache
+): string | null {
+  // Judge the path below its root — never the directories the workspace lives in.
+  const rootRelative = path.isAbsolute(entry.relPath)
+    ? path.relative(space.rootOf(entry.relPath), entry.relPath)
+    : entry.relPath;
+  if (isSensitiveRevertPath(rootRelative)) {
+    return `${entry.relPath}: path is outside the authorized revert boundary`;
+  }
+  if (!entry.postWrite) {
+    return `${entry.relPath}: no agent-owned post-write fingerprint`;
+  }
+  let entryAbs: string;
+  try {
+    entryAbs = space.toAbs(entry.relPath);
+  } catch (error) {
+    return `${entry.relPath}: ${unknownErrorMessage(error, "refused")}`;
+  }
+  if (!fingerprintMatches(entry.postWrite, entryAbs, cache)) {
+    return `${entry.relPath}: current bytes differ from the agent-owned post-write state`;
+  }
+  if (!isEntryRestorable(entry)) {
+    return `${entry.relPath}: pre-image was not captured (too large or unreadable)`;
+  }
+  return null;
+}
+
+/** The entries the requested subjects expand to, and every reason to refuse. */
+function planModelRevert(input: ModelRevertInput): {
+  planned: Set<CheckpointFileEntry>;
+  conflicts: string[];
+} {
   const conflicts = [...input.preConflicts];
   const cache = new FingerprintCache();
   const planned = new Set<CheckpointFileEntry>();
@@ -85,38 +122,39 @@ export function commitModelRevert(input: {
     }
     for (const entry of entries) {
       if (planned.has(entry)) continue;
-      // Judge the path below its root — never the directories the workspace lives in.
-      const rootRelative = path.isAbsolute(entry.relPath)
-        ? path.relative(input.space.rootOf(entry.relPath), entry.relPath)
-        : entry.relPath;
-      if (isSensitiveRevertPath(rootRelative)) {
-        conflicts.push(`${entry.relPath}: path is outside the authorized revert boundary`);
-        continue;
-      }
-      if (!entry.postWrite) {
-        conflicts.push(`${entry.relPath}: no agent-owned post-write fingerprint`);
-        continue;
-      }
-      let entryAbs: string;
-      try {
-        entryAbs = input.space.toAbs(entry.relPath);
-      } catch (error) {
-        conflicts.push(`${entry.relPath}: ${unknownErrorMessage(error, "refused")}`);
-        continue;
-      }
-      if (!fingerprintMatches(entry.postWrite, entryAbs, cache)) {
-        conflicts.push(
-          `${entry.relPath}: current bytes differ from the agent-owned post-write state`
-        );
-        continue;
-      }
-      if (!isEntryRestorable(entry)) {
-        conflicts.push(`${entry.relPath}: pre-image was not captured (too large or unreadable)`);
-        continue;
-      }
-      planned.add(entry);
+      const conflict = revertConflict(entry, input.space, cache);
+      if (conflict !== null) conflicts.push(conflict);
+      else planned.add(entry);
     }
   }
+  return { planned, conflicts };
+}
+
+/** Puts the bytes from before a failed commit back, best-effort. */
+function rollbackRevert(
+  space: RestoreSpace,
+  touched: readonly CheckpointFileEntry[],
+  current: ReadonlyMap<CheckpointFileEntry, Buffer | null>
+): void {
+  for (const entry of touched) {
+    try {
+      const abs = space.toAbs(entry.relPath);
+      const bytes = current.get(entry) ?? null;
+      // Directory/link/relocation entries are best-effort here; file bytes are exact.
+      if (bytes === null) {
+        if ((entry.kind ?? "file") === "file" && !entry.trash && existsSync(abs)) unlinkSync(abs);
+      } else {
+        mkdirSync(path.dirname(abs), { recursive: true });
+        writeFileSync(abs, bytes);
+      }
+    } catch (rollbackError) {
+      console.warn("[checkpoint] revert rollback failed:", rollbackError);
+    }
+  }
+}
+
+export function commitModelRevert(input: ModelRevertInput): ModelRevertOutcome {
+  const { planned, conflicts } = planModelRevert(input);
   if (conflicts.length > 0) {
     return { ok: false, error: "Revert validation failed; no files changed.", conflicts };
   }
@@ -133,21 +171,7 @@ export function commitModelRevert(input: {
     stopOnError: true
   });
   if (failures.length > 0) {
-    for (const entry of [...outcomes.keys()]) {
-      try {
-        const abs = input.space.toAbs(entry.relPath);
-        const bytes = current.get(entry) ?? null;
-        // Directory/link/relocation entries are best-effort here; file bytes are exact.
-        if (bytes === null) {
-          if ((entry.kind ?? "file") === "file" && !entry.trash && existsSync(abs)) unlinkSync(abs);
-        } else {
-          mkdirSync(path.dirname(abs), { recursive: true });
-          writeFileSync(abs, bytes);
-        }
-      } catch (rollbackError) {
-        console.warn("[checkpoint] revert rollback failed:", rollbackError);
-      }
-    }
+    rollbackRevert(input.space, [...outcomes.keys()], current);
     return { ok: false, error: failures[0]!.message, conflicts: [] };
   }
   return {

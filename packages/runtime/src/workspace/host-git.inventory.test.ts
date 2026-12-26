@@ -17,7 +17,7 @@ const RUNTIME_SRC_MARKER = "packages/runtime/src/";
 /** Starts git on something other than the user's workspace, with its own contract. */
 const OTHER_CONTRACT: Record<string, string> = {
   "workspace/host-git.ts": "the owner",
-  "checkpoints/shell-ghost-repo.ts": "private git dir in the project state folder",
+  "checkpoints/shell-ghost-git.ts": "private git dir in the project state folder",
   "skills/registry/github-repo-fetch.ts": "shallow fetch of a remote into a scratch directory",
   "design/design-sources.ts": "clone of a remote design source into a scratch directory"
 };

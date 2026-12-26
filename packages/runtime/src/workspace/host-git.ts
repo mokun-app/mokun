@@ -26,7 +26,7 @@
  * opens after the user's answer; a run without a permission channel never opens
  * it, so those actions refuse instead of running unasked.
  *
- * Shell ghost snapshots (`checkpoints/shell-ghost-repo.ts`) extend the same
+ * Shell ghost snapshots (`checkpoints/shell-ghost-git.ts`) extend the same
  * base with the settings that keep their private repository byte-exact.
  */
 

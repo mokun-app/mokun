@@ -17,7 +17,8 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { projectStatePath } from "../project-state/project-state-dir.js";
 import { gitDeadline } from "../platform/learned-exec.js";
 import { resolveDeadline } from "../utils/learned-deadline.js";
-import { ensureGhostRepo, runGit } from "./shell-ghost-repo.js";
+import { ensureGhostRepo } from "./shell-ghost-repo.js";
+import { runGit } from "./shell-ghost-git.js";
 
 describe("ensureGhostRepo memo", () => {
   it("follows a folder that becomes a checkout and back", async () => {
