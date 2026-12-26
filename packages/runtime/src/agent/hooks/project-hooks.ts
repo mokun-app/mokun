@@ -3,37 +3,28 @@ import type { ToolMiddleware } from "../tool-middleware.js";
 import {
   appendNotRun,
   MAX_HOOK_OUTPUT_CHARS,
-  runCommandHook,
   type HookRunResult
 } from "../../hooks/hook-command.js";
 import {
   appendContext,
   invalidMatcherReason,
   toolExecutionFailed,
-  matches,
   toolInput
 } from "../../hooks/hook-call-io.js";
-import { changedHookScriptReason } from "../../hooks/hook-script-refs.js";
 import type { MokunHookEvent } from "../../hooks/hooks-config-normalize.js";
+import type { ProjectHooksTrustStatus } from "../../hooks/project-hooks-trust.js";
 import {
-  IMPORTED_HOOKS_TRUST_STORE,
-  pinnedHookScripts,
-  resolveProjectHooksTrust,
-  type ProjectHooksTrustStatus
-} from "../../hooks/project-hooks-trust.js";
-import { loadImportedClaudeHooks, loadTrustedLayerHooks } from "./hook-layers.js";
-import {
-  getProjectHooksPath,
-  layerPaths,
-  loadProjectHooks,
-  WITHHELD_CONFIG,
-  type MokunHookGroupsByEvent,
-  type MokunHookMatcherGroup,
-  type MokunProjectHooksConfig,
-  type HookLayerOverrides,
-  type HookTrustScope,
-  type SkillHookGroupsOptions,
-  type SkillHookSource
+  loadHookSet,
+  type LoadedProjectHooks,
+  type ProjectHookRunnerOptions
+} from "./hook-load.js";
+import { runHookGroups, type HookLayer, type LayeredHookGroup } from "./hook-run.js";
+import type {
+  MokunHookGroupsByEvent,
+  MokunProjectHooksConfig,
+  HookTrustScope,
+  SkillHookGroupsOptions,
+  SkillHookSource
 } from "./hook-config.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
 import { canonicalJson } from "../../utils/canonical-json.js";
@@ -107,34 +98,6 @@ function sameArguments(final: string, judged: string | undefined): boolean {
   }
 }
 
-/** Where a hook group came from; only `user` (managed + user files) may grant `allow`. */
-type HookLayer = "user" | "project" | "imported" | "skill";
-
-interface LayeredHookGroup {
-  group: MokunHookMatcherGroup;
-  layer: HookLayer;
-}
-
-export interface ProjectHookRunnerOptions extends HookLayerOverrides {
-  /** Mokun's global config dir — where the user's hooks consent lives. */
-  configDir: string;
-}
-
-/** Every hook file as loaded and its consent — shared by every session view. */
-interface LoadedProjectHooks {
-  config: MokunProjectHooksConfig;
-  trust: ProjectHooksTrustStatus;
-  /** Managed + user files (outside every workspace): run without a consent record. */
-  layers: MokunProjectHooksConfig[];
-  /** Imported Claude hooks — run only when `importedTrust` is `trusted`. */
-  imported: MokunProjectHooksConfig;
-  importedTrust: ProjectHooksTrustStatus;
-  /** Script digests the consented project / imported hooks run (re-checked per run). */
-  pinnedScripts: Record<string, string>;
-  /** Problems already shown to the model for this load; a reload shows them again. */
-  reportedProblems: Set<string>;
-}
-
 /**
  * Calls whose PreToolUse verdict is held at once: a batch's calls are consumed
  * within that batch, so only the latest few can still be live.
@@ -165,7 +128,7 @@ export class ProjectHookRunner {
     private readonly options: ProjectHookRunnerOptions,
     shared?: LoadedProjectHooks
   ) {
-    this.loaded = shared ?? this.load();
+    this.loaded = shared ?? loadHookSet(this.workspaceRoot, this.options);
   }
 
   /** A conversation's runner over the same loaded project hooks. */
@@ -175,7 +138,7 @@ export class ProjectHookRunner {
 
   /** Re-read the project hooks file (every session view sees the result). */
   reload(): void {
-    Object.assign(this.loaded, this.load());
+    Object.assign(this.loaded, loadHookSet(this.workspaceRoot, this.options));
   }
 
   private get config(): MokunProjectHooksConfig {
@@ -185,50 +148,6 @@ export class ProjectHookRunner {
   /** Consent state of the config this runner loaded last. */
   trustStatus(): ProjectHooksTrustStatus {
     return this.loaded.trust;
-  }
-
-  /**
-   * The file on disk only runs when the user approved exactly this content
-   * (`project-hooks-trust.ts`); otherwise the runner enforces no project
-   * hooks. Skill hooks have their own per-package consent (`SkillHookSource`).
-   */
-  private load(): LoadedProjectHooks {
-    const onDisk = loadProjectHooks(this.workspaceRoot);
-    const trust = resolveProjectHooksTrust(this.options.configDir, this.workspaceRoot, onDisk);
-    const runnable = trust.state === "trusted" || trust.state === "inactive";
-    if (!runnable) {
-      console.warn(
-        `[hooks] ${getProjectHooksPath(this.workspaceRoot)} is ${trust.state === "changed" ? "changed since the user approved it" : "not approved by the user"}; ` +
-          "project hooks stay off until it is saved from Mokun's Project Hooks settings"
-      );
-    }
-    const paths = layerPaths(this.options.configDir, this.workspaceRoot, this.options);
-    const imported = loadImportedClaudeHooks(paths);
-    const importedTrust = resolveProjectHooksTrust(
-      this.options.configDir,
-      this.workspaceRoot,
-      imported.config,
-      IMPORTED_HOOKS_TRUST_STORE
-    );
-    if (importedTrust.state === "untrusted" || importedTrust.state === "changed") {
-      console.warn(
-        `[hooks] hooks imported from ${imported.sources.join(", ")} stay off until the user approves them in Project Hooks settings`
-      );
-    }
-    const config = runnable ? onDisk : WITHHELD_CONFIG;
-    const importedConfig = importedTrust.state === "trusted" ? imported.config : WITHHELD_CONFIG;
-    return {
-      config,
-      trust,
-      layers: loadTrustedLayerHooks(paths),
-      imported: importedConfig,
-      importedTrust,
-      pinnedScripts: {
-        ...pinnedHookScripts(config, this.workspaceRoot),
-        ...pinnedHookScripts(importedConfig, this.workspaceRoot)
-      },
-      reportedProblems: new Set()
-    };
   }
 
   /**
@@ -403,75 +322,14 @@ export class ProjectHookRunner {
     const notRun: string[] = this.newProblems(groups);
     if (groups.length === 0)
       return notRun.length > 0 ? { blocked: false, notRun } : { blocked: false };
-    let additionalContext = "";
-    let systemMessage = "";
-    let allow = false;
-    let updatedInput: Record<string, unknown> | undefined;
-    let current = input;
-    const withheld = new Set<HookLayer>();
-
-    for (const { group, layer } of groups) {
-      if (withheld.has(layer) || !matches(group.matcher, event, current)) continue;
-      for (const hook of group.hooks ?? []) {
-        if (hook.type !== "command" || !hook.command.trim()) continue;
-        // A consented repository / imported hook runs only while the scripts
-        // it calls still have the approved content; otherwise its layer is
-        // withheld (reload → `changed`) until the user approves it again.
-        const changed =
-          layer === "project" || layer === "imported"
-            ? changedHookScriptReason(hook, this.workspaceRoot, this.loaded.pinnedScripts)
-            : undefined;
-        if (changed) {
-          notRun.push(changed);
-          withheld.add(layer);
-          this.reload();
-          break;
-        }
-        const result = await runCommandHook(
-          hook,
-          this.workspaceRoot,
-          { ...current, hook_event_name: event },
-          // Skill hooks run inside the agent's shell sandbox (`skill-hook-spawn.ts`);
-          // repository / imported hooks keep their own consent and a host spawn
-          // without credentials; only the user's own files get the full environment.
-          group.skillTrust !== undefined
-            ? "skill-sandbox"
-            : layer === "user"
-              ? "user-host"
-              : "project-host"
-        );
-        notRun.push(...(result.notRun ?? []));
-        if (result.blocked) return notRun.length > 0 ? { ...result, notRun } : result;
-        if (event === "PreToolUse" && hook.failClosed === true && result.notRun?.length) {
-          return { blocked: true, reason: "a fail-closed hook did not complete", notRun };
-        }
-        if (result.additionalContext) additionalContext += `${result.additionalContext}\n`;
-        if (result.systemMessage) systemMessage += `${result.systemMessage}\n`;
-        if (event === "PreToolUse") {
-          // An allow covers only the input its own hook saw: any rewrite
-          // withdraws it, and a user-layer hook re-grants it for its own result.
-          if (result.updatedInput) allow = false;
-          if (result.allow && layer === "user") allow = true;
-          if (result.updatedInput) {
-            // Later hooks see the input the earlier ones produced.
-            updatedInput = result.updatedInput;
-            current = {
-              ...current,
-              tool_input: updatedInput,
-              tool_input_raw: JSON.stringify(updatedInput)
-            };
-          }
-        }
-      }
-    }
-
-    return {
-      blocked: false,
-      ...(allow ? { allow: true } : {}),
-      ...(updatedInput ? { updatedInput } : {}),
-      ...(additionalContext.trim() ? { additionalContext: additionalContext.trim() } : {}),
-      ...(systemMessage.trim() ? { systemMessage: systemMessage.trim() } : {}),
-      ...(notRun.length > 0 ? { notRun } : {})
-    };
+    return runHookGroups({
+      event,
+      input,
+      groups,
+      notRun,
+      workspaceRoot: this.workspaceRoot,
+      loaded: this.loaded,
+      reload: () => this.reload()
+    });
   }
 }
