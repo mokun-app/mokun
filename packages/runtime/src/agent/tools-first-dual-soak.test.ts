@@ -14,7 +14,7 @@ import { LoopTurnContext } from "./orchestrator/loop-turn/loop-turn-context.js";
 import { prepareControllerTools } from "./prepare-tools.js";
 import { CODE_PLANNING_TOOLS, resolveFullCodeSurfacePins } from "./code-surface-policy.js";
 import { freeCapitalizedNames } from "../tools/missing-imports.js";
-import { assessWriteHighRiskAction } from "./provenance/high-risk-action-guard.js";
+import { assessWriteHighRiskAction } from "./provenance/write-high-risk-action.js";
 import { buildToolResultProvenance } from "./provenance/tool-result-provenance.js";
 import { UntrustedContentLedger } from "./provenance/untrusted-content-ledger.js";
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";

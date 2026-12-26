@@ -381,7 +381,7 @@ const TOOL_NAME_TABLE_ALLOWLIST: Record<string, number> = {
   "agent/permission/permission-ask-policy.ts": 1,
   "agent/project-layer-renderer.ts": 1,
   "agent/project-map/project-map-guards.ts": 1,
-  "agent/provenance/egress-destination-policy.ts": 2,
+  "agent/provenance/egress-destinations.ts": 2,
   "agent/provenance/result-origin.ts": 1,
   "agent/workplan/slice-orchestrator.ts": 1,
   "agent/sub-agent/sub-agent-loop-guards.ts": 1,

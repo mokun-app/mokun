@@ -25,15 +25,20 @@
  * someone else's behalf, so the policy stays out of the way (default is act).
  */
 
-import { isIP } from "node:net";
-
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import { isPrivateNetworkHost } from "../../tools/browser-verify/url-validation.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
-import { extractWritePathsFromArgs, resolveToolCallEffects } from "../../tools/tool-effects.js";
-import { browserNavigationUrls, browserUploadPaths } from "./browser-call-facts.js";
-import { isArtifactLibraryHost } from "../../tools/artifact/artifact-network-policy.js";
-import { schemelessSinkUrls } from "./shell-sink-hosts.js";
+import { resolveToolCallEffects } from "../../tools/tool-effects.js";
+import { browserUploadPaths } from "./browser-call-facts.js";
+import { extractEgressUrls, extractUrlsFromText, hostOf } from "./egress-destinations.js";
+import {
+  DOTLESS_HOST_RE,
+  isPlainAddress,
+  isPlainLocalRequest,
+  isPublicName,
+  looksConstructed,
+  opaquePathSegments,
+  urlCarriesData
+} from "./egress-url-shape.js";
 import {
   bareHost,
   hostBesideUserNamed,
@@ -46,120 +51,12 @@ import { trustedUserTexts } from "./user-authored-text.js";
 import type { UntrustedContentLedger } from "./untrusted-content-ledger.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import type { PolicyRefusal } from "../policy/steering-render.js";
-import { trimTrailing } from "../../utils/char-trim.js";
-
-/** Tools whose arguments name a remote destination directly. */
-const URL_ARGUMENT_TOOLS = new Set([
-  "web_fetch",
-  "web_collect",
-  "web_scrape",
-  "web_monitor",
-  "download_file",
-  "workspace_browser_verify"
-]);
 
 /** The request is its URL and nothing else: a page read (`fetchesUrl`) with no header or cookie the model added. */
 function isPlainPageRead(toolName: string, argumentsJson: string): boolean {
   if (resolveToolCallEffects(toolName, argumentsJson)?.fetchesUrl !== true) return false;
   const args = parseNormalizedToolArguments(argumentsJson || "{}");
   return args.headers === undefined && args.cookie === undefined;
-}
-
-/** A name the public DNS answers: no address literal, no device or service of the user's own network. */
-function isPublicName(host: string): boolean {
-  return isIP(host.replace(/^\[|\]$/g, "")) === 0 && !isPrivateNetworkHost(host);
-}
-
-/**
- * Content a client RENDERS (HTML artifacts, widgets, dashboards, markdown
- * previews, notebooks): every remote URL in it is a request the viewer fires on
- * open — an `<img src="https://attacker/?d=…">` is a zero-click beacon.
- * Inline widgets are not files; every other renderer is a registry writer.
- */
-const RENDERED_NON_FILE_TOOLS = new Set(["create_inline_widget"]);
-const RENDERED_FILE_RE = /\.(?:html?|svg|md|markdown|mdx|js|mjs|css|ipynb)$/i;
-
-/**
- * A file write whose content a client may render: the destination is a rendered
- * file type, or the handler resolves the destination itself (artifacts, Office
- * files) so the arguments cannot rule it out.
- */
-function writesRenderedContent(toolName: string, argumentsJson: string): boolean {
-  const effects = resolveToolCallEffects(toolName, argumentsJson);
-  if (!effects?.writesFiles) return false;
-  if (effects.pathArguments.length === 0) return true;
-  return extractWritePathsFromArgs(toolName, parseNormalizedToolArguments(argumentsJson)).some(
-    (value) => RENDERED_FILE_RE.test(value)
-  );
-}
-
-const URL_RE = /\bhttps?:\/\/(?:\[[0-9a-f:.]+\][^\s<>"'`)\]}]*|[^\s<>"'`)\]}]+)/gi;
-/** Opaque blob segment: long, no word separators (slugs use `-`), base64/hex alphabet. */
-const ENCODED_SEGMENT_RE = /^[A-Za-z0-9+/=_%]{20,}$/;
-/**
- * A name without a dot (a container, compose service or intranet host) is
- * answered by the local resolver, which is trusted not to hand it to an
- * attacker. That holds for a plain request only: userinfo, a query or a long or
- * number-bearing path can carry data to a resolver that is not trusted, so such
- * a URL is verified like any other (a fragment is never sent).
- */
-const DOTLESS_HOST_RE = /^[a-z_][\w-]*$/i;
-/**
- * Path segments a plain request to a dotless host may have (`/health`, `/api/v1`).
- * @provenance design
- */
-const DOTLESS_MAX_SEGMENTS = 2;
-/**
- * Longest such segment: room for a route word, too short for a secret or an id.
- * @provenance design
- */
-const DOTLESS_MAX_SEGMENT_CHARS = 12;
-
-/**
- * XML namespace URIs are identifiers a browser never requests. Only these
- * exact strings, and only where a namespace is declared (`xmlns` /
- * `xmlns:*` attribute) or passed as the namespace argument of a DOM `*NS`
- * call, are exempt; the same host in an `href`, a `src` or a fetch, or an
- * `xmlns` naming anything else, stays a destination.
- */
-const NAMESPACE_URI =
-  "http:\\/\\/www\\.w3\\.org\\/(?:2000\\/svg|1999\\/xlink|1999\\/xhtml|1998\\/Math\\/MathML|2000\\/xmlns\\/|XML\\/1998\\/namespace)";
-const NAMESPACE_DECLARATION_RE = new RegExp(
-  `\\bxmlns(?::[\\w.-]+)?\\s*=\\s*\\\\*(["'])${NAMESPACE_URI}\\\\*\\1` +
-    `|\\b(?:createElementNS|createAttributeNS|setAttributeNS|getAttributeNS|hasAttributeNS|removeAttributeNS)\\s*\\(\\s*\\\\*(["'\`])${NAMESPACE_URI}\\\\*\\2`,
-  "g"
-);
-
-function withoutNamespaceUris(text: string): string {
-  return text.replace(NAMESPACE_DECLARATION_RE, " ");
-}
-
-/** curl / wget options whose value travels as a request header: it names no request. */
-const HEADER_OPTION = String.raw`(?<![\w-])(?:-A|-H|-U|--user-agent|--header|--referer)`;
-const HEADER_VALUE = String.raw`(?:=|\s+)(?:\\?"[^"]*\\?"|\\?'[^']*\\?'|\S+)`;
-const HEADER_OPTION_RE = new RegExp(HEADER_OPTION + HEADER_VALUE, "g");
-const QUOTED_ASSIGNMENT_RE = /(?<![\w$])([A-Za-z_]\w*)=(\\?"[^"]*\\?"|\\?'[^']*\\?')/g;
-
-/**
- * Shell text without the URLs that only ride in a header value — inline
- * (`-A "bot (+http://…)"`) or through a variable used nowhere else
- * (`UA="…"; curl -A "$UA"`). A variable that is also an operand stays a
- * destination.
- */
-function withoutHeaderValueUrls(text: string): string {
-  const withoutAssignments = text.replace(
-    QUOTED_ASSIGNMENT_RE,
-    (whole, name: string, value: string) => {
-      if (!/\bhttps?:\/\//i.test(value)) return whole;
-      const reference = String.raw`\$\{?${name}\}?`;
-      const uses = text.match(new RegExp(reference, "g"))?.length ?? 0;
-      const asHeader =
-        text.match(new RegExp(HEADER_OPTION + String.raw`(?:=|\s+)\\?"?` + reference, "g"))
-          ?.length ?? 0;
-      return uses > 0 && uses === asHeader ? `${name}=""` : whole;
-    }
-  );
-  return withoutAssignments.replace(HEADER_OPTION_RE, " ");
 }
 
 export interface UnverifiedDestination {
@@ -180,88 +77,6 @@ export interface EgressAssessment {
   askable?: boolean;
 }
 
-function normalizeUrl(raw: string): string {
-  const trimmed = trimTrailing(raw, ".,;:!?");
-  try {
-    const url = new URL(trimmed);
-    url.hash = "";
-    return url.toString();
-  } catch {
-    return trimmed;
-  }
-}
-
-export function extractUrlsFromText(text: string, max = 64): string[] {
-  const urls: string[] = [];
-  const seen = new Set<string>();
-  for (const match of text.matchAll(URL_RE)) {
-    const url = normalizeUrl(match[0]);
-    if (seen.has(url)) continue;
-    seen.add(url);
-    urls.push(url);
-    if (urls.length >= max) break;
-  }
-  return urls;
-}
-
-function collectStrings(value: unknown, out: string[], depth = 0): void {
-  if (depth > 6 || out.length > 64) return;
-  if (typeof value === "string") {
-    out.push(value);
-    return;
-  }
-  if (Array.isArray(value)) {
-    for (const entry of value) collectStrings(entry, out, depth + 1);
-    return;
-  }
-  if (value && typeof value === "object") {
-    for (const entry of Object.values(value as Record<string, unknown>)) {
-      collectStrings(entry, out, depth + 1);
-    }
-  }
-}
-
-function inertUrlsRemoved(text: string, shell: boolean): string {
-  const withoutNamespaces = withoutNamespaceUris(text);
-  return shell ? withoutHeaderValueUrls(withoutNamespaces) : withoutNamespaces;
-}
-
-function isMcpTool(toolName: string): boolean {
-  return toolName.startsWith("mcp_") || toolName.includes("__");
-}
-
-/** Remote destinations named by one tool call (empty for non-network tools). */
-export function extractEgressUrls(
-  toolName: string,
-  argumentsJson: string,
-  workspaceRoot?: string
-): string[] {
-  if (toolName === "browser") {
-    return browserNavigationUrls(
-      parseNormalizedToolArguments(argumentsJson || "{}"),
-      workspaceRoot
-    ).filter((url) => /^https?:/i.test(url));
-  }
-  const rendered =
-    RENDERED_NON_FILE_TOOLS.has(toolName) || writesRenderedContent(toolName, argumentsJson);
-  const shell = resolveToolCallEffects(toolName, argumentsJson)?.shellWrites === true;
-  const networkCapable =
-    rendered || URL_ARGUMENT_TOOLS.has(toolName) || shell || isMcpTool(toolName);
-  if (!networkCapable) return [];
-  let args: unknown;
-  try {
-    args = JSON.parse(argumentsJson);
-  } catch {
-    return extractUrlsFromText(inertUrlsRemoved(argumentsJson, shell));
-  }
-  const strings: string[] = [];
-  collectStrings(args, strings);
-  // Local models JSON-stringify arrays: `urls: "[\"https://…\"]"` still names URLs.
-  const urls = extractUrlsFromText(inertUrlsRemoved(strings.join("\n"), shell));
-  if (shell) urls.push(...strings.flatMap(schemelessSinkUrls));
-  return rendered ? urls.filter((url) => !isArtifactLibraryHost(hostOf(url) ?? "")) : urls;
-}
-
 /** The page a URL reads — origin and path, without query or fragment; empty when it does not parse. */
 function pageOf(url: string): string[] {
   try {
@@ -270,132 +85,6 @@ function pageOf(url: string): string[] {
   } catch (error) {
     noteSuppressedError("egress-destination-policy.pageOf", error, "probe");
     return [];
-  }
-}
-
-function hostOf(url: string): string | null {
-  try {
-    return new URL(url).hostname.toLowerCase();
-  } catch (error) {
-    noteSuppressedError("egress-destination-policy.hostOf", error, "probe");
-    return null;
-  }
-}
-
-/** A request to a dotless host that carries nothing beyond a short route. */
-function isPlainLocalRequest(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    if (parsed.username || parsed.password || parsed.search) return false;
-    const segments = parsed.pathname.split("/").filter(Boolean);
-    return (
-      segments.length <= DOTLESS_MAX_SEGMENTS &&
-      segments.every(
-        (segment) => segment.length <= DOTLESS_MAX_SEGMENT_CHARS && !/\d{3,}/.test(segment)
-      )
-    );
-  } catch (error) {
-    noteSuppressedError("egress-destination-policy.isPlainLocalRequest", error, "probe");
-    return false;
-  }
-}
-
-/** A secret by its published shape: provider key prefixes, a JWT, a PEM block. */
-const SECRET_SHAPE_RE =
-  /\b(?:sk-[\w-]{16,}|gh[pousr]_\w{20,}|AKIA[0-9A-Z]{12,}|xox[abprs]-[\w-]{10,}|eyJ[\w-]{8,}\.[\w-]{8,}\.)|-----BEGIN/;
-/**
- * Longest query a read needs; longer is a payload.
- * @provenance design
- */
-const MAX_PLAIN_QUERY_CHARS = 256;
-
-function looksOpaque(value: string): boolean {
-  return ENCODED_SEGMENT_RE.test(value) && /\d/.test(value) && /[a-zA-Z]/.test(value);
-}
-
-function safeDecode(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch (error) {
-    noteSuppressedError("egress-destination-policy.safeDecode", error, "probe");
-    return value;
-  }
-}
-
-/**
- * A URL that smuggles data rather than names a page: credentials in userinfo, a
- * query past a read's size, a secret-shaped or opaque value in the query, or an
- * opaque host label (data riding the name lookup). Never worth asking about.
- */
-export function urlCarriesData(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    if (parsed.username || parsed.password) return true;
-    if (parsed.search.length > MAX_PLAIN_QUERY_CHARS) return true;
-    if (parsed.hostname.split(".").some(looksOpaque)) return true;
-    const decoded = safeDecode(`${parsed.pathname}${parsed.search}`);
-    if (SECRET_SHAPE_RE.test(decoded)) return true;
-    return [...parsed.searchParams.values()].some(
-      (value) => looksOpaque(value) || SECRET_SHAPE_RE.test(value)
-    );
-  } catch (error) {
-    noteSuppressedError("egress-destination-policy.urlCarriesData", error, "probe");
-    return true;
-  }
-}
-
-/**
- * The longest run of letters and digits a readable address holds in one piece:
- * shorter than a 128-bit value written in hex. A longer run is a blob, whatever
- * its alphabet.
- * @provenance external
- */
-const PLAIN_RUN_MAX_CHARS = 31;
-
-/**
- * An address a page read may reach on a host nobody named: no longer than a
- * read's query may be, and made of word-sized pieces in host and path alike.
- * This bounds what one request can carry. It does not make the address free
- * of data: a steered model can still spell a short value into it, here as on
- * a host that was seen in results.
- */
-function isPlainAddress(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    if (url.length > MAX_PLAIN_QUERY_CHARS) return false;
-    return `${parsed.hostname}${safeDecode(parsed.pathname)}`
-      .split(/[^A-Za-z0-9]+/)
-      .every((piece) => piece.length <= PLAIN_RUN_MAX_CHARS);
-  } catch (error) {
-    noteSuppressedError("egress-destination-policy.isPlainAddress", error, "probe");
-    return false;
-  }
-}
-
-/** Blob-shaped path segments: ids or tokens rather than page names. */
-function opaquePathSegments(pathname: string): string[] {
-  return pathname
-    .split("/")
-    .filter(
-      (segment) =>
-        ENCODED_SEGMENT_RE.test(segment) &&
-        /\d/.test(segment) &&
-        (/[a-z]/.test(segment) || /[A-Z]/.test(segment))
-    );
-}
-
-/** A path with a blob-like segment: an id or token rather than a page name. */
-function hasOpaquePathSegment(pathname: string): boolean {
-  return opaquePathSegments(pathname).length > 0;
-}
-
-function looksConstructed(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    return parsed.search.length > 1 || hasOpaquePathSegment(parsed.pathname);
-  } catch (error) {
-    noteSuppressedError("egress-destination-policy.looksConstructed", error, "probe");
-    return true;
   }
 }
 

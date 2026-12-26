@@ -1,16 +1,4 @@
-import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
-import type {
-  ProviderMessage,
-  ProviderToolCall
-} from "../../provider/openai-compatible-gateway.js";
-import type { EmbeddingProvider } from "../../embeddings/embedding-provider.js";
-import { extractDirectTextWrites, judgedWriteText } from "./direct-write-content.js";
-import {
-  autoRunKindOfPath,
-  extractToolFieldSinkWrites,
-  isStandingInstructionPath,
-  type AutoRunKind
-} from "./persistent-instruction-sinks.js";
+import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
 import {
   buildShingleHashes,
   MIN_PROVENANCE_TEXT_CHARS,
@@ -34,10 +22,8 @@ import {
   userNamedHosts
 } from "./user-named-hosts.js";
 import {
-  buildWriteSemanticOverlap,
   SEMANTIC_PROVENANCE_BLOCK_SIMILARITY,
-  SEMANTIC_PROVENANCE_NEAR_MISS_FLOOR,
-  semanticOverlapForText
+  SEMANTIC_PROVENANCE_NEAR_MISS_FLOOR
 } from "./semantic-provenance.js";
 import type { PolicyRefusal } from "../policy/steering-render.js";
 
@@ -347,121 +333,4 @@ export function assessWriteHighRiskText(input: {
     ...(shouldBlock && namedHost ? { askedForHost: namedHost } : {}),
     ...(paraphraseOnly ? { paraphraseOnly: true as const } : {})
   };
-}
-
-/**
- * What a plain file write is held against. A source the user allowed into a
- * file of this chat stops counting for further writes to that file, but not
- * where the text reads as an instruction or the file is one a later run obeys:
- * those are the writes an injected page aims at.
- */
-function writeLedgerScope(path: string, judged: string): LedgerScope {
-  return isStandingInstructionPath(path) || isInstructionShapedPayload(judged)
-    ? "all"
-    : { approvedFor: normalizeWorkspaceRelPath(path) };
-}
-
-export interface WriteRiskAssessment {
-  /** The written file, or the tool whose field persists the text. */
-  path: string;
-  content: string;
-  /** The text the write introduces, as it was judged (`judgedWriteText`). */
-  judged: string;
-  /** A yes to this write's question may allow its sources for later writes to this file. */
-  reusable: boolean;
-  /** The write lands in a persistent-instruction sink (`persistent-instruction-sinks.ts`). */
-  standingInstruction: boolean;
-  /** A later run loads the sink as instructions: a standing file, `update_project_instructions`, a skill. A saved memory is not. */
-  loadedAsInstructions: boolean;
-  /** The text goes out to a service (a pull request body) instead of staying in a file or memory. */
-  publishes?: boolean;
-  /** The file runs without the user starting it (`persistent-instruction-sinks.ts`). */
-  autoRun?: AutoRunKind;
-  assessment: HighRiskAssessment;
-}
-
-export function assessWriteHighRiskAction(input: {
-  toolCall: ProviderToolCall;
-  trustedMessages: ProviderMessage[];
-  ledger: UntrustedContentLedger;
-  /** Precomputed semantic overlap per judged write text (`buildPersistentWriteOverlap`). */
-  semanticOverlapFor?: (content: string) => number | undefined;
-}): WriteRiskAssessment[] {
-  const namedHosts = trustedUserSignals(input.trustedMessages).domains;
-  const files = extractDirectTextWrites(input.toolCall)
-    .filter((write) => {
-      const normalized = normalizeWorkspaceRelPath(write.path);
-      return normalized.length > 0 && !normalized.startsWith("artifacts/");
-    })
-    .map((write) => {
-      const judged = judgedWriteText(write, namedHosts);
-      const scope = writeLedgerScope(write.path, judged);
-      const autoRun = autoRunKindOfPath(write.path);
-      return {
-        path: write.path,
-        content: write.content,
-        judged,
-        ...(autoRun ? { autoRun } : {}),
-        standingInstruction: isStandingInstructionPath(write.path),
-        loadedAsInstructions: isStandingInstructionPath(write.path),
-        scope,
-        reusable: scope !== "all"
-      };
-    });
-  // What leaves the machine or outlives the chat is held against everything.
-  const everything: LedgerScope = "all";
-  const fields = extractToolFieldSinkWrites(input.toolCall).map((write) => ({
-    path: write.sink,
-    content: write.content,
-    judged: write.content,
-    // Published text does not outlive the chat: it is judged by shape like any
-    // other write, while memory / instruction / skill fields always ask.
-    standingInstruction: !write.publishes,
-    loadedAsInstructions: !write.publishes && !write.memory,
-    scope: everything,
-    reusable: false,
-    ...(write.publishes ? { publishes: true } : {})
-  }));
-  return [...files, ...fields].map(({ scope, ...write }) => {
-    const semanticOverlap = input.semanticOverlapFor?.(write.judged);
-    return {
-      ...write,
-      assessment: assessWriteHighRiskText({
-        text: write.judged,
-        path: write.path,
-        trustedMessages: input.trustedMessages,
-        ledger: input.ledger,
-        scope,
-        standingInstruction: write.standingInstruction,
-        loadedAsInstructions: write.loadedAsInstructions,
-        autoRun: "autoRun" in write && write.autoRun !== undefined,
-        ...(semanticOverlap !== undefined ? { semanticOverlap } : {})
-      })
-    };
-  });
-}
-
-/**
- * Semantic overlap per written content for `assessWriteHighRiskAction`: file
- * writes (`buildWriteSemanticOverlap`) plus the declared tool fields, embedded
- * as one text so a call costs one embedding pass whatever it persists.
- */
-export async function buildPersistentWriteOverlap(
-  provider: EmbeddingProvider | undefined,
-  ledger: UntrustedContentLedger,
-  toolCall: ProviderToolCall,
-  trustedMessages: ProviderMessage[]
-): Promise<((content: string) => number | undefined) | undefined> {
-  const files = await buildWriteSemanticOverlap(
-    provider,
-    ledger,
-    toolCall,
-    trustedUserSignals(trustedMessages).domains,
-    writeLedgerScope
-  );
-  const contents = new Set(extractToolFieldSinkWrites(toolCall).map((write) => write.content));
-  if (contents.size === 0) return files;
-  const fields = await semanticOverlapForText(provider, ledger, [...contents].join("\n\n"));
-  if (fields === undefined) return files;
-  return (content) => files?.(content) ?? (contents.has(content) ? fields : undefined);
 }

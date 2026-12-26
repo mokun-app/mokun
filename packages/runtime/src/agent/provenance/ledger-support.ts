@@ -4,7 +4,7 @@
  */
 
 import { normalizeWorkspaceRelPath } from "../../workspace/workspace-scan-utils.js";
-import { extractEgressUrls } from "./egress-destination-policy.js";
+import { extractEgressUrls } from "./egress-destinations.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { trimTrailing } from "../../utils/char-trim.js";
 

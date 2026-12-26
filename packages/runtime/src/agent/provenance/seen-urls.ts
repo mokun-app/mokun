@@ -3,7 +3,7 @@
  * the pages calls named while nothing untrusted was in context.
  */
 
-import { extractUrlsFromText } from "./egress-destination-policy.js";
+import { extractUrlsFromText } from "./egress-destinations.js";
 import { appendBounded, parsedUrl } from "./ledger-support.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 

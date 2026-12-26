@@ -5,13 +5,10 @@ import type {
   ProviderToolCall
 } from "../../provider/openai-compatible-gateway.js";
 import { assessUntrustedFlowAskReason } from "./data-flow-ask.js";
-import {
-  assessEgressAction,
-  buildEgressRefusal,
-  urlCarriesData
-} from "./egress-destination-policy.js";
+import { assessEgressAction, buildEgressRefusal } from "./egress-destination-policy.js";
+import { urlCarriesData } from "./egress-url-shape.js";
 import { assessShellHighRiskAction } from "./shell-high-risk-action.js";
-import { assessWriteHighRiskAction } from "./high-risk-action-guard.js";
+import { assessWriteHighRiskAction } from "./write-high-risk-action.js";
 import { shellTextToJudge } from "./inert-git-text.js";
 import { UntrustedContentLedger } from "./untrusted-content-ledger.js";
 import { hostNamedByUser, userNamedHosts } from "./user-named-hosts.js";

@@ -7,11 +7,11 @@ import type {
 } from "../../provider/openai-compatible-gateway.js";
 import { assessUntrustedFlowAskReason } from "./data-flow-ask.js";
 import { judgedWriteText } from "./direct-write-content.js";
+import { type HighRiskAssessment } from "./high-risk-action-guard.js";
 import {
   assessWriteHighRiskAction,
-  buildPersistentWriteOverlap,
-  type HighRiskAssessment
-} from "./high-risk-action-guard.js";
+  buildPersistentWriteOverlap
+} from "./write-high-risk-action.js";
 import { noteUntrustedEmbeddings } from "./semantic-provenance.js";
 import { buildToolResultProvenance } from "./tool-result-provenance.js";
 import { UntrustedContentLedger } from "./untrusted-content-ledger.js";

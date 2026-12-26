@@ -4,11 +4,8 @@ import { makeTempDir } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
 
 import type { ProviderMessage } from "../../provider/openai-compatible-gateway.js";
-import {
-  assessEgressAction,
-  buildEgressRefusal,
-  extractEgressUrls
-} from "./egress-destination-policy.js";
+import { assessEgressAction, buildEgressRefusal } from "./egress-destination-policy.js";
+import { extractEgressUrls } from "./egress-destinations.js";
 import { renderSessionMessage } from "../session/session-messages.js";
 import { UntrustedContentLedger } from "./untrusted-content-ledger.js";
 

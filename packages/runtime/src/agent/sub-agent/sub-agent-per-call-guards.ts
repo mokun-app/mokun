@@ -33,11 +33,13 @@ import {
   shellSemanticOverlap
 } from "../provenance/shell-high-risk-action.js";
 import {
-  assessWriteHighRiskAction,
-  buildPersistentWriteOverlap,
   SHELL_UNTRUSTED_INSTRUCTION_BLOCK,
   writeUntrustedInstructionBlock
 } from "../provenance/high-risk-action-guard.js";
+import {
+  assessWriteHighRiskAction,
+  buildPersistentWriteOverlap
+} from "../provenance/write-high-risk-action.js";
 import type { UntrustedContentLedger } from "../provenance/untrusted-content-ledger.js";
 import {
   assessEgressAction,

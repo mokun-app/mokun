@@ -33,12 +33,11 @@ import {
   shellSemanticOverlap,
   shellTextToJudge
 } from "./shell-high-risk-action.js";
+import { PROVENANCE_NEAR_MISS_FLOOR, type HighRiskAssessment } from "./high-risk-action-guard.js";
 import {
   assessWriteHighRiskAction,
-  buildPersistentWriteOverlap,
-  PROVENANCE_NEAR_MISS_FLOOR,
-  type HighRiskAssessment
-} from "./high-risk-action-guard.js";
+  buildPersistentWriteOverlap
+} from "./write-high-risk-action.js";
 import { standingTextPreview } from "./persistent-instruction-sinks.js";
 import { assessEgressAction, assessFileEgress } from "./egress-destination-policy.js";
 import {

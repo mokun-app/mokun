@@ -6,12 +6,14 @@ import type { ProviderMessage } from "../../provider/openai-compatible-gateway.j
 import type { ProviderToolCall } from "../../provider/openai-compatible-gateway.js";
 import { assessShellHighRiskAction, shellCallHeldBySandbox } from "./shell-high-risk-action.js";
 import {
-  assessWriteHighRiskAction,
-  buildPersistentWriteOverlap,
   isInstructionShapedPayload,
   nearMissScore,
   SHELL_UNTRUSTED_INSTRUCTION_BLOCK
 } from "./high-risk-action-guard.js";
+import {
+  assessWriteHighRiskAction,
+  buildPersistentWriteOverlap
+} from "./write-high-risk-action.js";
 import { renderSessionMessage } from "../session/session-messages.js";
 import {
   noteUntrustedEmbeddings,

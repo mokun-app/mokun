@@ -18,7 +18,7 @@ import { assessUntrustedFlowAskReason } from "./data-flow-ask.js";
 import {
   assessWriteHighRiskAction,
   buildPersistentWriteOverlap
-} from "./high-risk-action-guard.js";
+} from "./write-high-risk-action.js";
 import {
   autoRunKindOfPath,
   extractToolFieldSinkWrites,
