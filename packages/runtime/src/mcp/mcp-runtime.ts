@@ -14,7 +14,7 @@ import {
   type PendingMcpServerWire
 } from "./project-trust.js";
 import type { McpClientHandlers } from "./mcp-capabilities.js";
-import type { McpOAuthConfig } from "../contracts/mcp-types.js";
+import type { McpOAuthConfig, McpServerConfig } from "../contracts/mcp-types.js";
 import type { OsSecretStore } from "../utils/os-secret-core.js";
 
 import {
@@ -157,6 +157,57 @@ export function blockMcpProjectServerEntry(paths: McpRuntimePaths, serverName: s
   blockProjectMcpServer(paths.configDir, paths.workspaceRoot, serverName);
 }
 
+/** What a configured server of this surface launches or dials; nothing when it names neither. */
+function enabledServerOf(
+  server: McpServerConfig,
+  workspaceRoot: string,
+  trustedRepo: ReadonlySet<string>
+): EnabledMcpServer[] {
+  if (server.transport === "stdio" && (server.command || isBundledMcpName(server.name))) {
+    const bundledLaunch = isBundledMcpName(server.name)
+      ? resolveBundledMcpLaunch(server.name)
+      : null;
+    const rawCommand = bundledLaunch?.command ?? server.command;
+    if (!rawCommand) return [];
+    const command = bundledLaunch ? rawCommand : expandMcpLaunchPath(rawCommand, workspaceRoot);
+    const launchCwd = resolveMcpLaunchCwd(server, workspaceRoot);
+    const args =
+      bundledLaunch?.args ?? server.args?.map((arg) => expandMcpLaunchPath(arg, workspaceRoot));
+    const env = bundledLaunch?.env ? { ...(server.env ?? {}), ...bundledLaunch.env } : server.env;
+    return [
+      {
+        kind: "stdio",
+        name: server.name,
+        command,
+        ...(args && args.length > 0 ? { args } : {}),
+        ...(env ? { env } : {}),
+        ...(launchCwd ? { cwd: launchCwd } : {}),
+        ...(trustedRepo.has(server.name) ? { workspaceTrusted: true } : {}),
+        ...(typeof server.timeoutMs === "number" ? { timeoutMs: server.timeoutMs } : {}),
+        // Bundled names always launch the bundled binary, so its declaration holds.
+        ...(bundledLaunch && getBundledMcpDefinition(server.name)?.readOnly
+          ? { readOnly: true }
+          : {}),
+        ...(bundledLaunch ? { hostOwned: true } : {})
+      }
+    ];
+  }
+  if ((server.transport === "streamable-http" || server.transport === "sse") && server.url) {
+    return [
+      {
+        kind: "http",
+        name: server.name,
+        url: server.url,
+        transport: server.transport,
+        ...(server.headers ? { headers: server.headers } : {}),
+        ...(server.oauth ? { oauth: server.oauth } : {}),
+        ...(typeof server.timeoutMs === "number" ? { timeoutMs: server.timeoutMs } : {})
+      }
+    ];
+  }
+  return [];
+}
+
 /**
  * The servers a project starts: the effective config minus what the project
  * switched off for itself (`projectDisabled`, which lands in `disabled`).
@@ -195,56 +246,7 @@ export async function loadEnabledMcpServers(
   const trustedRepo = new Set(result.trustedRepoNames ?? []);
   const enabled = surfaceServers
     .filter((server) => server.enabled)
-    .flatMap((server): EnabledMcpServer[] => {
-      if (server.transport === "stdio" && (server.command || isBundledMcpName(server.name))) {
-        const bundledLaunch = isBundledMcpName(server.name)
-          ? resolveBundledMcpLaunch(server.name)
-          : null;
-        const rawCommand = bundledLaunch?.command ?? server.command;
-        if (!rawCommand) return [];
-        const command = bundledLaunch
-          ? rawCommand
-          : expandMcpLaunchPath(rawCommand, paths.workspaceRoot);
-        const launchCwd = resolveMcpLaunchCwd(server, paths.workspaceRoot);
-        const args =
-          bundledLaunch?.args ??
-          server.args?.map((arg) => expandMcpLaunchPath(arg, paths.workspaceRoot));
-        const env = bundledLaunch?.env
-          ? { ...(server.env ?? {}), ...bundledLaunch.env }
-          : server.env;
-        return [
-          {
-            kind: "stdio",
-            name: server.name,
-            command,
-            ...(args && args.length > 0 ? { args } : {}),
-            ...(env ? { env } : {}),
-            ...(launchCwd ? { cwd: launchCwd } : {}),
-            ...(trustedRepo.has(server.name) ? { workspaceTrusted: true } : {}),
-            ...(typeof server.timeoutMs === "number" ? { timeoutMs: server.timeoutMs } : {}),
-            // Bundled names always launch the bundled binary, so its declaration holds.
-            ...(bundledLaunch && getBundledMcpDefinition(server.name)?.readOnly
-              ? { readOnly: true }
-              : {}),
-            ...(bundledLaunch ? { hostOwned: true } : {})
-          }
-        ];
-      }
-      if ((server.transport === "streamable-http" || server.transport === "sse") && server.url) {
-        return [
-          {
-            kind: "http",
-            name: server.name,
-            url: server.url,
-            transport: server.transport,
-            ...(server.headers ? { headers: server.headers } : {}),
-            ...(server.oauth ? { oauth: server.oauth } : {}),
-            ...(typeof server.timeoutMs === "number" ? { timeoutMs: server.timeoutMs } : {})
-          }
-        ];
-      }
-      return [];
-    });
+    .flatMap((server) => enabledServerOf(server, paths.workspaceRoot, trustedRepo));
 
   return {
     total: surfaceServers.length,

@@ -56,8 +56,8 @@ export class McpAutoOnboardingService {
   constructor(private readonly paths: McpAutoOnboardingPaths) {}
 
   async build(): Promise<McpBuildResult> {
-    const issues = [];
-    const sources = [];
+    const issues: McpValidationIssue[] = [];
+    const sources: McpSourceConfig[] = [];
     const unreadable: string[] = [];
 
     if (fs.existsSync(this.paths.globalConfigPath)) {
@@ -115,23 +115,8 @@ export class McpAutoOnboardingService {
       }
     }
 
-    // MCP servers of enabled Claude plugins — only where the trust gate runs,
-    // so each one waits as a pending server until the user trusts it.
     if (this.paths.configDir && this.paths.workspaceRoot) {
-      let order = 10_000;
-      for (const plugin of discoverClaudePluginComponents(
-        this.paths.homeDir ?? os.homedir(),
-        this.paths.workspaceRoot
-      )) {
-        if (!plugin.mcp) continue;
-        const result = validateMcpConfigValue(
-          renamePluginServers(plugin.mcp.config, plugin.install.pluginName),
-          { kind: "fragment", filePath: plugin.mcp.sourcePath, priority: 2, order: order++ }
-        );
-        issues.push(...result.issues);
-        if (result.source) sources.push(result.source);
-        else unreadable.push(plugin.mcp.sourcePath);
-      }
+      this.addPluginSources(this.paths.workspaceRoot, sources, issues, unreadable);
     }
 
     if (this.paths.configDir && this.paths.workspaceRoot) {
@@ -143,6 +128,32 @@ export class McpAutoOnboardingService {
       ...this.applyTrustGate(buildEffectiveMcpConfig({ sources, issues })),
       unreadable
     };
+  }
+
+  /**
+   * MCP servers of enabled Claude plugins — only where the trust gate runs,
+   * so each one waits as a pending server until the user trusts it.
+   */
+  private addPluginSources(
+    workspaceRoot: string,
+    sources: McpSourceConfig[],
+    issues: McpValidationIssue[],
+    unreadable: string[]
+  ): void {
+    let order = 10_000;
+    for (const plugin of discoverClaudePluginComponents(
+      this.paths.homeDir ?? os.homedir(),
+      workspaceRoot
+    )) {
+      if (!plugin.mcp) continue;
+      const result = validateMcpConfigValue(
+        renamePluginServers(plugin.mcp.config, plugin.install.pluginName),
+        { kind: "fragment", filePath: plugin.mcp.sourcePath, priority: 2, order: order++ }
+      );
+      issues.push(...result.issues);
+      if (result.source) sources.push(result.source);
+      else unreadable.push(plugin.mcp.sourcePath);
+    }
   }
 
   /** Other tools' repo files rank below every `.mokun` source and wait for trust like them. */

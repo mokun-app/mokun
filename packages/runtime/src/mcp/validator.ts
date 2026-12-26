@@ -148,17 +148,6 @@ function validateServer(
   }
 
   const name = value.name;
-  const transport = value.transport;
-  const enabled = value.enabled;
-  const timeoutMs = value.timeoutMs;
-  const command = value.command;
-  const args = value.args;
-  const url = value.url;
-  const env = value.env;
-  const headers = value.headers;
-  const cwd = value.cwd;
-  const oauth = value.oauth;
-
   if (typeof name !== "string" || name.trim().length === 0) {
     issues.push({
       severity: "error",
@@ -168,78 +157,61 @@ function validateServer(
     return undefined;
   }
 
-  if (typeof transport !== "string" || !ALLOWED_TRANSPORTS.has(transport)) {
-    issues.push({
-      severity: "error",
-      filePath,
-      serverName: name,
-      message: "server.transport must be one of stdio, sse, streamable-http"
-    });
+  const problem = serverFieldProblem(value);
+  if (problem !== undefined) {
+    issues.push({ severity: "error", filePath, serverName: name, message: problem });
     return undefined;
   }
 
-  if (typeof enabled !== "boolean") {
-    issues.push({
-      severity: "error",
-      filePath,
-      serverName: name,
-      message: "server.enabled must be a boolean"
-    });
-    return undefined;
+  return toServerConfig(value, name);
+}
+
+/** The first field of a named server entry that makes it unusable, if any. */
+function serverFieldProblem(value: Record<string, unknown>): string | undefined {
+  const { transport, enabled, timeoutMs, command, args, url } = value;
+
+  if (typeof transport !== "string" || !ALLOWED_TRANSPORTS.has(transport)) {
+    return "server.transport must be one of stdio, sse, streamable-http";
   }
+
+  if (typeof enabled !== "boolean") return "server.enabled must be a boolean";
 
   if (typeof timeoutMs !== "number" || timeoutMs < 100 || timeoutMs > 300000) {
-    issues.push({
-      severity: "error",
-      filePath,
-      serverName: name,
-      message: "server.timeoutMs must be a number between 100 and 300000"
-    });
-    return undefined;
+    return "server.timeoutMs must be a number between 100 and 300000";
   }
 
   if (
     args !== undefined &&
     (!Array.isArray(args) || args.some((entry) => typeof entry !== "string"))
   ) {
-    issues.push({
-      severity: "error",
-      filePath,
-      serverName: name,
-      message: "server.args must be an array of strings"
-    });
-    return undefined;
+    return "server.args must be an array of strings";
   }
 
   const hasCommand = typeof command === "string" && command.length > 0;
   const hasUrl = typeof url === "string" && url.length > 0;
 
   if (transport === "stdio") {
-    if (!hasCommand || hasUrl) {
-      issues.push({
-        severity: "error",
-        filePath,
-        serverName: name,
-        message: "stdio server requires command and forbids url"
-      });
-      return undefined;
-    }
+    if (!hasCommand || hasUrl) return "stdio server requires command and forbids url";
   } else if (!hasUrl || hasCommand) {
-    issues.push({
-      severity: "error",
-      filePath,
-      serverName: name,
-      message: "sse/streamable-http server requires url and forbids command"
-    });
-    return undefined;
+    return "sse/streamable-http server requires url and forbids command";
   }
+  return undefined;
+}
 
+/** A checked entry as the config type, without what it leaves out. */
+function toServerConfig(value: Record<string, unknown>, name: string): McpServerConfig {
+  const transport = value.transport as McpServerConfig["transport"];
+  const enabled = value.enabled as boolean;
+  const timeoutMs = value.timeoutMs as number;
+  const { command, args, url, env, headers, cwd, oauth } = value;
+  const hasCommand = typeof command === "string" && command.length > 0;
+  const hasUrl = typeof url === "string" && url.length > 0;
   const disabledTools = parseDisabledTools(value.disabledTools);
   const oauthConfig = normalizeMcpOAuthConfig(oauth);
 
   return {
     name,
-    transport: transport as McpServerConfig["transport"],
+    transport,
     enabled,
     timeoutMs,
     ...(hasCommand ? { command } : {}),

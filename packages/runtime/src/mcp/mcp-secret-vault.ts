@@ -76,6 +76,61 @@ function stringValues(raw: unknown): Values {
  */
 type Disk = { values: Values; state: "ok" | "unopenable" | "storeUnavailable" };
 
+async function readDisk(
+  file: string,
+  store: OsSecretStore | null,
+  warnStoreUnavailable: (error: unknown) => void
+): Promise<Disk> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(await readFile(file, "utf8"));
+  } catch (error) {
+    if (unknownErrorCode(error) === "ENOENT") return { values: {}, state: "ok" };
+    console.warn(`[mcp-secrets] unreadable ${MCP_SECRETS_FILE}: ${unknownErrorMessage(error)}`);
+    return { values: {}, state: "unopenable" };
+  }
+  if (!isRecord(parsed) || !isSealedBlob(parsed.sealed)) {
+    console.warn(`[mcp-secrets] ${MCP_SECRETS_FILE} is not a sealed document`);
+    return { values: {}, state: "unopenable" };
+  }
+  let key: Buffer | null;
+  try {
+    key = store ? await readSealKey(store, MCP_SECRETS_KEY_ACCOUNT) : null;
+  } catch (error) {
+    warnStoreUnavailable(error);
+    return { values: {}, state: "storeUnavailable" };
+  }
+  try {
+    if (!key) throw new Error("data key missing from the secure store");
+    return { values: stringValues(unsealJson(parsed.sealed, key)), state: "ok" };
+  } catch (error) {
+    console.warn(`[mcp-secrets] cannot open ${MCP_SECRETS_FILE}: ${unknownErrorMessage(error)}`);
+    return { values: {}, state: "unopenable" };
+  }
+}
+
+async function sealedDocument(values: Values, current: OsSecretStore): Promise<string> {
+  const key = await ensureSealKey(current, MCP_SECRETS_KEY_ACCOUNT);
+  const sealed: SealedBlob = sealJson(values, key, MCP_SECRETS_KEY_ACCOUNT);
+  const text = JSON.stringify({ version: 1, sealed }, null, 2);
+  const reopened = unsealJson((JSON.parse(text) as { sealed: SealedBlob }).sealed, key);
+  if (JSON.stringify(reopened) !== JSON.stringify(values)) {
+    throw new Error("Sealed MCP secret document failed read-back");
+  }
+  return text;
+}
+
+async function writeDisk(file: string, values: Values, store: OsSecretStore | null): Promise<void> {
+  if (Object.keys(values).length === 0) {
+    await unlink(file).catch((error: unknown) => {
+      if (unknownErrorCode(error) !== "ENOENT") throw error;
+    });
+    return;
+  }
+  if (!store) throw new Error("No secure store to seal MCP secrets with");
+  await writeOwnerOnlyFileAtomic(file, await sealedDocument(values, store));
+}
+
 export function createMcpSecretVault(options: McpSecretVaultOptions): McpSecretVault {
   const file = path.join(options.configDir, MCP_SECRETS_FILE);
   const currentStore = (): OsSecretStore | null =>
@@ -99,61 +154,10 @@ export function createMcpSecretVault(options: McpSecretVaultOptions): McpSecretV
     return result;
   };
 
-  async function readDisk(store: OsSecretStore | null): Promise<Disk> {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(await readFile(file, "utf8"));
-    } catch (error) {
-      if (unknownErrorCode(error) === "ENOENT") return { values: {}, state: "ok" };
-      console.warn(`[mcp-secrets] unreadable ${MCP_SECRETS_FILE}: ${unknownErrorMessage(error)}`);
-      return { values: {}, state: "unopenable" };
-    }
-    if (!isRecord(parsed) || !isSealedBlob(parsed.sealed)) {
-      console.warn(`[mcp-secrets] ${MCP_SECRETS_FILE} is not a sealed document`);
-      return { values: {}, state: "unopenable" };
-    }
-    let key: Buffer | null;
-    try {
-      key = store ? await readSealKey(store, MCP_SECRETS_KEY_ACCOUNT) : null;
-    } catch (error) {
-      warnStoreUnavailable(error);
-      return { values: {}, state: "storeUnavailable" };
-    }
-    try {
-      if (!key) throw new Error("data key missing from the secure store");
-      return { values: stringValues(unsealJson(parsed.sealed, key)), state: "ok" };
-    } catch (error) {
-      console.warn(`[mcp-secrets] cannot open ${MCP_SECRETS_FILE}: ${unknownErrorMessage(error)}`);
-      return { values: {}, state: "unopenable" };
-    }
-  }
-
-  async function sealedDocument(values: Values, current: OsSecretStore): Promise<string> {
-    const key = await ensureSealKey(current, MCP_SECRETS_KEY_ACCOUNT);
-    const sealed: SealedBlob = sealJson(values, key, MCP_SECRETS_KEY_ACCOUNT);
-    const text = JSON.stringify({ version: 1, sealed }, null, 2);
-    const reopened = unsealJson((JSON.parse(text) as { sealed: SealedBlob }).sealed, key);
-    if (JSON.stringify(reopened) !== JSON.stringify(values)) {
-      throw new Error("Sealed MCP secret document failed read-back");
-    }
-    return text;
-  }
-
-  async function writeDisk(values: Values, store: OsSecretStore | null): Promise<void> {
-    if (Object.keys(values).length === 0) {
-      await unlink(file).catch((error: unknown) => {
-        if (unknownErrorCode(error) !== "ENOENT") throw error;
-      });
-      return;
-    }
-    if (!store) throw new Error("No secure store to seal MCP secrets with");
-    await writeOwnerOnlyFileAtomic(file, await sealedDocument(values, store));
-  }
-
   async function modify(change: (values: Values) => void): Promise<void> {
     const store = currentStore();
     if (!store) return change(memory);
-    const disk = await readDisk(store);
+    const disk = await readDisk(file, store, warnStoreUnavailable);
     if (disk.state === "storeUnavailable") return change(memory);
     if (disk.state === "unopenable") {
       throw new Error(
@@ -164,7 +168,7 @@ export function createMcpSecretVault(options: McpSecretVaultOptions): McpSecretV
     Object.assign(disk.values, memory);
     change(disk.values);
     try {
-      await writeDisk(disk.values, store);
+      await writeDisk(file, disk.values, store);
     } catch (error) {
       warnStoreUnavailable(error);
       change(memory);
@@ -179,7 +183,9 @@ export function createMcpSecretVault(options: McpSecretVaultOptions): McpSecretV
     get: (ids) =>
       inTurn(async () => {
         const store = currentStore();
-        const values = store ? { ...(await readDisk(store)).values, ...memory } : memory;
+        const values = store
+          ? { ...(await readDisk(file, store, warnStoreUnavailable)).values, ...memory }
+          : memory;
         const out: Values = {};
         for (const id of ids) if (Object.hasOwn(values, id)) out[id] = values[id]!;
         return out;
