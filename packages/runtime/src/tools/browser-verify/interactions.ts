@@ -306,6 +306,56 @@ export async function runCanvasPointerProbe(page: BrowserVerifyPage): Promise<{
   }
 }
 
+/** Files one key press's checks: an unconfirmed movement on a canvas app is a note, not a failure. */
+function recordKeyOutcome(
+  {
+    action,
+    key,
+    actionEvaluates,
+    isCanvasApp
+  }: {
+    action: BrowserVerifyKeyboardAction;
+    key: string;
+    actionEvaluates: BrowserVerifyEvaluateResult[];
+    isCanvasApp: boolean;
+  },
+  {
+    keyboardResults,
+    keyboardEvaluateResults
+  }: {
+    keyboardResults: BrowserVerifyKeyboardResult[];
+    keyboardEvaluateResults: BrowserVerifyEvaluateResult[];
+  }
+): void {
+  const hardSuccess = actionEvaluates.every((item) => item.success);
+  // Downgrade an unconfirmed movement on a canvas app to a non-fatal
+  // warning: keep it out of the merged evaluate_results (so it doesn't
+  // drag overall success / behavioral_complete down) and out of the
+  // failure tally, but surface the note so a genuine visual check via
+  // screenshot is still invited.
+  if (!hardSuccess && isCanvasApp) {
+    keyboardResults.push({
+      key,
+      ...(action.description ? { description: action.description } : {}),
+      success: true,
+      soft_failed: true,
+      note:
+        "keyboard→canvas state change could not be confirmed via synthetic input " +
+        "(Playwright key events don't always reach a requestAnimationFrame game loop). " +
+        "This is not necessarily a bug — confirm movement visually with screenshot: true.",
+      evaluate_results: actionEvaluates
+    });
+  } else {
+    keyboardEvaluateResults.push(...actionEvaluates);
+    keyboardResults.push({
+      key,
+      ...(action.description ? { description: action.description } : {}),
+      success: hardSuccess,
+      evaluate_results: actionEvaluates
+    });
+  }
+}
+
 export async function runKeyboardInteractions(
   page: BrowserVerifyPage,
   keyboard: BrowserVerifyKeyboardAction[] | undefined,
@@ -351,33 +401,10 @@ export async function runKeyboardInteractions(
       }
 
       actionEvaluates.push(...(await runEvaluateItems(page, action.evaluate_after)));
-      const hardSuccess = actionEvaluates.every((item) => item.success);
-      // Downgrade an unconfirmed movement on a canvas app to a non-fatal
-      // warning: keep it out of the merged evaluate_results (so it doesn't
-      // drag overall success / behavioral_complete down) and out of the
-      // failure tally, but surface the note so a genuine visual check via
-      // screenshot is still invited.
-      if (!hardSuccess && isCanvasApp) {
-        keyboardResults.push({
-          key,
-          ...(action.description ? { description: action.description } : {}),
-          success: true,
-          soft_failed: true,
-          note:
-            "keyboard→canvas state change could not be confirmed via synthetic input " +
-            "(Playwright key events don't always reach a requestAnimationFrame game loop). " +
-            "This is not necessarily a bug — confirm movement visually with screenshot: true.",
-          evaluate_results: actionEvaluates
-        });
-      } else {
-        keyboardEvaluateResults.push(...actionEvaluates);
-        keyboardResults.push({
-          key,
-          ...(action.description ? { description: action.description } : {}),
-          success: hardSuccess,
-          evaluate_results: actionEvaluates
-        });
-      }
+      recordKeyOutcome(
+        { action, key, actionEvaluates, isCanvasApp },
+        { keyboardResults, keyboardEvaluateResults }
+      );
     } catch (error) {
       if (held)
         await page.keyboard.up(key).catch((error: unknown) => {
