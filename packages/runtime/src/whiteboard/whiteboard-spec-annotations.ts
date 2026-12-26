@@ -4,15 +4,14 @@
  */
 
 import { cutNotes, tweakCuts } from "./whiteboard-field-cuts.js";
-import { clampNumber, coerceId, truncateText } from "./whiteboard-spec-elements.js";
+import { clampNumber, coerceId, truncateText } from "./whiteboard-spec-values.js";
 import { refId } from "./whiteboard-spec-connectors.js";
 import {
-  normalizeWhiteboardColor,
-  WHITEBOARD_DEFAULT_TEXT_COLOR,
   WHITEBOARD_LIMITS,
   type WhiteboardComment,
   type WhiteboardTweak
 } from "./whiteboard-spec-types.js";
+import { normalizeWhiteboardColor, WHITEBOARD_DEFAULT_TEXT_COLOR } from "./whiteboard-colors.js";
 import { isRecord } from "../utils/unknown-record.js";
 
 import { truncate } from "../utils/text-utils.js";

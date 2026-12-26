@@ -33,13 +33,12 @@ import {
   normalizeFrames,
   normalizeFreeElements
 } from "./whiteboard-spec-frames.js";
+import { WHITEBOARD_LIMITS, type WhiteboardSpec } from "./whiteboard-spec-types.js";
 import {
   isWhiteboardColor,
   normalizeWhiteboardColor,
-  WHITEBOARD_DEFAULT_BOARD_COLOR,
-  WHITEBOARD_LIMITS,
-  type WhiteboardSpec
-} from "./whiteboard-spec-types.js";
+  WHITEBOARD_DEFAULT_BOARD_COLOR
+} from "./whiteboard-colors.js";
 
 import { truncate } from "../utils/text-utils.js";
 import {
@@ -54,11 +53,11 @@ export * from "./whiteboard-spec-types.js";
 export {
   elementWords,
   hasMadeUpId,
-  normalizeBox,
   normalizeElement,
   uniqueElementId,
   type ElementPlacement
 } from "./whiteboard-spec-elements.js";
+export { normalizeBox } from "./whiteboard-spec-values.js";
 
 function normalizeBoard(value: unknown, dropped: string[]): WhiteboardSpec["board"] {
   const raw = value && typeof value === "object" ? (value as Record<string, unknown>) : {};

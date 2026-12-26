@@ -9,12 +9,12 @@ import { escapeXml } from "../utils/xml-lite.js";
 import { whiteboardPageName } from "./whiteboard-page-ref.js";
 import { shapePath, shapeTextBox } from "./whiteboard-shapes.js";
 import {
-  WHITEBOARD_DEFAULT_TEXT_COLOR,
   type WhiteboardElement,
   type WhiteboardFrame,
   type WhiteboardSpec,
   type WhiteboardText
 } from "./whiteboard-spec-types.js";
+import { WHITEBOARD_DEFAULT_TEXT_COLOR } from "./whiteboard-colors.js";
 
 export function boxStyle(box: { x: number; y: number; width: number; height: number }): string {
   return `left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px`;

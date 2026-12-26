@@ -10,14 +10,12 @@ import { ignoredFrameKeyNotes } from "./whiteboard-input-notes.js";
 import { expandBoxShorthand } from "./whiteboard-shorthand.js";
 import { contentBottom, contentRight } from "./whiteboard-flow-layout.js";
 import {
-  coerceId,
   hasMadeUpId,
   idSlug,
-  normalizeBox,
   normalizeElement,
-  truncateText,
   uniqueElementId
 } from "./whiteboard-spec-elements.js";
+import { coerceId, normalizeBox, truncateText } from "./whiteboard-spec-values.js";
 import {
   WHITEBOARD_LIMITS,
   type WhiteboardBox,

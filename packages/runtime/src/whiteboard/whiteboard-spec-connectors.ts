@@ -3,9 +3,8 @@
  * labels, waypoints and style. Browser-safe: the editor core bundles this module.
  */
 
-import { assignId, clampNumber, coerceId, truncateText } from "./whiteboard-spec-elements.js";
+import { assignId, clampNumber, coerceId, truncateText } from "./whiteboard-spec-values.js";
 import {
-  normalizeWhiteboardColor,
   WHITEBOARD_LIMITS,
   type WhiteboardConnector,
   type WhiteboardConnectorLabel,
@@ -13,6 +12,7 @@ import {
   type WhiteboardConnectorSide,
   type WhiteboardPoint
 } from "./whiteboard-spec-types.js";
+import { normalizeWhiteboardColor } from "./whiteboard-colors.js";
 import { isRecord } from "../utils/unknown-record.js";
 
 /**

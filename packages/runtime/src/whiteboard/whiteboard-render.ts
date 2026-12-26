@@ -15,12 +15,8 @@ import type { RectLookup } from "./whiteboard-geometry.js";
 import { visibleOwners } from "./whiteboard-owners.js";
 import { WHITEBOARD_PAGE_HEADER_PX } from "./whiteboard-page-ref.js";
 import { boxStyle, renderElement, round, tweakById } from "./whiteboard-render-elements.js";
-import {
-  WHITEBOARD_DEFAULT_BOARD_COLOR,
-  normalizeWhiteboardColor,
-  type WhiteboardFrame,
-  type WhiteboardSpec
-} from "./whiteboard-spec.js";
+import { type WhiteboardFrame, type WhiteboardSpec } from "./whiteboard-spec.js";
+import { WHITEBOARD_DEFAULT_BOARD_COLOR, normalizeWhiteboardColor } from "./whiteboard-colors.js";
 
 /** First color tweak bound to the frame paints its background. Shared id → one color. */
 function frameBackground(spec: WhiteboardSpec, frame: WhiteboardFrame): string {

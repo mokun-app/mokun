@@ -12,10 +12,10 @@ import {
 } from "./whiteboard-page-ref.js";
 import {
   WHITEBOARD_LIMITS,
-  normalizeWhiteboardColor,
   type WhiteboardBox,
   type WhiteboardElement
 } from "./whiteboard-spec-types.js";
+import { normalizeWhiteboardColor } from "./whiteboard-colors.js";
 
 type Raw = Record<string, unknown>;
 type Flow = ((size: { width?: number; height: number }) => WhiteboardBox) | null;

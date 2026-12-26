@@ -16,11 +16,11 @@ import {
   type ElementOwner
 } from "../whiteboard/whiteboard-owners.js";
 import {
-  WHITEBOARD_DEFAULT_TEXT_COLOR,
   type WhiteboardElement,
   type WhiteboardFrame,
   type WhiteboardSpec
 } from "../whiteboard/whiteboard-spec-types.js";
+import { WHITEBOARD_DEFAULT_TEXT_COLOR } from "../whiteboard/whiteboard-colors.js";
 import { drawBlock, drawPage, roundRect } from "./raster-blocks.js";
 import { drawText } from "./raster-text.js";
 

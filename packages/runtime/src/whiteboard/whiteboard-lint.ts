@@ -21,12 +21,10 @@ import {
 } from "./whiteboard-owners.js";
 import { contentText, estimateTextHeight } from "./whiteboard-shorthand.js";
 import { whiteboardPageName } from "./whiteboard-page-ref.js";
-import { elementWords, STICKY_LINE_HEIGHT, STICKY_PADDING } from "./whiteboard-spec-elements.js";
-import {
-  WHITEBOARD_DEFAULT_TEXT_COLOR,
-  type WhiteboardElement,
-  type WhiteboardSpec
-} from "./whiteboard-spec.js";
+import { elementWords } from "./whiteboard-spec-elements.js";
+import { STICKY_LINE_HEIGHT, STICKY_PADDING } from "./whiteboard-spec-kinds.js";
+import { type WhiteboardElement, type WhiteboardSpec } from "./whiteboard-spec.js";
+import { WHITEBOARD_DEFAULT_TEXT_COLOR } from "./whiteboard-colors.js";
 
 const MAX_HINTS = 8; // @provenance cap
 

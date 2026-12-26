@@ -9,14 +9,14 @@
 import { BOARD_SPEC_KEYS, edgeListsOutsideSpec } from "./whiteboard-input-coerce.js";
 import { kindWasGuessed, sizedTextWasGuessed } from "./whiteboard-shorthand.js";
 import { WHITEBOARD_MIND_MAP_FORM, WHITEBOARD_MIND_NODE_OP } from "./whiteboard-element-forms.js";
+import { type WhiteboardElement } from "./whiteboard-spec-types.js";
 import {
   isWhiteboardColor,
   normalizeWhiteboardColor,
   whiteboardContrast,
   WHITEBOARD_COLOR_NAMES,
-  WHITEBOARD_DEFAULT_BOARD_COLOR,
-  type WhiteboardElement
-} from "./whiteboard-spec-types.js";
+  WHITEBOARD_DEFAULT_BOARD_COLOR
+} from "./whiteboard-colors.js";
 
 type Raw = Record<string, unknown>;
 

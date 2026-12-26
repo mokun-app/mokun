@@ -10,11 +10,8 @@
 
 import { isRecord } from "../utils/unknown-record.js";
 import { contentText, expandElementShorthand, namedElementKind } from "./whiteboard-shorthand.js";
-import {
-  whiteboardColorName,
-  type WhiteboardElement,
-  type WhiteboardText
-} from "./whiteboard-spec-types.js";
+import { type WhiteboardElement, type WhiteboardText } from "./whiteboard-spec-types.js";
+import { whiteboardColorName } from "./whiteboard-colors.js";
 
 type Raw = Record<string, unknown>;
 
