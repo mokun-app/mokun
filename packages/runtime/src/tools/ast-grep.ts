@@ -171,6 +171,101 @@ function toMatch(raw: RawMatch): AstGrepMatch | null {
   };
 }
 
+function astGrepArgs(
+  pattern: string,
+  lang: string,
+  options: AstGrepSearchOptions,
+  scope: { cwd: string; targets: string[] }
+): string[] {
+  // `--config` follows `run`: before the subcommand, ast-grep reads `run` as a path to search.
+  const args = [
+    "run",
+    "--config",
+    emptyAstGrepConfig(),
+    "--pattern",
+    pattern,
+    "--lang",
+    lang,
+    "--json=compact"
+  ];
+  for (const glob of options.include ?? []) {
+    const trimmed = glob.trim();
+    if (trimmed) args.push("--globs", trimmed);
+  }
+  for (const glob of [...DEFAULT_EXCLUDE, ...(options.exclude ?? [])]) {
+    const trimmed = glob.trim();
+    if (!trimmed) continue;
+    args.push("--globs", trimmed.startsWith("!") ? trimmed : `!${trimmed}`);
+  }
+  for (const target of scope.targets) {
+    args.push(target === "." ? scope.cwd : path.join(scope.cwd, target));
+  }
+  return args;
+}
+
+/** The output a failed run still carries, else why the model got no matches. */
+function readAstGrepFailure(
+  err: ExecFailure,
+  timeoutMs: number
+): { stdout: string } | { error: string } {
+  const cut = interruptedSearchError(err, timeoutMs);
+  if (cut) return { error: cut };
+  if (err.code === "ENOENT") {
+    return {
+      error:
+        "ast-grep is not installed. Use workspace_search for a text search instead, or install ast-grep (brew install ast-grep)."
+    };
+  }
+  if (err.code === "ENOTDIR") {
+    return {
+      error:
+        "ast-grep got a file where a directory was required (ENOTDIR). Pass a directory as `path`, or a single existing file — do not invent pattern variants for this error."
+    };
+  }
+  if (err.stdout?.trim()) {
+    return { stdout: err.stdout };
+  } else {
+    // A pattern that does not parse is the model's mistake to fix; hand back
+    // ast-grep's own diagnostic rather than an exit code it cannot act on.
+    const stderr = err.stderr?.trim();
+    const firstLine = stderr
+      ?.split("\n")
+      .find((line) => line.trim())
+      ?.trim();
+    return {
+      error: firstLine
+        ? `ast-grep: ${firstLine.slice(0, 300)}`
+        : `ast-grep failed (${err.code ?? "unknown"})`
+    };
+  }
+}
+
+function parseAstGrepOutput(stdout: string, cwd: string, maxMatches: number): AstGrepSearchResult {
+  if (!stdout.trim()) return { ok: true, matches: [], truncated: false };
+
+  let parsed: RawMatch[];
+  try {
+    parsed = JSON.parse(stdout) as RawMatch[];
+  } catch {
+    return { ok: false, error: "ast-grep returned output this tool could not parse" };
+  }
+
+  const matches = parsed
+    .map(toMatch)
+    .filter((match): match is AstGrepMatch => match !== null)
+    .map((match) => ({
+      ...match,
+      // Relative to the directory cwd (never the file path — that broke ENOTDIR).
+      path: path.isAbsolute(match.path) ? path.relative(cwd, match.path) : match.path
+    }));
+
+  return {
+    ok: true,
+    matches: matches.slice(0, maxMatches),
+    truncated: matches.length > maxMatches
+  };
+}
+
 export async function astGrepSearch(
   root: string,
   pattern: string,
@@ -203,29 +298,7 @@ export async function astGrepSearch(
   }
 
   const maxMatches = options.maxMatches ?? 60;
-  // `--config` follows `run`: before the subcommand, ast-grep reads `run` as a path to search.
-  const args = [
-    "run",
-    "--config",
-    emptyAstGrepConfig(),
-    "--pattern",
-    trimmedPattern,
-    "--lang",
-    lang,
-    "--json=compact"
-  ];
-  for (const glob of options.include ?? []) {
-    const trimmed = glob.trim();
-    if (trimmed) args.push("--globs", trimmed);
-  }
-  for (const glob of [...DEFAULT_EXCLUDE, ...(options.exclude ?? [])]) {
-    const trimmed = glob.trim();
-    if (!trimmed) continue;
-    args.push("--globs", trimmed.startsWith("!") ? trimmed : `!${trimmed}`);
-  }
-  for (const target of scope.targets) {
-    args.push(target === "." ? scope.cwd : path.join(scope.cwd, target));
-  }
+  const args = astGrepArgs(trimmedPattern, lang, options, scope);
 
   let stdout: string;
   const run = startLearnedDeadline({
@@ -245,65 +318,12 @@ export async function astGrepSearch(
     run.settle("ok");
   } catch (error: unknown) {
     settleExecFailure(run, error);
-    const err = error as ExecFailure;
-    const cut = interruptedSearchError(err, timeoutMs);
-    if (cut) return { ok: false, error: cut };
-    if (err.code === "ENOENT") {
-      return {
-        ok: false,
-        error:
-          "ast-grep is not installed. Use workspace_search for a text search instead, or install ast-grep (brew install ast-grep)."
-      };
-    }
-    if (err.code === "ENOTDIR") {
-      return {
-        ok: false,
-        error:
-          "ast-grep got a file where a directory was required (ENOTDIR). Pass a directory as `path`, or a single existing file — do not invent pattern variants for this error."
-      };
-    }
-    if (err.stdout?.trim()) {
-      stdout = err.stdout;
-    } else {
-      // A pattern that does not parse is the model's mistake to fix; hand back
-      // ast-grep's own diagnostic rather than an exit code it cannot act on.
-      const stderr = err.stderr?.trim();
-      const firstLine = stderr
-        ?.split("\n")
-        .find((line) => line.trim())
-        ?.trim();
-      return {
-        ok: false,
-        error: firstLine
-          ? `ast-grep: ${firstLine.slice(0, 300)}`
-          : `ast-grep failed (${err.code ?? "unknown"})`
-      };
-    }
+    const outcome = readAstGrepFailure(error as ExecFailure, timeoutMs);
+    if ("error" in outcome) return { ok: false, error: outcome.error };
+    stdout = outcome.stdout;
   }
 
-  if (!stdout.trim()) return { ok: true, matches: [], truncated: false };
-
-  let parsed: RawMatch[];
-  try {
-    parsed = JSON.parse(stdout) as RawMatch[];
-  } catch {
-    return { ok: false, error: "ast-grep returned output this tool could not parse" };
-  }
-
-  const matches = parsed
-    .map(toMatch)
-    .filter((match): match is AstGrepMatch => match !== null)
-    .map((match) => ({
-      ...match,
-      // Relative to the directory cwd (never the file path — that broke ENOTDIR).
-      path: path.isAbsolute(match.path) ? path.relative(scope.cwd, match.path) : match.path
-    }));
-
-  return {
-    ok: true,
-    matches: matches.slice(0, maxMatches),
-    truncated: matches.length > maxMatches
-  };
+  return parseAstGrepOutput(stdout, scope.cwd, maxMatches);
 }
 
 /** Render matches the way `workspace_search` renders text hits. */

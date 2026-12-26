@@ -95,9 +95,11 @@ function slug(value: string): string {
   return unicodeSlug(value, "heading", 40);
 }
 
-/** Expand figure-list / bibliography / index / xref markers into concrete blocks. */
-export function expandDocxGeneratedBlocks(spec: DocxSpec): DocxSpec {
-  const style = parseCitationStyle(spec.citationStyle);
+/**
+ * What generated blocks point at: citations, figures, headings and index terms.
+ * Blocks without an anchor get theirs assigned on the way.
+ */
+function collectDocxReferences(spec: DocxSpec, style: ReturnType<typeof parseCitationStyle>) {
   const citations = new Map<string, CitationSource>();
   const figures: Array<{ bookmark: string; caption: string; number: number }> = [];
   const headings: Array<{ bookmark: string; text: string }> = [];
@@ -143,6 +145,14 @@ export function expandDocxGeneratedBlocks(spec: DocxSpec): DocxSpec {
       }
     }
   }
+
+  return { citations, figures, headings, indexTerms };
+}
+
+/** Expand figure-list / bibliography / index / xref markers into concrete blocks. */
+export function expandDocxGeneratedBlocks(spec: DocxSpec): DocxSpec {
+  const style = parseCitationStyle(spec.citationStyle);
+  const { citations, figures, headings, indexTerms } = collectDocxReferences(spec, style);
 
   const blocks: DocumentBlock[] = [];
   for (const block of spec.blocks) {

@@ -50,6 +50,91 @@ function isDictionaryAnchorWord(word: string): boolean {
   return /^[A-Z][a-zA-Z]*$/.test(word);
 }
 
+/** A pasted block for one anchor names its outer line; null when the anchor is one line. */
+function resolveMultiLineAnchor(
+  type: "anchor" | "end_anchor",
+  anchorRaw: string,
+  normalizedLineHashes: string[],
+  lines: string[]
+): AnchorResolution | null {
+  if (!/\r?\n/.test(anchorRaw)) return null;
+  const rawLines = anchorRaw.split(/\r?\n/).filter((line) => line.trim() !== "");
+  const edge = type === "anchor" ? rawLines[0] : rawLines[rawLines.length - 1];
+  if (edge !== undefined && rawLines.length > 1) {
+    const resolved = resolveAnchorTarget(type, edge, normalizedLineHashes, lines);
+    if (resolved.index === -1) return resolved;
+    return {
+      index: resolved.index,
+      normalization:
+        `${type} held ${rawLines.length} lines; used its ${type === "anchor" ? "first" : "last"} line ` +
+        `(line ${resolved.index + 1}) — an anchor names one line`
+    };
+  }
+  return null;
+}
+
+/** An anchor that starts with a tag word: by the tag, its line text deciding where the two disagree. */
+function resolveTaggedAnchor(
+  type: "anchor" | "end_anchor",
+  anchorName: string,
+  providedContent: string | undefined,
+  normalizedLineHashes: string[],
+  lines: string[]
+): AnchorResolution {
+  const index = normalizedLineHashes.indexOf(anchorName);
+  if (index !== -1) {
+    if (!providedContent) return { index };
+    if (providedContent.includes("\n") || providedContent.includes("\r")) {
+      return {
+        index: -1,
+        error: `${type} "${anchorName}" must refer to a single line only.`
+      };
+    }
+    const actual = lines[index]!;
+    if (providedContent === actual || providedContent.trimEnd() === actual.trimEnd()) {
+      return { index };
+    }
+    const byContent = findUniqueLineIndex(lines, providedContent);
+    if (byContent !== -1) {
+      if (byContent === index) return { index };
+      return {
+        index: byContent,
+        normalization:
+          `${type} word "${anchorName}" pointed at a different line than its content; ` +
+          `resolved via unique line content (line ${byContent + 1})`
+      };
+    }
+    return {
+      index: -1,
+      error:
+        `${type} "${anchorName}" content mismatch at line ${index + 1}. ` +
+        `Expected that line's text, or omit the text after ${getDelimiter()} and pass only "${anchorName}". ` +
+        `Re-read with include_anchors=true if unsure.`
+    };
+  }
+
+  if (providedContent) {
+    const byContent = findUniqueLineIndex(lines, providedContent);
+    if (byContent !== -1) {
+      return {
+        index: byContent,
+        normalization:
+          `${type} word "${anchorName}" was not in the file; resolved via unique line content ` +
+          `(line ${byContent + 1})`
+      };
+    }
+  }
+
+  return {
+    index: -1,
+    error:
+      `${type} "${anchorName}" not found${providedContent ? "" : ": the source line text is missing"}. ` +
+      `${type} must include the line text — ${anchorTagExample(lines, normalizedLineHashes)} — ` +
+      `or just the unique source line alone. "Word" in the prompt is a placeholder, not a tag. ` +
+      `Re-read with include_anchors=true to see the real tags.`
+  };
+}
+
 /**
  * Resolve an edit target for local models (L2 normalize-at-accept).
  *
@@ -71,78 +156,15 @@ export function resolveAnchorTarget(
     return { index: -1, error: `${type} is missing.` };
   }
 
-  if (/\r?\n/.test(anchorRaw)) {
-    const rawLines = anchorRaw.split(/\r?\n/).filter((line) => line.trim() !== "");
-    const edge = type === "anchor" ? rawLines[0] : rawLines[rawLines.length - 1];
-    if (edge !== undefined && rawLines.length > 1) {
-      const resolved = resolveAnchorTarget(type, edge, normalizedLineHashes, lines);
-      if (resolved.index === -1) return resolved;
-      return {
-        index: resolved.index,
-        normalization:
-          `${type} held ${rawLines.length} lines; used its ${type === "anchor" ? "first" : "last"} line ` +
-          `(line ${resolved.index + 1}) — an anchor names one line`
-      };
-    }
-  }
+  const multiLine = resolveMultiLineAnchor(type, anchorRaw, normalizedLineHashes, lines);
+  if (multiLine) return multiLine;
 
   const hasDelimiter = anchorRaw.includes(getDelimiter());
   const { anchor: anchorName, content: providedContent } = splitAnchor(anchorRaw);
   const wordOk = isDictionaryAnchorWord(anchorName);
 
   if (wordOk) {
-    const index = normalizedLineHashes.indexOf(anchorName);
-    if (index !== -1) {
-      if (!providedContent) return { index };
-      if (providedContent.includes("\n") || providedContent.includes("\r")) {
-        return {
-          index: -1,
-          error: `${type} "${anchorName}" must refer to a single line only.`
-        };
-      }
-      const actual = lines[index]!;
-      if (providedContent === actual || providedContent.trimEnd() === actual.trimEnd()) {
-        return { index };
-      }
-      const byContent = findUniqueLineIndex(lines, providedContent);
-      if (byContent !== -1) {
-        if (byContent === index) return { index };
-        return {
-          index: byContent,
-          normalization:
-            `${type} word "${anchorName}" pointed at a different line than its content; ` +
-            `resolved via unique line content (line ${byContent + 1})`
-        };
-      }
-      return {
-        index: -1,
-        error:
-          `${type} "${anchorName}" content mismatch at line ${index + 1}. ` +
-          `Expected that line's text, or omit the text after ${getDelimiter()} and pass only "${anchorName}". ` +
-          `Re-read with include_anchors=true if unsure.`
-      };
-    }
-
-    if (providedContent) {
-      const byContent = findUniqueLineIndex(lines, providedContent);
-      if (byContent !== -1) {
-        return {
-          index: byContent,
-          normalization:
-            `${type} word "${anchorName}" was not in the file; resolved via unique line content ` +
-            `(line ${byContent + 1})`
-        };
-      }
-    }
-
-    return {
-      index: -1,
-      error:
-        `${type} "${anchorName}" not found${providedContent ? "" : ": the source line text is missing"}. ` +
-        `${type} must include the line text — ${anchorTagExample(lines, normalizedLineHashes)} — ` +
-        `or just the unique source line alone. "Word" in the prompt is a placeholder, not a tag. ` +
-        `Re-read with include_anchors=true to see the real tags.`
-    };
+    return resolveTaggedAnchor(type, anchorName, providedContent, normalizedLineHashes, lines);
   }
 
   // Bare line / invented prefix — resolve by unique content.
