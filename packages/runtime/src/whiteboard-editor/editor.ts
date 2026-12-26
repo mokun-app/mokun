@@ -141,6 +141,134 @@ function overlayCallbacks(
   };
 }
 
+/** What the action layer calls back into: editing, export, clipboard, save, search, links. */
+function actionHooks(
+  parts: {
+    text: TextEditor;
+    exporter: Exporter;
+    clipboard: Clipboard;
+    persistence: Persistence;
+    search: SearchBar;
+  },
+  openLink: () => void
+): Actions["hooks"] {
+  const { text, exporter, clipboard, persistence, search } = parts;
+  return {
+    editText: (id, editOptions) => text.open(id, editOptions),
+    commitEditing: () => text.commit(),
+    exportAs: (format) => exporter.export(format),
+    importFile: (file) => exporter.import(file),
+    copy: () => clipboard.copy(),
+    cut: () => clipboard.cut(),
+    pasteFromMemory: () => clipboard.pasteFromMemory(),
+    saveNow: () => persistence.saveNow(),
+    openSearch: () => search.open(),
+    markEditing: (mark) => text.applyMark(mark),
+    openLink,
+    linkEditing: (href) => text.applyLink(href)
+  };
+}
+
+interface ChromePanels {
+  toolbars: Toolbars;
+  selectionBar: SelectionBar;
+  comments: CommentsUI;
+  frames: FramesPanel;
+  workshop: WorkshopUI;
+}
+
+function renderPanels(panels: ChromePanels, pointer: PointerController): void {
+  panels.toolbars.render();
+  panels.selectionBar.render();
+  panels.comments.render();
+  panels.frames.render();
+  panels.workshop.render();
+  pointer.syncCursor();
+}
+
+/** Redraw what one kind of store change touches. */
+function applyChange(
+  change: Change,
+  surfaces: {
+    store: EditorStore;
+    view: BoardView;
+    overlayView: OverlayView;
+    search: SearchBar;
+    popovers: Popovers;
+    text: TextEditor;
+    panels: ChromePanels;
+    renderChrome: () => void;
+  }
+): void {
+  const { store, view, overlayView, search, popovers, text, panels, renderChrome } = surfaces;
+  switch (change) {
+    case "spec":
+      view.render(store.state.spec);
+      search.refresh();
+      overlayView.draw();
+      renderChrome();
+      text.position();
+      break;
+    case "camera":
+      view.applyCamera(store.state.camera);
+      overlayView.draw();
+      panels.selectionBar.position();
+      panels.comments.position();
+      text.position();
+      panels.toolbars.updateCamera();
+      panels.workshop.renderMinimap();
+      break;
+    case "selection":
+    case "ui":
+      if (popovers.isOpen && change === "selection") popovers.close();
+      overlayView.draw();
+      renderChrome();
+      break;
+  }
+}
+
+/** The first fit waits for a laid-out viewport: fitting a 0×0 host clamps to the minimum zoom. */
+function viewportFitter(
+  context: EditorContext,
+  store: EditorStore,
+  overlayView: OverlayView
+): () => void {
+  let fitted = false;
+  return () => {
+    if (fitted) return;
+    const rect = context.viewportRect();
+    if (rect.width < 2 || rect.height < 2) return;
+    fitted = true;
+    const bounds = boardBounds(store.state.spec);
+    if (bounds) context.fit({ ...bounds, y: bounds.y - 28, height: bounds.height + 28 }, 1, false);
+    overlayView.draw();
+  };
+}
+
+/** Follow the viewport's size where the host can report it. */
+function observeViewport(viewport: Element, onResize: () => void): ResizeObserver | undefined {
+  if (typeof ResizeObserver === "undefined") return undefined;
+  const observer = new ResizeObserver(onResize);
+  observer.observe(viewport);
+  return observer;
+}
+
+/** The in-place editor, with its mind-map and link keys bound to the board. */
+function createTextEditor(
+  context: EditorContext,
+  view: BoardView,
+  actions: Actions,
+  linkKey: () => void
+): TextEditor {
+  return new TextEditor(context, view, {
+    mindKey: (id, key) => {
+      if (key === "child") actions.board.mindChild(id);
+      else actions.board.mindSibling(id);
+    },
+    linkKey
+  });
+}
+
 export function mountWhiteboardEditor(
   container: HTMLElement,
   options: MountOptions
@@ -160,13 +288,7 @@ export function mountWhiteboardEditor(
   const late: { pointer?: PointerController } = {};
   const overlayView = new OverlayView(context, overlayCallbacks(store, actions, late));
   const late2: { bar?: SelectionBar } = {};
-  const text = new TextEditor(context, view, {
-    mindKey: (id, key) => {
-      if (key === "child") actions.board.mindChild(id);
-      else actions.board.mindSibling(id);
-    },
-    linkKey: () => late2.bar?.openLink()
-  });
+  const text = createTextEditor(context, view, actions, () => late2.bar?.openLink());
   const pointer = new PointerController(context, view, overlayView, actions, text, lifetime.signal);
   late.pointer = pointer;
   const popovers = new Popovers(root);
@@ -175,20 +297,9 @@ export function mountWhiteboardEditor(
   const persistence = new Persistence(context, lifetime.signal);
   const search = new SearchBar(context, overlayView);
   watchFieldLimits(root, lifetime.signal);
-  actions.hooks = {
-    editText: (id, editOptions) => text.open(id, editOptions),
-    commitEditing: () => text.commit(),
-    exportAs: (format) => exporter.export(format),
-    importFile: (file) => exporter.import(file),
-    copy: () => clipboard.copy(),
-    cut: () => clipboard.cut(),
-    pasteFromMemory: () => clipboard.pasteFromMemory(),
-    saveNow: () => persistence.saveNow(),
-    openSearch: () => search.open(),
-    markEditing: (mark) => text.applyMark(mark),
-    openLink: () => selectionBar.openLink(),
-    linkEditing: (href) => text.applyLink(href)
-  };
+  actions.hooks = actionHooks({ text, exporter, clipboard, persistence, search }, () =>
+    selectionBar.openLink()
+  );
   installKeyboard(context, actions, pointer);
   installContextMenu(context, actions, popovers, pointer, text);
   const toolbars = new Toolbars(context, actions, popovers);
@@ -198,60 +309,16 @@ export function mountWhiteboardEditor(
   const frames = new FramesPanel(context, actions, popovers);
   const workshop = new WorkshopUI(context, actions);
 
-  const renderChrome = () => {
-    toolbars.render();
-    selectionBar.render();
-    comments.render();
-    frames.render();
-    workshop.render();
-    pointer.syncCursor();
-  };
-  const onChange = (change: Change) => {
-    switch (change) {
-      case "spec":
-        view.render(store.state.spec);
-        search.refresh();
-        overlayView.draw();
-        renderChrome();
-        text.position();
-        break;
-      case "camera":
-        view.applyCamera(store.state.camera);
-        overlayView.draw();
-        selectionBar.position();
-        comments.position();
-        text.position();
-        toolbars.updateCamera();
-        workshop.renderMinimap();
-        break;
-      case "selection":
-      case "ui":
-        if (popovers.isOpen && change === "selection") popovers.close();
-        overlayView.draw();
-        renderChrome();
-        break;
-    }
-  };
-  // The first fit waits for a laid-out viewport: fitting a 0×0 host clamps to the minimum zoom.
-  let fitted = false;
-  const fitOnce = () => {
-    if (fitted) return;
-    const rect = context.viewportRect();
-    if (rect.width < 2 || rect.height < 2) return;
-    fitted = true;
-    const bounds = boardBounds(store.state.spec);
-    if (bounds) context.fit({ ...bounds, y: bounds.y - 28, height: bounds.height + 28 }, 1, false);
-    overlayView.draw();
-  };
+  const panels: ChromePanels = { toolbars, selectionBar, comments, frames, workshop };
+  const renderChrome = () => renderPanels(panels, pointer);
+  const surfaces = { store, view, overlayView, search, popovers, text, panels, renderChrome };
+  const onChange = (change: Change) => applyChange(change, surfaces);
+  const fitOnce = viewportFitter(context, store, overlayView);
   const unsubscribe = store.subscribe((_state, change) => onChange(change));
-  const resize =
-    typeof ResizeObserver === "undefined"
-      ? undefined
-      : new ResizeObserver(() => {
-          fitOnce();
-          onChange("camera");
-        });
-  resize?.observe(viewport);
+  const resize = observeViewport(viewport, () => {
+    fitOnce();
+    onChange("camera");
+  });
 
   view.render(store.state.spec);
   view.applyCamera(store.state.camera);

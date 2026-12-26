@@ -98,14 +98,7 @@ export class OverlayView {
     const connectorIds = new Set((spec.connectors ?? []).map((item) => item.id));
     const busy = Boolean(t.dragOffset || t.link || t.scale || t.rotate || t.resize);
 
-    if (t.hoverId && !state.selection.includes(t.hoverId) && t.hoverId !== t.link?.target) {
-      if (connectorIds.has(t.hoverId)) drawConnectorHalo(this.context, t.hoverId, false);
-      else {
-        const rect = targetBoardRect(spec, t.hoverId);
-        if (rect) overlay.append(overlayBox("wb-hover", this.context.screenRect(rect)));
-        if (state.tool === "connector" && !t.link) drawAnchors(this.context, t.hoverId, undefined);
-      }
-    }
+    this.drawHover(connectorIds);
 
     const boxes: Array<{ rect: Rect; degrees: number }> = [];
     for (const id of state.selection) {
@@ -162,6 +155,34 @@ export class OverlayView {
         drawLinkDots(this.context, this.callbacks, single, t.quick?.side);
       }
     }
+    this.drawLockBadges();
+
+    this.drawGestures();
+    if (t.search) drawSearchHits(this.context, t.search.ids, t.search.current);
+    drawVotes(this.context);
+    drawReactions(this.context, this.callbacks);
+    drawPins(this.context, this.callbacks);
+  }
+
+  /** Outline (or halo, for a line) of the item under the pointer that is not selected. */
+  private drawHover(connectorIds: ReadonlySet<string>): void {
+    const { overlay } = this.context.layers;
+    const state = this.context.store.state;
+    const t = this.transient;
+    const spec = state.spec;
+    if (t.hoverId && !state.selection.includes(t.hoverId) && t.hoverId !== t.link?.target) {
+      if (connectorIds.has(t.hoverId)) drawConnectorHalo(this.context, t.hoverId, false);
+      else {
+        const rect = targetBoardRect(spec, t.hoverId);
+        if (rect) overlay.append(overlayBox("wb-hover", this.context.screenRect(rect)));
+        if (state.tool === "connector" && !t.link) drawAnchors(this.context, t.hoverId, undefined);
+      }
+    }
+  }
+
+  private drawLockBadges(): void {
+    const state = this.context.store.state;
+    const spec = state.spec;
     for (const id of state.selection) {
       if (
         findOwnedElement(spec, id)?.element.locked ||
@@ -169,12 +190,6 @@ export class OverlayView {
       )
         drawLockBadge(this.context, id);
     }
-
-    this.drawGestures();
-    if (t.search) drawSearchHits(this.context, t.search.ids, t.search.current);
-    drawVotes(this.context);
-    drawReactions(this.context, this.callbacks);
-    drawPins(this.context, this.callbacks);
   }
 
   private unlocked(ids: ReadonlyArray<string>): boolean {
