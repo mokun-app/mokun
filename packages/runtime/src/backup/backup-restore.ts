@@ -12,21 +12,18 @@ import path from "node:path";
 
 import { openSessionDbFile, sessionDbPathFor } from "../sessions/session-db.js";
 import { snapshotSessionDb, storedSessionIdsIn } from "../sessions/session-db-transfer.js";
-
 import {
   MEMORY_DB_BACKUP_PATH,
   SESSION_DB_BACKUP_PATH,
   isDecisionRecordPath,
   type MokunBackupManifest
 } from "./backup-include.js";
-
 import { foldStagedSidecars } from "./backup-databases.js";
 import { PROJECT_INDEX_BACKUP_PATH } from "./backup-project-index.js";
 import { type PendingFolderGrant } from "./restored-grant-store.js";
 import { screenStagedTree } from "./backup-screen.js";
 import { listPendingFolderGrants } from "./restored-grant-withhold.js";
 import { knownWorkspaceRoots } from "./backup-project-state.js";
-
 import { Applier } from "./backup-restore-applier.js";
 import { SESSION_JSON_FILE, restoreSessions } from "./backup-restore-sessions.js";
 import { UNDO_SESSIONS_SNAPSHOT, rollbackFromJournal } from "./backup-restore-journal.js";

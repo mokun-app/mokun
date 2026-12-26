@@ -3,7 +3,6 @@
  * closing it.
  */
 import { existsSync } from "node:fs";
-
 import { runHasContent, type CheckpointRunStore } from "./checkpoint-run-store.js";
 import type { CheckpointManifest } from "./checkpoint-types.js";
 

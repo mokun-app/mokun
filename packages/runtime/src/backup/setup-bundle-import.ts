@@ -16,14 +16,11 @@ import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { normalizeHooksConfig } from "../agent/hooks/project-hooks.js";
-
 import { installSkillPackage } from "../skills/skill-installer.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
-
 import { setupItemId, type SetupItemKind, type SetupMcpServer } from "./setup-bundle-format.js";
 import { recordSetupImport } from "./setup-import-ledger.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
-
 import {
   type SetupImportTargets,
   type SetupPreviewItem,

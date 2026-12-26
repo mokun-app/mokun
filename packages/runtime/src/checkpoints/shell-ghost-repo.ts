@@ -33,7 +33,6 @@ import path from "node:path";
 import { WATCH_NOISE_DIRECTORY_NAMES } from "../workspace/watch-noise-path.js";
 import { GHOST_STATE_ENTRY, projectStatePath } from "../project-state/project-state-dir.js";
 import { LEGACY_CHECKPOINT_STORE_SEGMENTS } from "../utils/path-identity.js";
-
 import { MAX_TREE_SNAPSHOT_BYTES } from "./checkpoint-entry.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
