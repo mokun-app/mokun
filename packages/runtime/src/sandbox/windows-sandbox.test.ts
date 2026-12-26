@@ -18,7 +18,7 @@ import {
   WINDOWS_REGISTRY_PROXY_PORTS,
   type WindowsSandboxModules
 } from "./windows-sandbox.js";
-import { sandboxEscalateHint } from "./denial-signatures.js";
+import { sandboxEscalateHint } from "./escalate-guidance.js";
 import { DEFAULT_WINDOWS_PROXY_PORT_RANGE } from "@anthropic-ai/sandbox-runtime";
 import {
   getCachedOsSandboxReadiness,

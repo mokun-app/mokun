@@ -25,9 +25,9 @@ import { isDockerAuthConfigPath } from "./docker-socket.js";
 import {
   projectConsentPaths,
   checkpointStorePath,
-  gitProtectedPaths,
   readOnlyFilePaths
-} from "./git-protected-paths.js";
+} from "./project-protected-paths.js";
+import { gitProtectedPaths } from "./git-protected-paths.js";
 import { homeContainmentTargets } from "./home-containment.js";
 import { homeReadMaskTargets, isDirectory } from "./home-read-confinement.js";
 import {

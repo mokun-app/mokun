@@ -2,11 +2,10 @@ import { endsInNestedPipeline } from "./shell-nested-pipeline.js";
 import { parseShell } from "../../sandbox/shell/shell-parse.js";
 import { truncate } from "../../utils/text-utils.js";
 import { commandLineWords, commandOf } from "../../sandbox/shell/shell-safety-commands.js";
+import { refusedHostsHint, sandboxEscalateHint } from "../../sandbox/escalate-guidance.js";
+import { sandboxDenialFacts } from "../../sandbox/denial-targets.js";
 import {
-  refusedHostsHint,
-  sandboxDenialFacts,
   isSeatbeltDenialLine,
-  sandboxEscalateHint,
   showsSandboxDenial,
   storePlaceholderNote
 } from "../../sandbox/denial-signatures.js";

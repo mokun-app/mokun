@@ -59,9 +59,9 @@ import {
 import {
   projectConsentPaths,
   checkpointStorePath,
-  gitProtectedPaths,
   readOnlyFilePaths
-} from "./git-protected-paths.js";
+} from "./project-protected-paths.js";
+import { gitProtectedPaths } from "./git-protected-paths.js";
 import type { ShellSandboxProfileInput } from "./types.js";
 import { setSandboxAccountsSource } from "../workspace/windows-repo-ownership.js";
 import {

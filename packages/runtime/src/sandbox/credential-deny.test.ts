@@ -19,11 +19,8 @@ import {
   readableCredentialFiles,
   replaceableCredentialFiles
 } from "./committed-credentials.js";
-import {
-  deniedCredentialFile,
-  sandboxDenialFacts,
-  sandboxEscalateHint
-} from "./denial-signatures.js";
+import { deniedCredentialFile, sandboxDenialFacts } from "./denial-targets.js";
+import { sandboxEscalateHint } from "./escalate-guidance.js";
 import { gitProtectedPaths } from "./git-protected-paths.js";
 import { buildSeatbeltProfile } from "./profile-generator.js";
 import {

@@ -134,7 +134,7 @@ export interface ShellSandboxProfileInput {
   /**
    * Files (absolute) no command may write, unlink or rename over although a
    * writable root holds them — the project documents kept In context
-   * (`readOnlyFilePaths` in git-protected-paths.ts).
+   * (`readOnlyFilePaths` in project-protected-paths.ts).
    */
   readOnlyFiles?: string[];
   /** `PATH` of the shell: its directories under the home stay readable (`home-read-confinement.ts`). */

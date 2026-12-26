@@ -18,9 +18,9 @@ import { buildHomeReadConfinementRules } from "./home-read-confinement.js";
 import {
   projectConsentPaths,
   checkpointStorePath,
-  gitProtectedPaths,
   readOnlyFilePaths
-} from "./git-protected-paths.js";
+} from "./project-protected-paths.js";
+import { gitProtectedPaths } from "./git-protected-paths.js";
 import {
   escapeSeatbeltPath,
   buildDockerAccessRules,

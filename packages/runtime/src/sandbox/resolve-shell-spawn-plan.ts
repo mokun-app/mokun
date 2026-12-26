@@ -1,8 +1,6 @@
 import { ensureRegistryProxy, ensureRegistryProxySocket } from "./registry-proxy.js";
-import {
-  commandNamesUserAgentDefinitions,
-  linkedWorktreeCommonDir
-} from "./git-protected-paths.js";
+import { commandNamesUserAgentDefinitions } from "./project-protected-paths.js";
+import { linkedWorktreeCommonDir } from "./git-protected-paths.js";
 import { resolveDockerSocketPaths } from "./docker-socket.js";
 import {
   agentShellSpawnArgv,

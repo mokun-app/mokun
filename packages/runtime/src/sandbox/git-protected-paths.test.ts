@@ -9,7 +9,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mokunConfigDir } from "../utils/config-dir.js";
 import {
   commandNamesProjectConsentFiles,
-  commandNamesUserAgentDefinitions,
+  commandNamesUserAgentDefinitions
+} from "./project-protected-paths.js";
+import {
   configHooksPath,
   GIT_CONTROL_ENTRIES,
   gitProtectedPaths,

@@ -10,7 +10,7 @@ import {
   checkpointStorePath,
   commandNamesProjectConsentFiles,
   projectConsentPaths
-} from "./git-protected-paths.js";
+} from "./project-protected-paths.js";
 import { resolveShellSpawnPlan } from "./resolve-shell-spawn-plan.js";
 import { setShellSandboxRuntimeConfig } from "./sandbox-runtime-config.js";
 import { buildSeatbeltProfile } from "./profile-generator.js";

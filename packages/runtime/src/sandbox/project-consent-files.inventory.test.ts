@@ -18,7 +18,7 @@ import { getProjectSettingsPath } from "../settings/settings-persistence.js";
 import { validateWriteTarget } from "../workspace/guards.js";
 import { PROJECT_CONSENT_ENTRIES, SANDBOX_LOCKED_CONSENT_ENTRIES } from "../utils/path-identity.js";
 import { canonicalizeSandboxPath } from "./cache-paths.js";
-import { projectConsentPaths } from "./git-protected-paths.js";
+import { projectConsentPaths } from "./project-protected-paths.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
