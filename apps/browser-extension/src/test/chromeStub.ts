@@ -31,10 +31,17 @@ export function tab(id: number, extra: Partial<chrome.tabs.Tab> = {}): chrome.ta
   } as chrome.tabs.Tab;
 }
 
+export function tabGroup(id: number): chrome.tabGroups.TabGroup {
+  return { id, windowId: 1, color: "grey", title: "", collapsed: false, shared: false };
+}
+
 // The Chrome APIs that the extension classes call, backed by in-memory tabs.
 export function createChromeStub() {
   const tabs = new Map<number, chrome.tabs.Tab>();
   let nextTabId = 100;
+  let nextGroupId = 7;
+  const groups = new Map<number, chrome.tabGroups.TabGroup>();
+  const sessionStorage: Record<string, unknown> = {};
   const events = {
     tabCreated: new StubEvent<(tab: chrome.tabs.Tab) => void>(),
     tabRemoved: new StubEvent<(tabId: number, info: chrome.tabs.OnRemovedInfo) => void>(),
@@ -45,7 +52,19 @@ export function createChromeStub() {
       (source: chrome.debugger.DebuggerSession, method: string, params?: object) => void
     >(),
     debuggerDetach: new StubEvent<(source: chrome.debugger.Debuggee, reason: string) => void>(),
-    groupRemoved: new StubEvent<(group: chrome.tabGroups.TabGroup) => void>()
+    groupRemoved: new StubEvent<(group: chrome.tabGroups.TabGroup) => void>(),
+    message: new StubEvent<
+      (message: object, sender: object, respond: (response: object) => void) => boolean
+    >(),
+    actionClick: new StubEvent<() => void>()
+  };
+  // Chrome reports a change of group as a tab update.
+  const moveToGroup = (ids: number | number[], groupId: number) => {
+    for (const id of [ids].flat()) {
+      const moved = { ...(tabs.get(id) ?? tab(id)), groupId };
+      tabs.set(id, moved);
+      events.tabUpdated.emit(id, { groupId }, moved);
+    }
   };
   const attached = new Set<number>();
   const commands: { tabId: number; method: string }[] = [];
@@ -74,13 +93,22 @@ export function createChromeStub() {
       remove: vi.fn(async (ids: number | number[]) => {
         for (const id of [ids].flat()) tabs.delete(id);
       }),
-      group: vi.fn(async () => 7),
-      ungroup: vi.fn(async () => undefined)
+      group: vi.fn(async (options: chrome.tabs.GroupOptions) => {
+        const groupId = options.groupId ?? nextGroupId++;
+        if (!groups.has(groupId)) groups.set(groupId, tabGroup(groupId));
+        moveToGroup(options.tabIds!, groupId);
+        return groupId;
+      }),
+      ungroup: vi.fn(async (ids: number | number[]) => moveToGroup(ids, -1))
     },
     tabGroups: {
       onRemoved: events.groupRemoved,
-      query: vi.fn(async () => []),
-      update: vi.fn(async () => undefined)
+      query: vi.fn(async () => [...groups.values()]),
+      update: vi.fn(async (id: number, props: chrome.tabGroups.UpdateProperties) => {
+        const updated = { ...(groups.get(id) ?? tabGroup(id)), ...props };
+        groups.set(id, updated as chrome.tabGroups.TabGroup);
+        return updated;
+      })
     },
     debugger: {
       onEvent: events.debuggerEvent,
@@ -96,17 +124,22 @@ export function createChromeStub() {
     action: {
       setBadgeText: vi.fn(async () => undefined),
       setBadgeBackgroundColor: vi.fn(async () => undefined),
-      setTitle: vi.fn(async () => undefined)
+      setTitle: vi.fn(async () => undefined),
+      onClicked: events.actionClick
     },
     windows: { update: vi.fn(async () => undefined) },
     storage: {
       session: {
-        get: vi.fn(async () => ({})),
-        set: vi.fn(async () => undefined),
-        remove: vi.fn(async () => undefined)
+        get: vi.fn(async () => ({ ...sessionStorage })),
+        set: vi.fn(async (values: object) => void Object.assign(sessionStorage, values)),
+        remove: vi.fn(async (key: string) => void delete sessionStorage[key])
       }
     },
-    runtime: { getPlatformInfo: vi.fn(async () => ({})) },
+    runtime: {
+      getPlatformInfo: vi.fn(async () => ({})),
+      getURL: vi.fn((path: string) => `chrome-extension://invented/${path}`),
+      onMessage: events.message
+    },
     i18n: { getMessage: vi.fn((key: string) => key) }
   };
 
@@ -115,6 +148,12 @@ export function createChromeStub() {
     events,
     attached,
     commands,
+    groups,
+    sessionStorage,
+    addGroup(id: number, extra: Partial<chrome.tabGroups.TabGroup> = {}) {
+      groups.set(id, { ...tabGroup(id), ...extra });
+    },
+    moveToGroup,
     addTab(id: number, extra: Partial<chrome.tabs.Tab> = {}) {
       const added = tab(id, extra);
       tabs.set(id, added);

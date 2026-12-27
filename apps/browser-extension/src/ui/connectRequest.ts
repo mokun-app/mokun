@@ -3,6 +3,7 @@ import { relayProblem } from "../relayAddress";
 import type { RelayProblem } from "../relayAddress";
 
 export const SUPPORTED_PROTOCOL_VERSION = 2;
+export const TOKEN_PROOF_PARAM = "tokenProof";
 
 export type ConnectRequest = {
   relayUrl: string;
@@ -40,7 +41,7 @@ export function parseConnectRequest(
   if (problem) return { problem };
   const title = params.get("tabGroupTitle");
   const color = params.get("tabGroupColor");
-  const tokenProof = params.get("tokenProof");
+  const tokenProof = params.get(TOKEN_PROOF_PARAM);
   return {
     request: {
       relayUrl: relayUrl!,

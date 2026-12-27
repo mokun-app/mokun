@@ -157,6 +157,11 @@ async function untilTrue(met: () => Promise<boolean> | boolean): Promise<void> {
   throw new Error("The expected state never came.");
 }
 
+// CI builds the extension before the tests, so there a missing build fails instead of skipping.
+it.runIf(Boolean(process.env.CI) && !SKIPPED)("has the built extension in CI", () => {
+  expect(BUILT, `no manifest.json in ${DIST}`).toBe(true);
+});
+
 describe.skipIf(SKIPPED || !BUILT)(
   `BrowserPaneHost on the user's Chrome (needs apps/browser-extension/dist: ${BUILT ? "built" : "NOT built"})`,
   () => {

@@ -17,8 +17,9 @@
  */
 import React, { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { USER_ERROR_MESSAGES } from "../errors";
 import { t } from "../i18n";
-import { parseConnectRequest } from "./connectRequest";
+import { parseConnectRequest, TOKEN_PROOF_PARAM } from "./connectRequest";
 import { getOrCreateAuthToken, isValidTokenProof, markPaired, unmarkPaired } from "./pairing";
 import { Button, ListItem, PageHeader, TabItem } from "./tabItem";
 import * as icons from "./icons";
@@ -32,13 +33,7 @@ type Status =
   | { type: "connecting" | "connected" | "error"; message: string }
   | { type: "error"; message: string };
 
-const ERROR_KEYS: Record<string, MessageKey> = {
-  relayUnreachable: "errorRelayUnreachable",
-  groupTaken: "errorGroupTaken",
-  tabTaken: "errorTabTaken",
-  requestClosed: "errorRequestClosed",
-  unsupportedColor: "errorUnsupportedColor"
-};
+const ERROR_KEYS: Record<string, MessageKey> = USER_ERROR_MESSAGES;
 
 function problemMessage(problem: RequestProblem): string {
   switch (problem.kind) {
@@ -120,7 +115,7 @@ const ConnectApp: React.FC = () => {
       if (request.tokenProof) {
         // With a token, this page becomes the blank tab of the client; keep the proof out of its history.
         const url = new URL(window.location.href);
-        url.searchParams.delete("tokenProof");
+        url.searchParams.delete(TOKEN_PROOF_PARAM);
         window.history.replaceState(null, "", url);
         // A proof that does not match is a revoked pairing or another relay: the page asks.
         if (await isValidTokenProof(request.tokenProof, request.relayUrl)) {

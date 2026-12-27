@@ -28,6 +28,18 @@ export const VERSION = 2;
 /** The close reason of the extension when the user pressed Disconnect on its Connections page. */
 export const USER_DISCONNECTED = "User disconnected";
 
+/** The query parameters of the connect page URL, which the extension reads (`contracts/browser-extension.json`). */
+export const CONNECT_PARAMS = {
+  relayUrl: "mcpRelayUrl",
+  client: "client",
+  protocolVersion: "protocolVersion",
+  tabGroup: "tabGroup",
+  tabGroupTitle: "tabGroupTitle",
+  tabGroupColor: "tabGroupColor",
+  background: "background",
+  tokenProof: "tokenProof"
+} as const;
+
 import { isRecord } from "../../../utils/unknown-record.js";
 
 // Structural mirrors of the chrome.* shapes used over the wire.

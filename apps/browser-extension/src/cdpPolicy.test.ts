@@ -1,33 +1,21 @@
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { checkCdpMethod } from "./cdpPolicy";
+import { contract } from "./test/contract";
+import { stringsIn } from "./test/sourceStrings";
 
 describe("checkCdpMethod", () => {
-  it.each([
-    "Network.setCookie",
-    "Network.setCookies",
-    "Network.deleteCookies",
-    "Storage.setCookies",
-    "Storage.clearDataForOrigin",
-    "Storage.clearDataForStorageKey",
-    "IndexedDB.deleteDatabase",
-    "CacheStorage.deleteCache",
-    "DOMStorage.clear",
-    "Page.setDownloadBehavior",
-    "Browser.close",
-    "Browser.crash",
-    "Storage.clearCookies",
-    "Network.clearBrowserCookies",
-    "Network.clearBrowserCache",
-    "Browser.grantPermissions",
-    "Browser.resetPermissions",
-    "Browser.setPermission",
-    "Browser.setDownloadBehavior",
-    "Target.createTarget",
-    "Target.closeTarget",
-    "Target.attachToTarget",
-    "Target.activateTarget"
-  ])("refuses %s, which changes the state of the browser", (method) => {
-    expect(() => checkCdpMethod(method)).toThrow(/not allowed/);
+  it.each(contract.refusedCdpMethods)(
+    "refuses %s, which changes the state of the browser",
+    (method) => {
+      expect(() => checkCdpMethod(method)).toThrow(/not allowed/);
+    }
+  );
+
+  // A method that the extension refuses beyond the contract's list would be drift too.
+  it("refuses no method that the contract does not name", () => {
+    const listed = stringsIn("cdpPolicy.ts", ts.isArrayLiteralExpression);
+    expect(listed.sort()).toEqual([...contract.refusedCdpMethods].sort());
   });
 
   it.each([

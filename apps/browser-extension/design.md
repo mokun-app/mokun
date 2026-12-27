@@ -159,12 +159,12 @@ A failed `connect` answers `{ success: false, error, errorKey }`. `errorKey` is 
 
 1. The relay starts the browser with the connect page URL. The page checks the relay host and the protocol version, then sends `connectionRequested`.
 2. With a matching `tokenProof`, the page sends `connect` with an empty selection. With no proof or a wrong one, the page shows the free groups and the free tabs. The user picks one group, or checks some tabs, or picks nothing, optionally ticks the pairing box, and clicks **Allow**. A pick in one list clears the other.
-3. `ConnectionBroker` opens the `Channel` (5 second limit) and makes the `ClientSession`. `TabGroupManager` gives the session its color. With the pairing box ticked, the session sends `mokun.paired` (see Pairing).
+3. `ConnectionBroker` opens the `Channel` (5 second limit) and makes the `ClientSession`. `TabGroupManager` gives the session its color.
 4. `TabPicker` applies the selection:
    - **One group.** A client with grouping takes the group: it gets the color of the client, and the title only if the client gave one. The registry claims the tabs of the group. For a client without grouping, the group does not change.
    - **Some tabs.** The registry claims each tab. For a client with grouping, the manager moves them into its group.
    - **Nothing.** The connect page goes to `about:blank`, and the registry claims it.
-5. The session sends `chrome.tabs.onCreated` for each claimed tab, then `extension.initialized`.
+5. The session sends `chrome.tabs.onCreated` for each claimed tab. With the pairing box ticked, it then sends `mokun.paired` (see Pairing). Last, it sends `extension.initialized`.
 6. The first tab becomes active, unless `background` is set. The connect page closes, unless it became the blank tab.
 7. The client sends `chrome.debugger.attach` for each announced tab.
 
@@ -202,7 +202,7 @@ A client without grouping leaves no group. Its tabs become free and stay where t
 
 ### Pairing
 
-Pairing is the one message that protocol version 2 does not have. When the user ticks "Let Mokun connect without asking from now on" and clicks **Allow**, the session sends this event on the channel, before any tab event:
+Pairing is the one message that protocol version 2 does not have. When the user ticks "Let Mokun connect without asking from now on" and clicks **Allow**, the session sends this event on the channel, after the `chrome.tabs.onCreated` events of the selection and before `extension.initialized`. A connection that fails to start sends none:
 
 ```json
 { "method": "mokun.paired", "params": { "token": "<auth token of the extension>" } }

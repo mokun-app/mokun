@@ -1,0 +1,104 @@
+{
+  "$comment": "The wire between the runtime's relay (packages/runtime/src/tools/browser-pane/chrome-extension/) and the browser extension (apps/browser-extension). Each side asserts against this file: extension-contract.test.ts in the runtime, contract.test.ts and design.test.ts in the extension, the latter against the tables of design.md. `commands` go from the relay to the extension, `events` from the extension to the relay; `pairing.order` is the order in which a new connection sends them, with `mokun.paired` after the tab events of the selection and only when the user ticked the pairing box. `pageMessages` are internal to the extension (its two pages to its service worker). `relayAnsweredCdpMethods` are refused methods that the relay handles itself instead of forwarding them.",
+  "protocolVersion": 2,
+  "connectPage": {
+    "path": "connect.html",
+    "params": {
+      "relayUrl": "mcpRelayUrl",
+      "client": "client",
+      "protocolVersion": "protocolVersion",
+      "tabGroup": "tabGroup",
+      "tabGroupTitle": "tabGroupTitle",
+      "tabGroupColor": "tabGroupColor",
+      "background": "background",
+      "tokenProof": "tokenProof"
+    }
+  },
+  "commands": [
+    "chrome.debugger.attach",
+    "chrome.debugger.detach",
+    "chrome.debugger.sendCommand",
+    "chrome.tabs.create",
+    "chrome.tabs.remove"
+  ],
+  "events": [
+    "chrome.tabs.onCreated",
+    "chrome.debugger.onDetach",
+    "chrome.tabs.onRemoved",
+    "chrome.debugger.onEvent",
+    "extension.initialized"
+  ],
+  "pairing": {
+    "event": "mokun.paired",
+    "param": "token",
+    "order": ["chrome.tabs.onCreated", "mokun.paired", "extension.initialized"]
+  },
+  "pageMessages": [
+    "connectionRequested",
+    "getCandidates",
+    "connect",
+    "keepalive",
+    "getStatus",
+    "disconnect"
+  ],
+  "userErrorKeys": [
+    "relayUnreachable",
+    "groupTaken",
+    "tabTaken",
+    "requestClosed",
+    "unsupportedColor"
+  ],
+  "tabGroup": {
+    "defaultTitle": "Mokun",
+    "defaultColor": "orange",
+    "orphanColor": "grey",
+    "allowedColors": ["orange", "green", "blue", "purple", "pink", "cyan", "yellow", "red"]
+  },
+  "closeReasons": {
+    "userDisconnected": "User disconnected"
+  },
+  "refusedCdpMethods": [
+    "Network.setCookie",
+    "Network.setCookies",
+    "Network.deleteCookies",
+    "Network.clearBrowserCookies",
+    "Network.clearBrowserCache",
+    "Storage.setCookies",
+    "Storage.clearCookies",
+    "Storage.clearDataForOrigin",
+    "Storage.clearDataForStorageKey",
+    "DOMStorage.clear",
+    "DOMStorage.setDOMStorageItem",
+    "DOMStorage.removeDOMStorageItem",
+    "IndexedDB.clearObjectStore",
+    "IndexedDB.deleteDatabase",
+    "IndexedDB.deleteObjectStoreEntries",
+    "CacheStorage.deleteCache",
+    "CacheStorage.deleteEntry",
+    "Browser.grantPermissions",
+    "Browser.resetPermissions",
+    "Browser.setPermission",
+    "Browser.setDownloadBehavior",
+    "Browser.cancelDownload",
+    "Page.setDownloadBehavior",
+    "Browser.close",
+    "Browser.crash",
+    "Browser.crashGpuProcess",
+    "Target.createTarget",
+    "Target.closeTarget",
+    "Target.attachToTarget",
+    "Target.activateTarget"
+  ],
+  "relayAnsweredCdpMethods": [
+    "Browser.setDownloadBehavior",
+    "Target.createTarget",
+    "Target.closeTarget",
+    "Target.attachToTarget",
+    "Target.activateTarget"
+  ],
+  "tokenProofVector": {
+    "token": "invented-pairing-token-for-contract",
+    "relayUrl": "ws://127.0.0.1:49152/extension/00000000-0000-4000-8000-000000000001",
+    "proof": "15Q2h4C9_cEw4sgIpWMbZ9XCJkKH5E3NMXiU61pfBsw"
+  }
+}

@@ -86,6 +86,10 @@ jobs:
       - name: Build packages
         run: npm run build
 
+      # The end-to-end test of the Chrome engine loads the built extension.
+      - name: Build browser extension
+        run: npm run ext:build
+
       - name: Run tests
         run: npm test
 

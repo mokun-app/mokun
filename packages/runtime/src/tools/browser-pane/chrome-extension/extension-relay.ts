@@ -49,7 +49,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { asRecord } from "../../../utils/unknown-record.js";
 import { BrowserModel, type CDPMessage } from "./extension-browser-model.js";
-import { USER_DISCONNECTED, VERSION } from "./extension-protocol.js";
+import { CONNECT_PARAMS, USER_DISCONNECTED, VERSION } from "./extension-protocol.js";
 
 export interface ExtensionRelayOptions {
   clientName: string;
@@ -153,14 +153,15 @@ export class ExtensionRelay {
   connectPageUrl(extensionId: string, token?: string): string {
     const { clientName, tabGroup, background } = this.options;
     const url = new URL(`chrome-extension://${extensionId}/connect.html`);
-    url.searchParams.set("mcpRelayUrl", this.extensionEndpoint());
-    url.searchParams.set("client", JSON.stringify({ name: clientName }));
-    url.searchParams.set("protocolVersion", String(VERSION));
-    if (!tabGroup) url.searchParams.set("tabGroup", "false");
-    if (tabGroup?.title) url.searchParams.set("tabGroupTitle", tabGroup.title);
-    if (tabGroup?.color) url.searchParams.set("tabGroupColor", tabGroup.color);
-    if (background) url.searchParams.set("background", "true");
-    if (token) url.searchParams.set("tokenProof", tokenProof(token, this.extensionEndpoint()));
+    url.searchParams.set(CONNECT_PARAMS.relayUrl, this.extensionEndpoint());
+    url.searchParams.set(CONNECT_PARAMS.client, JSON.stringify({ name: clientName }));
+    url.searchParams.set(CONNECT_PARAMS.protocolVersion, String(VERSION));
+    if (!tabGroup) url.searchParams.set(CONNECT_PARAMS.tabGroup, "false");
+    if (tabGroup?.title) url.searchParams.set(CONNECT_PARAMS.tabGroupTitle, tabGroup.title);
+    if (tabGroup?.color) url.searchParams.set(CONNECT_PARAMS.tabGroupColor, tabGroup.color);
+    if (background) url.searchParams.set(CONNECT_PARAMS.background, "true");
+    if (token)
+      url.searchParams.set(CONNECT_PARAMS.tokenProof, tokenProof(token, this.extensionEndpoint()));
     return url.toString();
   }
 

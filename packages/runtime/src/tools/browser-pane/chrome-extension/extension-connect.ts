@@ -35,7 +35,7 @@ import { ExtensionRelay, redactRelaySecrets } from "./extension-relay.js";
 import { holdTabGroupName } from "./extension-tab-group.js";
 
 /** Tab group of the agent's tabs in the user's browser: its default title and Chrome's orange. */
-const TAB_GROUP = { title: "Mokun", color: "orange" } as const;
+export const TAB_GROUP = { title: "Mokun", color: "orange" } as const;
 
 /**
  * How long a connect that needs no answer may take (a cold browser start): the
