@@ -36,11 +36,12 @@ export function createClientActionExecutor(
   return async (method, params, sessionId, signal) => {
     if (method === COMPANION_REVOKE_SELF_METHOD)
       return revokeOwnDevice(parts, req, identity, params);
-    const result = localizeActionResult(
-      method,
-      await parts.actionRouter.execute(method, params, sessionId, signal),
-      locale
-    );
+    // An action goes on after its response (deadline, caller gone): held until it settled.
+    const settled = parts.deps.runtimeLifecycle?.requestStarted();
+    const answer = await parts.actionRouter
+      .execute(method, params, sessionId, signal)
+      .finally(() => settled?.());
+    const result = localizeActionResult(method, answer, locale);
     if (identity.kind === "device" && COMPANION_APPROVAL_METHODS.has(method)) {
       const remote = req.socket?.remoteAddress ?? "unknown";
       parts.emitAudit("approval", remote, approvalAuditDetail(method, params), identity.name);

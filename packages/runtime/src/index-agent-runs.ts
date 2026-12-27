@@ -152,6 +152,7 @@ export {
 export { runAgentScript, type ScriptRunResult } from "./agent/agent-runs/script-run.js";
 export { scriptCoveredByGrants } from "./agent/agent-runs/script-grant.js";
 export { writeAgentRunToLibrary } from "./chat/agent-run-library.js";
+export { agentRunWorkUnderway } from "./agent/agent-runs/agent-run-work.js";
 export { addFileToProjectLibrary, type LibraryAddResult } from "./chat/library-add.js";
 export { checkModelReachable } from "./provider/model-reachability.js";
 export { grantLabel, grantLabels, toolNameLabel } from "./agent/agent-runs/grant-label.js";

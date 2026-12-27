@@ -4,9 +4,13 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 
 import {
+  agentRunWorkUnderway,
   anyShellTaskRunning,
+  defaultProviderId,
   getRunDir,
+  importLearningUnderway,
   projectSessionActivity,
+  providerCredential,
   resolveSandboxFloor,
   updateLeaseLifetime,
   type RuntimeLeaseFacts,
@@ -15,6 +19,7 @@ import {
 } from "@mokun/runtime";
 
 import { PROTOCOL_VERSION } from "./build-info.js";
+import { credentialEvidence } from "./connected-providers-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { parseParentPidEnv } from "./parent-watchdog.js";
 import { createRuntimeLifetime, type RuntimeWork } from "./runtime-lifetime.js";
@@ -33,19 +38,39 @@ export function runtimeLogFile(workspaceHash: string, mode: string): string {
   return path.join(getRunDir(), `${workspaceHash}-${mode}.log`);
 }
 
+type WorkHost = Pick<GuiRuntimeContext, "sessionHost"> &
+  Partial<
+    Pick<GuiRuntimeContext, "localLibrary" | "projectKnowledgeFreshness" | "docsyncController">
+  >;
+
+const DOCSYNC_WORKING: ReadonlySet<string> = new Set(["detecting", "syncing", "searching"]);
+
+/**
+ * What runs without a chat turn, read from each owner's own state. Request-bound work (import,
+ * export, restore) is held by the request itself.
+ */
+function backgroundWorkUnderway(ctx: WorkHost): boolean {
+  const downloads = ctx.localLibrary?.status()?.downloads ?? [];
+  const subAgents = ctx.sessionHost
+    .liveScopes()
+    .flatMap((scope) => scope.store.getState().activeSubAgents ?? []);
+  return (
+    anyShellTaskRunning() ||
+    downloads.some(({ phase }) => phase === "running") ||
+    subAgents.some((agent) => agent.status === "running") ||
+    agentRunWorkUnderway(ctx as GuiRuntimeContext) ||
+    (ctx.projectKnowledgeFreshness?.indexing() ?? false) ||
+    importLearningUnderway() ||
+    DOCSYNC_WORKING.has(ctx.docsyncController?.state.state ?? "idle")
+  );
+}
+
 /** Busy as the chats' status says it, plus what runs without a chat turn. */
-export function runtimeWork(
-  ctx: Pick<GuiRuntimeContext, "sessionHost" | "localLibrary">
-): RuntimeWork {
+export function runtimeWork(ctx: WorkHost): RuntimeWork {
   const rows = Object.values(
     projectSessionActivity(ctx.sessionHost.liveScopes().map((scope) => scope.store))
   );
-  const downloads = ctx.localLibrary?.status()?.downloads ?? [];
-  if (
-    rows.some((row) => row.status === "running") ||
-    anyShellTaskRunning() ||
-    downloads.some(({ phase }) => phase === "running")
-  ) {
+  if (rows.some((row) => row.status === "running") || backgroundWorkUnderway(ctx)) {
     return "working";
   }
   return rows.some((row) => row.status.startsWith("waiting_")) ? "waiting" : "idle";
@@ -85,9 +110,11 @@ export function createGuiRuntimeLifecycle(
       instanceId,
       lifetime: lifetime(),
       sandboxFloor,
-      features: [...RUNTIME_FEATURES]
+      features: [...RUNTIME_FEATURES],
+      modelCredential: providerCredential(defaultProviderId(ctx.settings), credentialEvidence(ctx))
     }),
     release: handOver,
+    requestStarted: () => control?.request() ?? (() => {}),
     keepsRunning: handOver,
     leaseFacts: () => ({
       instanceId,

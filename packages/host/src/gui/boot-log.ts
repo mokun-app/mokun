@@ -39,7 +39,8 @@ export async function resolveRuntimeIdentity(
 /**
  * Write the lease and keep its heartbeat fresh so a boot never mistakes this
  * live runtime for an orphan; a hard kill removes both. Returns the heartbeat's
- * stop function.
+ * stop function. An inert test host writes none: it claimed no folder, and its
+ * lease would replace a real runtime's.
  */
 export function acquireRuntimeLease(
   workspaceHash: string,
@@ -47,6 +48,7 @@ export function acquireRuntimeLease(
   port: number,
   lease: LeaseInfo
 ): () => void {
+  if (process.env.MOKUN_INERT === "1") return () => {};
   writeLockfile(workspaceHash, port, mode, lease);
   registerHardShutdownHook(() => deleteLockfile(workspaceHash, mode));
   const stopHeartbeat = startLeaseHeartbeat(workspaceHash, mode);

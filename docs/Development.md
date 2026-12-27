@@ -77,7 +77,7 @@ npx mokun gui run --workspace /path/to/project [--port 18789]
 
 Prints `{port, pid, token, buildHash}` on stdout and serves the IPC API on `127.0.0.1` (header `x-mokun-token`). Without `--port` the port is random. A folder has one runtime per mode: a second `gui run` for a folder that is already served prints `{"refused":{code, incumbent}}` and exits with status 75.
 
-`mokun runtime ensure --workspace <folder> [--mode code|chat]` attaches to the runtime of a folder or starts a shared one that ends when no client, chat or task needs it, and prints one JSON line (`port`, `pid`, `token`, `buildHash`, `attached`, `instanceId`, `lifetime`, `features`, `protocolVersion`, `sandboxFloor`), or `{"error":{code, message}}` with exit status 1.
+`mokun runtime ensure --workspace <folder> [--mode code|chat]` attaches to the runtime of a folder or starts a shared one that ends when no client, request, chat or background work needs it, and prints one JSON line (`port`, `pid`, `token`, `buildHash`, `attached`, `instanceId`, `lifetime`, `features`, `protocolVersion`, `sandboxFloor`, `modelCredential`), or `{"error":{code, message}}` with exit status 1. Agent schedules and folder triggers do not keep a shared runtime: they fire while one runs, and a run that has started keeps it until it ends. `modelCredential: "missing"` means this runtime has no key for the provider new chats run on. The Mac app and the desktop client attach to a runtime that already serves a folder; a runtime another client started, or one that became shared, logs to its own file under `~/.mokun/run/`.
 
 ### Profiling session load/switch latency
 

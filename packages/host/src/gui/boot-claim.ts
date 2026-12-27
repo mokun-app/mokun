@@ -11,15 +11,20 @@ import { starterPid } from "./runtime-lifecycle.js";
  */
 export const EXIT_RUNTIME_TAKEN = 75;
 
+/** One sentence a person can act on: a native app shows it as the reason its start failed. */
+function refusalSentence({ code, incumbent }: RefusedStart): string {
+  if (code === "runtime_starting") {
+    return "Mokun did not start because another start of this folder is still under way, so try again in a moment.";
+  }
+  return incumbent?.lifetime === "clients"
+    ? "Mokun did not start because a shared Mokun runtime already has this folder open, so close the terminals and windows using it and try again in a few minutes."
+    : "Mokun did not start because another Mokun app already has this folder open, so close it there and try again.";
+}
+
 /** The refusal on stderr for the person, then one line on stdout for the caller. */
-function reportRefusal({ code, incumbent }: RefusedStart): void {
-  const who = incumbent
-    ? `pid ${incumbent.pid}, port ${incumbent.port}, instance ${incumbent.instanceId ?? "unknown"}`
-    : "another start still under way";
-  console.error(
-    `[gui-server] not started: a Mokun runtime already serves this folder (${who}). ` +
-      "Attach to it with `mokun runtime ensure`, or close the app that started it."
-  );
+function reportRefusal(refused: RefusedStart): void {
+  const { code, incumbent } = refused;
+  console.error(refusalSentence(refused));
   // No top-level `port`: a client reading for the ready line must not take this for one.
   process.stdout.write(`${JSON.stringify({ refused: { code, incumbent } })}\n`);
 }

@@ -216,6 +216,7 @@ export class IpcServer {
       {
         companionAccess: this.companionAccess,
         authThrottle: this.authThrottle,
+        lifecycle: this.deps.runtimeLifecycle,
         identify: (candidate, remote) => this.identify(candidate, remote)
       },
       req,

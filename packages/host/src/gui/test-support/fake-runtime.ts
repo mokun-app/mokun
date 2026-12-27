@@ -21,7 +21,8 @@ if (!claim.won) {
   process.exit(75);
 }
 const server = createServer((_req, res) => {
-  res.end(JSON.stringify({ ok: true, protocolVersion: Number(protocol) }));
+  const health = { ok: true, protocolVersion: Number(protocol), modelCredential: "missing" };
+  res.end(JSON.stringify(health));
 });
 server.listen(0, "127.0.0.1", () => {
   const { port } = server.address() as { port: number };

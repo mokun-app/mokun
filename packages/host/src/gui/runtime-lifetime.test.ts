@@ -52,6 +52,24 @@ describe("createRuntimeLifetime", () => {
     expect(owner.end).not.toHaveBeenCalled();
   });
 
+  it("does not end while a request is being answered and restarts the grace after it", async () => {
+    vi.useFakeTimers();
+    const owner = host({ clients: 0, work: "idle" });
+    const control = createRuntimeLifetime(owner, { ...options, initial: "clients" });
+    await vi.advanceTimersByTimeAsync(700);
+    const answered = control.request();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(owner.end).not.toHaveBeenCalled();
+    answered();
+    answered();
+    await vi.advanceTimersByTimeAsync(800);
+    control.request()();
+    await vi.advanceTimersByTimeAsync(800);
+    expect(owner.end).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(800);
+    expect(owner.end).toHaveBeenCalledExactlyOnceWith("idle");
+  });
+
   it("keeps an unanswered question past the grace, up to the unattended limit", async () => {
     vi.useFakeTimers();
     const owner = host({ clients: 0, work: "waiting" });
@@ -148,5 +166,43 @@ describe("runtimeWork", () => {
     expect(work({ generating: true, pendingUserInput: {} })).toBe("waiting");
     expect(work({ pendingPermission: {} })).toBe("waiting");
     expect(work({ pendingUserInput: {} }, { generating: true })).toBe("working");
+  });
+});
+
+describe("runtimeWork without a chat turn", () => {
+  const chat = (state: Record<string, unknown> = {}) => ({
+    sessionId: "chat-0",
+    store: {
+      getState: () => ({
+        sessionId: "chat-0",
+        generating: false,
+        isLoading: false,
+        generationPhase: "idle",
+        activeSubAgents: [],
+        ...state
+      })
+    }
+  });
+  const ctx = (extra: Record<string, unknown> = {}, state?: Record<string, unknown>) =>
+    ({
+      sessionHost: { liveScopes: () => [chat(state)], get: () => undefined },
+      ...extra
+    }) as never;
+
+  it("counts a background sub-agent", () => {
+    const running = { activeSubAgents: [{ status: "running" }] };
+    expect(runtimeWork(ctx({}, running))).toBe("working");
+    expect(runtimeWork(ctx({}, { activeSubAgents: [{ status: "completed" }] }))).toBe("idle");
+  });
+
+  it("counts an index pass, a documentation sync and a model download", () => {
+    const freshness = { indexing: () => true };
+    expect(runtimeWork(ctx({ projectKnowledgeFreshness: freshness }))).toBe("working");
+    expect(runtimeWork(ctx({ docsyncController: { state: { state: "syncing" } } }))).toBe(
+      "working"
+    );
+    expect(runtimeWork(ctx({ docsyncController: { state: { state: "ready" } } }))).toBe("idle");
+    const localLibrary = { status: () => ({ downloads: [{ phase: "running" }] }) };
+    expect(runtimeWork(ctx({ localLibrary }))).toBe("working");
   });
 });

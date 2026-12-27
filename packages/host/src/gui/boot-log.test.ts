@@ -1,6 +1,10 @@
 import { EventEmitter } from "node:events";
 import { describe, expect, it, vi } from "vitest";
-import { beginBootLog, cleanupOnParentDeathOrSignal } from "./boot-log.js";
+import { existsSync, readdirSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { makeTempDirSync } from "@mokun/core/test-support";
+import { acquireRuntimeLease, beginBootLog, cleanupOnParentDeathOrSignal } from "./boot-log.js";
 
 function fakeStdin() {
   const stream = new EventEmitter() as EventEmitter & { resume: () => void };
@@ -70,5 +74,20 @@ describe("beginBootLog", () => {
       stdout.mockRestore();
       stderr.mockRestore();
     }
+  });
+});
+
+describe("leases of hosts outside the folder claim", () => {
+  it("writes none for an inert test host and its own file for the phone gateway", () => {
+    const home = makeTempDirSync("mokun-inert-lease-");
+    vi.spyOn(os, "homedir").mockReturnValue(home);
+    const run = path.join(home, ".mokun", "run");
+    vi.stubEnv("MOKUN_INERT", "1");
+    acquireRuntimeLease("abc123", "code", 4100, {})();
+    expect(existsSync(run) ? readdirSync(run) : []).toEqual([]);
+    vi.unstubAllEnvs();
+    acquireRuntimeLease("abc123", "companion", 4200, {})();
+    expect(readdirSync(run)).toEqual(["abc123-companion.json"]);
+    vi.restoreAllMocks();
   });
 });

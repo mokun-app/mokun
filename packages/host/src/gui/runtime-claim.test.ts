@@ -5,9 +5,10 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { writeLockfile } from "@mokun/runtime";
+import { hashWorkspace, writeLockfile } from "@mokun/runtime";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
+import { claimBootFolder } from "./boot-claim.js";
 import { claimRuntimeSlot } from "./runtime-claim.js";
 import { firstLine, spawnFakeRuntime } from "./test-support/spawn-fake-runtime.js";
 
@@ -39,9 +40,9 @@ async function healthServer(): Promise<number> {
 }
 
 /** A lease of a live process that is not this one (the test runner's parent). */
-function incumbent(port: number, fields: Record<string, unknown>): void {
-  writeLockfile(HASH, port, "code", { authToken: "t", instanceId: "instance-1" });
-  const file = path.join(home, ".mokun", "run", `${HASH}-code.json`);
+function incumbent(port: number, fields: Record<string, unknown>, hash = HASH): void {
+  writeLockfile(hash, port, "code", { authToken: "t", instanceId: "instance-1" });
+  const file = path.join(home, ".mokun", "run", `${hash}-code.json`);
   const lease = JSON.parse(readFileSync(file, "utf-8")) as Record<string, unknown>;
   delete lease.pidStartTime;
   writeFileSync(file, JSON.stringify({ ...lease, pid: process.ppid, ...fields }));
@@ -98,4 +99,26 @@ describe("claimRuntimeSlot", () => {
     expect(lines.filter((line) => line.ready)).toHaveLength(1);
     expect(lines.filter((line) => line.refused)).toEqual([{ refused: "runtime_already_running" }]);
   }, 30_000);
+});
+
+describe("a refused start", () => {
+  it.each([
+    ["clients", "a shared Mokun runtime already has this folder open"],
+    ["owned", "another Mokun app already has this folder open"]
+  ])("tells the person one sentence they can act on (%s)", async (lifetime, fact) => {
+    const workspace = makeTempDirSync("mokun-claim-project-");
+    const hash = hashWorkspace(workspace);
+    incumbent(await healthServer(), { lifetime, parentPid: process.pid }, hash);
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
+    const line = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+    expect(await claimBootFolder(workspace)).toBeNull();
+    expect(said).toHaveBeenCalledTimes(1);
+    const sentence = String(said.mock.calls[0]![0]);
+    expect(sentence).toContain(fact);
+    expect(sentence.match(/\. |\n/g)).toBeNull();
+    expect(sentence).not.toContain(home);
+    expect(JSON.parse(String(line.mock.calls[0]![0]))).toMatchObject({
+      refused: { code: "runtime_already_running", incumbent: { instanceId: "instance-1" } }
+    });
+  });
 });

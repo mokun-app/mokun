@@ -1,6 +1,9 @@
 // ── How long a runtime lives ───────────────────────────────────────────────
 // `owned` ends with its starter. `clients` ignores it and ends once nothing needs it: no
-// socket, no run, no question waiting, no background command.
+// socket, no request being answered or answered within the grace, no work (`runtimeWork`),
+// no question waiting.
+// Agent schedules and folder triggers do not keep a runtime: they fire while one runs, as
+// with a closed app, and a run that has started is work until it ends.
 import type { RuntimeLifetime } from "@mokun/runtime";
 
 /**
@@ -47,6 +50,8 @@ export interface RuntimeLifetimeControl {
    * connected or it already belongs to them.
    */
   handOver(): boolean;
+  /** A request is being answered; call the returned function once it is done. */
+  request(): () => void;
   stop(): void;
 }
 
@@ -63,6 +68,8 @@ export function createRuntimeLifetime(
   let askingMs = 0;
   let before: RuntimeWork = "working";
   let last = Date.now();
+  let answering = 0;
+  let requested = false;
 
   const stop = (): void => {
     if (timer) clearInterval(timer);
@@ -72,7 +79,9 @@ export function createRuntimeLifetime(
     // Counted per tick and capped, so time the machine slept does not end a runtime.
     const step = Math.min(Date.now() - last, 2 * tickMs);
     last = Date.now();
-    const work = host.clients() > 0 ? "working" : host.work();
+    const busy = host.clients() > 0 || answering > 0 || requested;
+    const work = busy ? "working" : host.work();
+    requested = false;
     // A stretch counts from the first check that saw it, so nothing ends early.
     idleMs = work === "idle" && before === "idle" ? idleMs + step : 0;
     askingMs = work === "waiting" && before === "waiting" ? askingMs + step : 0;
@@ -97,6 +106,17 @@ export function createRuntimeLifetime(
       share();
       host.shared();
       return true;
+    },
+    request() {
+      answering += 1;
+      requested = true;
+      let done = false;
+      return () => {
+        if (done) return;
+        done = true;
+        answering -= 1;
+        requested = true;
+      };
     },
     stop
   };

@@ -90,3 +90,4 @@ export {
   type TurnPresentationMigrateResult
 } from "./agent/presentation/turn-presentation-migrate.js";
 export { toProviderHistoryMessages } from "./agent/history-utils.js";
+export { importLearningUnderway } from "./import/import-preview.js";

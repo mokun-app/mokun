@@ -88,6 +88,11 @@ export function sharedImportSession(): ImportSession {
   return (sharedSession ??= new ImportSession());
 }
 
+/** The learning pass an import left running in the background. */
+export function importLearningUnderway(): boolean {
+  return sharedSession?.learning.status() !== undefined;
+}
+
 function isoRange(conversations: readonly ImportedConversation[]): {
   earliest?: string;
   latest?: string;

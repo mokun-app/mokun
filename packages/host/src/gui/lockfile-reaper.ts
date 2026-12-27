@@ -29,6 +29,8 @@ export interface IncumbentHealthProbe {
   ok: boolean;
   buildHash?: string | null;
   protocolVersion?: number | null;
+  /** A runtime's `/health` for a local caller: see `RuntimeIdentity.modelCredential`. */
+  modelCredential?: string;
   compatible: boolean;
   /** Something answered on the port: whatever it said, the process there is serving. */
   answered?: boolean;
@@ -61,6 +63,7 @@ export async function probeIncumbentHealth(opts: {
       ok?: boolean;
       buildHash?: string | null;
       protocolVersion?: number | null;
+      modelCredential?: string;
     };
     const protocolVersion = body.protocolVersion ?? null;
     if (typeof protocolVersion === "number" && protocolVersion !== expected) {
@@ -78,6 +81,7 @@ export async function probeIncumbentHealth(opts: {
       answered: true,
       buildHash: body.buildHash ?? null,
       protocolVersion,
+      ...(body.modelCredential ? { modelCredential: body.modelCredential } : {}),
       compatible: true
     };
   } catch (error) {

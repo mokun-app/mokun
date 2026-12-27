@@ -8,6 +8,7 @@ import { hashWorkspace, type LockfileData, type RuntimeLifetime } from "@mokun/r
 
 import { getBuildHash, PROTOCOL_VERSION } from "./build-info.js";
 import { EXIT_RUNTIME_TAKEN } from "./boot-claim.js";
+import type { IncumbentHealthProbe } from "./lockfile-reaper.js";
 import { holdRunLock } from "./runtime-claim.js";
 import { inspectIncumbent, type HealthProbe, type Incumbent } from "./runtime-incumbent.js";
 import { runtimeLogFile } from "./runtime-lifecycle.js";
@@ -37,6 +38,8 @@ export interface EnsuredRuntime {
   features: string[];
   protocolVersion: number | null;
   sandboxFloor: string | null;
+  /** `missing`: this runtime has no key for the provider new chats run on; null: it does not say. */
+  modelCredential: string | null;
 }
 
 export type EnsureError = "protocol_mismatch" | "start_failed" | "timeout";
@@ -57,7 +60,7 @@ export interface EnsureInput {
 
 function readyLine(
   lease: Partial<LockfileData>,
-  protocolVersion: number | null,
+  health: IncumbentHealthProbe,
   attached: boolean
 ): EnsuredRuntime {
   return {
@@ -69,8 +72,9 @@ function readyLine(
     instanceId: lease.instanceId ?? null,
     lifetime: lease.lifetime ?? "owned",
     features: lease.features ?? [],
-    protocolVersion,
-    sandboxFloor: lease.sandboxFloor ?? null
+    protocolVersion: health.protocolVersion ?? null,
+    sandboxFloor: lease.sandboxFloor ?? null,
+    modelCredential: health.modelCredential ?? null
   };
 }
 
@@ -92,7 +96,7 @@ function attachTo(
   const drift = lease.buildHash && lease.buildHash !== getBuildHash();
   return {
     ok: true,
-    ready: readyLine(lease, health.protocolVersion ?? null, lease.pid !== startedPid),
+    ready: readyLine(lease, health, lease.pid !== startedPid),
     ...(drift ? { warning: `attached to a runtime of another build (${lease.buildHash})` } : {})
   };
 }

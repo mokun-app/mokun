@@ -50,7 +50,8 @@ describe("ensureRuntime", () => {
         lifetime: "clients",
         features: ["views", "release"],
         protocolVersion: 1,
-        sandboxFloor: null
+        sandboxFloor: null,
+        modelCredential: "missing"
       }
     });
 

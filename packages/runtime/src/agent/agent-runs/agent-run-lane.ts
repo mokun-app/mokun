@@ -67,6 +67,11 @@ export class LaneBook {
     this.reserved.delete(key);
   }
 
+  /** Any start still before its run exists. */
+  starting(): boolean {
+    return this.reserved.size > 0;
+  }
+
   hold(sessionId: string, endpoint: string | undefined): void {
     if (endpoint) this.running.set(sessionId, endpoint);
   }

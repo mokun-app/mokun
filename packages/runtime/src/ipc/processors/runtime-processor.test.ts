@@ -6,7 +6,8 @@ import { runtimeProcessor } from "./runtime-processor.js";
 describe("releaseRuntime", () => {
   const lifecycle = (kept: boolean) => ({
     identity: vi.fn(),
-    release: vi.fn(() => kept)
+    release: vi.fn(() => kept),
+    requestStarted: vi.fn(() => () => {})
   });
 
   it("answers what the lifetime owner decided", async () => {

@@ -69,6 +69,12 @@ export class ProjectKnowledgeFreshnessService {
     this.pauseLoaded = this.loadPersistedPause();
   }
 
+  /** A pass is reading, or the vectors of the last one are still computing; never while paused. */
+  indexing(): boolean {
+    if (this.paused) return false;
+    return this.running !== null || this.tracker?.snapshot().stage === "embedding";
+  }
+
   /** The latest folder index progress (idle before the first pass). */
   progress(): FolderIndexProgress | null {
     return this.tracker?.snapshot() ?? null;

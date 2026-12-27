@@ -9,11 +9,14 @@ import {
   type IpcClientIdentity
 } from "./companion-access.js";
 import type { IpcAuthThrottle } from "./ipc-auth-throttle.js";
+import type { RuntimeLifecyclePort } from "./runtime-lifecycle-port.js";
 import { answerJson, parseRequestUrl } from "./ipc-crash-boundary.js";
 
 export interface IpcRequestGate {
   companionAccess: CompanionAccess | undefined;
   authThrottle: IpcAuthThrottle;
+  /** Told of every admitted request until its response closed. */
+  lifecycle?: RuntimeLifecyclePort | undefined;
   identify(candidate: unknown, remote: string): IpcClientIdentity | null;
 }
 
@@ -65,5 +68,7 @@ export function admitIpcRequest(
     answerJson(res, 400, { error: "Bad request URL" });
     return { admitted: false, answered: undefined };
   }
+  const answered = gate.lifecycle?.requestStarted();
+  if (answered) res.once("close", answered);
   return { admitted: true, url, identity: identity ?? { kind: "shared" } };
 }

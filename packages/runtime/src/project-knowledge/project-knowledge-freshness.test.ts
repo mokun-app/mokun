@@ -1,5 +1,5 @@
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ProjectKnowledgeFreshnessService } from "./project-knowledge-freshness.js";
 import { MAX_TARGETED_PATHS_PER_PASS } from "./project-knowledge-freshness-options.js";
@@ -471,5 +471,30 @@ describe("resolveCandidateForPath", () => {
     const candidate = resolveCandidateForPath(path.join(ROOT, "docs/guide.md"), nested);
     expect(candidate?.kind).toBe("document");
     expect(candidate?.label).toBe(path.join("docs", "guide.md"));
+  });
+});
+
+describe("indexing()", () => {
+  it("is true while a pass runs and false once it ended or was paused", async () => {
+    let finish!: () => void;
+    const { service } = makeService({
+      index: {
+        sync: () => new Promise((resolve) => (finish = () => resolve(emptyStatus))),
+        syncPaths: async () => emptyStatus
+      }
+    });
+    expect(service.indexing()).toBe(false);
+    service.sourcesChanged();
+    const pass = service.flush();
+    await vi.waitFor(() => expect(finish).toBeDefined());
+    expect(service.indexing()).toBe(true);
+    service.setPaused(true);
+    expect(service.indexing()).toBe(false);
+    service.setPaused(false);
+    expect(service.indexing()).toBe(true);
+    service.stop();
+    finish();
+    await pass;
+    expect(service.indexing()).toBe(false);
   });
 });
