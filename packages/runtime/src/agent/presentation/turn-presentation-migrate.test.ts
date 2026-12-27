@@ -13,6 +13,19 @@ function msg(partial: Partial<StoreMessage> & Pick<StoreMessage, "role" | "text"
 }
 
 describe("migrateTurnPresentations", () => {
+  it("says whether anything changed, and is stable on its own output", () => {
+    const messages = [
+      msg({ id: "u1", role: "user", text: "count", order: 1 }),
+      msg({ id: "t1", role: "tool", text: "12", toolName: "read_file", order: 2 }),
+      msg({ id: "a1", role: "assistant", text: "Twelve.", order: 3 })
+    ];
+    const first = migrateTurnPresentations(messages);
+    const second = migrateTurnPresentations(first.messages);
+    expect(first.changed).toBe(true);
+    expect(second.changed).toBe(false);
+    expect(second.messages).toEqual(first.messages);
+  });
+
   it("returns a stored tool presentation that already has its detail unchanged", () => {
     const tool = msg({
       id: "t1",

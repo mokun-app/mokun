@@ -36,6 +36,8 @@ export interface TurnPresentationMigrateResult {
   upgradedAssistants: number;
   /** Tool messages that received a synthesized presentation. */
   upgradedTools: number;
+  /** Any message differs from the input: also groups, sub-agent links and answer sources. */
+  changed: boolean;
 }
 
 /** Tool rows: a call left running becomes cancelled, a missing presentation or detail is derived. Returns the upgrade count. */
@@ -100,8 +102,8 @@ function upgradeAssistantTurns(next: StoreMessage[]): number {
       const grouped = withDeliverableFiles(withDiffTotals(owned), next.slice(span.start, span.end));
       if (grouped !== assistant.turnPresentation) {
         next[assistantIndex] = { ...assistant, turnPresentation: grouped };
-        // Adding the derived groups alone is not an upgrade of the stored turn; naming an
-        // answer's owner is, or a load that keeps the stored record drops it again.
+        // Adding derived fields alone is not an upgrade of the stored turn; naming an
+        // answer's owner is.
         if (normalized !== assistant.turnPresentation || owned !== withGroups) {
           upgradedAssistants += 1;
         }
@@ -126,16 +128,18 @@ export function migrateTurnPresentations(
   messages: readonly StoreMessage[]
 ): TurnPresentationMigrateResult {
   if (messages.length === 0) {
-    return { messages: [], upgradedAssistants: 0, upgradedTools: 0 };
+    return { messages: [], upgradedAssistants: 0, upgradedTools: 0, changed: false };
   }
   // Upgraded messages are replaced, never edited: the rest keep their identity.
   const next = [...messages];
   const upgradedTools = upgradeToolMessages(next);
   const upgradedAssistants = upgradeAssistantTurns(next);
+  const migrated = backfillAnswerSources(backfillSubAgentLinks(next));
   return {
-    messages: backfillAnswerSources(backfillSubAgentLinks(next)),
+    messages: migrated,
     upgradedAssistants,
-    upgradedTools
+    upgradedTools,
+    changed: migrated.some((message, i) => message !== messages[i])
   };
 }
 

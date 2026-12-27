@@ -66,6 +66,15 @@ function runFor(
   return key ? findNamedRun(runs, key, index) : undefined;
 }
 
+/**
+ * A sub-agent tool row that names no run yet. Its run may be stored in an earlier turn, so a
+ * partial read needs the rows before it to link it.
+ */
+export function lacksSubAgentLink(message: StoreMessage): boolean {
+  if (message.role !== "tool" || !message.toolName) return false;
+  return SUB_AGENT_TOOLS.has(message.toolName) && !message.presentation?.subAgentId;
+}
+
 export function backfillSubAgentLinks(messages: readonly StoreMessage[]): StoreMessage[] {
   const runs = messages.flatMap((message, index) =>
     message.subAgentRun ? [{ index, run: message.subAgentRun }] : []

@@ -114,3 +114,34 @@ describe("JSON import of a file without a workspace root", () => {
     expect(byId.get("rooted")?.workspaceRoot).toBe("/projects/alpha");
   });
 });
+
+describe("presentation of imported legacy turns", () => {
+  it("stores a legacy turn with its steps and step groups", () => {
+    const read = (id: string) => ({
+      id,
+      type: "function",
+      function: { name: "read_file", arguments: '{"path":"reeds.txt"}' }
+    });
+    const result = (id: string) => ({
+      role: "tool",
+      text: "reed count",
+      toolName: "read_file",
+      toolCallId: id,
+      createdAt: 3
+    });
+    writeArchive("legacy-turn", [
+      { role: "user", text: "count the reeds", createdAt: 1 },
+      { role: "assistant", text: "", createdAt: 2, toolCalls: [read("c1"), read("c2")] },
+      result("c1"),
+      result("c2"),
+      { role: "assistant", text: "Twelve.", createdAt: 4 }
+    ]);
+    listSessions();
+
+    const answer = loadSession("legacy-turn")?.messages[4] as
+      { turnPresentation?: { steps: unknown[]; groups?: unknown[] } } | undefined;
+
+    expect(answer?.turnPresentation?.steps).toHaveLength(2);
+    expect(answer?.turnPresentation?.groups).toBeDefined();
+  });
+});

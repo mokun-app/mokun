@@ -68,7 +68,7 @@ function storeMessagesOf(rows: SessionData["messages"]): StoreMessage[] {
 
 /**
  * Load a session and lazily backfill missing `turnPresentation` / tool
- * `presentation` fields, persisting only when this session was upgraded.
+ * `presentation` fields, persisting only when a message changed.
  * Does **not** rewrite every session on app launch — only the one being opened.
  */
 export function loadSessionMigrating(
@@ -78,9 +78,7 @@ export function loadSessionMigrating(
   const session = timeSessionOp("load.read", () => loadSession(id), { sessionId: id });
   if (!session) return null;
   const result = migrateTurnPresentations(storeMessagesOf(session.messages));
-  if (result.upgradedAssistants === 0 && result.upgradedTools === 0) {
-    return session;
-  }
+  if (!result.changed) return session;
   try {
     timeSessionOp(
       "load.migrateRewrite",

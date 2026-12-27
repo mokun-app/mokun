@@ -15,7 +15,7 @@ import {
 } from "./session-prepared-messages.js";
 import { listStoredSessions, type SessionMeta } from "./session-list-store.js";
 import { applySessionFiling } from "./session-list-filing.js";
-import { restoreMessageAs } from "./session-restore.js";
+import { restoreMigratedPage } from "./session-page-restore.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { buildPersistedSession } from "./session-store-persisted.js";
 import {
@@ -127,7 +127,7 @@ export function loadRestoredSessionMessages(
   return sessionTranscriptCache.loadRestored(id, rowVersion(db, id), idPrefix, load);
 }
 
-/** Load one restored page straight from the message rows. */
+/** Load one restored, migrated page straight from the message rows. */
 export function loadRestoredSessionMessagePage(
   id: string,
   beforeOrder: number,
@@ -139,16 +139,10 @@ export function loadRestoredSessionMessagePage(
   const db = ensureSessionDb();
   if (!resolveRow(db, id)) return null;
   const page = selectMessagePage(db, id, beforeOrder, Math.min(160, Math.trunc(limit)));
-  const messages: StoreMessage[] = [];
-  for (const entry of page.messages) {
-    try {
-      const message = JSON.parse(entry.json) as SessionData["messages"][number];
-      messages.push(restoreMessageAs(message, entry.restoreIndex, idPrefix));
-    } catch (error) {
-      noteSuppressedError("session-store.loadRestoredSessionMessagePage", error, "probe");
-    }
-  }
-  return { messages, olderAvailable: page.olderAvailable };
+  return {
+    messages: restoreMigratedPage(db, id, page.messages, idPrefix),
+    olderAvailable: page.olderAvailable
+  };
 }
 
 /**

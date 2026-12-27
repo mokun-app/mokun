@@ -1,0 +1,100 @@
+import { mkdir } from "node:fs/promises";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { makeTempDir } from "@mokun/core/test-support";
+
+import type { StoreMessage } from "../contracts/store-message.js";
+import { defaultSettings } from "../settings/default-settings.js";
+import {
+  getSessionsDir,
+  loadRestoredSessionMessagePage,
+  loadRestoredSessionMessages,
+  loadSession,
+  saveSession
+} from "./session-store.js";
+
+const previousHome = process.env.HOME;
+
+beforeEach(async () => {
+  process.env.HOME = await makeTempDir("mokun-session-page-");
+  await mkdir(getSessionsDir(), { recursive: true });
+});
+
+afterEach(() => {
+  if (previousHome === undefined) delete process.env.HOME;
+  else process.env.HOME = previousHome;
+});
+
+type Row = Partial<StoreMessage> & Pick<StoreMessage, "role" | "text">;
+
+function save(id: string, rows: Row[]): void {
+  const messages = rows.map((row, i) => ({
+    id: `m${i}`,
+    order: i + 1,
+    createdAt: 1_700_000_000_000 + i,
+    ...row
+  }));
+  saveSession(id, { messages }, defaultSettings, "/work/demo");
+}
+
+function call(id: string, name: string, args: object): NonNullable<StoreMessage["toolCalls"]> {
+  return [{ id, type: "function", function: { name, arguments: JSON.stringify(args) } }];
+}
+
+function readRow(callId: string, extra: Partial<StoreMessage> = {}): Row {
+  return { role: "tool", text: "tide table", toolName: "read_file", toolCallId: callId, ...extra };
+}
+
+const LEGACY_TURN: Row[] = [
+  { role: "user", text: "compare the two tide tables" },
+  { role: "assistant", text: "", toolCalls: call("c1", "read_file", { path: "north.csv" }) },
+  readRow("c1", { citations: [{ url: "https://tides.example/north", title: "North" }] }),
+  { role: "assistant", text: "", toolCalls: call("c2", "read_file", { path: "south.csv" }) },
+  readRow("c2"),
+  { role: "assistant", text: "North is higher." },
+  { role: "user", text: "thanks" },
+  { role: "assistant", text: "Any time." }
+];
+
+const full = (id: string) => loadRestoredSessionMessages(id, "full", loadSession)!;
+const page = (id: string, beforeOrder: number, limit: number) =>
+  loadRestoredSessionMessagePage(id, beforeOrder, limit, "page")!.messages;
+
+describe("paged read of a stored legacy chat", () => {
+  it("migrates every page like a full restore, whatever turn the boundary cuts", () => {
+    save("tides", LEGACY_TURN);
+    const expected = full("tides");
+    expect(expected[5]!.turnPresentation?.steps.length).toBeGreaterThan(1);
+
+    for (let limit = 1; limit <= 4; limit += 1) {
+      for (let before = 2; before <= expected.length + 1; before += 1) {
+        const end = before - 1;
+        expect(page("tides", before, limit)).toEqual(expected.slice(Math.max(0, end - limit), end));
+      }
+    }
+  });
+
+  it("links a sub-agent step to a run stored in an earlier turn", () => {
+    const run = {
+      agentId: "agent-7",
+      name: "Heron",
+      title: "Heron",
+      agentType: "explore" as const,
+      brief: "survey the reeds",
+      status: "completed" as const,
+      startedAt: 1,
+      steps: [],
+      icon: "leaf"
+    };
+    save("reeds", [
+      { role: "user", text: "start a helper" },
+      { role: "system", text: "Heron", subAgentRun: run },
+      { role: "user", text: "ask Heron again" },
+      { role: "assistant", text: "", toolCalls: call("c9", "subagent_task", { to: "Heron" }) },
+      { role: "tool", text: "done", toolName: "subagent_task", toolCallId: "c9" }
+    ]);
+
+    const [row] = page("reeds", Number.POSITIVE_INFINITY, 1);
+
+    expect(row?.presentation?.subAgentId).toBe("agent-7");
+  });
+});

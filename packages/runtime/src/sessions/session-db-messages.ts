@@ -150,3 +150,47 @@ export function selectMessagePage(
       : undefined;
   return { messages, olderAvailable: older !== undefined };
 }
+
+/**
+ * The restorable rows around a page `first..last` (restore indexes) that complete its turns:
+ * back to the user row that opened the first one (or to the transcript start), and on to the
+ * next user row.
+ */
+export function selectTurnNeighbours(
+  db: DatabaseSync,
+  id: string,
+  page: { first: number; last: number },
+  fromStart: boolean
+): { before: RestorableMessagePage["messages"]; after: RestorableMessagePage["messages"] } {
+  const opener = prepared(
+    db,
+    `SELECT MAX(restore_index) AS bound FROM messages
+     WHERE session_id = ? AND restore_index <= ? AND role = 'user'`
+  ).get(id, page.first) as { bound: number | null };
+  const closer = prepared(
+    db,
+    `SELECT MIN(restore_index) AS bound FROM messages
+     WHERE session_id = ? AND restore_index > ? AND role = 'user'`
+  ).get(id, page.last) as { bound: number | null };
+  const start = fromStart ? 0 : (opener.bound ?? 0);
+  return {
+    before: selectRestorableRange(db, id, start, page.first),
+    after: selectRestorableRange(db, id, page.last + 1, closer.bound ?? Number.MAX_SAFE_INTEGER)
+  };
+}
+
+/** Restorable rows with `from <= restore_index < to`, in restore order. */
+function selectRestorableRange(
+  db: DatabaseSync,
+  id: string,
+  from: number,
+  to: number
+): RestorableMessagePage["messages"] {
+  const rows = prepared(
+    db,
+    `SELECT restore_index, message_json FROM messages
+     WHERE session_id = ? AND restore_index >= ? AND restore_index < ?
+     ORDER BY restore_index ASC`
+  ).all(id, from, to) as Array<{ restore_index: number; message_json: string }>;
+  return rows.map((row) => ({ restoreIndex: row.restore_index, json: row.message_json }));
+}
