@@ -1390,7 +1390,7 @@ final class ChatMessageGroupingTests: XCTestCase {
             message: cut,
             precedingUserMessage: nil,
             citations: [],
-            markdownText: AssistantMessagePresentation.answerMarkdown(from: cut.text, citations: []),
+            markdownText: AssistantMessagePresentation.answerMarkdown(from: cut.text),
             copyText: "Intro",
             footerTimestamp: "12:00"
         )
@@ -1402,7 +1402,7 @@ final class ChatMessageGroupingTests: XCTestCase {
 
         XCTAssertEqual(
             hydrated.markdownText,
-            AssistantMessagePresentation.answerMarkdown(from: whole, citations: [])
+            AssistantMessagePresentation.answerMarkdown(from: whole)
         )
         XCTAssertTrue(hydrated.markdownText.hasPrefix("Intro"))
         XCTAssertTrue(hydrated.markdownText.contains("Details."))

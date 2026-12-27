@@ -19,6 +19,7 @@ import { describe, expect, it } from "vitest";
 import { AgentStore } from "../agent/store/agent-store.js";
 import { toStoreDocumentAttachment } from "../agent/composer/composer-resume.js";
 import { resolveAttachmentCitations } from "../agent/presentation/formatters/attachment-citations.js";
+import { linkCitationMarkers } from "../agent/presentation/formatters/citation-marker-links.js";
 import { handleAttachmentAction } from "../ipc/processors/attachment-processor.js";
 import { resolveAttachmentsForSend } from "../ipc/processors/generation-attachments.js";
 import { ATTACHMENT_LIMITS, AttachmentAdmissionError } from "./attachment-limits.js";
@@ -146,7 +147,9 @@ async function buildContract(): Promise<Record<string, unknown>> {
     ],
     []
   );
-  store.applyAssistantMessage(cited.text, "main", undefined, undefined, {
+  // As a commit stores it: the markers already link their sources.
+  const committed = linkCitationMarkers(cited.text, cited.citations);
+  store.applyAssistantMessage(committed, "main", undefined, undefined, {
     citations: cited.citations
   });
   const [userMessage, assistantMessage] = store.getState().messages;

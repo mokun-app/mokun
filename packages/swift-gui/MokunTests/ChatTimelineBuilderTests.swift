@@ -17,7 +17,7 @@ final class ChatTimelineBuilderTests: XCTestCase {
         let user = message(id: "u1", order: 0, role: .user, text: "Research this")
         let searchTool = message(id: "t1", order: 1, role: .tool, text: "web_search", citations: [webHit])
         let firstAnswer = message(
-            id: "a1", order: 2, role: .assistant, text: "Here is what I found from the docs [1].",
+            id: "a1", order: 2, role: .assistant, text: "Here is what I found from the docs [1](<https://example.com/docs>).",
             citations: [webHit]
         )
         let editTool = message(id: "t2", order: 3, role: .tool, text: "workspace_write", citations: nil)

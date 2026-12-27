@@ -115,8 +115,8 @@ final class AttachmentWireContractTests: XCTestCase {
         XCTAssertEqual(citations.first?.snippet, "Revenue grew 12% year over year.")
         XCTAssertEqual(citations.map(\.domain), ["Q3 Report.pdf", "Q3 Report.pdf"])
 
-        // Rendered through the real timeline: markers link the file sources and
-        // a click opens the file (fragment dropped).
+        // Rendered through the real timeline: the markers arrive linked to the file
+        // sources and a click opens the file (fragment dropped).
         let answer = ChatTimelineBuilder(mode: .chat).build(messages: [message]).compactMap { item -> AssistantMessagePresentation? in
             if case .assistant(let presentation) = item { return presentation }
             return nil

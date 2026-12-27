@@ -37,17 +37,16 @@ struct AssistantMessagePresentation: Identifiable {
 
     var id: String { message.id }
 
-    /// The answer markdown for an assistant body: XML tool markup stripped,
-    /// citations linked. The timeline build and a hydrated body share it.
-    static func answerMarkdown(from text: String, citations: [MessageCitation]) -> String {
-        let clean = stripXmlToolMarkup(text.trimmingCharacters(in: .whitespacesAndNewlines))
-        return ChatCitationFormatter.markdownWithInlineCitations(clean, citations: citations)
+    /// The answer markdown for an assistant body: XML tool markup stripped, citation links as
+    /// the runtime committed them. The timeline build and a hydrated body share it.
+    static func answerMarkdown(from text: String) -> String {
+        stripXmlToolMarkup(text.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     /// This presentation for the whole body of a message the wire cut short
     /// (`textDeferred`): markdown and copy text from `fullText`, all else as is.
     func hydrated(fullText: String) -> AssistantMessagePresentation {
-        let markdown = Self.answerMarkdown(from: fullText, citations: citations)
+        let markdown = Self.answerMarkdown(from: fullText)
         var copy = AssistantMessagePresentation(
             message: message,
             precedingUserMessage: precedingUserMessage,
@@ -413,7 +412,7 @@ struct ChatTimelineBuilder {
                 // The runtime put every source the answer's `[n]` markers index on the
                 // message (`answerSourceList`, uncapped); nothing is re-collected here.
                 let citations = message.citations ?? []
-                let markdownText = AssistantMessagePresentation.answerMarkdown(from: message.text, citations: citations)
+                let markdownText = AssistantMessagePresentation.answerMarkdown(from: message.text)
                 let artifacts = turnArtifacts[message.id] ?? AssistantTurnArtifacts()
                 items.append(.assistant(AssistantMessagePresentation(
                     message: message,

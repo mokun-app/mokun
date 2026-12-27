@@ -217,88 +217,23 @@ final class MarkdownRendererTests: XCTestCase {
         XCTAssertEqual(InlineMarkdown.removingInlineCodeSpans("a `$X` b ``c`d`` e"), "a   b   e")
     }
 
-    func testInlineCitationMarkersBecomeSourceLinks() {
-        let rendered = InlineMarkdown.applyCitationLinks(
-            to: "MMV has thousands of characters [1], while KOFA is smaller [S2].",
-            citations: [
-                MessageCitation(url: "https://example.com/mmv", title: "MMV", publishedAt: nil),
-                MessageCitation(url: "https://example.com/kofa", title: "KOFA", publishedAt: nil),
-            ]
-        )
+    /// The runtime's committed form (`citation-marker-links.test.ts`).
+    func testCommittedCitationLinksRenderAsWritten() {
+        let a = "https://www.kites.example/guide/"
+        let b = "https://tides.example/report"
+        let sources = [
+            MessageCitation(url: a, title: "Kite guide", publishedAt: nil),
+            MessageCitation(url: b, title: nil, publishedAt: nil),
+        ]
+        let committed = "Lift [1](<\(a)>). Tide [2](<\(b)>).[1](<\(a)>)[2](<\(b)>)"
 
-        XCTAssertTrue(rendered.contains("[1](<https://example.com/mmv>)"))
-        XCTAssertTrue(rendered.contains("[2](<https://example.com/kofa>)"))
+        XCTAssertEqual(AssistantMessagePresentation.answerMarkdown(from: committed), committed)
+        XCTAssertTrue(InlineMarkdown.containsCitationChip(committed, citationSources: sources))
     }
 
-    func testInlineCitationMarkersIgnoreInvalidSourcesAndCode() {
-        let rendered = InlineMarkdown.applyCitationLinks(
-            to: "Valid [1], invalid [3], literal `[1]`.",
-            citations: [
-                MessageCitation(url: "https://example.com/one", title: nil, publishedAt: nil),
-            ]
-        )
-
-        XCTAssertTrue(rendered.contains("[1](<https://example.com/one>)"))
-        XCTAssertTrue(rendered.contains("invalid [3]"))
-        XCTAssertTrue(rendered.contains("`[1]`"))
-    }
-
-    func testOrphanCitationMarkersAreRemovedWithoutSources() {
-        let rendered = InlineMarkdown.prepareCitationDisplayText(
-            to: "Dinosaurier starben vor 66 Millionen Jahren aus [S1]. Literal `[S2]` bleibt.",
-            citations: []
-        )
-
-        XCTAssertTrue(rendered.contains("Jahren aus."))
-        XCTAssertTrue(rendered.contains("Literal `[S2]` bleibt."))
-        XCTAssertFalse(rendered.contains("[S1]"))
-    }
-
-    func testCitationFallbackAttachesToMatchingDomains() {
-        let rendered = InlineMarkdown.prepareCitationDisplayText(
-            to: """
-            1. Mugen Free For All (mugenfreeforall.com) — The biggest hub with curated releases.
-
-            2. DoomJoshuaBoy's Community (mugen.doomjoshuaboy.com) — Active with M.U.G.E.N and IKEMEN content.
-            """,
-            citations: [
-                MessageCitation(url: "https://mugenfreeforall.com", title: "Mugen Free For All", publishedAt: nil),
-                MessageCitation(url: "https://mugen.doomjoshuaboy.com", title: "DoomJoshuaBoy", publishedAt: nil),
-            ]
-        )
-
-        XCTAssertTrue(rendered.contains("mugenfreeforall.com) — The biggest hub with curated releases. [1](<https://mugenfreeforall.com>)"))
-        XCTAssertTrue(rendered.contains("mugen.doomjoshuaboy.com) — Active with M.U.G.E.N and IKEMEN content. [2](<https://mugen.doomjoshuaboy.com>)"))
-    }
-
-    func testCitationFallbackDistributesAcrossListWhenNoDomainsMatch() {
-        let rendered = InlineMarkdown.prepareCitationDisplayText(
-            to: """
-            1. First answer item with enough detail to cite.
-
-            2. Second answer item with enough detail to cite.
-            """,
-            citations: [
-                MessageCitation(url: "https://example.com/one", title: "One", publishedAt: nil),
-                MessageCitation(url: "https://example.com/two", title: "Two", publishedAt: nil),
-            ]
-        )
-
-        XCTAssertTrue(rendered.contains("First answer item with enough detail to cite. [1](<https://example.com/one>)"))
-        XCTAssertTrue(rendered.contains("Second answer item with enough detail to cite. [2](<https://example.com/two>)"))
-    }
-
-    func testCitationFallbackDoesNotDuplicateExplicitMarkers() {
-        let rendered = InlineMarkdown.prepareCitationDisplayText(
-            to: "MMV has thousands of characters [1].",
-            citations: [
-                MessageCitation(url: "https://example.com/mmv", title: "MMV", publishedAt: nil),
-                MessageCitation(url: "https://example.com/unused", title: "Unused", publishedAt: nil),
-            ]
-        )
-
-        XCTAssertTrue(rendered.contains("[1](<https://example.com/mmv>)"))
-        XCTAssertFalse(rendered.contains("https://example.com/unused"))
+    func testMarkersWithoutASourceStayAsWritten() {
+        let text = "See [3], [0], x[1], a_[1], [[2]] and [S9]."
+        XCTAssertEqual(AssistantMessagePresentation.answerMarkdown(from: text), text)
     }
 
     func testCitationInlineChipParsesMarkerLabels() {
@@ -333,75 +268,6 @@ final class MarkdownRendererTests: XCTestCase {
             ),
             1
         )
-    }
-
-    func testBareParenthesizedUrlsBecomeCitationLinks() {
-        let citations = [
-            MessageCitation(url: "https://www.fressnapf.de/magazin/voegel/papagei/", title: "Papagei", publishedAt: nil),
-        ]
-        let rendered = ChatCitationFormatter.markdownWithInlineCitations(
-            "Papageien sind klug (https://www.fressnapf.de/magazin/voegel/papagei/).",
-            citations: citations
-        )
-        XCTAssertTrue(rendered.contains("[1](<https://www.fressnapf.de/magazin/voegel/papagei/>)"))
-        XCTAssertFalse(rendered.contains("(https://www.fressnapf.de/magazin/voegel/papagei/)"))
-    }
-
-    func testCitationMarkerRegexSkipsAlreadyLinkedMarkers() {
-        let input = "Fact [1](<https://example.com/a>)(<https://example.com/a>)"
-        let citations = [MessageCitation(url: "https://example.com/a", title: nil, publishedAt: nil)]
-        let rendered = ChatCitationFormatter.markdownWithInlineCitations(input, citations: citations)
-        XCTAssertEqual(rendered, "Fact [1](<https://example.com/a>)")
-    }
-
-    func testCitationAutoInsertPrefersNumberedListLinesOverIntro() {
-        let citations = [
-            MessageCitation(url: "https://de.wikipedia.org/wiki/Giraffe", title: "Giraffe", publishedAt: nil),
-            MessageCitation(url: "https://example.com/two", title: "Two", publishedAt: nil),
-        ]
-        let rendered = ChatCitationFormatter.markdownWithInlineCitations(
-            """
-            Hier sind 5 Fun Facts über Giraffen:
-
-            1. Die Halswirbel einer Giraffe sind genauso lang wie beim Menschen.
-            2. Giraffen schlafen nur etwa 30 Minuten pro Tag in kurzen Nickerchen.
-            """,
-            citations: citations
-        )
-
-        XCTAssertFalse(rendered.contains("über Giraffen: [1]"))
-        XCTAssertTrue(rendered.contains("beim Menschen. [1](<https://de.wikipedia.org/wiki/Giraffe>)"))
-        XCTAssertTrue(rendered.contains("kurzen Nickerchen. [2](<https://example.com/two>)"))
-    }
-
-    func testCitationAutoInsertIgnoresWordsSeveralSourcesShare() {
-        let citations = [
-            MessageCitation(url: "https://forum.alpha-bikes.org/t/1", title: "Forum thread about brakes", publishedAt: nil),
-            MessageCitation(url: "https://forum.zeta-audio.net/t/2", title: "Forum thread about speakers", publishedAt: nil),
-        ]
-        let rendered = ChatCitationFormatter.markdownWithInlineCitations(
-            """
-            Every forum thread about audio gear praises zeta-audio cables here.
-
-            Every forum thread about cycling gear praises alpha-bikes pads here.
-            """,
-            citations: citations
-        )
-        let lines = rendered.components(separatedBy: "\n").filter { !$0.isEmpty }
-        XCTAssertTrue(lines[0].hasSuffix("[2](<https://forum.zeta-audio.net/t/2>)"), lines[0])
-        XCTAssertTrue(lines[1].hasSuffix("[1](<https://forum.alpha-bikes.org/t/1>)"), lines[1])
-    }
-
-    func testCitationProcessingIsIdempotent() {
-        let citations = [
-            MessageCitation(url: "https://example.com/a", title: "A", publishedAt: nil),
-        ]
-        let once = ChatCitationFormatter.markdownWithInlineCitations(
-            "Birds are smart (https://example.com/a).",
-            citations: citations
-        )
-        let twice = ChatCitationFormatter.markdownWithInlineCitations(once, citations: citations)
-        XCTAssertEqual(once, twice)
     }
 
     func testSectionSeparatorsOnlyAppearBeforeLaterMajorHeadings() {

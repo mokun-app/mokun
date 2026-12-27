@@ -275,14 +275,6 @@ struct InlineMarkdown: View {
         }
     }
 
-    nonisolated static func applyCitationLinks(to input: String, citations: [MessageCitation]) -> String {
-        ChatCitationFormatter.applyExplicitCitationLinks(to: input, citations: citations)
-    }
-
-    nonisolated static func prepareCitationDisplayText(to input: String, citations: [MessageCitation]) -> String {
-        ChatCitationFormatter.markdownWithInlineCitations(input, citations: citations)
-    }
-
     nonisolated static func containsInlineMath(_ source: String) -> Bool {
         guard source.contains("$"), let regex = inlineMathRegex else {
             return false

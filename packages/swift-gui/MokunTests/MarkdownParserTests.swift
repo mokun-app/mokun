@@ -248,27 +248,6 @@ final class MarkdownParserTests: XCTestCase {
         XCTAssertTrue(html.contains("href=\"https://docs.example.test/cfg\""))
     }
 
-    // MARK: Citation code skipping
-
-    func testMapOutsideCodeIsIdentityAndSkipsFencesAndSpans() {
-        let input = "Intro [1] text `[2]` and ``a ` [3] b`` end.\n\n````\n```\n[4]\n```\n````\n\nTail [5]"
-        XCTAssertEqual(ChatCitationFormatter.mapOutsideCode(input) { $0 }, input)
-        let marked = ChatCitationFormatter.mapOutsideCode(input) { $0.replacingOccurrences(of: "[", with: "<") }
-        XCTAssertTrue(marked.contains("<1]"))
-        XCTAssertTrue(marked.contains("`[2]`"))
-        XCTAssertTrue(marked.contains("``a ` [3] b``"))
-        XCTAssertTrue(marked.contains("\n[4]\n"))
-        XCTAssertTrue(marked.contains("<5]"))
-    }
-
-    func testMarkersInsideLongerFenceStayUntouched() {
-        let citations = [MessageCitation(url: "https://docs.example.test/a", title: "Doc", publishedAt: nil)]
-        let input = "Claim [1].\n\n````\n```\nprint(\"[1]\")\n```\n````"
-        let output = ChatCitationFormatter.markdownWithInlineCitations(input, citations: citations)
-        XCTAssertTrue(output.contains("[1](<https://docs.example.test/a>)"))
-        XCTAssertTrue(output.contains("print(\"[1]\")"))
-    }
-
     // MARK: Table heuristics, inline HTML
 
     func testSlashAloneDoesNotMakeACellPathLike() {

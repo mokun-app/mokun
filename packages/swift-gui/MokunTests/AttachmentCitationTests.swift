@@ -27,7 +27,7 @@ final class AttachmentCitationTests: XCTestCase {
             message(id: "t1", order: 1, role: .tool, text: "web_search", citations: [web1, web2, stray]),
             message(
                 id: "a1", order: 2, role: .assistant,
-                text: "The web agrees [1] and the report says revenue grew 12% [3].",
+                text: "The web agrees [1](<\(web1.url)>) and the report says revenue grew 12% [3](<\(pageURL)>).",
                 citations: [web1, web2, attachment]
             ),
         ]
@@ -43,13 +43,14 @@ final class AttachmentCitationTests: XCTestCase {
         let attachment = MessageCitation(url: pageURL, title: "Q3 Report.pdf · 3", publishedAt: nil)
         let messages = [
             message(id: "u1", order: 0, role: .user, text: "Summarize"),
-            message(id: "a1", order: 1, role: .assistant, text: "Revenue grew 12% [1].", citations: [attachment]),
+            message(id: "a1", order: 1, role: .assistant, text: "Revenue grew 12% [1](<\(pageURL)>).", citations: [attachment]),
         ]
 
         let answer = try XCTUnwrap(assistant(in: ChatTimelineBuilder(mode: .chat).build(messages: messages)))
 
         XCTAssertEqual(answer.citations.map(\.url), [pageURL])
-        XCTAssertTrue(answer.markdownText.contains("[1](<\(pageURL)>)"), answer.markdownText)
+        // The runtime links the marker at commit; the timeline shows the text as stored.
+        XCTAssertEqual(answer.markdownText, "Revenue grew 12% [1](<\(pageURL)>).")
     }
 
     func testAnswerSourcesKeepEveryNumber() throws {
