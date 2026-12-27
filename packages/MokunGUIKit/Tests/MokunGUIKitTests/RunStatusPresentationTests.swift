@@ -131,3 +131,68 @@ final class GenerationNoticePresentationTests: EnglishUITestCase {
         XCTAssertEqual(bare.title, "Stopped")
     }
 }
+
+final class FailureNoticeRowTests: EnglishUITestCase {
+    private struct Row {
+        var role: String
+        var kind: String? = nil
+        var text: String
+        var args: FailureNoticeArgs? = nil
+    }
+
+    private func turnRow(_ rows: [Row]) -> FailureNoticeRow? {
+        FailureNoticeRow.ofTurn(rows, isUser: { $0.role == "user" }) {
+            FailureNoticeRow(noticeKind: $0.kind, text: $0.text, args: $0.args)
+        }
+    }
+
+    private func live(_ row: FailureNoticeRow?, phase: String = "failed", notice: String?) -> GenerationNoticePresentation? {
+        GenerationNoticePresentation.live(phase: phase, notice: notice, generating: false, row: row)
+    }
+
+    func testArgsDecodeAndIgnoreTheOtherArgsOfTheNotice() throws {
+        let args = try JSONDecoder().decode(FailureNoticeArgs.self, from: Data(#"""
+        {"errorKind":"provider_unreachable","detail":"x","title":"Server not reachable",
+         "summary":"Start it and try again.","icon":"offline","remedy":"open_providers"}
+        """#.utf8))
+        XCTAssertEqual(args, FailureNoticeArgs(
+            title: "Server not reachable", summary: "Start it and try again.", icon: "offline"))
+        let other = try JSONDecoder().decode(FailureNoticeArgs.self, from: Data(#"{"title":3,"port":8}"#.utf8))
+        XCTAssertEqual(other, FailureNoticeArgs())
+    }
+
+    func testTheRowOfTheLastTurnWins() throws {
+        let old = Row(role: "system", kind: "run_failed", text: "old", args: FailureNoticeArgs(title: "Old"))
+        let user = Row(role: "user", text: "try again")
+        let new = Row(role: "system", kind: "compaction_failed", text: "new", args: FailureNoticeArgs(title: "New"))
+        let info = Row(role: "system", kind: "resuming", text: "Resuming")
+        XCTAssertEqual(turnRow([old, user, new, info])?.args?.title, "New")
+        XCTAssertNil(turnRow([old, user, info]))
+    }
+
+    func testTheRowTitleSummaryAndIconAreShownAsTheyAre() throws {
+        let row = FailureNoticeRow(noticeKind: "run_failed", text: "Model: gone", args: FailureNoticeArgs(
+            title: "Model unloaded", summary: "Load it: then retry.", icon: "unloaded"))
+        let p = try XCTUnwrap(live(row, notice: "Other: words"))
+        XCTAssertEqual(p.title, "Model unloaded")
+        XCTAssertEqual(p.detail, "Load it: then retry.")
+        XCTAssertEqual(p.symbolName, "bolt.slash")
+    }
+
+    func testWithoutATitleTheTextStaysUnsplit() throws {
+        let row = FailureNoticeRow(noticeKind: "run_failed", text: "Rate limited: Wait a moment.", args: nil)
+        let fromRow = try XCTUnwrap(live(row, notice: nil))
+        XCTAssertEqual(fromRow.title, "Rate limited: Wait a moment.")
+        XCTAssertNil(fromRow.detail)
+        XCTAssertEqual(fromRow.symbolName, "exclamationmark.circle")
+        XCTAssertEqual(live(nil, notice: "Quota: used up")?.title, "Quota: used up")
+        XCTAssertEqual(live(nil, notice: "  ")?.title, "Response failed")
+    }
+
+    func testAStoppedRunIgnoresTheRow() throws {
+        let row = FailureNoticeRow(noticeKind: "run_failed", text: "x", args: FailureNoticeArgs(title: "Failed"))
+        let p = try XCTUnwrap(live(row, phase: "stopped", notice: "Stopped by user"))
+        XCTAssertEqual(p.title, "Stopped by user")
+        XCTAssertEqual(p.symbolName, "stop.circle")
+    }
+}

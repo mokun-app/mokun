@@ -22,4 +22,11 @@ final class CompanionCitationTests: XCTestCase {
         let link = try XCTUnwrap(out.runs.first { $0.link != nil })
         XCTAssertNil(link.baselineOffset)
     }
+
+    func testASourceThePhoneCannotOpenReadsAsItsNumber() {
+        let out = MarkdownInline.render(
+            "Held [2](<file:///invented/notes.md>), see [the tool](obsidian://open).", base: 18, typeSize: .large)
+        XCTAssertEqual(String(out.characters), "Held [2], see the tool.")
+        XCTAssertNil(out.runs.first { $0.link != nil })
+    }
 }

@@ -1,11 +1,56 @@
 import Foundation
 
-/// Terminal run notice (Mac + Companion): why the last turn failed or stopped,
-/// from the broadcast `generationPhase` + `generationNotice` scalars.
+/// The finished words of a failure notice: the part of its `noticeArgs` a client shows as it is.
+public struct FailureNoticeArgs: Codable, Hashable, Sendable {
+    public var title: String?
+    public var summary: String?
+    /// The runtime's `FailureIcon`: `alert` | `offline` | `unloaded`.
+    public var icon: String?
+
+    public init(title: String? = nil, summary: String? = nil, icon: String? = nil) {
+        self.title = title
+        self.summary = summary
+        self.icon = icon
+    }
+
+    /// Other notice kinds share the object, so a value of another type reads as absent.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        title = try? container.decodeIfPresent(String.self, forKey: .title)
+        summary = try? container.decodeIfPresent(String.self, forKey: .summary)
+        icon = try? container.decodeIfPresent(String.self, forKey: .icon)
+    }
+}
+
+/// A transcript row that reports a failure.
+public struct FailureNoticeRow: Equatable, Sendable {
+    public var text: String?
+    public var args: FailureNoticeArgs?
+
+    /// `NoticeKind` values (runtime `contracts/notice-types.ts`) that report a failure.
+    static let kinds: Set<String> = ["run_failed", "start_failed", "compaction_failed", "mcp_prompt_failed"]
+
+    /// Nil for every other row.
+    public init?(noticeKind: String?, text: String?, args: FailureNoticeArgs?) {
+        guard let noticeKind, Self.kinds.contains(noticeKind) else { return nil }
+        self.text = text
+        self.args = args
+    }
+
+    /// The newest failure row after the last user message.
+    public static func ofTurn<Message>(
+        _ messages: [Message], isUser: (Message) -> Bool, row: (Message) -> FailureNoticeRow?
+    ) -> FailureNoticeRow? {
+        let turn = messages.suffix(from: messages.lastIndex(where: isUser) ?? messages.startIndex)
+        return turn.reversed().lazy.compactMap(row).first
+    }
+}
+
+/// Terminal run notice: why the last turn failed or stopped, from the failure row of the turn or the
+/// broadcast `generationPhase` + `generationNotice` scalars.
 ///
-/// The runtime already humanizes provider failures as `Title: detail`; this
-/// splits that shape (same bounds as the Mac `splitHumanProviderNotice`) and
-/// never re-derives a cause from raw bodies.
+/// The runtime finishes a failure's title and summary on its row; `init` splits a `Title: detail`
+/// scalar (`contracts/run-presentation.json`) and never re-derives a cause from raw bodies.
 public struct GenerationNoticePresentation: Equatable, Sendable {
     public enum Kind: Equatable, Sendable {
         case failed
@@ -15,6 +60,43 @@ public struct GenerationNoticePresentation: Equatable, Sendable {
     public let kind: Kind
     public let title: String
     public let detail: String?
+    /// SF Symbol of the card.
+    public let symbolName: String
+
+    /// What a client shows: a failed run reads its row's title, summary and icon as they are, and
+    /// without them the row's text or else the notice, unsplit. A stopped run reads its notice.
+    public static func live(
+        phase: String?, notice: String?, generating: Bool, row: FailureNoticeRow?
+    ) -> GenerationNoticePresentation? {
+        guard let scalar = GenerationNoticePresentation(phase: phase, notice: notice, generating: generating) else {
+            return nil
+        }
+        guard scalar.kind == .failed else { return scalar }
+        if let title = row?.args?.title, !title.isEmpty {
+            return GenerationNoticePresentation(
+                failureTitle: title, detail: row?.args?.summary, icon: row?.args?.icon)
+        }
+        let text = [row?.text, notice]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .first { !$0.isEmpty }
+        return GenerationNoticePresentation(
+            failureTitle: text ?? String(localized: "Response failed", bundle: .module), detail: nil, icon: nil)
+    }
+
+    private init(failureTitle: String, detail: String?, icon: String?) {
+        kind = .failed
+        title = failureTitle
+        self.detail = detail?.isEmpty == true ? nil : detail
+        symbolName = Self.failureSymbol(icon)
+    }
+
+    private static func failureSymbol(_ icon: String?) -> String {
+        switch icon {
+        case "offline": "wifi.exclamationmark"
+        case "unloaded": "bolt.slash"
+        default: "exclamationmark.circle"
+        }
+    }
 
     /// Nil unless the run is idle in the `failed` or `stopped` phase.
     public init?(phase: String?, notice: String?, generating: Bool) {
@@ -24,6 +106,7 @@ public struct GenerationNoticePresentation: Equatable, Sendable {
         case "stopped": kind = .stopped
         default: return nil
         }
+        symbolName = kind == .failed ? Self.failureSymbol(nil) : "stop.circle"
         let text = (notice ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: #"^Error:\s*"#, with: "", options: [.regularExpression, .caseInsensitive])

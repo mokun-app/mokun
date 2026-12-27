@@ -97,3 +97,29 @@ final class AppOpenURLRouteTests: XCTestCase {
         }
     }
 }
+
+final class PhoneLinkPolicyTests: XCTestCase {
+    private func opens(_ address: String, number: Bool = false) -> Bool {
+        AppOpenURLRoute.opensOnPhone(URL(string: address)!, isSourceNumber: number)
+    }
+
+    func testWebMailAndPhoneLinksOpen() {
+        for address in ["https://one.example/a", "HTTP://one.example", "mailto:a@example.com", "tel:+1-202-555-0100"] {
+            XCTAssertTrue(opens(address), address)
+        }
+        XCTAssertTrue(opens("https://one.example/a", number: true))
+    }
+
+    func testFileLinksAndPathsOpenInThePreviewButNotBehindASourceNumber() {
+        for address in ["file:///invented/notes.md", "reports/summary.md"] {
+            XCTAssertTrue(opens(address), address)
+            XCTAssertFalse(opens(address, number: true), address)
+        }
+    }
+
+    func testOtherSchemesAndBareAnchorsDoNot() {
+        for address in ["javascript:alert(1)", "data:text/plain,x", "mokun://agent/a1", "obsidian://open", "#section"] {
+            XCTAssertFalse(opens(address), address)
+        }
+    }
+}

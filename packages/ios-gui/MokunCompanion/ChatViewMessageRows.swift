@@ -87,7 +87,8 @@ struct MessageRow: View {
                let summary = TurnActivitySummary.of(railSteps, groups: message.turnPresentation?.groups ?? []) {
                 TurnActivityLine(summary: summary, open: onOpenActivity)
             }
-            // The runtime numbers the markers and carries their sources on the answer.
+            // A committed answer arrives with its links, which linking leaves alone; an older
+            // computer sends bare `[n]` markers with their sources.
             MarkdownView(
                 text: CitationMarkers.linked(
                     fullText.displayText(for: message),

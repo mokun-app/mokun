@@ -329,6 +329,7 @@ enum MarkdownInline {
         ) else {
             return AttributedString(text)
         }
+        attributed = withoutDeadLinks(attributed)
         let monoSize = MokunType.inlineCodeSize(proseSize: base)
         // No padding characters around the span: selectable text would copy them into a terminal.
         for run in attributed.runs {
@@ -345,6 +346,26 @@ enum MarkdownInline {
             }
         }
         return attributed
+    }
+
+    /// A link the phone cannot open reads as its words; a source number keeps its brackets.
+    private static func withoutDeadLinks(_ source: AttributedString) -> AttributedString {
+        var result = AttributedString()
+        for (link, range) in source.runs[\.link] {
+            var piece = AttributedString(source[range])
+            if let link {
+                let label = String(piece.characters)
+                let isNumber = isCitationNumber(label)
+                if !AppOpenURLRoute.opensOnPhone(link, isSourceNumber: isNumber) {
+                    piece.link = nil
+                    if isNumber {
+                        piece = AttributedString("[\(label)]", attributes: piece.runs.first?.attributes ?? .init())
+                    }
+                }
+            }
+            result.append(piece)
+        }
+        return result
     }
 
     /// Citation numbers sit a little smaller and raised, like a footnote. @provenance design

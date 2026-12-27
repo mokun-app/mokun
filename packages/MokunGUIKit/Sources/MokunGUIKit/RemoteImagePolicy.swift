@@ -41,4 +41,19 @@ public enum AppOpenURLRoute: Equatable, Sendable {
         if scheme == "mokun" { return .agentLink }
         return externalSchemes.contains(scheme) ? .system : .refuse
     }
+
+    /// Schemes a phone hands to the system.
+    static let phoneSchemes: Set<String> = ["http", "https", "mailto", "tel"]
+
+    /// Whether a phone can open a link in rendered text; a link it cannot open reads as plain text.
+    /// A `file:` address or a relative path opens in the app's file preview. A source number
+    /// (`[n]`) names a web source: behind it, a file is a computer's reference, not a document.
+    public static func opensOnPhone(_ url: URL, isSourceNumber: Bool) -> Bool {
+        guard url.scheme != nil else { return !isSourceNumber && !url.path.isEmpty }
+        switch decide(url, externalSchemes: phoneSchemes) {
+        case .system: return true
+        case .revealFile: return !isSourceNumber
+        case .agentLink, .refuse: return false
+        }
+    }
 }

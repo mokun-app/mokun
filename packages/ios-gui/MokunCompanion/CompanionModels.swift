@@ -165,6 +165,11 @@ struct ChatMessage: Codable, Identifiable, Hashable {
     var actions: [String]? = nil
     /// Set on the user and assistant messages of a spoken conversation (runtime `talk-stamp.ts`).
     var talk: TalkStamp? = nil
+    /// Kind of a system notice and, for a failure, its finished title, summary and icon.
+    var noticeKind: String? = nil
+    var noticeArgs: FailureNoticeArgs? = nil
+
+    var failureRow: FailureNoticeRow? { FailureNoticeRow(noticeKind: noticeKind, text: text, args: noticeArgs) }
 
     /// The runtime offers `action` on this row and no run is in flight (it refuses all of them then).
     func offers(_ action: String, generating: Bool) -> Bool {

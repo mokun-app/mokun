@@ -37,4 +37,11 @@ final class CitationMarkersTests: XCTestCase {
             XCTAssertEqual(CitationMarkers.linked(citation.text, urls: citation.urls), citation.expected, citation.name)
         }
     }
+
+    func testAlreadyLinkedTextIsLeftAlone() {
+        let urls: [String?] = ["https://one.example/a", "file:///invented/notes.md"]
+        let text = "Costs fell [1](<https://one.example/a>) and held [2](<file:///invented/notes.md>)."
+        XCTAssertEqual(CitationMarkers.linked(text, urls: urls), text)
+        XCTAssertEqual(CitationMarkers.linked("[1](https://one.example/a)", urls: urls), "[1](https://one.example/a)")
+    }
 }

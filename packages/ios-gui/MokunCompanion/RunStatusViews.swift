@@ -8,10 +8,11 @@ import UIKit
 
 extension CompanionState {
     var terminalNotice: GenerationNoticePresentation? {
-        GenerationNoticePresentation(
+        GenerationNoticePresentation.live(
             phase: generationPhase,
             notice: generationNotice,
-            generating: generating == true
+            generating: generating == true,
+            row: FailureNoticeRow.ofTurn(messages ?? [], isUser: { $0.role == "user" }, row: \.failureRow)
         )
     }
 
@@ -50,7 +51,7 @@ struct GenerationNoticeCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: CompanionSpace.s10) {
-            Image(systemName: notice.kind == .failed ? "exclamationmark.circle" : "stop.circle")
+            Image(systemName: notice.symbolName)
                 .companionFont(CompanionTheme.chrome(CompanionType.sectionTitle, weight: .semibold))
                 .foregroundStyle(tint)
                 .padding(.top, CompanionSpace.s1)

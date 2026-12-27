@@ -259,4 +259,19 @@ final class CompanionRunStatusDecodeTests: XCTestCase {
         XCTAssertEqual(state.approvalMode, .acceptEdits)
         XCTAssertEqual(state.maxContextTokens, 122_880)
     }
+
+    func testFailureRowOfTheTurnNamesTheNoticeCard() throws {
+        let state = try JSONDecoder().decode(CompanionState.self, from: Data(#"""
+        {"generating":false,"generationPhase":"failed","generationNotice":"Server not reachable: start it.",
+         "messages":[
+           {"id":"u1","role":"user","text":"Hello"},
+           {"id":"s1","role":"system","text":"Server not reachable: start it.","noticeKind":"run_failed",
+            "noticeArgs":{"errorKind":"provider_unreachable","detail":"x","title":"Server not reachable",
+                          "summary":"Start it and try again.","icon":"offline"}}]}
+        """#.utf8))
+        let notice = try XCTUnwrap(state.terminalNotice)
+        XCTAssertEqual(notice.title, "Server not reachable")
+        XCTAssertEqual(notice.detail, "Start it and try again.")
+        XCTAssertEqual(notice.symbolName, "wifi.exclamationmark")
+    }
 }
