@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { App } from "./app.js";
-import { allowAlways } from "./dialogs.js";
+import { allowAlways, createDialogs } from "./dialogs.js";
+import { settle, testHost } from "./test-support/host.js";
 
 type Choice = Parameters<typeof allowAlways>[2];
 
@@ -43,5 +44,54 @@ describe("allowAlways", () => {
       allowAlways(app, "call-1", choice("mcpTool", { values: ["pantry/list"] }))
     ).rejects.toThrow("disk full");
     expect(calls.at(-1)).toEqual(["resolvePermission", { allowed: false, toolCallId: "call-1" }]);
+  });
+});
+
+const permission = {
+  toolCallId: "call-7",
+  toolName: "shell",
+  presentation: { title: "Run", subtitle: "npm test", alwaysLabel: "Always", alwaysOptions: [] }
+};
+
+describe("escape on a waiting ask", () => {
+  it("closes the box without answering, and /answer brings it back", async () => {
+    const host = testHost({}, { pendingPermission: permission });
+    const sync = createDialogs(host.app);
+    sync();
+    host.app.dismissTop();
+    sync();
+    await settle();
+    expect(host.boxes).toEqual([]);
+    expect(host.calls).toEqual([]);
+    host.app.reopenAsk();
+    expect(host.boxes).toHaveLength(1);
+  });
+});
+
+describe("a questionnaire step", () => {
+  it("sends the number of the step it answers", async () => {
+    const host = testHost(
+      {},
+      {
+        pendingUserInput: {
+          id: "q-1",
+          kind: "choice",
+          question: "Which quay?",
+          options: [{ id: "n", label: "North" }],
+          allowFreeform: false,
+          stepLabel: "2/3",
+          walk: { isFirst: false, isLast: false }
+        },
+        stream: { scalars: { pendingUserInput: { stepIndex: 1 } } }
+      }
+    );
+    createDialogs(host.app)();
+    await host.pick("North");
+    expect(host.calls).toEqual([
+      [
+        "resolveUserInput",
+        { id: "q-1", then: "next", answer: "North", optionId: "n", stepIndex: 1 }
+      ]
+    ]);
   });
 });

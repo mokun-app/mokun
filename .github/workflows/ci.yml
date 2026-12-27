@@ -43,6 +43,10 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # Not part of the project references above; it reads their built types.
+      - name: Typecheck terminal client
+        run: npm run tui:typecheck
+
       - name: Check formatting
         run: npm run format:check
 

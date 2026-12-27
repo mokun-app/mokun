@@ -6,10 +6,12 @@ import {
 } from "../../../tauri-gui/src/domain/permission-rules.js";
 
 import type { App, Command } from "../app.js";
+import { forDisplay, original } from "../runtime/sanitize.js";
 import { records, str } from "./values.js";
 
 async function permissions(app: App): Promise<void> {
-  const view = readPermissionRules(await app.call("getPermissionRules"));
+  // Read from what the runtime sent: a rule is removed by its exact text.
+  const view = forDisplay(readPermissionRules(original(await app.call("getPermissionRules"))));
   const layers = view.editableLayers;
   const add = (decision: string, layer: string) =>
     app.ask(`New ${decision} rule (${layer})`, ["For example: Bash(npm test:*)"], (rule) =>
@@ -36,7 +38,7 @@ async function permissions(app: App): Promise<void> {
         key: "ctrl+d",
         label: "remove",
         run: (_item, index) => {
-          const rule = view.rules[index];
+          const rule = original(view.rules[index]);
           app.closeAll();
           if (!rule) return;
           app.attempt(async () => {

@@ -8,6 +8,7 @@ import type { ImageProtocol } from "@earendil-works/pi-tui";
 import type { ChatStore } from "../../tauri-gui/src/application/chat-store.js";
 import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
 
+import { cleanText, forDisplay } from "./runtime/sanitize.js";
 import { ListPanel, PromptPanel, ReaderPanel, type ListOptions } from "./ui/panel.js";
 
 /** How long the outcome of a command stays in the footer. @provenance design */
@@ -22,8 +23,12 @@ export interface Command {
 export class App {
   notice: string | null = null;
   expanded = false;
+  /** The focused chat is also the desktop window's (a runtime without per-view focus). */
+  sharedChat = false;
   sidebarWanted = true;
   petWanted = false;
+  /** Shows the runtime's waiting ask again after it was closed; set by the dialogs. */
+  reopenAsk: () => void = () => {};
   /** How the terminal shows pictures; null when it cannot. */
   pictures: ImageProtocol = null;
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -38,8 +43,9 @@ export class App {
     this.folder = realpathSync(folder);
   }
 
+  /** The snapshot to draw. A value sent back to the runtime comes from `original`. */
   view() {
-    return this.store.getSnapshot();
+    return forDisplay(this.store.getSnapshot());
   }
 
   refresh(): void {
@@ -51,7 +57,7 @@ export class App {
   }
 
   say(text: string): void {
-    this.notice = text;
+    this.notice = cleanText(text);
     if (this.noticeTimer) clearTimeout(this.noticeTimer);
     this.noticeTimer = setTimeout(() => {
       this.notice = null;
@@ -60,7 +66,10 @@ export class App {
     this.refresh();
   }
 
-  /** A runtime call whose failure is the user's to see; `{ success: false }` is one too. */
+  /**
+   * A runtime call whose failure is the user's to see; `{ success: false }` is one too. The answer
+   * is the display copy: what gets saved or sent back comes from `original`.
+   */
   async call(method: string, params?: unknown): Promise<unknown> {
     const outcome = await this.store.executeRaw(method, params);
     if (outcome.kind !== "ok") throw new Error(outcome.message);
@@ -69,7 +78,7 @@ export class App {
       const reason = result.error ?? result.reason;
       throw new Error(typeof reason === "string" ? reason : `${method} was refused`);
     }
-    return result;
+    return forDisplay(result);
   }
 
   /** Runs a user action and reports its outcome in the footer. */
@@ -105,10 +114,7 @@ export class App {
     return this.overlays.length > 0;
   }
 
-  /**
-   * Escape on the top box. A box the runtime waits on answers with it; hiding it would leave the
-   * run waiting on a question nobody can see.
-   */
+  /** Escape on the top box, so that a box with its own meaning for it keeps it. */
   dismissTop(): void {
     this.overlays.at(-1)?.component.handleInput?.("\x1b");
   }

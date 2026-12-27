@@ -8,13 +8,18 @@ import {
   type UserInputSubmission
 } from "../../tauri-gui/src/application/user-input-submission.js";
 
+import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
+
 import type { App } from "./app.js";
+import { original } from "./runtime/sanitize.js";
 import type { ListItem } from "./ui/panel.js";
 
 type Always = PendingPermissionView["presentation"]["alwaysOptions"][number];
 
 /** How a remembered scope is stored: the same mapping the desktop client uses. */
-export async function allowAlways(app: App, toolCallId: string, choice: Always): Promise<void> {
+export async function allowAlways(app: App, toolCallId: string, shown: Always): Promise<void> {
+  // The scope is stored as the runtime spelled it, not as it was drawn.
+  const choice = original(shown);
   if (choice.kind === "path" || choice.kind === "rule" || choice.kind === "mode") {
     const field =
       choice.kind === "path"
@@ -55,22 +60,34 @@ function openPermission(app: App, ask: PendingPermissionView): () => void {
       run: () => app.attempt(() => allowAlways(app, toolCallId, choice))
     }))
   ];
-  // Escape must not answer: the run keeps waiting and the next frame reopens the question.
-  const { panel, close } = app.list({
+  // Escape must not answer, which would answer for every client of this chat: it only closes the
+  // box. The run keeps waiting and /answer brings the box back.
+  const { close } = app.list({
     title: "Permission",
     lead: [...lead, ""],
     items,
-    escape: "deny"
+    escape: "later · /answer"
   });
-  panel.options.onCancel = () => answer(false);
   return close;
+}
+
+/** Which step of a questionnaire is shown, as the runtime numbers it. */
+function stepOf(app: App): number | undefined {
+  const raw = app.view().stream.scalars.pendingUserInput;
+  return isRecord(raw) && typeof raw.stepIndex === "number" ? raw.stepIndex : undefined;
 }
 
 function openQuestion(app: App): () => void {
   const ask = app.view().pendingUserInput!;
-  const send = (submission: UserInputSubmission) => {
+  const stepIndex = stepOf(app);
+  const send = (submission: UserInputSubmission) => app.attempt(() => answer(submission));
+  const answer = (submission: UserInputSubmission) => {
     const move = ask.walk ? (ask.walk.isLast ? "submit" : "next") : undefined;
-    app.attempt(() => app.call("resolveUserInput", userInputParams(ask.id, submission, move)));
+    return app.call("resolveUserInput", {
+      ...userInputParams(ask.id, submission, move),
+      // Names the step on screen, so a second client's answer cannot land on the next one.
+      ...(stepIndex === undefined ? {} : { stepIndex })
+    });
   };
   const cancel = () =>
     app.attempt(() => app.call("resolveUserInput", { id: ask.id, cancelled: true }));
@@ -84,9 +101,10 @@ function openQuestion(app: App): () => void {
     label: option.label,
     ...(option.description ? { detail: option.description } : {}),
     run: () => {
+      const options = original(ask.options);
       const submission = ask.multiSelect
-        ? multiSelectSubmission(ask.options, ticked, "")
-        : singleChoiceSubmission(option);
+        ? multiSelectSubmission(options, ticked, "")
+        : singleChoiceSubmission(original(option));
       if (submission) send(submission);
     }
   }));
@@ -125,10 +143,13 @@ function openQuestion(app: App): () => void {
   return close;
 }
 
-/** Opens and closes the question boxes as the runtime's pending asks come and go. */
+/**
+ * Opens and closes the question boxes as the runtime's pending asks come and go. A box the user
+ * closed stays closed until the ask changes or `app.reopenAsk` is called.
+ */
 export function createDialogs(app: App): () => void {
   let shown: { id: string; close: () => void } | null = null;
-  return () => {
+  const sync = () => {
     const view = app.view();
     const permission = view.pendingPermission;
     const question = view.pendingUserInput;
@@ -140,4 +161,13 @@ export function createDialogs(app: App): () => void {
     app.closeAll();
     shown = { id, close: permission ? openPermission(app, permission) : openQuestion(app) };
   };
+  app.reopenAsk = () => {
+    if (!app.view().pendingPermission && !app.view().pendingUserInput) {
+      return app.say("Nothing is waiting for you");
+    }
+    shown?.close();
+    shown = null;
+    sync();
+  };
+  return sync;
 }

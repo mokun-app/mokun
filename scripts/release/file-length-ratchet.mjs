@@ -29,6 +29,7 @@ const PRODUCT_ROOTS = [
   "packages/host/src",
   "packages/swift-gui/Mokun",
   "apps/tauri-gui/src",
+  "apps/tui/src",
   RUST_ROOT
 ];
 const SKIPPED_DIRS = new Set(["node_modules", "dist", "Resources", "Fixtures", "PreviewSupport"]);

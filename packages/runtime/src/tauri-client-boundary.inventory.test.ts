@@ -1,6 +1,6 @@
 /**
- * Content boundary of the Tauri client: it renders what the runtime says and
- * does not rebuild runtime knowledge. The import boundary lives in
+ * Content boundary of the TypeScript clients (desktop and terminal): a client renders what the
+ * runtime says and does not rebuild runtime knowledge. The import boundary lives in
  * `package-boundary.inventory.test.ts`; this file matches on the TypeScript AST
  * for two leaks: a table over runtime tool names, and a parser of text the
  * runtime writes into messages or headers. Both lists of markers come from the
@@ -21,7 +21,8 @@ import { EXPORT_NOTE_KEYS } from "./contracts/export-note-keys.js";
 import { PROVIDER_FAILURE_PREFIX } from "./provider/openai-error-mapping.js";
 import { BUILTIN_TOOLS } from "./tools/agent-tools.js";
 
-const TAURI_SRC = path.join(REPO_ROOT, "apps/tauri-gui/src");
+/** Source folders held to the boundary; an allowlist row starts with its root. */
+const CLIENT_ROOTS = ["apps/tauri-gui/src", "apps/tui/src"];
 
 const TOOL_NAMES: ReadonlySet<string> = new Set(BUILTIN_TOOLS.map((tool) => tool.function.name));
 
@@ -57,7 +58,7 @@ type Rule = "tool-name-table" | "runtime-text-parser";
 /** Files that still break a rule. Shrink-only: a row whose file is clean fails. */
 const ALLOWED: ReadonlyArray<{ file: string; rule: Rule; reason: string }> = [
   {
-    file: "domain/agent-run-chat.ts",
+    file: "apps/tauri-gui/src/domain/agent-run-chat.ts",
     rule: "runtime-text-parser",
     reason: "fallback that reads the run prompt's file block"
   }
@@ -117,16 +118,24 @@ function violations(sf: ts.SourceFile): Array<{ rule: Rule; evidence: string[] }
   ];
 }
 
-const measured = listProductTsFiles()
-  .filter((abs) => abs.startsWith(TAURI_SRC + path.sep))
-  .flatMap((abs) => {
-    const file = path.relative(TAURI_SRC, abs).split(path.sep).join("/");
-    return violations(parseSource(readFileSync(abs, "utf8"), abs)).map((hit) => ({ file, ...hit }));
-  });
+const clientFiles = listProductTsFiles()
+  .map((abs) => ({ abs, file: path.relative(REPO_ROOT, abs).split(path.sep).join("/") }))
+  .filter(({ file }) => CLIENT_ROOTS.some((root) => file.startsWith(`${root}/`)));
+
+const measured = clientFiles.flatMap(({ abs, file }) =>
+  violations(parseSource(readFileSync(abs, "utf8"), abs)).map((hit) => ({ file, ...hit }))
+);
 
 const keyOf = (row: { file: string; rule: Rule }): string => `${row.rule}: ${row.file}`;
 
-describe("Tauri client content boundary", () => {
+describe("TypeScript client content boundary", () => {
+  it("reads product files of every client root", () => {
+    const empty = CLIENT_ROOTS.filter(
+      (root) => !clientFiles.some(({ file }) => file.startsWith(`${root}/`))
+    );
+    expect(empty).toEqual([]);
+  });
+
   it("adds no tool-name table and no parser of runtime text", () => {
     const allowed = new Set(ALLOWED.map(keyOf));
     const added = measured

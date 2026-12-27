@@ -1,5 +1,9 @@
 /** One registry behind the palette, the slash menu and help. */
 
+import { API_KEY_FIELDS, customSlotCredentialKey } from "@mokun/runtime/ipc/browser";
+
+import { withoutFlatProviderFields } from "../../../tauri-gui/src/domain/provider-settings-wire.js";
+
 import type { App, Command } from "../app.js";
 import { writePreferences } from "../runtime/preferences.js";
 import { PET_MIN_ROWS } from "../ui/pet.js";
@@ -9,7 +13,8 @@ import { extensionCommands } from "./extensions.js";
 import { modelCommands } from "./models.js";
 import { safetyCommands } from "./safety.js";
 import { sessionCommands } from "./sessions.js";
-import { records, str } from "./values.js";
+import { changeSettings } from "./settings-write.js";
+import { isRecord, records, str } from "./values.js";
 import { workCommands } from "./work.js";
 
 const KEYS = [
@@ -35,17 +40,37 @@ function help(app: App): void {
   ]);
 }
 
-async function settings(app: App): Promise<void> {
-  const current = (await app.call("getSettings")) as Record<string, unknown>;
-  const simple = Object.entries(current).filter(
-    ([key, value]) =>
-      ["string", "number", "boolean"].includes(typeof value) && !/key|token|secret/i.test(key)
+/**
+ * A settings key that holds a secret, by the runtime's own fields and derived keys
+ * (`settings-redaction.ts`): a field, a `field:<id>` entry, or a custom slot's key.
+ */
+export function holdsSecret(key: string): boolean {
+  const [head = "", id = ""] = key.split(":");
+  return (
+    (API_KEY_FIELDS as readonly string[]).includes(head) || customSlotCredentialKey(id) === key
   );
+}
+
+/** The plain values of the settings object; secrets and the flat mirror of a slot left out. */
+export function simpleSettings(
+  current: Record<string, unknown>
+): Array<[string, string | number | boolean]> {
+  return Object.entries(withoutFlatProviderFields(current)).filter(
+    (entry): entry is [string, string | number | boolean] =>
+      ["string", "number", "boolean"].includes(typeof entry[1]) && !holdsSecret(entry[0])
+  );
+}
+
+async function settings(app: App): Promise<void> {
+  const current = await app.call("getSettings");
   const save = (key: string, value: unknown) =>
-    app.attempt(() => app.call("updateSettings", { settings: { [key]: value } }), `${key} saved`);
+    app.attempt(
+      () => changeSettings(app, (latest) => ({ ...latest, [key]: value })),
+      `${key} saved`
+    );
   app.list({
     title: "Settings",
-    items: simple.map(([key, value]) => ({
+    items: simpleSettings(isRecord(current) ? current : {}).map(([key, value]) => ({
       label: key,
       hint: String(value),
       run: () => {

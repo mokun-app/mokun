@@ -1,75 +1,87 @@
 /** Model, thinking level and providers. Keys go to the runtime and are not kept here. */
 
+import { withSettingValue } from "../../../tauri-gui/src/features/providers/provider-settings-model.js";
+import { readModelThinking } from "../../../tauri-gui/src/domain/model-thinking.js";
+
 import type { App, Command } from "../app.js";
-import { isRecord, records, str } from "./values.js";
+import { original } from "../runtime/sanitize.js";
+import { changeSettings } from "./settings-write.js";
+import { records, str } from "./values.js";
 
 async function models(app: App): Promise<void> {
   const choices = app.view().stream.modelChoices;
   const current = app.view().models.activeModel;
+  // A runtime without `modelChoices` lists bare ids.
   const entries = choices?.length
-    ? (choices as unknown as Record<string, unknown>[])
-    : app.view().models.availableModels.map((model): Record<string, unknown> => ({ model }));
+    ? choices
+    : app.view().models.availableModels.map((model) => ({
+        model,
+        provider: "",
+        providerLabel: "",
+        paused: undefined
+      }));
   app.list({
     title: "Model",
     empty: "No models · /connect",
-    items: entries.map((entry) => {
-      const model = str(entry.model, str(entry.id));
-      const provider = str(entry.provider, str(entry.providerId));
-      return {
-        label: model,
-        hint: [str(entry.providerLabel, provider), model === current ? "in use" : ""]
-          .filter(Boolean)
-          .join(" · "),
-        run: () => {
-          app.closeAll();
-          app.attempt(
-            () => app.call("setModel", { model, ...(provider ? { provider } : {}) }),
-            `Model: ${model}`
-          );
-        }
-      };
-    })
-  });
-}
-
-async function effort(app: App): Promise<void> {
-  const { activeModel, activeProvider } = app.view().models;
-  const result = await app.call("getThinkingVariants", {
-    ...(activeModel ? { modelId: activeModel } : {}),
-    ...(activeProvider ? { provider: activeProvider } : {})
-  });
-  const variants = isRecord(result)
-    ? (Object.values(result).find(Array.isArray) as unknown[] | undefined)
-    : (result as unknown[]);
-  const modes = (Array.isArray(variants) ? variants : []).map((variant) =>
-    isRecord(variant) ? str(variant.id, str(variant.mode, str(variant.value))) : str(variant)
-  );
-  app.list({
-    title: "Thinking",
-    empty: "This model has no thinking levels",
-    items: modes.filter(Boolean).map((mode) => ({
-      label: mode,
+    items: entries.map((entry) => ({
+      label: entry.model,
+      hint: [
+        entry.providerLabel,
+        entry.model === current ? "in use" : "",
+        entry.paused ? "paused" : ""
+      ]
+        .filter(Boolean)
+        .join(" · "),
       run: () => {
+        if (entry.paused) return app.say("That provider needs its key or sign-in · /connect");
         app.closeAll();
-        app.attempt(() => app.call("setChatThinkingMode", { mode }), `Thinking: ${mode}`);
+        const { model, provider } = original(entry);
+        app.attempt(
+          () => app.call("setModel", { model, ...(provider ? { provider } : {}) }),
+          `Model: ${entry.model}`
+        );
       }
     }))
   });
 }
 
-/** The settings patch for one credential field as the runtime's provider list names it. */
-async function credentialPatch(app: App, setting: string, value: string): Promise<unknown> {
-  if (setting.startsWith("map:")) {
-    const [, table, key] = setting.split(":");
-    return { [table!]: { [key!]: value } };
-  }
+async function effort(app: App): Promise<void> {
+  const { activeModel, activeProvider } = original(app.view().models);
+  const result = await app.call("getThinkingVariants", {
+    ...(activeModel ? { modelId: activeModel } : {}),
+    ...(activeProvider ? { provider: activeProvider } : {})
+  });
+  const inUse = app.view().models.chatThinkingEffective;
+  app.list({
+    title: "Thinking",
+    empty: "This model has no thinking levels",
+    items: (readModelThinking(result)?.levels ?? []).map((level) => ({
+      label: level.label,
+      hint: level.id === inUse ? "in use" : "",
+      run: () => {
+        app.closeAll();
+        app.attempt(
+          () => app.call("setChatThinkingMode", { mode: original(level).id }),
+          `Thinking: ${level.label}`
+        );
+      }
+    }))
+  });
+}
+
+/** One credential field, as the runtime's provider list names it, set in the whole settings. */
+export function withCredential(
+  settings: Record<string, unknown>,
+  setting: string,
+  value: string
+): Record<string, unknown> {
   const custom = /^customProvider(BaseUrl|ApiKey)$/.exec(setting);
-  if (!custom) return { [setting]: value };
-  const settings = await app.call("getSettings");
+  if (!custom) return withSettingValue(settings, setting, value);
   const slots = records(settings, "customProviders");
   const previous = slots.find((slot) => slot.id === "default") ?? { id: "default" };
   const field = custom[1] === "BaseUrl" ? "baseUrl" : "apiKey";
   return {
+    ...settings,
     customProviders: [
       ...slots.filter((slot) => slot.id !== "default"),
       { ...previous, [field]: value }
@@ -77,13 +89,17 @@ async function credentialPatch(app: App, setting: string, value: string): Promis
   };
 }
 
-async function save(app: App, settings: unknown, done: string): Promise<void> {
-  await app.call("updateSettings", { settings });
+async function save(
+  app: App,
+  change: (current: Record<string, unknown>) => Record<string, unknown>,
+  done: string
+): Promise<void> {
+  await changeSettings(app, change);
   app.say(done);
 }
 
 async function provider(app: App, entry: Record<string, unknown>): Promise<void> {
-  const id = str(entry.id);
+  const id = str(original(entry).id);
   const fields = records(entry.credentialFields);
   app.list({
     title: str(entry.name, id),
@@ -94,7 +110,11 @@ async function provider(app: App, entry: Record<string, unknown>): Promise<void>
         run: () => {
           app.closeAll();
           app.attempt(async () => {
-            await save(app, { provider: id }, `Provider: ${str(entry.name, id)}`);
+            await save(
+              app,
+              (current) => ({ ...current, provider: id }),
+              `Provider: ${str(entry.name, id)}`
+            );
             await models(app);
           });
         }
@@ -113,8 +133,12 @@ async function provider(app: App, entry: Record<string, unknown>): Promise<void>
                 : [],
               (value) =>
                 app.attempt(async () => {
-                  const patch = await credentialPatch(app, str(field.setting), value);
-                  await save(app, patch, `${name} set`);
+                  const setting = str(original(field).setting);
+                  await save(
+                    app,
+                    (current) => withCredential(current, setting, value),
+                    `${name} set`
+                  );
                 }),
               secret
             )

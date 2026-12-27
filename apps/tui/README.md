@@ -10,6 +10,15 @@ node apps/tui/dist/main.mjs /path/to/project
 
 It attaches to a running runtime for that folder, otherwise it starts one and stops it on exit.
 
+## Beside the desktop app
+
+The client attaches to a runtime that is already running. A runtime that lists `views` in
+`/health` gives this terminal its own focused chat; with an older one the status line says the
+chat is shared with the app.
+
+Escape on a permission question only closes the box; the run keeps waiting, and `/answer` brings
+it back.
+
 ## Trying it without a real model
 
 `test/fake-model.mjs <port>` is a scripted OpenAI-compatible stand-in (the words `demo`, `askme`

@@ -14,6 +14,8 @@ export interface StatusSource {
   folder(): string;
   /** A short-lived line for the outcome of a command. */
   notice(): string | null;
+  /** The focused chat is shared with the Mokun app. */
+  shared(): boolean;
   runningSince(): number | null;
   sidebarShown(): boolean;
 }
@@ -33,18 +35,18 @@ export class Header implements Component {
   }
 }
 
-function runState(source: StatusSource): string {
-  const { scalars } = source.view().stream;
-  if (scalars.generating === true) {
+/** The runtime's one status word for the focused chat, in this client's words. */
+export function runState(source: StatusSource): string {
+  const view = source.view();
+  const { scalars } = view.stream;
+  const activity = view.sessionActivity[view.focusedSessionId ?? ""];
+  const waiting = activity?.status === "waiting_permission" || activity?.status === "waiting_input";
+  if (waiting) return paint.warning("● waiting for you · /answer");
+  if (activity?.status === "running") {
     const since = source.runningSince();
-    const phase = String(scalars.generationPhase ?? "").startsWith("awaiting")
-      ? "waiting for you"
-      : "working";
-    return paint.warning(`● ${phase}${since ? ` ${elapsed(Date.now() - since)}` : ""}`);
+    return paint.warning(`● working${since ? ` ${elapsed(Date.now() - since)}` : ""}`);
   }
-  if (scalars.generationPhase === "failed") {
-    return paint.danger(String(scalars.generationNotice ?? "failed"));
-  }
+  if (activity?.status === "failed") return paint.danger(activity.error ?? "failed");
   return scalars.canResumeGeneration === true ? paint.warning("paused · /continue") : "";
 }
 
@@ -82,6 +84,10 @@ export class Footer implements Component {
     const keys = paint.muted(busy ? "esc stop · ^p commands" : "shift+tab mode · ^p commands");
     const state = this.source.notice() ?? runState(this.source);
     const first = spread(left.join(paint.muted(" · ")), keys, width);
-    return state ? [fit(state, width), first] : [first];
+    const rows = state ? [fit(state, width), first] : [first];
+    if (this.source.shared()) {
+      rows.unshift(fit(paint.muted("This chat is shared with the Mokun app"), width));
+    }
+    return rows;
   }
 }

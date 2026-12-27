@@ -1,6 +1,7 @@
 /** Skills, MCP servers and plugins. */
 
 import type { App, Command } from "../app.js";
+import { original } from "../runtime/sanitize.js";
 import { records, str } from "./values.js";
 
 async function skills(app: App): Promise<void> {
@@ -16,7 +17,7 @@ async function skills(app: App): Promise<void> {
       detail: str(skill.description),
       run: () =>
         app.attempt(async () => {
-          const result = await app.call("getSkill", { id: skill.id });
+          const result = await app.call("getSkill", { id: original(skill).id });
           app.read(str(skill.name), () => JSON.stringify(result, null, 2).split("\n"));
         })
     })),
@@ -30,7 +31,7 @@ async function skills(app: App): Promise<void> {
           if (!skill) return;
           app.attempt(async () => {
             await app.call("setSkillEnabled", {
-              id: skill.id,
+              id: original(skill).id,
               enabled: !enabled(skill),
               workspaceRoot: app.folder,
               scope: "project"
@@ -65,7 +66,7 @@ async function mcp(app: App): Promise<void> {
       app.closeAll();
       if (!server) return;
       app.attempt(async () => {
-        await run(server);
+        await run(original(server));
         await mcp(app);
       });
     }
@@ -120,8 +121,8 @@ async function pendingMcp(app: App): Promise<void> {
           app.attempt(
             () =>
               app.call("trustMcpProjectServer", {
-                name: server.name,
-                launchDigest: server.launchDigest
+                name: original(server).name,
+                launchDigest: original(server).launchDigest
               }),
             "Trusted"
           )
@@ -152,7 +153,11 @@ async function plugins(app: App): Promise<void> {
                 JSON.stringify(preview, null, 1).split("\n").slice(0, 12),
                 () =>
                   app.attempt(
-                    () => app.call("installClaudePlugin", { url, expectedDigest: preview.digest }),
+                    () =>
+                      app.call("installClaudePlugin", {
+                        url,
+                        expectedDigest: original(preview).digest
+                      }),
                     "Installed"
                   )
               );
@@ -166,7 +171,10 @@ async function plugins(app: App): Promise<void> {
           const plugin = all[index];
           app.closeAll();
           if (plugin) {
-            app.attempt(() => app.call("uninstallMokunPlugin", { name: plugin.name }), "Removed");
+            app.attempt(
+              () => app.call("uninstallMokunPlugin", { name: original(plugin).name }),
+              "Removed"
+            );
           }
         }
       }

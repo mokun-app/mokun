@@ -53,7 +53,8 @@ const PRODUCT_ROOTS = [
   "packages/runtime/src",
   "packages/host/src",
   "packages/core/src",
-  "apps/tauri-gui/src"
+  "apps/tauri-gui/src",
+  "apps/tui/src"
 ];
 const SKIPPED_DIRS = new Set([
   "node_modules",
@@ -674,6 +675,7 @@ const IMPORTER_ROOTS = [
   "packages/host/src",
   "packages/core/src",
   "apps/tauri-gui/src",
+  "apps/tui/src",
   "apps/browser-extension/src",
   "scripts"
 ];

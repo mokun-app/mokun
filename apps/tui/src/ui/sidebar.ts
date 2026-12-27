@@ -10,9 +10,10 @@ import { effectiveTodoStatus, cleanTodoContent } from "../../../tauri-gui/src/do
 import { compactNumber, fit, spread } from "./lines.js";
 import { paint } from "./theme.js";
 
+/** @provenance design */
 export const SIDEBAR_WIDTH = 34;
 
-/** Cells of the context meter. */
+/** Cells of the context meter. @provenance design */
 const METER = 20;
 
 export interface SidebarSource {

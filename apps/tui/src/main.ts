@@ -2,6 +2,7 @@
 
 import "./runtime/no-web-storage.js";
 
+import { randomUUID } from "node:crypto";
 import { statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -27,11 +28,12 @@ import {
 
 import { App } from "./app.js";
 import { commands, palette, runCommand, runtimeCommands } from "./commands/index.js";
-import { cycleMode } from "./commands/chat.js";
+import { cycleMode, detailFetcher } from "./commands/chat.js";
 import { records, str } from "./commands/values.js";
 import { createDialogs } from "./dialogs.js";
 import { discoverRuntime, type DiscoveredRuntime } from "./runtime/discover.js";
 import { readPreferences } from "./runtime/preferences.js";
+import { original } from "./runtime/sanitize.js";
 import { createNodeTransport } from "./runtime/transport.js";
 import { createCompletion } from "./ui/complete.js";
 import { Pet, PET_MIN_ROWS } from "./ui/pet.js";
@@ -65,8 +67,9 @@ async function send(session: Session, text: string): Promise<void> {
   const slash = /^\/([\w-]+)(?:\s+([\s\S]*))?$/.exec(text.trim());
   const local = slash && commands().find((entry) => entry.name === slash[1]);
   if (local) return runCommand(app, local, slash[2] ?? "");
-  const known = readComposerCommands({ commands: session.runtimeList });
-  const options = composerSendOptions(text, known, app.view().stream.sessionChatMcpServers);
+  const known = readComposerCommands({ commands: session.runtimeList.map(original) });
+  const servers = original(app.view().stream.sessionChatMcpServers);
+  const options = composerSendOptions(text, known, servers);
   const result = await app.store.sendMessage(text, options);
   if (!result.ok) app.say(result.reason ?? "The message was not accepted");
   else if (result.queued) app.say("Queued · /queue");
@@ -89,11 +92,17 @@ function layout(session: Session, editor: Editor): void {
     view: () => app.view(),
     folder: () => app.folder.replace(os.homedir(), "~"),
     notice: () => app.notice,
+    shared: () => app.sharedChat,
     runningSince: () => session.runningSince,
     sidebarShown
   };
   const transcript = new Transcript({
     view: () => app.view(),
+    details: async (messageId) => {
+      const chat = app.view().focusedSessionId ?? "";
+      return app.store.fetchMessageDetails(chat, messageId, detailFetcher(app));
+    },
+    redraw: () => app.refresh(),
     expanded: () => app.expanded,
     welcome: () => [
       "",
@@ -238,7 +247,8 @@ async function main(): Promise<void> {
     throw new Error("mokun-tui needs a terminal; use `mokun exec` for scripts");
   process.stderr.write("Starting Mokun…\n");
   const runtime: DiscoveredRuntime = await discoverRuntime(folder);
-  const store = new ChatStore(createNodeTransport(runtime, locale()));
+  const view = runtime.views ? randomUUID() : null;
+  const store = new ChatStore(createNodeTransport(runtime, locale(), view));
   await store.connect(folder, "code");
 
   const tui = new TuiAltScreen(new ProcessTerminal(), false, undefined, {
@@ -247,6 +257,8 @@ async function main(): Promise<void> {
   });
   const app = new App(tui, store, folder);
   app.petWanted = readPreferences().pet;
+  // A runtime this client started has no window on it; one it attached to may have the app's.
+  app.sharedChat = !runtime.views && runtime.child === null;
   // Asked before the screen starts: full screen mode reports iTerm2 as unable to show pictures.
   app.pictures = getCapabilities().images;
   const session: Session = { app, runtimeList: [], title: "New chat", runningSince: null };

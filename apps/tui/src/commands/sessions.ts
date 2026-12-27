@@ -3,13 +3,18 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 
+import type { GlobalSearchResult } from "@mokun/runtime";
+
 import type { App, Command } from "../app.js";
+import { original } from "../runtime/sanitize.js";
+import type { ListItem } from "../ui/panel.js";
 import { records, str, when, isRecord } from "./values.js";
 
+type GlobalSearchHit = GlobalSearchResult["chats"][number];
+
 async function sessions(app: App): Promise<void> {
-  const all = records(await app.call("listSessions"), "sessions").sort(
-    (a, b) => Number(b.updatedAt ?? 0) - Number(a.updatedAt ?? 0)
-  );
+  // The runtime's order: pinned, manual order, archive (`session-list-filing.ts`).
+  const all = records(await app.call("listSessions"), "sessions");
   const current = app.view().focusedSessionId;
   const items = all.map((session) => ({
     label: str(session.title, "Untitled"),
@@ -70,29 +75,46 @@ async function sessions(app: App): Promise<void> {
   });
 }
 
+function searchItem(app: App, hit: GlobalSearchHit): ListItem {
+  const open = (id: string) => () => {
+    app.closeAll();
+    app.attempt(() => app.call("switchSession", { id }));
+  };
+  const item = { label: hit.title, detail: hit.subtitle };
+  switch (hit.kind) {
+    case "chat":
+      return { ...item, hint: when(hit.modifiedAt), run: open(original(hit).id) };
+    case "artifact": {
+      // A file opens the chat that made it; a terminal cannot show the file's own view.
+      const chat = original(hit).sessionId;
+      return chat
+        ? { ...item, hint: `file · ${hit.sessionTitle ?? "open its chat"}`, run: open(chat) }
+        : { ...item, hint: "file", detail: hit.absolutePath ?? hit.path ?? hit.id };
+    }
+    case "project":
+      return { ...item, hint: "project · open it in the app" };
+  }
+}
+
 async function search(app: App, query: string): Promise<void> {
-  const result = await app.call("searchEverything", { query });
-  const hits = isRecord(result)
-    ? Object.values(result).flatMap((value) => records(value))
-    : records(result);
+  // `workspace`: the chats of the folder this runtime serves.
+  const result = (await app.call("searchEverything", {
+    query,
+    scope: "workspace",
+    kinds: ["chat", "artifact"],
+    fresh: true
+  })) as GlobalSearchResult;
+  const hits = [...result.chats, ...result.artifacts, ...result.projects];
   app.list({
     title: `Search: ${query}`,
     empty: "No match",
-    items: hits.map((hit) => ({
-      label: str(hit.title, str(hit.sessionTitle, str(hit.path, "result"))),
-      hint: str(hit.snippet, str(hit.preview)),
-      run: () => {
-        const id = str(hit.sessionId, str(hit.id));
-        app.closeAll();
-        app.attempt(() => app.call("switchSession", { id }));
-      }
-    }))
+    items: hits.map((hit) => searchItem(app, hit))
   });
 }
 
 async function exportChat(app: App, argument: string): Promise<void> {
   const format = argument.trim() === "html" ? "html" : "markdown";
-  const result = await app.call("exportSession", { format });
+  const result = original(await app.call("exportSession", { format }));
   if (!isRecord(result)) return;
   const target = path.join(app.folder, path.basename(str(result.filename, `chat.${format}`)));
   writeFileSync(target, str(result.content), { flag: "wx" });
@@ -114,7 +136,7 @@ export const sessionCommands: Command[] = [
   { name: "sessions", description: "Switch, rename, delete chats", run: sessions },
   {
     name: "search",
-    description: "Search all chats",
+    description: "Search this project's chats",
     run: (app, argument) => {
       const run = (query: string) => app.attempt(() => search(app, query));
       if (argument) return run(argument);

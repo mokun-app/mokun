@@ -1,10 +1,25 @@
 /** The running conversation: stop, continue, retry, edit, rewind, queue, plan. */
 
+import { availableActionsFor } from "../../../tauri-gui/src/application/message-actions.js";
 import { APPROVAL_MODES, approvalModeChrome } from "../../../tauri-gui/src/domain/approval-mode.js";
-import { readChatMessage, type ChatMessage } from "../../../tauri-gui/src/domain/presentation.js";
+import {
+  readChatMessage,
+  type ChatMessage,
+  type MessageRuntimeAction as MessageActionKind
+} from "../../../tauri-gui/src/domain/presentation.js";
 
 import type { App, Command } from "../app.js";
 import { str } from "./values.js";
+
+/** The store's detail reads in the shape its caches take. */
+export function detailFetcher(app: App) {
+  return async (method: string, params: Record<string, unknown>) => {
+    const outcome = await app.store.executeRaw(method, params);
+    return outcome.kind === "ok"
+      ? { ok: true as const, result: outcome.result }
+      : { ok: false as const, error: outcome.message };
+  };
+}
 
 function messages(app: App): ChatMessage[] {
   return app
@@ -13,30 +28,92 @@ function messages(app: App): ChatMessage[] {
     .filter((message): message is ChatMessage => message !== null);
 }
 
-function lastUser(app: App): ChatMessage | undefined {
-  return messages(app)
-    .filter((message) => message.role === "user")
-    .at(-1);
-}
-
 export function cycleMode(app: App): void {
   const at = APPROVAL_MODES.indexOf(app.view().approvalMode);
   const next = APPROVAL_MODES[(at + 1) % APPROVAL_MODES.length]!;
   app.attempt(() => app.call("setApprovalMode", { mode: next }));
 }
 
-function pickTurn(app: App, title: string, pick: (message: ChatMessage) => void): void {
-  const items = messages(app)
-    .filter((message) => message.role === "user")
-    .reverse()
-    .map((message) => ({
-      label: message.text.split("\n")[0] ?? "",
-      run: () => {
-        app.closeAll();
-        pick(message);
-      }
-    }));
-  app.list({ title, items, empty: "No messages yet" });
+export interface OfferedTurn {
+  /** The row the action was offered on. */
+  message: ChatMessage;
+  /** The user message the runtime's call names: the row itself, or the one an answer replies to. */
+  userId: string;
+}
+
+/**
+ * The rows the runtime offers `kind` on (`message.actions`), newest first. Which rows those are is
+ * its rule alone; a running turn offers none.
+ */
+export function offeredTurns(app: App, kind: MessageActionKind): OfferedTurn[] {
+  const generating = app.view().stream.scalars.generating === true;
+  const offered: OfferedTurn[] = [];
+  let user = "";
+  for (const message of messages(app)) {
+    if (message.role === "user") user = message.id;
+    const userId = message.role === "user" ? message.id : user;
+    if (userId && availableActionsFor(message, { generating }).includes(kind)) {
+      offered.push({ message, userId });
+    }
+  }
+  return offered.reverse();
+}
+
+function pickTurn(
+  app: App,
+  title: string,
+  turns: OfferedTurn[],
+  pick: (turn: OfferedTurn) => void
+): void {
+  const items = turns.map((turn) => ({
+    label: turn.message.text.split("\n")[0] ?? "",
+    run: () => {
+      app.closeAll();
+      pick(turn);
+    }
+  }));
+  app.list({ title, items, empty: "No message offers this now" });
+}
+
+function retry(app: App): void {
+  const [latest] = offeredTurns(app, "regenerate");
+  // A code chat offers no regenerate: it rewinds or forks instead.
+  if (!latest) return app.say("Nothing to retry here · /rewind or /fork");
+  app.attempt(() =>
+    app.call("regenerateResponse", {
+      userMessageId: latest.userId,
+      assistantMessageId: latest.message.id
+    })
+  );
+}
+
+function edit(app: App): void {
+  pickTurn(app, "Edit which message?", offeredTurns(app, "edit"), ({ message }) =>
+    app.ask("Edit message", [message.text], (text) =>
+      app.attempt(() => app.call("editUserMessage", { messageId: message.id, text }))
+    )
+  );
+}
+
+function fork(app: App): void {
+  // An answer forks at the same point as its question: one row per point.
+  const points = new Map(offeredTurns(app, "fork").map((turn) => [turn.userId, turn]));
+  const asked = new Map(messages(app).map((message) => [message.id, message]));
+  const turns = [...points.values()].map((turn) => ({
+    ...turn,
+    message: asked.get(turn.userId) ?? turn.message
+  }));
+  pickTurn(app, "Fork from", turns, ({ userId }) =>
+    app.attempt(() => app.call("forkSession", { userMessageId: userId }), "Forked")
+  );
+}
+
+function rewind(app: App): void {
+  pickTurn(app, "Rewind to before", offeredTurns(app, "rewind"), ({ message }) =>
+    app.confirm("Rewind", ["Restores the files and removes later messages."], () =>
+      app.attempt(() => app.call("rewindTo", { runId: str(message.checkpointRunId) }), "Rewound")
+    )
+  );
 }
 
 function queue(app: App): void {
@@ -133,53 +210,14 @@ export const chatCommands: Command[] = [
       });
     }
   },
+  { name: "retry", description: "Answer the last message again", run: retry },
+  { name: "edit", description: "Change an earlier message and run again", run: edit },
+  { name: "fork", description: "New chat from an earlier message", run: fork },
+  { name: "rewind", description: "Restore files to before a message", run: rewind },
   {
-    name: "retry",
-    description: "Answer the last message again",
-    run: (app) => {
-      const user = lastUser(app);
-      const answer = messages(app)
-        .filter((entry) => entry.role === "assistant")
-        .at(-1);
-      if (!user || !answer) return app.say("Nothing to retry");
-      app.attempt(() =>
-        app.call("regenerateResponse", {
-          userMessageId: user.id,
-          assistantMessageId: answer.id
-        })
-      );
-    }
-  },
-  {
-    name: "edit",
-    description: "Change an earlier message and run again",
-    run: (app) =>
-      pickTurn(app, "Edit which message?", (message) =>
-        app.ask("Edit message", [message.text], (text) =>
-          app.attempt(() => app.call("editUserMessage", { messageId: message.id, text }))
-        )
-      )
-  },
-  {
-    name: "fork",
-    description: "New chat from an earlier message",
-    run: (app) =>
-      pickTurn(app, "Fork from", (message) =>
-        app.attempt(() => app.call("forkSession", { userMessageId: message.id }), "Forked")
-      )
-  },
-  {
-    name: "rewind",
-    description: "Restore files to before a message",
-    run: (app) =>
-      pickTurn(app, "Rewind to before", (message) =>
-        app.confirm("Rewind", ["Restores the files and removes later messages."], () =>
-          app.attempt(
-            () => app.call("rewindTo", { runId: str(message.checkpointRunId) }),
-            "Rewound"
-          )
-        )
-      )
+    name: "answer",
+    description: "Show the waiting question again",
+    run: (app) => app.reopenAsk()
   },
   { name: "queue", description: "Queued follow-ups", run: queue },
   { name: "plan", description: "Decide on the proposed plan", run: plan },
@@ -191,12 +229,7 @@ export const chatCommands: Command[] = [
         const first = app.view().stream.messages[0]?.order;
         const id = app.view().focusedSessionId;
         if (id === null || typeof first !== "number") return;
-        await app.store.fetchOlderPage(id, first, async (method, params) => {
-          const outcome = await app.store.executeRaw(method, params);
-          return outcome.kind === "ok"
-            ? { ok: true, result: outcome.result }
-            : { ok: false, error: outcome.message };
-        });
+        await app.store.fetchOlderPage(id, first, detailFetcher(app));
       })
   }
 ];

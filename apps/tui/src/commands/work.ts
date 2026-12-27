@@ -5,6 +5,7 @@ import { readActiveSubAgents } from "../../../tauri-gui/src/domain/sub-agents.js
 import { readContextBreakdown } from "../../../tauri-gui/src/domain/context-breakdown.js";
 
 import type { App, Command } from "../app.js";
+import { original } from "../runtime/sanitize.js";
 import { diffLines } from "../ui/diff.js";
 import { compactNumber, elapsed, wrap } from "../ui/lines.js";
 import { paint } from "../ui/theme.js";
@@ -27,7 +28,7 @@ async function diff(app: App): Promise<void> {
         key: "ctrl+d",
         label: "discard",
         run: (_item, index) => {
-          const file = files[index];
+          const file = original(files[index]);
           app.closeAll();
           if (!file) return;
           app.confirm("Discard changes", [`${str(file.path)} loses its uncommitted changes.`], () =>

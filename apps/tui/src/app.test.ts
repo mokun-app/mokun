@@ -13,7 +13,7 @@ function host() {
 }
 
 describe("dismissTop", () => {
-  it("answers a box the runtime waits on instead of hiding it", () => {
+  it("lets a box handle escape itself instead of hiding it", () => {
     const app = host();
     const answers: string[] = [];
     const { panel } = app.list({ title: "Permission", items: [] });

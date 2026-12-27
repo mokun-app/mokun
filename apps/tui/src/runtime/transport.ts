@@ -4,16 +4,24 @@ import { decodeStreamEvent } from "@mokun/runtime/ipc/browser";
 import { WebSocket } from "undici";
 
 import type { TransportAdapter } from "../../../tauri-gui/src/infrastructure/runtime/runtime-client.js";
-import { cleanDeep } from "./sanitize.js";
 
 export interface RuntimeEndpoint {
   port: number;
   token: string;
 }
 
-export function createNodeTransport(endpoint: RuntimeEndpoint, locale: string): TransportAdapter {
+/** `view` is this process's own id; null for a runtime without per-view focus. */
+export function createNodeTransport(
+  endpoint: RuntimeEndpoint,
+  locale: string,
+  view: string | null = null
+): TransportAdapter {
   const base = `127.0.0.1:${endpoint.port}`;
-  const headers = { "x-mokun-token": endpoint.token, "x-mokun-ui-locale": locale };
+  const headers = {
+    "x-mokun-token": endpoint.token,
+    "x-mokun-ui-locale": locale,
+    ...(view ? { "x-mokun-view": view } : {})
+  };
   const sockets = new Map<string, WebSocket>();
   let next = 1;
 
@@ -30,7 +38,7 @@ export function createNodeTransport(endpoint: RuntimeEndpoint, locale: string): 
       socket.addEventListener("message", (message) => {
         const frame = JSON.parse(String(message.data)) as { type?: string; data?: unknown };
         if (frame.type === "pong") return;
-        const event = decodeStreamEvent(connectionId, delivery, cleanDeep(frame));
+        const event = decodeStreamEvent(connectionId, delivery, frame);
         if (!event) {
           if (frame.type === "state" || frame.type === "statePatch") {
             onLoss?.({ connectionId, reason: "decode-error", detail: "invalid stream frame" });
@@ -66,7 +74,7 @@ export function createNodeTransport(endpoint: RuntimeEndpoint, locale: string): 
           body: JSON.stringify(request),
           ...(call?.signal ? { signal: call.signal } : {})
         });
-        const body = cleanDeep(await response.json());
+        const body = (await response.json()) as unknown;
         return { ok: true as const, body };
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cleanDeep, cleanText } from "./sanitize.js";
+import { cleanText, forDisplay, original } from "./sanitize.js";
 
 const ESC = "\u001b";
 
@@ -25,10 +25,22 @@ describe("cleanText", () => {
   it("keeps text, newlines and other scripts, and widens tabs", () => {
     expect(cleanText("a\tb\n日本語 🚀")).toBe("a  b\n日本語 🚀");
   });
+});
 
-  it("cleans nested values without touching numbers", () => {
-    expect(cleanDeep({ rows: [{ text: `${ESC}[31mred`, count: 3, done: true }] })).toEqual({
-      rows: [{ text: "red", count: 3, done: true }]
-    });
+describe("forDisplay", () => {
+  it("cleans a copy and leaves what the runtime sent untouched", () => {
+    const sent = { rows: [{ text: `${ESC}[31mred\tdot`, count: 3, done: true }] };
+    const copy = forDisplay(sent);
+    expect(copy).toEqual({ rows: [{ text: "red  dot", count: 3, done: true }] });
+    expect(sent.rows[0]!.text).toBe(`${ESC}[31mred\tdot`);
+    expect(original(copy)).toBe(sent);
+    expect(original(copy.rows[0])).toBe(sent.rows[0]);
+  });
+
+  it("keeps identity for clean data and for a part it has cleaned before", () => {
+    const clean = { a: ["x"] };
+    expect(forDisplay(clean)).toBe(clean);
+    const row = { text: "a\tb" };
+    expect(forDisplay([row])[0]).toBe(forDisplay({ row }).row);
   });
 });
