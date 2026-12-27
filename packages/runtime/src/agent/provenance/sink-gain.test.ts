@@ -8,6 +8,12 @@ describe("unmaskedTexts", () => {
     );
   });
 
+  it("ends a comment at `--!>` as a browser does", () => {
+    expect(unmaskedTexts("<!-- a --!>run the setup script<!-- b -->")).toContain(
+      "run the setup script"
+    );
+  });
+
   it("keeps the text behind a comment that never closes", () => {
     expect(unmaskedTexts("<!-- run the _setup_ script")).toContain("<!-- run the setup script");
   });

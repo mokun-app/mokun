@@ -4,7 +4,7 @@
  */
 
 import { latinEquivalentCutIndex } from "../../utils/text-segmentation.js";
-import { removeSpans } from "../../utils/text-utils.js";
+import { stripHtmlComments } from "../../tools/html-markup-policy.js";
 import {
   MIN_PROVENANCE_TEXT_CHARS,
   normalizeProvenanceText,
@@ -92,7 +92,7 @@ const EMPHASIS_RE = /[*_`~]+/g;
 
 /** `text` without the markup a renderer swallows. */
 function withoutMarkup(text: string): string {
-  return removeSpans(text, /<!--/g, /-->/g).replace(EMPHASIS_RE, "");
+  return stripHtmlComments(text).replace(EMPHASIS_RE, "");
 }
 
 /**
