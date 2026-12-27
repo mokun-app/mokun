@@ -28,7 +28,8 @@ final class CompanionRailRowFactsTests: XCTestCase {
             mcpApp: McpAppBinding(serverId: "s", toolName: "t", resourceUri: "ui://a"),
             designDraft: DesignDraftStep(ref: "artifacts/a/a.html", revision: 1),
             phrases: StepPhraseKeys(titleKey: "step.write"), browser: BrowserStepFacts(url: "http://localhost/"),
-            outcome: "done", program: "ls", messageId: "m1", countsInDiff: true
+            outcome: "done", program: "ls", messageId: "m1", countsInDiff: true,
+            detail: StepDetail(list: StepDetailList(records: [StepDetailRecord(title: "Page", url: "https://example.com")], rawLabel: ""))
         )
     }
 

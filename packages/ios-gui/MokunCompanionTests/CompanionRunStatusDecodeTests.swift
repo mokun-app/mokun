@@ -44,7 +44,8 @@ final class CompanionRunStatusDecodeTests: XCTestCase {
 
         let notice = try XCTUnwrap(state.terminalNotice)
         XCTAssertEqual(notice.kind, .failed)
-        XCTAssertEqual(notice.title, "Rate limited")
+        XCTAssertEqual(notice.title, "Rate limited: The provider is limiting requests.",
+                       "without a failure row the notice is shown unsplit")
         XCTAssertEqual(state.todoProgress?.progressLabel, "1/2")
         XCTAssertEqual(state.contextUsage?.percent, 10)
     }

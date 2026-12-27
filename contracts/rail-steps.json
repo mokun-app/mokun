@@ -1967,7 +1967,7 @@
           "reasoning": "old"
         }
       ],
-      "streaming": "{\"a\":1}",
+      "streaming": "{\"tool_calls\":[],\"reasoning\":\"x\"}",
       "reasoning": [
         {
           "id": "a",
