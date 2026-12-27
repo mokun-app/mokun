@@ -263,3 +263,21 @@ describe("loadWorkspaceGitChanges", () => {
     await third;
   });
 });
+
+describe("loadWorkspaceGitChanges before the first commit", () => {
+  it("compares staged files with the empty tree instead of failing", async () => {
+    const root = await makeTempDir("mokun-git-");
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    await writeFile(path.join(root, "staged.txt"), "one\ntwo\n", "utf8");
+    await writeFile(path.join(root, "new.txt"), "three\n", "utf8");
+    execFileSync("git", ["add", "staged.txt"], { cwd: root });
+
+    const changes = await loadWorkspaceGitChanges(root);
+
+    if (!changes.success || !changes.repo || !("files" in changes)) throw new Error("no changes");
+    const staged = changes.files.find((file) => file.path === "staged.txt");
+    expect(staged?.insertions).toBe(2);
+    expect(staged?.patch).toContain("+two");
+    expect(changes.files.map((file) => file.path).sort()).toEqual(["new.txt", "staged.txt"]);
+  });
+});

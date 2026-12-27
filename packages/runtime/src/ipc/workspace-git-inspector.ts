@@ -125,12 +125,23 @@ function parseNumstat(
   return result;
 }
 
+/** What changes are compared with: the last commit, or the empty tree before there is one. */
+async function diffBase(workspaceRoot: string): Promise<string> {
+  try {
+    await git(workspaceRoot, ["rev-parse", "--verify", "--quiet", "HEAD"]);
+    return "HEAD";
+  } catch {
+    return (await git(workspaceRoot, ["hash-object", "-t", "tree", "/dev/null"])).trim();
+  }
+}
+
 async function patchFor(
   status: { status: string; path: string },
-  workspaceRoot: string
+  workspaceRoot: string,
+  base: string
 ): Promise<string> {
   if (status.status.trim() === "??") return untrackedPatch(workspaceRoot, status.path);
-  return git(workspaceRoot, ["diff", "--color=never", "HEAD", "--", status.path]);
+  return git(workspaceRoot, ["diff", "--color=never", base, "--", status.path]);
 }
 
 /**
@@ -188,9 +199,10 @@ async function changesRevision(
 async function diffFileFor(
   status: { status: string; path: string },
   workspaceRoot: string,
-  stats: Record<string, { insertions: number; deletions: number }>
+  stats: Record<string, { insertions: number; deletions: number }>,
+  base: string
 ): Promise<WorkspaceDiffFile> {
-  const patch = await patchFor(status, workspaceRoot);
+  const patch = await patchFor(status, workspaceRoot, base);
   const parsed = parsePatch(patch);
   const stat = stats[status.path] ?? { insertions: parsed.insertions, deletions: parsed.deletions };
   return {
@@ -256,9 +268,10 @@ async function loadChanges(
     if (!(await isInsideWorkTree(workspaceRoot))) {
       return { success: true, repo: false, files: [], revision: "" };
     }
+    const base = await diffBase(workspaceRoot);
     const [statusText, numstatText, prefixText] = await Promise.all([
       git(workspaceRoot, ["status", "--short", "-z", "-uall"]),
-      git(workspaceRoot, ["diff", "--numstat", "-z", "HEAD", "--"]),
+      git(workspaceRoot, ["diff", "--numstat", "-z", base, "--"]),
       git(workspaceRoot, ["rev-parse", "--show-prefix"])
     ]);
     const prefix = prefixText.trim();
@@ -267,7 +280,7 @@ async function loadChanges(
     if (ifRevisionNot === revision) return { success: true, repo: true, unchanged: true, revision };
     const stats = parseNumstat(numstatText, prefix);
     const files = await mapBounded(entries, PATCH_CONCURRENCY, (entry) =>
-      diffFileFor(entry, workspaceRoot, stats)
+      diffFileFor(entry, workspaceRoot, stats, base)
     );
     return { success: true, repo: true, files, revision };
   } catch (error) {
