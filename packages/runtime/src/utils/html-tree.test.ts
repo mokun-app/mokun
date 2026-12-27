@@ -108,3 +108,11 @@ describe("documentParts", () => {
     expect(body?.contentStart).toBe(0);
   });
 });
+
+describe("raw text elements", () => {
+  it("end at their own end tag in any case, not at another tag's or a longer name's", () => {
+    const html = "<script>a</style></scripts></SCRIPT ><p>after</p>";
+    const paragraph = allElements(parseHtmlTree(html)).find((el) => el.tag === "p");
+    expect(paragraph?.start).toBe(html.indexOf("<p>"));
+  });
+});

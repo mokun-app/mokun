@@ -4,6 +4,7 @@
  * trusting an empty static HTML page) and PDF text extraction.
  */
 
+import { randomUUID } from "node:crypto";
 import { writeFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -148,10 +149,7 @@ export async function extractPdfResponse(
   response: Response,
   url: string
 ): Promise<{ success: boolean; content?: string; error?: string }> {
-  const tmpPath = path.join(
-    tmpdir(),
-    `mokun-fetch-${Date.now()}-${Math.random().toString(36).slice(2)}.pdf`
-  );
+  const tmpPath = path.join(tmpdir(), `mokun-fetch-${randomUUID()}.pdf`);
   try {
     const declaredBytes = Number(response.headers.get("content-length") ?? "");
     if (Number.isFinite(declaredBytes) && declaredBytes > PDF_MAX_BYTES) {

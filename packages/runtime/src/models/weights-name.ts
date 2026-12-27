@@ -11,7 +11,7 @@ const SHARD = /-\d{5}-of-\d{5}$/i;
 
 /** Packaging at the end of a name: quantization, precision, container. */
 const PACKAGING =
-  /[-_.](?:ud[-_.])?(?:i?q\d+(?:_[a-z0-9]+)*|b?fp?(?:4|8|16|32)|(?:mx|nv)fp\d|int[48]|\d+bit|gguf|mlx|awq|gptq|exl[23]|i\d-gguf|imatrix|latest)$/i;
+  /[-_.](?:ud[-_.])?(?:i?q\d+(?:_[a-z0-9]{1,8}){0,4}|b?fp?(?:4|8|16|32)|(?:mx|nv)fp\d|int[48]|\d+bit|gguf|mlx|awq|gptq|exl[23]|i\d-gguf|imatrix|latest)$/i;
 
 /** `org/repo` of a Hub id or of a file path below one; undefined for a bare name. */
 export function hubRepoOf(id: string): string | undefined {

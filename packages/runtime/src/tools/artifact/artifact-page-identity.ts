@@ -38,14 +38,28 @@ export function resolveArtifactTemplate(
   return previous?.trim() || inferArtifactType(rel);
 }
 
+/** The words of the first `<title>` that has any; undefined when no title holds plain text. */
+export function firstTitleText(content: string): string | undefined {
+  return /<title[^<>]*>([^<]+)<\/title>/i.exec(content)?.[1];
+}
+
+/** The source between the first `<h1>` and the end tag after it; undefined when one is missing. */
+export function firstH1Source(content: string): string | undefined {
+  const open = /<h1[^<>]*>/i.exec(content);
+  if (!open) return undefined;
+  const from = open.index + open[0].length;
+  const length = content.slice(from).search(/<\/h1>/i);
+  return length === -1 ? undefined : content.slice(from, from + length);
+}
+
 export function inferArtifactTitle(rel: string, content: string, requested: unknown): string {
   if (typeof requested === "string" && requested.trim()) return requested.trim();
-  const titleMatch = content.match(/<title[^>]*>([^<]+)<\/title>/i);
-  if (titleMatch?.[1]?.trim()) return titleMatch[1].trim();
-  const h1Match = content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-  if (h1Match?.[1]) {
-    const text = h1Match[1]
-      .replace(/<[^>]+>/g, " ")
+  const title = firstTitleText(content)?.trim();
+  if (title) return title;
+  const h1 = firstH1Source(content);
+  if (h1) {
+    const text = h1
+      .replace(/<[^<>]+>/g, " ")
       .replace(/\s+/g, " ")
       .trim();
     if (text) return text;

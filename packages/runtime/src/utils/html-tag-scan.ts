@@ -86,9 +86,12 @@ export function skipDeclaration(html: string, at: number): number | null {
 
 /** Offset of the end tag that closes a raw-text element; searched in the source itself, since lowercasing it can change its length. */
 export function findRawEnd(html: string, tag: string, from: number): number {
-  const closing = new RegExp(`</${tag}(?![^\\s/>])`, "gi");
+  const closing = /<\/([a-z]+)(?![^\s/>])/gi;
   closing.lastIndex = from;
-  return closing.exec(html)?.index ?? html.length;
+  for (let m = closing.exec(html); m; m = closing.exec(html)) {
+    if (m[1]!.toLowerCase() === tag) return m.index;
+  }
+  return html.length;
 }
 
 /** Offset of the end tag that closes the `<template>` whose content begins at `from`, nested templates included. */

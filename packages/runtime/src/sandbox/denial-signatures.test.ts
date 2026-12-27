@@ -644,4 +644,10 @@ describe("R package library that the shell may not write", () => {
     const other = "error: 'dir = \"/Users/demo/Library/R/4.5/library\"' is not writable";
     expect(sandboxEscalateHint("sandbox-exec", { output: other })).not.toContain("renv");
   });
+
+  it("reads one line that repeats the Store folder in linear time", () => {
+    const start = performance.now();
+    storePlaceholderNote("\\\\Microsoft\\\\WindowsApps\\\\".repeat(10_000));
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
 });

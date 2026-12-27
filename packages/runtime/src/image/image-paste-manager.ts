@@ -67,7 +67,7 @@ export class ImagePasteManager {
       }
 
       const ext = this.extensionFromMimeType(mimeType ?? "image/png");
-      const fileName = `paste-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`;
+      const fileName = `paste-${Date.now()}-${randomUUID()}${ext}`;
       const filePath = path.join(this.tempDir, fileName);
 
       writeFileSync(filePath, cleanBase64, "base64");
@@ -121,7 +121,7 @@ export class ImagePasteManager {
         return { success: false, error: `Unsupported image format: ${ext}` };
       }
 
-      const fileName = `drop-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`;
+      const fileName = `drop-${Date.now()}-${randomUUID()}${ext}`;
       const destPath = path.join(this.tempDir, fileName);
       await copyFile(sourcePath, destPath);
       this.enforceMaxAttachments();

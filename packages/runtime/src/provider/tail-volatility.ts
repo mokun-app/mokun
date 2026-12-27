@@ -47,7 +47,7 @@ export function isAttachmentContextBlock(content: string, key?: string): boolean
  */
 export function unwrapTailControlBody(content: string): string {
   let text = content.trim();
-  text = text.replace(/<!--mokun-cx:[^>]*-->\s*/g, "");
+  text = text.replace(/<!--mokun-cx:[^<>]*-->\s*/g, "");
   if (text.startsWith(SYSTEM_REMINDER_OPEN)) {
     text = text.slice(SYSTEM_REMINDER_OPEN.length);
     const trimmedEnd = text.trimEnd();

@@ -85,21 +85,33 @@ const SHARED_FILESYSTEM_DENIAL = /\bpermission denied\b|\bconnect EPERM\b/i;
 /** Seatbelt denies a syscall with EPERM, which every libc words `strerror(EPERM)`. */
 const SEATBELT_DENIAL_TEXT = /\boperation not permitted\b/i;
 
+const STORE_APPS_DIR = /[\\/]Microsoft[\\/]WindowsApps[\\/]/i;
+const PERMISSION_DENIED = /permission denied/i;
+/** One line of output without its line break. */
+const OUTPUT_LINE = /.+/g;
+
 /**
  * A "Permission denied" line naming a file in `Microsoft\\WindowsApps` (either
  * separator): an App Execution Alias, a per-user placeholder for the Store
  * that no other account can run. The sandbox did not refuse it.
  */
-const STORE_PLACEHOLDER_DENIAL_LINE =
-  /^.*[\\/]Microsoft[\\/]WindowsApps[\\/][^\n]*permission denied.*$|^.*permission denied[^\n]*[\\/]Microsoft[\\/]WindowsApps[\\/].*$/gim;
+function isStorePlaceholderDenial(line: string): boolean {
+  const store = STORE_APPS_DIR.exec(line);
+  const denial = PERMISSION_DENIED.exec(line);
+  if (!store || !denial) return false;
+  return (
+    PERMISSION_DENIED.test(line.slice(store.index + store[0].length)) ||
+    STORE_APPS_DIR.test(line.slice(denial.index + denial[0].length))
+  );
+}
 
 function withoutStorePlaceholderLines(output: string): string {
-  return output.replace(STORE_PLACEHOLDER_DENIAL_LINE, "");
+  return output.replace(OUTPUT_LINE, (line) => (isStorePlaceholderDenial(line) ? "" : line));
 }
 
 /** The one-line hint for an alias placeholder that was "denied", or "" when the output has none. */
 export function storePlaceholderNote(output: string): string {
-  return new RegExp(STORE_PLACEHOLDER_DENIAL_LINE.source, "im").test(output)
+  return output.match(OUTPUT_LINE)?.some(isStorePlaceholderDenial)
     ? "That name is a Windows Store placeholder (an App Execution Alias), not a program, and not a sandbox denial: call the real interpreter or tool by its other name (`python` instead of `python3`) rather than escalating."
     : "";
 }

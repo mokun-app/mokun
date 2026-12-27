@@ -17,15 +17,19 @@ export function hasEmojiIconUsage(content: string): boolean {
 function ensureHtmlHead(content: string): string {
   if (/<head[\s>]/i.test(content)) return content;
   if (/<html[\s>]/i.test(content)) {
-    return content.replace(/<html([^>]*)>/i, "<html$1><head></head>");
+    return content.replace(/<html([^<>]*)>/i, "<html$1><head></head>");
   }
   return `<!doctype html><html><head></head><body>${content}</body></html>`;
 }
 
+export function hasViewportMeta(content: string): boolean {
+  return /<meta[^<>]+name=["']viewport["']/i.test(content);
+}
+
 function ensureViewportMeta(content: string): { content: string; changed: boolean } {
-  if (/<meta[^>]+name=["']viewport["']/i.test(content)) return { content, changed: false };
+  if (hasViewportMeta(content)) return { content, changed: false };
   const next = ensureHtmlHead(content).replace(
-    /<head([^>]*)>/i,
+    /<head([^<>]*)>/i,
     '<head$1><meta name="viewport" content="width=device-width, initial-scale=1">'
   );
   return { content: next, changed: next !== content };
@@ -35,7 +39,7 @@ function ensureViewportMeta(content: string): { content: string; changed: boolea
 function ensurePhosphorIconsLink(content: string): { content: string; changed: boolean } {
   if (/@phosphor-icons\/web|phosphor-icons/i.test(content)) return { content, changed: false };
   const link = `<link rel="stylesheet" href="${PHOSPHOR_ICONS_STYLESHEET}">`;
-  const next = ensureHtmlHead(content).replace(/<head([^>]*)>/i, `<head$1>${link}`);
+  const next = ensureHtmlHead(content).replace(/<head([^<>]*)>/i, `<head$1>${link}`);
   return { content: next, changed: next !== content };
 }
 

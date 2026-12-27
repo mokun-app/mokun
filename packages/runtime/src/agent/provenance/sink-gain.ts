@@ -4,6 +4,7 @@
  */
 
 import { latinEquivalentCutIndex } from "../../utils/text-segmentation.js";
+import { removeSpans } from "../../utils/text-utils.js";
 import {
   MIN_PROVENANCE_TEXT_CHARS,
   normalizeProvenanceText,
@@ -86,8 +87,13 @@ function decodedEscapes(text: string): string {
   });
 }
 
-/** Markup a renderer swallows: comments and the marks of emphasis and code. */
-const MARKUP_RE = /<!--[\s\S]*?-->|[*_`~]+/g;
+/** The marks of emphasis and code, which a renderer swallows as it does comments. */
+const EMPHASIS_RE = /[*_`~]+/g;
+
+/** `text` without the markup a renderer swallows. */
+function withoutMarkup(text: string): string {
+  return removeSpans(text, /<!--/g, /-->/g).replace(EMPHASIS_RE, "");
+}
 
 /**
  * `text` as it reads once what hides it is gone. Each reading is a way a model
@@ -101,7 +107,7 @@ export function unmaskedTexts(text: string): string[] {
   const readings = [
     decoded.replace(IGNORABLE_RE, ""),
     decoded.replace(IGNORABLE_RE, " "),
-    decoded.replace(IGNORABLE_RE, "").replace(MARKUP_RE, "")
+    withoutMarkup(decoded.replace(IGNORABLE_RE, ""))
   ];
   return [...new Set(readings.map(latinLetters))];
 }

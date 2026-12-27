@@ -202,4 +202,9 @@ describe("isProvablyReadOnlyShellCommand", () => {
       expect(isProvablyReadOnlyShellCommand(command), command).toBe(false);
     }
   });
+
+  it("counts a redirect behind an unterminated quote", () => {
+    expect(isProvablyReadOnlyShellCommand(`cat a.txt "it's > out.txt`)).toBe(false);
+    expect(isProvablyReadOnlyShellCommand('grep "a > b" notes.txt')).toBe(true);
+  });
 });

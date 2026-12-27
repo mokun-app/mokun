@@ -212,3 +212,19 @@ describe("htmlQualityReport malformed closing tags", () => {
     expect(performance.now() - start).toBeLessThan(2000);
   });
 });
+
+describe("htmlQualityReport viewport and Markdown link scans", () => {
+  it("finds a viewport tag and a raw link", () => {
+    const meta = '<meta charset="utf-8"><meta content="width=device-width" name="viewport">';
+    expect(statusOf(SHELL(meta, "<p>x</p>"), "viewport")).toBe("pass");
+    const plain = SHELL("", "<p>see [the guide](https://example.com/a_(b))</p>");
+    expect(statusOf(plain, "markdown-link-rendering")).toBe("warn");
+  });
+
+  it("reads unclosed tags and brackets in linear time", () => {
+    const start = performance.now();
+    htmlQualityReport("<meta ".repeat(40_000), "k");
+    htmlQualityReport("[a](https://a".repeat(20_000), "k");
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+});

@@ -53,25 +53,21 @@ export function looksLikeShellFileReadSegment(segment: string): boolean {
   }
 
   // Classic pagers / dumpers with a path-like argument.
-  if (/^(?:cat|head|tail|less|more|bat|nl|tac|type)\b/.test(cleaned) && /\s+\S+/.test(cleaned)) {
+  if (/^(?:cat|head|tail|less|more|bat|nl|tac|type)\b/.test(cleaned) && /\s\S/.test(cleaned)) {
     return true;
   }
 
   // `git show` / `git cat-file -p` dump blob contents.
   if (/^git\s+show\b/.test(cleaned)) return true;
-  if (/^git\s+cat-file\b/.test(cleaned) && /\s+-p\b/.test(cleaned)) return true;
+  if (/^git\s+cat-file\b/.test(cleaned) && /\s-p\b/.test(cleaned)) return true;
 
   // `awk`/`gawk` printing a file (path as last arg; skip `-f script.awk`).
-  if (
-    /^(?:awk|gawk|nawk)\b/.test(cleaned) &&
-    !/\s-f\s+\S+/.test(cleaned) &&
-    /\s+\S+\s*$/.test(cleaned)
-  ) {
+  if (/^(?:awk|gawk|nawk)\b/.test(cleaned) && !/\s-f\s+\S+/.test(cleaned) && /\s\S/.test(cleaned)) {
     return true;
   }
 
   // `sed -n '1,40p' path` / `sed -n p path` — print ranges.
-  if (/^sed\b/.test(cleaned) && /\s-[^\s]*n\b/.test(cleaned) && /\s+\S+\s*$/.test(cleaned)) {
+  if (/^sed\b/.test(cleaned) && /\s-[^\s]*n\b/.test(cleaned) && /\s\S/.test(cleaned)) {
     return true;
   }
 

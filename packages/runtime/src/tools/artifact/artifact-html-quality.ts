@@ -1,6 +1,6 @@
 import { graphemeCutIndex } from "../../utils/text-segmentation.js";
 import { removeSpans, truncate } from "../../utils/text-utils.js";
-import { EMOJI_ICON_RE, hasEmojiIconUsage } from "./artifact-html-prepare.js";
+import { EMOJI_ICON_RE, hasEmojiIconUsage, hasViewportMeta } from "./artifact-html-prepare.js";
 import type {
   ArtifactManifest,
   ArtifactQualityCheck,
@@ -18,6 +18,8 @@ function textFromHtmlFragment(fragment: string): string {
 
 /** A closing tag with text after its name; that text starts at a non-space and stops at the next `<`. */
 const MALFORMED_CLOSING_TAG_RE = /<\/[a-z][a-z0-9-]*\s+[^\s<>][^<>]*>/i;
+/** A Markdown link left as text. Neither part crosses a `[`, so the scan stays linear. */
+const RAW_MARKDOWN_LINK_RE = /\[[^[\]]+\]\(https?:\/\/[^)[]+\)/i;
 const DEAD_CONTROL_RE = /href=["']#["']|javascript:void\(0\)|onclick=["']\s*alert\(/i;
 
 /**
@@ -211,7 +213,7 @@ function documentChecks(content: string): PageCheck[] {
     [
       "viewport",
       "Mobile viewport",
-      /<meta[^>]+name=["']viewport["']/i.test(content) ? "pass" : "fail",
+      hasViewportMeta(content) ? "pass" : "fail",
       "Add a viewport meta tag for mobile rendering."
     ],
     [
@@ -300,8 +302,8 @@ function markupChecks(content: string): PageCheck[] {
     [
       "markdown-link-rendering",
       "Markdown links rendered",
-      /\[[^\]]+\]\(https?:\/\/[^)]+\)/i.test(content) ? "warn" : "pass",
-      /\[[^\]]+\]\(https?:\/\/[^)]+\)/i.test(content)
+      RAW_MARKDOWN_LINK_RE.test(content) ? "warn" : "pass",
+      RAW_MARKDOWN_LINK_RE.test(content)
         ? "Markdown links are visible as raw text. Convert them into real anchor actions."
         : "No raw Markdown links are visible in the artifact."
     ]

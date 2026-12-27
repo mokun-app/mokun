@@ -2,6 +2,7 @@ import path from "node:path";
 
 import { unicodeSlug } from "../../utils/text-segmentation.js";
 import { trimTrailing } from "../../utils/char-trim.js";
+import { firstH1Source, firstTitleText } from "./artifact-page-identity.js";
 const HTML_SAMPLE = "<!doctype html><html></html>";
 
 function posixBasename(filePath: string): string {
@@ -143,7 +144,7 @@ export function normalizeHtmlArtifactRequestedPath(
 }
 
 function slugifyArtifactName(value: string): string {
-  return unicodeSlug(value.replace(/<[^>]+>/g, " "), "artifact", 60);
+  return unicodeSlug(value.replace(/<[^<>]+>/g, " "), "artifact", 60);
 }
 
 /**
@@ -159,16 +160,8 @@ export function deriveArtifactPathFromContent(
   options: ArtifactNamingOptions = {}
 ): string {
   const explicitTitle = typeof title === "string" ? title.trim() : "";
-  let candidate = explicitTitle;
+  let candidate = explicitTitle || firstTitleText(content) || firstH1Source(content) || "";
 
-  if (!candidate) {
-    const titleMatch = content.match(/<title[^>]*>([^<]+)<\/title>/i);
-    if (titleMatch?.[1]) candidate = titleMatch[1];
-  }
-  if (!candidate) {
-    const h1Match = content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-    if (h1Match?.[1]) candidate = h1Match[1];
-  }
   if (!candidate) {
     const mdHeading = content.match(/^[^\S\n\r\u2028\u2029]*#{1,6}\s+(.+)$/m);
     if (mdHeading?.[1]) candidate = mdHeading[1];

@@ -167,7 +167,11 @@ const GIT_INLINE_VALUE_GLOBAL_RE = /^--(?:git-dir|work-tree)=/;
 
 /** Output redirection to anything but /dev/null or another descriptor. */
 export function redirectsToFile(segment: string): boolean {
-  const unquoted = segment.replace(/'[^']*'|"(?:\\.|[^"\\])*"/g, "''");
+  // An unterminated quote is consumed once and kept, so a `>` behind it still counts.
+  const unquoted = segment.replace(
+    /'[^']*'|"(?:\\.|[^"\\])*("?)/g,
+    (span: string, close: string | undefined) => (close === "" ? span : "''")
+  );
   const stripped = unquoted
     .replace(/[0-9&]?>>?\s*\/dev\/null\b/g, "")
     .replace(/[0-9]?>&(?:[0-9]+|-)(?![^\s;&|])/g, "");

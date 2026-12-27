@@ -29,4 +29,12 @@ describe("hubRepoOf", () => {
     expect(hubRepoOf("/models/sample.gguf")).toBeUndefined();
     expect(hubRepoOf("~/models/sample.gguf")).toBeUndefined();
   });
+
+  it("removes a quantization of several parts and stays fast on an endless one", () => {
+    expect(weightsNameOf("Sample-9B-Q4_0_4_4.gguf")).toBe("sample-9b");
+    expect(weightsNameOf("sample-9b@iq2_xxs")).toBe("sample-9b");
+    const start = performance.now();
+    weightsNameOf(`a-q0${"_iq0".repeat(50_000)}!`);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
 });
