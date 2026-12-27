@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { chmodSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  utimesSync,
+  writeFileSync
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { getCompanionTokenPath, getGlobalConfigDir, getSecretBlobDir } from "@mokun/core";
@@ -69,6 +77,28 @@ describe("killStaleProcesses", () => {
     writeRawLockfile("other999-code.json", DEAD_PID);
     await killStaleProcesses("abc123");
     expect(readdirSync(runDir)).toEqual(["other999-code.json"]);
+  });
+
+  it("drops logs untouched for weeks unless their runtime still holds a lease", async () => {
+    const weeksAgo = new Date(Date.now() - 21 * 24 * 60 * 60_000);
+    writeRawLockfile("busy777-code.json", DEAD_PID);
+    const logs = [
+      "gone111-code.log",
+      "gone111-code.log.old",
+      "busy777-code.log",
+      "new222-chat.log"
+    ];
+    for (const name of logs) {
+      const file = path.join(runDir, name);
+      writeFileSync(file, "a line");
+      if (name !== "new222-chat.log") utimesSync(file, weeksAgo, weeksAgo);
+    }
+    await killStaleProcesses("abc123");
+    expect(readdirSync(runDir).sort()).toEqual([
+      "busy777-code.json",
+      "busy777-code.log",
+      "new222-chat.log"
+    ]);
   });
 
   it("never sends a kill signal to its own process", async () => {

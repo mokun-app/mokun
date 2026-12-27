@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { noteSuppressedError, unknownErrorMessage } from "@mokun/runtime";
@@ -24,6 +24,11 @@ const INCUMBENT_HEALTH_TIMEOUT_MS = 2000;
  * @provenance design
  */
 const REAP_ESCALATE_DELAY_MS = 400;
+/**
+ * How long the log of a runtime that is gone stays readable after its last line.
+ * @provenance design
+ */
+const RUNTIME_LOG_KEEP_MS = 14 * 24 * 60 * 60_000;
 
 export interface IncumbentHealthProbe {
   ok: boolean;
@@ -94,6 +99,21 @@ export async function probeIncumbentHealth(opts: {
   }
 }
 
+/** Drops old runtime logs of every folder; one whose runtime still holds a lease stays. */
+function sweepRuntimeLogs(dir: string, entries: readonly string[]): void {
+  const leases = new Set(entries.filter((file) => file.endsWith(".json")));
+  for (const file of entries) {
+    const runtime = /^(.+)\.log(?:\.old)?$/.exec(file)?.[1];
+    if (runtime === undefined || leases.has(`${runtime}.json`)) continue;
+    const log = path.join(dir, file);
+    try {
+      if (Date.now() - statSync(log).mtimeMs > RUNTIME_LOG_KEEP_MS) safeUnlink(log);
+    } catch (error) {
+      noteSuppressedError("lockfile-reaper.sweepRuntimeLogs", error, "probe");
+    }
+  }
+}
+
 /**
  * Reap stale runtimes for a workspace across ALL modes. Kills the whole process
  * group (so MCP/python children die too) with SIGTERM, escalating to SIGKILL.
@@ -108,6 +128,7 @@ export async function killStaleProcesses(workspaceHash: string): Promise<void> {
     return; // No run dir yet — nothing to reap.
   }
 
+  sweepRuntimeLogs(dir, entries);
   const prefix = `${workspaceHash}-`;
   const own = entries.filter(
     (file) =>
