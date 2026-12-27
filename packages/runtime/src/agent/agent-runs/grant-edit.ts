@@ -9,8 +9,11 @@
  */
 
 import { WEB_FETCH_RULE, WEB_SEARCH_RULE } from "../../permissions/permission-rules.js";
-import { permissionRuleIdentity } from "../../permissions/permission-rule-parse.js";
-import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
+import {
+  exactShellRule,
+  parsePermissionRule,
+  permissionRuleIdentity
+} from "../../permissions/permission-rule-parse.js";
 import { mcpNameSegment } from "../../tools/mcp-tool-names.js";
 import { classifyHostname } from "../../utils/host-address-class.js";
 import { isPublicSuffix, isRegistrableHost } from "../../utils/public-suffix.js";
@@ -32,7 +35,10 @@ export type AgentGrantChange =
   | { kind: "folder"; path: string; level: GrantFolderLevel | null }
   | { kind: "webSearch"; on: boolean }
   | { kind: "domain"; mode: "fetch" | "browser"; host?: string; add: boolean }
+  /** One command, meant literally: adding writes the exact rule, removing takes away its row. */
   | { kind: "command"; text: string; add: boolean }
+  /** A command rule in the rule grammar, where `*` and `:*` are wildcards. */
+  | { kind: "commandPattern"; text: string; add: boolean }
   | { kind: "removeRule"; rule: string }
   | { kind: "addRules"; rules: string[] };
 
@@ -220,21 +226,63 @@ function editDomain(
   return grants.some(isThis) ? grants : [...grants, `${name}(domain:${host})`];
 }
 
+function commandText(change: { text: string }): string {
+  const text = change.text.trim();
+  if (text === "") throw new Error("A command rule needs a command");
+  return text;
+}
+
+/** The command a rule's row shows; undefined for a rule that is no command rule. */
+function shownCommand(rule: string): string | undefined {
+  const kind = classifyGrant(rule);
+  return kind.kind === "command" ? kind.text : undefined;
+}
+
+/**
+ * Takes away the row showing `text`, every rule behind it. A text no row shows
+ * is read as a rule's spelling (`git :*` is the row `git:*`).
+ */
+function removeCommand(grants: string[], text: string): string[] {
+  const shown = grants.some((rule) => shownCommand(rule) === text)
+    ? text
+    : shownCommand(`Bash(${text})`);
+  return shown === undefined ? grants : grants.filter((rule) => shownCommand(rule) !== shown);
+}
+
+const withRule = (grants: string[], rule: string): string[] => {
+  const wanted = permissionRuleIdentity(rule);
+  return grants.some((held) => permissionRuleIdentity(held) === wanted)
+    ? grants
+    : [...grants, rule];
+};
+
 function editCommand(
   grants: string[],
   change: Extract<AgentGrantChange, { kind: "command" }>
 ): string[] {
-  const text = change.text.trim();
-  if (text === "") throw new Error("A command rule needs a command");
+  const text = commandText(change);
+  if (!change.add) return removeCommand(grants, text);
+  const rule = exactShellRule(text);
+  if (rule === undefined) {
+    throw new Error(
+      `"${text}" is not one plain command: allow each command on its own, without redirects or nested shells`
+    );
+  }
+  return withRule(grants, rule);
+}
+
+function editCommandPattern(
+  grants: string[],
+  change: Extract<AgentGrantChange, { kind: "commandPattern" }>
+): string[] {
+  const text = commandText(change);
   const parsed = classifyGrant(`Bash(${text})`);
   if (parsed.kind !== "command") throw new Error(`"${text}" is not a command rule`);
   // `git :*` and `git:*` are one rule: compared by what the rule says, written in its canonical spelling.
-  const wanted = permissionRuleIdentity(`Bash(${parsed.text})`);
-  const isThis = (rule: string) => {
-    return classifyGrant(rule).kind === "command" && permissionRuleIdentity(rule) === wanted;
-  };
-  if (!change.add) return grants.filter((rule) => !isThis(rule));
-  return grants.some(isThis) ? grants : [...grants, `Bash(${parsed.text})`];
+  const rule = `Bash(${parsed.text})`;
+  if (change.add) return withRule(grants, rule);
+  const gone = permissionRuleIdentity(rule);
+  return grants.filter((held) => permissionRuleIdentity(held) !== gone);
 }
 
 function editSearch(grants: string[], on: boolean): string[] {
@@ -272,6 +320,9 @@ export function editAgentGrants(
       break;
     case "command":
       next = editCommand(current, change);
+      break;
+    case "commandPattern":
+      next = editCommandPattern(current, change);
       break;
     case "removeRule": {
       const gone = permissionRuleIdentity(change.rule);

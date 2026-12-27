@@ -438,7 +438,9 @@ describe("web and commands", () => {
       <Harness
         grants={["Bash(git status)"]}
         sections={{
-          commands: [{ command: "git status", rules: ["Bash(git status)"], unused: false }]
+          commands: [
+            { command: "git status", pattern: false, rules: ["Bash(git status)"], unused: false }
+          ]
         }}
       />
     );
@@ -454,6 +456,64 @@ describe("web and commands", () => {
     fireEvent.change(screen.getByLabelText("Add a command"), { target: { value: "  " } });
     fireEvent.keyDown(screen.getByLabelText("Add a command"), { key: "Enter" });
     expect(editGrants).not.toHaveBeenCalled();
+  });
+});
+
+describe("command rules", () => {
+  const openField = async (): Promise<HTMLElement> => {
+    fireEvent.click(await screen.findByRole("button", { name: "Commands and rules…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add a command" }));
+    return screen.getByLabelText("Add a command");
+  };
+  const enter = (field: HTMLElement, value: string): void => {
+    fireEvent.change(field, { target: { value } });
+    fireEvent.keyDown(field, { key: "Enter" });
+  };
+
+  it("sends a placeholder rule only while the switch is on, and starts off again", async () => {
+    const { calls, editGrants } = recorder();
+    render(<Harness editGrants={editGrants} />);
+    const field = await openField();
+    const toggle = screen.getByRole("switch", { name: "Use * as a placeholder" });
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(screen.queryByText(/Allows every command that matches/)).toBeNull();
+    fireEvent.click(toggle);
+    expect(screen.getByText("Allows every command that matches, not only this one.")).toBeDefined();
+    enter(field, "rm *.tmp");
+    await waitFor(() => expect(calls).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: "Add a command" }));
+    enter(screen.getByLabelText("Add a command"), "rm *.tmp");
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls).toEqual([
+      { kind: "commandPattern", text: "rm *.tmp", add: true },
+      { kind: "command", text: "rm *.tmp", add: true }
+    ]);
+  });
+
+  it("marks a placeholder row and removes a row with one change", async () => {
+    const { calls, editGrants } = recorder([]);
+    render(
+      <Harness
+        editGrants={editGrants}
+        grants={["Bash(rm *.tmp)"]}
+        sections={{
+          commands: [
+            { command: "rm *.tmp", pattern: true, rules: ["Bash(rm *.tmp)"], unused: false },
+            { command: "df -h", pattern: false, rules: ["Bash(df -h)"], unused: false }
+          ]
+        }}
+      />
+    );
+    expect(await screen.findAllByText("Placeholder")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Remove command rm *.tmp" }));
+    await waitFor(() => expect(grantsOut()).toEqual([]));
+    expect(calls).toEqual([{ kind: "command", text: "rm *.tmp", add: false }]);
+  });
+
+  it("says why the runtime refused a command", async () => {
+    render(<Harness editGrants={async () => ({ error: "Allow each command on its own." })} />);
+    enter(await openField(), "make build && make test");
+    expect(await screen.findByText("Allow each command on its own.")).toBeDefined();
   });
 });
 
@@ -647,7 +707,12 @@ describe("changes against the saved agent", () => {
         grants={[]}
         original={agent({ grants: ["Bash(ls)"] })}
         describe={(grants) => ({
-          commands: grants.map((rule) => ({ command: "ls", rules: [rule], unused: false }))
+          commands: grants.map((rule) => ({
+            command: "ls",
+            pattern: false,
+            rules: [rule],
+            unused: false
+          }))
         })}
       />
     );

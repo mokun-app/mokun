@@ -25,7 +25,7 @@ export interface GrantRowSnapshot {
   key: string;
   /** The runtime's label; the search row has none. */
   label: string;
-  /** What the row grants (a level, the web modes of a site): a different one is an edit. */
+  /** What the row grants (a level, the web modes of a site, a command's breadth): a different one is an edit. */
   level: string;
   restore: GrantChange[];
 }
@@ -106,7 +106,7 @@ export function rowSnapshots(sections: GrantSectionsView): GrantRowSnapshot[] {
       group: "commands",
       key: entry.command,
       label: entry.command,
-      level: "",
+      level: entry.pattern ? "pattern" : "exact",
       restore: addRules(entry.rules)
     });
   }

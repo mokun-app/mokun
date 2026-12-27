@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
+import { evaluatePermissionRules } from "../../permissions/permission-rules.js";
 import type { PermissionCatalogServerWire } from "./permission-catalog.js";
 import { classifyGrant, folderOfGlob } from "./grant-classify.js";
 import { editAgentGrants, type AgentGrantChange } from "./grant-edit.js";
@@ -63,14 +65,78 @@ describe("folder identity keeps its scope", () => {
   });
 });
 
+const allows = (grants: readonly string[], command: string): boolean => {
+  const rules = grants.flatMap((grant) => parsePermissionRule(grant, "allow", "session") ?? []);
+  const call = { toolName: "shell_exec", command };
+  return evaluatePermissionRules(rules, call, "/work")?.decision === "allow";
+};
+
 describe("command rules", () => {
-  it("validates the rule and dedupes equivalent spellings", () => {
-    const once = edit([], { kind: "command", text: "git :*", add: true });
+  const command = (text: string, add = true): AgentGrantChange => ({ kind: "command", text, add });
+  const pattern = (text: string, add = true): AgentGrantChange => ({
+    kind: "commandPattern",
+    text,
+    add
+  });
+  const rows = (grants: string[]) => buildGrantSections(grants, { catalog }).commands;
+
+  it("allows exactly the typed command, a star included", () => {
+    const grants = edit([], command("rm *.log"));
+    expect(allows(grants, "rm *.log")).toBe(true);
+    expect(allows(grants, "rm a.log")).toBe(false);
+    expect(edit(grants, command("rm  *.log"))).toEqual(grants);
+    expect(rows(grants)).toEqual([{ command: "rm *.log", rules: grants, unused: false }]);
+    const item = describeAgentGrantsForEditor(grants, "en", { catalog }).items[0]!;
+    expect(item.subject).toBe("rm *.log");
+    expect(item.label).not.toContain("\\");
+    expect(item.pattern).toBeUndefined();
+    expect(edit(grants, command("rm *.log", false))).toEqual([]);
+  });
+
+  it("refuses what no single rule can grant", () => {
+    for (const text of [
+      "make build && make test",
+      "make build\nmake test",
+      "echo hi > out.txt",
+      "echo $(whoami)",
+      "bash -c 'ls'; ls"
+    ]) {
+      expect(() => edit([], command(text)), text).toThrow(/one plain command/);
+    }
+    expect(() => edit([], command("   "))).toThrow(/needs a command/);
+  });
+
+  it("writes a wildcard only through the pattern change, and marks its row", () => {
+    const grants = edit([], pattern("rm *.log"));
+    expect(grants).toEqual(["Bash(rm *.log)"]);
+    expect(allows(grants, "rm a.log")).toBe(true);
+    expect(rows(grants)).toEqual([
+      { command: "rm *.log", pattern: true, rules: grants, unused: false }
+    ]);
+    expect(describeAgentGrantsForEditor(grants, "en", { catalog }).items[0]!.pattern).toBe(true);
+    expect(edit(grants, pattern("rm *.log", false))).toEqual([]);
+    const once = edit([], pattern("git :*"));
     expect(once).toEqual(["Bash(git:*)"]);
-    expect(edit(once, { kind: "command", text: "git:*", add: true })).toEqual(once);
-    expect(edit(once, { kind: "command", text: "git :*", add: false })).toEqual([]);
-    expect(() => edit([], { kind: "command", text: "   ", add: true })).toThrow();
-    expect(() => edit([], { kind: "command", text: ")", add: true })).not.toThrow();
+    expect(edit(once, pattern("git:*"))).toEqual(once);
+    expect(() => edit([], pattern("*"))).toThrow(/not a command rule/);
+  });
+
+  it("removes a row with every rule behind it, broad ones saved earlier included", () => {
+    const saved = ["Bash(rm *.log)", "Read(src/**)", "Bash(git:*)", "Bash(make && make test)"];
+    expect(edit(saved, command("rm *.log", false))).toEqual(saved.slice(1));
+    expect(edit(saved, command("git :*", false))).not.toContain("Bash(git:*)");
+    expect(edit(saved, command("make && make test", false))).toEqual(saved.slice(0, 3));
+    const both = edit(["Bash(rm *.log)"], command("rm *.log"));
+    expect(both).toEqual(["Bash(rm *.log)", "Bash(rm \\*.log)"]);
+    expect(rows(both)).toEqual([
+      { command: "rm *.log", pattern: true, rules: both, unused: false }
+    ]);
+    expect(edit(both, command("rm *.log", false))).toEqual([]);
+  });
+
+  it("leaves the prefix row alone when the literal star row is removed", () => {
+    const saved = ["Bash(ls \\*)", "Bash(ls:*)"];
+    expect(edit(saved, command("ls *", false))).toEqual(["Bash(ls:*)"]);
   });
 });
 

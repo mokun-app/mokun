@@ -78,6 +78,8 @@ export interface GrantFolderView extends GrantRowFacts {
 
 export interface GrantCommandView extends GrantRowFacts {
   command: string;
+  /** Some rule of the row covers more than the command spelled. */
+  pattern: boolean;
 }
 
 export interface GrantOtherView extends GrantRowFacts {
@@ -165,9 +167,10 @@ function readFolder(entry: unknown): GrantFolderView[] {
 }
 
 function readCommand(entry: unknown): GrantCommandView[] {
-  if (typeof entry === "string") return entry ? [{ command: entry, rules: [], unused: false }] : [];
   const command = isRecord(entry) ? text(entry.command) : undefined;
-  return isRecord(entry) && command ? [{ command, ...facts(entry) }] : [];
+  return isRecord(entry) && command
+    ? [{ command, pattern: entry.pattern === true, ...facts(entry) }]
+    : [];
 }
 
 function readOther(entry: unknown): GrantOtherView[] {
@@ -235,7 +238,10 @@ export type GrantChange =
   | { kind: "webSearch"; on: boolean }
   /** `host` omitted means any website. */
   | { kind: "domain"; mode: "fetch" | "browser"; host?: string; add: boolean }
+  /** One command, meant literally; removing takes away its whole row. */
   | { kind: "command"; text: string; add: boolean }
+  /** A command rule in which `*` and `:*` are wildcards. */
+  | { kind: "commandPattern"; text: string; add: boolean }
   | { kind: "removeRule"; rule: string }
   | { kind: "addRules"; rules: string[] };
 

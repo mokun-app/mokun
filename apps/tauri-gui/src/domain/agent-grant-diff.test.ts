@@ -44,7 +44,9 @@ describe("rowSnapshots", () => {
         connections: [mail, { ...mailOff, server: "notes", label: "Notes" }],
         folders: [reports],
         web: { search: true, fetchDomains: ["a.org", "*"], browserDomains: ["a.org"] },
-        commands: [{ command: "git status", rules: ["Bash(git status)"], unused: false }],
+        commands: [
+          { command: "git status", pattern: false, rules: ["Bash(git status)"], unused: false }
+        ],
         other: [{ rule: "Odd(1)", label: "Odd", rules: ["Odd(1)"], unused: false }]
       })
     );
@@ -94,7 +96,7 @@ describe("diffGrantSections", () => {
           rules: ["mcp__mail__list", "mcp__mail__send"]
         }
       ],
-      commands: [{ command: "ls", rules: ["Bash(ls)"], unused: false }]
+      commands: [{ command: "ls", pattern: false, rules: ["Bash(ls)"], unused: false }]
     });
     const diff = diffGrantSections(saved, draft);
     expect([...diff.added]).toEqual(["commands:ls"]);
@@ -127,5 +129,26 @@ describe("diffGrantSections", () => {
       web: { search: false, fetchDomains: ["a.org"], browserDomains: ["a.org"] }
     });
     expect([...diffGrantSections(saved, draft).changed]).toEqual(["web:a.org"]);
+  });
+});
+
+describe("command rows", () => {
+  const exact = {
+    command: "rm *.tmp",
+    pattern: false,
+    rules: ["Bash(rm \\*.tmp)"],
+    unused: false
+  };
+
+  it("marks a row that now covers more than the command, and restores its rules", () => {
+    const broad = { ...exact, pattern: true, rules: [...exact.rules, "Bash(rm *.tmp)"] };
+    const diff = diffGrantSections(
+      sections({ commands: [exact] }),
+      sections({ commands: [broad] })
+    );
+    expect([...diff.changed]).toEqual(["commands:rm *.tmp"]);
+    expect(
+      diffGrantSections(sections({ commands: [exact] }), sections({})).removed[0]?.restore
+    ).toEqual([{ kind: "addRules", rules: exact.rules }]);
   });
 });

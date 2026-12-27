@@ -172,12 +172,13 @@ export function permissionRuleIdentity(raw: string): string {
  * The allow rule that covers exactly `command` and nothing broader: every `*`
  * is written `\*` (a literal star, never a wildcard) and the rule is checked to
  * read back as that one command and to be one the engine accepts. Undefined for
- * a command no single rule can grant: empty, a chain (`a && b` is judged per
- * segment), a redirect to a file or a nested shell.
+ * a command no single rule can grant: empty, a chain (`a && b` or two lines,
+ * judged per segment), a redirect to a file or a nested shell.
  */
 export function exactShellRule(command: string): string | undefined {
   const text = command.trim().replace(/\s+/g, " ");
-  if (!text) return undefined;
+  // Segmented before the whitespace collapses: a newline ends a command.
+  if (!text || shellAllowSegments(command.trim())?.length !== 1) return undefined;
   const rule = `Bash(${text.replace(/\*/g, "\\*")})`;
   const pattern = parsePermissionRule(rule, "allow", "session")?.pattern;
   if (pattern?.kind !== "command" || pattern.prefix || pattern.wildcard) return undefined;

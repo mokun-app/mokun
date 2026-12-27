@@ -108,7 +108,7 @@
   "apps/tauri-gui/src/features/agents/AgentPermissionChip.tsx#GrantChip": 97,
   "apps/tauri-gui/src/features/agents/AgentPermissionChip.tsx#PermissionGroup": 84,
   "apps/tauri-gui/src/features/agents/AgentPermissionEditor.tsx#PermissionEditor": 88,
-  "apps/tauri-gui/src/features/agents/AgentPermissionParts.tsx#InlineAddChip": 100,
+  "apps/tauri-gui/src/features/agents/AgentPermissionParts.tsx#InlineAddChip": 99,
   "apps/tauri-gui/src/features/agents/AgentPermissionWebCommands.tsx#WebSection": 92,
   "apps/tauri-gui/src/features/agents/AgentSkillsCard.tsx#SkillsCard": 94,
   "apps/tauri-gui/src/features/agents/AgentsPage.tsx#AgentsOverview": 121,

@@ -322,9 +322,16 @@ describe("grant editor routes", () => {
     expect(
       (await edit(["WebFetch"], { kind: "domain", mode: "fetch", add: false })).grants
     ).toEqual([]);
-    expect((await edit([], { kind: "command", text: "npm test:*", add: true })).grants).toEqual([
-      "Bash(npm test:*)"
+    expect(
+      (await edit([], { kind: "commandPattern", text: "npm test:*", add: true })).grants
+    ).toEqual(["Bash(npm test:*)"]);
+    expect((await edit([], { kind: "command", text: "rm *.log", add: true })).grants).toEqual([
+      "Bash(rm \\*.log)"
     ]);
+    expect(await edit([], { kind: "command", text: "a && b", add: true })).toMatchObject({
+      success: false,
+      error: expect.stringContaining("one plain command")
+    });
     expect((await edit(["Bash(ls)"], { kind: "removeRule", rule: "Bash(ls)" })).grants).toEqual([]);
     expect(
       (await edit([], { kind: "domain", mode: "fetch", host: "co.uk", add: true })).success
@@ -369,7 +376,9 @@ describe("grant editor routes", () => {
       fetchDomains: ["example.com"],
       browserDomains: ["example.org"]
     });
-    expect(sections.commands).toEqual(["npm test:*"]);
+    expect(sections.commands).toEqual([
+      { command: "npm test:*", pattern: true, rules: ["Bash(npm test:*)"], unused: false }
+    ]);
     expect(sections.other).toEqual(["Read"]);
     expect(items.find((i) => i.rule === "WebSearch")?.unused).toBe(true);
     expect(items.find((i) => i.rule === "Bash(npm test:*)")?.unused).toBe(false);

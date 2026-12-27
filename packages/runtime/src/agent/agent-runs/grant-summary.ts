@@ -41,6 +41,8 @@ export interface GrantItemWire {
   label: string;
   /** The folder glob, domain, command or server the rule is limited to. */
   subject?: string;
+  /** A command rule with a wildcard or prefix: it covers more than `subject` spells. */
+  pattern?: true;
   /** The rule does not parse: the engine ignores it, so it allows nothing. */
   unreadable?: true;
   /** The connection's name segment (`mcpNameSegment` of its id), for a connection rule. */
@@ -91,6 +93,11 @@ export function familyOfTools(
   return "other";
 }
 
+function isCommandPattern(rule: ParsedPermissionRule): boolean {
+  const pattern = rule.pattern;
+  return pattern?.kind === "command" && Boolean(pattern.prefix || pattern.wildcard);
+}
+
 function familyOf(rule: ParsedPermissionRule): GrantFamily {
   return familyOfTools(rule.tools, rule.mcpServer);
 }
@@ -120,6 +127,7 @@ export function describeGrantItems(
       ...(access ? { access } : {}),
       label: grantLabelIn(raw, locale),
       ...(subject ? { subject } : {}),
+      ...(parsed && isCommandPattern(parsed) ? { pattern: true as const } : {}),
       ...(parsed ? {} : { unreadable: true as const }),
       ...(parsed?.mcpServer !== undefined ? { serverId: parsed.mcpServer } : {})
     };

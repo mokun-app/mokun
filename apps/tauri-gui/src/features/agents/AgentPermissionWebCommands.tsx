@@ -23,6 +23,7 @@ import { InlineAddChip } from "./AgentPermissionParts.js";
 import {
   removedChips,
   suggestionChips,
+  muted,
   removeRules,
   tagOf,
   usageOf,
@@ -212,10 +213,10 @@ export function WebSection(props: SectionProps): JSX.Element {
 
 export function CommandsSection(props: SectionProps): JSX.Element {
   const { mode, locked, sections } = props;
-  const add = (text: string): boolean => {
+  const add = (text: string, _choice: string | undefined, placeholder: boolean): boolean => {
     const command = text.trim();
     if (command === "") return false;
-    props.apply({ kind: "command", text: command, add: true });
+    props.apply({ kind: placeholder ? "commandPattern" : "command", text: command, add: true });
     return true;
   };
   return (
@@ -232,6 +233,10 @@ export function CommandsSection(props: SectionProps): JSX.Element {
           fieldLabel={uiText("agents.permissions.addCommand")}
           placeholder={uiText("agents.permissions.commandPlaceholder")}
           hint={uiText("agents.permissions.commandsNote")}
+          toggle={{
+            label: uiText("agents.permissions.commandPattern"),
+            help: uiText("agents.permissions.commandPatternHelp")
+          }}
           disabled={locked}
           monospace
           onAdd={add}
@@ -240,6 +245,11 @@ export function CommandsSection(props: SectionProps): JSX.Element {
     >
       {sections.commands.map((entry) => {
         const use = usageOf(props, entry);
+        const marker = entry.pattern ? (
+          <span style={muted(mode)} title={uiText("agents.permissions.commandPatternHelp")}>
+            {uiText("agents.permissions.commandPatternTag")}
+          </span>
+        ) : null;
         return (
           <PlainChip
             key={entry.command}
@@ -248,9 +258,14 @@ export function CommandsSection(props: SectionProps): JSX.Element {
             name={entry.command}
             mono
             title={use.title}
-            sub={use.sub}
+            sub={
+              <>
+                {marker}
+                {use.sub}
+              </>
+            }
             removeLabel={uiText("agents.permissions.removeCommand", { command: entry.command })}
-            onRemove={() => props.apply(removeRules(entry.rules))}
+            onRemove={() => props.apply({ kind: "command", text: entry.command, add: false })}
           />
         );
       })}

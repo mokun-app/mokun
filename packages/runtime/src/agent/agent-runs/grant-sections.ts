@@ -44,11 +44,20 @@ export interface GrantFolderWire {
   unused: boolean;
 }
 
+export interface GrantCommandWire {
+  /** The command as typed; with `pattern`, the rule text whose `*` are wildcards. */
+  command: string;
+  /** Some rule of the row covers more than the command spelled. */
+  pattern?: true;
+  rules: string[];
+  unused: boolean;
+}
+
 export interface GrantSectionsWire {
   connections: GrantConnectionWire[];
   folders: GrantFolderWire[];
   web: { search: boolean; fetchDomains: string[]; browserDomains: string[] };
-  commands: string[];
+  commands: GrantCommandWire[];
   other: string[];
 }
 
@@ -161,6 +170,28 @@ function foldersOf(
   }));
 }
 
+/** One row per shown text: an exact rule and a pattern spelled alike share it. */
+function commandsOf(
+  grants: ReadonlyArray<{ raw: string; kind: ClassifiedGrant }>,
+  input: GrantSectionsInput,
+  now: number
+): GrantCommandWire[] {
+  const byText = new Map<string, { pattern: boolean; rules: string[] }>();
+  for (const { raw, kind } of grants) {
+    if (kind.kind !== "command") continue;
+    const row = byText.get(kind.text) ?? { pattern: false, rules: [] };
+    row.pattern ||= kind.pattern === true;
+    row.rules.push(raw);
+    byText.set(kind.text, row);
+  }
+  return [...byText].map(([command, row]) => ({
+    command,
+    ...(row.pattern ? { pattern: true as const } : {}),
+    rules: row.rules,
+    unused: row.rules.every((rule) => grantIsUnused(rule, input.lastUsed, now))
+  }));
+}
+
 export function buildGrantSections(
   grants: readonly string[],
   input: GrantSectionsInput
@@ -180,7 +211,7 @@ export function buildGrantSections(
         k.kind === "domain" && k.mode === "browser" ? k.host : undefined
       )
     },
-    commands: texts((k) => (k.kind === "command" ? k.text : undefined)),
+    commands: commandsOf(classified, input, now),
     other: classified.filter(({ kind }) => kind.kind === "other").map(({ raw }) => raw)
   };
 }

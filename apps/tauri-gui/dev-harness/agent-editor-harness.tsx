@@ -145,7 +145,7 @@ function describe(grants: readonly string[]): GrantsDescriptionView {
         browserDomains: has("Browser(domain:docs.example.net)") ? ["docs.example.net"] : []
       },
       commands: has("Bash(git log:*)")
-        ? [{ command: "git log:*", rules: ["Bash(git log:*)"], unused: false }]
+        ? [{ command: "git log:*", pattern: true, rules: ["Bash(git log:*)"], unused: false }]
         : [],
       other: []
     }

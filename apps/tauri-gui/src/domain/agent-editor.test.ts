@@ -7,7 +7,6 @@ import {
   draftFromAgent,
   draftToDefinition,
   effectiveDescription,
-  scriptGrantFor,
   scriptGrantState,
   shownNotifyMode,
   uniqueAgentHandle
@@ -253,10 +252,6 @@ describe("blankAgentDraft from a chat", () => {
 });
 
 describe("script grants", () => {
-  it("grants exactly the command", () => {
-    expect(scriptGrantFor(" df -h ")).toBe("Bash(df -h)");
-  });
-
   const scriptAgent: AgentView = {
     ...agent,
     mode: "script",

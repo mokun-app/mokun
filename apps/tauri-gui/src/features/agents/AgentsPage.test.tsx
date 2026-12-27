@@ -164,7 +164,12 @@ function commands(overrides: Partial<AgentsCommands> = {}): AgentsCommands {
           ...EMPTY_GRANT_SECTIONS,
           commands: grants
             .filter((rule) => rule.startsWith("Bash("))
-            .map((rule) => ({ command: rule.slice(5, -1), rules: [rule], unused: false })),
+            .map((rule) => ({
+              command: rule.slice(5, -1),
+              pattern: false,
+              rules: [rule],
+              unused: false
+            })),
           other: grants
             .filter((rule) => !rule.startsWith("Bash("))
             .map((rule) => ({ rule, label: rule, rules: [rule], unused: false }))
@@ -175,7 +180,9 @@ function commands(overrides: Partial<AgentsCommands> = {}): AgentsCommands {
           ? grants.filter((rule) => rule !== change.rule)
           : change.kind === "addRules"
             ? [...new Set([...grants, ...change.rules])]
-            : [...grants]
+            : change.kind === "command" && change.add
+              ? [...grants, `Bash(${change.text})`]
+              : [...grants]
       ),
       previewTrigger: vi.fn(previewFor),
       draftFromText: vi.fn().mockResolvedValue(null),
@@ -1046,6 +1053,23 @@ describe("script runs", () => {
       script: "df -h",
       grants: ["mcp__linear__list_issues", "Bash(df -h)"]
     });
+  });
+
+  it("shows the runtime's reason when the command cannot be allowed, until it is edited", async () => {
+    const { c } = renderPage();
+    vi.mocked(c.editor.editGrants).mockResolvedValueOnce({ error: "Not one plain command." });
+    fireEvent.click(screen.getByText("Morning overview"));
+    fireEvent.click(screen.getByRole("radio", { name: "Script (no AI)" }));
+    fireEvent.change(screen.getByLabelText("Command"), { target: { value: "ls && df" } });
+    fireEvent.click(screen.getByRole("button", { name: "Allow this command when unattended" }));
+    expect(await screen.findByText("Not one plain command.")).toBeDefined();
+    expect(c.editor.editGrants).toHaveBeenCalledWith(morning.grants, {
+      kind: "command",
+      text: "ls && df",
+      add: true
+    });
+    fireEvent.change(screen.getByLabelText("Command"), { target: { value: "ls" } });
+    expect(screen.queryByText("Not one plain command.")).toBeNull();
   });
 
   it("cannot save a script agent without a command", () => {

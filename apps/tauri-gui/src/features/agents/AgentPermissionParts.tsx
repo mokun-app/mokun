@@ -20,6 +20,7 @@ import {
   sizeStyle,
   weights
 } from "../../ui/theme/tokens.js";
+import { Switch } from "../../ui/primitives/Switch.js";
 import { TextField } from "../../ui/primitives/TextField.js";
 import { AddChip } from "./AgentChips.js";
 
@@ -134,6 +135,118 @@ function InlineChoices({
   );
 }
 
+/** An off-by-default switch beside the field; its help shows while it is on. */
+export interface InlineToggle {
+  label: string;
+  help: string;
+}
+
+function InlineSwitch({
+  mode,
+  toggle,
+  checked,
+  disabled,
+  onToggle
+}: {
+  mode: ThemeMode;
+  toggle: InlineToggle;
+  checked: boolean;
+  disabled: boolean;
+  onToggle: () => void;
+}): JSX.Element {
+  return (
+    // A press must not take the focus off the field: an empty field closes on blur.
+    <span
+      onMouseDown={(event) => event.preventDefault()}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: 6,
+        ...sizeStyle("caption")
+      }}
+    >
+      <Switch
+        mode={mode}
+        size="small"
+        label={toggle.label}
+        checked={checked}
+        disabled={disabled}
+        onToggle={onToggle}
+      />
+      <span>{toggle.label}</span>
+      {checked ? (
+        <span role="status" style={{ flexBasis: "100%", color: paletteFor(mode).inkMuted }}>
+          {toggle.help}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** Focus returns to the chip only when the keyboard closed the field, not when a click moved on. */
+function useOpenerFocus(open: boolean) {
+  const opener = useRef<HTMLButtonElement>(null);
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (!open && refocus.current) opener.current?.focus();
+    refocus.current = false;
+  }, [open]);
+  return { opener, refocus };
+}
+
+/** The chip's text field: Enter submits, Escape cancels. */
+function InlineAddField({
+  mode,
+  monospace,
+  label,
+  hint,
+  value,
+  disabled,
+  placeholder,
+  onChange,
+  onCancel,
+  onSubmit
+}: {
+  mode: ThemeMode;
+  monospace: boolean | undefined;
+  label: string;
+  hint: string | undefined;
+  value: string;
+  disabled: boolean;
+  placeholder: string;
+  onChange: (value: string) => void;
+  onCancel: () => void;
+  onSubmit: () => void;
+}): JSX.Element {
+  return (
+    <TextField
+      mode={mode}
+      size="compact"
+      mono={monospace}
+      autoFocus
+      aria-label={label}
+      title={hint}
+      value={value}
+      disabled={disabled}
+      placeholder={placeholder}
+      spellCheck={false}
+      style={{ width: monospace ? 200 : 170 }}
+      onChange={(event) => onChange(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          onCancel();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          onSubmit();
+        }
+      }}
+    />
+  );
+}
+
 /**
  * A dashed "+ Thing" chip that turns into a text field inside the chip flow:
  * Enter adds (with the picked choice, the first by default), Escape cancels,
@@ -150,6 +263,7 @@ export function InlineAddChip({
   monospace,
   choices,
   choiceLabel,
+  toggle,
   onAdd
 }: {
   mode: ThemeMode;
@@ -163,22 +277,19 @@ export function InlineAddChip({
   monospace?: boolean;
   choices?: readonly InlineChoice[];
   choiceLabel?: string;
-  onAdd: (value: string, choice: string | undefined) => boolean;
+  toggle?: InlineToggle;
+  onAdd: (value: string, choice: string | undefined, toggled: boolean) => boolean;
 }): JSX.Element {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
   const [choice, setChoice] = useState(choices?.[0]?.value);
-  const opener = useRef<HTMLButtonElement>(null);
-  // Focus returns to the chip only when the keyboard closed the field, not when a click moved on.
-  const refocus = useRef(false);
-  useEffect(() => {
-    if (!open && refocus.current) opener.current?.focus();
-    refocus.current = false;
-  }, [open]);
+  const [toggled, setToggled] = useState(false);
+  const { opener, refocus } = useOpenerFocus(open);
   const close = (): void => {
     setOpen(false);
     setValue("");
     setChoice(choices?.[0]?.value);
+    setToggled(false);
   };
   if (!open) {
     return (
@@ -200,31 +311,23 @@ export function InlineAddChip({
         if (value.trim() === "" && !event.currentTarget.contains(event.relatedTarget)) close();
       }}
     >
-      <TextField
+      <InlineAddField
         mode={mode}
-        size="compact"
-        mono={monospace}
-        autoFocus
-        aria-label={fieldLabel}
-        title={hint}
+        monospace={monospace}
+        label={fieldLabel}
+        hint={toggled ? undefined : hint}
         value={value}
         disabled={disabled}
         placeholder={placeholder}
-        spellCheck={false}
-        style={{ width: monospace ? 200 : 170 }}
-        onChange={(event) => setValue(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            event.stopPropagation();
-            refocus.current = true;
-            close();
-          } else if (event.key === "Enter") {
-            event.preventDefault();
-            if (!onAdd(value, choice)) return;
-            refocus.current = true;
-            close();
-          }
+        onChange={setValue}
+        onCancel={() => {
+          refocus.current = true;
+          close();
+        }}
+        onSubmit={() => {
+          if (!onAdd(value, choice, toggled)) return;
+          refocus.current = true;
+          close();
         }}
       />
       {choices && choice !== undefined ? (
@@ -234,6 +337,15 @@ export function InlineAddChip({
           choices={choices}
           value={choice}
           onChange={setChoice}
+        />
+      ) : null}
+      {toggle ? (
+        <InlineSwitch
+          mode={mode}
+          toggle={toggle}
+          checked={toggled}
+          disabled={disabled}
+          onToggle={() => setToggled((on) => !on)}
         />
       ) : null}
     </span>

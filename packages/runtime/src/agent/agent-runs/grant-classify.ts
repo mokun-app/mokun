@@ -17,7 +17,8 @@ export type ClassifiedGrant =
   | { kind: "search" }
   /** `host` is {@link ANY_WEBSITE} for the bare rule that allows every website. */
   | { kind: "domain"; mode: "fetch" | "browser"; host: string }
-  | { kind: "command"; text: string }
+  /** `pattern`: the rule covers more than the one command `text` spells. */
+  | { kind: "command"; text: string; pattern?: true }
   | { kind: "other" };
 
 export const ANY_WEBSITE = "*";
@@ -81,7 +82,11 @@ export function classifyGrant(raw: string): ClassifiedGrant {
     return { kind: "domain", mode: family === "web_fetch" ? "fetch" : "browser", host };
   }
   if (family === "shell" && pattern?.kind === "command") {
-    return { kind: "command", text: pattern.prefix ? `${pattern.value}:*` : pattern.value };
+    return {
+      kind: "command",
+      text: pattern.prefix ? `${pattern.value}:*` : pattern.value,
+      ...(pattern.prefix || pattern.wildcard ? { pattern: true as const } : {})
+    };
   }
   return { kind: "other" };
 }

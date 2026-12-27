@@ -45,6 +45,7 @@ describe("exactShellRule", () => {
   it("names no rule for a command no single rule can grant", () => {
     expect(exactShellRule("   ")).toBeUndefined();
     expect(exactShellRule("make build && make test")).toBeUndefined();
+    expect(exactShellRule("make build\nmake test")).toBeUndefined();
     expect(exactShellRule("echo hi > out.txt")).toBeUndefined();
     expect(exactShellRule("echo $(whoami)")).toBeUndefined();
   });

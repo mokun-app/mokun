@@ -41,7 +41,11 @@ describe("readGrantsDescription", () => {
           { path: "/x", level: "sideways" }
         ],
         web: { search: true, fetchDomains: ["a.org", 3], browserDomains: ["b.org"] },
-        commands: ["git status", { command: "ls", rules: ["Bash(ls)"] }, 7],
+        commands: [
+          { command: "git status", pattern: true, rules: ["Bash(git status:*)"] },
+          { command: "ls", rules: ["Bash(ls)"], unused: true },
+          7
+        ],
         other: ["Mystery(1)", { rule: "Odd(2)", label: "Odd", unused: true }]
       }
     });
@@ -67,7 +71,10 @@ describe("readGrantsDescription", () => {
       fetchDomains: ["a.org"],
       browserDomains: ["b.org"]
     });
-    expect(sections?.commands.map((c) => c.command)).toEqual(["git status", "ls"]);
+    expect(sections?.commands).toEqual([
+      { command: "git status", pattern: true, rules: ["Bash(git status:*)"], unused: false },
+      { command: "ls", pattern: false, rules: ["Bash(ls)"], unused: true }
+    ]);
     expect(sections?.other.map((o) => [o.rule, o.unused])).toEqual([
       ["Mystery(1)", false],
       ["Odd(2)", true]

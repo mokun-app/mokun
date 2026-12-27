@@ -329,12 +329,7 @@ export function shownNotifyMode(
   return draft.notifyMode ?? saved ?? "default";
 }
 
-/** The grant that lets an unattended script run `command`: exactly that command. */
-export function scriptGrantFor(command: string): string {
-  return `Bash(${command.trim()})`;
-}
-
-/** What the script control says about `Bash(<command>)`: the runtime's verdict is about the saved agent only. */
+/** What the script control says about the command's grant: the runtime's verdict is about the saved agent only. */
 export type ScriptGrantState = "allowed" | "notAllowed" | "checkedOnSave";
 
 const sameList = (a: readonly string[], b: readonly string[]): boolean =>
