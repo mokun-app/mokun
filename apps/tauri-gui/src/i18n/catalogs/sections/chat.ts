@@ -331,7 +331,7 @@ const en = {
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
     fit: "Fit",
-    actualSize: "100 %"
+    actualSize: "100%"
   },
   mcpApp: {
     stageFailed: "The view could not be staged.",
@@ -1815,7 +1815,7 @@ export const chat: SectionCatalogs<typeof en> = {
       saved: "Guardado en Mokun",
       saveFailed: "Error al guardar",
       exportFailed: "Error al exportar",
-      exported: "{{name}} guardado junto a la pizarra"
+      exported: "Se guardó {{name}} junto a la pizarra"
     },
     collapse: {
       thinkingSeconds: "Pensando durante {{seconds}} s",
@@ -1859,7 +1859,7 @@ export const chat: SectionCatalogs<typeof en> = {
       retryNamed: "Réessayer {{name}}",
       removeNamed: "Retirer {{name}}",
       folderRejected:
-        "Impossible de joindre des dossiers — utilisez le bouton du dossier de travail pour que Mokun puisse lire « {{name}} ».",
+        "Impossible de joindre des dossiers — utilisez le bouton du dossier de travail pour que Mokun puisse lire « {{name}} ».",
       tooMany: "Trop de fichiers en une fois",
       unavailable: "Fichier indisponible"
     },
@@ -1953,7 +1953,7 @@ export const chat: SectionCatalogs<typeof en> = {
       busy: "Configuration…",
       cancelled:
         "La configuration a été annulée à la demande d’administrateur. Les commandes restent bloquées tant qu’elle n’a pas eu lieu.",
-      failed: "Échec de la configuration : {{error}}"
+      failed: "Échec de la configuration : {{error}}"
     },
     view: {
       chat: "Chat",
@@ -2024,9 +2024,9 @@ export const chat: SectionCatalogs<typeof en> = {
     pickers: {
       skills: "Skills",
       skillsActiveHelp:
-        "Actifs pendant ce tour : {{names}}. Les instructions des skills figurent dans le contexte du modèle ; les outils de fichiers et de shell sont activés si nécessaire.",
+        "Actifs pendant ce tour : {{names}}. Les instructions des skills figurent dans le contexte du modèle ; les outils de fichiers et de shell sont activés si nécessaire.",
       mcp: "Connecteurs",
-      mcpHelp: "Connecteurs : {{summary}}",
+      mcpHelp: "Connecteurs : {{summary}}",
       mcpServers: "Connecteurs",
       manageSkills: "Gérer les skills…",
       manageMcp: "Gérer les connecteurs…",
@@ -2359,7 +2359,7 @@ export const chat: SectionCatalogs<typeof en> = {
       you: "Vous",
       showLess: "Afficher moins ↑",
       showMore: "Afficher plus →",
-      fromChat: "Message du chat « {{title}} »",
+      fromChat: "Message du chat « {{title}} »",
       fromOtherChat: "Message d’un autre chat"
     },
     actions: {
@@ -2370,8 +2370,7 @@ export const chat: SectionCatalogs<typeof en> = {
         "Les fichiers du projet reviennent à leur état d’avant ce message, et la conversation revient à ce point. Les points de contrôle ultérieurs sont aussi annulés.",
       rewindConfirmButton: "Restaurer les fichiers et la conversation",
       changedFilesTitle: "Écraser les modifications plus récentes ?",
-      changedFilesMessage:
-        "Modifié en dehors de cette conversation depuis sa dernière modification :",
+      changedFilesMessage: "Modifié en dehors de ce chat depuis sa dernière modification :",
       changedFilesMore: "et {{count}} autres",
       changedFilesOverwrite: "Écraser",
       changedFilesKeep: "Garder les modifications",

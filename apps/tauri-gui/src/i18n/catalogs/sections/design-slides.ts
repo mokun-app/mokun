@@ -27,7 +27,7 @@ export const designSlides: SectionCatalogs<typeof en> = {
   },
   fr: {
     label: "Diapositives",
-    slide: "Diapositive {{number}} : {{title}}",
+    slide: "Diapositive {{number}}\u00a0: {{title}}",
     untitled: "Diapositive sans titre",
     reorderHint:
       "Faites glisser une diapositive pour la réorganiser, ou appuyez sur Alt+↑ / Alt+↓.",

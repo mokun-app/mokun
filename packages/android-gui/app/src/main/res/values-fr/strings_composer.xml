@@ -63,7 +63,7 @@
     <string name="composer_enabled">Activés</string>
     <string name="composer_no_connectors">Aucun connecteur. Ajoutez-en dans l’app Mokun sur votre %1$s.</string>
     <string name="composer_connectors_note">Ces connecteurs s’exécutent sur votre %1$s. Seuls les connecteurs activés dans les paramètres du %2$s apparaissent ici, et seuls ceux que vous activez peuvent être appelés depuis les chats de ce projet.</string>
-    <string name="composer_bundled">intégré</string>
+    <string name="composer_bundled">fourni</string>
     <string name="composer_loading">Chargement…</string>
     <string name="composer_tools_on">%1$d actifs</string>
     <string name="composer_full_auto_title">Activer le mode automatique complet ?</string>
@@ -82,7 +82,7 @@
     <string name="composer_file_unreadable">Impossible de lire %1$s.</string>
     <string name="composer_file_too_large">Ce fichier est trop volumineux pour être envoyé depuis le téléphone.</string>
     <string name="composer_upload_no_answer">Impossible de joindre le %1$s pour envoyer la pièce jointe.</string>
-    <string name="composer_upload_unreadable">Le %1$s a renvoyé une réponse illisible à l’envoi.</string>
+    <string name="composer_upload_unreadable">Le %1$s a renvoyé une réponse illisible lors de l’envoi.</string>
     <string name="composer_upload_rejected">Le %1$s a refusé la pièce jointe.</string>
     <string name="composer_mode_no_answer">Le %1$s n’a pas répondu — le mode d’approbation est inchangé.</string>
     <string name="composer_mode_refused">Impossible de changer le mode d’approbation (%1$s).</string>

@@ -112,12 +112,12 @@ export const canvasCompare: SectionCatalogs<typeof en> = {
     mockup: "Maqueta",
     app: "App en ejecución",
     differences: "Diferencias",
-    none: "No se han encontrado diferencias.",
+    none: "No se encontraron diferencias.",
     more: "Más diferencias sin mostrar: {{count}}",
     line: "{{subject}}: {{property}} difiere (maqueta {{mockup}} · app {{app}})",
     before: "Antes",
     now: "Ahora",
-    lineBefore: "{{subject}}: {{property}} ha cambiado (antes {{mockup}} · ahora {{app}})",
+    lineBefore: "{{subject}}: {{property}} cambió (antes {{mockup}} · ahora {{app}})",
     subject: {
       heading: "Título",
       button: "Botón",
@@ -152,7 +152,7 @@ export const canvasCompare: SectionCatalogs<typeof en> = {
     compare: "Comparer",
     comparing: "Comparaison…",
     back: "Retour à la page",
-    confirmTitle: "Ouvrir {{host}} ?",
+    confirmTitle: "Ouvrir {{host}} ?",
     confirmBody:
       "{{host}} ne se trouve pas sur {{device}}. Mokun l’ouvre dans un navigateur masqué pour en faire une capture et mesurer ses styles.",
     confirm: "Ouvrir et comparer",
@@ -164,7 +164,7 @@ export const canvasCompare: SectionCatalogs<typeof en> = {
     line: "{{subject}} : {{property}} diffère (maquette {{mockup}} · application {{app}})",
     before: "Avant",
     now: "Maintenant",
-    lineBefore: "{{subject}} : {{property}} a changé (avant {{mockup}} · maintenant {{app}})",
+    lineBefore: "{{subject}}\u00a0: {{property}} a changé (avant {{mockup}} · maintenant {{app}})",
     subject: {
       heading: "Titre",
       button: "Bouton",

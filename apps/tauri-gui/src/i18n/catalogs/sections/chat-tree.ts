@@ -98,12 +98,12 @@ export const chatTree: SectionCatalogs<typeof en> = {
     code: {
       asleep: "Schläft",
       sleep: "Schlafen legen",
-      working: "Arbeite",
+      working: "Arbeitet",
       alreadyAsleep: "Schläft bereits",
       terminalRunning:
         "Hier läuft noch ein Terminal. Schließe seinen Tab, um das Projekt schlafen zu legen.",
       remove: "Aus der Liste entfernen",
-      sleepFailed: "Hier läuft noch Arbeit. Leg das Projekt schlafen, wenn sie fertig ist."
+      sleepFailed: "Hier läuft noch eine Aufgabe. Lege das Projekt schlafen, sobald sie fertig ist."
     },
     move: {
       menu: "In Projekt verschieben…",
@@ -177,7 +177,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
       working: "Trabajando",
       alreadyAsleep: "Ya está en reposo",
       terminalRunning:
-        "Aquí sigue funcionando un terminal. Cierra su pestaña para poner el proyecto en reposo.",
+        "Todavía hay un terminal en ejecución aquí. Cierra su pestaña para poner el proyecto en reposo.",
       remove: "Quitar de la lista",
       sleepFailed: "Aquí aún hay trabajo en curso. Ponlo en reposo cuando termine."
     },
@@ -204,7 +204,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
       notAChat: "Solo se pueden mover chats a un proyecto.",
       projectNotFound: "Ese proyecto ya no existe.",
       sessionRunning:
-        "Este chat sigue en ejecución. Deténlo o espera a que termine y luego muévelo.",
+        "Este chat sigue en ejecución. Detenlo o espera a que termine y luego muévelo.",
       sessionWaiting:
         "Este chat espera tu respuesta o aprobación. Respóndelo primero y luego muévelo.",
       sessionIncognito: "Los chats de incógnito nunca se guardan, así que no se pueden mover.",
@@ -399,7 +399,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
     newAutomationIn: "在 {{name}} 中新建自动化",
     code: {
       asleep: "休眠中",
-      sleep: "使其休眠",
+      sleep: "让项目休眠",
       working: "工作中",
       alreadyAsleep: "已处于休眠状态",
       terminalRunning: "此处仍有终端在运行。关闭它的标签页后才能让项目休眠。",

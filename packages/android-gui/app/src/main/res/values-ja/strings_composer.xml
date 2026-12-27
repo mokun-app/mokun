@@ -28,8 +28,8 @@
     <string name="composer_copy">コピー</string>
     <string name="composer_queue_attachments_after">添付ファイル付きのメッセージは、このターンの終了後に送信されます。</string>
     <string name="composer_queue_command_after">コマンドは現在のタスクの後に実行されます。</string>
-    <string name="composer_queue_goal_after">/goal のフォローアップは現在のタスクの後に実行されます。</string>
-    <string name="composer_queue_mcp_after">コネクタを追加するフォローアップは現在のタスクの後に実行されます。</string>
+    <string name="composer_queue_goal_after">/goal のメッセージは現在のタスクの後に実行されます。</string>
+    <string name="composer_queue_mcp_after">コネクタを追加するメッセージは現在のタスクの後に実行されます。</string>
     <string name="composer_queue_gone">このメッセージはすでに送信待ちから外れています。</string>
     <string name="composer_queue_no_answer">%1$s から応答がありません。メッセージは送信待ちのままです。</string>
     <string name="composer_queue_refused">このメッセージを今すぐ送信できませんでした（%1$s）。送信待ちのままです。</string>
@@ -57,7 +57,7 @@
     <string name="composer_model_needs_key">%1$s でキーが必要</string>
     <string name="composer_model_sign_in">%1$s で再度サインイン</string>
     <string name="composer_model_footer">プロバイダとキーは %1$s の Mokun で管理します。</string>
-    <string name="composer_built_in">内蔵</string>
+    <string name="composer_built_in">組み込み</string>
     <string name="composer_built_in_note">このチャットでは常に利用できます。有効化は不要です。</string>
     <string name="composer_enabled_for">%1$s で有効</string>
     <string name="composer_enabled">有効</string>
@@ -81,8 +81,8 @@
     <string name="composer_photo_not_encoded">写真をエンコードできませんでした。</string>
     <string name="composer_file_unreadable">%1$s を読み取れませんでした。</string>
     <string name="composer_file_too_large">このファイルは大きすぎてスマートフォンから送信できません。</string>
-    <string name="composer_upload_no_answer">添付ファイルをアップロードするために %1$s に接続できませんでした。</string>
-    <string name="composer_upload_unreadable">%1$s からのアップロードへの応答を読み取れませんでした。</string>
+    <string name="composer_upload_no_answer">%1$s に接続できず、添付ファイルをアップロードできませんでした。</string>
+    <string name="composer_upload_unreadable">アップロードに対する %1$s からの応答を読み取れませんでした。</string>
     <string name="composer_upload_rejected">%1$s が添付ファイルを拒否しました。</string>
     <string name="composer_mode_no_answer">%1$s から応答がありません。承認モードは変更されていません。</string>
     <string name="composer_mode_refused">承認モードを変更できませんでした（%1$s）。</string>

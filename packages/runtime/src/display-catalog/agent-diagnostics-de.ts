@@ -21,7 +21,7 @@ export const AGENT_DIAGNOSTIC_TEXT_DE: AgentDiagnosticWords = {
     },
     script_not_granted: {
       text: "Der Befehl {subject} ist ohne dich nicht erlaubt.",
-      short: "Sein Befehl ist ohne dich nicht erlaubt. Erlaube ihn auf deinem {host}."
+      short: "Der Befehl ist ohne dich nicht erlaubt. Erlaube ihn auf deinem {host}."
     },
     folder_missing: {
       text: "Den Ordner {subject} gibt es nicht.",
@@ -31,15 +31,15 @@ export const AGENT_DIAGNOSTIC_TEXT_DE: AgentDiagnosticWords = {
       text: "Mokun kann den Ordner {subject} nicht lesen.",
       short: "Ein Ordner, den die Automation beobachtet, fehlt oder lässt sich nicht lesen."
     },
-    agent_busy: { text: "Der vorherige Lauf läuft noch." },
+    agent_busy: { text: "Der vorherige Lauf ist noch aktiv." },
     lane_busy: { text: "Ein anderer Lauf nutzt dasselbe Modell." },
     queue_removed: { text: "Dieser eingereihte Lauf wurde entfernt, bevor er startete." },
-    missed: { text: "Mokun lief nicht, als der Lauf fällig war." },
+    missed: { text: "Mokun lief zum geplanten Zeitpunkt nicht." },
     start_failed: { text: "Der Lauf konnte nicht gestartet werden." }
   },
   unknown: "Mokun kann diese Automation gerade nicht starten.",
-  skippedMissed: "Übersprungen: Mokun lief nicht, als der Lauf fällig war.",
-  skippedBusy: "Übersprungen: Der vorherige Lauf lief noch.",
+  skippedMissed: "Übersprungen: Mokun lief zum geplanten Zeitpunkt nicht.",
+  skippedBusy: "Übersprungen: Der vorherige Lauf war noch aktiv.",
   missedBecause: "Verpasst: {cause}",
   deliveryFailed: "Die Antwort konnte nicht als Datei gespeichert werden: {detail}",
   deliveryFailedShort: "Die Antwort konnte nicht als Datei gespeichert werden.",

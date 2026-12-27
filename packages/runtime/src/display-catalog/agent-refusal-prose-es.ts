@@ -25,8 +25,7 @@ export const AGENT_REFUSAL_PROSE_ES: Readonly<Record<AgentRefusalProseKey, Phras
     "Las carpetas que empiezan por un punto directamente dentro de la carpeta personal (~/.config) están prohibidas.",
   "grant.error.not_a_website": "«{host}» no es una dirección web",
   "grant.error.local_needs_port": "«{host}» es este equipo: indica el puerto, como {host}:5173",
-  "grant.error.shared_suffix":
-    "«{host}» incluye todos los sitios que cuelgan de él: indica un solo sitio",
+  "grant.error.shared_suffix": "«{host}» abarca todos los sitios debajo: indica un solo sitio",
   "grant.error.not_public_site": "«{host}» no es un sitio web público",
   "grant.error.command_empty": "Una regla de comando necesita un comando",
   "grant.error.command_not_plain":
@@ -42,5 +41,5 @@ export const AGENT_REFUSAL_PROSE_ES: Readonly<Record<AgentRefusalProseKey, Phras
     "Las automatizaciones se ejecutan en el chat de Mokun, no en un proyecto de código.",
   "trigger.error.folder_refused": "No se puede vigilar la carpeta {folder}. {reason}",
   "trigger.error.folder_unwatchable": "Mokun no puede vigilar la carpeta {folder}: {detail}",
-  "trigger.error.watch_stopped": "Mokun ha dejado de vigilar la carpeta {folder}."
+  "trigger.error.watch_stopped": "Mokun dejó de vigilar la carpeta {folder}."
 };

@@ -5,10 +5,10 @@
     <string name="speech_mic_reason_title">Autoriser le micro ?</string>
     <string name="speech_mic_reason_body">Mokun n’écoute que pendant que vous dictez ou parlez. La voix est reconnue sur ce téléphone et le son n’est envoyé nulle part.</string>
     <string name="speech_continue">Continuer</string>
-    <string name="speech_mic_denied">Accès au micro refusé — autorisez-le dans les paramètres.</string>
+    <string name="speech_mic_denied">Accès au micro refusé : autorisez-le dans les paramètres.</string>
     <string name="speech_no_microphone">Aucun micro disponible.</string>
     <string name="speech_dictation_stopped">Dictée arrêtée.</string>
-    <string name="speech_no_recognizer">La dictée exige un moteur de reconnaissance vocale qui fonctionne sur ce téléphone, et aucun n’est installé. Mokun n’envoie pas votre voix à un serveur à la place.</string>
+    <string name="speech_no_recognizer">La dictée exige un moteur de reconnaissance vocale fonctionnant sur ce téléphone, mais aucun n’est installé. Mokun n’envoie pas pour autant votre voix à un serveur.</string>
     <string name="speech_language_missing">Aucun modèle de reconnaissance vocale pour %1$s.</string>
     <string name="speech_download">Télécharger</string>
     <string name="speech_stop_reading">Arrêter la lecture</string>
@@ -26,7 +26,7 @@
     <string name="talk_you_said">Vous avez dit : %1$s</string>
     <string name="talk_mute">Couper le micro</string>
     <string name="talk_unmute">Réactiver le micro</string>
-    <string name="talk_type_instead">Saisir à la place</string>
+    <string name="talk_type_instead">Écrire à la place</string>
     <string name="talk_end">Terminer</string>
     <string name="talk_synthetic">Voix synthétique</string>
     <string name="talk_close">Fermer</string>

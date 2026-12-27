@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="automations_paused_title">Todas las automatizaciones están en pausa</string>
-    <string name="automations_paused_body">Ningún horario ni carpeta inicia una automatización. @ y Ejecutar ahora siguen funcionando.</string>
+    <string name="automations_paused_body">Ningún horario ni carpeta inicia una automatización. @ y «Ejecutar ahora» siguen funcionando.</string>
     <string name="automations_resume_all">Reanudar todas las automatizaciones</string>
     <string name="automations_pause_all">Pausar todas las automatizaciones</string>
     <string name="automations_more_all">Más acciones para todas las automatizaciones</string>

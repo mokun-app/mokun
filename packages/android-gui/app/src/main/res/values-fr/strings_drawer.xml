@@ -30,7 +30,7 @@
     <string name="archive_empty">Aucun chat archivé</string>
     <string name="search_no_results">Aucun résultat</string>
     <string name="search_unavailable">La recherche a besoin de votre ordinateur, qui est injoignable pour le moment.</string>
-    <string name="search_from_copy">Résultats issus de la copie de ce téléphone ; votre ordinateur est injoignable.</string>
+    <string name="search_from_copy">Résultats issus de la copie sur ce téléphone ; votre ordinateur est injoignable.</string>
     <string name="search_files">Fichiers</string>
     <string name="search_scope_all">Tous les chats</string>
     <string name="search_scope_archived">Archivés</string>

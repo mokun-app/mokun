@@ -3,7 +3,7 @@
     <string name="notify_brand">Mokun</string>
     <string name="notify_needs_you">Mokun a besoin de vous</string>
     <string name="notify_done">Réponse prête.</string>
-    <string name="notify_blocked">Arrêté avant la fin — ouvrez le chat pour continuer.</string>
+    <string name="notify_blocked">Arrêté avant la fin. Ouvrez le chat pour continuer.</string>
     <string name="notify_failed">L’exécution a échoué.</string>
     <string name="notify_permission">Autorisation</string>
     <string name="notify_approval_named">%1$s a besoin d’une approbation</string>
@@ -15,7 +15,7 @@
     <string name="notify_channel_results">Réponses terminées</string>
     <string name="notify_channel_automations">Automatisations</string>
     <string name="notify_channel_run">En cours</string>
-    <string name="notify_run_working">Travaille</string>
+    <string name="notify_run_working">En cours</string>
     <plurals name="notify_run_many">
         <item quantity="one">%d chat travaille</item>
         <item quantity="many">%d de chats travaillent</item>

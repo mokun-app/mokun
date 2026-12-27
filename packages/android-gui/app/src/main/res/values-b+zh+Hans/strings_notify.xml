@@ -3,7 +3,7 @@
     <string name="notify_brand">Mokun</string>
     <string name="notify_needs_you">Mokun 需要你</string>
     <string name="notify_done">回复已就绪。</string>
-    <string name="notify_blocked">在完成前已停止——打开聊天以继续。</string>
+    <string name="notify_blocked">未完成即已停止，打开聊天以继续。</string>
     <string name="notify_failed">运行失败。</string>
     <string name="notify_permission">权限</string>
     <string name="notify_approval_named">%1$s 需要批准</string>

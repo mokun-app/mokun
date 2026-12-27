@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="automations_paused_title">Toutes les automatisations sont en pause</string>
-    <string name="automations_paused_body">Aucun horaire ni dossier ne lance d’automatisation. @ et Exécuter maintenant fonctionnent toujours.</string>
+    <string name="automations_paused_body">Aucune planification ni aucun dossier ne déclenche d’automatisation. @ et « Exécuter maintenant » fonctionnent toujours.</string>
     <string name="automations_resume_all">Reprendre toutes les automatisations</string>
     <string name="automations_pause_all">Mettre toutes les automatisations en pause</string>
     <string name="automations_more_all">Autres actions pour toutes les automatisations</string>
@@ -13,12 +13,12 @@
     <string name="automations_end_run_for">Terminer l’exécution de %1$s</string>
     <string name="automations_allow_note">Autorisez une fois ici, ou toujours sur votre %1$s.</string>
     <string name="automations_waiting_header">En attente de votre réponse</string>
-    <string name="automations_waiting_footer">Une exécution en attente est en pause, pas annulée. Elle a demandé quelque chose que ses permissions ne couvrent pas et reprend dès que vous répondez.</string>
+    <string name="automations_waiting_footer">Une exécution en attente est en pause, pas annulée. Elle a demandé quelque chose que ses autorisations ne couvrent pas et reprend dès que vous répondez.</string>
     <string name="automations_dry_reads">Le serveur indique qu’il lit seulement.</string>
     <string name="automations_dry_destructive">Le serveur indique qu’il supprime ou écrase.</string>
-    <string name="automations_dry_run">Exécuter pour de bon</string>
+    <string name="automations_dry_run">Exécuter réellement</string>
     <string name="automations_dry_skip">Ignorer</string>
-    <string name="automations_dry_run_for">Exécuter pour de bon pour %1$s</string>
+    <string name="automations_dry_run_for">Exécuter réellement pour %1$s</string>
     <string name="automations_dry_skip_for">Ignorer pour %1$s</string>
     <string name="automations_dry_note">C’est un outil d’une app connectée ; Mokun ne peut pas savoir ce qu’il modifie.</string>
     <string name="automations_results">Résultats</string>

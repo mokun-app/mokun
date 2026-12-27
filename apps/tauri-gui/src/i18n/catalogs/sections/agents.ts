@@ -1128,7 +1128,7 @@ export const agents: SectionCatalogs<typeof en> = {
     deepLink: {
       title: "„{{agent}}“ starten?",
       message:
-        "Eine andere App oder eine Webseite hat Mokun gebeten, diese Automation auszuführen. Sie läuft mit ihren eigenen Erlaubnissen. Ein Link mit Text fragt immer nach; sonst wirst du einmal pro Automation gefragt.",
+        "Eine andere App oder eine Webseite hat Mokun gebeten, diese Automation auszuführen. Sie läuft mit ihren eigenen Berechtigungen. Ein Link mit Text fragt immer nach; sonst wirst du einmal pro Automation gefragt.",
       withText: "Text, den sie mitschickt: {{text}}",
       start: "Automation starten",
       notFound: "Eine Automation namens „{{name}}“ gibt es nicht.",
@@ -1157,8 +1157,9 @@ export const agents: SectionCatalogs<typeof en> = {
     page: {
       title: "Automatizaciones",
       subtitle:
-        "Una automatización hace una tarea por ti: cuando la llamas, según un horario o cuando ocurre algo.",
-      subtitleCode: "Una automatización hace una tarea por ti, iniciada por ti o con @ en un chat.",
+        "Una automatización la inicias tú, un horario o una carpeta. Cada ejecución tiene su propio chat.",
+      subtitleCode:
+        "Una automatización la inicias tú o con @ en un chat. Cada ejecución tiene su propio chat.",
       new: "Nueva automatización"
     },
     describe: {
@@ -1711,7 +1712,7 @@ export const agents: SectionCatalogs<typeof en> = {
     deepLink: {
       title: "¿Iniciar «{{agent}}»?",
       message:
-        "Otra app o una página web ha pedido a Mokun que ejecute esta automatización. Se ejecuta con sus propios permisos. Un enlace con texto siempre pregunta; si no, se te pregunta una vez por automatización.",
+        "Otra app o una página web le pidió a Mokun que ejecute esta automatización. Se ejecuta con sus propios permisos. Un enlace con texto siempre pregunta; si no, se te pregunta una vez por automatización.",
       withText: "Texto que envía: {{text}}",
       start: "Iniciar automatización",
       notFound: "No se encontró ninguna automatización llamada «{{name}}».",
@@ -1740,9 +1741,9 @@ export const agents: SectionCatalogs<typeof en> = {
     page: {
       title: "Automatisations",
       subtitle:
-        "Une automatisation accomplit une tâche pour vous\u00a0: quand vous l’appelez, selon un horaire ou quand quelque chose se produit.",
+        "Une automatisation est lancée par vous, par un horaire ou par un dossier. Chaque exécution a son propre chat.",
       subtitleCode:
-        "Une automatisation accomplit une tâche pour vous, lancée par vous ou avec @ dans un chat.",
+        "Une automatisation est lancée par vous ou avec @ dans un chat. Chaque exécution a son propre chat.",
       new: "Nouvelle automatisation"
     },
     describe: {
@@ -1966,7 +1967,7 @@ export const agents: SectionCatalogs<typeof en> = {
       testNote:
         "Une exécution de test utilise vos autorisations habituelles, ne crée aucune notification et ne compte pas comme dernière exécution. Ses effets ont vraiment lieu.",
       testStart: "Lancer l’exécution de test",
-      discardTitle: "Abandonner les modifications ?",
+      discardTitle: "Abandonner les modifications ?",
       discardMessage: "Cette automatisation a des modifications que vous n’avez pas enregistrées.",
       keepEditing: "Continuer à modifier",
       discard: "Abandonner les modifications",
@@ -2090,7 +2091,7 @@ export const agents: SectionCatalogs<typeof en> = {
         added: "{{count}} ajouté(s)",
         removed: "{{count}} retiré(s)",
         changed: "{{count}} modifié(s)",
-        line: "{{parts}} : pas encore enregistré"
+        line: "{{parts}}\u00a0: pas encore enregistré"
       },
       revert: "Rétablir"
     },
@@ -2302,7 +2303,7 @@ export const agents: SectionCatalogs<typeof en> = {
     deepLink: {
       title: "Démarrer «\u202f{{agent}}\u202f»\u202f?",
       message:
-        "Une autre app ou une page web a demandé à Mokun d’exécuter cette automatisation. Elle s’exécute avec ses propres autorisations. Un lien avec texte pose toujours la question ; sinon, elle vous est posée une fois par automatisation.",
+        "Une autre app ou une page web a demandé à Mokun d’exécuter cette automatisation. Elle s’exécute avec ses propres autorisations. Un lien avec texte pose toujours la question ; sinon, elle vous est posée une fois par automatisation.",
       withText: "Texte envoyé\u00a0: {{text}}",
       start: "Démarrer l’automatisation",
       notFound: "Aucune automatisation nommée «\u202f{{name}}\u202f» n’a été trouvé.",
@@ -2310,7 +2311,7 @@ export const agents: SectionCatalogs<typeof en> = {
       revoke: "Révoquer l’autorisation des liens",
       trustTitle: "«\u202f{{agent}}\u202f» demande d’abord votre confiance",
       trustMessage:
-        "Un lien ne peut pas lancer une automatisation dont vous n’avez pas examiné les pouvoirs. Examinez-les, faites confiance à l’automatisation, puis rouvrez le lien.",
+        "Un lien ne peut pas lancer une automatisation dont vous n’avez pas vérifié les autorisations. Vérifiez-les, faites confiance à l’automatisation, puis rouvrez le lien.",
       review: "Examiner et faire confiance"
     },
     trust: {
@@ -2331,7 +2332,7 @@ export const agents: SectionCatalogs<typeof en> = {
     page: {
       title: "オートメーション",
       subtitle:
-        "オートメーションは 1 つの仕事を代わりに行います。呼び出したとき、スケジュール、または何かが起きたときに実行されます。",
+        "オートメーションは手動、スケジュール、またはフォルダから開始されます。実行ごとに専用のチャットが作成されます。",
       subtitleCode:
         "オートメーションは 1 つの仕事を代わりに行います。自分で起動するか、チャットで @ を付けて呼び出します。",
       new: "新規オートメーション"
@@ -2564,7 +2565,8 @@ export const agents: SectionCatalogs<typeof en> = {
       mentionRow: "チャットで",
       alwaysOn: "常にオン",
       editTrigger: "編集",
-      subtitleCode: "オートメーションは、チャットで @ を付けて呼び出すと仕事を代わりに行います。"
+      subtitleCode:
+        "オートメーションは手動、またはチャットで @ を付けて開始します。実行ごとに専用のチャットが作成されます。"
     },
     skills: {
       title: "スキル",
@@ -2904,8 +2906,8 @@ export const agents: SectionCatalogs<typeof en> = {
   "zh-Hans": {
     page: {
       title: "自动化",
-      subtitle: "自动化替你完成一项任务：被你调用时、按计划或有事发生时运行。",
-      subtitleCode: "自动化替你完成一项任务，由你启动或在聊天中用 @ 调用。",
+      subtitle: "自动化可由你手动启动，或按计划、按文件夹触发。每次运行都会有独立的聊天。",
+      subtitleCode: "自动化由你启动，或在聊天中用 @ 调用。每次运行都会有独立的聊天。",
       new: "新建自动化"
     },
     describe: {
@@ -3237,7 +3239,7 @@ export const agents: SectionCatalogs<typeof en> = {
       allowNote: "这只会把规则添加到表单。保存后生效。",
       addedToForm: "已添加到表单。保存后生效。",
       start: "模拟运行",
-      note: "把自动化作为你可以观看的聊天运行一次。内置写入操作只会列出；已连接应用的工具会在运行前询问。",
+      note: "以聊天形式运行一次自动化，方便你查看过程。内置写入操作只会列出；已连接应用的工具会在运行前询问。",
       title: "模拟运行",
       running: "运行中… 如果它询问某个工具，请在此处或它的聊天中回答。",
       wouldDo: "它本来会做：",
@@ -3446,7 +3448,7 @@ export const agents: SectionCatalogs<typeof en> = {
     },
     trust: {
       title: "需要你的信任",
-      note: "此文件请求了它自己的权限。在你信任它之前，其中的内容不会自动启动。",
+      note: "此文件请求了独立权限。在你信任之前，其中的内容不会自动启动。",
       changed: "此文件在你信任之后发生了变化。在你再次信任它之前，其中的内容不会自动启动。",
       pill: "需要你的信任",
       grants: "无人值守时允许：",

@@ -13,7 +13,7 @@ export const AGENT_REFUSAL_PROSE_DE: Readonly<Record<AgentRefusalProseKey, Phras
   "grant.error.tool_not_of": "„{tool}“ ist kein Tool von „{server}“",
   "grant.error.tool_not_listed": "„{tool}“ ist derzeit kein aufgeführtes Tool",
   "grant.error.folder_needs_path": "Ein Ordner braucht einen Pfad",
-  "grant.error.folder_is_home": "Nenne einen Ordner innerhalb deines Benutzerordners",
+  "grant.error.folder_is_home": "Wähle einen Ordner innerhalb deines Benutzerordners",
   "grant.error.folder_not_absolute":
     "Verwende einen absoluten Pfad oder einen, der mit ~/ beginnt.",
   "grant.error.folder_too_broad":
@@ -28,11 +28,11 @@ export const AGENT_REFUSAL_PROSE_DE: Readonly<Record<AgentRefusalProseKey, Phras
   "grant.error.local_needs_port":
     "„{host}“ ist dieser Computer: Gib den Port an, zum Beispiel {host}:5173",
   "grant.error.shared_suffix":
-    "„{host}“ umfasst jede Website darunter: Nenne eine einzelne Website",
+    "„{host}“ umfasst alle Websites darunter: Gib eine einzelne Website an",
   "grant.error.not_public_site": "„{host}“ ist keine öffentliche Website",
   "grant.error.command_empty": "Eine Befehlsregel braucht einen Befehl",
   "grant.error.command_not_plain":
-    "„{command}“ ist kein einzelner einfacher Befehl: Erlaube jeden Befehl für sich, ohne Umleitungen oder verschachtelte Shells",
+    "„{command}“ ist kein einzelner Befehl: Erlaube jeden Befehl einzeln, ohne Umleitungen oder verschachtelte Shells",
   "grant.error.command_not_rule": "„{command}“ ist keine Befehlsregel",
   "grant.error.not_a_rule": "„{rule}“ ist keine Berechtigungsregel",
   "grant.error.too_many_rules": "Eine Automation kann höchstens {max} Regeln enthalten",

@@ -1555,7 +1555,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       keyboard: {
         shortcuts: {
-          title: "Tastaturkurzbefehle",
+          title: "Tastenkürzel",
           subtitle: "Standard-Tastenkürzel"
         },
         hotkey: "Tastenkürzel"
@@ -2910,7 +2910,7 @@ export const settings: SectionCatalogs<typeof en> = {
         "Esa contraseña no abre la copia de seguridad. Compruébala y vuelve a importar.",
       plansWaiting:
         "Los planes de tareas de carpetas de proyecto que aún no están en {{device}} se conservan. Vuelven cuando abres esas carpetas.",
-      unreadableLeftOut: "No se pudo leer y se ha omitido: {{items}}.",
+      unreadableLeftOut: "No se pudo leer y se omitió: {{items}}.",
       taskPlans_one: "{{count}} plan de tareas",
       taskPlans_many: "{{count}} de planes de tareas",
       taskPlans_other: "{{count}} planes de tareas",
@@ -2939,7 +2939,7 @@ export const settings: SectionCatalogs<typeof en> = {
     defaultDesignSystem: {
       title: "Sistema de diseño predeterminado",
       detail:
-        "Los diseños sin sistema propio parten de este, y los chats también mientras Calidad de diseño en cada chat esté activada."
+        "Los nuevos diseños parten de los colores y la tipografía de este sistema, y los chats generales también mientras Calidad de diseño en cada chat esté activada. El sistema de un proyecto o carpeta tiene prioridad."
     },
     companion: {
       title: "App complementaria",
@@ -4069,7 +4069,7 @@ export const settings: SectionCatalogs<typeof en> = {
     defaultDesignSystem: {
       title: "Système de design par défaut",
       detail:
-        "Les designs sans système propre partent de celui-ci, tout comme les chats tant que Qualité de design dans chaque chat est activée."
+        "Les nouveaux designs partent des couleurs et de la typographie de ce système, tout comme les chats généraux tant que Qualité de design dans chaque chat est activée. Le système d’un projet ou d’un dossier est prioritaire."
     },
     companion: {
       title: "App compagnon",
@@ -4234,7 +4234,7 @@ export const settings: SectionCatalogs<typeof en> = {
       thousandsOfTokens: "{{value}}k tokens",
       tokens_one: "{{count}} token",
       tokens_other: "{{count}} tokens",
-      tokens_many: "{{count}} tokens",
+      tokens_many: "{{count}} de tokens",
       loading: "Chargement des outils…",
       groups: {
         files: "Fichiers",
@@ -4435,7 +4435,7 @@ export const settings: SectionCatalogs<typeof en> = {
       subtitle: "Paquets de skills dont vous avez autorisé les commandes de hook dans ce projet.",
       count_one: "{{count}} approbation",
       count_other: "{{count}} approbations",
-      count_many: "{{count}} approbations",
+      count_many: "{{count}} d’approbations",
       note: "L’approbation fixe une version exacte du paquet ; toute modification du paquet redemande l’approbation. La révocation désactive immédiatement les hooks du skill, et Mokun redemande à la prochaine activation du skill.",
       empty:
         "Aucun hook de skill approuvé. Mokun demande avant la première exécution des hooks d’un skill.",
@@ -5028,7 +5028,7 @@ export const settings: SectionCatalogs<typeof en> = {
       verdicts: "引导 / 阻止 / 拒绝",
       disconnected: "连接到运行时以查看 harness 计数。",
       forDevelopers: "面向开发者",
-      runtime: "Runtime",
+      runtime: "运行时",
       startedByOtherClient: "由另一个 Mokun 客户端启动"
     },
     budget: {
@@ -5169,7 +5169,8 @@ export const settings: SectionCatalogs<typeof en> = {
     },
     defaultDesignSystem: {
       title: "默认设计系统",
-      detail: "没有自带设计系统的设计会以它为起点；开启“每个聊天都有设计品质”后，聊天也一样。"
+      detail:
+        "新建设计会从这套系统的颜色和字体起步；开启“每个聊天都有设计品质”后，普通聊天也一样。项目或文件夹自带的设计系统优先。"
     },
     companion: {
       title: "配套应用",
@@ -5255,7 +5256,7 @@ export const settings: SectionCatalogs<typeof en> = {
       approveHint: "仅允许这些命令在此项目中运行",
       approving: "正在批准",
       approve: "批准导入的钩子",
-      note: "读取自 Claude Code 设置并转换为 Mokun 工具名称。请在那些文件中编辑；Mokun 从不写入它们。任何更改都会使其关闭，直到你再次批准。"
+      note: "读取自 Claude Code 设置并转换为 Mokun 工具名称。请在那些文件中编辑；Mokun 从不写入它们。任何更改都会将其关闭，直到你再次批准。"
     },
     index: {
       loadError: "索引状态不可用——请连接到 Mokun 运行时。",
@@ -6108,7 +6109,7 @@ export const settings: SectionCatalogs<typeof en> = {
       verdicts: "軌道修正 / ブロック / 拒否",
       disconnected: "ハーネスのカウンターを見るにはランタイムに接続してください。",
       forDevelopers: "開発者向け",
-      runtime: "Runtime",
+      runtime: "ランタイム",
       startedByOtherClient: "別の Mokun クライアントが起動"
     },
     budget: {
@@ -6256,7 +6257,7 @@ export const settings: SectionCatalogs<typeof en> = {
     defaultDesignSystem: {
       title: "デフォルトのデザインシステム",
       detail:
-        "独自のデザインシステムがないデザインはこれをもとに始まります。「すべてのチャットでデザイン品質を保つ」がオンの間は、チャットも同様です。"
+        "新しいデザインはこのシステムの色と書体をもとに始まります。「すべてのチャットでデザイン品質を保つ」がオンの間は、通常のチャットも同様です。プロジェクトやフォルダのシステムが優先されます。"
     },
     companion: {
       title: "コンパニオンアプリ",

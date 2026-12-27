@@ -92,7 +92,7 @@ export const keptWorktrees: SectionCatalogs<typeof en> = {
   fr: {
     title: "Conservé des sous-agents",
     review: "Relire",
-    copies_many: "{{count}} copies du projet",
+    copies_many: "{{count}} de copies du projet",
     copies_one: "{{count}} copie du projet",
     copies_other: "{{count}} copies du projet",
     intro:
@@ -111,7 +111,7 @@ export const keptWorktrees: SectionCatalogs<typeof en> = {
     notCompared: "La copie n’a pas pu être comparée à votre projet",
     neverReached: "{{path}} n’est jamais arrivé dans votre projet",
     running: "Le sous-agent travaille encore, sa copie est donc conservée.",
-    confirmTitle: "Abandonner cette copie\u00a0?",
+    confirmTitle: "Abandonner cette copie ?",
     confirmText:
       "Son dossier et les modifications qu’il contient sont supprimés. Votre projet reste tel quel.",
     discard: "Abandonner",
@@ -132,7 +132,7 @@ export const keptWorktrees: SectionCatalogs<typeof en> = {
     ignoredBulk: "フォルダ {{path}} は大きすぎてコピーできませんでした",
     checkpoint: "{{path}} は取り消し用に保存できなかったため、コピーされませんでした",
     unsafeLink: "{{path}} はプロジェクトの外を指すリンクです",
-    consent: "{{path}} はご自身でのみ変更できるため、コピーされませんでした",
+    consent: "{{path}} は自分でしか変更できないため、コピーされませんでした",
     unsupported: "{{path}} は通常のファイルではありません",
     copyError: "{{path}} をコピーできませんでした",
     notCompared: "コピーをプロジェクトと比較できませんでした",

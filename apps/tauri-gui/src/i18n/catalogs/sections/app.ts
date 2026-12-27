@@ -1077,11 +1077,11 @@ export const app: SectionCatalogs<typeof en> = {
           stopped:
             "Dieser Chat kann erst weitergehen, wenn die Runtime wieder läuft. Versuche erneut, dich zu verbinden.",
           otherVersion:
-            "Ein anderer Mokun-Client mit einer anderen Version bedient diesen Ordner. Schließe ihn oder aktualisiere beide und versuche es erneut.",
+            "Ein anderer Mokun-Client in einer anderen Version nutzt diesen Ordner. Schließe ihn oder aktualisiere beide und versuche es erneut.",
           otherWithoutSandbox:
             "Ein anderer Mokun-Client hat diesen Ordner ohne die erforderliche Befehls-Sandbox geöffnet. Schließe ihn und versuche es erneut.",
           otherSilent:
-            "Ein anderer Mokun-Client bedient diesen Ordner, antwortet aber nicht. Schließe ihn und versuche es erneut."
+            "Ein anderer Mokun-Client nutzt diesen Ordner, antwortet aber nicht. Schließe ihn und versuche es erneut."
         }
       },
       cookies: {
@@ -1911,11 +1911,11 @@ export const app: SectionCatalogs<typeof en> = {
           stopped:
             "Este chat no puede continuar hasta que el runtime vuelva a ejecutarse. Reintenta para conectar.",
           otherVersion:
-            "Otro cliente de Mokun con una versión distinta atiende esta carpeta. Ciérralo o actualiza ambos e inténtalo de nuevo.",
+            "Otro cliente de Mokun con una versión distinta está usando esta carpeta. Ciérralo o actualiza ambos e inténtalo de nuevo.",
           otherWithoutSandbox:
             "Otro cliente de Mokun tiene abierta esta carpeta sin la sandbox de comandos obligatoria. Ciérralo e inténtalo de nuevo.",
           otherSilent:
-            "Otro cliente de Mokun atiende esta carpeta, pero no responde. Ciérralo e inténtalo de nuevo."
+            "Otro cliente de Mokun está usando esta carpeta, pero no responde. Ciérralo e inténtalo de nuevo."
         }
       },
       cookies: {
@@ -2317,7 +2317,7 @@ export const app: SectionCatalogs<typeof en> = {
         actions: {
           rebuild: "Reconstruir índice",
           clear: "Eliminar índice",
-          failed: "No ha funcionado. Inténtalo de nuevo."
+          failed: "No funcionó. Inténtalo de nuevo."
         },
         confirm: {
           rebuild: {
@@ -2676,7 +2676,7 @@ export const app: SectionCatalogs<typeof en> = {
         pptx: "PowerPoint enregistré sous « {{name}} ».",
         gif: "GIF enregistré sous « {{name}} ».",
         video: "Vidéo enregistrée sous « {{name}} ».",
-        sound: "Son enregistré sous « {{name}} »."
+        sound: "Son enregistré sous «\u202f{{name}}\u202f»."
       }
     },
     domain: {
@@ -2772,11 +2772,11 @@ export const app: SectionCatalogs<typeof en> = {
           stopped:
             "Ce chat ne peut pas continuer tant que le runtime n’est pas relancé. Réessayez pour vous connecter.",
           otherVersion:
-            "Un autre client Mokun, d’une version différente, s’occupe de ce dossier. Fermez-le ou mettez les deux à jour, puis réessayez.",
+            "Un autre client Mokun d’une version différente utilise ce dossier. Fermez-le ou mettez les deux à jour, puis réessayez.",
           otherWithoutSandbox:
             "Un autre client Mokun a ouvert ce dossier sans le bac à sable requis pour les commandes. Fermez-le, puis réessayez.",
           otherSilent:
-            "Un autre client Mokun s’occupe de ce dossier, mais ne répond pas. Fermez-le, puis réessayez."
+            "Un autre client Mokun utilise ce dossier, mais ne répond pas. Fermez-le, puis réessayez."
         }
       },
       cookies: {
@@ -3696,7 +3696,7 @@ export const app: SectionCatalogs<typeof en> = {
           startOnly: "启动 {{start}}"
         },
         why: {
-          tail: "所有内容都不会离开你的{{device}}。你现在就可以提问——你问到的文件会优先处理。",
+          tail: "数据不会离开你的{{device}}。你现在就可以提问——你问到的文件会优先处理。",
           withTail: "{{reason}}{{tail}}",
           manyFiles: "该文件夹包含 {{files}} 个文件；每个文件读取一次，之后保持更新。",
           ocr_other:
@@ -4864,7 +4864,7 @@ export const app: SectionCatalogs<typeof en> = {
       officePack: {
         cost: "ダウンロード {{download}} · 約 {{disk}} のディスク容量が必要",
         unsupported:
-          "{{device}}にはダウンロードがありません。LibreOffice をご自身でインストールしてください（例：システムのパッケージソースから）。その後、設定を開き直してください。",
+          "{{device}}にはダウンロードがありません。LibreOffice を自分でインストールしてください（例：システムのパッケージソースから）。その後、設定を開き直してください。",
         system: "{{device}}にインストールされている LibreOffice を使用します。",
         downloading: "ダウンロード中… {{total}} の {{percent}}%",
         installed: "インストール済み（LibreOffice {{version}}）。",

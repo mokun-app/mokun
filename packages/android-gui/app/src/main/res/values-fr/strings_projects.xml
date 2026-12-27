@@ -13,7 +13,7 @@
     <string name="project_files_in_context">Fichiers dans le contexte</string>
     <string name="project_delete">Supprimer le projet</string>
     <string name="project_delete_title">Supprimer le projet ?</string>
-    <string name="project_delete_message">Cela supprime le projet et tous ses chats — fichiers compris.</string>
+    <string name="project_delete_message">Cela supprime le projet et tous ses chats, fichiers compris.</string>
     <string name="project_delete_confirm">Supprimer le projet et ses chats</string>
     <string name="project_change_failed">Le projet n’a pas pu être modifié</string>
     <string name="project_create_failed">Le projet n’a pas pu être créé.</string>
@@ -62,6 +62,6 @@
     <string name="project_color_sage">Sauge</string>
     <string name="project_color_slate">Ardoise</string>
     <string name="project_restore">Restaurer le projet</string>
-    <string name="project_instructions_footer">Ajoutées à chaque chat de ce projet — comme les instructions de projet de Claude/ChatGPT.</string>
+    <string name="project_instructions_footer">Ajoutées à chaque chat de ce projet, comme les instructions de projet de Claude/ChatGPT.</string>
     <string name="archive_empty_message">Les chats que vous archivez apparaissent ici.</string>
 </resources>

@@ -2,7 +2,7 @@
 <resources>
     <string name="designs_empty">デザインはまだありません</string>
     <string name="designs_empty_message">%1$s で作成したデザインがここに表示されます。</string>
-    <string name="designs_footer">デザインの変更は、%1$s で開いてください。</string>
+    <string name="designs_footer">デザインを変更するには、%1$s で開いてください。</string>
     <string name="designs_no_pages">ページはまだありません</string>
     <string name="designs_no_pages_message">Mokun がページを作成すると、ここに表示されます。</string>
     <string name="designs_pages">ページ</string>

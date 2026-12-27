@@ -32,7 +32,7 @@
     <string name="info_file_from_automation">De l’automatisation « %1$s »</string>
     <string name="info_file_by_you">Ajouté par vous</string>
     <string name="info_file_skill_output">Sortie de skill</string>
-    <string name="info_file_upload">Téléversé</string>
+    <string name="info_file_upload">Envoyé</string>
     <string name="info_agents_empty">Aucun sous-agent dans ce chat pour l’instant</string>
     <string name="info_task">Mission</string>
     <string name="info_report">Rapport</string>
@@ -42,7 +42,7 @@
         <item quantity="many">%1$d de tokens</item>
         <item quantity="other">%1$d tokens</item>
     </plurals>
-    <string name="info_tools_builtin_note">Toujours disponible dans ce chat — rien à activer.</string>
+    <string name="info_tools_builtin_note">Toujours disponible dans ce chat : rien à activer.</string>
     <string name="info_connectors">Connecteurs</string>
     <string name="info_connectors_enabled_for">Activé pour %1$s</string>
     <string name="info_connectors_empty">Aucun connecteur. Ajoutez-en dans l’app Mokun sur votre %1$s.</string>
@@ -59,7 +59,7 @@
         <item quantity="other">%1$d étapes antérieures masquées</item>
     </plurals>
     <string name="info_tools_builtin">Intégré</string>
-    <string name="info_connector_bundled">intégré</string>
+    <string name="info_connector_bundled">fourni</string>
     <string name="info_connectors_none">Aucun connecteur</string>
     <string name="info_connectors_none_message">Ajoutez des connecteurs dans l’app Mokun sur votre %1$s. Ils apparaîtront ici pour être activés par projet.</string>
     <string name="info_connectors_note">Ces connecteurs s’exécutent sur votre %1$s. Seuls les connecteurs activés dans les paramètres du %1$s apparaissent ici, et seuls ceux que vous activez peuvent être appelés depuis les chats de ce projet.</string>

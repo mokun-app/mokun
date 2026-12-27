@@ -186,19 +186,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein anderer Mokun-Client bedient diesen Ordner, antwortet aber nicht. Schließe ihn und versuche es erneut."
+            "value" : "Ein anderer Mokun-Client nutzt diesen Ordner, antwortet aber nicht. Schließe ihn und versuche es erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otro cliente de Mokun atiende esta carpeta, pero no responde. Ciérralo e inténtalo de nuevo."
+            "value" : "Otro cliente de Mokun está usando esta carpeta, pero no responde. Ciérralo e inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un autre client Mokun s’occupe de ce dossier, mais ne répond pas. Fermez-le, puis réessayez."
+            "value" : "Un autre client Mokun utilise ce dossier, mais ne répond pas. Fermez-le, puis réessayez."
           }
         },
         "ja" : {
@@ -220,19 +220,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein anderer Mokun-Client mit einer anderen Version bedient diesen Ordner. Schließe ihn oder aktualisiere beide und versuche es erneut."
+            "value" : "Ein anderer Mokun-Client in einer anderen Version nutzt diesen Ordner. Schließe ihn oder aktualisiere beide und versuche es erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otro cliente de Mokun con una versión distinta atiende esta carpeta. Ciérralo o actualiza ambos e inténtalo de nuevo."
+            "value" : "Otro cliente de Mokun con una versión distinta está usando esta carpeta. Ciérralo o actualiza ambos e inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un autre client Mokun, d’une version différente, s’occupe de ce dossier. Fermez-le ou mettez les deux à jour, puis réessayez."
+            "value" : "Un autre client Mokun d’une version différente utilise ce dossier. Fermez-le ou mettez les deux à jour, puis réessayez."
           }
         },
         "ja" : {
@@ -300,7 +300,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modifié en dehors de cette conversation depuis sa dernière modification :"
+            "value" : "Modifié en dehors de ce chat depuis sa dernière modification :"
           }
         },
         "ja" : {
@@ -312,7 +312,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自此对话上次编辑后，在对话之外被更改："
+            "value" : "自上次在此聊天中编辑后，已在外部更改："
           }
         }
       }
@@ -1047,7 +1047,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun arbeitet hier noch. Leg das Projekt schlafen, wenn es fertig ist."
+            "value" : "Mokun arbeitet hier noch. Lege das Projekt schlafen, wenn es fertig ist."
           }
         },
         "es" : {
@@ -1168,7 +1168,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この Mac にはダウンロードがありません。LibreOffice をご自身でインストールしてください（例：libreoffice.org から）。その後、設定を開き直してください。"
+            "value" : "この Mac にはダウンロードがありません。LibreOffice を自分でインストールしてください（例：libreoffice.org から）。その後、設定を開き直してください。"
           }
         },
         "zh-Hans" : {
@@ -1244,7 +1244,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "离线 · 列表更新于%@"
+            "value" : "离线 · 列表更新于 %@"
           }
         }
       }
@@ -5881,7 +5881,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wurde auf dem Datenträger gelöscht oder verschoben. Beim Sichern wird die Datei neu angelegt."
+            "value" : "%@ wurde auf dem Datenträger gelöscht oder verschoben. Beim Speichern wird die Datei neu angelegt."
           }
         },
         "es" : {
@@ -6454,7 +6454,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@：%@不同（之前 %@ · 现在 %@）"
+            "value" : "%@：%@ 不同（之前 %@ · 现在 %@）"
           }
         }
       }
@@ -6488,7 +6488,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@：%@不同（原型 %@ · 应用 %@）"
+            "value" : "%@：%@ 不同（原型 %@ · 应用 %@）"
           }
         }
       }
@@ -9412,7 +9412,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les décisions de confiance antérieures (%lld) n’ont pas été appliquées ; Mokun redemandera."
+            "value" : "Les décisions de confiance antérieures (%lld) n’ont pas été appliquées ; Mokun redemandera."
           }
         },
         "ja" : {
@@ -17401,7 +17401,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un fichier créé par un chat est supprimé avec ce chat. « Enregistrer dans le projet » le déplace ici, où il reste."
+            "value" : "Un fichier créé par un chat est supprimé avec ce chat. « Enregistrer dans le projet » le déplace ici, où il reste."
           }
         },
         "ja" : {
@@ -18481,7 +18481,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リポジトリはご自身の Git サインインで取得し、Web サイトは 1 回だけ取り込みます。エージェントは読み取るだけで、書き込みはしません。"
+            "value" : "リポジトリは自分の Git サインインで取得し、Web サイトは 1 回だけ取り込みます。エージェントは読み取るだけで、書き込みはしません。"
           }
         },
         "zh-Hans" : {
@@ -18509,7 +18509,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une exécution manquée parce que votre Mac était en veille ou que Mokun était fermé n’est rattrapée qu’avant l’échéance de la prochaine exécution régulière ; ensuite, elle est notée comme manquée."
+            "value" : "Une exécution manquée parce que votre Mac était en veille ou que Mokun était fermé n’est rattrapée qu’avant l’échéance de la prochaine exécution régulière ; ensuite, elle est notée comme manquée."
           }
         },
         "ja" : {
@@ -18681,7 +18681,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une mise à jour d’état n’a pas pu être lue ; l’état du chat est rechargé."
+            "value" : "Une mise à jour d’état n’a pas pu être lue ; l’état du chat est rechargé."
           }
         },
         "ja" : {
@@ -26071,7 +26071,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des applications et services que Mokun peut utiliser, comme votre calendrier, une base de données ou votre outil de suivi des tickets. Disponibles dans tous les chats ; un projet peut ajouter les siens ou les désactiver."
+            "value" : "Des applications et services que Mokun peut utiliser, comme votre calendrier, une base de données ou votre outil de suivi des tickets. Disponibles dans tous les chats ; un projet peut ajouter les siens ou les désactiver."
           }
         },
         "ja" : {
@@ -36491,7 +36491,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在预览中点击一个元素"
+            "value" : "在预览中点按一个元素"
           }
         }
       }
@@ -36661,7 +36661,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "点击页面上的内容，只修改那一处。双击可编辑文字。"
+            "value" : "点按页面上的内容，只修改那一处。连按两下可编辑文字。"
           }
         }
       }
@@ -39187,7 +39187,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun 会读取此文件夹中的文件并使其可搜索。索引在后台运行，所有内容都保留在这台 Mac 上。"
+            "value" : "Mokun 会读取此文件夹中的文件，以便搜索。索引在后台运行，所有内容都保留在这台 Mac 上。"
           }
         }
       }
@@ -39555,7 +39555,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun のブラウザはこの Mac のパスキーにアクセスできません。サイトで別のサインイン方法を選ぶか、ご自身のブラウザで続けるか、そこからサインイン情報を読み込んでください。"
+            "value" : "Mokun のブラウザはこの Mac のパスキーにアクセスできません。サイトで別のサインイン方法を選ぶか、お使いのブラウザで続けるか、そこからサインイン情報を読み込んでください。"
           }
         },
         "zh-Hans" : {
@@ -39589,7 +39589,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun のブラウザではパスキーを保存できません。ご自身のブラウザで作成するか、サイト上でこの手順をスキップしてください。"
+            "value" : "Mokun のブラウザではパスキーを保存できません。お使いのブラウザで作成するか、サイト上でこの手順をスキップしてください。"
           }
         },
         "zh-Hans" : {
@@ -43217,7 +43217,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已复制"
+            "value" : "已拷贝"
           }
         }
       }
@@ -43591,7 +43591,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "复制提示词"
+            "value" : "拷贝提示词"
           }
         }
       }
@@ -43869,7 +43869,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "复制配对链接"
+            "value" : "拷贝配对链接"
           }
         }
       }
@@ -44073,7 +44073,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "复制登录链接"
+            "value" : "拷贝登录链接"
           }
         }
       }
@@ -46005,7 +46005,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connector konnten nicht geladen werden – %@"
+            "value" : "Connectors konnten nicht geladen werden – %@"
           }
         },
         "es" : {
@@ -56364,7 +56364,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird geladen…"
+            "value" : "Wird heruntergeladen…"
           }
         },
         "es" : {
@@ -56398,7 +56398,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird geladen… %@"
+            "value" : "Wird heruntergeladen… %@"
           }
         },
         "es" : {
@@ -66578,7 +66578,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ が空きます。ご自身で置いたファイルのため、Mokun では元に戻せません。"
+            "value" : "%@ が空きます。自分で置いたファイルのため、Mokun では元に戻せません。"
           }
         },
         "zh-Hans" : {
@@ -66890,7 +66890,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De « %@ »"
+            "value" : "De « %@ »"
           }
         },
         "ja" : {
@@ -71610,7 +71610,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已打断 · 正在聆听"
+            "value" : "已中断 · 正在聆听"
           }
         }
       }
@@ -75431,7 +75431,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@已索引"
+            "value" : "%@ 已索引"
           }
         }
       }
@@ -84523,7 +84523,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS vous demande d’autoriser Mokun dans « Éléments de connexion »."
+            "value" : "macOS vous demande d’autoriser Mokun dans « Éléments de connexion »."
           }
         },
         "ja" : {
@@ -84993,7 +84993,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mach das klarer."
+            "value" : "Mache das klarer."
           }
         },
         "es" : {
@@ -85027,7 +85027,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mach das kürzer."
+            "value" : "Mache das kürzer."
           }
         },
         "es" : {
@@ -89627,7 +89627,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nunca se ha conectado"
+            "value" : "Nunca se conectó"
           }
         },
         "fr" : {
@@ -91549,7 +91549,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune réponse du runtime. Le message peut encore arriver ; vérifiez le chat avant de le renvoyer."
+            "value" : "Aucune réponse du runtime. Le message peut encore arriver ; vérifiez le chat avant de le renvoyer."
           }
         },
         "ja" : {
@@ -92463,7 +92463,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se han encontrado diferencias."
+            "value" : "No se encontraron diferencias."
           }
         },
         "fr" : {
@@ -92874,7 +92874,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se ha elegido ninguna carpeta."
+            "value" : "No se eligió ninguna carpeta."
           }
         },
         "fr" : {
@@ -98943,7 +98943,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir %@ ?"
+            "value" : "Ouvrir %@ ?"
           }
         },
         "ja" : {
@@ -107824,7 +107824,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使其休眠"
+            "value" : "让项目休眠"
           }
         }
       }
@@ -108588,7 +108588,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ohne Sichern beenden"
+            "value" : "Ohne Speichern beenden"
           }
         },
         "es" : {
@@ -108958,7 +108958,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "读取自 Claude Code 设置并转换为 Mokun 工具名称。请在那些文件中编辑；Mokun 从不写入它们。任何更改都会使其关闭，直到你再次批准。"
+            "value" : "读取自 Claude Code 设置并转换为 Mokun 工具名称。请在那些文件中编辑；Mokun 从不写入它们。任何更改都会将其关闭，直到你再次批准。"
           }
         }
       }
@@ -110105,7 +110105,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du savoir-faire prêt à l’emploi que Mokun utilise pour une tâche. Disponible dans tous les chats ; un projet peut ajouter les siens ou les désactiver."
+            "value" : "Du savoir-faire prêt à l’emploi que Mokun utilise pour une tâche. Disponible dans tous les chats ; un projet peut ajouter les siens ou les désactiver."
           }
         },
         "ja" : {
@@ -118578,7 +118578,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sichern und hinzufügen"
+            "value" : "Speichern und hinzufügen"
           }
         },
         "es" : {
@@ -118612,7 +118612,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sichern und zum Kontext hinzufügen"
+            "value" : "Speichern und zum Kontext hinzufügen"
           }
         },
         "es" : {
@@ -119420,7 +119420,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@保存"
+            "value" : "%@ 保存"
           }
         }
       }
@@ -122575,7 +122575,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El servidor %@ ha terminado (código %lld)"
+            "value" : "El servidor %@ terminó (código %lld)"
           }
         },
         "fr" : {
@@ -127829,7 +127829,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ご自身のブラウザと同じように、Mokun のブラウザで Web サイトにサインインします"
+            "value" : "お使いのブラウザと同じように、Mokun のブラウザで Web サイトにサインインします"
           }
         },
         "zh-Hans" : {
@@ -130846,7 +130846,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "启动%@"
+            "value" : "启动 %@"
           }
         }
       }
@@ -131335,7 +131335,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mach dort weiter, wo du bei ChatGPT, Claude oder Gemini aufgehört hast."
+            "value" : "Mache dort weiter, wo du bei ChatGPT, Claude oder Gemini aufgehört hast."
           }
         },
         "es" : {
@@ -131666,7 +131666,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在启动%@"
+            "value" : "正在启动 %@"
           }
         }
       }
@@ -134672,7 +134672,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wechsel zu %@…"
+            "value" : "Wechsle zu %@…"
           }
         },
         "es" : {
@@ -138397,7 +138397,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El certificado de %@ ha caducado o todavía no es válido."
+            "value" : "El certificado de %@ venció o todavía no es válido."
           }
         },
         "fr" : {
@@ -138879,7 +138879,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El código ha caducado. Crea uno nuevo para vincular un teléfono."
+            "value" : "El código venció. Crea uno nuevo para vincular un teléfono."
           }
         },
         "fr" : {
@@ -140009,7 +140009,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La descarga ha fallado."
+            "value" : "La descarga falló."
           }
         },
         "fr" : {
@@ -141141,7 +141141,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le trousseau n’a pas pu être lu ; les clés d’API n’ont donc pas été modifiées."
+            "value" : "Le trousseau n’a pas pu être lu ; les clés d’API n’ont donc pas été modifiées."
           }
         },
         "ja" : {
@@ -142304,7 +142304,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "le projet a changé ; ce shell appartenait au précédent"
+            "value" : "le projet a changé ; ce shell appartenait au précédent"
           }
         },
         "ja" : {
@@ -142332,7 +142332,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El proyecto ha cambiado. Actualiza la lista de proyectos antes de eliminarlo."
+            "value" : "El proyecto cambió. Actualiza la lista de proyectos antes de eliminarlo."
           }
         },
         "fr" : {
@@ -143094,7 +143094,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le runtime n’est pas connecté ; le chat ne peut donc pas être exporté pour le moment."
+            "value" : "Le runtime n’est pas connecté ; le chat ne peut donc pas être exporté pour le moment."
           }
         },
         "ja" : {
@@ -145457,7 +145457,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este chat sigue en ejecución. Deténlo o espera a que termine y luego muévelo."
+            "value" : "Este chat sigue en ejecución. Detenlo o espera a que termine y luego muévelo."
           }
         },
         "fr" : {
@@ -147278,7 +147278,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta solicitud ya se respondió o ha cambiado. Abre la ejecución para ver qué pide ahora."
+            "value" : "Esta solicitud ya se respondió o cambió. Abre la ejecución para ver qué pide ahora."
           }
         },
         "fr" : {
@@ -147550,7 +147550,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta pestaña se ha bloqueado"
+            "value" : "Esta pestaña falló"
           }
         },
         "fr" : {
@@ -149369,7 +149369,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faire confiance au connecteur personnalisé ?"
+            "value" : "Faire confiance au connecteur personnalisé ?"
           }
         },
         "ja" : {
@@ -150072,7 +150072,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mach aus dieser groben Idee Code."
+            "value" : "Mache aus dieser groben Idee Code."
           }
         },
         "es" : {
@@ -157092,7 +157092,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schließ es schön ab – du hast dir das Wochenende verdient."
+            "value" : "Schließe es schön ab – du hast dir das Wochenende verdient."
           }
         },
         "es" : {
@@ -157558,7 +157558,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu pilotes la page"
+            "value" : "Vous pilotez la page"
           }
         },
         "ja" : {
@@ -157859,7 +157859,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu sesión en Hugging Face ha caducado. Inicia sesión de nuevo."
+            "value" : "Tu sesión en Hugging Face venció. Inicia sesión de nuevo."
           }
         },
         "fr" : {
@@ -159417,7 +159417,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "复制这条提示词"
+            "value" : "拷贝这条提示词"
           }
         }
       }
@@ -159486,7 +159486,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "复制提示词"
+            "value" : "拷贝提示词"
           }
         }
       }
@@ -161242,7 +161242,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uniquement disponibles dans la recherche. Masqués de la barre latérale ; Mokun y puise dès que vous posez une question."
+            "value" : "Uniquement disponibles dans la recherche. Masqués de la barre latérale ; Mokun y puise dès que vous posez une question."
           }
         },
         "ja" : {
@@ -162561,7 +162561,7 @@
     "Another folder has been set here since. Choose this one again if you still want it." : {
       "localizations" : {
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Hier wurde inzwischen ein anderer Ordner festgelegt. Wähle diesen erneut, wenn du ihn noch brauchst." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aquí se ha elegido otra carpeta desde entonces. Vuelve a elegir esta si aún la quieres." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aquí se eligió otra carpeta desde entonces. Vuelve a elegir esta si aún la quieres." } },
         "fr" : { "stringUnit" : { "state" : "translated", "value" : "Un autre dossier a été défini ici entre-temps. Choisissez à nouveau celui-ci si vous le voulez encore." } },
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "その後、ここには別のフォルダが設定されました。このフォルダがまだ必要な場合は、もう一度選んでください。" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此处之后已设置了其他文件夹。如果仍需要这个文件夹，请重新选择。" } }
@@ -162588,8 +162588,8 @@
     "What this belonged to has been deleted. Choose “Don't allow” to remove it." : {
       "localizations" : {
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Wozu das gehörte, wurde gelöscht. Wähle „Nicht erlauben“, um den Eintrag zu entfernen." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aquello a lo que pertenecía se ha eliminado. Elige «No permitir» para quitarlo." } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’élément auquel cela appartenait a été supprimé. Choisissez «\u00a0Ne pas autoriser\u00a0» pour le retirer." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aquello a lo que pertenecía se eliminó. Elige «No permitir» para quitarlo." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "L’élément auquel cela appartenait a été supprimé. Choisissez « Ne pas autoriser » pour le retirer." } },
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "これが属していた項目は削除されています。「許可しない」を選ぶと取り除けます。" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "它所属的项目已被删除。选择“不允许”即可移除。" } }
       }
@@ -162606,7 +162606,7 @@
     "That did not work. Try again." : {
       "localizations" : {
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Das hat nicht geklappt. Versuche es erneut." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "No ha funcionado. Inténtalo de nuevo." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No funcionó. Inténtalo de nuevo." } },
         "fr" : { "stringUnit" : { "state" : "translated", "value" : "Cela n’a pas fonctionné. Réessayez." } },
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "うまくいきませんでした。もう一度お試しください。" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "操作未成功。请重试。" } }
@@ -162625,7 +162625,7 @@
       "comment" : "After restoring a backup; the argument lists counts such as 2 chats and 1 project",
       "localizations" : {
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Nicht lesbar und ausgelassen: %@." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo leer y se ha omitido: %@." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo leer y se omitió: %@." } },
         "fr" : { "stringUnit" : { "state" : "translated", "value" : "Illisible et laissé de côté\u00a0: %@." } },
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "読み取れず除外：%@。" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法读取并已略过：%@。" } }
@@ -162646,7 +162646,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "%@ kannst nur du ändern und wurde deshalb nicht übernommen" } },
         "es" : { "stringUnit" : { "state" : "translated", "value" : "Solo tú puedes cambiar %@, así que no se copió" } },
         "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vous seul pouvez modifier %@, qui n’a donc pas été copié" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ はご自身でのみ変更できるため、コピーされませんでした" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@ は自分でしか変更できないため、コピーされませんでした" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 只能由你修改，因此未复制过去" } }
       }
     },
@@ -162717,7 +162717,7 @@
     },
     "Kept from sub-agents" : {
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Von Sub-Agents behalten" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Von Sub-Agenten behalten" } },
         "es" : { "stringUnit" : { "state" : "translated", "value" : "Conservado de los subagentes" } },
         "fr" : { "stringUnit" : { "state" : "translated", "value" : "Conservé des sous-agents" } },
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "サブエージェントから残ったもの" } },
@@ -162745,7 +162745,7 @@
     },
     "Left over from an earlier run" : {
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Von einem früheren Durchlauf übrig" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Von einem früheren Lauf übrig" } },
         "es" : { "stringUnit" : { "state" : "translated", "value" : "Quedó de una ejecución anterior" } },
         "fr" : { "stringUnit" : { "state" : "translated", "value" : "Reste d’une exécution précédente" } },
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "以前の実行の残り" } },
@@ -162846,7 +162846,7 @@
       "localizations" : {
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Diese Kopie verwerfen?" } },
         "es" : { "stringUnit" : { "state" : "translated", "value" : "¿Descartar esta copia?" } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Abandonner cette copie\u00a0?" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Abandonner cette copie ?" } },
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "このコピーを破棄しますか？" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "要放弃这个副本吗？" } }
       }
@@ -162900,7 +162900,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun 会删除它带来的内容：%@。你自己的聊天和你继续过的导入聊天会保留。"
+            "value" : "Mokun 会删除导入的内容：%@。你自己的聊天，以及你继续聊过的导入聊天都会保留。"
           }
         }
       }
@@ -164736,7 +164736,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skills cargadas"
+            "value" : "Skills cargados"
           }
         },
         "fr" : {
@@ -165150,7 +165150,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tes messages"
+            "value" : "Vos messages"
           }
         },
         "ja" : {

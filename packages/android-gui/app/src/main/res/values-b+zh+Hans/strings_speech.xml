@@ -32,7 +32,7 @@
     <string name="talk_close">关闭</string>
     <string name="talk_resume">继续</string>
     <string name="talk_tap_to_interrupt">点击以打断</string>
-    <string name="talk_note_tap">此音频输出无法消除回声，因此 Mokun 说话时不会收听。点击屏幕或使用耳机即可打断它。</string>
+    <string name="talk_note_tap">此音频输出无法消除回声，因此 Mokun 说话时不会收听。点击屏幕或使用耳机即可打断。</string>
     <string name="talk_note_send_failed">消息未能发送。请检查连接后重试。</string>
     <string name="talk_pause_interrupted">另一个应用正在使用音频，结束后语音模式会继续。</string>
     <string name="talk_pause_route">音频输出已更改。准备好后请继续。</string>

@@ -1586,7 +1586,7 @@ export const design: SectionCatalogs<typeof en> = {
       scopeLabel: "Où la couleur s’applique",
       scopeHere: "Ici seulement",
       scopeEverywhere: "Partout",
-      scopeHint: "Partout modifie la couleur « {{token}} » sur toute la page."
+      scopeHint: "Partout modifie la couleur « {{token}} » sur toute la page."
     },
     handoff: {
       title: "Le faire construire comme application",

@@ -116,7 +116,7 @@ export const talk: SectionCatalogs<typeof en> = {
       starting: "Iniciando…",
       connecting: "Conectando…",
       listening: "Escuchando",
-      thinking: "Pensándolo",
+      thinking: "Pensando",
       awaiting: "Esperando tu respuesta",
       speaking: "Hablando",
       interrupted: "Interrumpido · escuchando",
@@ -220,7 +220,7 @@ export const talk: SectionCatalogs<typeof en> = {
       youSaid: "你说的是：{{words}}",
       queued: "你刚才说的内容会在这条回答结束后处理。",
       jump: "跳到当前句子",
-      interrupt: "点击以打断"
+      interrupt: "点击打断"
     },
     dock: {
       mute: "麦克风静音",

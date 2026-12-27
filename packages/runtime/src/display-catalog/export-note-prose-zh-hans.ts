@@ -3,7 +3,7 @@ import type { ExportNoteProseKey } from "./export-note-prose-en.js";
 
 export const EXPORT_NOTE_PROSE_ZH_HANS: Readonly<Record<ExportNoteProseKey, PhraseTemplate>> = {
   "export_note.slide": "幻灯片 {number}",
-  "export_note.list": "{first}, {rest}",
+  "export_note.list": "{first}、{rest}",
   "export_note.sound_opus": "视频没有声音：此电脑无法编码 WebM 音频。",
   "export_note.sound_encoder": "视频没有声音：无法将声音添加到 MP4 中。",
   "export_note.sound_failed": "视频没有声音：无法生成页面的声音。",

@@ -5,7 +5,7 @@
     <string name="hosts_needs_pairing">需要重新配对才能连接</string>
     <string name="hosts_remove">移除</string>
     <string name="hosts_remove_title">移除 %1$s？</string>
-    <string name="hosts_remove_message">如果能连接到电脑，此手机会先在电脑上退出登录，然后移除它。</string>
+    <string name="hosts_remove_message">如果能连接到电脑，此手机会先在电脑上退出登录，再将其移除。</string>
     <string name="hosts_rename_title">重命名电脑</string>
     <string name="hosts_rename_hint">名称</string>
     <string name="welcome_title">把 Mokun 装进口袋</string>

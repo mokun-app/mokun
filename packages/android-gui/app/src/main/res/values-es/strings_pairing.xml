@@ -11,7 +11,7 @@
     <string name="pair_failed_expired">Este código de vinculación caducó.</string>
     <string name="pair_failed_rejected">El equipo rechazó este código. Puede que ya se haya usado.</string>
     <string name="pair_failed_locked">Se probaron demasiados códigos incorrectos desde esta dirección.</string>
-    <string name="pair_failed_unreachable">No se pudo llegar al equipo.</string>
+    <string name="pair_failed_unreachable">No se pudo conectar con el equipo.</string>
     <string name="pair_failed_certificate">El equipo respondió con otro certificado distinto al del código, así que no se envió nada.</string>
     <string name="pair_failed_local_network">El acceso a la red local está desactivado para esta app.</string>
     <string name="pair_failed_unreadable">El equipo respondió de una forma que esta app no entiende.</string>
@@ -21,7 +21,7 @@
     <string name="pair_next_allow_local">Permite el acceso a la red local en los ajustes del sistema y vuelve a intentarlo.</string>
     <string name="pair_next_update">Actualiza Mokun en tu equipo y vuelve a intentarlo.</string>
     <string name="localnet_title">Red local</string>
-    <string name="localnet_why">Mokun necesita llegar a tu equipo en tu red doméstica o de oficina. El sistema pregunta una vez.</string>
+    <string name="localnet_why">Mokun necesita conectarse a tu equipo en tu red doméstica o de oficina. El sistema te lo pedirá una sola vez.</string>
     <string name="localnet_denied">El acceso a la red local está desactivado para Mokun. Actívalo en los ajustes del sistema y vuelve.</string>
     <string name="localnet_allow">Permitir</string>
     <string name="localnet_check_again">Comprobar de nuevo</string>

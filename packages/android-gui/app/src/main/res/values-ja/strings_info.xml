@@ -9,7 +9,7 @@
     <string name="info_no_tasks_message">このチャットの Mokun の計画がここに表示されます。</string>
     <string name="info_folder_progress">フォルダ %1$s/%2$s</string>
     <string name="info_folder_eta">約 %1$d 分</string>
-    <string name="info_folder_paused">フォルダ一時停止 · %1$s/%2$s</string>
+    <string name="info_folder_paused">フォルダ：一時停止中 · %1$s/%2$s</string>
     <string name="info_folder_error">フォルダ：一部のファイルを読み取れません</string>
     <string name="info_context_window">コンテキストウインドウ</string>
     <string name="info_context_summary">%1$s トークン · %2$d%%</string>
@@ -20,7 +20,7 @@
     <string name="info_running">実行中</string>
     <string name="info_done">完了</string>
     <string name="info_done_in">完了 · %1$s</string>
-    <string name="info_stopped">停止しました</string>
+    <string name="info_stopped">停止済み</string>
     <string name="info_failed">失敗</string>
     <string name="info_sources">ソース</string>
     <string name="info_files_empty">ファイルはまだありません</string>
@@ -54,7 +54,7 @@
     <plurals name="info_steps_omitted">
         <item quantity="other">以前の %1$d ステップは表示されていません</item>
     </plurals>
-    <string name="info_tools_builtin">内蔵</string>
+    <string name="info_tools_builtin">組み込み</string>
     <string name="info_connector_bundled">同梱</string>
     <string name="info_connectors_none">コネクタなし</string>
     <string name="info_connectors_none_message">%1$s の Mokun アプリでコネクタを追加してください。ここに表示され、プロジェクトごとに有効にできます。</string>

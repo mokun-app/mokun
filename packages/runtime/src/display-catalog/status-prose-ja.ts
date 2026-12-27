@@ -20,7 +20,7 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "error.title.malformed_sse": "破損した応答を受信しました",
   "error.title.stream_stalled": "応答の受信が途切れました",
   "error.title.provider_crashed": "モデルが予期せず停止しました",
-  "error.title.model_unloaded": "モデルがアンロードされています",
+  "error.title.model_unloaded": "モデルが読み込まれていません",
   "error.title.context_window_too_small": "モデルのコンテキストが小さすぎます",
   "error.title.deployment_not_found": "Azure のデプロイが見つかりません",
   "error.title.local_model_failed": "モデルを起動できませんでした",

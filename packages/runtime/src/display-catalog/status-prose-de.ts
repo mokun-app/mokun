@@ -35,7 +35,7 @@ export const STATUS_PROSE_DE: StatusProseTable = {
   "error.title.request_failed": "Anfrage fehlgeschlagen",
   "error.title.request_preparation": "Anfrage konnte nicht vorbereitet werden",
   "error.detail.out_of_credits":
-    "Beim gewählten Anbieter ist kein Token-Guthaben mehr übrig. Lade das Konto auf und mach dann weiter.",
+    "Beim gewählten Anbieter ist kein Token-Guthaben mehr übrig. Lade das Konto auf und mache dann weiter.",
   "error.detail.rate_limited":
     "Der Anbieter begrenzt gerade die Anfragen. Warte kurz und fahre dann fort.",
   "error.detail.server_error":

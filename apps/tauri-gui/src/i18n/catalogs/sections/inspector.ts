@@ -753,7 +753,7 @@ export const inspector: SectionCatalogs<typeof en> = {
       actions: "Actions du dossier",
       change: "Changer de dossier…",
       none: "Aucun dossier de travail",
-      noneHint: "Choisissez un dossier de travail dans la zone de saisie pour le parcourir ici."
+      noneHint: "Choisissez un dossier de travail dans le champ de saisie pour le parcourir ici."
     },
     category: {
       created: "Créés",
@@ -957,9 +957,9 @@ export const inspector: SectionCatalogs<typeof en> = {
       exited: "Le shell s’est terminé avec le code {{code}}",
       closed: "Shell fermé",
       newShell: "Nouveau shell",
-      startFailed: "Impossible de démarrer le shell : {{error}}",
+      startFailed: "Impossible de démarrer le shell : {{error}}",
       lostShell: "connexion au shell perdue",
-      projectChanged: "le projet a changé\u00a0; ce shell appartenait au précédent"
+      projectChanged: "le projet a changé ; ce shell appartenait au précédent"
     }
   },
   "zh-Hans": {

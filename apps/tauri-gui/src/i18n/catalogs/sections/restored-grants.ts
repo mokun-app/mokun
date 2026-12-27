@@ -50,7 +50,7 @@ export const restoredGrants: SectionCatalogs<typeof en> = {
     folderChanged:
       "Hier wurde inzwischen ein anderer Ordner festgelegt. Wähle diesen erneut, wenn du ihn noch brauchst.",
     pathMissing:
-      "Auf {{device}} nicht gefunden. Schließe das Laufwerk an oder lege es zurück und versuche es erneut.",
+      "Auf {{device}} nicht gefunden. Schließe das Laufwerk an oder lege den Ordner wieder dorthin und versuche es erneut.",
     notAllowed: "Mokun kann auf diesen Ort keinen Zugriff geben. Wähle einen anderen Ordner.",
     ownerGone:
       "Wozu das gehörte, wurde gelöscht. Wähle „Nicht erlauben“, um den Eintrag zu entfernen.",
@@ -75,13 +75,13 @@ export const restoredGrants: SectionCatalogs<typeof en> = {
     document: "Documento",
     permissionRules: "Reglas de permisos",
     folderChanged:
-      "Aquí se ha elegido otra carpeta desde entonces. Vuelve a elegir esta si aún la quieres.",
+      "Aquí se eligió otra carpeta desde entonces. Vuelve a elegir esta si aún la quieres.",
     pathMissing:
-      "No se encuentra en {{device}}. Conecta el disco o devuélvelo a su sitio e inténtalo de nuevo.",
+      "No se encuentra en {{device}}. Conecta el disco o vuelve a colocar la carpeta en su sitio e inténtalo de nuevo.",
     notAllowed: "Mokun no puede dar acceso a este lugar. Elige otra carpeta.",
-    ownerGone: "Aquello a lo que pertenecía se ha eliminado. Elige «No permitir» para quitarlo.",
+    ownerGone: "Aquello a lo que pertenecía se eliminó. Elige «No permitir» para quitarlo.",
     unavailable: "Aquí no es posible. Inténtalo de nuevo desde la pestaña Chat.",
-    failed: "No ha funcionado. Inténtalo de nuevo."
+    failed: "No funcionó. Inténtalo de nuevo."
   },
   fr: {
     title: "Dossiers de la sauvegarde",
@@ -106,7 +106,7 @@ export const restoredGrants: SectionCatalogs<typeof en> = {
       "Introuvable sur {{device}}. Branchez le disque ou remettez l’élément en place, puis réessayez.",
     notAllowed: "Mokun ne peut pas donner accès à cet emplacement. Choisissez un autre dossier.",
     ownerGone:
-      "L’élément auquel cela appartenait a été supprimé. Choisissez «\u00a0Ne pas autoriser\u00a0» pour le retirer.",
+      "L’élément auquel cela appartenait a été supprimé. Choisissez « Ne pas autoriser » pour le retirer.",
     unavailable: "Impossible ici. Réessayez depuis l’onglet Chat.",
     failed: "Cela n’a pas fonctionné. Réessayez."
   },
@@ -156,7 +156,7 @@ export const restoredGrants: SectionCatalogs<typeof en> = {
     folderChanged: "此处之后已设置了其他文件夹。如果仍需要这个文件夹，请重新选择。",
     pathMissing: "在{{device}}上找不到。请连接磁盘或将其放回原处，然后重试。",
     notAllowed: "Mokun 无法授予对此位置的访问权限。请选择其他文件夹。",
-    ownerGone: "它所属的项目已被删除。选择“不允许”即可移除。",
+    ownerGone: "它所属的条目已删除。选择“不允许”即可移除。",
     unavailable: "无法在此处操作。请在“聊天”标签页中重试。",
     failed: "操作未成功。请重试。"
   }

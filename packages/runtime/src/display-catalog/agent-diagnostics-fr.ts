@@ -51,7 +51,7 @@ export const AGENT_DIAGNOSTIC_TEXT_FR: AgentDiagnosticWords = {
     needs_fix: "À corriger",
     running: "En cours d’exécution",
     completed: "Terminé",
-    cancelled: "Terminée",
+    cancelled: "Arrêté",
     idle: "Pas encore exécuté"
   }
 };

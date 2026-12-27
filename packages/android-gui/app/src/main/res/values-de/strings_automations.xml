@@ -14,8 +14,8 @@
     <string name="automations_allow_note">Hier einmal erlauben oder dauerhaft auf deinem %1$s.</string>
     <string name="automations_waiting_header">Wartet auf dich</string>
     <string name="automations_waiting_footer">Ein wartender Lauf ist pausiert, nicht abgebrochen. Er wollte etwas, das seine Berechtigungen nicht abdecken, und läuft weiter, sobald du antwortest.</string>
-    <string name="automations_dry_reads">Der Server sagt, dass er nur liest.</string>
-    <string name="automations_dry_destructive">Der Server sagt, dass er löscht oder überschreibt.</string>
+    <string name="automations_dry_reads">Der Server gibt an, dass er nur liest.</string>
+    <string name="automations_dry_destructive">Der Server gibt an, dass er Daten löscht oder überschreibt.</string>
     <string name="automations_dry_run">Echt ausführen</string>
     <string name="automations_dry_skip">Überspringen</string>
     <string name="automations_dry_run_for">%1$s echt ausführen</string>

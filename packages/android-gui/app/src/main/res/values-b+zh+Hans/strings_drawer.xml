@@ -15,7 +15,7 @@
     <string name="age_hours">%d 小时</string>
     <string name="age_days">%d 天</string>
     <string name="drawer_new_chat_in">在 %1$s 中新建聊天</string>
-    <string name="drawer_code_footer">它们在你的 %1$s 上运行。</string>
+    <string name="drawer_code_footer">这些聊天在你的 %1$s 上运行。</string>
     <string name="chat_untitled">新建聊天</string>
     <string name="row_pinned">已置顶</string>
     <string name="activity_running">正在运行</string>

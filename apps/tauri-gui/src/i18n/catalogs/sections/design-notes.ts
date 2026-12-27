@@ -39,7 +39,7 @@ export const designNotes: SectionCatalogs<typeof en> = {
   "zh-Hans": {
     label: "备注",
     field: "第 {{number}} 张幻灯片的演讲者备注",
-    placeholder: "单击以添加演讲者备注",
+    placeholder: "点击添加演讲者备注",
     show: "显示备注",
     hide: "隐藏备注",
     resize: "调整备注大小"

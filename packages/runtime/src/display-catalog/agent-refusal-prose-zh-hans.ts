@@ -14,12 +14,12 @@ export const AGENT_REFUSAL_PROSE_ZH_HANS: Readonly<Record<AgentRefusalProseKey, 
   "grant.error.folder_is_home": "请指定个人文件夹内的某个文件夹",
   "grant.error.folder_not_absolute": "请使用绝对路径或以 ~/ 开头的路径。",
   "grant.error.folder_too_broad":
-    "该文件夹范围过大：请选择一个子文件夹（不能是个人文件夹、驱动器或宗卷本身）。",
+    "该文件夹范围过大：请选择一个子文件夹（不能是个人文件夹、驱动器或卷本身）。",
   "grant.error.folder_system_folder":
     "系统文件夹以及存放凭据或应用数据的文件夹（~/.ssh、~/Library、Mokun 设置）禁止使用。",
   "grant.error.folder_outside_home":
-    "文件夹必须位于个人文件夹内或已装载的宗卷上（/Volumes、/mnt、/media 或其他驱动器）。",
-  "grant.error.folder_hidden_folder": "个人文件夹下直接以点开头的文件夹（~/.config）禁止使用。",
+    "文件夹必须位于个人文件夹内或已挂载的卷上（/Volumes、/mnt、/media 或其他驱动器）。",
+  "grant.error.folder_hidden_folder": "个人文件夹根目录中以点开头的文件夹（~/.config）不可使用。",
   "grant.error.not_a_website": "“{host}”不是网站地址",
   "grant.error.local_needs_port": "“{host}”是这台电脑：请指明端口，例如 {host}:5173",
   "grant.error.shared_suffix": "“{host}”涵盖其下的所有网站：请指定一个网站",

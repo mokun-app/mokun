@@ -428,7 +428,7 @@ export const designFolders: SectionCatalogs<typeof en> = {
       system: "Le système de design n’a pas pu être appliqué"
     },
     handoff: {
-      title: "Ajouter « {{name}} » à un projet de chat",
+      title: "Ajouter «\u202f{{name}}\u202f» à un projet de chat",
       chatList: "Projets de chat",
       noChatProjects:
         "Il n’y a pas encore de projet de chat. Créez-en d’abord un dans l’onglet Chat.",
@@ -448,7 +448,7 @@ export const designFolders: SectionCatalogs<typeof en> = {
       newProject: "Nouveau projet…",
       failed: "La page n’a pas pu être ouverte dans Design",
       workspaceFailed: "Le projet n’a pas pu être ouvert dans Design",
-      existing: "« {{name}} » est déjà dans un design.",
+      existing: "«\u202f{{name}}\u202f» est déjà dans un design.",
       openExisting: "Ouvrir le design existant",
       createAnother: "En créer un autre"
     },

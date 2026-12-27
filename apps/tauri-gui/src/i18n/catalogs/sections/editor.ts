@@ -255,13 +255,13 @@ export const editor: SectionCatalogs<typeof en> = {
         "Diese Dateien haben nicht gespeicherte Änderungen: {{names}}. Beim Beenden gehen sie verloren.",
       messageNoNames: "Es gibt nicht gespeicherte Änderungen. Beim Beenden gehen sie verloren.",
       cancel: "Abbrechen",
-      quit: "Ohne Sichern beenden",
+      quit: "Ohne Speichern beenden",
       titleWindows: "Mit nicht gespeicherten Änderungen beenden?",
       messageWindows:
         "Diese Dateien haben nicht gespeicherte Änderungen: {{names}}. Beim Beenden gehen sie verloren.",
       messageNoNamesWindows:
         "Es gibt nicht gespeicherte Änderungen. Beim Beenden gehen sie verloren.",
-      quitWindows: "Ohne Sichern beenden",
+      quitWindows: "Ohne Speichern beenden",
       restartTitle: "Mit nicht gespeicherten Änderungen neu starten?",
       restartMessage:
         "Mokun startet neu, um das Update zu installieren. Diese Dateien haben nicht gespeicherte Änderungen: {{names}}. Beim Neustart gehen sie verloren.",
@@ -537,18 +537,18 @@ export const editor: SectionCatalogs<typeof en> = {
     quitDialog: {
       title: "Quitter avec des modifications non enregistrées ?",
       message:
-        "Ces fichiers contiennent des modifications non enregistrées : {{names}}. Quitter les supprime.",
+        "Ces fichiers contiennent des modifications non enregistrées : {{names}}. Quitter les supprime.",
       messageNoNames: "Des modifications ne sont pas enregistrées. Quitter les supprime.",
       cancel: "Annuler",
       quit: "Quitter sans enregistrer",
       titleWindows: "Quitter avec des modifications non enregistrées ?",
       messageWindows:
-        "Ces fichiers contiennent des modifications non enregistrées : {{names}}. Quitter les supprime.",
+        "Ces fichiers contiennent des modifications non enregistrées : {{names}}. Quitter les supprime.",
       messageNoNamesWindows: "Des modifications ne sont pas enregistrées. Quitter les supprime.",
       quitWindows: "Quitter sans enregistrer",
       restartTitle: "Redémarrer avec des modifications non enregistrées ?",
       restartMessage:
-        "Mokun redémarre pour installer la mise à jour. Ces fichiers contiennent des modifications non enregistrées : {{names}}. Redémarrer les supprime.",
+        "Mokun redémarre pour installer la mise à jour. Ces fichiers contiennent des modifications non enregistrées : {{names}}. Redémarrer les supprime.",
       restartMessageNoNames:
         "Mokun redémarre pour installer la mise à jour. Des modifications ne sont pas enregistrées. Redémarrer les supprime."
     },

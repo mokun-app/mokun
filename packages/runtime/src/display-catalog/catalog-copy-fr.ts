@@ -111,8 +111,11 @@ export const CATALOG_COPY_FR: CatalogCopy = {
     mapbox: "Cartes, géocodage et itinéraires"
   },
   commands: {
-    compact: { label: "Compact", detail: "Résumer maintenant l’ancien contexte en une passerelle" },
-    goal: { label: "Objectif", detail: "Ne pas s’arrêter pour demander avant la fin de la tâche" },
+    compact: { label: "Compacter", detail: "Résumer maintenant l’ancien contexte" },
+    goal: {
+      label: "Objectif",
+      detail: "Continuer sans vous interrompre jusqu’à la fin de la tâche"
+    },
     dashboard: {
       label: "Tableau de bord",
       detail: "KPI, classements, données métier ou opérationnelles"
@@ -124,7 +127,7 @@ export const CATALOG_COPY_FR: CatalogCopy = {
     tracker: { label: "Suivi", detail: "Forme, habitudes, santé, progrès, notes et routines" },
     whiteboard: {
       label: "Tableau blanc",
-      detail: "Des cadres à déplacer, redimensionner et annoter"
+      detail: "Cadres à déplacer, redimensionner et annoter"
     },
     widget: {
       label: "Widget intégré",
@@ -144,7 +147,7 @@ export const CATALOG_COPY_FR: CatalogCopy = {
     },
     report: {
       label: "Rapport",
-      detail: "Une page de rapport conçue à partir de sources ou de votre propre contenu"
+      detail: "Page de rapport conçue à partir de sources ou de votre propre contenu"
     },
     compare: { label: "Comparer", detail: "Critères, compromis et recommandation" },
     summarize: {

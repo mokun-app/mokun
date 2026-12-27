@@ -25,7 +25,7 @@
     <string name="browser_answer_failed">页面未接受该回答。</string>
     <string name="browser_not_connected">运行时未连接。</string>
     <string name="browser_new_page">新页面</string>
-    <string name="browser_new_page_hint">打开一个地址，或让聊天打开一个页面。</string>
+    <string name="browser_new_page_hint">打开网址，或在聊天中让 Mokun 打开页面。</string>
     <string name="browser_address_or_search">地址或搜索</string>
     <string name="browser_running_here">在此聊天中运行</string>
     <string name="browser_recent">此项目中最近打开</string>
@@ -41,8 +41,8 @@
     <string name="browser_prompt_says">%1$s 提示</string>
     <string name="browser_prompt_ok">确定</string>
     <string name="browser_prompt_cancel">取消</string>
-    <string name="browser_prompt_file">此页面需要你选择一个文件。请在 %1$s 上回应。</string>
-    <string name="browser_prompt_passkey">此页面需要通行密钥。请在 %1$s 上回应。</string>
+    <string name="browser_prompt_file">此页面需要你选择一个文件。请在 %1$s 上操作。</string>
+    <string name="browser_prompt_passkey">此页面需要通行密钥。请在 %1$s 上处理。</string>
     <string name="browser_prompt_choose">选择一项</string>
     <string name="browser_prompt_username">用户名</string>
     <string name="browser_prompt_password">密码</string>
@@ -57,6 +57,6 @@
     <string name="browser_pointer_paused">已暂停</string>
     <string name="browser_task_running">正在运行</string>
     <string name="browser_task_exit">退出码 %1$d</string>
-    <string name="browser_task_signal">被信号 %1$s 终止</string>
+    <string name="browser_task_signal">因信号 %1$s 终止</string>
     <string name="browser_task_exited">已退出</string>
 </resources>

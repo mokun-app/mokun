@@ -46,7 +46,7 @@ export const STEP_TITLES_RUNNING_DE: StepRunningTitleTable = {
   reading_skill: "Lese den Skill",
   checking_app_status: "Prüfe die Mokun-Einstellungen",
   synthesizing_skill: "Erstelle einen Skill",
-  using_sub_agent: "Setze einen Sub-Agent ein",
+  using_sub_agent: "Setze einen Sub-Agenten ein",
   updating_todos: "Aktualisiere die Aufgabenliste",
   updating_workplan: "Aktualisiere den Arbeitsplan",
   switching_run_goal: "Ändere das Ziel des Laufs",

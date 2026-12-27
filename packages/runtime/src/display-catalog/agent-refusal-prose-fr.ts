@@ -12,7 +12,7 @@ export const AGENT_REFUSAL_PROSE_FR: Readonly<Record<AgentRefusalProseKey, Phras
   "grant.error.not_a_connection": "« {name} » n’est pas une connexion de cette app",
   "grant.error.tool_not_of": "« {tool} » n’est pas un outil de « {server} »",
   "grant.error.tool_not_listed": "« {tool} » n’est pas un outil actuellement répertorié",
-  "grant.error.folder_needs_path": "Un dossier a besoin d’un chemin",
+  "grant.error.folder_needs_path": "Un dossier doit avoir un chemin",
   "grant.error.folder_is_home": "Indiquez un dossier situé dans votre dossier personnel",
   "grant.error.folder_not_absolute": "Utilisez un chemin absolu ou commençant par ~/.",
   "grant.error.folder_too_broad":
@@ -29,7 +29,7 @@ export const AGENT_REFUSAL_PROSE_FR: Readonly<Record<AgentRefusalProseKey, Phras
   "grant.error.shared_suffix":
     "« {host} » couvre tous les sites situés en dessous : indiquez un seul site",
   "grant.error.not_public_site": "« {host} » n’est pas un site web public",
-  "grant.error.command_empty": "Une règle de commande a besoin d’une commande",
+  "grant.error.command_empty": "Une règle de commande doit indiquer une commande",
   "grant.error.command_not_plain":
     "« {command} » n’est pas une commande simple : autorisez chaque commande séparément, sans redirection ni shell imbriqué",
   "grant.error.command_not_rule": "« {command} » n’est pas une règle de commande",
@@ -43,6 +43,7 @@ export const AGENT_REFUSAL_PROSE_FR: Readonly<Record<AgentRefusalProseKey, Phras
   "run.error.wrong_runtime":
     "Les automatisations s’exécutent dans le chat de Mokun, pas dans un projet de code.",
   "trigger.error.folder_refused": "Le dossier {folder} ne peut pas être surveillé. {reason}",
-  "trigger.error.folder_unwatchable": "Mokun ne peut pas surveiller le dossier {folder} : {detail}",
+  "trigger.error.folder_unwatchable":
+    "Mokun ne peut pas surveiller le dossier {folder}\u00a0: {detail}",
   "trigger.error.watch_stopped": "Mokun ne surveille plus le dossier {folder}."
 };

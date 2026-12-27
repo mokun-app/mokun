@@ -17,7 +17,7 @@
     <string name="project_delete_confirm">プロジェクトとそのチャットを削除</string>
     <string name="project_change_failed">プロジェクトを変更できませんでした</string>
     <string name="project_create_failed">プロジェクトを作成できませんでした。</string>
-    <string name="project_instructions_failed">指示を読み込めませんでした。新しく書かない限り、保存しても変更されません。</string>
+    <string name="project_instructions_failed">指示を読み込めませんでした。新しく入力しない限り、保存しても現在の内容が維持されます。</string>
     <string name="project_instructions_none">まだありません</string>
     <string name="project_dismiss">OK</string>
     <string name="project_instructions_set">設定済み</string>

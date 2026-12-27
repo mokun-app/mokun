@@ -587,7 +587,7 @@ export const browser: SectionCatalogs<typeof en> = {
         "{{host}} presentó un certificado en el que el navegador de Mokun no confía. Es normal en un router u otro dispositivo de tu propia red, pero también puede significar que alguien está interceptando la conexión.",
       hostname:
         "{{host}} presentó un certificado emitido para otro nombre. Puede que alguien esté interceptando la conexión.",
-      expired: "El certificado de {{host}} ha caducado o todavía no es válido.",
+      expired: "El certificado de {{host}} expiró o todavía no es válido.",
       other: "El certificado de {{host}} no es válido.",
       blocked:
         "{{host}} presentó un certificado que no se puede aceptar, así que la página permanece cerrada.",
@@ -795,7 +795,7 @@ export const browser: SectionCatalogs<typeof en> = {
       openAria: "Ouvrir {{name}}",
       startAria: "Lancer {{name}}",
       starting: "Lancement de {{name}}…",
-      startFailed: "Impossible de lancer « {{name}} ».",
+      startFailed: "Impossible de lancer « {{name}} ».",
       title: "Nouvelle page",
       subtitle: "Saisissez une adresse ci-dessus ou ouvrez une page de ce projet.",
       addressPrompt: "Adresse, recherche ou nom de serveur",
@@ -911,11 +911,11 @@ export const browser: SectionCatalogs<typeof en> = {
       saveName: "Nom du parcours",
       saveConfirm: "Enregistrer",
       saveCancel: "Annuler",
-      saved_one: "Parcours « {{name}} » enregistré · {{count}} étape",
-      saved_other: "Parcours « {{name}} » enregistré · {{count}} étapes",
-      saved_many: "Parcours « {{name}} » enregistré · {{count}} étapes",
+      saved_one: "Parcours « {{name}} » enregistré · {{count}} étape",
+      saved_other: "Parcours « {{name}} » enregistré · {{count}} étapes",
+      saved_many: "Parcours « {{name}} » enregistré · {{count}} d’étapes",
       saveFailed: "Le parcours n’a pas pu être enregistré.",
-      replaceTitle: "Remplacer le parcours « {{name}} » ?",
+      replaceTitle: "Remplacer le parcours « {{name}} » ?",
       replaceMessage: "Un parcours portant ce nom existe déjà.",
       replace: "Remplacer"
     },
@@ -1102,7 +1102,7 @@ export const browser: SectionCatalogs<typeof en> = {
       pickArea: "选择区域并作为图片附加",
       suggestions: "地址建议",
       leaveHint: "按键会发送到页面。按 Ctrl+F6 或 Shift+Esc 可回到浏览器控件。",
-      areaCaption: "在页面上拖动以选择区域 · 按 Esc 取消"
+      areaCaption: "在页面上拖动选择区域 · 按 Esc 取消"
     },
     find: {
       label: "在页面中查找",
@@ -1295,10 +1295,10 @@ export const browser: SectionCatalogs<typeof en> = {
     prompt: {
       passkeyCreateTitle: "このサイトがパスキーの作成を求めています",
       passkeyCreateBody:
-        "Mokun のブラウザではパスキーを保存できません。ご自身のブラウザで作成するか、サイト上でこの手順をスキップしてください。",
+        "Mokun のブラウザではパスキーを保存できません。お使いのブラウザで作成するか、サイト上でこの手順をスキップしてください。",
       passkeySignInTitle: "このサイトがパスキーを求めています",
       passkeySignInBody:
-        "Mokun のブラウザからは{{device}}のパスキーにアクセスできません。サイトで別のサインイン方法を選ぶか、ご自身のブラウザで続けるか、そのブラウザからサインイン情報を読み込んでください。",
+        "Mokun のブラウザからは{{device}}のパスキーにアクセスできません。サイトで別のサインイン方法を選ぶか、お使いのブラウザで続けるか、そのブラウザからサインイン情報を読み込んでください。",
       chooseFilesTitle: "アップロードするファイルを選択",
       chooseFileTitle: "アップロードするファイルを選択",
       accepts: "このサイトで使用できる形式：{{types}}",
@@ -1430,7 +1430,7 @@ export const browser: SectionCatalogs<typeof en> = {
     },
     cookies: {
       title: "ブラウザから Cookie を読み込む",
-      subtitle: "ご自身のブラウザと同じように、Mokun のブラウザで Web サイトにサインインします",
+      subtitle: "お使いのブラウザと同じように、Mokun のブラウザで Web サイトにサインインします",
       from: "読み込み元",
       browser: "ブラウザ",
       lookingForBrowsers: "ブラウザを検索中…",
@@ -1441,9 +1441,9 @@ export const browser: SectionCatalogs<typeof en> = {
       staySignedIn: "セッションをまたいでサインインを維持",
       staySignedInHint: "再起動後も Mokun のブラウザでサインインしたままになります",
       needsKeyring: "システムのキーチェーンが必要です。サインインは Mokun を終了するまで有効です",
-      note: "読み込む Web サイトはご自身で選べます。データが{{device}}の外に出ることはありません。エージェントはブラウザで作業する際にこれらのサインイン情報を使用できます。",
+      note: "読み込む Web サイトは自分で選べます。データが{{device}}の外に出ることはありません。エージェントはブラウザで作業する際にこれらのサインイン情報を使用できます。",
       noteUnlock:
-        "読み込む Web サイトはご自身で選べます。データが{{device}}の外に出ることはありません。{{browser}} の保存データのロック解除をシステムから求められる場合があります。エージェントはブラウザで作業する際にこれらのサインイン情報を使用できます。",
+        "読み込む Web サイトは自分で選べます。データが{{device}}の外に出ることはありません。{{browser}} の保存データのロック解除をシステムから求められる場合があります。エージェントはブラウザで作業する際にこれらのサインイン情報を使用できます。",
       notNow: "後で",
       import: "読み込む",
       cancel: "キャンセル",

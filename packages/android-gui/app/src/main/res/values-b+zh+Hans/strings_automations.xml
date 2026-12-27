@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="automations_paused_title">所有自动化均已暂停</string>
-    <string name="automations_paused_body">没有任何计划或文件夹会启动自动化。@ 和“立即运行”仍然可用。</string>
+    <string name="automations_paused_body">定时计划和文件夹都不会启动自动化。@ 和“立即运行”仍然可用。</string>
     <string name="automations_resume_all">恢复所有自动化</string>
     <string name="automations_pause_all">暂停所有自动化</string>
     <string name="automations_more_all">所有自动化的更多操作</string>
@@ -14,8 +14,8 @@
     <string name="automations_allow_note">可在此处仅允许一次，或在你的 %1$s 上始终允许。</string>
     <string name="automations_waiting_header">等待你处理</string>
     <string name="automations_waiting_footer">等待中的运行只是暂停，并未取消。它请求了权限范围之外的操作，你处理后会继续运行。</string>
-    <string name="automations_dry_reads">服务器声明它只会读取。</string>
-    <string name="automations_dry_destructive">服务器声明它会删除或覆盖内容。</string>
+    <string name="automations_dry_reads">服务器声明该操作仅读取数据。</string>
+    <string name="automations_dry_destructive">服务器声明该操作会删除或覆盖内容。</string>
     <string name="automations_dry_run">真实运行</string>
     <string name="automations_dry_skip">跳过</string>
     <string name="automations_dry_run_for">为 %1$s 真实运行</string>
@@ -34,7 +34,7 @@
     <string name="automations_agents_failed">无法加载自动化</string>
     <string name="automations_agents_empty">还没有自动化。请在你的 %1$s 上创建自动化。</string>
     <string name="automations_trust_title">在你的 %1$s 上信任</string>
-    <string name="automations_trust_note">在你的 %1$s 上信任之前，它不会自行运行，“立即运行”也会被拒绝。</string>
+    <string name="automations_trust_note">在你的 %1$s 上信任它之前，它不会自行运行，也无法使用“立即运行”。</string>
     <string name="automations_active">已启用</string>
     <string name="automations_active_for">%1$s 已启用</string>
     <string name="automations_run_now">立即运行</string>

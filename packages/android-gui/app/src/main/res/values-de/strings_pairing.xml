@@ -10,11 +10,11 @@
     <string name="pair_keystore_refused">Der Kopplungsschlüssel ließ sich auf diesem Smartphone nicht speichern. Es wurde nichts hinzugefügt.</string>
     <string name="pair_failed_expired">Dieser Kopplungscode ist abgelaufen.</string>
     <string name="pair_failed_rejected">Der Computer hat diesen Code abgelehnt. Vielleicht wurde er schon benutzt.</string>
-    <string name="pair_failed_locked">Von dieser Adresse wurden zu viele falsche Codes versucht.</string>
+    <string name="pair_failed_locked">Von dieser Adresse wurden zu viele falsche Codes eingegeben.</string>
     <string name="pair_failed_unreachable">Der Computer ist nicht erreichbar.</string>
     <string name="pair_failed_certificate">Der Computer hat ein anderes Zertifikat vorgelegt als im Code, deshalb wurde nichts gesendet.</string>
     <string name="pair_failed_local_network">Der Zugriff auf das lokale Netzwerk ist für diese App aus.</string>
-    <string name="pair_failed_unreadable">Der Computer hat in einer Form geantwortet, die diese App nicht versteht.</string>
+    <string name="pair_failed_unreadable">Der Computer hat eine Antwort gesendet, die diese App nicht versteht.</string>
     <string name="pair_next_new_code">Erstelle auf dem Computer einen neuen Code und scanne ihn.</string>
     <string name="pair_next_wait">Warte ein paar Minuten und versuche es dann erneut.</string>
     <string name="pair_next_same_network">Prüfe, ob Smartphone und Computer im selben Netzwerk sind.</string>

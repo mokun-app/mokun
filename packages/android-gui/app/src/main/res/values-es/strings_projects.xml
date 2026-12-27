@@ -23,7 +23,7 @@
     <string name="project_instructions_set">Definidas</string>
     <string name="project_instructions_loading">Cargando instrucciones…</string>
     <string name="project_missing_title">Este proyecto ya no está en tu equipo</string>
-    <string name="project_missing_message">Se eliminó o se movió allí. Vuelve a la lista para ver tus proyectos.</string>
+    <string name="project_missing_message">Se eliminó o se movió de ubicación. Vuelve a la lista para ver tus proyectos.</string>
     <string name="project_no_answer">Tu equipo no respondió. Comprueba la conexión y vuelve a intentarlo.</string>
     <string name="project_icon_folder">Carpeta</string>
     <string name="project_icon_rocket_launch">Cohete</string>

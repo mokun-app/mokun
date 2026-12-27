@@ -30,7 +30,7 @@
     <string name="archive_empty">No hay chats archivados</string>
     <string name="search_no_results">Sin resultados</string>
     <string name="search_unavailable">La búsqueda necesita tu equipo y ahora no está disponible.</string>
-    <string name="search_from_copy">Resultados de la copia de este teléfono; tu equipo no está disponible.</string>
+    <string name="search_from_copy">Resultados de la copia guardada en este teléfono; tu equipo no está disponible.</string>
     <string name="search_files">Archivos</string>
     <string name="search_scope_all">Todos los chats</string>
     <string name="search_scope_archived">Archivados</string>

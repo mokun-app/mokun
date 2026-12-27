@@ -34,7 +34,7 @@
     <string name="browser_new_page_hint">Ouvrez une adresse ou demandez au chat d’ouvrir une page.</string>
     <string name="browser_address_or_search">Adresse ou recherche</string>
     <string name="browser_running_here">En cours dans ce chat</string>
-    <string name="browser_recent">Récemment dans ce projet</string>
+    <string name="browser_recent">Pages récentes dans ce projet</string>
     <string name="browser_started">Démarré %1$s</string>
     <string name="browser_cert_title">Votre connexion n’est pas privée</string>
     <string name="browser_cert_untrusted">%1$s a présenté un certificat auquel le navigateur de Mokun ne fait pas confiance. C’est normal pour un routeur ou un autre appareil de votre propre réseau, mais cela peut aussi signifier que quelqu’un intercepte la connexion.</string>
@@ -48,7 +48,7 @@
     <string name="browser_prompt_ok">OK</string>
     <string name="browser_prompt_cancel">Annuler</string>
     <string name="browser_prompt_file">Cette page demande de choisir un fichier. Répondez sur le %1$s.</string>
-    <string name="browser_prompt_passkey">Cette page demande une passkey. Répondez sur le %1$s.</string>
+    <string name="browser_prompt_passkey">Cette page demande une clé d’accès. Répondez sur le %1$s.</string>
     <string name="browser_prompt_choose">Choisir une option</string>
     <string name="browser_prompt_username">Nom d’utilisateur</string>
     <string name="browser_prompt_password">Mot de passe</string>

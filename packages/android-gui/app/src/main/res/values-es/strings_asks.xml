@@ -8,7 +8,7 @@
     <string name="asks_run_for_real">Ejecutar de verdad</string>
     <string name="asks_dry_run_hint">Mokun está comprobando qué haría esta herramienta. Permítela para ejecutarla de verdad u omítela.</string>
     <string name="asks_refused_note">Mokun no ejecutará esto.</string>
-    <string name="asks_not_remembered_note">Esto no se puede recordar: se te preguntará cada vez.</string>
+    <string name="asks_not_remembered_note">Esto no se puede recordar: se te preguntará siempre.</string>
     <string name="asks_agent_purpose">Agente: %1$s</string>
     <string name="asks_remember_menu">Recordar esta respuesta</string>
     <string name="asks_unknown_title">Solicitud no reconocida</string>

@@ -692,7 +692,7 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       removeChip: "Retirer {{label}}",
       projects: "Projets",
       projectHelp:
-        "{{name}} devient un projet Mokun ; sa mémoire va là plutôt que dans vos chats généraux.",
+        "{{name}} devient un projet Mokun ; sa mémoire va là plutôt que dans vos chats généraux.",
       memories: "Souvenirs",
       kept: "{{kept}} sur {{total}} conservés",
       none: "Aucun souvenir trouvé.",
@@ -755,21 +755,21 @@ export const importAssistants: SectionCatalogs<typeof en> = {
       where_many: "Où doivent aller les {{count, number}} autres chats ?",
       where_other: "Où doivent aller les {{count, number}} autres chats ?",
       sidebar:
-        "Dans la barre latérale, dans un dossier nommé Importés. En lecture seule, marqués {{app}} ; vous pouvez poursuivre n’importe lequel comme un nouveau chat.",
+        "Dans la barre latérale, dans un dossier nommé Importés. En lecture seule, marqués {{app}} ; vous pouvez poursuivre n’importe lequel comme un nouveau chat.",
       searchable:
-        "Uniquement disponibles dans la recherche. Masqués de la barre latérale ; Mokun y puise dès que vous posez une question.",
+        "Uniquement disponibles dans la recherche. Masqués de la barre latérale ; Mokun y puise dès que vous posez une question.",
       leave: "Les laisser de côté",
       learn: "Apprendre à vous connaître grâce à ces chats ?",
       learnHint: "Mokun les lit en arrière-plan et vous propose des souvenirs à examiner.",
       learnLocal: "Oui, sur {{device}} avec {{model}}. Rien ne quitte {{device}}.",
-      learnCloud: "Oui, avec {{model}}. Plus rapide ; vos chats sont envoyés à {{provider}}.",
+      learnCloud: "Oui, avec {{model}}. Plus rapide ; vos chats sont envoyés à {{provider}}.",
       learnNo: "Non",
       learnNeedsModel: "Ajoutez un modèle pour que Mokun puisse apprendre de vos chats.",
       instructionsTitle: "Instructions personnalisées",
       instructionsText: "Elles vont dans « {{field}} », que vous voyez dans la révision.",
       waitTitle: "Vous attendez encore un export ?",
       waitText:
-        "ChatGPT l’envoie par e-mail, ce qui peut prendre jusqu’à 7 jours ; le lien de Claude est valable 24 heures. Terminez la configuration maintenant et importez-le plus tard depuis {{where}}.",
+        "ChatGPT l’envoie par e-mail, ce qui peut prendre jusqu’à 7 jours ; le lien de Claude est valable 24 heures. Terminez la configuration maintenant et importez-le plus tard depuis {{where}}.",
       footnote:
         "Rien n’est enregistré tant que vous ne continuez pas. Un clic dans les Paramètres annule tout l’import.",
       importProjects_one: "Importer {{count, number}} projet et les chats",

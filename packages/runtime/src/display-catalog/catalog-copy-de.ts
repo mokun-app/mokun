@@ -111,7 +111,7 @@ export const CATALOG_COPY_DE: CatalogCopy = {
     mapbox: "Karten, Geocodierung und Routen"
   },
   commands: {
-    compact: { label: "Kompakt", detail: "Älteren Kontext jetzt zusammenfassen" },
+    compact: { label: "Komprimieren", detail: "Älteren Kontext jetzt zusammenfassen" },
     goal: { label: "Ziel", detail: "Nicht nachfragen, bis die Aufgabe erledigt ist" },
     dashboard: { label: "Dashboard", detail: "KPIs, Rankings, Geschäfts- oder Betriebsdaten" },
     planner: {
@@ -144,14 +144,14 @@ export const CATALOG_COPY_DE: CatalogCopy = {
     },
     report: {
       label: "Bericht",
-      detail: "Eine gestaltete Berichtsseite aus Quellen oder deinen eigenen Inhalten"
+      detail: "Gestaltete Berichtsseite aus Quellen oder deinen eigenen Inhalten"
     },
     compare: { label: "Vergleichen", detail: "Kriterien, Abwägungen und Empfehlung" },
     summarize: {
       label: "Zusammenfassen",
       detail: "Kontext zu Entscheidungen und nächsten Schritten verdichten"
     },
-    review: { label: "Prüfen", detail: "Bugs, Risiken, Regressionen und Testlücken finden" },
+    review: { label: "Review", detail: "Bugs, Risiken, Regressionen und Testlücken finden" },
     debug: { label: "Debuggen", detail: "Reproduzieren, Belege prüfen, Ursache beheben" },
     fix: { label: "Beheben", detail: "Gezielte Reparatur mit Überprüfung" },
     test: { label: "Testen", detail: "Gezielte Verhaltenstests hinzufügen oder ausführen" },
@@ -160,7 +160,7 @@ export const CATALOG_COPY_DE: CatalogCopy = {
     explain: { label: "Erklären", detail: "Fundierte Erklärung von Code, Dateien oder Konzepten" },
     security: {
       label: "Sicherheit",
-      detail: "Injection, Berechtigungen, Secrets, Auth und Datenlecks untersuchen"
+      detail: "Injection, Berechtigungen, Secrets, Anmeldung und Datenlecks prüfen"
     },
     commit: {
       label: "Commit vorbereiten",

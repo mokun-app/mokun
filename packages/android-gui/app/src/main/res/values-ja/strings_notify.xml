@@ -27,7 +27,7 @@
     <string name="notify_ongoing">応答の作成中に通知を表示</string>
     <string name="notify_connected_only">このアプリが %1$s に接続されている間、通知が届きます。</string>
     <string name="notify_allow_title">通知を許可</string>
-    <string name="notify_allow_reason">応答の準備ができたときや Mokun が待っているときにお知らせします。%1$s の外には何も出ません。</string>
+    <string name="notify_allow_reason">応答の準備ができたときや Mokun が待っているときにお知らせします。データが %1$s の外に出ることはありません。</string>
     <string name="notify_allow">許可</string>
     <string name="notify_not_now">今はしない</string>
     <string name="notify_open_system">システム設定で通知を許可</string>

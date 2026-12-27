@@ -79,7 +79,7 @@
     <string name="tr_steps_title">Activité</string>
     <string name="tr_stopped">Arrêté</string>
     <string name="tr_sub_agent">Sous-agent</string>
-    <string name="tr_targets_and_more">%1$s et %2$d de plus</string>
+    <string name="tr_targets_and_more">%1$s et %2$d autres</string>
     <string name="tr_thinking">Réflexion</string>
     <string name="tr_thought_briefly">Brève réflexion</string>
     <string name="tr_thought_for">Réflexion de %1$s</string>
@@ -88,7 +88,7 @@
     <string name="tr_waiting_input">En attente de votre réponse…</string>
     <string name="tr_waiting_permission">En attente de votre approbation…</string>
     <string name="tr_waiting_provider">En attente du fournisseur…</string>
-    <string name="tr_working">Travaille</string>
+    <string name="tr_working">En cours</string>
     <string name="tr_file_undo">Annuler les modifications de ce fichier</string>
     <string name="tr_file_actions">Actions du fichier</string>
     <string name="tr_step_failed_plain">Un problème est survenu.</string>

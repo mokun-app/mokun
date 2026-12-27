@@ -33,7 +33,7 @@ export const STEP_TITLES_RUNNING_ZH_HANS: StepRunningTitleTable = {
   creating_board: "正在创建白板",
   creating_file: "正在创建文件",
   updating_artifact: "正在更新文件",
-  patching_artifact: "正在修补文件",
+  patching_artifact: "正在修改文件",
   validating_artifact: "正在验证文件",
   listing_artifacts: "正在列出文件",
   reading_craft_guide: "正在读取设计指南",

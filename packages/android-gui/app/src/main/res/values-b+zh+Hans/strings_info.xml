@@ -13,7 +13,7 @@
     <string name="info_folder_error">文件夹：部分文件无法读取</string>
     <string name="info_context_window">上下文窗口</string>
     <string name="info_context_summary">%1$s 个 token · %2$d%%</string>
-    <string name="info_context_assumed">服务器未报告其上下文窗口，因此此大小为假定值。如有误，请在“设置 › 高级 › 上下文”中设置。</string>
+    <string name="info_context_assumed">服务器未报告上下文窗口，当前大小为估算值。如有误，请在“设置 › 高级 › 上下文”中修改。</string>
     <string name="info_plan">计划</string>
     <string name="info_expanded">已展开</string>
     <string name="info_collapsed">已折叠</string>
@@ -55,7 +55,7 @@
         <item quantity="other">未显示 %1$d 个更早的步骤</item>
     </plurals>
     <string name="info_tools_builtin">内置</string>
-    <string name="info_connector_bundled">内置</string>
+    <string name="info_connector_bundled">随附</string>
     <string name="info_connectors_none">没有连接器</string>
     <string name="info_connectors_none_message">请在 %1$s 上的 Mokun 应用中添加连接器。它们会显示在这里，可按项目启用。</string>
     <string name="info_connectors_note">这些连接器在你的 %1$s 上运行。这里只显示在 %1$s 的设置中启用的连接器，且只有你打开的连接器才能在此项目的聊天中调用。</string>

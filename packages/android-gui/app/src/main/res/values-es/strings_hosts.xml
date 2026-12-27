@@ -5,7 +5,7 @@
     <string name="hosts_needs_pairing">Vincula de nuevo para conectar</string>
     <string name="hosts_remove">Quitar</string>
     <string name="hosts_remove_title">¿Quitar %1$s?</string>
-    <string name="hosts_remove_message">Este teléfono cierra sesión en el equipo si puede llegar a él y luego lo olvida.</string>
+    <string name="hosts_remove_message">Este teléfono cierra sesión en el equipo si puede conectarse a él y luego lo olvida.</string>
     <string name="hosts_rename_title">Renombrar equipo</string>
     <string name="hosts_rename_hint">Nombre</string>
     <string name="welcome_title">Tu Mokun, en el bolsillo</string>
@@ -14,5 +14,5 @@
     <string name="welcome_type_link">Escribir el enlace</string>
     <string name="hosts_default_name">Mi %1$s</string>
     <string name="hosts_footer_enable">Mokun Companion se conecta a la app Mokun de tu equipo. Actívalo allí: Mokun → Ajustes → App complementaria.</string>
-    <string name="hosts_footer_remove">Mantén pulsado un equipo para renombrarlo, vincularlo de nuevo o quitarlo. La clave de vinculación se queda en el almacén de claves de este teléfono.</string>
+    <string name="hosts_footer_remove">Mantén presionado un equipo para renombrarlo, vincularlo de nuevo o quitarlo. La clave de vinculación se guarda en el almacén de claves de este teléfono.</string>
 </resources>

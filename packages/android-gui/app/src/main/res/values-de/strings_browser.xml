@@ -39,13 +39,13 @@
     <string name="browser_cert_expired">Das Zertifikat von %1$s ist abgelaufen oder noch nicht gültig.</string>
     <string name="browser_cert_other">Das Zertifikat von %1$s ist ungültig.</string>
     <string name="browser_cert_refused">%1$s hat ein Zertifikat vorgelegt, das sich nicht akzeptieren lässt. Die Seite bleibt deshalb geschlossen.</string>
-    <string name="browser_cert_back">Zurück zur Sicherheit</string>
+    <string name="browser_cert_back">Zurück zu einer sicheren Seite</string>
     <string name="browser_cert_proceed">Trotzdem fortfahren (unsicher)</string>
     <string name="browser_prompt_says">%1$s meldet</string>
     <string name="browser_prompt_ok">OK</string>
     <string name="browser_prompt_cancel">Abbrechen</string>
-    <string name="browser_prompt_file">Diese Seite möchte, dass du eine Datei auswählst. Beantworte das am %1$s.</string>
-    <string name="browser_prompt_passkey">Diese Seite fragt nach einem Passkey. Beantworte das am %1$s.</string>
+    <string name="browser_prompt_file">Diese Seite möchte, dass du eine Datei auswählst. Wähle sie auf deinem %1$s aus.</string>
+    <string name="browser_prompt_passkey">Diese Seite fragt nach einem Passkey. Bestätige das auf deinem %1$s.</string>
     <string name="browser_prompt_choose">Option wählen</string>
     <string name="browser_prompt_username">Benutzername</string>
     <string name="browser_prompt_password">Passwort</string>

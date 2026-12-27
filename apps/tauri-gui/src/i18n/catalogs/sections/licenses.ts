@@ -78,7 +78,7 @@ export const licenses: SectionCatalogs<typeof en> = {
     matches_one: "{{count}} résultat",
     matches_many: "{{count}} de résultats",
     matches_other: "{{count}} résultats",
-    hitLabel: "Page {{page}} : {{preview}}",
+    hitLabel: "Page {{page}}\u00a0: {{preview}}",
     page: "Page {{page}} sur {{total}}",
     previous: "Page précédente",
     next: "Page suivante",

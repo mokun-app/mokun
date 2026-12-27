@@ -14,8 +14,8 @@
     <string name="automations_allow_note">ここでは今回のみ許可できます。常に許可するには %1$s で設定してください。</string>
     <string name="automations_waiting_header">応答待ち</string>
     <string name="automations_waiting_footer">待機中の実行は一時停止しているだけで、キャンセルされていません。権限の範囲外の操作を求めており、応答すると続行します。</string>
-    <string name="automations_dry_reads">サーバは読み取りのみと申告しています。</string>
-    <string name="automations_dry_destructive">サーバは削除または上書きすると申告しています。</string>
+    <string name="automations_dry_reads">サーバは読み取りのみと報告しています。</string>
+    <string name="automations_dry_destructive">サーバは削除または上書きすると報告しています。</string>
     <string name="automations_dry_run">実際に実行</string>
     <string name="automations_dry_skip">スキップ</string>
     <string name="automations_dry_run_for">%1$s を実際に実行</string>

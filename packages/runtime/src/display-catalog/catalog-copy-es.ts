@@ -111,7 +111,7 @@ export const CATALOG_COPY_ES: CatalogCopy = {
     mapbox: "Mapas, geocodificación e indicaciones"
   },
   commands: {
-    compact: { label: "Compacto", detail: "Resumir ahora el contexto anterior en un puente" },
+    compact: { label: "Compactar", detail: "Resumir ahora el contexto anterior" },
     goal: { label: "Objetivo", detail: "No parar a preguntar hasta terminar la tarea" },
     dashboard: { label: "Panel", detail: "KPI, rankings, datos de negocio u operativos" },
     planner: {
@@ -122,7 +122,7 @@ export const CATALOG_COPY_ES: CatalogCopy = {
     whiteboard: { label: "Pizarra", detail: "Marcos que arrastras, redimensionas y anotas" },
     widget: {
       label: "Widget integrado",
-      detail: "Tabla, tarjetas, lista de comprobación, métricas o cronología nativas y compactas"
+      detail: "Tabla, tarjetas, lista de verificación, métricas o línea de tiempo compactas"
     },
     table: {
       label: "Tabla",
@@ -135,19 +135,19 @@ export const CATALOG_COPY_ES: CatalogCopy = {
     research: { label: "Investigar", detail: "Reunir fuentes actuales y sintetizar los hallazgos" },
     report: {
       label: "Informe",
-      detail: "Una página de informe diseñada a partir de fuentes o de tu propio contenido"
+      detail: "Página de informe diseñada a partir de fuentes o de tu propio contenido"
     },
     compare: { label: "Comparar", detail: "Criterios, pros y contras y recomendación" },
     summarize: { label: "Resumir", detail: "Condensar el contexto en decisiones y próximos pasos" },
     review: {
       label: "Revisar",
-      detail: "Encontrar bugs, riesgos, regresiones y huecos en los tests"
+      detail: "Encontrar bugs, riesgos, regresiones y pruebas faltantes"
     },
     debug: {
       label: "Depurar",
       detail: "Reproducir, examinar la evidencia, corregir la causa raíz"
     },
-    fix: { label: "Corregir", detail: "Reparación acotada con verificación" },
+    fix: { label: "Corregir", detail: "Corrección puntual con verificación" },
     test: { label: "Probar", detail: "Añadir o ejecutar pruebas de comportamiento específicas" },
     verify: { label: "Verificar", detail: "Comprobar la implementación de principio a fin" },
     refactor: {

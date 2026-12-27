@@ -8,7 +8,7 @@
     <string name="speech_mic_denied">Kein Zugriff auf das Mikrofon – aktiviere ihn in den Einstellungen.</string>
     <string name="speech_no_microphone">Kein Mikrofon verfügbar.</string>
     <string name="speech_dictation_stopped">Diktat beendet.</string>
-    <string name="speech_no_recognizer">Zum Diktieren wird eine lokale Spracherkennung auf diesem Smartphone benötigt, derzeit ist jedoch keine installiert. Mokun sendet deine Stimme stattdessen nicht an einen Server.</string>
+    <string name="speech_no_recognizer">Zum Diktieren wird eine lokale Spracherkennung auf diesem Smartphone benötigt, derzeit ist jedoch keine installiert. Deine Stimme wird stattdessen nicht an einen Server gesendet.</string>
     <string name="speech_language_missing">Kein Spracherkennungsmodell für %1$s.</string>
     <string name="speech_download">Herunterladen</string>
     <string name="speech_stop_reading">Vorlesen stoppen</string>

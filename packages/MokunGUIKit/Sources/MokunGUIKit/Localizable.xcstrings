@@ -2126,7 +2126,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此版本不支持文件选择器——请输入相对于项目的路径。"
+            "value" : "此版本不支持文件选择器——请输入项目相对路径。"
           }
         }
       }
@@ -2821,7 +2821,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已打断"
+            "value" : "已中断"
           }
         }
       }
@@ -6231,7 +6231,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "服务器未报告其上下文窗口，因此此大小为假定值。如有误，请在“设置 › 高级 › 上下文”中设置。"
+            "value" : "服务器未报告上下文窗口大小，当前为估算值。如有误，请在“设置 › 高级 › 上下文”中调整。"
           }
         }
       }
@@ -6405,7 +6405,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "语音跟不上，因此语音模式已结束。"
+            "value" : "语音响应跟不上进度，语音模式已结束。"
           }
         }
       }
@@ -6624,7 +6624,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Denke seit %1$lld min %2$lld s nach"
+            "value" : "Denke seit %1$lld Min. %2$lld Sek. nach"
           }
         },
         "en" : {
@@ -6664,7 +6664,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Denke seit %lld s nach"
+            "value" : "Denke seit %lld Sek. nach"
           }
         },
         "es" : {
@@ -6768,7 +6768,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld min %2$lld s nachgedacht"
+            "value" : "%1$lld Min. %2$lld Sek. nachgedacht"
           }
         },
         "en" : {
@@ -6808,7 +6808,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld s nachgedacht"
+            "value" : "%lld Sek. nachgedacht"
           }
         },
         "es" : {

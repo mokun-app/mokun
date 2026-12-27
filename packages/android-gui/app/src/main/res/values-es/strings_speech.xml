@@ -3,12 +3,12 @@
     <string name="speech_dictate">Dictar</string>
     <string name="speech_stop_dictation">Detener el dictado</string>
     <string name="speech_mic_reason_title">¿Permitir el micrófono?</string>
-    <string name="speech_mic_reason_body">Mokun solo escucha mientras dictas o hablas. La voz se reconoce en este teléfono y el sonido no se envía a ningún sitio.</string>
+    <string name="speech_mic_reason_body">Mokun solo escucha mientras dictas o hablas. La voz se reconoce en este teléfono y el sonido no se envía a ningún lugar.</string>
     <string name="speech_continue">Continuar</string>
     <string name="speech_mic_denied">Acceso al micrófono denegado: actívalo en Ajustes.</string>
     <string name="speech_no_microphone">No hay micrófono disponible.</string>
     <string name="speech_dictation_stopped">Dictado detenido.</string>
-    <string name="speech_no_recognizer">Dictar necesita un reconocedor de voz que funcione en este teléfono y no hay ninguno instalado. Mokun no envía tu voz a un servidor en su lugar.</string>
+    <string name="speech_no_recognizer">Dictar necesita un reconocedor de voz que funcione en este teléfono y no hay ninguno instalado. Mokun nunca envía tu voz a un servidor como alternativa.</string>
     <string name="speech_language_missing">No hay modelo de reconocimiento de voz para %1$s.</string>
     <string name="speech_download">Descargar</string>
     <string name="speech_stop_reading">Dejar de leer</string>
@@ -38,5 +38,5 @@
     <string name="talk_pause_route">La salida de audio cambió. Reanuda cuando quieras.</string>
     <string name="talk_fail_recognizer">El reconocimiento de voz no está disponible en este teléfono.</string>
     <string name="talk_fail_unexpected">El modo de conversación terminó inesperadamente.</string>
-    <string name="talk_fail_audio">El modo de conversación terminó porque otra app tomó el audio.</string>
+    <string name="talk_fail_audio">El modo de conversación terminó porque otra app tomó el control del audio.</string>
 </resources>

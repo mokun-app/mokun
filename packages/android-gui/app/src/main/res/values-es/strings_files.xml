@@ -14,8 +14,8 @@
     <string name="files_open_with">Abrir con…</string>
     <string name="files_too_large">Este archivo es demasiado grande para abrirlo en el teléfono.</string>
     <string name="files_unreadable">El teléfono no puede mostrar este archivo.</string>
-    <string name="files_no_app">Ninguna aplicación del teléfono puede abrir este archivo.</string>
-    <string name="files_system_message">Este tipo de archivo se abre en otra aplicación.</string>
+    <string name="files_no_app">Ninguna app del teléfono puede abrir este archivo.</string>
+    <string name="files_system_message">Este tipo de archivo se abre en otra app.</string>
     <string name="files_page_crashed">Esta página dejó de funcionar.</string>
     <string name="files_pdf_page">Página %1$d de %2$d</string>
     <string name="files_open_address">¿Abrir esta dirección?</string>

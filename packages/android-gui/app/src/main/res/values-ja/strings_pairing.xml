@@ -10,11 +10,11 @@
     <string name="pair_keystore_refused">ペアリングキーをこのスマートフォンに保存できませんでした。何も追加されていません。</string>
     <string name="pair_failed_expired">このペアリングコードは期限切れです。</string>
     <string name="pair_failed_rejected">コンピュータがこのコードを拒否しました。すでに使用済みの可能性があります。</string>
-    <string name="pair_failed_locked">このアドレスから誤ったコードが何度も試されました。</string>
+    <string name="pair_failed_locked">このアドレスから誤ったコードが何度も入力されました。</string>
     <string name="pair_failed_unreachable">コンピュータに接続できませんでした。</string>
     <string name="pair_failed_certificate">コードと異なる証明書が返されたため、何も送信していません。</string>
     <string name="pair_failed_local_network">このアプリのローカルネットワークへのアクセスがオフです。</string>
-    <string name="pair_failed_unreadable">コンピュータの応答をこのアプリが解釈できませんでした。</string>
+    <string name="pair_failed_unreadable">コンピュータからの応答をこのアプリで解釈できませんでした。</string>
     <string name="pair_next_new_code">コンピュータで新しいコードを作成してスキャンしてください。</string>
     <string name="pair_next_wait">数分待ってから、もう一度お試しください。</string>
     <string name="pair_next_same_network">スマートフォンとコンピュータが同じネットワークにあるか確認してください。</string>

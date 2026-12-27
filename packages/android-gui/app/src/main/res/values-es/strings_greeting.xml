@@ -47,7 +47,7 @@
     <string name="welcome_greetings_afternoon_g6">Aprovechemos bien estas horas.</string>
     <string name="welcome_greetings_afternoon_g7">La tarde suele ser, sin hacer ruido, el momento más creativo.</string>
     <string name="welcome_greetings_afternoon_g8">¿Cerrando el día o tomando impulso para un último sprint?</string>
-    <string name="welcome_greetings_afternoon_g9">Un café a mano y a picar código.</string>
+    <string name="welcome_greetings_afternoon_g9">Un café a mano y a escribir código.</string>
     <string name="welcome_greetings_afternoon_g10">El final de la tarde trae buenas sorpresas.</string>
     <string name="welcome_greetings_afternoon_g11">La tarde es perfecta para terminar lo que empezaste.</string>
     <string name="welcome_greetings_afternoon_g12">Una cosa a la vez. ¿Qué toca ahora?</string>
@@ -78,7 +78,7 @@
     <string name="welcome_greetings_lateNight_g11">Horas tranquilas, mente despejada.</string>
     <string name="welcome_greetings_lateNight_g12">¿Todavía por aquí? Aprovechemos el rato.</string>
     <string name="welcome_greetings_lateNight_g13">Todo está en silencio. Aprovechemos esta calma.</string>
-    <string name="welcome_greetings_deepNight_g1">Es tardísimo. ¿En serio seguimos? Vamos, pues.</string>
+    <string name="welcome_greetings_deepNight_g1">Es tardísimo. ¿En serio seguimos? Entonces vamos.</string>
     <string name="welcome_greetings_deepNight_g2">De las horas más tardías nace el código más audaz.</string>
     <string name="welcome_greetings_deepNight_g3">¿A estas horas de la madrugada? Así nacen las leyendas.</string>
     <string name="welcome_greetings_deepNight_g4">El resto duerme; tú estás creando.</string>

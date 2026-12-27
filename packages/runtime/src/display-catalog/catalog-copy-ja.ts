@@ -111,8 +111,8 @@ export const CATALOG_COPY_JA: CatalogCopy = {
     mapbox: "地図、ジオコーディング、ルート案内"
   },
   commands: {
-    compact: { label: "コンパクト", detail: "古いコンテキストを今すぐブリッジに要約" },
-    goal: { label: "目標", detail: "タスクが終わるまで確認のために止まらない" },
+    compact: { label: "圧縮", detail: "古いコンテキストを今すぐ要約" },
+    goal: { label: "目標", detail: "タスクが完了するまで確認を挟まずに続行" },
     dashboard: { label: "ダッシュボード", detail: "KPI、ランキング、ビジネスデータや運用データ" },
     planner: {
       label: "プランナー",
@@ -132,9 +132,9 @@ export const CATALOG_COPY_JA: CatalogCopy = {
     research: { label: "リサーチ", detail: "最新の情報源を集めて結果をまとめる" },
     report: {
       label: "レポート",
-      detail: "情報源やご自身の内容から作る、デザインされたレポートページ"
+      detail: "情報源や自分の内容から作る、デザインされたレポートページ"
     },
-    compare: { label: "比較", detail: "評価基準、トレードオフ、推奨" },
+    compare: { label: "比較", detail: "評価基準、トレードオフ、推奨案" },
     summarize: { label: "要約", detail: "コンテキストを決定事項と次のアクションに要約" },
     review: { label: "レビュー", detail: "バグ、リスク、リグレッション、テストの抜けを見つける" },
     debug: { label: "デバッグ", detail: "再現し、証拠を調べ、根本原因を修正" },
@@ -150,7 +150,7 @@ export const CATALOG_COPY_JA: CatalogCopy = {
     commit: { label: "コミット準備", detail: "差分を要約してコミットメッセージを提案" },
     plan: { label: "プラン", detail: "前提、手順、リスク、検証" },
     prototype: { label: "プロトタイプ", detail: "操作できるプロトタイプやデザインデモ" },
-    handoff: { label: "あとで続ける", detail: "ファイル、状況、次のステップを含む続きのための要約" }
+    handoff: { label: "あとで続ける", detail: "ファイル、状況、次のステップをまとめた再開用の要約" }
   },
   sharedChatSummary: "質問やファイルのやり取り、ちょっとした作業に使える汎用チャットスペース。"
 };

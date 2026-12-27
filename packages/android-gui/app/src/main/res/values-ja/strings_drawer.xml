@@ -30,7 +30,7 @@
     <string name="archive_empty">アーカイブ済みのチャットはありません</string>
     <string name="search_no_results">結果なし</string>
     <string name="search_unavailable">検索にはコンピュータが必要ですが、現在接続できません。</string>
-    <string name="search_from_copy">このスマートフォンのコピーからの結果です。コンピュータには接続できません。</string>
+    <string name="search_from_copy">このスマートフォンに保存されたコピーから検索しました。コンピュータには接続できません。</string>
     <string name="search_files">ファイル</string>
     <string name="search_scope_all">すべてのチャット</string>
     <string name="search_scope_archived">アーカイブ済み</string>

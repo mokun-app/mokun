@@ -5,9 +5,9 @@
     <string name="asks_allow">Autoriser</string>
     <string name="asks_close">Fermer</string>
     <string name="asks_skip">Ignorer</string>
-    <string name="asks_run_for_real">Exécuter pour de bon</string>
-    <string name="asks_dry_run_hint">Mokun vérifie ce que cet outil ferait. Autorisez-le pour l’exécuter pour de bon, ou ignorez-le.</string>
-    <string name="asks_refused_note">Mokun n’exécutera pas ceci.</string>
+    <string name="asks_run_for_real">Exécuter réellement</string>
+    <string name="asks_dry_run_hint">Mokun vérifie ce que cet outil ferait. Autorisez-le pour l’exécuter réellement, ou ignorez-le.</string>
+    <string name="asks_refused_note">Mokun n’exécutera pas cette action.</string>
     <string name="asks_not_remembered_note">Ce choix ne peut pas être mémorisé : la question vous sera posée à chaque fois.</string>
     <string name="asks_agent_purpose">Agent : %1$s</string>
     <string name="asks_remember_menu">Mémoriser cette réponse</string>
@@ -18,7 +18,7 @@
     <string name="asks_notice_allowed_once">Impossible d’enregistrer la règle : autorisé cette fois seulement.</string>
     <string name="asks_notice_failed">Réponse impossible (%1$s).</string>
     <string name="asks_notice_no_answer">Le %1$s n’a pas répondu.</string>
-    <string name="asks_notice_input_not_reached">Votre réponse n’a pas atteint le %1$s. Réessayez.</string>
+    <string name="asks_notice_input_not_reached">Votre réponse n’est pas parvenue au %1$s. Réessayez.</string>
     <string name="asks_plan_title">Approbation du plan</string>
     <string name="asks_plan_note">Les modifications sont en pause jusqu’à ce que vous approuviez le plan.</string>
     <string name="asks_plan_approve">Approuver le plan</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pair_scan_hint">Sur votre ordinateur, ouvrez Mokun, affichez le code d’association et pointez l’appareil photo dessus.</string>
+    <string name="pair_scan_hint">Sur votre ordinateur, ouvrez Mokun, affichez le code d’association et cadrez-le avec l’appareil photo.</string>
     <string name="pair_link_placeholder">mokun-companion://pair?…</string>
     <string name="pair_type_instead">Saisir le lien</string>
     <string name="pair_link_unreadable">Ce n’est pas un lien d’association Mokun.</string>
@@ -10,7 +10,7 @@
     <string name="pair_keystore_refused">La clé d’association n’a pas pu être enregistrée sur ce téléphone. Rien n’a été ajouté.</string>
     <string name="pair_failed_expired">Ce code d’association a expiré.</string>
     <string name="pair_failed_rejected">L’ordinateur a refusé ce code. Il a peut-être déjà été utilisé.</string>
-    <string name="pair_failed_locked">Trop de codes erronés ont été essayés depuis cette adresse.</string>
+    <string name="pair_failed_locked">Trop de codes erronés ont été saisis depuis cette adresse.</string>
     <string name="pair_failed_unreachable">L’ordinateur est injoignable.</string>
     <string name="pair_failed_certificate">L’ordinateur a présenté un autre certificat que celui du code ; rien n’a été envoyé.</string>
     <string name="pair_failed_local_network">L’accès au réseau local est désactivé pour cette app.</string>
@@ -21,7 +21,7 @@
     <string name="pair_next_allow_local">Autorisez l’accès au réseau local dans les paramètres du système, puis réessayez.</string>
     <string name="pair_next_update">Mettez Mokun à jour sur votre ordinateur et réessayez.</string>
     <string name="localnet_title">Réseau local</string>
-    <string name="localnet_why">Mokun doit joindre votre ordinateur sur votre réseau domestique ou de bureau. Le système demande une fois.</string>
+    <string name="localnet_why">Mokun doit joindre votre ordinateur sur votre réseau domestique ou de bureau. Le système vous le demandera une seule fois.</string>
     <string name="localnet_denied">L’accès au réseau local est désactivé pour Mokun. Activez-le dans les paramètres du système, puis revenez.</string>
     <string name="localnet_allow">Autoriser</string>
     <string name="localnet_check_again">Vérifier à nouveau</string>

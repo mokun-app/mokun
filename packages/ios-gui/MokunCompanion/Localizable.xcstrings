@@ -504,7 +504,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geladene Stimmen"
+            "value" : "Heruntergeladene Stimmen"
           }
         },
         "es" : {
@@ -664,7 +664,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已打断 · 正在聆听"
+            "value" : "已中断 · 正在聆听"
           }
         }
       }
@@ -732,7 +732,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它已不在你的 %@ 上的此聊天中。"
+            "value" : "该文件已不在 %@ 的此聊天中。"
           }
         }
       }
@@ -1486,7 +1486,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "对话模式已结束，因为另一个 App 占用了音频。"
+            "value" : "由于另一个 App 占用了音频，语音模式已结束。"
           }
         }
       }
@@ -1836,7 +1836,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beim nächsten Vorlesen werden sie erneut von deinem %@ geladen."
+            "value" : "Beim nächsten Vorlesen werden sie erneut von deinem %@ heruntergeladen."
           }
         },
         "es" : {
@@ -5681,7 +5681,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Histogramme"
+            "value" : "Graphique à barres"
           }
         },
         "ja" : {
@@ -6905,7 +6905,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun prüft, was dieses Tool tun würde. Erlaube es, um es echt auszuführen, oder überspring es."
+            "value" : "Mokun prüft, was dieses Tool tun würde. Erlaube es, um es echt auszuführen, oder überspringe es."
           }
         },
         "es" : {
@@ -7850,7 +7850,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已复制"
+            "value" : "已拷贝"
           }
         }
       }
@@ -7918,7 +7918,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "复制代码"
+            "value" : "拷贝代码"
           }
         }
       }
@@ -9624,7 +9624,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "离线绘制图表。随附文件包含其自身的开源依赖项。"
+            "value" : "离线绘制图表。随附文件包含自身的开源依赖。"
           }
         }
       }
@@ -13523,7 +13523,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El %@ no ha respondido."
+            "value" : "El %@ no respondió."
           }
         },
         "fr" : {
@@ -14710,7 +14710,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne %@ in Mokun auf deinem %@ und versuch es dann noch einmal."
+            "value" : "Öffne %@ in Mokun auf deinem %@ und versuche es dann noch einmal."
           }
         },
         "es" : {
@@ -18048,31 +18048,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als Steuerung senden"
+            "value" : "Sofort senden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enviar como indicación"
+            "value" : "Enviar ya"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoyer comme consigne"
+            "value" : "Envoyer maintenant"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "指示として送信"
+            "value" : "今すぐ送信"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "作为引导发送"
+            "value" : "立即发送"
           }
         }
       }
@@ -18310,7 +18310,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "分享 %@"
+            "value" : "共享 %@"
           }
         }
       }
@@ -19198,7 +19198,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "部分文件夹文件无法读取"
+            "value" : "文件夹中的部分文件无法读取"
           }
         }
       }
@@ -19513,7 +19513,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@启动"
+            "value" : "%@ 开始"
           }
         }
       }
@@ -20934,7 +20934,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Zertifikat des %@s ist nicht das, mit dem dieses iPhone gekoppelt wurde. Entferne den %@ und koppel erneut."
+            "value" : "Das Zertifikat des %@s ist nicht das, mit dem dieses iPhone gekoppelt wurde. Entferne den %@ und kopple erneut."
           }
         },
         "es" : {
@@ -20974,7 +20974,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El certificado de %@ ha caducado o todavía no es válido."
+            "value" : "El certificado de %@ venció o todavía no es válido."
           }
         },
         "fr" : {
@@ -21240,7 +21240,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Anweisungen konnten nicht geladen werden. Beim Sichern bleiben sie unverändert, solange du keine neuen schreibst."
+            "value" : "Die Anweisungen konnten nicht geladen werden. Beim Speichern bleiben sie unverändert, solange du keine neuen schreibst."
           }
         },
         "es" : {
@@ -21530,7 +21530,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "素早い茶色の狐がのろまな犬を飛び越える。"
+            "value" : "あのイーハトーヴォのすきとおった風、夏でも底に冷たさをもつ青いそら。"
           }
         },
         "zh-Hans" : {
@@ -21972,13 +21972,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この iPhone はペアリングを忘れます。再接続するにはもう一度ペアリングしてください。"
+            "value" : "この iPhone のペアリング情報が削除されます。再接続するにはもう一度ペアリングしてください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此 iPhone 将忘记配对。如需重新连接，请再次配对。"
+            "value" : "此 iPhone 将清除配对信息。如需重新连接，请重新配对。"
           }
         }
       }
@@ -21988,7 +21988,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses iPhone ist nicht mehr mit dem %@ gekoppelt (401). Entferne den %@ und koppel erneut unter Einstellungen → Begleit-App."
+            "value" : "Dieses iPhone ist nicht mehr mit dem %@ gekoppelt (401). Entferne den %@ und kopple erneut unter Einstellungen → Begleit-App."
           }
         },
         "es" : {
@@ -22096,7 +22096,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este código de vinculación ha caducado. Crea uno nuevo en tu equipo."
+            "value" : "Este código de vinculación venció. Crea uno nuevo en tu equipo."
           }
         },
         "fr" : {
@@ -22198,7 +22198,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta solicitud ya se respondió o ha cambiado. Abre la ejecución para ver qué pide ahora."
+            "value" : "Esta solicitud ya se respondió o cambió. Abre la ejecución para ver qué pide ahora."
           }
         },
         "fr" : {
@@ -22216,7 +22216,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这个请求已被回答或已发生变化。打开该运行，查看它现在在请求什么。"
+            "value" : "此请求已处理或已变更。打开该运行，查看当前的请求内容。"
           }
         }
       }
@@ -22266,7 +22266,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta pestaña se ha cerrado inesperadamente."
+            "value" : "Esta pestaña se cerró inesperadamente."
           }
         },
         "fr" : {
@@ -22722,7 +22722,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フルオートをオンにする"
+            "value" : "全自動をオンにする"
           }
         },
         "zh-Hans" : {
@@ -22756,7 +22756,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フルオートをオンにしますか？"
+            "value" : "全自動をオンにしますか？"
           }
         },
         "zh-Hans" : {
@@ -23203,7 +23203,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualisiere Mokun auf deinem %@ und zieh dann zum Aktualisieren nach unten."
+            "value" : "Aktualisiere Mokun auf deinem %@ und ziehe dann zum Aktualisieren nach unten."
           }
         },
         "es" : {
@@ -23249,7 +23249,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Téléversé"
+            "value" : "Envoyé"
           }
         },
         "ja" : {
@@ -23979,7 +23979,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的回答没有送达%@。请重试。"
+            "value" : "你的回答没有送达 %@。请重试。"
           }
         }
       }
@@ -24837,7 +24837,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "削除された行 %1$lld: %2$@"
+            "value" : "削除された行 %1$lld：%2$@"
           }
         },
         "zh-Hans" : {
@@ -24872,7 +24872,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "追加された行 %1$lld: %2$@"
+            "value" : "追加された行 %1$lld：%2$@"
           }
         },
         "zh-Hans" : {
@@ -25138,7 +25138,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no se ha enviado. Envíalo cuando quieras."
+            "value" : "Aún no se envió. Envíalo cuando quieras."
           }
         },
         "fr" : {
@@ -25474,7 +25474,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "显示完整想法"
+            "value" : "显示完整思考过程"
           }
         }
       }

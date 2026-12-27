@@ -320,7 +320,7 @@ export const welcome: SectionCatalogs<typeof en> = {
         g10: "Die besten Features entstehen nach dem Abendessen.",
         g11: "Ein ruhiger Abend ist die beste Zeit für gute Gedanken.",
         g12: "Der Tag ist geschafft. Worüber möchtest du noch nachdenken?",
-        g13: "Mach es dir bequem – wir haben den ganzen Abend Zeit."
+        g13: "Mache es dir bequem – wir haben den ganzen Abend Zeit."
       },
       lateNight: {
         g1: "Nachteulen-Schicht eröffnet.",

@@ -32,7 +32,7 @@
     <string name="composer_queue_mcp_after">添加连接器的后续消息会在当前任务完成后运行。</string>
     <string name="composer_queue_gone">该消息已离开队列。</string>
     <string name="composer_queue_no_answer">%1$s 未响应——消息仍在排队中。</string>
-    <string name="composer_queue_refused">无法立即发送此消息（%1$s）。它仍在排队中。</string>
+    <string name="composer_queue_refused">无法立即发送此消息（%1$s），消息仍在排队中。</string>
     <string name="composer_steer_placeholder">立即发送…</string>
     <string name="composer_photo">照片</string>
     <string name="composer_camera">相机</string>
@@ -63,7 +63,7 @@
     <string name="composer_enabled">已启用</string>
     <string name="composer_no_connectors">没有连接器。请在 %1$s 上的 Mokun 应用中添加。</string>
     <string name="composer_connectors_note">这些连接器在你的 %1$s 上运行。这里只显示在 %2$s 的设置中启用的连接器，且只有你打开的连接器才能在此项目的聊天中调用。</string>
-    <string name="composer_bundled">内置</string>
+    <string name="composer_bundled">随附</string>
     <string name="composer_loading">正在加载…</string>
     <string name="composer_tools_on">已开启 %1$d 项</string>
     <string name="composer_full_auto_title">开启全自动？</string>
@@ -82,7 +82,7 @@
     <string name="composer_file_unreadable">无法读取 %1$s。</string>
     <string name="composer_file_too_large">该文件太大，无法从手机发送。</string>
     <string name="composer_upload_no_answer">无法连接 %1$s 来上传附件。</string>
-    <string name="composer_upload_unreadable">%1$s 对上传返回了无法读取的回复。</string>
+    <string name="composer_upload_unreadable">上传附件后，%1$s 返回了无法读取的响应。</string>
     <string name="composer_upload_rejected">%1$s 拒绝了该附件。</string>
     <string name="composer_mode_no_answer">%1$s 未响应——批准模式未更改。</string>
     <string name="composer_mode_refused">无法更改批准模式（%1$s）。</string>

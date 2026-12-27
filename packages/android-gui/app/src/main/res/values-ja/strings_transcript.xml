@@ -65,7 +65,7 @@
         <item quantity="other">%1$d ステップ</item>
     </plurals>
     <string name="tr_steps_title">アクティビティ</string>
-    <string name="tr_stopped">停止しました</string>
+    <string name="tr_stopped">停止済み</string>
     <string name="tr_sub_agent">サブエージェント</string>
     <string name="tr_targets_and_more">%1$s ほか %2$d 件</string>
     <string name="tr_thinking">思考</string>

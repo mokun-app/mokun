@@ -50,7 +50,7 @@
     <string name="composer_mode_ask">Preguntar antes de editar</string>
     <string name="composer_mode_accept">Aceptar ediciones</string>
     <string name="composer_mode_full">Automático total</string>
-    <string name="composer_mode_plan">Plan</string>
+    <string name="composer_mode_plan">Planificar</string>
     <string name="composer_thinking_auto">Automático</string>
     <string name="composer_thinking_fast">Rápido</string>
     <string name="composer_thinking_deep">Profundo</string>
@@ -66,8 +66,8 @@
     <string name="composer_bundled">incluido</string>
     <string name="composer_loading">Cargando…</string>
     <string name="composer_tools_on">%1$d activas</string>
-    <string name="composer_full_auto_title">¿Activar el modo totalmente automático?</string>
-    <string name="composer_full_auto_confirm">Activar el modo totalmente automático</string>
+    <string name="composer_full_auto_title">¿Activar el modo automático total?</string>
+    <string name="composer_full_auto_confirm">Activar el modo automático total</string>
     <string name="composer_full_auto_message">Mokun ejecutará comandos y editará archivos sin preguntarte antes.</string>
     <string name="composer_replace_title">¿Reemplazar tu borrador?</string>
     <string name="composer_replace_confirm">Reemplazar borrador</string>
@@ -82,7 +82,7 @@
     <string name="composer_file_unreadable">No se pudo leer %1$s.</string>
     <string name="composer_file_too_large">Ese archivo es demasiado grande para enviarlo desde el teléfono.</string>
     <string name="composer_upload_no_answer">No se pudo contactar con el %1$s para subir el adjunto.</string>
-    <string name="composer_upload_unreadable">El %1$s envió una respuesta ilegible a la subida.</string>
+    <string name="composer_upload_unreadable">El %1$s devolvió una respuesta ilegible al subir el adjunto.</string>
     <string name="composer_upload_rejected">El %1$s rechazó el adjunto.</string>
     <string name="composer_mode_no_answer">El %1$s no respondió. El modo de aprobación no cambió.</string>
     <string name="composer_mode_refused">No se pudo cambiar el modo de aprobación (%1$s).</string>

@@ -827,7 +827,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       rowSignedIn: "Para modelos que requieren aceptar condiciones.",
       declined: "No permitiste el acceso en Hugging Face.",
       timedOut: "El inicio de sesión tardó demasiado. Inténtalo de nuevo.",
-      expired: "Tu sesión en Hugging Face ha caducado. Inicia sesión de nuevo.",
+      expired: "Tu sesión en Hugging Face expiró. Inicia sesión de nuevo.",
       signedInAs: "Sesión iniciada como {{name}}",
       noSafePlace:
         "Este equipo aún no tiene un lugar seguro para el inicio de sesión. Activa «{{setting}}» en {{page}}."
@@ -997,7 +997,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       leaves: "Il restera {{size}} libres.",
       needsAccess: "Accès requis",
       downloads: "{{number}} téléchargements le mois dernier",
-      likes: "{{number}} « J’aime »",
+      likes: "{{number}} « J’aime »",
       updated: "Mis à jour {{when}}",
       nothingHint: "Essayez un nom plus court ou collez un lien Hugging Face."
     },
@@ -1040,9 +1040,9 @@ export const localModels: SectionCatalogs<typeof en> = {
       pickTarget:
         "Les nouveaux modèles iront dans ce dossier. Ceux que vous avez déjà restent où ils sont.",
       pageTitle: "Dossiers et moteur",
-      goTo: "Les nouveaux modèles vont dans « {{folder}} »",
+      goTo: "Les nouveaux modèles vont dans « {{folder}} »",
       missing_one: "{{count}} disque manquant",
-      missing_many: "{{count}} disques manquants",
+      missing_many: "{{count}} de disques manquants",
       missing_other: "{{count}} disques manquants"
     },
     searchRow: {
@@ -1114,7 +1114,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       expired: "Votre connexion à Hugging Face a expiré. Reconnectez-vous.",
       signedInAs: "Connecté en tant que {{name}}",
       noSafePlace:
-        "Cet ordinateur n’a pas encore d’endroit sûr pour la connexion. Activez « {{setting}} » dans {{page}}."
+        "Cet ordinateur n’a pas encore d’endroit sûr pour la connexion. Activez « {{setting}} » dans {{page}}."
     },
     engineFile: {
       title: "Moteur",
@@ -1299,7 +1299,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       deleteConfirm: "削除",
       deleteMessage: "{{size}} が空きます。いつでも再度ダウンロードできます。",
       deleteOwnFileMessage:
-        "{{size}} が空きます。ご自身で置いたファイルのため、Mokun では元に戻せません。",
+        "{{size}} が空きます。自分で置いたファイルのため、Mokun では元に戻せません。",
       folder: "Mokun のモデル",
       change: "変更…",
       noModelsYet: "モデルはまだありません",
