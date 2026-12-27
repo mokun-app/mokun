@@ -3,6 +3,7 @@
 import type { Component } from "@earendil-works/pi-tui";
 
 import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
+import { modelDisplayName } from "../../../tauri-gui/src/domain/model-display-name.js";
 import { approvalModeChrome } from "../../../tauri-gui/src/domain/approval-mode.js";
 
 import { elapsed, fit, spread } from "./lines.js";
@@ -47,6 +48,22 @@ function runState(source: StatusSource): string {
   return scalars.canResumeGeneration === true ? paint.warning("paused · /continue") : "";
 }
 
+/** The names the model picker shows; the wire ids only when the runtime lists no name. */
+function modelLabel(view: ChatStoreView): string {
+  const { activeModel, activeProvider } = view.models;
+  if (!activeModel) return "";
+  const choice = view.stream.modelChoices?.find(
+    (entry) => entry.model === activeModel && entry.provider === activeProvider
+  );
+  const provider = view.stream.connectedProviders?.find((row) => row.provider === activeProvider);
+  return [
+    choice?.displayName ?? modelDisplayName(activeModel),
+    choice?.providerLabel ?? provider?.label ?? activeProvider
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export class Footer implements Component {
   constructor(private readonly source: StatusSource) {}
 
@@ -55,7 +72,7 @@ export class Footer implements Component {
   render(width: number): string[] {
     const view = this.source.view();
     const mode = approvalModeChrome(view.approvalMode).label;
-    const model = [view.models.activeModel, view.models.activeProvider].filter(Boolean).join(" · ");
+    const model = modelLabel(view);
     const left = [paint.accent(mode), model || paint.warning("no model · /connect")];
     const { contextTokens, maxContextTokens } = view.stream.scalars;
     if (!this.source.sidebarShown() && Number(maxContextTokens) > 0) {

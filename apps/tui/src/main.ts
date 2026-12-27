@@ -1,5 +1,7 @@
 /** `mokun-tui [folder]`: the terminal client. Everything it shows comes from the runtime. */
 
+import "./runtime/no-web-storage.js";
+
 import { statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
