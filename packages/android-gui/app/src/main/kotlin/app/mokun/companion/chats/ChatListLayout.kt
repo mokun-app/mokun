@@ -70,9 +70,10 @@ data class ChatListLayout(val rows: List<SessionSummary>, val archivedCount: Int
             return ChatListLayout(ordered, inScope.size - active.size)
         }
 
-        /** Archived chats of every project, most recently archived first. */
+        /** Archived chats of every project, most recently archived first, ties by ascending id. */
         fun archived(sessions: List<SessionSummary>): List<SessionSummary> =
-            sessions.filter { it.isArchived && !it.isCode }.sortedByDescending { it.archivedAt ?: 0.0 }
+            sessions.filter { it.isArchived && !it.isCode }
+                .sortedWith(compareByDescending<SessionSummary> { it.archivedAt ?: 0.0 }.thenBy { it.id })
     }
 }
 

@@ -43,7 +43,7 @@ object ProjectCatalog {
         }
     }
 
-    /** Pinned first, then by recent activity. With a catalog every real project appears, chats or not. */
+    /** Pinned first, then the computer's order, then recent activity, then name. With a catalog every real project appears, chats or not. */
     fun groups(sessions: List<SessionSummary>, catalog: List<ChatProjectEntry>?): List<ChatProjectGroup> {
         val grouped = sessions.filter { !it.isCode && it.hasProject }.groupBy { it.projectId ?: GENERIC_ID }
         val byId = catalog.orEmpty().associateBy { it.id }
@@ -64,7 +64,10 @@ object ProjectCatalog {
                 hasInstructions = entry?.hasInstructions ?: false,
             )
         }.sortedWith(
-            compareByDescending<ChatProjectGroup> { it.pinned }.thenByDescending { it.lastActivity }.thenBy { it.name },
+            compareByDescending<ChatProjectGroup> { it.pinned }
+                .thenBy { byId[it.id]?.order ?: Int.MAX_VALUE }
+                .thenByDescending { it.lastActivity }
+                .thenBy { it.name },
         )
     }
 

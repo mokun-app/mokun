@@ -1,11 +1,17 @@
 package app.mokun.kit.run
 
 /**
- * Why the last run failed or stopped, from the broadcast phase and notice. The runtime already words a
- * provider failure as `Title: detail` in the display language; this splits that shape and never
- * re-derives a cause from a raw body.
+ * Why the last run failed or stopped, from the failure row of the turn or the broadcast phase and notice.
+ * The runtime finishes a failure's title and summary on its row; [of] splits a `Title: detail` scalar
+ * (`contracts/run-presentation.json`) and never re-derives a cause from a raw body.
  */
-public data class GenerationNotice(val kind: Kind, val title: String?, val detail: String?) {
+public data class GenerationNotice(
+    val kind: Kind,
+    val title: String?,
+    val detail: String?,
+    /** The failure row's icon: `alert`, `offline` or `unloaded`. */
+    val icon: String? = null,
+) {
     public enum class Kind { FAILED, STOPPED }
 
     /** True when [title] is absent and the client shows its own stock title for [kind]. */
@@ -17,6 +23,19 @@ public data class GenerationNotice(val kind: Kind, val title: String?, val detai
         public const val MAX_TITLE_WIDTH: Int = 48
 
         private val errorPrefix = Regex("^Error:\\s*", RegexOption.IGNORE_CASE)
+
+        /**
+         * What a client shows: a failed run reads its row's title, summary and icon as they are, and without
+         * them the row's text or else the notice, unsplit. A stopped run reads its notice.
+         */
+        public fun live(phase: String?, notice: String?, generating: Boolean, row: FailureNoticeRow?): GenerationNotice? {
+            val scalar = of(phase, notice, generating) ?: return null
+            if (scalar.kind != Kind.FAILED) return scalar
+            val title = row?.title
+            if (!title.isNullOrEmpty()) return GenerationNotice(Kind.FAILED, title, row.summary?.takeIf { it.isNotEmpty() }, row.icon)
+            val text = listOfNotNull(row?.text, notice).map { it.trim() }.firstOrNull { it.isNotEmpty() }
+            return GenerationNotice(Kind.FAILED, text, null)
+        }
 
         /** Null unless the run is idle in the failed or stopped phase. */
         public fun of(phase: String?, notice: String?, generating: Boolean): GenerationNotice? {

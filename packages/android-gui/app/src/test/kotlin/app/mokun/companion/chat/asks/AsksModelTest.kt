@@ -172,6 +172,24 @@ class AsksModelTest {
     }
 
     @Test
+    fun `the runtime's flags decide what may be answered, the raw level only without them`() {
+        fun ask(level: String?, id: String? = "call-1", vararg flags: Pair<String, Boolean>): PermissionAsk {
+            val raw = permission(id = id, level = level)
+            val card = JsonObject((raw["presentation"] as JsonObject) + flags.associate { it.first to JsonPrimitive(it.second) })
+            return PermissionAsk.of(JsonObject(raw + ("presentation" to card)))!!
+        }
+        val refused = ask(null, flags = arrayOf("canAllow" to false, "refused" to true, "flagged" to true))
+        assertEquals(AskKind.Refused, refused.kind)
+        assertEquals(false, refused.canAllow)
+        assertEquals(true, refused.isFlagged)
+        val allowed = ask("telepathy", flags = arrayOf("canAllow" to true, "refused" to false, "flagged" to false))
+        assertEquals(AskKind.Command, allowed.kind)
+        assertEquals(true, allowed.canAllow)
+        assertEquals(false, ask(null, flags = arrayOf("canAllow" to false, "refused" to false)).canAllow)
+        assertEquals(AskKind.Unknown, ask(null, id = null, flags = arrayOf("canAllow" to true, "refused" to false)).kind)
+    }
+
+    @Test
     fun `a prefix is saved before the ask is allowed and a refused save says allowed once`() = blocking {
         ChatRig().use { rig ->
             rig.gateway.onAction("addAllowedCommands") { GatewayReply.Ok(buildJsonObject { put("success", false) }) }

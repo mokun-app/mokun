@@ -86,7 +86,11 @@ internal fun ApprovalCard(
     RejectObscuredTouches()
     val colors = MokunTheme.colors
     val shape = RoundedCornerShape(Radius.card)
-    val choices = ApprovalChoices.make(ask.safetyLevel, ask.isDryRun, ask.safetyWarning, ask.card?.options.orEmpty().map { it.id })
+    val card = ask.card
+    val choices = ApprovalChoices.make(
+        ask.safetyLevel, ask.isDryRun, ask.safetyWarning, card?.options.orEmpty().map { it.id },
+        card?.canAllow, card?.refused, card?.flagged,
+    )
     val allowed = ask.canAllow && connected
     Column(
         modifier

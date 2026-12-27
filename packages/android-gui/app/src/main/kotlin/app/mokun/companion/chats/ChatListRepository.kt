@@ -110,7 +110,10 @@ class ChatListRepository(private val caller: HostCaller, private val copy: KeptC
         }
         val shown = ProjectCatalog.reconcile(rows, _catalog.value)
         // Before the list is saved: a chat still in the kept one is forgotten again after a cut-short run.
-        wholeListIds(listed.result)?.let { forgetDropped(it, rows.filter { row -> row.unavailable }.map { row -> row.id }.toSet()) }
+        wholeListIds(listed.result)?.let { ids ->
+            val unavailable = rows.filter { row -> row.unavailable }.map { row -> row.id }.toSet()
+            forgetDropped(ids, SessionReplies.unlisted(listed.result), unavailable)
+        }
         _sessions.value = shown
         copy.saveSessions(shown)
     }
@@ -126,11 +129,13 @@ class ChatListRepository(private val caller: HostCaller, private val copy: KeptC
      * Removes what the phone stores of a chat the computer no longer lists (deleted there, or no longer shown
      * to phones). Against the computer's own rows: a chat the phone merely does not show still exists.
      */
-    private suspend fun forgetDropped(listed: Set<String>, unavailable: Set<String>) {
+    private suspend fun forgetDropped(listed: Set<String>, unlisted: Set<String>?, unavailable: Set<String>) {
         val before = _sessions.value.ifEmpty { copy.sessions().orEmpty() }
-        val dropped = before.filter { it.leavesListOnlyWhenGone }.map { it.id }.toSet() - listed
+        // Without `unlisted` (an older computer) the row says whether its absence means that.
+        val candidates = if (unlisted == null) before.filter { it.leavesListOnlyWhenGone } else before
+        val dropped = candidates.map { it.id }.toSet() - listed - unlisted.orEmpty()
         dropped.forEach { copy.forgetChat(it) }
-        _presence.value = ChatPresence(listed, _presence.value.gone + dropped - listed, unavailable)
+        _presence.value = ChatPresence(listed, _presence.value.gone + dropped - listed - unlisted.orEmpty(), unavailable)
     }
 
     suspend fun setPinned(id: String, pinned: Boolean) = act("setSessionPinned", id, "pinned" to JsonPrimitive(pinned))

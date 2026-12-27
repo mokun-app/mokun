@@ -6,8 +6,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AutomationRowsTest {
-    private fun run(status: String, problem: Boolean = false, reason: String? = null, codes: List<String> = emptyList(), skip: Int? = null, hasChat: Boolean = true, unread: Boolean = false) =
-        InboxRun("r", "digest", "Morning digest", status, 1_000.0, 2_000.0, unread, problem, reason, codes, skip, hasChat)
+    private fun run(status: String, problem: Boolean = false, reasonText: String? = null, unworded: Boolean = false, skip: Int? = null, hasChat: Boolean = true, unread: Boolean = false) =
+        InboxRun("r", "digest", "Morning digest", status, 1_000.0, 2_000.0, unread, problem, reasonText, unworded, skip, hasChat)
 
     @Test
     fun `a running or waiting run says so, a quiet finished one says only when`() {
@@ -18,19 +18,31 @@ class AutomationRowsTest {
     }
 
     @Test
-    fun `a problem is worded from the codes the computer sent, else from its text, else as failed`() {
-        assertEquals(RunLine.Problem(RunWhy.Codes(listOf("model_unreachable")), null), AutomationRows.run(run("failed", true, codes = listOf("model_unreachable"))).line)
-        assertEquals(RunLine.Problem(RunWhy.Codes(listOf("needs_trust")), null), AutomationRows.run(run("blocked", true, reason = "needs_trust:/a/b.md")).line)
-        assertEquals(RunLine.Problem(RunWhy.Text("The tool ran out of disk"), null), AutomationRows.run(run("failed", true, reason = "The tool ran out of disk")).line)
+    fun `a problem shows the computer's sentence, else the generic one for bare codes, else failed`() {
+        assertEquals(RunLine.Problem(RunWhy.Text("The model cannot be reached."), null), AutomationRows.run(run("failed", true, reasonText = "The model cannot be reached.")).line)
+        assertEquals(RunLine.Problem(RunWhy.Unworded, null), AutomationRows.run(run("blocked", true, unworded = true)).line)
         assertEquals(RunLine.Problem(RunWhy.Unsaid, null), AutomationRows.run(run("failed", true)).line)
     }
 
     @Test
-    fun `a code this build does not know is not shown as a code`() {
-        val line = AutomationRows.run(run("failed", true, codes = listOf("lane_busy"))).line as RunLine.Problem
-        assertEquals(RunWhy.Unsaid, line.why)
-        val named = AutomationRows.run(run("failed", true, reason = "lane_busy")).line as RunLine.Problem
-        assertEquals(RunWhy.Codes(listOf("lane_busy")), named.why)
+    fun `an inbox row reads the sentence, and codes alone are never text`() {
+        val worded = InboxRun.of(obj("""{"sessionId":"r","status":"failed","reasonText":"The folder is gone.","reasonCodes":["folder_missing"]}"""))!!
+        assertEquals("The folder is gone.", worded.reasonText)
+        assertEquals(false, worded.unworded)
+        val older = InboxRun.of(obj("""{"sessionId":"r","status":"failed","reason":"folder_missing:/x","reasonCodes":["folder_missing"]}"""))!!
+        assertNull(older.reasonText)
+        assertTrue(older.unworded)
+    }
+
+    @Test
+    fun `the roster row shows the runtime's status and its tone, and none without a label`() {
+        val read = AgentSummary.of(obj("""{"name":"digest","status":"needs_fix","statusLabel":"Needs a fix"}"""))!!
+        assertEquals(RowStatus("needs_fix", "Needs a fix"), AutomationRows.agent(read, AgentsStatus()).status)
+        assertEquals(RowStatus.Tone.Attention, RowStatus("needs_fix", "x").tone)
+        assertEquals(RowStatus.Tone.Danger, RowStatus("failed", "x").tone)
+        assertEquals(RowStatus.Tone.Neutral, RowStatus("something_new", "x").tone)
+        assertNull(AutomationRows.agent(read.copy(statusLabel = ""), AgentsStatus()).status)
+        assertNull(AutomationRows.agent(agent, AgentsStatus()).status)
     }
 
     @Test

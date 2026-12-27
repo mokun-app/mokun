@@ -79,6 +79,18 @@ class ChatListRepositoryTest {
     }
 
     @Test
+    fun `with unlisted ids a chat is gone only when it is in neither list`() = runTest {
+        val answers = mutableMapOf<String, HostReply>("listSessions" to sessionsReply("a", "b", "c"))
+        val repo = ChatListRepository(ScriptedHost(answers))
+        repo.refresh()
+        answers["listSessions"] = HostReply.Ok(
+            Json.parseToJsonElement("""{"sessions":[{"id":"a","title":"Chat a","updatedAt":1000}],"unlisted":["b"]}""") as JsonObject,
+        )
+        repo.refresh()
+        assertEquals(setOf("c"), repo.presence.value.gone)
+    }
+
+    @Test
     fun `a chat of the kept list that the computer no longer lists is forgotten, also before the copy was read`() = runTest {
         val copy = HeldCopy(listOf("a", "b"))
         ChatListRepository(ScriptedHost(mutableMapOf("listSessions" to sessionsReply("b"))), copy).refresh()

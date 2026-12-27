@@ -109,4 +109,21 @@ class CompanionAsksTest {
             assertEquals(e["directRemember"].text(), got.directRemember, name)
         }
     }
+
+    @Test
+    fun theRuntimesFlagsDecideTheCardAndTheRawFieldsOnlyWithoutThem() {
+        val refused = ApprovalChoices.make(null, false, null, emptyList(), canAllow = false, refused = true, flagged = true)
+        assertEquals(ApprovalChoices.Kind.REFUSED, refused.kind)
+        assertEquals(false, refused.canAllow)
+        assertEquals(true, refused.denyIsDefault)
+        val allowed = ApprovalChoices.make("secret_write", false, "Writes a secret", emptyList(), canAllow = true, refused = false, flagged = false)
+        assertEquals(ApprovalChoices.Kind.COMMAND, allowed.kind)
+        assertEquals(true, allowed.canAllow)
+        assertEquals(false, allowed.denyIsDefault)
+        assertEquals(false, ApprovalChoices.make(null, false, null, emptyList(), canAllow = false, refused = false).canAllow)
+        val older = ApprovalChoices.make("secret_write", false, "Writes a secret", emptyList())
+        assertEquals(ApprovalChoices.Kind.REFUSED, older.kind)
+        assertEquals(true, older.denyIsDefault)
+    }
+
 }

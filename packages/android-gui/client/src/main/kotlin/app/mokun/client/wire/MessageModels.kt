@@ -1,7 +1,9 @@
 package app.mokun.client.wire
 
+import app.mokun.kit.run.FailureNoticeRow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /** The id of one tool call an assistant row made. */
 @Serializable
@@ -74,7 +76,21 @@ public data class ChatMessage(
     /** The actions the runtime offers on this row while the chat is idle; names unknown here are ignored. */
     val actions: List<String> = emptyList(),
     @Serializable(with = LenientTalk::class) val talk: TalkStamp? = null,
+    /** Kind of a system notice and, for a failure, its finished title, summary and icon. */
+    val noticeKind: String? = null,
+    @Serializable(with = LenientJsonObject::class) val noticeArgs: JsonObject? = null,
+    /** Runtime `StoreMessageAudience`; absent means the person. */
+    val audience: String? = null,
 ) {
+    /** A harness-only row: never drawn and never the body of a step. */
+    public val isControlRow: Boolean get() = audience == "control"
+
+    public val failureRow: FailureNoticeRow?
+        get() = FailureNoticeRow.of(noticeKind, text, noticeArg("title"), noticeArg("summary"), noticeArg("icon"))
+
+    /** Other notice kinds share the object, so a value of another type reads as absent. */
+    private fun noticeArg(key: String): String? = (noticeArgs?.get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content
+
     /** The runtime offers [action] on this row and no run is in flight (it refuses all of them then). */
     public fun offers(action: String, generating: Boolean): Boolean = !generating && action in actions
 

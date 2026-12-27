@@ -11,7 +11,8 @@ import app.mokun.kit.rail.RailNarration
 internal object TranscriptMessages {
     /** The conversation itself, a compaction divider and an e-mail draft card; tool rows stay on the computer. */
     fun isTranscriptRow(m: ChatMessage): Boolean =
-        (m.role == "user" || m.role == "assistant" || (m.role == "system" && m.compaction != null) || m.emailDraft != null) &&
+        !m.isControlRow &&
+            (m.role == "user" || m.role == "assistant" || (m.role == "system" && m.compaction != null) || m.emailDraft != null) &&
             !isHollowAssistant(m)
 
     /** An assistant row with nothing to draw: the carrier of a tool call, whose steps sit on the final answer's rail. */

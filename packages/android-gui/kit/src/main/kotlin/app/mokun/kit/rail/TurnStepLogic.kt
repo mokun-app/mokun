@@ -7,27 +7,6 @@ public data class DiffTotal(val additions: Int, val deletions: Int)
 
 /** Pure rules over a turn's steps: icons by tool name, live versus history, the live reasoning, diffs. */
 public object TurnStepLogic {
-    private val writes = setOf("workspace_write", "workspace_create", "workspace_edit", "workspace_replace", "workspace_append")
-    private val reads = setOf("workspace_read", "workspace_pwd", "workspace_ls")
-    private val documents = setOf("create_document", "create_spreadsheet", "create_presentation")
-
-    public fun iconForToolName(toolName: String?): RailStep.Icon {
-        val name = toolName?.lowercase() ?: ""
-        return when {
-            name in reads -> RailStep.Icon.READ
-            name in writes -> RailStep.Icon.WRITE
-            name.startsWith("shell_") -> RailStep.Icon.TERMINAL
-            name == "web_search" || name == "deep_research" -> RailStep.Icon.SEARCH
-            name == "web_fetch" || name == "web_collect" || name == "download_file" -> RailStep.Icon.WEB
-            name.startsWith("git") -> RailStep.Icon.GIT
-            name in documents -> RailStep.Icon.DOCUMENT
-            name.contains("playwright") || name.contains("browser") -> RailStep.Icon.BROWSER
-            name == "recall_memories" || name == "extract_memory" -> RailStep.Icon.MEMORY
-            name.startsWith("mcp") -> RailStep.Icon.MCP
-            else -> RailStep.Icon.TOOL
-        }
-    }
-
     /** A running tool owns the spinner; a running thought only shows while no tool runs. */
     public fun liveRunning(steps: List<RailStep>): List<RailStep> {
         val toolOwnsSpinner = steps.any { it.kind == RailStep.Kind.TOOL && it.inFlight }

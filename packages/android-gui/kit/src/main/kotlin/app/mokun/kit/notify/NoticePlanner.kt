@@ -68,7 +68,10 @@ public data class InboxRun(
     val title: String,
     val status: String,
     val endedAt: Double?,
-    val reason: String?,
+    /** Why the run did not go well, as the runtime words it for a phone. */
+    val reasonText: String?,
+    /** The runtime's verdict whether the run's end is news; null from an older computer. */
+    val notifies: Boolean?,
     val quiet: Boolean,
     val notifyMode: String?,
     val hasChat: Boolean,
@@ -160,27 +163,37 @@ public object NoticePlanner {
         NotificationLevels.runEndEvent(row?.let { RunActivity(it.outcome, it.phase) })
 
     /**
-     * Automation runs that ended since [since] (milliseconds) and were not announced yet. A failure always
-     * notifies; a finished run follows its automation's notify mode (`never` stays in the results), and a
-     * quiet run is never announced.
+     * The event an ended automation run announces. The run row's `notifies` decides; for a computer that does
+     * not send it, a failed or blocked run notifies and a finished one unless its automation says `never`,
+     * and a quiet run is never announced.
      */
+    public fun automationEvent(run: InboxRun): Event? {
+        val failure = run.status == "failed" || run.status == "blocked"
+        run.notifies?.let { notifies ->
+            return if (!notifies) null else if (run.status == "completed") Event.RUN_COMPLETED else Event.RUN_FAILED
+        }
+        return when {
+            run.quiet -> null
+            failure -> Event.RUN_FAILED
+            run.status == "completed" && run.notifyMode != "never" -> Event.RUN_COMPLETED
+            else -> null
+        }
+    }
+
+    /** Automation runs that ended since [since] (milliseconds) and were not announced yet. */
     public fun automationNotices(runs: List<InboxRun>, notified: Set<String>, since: Double, moment: Moment): List<Notice> {
         val notices = ArrayList<Notice>()
         for (run in runs) {
-            if (run.sessionId in notified || run.quiet) continue
+            if (run.sessionId in notified) continue
             val endedAt = run.endedAt ?: continue
             if (endedAt < since) continue
-            val event = when (run.status) {
-                "failed", "blocked" -> Event.RUN_FAILED
-                "completed" -> if (run.notifyMode == "never") continue else Event.RUN_COMPLETED
-                else -> continue
-            }
+            val event = automationEvent(run) ?: continue
             if (!NotificationLevels.shouldPost(event, moment.level, moment.appIsActive, run.sessionId == moment.displayedSessionId)) continue
             val kind = if (event == Event.RUN_COMPLETED) NoticeKind.AUTOMATION_DONE else NoticeKind.AUTOMATION_FAILED
             val name = run.title.ifEmpty { run.agent }
             notices += Notice(
                 runId(run.sessionId), kind, truncate(name),
-                if (kind == NoticeKind.AUTOMATION_FAILED) truncate(run.reason) else null,
+                if (kind == NoticeKind.AUTOMATION_FAILED) truncate(run.reasonText) else null,
                 run.sessionId.takeIf { run.hasChat },
             )
         }

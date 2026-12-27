@@ -8,7 +8,6 @@ import app.mokun.companion.projects.str
 import app.mokun.companion.projects.sub
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 
 /** A run that waits for an answer (`agentsStatus.waiting`). */
 data class AgentWaiting(
@@ -119,6 +118,9 @@ data class AgentSummary(
     /** The chat project the agent belongs to; empty for an app-wide agent. */
     val projectId: String,
     val trust: String?,
+    /** The one status the runtime ranked for the row and its name in the phone's language; an older computer sends neither. */
+    val status: String? = null,
+    val statusLabel: String? = null,
 ) {
     val id: String get() = "$projectId|$source|$name"
 
@@ -130,7 +132,7 @@ data class AgentSummary(
             val name = o.str("name") ?: return null
             return AgentSummary(
                 name, o.str("title") ?: name, o.str("source") ?: "project", o.bool("paused") ?: false, o.str("nextRunAt"),
-                o.str("projectId").orEmpty(), o.str("trust"),
+                o.str("projectId").orEmpty(), o.str("trust"), o.str("status"), o.str("statusLabel"),
             )
         }
     }
@@ -150,10 +152,10 @@ data class InboxRun(
     val endedAt: Double?,
     val unread: Boolean,
     val problem: Boolean,
-    /** The cause as text, when the computer sends one (a phone gets [reasonCodes] instead). */
-    val reason: String?,
-    /** The codes of the problems that stopped the run. */
-    val reasonCodes: List<String>,
+    /** Why the run did not go well, as the runtime words it for a phone. */
+    val reasonText: String?,
+    /** An older computer named codes and no words for them. */
+    val unworded: Boolean,
     val skipCount: Int?,
     /** False for a record of an occurrence that never started: its id opens no chat. */
     val hasChat: Boolean,
@@ -163,15 +165,13 @@ data class InboxRun(
             val sessionId = o.str("sessionId") ?: return null
             val status = o.str("status") ?: "unknown"
             val agent = o.str("agent").orEmpty()
+            val reasonText = o.str("reasonText")?.takeIf { it.isNotBlank() }
             return InboxRun(
                 sessionId, agent, o.str("title") ?: agent, status, o.num("startedAt") ?: 0.0, o.num("endedAt"),
-                o.bool("unread") ?: false, o.bool("problem") ?: false, o.str("reason"),
-                codes(o),
+                o.bool("unread") ?: false, o.bool("problem") ?: false, reasonText,
+                reasonText == null && !(o["reasonCodes"] as? JsonArray).isNullOrEmpty(),
                 o.long("skipCount")?.toInt(), o.bool("hasChat") ?: (status != "blocked" && status != "skipped"),
             )
         }
-
-        private fun codes(o: JsonObject): List<String> =
-            (o["reasonCodes"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
     }
 }

@@ -167,7 +167,7 @@ class AutomationsViewModelTest {
         model.runNow(model.ui.value.agents.first()) { id, title -> opened += id to title }
         advanceUntilIdle()
         assertEquals(1, opened.size)
-        assertEquals(AgentFailure.Problems(listOf("needs_trust")), model.ui.value.notice)
+        assertEquals(AgentFailure.Unworded, model.ui.value.notice)
     }
 
     @Test
@@ -180,6 +180,16 @@ class AutomationsViewModelTest {
         val call = computer.sent.last { it.first == "setAgentPaused" }.second
         assertEquals("project", (call["scope"] as JsonPrimitive).content)
         assertEquals(reads + 1, computer.sent.count { it.first == "listAgents" })
+    }
+
+    @Test
+    fun `the roster is read again when the pushed status changes`() = scenario {
+        val model = model()
+        advanceUntilIdle()
+        computer.roster = """[{"name":"digest","title":"Morning digest","source":"project","projectId":"p1","status":"running","statusLabel":"Running"}]"""
+        status.value = obj("""{"paused":false,"waiting":[],"agents":[{"name":"digest","projectId":"p1","status":"running"}]}""")
+        advanceUntilIdle()
+        assertEquals(RowStatus("running", "Running"), model.ui.value.agents.single().status)
     }
 
     @Test

@@ -16,7 +16,7 @@ internal data class UrlParts(
     val fragment: String?,
 )
 
-private val schemePattern = Regex("^([A-Za-z][A-Za-z0-9+.\\-]*):")
+internal val schemePattern = Regex("^([A-Za-z][A-Za-z0-9+.\\-]*):")
 
 internal fun parseUrl(raw: String): UrlParts? {
     if (raw.any { it.code < 0x20 || it.code == 0x7f }) return null

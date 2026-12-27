@@ -126,10 +126,7 @@ class RailStepsTest {
     }
 
     @Test
-    fun toolIconsAndLiveSteps() {
-        for (c in cases("toolIcon")) {
-            assertEquals(c["icon"].text(), TurnStepLogic.iconForToolName(c["toolName"].text()).name.lowercase(), "${c["toolName"]}")
-        }
+    fun liveSteps() {
         for (c in cases("liveSteps")) {
             val all = steps(c["steps"])
             assertEquals(c["live"].strings(), TurnStepLogic.liveRunning(all).map { it.id }, c.name())

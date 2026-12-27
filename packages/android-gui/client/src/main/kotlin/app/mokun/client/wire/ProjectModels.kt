@@ -20,6 +20,8 @@ public data class ChatProjectEntry(
     /** Files the project keeps in context. */
     val documentCount: Int = 0,
     val instructionMarker: String? = null,
+    /** The computer's place for the project; null from an older computer. */
+    val order: Int? = null,
 ) {
     /** A Design-tab project (one design): the chat lists skip it, the Designs page lists it. */
     public val isDesign: Boolean get() = design != null

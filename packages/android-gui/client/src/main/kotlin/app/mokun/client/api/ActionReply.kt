@@ -10,8 +10,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 
-/** The error an action answer names: `{error:{code,message}}`, or a bare string from the gateway. */
-public data class ActionError(val code: Int?, val message: String?)
+/** The error an action answer names: `{error:{code,message,reason}}`, or a bare string from the gateway. */
+public data class ActionError(val code: Int?, val message: String?, val reason: String? = null)
 
 /** What the host's status says about this phone, as the connection acts on it. */
 public enum class AnswerKind {
@@ -80,6 +80,7 @@ public sealed interface ActionReply {
             is JsonObject -> ActionError(
                 (element["code"] as? JsonPrimitive)?.intOrNull,
                 (element["message"] as? JsonPrimitive)?.contentOrNull,
+                (element["reason"] as? JsonPrimitive)?.takeIf { it.isString }?.content,
             )
             is JsonPrimitive -> element.takeUnless { it is JsonNull }?.let { ActionError(null, it.contentOrNull) }
             else -> null

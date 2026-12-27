@@ -481,30 +481,6 @@
   },
   {
     "language": "en",
-    "text": "The model cannot be reached.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "en",
-    "text": "A folder the automation watches is missing or unreadable.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "en",
-    "text": "Skipped: the previous run was still going.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "en",
-    "text": "This queued run was removed before it started.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "en",
     "text": "Mokun cannot start this automation right now.",
     "surfaces": ["android", "companion", "mac"],
     "reason": "client wording until the client reads the runtime's diagnostic text"
@@ -513,30 +489,6 @@
     "language": "en",
     "text": "The run could not be started.",
     "surfaces": ["mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "de",
-    "text": "Das Modell ist nicht erreichbar.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "de",
-    "text": "Ein Ordner, den die Automation beobachtet, fehlt oder lässt sich nicht lesen.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "de",
-    "text": "Übersprungen: Der vorherige Lauf lief noch.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "de",
-    "text": "Dieser eingereihte Lauf wurde entfernt, bevor er startete.",
-    "surfaces": ["android"],
     "reason": "client wording until the client reads the runtime's diagnostic text"
   },
   {
@@ -555,30 +507,6 @@
     "language": "de",
     "text": "Der Lauf konnte nicht gestartet werden.",
     "surfaces": ["mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "es",
-    "text": "No se puede acceder al modelo.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "es",
-    "text": "Falta una carpeta que la automatización vigila o no se puede leer.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "es",
-    "text": "Omitido: la ejecución anterior seguía en curso.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "es",
-    "text": "Esta ejecución en cola se quitó antes de empezar.",
-    "surfaces": ["android"],
     "reason": "client wording until the client reads the runtime's diagnostic text"
   },
   {
@@ -607,30 +535,6 @@
   },
   {
     "language": "fr",
-    "text": "Le modèle est inaccessible.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "fr",
-    "text": "Un dossier surveillé par l’automatisation est introuvable ou illisible.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "fr",
-    "text": "Ignoré : l’exécution précédente était encore en cours.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "fr",
-    "text": "Cette exécution en file d’attente a été retirée avant de démarrer.",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "fr",
     "text": "Mokun ne peut pas démarrer cette automatisation pour le moment.",
     "surfaces": ["android", "companion", "mac"],
     "reason": "client wording until the client reads the runtime's diagnostic text"
@@ -649,24 +553,6 @@
   },
   {
     "language": "zh-Hans",
-    "text": "无法连接到模型。",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "zh-Hans",
-    "text": "自动化监视的某个文件夹缺失或无法读取。",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "zh-Hans",
-    "text": "已跳过：上一次运行仍在进行。",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "zh-Hans",
     "text": "Mokun 现在无法启动这个自动化。",
     "surfaces": ["android", "companion", "mac"],
     "reason": "client wording until the client reads the runtime's diagnostic text"
@@ -681,30 +567,6 @@
     "language": "zh-Hans",
     "text": "无法开始运行。",
     "surfaces": ["mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "ja",
-    "text": "モデルに接続できません。",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "ja",
-    "text": "オートメーションが監視しているフォルダが見つからないか、読み取れません。",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "ja",
-    "text": "スキップ：前回の実行がまだ続いていました。",
-    "surfaces": ["android"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "ja",
-    "text": "キューに入っていたこの実行は、開始前に削除されました。",
-    "surfaces": ["android"],
     "reason": "client wording until the client reads the runtime's diagnostic text"
   },
   {

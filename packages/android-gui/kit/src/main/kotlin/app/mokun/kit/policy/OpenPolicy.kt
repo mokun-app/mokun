@@ -4,6 +4,7 @@ import app.mokun.kit.link.LocalNetworkHost
 import app.mokun.kit.link.parseUrl
 import app.mokun.kit.link.percentDecode
 import app.mokun.kit.link.policyHost
+import app.mokun.kit.link.schemePattern
 
 /** Where a markdown image address came from. */
 public enum class ImageOrigin {
@@ -35,6 +36,23 @@ public enum class AppOpenRoute {
     RevealFile, AgentLink, System, Refuse;
 
     public companion object {
+        /** Schemes a phone hands to the system. */
+        private val phoneSchemes = setOf("http", "https", "mailto", "tel")
+
+        /**
+         * Whether a phone can open a link in rendered text; a link it cannot open reads as plain text. A
+         * `file:` address or a relative path opens in the app's file preview. A source number (`[n]`) names a
+         * web source: behind it, a file is a computer's reference, not a document.
+         */
+        public fun opensOnPhone(url: String, isSourceNumber: Boolean): Boolean {
+            if (schemePattern.find(url) == null) return !isSourceNumber && url.substringBefore('#').substringBefore('?').isNotEmpty()
+            return when (decide(url, phoneSchemes)) {
+                System -> true
+                RevealFile -> !isSourceNumber
+                AgentLink, Refuse -> false
+            }
+        }
+
         public fun decide(url: String, externalSchemes: Set<String>): AppOpenRoute {
             val scheme = parseUrl(url)?.scheme?.lowercase() ?: return Refuse
             return when {

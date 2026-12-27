@@ -3,6 +3,7 @@ package app.mokun.client.wire
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /** One chat row of `listSessions` (`peekSession` and `createSession` carry the same ids). */
 @Serializable
@@ -37,8 +38,8 @@ public data class SessionSummary(
     public val isDesignProject: Boolean get() = projectDesign == true
 
     /**
-     * Whether this row leaving the chat list says the phone may no longer see the chat. The computer lists an
-     * empty chat only while it is focused and an agent's run chat only while it matters, so theirs does not; a
+     * For a computer that sends no `unlisted` ids: whether this row leaving the chat list says the phone may
+     * no longer see the chat. The computer lists an empty chat only while it is focused and an agent's run chat only while it matters, so theirs does not; a
      * code run chat still leaves with the other code chats.
      */
     public val leavesListOnlyWhenGone: Boolean get() = messageCount != 0 && (isCode || origin?.isRun != true)
@@ -65,6 +66,11 @@ public object SessionReplies {
     /** `listSessions`: rows in the runtime's order; null when the reply is not a list at all. */
     public fun sessions(result: JsonObject?): List<SessionSummary>? =
         (result?.get("sessions") as? JsonArray)?.let { Wire.rows(SessionSummary.serializer(), it) }
+
+    /** Ids of chats that exist although [sessions] leaves them out; null from an older computer. */
+    public fun unlisted(result: JsonObject?): Set<String>? = (result?.get("unlisted") as? JsonArray)
+        ?.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+        ?.toSet()
 
     /** `peekSession`: the transcript rows of the chat; empty when the reply carries none. */
     public fun peeked(result: JsonObject?): List<ChatMessage> = Wire.rows(ChatMessage.serializer(), result?.get("messages"))

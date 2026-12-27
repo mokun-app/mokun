@@ -135,8 +135,8 @@ class NoticeCenterTest {
 
     @Test
     fun `an automation run is announced once and the first look at the inbox is only a baseline`() = runTest {
-        val old = InboxRun("auto-0", "daily", "Daily", "completed", 999_999_000_000.0, null, false, null, true)
-        val fresh = InboxRun("auto-1", "daily", "Daily", "completed", 999_999_999_000.0, null, false, null, true)
+        val old = InboxRun("auto-0", "daily", "Daily", "completed", 999_999_000_000.0, null, null, false, null, true)
+        val fresh = InboxRun("auto-1", "daily", "Daily", "completed", 999_999_999_000.0, null, null, false, null, true)
         val r = rig(inbox = listOf(old))
         val unread = { n: Int -> held(chat("a", """"phase":"idle""""), agents = """{"unreadCount":$n}""") }
         r.center.observe(unread(1))

@@ -47,12 +47,18 @@ internal fun NoticeRow(notice: GenerationNotice, canResume: Boolean, onContinue:
         verticalArrangement = Arrangement.spacedBy(Space.s6),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s8), verticalAlignment = Alignment.CenterVertically) {
-            MokunIcon(AppGlyphs.Warning, null, size = IconSize.toolbar, tint = tint)
+            MokunIcon(noticeGlyph(notice.icon), null, size = IconSize.toolbar, tint = tint)
             Text(title, style = MokunText.chrome(TypeSize.label, FontWeight.SemiBold, tint))
         }
         notice.detail?.takeIf { it.isNotBlank() }?.let { Text(it, style = MokunText.chrome(TypeSize.caption, color = colors.inkSecondary)) }
         if (canResume) MokunButton(stringResource(R.string.tr_continue), onContinue, look = ButtonLook.Bordered)
     }
+}
+
+private fun noticeGlyph(icon: String?): Int = when (icon) {
+    "offline" -> AppGlyphs.WifiSlash
+    "unloaded" -> AppGlyphs.BoltSlash
+    else -> AppGlyphs.Warning
 }
 
 /** "Conversation · N min." above the first message of a spoken conversation. */

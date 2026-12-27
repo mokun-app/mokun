@@ -113,11 +113,18 @@ public class CompanionActions(
         }
     }
 
-    private fun isNotOpen(reply: ActionReply.Answered): Boolean =
-        reply.status != ActionReply.HTTP_OK && reply.error?.message?.contains(NOT_OPEN_MARKER) == true
+    /** The error's `reason` names it; an older computer sends only the text. */
+    private fun isNotOpen(reply: ActionReply.Answered): Boolean {
+        if (reply.status == ActionReply.HTTP_OK) return false
+        val error = reply.error ?: return false
+        error.reason?.let { return it == NOT_OPEN_REASON }
+        return error.message?.contains(NOT_OPEN_MARKER) == true
+    }
 
     private companion object {
         const val SWITCH_SESSION = "switchSession"
+
+        const val NOT_OPEN_REASON = "session_not_open"
 
         /** The runtime's answer for a chat it released (idle and unfocused) and has to load again. */
         const val NOT_OPEN_MARKER = "is not open in this runtime"

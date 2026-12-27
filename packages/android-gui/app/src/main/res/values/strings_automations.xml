@@ -45,14 +45,6 @@
     <string name="automations_notice_ok">OK</string>
     <string name="automations_no_answer">No answer from the %1$s.</string>
     <string name="automations_stale">This request was already answered or has changed. Open the run to see what it asks now.</string>
-    <string name="automations_problem_needs_trust">Not trusted yet. Open the automation on your %1$s and trust it first.</string>
-    <string name="automations_problem_model">The model cannot be reached.</string>
-    <string name="automations_problem_mcp">A connector the automation needs is not connected.</string>
-    <string name="automations_problem_script">Its command is not allowed when unattended. Allow it on your %1$s.</string>
-    <string name="automations_problem_folder">A folder the automation watches is missing or unreadable.</string>
-    <string name="automations_problem_busy">Skipped: the previous run was still going.</string>
-    <string name="automations_problem_queue">This queued run was removed before it started.</string>
-    <string name="automations_problem_missed">Skipped: the %1$s was not running when it was due.</string>
     <string name="automations_problem_generic">Mokun cannot start this automation right now.</string>
     <string name="automations_unread">Unread</string>
 </resources>

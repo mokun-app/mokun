@@ -10,6 +10,7 @@ import app.mokun.companion.chat.rail.railGroups
 import app.mokun.companion.chat.rail.toRailStep
 import app.mokun.kit.rail.RailStep
 import app.mokun.kit.rail.TurnStepLogic
+import app.mokun.kit.run.FailureNoticeRow
 import app.mokun.kit.run.GenerationNotice
 import kotlin.math.ceil
 import kotlin.math.max
@@ -45,7 +46,10 @@ internal object TranscriptBuilder {
             rows = rows,
             tools = ToolIndex.of(messages),
             answering = answering,
-            notice = GenerationNotice.of(state.generationPhase, state.generationNotice, answering),
+            notice = GenerationNotice.live(
+                state.generationPhase, state.generationNotice, answering,
+                FailureNoticeRow.ofTurn(messages, { it.role == "user" }, ChatMessage::failureRow),
+            ),
             canResume = state.canResumeGeneration == true && !answering,
             isEmpty = rows.isEmpty(),
         )

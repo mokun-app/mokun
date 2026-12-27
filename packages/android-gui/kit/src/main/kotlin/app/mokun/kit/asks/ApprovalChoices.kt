@@ -23,13 +23,25 @@ public data class ApprovalChoices(
     val directRemember: String? get() = remember.singleOrNull()
 
     public companion object {
-        public fun make(safetyLevel: String?, isDryRun: Boolean, safetyWarning: String?, alwaysOptionIds: List<String>): ApprovalChoices {
+        /**
+         * The runtime's [canAllow], [refused] and [flagged] (`PermissionAskFlags`) decide; [safetyLevel] and
+         * [safetyWarning] stand in for a computer that sends none.
+         */
+        public fun make(
+            safetyLevel: String?,
+            isDryRun: Boolean,
+            safetyWarning: String?,
+            alwaysOptionIds: List<String>,
+            canAllow: Boolean? = null,
+            refused: Boolean? = null,
+            flagged: Boolean? = null,
+        ): ApprovalChoices {
             val kind = when {
-                safetyLevel == "secret_write" -> Kind.REFUSED
+                refused ?: (safetyLevel == "secret_write") -> Kind.REFUSED
                 isDryRun -> Kind.DRY_RUN
                 else -> Kind.COMMAND
             }
-            return ApprovalChoices(kind, kind != Kind.REFUSED, !safetyWarning.isNullOrEmpty(), alwaysOptionIds)
+            return ApprovalChoices(kind, canAllow ?: (kind != Kind.REFUSED), flagged ?: !safetyWarning.isNullOrEmpty(), alwaysOptionIds)
         }
     }
 }

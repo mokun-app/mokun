@@ -96,6 +96,30 @@ class ActionsTest {
     }
 
     @Test
+    fun `the error's reason names a chat that is not open, before its words`() {
+        FakeGateway().start().use { gateway ->
+            val tries = AtomicInteger()
+            gateway.onAction("sendMessage") {
+                if (tries.getAndIncrement() == 0) {
+                    GatewayReply.Raw(404, """{"error":{"code":404,"message":"reworded","reason":"session_not_open"}}""")
+                } else {
+                    GatewayReply.Ok()
+                }
+            }
+            gateway.onAction("cancel") {
+                GatewayReply.Raw(404, """{"error":{"code":404,"message":"Session chat-1 is not open in this runtime","reason":"unknown_action"}}""")
+            }
+            val api = actions(gateway, pinned(gateway)) { "chat-1" }
+            blocking {
+                assertEquals(SendResult.Sent, api.sendMessage("hi"))
+                api.call("cancel")
+            }
+            assertEquals(1, gateway.actionsNamed("switchSession").size)
+            assertEquals(1, gateway.actionsNamed("cancel").size)
+        }
+    }
+
+    @Test
     fun `a chat that is not on screen is not pulled into focus`() {
         FakeGateway().start().use { gateway ->
             gateway.onAction("sendMessage") { GatewayReply.Error(400, 400, "Session chat-2 is not open in this runtime") }

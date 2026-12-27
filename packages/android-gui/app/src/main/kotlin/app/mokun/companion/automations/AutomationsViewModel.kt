@@ -52,7 +52,8 @@ class AutomationsViewModel(
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
     private val local = MutableStateFlow(Local())
-    private val status: StateFlow<AgentsStatus> = statusJson.map(AgentsStatus::of).stateIn(viewModelScope, SharingStarted.Eagerly, AgentsStatus())
+    private val pushed: StateFlow<JsonObject?> = statusJson.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    private val status: StateFlow<AgentsStatus> = pushed.map(AgentsStatus::of).stateIn(viewModelScope, SharingStarted.Eagerly, AgentsStatus())
 
     private data class Local(
         val filter: InboxFilter = InboxFilter.All,
@@ -84,7 +85,8 @@ class AutomationsViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AutomationsUi(canPauseAll = calls.allows("setAgentsPaused")))
 
     init {
-        viewModelScope.launch { loadAgents() }
+        // Row statuses come with the roster read, so it follows the pushed status.
+        viewModelScope.launch { pushed.collectLatest { loadAgents() } }
         // One load per input state: a newer filter or status cancels the older load, so a slow old answer never lands.
         viewModelScope.launch {
             combine(local.map { it.filter }.distinctUntilChanged(), status.map { it.unreadCount to it.waiting }.distinctUntilChanged()) { filter, _ -> filter }

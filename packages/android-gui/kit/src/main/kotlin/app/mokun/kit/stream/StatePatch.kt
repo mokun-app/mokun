@@ -26,6 +26,10 @@ public object StatePatch {
     public val replaceWhenSetKeys: List<String> =
         listOf("messages", "sessionId", "activeModel", "activeProvider", "chatThinkingEffective")
 
+    /** Presentation fields a live-turn delta carries when they change (runtime `ipc/live-turn-delta.ts`). */
+    private val railFields =
+        listOf("collapseSummary", "collapsePhrases", "groups", "filesChanged", "deliverableFiles", "bodiesDeferred")
+
     private val appendKeys = listOf("streamingTextAppend" to "streamingText", "streamingReasoningAppend" to "streamingReasoning")
 
     /** [nowMillis] stands in for a rail's start when neither the delta nor the held rail has one. */
@@ -68,7 +72,7 @@ public object StatePatch {
         rail["turnId"] = JsonPrimitive(turnId)
         rail["steps"] = JsonArray(steps)
         rail["startedAt"] = delta["startedAt"]?.takeIf { it !is JsonNull } ?: base?.get("startedAt") ?: JsonPrimitive(nowMillis())
-        for (key in listOf("collapseSummary", "groups", "filesChanged")) delta[key]?.let { rail[key] = it }
+        for (key in railFields) delta[key]?.let { rail[key] = it }
         return JsonObject(rail)
     }
 

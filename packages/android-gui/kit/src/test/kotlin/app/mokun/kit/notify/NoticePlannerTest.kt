@@ -92,8 +92,24 @@ class NoticePlannerTest {
         assertTrue(emoji.endsWith("👩‍👩‍👧‍👦…"))
     }
 
-    private fun run(id: String, status: String, ended: Double? = 1_000.0, quiet: Boolean = false, mode: String? = null, chat: Boolean = true) =
-        InboxRun(id, "digest", "Digest $id", status, ended, "no network", quiet, mode, chat)
+    private fun run(
+        id: String, status: String, ended: Double? = 1_000.0, quiet: Boolean = false, mode: String? = null, chat: Boolean = true,
+        notifies: Boolean? = null,
+    ) = InboxRun(id, "digest", "Digest $id", status, ended, "no network", notifies, quiet, mode, chat)
+
+    @Test
+    fun theRunRowsVerdictDecidesWhetherItsEndIsNews() {
+        val runs = listOf(
+            run("silentFailure", "failed", notifies = false),
+            run("silentBlock", "blocked", notifies = false),
+            run("neverButNews", "completed", mode = "never", notifies = true),
+            run("failure", "failed", notifies = true),
+            run("silentDone", "completed", notifies = false),
+        )
+        val notices = NoticePlanner.automationNotices(runs, emptySet(), since = 500.0, moment = away)
+        assertEquals(listOf("run.neverButNews", "run.failure"), notices.map { it.id })
+        assertEquals(listOf(NoticeKind.AUTOMATION_DONE, NoticeKind.AUTOMATION_FAILED), notices.map { it.kind })
+    }
 
     @Test
     fun automationResultsFollowTheirModeAndTheWindow() {

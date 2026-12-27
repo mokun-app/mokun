@@ -1,6 +1,7 @@
 package app.mokun.companion.chat.markdown
 
 import androidx.compose.runtime.Immutable
+import app.mokun.kit.policy.AppOpenRoute
 import org.commonmark.ext.gfm.strikethrough.Strikethrough
 import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension
 import org.commonmark.node.AbstractVisitor
@@ -28,12 +29,12 @@ internal data class InlineRun(
     val link: String? = null,
 ) {
     /** A link whose words are only a source number (`CitationMarkers`): drawn small and raised. */
-    val isCitation: Boolean get() = link != null && text.length <= MAX_CITATION_DIGITS && text.isNotEmpty() && text.all { it.isDigit() }
-
-    private companion object {
-        const val MAX_CITATION_DIGITS = 2
-    }
+    val isCitation: Boolean get() = link != null && isCitationNumber(text)
 }
+
+private const val MAX_CITATION_DIGITS = 2
+
+private fun isCitationNumber(text: String): Boolean = text.isNotEmpty() && text.length <= MAX_CITATION_DIGITS && text.all { it.isDigit() }
 
 /** The inline reading of one block's text. */
 @Immutable
@@ -111,9 +112,26 @@ internal object InlineMarkdown {
 
         override fun visit(link: Link) {
             val before = this.link
+            val from = runs.size
             this.link = link.destination
             visitChildren(link)
             this.link = before
+            dropIfDead(from, link.destination, before)
+        }
+
+        /** A link the phone cannot open reads as its words; a source number keeps its brackets. */
+        private fun dropIfDead(from: Int, destination: String, outer: String?) {
+            val added = runs.subList(from, runs.size)
+            val label = added.joinToString("") { it.text }
+            val isNumber = isCitationNumber(label)
+            if (AppOpenRoute.opensOnPhone(destination, isNumber)) return
+            if (isNumber) {
+                val plain = added.first().copy(text = "[$label]", link = outer)
+                added.clear()
+                added.add(plain)
+            } else {
+                added.replaceAll { it.copy(link = outer) }
+            }
         }
 
         override fun visit(customNode: org.commonmark.node.CustomNode) {

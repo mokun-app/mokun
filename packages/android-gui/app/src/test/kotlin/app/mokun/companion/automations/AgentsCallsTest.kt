@@ -1,7 +1,6 @@
 package app.mokun.companion.automations
 
 import app.mokun.companion.projects.blocking
-import app.mokun.kit.agents.AgentProblemCodes
 import app.mokun.testing.GatewayReply
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,13 +38,13 @@ class AgentsCallsTest {
     }
 
     @Test
-    fun `the inbox is asked for by filter and its rows keep the codes of a failure`() = blocking {
+    fun `the inbox is asked for by filter and its rows mark bare codes`() = blocking {
         AutomationsRig().use { rig ->
             rig.gateway.onAction("listAgentInbox") {
                 GatewayReply.Ok(obj("""{"success":true,"runs":[{"sessionId":"r1","agent":"digest","status":"failed","problem":true,"reasonCodes":["needs_trust","x"],"startedAt":5}]}"""))
             }
             val runs = rig.calls.inbox(InboxFilter.Problems)
-            assertEquals(listOf("needs_trust", "x"), runs?.single()?.reasonCodes)
+            assertEquals(true, runs?.single()?.unworded)
             val params = rig.gateway.actionsNamed("listAgentInbox").single().params
             assertEquals("problems", (params["filter"] as JsonPrimitive).content)
             assertEquals(50, (params["limit"] as JsonPrimitive).content.toInt())
@@ -72,14 +71,34 @@ class AgentsCallsTest {
     }
 
     @Test
-    fun `a start the computer blocked names its problems and is not read as started`() = blocking {
+    fun `a start the computer blocked shows its problems' sentences and is not read as started`() = blocking {
         AutomationsRig().use { rig ->
             rig.gateway.onAction("runAgent") {
-                GatewayReply.Ok(obj("""{"success":false,"blocked":{"problems":[{"code":"needs_trust","subject":"/work/atlas/.mokun/agents/digest.md"},{"code":"model_unreachable"}]}}"""))
+                GatewayReply.Ok(
+                    obj("""{"success":false,"error":"Trust /work/atlas first.","blocked":{"problems":[{"code":"needs_trust","text":"Not trusted yet."},{"code":"model_unreachable","text":"The model cannot be reached."},{"code":"model_no_endpoint","text":"The model cannot be reached."}]}}"""),
+                )
             }
             val result = rig.calls.run(digest, null)
-            assertEquals(AgentsCalls.Result.Failed(AgentFailure.Problems(listOf("needs_trust", "model_unreachable"))), result)
+            assertEquals(AgentsCalls.Result.Failed(AgentFailure.Said("Not trusted yet. The model cannot be reached.")), result)
             assertEquals(0, rig.refreshes)
+        }
+    }
+
+    @Test
+    fun `a refusal shows the computer's sentence, and the generic one only for a bare or repeated code`() = blocking {
+        AutomationsRig().use { rig ->
+            suspend fun refused(body: String): AgentsCalls.Result<String?> {
+                rig.gateway.onAction("runAgent") { GatewayReply.Ok(obj(body)) }
+                return rig.calls.run(digest, null)
+            }
+            assertEquals(
+                AgentsCalls.Result.Failed(AgentFailure.Said("Automations are switched off.")),
+                refused("""{"success":false,"error":"Automations are switched off.","errorCode":"ai_off"}"""),
+            )
+            val unworded = AgentsCalls.Result.Failed(AgentFailure.Unworded)
+            assertEquals(unworded, refused("""{"success":false,"error":"ai_off","errorCode":"ai_off"}"""))
+            assertEquals(unworded, refused("""{"success":false,"errorCode":"ai_off"}"""))
+            assertEquals(unworded, refused("""{"success":false,"blocked":{"problems":[{"code":"needs_trust"}]}}"""))
         }
     }
 
@@ -134,7 +153,7 @@ class AgentsCallsTest {
             assertNull(rig.calls.setAllPaused(true))
             assertEquals("true", (rig.gateway.actionsNamed("setAgentsPaused").single().params["paused"] as JsonPrimitive).content)
             rig.gateway.onAction("setAgentsPaused") { GatewayReply.Ok(buildJsonObject { put("success", false); put("reason", "folder_missing:/x") }) }
-            assertEquals(AgentFailure.Cause(AgentProblemCodes.Reading.Codes(listOf("folder_missing"))), rig.calls.setAllPaused(false))
+            assertEquals(AgentFailure.Said("folder_missing:/x"), rig.calls.setAllPaused(false))
         }
     }
 

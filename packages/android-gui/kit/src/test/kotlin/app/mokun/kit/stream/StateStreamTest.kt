@@ -116,6 +116,22 @@ class StateStreamTest {
     }
 
     @Test
+    fun everyPresentationFieldOfALiveTurnDeltaSetsClearsAndKeeps() {
+        val fields = listOf("collapsePhrases", "deliverableFiles", "bodiesDeferred")
+        fun delta(turn: String, value: JsonElement?) = JsonObject(
+            mapOf("liveTurnDelta" to JsonObject(mapOf("turnId" to JsonPrimitive(turn)) + fields.mapNotNull { f -> value?.let { f to it } })),
+        )
+        fun held(state: JsonObject, field: String) = state.getValue("liveTurnPresentation").jsonObject[field] ?: JsonNull
+        var state = StatePatch.apply(JsonObject(emptyMap()), delta("t1", JsonPrimitive(true)))
+        state = StatePatch.apply(state, delta("t1", null))
+        for (field in fields) assertEquals(JsonPrimitive(true), held(state, field), field)
+        val cleared = StatePatch.apply(state, delta("t1", JsonNull))
+        for (field in fields) assertEquals(JsonNull, held(cleared, field), field)
+        val next = StatePatch.apply(state, delta("t2", null))
+        for (field in fields) assertEquals(JsonNull, held(next, field), field)
+    }
+
+    @Test
     fun aRailWithoutAnyStartTimeTakesTheClock() {
         val patch = JsonObject(mapOf("liveTurnDelta" to JsonObject(mapOf("turnId" to JsonPrimitive("t1")))))
         val state = StatePatch.apply(JsonObject(emptyMap()), patch) { 1234L }

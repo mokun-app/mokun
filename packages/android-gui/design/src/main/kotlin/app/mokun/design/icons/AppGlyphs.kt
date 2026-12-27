@@ -9,6 +9,7 @@ object AppGlyphs {
     const val Plus = 0xE3D4
     const val Search = 0xE30C
     const val Bolt = 0xE2DE
+    const val BoltSlash = 0xE2E0
     const val Folder = 0xE24A
     const val Books = 0xE758
     const val Designs = 0xE6C8
@@ -65,5 +66,8 @@ object AppGlyphs {
     const val PencilLine = 0xEBC6
     const val Alert = 0xE4E2
     const val PauseCircle = 0xE3A0
+    const val StopCircle = 0xE46E
+    const val CircleDashed = 0xE602
+    const val Question = 0xE3E8
     const val ArrowUp = 0xE08E
 }

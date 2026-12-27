@@ -41,7 +41,7 @@ internal class ScriptedComputer {
     var roster = """[{"name":"digest","title":"Morning digest","source":"project","projectId":"p1","paused":false,"nextRunAt":"2026-12-23T07:30:00Z"},
         {"name":"imported","title":"Shared audit","source":"claude","projectId":"p1","paused":false}]"""
     var inbox = """[{"sessionId":"r1","agent":"digest","title":"Morning digest","status":"completed","startedAt":1766400000000,"endedAt":1766400060000,"unread":true,"hasChat":true},
-        {"sessionId":"r2","agent":"digest","title":"Morning digest","status":"failed","startedAt":1766300000000,"endedAt":1766300060000,"problem":true,"hasChat":true,"reasonCodes":["model_unreachable"]},
+        {"sessionId":"r2","agent":"digest","title":"Morning digest","status":"failed","startedAt":1766300000000,"endedAt":1766300060000,"problem":true,"hasChat":true,"reasonCodes":["model_unreachable"],"reasonText":"The model cannot be reached."},
         {"sessionId":"r3","agent":"digest","title":"Morning digest","status":"skipped","startedAt":1766200000000,"problem":true,"hasChat":false,"skipCount":3,"reasonCodes":["agent_busy"]}]"""
     var reply: (String, JsonObject) -> AgentsReply? = { _, _ -> null }
     var gate: (suspend (String, JsonObject) -> Unit)? = null

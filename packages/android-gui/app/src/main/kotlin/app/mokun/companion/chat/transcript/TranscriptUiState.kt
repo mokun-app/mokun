@@ -38,7 +38,7 @@ internal class ToolIndex(private val byCallId: Map<String, ChatMessage>) {
         val Empty = ToolIndex(emptyMap())
 
         fun of(messages: List<ChatMessage>): ToolIndex =
-            ToolIndex(messages.filter { !it.toolCallId.isNullOrEmpty() }.associateBy { it.toolCallId!! })
+            ToolIndex(messages.filter { !it.isControlRow && !it.toolCallId.isNullOrEmpty() }.associateBy { it.toolCallId!! })
     }
 }
 

@@ -1,6 +1,6 @@
 package app.mokun.companion.automations
 
-import app.mokun.kit.agents.AgentProblemCodes
+import app.mokun.kit.agents.AgentSkips
 import java.time.OffsetDateTime
 
 /** Why a run did not go well, as far as the computer said. */
@@ -8,7 +8,8 @@ sealed interface RunWhy {
     /** Nothing said: a plain "Failed". */
     data object Unsaid : RunWhy
 
-    data class Codes(val codes: List<String>) : RunWhy
+    /** A cause an older computer named only in codes: the generic sentence stands for it. */
+    data object Unworded : RunWhy
 
     data class Text(val text: String) : RunWhy
 }
@@ -46,11 +47,33 @@ data class AgentRow(
     val nextRunMillis: Long?,
     /** A read-only import has no switch of its own. */
     val canPause: Boolean,
+    /** The runtime's status of the row; null from an older computer. */
+    val status: RowStatus? = null,
 )
+
+/** The runtime's label of a roster row, with the key that picks its glyph and tint. */
+data class RowStatus(val key: String, val label: String) {
+    enum class Tone { Attention, Danger, Neutral }
+
+    val tone: Tone
+        get() = when (key) {
+            "waiting", "needs_trust", "needs_fix" -> Tone.Attention
+            "failed" -> Tone.Danger
+            else -> Tone.Neutral
+        }
+
+    companion object {
+        fun of(agent: AgentSummary): RowStatus? {
+            val key = agent.status ?: return null
+            val label = agent.statusLabel?.takeIf { it.isNotEmpty() } ?: return null
+            return RowStatus(key, label)
+        }
+    }
+}
 
 object AutomationRows {
     fun run(run: InboxRun): RunRow {
-        val skipped = AgentProblemCodes.skipCount(run.skipCount)
+        val skipped = AgentSkips.repeated(run.skipCount)
         val line = when {
             run.status == "running" -> RunLine.Running
             run.status == "waiting" -> RunLine.Waiting
@@ -61,15 +84,10 @@ object AutomationRows {
         return RunRow(run.sessionId, run.title.ifEmpty { run.agent }, run.unread, run.problem, run.hasChat, line, (run.endedAt ?: run.startedAt).toLong())
     }
 
-    private fun why(run: InboxRun): RunWhy {
-        val codes = run.reasonCodes.filter { it in AgentProblemCodes.known }
-        if (codes.isNotEmpty()) return RunWhy.Codes(codes)
-        val text = run.reason?.trim()?.takeIf { it.isNotEmpty() } ?: return RunWhy.Unsaid
-        return when (val reading = AgentProblemCodes.read(text)) {
-            is AgentProblemCodes.Reading.Codes -> RunWhy.Codes(reading.codes)
-            is AgentProblemCodes.Reading.Unknown -> RunWhy.Codes(listOf(reading.code))
-            is AgentProblemCodes.Reading.Plain -> RunWhy.Text(reading.text)
-        }
+    private fun why(run: InboxRun): RunWhy = when {
+        run.reasonText != null -> RunWhy.Text(run.reasonText)
+        run.unworded -> RunWhy.Unworded
+        else -> RunWhy.Unsaid
     }
 
     fun agent(agent: AgentSummary, status: AgentsStatus): AgentRow {
@@ -77,7 +95,7 @@ object AutomationRows {
         val paused = entry?.paused ?: agent.paused
         return AgentRow(
             agent, paused, TrustState.needsConsent(agent.trust) || entry?.needsTrust == true,
-            if (paused) null else instantOf(entry?.nextRunAt ?: agent.nextRunAt), agent.writeScope != null,
+            if (paused) null else instantOf(entry?.nextRunAt ?: agent.nextRunAt), agent.writeScope != null, RowStatus.of(agent),
         )
     }
 

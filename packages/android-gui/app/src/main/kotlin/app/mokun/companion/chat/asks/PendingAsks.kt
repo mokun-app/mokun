@@ -45,6 +45,10 @@ internal data class PermissionCard(
     val sentence: String?,
     val alwaysLabel: String,
     val options: List<RememberOption>,
+    /** The runtime's verdict on the ask; all null from an older computer. */
+    val canAllow: Boolean? = null,
+    val refused: Boolean? = null,
+    val flagged: Boolean? = null,
 )
 
 /** What the card says the ask is: a command to run, a dry run's question, or a call the phone does not know. */
@@ -68,10 +72,10 @@ internal data class PermissionAsk(
     val card: PermissionCard?,
     val kind: AskKind,
 ) {
-    /** Only a known kind with a call id to answer may be allowed. */
-    val canAllow: Boolean get() = kind == AskKind.Command || kind == AskKind.DryRun
+    /** Only a known kind with a call id to answer may be allowed, and never against the runtime's flag. */
+    val canAllow: Boolean get() = (kind == AskKind.Command || kind == AskKind.DryRun) && card?.canAllow != false
 
-    val isFlagged: Boolean get() = !safetyWarning.isNullOrEmpty()
+    val isFlagged: Boolean get() = card?.flagged ?: !safetyWarning.isNullOrEmpty()
 
     /** The text the person reads before the button: the preview, else the reason. */
     val previewLines: List<String> get() = listOfNotNull(card?.preview?.takeIf { it.isNotEmpty() } ?: reason?.takeIf { it.isNotEmpty() })
@@ -84,10 +88,13 @@ internal data class PermissionAsk(
             val level = raw.text("safetyLevel")
             val callId = raw.text("toolCallId")
             val dry = raw.obj("dryRun") != null
+            val card = raw.obj("presentation")?.let(::cardOf)
+            // The raw level decides only for a computer that sends no flags.
+            val unflagged = card?.canAllow == null
             val kind = when {
                 callId.isNullOrEmpty() -> AskKind.Unknown
-                level == "secret_write" -> AskKind.Refused
-                !level.isNullOrEmpty() && level !in knownLevels -> AskKind.Unknown
+                card?.refused ?: (level == "secret_write") -> AskKind.Refused
+                unflagged && !level.isNullOrEmpty() && level !in knownLevels -> AskKind.Unknown
                 dry -> AskKind.DryRun
                 else -> AskKind.Command
             }
@@ -100,7 +107,7 @@ internal data class PermissionAsk(
                 purpose = raw.text("purpose")?.trim()?.takeIf { it.isNotEmpty() },
                 requestedBy = raw.obj("requestedBy")?.text("name"),
                 isDryRun = dry,
-                card = raw.obj("presentation")?.let(::cardOf),
+                card = card,
                 kind = kind,
             )
         }
@@ -113,6 +120,9 @@ internal data class PermissionAsk(
             sentence = card.text("sentence")?.takeIf { it.isNotEmpty() },
             alwaysLabel = card.text("alwaysLabel").orEmpty(),
             options = card.objects("alwaysOptions").mapNotNull(::optionOf),
+            canAllow = card.flag("canAllow"),
+            refused = card.flag("refused"),
+            flagged = card.flag("flagged"),
         )
 
         private fun fieldOf(row: JsonObject) = PermissionField(

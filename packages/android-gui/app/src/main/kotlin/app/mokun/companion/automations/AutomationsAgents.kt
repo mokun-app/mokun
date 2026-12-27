@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -17,6 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import app.mokun.companion.R
+import app.mokun.companion.chat.composer.ComposerGlyphs
 import app.mokun.companion.hosts.hostNoun
 import app.mokun.design.components.ButtonLook
 import app.mokun.design.components.MokunButton
@@ -57,8 +59,12 @@ private fun AgentCard(row: AgentRow, busy: Boolean, model: AutomationsViewModel,
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s8)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
                 Text(row.agent.title, style = MokunText.chrome(TypeSize.callout, FontWeight.SemiBold))
-                if (row.needsTrust) TrustNote(noun = hostNoun()) else nextRunText(row)?.let {
-                    Text(it, style = MokunText.chrome(TypeSize.caption, color = colors.inkMuted))
+                val noun = hostNoun()
+                if (row.status != null) StatusLine(row.status) else if (row.needsTrust) TrustTitle(noun)
+                if (row.needsTrust) {
+                    Text(stringResource(R.string.automations_trust_note, noun), style = MokunText.chrome(TypeSize.badge, color = colors.inkMuted))
+                } else {
+                    nextRunText(row)?.let { Text(it, style = MokunText.chrome(TypeSize.caption, color = colors.inkMuted)) }
                 }
             }
             if (row.canPause) ActiveSwitch(row, busy, model)
@@ -72,13 +78,38 @@ private fun AgentCard(row: AgentRow, busy: Boolean, model: AutomationsViewModel,
 }
 
 @Composable
-private fun TrustNote(noun: String) {
+private fun TrustTitle(noun: String) =
+    FactLine(AppGlyphs.Lock, stringResource(R.string.automations_trust_title, noun), MokunTheme.colors.warning)
+
+/** The runtime's label with the glyph and tint of its status key. */
+@Composable
+private fun StatusLine(status: RowStatus) {
     val colors = MokunTheme.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.s4), verticalAlignment = Alignment.CenterVertically) {
-        MokunIcon(AppGlyphs.Lock, null, size = IconSize.caption, tint = colors.warning)
-        Text(stringResource(R.string.automations_trust_title, noun), style = MokunText.chrome(TypeSize.caption, FontWeight.SemiBold, colors.warning))
+    val glyph = when (status.key) {
+        "waiting" -> ComposerGlyphs.HandPalm
+        "needs_trust" -> AppGlyphs.Lock
+        "failed", "needs_fix" -> AppGlyphs.Warning
+        "paused" -> AppGlyphs.PauseCircle
+        "running" -> AppGlyphs.Play
+        "completed" -> AppGlyphs.DoneCircle
+        "cancelled" -> AppGlyphs.StopCircle
+        "idle" -> AppGlyphs.CircleDashed
+        else -> AppGlyphs.Question
     }
-    Text(stringResource(R.string.automations_trust_note, noun), style = MokunText.chrome(TypeSize.badge, color = colors.inkMuted))
+    val tint = when (status.tone) {
+        RowStatus.Tone.Attention -> colors.warning
+        RowStatus.Tone.Danger -> colors.danger
+        RowStatus.Tone.Neutral -> colors.inkMuted
+    }
+    FactLine(glyph, status.label, tint)
+}
+
+@Composable
+private fun FactLine(glyph: Int, text: String, tint: Color) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.s4), verticalAlignment = Alignment.CenterVertically) {
+        MokunIcon(glyph, null, size = IconSize.caption, tint = tint)
+        Text(text, style = MokunText.chrome(TypeSize.caption, FontWeight.SemiBold, tint))
+    }
 }
 
 @Composable

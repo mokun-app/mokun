@@ -7,7 +7,6 @@ import app.mokun.companion.projects.bool
 import app.mokun.companion.projects.items
 import app.mokun.companion.projects.str
 import app.mokun.companion.projects.sub
-import app.mokun.kit.agents.AgentProblemCodes
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -53,11 +52,11 @@ sealed interface AgentFailure {
     /** The ask was answered or replaced meanwhile. */
     data object Stale : AgentFailure
 
-    /** The preflight facts that stopped a start. */
-    data class Problems(val codes: List<String>) : AgentFailure
+    /** A refusal the computer named without a sentence for it. */
+    data object Unworded : AgentFailure
 
-    /** The computer's own cause, as a code or as text. */
-    data class Cause(val reading: AgentProblemCodes.Reading) : AgentFailure
+    /** The computer's own words. */
+    data class Said(val text: String) : AgentFailure
 }
 
 /**
@@ -142,9 +141,21 @@ class AgentsCalls(private val line: AgentsLine, private val refresh: suspend () 
         if (result.bool("success") == true) return null
         val cause = (result.str("error")?.trim()?.takeIf { it.isNotEmpty() }) ?: result.str("reason")?.trim()?.takeIf { it.isNotEmpty() }
         if (cause == "stale_ask") return AgentFailure.Stale
-        val problems = result.sub("blocked")?.items("problems").orEmpty().mapNotNull { it.str("code") }
-        if (problems.isNotEmpty()) return AgentFailure.Problems(problems)
-        return cause?.let { AgentFailure.Cause(AgentProblemCodes.read(it)) } ?: AgentFailure.NoAnswer
+        val problems = result.sub("blocked")?.items("problems").orEmpty()
+        if (problems.isNotEmpty()) return problemSentences(problems)
+        // An older computer repeats the code as `error`; a sentence beside the code is shown.
+        val code = result.str("errorCode")
+        if (code != null && (cause == null || cause == code)) return AgentFailure.Unworded
+        return cause?.let(AgentFailure::Said) ?: AgentFailure.NoAnswer
+    }
+
+    /**
+     * The problems' own sentences, each said once: a phone gets them without the computer's paths, which the
+     * reply's `error` line still holds.
+     */
+    private fun problemSentences(problems: List<JsonObject>): AgentFailure {
+        val said = problems.mapNotNull { it.str("text")?.takeIf(String::isNotEmpty) }.distinct()
+        return if (said.isEmpty()) AgentFailure.Unworded else AgentFailure.Said(said.joinToString(" "))
     }
 
     private companion object {
