@@ -47,21 +47,32 @@ final class ChatInputViewModelTests: XCTestCase {
         XCTAssertNil(ComposerSlashCommand.leadingCommand(in: "/commit", commands: viewModel.availableComposerCommands))
     }
 
-    func testAutocompleteReplacesHashReferenceWithSelectedPath() {
+    func testAutocompleteReplacesHashReferenceWithSelectedPath() async {
         let viewModel = ChatInputViewModel()
-        viewModel.allWorkspaceFiles = [
-            FileSuggestion(id: "src/App.swift", path: "src/App.swift", isDirectory: false),
-            FileSuggestion(id: "README.md", path: "README.md", isDirectory: false)
-        ]
+        let files = StubFileSource(answers: [
+            "": [FileSuggestion(id: "README.md", path: "README.md", isDirectory: false)],
+            "sr": [FileSuggestion(id: "src/App.swift", path: "src/App.swift", isDirectory: false)]
+        ])
+        viewModel.fileSource = files
 
         viewModel.inputText = "open #"
         viewModel.handleAutocompleteEvent(.hashTyped(cursorUtf16Offset: 6))
+        await viewModel.fileSearch?.value
+        XCTAssertEqual(viewModel.autocompleteSuggestions.map(\.path), ["README.md"])
+
+        viewModel.inputText = "open #s"
+        viewModel.handleTextChange(viewModel.inputText)
         viewModel.inputText = "open #sr"
         viewModel.handleTextChange(viewModel.inputText)
+        // Return while the answer is out must not pick a row of the previous query.
+        viewModel.handleAutocompleteEvent(.tabOrEnter)
+        XCTAssertEqual(viewModel.inputText, "open #sr")
+        await viewModel.fileSearch?.value
 
         XCTAssertTrue(viewModel.showAutocomplete)
         XCTAssertEqual(viewModel.autocompleteQuery, "sr")
-        XCTAssertEqual(viewModel.autocompleteSuggestions.first?.path, "src/App.swift")
+        XCTAssertEqual(files.queries, ["", "sr"], "a keystroke inside the debounce is not sent")
+        XCTAssertEqual(viewModel.autocompleteSuggestions.map(\.path), ["src/App.swift"])
 
         viewModel.handleAutocompleteEvent(.tabOrEnter)
 
@@ -70,24 +81,14 @@ final class ChatInputViewModelTests: XCTestCase {
         XCTAssertNil(viewModel.hashUtf16Offset)
     }
 
-    func testWorkspaceFilesComeOnlyFromSummaryTree() {
-        let summary = """
-        root: /Users/me/project
-        project: demo
-        git: main (clean)
-        tree:
-        README.md
-        src/App.swift
-        src/App.swift
-        """
-
-        XCTAssertEqual(parseWorkspaceFiles(from: summary).map(\.path), ["README.md", "src/App.swift"])
-    }
-
-    func testWorkspaceFilesEmptyWithoutTree() {
-        XCTAssertTrue(parseWorkspaceFiles(from: "").isEmpty)
-        XCTAssertTrue(parseWorkspaceFiles(from: "(loading...)").isEmpty)
-        XCTAssertTrue(parseWorkspaceFiles(from: "Project purpose: General chat.\nStorage root: /tmp/chat.").isEmpty)
+    func testTheTopLevelListingDecodesFilesAndFolders() {
+        let rows = MokunAPIService.composerTopLevelFiles(from: [
+            "success": true,
+            "entries": [["path": "src", "isDirectory": true], ["path": "README.md", "isDirectory": false]]
+        ])
+        XCTAssertEqual(rows.map(\.path), ["src", "README.md"])
+        XCTAssertEqual(rows.map(\.isDirectory), [true, false])
+        XCTAssertTrue(MokunAPIService.composerTopLevelFiles(from: ["success": false]).isEmpty)
     }
 
     func testComposerMcpPinsSurviveFirstSessionIdAssignment() {
@@ -542,4 +543,17 @@ final class ComposerUpdateGateTests: XCTestCase {
         XCTAssertTrue(ComposerTextChangeMotion.animates(previous: "", text: "see #fi", popupOpen: true))
     }
 
+}
+
+@MainActor
+private final class StubFileSource: ComposerFileSource {
+    private let answers: [String: [FileSuggestion]]
+    private(set) var queries: [String] = []
+
+    init(answers: [String: [FileSuggestion]]) { self.answers = answers }
+
+    func composerFiles(matching query: String) async throws -> [FileSuggestion] {
+        queries.append(query)
+        return answers[query] ?? []
+    }
 }

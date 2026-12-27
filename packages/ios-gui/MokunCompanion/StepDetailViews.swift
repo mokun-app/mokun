@@ -32,6 +32,9 @@ struct StepDetailBody: View {
             if let list = detail.list {
                 StepRecordList(list: list)
             }
+            if let findings = detail.findings, !findings.isEmpty {
+                StepFindingsList(findings: findings)
+            }
             if let output = detail.output {
                 if let rawLabel = detail.rawControlLabel {
                     // The readable blocks are the body; the verbatim output stays one tap away.
@@ -109,6 +112,26 @@ private struct StepRecordList: View {
                     .foregroundStyle(MokunTheme.inkMuted)
             }
         }
+    }
+}
+
+/// What a research run found, one line each under a quiet heading.
+private struct StepFindingsList: View {
+    let findings: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CompanionSpace.s4) {
+            Text("Key findings")
+                .fontWeight(.semibold)
+            ForEach(Array(findings.enumerated()), id: \.offset) { _, finding in
+                Text(finding)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .companionFont(MokunType.railDetail)
+        .foregroundStyle(MokunTheme.inkMuted)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

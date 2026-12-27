@@ -65,4 +65,19 @@ final class ToolDiffParsingTests: XCTestCase {
         XCTAssertEqual(preview.hunks.count, 2)
         XCTAssertEqual(preview.hunks[0].unifiedLines.map(\.line.text), ["int a;", "++ b/other.c", "-- a/other.c"])
     }
+
+    func testARailRowShowsOneBlockPerChangedFile() {
+        let diff = [
+            "diff --git a/notes/a.txt b/notes/a.txt", "--- a/notes/a.txt", "+++ b/notes/a.txt", "@@ -1 +1 @@", "-old", "+new",
+            "diff --git a/notes/b.txt b/notes/b.txt", "--- a/notes/b.txt", "+++ b/notes/b.txt", "@@ -1 +1 @@", "-one", "+two"
+        ].joined(separator: "\n")
+        func key(eligible: Bool) -> TurnToolDiffPreviewCacheKey {
+            TurnToolDiffPreviewCacheKey(
+                stepID: "s1", messageID: nil, toolName: "workspace_edit", text: "", structuredDiff: diff, isEligible: eligible)
+        }
+
+        XCTAssertEqual(key(eligible: true).previews.map(\.path), ["notes/a.txt", "notes/b.txt"])
+        XCTAssertEqual(key(eligible: true).previews.map(\.hunks.count), [1, 1])
+        XCTAssertTrue(key(eligible: false).previews.isEmpty)
+    }
 }

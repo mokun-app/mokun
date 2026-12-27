@@ -2,8 +2,8 @@ import Foundation
 import SwiftUI
 import MokunGUIKit
 
-// Tool-output previews (diff / read / web), the phone's views of what
-// packages/swift-gui …/{ToolDiffPreview,ToolReadPreview,ToolWebPreview}.swift draws.
+// Tool-output previews (diff), the phone's views of what
+// packages/swift-gui …/ToolDiffPreview.swift draws.
 // The diff parser is the Kit's. `MokunTheme`/`MokunType` resolve through the RailCompat shim.
 
 // MARK: - Diff preview

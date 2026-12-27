@@ -76,6 +76,16 @@ final class CompanionStepDetailTests: XCTestCase {
         XCTAssertEqual(detail.rawControlLabel, "Show raw output")
     }
 
+    func testAWebRowOpensFromItsDetailAlone() throws {
+        let research = try step(tool: "deep_research")
+        let findings = try message(tool: "deep_research", detail: #"{"findings":["Compost needs air."]}"#)
+        guard case .detail(let detail) = resolveTurnToolExpandKind(step: research, message: findings, collapsed: nil)
+        else { return XCTFail("the findings open") }
+        XCTAssertEqual(detail.findings, ["Compost needs air."])
+        let bare = try message(tool: "web_search", text: "raw text only", detail: "{}")
+        XCTAssertEqual(resolveTurnToolExpandKind(step: try step(tool: "web_search"), message: bare, collapsed: nil), .none)
+    }
+
     func testFailureHeadlineIsTheFirstLineOfTheDetailFailure() throws {
         let m = try message(tool: "workspace_edit", isError: true, detail: #"{"failure":"Code: E_SAMPLE\nAnchor: render("}"#)
         XCTAssertEqual(m.presentation?.detail?.failureHeadline, "Code: E_SAMPLE")

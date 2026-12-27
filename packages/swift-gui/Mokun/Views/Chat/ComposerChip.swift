@@ -113,7 +113,7 @@ struct ComposerCommandChip: View {
             .help("Remove command")
             .accessibilityLabel("Remove command")
         }
-        .help("/\(command.id) · \(command.label) — \(command.detail)")
+        .help(command.helpText)
     }
 }
 

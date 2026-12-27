@@ -146,13 +146,11 @@ func legacyReasoningSteps(_ reasoning: String?, messageId: String) -> [TurnStepS
 enum TurnToolExpandKind: Equatable {
     case none
     case diff
-    /// The sources a research tool cited (`message.citations`).
-    case web
-    /// The runtime's typed body: failure, facts, checks, list, output, pictures.
+    /// The runtime's typed body: failure, facts, checks, list, findings, output, pictures.
     case detail(StepDetail)
 }
 
-/// Order: failed → the runtime's failure text; diff; the typed `detail`; the cited sources; else none.
+/// Order: failed → the runtime's failure text; diff; the typed `detail`; else none.
 /// `collapsed` is the row's one-line reason or summary, which a body must not merely repeat.
 func resolveTurnToolExpandKind(
     step: TurnStepSnapshot,
@@ -171,13 +169,12 @@ func resolveTurnToolExpandKind(
         toolName: toolName, text: text, structuredDiff: message?.presentation?.diff
     ).isEmpty { return .diff }
     if let detail, detailBodyAdds(detail, collapsed: collapsed) { return .detail(detail) }
-    if ToolWebPreviewData.resolve(toolName: toolName, citations: message?.citations) != nil { return .web }
     return .none
 }
 
 /// A body earns a chevron only when it carries more than the row's own one-liner.
 private func detailBodyAdds(_ detail: StepDetail, collapsed: String?) -> Bool {
-    let extras = detail.hasFacts || detail.hasChecks || detail.list != nil || detail.output != nil || !(detail.images ?? []).isEmpty
+    let extras = detail.hasFacts || detail.hasChecks || detail.list != nil || detail.hasFindings || detail.output != nil || !(detail.images ?? []).isEmpty
     if extras || detail.failureTruncated == true { return true }
     guard let failure = detail.failure?.trimmingCharacters(in: .whitespacesAndNewlines),
           !failure.isEmpty else { return false }

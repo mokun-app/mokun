@@ -30,75 +30,16 @@ struct FileSuggestion: Identifiable, Equatable {
     }
 }
 
-// MARK: - Workspace File Parser
-
-/// Extracts file paths from the runtime workspace summary: the relative paths
-/// listed after its `tree:` line (`refreshWorkspaceSummaryFn`). Header lines
-/// (root, git, sandbox) are not files, and a summary without a tree — chat
-/// projects, or the boot scan still running — yields no files.
-func parseWorkspaceFiles(from summary: String) -> [FileSuggestion] {
-    let lines = summary.components(separatedBy: .newlines)
-    guard let treeIndex = lines.firstIndex(where: {
-        $0.trimmingCharacters(in: .whitespaces) == "tree:"
-    }) else { return [] }
-
-    var suggestions: [FileSuggestion] = []
-    var seen = Set<String>()
-    for line in lines[(treeIndex + 1)...] {
-        let trimmed = line.trimmingCharacters(in: .whitespaces)
-        let isDir = trimmed.hasSuffix("/")
-        let path = isDir ? String(trimmed.dropLast()) : trimmed
-        guard !path.isEmpty, seen.insert(path).inserted else { continue }
-        suggestions.append(FileSuggestion(id: path, path: path, isDirectory: isDir))
-    }
-    return suggestions
-}
-
-// MARK: - Fuzzy Match
-
-/// Score a fuzzy match — lower is better. Returns nil if no match.
-func fuzzyScore(query: String, target: String) -> Int? {
-    guard !query.isEmpty else { return 0 }
-    let q = query.lowercased()
-    let t = target.lowercased()
-
-    var qi = q.startIndex
-    var ti = t.startIndex
-    var score = 0
-    var lastMatchIndex = -1
-    var currentIndex = 0
-
-    while qi < q.endIndex && ti < t.endIndex {
-        if q[qi] == t[ti] {
-            // Bonus for consecutive matches
-            if lastMatchIndex == currentIndex - 1 {
-                score -= 1
-            }
-            // Bonus for matching at start or after separator
-            if currentIndex == 0 || (ti > t.startIndex && "/._-".contains(t[t.index(before: ti)])) {
-                score -= 2
-            }
-            lastMatchIndex = currentIndex
-            qi = q.index(after: qi)
-        } else {
-            score += 1
-        }
-        ti = t.index(after: ti)
-        currentIndex += 1
-    }
-
-    guard qi == q.endIndex else { return nil }
-    return score
-}
-
 // MARK: - File Autocomplete Popup
 
 struct FileAutocompletePopup: View {
     let suggestions: [FileSuggestion]
     let selectedIndex: Int
+    /// A lookup is in flight: an empty list is not yet "no match".
+    let isSearching: Bool
     let onSelect: (FileSuggestion) -> Void
 
-    private let maxVisible = 8
+    static let maxVisible = 8
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -121,7 +62,7 @@ struct FileAutocompletePopup: View {
 
             Divider().opacity(MokunOpacity.tint)
 
-            if suggestions.isEmpty {
+            if suggestions.isEmpty, !isSearching {
                 HStack {
                     Spacer()
                     MokunEmptyState(compact: "No matching files")
@@ -132,7 +73,7 @@ struct FileAutocompletePopup: View {
                 ScrollViewReader { proxy in
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack(alignment: .leading, spacing: 0) {
-                            ForEach(Array(suggestions.prefix(maxVisible).enumerated()), id: \.element.id) { index, suggestion in
+                            ForEach(Array(suggestions.prefix(Self.maxVisible).enumerated()), id: \.element.id) { index, suggestion in
                                 FileAutocompleteRow(
                                     suggestion: suggestion,
                                     isSelected: index == selectedIndex
@@ -142,7 +83,7 @@ struct FileAutocompletePopup: View {
                             }
                         }
                     }
-                    .frame(maxHeight: CGFloat(min(suggestions.count, maxVisible)) * 32)
+                    .frame(maxHeight: CGFloat(min(suggestions.count, Self.maxVisible)) * 32)
                     .onChange(of: selectedIndex) { _, newIndex in
                         if newIndex < suggestions.count {
                             withAnimation(MokunMotion.quick) {

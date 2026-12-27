@@ -61,13 +61,6 @@ extension MokunAPIService {
         let response = try decoder.decode([String: [String]].self, from: data)
         return response["models"] ?? []
     }
-
-    /// Returns file paths extracted from the workspace summary.
-    /// Parses the summary tree that the runtime already provides in AgentState.
-    func listWorkspaceFiles() -> [FileSuggestion] {
-        guard let summary = currentState?.workspaceSummary else { return [] }
-        return parseWorkspaceFiles(from: summary)
-    }
 }
 
 // MARK: - Projections of the state

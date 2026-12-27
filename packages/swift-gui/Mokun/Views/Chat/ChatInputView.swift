@@ -236,6 +236,7 @@ struct ChatInputView: View {
                 FileAutocompletePopup(
                     suggestions: viewModel.autocompleteSuggestions,
                     selectedIndex: viewModel.autocompleteSelection,
+                    isSearching: viewModel.isSearchingFiles,
                     onSelect: { acceptSuggestion($0) }
                 )
                 .padding(.leading, 8)
@@ -452,7 +453,6 @@ struct ChatInputView: View {
             .onChange(of: appState.presentedModal) { _, modal in
                 if modal == nil { loadThinkingMode() }
             }
-            .onChange(of: apiService.chromeState?.workspaceSummary) { _, _ in refreshFileList() }
             .onChange(of: apiService.isConnected) { _, connected in
                 if connected {
                     loadThinkingMode()
@@ -536,7 +536,7 @@ struct ChatInputView: View {
         adoptComposerReferences()
         adoptCodeHandoff()
         adoptOnboardingPrefill()
-        refreshFileList()
+        viewModel.fileSource = apiService
         refreshComposerCommands()
         refreshComposerPlaceholder()
         loadThinkingMode()

@@ -130,10 +130,6 @@ struct TurnToolStepDetail: View {
                 ForEach(previews) { preview in
                     ToolDiffPreview(preview: preview, showsChromeHeader: previews.count > 1)
                 }
-            case .web:
-                if let preview = ToolWebPreviewData.resolve(toolName: toolName, citations: message?.citations) {
-                    ToolWebPreview(preview: preview, showsChromeHeader: false)
-                }
             case .none:
                 EmptyView()
             }

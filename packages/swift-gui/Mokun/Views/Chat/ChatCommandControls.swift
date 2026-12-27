@@ -114,10 +114,12 @@ struct ComposerCommandPalette: View {
                                 .font(MokunType.chrome(MokunType.label, weight: .semibold))
                         }
                         .foregroundStyle(MokunTheme.ink)
-                        Text(command.detail)
-                            .font(MokunType.chrome(MokunType.caption))
-                            .foregroundStyle(MokunTheme.inkMuted)
-                            .lineLimit(2)
+                        if !command.detail.isEmpty {
+                            Text(command.detail)
+                                .font(MokunType.chrome(MokunType.caption))
+                                .foregroundStyle(MokunTheme.inkMuted)
+                                .lineLimit(2)
+                        }
                     }
                     Spacer(minLength: 8)
                 }

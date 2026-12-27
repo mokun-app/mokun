@@ -1,4 +1,3 @@
-import MokunGUIKit
 import Foundation
 
 /// One selectable thinking level of the active model.
@@ -25,21 +24,16 @@ enum ChatThinkingChoices {
         ]
     }
 
-    /// The level the picker marks: the runtime's resolved level; an older runtime without it falls
-    /// back to the stored app setting mapped onto the model's own levels (a stored `auto` on a model
-    /// with Off / Low / High / Max marks its default).
-    static func effectiveMode(_ stored: String, caps: ThinkingCapabilities?, effective: String? = nil) -> String {
+    /// The level the picker marks: the runtime's resolved level; the stored app setting until a
+    /// state with it arrives.
+    static func effectiveMode(_ stored: String, effective: String?) -> String {
         if let effective, !effective.isEmpty { return effective }
-        guard let caps else { return stored }
-        let catalog = ThinkingLevelCatalog(
-            controllable: caps.isControllable, levelIds: caps.levels?.map(\.id) ?? [],
-            defaultLevelId: caps.defaultLevelId ?? "")
-        return ThinkingLevelClamp.clamp(stored, to: catalog)
+        return stored
     }
 
     /// The row value: the current level's label, else the raw id.
     static func currentLabel(mode: String, caps: ThinkingCapabilities?, effective: String? = nil) -> String {
-        let shown = effectiveMode(mode, caps: caps, effective: effective)
+        let shown = effectiveMode(mode, effective: effective)
         return choices(caps).first { $0.id == shown }?.label ?? displayLabel(shown)
     }
 

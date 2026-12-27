@@ -84,10 +84,6 @@ extension ChatInputView {
 
     // MARK: - Autocomplete
 
-    func refreshFileList() {
-        viewModel.allWorkspaceFiles = apiService.listWorkspaceFiles()
-    }
-
     func refreshComposerCommands() {
         let token = viewModel.beginComposerRefresh()
         Task {

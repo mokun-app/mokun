@@ -117,6 +117,8 @@ struct StepDetail: Codable, Hashable {
     var facts: [StepDetailFact]? = nil
     var checks: [StepDetailCheck]? = nil
     var list: StepDetailList? = nil
+    /// A research run's findings, one line each.
+    var findings: [String]? = nil
     var output: StepDetailOutput? = nil
     var failure: String? = nil
     var failureTruncated: Bool? = nil
@@ -147,7 +149,8 @@ struct StepDetail: Codable, Hashable {
     var hasFacts: Bool { !(facts ?? []).isEmpty }
     var hasChecks: Bool { !(checks ?? []).isEmpty }
     var hasFailure: Bool { !(failure ?? "").isEmpty }
-    var hasBody: Bool { hasFacts || hasChecks || list != nil || hasFailure || output != nil || !(images ?? []).isEmpty }
+    var hasFindings: Bool { !(findings ?? []).isEmpty }
+    var hasBody: Bool { hasFacts || hasChecks || list != nil || hasFindings || hasFailure || output != nil || !(images ?? []).isEmpty }
 }
 
 /// A completed MCP tool step with an interactive view. The companion shows the

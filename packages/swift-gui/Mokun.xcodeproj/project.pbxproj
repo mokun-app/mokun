@@ -564,6 +564,7 @@
 		EXPLED000108 /* ExplorerRowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000208 /* ExplorerRowViews.swift */; };
 		EXPLED000109 /* WorkspaceExplorerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000209 /* WorkspaceExplorerStore.swift */; };
 		EXPLED000110 /* Services/MokunAPIService+WorkspaceFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000210 /* Services/MokunAPIService+WorkspaceFiles.swift */; };
+		COMPFILES0110 /* Services/MokunAPIService+ComposerFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = COMPFILES0210 /* Services/MokunAPIService+ComposerFiles.swift */; };
 		EXPLED000111 /* EditorTextCommandsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000211 /* EditorTextCommandsTests.swift */; };
 		EXPLED000112 /* ExplorerTreeModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000212 /* ExplorerTreeModelTests.swift */; };
 		EXPLED000113 /* WorkspaceExplorerStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000213 /* WorkspaceExplorerStoreTests.swift */; };
@@ -1099,6 +1100,7 @@
 		VMAPPSHELL1 /* AppShellViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMAPPSHELL2 /* AppShellViewModel.swift */; };
 		VMBACKUPPANE001 /* SettingsViewModel+Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMBACKUPPANE002 /* SettingsViewModel+Backup.swift */; };
 		VMCHATINPUT01 /* ChatInputViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMCHATINPUT11 /* ChatInputViewModel.swift */; };
+		VMCHATINPUT02 /* ChatInputViewModel+FileReferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMCHATINPUT12 /* ChatInputViewModel+FileReferences.swift */; };
 		VMCHATTIMELN1 /* ChatTimelineViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMCHATTIMELN2 /* ChatTimelineViewModel.swift */; };
 		VMCOMPQUEUE01 /* ComposerQueueViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = VMCOMPQUEUE02 /* ComposerQueueViewModel.swift */; };
 		63435D9FF44FCBC17A563948 /* ComposerFolderMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AAE8D7B8F8C4AD9415BDF6F /* ComposerFolderMenu.swift */; };
@@ -1142,6 +1144,7 @@
 		W2B35AC2AA6232D552B3D46 /* WaitUntil.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2F35AC2AA6232D552B3D46 /* WaitUntil.swift */; };
 		W2B4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2F4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift */; };
 		W2B81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2F81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift */; };
+		COMPIDXTESTB01 /* ComposerIndexAndCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = COMPIDXTESTF01 /* ComposerIndexAndCatalogTests.swift */; };
 		W2BD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2FD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift */; };
 		W2BE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */; };
 		W2CDA /* ChildDraftsPatchPathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2CDB /* ChildDraftsPatchPathTests.swift */; };
@@ -1805,6 +1808,7 @@
 		EXPLED000208 /* ExplorerRowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerRowViews.swift; sourceTree = "<group>"; };
 		EXPLED000209 /* WorkspaceExplorerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceExplorerStore.swift; sourceTree = "<group>"; };
 		EXPLED000210 /* Services/MokunAPIService+WorkspaceFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+WorkspaceFiles.swift"; sourceTree = "<group>"; };
+		COMPFILES0210 /* Services/MokunAPIService+ComposerFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ComposerFiles.swift"; sourceTree = "<group>"; };
 		EXPLED000211 /* EditorTextCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorTextCommandsTests.swift; sourceTree = "<group>"; };
 		EXPLED000212 /* ExplorerTreeModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerTreeModelTests.swift; sourceTree = "<group>"; };
 		EXPLED000213 /* WorkspaceExplorerStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceExplorerStoreTests.swift; sourceTree = "<group>"; };
@@ -2340,6 +2344,7 @@
 		VMAPPSHELL2 /* AppShellViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShellViewModel.swift; sourceTree = "<group>"; };
 		VMBACKUPPANE002 /* SettingsViewModel+Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsViewModel+Backup.swift"; sourceTree = "<group>"; };
 		VMCHATINPUT11 /* ChatInputViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputViewModel.swift; sourceTree = "<group>"; };
+		VMCHATINPUT12 /* ChatInputViewModel+FileReferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChatInputViewModel+FileReferences.swift"; sourceTree = "<group>"; };
 		VMCHATTIMELN2 /* ChatTimelineViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTimelineViewModel.swift; sourceTree = "<group>"; };
 		VMCOMPQUEUE02 /* ComposerQueueViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerQueueViewModel.swift; sourceTree = "<group>"; };
 		6AAE8D7B8F8C4AD9415BDF6F /* ComposerFolderMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerFolderMenu.swift; sourceTree = "<group>"; };
@@ -2385,6 +2390,7 @@
 		W2F35AC2AA6232D552B3D46 /* WaitUntil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitUntil.swift; sourceTree = "<group>"; };
 		W2F4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoContentCleaningTests.swift; sourceTree = "<group>"; };
 		W2F81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolDiffParsingTests.swift; sourceTree = "<group>"; };
+		COMPIDXTESTF01 /* ComposerIndexAndCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerIndexAndCatalogTests.swift; sourceTree = "<group>"; };
 		W2FD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownFootnotesTests.swift; sourceTree = "<group>"; };
 		W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelLimitsFormatTests.swift; sourceTree = "<group>"; };
 		W2HLB /* HighlightLimitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightLimitTests.swift; sourceTree = "<group>"; };
@@ -2709,6 +2715,7 @@
 				CHATFILESAPI011 /* Services/MokunAPIService+ChatFiles.swift */,
 				75AC2CC9690FC7CFC8C127C2 /* Services/MokunAPIService+ProjectFileState.swift */,
 				EXPLED000210 /* Services/MokunAPIService+WorkspaceFiles.swift */,
+				COMPFILES0210 /* Services/MokunAPIService+ComposerFiles.swift */,
 				WFOLD00001F /* Services/MokunAPIService+WorkingFolder.swift */,
 				OFFPACKA011 /* Services/MokunAPIService+OfficePack.swift */,
 				ACTTOOLA011 /* Services/MokunAPIService+ChatTools.swift */,
@@ -3506,6 +3513,7 @@
 				W2F4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift */,
 				W2FD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift */,
 				W2F81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift */,
+				COMPIDXTESTF01 /* ComposerIndexAndCatalogTests.swift */,
 				W2FE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift */,
 				W2F35AC2AA6232D552B3D46 /* WaitUntil.swift */,
 				W0TSTF0001 /* TaskSlotsTests.swift */,
@@ -3777,6 +3785,7 @@
 				DSGNEDT02 /* DesignEditStore.swift */,
 				9DCAEE9860914EC2A8E71CDB /* DesignEditChanges.swift */,
 				VMCHATINPUT11 /* ChatInputViewModel.swift */,
+				VMCHATINPUT12 /* ChatInputViewModel+FileReferences.swift */,
 				VMCOMPQUEUE02 /* ComposerQueueViewModel.swift */,
 				6AAE8D7B8F8C4AD9415BDF6F /* ComposerFolderMenu.swift */,
 				69E0D6CDFDA0CF3F10B5D1DA /* ComposerProjectContext.swift */,
@@ -4381,6 +4390,7 @@
 				SPCH0001B000 /* MokunAPIService+Speech.swift in Sources */,
 				VOICEAUD001 /* Services/VoiceAudioDevices.swift in Sources */,
 				VMCHATINPUT01 /* ChatInputViewModel.swift in Sources */,
+				VMCHATINPUT02 /* ChatInputViewModel+FileReferences.swift in Sources */,
 				VMCOMPQUEUE01 /* ComposerQueueViewModel.swift in Sources */,
 				63435D9FF44FCBC17A563948 /* ComposerFolderMenu.swift in Sources */,
 				1C1C7D74151C2D184F348E71 /* ComposerProjectContext.swift in Sources */,
@@ -4857,6 +4867,7 @@
 				OSLBLD000002 /* OpenSourceLicensesView.swift in Sources */,
 				WFOLD00004B /* ExplorerProfile.swift in Sources */,
 				EXPLED000110 /* Services/MokunAPIService+WorkspaceFiles.swift in Sources */,
+				COMPFILES0110 /* Services/MokunAPIService+ComposerFiles.swift in Sources */,
 				WFOLD00001B /* Services/MokunAPIService+WorkingFolder.swift in Sources */,
 				OFFPACKA001 /* Services/MokunAPIService+OfficePack.swift in Sources */,
 				ACTTOOLA001 /* Services/MokunAPIService+ChatTools.swift in Sources */,
@@ -5237,6 +5248,7 @@
 				W2B4FBBB8A4611172A7B0D7 /* TodoContentCleaningTests.swift in Sources */,
 				W2BD6C0F116F9A45F55F689 /* MarkdownFootnotesTests.swift in Sources */,
 				W2B81A778C5F4F11E8FBCCE /* ToolDiffParsingTests.swift in Sources */,
+				COMPIDXTESTB01 /* ComposerIndexAndCatalogTests.swift in Sources */,
 				W2BE9AB0A1039D4AAD732EC /* ModelLimitsFormatTests.swift in Sources */,
 				W2B35AC2AA6232D552B3D46 /* WaitUntil.swift in Sources */,
 				W0TSTB0001 /* TaskSlotsTests.swift in Sources */,

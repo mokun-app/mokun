@@ -54,7 +54,7 @@ struct TurnToolStepDetailPublic: View {
     @State private var hydratingText = false
     @State private var fetchTask: Task<Void, Never>?
     @State private var hydrateFailed = false
-    @State private var parsedDiffPreview: ToolDiffPreviewData?
+    @State private var parsedDiffPreviews: [ToolDiffPreviewData] = []
     @State private var parsedDiffPreviewKey: TurnToolDiffPreviewCacheKey?
 
     private var isFailed: Bool {
@@ -106,10 +106,9 @@ struct TurnToolStepDetailPublic: View {
 
     /// Compact density drops the rich preview bodies and falls through to the
     /// text summary — the tool trace stays, the payload does not.
-    private var diffPreview: ToolDiffPreviewData? {
-        guard diffPreviewIsEligible else { return nil }
-        guard parsedDiffPreviewKey == diffPreviewCacheKey else { return nil }
-        return parsedDiffPreview
+    private var diffPreviews: [ToolDiffPreviewData] {
+        guard diffPreviewIsEligible, parsedDiffPreviewKey == diffPreviewCacheKey else { return [] }
+        return parsedDiffPreviews
     }
 
     private var diffPreviewIsEligible: Bool {
@@ -135,15 +134,7 @@ struct TurnToolStepDetailPublic: View {
     private func refreshDiffPreview(for key: TurnToolDiffPreviewCacheKey) {
         guard parsedDiffPreviewKey != key else { return }
         parsedDiffPreviewKey = key
-        guard key.isEligible else {
-            parsedDiffPreview = nil
-            return
-        }
-        parsedDiffPreview = ToolDiffPreviewData.parse(
-            toolName: key.toolName,
-            text: key.text,
-            structuredDiff: key.structuredDiff
-        )
+        parsedDiffPreviews = key.previews
     }
 
     private func fetchFullBodies() {
@@ -188,8 +179,11 @@ struct TurnToolStepDetailPublic: View {
                     isLoadingFull: hydratingText,
                     onShowAll: showAllOutput
                 )
-            } else if let diffPreview {
-                ToolDiffPreview(preview: diffPreview, showsChromeHeader: false)
+            } else if !diffPreviews.isEmpty {
+                // The row already names a single file; several each need their own header.
+                ForEach(diffPreviews) { preview in
+                    ToolDiffPreview(preview: preview, showsChromeHeader: diffPreviews.count > 1)
+                }
             } else if hydratingText, isWriteDiffStep {
                 loadingLine(String(localized: "Loading diff…"))
             } else if isPreparingDiffPreview {
@@ -242,4 +236,10 @@ struct TurnToolDiffPreviewCacheKey: Equatable {
     let text: String
     let structuredDiff: String?
     let isEligible: Bool
+
+    /// One preview per changed file; none where the row shows no diff.
+    var previews: [ToolDiffPreviewData] {
+        guard isEligible else { return [] }
+        return ToolDiffPreviewData.parseAll(toolName: toolName, text: text, structuredDiff: structuredDiff)
+    }
 }

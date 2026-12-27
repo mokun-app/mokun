@@ -291,13 +291,14 @@ final class ChatComposerSurfacePickersTests: XCTestCase {
         XCTAssertEqual(groups[0].models.map(\.model), ["a-1", "a-2"])
     }
 
-    func testThinkingModeIsMappedOntoTheModelsLevelsOnEverySurface() {
+    func testTheStartPageMarksAListedLevelElseTheModelsDefault() {
         let caps = ChatThinkingCapabilities(
             controllable: true,
             levels: [ChatThinkingLevel(id: "off", label: "Off"), ChatThinkingLevel(id: "on", label: "On")],
             defaultLevelId: "on", helpText: ""
         )
-        let mode = ChatInputView.clampedThinkingMode("deep", to: caps)
+        XCTAssertEqual(ChatInputView.startPageThinkingMode("off", to: caps), "off")
+        let mode = ChatInputView.startPageThinkingMode("max", to: caps)
         XCTAssertEqual(mode, "on")
         XCTAssertEqual(ChatThinkingPickerChrome.chipLabel(mode: mode, levels: caps.levels, controllable: true), "On")
     }

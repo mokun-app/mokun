@@ -13,20 +13,15 @@ final class CompanionChatPlusTests: XCTestCase {
         XCTAssertEqual(ChatThinkingChoices.choices(levels).last?.systemImage, "brain")
     }
 
-    func testAStoredAutoMarksTheModelsDefaultLevel() throws {
-        let effort = try caps(#"{"controllable":true,"defaultLevelId":"high","levels":[{"id":"off","label":"Off"},{"id":"high","label":"High"},{"id":"max","label":"Max"}]}"#)
-        XCTAssertEqual(ChatThinkingChoices.effectiveMode("auto", caps: effort), "high")
-        XCTAssertEqual(ChatThinkingChoices.effectiveMode("max", caps: effort), "max")
-        XCTAssertEqual(ChatThinkingChoices.effectiveMode("deep", caps: effort), "max")
-        XCTAssertEqual(ChatThinkingChoices.currentLabel(mode: "auto", caps: effort), "High")
-        XCTAssertEqual(ChatThinkingChoices.effectiveMode("off", caps: nil), "off")
+    func testTheRuntimesResolvedLevelIsTheMarkedOne() throws {
+        let effort = try caps(#"{"controllable":true,"defaultLevelId":"high","levels":[{"id":"off","label":"Off"},{"id":"high","label":"High"}]}"#)
+        XCTAssertEqual(ChatThinkingChoices.effectiveMode("max", effective: "off"), "off")
+        XCTAssertEqual(ChatThinkingChoices.currentLabel(mode: "max", caps: effort, effective: "off"), "Off")
     }
 
-    func testTheRuntimesResolvedLevelWinsOverTheClientMapping() throws {
-        let effort = try caps(#"{"controllable":true,"defaultLevelId":"high","levels":[{"id":"off","label":"Off"},{"id":"high","label":"High"}]}"#)
-        XCTAssertEqual(ChatThinkingChoices.effectiveMode("max", caps: effort, effective: "off"), "off")
-        XCTAssertEqual(ChatThinkingChoices.currentLabel(mode: "max", caps: effort, effective: "off"), "Off")
-        XCTAssertEqual(ChatThinkingChoices.effectiveMode("auto", caps: effort, effective: ""), "high")
+    func testTheStoredSettingShowsUntilAResolvedLevelArrives() {
+        XCTAssertEqual(ChatThinkingChoices.effectiveMode("off", effective: nil), "off")
+        XCTAssertEqual(ChatThinkingChoices.effectiveMode("auto", effective: ""), "auto")
     }
 
     func testStateDecodesTheResolvedThinkingLevel() throws {

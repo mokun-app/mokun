@@ -556,40 +556,6 @@
         }
       }
     },
-    "Do not stop to ask until the task is finished" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht nachfragen, bis die Aufgabe erledigt ist"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No parar a preguntar hasta terminar la tarea"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne pas s’arrêter pour demander avant la fin de la tâche"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タスクが終わるまで確認のために止まらない"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任务完成前不停下来询问"
-          }
-        }
-      }
-    },
     "Engine log" : {
       "comment" : "The local engine's own messages",
       "localizations" : {
@@ -723,40 +689,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导出诊断信息…"
-          }
-        }
-      }
-    },
-    "Goal" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziel"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objetivo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objectif"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目標"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目标"
           }
         }
       }
@@ -17240,40 +17172,6 @@
         }
       }
     },
-    "A designed report page from sources or your own content" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine gestaltete Berichtsseite aus Quellen oder deinen eigenen Inhalten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una página de informe diseñada a partir de fuentes o de tu propio contenido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une page de rapport conçue à partir de sources ou de votre propre contenu"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "情報源やご自身の内容から作る、デザインされたレポートページ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "基于来源或你自己的内容生成的精心设计的报告页面"
-          }
-        }
-      }
-    },
     "A file a chat made is deleted together with that chat. “Save to project” moves it here, where it stays." : {
       "localizations" : {
         "de" : {
@@ -20687,40 +20585,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加记忆"
-          }
-        }
-      }
-    },
-    "Add or run focused behavior checks" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gezielte Verhaltenstests hinzufügen oder ausführen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir o ejecutar pruebas de comportamiento específicas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter ou exécuter des tests de comportement ciblés"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "対象を絞った動作チェックを追加・実行"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加或运行有针对性的行为检查"
           }
         }
       }
@@ -27118,40 +26982,6 @@
         }
       }
     },
-    "Assumptions, steps, risks and validation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annahmen, Schritte, Risiken und Prüfung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supuestos, pasos, riesgos y validación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hypothèses, étapes, risques et validation"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "前提、手順、リスク、検証"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "假设、步骤、风险和验证"
-          }
-        }
-      }
-    },
     "AST whispering optimizations…" : {
       "localizations" : {
         "de" : {
@@ -31313,40 +31143,6 @@
         }
       }
     },
-    "Build, test, inspect or run the result" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ergebnis bauen, testen, prüfen oder ausführen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compilar, probar, inspeccionar o ejecutar el resultado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compiler, tester, inspecter ou exécuter le résultat"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "結果をビルド、テスト、検査、実行"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "构建、测试、检查或运行结果"
-          }
-        }
-      }
-    },
     "Building an intuition bridge…" : {
       "localizations" : {
         "de" : {
@@ -34151,40 +33947,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新检查"
-          }
-        }
-      }
-    },
-    "Check auth, secrets, injection and unsafe behavior" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auth, Secrets, Injection und unsicheres Verhalten prüfen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revisar autenticación, secretos, inyecciones y comportamiento inseguro"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérifier l’authentification, les secrets, les injections et les comportements dangereux"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "認証、シークレット、インジェクション、危険な動作をチェック"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "检查认证、密钥、注入和不安全行为"
           }
         }
       }
@@ -40924,40 +40686,6 @@
         }
       }
     },
-    "Commit prep" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commit vorbereiten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparar commit"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Préparer le commit"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コミット準備"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "准备提交"
-          }
-        }
-      }
-    },
     "Compact" : {
       "localizations" : {
         "de" : {
@@ -41569,40 +41297,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在细细斟酌…"
-          }
-        }
-      }
-    },
-    "Condense context into decisions and next actions" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kontext zu Entscheidungen und nächsten Schritten verdichten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Condensar el contexto en decisiones y próximos pasos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Condenser le contexte en décisions et prochaines actions"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コンテキストを決定事項と次のアクションに要約"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将上下文浓缩为决策和后续行动"
           }
         }
       }
@@ -42835,40 +42529,6 @@
         }
       }
     },
-    "Continuation summary and exact next steps" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fortsetzungszusammenfassung und genaue nächste Schritte"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resumen para continuar y próximos pasos exactos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Résumé de reprise et prochaines étapes précises"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "続きのための要約と具体的な次のステップ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "续接摘要和明确的后续步骤"
-          }
-        }
-      }
-    },
     "Continue" : {
       "localizations" : {
         "de" : {
@@ -42933,40 +42593,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在同一个聊天中继续"
-          }
-        }
-      }
-    },
-    "Continue later" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Später weitermachen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar después"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuer plus tard"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あとで続ける"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "稍后继续"
           }
         }
       }
@@ -51142,40 +50768,6 @@
         }
       }
     },
-    "Dashboard" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dashboard"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Panel"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tableau de bord"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ダッシュボード"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仪表盘"
-          }
-        }
-      }
-    },
     "Data" : {
       "localizations" : {
         "de" : {
@@ -51414,40 +51006,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在给第一印象做防抖…"
-          }
-        }
-      }
-    },
-    "Debug" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Debuggen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depurar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déboguer"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "デバッグ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "调试"
           }
         }
       }
@@ -55316,40 +54874,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "差异已截断"
-          }
-        }
-      }
-    },
-    "Diff summary, risks and commit message" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diff-Zusammenfassung, Risiken und Commit-Nachricht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resumen del diff, riesgos y mensaje de commit"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Résumé du diff, risques et message de commit"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "差分の要約、リスク、コミットメッセージ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "差异摘要、风险和提交信息"
           }
         }
       }
@@ -61095,40 +60619,6 @@
         }
       }
     },
-    "Explain" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erklären"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explicar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expliquer"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "説明"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "解释"
-          }
-        }
-      }
-    },
     "Explain this bug and patch it." : {
       "localizations" : {
         "de" : {
@@ -62043,40 +61533,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "额外启动选项"
-          }
-        }
-      }
-    },
-    "Extract, structure or compare as rows and columns" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Zeilen und Spalten extrahieren, strukturieren oder vergleichen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extrae, estructura o compara en filas y columnas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extraire, structurer ou comparer en lignes et colonnes"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "行と列で抽出・整理・比較"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以行和列提取、整理或比较"
           }
         }
       }
@@ -64142,40 +63598,6 @@
         }
       }
     },
-    "Find bugs, risks, regressions and test gaps" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugs, Risiken, Regressionen und Testlücken finden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encontrar bugs, riesgos, regresiones y huecos en los tests"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trouver bugs, risques, régressions et lacunes de tests"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "バグ、リスク、リグレッション、テストの抜けを見つける"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "查找 bug、风险、回归和测试缺口"
-          }
-        }
-      }
-    },
     "Find in chats" : {
       "localizations" : {
         "de" : {
@@ -65269,41 +64691,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "很合适"
-          }
-        }
-      }
-    },
-    "Fix" : {
-      "comment" : "Starter prompt tile on an empty chat",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beheben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corregir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corriger"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "修正"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "修复"
           }
         }
       }
@@ -66886,40 +66273,6 @@
         }
       }
     },
-    "Frames you drag, resize, and annotate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rahmen, die du ziehst, skalierst und kommentierst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marcos que arrastras, redimensionas y anotas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des cadres à déplacer, redimensionner et annoter"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ドラッグ、サイズ変更、注釈ができるフレーム"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可拖动、调整大小和批注的画框"
-          }
-        }
-      }
-    },
     "Free the space. Indexing stays paused until you resume it." : {
       "localizations" : {
         "de" : {
@@ -68035,40 +67388,6 @@
         }
       }
     },
-    "Gather current sources and synthesize findings" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktuelle Quellen sammeln und Ergebnisse zusammenführen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reunir fuentes actuales y sintetizar los hallazgos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rassembler des sources récentes et synthétiser les résultats"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最新の情報源を集めて結果をまとめる"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "收集最新来源并综合结论"
-          }
-        }
-      }
-    },
     "Gathering thoughts…" : {
       "localizations" : {
         "de" : {
@@ -68372,40 +67691,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "生成失败"
-          }
-        }
-      }
-    },
-    "Generic app, page, prototype or visual output" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allgemeine App, Seite, Prototyp oder visuelle Ausgabe"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App, página, prototipo o resultado visual genérico"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App, page, prototype ou rendu visuel générique"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "汎用のアプリ、ページ、プロトタイプ、ビジュアル出力"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通用应用、页面、原型或视觉输出"
           }
         }
       }
@@ -69620,40 +68905,6 @@
         }
       }
     },
-    "Grounded explanation of code, files or concepts" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fundierte Erklärung von Code, Dateien oder Konzepten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explicación fundamentada de código, archivos o conceptos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explication argumentée de code, de fichiers ou de concepts"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コード、ファイル、概念の根拠ある説明"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "对代码、文件或概念的有据解释"
-          }
-        }
-      }
-    },
     "Group by chat" : {
       "localizations" : {
         "de" : {
@@ -69724,40 +68975,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "为智能体在此项目中安装的软件包设置防护规则。"
-          }
-        }
-      }
-    },
-    "Habits, fitness, health, goals and progress" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gewohnheiten, Fitness, Gesundheit, Ziele und Fortschritt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hábitos, fitness, salud, metas y progreso"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habitudes, forme, santé, objectifs et progrès"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "習慣、フィットネス、健康、目標、進捗"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "习惯、健身、健康、目标与进度"
           }
         }
       }
@@ -71876,40 +71093,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HTML"
-          }
-        }
-      }
-    },
-    "HTML file" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HTML-Datei"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivo HTML"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fichier HTML"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HTML ファイル"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HTML 文件"
           }
         }
       }
@@ -74600,40 +73783,6 @@
         }
       }
     },
-    "Improve structure without behavior changes" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Struktur verbessern, ohne das Verhalten zu ändern"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mejorar la estructura sin cambiar el comportamiento"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Améliorer la structure sans changer le comportement"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "動作を変えずに構造を改善"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "改进结构，不改变行为"
-          }
-        }
-      }
-    },
     "In %@" : {
       "localizations" : {
         "de" : {
@@ -76549,40 +75698,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "内联差异"
-          }
-        }
-      }
-    },
-    "Inline widget" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inline-Widget"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Widget integrado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Widget intégré"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "インラインウィジェット"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内联小组件"
           }
         }
       }
@@ -80039,40 +79154,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "知识"
-          }
-        }
-      }
-    },
-    "KPI, ranking, business or operational data" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KPIs, Rankings, Geschäfts- oder Betriebsdaten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KPI, rankings, datos de negocio u operativos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KPI, classements, données métier ou opérationnelles"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KPI、ランキング、ビジネスデータや運用データ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KPI、排名、业务或运营数据"
           }
         }
       }
@@ -89512,40 +88593,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打盹中"
-          }
-        }
-      }
-    },
-    "Narrow repair with verification" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gezielte Reparatur mit Überprüfung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reparación acotada con verificación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réparation ciblée avec vérification"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "検証付きの限定的な修正"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "带验证的定点修复"
           }
         }
       }
@@ -105451,40 +104498,6 @@
         }
       }
     },
-    "Planner" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planer"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planificador"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planificateur"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プランナー"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "规划"
-          }
-        }
-      }
-    },
     "Play" : {
       "localizations" : {
         "de" : {
@@ -108124,40 +107137,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用密码保护"
-          }
-        }
-      }
-    },
-    "Prototype" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prototyp"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prototipo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prototype"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロトタイプ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "原型"
           }
         }
       }
@@ -112097,40 +111076,6 @@
         }
       }
     },
-    "Refactor" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refactoring"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refactorizar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refactoriser"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リファクタリング"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重构"
-          }
-        }
-      }
-    },
     "Refactoring reality…" : {
       "localizations" : {
         "de" : {
@@ -114757,40 +113702,6 @@
         }
       }
     },
-    "Reproduce, inspect evidence, isolate root cause" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reproduzieren, Belege prüfen, Ursache eingrenzen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reproducir, examinar la evidencia, aislar la causa raíz"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reproduire, examiner les indices, isoler la cause racine"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "再現し、証拠を調べ、根本原因を切り分けます"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "复现问题、检查证据、定位根本原因"
-          }
-        }
-      }
-    },
     "Reproducing the crime scene…" : {
       "localizations" : {
         "de" : {
@@ -114961,40 +113872,6 @@
         }
       }
     },
-    "Research" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Investigar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リサーチ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "调研"
-          }
-        }
-      }
-    },
     "Research fetches and browser tools launch Mokun's bundled Playwright Chromium (not your installed Chrome). macOS may still treat that nested browser as another app and show “Mokun was prevented from making changes to apps on your Mac.”\n\nApple does not offer an in-app Allow button for this — unlike Microphone. Open Settings and turn on Mokun under Privacy & Security → App Management. If you already did that, choose Don't show again." : {
       "localizations" : {
         "de" : {
@@ -115025,40 +113902,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "调研抓取和浏览器工具会启动 Mokun 内置的 Playwright Chromium（而不是你安装的 Chrome）。macOS 仍可能将这个嵌套浏览器视为另一个 App，并显示“Mokun 已被阻止更改你 Mac 上的 App。”\n\n与麦克风不同，Apple 没有为此提供 App 内的“允许”按钮。请打开系统设置，在“隐私与安全性 → App 管理”中开启 Mokun。如果你已经这样做了，请选择“不再显示”。"
-          }
-        }
-      }
-    },
-    "Researching" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherchiert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Investigando"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche en cours"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リサーチ中"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在调研"
           }
         }
       }
@@ -122583,40 +121426,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可搜索"
-          }
-        }
-      }
-    },
-    "Searched web" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Im Web gesucht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Búsqueda web"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche web effectuée"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Web を検索済み"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已搜索网页"
           }
         }
       }
@@ -130457,40 +129266,6 @@
         }
       }
     },
-    "Small native tables, cards, metrics and timelines" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kleine native Tabellen, Karten, Kennzahlen und Zeitleisten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tablas, tarjetas, métricas y cronologías nativas y compactas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Petits tableaux, cartes, indicateurs et chronologies natifs"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小さなネイティブの表、カード、指標、タイムライン"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小型原生表格、卡片、指标和时间线"
-          }
-        }
-      }
-    },
     "Smaller" : {
       "localizations" : {
         "de" : {
@@ -135158,74 +133933,6 @@
         }
       }
     },
-    "Summarize" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zusammenfassen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resumir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Résumer"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要約"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "总结"
-          }
-        }
-      }
-    },
-    "Summarize older context into a bridge now" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Älteren Kontext jetzt zusammenfassen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resumir ahora el contexto anterior en un puente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Résumer maintenant l’ancien contexte en une passerelle"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "古いコンテキストを今すぐブリッジに要約"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "立即将较早的上下文总结为衔接摘要"
-          }
-        }
-      }
-    },
     "Summary cards (e.g. “convention-summary”) are automatic compactions — Mokun merges related memories periodically to keep retrieval sharp." : {
       "localizations" : {
         "de" : {
@@ -137916,40 +136623,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "简短回答（穴居人模式）"
-          }
-        }
-      }
-    },
-    "Test" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tester"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テスト"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "测试"
           }
         }
       }
@@ -150056,74 +148729,6 @@
         }
       }
     },
-    "Tracker" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tracker"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seguimiento"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suivi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "トラッカー"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "追踪器"
-          }
-        }
-      }
-    },
-    "Tradeoffs, recommendation and compact matrix" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abwägungen, Empfehlung und kompakte Matrix"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pros y contras, recomendación y matriz compacta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compromis, recommandation et matrice compacte"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "トレードオフ、推奨、コンパクトな比較表"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "权衡、建议和精简对比矩阵"
-          }
-        }
-      }
-    },
     "Transcribe" : {
       "localizations" : {
         "de" : {
@@ -150394,40 +148999,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在精简多余循环…"
-          }
-        }
-      }
-    },
-    "Trips, schedules, routes, programs and day plans" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reisen, Zeitpläne, Routen, Programme und Tagespläne"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Viajes, horarios, rutas, programas y planes del día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voyages, horaires, itinéraires, programmes et plannings"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "旅行、スケジュール、ルート、プログラム、1 日の予定"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "行程、时间表、路线、日程和每日计划"
           }
         }
       }
@@ -152922,40 +151493,6 @@
         }
       }
     },
-    "Usable file or design demo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nutzbare Datei oder Design-Demo"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivo utilizable o demo de diseño"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fichier utilisable ou démo de design"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使えるファイルやデザインデモ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可用的文件或设计演示"
-          }
-        }
-      }
-    },
     "Usage" : {
       "localizations" : {
         "de" : {
@@ -154021,40 +152558,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "变体：%1$@——%2$@"
-          }
-        }
-      }
-    },
-    "Verify" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prüfen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verificar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérifier"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "検証"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "验证"
           }
         }
       }

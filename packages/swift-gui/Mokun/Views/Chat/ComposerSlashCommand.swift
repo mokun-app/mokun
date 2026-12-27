@@ -39,7 +39,8 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
     let label: String
     let category: String
     let detail: String
-    let icon: String
+    /// The runtime's icon key (`contracts/composer-command-icons.json`); `icon` is its glyph here.
+    let iconKey: String
     let preferredTool: String?
     let artifactType: String?
     let instruction: String
@@ -54,7 +55,7 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
         label: String,
         category: String,
         detail: String,
-        icon: String? = nil,
+        iconKey: String = "command",
         preferredTool: String? = nil,
         artifactType: String? = nil,
         instruction: String = "",
@@ -67,7 +68,7 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
         self.label = label
         self.category = category
         self.detail = detail
-        self.icon = icon ?? Self.defaultIcon(id: id, category: category, source: source, artifactType: artifactType)
+        self.iconKey = iconKey
         self.preferredTool = preferredTool
         self.artifactType = artifactType
         self.instruction = instruction
@@ -78,7 +79,7 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, label, category, detail, icon, preferredTool, artifactType, instruction, source, skillId, reason, surfaces
+        case id, label, category, detail, iconKey, preferredTool, artifactType, instruction, source, skillId, reason, surfaces
     }
 
     init(from decoder: Decoder) throws {
@@ -93,7 +94,7 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
             label: label,
             category: category,
             detail: (try? c.decode(String.self, forKey: .detail)) ?? "",
-            icon: try? c.decode(String.self, forKey: .icon),
+            iconKey: (try? c.decode(String.self, forKey: .iconKey)) ?? "command",
             preferredTool: try? c.decode(String.self, forKey: .preferredTool),
             artifactType: artifactType,
             instruction: (try? c.decode(String.self, forKey: .instruction)) ?? "",
@@ -129,73 +130,69 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
         category.caseInsensitiveCompare("Code") == .orderedSame ? ["code"] : ["chat", "code"]
     }
 
-    private static func defaultIcon(id: String, category: String, source: String?, artifactType: String?) -> String {
-        if source == "skill" { return MokunSymbol.skill }
-        if let artifactType {
-            switch artifactType {
-            case "dashboard": return "chart.bar.xaxis"
-            case "planner": return "calendar.badge.clock"
-            case "tracker": return "checklist.checked"
-            case "whiteboard": return "rectangle.split.2x2"
-            case "inline-widget", "inline-table", "comparison": return "rectangle.grid.2x2"
-            default: break
-            }
-        }
-        switch id {
-        case "compact": return "arrow.down.right.and.arrow.up.left"
-        case "goal": return "target"
-        case "research": return "magnifyingglass"
-        case "review": return "checkmark.seal"
-        case "debug": return "stethoscope"
-        case "fix": return MokunSymbol.tools
-        case "test": return "testtube.2"
-        case "verify": return "checkmark.shield"
-        case "security": return "lock.shield"
-        case "commit": return "arrow.triangle.merge"
-        case "plan": return "list.bullet.clipboard"
-        case "handoff": return "arrowshape.turn.up.right"
-        case "dashboard": return "chart.bar.xaxis"
-        case "planner": return "calendar.badge.clock"
-        case "tracker": return "checklist.checked"
-        case "whiteboard": return "rectangle.split.2x2"
-        case "widget", "table", "compare": return "rectangle.grid.2x2"
-        case "artifact", "prototype": return "chevron.left.forwardslash.chevron.right"
-        case "report": return "doc.richtext"
-        case "summarize": return "text.alignleft"
-        case "explain": return "questionmark.bubble"
-        default: return category == "Code" ? "chevron.left.forwardslash.chevron.right" : "command"
-        }
+    /// SF Symbol per runtime icon key; a key this build does not know draws the generic command glyph.
+    static let symbols: [String: String] = [
+        "calendar": "calendar.badge.clock",
+        "chart": "chart.bar.xaxis",
+        "checklist": "checklist.checked",
+        "code": "chevron.left.forwardslash.chevron.right",
+        "command": "command",
+        "commit": "arrow.triangle.merge",
+        "compact": "arrow.down.right.and.arrow.up.left",
+        "compare": "rectangle.grid.2x2",
+        "connection": "powerplug",
+        "continue": "arrowshape.turn.up.right",
+        "debug": "stethoscope",
+        "explain": "questionmark.bubble",
+        "frames": "rectangle.split.2x2",
+        "goal": "target",
+        "grid": "rectangle.grid.2x2",
+        "plan": "list.bullet.clipboard",
+        "prototype": "chevron.left.forwardslash.chevron.right",
+        "refactor": "chevron.left.forwardslash.chevron.right",
+        "report": "doc.richtext",
+        "review": "checkmark.seal",
+        "search": "magnifyingglass",
+        "security": "lock.shield",
+        "skill": MokunSymbol.skill,
+        "summary": "text.alignleft",
+        "table": "rectangle.grid.2x2",
+        "test": "testtube.2",
+        "tools": MokunSymbol.tools,
+        "verify": "checkmark.shield"
+    ]
+
+    var icon: String { Self.symbols[iconKey] ?? "command" }
+
+    /// Tooltip: the `/id`, then the catalog's words once it has sent them.
+    var helpText: String {
+        let words = [label, detail].filter { !$0.isEmpty }.joined(separator: " — ")
+        return words.isEmpty ? "/\(id)" : "/\(id) · \(words)"
     }
 
-    /// Offline display stubs only — instructions / preferred tools live in runtime
-    /// `COMPOSER_COMMANDS`. The live palette is filled by `listComposerCommands`.
+    /// The built-in commands before the first `listComposerCommands` answer: enough to type, place and
+    /// draw a row. Their words and everything else come from the runtime's catalog.
     static let all: [ComposerSlashCommand] = [
-        .init(id: "compact", label: String(localized: "Compact"), category: "Session", detail: String(localized: "Summarize older context into a bridge now")),
-        .init(id: "goal", label: String(localized: "Goal"), category: "Session", detail: String(localized: "Do not stop to ask until the task is finished")),
-        .init(id: "dashboard", label: String(localized: "Dashboard"), category: "Create", detail: String(localized: "KPI, ranking, business or operational data"), artifactType: "dashboard"),
-        .init(id: "planner", label: String(localized: "Planner"), category: "Create", detail: String(localized: "Trips, schedules, routes, programs and day plans"), artifactType: "planner"),
-        .init(id: "tracker", label: String(localized: "Tracker"), category: "Create", detail: String(localized: "Habits, fitness, health, goals and progress"), artifactType: "tracker"),
-        .init(id: "whiteboard", label: String(localized: "Whiteboard"), category: "Create", detail: String(localized: "Frames you drag, resize, and annotate"), artifactType: "whiteboard"),
-        .init(id: "widget", label: String(localized: "Inline widget"), category: "Create", detail: String(localized: "Small native tables, cards, metrics and timelines"), artifactType: "inline-widget"),
-        .init(id: "table", label: String(localized: "Table"), category: "Analyze", detail: String(localized: "Extract, structure or compare as rows and columns"), artifactType: "inline-table"),
-        .init(id: "artifact", label: String(localized: "HTML file"), category: "Create", detail: String(localized: "Generic app, page, prototype or visual output"), artifactType: "html"),
-        .init(id: "research", label: String(localized: "Research"), category: "Analyze", detail: String(localized: "Gather current sources and synthesize findings")),
-        .init(id: "report", label: String(localized: "Report"), category: "Create", detail: String(localized: "A designed report page from sources or your own content"), artifactType: "report", surfaces: ["chat"]),
-        .init(id: "compare", label: String(localized: "Compare"), category: "Analyze", detail: String(localized: "Tradeoffs, recommendation and compact matrix"), artifactType: "comparison"),
-        .init(id: "summarize", label: String(localized: "Summarize"), category: "Analyze", detail: String(localized: "Condense context into decisions and next actions")),
-        .init(id: "review", label: String(localized: "Review"), category: "Code", detail: String(localized: "Find bugs, risks, regressions and test gaps"), surfaces: ["code"]),
-        .init(id: "debug", label: String(localized: "Debug"), category: "Code", detail: String(localized: "Reproduce, inspect evidence, isolate root cause"), surfaces: ["code"]),
-        .init(id: "fix", label: String(localized: "Fix"), category: "Code", detail: String(localized: "Narrow repair with verification"), surfaces: ["code"]),
-        .init(id: "test", label: String(localized: "Test"), category: "Code", detail: String(localized: "Add or run focused behavior checks"), surfaces: ["code"]),
-        .init(id: "verify", label: String(localized: "Verify"), category: "Code", detail: String(localized: "Build, test, inspect or run the result"), surfaces: ["code"]),
-        .init(id: "refactor", label: String(localized: "Refactor"), category: "Code", detail: String(localized: "Improve structure without behavior changes"), surfaces: ["code"]),
-        .init(id: "explain", label: String(localized: "Explain"), category: "Analyze", detail: String(localized: "Grounded explanation of code, files or concepts")),
-        .init(id: "security", label: String(localized: "Security"), category: "Code", detail: String(localized: "Check auth, secrets, injection and unsafe behavior"), surfaces: ["code"]),
-        .init(id: "commit", label: String(localized: "Commit prep"), category: "Code", detail: String(localized: "Diff summary, risks and commit message"), surfaces: ["code"]),
-        .init(id: "plan", label: String(localized: "Plan"), category: "Analyze", detail: String(localized: "Assumptions, steps, risks and validation")),
-        .init(id: "prototype", label: String(localized: "Prototype"), category: "Create", detail: String(localized: "Usable file or design demo"), artifactType: "prototype"),
-        .init(id: "handoff", label: String(localized: "Continue later"), category: "Analyze", detail: String(localized: "Continuation summary and exact next steps"))
+        stub("compact", "Session", "compact"), stub("goal", "Session", "goal"),
+        stub("dashboard", "Create", "chart"), stub("planner", "Create", "calendar"),
+        stub("tracker", "Create", "checklist"), stub("whiteboard", "Create", "frames"),
+        stub("widget", "Create", "grid"), stub("table", "Analyze", "table"),
+        stub("artifact", "Create", "code"), stub("research", "Analyze", "search"),
+        stub("report", "Create", "report", surfaces: ["chat"]), stub("compare", "Analyze", "compare"),
+        stub("summarize", "Analyze", "summary"), stub("review", "Code", "review"),
+        stub("debug", "Code", "debug"), stub("fix", "Code", "tools"),
+        stub("test", "Code", "test"), stub("verify", "Code", "verify"),
+        stub("refactor", "Code", "refactor"), stub("explain", "Analyze", "explain"),
+        stub("security", "Code", "security"), stub("commit", "Code", "commit"),
+        stub("plan", "Analyze", "plan"), stub("prototype", "Create", "prototype"),
+        stub("handoff", "Analyze", "continue")
     ]
+
+    private static func stub(
+        _ id: String, _ category: String, _ iconKey: String, surfaces: [String]? = nil
+    ) -> ComposerSlashCommand {
+        ComposerSlashCommand(id: id, label: "", category: category, detail: "", iconKey: iconKey, surfaces: surfaces)
+    }
 
     static func forSurface(_ mode: MokunSurfaceMode) -> [ComposerSlashCommand] {
         all.filter { $0.isAvailable(on: mode) }
@@ -231,7 +228,8 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
             let rhsSkill = rhs.category.caseInsensitiveCompare("Skill") == .orderedSame
             if lhsSkill != rhsSkill { return lhsSkill && !rhsSkill }
             if lhs.category != rhs.category { return lhs.category < rhs.category }
-            return lhs.label.localizedCaseInsensitiveCompare(rhs.label) == .orderedAscending
+            let byLabel = lhs.label.localizedCaseInsensitiveCompare(rhs.label)
+            return byLabel == .orderedSame ? lhs.id < rhs.id : byLabel == .orderedAscending
         }
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !q.isEmpty else { return sorted }

@@ -118,15 +118,4 @@ final class RunPresentationContractTests: EnglishUITestCase {
                 "\(entry["tokens"] ?? "")")
         }
     }
-
-    func testThinkingLevel() throws {
-        for entry in try cases("thinkingLevel") {
-            let c = entry["catalog"] as? Json ?? [:]
-            let catalog = ThinkingLevelCatalog(
-                controllable: c["controllable"] as? Bool ?? false, levelIds: c["levelIds"] as? [String] ?? [],
-                defaultLevelId: c["defaultLevelId"] as? String ?? "")
-            XCTAssertEqual(
-                ThinkingLevelClamp.clamp(entry["stored"] as? String ?? "", to: catalog), entry["expect"] as? String, name(entry))
-        }
-    }
 }

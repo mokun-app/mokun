@@ -103,25 +103,21 @@ extension ChatInputView {
         acceptCommand(command)
     }
 
-    /// What the chip shows: the picked level while it saves, then the runtime's resolved level; an older runtime without it falls back to
-    /// the chat's own level (an agent run's), else the app setting, mapped onto the model's levels.
+    /// What the chip shows: the picked level while it saves, else the runtime's resolved level.
     var effectiveThinkingMode: String {
         if composerStart != nil {
-            return Self.clampedThinkingMode(viewModel.draftThinking ?? viewModel.chatThinkingMode, to: thinkingCapabilities)
+            return Self.startPageThinkingMode(viewModel.draftThinking ?? viewModel.chatThinkingMode, to: thinkingCapabilities)
         }
-        let state = apiService.chromeState
         if viewModel.isSavingThinkingMode, !viewModel.chatThinkingMode.isEmpty { return viewModel.chatThinkingMode }
-        if let effective = state?.chatThinkingEffective, !effective.isEmpty { return effective }
-        let stored = state?.chatThinkingMode ?? viewModel.chatThinkingMode
-        guard let caps = state?.chatThinkingCapabilities else { return stored }
-        return Self.clampedThinkingMode(stored, to: caps)
+        if let effective = apiService.chromeState?.chatThinkingEffective, !effective.isEmpty { return effective }
+        return apiService.chromeState?.chatThinkingMode ?? viewModel.chatThinkingMode
     }
 
-    /// One mapping of a stored level onto the model's levels, so a start page and a chat name it alike.
-    static func clampedThinkingMode(_ stored: String, to caps: ChatThinkingCapabilities) -> String {
-        let catalog = ThinkingLevelCatalog(
-            controllable: caps.controllable, levelIds: caps.levels.map(\.id), defaultLevelId: caps.defaultLevelId)
-        return ThinkingLevelClamp.clamp(stored, to: catalog)
+    /// A start page has no chat whose level the runtime could resolve: the pick or app setting when the
+    /// model lists it, else the model's default, so the picker marks one of its levels.
+    static func startPageThinkingMode(_ stored: String, to caps: ChatThinkingCapabilities) -> String {
+        let listed = caps.levels.isEmpty || caps.levels.contains { $0.id == stored }
+        return caps.controllable && listed ? stored : caps.defaultLevelId
     }
 
     /// What the model picker lists: the runtime's own list plus this chat's model.

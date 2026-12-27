@@ -26,7 +26,9 @@ final class ChatInputViewModel {
     var autocompleteSuggestions: [FileSuggestion] = []
     var autocompleteSelection = 0
     var hashUtf16Offset: Int?
-    var allWorkspaceFiles: [FileSuggestion] = []
+    var fileSource: (any ComposerFileSource)?
+    var isSearchingFiles = false
+    var fileSearch: Task<Void, Never>?
     var showCommandPalette = false
     var commandQuery = ""
     var commandSelection = 0
@@ -263,72 +265,6 @@ final class ChatInputViewModel {
         commandQuery = ""
         commandSuggestions = []
         commandSelection = 0
-    }
-
-    func handleAutocompleteEvent(_ event: AutocompleteEvent) {
-        switch event {
-        case .hashTyped(let utf16Offset):
-            hashUtf16Offset = max(0, utf16Offset - 1)
-            autocompleteQuery = ""
-            autocompleteSelection = 0
-            updateSuggestions()
-            showAutocomplete = true
-        case .arrowUp:
-            guard showAutocomplete, !autocompleteSuggestions.isEmpty else { return }
-            autocompleteSelection = max(0, autocompleteSelection - 1)
-        case .arrowDown:
-            guard showAutocomplete, !autocompleteSuggestions.isEmpty else { return }
-            autocompleteSelection = min(autocompleteSuggestions.count - 1, autocompleteSelection + 1)
-        case .tabOrEnter:
-            guard showAutocomplete, !autocompleteSuggestions.isEmpty else { return }
-            acceptSuggestion(autocompleteSuggestions[min(autocompleteSelection, autocompleteSuggestions.count - 1)])
-        case .escape, .deletedPastHash:
-            dismissAutocomplete()
-        }
-    }
-
-    func updateSuggestions() {
-        if autocompleteQuery.isEmpty {
-            autocompleteSuggestions = Array(allWorkspaceFiles.prefix(8))
-        } else {
-            autocompleteSuggestions = allWorkspaceFiles
-                .compactMap { file in fuzzyScore(query: autocompleteQuery, target: file.path).map { ($0, file) } }
-                .sorted { $0.0 < $1.0 }
-                .prefix(8)
-                .map(\.1)
-        }
-        if autocompleteSelection >= autocompleteSuggestions.count {
-            autocompleteSelection = max(0, autocompleteSuggestions.count - 1)
-        }
-    }
-
-    func acceptSuggestion(_ suggestion: FileSuggestion) {
-        guard let utf16Offset = hashUtf16Offset else { return }
-        var text = inputText
-        guard let hashIdx = utf16Index(at: utf16Offset, in: text) else {
-            dismissAutocomplete()
-            return
-        }
-        var end = text.index(after: hashIdx)
-        while end < text.endIndex && text[end] != " " && text[end] != "\n" {
-            end = text.index(after: end)
-        }
-        text.replaceSubrange(hashIdx..<end, with: ComposerTokenHighlight.fileToken(for: suggestion.path) + " ")
-        inputText = text
-        dismissAutocomplete()
-    }
-
-    private func utf16Index(at offset: Int, in text: String) -> String.Index? {
-        guard offset >= 0, offset < text.utf16.count else { return nil }
-        return String.Index(utf16Offset: offset, in: text)
-    }
-
-    func dismissAutocomplete() {
-        showAutocomplete = false
-        autocompleteQuery = ""
-        autocompleteSuggestions = []
-        autocompleteSelection = 0
-        hashUtf16Offset = nil
     }
 
     /// Applies the optimistic user-message + generating flags through the API

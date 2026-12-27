@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import Mokun
 
@@ -5,7 +6,6 @@ import XCTest
 final class ComposerIndexAndCatalogTests: XCTestCase {
     func testDeletingTheTrailingHashClosesAutocompleteWithoutTrapping() {
         let model = ChatInputViewModel()
-        model.allWorkspaceFiles = [FileSuggestion(id: "a", path: "src/a.swift", isDirectory: false)]
         model.handleAutocompleteEvent(.hashTyped(cursorUtf16Offset: 6))
         XCTAssertTrue(model.showAutocomplete)
         XCTAssertEqual(model.hashUtf16Offset, 5)
@@ -17,7 +17,6 @@ final class ComposerIndexAndCatalogTests: XCTestCase {
 
     func testHashAtTheEndOfTheDraftKeepsAutocompleteOpenWithEmptyQuery() {
         let model = ChatInputViewModel()
-        model.allWorkspaceFiles = [FileSuggestion(id: "a", path: "src/a.swift", isDirectory: false)]
         model.handleAutocompleteEvent(.hashTyped(cursorUtf16Offset: 6))
 
         model.handleTextChange("look #")
@@ -111,5 +110,42 @@ final class ComposerIndexAndCatalogTests: XCTestCase {
         let named = model.switchAttachments(back.shown, from: nil, to: "chat-c")
         XCTAssertEqual(named.shown.map(\.label), ["a.txt"])
         XCTAssertTrue(named.dropped.isEmpty)
+    }
+
+    /// Client half of `contracts/composer-command-icons.json`: one built-in command per key, plus the
+    /// keys the runtime gives rows by where they come from.
+    func testTheStartListAndGlyphTableCoverTheRuntimesIconKeys() throws {
+        struct Contract: Decodable {
+            let fallback: String
+            let icons: [String]
+        }
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        let contract = try JSONDecoder().decode(
+            Contract.self, from: Data(contentsOf: root.appendingPathComponent("contracts/composer-command-icons.json")))
+        let bySource: Set<String> = ["skill", "command", "connection"]
+
+        XCTAssertEqual(Set(ComposerSlashCommand.symbols.keys), Set(contract.icons))
+        XCTAssertEqual(
+            ComposerSlashCommand.all.map(\.iconKey).sorted(), contract.icons.filter { !bySource.contains($0) }.sorted())
+        XCTAssertEqual(Set(ComposerSlashCommand.all.map(\.id)).count, ComposerSlashCommand.all.count)
+        for (key, symbol) in ComposerSlashCommand.symbols {
+            XCTAssertNotNil(NSImage(systemSymbolName: symbol, accessibilityDescription: nil), key)
+        }
+        XCTAssertEqual(contract.fallback, "command")
+    }
+
+    func testACatalogRowShowsTheRuntimesWordsAndItsGlyph() throws {
+        let json = #"""
+        [{"id":"plan","label":"Planen","detail":"Schritte und Risiken","category":"Analyze","iconKey":"plan","source":"builtin",
+          "surfaces":["chat","code"]},
+         {"id":"later","label":"Later","category":"Skill","iconKey":"something-new","source":"skill"}]
+        """#
+        let rows = try JSONDecoder().decode([ComposerSlashCommand].self, from: Data(json.utf8))
+
+        XCTAssertEqual(rows.map(\.icon), ["list.bullet.clipboard", "command"])
+        XCTAssertEqual(rows[0].helpText, "/plan · Planen — Schritte und Risiken")
+        let stub = try XCTUnwrap(ComposerSlashCommand.all.first { $0.id == "plan" })
+        XCTAssertEqual(stub.helpText, "/plan")
     }
 }
