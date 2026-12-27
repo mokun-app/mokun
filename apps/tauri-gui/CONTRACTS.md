@@ -42,7 +42,8 @@ Rust owns a single runtime lifecycle per app/workspace connection:
 - resolve and validate the staged manifest before spawn;
 - start only the approved bundled executable with fixed startup arguments;
 - parse exactly one bounded JSON ready line;
-- validate target, build hash and protocol compatibility;
+- validate target, build hash and protocol compatibility (the protocol version
+  is that of `contracts/companion-protocol-version.json`);
 - keep port and `X-Mokun-Token` out of frontend state, URLs and logs;
 - distinguish `owned` from `attached` runtime instances;
 - never spawn a duplicate backend on window reload;
@@ -67,6 +68,14 @@ spawned desktop runtime closes the shell's socket, asks `releaseRuntime` and
 terminates only when the answer is not `kept`; the companion is always
 terminated. On Windows a kept runtime's job loses kill-on-close before its
 handle closes; an app that dies without quitting still takes its job along.
+
+Whether stopping a runtime would lose work is the runtime's answer at
+`GET /api/activity` (`runtime_busy.rs`): the pool and the stop ask it, and no
+answer counts as busy. A runtime without the route is judged by the chat rows of
+`/api/state`.
+
+The shell names no view (`x-mokun-view`), so it shares the runtime's default
+view; a client that names one gets its own shown chat and state stream.
 
 Current conformance: spawn, attach, release, ready-line parsing, manifest
 verification and process cleanup adapters exist. Complete crash recovery and
@@ -193,6 +202,9 @@ Rules:
 - a runtime the person put to sleep is `asleep`, not a failure: "Start" (the same
   retry) wakes it. A folder that cannot be connected shows its error alone, never
   the transcript read from another folder;
+- closed sets the runtime sends are worded from the shared tables: composer
+  command icon keys (`contracts/composer-command-icons.json`), context popover
+  kinds and item keys (`contracts/context-breakdown.json`);
 - absence means unchanged; explicit null means clear where defined by the wire;
 - optimistic state must reconcile with the canonical backend response;
 - stale async work is scoped to connection, runtime, session and request identity;
@@ -741,7 +753,10 @@ stops it (a recording is filmed in the preview's device view). It answers
 (finished sentences, percent-encoded UTF-8, in the request's `X-Mokun-Ui-Locale`); the client shows
 the sentences as they are and nothing when the header is absent. `pptx_image` is the
 one-picture-per-slide PowerPoint. A recording is waited for twice the runtime's render deadline
-(`renderJobDeadlineMs`, `contracts/client-transport-limits.json`). A refused design-setup or
+(`renderJobDeadlineMs`, `contracts/client-transport-limits.json`). The export formats
+and recording lengths are those of `contracts/artifact-export-formats.json`; the words of
+a mockup comparison and the phases of a design-system import are those of
+`contracts/design-compare-vocabulary.json` and `contracts/design-import-phases.json`. A refused design-setup or
 link action reaches the renderer as the envelope's `error`, `reason` included. Design-system setup and "Link a repository or
 website" take https website addresses (`urls`; the runtime captures them once);
 `link_design_repository` forwards any address and the runtime decides. On Linux the
@@ -798,9 +813,10 @@ secret values as general UI state.
 
 A settings change writes only what it changed (`patchSettings`; the whole
 `updateSettings` write only for a runtime without it), so clients of one shared
-runtime do not overwrite each other. Still whole: the settings import and the
-secret sync, which writes back what it read so native can fill in the keyring
-values.
+runtime do not overwrite each other. The secret sync patches the secret fields
+alone, blank for native to fill. Still whole: the settings import. The fields
+that hold secrets and their credential keys are those of
+`contracts/settings-secrets.json` (runtime test and `settings_secret_injection_test.rs`).
 
 Cross-project memory reuses the canonical chat-project `memoryLinks` manifest
 field. The client may select at most eight existing, non-shared, non-self project
