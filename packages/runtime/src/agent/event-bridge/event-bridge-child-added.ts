@@ -27,6 +27,9 @@ import type {
   SubAgentRunPresentation
 } from "../../contracts/presentation-types.js";
 
+/** Head of the one transcript line that opens a sub-agent run. */
+export const SUB_AGENT_STARTED_PREFIX = "▶ Sub-agent started:";
+
 export function handleChildAddedEvent(
   bridge: AgentEventBridge,
   addedEvent: ChildAddedAgentEvent
@@ -44,7 +47,7 @@ export function handleChildAddedEvent(
   });
   const goalSuffix = goal ? ` — ${goal.slice(0, 160)}` : "";
   bridge.store.applySubAgentRunNotice(
-    `▶ Sub-agent started: ${name}${goalSuffix}`,
+    `${SUB_AGENT_STARTED_PREFIX} ${name}${goalSuffix}`,
     createSubAgentRun({
       agentId: addedEvent.childId,
       name,

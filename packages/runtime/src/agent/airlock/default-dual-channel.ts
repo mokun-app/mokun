@@ -24,6 +24,8 @@ import { isToolResultFailure } from "../../tools/tool-result/tool-result-outcome
 import { deriveStepDetail } from "../presentation/display-detail.js";
 
 const MAX_ACTIONS = 12; // @provenance cap
+/** Head of the action line that names a file a result wrote or returned. */
+export const ACTION_PATH_PREFIX = "Path: ";
 
 function tryParseJsonObject(body: string): Record<string, unknown> | null {
   const trimmed = body.trim();
@@ -50,13 +52,13 @@ function stringField(record: Record<string, unknown>, ...keys: string[]): string
 function pathishActions(record: Record<string, unknown>): string[] {
   const actions: string[] = [];
   const path = stringField(record, "path", "relativePath", "file", "outputPath", "artifactPath");
-  if (path) actions.push(`Path: ${path}`);
+  if (path) actions.push(`${ACTION_PATH_PREFIX}${path}`);
   const files = record.files;
   if (Array.isArray(files)) {
     for (const file of files.slice(0, MAX_ACTIONS)) {
       if (!file || typeof file !== "object") continue;
       const nested = stringField(file as Record<string, unknown>, "path", "relativePath", "file");
-      if (nested) actions.push(`Path: ${nested}`);
+      if (nested) actions.push(`${ACTION_PATH_PREFIX}${nested}`);
     }
   }
   const url = stringField(record, "url", "sourceUrl", "href");

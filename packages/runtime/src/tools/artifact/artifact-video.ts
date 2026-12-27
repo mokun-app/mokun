@@ -23,6 +23,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import { EXPORT_NOTE_KEYS } from "../../contracts/export-note-keys.js";
 import {
   designDeviceViewport,
   isDesignDevice,
@@ -271,7 +272,7 @@ async function encodeCapture(
   else if (format === "webm") {
     body = await encoders.encodeWebm(capture, signal, {
       ...(sound ? { audio: sound.pcm } : {}),
-      onAudioSkipped: (reason) => notes.push(`sound-skipped=${reason}`)
+      onAudioSkipped: (reason) => notes.push(`${EXPORT_NOTE_KEYS.soundSkipped}=${reason}`)
     });
   } else {
     const mp4 = await encoders.encodeMp4(capture, path.join(work, "clip.mp4"), {
@@ -280,9 +281,9 @@ async function encodeCapture(
       ...(signal ? { signal } : {})
     });
     body = mp4.body;
-    if (sound && !mp4.audio) notes.push("sound-skipped=encoder");
+    if (sound && !mp4.audio) notes.push(`${EXPORT_NOTE_KEYS.soundSkipped}=encoder`);
   }
-  if (soundFailed) notes.push("sound-skipped=failed");
+  if (soundFailed) notes.push(`${EXPORT_NOTE_KEYS.soundSkipped}=failed`);
   return { body, notes };
 }
 

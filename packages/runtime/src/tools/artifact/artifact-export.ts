@@ -27,6 +27,7 @@ import {
   type VideoExportFormat,
   type VideoExportOptions
 } from "./artifact-video.js";
+import { EXPORT_NOTE_KEYS as KEY } from "../../contracts/export-note-keys.js";
 import { motionSoundtrackFor } from "./artifact-motion-sound.js";
 import type { ChartFallback } from "./artifact-export-pptx-chart-capture.js";
 import type { DeckTemplateSource } from "./artifact-export-pptx-template.js";
@@ -114,11 +115,11 @@ export interface TemplateNote {
 
 function templateNote(template: TemplateNote): string[] {
   return [
-    `template=${encodeURIComponent(template.name)}`,
+    `${KEY.template}=${encodeURIComponent(template.name)}`,
     template.layoutFallbacks.length > 0
-      ? `template-layout-fallbacks=${template.layoutFallbacks.join(",")}`
+      ? `${KEY.templateLayoutFallbacks}=${template.layoutFallbacks.join(",")}`
       : "",
-    template.letterboxed ? `template-letterboxed=${template.ratio}` : ""
+    template.letterboxed ? `${KEY.templateLetterboxed}=${template.ratio}` : ""
   ];
 }
 
@@ -142,15 +143,15 @@ export function exportNote(
   template?: TemplateNote
 ): string {
   return [
-    pictureSlides.length > 0 ? `image-only-slides=${pictureSlides.join(",")}` : "",
+    pictureSlides.length > 0 ? `${KEY.imageOnlySlides}=${pictureSlides.join(",")}` : "",
     chartFallbacks.length > 0
-      ? `chart-fallbacks=${chartFallbacks.map(({ slide, reason }) => `${slide}:${reason}`).join(",")}`
+      ? `${KEY.chartFallbacks}=${chartFallbacks.map(({ slide, reason }) => `${slide}:${reason}`).join(",")}`
       : "",
     tableFallbacks.length > 0
-      ? `table-fallbacks=${tableFallbacks.map(({ slide, reason }) => `${slide}:${reason}`).join(",")}`
+      ? `${KEY.tableFallbacks}=${tableFallbacks.map(({ slide, reason }) => `${slide}:${reason}`).join(",")}`
       : "",
     missingFonts.length > 0
-      ? `missing-fonts=${missingFonts.map((name) => encodeURIComponent(name)).join(",")}`
+      ? `${KEY.missingFonts}=${missingFonts.map((name) => encodeURIComponent(name)).join(",")}`
       : "",
     ...(template ? templateNote(template) : [])
   ]

@@ -17,6 +17,8 @@ import type {
   ProviderRequestLayoutDiagnostic
 } from "./openai-provider-types.js";
 
+export const PROVIDER_FAILURE_PREFIX = "Provider request failed with";
+
 /** Where a connect failed: the endpoint's host, whether it is this machine, and the socket error code. */
 export interface ProviderConnectFailure {
   host: string;
@@ -242,7 +244,7 @@ export function makeProviderHttpError(
     providerHeaders[key.toLowerCase()] = value;
   });
 
-  const error = new Error(`Provider request failed with ${status}${suffix}`) as ProviderHttpError;
+  const error = new Error(`${PROVIDER_FAILURE_PREFIX} ${status}${suffix}`) as ProviderHttpError;
   error.status = status;
   error.providerBody = bodyText;
   error.providerDiagnostics = diagnostics;
