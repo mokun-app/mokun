@@ -83,3 +83,35 @@ describe("startParentDeathWatchdog", () => {
     vi.useRealTimers();
   });
 });
+
+describe("isOrphaned on Windows", () => {
+  const dead = () => false;
+
+  it("sees a dead parent that ppid still names", () => {
+    expect(isOrphaned(4242, 4242, { platform: "win32", isAlive: dead })).toBe(true);
+    expect(isOrphaned(4242, 4242, { platform: "win32", isAlive: () => true })).toBe(false);
+  });
+
+  it("keeps trusting the parent link on POSIX", () => {
+    expect(isOrphaned(4242, 4242, { platform: "darwin", isAlive: dead })).toBe(false);
+  });
+
+  it("fires from the watchdog once the tracked parent is gone", async () => {
+    vi.useFakeTimers();
+    let alive = true;
+    const onDeath = vi.fn();
+    const stop = startParentDeathWatchdog(onDeath, {
+      parentPid: 4242,
+      getPpid: () => 4242,
+      intervalMs: 250,
+      probes: { platform: "win32", isAlive: () => alive }
+    });
+    await vi.advanceTimersByTimeAsync(500);
+    expect(onDeath).not.toHaveBeenCalled();
+    alive = false;
+    await vi.advanceTimersByTimeAsync(250);
+    expect(onDeath).toHaveBeenCalledTimes(1);
+    stop();
+    vi.useRealTimers();
+  });
+});

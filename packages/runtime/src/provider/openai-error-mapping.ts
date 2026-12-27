@@ -274,7 +274,7 @@ function isAbortLike(error: unknown): boolean {
 }
 
 /** undici reports a connect-phase failure as `TypeError("fetch failed")` with the socket error as `cause`. */
-function hostOfUrl(url: string): string {
+export function hostOfUrl(url: string): string {
   try {
     return new URL(url).host;
   } catch (error) {

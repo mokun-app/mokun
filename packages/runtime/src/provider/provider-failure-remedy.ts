@@ -13,6 +13,7 @@ export type ProviderFailureRemedy = "open_providers" | "pick_model" | "open_cont
 export const PROVIDER_FAILURE_REMEDY = {
   auth_missing: "open_providers",
   provider_unselected: "open_providers",
+  provider_not_set_up: "open_providers",
   quota_exhausted: "open_providers",
   deployment_not_found: "open_providers",
   model_not_found: "pick_model",

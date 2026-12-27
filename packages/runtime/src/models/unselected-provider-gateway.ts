@@ -19,6 +19,14 @@ export class ProviderNotSelectedError extends Error {
   }
 }
 
+/** A custom server slot nobody gave a base URL: there is nothing to ask. */
+export class ProviderNotSetUpError extends Error {
+  constructor() {
+    super("This provider has no base URL yet.");
+    this.name = "ProviderNotSetUpError";
+  }
+}
+
 async function* neverOpened(): AsyncGenerator<never> {
   yield* [];
   await Promise.reject(new ProviderNotSelectedError());

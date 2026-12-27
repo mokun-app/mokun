@@ -20,7 +20,10 @@ import {
   RequestPreparationError
 } from "./openai-error-mapping.js";
 import { looksLikeJsonBlob } from "./provider-error-fields.js";
-import { ProviderNotSelectedError } from "../models/unselected-provider-gateway.js";
+import {
+  ProviderNotSelectedError,
+  ProviderNotSetUpError
+} from "../models/unselected-provider-gateway.js";
 import type { ProviderFailureKind } from "../contracts/provider-failure.js";
 
 export interface NormalizedProviderError {
@@ -87,6 +90,14 @@ export function classifiedErrorCopy(error: unknown): NormalizedProviderError | u
       "provider_unselected",
       "error.title.provider_unselected",
       phrase("error.detail.provider_unselected"),
+      error.message
+    );
+  }
+  if (error instanceof ProviderNotSetUpError) {
+    return errorCopy(
+      "provider_not_set_up",
+      "error.title.provider_not_set_up",
+      phrase("error.detail.provider_not_set_up"),
       error.message
     );
   }

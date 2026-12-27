@@ -28,6 +28,7 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "error.title.chatgpt_signin": "Falta iniciar sesión en ChatGPT",
   "error.title.chatgpt_usage_limit": "Límite de uso de ChatGPT alcanzado",
   "error.title.provider_unselected": "Aún no hay un modelo configurado",
+  "error.title.provider_not_set_up": "Proveedor sin configurar",
   "error.title.timeout": "La respuesta tarda demasiado",
   "error.title.auth_failed": "Error de autenticación del proveedor",
   "error.title.unreachable": "Proveedor inaccesible",
@@ -130,6 +131,7 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "discard.rejected_output": (a) =>
     `${a.tools === undefined ? "El proveedor rechazó la salida del modelo por no ser válida." : `El proveedor rechazó la llamada a la herramienta (${a.tools}) por ser una salida de modelo no válida.`}${a.inband === undefined ? " Reintentando." : " Reintentando con la sintaxis de herramientas en el texto."}`,
   "error.detail.provider_unselected": "Agrega un modelo para obtener respuestas.",
+  "error.detail.provider_not_set_up": "Este proveedor aún no tiene una URL base.",
   "error.detail.timeout": "El proveedor tardó demasiado en responder. Continúa para reintentarlo.",
   "error.detail.auth_failed":
     "Mokun no pudo iniciar sesión en el proveedor. Revisa tu clave de API o la conexión en Ajustes › Proveedores.",

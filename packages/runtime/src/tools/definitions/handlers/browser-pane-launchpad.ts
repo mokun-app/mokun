@@ -116,7 +116,8 @@ async function startChatTask(
     // A refusal is plain text: it is the reason.
     return { success: false, error: raw?.trim() || "The script could not be started." };
   }
-  if (!isRecord(parsed) || parsed.success !== true || typeof parsed.task_id !== "string") {
+  // A script that already ended still has its task and log: the chat shows why.
+  if (!isRecord(parsed) || typeof parsed.task_id !== "string") {
     return { success: false, error: "The script could not be started." };
   }
   return { success: true, taskId: parsed.task_id, command };

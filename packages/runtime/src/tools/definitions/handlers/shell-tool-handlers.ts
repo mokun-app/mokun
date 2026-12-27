@@ -26,7 +26,7 @@ import {
   type WorkspaceGrant
 } from "../../sandbox-roots.js";
 import { formatForegroundExecResult } from "./shell/shell-foreground-result.js";
-import { runShellWait, awaitForegroundExec } from "./shell/shell-wait.js";
+import { runShellWait, awaitForegroundExec, answerEndedShellStart } from "./shell/shell-wait.js";
 import {
   runShellRead,
   runShellStdin,
@@ -189,11 +189,11 @@ async function runShellExec(
   });
 }
 
-function runShellStart(
+async function runShellStart(
   workspaceRoot: string,
   args: Record<string, unknown>,
   options: ShellToolOptions
-): string {
+): Promise<string> {
   const command = typeof args.command === "string" ? args.command.trim() : "";
   if (!command) throw new Error("shell_start requires command");
   const guarded = guardShellPackagePolicies(command);
@@ -214,6 +214,8 @@ function runShellStart(
     ...startOpts.options,
     ...skillSpawnOptions(options)
   });
+  const ended = await answerEndedShellStart(workspaceRoot, task.id, options.offeredTools);
+  if (ended !== undefined) return ended;
   return JSON.stringify({
     success: true,
     ...toShellTaskView(task),

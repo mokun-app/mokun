@@ -1,5 +1,14 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { chmodSync, closeSync, openSync, realpathSync, renameSync, statSync } from "node:fs";
+import {
+  chmodSync,
+  closeSync,
+  existsSync,
+  openSync,
+  realpathSync,
+  renameSync,
+  statSync
+} from "node:fs";
+import path from "node:path";
 
 import { noteSuppressedError, unknownErrorMessage } from "@mokun/runtime";
 
@@ -26,8 +35,13 @@ const CALLER_ONLY_ENV = [
  * The environment of a shared runtime. The sandbox floor is the desktop client's: whoever
  * attaches must not get a weaker runtime than its own app would have started.
  */
-export function sharedRuntimeEnv(mode: RuntimeMode, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+export function sharedRuntimeEnv(
+  mode: RuntimeMode,
+  env: NodeJS.ProcessEnv,
+  bundle: Record<string, string> = bundledResourceEnv(process.execPath)
+): NodeJS.ProcessEnv {
   const out: NodeJS.ProcessEnv = {
+    ...bundle,
     ...env,
     MOKUN_GUI_MODE: mode,
     MOKUN_OS_SHELL_SANDBOX_FLOOR: "require",
@@ -36,6 +50,21 @@ export function sharedRuntimeEnv(mode: RuntimeMode, env: NodeJS.ProcessEnv): Nod
   };
   for (const name of CALLER_ONLY_ENV) delete out[name];
   return out;
+}
+
+/**
+ * Where an app's bundled runtime finds the app's resources. An app hands these to a runtime it
+ * starts; a shared runtime started from the same bundle reads them off the bundled Node's place,
+ * so it serves the app's speech models and tools to whoever attaches.
+ */
+export function bundledResourceEnv(
+  execPath: string,
+  exists: (file: string) => boolean = existsSync
+): Record<string, string> {
+  const resources = path.dirname(execPath);
+  const bundleRoot = path.join(resources, "runtime");
+  if (!exists(path.join(bundleRoot, "host-dist", "bin.js"))) return {};
+  return { MOKUN_RESOURCES: resources, MOKUN_BUNDLE_ROOT: bundleRoot };
 }
 
 function openLog(file: string): number {

@@ -83,6 +83,8 @@ export interface ShellTask {
   containment?: ShellContainment;
   /** What the command changed and whether it is undoable (shell ghost checkpoint). */
   checkpointNote?: string;
+  /** File transport: the sandbox wrapper's own stderr, open until the task settles. */
+  wrapperErrorFd?: number;
 }
 
 export interface ShellStartOptions {

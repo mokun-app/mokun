@@ -248,7 +248,8 @@ export interface IpcSettingsMethods {
   testConnection: { params: { provider?: string } | undefined; result: unknown };
   getModels: {
     params: { provider?: string } | undefined;
-    result: { models: string[]; error?: string };
+    /** A failed listing answers no models, a sentence and its `ProviderFailureKind`. */
+    result: { models: string[]; error?: string; errorKind?: string };
   };
   /**
    * Re-lists the Providers list's catalogs that are due, in the background, and

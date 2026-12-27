@@ -5,6 +5,7 @@ import {
   cachedOf,
   emptyEntry,
   factsOf,
+  freshListing,
   outcomeFromCache,
   recordFailure,
   recordSuccess,
@@ -14,6 +15,9 @@ import {
 } from "./model-catalog-entry.js";
 import {
   askListing,
+  isUnaddressed,
+  notSetUpOutcome,
+  statusRowFor,
   recordNativeListing,
   rejectedKey,
   seedCatalog,
@@ -22,7 +26,6 @@ import {
 import { CatalogListeners } from "./model-catalog-listeners.js";
 import {
   catalogNeedsRevalidation,
-  catalogStatusRow,
   catalogTtlMs,
   inBackoff,
   openViewTrigger,
@@ -32,7 +35,6 @@ import {
 import type { ListingRow } from "./model-listing-facts.js";
 import type { FetchLike } from "./serving-metadata-probe.js";
 import type { ModelCatalog } from "./types.js";
-import { trimTrailing } from "../utils/char-trim.js";
 
 export interface ModelDiscoveryDeps {
   /** Gateway of a provider id (the host: `RoleGatewayRegistry.gatewayForProvider`). */
@@ -134,21 +136,12 @@ export class ModelDiscoveryService {
    * TTL: what the serving probes read instead of fetching `/models` again.
    */
   listingFor(baseUrl: string): readonly ListingRow[] | undefined {
-    const wanted = trimTrailing(baseUrl, "/");
-    const now = this.now();
-    for (const [provider, entry] of this.loaded()) {
-      if (entry.fetchedAt === null || trimTrailing(entry.baseUrl, "/") !== wanted) continue;
-      if (now - entry.fetchedAt < catalogTtlMs(provider, entry.baseUrl)) {
-        return entry.models;
-      }
-    }
-    return undefined;
+    return freshListing(this.loaded(), baseUrl, this.now());
   }
 
   /**
-   * The ids a provider lists, as evidence of what it does not offer: only
-   * while the held catalog stems from a live listing and the last attempt did
-   * not fail. A down provider, a fallback list or no listing is no evidence.
+   * The ids a provider lists, as evidence of what it does not offer: only for a
+   * live listing whose last attempt did not fail (a fallback list is none).
    */
   listedModelIds(provider: string): ReadonlySet<string> | undefined {
     const entry = this.entryFor(provider);
@@ -190,10 +183,8 @@ export class ModelDiscoveryService {
   }
 
   /**
-   * Revalidate these providers' catalogs in the background, each only when due
-   * (within its TTL or waiting out a backoff nothing is fetched). Nothing is
-   * awaited by the caller and no failure escapes; the returned promise settles
-   * once every started attempt has.
+   * Revalidate the due catalogs of these providers in the background; no failure
+   * escapes, and the promise settles once every started attempt has.
    */
   revalidateProviders(providers: Iterable<string>): Promise<void> {
     const started: Promise<unknown>[] = [];
@@ -264,6 +255,7 @@ export class ModelDiscoveryService {
       return Promise.resolve({ catalog: null, error: failure.message, failure });
     }
     const gateway = this.gatewayOf(provider);
+    if (isUnaddressed(provider, gateway)) return Promise.resolve(this.notSetUp(provider));
     const running = this.inFlight.get(provider);
     if (running?.gateway === gateway) return running.outcome;
     if (trigger === "automatic" && this.inBackoff(provider)) {
@@ -277,6 +269,17 @@ export class ModelDiscoveryService {
     };
     this.inFlight.set(provider, started);
     return started.outcome;
+  }
+
+  /** Holds an empty entry, so a status row says the provider is not set up. */
+  private notSetUp(provider: string): CatalogRefreshOutcome {
+    const held = this.entryFor(provider);
+    if (!held || held.lastError !== null || held.models.length > 0) {
+      this.loaded().set(provider, emptyEntry(""));
+      this.persist();
+      this.notify();
+    }
+    return notSetUpOutcome();
   }
 
   private inBackoff(provider: string): boolean {
@@ -346,17 +349,15 @@ export class ModelDiscoveryService {
     const now = this.now();
     const defaultId = this.deps.defaultProvider();
     const providers = [...this.loaded().keys()].filter((id) => id !== defaultId).sort();
-    return (defaultId === "" ? providers : [defaultId, ...providers]).map((provider) => {
-      const entry = this.entryFor(provider);
-      const baseUrl = entry?.baseUrl ?? this.gatewayOf(provider)?.getEndpointUrl?.() ?? "";
-      return catalogStatusRow(
+    return (defaultId === "" ? providers : [defaultId, ...providers]).map((provider) =>
+      statusRowFor({
         provider,
-        provider === defaultId,
-        factsOf(entry),
-        catalogTtlMs(provider, baseUrl),
+        isDefault: provider === defaultId,
+        entry: this.entryFor(provider),
+        gateway: this.gatewayOf(provider),
         now
-      );
-    });
+      })
+    );
   }
 
   /**

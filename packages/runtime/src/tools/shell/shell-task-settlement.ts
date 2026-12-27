@@ -3,7 +3,15 @@
  * and reading a file-backed task's output and end state from disk.
  */
 
-import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  fstatSync,
+  openSync,
+  readFileSync,
+  readSync,
+  statSync
+} from "node:fs";
 import {
   SHELL_OUTPUT_HEAD_CHARS,
   SHELL_OUTPUT_TAIL_CHARS,
@@ -68,6 +76,7 @@ export function createSettlement(
     task.status = status;
     task.exitCode = code ?? (task.exitCodePath ? readExitCode(task.exitCodePath) : null);
     task.signal = signal ?? null;
+    surfaceWrapperError(task);
     task.endedAt = Date.now();
     if (hardTimer) clearTimeout(hardTimer);
     if (capTimer) clearInterval(capTimer);
@@ -117,6 +126,42 @@ export function createSettlement(
     return check;
   };
   return { finish, armTimeout, armOutputCap };
+}
+
+/**
+ * Bytes of the sandbox wrapper's stderr kept: its error is a few lines, at the end.
+ * @provenance cap
+ */
+const WRAPPER_ERROR_TAIL_BYTES = 4_000;
+
+/**
+ * A wrapper that fails before the runner starts leaves no output and no exit
+ * code: its own stderr is the only account of why. Read through the descriptor
+ * opened before the spawn, never by name, and closed here.
+ */
+function surfaceWrapperError(task: ShellTask): void {
+  const fd = task.wrapperErrorFd;
+  if (fd === undefined) return;
+  delete task.wrapperErrorFd;
+  try {
+    const runnerEnded = task.exitCodePath !== undefined && existsSync(task.exitCodePath);
+    const silent = !task.outputPath || fileSizeOf(task.outputPath) === 0;
+    if (runnerEnded || !silent || task.exitCode === 0 || task.status === "killed") return;
+    const size = fstatSync(fd).size;
+    const tail = Buffer.alloc(Math.min(size, WRAPPER_ERROR_TAIL_BYTES));
+    const read = readSync(fd, tail, 0, tail.length, size - tail.length);
+    const message = tail.toString("utf8", 0, read).trim();
+    if (!message) return;
+    appendBoundedShellOutput(task, `(the command did not start: ${message})\n`);
+    // An exit status that means "no match" for the command is not the command's here.
+    task.status = "failed";
+  } catch (error) {
+    console.warn(
+      `[shell] could not read the wrapper error of ${task.id}: ${unknownErrorMessage(error)}`
+    );
+  } finally {
+    closeSync(fd);
+  }
 }
 
 function fileSizeOf(file: string): number {

@@ -8,6 +8,7 @@
 import { browserPanesOf } from "./chrome-browser-pane.js";
 
 import {
+  awaitSandboxForToolCall,
   chatDeliverableScope,
   ensureChatSessionRoot,
   createResearchPlanner,
@@ -360,8 +361,9 @@ export function createBoundExecuteBuiltinTool(
     const project = projectOf(ctx, scope);
     const grants = sessionWorkspaceGrants(ctx, scope);
     const knowledgeIndex = knowledgeIndexOf(ctx, scope);
-    // Spawn sites are sync: ready the OS sandbox before any tool can spawn.
-    await prepareShellSandboxForWorkspace(workspaceRoot);
+    await awaitSandboxForToolCall(toolCall.function.name, () =>
+      prepareShellSandboxForWorkspace(workspaceRoot)
+    );
     return executeBuiltinTool(
       {
         workspaceRoot,

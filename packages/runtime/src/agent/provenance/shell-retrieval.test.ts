@@ -1,3 +1,4 @@
+import { appendShellEffects } from "../../tools/shell/shell-effects.js";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -54,7 +55,7 @@ describe("downloadedPathsFromToolResult", () => {
       downloadedPathsFromToolResult(
         "shell_exec",
         JSON.stringify({ command: "wget -q -P shots https://learn.example.com/m/a.png" }),
-        'done\n[MOKUN_SHELL_EFFECTS]{"touched":["shots/a.png"],"deleted":[]}',
+        appendShellEffects("done", { touched: ["shots/a.png"], deleted: [] }),
         untrusted
       )
     ).toEqual(["shots/a.png"]);

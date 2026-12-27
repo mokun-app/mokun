@@ -324,7 +324,7 @@ describe("shell ghost snapshots → checkpoint run", () => {
     expect(output).toContain(
       "[checkpoint] This command changed 1 workspace file; recorded in Files Changed and undoable"
     );
-    expect(output).toContain('"touched":["a.txt"]');
+    expect(output).toContain('Files changed by this command: "a.txt"');
     rmSync(path.join(root, "a.txt"));
   });
 

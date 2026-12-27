@@ -3,7 +3,15 @@
 import type { ProviderModel } from "../provider/openai-compatible-gateway.js";
 import { fetchLmStudioServingCatalog } from "./lmstudio-native-listing.js";
 import type { CatalogEntry } from "./model-catalog-entry.js";
-import { isAuthRejection } from "./provider-catalog-status.js";
+import {
+  catalogStatusRow,
+  catalogTtlMs,
+  isAuthRejection,
+  type ProviderCatalogStatusRow
+} from "./provider-catalog-status.js";
+import { factsOf } from "./model-catalog-entry.js";
+import { isCustomProviderId } from "./custom-provider-id.js";
+import { ProviderNotSetUpError } from "./unselected-provider-gateway.js";
 import type { ProviderGateway } from "./provider-types.js";
 import type { FetchLike } from "./serving-metadata-probe.js";
 import { recordServingModelDescriptor } from "./serving-model-registry.js";
@@ -72,4 +80,34 @@ export async function recordNativeListing(
     ...(fetchImpl ? { fetchImpl } : {})
   });
   for (const descriptor of descriptors) recordServingModelDescriptor(baseUrl, descriptor);
+}
+
+/** A custom server slot without a base URL: there is no address to list models from. */
+export function isUnaddressed(provider: string, gateway: CatalogGateway | null): boolean {
+  return isCustomProviderId(provider) && gateway !== null && !gateway.getEndpointUrl?.()?.trim();
+}
+
+/** The outcome for an unaddressed provider: no attempt was made, so none is recorded. */
+export function notSetUpOutcome(): { catalog: null; error: string; failure: unknown } {
+  const failure = new ProviderNotSetUpError();
+  return { catalog: null, error: failure.message, failure };
+}
+
+/** One provider's status row from what is held for it and the gateway it has now. */
+export function statusRowFor(input: {
+  provider: string;
+  isDefault: boolean;
+  entry: CatalogEntry | undefined;
+  gateway: CatalogGateway | null;
+  now: number;
+}): ProviderCatalogStatusRow {
+  const { provider, entry, gateway } = input;
+  const baseUrl = entry?.baseUrl ?? gateway?.getEndpointUrl?.() ?? "";
+  return catalogStatusRow(
+    provider,
+    input.isDefault,
+    { ...factsOf(entry), unaddressed: isUnaddressed(provider, gateway) },
+    catalogTtlMs(provider, baseUrl),
+    input.now
+  );
 }

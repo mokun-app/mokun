@@ -180,6 +180,23 @@ function localizedLocalEngine(
   }));
 }
 
+type WireCatalogRows = StateSnapshot["providerCatalogStatus"];
+const catalogRowCache = new Map<DisplayLocale, WeakMap<WireCatalogRows, WireCatalogRows>>();
+
+function localizedCatalogRows(wire: WireCatalogRows, locale: DisplayLocale): WireCatalogRows {
+  if (!wire?.some((row) => row.errorPhrase)) return wire;
+  return localizedOnce(catalogRowCache, locale, wire, () =>
+    wire.map((row) =>
+      row.lastError === null
+        ? row
+        : {
+            ...row,
+            lastError: localizedScalar(row.lastError, row.errorPhrase, locale) ?? row.lastError
+          }
+    )
+  );
+}
+
 export function localizeStateSnapshot(
   snapshot: StateSnapshot,
   locale: string,
@@ -216,6 +233,7 @@ export function localizeStateSnapshot(
       locale
     ),
     localEngine: localizedLocalEngine(snapshot.localEngine, locale),
+    providerCatalogStatus: localizedCatalogRows(snapshot.providerCatalogStatus, locale),
     messages: localizeWireMessages(snapshot.messages, locale, localizers),
     liveTurnPresentation: localizeLiveTurn(snapshot.liveTurnPresentation, locale, localizers)
   };

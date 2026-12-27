@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -288,10 +288,12 @@ export function launchFileBackedTask(
   writeFileSync(commandPath, commandScript, { encoding: "utf8", mode: 0o700 });
 
   const cwd = options?.cwd ?? host.workspaceRoot;
+  const wrapperErrorFd = openSync(path.join(dir, "wrapper.err"), "w+", 0o600);
   let spawned: ReturnType<typeof spawnShellProcess>;
   try {
     spawned = spawnShellProcess({
       command: runnerScript,
+      stderrFd: wrapperErrorFd,
       authoredCommand: executedCommand(command, options),
       workspaceRoot: host.workspaceRoot,
       transport: "file",
@@ -304,6 +306,7 @@ export function launchFileBackedTask(
       readOnlyRoots: options?.readOnlyRoots
     });
   } catch (error) {
+    closeSync(wrapperErrorFd);
     if (error instanceof WithheldLaunchRefusal) throw error;
     throw new Error(fileBackedLaunchFailure(fallbackFrom, error));
   }
@@ -318,6 +321,7 @@ export function launchFileBackedTask(
     ...(containment ? { containment } : {}),
     outputPath,
     exitCodePath,
+    wrapperErrorFd,
     ...(networkNote ? { networkNote } : {})
   };
   host.register(task);

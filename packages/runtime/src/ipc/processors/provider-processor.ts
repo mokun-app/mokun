@@ -1,8 +1,14 @@
+import { catalogFailureCopy } from "../../provider/provider-catalog-failure.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 import { isRecord, asScalarString } from "../../utils/unknown-record.js";
 import { discoverLocalServers } from "../../provider/local-server-discovery.js";
 import { IPC_PROVIDER_METHODS, type IpcActionResult, type IpcMethod } from "../protocol.js";
-import { unknownErrorMessage } from "../../utils/unknown-error.js";
+
+/** A listing that failed, as a kind and a sentence in the caller's language. */
+function failedListing(error: unknown) {
+  const copy = catalogFailureCopy(error, "");
+  return { error: copy.text, errorKind: copy.kind, displayPhrases: { error: copy.phrase } };
+}
 
 export interface ProviderProcessorContext {
   deps: IpcServerDeps;
@@ -101,20 +107,20 @@ export async function handleProviderAction(
           result: { success: true, models: models.map((model) => model.id) }
         };
       } catch (err) {
-        return { handled: true, result: { success: false, error: unknownErrorMessage(err) } };
+        return { handled: true, result: { success: false, ...failedListing(err) } };
       }
     }
 
     case "getModels": {
+      if (!deps.discoverProviderModels) {
+        return { handled: true, result: { models: [], error: "Not available" } };
+      }
       try {
-        if (!deps.discoverProviderModels) throw new Error("Not available");
         const models = await deps.discoverProviderModels(requestedProvider(params));
         return { handled: true, result: { models: models.map((model) => model.id) } };
       } catch (err) {
-        return {
-          handled: true,
-          result: { models: deps.getAvailableModels(), error: unknownErrorMessage(err) }
-        };
+        // Never another provider's list: the caller stores what it gets under this one.
+        return { handled: true, result: { models: [], ...failedListing(err) } };
       }
     }
   }

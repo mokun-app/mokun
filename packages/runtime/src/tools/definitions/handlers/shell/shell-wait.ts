@@ -30,6 +30,13 @@ const FILE_BACKED_REFRESH_MS = 200;
 const PROMPT_SETTLE_MS = 2_000;
 
 /**
+ * How long `shell_start` watches a new task before answering: a command that
+ * cannot run ends within it and is reported as ended, not as running.
+ * @provenance design
+ */
+const START_WATCH_MS = 2_000;
+
+/**
  * Wakes on the task's next output, its settle, the call's abort or after
  * `remainingMs`; a file-backed task also wakes every `FILE_BACKED_REFRESH_MS`.
  */
@@ -77,6 +84,42 @@ async function runShellWaitExit(
     output_tail: output
   });
   return reportTaskProgram(task, task.output, waited);
+}
+
+/**
+ * The answer of a `shell_start` whose task has already ended when it is written:
+ * its exit code and output tail. `undefined` for a task still running.
+ */
+export async function answerEndedShellStart(
+  workspaceRoot: string,
+  taskId: string,
+  offeredTools?: ReadonlySet<string>
+): Promise<string | undefined> {
+  const manager = getShellManager(workspaceRoot);
+  const deadline = Date.now() + START_WATCH_MS;
+  let task = manager.get(taskId);
+  while (task?.status === "running" && Date.now() < deadline && !toolCallAborted()) {
+    await awaitShellChange(task, deadline - Date.now());
+    task = manager.get(taskId);
+  }
+  if (!task || task.status === "running") return undefined;
+  noteModelObserved(workspaceRoot, task);
+  const window = readModelShellWindow(task, shellOutputTotalChars(task) - 8_000);
+  const output = appendSkillBuildRecoveryHint(
+    window.text,
+    task.command,
+    task.exitCode ?? 0,
+    sandboxHintContextFor(task, task.status !== "completed", offeredTools)
+  );
+  const code =
+    task.exitCode === null || task.exitCode === undefined ? "" : ` (exit ${task.exitCode})`;
+  const ended = JSON.stringify({
+    success: task.status === "completed",
+    ...toShellTaskView(task),
+    output_tail: output,
+    message: `The command has already ended: ${task.status}${code}. It is not running; no notice follows.`
+  });
+  return reportTaskProgram(task, task.output, ended);
 }
 
 /** `shell_wait`: a readiness wait (port / URL) or the task-exit wait. */

@@ -2,7 +2,7 @@
  * Shell-authored source edits — a hint for fragile serving only.
  *
  * A shell command's file changes are observed after the run (ghost snapshot →
- * `[MOKUN_SHELL_EFFECTS]`), and they are recorded and undoable either way. A
+ * `appendShellEffects`), and they are recorded and undoable either way. A
  * fragile local model that hand-edits a workspace source file through the shell
  * (`sed -i`, `perl -pi`, a redirect or `tee` into it) is better served by
  * `workspace_replace`, whose exact-match edit cannot clobber the file. A file a

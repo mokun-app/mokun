@@ -121,6 +121,7 @@ export {
   type SandboxSecretDenyPaths,
   type ShellSandboxConfig
 } from "./sandbox/index.js";
+export { awaitSandboxForToolCall } from "./tools/tool-effects-read-only.js";
 export { handleSynthesizeSkill } from "./tools/skill-synthesis.js";
 export type {
   InstallSynthesizedSkill,

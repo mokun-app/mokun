@@ -33,6 +33,7 @@ export const STATUS_PROSE_EN = {
   "error.title.chatgpt_signin": "ChatGPT sign-in needed",
   "error.title.chatgpt_usage_limit": "ChatGPT usage limit reached",
   "error.title.provider_unselected": "No model set up yet",
+  "error.title.provider_not_set_up": "Provider not set up",
   "error.title.timeout": "The answer is taking too long",
   "error.title.auth_failed": "Sign-in to the provider failed",
   "error.title.unreachable": "Provider unreachable",
@@ -127,6 +128,7 @@ export const STATUS_PROSE_EN = {
   "discard.rejected_output": (a) =>
     `${a.tools === undefined ? "The provider rejected the model output as invalid." : `The provider rejected the tool call (${a.tools}) as invalid model output.`}${a.inband === undefined ? " Retrying." : " Retrying with in-band tool syntax."}`,
   "error.detail.provider_unselected": "Add a model to get answers.",
+  "error.detail.provider_not_set_up": "This provider has no base URL yet.",
   "error.detail.timeout": "The provider took too long to answer. Continue to try again.",
   "error.detail.auth_failed":
     "Mokun could not sign in to the provider. Check your API key or connection in Settings › Providers.",

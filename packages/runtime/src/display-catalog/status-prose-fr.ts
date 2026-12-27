@@ -28,6 +28,7 @@ export const STATUS_PROSE_FR: StatusProseTable = {
   "error.title.chatgpt_signin": "Connexion à ChatGPT requise",
   "error.title.chatgpt_usage_limit": "Limite d’utilisation de ChatGPT atteinte",
   "error.title.provider_unselected": "Aucun modèle configuré",
+  "error.title.provider_not_set_up": "Fournisseur non configuré",
   "error.title.timeout": "Délai de réponse dépassé",
   "error.title.auth_failed": "Échec de l’authentification",
   "error.title.unreachable": "Fournisseur injoignable",
@@ -129,6 +130,7 @@ export const STATUS_PROSE_FR: StatusProseTable = {
   "discard.rejected_output": (a) =>
     `${a.tools === undefined ? "Le fournisseur a jugé la sortie du modèle invalide." : `Le fournisseur a jugé l’appel d’outil (${a.tools}) invalide.`}${a.inband === undefined ? " Nouvel essai." : " Nouvel essai avec la syntaxe d’outils dans le texte."}`,
   "error.detail.provider_unselected": "Ajoutez un modèle pour obtenir des réponses.",
+  "error.detail.provider_not_set_up": "Ce fournisseur n’a pas encore d’URL de base.",
   "error.detail.timeout":
     "Le fournisseur a mis trop de temps à répondre. Continuez pour réessayer.",
   "error.detail.auth_failed":

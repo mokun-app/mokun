@@ -28,6 +28,7 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "error.title.chatgpt_signin": "需要登录 ChatGPT",
   "error.title.chatgpt_usage_limit": "已达到 ChatGPT 使用上限",
   "error.title.provider_unselected": "尚未配置模型",
+  "error.title.provider_not_set_up": "提供商尚未设置",
   "error.title.timeout": "回答响应超时",
   "error.title.auth_failed": "提供商身份验证失败",
   "error.title.unreachable": "无法连接提供商",
@@ -103,6 +104,7 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "discard.rejected_output": (a) =>
     `${a.tools === undefined ? "提供商判定模型输出无效并已拒绝。" : `提供商判定工具调用（${a.tools}）无效并已拒绝。`}${a.inband === undefined ? "正在重试。" : "正在改用内联工具语法重试。"}`,
   "error.detail.provider_unselected": "添加一个模型即可开始对话。",
+  "error.detail.provider_not_set_up": "此提供商还没有基础 URL。",
   "error.detail.timeout": "提供商响应超时。继续即可重试。",
   "error.detail.auth_failed":
     "Mokun 无法登录提供商。请在“设置 › 提供商”中检查你的 API 密钥或连接设置。",

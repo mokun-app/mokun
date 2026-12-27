@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
@@ -9,6 +11,7 @@ import {
   UNEDITED_REBASE_TODO_NOTE,
   spawnShellProcess
 } from "./shell-spawn.js";
+import { resetAgentShellExecutableCache } from "../../sandbox/agent-shell-path.js";
 
 describe("buildFileBackedShellScripts", () => {
   it("drops trailing white space of a command with a huge inner run", () => {
@@ -21,6 +24,30 @@ describe("buildFileBackedShellScripts", () => {
     });
     expect(commandScript.endsWith(`b\n`)).toBe(true);
     expect(commandScript).toContain(`a${" ".repeat(100_000)}b`);
+  });
+});
+
+describe.skipIf(process.platform === "win32")("file-backed runner script", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    resetAgentShellExecutableCache();
+  });
+
+  it("starts an agent shell whose path holds a space", () => {
+    const dir = path.join(makeTempDirSync("mokun-shell-path-"), "Program Files");
+    mkdirSync(dir);
+    symlinkSync("/bin/bash", path.join(dir, "bash"));
+    vi.stubEnv("MOKUN_AGENT_SHELL", path.join(dir, "bash"));
+    resetAgentShellExecutableCache();
+    const paths = {
+      commandPath: path.join(dir, "command.sh"),
+      outputPath: path.join(dir, "output.log"),
+      exitCodePath: path.join(dir, "exit-code")
+    };
+    const scripts = buildFileBackedShellScripts({ command: "echo pear", ...paths });
+    writeFileSync(paths.commandPath, scripts.commandScript);
+    execFileSync("/bin/sh", ["-c", scripts.runnerScript]);
+    expect(readFileSync(paths.outputPath, "utf8")).toBe("pear\n");
   });
 });
 

@@ -862,7 +862,13 @@ describe("IPC state broadcaster", () => {
     } as any;
 
     const before = createStateSnapshot(deps);
-    expect(before.providerCatalogStatus).toEqual([row]);
+    expect(before.providerCatalogStatus).toEqual([
+      expect.objectContaining({
+        provider: "lmstudio",
+        errorKind: "provider_unreachable",
+        lastError: expect.not.stringContaining("connection refused")
+      })
+    ]);
     rows = [{ ...row, state: "ok", lastError: null, nextRetryAt: null }];
     const after = createStateSnapshot(deps);
     expect(after.providerCatalogStatus[0]?.state).toBe("ok");

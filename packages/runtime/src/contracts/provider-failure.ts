@@ -5,6 +5,7 @@ export type ProviderFailureKind =
   | "deployment_not_found"
   | "provider_unreachable"
   | "provider_unselected"
+  | "provider_not_set_up"
   | "stream_stalled"
   | "provider_crashed"
   | "malformed_sse"

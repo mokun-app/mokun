@@ -3,6 +3,10 @@ import type { ProviderModelRef } from "../models/model-availability.js";
 import type { ConnectedProviderRow } from "../settings/connected-providers.js";
 import type { LocalEngineStatus } from "../local-engine/local-library-types.js";
 import type { ProviderCatalogStatusRow } from "../models/provider-catalog-status.js";
+import {
+  wordCatalogRow,
+  type WireProviderCatalogStatusRow
+} from "../provider/provider-catalog-failure.js";
 import type { SnapshotIdentityCache } from "./state-snapshot-cache.js";
 
 /**
@@ -12,7 +16,7 @@ import type { SnapshotIdentityCache } from "./state-snapshot-cache.js";
  */
 export interface CatalogSnapshotFields {
   /** Catalog health per provider, default first. */
-  providerCatalogStatus: ProviderCatalogStatusRow[];
+  providerCatalogStatus: WireProviderCatalogStatusRow[];
   /**
    * The Providers list: set-up providers in the order they were added, each
    * with its credential state and the models it has in the chat menu.
@@ -47,7 +51,7 @@ export function catalogSnapshotFields(
   return {
     providerCatalogStatus: identity.stable(
       "providerCatalogStatus",
-      deps.getProviderCatalogStatus?.() ?? []
+      (deps.getProviderCatalogStatus?.() ?? []).map(wordCatalogRow)
     ),
     connectedProviders: identity.stable("connectedProviders", deps.getConnectedProviders?.() ?? []),
     unavailableModels: identity.stable("unavailableModels", deps.getUnavailableModels?.() ?? []),

@@ -27,7 +27,7 @@ export function buildFileBackedShellScripts(input: {
   const agentShell = resolveAgentShellExecutable();
   const runnerScript = [
     "set +e",
-    `${agentShell} ${quotePosixShellArg(input.commandPath)} > ${quotePosixShellArg(input.outputPath)} 2>&1`,
+    `${quotePosixShellArg(agentShell)} ${quotePosixShellArg(input.commandPath)} > ${quotePosixShellArg(input.outputPath)} 2>&1`,
     "mokun_status=$?",
     `printf '%s' "$mokun_status" > ${quotePosixShellArg(input.exitCodePath)}`,
     'exit "$mokun_status"'
@@ -120,7 +120,13 @@ export function resolveShellPlan(input: ShellPlanInput): {
   };
 }
 
-export function spawnShellProcess(input: ShellPlanInput & { cwd?: string }): {
+export function spawnShellProcess(
+  input: ShellPlanInput & {
+    cwd?: string;
+    /** File transport: where the sandbox wrapper's own errors go (the runner redirects its own). */
+    stderrFd?: number;
+  }
+): {
   proc: ReturnType<typeof spawn>;
   networkNote?: string;
   containment?: ShellContainment;
@@ -130,7 +136,10 @@ export function spawnShellProcess(input: ShellPlanInput & { cwd?: string }): {
     cwd: input.cwd ?? input.workspaceRoot,
     env: plan.env,
     detached: true,
-    stdio: input.transport === "pipe" ? ["pipe", "pipe", "pipe"] : "ignore"
+    stdio:
+      input.transport === "pipe"
+        ? ["pipe", "pipe", "pipe"]
+        : ["ignore", "ignore", input.stderrFd ?? "ignore"]
   });
   return {
     proc,

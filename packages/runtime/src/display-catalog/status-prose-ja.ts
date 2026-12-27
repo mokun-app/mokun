@@ -28,6 +28,7 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "error.title.chatgpt_signin": "ChatGPT へのサインインが必要です",
   "error.title.chatgpt_usage_limit": "ChatGPT の利用上限に達しました",
   "error.title.provider_unselected": "モデルがまだ設定されていません",
+  "error.title.provider_not_set_up": "プロバイダが未設定です",
   "error.title.timeout": "応答がタイムアウトしました",
   "error.title.auth_failed": "プロバイダの認証に失敗しました",
   "error.title.unreachable": "プロバイダに接続できません",
@@ -125,6 +126,7 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "discard.rejected_output": (a) =>
     `${a.tools === undefined ? "プロバイダがモデルの出力を無効として拒否しました。" : `プロバイダがツール呼び出し（${a.tools}）をモデルの無効な出力として拒否しました。`}${a.inband === undefined ? "再試行します。" : "テキスト内のツール構文で再試行します。"}`,
   "error.detail.provider_unselected": "回答を得るにはモデルを追加してください。",
+  "error.detail.provider_not_set_up": "このプロバイダにはまだベース URL がありません。",
   "error.detail.timeout": "プロバイダの応答に時間がかかりすぎました。続けると再試行します。",
   "error.detail.auth_failed":
     "Mokun がプロバイダにサインインできませんでした。設定 › プロバイダで API キーまたは接続を確認してください。",

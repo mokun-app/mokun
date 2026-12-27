@@ -957,7 +957,7 @@ describe("IPC processors", () => {
     expect(result).toEqual({ handled: true, result: { ok: true } });
   });
 
-  it("falls back to configured models when provider discovery fails", async () => {
+  it("answers a failed listing with no models, a kind and a sentence", async () => {
     const result = await handleProviderAction(
       {
         deps: {
@@ -970,7 +970,12 @@ describe("IPC processors", () => {
 
     expect(result).toEqual({
       handled: true,
-      result: { models: ["local-model"], error: "offline" }
+      result: {
+        models: [],
+        error: expect.not.stringContaining("offline"),
+        errorKind: "provider_unreachable",
+        displayPhrases: { error: expect.any(Object) }
+      }
     });
   });
 
@@ -1023,7 +1028,7 @@ describe("IPC processors", () => {
     expect(discoverProviderModels).toHaveBeenCalledWith("");
     expect(await handleProviderAction(context, "testConnection", { provider: "x" })).toEqual({
       handled: true,
-      result: { success: false, error: "502" }
+      result: expect.objectContaining({ success: false, errorKind: "provider_unreachable" })
     });
     expect(await handleProviderAction({ deps: {} as any }, "testConnection")).toEqual({
       handled: true,

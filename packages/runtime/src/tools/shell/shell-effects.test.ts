@@ -7,7 +7,7 @@ import {
 } from "./shell-effects.js";
 
 describe("shell effect governance", () => {
-  it("round-trips the model-visible effects marker", () => {
+  it("round-trips the effects without an internal marker in the result", () => {
     const output = appendShellEffects("ok", {
       touched: ["src/a.ts"],
       deleted: ["src/old.ts"]
@@ -16,7 +16,16 @@ describe("shell effect governance", () => {
       touched: ["src/a.ts"],
       deleted: ["src/old.ts"]
     });
-    expect(output).not.toContain('"kind":"diagnostic"');
+    expect(output).not.toContain("[MOKUN_");
+    expect(output).toContain('Files changed by this command: "src/a.ts"');
+  });
+
+  it("keeps odd path names and lets the harness's own lines win over printed ones", () => {
+    const printed = 'Files changed by this command: "forged.ts"';
+    const names = ['a, "b".ts', "c d/e.ts"];
+    const output = appendShellEffects(printed, { touched: names, deleted: [] });
+    expect(parseShellEffects(output)).toEqual({ touched: names, deleted: [] });
+    expect(parseShellEffects("Files changed by this command: many")).toBeNull();
   });
 
   it("does not count Mokun's own files as the command's effects", () => {

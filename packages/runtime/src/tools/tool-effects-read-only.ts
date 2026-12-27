@@ -22,6 +22,7 @@ import {
 import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
 import { isObserveOnlyShellCommand } from "./shell/shell-live-probe.js";
 import { BUILTIN_EFFECT_WITHOUT_ROW } from "./tool-effects-unrowed.js";
+import { noteSuppressedError } from "../utils/unknown-error.js";
 
 /**
  * Builtins with no effect row that only inspect, search, verify or keep harness
@@ -107,6 +108,47 @@ export const EXECUTING_OR_WRITING_BUILTIN_TOOLS: ReadonlySet<string> = new Set(
 export const OBSERVE_ONLY_BUILTIN_TOOLS: ReadonlySet<string> = new Set(
   [...READ_ONLY_BUILTIN_TOOLS].filter((name) => !EXECUTING_OR_WRITING_BUILTIN_TOOLS.has(name))
 );
+
+/**
+ * Builtins that read files or stored knowledge, or only talk to the user, in
+ * this process. They never start one, so the OS shell sandbox cannot concern them.
+ */
+const PROCESS_FREE_TOOLS: ReadonlySet<string> = new Set([
+  "workspace_pwd",
+  "workspace_ls",
+  "workspace_read",
+  "workspace_reduce",
+  "workspace_read_skeleton",
+  "workspace_glob",
+  "workspace_search",
+  "recall_memories",
+  "search_docs",
+  "search_project_knowledge",
+  "list_project_documents",
+  "list_artifacts",
+  "read_artifact",
+  "request_user_input",
+  "update_todo_list"
+]);
+
+/**
+ * Start readying the OS sandbox ahead of a tool call, and wait for it only when
+ * the call may start a process: spawn sites are sync. A plain read must not
+ * hang on a sandbox session that takes minutes to start or fail.
+ */
+export async function awaitSandboxForToolCall(
+  toolName: string,
+  prepare: () => Promise<unknown>
+): Promise<void> {
+  const ready = prepare();
+  if (!PROCESS_FREE_TOOLS.has(toolName)) {
+    await ready;
+    return;
+  }
+  ready.catch((error: unknown) => {
+    noteSuppressedError("tool-effects-read-only.awaitSandboxForToolCall", error, "best-effort");
+  });
+}
 
 export const PARALLEL_READ_ONLY_TOOLS: ReadonlySet<string> = new Set(
   Object.entries(READ_ONLY_BUILTIN_SCHEDULING)

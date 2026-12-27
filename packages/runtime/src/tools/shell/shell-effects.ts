@@ -30,7 +30,14 @@ export function withoutNoiseShellEffects(effects: ShellWorkspaceEffects): ShellW
   };
 }
 
-export const SHELL_EFFECTS_MARKER = "[MOKUN_SHELL_EFFECTS]";
+/**
+ * The effects travel inside the result text the model reads and history keeps,
+ * so they are sentences with JSON-quoted paths, written and read only here.
+ */
+const EFFECT_LABELS: Readonly<Record<keyof ShellWorkspaceEffects, string>> = {
+  touched: "Files changed by this command: ",
+  deleted: "Files deleted by this command: "
+};
 
 /** Deduplicated, sorted effect paths (workspace-relative — the paths the model uses). */
 export function toModelFacingShellEffects(effects: ShellWorkspaceEffects): ShellWorkspaceEffects {
@@ -43,31 +50,32 @@ export function toModelFacingShellEffects(effects: ShellWorkspaceEffects): Shell
 
 export function appendShellEffects(output: string, effects: ShellWorkspaceEffects): string {
   const modelEffects = toModelFacingShellEffects(withoutNoiseShellEffects(effects));
-  if (modelEffects.touched.length === 0 && modelEffects.deleted.length === 0) return output;
   // One fact, once: the files the command changed (the checkpoint line adds that they are undoable).
-  return `${output}\n\n${SHELL_EFFECTS_MARKER}${JSON.stringify(modelEffects)}`;
+  const lines = (["touched", "deleted"] as const)
+    .filter((kind) => modelEffects[kind].length > 0)
+    .map(
+      (kind) => EFFECT_LABELS[kind] + modelEffects[kind].map((p) => JSON.stringify(p)).join(", ")
+    );
+  return lines.length === 0 ? output : `${output}\n\n${lines.join("\n")}`;
 }
 
-export function parseShellEffects(output: string): ShellWorkspaceEffects | null {
-  const start = output.indexOf(SHELL_EFFECTS_MARKER);
-  if (start < 0) return null;
-  const line = output
-    .slice(start + SHELL_EFFECTS_MARKER.length)
-    .split(/\r?\n/, 1)[0]
-    ?.trim();
-  if (!line) return null;
+/** The last such line wins: the harness appends after whatever the command printed. */
+function lastEffectPaths(lines: readonly string[], label: string): string[] | null {
+  const line = lines.findLast((candidate) => candidate.startsWith(label));
+  if (line === undefined) return null;
   try {
-    const parsed = JSON.parse(line) as Partial<ShellWorkspaceEffects>;
-    return {
-      touched: Array.isArray(parsed.touched)
-        ? parsed.touched.filter((value): value is string => typeof value === "string")
-        : [],
-      deleted: Array.isArray(parsed.deleted)
-        ? parsed.deleted.filter((value): value is string => typeof value === "string")
-        : []
-    };
+    const parsed = JSON.parse(`[${line.slice(label.length)}]`) as unknown[];
+    return parsed.filter((value): value is string => typeof value === "string");
   } catch (error) {
     noteSuppressedError("shell-effects.parseShellEffects", error, "probe");
     return null;
   }
+}
+
+export function parseShellEffects(output: string): ShellWorkspaceEffects | null {
+  const lines = output.split(/\r?\n/);
+  const touched = lastEffectPaths(lines, EFFECT_LABELS.touched);
+  const deleted = lastEffectPaths(lines, EFFECT_LABELS.deleted);
+  if (!touched && !deleted) return null;
+  return { touched: touched ?? [], deleted: deleted ?? [] };
 }

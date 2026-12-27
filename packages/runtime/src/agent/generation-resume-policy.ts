@@ -42,6 +42,7 @@ const RESUME_VERDICT_BY_KIND: Record<ProviderFailureKind, StatusProseKey | null 
   local_model_failed: null,
   model_not_found: "resume.pick_model",
   provider_unselected: "resume.pick_provider",
+  provider_not_set_up: "resume.pick_provider",
   deployment_not_found: "resume.fix_azure",
   invalid_layout: "resume.invalid_request",
   // Local and usually deterministic, but state the user can change (files, memory, disk) may

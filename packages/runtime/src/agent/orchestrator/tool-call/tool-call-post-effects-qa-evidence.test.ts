@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SHELL_EFFECTS_MARKER } from "../../../tools/shell/shell-effects.js";
+import { appendShellEffects } from "../../../tools/shell/shell-effects.js";
 import {
   evaluateSkillBuildRecoveryState,
   extractShellResultExitCode
@@ -37,7 +37,7 @@ vi.mock("../../../skills/skill-build-recovery.js", () => ({
 }));
 
 function shellResultWithEffects(touched: string[], deleted: string[] = []): string {
-  return `ok\n\n${SHELL_EFFECTS_MARKER}${JSON.stringify({ touched, deleted })}\n`;
+  return `${appendShellEffects("ok", { touched, deleted })}\n`;
 }
 
 describe("applyQaEvidenceAndShellEffects shell mutation notch (L10)", () => {

@@ -6,7 +6,8 @@
 
 import { isLocalServingProviderUrl, isSelfHostedProviderUrl } from "./provider-url-utils.js";
 
-export type ProviderCatalogState = "ok" | "stale" | "unreachable" | "unchecked";
+/** `notSetUp`: a custom server slot without a base URL; nothing is asked. */
+export type ProviderCatalogState = "ok" | "stale" | "unreachable" | "unchecked" | "notSetUp";
 
 /** One provider's row in the state snapshot (`providerCatalogStatus`). */
 export interface ProviderCatalogStatusRow {
@@ -21,8 +22,13 @@ export interface ProviderCatalogStatusRow {
   catalogFetchedAt: number | null;
   /** Epoch ms of the last attempt, success or failure; null if never. */
   lastCheckedAt: number | null;
-  /** Short message of the last failed attempt; null after a success. */
+  /**
+   * Short message of the last failed attempt; null after a success. Transport
+   * text here; the snapshot words it (`provider/provider-catalog-failure.ts`).
+   */
   lastError: string | null;
+  /** HTTP status of that failure, when it had one. */
+  errorStatus?: number;
   /** Epoch ms before which no automatic retry runs; null when none is pending. */
   nextRetryAt: number | null;
 }
@@ -34,6 +40,9 @@ export interface CatalogFacts {
   lastCheckedAt: number | null;
   lastError: string | null;
   nextRetryAt: number | null;
+  errorStatus?: number | undefined;
+  /** The provider has no base URL to ask. */
+  unaddressed?: boolean;
 }
 
 export const NO_CATALOG_FACTS: CatalogFacts = {
@@ -87,6 +96,7 @@ export function catalogState(
   ttlMs: number,
   now: number
 ): ProviderCatalogState {
+  if (facts.unaddressed) return "notSetUp";
   if (facts.lastError !== null) return "unreachable";
   if (facts.fetchedAt === null) return "unchecked";
   return now - facts.fetchedAt < ttlMs ? "ok" : "stale";
@@ -115,7 +125,8 @@ export function catalogStatusRow(
     modelCount: facts.modelCount,
     catalogFetchedAt: facts.fetchedAt,
     lastCheckedAt: facts.lastCheckedAt,
-    lastError: facts.lastError,
+    lastError: facts.unaddressed ? null : facts.lastError,
+    ...(facts.errorStatus !== undefined ? { errorStatus: facts.errorStatus } : {}),
     nextRetryAt: inBackoff(facts, now) ? facts.nextRetryAt : null
   };
 }

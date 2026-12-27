@@ -1,9 +1,8 @@
 // Parent-death watchdog for the GUI runtime.
 //
-// macOS has no PR_SET_PDEATHSIG, so a child process is NOT notified when its
-// parent dies abruptly (SIGKILL from Xcode's Stop button, Force-Quit, a crash).
-// In that case the runtime is reparented to launchd (pid 1) and keeps running
-// forever — its event loop (file watchers, MCP subprocesses, timers) spins with
+// macOS has no PR_SET_PDEATHSIG, and Windows notifies nobody either, so a child
+// process is NOT told when its parent dies abruptly (SIGKILL from Xcode's Stop
+// button, Force-Quit, a crash). The runtime then keeps running forever — its event loop (file watchers, MCP subprocesses, timers) spins with
 // no consumer, pegging the CPU. This watchdog polls the parent and triggers a
 // clean shutdown the moment it detects the parent is gone.
 
@@ -18,20 +17,35 @@ export interface ParentWatchdogOptions {
   now?: () => number;
   /** Test seam — production reads `process.ppid`. Injectable for tests. Defaults to `() => process.ppid`. */
   getPpid?: () => number;
+  /** Test seam for the platform and the liveness probe. */
+  probes?: OrphanProbes;
+}
+
+export interface OrphanProbes {
+  platform?: NodeJS.Platform;
+  isAlive?: (pid: number) => boolean;
 }
 
 /**
  * Decide whether the runtime has been orphaned. Returns true when either:
  *  - the explicitly tracked parent pid is no longer alive, or
  *  - the process has been reparented to init/launchd (ppid === 1).
+ *
+ * Windows never reparents: `ppid` keeps naming a dead parent, so only the
+ * liveness of the tracked process can tell.
  */
-export function isOrphaned(currentPpid: number, trackedParentPid?: number): boolean {
+export function isOrphaned(
+  currentPpid: number,
+  trackedParentPid?: number,
+  probes: OrphanProbes = {}
+): boolean {
   if (currentPpid === 1) return true;
+  const { platform = process.platform, isAlive = processIsAlive } = probes;
   if (trackedParentPid && trackedParentPid > 1) {
-    // Kernel still lists the tracked parent as our parent — trust that link
-    // even when kill(0) fails (sandbox / permission quirks on macOS).
-    if (currentPpid === trackedParentPid) return false;
-    if (!processIsAlive(trackedParentPid)) return true;
+    // A POSIX kernel that still lists the tracked parent as our parent is
+    // trusted even when kill(0) fails (sandbox / permission quirks on macOS).
+    if (platform !== "win32" && currentPpid === trackedParentPid) return false;
+    if (!isAlive(trackedParentPid)) return true;
   }
   return false;
 }
@@ -57,7 +71,7 @@ export function startParentDeathWatchdog(
   };
 
   const check = (timer: ReturnType<typeof setInterval>): void => {
-    if (isOrphaned(getPpid(), trackedParentPid)) fire(timer);
+    if (isOrphaned(getPpid(), trackedParentPid, options.probes)) fire(timer);
   };
 
   const timer = setInterval(() => check(timer), intervalMs);

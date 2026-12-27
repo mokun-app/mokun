@@ -28,6 +28,7 @@ export const STATUS_PROSE_DE: StatusProseTable = {
   "error.title.chatgpt_signin": "ChatGPT-Anmeldung nötig",
   "error.title.chatgpt_usage_limit": "ChatGPT-Nutzungslimit erreicht",
   "error.title.provider_unselected": "Noch kein Modell eingerichtet",
+  "error.title.provider_not_set_up": "Anbieter nicht eingerichtet",
   "error.title.timeout": "Die Antwort dauert zu lange",
   "error.title.auth_failed": "Anmeldung beim Anbieter fehlgeschlagen",
   "error.title.unreachable": "Anbieter nicht erreichbar",
@@ -131,6 +132,7 @@ export const STATUS_PROSE_DE: StatusProseTable = {
   "discard.rejected_output": (a) =>
     `${a.tools === undefined ? "Der Anbieter hat die Modellausgabe als ungültig abgelehnt." : `Der Anbieter hat den Tool-Aufruf (${a.tools}) als ungültige Modellausgabe abgelehnt.`}${a.inband === undefined ? " Mokun versucht es erneut." : " Mokun versucht es mit Tool-Syntax im Text erneut."}`,
   "error.detail.provider_unselected": "Füge ein Modell hinzu, um Antworten zu bekommen.",
+  "error.detail.provider_not_set_up": "Für diesen Anbieter ist noch keine Basis-URL eingetragen.",
   "error.detail.timeout":
     "Der Anbieter hat zu lange für die Antwort gebraucht. Fahre fort, um es erneut zu versuchen.",
   "error.detail.auth_failed":

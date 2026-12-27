@@ -81,6 +81,11 @@
       "kind": "code-or-enum",
       "note": "tool-name lists (the workspace discovery / research / mutation classes)"
     },
+    "tools/tool-effects-read-only.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "tool names of the builtins that never start a process"
+    },
     "tools/failure-lines.ts": {
       "count": 2,
       "kind": "code-or-enum",

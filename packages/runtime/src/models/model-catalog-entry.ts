@@ -4,6 +4,8 @@
  */
 
 import type { ProviderModel } from "../provider/openai-compatible-gateway.js";
+import { catalogTtlMs } from "./provider-catalog-status.js";
+import { trimTrailing } from "../utils/char-trim.js";
 import { truncate } from "../utils/text-utils.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import {
@@ -27,6 +29,8 @@ export interface CatalogEntry {
   etag: string | undefined;
   lastCheckedAt: number | null;
   lastError: string | null;
+  /** HTTP status of the failure behind `lastError`; in memory only. */
+  errorStatus?: number | undefined;
   /** The last attempt failed with HTTP 401/403; cleared by the next live listing. */
   authRejected: boolean;
   /** Consecutive failed attempts; backoff state is per run, never persisted. */
@@ -82,7 +86,8 @@ export function factsOf(entry: CatalogEntry | undefined): CatalogFacts {
     fetchedAt: entry.fetchedAt,
     lastCheckedAt: entry.lastCheckedAt,
     lastError: entry.lastError,
-    nextRetryAt: entry.nextRetryAt
+    nextRetryAt: entry.nextRetryAt,
+    errorStatus: entry.errorStatus
   };
 }
 
@@ -114,6 +119,7 @@ export function recordSuccess(
   entry.fetchedAt = at;
   entry.etag = etag;
   entry.lastError = null;
+  delete entry.errorStatus;
   entry.authRejected = false;
   entry.failures = 0;
   entry.nextRetryAt = null;
@@ -128,6 +134,8 @@ export function recordFailure(
 ): void {
   if (entry.models.length === 0) entry.models = listed;
   entry.lastError = truncate(unknownErrorMessage(failure), ERROR_SUMMARY_CHARS);
+  const status = (failure as { status?: unknown } | null)?.status;
+  entry.errorStatus = typeof status === "number" ? status : undefined;
   entry.failures += 1;
   entry.nextRetryAt = at + backoffDelayMs(entry.failures);
 }
@@ -163,4 +171,18 @@ export function saveEntries(entries: ReadonlyMap<string, CatalogEntry>, cachePat
     });
   }
   saveCatalogFile(cachePath, saved);
+}
+
+/** The live listing held for exactly this base URL, while it is within its TTL. */
+export function freshListing(
+  entries: ReadonlyMap<string, CatalogEntry>,
+  baseUrl: string,
+  now: number
+): readonly ProviderModel[] | undefined {
+  const wanted = trimTrailing(baseUrl, "/");
+  for (const [provider, entry] of entries) {
+    if (entry.fetchedAt === null || trimTrailing(entry.baseUrl, "/") !== wanted) continue;
+    if (now - entry.fetchedAt < catalogTtlMs(provider, entry.baseUrl)) return entry.models;
+  }
+  return undefined;
 }
