@@ -84,7 +84,8 @@ export function parseUnifiedDiff(diff: string): DiffHunk[] | null {
     hunks.push({ header, rows: pairRuns(rows), unified: unifiedOf(rows) });
     rows = [];
   };
-  for (const raw of diff.split(/\r?\n/)) {
+  // The line break that ends the diff starts no line of its own.
+  for (const raw of diff.replace(/\r?\n$/, "").split(/\r?\n/)) {
     if (raw.startsWith("diff --git ")) {
       flush();
       header = null;

@@ -33,7 +33,9 @@ extension ToolDiffPreviewData {
 
     private static func parseUnifiedDiff(_ diff: String, fallbackPath: String) -> ToolDiffPreviewData? {
         // "\r\n" is one Character in Swift, so it needs its own separator.
-        let lines = diff.split(omittingEmptySubsequences: false) { $0 == "\n" || $0 == "\r\n" }.map(String.init)
+        var lines = diff.split(omittingEmptySubsequences: false) { $0 == "\n" || $0 == "\r\n" }.map(String.init)
+        // The line break that ends the diff starts no line of its own.
+        if lines.last?.isEmpty == true { lines.removeLast() }
         var reader = ToolDiffReader(path: fallbackPath)
         for line in lines { reader.read(line) }
         reader.closeHunk()

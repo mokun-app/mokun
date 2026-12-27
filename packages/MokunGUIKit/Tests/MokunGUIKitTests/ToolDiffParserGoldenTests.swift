@@ -22,12 +22,33 @@ final class ToolDiffParserGoldenTests: XCTestCase {
      chard
     """
 
-    func testAPlainHunkNumbersBothSides() throws {
-        let preview = try parse(simple)
-        XCTAssertEqual(preview.path, "garden/plan.txt")
-        XCTAssertEqual(preview.hunks.map(\.header), ["@@ -1,3 +1,3 @@"])
-        XCTAssertEqual(column(preview), [" 1 beans", "−2 peas", "+2 leeks", " 3 chard"])
-        XCTAssertEqual([preview.additions, preview.deletions, preview.lineCount], [1, 1, 3])
+    private struct Fixture: Decodable {
+        struct Case: Decodable {
+            let name: String
+            let diff: String
+            let path: String
+            let headers: [String]
+            let column: [String]
+            let rows: [[String?]]
+            let additions: Int
+            let deletions: Int
+        }
+        let cases: [Case]
+    }
+
+    /// The same cases the Tauri parser reads.
+    func testSharedDiffCases() throws {
+        let cases = try ContractFile.decode(Fixture.self, "unified-diff-cases.json").cases
+        XCTAssertGreaterThanOrEqual(cases.count, 10)
+        for expected in cases {
+            let preview = try parse(expected.diff)
+            XCTAssertEqual(preview.path, expected.path, expected.name)
+            XCTAssertEqual(preview.hunks.map(\.header), expected.headers, expected.name)
+            XCTAssertEqual(column(preview), expected.column, expected.name)
+            XCTAssertEqual(
+                preview.hunks.flatMap(\.rows).map { [$0.before?.text, $0.after?.text] }, expected.rows, expected.name)
+            XCTAssertEqual([preview.additions, preview.deletions], [expected.additions, expected.deletions], expected.name)
+        }
     }
 
     func testToolTextMayBeJSONCarryingTheDiff() throws {
@@ -68,73 +89,6 @@ final class ToolDiffParserGoldenTests: XCTestCase {
         XCTAssertEqual(all.map(\.path), ["one.txt", "two.txt"])
         XCTAssertEqual(all.map(\.additions), [1, 1])
         XCTAssertEqual(all.map(\.deletions), [1, 0])
-    }
-
-    func testAGitHeaderEndsTheHunkAndItsHeaderLinesAreNoRows() throws {
-        let diff = """
-        diff --git a/one.txt b/one.txt
-        index 1111111..2222222 100644
-        --- a/one.txt
-        +++ b/one.txt
-        @@ -1 +1 @@
-        -a
-        +b
-        diff --git a/two.txt b/two.txt
-        index 3333333..4444444 100644
-        --- a/two.txt
-        +++ b/two.txt
-        @@ -1 +1 @@
-        -c
-        +d
-        """
-        let preview = try parse(diff)
-        XCTAssertEqual(column(preview), ["−1 a", "+1 b", "−1 c", "+1 d"])
-    }
-
-    func testAnAddedLineStartingWithPlusesIsContent() throws {
-        let preview = try parse("--- a/c.c\n+++ b/c.c\n@@ -1 +1,2 @@\n int n;\n+++n;")
-        XCTAssertEqual(column(preview), [" 1 int n;", "+2 ++n;"])
-        XCTAssertEqual(preview.path, "c.c")
-    }
-
-    func testARemovedLineStartingWithDashesIsContent() throws {
-        let preview = try parse("--- a/q.sql\n+++ b/q.sql\n@@ -1,2 +1 @@\n--- old note\n select 1;")
-        XCTAssertEqual(column(preview), ["−1 -- old note", " 2 select 1;"])
-        XCTAssertEqual(preview.deletions, 1)
-    }
-
-    func testCRLFEndsLines() throws {
-        let preview = try parse(simple.replacingOccurrences(of: "\n", with: "\r\n"))
-        XCTAssertEqual(preview.path, "garden/plan.txt")
-        XCTAssertEqual(column(preview), [" 1 beans", "−2 peas", "+2 leeks", " 3 chard"])
-    }
-
-    func testADeletedFileKeepsTheFallbackPath() throws {
-        let preview = try parse("--- a/old.txt\n+++ /dev/null\n@@ -1 +0,0 @@\n-gone")
-        XCTAssertEqual(preview.path, "workspace_edit")
-        XCTAssertEqual(column(preview), ["−1 gone"])
-    }
-
-    func testTheFirstNewFileHeaderNamesThePath() throws {
-        let preview = try parse("+++ b/first.txt\t2026-01-01\n+++ b/second.txt\n@@ -0,0 +1 @@\n+x")
-        XCTAssertEqual(preview.path, "first.txt")
-    }
-
-    func testOneColumnKeepsDiffOrder() throws {
-        let preview = try parse("@@ -1,2 +1,2 @@\n-a\n+A\n-b\n+B")
-        XCTAssertEqual(column(preview), ["−1 a", "+1 A", "−2 b", "+2 B"])
-    }
-
-    func testRemovedRunsPairWithTheAddedRunsThatFollow() throws {
-        let hunk = try XCTUnwrap(parse("@@ -1,3 +1,3 @@\n-one\n-two\n-extra\n+uno\n+dos\n same").hunks.first)
-        XCTAssertEqual(hunk.rows.map { $0.before?.text }, ["one", "two", "extra", "same"])
-        XCTAssertEqual(hunk.rows.map { $0.after?.text }, ["uno", "dos", nil, "same"])
-        XCTAssertEqual(hunk.unifiedLines.map(\.line.text), ["one", "two", "extra", "uno", "dos", "same"])
-    }
-
-    func testNoNewlineMarkersAddNoRow() throws {
-        let preview = try parse("@@ -1 +1 @@\n-a\n\\ No newline at end of file\n+b\n\\ No newline at end of file")
-        XCTAssertEqual(column(preview), ["−1 a", "+1 b"])
     }
 
     func testThePreviewIdFollowsTheContentNotItsLength() throws {

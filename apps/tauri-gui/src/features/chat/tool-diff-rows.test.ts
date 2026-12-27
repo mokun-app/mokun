@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { layoutLength, parseUnifiedDiff, windowRowCounts } from "./tool-diff-rows.js";
 
@@ -52,6 +55,47 @@ describe("parseUnifiedDiff", () => {
   it("treats +++ and --- inside a hunk as content, not file headers", () => {
     const [hunk] = parseUnifiedDiff("@@ -1 +1 @@\n--- comment\n+++i;")!;
     expect(hunk!.unified.map((line) => line.text)).toEqual(["-- comment", "++i;"]);
+  });
+});
+
+interface DiffCase {
+  name: string;
+  diff: string;
+  headers: string[];
+  column: string[];
+  rows: (string | null)[][];
+  additions: number;
+  deletions: number;
+}
+
+const { cases } = JSON.parse(
+  readFileSync(
+    path.join(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "../../../../../contracts/unified-diff-cases.json"
+    ),
+    "utf8"
+  )
+) as { cases: DiffCase[] };
+
+const MARKERS = { added: "+", removed: "−", context: " " } as const;
+
+describe("parseUnifiedDiff shared cases", () => {
+  it.each(cases)("$name", (expected) => {
+    const hunks = parseUnifiedDiff(expected.diff)!;
+    const lines = hunks.flatMap((hunk) => hunk.unified);
+    const rows = hunks.flatMap((hunk) => hunk.rows);
+    expect(hunks.map((hunk) => hunk.header)).toEqual(expected.headers);
+    expect(lines.map((line) => `${MARKERS[line.kind]}${line.number} ${line.text}`)).toEqual(
+      expected.column
+    );
+    expect(rows.map((row) => [row.before?.text ?? null, row.after?.text ?? null])).toEqual(
+      expected.rows
+    );
+    expect([
+      rows.filter((row) => row.after?.kind === "added").length,
+      rows.filter((row) => row.before?.kind === "removed").length
+    ]).toEqual([expected.additions, expected.deletions]);
   });
 });
 
