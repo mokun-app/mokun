@@ -36,6 +36,12 @@ func liveRunningSteps(in steps: [TurnStepSnapshot]) -> [TurnStepSnapshot] {
     BrowserStepFold.hidingFolded(steps).filter(\.isInFlightTool)
 }
 
+/// The call the status line names: the runtime's active call, else the last running one.
+func liveRunningCall(in steps: [TurnStepSnapshot], activeToolCallId: String?) -> TurnStepSnapshot? {
+    let running = BrowserStepFold.hidingFolded(steps).filter { $0.kind == .tool && $0.phase == .running }
+    return running.first { $0.toolCallId != nil && $0.toolCallId == activeToolCallId } ?? running.last
+}
+
 /// Chrome trail pulse — the status line for states the group header cannot say.
 ///
 /// Once the turn has a step, the live group's header names what happens now (the running call, else

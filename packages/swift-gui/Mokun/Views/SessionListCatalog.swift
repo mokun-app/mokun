@@ -105,11 +105,10 @@ enum SessionListCatalog {
         isConnected && (archivedCount > 0 || isArchivePageOpen)
     }
 
-    /// Pinned first, each group by recency — the runtime's comparator, applied
-    /// here only so the live chat's not-yet-saved activity can lift its row.
+    /// The runtime's order, applied again only so a row changed here (the live chat, a
+    /// rename, a pin) takes its place before the next list arrives.
     static func sortedForSidebar(_ sessions: [SessionSummary]) -> [SessionSummary] {
-        let recency = SessionSummary.sortedByRecency(sessions)
-        return recency.filter(\.isPinned) + recency.filter { !$0.isPinned }
+        sessions.sorted { SessionSummary.precedesInSidebar($0, $1) }
     }
 
     /// Sidebar label — falls back to the placeholder and repairs legacy mojibake.

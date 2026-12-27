@@ -206,15 +206,17 @@ struct SessionSummary: Codable, Identifiable, Equatable {
         )
     }
 
-    /// Newest first. `id` breaks ties because `sorted(by:)` is not documented as
-    /// stable — chats saved in the same millisecond (or carrying a legacy
-    /// timestamp) would otherwise be free to swap places between renders.
-    static func sortedByRecency(_ sessions: [SessionSummary]) -> [SessionSummary] {
-        sessions.sorted { left, right in
-            left.recencyMillis == right.recencyMillis
-                ? left.id > right.id
-                : left.recencyMillis > right.recencyMillis
+    /// The runtime's sidebar comparator (`compareSessionListOrder`), for the rows this client changes before
+    /// the next list arrives: active before archived, archived by archive time, active ones pinned first and
+    /// then by recency, ties by `id` ascending. `contracts/session-list-order.json` pins both.
+    static func precedesInSidebar(_ left: SessionSummary, _ right: SessionSummary) -> Bool {
+        if left.isArchived != right.isArchived { return right.isArchived }
+        if let leftFiled = left.archivedAt, let rightFiled = right.archivedAt {
+            return leftFiled == rightFiled ? left.id < right.id : leftFiled > rightFiled
         }
+        if left.isPinned != right.isPinned { return left.isPinned }
+        return left.recencyMillis == right.recencyMillis
+            ? left.id < right.id
+            : left.recencyMillis > right.recencyMillis
     }
 }
-

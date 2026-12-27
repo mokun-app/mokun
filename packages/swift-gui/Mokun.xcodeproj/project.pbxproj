@@ -584,6 +584,7 @@
 		FUPCHIP03 /* FollowUpChips.swift in Sources */ = {isa = PBXBuildFile; fileRef = FUPCHIP04 /* FollowUpChips.swift */; };
 		FUPCHIP05 /* FollowUpChipsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FUPCHIP06 /* FollowUpChipsTests.swift */; };
 		GENSTATUS001 /* GenerationStatusPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTATUS011 /* GenerationStatusPresentation.swift */; };
+		IDLEPHRASE001 /* GenerationIdlePhrases.swift in Sources */ = {isa = PBXBuildFile; fileRef = IDLEPHRASE011 /* GenerationIdlePhrases.swift */; };
 		GENSTG01 /* DesignGeneratingSketch.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTG02 /* DesignGeneratingSketch.swift */; };
 		GENSTG03 /* DesignGeneratingCompositions.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTG04 /* DesignGeneratingCompositions.swift */; };
 		GENSTG05 /* DesignGeneratingOutline.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTG06 /* DesignGeneratingOutline.swift */; };
@@ -985,6 +986,7 @@
 		TESTFIND01 /* TranscriptFindTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTFIND02 /* TranscriptFindTests.swift */; };
 		TESTFIXDEC01 /* AgentStateFixtureDecodeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTFIXDEC11 /* AgentStateFixtureDecodeTests.swift */; };
 		TESTGENPH01 /* GenerationIdlePhraseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTGENPH11 /* GenerationIdlePhraseTests.swift */; };
+		TESTSHCON01 /* SharedContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTSHCON11 /* SharedContractTests.swift */; };
 		TESTGITSTAT1 /* WorkspaceGitStatusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTGITSTAT2 /* WorkspaceGitStatusTests.swift */; };
 		TESTHISTISO01 /* ChatHistoryIsolationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTHISTISO11 /* ChatHistoryIsolationTests.swift */; };
 		TESTHITL01 /* MokunUserNotificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTHITL02 /* MokunUserNotificationTests.swift */; };
@@ -1822,6 +1824,7 @@
 		FUPCHIP04 /* FollowUpChips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowUpChips.swift; sourceTree = "<group>"; };
 		FUPCHIP06 /* FollowUpChipsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowUpChipsTests.swift; sourceTree = "<group>"; };
 		GENSTATUS011 /* GenerationStatusPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationStatusPresentation.swift; sourceTree = "<group>"; };
+		IDLEPHRASE011 /* GenerationIdlePhrases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationIdlePhrases.swift; sourceTree = "<group>"; };
 		GENSTG02 /* DesignGeneratingSketch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGeneratingSketch.swift; sourceTree = "<group>"; };
 		GENSTG04 /* DesignGeneratingCompositions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGeneratingCompositions.swift; sourceTree = "<group>"; };
 		GENSTG06 /* DesignGeneratingOutline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGeneratingOutline.swift; sourceTree = "<group>"; };
@@ -2222,6 +2225,7 @@
 		TESTFIND02 /* TranscriptFindTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptFindTests.swift; sourceTree = "<group>"; };
 		TESTFIXDEC11 /* AgentStateFixtureDecodeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentStateFixtureDecodeTests.swift; sourceTree = "<group>"; };
 		TESTGENPH11 /* GenerationIdlePhraseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationIdlePhraseTests.swift; sourceTree = "<group>"; };
+		TESTSHCON11 /* SharedContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedContractTests.swift; sourceTree = "<group>"; };
 		TESTGITSTAT2 /* WorkspaceGitStatusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceGitStatusTests.swift; sourceTree = "<group>"; };
 		TESTGROUP011 /* ChatMessageGroupingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessageGroupingTests.swift; sourceTree = "<group>"; };
 		TESTHISTISO11 /* ChatHistoryIsolationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatHistoryIsolationTests.swift; sourceTree = "<group>"; };
@@ -3114,6 +3118,7 @@
 				EMPTYCONV011 /* EmptyConversationView.swift */,
 				MSGTIME000011 /* MessageTimestampFormatter.swift */,
 				GENSTATUS011 /* GenerationStatusPresentation.swift */,
+				IDLEPHRASE011 /* GenerationIdlePhrases.swift */,
 				GENTELEMET11 /* GenerationTelemetryBar.swift */,
 				CHAT000000014 /* ToolRows.swift */,
 				TOOLDETAIL11 /* ToolDetailRow.swift */,
@@ -3633,6 +3638,7 @@
 				TESTSETTLE2 /* ChatSettlingRevealTests.swift */,
 				A1B2C3D405 /* RuntimeLeaseAndIdentityTests.swift */,
 				TESTGENPH11 /* GenerationIdlePhraseTests.swift */,
+				TESTSHCON11 /* SharedContractTests.swift */,
 				TESTPET011 /* CompanionPetBehaviorTests.swift */,
 				TESTCHR011 /* CompanionHostRankingTests.swift */,
 				TESTCRO011 /* CompanionReadOrderTests.swift */,
@@ -4672,6 +4678,7 @@
 				EMPTYCONV001 /* EmptyConversationView.swift in Sources */,
 				MSGTIME000001 /* MessageTimestampFormatter.swift in Sources */,
 				GENSTATUS001 /* GenerationStatusPresentation.swift in Sources */,
+				IDLEPHRASE001 /* GenerationIdlePhrases.swift in Sources */,
 				GENTELEMET01 /* GenerationTelemetryBar.swift in Sources */,
 				CHAT000000004 /* ToolRows.swift in Sources */,
 				TOOLDETAIL01 /* ToolDetailRow.swift in Sources */,
@@ -5176,6 +5183,7 @@
 				TESTSETTLE1 /* ChatSettlingRevealTests.swift in Sources */,
 				A1B2C3D406 /* RuntimeLeaseAndIdentityTests.swift in Sources */,
 				TESTGENPH01 /* GenerationIdlePhraseTests.swift in Sources */,
+				TESTSHCON01 /* SharedContractTests.swift in Sources */,
 				TESTPET001 /* CompanionPetBehaviorTests.swift in Sources */,
 				TESTCHR001 /* CompanionHostRankingTests.swift in Sources */,
 				TESTCRO001 /* CompanionReadOrderTests.swift in Sources */,

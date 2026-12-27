@@ -38,8 +38,25 @@ final class SessionListCatalogTests: XCTestCase {
         // be free to swap places between renders.
         let a = summary(id: "aaa", root: "/tmp/p", updatedAt: 1_800_000_000_000)
         let b = summary(id: "bbb", root: "/tmp/p", updatedAt: 1_800_000_000_000)
-        XCTAssertEqual(SessionListCatalog.sortedForSidebar([a, b]).map(\.id), ["bbb", "aaa"])
-        XCTAssertEqual(SessionListCatalog.sortedForSidebar([b, a]).map(\.id), ["bbb", "aaa"])
+        XCTAssertEqual(SessionListCatalog.sortedForSidebar([a, b]).map(\.id), ["aaa", "bbb"])
+        XCTAssertEqual(SessionListCatalog.sortedForSidebar([b, a]).map(\.id), ["aaa", "bbb"])
+    }
+
+    // MARK: Shared fixture (contracts/session-list-order.json, also read by the runtime)
+
+    func testSidebarOrderAgreesWithTheRuntimeContract() throws {
+        struct Contract: Decodable {
+            let rows: [SessionSummary]
+            let expected: [String]
+        }
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appendingPathComponent("contracts/session-list-order.json"))
+        let contract = try JSONDecoder().decode(Contract.self, from: data)
+        XCTAssertFalse(contract.expected.isEmpty)
+        for rows in [contract.rows, Array(contract.rows.reversed())] {
+            XCTAssertEqual(SessionListCatalog.sortedForSidebar(rows).map(\.id), contract.expected)
+        }
     }
 
     func testRowsRaiseTheLiveChatToItsLatestMessageTime() {

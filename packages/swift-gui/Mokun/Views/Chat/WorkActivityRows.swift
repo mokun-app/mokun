@@ -96,7 +96,6 @@ struct WorkActivityRow: View {
     @Environment(\.chatFontSize) private var fontSize
     @Environment(\.turnLiveStatusPlacement) private var liveStatusPlacement
     @State private var expanded = false
-    @State private var toolStartDate: Date = .now
 
     private var hasExpandableDetails: Bool {
         !block.items.isEmpty
@@ -125,11 +124,6 @@ struct WorkActivityRow: View {
             .lowercased()
         guard let normalized, !normalized.isEmpty else { return nil }
         return normalized
-    }
-
-    private var liveToolLabel: String? {
-        guard let liveToolName else { return nil }
-        return generationActiveToolLabel(liveToolName, mode: mode)
     }
 
     private var thinkingCount: Int {
@@ -170,12 +164,6 @@ struct WorkActivityRow: View {
         return workActivitySummary(from: messages)
     }
 
-    private var headerDetail: String {
-        if !summaryDetail.isEmpty { return summaryDetail }
-        if liveToolLabel != nil, !usesBottomLiveStatus { return String(localized: "In progress") }
-        return ""
-    }
-
     /// Inside a live turn chrome, the "Working" header + summary already live
     /// above; repeating them here is what stacked "Working / Searched web" twice.
     private var showsActivityHeader: Bool {
@@ -207,35 +195,11 @@ struct WorkActivityRow: View {
                         .frame(width: TurnActivityMetrics.columnWidth, height: TurnActivityMetrics.rowMinHeight)
 
                         VStack(alignment: .leading, spacing: 1) {
-                            if let liveToolLabel {
-                                HStack(spacing: 6) {
-                                    ActivityShimmeringText(
-                                        text: liveToolLabel,
-                                        font: MokunType.chatChrome(fontSize, offset: -3, weight: .semibold),
-                                        active: isLive && !expanded
-                                    )
-                                    .contentTransition(.opacity)
-
-                                    TimelineView(.periodic(from: toolStartDate, by: 1)) { context in
-                                        let elapsed = max(0, Int(context.date.timeIntervalSince(toolStartDate)))
-                                        Group {
-                                            if elapsed >= 3 {
-                                                Text(elapsedLabel(seconds: elapsed))
-                                                    .font(MokunType.chatMono(fontSize, offset: -3, weight: .semibold))
-                                                    .foregroundStyle(MokunTheme.accent.opacity(MokunOpacity.nearSolid))
-                                                    .fixedSize()
-                                            }
-                                        }
-                                    }
-                                }
-                                .lineLimit(1)
-                            } else {
-                                Text(isLive ? String(localized: "Working") : String(localized: "Activity"))
-                                    .font(MokunType.chatChrome(fontSize, offset: -3, weight: .semibold))
-                                    .foregroundStyle(MokunTheme.railInk)
-                            }
-                            if !headerDetail.isEmpty {
-                                Text(headerDetail)
+                            Text(isLive ? String(localized: "Working") : String(localized: "Activity"))
+                                .font(MokunType.chatChrome(fontSize, offset: -3, weight: .semibold))
+                                .foregroundStyle(MokunTheme.railInk)
+                            if !summaryDetail.isEmpty {
+                                Text(summaryDetail)
                                     .font(MokunType.chatChrome(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption, weight: .medium))
                                     .foregroundStyle(MokunTheme.railInk)
                                     .lineLimit(1)
@@ -327,9 +291,6 @@ struct WorkActivityRow: View {
         .padding(.leading, usesBottomLiveStatus ? 0 : ChatGutter.rowHorizontal)
         .frame(maxWidth: .infinity, alignment: .leading)
         .animation(MokunMotion.standard, value: isLive)
-        .onChange(of: liveToolName) { _, _ in
-            toolStartDate = .now
-        }
     }
 }
 

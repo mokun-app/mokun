@@ -60,7 +60,6 @@ extension ChatView {
         let state = live.state
         let status = resolveChatGenerationStatus(
             state: state,
-            mode: appState.surfaceMode,
             streamingText: state.streamingText,
             streamingReasoning: state.streamingReasoning,
             activeTool: state.activeTool,
@@ -97,7 +96,6 @@ extension ChatView {
         let streamingText = state.streamingText ?? ""
         let streamingStatus = resolveChatGenerationStatus(
             state: state,
-            mode: appState.surfaceMode,
             streamingText: state.streamingText,
             streamingReasoning: state.streamingReasoning,
             activeTool: state.activeTool,
@@ -132,7 +130,7 @@ extension ChatView {
         guard live.showing, state.generating else { return false }
         // One owner for the wipe-ellipsis from the first generating frame — chrome
         // hosts bare status before any thinking/tool steps arrive.
-        return liveWorkActivityPulseStatus(for: state, mode: appState.surfaceMode) != nil
+        return liveWorkActivityPulseStatus(for: state) != nil
     }
 
     /// Decisions read the raw metrics. The transcript observes them through
@@ -322,7 +320,7 @@ extension ChatView {
         let stepCount = turnSteps.count
         let liveStatus: ChatGenerationStatusKind? = {
             guard isLiveTurn, !suppressLiveStatusFooter, let live else { return nil }
-            return liveWorkActivityPulseStatus(for: live.state, mode: appState.surfaceMode)
+            return liveWorkActivityPulseStatus(for: live.state)
         }()
         let hasStructuredSteps = !turnSteps.isEmpty
         let coveredToolIds = rail.coveredToolIds
@@ -510,7 +508,7 @@ extension ChatView {
                 submitTopic: isLive ? live?.state.submitTopic : nil,
                 liveTurnPresentation: isLive ? live?.state.liveTurnPresentation : nil,
                 livePulseStatus: isLive
-                    ? live.flatMap { liveWorkActivityPulseStatus(for: $0.state, mode: appState.surfaceMode) }
+                    ? live.flatMap { liveWorkActivityPulseStatus(for: $0.state) }
                     : nil
             )
         case .subAgent(let name, let startMsg, let content, let endMsg):

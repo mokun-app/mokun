@@ -2,7 +2,7 @@ import XCTest
 @testable import Mokun
 
 final class GenerationIdlePhraseTests: XCTestCase {
-    private let referenceDate = Date(timeIntervalSinceReferenceDate: 0)
+    private let referenceDate = Date(timeIntervalSince1970: 1_798_329_600)
 
     func testSubmitTopicPicksItsPoolInEitherMode() {
         let chat = generationIdlePhrase(at: referenceDate, mode: .chat, submitTopic: .bug)
@@ -44,28 +44,62 @@ final class GenerationIdlePhraseTests: XCTestCase {
         )
     }
 
-    func testActiveToolLabelUsesModeSpecificWorkspaceLanguage() {
-        XCTAssertEqual(generationActiveToolLabel("workspace_read", mode: .chat), "Reading…")
-        XCTAssertEqual(generationActiveToolLabel("workspace_read", mode: .code), "Reading the code…")
+    // MARK: Shared fixtures (contracts/idle-phrase-picker.json and idle-phrase-pools.json)
+
+    func testPickerAgreesWithTheSharedVectors() throws {
+        let contract = try sharedContract("idle-phrase-picker")
+        XCTAssertEqual(contract["cycleSeconds"] as? Double, generationIdlePhraseCycleDuration)
+        let topicSeeds = try XCTUnwrap(contract["topicSeeds"] as? [String: Int])
+        for (topic, seed) in topicSeeds {
+            XCTAssertEqual(stablePhraseSeed(topic), seed, topic)
+        }
+        let vectors = try XCTUnwrap(contract["vectors"] as? [[String: Int]])
+        XCTAssertFalse(vectors.isEmpty)
+        for vector in vectors {
+            let second = try XCTUnwrap(vector["epochSecond"])
+            let index = generationPhraseIndex(
+                at: Date(timeIntervalSince1970: TimeInterval(second)),
+                count: try XCTUnwrap(vector["poolSize"]),
+                seed: try XCTUnwrap(vector["seed"])
+            )
+            XCTAssertEqual(index, vector["index"], "\(vector)")
+        }
     }
 
-    func testActiveToolLabelNormalizesToolName() {
-        XCTAssertEqual(generationActiveToolLabel("GIT_PUSH", mode: .code), "Pushing branch…")
-        XCTAssertEqual(generationActiveToolLabel("MCP_FETCH", mode: .chat), "Using a tool…")
+    func testPoolsEqualTheSharedPools() throws {
+        let contract = try sharedContract("idle-phrase-pools")
+        let pools = try XCTUnwrap(contract["pools"] as? [String: [String]])
+        let mac: [String: [String]] = [
+            "chatGeneral": chatGeneralPhrases, "codeGeneral": codeGeneralPhrases,
+            "creative": creativePhrases, "explain": explainPhrases, "debug": debugPhrases,
+            "design": designPhrases, "data": dataPhrases, "plan": planPhrases,
+            "communication": communicationPhrases, "math": mathPhrases, "recipe": recipePhrases,
+            "travel": travelPhrases, "health": healthPhrases, "music": musicPhrases,
+            "performance": performancePhrases, "test": testPhrases, "ai": aiPhrases
+        ]
+        XCTAssertEqual(Set(pools.keys), Set(mac.keys))
+        for (name, phrases) in mac {
+            XCTAssertEqual(phrases, pools[name], name)
+        }
     }
 
-    func testActiveToolLabelCoversQaArtifactsAndBrowserWork() {
-        XCTAssertEqual(
-            generationActiveToolLabel("workspace_verify_project", mode: .code),
-            "Verifying project…"
-        )
-        XCTAssertEqual(
-            generationActiveToolLabel("validate_artifact", mode: .chat),
-            "Checking file…"
-        )
-        XCTAssertEqual(
-            generationActiveToolLabel("mcp_playwright_browser_navigate", mode: .code),
-            "Driving browser…"
+    // MARK: The running call
+
+    func testStatusNamesTheActiveCallElseTheLastRunningOne() {
+        let first = call("c1", title: "Reading", subtitle: "notes.md", phase: .running)
+        let second = call("c2", title: "Searching", subtitle: nil, phase: .running)
+        let done = call("c3", title: "Listed", subtitle: nil, phase: .completed)
+        XCTAssertEqual(liveRunningCall(in: [first, second, done], activeToolCallId: "c1")?.id, "c1")
+        XCTAssertEqual(liveRunningCall(in: [first, second, done], activeToolCallId: "c3")?.id, "c2")
+        XCTAssertEqual(liveRunningCall(in: [first, second], activeToolCallId: nil)?.id, "c2")
+        XCTAssertNil(liveRunningCall(in: [done], activeToolCallId: "c3"))
+        XCTAssertEqual(TurnHeaderLine.call(first), "Reading notes.md")
+    }
+
+    private func call(_ id: String, title: String, subtitle: String?, phase: PresentationPhase) -> TurnStepSnapshot {
+        TurnStepSnapshot(
+            id: id, kind: .tool, phase: phase, title: title, summary: "", subtitle: subtitle, icon: .read,
+            reasoning: nil, toolCallId: id, toolName: "workspace_read", argsPreview: nil, startedAt: 1
         )
     }
 }

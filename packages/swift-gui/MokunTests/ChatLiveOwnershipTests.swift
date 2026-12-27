@@ -183,7 +183,7 @@ final class ChatLiveOwnershipTests: XCTestCase {
     func testFailedStatusKeepsRowOnlyWhileStreamingTextRemains() {
         XCTAssertTrue(
             ChatChromePolicy.shouldShowLiveGenerationRow(
-                status: .failed(message: "boom"),
+                status: .failed(SystemNoticePresentation(title: "boom", detail: nil, icon: "exclamationmark.circle")),
                 generating: false,
                 promptProgress: nil,
                 hasStreamingText: true,
@@ -192,7 +192,7 @@ final class ChatLiveOwnershipTests: XCTestCase {
         )
         XCTAssertFalse(
             ChatChromePolicy.shouldShowLiveGenerationRow(
-                status: .failed(message: "boom"),
+                status: .failed(SystemNoticePresentation(title: "boom", detail: nil, icon: "exclamationmark.circle")),
                 generating: false,
                 promptProgress: nil,
                 hasStreamingText: false,

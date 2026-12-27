@@ -13,7 +13,6 @@ struct GenerationTelemetryBar: View {
         ChatGenerationStatusLine(
             status: resolveChatGenerationStatus(
                 state: state,
-                mode: mode,
                 streamingText: state.streamingText,
                 streamingReasoning: state.streamingReasoning,
                 activeTool: state.activeTool,
@@ -39,8 +38,7 @@ struct ChatGenerationStatusLine: View {
             switch status {
             case .hidden:
                 EmptyView()
-            case .failed(let message, let errorKind):
-                let presentation = failureNoticePresentation(text: message ?? "", errorKind: errorKind)
+            case .failed(let presentation):
                 terminalStatus(
                     icon: presentation.icon,
                     tint: MokunTheme.danger,

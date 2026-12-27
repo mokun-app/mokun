@@ -1,0 +1,70 @@
+{
+  "$comment": "The one order of the chat list (runtime `compareSessionListOrder`). Active rows come before archived ones; archived rows by `archivedAt`, newest first; active rows pinned first, then by `updatedAt`, newest first; every tie by `id`, ascending. When a chat was pinned does not order pinned rows. Times are epoch milliseconds; an absent `pinnedAt` / `archivedAt` means not pinned / not archived. Read by `session-list-filing.test.ts` and the Mac's `SessionListCatalogTests`.",
+  "rows": [
+    {
+      "id": "chat-old",
+      "updatedAt": 1800000000010
+    },
+    {
+      "id": "chat-tie-b",
+      "updatedAt": 1800000000020
+    },
+    {
+      "id": "chat-new",
+      "updatedAt": 1800000000030
+    },
+    {
+      "id": "chat-tie-a",
+      "updatedAt": 1800000000020
+    },
+    {
+      "id": "pinned-late-pin",
+      "updatedAt": 1800000000005,
+      "pinnedAt": 1800000000900
+    },
+    {
+      "id": "pinned-recent",
+      "updatedAt": 1800000000008,
+      "pinnedAt": 1800000000100
+    },
+    {
+      "id": "pinned-tie-b",
+      "updatedAt": 1800000000005,
+      "pinnedAt": 1800000000050
+    },
+    {
+      "id": "archived-early",
+      "updatedAt": 1800000000099,
+      "archivedAt": 1800000000200
+    },
+    {
+      "id": "archived-late",
+      "updatedAt": 1800000000001,
+      "archivedAt": 1800000000300
+    },
+    {
+      "id": "archived-tie-b",
+      "updatedAt": 1800000000002,
+      "archivedAt": 1800000000250,
+      "pinnedAt": 1800000000001
+    },
+    {
+      "id": "archived-tie-a",
+      "updatedAt": 1800000000001,
+      "archivedAt": 1800000000250
+    }
+  ],
+  "expected": [
+    "pinned-recent",
+    "pinned-late-pin",
+    "pinned-tie-b",
+    "chat-new",
+    "chat-tie-a",
+    "chat-tie-b",
+    "chat-old",
+    "archived-late",
+    "archived-tie-a",
+    "archived-tie-b",
+    "archived-early"
+  ]
+}

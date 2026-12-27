@@ -280,7 +280,7 @@ extension ChatView {
                                     steps: liveSteps,
                                     groups: live?.state.liveTurnPresentation?.groups ?? [],
                                     liveStatus: live.flatMap {
-                                        liveWorkActivityPulseStatus(for: $0.state, mode: appState.surfaceMode)
+                                        liveWorkActivityPulseStatus(for: $0.state)
                                     },
                                     mode: appState.surfaceMode,
                                     submitTopic: live?.state.submitTopic,

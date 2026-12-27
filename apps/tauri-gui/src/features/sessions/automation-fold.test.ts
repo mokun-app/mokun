@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { activityFixture } from "../../test/fixtures/session-activity.js";
 import { describe, expect, it } from "vitest";
-import type { SessionActivityMap } from "../../application/session-activity.js";
+import type { ActivityStatus, SessionActivityMap } from "../../application/session-activity.js";
 import type { SessionSummary } from "../../application/session-store.js";
 import { foldAutomationRuns, foldMark, itemContains, visibleChatItems } from "./automation-fold.js";
 
@@ -108,5 +110,64 @@ describe("automation folds", () => {
     ]);
     expect(cut.hidden).toBe(1);
     expect(itemContains(items.at(-1)!, "x2")).toBe(true);
+  });
+});
+
+// `contracts/automation-fold-rank.json`: Swift `ChatListFoldTests` asserts the same rank.
+describe("automation fold rank contract", () => {
+  type Run = { id: string; status: string; unseen?: boolean };
+  const contract = JSON.parse(
+    readFileSync(
+      path.resolve(__dirname, "../../../../../contracts/automation-fold-rank.json"),
+      "utf8"
+    )
+  ) as {
+    order: string[][];
+    examples: { name: string; runs: Run[]; openRun?: string; shown: string }[];
+  };
+  const WORD = {
+    needsApproval: "waiting_permission",
+    needsInput: "waiting_input",
+    error: "failed",
+    running: "running",
+    done: "done"
+  } as const;
+
+  /** The contract's word for what the fold of `runs` (newest first) shows. */
+  const shown = (runs: Run[], openRun: string | null = null): string => {
+    const sessions = runs.map((entry, index) => run(entry.id, "Digest", runs.length - index));
+    const rows = runs.map((entry) => {
+      // `done` is an idle run the runtime lists as unseen.
+      const status = (entry.status === "done" ? "idle" : entry.status) as ActivityStatus;
+      const done = entry.unseen === true || entry.status === "done";
+      return [entry.id, activityFixture({ status, done })] as const;
+    });
+    const fold = { id: "p1/Digest", name: "Digest", sessions };
+    const mark = foldMark(fold, Object.fromEntries(rows), openRun);
+    return mark ? WORD[mark] : "idle";
+  };
+
+  it.each(contract.examples)("$name", (example) => {
+    expect(shown(example.runs, example.openRun ?? null)).toBe(example.shown);
+  });
+
+  it("lets a higher tier win whichever run is newer", () => {
+    expect(contract.order.length).toBeGreaterThan(1);
+    contract.order.forEach((tier, index) => {
+      for (const high of tier) {
+        for (const low of contract.order.slice(index + 1).flat()) {
+          for (const [first, second] of [
+            [high, low],
+            [low, high]
+          ] as const) {
+            const runs = [
+              { id: "a", status: first },
+              { id: "b", status: second }
+            ];
+            expect(shown(runs), `${first} over ${second}`).toBe(high);
+          }
+        }
+      }
+    });
   });
 });

@@ -187,6 +187,8 @@ enum DesignExportFormat: String, CaseIterable, Identifiable {
     /// Recordings of a page that moves: the runtime offers them only for
     /// animations, 3D objects and pages with running animations.
     case mp4, gif, webm
+    /// The soundtrack of a moving page that declares sound.
+    case wav
 
     var id: String { rawValue }
 
@@ -207,6 +209,7 @@ enum DesignExportFormat: String, CaseIterable, Identifiable {
         case .mp4: return String(localized: "Video (MP4)")
         case .gif: return "GIF"
         case .webm: return String(localized: "Video (WebM)")
+        case .wav: return String(localized: "Sound (WAV)")
         }
     }
 
@@ -221,6 +224,7 @@ enum DesignExportFormat: String, CaseIterable, Identifiable {
         case .pptxImage: return "photo.on.rectangle"
         case .mp4, .webm: return "film"
         case .gif: return "photo.stack"
+        case .wav: return "speaker.wave.2"
         }
     }
 

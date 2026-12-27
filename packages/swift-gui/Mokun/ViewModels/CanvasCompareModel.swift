@@ -10,7 +10,7 @@ import Observation
 
 /// One difference of the comparison: what each side uses at a subject's property.
 struct CompareDifference: Equatable, Sendable {
-    enum Subject: String, Sendable {
+    enum Subject: String, CaseIterable, Sendable {
         case heading, button, input, link, text, navigation, header, footer, card, page
 
         var label: String {
@@ -29,7 +29,7 @@ struct CompareDifference: Equatable, Sendable {
         }
     }
 
-    enum Property: String, Sendable {
+    enum Property: String, CaseIterable, Sendable {
         case textColor, backgroundColor, borderColor, accentColor, font, textSize, textWeight
         case verticalSpacing, horizontalSpacing, spacing, spacingGrid, cornerRadius
 

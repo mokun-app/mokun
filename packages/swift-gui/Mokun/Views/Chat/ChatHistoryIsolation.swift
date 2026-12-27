@@ -167,7 +167,7 @@ struct ChatSessionFacts: Equatable {
             approvalMode: state.approvalMode
         )
         hiddenNoticeKinds = streaming.hasAnswerText
-            ? Set([SystemMessageKind.error, .paused].filter {
+            ? Set([SystemMessageKind.error].filter {
                 shouldHideSystemNoticeAsDuplicateTerminalStatus(kind: $0, state: state)
             })
             : []

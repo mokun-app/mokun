@@ -199,4 +199,70 @@ final class ChatListFoldTests: XCTestCase {
         XCTAssertTrue(open.isDone, "the other run is still unseen")
         XCTAssertEqual(mark(["a"], [:], unseen: ["a"], open: "a"), AutomationFoldMark())
     }
+
+    // MARK: Shared fixture (contracts/automation-fold-rank.json, also read by Tauri)
+
+    private struct RankContract: Decodable {
+        struct Run: Decodable {
+            let id: String
+            let status: String
+            var unseen: Bool?
+        }
+        struct Example: Decodable {
+            let name: String
+            let runs: [Run]
+            var openRun: String?
+            let shown: String
+        }
+        let order: [[String]]
+        let examples: [Example]
+    }
+
+    private func rankContract() throws -> RankContract {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appendingPathComponent("contracts/automation-fold-rank.json"))
+        return try JSONDecoder().decode(RankContract.self, from: data)
+    }
+
+    /// The contract's word for what the fold of `entries` (newest first) shows.
+    private func shown(_ entries: [RankContract.Run], open: String? = nil) throws -> String {
+        var activity: [String: SessionActivity] = [:]
+        for entry in entries {
+            // `done` is an idle run the runtime lists as unseen.
+            let word = entry.status == "done" ? "idle" : entry.status
+            activity[entry.id] = SessionActivity(status: try XCTUnwrap(SessionActivityStatus(rawValue: word), word))
+        }
+        let unseen = Set(entries.filter { $0.unseen == true || $0.status == "done" }.map(\.id))
+        let result = mark(entries.map(\.id), activity, unseen: unseen, open: open)
+        switch result.status {
+        case .needsApproval: return "waiting_permission"
+        case .needsInput: return "waiting_input"
+        case .failed: return "failed"
+        case .running: return "running"
+        case .idle: return result.isDone ? "done" : "idle"
+        }
+    }
+
+    func testTheFoldShowsWhatTheContractExamplesExpect() throws {
+        let contract = try rankContract()
+        XCTAssertFalse(contract.examples.isEmpty)
+        for example in contract.examples {
+            XCTAssertEqual(try shown(example.runs, open: example.openRun), example.shown, example.name)
+        }
+    }
+
+    func testAHigherTierOfTheContractAlwaysWinsWhicheverRunIsNewer() throws {
+        let order = try rankContract().order
+        for (index, tier) in order.enumerated() {
+            for high in tier {
+                for low in order.dropFirst(index + 1).joined() {
+                    for (first, second) in [(high, low), (low, high)] {
+                        let entries = [RankContract.Run(id: "a", status: first), RankContract.Run(id: "b", status: second)]
+                        XCTAssertEqual(try shown(entries), high, "\(first) over \(second)")
+                    }
+                }
+            }
+        }
+    }
 }

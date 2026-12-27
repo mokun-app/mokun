@@ -1,0 +1,126 @@
+{
+  "$comment": "The one status a folded row of an automation's runs shows. `order` ranks the tiers, most urgent first: a run waiting on the person, a failed one, a running one, a finished one nobody opened (`done`), idle. A run's `status` is the runtime's `sessionActivity` word; `unseen` marks an id in `unseenCompletions`; `openRun` is the chat on screen. `runs` are newest first and the newer run wins within a tier. Read by the Mac's `ChatListFoldTests` and the desktop client's `automation-fold.test.ts`.",
+  "order": [["waiting_permission", "waiting_input"], ["failed"], ["running"], ["done"], ["idle"]],
+  "examples": [
+    {
+      "name": "an older run waiting for approval outranks a newer failed and running one",
+      "runs": [
+        {
+          "id": "new",
+          "status": "running"
+        },
+        {
+          "id": "mid",
+          "status": "failed"
+        },
+        {
+          "id": "old",
+          "status": "waiting_permission"
+        }
+      ],
+      "shown": "waiting_permission"
+    },
+    {
+      "name": "a question outranks a failure",
+      "runs": [
+        {
+          "id": "new",
+          "status": "failed"
+        },
+        {
+          "id": "old",
+          "status": "waiting_input"
+        }
+      ],
+      "shown": "waiting_input"
+    },
+    {
+      "name": "between two waiting runs the newer one is shown",
+      "runs": [
+        {
+          "id": "new",
+          "status": "waiting_input"
+        },
+        {
+          "id": "old",
+          "status": "waiting_permission"
+        }
+      ],
+      "shown": "waiting_input"
+    },
+    {
+      "name": "a failed run outranks a newer running one",
+      "runs": [
+        {
+          "id": "new",
+          "status": "running"
+        },
+        {
+          "id": "old",
+          "status": "failed"
+        }
+      ],
+      "shown": "failed"
+    },
+    {
+      "name": "a running run outranks a finished one nobody opened",
+      "runs": [
+        {
+          "id": "new",
+          "status": "idle",
+          "unseen": true
+        },
+        {
+          "id": "old",
+          "status": "running"
+        }
+      ],
+      "shown": "running"
+    },
+    {
+      "name": "a finished run nobody opened shows over idle ones",
+      "runs": [
+        {
+          "id": "new",
+          "status": "idle"
+        },
+        {
+          "id": "old",
+          "status": "idle",
+          "unseen": true
+        }
+      ],
+      "shown": "done"
+    },
+    {
+      "name": "the open chat's finished run is in view",
+      "runs": [
+        {
+          "id": "new",
+          "status": "idle",
+          "unseen": true
+        },
+        {
+          "id": "old",
+          "status": "idle"
+        }
+      ],
+      "openRun": "new",
+      "shown": "idle"
+    },
+    {
+      "name": "idle runs show nothing",
+      "runs": [
+        {
+          "id": "new",
+          "status": "idle"
+        },
+        {
+          "id": "old",
+          "status": "idle"
+        }
+      ],
+      "shown": "idle"
+    }
+  ]
+}

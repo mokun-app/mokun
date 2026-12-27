@@ -490,7 +490,7 @@ final class ChatMessageGroupingTests: XCTestCase {
             streamingText: "   "
         )
         XCTAssertFalse(showsLiveTerminalFailureChrome(for: stoppedNoStream))
-        XCTAssertFalse(shouldHideSystemNoticeAsDuplicateTerminalStatus(kind: .paused, state: stoppedNoStream))
+        XCTAssertFalse(shouldHideSystemNoticeAsDuplicateTerminalStatus(kind: .error, state: stoppedNoStream))
     }
 
     func testContinueGenerationOffersNothingWithoutAnExplicitRuntimePolicy() {
@@ -499,32 +499,6 @@ final class ChatMessageGroupingTests: XCTestCase {
             generationNotice: "Provider request failed",
             canResumeGeneration: nil
         )))
-    }
-
-    func testProviderQuotaDumpNoticeUsesPlainLanguage() {
-        let presentation = systemNoticePresentation(
-            for: #"Error: Provider request failed with 402: {"error":{"message":"Insufficient custom token balance.","type":"insufficient_quota","param":null,"code":"insufficient_quota"}}"#,
-            kind: .error
-        )
-        XCTAssertEqual(presentation.title, "Out of credits")
-        XCTAssertEqual(
-            presentation.detail,
-            "The selected provider has no remaining token balance. Top up the account, then continue."
-        )
-        XCTAssertFalse(presentation.detail?.contains("{") ?? true)
-        XCTAssertFalse(presentation.detail?.contains("insufficient_quota") ?? true)
-    }
-
-    func testProviderHumanizedNoticeKeepsRuntimeTitle() {
-        let presentation = systemNoticePresentation(
-            for: "Error: Out of credits: The selected provider has no remaining token balance. Top up the account, then continue.",
-            kind: .error
-        )
-        XCTAssertEqual(presentation.title, "Out of credits")
-        XCTAssertEqual(
-            presentation.detail,
-            "The selected provider has no remaining token balance. Top up the account, then continue."
-        )
     }
 
     func testAFailureNoticeCarriesTheRemedyTheRuntimeNamed() throws {
@@ -542,21 +516,60 @@ final class ChatMessageGroupingTests: XCTestCase {
         XCTAssertNil(try notice("compaction_done", #"{"remedy":"open_providers"}"#).failureRemedy, "only failure notices offer one")
     }
 
-    func testAContextTooSmallNoticeShowsTheRuntimeCopyWholeWithItsRemedy() throws {
-        let text = "Model context too small: This model is loaded with a context of 4096 tokens; Mokun needs at least 16000 for a chat. "
-            + "Reload it with a larger context (LM Studio: Context Length) or choose another model."
+    func testAFailureNoticeShowsTheRuntimeViewArgsAsTheyAre() throws {
         let json = """
-        {"id":"n","order":1,"role":"system","text":"\(text)","createdAt":1,"noticeKind":"run_failed",
-         "noticeArgs":{"errorKind":"context_window_too_small","remedy":"pick_model","window":4096,"needed":16000}}
+        {"id":"n","order":1,"role":"system","text":"Modell entladen: Lade es neu.","createdAt":1,"noticeKind":"run_failed",
+         "noticeArgs":{"errorKind":"model_unloaded","remedy":"pick_model","title":"Modell entladen",
+                       "summary":"Lade es neu und fahre dann fort.","icon":"unloaded"}}
         """
         let message = try JSONDecoder().decode(StoreMessage.self, from: Data(json.utf8))
         XCTAssertEqual(message.failureRemedy, .pickModel)
-        let presentation = systemNoticePresentation(for: message, kind: .error)
-        XCTAssertEqual(presentation.title, "Model context too small")
         XCTAssertEqual(
-            presentation.detail,
-            "This model is loaded with a context of 4096 tokens; Mokun needs at least 16000 for a chat. "
-                + "Reload it with a larger context (LM Studio: Context Length) or choose another model"
+            systemNoticePresentation(for: message),
+            SystemNoticePresentation(title: "Modell entladen", detail: "Lade es neu und fahre dann fort.", icon: "bolt.slash")
+        )
+    }
+
+    func testFailureIconsAndAMissingSummary() {
+        func icon(_ wire: String) -> SystemNoticePresentation {
+            var row = message(id: wire, order: 1, role: .system, text: "raw")
+            row.noticeKind = "start_failed"
+            row.noticeArgs = ["title": .string("Start failed"), "icon": .string(wire)]
+            return systemNoticePresentation(for: row)
+        }
+        XCTAssertEqual(icon("offline").icon, "wifi.exclamationmark")
+        XCTAssertEqual(icon("alert").icon, "exclamationmark.circle")
+        XCTAssertEqual(icon("from_a_newer_runtime").icon, "exclamationmark.circle")
+        XCTAssertNil(icon("alert").detail)
+    }
+
+    func testARowWithoutATitleShowsItsTextUnsplit() {
+        var older = message(id: "o1", order: 1, role: .system, text: "Error: Rate limited: Wait a moment.")
+        older.noticeKind = "run_failed"
+        XCTAssertEqual(
+            systemNoticePresentation(for: older),
+            SystemNoticePresentation(title: "Error: Rate limited: Wait a moment.", detail: nil, icon: "exclamationmark.circle")
+        )
+        let kindless = message(id: "o2", order: 2, role: .system, text: "Error: Stream failed")
+        XCTAssertEqual(systemMessageKind(for: kindless), .info)
+        XCTAssertEqual(systemNoticePresentation(for: kindless).title, "Error: Stream failed")
+    }
+
+    func testTheLiveFailureLineReadsTheRowOfTheCurrentTurn() {
+        var stale = message(id: "f0", order: 1, role: .system, text: "old")
+        stale.noticeKind = "run_failed"
+        stale.noticeArgs = ["title": .string("Old failure")]
+        let ask = message(id: "u1", order: 2, role: .user, text: "Draw a lantern")
+        var fresh = message(id: "f1", order: 3, role: .system, text: "new")
+        fresh.noticeKind = "run_failed"
+        fresh.noticeArgs = ["title": .string("Request failed"), "summary": .string("The harbour is closed")]
+
+        XCTAssertEqual(liveFailurePresentation(messages: [stale, ask, fresh], notice: "x").title, "Request failed")
+        XCTAssertEqual(
+            liveFailurePresentation(messages: [stale, ask], notice: "Request failed: The harbour is closed"),
+            SystemNoticePresentation(
+                title: "Request failed: The harbour is closed", detail: nil, icon: "exclamationmark.circle"
+            )
         )
     }
 
@@ -580,10 +593,6 @@ final class ChatMessageGroupingTests: XCTestCase {
         XCTAssertEqual(failed.noticeArgs?["shellRan"], .bool(true))
 
         XCTAssertEqual(systemMessageKind(for: failed), .error)
-        let presentation = systemNoticePresentation(for: failed, kind: .error)
-        XCTAssertEqual(presentation.title, "Fournisseur hors crédits")
-        XCTAssertEqual(presentation.detail, "Rechargez le compte")
-        XCTAssertEqual(presentation.icon, "exclamationmark.circle")
 
         // An info notice whose English text would have matched the legacy
         // error regex stays info once it carries a kind.
@@ -608,62 +617,20 @@ final class ChatMessageGroupingTests: XCTestCase {
         XCTAssertTrue(shouldDisplayMessage(kinded))
     }
 
-    func testFailureNoticeIconAndBracketedStartFailure() {
-        var start = message(id: "s1", order: 1, role: .system, text: "[Error starting stream: socket closed]")
-        start.noticeKind = "start_failed"
-        let presentation = systemNoticePresentation(for: start, kind: systemMessageKind(for: start))
-        XCTAssertEqual(presentation.title, "Error starting stream")
-        XCTAssertEqual(presentation.detail, "socket closed")
-
-        XCTAssertEqual(providerFailureIcon(errorKind: "model_unloaded"), "bolt.slash")
-        XCTAssertEqual(providerFailureIcon(errorKind: "stream_stalled"), "wifi.exclamationmark")
-        XCTAssertEqual(providerFailureIcon(errorKind: nil), "exclamationmark.circle")
-    }
-
-    func testLiveFailureNoticeReadsTheKindNotTheLanguage() {
-        // German UI: the runtime sends the notice already in the UI language.
-        let unloaded = failureNoticePresentation(
-            text: "Modell entladen: Lade das Modell im Anbieter und fahre dann fort.",
-            errorKind: "model_unloaded"
-        )
-        XCTAssertEqual(unloaded.title, "Modell entladen")
-        XCTAssertEqual(unloaded.icon, "bolt.slash")
-
-        let stalled = failureNoticePresentation(
-            text: "Verbindung unterbrochen: Der Stream ist abgebrochen.",
-            errorKind: "stream_stalled"
-        )
-        XCTAssertEqual(stalled.icon, "wifi.exclamationmark")
-
-        // No kind (older runtime or an unclassified failure): the text as sent, default icon.
-        let plain = failureNoticePresentation(text: "Etwas ist schiefgelaufen: Bitte erneut versuchen.", errorKind: nil)
-        XCTAssertEqual(plain.title, "Etwas ist schiefgelaufen")
-        XCTAssertEqual(plain.icon, "exclamationmark.circle")
-    }
-
-    func testFailureKindSuppliesClassCopyWhenTheNoticeDoesNotSplit() {
-        let quota = failureNoticePresentation(text: "Kein Guthaben", errorKind: "quota_exhausted")
-        XCTAssertEqual(quota.title, "Out of credits")
-        let limited = failureNoticePresentation(text: "", errorKind: "rate_limited")
-        XCTAssertEqual(limited.title, "Rate limited")
-        let unknown = failureNoticePresentation(text: "Kein Guthaben", errorKind: "unknown")
-        XCTAssertEqual(unknown.title, "Generation failed")
-        XCTAssertEqual(unknown.detail, "Kein Guthaben")
-    }
-
-    func testFailedStatusCarriesTheRuntimeFailureKind() {
+    func testFailedStatusShowsTheNoticeWhenNoRowArrived() {
         let state = agentState(
             generationPhase: "failed",
             generationNotice: "Modell entladen: Lade das Modell im Anbieter.",
-            generationFailureKind: "model_unloaded",
             canResumeGeneration: nil
         )
         XCTAssertEqual(
             resolveChatGenerationStatus(
-                state: state, mode: .code, streamingText: nil, streamingReasoning: nil,
+                state: state, streamingText: nil, streamingReasoning: nil,
                 activeTool: nil, promptProgress: nil
             ),
-            .failed(message: "Modell entladen: Lade das Modell im Anbieter.", errorKind: "model_unloaded")
+            .failed(SystemNoticePresentation(
+                title: "Modell entladen: Lade das Modell im Anbieter.", detail: nil, icon: "exclamationmark.circle"
+            ))
         )
     }
 
@@ -675,18 +642,12 @@ final class ChatMessageGroupingTests: XCTestCase {
                 generationPhase: phase, generationNotice: nil, generationFailureKind: nil, canResumeGeneration: nil
             )
             let status = resolveChatGenerationStatus(
-                state: state, mode: .chat, streamingText: nil, streamingReasoning: nil,
+                state: state, streamingText: nil, streamingReasoning: nil,
                 activeTool: nil, promptProgress: nil
             )
             XCTAssertEqual(status, expected)
             XCTAssertNotNil(status.modelWaitText)
         }
-    }
-
-    func testKindlessNoticeKeepsLegacyTextClassification() {
-        let legacy = message(id: "l1", order: 1, role: .system, text: "Error: Rate limited: Wait a moment, then continue.")
-        XCTAssertEqual(systemMessageKind(for: legacy), .error)
-        XCTAssertEqual(systemNoticePresentation(for: legacy, kind: .error).title, "Rate limited")
     }
 
     func testPrepareLiveTurnStepsDensifiesToToolsAndStatus() {
@@ -983,14 +944,13 @@ final class ChatMessageGroupingTests: XCTestCase {
         XCTAssertEqual(effectiveGenerationPhase(for: state), .compacting)
         let status = resolveChatGenerationStatus(
             state: state,
-            mode: .code,
             streamingText: nil,
             streamingReasoning: nil,
             activeTool: nil,
             promptProgress: nil
         )
         XCTAssertEqual(status, .compacting)
-        XCTAssertEqual(liveWorkActivityPulseStatus(for: state, mode: .code), .compacting)
+        XCTAssertEqual(liveWorkActivityPulseStatus(for: state), .compacting)
     }
 
     /// In-flight tools are rows below the streaming text (never under the tool

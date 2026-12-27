@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -49,6 +50,16 @@ describe("session list order", () => {
     const forward = orderSessionList(rows).map((row) => row.id);
     expect(rows).toEqual(copy);
     expect(orderSessionList([...rows].reverse()).map((row) => row.id)).toEqual(forward);
+  });
+
+  it("orders the rows of the shared client contract", () => {
+    const contract = JSON.parse(
+      readFileSync(
+        new URL("../../../../contracts/session-list-order.json", import.meta.url),
+        "utf8"
+      )
+    ) as { rows: Parameters<typeof compareSessionListOrder>[0][]; expected: string[] };
+    expect(orderSessionList(contract.rows).map((row) => row.id)).toEqual(contract.expected);
   });
 
   it("breaks recency ties by id", () => {
