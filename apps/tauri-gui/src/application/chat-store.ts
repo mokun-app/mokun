@@ -55,7 +55,7 @@ import {
 } from "./chat-store-view.js";
 import { readProviderRemedy, type ProviderRemedy } from "../domain/failure-notice.js";
 import { isRecord } from "../domain/is-record.js";
-import { nestedUpdateSettingsParams } from "../domain/provider-settings-wire.js";
+import { nestedSettingsParams } from "../domain/provider-settings-wire.js";
 import type { ComposerQueueActions } from "./composer-queue.js";
 import type { SessionPinsPatch } from "../domain/composer-tool-surface.js";
 import type { ApprovalMode, ApprovalModeResult } from "../domain/approval-mode.js";
@@ -212,11 +212,10 @@ export class ChatStore {
       projectId?: string;
     }
   ): Promise<ExecuteOutcome> {
-    const outcome = await this.client.execute(
-      method,
-      method === "updateSettings" ? nestedUpdateSettingsParams(params) : params,
-      { ...options, sessionId: options?.sessionId ?? this.view.focusedSessionId }
-    );
+    const outcome = await this.client.execute(method, nestedSettingsParams(method, params), {
+      ...options,
+      sessionId: options?.sessionId ?? this.view.focusedSessionId
+    });
     if (outcome.kind !== "ok") return outcome;
     if (TRANSCRIPT_MUTATING_METHODS.has(method)) {
       this.invalidateSessionDetails();

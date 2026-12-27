@@ -7,6 +7,7 @@
  * transport; snapshots remain the source of truth.
  */
 
+import type { SettingsRecordPort } from "../features/settings/save-settings-patch.js";
 import type { AskAboutChangedFiles } from "./use-changed-files-prompt.js";
 import { useCallback, useRef } from "react";
 import type { ExportFormat } from "./export-session-command.js";
@@ -139,7 +140,7 @@ export interface AppCommands extends SettingsExtrasCommands {
   refreshWorkspaceSummary: () => Promise<boolean>;
   refreshRuntimeIfActiveProject: (projectId: string) => void;
   loadSettings: () => Promise<Record<string, unknown> | null>;
-  saveSettings: (settings: Record<string, unknown>) => Promise<void>;
+  saveSettings: SettingsRecordPort["save"];
   loadThinkingVariants: (target: { modelId?: string; provider?: string }) => Promise<{
     controllable: boolean;
     levels: Array<{ id: string; label: string }>;

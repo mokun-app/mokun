@@ -39,15 +39,15 @@ describe("usePortPanes overrides", () => {
     return { store: store as unknown as RuntimePort, command };
   }
 
-  it("sends the current settings whole with clearOverrides for the pane's own switches", async () => {
+  it("clears only the pane's own switches, without reading or writing the settings", async () => {
     const { store, command } = port();
     const { result } = renderHook(() => usePortPanes(store, { overrides: true }));
     await waitFor(() =>
       expect(result.current.overrides).toEqual({ skillsOverridden: true, mcpOverridden: false })
     );
     await act(async () => result.current.clearOverride("skills"));
-    expect(command).toHaveBeenCalledWith("updateSettings", {
-      settings: { skillsEnabled: false },
+    expect(command).toHaveBeenCalledWith("patchSettings", {
+      patch: {},
       clearOverrides: ["skillsEnabled"]
     });
     expect(result.current.settingsVersion).toBe(1);

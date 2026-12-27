@@ -10,21 +10,41 @@ use crate::app_state::{run_blocking, AppState, OwnedRuntime};
 use crate::grants::{restore_grant, take_grant, GrantPurpose, PathGrant};
 use crate::runtime_connection::{RuntimeChannelMessage, RuntimeConnectionInfo};
 use crate::settings_secrets::inject_settings_secrets;
-use crate::sidecar::{spawn_runtime, RuntimeProcess, SidecarEnv, SidecarPaths};
+use crate::sidecar::{attach::start_runtime, RuntimeProcess, SidecarEnv, SidecarPaths};
 use crate::{
     companion, host_time_zone, install_layout, keep_alive, key_seed, recent_workspaces,
     runtime_log, runtime_pool,
 };
 
+/// Where the front runtime listens; never exposed to the webview.
+struct Coordinates {
+    port: u16,
+    token: String,
+    build_hash: String,
+    ownership: &'static str,
+}
+
+impl Coordinates {
+    fn of(process: &RuntimeProcess) -> Self {
+        let payload = process.payload();
+        Self {
+            port: payload.port,
+            token: payload.token.clone(),
+            build_hash: payload.build_hash.clone(),
+            ownership: process.ownership(),
+        }
+    }
+}
+
 /// Start the bundled runtime if it is not already running, and return its
-/// private connection coordinates (never exposed to the webview).
+/// private connection coordinates.
 async fn ensure_runtime(
     app: &AppHandle,
     state: &AppState,
     workspace_root: &str,
     surface_mode: &str,
     force_restart: bool,
-) -> Result<(u16, String, String), String> {
+) -> Result<Coordinates, String> {
     // Before the runtime lock (the keep-alive sync takes its own lock first): the foreground
     // runtime takes over the one a background start or keep-alive had for this target.
     let (_claim, mut background) =
@@ -33,20 +53,13 @@ async fn ensure_runtime(
     let reuse = guard
         .as_ref()
         .filter(|owned| owned.workspace == workspace_root && owned.surface == surface_mode)
-        .map(|owned| {
-            let payload = owned.process.payload();
-            (
-                payload.port,
-                payload.token.clone(),
-                payload.build_hash.clone(),
-            )
-        });
+        .map(|owned| Coordinates::of(&owned.process));
     if !force_restart {
-        if let Some((port, token, build_hash)) = reuse {
+        if let Some(coordinates) = reuse {
             if let Some(mut twin) = background {
                 twin.stop().await;
             }
-            return Ok((port, token, build_hash));
+            return Ok(coordinates);
         }
     }
     state.connections.disconnect_all().await;
@@ -91,14 +104,7 @@ async fn ensure_runtime(
     tauri::async_runtime::spawn(runtime_pool::trim(app.clone()));
     match started {
         Ok(owned) => {
-            let coordinates = {
-                let payload = owned.process.payload();
-                (
-                    payload.port,
-                    payload.token.clone(),
-                    payload.build_hash.clone(),
-                )
-            };
+            let coordinates = Coordinates::of(&owned.process);
             state.set_owned_workspace(Some(PathBuf::from(workspace_root)));
             *guard = Some(owned);
             Ok(coordinates)
@@ -124,17 +130,12 @@ pub(crate) async fn spawn_owned_runtime(
             eprintln!("[sidecar] bundle resolve failed: {error}");
             error.to_string()
         })?;
-    let process = spawn_runtime(
-        &paths,
-        std::path::Path::new(workspace_root),
-        surface_mode,
-        0,
-    )
-    .await
-    .map_err(|error| {
-        eprintln!("[sidecar] spawn failed: {error}");
-        error.to_string()
-    })?;
+    let process = start_runtime(&paths, std::path::Path::new(workspace_root), surface_mode)
+        .await
+        .map_err(|error| {
+            eprintln!("[sidecar] spawn failed: {error}");
+            error.to_string()
+        })?;
     seed_provider_keys(app, &process).await;
     Ok(OwnedRuntime {
         process,
@@ -143,7 +144,7 @@ pub(crate) async fn spawn_owned_runtime(
     })
 }
 
-/// Hands a just-started runtime its provider keys (`key_seed`); credential
+/// Hands a just-started or just-joined runtime its provider keys (`key_seed`); credential
 /// reads block, so the fill runs off the async worker.
 async fn seed_provider_keys(app: &AppHandle, process: &RuntimeProcess) {
     let payload = process.payload();
@@ -268,30 +269,40 @@ async fn attach_owned_runtime(
     let mut coordinates = ensure_runtime(app, state, workspace_root, surface_mode, false).await?;
     if let Err(error) = state
         .connections
-        .health(coordinates.0, &coordinates.1)
+        .health(coordinates.port, &coordinates.token)
         .await
     {
         eprintln!(
-            "[sidecar] health failed on 127.0.0.1:{}; restarting owned runtime: {error}",
-            coordinates.0
+            "[sidecar] health failed on 127.0.0.1:{}; restarting the runtime: {error}",
+            coordinates.port
         );
         runtime_log::sidecar_event(&format!(
-            "health failed on 127.0.0.1:{}; restarting owned runtime: {error}",
-            coordinates.0
+            "health failed on 127.0.0.1:{}; restarting the runtime: {error}",
+            coordinates.port
         ));
         coordinates = ensure_runtime(app, state, workspace_root, surface_mode, true).await?;
         state
             .connections
-            .health(coordinates.0, &coordinates.1)
+            .health(coordinates.port, &coordinates.token)
             .await
             .map_err(|retry_error| format!("runtime health failed after restart: {retry_error}"))?;
     }
-    let (port, token, build_hash) = coordinates;
+    let Coordinates {
+        port,
+        token,
+        build_hash,
+        ownership,
+    } = coordinates;
     state
         .connections
-        .connect(port, token, build_hash, ui_locale, move |message| {
-            channel.send(message).is_ok()
-        })
+        .connect(
+            port,
+            token,
+            build_hash,
+            ownership,
+            ui_locale,
+            move |message| channel.send(message).is_ok(),
+        )
         .await
         .map_err(|error| {
             eprintln!("[sidecar] websocket attach failed on 127.0.0.1:{port}: {error}");
@@ -299,8 +310,8 @@ async fn attach_owned_runtime(
         })
 }
 
-/// Stop the owned runtime. Only processes this shell started are stopped;
-/// attached runtimes are never killed as if owned.
+/// Stop the front runtime. Only processes this shell started are stopped;
+/// an attached runtime only loses this shell's socket (`RuntimeProcess::stop`).
 #[tauri::command]
 pub(crate) async fn stop_runtime(
     state: State<'_, AppState>,
@@ -313,20 +324,24 @@ pub(crate) async fn stop_runtime(
 
 /// Bound on the exit-time stop: a runtime still spawning holds the owner lock
 /// for up to the ready-line timeout, and the app must not hang on quit. The
-/// kill-on-drop child and the platform process guard cover what this misses.
+/// child's drop and the platform process guard cover what this misses.
 const EXIT_STOP_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Tauri may `process::exit` without dropping managed state, so the owned
 /// runtime and the companion listener are stopped explicitly on `Exit`.
 pub(crate) fn stop_owned_processes_on_exit(app: &AppHandle) {
     tauri::async_runtime::block_on(async {
+        // Side by side: one slow runtime must not leave the others un-offered.
         let _ = tokio::time::timeout(EXIT_STOP_TIMEOUT, async {
-            app.state::<AppState>().stop_owned_runtime().await;
-            app.state::<AppState>().pool.lock().await.stop_all().await;
-            app.state::<companion::CompanionManager>().stop().await;
-            app.state::<keep_alive::KeepAliveRuntimes>()
-                .stop_all()
-                .await;
+            let state = app.state::<AppState>();
+            let companion = app.state::<companion::CompanionManager>();
+            let keep_alive = app.state::<keep_alive::KeepAliveRuntimes>();
+            tokio::join!(
+                state.stop_owned_runtime(),
+                async { state.pool.lock().await.stop_all().await },
+                companion.stop(),
+                keep_alive.stop_all(),
+            );
         })
         .await;
     });

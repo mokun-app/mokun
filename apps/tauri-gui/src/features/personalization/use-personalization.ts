@@ -1,9 +1,9 @@
 /**
  * The personalization fields as one editable value, shared by onboarding
  * (steps 4 and 5) and Settings › Personalization. Reads what `getSettings`
- * returns, shows it at once, and writes each change as read-modify-write on a
- * fresh record so a concurrent save elsewhere (a provider, a connector) is
- * never overwritten. Free text is debounced; everything else saves directly.
+ * returns, shows it at once, and writes only the fields that changed, so a
+ * concurrent save elsewhere (a provider, a connector) is never overwritten.
+ * Free text is debounced; everything else saves directly.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -17,11 +17,9 @@ import {
 import { cachePreferredName } from "../../application/preferred-name-cache.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { changeSettingsRecord, type SettingsRecordPort } from "../settings/save-settings-patch.js";
 
-export interface PersonalizationActions {
-  load: () => Promise<Record<string, unknown> | null>;
-  save: (settings: Record<string, unknown>) => Promise<void>;
-}
+export type PersonalizationActions = SettingsRecordPort;
 
 export interface PersonalizationModel {
   value: Personalization;
@@ -41,6 +39,18 @@ const EMPTY = readPersonalization(null);
  * @provenance design — long enough to batch keystrokes, short enough that leaving the pane loses nothing.
  */
 const TEXT_SAVE_DEBOUNCE_MS = 500;
+
+/** Writes the fields of `patch` that differ; without a stored record nothing is written. */
+function savePatch(actions: PersonalizationActions, patch: PersonalizationPatch): Promise<void> {
+  const stored = async (): Promise<Record<string, unknown>> => {
+    const record = await actions.load();
+    if (!record) throw new Error(uiText("personalization.saveFailed"));
+    return record;
+  };
+  return changeSettingsRecord({ load: stored, save: actions.save }, (record) =>
+    applyPersonalization(record, patch)
+  );
+}
 
 export function usePersonalization(actions: PersonalizationActions): PersonalizationModel {
   const actionsRef = useRef(actions);
@@ -89,11 +99,7 @@ export function usePersonalization(actions: PersonalizationActions): Personaliza
     if (Object.keys(patch).length === 0) return;
     queue.current = queue.current.then(async () => {
       try {
-        const { load, save } = actionsRef.current;
-        const record = await load();
-        // `save` takes the whole record: without one, saving would drop every other setting.
-        if (!record) throw new Error(uiText("personalization.saveFailed"));
-        await save(applyPersonalization(record, patch));
+        await savePatch(actionsRef.current, patch);
         if (mounted.current) setError(null);
       } catch (err) {
         if (mounted.current)

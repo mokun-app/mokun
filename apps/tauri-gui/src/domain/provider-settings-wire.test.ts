@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nestedUpdateSettingsParams, withoutFlatProviderFields } from "./provider-settings-wire.js";
+import { nestedSettingsParams, withoutFlatProviderFields } from "./provider-settings-wire.js";
 
 describe("withoutFlatProviderFields", () => {
   it("drops the flat mirror and keeps the slots and every other key", () => {
@@ -15,14 +15,18 @@ describe("withoutFlatProviderFields", () => {
   });
 });
 
-describe("nestedUpdateSettingsParams", () => {
-  it("cleans the settings of the call and passes the other params through", () => {
+describe("nestedSettingsParams", () => {
+  const flat = { customProviderBaseUrl: "https://llm.example.invalid/v1", a: 1 };
+
+  it("cleans the settings or the patch of the call and passes the other params through", () => {
     expect(
-      nestedUpdateSettingsParams({
-        replaceAllowedCommands: true,
-        settings: { customProviderBaseUrl: "https://llm.example.invalid/v1", a: 1 }
-      })
+      nestedSettingsParams("updateSettings", { replaceAllowedCommands: true, settings: flat })
     ).toEqual({ replaceAllowedCommands: true, settings: { a: 1 } });
-    expect(nestedUpdateSettingsParams(undefined)).toBeUndefined();
+    expect(nestedSettingsParams("patchSettings", { scope: "project", patch: flat })).toEqual({
+      scope: "project",
+      patch: { a: 1 }
+    });
+    expect(nestedSettingsParams("updateSettings", undefined)).toBeUndefined();
+    expect(nestedSettingsParams("setModel", { patch: flat })).toEqual({ patch: flat });
   });
 });

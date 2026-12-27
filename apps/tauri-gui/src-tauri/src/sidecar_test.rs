@@ -1,3 +1,4 @@
+use super::ready_line::{ReadyLine, RuntimeStartupPayload};
 use super::sidecar::*;
 use std::fs;
 use std::path::PathBuf;
@@ -65,7 +66,7 @@ async fn read_ready_line_parses_a_real_subprocess_line() {
     let stdout = child.stdout.take().unwrap();
     let mut lines = tokio::io::BufReader::new(stdout).lines();
 
-    let payload = read_ready_line(&mut lines).await.expect("ready payload");
+    let payload = ready(read_ready_line(&mut lines).await.expect("ready line"));
     assert_eq!(payload.port, 4321);
     assert_eq!(payload.token, "tok");
     assert_eq!(payload.build_hash, "bh");
@@ -84,6 +85,13 @@ async fn read_ready_line_fails_closed_on_early_exit() {
     let error = read_ready_line(&mut lines).await.unwrap_err();
     assert!(matches!(error, SidecarError::EarlyExit));
     let _ = child.wait().await;
+}
+
+fn ready(line: ReadyLine) -> RuntimeStartupPayload {
+    match line {
+        ReadyLine::Ready(payload) => payload,
+        ReadyLine::Refused(refusal) => panic!("refused: {refusal:?}"),
+    }
 }
 
 fn node_with_piped_stdio(script: &str) -> tokio::process::Child {
@@ -106,7 +114,7 @@ async fn await_ready_reads_the_ready_line_behind_a_flood_of_stderr() {
             process.stdout.write(JSON.stringify({port:4321,pid:process.pid,token:"tok",buildHash:"bh"}) + "\n"))"#,
     );
 
-    let payload = await_ready(&mut child).await.expect("ready payload");
+    let payload = ready(await_ready(&mut child).await.expect("ready line"));
     assert_eq!(payload.port, 4321);
     let _ = child.kill().await;
 }

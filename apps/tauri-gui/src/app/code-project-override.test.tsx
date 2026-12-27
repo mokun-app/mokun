@@ -17,7 +17,7 @@ function codeTransport(origin: "global" | "project"): FakeTransport {
       mcpEnabled: { value: true, origin: "global" }
     }
   }));
-  fake.respondOk("updateSettings", () => ({}));
+  fake.respondOk("patchSettings", () => ({}));
   fake.respondOk("listMcpServers", () => ({ servers: [] }));
   fake.respondOk("listMemories", () => ({ memories: [] }));
   fake.respondOk("getMemoryStats", () => ({ total: 0 }));
@@ -70,7 +70,7 @@ describe("the Skills pane of the open code project", () => {
     await waitFor(() =>
       expect(
         transport
-          .methodsCalled("updateSettings")
+          .methodsCalled("patchSettings")
           .some(
             (call) =>
               JSON.stringify((call.params as { clearOverrides?: unknown }).clearOverrides) ===
@@ -87,7 +87,7 @@ describe("the Skills pane of the open code project", () => {
     });
     expect(within(dialog).queryByText("This project uses its own setting.")).toBeNull();
     fireEvent.click(toggle);
-    await waitFor(() => expect(scopesOf(transport, "updateSettings")).toContain("project"));
+    await waitFor(() => expect(scopesOf(transport, "patchSettings")).toContain("project"));
   });
 
   it("dims the list and takes no input while the master switch is off", async () => {

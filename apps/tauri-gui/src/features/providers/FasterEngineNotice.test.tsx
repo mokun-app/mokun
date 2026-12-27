@@ -51,7 +51,7 @@ describe("FasterEngineNotice", () => {
     const { save } = setup();
     fireEvent.click(await screen.findByRole("button", { name: "Not now" }));
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
-    expect(save).toHaveBeenCalledWith({
+    expect(save).toHaveBeenCalledWith(expect.anything(), {
       localEngine: {
         modelsDir: "/mnt/data/models",
         hiddenEngines: ["splash", "basalt", "ninfer"]

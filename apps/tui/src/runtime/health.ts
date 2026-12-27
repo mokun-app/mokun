@@ -1,4 +1,4 @@
-/** What a runtime says about itself before the client attaches: protocol and features. */
+/** What a runtime says about itself: protocol and features (`ensure`'s ready line, `/health`). */
 
 import contract from "../../../../contracts/companion-protocol-version.json" with { type: "json" };
 
@@ -29,15 +29,4 @@ export function readHealth(body: unknown): RuntimeHealth {
     );
   }
   return { views: Array.isArray(health.features) && health.features.includes("views") };
-}
-
-export async function probeRuntime(endpoint: {
-  port: number;
-  token: string;
-}): Promise<RuntimeHealth> {
-  const response = await fetch(`http://127.0.0.1:${endpoint.port}/health`, {
-    headers: { "x-mokun-token": endpoint.token }
-  });
-  if (!response.ok) throw new Error(`runtime health check failed (HTTP ${response.status})`);
-  return readHealth(await response.json());
 }

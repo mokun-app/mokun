@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 
 import contract from "../../../../contracts/companion-protocol-version.json" with { type: "json" };
-import { probeRuntime, protocolOutcome, readHealth } from "./health.js";
+import { protocolOutcome, readHealth } from "./health.js";
 import { createNodeTransport } from "./transport.js";
 
 let server: Server | null = null;
@@ -40,9 +40,8 @@ describe("protocol check", () => {
     expect(() => readHealth({ protocolVersion: 2 })).toThrow("Update this terminal client");
   });
 
-  it("knows views only when the runtime lists them", async () => {
-    const endpoint = await runtime({ protocolVersion: 1, features: ["views"] });
-    expect(await probeRuntime(endpoint)).toEqual({ views: true });
+  it("knows views only when the runtime lists them", () => {
+    expect(readHealth({ protocolVersion: 1, features: ["views"] })).toEqual({ views: true });
     expect(readHealth({ protocolVersion: 1 })).toEqual({ views: false });
   });
 });

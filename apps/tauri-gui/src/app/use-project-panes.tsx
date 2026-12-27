@@ -5,6 +5,8 @@
  * space's options show their own project whichever chat the runtime has focused.
  */
 
+import { writeSettingsPatch } from "../application/settings-write.js";
+import type { SettingsRecordPort } from "../features/settings/save-settings-patch.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ChatStore } from "../application/chat-store.js";
 import { commandOutcomeOf, requireDone } from "../application/command-outcome.js";
@@ -87,7 +89,7 @@ export interface ProjectPanes {
   actions: UtilityActions;
   settings: {
     load: () => Promise<Record<string, unknown> | null>;
-    save: (next: Record<string, unknown>) => Promise<void>;
+    save: SettingsRecordPort["save"];
   };
   loadKnowledgeStatus: () => Promise<ReturnType<typeof readKnowledgeIndexStatus>>;
   /** The scope's last loaded or saved `chatSpaceMemoryEnabled`; null until known. */
@@ -136,8 +138,8 @@ export function usePortPanes(
         if (withSwitches) await loadOverrides();
         return record;
       },
-      save: async (next) => {
-        requireDone(await port.command("updateSettings", { settings: next }));
+      save: async (next, patch) => {
+        await writeSettingsPatch(port, patch, () => next);
         if ("chatSpaceMemoryEnabled" in next) setMemoryOn(next.chatSpaceMemoryEnabled === true);
         if (withSwitches) await loadOverrides();
       }
@@ -146,16 +148,13 @@ export function usePortPanes(
   );
   const clearOverride = useCallback(
     async (pane: keyof typeof OVERRIDE_KEYS) => {
-      // `updateSettings` takes the whole settings object, so the current one goes with the override.
-      const settings = requireDone(
-        commandOutcomeOf(await port.executeRaw("getSettings", undefined))
-      );
-      requireDone(
-        await port.command("updateSettings", {
-          settings,
-          clearOverrides: [...OVERRIDE_KEYS[pane]]
-        })
-      );
+      const current = async (): Promise<Record<string, unknown>> => {
+        const record = requireDone(
+          commandOutcomeOf(await port.executeRaw("getSettings", undefined))
+        );
+        return record as Record<string, unknown>;
+      };
+      await writeSettingsPatch(port, {}, current, { clearOverrides: [...OVERRIDE_KEYS[pane]] });
       await loadOverrides();
       setSettingsVersion((version) => version + 1);
     },

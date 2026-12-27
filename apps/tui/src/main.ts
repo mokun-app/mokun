@@ -258,8 +258,8 @@ async function main(): Promise<void> {
   });
   const app = new App(tui, store, folder);
   app.petWanted = readPreferences().pet;
-  // A runtime this client started has no window on it; one it attached to may have the app's.
-  app.sharedChat = !runtime.views && runtime.child === null;
+  // A runtime started for this client has no window on it yet; a running one may have the app's.
+  app.sharedChat = !runtime.views && runtime.attached;
   // Asked before the screen starts: full screen mode reports iTerm2 as unable to show pictures.
   app.pictures = getCapabilities().images;
   const session: Session = { app, runtimeList: [], title: "New chat", runningSince: null };
@@ -274,15 +274,12 @@ async function main(): Promise<void> {
     clearInterval(clock);
     app.petWanted = false; // the screen left behind in the scrollback carries no picture
     tui.stop();
-    void store.disconnect().finally(() => {
-      runtime.child?.kill("SIGTERM");
-      process.exit(0);
-    });
+    // Only the sockets close: the runtime is shared and ends by itself.
+    void store.disconnect().finally(() => process.exit(0));
   };
   for (const signal of ["SIGTERM", "SIGHUP", "SIGINT"] as const) process.on(signal, quit);
   process.on("uncaughtException", (error) => {
     tui.stop();
-    runtime.child?.kill("SIGTERM");
     console.error(error);
     process.exit(1);
   });
@@ -302,6 +299,7 @@ async function main(): Promise<void> {
   });
   await refreshCatalog(session);
   dialogs();
+  if (runtime.note) app.say(runtime.note);
 }
 
 main().catch((error: unknown) => {

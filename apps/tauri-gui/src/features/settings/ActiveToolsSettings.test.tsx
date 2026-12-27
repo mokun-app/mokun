@@ -66,8 +66,7 @@ describe("ActiveToolsSettings", () => {
 
     fireEvent.click(screen.getByRole("switch", { name: "read_notes" }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    expect(save).toHaveBeenCalledWith({
-      theme: "dark",
+    expect(save).toHaveBeenCalledWith(expect.anything(), {
       chatDisabledTools: ["plan_steps", "read_notes"],
       chatEnabledTools: []
     });
@@ -86,14 +85,14 @@ describe("ActiveToolsSettings", () => {
     expect(chart.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(chart);
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    expect(save).toHaveBeenLastCalledWith({
+    expect(save).toHaveBeenLastCalledWith(expect.anything(), {
       chatDisabledTools: [],
       chatEnabledTools: ["make_chart"]
     });
     await waitFor(() => expect(actions.loadCatalog).toHaveBeenCalledTimes(2));
     fireEvent.click(screen.getByRole("switch", { name: "make_chart" }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
-    expect(save).toHaveBeenLastCalledWith({ chatDisabledTools: [], chatEnabledTools: [] });
+    expect(save).toHaveBeenLastCalledWith(expect.anything(), { chatEnabledTools: [] });
   });
 
   it("shows the failure instead of the list", async () => {

@@ -13,7 +13,7 @@
  */
 
 import { Fragment, useEffect, useRef, useState, type JSX, type ReactNode } from "react";
-import { saveSettingsPatch } from "./save-settings-patch.js";
+import { saveSettingsPatch, type SettingsRecordPort } from "./save-settings-patch.js";
 import { useDebouncedSave } from "./use-debounced-save.js";
 import { SettingsCard, SettingsPaneCard } from "../../ui/primitives/SettingsPaneCard.js";
 import { ChoiceGroup } from "../../ui/primitives/ChoiceGroup.js";
@@ -78,10 +78,7 @@ function derivedChoiceRow(
   );
 }
 
-export interface GenericSettingsActions {
-  load: () => Promise<Record<string, unknown> | null>;
-  save: (settings: Record<string, unknown>) => Promise<void>;
-}
+export type GenericSettingsActions = SettingsRecordPort;
 
 /** What a render-function slot sees: the pane's live record and its writer. */
 export interface SettingsRecordContext {

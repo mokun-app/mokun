@@ -1,7 +1,8 @@
 //! Bounded UTF-8 ready-line parser for the sidecar startup handshake.
 //!
 //! The CLI (`packages/host/src/gui-server.ts`) emits exactly one JSON line on
-//! stdout: `{ port, pid, token, buildHash }`; diagnostics go to stderr. This
+//! stdout: `{ port, pid, token, buildHash }`, or `{ refused: { code, incumbent } }`
+//! when a runtime already serves the folder; diagnostics go to stderr. This
 //! parser fails closed on overflow, timeout, early EOF, or invalid JSON and
 //! never returns a partial payload. The token is forwarded to the native
 //! connection owner and never serialized into the webview.
@@ -50,6 +51,36 @@ pub struct RuntimeStartupPayload {
     pub build_hash: String,
 }
 
+/// Why a start was refused (the CLI's `RefusalCode`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RefusalCode {
+    AlreadyRunning,
+    /// Another boot of the folder is still under way.
+    Starting,
+}
+
+/// The runtime that serves the folder, as the refused start saw its lease. The
+/// token stays in the lease.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Incumbent {
+    pub pid: u32,
+    pub port: u16,
+    pub instance_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refusal {
+    pub code: RefusalCode,
+    pub incumbent: Option<Incumbent>,
+}
+
+/// What a start says on stdout.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ReadyLine {
+    Ready(RuntimeStartupPayload),
+    Refused(Refusal),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ReadyLineError {
     #[error("ready line exceeded {READY_LINE_MAX_BYTES} bytes")]
@@ -72,9 +103,29 @@ fn non_empty_string(value: &serde_json::Value, key: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-pub fn parse_ready_line(line: &str) -> Result<RuntimeStartupPayload, ReadyLineError> {
+fn parse_refusal(refused: &serde_json::Value) -> Result<Refusal, ReadyLineError> {
+    let code = match refused.get("code").and_then(serde_json::Value::as_str) {
+        Some("runtime_already_running") => RefusalCode::AlreadyRunning,
+        Some("runtime_starting") => RefusalCode::Starting,
+        _ => return Err(ReadyLineError::MissingFields),
+    };
+    let incumbent = refused.get("incumbent").and_then(|incumbent| {
+        let number = |key: &str| incumbent.get(key).and_then(serde_json::Value::as_u64);
+        Some(Incumbent {
+            pid: u32::try_from(number("pid")?).ok()?,
+            port: u16::try_from(number("port")?).ok()?,
+            instance_id: non_empty_string(incumbent, "instanceId"),
+        })
+    });
+    Ok(Refusal { code, incumbent })
+}
+
+pub fn parse_ready_line(line: &str) -> Result<ReadyLine, ReadyLineError> {
     let value: serde_json::Value =
         serde_json::from_str(line).map_err(|_| ReadyLineError::InvalidJson)?;
+    if let Some(refused) = value.get("refused") {
+        return parse_refusal(refused).map(ReadyLine::Refused);
+    }
 
     let port = value
         .get("port")
@@ -89,16 +140,16 @@ pub fn parse_ready_line(line: &str) -> Result<RuntimeStartupPayload, ReadyLineEr
     let token = non_empty_string(&value, "token").ok_or(ReadyLineError::MissingFields)?;
     let build_hash = non_empty_string(&value, "buildHash").ok_or(ReadyLineError::MissingFields)?;
 
-    Ok(RuntimeStartupPayload {
+    Ok(ReadyLine::Ready(RuntimeStartupPayload {
         port,
         pid,
         token,
         build_hash,
-    })
+    }))
 }
 
 /// Incremental parser for fragmented stdout reads. Call [`push`] per chunk;
-/// it returns the payload on the first complete line.
+/// it returns the parsed line on the first complete one.
 #[derive(Debug)]
 pub struct ReadyLineBuffer {
     buffer: String,
@@ -129,11 +180,7 @@ impl ReadyLineBuffer {
         }
     }
 
-    pub fn push(
-        &mut self,
-        chunk: &str,
-        now: Instant,
-    ) -> Result<Option<RuntimeStartupPayload>, ReadyLineError> {
+    pub fn push(&mut self, chunk: &str, now: Instant) -> Result<Option<ReadyLine>, ReadyLineError> {
         self.byte_len += chunk.len();
         if self.byte_len > READY_LINE_MAX_BYTES {
             return Err(ReadyLineError::Overflow);

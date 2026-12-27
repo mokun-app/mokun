@@ -30,7 +30,7 @@ pub(crate) async fn execute_runtime_action(
     // Only secret-bearing methods are touched; every other call keeps its
     // original params (including `undefined`) byte-for-byte.
     // Keychain reads block, so they run off the async worker.
-    if request.method == "updateSettings" {
+    if matches!(request.method.as_str(), "updateSettings" | "patchSettings") {
         let method = request.method.clone();
         let params = request.params.take();
         request.params = Some(

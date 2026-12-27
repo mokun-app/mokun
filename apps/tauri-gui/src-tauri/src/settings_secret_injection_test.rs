@@ -164,3 +164,67 @@ fn injects_blank_catalog_provider_keys_and_keeps_typed_ones() {
         "no stored key leaves the entry blank"
     );
 }
+
+fn store_with_patch_secrets() -> CredentialStore {
+    let store = CredentialStore::memory_only();
+    for (key, secret) in [
+        ("openAiApiKey", "sk-field-synthetic"),
+        ("providerApiKey:cerebras", "sk-keyed-synthetic"),
+        ("customProvider:eden:apiKey", "sk-slot-synthetic"),
+        ("customProviderApiKey", "sk-default-synthetic"),
+    ] {
+        store.set(key, secret).expect("set");
+    }
+    store
+}
+
+fn patched(patch: serde_json::Value) -> serde_json::Value {
+    let params = serde_json::json!({ "patch": patch, "workspaceRoot": "/w" });
+    let injected =
+        inject_settings_secrets("patchSettings", Some(params), &store_with_patch_secrets());
+    assert_eq!(injected["workspaceRoot"], "/w");
+    injected["patch"].clone()
+}
+
+#[test]
+fn a_patch_gets_the_stored_secret_for_each_blank_it_names() {
+    let patch = patched(serde_json::json!({
+        "openAiApiKey": "",
+        "customProviderApiKey": "",
+        "providerApiKeys": { "cerebras": "" },
+        "customProviders": {
+            "eden": { "apiKey": "" },
+            "default": { "apiKey": "", "name": "Mine" }
+        }
+    }));
+    assert_eq!(patch["openAiApiKey"], "sk-field-synthetic");
+    assert_eq!(patch["customProviderApiKey"], "sk-default-synthetic");
+    assert_eq!(patch["providerApiKeys"]["cerebras"], "sk-keyed-synthetic");
+    assert_eq!(
+        patch["customProviders"]["eden"]["apiKey"],
+        "sk-slot-synthetic"
+    );
+    assert_eq!(
+        patch["customProviders"]["default"],
+        serde_json::json!({ "apiKey": "sk-default-synthetic", "name": "Mine" })
+    );
+}
+
+#[test]
+fn a_patch_keeps_removals_typed_keys_unknown_blanks_and_names_nothing_new() {
+    let original = serde_json::json!({
+        "openAiApiKey": null,
+        "anthropicApiKey": "",
+        "exaApiKey": "typed",
+        "providerApiKeys": { "cerebras": null, "nobody": "" },
+        "customProviders": { "eden": null, "other": { "name": "Other" } },
+        "theme": "dark"
+    });
+    assert_eq!(patched(original.clone()), original);
+}
+
+#[test]
+fn a_patch_without_secrets_gains_no_field() {
+    let original = serde_json::json!({ "maxTokens": 100 });
+    assert_eq!(patched(original.clone()), original);
+}

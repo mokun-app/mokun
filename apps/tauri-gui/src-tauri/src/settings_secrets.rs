@@ -32,10 +32,6 @@ fn is_blank(value: Option<&serde_json::Value>) -> bool {
     }
 }
 
-/// Inject keyring secrets into an `updateSettings` payload so
-/// the tokens travel only over the native authenticated transport and never
-/// through the webview. Existing non-empty values win (a user-supplied key in
-/// the same call is honored).
 /// Per-slot credential keys follow the browser-safe contract in
 /// `settings-redaction.ts` (`customSlotCredentialKey`): the default slot rides
 /// the legacy top-level field, extra `custom:<id>` slots get a flat
@@ -54,70 +50,120 @@ pub(crate) fn keyed_provider_credential_key(provider_id: &str) -> String {
     format!("providerApiKey:{}", provider_id.trim())
 }
 
+/// Inject keyring secrets into an `updateSettings` or `patchSettings` payload so
+/// the tokens travel only over the native authenticated transport and never
+/// through the webview. A non-empty value in the same call wins (a key the user
+/// typed is honored).
 pub(crate) fn inject_settings_secrets(
     method: &str,
     params: Option<serde_json::Value>,
     credentials: &credentials::CredentialStore,
 ) -> serde_json::Value {
     let mut params = params.unwrap_or_else(|| serde_json::Value::Object(Default::default()));
-    let fields: &[&str] = if method == "updateSettings" {
-        &SETTINGS_SECRET_FIELDS
-    } else {
-        &[]
+    let (key, fill): (&str, FillSecrets) = match method {
+        "updateSettings" => ("settings", fill_settings),
+        "patchSettings" => ("patch", fill_patch),
+        _ => return params,
     };
-    if let Some(settings) = params
-        .get_mut("settings")
-        .and_then(|value| value.as_object_mut())
-    {
-        for field in fields {
-            if is_blank(settings.get(*field)) {
-                if let Ok(Some(secret)) = credentials.get(field) {
-                    settings.insert((*field).to_owned(), serde_json::Value::String(secret));
-                }
+    if let Some(object) = params.get_mut(key).and_then(|value| value.as_object_mut()) {
+        fill(object, credentials);
+    }
+    params
+}
+
+type JsonObject = serde_json::Map<String, serde_json::Value>;
+type FillSecrets = fn(&mut JsonObject, &credentials::CredentialStore);
+
+/// The stored secret under `key`, when the store has one and answers.
+fn stored(credentials: &credentials::CredentialStore, key: &str) -> Option<serde_json::Value> {
+    let secret = credentials.get(key).ok().flatten()?;
+    Some(serde_json::Value::String(secret))
+}
+
+/// A whole settings object: every blank or missing secret field gets the keyring value.
+fn fill_settings(settings: &mut JsonObject, credentials: &credentials::CredentialStore) {
+    for field in SETTINGS_SECRET_FIELDS {
+        if is_blank(settings.get(field)) {
+            if let Some(secret) = stored(credentials, field) {
+                settings.insert(field.to_owned(), secret);
             }
         }
-        if method == "updateSettings" {
-            if let Some(slots) = settings
-                .get_mut("customProviders")
-                .and_then(|value| value.as_array_mut())
-            {
-                for slot in slots {
-                    let Some(slot_object) = slot.as_object_mut() else {
-                        continue;
-                    };
-                    let Some(slot_id) = slot_object.get("id").and_then(|value| value.as_str())
-                    else {
-                        continue;
-                    };
-                    let key = custom_slot_credential_key(slot_id);
-                    // The default slot's secret rides the legacy top-level
-                    // field above; only blank slots get the keyring value so a
-                    // deliberately typed renderer key is never overwritten.
-                    if is_blank(slot_object.get("apiKey")) {
-                        if let Ok(Some(secret)) = credentials.get(&key) {
-                            slot_object
-                                .insert("apiKey".to_owned(), serde_json::Value::String(secret));
-                        }
-                    }
-                }
-            }
-            // Catalog providers: the runtime keeps their ids (values redacted)
-            // in `providerApiKeys`; fill each blank entry from the keyring.
-            if let Some(keys) = settings
-                .get_mut("providerApiKeys")
-                .and_then(|value| value.as_object_mut())
-            {
-                for (provider_id, value) in keys.iter_mut() {
-                    if !is_blank(Some(value)) {
-                        continue;
-                    }
-                    let key = keyed_provider_credential_key(provider_id);
-                    if let Ok(Some(secret)) = credentials.get(&key) {
-                        *value = serde_json::Value::String(secret);
-                    }
+    }
+    if let Some(slots) = settings
+        .get_mut("customProviders")
+        .and_then(|value| value.as_array_mut())
+    {
+        for slot in slots.iter_mut().filter_map(|slot| slot.as_object_mut()) {
+            let Some(slot_id) = slot.get("id").and_then(|value| value.as_str()) else {
+                continue;
+            };
+            let key = custom_slot_credential_key(slot_id);
+            // The default slot's secret rides the legacy top-level field above.
+            if is_blank(slot.get("apiKey")) {
+                if let Some(secret) = stored(credentials, &key) {
+                    slot.insert("apiKey".to_owned(), secret);
                 }
             }
         }
     }
-    params
+    // Catalog providers: the runtime keeps their ids (values redacted)
+    // in `providerApiKeys`; fill each blank entry from the keyring.
+    if let Some(keys) = settings
+        .get_mut("providerApiKeys")
+        .and_then(|value| value.as_object_mut())
+    {
+        for (provider_id, value) in keys.iter_mut() {
+            if is_blank(Some(value)) {
+                let key = keyed_provider_credential_key(provider_id);
+                if let Some(secret) = stored(credentials, &key) {
+                    *value = secret;
+                }
+            }
+        }
+    }
+}
+
+/// Replaces a blank string by the stored secret. `null` (remove) and a typed key
+/// stay, and so does a blank the store knows nothing about: the runtime keeps its own.
+fn fill_blank(
+    value: &mut serde_json::Value,
+    credentials: &credentials::CredentialStore,
+    key: &str,
+) {
+    if value.as_str() == Some("") {
+        if let Some(secret) = stored(credentials, key) {
+            *value = secret;
+        }
+    }
+}
+
+/// A patch (`settings-patch.ts`): only what it names is filled, nothing is added.
+fn fill_patch(patch: &mut JsonObject, credentials: &credentials::CredentialStore) {
+    for field in SETTINGS_SECRET_FIELDS {
+        if let Some(value) = patch.get_mut(field) {
+            fill_blank(value, credentials, field);
+        }
+    }
+    if let Some(keys) = patch
+        .get_mut("providerApiKeys")
+        .and_then(|value| value.as_object_mut())
+    {
+        for (provider_id, value) in keys.iter_mut() {
+            fill_blank(
+                value,
+                credentials,
+                &keyed_provider_credential_key(provider_id),
+            );
+        }
+    }
+    if let Some(slots) = patch
+        .get_mut("customProviders")
+        .and_then(|value| value.as_object_mut())
+    {
+        for (slot_id, fields) in slots.iter_mut() {
+            if let Some(value) = fields.get_mut("apiKey") {
+                fill_blank(value, credentials, &custom_slot_credential_key(slot_id));
+            }
+        }
+    }
 }

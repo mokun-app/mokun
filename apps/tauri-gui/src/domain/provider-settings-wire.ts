@@ -20,9 +20,12 @@ export function withoutFlatProviderFields(
   return rest;
 }
 
-/** `updateSettings` params with their `settings` free of the flat mirror; other params pass through. */
-export function nestedUpdateSettingsParams(params: unknown): unknown {
+/** A settings write's params free of the flat mirror: `updateSettings`' record, `patchSettings`' patch. */
+export function nestedSettingsParams(method: string, params: unknown): unknown {
+  const key =
+    method === "updateSettings" ? "settings" : method === "patchSettings" ? "patch" : null;
+  if (key === null) return params;
   const record = asRecord(params);
-  const settings = record ? asRecord(record.settings) : undefined;
-  return record && settings ? { ...record, settings: withoutFlatProviderFields(settings) } : params;
+  const written = record ? asRecord(record[key]) : undefined;
+  return record && written ? { ...record, [key]: withoutFlatProviderFields(written) } : params;
 }

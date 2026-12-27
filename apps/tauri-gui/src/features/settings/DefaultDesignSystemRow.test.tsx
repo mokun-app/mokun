@@ -54,9 +54,7 @@ describe("DefaultDesignSystemRow", () => {
     fireEvent.click(trigger);
     fireEvent.click(await screen.findByRole("radio", { name: "Acme Brand" }));
     await waitFor(() =>
-      expect(save).toHaveBeenLastCalledWith({
-        designEverywhere: true,
-        browserDeveloperMode: true,
+      expect(save).toHaveBeenLastCalledWith(expect.anything(), {
         defaultDesignSystem: "acme-brand"
       })
     );
@@ -64,11 +62,7 @@ describe("DefaultDesignSystemRow", () => {
     fireEvent.click(screen.getByRole("button", { name: "Design system" }));
     fireEvent.click(await screen.findByRole("radio", { name: "None" }));
     await waitFor(() =>
-      expect(save).toHaveBeenLastCalledWith({
-        designEverywhere: true,
-        browserDeveloperMode: true,
-        defaultDesignSystem: ""
-      })
+      expect(save).toHaveBeenLastCalledWith(expect.anything(), { defaultDesignSystem: "" })
     );
   });
 

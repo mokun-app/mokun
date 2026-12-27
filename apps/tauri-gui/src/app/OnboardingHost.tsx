@@ -9,7 +9,7 @@
 import type { JSX, ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ChatStore } from "../application/chat-store.js";
-import { requireDone } from "../application/command-outcome.js";
+import { writeSettingsPatch } from "../application/settings-write.js";
 import { isRecord } from "../domain/is-record.js";
 import { hydrateChatAppearancePrefs } from "../features/chat/chat-appearance-prefs.js";
 import { OnboardingView } from "../features/onboarding/OnboardingView.js";
@@ -44,8 +44,8 @@ function settingsPorts(chatStore: ChatStore): OnboardingDeps["settings"] {
       const outcome = await chatStore.executeRaw("getSettings", undefined);
       return outcome.kind === "ok" && isRecord(outcome.result) ? outcome.result : null;
     },
-    save: async (settings) => {
-      requireDone(await chatStore.command("updateSettings", { settings }));
+    save: async (settings, patch) => {
+      await writeSettingsPatch(chatStore, patch, () => settings);
       hydrateChatAppearancePrefs(settings);
     }
   };

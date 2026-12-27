@@ -8,7 +8,9 @@ npm run build && node apps/tui/build.mjs
 node apps/tui/dist/main.mjs /path/to/project
 ```
 
-It attaches to a running runtime for that folder, otherwise it starts one and stops it on exit.
+It takes the runtime of that folder from `mokun runtime ensure`: the running one, or a shared one
+that is started. Quitting only closes the connection; a shared runtime ends by itself once no client
+and no work is left.
 
 ## Beside the desktop app
 

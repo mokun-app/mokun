@@ -2,17 +2,14 @@
 //!
 //! Launches only the bundled Node executable with the bundled CLI entry and a
 //! controlled argv/environment (mirroring `RuntimeManager.swift`), parses a
-//! bounded ready line, drains pipes afterwards, and tears down the whole
-//! process tree on stop. Attaching to an already-running runtime (lease
-//! discovery) is intentionally not implemented here: the CLI lockfile identity
-//! rules belong to the existing lease owner, and inventing a second lease is
-//! an explicit anti-pattern. Until that adapter lands, this owner only manages
-//! processes it started.
+//! bounded ready line, drains pipes afterwards, and hands out the runtime
+//! handle (`runtime_process`). A folder that a runtime already serves refuses
+//! the start; `runtime_attach` then joins that one through its lease.
 //!
 //! Two roles share this owner: the desktop window's runtime and the iOS
 //! companion runtime (`gui run --companion`, driven by `companion.rs`). Their
 //! argv/env come from one pure `launch_spec` so the sandbox floor and parent
-//! watchdog can never diverge between them.
+//! watchdog can never diverge between them. The companion never attaches.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -26,17 +23,20 @@ use tokio::sync::oneshot;
 
 use crate::process::ProcessGuard;
 use crate::ready_line::{
-    start_wait, ReadyLineBuffer, ReadyLineError, RuntimeStartupPayload, StartWait,
+    start_wait, ReadyLine, ReadyLineBuffer, ReadyLineError, Refusal, StartWait,
 };
 use crate::runtime_stderr::{drain_lossy_lines, RecentStderr};
+
+#[path = "runtime_attach.rs"]
+pub mod attach;
+#[path = "runtime_process.rs"]
+mod handle;
+use handle::OwnedChild;
+pub use handle::RuntimeProcess;
 
 /// Grace period between `SIGTERM`/job terminate and forced `SIGKILL`.
 pub const STOP_GRACE: Duration = Duration::from_millis(400);
 
-/// How long a Windows runtime asked to stop (stdin closed) gets before its job
-/// is terminated: its own shutdown deadline is 3 s.
-#[cfg(windows)]
-const WINDOWS_STOP_REQUEST_GRACE: Duration = Duration::from_millis(3_500);
 /// How long a failed start waits for stderr to close, so the lines a dying
 /// child wrote last are in the error.
 /// @provenance design
@@ -52,6 +52,10 @@ pub enum SidecarError {
     EarlyExit,
     #[error(transparent)]
     ReadyLine(#[from] ReadyLineError),
+    #[error("a Mokun runtime already serves this folder")]
+    Refused(Refusal),
+    #[error(transparent)]
+    Attach(#[from] attach::AttachError),
     #[error("{cause}\nruntime stderr:\n{stderr}")]
     StartupFailed {
         cause: Box<SidecarError>,
@@ -178,54 +182,6 @@ fn runtime_stdin() -> Stdio {
     }
 }
 
-/// A runtime process this shell started and therefore owns.
-pub struct RuntimeProcess {
-    child: Child,
-    guard: ProcessGuard,
-    payload: RuntimeStartupPayload,
-}
-
-impl Drop for RuntimeProcess {
-    fn drop(&mut self) {
-        // App shutdown can drop managed state without running an async Tauri
-        // command. The platform guard handles descendants; this covers the
-        // direct child until the guard is dropped as well.
-        let _ = self.child.start_kill();
-    }
-}
-
-impl RuntimeProcess {
-    pub fn payload(&self) -> &RuntimeStartupPayload {
-        &self.payload
-    }
-
-    /// Non-blocking exit probe: `Some(code)` once the child has exited
-    /// (`None` inside when it was killed by a signal), `None` while running.
-    pub fn try_exit_code(&mut self) -> Option<Option<i32>> {
-        match self.child.try_wait() {
-            Ok(Some(status)) => Some(status.code()),
-            Ok(None) => None,
-            // An unreadable status is treated as exited: the owner must not
-            // keep advertising a listener it cannot vouch for.
-            Err(_) => Some(None),
-        }
-    }
-
-    pub async fn stop(&mut self) {
-        // Windows has no SIGTERM: closing the runtime's stdin is the stop
-        // request, so it can release what its sandboxed commands hold before
-        // the job is terminated.
-        #[cfg(windows)]
-        {
-            drop(self.child.stdin.take());
-            let _ = tokio::time::timeout(WINDOWS_STOP_REQUEST_GRACE, self.child.wait()).await;
-        }
-        self.guard.terminate(STOP_GRACE).await;
-        let _ = self.child.start_kill();
-        let _ = self.child.wait().await;
-    }
-}
-
 /// Bind scope for the iOS companion listener (runtime `MOKUN_COMPANION_BIND`).
 /// Loopback is the runtime default; all-interfaces is the runtime's explicit
 /// pairing opt-in and is only ever chosen by the user.
@@ -330,7 +286,7 @@ pub fn launch_spec(
         // settings cannot fall below it. Where the required containment cannot
         // initialize (no adapter on Linux/Windows yet), shell spawns fail
         // closed instead of launching unsandboxed.
-        ("MOKUN_OS_SHELL_SANDBOX_FLOOR", "require".into()),
+        ("MOKUN_OS_SHELL_SANDBOX_FLOOR", attach::SANDBOX_FLOOR.into()),
     ];
     if let Some(cache) = compile_cache {
         env.push(("NODE_COMPILE_CACHE", cache.as_os_str().to_os_string()));
@@ -410,25 +366,8 @@ fn role_name(role: &RuntimeRole) -> &'static str {
     }
 }
 
-async fn spawn_role(
-    paths: &SidecarPaths,
-    workspace_root: &Path,
-    port: u16,
-    role: &RuntimeRole,
-) -> Result<RuntimeProcess, SidecarError> {
-    // The runtime's first opens are its slowest part on a cold start.
-    crate::startup_warm::warm(&paths.bundle_root);
-    let compile_cache = prepare_node_compile_cache();
-    let log_dir = crate::runtime_log::shared().map(|log| log.dir());
-    let spec = launch_spec(
-        paths,
-        workspace_root,
-        port,
-        role,
-        std::process::id(),
-        compile_cache.as_deref(),
-        log_dir,
-    );
+/// The command of one launch, with its pipes and platform flags.
+fn command_for(spec: &LaunchSpec) -> Command {
     let mut std_command = std::process::Command::new(&spec.program);
     std_command
         .args(&spec.args)
@@ -453,13 +392,30 @@ async fn spawn_role(
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         std_command.creation_flags(CREATE_NO_WINDOW);
     }
+    Command::from(std_command)
+}
 
-    let mut command = Command::from(std_command);
-    // If the handshake below fails, drop-kill the child instead of orphaning a
-    // live runtime that keeps holding its loopback port.
-    command.kill_on_drop(true);
+async fn spawn_role(
+    paths: &SidecarPaths,
+    workspace_root: &Path,
+    port: u16,
+    role: &RuntimeRole,
+) -> Result<RuntimeProcess, SidecarError> {
+    // The runtime's first opens are its slowest part on a cold start.
+    crate::startup_warm::warm(&paths.bundle_root);
+    let compile_cache = prepare_node_compile_cache();
+    let log_dir = crate::runtime_log::shared().map(|log| log.dir());
+    let spec = launch_spec(
+        paths,
+        workspace_root,
+        port,
+        role,
+        std::process::id(),
+        compile_cache.as_deref(),
+        log_dir,
+    );
     let started = std::time::Instant::now();
-    let mut child = command.spawn().map_err(|error| {
+    let child = command_for(&spec).spawn().map_err(|error| {
         crate::runtime_log::sidecar_event(&format!("spawn failed: {error}"));
         SidecarError::Spawn(error.to_string())
     })?;
@@ -471,29 +427,30 @@ async fn spawn_role(
 
     let guard =
         ProcessGuard::attach(&child).map_err(|error| SidecarError::Spawn(error.to_string()))?;
-
-    let payload = match await_ready(&mut child).await {
-        Ok(payload) => {
-            crate::runtime_log::sidecar_event(&format!(
-                "runtime ready after {} ms",
-                started.elapsed().as_millis()
-            ));
-            payload
+    // Killed on every way out of the handshake below, so a failed start never
+    // orphans a live runtime that keeps holding its loopback port.
+    let mut child = OwnedChild::new(child);
+    let ready = match child.get_mut() {
+        Some(child) => await_ready(child).await,
+        None => Err(SidecarError::EarlyExit),
+    };
+    let elapsed = started.elapsed().as_millis();
+    let payload = match ready {
+        Ok(ReadyLine::Ready(payload)) => payload,
+        Ok(ReadyLine::Refused(refusal)) => {
+            crate::runtime_log::sidecar_event("start refused: the folder has a runtime");
+            return Err(SidecarError::Refused(refusal));
         }
         Err(error) => {
             crate::runtime_log::sidecar_event(&format!(
-                "runtime not ready after {} ms: {error}",
-                started.elapsed().as_millis()
+                "runtime not ready after {elapsed} ms: {error}"
             ));
             return Err(error);
         }
     };
-
-    Ok(RuntimeProcess {
-        child,
-        guard,
-        payload,
-    })
+    crate::runtime_log::sidecar_event(&format!("runtime ready after {elapsed} ms"));
+    let releasable = matches!(role, RuntimeRole::Desktop { .. });
+    Ok(RuntimeProcess::spawned(child, guard, payload, releasable))
 }
 
 /// Startup handshake over the child's pipes. Stderr is read from the first
@@ -501,7 +458,7 @@ async fn spawn_role(
 /// pipe fills — Windows gives an anonymous pipe a few KiB and Node writes
 /// stdio pipes blocking there — so the child would stall before it ever
 /// signals readiness. A failed handshake carries the latest stderr lines.
-pub async fn await_ready(child: &mut Child) -> Result<RuntimeStartupPayload, SidecarError> {
+pub async fn await_ready(child: &mut Child) -> Result<ReadyLine, SidecarError> {
     let stdout = child
         .stdout
         .take()
@@ -522,7 +479,7 @@ pub async fn await_ready(child: &mut Child) -> Result<RuntimeStartupPayload, Sid
 /// each `SLOW_START_MARK` it is still booting is written to the runtime log.
 pub async fn read_ready_line(
     lines: &mut Lines<BufReader<ChildStdout>>,
-) -> Result<RuntimeStartupPayload, SidecarError> {
+) -> Result<ReadyLine, SidecarError> {
     let mut buffer = ReadyLineBuffer::new();
     let began = tokio::time::Instant::now();
     loop {

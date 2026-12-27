@@ -11,7 +11,7 @@
 use std::io;
 use std::time::Duration;
 use tokio::process::Child;
-use win32job::Job;
+use win32job::{ExtendedLimitInfo, Job};
 
 // `win32job` 2.x no longer wraps job termination, so the one call we need is
 // declared directly. The process handle comes from the child tokio already
@@ -53,6 +53,18 @@ impl ProcessGuard {
             return Ok(Self { job: None });
         }
         Ok(Self { job: Some(job) })
+    }
+
+    /// The processes outlive this guard: kill-on-close is lifted before the handle closes.
+    pub fn disarm(&mut self) {
+        let Some(job) = self.job.take() else {
+            return;
+        };
+        if let Err(error) = job.set_extended_limit_info(&ExtendedLimitInfo::new()) {
+            eprintln!("[process] kill-on-close not lifted; the job stays open: {error}");
+            // Closing the handle would kill a runtime other clients use.
+            std::mem::forget(job);
+        }
     }
 
     pub async fn terminate(&self, _grace: Duration) {

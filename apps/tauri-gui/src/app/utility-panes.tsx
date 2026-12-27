@@ -63,7 +63,7 @@ export function providersPaneNode(input: UtilityPanesInput): ReactNode {
         actions={input.actions.providersActions}
         settingsActions={{
           load: commands.loadSettings,
-          save: (next) => commands.saveSettings(next)
+          save: commands.saveSettings
         }}
         credentialBridge={input.credentialBridge}
         activeModel={commands.settings.activeModel}

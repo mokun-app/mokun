@@ -14,6 +14,8 @@ import {
   type SettingsState
 } from "../application/settings-store.js";
 import { requireDone } from "../application/command-outcome.js";
+import { writeSettingsPatch } from "../application/settings-write.js";
+import type { SettingsRecordPort } from "../features/settings/save-settings-patch.js";
 import { isRecord } from "../domain/is-record.js";
 import { hydrateChatAppearancePrefs } from "../features/chat/chat-appearance-prefs.js";
 import {
@@ -116,9 +118,9 @@ export function useModelSettingsCommands(
     return outcome.kind === "ok" && isRecord(outcome.result) ? outcome.result : null;
   }, [chatStore]);
 
-  const saveSettings = useCallback(
-    async (next: Record<string, unknown>): Promise<void> => {
-      requireDone(await chatStore.command("updateSettings", { settings: next }));
+  const saveSettings = useCallback<SettingsRecordPort["save"]>(
+    async (next, patch) => {
+      await writeSettingsPatch(chatStore, patch, () => next);
       // Live consumers (transcript reveal, desk pet, notification level) read the mirror.
       hydrateChatAppearancePrefs(next);
       // A saved provider or model must reach the composer picker.

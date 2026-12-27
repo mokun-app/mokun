@@ -21,6 +21,10 @@ use crate::keep_alive_handover::{ForegroundClaims, Starting};
 use crate::sidecar::RuntimeProcess;
 use crate::{recent_workspaces, AppState};
 
+#[path = "keep_alive_targets.rs"]
+mod targets;
+pub use targets::{covered_by_foreground, same_path};
+
 /// Key of the background chat-space runtime: the Chat Workspace's own scheduled
 /// agents keep firing while a code project holds the foreground runtime.
 pub const CHAT_SPACE_KEY: &str = "chat-space";
@@ -112,35 +116,6 @@ impl Drop for ForegroundClaim {
     }
 }
 
-/// Whether two workspace paths name the same folder: separators and trailing slashes aside, and
-/// case too for a Windows path (drive letter or UNC).
-pub fn same_path(first: &str, second: &str) -> bool {
-    fn normal(path: &str) -> String {
-        let slashed = path.replace('\\', "/");
-        let trimmed = if slashed.len() > 1 {
-            slashed.trim_end_matches('/')
-        } else {
-            slashed.as_str()
-        };
-        let drive =
-            path.as_bytes().get(1) == Some(&b':') && path.as_bytes()[0].is_ascii_alphabetic();
-        if drive || path.starts_with("\\\\") {
-            trimmed.to_lowercase()
-        } else {
-            trimmed.to_owned()
-        }
-    }
-    normal(first) == normal(second)
-}
-
-/// Whether the foreground runtime (path, surface) already serves `target`.
-/// One chat runtime serves every chat project: any foreground chat covers the space.
-pub fn covered_by_foreground(foreground: Option<(&str, &str)>, surface: &str, path: &str) -> bool {
-    foreground.is_some_and(|(foreground_path, foreground_surface)| {
-        foreground_surface == surface && (surface == "chat" || same_path(foreground_path, path))
-    })
-}
-
 impl KeepAliveRuntimes {
     /// Where the background code runtimes listen: the Code sidebar asks them for their chats' activity.
     pub async fn code_endpoints(&self) -> Vec<crate::runtime_pool::Endpoint> {
@@ -162,9 +137,13 @@ impl KeepAliveRuntimes {
         let _syncing = self.syncing.lock().await;
         let mut inner = self.inner.lock().await;
         inner.wanted.clear();
-        for (_, mut background) in inner.running.drain() {
-            background.process.stop().await;
-        }
+        futures_util::future::join_all(
+            inner
+                .running
+                .drain()
+                .map(|(_, mut background)| async move { background.process.stop().await }),
+        )
+        .await;
     }
 }
 
@@ -262,7 +241,8 @@ async fn drop_stale(inner: &mut Inner, claims: &ForegroundClaims, keep: &[String
         };
         let exited = background.process.try_exit_code().is_some();
         background.process.stop().await;
-        if exited {
+        // A joined runtime that ends when nobody needs it has not crashed.
+        if exited && !background.process.is_attached() {
             inner
                 .crashes
                 .note_exit(&id, background.started.elapsed(), now);

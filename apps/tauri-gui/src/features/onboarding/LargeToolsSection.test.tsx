@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { SettingsRecordPort } from "../settings/save-settings-patch.js";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { JSX } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -62,10 +63,10 @@ function following(
   };
 }
 
-function depsWith(save: (settings: Record<string, unknown>) => Promise<void>): OnboardingDeps {
+function depsWith(save: SettingsRecordPort["save"]): OnboardingDeps {
   let record: Record<string, unknown> = { themeId: "system" };
-  const stored = (next: Record<string, unknown>): Promise<void> =>
-    save(next).then(() => {
+  const stored: SettingsRecordPort["save"] = (next, patch) =>
+    save(next, patch).then(() => {
       record = next;
     });
   return {
@@ -87,8 +88,7 @@ describe("LargeToolsSection", () => {
     render(<Harness deps={depsWith(save)} />);
     fireEvent.click(await screen.findByRole("switch", { name: "PowerPoint" }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    expect(save).toHaveBeenCalledWith({
-      themeId: "system",
+    expect(save).toHaveBeenCalledWith(expect.anything(), {
       chatDisabledTools: ["edit_slides", "make_slides"],
       chatEnabledTools: []
     });
@@ -126,14 +126,14 @@ describe("LargeToolsSection", () => {
     expect(screen.getByLabelText("off").textContent).toBe("1");
     fireEvent.click(toggle);
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    expect(save).toHaveBeenLastCalledWith({
+    expect(save).toHaveBeenLastCalledWith(expect.anything(), {
       chatDisabledTools: [],
       chatEnabledTools: ["make_slides"]
     });
     await waitFor(() => expect(screen.getByLabelText("off").textContent).toBe("0"));
     fireEvent.click(screen.getByRole("switch", { name: "PowerPoint" }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
-    expect(save).toHaveBeenLastCalledWith({ chatDisabledTools: [], chatEnabledTools: [] });
+    expect(save).toHaveBeenLastCalledWith(expect.anything(), { chatEnabledTools: [] });
   });
 
   it("puts the switch back and says why when the save fails", async () => {
@@ -161,7 +161,8 @@ describe("LargeToolsSection", () => {
     fireEvent.click(toggle);
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
     expect(save).toHaveBeenCalledWith(
-      expect.objectContaining({ defaultModel: "picked-meanwhile" })
+      expect.objectContaining({ defaultModel: "picked-meanwhile" }),
+      { chatDisabledTools: ["edit_slides", "make_slides"], chatEnabledTools: [] }
     );
     cleanup();
 

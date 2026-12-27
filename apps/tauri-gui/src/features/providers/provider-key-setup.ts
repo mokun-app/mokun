@@ -27,14 +27,11 @@ import {
   type ProviderTestResult,
   type SettingsRecord
 } from "./provider-settings-model.js";
-import { changeSettingsRecord } from "../settings/save-settings-patch.js";
+import { changeSettingsRecord, type SettingsRecordPort } from "../settings/save-settings-patch.js";
 import { uiText } from "../../i18n/ui-text.js";
 
 export interface ProviderSetupPorts {
-  settings: {
-    load: () => Promise<SettingsRecord | null>;
-    save: (settings: SettingsRecord) => Promise<void>;
-  };
+  settings: SettingsRecordPort;
   providers: {
     test: (provider?: string) => Promise<ProviderTestResult>;
     getModels: (provider?: string) => Promise<ProviderModelsResult>;

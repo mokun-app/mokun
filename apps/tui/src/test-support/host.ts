@@ -1,11 +1,14 @@
 /** A real `App` over a recorded store and a screen that only collects the boxes it is asked to show. */
 
+import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import type { TUI } from "@earendil-works/pi-tui";
 
 import type { ChatStore } from "../../../tauri-gui/src/application/chat-store.js";
+import { commandOutcomeOf } from "../../../tauri-gui/src/application/command-outcome.js";
 import { INITIAL_CHAT_STORE_VIEW } from "../../../tauri-gui/src/application/chat-store-view.js";
 
 import { App } from "../app.js";
+import { isRecord } from "../commands/values.js";
 import type { ListPanel } from "../ui/panel.js";
 
 export interface TestHost {
@@ -35,12 +38,25 @@ export function testHost(
     }
   } as unknown as TUI;
   const snapshot = { ...INITIAL_CHAT_STORE_VIEW, ...view };
+  // An answer of `{ unknownMethod: true }` is an older runtime's refusal.
+  const executeRaw = async (method: string, params: unknown): Promise<ExecuteOutcome> => {
+    calls.push([method, params]);
+    const answer = answers[method];
+    if (isRecord(answer) && answer.unknownMethod === true) {
+      return {
+        kind: "envelopeError",
+        id: "1",
+        code: 404,
+        message: `Unknown action: ${method}`
+      };
+    }
+    return { kind: "ok", id: "1", result: answer ?? { success: true } };
+  };
   const store = {
     getSnapshot: () => snapshot,
-    executeRaw: async (method: string, params: unknown) => {
-      calls.push([method, params]);
-      return { kind: "ok", id: "1", result: answers[method] ?? { success: true } };
-    }
+    executeRaw,
+    command: async (method: string, params: unknown) =>
+      commandOutcomeOf(await executeRaw(method, params))
   } as unknown as ChatStore;
   const app = new App(tui, store, process.cwd());
   const top = () => boxes.at(-1) as ListPanel;

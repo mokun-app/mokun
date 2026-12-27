@@ -10,7 +10,7 @@ const wren = { provider: "openai", model: "wren" };
 /** The pane read `shown`; the runtime holds `stored` by the time an edit is saved. */
 function edits(shown: SettingsRecord | null, stored: SettingsRecord | null) {
   const pane = { record: shown };
-  const save = vi.fn(async (_next: SettingsRecord) => {});
+  const save = vi.fn(async (_next: SettingsRecord, _patch: SettingsRecord) => {});
   const hook = renderHook(() =>
     useProviderSettingsEdits({
       settings: pane.record,
@@ -39,8 +39,10 @@ describe("useProviderSettingsEdits", () => {
   it("does not flip back a model another window switched on meanwhile", async () => {
     const { hook, save } = edits({ enabledModels: [] }, { enabledModels: [finch] });
     act(() => hook.result.current.toggleModel("openai", "finch"));
+    // The next write goes through the same queue: once it is out, the toggle wrote nothing.
+    act(() => hook.result.current.setReliabilityTier("capable"));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    expect(enabledModelsFrom(save.mock.calls[0]![0])).toEqual([finch]);
+    expect(save.mock.calls[0]?.[1]).toEqual({ modelReliabilityTierOverride: "capable" });
   });
 
   it("saves nothing without the stored record and shows the old state again", async () => {

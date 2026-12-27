@@ -230,6 +230,7 @@ const PARITY_LOCAL_SERVERS = [
 export function registerSettingsResponders(scripted: ParityScripted): void {
   scripted.respondOk("getSettings", () => structuredClone(PARITY_SETTINGS));
   scripted.respondOk("updateSettings", () => ({ success: true }));
+  scripted.respondOk("patchSettings", () => ({ success: true }));
   scripted.respondOk("setModel", () => ({ success: true }));
   scripted.respondOk("listProviders", () => ({ providers: structuredClone(PARITY_PROVIDERS) }));
   scripted.respondOk("testConnection", () => ({ success: true, models: ["qwen-35b"] }));

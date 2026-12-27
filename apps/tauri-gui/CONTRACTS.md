@@ -50,9 +50,19 @@ Rust owns a single runtime lifecycle per app/workspace connection:
 - never stop a runtime owned by another client;
 - report structured startup and exit failures to the UI.
 
-Current conformance: spawn, ready-line parsing, manifest verification and process
-cleanup adapters exist. Attach discovery, complete crash recovery and packaged
-Windows/Linux lifecycle evidence remain open.
+One runtime serves a folder and mode. A refused start joins the incumbent
+(`runtime_attach.rs`): lease by identity, `/health`, same protocol version
+and sandbox floor `require`, else the connect fails with a code at the start of
+the message (`runtime_protocol_mismatch`, `runtime_sandbox_floor`,
+`runtime_unreachable`). An attached runtime is never signalled. Stopping a
+spawned desktop runtime closes the shell's socket, asks `releaseRuntime` and
+terminates only when the answer is not `kept`; the companion is always
+terminated. On Windows a kept runtime's job loses kill-on-close before its
+handle closes; an app that dies without quitting still takes its job along.
+
+Current conformance: spawn, attach, release, ready-line parsing, manifest
+verification and process cleanup adapters exist. Complete crash recovery and
+packaged Windows/Linux lifecycle evidence remain open.
 
 ## 3. Native transport contract
 
@@ -775,6 +785,12 @@ skills and paths. Rust persists only native preferences and OS credential
 handles. The renderer may display masked/absent state but never receive stored
 secret values as general UI state.
 
+A settings change writes only what it changed (`patchSettings`; the whole
+`updateSettings` write only for a runtime without it), so clients of one shared
+runtime do not overwrite each other. Still whole: the settings import and the
+secret sync, which writes back what it read so native can fill in the keyring
+values.
+
 Cross-project memory reuses the canonical chat-project `memoryLinks` manifest
 field. The client may select at most eight existing, non-shared, non-self project
 IDs; the runtime resolver expands those IDs as additional read scopes only.
@@ -790,7 +806,8 @@ Custom provider slots require independent credential identity. An entered key
 must never be silently discarded or cleared. Slot keys come from
 `customSlotCredentialKey`; Rust `inject_settings_secrets` fills a blank
 `customProviders[].apiKey` from the keyring and never overwrites a key the
-renderer typed.
+renderer typed. In `patchSettings` it fills only the blank secrets the patch
+names; `null` passes through as a removal.
 
 ## 11. Mandatory sandbox contract
 

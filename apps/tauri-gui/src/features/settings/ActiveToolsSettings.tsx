@@ -16,6 +16,7 @@ import {
   type ActiveToolGroupView,
   type ActiveToolView
 } from "../../domain/active-tools.js";
+import type { SettingsRecordPort } from "./save-settings-patch.js";
 import { useToolSwitches, type ToolCatalogLoader } from "./use-tool-switches.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
@@ -24,10 +25,8 @@ import { Spinner } from "../../ui/primitives/Spinner.js";
 import { paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { SettingsNote, SettingsRow, SettingsToggleRow } from "./settings-controls.js";
 
-export interface ActiveToolsActions {
+export interface ActiveToolsActions extends SettingsRecordPort {
   loadCatalog: ToolCatalogLoader;
-  load: () => Promise<Record<string, unknown> | null>;
-  save: (settings: Record<string, unknown>) => Promise<void>;
 }
 
 function TokenTotal({

@@ -5,9 +5,16 @@ fn valid_line() -> String {
     r#"{"port":5123,"pid":1234,"token":"secret","buildHash":"abc"}"#.to_owned()
 }
 
+fn ready(line: ReadyLine) -> RuntimeStartupPayload {
+    match line {
+        ReadyLine::Ready(payload) => payload,
+        ReadyLine::Refused(refusal) => panic!("refused: {refusal:?}"),
+    }
+}
+
 #[test]
 fn parses_the_single_gui_server_line() {
-    let payload = parse_ready_line(&valid_line()).expect("valid payload");
+    let payload = ready(parse_ready_line(&valid_line()).expect("valid payload"));
     assert_eq!(
         payload,
         RuntimeStartupPayload {
@@ -55,6 +62,7 @@ fn buffer_handles_fragmented_reads() {
     let payload = buffer
         .push("23,\"pid\":1,\"token\":\"t\",\"buildHash\":\"b\"}\n", now)
         .expect("complete line")
+        .map(ready)
         .expect("payload present");
     assert_eq!(payload.port, 5123);
 }
@@ -112,5 +120,45 @@ fn start_wait_never_sleeps_beyond_the_cap_and_then_gives_up() {
     assert_eq!(
         start_wait(READY_LINE_CAP + Duration::from_secs(5)),
         StartWait::GiveUp
+    );
+}
+
+#[test]
+fn reads_a_refused_start_with_the_runtime_that_has_the_folder() {
+    let line = r#"{"refused":{"code":"runtime_already_running","incumbent":{"pid":42,"port":5123,"instanceId":"rt-1","lifetime":"clients","buildHash":"abc","protocolVersion":1}}}"#;
+    assert_eq!(
+        parse_ready_line(line),
+        Ok(ReadyLine::Refused(Refusal {
+            code: RefusalCode::AlreadyRunning,
+            incumbent: Some(Incumbent {
+                pid: 42,
+                port: 5123,
+                instance_id: Some("rt-1".into()),
+            }),
+        }))
+    );
+}
+
+#[test]
+fn reads_a_refusal_that_names_nobody() {
+    for line in [
+        r#"{"refused":{"code":"runtime_starting"}}"#,
+        r#"{"refused":{"code":"runtime_starting","incumbent":{"pid":42}}}"#,
+    ] {
+        assert_eq!(
+            parse_ready_line(line),
+            Ok(ReadyLine::Refused(Refusal {
+                code: RefusalCode::Starting,
+                incumbent: None,
+            }))
+        );
+    }
+}
+
+#[test]
+fn an_unknown_refusal_fails_closed() {
+    assert_eq!(
+        parse_ready_line(r#"{"refused":{"code":"later"}}"#),
+        Err(ReadyLineError::MissingFields)
     );
 }

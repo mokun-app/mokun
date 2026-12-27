@@ -93,8 +93,8 @@ export function useCustomizeSurface(input: CustomizeSurfaceInput): CustomizeSurf
   const indexActions = useMemo(
     () => ({
       load: deps.actions.load,
-      save: async (next: Record<string, unknown>) => {
-        await deps.actions.save(next);
+      save: async (next: Record<string, unknown>, patch: Record<string, unknown>) => {
+        await deps.actions.save(next, patch);
         setSearchEnabled(next.projectKnowledgeEnabled === true);
       }
     }),

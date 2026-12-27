@@ -4,6 +4,7 @@
  * choose the live model, the ChatGPT plan sign-in).
  */
 
+import type { SettingsRecordPort } from "../settings/save-settings-patch.js";
 import type { LocalModelActions } from "../local-models/local-model-actions.js";
 import type { ChatgptPlanActions } from "./chatgpt-plan.js";
 import type { LocalServer } from "./local-servers.js";
@@ -39,7 +40,4 @@ export interface ProviderActions {
   chooseModel?: (model: string, provider: string) => Promise<boolean>;
 }
 
-export interface ProviderSettingsActions {
-  load: () => Promise<Record<string, unknown> | null>;
-  save: (settings: Record<string, unknown>) => Promise<void>;
-}
+export type ProviderSettingsActions = SettingsRecordPort;

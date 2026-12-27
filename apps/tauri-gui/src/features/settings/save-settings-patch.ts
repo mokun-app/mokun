@@ -1,21 +1,23 @@
 /**
- * The one write path of a settings pane: only what the pane changed, applied
- * to the record as it is now. `updateSettings` takes the whole record, and
- * several panes are on screen at once (search results), so a pane that wrote
- * back its own copy would undo what its neighbours saved.
+ * The one write path of a settings pane: only what the pane changed, taken
+ * against the record as it is now. Several panes are on screen at once (search
+ * results) and several clients share a runtime, so a pane that wrote back its
+ * own copy would undo what the others saved.
  */
 
 import { uiText } from "../../i18n/ui-text.js";
+import { settingsPatchBetween, type SettingsPatch } from "./settings-patch.js";
 
 export interface SettingsRecordPort {
   load: () => Promise<Record<string, unknown> | null>;
-  save: (settings: Record<string, unknown>) => Promise<void>;
+  /** `patch` is what to write, `settings` the whole record as it stands after it. */
+  save: (settings: Record<string, unknown>, patch: SettingsPatch) => Promise<void>;
 }
 
-/** Writes run one after another: two read-modify-writes must not interleave. */
+/** Writes run one after another: a change reads what the one before it wrote. */
 let writes: Promise<unknown> = Promise.resolve();
 
-/** Saves what `change` makes of the stored record; the same record back saves nothing. */
+/** Saves what `change` makes of the stored record; nothing changed saves nothing. */
 export function changeSettingsRecord(
   port: SettingsRecordPort,
   change: (record: Record<string, unknown>) => Record<string, unknown>
@@ -24,7 +26,8 @@ export function changeSettingsRecord(
     const record = await port.load();
     if (!record) throw new Error(uiText("settings.generic.noRecord"));
     const next = change(record);
-    if (next !== record) await port.save(next);
+    const patch = settingsPatchBetween(record, next);
+    if (Object.keys(patch).length > 0) await port.save(next, patch);
   });
   writes = write.catch(() => undefined);
   return write;

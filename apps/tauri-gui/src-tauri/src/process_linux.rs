@@ -26,6 +26,7 @@ pub fn prepare(command: &mut std::process::Command) {
 
 pub struct ProcessGuard {
     pgid: i32,
+    armed: bool,
 }
 
 impl Drop for ProcessGuard {
@@ -33,8 +34,10 @@ impl Drop for ProcessGuard {
         // Managed Tauri state may be dropped during synchronous app exit. The
         // normal async stop path already performed graceful termination; this
         // is the fail-safe for forceful process-group cleanup.
-        unsafe {
-            libc::kill(-self.pgid, libc::SIGKILL);
+        if self.armed {
+            unsafe {
+                libc::kill(-self.pgid, libc::SIGKILL);
+            }
         }
     }
 }
@@ -44,7 +47,15 @@ impl ProcessGuard {
         let pid = child
             .id()
             .ok_or_else(|| io::Error::other("runtime process already exited"))?;
-        Ok(Self { pgid: pid as i32 })
+        Ok(Self {
+            pgid: pid as i32,
+            armed: true,
+        })
+    }
+
+    /// The group outlives this guard: its runtime belongs to its clients now.
+    pub fn disarm(&mut self) {
+        self.armed = false;
     }
 
     /// `SIGTERM` the whole group, wait `grace`, then `SIGKILL` survivors.

@@ -29,9 +29,7 @@ describe("GenericSettingsSection", () => {
     );
     const on = await screen.findByRole("radio", { name: "On" });
     fireEvent.click(on);
-    await waitFor(() =>
-      expect(save).toHaveBeenCalledWith(expect.objectContaining({ toonOutput: "on" }))
-    );
+    await waitFor(() => expect(save).toHaveBeenCalledWith(expect.anything(), { toonOutput: "on" }));
   });
 
   it("saves the design-quality switch with every other stored key intact", async () => {
@@ -50,7 +48,12 @@ describe("GenericSettingsSection", () => {
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(toggle);
     await waitFor(() =>
-      expect(save).toHaveBeenCalledWith({ designEverywhere: true, browserDeveloperMode: true })
+      expect(save).toHaveBeenCalledWith(
+        { designEverywhere: true, browserDeveloperMode: true },
+        {
+          designEverywhere: true
+        }
+      )
     );
   });
 
@@ -86,9 +89,7 @@ describe("GenericSettingsSection", () => {
     )) as HTMLButtonElement;
     expect(up.disabled).toBe(true);
     fireEvent.click(screen.getByLabelText("Decrease Retries after an error"));
-    await waitFor(() =>
-      expect(save).toHaveBeenCalledWith(expect.objectContaining({ maxRetries: 4 }))
-    );
+    await waitFor(() => expect(save).toHaveBeenCalledWith(expect.anything(), { maxRetries: 4 }));
   });
 
   it("rolls back and reports a failed toggle-card save", async () => {
@@ -121,9 +122,11 @@ describe("GenericSettingsSection", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Search with" }));
     fireEvent.click(screen.getByRole("menuitemradio", { name: "SearXNG" }));
     await waitFor(() =>
-      expect(save).toHaveBeenCalledWith(
-        expect.objectContaining({ searchBackend: "searxng", exaEnabled: false })
-      )
+      expect(save).toHaveBeenCalledWith(expect.anything(), {
+        searchBackend: "searxng",
+        exaEnabled: false,
+        donsetchSearch: false
+      })
     );
     expect(await screen.findByLabelText("Server URL")).toBeDefined();
     expect(document.querySelector("select")).toBeNull();
@@ -183,7 +186,7 @@ describe("GenericSettingsSection", () => {
     expect(screen.getByText(/After a chat, Mokun saves lasting facts/)).toBeDefined();
     fireEvent.click(screen.getByRole("switch", { name: "Use memory in general chats" }));
     await waitFor(() =>
-      expect(save).toHaveBeenCalledWith(expect.objectContaining({ chatSpaceMemoryEnabled: true }))
+      expect(save).toHaveBeenCalledWith(expect.anything(), { chatSpaceMemoryEnabled: true })
     );
     await waitFor(() =>
       expect(

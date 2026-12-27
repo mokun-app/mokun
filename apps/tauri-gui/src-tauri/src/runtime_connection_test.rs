@@ -351,3 +351,38 @@ async fn a_refused_action_reaches_the_renderer_with_its_reason() {
         })
     );
 }
+
+#[tokio::test]
+async fn a_disconnect_returns_once_the_runtime_has_the_close() {
+    use futures_util::{SinkExt, StreamExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind");
+    let port = listener.local_addr().expect("address").port();
+    let (closed_tx, mut closed) = tokio::sync::oneshot::channel::<()>();
+    tokio::spawn(async move {
+        let (tcp, _) = listener.accept().await.expect("accept");
+        let mut socket = tokio_tungstenite::accept_async(tcp).await.expect("upgrade");
+        let state = json!({"type":"state","data":{"runtimeInstanceId":"rt"}}).to_string();
+        socket
+            .send(tokio_tungstenite::tungstenite::Message::Text(state.into()))
+            .await
+            .expect("snapshot");
+        while let Some(Ok(message)) = socket.next().await {
+            if message.is_close() {
+                break;
+            }
+        }
+        let _ = closed_tx.send(());
+        // Reading on sends the close reply and ends the stream.
+        while let Some(Ok(_)) = socket.next().await {}
+    });
+    let manager = ConnectionManager::new();
+    let info = manager
+        .connect(port, "t".into(), "b".into(), "attached", None, |_| true)
+        .await
+        .expect("connected");
+    assert_eq!(info.ownership, "attached");
+    manager.disconnect_all().await;
+    assert!(closed.try_recv().is_ok(), "the runtime saw the close first");
+}

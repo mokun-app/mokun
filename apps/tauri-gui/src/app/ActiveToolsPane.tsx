@@ -6,6 +6,7 @@
 
 import { useCallback, useMemo, type JSX } from "react";
 import { ActiveToolsSettings } from "../features/settings/ActiveToolsSettings.js";
+import type { SettingsRecordPort } from "../features/settings/save-settings-patch.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import { useChatStore } from "./AppProviders.js";
 import { loadChatToolCatalog } from "./chat-tool-catalog-port.js";
@@ -15,10 +16,7 @@ export function ActiveToolsPane({
   actions
 }: {
   mode: ThemeMode;
-  actions: {
-    load: () => Promise<Record<string, unknown> | null>;
-    save: (settings: Record<string, unknown>) => Promise<void>;
-  };
+  actions: SettingsRecordPort;
 }): JSX.Element {
   const chatStore = useChatStore();
   const loadCatalog = useCallback(() => loadChatToolCatalog(chatStore), [chatStore]);

@@ -6,6 +6,7 @@
  * `<SettingsView {...surface} />`.
  */
 
+import type { SettingsRecordPort } from "../features/settings/save-settings-patch.js";
 import type { ProviderName } from "../features/providers/provider-search.js";
 import { useMemo, type ReactNode } from "react";
 import type { AppCommands } from "./use-app-commands.js";
@@ -86,10 +87,7 @@ export interface SettingsSurface {
 
 export interface SchemaPaneDeps {
   theme: ThemeMode;
-  actions: {
-    load: () => Promise<Record<string, unknown> | null>;
-    save: (settings: Record<string, unknown>) => Promise<void>;
-  };
+  actions: SettingsRecordPort;
   sandboxRequired: boolean;
   onSecret: ((key: string, value: string) => Promise<void>) | null;
   /** Opens a Settings category (a schema `deeplink` or a note's link). */

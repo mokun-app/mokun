@@ -59,6 +59,21 @@ const addedFolder = {
   models: 4
 };
 
+/** What the runtime makes of the patches these pages send: the engine's choices, checked models. */
+function patched(
+  settings: Record<string, unknown>,
+  patch: Record<string, unknown>
+): Record<string, unknown> {
+  const { enabledModels, ...plain } = patch;
+  const next = { ...settings, ...plain };
+  if (!isRecord(enabledModels)) return next;
+  const checked = Object.entries(enabledModels).flatMap(([provider, models]) =>
+    Object.keys(isRecord(models) ? models : {}).map((model) => ({ provider, model }))
+  );
+  const stored = Array.isArray(settings.enabledModels) ? settings.enabledModels : [];
+  return { ...next, enabledModels: [...stored, ...checked] };
+}
+
 /** Settings a save changes, so the pane shows what it wrote. */
 function keepSettings(
   transport: FakeTransport,
@@ -66,8 +81,8 @@ function keepSettings(
 ): () => Record<string, unknown> {
   let settings = first;
   transport.respondOk("getSettings", () => structuredClone(settings));
-  transport.respondOk("updateSettings", (next) => {
-    if (isRecord(next) && isRecord(next.settings)) settings = { ...settings, ...next.settings };
+  transport.respondOk("patchSettings", (params) => {
+    if (isRecord(params) && isRecord(params.patch)) settings = patched(settings, params.patch);
     return { success: true };
   });
   return () => settings;

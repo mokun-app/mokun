@@ -10,7 +10,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt};
-use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, Mutex, Notify};
 use tokio_tungstenite::tungstenite::{self, client::IntoClientRequest, Message};
 
@@ -87,214 +86,17 @@ pub(crate) fn ui_locale_header(raw: Option<&str>) -> Option<&str> {
 pub const IPC_PROTOCOL_VERSION: u32 = 1;
 /// How long to wait for the attach snapshot after the socket opens.
 pub const SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(10);
+/// How long a disconnect waits for the runtime to answer the close frame.
+/// @provenance design A loopback round trip; a runtime that stalls longer is not waited for.
+const CLOSE_TIMEOUT: Duration = Duration::from_millis(500);
+
+#[path = "runtime_wire.rs"]
+mod wire;
+pub use wire::*;
 
 #[path = "runtime_artifacts.rs"]
 mod artifacts;
 pub use artifacts::{ArtifactResponse, RECORDING_WAIT, RENDER_JOB_DEADLINE};
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct IpcRequest {
-    pub id: String,
-    pub method: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub params: Option<serde_json::Value>,
-    /// The chat the action is for (runtime default: the focused one). The
-    /// renderer's envelope builder sets it for session-scoped methods only;
-    /// it is forwarded verbatim, never chosen here.
-    #[serde(rename = "sessionId", default, skip_serializing_if = "Option::is_none")]
-    pub session_id: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct IpcError {
-    pub code: i64,
-    pub message: String,
-    /// The runtime's machine-readable cause (`session_not_open`, `unknown_action`), passed through.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reason: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct IpcResponse {
-    pub id: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub result: Option<serde_json::Value>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub error: Option<IpcError>,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RuntimeConnectionInfo {
-    pub connection_id: String,
-    pub runtime_instance_id: String,
-    pub build_hash: String,
-    pub protocol_version: u32,
-    pub ownership: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RuntimeStreamEvent {
-    pub connection_id: String,
-    pub delivery_index: u64,
-    pub kind: String,
-    pub data: serde_json::Value,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum RuntimeTransportLossReason {
-    SocketClosed,
-    DecodeError,
-    RuntimeExit,
-    QueueOverflow,
-    SnapshotInvalid,
-    SnapshotTimeout,
-    RuntimeInstanceChanged,
-    ConnectionError,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RuntimeTransportLoss {
-    pub connection_id: String,
-    pub reason: RuntimeTransportLossReason,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub detail: Option<String>,
-}
-
-/// One native channel frame. Event identity is serialized as received; the
-/// renderer never derives either field from mutable connection state.
-/// `rename_all_fields` keeps frame field names camelCase to match the
-/// frontend transport contract (`connectionId` / `deliveryIndex`).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(
-    tag = "type",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase"
-)]
-pub enum RuntimeChannelMessage {
-    Event {
-        connection_id: String,
-        delivery_index: u64,
-        kind: String,
-        data: serde_json::Value,
-    },
-    Loss {
-        connection_id: String,
-        reason: RuntimeTransportLossReason,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        detail: Option<String>,
-    },
-}
-
-impl RuntimeChannelMessage {
-    pub(crate) fn event(event: RuntimeStreamEvent) -> Self {
-        Self::Event {
-            connection_id: event.connection_id,
-            delivery_index: event.delivery_index,
-            kind: event.kind,
-            data: event.data,
-        }
-    }
-
-    pub(crate) fn loss(
-        connection_id: &str,
-        reason: RuntimeTransportLossReason,
-        detail: Option<String>,
-    ) -> Self {
-        Self::Loss {
-            connection_id: connection_id.to_owned(),
-            reason,
-            detail,
-        }
-    }
-}
-
-#[derive(Debug, thiserror::Error)]
-pub enum ConnectionError {
-    #[error("connection not found: {0}")]
-    NotFound(String),
-    #[error("health check failed: {0}")]
-    Health(String),
-    #[error("protocol mismatch: expected {expected}, got {actual}")]
-    ProtocolMismatch { expected: u32, actual: u32 },
-    #[error("websocket error: {0}")]
-    WebSocket(String),
-    #[error("runtime state snapshot was not received before the timeout")]
-    SnapshotTimeout,
-    #[error("runtime stream became invalid: {0}")]
-    SnapshotInvalid(String),
-    #[error("http error: {0}")]
-    Http(String),
-    /// The runtime answered the action with an error of its own.
-    #[error("http error: {text}")]
-    Refused { text: String, error: IpcError },
-    #[error("invalid session id")]
-    InvalidSessionId,
-    #[error("the request was cancelled")]
-    Cancelled,
-}
-
-/// The error object of a refused action's body, when the runtime sent one.
-fn refusal_of(body: &[u8]) -> Option<IpcError> {
-    let value: serde_json::Value = serde_json::from_slice(body).ok()?;
-    serde_json::from_value(value.get("error")?.clone()).ok()
-}
-
-/// A refusal as the envelope the renderer reads (`error.reason` included); any other failure stays one.
-pub(crate) fn refusal_envelope(
-    request_id: &str,
-    answer: Result<IpcResponse, ConnectionError>,
-) -> Result<IpcResponse, ConnectionError> {
-    match answer {
-        Err(ConnectionError::Refused { error, .. }) => Ok(IpcResponse {
-            id: request_id.to_owned(),
-            result: None,
-            error: Some(error),
-        }),
-        other => other,
-    }
-}
-
-/// The runtime answers failures as `{"error":{"code","message"}}` (or a bare
-/// `{"error":"text"}`); surface that text instead of only the status code.
-pub(crate) fn status_error_message(status: u16, body: &[u8]) -> String {
-    let body = &body[..body.len().min(64 * 1024)];
-    let message = serde_json::from_slice::<serde_json::Value>(body)
-        .ok()
-        .and_then(|value| match value.get("error")? {
-            serde_json::Value::String(text) => Some(text.clone()),
-            error => error.get("message")?.as_str().map(str::to_owned),
-        })
-        .filter(|text| !text.trim().is_empty());
-    match message {
-        Some(text) => format!("{text} (status {status})"),
-        None => format!("unexpected status {status}"),
-    }
-}
-
-/// Session ids are interpolated into runtime URLs; accept only the runtime's
-/// own id shape (`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`).
-pub(crate) fn validate_session_id(id: &str) -> Result<(), ConnectionError> {
-    let mut chars = id.chars();
-    let shape_ok = chars.next().is_some_and(|c| c.is_ascii_alphanumeric())
-        && id.len() <= 128
-        && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
-    shape_ok
-        .then_some(())
-        .ok_or(ConnectionError::InvalidSessionId)
-}
-
-#[derive(Debug, Deserialize)]
-struct HealthResponse {
-    ok: bool,
-    #[serde(rename = "buildHash")]
-    build_hash: Option<String>,
-    #[serde(rename = "protocolVersion")]
-    protocol_version: Option<u32>,
-}
 
 /// Decode one wire frame into a validated stream event. Unknown event types
 /// and payload-less state frames are ignored observably (never surfaced as a
@@ -326,7 +128,24 @@ struct ConnectionHandle {
     token: String,
     ui_locale: Option<String>,
     info: RuntimeConnectionInfo,
-    stop_tx: Option<oneshot::Sender<()>>,
+    stream: Option<EventStream>,
+}
+
+/// The task holding one socket; dropping `stop` asks it to close.
+struct EventStream {
+    stop: oneshot::Sender<()>,
+    task: tokio::task::JoinHandle<()>,
+}
+
+impl ConnectionHandle {
+    /// Closes the socket and waits until the runtime has answered the close, so
+    /// it no longer counts this client when the call returns.
+    async fn close(self) {
+        if let Some(stream) = self.stream {
+            let _ = stream.stop.send(());
+            let _ = stream.task.await;
+        }
+    }
 }
 
 /// Owns native connections and credential-bearing handles.
@@ -361,7 +180,7 @@ impl ConnectionManager {
                     protocol_version: IPC_PROTOCOL_VERSION,
                     ownership: "owned".to_owned(),
                 },
-                stop_tx: None,
+                stream: None,
             },
         );
     }
@@ -430,6 +249,7 @@ impl ConnectionManager {
         port: u16,
         token: String,
         build_hash: String,
+        ownership: &str,
         ui_locale: Option<String>,
         on_event: F,
     ) -> Result<RuntimeConnectionInfo, ConnectionError>
@@ -451,7 +271,7 @@ impl ConnectionManager {
 
         let task_connection_id = connection_id.clone();
         let on_event = Arc::new(on_event);
-        tokio::spawn(async move {
+        let task = tokio::spawn(async move {
             run_event_stream(request, task_connection_id, instance_tx, stop_rx, on_event).await;
         });
 
@@ -465,7 +285,7 @@ impl ConnectionManager {
             runtime_instance_id,
             build_hash,
             protocol_version: IPC_PROTOCOL_VERSION,
-            ownership: "owned".to_owned(),
+            ownership: ownership.to_owned(),
         };
         self.connections.lock().await.insert(
             connection_id,
@@ -474,7 +294,10 @@ impl ConnectionManager {
                 token,
                 ui_locale,
                 info: info.clone(),
-                stop_tx: Some(stop_tx),
+                stream: Some(EventStream {
+                    stop: stop_tx,
+                    task,
+                }),
             },
         );
         Ok(info)
@@ -675,13 +498,13 @@ impl ConnectionManager {
     }
 
     pub async fn disconnect(&self, connection_id: &str) -> Result<(), ConnectionError> {
-        let mut connections = self.connections.lock().await;
-        let mut handle = connections
+        let handle = self
+            .connections
+            .lock()
+            .await
             .remove(connection_id)
             .ok_or_else(|| ConnectionError::NotFound(connection_id.to_owned()))?;
-        if let Some(stop) = handle.stop_tx.take() {
-            let _ = stop.send(());
-        }
+        handle.close().await;
         Ok(())
     }
 
@@ -689,18 +512,14 @@ impl ConnectionManager {
     /// The application has one active lifecycle, so retaining old credential
     /// handles here would allow stale sockets to outlive a workspace switch.
     pub async fn disconnect_all(&self) {
-        let handles = {
-            let mut connections = self.connections.lock().await;
-            connections
-                .drain()
-                .map(|(_, handle)| handle)
-                .collect::<Vec<_>>()
-        };
-        for mut handle in handles {
-            if let Some(stop) = handle.stop_tx.take() {
-                let _ = stop.send(());
-            }
-        }
+        let handles: Vec<ConnectionHandle> = self
+            .connections
+            .lock()
+            .await
+            .drain()
+            .map(|(_, handle)| handle)
+            .collect();
+        futures_util::future::join_all(handles.into_iter().map(ConnectionHandle::close)).await;
     }
 
     /// Ids of the live connections (native callers that need "this app's runtime").
@@ -805,26 +624,16 @@ async fn run_event_stream<F>(
                     continue;
                 }
                 if !snapshot_seen {
-                    let valid_snapshot = raw
-                        .get("data")
-                        .and_then(serde_json::Value::as_object)
-                        .and_then(|data| data.get("runtimeInstanceId"))
-                        .and_then(serde_json::Value::as_str)
-                        .is_some_and(|instance| !instance.is_empty());
-                    if !valid_snapshot {
+                    let Some(instance) = snapshot_instance(&raw) else {
                         let _ = on_event(RuntimeChannelMessage::loss(
                             &connection_id,
                             RuntimeTransportLossReason::SnapshotInvalid,
                             Some("state payload did not contain runtimeInstanceId".to_owned()),
                         ));
                         break;
-                    }
+                    };
                     snapshot_seen = true;
                     if let Some(tx) = instance_tx.take() {
-                        let instance = raw["data"]["runtimeInstanceId"]
-                            .as_str()
-                            .expect("validated runtime instance id")
-                            .to_owned();
                         let _ = tx.send(instance);
                     }
                 }
@@ -861,4 +670,27 @@ async fn run_event_stream<F>(
             _ => {}
         }
     }
+    close_socket(socket).await;
+}
+
+fn snapshot_instance(state_frame: &serde_json::Value) -> Option<String> {
+    let instance = state_frame
+        .get("data")?
+        .get("runtimeInstanceId")?
+        .as_str()?;
+    (!instance.is_empty()).then(|| instance.to_owned())
+}
+
+/// Sends the close frame and reads up to the runtime's answer: from then on the
+/// runtime no longer counts this socket as a client.
+async fn close_socket<S>(mut socket: tokio_tungstenite::WebSocketStream<S>)
+where
+    S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin,
+{
+    let _ = tokio::time::timeout(CLOSE_TIMEOUT, async {
+        if socket.close(None).await.is_ok() {
+            while let Some(Ok(_)) = socket.next().await {}
+        }
+    })
+    .await;
 }

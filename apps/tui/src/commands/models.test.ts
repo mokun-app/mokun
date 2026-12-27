@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { settingsPatchBetween } from "../../../tauri-gui/src/features/settings/settings-patch.js";
 import { settle, testHost } from "../test-support/host.js";
 import { holdsSecret, simpleSettings } from "./index.js";
 import { modelCommands, withCredential } from "./models.js";
@@ -39,18 +40,57 @@ describe("settings writes", () => {
     customProviders: [{ id: "extra", baseUrl: "http://x.test" }]
   };
 
-  it("sends the whole object when a provider is chosen, untouched apart from it", async () => {
+  const connect = async (answers: Record<string, unknown> = {}) => {
     const host = testHost({
       getSettings: stored,
-      listProviders: { providers: [{ id: "depot", name: "Depot" }] }
+      listProviders: {
+        providers: [
+          {
+            id: "depot",
+            name: "Depot",
+            credentialFields: [
+              { kind: "baseUrl", setting: "map:providerBaseUrls:depot" },
+              { kind: "baseUrl", setting: "customProviderBaseUrl" }
+            ]
+          }
+        ]
+      },
+      ...answers
     });
     await command("connect").run(host.app, "");
     await host.pick("Depot");
+    return host;
+  };
+  const writes = (calls: Array<[string, unknown]>) =>
+    calls.filter(([method]) => /^(update|patch)Settings$|^getSettings$/.test(method));
+
+  it("patches only the provider, without reading the settings", async () => {
+    const host = await connect();
     await host.pick("Use this provider");
     await settle();
-    expect(host.calls.find(([method]) => method === "updateSettings")?.[1]).toEqual({
-      settings: { ...stored, provider: "depot" }
+    expect(writes(host.calls)).toEqual([["patchSettings", { patch: { provider: "depot" } }]]);
+  });
+
+  it("writes the whole object for a runtime without patches", async () => {
+    const host = await connect({ patchSettings: { unknownMethod: true } });
+    await host.pick("Use this provider");
+    await settle();
+    expect(writes(host.calls).at(-1)).toEqual([
+      "updateSettings",
+      { settings: { ...stored, provider: "depot" } }
+    ]);
+  });
+
+  it("addresses a credential by its map entry or slot", () => {
+    const patch = (setting: string) =>
+      settingsPatchBetween({}, withCredential({}, setting, "http://y.test"));
+    expect(patch("map:providerBaseUrls:depot")).toEqual({
+      providerBaseUrls: { depot: "http://y.test" }
     });
+    expect(patch("customProviderBaseUrl")).toEqual({
+      customProviders: { default: { baseUrl: "http://y.test" } }
+    });
+    expect(patch("azureEndpoint")).toEqual({ azureEndpoint: "http://y.test" });
   });
 
   it("puts a credential into its map or slot and keeps the rest", () => {
