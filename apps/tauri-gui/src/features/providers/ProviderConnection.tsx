@@ -14,12 +14,7 @@ import { ChatgptPlanSection } from "./ChatgptPlanSection.js";
 import { CommitField } from "./CommitField.js";
 import { ProviderKeyRow, type ProviderKeyRowProps } from "./ProviderKeyRow.js";
 import type { ChatgptPlanActions } from "./chatgpt-plan.js";
-import {
-  keyPageUrl,
-  secretLabelFor,
-  urlFieldsFor,
-  type ProviderEntry
-} from "./provider-catalog.js";
+import { connectionNote, fieldLabel, keyPageUrl, type ProviderEntry } from "./provider-catalog.js";
 
 /** Label column width of the form on a wide pane. @provenance design */
 const LABEL_WIDTH = 150;
@@ -36,14 +31,7 @@ export interface ProviderConnectionProps {
   onCommit: (key: string, value: string) => void;
   keyRow: Pick<
     ProviderKeyRowProps,
-    | "available"
-    | "saved"
-    | "storeName"
-    | "rejected"
-    | "rejectedDetail"
-    | "busy"
-    | "error"
-    | "onSave"
+    "available" | "saved" | "keyStore" | "rejected" | "rejectedDetail" | "busy" | "error" | "onSave"
   >;
   /** Nothing to enter yet: the key row explains what happens on Return. */
   firstTime: boolean;
@@ -90,24 +78,12 @@ function FormRow({
   );
 }
 
-function placeholderFor(provider: ProviderEntry, fieldPlaceholder: string): string {
-  return fieldPlaceholder || provider.defaultBaseUrl;
-}
-
-function noteFor(fieldKey: string): string | undefined {
-  if (fieldKey === "openRouterProviderOrder") return uiText("providerPane.note.providerOrder");
-  if (fieldKey === "azureDeployments") return uiText("providers.settings.azureHint");
-  return undefined;
-}
-
 export function ProviderConnection(props: ProviderConnectionProps): JSX.Element {
   const { mode, provider, stacked, fieldValue, fieldError, onCommit, keyRow: keyProps } = props;
   const palette = paletteFor(mode);
   const slot = provider.id.startsWith("custom:");
-  const fields = urlFieldsFor(provider.id, provider);
-  const secret = secretLabelFor(provider.id, provider);
+  const fields = provider.credentialFields ?? [];
   const rows: Array<{ id: string; label: string; body: JSX.Element }> = [];
-  const keyRows: typeof rows = [];
 
   if (provider.signIn === "chatgpt-plan") {
     rows.push({
@@ -132,21 +108,38 @@ export function ProviderConnection(props: ProviderConnectionProps): JSX.Element 
       )
     });
   }
-  for (const field of fields) {
+  for (const [index, field] of fields.entries()) {
+    const label = fieldLabel(field);
+    if (field.secret) {
+      rows.push({
+        id: "key",
+        label,
+        body: (
+          <ProviderKeyRow
+            mode={mode}
+            label={label}
+            keyPageUrl={keyPageUrl(provider)}
+            showHint={props.firstTime}
+            {...keyProps}
+          />
+        )
+      });
+      continue;
+    }
     rows.push({
-      id: field.key,
-      label: field.label,
+      id: field.setting,
+      label,
       body: (
         <CommitField
           mode={mode}
-          label={field.label}
-          value={fieldValue(field.key)}
-          placeholder={placeholderFor(provider, field.placeholder)}
-          error={fieldError(field.key)}
-          note={noteFor(field.key)}
-          onCommit={(value) => onCommit(field.key, value)}
+          label={label}
+          value={fieldValue(field.setting)}
+          placeholder={field.placeholder}
+          error={fieldError(field.setting)}
+          note={index === fields.length - 1 ? connectionNote(provider.providerNotice) : undefined}
+          onCommit={(value) => onCommit(field.setting, value)}
         >
-          {provider.keyedCredentials && provider.baseUrlChoices?.length ? (
+          {field.kind === "baseUrl" && provider.baseUrlChoices?.length ? (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {provider.baseUrlChoices.map((choice) => (
                 <Button
@@ -154,10 +147,10 @@ export function ProviderConnection(props: ProviderConnectionProps): JSX.Element 
                   mode={mode}
                   size="compact"
                   aria-pressed={
-                    (fieldValue(field.key) || provider.defaultBaseUrl) === choice.baseUrl
+                    (fieldValue(field.setting) || provider.defaultBaseUrl) === choice.baseUrl
                   }
                   title={choice.baseUrl}
-                  onClick={() => onCommit(field.key, choice.baseUrl)}
+                  onClick={() => onCommit(field.setting, choice.baseUrl)}
                 >
                   {choice.label}
                 </Button>
@@ -168,24 +161,6 @@ export function ProviderConnection(props: ProviderConnectionProps): JSX.Element 
       )
     });
   }
-  if (secret) {
-    keyRows.push({
-      id: "key",
-      label: secret,
-      body: (
-        <ProviderKeyRow
-          mode={mode}
-          label={secret}
-          keyPageUrl={keyPageUrl(provider)}
-          showHint={props.firstTime}
-          {...keyProps}
-        />
-      )
-    });
-  }
-  // A custom endpoint asks for its address first; a declared provider leads with its key.
-  if (slot || provider.id === "custom") rows.push(...keyRows);
-  else rows.unshift(...keyRows);
   if (rows.length === 0) return <></>;
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>

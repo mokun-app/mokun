@@ -14,7 +14,7 @@ import { InlineError } from "../../ui/primitives/InlineError.js";
 import { TextField } from "../../ui/primitives/TextField.js";
 import { iconSizes, paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
-import { keyHintText, savedKeyText } from "./key-store-text.js";
+import { keyHintText, savedKeyText, type KeyStore } from "./key-store-text.js";
 
 export interface ProviderKeyRowProps {
   mode: ThemeMode;
@@ -24,8 +24,8 @@ export interface ProviderKeyRowProps {
   available: boolean;
   /** A key for this provider is in the credential store. */
   saved: boolean;
-  /** Where the store lives, in words ("Windows Credential Manager"); null = memory only. */
-  storeName: string | null;
+  /** Where the key is kept (`useKeyStoreName`). */
+  keyStore: KeyStore;
   /** The provider turned the stored key down. */
   rejected: boolean;
   /** What the provider answered, shown under a rejected key. */
@@ -44,7 +44,7 @@ export function ProviderKeyRow({
   label,
   available,
   saved,
-  storeName,
+  keyStore,
   rejected,
   rejectedDetail,
   keyPageUrl,
@@ -139,7 +139,7 @@ export function ProviderKeyRow({
                 color: rejected ? palette.danger : palette.ink
               }}
             >
-              {rejected ? uiText("providerPane.key.rejected") : savedKeyText(storeName)}
+              {rejected ? uiText("providerPane.key.rejected") : savedKeyText(keyStore)}
             </span>
             <Button
               mode={mode}
@@ -160,7 +160,7 @@ export function ProviderKeyRow({
       ) : null}
       {editing && showHint ? (
         <span style={{ ...sizeStyle("caption"), color: palette.inkSecondary }}>
-          {keyHintText(storeName)}
+          {keyHintText(keyStore)}
         </span>
       ) : null}
       {error ? (

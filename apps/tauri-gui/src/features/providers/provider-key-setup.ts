@@ -21,6 +21,7 @@ import {
   EMPTY_FIELD,
   applyProviderDrafts,
   enabledModelsFrom,
+  liveProviderIdFrom,
   newSlotId,
   type EnabledModel,
   type ProviderModelsResult,
@@ -54,7 +55,7 @@ export type ProviderPanePorts = Pick<
 export async function storeProviderKey(
   ports: ProviderPanePorts,
   entry: Pick<ProviderEntry, "id" | "keyedCredentials" | "defaultBaseUrl"> &
-    Partial<Pick<ProviderEntry, "isLocal">>,
+    Partial<Pick<ProviderEntry, "isLocal" | "credentialFields">>,
   key: string
 ): Promise<void> {
   const field = secretFieldForProvider(entry.id);
@@ -85,6 +86,15 @@ export async function fetchProviderModels(
   return ports.providers.getModels(providerId);
 }
 
+/** The checked models, or the chat model while nothing is saved: adding one must not drop it. */
+function seededEnabledModels(record: SettingsRecord): EnabledModel[] {
+  const stored = enabledModelsFrom(record);
+  if (stored.length > 0) return stored;
+  const provider = liveProviderIdFrom(record);
+  const model = typeof record.defaultModel === "string" ? record.defaultModel : "";
+  return provider && model ? [{ provider, model }] : [];
+}
+
 /** `fetched` models of `providerId` become exactly `checked` in the enabled list; other providers stay. */
 export function withCheckedModels(
   record: SettingsRecord,
@@ -93,12 +103,14 @@ export function withCheckedModels(
   checked: ReadonlySet<string>
 ): SettingsRecord {
   const known = new Set(fetched);
-  const kept = enabledModelsFrom(record).filter(
-    (entry) => entry.provider !== providerId || !known.has(entry.model)
-  );
+  const previous = seededEnabledModels(record);
+  const own = (model: string): EnabledModel | undefined =>
+    previous.find((entry) => entry.provider === providerId && entry.model === model);
+  const kept = previous.filter((entry) => entry.provider !== providerId || !known.has(entry.model));
+  // A model that stays checked keeps the name and limits the user gave it.
   const added: EnabledModel[] = fetched
     .filter((model) => checked.has(model))
-    .map((model) => ({ provider: providerId, model }));
+    .map((model) => own(model) ?? { provider: providerId, model });
   return { ...record, enabledModels: [...kept, ...added] };
 }
 
@@ -148,9 +160,19 @@ async function pointAtServer(ports: ProviderSetupPorts, server: LocalServer): Pr
   return providerId;
 }
 
+/** Every model the server lists becomes a choice; `live` also moves the chats to it. */
+async function enableServerModels(
+  ports: ProviderSetupPorts,
+  providerId: string,
+  models: readonly string[],
+  live: string | null
+): Promise<void> {
+  await enableCheckedModels(ports, providerId, models, new Set(models), live);
+}
+
 /**
  * "Use" on a server the runtime found: points the matching provider at it
- * (`planLocalServerUse`), enables its first model and makes that the live one.
+ * (`planLocalServerUse`), enables its models and makes the first the live one.
  * Null when the server lists no model.
  */
 export async function adoptLocalServer(
@@ -160,7 +182,7 @@ export async function adoptLocalServer(
   const model = server.models[0];
   if (!model) return null;
   const providerId = await pointAtServer(ports, server);
-  await enableCheckedModels(ports, providerId, [model], new Set([model]), model);
+  await enableServerModels(ports, providerId, server.models, model);
   return { providerId, model };
 }
 
@@ -181,8 +203,8 @@ export async function registerProvider(
 }
 
 /**
- * "Connect" on a found server: points the matching provider at it and, only when nothing else is
- * set up (`makeLive`), enables its first model and makes that the live one — an added server never
+ * "Connect" on a found server: points the matching provider at it and enables its models. Only when
+ * nothing else is set up (`makeLive`) does the first become the live one — an added server never
  * takes the chats away from the model they run on. Null when it cannot be connected.
  */
 export async function connectLocalServer(
@@ -192,6 +214,6 @@ export async function connectLocalServer(
 ): Promise<string | null> {
   if (makeLive) return (await adoptLocalServer(ports, server))?.providerId ?? null;
   const providerId = await pointAtServer(ports, server);
-  await ports.syncToRuntime();
+  await enableServerModels(ports, providerId, server.models, null);
   return providerId;
 }

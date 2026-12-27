@@ -73,7 +73,17 @@ const PARITY_PROVIDERS = [
     requiresApiKey: false,
     defaultBaseUrl: "http://localhost:1234/v1",
     docsUrl: "https://lmstudio.ai",
-    isActive: false
+    isActive: false,
+    credentialFields: [
+      { kind: "baseUrl", setting: "lmStudioBaseUrl", placeholder: "http://localhost:1234/v1" },
+      {
+        kind: "apiKey",
+        setting: "map:providerApiKeys:lmstudio",
+        placeholder: "…",
+        secret: true,
+        optional: true
+      }
+    ]
   },
   {
     id: "ollama",
@@ -83,7 +93,17 @@ const PARITY_PROVIDERS = [
     requiresApiKey: false,
     defaultBaseUrl: "http://localhost:11434/v1",
     docsUrl: "https://ollama.ai",
-    isActive: false
+    isActive: false,
+    credentialFields: [
+      { kind: "baseUrl", setting: "ollamaBaseUrl", placeholder: "http://localhost:11434/v1" },
+      {
+        kind: "apiKey",
+        setting: "map:providerApiKeys:ollama",
+        placeholder: "…",
+        secret: true,
+        optional: true
+      }
+    ]
   },
   {
     id: "llamacpp",
@@ -93,7 +113,21 @@ const PARITY_PROVIDERS = [
     requiresApiKey: false,
     defaultBaseUrl: "http://127.0.0.1:8080/v1",
     keyedCredentials: true,
-    isActive: false
+    isActive: false,
+    credentialFields: [
+      {
+        kind: "baseUrl",
+        setting: "map:providerBaseUrls:llamacpp",
+        placeholder: "http://127.0.0.1:8080/v1"
+      },
+      {
+        kind: "apiKey",
+        setting: "map:providerApiKeys:llamacpp",
+        placeholder: "…",
+        secret: true,
+        optional: true
+      }
+    ]
   },
   {
     id: "anthropic",
@@ -103,7 +137,16 @@ const PARITY_PROVIDERS = [
     requiresApiKey: true,
     defaultBaseUrl: "https://api.anthropic.com",
     docsUrl: "https://console.anthropic.com/settings/keys",
-    isActive: false
+    isActive: false,
+    credentialFields: [
+      { kind: "apiKey", setting: "anthropicApiKey", placeholder: "sk-ant-…", secret: true },
+      {
+        kind: "baseUrl",
+        setting: "anthropicBaseUrl",
+        placeholder: "https://api.anthropic.com",
+        optional: true
+      }
+    ]
   },
   {
     id: "openai",
@@ -112,7 +155,10 @@ const PARITY_PROVIDERS = [
     isLocal: false,
     requiresApiKey: true,
     defaultBaseUrl: "https://api.openai.com/v1",
-    isActive: false
+    isActive: false,
+    credentialFields: [
+      { kind: "apiKey", setting: "openAiApiKey", placeholder: "sk-…", secret: true }
+    ]
   },
   {
     id: "azure",
@@ -121,7 +167,21 @@ const PARITY_PROVIDERS = [
     isLocal: false,
     requiresApiKey: true,
     defaultBaseUrl: "",
-    isActive: false
+    isActive: false,
+    credentialFields: [
+      {
+        kind: "endpoint",
+        setting: "azureEndpoint",
+        placeholder: "https://YOUR-RESOURCE.openai.azure.com"
+      },
+      { kind: "apiKey", setting: "azureApiKey", placeholder: "…", secret: true },
+      {
+        kind: "deployments",
+        setting: "azureDeployments",
+        placeholder: "gpt-4o-mini, my-coder=gpt-5.4"
+      }
+    ],
+    providerNotice: "azure_deployment_names"
   },
   {
     id: "gemini",
@@ -130,7 +190,10 @@ const PARITY_PROVIDERS = [
     isLocal: false,
     requiresApiKey: true,
     defaultBaseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-    isActive: false
+    isActive: false,
+    credentialFields: [
+      { kind: "apiKey", setting: "geminiApiKey", placeholder: "AIza…", secret: true }
+    ]
   },
   {
     id: "deepseek",
@@ -139,7 +202,10 @@ const PARITY_PROVIDERS = [
     isLocal: false,
     requiresApiKey: true,
     defaultBaseUrl: "https://api.deepseek.com/v1",
-    isActive: false
+    isActive: false,
+    credentialFields: [
+      { kind: "apiKey", setting: "deepSeekApiKey", placeholder: "sk-…", secret: true }
+    ]
   },
   {
     id: "mistral",
@@ -148,7 +214,8 @@ const PARITY_PROVIDERS = [
     isLocal: false,
     requiresApiKey: true,
     defaultBaseUrl: "https://api.mistral.ai/v1",
-    isActive: false
+    isActive: false,
+    credentialFields: [{ kind: "apiKey", setting: "mistralApiKey", placeholder: "…", secret: true }]
   },
   {
     id: "xai",
@@ -157,7 +224,8 @@ const PARITY_PROVIDERS = [
     isLocal: false,
     requiresApiKey: true,
     defaultBaseUrl: "https://api.x.ai/v1",
-    isActive: false
+    isActive: false,
+    credentialFields: [{ kind: "apiKey", setting: "xAiApiKey", placeholder: "xai-…", secret: true }]
   },
   {
     id: "together",
@@ -166,7 +234,10 @@ const PARITY_PROVIDERS = [
     isLocal: false,
     requiresApiKey: true,
     defaultBaseUrl: "https://api.together.xyz/v1",
-    isActive: false
+    isActive: false,
+    credentialFields: [
+      { kind: "apiKey", setting: "togetherApiKey", placeholder: "…", secret: true }
+    ]
   },
   {
     id: "fireworks",
@@ -175,7 +246,10 @@ const PARITY_PROVIDERS = [
     isLocal: false,
     requiresApiKey: true,
     defaultBaseUrl: "https://api.fireworks.ai/inference/v1",
-    isActive: false
+    isActive: false,
+    credentialFields: [
+      { kind: "apiKey", setting: "fireworksApiKey", placeholder: "…", secret: true }
+    ]
   },
   {
     id: "openrouter",
@@ -184,7 +258,23 @@ const PARITY_PROVIDERS = [
     isLocal: false,
     requiresApiKey: true,
     defaultBaseUrl: "https://openrouter.ai/api/v1",
-    isActive: false
+    isActive: false,
+    credentialFields: [
+      { kind: "apiKey", setting: "openRouterApiKey", placeholder: "sk-or-…", secret: true },
+      {
+        kind: "baseUrl",
+        setting: "openRouterBaseUrl",
+        placeholder: "https://openrouter.ai/api/v1",
+        optional: true
+      },
+      {
+        kind: "providerOrder",
+        setting: "openRouterProviderOrder",
+        placeholder: "anthropic, google-vertex",
+        optional: true
+      }
+    ],
+    providerNotice: "openrouter_provider_order"
   },
   {
     id: "custom",
@@ -193,7 +283,17 @@ const PARITY_PROVIDERS = [
     isLocal: false,
     requiresApiKey: false,
     defaultBaseUrl: "https://your-endpoint/v1",
-    isActive: true
+    isActive: true,
+    credentialFields: [
+      { kind: "baseUrl", setting: "slot:custom:baseUrl", placeholder: "https://your-endpoint/v1" },
+      {
+        kind: "apiKey",
+        setting: "slot:custom:apiKey",
+        placeholder: "…",
+        secret: true,
+        optional: true
+      }
+    ]
   }
 ];
 

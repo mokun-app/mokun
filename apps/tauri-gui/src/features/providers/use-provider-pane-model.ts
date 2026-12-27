@@ -19,6 +19,7 @@ import {
 } from "./provider-settings-model.js";
 import { modelChoicesOrChecked } from "./provider-switch-plan.js";
 import type { ProviderPaneData } from "./use-provider-pane-data.js";
+import type { KeyStore } from "./key-store-text.js";
 
 export interface ProviderPaneModel {
   checked: EnabledModel[];
@@ -27,7 +28,7 @@ export interface ProviderPaneModel {
   liveProvider: string;
   live: { provider: string; model: string | null };
   items: ProviderListItem[];
-  storeName: string | null;
+  keyStore: KeyStore;
 }
 
 export function useProviderPaneModel(input: {
@@ -35,7 +36,7 @@ export function useProviderPaneModel(input: {
   modelChoices: ReadonlyArray<ModelChoiceRef> | null;
   activeModel: string | null;
   /** `useKeyStoreName`. */
-  storeName: string | null;
+  keyStore: KeyStore;
   catalogStatus: ReadonlyArray<ProviderCatalogStatusRow>;
 }): ProviderPaneModel {
   const { data, catalogStatus } = input;
@@ -61,7 +62,7 @@ export function useProviderPaneModel(input: {
     choices,
     liveProvider,
     live: { provider: liveProvider, model: input.activeModel },
-    storeName: input.storeName,
+    keyStore: input.keyStore,
     items: data.rows.map((row) => {
       const { line, offline } = providerListStatus(
         row,

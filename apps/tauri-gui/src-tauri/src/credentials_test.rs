@@ -8,6 +8,7 @@ fn memory_backend_round_trips_and_reports_non_persistence() {
     let store = CredentialStore::memory_only();
     assert_eq!(store.backend(), CredentialBackend::MemoryOnly);
     assert!(!store.is_persistent());
+    assert_eq!(store.home(), CredentialHome::Memory);
     assert_eq!(store.get("openaiApiKey"), Ok(None));
     store.set("openaiApiKey", "sk-synthetic").expect("set");
     assert_eq!(
@@ -84,6 +85,7 @@ fn unavailable_os_store_is_reported_non_persistent() {
 fn working_os_store_is_persistent() {
     let store = CredentialStore::with_os_store(Box::new(WorkingStore::default()));
     assert!(store.is_persistent());
+    assert_eq!(store.home(), CredentialHome::Os);
     store.set("anthropicApiKey", "sk-synthetic").expect("set");
     assert_eq!(
         store.get("anthropicApiKey"),
@@ -138,6 +140,7 @@ fn consent_seals_values_to_disk_when_the_os_store_is_unavailable() {
     let raw = std::fs::read_to_string(dir.join("credentials-local.json")).expect("sealed file");
     assert!(!raw.contains("sk-synthetic"));
     assert!(store.is_persistent());
+    assert_eq!(store.home(), CredentialHome::File);
     // A fresh process reads it back from the sealed file.
     let fresh = CredentialStore::with_os_store(Box::new(LockedStore))
         .with_local_seal(crate::credentials_local::LocalSeal::new(dir.clone()));
@@ -165,6 +168,7 @@ fn without_consent_values_stay_in_memory_and_nothing_is_written() {
             Ok(Some("sk-synthetic".to_owned()))
         );
         assert!(!store.is_persistent());
+        assert_eq!(store.home(), CredentialHome::Memory);
         assert!(!dir.join("credentials-local.json").exists());
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -189,4 +193,15 @@ fn overlapping_writes_to_the_sealed_file_keep_every_value() {
         assert!(fresh.contains(key), "{key}");
     }
     let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn the_store_is_named_on_the_wire_as_the_renderer_reads_it() {
+    let names = [
+        CredentialHome::Os,
+        CredentialHome::File,
+        CredentialHome::Memory,
+    ]
+    .map(|home| serde_json::to_value(home).expect("serialize"));
+    assert_eq!(names, ["os", "file", "memory"]);
 }

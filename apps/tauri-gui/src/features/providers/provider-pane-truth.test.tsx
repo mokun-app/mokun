@@ -17,7 +17,17 @@ const custom = (id: string, name: string) => ({
   isLocal: false,
   requiresApiKey: false,
   defaultBaseUrl: "",
-  isActive: false
+  isActive: false,
+  credentialFields: [
+    { kind: "baseUrl", setting: `slot:${id}:baseUrl`, placeholder: "https://your-endpoint/v1" },
+    {
+      kind: "apiKey",
+      setting: `slot:${id}:apiKey`,
+      placeholder: "…",
+      optional: true as const,
+      secret: true as const
+    }
+  ]
 });
 
 const row = (provider: string, label: string, patch: Partial<ConnectedProviderRow> = {}) => ({

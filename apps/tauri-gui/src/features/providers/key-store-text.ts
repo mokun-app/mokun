@@ -1,14 +1,24 @@
 /**
- * Where an entered key lives, as the shell reports it: `storeName` is the OS store's name, or null
- * while the shell holds keys in memory only (no keyring, or it does not answer). The sentences that
- * name a store then say that the key is gone when Mokun quits.
+ * Where an entered key lives, as the shell reports it: the OS store, Mokun's own encrypted file (no
+ * OS store, with the user's consent) or memory only, where the key is gone when Mokun quits.
  */
 
 import { useEffect, useState } from "react";
 import type { DesktopPlatform } from "../../domain/capabilities.js";
 import { uiText } from "../../i18n/ui-text.js";
-import type { CredentialBridge } from "../../infrastructure/tauri/credential-bridge.js";
+import type {
+  CredentialBridge,
+  CredentialStatus
+} from "../../infrastructure/tauri/credential-bridge.js";
 import { credentialStoreName } from "./provider-pane-rows.js";
+
+/** `name` is what the sentences call the OS store. */
+export type KeyStore = { name: string } | "file" | "memory";
+
+/** A key held only in memory (entered before the store answered) decides, wherever a new one would go. */
+function storeKind(status: CredentialStatus): "os" | "file" | "memory" {
+  return status.persistent ? (status.store ?? "os") : "memory";
+}
 
 /** A key that is never written; `persistent` is the same in every answer. */
 const PROBE_KEY = "__mokun_store_probe__";
@@ -18,44 +28,44 @@ export function useKeyStoreName(
   platform: DesktopPlatform,
   bridge: CredentialBridge | null,
   revision: unknown
-): string | null {
-  const [persistent, setPersistent] = useState(true);
+): KeyStore {
+  const [kind, setKind] = useState<"os" | "file" | "memory">("os");
   useEffect(() => {
     if (!bridge) return;
     let cancelled = false;
     void bridge
       .status([PROBE_KEY])
       .then(([status]) => {
-        if (!cancelled && status) setPersistent(status.persistent);
+        if (!cancelled && status) setKind(storeKind(status));
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
   }, [bridge, revision]);
-  return persistent ? credentialStoreName(platform) : null;
+  return kind === "os" ? { name: credentialStoreName(platform) } : kind;
 }
 
-export function savedKeyText(store: string | null): string {
-  return store === null
-    ? uiText("providerPane.key.keptUntilQuit")
-    : uiText("providerPane.key.savedIn", { store });
+export function savedKeyText(store: KeyStore): string {
+  if (store === "memory") return uiText("providerPane.key.keptUntilQuit");
+  if (store === "file") return uiText("providerPane.key.savedInFile");
+  return uiText("providerPane.key.savedIn", { store: store.name });
 }
 
-export function keyHintText(store: string | null): string {
-  return store === null
-    ? uiText("providerPane.key.hintUntilQuit")
-    : uiText("providerPane.key.hint", { store });
+export function keyHintText(store: KeyStore): string {
+  if (store === "memory") return uiText("providerPane.key.hintUntilQuit");
+  if (store === "file") return uiText("providerPane.key.hintFile");
+  return uiText("providerPane.key.hint", { store: store.name });
 }
 
-export function keyListFooterText(store: string | null): string {
-  return store === null
-    ? uiText("providerPane.empty.storeUntilQuit")
-    : uiText("providerPane.empty.store", { store });
+export function keyListFooterText(store: KeyStore): string {
+  if (store === "memory") return uiText("providerPane.empty.storeUntilQuit");
+  if (store === "file") return uiText("providerPane.empty.storeFile");
+  return uiText("providerPane.empty.store", { store: store.name });
 }
 
-export function onboardingKeyText(store: string | null): string {
-  return store === null
-    ? uiText("onboarding.model.keyUntilQuit")
-    : uiText("onboarding.model.keyStore", { store });
+export function onboardingKeyText(store: KeyStore): string {
+  if (store === "memory") return uiText("onboarding.model.keyUntilQuit");
+  if (store === "file") return uiText("onboarding.model.keyFile");
+  return uiText("onboarding.model.keyStore", { store: store.name });
 }

@@ -65,9 +65,6 @@ final class OnboardingLocalServersModel {
 
     /// A server started meanwhile shows up within one interval.
     static let pollInterval: Duration = .seconds(4)
-    /// A local server lists what it has loaded or installed; the first few become choices in the composer.
-    static let modelsEnabledPerServer = 8
-
     func apply(_ discovery: LocalServerDiscovery) {
         servers = discovery.servers
         hasResult = true
@@ -109,8 +106,8 @@ final class OnboardingLocalServersModel {
             providers.appendCustomSlot(name: name, baseUrl: baseUrl)
         }
         providers.availableModels = server.models
-        let chosen = Array(server.models.prefix(Self.modelsEnabledPerServer))
-        if !(await providers.commitModelSelection(chosen, makeLive: makeLive, apiService: apiService)) {
+        // Every model the server lists becomes a choice in the composer; the first is the one made live.
+        if !(await providers.commitModelSelection(server.models, makeLive: makeLive, apiService: apiService)) {
             errorMessage = providers.errorMessage
         }
     }

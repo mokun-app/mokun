@@ -1,7 +1,8 @@
 /**
  * The credential and endpoint fields each provider's setup form shows, declared once so clients
- * render them instead of keeping a per-provider table. `setting` names a settings field, or
- * `map:<settings map>:<provider id>` for a catalog provider's entry in a keyed map.
+ * render them instead of keeping a per-provider table. `setting` names a settings field,
+ * `map:<settings map>:<provider id>` for a catalog provider's entry in a keyed map, or
+ * `slot:<provider id>:<field>` for a field of a `customProviders[]` slot.
  * Clients localize `kind` and `notice` themselves; the runtime sends ids, not prose.
  */
 
@@ -14,7 +15,7 @@ export type ProviderFieldKind = "apiKey" | "baseUrl" | "endpoint" | "deployments
 
 export interface ProviderCredentialField {
   kind: ProviderFieldKind;
-  setting: SettingsFieldName | `map:${string}`;
+  setting: SettingsFieldName | `map:${string}` | `slot:${string}`;
   placeholder: string;
   /** The field may stay empty. */
   optional?: true;
@@ -57,6 +58,14 @@ const baseUrl = (
   placeholder,
   ...(optional ? { optional } : {})
 });
+
+/** An OpenAI-compatible endpoint (`custom` and each `custom:<id>` slot): its address, then an optional key. */
+export function customEndpointFields(providerId: string): ProviderCredentialField[] {
+  return [
+    baseUrl(`slot:${providerId}:baseUrl`, "https://your-endpoint/v1"),
+    apiKey(`slot:${providerId}:apiKey`, "…", true)
+  ];
+}
 
 /** Providers with their own settings fields (everything else is a catalog provider or keyless). */
 const OWN_FIELDS: Partial<Record<ProviderType, ProviderFieldLayout>> = {
@@ -108,14 +117,15 @@ const OWN_FIELDS: Partial<Record<ProviderType, ProviderFieldLayout>> = {
   xai: { fields: [apiKey("xAiApiKey", "xai-…")] },
   groq: { fields: [apiKey("groqApiKey", "gsk_…")] },
   together: { fields: [apiKey("togetherApiKey", "…")] },
-  fireworks: { fields: [apiKey("fireworksApiKey", "…")] }
+  fireworks: { fields: [apiKey("fireworksApiKey", "…")] },
+  custom: { fields: customEndpointFields("custom") }
 };
 
 const KEYED_NOTICES: Partial<Record<ProviderType, ProviderNoticeKind>> = {
   opencodego: "opencodego_models"
 };
 
-/** The form layout of one registry row; empty for sign-in and custom rows. */
+/** The form layout of one registry row; empty for sign-in and own-engine rows. */
 export function providerFieldLayout(meta: ProviderMeta): ProviderFieldLayout {
   if (meta.signIn || meta.ownEngine) return { fields: [] };
   if (meta.keyedCredentials) {

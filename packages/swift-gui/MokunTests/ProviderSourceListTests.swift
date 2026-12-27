@@ -11,6 +11,19 @@ final class ProviderSourceListTests: XCTestCase {
         )
     }
 
+    /// `slot:` fields are not settings names, so forgetting a custom slot must not blank them by name.
+    func testCustomSlotRowsTakeNoDeclaredFields() {
+        let fields = [ProviderFieldSpec(kind: "baseUrl", setting: "slot:custom:baseUrl", placeholder: "")]
+        for id in ["custom", "custom:box"] {
+            var row = info(id, name: "Box")
+            row.credentialFields = fields
+            XCTAssertTrue(ProviderDef(info: row).credentialFields.isEmpty, id)
+        }
+        var other = info("azure", name: "Azure")
+        other.credentialFields = fields
+        XCTAssertEqual(ProviderDef(info: other).credentialFields, fields)
+    }
+
     private func connected(_ id: String, kind: ConnectedProviderRow.Kind = .apiKey, count: Int = 2, credential: ConnectedProviderRow.Credential = .ok, live: Bool = false) -> ConnectedProviderRow {
         ConnectedProviderRow(provider: id, label: id.capitalized, kind: kind, enabledModelCount: count, credential: credential, isLive: live)
     }

@@ -6,7 +6,7 @@
  * view owns loading/saving through its injected actions.
  */
 
-import { nextExtraDisplayName, urlFieldsFor, type ProviderEntry } from "./provider-catalog.js";
+import { addressFields, nextExtraDisplayName, type ProviderEntry } from "./provider-catalog.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { asRecord } from "../../domain/is-record.js";
 import { DEFAULT_CUSTOM_SLOT_ID } from "../../domain/provider-settings-wire.js";
@@ -134,7 +134,7 @@ export function applyProviderDrafts(
   providerId: string,
   fieldFor: (key: string) => FieldState,
   entry?: Pick<ProviderEntry, "keyedCredentials" | "defaultBaseUrl"> &
-    Partial<Pick<ProviderEntry, "isLocal">>
+    Partial<Pick<ProviderEntry, "isLocal" | "credentialFields">>
 ): { next: SettingsRecord; savedSlotName: string | null } {
   const next: SettingsRecord = { ...settings };
   const slotId = slotIdOf(providerId);
@@ -145,8 +145,8 @@ export function applyProviderDrafts(
     const keys = asRecord(next.providerApiKeys) ?? {};
     if (!(providerId in keys)) next.providerApiKeys = { ...keys, [providerId]: "" };
   }
-  for (const field of urlFieldsFor(providerId, entry)) {
-    const state = fieldFor(field.key);
+  for (const field of addressFields(entry)) {
+    const state = fieldFor(field.setting);
     if (!state.dirty) continue;
     if (providerId === "custom") {
       const idx = slots.findIndex((slot) => String(slot.id) === DEFAULT_CUSTOM_SLOT_ID);
@@ -155,13 +155,13 @@ export function applyProviderDrafts(
       if (idx >= 0) slots[idx] = slot;
       else slots.unshift(slot);
       next.customProviders = slots;
-    } else if (parseMapFieldKey(field.key)) {
-      Object.assign(next, withSettingValue(next, field.key, state.draft.trim()));
+    } else if (parseMapFieldKey(field.setting)) {
+      Object.assign(next, withSettingValue(next, field.setting, state.draft.trim()));
     } else if (slotId !== null) {
       const idx = slots.findIndex((entry) => String(entry.id) === slotId);
       if (idx >= 0) slots[idx] = { ...slots[idx]!, baseUrl: state.draft.trim() };
     } else {
-      next[field.key] = state.draft.trim();
+      next[field.setting] = state.draft.trim();
     }
   }
   if (slotId === null) return { next, savedSlotName: null };

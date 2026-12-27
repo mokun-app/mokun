@@ -102,7 +102,7 @@ function ModelColumns({
             servers={others}
             providers={providers}
             deps={deps}
-            onAddServer={() => onAddKey({ kind: "server" })}
+            onAddServer={() => onAddKey({ kind: "server", entry: providers.customServer })}
             leading={ownEngineRows({
               mode,
               engine,

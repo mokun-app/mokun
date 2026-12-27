@@ -31,6 +31,7 @@ export {
 } from "./provider/openai-request-validate.js";
 export {
   providerFieldLayout,
+  customEndpointFields,
   type ProviderCredentialField,
   type ProviderFieldLayout
 } from "./models/provider-credential-fields.js";

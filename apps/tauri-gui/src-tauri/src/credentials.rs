@@ -6,6 +6,7 @@
 //! the value into `credentials-local.json` if the user agreed to local sealing
 //! (`credentials_local.rs`), else holds it in memory for the process lifetime:
 //! `is_persistent` turns false while any such entry exists or nothing stores.
+//! `home` says where a key entered now would be kept.
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -32,6 +33,18 @@ pub enum CredentialError {
 pub enum CredentialBackend {
     Keyring,
     MemoryOnly,
+}
+
+/// Where a key entered now is kept.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CredentialHome {
+    /// The OS key store.
+    Os,
+    /// The sealed file (`credentials_local.rs`).
+    File,
+    /// This process only.
+    Memory,
 }
 
 /// The persistent OS store behind the adapter.
@@ -152,15 +165,30 @@ impl CredentialStore {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    /// Whether values survive process restart: the OS store answers a probe
-    /// read and no value is held only in memory. Callers surface this
-    /// honestly instead of pretending credentials were saved. May block on
-    /// the OS store.
-    pub fn is_persistent(&self) -> bool {
+    /// Where a key entered now is kept: the OS store when it answers a probe read, else the
+    /// sealed file when the user agreed to it. May block on the OS store.
+    pub fn home(&self) -> CredentialHome {
         let Some(os) = &self.os else {
-            return false;
+            return CredentialHome::Memory;
         };
-        self.memory().is_empty() && (os.get(PROBE_KEY).is_ok() || self.consented_seal().is_some())
+        if os.get(PROBE_KEY).is_ok() {
+            CredentialHome::Os
+        } else if self.consented_seal().is_some() {
+            CredentialHome::File
+        } else {
+            CredentialHome::Memory
+        }
+    }
+
+    /// Whether values survive process restart, given `home`: it is not memory and no value is
+    /// held only there. Callers surface this honestly instead of pretending credentials were
+    /// saved.
+    pub fn survives_restart(&self, home: CredentialHome) -> bool {
+        home != CredentialHome::Memory && self.memory().is_empty()
+    }
+
+    pub fn is_persistent(&self) -> bool {
+        self.survives_restart(self.home())
     }
 
     /// Read a credential value. `Ok(None)` means absent (never set or cleared);

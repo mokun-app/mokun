@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { providerFieldLayout } from "./provider-credential-fields.js";
+import { customEndpointFields, providerFieldLayout } from "./provider-credential-fields.js";
 import { PROVIDER_REGISTRY } from "./provider-registry.js";
 
 const rows = Object.values(PROVIDER_REGISTRY);
@@ -37,5 +37,25 @@ describe("providerFieldLayout", () => {
     expect(providerFieldLayout(PROVIDER_REGISTRY.chatgpt).fields).toEqual([]);
     expect(providerFieldLayout(PROVIDER_REGISTRY.opencodego).notice).toBe("opencodego_models");
     expect(providerFieldLayout(PROVIDER_REGISTRY.azure).notice).toBe("azure_deployment_names");
+  });
+
+  it("declares the address and the optional key of a custom endpoint and of each slot", () => {
+    expect(providerFieldLayout(PROVIDER_REGISTRY.custom).fields).toEqual(
+      customEndpointFields("custom")
+    );
+    expect(customEndpointFields("custom:lab")).toEqual([
+      {
+        kind: "baseUrl",
+        setting: "slot:custom:lab:baseUrl",
+        placeholder: "https://your-endpoint/v1"
+      },
+      {
+        kind: "apiKey",
+        setting: "slot:custom:lab:apiKey",
+        placeholder: "…",
+        secret: true,
+        optional: true
+      }
+    ]);
   });
 });

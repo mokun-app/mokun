@@ -161,14 +161,17 @@ describe("adoptLocalServer", () => {
     ...overrides
   });
 
-  it("adds a slot for an unknown server and makes its first model live", async () => {
+  it("adds a slot for an unknown server, enables every model and makes the first live", async () => {
     const p = ports();
     const picked = await adoptLocalServer(p, found({}));
     const record = await p.settings.load();
     const slot = (record?.customProviders as Array<{ id: string; baseUrl: string }>)[0];
     expect(picked).toEqual({ providerId: `custom:${slot?.id}`, model: "alpha-7b" });
     expect(slot?.baseUrl).toBe("http://127.0.0.1:8000/v1");
-    expect(record?.enabledModels).toEqual([{ provider: `custom:${slot?.id}`, model: "alpha-7b" }]);
+    expect(record?.enabledModels).toEqual([
+      { provider: `custom:${slot?.id}`, model: "alpha-7b" },
+      { provider: `custom:${slot?.id}`, model: "beta-13b" }
+    ]);
     expect(p.chooseModel).toHaveBeenCalledWith("alpha-7b", `custom:${slot?.id}`);
   });
 
@@ -179,6 +182,29 @@ describe("adoptLocalServer", () => {
     await adoptLocalServer(p, found({}));
     await adoptLocalServer(p, found({}));
     expect((await p.settings.load())?.customProviders).toHaveLength(1);
+  });
+
+  it("connects beside a running model: all enabled, the chat model kept and still live", async () => {
+    const p = ports();
+    await p.settings.save({ provider: "openai", defaultModel: "gpt-test" }, {});
+    const id = await connectLocalServer(p, found({}), false);
+    expect((await p.settings.load())?.enabledModels).toEqual([
+      { provider: "openai", model: "gpt-test" },
+      { provider: id, model: "alpha-7b" },
+      { provider: id, model: "beta-13b" }
+    ]);
+    expect(p.chooseModel).not.toHaveBeenCalled();
+  });
+
+  it("keeps a model's name and limits when its server is used again", async () => {
+    const p = ports();
+    const named = { provider: "lmstudio", model: "alpha-7b", label: "Mine", contextTokens: 8192 };
+    await p.settings.save({ enabledModels: [named] }, {});
+    await adoptLocalServer(p, found({ configuredProviderId: "lmstudio", kind: "lmstudio" }));
+    expect((await p.settings.load())?.enabledModels).toEqual([
+      named,
+      { provider: "lmstudio", model: "beta-13b" }
+    ]);
   });
 
   it("does nothing for a server without a model", async () => {

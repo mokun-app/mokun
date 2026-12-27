@@ -79,7 +79,8 @@ extension ProviderDef {
             keyedCredentials: info.keyedCredentials ?? false,
             baseUrlChoices: info.baseUrlChoices ?? [],
             signIn: info.signIn,
-            credentialFields: info.credentialFields ?? [],
+            // A custom slot's `slot:` fields are not settings names: the slot editor draws and forgets them.
+            credentialFields: info.id == "custom" || info.id.hasPrefix("custom:") ? [] : info.credentialFields ?? [],
             notice: info.providerNotice
         )
     }

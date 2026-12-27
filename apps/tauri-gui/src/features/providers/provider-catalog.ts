@@ -1,13 +1,22 @@
 /**
- * Provider catalog/domain tables: wire entry validation, the per-provider
- * non-secret field catalog (Swift `providerFields`), the API-key label row
- * (Swift `requiresApiKey` + custom), and the extra-slot naming rule. Shared
+ * Provider rows as the runtime lists them: wire entry validation, the wording of
+ * its declared setup fields and notes, and the extra-slot naming rule. Shared
  * by the provider view and its tests; no React here.
  */
 
 import { uiText } from "../../i18n/ui-text.js";
 
 const LEGACY_CUSTOM_SLOT_ID = "default";
+
+/** One field of a provider's setup form, declared by the runtime (`ProviderInfo.credentialFields`). */
+export interface ProviderField {
+  kind: string;
+  /** Settings field, `map:<settings map>:<provider id>` or `slot:<provider id>:<field>`. */
+  setting: string;
+  placeholder: string;
+  optional?: true;
+  secret?: true;
+}
 
 export interface ProviderEntry {
   id: string;
@@ -24,6 +33,10 @@ export interface ProviderEntry {
   signIn?: "chatgpt-plan";
   /** Official alternative endpoints (regions, plans) offered for the base URL. */
   baseUrlChoices?: Array<{ label: string; baseUrl: string }>;
+  /** The setup form, in the order it is shown; absent for sign-in and own-engine rows. */
+  credentialFields?: ProviderField[];
+  /** Id of an explanatory note about the provider. */
+  providerNotice?: string;
 }
 
 /**
@@ -56,8 +69,27 @@ export function readProviderEntry(value: unknown): ProviderEntry | null {
     ...(record.signIn === "chatgpt-plan" ? { signIn: "chatgpt-plan" as const } : {}),
     ...(Array.isArray(record.baseUrlChoices)
       ? { baseUrlChoices: record.baseUrlChoices.flatMap(readBaseUrlChoice) }
-      : {})
+      : {}),
+    ...(Array.isArray(record.credentialFields)
+      ? { credentialFields: record.credentialFields.flatMap(readProviderField) }
+      : {}),
+    ...(typeof record.providerNotice === "string" ? { providerNotice: record.providerNotice } : {})
   };
+}
+
+function readProviderField(value: unknown): ProviderField[] {
+  if (typeof value !== "object" || value === null) return [];
+  const { kind, setting, placeholder, optional, secret } = value as Record<string, unknown>;
+  if (typeof kind !== "string" || typeof setting !== "string") return [];
+  return [
+    {
+      kind,
+      setting,
+      placeholder: typeof placeholder === "string" ? placeholder : "",
+      ...(optional === true ? { optional } : {}),
+      ...(secret === true ? { secret } : {})
+    }
+  ];
 }
 
 function readBaseUrlChoice(value: unknown): Array<{ label: string; baseUrl: string }> {
@@ -90,140 +122,41 @@ export function nextExtraDisplayName(slots: Array<Record<string, unknown>>): str
   return candidate;
 }
 
-/** Non-secret settings field per provider id (Swift `providerFields`). */
-export function urlFieldsFor(
-  providerId: string,
-  entry?: Pick<ProviderEntry, "keyedCredentials" | "defaultBaseUrl" | "signIn"> &
-    Partial<Pick<ProviderEntry, "isLocal">>
-): Array<{ label: string; key: string; placeholder: string }> {
-  if (entry?.signIn) return [];
-  if (entry?.keyedCredentials) {
-    return [
-      {
-        // A local server's address is its main setting; a hosted one has an official default.
-        label: uiText(
-          entry.isLocal ? "providers.fields.baseUrl" : "providers.fields.baseUrlOptional"
-        ),
-        key: keyedBaseUrlFieldKey(providerId),
-        placeholder: entry.defaultBaseUrl
-      }
-    ];
-  }
-  switch (providerId) {
-    case "lmstudio":
-      return [
-        {
-          label: uiText("providers.fields.baseUrl"),
-          key: "lmStudioBaseUrl",
-          placeholder: "http://localhost:1234/v1"
-        }
-      ];
-    case "ollama":
-      return [
-        {
-          label: uiText("providers.fields.baseUrl"),
-          key: "ollamaBaseUrl",
-          placeholder: "http://localhost:11434/v1"
-        }
-      ];
-    case "anthropic":
-      return [
-        {
-          label: uiText("providers.fields.baseUrlOptional"),
-          key: "anthropicBaseUrl",
-          placeholder: "https://api.anthropic.com"
-        }
-      ];
-    case "openrouter":
-      return [
-        {
-          label: uiText("providers.fields.baseUrlOptional"),
-          key: "openRouterBaseUrl",
-          placeholder: "https://openrouter.ai/api/v1"
-        },
-        {
-          // Set: requests go only to these hosts, in this order, with no fallback.
-          label: uiText("providers.fields.providerOrder"),
-          key: "openRouterProviderOrder",
-          placeholder: "anthropic, google-vertex"
-        }
-      ];
-    case "azure":
-      return [
-        {
-          label: uiText("providers.fields.endpoint"),
-          key: "azureEndpoint",
-          placeholder: "https://YOUR-RESOURCE.openai.azure.com"
-        },
-        {
-          label: uiText("providers.fields.deployments"),
-          key: "azureDeployments",
-          placeholder: "gpt-4o-mini, my-coder=gpt-5.4"
-        }
-      ];
-    case "custom":
-      return [
-        {
-          label: uiText("providers.fields.baseUrl"),
-          key: `slot:custom:baseUrl`,
-          placeholder: "https://your-endpoint/v1"
-        }
-      ];
+/** The runtime's fields that hold no secret: each is one editable settings value. */
+export function addressFields(
+  entry: Pick<ProviderEntry, "credentialFields"> | undefined
+): ProviderField[] {
+  return (entry?.credentialFields ?? []).filter((field) => !field.secret);
+}
+
+/** Label of a declared field; an unknown kind reads as itself (Swift `ProviderFieldText.label`). */
+export function fieldLabel(field: Pick<ProviderField, "kind" | "optional">): string {
+  switch (field.kind) {
+    case "apiKey":
+      return uiText(field.optional ? "providers.fields.apiKeyOptional" : "providers.fields.apiKey");
+    case "baseUrl":
+      return uiText(
+        field.optional ? "providers.fields.baseUrlOptional" : "providers.fields.baseUrl"
+      );
+    case "endpoint":
+      return uiText("providers.fields.endpoint");
+    case "deployments":
+      return uiText("providers.fields.deployments");
+    case "providerOrder":
+      return uiText("providers.fields.providerOrder");
     default:
-      // Extra custom slots (`custom:<id>`): fields bind into
-      // settings.customProviders (Swift `AddCustomProviderButton` slots).
-      return providerId.startsWith("custom:")
-        ? [
-            {
-              label: uiText("providers.fields.baseUrl"),
-              key: `slot:${providerId}:baseUrl`,
-              placeholder: "https://your-endpoint/v1"
-            }
-          ]
-        : [];
+      return field.kind;
   }
 }
 
-/** Which providers get an API-key row (Swift `requiresApiKey` + custom). */
-export function secretLabelFor(
-  providerId: string,
-  entry?: Pick<ProviderEntry, "keyedCredentials" | "signIn"> &
-    Partial<Pick<ProviderEntry, "isLocal">>
-): string | null {
-  if (entry?.signIn) return null;
-  // A local server (llama-server `--api-key`, LM Studio auth, a reverse proxy) may or may not demand one.
-  if (entry?.isLocal) return uiText("providers.fields.apiKeyOptional");
-  if (entry?.keyedCredentials) return uiText("providers.fields.apiKey");
-  switch (providerId) {
-    case "lmstudio":
-    case "ollama":
-    case "llamacpp":
-      return uiText("providers.fields.apiKeyOptional");
-    case "anthropic":
-      return uiText("providers.fields.apiKey");
-    case "openai":
-      return uiText("providers.fields.apiKey");
-    case "azure":
-      return uiText("providers.fields.apiKey");
-    case "openrouter":
-      return uiText("providers.fields.apiKey");
-    case "gemini":
-      return uiText("providers.fields.apiKey");
-    case "deepseek":
-      return uiText("providers.fields.apiKey");
-    case "mistral":
-      return uiText("providers.fields.apiKey");
-    case "xai":
-      return uiText("providers.fields.apiKey");
-    case "groq":
-      return uiText("providers.fields.apiKey");
-    case "together":
-      return uiText("providers.fields.apiKey");
-    case "fireworks":
-      return uiText("providers.fields.apiKey");
-    case "custom":
-      return uiText("providers.fields.apiKeyOptional");
-    default:
-      return providerId.startsWith("custom:") ? uiText("providers.fields.apiKeyOptional") : null;
-  }
+/** The note under a provider's last connection field. */
+export function connectionNote(notice: string | undefined): string | undefined {
+  if (notice === "openrouter_provider_order") return uiText("providerPane.note.providerOrder");
+  if (notice === "azure_deployment_names") return uiText("providers.settings.azureHint");
+  return undefined;
+}
+
+/** The note that guards a provider's models. */
+export function modelsNote(notice: string | undefined): string | null {
+  return notice === "opencodego_models" ? uiText("providers.settings.opencodegoNotice") : null;
 }

@@ -4,7 +4,7 @@ import {
   readChatgptPlanStatus,
   readChatgptSignOutResult
 } from "./chatgpt-plan.js";
-import { readProviderEntry, secretLabelFor, urlFieldsFor } from "./provider-catalog.js";
+import { readProviderEntry } from "./provider-catalog.js";
 
 describe("readChatgptPlanStatus", () => {
   it("reads a complete signed-in status", () => {
@@ -79,11 +79,10 @@ describe("sign-in provider entry", () => {
     signIn: "chatgpt-plan"
   };
 
-  it("reads signIn and offers neither a key row nor URL fields", () => {
+  it("reads signIn and declares no setup field", () => {
     const entry = readProviderEntry(wire)!;
     expect(entry.signIn).toBe("chatgpt-plan");
-    expect(secretLabelFor(entry.id, entry)).toBeNull();
-    expect(urlFieldsFor(entry.id, entry)).toEqual([]);
+    expect(entry.credentialFields).toBeUndefined();
   });
 
   it("ignores an unknown signIn value", () => {

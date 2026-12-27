@@ -23,6 +23,8 @@ export interface OnboardingProviders {
   loading: boolean;
   failed: boolean;
   cloud: ProviderEntry[];
+  /** The "OpenAI-compatible server" row. */
+  customServer: ProviderEntry | undefined;
   keyPresent: Record<string, boolean>;
   /** Signed in to the ChatGPT plan with plan usage granted: its models can be fetched. */
   chatgptSignedIn: boolean;
@@ -122,11 +124,11 @@ export function useOnboardingProviders(
     },
     [deps.setup, choose]
   );
-
   return {
     loading,
     failed,
     cloud,
+    customServer: entries.find((entry) => entry.id === "custom"),
     keyPresent,
     chatgptSignedIn,
     liveProvider: liveProviderIdFrom(settings),

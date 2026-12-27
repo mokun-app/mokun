@@ -30,6 +30,7 @@ const en = {
     loadFailed: "Providers could not be loaded.",
     keyStore: "Keys are stored in {{store}}, never in a file.",
     keyUntilQuit: "Keys are kept until Mokun quits, never in a file.",
+    keyFile: "Keys are stored encrypted in a file on this computer.",
     status: {
       checking: "Looking for model servers…",
       running: "Running",
@@ -167,6 +168,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       loadFailed: "Die Anbieter konnten nicht geladen werden.",
       keyStore: "Schlüssel liegen in {{store}}, nie in einer Datei.",
       keyUntilQuit: "Schlüssel bleiben bis zum Beenden von Mokun und stehen nie in einer Datei.",
+      keyFile: "Schlüssel liegen verschlüsselt in einer Datei auf diesem Computer.",
       status: {
         checking: "Suche nach Modellservern…",
         running: "Läuft",
@@ -303,6 +305,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       loadFailed: "No se pudieron cargar los proveedores.",
       keyStore: "Las claves se guardan en {{store}}, nunca en un archivo.",
       keyUntilQuit: "Las claves se conservan hasta cerrar Mokun, nunca en un archivo.",
+      keyFile: "Las claves se guardan cifradas en un archivo de este equipo.",
       status: {
         checking: "Buscando servidores de modelos…",
         running: "En ejecución",
@@ -442,6 +445,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       keyStore: "Les clés sont enregistrées dans {{store}}, jamais dans un fichier.",
       keyUntilQuit:
         "Les clés sont conservées jusqu’à la fermeture de Mokun, jamais dans un fichier.",
+      keyFile: "Les clés sont enregistrées chiffrées dans un fichier sur cet ordinateur.",
       status: {
         checking: "Recherche de serveurs de modèles…",
         running: "En cours d’exécution",
@@ -579,6 +583,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       loadFailed: "プロバイダを読み込めませんでした。",
       keyStore: "キーは{{store}}に保存され、ファイルには保存されません。",
       keyUntilQuit: "キーは Mokun を終了するまで保持され、ファイルには保存されません。",
+      keyFile: "キーはこのコンピュータのファイルに暗号化して保存されます。",
       status: {
         checking: "モデルサーバを探しています…",
         running: "実行中",
@@ -710,6 +715,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       loadFailed: "无法加载提供商。",
       keyStore: "密钥保存在{{store}}中，绝不会写入文件。",
       keyUntilQuit: "密钥仅保留到退出 Mokun 为止，绝不会写入文件。",
+      keyFile: "密钥会加密保存在这台电脑上的文件中。",
       status: {
         checking: "正在查找模型服务器…",
         running: "运行中",

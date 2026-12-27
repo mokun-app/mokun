@@ -11,6 +11,8 @@ export interface CredentialStatus {
   key: string;
   present: boolean;
   persistent: boolean;
+  /** Where values are kept; absent from a shell that only reports `persistent`. */
+  store?: "os" | "file" | "memory";
 }
 
 export interface CredentialBridge {

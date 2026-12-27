@@ -89,7 +89,14 @@ describe("the default custom provider", () => {
     const { next } = applyProviderDrafts(
       { customProviders: [] },
       "custom",
-      fieldFor("  https://new.example.invalid/v1 ")
+      (key) =>
+        key === "slot:custom:baseUrl"
+          ? fieldFor("  https://new.example.invalid/v1 ")()
+          : EMPTY_FIELD,
+      {
+        defaultBaseUrl: "",
+        credentialFields: [{ kind: "baseUrl", setting: "slot:custom:baseUrl", placeholder: "" }]
+      }
     );
     expect(next.customProviders).toEqual([
       { id: "default", name: "Custom", baseUrl: "https://new.example.invalid/v1" }

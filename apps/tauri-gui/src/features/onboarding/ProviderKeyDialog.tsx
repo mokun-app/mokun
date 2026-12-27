@@ -18,7 +18,7 @@ import {
   type ThemeMode,
   sizeStyle
 } from "../../ui/theme/tokens.js";
-import { keyPageUrl, urlFieldsFor } from "../providers/provider-catalog.js";
+import { addressFields, keyPageUrl, type ProviderEntry } from "../providers/provider-catalog.js";
 import type { OnboardingDeps } from "./onboarding-deps.js";
 import { ModelChecklist } from "./ModelChecklist.js";
 import { useProviderKeyFlow, type KeyFlowTarget } from "./use-provider-key-flow.js";
@@ -81,7 +81,15 @@ function FetchButton({ mode, flow }: { mode: ThemeMode; flow: Flow }): JSX.Eleme
 }
 
 /** Address, optional key and optional display name of an OpenAI-compatible server. */
-function ServerFields({ mode, flow }: { mode: ThemeMode; flow: Flow }): JSX.Element {
+function ServerFields({
+  mode,
+  flow,
+  entry
+}: {
+  mode: ThemeMode;
+  flow: Flow;
+  entry: ProviderEntry | undefined;
+}): JSX.Element {
   const palette = paletteFor(mode);
   const invalid = flow.url.trim().length > 0 && flow.address === null;
   return (
@@ -95,7 +103,7 @@ function ServerFields({ mode, flow }: { mode: ThemeMode; flow: Flow }): JSX.Elem
         autoFocus
         aria-label={uiText("providers.fields.baseUrl")}
         aria-invalid={invalid}
-        placeholder={urlFieldsFor("custom")[0]?.placeholder ?? ""}
+        placeholder={addressFields(entry)[0]?.placeholder ?? ""}
         value={flow.url}
         onChange={(event) => flow.setUrl(event.target.value)}
         style={{ fontFamily: fontStacks.mono, ...sizeStyle("bodySmall") }}
@@ -166,7 +174,7 @@ export function ProviderKeyDialog({
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {target.kind === "server" ? (
-          <ServerFields mode={mode} flow={flow} />
+          <ServerFields mode={mode} flow={flow} entry={target.entry} />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {docsUrl ? (

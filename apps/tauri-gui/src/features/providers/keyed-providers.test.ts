@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { readProviderEntry, secretLabelFor, urlFieldsFor } from "./provider-catalog.js";
+import {
+  addressFields,
+  connectionNote,
+  fieldLabel,
+  modelsNote,
+  readProviderEntry
+} from "./provider-catalog.js";
 import {
   applyProviderDrafts,
   readSettingString,
@@ -16,6 +22,15 @@ const zai = readProviderEntry({
   defaultBaseUrl: "https://api.z.ai/api/paas/v4",
   isActive: false,
   keyedCredentials: true,
+  credentialFields: [
+    { kind: "apiKey", setting: "map:providerApiKeys:zai", placeholder: "…", secret: true },
+    {
+      kind: "baseUrl",
+      setting: "map:providerBaseUrls:zai",
+      placeholder: "https://api.z.ai/api/paas/v4",
+      optional: true
+    }
+  ],
   baseUrlChoices: [
     { label: "International", baseUrl: "https://api.z.ai/api/paas/v4" },
     { label: "broken" }
@@ -32,7 +47,21 @@ const llamacpp = readProviderEntry({
   requiresApiKey: false,
   defaultBaseUrl: "http://127.0.0.1:8080/v1",
   isActive: false,
-  keyedCredentials: true
+  keyedCredentials: true,
+  credentialFields: [
+    {
+      kind: "baseUrl",
+      setting: "map:providerBaseUrls:llamacpp",
+      placeholder: "http://127.0.0.1:8080/v1"
+    },
+    {
+      kind: "apiKey",
+      setting: "map:providerApiKeys:llamacpp",
+      placeholder: "…",
+      optional: true,
+      secret: true
+    }
+  ]
 })!;
 const lmstudio = readProviderEntry({
   id: "lmstudio",
@@ -45,16 +74,10 @@ const lmstudio = readProviderEntry({
 })!;
 
 describe("local providers", () => {
-  it("offer an optional key and a plain base URL, llama.cpp through the per-provider maps", () => {
-    expect(secretLabelFor("llamacpp", llamacpp)).toBe("API key (optional)");
-    expect(secretLabelFor("lmstudio", lmstudio)).toBe("API key (optional)");
-    expect(secretLabelFor("ollama")).toBe("API key (optional)");
-    expect(urlFieldsFor("llamacpp", llamacpp)).toEqual([
-      {
-        label: "Base URL",
-        key: "map:providerBaseUrls:llamacpp",
-        placeholder: "http://127.0.0.1:8080/v1"
-      }
+  it("label the runtime's fields in the order declared, the address apart from the key", () => {
+    expect(llamacpp.credentialFields!.map(fieldLabel)).toEqual(["Base URL", "API key (optional)"]);
+    expect(addressFields(llamacpp).map((field) => field.setting)).toEqual([
+      "map:providerBaseUrls:llamacpp"
     ]);
   });
 
@@ -70,14 +93,18 @@ describe("catalog providers in the Tauri providers pane", () => {
     expect(zai.baseUrlChoices).toEqual([
       { label: "International", baseUrl: "https://api.z.ai/api/paas/v4" }
     ]);
-    expect(secretLabelFor("zai", zai)).toBe("API key");
-    expect(urlFieldsFor("zai", zai)).toEqual([
-      {
-        label: "Base URL (optional)",
-        key: "map:providerBaseUrls:zai",
-        placeholder: "https://api.z.ai/api/paas/v4"
-      }
-    ]);
+    expect(zai.credentialFields!.map(fieldLabel)).toEqual(["API key", "Base URL (optional)"]);
+  });
+
+  it("words the declared field kinds and notes, and passes an unknown kind through", () => {
+    expect(
+      ["endpoint", "deployments", "providerOrder", "region"].map((kind) => fieldLabel({ kind }))
+    ).toEqual(["Endpoint", "Deployments", "Provider order (optional)", "region"]);
+    expect(connectionNote("openrouter_provider_order")).toContain("in this order");
+    expect(connectionNote("azure_deployment_names")).toContain("deployment name");
+    expect(connectionNote("opencodego_models")).toBeUndefined();
+    expect(modelsNote("opencodego_models")).toContain("Contributor");
+    expect(modelsNote(undefined)).toBeNull();
   });
 
   it("writes the base URL into the per-provider map and lists the id for key injection", () => {

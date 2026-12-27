@@ -42,7 +42,10 @@ const en = {
     savedIn: "Saved in {{store}}",
     hintUntilQuit:
       "Paste the key and press Enter. Mokun checks it right away and keeps it until it quits.",
+    hintFile:
+      "Paste the key and press Enter. Mokun checks it right away and stores it encrypted in a file on this computer.",
     keptUntilQuit: "Kept until Mokun quits",
+    savedInFile: "Saved encrypted on this computer",
     rejected: "Saved key was rejected",
     replace: "Replace…",
     replaceKey: "Replace key…"
@@ -131,7 +134,8 @@ const en = {
     subtitle:
       "One running on {{device}}, a plan you already pay for, or an API key. You can add more later.",
     store: "API keys are stored in {{store}}.",
-    storeUntilQuit: "API keys are kept until Mokun quits."
+    storeUntilQuit: "API keys are kept until Mokun quits.",
+    storeFile: "API keys are stored encrypted in a file on this computer."
   },
   offline: {
     title: "Waiting for Mokun’s engine",
@@ -209,7 +213,10 @@ export const providerPane: SectionCatalogs<typeof en> = {
       savedIn: "Gespeichert ({{store}})",
       hintUntilQuit:
         "Füge den Schlüssel ein und drücke die Eingabetaste. Mokun prüft ihn sofort und behält ihn bis zum Beenden.",
+      hintFile:
+        "Füge den Schlüssel ein und drücke die Eingabetaste. Mokun prüft ihn sofort und speichert ihn verschlüsselt in einer Datei auf diesem Computer.",
       keptUntilQuit: "Bleibt bis zum Beenden von Mokun",
+      savedInFile: "Verschlüsselt auf diesem Computer gespeichert",
       rejected: "Gespeicherter Schlüssel wurde abgelehnt",
       replace: "Ersetzen…",
       replaceKey: "Schlüssel ersetzen…"
@@ -299,7 +306,8 @@ export const providerPane: SectionCatalogs<typeof en> = {
       subtitle:
         "Eines, das auf {{device}} läuft, ein Abo, das du schon bezahlst, oder ein API-Schlüssel. Weitere kannst du später hinzufügen.",
       store: "API-Schlüssel werden sicher gespeichert ({{store}}).",
-      storeUntilQuit: "API-Schlüssel bleiben nur bis zum Beenden von Mokun."
+      storeUntilQuit: "API-Schlüssel bleiben nur bis zum Beenden von Mokun.",
+      storeFile: "API-Schlüssel liegen verschlüsselt in einer Datei auf diesem Computer."
     },
     offline: {
       title: "Warten auf die Mokun-Engine",
@@ -372,7 +380,10 @@ export const providerPane: SectionCatalogs<typeof en> = {
       savedIn: "Guardada ({{store}})",
       hintUntilQuit:
         "Pega la clave y pulsa Intro. Mokun la comprueba al instante y la conserva hasta que se cierre.",
+      hintFile:
+        "Pega la clave y pulsa Intro. Mokun la comprueba al instante y la guarda cifrada en un archivo de este equipo.",
       keptUntilQuit: "Se conserva hasta cerrar Mokun",
+      savedInFile: "Guardada cifrada en este equipo",
       rejected: "La clave guardada fue rechazada",
       replace: "Reemplazar…",
       replaceKey: "Reemplazar clave…"
@@ -469,7 +480,8 @@ export const providerPane: SectionCatalogs<typeof en> = {
       subtitle:
         "Uno que se ejecute en {{device}}, un plan que ya pagas o una clave de API. Puedes añadir más después.",
       store: "Las claves de API se guardan de forma segura ({{store}}).",
-      storeUntilQuit: "Las claves de API se conservan hasta cerrar Mokun."
+      storeUntilQuit: "Las claves de API se conservan hasta cerrar Mokun.",
+      storeFile: "Las claves de API se guardan cifradas en un archivo de este equipo."
     },
     offline: {
       title: "Esperando al motor de Mokun",
@@ -544,7 +556,10 @@ export const providerPane: SectionCatalogs<typeof en> = {
       savedIn: "Enregistrée ({{store}})",
       hintUntilQuit:
         "Collez la clé et appuyez sur Entrée. Mokun la vérifie aussitôt et la conserve jusqu’à sa fermeture.",
+      hintFile:
+        "Collez la clé et appuyez sur Entrée. Mokun la vérifie aussitôt et l’enregistre chiffrée dans un fichier sur cet ordinateur.",
       keptUntilQuit: "Conservée jusqu’à la fermeture de Mokun",
+      savedInFile: "Enregistrée chiffrée sur cet ordinateur",
       rejected: "La clé enregistrée a été refusée",
       replace: "Remplacer…",
       replaceKey: "Remplacer la clé…"
@@ -641,7 +656,8 @@ export const providerPane: SectionCatalogs<typeof en> = {
       subtitle:
         "Un modèle qui tourne sur {{device}}, un abonnement que vous payez déjà ou une clé d’API. Vous pourrez en ajouter d’autres plus tard.",
       store: "Les clés d’API sont stockées en sécurité ({{store}}).",
-      storeUntilQuit: "Les clés d’API sont conservées jusqu’à la fermeture de Mokun."
+      storeUntilQuit: "Les clés d’API sont conservées jusqu’à la fermeture de Mokun.",
+      storeFile: "Les clés d’API sont enregistrées chiffrées dans un fichier sur cet ordinateur."
     },
     offline: {
       title: "En attente du moteur de Mokun",
@@ -713,7 +729,10 @@ export const providerPane: SectionCatalogs<typeof en> = {
       savedIn: "保存済み（{{store}}）",
       hintUntilQuit:
         "キーを貼り付けて Enter キーを押してください。Mokun がすぐに確認し、終了するまで保持します。",
+      hintFile:
+        "キーを貼り付けて Enter キーを押してください。Mokun がすぐに確認し、このコンピュータのファイルに暗号化して保存します。",
       keptUntilQuit: "Mokun を終了するまで保持",
+      savedInFile: "このコンピュータに暗号化して保存済み",
       rejected: "保存済みのキーが拒否されました",
       replace: "置き換え…",
       replaceKey: "キーを置き換え…"
@@ -795,7 +814,8 @@ export const providerPane: SectionCatalogs<typeof en> = {
       subtitle:
         "{{device}}で動作しているモデル、すでに契約しているプラン、または API キーのいずれかを使えます。あとから追加することもできます。",
       store: "API キーは安全に保存されます（{{store}}）。",
-      storeUntilQuit: "API キーは Mokun を終了するまで保持されます。"
+      storeUntilQuit: "API キーは Mokun を終了するまで保持されます。",
+      storeFile: "API キーはこのコンピュータのファイルに暗号化して保存されます。"
     },
     offline: {
       title: "Mokun のエンジンを待っています",
@@ -858,7 +878,9 @@ export const providerPane: SectionCatalogs<typeof en> = {
       hint: "粘贴密钥并按 Enter 键。Mokun 会立即检查，并安全保存（{{store}}）。",
       savedIn: "已保存（{{store}}）",
       hintUntilQuit: "粘贴密钥并按 Enter 键。Mokun 会立即检查，并保留到退出为止。",
+      hintFile: "粘贴密钥并按 Enter 键。Mokun 会立即检查，并加密保存到这台电脑上的文件中。",
       keptUntilQuit: "仅保留到退出 Mokun 为止",
+      savedInFile: "已加密保存在这台电脑上",
       rejected: "已保存的密钥被拒绝",
       replace: "替换…",
       replaceKey: "替换密钥…"
@@ -938,7 +960,8 @@ export const providerPane: SectionCatalogs<typeof en> = {
       title: "连接一个模型即可开始",
       subtitle: "可以是在{{device}}上运行的模型、你已订阅的套餐，或 API 密钥。之后还可以添加更多。",
       store: "API 密钥会安全保存（{{store}}）。",
-      storeUntilQuit: "API 密钥仅保留到退出 Mokun 为止。"
+      storeUntilQuit: "API 密钥仅保留到退出 Mokun 为止。",
+      storeFile: "API 密钥会加密保存在这台电脑上的文件中。"
     },
     offline: {
       title: "正在等待 Mokun 的引擎",

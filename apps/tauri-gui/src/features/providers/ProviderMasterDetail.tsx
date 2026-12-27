@@ -106,7 +106,7 @@ function PaneDetail(props: MasterDetailProps): JSX.Element | null {
       commands={commands}
       models={props.models}
       credentialsAvailable={props.credentialsAvailable}
-      storeName={model.storeName}
+      keyStore={model.keyStore}
       chatgptPlan={props.actions.chatgptPlan}
       searchRef={props.searchRef}
       onRemove={commands.canRemove ? () => props.controller.askRemove(entry) : undefined}

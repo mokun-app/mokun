@@ -17,7 +17,7 @@ import { ProviderDetailHeader } from "./ProviderDetailHeader.js";
 import { ProviderModelsGroup, type ModelsEmpty } from "./ProviderModelsGroup.js";
 import { ProviderUnreachableBanner } from "./ProviderUnreachableBanner.js";
 import type { ChatgptPlanActions } from "./chatgpt-plan.js";
-import type { ProviderEntry } from "./provider-catalog.js";
+import { modelsNote, type ProviderEntry } from "./provider-catalog.js";
 import {
   buildModelRows,
   initialModelTab,
@@ -34,6 +34,7 @@ import { turnOffPlan } from "./provider-switch-plan.js";
 import type { ProviderCommands } from "./use-provider-actions.js";
 import type { ProviderModelsState } from "./use-provider-models.js";
 import type { SettingsEdits } from "./use-provider-settings-edits.js";
+import type { KeyStore } from "./key-store-text.js";
 
 export interface ProviderDetailProps {
   mode: ThemeMode;
@@ -54,7 +55,7 @@ export interface ProviderDetailProps {
   commands: ProviderCommands;
   models: ProviderModelsState;
   credentialsAvailable: boolean;
-  storeName: string | null;
+  keyStore: KeyStore;
   chatgptPlan: ChatgptPlanActions | undefined;
   searchRef: RefObject<HTMLInputElement | null>;
   onRemove: (() => void) | undefined;
@@ -152,7 +153,7 @@ export function ProviderDetail(props: ProviderDetailProps): JSX.Element {
         keyRow={{
           available: props.credentialsAvailable,
           saved: commands.keySaved(entry.id),
-          storeName: props.storeName,
+          keyStore: props.keyStore,
           rejected: row.credential === "rejected",
           rejectedDetail: row.credential === "rejected" ? (status?.lastError ?? null) : null,
           busy: commands.keyBusy,
@@ -180,9 +181,7 @@ export function ProviderDetail(props: ProviderDetailProps): JSX.Element {
             ? uiText("providerPane.models.listFrom", { when: listAge })
             : null
         }
-        providerNote={
-          entry.id === "opencodego" ? uiText("providers.settings.opencodegoNotice") : null
-        }
+        providerNote={modelsNote(entry.providerNotice)}
         tier={
           entry.isLocal
             ? {

@@ -25,7 +25,9 @@ import { uiText } from "../../i18n/ui-text.js";
 
 /** A catalog provider that takes a key, or a new OpenAI-compatible server. */
 export type KeyFlowTarget =
-  { kind: "provider"; entry: ProviderEntry; keySaved: boolean } | { kind: "server" };
+  | { kind: "provider"; entry: ProviderEntry; keySaved: boolean }
+  /** `entry` is the runtime's `custom` row, which declares the server form. */
+  | { kind: "server"; entry?: ProviderEntry | undefined };
 
 export function useProviderKeyFlow(
   target: KeyFlowTarget,

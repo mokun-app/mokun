@@ -123,7 +123,7 @@ export function ProvidersView(props: ProvidersViewProps): JSX.Element {
     data,
     modelChoices: props.modelChoices ?? null,
     activeModel: props.activeModel,
-    storeName: useKeyStoreName(props.platform, credentialBridge, commands.keyBusy),
+    keyStore: useKeyStoreName(props.platform, credentialBridge, commands.keyBusy),
     catalogStatus
   });
   const controller = useProviderPaneController({
@@ -165,7 +165,7 @@ export function ProvidersView(props: ProvidersViewProps): JSX.Element {
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "4px 32px 28px" }}>
         <ProviderEmptyState
           {...setup}
-          storeName={model.storeName}
+          keyStore={model.keyStore}
           onShowAll={openSheet}
           localEngine={
             <LocalEngineSetup

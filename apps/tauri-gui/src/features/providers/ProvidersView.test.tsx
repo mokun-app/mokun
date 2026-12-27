@@ -27,9 +27,24 @@ const entry = (id: string, name: string, patch: Record<string, unknown> = {}) =>
   ...patch
 });
 
+const apiKey = (setting: string) => ({
+  kind: "apiKey",
+  setting,
+  placeholder: "…",
+  secret: true as const
+});
+
 const entries = [
-  entry("lmstudio", "LM Studio", { isLocal: true, isActive: true, keyedCredentials: undefined }),
-  entry("anthropic", "Anthropic")
+  entry("lmstudio", "LM Studio", {
+    isLocal: true,
+    isActive: true,
+    keyedCredentials: undefined,
+    credentialFields: [
+      { kind: "baseUrl", setting: "lmStudioBaseUrl", placeholder: "http://localhost:1234/v1" },
+      { ...apiKey("map:providerApiKeys:lmstudio"), optional: true as const }
+    ]
+  }),
+  entry("anthropic", "Anthropic", { credentialFields: [apiKey("anthropicApiKey")] })
 ];
 
 const connected: ConnectedProviderRow[] = [
@@ -116,6 +131,38 @@ describe("ProvidersView", () => {
     expect(headers[1]!.compareDocumentPosition(rows[2]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByRole("button", { name: "Save provider settings" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Fetch models" })).toBeNull();
+  });
+
+  it("draws the declared fields in the runtime's order with the note under the last", async () => {
+    const azure = entry("azure", "Azure OpenAI", {
+      keyedCredentials: undefined,
+      providerNotice: "azure_deployment_names",
+      credentialFields: [
+        { kind: "endpoint", setting: "azureEndpoint", placeholder: "https://res.example.invalid" },
+        apiKey("azureApiKey"),
+        { kind: "deployments", setting: "azureDeployments", placeholder: "my-coder" }
+      ]
+    });
+    render(
+      view({
+        actions: actions({ list: async () => [azure] }),
+        connectedProviders: [{ ...connected[1]!, provider: "azure", label: "Azure OpenAI" }],
+        credentialBridge: {
+          status: async (keys) => keys.map((key) => ({ key, present: false, persistent: true })),
+          set: async () => undefined,
+          clear: async () => undefined
+        }
+      })
+    );
+    const list = await screen.findByRole("listbox", { name: "Providers" });
+    fireEvent.click(within(list).getByRole("option", { name: /Azure OpenAI/ }));
+    const endpoint = await screen.findByLabelText("Endpoint");
+    const key = screen.getByLabelText("API key");
+    const deployments = screen.getByLabelText("Deployments");
+    expect(endpoint.compareDocumentPosition(key)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(key.compareDocumentPosition(deployments)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(endpoint.getAttribute("placeholder")).toBe("https://res.example.invalid");
+    expect(screen.getByText(/your Azure deployment name/)).toBeTruthy();
   });
 
   it("adds a provider from the row after the list, outside the listbox", async () => {

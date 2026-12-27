@@ -1,6 +1,7 @@
 import {
   PROVIDER_REGISTRY,
   providerFieldLayout,
+  customEndpointFields,
   chatgptPlanSession,
   customProviderWireId,
   listCustomProviderSlots,
@@ -86,7 +87,8 @@ function listProviderRows(ctx: GuiRuntimeContext) {
         requiresApiKey: false,
         defaultBaseUrl: slot.baseUrl,
         docsUrl: null as string | null,
-        isActive: live === id
+        isActive: live === id,
+        credentialFields: customEndpointFields(id)
       };
     });
   return { providers: [...registry, ...extras] };
