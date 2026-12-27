@@ -285,7 +285,7 @@ export function ChatView({
   const subAgentsRaw = view.stream.scalars.activeSubAgents;
   const activeSubAgents = useMemo(() => readActiveSubAgents(subAgentsRaw), [subAgentsRaw]);
   const liveTurn = view.stream.liveTurn;
-  const liveRail = useLiveRail(generating, liveTurn, view.stream.streamingReasoning);
+  const liveRail = useLiveRail(generating, view.stream);
   const hasMessages = view.stream.messages.length > 0;
   const submitTopic = readSubmitTopic(view.stream.scalars.submitTopic);
   const liveActive = liveTurn !== null || view.stream.streamingText !== null || generating;
@@ -396,7 +396,7 @@ export function ChatView({
         loadingText={view.stream.localEngine?.loadingText}
         streamingText={view.stream.streamingText}
         surface={surface ?? "code"}
-        railLine={liveRail.hasHeader}
+        live={liveRail}
       />
       {talking ? (
         <TalkFooter

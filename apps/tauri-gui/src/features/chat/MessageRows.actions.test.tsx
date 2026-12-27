@@ -281,7 +281,7 @@ describe("MessageRows actions", () => {
     expect(row("a2").contains(notices[0] ?? null)).toBe(true);
   });
 
-  it("draws a failure system row with the class copy of its error kind", () => {
+  it("draws a failure system row from its title and summary, not its text", () => {
     render(
       <MessageRows
         mode="light"
@@ -294,13 +294,18 @@ describe("MessageRows actions", () => {
             role: "system",
             text: "boom",
             noticeKind: "run_failed",
-            noticeArgs: { errorKind: "quota_exhausted" }
+            noticeArgs: {
+              errorKind: "quota_exhausted",
+              title: "Out of credits",
+              summary: "Top up the account.",
+              icon: "alert"
+            }
           }
         ]}
         actions={handlers()}
       />
     );
-    expect(row("s1").textContent).toContain("Out of credits");
+    expect(row("s1").textContent).toContain("Out of credits — Top up the account.");
   });
 
   it("offers the runtime's remedy as a button and hands it to the host", () => {
@@ -316,7 +321,7 @@ describe("MessageRows actions", () => {
             role: "system",
             text: "Model not found: pick another",
             noticeKind: "run_failed",
-            noticeArgs: { errorKind: "model_not_found", remedy: "pick_model" }
+            noticeArgs: { title: "Model not found", remedy: "pick_model" }
           },
           {
             ...base,
@@ -325,7 +330,7 @@ describe("MessageRows actions", () => {
             role: "system",
             text: "Rate limited: wait",
             noticeKind: "run_failed",
-            noticeArgs: { errorKind: "rate_limited", remedy: "reboot" }
+            noticeArgs: { title: "Rate limited", remedy: "reboot" }
           }
         ]}
         actions={{ ...handlers(), onFailureRemedy }}
@@ -352,6 +357,8 @@ describe("MessageRows actions", () => {
             noticeKind: "run_failed",
             noticeArgs: {
               errorKind: "context_window_too_small",
+              title: "Model context too small",
+              summary: detail,
               remedy: "pick_model",
               window: 4096,
               needed: 16384
@@ -381,7 +388,7 @@ describe("MessageRows actions", () => {
             role: "system",
             text: "Model not found: pick another",
             noticeKind: "run_failed",
-            noticeArgs: { errorKind: "model_not_found", remedy: "pick_model" }
+            noticeArgs: { title: "Model not found", remedy: "pick_model" }
           }
         ]}
         actions={{ ...handlers(), onFailureRemedy: vi.fn(), onContinue }}
@@ -404,7 +411,7 @@ describe("MessageRows actions", () => {
       role: "system",
       text: "Model not found: pick another",
       noticeKind: "run_failed",
-      noticeArgs: { errorKind: "model_not_found", remedy: "pick_model" }
+      noticeArgs: { title: "Model not found", remedy: "pick_model" }
     };
     const actions = { ...handlers(), onFailureRemedy: vi.fn(), onContinue: vi.fn(async () => {}) };
     const { rerender } = render(<MessageRows mode="light" messages={[notice]} actions={actions} />);
@@ -436,7 +443,11 @@ describe("MessageRows actions", () => {
             role: "system",
             text: `Provider unreachable: ${unreachable}.`,
             noticeKind: "run_failed",
-            noticeArgs: { errorKind: "provider_unreachable" }
+            noticeArgs: {
+              title: "Provider unreachable",
+              summary: `${unreachable}.`,
+              icon: "offline"
+            }
           },
           {
             ...base,

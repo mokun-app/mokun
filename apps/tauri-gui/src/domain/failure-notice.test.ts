@@ -1,70 +1,61 @@
-import { failedNotice } from "./generation-status.js";
 import { describe, expect, it } from "vitest";
 import {
-  failureNoticePresentation,
+  liveFailureNotice,
   readProviderRemedy,
   systemFailureNotice,
   systemFailureRemedy
 } from "./failure-notice.js";
 
-describe("failureNoticePresentation", () => {
-  it("takes the runtime's Title: detail split as is", () => {
-    expect(failureNoticePresentation("Error: Connection lost: the stream ended.", null)).toEqual({
-      title: "Connection lost",
-      detail: "the stream ended"
-    });
-  });
+/** Rows as the runtime writes them (`agent/presentation/failure-view.test.ts`). */
+const runFailed = {
+  role: "system",
+  text: "Error: Too many requests: Wait.",
+  noticeKind: "run_failed",
+  noticeArgs: {
+    errorKind: "rate_limited",
+    detail: "Too many requests: Wait.",
+    title: "Too many requests",
+    summary: "Wait.",
+    icon: "alert"
+  }
+};
 
-  it("splits on the full-width colon of Chinese and Japanese", () => {
-    expect(failureNoticePresentation("额度已用完：请充值", null)).toEqual({
-      title: "额度已用完",
-      detail: "请充值"
-    });
-  });
+const promptFailed = {
+  role: "system",
+  text: "MCP prompt /tide failed: no folder",
+  noticeKind: "mcp_prompt_failed",
+  noticeArgs: { command: "tide", error: "no folder", title: "Response failed", icon: "alert" }
+};
 
-  it("uses the class copy of the failure kind when the notice does not split", () => {
-    expect(failureNoticePresentation("HTTP 402", "quota_exhausted")).toMatchObject({
-      title: "Out of credits"
+describe("systemFailureNotice", () => {
+  it("shows the runtime's title, summary and icon as they are", () => {
+    expect(systemFailureNotice(runFailed)).toEqual({
+      title: "Too many requests",
+      detail: "Wait.",
+      icon: "alert"
     });
-    expect(failureNoticePresentation("whatever", "model_unloaded").title).toBe("Model unloaded");
-    expect(failureNoticePresentation("whatever", "rate_limited").title).toBe("Rate limited");
-  });
-
-  it("falls back to a generic title with the concise detail for an unknown kind", () => {
     expect(
-      failureNoticePresentation(
-        'HTTP 500 {"error":{"message":"upstream down"}} Request: m=x',
-        "unknown"
-      )
-    ).toEqual({ title: "Generation failed", detail: "upstream down" });
+      systemFailureNotice({ ...runFailed, noticeArgs: { title: "Model", icon: "unloaded" } })
+    ).toEqual({ title: "Model", detail: null, icon: "unloaded" });
+    expect(systemFailureNotice(promptFailed)?.detail).toBeNull();
   });
 
-  it("does not split a URL or a JSON dump into a title", () => {
-    expect(failureNoticePresentation("see https://x.test: boom", null).title).toBe(
-      "Generation failed"
-    );
+  it("leaves a row without a title, info rows and other roles alone", () => {
+    const untitled = { ...runFailed, noticeArgs: { errorKind: "rate_limited" } };
+    expect(systemFailureNotice(untitled)).toBeNull();
+    expect(systemFailureNotice({ ...runFailed, noticeKind: "context_compacted" })).toBeNull();
+    expect(systemFailureNotice({ ...runFailed, role: "assistant" })).toBeNull();
   });
 });
 
-describe("systemFailureNotice", () => {
-  it("reads the error kind from the notice args of a failure row", () => {
-    expect(
-      systemFailureNotice({
-        role: "system",
-        text: "unreadable",
-        noticeKind: "run_failed",
-        noticeArgs: { errorKind: "rate_limited" }
-      })?.title
-    ).toBe("Rate limited");
-  });
-
-  it("leaves info rows and other roles alone", () => {
-    expect(
-      systemFailureNotice({ role: "system", text: "x", noticeKind: "context_compacted" })
-    ).toBe(null);
-    expect(systemFailureNotice({ role: "assistant", text: "x", noticeKind: "run_failed" })).toBe(
-      null
+describe("liveFailureNotice", () => {
+  it("takes the newest failure row after the last user message", () => {
+    const user = { role: "user" };
+    expect(liveFailureNotice([user, runFailed, promptFailed])?.title).toBe("Response failed");
+    expect(liveFailureNotice([user, runFailed, { role: "assistant" }])?.title).toBe(
+      "Too many requests"
     );
+    expect(liveFailureNotice([runFailed, user])).toBeNull();
   });
 });
 
@@ -87,31 +78,5 @@ describe("provider remedy", () => {
     expect(
       systemFailureRemedy({ role: "assistant", noticeKind: "run_failed", noticeArgs: args })
     ).toBeNull();
-  });
-});
-
-describe("a notice that names a remedy", () => {
-  const detail = `${"The model is loaded with too small a context. ".repeat(4)}Choose another model.`;
-  const message = {
-    role: "system",
-    text: `Model context too small: ${detail}`,
-    noticeKind: "run_failed"
-  };
-
-  it("keeps the runtime's detail whole, where provider text is shortened", () => {
-    // Cleaned like the Mac's conciseSystemDetail (edge periods go), but never cut.
-    expect(systemFailureNotice({ ...message, noticeArgs: { remedy: "pick_model" } })?.detail).toBe(
-      detail.slice(0, -1)
-    );
-    expect(systemFailureNotice({ ...message, noticeArgs: {} })?.detail?.endsWith("...")).toBe(true);
-  });
-});
-
-describe("failure bar detail", () => {
-  it("is cleaned of request dumps but never cut", () => {
-    const long = `${"Reload the model with a larger context, ".repeat(6)}then continue.`;
-    expect(long.length).toBeGreaterThan(150);
-    const text = `Model context too small: ${long} Request: POST /v1/chat`;
-    expect(failedNotice({ message: text }).detail).toBe(long.slice(0, -1));
   });
 });

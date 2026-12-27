@@ -37,20 +37,8 @@
   },
   {
     "language": "en",
-    "text": "The provider is temporarily limiting requests. Wait a moment, then continue.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client error or status text with the wording of a runtime status sentence"
-  },
-  {
-    "language": "en",
     "text": "The request could not be sent.",
     "surfaces": ["mac"],
-    "reason": "client error or status text with the wording of a runtime status sentence"
-  },
-  {
-    "language": "en",
-    "text": "The selected provider has no remaining token balance. Top up the account, then continue.",
-    "surfaces": ["mac", "tauri"],
     "reason": "client error or status text with the wording of a runtime status sentence"
   },
   {
@@ -64,12 +52,6 @@
     "text": "Write outside the project",
     "surfaces": ["companion"],
     "reason": "client dialog text with the wording of a runtime question"
-  },
-  {
-    "language": "de",
-    "text": "Anbieter hat die Anfrage abgelehnt",
-    "surfaces": ["mac"],
-    "reason": "client error or status text with the wording of a runtime status sentence"
   },
   {
     "language": "de",
@@ -115,21 +97,9 @@
   },
   {
     "language": "de",
-    "text": "Kein Guthaben mehr",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client error or status text with the wording of a runtime status sentence"
-  },
-  {
-    "language": "de",
     "text": "Kontext wird komprimiert…",
     "surfaces": ["android", "companion", "mac", "tauri"],
     "reason": "client status text with the wording of a runtime notice"
-  },
-  {
-    "language": "de",
-    "text": "Modell nicht geladen",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client error or status text with the wording of a runtime status sentence"
   },
   {
     "language": "de",
@@ -154,12 +124,6 @@
     "text": "Condiciones de los modelos incluidos",
     "surfaces": ["android", "companion", "mac", "tauri"],
     "reason": "speech terms title the client also writes"
-  },
-  {
-    "language": "es",
-    "text": "El proveedor rechazó la solicitud",
-    "surfaces": ["mac"],
-    "reason": "client error or status text with the wording of a runtime status sentence"
   },
   {
     "language": "es",
@@ -295,12 +259,6 @@
   },
   {
     "language": "fr",
-    "text": "Le fournisseur a refusé la requête",
-    "surfaces": ["mac"],
-    "reason": "client error or status text with the wording of a runtime status sentence"
-  },
-  {
-    "language": "fr",
     "text": "Recherche de fichiers",
     "surfaces": ["mac", "tauri"],
     "reason": "client label with the wording of a runtime step title"
@@ -415,12 +373,6 @@
   },
   {
     "language": "ja",
-    "text": "プロバイダがリクエストを拒否しました",
-    "surfaces": ["mac"],
-    "reason": "client error or status text with the wording of a runtime status sentence"
-  },
-  {
-    "language": "ja",
     "text": "ページを再読み込み",
     "surfaces": ["mac"],
     "reason": "client dialog text with the wording of a runtime question"
@@ -462,22 +414,10 @@
     "reason": "client empty or error text with the wording of a runtime result"
   },
   {
-    "language": "ja",
-    "text": "選択したプロバイダのトークン残高がありません。アカウントにチャージしてから続けてください。",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client error or status text with the wording of a runtime status sentence"
-  },
-  {
     "language": "zh-Hans",
     "text": "已读取 1 个文件",
     "surfaces": ["kit"],
     "reason": "client status label with the wording of a runtime step phrase"
-  },
-  {
-    "language": "zh-Hans",
-    "text": "提供商拒绝了请求",
-    "surfaces": ["mac"],
-    "reason": "client error or status text with the wording of a runtime status sentence"
   },
   {
     "language": "zh-Hans",

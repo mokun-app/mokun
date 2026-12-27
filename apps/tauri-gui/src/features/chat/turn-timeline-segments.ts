@@ -126,6 +126,13 @@ export function liveRailHasHeader(turn: unknown, streamsReasoning: boolean): boo
   );
 }
 
+/** The call the status line names: the active one while it runs, else the last running tool step. */
+export function runningToolStep(turn: unknown, activeToolCallId: unknown): ChatStepView | null {
+  const steps = readTurnPresentation(turn)?.steps ?? [];
+  const running = steps.filter((step) => step.kind === "tool" && step.phase === "running");
+  return running.find((step) => step.toolCallId === activeToolCallId) ?? running.at(-1) ?? null;
+}
+
 /** The plan item the live rail's trailing group shows as its header; null when none does. */
 export function liveRailPlanItemId(turn: unknown): string | null {
   const presentation = readTurnPresentation(turn);

@@ -148,7 +148,8 @@ const en = {
       zip: "Saved the ZIP as “{{name}}”.",
       pptx: "Saved the PowerPoint as “{{name}}”.",
       gif: "Saved the GIF as “{{name}}”.",
-      video: "Saved the video as “{{name}}”."
+      video: "Saved the video as “{{name}}”.",
+      sound: "Saved the sound as “{{name}}”."
     }
   },
   domain: {
@@ -369,45 +370,7 @@ const en = {
         awaitingPermission: "Waiting for your approval…",
         awaitingInput: "Waiting for your input…",
         failed: "Generation failed",
-        failure: {
-          modelUnloaded: {
-            title: "Model unloaded",
-            detail: "Load the selected model in the provider, then continue."
-          },
-          outOfCredits: {
-            title: "Out of credits",
-            detail:
-              "The selected provider has no remaining token balance. Top up the account, then continue."
-          },
-          rateLimited: {
-            title: "Rate limited",
-            detail: "The provider is temporarily limiting requests. Wait a moment, then continue."
-          }
-        },
         stopped: "Stopped"
-      },
-      tool: {
-        driveBrowser: "Driving browser…",
-        readCode: "Reading the code…",
-        read: "Reading…",
-        searchFiles: "Looking through files…",
-        writeCode: "Writing code…",
-        write: "Writing…",
-        editCode: "Editing code…",
-        edit: "Editing…",
-        verify: "Verifying project…",
-        checkArtifact: "Checking file…",
-        check: "Checking…",
-        buildArtifact: "Building file…",
-        push: "Pushing branch…",
-        commit: "Committing…",
-        git: "Working with git…",
-        webSearch: "Searching the web…",
-        research: "Researching…",
-        fetch: "Fetching…",
-        useBrowser: "Using browser…",
-        useTool: "Using a tool…",
-        runTools: "Running tools…"
       },
       phrases: {
         chat: {
@@ -551,6 +514,14 @@ const en = {
           p8: "Finding the calmer rhythm…",
           p9: "Giving the interface a small exhale…"
         },
+        performance: {
+          p1: "Profiling the thought process…",
+          p2: "Optimizing for clarity…",
+          p3: "Reducing cognitive overhead…",
+          p4: "Finding the hot path…",
+          p5: "Trimming unnecessary cycles…",
+          p6: "Caching the insight…"
+        },
         data: {
           p1: "Crunching the numbers…",
           p2: "Finding patterns in the noise…",
@@ -582,6 +553,38 @@ const en = {
           p4: "Running mental calculations…",
           p5: "Checking the math twice…",
           p6: "Following the proof trail…"
+        },
+        recipe: {
+          p1: "Preheating the idea oven…",
+          p2: "Measuring ingredients carefully…",
+          p3: "Letting the flavors mingle…",
+          p4: "Tasting as we go…",
+          p5: "Following the recipe of intuition…",
+          p6: "Seasoning to perfection…"
+        },
+        travel: {
+          p1: "Unfolding the map…",
+          p2: "Charting the course…",
+          p3: "Exploring possibilities…",
+          p4: "Packing ideas for the journey…",
+          p5: "Checking all the routes…",
+          p6: "Finding the scenic path…"
+        },
+        health: {
+          p1: "Taking a mindful breath…",
+          p2: "Centering the response…",
+          p3: "Stretching toward an answer…",
+          p4: "Finding balance…",
+          p5: "Listening to the body of evidence…",
+          p6: "Flowing through ideas…"
+        },
+        music: {
+          p1: "Finding the right tempo…",
+          p2: "Harmonizing ideas…",
+          p3: "Tuning into the right frequency…",
+          p4: "Composing the answer…",
+          p5: "Building to the chorus…",
+          p6: "Mixing the tracks of thought…"
         },
         test: {
           p1: "Asserting correctness…",
@@ -986,7 +989,8 @@ export const app: SectionCatalogs<typeof en> = {
         zip: "ZIP als „{{name}}“ gespeichert.",
         pptx: "PowerPoint als „{{name}}“ gespeichert.",
         gif: "GIF als „{{name}}“ gespeichert.",
-        video: "Video als „{{name}}“ gespeichert."
+        video: "Video als „{{name}}“ gespeichert.",
+        sound: "Ton als „{{name}}“ gespeichert."
       }
     },
     domain: {
@@ -1210,46 +1214,7 @@ export const app: SectionCatalogs<typeof en> = {
           awaitingPermission: "Wartet auf deine Freigabe…",
           awaitingInput: "Wartet auf deine Eingabe…",
           failed: "Erzeugung fehlgeschlagen",
-          failure: {
-            modelUnloaded: {
-              title: "Modell nicht geladen",
-              detail: "Lade das ausgewählte Modell beim Anbieter und fahre dann fort."
-            },
-            outOfCredits: {
-              title: "Kein Guthaben mehr",
-              detail:
-                "Beim ausgewählten Anbieter ist kein Token-Guthaben mehr übrig. Lade das Konto auf und mach dann weiter."
-            },
-            rateLimited: {
-              title: "Anfragelimit erreicht",
-              detail:
-                "Der Anbieter begrenzt vorübergehend die Anfragen. Warte einen Moment und mach dann weiter."
-            }
-          },
           stopped: "Gestoppt"
-        },
-        tool: {
-          driveBrowser: "Steuere den Browser…",
-          readCode: "Lese den Code…",
-          read: "Lese…",
-          searchFiles: "Dateien werden durchsucht…",
-          writeCode: "Schreibe Code…",
-          write: "Schreibe…",
-          editCode: "Bearbeite Code…",
-          edit: "Wird bearbeitet…",
-          verify: "Projekt wird geprüft…",
-          checkArtifact: "Datei wird geprüft…",
-          check: "Wird geprüft…",
-          buildArtifact: "Datei wird erstellt…",
-          push: "Branch wird gepusht…",
-          commit: "Commit wird erstellt…",
-          git: "Arbeite mit git…",
-          webSearch: "Web wird durchsucht…",
-          research: "Recherche läuft…",
-          fetch: "Wird abgerufen…",
-          useBrowser: "Verwende den Browser…",
-          useTool: "Verwende ein Tool…",
-          runTools: "Tools laufen…"
         },
         phrases: {
           chat: {
@@ -1393,6 +1358,14 @@ export const app: SectionCatalogs<typeof en> = {
             p8: "Suche einen ruhigeren Rhythmus…",
             p9: "Gebe dem Layout Luft zum Atmen…"
           },
+          performance: {
+            p1: "Messe den Denkprozess durch…",
+            p2: "Optimiere auf maximale Klarheit…",
+            p3: "Streiche unnötigen Ballast…",
+            p4: "Suche den schnellsten Pfad…",
+            p5: "Spare unnötige Ehrenrunden…",
+            p6: "Lege die Erkenntnis im Cache ab…"
+          },
           data: {
             p1: "Rechne die Zahlen durch…",
             p2: "Suche Muster im Rauschen…",
@@ -1424,6 +1397,38 @@ export const app: SectionCatalogs<typeof en> = {
             p4: "Rechne kurz im Kopf nach…",
             p5: "Rechne sicherheitshalber zweimal nach…",
             p6: "Prüfe den Beweisweg…"
+          },
+          recipe: {
+            p1: "Heize schon mal vor…",
+            p2: "Messe die Zutaten genau ab…",
+            p3: "Lasse die Aromen kurz ziehen…",
+            p4: "Schmecke zwischendurch ab…",
+            p5: "Koche nach Bauchgefühl…",
+            p6: "Schmecke perfekt ab…"
+          },
+          travel: {
+            p1: "Falte die Karte auf…",
+            p2: "Stecke die Route ab…",
+            p3: "Lote die Möglichkeiten aus…",
+            p4: "Packe gute Ideen ein…",
+            p5: "Prüfe alle Wege…",
+            p6: "Suche den schönsten Weg…"
+          },
+          health: {
+            p1: "Atme bewusst durch…",
+            p2: "Bringe die Antwort ins Gleichgewicht…",
+            p3: "Strecke mich nach der besten Antwort…",
+            p4: "Suche die richtige Balance…",
+            p5: "Höre aufmerksam auf die Faktenlage…",
+            p6: "Lasse die Gedanken fließen…"
+          },
+          music: {
+            p1: "Suche das passende Tempo…",
+            p2: "Stimme die Ideen aufeinander ab…",
+            p3: "Stimme mich fein ein…",
+            p4: "Komponiere die Antwort…",
+            p5: "Steuere auf den Kern zu…",
+            p6: "Mische die Gedankenspuren ab…"
           },
           test: {
             p1: "Prüfe auf Korrektheit…",
@@ -1825,7 +1830,8 @@ export const app: SectionCatalogs<typeof en> = {
         zip: "ZIP guardado como «{{name}}».",
         pptx: "PowerPoint guardado como «{{name}}».",
         gif: "GIF guardado como «{{name}}».",
-        video: "Video guardado como «{{name}}»."
+        video: "Video guardado como «{{name}}».",
+        sound: "Sonido guardado como «{{name}}»."
       }
     },
     domain: {
@@ -2060,46 +2066,7 @@ export const app: SectionCatalogs<typeof en> = {
           awaitingPermission: "Esperando tu aprobación…",
           awaitingInput: "Esperando tu respuesta…",
           failed: "Error de generación",
-          failure: {
-            modelUnloaded: {
-              title: "Modelo descargado de memoria",
-              detail: "Carga el modelo seleccionado en el proveedor y luego continúa."
-            },
-            outOfCredits: {
-              title: "Sin créditos",
-              detail:
-                "El proveedor seleccionado no tiene saldo de tokens. Recarga la cuenta y luego continúa."
-            },
-            rateLimited: {
-              title: "Límite de solicitudes alcanzado",
-              detail:
-                "El proveedor está limitando las solicitudes temporalmente. Espera un momento y luego continúa."
-            }
-          },
           stopped: "Detenido"
-        },
-        tool: {
-          driveBrowser: "Controlando el navegador…",
-          readCode: "Leyendo el código…",
-          read: "Leyendo…",
-          searchFiles: "Revisando archivos…",
-          writeCode: "Escribiendo código…",
-          write: "Escribiendo…",
-          editCode: "Editando código…",
-          edit: "Editando…",
-          verify: "Verificando el proyecto…",
-          checkArtifact: "Revisando el archivo…",
-          check: "Revisando…",
-          buildArtifact: "Creando el archivo…",
-          push: "Enviando la rama…",
-          commit: "Haciendo commit…",
-          git: "Trabajando con git…",
-          webSearch: "Buscando en la web…",
-          research: "Investigando…",
-          fetch: "Obteniendo…",
-          useBrowser: "Usando el navegador…",
-          useTool: "Usando una herramienta…",
-          runTools: "Ejecutando herramientas…"
         },
         phrases: {
           chat: {
@@ -2243,6 +2210,14 @@ export const app: SectionCatalogs<typeof en> = {
             p8: "Buscando un ritmo más sereno…",
             p9: "Dándole un respiro a la interfaz…"
           },
+          performance: {
+            p1: "Perfilando el proceso…",
+            p2: "Optimizando para mayor claridad…",
+            p3: "Quitando peso innecesario…",
+            p4: "Buscando la ruta crítica…",
+            p5: "Recortando pasos innecesarios…",
+            p6: "Guardando la clave en caché…"
+          },
           data: {
             p1: "Procesando los números…",
             p2: "Buscando patrones entre los datos…",
@@ -2274,6 +2249,38 @@ export const app: SectionCatalogs<typeof en> = {
             p4: "Haciendo el cálculo mental…",
             p5: "Revisando las cuentas dos veces…",
             p6: "Siguiendo la demostración…"
+          },
+          recipe: {
+            p1: "Poniendo todo a punto…",
+            p2: "Midiendo bien cada ingrediente…",
+            p3: "Dejando que se integren los sabores…",
+            p4: "Probando sobre la marcha…",
+            p5: "Siguiendo el instinto en la cocina…",
+            p6: "Dándole el punto justo…"
+          },
+          travel: {
+            p1: "Desplegando el mapa…",
+            p2: "Trazando la ruta…",
+            p3: "Explorando posibilidades…",
+            p4: "Preparando ideas para el camino…",
+            p5: "Revisando todos los caminos…",
+            p6: "Buscando el camino más bonito…"
+          },
+          health: {
+            p1: "Tomando un respiro con calma…",
+            p2: "Centrando bien la respuesta…",
+            p3: "Acercándome a una buena respuesta…",
+            p4: "Buscando el equilibrio…",
+            p5: "Atendiendo bien a los hechos…",
+            p6: "Dejando fluir las ideas…"
+          },
+          music: {
+            p1: "Buscando el ritmo justo…",
+            p2: "Armonizando las ideas…",
+            p3: "Afinando la sintonía…",
+            p4: "Componiendo la respuesta…",
+            p5: "Llegando al estribillo…",
+            p6: "Mezclando las pistas de ideas…"
           },
           test: {
             p1: "Verificando que todo cuadre…",
@@ -2692,7 +2699,8 @@ export const app: SectionCatalogs<typeof en> = {
         zip: "ZIP enregistré sous « {{name}} ».",
         pptx: "PowerPoint enregistré sous « {{name}} ».",
         gif: "GIF enregistré sous « {{name}} ».",
-        video: "Vidéo enregistrée sous « {{name}} »."
+        video: "Vidéo enregistrée sous « {{name}} ».",
+        sound: "Son enregistré sous « {{name}} »."
       }
     },
     domain: {
@@ -2931,46 +2939,7 @@ export const app: SectionCatalogs<typeof en> = {
           awaitingPermission: "En attente de votre approbation…",
           awaitingInput: "En attente de votre réponse…",
           failed: "Échec de la génération",
-          failure: {
-            modelUnloaded: {
-              title: "Modèle déchargé",
-              detail: "Chargez le modèle sélectionné chez le fournisseur, puis continuez."
-            },
-            outOfCredits: {
-              title: "Crédits épuisés",
-              detail:
-                "Le fournisseur sélectionné n’a plus de solde de tokens. Rechargez le compte, puis continuez."
-            },
-            rateLimited: {
-              title: "Limite de débit atteinte",
-              detail:
-                "Le fournisseur limite temporairement les requêtes. Patientez un instant, puis continuez."
-            }
-          },
           stopped: "Arrêté"
-        },
-        tool: {
-          driveBrowser: "Pilotage du navigateur…",
-          readCode: "Lecture du code…",
-          read: "Lecture…",
-          searchFiles: "Parcours des fichiers…",
-          writeCode: "Écriture du code…",
-          write: "Écriture…",
-          editCode: "Modification du code…",
-          edit: "Modification…",
-          verify: "Vérification du projet…",
-          checkArtifact: "Vérification du fichier…",
-          check: "Vérification…",
-          buildArtifact: "Création du fichier…",
-          push: "Push de la branche…",
-          commit: "Commit en cours…",
-          git: "Travail avec git…",
-          webSearch: "Recherche sur le web…",
-          research: "Recherche en cours…",
-          fetch: "Récupération…",
-          useBrowser: "Utilisation du navigateur…",
-          useTool: "Utilisation d’un outil…",
-          runTools: "Exécution des outils…"
         },
         phrases: {
           chat: {
@@ -3114,6 +3083,14 @@ export const app: SectionCatalogs<typeof en> = {
             p8: "Recherche d’un rythme plus apaisé…",
             p9: "Un peu d’air pour l’interface…"
           },
+          performance: {
+            p1: "Profilage de la réflexion…",
+            p2: "Optimisation de la clarté…",
+            p3: "Réduction du superflu…",
+            p4: "Recherche du chemin critique…",
+            p5: "Suppression des détours inutiles…",
+            p6: "Mise en cache de l’essentiel…"
+          },
           data: {
             p1: "Traitement des chiffres…",
             p2: "Détection de tendances dans les données…",
@@ -3145,6 +3122,38 @@ export const app: SectionCatalogs<typeof en> = {
             p4: "Petit calcul mental…",
             p5: "Double vérification des calculs…",
             p6: "Vérification de la démonstration…"
+          },
+          recipe: {
+            p1: "Préparation en cuisine…",
+            p2: "Dosage précis des ingrédients…",
+            p3: "Les saveurs se mélangent…",
+            p4: "Petite dégustation en cours de route…",
+            p5: "Recette au feeling…",
+            p6: "Assaisonnement au point…"
+          },
+          travel: {
+            p1: "Dépliage de la carte…",
+            p2: "Tracé de l’itinéraire…",
+            p3: "Exploration des options…",
+            p4: "Mise en valise des bonnes idées…",
+            p5: "Vérification de tous les itinéraires…",
+            p6: "Recherche du plus beau détour…"
+          },
+          health: {
+            p1: "Une respiration posée…",
+            p2: "Recentrage de la réponse…",
+            p3: "En chemin vers la bonne réponse…",
+            p4: "Recherche du juste équilibre…",
+            p5: "À l’écoute des faits…",
+            p6: "Les idées s’enchaînent naturellement…"
+          },
+          music: {
+            p1: "Recherche du bon tempo…",
+            p2: "Mise en harmonie des idées…",
+            p3: "Accordage sur la bonne fréquence…",
+            p4: "Composition de la réponse…",
+            p5: "Montée vers le refrain…",
+            p6: "Mixage des pistes de réflexion…"
           },
           test: {
             p1: "Vérification de l’exactitude…",
@@ -3563,7 +3572,8 @@ export const app: SectionCatalogs<typeof en> = {
         zip: "已将 ZIP 保存为“{{name}}”。",
         pptx: "已将 PowerPoint 保存为“{{name}}”。",
         gif: "已将 GIF 保存为“{{name}}”。",
-        video: "已将视频保存为“{{name}}”。"
+        video: "已将视频保存为“{{name}}”。",
+        sound: "已将声音保存为“{{name}}”。"
       }
     },
     domain: {
@@ -3767,44 +3777,7 @@ export const app: SectionCatalogs<typeof en> = {
           awaitingPermission: "正在等待你的批准…",
           awaitingInput: "正在等待你的输入…",
           failed: "生成失败",
-          failure: {
-            modelUnloaded: {
-              title: "模型已卸载",
-              detail: "请在提供商中加载所选模型，然后继续。"
-            },
-            outOfCredits: {
-              title: "额度已用完",
-              detail: "所选提供商的 token 余额已用完。请为账户充值后继续。"
-            },
-            rateLimited: {
-              title: "已达速率限制",
-              detail: "提供商正在临时限制请求。请稍等片刻，然后继续。"
-            }
-          },
           stopped: "已停止"
-        },
-        tool: {
-          driveBrowser: "正在操控浏览器…",
-          readCode: "正在阅读代码…",
-          read: "正在阅读…",
-          searchFiles: "正在查看文件…",
-          writeCode: "正在编写代码…",
-          write: "正在写入…",
-          editCode: "正在编辑代码…",
-          edit: "正在编辑…",
-          verify: "正在验证项目…",
-          checkArtifact: "正在检查文件…",
-          check: "正在检查…",
-          buildArtifact: "正在构建文件…",
-          push: "正在推送分支…",
-          commit: "正在提交…",
-          git: "正在使用 git…",
-          webSearch: "正在搜索网页…",
-          research: "正在调研…",
-          fetch: "正在获取…",
-          useBrowser: "正在使用浏览器…",
-          useTool: "正在使用工具…",
-          runTools: "正在运行工具…"
         },
         phrases: {
           chat: {
@@ -3948,6 +3921,14 @@ export const app: SectionCatalogs<typeof en> = {
             p8: "正在找更舒展的版面节奏…",
             p9: "给界面留出一点呼吸感…"
           },
+          performance: {
+            p1: "正在给思考过程做性能分析…",
+            p2: "正在优化清晰度…",
+            p3: "正在去掉多余的冗余…",
+            p4: "正在定位关键路径…",
+            p5: "正在精简多余循环…",
+            p6: "正在缓存关键洞察…"
+          },
           data: {
             p1: "正在核算数据…",
             p2: "正在从数据里找规律…",
@@ -3979,6 +3960,38 @@ export const app: SectionCatalogs<typeof en> = {
             p4: "正在心里飞快验算…",
             p5: "再复核一遍计算…",
             p6: "正在沿着推导思路验证…"
+          },
+          recipe: {
+            p1: "正在热锅备料…",
+            p2: "正在拿捏火候和配比…",
+            p3: "让风味慢慢融合…",
+            p4: "边调边尝咸淡…",
+            p5: "跟着直觉掌勺中…",
+            p6: "正在做最后的点睛调味…"
+          },
+          travel: {
+            p1: "正在展开地图…",
+            p2: "正在规划路线…",
+            p3: "正在探索更多可能…",
+            p4: "正在把好点子装进行囊…",
+            p5: "正在比对各条路线…",
+            p6: "正在找风景最美的一条路…"
+          },
+          health: {
+            p1: "静心深呼吸…",
+            p2: "正在找准回答的重心…",
+            p3: "正在舒展思路…",
+            p4: "正在寻找平衡点…",
+            p5: "正在细听各方依据…",
+            p6: "思路顺畅流动中…"
+          },
+          music: {
+            p1: "正在找准节奏…",
+            p2: "正在让想法彼此呼应…",
+            p3: "正在精准调频…",
+            p4: "正在谱写回复…",
+            p5: "正在铺垫到精彩部分…",
+            p6: "正在把几条思路混音调匀…"
           },
           test: {
             p1: "正在断言验证正确性…",
@@ -4361,7 +4374,8 @@ export const app: SectionCatalogs<typeof en> = {
         zip: "ZIP を「{{name}}」として保存しました。",
         pptx: "PowerPoint を「{{name}}」として保存しました。",
         gif: "GIF を「{{name}}」として保存しました。",
-        video: "動画を「{{name}}」として保存しました。"
+        video: "動画を「{{name}}」として保存しました。",
+        sound: "音声を「{{name}}」として保存しました。"
       }
     },
     domain: {
@@ -4573,46 +4587,7 @@ export const app: SectionCatalogs<typeof en> = {
           awaitingPermission: "承認を待っています…",
           awaitingInput: "入力を待っています…",
           failed: "生成に失敗しました",
-          failure: {
-            modelUnloaded: {
-              title: "モデルをアンロードしました",
-              detail: "選択したモデルをプロバイダで読み込んでから続行してください。"
-            },
-            outOfCredits: {
-              title: "クレジット切れ",
-              detail:
-                "選択したプロバイダのトークン残高がありません。アカウントにチャージしてから続けてください。"
-            },
-            rateLimited: {
-              title: "レート制限中",
-              detail:
-                "プロバイダが一時的にリクエストを制限しています。しばらく待ってから続けてください。"
-            }
-          },
           stopped: "停止しました"
-        },
-        tool: {
-          driveBrowser: "ブラウザを操作中…",
-          readCode: "コードを読んでいます…",
-          read: "読んでいます…",
-          searchFiles: "ファイルを確認しています…",
-          writeCode: "コードを書いています…",
-          write: "書いています…",
-          editCode: "コードを編集中…",
-          edit: "編集中…",
-          verify: "プロジェクトを検証しています…",
-          checkArtifact: "ファイルを確認しています…",
-          check: "確認中…",
-          buildArtifact: "ファイルを作成しています…",
-          push: "ブランチをプッシュしています…",
-          commit: "コミットしています…",
-          git: "git で作業しています…",
-          webSearch: "Web を検索しています…",
-          research: "調査しています…",
-          fetch: "取得中…",
-          useBrowser: "ブラウザを使用しています…",
-          useTool: "ツールを使用しています…",
-          runTools: "ツールを実行しています…"
         },
         phrases: {
           chat: {
@@ -4756,6 +4731,14 @@ export const app: SectionCatalogs<typeof en> = {
             p8: "落ち着いたリズムを探し中…",
             p9: "画面に心地よい余白を作り中…"
           },
+          performance: {
+            p1: "思考プロセスをプロファイリング中…",
+            p2: "分かりやすさを最適化中…",
+            p3: "余計な負荷をそぎ落とし中…",
+            p4: "ホットパスを探索中…",
+            p5: "ムダな工程をカット中…",
+            p6: "気づきをキャッシュ中…"
+          },
           data: {
             p1: "数値を集計中…",
             p2: "データの中から傾向を探し中…",
@@ -4787,6 +4770,38 @@ export const app: SectionCatalogs<typeof en> = {
             p4: "暗算で確認中…",
             p5: "念のため二度検算中…",
             p6: "証明の筋道を確認中…"
+          },
+          recipe: {
+            p1: "下ごしらえ中…",
+            p2: "分量をきっちり計量中…",
+            p3: "味をなじませ中…",
+            p4: "味見しながら調整中…",
+            p5: "直感のレシピで仕上げ中…",
+            p6: "仕上げの味付け中…"
+          },
+          travel: {
+            p1: "地図を広げ中…",
+            p2: "ルートを描き中…",
+            p3: "選択肢を探り中…",
+            p4: "旅のアイデアを荷造り中…",
+            p5: "あらゆるルートを確認中…",
+            p6: "景色のいい道を探し中…"
+          },
+          health: {
+            p1: "深呼吸して整え中…",
+            p2: "回答の軸を整え中…",
+            p3: "よい答えへ向かって準備中…",
+            p4: "バランスを整え中…",
+            p5: "根拠をしっかり確かめ中…",
+            p6: "アイデアをなめらかにつなぎ中…"
+          },
+          music: {
+            p1: "心地よいテンポを探し中…",
+            p2: "アイデアの調和を整え中…",
+            p3: "周波数をぴったり合わせ中…",
+            p4: "回答を組み立て中…",
+            p5: "サビに向かって盛り上げ中…",
+            p6: "考えのトラックをミックス中…"
           },
           test: {
             p1: "正しさをアサート中…",

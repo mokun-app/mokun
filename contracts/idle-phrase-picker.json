@@ -1,0 +1,26 @@
+{
+  "description": "Which idle phrase of a pool the status line shows at a given instant, the same in every client that rotates phrases (Mac, Tauri). Integer arithmetic only: bucket = floor(epochSecond / cycleSeconds), epochSecond in whole Unix seconds; h = (bucket * multiplier + seed * increment) mod 2^31; index = h mod poolSize; a pool of 0 gives 0. Only the low 31 bits of the sum matter, so each language uses wrapping arithmetic and never a floating-point product: Swift `(bucket &* multiplier &+ seed &* increment) & 0x7fffffff` on Int, Kotlin the same on Long with `and`, TypeScript `((Math.imul(bucket, multiplier) + Math.imul(seed, increment)) | 0) & 0x7fffffff`. `seeds` are the seeds of the general pools. A pool themed by the runtime's submitTopic is seeded with its topic word: start at 17, then for each code point h = (h * 31 + codePoint) mod 2^31 (`topicSeeds` lists the four topics). packages/runtime/src/display-catalog/idle-phrase-picker.test.ts holds the reference implementation and checks these rows.",
+  "cycleSeconds": 5,
+  "multiplier": 1103515245,
+  "increment": 12345,
+  "seeds": { "chat": 7331, "code": 19991 },
+  "topicSeeds": { "bug": 604355, "data": 18775867, "plan": 19143354, "explain": 401326022 },
+  "vectors": [
+    { "seed": 7331, "epochSecond": 0, "poolSize": 89, "index": 32 },
+    { "seed": 19991, "epochSecond": 0, "poolSize": 83, "index": 15 },
+    { "seed": 7331, "epochSecond": 4, "poolSize": 89, "index": 32 },
+    { "seed": 7331, "epochSecond": 5, "poolSize": 89, "index": 5 },
+    { "seed": 7331, "epochSecond": 1798329600, "poolSize": 89, "index": 86 },
+    { "seed": 19991, "epochSecond": 1798329600, "poolSize": 83, "index": 58 },
+    { "seed": 7331, "epochSecond": 1798329605, "poolSize": 65, "index": 64 },
+    { "seed": 19991, "epochSecond": 1798329605, "poolSize": 77, "index": 47 },
+    { "seed": 604355, "epochSecond": 1798329600, "poolSize": 5, "index": 0 },
+    { "seed": 18775867, "epochSecond": 1798329600, "poolSize": 6, "index": 1 },
+    { "seed": 19143354, "epochSecond": 1798329604, "poolSize": 6, "index": 0 },
+    { "seed": 401326022, "epochSecond": 1798329610, "poolSize": 6, "index": 2 },
+    { "seed": 19991, "epochSecond": 2000000000, "poolSize": 83, "index": 44 },
+    { "seed": 7331, "epochSecond": 4102444800, "poolSize": 89, "index": 55 },
+    { "seed": 2147483647, "epochSecond": 1798329600, "poolSize": 97, "index": 61 },
+    { "seed": 7331, "epochSecond": 1798329600, "poolSize": 1, "index": 0 }
+  ]
+}

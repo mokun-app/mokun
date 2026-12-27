@@ -3,6 +3,15 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { ShownGenerationPhase } from "@mokun/runtime/ipc/browser";
 import { GenerationTelemetryBar } from "./GenerationTelemetryBar.js";
+import type { LiveRail } from "./use-live-rail.js";
+
+const live = (over: Partial<LiveRail>): LiveRail => ({
+  planItemId: null,
+  hasHeader: false,
+  runningStep: null,
+  failure: null,
+  ...over
+});
 
 describe("GenerationTelemetryBar", () => {
   it("renders nothing when idle", () => {
@@ -18,16 +27,20 @@ describe("GenerationTelemetryBar", () => {
     expect(status.textContent?.endsWith("…")).toBe(true);
   });
 
-  it("prefers the active-tool label over idle microcopy", () => {
+  it("names the running call from its step, not from the tool name", () => {
+    const runningStep = {
+      id: "s1",
+      kind: "tool",
+      phase: "running",
+      title: "Reading",
+      subtitle: "notes/tides.md",
+      summary: "",
+      icon: "read"
+    } as const;
     render(
-      <GenerationTelemetryBar
-        mode="dark"
-        generating
-        scalars={{ activeTool: "workspace_read" }}
-        surface="code"
-      />
+      <GenerationTelemetryBar mode="dark" generating scalars={{}} live={live({ runningStep })} />
     );
-    expect(screen.getByText("Reading the code…")).toBeDefined();
+    expect(screen.getByRole("status").textContent).toBe("Reading… notes/tides.md");
   });
 
   it("says what a run waits for, in the runtime's own words for it", () => {
@@ -56,33 +69,26 @@ describe("GenerationTelemetryBar", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("shows the failure kind's class copy when the notice has no title", () => {
-    render(
-      <GenerationTelemetryBar
-        mode="light"
-        generating={false}
-        scalars={{
-          generationPhase: "failed",
-          generationNotice: "HTTP 429",
-          generationFailureKind: "rate_limited"
-        }}
-      />
-    );
-    const status = screen.getByRole("status");
-    expect(status.textContent).toContain("Rate limited");
-    expect(status.textContent).toContain("The provider is temporarily limiting requests.");
-  });
+  const failed = { generationPhase: "failed", generationNotice: "Provider unreachable: refused." };
 
-  it("splits the runtime's Title: detail failure notice", () => {
+  it("shows the failure row's title, summary and icon", () => {
+    const failure = { title: "Provider unreachable", detail: "Refused.", icon: "offline" } as const;
     render(
       <GenerationTelemetryBar
         mode="light"
         generating={false}
-        scalars={{ generationPhase: "failed", generationNotice: "Provider unreachable: refused." }}
+        scalars={failed}
+        live={live({ failure })}
       />
     );
     const status = screen.getByRole("status");
     expect(status.textContent).toContain("Provider unreachable");
-    expect(status.textContent).toContain("refused");
+    expect(status.textContent).toContain("Refused.");
+    expect(status.querySelector('[data-phosphor="wifi-slash"]')).not.toBeNull();
+  });
+
+  it("shows the notice unsplit when there is no failure row", () => {
+    render(<GenerationTelemetryBar mode="light" generating={false} scalars={failed} />);
+    expect(screen.getByRole("status").textContent).toBe("Provider unreachable: refused.");
   });
 });

@@ -1,3 +1,4 @@
+import { runningToolStep } from "./turn-timeline-segments.js";
 import { describe, expect, it } from "vitest";
 import type { ChatStepView, TurnGroupView } from "../../domain/presentation.js";
 import {
@@ -86,6 +87,28 @@ describe("header rendering helpers", () => {
       step("c", { icon: "write", additions: 9 })
     ]);
     expect(stats).toEqual({ additions: 5, deletions: 1 });
+  });
+});
+
+describe("runningToolStep", () => {
+  const turn = {
+    turnId: "t1",
+    startedAt: 0,
+    steps: ["a", "b"].map((id) => ({
+      id,
+      toolCallId: `call-${id}`,
+      kind: "tool",
+      phase: "running",
+      title: `Step ${id}`,
+      summary: "",
+      icon: "tool"
+    }))
+  };
+
+  it("takes the active call, else the last running one", () => {
+    expect(runningToolStep(turn, "call-a")?.id).toBe("a");
+    expect(runningToolStep(turn, "call-gone")?.id).toBe("b");
+    expect(runningToolStep(null, "call-a")).toBeNull();
   });
 });
 

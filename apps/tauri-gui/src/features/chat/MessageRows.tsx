@@ -42,6 +42,7 @@ import {
   systemFailureRemedy,
   type ProviderRemedy
 } from "../../domain/failure-notice.js";
+import { FailureGlyph } from "./FailureGlyph.js";
 import { buildRowScopes, type RowScope } from "./row-scope.js";
 import { readVisibleMessages } from "./timeline-rows.js";
 import { useArrivals } from "../../ui/primitives/use-arrivals.js";
@@ -130,8 +131,6 @@ function MessageRowView({
   readAloudAvailable?: boolean;
   chatFontSize?: number | undefined;
 }): JSX.Element | null {
-  const palette = paletteFor(mode);
-
   if (parsed.role === "user") {
     if (actions?.runTrigger?.messageId === parsed.id) {
       return <RunTriggerRow mode={mode} trigger={actions.runTrigger} />;
@@ -190,11 +189,26 @@ function MessageRowView({
       />
     );
   }
-  const failure = systemFailureNotice(parsed);
-  const remedy = scope.answeredLater ? null : systemFailureRemedy(parsed);
   if (parsed.role === "system" && parsed.compaction) {
     return <CompactionDivider mode={mode} title={parsed.text} checkpoint={parsed.compaction} />;
   }
+  return <SystemRow mode={mode} message={parsed} scope={scope} actions={actions} />;
+}
+
+function SystemRow({
+  mode,
+  message,
+  scope,
+  actions
+}: {
+  mode: ThemeMode;
+  message: ChatMessage;
+  scope: RowScope;
+  actions: MessageActionHandlers | undefined;
+}): JSX.Element {
+  const palette = paletteFor(mode);
+  const failure = systemFailureNotice(message);
+  const remedy = scope.answeredLater ? null : systemFailureRemedy(message);
   return (
     <div
       data-role="system"
@@ -207,14 +221,16 @@ function MessageRowView({
     >
       {failure ? (
         <>
-          <span style={{ color: palette.danger }}>{failure.title}</span>
+          <span style={{ color: palette.danger }}>
+            <FailureGlyph icon={failure.icon} /> {failure.title}
+          </span>
           {failure.detail ? ` — ${failure.detail}` : ""}
           {(remedy && actions?.onFailureRemedy) || (!scope.answeredLater && actions?.onContinue) ? (
             <FailureNoticeActions mode={mode} remedy={remedy} actions={actions} />
           ) : null}
         </>
       ) : (
-        parsed.text
+        message.text
       )}
     </div>
   );

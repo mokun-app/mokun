@@ -78,16 +78,19 @@ function callTarget(step: ChatStepView): string {
   return (step.activity ?? step.subtitle)?.trim() ?? "";
 }
 
+/** A running call in one line: its label in the running form, then its target. */
+export function runningCallLine(call: ChatStepView): string {
+  const target = callTarget(call);
+  return target ? `${runningLabel(call)} ${target}` : runningLabel(call);
+}
+
 /**
- * What a live group's header says right now: the running call's label and target, else the
+ * What a live group's header says right now: the running call's line, else the
  * thought's clock; null when nothing runs (the header then keeps its summary).
  */
 export function liveGroupLine(steps: readonly ChatStepView[], now: number): string | null {
   const call = steps.findLast((step) => step.kind === "tool" && isRunning(step.phase));
-  if (call) {
-    const target = callTarget(call);
-    return target ? `${runningLabel(call)} ${target}` : runningLabel(call);
-  }
+  if (call) return runningCallLine(call);
   const thinking = steps.some((step) => step.kind === "thinking" && isRunning(step.phase));
   return thinking ? (liveThinkingText(steps, now) ?? uiText("chat.thinking.thinking")) : null;
 }

@@ -1,6 +1,6 @@
 /**
  * Live generation status line — Swift `ChatGenerationStatusLine` microcopy
- * (whimsical idle / active tool / prefill / compacting). Numeric tok/s
+ * (whimsical idle / running call / prefill / compacting / failure). Numeric tok/s
  * telemetry is intentionally omitted (Swift omits it from this chrome).
  */
 
@@ -10,9 +10,9 @@ import type { ShownGenerationPhase } from "@mokun/runtime/ipc/browser";
 import type { PatchableScalarKey } from "../../application/chat-stream-reducer.js";
 import {
   GENERATION_IDLE_PHRASE_CYCLE_MS,
-  failedNotice,
   generationStatusLabel,
   resolveGenerationStatus,
+  type GenerationStatusKind,
   type GenerationSurface
 } from "../../domain/generation-status.js";
 import {
@@ -26,6 +26,9 @@ import { windowAxisColumnStyle } from "../../ui/primitives/window-axis.js";
 import { chatGutter, turnActivityMetrics } from "./chat-gutter.js";
 import { ActivityEllipsis } from "./StepGlyph.js";
 import { useChatAppearancePrefs } from "./use-chat-appearance-prefs.js";
+import { FailureGlyph } from "./FailureGlyph.js";
+import { runningCallLine } from "./turn-group-header.js";
+import type { LiveRail } from "./use-live-rail.js";
 import { readSubmitTopic } from "../../domain/submit-topic.js";
 
 function readNumber(value: unknown): number | null {
@@ -44,8 +47,39 @@ export interface GenerationTelemetryBarProps {
   loadingText?: string | undefined;
   streamingText?: string | null;
   surface?: GenerationSurface;
-  /** The live rail ends in a group whose header says what happens now. */
-  railLine?: boolean;
+  live?: LiveRail | undefined;
+}
+
+function barStatus({
+  generating,
+  scalars,
+  loadingText,
+  streamingText = null,
+  surface = "code",
+  live
+}: Omit<GenerationTelemetryBarProps, "mode">): GenerationStatusKind {
+  return resolveGenerationStatus({
+    generating,
+    generationPhase: readString(scalars.generationPhase) as ShownGenerationPhase | null,
+    generationNotice: readString(scalars.generationNotice),
+    loadingText,
+    promptProgress: readNumber(scalars.promptProgress),
+    runningLine: live?.runningStep ? runningCallLine(live.runningStep) : null,
+    streamingText,
+    surface,
+    railLine: live?.hasHeader === true
+  });
+}
+
+/** The time the idle phrase is picked for; it ticks only while that line shows. */
+function useIdleClock(ticking: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!ticking) return;
+    const timer = window.setInterval(() => setNow(Date.now()), GENERATION_IDLE_PHRASE_CYCLE_MS);
+    return () => window.clearInterval(timer);
+  }, [ticking]);
+  return now;
 }
 
 function GenerationTelemetryBarView({
@@ -55,32 +89,17 @@ function GenerationTelemetryBarView({
   loadingText,
   streamingText = null,
   surface = "code",
-  railLine = false
+  live
 }: GenerationTelemetryBarProps): JSX.Element | null {
   const palette = paletteFor(mode);
   const { chatFontSize } = useChatAppearancePrefs();
-  const status = resolveGenerationStatus({
-    generating,
-    generationPhase: readString(scalars.generationPhase) as ShownGenerationPhase | null,
-    generationNotice: readString(scalars.generationNotice),
-    generationFailureKind: readString(scalars.generationFailureKind),
-    loadingText,
-    promptProgress: readNumber(scalars.promptProgress),
-    activeTool: readString(scalars.activeTool),
-    streamingText,
-    surface,
-    railLine
-  });
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (status.kind !== "whimsicalIdle") return;
-    const timer = window.setInterval(() => setNow(Date.now()), GENERATION_IDLE_PHRASE_CYCLE_MS);
-    return () => window.clearInterval(timer);
-  }, [status.kind]);
-
-  const label = generationStatusLabel(status, now, surface, readSubmitTopic(scalars.submitTopic));
+  const status = barStatus({ generating, scalars, loadingText, streamingText, surface, live });
+  const now = useIdleClock(status.kind === "whimsicalIdle");
+  const failure = status.kind === "failed" ? (live?.failure ?? null) : null;
+  const label =
+    failure?.title ??
+    generationStatusLabel(status, now, surface, readSubmitTopic(scalars.submitTopic));
   if (!label) return null;
-  const detail = status.kind === "failed" ? failedNotice(status).detail : null;
 
   return (
     <div style={{ padding: "0 24px" }}>
@@ -109,7 +128,11 @@ function GenerationTelemetryBarView({
             justifyContent: "center"
           }}
         >
-          <ActivityEllipsis size={turnActivityMetrics.iconSize} />
+          {failure ? (
+            <FailureGlyph icon={failure.icon} size={turnActivityMetrics.iconSize} />
+          ) : (
+            <ActivityEllipsis size={turnActivityMetrics.iconSize} />
+          )}
         </span>
         <span
           style={{
@@ -121,9 +144,9 @@ function GenerationTelemetryBarView({
         >
           {label}
         </span>
-        {detail ? (
+        {failure?.detail ? (
           <span style={{ minWidth: 0, color: palette.inkMuted, overflowWrap: "anywhere" }}>
-            {detail}
+            {failure.detail}
           </span>
         ) : null}
       </div>
@@ -137,22 +160,27 @@ const streamingStarted = (props: GenerationTelemetryBarProps): boolean =>
 const TELEMETRY_SCALARS = [
   "generationPhase",
   "generationNotice",
-  "generationFailureKind",
   "promptProgress",
-  "activeTool",
   "submitTopic"
 ] as const satisfies readonly PatchableScalarKey[];
 
+const sameLive = (a: LiveRail | undefined, b: LiveRail | undefined): boolean =>
+  a?.hasHeader === b?.hasHeader &&
+  a?.runningStep === b?.runningStep &&
+  a?.failure?.title === b?.failure?.title &&
+  a?.failure?.detail === b?.failure?.detail &&
+  a?.failure?.icon === b?.failure?.icon;
+
 /**
- * The line reads six scalars and only whether answer text has started, so it
- * skips the per-token `scalars` / `streamingText` churn of its parent.
+ * The line reads a few scalars, the live turn's facts and only whether answer text has started,
+ * so it skips the per-token `scalars` / `streamingText` churn of its parent.
  */
 function sameTelemetry(a: GenerationTelemetryBarProps, b: GenerationTelemetryBarProps): boolean {
   return (
     a.mode === b.mode &&
     a.generating === b.generating &&
     a.surface === b.surface &&
-    a.railLine === b.railLine &&
+    sameLive(a.live, b.live) &&
     streamingStarted(a) === streamingStarted(b) &&
     TELEMETRY_SCALARS.every((key) => Object.is(a.scalars[key], b.scalars[key]))
   );

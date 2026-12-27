@@ -1,6 +1,6 @@
 /**
  * Generation status presentation — mirrors Swift
- * `GenerationStatusPresentation.swift` (idle phrases + active-tool labels).
+ * `GenerationStatusPresentation.swift` (idle phrases; a running call's line comes from its step).
  * Status chrome owns microcopy; tok/s telemetry is intentionally not shown
  * (Swift's line omits "Composing reply…" and tok/s).
  */
@@ -8,7 +8,6 @@
 import type { ShownGenerationPhase } from "@mokun/runtime/ipc/browser";
 import type { SubmitTopic } from "./submit-topic.js";
 import { uiText } from "../i18n/ui-text.js";
-import { failureNoticePresentation, type FailureNotice } from "./failure-notice.js";
 
 export type GenerationSurface = "chat" | "code";
 
@@ -23,6 +22,11 @@ type PhrasePool =
   | "plan"
   | "communication"
   | "math"
+  | "recipe"
+  | "travel"
+  | "health"
+  | "music"
+  | "performance"
   | "test"
   | "ai";
 
@@ -39,8 +43,8 @@ export const CODE_MODE_PHRASES: readonly string[] = phrasePool("code");
 
 /**
  * The pool a submit topic (runtime `submitTopic`) themes the working line
- * with. Pools no language-free signal can pick (creative, design,
- * communication, math, test, ai) ride their surface's general pool.
+ * with. Pools no language-free signal can pick ride their surface's general
+ * pool (`contracts/idle-phrase-pools.json` pins pools and order).
  */
 const TOPIC_POOL: Readonly<Partial<Record<SubmitTopic, readonly string[]>>> = {
   bug: phrasePool("debug"),
@@ -53,12 +57,17 @@ const CHAT_GENERAL_PHRASES: readonly string[] = [
   ...CHAT_MODE_PHRASES,
   ...phrasePool("creative"),
   ...phrasePool("communication"),
-  ...phrasePool("math")
+  ...phrasePool("math"),
+  ...phrasePool("recipe"),
+  ...phrasePool("travel"),
+  ...phrasePool("health"),
+  ...phrasePool("music")
 ];
 
 const CODE_GENERAL_PHRASES: readonly string[] = [
   ...CODE_MODE_PHRASES,
   ...phrasePool("design"),
+  ...phrasePool("performance"),
   ...phrasePool("test"),
   ...phrasePool("ai")
 ];
@@ -71,13 +80,11 @@ function stablePhraseSeed(text: string): number {
   return partial;
 }
 
-/** Swift `shuffledPhraseIndex` — Reference Date epoch is 1 Jan 2001. */
-const SWIFT_REFERENCE_EPOCH_MS = Date.UTC(2001, 0, 1);
-
+/** The picker of `contracts/idle-phrase-picker.json`: the bucket counts from the Unix epoch. */
 export function shuffledPhraseIndex(atMs: number, count: number, seed: number): number {
   if (count <= 0) return 0;
-  const bucket = Math.floor((atMs - SWIFT_REFERENCE_EPOCH_MS) / GENERATION_IDLE_PHRASE_CYCLE_MS);
-  const mixed = (bucket * 1_103_515_245 + seed * 12_345) | 0;
+  const bucket = Math.floor(atMs / GENERATION_IDLE_PHRASE_CYCLE_MS);
+  const mixed = (Math.imul(bucket, 1_103_515_245) + Math.imul(seed, 12_345)) | 0;
   return (mixed & 0x7fffffff) % count;
 }
 
@@ -96,56 +103,6 @@ export function generationIdlePhrase(
   return phrases[idx] ?? phrases[0]!;
 }
 
-export function generationActiveToolLabel(tool: string, surface: GenerationSurface): string {
-  const name = tool.toLowerCase();
-  if (name.includes("browser") || name.includes("playwright"))
-    return uiText("app.domain.generation.tool.driveBrowser");
-  if (name === "workspace_read" || name === "read_artifact") {
-    return surface === "code"
-      ? uiText("app.domain.generation.tool.readCode")
-      : uiText("app.domain.generation.tool.read");
-  }
-  if (name === "workspace_search" || name === "workspace_glob" || name === "workspace_ls") {
-    return uiText("app.domain.generation.tool.searchFiles");
-  }
-  if (name === "workspace_write" || name === "workspace_create") {
-    return surface === "code"
-      ? uiText("app.domain.generation.tool.writeCode")
-      : uiText("app.domain.generation.tool.write");
-  }
-  if (name.includes("edit") || name.includes("replace") || name.includes("append")) {
-    return surface === "code"
-      ? uiText("app.domain.generation.tool.editCode")
-      : uiText("app.domain.generation.tool.edit");
-  }
-  if (name === "workspace_verify_project" || name.endsWith("_verify_project")) {
-    return uiText("app.domain.generation.tool.verify");
-  }
-  if (name.startsWith("validate") || name.endsWith("_check") || name.endsWith("_scan")) {
-    return name.includes("artifact")
-      ? uiText("app.domain.generation.tool.checkArtifact")
-      : uiText("app.domain.generation.tool.check");
-  }
-  if (name.includes("artifact") || name === "create_document" || name === "create_presentation") {
-    return uiText("app.domain.generation.tool.buildArtifact");
-  }
-  if (name.startsWith("git_")) {
-    if (name === "git_push") return uiText("app.domain.generation.tool.push");
-    if (name === "git_commit") return uiText("app.domain.generation.tool.commit");
-    return uiText("app.domain.generation.tool.git");
-  }
-  if (name === "web_search") return uiText("app.domain.generation.tool.webSearch");
-  if (name === "deep_research") return uiText("app.domain.generation.tool.research");
-  if (name === "web_fetch" || name === "web_collect" || name === "download_file")
-    return uiText("app.domain.generation.tool.fetch");
-  if (name.includes("browser") || name.includes("playwright"))
-    return uiText("app.domain.generation.tool.useBrowser");
-  if (name.startsWith("mcp")) return uiText("app.domain.generation.tool.useTool");
-  return surface === "chat"
-    ? uiText("app.domain.generation.tool.useTool")
-    : uiText("app.domain.generation.tool.runTools");
-}
-
 export type GenerationStatusKind =
   | { kind: "hidden" }
   | { kind: "whimsicalIdle" }
@@ -157,18 +114,18 @@ export type GenerationStatusKind =
   | { kind: "prefill"; percent: number }
   | { kind: "awaitingPermission" }
   | { kind: "awaitingInput" }
-  | { kind: "failed"; message?: string; errorKind?: string }
+  | { kind: "failed"; message?: string }
   | { kind: "stopped"; message?: string };
 
 export function resolveGenerationStatus(input: {
   generating: boolean;
   generationPhase?: ShownGenerationPhase | null;
   generationNotice?: string | null;
-  generationFailureKind?: string | null;
   /** What the engine says about a load that takes long; the usual words without it. */
   loadingText?: string | null | undefined;
   promptProgress?: number | null;
-  activeTool?: string | null;
+  /** The running call as its step names it (`runningCallLine`). */
+  runningLine?: string | null;
   streamingText?: string | null;
   surface?: GenerationSurface;
   /** A live group header on the rail names what happens now: the line keeps only what needs the reader. */
@@ -178,8 +135,7 @@ export function resolveGenerationStatus(input: {
   if (phase === "failed") {
     return {
       kind: "failed",
-      ...(typeof input.generationNotice === "string" ? { message: input.generationNotice } : {}),
-      ...(input.generationFailureKind ? { errorKind: input.generationFailureKind } : {})
+      ...(typeof input.generationNotice === "string" ? { message: input.generationNotice } : {})
     };
   }
   if (phase === "stopped") {
@@ -208,26 +164,12 @@ export function resolveGenerationStatus(input: {
   // The live rail header names the running call and the thought; idle and active-tool lines stay out.
   if (input.railLine) return { kind: "hidden" };
 
-  const tool = (input.activeTool ?? "").trim();
-  if (tool.length > 0) {
-    return {
-      kind: "activeTool",
-      label: generationActiveToolLabel(tool, input.surface ?? "code")
-    };
-  }
+  if (input.runningLine) return { kind: "activeTool", label: input.runningLine };
 
   const streaming = (input.streamingText ?? "").trim();
   if (streaming.length > 0) return { kind: "hidden" };
   if (input.generating) return { kind: "whimsicalIdle" };
   return { kind: "hidden" };
-}
-
-/**
- * Title and detail of a failed run: the runtime's `Title: detail` notice, class copy by failure kind. The bar
- * carries no remedy to tell runtime copy from provider text, so its detail is never cut.
- */
-export function failedNotice(status: { message?: string; errorKind?: string }): FailureNotice {
-  return failureNoticePresentation(status.message ?? "", status.errorKind ?? null, "whole");
 }
 
 export function generationStatusLabel(
@@ -258,7 +200,7 @@ export function generationStatusLabel(
     case "awaitingInput":
       return uiText("app.domain.generation.status.awaitingInput");
     case "failed":
-      return failedNotice(status).title;
+      return status.message?.trim() || uiText("app.domain.generation.status.failed");
     case "stopped":
       return status.message?.trim() || uiText("app.domain.generation.status.stopped");
     default:

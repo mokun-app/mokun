@@ -77,16 +77,6 @@ const ALLOWED: ReadonlyArray<{ file: string; rule: Rule; reason: string }> = [
     reason: "parses and words the export note"
   },
   {
-    file: "domain/failure-notice.ts",
-    rule: "runtime-text-parser",
-    reason: "strips the provider error prefix from notice text"
-  },
-  {
-    file: "domain/generation-status.ts",
-    rule: "tool-name-table",
-    reason: "labels the active tool by name"
-  },
-  {
     file: "domain/sub-agents.ts",
     rule: "runtime-text-parser",
     reason: "parses sub-agent notice lines of old sessions"
