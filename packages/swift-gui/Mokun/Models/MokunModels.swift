@@ -323,28 +323,6 @@ struct InlineWidgetValue: Codable, Hashable {
     }
 }
 
-/// A web source cited by a tool result. Mirrors MessageCitation in @mokun/runtime.
-struct MessageCitation: Codable, Identifiable, Hashable {
-    let url: String
-    let title: String?
-    let publishedAt: String?
-    var snippet: String? = nil
-    /// The site's icon as a raster `data:` URL — the runtime sets it only on a page it loaded.
-    var favicon: String? = nil
-
-    var id: String { url }
-
-    /// Hostname without "www.", e.g. "devblogs.microsoft.com" — chip label.
-    var domain: String {
-        // Attachment citations are `file:///…/uploads/…/Report.pdf#page=3` — label by filename.
-        if let parsed = URL(string: url), parsed.isFileURL, !parsed.lastPathComponent.isEmpty {
-            return parsed.lastPathComponent
-        }
-        guard let host = URL(string: url)?.host else { return url }
-        return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
-    }
-}
-
 struct ToolCall: Codable {
     let id: String
     let type: String

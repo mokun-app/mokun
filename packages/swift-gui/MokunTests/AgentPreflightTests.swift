@@ -183,6 +183,18 @@ final class AgentPreflightTests: XCTestCase {
         XCTAssertNotNil(AgentRunRow.note(origin: origin, status: .idle))
         XCTAssertEqual(AgentRunTrigger.external.title, String(localized: "Started from outside Mokun"))
     }
+    /// The codes this client branches on are the ones `contracts/agent-preflight-codes.json` lists.
+    func testNeedsTrustReadsTheContractsCode() throws {
+        struct Contract: Decodable { let codes: [String] }
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appendingPathComponent("contracts/agent-preflight-codes.json"))
+        let codes = try JSONDecoder().decode(Contract.self, from: data).codes
+        XCTAssertEqual(codes.filter { AgentDiagnosticText.needsTrust([AgentDiagnostic(code: $0, subject: "", text: nil)]) }, codes)
+        XCTAssertFalse(codes.isEmpty)
+        XCTAssertFalse(AgentDiagnosticText.needsTrust([AgentDiagnostic(code: "unlisted", subject: "", text: nil)]))
+    }
+
 }
 
 @MainActor

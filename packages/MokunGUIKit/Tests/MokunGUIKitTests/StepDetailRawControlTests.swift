@@ -1,23 +1,17 @@
 import XCTest
-@testable import MokunGUIKit
+import MokunGUIKit
 
 final class StepDetailRawControlTests: XCTestCase {
     private struct Contract: Decodable {
-        struct Detail: Decodable {
-            struct Output: Decodable { let rawLabel: String? }
-            struct List: Decodable { let rawLabel: String? }
-            let output: Output?
-            let list: List?
-        }
-
         struct Expected: Decodable {
             let showsOutputDirectly: Bool
             let rawControlLabel: String?
+            let blocks: [String]
         }
 
         struct Case: Decodable {
             let name: String
-            let detail: Detail
+            let detail: StepDetail
             let expected: Expected
         }
 
@@ -25,25 +19,21 @@ final class StepDetailRawControlTests: XCTestCase {
     }
 
     func testEveryContractCase() throws {
-        let url = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("contracts/step-detail.json")
-        let contract = try JSONDecoder().decode(Contract.self, from: Data(contentsOf: url))
+        let contract = try ContractFile.decode(Contract.self, "step-detail.json")
         XCTAssertFalse(contract.cases.isEmpty)
         for item in contract.cases {
-            let hasOutput = item.detail.output != nil
-            let label = StepDetailRawControl.label(
-                hasOutput: hasOutput,
-                hasList: item.detail.list != nil,
-                outputRawLabel: item.detail.output?.rawLabel,
-                listRawLabel: item.detail.list?.rawLabel
+            let detail = item.detail
+            XCTAssertEqual(detail.rawControlLabel, item.expected.rawControlLabel, item.name)
+            XCTAssertEqual(
+                detail.output != nil && detail.rawControlLabel == nil,
+                item.expected.showsOutputDirectly, item.name
             )
-            XCTAssertEqual(label, item.expected.rawControlLabel, item.name)
-            XCTAssertEqual(hasOutput && label == nil, item.expected.showsOutputDirectly, item.name)
+            let present = [
+                ("failure", detail.hasFailure), ("facts", detail.hasFacts), ("checks", detail.hasChecks),
+                ("list", detail.list != nil), ("output", detail.output != nil), ("images", detail.hasPictures),
+            ].filter(\.1).map(\.0)
+            XCTAssertEqual(present, item.expected.blocks, item.name)
         }
     }
+
 }

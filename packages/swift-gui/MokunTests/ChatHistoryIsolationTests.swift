@@ -1,3 +1,4 @@
+import MokunGUIKit
 import XCTest
 import SwiftUI
 @testable import Mokun

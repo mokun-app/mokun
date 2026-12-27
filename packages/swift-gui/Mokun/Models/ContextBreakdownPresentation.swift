@@ -1,7 +1,8 @@
 // Models/ContextBreakdownPresentation.swift
 // The context popover's breakdown, ready to draw: labels, metas, tints and the
 // window arithmetic. The runtime already scaled the parts to the prompt size, so
-// nothing here rescales, re-sorts or classifies; an unknown kind or key is skipped.
+// nothing here rescales, re-sorts or classifies; an unknown kind is skipped, an unknown item
+// key reads "Other".
 
 import Foundation
 
@@ -105,17 +106,17 @@ struct ContextBreakdownPresentation: Equatable {
     // MARK: - Items
 
     private static func item(_ item: ContextBreakdown.Item, partTokens: Int) -> ItemRow? {
-        guard item.tokens > 0, let label = label(of: item) else { return nil }
+        guard item.tokens > 0 else { return nil }
         return ItemRow(
             id: item.key,
-            label: label,
+            label: label(of: item),
             meta: itemMeta(item),
             tokens: item.tokens,
             share: min(1, Double(item.tokens) / Double(partTokens))
         )
     }
 
-    private static func label(of item: ContextBreakdown.Item) -> String? {
+    private static func label(of item: ContextBreakdown.Item) -> String {
         if item.key.hasPrefix("mcp:") { return String(localized: "MCP · \(String(item.key.dropFirst(4)))") }
         if item.key.hasPrefix("tool:") { return String(item.key.dropFirst(5)) }
         switch item.key {
@@ -133,7 +134,10 @@ struct ContextBreakdownPresentation: Equatable {
         case "summary": return String(localized: "Summary")
         case "otherTools": return String(localized: "\(item.count ?? 0) more")
         case "images": return String(localized: "Images")
-        default: return nil
+        default: return String(
+            localized: "contextBreakdown.unknownItem", defaultValue: "Other",
+            comment: "A part of the context a newer runtime sends that this app cannot name"
+        )
         }
     }
 

@@ -12,6 +12,7 @@
 // `AgentStatePatchPlane.patchableKeys` cannot drift from what is implemented.
 // `AgentStatePatchContractTests` compares that set against the runtime's list.
 
+import MokunGUIKit
 import Foundation
 import Synchronization
 

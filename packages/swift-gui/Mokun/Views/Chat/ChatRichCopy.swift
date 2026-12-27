@@ -14,6 +14,7 @@
 // the recipient owns its background, so a styled fragment must stay readable
 // in both light and dark surfaces.
 
+import MokunGUIKit
 import AppKit
 import Foundation
 

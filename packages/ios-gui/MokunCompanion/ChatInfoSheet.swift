@@ -1,3 +1,4 @@
+import MokunGUIKit
 import SwiftUI
 
 /// Everything about one chat that does not belong in the transcript: plan, files, sources, sub-agents and

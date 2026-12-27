@@ -27,10 +27,11 @@ final class ContextBreakdownPresentationTests: XCTestCase {
         try XCTUnwrap(ContextBreakdownPresentation(breakdown(), contextTokens: context, windowTokens: window))
     }
 
-    func testUnknownKindsAndKeysAreSkipped() throws {
+    func testAnUnknownKindIsSkippedAndAnUnknownKeyReadsOther() throws {
         let view = try presentation()
         XCTAssertEqual(view.rows.map(\.id), ["system", "tools", "conversation", "toolResults", "attachments"])
-        XCTAssertEqual(view.rows[1].items.map(\.id), ["builtin", "mcp:notes"])
+        XCTAssertEqual(view.rows[1].items.map(\.id), ["builtin", "mcp:notes", "future-key"])
+        XCTAssertEqual(view.rows[1].items.last?.label, "Other")
         XCTAssertEqual(view.rows[2].items.map(\.id), ["user"], "a zero-token item has no row")
     }
 
@@ -95,6 +96,31 @@ final class ContextBreakdownPresentationTests: XCTestCase {
         AgentStatePatchPlane.apply(["contextBreakdown": NSNull()], to: &state)
         XCTAssertNil(state.contextBreakdown)
     }
+    /// Every kind, item key and prefix of `contracts/context-breakdown.json` has a labelled row.
+    func testEveryContractKindAndKeyIsWorded() throws {
+        struct Contract: Decodable {
+            let kinds: [String]
+            let itemKeys: [String]
+            let itemKeyPrefixes: [String]
+        }
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appendingPathComponent("contracts/context-breakdown.json"))
+        let contract = try JSONDecoder().decode(Contract.self, from: data)
+        let keys = contract.itemKeys + contract.itemKeyPrefixes.map { $0 + "sample" }
+        let items = (keys + ["newer"]).map { ContextBreakdown.Item(key: $0, tokens: 10, count: 2) }
+        let parts = contract.kinds.map { ContextBreakdown.Part(kind: $0, tokens: 10 * items.count, items: items) }
+        let view = try XCTUnwrap(ContextBreakdownPresentation(
+            ContextBreakdown(totalTokens: 1, compactAtTokens: 1, parts: parts), contextTokens: 1, windowTokens: 100_000
+        ))
+        XCTAssertEqual(view.rows.map(\.id), contract.kinds)
+        for row in view.rows {
+            XCTAssertFalse(row.label.isEmpty, row.id)
+            XCTAssertEqual(row.items.map(\.id), keys + ["newer"], row.id)
+            XCTAssertEqual(row.items.filter { $0.label == "Other" }.map(\.id), ["newer"], row.id)
+        }
+    }
+
 }
 
 /// Opens the real context popover from its ring and expands parts while the count moves, as during a run.

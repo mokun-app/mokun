@@ -2,6 +2,7 @@
 // The body of an opened tool row, drawn from the runtime's typed `StepDetail`: labelled facts,
 // a monospace output block, the failure text and a row of pictures that open in the shell lightbox.
 
+import MokunGUIKit
 import SwiftUI
 
 /// Where a picture of a tool row lives on disk.
@@ -25,41 +26,6 @@ enum ToolImagePreviewTarget {
         guard resolved.path.hasPrefix(root.path.hasSuffix("/") ? root.path : root.path + "/") else { return nil }
         return resolved
     }
-}
-
-/// Plain-text helpers of the detail body.
-enum StepDetailText {
-    private static let linkDetector = try? NSDataDetector(
-        types: NSTextCheckingResult.CheckingType.link.rawValue
-    )
-
-    /// A value with its http(s) links made clickable.
-    static func linked(_ value: String) -> AttributedString {
-        var text = AttributedString(value)
-        guard let detector = linkDetector else { return text }
-        let range = NSRange(value.startIndex..., in: value)
-        for match in detector.matches(in: value, range: range) {
-            guard let url = match.url, url.scheme == "http" || url.scheme == "https",
-                  let span = Range<AttributedString.Index>(match.range, in: text) else { continue }
-            text[span].link = url
-            text[span].foregroundColor = MokunTheme.accent
-            text[span].underlineStyle = .single
-        }
-        return text
-    }
-
-    /// Whether a text takes more than `rows` rows of the block, long lines counted as they wrap.
-    static func exceeds(_ text: String, rows: Int) -> Bool {
-        var used = 0
-        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
-            used += max(1, (line.count + charactersPerRow - 1) / charactersPerRow)
-            if used > rows { return true }
-        }
-        return false
-    }
-
-    /// Code characters on one row at the usual chat column width.
-    private static let charactersPerRow = 80
 }
 
 struct TurnStepDetailBody: View {

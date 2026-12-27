@@ -2,6 +2,7 @@
 // Container tags and structured envelopes that stored reasoning can still carry, plus the
 // reasoning and inline-markdown render caches.
 
+import MokunGUIKit
 import Foundation
 import os
 

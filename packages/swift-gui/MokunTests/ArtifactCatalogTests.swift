@@ -1,3 +1,4 @@
+import MokunGUIKit
 import XCTest
 import Foundation
 @testable import Mokun

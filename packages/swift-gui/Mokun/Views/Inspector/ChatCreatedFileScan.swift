@@ -1,3 +1,4 @@
+import MokunGUIKit
 import Foundation
 
 /// A generated file surfaced as an inline card in the chat timeline.

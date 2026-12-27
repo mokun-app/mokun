@@ -1,18 +1,6 @@
 import Foundation
 import MokunGUIKit
 
-enum PresentationPhase: String, Codable {
-    case pending, running, completed, failed, cancelled
-}
-
-enum PresentationKind: String, Codable {
-    case thinking, tool, answer
-}
-
-enum PresentationIcon: String, Codable {
-    case read, write, terminal, web, search, git, document, browser, memory, mcp, image, tool
-}
-
 struct MessagePresentation: Codable, Hashable {
     let kind: PresentationKind
     let phase: PresentationPhase
@@ -65,14 +53,6 @@ struct MessagePresentation: Codable, Hashable {
     var outcome: String? = nil
     /// The program a shell step runs (`npm`); present while running too.
     var program: String? = nil
-}
-
-/// A completed MCP tool step with an inline view (`ui://` resource). Clients
-/// render it through the runtime's host page (`McpAppInlineCard`).
-struct McpAppBinding: Codable, Hashable {
-    let serverId: String
-    let toolName: String
-    let resourceUri: String
 }
 
 struct TurnStepSnapshot: Codable, Identifiable, Hashable {
@@ -138,32 +118,6 @@ struct TurnStepSnapshot: Codable, Identifiable, Hashable {
         return isInFlight
             ? String(localized: "Working") : String(localized: "Action")
     }
-}
-
-struct TurnFilesChangedFile: Codable, Identifiable, Hashable {
-    let path: String
-    let displayName: String
-    let additions: Int
-    let deletions: Int
-
-    var id: String { path }
-}
-
-struct TurnFilesChangedSummary: Codable, Hashable {
-    let files: [TurnFilesChangedFile]
-    let totalAdditions: Int
-    let totalDeletions: Int
-
-    var fileCount: Int { files.count }
-}
-
-/// One created-file card under the answer, as the runtime lists it (`TurnDeliverableFile`):
-/// `path` is a chat ref or an absolute path, `kind` one of html / pdf / document /
-/// presentation / spreadsheet / image / archive.
-struct TurnDeliverableFile: Codable, Hashable {
-    let path: String
-    let displayName: String
-    let kind: String
 }
 
 struct LiveTurnPresentation: Codable, Hashable {

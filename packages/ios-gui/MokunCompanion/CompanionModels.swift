@@ -244,34 +244,6 @@ enum PlanApprovalDecision: String, Sendable {
     case requestChanges = "request_changes"
 }
 
-/// Runtime `StoreMessage.citations` row (`agent/presentation/formatters/citations.ts`).
-struct MessageCitation: Codable, Hashable {
-    let url: String
-    var title: String? = nil
-    var snippet: String? = nil
-    /// The site's icon as a raster `data:` URL (`BrowserPaneFavicon`) — the runtime sets it only on a
-    /// page it loaded.
-    var favicon: String? = nil
-
-    /// http(s) sources open in the browser; `file://` points at a path on the
-    /// Mac, which the phone cannot open.
-    var webURL: URL? {
-        guard let parsed = URL(string: url),
-              let scheme = parsed.scheme?.lowercased(),
-              scheme == "http" || scheme == "https" else { return nil }
-        return parsed
-    }
-
-    var displayTitle: String {
-        if let title, !title.trimmingCharacters(in: .whitespaces).isEmpty { return title }
-        if let parsed = URL(string: url) {
-            if parsed.isFileURL { return parsed.lastPathComponent }
-            if let host = parsed.host(), !host.isEmpty { return host }
-        }
-        return url
-    }
-}
-
 struct CompanionMessagesDelta: Codable {
     var upsert: [ChatMessage] = []
     var removeIds: [String]? = nil

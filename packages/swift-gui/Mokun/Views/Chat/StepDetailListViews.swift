@@ -1,6 +1,7 @@
 // Chat/StepDetailListViews.swift
 // The listed records and research findings of an opened tool row (`StepDetail.list` / `findings`).
 
+import MokunGUIKit
 import SwiftUI
 
 extension StepDetailRecord {
@@ -78,4 +79,39 @@ struct StepFindingsList: View {
         .foregroundStyle(MokunTheme.inkMuted)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
+
+/// Plain-text helpers of the detail body.
+enum StepDetailText {
+    private static let linkDetector = try? NSDataDetector(
+        types: NSTextCheckingResult.CheckingType.link.rawValue
+    )
+
+    /// A value with its http(s) links made clickable.
+    static func linked(_ value: String) -> AttributedString {
+        var text = AttributedString(value)
+        guard let detector = linkDetector else { return text }
+        let range = NSRange(value.startIndex..., in: value)
+        for match in detector.matches(in: value, range: range) {
+            guard let url = match.url, url.scheme == "http" || url.scheme == "https",
+                  let span = Range<AttributedString.Index>(match.range, in: text) else { continue }
+            text[span].link = url
+            text[span].foregroundColor = MokunTheme.accent
+            text[span].underlineStyle = .single
+        }
+        return text
+    }
+
+    /// Whether a text takes more than `rows` rows of the block, long lines counted as they wrap.
+    static func exceeds(_ text: String, rows: Int) -> Bool {
+        var used = 0
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            used += max(1, (line.count + charactersPerRow - 1) / charactersPerRow)
+            if used > rows { return true }
+        }
+        return false
+    }
+
+    /// Code characters on one row at the usual chat column width.
+    private static let charactersPerRow = 80
 }
