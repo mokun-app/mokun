@@ -11,6 +11,7 @@ import type { SpeechModelCatalog } from "../speech/speech-model-files.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { byteRange } from "./artifact-export-route.js";
 import { answerJson } from "./ipc-crash-boundary.js";
+import { errorTextFor } from "./companion-error-text.js";
 
 const MODEL_FILE_PATH_PREFIX = "/api/speech/models/";
 
@@ -43,7 +44,7 @@ export async function serveSpeechModelManifest(
     res.setHeader("Cache-Control", "no-store");
     answerJson(res, 200, await catalog.manifest());
   } catch (error) {
-    answerJson(res, 500, { error: unknownErrorMessage(error) });
+    answerJson(res, 500, { error: errorTextFor(res, unknownErrorMessage(error)) });
   }
 }
 

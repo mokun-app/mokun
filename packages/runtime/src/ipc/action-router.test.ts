@@ -124,6 +124,7 @@ describe("IPC action router", () => {
       "interaction",
       "speech",
       "import",
+      "runtime",
       "agents"
     ]);
   });

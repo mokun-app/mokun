@@ -141,7 +141,7 @@ export async function runCompanionGateway(opts: CompanionGatewayOptions = {}): P
       "[companion-gateway] binding 0.0.0.0 — restrict reachability to your tailnet/LAN via firewall; never expose this port to the public internet"
     );
   }
-  const { workspaceHash, buildHash } = resolveRuntimeIdentity(workspaceRoot, true);
+  const { workspaceHash, buildHash } = await resolveRuntimeIdentity(workspaceRoot, true);
   const configDir = getGlobalConfigDirFromEnv({ homeDir: os.homedir() });
   const audit = companionAuditLog(configDir);
   const { access, proxy } = companionDoor(createCompanionAccess(configDir), {

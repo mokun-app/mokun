@@ -57,6 +57,7 @@ export {
 } from "./platform/process-group.js";
 export { stopAllFileContextWatchers } from "./tools/file-context-watcher.js";
 export {
+  anyShellTaskRunning,
   killAllShellTasks,
   killAllShellTasksForWorkspace
 } from "./tools/shell/shell-task-registry.js";
@@ -113,6 +114,7 @@ export {
   prepareShellSandboxForWorkspace,
   protectSandboxLoopbackPort,
   protectSandboxLoopbackUrl,
+  resolveSandboxFloor,
   resolveSandboxSecretDenyPaths,
   type OsSandboxReadiness,
   type OsShellSandboxMode,

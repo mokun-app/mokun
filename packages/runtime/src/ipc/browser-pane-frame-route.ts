@@ -22,6 +22,7 @@ import type {
 } from "../tools/browser-pane/browser-pane-types.js";
 import type { BrowserPaneHost } from "../tools/browser-pane/browser-pane-host.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
+import { errorTextFor } from "./companion-error-text.js";
 import { resolveActionDeps } from "./action-deps.js";
 import { browserPaneClientState } from "./browser-pane-client-state.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
@@ -68,7 +69,7 @@ export function encodeBrowserPaneFrameResponse(
 
 function sendJsonError(res: ServerResponse, status: number, error: string): void {
   res.writeHead(status, { "Content-Type": "application/json" });
-  res.end(JSON.stringify({ error }));
+  res.end(JSON.stringify({ error: errorTextFor(res, error) }));
 }
 
 export async function serveBrowserPaneFrame(

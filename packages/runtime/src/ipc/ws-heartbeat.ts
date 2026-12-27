@@ -39,6 +39,11 @@ export class WsHeartbeat {
     });
   }
 
+  /** Sockets still open: one a client has begun to close no longer counts. */
+  openCount(): number {
+    return [...this.tracked].filter((ws) => ws.readyState === ws.OPEN).length;
+  }
+
   sweep(): void {
     for (const ws of [...this.tracked]) {
       if (this.awaitingPong.has(ws)) {

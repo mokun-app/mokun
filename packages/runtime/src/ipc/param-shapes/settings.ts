@@ -43,6 +43,13 @@ export const SETTINGS_PARAM_SHAPES: ParamShapes<IpcSettingsMethods> = {
     "scope?": ["global", "project"],
     "clearOverrides?": "array"
   },
+  patchSettings: {
+    patch: "object",
+    "replaceAllowedCommands?": "boolean",
+    "workspaceRoot?": "string",
+    "scope?": ["global", "project"],
+    "clearOverrides?": "array"
+  },
   removeProvider: { provider: "string" },
   resetSettings: null,
   getOsSandboxStatus: { "recheck?": "boolean" },

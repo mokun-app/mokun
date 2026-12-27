@@ -2,6 +2,12 @@ import { withSessionThinkingState } from "../../agent/store/agent-store-session-
 import { rememberThinkingModeForModel } from "../../agent/thinking-mode-config.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import {
+  applySettingsPatch,
+  settingsPatchProblem,
+  type SettingsPatch
+} from "../../settings/settings-patch.js";
+import { IpcRequestError } from "../ipc-request-error.js";
+import {
   officePackRouteStatus,
   removeOfficePackRoute,
   startOfficePackInstall
@@ -51,23 +57,44 @@ async function updateSettingsAction(
   deps: Pick<IpcServerDeps, "updateSettings">,
   params: unknown
 ): Promise<void> {
-  const { settings, replaceAllowedCommands, clearOverrides } = params as {
-    settings: AppSettings;
-    replaceAllowedCommands?: boolean;
-    clearOverrides?: unknown;
-  };
+  const { settings } = params as { settings: AppSettings };
   if (!deps.updateSettings) {
     throw new Error("Settings update is not available in this runtime");
   }
-  await deps.updateSettings(settings, {
+  await deps.updateSettings(settings, writeOptions(params));
+  // A whole-settings write is how the Mac hands over its keys; narrower setting routes are not.
+  hostKeyHandoff.received();
+}
+
+/** The options both settings writes read from their params. */
+function writeOptions(params: unknown) {
+  const { replaceAllowedCommands, clearOverrides } = params as {
+    replaceAllowedCommands?: boolean;
+    clearOverrides?: unknown;
+  };
+  return {
     replaceAllowedCommands: replaceAllowedCommands === true,
     ...(Array.isArray(clearOverrides)
       ? { clearOverrides: clearOverrides.filter((key): key is string => typeof key === "string") }
       : {}),
     ...projectScope(params)
+  };
+}
+
+async function patchSettingsAction(
+  deps: Pick<IpcServerDeps, "patchSettings" | "store">,
+  params: unknown
+): Promise<void> {
+  const { patch } = params as { patch: unknown };
+  const problem = settingsPatchProblem(patch);
+  if (problem) throw new IpcRequestError(400, problem);
+  if (!deps.patchSettings) throw new Error("Settings update is not available in this runtime");
+  // A model or thinking pick answers for the caller's chat; focus may move while it is written.
+  const chatStore = deps.store;
+  await deps.patchSettings((current) => applySettingsPatch(current, patch as SettingsPatch), {
+    ...writeOptions(params),
+    chatStore
   });
-  // A whole-settings write is how the Mac hands over its keys; narrower setting routes are not.
-  hostKeyHandoff.received();
 }
 
 async function setChatThinkingMode(
@@ -164,6 +191,11 @@ const SETTINGS_ACTIONS: Record<string, SettingsAction> = {
   getSettings: ({ deps }, params) => deps.getSettings?.(projectScope(params)) ?? null,
   updateSettings: async (context, params) => {
     await updateSettingsAction(context.deps, params);
+    context.broadcastState();
+    return { success: true };
+  },
+  patchSettings: async (context, params) => {
+    await patchSettingsAction(context.deps, params);
     context.broadcastState();
     return { success: true };
   },

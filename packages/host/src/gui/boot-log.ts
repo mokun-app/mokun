@@ -26,13 +26,13 @@ export function beginBootLog(lockMode: string, headless: boolean): number {
  * false) — the reaping of stale or orphaned runtimes for the workspace. Live
  * incumbents (fresh heartbeat) are yielded to, not killed.
  */
-export function resolveRuntimeIdentity(
+export async function resolveRuntimeIdentity(
   workspaceRoot: string,
   reapStale: boolean
-): { workspaceHash: string; buildHash: string } {
+): Promise<{ workspaceHash: string; buildHash: string }> {
   const workspaceHash = hashWorkspace(workspaceRoot);
   const buildHash = getBuildHash();
-  if (reapStale && process.env.MOKUN_INERT !== "1") killStaleProcesses(workspaceHash);
+  if (reapStale && process.env.MOKUN_INERT !== "1") await killStaleProcesses(workspaceHash);
   return { workspaceHash, buildHash };
 }
 
@@ -63,8 +63,13 @@ export function announceReady(port: number, token: string, buildHash: string): v
   process.stdout.write(JSON.stringify({ port, pid: process.pid, token, buildHash }) + "\n");
 }
 
-/** Test seams for `cleanupOnParentDeathOrSignal`; production reads the process. */
 export interface StopSourceOptions {
+  /**
+   * Asked when the starter is gone (parent death, or its stdin closing): true keeps the
+   * runtime up for its other clients. A signal always stops it.
+   */
+  keepsRunning?: () => boolean;
+  /** Test seam — production reads the process. */
   stdin?: { on(event: string, listener: () => void): unknown; resume(): unknown };
   env?: NodeJS.ProcessEnv;
 }
@@ -80,7 +85,12 @@ export function cleanupOnParentDeathOrSignal(
   onOrphan?: () => void,
   options: StopSourceOptions = {}
 ): () => void {
+  const starterGone = (): void => {
+    if (options.keepsRunning?.()) return;
+    void cleanup(0);
+  };
   const stopWatchdog = startParentDeathWatchdog(() => {
+    if (options.keepsRunning?.()) return;
     onOrphan?.();
     void cleanup(0);
   });
@@ -88,10 +98,9 @@ export function cleanupOnParentDeathOrSignal(
   process.on("SIGTERM", () => void cleanup(0));
   if ((options.env ?? process.env).MOKUN_STOP_ON_STDIN_EOF === "1") {
     const stdin = options.stdin ?? process.stdin;
-    const stop = (): void => void cleanup(0);
-    stdin.on("end", stop);
-    stdin.on("close", stop);
-    stdin.on("error", stop);
+    stdin.on("end", starterGone);
+    stdin.on("close", starterGone);
+    stdin.on("error", starterGone);
     stdin.resume();
   }
   return stopWatchdog;

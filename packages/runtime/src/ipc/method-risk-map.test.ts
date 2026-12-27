@@ -5,7 +5,7 @@ import {
   companionMethodsFor,
   assertIpcMethodAuthorized
 } from "./method-risk-map.js";
-import { redactReasonForCompanion } from "./companion-agents-projection.js";
+import { redactReasonForCompanion } from "./companion-error-text.js";
 import { projectIpcResultForTier } from "./companion-projection.js";
 import * as protocol from "./protocol.js";
 import { IpcRequestError } from "./ipc-request-error.js";
@@ -159,6 +159,7 @@ describe("assertIpcMethodAuthorized", () => {
     // shellSandboxFullNetwork and providerUrl — any of them disarms a guard.
     for (const method of [
       "updateSettings",
+      "patchSettings",
       "resetSettings",
       "addAllowedCommand",
       "removeAllowedCommands",

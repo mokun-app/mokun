@@ -34,6 +34,25 @@ describe("cleanupOnParentDeathOrSignal stdin stop", () => {
   });
 });
 
+describe("cleanupOnParentDeathOrSignal with other clients", () => {
+  it("keeps running when the starter's stdin closes and the runtime is kept", () => {
+    const cleanup = vi.fn(async () => {});
+    const stdin = fakeStdin();
+    let keep = true;
+    const dispose = cleanupOnParentDeathOrSignal(cleanup, undefined, {
+      stdin,
+      env: { MOKUN_STOP_ON_STDIN_EOF: "1" },
+      keepsRunning: () => keep
+    });
+    stdin.emit("end");
+    expect(cleanup).not.toHaveBeenCalled();
+    keep = false;
+    stdin.emit("close");
+    expect(cleanup).toHaveBeenCalledWith(0);
+    dispose();
+  });
+});
+
 describe("beginBootLog", () => {
   it("keeps stdout for the ready line: a log during boot goes to stderr", () => {
     const saved = { log: console.log, info: console.info, debug: console.debug };

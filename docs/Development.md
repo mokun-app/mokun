@@ -75,7 +75,9 @@ No Xcode build phase runs the bundler: skipping it ships stale JS. Install and v
 npx mokun gui run --workspace /path/to/project [--port 18789]
 ```
 
-Prints `{port, pid, token, buildHash}` on stdout and serves the IPC API on `127.0.0.1` (header `x-mokun-token`). Without `--port` the port is random. Useful for probing IPC routes or headless debugging; the Mac app does not attach to it — it always spawns its own runtime.
+Prints `{port, pid, token, buildHash}` on stdout and serves the IPC API on `127.0.0.1` (header `x-mokun-token`). Without `--port` the port is random. A folder has one runtime per mode: a second `gui run` for a folder that is already served prints `{"refused":{code, incumbent}}` and exits with status 75.
+
+`mokun runtime ensure --workspace <folder> [--mode code|chat]` attaches to the runtime of a folder or starts a shared one that ends when no client, chat or task needs it, and prints one JSON line (`port`, `pid`, `token`, `buildHash`, `attached`, `instanceId`, `lifetime`, `features`, `protocolVersion`, `sandboxFloor`), or `{"error":{code, message}}` with exit status 1.
 
 ### Profiling session load/switch latency
 

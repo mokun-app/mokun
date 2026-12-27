@@ -35,6 +35,7 @@ import type { IpcClientAuthTier } from "./method-risk-map.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 import { admitIpcRequest } from "./ipc-request-admission.js";
 import type { IpcRouteExtension } from "./route-extension.js";
+import { callerTierOf } from "./companion-error-text.js";
 import type { IpcStateBroadcaster } from "./state-broadcaster.js";
 import {
   createIpcView,
@@ -47,6 +48,7 @@ import { WsHeartbeat } from "./ws-heartbeat.js";
 import { acceptWsConnection, DeviceSockets } from "./ws-handler.js";
 import { createClientActionExecutor } from "./client-action-executor.js";
 import { identifyIpcClient } from "./ipc-client-identity.js";
+import { healthBody } from "./health-route.js";
 import type { IpcAuditEvent, IpcServerOptions } from "./ipc-server-options.js";
 import { IpcAuthThrottle } from "./ipc-auth-throttle.js";
 import {
@@ -76,7 +78,8 @@ export class IpcServer {
   private readonly actionRouter: IpcActionRouter;
   private readonly broadcaster: IpcStateBroadcaster;
   private readonly views: IpcViews;
-  private readonly heartbeat = new WsHeartbeat();
+  /** Every accepted socket: what keeps a shared runtime up. */
+  readonly heartbeat = new WsHeartbeat();
   /** Shared secret. The Swift app receives it via the ready-line JSON and must
    *  include it as `X-Mokun-Token` on every request; companion clients get a
    *  stable token injected via {@link IpcServerOptions.authToken}. */
@@ -244,9 +247,7 @@ export class IpcServer {
   ): Promise<void> {
     const pathname = url.pathname;
     const query = firstQueryValues(url);
-    // What a route gives a caller: a paired phone is a companion on any listener, and every
-    // caller is one on the loopback listener the phone proxy forwards to.
-    const tier = identity.kind === "device" ? "companion" : this.clientAuthTier;
+    const tier = callerTierOf(res, identity, this.clientAuthTier);
     if (this.companionAccess) {
       const handled = await handleCompanionAdminRoute(this.companionAccess, {
         req,
@@ -317,14 +318,14 @@ export class IpcServer {
   /** Authenticated liveness + build/protocol handshake: a booting peer pings this before
    *  deciding to yield to a live incumbent. */
   private answerHealth(res: ServerResponse, identity: IpcClientIdentity): void {
+    const device = identity.kind === "device";
+    const caller = {
+      local: !device && this.clientAuthTier === "local",
+      views: this.views.supported
+    };
     answerJson(res, 200, {
-      ok: true,
-      pid: process.pid,
-      buildHash: this.deps.buildHash ?? null,
-      protocolVersion: IPC_PROTOCOL_VERSION,
-      host: process.platform === "darwin" ? "mac" : "pc",
-      ...(this.views.supported && identity.kind !== "device" ? { features: ["views"] } : {}),
-      ...(identity.kind === "device" ? { endpoints: this.listenerEndpoints() } : {})
+      ...healthBody(this.deps, IPC_PROTOCOL_VERSION, caller),
+      ...(device ? { endpoints: this.listenerEndpoints() } : {})
     });
   }
 

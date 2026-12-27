@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { withAgentWireText } from "../agent/agent-runs/agent-wire-text.js";
 import type { AgentInboxRunWire, AgentsStatusWire } from "../agent/agent-runs/agent-run-wire.js";
 import type { AgentSummaryWire } from "../agent/agent-runs/agents-wire.js";
-import { redactReasonForCompanion } from "./companion-agents-projection.js";
+import { redactReasonForCompanion } from "./companion-error-text.js";
 import { projectIpcResultForTier } from "./companion-projection.js";
 import { localizeActionResult } from "./localized-state.js";
 

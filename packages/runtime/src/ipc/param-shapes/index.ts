@@ -12,6 +12,7 @@ import { IMPORT_PARAM_SHAPES } from "./import.js";
 import { INSPECTOR_PARAM_SHAPES } from "./inspector.js";
 import { KEPT_WORKTREE_PARAM_SHAPES } from "./kept-worktrees.js";
 import { LOCAL_MODEL_PARAM_SHAPES } from "./local-models.js";
+import { RUNTIME_PARAM_SHAPES } from "./runtime.js";
 import { SESSIONS_PARAM_SHAPES } from "./sessions.js";
 import { SPEECH_PARAM_SHAPES } from "./speech.js";
 import { SETTINGS_PARAM_SHAPES } from "./settings.js";
@@ -32,6 +33,7 @@ export const IPC_PARAM_SHAPES: Readonly<Record<IpcMethod, ParamShape>> = {
   ...INSPECTOR_PARAM_SHAPES,
   ...KEPT_WORKTREE_PARAM_SHAPES,
   ...LOCAL_MODEL_PARAM_SHAPES,
+  ...RUNTIME_PARAM_SHAPES,
   ...SESSIONS_PARAM_SHAPES,
   ...SETTINGS_PARAM_SHAPES,
   ...SPEECH_PARAM_SHAPES

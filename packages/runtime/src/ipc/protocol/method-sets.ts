@@ -113,6 +113,7 @@ export const IPC_SETTINGS_METHODS = new Set<IpcMethod>([
   "getThinkingVariants",
   "getSettings",
   "updateSettings",
+  "patchSettings",
   "removeProvider",
   "resetSettings",
   "getOsSandboxStatus",

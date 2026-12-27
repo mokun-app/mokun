@@ -131,6 +131,34 @@ describe("provider key hand-over", () => {
   });
 });
 
+describe("patchSettings", () => {
+  const patching = () => {
+    const patchSettings = vi.fn(async (_change: (current: AppSettings) => AppSettings) => {});
+    const deps = { store: new AgentStore({ sessionId: "s" }), patchSettings };
+    const context = { deps: deps as unknown as IpcServerDeps, broadcastState: vi.fn() };
+    return { patchSettings, context };
+  };
+
+  it("answers with no settings and sends the change to every client", async () => {
+    const { patchSettings, context } = patching();
+    const outcome = await handleSettingsAction(context, "patchSettings", {
+      patch: { openRouterApiKey: "sk-test-key" }
+    });
+    expect(outcome).toEqual({ handled: true, result: { success: true } });
+    expect(patchSettings).toHaveBeenCalledTimes(1);
+    expect(context.broadcastState).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses an unknown key as a bad request before anything is queued", async () => {
+    const { patchSettings, context } = patching();
+    await expect(
+      handleSettingsAction(context, "patchSettings", { patch: { tokenCounts: true } })
+    ).rejects.toMatchObject({ status: 400 });
+    expect(patchSettings).not.toHaveBeenCalled();
+    expect(context.broadcastState).not.toHaveBeenCalled();
+  });
+});
+
 describe("listChatToolCatalog", () => {
   const catalog = async (settings: Partial<AppSettings>) => {
     const deps = { getSettings: () => settings as AppSettings } as unknown as IpcServerDeps;

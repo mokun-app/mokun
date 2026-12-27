@@ -30,6 +30,8 @@ export interface IncumbentHealthProbe {
   buildHash?: string | null;
   protocolVersion?: number | null;
   compatible: boolean;
+  /** Something answered on the port: whatever it said, the process there is serving. */
+  answered?: boolean;
   reason?: string;
   /** No answer within the probe's window: the process may be busy, not gone. */
   timedOut?: boolean;
@@ -53,7 +55,7 @@ export async function probeIncumbentHealth(opts: {
       signal: AbortSignal.timeout(INCUMBENT_HEALTH_TIMEOUT_MS)
     });
     if (!res.ok) {
-      return { ok: false, compatible: false, reason: `health HTTP ${res.status}` };
+      return { ok: false, compatible: false, answered: true, reason: `health HTTP ${res.status}` };
     }
     const body = (await res.json()) as {
       ok?: boolean;
@@ -64,6 +66,7 @@ export async function probeIncumbentHealth(opts: {
     if (typeof protocolVersion === "number" && protocolVersion !== expected) {
       return {
         ok: body.ok === true,
+        answered: true,
         buildHash: body.buildHash ?? null,
         protocolVersion,
         compatible: false,
@@ -72,6 +75,7 @@ export async function probeIncumbentHealth(opts: {
     }
     return {
       ok: body.ok === true,
+      answered: true,
       buildHash: body.buildHash ?? null,
       protocolVersion,
       compatible: true
@@ -90,7 +94,7 @@ export async function probeIncumbentHealth(opts: {
  * Reap stale runtimes for a workspace across ALL modes. Kills the whole process
  * group (so MCP/python children die too) with SIGTERM, escalating to SIGKILL.
  */
-export function killStaleProcesses(workspaceHash: string): void {
+export async function killStaleProcesses(workspaceHash: string): Promise<void> {
   const dir = getRunDir();
   let entries: string[];
   try {
@@ -101,11 +105,11 @@ export function killStaleProcesses(workspaceHash: string): void {
   }
 
   const prefix = `${workspaceHash}-`;
-  for (const file of entries) {
-    if (!file.endsWith(".json")) continue;
-    if (file !== `${workspaceHash}.json` && !file.startsWith(prefix)) continue;
-    reapLockfile(path.join(dir, file));
-  }
+  const own = entries.filter(
+    (file) =>
+      file.endsWith(".json") && (file === `${workspaceHash}.json` || file.startsWith(prefix))
+  );
+  await Promise.all(own.map((file) => reapLockfile(path.join(dir, file))));
 }
 
 /**
@@ -128,7 +132,18 @@ function readLeaseForReap(lockfilePath: string): Partial<LockfileData> | null {
   return null;
 }
 
-function reapLockfile(lockfilePath: string): void {
+/**
+ * Whether the runtime of a lease judged stale still answers: after a sleep a healthy one
+ * looks stale until its next beat. The companion serves TLS with its pinned certificate,
+ * which this plain probe cannot speak.
+ */
+async function stillAnswers(data: Partial<LockfileData>): Promise<boolean> {
+  if (data.mode === "companion" || !data.port || !data.authToken) return false;
+  const probe = await probeIncumbentHealth({ port: data.port, authToken: data.authToken });
+  return probe.ok;
+}
+
+async function reapLockfile(lockfilePath: string): Promise<void> {
   const data = readLeaseForReap(lockfilePath);
   if (!data) {
     // Unreadable/corrupt lockfile — drop it.
@@ -144,6 +159,13 @@ function reapLockfile(lockfilePath: string): void {
   });
 
   const pid = typeof data.pid === "number" ? data.pid : 0;
+
+  if ((decision === "reap" || decision === "identity-unproven") && (await stillAnswers(data))) {
+    console.log(
+      `Runtime pid=${pid} (${path.basename(lockfilePath)}) answers despite a stale lease; not reaping`
+    );
+    return;
+  }
 
   switch (decision) {
     case "yield-live":

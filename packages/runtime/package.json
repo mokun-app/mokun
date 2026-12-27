@@ -10,6 +10,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./platform/lease": {
+      "types": "./dist/platform/discovery.d.ts",
+      "default": "./dist/platform/discovery.js"
+    },
     "./ipc/browser": {
       "types": "./dist/ipc/browser.d.ts",
       "default": "./dist/ipc/browser.js"

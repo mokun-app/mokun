@@ -45,7 +45,8 @@ import type {
   SkillService,
   WebSearch,
   WebSearchOptions,
-  SessionComposerPins
+  SessionComposerPins,
+  RuntimeLifecyclePort
 } from "@mokun/runtime";
 import type { IpcServer } from "@mokun/runtime";
 
@@ -218,6 +219,8 @@ export interface GuiRuntimeContext {
 
   // ── IPC / error reporting (assigned once the IpcServer is constructed) ──
   ipcServer: IpcPort;
+  /** Identity and lifetime of a GUI runtime; absent in headless runs. */
+  runtimeLifecycle?: RuntimeLifecyclePort;
   reportError: (category: string, err: unknown) => void;
 
   // ── Session lifecycle (assigned by session-lifecycle.ts) ────────────────

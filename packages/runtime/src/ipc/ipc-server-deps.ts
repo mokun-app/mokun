@@ -30,6 +30,7 @@ import type { IpcProjectAddressedDeps } from "./project-addressed-deps.js";
 import type { IpcMethodMap } from "./protocol/method-map.js";
 import type { UpdateSettingsOptions } from "./project-op-types.js";
 import type { IpcSwitchScope } from "../contracts/switch-wire.js";
+import type { RuntimeLifecyclePort } from "./runtime-lifecycle-port.js";
 
 /**
  * The conversation-bound part of the deps. Without an envelope `sessionId`
@@ -206,6 +207,8 @@ export interface IpcServerDeps
   workspaceHash?: string;
   /** Runtime build hash — surfaced on /health for the boot drift handshake. */
   buildHash?: string;
+  /** Identity and lifetime of a runtime clients can share; absent = neither is offered. */
+  runtimeLifecycle?: RuntimeLifecyclePort;
   /**
    * Host values that change after deps are built are getters, never snapshots: the model
    * catalog is discovered once a client connects and the boot scan finishes late, so a captured
@@ -241,6 +244,14 @@ export interface IpcServerDeps
   changeSettings?: (
     change: (current: AppSettings) => AppSettings,
     options?: { replaceAllowedCommands?: boolean; chatStore?: IpcServerDeps["store"] }
+  ) => Promise<void>;
+  /**
+   * `updateSettings` for a few keys, in the same queue and scope: `change` gets the scope's
+   * settings as they are once every earlier write is done.
+   */
+  patchSettings?: (
+    change: (current: AppSettings) => AppSettings,
+    options?: UpdateSettingsOptions & { chatStore?: IpcServerDeps["store"] }
   ) => Promise<void>;
   /** Drop a provider and everything checked under it; reports the live pick it moved, if any. */
   removeProvider?: (

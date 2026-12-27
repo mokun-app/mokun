@@ -1,4 +1,5 @@
 import type { ServerResponse } from "node:http";
+import { errorTextFor } from "./companion-error-text.js";
 import {
   ARTIFACT_FS_AREA,
   ARTIFACT_JSON_HEADERS,
@@ -71,7 +72,7 @@ export function handleGetArtifact(
       return;
     case "error":
       res.writeHead(result.status, ARTIFACT_JSON_HEADERS);
-      res.end(JSON.stringify({ error: result.message }));
+      res.end(JSON.stringify({ error: errorTextFor(res, result.message) }));
       return;
   }
 }

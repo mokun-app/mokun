@@ -31,6 +31,19 @@ describe("WsHeartbeat", () => {
   });
 });
 
+describe("WsHeartbeat.openCount", () => {
+  it("counts a socket until it begins to close, not only until it is gone", () => {
+    const heartbeat = new WsHeartbeat();
+    const sockets = [fakeSocket(), fakeSocket()].map((ws) => Object.assign(ws, { OPEN: 1 }));
+    for (const ws of sockets) heartbeat.attach(ws as unknown as WebSocket);
+    expect(heartbeat.openCount()).toBe(2);
+    sockets[0]!.readyState = 2;
+    expect(heartbeat.openCount()).toBe(1);
+    sockets[1]!.emit("close");
+    expect(heartbeat.openCount()).toBe(0);
+  });
+});
+
 describe("StateFrameBackpressure eviction", () => {
   it("terminates a client stuck over the high-water mark past the deadline", () => {
     vi.useFakeTimers();

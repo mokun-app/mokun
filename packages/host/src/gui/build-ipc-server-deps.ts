@@ -203,6 +203,7 @@ function coreIpcDeps(
       return shown().hash;
     },
     buildHash: ctx.buildHash,
+    ...(ctx.runtimeLifecycle ? { runtimeLifecycle: ctx.runtimeLifecycle } : {}),
     // The slash palette lists the skills of the project on screen.
     get skillService() {
       return (view.focus.hasFocus() ? view.focus.focused().skillService : ctx.skillService) ?? null;

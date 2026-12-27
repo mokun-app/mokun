@@ -51,11 +51,11 @@ export async function prepareConfigDir(configDir: string): Promise<void> {
 }
 
 /** What the runtime is and where it lives: mode, workspace, build identity, config dir. */
-export function identifyRuntime(
+export async function identifyRuntime(
   ctx: GuiRuntimeContext,
   opts: GuiServerOptions,
   mode: { headless?: boolean; dangerouslySkipSandbox?: boolean }
-): { requestedPort: number } {
+): Promise<{ requestedPort: number }> {
   if (mode.headless) {
     ctx.ipcServer = HEADLESS_IPC;
     // Run-level policy, read by every sandbox re-apply (`shell-sandbox-wiring.ts`).
@@ -69,7 +69,7 @@ export function identifyRuntime(
   ctx.bootStartedAt = beginBootLog(ctx.guiMode, mode.headless === true);
   console.error(`[gui-server] boot started workspace=${ctx.workspaceRoot} mode=${ctx.guiMode}`);
 
-  ({ workspaceHash: ctx.workspaceHash, buildHash: ctx.buildHash } = resolveRuntimeIdentity(
+  ({ workspaceHash: ctx.workspaceHash, buildHash: ctx.buildHash } = await resolveRuntimeIdentity(
     ctx.workspaceRoot,
     !mode.headless
   ));

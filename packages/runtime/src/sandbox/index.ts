@@ -55,6 +55,7 @@ export {
   defaultOsShellSandboxMode,
   getShellSandboxRuntimeConfig,
   resetShellSandboxRuntimeConfig,
+  resolveSandboxFloor,
   setShellSandboxRuntimeConfig
 } from "./sandbox-runtime-config.js";
 export {

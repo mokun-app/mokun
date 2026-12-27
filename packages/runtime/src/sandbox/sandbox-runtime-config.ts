@@ -63,7 +63,7 @@ const SANDBOX_MODE_RANK: Record<ShellSandboxConfig["mode"], number> = {
  * regardless of persisted settings or later env changes. Products that never
  * set the floor keep their `off | prefer | require` behavior unchanged.
  */
-function resolveSandboxFloor(): ShellSandboxConfig["mode"] | null {
+export function resolveSandboxFloor(): ShellSandboxConfig["mode"] | null {
   const raw = (process.env.MOKUN_OS_SHELL_SANDBOX_FLOOR ?? "").trim().toLowerCase();
   return raw === "off" || raw === "prefer" || raw === "require" ? raw : null;
 }

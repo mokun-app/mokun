@@ -10,7 +10,9 @@ import {
   lockfileName,
   safeUnlink,
   writeLeaseFile,
-  type LockfileData
+  type LockfileData,
+  type RuntimeLeaseFacts,
+  type RuntimeLifetime
 } from "./lockfile.js";
 import { readPidStartTime } from "../utils/process-identity.js";
 import { processIsAlive } from "./process-liveness.js";
@@ -67,6 +69,35 @@ function rewriteOwnLease(
   }
 }
 
+/** Publish that this process's runtime now belongs to its clients (or its starter). */
+export function updateLeaseLifetime(
+  workspaceHash: string,
+  mode: string,
+  lifetime: RuntimeLifetime
+): void {
+  rewriteOwnLease("lockfile.updateLeaseLifetime", workspaceHash, mode, (data) => {
+    data.lifetime = lifetime;
+  });
+}
+
+/**
+ * The lease of (workspace, mode) as written, live or not: whoever asks decides with
+ * `decideReap` and a health probe. Null when there is none or it cannot be read.
+ */
+export function readRuntimeLease(
+  workspaceHash: string,
+  mode: string,
+  dir: string = getRunDir()
+): Partial<LockfileData> | null {
+  try {
+    const file = path.join(dir, lockfileName(workspaceHash, mode));
+    return JSON.parse(readFileSync(file, "utf-8")) as Partial<LockfileData>;
+  } catch (error) {
+    noteSuppressedError("lease.readRuntimeLease", error, "probe");
+    return null;
+  }
+}
+
 /**
  * Start the heartbeat timer for this process's lease. Returns a stop function
  * to clear it on shutdown. The interval is unref'd so it never keeps the
@@ -79,7 +110,8 @@ export function startLeaseHeartbeat(workspaceHash: string, mode?: string): () =>
 }
 
 /** A live runtime a local client may talk to (`mokun mcp`): its lease, read-only. */
-export interface LiveRuntimeLease {
+export interface LiveRuntimeLease extends Omit<RuntimeLeaseFacts, "parentPid"> {
+  buildHash?: string;
   port: number;
   /** IPC token — for the `X-Mokun-Token` header only. */
   token: string;
@@ -110,14 +142,29 @@ export function listLiveRuntimeLeases(
     const data = readLiveLease(path.join(dir, file), opts, "lockfile.listLiveRuntimeLeases-2");
     if (!data || data.mode === "companion") continue;
     if (typeof data.port !== "number" || data.port <= 0 || !data.authToken) continue;
-    leases.push({
-      port: data.port,
-      token: data.authToken,
-      ...(data.mode ? { mode: data.mode } : {}),
-      ...(data.workspaceHash ? { workspaceHash: data.workspaceHash } : {})
-    });
+    leases.push(discoveryRow(data.port, data.authToken, data));
   }
   return leases;
+}
+
+const DISCOVERY_FIELDS = [
+  "mode",
+  "workspaceHash",
+  "buildHash",
+  "instanceId",
+  "lifetime",
+  "protocolVersion",
+  "sandboxFloor",
+  "features"
+] as const;
+
+/** The fields of a lease a client may read, absent ones left out. */
+function discoveryRow(port: number, token: string, data: Partial<LockfileData>): LiveRuntimeLease {
+  const facts = DISCOVERY_FIELDS.filter((key) => data[key] !== undefined).map((key) => [
+    key,
+    data[key]
+  ]);
+  return { port, token, ...(Object.fromEntries(facts) as Partial<LiveRuntimeLease>) };
 }
 
 type LeaseProbe = {

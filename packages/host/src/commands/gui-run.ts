@@ -21,8 +21,7 @@ export async function runGuiRunCommand(args: string[], configDir: string): Promi
   }
   const portArg = portIdx >= 0 ? args[portIdx + 1] : "";
   if (portArg) guiOpts.port = parseListenPort(portArg);
-  await (companion
-    ? (await import("../gui/companion-gateway.js")).runCompanionGateway(guiOpts)
-    : (await import("../gui-server.js")).runGuiServer(guiOpts));
+  if (!companion) return (await import("../gui-server.js")).runGuiServer(guiOpts);
+  await (await import("../gui/companion-gateway.js")).runCompanionGateway(guiOpts);
   return 0;
 }

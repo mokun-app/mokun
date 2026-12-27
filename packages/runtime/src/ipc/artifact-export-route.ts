@@ -64,11 +64,12 @@ import {
   resolveArtifactFile
 } from "./artifact-files.js";
 import { zipLoosePage } from "./artifact-loose-zip.js";
+import { errorTextFor } from "./companion-error-text.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 
-function sendJson(res: ServerResponse, status: number, body: unknown): void {
+function sendJson(res: ServerResponse, status: number, body: { error: string }): void {
   res.writeHead(status, ARTIFACT_JSON_HEADERS);
-  res.end(JSON.stringify(body));
+  res.end(JSON.stringify({ error: errorTextFor(res, body.error) }));
 }
 
 const AREA_ROOTS: readonly string[] = [

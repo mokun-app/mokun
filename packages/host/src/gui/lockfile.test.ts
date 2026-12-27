@@ -5,6 +5,7 @@ import path from "node:path";
 import { getCompanionTokenPath, getGlobalConfigDir, getSecretBlobDir } from "@mokun/core";
 import { resolveSandboxSecretDenyPaths } from "@mokun/runtime";
 import { findPhoneListenerLease, listLiveRuntimeLeases, refreshLease } from "@mokun/runtime";
+import { readRuntimeLease, updateLeaseLifetime } from "@mokun/runtime";
 import { decideReap, deleteLockfile, writeLockfile } from "@mokun/runtime";
 import { killStaleProcesses } from "./lockfile-reaper.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
@@ -56,24 +57,24 @@ describe("lockfile per-mode tracking", () => {
 });
 
 describe("killStaleProcesses", () => {
-  it("removes lockfiles for dead pids without throwing", () => {
+  it("removes lockfiles for dead pids without throwing", async () => {
     writeRawLockfile("abc123-code.json", DEAD_PID);
-    killStaleProcesses("abc123");
+    await killStaleProcesses("abc123");
     expect(readdirSync(runDir)).not.toContain("abc123-code.json");
   });
 
-  it("reaps across all modes of a workspace and leaves others alone", () => {
+  it("reaps across all modes of a workspace and leaves others alone", async () => {
     writeRawLockfile("abc123-code.json", DEAD_PID);
     writeRawLockfile("abc123-chat.json", DEAD_PID);
     writeRawLockfile("other999-code.json", DEAD_PID);
-    killStaleProcesses("abc123");
+    await killStaleProcesses("abc123");
     expect(readdirSync(runDir)).toEqual(["other999-code.json"]);
   });
 
-  it("never sends a kill signal to its own process", () => {
+  it("never sends a kill signal to its own process", async () => {
     const killSpy = vi.spyOn(process, "kill");
     writeRawLockfile("abc123-code.json", process.pid);
-    killStaleProcesses("abc123");
+    await killStaleProcesses("abc123");
     const sentToSelf = killSpy.mock.calls.some(
       ([target, sig]) => (target === process.pid || target === -process.pid) && sig !== 0
     );
@@ -98,15 +99,15 @@ describe("killStaleProcesses health probe", () => {
     );
   }
 
-  it("probes a live chat runtime's /health but never the companion's TLS listener", () => {
+  it("probes a live chat runtime's /health but never the companion's TLS listener", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(async () => new Response("{}", { status: 503 }));
     writeLiveLease("abc123-companion.json", "companion");
-    killStaleProcesses("abc123");
+    await killStaleProcesses("abc123");
     expect(fetchSpy).not.toHaveBeenCalled();
     writeLiveLease("abc123-chat.json", "chat");
-    killStaleProcesses("abc123");
+    await killStaleProcesses("abc123");
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 });
@@ -133,7 +134,7 @@ describe("lease heartbeat", () => {
 });
 
 describe("killStaleProcesses with a lease that is still being written", () => {
-  it("keeps a lease that parses on the second read", () => {
+  it("keeps a lease that parses on the second read", async () => {
     mkdirSync(runDir, { recursive: true });
     const file = path.join(runDir, "abc123-code.json");
     writeFileSync(file, "");
@@ -145,16 +146,16 @@ describe("killStaleProcesses with a lease that is still being written", () => {
       );
       return "ok";
     });
-    killStaleProcesses("abc123");
+    await killStaleProcesses("abc123");
     expect(wait).toHaveBeenCalledTimes(1);
     // Its own lease is skipped-self → removed; the point is that it was parsed, not "corrupt".
     expect(readdirSync(runDir)).toEqual([]);
   });
 
-  it("drops a lease that stays unreadable", () => {
+  it("drops a lease that stays unreadable", async () => {
     mkdirSync(runDir, { recursive: true });
     writeFileSync(path.join(runDir, "abc123-code.json"), "{not json");
-    killStaleProcesses("abc123");
+    await killStaleProcesses("abc123");
     expect(readdirSync(runDir)).toEqual([]);
   });
 });
@@ -268,18 +269,18 @@ describe("killStaleProcesses signalling", () => {
   const signals = (kill: ReturnType<typeof spyKill>) =>
     kill.mock.calls.filter(([, signal]) => signal !== 0);
 
-  it("signals nothing and drops the lease when the pid is alive but its identity is unproven", () => {
+  it("signals nothing and drops the lease when the pid is alive but its identity is unproven", async () => {
     const file = writeLease({ pid: 4242 });
     const kill = spyKill(true);
-    killStaleProcesses("abc123");
+    await killStaleProcesses("abc123");
     expect(signals(kill)).toEqual([]);
     expect(readdirSync(runDir)).not.toContain(path.basename(file));
   });
 
-  it("signals nothing for a dead pid and cleans up its lease", () => {
+  it("signals nothing for a dead pid and cleans up its lease", async () => {
     writeLease({ pid: 4242, pidStartTime: "start-A" });
     const kill = spyKill(false);
-    killStaleProcesses("abc123");
+    await killStaleProcesses("abc123");
     expect(signals(kill)).toEqual([]);
     expect(readdirSync(runDir)).toEqual([]);
   });
@@ -437,5 +438,73 @@ describe("code runtime phone listener lease", () => {
     const leases = listLiveRuntimeLeases({ isAlive: () => true });
     expect(leases).toHaveLength(1);
     expect(JSON.stringify(leases)).not.toContain("listener-token");
+  });
+});
+
+describe("a lease that looks stale after sleep", () => {
+  const staleAt = Date.now() - 120_000;
+
+  it("leaves a runtime that still answers alone: no signal, lease kept", async () => {
+    writeLockfile("abc123", 4101, "code", { authToken: "secret" });
+    const file = path.join(runDir, "abc123-code.json");
+    const lease = JSON.parse(readFileSync(file, "utf-8")) as Record<string, unknown>;
+    const other = { ...lease, pid: process.ppid, pgid: process.ppid, heartbeatAt: staleAt };
+    delete (other as { pidStartTime?: string }).pidStartTime;
+    writeFileSync(file, JSON.stringify(other));
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () => new Response(JSON.stringify({ ok: true, protocolVersion: 1 }))
+    );
+    const kill = vi.spyOn(process, "kill");
+
+    await killStaleProcesses("abc123");
+
+    expect(readdirSync(runDir)).toEqual(["abc123-code.json"]);
+    expect(kill.mock.calls.filter(([, signal]) => signal !== 0)).toEqual([]);
+  });
+});
+
+describe("what a lease says about its runtime", () => {
+  const facts = {
+    instanceId: "instance-1",
+    lifetime: "owned" as const,
+    protocolVersion: 1,
+    sandboxFloor: "require",
+    features: ["views", "release"],
+    parentPid: 4242
+  };
+
+  it("carries identity, lifetime, protocol, floor and features to discovery", () => {
+    writeLockfile("abc123", 4101, "code", { authToken: "t", buildHash: "b-1", ...facts });
+    const [row] = listLiveRuntimeLeases({ now: Date.now() });
+    // This process's own lease is not listed; read it as another caller would.
+    expect(row).toBeUndefined();
+    expect(readRuntimeLease("abc123", "code")).toMatchObject({ ...facts, buildHash: "b-1" });
+  });
+
+  it("hands a client the facts but not the process ids", () => {
+    writeLockfile("abc123", 4101, "code", { authToken: "t", buildHash: "b-1", ...facts });
+    const file = path.join(runDir, "abc123-code.json");
+    const lease = JSON.parse(readFileSync(file, "utf-8")) as Record<string, unknown>;
+    delete lease.pidStartTime;
+    writeFileSync(file, JSON.stringify({ ...lease, pid: process.ppid }));
+
+    const [row] = listLiveRuntimeLeases();
+
+    const { parentPid: _starter, ...shared } = facts;
+    expect(row).toEqual({
+      port: 4101,
+      token: "t",
+      mode: "code",
+      workspaceHash: "abc123",
+      buildHash: "b-1",
+      ...shared
+    });
+  });
+
+  it("changes the lifetime of its own lease only", () => {
+    writeLockfile("abc123", 4101, "code", { authToken: "t", ...facts });
+    updateLeaseLifetime("abc123", "code", "clients");
+    expect(readRuntimeLease("abc123", "code")?.lifetime).toBe("clients");
+    expect(readRuntimeLease("abc123", "chat")).toBeNull();
   });
 });

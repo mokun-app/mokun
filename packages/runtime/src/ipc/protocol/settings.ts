@@ -1,3 +1,4 @@
+import type { SettingsPatch } from "../../settings/settings-patch.js";
 import type {
   KnowledgeBudgetVerdict,
   ProjectKnowledgeFileStats,
@@ -164,6 +165,25 @@ export interface IpcSettingsMethods {
   updateSettings: {
     params: {
       settings: unknown;
+      replaceAllowedCommands?: boolean;
+      workspaceRoot?: string;
+      scope?: IpcSwitchScope;
+      clearOverrides?: string[];
+    };
+    result: { success: boolean };
+  };
+  /**
+   * A write of only the settings `patch` names, applied to what the runtime
+   * holds once every earlier write is done; `updateSettings`' scope params.
+   * `customProviders` is `{ [slotId]: { name?, baseUrl?, apiKey? } | null }`,
+   * `enabledModels` `{ [provider]: { [model]: { contextTokens?, outputTokens?,
+   * ref?, label? } | null } }`, `providerApiKeys` / `providerBaseUrls` /
+   * `chatThinkingModeByModel` `{ [id]: string | null }`. A blank secret keeps the
+   * stored one; `null` removes an entry or returns a setting to its default.
+   */
+  patchSettings: {
+    params: {
+      patch: SettingsPatch;
       replaceAllowedCommands?: boolean;
       workspaceRoot?: string;
       scope?: IpcSwitchScope;

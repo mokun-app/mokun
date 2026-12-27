@@ -1,5 +1,6 @@
 import { assertIpcMethodAuthorized, type IpcClientAuthTier } from "./method-risk-map.js";
 import { projectIpcResultForTier } from "./companion-projection.js";
+import { redactRefusalForCompanion } from "./companion-error-text.js";
 import {
   assertCompanionRememberAllowed,
   translateCompanionResolvePermission
@@ -39,6 +40,7 @@ import { handleDesignProjectAction } from "./processors/design-project-processor
 import { handleSettingsAction } from "./processors/settings-processor.js";
 import { handleSkillAction } from "./processors/skill-processor.js";
 import { speechProcessor } from "./processors/speech-processor.js";
+import { runtimeProcessor } from "./processors/runtime-processor.js";
 import { handleWorkspaceInspectorAction } from "./processors/workspace-inspector-processor.js";
 
 export interface IpcActionRouterContext {
@@ -125,7 +127,9 @@ export function createIpcActionRouter(
             );
             return tier === "local"
               ? projected
-              : scrubCompanionResult(method, projected, companionScopeOf(deps, params, sessionId));
+              : redactRefusalForCompanion(
+                  scrubCompanionResult(method, projected, companionScopeOf(deps, params, sessionId))
+                );
           }
         }
         throw new IpcRequestError(404, `Unknown action: ${method}`, "unknown_action");
@@ -295,6 +299,7 @@ function appProcessors(context: IpcActionRouterContext): IpcActionProcessor[] {
     },
     speechProcessor(context),
     importProcessor(context),
+    runtimeProcessor(context.deps),
     {
       name: "agents",
       handle: (method, params) =>

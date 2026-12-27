@@ -142,3 +142,16 @@ export function redactSessionRecordForPersistence<T extends object>(record: T): 
   }
   return { ...record, settings };
 }
+
+export function isSecretSettingKey(key: string): boolean {
+  return (API_KEY_FIELDS as ReadonlyArray<string>).includes(key);
+}
+
+/**
+ * The secret a partial write leads to. A blank is what redaction puts in a
+ * secret's place, so it keeps the stored one; only `null` removes it.
+ */
+export function patchedSecret(stored: string | undefined, incoming: string | null): string {
+  if (incoming === null) return "";
+  return incoming === "" ? (stored ?? "") : incoming;
+}

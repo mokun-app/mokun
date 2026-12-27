@@ -13,6 +13,7 @@ import {
   scrubPathString,
   type CompanionPathScope
 } from "./companion-path-scrub.js";
+import { companionErrorText } from "./companion-error-text.js";
 import { localizeStateSnapshotForTier, snapshotDisplayPhrases } from "./localized-state.js";
 import { createStateSnapshot } from "./state-snapshot.js";
 import {
@@ -282,9 +283,11 @@ export class IpcStateBroadcaster {
   }
 
   broadcastError(category: string, message: string): void {
-    // The raw text names Mac paths; a companion client reads them as relative ones.
+    // A companion reads known folders as relative ones and no other location.
     const shown =
-      this.tier === "companion" ? scrubPathString(message, this.companionScope()) : message;
+      this.tier === "companion"
+        ? companionErrorText(scrubPathString(message, this.companionScope()))
+        : message;
     this.broadcast(
       JSON.stringify({ type: "runtimeError", category, message: shown, timestamp: Date.now() })
     );

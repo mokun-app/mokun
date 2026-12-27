@@ -5,11 +5,11 @@
 import { isRecord, asScalarString } from "../utils/unknown-record.js";
 import { grantKindLabel, toolKindLabel } from "../agent/agent-runs/grant-summary.js";
 import {
-  ABSOLUTE_PATH_START,
   namesAbsolutePath,
   pathFreeReason,
   phoneKeepsSubject
 } from "../agent/agent-runs/diagnostic-text.js";
+import { companionErrorText, redactReasonForCompanion } from "./companion-error-text.js";
 
 export function mapList(
   result: Record<string, unknown>,
@@ -100,26 +100,6 @@ function withoutTriggerPaths(value: unknown): unknown {
   });
 }
 
-/**
- * A reason a phone may read: no quoted or backticked span (where a command or
- * file name sits), and nothing from the first absolute location on: a folder
- * name may hold spaces, so where a path ends cannot be read from prose.
- */
-const REASON_REDACTIONS: readonly RegExp[] = [
-  /`[^`]*`/gu,
-  /"[^"]*"/gu,
-  /'[^']*[\\/][^']*'/gu,
-  new RegExp(`${ABSOLUTE_PATH_START.source}.*`, "gsu")
-];
-
-export function redactReasonForCompanion(reason: string): string {
-  return REASON_REDACTIONS.reduce((text, pattern) => text.replace(pattern, () => "…"), reason);
-}
-
-/** A description is the user's own text: left as written unless it names a location. */
-const withoutLocation = (text: string): string =>
-  namesAbsolutePath(text) ? redactReasonForCompanion(text) : text;
-
 /** A model served from a file is named by the file; a catalog id stays. */
 function withoutModelPath(model: unknown): unknown {
   if (!isRecord(model) || typeof model.id !== "string" || !namesAbsolutePath(model.id)) {
@@ -154,7 +134,7 @@ function withoutGrantRules(
   return {
     ...withoutRowPaths(rest),
     ...(typeof rest.description === "string"
-      ? { description: withoutLocation(rest.description) }
+      ? { description: companionErrorText(rest.description) }
       : {}),
     ...("model" in rest ? { model: withoutModelPath(rest.model) } : {}),
     ...(labels ? { grantLabels: labels } : {}),
@@ -268,6 +248,6 @@ export function projectAgentsResult(
   const projected = PHONE_AGENT_ANSWERS[method]!(result, locale);
   // A thrown error is the answer's `error`: a file system's own words name the location.
   return typeof projected.error === "string"
-    ? { ...projected, error: withoutLocation(projected.error) }
+    ? { ...projected, error: companionErrorText(projected.error) }
     : projected;
 }

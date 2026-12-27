@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { COMPOSER_COMMANDS } from "../agent/composer-command-catalog.js";
 import { listComposerCommands, withComposerCommandIcon } from "../agent/commands.js";
 import { COMPOSER_COMMAND_ICONS } from "../contracts/composer-command-hint.js";
 import { DISPLAY_LOCALES } from "../utils/display-locale.js";
@@ -17,7 +18,11 @@ const CONTRACT = JSON.parse(
     path.resolve(import.meta.dirname, "../../../../contracts/composer-command-icons.json"),
     "utf8"
   )
-) as { fallback: string; icons: string[] };
+) as {
+  fallback: string;
+  icons: string[];
+  commands: Array<{ id: string; iconKey: string; category: string; surfaces: string[] }>;
+};
 
 async function listed(): Promise<Listed> {
   const deps = {
@@ -41,6 +46,25 @@ describe("listComposerCommands on the wire", () => {
     expect(commands.find((row) => row.id === "house-style")?.iconKey).toBe("skill");
     expect(withComposerCommandIcon({ id: "x", source: "mcp-prompt" }).iconKey).toBe("connection");
     expect(withComposerCommandIcon({ id: "y", source: "command-file" }).iconKey).toBe("command");
+  });
+
+  it("lists the built-in commands of the catalog, id by id", () => {
+    expect(CONTRACT.commands).toEqual(
+      COMPOSER_COMMANDS.map(({ id, iconKey, category, surfaces }) => ({
+        id,
+        iconKey,
+        category,
+        surfaces: surfaces ?? ["chat", "code"]
+      }))
+    );
+  });
+
+  it("offers on each surface what the contract says", () => {
+    for (const surface of ["chat", "code"] as const) {
+      expect(listComposerCommands(surface).map((command) => command.id)).toEqual(
+        CONTRACT.commands.filter((row) => row.surfaces.includes(surface)).map((row) => row.id)
+      );
+    }
   });
 
   it("leaves `icon` unsent: a client draws that field as a glyph name", async () => {

@@ -39,7 +39,23 @@ export const HEARTBEAT_STALE_MS = 45_000;
 
 export { readPidStartTime, readPidStartTimeAsync, canonicalizePath, hashWorkspace };
 
-export interface LockfileData {
+/** `owned`: ends with the process that started it. `clients`: ends itself once nothing needs it. */
+export type RuntimeLifetime = "owned" | "clients";
+
+/** What a runtime says about itself, for a client that wants to attach to it. */
+export interface RuntimeLeaseFacts {
+  /** New per start: tells a replaced runtime from the one a client held. */
+  instanceId?: string;
+  lifetime?: RuntimeLifetime;
+  protocolVersion?: number;
+  /** `MOKUN_OS_SHELL_SANDBOX_FLOOR` of the runtime; absent = none. */
+  sandboxFloor?: string;
+  features?: string[];
+  /** The process that started it (an `owned` runtime ends with it). */
+  parentPid?: number;
+}
+
+export interface LockfileData extends RuntimeLeaseFacts {
   port: number;
   pid: number;
   /** Process-group id — the runtime is its own group leader, so killing -pgid
@@ -65,7 +81,7 @@ export interface LockfileData {
   companionActivity?: Record<string, unknown>;
 }
 
-export interface LeaseInfo {
+export interface LeaseInfo extends RuntimeLeaseFacts {
   authToken?: string;
   buildHash?: string;
   workspaceHash?: string;
@@ -138,7 +154,9 @@ export function writeLockfile(
   const dir = ensureRunDir();
   const now = Date.now();
   const pidStartTime = readPidStartTime(process.pid);
+  const { authToken, buildHash, companionListener, workspaceHash: _ownHash, ...facts } = lease;
   const data: LockfileData = {
+    ...facts,
     port,
     pid: process.pid,
     // The Swift app makes the runtime its own process-group leader
@@ -150,13 +168,10 @@ export function writeLockfile(
     heartbeatAt: now,
     workspaceHash,
     ...(pidStartTime ? { pidStartTime } : {}),
-    ...(lease.authToken ? { authToken: lease.authToken } : {}),
-    ...(lease.buildHash ? { buildHash: lease.buildHash } : {}),
-    ...((mode === "chat" || mode === "code") && lease.companionListener
-      ? {
-          companionPort: lease.companionListener.port,
-          companionToken: lease.companionListener.token
-        }
+    ...(authToken ? { authToken } : {}),
+    ...(buildHash ? { buildHash } : {}),
+    ...((mode === "chat" || mode === "code") && companionListener
+      ? { companionPort: companionListener.port, companionToken: companionListener.token }
       : {})
   };
   const target = path.join(dir, lockfileName(workspaceHash, mode));

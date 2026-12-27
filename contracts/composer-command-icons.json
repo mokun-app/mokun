@@ -1,5 +1,5 @@
 {
-  "description": "Icon keys of the composer's slash commands. The runtime sends `iconKey` on every row of `listComposerCommands` (agent/composer-command-catalog.ts for the built-in commands; a skill, a command file and a connection prompt get `skill`, `command`, `connection`); every client maps the key to its own glyph (Mac: an SF Symbol) and draws `fallback` for an unknown key.",
+  "description": "Icon keys of the composer's slash commands. The runtime sends `iconKey` on every row of `listComposerCommands` (agent/composer-command-catalog.ts for the built-in commands; a skill, a command file and a connection prompt get `skill`, `command`, `connection`); every client maps the key to its own glyph (Mac: an SF Symbol) and draws `fallback` for an unknown key. `commands` lists the built-in commands (id, icon key, English category, the surfaces that offer it) in catalog order: a client that keeps its own start list compares it with this.",
   "fallback": "command",
   "icons": [
     "calendar",
@@ -30,5 +30,157 @@
     "skill",
     "command",
     "connection"
+  ],
+  "commands": [
+    {
+      "id": "compact",
+      "iconKey": "compact",
+      "category": "Session",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "goal",
+      "iconKey": "goal",
+      "category": "Session",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "dashboard",
+      "iconKey": "chart",
+      "category": "Create",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "planner",
+      "iconKey": "calendar",
+      "category": "Create",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "tracker",
+      "iconKey": "checklist",
+      "category": "Create",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "whiteboard",
+      "iconKey": "frames",
+      "category": "Create",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "widget",
+      "iconKey": "grid",
+      "category": "Create",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "table",
+      "iconKey": "table",
+      "category": "Analyze",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "artifact",
+      "iconKey": "code",
+      "category": "Create",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "research",
+      "iconKey": "search",
+      "category": "Analyze",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "report",
+      "iconKey": "report",
+      "category": "Create",
+      "surfaces": ["chat"]
+    },
+    {
+      "id": "compare",
+      "iconKey": "compare",
+      "category": "Analyze",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "summarize",
+      "iconKey": "summary",
+      "category": "Analyze",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "review",
+      "iconKey": "review",
+      "category": "Code",
+      "surfaces": ["code"]
+    },
+    {
+      "id": "debug",
+      "iconKey": "debug",
+      "category": "Code",
+      "surfaces": ["code"]
+    },
+    {
+      "id": "fix",
+      "iconKey": "tools",
+      "category": "Code",
+      "surfaces": ["code"]
+    },
+    {
+      "id": "test",
+      "iconKey": "test",
+      "category": "Code",
+      "surfaces": ["code"]
+    },
+    {
+      "id": "verify",
+      "iconKey": "verify",
+      "category": "Code",
+      "surfaces": ["code"]
+    },
+    {
+      "id": "refactor",
+      "iconKey": "refactor",
+      "category": "Code",
+      "surfaces": ["code"]
+    },
+    {
+      "id": "explain",
+      "iconKey": "explain",
+      "category": "Analyze",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "security",
+      "iconKey": "security",
+      "category": "Code",
+      "surfaces": ["code"]
+    },
+    {
+      "id": "commit",
+      "iconKey": "commit",
+      "category": "Code",
+      "surfaces": ["code"]
+    },
+    {
+      "id": "plan",
+      "iconKey": "plan",
+      "category": "Analyze",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "prototype",
+      "iconKey": "prototype",
+      "category": "Create",
+      "surfaces": ["chat", "code"]
+    },
+    {
+      "id": "handoff",
+      "iconKey": "continue",
+      "category": "Analyze",
+      "surfaces": ["chat", "code"]
+    }
   ]
 }

@@ -14,6 +14,7 @@ import type { IpcAgentMethods } from "../../agent/agent-runs/agents-ipc-wire.js"
 import type { IpcSpeechMethods } from "./speech.js";
 import type { IpcImportMethods } from "./import.js";
 import type { IpcLocalModelMethods } from "./local-models.js";
+import type { IpcRuntimeMethods } from "./runtime.js";
 
 export interface IpcMethodMap
   extends
@@ -32,7 +33,8 @@ export interface IpcMethodMap
     IpcAgentMethods,
     IpcSpeechMethods,
     IpcImportMethods,
-    IpcLocalModelMethods {}
+    IpcLocalModelMethods,
+    IpcRuntimeMethods {}
 
 export type IpcMethod = keyof IpcMethodMap;
 

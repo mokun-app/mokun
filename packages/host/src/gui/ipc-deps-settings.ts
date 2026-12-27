@@ -14,6 +14,7 @@ import {
   loadCommandFiles,
   listSkillHookApprovals,
   revokeSkillHookApproval,
+  type AppSettings,
   type IpcServerDeps
 } from "@mokun/runtime";
 import { permissionRulesIpcDeps } from "./permission-settings-wiring.js";
@@ -26,6 +27,7 @@ import { projectSettingsFor, projectSettingsRoot, switchOverrideRoot } from "@mo
 import { enqueueSettingsWrite, type SettingsUpdater } from "./settings-apply.js";
 
 type SettingsCallOptions = Parameters<NonNullable<IpcServerDeps["updateSettings"]>>[1];
+type ClientWriteOptions = Parameters<NonNullable<IpcServerDeps["patchSettings"]>>[1];
 
 /**
  * The project folder a settings call stores its project-scoped keys for;
@@ -96,10 +98,29 @@ function settingsWriteIpcDeps(
   settingsUpdater: SettingsUpdater
 ): Pick<
   IpcServerDeps,
-  "changeSettings" | "getSettings" | "updateSettings" | "resetSettings" | "removeProvider"
+  | "changeSettings"
+  | "getSettings"
+  | "updateSettings"
+  | "patchSettings"
+  | "resetSettings"
+  | "removeProvider"
 > {
   const enqueueUpdate = (apply: () => Promise<void>): Promise<void> =>
     enqueueSettingsWrite(ctx, apply);
+  /** The queued half both client writes share; `next` is read once the earlier writes are done. */
+  const writeSettings = (next: () => AppSettings, options: ClientWriteOptions): Promise<void> => {
+    const project = settingsProject(ctx, options);
+    return enqueueUpdate(async () => {
+      const settings = next();
+      await (project
+        ? settingsUpdater.applyProjectSettingsUpdate(project, settings, options)
+        : settingsUpdater.applySettingsUpdate(settings, options));
+      // After the save: a cleared override must not be stored again by the settings it came with.
+      if (project && options?.clearOverrides?.length) {
+        clearSwitchOverrides(ctx, project, options.clearOverrides);
+      }
+    });
+  };
   return {
     changeSettings: (change, options) => settingsUpdater.changeSettings(change, options),
     getSettings: (options) => {
@@ -112,17 +133,13 @@ function settingsWriteIpcDeps(
             : options?.workspaceRoot;
       return { ...projectSettingsFor(ctx, root) };
     },
-    updateSettings: (nextSettings, options) => {
+    updateSettings: (nextSettings, options) => writeSettings(() => nextSettings, options),
+    patchSettings: (change, options) => {
       const project = settingsProject(ctx, options);
-      return enqueueUpdate(async () => {
-        await (project
-          ? settingsUpdater.applyProjectSettingsUpdate(project, nextSettings, options)
-          : settingsUpdater.applySettingsUpdate(nextSettings, options));
-        // After the save: a cleared override must not be stored again by the settings it came with.
-        if (project && options?.clearOverrides?.length) {
-          clearSwitchOverrides(ctx, project, options.clearOverrides);
-        }
-      });
+      return writeSettings(() => {
+        settingsUpdater.syncInMemorySettingsFromGlobalProvider();
+        return change(project ? { ...projectSettingsFor(ctx, project) } : ctx.settings);
+      }, options);
     },
     resetSettings: async () => {
       const next = buildResetSettings(ctx.settings);
@@ -198,6 +215,7 @@ export function settingsIpcDeps(
   IpcServerDeps,
   | "getSettings"
   | "updateSettings"
+  | "patchSettings"
   | "changeSettings"
   | "resetSettings"
   | "removeProvider"

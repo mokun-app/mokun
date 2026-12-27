@@ -27,6 +27,7 @@ import {
   runDocsSyncCommand
 } from "./commands/docs.js";
 import { runGuiRunCommand } from "./commands/gui-run.js";
+import { runRuntimeCommand } from "./commands/runtime.js";
 import { runImagesInspectCommand } from "./commands/images.js";
 import {
   runModelsCapabilitiesCommand,
@@ -128,7 +129,9 @@ function buildCommandTable(configDir: string, env: ModelCommandEnv): Map<string,
     ["docs status", () => runDocsStatusCommand()],
     ["docs add", (args) => runDocsAddCommand(args.slice(2))],
     ["docs prune", (args) => runDocsPruneCommand(args.slice(2))],
-    ["gui run", (args) => runGuiRunCommand(args, configDir)]
+    ["gui run", (args) => runGuiRunCommand(args, configDir)],
+    ["runtime ensure", (args) => runRuntimeCommand(args)],
+    ["runtime serve", (args) => runRuntimeCommand(args)]
   ]);
 }
 
@@ -163,7 +166,7 @@ async function main(): Promise<void> {
 
   console.log("Mokun CLI bootstrap complete.");
   console.log(
-    "Run `mokun doctor`, `mokun models list`, `mokun mcp status`, `mokun mcp` (MCP server on stdio), `mokun images inspect <path>`, `mokun docs status`, `mokun exec <task>`, or `mokun gui run`."
+    "Run `mokun doctor`, `mokun models list`, `mokun mcp status`, `mokun mcp` (MCP server on stdio), `mokun images inspect <path>`, `mokun docs status`, `mokun exec <task>`, `mokun runtime ensure --workspace <dir>`, or `mokun gui run`."
   );
 }
 

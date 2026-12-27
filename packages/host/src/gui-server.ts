@@ -19,7 +19,8 @@ import {
   createSpeechHost,
   IpcServer,
   protectSandboxLoopbackPort,
-  startEventLoopLagMonitor
+  startEventLoopLagMonitor,
+  type RuntimeLifetime
 } from "@mokun/runtime";
 import { createEmptyGuiRuntimeContext, type GuiRuntimeContext } from "./gui/gui-runtime-context.js";
 import { bootstrapProviderAndSettings } from "./gui/provider-bootstrap.js";
@@ -35,6 +36,8 @@ import { sweepOrphanedIncognitoChats } from "./gui/incognito-session-wiring.js";
 import { processIsAlive } from "@mokun/runtime";
 import { setupSessionStorage } from "./gui/session-storage-wiring.js";
 import { openPhoneListener } from "./gui/phone-listener.js";
+import { claimBootFolder, EXIT_RUNTIME_TAKEN } from "./gui/boot-claim.js";
+import { createGuiRuntimeLifecycle, type GuiRuntimeLifecycle } from "./gui/runtime-lifecycle.js";
 import { startCodeActivityPublisher } from "./gui/code-session-activity.js";
 import { createSettingsUpdater } from "./gui/settings-apply.js";
 import { buildIpcServerDeps } from "./gui/build-ipc-server-deps.js";
@@ -62,6 +65,8 @@ export interface GuiServerOptions {
   workspace?: string;
   /** Port to listen on. 0 = OS-assigned free port (default). */
   port?: number;
+  /** `clients`: started detached for whoever attaches (`runtime serve`); default `owned`. */
+  lifetime?: RuntimeLifetime;
 }
 
 export {
@@ -115,7 +120,7 @@ export async function bootRuntime(
   mode: { headless?: boolean; dangerouslySkipSandbox?: boolean } = {}
 ): Promise<RuntimeBoot> {
   const ctx: GuiRuntimeContext = createEmptyGuiRuntimeContext();
-  const { requestedPort } = identifyRuntime(ctx, opts, mode);
+  const { requestedPort } = await identifyRuntime(ctx, opts, mode);
 
   // Learned token calibration and deadlines, and the accepted git control
   // fingerprint (the user's consent), all resume after a restart.
@@ -169,11 +174,13 @@ export async function bootRuntime(
  */
 function acquireLease(
   ctx: GuiRuntimeContext,
+  lifecycle: GuiRuntimeLifecycle,
   ipcServer: IpcServer,
   port: number,
   phoneListener: { port: number; token: string } | null
 ): () => void {
   const stopHeartbeat = acquireRuntimeLease(ctx.workspaceHash, ctx.guiMode, port, {
+    ...lifecycle.leaseFacts(),
     authToken: ipcServer.getAuthToken(),
     buildHash: ctx.buildHash,
     ...(phoneListener
@@ -278,7 +285,46 @@ function createGracefulCleanup(
   return cleanup;
 }
 
-export async function runGuiServer(opts: GuiServerOptions = {}): Promise<void> {
+/**
+ * How this runtime ends: a signal, its starter going away while nobody else is connected,
+ * or (shared) nothing needing it any more.
+ */
+function stopWhenUnneeded(
+  ctx: GuiRuntimeContext,
+  lifecycle: GuiRuntimeLifecycle,
+  parts: Omit<GuiServerParts, "stopParentWatchdog">
+): void {
+  let stopParentWatchdog: () => void = () => {};
+  const cleanup = createGracefulCleanup(ctx, {
+    ...parts,
+    stopParentWatchdog: () => stopParentWatchdog()
+  });
+  lifecycle.attach([parts.ipcServer, parts.phoneListener?.server], () => void cleanup(0));
+
+  // ── Parent-death watchdog ─────────────────────────────────────────────
+  // If the Swift app is killed abruptly (Xcode Stop = SIGKILL, Force-Quit, a
+  // crash), applicationWillTerminate never fires and we'd be orphaned to
+  // launchd, spinning the CPU forever. Prefer graceful cleanup; hardShutdown
+  // is the fallback if async teardown hangs in a broken event loop.
+  stopParentWatchdog = cleanupOnParentDeathOrSignal(
+    cleanup,
+    () => {
+      try {
+        process.stderr.write(
+          "[gui-server] parent process gone — shutting down (orphan watchdog).\n"
+        );
+      } catch (error) {
+        noteSuppressedError("gui-server.runGuiServer", error);
+      }
+    },
+    { keepsRunning: () => lifecycle.keepsRunning() }
+  );
+}
+
+/** Boots and serves; the returned status is non-zero when the start was refused. */
+export async function runGuiServer(opts: GuiServerOptions = {}): Promise<number> {
+  const releaseBootLock = await claimBootFolder(opts.workspace ?? process.cwd());
+  if (!releaseBootLock) return EXIT_RUNTIME_TAKEN;
   // Before boot: store opens and restores are among the stalls it attributes.
   const stopEventLoopLagMonitor = startEventLoopLagMonitor();
   const { ctx, requestedPort, startProviderProbes, stopKnowledgeFreshnessSync } =
@@ -289,6 +335,8 @@ export async function runGuiServer(opts: GuiServerOptions = {}): Promise<void> {
   }
 
   const settingsUpdater = createSettingsUpdater(ctx);
+  const lifecycle = createGuiRuntimeLifecycle(ctx, opts.lifetime);
+  ctx.runtimeLifecycle = lifecycle;
 
   const ipcServer = new IpcServer(
     buildIpcServerDeps(ctx, { startProviderProbes, settingsUpdater }),
@@ -307,11 +355,15 @@ export async function runGuiServer(opts: GuiServerOptions = {}): Promise<void> {
 
   // The chat runtime and a code runtime also open the phone's listener; its port and token ride the lease.
   const phoneListener = await openPhoneListener(ctx, ipcServer, startProviderProbes);
-  const stopLeaseHeartbeat = acquireLease(ctx, ipcServer, actualPort, phoneListener);
+  const stopLeaseHeartbeat = acquireLease(ctx, lifecycle, ipcServer, actualPort, phoneListener);
+  releaseBootLock();
 
   // `console.log` in runtime/src is reserved for the hardening CLIs that run
   // standalone — never for code reachable from `gui run`.
-  announceReady(actualPort, ipcServer.getAuthToken(), ctx.buildHash);
+  // A shared runtime's stdout is its log file: the token stays in the lease.
+  if (opts.lifetime !== "clients") {
+    announceReady(actualPort, ipcServer.getAuthToken(), ctx.buildHash);
+  }
   console.error(`[gui-server] ready port=${actualPort} boot_ms=${Date.now() - ctx.bootStartedAt}`);
 
   // ── CodeGraph: auto-init + live sync ──────────────────────────────────
@@ -324,10 +376,8 @@ export async function runGuiServer(opts: GuiServerOptions = {}): Promise<void> {
   const stopAgentAutomation = startAgentAutomation(ctx);
   registerHardShutdownHook(stopAgentAutomation);
 
-  let stopParentWatchdog: () => void = () => {};
-  const cleanup = createGracefulCleanup(ctx, {
+  stopWhenUnneeded(ctx, lifecycle, {
     stopKnowledgeFreshnessSync,
-    stopParentWatchdog: () => stopParentWatchdog(),
     stopEventLoopLagMonitor,
     stopLeaseHeartbeat,
     stopCodegraphSync,
@@ -335,17 +385,5 @@ export async function runGuiServer(opts: GuiServerOptions = {}): Promise<void> {
     ipcServer,
     phoneListener
   });
-
-  // ── Parent-death watchdog ─────────────────────────────────────────────
-  // If the Swift app is killed abruptly (Xcode Stop = SIGKILL, Force-Quit, a
-  // crash), applicationWillTerminate never fires and we'd be orphaned to
-  // launchd, spinning the CPU forever. Prefer graceful cleanup; hardShutdown
-  // is the fallback if async teardown hangs in a broken event loop.
-  stopParentWatchdog = cleanupOnParentDeathOrSignal(cleanup, () => {
-    try {
-      process.stderr.write("[gui-server] parent process gone — shutting down (orphan watchdog).\n");
-    } catch (error) {
-      noteSuppressedError("gui-server.runGuiServer", error);
-    }
-  });
+  return 0;
 }

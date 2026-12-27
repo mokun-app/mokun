@@ -4,6 +4,7 @@ import type { IpcError } from "./browser.js";
 import { IpcActionAbortedError, resolveIpcActionDeadlineMs } from "./ipc-action-deadline.js";
 import { IpcRequestError } from "./ipc-request-error.js";
 import { answerJson } from "./ipc-crash-boundary.js";
+import { errorTextFor } from "./companion-error-text.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
 const MAX_ACTION_PAYLOAD_SIZE = 50 * 1024 * 1024; // @provenance cap
@@ -201,6 +202,8 @@ export async function answerIpcActionBody(
       signal: disconnected.signal
     });
     if (res.destroyed || res.writableEnded) return;
+    const { error } = result.response;
+    if (error) error.message = errorTextFor(res, error.message);
     answerJson(res, result.status, result.response);
   } catch (error) {
     console.error(`[ipc] action answer failed: ${unknownErrorMessage(error)}`);

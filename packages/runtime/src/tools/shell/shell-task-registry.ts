@@ -77,6 +77,18 @@ export function listRunningShellTasks(
 }
 
 /**
+ * Whether any workspace has a command running that a conversation started. The user's
+ * inspector terminal does not count: it belongs to the client that shows it.
+ */
+export function anyShellTaskRunning(): boolean {
+  return [...shellManagers.values()].some((manager) =>
+    manager
+      .list(Number.MAX_SAFE_INTEGER)
+      .some((task) => task.status === "running" && task.origin !== "inspector")
+  );
+}
+
+/**
  * Kill every running background shell task across all workspaces and remove
  * their on-disk artifacts. Call on agent cancel and on process shutdown so
  * detached dev servers / installs don't outlive the session.
