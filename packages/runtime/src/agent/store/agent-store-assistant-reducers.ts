@@ -74,6 +74,8 @@ export type AssistantCommitPresentation = {
   presentation?: MessagePresentation;
   /** Sources the answer itself cites (attachment pages), after the turn's tool sources. */
   citations?: MessageCitation[];
+  /** The answer as authored, when the committed text adds citation links (`StoreMessage.modelText`). */
+  modelText?: string;
   /** The run was stopped by the harness (`StoreMessage.stopCode`). */
   stopCode?: HarnessStopCode;
   /** Harness blocks inside the answer (`StoreMessage.harnessBlocks`). */
@@ -149,6 +151,7 @@ export function finalizeAssistantMessageState(
     ...(hasToolCalls ? { toolCalls } : {}),
     ...(presentation?.presentation ? { presentation: presentation.presentation } : {}),
     ...(presentation?.citations?.length ? { citations: presentation.citations } : {}),
+    ...(presentation?.modelText !== undefined ? { modelText: presentation.modelText } : {}),
     ...(presentation?.stopCode ? { stopCode: presentation.stopCode } : {}),
     ...(presentation?.harnessBlocks ? { harnessBlocks: presentation.harnessBlocks } : {}),
     ...(presentation?.planApproval ? { planApproval: true as const } : {})
@@ -202,6 +205,7 @@ export function applyAssistantMessageState(
         ...(hasToolCalls ? { toolCalls } : {}),
         ...(presentation?.presentation ? { presentation: presentation.presentation } : {}),
         ...(presentation?.citations?.length ? { citations: presentation.citations } : {}),
+        ...(presentation?.modelText !== undefined ? { modelText: presentation.modelText } : {}),
         ...(presentation?.stopCode ? { stopCode: presentation.stopCode } : {}),
         ...(presentation?.harnessBlocks ? { harnessBlocks: presentation.harnessBlocks } : {}),
         ...(presentation?.planApproval ? { planApproval: true as const } : {})

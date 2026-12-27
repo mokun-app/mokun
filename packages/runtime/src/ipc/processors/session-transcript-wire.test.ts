@@ -55,3 +55,29 @@ describe("light projection", () => {
     expect(rows[0]?.untrustedInput?.text).toBe(SECRET);
   });
 });
+
+describe.each([true, false])("peekSession for a model (light=%s)", (light) => {
+  const answer = {
+    id: "a1",
+    order: 3,
+    role: "assistant",
+    text: "Lift [1](<https://kites.example/guide>).",
+    modelText: "Lift [1].",
+    createdAt: 3
+  } as StoreMessage;
+  const deps = {
+    ...depsFor(light),
+    store: { getState: () => ({ sessionId: "live", messages: [answer] }) },
+    loadRestoredSessionMessagePage: () => ({ messages: [answer], olderAvailable: false })
+  } as unknown as IpcServerDeps;
+  const context = { deps, broadcastSessionListUpdated: () => undefined };
+
+  it("answers with the authored text only when asked, live and stored", () => {
+    for (const id of ["live", "other"]) {
+      const forModel = wire(handlePeekSession(context, { id, authored: true }));
+      expect(forModel).toContain('"text":"Lift [1]."');
+      expect(forModel).not.toContain("modelText");
+      expect(wire(handlePeekSession(context, { id }))).toContain(answer.text);
+    }
+  });
+});

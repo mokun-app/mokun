@@ -82,6 +82,7 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "listProjects.detail": FLAG,
   "listProjects.includeArchivedProjects": FLAG,
   "peekSession.id": OWN_ID,
+  "peekSession.authored": FLAG,
   "loadSession.id": OWN_ID,
   "fetchTurnDetails.id": OWN_ID,
   "fetchTurnDetails.turnId": OWN_ID,

@@ -19,9 +19,11 @@ import {
   synthesizeToolPresentation,
   type TurnSpan
 } from "./turn-presentation-reconstruct.js";
+import { authoredAnswerText } from "../../utils/authored-answer-text.js";
 import { isPreview } from "./preview-step.js";
 import { backfillSubAgentLinks } from "./sub-agent-links.js";
 import { answerSourceList, turnToolCitations } from "./formatters/attachment-citations.js";
+import { linkStoredAnswers } from "./formatters/citation-marker-links.js";
 import { deriveStepDetail } from "./display-detail.js";
 import { deriveStepOutcome } from "./display-outcome.js";
 import type {
@@ -36,7 +38,7 @@ export interface TurnPresentationMigrateResult {
   upgradedAssistants: number;
   /** Tool messages that received a synthesized presentation. */
   upgradedTools: number;
-  /** Any message differs from the input: also groups, sub-agent links and answer sources. */
+  /** Any message differs from the input: also groups, sub-agent links, answer sources and links. */
   changed: boolean;
 }
 
@@ -134,7 +136,7 @@ export function migrateTurnPresentations(
   const next = [...messages];
   const upgradedTools = upgradeToolMessages(next);
   const upgradedAssistants = upgradeAssistantTurns(next);
-  const migrated = backfillAnswerSources(backfillSubAgentLinks(next));
+  const migrated = linkStoredAnswers(backfillAnswerSources(backfillSubAgentLinks(next)));
   return {
     messages: migrated,
     upgradedAssistants,
@@ -169,7 +171,11 @@ function withAnswerOwners(
   const steps = presentation.steps.map((step) => {
     if (!unowned(step)) return step;
     const owner = prose.find(
-      (message) => !taken.has(message.id) && paintsAnswer(step.summary, message.text.trim())
+      (message) =>
+        !taken.has(message.id) &&
+        [message.text, authoredAnswerText(message)].some((text) =>
+          paintsAnswer(step.summary, text.trim())
+        )
     );
     if (!owner) return step;
     taken.add(owner.id);

@@ -12,6 +12,7 @@ import {
   type ExportTurn,
   type SessionExportMessage
 } from "./session-export.js";
+import { authoredAnswerText } from "../utils/authored-answer-text.js";
 import { redactSessionTranscript } from "../utils/redaction.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../utils/text-segmentation.js";
 
@@ -48,7 +49,11 @@ export function renderTranscriptText(
   messages: readonly SessionExportMessage[],
   options: TranscriptTextOptions
 ): TranscriptText {
-  const turns = collectExportTurns(messages, { notices: true });
+  const authored = messages.map((message) => {
+    const { role = "", text = "", modelText } = message;
+    return { ...message, text: authoredAnswerText({ role, text, modelText }) };
+  });
+  const turns = collectExportTurns(authored, { notices: true });
   const end = Math.max(0, turns.length - Math.max(0, Math.floor(options.skipTurns ?? 0)));
   const recent = turns.slice(Math.max(0, end - Math.max(1, options.lastTurns)), end);
   const blocks: string[] = [];

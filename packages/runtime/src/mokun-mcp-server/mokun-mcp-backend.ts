@@ -274,7 +274,11 @@ async function peekMessages(
   view: LiveRuntimeView,
   sessionId: string
 ): Promise<SessionExportMessage[]> {
-  const peek = await view.client.action<{ messages?: unknown }>("peekSession", { id: sessionId });
+  // A model reads these: answers as authored, not with the citation links the app shows.
+  const peek = await view.client.action<{ messages?: unknown }>("peekSession", {
+    id: sessionId,
+    authored: true
+  });
   return Array.isArray(peek?.messages) ? (peek.messages as SessionExportMessage[]) : [];
 }
 

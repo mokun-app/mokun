@@ -277,6 +277,9 @@ describe("mokun mcp — stdio round trip", () => {
     expect(create?.params).toEqual({ background: true });
     const send = runtime.calls.find((call) => call.method === "sendMessage");
     expect(send?.sessionId).toBe(body.sessionId);
+    // A model reads the reply: the app is asked for answers as authored.
+    const peek = runtime.calls.find((call) => call.method === "peekSession");
+    expect(peek?.params).toEqual({ id: body.sessionId, authored: true });
     // The IPC token authenticates every request but never reaches the caller.
     expect(textOf(result)).not.toContain(TOKEN);
   });

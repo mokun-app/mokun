@@ -109,7 +109,7 @@ export const SESSIONS_PARAM_SHAPES: ParamShapes<IpcSessionMethods> = {
   setChatProjectWorkingFolder: { id: "string", path: "any" },
   addChatProjectLibraryFile: { id: "string", path: "string", "filename?": "string" },
   deleteProject: { "projectId?": "id", workspaceRoot: "id" },
-  peekSession: { id: "string" },
+  peekSession: { id: "string", "authored?": "boolean" },
   loadSession: { id: "string" },
   setChatWorkingFolder: { path: "any" },
   setFolderIndexPaused: { paused: "boolean" },

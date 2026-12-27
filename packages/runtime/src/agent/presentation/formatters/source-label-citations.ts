@@ -17,6 +17,7 @@
  */
 
 import type { MessageCitation } from "../../../contracts/agent-state.js";
+import { mapOutsideCode, markdownSegments } from "../../../utils/markdown-code-segments.js";
 import { noteSuppressedError } from "../../../utils/unknown-error.js";
 
 /**
@@ -26,9 +27,6 @@ import { noteSuppressedError } from "../../../utils/unknown-error.js";
  */
 const LABEL_MARKER_RE =
   /\[(S\d{1,3}(?:\s*[,;]\s*S\d{1,3})*)\](?!\()|(?<![\p{L}\p{N}_[])\[(\d{1,3})\](?![(:])/gu;
-/** Fenced blocks and inline code keep their text. */
-const CODE_SPAN_RE = /(```[\s\S]*?```|`[^`\n]*`)/;
-
 /** A markdown link (never an image): its text and target. */
 const MARKDOWN_LINK_RE = /(?<!!)\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/gu;
 
@@ -89,10 +87,7 @@ export function resolveSourceLabelMarkers(
   const rewrite = (part: string): string =>
     rewriteLinks(urlByLabel.size > 0 ? rewriteLabels(part) : part);
 
-  return text
-    .split(CODE_SPAN_RE)
-    .map((part, index) => (index % 2 === 0 ? rewrite(part) : part))
-    .join("");
+  return mapOutsideCode(text, rewrite);
 }
 
 const EXPLICIT_LABEL_RE = /\[(S\d{1,3}(?:\s*[,;]\s*S\d{1,3})*)\](?!\()/gu;
@@ -112,7 +107,7 @@ export function carriedLabelCitations(
   const pendingLabels = new Set(pending.flatMap((c) => (c.label ? [c.label.toUpperCase()] : [])));
   const pendingUrls = new Set(pending.map((c) => c.url));
   const carried: MessageCitation[] = [];
-  for (const part of text.split(CODE_SPAN_RE).filter((_, index) => index % 2 === 0)) {
+  for (const { text: part } of markdownSegments(text).filter((segment) => !segment.isCode)) {
     for (const match of part.matchAll(EXPLICIT_LABEL_RE)) {
       for (const label of match[1]!.split(/\s*[,;]\s*/)) {
         const key = label.toUpperCase();

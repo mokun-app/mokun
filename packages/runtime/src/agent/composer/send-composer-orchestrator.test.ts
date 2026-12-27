@@ -536,7 +536,7 @@ describe("attachEventBridge", () => {
       content: "Capped at 40k [A1]."
     });
     const answer = store.getState().messages.find((message) => message.role === "assistant");
-    expect(answer?.text).toBe("Capped at 40k [1].");
+    expect(answer?.text).toBe("Capped at 40k [1](<file:///ws/uploads/chat/plan.pdf>).");
     expect(answer?.citations?.[0]?.title).toBe("plan.pdf");
   });
 });

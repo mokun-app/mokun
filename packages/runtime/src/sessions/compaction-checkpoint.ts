@@ -12,6 +12,7 @@ import type {
   CompactionCheckpoint,
   RetainedAnchor
 } from "../contracts/compaction-checkpoint-types.js";
+import { authoredAnswerText } from "../utils/authored-answer-text.js";
 import { truncate } from "../utils/text-utils.js";
 
 export type {
@@ -63,7 +64,7 @@ function anchorMatches(anchor: RetainedAnchor, stored: StoreMessage): boolean {
     const ids = new Set(stored.toolCalls?.map((call) => call.id));
     return anchor.toolCallIds.some((id) => ids.has(id));
   }
-  const head = normalizeHead(stored.text, STORE_HEAD_CHARS);
+  const head = normalizeHead(authoredAnswerText(stored), STORE_HEAD_CHARS);
   return head.length > 0 && anchor.text.includes(head);
 }
 

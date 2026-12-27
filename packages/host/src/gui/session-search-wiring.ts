@@ -48,7 +48,13 @@ export function setupSessionSearch(ctx: GuiRuntimeContext): void {
     loadSession: (id: string) => {
       const session = loadSession(id);
       if (!session) return null;
-      return { messages: session.messages.map((m) => ({ role: m.role, text: m.text })) };
+      return {
+        messages: session.messages.map(({ role, text, modelText }) => ({
+          role,
+          text,
+          ...(typeof modelText === "string" ? { modelText } : {})
+        }))
+      };
     },
     embed: async (texts, kind) =>
       ctx.memoryService ? ctx.memoryService.embeddings.embed(texts, kind) : null

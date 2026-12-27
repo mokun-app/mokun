@@ -1638,7 +1638,10 @@ describe("AgentEventBridge attachment citations", () => {
     });
 
     const answer = store.getState().messages.find((message) => message.role === "assistant");
-    expect(answer?.text).toBe("The budget is capped at 40k [1].");
+    expect(answer?.text).toBe(
+      "The budget is capped at 40k [1](<file:///ws/uploads/chat/plan.pdf#page=2>)."
+    );
+    expect(answer?.modelText).toBe("The budget is capped at 40k [1].");
     expect(answer?.citations).toEqual([
       {
         url: "file:///ws/uploads/chat/plan.pdf#page=2",
@@ -1671,7 +1674,9 @@ describe("AgentEventBridge attachment citations", () => {
     });
 
     const answer = store.getState().messages.find((message) => message.role === "assistant");
-    expect(answer?.text).toBe("Costs fell [2], demand rose [1].");
+    expect(answer?.text).toBe(
+      "Costs fell [2](<https://two.example/b>), demand rose [1](<https://one.example/a>)."
+    );
     expect(answer?.citations?.map((citation) => citation.url)).toEqual([
       "https://one.example/a",
       "https://two.example/b"
@@ -1705,8 +1710,8 @@ describe("AgentEventBridge attachment citations", () => {
       .getState()
       .messages.filter((message) => message.role === "assistant" && message.text.trim());
     expect(answers.map((message) => message.text)).toEqual([
-      "Costs fell [1].",
-      "Note: 1.170 € = 4.500 kWh × 0,26 € [1]."
+      "Costs fell [1](<https://one.example/a>).",
+      "Note: 1.170 € = 4.500 kWh × 0,26 € [1](<https://two.example/b>)."
     ]);
     expect(answers[1]?.citations?.map((citation) => citation.url)).toEqual([
       "https://two.example/b"
@@ -1759,7 +1764,7 @@ describe("AgentEventBridge attachment citations", () => {
       .messages.filter((message) => message.role === "assistant" && message.text.trim());
     expect(assistants.map((message) => message.text)).toEqual([
       "Now I'll update the document.",
-      "Demand rose [2]."
+      "Demand rose [2](<https://two.example/b>)."
     ]);
     expect(assistants[0]?.citations ?? []).toEqual([]);
     expect(assistants[1]?.citations?.map((citation) => citation.url)).toEqual([

@@ -33,6 +33,7 @@ import {
   segmentWords
 } from "../utils/text-segmentation.js";
 import { onSessionEnd } from "../utils/session-end.js";
+import { authoredAnswerText } from "../utils/authored-answer-text.js";
 import { previewOfAnswer } from "./session-preview.js";
 import { truncate } from "../utils/text-utils.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
@@ -51,8 +52,15 @@ export interface SessionLike {
   messageCount: number;
 }
 
+/** A stored row as search reads it; `modelText` is an answer without its citation links. */
+interface SearchedMessage {
+  role: string;
+  text: string;
+  modelText?: string;
+}
+
 interface SessionContent {
-  messages: Array<{ role: string; text: string }>;
+  messages: SearchedMessage[];
 }
 
 interface IndexedSession {
@@ -84,11 +92,11 @@ const SEMANTIC_WAIT_MS = 1_500;
 export const SESSION_SEMANTIC_MIN_SCORE = 0.7;
 
 /** Split conversational messages into embeddable chunks. */
-export function chunkMessages(messages: Array<{ role: string; text: string }>): string[] {
+export function chunkMessages(messages: SearchedMessage[]): string[] {
   const chunks: string[] = [];
   for (const message of messages) {
     if (message.role !== "user" && message.role !== "assistant") continue;
-    const text = message.text.trim();
+    const text = authoredAnswerText(message).trim();
     if (text.length === 0) continue;
     for (let i = 0; i < text.length; i += CHUNK_CHARS) {
       chunks.push(text.slice(i, i + CHUNK_CHARS));
@@ -294,11 +302,10 @@ export class SessionSearchService {
       messageCount: session.messageCount,
       messages: content.messages
         .filter((message) => message.text.length > 0)
-        .map((message) => ({
-          role: message.role,
-          raw: message.text,
-          folded: foldForMatch(message.text)
-        }))
+        .map((message) => {
+          const raw = authoredAnswerText(message);
+          return { role: message.role, raw, folded: foldForMatch(raw) };
+        })
     };
     this.lexicalIndex.set(session.id, entry);
     return entry;

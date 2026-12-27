@@ -21,6 +21,7 @@ import { HARNESS_BLOCKS_FR } from "../../display-catalog/harness-blocks-fr.js";
 import { HARNESS_BLOCKS_JA } from "../../display-catalog/harness-blocks-ja.js";
 import { HARNESS_BLOCKS_ZH_HANS } from "../../display-catalog/harness-blocks-zh-hans.js";
 import { cardLocaleOf, openWorkCardOf, stripOpenWorkNote } from "./open-work-card.js";
+import { renderLegacyOpenWorkNote, renderOpenWorkNote } from "./open-work-note.js";
 
 export const HARNESS_BLOCK_CATALOGS: { readonly [L in DisplayLocale]: HarnessBlockCatalog } = {
   en: HARNESS_BLOCKS_EN,
@@ -74,6 +75,22 @@ function harnessBlockOf(value: unknown): HarnessTextBlock | undefined {
   return items.length === value.items.length
     ? { kind: "open_work", items, more: value.more }
     : undefined;
+}
+
+/**
+ * The words the wire looks for in an answer's stored text to find `blocks`:
+ * whoever rewrites that text leaves these passages alone.
+ */
+export function harnessBlockRenderings(blocks: unknown): string[] {
+  if (!Array.isArray(blocks)) return [];
+  return blocks.flatMap((value) => {
+    const block = harnessBlockOf(value);
+    if (!block) return [];
+    if (block.kind === "open_work") {
+      return [renderOpenWorkNote(block), renderLegacyOpenWorkNote(block)];
+    }
+    return renderHarnessBlock(BASE_DISPLAY_LOCALE, block) ?? [];
+  });
 }
 
 /** `text` with each block's base rendering, where found, replaced by its `locale` rendering. */

@@ -147,6 +147,31 @@ describe("project chat history", () => {
     ]);
   });
 
+  it("matches a query against the words it shows, not against link addresses", () => {
+    const root = workspace("project-links");
+    mockedListSessions.mockReturnValue([
+      { id: "s1", title: "Kites", updatedAt: 1, messageCount: 1, workspaceRoot: root } as never
+    ]);
+    mockedLoadSession.mockReturnValue({
+      id: "s1",
+      createdAt: 1,
+      updatedAt: 1,
+      settings: {} as never,
+      messages: [
+        {
+          role: "assistant",
+          text: "Lift [1](<https://zephyr.example/guide>).",
+          modelText: "Lift [1].",
+          createdAt: 1
+        }
+      ]
+    } as never);
+    expect(listProjectChats({ workspaceRoot: root, query: "zephyr" })).toEqual([]);
+    expect(listProjectChats({ workspaceRoot: root, query: "lift" })).toMatchObject([
+      { id: "s1", preview: "Lift [1]." }
+    ]);
+  });
+
   function threeChats(root: string): void {
     mockedListSessions.mockReturnValue(
       ["active", "pricing", "hiring"].map(

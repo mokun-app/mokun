@@ -1,6 +1,6 @@
 // ── `mokun exec --output-format stream-json` ───────────────────────────────
 // One line per message of the run, written once the message is final.
-import type { StoreMessage } from "@mokun/runtime";
+import { authoredAnswerText, type StoreMessage } from "@mokun/runtime";
 
 import type { SessionScope } from "./gui/session-scope.js";
 
@@ -21,7 +21,11 @@ function isSettled(message: StoreMessage, isLast: boolean, all: boolean): boolea
 }
 
 function messageSignature(message: StoreMessage): string {
-  return JSON.stringify([message.text, message.isError, message.presentation?.phase]);
+  return JSON.stringify([
+    authoredAnswerText(message),
+    message.isError,
+    message.presentation?.phase
+  ]);
 }
 
 /**
@@ -46,7 +50,7 @@ export function settledMessageLines(
       type: "message",
       id: message.id,
       role: message.role,
-      text: message.text,
+      text: authoredAnswerText(message),
       ...(message.toolName ? { tool_name: message.toolName } : {}),
       ...(message.toolCallId ? { tool_call_id: message.toolCallId } : {}),
       ...(message.isError !== undefined ? { is_error: message.isError } : {}),

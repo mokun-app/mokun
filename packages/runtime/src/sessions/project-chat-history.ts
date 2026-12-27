@@ -6,6 +6,7 @@
  * can never read a sibling project or the shared Mokun Chat space.
  */
 
+import { authoredAnswerText } from "../utils/authored-answer-text.js";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -72,11 +73,11 @@ function sessionPreview(session: SessionData, query: string): string | undefined
 
   const needle = foldForMatch(query.trim());
   const matched = needle
-    ? messages.find((message) => foldForMatch(message.text).includes(needle))
+    ? messages.find((message) => foldForMatch(authoredAnswerText(message)).includes(needle))
     : undefined;
   const source = matched ?? messages[0];
   if (!source) return undefined;
-  const text = source.text.replace(/\s+/g, " ").trim();
+  const text = authoredAnswerText(source).replace(/\s+/g, " ").trim();
   if (text.length <= MAX_PREVIEW_CHARS) return text;
   return truncate(text, MAX_PREVIEW_CHARS - 3, "...");
 }
@@ -103,7 +104,7 @@ export function listProjectChats(input: {
       content.messages.some(
         (message) =>
           (message.role === "user" || message.role === "assistant") &&
-          foldForMatch(message.text).includes(needle)
+          foldForMatch(authoredAnswerText(message)).includes(needle)
       );
     if (!matches) continue;
 
@@ -185,7 +186,7 @@ export function readProjectChat(input: {
 
   for (const message of session.messages) {
     if (message.role !== "user" && message.role !== "assistant") continue;
-    const text = message.text.trim();
+    const text = authoredAnswerText(message).trim();
     if (!text) continue;
     const remaining = maxChars - usedChars;
     if (remaining <= 0) {

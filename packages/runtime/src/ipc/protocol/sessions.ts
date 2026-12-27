@@ -187,7 +187,8 @@ export interface IpcSessionMethods extends IpcChatProjectMethods, IpcDesignFolde
     result: { revoked: boolean };
   };
   peekSession: {
-    params: { id: string };
+    /** `authored`: answers without their citation links, for a model to read. */
+    params: { id: string; authored?: boolean };
     result: { success: boolean; messages: unknown[]; olderAvailable?: boolean };
   };
   loadSession: { params: { id: string }; result: { success: boolean } };

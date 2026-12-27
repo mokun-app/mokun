@@ -26,6 +26,20 @@ function msg(
 }
 
 describe("mokun exec stream-json", () => {
+  it("writes an answer as authored, without the display's citation links", () => {
+    const linked = {
+      ...msg("a", "assistant", "Tides rise [1](<https://tides.example/a>)."),
+      modelText: "Tides rise [1]."
+    } as StoreMessage;
+    const emitted = new Map<string, string>();
+    expect(settledMessageLines([linked], emitted, true)).toEqual([
+      { type: "message", id: "a", role: "assistant", text: "Tides rise [1]." }
+    ]);
+    // The same answer before its links were added is no new line.
+    const plain = msg("a", "assistant", "Tides rise [1].");
+    expect(settledMessageLines([plain], emitted, true)).toEqual([]);
+  });
+
   it("holds a parallel tool placeholder until its result is attached", () => {
     const emitted = new Map<string, string>();
     // Two parallel calls: t1 is no longer last, but still running.

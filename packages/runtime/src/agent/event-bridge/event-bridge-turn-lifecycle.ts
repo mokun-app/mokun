@@ -14,6 +14,8 @@ import {
   answerSourceList,
   resolveAttachmentCitations
 } from "../presentation/formatters/attachment-citations.js";
+import { harnessBlockRenderings } from "../presentation/harness-blocks.js";
+import { linkCitationMarkers } from "../presentation/formatters/citation-marker-links.js";
 import { resolveFileReferenceLinks } from "../presentation/formatters/file-reference-links.js";
 import { resolveSourceLabelMarkers } from "../presentation/formatters/source-label-citations.js";
 import {
@@ -44,17 +46,23 @@ function endedTurnContent(bridge: AgentEventBridge, endedEvent: TurnEndedAgentEv
     turnCitations
   );
   // File references (`src/app.ts:42`) → `file://…#L42` links the clients open.
-  const finalText = resolveFileReferenceLinks(cited.text, {
+  const authoredText = resolveFileReferenceLinks(cited.text, {
     workspaceRoot: bridge.workspaceRoot ?? "",
     grants: bridge.fileLinkGrants()
   });
+  // Display only: every `[n]` becomes a link to its source. The authored text stays beside it.
+  const finalText = linkCitationMarkers(
+    authoredText,
+    answerSourceList(turnCitations, cited.citations),
+    harnessBlockRenderings(endedEvent.harnessBlocks)
+  );
   // Same airlock for thinking — capable models dump AGENT MODE into
   // the reasoning channel the same way they dump it into answers.
   const sanitizedReasoning = endedEvent.reasoningContent
     ? sanitizeUserVisibleAssistantText(endedEvent.reasoningContent)
     : undefined;
   const finalReasoning = sanitizedReasoning?.trim() ? sanitizedReasoning : undefined;
-  return { turnCitations, cited, finalText, finalReasoning };
+  return { turnCitations, cited, finalText, authoredText, finalReasoning };
 }
 
 /**
@@ -67,7 +75,7 @@ function endedCommitPresentation(
   content: ReturnType<typeof endedTurnContent>,
   shape: { hasUpcomingTools: boolean; workFollows: boolean }
 ) {
-  const { turnCitations, cited, finalText, finalReasoning } = content;
+  const { turnCitations, cited, finalText, authoredText, finalReasoning } = content;
   const { hasUpcomingTools, workFollows } = shape;
   // Mirror store commit policy: only drain live chrome when this commit ends
   // the run. Mid-tool / reasoning-only micro-turns keep the live rail.
@@ -109,6 +117,7 @@ function endedCommitPresentation(
     ...(markPlanApproval ? { planApproval: true as const } : {}),
     ...(answerPresentation ? { presentation: answerPresentation } : {}),
     ...(answerSources.length > 0 ? { citations: answerSources } : {}),
+    ...(authoredText !== finalText ? { modelText: authoredText } : {}),
     ...(endedEvent.stopCode ? { stopCode: endedEvent.stopCode } : {}),
     ...(endedEvent.harnessBlocks ? { harnessBlocks: endedEvent.harnessBlocks } : {})
   };

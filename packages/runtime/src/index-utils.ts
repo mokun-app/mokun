@@ -205,5 +205,6 @@ export { IpcRequestError } from "./ipc/ipc-request-error.js";
 export type { IpcClientIdentity } from "./ipc/companion-access.js";
 export type { IpcRouteExtension, IpcRouteServer } from "./ipc/route-extension.js";
 export { readIpcActionBody } from "./ipc/ipc-http.js";
+export { authoredAnswerText } from "./utils/authored-answer-text.js";
 export { COMPANION_GATEWAY_METHODS } from "./ipc/method-risk-map.js";
 export { COMPANION_APPROVAL_METHODS, approvalAuditDetail } from "./ipc/companion-access.js";

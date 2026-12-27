@@ -1,4 +1,5 @@
 import { markdownToPlainText } from "../utils/markdown-plain-text.js";
+import { authoredAnswerText } from "../utils/authored-answer-text.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 
 /** Budget of the one-line list preview, in Latin-character equivalents. @provenance design */
@@ -51,7 +52,7 @@ export function previewOfMessages(messages: readonly PreviewMessage[]): string |
     const message = messages[i]!;
     if (message.role !== "assistant" || message.audience === "control") continue;
     if (typeof message.text !== "string") continue;
-    const preview = previewOfAnswer(message.text);
+    const preview = previewOfAnswer(authoredAnswerText(message));
     if (preview) return preview;
   }
   return null;

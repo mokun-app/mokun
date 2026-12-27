@@ -5,6 +5,7 @@
  */
 
 import type { StoreMessage } from "../../contracts/store-message.js";
+import { authoredAnswerText } from "../../utils/authored-answer-text.js";
 import type { SegmentRecord } from "./talk-segment-feed.js";
 
 export interface PlayedMark {
@@ -28,7 +29,7 @@ function messageOfSegment(
   for (let index = messages.length - 1; index >= 0; index--) {
     const message = messages[index] as StoreMessage;
     if (message.role !== "assistant") continue;
-    const stored = message.text.trim();
+    const stored = authoredAnswerText(message).trim();
     if (stored === "") continue;
     if (stored.startsWith(streamed) || streamed.startsWith(stored)) return message;
   }
@@ -49,12 +50,18 @@ export function cutTranscriptToHeard(
   const heard = heardSegment ? messageOfSegment(messages, heardSegment) : undefined;
   if (!heard) return { kind: "none" };
   const position = messages.indexOf(heard);
-  const kept = heard.text.slice(0, played.end).trimEnd();
+  // Played offsets count the streamed words, which carry no citation links.
+  const { modelText: _linked, ...plain } = heard;
+  const original = authoredAnswerText(heard);
+  const kept = original.slice(0, played.end).trimEnd();
   const next: StoreMessage[] = [];
   messages.forEach((message, index) => {
-    if (index === position) next.push({ ...message, text: kept });
+    if (index === position) next.push({ ...plain, text: kept });
     else if (index < position || message.role !== "assistant") next.push(message);
-    else if (message.toolCalls?.length) next.push({ ...message, text: "" });
+    else if (message.toolCalls?.length) {
+      const { modelText: _unheard, ...silent } = message;
+      next.push({ ...silent, text: "" });
+    }
   });
-  return { kind: "cut", messages: next, messageId: heard.id, original: heard.text, kept };
+  return { kind: "cut", messages: next, messageId: heard.id, original, kept };
 }

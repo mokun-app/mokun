@@ -310,3 +310,33 @@ describe("boundary alignment", () => {
     expect(locateCheckpointBoundary(retainedAnchorsOf(retained), visible)).toBeNull();
   });
 });
+
+describe("boundary alignment with a linked answer", () => {
+  it("anchors on the answer as authored, not on its citation links", () => {
+    const store = new AgentStore({ messages: [] });
+    store.applyUserMessage("how high");
+    store.applyAssistantMessage("Tide rises [1](<https://tides.example/table>) quickly.");
+    store.applyUserMessage("next");
+    const visible = store
+      .getState()
+      .messages.filter(isModelVisibleStoreMessage)
+      .map((message) =>
+        message.role === "assistant"
+          ? { ...message, modelText: "Tide rises [1] quickly." }
+          : message
+      );
+    const retained: ProviderMessage[] = [
+      { role: "assistant", content: "Tide rises [1] quickly." },
+      { role: "user", content: "next" }
+    ];
+
+    const order = locateCheckpointBoundary(retainedAnchorsOf(retained), visible);
+
+    expect(order).toBe(visible[1]!.order);
+    // Matched against the linked text the same rows lose the answer from the window.
+    const linkedOnly = visible.map(({ modelText: _authored, ...message }) => message);
+    expect(locateCheckpointBoundary(retainedAnchorsOf(retained), linkedOnly)).toBe(
+      visible[2]!.order
+    );
+  });
+});

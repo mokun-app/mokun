@@ -1,6 +1,7 @@
 import type { ProviderMessage } from "../provider/openai-compatible-gateway.js";
 import type { StoreMessage } from "../contracts/store-message.js";
 import type { AgentState } from "../contracts/agent-state.js";
+import { authoredAnswerText } from "../utils/authored-answer-text.js";
 import { buildAgedDocumentContextStub } from "./document-attachment-context.js";
 import { latestCompletedCheckpoint } from "../sessions/compaction-checkpoint.js";
 import {
@@ -271,7 +272,7 @@ function assistantProviderMessage(
       : [];
   const msg: ProviderMessage = {
     role: "assistant",
-    content: validToolCalls.length > 0 ? "" : m.text
+    content: validToolCalls.length > 0 ? "" : authoredAnswerText(m)
   };
   if (m.toolCalls && m.toolCalls.length > 0) {
     if (validToolCalls.length > 0) {

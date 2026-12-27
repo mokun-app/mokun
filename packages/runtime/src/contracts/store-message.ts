@@ -43,7 +43,8 @@ export type StoreMessage = {
   /**
    * Dual-channel: model-facing tool body for cold restore / provider history.
    * `text` may be a short GUI displaySummary; never rehydrate the model from
-   * that alone (AGENTS.md). Omitted when identical to `text`.
+   * that alone (AGENTS.md). On an answer: the text before its citation links
+   * (`utils/authored-answer-text.ts`). Omitted when identical to `text`.
    */
   modelText?: string;
   /**

@@ -34,7 +34,7 @@ import { headlessRefusal } from "./headless-permission.js";
 import { openSessionScope } from "./gui/session-focus.js";
 import type { SessionScope } from "./gui/session-scope.js";
 import { streamMessages } from "./headless-stream.js";
-import { appDefaultPickOf } from "@mokun/runtime";
+import { appDefaultPickOf, authoredAnswerText } from "@mokun/runtime";
 
 export type ExecOutputFormat = "text" | "json" | "stream-json";
 
@@ -301,9 +301,11 @@ function writeExecResult(
   run: { scope: SessionScope; exitCode: number; outcome: string | undefined; startedAt: number }
 ): void {
   const { scope, exitCode, outcome, startedAt } = run;
-  const finalText =
-    [...scope.store.getState().messages].reverse().find((message) => message.role === "assistant")
-      ?.text ?? "";
+  // Scripts get the answer as the model wrote it, without the display's citation links.
+  const answer = [...scope.store.getState().messages]
+    .reverse()
+    .find((message) => message.role === "assistant");
+  const finalText = answer ? authoredAnswerText(answer) : "";
   const result = {
     type: "result",
     outcome: outcome ?? "unknown",

@@ -19,6 +19,8 @@ export interface SessionExportMessage {
   toolName?: string;
   /** A tool row whose call failed. */
   isError?: boolean;
+  /** An answer as authored, where `text` adds citation links. Never exported. */
+  modelText?: string;
   /** Set on a user-role row another conversation sent (`send_session_message`). */
   fromSession?: unknown;
   presentation?: { title?: string; summary?: string } | null;

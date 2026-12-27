@@ -25,12 +25,23 @@ import {
   withMessageActions,
   type MessageActionScope
 } from "../../agent/presentation/message-actions.js";
+import { authoredAnswerText } from "../../utils/authored-answer-text.js";
 import { withFullStepDetail } from "../step-detail-fetch.js";
 import type { SessionProcessorContext } from "./session-processor-types.js";
 
+/** An answer with the text it was authored with; other rows as they are. */
+function asAuthored(message: StoreMessage): StoreMessage {
+  const text = authoredAnswerText(message);
+  if (text === message.text) return message;
+  const { modelText: _moved, ...rest } = message;
+  return { ...rest, text };
+}
+
 export function handlePeekSession(context: SessionProcessorContext, params: unknown): unknown {
   const { deps } = context;
-  const { id } = params as { id: string };
+  const { id, authored } = params as { id: string; authored?: boolean };
+  const project = (rows: StoreMessage[]) =>
+    projectMessagesForWire(authored ? rows.map(asAuthored) : rows, Boolean(deps.turnFidelity));
   // A live chat (focused or running in the background) is read from its
   // store: its file lags the run (autosave is debounced, the final text
   // streams in place).
@@ -39,7 +50,7 @@ export function handlePeekSession(context: SessionProcessorContext, params: unkn
   if (liveStore) {
     const live = liveStore.getState().messages;
     const { messages, olderAvailable } = applyTranscriptViewport(
-      projectMessagesForWire(live, Boolean(deps.turnFidelity)),
+      project(live),
       WIRE_MESSAGE_VIEWPORT,
       WIRE_VIEWPORT_BYTE_BUDGET
     );
@@ -53,7 +64,7 @@ export function handlePeekSession(context: SessionProcessorContext, params: unkn
       `peek-${id}`
     );
     if (!selected) throw new Error(`Session not found: ${id}`);
-    const light = projectMessagesForWire(selected.messages, Boolean(deps.turnFidelity));
+    const light = project(selected.messages);
     return {
       success: true,
       messages: light,
@@ -68,7 +79,7 @@ export function handlePeekSession(context: SessionProcessorContext, params: unkn
   if (!session) throw new Error(`Session not found: ${id}`);
   const restored = restoreSessionMessages(session.messages, `peek-${id}`);
   // Turn-Fidelity Plane + viewport: peek matches the open snapshot budget.
-  const light = projectMessagesForWire(restored, Boolean(deps.turnFidelity));
+  const light = project(restored);
   const { messages, olderAvailable } = applyTranscriptViewport(
     light,
     WIRE_MESSAGE_VIEWPORT,
