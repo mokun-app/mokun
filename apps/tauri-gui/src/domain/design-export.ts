@@ -66,8 +66,9 @@ export function designUnitExports(unit: { exports?: DesignExportFormat[] }): Des
  * pictures. A deck built on the project's PowerPoint template adds
  * `template=<file>` (URI-encoded), `template-layout-fallbacks=2,5` (slides on
  * the template's blank layout) and `template-letterboxed=4:3` (the template's
- * ratio, its slides centred in a frame of another shape). Null for a note this
- * client does not know.
+ * ratio, its slides centred in a frame of another shape). A video adds
+ * `sound-skipped=opus|encoder|failed` when the file came out silent. Null for a
+ * note this client does not know.
  */
 export interface ParsedExportNote {
   imageOnlySlides?: number[];
@@ -82,6 +83,21 @@ export interface ParsedExportNote {
   templateLayoutFallbacks?: number[];
   /** The template's slide ratio (`4:3`) when the slides are letterboxed in it. */
   templateLetterboxed?: string;
+  /** Why a video with a soundtrack was saved without it. */
+  soundSkipped?: SoundSkipReason;
+}
+
+/** `opus`: no WebM audio encoder; `encoder`: the MP4 encoder took no audio; `failed`: the page's sound could not be made. */
+export type SoundSkipReason = "opus" | "encoder" | "failed";
+
+const SOUND_SKIP_KEYS = {
+  opus: "design.export.soundSkippedOpus",
+  encoder: "design.export.soundSkippedEncoder",
+  failed: "design.export.soundSkippedFailed"
+} as const;
+
+function isSoundSkipReason(value: string): value is SoundSkipReason {
+  return Object.hasOwn(SOUND_SKIP_KEYS, value);
 }
 
 interface SlideReason {
@@ -129,6 +145,8 @@ export function parseExportNote(note: string | null | undefined): ParsedExportNo
       if (slides.length > 0) parsed.templateLayoutFallbacks = slides;
     } else if (key === "template-letterboxed" && /^\d+:\d+$/.test(value)) {
       parsed.templateLetterboxed = value;
+    } else if (key === "sound-skipped" && isSoundSkipReason(value)) {
+      parsed.soundSkipped = value;
     } else if (key === "missing-fonts") {
       const fonts = value
         .split(",")
@@ -153,6 +171,7 @@ export function exportNoteLine(note: string | null | undefined): string | null {
   const parsed = parseExportNote(note);
   if (!parsed) return null;
   const lines: string[] = [];
+  if (parsed.soundSkipped) lines.push(uiText(SOUND_SKIP_KEYS[parsed.soundSkipped]));
   if (parsed.template) lines.push(uiText("design.export.template", { name: parsed.template }));
   if (parsed.templateLayoutFallbacks) {
     lines.push(

@@ -453,6 +453,9 @@ const en = {
     notRead: "The website could not be read."
   },
   export: {
+    soundSkippedOpus: "The video has no sound: this computer could not encode WebM audio.",
+    soundSkippedEncoder: "The video has no sound: the sound could not be added to the MP4.",
+    soundSkippedFailed: "The video has no sound: the page's sound could not be created.",
     imageOnlySlides: "Slides kept as pictures, not editable: {{slides}}.",
     chartFallbacks: "Charts kept as pictures, not editable (slides): {{slides}}.",
     tableFallbacks:
@@ -944,6 +947,12 @@ export const design: SectionCatalogs<typeof en> = {
       notRead: "Die Website konnte nicht gelesen werden."
     },
     export: {
+      soundSkippedOpus:
+        "Das Video hat keinen Ton: Dieser Computer konnte den WebM-Ton nicht kodieren.",
+      soundSkippedEncoder:
+        "Das Video hat keinen Ton: Er ließ sich nicht in die MP4-Datei einfügen.",
+      soundSkippedFailed:
+        "Das Video hat keinen Ton: Der Ton der Seite konnte nicht erzeugt werden.",
       imageOnlySlides: "Als Bilder belassen, nicht bearbeitbar: Folien {{slides}}.",
       chartFallbacks: "Diagramme als Bilder belassen, nicht bearbeitbar (Folien): {{slides}}.",
       tableFallbacks:
@@ -1436,6 +1445,10 @@ export const design: SectionCatalogs<typeof en> = {
       notRead: "No se pudo leer el sitio web."
     },
     export: {
+      soundSkippedOpus:
+        "El video no tiene sonido: este equipo no pudo codificar el audio para WebM.",
+      soundSkippedEncoder: "El video no tiene sonido: no se pudo añadir el sonido al MP4.",
+      soundSkippedFailed: "El video no tiene sonido: no se pudo crear el sonido de la página.",
       imageOnlySlides: "Diapositivas que se quedaron como imágenes, no editables: {{slides}}.",
       chartFallbacks:
         "Gráficos que se quedaron como imágenes, no editables (diapositivas): {{slides}}.",
@@ -1930,6 +1943,9 @@ export const design: SectionCatalogs<typeof en> = {
       notRead: "Le site web n’a pas pu être lu."
     },
     export: {
+      soundSkippedOpus: "La vidéo n’a pas de son : cet ordinateur n’a pas pu encoder l’audio WebM.",
+      soundSkippedEncoder: "La vidéo n’a pas de son : impossible d’ajouter le son au fichier MP4.",
+      soundSkippedFailed: "La vidéo n’a pas de son : impossible de créer le son de la page.",
       imageOnlySlides: "Diapositives conservées en images, non modifiables : {{slides}}.",
       chartFallbacks:
         "Graphiques conservés en images, non modifiables (diapositives) : {{slides}}.",
@@ -2392,6 +2408,9 @@ export const design: SectionCatalogs<typeof en> = {
       notRead: "无法读取该网站。"
     },
     export: {
+      soundSkippedOpus: "视频没有声音：此电脑无法编码 WebM 音频。",
+      soundSkippedEncoder: "视频没有声音：无法将声音添加到 MP4 中。",
+      soundSkippedFailed: "视频没有声音：无法生成页面的声音。",
       imageOnlySlides: "以下幻灯片保留为图片，不可编辑：{{slides}}。",
       chartFallbacks: "以下幻灯片中的图表保留为图片，不可编辑：{{slides}}。",
       tableFallbacks: "以下幻灯片中的表格保留为文本框和图片，无法作为表格编辑：{{slides}}。",
@@ -2865,6 +2884,10 @@ export const design: SectionCatalogs<typeof en> = {
       notRead: "Web サイトを読み取れませんでした。"
     },
     export: {
+      soundSkippedOpus:
+        "動画に音声がありません。このコンピュータでは WebM の音声をエンコードできませんでした。",
+      soundSkippedEncoder: "動画に音声がありません。MP4 に音声を追加できませんでした。",
+      soundSkippedFailed: "動画に音声がありません。ページの音声を生成できませんでした。",
       imageOnlySlides: "画像のままで編集できないスライド：{{slides}}。",
       chartFallbacks: "画像のままで編集できないグラフ（スライド）：{{slides}}。",
       tableFallbacks:

@@ -112,6 +112,25 @@ describe("export note", () => {
     );
   });
 
+  it("says a video came out silent and why, per reason", () => {
+    const lines = {
+      opus: "The video has no sound: this computer could not encode WebM audio.",
+      encoder: "The video has no sound: the sound could not be added to the MP4.",
+      failed: "The video has no sound: the page's sound could not be created."
+    } as const;
+    for (const [reason, line] of Object.entries(lines)) {
+      expect(parseExportNote(`sound-skipped=${reason}`)).toEqual({ soundSkipped: reason });
+      expect(exportNoteLine(`sound-skipped=${reason}`)).toBe(line);
+    }
+  });
+
+  it("ignores a sound reason it does not know, like any unknown key", () => {
+    for (const note of ["sound-skipped=", "sound-skipped=quota", "sound-skipped=toString"]) {
+      expect(parseExportNote(note), note).toBeNull();
+      expect(exportNoteLine(note), note).toBeNull();
+    }
+  });
+
   it("words the note and shortens a long list", () => {
     expect(exportNoteLine("image-only-slides=3")).toBe("Slides kept as pictures, not editable: 3.");
     expect(exportNoteLine("image-only-slides=1,2,3,4,5,6,7,8,9,10")).toBe(
