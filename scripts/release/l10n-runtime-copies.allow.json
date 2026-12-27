@@ -48,22 +48,16 @@
     "reason": "client status label with the wording of a runtime step phrase"
   },
   {
-    "language": "en",
-    "text": "Write outside the project",
-    "surfaces": ["companion"],
-    "reason": "client dialog text with the wording of a runtime question"
-  },
-  {
     "language": "de",
     "text": "Aufgabe konnte nicht gestartet werden",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step title"
+    "reason": "own notice for a failed request that carries no runtime text (app.errors.taskStart); the wording merely coincides"
   },
   {
     "language": "de",
     "text": "Aufgabe konnte nicht gestoppt werden",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step title"
+    "reason": "own notice of the Run log's stop button (inspector.runLog.taskKillFailed); the wording merely coincides"
   },
   {
     "language": "de",
@@ -91,21 +85,9 @@
   },
   {
     "language": "de",
-    "text": "Diesen Befehl ausführen?",
-    "surfaces": ["companion"],
-    "reason": "client dialog text with the wording of a runtime question"
-  },
-  {
-    "language": "de",
     "text": "Kontext wird komprimiert…",
     "surfaces": ["android", "companion", "mac", "tauri"],
     "reason": "client status text with the wording of a runtime notice"
-  },
-  {
-    "language": "de",
-    "text": "Schreiben außerhalb des Projekts",
-    "surfaces": ["companion"],
-    "reason": "client dialog text with the wording of a runtime question"
   },
   {
     "language": "de",
@@ -141,7 +123,7 @@
     "language": "es",
     "text": "No se pudieron listar los archivos",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice for a failed request that carries no runtime text (app.errors.listFiles); the wording merely coincides"
   },
   {
     "language": "es",
@@ -165,30 +147,24 @@
     "language": "es",
     "text": "No se pudo guardar el recuerdo",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice of the Memory page's row actions (memory.row.saveFailed); the wording merely coincides"
   },
   {
     "language": "es",
     "text": "No se pudo iniciar la tarea",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step title"
+    "reason": "own notice for a failed request that carries no runtime text (app.errors.taskStart); the wording merely coincides"
   },
   {
     "language": "es",
     "text": "No se pudo leer el archivo",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice for a failed request that carries no runtime text (a file the webview or a request could not read) (app.errors.readFile, chat.attachments.readFailed, skills.detail.readFailed); the wording merely coincides"
   },
   {
     "language": "es",
     "text": "Se necesita aprobación",
-    "surfaces": ["companion", "mac"],
-    "reason": "client dialog text with the wording of a runtime question"
-  },
-  {
-    "language": "es",
-    "text": "¿Ejecutar este comando?",
-    "surfaces": ["companion"],
+    "surfaces": ["mac"],
     "reason": "client dialog text with the wording of a runtime question"
   },
   {
@@ -217,12 +193,6 @@
   },
   {
     "language": "fr",
-    "text": "Exécuter cette commande ?",
-    "surfaces": ["companion"],
-    "reason": "client dialog text with the wording of a runtime question"
-  },
-  {
-    "language": "fr",
     "text": "Fermer le navigateur",
     "surfaces": ["mac", "tauri"],
     "reason": "client dialog text with the wording of a runtime question"
@@ -231,13 +201,13 @@
     "language": "fr",
     "text": "Impossible de lire le fichier",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice for a failed request that carries no runtime text (a file the webview or a request could not read) (app.errors.readFile, chat.attachments.readFailed, skills.detail.readFailed); the wording merely coincides"
   },
   {
     "language": "fr",
     "text": "Impossible de lister les fichiers",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice for a failed request that carries no runtime text (app.errors.listFiles); the wording merely coincides"
   },
   {
     "language": "fr",
@@ -255,37 +225,13 @@
     "language": "fr",
     "text": "Impossible d’enregistrer le souvenir",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice of the Memory page's row actions (memory.row.saveFailed); the wording merely coincides"
   },
   {
     "language": "fr",
     "text": "Recherche de fichiers",
     "surfaces": ["mac", "tauri"],
     "reason": "client label with the wording of a runtime step title"
-  },
-  {
-    "language": "fr",
-    "text": "Recherche en cours",
-    "surfaces": ["mac"],
-    "reason": "client label with the wording of a runtime step title"
-  },
-  {
-    "language": "fr",
-    "text": "Recherche web effectuée",
-    "surfaces": ["companion", "kit", "mac"],
-    "reason": "client status label with the wording of a runtime step phrase"
-  },
-  {
-    "language": "fr",
-    "text": "Écriture hors du projet",
-    "surfaces": ["companion"],
-    "reason": "client dialog text with the wording of a runtime question"
-  },
-  {
-    "language": "ja",
-    "text": "1 件のファイルを読み取り",
-    "surfaces": ["kit"],
-    "reason": "client status label with the wording of a runtime step phrase"
   },
   {
     "language": "ja",
@@ -297,13 +243,7 @@
     "language": "ja",
     "text": "お使いのブラウザ",
     "surfaces": ["tauri"],
-    "reason": "client status label with the wording of a runtime step phrase"
-  },
-  {
-    "language": "ja",
-    "text": "このコマンドを実行しますか？",
-    "surfaces": ["companion"],
-    "reason": "client dialog text with the wording of a runtime question"
+    "reason": "own stand-in for a browser name in the cookie import dialog (browser.cookies.yourBrowser); the wording merely coincides"
   },
   {
     "language": "ja",
@@ -313,15 +253,9 @@
   },
   {
     "language": "ja",
-    "text": "インラインウィジェット",
-    "surfaces": ["mac"],
-    "reason": "client empty or error text with the wording of a runtime result"
-  },
-  {
-    "language": "ja",
     "text": "スキルを読み込めませんでした",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice for a failed request that carries no runtime text (app.errors.loadSkills, skills.errors.load); the wording merely coincides"
   },
   {
     "language": "ja",
@@ -333,7 +267,7 @@
     "language": "ja",
     "text": "タスクを開始できませんでした",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step title"
+    "reason": "own notice for a failed request that carries no runtime text (app.errors.taskStart); the wording merely coincides"
   },
   {
     "language": "ja",
@@ -345,7 +279,7 @@
     "language": "ja",
     "text": "ファイルの一覧を取得できませんでした",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice for a failed request that carries no runtime text (app.errors.listFiles); the wording merely coincides"
   },
   {
     "language": "ja",
@@ -367,12 +301,6 @@
   },
   {
     "language": "ja",
-    "text": "プロジェクト外への書き込み",
-    "surfaces": ["companion"],
-    "reason": "client dialog text with the wording of a runtime question"
-  },
-  {
-    "language": "ja",
     "text": "ページを再読み込み",
     "surfaces": ["mac"],
     "reason": "client dialog text with the wording of a runtime question"
@@ -381,7 +309,7 @@
     "language": "ja",
     "text": "メモリを保存できませんでした",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice of the Memory page's row actions (memory.row.saveFailed); the wording merely coincides"
   },
   {
     "language": "ja",
@@ -415,21 +343,15 @@
   },
   {
     "language": "zh-Hans",
-    "text": "已读取 1 个文件",
-    "surfaces": ["kit"],
-    "reason": "client status label with the wording of a runtime step phrase"
-  },
-  {
-    "language": "zh-Hans",
     "text": "文件操作失败",
     "surfaces": ["tauri"],
-    "reason": "client empty or error text with the wording of a runtime result"
+    "reason": "own notice for a failed request that carries no runtime text (app.errors.fileOperation); the wording merely coincides"
   },
   {
     "language": "zh-Hans",
     "text": "无法保存记忆",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice of the Memory page's row actions (memory.row.saveFailed); the wording merely coincides"
   },
   {
     "language": "zh-Hans",
@@ -441,19 +363,19 @@
     "language": "zh-Hans",
     "text": "无法列出文件",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice for a failed request that carries no runtime text (app.errors.listFiles); the wording merely coincides"
   },
   {
     "language": "zh-Hans",
     "text": "无法加载技能",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice for a failed request that carries no runtime text (app.errors.loadSkills, skills.errors.load); the wording merely coincides"
   },
   {
     "language": "zh-Hans",
     "text": "无法读取文件",
     "surfaces": ["tauri"],
-    "reason": "client label with the wording of a runtime step outcome"
+    "reason": "own notice for a failed request that carries no runtime text (a file the webview or a request could not read) (app.errors.readFile, chat.attachments.readFailed, skills.detail.readFailed); the wording merely coincides"
   },
   {
     "language": "zh-Hans",
@@ -483,49 +405,49 @@
     "language": "en",
     "text": "Mokun cannot start this automation right now.",
     "surfaces": ["android", "companion", "mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client sentence shown only when the runtime sends no diagnostic text"
   },
   {
     "language": "en",
     "text": "The run could not be started.",
     "surfaces": ["mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client notification body for a blocked run end, which carries no sentence on the wire"
   },
   {
     "language": "de",
     "text": "Mokun kann diese Automation gerade nicht starten.",
     "surfaces": ["android", "companion", "mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client sentence shown only when the runtime sends no diagnostic text"
   },
   {
     "language": "de",
     "text": "Braucht dein Vertrauen",
     "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client card title and menu row"
   },
   {
     "language": "de",
     "text": "Der Lauf konnte nicht gestartet werden.",
     "surfaces": ["mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client notification body for a blocked run end, which carries no sentence on the wire"
   },
   {
     "language": "es",
     "text": "Mokun no puede iniciar esta automatización ahora mismo.",
     "surfaces": ["android", "companion", "mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client sentence shown only when the runtime sends no diagnostic text"
   },
   {
     "language": "es",
     "text": "Necesita tu confianza",
     "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client card title and menu row"
   },
   {
     "language": "es",
     "text": "No se pudo iniciar la ejecución.",
     "surfaces": ["mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client notification body for a blocked run end, which carries no sentence on the wire"
   },
   {
     "language": "fr",
@@ -537,48 +459,48 @@
     "language": "fr",
     "text": "Mokun ne peut pas démarrer cette automatisation pour le moment.",
     "surfaces": ["android", "companion", "mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client sentence shown only when the runtime sends no diagnostic text"
   },
   {
     "language": "fr",
     "text": "Attend votre confiance",
     "surfaces": ["mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client card title and menu row"
   },
   {
     "language": "fr",
     "text": "L’exécution n’a pas pu être démarrée.",
     "surfaces": ["mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client notification body for a blocked run end, which carries no sentence on the wire"
   },
   {
     "language": "zh-Hans",
     "text": "Mokun 现在无法启动这个自动化。",
     "surfaces": ["android", "companion", "mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client sentence shown only when the runtime sends no diagnostic text"
   },
   {
     "language": "zh-Hans",
     "text": "需要你的信任",
     "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client card title and menu row"
   },
   {
     "language": "zh-Hans",
     "text": "无法开始运行。",
     "surfaces": ["mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client notification body for a blocked run end, which carries no sentence on the wire"
   },
   {
     "language": "ja",
     "text": "現在、このオートメーションを開始できません。",
     "surfaces": ["android", "companion", "mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client sentence shown only when the runtime sends no diagnostic text"
   },
   {
     "language": "ja",
     "text": "実行を開始できませんでした。",
     "surfaces": ["mac"],
-    "reason": "client wording until the client reads the runtime's diagnostic text"
+    "reason": "client notification body for a blocked run end, which carries no sentence on the wire"
   }
 ]

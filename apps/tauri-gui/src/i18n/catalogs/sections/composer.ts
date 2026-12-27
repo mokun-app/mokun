@@ -3,7 +3,6 @@ import type { SectionCatalogs } from "../section.js";
 const en = {
   modelAndThinking: "Model and thinking",
   thinking: "Thinking",
-  thinkingFixed: "Fixed",
   queue: "Queue",
   expandEditor: "Expand editor",
   collapseEditor: "Collapse editor",
@@ -37,7 +36,6 @@ export const composer: SectionCatalogs<typeof en> = {
   de: {
     modelAndThinking: "Modell und Denken",
     thinking: "Denken",
-    thinkingFixed: "Fest",
     queue: "Einreihen",
     expandEditor: "Editor ausklappen",
     collapseEditor: "Editor einklappen",
@@ -69,7 +67,6 @@ export const composer: SectionCatalogs<typeof en> = {
   es: {
     modelAndThinking: "Modelo y razonamiento",
     thinking: "Razonamiento",
-    thinkingFixed: "Fijo",
     queue: "En cola",
     expandEditor: "Ampliar el editor",
     collapseEditor: "Contraer el editor",
@@ -102,7 +99,6 @@ export const composer: SectionCatalogs<typeof en> = {
   fr: {
     modelAndThinking: "Modèle et réflexion",
     thinking: "Réflexion",
-    thinkingFixed: "Fixe",
     queue: "Mettre en file d’attente",
     expandEditor: "Agrandir l’éditeur",
     collapseEditor: "Réduire l’éditeur",
@@ -135,7 +131,6 @@ export const composer: SectionCatalogs<typeof en> = {
   "zh-Hans": {
     modelAndThinking: "模型与思考",
     thinking: "思考",
-    thinkingFixed: "固定",
     queue: "排队",
     expandEditor: "展开编辑器",
     collapseEditor: "收起编辑器",
@@ -164,7 +159,6 @@ export const composer: SectionCatalogs<typeof en> = {
   ja: {
     modelAndThinking: "モデルと思考",
     thinking: "思考",
-    thinkingFixed: "固定",
     queue: "後で送信",
     expandEditor: "エディタを拡大",
     collapseEditor: "エディタを縮小",

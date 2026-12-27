@@ -142,7 +142,6 @@ export function useModelSettingsCommands(
       return {
         controllable: result.controllable === true,
         levels,
-        defaultLevelId: typeof result.defaultLevelId === "string" ? result.defaultLevelId : "",
         helpText: typeof result.helpText === "string" ? result.helpText : ""
       };
     },

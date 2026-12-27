@@ -716,7 +716,7 @@ messages. The first load of a view appears when it is up. While a page is staged
 Export (`save_artifact_export`) asks the destination first and renders or
 records after it; one export runs at a time and `cancel_artifact_export`
 stops it (a recording is filmed in the preview's device view). It answers
-`{path, note, noteText}` from the runtime's `X-Mokun-Export-Note` and `X-Mokun-Export-Note-Text`
+`{path, noteText}` from the runtime's `X-Mokun-Export-Note-Text`
 (finished sentences, percent-encoded UTF-8, in the request's `X-Mokun-Ui-Locale`); the client shows
 the sentences as they are and nothing when the header is absent. `pptx_image` is the
 one-picture-per-slide PowerPoint. A recording is waited for twice the runtime's render deadline
@@ -881,8 +881,9 @@ The runtime words why an automation does not start and ranks its row status; a c
 on the codes and shows the sentences as they are, in the connection's UI language.
 
 - Every `{code, subject}` problem (`diagnostics`, `didNotRun`, `problems`, `blocked.problems`)
-  carries `text` and `textShort` (the phone's form: no path or command, no step only the computer offers). The codes are the closed list of
-  `contracts/agent-preflight-codes.json`.
+  carries `text` and `textShort` (the phone's form: no path or command, no step only the computer offers). The only codes a client
+  decides something from are those of `contracts/agent-preflight-codes.json`; every other code is
+  shown as its sentence.
 - Run rows carry `reasonText` (and `reasonTextShort`), pending entries the same for `reason`;
   `reasonKey` is not for display.
 - An agent row of `listAgents` carries `status` and `statusLabel`; a run row carries `notifies`.
@@ -898,6 +899,8 @@ A client reads these instead of deriving them; an older runtime omits them.
 
 - `pendingPermission.presentation`: `canAllow`, `refused`, `flagged`.
 - An IPC error: `reason` (`session_not_open`, `unknown_action`) beside the status `code`.
+- A refused `readWorkspaceFile` result: `reason` (`file_not_found`, `not_text_file`) beside the
+  `error` text.
 - `listMcpConnectorCatalog` (params as `listMcpServers`): `installed` per connector.
 - `listChatToolCatalog`: `tokensOn`, `tokensAll`.
 - A companion's `listSessions`: `unlisted`, ids of chats that exist but are not listed.

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  clampThinkingMode,
   composerCommandGlyph,
   composerModelDisplayName,
   composerSurfaceControls,
@@ -31,14 +30,14 @@ describe("composer affordances", () => {
     expect(modelPillMaxChars(56)).toBe(8);
   });
 
-  it("names the chip's thinking half by its level, or Fixed without a control", () => {
+  it("names the chip's thinking half by the runtime's level name, else not at all", () => {
     const levels = [
       { id: "off", label: "Off" },
-      { id: "on", label: "On" }
+      { id: "xhigh", label: "Extra high" }
     ];
-    expect(thinkingPillLabel("on", levels, true)).toBe("On");
-    expect(thinkingPillLabel("high", [], true)).toBe("Deep");
-    expect(thinkingPillLabel("on", levels, false)).toBe("Fixed");
+    expect(thinkingPillLabel("xhigh", levels)).toBe("Extra high");
+    expect(thinkingPillLabel(null, levels)).toBeNull();
+    expect(thinkingPillLabel("auto", [])).toBeNull();
   });
 
   it("drops a weights-file extension and truncates in the middle", () => {
@@ -70,25 +69,5 @@ describe("composer affordances", () => {
     expect(composerCommandGlyph({ id: "debug", category: "Code" })).toBe("bug");
     expect(composerCommandGlyph({ id: "mystery", category: "Code" })).toBe("code");
     expect(composerCommandGlyph({ id: "mystery", category: "Analyze" })).toBe("command");
-  });
-});
-
-describe("clampThinkingMode", () => {
-  const levels = [{ id: "off" }, { id: "on" }];
-
-  it("keeps a level the model offers", () => {
-    expect(clampThinkingMode("on", levels, "on")).toBe("on");
-  });
-
-  it("maps a stored level the model lacks onto its own, so every composer names one level", () => {
-    expect(clampThinkingMode("high", levels, "on")).toBe("on");
-    expect(clampThinkingMode("deep", levels, "off")).toBe("on");
-    expect(clampThinkingMode("fast", levels, "on")).toBe("off");
-    expect(clampThinkingMode("auto", levels, "on")).toBe("on");
-  });
-
-  it("leaves the level alone while the model's levels are unknown", () => {
-    expect(clampThinkingMode("high", [], "")).toBe("high");
-    expect(clampThinkingMode(null, levels, "on")).toBeNull();
   });
 });

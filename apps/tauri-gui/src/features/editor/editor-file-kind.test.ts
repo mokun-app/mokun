@@ -24,11 +24,20 @@ describe("filePresentation", () => {
 });
 
 describe("classifyReadFailure", () => {
-  it("maps runtime refusals", () => {
-    expect(classifyReadFailure("File too large (5.1MB)", 5_300_000)).toBe("too-large");
-    expect(classifyReadFailure("Not a text file: a.bin", 10)).toBe("binary");
-    expect(classifyReadFailure("File not found: a.ts")).toBe("missing");
-    expect(classifyReadFailure("offline")).toBe("error");
+  it("reads the runtime's reason whatever the text says", () => {
+    expect(classifyReadFailure({ error: "Datei fehlt", reason: "file_not_found" })).toBe("missing");
+    expect(classifyReadFailure({ error: "Keine Textdatei", reason: "not_text_file" })).toBe(
+      "binary"
+    );
+  });
+
+  it("maps the refusals of a runtime without one", () => {
+    expect(classifyReadFailure({ error: "File too large (5.1MB)", sizeBytes: 5_300_000 })).toBe(
+      "too-large"
+    );
+    expect(classifyReadFailure({ error: "Not a text file: a.bin", sizeBytes: 10 })).toBe("binary");
+    expect(classifyReadFailure({ error: "File not found: a.ts" })).toBe("missing");
+    expect(classifyReadFailure({ error: "offline" })).toBe("error");
   });
 });
 

@@ -769,15 +769,6 @@ const en = {
       columns_other: "{{count}} columns"
     },
     thinking: {
-      level: {
-        off: "Off",
-        deep: "Deep",
-        on: "On",
-        low: "Low",
-        medium: "Medium",
-        minimal: "Minimal",
-        auto: "Auto"
-      },
       subtitle: {
         auto: "Mokun decides when deeper reasoning helps",
         off: "Skip extended reasoning for quicker replies",
@@ -1608,15 +1599,6 @@ export const app: SectionCatalogs<typeof en> = {
         columns_other: "{{count}} Spalten"
       },
       thinking: {
-        level: {
-          off: "Aus",
-          deep: "Tief",
-          on: "Ein",
-          low: "Niedrig",
-          medium: "Mittel",
-          minimal: "Minimal",
-          auto: "Automatisch"
-        },
         subtitle: {
           auto: "Mokun entscheidet, wann tieferes Nachdenken hilft",
           off: "Ohne ausführliches Nachdenken für schnellere Antworten",
@@ -2466,15 +2448,6 @@ export const app: SectionCatalogs<typeof en> = {
         columns_other: "{{count}} columnas"
       },
       thinking: {
-        level: {
-          off: "Desactivado",
-          deep: "Profundo",
-          on: "Activado",
-          low: "Bajo",
-          medium: "Medio",
-          minimal: "Mínimo",
-          auto: "Automático"
-        },
         subtitle: {
           auto: "Mokun decide cuándo conviene razonar más a fondo",
           off: "Omite el razonamiento extendido para responder más rápido",
@@ -3336,15 +3309,6 @@ export const app: SectionCatalogs<typeof en> = {
         columns_other: "{{count}} colonnes"
       },
       thinking: {
-        level: {
-          off: "Désactivée",
-          deep: "Approfondie",
-          on: "Activée",
-          low: "Faible",
-          medium: "Moyenne",
-          minimal: "Minimale",
-          auto: "Auto"
-        },
         subtitle: {
           auto: "Mokun décide quand une réflexion plus poussée est utile",
           off: "Ignorer la réflexion approfondie pour des réponses plus rapides",
@@ -4144,15 +4108,6 @@ export const app: SectionCatalogs<typeof en> = {
         columns_other: "{{count}} 列"
       },
       thinking: {
-        level: {
-          off: "关",
-          deep: "深度",
-          on: "开",
-          low: "低",
-          medium: "中",
-          minimal: "最少",
-          auto: "自动"
-        },
         subtitle: {
           auto: "由 Mokun 决定何时需要更深入的推理",
           off: "跳过扩展推理，回复更快",
@@ -4951,15 +4906,6 @@ export const app: SectionCatalogs<typeof en> = {
         columns_other: "{{count}} 列"
       },
       thinking: {
-        level: {
-          off: "オフ",
-          deep: "じっくり",
-          on: "オン",
-          low: "低",
-          medium: "中",
-          minimal: "最小",
-          auto: "自動"
-        },
         subtitle: {
           auto: "より深い推論が役立つときを Mokun が判断します",
           off: "拡張推論を省いて素早く応答する",

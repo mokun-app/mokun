@@ -435,7 +435,6 @@ fn a_failed_load_answers_an_inert_page_instead_of_a_blank_body() {
         status: 404,
         content_type: String::new(),
         csp: None,
-        export_note: None,
         export_note_text: None,
         body: Vec::new(),
     }));
@@ -446,7 +445,6 @@ fn a_failed_load_answers_an_inert_page_instead_of_a_blank_body() {
         status: 404,
         content_type: "application/json".to_owned(),
         csp: None,
-        export_note: None,
         export_note_text: None,
         body: br#"{"error":"Not found"}"#.to_vec(),
     }));
@@ -496,7 +494,6 @@ fn every_answer_is_an_opaque_origin_sandbox_without_frame_ancestors() {
         status: 200,
         content_type: "text/html; charset=utf-8".to_owned(),
         csp: Some("default-src 'self'".to_owned()),
-        export_note: None,
         export_note_text: None,
         body: b"<p>page</p>".to_vec(),
     }));
@@ -524,7 +521,6 @@ fn every_answer_is_an_opaque_origin_sandbox_without_frame_ancestors() {
         status: 404,
         content_type: String::new(),
         csp: None,
-        export_note: None,
         export_note_text: None,
         body: Vec::new(),
     }));

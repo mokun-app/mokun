@@ -35,7 +35,8 @@ describe("useComposerAppState thinking levels", () => {
       modelId: "reasoner",
       provider: "openai"
     });
-    expect(result.current.thinkingMode).toBe("high");
+    // No snapshot level yet: the stored setting is not shown in its place.
+    expect(result.current.thinkingMode).toBeNull();
 
     rerender({ view: shellView("plain", "openai") });
     await waitFor(() => expect(result.current.thinkingVariants).toEqual([]));

@@ -32,62 +32,15 @@ export function composerSurfaceControls(surface: ComposerSurface): ComposerSurfa
   };
 }
 
-/** Catalog ids a legacy level stands for, best first. */
-const THINKING_ALIASES: Record<string, readonly string[]> = {
-  fast: ["off", "none"],
-  deep: ["max", "high", "on"]
-};
-
 /**
- * The level a composer shows for the active model: a stored level the model does not offer maps onto its
- * own levels (`fast` / `deep` onto the ends, anything else onto its default), so a chat and a start page
- * name the same level alike (Swift `ThinkingLevelClamp`).
+ * The model chip's thinking half: the name the runtime gives the level the chat runs at; null (no
+ * label) while the model offers no levels or neither the levels nor the first snapshot have arrived.
  */
-export function clampThinkingMode(
-  stored: string | null,
-  levels: ReadonlyArray<{ id: string }>,
-  defaultLevelId: string
-): string | null {
-  if (stored === null || levels.length === 0) return stored;
-  const ids = levels.map((level) => level.id);
-  if (ids.includes(stored)) return stored;
-  const alias = THINKING_ALIASES[stored]?.find((id) => ids.includes(id));
-  return alias ?? (ids.includes(defaultLevelId) ? defaultLevelId : (ids[0] ?? stored));
-}
-
-/** The model chip's thinking half: the level name (short); "Fixed" when the model exposes none. */
 export function thinkingPillLabel(
   mode: string | null | undefined,
-  levels: ReadonlyArray<{ id: string; label: string }>,
-  controllable: boolean
-): string {
-  if (!controllable) return uiText("composer.thinkingFixed");
-  const id = mode ?? "";
-  return levels.find((level) => level.id === id)?.label ?? fallbackThinkingLabel(id);
-}
-
-function fallbackThinkingLabel(mode: string): string {
-  switch (mode) {
-    case "fast":
-    case "off":
-    case "none":
-      return uiText("app.domain.thinking.level.off");
-    case "deep":
-    case "high":
-    case "xhigh":
-    case "max":
-      return uiText("app.domain.thinking.level.deep");
-    case "on":
-      return uiText("app.domain.thinking.level.on");
-    case "low":
-      return uiText("app.domain.thinking.level.low");
-    case "medium":
-      return uiText("app.domain.thinking.level.medium");
-    case "minimal":
-      return uiText("app.domain.thinking.level.minimal");
-    default:
-      return uiText("app.domain.thinking.level.auto");
-  }
+  levels: ReadonlyArray<{ id: string; label: string }>
+): string | null {
+  return levels.find((level) => level.id === mode)?.label ?? null;
 }
 
 /** Swift `ChatThinkingPickerChrome.subtitle`. */

@@ -31,10 +31,8 @@ pub struct ArtifactResponse {
     pub content_type: String,
     /// The runtime's `Content-Security-Policy` (HTML pages carry the artifact viewer policy).
     pub csp: Option<String>,
-    /// The runtime's report-only remark on a finished export (`X-Mokun-Export-Note`).
-    pub export_note: Option<String>,
-    /// The same remark as a sentence in the UI language, percent-encoded as sent
-    /// (`X-Mokun-Export-Note-Text`).
+    /// The runtime's report-only sentence on a finished export, in the UI language,
+    /// percent-encoded as sent (`X-Mokun-Export-Note-Text`).
     pub export_note_text: Option<String>,
     pub body: Vec<u8>,
 }
@@ -153,9 +151,6 @@ impl ConnectionManager {
         let status = response.status().as_u16();
         let content_type = header(reqwest::header::CONTENT_TYPE).unwrap_or_default();
         let csp = header(reqwest::header::CONTENT_SECURITY_POLICY);
-        let export_note = header(reqwest::header::HeaderName::from_static(
-            "x-mokun-export-note",
-        ));
         let export_note_text = header(reqwest::header::HeaderName::from_static(
             "x-mokun-export-note-text",
         ));
@@ -168,7 +163,6 @@ impl ConnectionManager {
             status,
             content_type,
             csp,
-            export_note,
             export_note_text,
             body,
         })

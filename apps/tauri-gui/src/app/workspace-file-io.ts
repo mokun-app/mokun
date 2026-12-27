@@ -18,13 +18,20 @@ export interface WorkspaceListing {
   truncated: boolean;
 }
 
+/** A read the runtime refused; `reason` is its machine-readable cause, absent from an older runtime. */
+export interface WorkspaceReadFailure {
+  ok: false;
+  error: string;
+  reason?: string;
+  sizeBytes?: number;
+}
+
 export type WorkspaceReadOutcome =
-  | { ok: true; content: string; modifiedAtMs: number; sizeBytes?: number }
-  | { ok: false; error: string; sizeBytes?: number };
+  { ok: true; content: string; modifiedAtMs: number; sizeBytes?: number } | WorkspaceReadFailure;
 
 export type WorkspaceBinaryReadOutcome =
   | { ok: true; contentBase64: string; mimeType: string; modifiedAtMs: number; sizeBytes: number }
-  | { ok: false; error: string; sizeBytes?: number };
+  | WorkspaceReadFailure;
 
 export type WorkspaceWriteOutcome =
   { ok: true; modifiedAtMs?: number } | { ok: false; conflict?: boolean; error?: string };
@@ -96,6 +103,18 @@ function sizeOf(result: unknown): { sizeBytes?: number } {
     : {};
 }
 
+function readFailure(
+  outcome: Awaited<ReturnType<ChatStore["executeRaw"]>>,
+  result: unknown
+): WorkspaceReadFailure {
+  return {
+    ok: false,
+    error: failure(outcome, result, uiText("app.errors.readFile")),
+    ...(isRecord(result) && typeof result.reason === "string" ? { reason: result.reason } : {}),
+    ...sizeOf(result)
+  };
+}
+
 async function fetchWorkingFolderStatus(store: Executor): Promise<WorkingFolderStatus | null> {
   const outcome = await store.executeRaw("workingFolderStatus", {});
   const result = outcome.kind === "ok" ? outcome.result : null;
@@ -148,11 +167,7 @@ export function createWorkspaceFileIO(
       });
       const result = outcome.kind === "ok" ? outcome.result : null;
       if (!isRecord(result) || result.success !== true || typeof result.content !== "string") {
-        return {
-          ok: false,
-          error: failure(outcome, result, uiText("app.errors.readFile")),
-          ...sizeOf(result)
-        };
+        return readFailure(outcome, result);
       }
       return {
         ok: true,
@@ -175,11 +190,7 @@ export function createWorkspaceFileIO(
         result.success !== true ||
         typeof result.contentBase64 !== "string"
       ) {
-        return {
-          ok: false,
-          error: failure(outcome, result, uiText("app.errors.readFile")),
-          ...sizeOf(result)
-        };
+        return readFailure(outcome, result);
       }
       return {
         ok: true,

@@ -93,7 +93,6 @@
   "packages/swift-gui/Mokun/Services/MokunAPIService+Settings.swift": 482,
   "packages/swift-gui/Mokun/Services/VoiceAudioDevices.swift": 490,
   "packages/swift-gui/Mokun/ViewModels/AgentsViewModel.swift": 643,
-  "packages/swift-gui/Mokun/ViewModels/ChatInputViewModel.swift": 401,
   "packages/swift-gui/Mokun/ViewModels/ChatTimelineViewModel.swift": 535,
   "packages/swift-gui/Mokun/ViewModels/DesignEditStore.swift": 584,
   "packages/swift-gui/Mokun/ViewModels/DesignPreviewAgent.swift": 479,

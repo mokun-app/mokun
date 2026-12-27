@@ -115,7 +115,7 @@ export function useEditorSession({
           });
           return;
         }
-        const kind = classifyReadFailure(result.error, result.sizeBytes);
+        const kind = classifyReadFailure(result);
         patch(path, {
           content:
             kind === "too-large"
@@ -127,7 +127,7 @@ export function useEditorSession({
       const result = await fileIO.readFile(path, { maxBytes: MAX_READ_MAX_BYTES });
       if (!alive()) return;
       if (!result.ok) {
-        const kind = classifyReadFailure(result.error, result.sizeBytes);
+        const kind = classifyReadFailure(result);
         patch(path, {
           content:
             kind === "too-large" || kind === "binary"
@@ -293,7 +293,7 @@ export function useEditorSession({
       const current = findTab(tabsRef.current, path);
       if (!current || current.content.kind !== "text") continue;
       if (!result.ok) {
-        if (classifyReadFailure(result.error) === "missing") {
+        if (classifyReadFailure(result) === "missing") {
           setTabs((prev) => markDeleted(prev, path));
         }
         continue;

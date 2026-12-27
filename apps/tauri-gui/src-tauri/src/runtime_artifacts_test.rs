@@ -77,7 +77,7 @@ fn a_recording_is_waited_for_twice_the_runtimes_render_deadline() {
 
 /// The export GET carries the UI language and hands back both remarks as sent.
 #[tokio::test]
-async fn an_artifact_answer_carries_the_locale_and_the_note_headers() {
+async fn an_artifact_answer_carries_the_locale_and_the_note_sentence() {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
         .await
@@ -90,7 +90,6 @@ async fn an_artifact_answer_carries_the_locale_and_the_note_headers() {
         socket
             .write_all(
                 b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\
-                  X-Mokun-Export-Note: image-only-slides=2\r\n\
                   X-Mokun-Export-Note-Text: Folie%202\r\n\r\nok",
             )
             .await
@@ -110,7 +109,6 @@ async fn an_artifact_answer_carries_the_locale_and_the_note_headers() {
         )
         .await
         .expect("answer");
-    assert_eq!(answer.export_note.as_deref(), Some("image-only-slides=2"));
     assert_eq!(answer.export_note_text.as_deref(), Some("Folie%202"));
     assert!(server
         .await

@@ -82,6 +82,17 @@ describe("createWorkspaceFileIO", () => {
     });
   });
 
+  it("hands on the refusal's machine-readable reason", async () => {
+    const { fileIO } = io(() =>
+      ok({ success: false, error: "Not a text file: a.bin", reason: "not_text_file" })
+    );
+    expect(await fileIO.readFile("a.bin")).toEqual({
+      ok: false,
+      error: "Not a text file: a.bin",
+      reason: "not_text_file"
+    });
+  });
+
   it("surfaces transport failures and write conflicts", async () => {
     const { fileIO } = io((method) =>
       method === "writeWorkspaceFile"

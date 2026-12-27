@@ -22,14 +22,13 @@ use tokio::sync::Notify;
 use crate::artifact_preview::{self, ExportOptions};
 use crate::AppState;
 
-/// An export written to disk: where, and the runtime's report-only remark on
-/// it (`X-Mokun-Export-Note`, e.g. which slides of a deck stayed pictures).
+/// An export written to disk: where, and the runtime's report-only sentence on it
+/// (`X-Mokun-Export-Note-Text`, e.g. which slides of a deck stayed pictures).
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SavedExport {
     pub path: String,
-    pub note: Option<String>,
-    /// The runtime's sentence for that remark, percent-encoded as sent.
+    /// In the UI language, percent-encoded as sent.
     pub note_text: Option<String>,
 }
 
@@ -139,7 +138,6 @@ pub async fn save_artifact_export(
         .map_err(|error| format!("could not save the file: {error}"))?;
     Ok(Some(SavedExport {
         path,
-        note: answer.export_note,
         note_text: answer.export_note_text,
     }))
 }

@@ -143,7 +143,6 @@ export interface AppCommands extends SettingsExtrasCommands {
   loadThinkingVariants: (target: { modelId?: string; provider?: string }) => Promise<{
     controllable: boolean;
     levels: Array<{ id: string; label: string }>;
-    defaultLevelId: string;
     helpText: string;
   } | null>;
   setThinkingMode: (mode: string) => Promise<void>;

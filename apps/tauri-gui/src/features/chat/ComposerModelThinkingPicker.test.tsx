@@ -85,7 +85,6 @@ describe("ComposerModelThinkingPicker", () => {
     expect(chip.textContent).toContain("m1");
     // Text only: the Phosphor private-use glyphs (caret) are stripped, no level icon remains.
     expect(chip.textContent?.replace(/\p{Co}/gu, "")).toBe("m1·Auto");
-    expect(chip.querySelector("[data-thinking-fixed]")).toBeNull();
     fireEvent.click(chip);
     const levels = screen.getByRole("radiogroup", { name: "Thinking level" });
     const dialog = screen.getByRole("dialog", CHIP);
@@ -101,7 +100,7 @@ describe("ComposerModelThinkingPicker", () => {
     expect(onSelectModel).toHaveBeenCalledWith("m1", undefined);
   });
 
-  it("reads Fixed and explains it when the model exposes no thinking control", () => {
+  it("names no level and explains it when the model exposes no thinking control", () => {
     render(
       <ComposerModelThinkingPicker
         mode="light"
@@ -112,9 +111,7 @@ describe("ComposerModelThinkingPicker", () => {
       />
     );
     const chip = screen.getByRole("button", CHIP);
-    // No levels declared yet: the chip still reads the default level.
-    expect(chip.textContent).toContain("On");
-    expect(chip.querySelector("[data-thinking-fixed]")?.textContent).toBe("On");
+    expect(chip.querySelector(".cx-think-label")).toBeNull();
     fireEvent.click(chip);
     expect(screen.getByText("This model does not expose a thinking control.")).toBeDefined();
   });

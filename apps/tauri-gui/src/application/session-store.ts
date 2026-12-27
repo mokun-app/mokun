@@ -19,6 +19,7 @@
  */
 import type { DesignFactView } from "../domain/design-catalog.js";
 import { isRecord } from "../domain/is-record.js";
+import { placedInOrder } from "./session-order.js";
 
 /** Which agent started a chat and how; absent on chats the user started. */
 export interface SessionRunOrigin {
@@ -289,9 +290,8 @@ export function sessionRenamed(
 }
 
 /**
- * Archive / pin success, applied until the next catalog refresh brings the
- * runtime's row and order. Archived rows move behind the active ones; the
- * relative order inside each group is untouched (no client comparator).
+ * Archive / pin success, applied until the next catalog refresh brings the runtime's row
+ * and order: only the filed row moves, to the place that order gives it.
  */
 export function sessionFiled(
   state: SessionStoreState,
@@ -307,14 +307,7 @@ export function sessionFiled(
   if (change.pinned === true) next.pinnedAt = row.pinnedAt ?? now;
   if (change.pinned === false) delete next.pinnedAt;
   const others = state.sessions.filter((s) => s.id !== id);
-  const { active, archived } = splitSessionCatalog(others);
-  const sessions =
-    next.archivedAt !== undefined
-      ? [...active, next, ...archived]
-      : next.pinnedAt !== undefined
-        ? [next, ...active, ...archived]
-        : withProvisional([...active, ...archived], next);
-  return { ...state, sessions };
+  return { ...state, sessions: placedInOrder(others, next) };
 }
 
 /**

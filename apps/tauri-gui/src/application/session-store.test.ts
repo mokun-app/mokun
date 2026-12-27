@@ -140,6 +140,16 @@ describe("sessionFiled", () => {
     expect(sessionFiled(state, "ghost", { pinned: true })).toBe(state);
   });
 
+  it("places a newly pinned row among the pinned ones by recency", () => {
+    let state = catalogReplaced(INITIAL_SESSION_STORE, [
+      { ...(summary("pin", 5) as object), pinnedAt: 1 },
+      summary("a", 3),
+      summary("b", 2)
+    ]);
+    state = sessionFiled(state, "b", { pinned: true }, 9);
+    expect(state.sessions.map((s) => s.id)).toEqual(["pin", "b", "a"]);
+  });
+
   it("puts a newly pinned row first and a new chat after the pinned ones", () => {
     let state = catalogReplaced(INITIAL_SESSION_STORE, [summary("a", 3), summary("b", 2)]);
     state = sessionFiled(state, "b", { pinned: true }, 9);

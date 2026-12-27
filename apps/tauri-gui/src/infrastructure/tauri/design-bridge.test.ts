@@ -15,7 +15,6 @@ describe("saveArtifactExport", () => {
   it("returns where the file was saved and hands the runtime's note to the caller", async () => {
     mocks.invoke.mockResolvedValue({
       path: "/Users/me/deck.pptx",
-      note: "image-only-slides=2",
       noteText: "Folie%202%20%C2%B7%20Bild"
     });
     const notes: string[] = [];
@@ -34,8 +33,7 @@ describe("saveArtifactExport", () => {
 
   it("calls nobody without a note, and resolves null for a cancelled dialog", async () => {
     const onNote = vi.fn();
-    // An older runtime sends the facts but no sentence: nothing is added.
-    mocks.invoke.mockResolvedValueOnce({ path: "/x/a.pdf", note: "image-only-slides=2" });
+    mocks.invoke.mockResolvedValueOnce({ path: "/x/a.pdf" });
     expect(await saveArtifactExport("c", "s", "artifacts/a/a.html", "pdf", { onNote })).toBe(
       "/x/a.pdf"
     );

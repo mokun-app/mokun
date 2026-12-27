@@ -146,7 +146,6 @@ function ChipTrigger({
   attention,
   providerWarning,
   thinkingLabel,
-  controllable,
   onToggle
 }: {
   mode: ThemeMode;
@@ -157,7 +156,6 @@ function ChipTrigger({
   attention: boolean;
   providerWarning: string | undefined;
   thinkingLabel: string | null;
-  controllable: boolean;
   onToggle: () => void;
 }): JSX.Element {
   const palette = paletteFor(mode);
@@ -194,11 +192,7 @@ function ChipTrigger({
           <span aria-hidden="true" className="cx-think-label" style={{ color: palette.inkMuted }}>
             ·
           </span>
-          <span
-            data-thinking-fixed={controllable ? undefined : ""}
-            className="cx-bar-text cx-think-label"
-            style={{ color: controllable ? palette.inkSecondary : palette.inkMuted }}
-          >
+          <span className="cx-bar-text cx-think-label" style={{ color: palette.inkSecondary }}>
             {thinkingLabel}
           </span>
         </>
@@ -363,16 +357,8 @@ export function ComposerModelThinkingPicker({
     ? chosen?.displayName?.trim() || (modelLabel ?? composerModelDisplayName)(activeModel)
     : uiText(modelMissing ? "chat.composer.chooseModel" : "chat.composer.model");
   const layout = useModelTriggerLayout();
-  const controllable = thinking !== undefined && thinking.variants.length > 0;
-  // Levels unknown until the provider declares them: the chip still reads "On".
   const thinkingLabel =
-    thinking && !modelMissing
-      ? thinkingPillLabel(
-          thinking.mode ?? thinking.variants[0]?.id ?? "on",
-          thinking.variants,
-          controllable || thinking.variants.length === 0
-        )
-      : null;
+    thinking && !modelMissing ? thinkingPillLabel(thinking.mode, thinking.variants) : null;
 
   return (
     <ComposerPopoverAnchor
@@ -416,7 +402,6 @@ export function ComposerModelThinkingPicker({
             attention={modelMissing && !activeModel}
             providerWarning={providerWarning}
             thinkingLabel={thinkingLabel}
-            controllable={controllable}
             onToggle={() => setOpen((value) => !value)}
           />
         )

@@ -34,11 +34,18 @@ export function supportsPreview(presentation: FilePresentation): boolean {
 export type ReadFailureKind = "too-large" | "binary" | "missing" | "error";
 
 /**
- * Runtime read refusals (`workspace-files.ts`): "File too large (…)" and
- * "Not a text file: …" carry `sizeBytes`; "File not found: …" means the file
- * is gone. Anything else is a plain error.
+ * Runtime read refusals (`workspace-files.ts`): `reason` names a missing or a binary file; the
+ * English texts stand in for a runtime that sends none. "File too large (…)" carries `sizeBytes`.
+ * Anything else is a plain error.
  */
-export function classifyReadFailure(error: string, sizeBytes?: number): ReadFailureKind {
+export function classifyReadFailure(refusal: {
+  error: string;
+  reason?: string;
+  sizeBytes?: number;
+}): ReadFailureKind {
+  const { error, reason, sizeBytes } = refusal;
+  if (reason === "file_not_found") return "missing";
+  if (reason === "not_text_file") return "binary";
   if (/^File not found\b/i.test(error)) return "missing";
   if (/too large/i.test(error)) return "too-large";
   if (/not a text file/i.test(error) || (sizeBytes !== undefined && /binary/i.test(error))) {
