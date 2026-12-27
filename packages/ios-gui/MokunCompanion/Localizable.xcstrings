@@ -4098,74 +4098,6 @@
         }
       }
     },
-    "A connection the automation needs is not connected." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Verbindung, die die Automation braucht, ist nicht verbunden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una conexión que la automatización necesita no está conectada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une connexion nécessaire à l’automatisation n’est pas connectée."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オートメーションに必要な接続が確立されていません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自动化所需的连接尚未连上。"
-          }
-        }
-      }
-    },
-    "A folder the automation watches is missing or unreadable." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Ordner, den die Automation beobachtet, fehlt oder lässt sich nicht lesen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Falta una carpeta que la automatización vigila o no se puede leer."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un dossier surveillé par l’automatisation est introuvable ou illisible."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オートメーションが監視しているフォルダが見つからないか、読み取れません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自动化监视的某个文件夹缺失或无法读取。"
-          }
-        }
-      }
-    },
     "A waiting run is paused, not cancelled. It asked for something its permissions do not cover and continues once you answer." : {
       "localizations" : {
         "de" : {
@@ -12460,40 +12392,6 @@
         }
       }
     },
-    "Its command is not allowed when unattended. Allow it on your %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sein Befehl ist ohne dich nicht erlaubt. Erlaube ihn auf deinem %@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su comando no está permitido sin supervisión. Permítelo en tu %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sa commande n’est pas autorisée sans surveillance. Autorisez-la sur votre %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このコマンドは無人実行では許可されていません。%@ で許可してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "它的命令在无人值守时不被允许。请在你的 %@ 上允许它。"
-          }
-        }
-      }
-    },
     "Jump to latest" : {
       "localizations" : {
         "de" : {
@@ -14609,40 +14507,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未连接到你的 %@。"
-          }
-        }
-      }
-    },
-    "Not trusted yet. Open the automation on your %@ and trust it first." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nicht vertraut. Öffne die Automation auf deinem %@ und vertraue ihr zuerst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no es de confianza. Abre la automatización en tu %@ y confía en ella primero."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore de confiance accordée. Ouvrez l’automatisation sur votre %@ et faites-lui d’abord confiance."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まだ信頼されていません。先に %@ でオートメーションを開いて信頼してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚未信任。请先在你的 %@ 上打开该自动化并信任它。"
           }
         }
       }
@@ -19589,74 +19453,6 @@
         }
       }
     },
-    "Skipped: the %@ was not running when it was due." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Übersprungen: Der %@ lief nicht, als der Lauf fällig war."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Omitido: el %@ no estaba encendido cuando tocaba."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ignoré : le %@ n’était pas actif à l’heure prévue."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スキップ：予定の時刻に %@ が動作していませんでした。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已跳过：到点时这台 %@ 没有在运行。"
-          }
-        }
-      }
-    },
-    "Skipped: the previous run was still going." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Übersprungen: Der vorherige Lauf lief noch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Omitido: la ejecución anterior seguía en curso."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ignoré : l’exécution précédente était encore en cours."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スキップ：前回の実行がまだ続いていました。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已跳过：上一次运行仍在进行。"
-          }
-        }
-      }
-    },
     "Slate" : {
       "comment" : "Project color name (VoiceOver)",
       "localizations" : {
@@ -21860,40 +21656,6 @@
         }
       }
     },
-    "The model cannot be reached." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Modell ist nicht erreichbar."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se puede acceder al modelo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le modèle est inaccessible."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "モデルに接続できません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法连接到模型。"
-          }
-        }
-      }
-    },
     "The page could not be opened." : {
       "localizations" : {
         "de" : {
@@ -22672,40 +22434,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此配对代码已失效。请在电脑上创建新代码。"
-          }
-        }
-      }
-    },
-    "This queued run was removed before it started." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser eingereihte Lauf wurde entfernt, bevor er startete."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta ejecución en cola se quitó antes de empezar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette exécution en file d’attente a été retirée avant de démarrer."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キューに入っていたこの実行は、開始前に削除されました。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这个排队中的运行在开始前已被移除。"
           }
         }
       }

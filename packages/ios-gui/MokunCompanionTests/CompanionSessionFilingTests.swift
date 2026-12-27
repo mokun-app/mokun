@@ -30,4 +30,18 @@ final class CompanionSessionFilingTests: XCTestCase {
         let group = try XCTUnwrap(api.projects.first { $0.id == "p" })
         XCTAssertEqual(group.sessions.map(\.id), ["pinned", "recent", "filed"])
     }
+
+    func testArchivedOrderIsTheSharedSessionListOrder() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contracts/session-list-order.json")
+        let table = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let all = try JSONDecoder().decode(
+            [SessionSummary].self, from: JSONSerialization.data(withJSONObject: try XCTUnwrap(table["rows"])))
+        let expected = try XCTUnwrap(table["expected"] as? [String])
+        let archived = Set(all.filter(\.isArchived).map(\.id))
+        XCTAssertFalse(archived.isEmpty)
+        XCTAssertEqual(ChatsListLayout.archived(all).map(\.id), expected.filter(archived.contains))
+    }
 }

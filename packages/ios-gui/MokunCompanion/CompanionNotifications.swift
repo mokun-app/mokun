@@ -187,30 +187,35 @@ enum CompanionNotificationPlanner {
         return plan
     }
 
+    /// The event an ended agent run announces. The runtime's `notifies` decides; for a Mac that does not send
+    /// it, a failed or blocked run always notifies and a finished one unless it is quiet or its agent says `never`.
+    static func agentRunEvent(_ run: CompanionAgentInboxRun) -> CompanionNotificationEvent? {
+        if let notifies = run.notifies {
+            guard notifies else { return nil }
+            return run.status == "completed" ? .runCompleted : .runFailed
+        }
+        guard !run.quiet else { return nil }
+        switch run.status {
+        case "failed", "blocked": return .runFailed
+        case "completed": return run.notifyMode == "never" ? nil : .runCompleted
+        default: return nil
+        }
+    }
+
     /// Agent runs that ended since `since` (epoch ms) and were not announced yet.
-    /// A failure always notifies; a finished run follows its agent's notify mode
-    /// (`never` stays in Results, a quiet run is never announced).
     static func agentRunNotices(
         runs: [CompanionAgentInboxRun], notified: Set<String>, since: Double,
         level: CompanionNotificationLevel, appIsActive: Bool, displayedSessionId: String?
     ) -> [CompanionNotice] {
         var notices: [CompanionNotice] = []
-        for run in runs where !notified.contains(run.sessionId) && !run.quiet {
-            guard let endedAt = run.endedAt, endedAt >= since else { continue }
-            let event: CompanionNotificationEvent
-            switch run.status {
-            case "failed", "blocked": event = .runFailed
-            case "completed":
-                guard run.notifyMode != "never" else { continue }
-                event = .runCompleted
-            default: continue
-            }
+        for run in runs where !notified.contains(run.sessionId) {
+            guard let endedAt = run.endedAt, endedAt >= since, let event = agentRunEvent(run) else { continue }
             guard shouldPost(event, level: level, appIsActive: appIsActive,
                              sessionFocused: run.sessionId == displayedSessionId) else { continue }
             let title = run.title.isEmpty ? run.agent : run.title
             let body = event == .runCompleted
                 ? String(localized: "Response ready.")
-                : truncate(run.reason?.nilIfEmpty.map(CompanionAgentProblemText.humanize) ?? String(localized: "The run failed."))
+                : truncate(run.reasonText?.nilIfEmpty ?? String(localized: "The run failed."))
             notices.append(CompanionNotice(
                 id: runIdentifier(run.sessionId), title: title, body: body,
                 sessionId: run.hasChat ? run.sessionId : nil))

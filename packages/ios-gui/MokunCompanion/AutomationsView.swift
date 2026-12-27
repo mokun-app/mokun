@@ -49,7 +49,8 @@ struct AutomationsView: View {
             }
         }
         .refreshable { await reload() }
-        .task { await reload() }
+        // Row statuses come with the roster read, so it follows the pushed status.
+        .task(id: status) { await loadAgents() }
         // One load per input state: a newer filter's task cancels the older one, so a slow old answer never lands.
         .task(id: RunsInput(filter: filter, unread: status.unreadCount, waiting: status.waiting)) { await loadRuns() }
         .confirmationDialog(
@@ -254,7 +255,7 @@ struct AutomationsView: View {
         case "waiting": return "\(String(localized: "Waiting for you")) · \(when)"
         default:
             if run.problem {
-                let why = run.reason?.nilIfEmpty.map(CompanionAgentProblemText.humanize) ?? String(localized: "Failed")
+                let why = run.reasonText?.nilIfEmpty ?? String(localized: "Failed")
                 return "\([why, CompanionAgentProblemText.skipped(run.skipCount)].compactMap { $0 }.joined(separator: " ")) · \(when)"
             }
             if run.status == "skipped", let skipped = CompanionAgentProblemText.skipped(run.skipCount) { return "\(skipped) · \(when)" }
@@ -274,23 +275,7 @@ struct AutomationsView: View {
             ForEach(agents) { agent in
                 VStack(alignment: .leading, spacing: CompanionSpace.s8) {
                     HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: CompanionSpace.s2) {
-                            Text(agent.title)
-                                .companionFont(CompanionTheme.chrome(CompanionIconSize.toolbar, weight: .semibold))
-                                .foregroundStyle(CompanionTheme.ink)
-                            if needsTrust(agent) {
-                                Label("Trust on your \(HostKind.current.name)", systemImage: "lock.shield")
-                                    .companionFont(CompanionTheme.chrome(CompanionType.caption, weight: .semibold))
-                                    .foregroundStyle(CompanionTheme.warning)
-                                Text("It does not run on its own, and Run now is refused, until you trust it on your \(HostKind.current.name).")
-                                    .companionFont(CompanionTheme.chrome(CompanionType.sectionLabel))
-                                    .foregroundStyle(CompanionTheme.inkMuted)
-                            } else if let next = nextRun(agent) {
-                                Text(next)
-                                    .companionFont(CompanionTheme.chrome(CompanionType.caption))
-                                    .foregroundStyle(CompanionTheme.inkMuted)
-                            }
-                        }
+                        AutomationsAgentFacts(agent: agent, needsTrust: needsTrust(agent), nextRun: nextRun(agent))
                         Spacer(minLength: 8)
                         if agent.writeScope != nil {
                             // The switch says what it does; a paused automation reads as an off "Active".
@@ -360,12 +345,11 @@ struct AutomationsView: View {
     }
 
     private func loadAgents() async {
-        if let loaded = await api.listAgents() {
-            agents = loaded
-            agentsFailed = false
-        } else {
-            agentsFailed = true
-        }
+        let loaded = await api.listAgents()
+        // A newer status replaced this read.
+        guard !Task.isCancelled else { return }
+        if let loaded { agents = loaded }
+        agentsFailed = loaded == nil
     }
 
     private func open(_ sessionId: String) {

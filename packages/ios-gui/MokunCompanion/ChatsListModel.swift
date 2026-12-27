@@ -42,9 +42,13 @@ struct ChatsListLayout: Equatable {
         return ChatsListLayout(rows: rows, archivedCount: inScope.count - active.count)
     }
 
-    /// Archived chats of every project, most recently archived first.
+    /// Archived chats of every project, most recently archived first, ties by ascending id
+    /// (`contracts/session-list-order.json`).
     static func archived(_ sessions: [SessionSummary]) -> [SessionSummary] {
-        sessions.filter { $0.isArchived && !$0.isCode }.sorted { ($0.archivedAt ?? 0) > ($1.archivedAt ?? 0) }
+        sessions.filter { $0.isArchived && !$0.isCode }.sorted { a, b in
+            let (first, second) = (a.archivedAt ?? 0, b.archivedAt ?? 0)
+            return first != second ? first > second : a.id < b.id
+        }
     }
 }
 

@@ -222,7 +222,7 @@ final class CompanionAgentsTests: XCTestCase {
         XCTAssertEqual(item.askId, "call-1")
     }
 
-    func testTrustSkipCountAndProblemCodesAreWordedNeverShownRaw() throws {
+    func testTrustAndSkipCountsDecode() throws {
         let roster = #"{"result":{"success":true,"agents":[{"name":"a","trust":"untrusted","projectId":"p1"},{"name":"b","trust":"changed"},{"name":"c","trust":"trusted"},{"name":"d"}]}}"#
         let agents = try XCTUnwrap(JSONDecoder().decode(
             CompanionAgentsReply<CompanionAgentListResult>.self, from: Data(roster.utf8)).result?.agents)
@@ -233,13 +233,6 @@ final class CompanionAgentsTests: XCTestCase {
         XCTAssertEqual(state.agentsStatus?.agents.first?.needsTrust, true)
         XCTAssertEqual(state.agentsStatus?.agents.first?.problemCount, 2)
 
-        for code in ["needs_trust", "model_unreachable", "folder_missing", "agent_busy", "missed", "future_code"] {
-            XCTAssertFalse(CompanionAgentProblemText.sentence(code: code).contains(code), code)
-        }
-        XCTAssertFalse(CompanionAgentProblemText.humanize("needs_trust:digest").contains("needs_trust"))
-        XCTAssertFalse(CompanionAgentProblemText.humanize("agent_busy").contains("agent_busy"))
-        XCTAssertEqual(CompanionAgentProblemText.humanize("Model offline"), "Model offline")
-
         XCTAssertNil(CompanionAgentProblemText.skipped(nil))
         XCTAssertNil(CompanionAgentProblemText.skipped(1))
         XCTAssertEqual(CompanionAgentProblemText.skipped(12), "Skipped 12\u{00D7}")
@@ -247,18 +240,5 @@ final class CompanionAgentsTests: XCTestCase {
         let run = try XCTUnwrap(JSONDecoder().decode(
             CompanionAgentsReply<CompanionAgentInboxResult>.self, from: Data(inbox.utf8)).result?.runs?.first)
         XCTAssertEqual(run.skipCount, 12)
-    }
-
-    func testAFailedRunSaysWhyFromTheCodesAPhoneGets() throws {
-        let run = try JSONDecoder().decode(CompanionAgentInboxRun.self, from: Data(#"""
-        {"sessionId":"r","agent":"digest","title":"Daily digest","status":"blocked","problem":true,"endedAt":1000,
-         "reasonCodes":["model_unreachable","folder_missing"]}
-        """#.utf8))
-        let words = CompanionAgentProblemText.humanize(try XCTUnwrap(run.reason))
-        XCTAssertEqual(words, ["model_unreachable", "folder_missing"].map(CompanionAgentProblemText.sentence(code:)).joined(separator: " "))
-        let notice = CompanionNotificationPlanner.agentRunNotices(
-            runs: [run], notified: [], since: 0, level: .all, appIsActive: false, displayedSessionId: nil).first
-        XCTAssertEqual(notice?.body.contains("model_unreachable"), false)
-        XCTAssertEqual(notice?.body.hasPrefix(CompanionAgentProblemText.sentence(code: "model_unreachable")), true)
     }
 }

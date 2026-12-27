@@ -42,11 +42,13 @@ extension CompanionAPI {
         let error: String?
         /// Where a newer Mac puts the cause when it sends no `error`.
         let reason: String?
+        /// Set when `error` is a machine code and not a sentence.
+        let errorCode: String?
         let sessionId: String?
         /// A refused `runAgent`: the facts that stopped it.
         let problems: [CompanionAgentProblem]
 
-        private enum CodingKeys: String, CodingKey { case success, error, reason, sessionId, blocked }
+        private enum CodingKeys: String, CodingKey { case success, error, reason, errorCode, sessionId, blocked }
         private enum BlockedKeys: String, CodingKey { case problems }
 
         init(from decoder: Decoder) throws {
@@ -54,6 +56,7 @@ extension CompanionAPI {
             success = try? c.decodeIfPresent(Bool.self, forKey: .success)
             error = try? c.decodeIfPresent(String.self, forKey: .error)
             reason = try? c.decodeIfPresent(String.self, forKey: .reason)
+            errorCode = try? c.decodeIfPresent(String.self, forKey: .errorCode)
             sessionId = try? c.decodeIfPresent(String.self, forKey: .sessionId)
             let blocked = try? c.nestedContainer(keyedBy: BlockedKeys.self, forKey: .blocked)
             problems = blocked.flatMap {
@@ -74,10 +77,9 @@ extension CompanionAPI {
         if cause == "stale_ask" {
             return String(localized: "This request was already answered or has changed. Open the run to see what it asks now.")
         }
-        if !result.problems.isEmpty {
-            return result.problems.map { CompanionAgentProblemText.sentence(code: $0.code) }.joined(separator: " ")
-        }
-        return cause.map(CompanionAgentProblemText.humanize) ?? ""
+        if !result.problems.isEmpty { return CompanionAgentProblemText.sentences(result.problems) }
+        if result.errorCode != nil { return CompanionAgentProblemText.unknown }
+        return cause ?? ""
     }
 
     /// Starts a run chat now; returns its chat id.

@@ -127,10 +127,3 @@ private struct LossyStep: Decodable {
         step = try? CompanionSubAgentStep(from: decoder)
     }
 }
-
-extension KeyedDecodingContainer {
-    /// A field that is absent, null or reshaped reads as nil.
-    fileprivate func lenient<T: Decodable>(_ type: T.Type, _ key: Key) -> T? {
-        (try? decodeIfPresent(type, forKey: key)) ?? nil
-    }
-}
