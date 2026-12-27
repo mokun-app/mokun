@@ -4,8 +4,6 @@ import androidx.compose.runtime.Immutable
 import app.mokun.client.wire.ApprovalMode
 import app.mokun.client.wire.ModelChoice
 import app.mokun.client.wire.ThinkingCapabilities
-import app.mokun.kit.run.ThinkingLevelCatalog
-import app.mokun.kit.run.ThinkingLevelClamp
 
 /** Which glyph a thinking level wears. */
 internal enum class ThinkingGlyph { Quick, Deep, On, Other }
@@ -25,20 +23,12 @@ internal object ThinkingChoices {
         return fallbackIds.map { ThinkingChoice(it, null, glyph(it), enabled = caps == null) }
     }
 
-    /**
-     * The level the picker marks: the runtime's resolved level; without it, the stored setting mapped
-     * onto the model's own levels.
-     */
-    fun effective(stored: String, caps: ThinkingCapabilities?, effective: String?): String {
-        if (!effective.isNullOrEmpty()) return effective
-        if (caps == null) return stored
-        val catalog = ThinkingLevelCatalog(caps.isControllable, caps.levels.map { it.id }, caps.defaultLevelId.orEmpty())
-        return ThinkingLevelClamp.clamp(stored, catalog)
-    }
+    /** The level the picker marks: the runtime's resolved level; the stored app setting until a state with it arrives. */
+    fun effective(stored: String, effective: String?): String = if (effective.isNullOrEmpty()) stored else effective
 
     /** The row's value: the marked level's label, else its id as a word; null when the screen words it. */
     fun currentLabel(stored: String, caps: ThinkingCapabilities?, effective: String?): String? {
-        val shown = effective(stored, caps, effective)
+        val shown = effective(stored, effective)
         val choice = choices(caps).firstOrNull { it.id == shown }
         return if (choice != null) choice.label else displayLabel(shown)
     }

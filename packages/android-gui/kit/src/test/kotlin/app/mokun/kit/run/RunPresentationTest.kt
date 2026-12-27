@@ -119,13 +119,4 @@ class RunPresentationTest {
             assertEquals(c["label"].text(), ContextUsage.compactTokens(c["tokens"].asLong()!!), c.label())
         }
     }
-
-    @Test
-    fun thinkingLevel() {
-        for (c in cases("thinkingLevel")) {
-            val k = c.getValue("catalog").jsonObject
-            val catalog = ThinkingLevelCatalog(k.flag("controllable"), k["levelIds"].strings()!!, k["defaultLevelId"].text()!!)
-            assertEquals(c["expect"].text(), ThinkingLevelClamp.clamp(c["stored"].text()!!, catalog), c.label())
-        }
-    }
 }

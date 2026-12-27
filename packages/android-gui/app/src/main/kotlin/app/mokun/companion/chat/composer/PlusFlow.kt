@@ -53,7 +53,7 @@ internal class PlusFlow(
         val picked = composer.draftModel.value
         val model = picked?.model ?: run?.activeModel
         val caps = run?.chatThinkingCapabilities
-        val shown = ThinkingChoices.effective(stored.value, caps, run?.chatThinkingEffective)
+        val shown = ThinkingChoices.effective(stored.value, run?.chatThinkingEffective)
         val groups = ModelChoices.groups(run?.modelChoices, run?.availableModels.orEmpty(), picked?.provider ?: run?.activeProvider, model)
         data.update {
             it.copy(

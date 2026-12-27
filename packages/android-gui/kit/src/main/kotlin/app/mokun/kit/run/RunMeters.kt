@@ -71,19 +71,3 @@ public data class ContextUsage(
         private fun oneDecimal(value: Double): String = BigDecimal(value).setScale(1, RoundingMode.HALF_EVEN).toPlainString()
     }
 }
-
-/** The thinking levels a model offers. */
-public data class ThinkingLevelCatalog(val controllable: Boolean, val levelIds: List<String>, val defaultLevelId: String)
-
-public object ThinkingLevelClamp {
-    /** Catalog ids a legacy alias stands for, best first. */
-    private val aliases = mapOf("fast" to listOf("off", "none"), "deep" to listOf("max", "high", "on"))
-
-    /** A stored level the model does not offer maps onto the model's own catalog. */
-    public fun clamp(stored: String, catalog: ThinkingLevelCatalog): String {
-        val fallback = catalog.defaultLevelId.ifEmpty { "auto" }
-        if (!catalog.controllable) return fallback
-        if (catalog.levelIds.isEmpty() || stored in catalog.levelIds) return stored
-        return aliases[stored]?.firstOrNull { it in catalog.levelIds } ?: fallback
-    }
-}
