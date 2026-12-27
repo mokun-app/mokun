@@ -75,8 +75,8 @@ describe("host-side git spawns", () => {
   const starters = filesStartingGit();
 
   it("find the git spawns this ratchet is about", () => {
-    expect(starters.length).toBeGreaterThan(5);
-    expect(starters.map((entry) => entry.rel)).toContain("tools/git/git-tools.ts");
+    expect(starters.length).toBeGreaterThan(4);
+    expect(starters.map((entry) => entry.rel)).toContain("workspace/host-git.ts");
   });
 
   it("go through workspace/host-git.ts", () => {
@@ -90,6 +90,65 @@ describe("host-side git spawns", () => {
   it("keep the allowlist honest", () => {
     const spawning = new Set(starters.map((entry) => entry.rel));
     for (const rel of Object.keys(OTHER_CONTRACT)) expect(spawning.has(rel)).toBe(true);
+  });
+});
+
+/** Reads of work tree or history content: they go through `gitRead` or `hostGit*`, which harden them. */
+const CONTENT_READS = new Set(["diff", "log", "ls-files", "show", "status"]);
+
+/**
+ * A call that starts a read around the hardening: the contained exec outside its
+ * one caller, or a content read handed to `git` / `runHostProgram` directly.
+ */
+export function unhardenedReads(rel: string, text: string): string[] {
+  const source = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true);
+  const found: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+      const name = node.expression.text;
+      if (name === "runContainedExecFile" && rel !== "tools/git/git-read.ts") found.push(name);
+      const [program, argv] = node.arguments;
+      const direct = name === "runHostProgram" || /^(exec|spawn)/.test(name);
+      if (direct && program && ts.isStringLiteralLike(program) && program.text === "git") {
+        const verb = argv && ts.isArrayLiteralExpression(argv) ? argv.elements[0] : undefined;
+        if (verb && ts.isStringLiteralLike(verb) && CONTENT_READS.has(verb.text)) {
+          found.push(`${name} git ${verb.text}`);
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}
+
+describe("read-only git calls", () => {
+  it("run on the hardened helpers", () => {
+    const strays: string[] = [];
+    for (const abs of listProductTsFiles()) {
+      const normalized = abs.split(path.sep).join("/");
+      if (!normalized.includes(RUNTIME_SRC_MARKER)) continue;
+      const rel = normalized.slice(
+        normalized.indexOf(RUNTIME_SRC_MARKER) + RUNTIME_SRC_MARKER.length
+      );
+      if (rel in OTHER_CONTRACT) continue;
+      strays.push(...unhardenedReads(rel, readFileSync(abs, "utf8")).map((s) => `${rel}: ${s}`));
+    }
+    expect(strays).toEqual([]);
+  });
+
+  it("flags a read that goes around them", () => {
+    expect(unhardenedReads("tools/x.ts", `runContainedExecFile("git", args, o);`)).toEqual([
+      "runContainedExecFile"
+    ]);
+    expect(unhardenedReads("tools/x.ts", `runHostProgram("git", ["diff", "-U3"], o);`)).toEqual([
+      "runHostProgram git diff"
+    ]);
+    expect(unhardenedReads("tools/x.ts", `execFileSync("git", ["log"]);`)).toEqual([
+      "execFileSync git log"
+    ]);
+    expect(unhardenedReads("tools/x.ts", `runHostProgram("git", ["add", "."], o);`)).toEqual([]);
+    expect(unhardenedReads("tools/x.ts", `gitRead(["diff"], o);`)).toEqual([]);
   });
 });
 

@@ -13,7 +13,7 @@ import {
 import { isCredentialFilePath, isCredentialTemplateName } from "../../utils/redaction.js";
 import { runHostProgram } from "../../workspace/host-git.js";
 import { gitErrorDetail, refTip, retryWait, stoppedByHarness } from "./git-failure.js";
-import { execGitTool } from "./git-pr-tools.js";
+import { gitRead } from "./git-read.js";
 
 const pushDeadline = () => gitHookDeadline("push", GIT_NETWORK_CEILING_MS);
 
@@ -31,7 +31,7 @@ export async function gitStatus(workspaceRoot: string) {
   try {
     let isRepo: string;
     try {
-      ({ stdout: isRepo } = await execGitTool("git", ["rev-parse", "--is-inside-work-tree"], {
+      ({ stdout: isRepo } = await gitRead(["rev-parse", "--is-inside-work-tree"], {
         cwd: workspaceRoot,
         learn: gitDeadline("rev-parse", 5000)
       }));
@@ -42,15 +42,15 @@ export async function gitStatus(workspaceRoot: string) {
     if (!isRepo.trim()) return JSON.stringify(noRepositoryResult());
     const [branch, stagedRaw, unstagedRaw, untrackedRaw] = await Promise.all([
       resolveCurrentBranch(workspaceRoot),
-      execGitTool("git", ["diff", "--cached", "--name-only", "-z"], {
+      gitRead(["diff", "--cached", "--name-only", "-z"], {
         cwd: workspaceRoot,
         maxBuffer: 512 * 1024
       }),
-      execGitTool("git", ["diff", "--name-only", "-z"], {
+      gitRead(["diff", "--name-only", "-z"], {
         cwd: workspaceRoot,
         maxBuffer: 512 * 1024
       }),
-      execGitTool("git", ["ls-files", "--others", "--exclude-standard", "-z"], {
+      gitRead(["ls-files", "--others", "--exclude-standard", "-z"], {
         cwd: workspaceRoot,
         maxBuffer: 512 * 1024
       })
@@ -83,7 +83,7 @@ async function changedCredentialFiles(
   mode: string[],
   fileArg: string[]
 ): Promise<string[]> {
-  const { stdout } = await execGitTool("git", [...mode, "--name-only", "-z", ...fileArg], {
+  const { stdout } = await gitRead([...mode, "--name-only", "-z", ...fileArg], {
     cwd: workspaceRoot,
     maxBuffer: 512 * 1024
   });
@@ -105,7 +105,7 @@ export async function gitDiff(workspaceRoot: string, args: Record<string, unknow
     const omitted = await changedCredentialFiles(workspaceRoot, mode, fileArg);
     const scope = fileArg.length > 0 ? fileArg : omitted.length > 0 ? ["--", ":(top)"] : [];
     const pathspec = [...scope, ...omitted.map((name) => `:(top,exclude,literal)${name}`)];
-    const { stdout } = await execGitTool("git", [...mode, "-U3", ...pathspec], {
+    const { stdout } = await gitRead([...mode, "-U3", ...pathspec], {
       cwd: workspaceRoot,
       maxBuffer: 2 * 1024 * 1024
     });
@@ -133,8 +133,7 @@ export async function gitLog(workspaceRoot: string, args: Record<string, unknown
       100
     );
     const fileArg = typeof args.file === "string" && args.file ? ["--", args.file] : [];
-    const { stdout } = await execGitTool(
-      "git",
+    const { stdout } = await gitRead(
       ["log", `--max-count=${maxCount}`, "--format=%H|%h|%an|%ad|%s", "--date=short", ...fileArg],
       { cwd: workspaceRoot, learn: gitDeadline("log", 10_000) }
     );

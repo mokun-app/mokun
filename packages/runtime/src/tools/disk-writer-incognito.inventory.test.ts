@@ -97,6 +97,7 @@ const NO_CHAT_CONTENT = [
   "web/web-donsetch-ghost.ts",
   "document/fixtures/cowork-corpus.ts",
   "document/fixtures/cowork-formats.ts",
+  "git/git-read-test-support.ts",
   "document/media-transcription.ts",
   "mcp-allowlist-policy.ts",
   "run-analysis/run-analysis-kernel-spawn.ts",

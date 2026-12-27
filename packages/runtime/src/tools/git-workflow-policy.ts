@@ -7,29 +7,9 @@
 
 import path from "node:path";
 import { gitDeadline } from "../platform/learned-exec.js";
-import { runContainedExecFile } from "../sandbox/run-user-command.js";
-import type { LearnedDeadlineSpec } from "../utils/learned-deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
-import { HOST_GIT_LOCALE_ENV, hostGitToolArgs } from "../workspace/host-git.js";
 import { validateSandbox } from "../workspace/guards.js";
-
-function execFile(
-  file: string,
-  args: string[],
-  options: {
-    cwd: string;
-    timeout?: number;
-    maxBuffer?: number;
-    /** A learned deadline instead of the fixed `timeout`. */
-    learn?: LearnedDeadlineSpec;
-  }
-): Promise<{ stdout: string; stderr: string }> {
-  return runContainedExecFile(file, file === "git" ? hostGitToolArgs(args) : args, {
-    ...options,
-    extraEnv: HOST_GIT_LOCALE_ENV,
-    fullNetwork: true
-  });
-}
+import { gitRead } from "./git/git-read.js";
 
 const CONVENTIONAL_COMMIT_RE =
   /^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9._-]+\))?!?:\s/i;
@@ -43,7 +23,7 @@ export interface WorktreePathVerdict {
 /** The checked-out branch, also before its first commit; `HEAD` when detached. */
 export async function resolveCurrentBranch(workspaceRoot: string): Promise<string> {
   try {
-    const { stdout } = await execFile("git", ["symbolic-ref", "--short", "--quiet", "HEAD"], {
+    const { stdout } = await gitRead(["symbolic-ref", "--short", "--quiet", "HEAD"], {
       cwd: workspaceRoot,
       learn: gitDeadline("rev-parse", 5000)
     });

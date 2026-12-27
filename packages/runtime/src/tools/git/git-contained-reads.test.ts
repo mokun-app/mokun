@@ -55,7 +55,7 @@ function spawnedReads(): Array<{ wrapped: boolean; line: string }> {
 describe.skipIf(process.platform !== "darwin")("git reads under a sandboxed plan", () => {
   beforeEach(() => {
     spawned.length = 0;
-    setShellSandboxRuntimeConfig({ mode: "require" });
+    setShellSandboxRuntimeConfig({ mode: "require", fullNetwork: true });
   });
   afterEach(() => resetShellSandboxRuntimeConfig());
 
@@ -83,6 +83,16 @@ describe.skipIf(process.platform !== "darwin")("git reads under a sandboxed plan
     expect(JSON.parse(await gitDiff(root, {})).diff).toContain("+two");
     expect(JSON.parse(await gitLog(root, {})).entries).toMatchObject([{ message: "add notes" }]);
     expectContained("rev-parse", "diff", "ls-files", "log");
+  });
+
+  it("grants no network, even where the shell has it", async () => {
+    await gitStatus(repository());
+    const profiles = spawned.map((argv) => argv[2] ?? "");
+    expect(profiles.length).toBeGreaterThan(3);
+    for (const profile of profiles) {
+      expect(profile).toContain("network-outbound");
+      expect(profile).not.toContain("(allow network-outbound)");
+    }
   });
 
   it("probes the upstream before a pull request is created", async () => {

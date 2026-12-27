@@ -8,17 +8,18 @@
  * host-side call therefore starts from the same `-c` overrides, whoever wrote
  * the config:
  *
- *  - inspect / read-only calls (status strip, diff view, file search, scans,
- *    worktree plumbing) also switch hooks off and read diffs without external
- *    diff programs or textconv;
+ *  - inspect calls (status strip, diff view, file search, scans, worktree
+ *    plumbing) also switch hooks off and read diffs without external diff
+ *    programs or textconv; a read among them runs under
+ *    `git-read-hardening.ts` (no filter for status / diff, no network);
  *  - the git tool keeps hooks, because a commit running the project's hooks is
  *    the feature, and turns off the fsmonitor only.
  *
  * What the sandboxed shell wrote into the repository's control files (config,
  * hooks, attributes) is caught lazily by the tripwire (`git-control-tripwire.ts`):
  * the git tool is gated on it (`gateGitControl`), and while it differs from
- * the accepted state, inspect calls also switch every configured filter driver
- * off, because `status` and `diff` run those.
+ * the accepted state, the other inspect calls (a worktree add, an apply) also
+ * switch every configured filter driver off.
  *
  * The git tool's commit, push and PR create run here too (`runHostProgram`):
  * the keychain, ssh keys and the `gh` login live outside the shell sandbox. They
@@ -41,12 +42,20 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import type { Readable, Writable } from "node:stream";
 import { promisify } from "node:util";
 
-import { execFileLearned } from "../platform/learned-exec.js";
+import { execFileLearned, gitDeadline } from "../platform/learned-exec.js";
 import { buildUserToolEnv } from "../platform/user-tool-env.js";
 import type { LearnedDeadlineSpec } from "../utils/learned-deadline.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { createGitControlFileStore, type GitControlStore } from "./git-control-store.js";
 import { createGitControlTripwire } from "./git-control-tripwire.js";
+import {
+  GIT_READ_CONFIG,
+  GIT_READ_ENV,
+  GIT_READ_PROBE_MAX_BYTES,
+  gitReadFilterSettings,
+  isGitRead,
+  withoutDiffPrograms
+} from "./git-read-hardening.js";
 import {
   createRepositoryOwnershipClaim,
   sandboxAccounts,
@@ -55,9 +64,6 @@ import {
 } from "./windows-repo-ownership.js";
 
 const execFileAsync = promisify(execFileCallback);
-
-const NEVER_RUN_FSMONITOR = ["core.fsmonitor=false"] as const;
-const NEVER_RUN_HOOKS = ["core.hooksPath=/dev/null"] as const;
 
 function configArgs(settings: readonly string[]): string[] {
   return settings.flatMap((setting) => ["-c", setting]);
@@ -95,20 +101,7 @@ export function hostGitEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.Proces
 }
 
 /** Overrides every host-side git call carries: the repository config cannot start a daemon. */
-export const HOST_GIT_BASE_CONFIG: readonly string[] = NEVER_RUN_FSMONITOR;
-
-/** Base plus no hooks: for calls that only read or inspect. */
-export const HOST_GIT_INSPECT_CONFIG: readonly string[] = [
-  ...NEVER_RUN_FSMONITOR,
-  ...NEVER_RUN_HOOKS
-];
-
-/** `git diff` runs a configured external program or textconv filter unless told not to. */
-function withoutDiffPrograms(args: readonly string[]): string[] {
-  return args[0] === "diff"
-    ? ["diff", "--no-ext-diff", "--no-textconv", ...args.slice(1)]
-    : [...args];
-}
+export const HOST_GIT_BASE_CONFIG: readonly string[] = ["core.fsmonitor=false"];
 
 let controlStore: GitControlStore | undefined;
 
@@ -133,7 +126,7 @@ const HOST_GIT_PROBE_TIMEOUT_MS = 5000;
 /** Whether git accepts the repository at `toplevel` as it is: its ownership included. */
 function gitAcceptsRepository(toplevel: string): boolean {
   try {
-    execFileSync("git", [...configArgs(HOST_GIT_INSPECT_CONFIG), "rev-parse", "--git-dir"], {
+    execFileSync("git", [...configArgs(GIT_READ_CONFIG), "rev-parse", "--git-dir"], {
       cwd: toplevel,
       timeout: HOST_GIT_PROBE_TIMEOUT_MS,
       stdio: "ignore",
@@ -152,7 +145,7 @@ const tripwire = createGitControlTripwire(
     execFileSync(
       "git",
       [
-        ...configArgs([...HOST_GIT_INSPECT_CONFIG, safeDirectorySetting(cwd)]),
+        ...configArgs([...GIT_READ_CONFIG, safeDirectorySetting(cwd)]),
         "config",
         "--list",
         "--show-origin",
@@ -204,15 +197,40 @@ function filterDriversOff(cwd: string): string[] {
 }
 
 /**
- * argv for an inspect / read-only call. With `cwd`, configured filter drivers
- * are off while the git control files differ from the accepted ones.
+ * argv for an inspect call. With `cwd`, configured filter drivers are off while
+ * the git control files differ from the accepted ones; `filterOff` is what a
+ * read switches off whatever their state (`gitReadFilterSettings`).
  */
-export function hostGitInspectArgs(args: readonly string[], cwd?: string): string[] {
+export function hostGitInspectArgs(
+  args: readonly string[],
+  cwd?: string,
+  filterOff: readonly string[] = []
+): string[] {
   return [
-    ...configArgs(HOST_GIT_INSPECT_CONFIG),
+    "--no-pager",
+    ...configArgs(GIT_READ_CONFIG),
     ...configArgs(cwd === undefined ? [] : filterDriversOff(cwd)),
+    ...configArgs(filterOff),
     ...withoutDiffPrograms(args)
   ];
+}
+
+/** A read neither prompts, writes the index nor fetches. */
+function inspectEnv(args: readonly string[]): NodeJS.ProcessEnv {
+  return isGitRead(args) ? { ...hostGitEnv(), ...GIT_READ_ENV } : hostGitEnv();
+}
+
+async function hardenedInspectArgs(args: readonly string[], cwd: string): Promise<string[]> {
+  const filterOff = await gitReadFilterSettings(args, async (probe) => {
+    const { stdout } = await execFileLearned(
+      "git",
+      hostGitInspectArgs(probe, cwd),
+      { cwd, env: inspectEnv(probe), maxBuffer: GIT_READ_PROBE_MAX_BYTES },
+      gitDeadline("read-probe", 10_000)
+    );
+    return stdout;
+  });
+  return hostGitInspectArgs(args, cwd, filterOff);
 }
 
 /** Environment a host git adds when it fetches a remote the user named: no prompt, no LFS download of smudge-filtered blobs. */
@@ -235,7 +253,7 @@ export function hostGitFetchArgs(
 ): string[] {
   return [
     ...configArgs([
-      ...HOST_GIT_INSPECT_CONFIG,
+      ...GIT_READ_CONFIG,
       `protocol.file.allow=${options.allowLocalFile ? "user" : "never"}`
     ]),
     ...args
@@ -253,14 +271,14 @@ export interface HostGitOptions {
   maxBuffer?: number;
 }
 
-/** Run an inspect / read-only git command; rejects on a non-zero exit like `execFile`. */
-export function hostGit(
+/** Run an inspect git command; rejects on a non-zero exit like `execFile`. */
+export async function hostGit(
   args: readonly string[],
   options: HostGitOptions
 ): Promise<{ stdout: string; stderr: string }> {
-  return execFileAsync("git", hostGitInspectArgs(args, options.cwd ?? process.cwd()), {
+  return execFileAsync("git", await hardenedInspectArgs(args, options.cwd ?? process.cwd()), {
     ...options,
-    env: hostGitEnv(),
+    env: inspectEnv(args),
     encoding: "utf8"
   });
 }
@@ -269,46 +287,50 @@ export function hostGit(
 export function hostGitSync(args: readonly string[], options: HostGitOptions): string {
   return execFileSync("git", hostGitInspectArgs(args, options.cwd ?? process.cwd()), {
     ...options,
-    env: hostGitEnv(),
+    env: inspectEnv(args),
     encoding: "utf8",
     stdio: ["ignore", "pipe", "ignore"]
   });
 }
 
 /** {@link hostGit} under a learned deadline (`gitDeadline`) instead of a fixed timeout. */
-export function hostGitLearned(
+export async function hostGitLearned(
   args: readonly string[],
   options: Omit<HostGitOptions, "timeout">,
   learn: LearnedDeadlineSpec
 ): Promise<{ stdout: string; stderr: string }> {
   return execFileLearned(
     "git",
-    hostGitInspectArgs(args, options.cwd ?? process.cwd()),
-    { ...options, env: hostGitEnv() },
+    await hardenedInspectArgs(args, options.cwd ?? process.cwd()),
+    { ...options, env: inspectEnv(args) },
     learn
   );
 }
 
-/** {@link hostGit} with raw bytes; the child stays reachable for a command that reads stdin. */
+/**
+ * {@link hostGit} with raw bytes; the child stays reachable for a command that
+ * reads stdin. Filters stay as configured: the diff that mirrors a checkout
+ * into a worktree feeds an apply that runs them.
+ */
 export function hostGitBuffer(
   args: readonly string[],
   options: HostGitOptions
 ): PromiseWithChild<{ stdout: Buffer; stderr: Buffer }> {
   return execFileAsync("git", hostGitInspectArgs(args, options.cwd ?? process.cwd()), {
     ...options,
-    env: hostGitEnv(),
+    env: inspectEnv(args),
     encoding: "buffer"
   });
 }
 
-/** Streaming variant for a command that reads its input from stdin (`git apply`). */
+/** Streaming variant for a command fed on stdin (`git apply`). */
 export function spawnHostGit(
   args: readonly string[],
   options: { cwd: string }
 ): ChildProcessByStdio<Writable, Readable, Readable> {
   return spawn("git", hostGitInspectArgs(args, options.cwd), {
     cwd: options.cwd,
-    env: hostGitEnv(),
+    env: inspectEnv(args),
     stdio: ["pipe", "pipe", "pipe"]
   });
 }

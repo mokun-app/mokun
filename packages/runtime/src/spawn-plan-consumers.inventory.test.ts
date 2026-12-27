@@ -21,7 +21,7 @@ const UNCHECKED_PLAN_ALLOW: Record<string, string> = {
   "packages/runtime/src/agent/agent-runs/script-run.ts#runAgentScript":
     "script agent: the command is the user's own agent definition, not model text; in prefer mode a missing OS sandbox is the defined passthrough, as for the shell tool",
   "packages/runtime/src/sandbox/run-user-command.ts#runContainedExecFile":
-    "git reads of the git tool only (branch, status, diff, log, upstream): fixed program and subcommands behind the git control gate; without an OS sandbox they run on the host, as its commit and push do"
+    "git reads of the git tool only (tools/git/git-read.ts): fixed program and subcommands, no network; without an OS sandbox they run on the host, hardened so the repository cannot run a program through them"
 };
 
 /** The plan owner and its wrapper `resolveShellPlan`, whose result carries `containment` instead of `sandboxed`. */

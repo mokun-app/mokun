@@ -162,7 +162,7 @@ Three words come up in every entry:
 
 - **Meaning:** the content digests of the files git itself reads to decide what to run — repository and per-worktree config, included config files, the effective hooks directory, `info/attributes`, a linked worktree's `.git` pointer. Compared lazily with the fingerprint the user accepted; a difference means the agent (or anything else) changed what git will run.
 - **Owners:** `workspace/git-control-fingerprint.ts` (reading), `workspace/git-control-tripwire.ts` (accepted state, approvals), bound to the real git in `workspace/host-git.ts`; the question to the user is `agent/permission/permission-owed-asks.ts`.
-- **Tripwire:** the comparison itself (`createGitControlTripwire`): per repository it holds the accepted fingerprint, gates the git tool on it and switches filter drivers off for inspect calls while it differs. The accepted fingerprint is persisted per git dir by `workspace/git-control-store.ts`.
+- **Tripwire:** the comparison itself (`createGitControlTripwire`): per repository it holds the accepted fingerprint, gates the git tool on it and, while it differs, switches filter drivers off for the inspect calls that are not reads (reads never run one). The accepted fingerprint is persisted per git dir by `workspace/git-control-store.ts`.
 - **Not to be confused with:** the post-write fingerprints of `checkpoints/checkpoint-fingerprint.ts`, which guard a model revert against unseen user edits.
 
 ## Grant

@@ -285,9 +285,9 @@ function superviseContainedExec(
 
 /**
  * argv execFile for the git tool's reads, spawned as the shell tools' plan says:
- * inside the OS sandbox, or directly where there is none. Network is open unless
- * told otherwise (a partial clone's `diff` and `log` fetch missing objects);
- * the filesystem follows the runtime sandbox config.
+ * inside the OS sandbox, or directly where there is none. The plan never grants
+ * network; the filesystem follows the runtime sandbox config. The caller
+ * hardens the argv for the passthrough case (`tools/git/git-read.ts`).
  */
 export function runContainedExecFile(
   file: string,
@@ -299,7 +299,6 @@ export function runContainedExecFile(
     learn?: LearnedDeadlineSpec;
     maxBuffer?: number;
     extraEnv?: Record<string, string>;
-    fullNetwork?: boolean;
   }
 ): Promise<{ stdout: string; stderr: string }> {
   const learned = options.learn ? startLearnedDeadline(options.learn) : undefined;
@@ -332,7 +331,7 @@ export function runContainedExecFile(
         wrapCommand: (cmd) => cmd,
         transport: "pipe",
         directArgv: [file, ...args],
-        config: { fullNetwork: options.fullNetwork !== false }
+        config: { fullNetwork: false, localServers: false, dockerAccess: false }
       });
       const binary = plan.argv[0];
       if (!binary) {

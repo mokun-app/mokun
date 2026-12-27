@@ -7,46 +7,25 @@
 
 import { asScalarString } from "../../utils/unknown-record.js";
 import { GIT_NETWORK_CEILING_MS, gitDeadline } from "../../platform/learned-exec.js";
-import { runContainedExecFile } from "../../sandbox/run-user-command.js";
-import { opClass, type LearnedDeadlineSpec } from "../../utils/learned-deadline.js";
+import { opClass } from "../../utils/learned-deadline.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../utils/unknown-error.js";
 import { resolveCurrentBranch } from "../git-workflow-policy.js";
 import { scaleToolBudget } from "../../utils/tool-call-context.js";
-import { HOST_GIT_LOCALE_ENV, hostGitToolArgs, runHostProgram } from "../../workspace/host-git.js";
+import { runHostProgram, type HostProgramOptions } from "../../workspace/host-git.js";
+import { gitRead } from "./git-read.js";
 
-interface GitExecOptions {
-  cwd: string;
-  timeout?: number;
-  maxBuffer?: number;
-  /** A learned deadline instead of the fixed `timeout`. */
-  learn?: LearnedDeadlineSpec;
-}
-
-/** Reads (status, diff, log) stay inside the OS sandbox; `gh` and commit, push and PR create run on the host. */
-export function execGitTool(
-  file: string,
-  args: string[],
-  options: GitExecOptions
-): Promise<{ stdout: string; stderr: string }> {
-  // `gh` authenticates with the token in ~/.config/gh / the keychain, which the
-  // shell sandbox denies to model-run code by design (cache-paths.ts) — inside
-  // it every call failed as "not logged in". These calls are not model code:
-  // a fixed program and subcommand, no shell, model values only as option
-  // values (`assertGhValue`). Local git probes stay contained.
-  if (file === "gh") return runHostProgram("gh", args, options);
-  return runContainedExecFile(file, hostGitToolArgs(args), {
-    ...options,
-    extraEnv: HOST_GIT_LOCALE_ENV,
-    fullNetwork: true
-  });
-}
-
-/** `gh` with a fixed argv on the host (see `execGitTool`). */
+/**
+ * `gh` with a fixed argv on the host: it authenticates with the token in
+ * ~/.config/gh / the keychain, which the shell sandbox denies to model-run code
+ * by design (cache-paths.ts) — inside it every call failed as "not logged in".
+ * These calls are not model code: a fixed program and subcommand, no shell,
+ * model values only as option values (`assertGhValue`).
+ */
 export function ghExecFile(
   args: string[],
-  options: GitExecOptions
+  options: Omit<HostProgramOptions, "env">
 ): Promise<{ stdout: string; stderr: string }> {
-  return execGitTool("gh", args, options);
+  return runHostProgram("gh", args, options);
 }
 
 /** A model-supplied value never becomes a `gh` flag. */
@@ -162,8 +141,7 @@ export async function readPullRequestStatus(
   args: Record<string, unknown> = {}
 ): Promise<PullRequestStatus | null> {
   try {
-    const { stdout } = await execGitTool(
-      "gh",
+    const { stdout } = await ghExecFile(
       ["pr", "view", ...prRefArg(args), "--json", PR_STATUS_FIELDS],
       {
         cwd: workspaceRoot,
@@ -193,7 +171,7 @@ export async function readPullRequestStatus(
 
 async function hasUpstream(workspaceRoot: string): Promise<boolean> {
   try {
-    await execGitTool("git", ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], {
+    await gitRead(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], {
       cwd: workspaceRoot,
       learn: gitDeadline("rev-parse", 5000)
     });
@@ -229,7 +207,7 @@ export async function gitPrCreate(
     if (typeof args.base === "string" && args.base.trim())
       ghArgs.push("--base", assertGhValue(args.base.trim(), "base"));
     if (args.draft === true || args.draft === "true") ghArgs.push("--draft");
-    const { stdout } = await execGitTool("gh", ghArgs, {
+    const { stdout } = await ghExecFile(ghArgs, {
       cwd: workspaceRoot,
       learn: {
         key: opClass("gh", "pr-create"),
@@ -299,7 +277,7 @@ export async function gitPrCiLogs(
     const runs: Array<{ runId: string; log?: string; error?: string }> = [];
     for (const runId of runIds.slice(0, 3)) {
       try {
-        const { stdout } = await execGitTool("gh", ["run", "view", runId, "--log-failed"], {
+        const { stdout } = await ghExecFile(["run", "view", runId, "--log-failed"], {
           cwd: workspaceRoot,
           learn: {
             key: opClass("gh", "run-view-log"),
