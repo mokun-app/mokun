@@ -3,13 +3,10 @@ import { defaultSettings } from "@mokun/runtime";
 
 import {
   isShellCommandAllowed,
-  loadGlobalAllowedCommands,
   resolveAllowedCommandsForSettingsUpdate,
-  saveGlobalAllowedCommands,
   splitShellCommandSegments,
   suggestShellCommandAllowPrefixes
 } from "./gui-server.js";
-import { makeTempDir } from "@mokun/core/test-support";
 
 describe("shell command permission helpers", () => {
   it("allows common read-only inspection commands by default", () => {
@@ -47,18 +44,10 @@ describe("shell command permission helpers", () => {
     ).toBe(true);
   });
 
-  it("persists global allowed command prefixes across runtime restarts", async () => {
-    const configDir = await makeTempDir("mokun-allowlist-");
-
-    saveGlobalAllowedCommands(configDir, [" npm ", "git", "npm", "", "npx"]);
-
-    expect(loadGlobalAllowedCommands(configDir)).toEqual(["npm", "git", "npx"]);
-  });
-
   it("union-merges allowlist updates so stale GUI snapshots do not drop new prefixes", () => {
     expect(
       resolveAllowedCommandsForSettingsUpdate(["git", "sleep"], ["git", "npm"], false)
-    ).toEqual(["git", "sleep", "npm", "cd"]);
+    ).toEqual(["git", "sleep", "npm"]);
   });
 
   it("rejects commands with nested shell execution even when prefix matches", () => {

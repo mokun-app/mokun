@@ -9,6 +9,7 @@ import {
   sessionScratchRel,
   prepareShellSandboxForWorkspace,
   isOsShellSandboxActive,
+  loadAllowedCommands,
   loadAllowedPathEntries,
   mcpToolSentenceKey,
   mcpToolSentenceStore,
@@ -261,7 +262,8 @@ export function permissionDeps(
       return {
         osSandboxActive,
         shellAutoApprove: effectiveShellAutoApprove(ctx, osSandboxActive),
-        allowedCommands: ctx.settings.allowedCommands ?? [],
+        // Read from the file: a prefix removed in another window stops counting here.
+        allowedCommands: loadAllowedCommands(ctx.configDir),
         // Plan mode runs an MCP tool only when its server declared it read-only.
         isMcpToolReadOnly: (toolName: string) => ctx.mcpStacks.isReadOnly(mcpRoot, toolName),
         mcpToolFacts: (toolName: string) => ctx.mcpStacks.factsOf(mcpRoot, toolName),

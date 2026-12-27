@@ -15,10 +15,9 @@ import {
   defaultProviderId,
   defaultSettings,
   forwardingGateway,
-  loadGlobalAllowedCommands,
+  loadAllowedCommands,
   loadProjectSettings,
   resolveGlobalProjectDefaults,
-  mergeAllowedCommands,
   resolveSettingsWithGlobalProvider,
   saveProjectSettings,
   saveProjectSettingsOrThrow,
@@ -45,11 +44,7 @@ function loadBootSettings(ctx: GuiRuntimeContext): void {
     ...resolveGlobalProjectDefaults(ctx.configDir)
   };
   // The shell allowlist is app-wide only: a project file never feeds it.
-  ctx.settings.allowedCommands = mergeAllowedCommands(
-    defaultSettings.allowedCommands,
-    loadGlobalAllowedCommands(ctx.configDir),
-    ["cd"]
-  );
+  ctx.settings.allowedCommands = loadAllowedCommands(ctx.configDir);
 }
 
 /** The two ways a settings object goes back to the workspace's file. */

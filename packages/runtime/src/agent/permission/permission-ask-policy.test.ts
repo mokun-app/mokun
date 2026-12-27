@@ -8,6 +8,7 @@ import {
   ownedResourcesOfSession,
   type SettledShellCommand
 } from "../../tools/approval/session-owned-resources.js";
+import { defaultSettings } from "../../settings/default-settings.js";
 import { createSessionShellGrants } from "../../permissions/session-shell-grants.js";
 import { resolvePermissionAskPreflight, withShellReach } from "./permission-ask-policy.js";
 import { buildNonCommandPermissionReason } from "./permission-ask-subject.js";
@@ -62,9 +63,11 @@ describe("resolvePermissionAskPreflight", () => {
     expect(run("npm test", "ask", { shellAutoApprove: true })).toBe("ask");
     expect(run("ls -la && cat notes.txt", "ask")).toBe("allow");
     expect(run("mkdir -p Fotos && mv a.jpg Fotos/", "accept-edits")).toBe("allow");
-    // Mokun's shipped allow list does not answer in ask mode; the user's own entry does.
+    // Mokun's shipped allow list lets no edit through; the user's own entry does.
     expect(
-      run("mkdir -p Fotos && mv a.jpg Fotos/", "ask", { allowedCommands: ["mkdir", "mv"] })
+      run("mkdir -p Fotos && mv a.jpg Fotos/", "ask", {
+        allowedCommands: defaultSettings.allowedCommands
+      })
     ).toBe("ask");
     expect(run("mv a b", "accept-edits", { allowedCommands: ["mv"], osSandboxActive: false })).toBe(
       "allow"

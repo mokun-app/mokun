@@ -102,7 +102,7 @@ const NO_CHAT_CONTENT = [
   "mcp-allowlist-policy.ts",
   "run-analysis/run-analysis-kernel-spawn.ts",
   "run-analysis/run-analysis-python-cache.ts",
-  "shell/shell-allowlist-policy.ts",
+  "shell/shell-allowlist-store.ts",
   "session-worktree.ts",
   "skill-synthesis.ts",
   "../sandbox/cache-paths.ts",
@@ -114,6 +114,7 @@ const NO_CHAT_CONTENT = [
 const WRITER_CALLS = new Set([
   "writeFileAtomic",
   "writeFileAtomicAsync",
+  "updateFileAtomic",
   "writeFileSync",
   "writeFile",
   "appendFile",

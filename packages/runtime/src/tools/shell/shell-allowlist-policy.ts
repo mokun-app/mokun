@@ -1,8 +1,5 @@
 import { commandFindsOutsideWorkspace } from "./shell-broad-find-policy.js";
 import { segmentRedirectsToFile } from "./shell-redirect-targets.js";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { writeFileAtomic } from "../../utils/atomic-write.js";
 import {
   commandContainsNestedShellExecution,
   shellCommandHasUnbalancedQuotes,
@@ -10,9 +7,6 @@ import {
 } from "../../sandbox/shell/shell-command-segments.js";
 import { runnerCallLoadsForeignCode } from "./shell-runner-hazards.js";
 import { classifyShellSafety, isPermanentlyAllowable } from "./shell-safety-policy.js";
-import { noteSuppressedError } from "../../utils/unknown-error.js";
-
-const GLOBAL_ALLOWED_COMMANDS_FILE = "shell-allowed-commands.json";
 
 export function normalizeAllowedCommands(commands: unknown): string[] {
   if (!Array.isArray(commands)) return [];
@@ -34,41 +28,6 @@ export function mergeAllowedCommands(...lists: unknown[]): string[] {
   );
 }
 
-function getGlobalAllowedCommandsPath(configDir: string): string {
-  return path.join(configDir, GLOBAL_ALLOWED_COMMANDS_FILE);
-}
-
-export function loadGlobalAllowedCommands(configDir: string): string[] {
-  const filePath = getGlobalAllowedCommandsPath(configDir);
-  if (!existsSync(filePath)) return [];
-  try {
-    const raw = JSON.parse(readFileSync(filePath, "utf8")) as unknown;
-    if (Array.isArray(raw)) return normalizeAllowedCommands(raw);
-    if (raw && typeof raw === "object") {
-      return normalizeAllowedCommands((raw as { allowedCommands?: unknown }).allowedCommands);
-    }
-  } catch (error) {
-    // Ignore corrupt global allowlist files; project/default settings still apply.
-    noteSuppressedError("shell-allowlist-policy.loadGlobalAllowedCommands", error);
-  }
-  return [];
-}
-
-export function saveGlobalAllowedCommands(configDir: string, commands: string[]): void {
-  mkdirSync(configDir, { recursive: true });
-  writeFileAtomic(
-    getGlobalAllowedCommandsPath(configDir),
-    JSON.stringify(
-      {
-        schemaVersion: 1,
-        allowedCommands: normalizeAllowedCommands(commands)
-      },
-      null,
-      2
-    )
-  );
-}
-
 /** Merge or replace shell allowlist when settings sync from the GUI. */
 export function resolveAllowedCommandsForSettingsUpdate(
   current: unknown,
@@ -76,10 +35,10 @@ export function resolveAllowedCommandsForSettingsUpdate(
   replaceAllowedCommands: boolean
 ): string[] {
   if (replaceAllowedCommands) {
-    return mergeAllowedCommands(incoming, ["cd"]);
+    return mergeAllowedCommands(incoming);
   }
   // Union merge: stale Settings snapshots must not drop prefixes added via the permission dialog.
-  return mergeAllowedCommands(current, incoming, ["cd"]);
+  return mergeAllowedCommands(current, incoming);
 }
 
 /**

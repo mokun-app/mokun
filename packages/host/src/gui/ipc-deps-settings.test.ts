@@ -19,12 +19,11 @@ function setup() {
   for (const dir of [chatWorkspace, projectA, projectB]) fs.mkdirSync(dir, { recursive: true });
   ctx.isChatMode = true;
   ctx.workspaceRoot = chatWorkspace;
-  // Boot keeps `cd` on the allowlist and has migrated the provider list; without them every save would count as a change.
+  // Boot has migrated the provider list; without it every save would count as a change.
   ctx.settings = {
     ...ctx.settings,
     providerOrder: ["lmstudio"],
-    projectKnowledgeEnabled: false,
-    allowedCommands: [...ctx.settings.allowedCommands, "cd"]
+    projectKnowledgeEnabled: false
   };
   ctx.persistProjectSettingsOrThrow = vi.fn();
   const reloadMcp = vi.fn(async () => {});

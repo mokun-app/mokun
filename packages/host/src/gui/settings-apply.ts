@@ -12,6 +12,7 @@ import {
   declareEnabledModelOverrides,
   defaultMainModelPick,
   hasSelectedProvider,
+  loadAllowedCommands,
   loadGlobalProviderSettings,
   mergeGlobalProviderSettings,
   noteSuppressedError,
@@ -19,7 +20,7 @@ import {
   personalizationOf,
   providerConnectionChanged,
   resolveAllowedCommandsForSettingsUpdate,
-  saveGlobalAllowedCommands,
+  updateAllowedCommands,
   pickGlobalProjectDefaults,
   saveGlobalProviderSettings,
   settingsAreEquivalent,
@@ -169,6 +170,10 @@ async function saveProjectScopedUpdate(
 }
 
 function syncInMemorySettingsFromGlobalProvider(ctx: GuiRuntimeContext): void {
+  const allowedCommands = loadAllowedCommands(ctx.configDir);
+  if (!isDeepStrictEqual(ctx.settings.allowedCommands, allowedCommands)) {
+    ctx.settings = { ...ctx.settings, allowedCommands };
+  }
   const globalSlice = loadGlobalProviderSettings(ctx.configDir);
   if (Object.keys(globalSlice).length === 0) return;
   const previous = ctx.settings;
@@ -270,7 +275,7 @@ function persistSettingsWrite(
     );
   }
   saveGlobalProviderSettings(ctx.configDir, ctx.settings);
-  saveGlobalAllowedCommands(ctx.configDir, ctx.settings.allowedCommands);
+  updateAllowedCommands(ctx.configDir, previous.allowedCommands, merged.allowedCommands);
   ctx.persistProjectSettingsOrThrow(ctx.settings);
   return switchChanges;
 }

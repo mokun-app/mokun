@@ -3,11 +3,8 @@ import { shellAllowSegments } from "../../permissions/shell-rule-match.js";
 import {
   coverableShellSegments,
   isShellCommandAllowed,
-  loadGlobalAllowedCommands,
-  resolveAllowedCommandsForSettingsUpdate,
-  saveGlobalAllowedCommands
+  resolveAllowedCommandsForSettingsUpdate
 } from "./shell-allowlist-policy.js";
-import { makeTempDir } from "@mokun/core/test-support";
 
 describe("the gate both allow planes open with", () => {
   it.each(["cat $(rm -rf /)", "ls `whoami`", "echo 'open", "cat notes > ~/out.txt", "   ", ""])(
@@ -51,16 +48,10 @@ describe("shell-allowlist-policy", () => {
     expect(isShellCommandAllowed(command, [command])).toBe(false);
   });
 
-  it("persists global allowed command prefixes", async () => {
-    const configDir = await makeTempDir("mokun-allowlist-");
-    saveGlobalAllowedCommands(configDir, [" npm ", "git", "npm", "", "npx"]);
-    expect(loadGlobalAllowedCommands(configDir)).toEqual(["npm", "git", "npx"]);
-  });
-
   it("union-merges allowlist updates so stale snapshots do not drop prefixes", () => {
     expect(
       resolveAllowedCommandsForSettingsUpdate(["git", "sleep"], ["git", "npm"], false)
-    ).toEqual(["git", "sleep", "npm", "cd"]);
+    ).toEqual(["git", "sleep", "npm"]);
   });
 
   it("never matches an env-prefixed variant of an allowlisted command", () => {

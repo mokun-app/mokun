@@ -15,8 +15,6 @@
  */
 
 import { REFUSED_NEXT_STEP } from "./permission-resolution.js";
-import { defaultSettings } from "../settings/default-settings.js";
-import { isShellCommandAllowed } from "../tools/shell/shell-allowlist-policy.js";
 import { isProvablyReadOnlyShellCommand } from "../tools/shell/shell-read-only.js";
 import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
 import { resolveToolCallEffects } from "../tools/tool-effects.js";
@@ -116,23 +114,6 @@ export function approvalModeHoldsShellAsk(input: {
     input.toolName,
     input.toolArgumentsJson
   );
-}
-
-/**
- * Whether the allow list answers a shell ask. In ask mode Mokun's shipped entries (`mv`, `mkdir`,
- * `npm`, …) do not count: they would wave through the edits the user chose to approve. Entries the
- * user added (an "always" answer, a settings edit) still do.
- */
-export function approvalModeAllowListCovers(
-  input: { approvalMode?: ApprovalMode; allowedCommands: readonly string[]; workspaceRoot: string },
-  command: string
-): boolean {
-  const shipped = new Set(defaultSettings.allowedCommands);
-  const list =
-    (input.approvalMode ?? DEFAULT_APPROVAL_MODE) === "ask"
-      ? input.allowedCommands.filter((entry) => !shipped.has(entry))
-      : [...input.allowedCommands];
-  return isShellCommandAllowed(command, list, input.workspaceRoot);
 }
 
 /** `full-auto`: whether an ask that the preflight would show can run instead. */

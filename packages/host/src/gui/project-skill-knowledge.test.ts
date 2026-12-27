@@ -33,8 +33,7 @@ function setup() {
   ctx.workspaceRoot = chatWorkspace;
   ctx.settings = {
     ...ctx.settings,
-    projectKnowledgeEnabled: false,
-    allowedCommands: [...ctx.settings.allowedCommands, "cd"]
+    projectKnowledgeEnabled: false
   };
   ctx.persistProjectSettingsOrThrow = vi.fn();
   ctx.mcpStacks = { ...ctx.mcpStacks, reload: vi.fn(async () => {}) } as never;

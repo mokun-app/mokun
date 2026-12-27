@@ -92,11 +92,10 @@ export {
 export {
   normalizeAllowedCommands,
   mergeAllowedCommands,
-  loadGlobalAllowedCommands,
-  saveGlobalAllowedCommands,
   resolveAllowedCommandsForSettingsUpdate,
   isShellCommandAllowed
 } from "./tools/shell/shell-allowlist-policy.js";
+export { loadAllowedCommands, updateAllowedCommands } from "./tools/shell/shell-allowlist-store.js";
 export {
   buildShellSafetyWarning,
   classifyShellSafety,

@@ -5,7 +5,6 @@
 
 import type { PermissionAskPreflightInput } from "./permission-ask-types.js";
 import {
-  approvalModeAllowListCovers,
   approvalModeAutoAllows,
   approvalModeHoldsShellAsk,
   DEFAULT_APPROVAL_MODE
@@ -15,6 +14,7 @@ import {
   escalationGrantCovers,
   shellStartDirectory
 } from "../../permissions/session-shell-escalation.js";
+import { isShellCommandAllowed } from "../../tools/shell/shell-allowlist-policy.js";
 import { isReadOnlyWithinRoots } from "../../tools/shell/shell-read-only-roots.js";
 import {
   classifyShellSafety,
@@ -79,7 +79,8 @@ export function standingConsentAllows(
   const heldAsk = flagged || approvalModeHoldsShellAsk(input);
   if (input.osSandboxActive && executesShellCommand && !heldAsk) return true;
   if (input.shellAutoApprove && (executesShellCommand || isStdinDelivery) && !heldAsk) return true;
-  if (command && approvalModeAllowListCovers(input, command)) return true;
+  if (command && isShellCommandAllowed(command, input.allowedCommands, input.workspaceRoot))
+    return true;
   if (
     command &&
     executesShellCommand &&

@@ -70,8 +70,6 @@ export interface GuiServerOptions {
 }
 
 export {
-  loadGlobalAllowedCommands,
-  saveGlobalAllowedCommands,
   resolveAllowedCommandsForSettingsUpdate,
   isShellCommandAllowed,
   splitShellCommandSegments,
