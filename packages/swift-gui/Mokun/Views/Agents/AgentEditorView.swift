@@ -41,7 +41,7 @@ struct AgentEditorView: View {
                 if locked { importedNotice }
                 if model.needsTrust { AgentTrustCard(model: model) }
                 if model.saveConflict { conflictNotice }
-                if let failure = model.failure { errorNotice(failure) }
+                if let failure = model.failure, failure.kind != .scriptGrant { errorNotice(failure) }
                 // Test run beside the cards when there is room, below them otherwise.
                 if contentWidth >= 860 {
                     HStack(alignment: .top, spacing: 24) {

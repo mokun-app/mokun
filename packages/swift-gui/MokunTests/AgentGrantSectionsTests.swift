@@ -48,7 +48,8 @@ final class AgentGrantSectionsTests: XCTestCase {
             {"label":"no server"},{"server":"mail","label":"Mail","connected":false,"allTools":true,"rules":["mcp__mail"]}],
           "folders":[{"path":"/Users/me/Docs","label":"Docs","level":"delete","rules":["Read(//Users/me/Docs/**)"]}],
           "web":{"search":true,"fetchDomains":["a.org",{"domain":"b.org","rule":"WebFetch(domain:b.org)","unused":true},"*"],"browserDomains":[]},
-          "commands":["npm test:*"],
+          "commands":[{"command":"npm test","rules":["Bash(npm test)"],"unused":false},
+                      {"command":"git log:*","pattern":true,"rules":["Bash(git log:*)"],"unused":true}],
           "other":["Weird(thing)",{"rule":"Other(x)","label":"An other"}]}}
         """)
         let s = described.sections
@@ -66,7 +67,10 @@ final class AgentGrantSectionsTests: XCTestCase {
         XCTAssertEqual(s.fetch.map(\.text), ["a.org", "b.org", nil], "a star is any website")
         XCTAssertEqual(s.fetch[1].rules, ["WebFetch(domain:b.org)"])
         XCTAssertTrue(s.fetch[1].unused)
-        XCTAssertEqual(s.commands.map(\.text), ["npm test:*"])
+        XCTAssertEqual(s.commands.map(\.text), ["npm test", "git log:*"])
+        XCTAssertEqual(s.commands.map(\.pattern), [false, true])
+        XCTAssertEqual(s.commands.map(\.rules), [["Bash(npm test)"], ["Bash(git log:*)"]])
+        XCTAssertEqual(s.commands.map(\.unused), [false, true])
         XCTAssertEqual(s.other.map(\.rules), [["Weird(thing)"], ["Other(x)"]], "a bare string in other is the rule itself")
         XCTAssertEqual(described.items.first?.unused, true)
     }
@@ -97,6 +101,8 @@ final class AgentGrantSectionsTests: XCTestCase {
                        ["kind": "domain", "mode": "browser", "add": true])
         XCTAssertEqual(AgentGrantChange.command(text: "npm test:*", on: false).json as NSDictionary,
                        ["kind": "command", "text": "npm test:*", "add": false])
+        XCTAssertEqual(AgentGrantChange.commandPattern(text: "git log *", on: true).json as NSDictionary,
+                       ["kind": "commandPattern", "text": "git log *", "add": true])
         XCTAssertEqual(AgentGrantChange.removeRule("r").json as NSDictionary, ["kind": "removeRule", "rule": "r"])
     }
 

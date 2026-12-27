@@ -46,6 +46,7 @@ struct AgentScriptFields: View {
                 .accessibilityLabel("Command")
                 .focused($isFocused)
                 .onChange(of: focusRequest) { _, wanted in if wanted { isFocused = true } }
+                .onChange(of: model.draft.script) { _, _ in model.clearFailure(.scriptGrant) }
         }
         if !model.draft.trimmedScript.isEmpty {
             switch model.scriptGrantState {
@@ -83,6 +84,17 @@ struct AgentScriptFields: View {
                     }
                 }
                 .settingsCardRole(.note)
+            }
+            if let failure = model.failure, failure.kind == .scriptGrant {
+                Label {
+                    Text(failure.message)
+                } icon: {
+                    MokunSymbolImage(name: "exclamationmark.triangle", pointSize: MokunIconSize.inline, weight: .semibold)
+                        .accessibilityHidden(true)
+                }
+                .font(MokunType.chrome(MokunType.bodySmall))
+                .foregroundStyle(MokunTheme.danger)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

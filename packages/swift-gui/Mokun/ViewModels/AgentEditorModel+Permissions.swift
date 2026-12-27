@@ -61,9 +61,9 @@ extension AgentEditorModel {
         }
     }
 
-    /// Applies one change through the runtime, one at a time so quick clicks build on each other. False when the runtime refused it (the editor shows its sentence).
+    /// Applies one change through the runtime, one at a time so quick clicks build on each other. False when the runtime refused it (the editor shows its sentence where `kind` belongs).
     @discardableResult
-    func edit(_ change: AgentGrantChange) async -> Bool {
+    func edit(_ change: AgentGrantChange, failing kind: AgentEditorFailure.Kind = .grants) async -> Bool {
         guard !isReadOnly else { return false }
         let previous = editTask
         let work = Task { @MainActor [weak self] () -> Bool in
@@ -72,16 +72,16 @@ extension AgentEditorModel {
             do {
                 let result = try await self.api.editGrants(self.draft.grants, change: change)
                 guard result.success else {
-                    self.fail(.grants, String(localized: "That change could not be applied."))
+                    self.fail(kind, String(localized: "That change could not be applied."))
                     return false
                 }
                 self.draft.grants = result.grants
-                self.clearFailure(.grants)
+                self.clearFailure(kind)
                 self.refreshGrantsSummary(debounce: .zero)
                 return true
             } catch {
                 // The runtime's sentence says why (a refused host, an unknown folder), so the user can fix it.
-                if case APIError.serverError(let sentence) = error { self.fail(.grants, sentence) } else { self.fail(.grants, error) }
+                if case APIError.serverError(let sentence) = error { self.fail(kind, sentence) } else { self.fail(kind, error) }
                 return false
             }
         }

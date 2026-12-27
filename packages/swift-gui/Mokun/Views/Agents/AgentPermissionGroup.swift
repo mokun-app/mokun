@@ -14,6 +14,8 @@ struct AgentPermissionGroupView: View {
 
     @State private var isAdding = false
     @State private var webKind = AgentWebKind.fetch
+    /// Off: a typed command is allowed exactly as written.
+    @State private var usesPlaceholder = false
     @State private var openTools: Set<String> = []
 
     private var locked: Bool { model.isReadOnly }
@@ -29,6 +31,13 @@ struct AgentPermissionGroupView: View {
             }
             ForEach(openConnections) { connection in tools(of: connection) }
                 .padding(.leading, Self.labelWidth + 12)
+            if usesPlaceholder && isAddingEntry && !locked {
+                Text(placeholderHelp)
+                    .font(MokunType.chrome(MokunType.caption))
+                    .foregroundStyle(MokunTheme.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, Self.labelWidth + 12)
+            }
         }
     }
 
@@ -245,20 +254,39 @@ struct AgentPermissionGroupView: View {
     private var entry: some View {
         let web = group == .web
         return AgentInlineEntry(
-            placeholder: web ? "example.com" : "npm test:*",
-            accessibilityTitle: web ? String(localized: "Add a website, for example example.com") : String(localized: "Add a command, for example npm test:*"),
+            placeholder: web ? "example.com" : "git status",
+            accessibilityTitle: web ? String(localized: "Add a website, for example example.com") : String(localized: "Add a command, for example git status"),
             monospaced: !web,
             onAdd: { text in
-                guard let change = AgentGrantChange.entry(in: group, web: webKind, text: text) else { return false }
+                guard let change = AgentGrantChange.entry(in: group, web: webKind, placeholder: usesPlaceholder, text: text) else { return false }
                 return await model.edit(change)
             },
             onCancel: {
                 isAdding = false
                 webKind = .fetch
+                usesPlaceholder = false
             }
         ) {
-            if web { kindMenu }
+            if web { kindMenu } else { placeholderSwitch }
         }
+    }
+
+    private var placeholderHelp: String { String(localized: "Allows every command that matches, not only this one.") }
+
+    private var placeholderSwitch: some View {
+        let title = String(localized: "Use * as a placeholder")
+        return HStack(spacing: 6) {
+            Text(title)
+                .font(MokunType.chrome(MokunType.caption, weight: .medium))
+                .foregroundStyle(MokunTheme.inkSecondary)
+                .accessibilityHidden(true)
+            Toggle(title, isOn: $usesPlaceholder)
+                .toggleStyle(.mokunSwitch)
+                .controlSize(.mini)
+                .accessibilityLabel(title)
+                .accessibilityHint(placeholderHelp)
+        }
+        .help(placeholderHelp)
     }
 
     /// Reading is the default; the other choice lets the agent drive the site in the browser.

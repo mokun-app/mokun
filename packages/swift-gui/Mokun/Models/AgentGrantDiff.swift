@@ -51,6 +51,8 @@ struct AgentGrantItem: Identifiable {
     var unused: Bool
     /// False: a connection that is granted but not listing tools now.
     var connected = true
+    /// Set on a command chip that allows more than the command spelled.
+    var pattern = false
     var status = Status.unchanged
     /// Puts the rule back as the saved agent held it (for a removed chip's Undo).
     var restore: AgentGrantChange
@@ -89,6 +91,7 @@ struct AgentGrantItem: Identifiable {
         switch kind {
         case .connection: return Set(rules) != Set(saved.rules)
         case .folder: return access != saved.access
+        case .command: return pattern != saved.pattern
         default: return false
         }
     }
@@ -224,13 +227,14 @@ struct AgentGrantDiff {
             back = .domain(kind: web, text: entry.text, on: true)
         } else {
             byText = .command(text: entry.text ?? "", on: false)
-            back = .command(text: entry.text ?? "", on: true)
+            back = entry.pattern ? .commandPattern(text: entry.text ?? "", on: true) : .command(text: entry.text ?? "", on: true)
         }
         return AgentGrantItem(
             kind: kind,
             label: label,
             rules: entry.rules,
             unused: entry.unused,
+            pattern: entry.pattern,
             restore: entry.rules.isEmpty ? back : .addRules(entry.rules),
             removal: entry.rules.isEmpty ? [byText] : entry.rules.map(AgentGrantChange.removeRule)
         )

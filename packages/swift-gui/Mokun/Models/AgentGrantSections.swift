@@ -54,6 +54,8 @@ struct AgentGrantEntry: Hashable, Identifiable, Sendable {
     var label: String
     var rules: [String]
     var unused: Bool
+    /// A command row whose rule covers more than the command spelled (`*` stands for anything).
+    var pattern = false
 
     var id: String { text ?? "any" }
 }
@@ -170,11 +172,12 @@ struct AgentGrantSections: Decodable, Sendable {
                 text: text == "*" ? nil : text,
                 label: ((try? c.decodeIfPresent(String.self, forKey: .label)) ?? nil) ?? text ?? "",
                 rules: rules,
-                unused: (try? c.decodeIfPresent(Bool.self, forKey: .unused)) ?? false
+                unused: (try? c.decodeIfPresent(Bool.self, forKey: .unused)) ?? false,
+                pattern: (try? c.decodeIfPresent(Bool.self, forKey: .pattern)) ?? false
             )
         }
 
-        private enum Keys: String, CodingKey { case domain, command, text, value, rule, rules, label, unused }
+        private enum Keys: String, CodingKey { case domain, command, text, value, rule, rules, label, unused, pattern }
     }
 }
 
@@ -226,15 +229,18 @@ enum AgentGrantChange {
     case webSearch(Bool)
     /// A nil `text` is "any website".
     case domain(kind: AgentWebKind, text: String?, on: Bool)
+    /// One command, meant literally: a `*` in it stands for itself.
     case command(text: String, on: Bool)
+    /// A command rule whose `*` and `:*` are placeholders.
+    case commandPattern(text: String, on: Bool)
     case removeRule(String)
     case addRules([String])
 
     /// What a group's inline entry adds: a site (read unless the user chose the browser) or a command; other groups have no entry.
-    static func entry(in group: AgentGrantGroup, web kind: AgentWebKind = .fetch, text: String) -> AgentGrantChange? {
+    static func entry(in group: AgentGrantGroup, web kind: AgentWebKind = .fetch, placeholder: Bool = false, text: String) -> AgentGrantChange? {
         switch group {
         case .web: return .domain(kind: kind, text: text, on: true)
-        case .commands: return .command(text: text, on: true)
+        case .commands: return placeholder ? .commandPattern(text: text, on: true) : .command(text: text, on: true)
         case .connections, .files: return nil
         }
     }
@@ -253,6 +259,7 @@ enum AgentGrantChange {
             if let text { json["host"] = text }
             return json
         case .command(let text, let on): return ["kind": "command", "text": text, "add": on]
+        case .commandPattern(let text, let on): return ["kind": "commandPattern", "text": text, "add": on]
         case .removeRule(let rule): return ["kind": "removeRule", "rule": rule]
         case .addRules(let rules): return ["kind": "addRules", "rules": rules]
         }

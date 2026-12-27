@@ -731,6 +731,7 @@
 		P14CVEXP1 /* ChatCanvasExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = P14CVEXP2 /* ChatCanvasExporter.swift */; };
 		P14CVEXT1 /* ChatCanvasExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = P14CVEXT2 /* ChatCanvasExporterTests.swift */; };
 		P14CVPAG1 /* ChatCanvasPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = P14CVPAG2 /* ChatCanvasPageView.swift */; };
+		P14EXNOTE1 /* DesignExportNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = P14EXNOTE2 /* DesignExportNote.swift */; };
 		P14EXRUN1 /* DesignExportRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = P14EXRUN2 /* DesignExportRun.swift */; };
 		P16CCP01 /* CodeCanvasPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = P16CCP02 /* CodeCanvasPage.swift */; };
 		P16CCP03 /* CodeCanvasPageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = P16CCP04 /* CodeCanvasPageTests.swift */; };
@@ -1972,6 +1973,7 @@
 		P14CVEXP2 /* ChatCanvasExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCanvasExporter.swift; sourceTree = "<group>"; };
 		P14CVEXT2 /* ChatCanvasExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCanvasExporterTests.swift; sourceTree = "<group>"; };
 		P14CVPAG2 /* ChatCanvasPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCanvasPageView.swift; sourceTree = "<group>"; };
+		P14EXNOTE2 /* DesignExportNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignExportNote.swift; sourceTree = "<group>"; };
 		P14EXRUN2 /* DesignExportRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignExportRun.swift; sourceTree = "<group>"; };
 		P16CCP02 /* CodeCanvasPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeCanvasPage.swift; sourceTree = "<group>"; };
 		P16CCP04 /* CodeCanvasPageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeCanvasPageTests.swift; sourceTree = "<group>"; };
@@ -3707,6 +3709,7 @@
 				P14CVEXP2 /* ChatCanvasExporter.swift */,
 				P14CDVM2 /* ChatCanvasDesign.swift */,
 				CMPMODEL2 /* CanvasCompareModel.swift */,
+				P14EXNOTE2 /* DesignExportNote.swift */,
 				P14EXRUN2 /* DesignExportRun.swift */,
 				GENSTG02 /* DesignGeneratingSketch.swift */,
 				GENSTG12 /* DesignGeneratingPlan.swift */,
@@ -4078,6 +4081,7 @@
 				P14CVEXP1 /* ChatCanvasExporter.swift in Sources */,
 				P14CDVM1 /* ChatCanvasDesign.swift in Sources */,
 				CMPMODEL1 /* CanvasCompareModel.swift in Sources */,
+				P14EXNOTE1 /* DesignExportNote.swift in Sources */,
 				P14EXRUN1 /* DesignExportRun.swift in Sources */,
 				DSGNTAB11 /* DesignTabStore.swift in Sources */,
 				DSGNCMT01 /* DesignCommentsStore.swift in Sources */,

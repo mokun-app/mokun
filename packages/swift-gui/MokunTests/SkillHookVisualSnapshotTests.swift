@@ -334,7 +334,8 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
     nonisolated private static let editedGrantList = fullGrantList.filter { $0 != "WebSearch" } + ["Bash(npm test:*)"]
 
     nonisolated private static func grantsJSON(search: Bool, commands: [String]) -> String {
-        let command = commands.map { "\"\($0)\"" }.joined(separator: ",")
+        let command = commands.map { "{\"command\":\"\($0)\",\"pattern\":true,\"rules\":[\"Bash(\($0))\"],\"unused\":false}" }
+            .joined(separator: ",")
         return #"""
         {"summary":"x","items":[],
          "sections":{"connections":[

@@ -147,6 +147,40 @@
         }
       }
     },
+    "Allows every command that matches, not only this one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaubt jeden passenden Befehl, nicht nur diesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite cualquier comando que coincida, no solo este."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorise toutes les commandes qui correspondent, pas seulement celle-ci."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコマンドだけでなく、一致するすべてのコマンドを許可します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许所有匹配的命令，而不只是这一条。"
+          }
+        }
+      }
+    },
     "Browse the skills.sh skill registry" : {
       "localizations" : {
         "de" : {
@@ -522,6 +556,40 @@
         }
       }
     },
+    "Do not stop to ask until the task is finished" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht nachfragen, bis die Aufgabe erledigt ist"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No parar a preguntar hasta terminar la tarea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne pas s’arrêter pour demander avant la fin de la tâche"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクが終わるまで確認のために止まらない"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务完成前不停下来询问"
+          }
+        }
+      }
+    },
     "Engine log" : {
       "comment" : "The local engine's own messages",
       "localizations" : {
@@ -655,6 +723,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导出诊断信息…"
+          }
+        }
+      }
+    },
+    "Goal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目标"
           }
         }
       }
@@ -1174,6 +1276,40 @@
         }
       }
     },
+    "Placeholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platzhalter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comodín"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joker"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワイルドカード"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通配符"
+          }
+        }
+      }
+    },
     "Report a Problem…" : {
       "localizations" : {
         "de" : {
@@ -1586,6 +1722,108 @@
         }
       }
     },
+    "The video has no sound: the page's sound could not be created." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Video hat keinen Ton: Der Ton der Seite konnte nicht erzeugt werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El video no tiene sonido: no se pudo crear el sonido de la página."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vidéo n’a pas de son : impossible de créer le son de la page."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動画に音声がありません。ページの音声を生成できませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频没有声音：无法生成页面的声音。"
+          }
+        }
+      }
+    },
+    "The video has no sound: the sound could not be added to the MP4." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Video hat keinen Ton: Er ließ sich nicht in die MP4-Datei einfügen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El video no tiene sonido: no se pudo añadir el sonido al MP4."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vidéo n’a pas de son : impossible d’ajouter le son au fichier MP4."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動画に音声がありません。MP4 に音声を追加できませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频没有声音：无法将声音添加到 MP4 中。"
+          }
+        }
+      }
+    },
+    "The video has no sound: this computer could not encode WebM audio." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Video hat keinen Ton: Dieser Computer konnte den WebM-Ton nicht kodieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El video no tiene sonido: este equipo no pudo codificar el audio para WebM."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vidéo n’a pas de son : cet ordinateur n’a pas pu encoder l’audio WebM."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動画に音声がありません。このコンピュータでは WebM の音声をエンコードできませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频没有声音：此电脑无法编码 WebM 音频。"
+          }
+        }
+      }
+    },
     "Try a different search term." : {
       "localizations" : {
         "de" : {
@@ -1684,6 +1922,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更新"
+          }
+        }
+      }
+    },
+    "Use * as a placeholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* als Platzhalter verwenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar * como comodín"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser * comme joker"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* をワイルドカードとして使う"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 * 用作通配符"
           }
         }
       }
@@ -19973,36 +20245,36 @@
         }
       }
     },
-    "Add a command, for example npm test:*" : {
+    "Add a command, for example git status" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Befehl hinzufügen, zum Beispiel npm test:*"
+            "value" : "Befehl hinzufügen, zum Beispiel git status"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade un comando, por ejemplo npm test:*"
+            "value" : "Añade un comando, por ejemplo git status"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoutez une commande, par exemple npm test:*"
+            "value" : "Ajoutez une commande, par exemple git status"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コマンドを追加（例：npm test:*）"
+            "value" : "コマンドを追加（例：git status）"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加命令，例如 npm test:*"
+            "value" : "添加命令，例如 git status"
           }
         }
       }

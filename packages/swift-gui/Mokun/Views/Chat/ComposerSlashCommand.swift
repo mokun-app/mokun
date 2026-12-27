@@ -143,6 +143,7 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
         }
         switch id {
         case "compact": return "arrow.down.right.and.arrow.up.left"
+        case "goal": return "target"
         case "research": return "magnifyingglass"
         case "review": return "checkmark.seal"
         case "debug": return "stethoscope"
@@ -170,6 +171,7 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
     /// `COMPOSER_COMMANDS`. The live palette is filled by `listComposerCommands`.
     static let all: [ComposerSlashCommand] = [
         .init(id: "compact", label: String(localized: "Compact"), category: "Session", detail: String(localized: "Summarize older context into a bridge now")),
+        .init(id: "goal", label: String(localized: "Goal"), category: "Session", detail: String(localized: "Do not stop to ask until the task is finished")),
         .init(id: "dashboard", label: String(localized: "Dashboard"), category: "Create", detail: String(localized: "KPI, ranking, business or operational data"), artifactType: "dashboard"),
         .init(id: "planner", label: String(localized: "Planner"), category: "Create", detail: String(localized: "Trips, schedules, routes, programs and day plans"), artifactType: "planner"),
         .init(id: "tracker", label: String(localized: "Tracker"), category: "Create", detail: String(localized: "Habits, fitness, health, goals and progress"), artifactType: "tracker"),

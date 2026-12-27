@@ -163,7 +163,8 @@ struct AgentDraft: Equatable {
 /// A failed action of the editor. The kind names the action: the card is titled by it and the next success of
 /// that kind clears it, so a failed pause is not shown as a failed save and a later save does not hide it.
 struct AgentEditorFailure: Equatable {
-    enum Kind: Equatable { case save, run, pause, check, grants, trust, dryRun }
+    /// `scriptGrant` is a refused "Allow this command": shown under the script, not at the top of the page.
+    enum Kind: Equatable { case save, run, pause, check, grants, scriptGrant, trust, dryRun }
 
     let kind: Kind
     let message: String
@@ -174,7 +175,7 @@ struct AgentEditorFailure: Equatable {
         case .run: return String(localized: "Couldn't start the run")
         case .pause: return String(localized: "Couldn't change the pause")
         case .check: return String(localized: "Couldn't check the automation")
-        case .grants: return String(localized: "Couldn't change what is allowed when unattended")
+        case .grants, .scriptGrant: return String(localized: "Couldn't change what is allowed when unattended")
         case .trust: return String(localized: "Couldn't trust the automation")
         case .dryRun: return String(localized: "Dry run problem")
         }

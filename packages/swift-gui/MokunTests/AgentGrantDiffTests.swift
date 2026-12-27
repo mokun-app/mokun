@@ -48,6 +48,7 @@ final class AgentGrantDiffTests: XCTestCase {
         XCTAssertEqual(browser, .browser)
         guard case .command(let command, true)? = AgentGrantChange.entry(in: .commands, text: "npm test:*") else { return XCTFail("a command entry") }
         XCTAssertEqual(command, "npm test:*")
+        XCTAssertEqual(AgentGrantChange.entry(in: .commands, placeholder: true, text: "git log *")?.json["kind"] as? String, "commandPattern")
         XCTAssertNil(AgentGrantChange.entry(in: .files, text: "x"))
     }
 
@@ -78,6 +79,21 @@ final class AgentGrantDiffTests: XCTestCase {
         XCTAssertEqual(result.changed, 2, "a connection changes when its rules do")
         XCTAssertEqual(result.items(in: .files).map(\.status), [.edited, .unchanged])
         XCTAssertEqual(result.items(in: .connections).map(\.status), [.edited])
+    }
+
+    func testACommandThatBecomesAPlaceholderIsEditedAndUndoKeepsTheBreadth() throws {
+        var saved = AgentGrantSections()
+        saved.commands = [entry("ls *", rules: ["Bash(ls \\*)"])]
+        var wide = entry("ls *", rules: ["Bash(ls \\*)", "Bash(ls *)"])
+        wide.pattern = true
+        var draft = AgentGrantSections()
+        draft.commands = [wide]
+        let widened = try XCTUnwrap(diff(saved: saved, draft: draft).items(in: .commands).first)
+        XCTAssertEqual(widened.status, .edited)
+        XCTAssertTrue(widened.pattern)
+        XCTAssertEqual(widened.removal.map { $0.json["rule"] as? String }, ["Bash(ls \\*)", "Bash(ls *)"])
+        let removed = try XCTUnwrap(diff(saved: draft, draft: AgentGrantSections()).items(in: .commands).first)
+        XCTAssertEqual(removed.restore.json["rules"] as? [String], ["Bash(ls \\*)", "Bash(ls *)"])
     }
 
     func testAConnectionDroppedIsRemovedAndUndoPutsItsRulesBack() throws {

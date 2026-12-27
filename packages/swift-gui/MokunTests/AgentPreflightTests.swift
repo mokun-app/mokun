@@ -182,6 +182,19 @@ final class AgentPreflightTests: XCTestCase {
         XCTAssertEqual(editor.draft.definition()["mode"] as? String, "agent")
     }
 
+    func testARefusedScriptCommandKeepsTheRuntimesSentenceAtTheScript() async {
+        let api = ScriptAPI()
+        api.editFailure = APIError.serverError("That is not one plain command.")
+        let editor = AgentEditorModel(api: api, draft: AgentDraft(), takenNames: [])
+        editor.draft.usesScript = true
+        editor.draft.script = "make && make install"
+        editor.allowScriptCommand()
+        await waitUntil("refusal") { editor.failure != nil }
+        XCTAssertEqual(editor.failure?.kind, .scriptGrant)
+        XCTAssertEqual(editor.failure?.message, "That is not one plain command.")
+        XCTAssertTrue(editor.draft.grants.isEmpty)
+    }
+
     func testAfterwardsOptionsWriteSessionAndDeliver() {
         var draft = AgentDraft()
         XCTAssertFalse(draft.continuesInOneChat)
@@ -236,6 +249,7 @@ final class AgentPreflightTests: XCTestCase {
 private final class ScriptAPI: AgentsAPI {
     var check = AgentCheckResult(ok: true)
     private(set) var checked: [String] = []
+    var editFailure: Error?
 
     func checkAgent(name: String, projectId: String?) async throws -> AgentCheckResult {
         checked.append(name)
@@ -243,6 +257,7 @@ private final class ScriptAPI: AgentsAPI {
     }
 
     func editGrants(_ grants: [String], change: AgentGrantChange) async throws -> AgentGrantEditResult {
+        if let editFailure { throw editFailure }
         let rules = change.json["rules"] as? [String] ?? (change.json["text"] as? String).map { ["Bash(\($0))"] } ?? []
         return AgentGrantEditResult(success: true, grants: grants + rules.filter { !grants.contains($0) })
     }

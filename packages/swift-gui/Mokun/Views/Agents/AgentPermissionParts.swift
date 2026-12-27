@@ -91,6 +91,9 @@ struct AgentGrantChip: View {
                 .accessibilityValue(toolsExpanded ? String(localized: "Expanded") : String(localized: "Collapsed"))
             }
             words
+            if chip.pattern {
+                Text(String(localized: "Placeholder")).font(MokunType.chrome(MokunType.caption)).foregroundStyle(MokunTheme.inkMuted)
+            }
             if let scope { Text(scope).font(MokunType.chrome(MokunType.caption)).foregroundStyle(MokunTheme.inkMuted) }
             if chip.access != nil { levelMenu }
             if stale {

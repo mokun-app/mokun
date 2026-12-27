@@ -367,6 +367,18 @@ final class DesignTweaksTests: XCTestCase {
         XCTAssertEqual(text.components(separatedBy: " · ").count, 3, "one remark each, on the one line")
     }
 
+    func testExportNotesSayWhyAVideoIsSilent() {
+        let reasons: [DesignExportNote.SoundSkipped] = [.opus, .encoder, .failed]
+        for reason in reasons {
+            let note = DesignExportNote.parse("sound-skipped=\(reason.rawValue)")
+            XCTAssertEqual(note, DesignExportNote(soundSkipped: reason))
+            XCTAssertEqual(note?.text, reason.message)
+        }
+        XCTAssertEqual(Set(reasons.map(\.message)).count, 3)
+        XCTAssertNil(DesignExportNote.parse("sound-skipped="))
+        XCTAssertNil(DesignExportNote.parse("sound-skipped=somethingelse"), "an unknown reason says nothing")
+    }
+
     func testTheSavedNoticeCarriesTheExportNote() async throws {
         let client = DesignClientFake()
         client.exportNote = DesignExportNote(imageOnlySlides: [3])

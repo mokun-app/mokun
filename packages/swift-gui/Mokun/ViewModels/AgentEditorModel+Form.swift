@@ -228,9 +228,10 @@ extension AgentEditorModel {
         }
     }
 
-    /// "Allow this command when unattended": the runtime adds the one rule the run needs.
+    /// "Allow this command when unattended": the runtime adds the one rule the run needs, or says why it cannot.
     func allowScriptCommand() {
         guard !draft.trimmedScript.isEmpty else { return }
-        apply(.command(text: draft.trimmedScript, on: true))
+        let change = AgentGrantChange.command(text: draft.trimmedScript, on: true)
+        launch { [weak self] in _ = await self?.edit(change, failing: .scriptGrant) }
     }
 }
