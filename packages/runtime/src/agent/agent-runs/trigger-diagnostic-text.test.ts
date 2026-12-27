@@ -61,7 +61,7 @@ describe("trigger diagnostics and run refusals in words", () => {
       blocked: { problems: [{ code: "agent_busy", subject: "intake" }] }
     };
     expect(withAgentWireText("runAgent", answer, "de")).toMatchObject({
-      error: "Der vorherige Lauf läuft noch."
+      error: "Der vorherige Lauf ist noch aktiv."
     });
   });
 });

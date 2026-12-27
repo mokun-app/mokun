@@ -14,10 +14,11 @@ afterEach(() => {
   server = undefined;
 });
 
-async function serve(state: { work: RuntimeWork; ending: boolean }) {
+async function serve(state: { work: RuntimeWork; ending: boolean; tasks?: boolean }) {
   const lifecycle = {
     requestStarted: vi.fn(() => () => {}),
     work: () => state.work,
+    tasks: () => state.tasks ?? false,
     ending: () => state.ending,
     identity: () => ({
       instanceId: "i-1",
@@ -60,11 +61,26 @@ describe("/api/activity", () => {
     const state = { work: "idle" as RuntimeWork, ending: false };
     const { call } = await serve(state);
     const activity = async () => (await call("/api/activity")).json();
-    expect(await activity()).toEqual({ busy: false, downloading: false, work: "idle" });
+    expect(await activity()).toEqual({
+      busy: false,
+      tasks: false,
+      downloading: false,
+      work: "idle"
+    });
     for (const work of ["working", "waiting"] as const) {
       state.work = work;
-      expect(await activity()).toEqual({ busy: true, downloading: false, work });
+      expect(await activity()).toEqual({ busy: true, tasks: false, downloading: false, work });
     }
+  });
+
+  it("says apart from busy whether someone's task is going", async () => {
+    const state = { work: "working" as RuntimeWork, ending: false, tasks: false };
+    const { call } = await serve(state);
+    const tasks = async () =>
+      ((await (await call("/api/activity")).json()) as { tasks: boolean }).tasks;
+    expect(await tasks()).toBe(false);
+    state.tasks = true;
+    expect(await tasks()).toBe(true);
   });
 });
 

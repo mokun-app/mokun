@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 
 import { cleanupOnParentDeathOrSignal } from "./boot-log.js";
-import { runtimeWork } from "./runtime-lifecycle.js";
+import { runtimeTasks, runtimeWork } from "./runtime-lifecycle.js";
 import { createRuntimeLifetime, type LifetimeHost, type RuntimeWork } from "./runtime-lifetime.js";
 
 afterEach(() => vi.useRealTimers());
@@ -217,5 +217,19 @@ describe("runtimeWork without a chat turn", () => {
     const localLibrary = { status: () => ({ downloads: [{ phase: "running" }] }) };
     expect(runtimeWork(ctx({ localLibrary }))).toBe("working");
     expect(runtimeWork(ctx({ designSourceSync: { syncing: () => true } }))).toBe("working");
+  });
+  it("names a chat, its open question and a sub-agent as tasks, housekeeping not", () => {
+    expect(runtimeTasks(ctx())).toBe(false);
+    expect(runtimeTasks(ctx({}, { generating: true }))).toBe(true);
+    expect(runtimeTasks(ctx({}, { pendingPermission: {} }))).toBe(true);
+    expect(runtimeTasks(ctx({}, { activeSubAgents: [{ status: "running" }] }))).toBe(true);
+    const housekeeping = {
+      projectKnowledgeFreshness: { indexing: () => true },
+      docsyncController: { state: { state: "syncing" } },
+      designSourceSync: { syncing: () => true },
+      localLibrary: { status: () => ({ downloads: [{ phase: "running" }] }) }
+    };
+    expect(runtimeWork(ctx(housekeeping))).toBe("working");
+    expect(runtimeTasks(ctx(housekeeping))).toBe(false);
   });
 });

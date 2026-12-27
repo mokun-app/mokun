@@ -78,13 +78,19 @@ export function listRunningShellTasks(
 
 /**
  * Whether any workspace has a command running that a conversation started. The user's
- * inspector terminal does not count: it belongs to the client that shows it.
+ * inspector terminal does not count: it belongs to the client that shows it. `awaited`:
+ * only commands still in their foreground wait, never a background handle (a dev server).
  */
-export function anyShellTaskRunning(): boolean {
+export function anyShellTaskRunning(only?: "awaited"): boolean {
   return [...shellManagers.values()].some((manager) =>
     manager
       .list(Number.MAX_SAFE_INTEGER)
-      .some((task) => task.status === "running" && task.origin !== "inspector")
+      .some(
+        (task) =>
+          task.status === "running" &&
+          task.origin !== "inspector" &&
+          !(only === "awaited" && task.backgrounded)
+      )
   );
 }
 

@@ -30,6 +30,11 @@ export interface RuntimeLifecyclePort {
   requestStarted(kind?: "action"): () => void;
   /** What keeps this runtime from being stopped now, its connected clients aside. */
   work(): RuntimeWork;
+  /**
+   * Whether something a person started or is waited on for is going: a chat running or asking,
+   * an agent or script run, a sub-agent, a command still waited on. Never housekeeping.
+   */
+  tasks(): boolean;
   /** It is shutting down: new requests are refused as `runtime_ending`. */
   ending(): boolean;
 }

@@ -128,7 +128,7 @@ describe("diagnostic sentences", () => {
     const [row] = status.agents as Array<Record<string, any>>;
     expect(row!.diagnostics[0].text).toBe("Den Ordner /srv/invented/inbox gibt es nicht.");
     expect(row!.didNotRun.text).toBe(row!.diagnostics[0].text);
-    expect(row!.pending[0].reasonText).toBe("Der vorherige Lauf läuft noch.");
+    expect(row!.pending[0].reasonText).toBe("Der vorherige Lauf ist noch aktiv.");
   });
 
   it("keeps a phone's copy free of paths, in any language", () => {

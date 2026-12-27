@@ -237,7 +237,7 @@ export const IPC_HTTP_ROUTE_TIER_DECISIONS: Readonly<Record<string, string>> = {
   "/health": "liveness and protocol numbers only",
   "/api/state": "state snapshot built for the tier (IpcStateBroadcaster)",
   "/api/activity":
-    "busy / downloading booleans and one work word, no chat data; read from the owners without a snapshot",
+    "busy / tasks / downloading booleans and one work word, no chat data; read from the owners without a snapshot",
   "/api/action": "every method passes assertIpcMethodAuthorized and projectIpcResultForTier",
   "/api/models": "model ids the composer lists",
   "/api/artifacts/":

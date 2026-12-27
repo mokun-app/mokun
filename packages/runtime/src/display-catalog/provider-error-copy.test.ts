@@ -48,7 +48,7 @@ describe("provider error copy", () => {
     expect(state.messages[0]?.noticePhrases?.copy).toEqual(copy);
     const [message] = localizeWireMessages(state.messages, "de") as Array<{ text: string }>;
     expect(message?.text).toBe(
-      "Kein Guthaben mehr: Beim gewählten Anbieter ist kein Token-Guthaben mehr übrig. Lade das Konto auf und mach dann weiter."
+      "Kein Guthaben mehr: Beim gewählten Anbieter ist kein Token-Guthaben mehr übrig. Lade das Konto auf und mache dann weiter."
     );
     expect(state.messages[0]?.text).toBe(`Error: ${notice}`);
 

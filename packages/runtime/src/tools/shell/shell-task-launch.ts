@@ -305,13 +305,7 @@ export function launchFileBackedTask(
     });
   } catch (error) {
     if (error instanceof WithheldLaunchRefusal) throw error;
-    const first = unknownErrorMessage(fallbackFrom);
-    const second = unknownErrorMessage(error);
-    throw new Error(
-      first
-        ? `shell spawn failed (${first}); file-backed fallback also failed (${second})`
-        : `shell spawn failed (${second})`
-    );
+    throw new Error(fileBackedLaunchFailure(fallbackFrom, error));
   }
   const { proc, networkNote, containment } = spawned;
   const task: ShellTask = {
@@ -337,4 +331,12 @@ export function launchFileBackedTask(
   proc.on("close", (code, signal) => onProcessClose(task, finish, code, signal));
   armTimeout(hardTimeoutMs);
   return task;
+}
+
+/** A forced file-backed launch has no pipe error before it: only its own failure is named. */
+export function fileBackedLaunchFailure(fallbackFrom: unknown, error: unknown): string {
+  const second = unknownErrorMessage(error);
+  return fallbackFrom === undefined || fallbackFrom === null
+    ? `shell spawn failed (${second})`
+    : `shell spawn failed (${unknownErrorMessage(fallbackFrom)}); file-backed fallback also failed (${second})`;
 }

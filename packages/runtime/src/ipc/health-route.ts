@@ -25,12 +25,16 @@ export function healthBody(
 /**
  * The `/api/activity` answer. `busy`: stopping this runtime now would lose something (the
  * lifetime rule's own `work`, or a chat running elsewhere that this runtime reports).
+ * `tasks`: the part of it a person waits for, so a sleep guard can leave housekeeping out.
  */
 export function activityBody(deps: IpcServerDeps): Record<string, unknown> {
-  const work = deps.runtimeLifecycle?.work();
+  const lifecycle = deps.runtimeLifecycle;
+  const work = lifecycle?.work();
+  const chatBusy = anySessionBusy(liveSessionActivity(deps));
   const downloads = deps.localLibrary?.status()?.downloads ?? [];
   return {
-    busy: anySessionBusy(liveSessionActivity(deps)) || (work !== undefined && work !== "idle"),
+    busy: chatBusy || (work !== undefined && work !== "idle"),
+    ...(lifecycle ? { tasks: chatBusy || lifecycle.tasks() } : {}),
     downloading: downloads.some(({ phase }) => phase === "running"),
     ...(work ? { work } : {})
   };

@@ -15,7 +15,8 @@ import {
   updateLeaseLifetime,
   type RuntimeLeaseFacts,
   type RuntimeLifecyclePort,
-  type RuntimeLifetime
+  type RuntimeLifetime,
+  type SessionActivity
 } from "@mokun/runtime";
 
 import { PROTOCOL_VERSION } from "./build-info.js";
@@ -48,20 +49,27 @@ type WorkHost = Pick<GuiRuntimeContext, "sessionHost"> &
 
 const DOCSYNC_WORKING: ReadonlySet<string> = new Set(["detecting", "syncing", "searching"]);
 
-/**
- * What runs without a chat turn, read from each owner's own state. Request-bound work (import,
- * export, restore) is held by the request itself.
- */
-function backgroundWorkUnderway(ctx: WorkHost): boolean {
-  const downloads = ctx.localLibrary?.status()?.downloads ?? [];
+/** What someone started and waits for without a chat turn saying so. */
+function tasksUnderway(ctx: WorkHost): boolean {
   const subAgents = ctx.sessionHost
     .liveScopes()
     .flatMap((scope) => scope.store.getState().activeSubAgents ?? []);
   return (
+    anyShellTaskRunning("awaited") ||
+    subAgents.some((agent) => agent.status === "running") ||
+    agentRunWorkUnderway(ctx as GuiRuntimeContext)
+  );
+}
+
+/**
+ * What runs on its own, or is reported by its own flag (`downloading`), read from each owner's
+ * own state. Request-bound work (import, export, restore) is held by the request itself.
+ */
+function unattendedWorkUnderway(ctx: WorkHost): boolean {
+  const downloads = ctx.localLibrary?.status()?.downloads ?? [];
+  return (
     anyShellTaskRunning() ||
     downloads.some(({ phase }) => phase === "running") ||
-    subAgents.some((agent) => agent.status === "running") ||
-    agentRunWorkUnderway(ctx as GuiRuntimeContext) ||
     (ctx.projectKnowledgeFreshness?.indexing() ?? false) ||
     importLearningUnderway() ||
     (ctx.designSourceSync?.syncing() ?? false) ||
@@ -69,15 +77,27 @@ function backgroundWorkUnderway(ctx: WorkHost): boolean {
   );
 }
 
-/** Busy as the chats' status says it, plus what runs without a chat turn. */
-export function runtimeWork(ctx: WorkHost): RuntimeWork {
-  const rows = Object.values(
+function chatRows(ctx: WorkHost): SessionActivity[] {
+  return Object.values(
     projectSessionActivity(ctx.sessionHost.liveScopes().map((scope) => scope.store))
   );
-  if (rows.some((row) => row.status === "running") || backgroundWorkUnderway(ctx)) {
-    return "working";
-  }
-  return rows.some((row) => row.status.startsWith("waiting_")) ? "waiting" : "idle";
+}
+
+const isWaiting = (row: SessionActivity): boolean => row.status.startsWith("waiting_");
+
+/** Busy as the chats' status says it, plus what runs without a chat turn. */
+export function runtimeWork(ctx: WorkHost): RuntimeWork {
+  const rows = chatRows(ctx);
+  const running = rows.some((row) => row.status === "running");
+  if (running || tasksUnderway(ctx) || unattendedWorkUnderway(ctx)) return "working";
+  return rows.some(isWaiting) ? "waiting" : "idle";
+}
+
+/** `/api/activity` `tasks`: a chat running or asking, or a task of someone's; no housekeeping. */
+export function runtimeTasks(ctx: WorkHost): boolean {
+  return (
+    chatRows(ctx).some((row) => row.status === "running" || isWaiting(row)) || tasksUnderway(ctx)
+  );
 }
 
 interface SocketOwner {
@@ -123,6 +143,7 @@ export function createGuiRuntimeLifecycle(
     release: handOver,
     requestStarted: (kind) => control?.request(kind) ?? (() => {}),
     work: () => control?.work() ?? runtimeWork(ctx),
+    tasks: () => runtimeTasks(ctx),
     ending: () => ending,
     closing() {
       ending = true;

@@ -9,6 +9,7 @@ describe("releaseRuntime", () => {
     release: vi.fn(() => kept),
     requestStarted: vi.fn(() => () => {}),
     work: vi.fn(() => "idle" as const),
+    tasks: vi.fn(() => false),
     ending: vi.fn(() => false)
   });
 
