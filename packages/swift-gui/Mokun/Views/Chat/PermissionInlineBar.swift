@@ -37,6 +37,15 @@ enum PermissionInlineCopy {
         return fields
     }
 
+    /// The runtime refused the call outright: answering only dismisses the card.
+    static func isRefused(_ permission: PendingPermission) -> Bool {
+        permission.presentation?.refused ?? (permission.safetyLevel == "secret_write")
+    }
+
+    static func canAllow(_ permission: PendingPermission) -> Bool {
+        permission.presentation?.canAllow ?? !isRefused(permission)
+    }
+
     /// The agent's stated reason, when it gave one; nil hides the row.
     static func agentPurpose(for permission: PendingPermission) -> String? {
         let purpose = permission.purpose?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -61,7 +70,7 @@ struct PermissionInlineBar: View {
     /// Return and A count only after `MokunKeyArming.delay`; the buttons never wait.
     @State private var isArmed = false
 
-    private var isRefused: Bool { permission.safetyLevel == "secret_write" }
+    private var isRefused: Bool { PermissionInlineCopy.isRefused(permission) }
     private var isDryRunQuestion: Bool { permission.dryRun != nil }
     private var options: [PermissionAlwaysOption] { permission.presentation?.alwaysOptions ?? [] }
 
@@ -214,7 +223,7 @@ struct PermissionInlineBar: View {
 
             Spacer(minLength: 0)
 
-            if !isRefused {
+            if PermissionInlineCopy.canAllow(permission) {
                 if !options.isEmpty { alwaysButton }
                 if isDryRunQuestion {
                     Button("Run for real", action: onAllow)

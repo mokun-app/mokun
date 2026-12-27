@@ -87,6 +87,8 @@ enum IpcJSON {
 struct IpcError: Codable {
     let code: Int
     let message: String
+    /// Machine-readable cause (`unknown_action`, `session_not_open`); absent from an older runtime.
+    var reason: String? = nil
 }
 
 /// Folder index progress — the runtime-owned scalar (`folderIndexProgress`)

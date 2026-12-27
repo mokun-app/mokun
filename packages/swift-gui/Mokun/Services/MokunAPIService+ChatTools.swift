@@ -7,13 +7,16 @@ struct ActiveTool: Decodable, Equatable, Sendable, Identifiable {
     let tokens: Int
     /// A default chat keeps this tool off the tool block until the user switches it on.
     let defaultDeferred: Bool
+    /// On the tool block for the saved switches.
+    let active: Bool
 
     var id: String { name }
 
-    init(name: String, tokens: Int, defaultDeferred: Bool = false) {
+    init(name: String, tokens: Int, defaultDeferred: Bool = false, active: Bool? = nil) {
         self.name = name
         self.tokens = tokens
         self.defaultDeferred = defaultDeferred
+        self.active = active ?? !defaultDeferred
     }
 
     init(from decoder: Decoder) throws {
@@ -21,9 +24,10 @@ struct ActiveTool: Decodable, Equatable, Sendable, Identifiable {
         name = try c.decode(String.self, forKey: .name)
         tokens = try c.decode(Int.self, forKey: .tokens)
         defaultDeferred = (try? c.decodeIfPresent(Bool.self, forKey: .defaultDeferred)) ?? false
+        active = try c.decode(Bool.self, forKey: .active)
     }
 
-    private enum CodingKeys: String, CodingKey { case name, tokens, defaultDeferred }
+    private enum CodingKeys: String, CodingKey { case name, tokens, defaultDeferred, active }
 }
 
 /// A catalog group or an onboarding choice: tools switched together. `id` is the
@@ -39,19 +43,31 @@ struct ActiveToolGroup: Decodable, Equatable, Sendable, Identifiable {
 struct ActiveToolCatalog: Decodable, Equatable, Sendable {
     let groups: [ActiveToolGroup]
     let onboarding: [ActiveToolGroup]
+    /// Schema tokens of the active tools and of all of them; absent from an older runtime.
+    let tokensOn: Int?
+    let tokensAll: Int?
 
-    init(groups: [ActiveToolGroup], onboarding: [ActiveToolGroup] = []) {
+    init(groups: [ActiveToolGroup], onboarding: [ActiveToolGroup] = [], tokensOn: Int? = nil, tokensAll: Int? = nil) {
         self.groups = groups
         self.onboarding = onboarding
+        self.tokensOn = tokensOn
+        self.tokensAll = tokensAll
+    }
+
+    /// The runtime's reading of one listed tool, nil for a name it does not list.
+    func isActive(_ name: String) -> Bool? {
+        groups.flatMap(\.tools).first { $0.name == name }?.active
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         groups = try c.decode([ActiveToolGroup].self, forKey: .groups)
         onboarding = (try? c.decodeIfPresent([ActiveToolGroup].self, forKey: .onboarding)) ?? []
+        tokensOn = try c.decodeIfPresent(Int.self, forKey: .tokensOn)
+        tokensAll = try c.decodeIfPresent(Int.self, forKey: .tokensAll)
     }
 
-    private enum CodingKeys: String, CodingKey { case groups, onboarding }
+    private enum CodingKeys: String, CodingKey { case groups, onboarding, tokensOn, tokensAll }
 }
 
 /// The settings port. Injected so the model is testable without IPC.

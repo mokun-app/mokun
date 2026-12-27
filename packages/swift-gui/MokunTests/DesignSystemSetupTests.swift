@@ -92,6 +92,9 @@ final class DesignSystemSetupTests: XCTestCase {
         XCTAssertNil(DesignSystemSetupCreated.decode(try json(#"{"success": false, "warnings": [], "error": "no"}"#)))
         XCTAssertTrue(APIError.isUnknownAction(APIError.serverError("Unknown action: prepareDesignSystemSetup")))
         XCTAssertFalse(APIError.isUnknownAction(APIError.serverError("No git on this Mac")))
+        let envelope = Data(#"{"id":"1","error":{"code":404,"message":"No such method","reason":"unknown_action"}}"#.utf8)
+        let rejected = try XCTUnwrap(APIError.fromHTTP(status: 404, body: envelope))
+        XCTAssertTrue(APIError.isUnknownAction(rejected))
     }
 
     func testDesignSystemsGroupImportedThenStylesByCategory() throws {

@@ -13,7 +13,7 @@ final class ChatCanvasExporterTests: XCTestCase {
 
     func testASavedExportIsConfirmedWithTheRuntimesNoteWhileThePageIsShown() async throws {
         let client = DesignClientFake()
-        client.exportNote = DesignExportNote(imageOnlySlides: [3])
+        client.exportNote = "Kept as pictures, not editable: slide 3"
         let out = target()
         defer { try? FileManager.default.removeItem(at: out) }
         let exporter = ChatCanvasExporter()

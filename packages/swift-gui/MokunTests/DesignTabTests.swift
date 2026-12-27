@@ -1164,7 +1164,7 @@ final class DesignClientFake: DesignTabClient {
         if let index = library.firstIndex(where: { $0.id == id }) { library[index].title = stored }
         return stored
     }
-    var exportNote: DesignExportNote?
+    var exportNote: String?
     private(set) var exports: [(format: DesignExportFormat, duration: Int?)] = []
     func exportDesignArtifact(sessionId: String, ref: String, format: DesignExportFormat, duration: Int?, device: String?) async throws -> DesignExportFile {
         exports.append((format, duration))

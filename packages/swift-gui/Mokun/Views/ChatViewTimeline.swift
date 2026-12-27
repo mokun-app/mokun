@@ -54,16 +54,14 @@ extension ChatView {
                         blocksVersion: timeline.cachedBlocksVersion,
                         loadedBlockCount: timeline.loadedBlockCount,
                         isGenerating: isGeneratingFlag,
-                        activeToolName: edges.activeToolName,
-                        coveredToolCallIds: edges.coveredToolCallIds
+                        activeToolName: edges.activeToolName
                     )
                     let visualPlan = timeline.visualPlan(for: visualPlanKey) {
                         ChatVisualTimelinePlan.build(
                             cachedBlocks: displayBlocks,
                             loadedCount: timeline.loadedBlockCount,
                             liveWork: liveWorkActivityForDisplayedChat(state: state, edges: edges),
-                            isGenerating: isGeneratingFlag,
-                            liveTurnPresentation: liveTurn.presentation
+                            isGenerating: isGeneratingFlag
                         )
                     }
 

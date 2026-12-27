@@ -53,6 +53,22 @@ struct WorkActivityBlock {
     var messageIds: [String] {
         items.flatMap(\.messageIds)
     }
+
+    var toolMessages: [StoreMessage] {
+        items.flatMap { item -> [StoreMessage] in
+            if case .tools(let messages) = item { return messages }
+            return []
+        }
+    }
+}
+
+extension StoreMessage {
+    /// The assistant row that holds its turn's step rail (at most one per turn).
+    var carriesRail: Bool { isAssistant && turnPresentation?.steps.isEmpty == false }
+
+    /// A rail row with no answer of its own: the turn reads its steps from it, it draws no
+    /// bubble and is never the answer the turn ends on.
+    var carriesOnlyRail: Bool { carriesRail && !text.containsNonWhitespace }
 }
 
 func shouldDisplayMessage(_ message: StoreMessage) -> Bool {
@@ -62,7 +78,7 @@ func shouldDisplayMessage(_ message: StoreMessage) -> Bool {
     if message.isAssistant {
         let hasText = !message.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let hasReasoning = !displayableReasoningText(message.reasoning).isEmpty
-        return hasText || hasReasoning
+        return hasText || hasReasoning || message.carriesRail
     }
     return true
 }
@@ -76,7 +92,8 @@ func createsVisibleBlock(_ message: StoreMessage) -> Bool {
 }
 
 private func isReasoningOnlyAssistant(_ message: StoreMessage) -> Bool {
-    guard message.isAssistant else { return false }
+    // A rail row stays an assistant item: folded into a work block, its steps would be lost.
+    guard message.isAssistant, !message.carriesRail else { return false }
     let reasoning = displayableReasoningText(message.reasoning)
     return message.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !reasoning.isEmpty
 }

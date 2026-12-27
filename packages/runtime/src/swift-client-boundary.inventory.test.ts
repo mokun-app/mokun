@@ -13,10 +13,6 @@ import { BUILTIN_TOOLS } from "./tools/agent-tools.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const SWIFT_VIEWS = path.join(REPO_ROOT, "packages/swift-gui/Mokun/Views");
-const TURN_PRESENTATION = path.join(
-  REPO_ROOT,
-  "packages/swift-gui/Mokun/Views/Chat/TurnPresentation.swift"
-);
 const CHAT_PROJECT_STORE = path.join(REPO_ROOT, "packages/swift-gui/Mokun/ChatProjectStore.swift");
 
 const SHARED_SERVICE = /MokunAPIService\.shared/;
@@ -185,10 +181,11 @@ describe("Swift client boundary inventory (Phase 2)", () => {
     expect(toolNameLiterals(`// ${table}`)).toEqual([]);
   });
 
-  it("pins reconstructTurnSteps as legacy fallback after turnPresentation", () => {
-    const text = readFileSync(TURN_PRESENTATION, "utf8");
-    expect(text).toMatch(/Prefer structured `presentation` \/ `turnPresentation`/);
-    expect(text).toMatch(/func reconstructTurnSteps/);
+  it("builds no step rail from transcript rows: the runtime sends the turn's", () => {
+    const hits = walkSwift(path.join(REPO_ROOT, "packages/swift-gui/Mokun")).filter((abs) =>
+      /\bfunc\s+\w*[Rr]econstruct\w*Step/.test(swiftCode(readFileSync(abs, "utf8")))
+    );
+    expect(hits.map((abs) => path.relative(REPO_ROOT, abs))).toEqual([]);
   });
 
   it("keeps project cleanup in the runtime and forbids the retired local deletion fallback", () => {

@@ -84,7 +84,7 @@ final class PinnedShellRuntime: InspectorShellActionSending {
             throw failure
         }
         let decoded = try JSONDecoder().decode(IpcResponse.self, from: data)
-        if let error = decoded.error { throw APIError.serverError(error.message) }
+        if let error = decoded.error { throw APIError.rejected(error.message, reason: error.reason) }
         return decoded.result?.value
     }
 }

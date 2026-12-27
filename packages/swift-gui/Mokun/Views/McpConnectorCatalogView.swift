@@ -6,7 +6,6 @@ import AppKit
 struct McpConnectorCatalogView: View {
     let connectors: [McpConnectorCatalogEntry]
     let connectingId: String?
-    var servers: [McpServerInfo] = []
     let onConnect: (McpConnectorCatalogEntry) -> Void
 
     private let columns = [
@@ -35,10 +34,7 @@ struct McpConnectorCatalogView: View {
                         McpConnectorCard(
                             connector: connector,
                             isConnecting: connectingId == connector.id,
-                            isInstalled: McpConnectorCatalogEntry.isInstalled(
-                                connector,
-                                among: servers
-                            ),
+                            isInstalled: connector.isInstalled,
                             onConnect: { onConnect(connector) }
                         )
                     }

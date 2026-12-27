@@ -96,7 +96,7 @@ struct OnboardingConnectStep: View {
     }
 
     private func tile(_ entry: McpConnectorCatalogEntry) -> some View {
-        let isConnected = connectors.isConnectorInstalled(entry)
+        let isConnected = entry.isInstalled
         let isConnecting = connectors.connectingId == entry.id
         return HStack(spacing: 8) {
             McpBrandIcon(svg: entry.iconSvg, fallbackSystemImage: entry.systemImage)
@@ -185,7 +185,7 @@ struct OnboardingConnectStep: View {
                     Toggle(
                         ActiveToolsSettingsModel.groupTitle(group),
                         isOn: Binding(
-                            get: { ActiveToolsSettingsModel.isGroupOn(group, switches: model.toolSwitches) },
+                            get: { model.activeTools.isGroupOn(group) },
                             set: { model.switchToolGroup(group, on: $0, apiService: apiService) }
                         )
                     )

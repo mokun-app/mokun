@@ -551,7 +551,8 @@ final class OnboardingSnapshotTests: XCTestCase {
             let json = """
             {"id":"\(item.id)","name":"\(item.id)","title":"\(item.title)","subtitle":"\(item.subtitle)","vendor":"Example","kind":"remote",
              "auth":"oauth","systemImage":"\(item.symbol)","docsUrl":"https://\(item.id).example.test","defaultScope":"global",
-             "json":"{\\"mcpServers\\":{\\"\(item.id)\\":{\\"url\\":\\"https://mcp.\(item.id).example.test/mcp\\"}}}","iconSvg":""}
+             "json":"{\\"mcpServers\\":{\\"\(item.id)\\":{\\"url\\":\\"https://mcp.\(item.id).example.test/mcp\\"}}}","iconSvg":"",
+             "installed":\((step == .connect || step == .ready) && item.id == "tideboard")}
             """
             return try JSONDecoder().decode(McpConnectorCatalogEntry.self, from: Data(json.utf8))
         }
@@ -559,7 +560,7 @@ final class OnboardingSnapshotTests: XCTestCase {
             let server = #"{"name":"tideboard","transport":"http","enabled":true,"url":"https://mcp.tideboard.example.test/mcp"}"#
             model.connectors.servers = [try JSONDecoder().decode(McpServerInfo.self, from: Data(server.utf8))]
         }
-        let group = { (id: String, label: String) in ActiveToolGroup(id: id, label: label, tools: [ActiveTool(name: "\(id)_tool", tokens: 4_000)]) }
+        let group = { (id: String, label: String) in ActiveToolGroup(id: id, label: label, tools: [ActiveTool(name: "\(id)_tool", tokens: 4_000, active: !(configured && ["word", "office_edits"].contains(id)))]) }
         let groups = [group("word", "Word"), group("spreadsheets", "Excel"), group("presentations", "PowerPoint"),
                       group("office_edits", "Edit Office files"), group("whiteboards", "Whiteboards"), group("browser", "Browser control")]
         model.activeTools.load(ToolReader(catalog: ActiveToolCatalog(groups: groups, onboarding: groups)))

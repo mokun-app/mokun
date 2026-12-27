@@ -115,9 +115,13 @@ final class OnboardingViewModel {
 
     /// A switch writes at once: there is no typing to wait for.
     func switchToolGroup(_ group: ActiveToolGroup, on: Bool, apiService: MokunAPIService) {
+        activeTools.hold(group.tools, on: on)
         toolSwitches = ActiveToolsSettingsModel.switchingGroup(group, on: on, in: toolSwitches)
         saveTask?.cancel()
-        saveTask = Task { [weak self] in await self?.persist(apiService: apiService) }
+        saveTask = Task { [weak self] in
+            await self?.persist(apiService: apiService)
+            self?.activeTools.load(apiService)
+        }
     }
 
     /// Takes an edit; the save follows the typing after a short pause.
@@ -166,12 +170,12 @@ final class OnboardingViewModel {
     /// The onboarding choices' tools that are off for the current switches.
     private var offLargeTools: [String] {
         (activeTools.catalog?.onboarding ?? []).flatMap(\.tools)
-            .filter { !ActiveToolsSettingsModel.isOn($0, switches: toolSwitches) }
+            .filter { !activeTools.isOn($0) }
             .map(\.name)
     }
 
     private var connectedTitles: [String] {
-        connectors.remoteConnectors.filter(connectors.isConnectorInstalled).map(\.title) + connectors.customServerNames
+        connectors.remoteConnectors.filter(\.isInstalled).map(\.title) + connectors.customServerNames
     }
 
     /// A local model on its way: chats start with it as soon as it is here.

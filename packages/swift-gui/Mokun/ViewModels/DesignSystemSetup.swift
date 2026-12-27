@@ -435,12 +435,3 @@ extension DesignTabStore {
         return project
     }
 }
-
-extension APIError {
-    /// The runtime does not know the method (an older runtime): callers fall
-    /// back or hide the feature. The router's own protocol text, not prose.
-    static func isUnknownAction(_ error: Error) -> Bool {
-        guard case APIError.serverError(let message) = error else { return false }
-        return message.hasPrefix("Unknown action")
-    }
-}

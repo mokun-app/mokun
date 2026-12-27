@@ -166,25 +166,11 @@ struct ChatVisualTimelinePlan {
         loadedCount: Int,
         liveWork: WorkActivityBlock?,
         isGenerating: Bool,
-        suppressLiveWorkInTimeline: Bool = false,
-        /// Structured live rail — only tools this covers may be dropped from history.
-        /// Message-overlap liveWork alone would blank the whole turn when the
-        /// volatile tracker resets mid-run.
-        liveTurnPresentation: LiveTurnPresentation? = nil
+        suppressLiveWorkInTimeline: Bool = false
     ) -> ChatVisualTimelinePlan {
-        let rawWindowedBlocks = ChatRenderState.windowedBlocks(
+        let windowedBlocks = ChatRenderState.windowedBlocks(
             cachedBlocks,
             loadedCount: loadedCount
-        )
-        let coveredToolCallIds = ChatChromePolicy.coveredToolCallIds(
-            from: liveTurnPresentation?.steps ?? []
-        )
-        // Drop only work rows the structured rail already paints. Uncovered
-        // transcript tools stay so a lost/partial liveTurnPresentation cannot
-        // erase the middle of a long turn.
-        let windowedBlocks = filteredTimelineBlocks(
-            rawWindowedBlocks,
-            removingWorkCoveredBy: coveredToolCallIds
         )
         let timelineBlocks = visibleTimelineBlocks(
             windowedBlocks: windowedBlocks,
@@ -200,24 +186,6 @@ struct ChatVisualTimelinePlan {
             firstVisualItemId: visualItems.first?.id,
             canShowAssistantFooter: !isGenerating
         )
-    }
-}
-
-func filteredTimelineBlocks(
-    _ blocks: [ChatTimelineItem],
-    removingWorkCoveredBy coveredToolCallIds: Set<String>
-) -> [ChatTimelineItem] {
-    guard !coveredToolCallIds.isEmpty else { return blocks }
-    return blocks.filter { item in
-        switch item {
-        case .workActivity(let presentation):
-            return !ChatChromePolicy.workActivityFullyCovered(
-                presentation.block,
-                coveredToolCallIds: coveredToolCallIds
-            )
-        default:
-            return true
-        }
     }
 }
 
@@ -272,7 +240,7 @@ func turnFinalAssistantBlockIds(in items: [ChatVisualTimelineItem]) -> Set<Strin
 
     for block in items.flatMap(orderedTimelineBlocks) {
         switch block {
-        case .assistant:
+        case .assistant(let presentation) where !presentation.message.carriesOnlyRail:
             lastAssistantInTurn = block.id
         case .user:
             commitTurn()
@@ -297,12 +265,12 @@ func latestAssistantBlockId(in items: [ChatVisualTimelineItem]) -> String? {
     for item in items.reversed() {
         switch item {
         case .single(let block):
-            if case .assistant = block {
+            if case .assistant(let presentation) = block, !presentation.message.carriesOnlyRail {
                 return block.id
             }
         case .conversationTurn(let turn):
             for block in turn.items.reversed() {
-                if case .assistant = block {
+                if case .assistant(let presentation) = block, !presentation.message.carriesOnlyRail {
                     return block.id
                 }
             }
@@ -459,10 +427,8 @@ struct ChatTimelineBuilder {
 
 }
 
-/// Derives chat artifacts in one transcript pass. Tool candidates and
-/// diff stats are accumulated as they arrive; each assistant receives a
-/// snapshot of its current user turn, preserving the old `(user, assistant]`
-/// boundaries without rescanning an ever-growing prefix.
+/// Derives chat artifacts in one transcript pass. Files and cards are the turn
+/// rail's; diff sources accumulate from the tool rows of the current user turn.
 private func assistantTurnArtifactSnapshots(
     messages: [StoreMessage],
     mode: MokunSurfaceMode,
@@ -472,92 +438,72 @@ private func assistantTurnArtifactSnapshots(
     yieldsWhenCancelled: Bool
 ) -> [String: AssistantTurnArtifacts] {
     var snapshots: [String: AssistantTurnArtifacts] = [:]
-    var fileStats: [String: (additions: Int, deletions: Int)] = [:]
-    var fileOrder: [String] = []
-    var hydrationSources: [DiffStatsPlane.HydrationSource] = []
-    var seenHydrationPaths = Set<String>()
-    var diffPreviews: [ToolDiffPreviewData] = []
-    var seenDiffPaths = Set<String>()
+    var diffs = TurnDiffSources()
+    var rail: LiveTurnPresentation?
+    var answerId: String?
+
+    // What the rail lists shows once, on the turn's last answer, whichever row carries the rail.
+    func settleTurn() {
+        guard let rail, let answerId else { return }
+        snapshots[answerId]?.filesChanged = rail.filesChanged.flatMap { $0.files.isEmpty ? nil : $0 }
+        snapshots[answerId]?.diffPreviews = diffs.previews
+        snapshots[answerId]?.diffHydrationSources = diffs.hydrationSources
+        guard mode == .chat else { return }
+        snapshots[answerId]?.createdFiles = ChatCreatedFileScan.cards(
+            for: rail.deliverableFiles,
+            workspaceRoot: workspaceRoot,
+            sessionId: sessionId,
+            keptRedirects: keptRedirects
+        )
+    }
 
     for message in messages {
         if yieldsWhenCancelled, Task.isCancelled { return snapshots }
         if message.isUser {
-            fileStats.removeAll(keepingCapacity: true)
-            fileOrder.removeAll(keepingCapacity: true)
-            hydrationSources.removeAll(keepingCapacity: true)
-            seenHydrationPaths.removeAll(keepingCapacity: true)
-            diffPreviews.removeAll(keepingCapacity: true)
-            seenDiffPaths.removeAll(keepingCapacity: true)
+            settleTurn()
+            diffs = TurnDiffSources()
+            rail = nil
+            answerId = nil
             continue
         }
         if message.audience == .control { continue }
-        if let path = DiffStatsPlane.writeTarget(of: message), let presentation = message.presentation {
-            if !path.isEmpty {
-                if fileStats[path] == nil {
-                    fileOrder.append(path)
-                    fileStats[path] = (0, 0)
-                }
-                let stats = presentation.diffStats
-                fileStats[path]!.additions += stats.additions ?? 0
-                fileStats[path]!.deletions += stats.deletions ?? 0
-            }
-        }
-        if mode == .code, message.isTool || message.toolName != nil {
-            if let source = DiffStatsPlane.hydrationSource(for: message, seenPaths: &seenHydrationPaths) {
-                hydrationSources.append(source)
-            }
-            if let structured = message.presentation?.diff,
-               !structured.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-               message.textDeferred != true {
-                for preview in ToolDiffPreviewData.parseAll(
-                    toolName: message.toolName,
-                    text: "",
-                    structuredDiff: structured
-                ) where seenDiffPaths.insert(preview.path).inserted {
-                    diffPreviews.append(preview)
-                }
-            }
-        }
+        if mode == .code { diffs.collect(message) }
         guard message.isAssistant else { continue }
 
-        let filesChanged: TurnFilesChangedSummary?
-        if let summary = message.turnPresentation?.filesChanged, !summary.files.isEmpty {
-            filesChanged = summary
-        } else if let steps = message.turnPresentation?.steps, !steps.isEmpty {
-            filesChanged = legacyFilesChangedSummary(from: steps)
-        } else if fileOrder.isEmpty {
-            filesChanged = nil
-        } else {
-            let files = fileOrder.map { path in
-                let counts = fileStats[path]!
-                return TurnFilesChangedFile(
-                    path: path,
-                    displayName: (path as NSString).lastPathComponent,
-                    additions: counts.additions,
-                    deletions: counts.deletions
-                )
-            }
-            filesChanged = TurnFilesChangedSummary(
-                files: files,
-                totalAdditions: files.reduce(0) { $0 + $1.additions },
-                totalDeletions: files.reduce(0) { $0 + $1.deletions }
-            )
-        }
+        if let own = message.turnPresentation { rail = own }
+        if message.text.containsNonWhitespace { answerId = message.id }
         snapshots[message.id] = AssistantTurnArtifacts(
-            createdFiles: mode == .chat
-                ? ChatCreatedFileScan.cards(
-                    for: message.turnPresentation?.deliverableFiles,
-                    workspaceRoot: workspaceRoot,
-                    sessionId: sessionId,
-                    keptRedirects: keptRedirects
-                )
-                : [],
-            filesChanged: filesChanged,
-            diffPreviews: diffPreviews,
-            diffHydrationSources: hydrationSources
+            diffPreviews: diffs.previews,
+            diffHydrationSources: diffs.hydrationSources
         )
     }
+    settleTurn()
     return snapshots
+}
+
+/// The diff bodies of one user turn's write rows, one per path.
+private struct TurnDiffSources {
+    var previews: [ToolDiffPreviewData] = []
+    var hydrationSources: [DiffStatsPlane.HydrationSource] = []
+    private var previewPaths = Set<String>()
+    private var hydrationPaths = Set<String>()
+
+    mutating func collect(_ message: StoreMessage) {
+        guard message.isTool || message.toolName != nil else { return }
+        if let source = DiffStatsPlane.hydrationSource(for: message, seenPaths: &hydrationPaths) {
+            hydrationSources.append(source)
+        }
+        guard let structured = message.presentation?.diff,
+              !structured.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              message.textDeferred != true else { return }
+        for preview in ToolDiffPreviewData.parseAll(
+            toolName: message.toolName,
+            text: "",
+            structuredDiff: structured
+        ) where previewPaths.insert(preview.path).inserted {
+            previews.append(preview)
+        }
+    }
 }
 
 private struct AssistantTurnArtifacts {

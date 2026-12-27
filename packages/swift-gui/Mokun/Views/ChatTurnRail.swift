@@ -1,20 +1,34 @@
 // ChatTurnRail.swift
 // What a conversation turn derives from its blocks and the live presentation:
-// rail steps, header summary and the tool / message ids the rail already
-// paints. The trailing live turn is re-read per token,
-// so its derivation is memoised on exactly the inputs it reads.
+// rail steps, header summary and the message ids the rail already paints.
+// The trailing live turn is re-read per token, so its derivation is memoised on exactly the inputs it reads.
 
 import SwiftUI
 
 struct TurnRailDerivation {
     let steps: [TurnStepSnapshot]
     let summary: String
-    let coveredToolIds: Set<String>
     let paintedMessageIds: Set<String>
 
     /// The messages whose prose the steps paint: an answer step names its message.
     static func paintedMessageIds(in steps: [TurnStepSnapshot]) -> Set<String> {
         Set(steps.compactMap { $0.kind == .answer ? $0.messageId : nil })
+    }
+
+    /// The turn's rail. `live` is the running turn's presentation, nil for any other turn:
+    /// it owns the rail until the transcript persists it, post-commit handoff included.
+    static func steps(of turn: ConversationTurnPresentation, live: LiveTurnPresentation?) -> [TurnStepSnapshot] {
+        if let live, !live.steps.isEmpty { return live.steps }
+        // Never blank the rail while generating just because live was briefly nil.
+        return turn.persistedTurnPresentations.last(where: { !$0.steps.isEmpty })?.steps ?? []
+    }
+
+    /// The runtime-owned header label, live and finished alike.
+    static func summary(of turn: ConversationTurnPresentation, live: LiveTurnPresentation?) -> String {
+        if let live, !live.steps.isEmpty, let summary = live.collapseSummary, !summary.isEmpty {
+            return summary
+        }
+        return turn.persistedTurnPresentations.last?.collapseSummary ?? ""
     }
 }
 
@@ -26,7 +40,6 @@ final class TurnRailMemo {
         let blocksVersion: Int
         let turnId: String
         let itemCount: Int
-        let liveHasToolMaterial: Bool
         let presentation: LiveTurnPresentation?
     }
 
@@ -45,16 +58,15 @@ final class TurnRailMemo {
 extension ChatView {
     func turnRail(
         _ turn: ConversationTurnPresentation,
-        liveWork: WorkActivityBlock?,
         isLiveTurn: Bool,
         live: ChatLiveContext?
     ) -> TurnRailDerivation {
         let compute = {
-            let steps = conversationTurnSteps(turn, liveWork: liveWork, isLiveTurn: isLiveTurn, live: live)
+            let running = isLiveTurn ? live?.state.liveTurnPresentation : nil
+            let steps = TurnRailDerivation.steps(of: turn, live: running)
             return TurnRailDerivation(
                 steps: steps,
-                summary: conversationTurnSummary(turn, liveWork: liveWork, isLiveTurn: isLiveTurn, live: live),
-                coveredToolIds: steps.isEmpty ? [] : ChatChromePolicy.coveredToolCallIds(from: steps),
+                summary: TurnRailDerivation.summary(of: turn, live: running),
                 paintedMessageIds: TurnRailDerivation.paintedMessageIds(in: steps)
             )
         }
@@ -63,10 +75,6 @@ extension ChatView {
             blocksVersion: timeline.cachedBlocksVersion,
             turnId: turn.id,
             itemCount: turn.items.count,
-            liveHasToolMaterial: liveWork?.items.contains(where: {
-                if case .tools = $0 { return true }
-                return false
-            }) == true,
             presentation: live?.state.liveTurnPresentation
         )
         return timeline.turnRailMemo.derive(key: key, compute: compute)

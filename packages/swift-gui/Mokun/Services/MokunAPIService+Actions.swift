@@ -358,7 +358,7 @@ extension MokunAPIService {
     /// of a large working tree are big), like `decodeSessionsResult`.
     nonisolated func decodeWorkspaceGitChangesResult(_ data: Data) async throws -> WorkspaceGitChangesPoll {
         let envelope = try JSONDecoder().decode(WorkspaceGitChangesActionEnvelope.self, from: data)
-        if let error = envelope.error { throw APIError.serverError(error.message) }
+        if let error = envelope.error { throw APIError.rejected(error.message, reason: error.reason) }
         guard let payload = envelope.result else { throw APIError.decodingError }
         guard payload.success else {
             throw APIError.serverError(payload.error ?? String(localized: "Failed to load git changes"))
@@ -443,7 +443,7 @@ extension MokunAPIService {
         let response = try decoder.decode(IpcResponse.self, from: data)
 
         if let error = response.error {
-            throw APIError.serverError(error.message)
+            throw APIError.rejected(error.message, reason: error.reason)
         }
 
         return response.result?.value

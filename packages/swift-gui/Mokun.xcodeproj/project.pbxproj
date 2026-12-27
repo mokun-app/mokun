@@ -682,6 +682,8 @@
 		NAVG0001A /* Models/NavigationGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = NAVG0001B /* Models/NavigationGuard.swift */; };
 		OFFPACKA001 /* Services/MokunAPIService+OfficePack.swift in Sources */ = {isa = PBXBuildFile; fileRef = OFFPACKA011 /* Services/MokunAPIService+OfficePack.swift */; };
 		ACTTOOLA001 /* Services/MokunAPIService+ChatTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACTTOOLA011 /* Services/MokunAPIService+ChatTools.swift */; };
+		APIMCPCAT001 /* Services/MokunAPIService+MCPCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIMCPCAT011 /* Services/MokunAPIService+MCPCatalog.swift */; };
+		APIERROR001 /* Services/APIError.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIERROR011 /* Services/APIError.swift */; };
 		ACTTOOLM001 /* ActiveToolsSettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACTTOOLM011 /* ActiveToolsSettingsModel.swift */; };
 		ACTTOOLV001 /* SettingsView+ActiveTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACTTOOLV011 /* SettingsView+ActiveTools.swift */; };
 		OFFPACKM001 /* OfficePackSettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = OFFPACKM011 /* OfficePackSettingsModel.swift */; };
@@ -734,7 +736,6 @@
 		P14CVEXP1 /* ChatCanvasExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = P14CVEXP2 /* ChatCanvasExporter.swift */; };
 		P14CVEXT1 /* ChatCanvasExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = P14CVEXT2 /* ChatCanvasExporterTests.swift */; };
 		P14CVPAG1 /* ChatCanvasPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = P14CVPAG2 /* ChatCanvasPageView.swift */; };
-		P14EXNOTE1 /* DesignExportNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = P14EXNOTE2 /* DesignExportNote.swift */; };
 		P14EXRUN1 /* DesignExportRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = P14EXRUN2 /* DesignExportRun.swift */; };
 		P16CCP01 /* CodeCanvasPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = P16CCP02 /* CodeCanvasPage.swift */; };
 		P16CCP03 /* CodeCanvasPageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = P16CCP04 /* CodeCanvasPageTests.swift */; };
@@ -1062,7 +1063,6 @@
 		TESTTIMELINE1 /* ChatTimelineBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTIMELINE2 /* ChatTimelineBuilderTests.swift */; };
 		TESTTIMELNVM1 /* ChatTimelineViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTIMELNVM2 /* ChatTimelineViewModelTests.swift */; };
 		TESTTOOLIMG01 /* ToolImagePreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTOOLIMG02 /* ToolImagePreviewTests.swift */; };
-		TESTTOOLPARS1 /* ToolActivityParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTOOLPARS2 /* ToolActivityParserTests.swift */; };
 		TESTTURNROW1 /* TurnToolRowPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTURNROW2 /* TurnToolRowPolicyTests.swift */; };
 		TESTW3DK01 /* MokunDefaultsKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTW3DK02 /* MokunDefaultsKeyTests.swift */; };
 		TESTWBHOST1 /* WhiteboardHostTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTWBHOST2 /* WhiteboardHostTests.swift */; };
@@ -1071,9 +1071,7 @@
 		THINKDUR01 /* TurnThinkingDuration.swift in Sources */ = {isa = PBXBuildFile; fileRef = THINKDUR11 /* TurnThinkingDuration.swift */; };
 		TIMELINE00001 /* ChatTimelineBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = TIMELINE00011 /* ChatTimelineBuilder.swift */; };
 		TOOLDENS01 /* ChatToolDensity.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLDENS11 /* ChatToolDensity.swift */; };
-		TOOLDETAIL01 /* ToolDetailRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLDETAIL11 /* ToolDetailRow.swift */; };
 		TOOLIMGPRV01 /* ToolImagePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLIMGPRV02 /* ToolImagePreview.swift */; };
-		TOOLPARSER001 /* ToolActivityParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLPARSER011 /* ToolActivityParser.swift */; };
 		STEPLIST0001 /* StepDetailListViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = STEPLIST0011 /* StepDetailListViews.swift */; };
 		TOOLWIDGET01 /* ToolInlineWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLWIDGET11 /* ToolInlineWidgetView.swift */; };
 		TURNFILECHG01 /* TurnFilesChangedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNFILECHG02 /* TurnFilesChangedCard.swift */; };
@@ -1922,6 +1920,8 @@
 		NAVG0001B /* Models/NavigationGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/NavigationGuard.swift; sourceTree = "<group>"; };
 		OFFPACKA011 /* Services/MokunAPIService+OfficePack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+OfficePack.swift"; sourceTree = "<group>"; };
 		ACTTOOLA011 /* Services/MokunAPIService+ChatTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ChatTools.swift"; sourceTree = "<group>"; };
+		APIMCPCAT011 /* Services/MokunAPIService+MCPCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+MCPCatalog.swift"; sourceTree = "<group>"; };
+		APIERROR011 /* Services/APIError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/APIError.swift; sourceTree = "<group>"; };
 		ACTTOOLM011 /* ActiveToolsSettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveToolsSettingsModel.swift; sourceTree = "<group>"; };
 		ACTTOOLV011 /* SettingsView+ActiveTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+ActiveTools.swift"; sourceTree = "<group>"; };
 		OFFPACKM011 /* OfficePackSettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfficePackSettingsModel.swift; sourceTree = "<group>"; };
@@ -1979,7 +1979,6 @@
 		P14CVEXP2 /* ChatCanvasExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCanvasExporter.swift; sourceTree = "<group>"; };
 		P14CVEXT2 /* ChatCanvasExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCanvasExporterTests.swift; sourceTree = "<group>"; };
 		P14CVPAG2 /* ChatCanvasPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCanvasPageView.swift; sourceTree = "<group>"; };
-		P14EXNOTE2 /* DesignExportNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignExportNote.swift; sourceTree = "<group>"; };
 		P14EXRUN2 /* DesignExportRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignExportRun.swift; sourceTree = "<group>"; };
 		P16CCP02 /* CodeCanvasPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeCanvasPage.swift; sourceTree = "<group>"; };
 		P16CCP04 /* CodeCanvasPageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeCanvasPageTests.swift; sourceTree = "<group>"; };
@@ -2303,7 +2302,6 @@
 		TESTTIMELINE2 /* ChatTimelineBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTimelineBuilderTests.swift; sourceTree = "<group>"; };
 		TESTTIMELNVM2 /* ChatTimelineViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTimelineViewModelTests.swift; sourceTree = "<group>"; };
 		TESTTOOLIMG02 /* ToolImagePreviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolImagePreviewTests.swift; sourceTree = "<group>"; };
-		TESTTOOLPARS2 /* ToolActivityParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolActivityParserTests.swift; sourceTree = "<group>"; };
 		TESTTURNROW2 /* TurnToolRowPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnToolRowPolicyTests.swift; sourceTree = "<group>"; };
 		TESTW3DK02 /* MokunDefaultsKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MokunDefaultsKeyTests.swift; sourceTree = "<group>"; };
 		TESTWBHOST2 /* WhiteboardHostTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiteboardHostTests.swift; sourceTree = "<group>"; };
@@ -2312,9 +2310,7 @@
 		THINKDUR11 /* TurnThinkingDuration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnThinkingDuration.swift; sourceTree = "<group>"; };
 		TIMELINE00011 /* ChatTimelineBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTimelineBuilder.swift; sourceTree = "<group>"; };
 		TOOLDENS11 /* ChatToolDensity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatToolDensity.swift; sourceTree = "<group>"; };
-		TOOLDETAIL11 /* ToolDetailRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolDetailRow.swift; sourceTree = "<group>"; };
 		TOOLIMGPRV02 /* ToolImagePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolImagePreview.swift; sourceTree = "<group>"; };
-		TOOLPARSER011 /* ToolActivityParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolActivityParser.swift; sourceTree = "<group>"; };
 		STEPLIST0011 /* StepDetailListViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepDetailListViews.swift; sourceTree = "<group>"; };
 		TOOLWIDGET11 /* ToolInlineWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolInlineWidgetView.swift; sourceTree = "<group>"; };
 		TURNFILECHG02 /* TurnFilesChangedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnFilesChangedCard.swift; sourceTree = "<group>"; };
@@ -2711,6 +2707,8 @@
 				WFOLD00001F /* Services/MokunAPIService+WorkingFolder.swift */,
 				OFFPACKA011 /* Services/MokunAPIService+OfficePack.swift */,
 				ACTTOOLA011 /* Services/MokunAPIService+ChatTools.swift */,
+				APIMCPCAT011 /* Services/MokunAPIService+MCPCatalog.swift */,
+				APIERROR011 /* Services/APIError.swift */,
 				C8F24D4DFBEE8684B719D207 /* Services/MokunAPIService+SetupShare.swift */,
 				FOLDIDXA011 /* Services/MokunAPIService+FolderIndex.swift */,
 				FOLDTRA011 /* Services/MokunAPIService+FolderTranscription.swift */,
@@ -3125,12 +3123,10 @@
 				IDLEPHRASE011 /* GenerationIdlePhrases.swift */,
 				GENTELEMET11 /* GenerationTelemetryBar.swift */,
 				CHAT000000014 /* ToolRows.swift */,
-				TOOLDETAIL11 /* ToolDetailRow.swift */,
 				TOOLWIDGET11 /* ToolInlineWidgetView.swift */,
 				WORKACTROW11 /* WorkActivityRows.swift */,
 				PETVIEW011 /* CompanionPetView.swift */,
 				PETBEHAV11 /* CompanionPetBehavior.swift */,
-				TOOLPARSER011 /* ToolActivityParser.swift */,
 				CHAT000000015 /* SubAgentViews.swift */,
 				SUBAGSUP011 /* SubAgentSupport.swift */,
 				SUBAGRAIL11 /* SubAgentRailRun.swift */,
@@ -3446,7 +3442,6 @@
 				TESTSURFACE11 /* SurfaceModeCapabilitiesTests.swift */,
 				TESTTIMELINE2 /* ChatTimelineBuilderTests.swift */,
 				TESTMSGTIME11 /* MessageTimestampFormatterTests.swift */,
-				TESTTOOLPARS2 /* ToolActivityParserTests.swift */,
 				TESTTOOLIMG02 /* ToolImagePreviewTests.swift */,
 				TESTINPUTVM2 /* ChatInputViewModelTests.swift */,
 				TESTSETVM002 /* SettingsViewModelTests.swift */,
@@ -3718,7 +3713,6 @@
 				P14CVEXP2 /* ChatCanvasExporter.swift */,
 				P14CDVM2 /* ChatCanvasDesign.swift */,
 				CMPMODEL2 /* CanvasCompareModel.swift */,
-				P14EXNOTE2 /* DesignExportNote.swift */,
 				P14EXRUN2 /* DesignExportRun.swift */,
 				GENSTG02 /* DesignGeneratingSketch.swift */,
 				GENSTG12 /* DesignGeneratingPlan.swift */,
@@ -4090,7 +4084,6 @@
 				P14CVEXP1 /* ChatCanvasExporter.swift in Sources */,
 				P14CDVM1 /* ChatCanvasDesign.swift in Sources */,
 				CMPMODEL1 /* CanvasCompareModel.swift in Sources */,
-				P14EXNOTE1 /* DesignExportNote.swift in Sources */,
 				P14EXRUN1 /* DesignExportRun.swift in Sources */,
 				DSGNTAB11 /* DesignTabStore.swift in Sources */,
 				DSGNCMT01 /* DesignCommentsStore.swift in Sources */,
@@ -4686,12 +4679,10 @@
 				IDLEPHRASE001 /* GenerationIdlePhrases.swift in Sources */,
 				GENTELEMET01 /* GenerationTelemetryBar.swift in Sources */,
 				CHAT000000004 /* ToolRows.swift in Sources */,
-				TOOLDETAIL01 /* ToolDetailRow.swift in Sources */,
 				TOOLWIDGET01 /* ToolInlineWidgetView.swift in Sources */,
 				WORKACTROW01 /* WorkActivityRows.swift in Sources */,
 				PETVIEW001 /* CompanionPetView.swift in Sources */,
 				PETBEHAV01 /* CompanionPetBehavior.swift in Sources */,
-				TOOLPARSER001 /* ToolActivityParser.swift in Sources */,
 				CHAT000000005 /* SubAgentViews.swift in Sources */,
 				SUBAGSUP001 /* SubAgentSupport.swift in Sources */,
 				SUBAGRAIL01 /* SubAgentRailRun.swift in Sources */,
@@ -4862,6 +4853,8 @@
 				WFOLD00001B /* Services/MokunAPIService+WorkingFolder.swift in Sources */,
 				OFFPACKA001 /* Services/MokunAPIService+OfficePack.swift in Sources */,
 				ACTTOOLA001 /* Services/MokunAPIService+ChatTools.swift in Sources */,
+				APIMCPCAT001 /* Services/MokunAPIService+MCPCatalog.swift in Sources */,
+				APIERROR001 /* Services/APIError.swift in Sources */,
 				44E8271D9D64FC3AD4D69AB5 /* ClaudePluginsPanel.swift in Sources */,
 				F4FA8FE745803C6E37831021 /* ShareSetupSettingsSection.swift in Sources */,
 				4EEBBED951D78D6BADEAAD70 /* ShareSetupViewModel.swift in Sources */,
@@ -5031,7 +5024,6 @@
 				TESTSURFACE01 /* SurfaceModeCapabilitiesTests.swift in Sources */,
 				TESTTIMELINE1 /* ChatTimelineBuilderTests.swift in Sources */,
 				TESTMSGTIME01 /* MessageTimestampFormatterTests.swift in Sources */,
-				TESTTOOLPARS1 /* ToolActivityParserTests.swift in Sources */,
 				TESTTOOLIMG01 /* ToolImagePreviewTests.swift in Sources */,
 				TESTINPUTVM1 /* ChatInputViewModelTests.swift in Sources */,
 				TESTSETVM001 /* SettingsViewModelTests.swift in Sources */,

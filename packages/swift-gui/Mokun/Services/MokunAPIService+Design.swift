@@ -52,12 +52,6 @@ struct DesignEditAnswer: Equatable {
     }
 }
 
-/// A finished export: the file and the runtime's report-only note about it (`X-Mokun-Export-Note`).
-struct DesignExportFile: Equatable {
-    var data: Data
-    var note: DesignExportNote? = nil
-}
-
 /// The runtime port of `DesignTabStore`; injected so the store is testable.
 @MainActor
 protocol DesignTabClient: DesignRefineClient {
@@ -441,8 +435,8 @@ extension MokunAPIService: DesignTabClient {
             let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
             throw DesignFailure(body, fallback: String(localized: "The export failed."))
         }
-        let note = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "X-Mokun-Export-Note")
-        return DesignExportFile(data: data, note: DesignExportNote.parse(note))
+        let note = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "X-Mokun-Export-Note-Text")
+        return DesignExportFile(data: data, note: DesignExportFile.noteText(note))
     }
 }
 

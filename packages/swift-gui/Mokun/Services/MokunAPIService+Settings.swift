@@ -316,13 +316,6 @@ extension MokunAPIService {
         return try McpServerInfo.decodeList(fromIpcResult: result)
     }
 
-    func listMcpConnectorCatalog() async throws -> [McpConnectorCatalogEntry] {
-        guard let result = try await performActionRaw(method: "listMcpConnectorCatalog", params: [:]) as? [String: Any] else {
-            return []
-        }
-        return try McpConnectorCatalogEntry.decodeList(fromIpcResult: result)
-    }
-
     /// `waitForAttach: false` returns once the config is written, so a remote OAuth sign-in
     /// does not hold the Add panel open.
     func addMcpServer(json: String, waitForAttach: Bool = true) async throws -> Bool {

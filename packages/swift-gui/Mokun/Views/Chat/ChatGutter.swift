@@ -7,7 +7,6 @@ enum ChatGutter {
     static let rowHorizontal: CGFloat = 20
     static let iconColumn: CGFloat = 12
     static let headerPaddingH: CGFloat = 6
-    static let detailIndent: CGFloat = 18
     static let expandedContentLeading: CGFloat = 20
 }
 

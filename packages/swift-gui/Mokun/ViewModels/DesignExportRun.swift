@@ -4,21 +4,32 @@
 // (`ChatCanvasExporter`). The save panel comes first (no spinner under a modal
 // panel), then the runtime makes the file (`/api/artifacts/…?export=`) and it
 // is written where the user chose. The wording of the progress line and of the
-// confirmation lives here once; the note on what the file could not carry is
-// `DesignExportNote`.
+// confirmation lives here once; the runtime words the remark on what the file
+// could not carry.
 
 import AppKit
 import Foundation
 
+/// A finished export: the file and the runtime's report-only remark about it.
+struct DesignExportFile: Equatable {
+    var data: Data
+    var note: String? = nil
+
+    /// `X-Mokun-Export-Note-Text`: the remark in this app's language, percent-encoded UTF-8.
+    static func noteText(_ header: String?) -> String? {
+        header?.removingPercentEncoding.flatMap { $0.isEmpty ? nil : $0 }
+    }
+}
+
 /// A written export and what the runtime reported about it.
 struct DesignSavedExport: Equatable {
     let url: URL
-    let note: DesignExportNote?
+    let note: String?
 
     /// "Saved “name”", then the runtime's note.
     var text: String {
         let saved = String(localized: "Saved “\(url.lastPathComponent)”")
-        return [saved, note?.text].compactMap { $0 }.joined(separator: " · ")
+        return [saved, note].compactMap { $0 }.joined(separator: " · ")
     }
 }
 

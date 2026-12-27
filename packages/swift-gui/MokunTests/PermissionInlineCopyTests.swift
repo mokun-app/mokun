@@ -67,6 +67,22 @@ final class PermissionInlineCopyTests: XCTestCase {
         XCTAssertEqual(PermissionInlineCopy.title(for: browser), "browser", "a runtime without the block shows the tool name")
     }
 
+    func testTheRuntimeDecidesWhetherACallMayBeAllowed() throws {
+        let card = { (flags: String) in
+            try self.decode("""
+            {"toolCallId":"t4","toolName":"workspace_write","reason":"write","presentation":
+             {"title":"Write","subtitle":"","alwaysLabel":"Always","alwaysOptions":[]\(flags)}}
+            """)
+        }
+        let refused = try card(#","canAllow":false,"refused":true,"flagged":true"#)
+        XCTAssertTrue(PermissionInlineCopy.isRefused(refused))
+        XCTAssertFalse(PermissionInlineCopy.canAllow(refused))
+        XCTAssertTrue(PermissionInlineCopy.canAllow(try card("")))
+
+        let older = try decode(#"{"toolCallId":"t5","toolName":"workspace_write","reason":"write","safetyLevel":"secret_write"}"#)
+        XCTAssertFalse(PermissionInlineCopy.canAllow(older), "an older runtime sends only the safety level")
+    }
+
     func testTheAgentPurposeIsTrimmedAndHiddenWhenEmpty() {
         var permission = PendingPermission(
             toolCallId: "t9", toolName: "browser", reason: "Click", command: nil, commandSegments: nil,

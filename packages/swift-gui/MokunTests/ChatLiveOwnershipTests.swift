@@ -125,12 +125,10 @@ final class ChatLiveOwnershipTests: XCTestCase {
             lastAssistantHasTurnPresentation: false
         )
         XCTAssertEqual(running.activeToolName, "workspace_read")
-        XCTAssertEqual(running.coveredToolCallIds, ["c1"])
         XCTAssertTrue(running.showingLiveGeneration)
 
         let idle = ChatLiveEdges(generating: false, live: .idle, lastAssistantHasTurnPresentation: false)
         XCTAssertNil(idle.activeToolName)
-        XCTAssertTrue(idle.coveredToolCallIds.isEmpty)
         XCTAssertFalse(idle.showingLiveGeneration)
     }
 
@@ -217,130 +215,7 @@ final class ChatLiveOwnershipTests: XCTestCase {
         )
     }
 
-    // MARK: Scar 5 — volatile live rail must not blank uncovered transcript tools
-
-    func testEmptyLiveRailDoesNotCoverTranscriptWork() {
-        let block = WorkActivityBlock(
-            id: "work_t1",
-            items: [.tools([
-                message(id: "t1", order: 1, role: .tool, text: "✓", toolName: "shell_exec", toolCallId: "c1")
-            ])]
-        )
-        XCTAssertFalse(
-            ChatChromePolicy.workActivityFullyCovered(block, coveredToolCallIds: []),
-            "Empty live rail must leave transcript tools visible"
-        )
-        XCTAssertTrue(
-            ChatChromePolicy.coveredToolCallIds(from: []).isEmpty
-        )
-    }
-
-    func testPartialLiveRailLeavesUncoveredToolsVisible() {
-        let covered = ChatChromePolicy.coveredToolCallIds(from: [
-            TurnStepSnapshot(
-                id: "s2",
-                kind: .tool,
-                phase: .completed,
-                title: "Ran",
-                summary: "",
-                subtitle: nil,
-                icon: .terminal,
-                reasoning: nil,
-                toolCallId: "c2",
-                toolName: "shell_exec",
-                argsPreview: nil,
-                startedAt: 2
-            )
-        ])
-        let early = WorkActivityBlock(
-            id: "work_t1",
-            items: [.tools([
-                message(id: "t1", order: 1, role: .tool, text: "✓", toolName: "shell_exec", toolCallId: "c1")
-            ])]
-        )
-        let late = WorkActivityBlock(
-            id: "work_t2",
-            items: [.tools([
-                message(id: "t2", order: 2, role: .tool, text: "✓", toolName: "shell_exec", toolCallId: "c2")
-            ])]
-        )
-        XCTAssertFalse(ChatChromePolicy.workActivityFullyCovered(early, coveredToolCallIds: covered))
-        XCTAssertTrue(ChatChromePolicy.workActivityFullyCovered(late, coveredToolCallIds: covered))
-    }
-
-    func testMergeRailStepsPrependsUncoveredTranscriptTools() {
-        let liveOnlyTail = [
-            TurnStepSnapshot(
-                id: "s2",
-                kind: .tool,
-                phase: .running,
-                title: "Ran",
-                summary: "npm install",
-                subtitle: nil,
-                icon: .terminal,
-                reasoning: nil,
-                toolCallId: "c2",
-                toolName: "shell_exec",
-                argsPreview: nil,
-                startedAt: 2
-            )
-        ]
-        let fallback = [
-            TurnStepSnapshot(
-                id: "recon_c1",
-                kind: .tool,
-                phase: .completed,
-                title: "Ran",
-                summary: "ls",
-                subtitle: nil,
-                icon: .terminal,
-                reasoning: nil,
-                toolCallId: "c1",
-                toolName: "shell_exec",
-                argsPreview: nil,
-                startedAt: 1
-            ),
-            TurnStepSnapshot(
-                id: "recon_c2",
-                kind: .tool,
-                phase: .completed,
-                title: "Ran",
-                summary: "npm install",
-                subtitle: nil,
-                icon: .terminal,
-                reasoning: nil,
-                toolCallId: "c2",
-                toolName: "shell_exec",
-                argsPreview: nil,
-                startedAt: 2
-            )
-        ]
-        let merged = ChatChromePolicy.mergeRailSteps(primary: liveOnlyTail, fallback: fallback)
-        XCTAssertEqual(merged.map(\.toolCallId), ["c1", "c2"])
-    }
-
-    func testFilteredTimelineKeepsUncoveredWorkWhenLiveRailPartial() {
-        let early = ChatTimelineItem.workActivity(WorkActivityPresentation(block: WorkActivityBlock(
-            id: "work_t1",
-            items: [.tools([
-                message(id: "t1", order: 1, role: .tool, text: "✓", toolName: "shell_exec", toolCallId: "c1")
-            ])]
-        )))
-        let late = ChatTimelineItem.workActivity(WorkActivityPresentation(block: WorkActivityBlock(
-            id: "work_t2",
-            items: [.tools([
-                message(id: "t2", order: 2, role: .tool, text: "✓", toolName: "shell_exec", toolCallId: "c2")
-            ])]
-        )))
-        let kept = filteredTimelineBlocks(
-            [early, late],
-            removingWorkCoveredBy: ["c2"]
-        )
-        XCTAssertEqual(kept.count, 1)
-        XCTAssertEqual(kept.first?.messageIds, ["t1"])
-    }
-
-    // MARK: Scar 6 — long thinking handoff must not dual-inject / trap on reconstruct
+    // MARK: Scar 6 — long thinking handoff must not dual-inject
 
     func testLiveThinkingNotInjectedWhenAssistantAlreadyOnTimeline() {
         let assistant = message(
@@ -405,68 +280,6 @@ final class ChatLiveOwnershipTests: XCTestCase {
                 return false
             }) == true
         )
-    }
-
-    func testPrimaryRailSkipsTranscriptFallbackForThinkingOnly() {
-        let thinkingPrimary = [
-            TurnStepSnapshot(
-                id: "step_think_1",
-                kind: .thinking,
-                phase: .running,
-                title: "Thinking",
-                summary: "…",
-                subtitle: nil,
-                icon: .tool,
-                reasoning: "long thought",
-                toolCallId: nil,
-                toolName: nil,
-                argsPreview: nil,
-                startedAt: 1
-            )
-        ]
-        XCTAssertFalse(
-            ChatChromePolicy.primaryRailNeedsTranscriptFallback(
-                primary: thinkingPrimary,
-                turnHasToolMaterial: false
-            )
-        )
-        XCTAssertTrue(
-            ChatChromePolicy.primaryRailNeedsTranscriptFallback(
-                primary: thinkingPrimary,
-                turnHasToolMaterial: true
-            )
-        )
-    }
-
-    func testReconstructSurvivesDualAssistantAndLiveThinkingSameId() {
-        // Crash repro: same message as workActivity.thinking + .assistant →
-        // duplicate recon_think_<id> used to trap uniqueKeysWithValues.
-        let assistant = message(
-            id: "a1",
-            order: 1,
-            role: .assistant,
-            text: "",
-            reasoning: "I considered route A vs B at length."
-        )
-        let turn = ConversationTurnPresentation(items: [
-            .workActivity(WorkActivityPresentation(block: WorkActivityBlock(
-                id: "work_live_a1",
-                items: [.thinking(assistant)]
-            ))),
-            .assistant(AssistantMessagePresentation(
-                message: assistant,
-                precedingUserMessage: nil,
-                citations: [],
-                markdownText: "",
-                copyText: "",
-                footerTimestamp: ""
-            ))
-        ])
-        let steps = reconstructTurnSteps(from: turn)
-        XCTAssertEqual(steps.count, 1)
-        XCTAssertEqual(steps[0].kind, .thinking)
-        XCTAssertEqual(steps[0].id, "recon_think_a1")
-        XCTAssertEqual(Set(steps.map(\.id)).count, steps.count)
     }
 
     func testTurnStepsByIdKeepsLatestOnDuplicateKeys() {

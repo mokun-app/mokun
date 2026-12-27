@@ -290,98 +290,15 @@ final class DesignTweaksTests: XCTestCase {
         XCTAssertEqual(units.first?.offeredExports, [.pdf, .pptx, .pptxImage, .mp4])
     }
 
-    func testExportNotesNameTheSlidesThatStayedPictures() {
-        XCTAssertEqual(DesignExportNote.parse("image-only-slides=2,5"), DesignExportNote(imageOnlySlides: [2, 5]))
-        XCTAssertNil(DesignExportNote.parse("image-only-slides="))
-        XCTAssertNil(DesignExportNote.parse("something-else=1"), "an unknown note says nothing")
-        XCTAssertNil(DesignExportNote.parse(nil))
-        XCTAssertTrue(DesignExportNote(imageOnlySlides: [2, 5]).text.contains("2"))
-    }
-
-    func testExportNotesNameTheFontsThatCouldNotBeEmbedded() {
-        XCTAssertEqual(
-            DesignExportNote.parse("image-only-slides=2;missing-fonts=Nunito,Brand%20Sans"),
-            DesignExportNote(imageOnlySlides: [2], missingFonts: ["Nunito", "Brand Sans"])
-        )
-        XCTAssertEqual(DesignExportNote.parse("missing-fonts=Zeta"), DesignExportNote(missingFonts: ["Zeta"]))
-        XCTAssertNil(DesignExportNote.parse("missing-fonts="))
-        let text = DesignExportNote(imageOnlySlides: [3], missingFonts: ["Brand Sans"]).text
-        XCTAssertTrue(text.contains("Brand Sans"))
-        XCTAssertTrue(text.contains(" · "), "both remarks share the line")
-    }
-
-    func testExportNotesNameTheChartsThatStayedPictures() {
-        XCTAssertEqual(
-            DesignExportNote.parse("chart-fallbacks=3:data,5:kind,x:y"),
-            DesignExportNote(chartFallbacks: [
-                DesignExportNote.SlideFallback(slide: 3, reason: "data"),
-                DesignExportNote.SlideFallback(slide: 5, reason: "kind")
-            ])
-        )
-        XCTAssertNil(DesignExportNote.parse("chart-fallbacks="))
-        let text = DesignExportNote(chartFallbacks: [
-            DesignExportNote.SlideFallback(slide: 5, reason: "kind"),
-            DesignExportNote.SlideFallback(slide: 3, reason: "data"),
-            DesignExportNote.SlideFallback(slide: 5, reason: "layout")
-        ]).text
-        XCTAssertTrue(text.contains("3") && text.contains("5"))
-    }
-
-    func testExportNotesNameTheTablesThatStayedTextAndPictures() {
-        XCTAssertEqual(
-            DesignExportNote.parse("table-fallbacks=2:content,4:paint,x:y"),
-            DesignExportNote(tableFallbacks: [
-                DesignExportNote.SlideFallback(slide: 2, reason: "content"),
-                DesignExportNote.SlideFallback(slide: 4, reason: "paint")
-            ])
-        )
-        XCTAssertNil(DesignExportNote.parse("table-fallbacks="))
-        let text = DesignExportNote(tableFallbacks: [
-            DesignExportNote.SlideFallback(slide: 4, reason: "paint"),
-            DesignExportNote.SlideFallback(slide: 2, reason: "content"),
-            DesignExportNote.SlideFallback(slide: 4, reason: "layout")
-        ]).text
-        XCTAssertTrue(text.contains("2") && text.contains("4"))
-    }
-
-    func testExportNotesNameTheTemplateTheDeckWasBuiltOn() {
-        XCTAssertEqual(
-            DesignExportNote.parse("image-only-slides=3;template=Northwind%20Corporate%2C%20v2.potx;template-layout-fallbacks=2,5,x;template-letterboxed=4:3"),
-            DesignExportNote(
-                imageOnlySlides: [3],
-                template: "Northwind Corporate, v2.potx",
-                templateLayoutFallbacks: [2, 5],
-                templateLetterboxed: "4:3"
-            )
-        )
-        XCTAssertNil(DesignExportNote.parse("template="))
-        XCTAssertNil(DesignExportNote.parse("template-layout-fallbacks="))
-        XCTAssertNil(DesignExportNote.parse("template-letterboxed=wide"), "a ratio is two numbers around a colon")
-        XCTAssertEqual(DesignExportNote.parse("template=a.potx")?.templateLetterboxed, nil)
-        let text = DesignExportNote(
-            template: "Northwind.potx", templateLayoutFallbacks: [5, 2], templateLetterboxed: "4:3"
-        ).text
-        XCTAssertTrue(text.contains("Northwind.potx"))
-        XCTAssertTrue(text.contains("2") && text.contains("5"))
-        XCTAssertTrue(text.contains("4:3"))
-        XCTAssertEqual(text.components(separatedBy: " · ").count, 3, "one remark each, on the one line")
-    }
-
-    func testExportNotesSayWhyAVideoIsSilent() {
-        let reasons: [DesignExportNote.SoundSkipped] = [.opus, .encoder, .failed]
-        for reason in reasons {
-            let note = DesignExportNote.parse("sound-skipped=\(reason.rawValue)")
-            XCTAssertEqual(note, DesignExportNote(soundSkipped: reason))
-            XCTAssertEqual(note?.text, reason.message)
-        }
-        XCTAssertEqual(Set(reasons.map(\.message)).count, 3)
-        XCTAssertNil(DesignExportNote.parse("sound-skipped="))
-        XCTAssertNil(DesignExportNote.parse("sound-skipped=somethingelse"), "an unknown reason says nothing")
+    func testTheExportRemarkIsTheRuntimesDecodedSentence() {
+        XCTAssertEqual(DesignExportFile.noteText("Folie%203%20bleibt%20ein%20Bild%20%C2%B7%20Nunito"), "Folie 3 bleibt ein Bild · Nunito")
+        XCTAssertNil(DesignExportFile.noteText(nil), "an older runtime sends no sentence")
+        XCTAssertNil(DesignExportFile.noteText(""))
     }
 
     func testTheSavedNoticeCarriesTheExportNote() async throws {
         let client = DesignClientFake()
-        client.exportNote = DesignExportNote(imageOnlySlides: [3])
+        client.exportNote = "Kept as pictures, not editable: slide 3"
         client.previews = DesignPreviewUnit.decodeList(try json(##"""
         {"units": [{"sessionId": "s1", "unit": "artifacts/deck", "modifiedAt": 1,
           "pages": [{"ref": "artifacts/deck/index.html", "absolutePath": "/c/s1/artifacts/deck/index.html", "modifiedAt": 1}]}]}

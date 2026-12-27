@@ -81,8 +81,7 @@ final class ChatTimelineViewModelTests: XCTestCase {
             blocksVersion: 2,
             loadedBlockCount: 80,
             isGenerating: true,
-            activeToolName: nil,
-            coveredToolCallIds: []
+            activeToolName: nil
         )
         var buildCount = 0
         let build = {
@@ -106,8 +105,7 @@ final class ChatTimelineViewModelTests: XCTestCase {
             blocksVersion: key.blocksVersion,
             loadedBlockCount: key.loadedBlockCount + 1,
             isGenerating: key.isGenerating,
-            activeToolName: key.activeToolName,
-            coveredToolCallIds: key.coveredToolCallIds
+            activeToolName: key.activeToolName
         )
         _ = viewModel.visualPlan(for: changedKey) {
             buildCount += 1

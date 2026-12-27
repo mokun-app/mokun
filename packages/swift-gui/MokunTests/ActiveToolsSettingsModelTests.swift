@@ -32,27 +32,31 @@ final class ActiveToolsSettingsModelTests: XCTestCase {
 
     func testADefaultDeferredToolIsPinnedOnAndBackToDefaultLeavesNoEntry() {
         let none = ActiveToolSwitches()
-        XCTAssertFalse(ActiveToolsSettingsModel.isOn(deck, switches: none))
         let pinned = ActiveToolsSettingsModel.switching(deck, on: true, in: none)
         XCTAssertEqual(pinned, ActiveToolSwitches(enabled: ["create_presentation"]))
-        XCTAssertTrue(ActiveToolsSettingsModel.isOn(deck, switches: pinned))
         XCTAssertEqual(ActiveToolsSettingsModel.switching(deck, on: false, in: pinned), none)
         XCTAssertEqual(ActiveToolsSettingsModel.switching(fetch, on: true, in: none), none)
     }
 
-    func testTotalsCountOnlyTheToolsStillOn() {
-        let totals = ActiveToolsSettingsModel.tokenTotals(groups, switches: ActiveToolSwitches(disabled: ["web_fetch", "unknown_tool"]))
-        XCTAssertEqual(totals.on, 900)
-        XCTAssertEqual(totals.all, 6_000)
+    func testAGroupSwitchesAllItsTools() {
+        let off = ActiveToolsSettingsModel.switchingGroup(groups[0], on: false, in: ActiveToolSwitches(disabled: ["create_presentation"]))
+        XCTAssertEqual(off.disabled, ["create_presentation", "web_fetch", "web_search"])
+        XCTAssertEqual(ActiveToolsSettingsModel.switchingGroup(groups[0], on: true, in: off).disabled, ["create_presentation"])
     }
 
-    func testAGroupSwitchesAllItsToolsAndIsOnOnlyWhenAllAreOn() {
-        let web = groups[0]
-        XCTAssertTrue(ActiveToolsSettingsModel.isGroupOn(web, switches: ActiveToolSwitches(disabled: ["create_presentation"])))
-        let off = ActiveToolsSettingsModel.switchingGroup(web, on: false, in: ActiveToolSwitches(disabled: ["create_presentation"]))
-        XCTAssertEqual(off.disabled, ["create_presentation", "web_fetch", "web_search"])
-        XCTAssertFalse(ActiveToolsSettingsModel.isGroupOn(web, switches: ActiveToolSwitches(disabled: ["web_fetch"])))
-        XCTAssertEqual(ActiveToolsSettingsModel.switchingGroup(web, on: true, in: off).disabled, ["create_presentation"])
+    func testAFlippedSwitchHoldsUntilTheCatalogAgrees() async {
+        let model = ActiveToolsSettingsModel()
+        XCTAssertTrue(model.isGroupOn(groups[0]))
+        model.hold([fetch], on: false)
+        XCTAssertFalse(model.isOn(fetch))
+        XCTAssertFalse(model.isGroupOn(groups[0]))
+
+        let saved = ActiveToolGroup(id: "web", label: "Web", tools: [ActiveTool(name: "web_fetch", tokens: 1_100, active: false)])
+        model.load(FakeToolCatalog(ActiveToolCatalog(groups: [saved], tokensOn: 0, tokensAll: 1_100)))
+        await waitUntil("model.groups != nil") { model.groups != nil }
+
+        XCTAssertFalse(model.isOn(saved.tools[0]))
+        XCTAssertTrue(model.isOn(fetch), "the held switch is dropped once the runtime shows it")
     }
 
     func testEveryOnboardingChoiceHasATitleAndASummary() {
@@ -65,7 +69,7 @@ final class ActiveToolsSettingsModelTests: XCTestCase {
     }
 
     func testAnOlderRuntimeWithoutOnboardingChoicesStillDecodes() throws {
-        let json = Data(#"{"groups":[{"id":"web","label":"Web","tools":[{"name":"web_search","tokens":800}]}]}"#.utf8)
+        let json = Data(#"{"groups":[{"id":"web","label":"Web","tools":[{"name":"web_search","tokens":800,"active":true}]}]}"#.utf8)
         let catalog = try JSONDecoder().decode(ActiveToolCatalog.self, from: json)
         XCTAssertEqual(catalog.groups.first?.tools.first?.name, "web_search")
         XCTAssertEqual(catalog.groups.first?.tools.first?.defaultDeferred, false)

@@ -44,14 +44,10 @@ final class MCPViewModel {
 
     var remoteConnectors: [McpConnectorCatalogEntry] { catalog }
 
-    func isConnectorInstalled(_ entry: McpConnectorCatalogEntry) -> Bool {
-        McpConnectorCatalogEntry.isInstalled(entry, among: servers)
-    }
-
     /// Servers the user added from a config: neither bundled nor one of the catalog's connectors.
     var customServerNames: [String] {
         servers.filter { server in
-            !server.isBundled && !catalog.contains { McpConnectorCatalogEntry.isInstalled($0, among: [server]) }
+            !server.isBundled && !catalog.contains { $0.isInstalled && $0.name == server.name }
         }.map(\.name)
     }
 
@@ -221,6 +217,7 @@ final class MCPViewModel {
                 apiService.invalidateMcpServersCache()
                 apiService.cachedMcpServers = servers
                 mutationRevision += 1
+                load(apiService: apiService, appState: appState, force: true)
             } catch {
                 guard !Task.isCancelled else { return }
                 appState.showToast(
@@ -354,7 +351,7 @@ final class MCPViewModel {
         appState: MokunAppState
     ) {
         guard entry.isOAuthRemote else { return }
-        if isConnectorInstalled(entry) { return }
+        if entry.isInstalled { return }
         connectingId = entry.id
         mutations.enqueue { [weak self] in
             guard let self else { return }
@@ -364,6 +361,7 @@ final class MCPViewModel {
                 if !self.servers.contains(where: { $0.name == entry.name }) {
                     self.servers.append(Self.placeholderServer(for: entry))
                 }
+                if let index = self.catalog.firstIndex(where: { $0.id == entry.id }) { self.catalog[index].installed = true }
                 self.clearConnectingIdIfCurrent(entry.id)
                 guard !Task.isCancelled else { return }
                 self.load(apiService: apiService, appState: appState, force: true)

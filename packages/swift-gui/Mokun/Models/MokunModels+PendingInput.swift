@@ -58,6 +58,10 @@ struct PermissionPresentation: Codable, Equatable {
     let alwaysLabel: String
     /// Every scope in the runtime's order; empty when nothing may be remembered.
     let alwaysOptions: [PermissionAlwaysOption]
+    /// Whether an Allow is offered, and whether the runtime refused the call outright
+    /// (`permission-ask-flags.ts`); absent from an older runtime.
+    var canAllow: Bool? = nil
+    var refused: Bool? = nil
 }
 
 /// One argument of the call as the runtime words it (`mcp-argument-fields.ts`).

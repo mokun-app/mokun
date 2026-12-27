@@ -78,7 +78,10 @@ struct McpConnectorCatalogEntry: Codable, Identifiable, Equatable, Hashable {
     let defaultScope: String
     let json: String
     let iconSvg: String
+    /// Configured in the scope the catalog was read for (name and URL).
+    var installed: Bool? = nil
 
+    var isInstalled: Bool { installed == true }
     var isOAuthRemote: Bool { kind == "remote" && auth == "oauth" }
     var savesGlobally: Bool { defaultScope == "global" }
 
@@ -115,30 +118,6 @@ struct McpConnectorCatalogEntry: Codable, Identifiable, Equatable, Hashable {
         }
         let data = try JSONSerialization.data(withJSONObject: payload)
         return try JSONDecoder().decode(McpConnectorCatalogResult.self, from: data).connectors
-    }
-
-    static func normalizeMcpUrl(_ raw: String?) -> String? {
-        guard var value = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !value.isEmpty else { return nil }
-        if value.hasSuffix("/") { value.removeLast() }
-        return value.lowercased()
-    }
-
-    static func isInstalled(
-        _ entry: McpConnectorCatalogEntry,
-        among servers: [McpServerInfo]
-    ) -> Bool {
-        let want = normalizeMcpUrl(entry.httpUrl)
-        return servers.contains {
-            $0.name == entry.name && normalizeMcpUrl($0.url) == want
-        }
-    }
-
-    static func isInstalled(
-        _ entry: McpConnectorCatalogEntry,
-        among names: [String]
-    ) -> Bool {
-        names.contains(entry.name)
     }
 }
 

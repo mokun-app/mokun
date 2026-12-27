@@ -25,11 +25,10 @@ final class TurnRailMemoTests: XCTestCase {
         let memo = TurnRailMemo()
         let presentation = LiveTurnPresentation(turnId: "t1", steps: [], startedAt: 1)
         let key = TurnRailMemo.Key(
-            blocksVersion: 4, turnId: "turn_a1", itemCount: 2_000,
-            liveHasToolMaterial: true, presentation: presentation
+            blocksVersion: 4, turnId: "turn_a1", itemCount: 2_000, presentation: presentation
         )
         let derived = TurnRailDerivation(
-            steps: [], summary: "s", coveredToolIds: [], paintedMessageIds: ["a1"]
+            steps: [], summary: "s", paintedMessageIds: ["a1"]
         )
         var computed = 0
         for _ in 0..<2_000 {
@@ -39,8 +38,7 @@ final class TurnRailMemoTests: XCTestCase {
         XCTAssertEqual(memo.computeCount, 1)
 
         let next = TurnRailMemo.Key(
-            blocksVersion: 5, turnId: "turn_a1", itemCount: 2_000,
-            liveHasToolMaterial: true, presentation: presentation
+            blocksVersion: 5, turnId: "turn_a1", itemCount: 2_000, presentation: presentation
         )
         _ = memo.derive(key: next) { computed += 1; return derived }
         XCTAssertEqual(computed, 2)

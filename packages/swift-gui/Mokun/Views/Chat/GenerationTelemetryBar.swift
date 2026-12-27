@@ -273,19 +273,3 @@ struct ChatGenerationStatusLine: View {
         .frame(maxWidth: .infinity, alignment: .center)
     }
 }
-
-struct LiveActivityPulseRow: View {
-    let status: ChatGenerationStatusKind
-    var mode: MokunSurfaceMode = .code
-    var submitTopic: SubmitTopic? = nil
-    var fontSize: Double = 14
-
-    var body: some View {
-        ChatGenerationStatusLine(
-            status: status,
-            mode: mode,
-            submitTopic: submitTopic,
-            fontSize: fontSize
-        )
-    }
-}

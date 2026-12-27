@@ -38,7 +38,7 @@ extension MokunAPIService {
     /// re-serialization. `nonisolated async` runs on the cooperative pool.
     nonisolated func decodeSessionsResult(_ data: Data) async throws -> [SessionSummary] {
         let envelope = try JSONDecoder().decode(SessionsActionEnvelope.self, from: data)
-        if let error = envelope.error { throw APIError.serverError(error.message) }
+        if let error = envelope.error { throw APIError.rejected(error.message, reason: error.reason) }
         return envelope.result?.sessions ?? []
     }
 
@@ -404,7 +404,7 @@ extension MokunAPIService {
         )
         let page = try await Task.detached(priority: .userInitiated) {
             let envelope = try JSONDecoder().decode(OlderMessagesActionEnvelope.self, from: data)
-            if let error = envelope.error { throw APIError.serverError(error.message) }
+            if let error = envelope.error { throw APIError.rejected(error.message, reason: error.reason) }
             guard let result = envelope.result, result.success else { throw APIError.decodingError }
             return DecodedOlderMessagesPage(
                 messages: result.messages,

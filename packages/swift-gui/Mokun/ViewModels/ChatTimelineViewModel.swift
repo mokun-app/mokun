@@ -10,7 +10,6 @@ struct ChatVisualTimelinePlanCacheKey: Equatable {
     let loadedBlockCount: Int
     let isGenerating: Bool
     let activeToolName: String?
-    let coveredToolCallIds: Set<String>
 }
 
 struct ChatFrozenViewportCacheKey: Equatable {

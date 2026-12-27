@@ -315,11 +315,10 @@ extension MokunAPIService: AgentsAPI {
 
     func connectorState() async -> AgentConnectorState {
         async let catalog = try? listMcpConnectorCatalog()
-        let servers = await loadMcpServersCached()
         var state = AgentConnectorState()
         for entry in await catalog ?? [] {
             state.titles[entry.id] = entry.title
-            if McpConnectorCatalogEntry.isInstalled(entry, among: servers) { state.connected.insert(entry.id) }
+            if entry.isInstalled { state.connected.insert(entry.id) }
         }
         return state
     }

@@ -16,6 +16,7 @@ extension SettingsView {
 /// Settings › Active tools: the token total in a headerless card (titled like the
 /// pane), then one card per catalog group with a switch per chat tool.
 struct ActiveToolsSettingsSections: View {
+    /// The edited switches, the base of the next save.
     let switches: ActiveToolSwitches
     let onSwitch: (ActiveTool, Bool) -> Void
     @Environment(MokunAPIService.self) private var api
@@ -24,16 +25,8 @@ struct ActiveToolsSettingsSections: View {
     var body: some View {
         Group {
             if let groups = model.groups {
-                let totals = ActiveToolsSettingsModel.tokenTotals(groups, switches: switches)
-                settingsSection(SettingsCategory.activeTools.title) {
-                    SettingsRow(
-                        title: String(localized: "Sent with every chat", comment: "Settings › Active tools: schema tokens of the tools that are on")
-                    ) {
-                        Text(String(localized: "\(ActiveToolsSettingsModel.thousandsOfTokens(totals.on)) of \(ActiveToolsSettingsModel.thousandsOfTokens(totals.all))"))
-                            .font(MokunType.chrome(MokunType.body))
-                            .foregroundStyle(MokunTheme.inkSecondary)
-                            .monospacedDigit()
-                    }
+                if let on = model.catalog?.tokensOn, let all = model.catalog?.tokensAll {
+                    totalsSection(on: on, all: all)
                 }
                 ForEach(groups) { group in
                     settingsSection(ActiveToolsSettingsModel.groupTitle(group)) {
@@ -42,8 +35,11 @@ struct ActiveToolsSettingsSections: View {
                                 title: tool.name,
                                 detail: String(localized: "\(tool.tokens) tokens"),
                                 isOn: Binding(
-                                    get: { ActiveToolsSettingsModel.isOn(tool, switches: switches) },
-                                    set: { onSwitch(tool, $0) }
+                                    get: { model.isOn(tool) },
+                                    set: {
+                                        model.hold([tool], on: $0)
+                                        onSwitch(tool, $0)
+                                    }
                                 )
                             )
                         }
@@ -55,7 +51,21 @@ struct ActiveToolsSettingsSections: View {
                 MokunSpinner()
             }
         }
-        .task { model.load(api) }
+        // Read again once a switch is saved: the cached settings change only then.
+        .task(id: api.cachedSettings(forProjectRoot: api.projectScopeRoot)?.activeToolSwitches) { model.load(api) }
         .onDisappear { model.cancelPendingWork() }
+    }
+
+    private func totalsSection(on: Int, all: Int) -> some View {
+        settingsSection(SettingsCategory.activeTools.title) {
+            SettingsRow(
+                title: String(localized: "Sent with every chat", comment: "Settings › Active tools: schema tokens of the tools that are on")
+            ) {
+                Text(String(localized: "\(ActiveToolsSettingsModel.thousandsOfTokens(on)) of \(ActiveToolsSettingsModel.thousandsOfTokens(all))"))
+                    .font(MokunType.chrome(MokunType.body))
+                    .foregroundStyle(MokunTheme.inkSecondary)
+                    .monospacedDigit()
+            }
+        }
     }
 }

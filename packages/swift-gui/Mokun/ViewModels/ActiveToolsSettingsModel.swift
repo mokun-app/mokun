@@ -28,7 +28,18 @@ final class ActiveToolsSettingsModel {
     private(set) var catalog: ActiveToolCatalog?
     var groups: [ActiveToolGroup]? { catalog?.groups }
     private(set) var failure: String?
+    /// Switches flipped here that the catalog does not show yet, by tool name.
+    private var pending: [String: Bool] = [:]
     private let reads = LatestTaskSlot()
+
+    func isOn(_ tool: ActiveTool) -> Bool { pending[tool.name] ?? tool.active }
+
+    /// A group or choice counts as on while all of its tools are on.
+    func isGroupOn(_ group: ActiveToolGroup) -> Bool { group.tools.allSatisfy(isOn) }
+
+    func hold(_ tools: [ActiveTool], on: Bool) {
+        for tool in tools { pending[tool.name] = on }
+    }
 
     func load(_ api: ActiveToolCatalogReading) {
         reads.start { [weak self] isCurrent in
@@ -36,6 +47,7 @@ final class ActiveToolsSettingsModel {
                 let next = try await api.chatToolCatalog()
                 guard isCurrent() else { return }
                 self?.catalog = next
+                self?.pending = self?.pending.filter { next.isActive($0.key) != $0.value } ?? [:]
                 self?.failure = nil
             } catch {
                 guard isCurrent() else { return }
@@ -45,12 +57,6 @@ final class ActiveToolsSettingsModel {
     }
 
     func cancelPendingWork() { reads.cancel() }
-
-    /// A tool is on unless it is deferred: (default pool ∪ switched off) − switched on.
-    nonisolated static func isOn(_ tool: ActiveTool, switches: ActiveToolSwitches) -> Bool {
-        if switches.enabled.contains(tool.name) { return true }
-        return !tool.defaultDeferred && !switches.disabled.contains(tool.name)
-    }
 
     /// The lists after one switch, sorted so a save is byte-stable. A tool put back to
     /// its default leaves no entry in either list.
@@ -62,11 +68,6 @@ final class ActiveToolsSettingsModel {
         if on && tool.defaultDeferred { enabled.insert(tool.name) }
         if !on && !tool.defaultDeferred { disabled.insert(tool.name) }
         return ActiveToolSwitches(disabled: disabled.sorted(), enabled: enabled.sorted())
-    }
-
-    /// A group or choice counts as on while all of its tools are on.
-    nonisolated static func isGroupOn(_ group: ActiveToolGroup, switches: ActiveToolSwitches) -> Bool {
-        group.tools.allSatisfy { isOn($0, switches: switches) }
     }
 
     nonisolated static func switchingGroup(_ group: ActiveToolGroup, on: Bool, in switches: ActiveToolSwitches) -> ActiveToolSwitches {
@@ -84,15 +85,6 @@ final class ActiveToolsSettingsModel {
         case "browser": return String(localized: "Open websites in the browser pane and click through them", comment: "Onboarding tools step: what the Browser control choice does")
         default: return nil
         }
-    }
-
-    /// Schema tokens of the tools still on, and of all listed tools.
-    nonisolated static func tokenTotals(_ groups: [ActiveToolGroup], switches: ActiveToolSwitches) -> (on: Int, all: Int) {
-        let tools = groups.flatMap(\.tools)
-        return (
-            tools.filter { isOn($0, switches: switches) }.reduce(0) { $0 + $1.tokens },
-            tools.reduce(0) { $0 + $1.tokens }
-        )
     }
 
     nonisolated static func thousandsOfTokens(_ tokens: Int) -> String {

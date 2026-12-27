@@ -105,81 +105,6 @@ enum ChatChromePolicy {
         return true
     }
 
-    // MARK: Volatile live rail must not blank uncovered transcript tools
-
-    /// Tool-call ids the structured rail already paints. Empty means the rail
-    /// covers nothing — transcript work rows must stay visible.
-    static func coveredToolCallIds(from steps: [TurnStepSnapshot]) -> Set<String> {
-        Set(
-            steps.compactMap { step -> String? in
-                guard step.kind == .tool else { return nil }
-                let id = step.toolCallId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                return id.isEmpty ? nil : id
-            }
-        )
-    }
-
-    /// True when every tool message in the block has a toolCallId present on the rail.
-    /// Messages without a call id are never considered covered (cannot prove ownership).
-    static func workActivityFullyCovered(
-        _ block: WorkActivityBlock,
-        coveredToolCallIds: Set<String>
-    ) -> Bool {
-        guard !coveredToolCallIds.isEmpty else { return false }
-        var sawTool = false
-        for item in block.items {
-            guard case .tools(let messages) = item else { continue }
-            for message in messages {
-                sawTool = true
-                let id = message.toolCallId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                if id.isEmpty || !coveredToolCallIds.contains(id) {
-                    return false
-                }
-            }
-        }
-        return sawTool
-    }
-
-    /// Prefer live/persisted steps; prepend transcript fallback steps whose tools
-    /// (by toolCallId) or answers (by summary) are missing from the primary rail.
-    static func mergeRailSteps(
-        primary: [TurnStepSnapshot],
-        fallback: [TurnStepSnapshot]
-    ) -> [TurnStepSnapshot] {
-        guard !fallback.isEmpty else { return primary }
-        guard !primary.isEmpty else { return fallback }
-
-        let coveredTools = coveredToolCallIds(from: primary)
-        let primaryAnswers = Set(
-            primary.compactMap { step -> String? in
-                guard step.kind == .answer else { return nil }
-                let summary = step.summary.trimmingCharacters(in: .whitespacesAndNewlines)
-                return summary.isEmpty ? nil : summary
-            }
-        )
-
-        let uncovered = fallback.filter { step in
-            switch step.kind {
-            case .tool:
-                let id = step.toolCallId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                if id.isEmpty {
-                    // No stable id — keep fallback tools only when primary has none.
-                    return coveredTools.isEmpty
-                }
-                return !coveredTools.contains(id)
-            case .answer:
-                let summary = step.summary.trimmingCharacters(in: .whitespacesAndNewlines)
-                if summary.isEmpty { return false }
-                return !primaryAnswers.contains(summary)
-            case .thinking:
-                // Live/persisted thinking is authoritative for the active rail.
-                return false
-            }
-        }
-        guard !uncovered.isEmpty else { return primary }
-        return uncovered + primary
-    }
-
     // MARK: Live thinking must not dual-enter the timeline with its assistant
 
     /// Assistant message ids already present as transcript bubbles.
@@ -210,8 +135,7 @@ enum ChatChromePolicy {
     /// Live work safe to append onto the timeline.
     ///
     /// Drops thinking rows whose assistant message is already a timeline block —
-    /// that dual path would produce duplicate `recon_think_<id>` steps and trap
-    /// `Dictionary(uniqueKeysWithValues:)` during reconstruct. Tools and the
+    /// that dual path would draw the thought twice. Tools and the
     /// activeTool pulse stay.
     static func liveWorkForTimelineInjection(
         _ live: WorkActivityBlock,
@@ -241,16 +165,5 @@ enum ChatChromePolicy {
             return live
         }
         return WorkActivityBlock(id: live.id, items: items, activeToolName: live.activeToolName)
-    }
-
-    /// When structured primary steps already own the rail, reconstruct is only
-    /// needed for uncovered tools/answers — never for thinking-only turns.
-    static func primaryRailNeedsTranscriptFallback(
-        primary: [TurnStepSnapshot],
-        turnHasToolMaterial: Bool
-    ) -> Bool {
-        guard !primary.isEmpty else { return true }
-        if turnHasToolMaterial { return true }
-        return primary.contains { $0.kind == .tool || $0.kind == .answer }
     }
 }

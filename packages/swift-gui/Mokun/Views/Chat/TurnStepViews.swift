@@ -1,22 +1,6 @@
 import SwiftUI
 import MokunGUIKit
 
-enum TurnLiveStatusPlacement {
-    case inline
-    case bottom
-}
-
-private struct TurnLiveStatusPlacementKey: EnvironmentKey {
-    static let defaultValue: TurnLiveStatusPlacement = .inline
-}
-
-extension EnvironmentValues {
-    var turnLiveStatusPlacement: TurnLiveStatusPlacement {
-        get { self[TurnLiveStatusPlacementKey.self] }
-        set { self[TurnLiveStatusPlacementKey.self] = newValue }
-    }
-}
-
 /// Unified turn container — the single owner of a live turn's visual stack.
 ///
 /// Cursor-parity ordering, one owner, no split across sibling subtrees:
@@ -212,7 +196,6 @@ struct ConversationTurnChrome<Slot: View, Content: View>: View {
         }
         .animation(MokunMotion.standard, value: isLive)
         .closesPulseWithoutAnimation(status != nil)
-        .environment(\.turnLiveStatusPlacement, isLive ? .bottom : .inline)
         .onChange(of: turnId) { _, new in
             guard let new, !new.isEmpty else { return }
             resetHeavyHydration(clearSteps: true)

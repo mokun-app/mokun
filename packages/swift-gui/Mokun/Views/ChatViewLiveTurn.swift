@@ -173,23 +173,6 @@ extension ChatView {
         return state.liveTurnPresentation?.steps.contains(where: { $0.kind == .thinking }) == true
     }
 
-    func liveDecoratedBlock(_ block: WorkActivityBlock, liveWork: WorkActivityBlock?) -> (WorkActivityBlock, Bool) {
-        guard let liveWork else { return (block, false) }
-        let blockIds = Set(block.messageIds)
-        let liveIds = Set(liveWork.messageIds)
-        guard !blockIds.isEmpty, !liveIds.isEmpty, !blockIds.isDisjoint(with: liveIds) else {
-            return (block, false)
-        }
-        return (
-            WorkActivityBlock(
-                id: block.id,
-                items: block.items,
-                activeToolName: liveWork.activeToolName
-            ),
-            true
-        )
-    }
-
     // MARK: - Block View Router
 
     @ViewBuilder
@@ -314,7 +297,7 @@ extension ChatView {
         let isLiveTurn = (turnOwnsLiveWork(turn, liveWork: liveWork, isLastVisual: isLastVisual)
                 || turnOwnsLiveThinkingOnly(isLastVisual: isLastVisual, liveWork: liveWork, showing: showing))
             && showing
-        let rail = turnRail(turn, liveWork: liveWork, isLiveTurn: isLiveTurn, live: live)
+        let rail = turnRail(turn, isLiveTurn: isLiveTurn, live: live)
         let turnSteps = rail.steps
         let summary = rail.summary
         let stepCount = turnSteps.count
@@ -323,7 +306,6 @@ extension ChatView {
             return liveWorkActivityPulseStatus(for: live.state)
         }()
         let hasStructuredSteps = !turnSteps.isEmpty
-        let coveredToolIds = rail.coveredToolIds
         let paintedMessageIds = rail.paintedMessageIds
         let persistedTurn = isLiveTurn ? nil : turn.persistedTurnPresentations.last(where: { !$0.steps.isEmpty })
         ConversationTurnChrome(
@@ -358,7 +340,6 @@ extension ChatView {
                 awaitingUserInput: session.awaitingUserInput,
                 isLiveTurn: isLiveTurn,
                 hasStructuredSteps: hasStructuredSteps,
-                coveredToolIds: coveredToolIds,
                 paintedMessageIds: paintedMessageIds,
                 live: live
             ))
@@ -367,104 +348,11 @@ extension ChatView {
         .id(isLiveTurn ? "active_live_turn" : turn.id)
     }
 
-    func conversationTurnSteps(
-        _ turn: ConversationTurnPresentation,
-        liveWork: WorkActivityBlock?,
-        isLiveTurn: Bool,
-        live: ChatLiveContext?
-    ) -> [TurnStepSnapshot] {
-        let primary: [TurnStepSnapshot]? = {
-            // Live chrome (including the post-commit handoff while steps are still
-            // only on liveTurnPresentation) owns the trailing turn's rail.
-            if isLiveTurn,
-               let presentation = live?.state.liveTurnPresentation,
-               !presentation.steps.isEmpty {
-                return presentation.steps
-            }
-            // Prefer persisted steps (same ids as live) over reconstruct — never blank
-            // the rail while generating just because live was briefly nil.
-            if let persisted = turn.persistedTurnPresentations.last(where: { !$0.steps.isEmpty }) {
-                return persisted.steps
-            }
-            return nil
-        }()
-
-        if let primary {
-            // Merge uncovered transcript tools/answers; thinking-only turns skip
-            // reconstruct because merge never takes thinking from the fallback.
-            if ChatChromePolicy.primaryRailNeedsTranscriptFallback(
-                primary: primary,
-                turnHasToolMaterial: turnHasToolMaterial(turn, liveWork: liveWork)
-            ) {
-                return ChatChromePolicy.mergeRailSteps(
-                    primary: primary,
-                    fallback: reconstructTurnSteps(from: turn)
-                )
-            }
-            return primary
-        }
-
-        // Reconstruct only when the turn has rail material and no
-        // structured turnPresentation (prefer presentation fields inside reconstruct;
-        // glyph ToolActivityParser is last resort for legacy messages).
-        guard turnNeedsLegacyStepReconstruction(from: turn) else { return [] }
-        return reconstructTurnSteps(from: turn)
-    }
-
-    /// Tools (or tool-bearing work rows) that the transcript merge may need from reconstruct.
-    private func turnHasToolMaterial(
-        _ turn: ConversationTurnPresentation,
-        liveWork: WorkActivityBlock?
-    ) -> Bool {
-        for item in turn.items {
-            if case .workActivity(let presentation) = item {
-                if presentation.block.items.contains(where: {
-                    if case .tools = $0 { return true }
-                    return false
-                }) {
-                    return true
-                }
-            }
-        }
-        return liveWork?.items.contains(where: {
-            if case .tools = $0 { return true }
-            return false
-        }) == true
-    }
-
     func turnOwnsLiveThinkingOnly(isLastVisual: Bool, liveWork: WorkActivityBlock?, showing: Bool) -> Bool {
         // Own the live chrome as soon as generation starts on the trailing turn —
         // don't wait for the first thinking step (avoids StreamingRow ↔ rail swap).
         guard isLastVisual, liveWork == nil, showing else { return false }
         return true
-    }
-
-    func conversationTurnSummary(
-        _ turn: ConversationTurnPresentation,
-        liveWork: WorkActivityBlock?,
-        isLiveTurn: Bool,
-        live: ChatLiveContext?
-    ) -> String {
-        // Runtime-owned label first, live and finished alike. Re-deriving it here
-        // is what made the header change text the moment a turn ended.
-        if isLiveTurn,
-           let presentation = live?.state.liveTurnPresentation,
-           !presentation.steps.isEmpty {
-            if let summary = presentation.collapseSummary, !summary.isEmpty { return summary }
-        }
-        if let persisted = turn.persistedTurnPresentations.last {
-            if let summary = persisted.collapseSummary, !summary.isEmpty { return summary }
-        }
-        let toolMessages = turn.items.compactMap { block -> [StoreMessage]? in
-            if case .workActivity(let presentation) = block {
-                return presentation.block.items.flatMap { item -> [StoreMessage] in
-                    if case .tools(let messages) = item { return messages }
-                    return []
-                }
-            }
-            return nil
-        }.flatMap { $0 }
-        return workActivitySummary(from: toolMessages)
     }
 
     @ViewBuilder
@@ -500,17 +388,8 @@ extension ChatView {
                 answerCards: answerCards
             )
         case .workActivity(let presentation):
-            let (decorated, isLive) = liveDecoratedBlock(presentation.block, liveWork: liveWork)
-            WorkActivityRow(
-                block: decorated,
-                isLive: isLive,
-                mode: appState.surfaceMode,
-                submitTopic: isLive ? live?.state.submitTopic : nil,
-                liveTurnPresentation: isLive ? live?.state.liveTurnPresentation : nil,
-                livePulseStatus: isLive
-                    ? live.flatMap { liveWorkActivityPulseStatus(for: $0.state) }
-                    : nil
-            )
+            // Steps are the turn rail's; a work block only adds its inline widgets.
+            InlineWidgetGroupRow(messages: presentation.block.toolMessages)
         case .subAgent(let name, let startMsg):
             let liveAgent = liveWork == nil ? nil : live?.state.activeSubAgents
                 .first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame })

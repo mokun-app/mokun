@@ -122,7 +122,8 @@ final class MCPViewModelTests: XCTestCase {
                 docsUrl: "https://example.com",
                 defaultScope: "global",
                 json: "{\"mcpServers\":{\"github\":{\"transport\":\"http\",\"url\":\"https://api.githubcopilot.com/mcp/\"}}}",
-                iconSvg: ""
+                iconSvg: "",
+                installed: true
             ),
             McpConnectorCatalogEntry(
                 id: "linear",
@@ -139,25 +140,14 @@ final class MCPViewModelTests: XCTestCase {
                 iconSvg: ""
             )
         ]
-        viewModel.servers = [
+        viewModel.servers = ["github", "tideboard"].map { name in
             McpServerInfo(
-                name: "github",
-                transport: "streamable-http",
-                enabled: true,
-                command: nil,
-                args: nil,
-                url: "https://api.githubcopilot.com/mcp/",
-                env: nil,
-                headers: nil,
-                timeoutMs: 30_000,
-                scope: "global",
-                bundled: false,
-                surfaces: nil
+                name: name, transport: "http", enabled: true, command: nil, args: nil, url: nil, env: nil,
+                headers: nil, timeoutMs: nil, scope: "global", bundled: false, surfaces: nil
             )
-        ]
+        }
         XCTAssertEqual(viewModel.remoteConnectors.map(\.id), ["github", "linear"])
-        XCTAssertTrue(viewModel.isConnectorInstalled(viewModel.catalog[0]))
-        XCTAssertFalse(viewModel.isConnectorInstalled(viewModel.catalog[1]))
+        XCTAssertEqual(viewModel.customServerNames, ["tideboard"])
     }
 }
 

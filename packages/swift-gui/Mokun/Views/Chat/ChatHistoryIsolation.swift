@@ -185,8 +185,6 @@ struct ChatLiveEdges: Equatable {
     /// The live rail still owns steps the transcript has not persisted yet.
     let hasUnpersistedLiveTurn: Bool
     let activeToolName: String?
-    /// Tools the live rail paints; frozen work rows that only hold these are hidden.
-    let coveredToolCallIds: Set<String>
 
     init(generating: Bool, live: LiveTurnProjection, lastAssistantHasTurnPresentation: Bool) {
         self.generating = generating
@@ -195,7 +193,6 @@ struct ChatLiveEdges: Equatable {
             lastAssistantHasTurnPresentation: lastAssistantHasTurnPresentation
         )
         activeToolName = live.activeTool
-        coveredToolCallIds = ChatChromePolicy.coveredToolCallIds(from: live.presentation?.steps ?? [])
     }
 
     /// Live generation UI, kept alive across the final handoff gap where

@@ -15,10 +15,9 @@ struct TurnBlockContext {
     let harnessInlineNotice: String?
     let awaitingUserInput: Bool
     let isLiveTurn: Bool
-    /// The chrome paints a step timeline, so tool rows and in-between sentences
-    /// the rail already carries are not drawn a second time.
+    /// The chrome paints a step timeline, so the in-between sentences the rail
+    /// already carries are not drawn a second time.
     let hasStructuredSteps: Bool
-    let coveredToolIds: Set<String>
     /// Messages whose prose the rail paints as answer steps (the runtime names them).
     let paintedMessageIds: Set<String>
     let live: ChatLiveContext?
@@ -76,23 +75,6 @@ extension ChatView {
         answerCards: [OutlineRowPresentation]
     ) -> some View {
         switch block {
-        case .workActivity(let presentation) where ctx.hasStructuredSteps:
-            let widgets = presentation.block.items.flatMap { item -> [StoreMessage] in
-                if case .tools(let messages) = item { return messages }
-                return []
-            }.filter { $0.inlineWidget != nil }
-            if !widgets.isEmpty {
-                InlineWidgetGroupRow(messages: widgets)
-                    .id("widgets_\(block.id)")
-            }
-            // Uncovered transcript tools stay visible when the volatile live
-            // rail is missing or partial mid-run.
-            if !ChatChromePolicy.workActivityFullyCovered(
-                presentation.block,
-                coveredToolCallIds: ctx.coveredToolIds
-            ) {
-                turnBlock(block, ctx, answerCards: answerCards)
-            }
         case .assistant(let presentation) where ctx.hasStructuredSteps:
             if turnDrawsAssistantBubble(presentation, ctx) {
                 turnBlock(block, ctx, answerCards: answerCards)

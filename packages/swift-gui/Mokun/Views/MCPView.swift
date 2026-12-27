@@ -233,8 +233,7 @@ struct MCPView: View {
                 }
                 McpConnectorCatalogView(
                     connectors: vm.remoteConnectors,
-                    connectingId: vm.connectingId,
-                    servers: vm.servers
+                    connectingId: vm.connectingId
                 ) { connector in
                     vm.connectConnector(connector, apiService: apiService, appState: appState)
                 }
