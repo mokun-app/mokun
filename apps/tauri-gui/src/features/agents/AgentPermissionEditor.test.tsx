@@ -58,6 +58,8 @@ function agent(patch: Partial<AgentView> = {}): AgentView {
     notifyMode: "always",
     paused: false,
     waiting: false,
+    status: "idle",
+    statusLabel: "Not run yet",
     ...patch
   };
 }

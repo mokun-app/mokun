@@ -13,11 +13,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import type { ShellChatView } from "../application/chat-store.js";
-import {
-  UNATTENDED_TRIGGERS,
-  newRunEndLedger,
-  takeRunEndNotifications
-} from "../domain/agent-run-notifications.js";
+import { newRunEndLedger, takeRunEndNotifications } from "../domain/agent-run-notifications.js";
 import type { AgentRunEndView } from "../domain/agents.js";
 import type { CapabilityState } from "../domain/capabilities.js";
 import {
@@ -59,12 +55,8 @@ function send(
   }
 }
 
-/** Catalog rows the notification copy names chats by; `origin` marks an agent's run chat. */
-export type ChatTitleCatalog = ReadonlyArray<{
-  id: string;
-  title: string | null;
-  origin?: { trigger: string } | undefined;
-}>;
+/** Catalog rows the notification copy names chats by. */
+export type ChatTitleCatalog = ReadonlyArray<{ id: string; title: string | null }>;
 
 /**
  * The settled unattended runs the statuses of the runtime in front and the background one list;
@@ -123,30 +115,9 @@ export function useAttentionNotifications(
     send(depsRef.current, attentionNotifications(before, snapshot));
   }, [snapshot, enabled]);
 
-  // An unattended agent run is reported once, by the runtime's verdict (`recentEnds`, which knows
-  // quiet runs and the notify mode); the chat's own end must not post it again.
+  // An unattended agent run is reported once, by the runtime's verdict (`recentEnds`). Its effects
+  // run first: a status arrives with the chat's end, which then must not post the run again.
   const ledger = useRef(newRunEndLedger());
-  const isUnattendedRun = useRef((id: string): boolean => {
-    const origin = catalogRef.current.find((session) => session.id === id)?.origin;
-    return (
-      ledger.current.sessions.has(id) ||
-      (origin !== undefined && UNATTENDED_TRIGGERS.has(origin.trigger))
-    );
-  });
-
-  useEffect(() => {
-    const before = previousActivity.current;
-    previousActivity.current = activity;
-    if (!enabled || before === activity) return;
-    send(depsRef.current, [
-      ...backgroundAskNotifications(before, activity, sessionId, titleRef.current),
-      ...runEndNotifications(before, activity, sessionId, titleRef.current).filter(
-        (notification) =>
-          notification.sessionId === null || !isUnattendedRun.current(notification.sessionId)
-      )
-    ]);
-  }, [activity, sessionId, enabled]);
-
   const { foreground, background } = agentRuns;
   useEffect(() => {
     if (!enabled || foreground === null) return;
@@ -162,6 +133,19 @@ export function useAttentionNotifications(
       takeRunEndNotifications(ledger.current, "chat-space-background", background, sessionId)
     );
   }, [background, sessionId, enabled]);
+
+  useEffect(() => {
+    const before = previousActivity.current;
+    previousActivity.current = activity;
+    if (!enabled || before === activity) return;
+    send(depsRef.current, [
+      ...backgroundAskNotifications(before, activity, sessionId, titleRef.current),
+      ...runEndNotifications(before, activity, sessionId, titleRef.current).filter(
+        (notification) =>
+          notification.sessionId === null || !ledger.current.sessions.has(notification.sessionId)
+      )
+    ]);
+  }, [activity, sessionId, enabled]);
 
   useEffect(() => {
     if (!enabled || typeof window === "undefined") return;

@@ -1,7 +1,7 @@
 /**
  * Notifications for settled unattended agent runs. The runtime lists them in the status
- * (`recentEnds`) and says for each whether it notifies (`notifies`: not quiet, not muted by the
- * agent's notify mode); this decides only which have not been seen yet. A run is seen by
+ * (`recentEnds`, blocked ones too) and says for each whether it notifies (`notifies`: not quiet,
+ * not muted by the agent's notify mode); this decides only which have not been seen yet. A run is seen by
  * `sessionId` + `endedAt`. The first status of a source (a runtime) is a baseline: runs that
  * ended before the client looked never notify.
  */
@@ -9,9 +9,6 @@
 import { uiText } from "../i18n/ui-text.js";
 import type { AttentionNotification } from "./attention-notifications.js";
 import type { AgentRunEndView } from "./agent-run-facts.js";
-
-/** The kinds of start a run end is reported for; any other start is a chat the person watched. */
-export const UNATTENDED_TRIGGERS: ReadonlySet<string> = new Set(["schedule", "folder", "external"]);
 
 export const runEndKey = (end: Pick<AgentRunEndView, "sessionId" | "endedAt">): string =>
   `${end.sessionId}\u0000${end.endedAt}`;
@@ -21,7 +18,7 @@ export interface RunEndLedger {
   seen: Set<string>;
   /** Sources whose first status has been taken as the baseline. */
   baselined: Set<string>;
-  /** Sessions known to be unattended agent runs: their chat's own end must not notify a second time. */
+  /** Sessions whose end the runtime judged (`notifies`): their chat's own end posts nothing. */
   sessions: Set<string>;
 }
 
@@ -50,6 +47,8 @@ export function takeRunEndNotifications(
     if (ledger.seen.has(key)) continue;
     ledger.seen.add(key);
     if (first || !end.notifies) continue;
+    // A blocked run never started: its id names no chat to open.
+    const sessionId = end.status === "blocked" ? null : end.sessionId;
     out.push({
       id: `mokun.run.${end.sessionId}`,
       title: end.title,
@@ -58,9 +57,9 @@ export function takeRunEndNotifications(
           ? "app.domain.attention.responseReady"
           : "app.domain.attention.runFailed"
       ),
-      sessionId: end.sessionId,
+      sessionId,
       event: end.status === "completed" ? "run_completed" : "run_failed",
-      focused: end.sessionId === focusedSessionId
+      focused: sessionId !== null && sessionId === focusedSessionId
     });
   }
   return out;

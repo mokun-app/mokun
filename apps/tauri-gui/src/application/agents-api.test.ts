@@ -224,13 +224,21 @@ describe("agents api", () => {
     expect(refused).toMatchObject({ ok: false, errorCode: "wrong_runtime" });
   });
 
-  it("asks the runtime for a handle, and says so when the route cannot answer", async () => {
-    const { api, execute } = setup(ok({ success: true, name: "morning-2" }));
-    expect(await api.suggestName("Morning", "p1")).toEqual({ ok: true, value: "morning-2" });
+  it("asks the runtime about a handle, and says so when the route cannot answer", async () => {
+    const { api, execute } = setup(
+      ok({ success: true, name: "morning-2", valid: false, reason: "Taken." })
+    );
+    expect(await api.suggestName("Morning", null, "morning")).toEqual({
+      ok: true,
+      value: { name: "morning-2", valid: false, reason: "Taken." }
+    });
     expect(execute).toHaveBeenLastCalledWith("suggestAgentName", {
       title: "Morning",
-      projectId: "p1"
+      projectId: null,
+      handle: "morning"
     });
+    await api.suggestName("Morning", undefined);
+    expect(execute).toHaveBeenLastCalledWith("suggestAgentName", { title: "Morning" });
     const missing = await setup({
       kind: "transportError",
       id: "1",
@@ -238,6 +246,15 @@ describe("agents api", () => {
     }).api.suggestName("Morning", null);
     expect(missing.ok).toBe(false);
     expect((await setup(ok({ success: true })).api.suggestName("Morning", null)).ok).toBe(false);
+  });
+
+  it("hands a refused grant change the runtime's sentence as it is", async () => {
+    const refusal = "Erlaube jeden Befehl einzeln.";
+    const { api } = setup(ok({ success: false, code: "command_chain", error: refusal }));
+    expect(await api.editGrants([], { kind: "command", text: "a && b", add: true })).toEqual({
+      ok: false,
+      error: refusal
+    });
   });
 
   it("adds a grant and asks the model server's slots", async () => {
@@ -364,21 +381,18 @@ describe("agents api", () => {
         error: "blocked: model_unreachable:gpt-x; folder_missing:/in",
         blocked: {
           problems: [
-            { code: "model_unreachable", subject: "gpt-x" },
-            { code: "folder_missing", subject: "/in" },
-            { code: "from_the_future", subject: "x" }
+            { code: "model_unreachable", subject: "gpt-x", text: "gpt-x cannot be reached." },
+            { code: "folder_missing", subject: "/in", text: "No folder /in." }
           ]
         }
       })
     ).api.run({ name: "digest" });
     expect(refused).toEqual({
       ok: false,
-      error:
-        "The run could not be started. The model gpt-x cannot be reached. The folder /in does not exist. Something stops this automation from starting.",
+      error: "The run could not be started. gpt-x cannot be reached. No folder /in.",
       problems: [
-        { code: "model_unreachable", subject: "gpt-x" },
-        { code: "folder_missing", subject: "/in" },
-        { code: "from_the_future", subject: "x" }
+        { code: "model_unreachable", subject: "gpt-x", text: "gpt-x cannot be reached." },
+        { code: "folder_missing", subject: "/in", text: "No folder /in." }
       ]
     });
     expect(JSON.stringify(refused)).not.toContain("blocked:");
@@ -389,12 +403,14 @@ describe("agents api", () => {
       ok({
         success: false,
         error: "The agent is busy",
-        blocked: { problems: [{ code: "agent_busy", subject: "digest" }] }
+        blocked: {
+          problems: [{ code: "agent_busy", subject: "digest", text: "digest is running." }]
+        }
       })
     ).api.run({ name: "digest" });
     expect(busy).toMatchObject({
       ok: false,
-      error: "The run could not be started. digest is already running or waiting for you."
+      error: "The run could not be started. digest is running."
     });
     const legacy = await setup(
       ok({ success: false, error: "blocked: needs_trust:digest" })

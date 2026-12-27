@@ -7,7 +7,11 @@
  */
 
 import { useMemo } from "react";
-import type { AgentsApi, GrantsDescriptionView } from "../application/agents-api.js";
+import type {
+  AgentHandleAnswer,
+  GrantsDescriptionView
+} from "../application/agents-lookups-api.js";
+import type { AgentsApi } from "../application/agents-api.js";
 import type { GrantChange } from "../domain/agent-grant-sections.js";
 import type { TriggerPreviewView } from "../domain/agent-dry-run.js";
 import type { AgentSkillChoice } from "../domain/agent-skills.js";
@@ -28,8 +32,16 @@ export interface AgentEditorServices {
   listFlows: () => Promise<string[] | null>;
   /** A model draft of the description; null means "use the plain pre-fill". */
   draftFromText: (text: string) => Promise<AgentDraftView | null>;
-  /** A valid, unique handle for a title (the runtime's); null when the route cannot answer. */
-  suggestName: (title: string) => Promise<string | null>;
+  /**
+   * The runtime's verdict on `handle` with a free one, or a free one for the title. `home` is the
+   * project the agent will live in (null: none; absent: the one on screen). Null when the route
+   * cannot answer.
+   */
+  suggestName: (
+    title: string,
+    handle?: string,
+    home?: string | null
+  ) => Promise<AgentHandleAnswer | null>;
 }
 
 export function createAgentEditorServices(
@@ -61,8 +73,9 @@ export function createAgentEditorServices(
       const result = await api.draft(text, projectId);
       return result.ok ? result.value : null;
     },
-    suggestName: async (title) => {
-      const result = await api.suggestName(title, projectId);
+    suggestName: async (title, handle, home) => {
+      const target = home === undefined ? (projectId ?? undefined) : home;
+      const result = await api.suggestName(title, target, handle);
       return result.ok ? result.value : null;
     }
   };

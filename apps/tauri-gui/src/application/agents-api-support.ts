@@ -5,7 +5,6 @@
  */
 
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
-import { diagnosticText } from "../domain/agent-inbox.js";
 import { readDiagnostics, type AgentDiagnostic } from "../domain/agents.js";
 import { isRecord } from "../domain/is-record.js";
 import { uiText } from "../i18n/ui-text.js";
@@ -96,7 +95,7 @@ export function runRefusal(
   const problems = blocked ? readDiagnostics(blocked.problems) : [];
   if (problems.length === 0) return { error, problems };
   return {
-    error: [fallback, ...problems.map(diagnosticText)].join(" "),
+    error: [fallback, ...problems.map((problem) => problem.text)].join(" "),
     problems
   };
 }

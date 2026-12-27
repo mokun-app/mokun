@@ -52,8 +52,8 @@ describe("template categories", () => {
 });
 
 describe("templatePrefill", () => {
-  it("carries the definition and a free handle", () => {
-    const prefill = templatePrefill(template(), ["invoice-sorter"]);
+  it("carries the definition under the handle it is given", () => {
+    const prefill = templatePrefill(template(), "invoice-sorter-2");
     expect(prefill).toMatchObject({
       handle: "invoice-sorter-2",
       title: "Invoice sorter",
@@ -67,12 +67,12 @@ describe("templatePrefill", () => {
   });
 
   it("opens the folder trigger when a folder is still to choose", () => {
-    const prefill = templatePrefill(template({ setup: ["folder"] }), []);
+    const prefill = templatePrefill(template({ setup: ["folder"] }), "a");
     expect(prefill).toMatchObject({ sheet: "folder", sheetIndex: 0 });
   });
 
   it("opens a one-time reminder when the time is missing and there is no schedule", () => {
-    const prefill = templatePrefill(template({ triggers: [], setup: ["time", "text"] }), []);
+    const prefill = templatePrefill(template({ triggers: [], setup: ["time", "text"] }), "a");
     expect(prefill.sheet).toBe("once");
     expect(prefill.sheetIndex).toBeUndefined();
   });
@@ -80,20 +80,20 @@ describe("templatePrefill", () => {
   it("opens the existing schedule for a time hint", () => {
     const prefill = templatePrefill(
       template({ triggers: [{ kind: "schedule", every: "day", at: "02:00" }], setup: ["time"] }),
-      []
+      "a"
     );
     expect(prefill).toMatchObject({ sheet: "schedule", sheetIndex: 0 });
   });
 
   it("focuses the instructions for a text hint and asks nothing otherwise", () => {
-    expect(templatePrefill(template({ setup: ["text"] }), []).focus).toBe("prompt");
-    const plain = templatePrefill(template(), []);
+    expect(templatePrefill(template({ setup: ["text"] }), "a").focus).toBe("prompt");
+    const plain = templatePrefill(template(), "a");
     expect(plain.sheet).toBeUndefined();
     expect(plain.focus).toBeUndefined();
   });
 
   it("delivers a file when the template does", () => {
-    expect(templatePrefill(template({ deliver: ["file"] }), []).deliverFile).toBe(true);
+    expect(templatePrefill(template({ deliver: ["file"] }), "a").deliverFile).toBe(true);
   });
 });
 
@@ -138,6 +138,6 @@ describe("templateWithFolder", () => {
       { kind: "folder", path: "/Users/me/$&Invoices", pattern: "*.pdf" }
     ]);
     expect(picked.grants).toEqual(["Read(/Users/me/$&Invoices/**)", "Edit(library/**)"]);
-    expect(templatePrefill(picked, []).grants).toEqual(picked.grants);
+    expect(templatePrefill(picked, "a").grants).toEqual(picked.grants);
   });
 });

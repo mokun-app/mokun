@@ -1,29 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  agentRowState,
   nextRunText,
   triggerGlyph,
   triggerKindGlyph,
   triggerLabel,
   triggersSummary
 } from "./agent-triggers.js";
-import type { AgentView } from "./agents.js";
-
-const base: AgentView = {
-  name: "a",
-  title: "A",
-  description: "",
-  prompt: "p",
-  source: "project",
-  readOnly: false,
-  tools: [],
-  triggers: [],
-  grants: [],
-  notifyMode: "always",
-  grantLabels: [],
-  paused: false,
-  waiting: false
-};
 
 describe("trigger summaries", () => {
   it("shows the runtime's wording and only falls back to the raw kind", () => {
@@ -55,28 +37,6 @@ describe("next run text", () => {
     expect(nextRunText(new Date(2026, 10, 10, 8, 0).toISOString(), now)).toMatch(/^Tue, /);
     expect(nextRunText(new Date(2026, 10, 20, 8, 0).toISOString(), now)).toMatch(/^Nov 20, /);
     expect(nextRunText("not a date", now)).toBeNull();
-  });
-});
-
-describe("agent row state", () => {
-  it("lets a waiting run beat everything else", () => {
-    expect(
-      agentRowState({
-        ...base,
-        waiting: true,
-        lastRun: { sessionId: "s", status: "failed", startedAt: 1 }
-      })
-    ).toBe("waiting");
-    expect(
-      agentRowState({ ...base, lastRun: { sessionId: "s", status: "running", startedAt: 1 } })
-    ).toBe("running");
-    expect(
-      agentRowState({ ...base, lastRun: { sessionId: "s", status: "failed", startedAt: 1 } })
-    ).toBe("failed");
-    expect(agentRowState({ ...base, triggers: [{ kind: "folder", path: "/x" }] })).toBe(
-      "scheduled"
-    );
-    expect(agentRowState(base)).toBe("idle");
   });
 });
 

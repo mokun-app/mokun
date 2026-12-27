@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  agentHandleIssue,
   blankAgentDraft,
   checkAgentDraft,
   descriptionFromPrompt,
@@ -8,8 +7,7 @@ import {
   draftToDefinition,
   effectiveDescription,
   scriptGrantState,
-  shownNotifyMode,
-  uniqueAgentHandle
+  shownNotifyMode
 } from "./agent-editor.js";
 import type { AgentView } from "./agents.js";
 
@@ -26,21 +24,12 @@ const agent: AgentView = {
   notifyMode: "always",
   grantLabels: [],
   paused: false,
-  waiting: false
+  waiting: false,
+  status: "idle",
+  statusLabel: "Not run yet"
 };
 
 describe("agent handle", () => {
-  it("validates like the runtime's name rule", () => {
-    expect(agentHandleIssue("", [])).toBe("empty");
-    expect(agentHandleIssue("-x", [])).toBe("invalid");
-    expect(agentHandleIssue("has space", [])).toBe("invalid");
-    expect(agentHandleIssue("a".repeat(65), [])).toBe("invalid");
-    expect(agentHandleIssue("a".repeat(64), [])).toBeNull();
-    expect(agentHandleIssue("Explore", [])).toBe("reserved");
-    expect(agentHandleIssue("morning", ["Morning"])).toBe("taken");
-    expect(agentHandleIssue("night_1-a", ["morning"])).toBeNull();
-  });
-
   it("leaves a new draft without a handle until the runtime suggests one", () => {
     const draft = blankAgentDraft("project", { title: "Morning overview" });
     expect(draft).toMatchObject({ title: "Morning overview", handle: "", handleEdited: false });
@@ -62,14 +51,11 @@ describe("agent draft", () => {
 
   it("blocks saving until handle and instructions are valid", () => {
     const base = { ...blankAgentDraft("project"), handle: "a", handleEdited: true };
-    expect(checkAgentDraft({ ...base, prompt: "" }, []).blocking).toBe("prompt");
-    expect(checkAgentDraft({ ...base, prompt: "x" }, ["a"])).toEqual({
-      handle: "taken",
-      blocking: "handle"
-    });
-    expect(checkAgentDraft({ ...base, prompt: "x" }, []).blocking).toBeNull();
-    // An existing agent keeps its own handle without colliding with itself.
-    expect(checkAgentDraft(draftFromAgent(agent, "project"), ["morning"]).blocking).toBeNull();
+    expect(checkAgentDraft({ ...base, prompt: "" }).blocking).toBe("prompt");
+    expect(checkAgentDraft({ ...base, handle: "", prompt: "x" }).blocking).toBe("handle");
+    // What a handle may be is the runtime's: the form only asks for one.
+    expect(checkAgentDraft({ ...base, handle: "Explore", prompt: "x" }).blocking).toBeNull();
+    expect(checkAgentDraft(draftFromAgent(agent, "project")).blocking).toBeNull();
   });
 
   it("builds the saveAgent definition", () => {
@@ -184,9 +170,9 @@ describe("agent draft", () => {
 
   it("needs a command, not instructions, in script mode", () => {
     const base = { ...blankAgentDraft("project"), handle: "disk", mode: "script" as const };
-    expect(checkAgentDraft(base, []).blocking).toBe("script");
+    expect(checkAgentDraft(base).blocking).toBe("script");
     const ready = { ...base, script: "df -h" };
-    expect(checkAgentDraft(ready, []).blocking).toBeNull();
+    expect(checkAgentDraft(ready).blocking).toBeNull();
     // The command stands in for a description nobody typed.
     expect(effectiveDescription(ready)).toBe("df -h");
   });
@@ -294,19 +280,6 @@ describe("shown notify mode", () => {
     expect(shownNotifyMode({ notifyMode: "never" }, "always")).toBe("never");
     expect(shownNotifyMode({ notifyMode: undefined }, "when_result")).toBe("when_result");
     expect(shownNotifyMode({ notifyMode: undefined }, undefined)).toBe("default");
-  });
-});
-
-describe("uniqueAgentHandle", () => {
-  it("numbers a handle that is taken, without regard to case", () => {
-    expect(uniqueAgentHandle("reply", [])).toBe("reply");
-    expect(uniqueAgentHandle("reply", ["Reply"])).toBe("reply-2");
-    expect(uniqueAgentHandle("reply", ["reply", "reply-2"])).toBe("reply-3");
-  });
-
-  it("stays within the handle length", () => {
-    const long = "a".repeat(64);
-    expect(uniqueAgentHandle(long, [long])).toHaveLength(64);
   });
 });
 

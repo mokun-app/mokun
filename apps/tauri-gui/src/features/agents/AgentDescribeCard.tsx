@@ -36,7 +36,7 @@ export function AgentDescribeCard({
   mode,
   showChips,
   services,
-  existingNames,
+  home,
   onContinue,
   onCreate
 }: {
@@ -44,7 +44,7 @@ export function AgentDescribeCard({
   /** The Code tab edits no triggers (agents there start with `@`). */
   showChips: boolean;
   services: AgentEditorServices;
-  existingNames: readonly string[];
+  home?: string | null | undefined;
   onContinue: (prefill: AgentPrefill) => void;
   /** Saves a drafted agent as confirmed (and simulates it); resolves to an error message, null on success. */
   onCreate: (draft: AgentDraft, simulate: boolean) => Promise<string | null>;
@@ -56,7 +56,7 @@ export function AgentDescribeCard({
   const canSend = text.trim().length > 0 || activeChip !== null;
   const flow = useDraftFlow({
     services,
-    existingNames,
+    home,
     onEdit: onContinue,
     onFallback: (typed) => onContinue(prefillFor(typed, null)),
     onCreate: async (draft, simulate) => {

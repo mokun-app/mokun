@@ -18,8 +18,8 @@ export interface AgentPendingView {
   attempts: number;
   /** ISO time of the next automatic attempt. */
   nextAttemptAt: string;
-  /** The last attempt's ledger `code:subject; …` list, or `agent_busy`; absent before the first. */
-  reason?: string;
+  /** Why the last attempt did not start, in the runtime's words; absent before the first. */
+  reasonText?: string;
 }
 
 const present = (value: unknown): string | undefined =>
@@ -38,7 +38,7 @@ export function readPending(value: unknown): AgentPendingView[] {
       return [];
     }
     const scheduledFor = present(entry.scheduledFor);
-    const reason = present(entry.reason);
+    const reasonText = present(entry.reasonText);
     const attempts =
       typeof entry.attempts === "number" ? Math.max(0, Math.floor(entry.attempts)) : 0;
     return [
@@ -51,7 +51,7 @@ export function readPending(value: unknown): AgentPendingView[] {
         ...(typeof entry.fileCount === "number" && entry.fileCount > 0
           ? { fileCount: Math.floor(entry.fileCount) }
           : {}),
-        ...(reason ? { reason } : {})
+        ...(reasonText ? { reasonText } : {})
       }
     ];
   });

@@ -185,7 +185,9 @@ const weekly: AgentView = {
   grantLabels: [],
   notifyMode: "when_result",
   paused: false,
-  waiting: false
+  waiting: false,
+  status: "idle",
+  statusLabel: "Not run yet"
 };
 
 const original = saved ? weekly : null;
@@ -208,7 +210,6 @@ createRoot(root).render(
       initialSheet={initialSheet}
       draft={draft}
       original={original}
-      existingNames={saved ? ["weekly-report", "morning"] : ["morning"]}
       triggersHidden={triggersHidden}
       modelOptions={[{ provider: "local", model: "demo-model" }]}
       appDefaultModel={{ provider: "local", id: "demo-model" }}

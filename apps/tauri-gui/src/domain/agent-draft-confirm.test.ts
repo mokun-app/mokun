@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   buildDraftConfirm,
-  draftHandle,
   draftToCreate,
   instructionExcerpt,
   prefillFromDraft
@@ -22,9 +21,10 @@ const draft: AgentDraftView = {
 
 describe("buildDraftConfirm", () => {
   it("lines up title, handle, triggers, excerpt, grants and warnings", () => {
-    const view = buildDraftConfirm(draft, [], {
+    const view = buildDraftConfirm(draft, {
       triggers: ["New *.pdf in Inbox"],
-      grantsSummary: "Can read files in Inbox."
+      grantsSummary: "Can read files in Inbox.",
+      handle: "invoice-sorter"
     });
     expect(view).toMatchObject({
       title: "Invoice sorter",
@@ -45,31 +45,20 @@ describe("buildDraftConfirm", () => {
 });
 
 describe("handle and create", () => {
-  it("makes the model's handle unique, else takes the runtime's suggestion for the title", () => {
-    expect(draftHandle(draft, ["Invoice-Sorter"])).toBe("invoice-sorter-2");
-    expect(draftHandle({ ...draft, name: "" }, [], "invoice-sorter-3")).toBe("invoice-sorter-3");
-    // Without a suggestion (the route cannot answer) the editor settles the handle.
-    expect(draftHandle({ ...draft, name: "" }, [])).toBe("");
-  });
-
-  it("creates a ready draft and refuses one the editor must settle first", () => {
-    const ready = draftToCreate(draft, []);
-    expect(ready).toMatchObject({
-      handle: "invoice-sorter",
+  it("creates a ready draft under the runtime's handle and refuses one without", () => {
+    expect(draftToCreate(draft, "invoice-sorter-2")).toMatchObject({
+      handle: "invoice-sorter-2",
       title: "Invoice sorter",
       grants: ["Read(//home/me/Inbox/**)"],
       notifyMode: "when_result"
     });
-    expect(draftToCreate({ ...draft, name: "", title: "日本語" }, [], "agent")).toMatchObject({
-      handle: "agent"
-    });
-    expect(draftToCreate({ ...draft, name: "" }, [])).toBeNull();
-    expect(draftToCreate({ ...draft, name: "", title: "" }, [])).toBeNull();
-    expect(draftToCreate({ ...draft, prompt: "" }, [])).toBeNull();
+    // Without an answer the editor settles the handle.
+    expect(draftToCreate(draft, "")).toBeNull();
+    expect(draftToCreate({ ...draft, prompt: "" }, "invoice-sorter")).toBeNull();
   });
 
   it("pre-fills the editor with everything the model proposed", () => {
-    expect(prefillFromDraft(draft, [])).toMatchObject({
+    expect(prefillFromDraft(draft, "invoice-sorter")).toMatchObject({
       title: "Invoice sorter",
       handle: "invoice-sorter",
       prompt: draft.prompt,
@@ -80,8 +69,8 @@ describe("handle and create", () => {
 
 describe("prefillFromDraft focus", () => {
   it("lands the cursor in the part Create is missing", () => {
-    expect(prefillFromDraft({ ...draft, name: "", title: "" }, []).focus).toBe("handle");
-    expect(prefillFromDraft({ ...draft, prompt: "" }, []).focus).toBe("prompt");
-    expect(prefillFromDraft(draft, []).focus).toBeUndefined();
+    expect(prefillFromDraft(draft, "").focus).toBe("handle");
+    expect(prefillFromDraft({ ...draft, prompt: "" }, "a").focus).toBe("prompt");
+    expect(prefillFromDraft(draft, "a").focus).toBeUndefined();
   });
 });

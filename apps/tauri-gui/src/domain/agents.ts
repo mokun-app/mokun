@@ -17,6 +17,7 @@ import type { DryRunAskView } from "./agent-dry-run.js";
 import { readPending, type AgentPendingView } from "./agent-pending.js";
 import { readDidNotRun, type AgentDidNotRunView, type AgentRunEndView } from "./agent-run-facts.js";
 import { EMPTY_AGENT_TRAY, type AgentTrayView } from "./agent-tray.js";
+import { readRowStatus, type AgentRowStatus } from "./agent-row-status.js";
 import { isRecord } from "./is-record.js";
 
 export { readAgentsStatus } from "./agent-status-read.js";
@@ -96,6 +97,8 @@ export type AgentNotifyMode = "always" | "when_result" | "never";
 export interface AgentDiagnostic {
   code: string;
   subject: string;
+  /** The runtime's sentence for it. */
+  text: string;
 }
 
 /** A run as `listAgentRuns` and `listAgentInbox` list it. */
@@ -110,18 +113,15 @@ export interface AgentRunView {
   endedAt?: number;
   openedAt?: number;
   scheduledFor?: string;
-  error?: string;
+  /** Why the run did not go well, in the runtime's words. */
+  reasonText?: string;
   /** Ended on "nothing new": no notification, never unread. */
   quiet: boolean;
   /** A skipped record stands for this many identical skips in a row (absent = one). */
   skipCount?: number;
   notifyMode?: AgentNotifyMode;
-  /** A blocked run: what the preflight found. */
-  problems?: AgentDiagnostic[];
   /** Library ref of the file the answer was delivered to. */
   deliveredFile?: string;
-  /** The answer could not be delivered; the run counts as a problem. */
-  deliveryError?: string;
   /** Grant rules that allowed a call of this run. */
   usedGrants?: string[];
   /** A dry run: write- and delete-class tools were not run. */
@@ -135,7 +135,6 @@ export interface AgentRunView {
   projectId?: string;
   unread?: boolean;
   problem?: boolean;
-  reason?: string;
 }
 
 export interface AgentLastRun {
@@ -189,6 +188,9 @@ export interface AgentView {
   nextRunAt?: string;
   lastRun?: AgentLastRun;
   waiting: boolean;
+  /** The one status the row shows, ranked by the runtime, and its name. */
+  status: AgentRowStatus;
+  statusLabel: string;
   /** `same`: every run lands in one persistent chat; absent = a chat per run. */
   session?: "new" | "same";
   /** Indices (into `triggers`) of `once` triggers that already fired. */
@@ -400,7 +402,9 @@ export function readDiagnostics(value: unknown): AgentDiagnostic[] {
   return value.flatMap((entry) => {
     if (!isRecord(entry)) return [];
     const code = text(entry.code);
-    return code ? [{ code, subject: typeof entry.subject === "string" ? entry.subject : "" }] : [];
+    if (!code) return [];
+    const subject = typeof entry.subject === "string" ? entry.subject : "";
+    return [{ code, subject, text: typeof entry.text === "string" ? entry.text : "" }];
   });
 }
 
@@ -476,6 +480,8 @@ export function readAgent(value: unknown): AgentView | null {
     ...(text(value.nextRunAt) ? { nextRunAt: value.nextRunAt as string } : {}),
     ...(lastRun ? { lastRun } : {}),
     waiting: value.waiting === true,
+    status: readRowStatus(value.status),
+    statusLabel: text(value.statusLabel) ?? "",
     ...(readIndices(value.doneTriggers).length > 0
       ? { doneTriggers: readIndices(value.doneTriggers) }
       : {}),
@@ -517,7 +523,6 @@ export function readAgentRun(value: unknown): AgentRunView | null {
   if (typeof value.sessionId !== "string" || typeof value.agent !== "string") return null;
   if (typeof value.startedAt !== "number") return null;
   const notifyMode = readNotifyMode(value.notifyMode);
-  const reason = text(value.reason) ?? text(value.error);
   return {
     sessionId: value.sessionId,
     ...(typeof value.hasChat === "boolean" ? { hasChat: value.hasChat } : {}),
@@ -528,17 +533,13 @@ export function readAgentRun(value: unknown): AgentRunView | null {
     ...(typeof value.endedAt === "number" ? { endedAt: value.endedAt } : {}),
     ...(typeof value.openedAt === "number" ? { openedAt: value.openedAt } : {}),
     ...(text(value.scheduledFor) ? { scheduledFor: value.scheduledFor as string } : {}),
-    ...(text(value.error) ? { error: value.error as string } : {}),
+    ...(text(value.reasonText) ? { reasonText: value.reasonText as string } : {}),
     quiet: value.quiet === true,
     ...(typeof value.skipCount === "number" && value.skipCount > 1
       ? { skipCount: Math.floor(value.skipCount) }
       : {}),
     ...(notifyMode ? { notifyMode } : {}),
-    ...(readDiagnostics(value.problems).length > 0
-      ? { problems: readDiagnostics(value.problems) }
-      : {}),
     ...(text(value.deliveredFile) ? { deliveredFile: value.deliveredFile as string } : {}),
-    ...(text(value.deliveryError) ? { deliveryError: value.deliveryError as string } : {}),
     ...(readStrings(value.usedGrants).length > 0
       ? { usedGrants: readStrings(value.usedGrants) }
       : {}),
@@ -550,8 +551,7 @@ export function readAgentRun(value: unknown): AgentRunView | null {
     ...(text(value.title) ? { title: value.title as string } : {}),
     ...(typeof value.projectId === "string" ? { projectId: value.projectId } : {}),
     ...(typeof value.unread === "boolean" ? { unread: value.unread } : {}),
-    ...(typeof value.problem === "boolean" ? { problem: value.problem } : {}),
-    ...(reason ? { reason } : {})
+    ...(typeof value.problem === "boolean" ? { problem: value.problem } : {})
   };
 }
 

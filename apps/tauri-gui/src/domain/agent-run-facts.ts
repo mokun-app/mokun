@@ -10,9 +10,10 @@ import { isRecord } from "./is-record.js";
 
 /** The latest occurrence of an agent that did not run and has no later real run. */
 export interface AgentDidNotRunView {
-  /** A preflight code or `missed`, `agent_busy`, `lane_busy`, `start_failed`; the client words it. */
+  /** A preflight code or `missed`, `agent_busy`, `lane_busy`, `start_failed`. */
   code: string;
-  subject?: string;
+  /** The runtime's sentence for it. */
+  text: string;
   /** Epoch ms of the occurrence. */
   at: number;
 }
@@ -23,7 +24,7 @@ export function readDidNotRun(value: unknown): AgentDidNotRunView | undefined {
   return {
     code: value.code,
     at: value.at,
-    ...(typeof value.subject === "string" && value.subject !== "" ? { subject: value.subject } : {})
+    text: typeof value.text === "string" ? value.text : ""
   };
 }
 
@@ -33,7 +34,7 @@ export interface AgentRunEndView {
   agent: string;
   title: string;
   projectId: string;
-  status: "completed" | "failed";
+  status: "completed" | "failed" | "blocked";
   endedAt: number;
   notifies: boolean;
 }
@@ -43,7 +44,8 @@ export function readRunEnds(value: unknown): AgentRunEndView[] {
     if (!isRecord(entry) || typeof entry.sessionId !== "string" || entry.sessionId === "")
       return [];
     if (typeof entry.endedAt !== "number" || !Number.isFinite(entry.endedAt)) return [];
-    if (entry.status !== "completed" && entry.status !== "failed") return [];
+    const { status } = entry;
+    if (status !== "completed" && status !== "failed" && status !== "blocked") return [];
     const agent = typeof entry.agent === "string" ? entry.agent : "";
     return [
       {
@@ -51,7 +53,7 @@ export function readRunEnds(value: unknown): AgentRunEndView[] {
         agent,
         title: typeof entry.title === "string" && entry.title !== "" ? entry.title : agent,
         projectId: typeof entry.projectId === "string" ? entry.projectId : "",
-        status: entry.status,
+        status,
         endedAt: entry.endedAt,
         notifies: entry.notifies === true
       }

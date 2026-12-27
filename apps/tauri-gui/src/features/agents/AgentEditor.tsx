@@ -11,7 +11,7 @@ import type { AgentEditorServices } from "../../app/use-agent-editor-services.js
 import type { WaitingAnswer } from "../../app/use-agents-commands.js";
 import type { SaveOptions } from "../../app/use-agent-write-commands.js";
 import type { AgentsResult } from "../../application/agents-api.js";
-import type { AgentDraft, AgentHandleIssue } from "../../domain/agent-editor.js";
+import type { AgentDraft } from "../../domain/agent-editor.js";
 import { dryRunQuestion } from "../../domain/agent-dry-run-view.js";
 import { grantLabelOf, runHasChat } from "../../domain/agent-inbox.js";
 import type {
@@ -61,8 +61,6 @@ export interface AgentEditorProps {
    * editor is open); null for a new one.
    */
   original: AgentView | null;
-  /** Every handle in the catalog. */
-  existingNames: readonly string[];
   /** Code tab: schedule and folder triggers are not edited there. */
   triggersHidden: boolean;
   /** The Chat tab: the projects the automation can live in. Absent in the code runtime. */
@@ -372,7 +370,7 @@ function EditorCards({
 }: {
   props: AgentEditorProps;
   cardProps: CardProps;
-  handleIssue: AgentHandleIssue | null;
+  handleIssue: string | null;
   wording: ReturnType<typeof useEditorSession>["wording"];
   setSheet: (sheet: SheetState) => void;
   dry: DryRunFlow;

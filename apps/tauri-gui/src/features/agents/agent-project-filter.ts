@@ -31,19 +31,3 @@ export function filteredByHome(agents: readonly AgentView[], filter: string): Ag
 export function homeOfFilter(filter: string): string | null {
   return filter === ALL_HOMES || filter === NO_HOME ? null : filter;
 }
-
-/**
- * The handles an automation at `home` would collide with: those of its own home and the ones
- * callable from every project. Outside the Chat tab every handle counts.
- */
-export function namesAtHome(
-  agents: readonly AgentView[],
-  home: string | null,
-  homeChoice: boolean
-): string[] {
-  return agents
-    .filter(
-      (agent) => !homeChoice || agent.callable === true || (agent.homeProjectId ?? null) === home
-    )
-    .map((agent) => agent.name);
-}

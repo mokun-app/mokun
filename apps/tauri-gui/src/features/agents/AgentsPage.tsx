@@ -35,7 +35,7 @@ import { AgentKeepRunningNote } from "./AgentKeepRunningNote.js";
 import { AgentRowError, type RowError } from "./AgentRowError.js";
 import { AgentPauseBanner } from "./AgentPauseBanner.js";
 import { AgentListArea } from "./AgentListArea.js";
-import { ALL_HOMES, homeOfFilter, namesAtHome } from "./agent-project-filter.js";
+import { ALL_HOMES, homeOfFilter } from "./agent-project-filter.js";
 import { AgentTemplates } from "./AgentTemplates.js";
 import { AgentWaitingList } from "./AgentWaitingList.js";
 import { useAgentsScreen, type AgentsScreen, type Screen } from "./use-agents-screen.js";
@@ -176,7 +176,7 @@ function AgentsOverview({
 }): JSX.Element {
   const agents = commands.listing?.agents ?? [];
   // A new automation starts where the list is looking; its handle must be free there.
-  const names = namesAtHome(agents, homeOfFilter(filter), commands.homes !== null);
+  const newHome = commands.homes ? homeOfFilter(filter) : undefined;
   const list = (
     <AgentListArea
       mode={mode}
@@ -237,7 +237,7 @@ function AgentsOverview({
         mode={mode}
         showChips={!commands.triggersHidden}
         services={commands.editor}
-        existingNames={names}
+        home={newHome}
         onContinue={onNew}
         onCreate={(drafted, simulate) => {
           // A described automation starts where the list is looking.
@@ -262,8 +262,8 @@ function AgentsOverview({
       {commands.triggersHidden ? null : (
         <AgentTemplates
           mode={mode}
-          templates={commands.templates}
-          existingNames={names}
+          commands={commands}
+          home={newHome}
           onPick={onNew}
           onConnect={onConnect}
           onPickFolder={onPickFolder}
@@ -286,7 +286,6 @@ function AgentEditorScreen({
   screen: Extract<Screen, { kind: "edit" }>;
 }): JSX.Element {
   const { mode, commands } = props;
-  const { agents } = state;
   const original = state.current;
   return (
     <AgentEditor
@@ -294,7 +293,6 @@ function AgentEditorScreen({
       mode={mode}
       draft={screen.draft}
       original={original}
-      existingNames={namesAtHome(agents, screen.draft.homeProjectId, commands.homes !== null)}
       triggersHidden={commands.triggersHidden}
       homes={commands.homes}
       modelOptions={props.modelOptions}

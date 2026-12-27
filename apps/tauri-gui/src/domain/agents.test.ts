@@ -76,10 +76,16 @@ describe("agents decoding", () => {
       readAgentRuns({
         success: true,
         runs: [
-          { sessionId: "s", agent: "a", startedAt: 1, status: "completed", deliveryError: "EACCES" }
+          {
+            sessionId: "s",
+            agent: "a",
+            startedAt: 1,
+            status: "completed",
+            reasonText: "The answer could not be saved as a file: EACCES"
+          }
         ]
-      })?.[0]?.deliveryError
-    ).toBe("EACCES");
+      })?.[0]?.reasonText
+    ).toBe("The answer could not be saved as a file: EACCES");
   });
 
   it("reads a blocked run, the persistent-chat fields and preflight diagnostics", () => {
@@ -92,15 +98,14 @@ describe("agents decoding", () => {
           trigger: "schedule",
           startedAt: 1,
           status: "blocked",
-          error: "model_unreachable:qwen",
-          problems: [{ code: "model_unreachable", subject: "qwen" }, 3],
+          reasonText: "The model qwen cannot be reached.",
           deliveredFile: "library/agent-runs/a/x.md"
         }
       ]
     });
     expect(runs?.[0]).toMatchObject({
       status: "blocked",
-      problems: [{ code: "model_unreachable", subject: "qwen" }],
+      reasonText: "The model qwen cannot be reached.",
       deliveredFile: "library/agent-runs/a/x.md"
     });
     const agent = readAgent({
@@ -113,19 +118,19 @@ describe("agents decoding", () => {
       deliver: ["file", 1],
       mode: "script",
       script: "make report",
-      diagnostics: [{ code: "folder_missing", subject: "/x" }]
+      diagnostics: [{ code: "folder_missing", subject: "/x", text: "No folder /x." }]
     });
     expect(agent).toMatchObject({
       session: "same",
       deliver: ["file"],
       mode: "script",
       script: "make report",
-      diagnostics: [{ code: "folder_missing", subject: "/x" }]
+      diagnostics: [{ code: "folder_missing", subject: "/x", text: "No folder /x." }]
     });
     expect(
       readAgentsStatus({ agents: [{ name: "a", diagnostics: [{ code: "mcp_not_connected" }] }] })
         .agents[0]?.diagnostics
-    ).toEqual([{ code: "mcp_not_connected", subject: "" }]);
+    ).toEqual([{ code: "mcp_not_connected", subject: "", text: "" }]);
   });
 
   it("reads an agent and keeps what it cannot read as opaque entries", () => {
@@ -281,13 +286,19 @@ describe("agents decoding", () => {
           unread: false,
           problem: false
         },
-        { sessionId: "s2", agent: "a", status: "skipped", startedAt: 6, error: "missed" },
+        {
+          sessionId: "s2",
+          agent: "a",
+          status: "skipped",
+          startedAt: 6,
+          reasonText: "Skipped."
+        },
         { sessionId: "s3", agent: "a", status: "bogus", startedAt: 7 }
       ]
     });
     expect(runs).toHaveLength(3);
     expect(runs?.[0]).toMatchObject({ quiet: true, notifyMode: "when_result", unread: false });
-    expect(runs?.[1]).toMatchObject({ quiet: false, reason: "missed" });
+    expect(runs?.[1]).toMatchObject({ quiet: false, reasonText: "Skipped." });
     expect(runs?.[2]).toMatchObject({ sessionId: "s3", status: "unknown" });
     expect(readAgentRuns({ success: false })).toBeNull();
   });
@@ -411,10 +422,17 @@ describe("readAgentCheck", () => {
       readAgentCheck({
         success: true,
         ok: false,
-        problems: [{ code: "folder_missing", subject: "/in" }, { nonsense: 1 }],
+        problems: [
+          { code: "folder_missing", subject: "/in", text: "No folder /in." },
+          { nonsense: 1 }
+        ],
         checkedAt: 5
       })
-    ).toEqual({ ok: false, problems: [{ code: "folder_missing", subject: "/in" }], checkedAt: 5 });
+    ).toEqual({
+      ok: false,
+      problems: [{ code: "folder_missing", subject: "/in", text: "No folder /in." }],
+      checkedAt: 5
+    });
     expect(readAgentCheck({ success: true, ok: true })).toEqual({ ok: true, problems: [] });
   });
 
@@ -495,7 +513,7 @@ describe("agents decoding: pending occurrences", () => {
     scheduledFor: "2026-11-13T08:00:00.000Z",
     attempts: 2,
     nextAttemptAt: "2026-11-13T08:07:00.000Z",
-    reason: "model_unreachable:lan"
+    reasonText: "The model lan cannot be reached."
   };
 
   it("reads the waiting occurrences of a status entry tolerantly", () => {
@@ -573,12 +591,17 @@ describe("agents decoding: run facts", () => {
     expect(older).not.toHaveProperty("pending");
   });
 
-  it("drops a didNotRun that cannot be shown and keeps a subject", () => {
+  it("drops a didNotRun that cannot be shown and keeps its sentence", () => {
     expect(readAgent({ ...row, didNotRun: { code: "missed" } })).not.toHaveProperty("didNotRun");
     expect(readAgent({ ...row, didNotRun: { at: 5 } })).not.toHaveProperty("didNotRun");
     expect(
-      readAgent({ ...row, didNotRun: { code: "model_unreachable", subject: "qwen", at: 5 } })
-    ).toMatchObject({ didNotRun: { code: "model_unreachable", subject: "qwen", at: 5 } });
+      readAgent({
+        ...row,
+        didNotRun: { code: "model_unreachable", text: "qwen cannot be reached.", at: 5 }
+      })
+    ).toMatchObject({
+      didNotRun: { code: "model_unreachable", text: "qwen cannot be reached.", at: 5 }
+    });
   });
 
   it("reads hasChat of a run when the wire sends it", () => {

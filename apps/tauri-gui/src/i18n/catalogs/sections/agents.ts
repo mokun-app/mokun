@@ -47,14 +47,8 @@ const en = {
     started: "Started {{time}}",
     runNowHint:
       "Starts a real run now with your normal approvals. Use Dry run in the editor to look first.",
-    triggerProblem: "Trigger problem: {{message}}"
-  },
-  state: {
-    waiting: "Waiting for you",
-    running: "Running",
-    failed: "Failed",
-    scheduled: "Scheduled",
-    idle: "On request"
+    triggerProblem: "Trigger problem: {{message}}",
+    more: "{{text}} (+{{count}})"
   },
   nextRun: {
     today: "Today, {{time}}",
@@ -159,13 +153,6 @@ const en = {
     handleLabel: "Handle",
     handleHint:
       "The short name after @ that starts the automation. Letters, digits, - and _. Starts with a letter or digit.",
-    handleIssue: {
-      empty: "Enter a handle.",
-      invalid:
-        "Use letters, digits, - and _ only, starting with a letter or digit (up to 64 characters).",
-      reserved: "This handle is reserved.",
-      taken: "An automation with this handle exists already."
-    },
     promptLabel: "Instructions",
     promptPlaceholder:
       "For example: Every morning, read the new messages in Team notes and list what needs an answer today.",
@@ -455,8 +442,6 @@ const en = {
   },
   inbox: {
     agentGone: "This automation no longer exists.",
-    missedBecause: "Missed: {{cause}}",
-    missed: "Missed, not made up",
     title: "Results",
     filterLabel: "Filter results",
     filter: { all: "All", unread: "Unread", problems: "Problems" },
@@ -468,7 +453,6 @@ const en = {
     open: "Open {{title}}",
     unreadDot: "Unread",
     quiet: "Nothing new",
-    deliveryFailed: "Not saved as a file: {{error}}",
     savedFile: "Saved as {{file}}",
     status: {
       running: "Running",
@@ -482,11 +466,9 @@ const en = {
     },
     skipCount_one: "skipped once",
     skipCount_other: "skipped {{count}} times",
-    thisProject: "This project",
-    queueRemoved: "Removed from the queue before it started."
+    thisProject: "This project"
   },
   pause: {
-    pill: "Paused",
     agent: "{{name}} active",
     all: "Pause all automations",
     resumeAll: "Resume all automations",
@@ -537,22 +519,6 @@ const en = {
     due: "Due since {{time}}",
     files: "Files waiting since {{time}} ({{count}})",
     nextTry: "next try {{time}}"
-  },
-  diagnostic: {
-    agentBusyHere: "This automation is already running or waiting for you.",
-    lane_busy: "Another background run is using the model right now.",
-    model_no_endpoint: "No model is set up.",
-    model_unreachable: "The model {{subject}} cannot be reached.",
-    mcp_not_connected: "{{subject}} is not connected.",
-    script_not_granted: "The command {{subject}} is not allowed yet.",
-    folder_missing: "The folder {{subject}} does not exist.",
-    folder_unreadable: "The folder {{subject}} cannot be read.",
-    missed: "The scheduled time passed without a run.",
-    start_failed: "The run could not be started.",
-    more: "{{text}} (+{{count}})",
-    needs_trust: "The automation file has not been trusted yet.",
-    unknown: "Something stops this automation from starting.",
-    agent_busy: "{{subject}} is already running or waiting for you."
   },
   templates: {
     title: "Start from a template",
@@ -656,14 +622,8 @@ export const agents: SectionCatalogs<typeof en> = {
       started: "Gestartet {{time}}",
       runNowHint:
         "Startet jetzt einen echten Lauf mit deinen normalen Freigaben. Wirf im Editor zuerst per Simulation einen Blick darauf.",
-      triggerProblem: "Auslöser-Problem: {{message}}"
-    },
-    state: {
-      waiting: "Wartet auf dich",
-      running: "Läuft",
-      failed: "Fehlgeschlagen",
-      scheduled: "Geplant",
-      idle: "Auf Zuruf"
+      triggerProblem: "Auslöser-Problem: {{message}}",
+      more: "{{text}} (+{{count}})"
     },
     nextRun: {
       today: "Heute, {{time}}",
@@ -769,13 +729,6 @@ export const agents: SectionCatalogs<typeof en> = {
       handleLabel: "Kürzel",
       handleHint:
         "Der kurze Name nach @, die die Automation startet. Buchstaben, Ziffern, - und _. Beginnt mit einem Buchstaben oder einer Ziffer.",
-      handleIssue: {
-        empty: "Gib ein Kürzel ein.",
-        invalid:
-          "Nur Buchstaben, Ziffern, - und _, beginnend mit einem Buchstaben oder einer Ziffer (bis zu 64 Zeichen).",
-        reserved: "Dieses Kürzel ist reserviert.",
-        taken: "Eine Automation mit diesem Kürzel gibt es schon."
-      },
       promptLabel: "Anweisungen",
       promptPlaceholder:
         "Zum Beispiel: Lies jeden Morgen die neuen Nachrichten in den Team-Notizen und liste auf, was heute eine Antwort braucht.",
@@ -1075,8 +1028,6 @@ export const agents: SectionCatalogs<typeof en> = {
     },
     inbox: {
       agentGone: "Diese Automation gibt es nicht mehr.",
-      missedBecause: "Verpasst: {{cause}}",
-      missed: "Verpasst, nicht nachgeholt",
       title: "Ergebnisse",
       filterLabel: "Ergebnisse filtern",
       filter: { all: "Alle", unread: "Ungelesen", problems: "Probleme" },
@@ -1088,7 +1039,6 @@ export const agents: SectionCatalogs<typeof en> = {
       open: "{{title}} öffnen",
       unreadDot: "Ungelesen",
       quiet: "Nichts Neues",
-      deliveryFailed: "Nicht als Datei gespeichert: {{error}}",
       savedFile: "Gespeichert als {{file}}",
       status: {
         running: "Läuft",
@@ -1102,11 +1052,9 @@ export const agents: SectionCatalogs<typeof en> = {
       },
       skipCount_one: "einmal übersprungen",
       skipCount_other: "{{count}}-mal übersprungen",
-      thisProject: "Dieses Projekt",
-      queueRemoved: "Aus der Warteschlange entfernt, bevor er begann."
+      thisProject: "Dieses Projekt"
     },
     pause: {
-      pill: "Pausiert",
       agent: "{{name}} aktiv",
       all: "Alle Automationen pausieren",
       resumeAll: "Alle Automationen fortsetzen",
@@ -1158,22 +1106,6 @@ export const agents: SectionCatalogs<typeof en> = {
       due: "Fällig seit {{time}}",
       files: "Dateien warten seit {{time}} ({{count}})",
       nextTry: "nächster Versuch {{time}}"
-    },
-    diagnostic: {
-      agentBusyHere: "Diese Automation läuft bereits oder wartet auf dich.",
-      lane_busy: "Ein anderer Hintergrundlauf nutzt gerade das Modell.",
-      model_no_endpoint: "Es ist kein Modell eingerichtet.",
-      model_unreachable: "Das Modell {{subject}} ist nicht erreichbar.",
-      mcp_not_connected: "{{subject}} ist nicht verbunden.",
-      script_not_granted: "Der Befehl {{subject}} ist noch nicht erlaubt.",
-      folder_missing: "Den Ordner {{subject}} gibt es nicht.",
-      folder_unreadable: "Der Ordner {{subject}} lässt sich nicht lesen.",
-      missed: "Die geplante Zeit verstrich ohne Lauf.",
-      start_failed: "Der Lauf konnte nicht gestartet werden.",
-      more: "{{text}} (+{{count}})",
-      needs_trust: "Der Datei dieser Automation wird noch nicht vertraut.",
-      unknown: "Etwas hindert diese Automation am Start.",
-      agent_busy: "{{subject}} läuft bereits oder wartet auf dich."
     },
     templates: {
       title: "Mit einer Vorlage starten",
@@ -1273,14 +1205,8 @@ export const agents: SectionCatalogs<typeof en> = {
       started: "Iniciado {{time}}",
       runNowHint:
         "Inicia ya una ejecución real con tus aprobaciones habituales. Usa la simulación del editor para verlo antes.",
-      triggerProblem: "Problema con el disparador: {{message}}"
-    },
-    state: {
-      waiting: "Esperando tu respuesta",
-      running: "En ejecución",
-      failed: "Error",
-      scheduled: "Programado",
-      idle: "Bajo demanda"
+      triggerProblem: "Problema con el disparador: {{message}}",
+      more: "{{text}} (+{{count}})"
     },
     nextRun: {
       today: "Hoy, {{time}}",
@@ -1388,13 +1314,6 @@ export const agents: SectionCatalogs<typeof en> = {
       handleLabel: "Identificador",
       handleHint:
         "El nombre corto tras @ que inicia la automatización. Letras, dígitos, - y _. Empieza por una letra o un dígito.",
-      handleIssue: {
-        empty: "Escribe un identificador.",
-        invalid:
-          "Usa solo letras, dígitos, - y _, empezando por una letra o un dígito (hasta 64 caracteres).",
-        reserved: "Este identificador está reservado.",
-        taken: "Ya existe una automatización con este identificador."
-      },
       promptLabel: "Instrucciones",
       promptPlaceholder:
         "Por ejemplo: Cada mañana, lee los mensajes nuevos de Notas del equipo y haz una lista de lo que hay que responder hoy.",
@@ -1694,8 +1613,6 @@ export const agents: SectionCatalogs<typeof en> = {
     },
     inbox: {
       agentGone: "Esta automatización ya no existe.",
-      missedBecause: "Perdida: {{cause}}",
-      missed: "Perdida, no recuperada",
       title: "Resultados",
       filterLabel: "Filtrar resultados",
       filter: { all: "Todos", unread: "Sin leer", problems: "Problemas" },
@@ -1707,7 +1624,6 @@ export const agents: SectionCatalogs<typeof en> = {
       open: "Abrir {{title}}",
       unreadDot: "Sin leer",
       quiet: "Nada nuevo",
-      deliveryFailed: "No se guardó como archivo: {{error}}",
       savedFile: "Guardado como {{file}}",
       status: {
         running: "En curso",
@@ -1722,11 +1638,9 @@ export const agents: SectionCatalogs<typeof en> = {
       skipCount_one: "omitida una vez",
       skipCount_many: "omitida {{count}} veces",
       skipCount_other: "omitida {{count}} veces",
-      thisProject: "Este proyecto",
-      queueRemoved: "Se quitó de la cola antes de empezar."
+      thisProject: "Este proyecto"
     },
     pause: {
-      pill: "En pausa",
       agent: "{{name}} activa",
       all: "Pausar todas las automatizaciones",
       resumeAll: "Reanudar todas las automatizaciones",
@@ -1777,22 +1691,6 @@ export const agents: SectionCatalogs<typeof en> = {
       due: "Pendiente desde {{time}}",
       files: "Archivos esperando desde {{time}} ({{count}})",
       nextTry: "próximo intento {{time}}"
-    },
-    diagnostic: {
-      agentBusyHere: "Esta automatización ya está en ejecución o esperándote.",
-      lane_busy: "Otra ejecución en segundo plano está usando el modelo ahora mismo.",
-      model_no_endpoint: "No hay ningún modelo configurado.",
-      model_unreachable: "No se puede acceder al modelo {{subject}}.",
-      mcp_not_connected: "{{subject}} no está conectado.",
-      script_not_granted: "El comando {{subject}} aún no está permitido.",
-      folder_missing: "La carpeta {{subject}} no existe.",
-      folder_unreadable: "No se puede leer la carpeta {{subject}}.",
-      missed: "La hora programada pasó sin que se ejecutara.",
-      start_failed: "No se pudo iniciar la ejecución.",
-      more: "{{text}} (+{{count}})",
-      needs_trust: "Aún no se ha confiado en el archivo de la automatización.",
-      unknown: "Algo impide que esta automatización se inicie.",
-      agent_busy: "{{subject}} ya se está ejecutando o espera tu respuesta."
     },
     templates: {
       title: "Empezar con una plantilla",
@@ -1894,14 +1792,8 @@ export const agents: SectionCatalogs<typeof en> = {
       started: "Démarré {{time}}",
       runNowHint:
         "Lance tout de suite une exécution réelle avec vos autorisations habituelles. Utilisez d’abord la simulation de l’éditeur pour voir.",
-      triggerProblem: "Problème de déclencheur\u00a0: {{message}}"
-    },
-    state: {
-      waiting: "En attente de votre réponse",
-      running: "En cours",
-      failed: "Échec",
-      scheduled: "Planifié",
-      idle: "À la demande"
+      triggerProblem: "Problème de déclencheur\u00a0: {{message}}",
+      more: "{{text}} (+{{count}})"
     },
     nextRun: {
       today: "Aujourd’hui, {{time}}",
@@ -2010,13 +1902,6 @@ export const agents: SectionCatalogs<typeof en> = {
       handleLabel: "Identifiant",
       handleHint:
         "Le nom court après @ qui lance l’automatisation. Lettres, chiffres, - et _. Commence par une lettre ou un chiffre.",
-      handleIssue: {
-        empty: "Saisissez un identifiant.",
-        invalid:
-          "Utilisez uniquement des lettres, des chiffres, - et _, en commençant par une lettre ou un chiffre (64 caractères au maximum).",
-        reserved: "Cet identifiant est réservé.",
-        taken: "Une automatisation portant cet identifiant existe déjà."
-      },
       promptLabel: "Instructions",
       promptPlaceholder:
         "Par exemple\u00a0: Chaque matin, lisez les nouveaux messages de Notes d’équipe et listez ce qui demande une réponse aujourd’hui.",
@@ -2320,8 +2205,6 @@ export const agents: SectionCatalogs<typeof en> = {
     },
     inbox: {
       agentGone: "Cette automatisation n’existe plus.",
-      missedBecause: "Manquée : {{cause}}",
-      missed: "Manquée, non rattrapée",
       title: "Résultats",
       filterLabel: "Filtrer les résultats",
       filter: { all: "Tous", unread: "Non lus", problems: "Problèmes" },
@@ -2333,7 +2216,6 @@ export const agents: SectionCatalogs<typeof en> = {
       open: "Ouvrir {{title}}",
       unreadDot: "Non lu",
       quiet: "Rien de nouveau",
-      deliveryFailed: "Non enregistré en fichier\u00a0: {{error}}",
       savedFile: "Enregistré sous {{file}}",
       status: {
         running: "En cours",
@@ -2348,11 +2230,9 @@ export const agents: SectionCatalogs<typeof en> = {
       skipCount_one: "ignorée une fois",
       skipCount_many: "ignorée {{count}} fois",
       skipCount_other: "ignorée {{count}} fois",
-      thisProject: "Ce projet",
-      queueRemoved: "Retirée de la file avant de démarrer."
+      thisProject: "Ce projet"
     },
     pause: {
-      pill: "En pause",
       agent: "{{name}} active",
       all: "Mettre toutes les automatisations en pause",
       resumeAll: "Reprendre toutes les automatisations",
@@ -2404,22 +2284,6 @@ export const agents: SectionCatalogs<typeof en> = {
       due: "En attente depuis {{time}}",
       files: "Fichiers en attente depuis {{time}} ({{count}})",
       nextTry: "prochain essai {{time}}"
-    },
-    diagnostic: {
-      agentBusyHere: "Cette automatisation est déjà en cours d’exécution ou vous attend.",
-      lane_busy: "Une autre exécution en arrière-plan utilise le modèle en ce moment.",
-      model_no_endpoint: "Aucun modèle n’est configuré.",
-      model_unreachable: "Le modèle {{subject}} est inaccessible.",
-      mcp_not_connected: "{{subject}} n’est pas connecté.",
-      script_not_granted: "La commande {{subject}} n’est pas encore autorisée.",
-      folder_missing: "Le dossier {{subject}} n’existe pas.",
-      folder_unreadable: "Le dossier {{subject}} n’est pas lisible.",
-      missed: "L’heure prévue est passée sans exécution.",
-      start_failed: "L’exécution n’a pas pu démarrer.",
-      more: "{{text}} (+{{count}})",
-      needs_trust: "Le fichier de l’automatisation n’a pas encore reçu votre confiance.",
-      unknown: "Quelque chose empêche cette automatisation de démarrer.",
-      agent_busy: "{{subject}} est déjà en cours ou attend votre réponse."
     },
     templates: {
       title: "Partir d’une automatisation prête à l’emploi",
@@ -2520,14 +2384,8 @@ export const agents: SectionCatalogs<typeof en> = {
       started: "開始 {{time}}",
       runNowHint:
         "通常の承認を使って、今すぐ実際に実行します。まずエディタのシミュレーションで確認できます。",
-      triggerProblem: "トリガーの問題：{{message}}"
-    },
-    state: {
-      waiting: "確認待ち",
-      running: "実行中",
-      failed: "失敗",
-      scheduled: "スケジュール済み",
-      idle: "手動"
+      triggerProblem: "トリガーの問題：{{message}}",
+      more: "{{text}}（ほか {{count}} 件）"
     },
     nextRun: {
       today: "今日 {{time}}",
@@ -2634,12 +2492,6 @@ export const agents: SectionCatalogs<typeof en> = {
       handleLabel: "ハンドル名",
       handleHint:
         "@ の後ろに付ける、オートメーションを起動する短い名前です。英数字、- と _ が使えます。先頭は英数字にしてください。",
-      handleIssue: {
-        empty: "ハンドル名を入力してください。",
-        invalid: "英数字、- と _ のみ使えます。先頭は英数字で、64 文字までです。",
-        reserved: "このハンドル名は予約されています。",
-        taken: "このハンドル名のオートメーションはすでにあります。"
-      },
       promptLabel: "指示",
       promptPlaceholder:
         "例：毎朝、チームノートの新着メッセージを読んで、今日返信が必要なものを一覧にする。",
@@ -2932,8 +2784,6 @@ export const agents: SectionCatalogs<typeof en> = {
     },
     inbox: {
       agentGone: "このオートメーションはもう存在しません。",
-      missedBecause: "見逃し：{{cause}}",
-      missed: "見逃し、後からの実行なし",
       title: "結果",
       filterLabel: "結果を絞り込む",
       filter: { all: "すべて", unread: "未読", problems: "問題" },
@@ -2945,7 +2795,6 @@ export const agents: SectionCatalogs<typeof en> = {
       open: "{{title}} を開く",
       unreadDot: "未読",
       quiet: "新着なし",
-      deliveryFailed: "ファイルとして保存できませんでした：{{error}}",
       savedFile: "{{file}} として保存",
       status: {
         running: "実行中",
@@ -2958,11 +2807,9 @@ export const agents: SectionCatalogs<typeof en> = {
         unknown: "不明なステータス"
       },
       skipCount_other: "{{count}} 回スキップ",
-      thisProject: "このプロジェクト",
-      queueRemoved: "開始前にキューから削除されました。"
+      thisProject: "このプロジェクト"
     },
     pause: {
-      pill: "一時停止中",
       agent: "{{name}} を有効にする",
       all: "すべてのオートメーションを一時停止",
       resumeAll: "すべてのオートメーションを再開",
@@ -3013,22 +2860,6 @@ export const agents: SectionCatalogs<typeof en> = {
       due: "{{time}} から実行待ち",
       files: "{{time}} から待機中のファイル（{{count}} 件）",
       nextTry: "次回の試行 {{time}}"
-    },
-    diagnostic: {
-      agentBusyHere: "このオートメーションはすでに実行中か、確認待ちです。",
-      lane_busy: "別のバックグラウンド実行がモデルを使用中です。",
-      model_no_endpoint: "モデルが設定されていません。",
-      model_unreachable: "モデル {{subject}} に接続できません。",
-      mcp_not_connected: "{{subject}} が接続されていません。",
-      script_not_granted: "コマンド {{subject}} はまだ許可されていません。",
-      folder_missing: "フォルダ {{subject}} が見つかりません。",
-      folder_unreadable: "フォルダ {{subject}} を読み取れません。",
-      missed: "予定時刻を過ぎても実行されませんでした。",
-      start_failed: "実行を開始できませんでした。",
-      more: "{{text}}（ほか {{count}} 件）",
-      needs_trust: "オートメーションのファイルはまだ信頼されていません。",
-      unknown: "オートメーションの開始を妨げている問題があります。",
-      agent_busy: "{{subject}} はすでに実行中か、確認待ちです。"
     },
     templates: {
       title: "テンプレートから始める",
@@ -3125,14 +2956,8 @@ export const agents: SectionCatalogs<typeof en> = {
       runNowFor: "立即运行 {{name}}",
       started: "开始于 {{time}}",
       runNowHint: "使用你平时的批准设置，立即真实运行。可先在编辑器中模拟运行。",
-      triggerProblem: "触发条件有问题：{{message}}"
-    },
-    state: {
-      waiting: "等你处理",
-      running: "运行中",
-      failed: "失败",
-      scheduled: "已安排",
-      idle: "按需"
+      triggerProblem: "触发条件有问题：{{message}}",
+      more: "{{text}}（另有 {{count}} 项）"
     },
     nextRun: {
       today: "今天 {{time}}",
@@ -3236,12 +3061,6 @@ export const agents: SectionCatalogs<typeof en> = {
       titlePlaceholder: "早间概览",
       handleLabel: "标识名",
       handleHint: "@ 后面用来启动自动化的简短名称。可用字母、数字、- 和 _，须以字母或数字开头。",
-      handleIssue: {
-        empty: "请输入标识名。",
-        invalid: "只能使用字母、数字、- 和 _，且须以字母或数字开头（最多 64 个字符）。",
-        reserved: "这个标识名已被保留。",
-        taken: "已有使用此标识名的自动化。"
-      },
       promptLabel: "指令",
       promptPlaceholder: "例如：每天早上阅读团队笔记里的新消息，列出今天需要回复的内容。",
       descriptionLabel: "简短说明",
@@ -3525,8 +3344,6 @@ export const agents: SectionCatalogs<typeof en> = {
     },
     inbox: {
       agentGone: "此自动化已不存在。",
-      missedBecause: "已错过：{{cause}}",
-      missed: "已错过，未补跑",
       title: "结果",
       filterLabel: "筛选结果",
       filter: { all: "全部", unread: "未读", problems: "问题" },
@@ -3538,7 +3355,6 @@ export const agents: SectionCatalogs<typeof en> = {
       open: "打开 {{title}}",
       unreadDot: "未读",
       quiet: "没有新内容",
-      deliveryFailed: "未能保存为文件：{{error}}",
       savedFile: "已保存为 {{file}}",
       status: {
         running: "运行中",
@@ -3551,11 +3367,9 @@ export const agents: SectionCatalogs<typeof en> = {
         unknown: "状态未知"
       },
       skipCount_other: "已跳过 {{count}} 次",
-      thisProject: "此项目",
-      queueRemoved: "在开始前已从队列中移除。"
+      thisProject: "此项目"
     },
     pause: {
-      pill: "已暂停",
       agent: "启用 {{name}}",
       all: "暂停所有自动化",
       resumeAll: "恢复所有自动化",
@@ -3605,22 +3419,6 @@ export const agents: SectionCatalogs<typeof en> = {
       due: "自 {{time}} 起待运行",
       files: "自 {{time}} 起等待中的文件（{{count}} 个）",
       nextTry: "下次尝试 {{time}}"
-    },
-    diagnostic: {
-      agentBusyHere: "此自动化已在运行或正在等你。",
-      lane_busy: "另一个后台运行正在使用该模型。",
-      model_no_endpoint: "尚未设置模型。",
-      model_unreachable: "无法连接模型 {{subject}}。",
-      mcp_not_connected: "{{subject}} 未连接。",
-      script_not_granted: "命令 {{subject}} 尚未允许。",
-      folder_missing: "文件夹 {{subject}} 不存在。",
-      folder_unreadable: "无法读取文件夹 {{subject}}。",
-      missed: "计划时间已过，但没有运行。",
-      start_failed: "无法启动运行。",
-      more: "{{text}}（另有 {{count}} 项）",
-      needs_trust: "尚未信任该自动化文件。",
-      unknown: "有问题导致这个自动化无法启动。",
-      agent_busy: "{{subject}} 正在运行，或在等你处理。"
     },
     templates: {
       title: "从模板开始",

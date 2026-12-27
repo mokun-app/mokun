@@ -1,5 +1,5 @@
 /**
- * How the Agents page words triggers, next runs and run states. Pure over the
+ * How the Agents page words triggers and next runs. Pure over the
  * decoded agent facts (`domain/agents.ts`); timing itself is the runtime's
  * (`agent/sub-agent/schedule.ts`), the client only formats what it reports.
  */
@@ -9,7 +9,6 @@ import {
   AGENT_WEEKDAYS,
   type AgentScheduleTrigger,
   type AgentTrigger,
-  type AgentView,
   type AgentWeekday
 } from "./agents.js";
 import { formatLocale } from "./ui-locale.js";
@@ -78,8 +77,6 @@ export function nextRunText(iso: string, now: Date = new Date()): string | null 
   return uiText("agents.nextRun.on", { day, time });
 }
 
-export type AgentRowState = "waiting" | "running" | "failed" | "scheduled" | "idle";
-
 /** The glyph of one trigger: a clock, a folder, a warning for a kind this client cannot edit. */
 export function triggerKindGlyph(trigger: AgentTrigger): string {
   if (trigger.kind === "schedule") return "clock";
@@ -97,16 +94,4 @@ export function startedText(startedAt: number): string {
   return new Intl.DateTimeFormat(formatLocale, { hour: "numeric", minute: "2-digit" }).format(
     new Date(startedAt)
   );
-}
-
-/** The state an agent row shows: a run that waits on you beats everything. */
-export function agentRowState(agent: AgentView): AgentRowState {
-  if (agent.waiting || agent.lastRun?.status === "waiting") return "waiting";
-  if (agent.lastRun?.status === "running") return "running";
-  if (agent.lastRun?.status === "failed") return "failed";
-  return agent.nextRunAt || agent.triggers.length > 0 ? "scheduled" : "idle";
-}
-
-export function agentRowStateText(state: AgentRowState): string {
-  return uiText(`agents.state.${state}`);
 }

@@ -216,7 +216,9 @@ describe("design preview menus", () => {
       "Auto (the page's own length)",
       "5 seconds",
       "10 seconds",
-      "15 seconds"
+      "15 seconds",
+      "30 seconds",
+      "60 seconds"
     ]);
     const ten = lengths.find((entry) => entry.kind === "item" && entry.label === "10 seconds");
     if (ten?.kind === "item") ten.onSelect();

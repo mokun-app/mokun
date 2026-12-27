@@ -295,7 +295,11 @@ describe("useTraySync", () => {
             ? {
                 success: false,
                 error: "blocked: needs_trust:digest",
-                blocked: { problems: [{ code: "needs_trust", subject: "digest" }] }
+                blocked: {
+                  problems: [
+                    { code: "needs_trust", subject: "digest", text: "It has not been trusted." }
+                  ]
+                }
               }
             : { success: true }
       })

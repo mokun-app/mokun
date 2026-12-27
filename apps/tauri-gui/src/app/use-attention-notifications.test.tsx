@@ -198,10 +198,10 @@ describe("settled unattended agent runs", () => {
 
   function runs(active = false) {
     const deliver = vi.fn(async (_notification: AttentionNotification) => {});
-    const catalog: Array<{ id: string; title: string; origin?: { trigger: string } }> = [
+    const catalog = [
       { id: "s1", title: "Focused" },
-      { id: "sched", title: "Scheduled chat", origin: { trigger: "schedule" } },
-      { id: "mine", title: "Run now chat", origin: { trigger: "manual" } }
+      { id: "sched", title: "Scheduled chat" },
+      { id: "mine", title: "Run now chat" }
     ];
     const hook = renderHook(
       ({ view, agentRuns }: { view: ChatStoreView; agentRuns?: AgentRunEnds | undefined }) =>
@@ -242,6 +242,18 @@ describe("settled unattended agent runs", () => {
     hook.rerender({ view: viewWith({}), agentRuns: frontOf([]) });
     hook.rerender({ view: viewWith({}), agentRuns: frontOf([end("q", 3, { notifies: false })]) });
     expect(deliver).not.toHaveBeenCalled();
+  });
+
+  it("posts a blocked run the runtime reports, with no chat to open", () => {
+    const { deliver, hook } = runs();
+    hook.rerender({ view: viewWith({}), agentRuns: frontOf([]) });
+    hook.rerender({
+      view: viewWith({}),
+      agentRuns: frontOf([end("blocked:digest:1", 4, { status: "blocked" })])
+    });
+    expect(deliver).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Morning digest", sessionId: null, event: "run_failed" })
+    );
   });
 
   it("posts a run of the background chat runtime while a code project is in front", () => {

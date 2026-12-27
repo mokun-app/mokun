@@ -7,6 +7,7 @@
  */
 
 import { useState, type JSX } from "react";
+import type { AgentEditorServices } from "../../app/use-agent-editor-services.js";
 import type { AgentTemplates as AgentTemplatesState } from "../../app/use-agent-templates.js";
 import type { AgentPrefill } from "../../domain/agent-editor.js";
 import {
@@ -139,25 +140,33 @@ function TemplateCard({
 
 export function AgentTemplates({
   mode,
-  templates,
-  existingNames,
+  commands,
+  home,
   onPick,
   onConnect,
   onPickFolder
 }: {
   mode: ThemeMode;
-  templates: AgentTemplatesState;
-  existingNames: readonly string[];
+  commands: { templates: AgentTemplatesState; editor: Pick<AgentEditorServices, "suggestName"> };
+  /** The project a picked agent will live in; absent = the one on screen. */
+  home?: string | null | undefined;
   onPick: (prefill: AgentPrefill) => void;
   onConnect: () => void;
   /** Native folder picker (null: cancelled); a template with a folder hint asks first. */
   onPickFolder?: (() => Promise<string | null>) | undefined;
 }): JSX.Element | null {
   const [category, setCategory] = useState<string | null>(null);
+  const { templates } = commands;
   const list = templates.list ?? [];
   if (list.length === 0) return null;
   const categories = templateCategories(list);
   const shown = templatesIn(list, category);
+  /** The template's handle, made free by the runtime; kept as it is when it cannot answer. */
+  const pick = async (template: AgentTemplateView, folder: string | null): Promise<void> => {
+    const answer = await commands.editor.suggestName(template.title, template.handle, home);
+    const chosen = folder ? templateWithFolder(template, folder) : template;
+    onPick(templatePrefill(chosen, answer?.name ?? template.handle));
+  };
   return (
     <section aria-label={uiText("agents.templates.title")} style={{ display: "grid", gap: 10 }}>
       <SectionLabel mode={mode} title={uiText("agents.templates.title")} />
@@ -182,18 +191,11 @@ export function AgentTemplates({
             states={templates.connectors}
             onPick={() => {
               if (!onPickFolder || !templateAsksFolder(template)) {
-                onPick(templatePrefill(template, existingNames));
+                void pick(template, null);
                 return;
               }
               // Cancelling the picker still opens the editor, on the folder sheet with the template's own text.
-              void onPickFolder().then((folder) =>
-                onPick(
-                  templatePrefill(
-                    folder ? templateWithFolder(template, folder) : template,
-                    existingNames
-                  )
-                )
-              );
+              void onPickFolder().then((folder) => pick(template, folder));
             }}
             onConnect={onConnect}
           />

@@ -116,12 +116,15 @@ describe("buildTrayModel: occurrences that did not run", () => {
   });
 
   it("words the occurrence and offers the check, for an agent the status lists", () => {
-    const agents = [entry("digest", { didNotRun: { code: "missed", at } }), entry("bg", {})];
+    const agents = [
+      entry("digest", { didNotRun: { code: "missed", text: "Mokun was not running.", at } }),
+      entry("bg", {})
+    ];
     const { payload, actions } = buildTrayModel(withTray(tray, { agents }), text);
     const row = payload.items[1];
     expect(row).toMatchObject({
       kind: "submenu",
-      text: expect.stringMatching(/^Digest - Did not run at .*The scheduled time passed/)
+      text: expect.stringMatching(/^Digest - Did not run at .*Mokun was not running\./)
     });
     if (row?.kind !== "submenu") throw new Error("expected a submenu");
     expect(row.children.map((child) => (child.kind === "item" ? child.text : ""))).toEqual([
@@ -143,8 +146,8 @@ describe("buildTrayModel: occurrences that did not run", () => {
       nextAttemptAt: new Date(2026, 10, 13, 8, 7).toISOString()
     };
     const agents = [
-      entry("digest", { didNotRun: { code: "missed", at }, pending: [due] }),
-      entry("bg", { didNotRun: { code: "lane_busy", at } })
+      entry("digest", { didNotRun: { code: "missed", text: "Missed.", at }, pending: [due] }),
+      entry("bg", { didNotRun: { code: "lane_busy", text: "Busy.", at } })
     ];
     const { payload } = buildTrayModel(withTray(tray, { agents }), text);
     expect(payload.items[1]).toMatchObject({ text: expect.stringMatching(/^Digest - due since /) });

@@ -8,7 +8,6 @@
 
 import { uiText } from "../i18n/ui-text.js";
 import type { AgentPrefill } from "./agent-editor.js";
-import { uniqueAgentHandle } from "./agent-editor.js";
 import type { AgentTrigger } from "./agents.js";
 import type { AgentTemplateView } from "./agent-templates-wire.js";
 import { formatLocale } from "./ui-locale.js";
@@ -57,17 +56,14 @@ function firstIndex(triggers: readonly AgentTrigger[], kind: AgentTrigger["kind"
 }
 
 /**
- * The editor pre-fill of a template. `existing` are the handles already taken
- * (the template's handle gets a number then). The first `setup` hint decides
+ * The editor pre-fill of a template under `handle` (the runtime's free one for the
+ * template's). The first `setup` hint decides
  * what the editor opens on: a folder trigger to point at a real folder, a time
  * (the template's schedule, else a one-time reminder) or the instructions.
  */
-export function templatePrefill(
-  template: AgentTemplateView,
-  existing: readonly string[]
-): AgentPrefill {
+export function templatePrefill(template: AgentTemplateView, handle: string): AgentPrefill {
   const prefill: AgentPrefill = {
-    handle: uniqueAgentHandle(template.handle, existing),
+    handle,
     title: template.title,
     description: template.description,
     prompt: template.instruction,

@@ -3,13 +3,12 @@
  * "Check now" runs the unattended-start preflight (model reachable,
  * connections up, folders readable, a script's grant) on demand, starting
  * nothing. It shows what the runtime last found wrong under the current
- * definition and the answer of a fresh check. The runtime judges; the words
- * for each fact are `domain/agent-inbox.ts`.
+ * definition and the answer of a fresh check. The runtime judges and words
+ * each fact.
  */
 
 import { useEffect, useRef, useState, type JSX } from "react";
 import type { AgentsResult } from "../../application/agents-api.js";
-import { diagnosticText } from "../../domain/agent-inbox.js";
 import type { AgentDiagnostic, AgentView } from "../../domain/agents.js";
 import type { AgentCheckView } from "../../domain/agent-templates-wire.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -89,7 +88,7 @@ export function AgentCheckCard({
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         {problems.map((problem) => (
           <Badge key={`${problem.code}:${problem.subject}`} mode={mode} tone="warning">
-            {diagnosticText(problem)}
+            {problem.text}
           </Badge>
         ))}
         {problems.length === 0 && checked ? (

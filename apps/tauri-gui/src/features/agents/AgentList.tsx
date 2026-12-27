@@ -7,13 +7,10 @@
 
 import { useId, type JSX } from "react";
 import {
-  agentRowState,
-  agentRowStateText,
   nextRunText,
   startedText,
   triggerGlyph,
-  triggersSummary,
-  type AgentRowState
+  triggersSummary
 } from "../../domain/agent-triggers.js";
 import type { ChatProjectSummary } from "../../application/session-store.js";
 import { diagnosticPillText } from "../../domain/agent-inbox.js";
@@ -24,6 +21,7 @@ import {
   type AgentTriggerDiagnosticView,
   type AgentView
 } from "../../domain/agents.js";
+import type { AgentRowStatus } from "../../domain/agent-row-status.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Badge, type BadgeTone } from "../../ui/primitives/Badge.js";
@@ -44,11 +42,15 @@ import {
   sizeStyle
 } from "../../ui/theme/tokens.js";
 
-const TONE: Readonly<Record<AgentRowState, BadgeTone>> = {
+const TONE: Readonly<Record<AgentRowStatus, BadgeTone>> = {
   waiting: "warning",
-  running: "accent",
+  needs_trust: "warning",
   failed: "danger",
-  scheduled: "success",
+  paused: "warning",
+  needs_fix: "warning",
+  running: "accent",
+  completed: "success",
+  cancelled: "muted",
   idle: "muted"
 };
 
@@ -58,15 +60,17 @@ function rowSummary(agent: AgentView, triggersHidden: boolean): string {
   return agent.description ? `${triggers} · ${agent.description}` : triggers;
 }
 
-/** The small line under the pill: the next run, else when the last one started. */
-function rowNote(agent: AgentView, state: AgentRowState, now?: Date): string | null {
-  if (state === "scheduled" && agent.nextRunAt) {
-    const next = nextRunText(agent.nextRunAt, now);
-    return next ? uiText("agents.list.next", { when: next }) : null;
-  }
-  return agent.lastRun && state !== "idle"
-    ? uiText("agents.list.started", { time: startedText(agent.lastRun.startedAt) })
+/** The small line under the pill: a run on its way since when, else the next run, else the last start. */
+function rowNote(agent: AgentView, now?: Date): string | null {
+  const { status, lastRun, nextRunAt } = agent;
+  const started = lastRun
+    ? uiText("agents.list.started", { time: startedText(lastRun.startedAt) })
     : null;
+  if (status === "running" || status === "waiting") return started;
+  if (status === "paused" || status === "needs_trust") return null;
+  const next = nextRunAt ? nextRunText(nextRunAt, now) : null;
+  if (next) return uiText("agents.list.next", { when: next });
+  return status === "idle" ? null : started;
 }
 
 /** What keeps this agent's triggers from firing (a watcher that broke, a folder that is gone). */
@@ -97,8 +101,6 @@ function homeTagOf(agent: AgentView, homes: readonly ChatProjectSummary[] | null
 function AgentRowButton({
   mode,
   agent,
-  state,
-  paused,
   triggersHidden,
   triggerDiagnostics,
   pending,
@@ -108,8 +110,6 @@ function AgentRowButton({
 }: {
   mode: ThemeMode;
   agent: AgentView;
-  state: AgentRowState;
-  paused: boolean;
   homeTag: HomeTag | null;
   triggersHidden: boolean;
   triggerDiagnostics: readonly AgentTriggerDiagnosticView[];
@@ -118,7 +118,7 @@ function AgentRowButton({
   onOpen: (agent: AgentView) => void;
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const note = paused ? null : rowNote(agent, state, now);
+  const note = rowNote(agent, now);
   // The trust pill says it already; the preflight's own `needs_trust` fact would repeat it.
   const problems = (agent.diagnostics ?? []).filter((fact) => fact.code !== "needs_trust");
   const brokenTriggers = triggersHidden ? [] : triggerProblemsOf(agent, triggerDiagnostics);
@@ -185,7 +185,7 @@ function AgentRowButton({
             </span>
           ) : null}
           {agent.readOnly ? <Badge mode={mode}>{uiText("agents.list.readOnly")}</Badge> : null}
-          {needsTrust(agent) ? (
+          {needsTrust(agent) && agent.status !== "needs_trust" ? (
             <Badge mode={mode} tone="warning">
               {uiText("agents.trust.pill")}
             </Badge>
@@ -224,8 +224,8 @@ function AgentRowButton({
         id={`${facts}-state`}
         style={{ display: "grid", gap: 4, justifyItems: "end", flexShrink: 0 }}
       >
-        <Badge mode={mode} tone={paused ? "warning" : TONE[state]}>
-          {paused ? uiText("agents.pause.pill") : agentRowStateText(state)}
+        <Badge mode={mode} tone={TONE[agent.status]}>
+          {agent.statusLabel}
         </Badge>
         {note && !triggersHidden ? (
           <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>{note}</span>
@@ -311,16 +311,12 @@ function AgentRow({
   onSetPaused: (agent: AgentView, paused: boolean) => void;
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const state = agentRowState(agent);
-  const paused = agent.paused && (state === "scheduled" || state === "idle");
   return (
     <li style={{ borderTop: first ? "none" : `1px solid ${palette.borderSoft}` }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <AgentRowButton
           mode={mode}
           agent={agent}
-          state={state}
-          paused={paused}
           homeTag={homeTag}
           triggersHidden={triggersHidden}
           triggerDiagnostics={triggerDiagnostics}

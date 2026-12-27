@@ -6,6 +6,7 @@
  */
 
 import { triggerForFile } from "../domain/agent-editor.js";
+import { readHandleAnswer, type AgentHandleAnswer } from "../domain/agent-handle-answer.js";
 import { readTriggerPreview, type TriggerPreviewView } from "../domain/agent-dry-run.js";
 import { readKeepAlivePlan, type KeepAlivePlan } from "../domain/agent-keep-alive.js";
 import {
@@ -28,16 +29,25 @@ import { isRecord } from "../domain/is-record.js";
 import { activeUiLocale, uiText } from "../i18n/ui-text.js";
 import {
   failure,
+  homeParam,
   projectParam,
   type AgentsExecutor,
   type AgentsResult
 } from "./agents-api-support.js";
 
-export type { GrantsDescriptionView };
+export type { AgentHandleAnswer, GrantsDescriptionView };
 
 export interface AgentLookupsApi {
-  /** A free handle for a title (the runtime's: ASCII, valid, unique among the agents the project sees). */
-  suggestName(title: string, projectId: string | null): Promise<AgentsResult<string>>;
+  /**
+   * The runtime's verdict on a handle (ASCII, valid, unique among the agents the project sees);
+   * without `handle` it offers one for the title. `projectId` null = the chats without a
+   * project, absent = the project on screen.
+   */
+  suggestName(
+    title: string,
+    projectId: string | null | undefined,
+    handle?: string
+  ): Promise<AgentsResult<AgentHandleAnswer>>;
   /** Describe -> draft: one model call; nothing is saved. A failure means "use the plain pre-fill". */
   draft(text: string, projectId: string | null): Promise<AgentsResult<AgentDraftView>>;
   /** The grants as one sentence in the UI language, with the rules by section. */
@@ -61,18 +71,26 @@ export interface AgentLookupsApi {
   ): Promise<AgentsResult<KeepAlivePlan>>;
 }
 
+async function suggestName(
+  execute: AgentsExecutor,
+  title: string,
+  projectId: string | null | undefined,
+  handle: string | undefined
+): Promise<AgentsResult<AgentHandleAnswer>> {
+  const outcome = await execute("suggestAgentName", {
+    title,
+    ...homeParam(projectId),
+    ...(handle === undefined ? {} : { handle })
+  });
+  const answer = outcome.kind === "ok" ? readHandleAnswer(outcome.result) : null;
+  return answer
+    ? { ok: true, value: answer }
+    : { ok: false, error: failure(outcome, uiText("agents.errors.load")) ?? "" };
+}
+
 export function createAgentLookups(execute: AgentsExecutor): AgentLookupsApi {
   return {
-    async suggestName(title, projectId) {
-      const outcome = await execute("suggestAgentName", { title, ...projectParam(projectId) });
-      const name =
-        outcome.kind === "ok" && isRecord(outcome.result) && outcome.result.success === true
-          ? outcome.result.name
-          : undefined;
-      return typeof name === "string" && name !== ""
-        ? { ok: true, value: name }
-        : { ok: false, error: failure(outcome, uiText("agents.errors.load")) ?? "" };
-    },
+    suggestName: (title, projectId, handle) => suggestName(execute, title, projectId, handle),
     async draft(text, projectId) {
       const outcome = await execute("draftAgent", {
         text,
@@ -99,14 +117,18 @@ export function createAgentLookups(execute: AgentsExecutor): AgentLookupsApi {
     async editGrants(grants, change) {
       const outcome = await execute("editAgentGrants", { grants: [...grants], change });
       const edited = outcome.kind === "ok" ? readEditedGrants(outcome.result) : null;
-      return edited
-        ? { ok: true, value: edited }
-        : {
-            ok: false,
-            error:
-              failure(outcome, uiText("agents.permissions.failed")) ??
-              uiText("agents.permissions.failed")
-          };
+      if (edited) return { ok: true, value: edited };
+      // A refused change carries the runtime's sentence in the UI language: shown as it is.
+      const refused =
+        outcome.kind === "ok" && isRecord(outcome.result) ? outcome.result.error : null;
+      return {
+        ok: false,
+        error:
+          typeof refused === "string" && refused !== ""
+            ? refused
+            : (failure(outcome, uiText("agents.permissions.failed")) ??
+              uiText("agents.permissions.failed"))
+      };
     },
     async previewTrigger(trigger) {
       const outcome = await execute("previewAgentTrigger", {

@@ -79,9 +79,11 @@ export function usePauseCommands(input: {
   const onSetAllPaused = useCallback(
     async (paused: boolean): Promise<string | null> => {
       const result = await api.setAllPaused(paused);
-      return result.ok ? null : result.error;
+      if (!result.ok) return result.error;
+      await load();
+      return null;
     },
-    [api]
+    [api, load]
   );
   return { onSetPaused, onSetAllPaused };
 }

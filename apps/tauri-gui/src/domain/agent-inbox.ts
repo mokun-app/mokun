@@ -103,66 +103,6 @@ export function runDurationText(run: Pick<AgentRunView, "startedAt" | "endedAt">
   }).format(value);
 }
 
-const DIAGNOSTIC_CODES = [
-  "model_no_endpoint",
-  "model_unreachable",
-  "mcp_not_connected",
-  "script_not_granted",
-  "folder_missing",
-  "folder_unreadable",
-  "needs_trust",
-  "agent_busy",
-  "lane_busy",
-  "missed",
-  "start_failed"
-] as const;
-type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];
-
-function isDiagnosticCode(code: string): code is DiagnosticCode {
-  return (DIAGNOSTIC_CODES as readonly string[]).includes(code);
-}
-
-/** A preflight fact in words ("Linear is not connected"); a code this client does not know reads as a generic sentence, never as the code. */
-export function diagnosticText(diagnostic: AgentDiagnostic): string {
-  if (!isDiagnosticCode(diagnostic.code)) return uiText("agents.diagnostic.unknown");
-  // The runtime's own busy reason names no run: the sentence must not start with a gap.
-  if (diagnostic.code === "agent_busy" && diagnostic.subject === "") {
-    return uiText("agents.diagnostic.agentBusyHere");
-  }
-  return uiText(`agents.diagnostic.${diagnostic.code}`, { subject: diagnostic.subject });
-}
-
-/** A ledger reason (`code:subject; code:subject`, or a bare `agent_busy`) as facts. */
-export function parseLedgerReason(reason: string): AgentDiagnostic[] {
-  return reason
-    .split(";")
-    .map((part) => part.trim())
-    .filter((part) => part !== "")
-    .map((part) => {
-      const colon = part.indexOf(":");
-      return colon < 0
-        ? { code: part, subject: "" }
-        : { code: part.slice(0, colon).trim(), subject: part.slice(colon + 1).trim() };
-    });
-}
-
-/** A ledger reason in words, joined; a code this client does not know reads generically, never raw. */
-export function ledgerReasonText(reason: string): string {
-  return parseLedgerReason(reason).map(diagnosticText).join(" ");
-}
-
-/** The prefix of a skipped record's `error` when its slot expired without running. */
-const MISSED = "missed";
-
-/** `missed` / `missed:<ledger reason>`: the slot was not made up; null for any other reason. */
-export function missedText(reason: string): string | null {
-  if (reason !== MISSED && !reason.startsWith(`${MISSED}:`)) return null;
-  const cause = reason.slice(MISSED.length + 1).trim();
-  return cause === ""
-    ? uiText("agents.inbox.missed")
-    : uiText("agents.inbox.missedBecause", { cause: ledgerReasonText(cause) });
-}
-
 /**
  * Whether a run has a chat to open. The wire says (`hasChat`); a runtime that does not send it
  * leaves skipped and blocked records, whose ids are synthetic, as the only ones without.
@@ -175,7 +115,7 @@ export function runHasChat(run: Pick<AgentRunView, "status" | "hasChat">): boole
 export function didNotRunText(didNotRun: AgentDidNotRunView, now?: Date): string {
   return uiText("agents.didNotRun.line", {
     time: runWhenText(didNotRun.at, now),
-    reason: diagnosticText({ code: didNotRun.code, subject: didNotRun.subject ?? "" })
+    reason: didNotRun.text
   });
 }
 
@@ -191,13 +131,11 @@ export function pendingLineText(
     first.kind === "folder" && first.fileCount
       ? uiText("agents.pending.files", { time: due, count: first.fileCount })
       : uiText("agents.pending.due", { time: due }),
-    ...(first.reason ? [ledgerReasonText(first.reason)] : []),
+    ...(first.reasonText ? [first.reasonText] : []),
     uiText("agents.pending.nextTry", { time: runWhenText(Date.parse(first.nextAttemptAt), now) })
   ];
   const line = parts.join(" · ");
-  return rest.length === 0
-    ? line
-    : uiText("agents.diagnostic.more", { text: line, count: rest.length });
+  return rest.length === 0 ? line : uiText("agents.list.more", { text: line, count: rest.length });
 }
 
 /** Whether the problems say the agent's powers wait for the user's consent. */
@@ -209,8 +147,8 @@ export function needsTrustProblem(problems: readonly AgentDiagnostic[]): boolean
 export function diagnosticPillText(diagnostics: readonly AgentDiagnostic[]): string {
   const [first, ...rest] = diagnostics;
   if (!first) return "";
-  const text = diagnosticText(first);
-  return rest.length === 0 ? text : uiText("agents.diagnostic.more", { text, count: rest.length });
+  const { text } = first;
+  return rest.length === 0 ? text : uiText("agents.list.more", { text, count: rest.length });
 }
 
 /** The last path segment of a library ref (`library/agent-runs/x/note.md` → `note.md`). */
@@ -223,41 +161,11 @@ export function libraryFileName(ref: string): string {
   );
 }
 
-/**
- * Why a run is a problem, in words: the blocked preflight's facts (else the
- * runtime's reason) and a delivery that failed.
- */
-export function runProblemParts(
-  run: Pick<AgentRunView, "reason" | "problems" | "deliveryError">
-): string[] {
-  const parts: string[] = [];
-  if (run.problems && run.problems.length > 0) parts.push(...run.problems.map(diagnosticText));
-  else if (run.reason) {
-    parts.push(
-      run.reason === "queue_removed"
-        ? uiText("agents.inbox.queueRemoved")
-        : (missedText(run.reason) ?? run.reason)
-    );
-  }
-  if (run.deliveryError && run.deliveryError !== run.reason) {
-    parts.push(uiText("agents.inbox.deliveryFailed", { error: run.deliveryError }));
-  }
-  return parts;
-}
-
 /** The line under a run: how it started, when, how long, and why it did not finish. */
 export function runDetailText(
   run: Pick<
     AgentRunView,
-    | "trigger"
-    | "startedAt"
-    | "endedAt"
-    | "reason"
-    | "quiet"
-    | "skipCount"
-    | "problems"
-    | "deliveryError"
-    | "deliveredFile"
+    "trigger" | "startedAt" | "endedAt" | "reasonText" | "quiet" | "skipCount" | "deliveredFile"
   >,
   now?: Date
 ): string {
@@ -268,7 +176,7 @@ export function runDetailText(
   const duration = runDurationText(run);
   if (duration) parts.push(duration);
   if (run.quiet) parts.push(uiText("agents.inbox.quiet"));
-  parts.push(...runProblemParts(run));
+  if (run.reasonText) parts.push(run.reasonText);
   if (run.deliveredFile) {
     parts.push(uiText("agents.inbox.savedFile", { file: libraryFileName(run.deliveredFile) }));
   }

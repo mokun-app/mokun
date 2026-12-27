@@ -23,7 +23,9 @@ const morning: AgentView = {
   notifyMode: "always",
   grantLabels: [],
   paused: false,
-  waiting: false
+  waiting: false,
+  status: "idle",
+  statusLabel: "Not run yet"
 };
 
 const slot = new Date(2026, 10, 9, 8, 0, 0);

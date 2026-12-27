@@ -884,7 +884,8 @@ on the codes and shows the sentences as they are, in the connection's UI languag
   `reasonKey` is not for display.
 - An agent row of `listAgents` carries `status` and `statusLabel`; a run row carries `notifies`.
 - `editAgentGrants` refuses with `code` and a localized `error`. `suggestAgentName` with `handle`
-  answers `valid`, `problem`, `reason` and a free `name`.
+  answers `valid`, `problem`, `reason` and a free `name`; the client holds no handle rules of its
+  own (the link parser's `name` pattern is `contracts/agent-deep-link.json`).
 
 ## Agents in the background (tray, quit, time zone)
 
@@ -908,11 +909,13 @@ app reachable and tells the person what stops.
   posted from `recentEnds` of the status of the runtime in front and, while a code project is in
   front, of the background chat-space runtime (`background_chat_status` carries the whole status,
   polled with the tray). Each entry with `notifies` true that has not been seen (key `sessionId` +
-  `endedAt`, shared by both sources) posts once; the first status of a source is a baseline, so
+  `endedAt`, shared by both sources) posts once, a `blocked` entry without a chat to open; the
+  first status of a source is a baseline, so
   runs that ended before the window looked never post. The runtime already applied quiet runs and
   the notify mode; the global notification level still applies. The chat's own generating → done
-  edge no longer posts such a run (the catalog's `origin` or a listed `recentEnds` entry marks it);
-  runs the person started (`@`, Run now, test) still post through it.
+  edge posts nothing for a session listed in `recentEnds` (its effects run first, the status
+  arrives with the chat's end); runs the person started (`@`, Run now, test) are not listed and
+  still post through it.
 - **Chat-space agents on the Code tab** (`app/agent-chat-space-run.ts`): a link, Run now or tray
   click for a chat-project or app-wide agent while a code runtime is in front starts through the
   background chat-space runtime (`background_chat_action`; allowed methods: `getAgentsStatus`,

@@ -5,9 +5,11 @@
  * (`application/agent-link-consent.ts`) and the runtime's.
  */
 
-import { AGENT_HANDLE_PATTERN } from "./agent-editor.js";
 import type { AgentView } from "./agents.js";
 import { trimEnds } from "./char-trim.js";
+
+/** The handle alphabet a link's `name` must match (`contracts/agent-deep-link.json`). */
+const LINK_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 
 export interface AgentRunLink {
   /** The agent's handle. */
@@ -56,7 +58,7 @@ export function parseAgentRunLink(raw: string): AgentRunLink | null {
   if (trimEnds(url.pathname, "/").toLowerCase() !== "run") return null;
   const query = new URLSearchParams(url.search.replace(/\+/g, "%2B"));
   const name = query.get("name")?.trim() ?? "";
-  if (!AGENT_HANDLE_PATTERN.test(name)) return null;
+  if (!LINK_NAME.test(name)) return null;
   const project = query.get("project")?.trim() ?? "";
   const text = graphemePrefix(query.get("text")?.trim() ?? "", LINK_TEXT_MAX);
   return {

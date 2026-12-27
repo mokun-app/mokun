@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  DESIGN_VIDEO_DURATIONS,
   DESIGN_VIDEO_FORMATS,
   designUnitExports,
   exportFileExtension,
@@ -14,7 +15,10 @@ const contract = JSON.parse(
     new URL("../../../../contracts/artifact-export-formats.json", import.meta.url),
     "utf8"
   )
-) as { formats: Array<{ id: string; kind: string }> };
+) as {
+  formats: Array<{ id: string; kind: string }>;
+  durationSeconds: { min: number; max: number };
+};
 
 describe("design export formats", () => {
   it("knows exactly the formats of contracts/artifact-export-formats.json", () => {
@@ -23,6 +27,15 @@ describe("design export formats", () => {
     expect(contract.formats.filter((format) => format.kind === "video").map((f) => f.id)).toEqual(
       DESIGN_VIDEO_FORMATS
     );
+  });
+
+  it("offers only recording lengths the contract accepts", () => {
+    const { min, max } = contract.durationSeconds;
+    for (const duration of DESIGN_VIDEO_DURATIONS) {
+      if (duration === "auto") continue;
+      expect(duration).toBeGreaterThanOrEqual(min);
+      expect(duration).toBeLessThanOrEqual(max);
+    }
   });
 
   it("lists both PowerPoint forms and drops formats this client does not know", () => {

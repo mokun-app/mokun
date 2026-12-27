@@ -1,10 +1,11 @@
 /**
- * Two parts of the editor session that stand on their own: the handle (the runtime's refusal of a
- * taken one, the form edit, the suggestion that follows the title) and "Reload" (the file as it is
- * on disk replaces the form).
+ * Two parts of the editor session that stand on their own: the handle (the form's own missing
+ * parts, the runtime's verdict on the handle, the suggestion that follows the title) and
+ * "Reload" (the file as it is on disk replaces the form).
  */
 
 import { useState, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
+import type { AgentEditorServices } from "../../app/use-agent-editor-services.js";
 import {
   checkAgentDraft,
   draftFromAgent,
@@ -19,38 +20,39 @@ import { useSuggestedHandle } from "./use-suggested-handle.js";
 
 export function useHandleState(input: {
   draft: AgentDraft;
-  taken: readonly string[];
-  handleTaken: boolean;
-  setHandleTaken: (taken: boolean) => void;
+  ownHandle: string | undefined;
+  home: string | null | undefined;
   setDraft: Dispatch<SetStateAction<AgentDraft>>;
   baseline: string;
   setBaseline: (baseline: string) => void;
   latestDraft: MutableRefObject<AgentDraft>;
-  suggest: (title: string) => Promise<string | null>;
+  suggest: AgentEditorServices["suggestName"];
 }): {
   check: AgentDraftCheck;
   edit: (next: Partial<AgentDraft>) => void;
   suggested: { askAgain: () => void };
 } {
-  const { draft, handleTaken, setHandleTaken, setDraft, baseline, latestDraft } = input;
-  const catalogCheck = checkAgentDraft(draft, input.taken);
-  // The runtime refused the handle as taken (a file appeared meanwhile): it stays refused until edited.
-  const check: AgentDraftCheck =
-    handleTaken && catalogCheck.handle === null
-      ? { handle: "taken", blocking: "handle" }
-      : catalogCheck;
-  const edit = (next: Partial<AgentDraft>): void => {
-    if (next.handle !== undefined) setHandleTaken(false);
-    setDraft((prev) => ({ ...prev, ...next }));
-  };
+  const { draft, setDraft, baseline, latestDraft } = input;
+  const edit = (next: Partial<AgentDraft>): void => setDraft((prev) => ({ ...prev, ...next }));
   // The runtime's handle for the title is part of the form as opened, not an edit of the person's.
   const adoptHandle = (handle: string): void => {
     const clean = draftSnapshot(latestDraft.current) === baseline;
-    setHandleTaken(false);
-    setDraft((prev) => ({ ...prev, handle }));
+    edit({ handle });
     if (clean) input.setBaseline(draftSnapshot({ ...latestDraft.current, handle }));
   };
-  return { check, edit, suggested: useSuggestedHandle(draft, adoptHandle, input.suggest) };
+  const lookup = useSuggestedHandle({
+    draft,
+    ownHandle: input.ownHandle,
+    home: input.home,
+    adopt: adoptHandle,
+    suggest: input.suggest
+  });
+  const own = checkAgentDraft(draft);
+  const held = lookup.reason !== null || lookup.checking;
+  const check: AgentDraftCheck = held
+    ? { handle: lookup.reason, checking: lookup.checking, blocking: "handle" }
+    : own;
+  return { check, edit, suggested: lookup };
 }
 
 export function useReloadFromDisk(input: {

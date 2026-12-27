@@ -9,7 +9,7 @@
 import type { AgentView } from "./agents.js";
 import type { ComposerCommandView } from "./composer-commands.js";
 
-/** The runtime's agent handle alphabet (`AGENT_HANDLE_PATTERN` in `agent-editor.ts`). */
+/** The runtime's agent handle alphabet (`NAME_RE` of `agent-definitions.ts`). */
 const MENTION = /^@([A-Za-z0-9][A-Za-z0-9_-]*)(?:\s+([\s\S]*))?$/;
 
 /** The palette category of an agent row. */

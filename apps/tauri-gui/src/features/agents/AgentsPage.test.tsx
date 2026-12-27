@@ -30,7 +30,9 @@ const morning: AgentView = {
   notifyMode: "always",
   grantLabels: [],
   paused: false,
-  waiting: false
+  waiting: false,
+  status: "idle",
+  statusLabel: "Not run yet"
 };
 
 const invoices: AgentTemplateView = {
@@ -186,12 +188,28 @@ function commands(overrides: Partial<AgentsCommands> = {}): AgentsCommands {
       ),
       previewTrigger: vi.fn(previewFor),
       draftFromText: vi.fn().mockResolvedValue(null),
-      // A scripted runtime: a free ASCII handle for any title.
-      suggestName: vi.fn(async (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-"))
+      // A scripted runtime: a free ASCII handle for any title; "morning" is taken, "-…" refused.
+      suggestName: vi.fn(async (title: string, handle?: string) => {
+        if (handle?.toLowerCase() === "morning") {
+          return { name: "morning-2", valid: false, reason: "That handle exists already." };
+        }
+        if (handle?.startsWith("-")) {
+          return { name: "x", valid: false, reason: "Letters and digits only." };
+        }
+        const name = handle ?? title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        return { name, valid: true, reason: null };
+      })
     },
     onReload: vi.fn().mockResolvedValue(null),
     ...overrides
   };
+}
+
+/** Save waits for the runtime's answer on a typed or pre-filled handle. */
+async function clickSave(): Promise<void> {
+  const save = (): HTMLButtonElement => screen.getByRole("button", { name: "Save" });
+  await waitFor(() => expect(save().disabled).toBe(false));
+  fireEvent.click(save());
 }
 
 function renderPage(overrides: Partial<AgentsCommands> = {}, request?: AgentsRequest) {
@@ -217,7 +235,7 @@ describe("AgentsPage overview", () => {
     expect(screen.getByText("Morning overview")).toBeDefined();
     expect(screen.getByText("@morning")).toBeDefined();
     expect(screen.getByText(/^Weekdays at /)).toBeDefined();
-    expect(screen.getByText("Scheduled")).toBeDefined();
+    expect(screen.getByText("Not run yet")).toBeDefined();
     expect(screen.getByText(/^Next: /)).toBeDefined();
   });
 
@@ -261,7 +279,7 @@ describe("AgentsPage overview", () => {
         dueSince: new Date(2026, 10, 13, 8, 0).toISOString(),
         attempts: 1,
         nextAttemptAt: new Date(2026, 10, 13, 8, 7).toISOString(),
-        reason: "model_unreachable:lan"
+        reasonText: "The model lan cannot be reached."
       }
     ];
     renderPage({
@@ -275,7 +293,6 @@ describe("AgentsPage overview", () => {
     expect(
       screen.getByText(/^Due since .* The model lan cannot be reached\. · next try /)
     ).toBeDefined();
-    expect(screen.queryByText(/model_unreachable/)).toBeNull();
     fireEvent.click(screen.getByText("Morning overview"));
     expect(screen.getByText(/^Due since /)).toBeDefined();
   });
@@ -384,7 +401,7 @@ describe("results inbox", () => {
             unread: false,
             status: "failed",
             problem: true,
-            reason: "Folder missing"
+            reasonText: "Folder missing"
           }
         ],
         error: null,
@@ -440,7 +457,7 @@ describe("results inbox", () => {
     }
   );
 
-  it("words a missed slot and its cause in the row, never the code", () => {
+  it("shows the runtime's sentence for a missed slot in the row", () => {
     renderPage({
       inbox: {
         filter: "all",
@@ -448,16 +465,20 @@ describe("results inbox", () => {
         canNarrow: false,
         onScope: vi.fn(),
         runs: [
-          { ...finished, status: "skipped", reason: "missed:model_unreachable:lan", problem: true },
-          { ...finished, sessionId: "r2", status: "skipped", reason: "missed" }
+          {
+            ...finished,
+            status: "skipped",
+            reasonText: "Missed: The model lan cannot be reached.",
+            problem: true
+          },
+          { ...finished, sessionId: "r2", status: "skipped", reasonText: "Skipped: not running." }
         ],
         error: null,
         onFilter: vi.fn()
       }
     });
     expect(screen.getByText(/Missed: The model lan cannot be reached\./)).toBeDefined();
-    expect(screen.getByText(/Missed, not made up/)).toBeDefined();
-    expect(screen.queryByText(/model_unreachable/)).toBeNull();
+    expect(screen.getByText(/Skipped: not running\./)).toBeDefined();
   });
 
   it("shows a result's failure under that row, not under the waiting cards", async () => {
@@ -508,10 +529,11 @@ describe("pause", () => {
     ).toBe("false");
   });
 
-  it("marks a paused agent", () => {
-    renderPage({ listing: { projectId: "p1", agents: [{ ...morning, paused: true }] } });
+  it("shows the runtime's status of a row, without a next run while paused", () => {
+    const paused = { ...morning, paused: true, status: "paused" as const, statusLabel: "Paused" };
+    renderPage({ listing: { projectId: "p1", agents: [paused] } });
     expect(screen.getByText("Paused")).toBeDefined();
-    expect(screen.queryByText("Scheduled")).toBeNull();
+    expect(screen.queryByText(/^Next: /)).toBeNull();
   });
 
   it("pauses all from the header and resumes from the banner", async () => {
@@ -599,7 +621,7 @@ describe("agent editor", () => {
     await waitFor(() =>
       expect((screen.getByLabelText("Handle") as HTMLInputElement).value).toBe("morning-overview")
     );
-    expect(c.editor.suggestName).toHaveBeenCalledWith("Morning overview");
+    expect(c.editor.suggestName).toHaveBeenCalledWith("Morning overview", undefined, undefined);
     fireEvent.change(screen.getByLabelText("Instructions"), { target: { value: "Do it" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(c.onSave).toHaveBeenCalled());
@@ -622,7 +644,7 @@ describe("agent editor", () => {
     expect((screen.getByLabelText("Handle") as HTMLInputElement).value).toBe("");
     fireEvent.change(screen.getByLabelText("Handle"), { target: { value: "weekly" } });
     fireEvent.change(screen.getByLabelText("Instructions"), { target: { value: "Do it" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await clickSave();
     await waitFor(() => expect(c.onSave).toHaveBeenCalled());
     expect(vi.mocked(c.onSave).mock.calls[0]?.[0]).toMatchObject({ handle: "weekly" });
   });
@@ -633,19 +655,20 @@ describe("agent editor", () => {
     fireEvent.change(screen.getByLabelText("Handle"), { target: { value: "mine" } });
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Something else" } });
     await new Promise((resolve) => setTimeout(resolve, 600));
-    expect(c.editor.suggestName).not.toHaveBeenCalled();
+    // Only the typed handle is checked; no suggestion for the title is asked.
+    expect(vi.mocked(c.editor.suggestName).mock.calls.map((call) => call[1])).toEqual(["mine"]);
     expect((screen.getByLabelText("Handle") as HTMLInputElement).value).toBe("mine");
   });
 
-  it("blocks saving a taken or invalid handle", () => {
+  it("blocks saving a handle the runtime refuses and shows its reason", async () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: "New automation" }));
     fireEvent.change(screen.getByLabelText("Instructions"), { target: { value: "x" } });
     fireEvent.change(screen.getByLabelText("Handle"), { target: { value: "Morning" } });
-    expect(screen.getByText("An automation with this handle exists already.")).toBeDefined();
+    expect(await screen.findByText("That handle exists already.")).toBeDefined();
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("Handle"), { target: { value: "-x" } });
-    expect(screen.getByText(/Use letters, digits/)).toBeDefined();
+    expect(await screen.findByText("Letters and digits only.")).toBeDefined();
   });
 
   it("names what is missing beside Save and a click takes you to that field", async () => {
@@ -663,7 +686,7 @@ describe("agent editor", () => {
       screen.queryByRole("button", { name: /^(Add a title|Add instructions|Fix the handle)$/ })
     ).toBeNull();
     fireEvent.change(screen.getByLabelText("Handle"), { target: { value: "-x" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "Fix the handle" })[0]!);
+    fireEvent.click((await screen.findAllByRole("button", { name: "Fix the handle" }))[0]!);
     expect(document.activeElement).toBe(screen.getByLabelText("Handle"));
   });
 
@@ -903,10 +926,10 @@ describe("templates", () => {
     expect(within(section).getByText("Morning briefing")).toBeDefined();
   });
 
-  it("opens the editor pre-filled and on the folder the template still needs", () => {
+  it("opens the editor pre-filled and on the folder the template still needs", async () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: "Use template Invoice sorter" }));
-    expect((screen.getByLabelText("Instructions") as HTMLTextAreaElement).value).toBe(
+    expect(((await screen.findByLabelText("Instructions")) as HTMLTextAreaElement).value).toBe(
       "Sort each new invoice by sender."
     );
     expect((screen.getByLabelText("Handle") as HTMLInputElement).value).toBe("invoice-sorter");
@@ -927,7 +950,7 @@ describe("templates", () => {
     expect((within(sheet).getByRole("textbox", { name: "Folder" }) as HTMLInputElement).value).toBe(
       "/home/me/Inbox"
     );
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await clickSave();
     await waitFor(() => expect(c.onSave).toHaveBeenCalled());
     expect(JSON.stringify(vi.mocked(c.onSave).mock.calls[0]?.[0])).toContain(
       "Read(/home/me/Inbox/**)"
@@ -937,9 +960,11 @@ describe("templates", () => {
   it("saves the template's tools, notify mode and chat settings", async () => {
     const { c } = renderPage();
     fireEvent.click(screen.getByRole("button", { name: "Use template Morning briefing" }));
-    // `morning` is already an agent: the template's handle gets a number.
-    expect((screen.getByLabelText("Handle") as HTMLInputElement).value).toBe("morning-2");
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    // `morning` is already an agent: the runtime offers the free one.
+    await waitFor(() =>
+      expect((screen.getByLabelText("Handle") as HTMLInputElement).value).toBe("morning-2")
+    );
+    await clickSave();
     await waitFor(() => expect(c.onSave).toHaveBeenCalled());
     expect(vi.mocked(c.onSave).mock.calls[0]?.[0]).toMatchObject({
       handle: "morning-2",
@@ -1129,7 +1154,9 @@ describe("check now", () => {
   it("shows what the last preflight found and what a fresh check says", async () => {
     const blocked: AgentView = {
       ...morning,
-      diagnostics: [{ code: "mcp_not_connected", subject: "linear" }]
+      diagnostics: [
+        { code: "mcp_not_connected", subject: "linear", text: "linear is not connected." }
+      ]
     };
     const onCheck = vi.fn().mockResolvedValue({ ok: true, value: { ok: true, problems: [] } });
     renderPage({ listing: { projectId: "p1", agents: [blocked] }, onCheck });
@@ -1235,16 +1262,14 @@ describe("once and cron triggers", () => {
 });
 
 describe("results with problems", () => {
-  it("words a blocked run's facts and a delivery failure", () => {
+  it("shows a blocked run's sentence", () => {
     const blocked: AgentRunView = {
       ...finished,
       sessionId: "b1",
       status: "blocked",
       unread: false,
       problem: true,
-      reason: "model_unreachable:qwen",
-      problems: [{ code: "model_unreachable", subject: "qwen" }],
-      deliveryError: "disk full"
+      reasonText: "The model qwen cannot be reached."
     };
     renderPage({
       inbox: {
@@ -1259,8 +1284,6 @@ describe("results with problems", () => {
     });
     const row = screen.getByRole("button", { name: /Open/ });
     expect(row.textContent).toContain("The model qwen cannot be reached.");
-    expect(row.textContent).toContain("Not saved as a file: disk full");
-    expect(row.textContent).not.toContain("model_unreachable:qwen");
   });
 });
 
@@ -1732,7 +1755,7 @@ describe("unsaved edits", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Save and test" }));
     await waitFor(() => expect(screen.getByText("blocked: no model")).toBeDefined());
-    expect(screen.queryByText("An automation with this handle exists already.")).toBeNull();
+    expect(screen.queryByText("That handle exists already.")).toBeNull();
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(
       false
     );
@@ -2093,7 +2116,11 @@ describe("saving with a precondition", () => {
 });
 
 describe("an occurrence that did not run", () => {
-  const missed = { code: "missed", at: new Date(2026, 10, 13, 8, 0).getTime() };
+  const missed = {
+    code: "missed",
+    text: "The scheduled time passed without a run.",
+    at: new Date(2026, 10, 13, 8, 0).getTime()
+  };
   const due = {
     kind: "schedule" as const,
     dueSince: new Date(2026, 10, 13, 8, 0).toISOString(),
@@ -2118,17 +2145,6 @@ describe("an occurrence that did not run", () => {
     });
     expect(screen.queryByText(/Did not run at/)).toBeNull();
     expect(screen.getByText(/Due since/)).toBeDefined();
-  });
-
-  it("never shows a code it does not know, only the generic sentence", () => {
-    renderPage({
-      listing: {
-        projectId: "p1",
-        agents: [{ ...morning, didNotRun: { code: "future_code", subject: "x", at: missed.at } }]
-      }
-    });
-    expect(screen.getByText(/Something stops this automation from starting/)).toBeDefined();
-    expect(screen.queryByText(/future_code/)).toBeNull();
   });
 });
 
@@ -2207,7 +2223,7 @@ describe("home project", () => {
     const every = screen.getByRole("switch", { name: "Use in every project" });
     expect(every.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(every);
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await clickSave();
     await waitFor(() => expect(c.onSave).toHaveBeenCalled());
     const saved = vi.mocked(c.onSave).mock.calls[0]?.[0];
     expect(saved).toMatchObject({ scope: "user", homeProjectId: null });

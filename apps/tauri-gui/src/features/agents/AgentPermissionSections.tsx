@@ -98,10 +98,12 @@ export function removedChips(props: SectionProps, group: GrantGroupId): JSX.Elem
   return props.diff.removed
     .filter((row) => row.group === group)
     .map((row) => {
+      // Only the web group has these two keys: elsewhere "search" or "*" is a name like any other.
+      const web = group === "web";
       const name =
-        row.key === WEB_SEARCH_KEY
+        web && row.key === WEB_SEARCH_KEY
           ? uiText("agents.permissions.search")
-          : row.key === ANY_WEBSITE
+          : web && row.key === ANY_WEBSITE
             ? uiText("agents.permissions.allWebsites")
             : row.label;
       return (

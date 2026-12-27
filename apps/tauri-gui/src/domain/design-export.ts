@@ -213,9 +213,9 @@ export function exportNoteLine(note: string | null | undefined): string | null {
  * (`data-duration`, the detected animation length); seconds otherwise. The
  * runtime caps it (`contracts/artifact-export-formats.json`).
  */
-export type DesignVideoDuration = "auto" | 5 | 10 | 15;
+export type DesignVideoDuration = "auto" | 5 | 10 | 15 | 30 | 60;
 
-export const DESIGN_VIDEO_DURATIONS: readonly DesignVideoDuration[] = ["auto", 5, 10, 15];
+export const DESIGN_VIDEO_DURATIONS: readonly DesignVideoDuration[] = ["auto", 5, 10, 15, 30, 60];
 
 /** The export request's optional `duration` (seconds); absent = the runtime's own choice. */
 export function videoDurationParam(duration: DesignVideoDuration): number | undefined {

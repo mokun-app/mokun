@@ -7,7 +7,7 @@
 
 import type { JSX } from "react";
 import type { ChatProjectSummary } from "../../application/session-store.js";
-import type { AgentDraft, AgentHandleIssue } from "../../domain/agent-editor.js";
+import type { AgentDraft } from "../../domain/agent-editor.js";
 import { AgentHomePicker } from "./AgentHomePicker.js";
 import type { AgentModelRef, AgentView, ModelServingView } from "../../domain/agents.js";
 import type { ModelThinkingView } from "../../domain/model-thinking.js";
@@ -112,7 +112,8 @@ export function NameCard({
   homes,
   homeName
 }: CardProps & {
-  handleIssue: AgentHandleIssue | null;
+  /** Why the runtime refuses the handle, in its words. */
+  handleIssue: string | null;
   /** Put the cursor in the handle on arrival (the draft's handle is missing). */
   focusHandle?: boolean | undefined;
   /** The projects to choose from; null in the code runtime, where the agent belongs to the open workspace. */
@@ -121,7 +122,6 @@ export function NameCard({
   homeName?: string | null | undefined;
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const showIssue = draft.handle.length > 0 || draft.handleEdited;
   return (
     <SettingsCard mode={mode}>
       <SettingsTextFieldRow
@@ -156,15 +156,15 @@ export function NameCard({
           }}
           value={draft.handle}
           disabled={locked || !draft.isNew}
-          aria-invalid={handleIssue !== null && draft.handle.length > 0}
+          aria-invalid={handleIssue !== null}
           onChange={(event) => edit({ handle: event.target.value.trim(), handleEdited: true })}
           style={{ width: 276, fontFamily: fontStacks.mono }}
         />
       </SettingsRow>
-      {showIssue && handleIssue ? (
+      {handleIssue ? (
         <SettingsNote key="handle-error" mode={mode}>
           <InlineError mode={mode} id="agent-handle-error">
-            {uiText(`agents.editor.handleIssue.${handleIssue}`)}
+            {handleIssue}
           </InlineError>
         </SettingsNote>
       ) : null}

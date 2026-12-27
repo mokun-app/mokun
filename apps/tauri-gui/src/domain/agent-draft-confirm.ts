@@ -9,7 +9,6 @@ import { uiText } from "../i18n/ui-text.js";
 import {
   blankAgentDraft,
   checkAgentDraft,
-  uniqueAgentHandle,
   type AgentDraft,
   type AgentPrefill
 } from "./agent-editor.js";
@@ -64,26 +63,14 @@ export function draftWarningText(code: string, subject: string | undefined): str
     : uiText("agents.draft.warning.other", { subject: subject ?? code });
 }
 
-/**
- * The handle a draft would be saved under: the model's, made unique here, else the runtime's
- * suggestion for the title (`suggestAgentName`, already unique; "" while it is not known).
- */
-export function draftHandle(
-  draft: AgentDraftView,
-  existing: readonly string[],
-  suggested = ""
-): string {
-  return draft.name ? uniqueAgentHandle(draft.name, existing) : suggested;
-}
-
+/** `handle` is the runtime's free one for the draft (`suggestAgentName`); "" while it is not known. */
 export function buildDraftConfirm(
   draft: AgentDraftView,
-  existing: readonly string[],
-  words: { triggers: readonly string[]; grantsSummary: string; suggestedName?: string }
+  words: { triggers: readonly string[]; grantsSummary: string; handle: string }
 ): DraftConfirmView {
   return {
     title: draft.title || draft.name,
-    handle: draftHandle(draft, existing, words.suggestedName),
+    handle: words.handle,
     triggers: [...words.triggers],
     excerpt: instructionExcerpt(draft.prompt),
     grantsSummary: words.grantsSummary,
@@ -92,25 +79,16 @@ export function buildDraftConfirm(
 }
 
 /** The editor's pre-fill for a draft (Edit); the cursor lands in the part Create is missing. */
-export function prefillFromDraft(
-  draft: AgentDraftView,
-  existing: readonly string[],
-  suggested = ""
-): AgentPrefill {
-  const fill = draftFill(draft, existing, suggested);
-  const missing = checkAgentDraft(blankAgentDraft("project", fill), existing).blocking;
+export function prefillFromDraft(draft: AgentDraftView, handle: string): AgentPrefill {
+  const fill = draftFill(draft, handle);
+  const missing = checkAgentDraft(blankAgentDraft("project", fill)).blocking;
   return {
     ...fill,
     ...(missing === "handle" || missing === "prompt" ? { focus: missing } : {})
   };
 }
 
-function draftFill(
-  draft: AgentDraftView,
-  existing: readonly string[],
-  suggested: string
-): AgentPrefill {
-  const handle = draftHandle(draft, existing, suggested);
+function draftFill(draft: AgentDraftView, handle: string): AgentPrefill {
   return {
     ...(draft.title ? { title: draft.title } : {}),
     ...(handle ? { handle } : {}),
@@ -124,11 +102,7 @@ function draftFill(
 }
 
 /** The draft to save for Create, or null when the editor must settle a part first (no handle, no instructions). */
-export function draftToCreate(
-  draft: AgentDraftView,
-  existing: readonly string[],
-  suggested = ""
-): AgentDraft | null {
-  const ready = blankAgentDraft("project", draftFill(draft, existing, suggested));
-  return checkAgentDraft(ready, existing).blocking === null ? ready : null;
+export function draftToCreate(draft: AgentDraftView, handle: string): AgentDraft | null {
+  const ready = blankAgentDraft("project", draftFill(draft, handle));
+  return checkAgentDraft(ready).blocking === null ? ready : null;
 }

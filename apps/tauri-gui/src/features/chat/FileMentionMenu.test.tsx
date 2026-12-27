@@ -17,7 +17,9 @@ const morning: AgentView = {
   notifyMode: "always",
   grantLabels: [],
   paused: false,
-  waiting: false
+  waiting: false,
+  status: "idle",
+  statusLabel: "Not run yet"
 };
 
 function props(overrides: Partial<ComposerProps> = {}): ComposerProps {

@@ -160,12 +160,10 @@ export function useEditorSession(props: AgentEditorProps) {
     restored ? restored.loadedDigest : original?.trustDigest
   );
   const [changedOnDisk, setChangedOnDisk] = useState(false);
-  const [handleTaken, setHandleTaken] = useState(false);
   const markSaved = (saved: AgentDraft, digest?: string): void => {
     setSavedHandle(saved.handle);
     setLoadedDigest(digest);
     setChangedOnDisk(false);
-    setHandleTaken(false);
     // What was saved is where the file lives now: the next save moves it only from here.
     const placed = placeOf(saved);
     setDraft((prev) => ({ ...prev, isNew: false, placed }));
@@ -175,8 +173,9 @@ export function useEditorSession(props: AgentEditorProps) {
   // A copy of an imported agent keeps its handle: the copy shadows the import.
   useEffect(() => props.onSavedHandle?.(savedHandle), [savedHandle, props.onSavedHandle]);
   const { check, edit, suggested } = useHandleState({
-    ...{ draft, handleTaken, setHandleTaken, setDraft, baseline, setBaseline, latestDraft },
-    taken: props.existingNames.filter((name) => name !== original?.name && name !== savedHandle),
+    ...{ draft, setDraft, baseline, setBaseline, latestDraft },
+    ownHandle: original?.readOnly ? original.name : undefined,
+    home: props.homes === null ? undefined : draft.homeProjectId,
     suggest: props.services.suggestName
   });
   const ready = check.blocking === null && busy === null && !locked;
@@ -208,8 +207,7 @@ export function useEditorSession(props: AgentEditorProps) {
         setChangedOnDisk(true);
         return;
       }
-      setHandleTaken(true);
-      if (!draft.handleEdited) suggested.askAgain();
+      suggested.askAgain();
     },
     onMoved: (placed) => setDraft((prev) => ({ ...prev, placed })),
     setBusy,

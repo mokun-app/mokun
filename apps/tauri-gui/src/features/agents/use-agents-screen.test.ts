@@ -22,7 +22,9 @@ function agent(name: string): AgentView {
     grantLabels: [],
     notifyMode: "always",
     paused: false,
-    waiting: false
+    waiting: false,
+    status: "idle",
+    statusLabel: "Not run yet"
   };
 }
 

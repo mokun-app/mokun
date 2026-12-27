@@ -382,7 +382,9 @@ describe("Composer", () => {
       notifyMode: "always" as const,
       grantLabels: [],
       paused: false,
-      waiting: false
+      waiting: false,
+      status: "idle" as const,
+      statusLabel: "Not run yet"
     }));
     const onSend = vi.fn(async () => ({ ok: true, queued: false }));
     render(<Composer {...props({ onSend, agents })} />);

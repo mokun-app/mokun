@@ -24,7 +24,8 @@ export interface DraftFlowInput {
     AgentEditorServices,
     "draftFromText" | "previewTrigger" | "describeGrants" | "suggestName"
   >;
-  existingNames: readonly string[];
+  /** The project a drafted agent will live in; absent = the one on screen. */
+  home: string | null | undefined;
   /** Open the editor with this pre-fill. */
   onEdit: (prefill: AgentPrefill) => void;
   /** The plain pre-fill when no draft could be made. */
@@ -35,8 +36,8 @@ export interface DraftFlowInput {
 
 interface Pending {
   draft: AgentDraftView;
-  /** The runtime's handle for the title when the model proposed none; "" otherwise. */
-  suggestedName: string;
+  /** The runtime's free handle for the draft; "" when it has none. */
+  handle: string;
   view: DraftConfirmView;
   /** Null: the editor must settle a part first (no handle, no instructions). */
   creatable: AgentDraft | null;
@@ -63,19 +64,20 @@ async function confirmOf(draft: AgentDraftView, input: DraftFlowInput): Promise<
     })
   );
   const described = await input.services.describeGrants(draft.grants);
-  const suggestedName =
-    draft.name || draft.title.trim() === ""
-      ? ""
-      : ((await input.services.suggestName(draft.title)) ?? "");
+  const answer =
+    draft.name || draft.title.trim() !== ""
+      ? await input.services.suggestName(draft.title, draft.name || undefined, input.home)
+      : null;
+  const handle = answer?.name ?? "";
   return {
     draft,
-    suggestedName,
-    view: buildDraftConfirm(draft, input.existingNames, {
+    handle,
+    view: buildDraftConfirm(draft, {
       triggers,
       grantsSummary: described?.summary ?? "",
-      suggestedName
+      handle
     }),
-    creatable: draftToCreate(draft, input.existingNames, suggestedName)
+    creatable: draftToCreate(draft, handle)
   };
 }
 
@@ -117,7 +119,7 @@ export function useDraftFlow(input: DraftFlowInput): DraftFlow {
   };
   const edit = (): void => {
     if (!pending) return;
-    const prefill = prefillFromDraft(pending.draft, input.existingNames, pending.suggestedName);
+    const prefill = prefillFromDraft(pending.draft, pending.handle);
     setPending(null);
     input.onEdit(prefill);
   };

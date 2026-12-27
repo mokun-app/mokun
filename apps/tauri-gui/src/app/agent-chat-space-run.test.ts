@@ -84,7 +84,7 @@ describe("where a run starts", () => {
   });
 
   it("keeps any other refusal as it is, with the facts behind it", async () => {
-    const problems = [{ code: "needs_trust", subject: "" }];
+    const problems = [{ code: "needs_trust", subject: "", text: "Not trusted yet." }];
     const { ports: p, chat } = ports({ here: { ok: false, error: "blocked", problems } });
     const started = await startRouted(
       p,

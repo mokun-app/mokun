@@ -22,10 +22,10 @@ function setup(overrides: Partial<DraftFlowInput["services"]> = {}) {
       draftFromText: vi.fn().mockResolvedValue(draft),
       previewTrigger: vi.fn().mockResolvedValue(null),
       describeGrants: vi.fn().mockResolvedValue(null),
-      suggestName: vi.fn().mockResolvedValue(null),
+      suggestName: vi.fn().mockResolvedValue({ name: "digest", valid: true, reason: null }),
       ...overrides
     },
-    existingNames: [],
+    home: undefined,
     onEdit: vi.fn(),
     onFallback: vi.fn(),
     onCreate: vi.fn().mockResolvedValue(null)
@@ -38,27 +38,32 @@ describe("useDraftFlow", () => {
     const unnamed = { ...draft, name: "" };
     const input = setup({
       draftFromText: vi.fn().mockResolvedValue(unnamed),
-      suggestName: vi.fn().mockResolvedValue("digest-2")
+      suggestName: vi.fn().mockResolvedValue({ name: "digest-2", valid: true, reason: null })
     });
     const { result } = renderHook(() => useDraftFlow(input));
     await act(async () => {
       result.current.submit("daily digest");
     });
-    expect(input.services.suggestName).toHaveBeenCalledWith("Digest");
+    expect(input.services.suggestName).toHaveBeenCalledWith("Digest", undefined, undefined);
     expect(result.current.pending?.view.handle).toBe("digest-2");
     expect(result.current.pending?.creatable?.handle).toBe("digest-2");
   });
 
-  it("does not ask when the model named the agent, and leaves the handle to the editor when the route cannot answer", async () => {
-    const named = setup();
+  it("has the runtime check the model's name, and leaves the handle to the editor when it cannot answer", async () => {
+    const named = setup({
+      suggestName: vi.fn().mockResolvedValue({ name: "digest-2", valid: false, reason: "taken" })
+    });
     const first = renderHook(() => useDraftFlow(named));
     await act(async () => {
       first.result.current.submit("daily digest");
     });
-    expect(named.services.suggestName).not.toHaveBeenCalled();
-    expect(first.result.current.pending?.view.handle).toBe("digest");
+    expect(named.services.suggestName).toHaveBeenCalledWith("Digest", "digest", undefined);
+    expect(first.result.current.pending?.view.handle).toBe("digest-2");
 
-    const unnamed = setup({ draftFromText: vi.fn().mockResolvedValue({ ...draft, name: "" }) });
+    const unnamed = setup({
+      draftFromText: vi.fn().mockResolvedValue({ ...draft, name: "" }),
+      suggestName: vi.fn().mockResolvedValue(null)
+    });
     const second = renderHook(() => useDraftFlow(unnamed));
     await act(async () => {
       second.result.current.submit("daily digest");

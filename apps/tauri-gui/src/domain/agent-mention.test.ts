@@ -21,7 +21,9 @@ function agent(name: string, title = name, description = ""): AgentView {
     notifyMode: "always",
     grantLabels: [],
     paused: false,
-    waiting: false
+    waiting: false,
+    status: "idle",
+    statusLabel: "Not run yet"
   };
 }
 

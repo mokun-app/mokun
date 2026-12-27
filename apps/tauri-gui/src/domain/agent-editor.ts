@@ -1,37 +1,16 @@
 /**
- * The agent editor's pure rules: the `@` handle (validated like the runtime's
- * `NAME_RE`; suggested by the runtime's `suggestAgentName`), the form draft and
- * the `saveAgent` definition it becomes. The runtime re-validates everything;
- * these rules only keep the form honest before the round trip.
+ * The agent editor's pure rules: the form draft and the `saveAgent` definition it
+ * becomes. Whether an `@` handle can be saved, and which one is free, is the
+ * runtime's (`suggestAgentName`); the runtime re-validates everything on save.
  */
 
 import type { AgentModelRef, AgentNotifyMode, AgentTrigger, AgentView } from "./agents.js";
 
-/** `agent-definitions.ts` `NAME_RE`. */
-export const AGENT_HANDLE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
-/** @provenance contract The runtime's `NAME_RE` allows 64 characters. */
-const HANDLE_MAX = 64;
-/** The two built-in sub-agent kinds stay reserved. */
-const RESERVED_HANDLES: ReadonlySet<string> = new Set(["explore", "general"]);
 /**
  * Longest description filled in from the instructions.
  * @provenance design One list-row line.
  */
 const DESCRIPTION_MAX = 120;
-
-export type AgentHandleIssue = "empty" | "invalid" | "reserved" | "taken";
-
-/** Why `handle` cannot be saved, or null. `existing` is every handle already in the catalog. */
-export function agentHandleIssue(
-  handle: string,
-  existing: readonly string[]
-): AgentHandleIssue | null {
-  if (handle.length === 0) return "empty";
-  if (!AGENT_HANDLE_PATTERN.test(handle)) return "invalid";
-  if (RESERVED_HANDLES.has(handle.toLowerCase())) return "reserved";
-  const key = handle.toLowerCase();
-  return existing.some((name) => name.toLowerCase() === key) ? "taken" : null;
-}
 
 export type AgentWriteScope = "project" | "user";
 
@@ -207,26 +186,29 @@ export function effectiveDescription(draft: AgentDraft): string {
 export type AgentDraftIssue = "handle" | "prompt" | "script" | "description";
 
 export interface AgentDraftCheck {
-  handle: AgentHandleIssue | null;
+  /** Why the runtime refuses the handle, in its words; null when it does not (or has not said). */
+  handle: string | null;
+  /** The runtime has not answered yet for the handle on screen. */
+  checking?: boolean;
   /** First blocking problem for the save button; null = ready. */
   blocking: AgentDraftIssue | null;
 }
 
-export function checkAgentDraft(draft: AgentDraft, existing: readonly string[]): AgentDraftCheck {
-  // An existing agent keeps its handle: only a new one can collide.
-  const handle = agentHandleIssue(draft.handle, draft.isNew ? existing : []);
-  const blocking: AgentDraftIssue | null = handle
-    ? "handle"
-    : draft.mode === "script"
-      ? draft.script.trim().length === 0
-        ? "script"
-        : null
-      : draft.prompt.trim().length === 0
-        ? "prompt"
-        : effectiveDescription(draft).length === 0
-          ? "description"
-          : null;
-  return { handle, blocking };
+/** What the form itself can tell is missing; the handle's own rules are the runtime's. */
+export function checkAgentDraft(draft: AgentDraft): AgentDraftCheck {
+  const blocking: AgentDraftIssue | null =
+    draft.handle === ""
+      ? "handle"
+      : draft.mode === "script"
+        ? draft.script.trim().length === 0
+          ? "script"
+          : null
+        : draft.prompt.trim().length === 0
+          ? "prompt"
+          : effectiveDescription(draft).length === 0
+            ? "description"
+            : null;
+  return { handle: null, blocking };
 }
 
 /** What the hint beside Save names: the field the user has to fix first. */
@@ -234,6 +216,7 @@ export type AgentSaveHint = "title" | "handle" | "prompt" | "script";
 
 /** The hint for a draft that cannot be saved yet; null when it can. */
 export function saveHintOf(draft: AgentDraft, check: AgentDraftCheck): AgentSaveHint | null {
+  if (check.checking) return null;
   switch (check.blocking) {
     case null:
       return null;
@@ -351,14 +334,4 @@ export function scriptGrantState(
   }
   if (!sameList(draft.grants, saved.grants)) return "checkedOnSave";
   return saved.scriptGranted ? "allowed" : "notAllowed";
-}
-
-/** `handle`, or `handle-2`, `handle-3`… until it is not in `existing` (compared without case). */
-export function uniqueAgentHandle(handle: string, existing: readonly string[]): string {
-  const taken = new Set(existing.map((name) => name.toLowerCase()));
-  if (!taken.has(handle.toLowerCase())) return handle;
-  for (let n = 2; ; n += 1) {
-    const candidate = `${handle.slice(0, HANDLE_MAX - String(n).length - 1)}-${n}`;
-    if (!taken.has(candidate.toLowerCase())) return candidate;
-  }
 }

@@ -132,7 +132,7 @@ export function AgentDryRunPanel(props: AgentDryRunPanelProps): JSX.Element {
         </p>
       ) : null}
       {run?.status === "failed" || run?.status === "cancelled" ? (
-        <InlineError mode={mode}>{run.error ?? uiText("agents.dryRun.ended")}</InlineError>
+        <InlineError mode={mode}>{run.reasonText ?? uiText("agents.dryRun.ended")}</InlineError>
       ) : run ? (
         <>
           <span style={{ ...sizeStyle("caption"), color: palette.inkMuted }}>

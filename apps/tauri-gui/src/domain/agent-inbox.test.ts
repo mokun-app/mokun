@@ -2,16 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   agentsBadgeCount,
   diagnosticPillText,
-  diagnosticText,
   didNotRunText,
   grantLabelOf,
   libraryFileName,
-  ledgerReasonText,
-  missedText,
-  parseLedgerReason,
   pendingLineText,
   runHasChat,
-  runProblemParts,
   runStartText,
   runDetailText,
   runDurationText,
@@ -20,6 +15,7 @@ import {
   runWhenText,
   waitingToolText
 } from "./agent-inbox.js";
+import { readAgent, readAgentRun } from "./agents.js";
 
 describe("agentsBadgeCount", () => {
   it("adds the runs that wait for an answer to the unread results", () => {
@@ -63,7 +59,7 @@ describe("run words", () => {
         trigger: "folder",
         startedAt: new Date(2026, 10, 9, 8, 5).getTime(),
         endedAt: new Date(2026, 10, 9, 8, 5, 30).getTime(),
-        reason: "Folder missing",
+        reasonText: "Folder missing",
         quiet: false
       },
       now
@@ -79,56 +75,42 @@ describe("run words", () => {
   });
 });
 
-describe("problems in words", () => {
-  it("words each preflight fact and never shows an unknown code", () => {
-    expect(diagnosticText({ code: "mcp_not_connected", subject: "linear" })).toBe(
-      "linear is not connected."
-    );
-    expect(diagnosticText({ code: "script_not_granted", subject: "df -h" })).toBe(
-      "The command df -h is not allowed yet."
-    );
-    expect(diagnosticText({ code: "folder_missing", subject: "/in" })).toBe(
-      "The folder /in does not exist."
-    );
-    expect(diagnosticText({ code: "agent_busy", subject: "digest" })).toBe(
-      "digest is already running or waiting for you."
-    );
-    const unknown = diagnosticText({ code: "disk_on_fire", subject: "/dev/a" });
-    expect(unknown).toBe("Something stops this automation from starting.");
-    expect(unknown).not.toContain("disk_on_fire");
-  });
+/** Rows as the runtime sends them: facts with their sentences. */
+const agentRow = readAgent({
+  name: "digest",
+  status: "needs_fix",
+  statusLabel: "Needs a fix",
+  diagnostics: [
+    { code: "model_no_endpoint", subject: "tiny", text: "No server address is set." },
+    { code: "mcp_not_connected", subject: "linear", text: "linear is not connected." }
+  ],
+  didNotRun: { code: "start_failed", at: 0, text: "The run could not be started." }
+});
 
-  it("shortens a row's pill to the first problem and a count", () => {
-    const one = { code: "model_no_endpoint", subject: "" };
-    const two = { code: "mcp_not_connected", subject: "linear" };
+describe("the runtime's sentences", () => {
+  it("shows the row pill as the first problem and a count", () => {
+    const problems = agentRow?.diagnostics ?? [];
     expect(diagnosticPillText([])).toBe("");
-    expect(diagnosticPillText([one])).toBe("No model is set up.");
-    expect(diagnosticPillText([one, two])).toBe("No model is set up. (+1)");
+    expect(diagnosticPillText(problems.slice(0, 1))).toBe("No server address is set.");
+    expect(diagnosticPillText(problems)).toBe("No server address is set. (+1)");
+    expect(agentRow).toMatchObject({ status: "needs_fix", statusLabel: "Needs a fix" });
   });
 
-  it("prefers the preflight's facts over the raw reason and adds a failed delivery", () => {
-    expect(
-      runProblemParts({
-        reason: "mcp_not_connected:linear",
-        problems: [{ code: "mcp_not_connected", subject: "linear" }],
-        deliveryError: "disk full"
-      })
-    ).toEqual(["linear is not connected.", "Not saved as a file: disk full"]);
-    expect(runProblemParts({ reason: "boom" })).toEqual(["boom"]);
-    // The inbox already folds the delivery error into `reason`: it is said once.
-    expect(runProblemParts({ reason: "disk full", deliveryError: "disk full" })).toEqual([
-      "disk full"
-    ]);
-  });
-
-  it("names the delivered file in a run's detail line", () => {
-    const line = runDetailText({
+  it("puts a run's reason and delivered file into its detail line", () => {
+    const run = readAgentRun({
+      sessionId: "s",
+      agent: "digest",
       trigger: "schedule",
+      status: "failed",
       startedAt: 1,
-      quiet: false,
+      reasonText: "The folder /data/in does not exist.",
+      reason: "folder_missing:/data/in",
       deliveredFile: "library/agent-runs/morning/2026-11-06.md"
     });
+    const line = runDetailText(run!);
+    expect(line).toContain(" · The folder /data/in does not exist. · ");
     expect(line).toContain("Saved as 2026-11-06.md");
+    expect(line).not.toContain("folder_missing");
     expect(libraryFileName("a\\b\\c.md")).toBe("c.md");
   });
 
@@ -142,21 +124,9 @@ describe("unknown run status and trust fact", () => {
     expect(runStatusText("unknown")).toBe("Unknown status");
     expect(runStatusTone({ status: "unknown" } as never)).toBe("muted");
   });
-
-  it("words the needs-trust preflight fact", () => {
-    expect(diagnosticText({ code: "needs_trust", subject: "" })).toBe(
-      "The automation file has not been trusted yet."
-    );
-  });
 });
 
 describe("run reasons and skips", () => {
-  it("words a run the user removed from the queue", () => {
-    expect(runProblemParts({ reason: "queue_removed" })).toEqual([
-      "Removed from the queue before it started."
-    ]);
-  });
-
   it("says how many identical skips a record stands for", () => {
     const text = runDetailText({
       trigger: "schedule",
@@ -171,47 +141,7 @@ describe("run reasons and skips", () => {
   });
 });
 
-describe("ledger reasons", () => {
-  it("splits a `code:subject; code:subject` list and a bare code", () => {
-    expect(parseLedgerReason("model_unreachable:lan; mcp_not_connected:Linear Beta")).toEqual([
-      { code: "model_unreachable", subject: "lan" },
-      { code: "mcp_not_connected", subject: "Linear Beta" }
-    ]);
-    expect(parseLedgerReason("agent_busy")).toEqual([{ code: "agent_busy", subject: "" }]);
-    expect(parseLedgerReason("folder_missing:C:\\Data\\In")).toEqual([
-      { code: "folder_missing", subject: "C:\\Data\\In" }
-    ]);
-  });
-
-  it("words the codes the runtime refuses a run with, and never shows an unknown one", () => {
-    expect(ledgerReasonText("mcp_not_connected:linear")).toBe("linear is not connected.");
-    expect(ledgerReasonText("folder_missing:/data/in")).toBe("The folder /data/in does not exist.");
-    expect(ledgerReasonText("lane_busy")).toBe(
-      "Another background run is using the model right now."
-    );
-    expect(ledgerReasonText("agent_busy")).toBe(
-      "This automation is already running or waiting for you."
-    );
-    expect(ledgerReasonText("something_new:x")).toBe(
-      "Something stops this automation from starting."
-    );
-  });
-
-  it("words a missed slot by prefix, with its cause when there is one", () => {
-    expect(missedText("missed")).toBe("Missed, not made up");
-    expect(missedText("missed:model_unreachable:lan")).toBe(
-      "Missed: The model lan cannot be reached."
-    );
-    expect(missedText("missed:novel_cause")).toBe(
-      "Missed: Something stops this automation from starting."
-    );
-    expect(missedText("missedness")).toBeNull();
-    expect(missedText("queue_removed")).toBeNull();
-    expect(runProblemParts({ reason: "missed:agent_busy" })).toEqual([
-      "Missed: This automation is already running or waiting for you."
-    ]);
-  });
-
+describe("records with a chat", () => {
   it("knows which records have a chat", () => {
     expect(runHasChat({ status: "completed" })).toBe(true);
     expect(runHasChat({ status: "failed" })).toBe(true);
@@ -229,27 +159,10 @@ describe("didNotRunText", () => {
   const at = new Date(2026, 10, 13, 8, 0).getTime();
   const now = new Date(2026, 10, 13, 9, 0);
 
-  it("words the occurrence and why, for the codes the runtime reports", () => {
-    expect(didNotRunText({ code: "missed", at }, now)).toBe(
-      "Did not run at 8:00 AM — The scheduled time passed without a run."
-    );
-    expect(didNotRunText({ code: "start_failed", at }, now)).toBe(
+  it("says when and the runtime's sentence for why", () => {
+    const didNotRun = agentRow?.didNotRun;
+    expect(didNotRunText({ ...didNotRun!, at }, now)).toBe(
       "Did not run at 8:00 AM — The run could not be started."
-    );
-    expect(didNotRunText({ code: "model_unreachable", subject: "qwen", at }, now)).toBe(
-      "Did not run at 8:00 AM — The model qwen cannot be reached."
-    );
-    expect(didNotRunText({ code: "lane_busy", at }, now)).toContain("Another background run");
-  });
-
-  it("reads a code it does not know as the generic sentence, never as the code or its subject", () => {
-    const text = didNotRunText({ code: "from_the_future", subject: "secret", at }, now);
-    expect(text).toBe("Did not run at 8:00 AM — Something stops this automation from starting.");
-  });
-
-  it("does not show a subject the code's wording has no place for", () => {
-    expect(didNotRunText({ code: "missed", subject: "not-for-people", at }, now)).not.toContain(
-      "not-for-people"
     );
   });
 });
@@ -267,7 +180,7 @@ describe("pendingLineText", () => {
           dueSince: at(8, 0),
           attempts: 1,
           nextAttemptAt: at(9, 7),
-          reason: "model_unreachable:lan"
+          reasonText: "The model lan cannot be reached."
         }
       ],
       now
