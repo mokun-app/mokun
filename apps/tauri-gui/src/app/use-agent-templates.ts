@@ -12,8 +12,7 @@ import type { ChatStore } from "../application/chat-store.js";
 import type { ConnectorState } from "../domain/agent-templates.js";
 import type { AgentTemplateView } from "../domain/agent-templates-wire.js";
 import { isRecord } from "../domain/is-record.js";
-import { isConnectorInstalled } from "../features/mcp/mcp-connector-install.js";
-import { readMcpConnector, readMcpServer } from "../features/mcp/mcp-model.js";
+import { readMcpConnector } from "../features/mcp/mcp-model.js";
 import { activeUiLocale } from "../i18n/ui-text.js";
 
 export interface AgentTemplates {
@@ -25,27 +24,14 @@ export interface AgentTemplates {
 const NO_CONNECTORS: ReadonlyMap<string, ConnectorState> = new Map();
 
 async function loadConnectorStates(chatStore: ChatStore): Promise<Map<string, ConnectorState>> {
-  const [catalog, listed] = await Promise.all([
-    chatStore.executeRaw("listMcpConnectorCatalog", undefined),
-    chatStore.executeRaw("listMcpServers", undefined)
-  ]);
+  const catalog = await chatStore.executeRaw("listMcpConnectorCatalog", undefined);
   const entries =
     catalog.kind === "ok" && isRecord(catalog.result) && Array.isArray(catalog.result.connectors)
       ? catalog.result.connectors.map(readMcpConnector)
       : [];
-  const servers =
-    listed.kind === "ok" && isRecord(listed.result) && Array.isArray(listed.result.servers)
-      ? listed.result.servers.map(readMcpServer)
-      : [];
-  const live = servers.filter((server) => server !== null);
   const states = new Map<string, ConnectorState>();
   for (const entry of entries) {
-    if (entry) {
-      states.set(entry.id, {
-        title: entry.title,
-        connected: isConnectorInstalled(entry, live)
-      });
-    }
+    if (entry) states.set(entry.id, { title: entry.title, connected: entry.installed });
   }
   return states;
 }

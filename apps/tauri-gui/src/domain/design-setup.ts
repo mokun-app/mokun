@@ -151,7 +151,11 @@ export function readCreatedSetup(value: unknown): CreatedDesignSetup | null {
   };
 }
 
-/** The router's own refusal of a method it does not know (an older runtime). */
-export function isUnknownMethod(error: unknown): boolean {
-  return typeof error === "string" && error.startsWith("Unknown action");
+/**
+ * The router's own refusal of a method it does not know (an older runtime): its
+ * `reason`, or the text of a runtime that sends none.
+ */
+export function isUnknownMethod(answer: { error?: unknown; reason?: unknown }): boolean {
+  if (answer.reason === "unknown_action") return true;
+  return typeof answer.error === "string" && answer.error.startsWith("Unknown action");
 }

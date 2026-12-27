@@ -152,7 +152,8 @@ const connectors: McpConnectorEntry[] = CONNECTORS.map(([id, title, subtitle]) =
   vendor: title,
   auth: "oauth",
   kind: "remote",
-  json: JSON.stringify({ mcpServers: { [id]: { url: urlOf(id) } } })
+  json: JSON.stringify({ mcpServers: { [id]: { url: urlOf(id) } } }),
+  installed: id === "github"
 }));
 const servers: McpServerEntry[] = [
   { name: "github", transport: "http", url: urlOf("github"), enabled: true, bundled: false }
@@ -164,7 +165,7 @@ const mcp = {
   probe: undefined
 } as unknown as McpActions;
 
-const tool = (name: string) => ({ name, tokens: 900, defaultDeferred: false });
+const tool = (name: string) => ({ name, tokens: 900, defaultDeferred: false, active: true });
 const catalog: ActiveToolCatalogView = {
   groups: [],
   onboarding: [

@@ -18,16 +18,13 @@ import {
   sizeStyle
 } from "../../ui/theme/tokens.js";
 import { Button } from "../../ui/primitives/Button.js";
-import type { McpConnectorEntry, McpServerEntry } from "./mcp-model.js";
-import { isConnectorInstalled } from "./mcp-connector-install.js";
+import type { McpConnectorEntry } from "./mcp-model.js";
 import { McpBrandIcon } from "./McpBrandIcon.js";
 import { uiText } from "../../i18n/ui-text.js";
 
 export interface McpConnectorGridProps {
   mode: ThemeMode;
   connectors: McpConnectorEntry[];
-  /** Live server list — drives Connected vs Connect (Swift `isInstalled`). */
-  servers: McpServerEntry[];
   /** Swift `connectingId` — only the in-flight connector shows a spinner. */
   connectingId: string | null;
   /** Adds the connector through the existing global add owner (OAuth remotes). */
@@ -63,7 +60,6 @@ function ConnectButton(props: {
 export function McpConnectorGrid({
   mode,
   connectors,
-  servers,
   connectingId,
   onConnect
 }: McpConnectorGridProps): JSX.Element {
@@ -116,7 +112,7 @@ export function McpConnectorGrid({
         }}
       >
         {connectors.map((connector) => {
-          const installed = isConnectorInstalled(connector, servers);
+          const installed = connector.installed;
           const connecting = connectingId === connector.id;
           return (
             <li

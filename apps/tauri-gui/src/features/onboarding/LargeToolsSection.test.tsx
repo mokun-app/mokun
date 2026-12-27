@@ -15,7 +15,7 @@ const catalog: ActiveToolCatalogView = {
     {
       id: "web",
       label: "Web",
-      tools: [{ name: "web_search", tokens: 500, defaultDeferred: false }]
+      tools: [{ name: "web_search", tokens: 500, defaultDeferred: false, active: true }]
     }
   ],
   onboarding: [
@@ -23,8 +23,8 @@ const catalog: ActiveToolCatalogView = {
       id: "presentations",
       label: "PowerPoint",
       tools: [
-        { name: "make_slides", tokens: 1800, defaultDeferred: false },
-        { name: "edit_slides", tokens: 600, defaultDeferred: false }
+        { name: "make_slides", tokens: 1800, defaultDeferred: false, active: true },
+        { name: "edit_slides", tokens: 600, defaultDeferred: false, active: true }
       ]
     }
   ]
@@ -41,10 +41,36 @@ function Harness({ deps }: { deps: OnboardingDeps }): JSX.Element {
   );
 }
 
+/** A catalog whose `active` follows what `save` stored last, as the runtime's does. */
+function following(
+  base: ActiveToolCatalogView,
+  stored: () => Record<string, unknown>
+): OnboardingDeps["loadToolCatalog"] {
+  return async () => {
+    const off = (stored().chatDisabledTools ?? []) as string[];
+    const on = (stored().chatEnabledTools ?? []) as string[];
+    return {
+      ...base,
+      onboarding: base.onboarding.map((group) => ({
+        ...group,
+        tools: group.tools.map((tool) => ({
+          ...tool,
+          active: on.includes(tool.name) || (tool.active && !off.includes(tool.name))
+        }))
+      }))
+    };
+  };
+}
+
 function depsWith(save: (settings: Record<string, unknown>) => Promise<void>): OnboardingDeps {
+  let record: Record<string, unknown> = { themeId: "system" };
+  const stored = (next: Record<string, unknown>): Promise<void> =>
+    save(next).then(() => {
+      record = next;
+    });
   return {
-    loadToolCatalog: async () => catalog,
-    settings: { load: async () => ({ themeId: "system" }), save }
+    loadToolCatalog: following(catalog, () => record),
+    settings: { load: async () => record, save: stored }
   } as unknown as OnboardingDeps;
 }
 
@@ -66,8 +92,10 @@ describe("LargeToolsSection", () => {
       chatDisabledTools: ["edit_slides", "make_slides"],
       chatEnabledTools: []
     });
-    expect(screen.getByRole("switch", { name: "PowerPoint" }).getAttribute("aria-checked")).toBe(
-      "false"
+    await waitFor(() =>
+      expect(screen.getByRole("switch", { name: "PowerPoint" }).getAttribute("aria-checked")).toBe(
+        "false"
+      )
     );
     expect(screen.getByLabelText("off").textContent).toBe("1");
     expect(screen.getByLabelText("changed").textContent).toBe("true");
@@ -80,14 +108,17 @@ describe("LargeToolsSection", () => {
         {
           id: "presentations",
           label: "PowerPoint",
-          tools: [{ name: "make_slides", tokens: 1800, defaultDeferred: true }]
+          tools: [{ name: "make_slides", tokens: 1800, defaultDeferred: true, active: false }]
         }
       ]
     };
-    const save = vi.fn(async () => undefined);
+    let record: Record<string, unknown> = {};
+    const save = vi.fn(async (next: Record<string, unknown>) => {
+      record = next;
+    });
     const deps = {
-      loadToolCatalog: async () => deferred,
-      settings: { load: async () => ({}), save }
+      loadToolCatalog: following(deferred, () => record),
+      settings: { load: async () => record, save }
     } as unknown as OnboardingDeps;
     render(<Harness deps={deps} />);
     const toggle = await screen.findByRole("switch", { name: "PowerPoint" });
@@ -99,6 +130,7 @@ describe("LargeToolsSection", () => {
       chatDisabledTools: [],
       chatEnabledTools: ["make_slides"]
     });
+    await waitFor(() => expect(screen.getByLabelText("off").textContent).toBe("0"));
     fireEvent.click(screen.getByRole("switch", { name: "PowerPoint" }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
     expect(save).toHaveBeenLastCalledWith({ chatDisabledTools: [], chatEnabledTools: [] });

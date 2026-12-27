@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   fieldsFromForm,
@@ -38,21 +39,15 @@ describe("readEmailDraft", () => {
   });
 });
 
-describe("splitRecipients", () => {
-  it("splits on comma and semicolon, trims and drops empties", () => {
-    expect(splitRecipients(" a@example.com ,b@example.com;; c@example.com ,")).toEqual([
-      "a@example.com",
-      "b@example.com",
-      "c@example.com"
-    ]);
-    expect(splitRecipients("  ")).toEqual([]);
-  });
+const RECIPIENT_CASES = (
+  JSON.parse(
+    readFileSync(new URL("../../../../contracts/email-recipients.json", import.meta.url), "utf8")
+  ) as { cases: Array<{ name: string; input: string; parts: string[] }> }
+).cases;
 
-  it("keeps a quoted display name with a comma in one address", () => {
-    expect(splitRecipients('"Doe, Jane" <jane@example.com>, bob@example.com')).toEqual([
-      '"Doe, Jane" <jane@example.com>',
-      "bob@example.com"
-    ]);
+describe("splitRecipients (contracts/email-recipients.json)", () => {
+  it.each(RECIPIENT_CASES)("$name", ({ input, parts }) => {
+    expect(splitRecipients(input)).toEqual(parts);
   });
 });
 

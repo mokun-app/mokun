@@ -82,10 +82,11 @@ describe("design system setup", () => {
     expect(normalizedSourceUrl("not a link")).toBe(null);
   });
 
-  it("tells an older runtime's unknown method from a refusal", () => {
-    expect(isUnknownMethod("Unknown action: createDesignSystemSetupProject")).toBe(true);
-    expect(isUnknownMethod({ message: "Unknown action" })).toBe(false);
-    expect(isUnknownMethod("No space left")).toBe(false);
+  it("knows an unknown method by its reason, else by the older runtime's text", () => {
+    expect(isUnknownMethod({ error: "Gibt es nicht", reason: "unknown_action" })).toBe(true);
+    expect(isUnknownMethod({ error: "Unknown action: createDesignSystemSetupProject" })).toBe(true);
+    expect(isUnknownMethod({ error: { message: "Unknown action" } })).toBe(false);
+    expect(isUnknownMethod({ error: "No space left", reason: "session_not_open" })).toBe(false);
   });
 });
 

@@ -44,7 +44,8 @@ const connectors = [
     vendor: "GitHub",
     auth: "oauth",
     kind: "remote",
-    json: '{"mcpServers":{"github":{"url":"https://x"}}}'
+    json: '{"mcpServers":{"github":{"url":"https://x"}}}',
+    installed: false
   }
 ];
 
@@ -386,18 +387,9 @@ describe("McpView", () => {
     );
   });
 
-  it("shows Connected when the connector URL is already installed", async () => {
-    const installed = [
-      ...servers,
-      {
-        name: "github",
-        transport: "http",
-        enabled: true,
-        bundled: false,
-        url: "https://x"
-      }
-    ];
-    render(<McpView mode="light" actions={actions({ list: async () => installed })} />);
+  it("shows Connected when the runtime says the connector is installed", async () => {
+    const installed = connectors.map((connector) => ({ ...connector, installed: true }));
+    render(<McpView mode="light" actions={actions({ connectors: async () => installed })} />);
     await screen.findByText("files");
     expect(screen.getByLabelText("GitHub connected").textContent).toBe("Connected");
     expect(screen.queryByLabelText("Add connector GitHub")).toBeNull();

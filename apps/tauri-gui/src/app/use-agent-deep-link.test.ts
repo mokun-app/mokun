@@ -227,9 +227,7 @@ describe("useAgentDeepLink", () => {
     act(() => send(LINK));
     await waitFor(() => expect(result.current.pending).not.toBeNull());
     act(() => result.current.confirm());
-    await waitFor(() =>
-      expect(result.current.notice).toBe("The run could not be started. No model")
-    );
+    await waitFor(() => expect(result.current.notice).toBe("No model"));
     expect(input.selectSession).not.toHaveBeenCalled();
   });
 

@@ -36,6 +36,10 @@ export interface PermissionFieldView {
 
 /** The dialog text the runtime owns: no client builds a title, tool label or scope of its own. */
 export interface PermissionPresentationView {
+  /** False: offer no Allow. Absent from a runtime that does not send the flags. */
+  canAllow?: boolean;
+  refused?: boolean;
+  flagged?: boolean;
   title: string;
   subtitle: string;
   preview?: string;
@@ -101,6 +105,16 @@ function readAlwaysOption(value: unknown): PermissionAlwaysOptionView | null {
   };
 }
 
+/** The runtime's answer flags (`permission-ask-flags.ts`); a runtime without them sends none. */
+function readAskFlags(record: Record<string, unknown>) {
+  const { canAllow, refused, flagged } = record;
+  return {
+    ...(typeof canAllow === "boolean" ? { canAllow } : {}),
+    ...(typeof refused === "boolean" ? { refused } : {}),
+    ...(typeof flagged === "boolean" ? { flagged } : {})
+  };
+}
+
 function readPermissionPresentation(value: unknown, toolName: string): PermissionPresentationView {
   const record = isRecord(value) ? value : {};
   const options = Array.isArray(record.alwaysOptions)
@@ -119,6 +133,7 @@ function readPermissionPresentation(value: unknown, toolName: string): Permissio
     ...(typeof record.sentence === "string" && record.sentence
       ? { sentence: record.sentence }
       : {}),
+    ...readAskFlags(record),
     alwaysLabel: typeof record.alwaysLabel === "string" ? record.alwaysLabel : "",
     alwaysOptions: options
   };
@@ -131,6 +146,9 @@ function samePresentation(a: PermissionPresentationView, b: PermissionPresentati
     a.preview === b.preview &&
     sameFields(a.fields, b.fields) &&
     a.sentence === b.sentence &&
+    a.canAllow === b.canAllow &&
+    a.refused === b.refused &&
+    a.flagged === b.flagged &&
     a.alwaysLabel === b.alwaysLabel &&
     a.alwaysOptions.length === b.alwaysOptions.length &&
     a.alwaysOptions.every((option, index) => {

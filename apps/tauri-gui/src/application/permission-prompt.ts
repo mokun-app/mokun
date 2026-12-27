@@ -14,14 +14,30 @@ export function isMcpToolName(toolName: string): boolean {
   return toolName.startsWith("mcp_");
 }
 
-/** Hard refusal: the runtime will not run it whatever the user clicks. */
-export function isRefusedPermission(prompt: PendingPermissionView): boolean {
-  return prompt.safetyLevel === "secret_write";
+/** The runtime's `PermissionAskFlags`. */
+export interface AskFlags {
+  canAllow: boolean;
+  refused: boolean;
+  flagged: boolean;
+}
+
+/**
+ * What may be answered, as the runtime decided it. The raw safety level is read
+ * only for a runtime that sends no flags.
+ */
+export function askFlags(prompt: PendingPermissionView): AskFlags {
+  const sent = prompt.presentation;
+  const refused = sent.refused ?? prompt.safetyLevel === "secret_write";
+  return {
+    refused,
+    canAllow: sent.canAllow ?? !refused,
+    flagged: sent.flagged ?? prompt.safetyWarning !== undefined
+  };
 }
 
 /** Second line under a safety warning. */
 export function safetyFootnote(prompt: PendingPermissionView): string {
-  return isRefusedPermission(prompt)
+  return askFlags(prompt).refused
     ? uiText("interactions.permission.refusedFootnote")
     : uiText("interactions.permission.unrememberableFootnote");
 }

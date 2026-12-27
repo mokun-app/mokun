@@ -12,6 +12,8 @@ export interface ActiveToolView {
   tokens: number;
   /** A default chat keeps this tool off the wire until the user switches it on. */
   defaultDeferred: boolean;
+  /** On the wire for the saved choices, as the runtime read them. */
+  active: boolean;
 }
 
 export interface ActiveToolGroupView {
@@ -28,7 +30,8 @@ function readTool(value: unknown): ActiveToolView | null {
   return {
     name: value.name,
     tokens: Math.max(0, Math.round(tokens)),
-    defaultDeferred: value.defaultDeferred === true
+    defaultDeferred: value.defaultDeferred === true,
+    active: value.active === true
   };
 }
 
@@ -37,6 +40,9 @@ export interface ActiveToolCatalogView {
   groups: ActiveToolGroupView[];
   /** Empty for a runtime that predates the field. */
   onboarding: ActiveToolGroupView[];
+  /** The runtime's schema tokens of the tools that are on, and of all listed ones. */
+  tokensOn?: number;
+  tokensAll?: number;
 }
 
 function readGroups(value: unknown): ActiveToolGroupView[] {
@@ -59,7 +65,13 @@ function readGroups(value: unknown): ActiveToolGroupView[] {
 /** The catalog of a `listChatToolCatalog` result; malformed rows are dropped. */
 export function readChatToolCatalog(value: unknown): ActiveToolCatalogView | null {
   if (!isRecord(value) || !Array.isArray(value.groups)) return null;
-  return { groups: readGroups(value.groups), onboarding: readGroups(value.onboarding) };
+  const { tokensOn, tokensAll } = value;
+  return {
+    groups: readGroups(value.groups),
+    onboarding: readGroups(value.onboarding),
+    ...(typeof tokensOn === "number" ? { tokensOn } : {}),
+    ...(typeof tokensAll === "number" ? { tokensAll } : {})
+  };
 }
 
 /** The two lists a user's choices against the runtime's default pool are stored in. */
@@ -96,10 +108,9 @@ export function withToolSwitches(
   };
 }
 
-/** A tool is on unless it is deferred: (default pool ∪ switched off) − switched on. */
-export function isToolOn(tool: ActiveToolView, switches: ToolSwitches): boolean {
-  if (switches.enabled.includes(tool.name)) return true;
-  return !tool.defaultDeferred && !switches.disabled.includes(tool.name);
+/** A flip not yet saved wins over what the runtime last said. */
+export function isToolOn(tool: ActiveToolView, pending: ReadonlyMap<string, boolean>): boolean {
+  return pending.get(tool.name) ?? tool.active;
 }
 
 /**
@@ -118,20 +129,6 @@ export function switchingTool(
   if (on && tool.defaultDeferred) enabled.add(tool.name);
   if (!on && !tool.defaultDeferred) disabled.add(tool.name);
   return { disabled: [...disabled].sort(), enabled: [...enabled].sort() };
-}
-
-/** Schema tokens of the tools still on, and of all listed tools. */
-export function tokenTotals(
-  groups: readonly ActiveToolGroupView[],
-  switches: ToolSwitches
-): { on: number; all: number } {
-  let on = 0;
-  let all = 0;
-  for (const tool of groups.flatMap((group) => group.tools)) {
-    all += tool.tokens;
-    if (isToolOn(tool, switches)) on += tool.tokens;
-  }
-  return { on, all };
 }
 
 /** "1.2k tokens": thousands with one decimal in the formatting locale. */
@@ -178,17 +175,11 @@ export function activeToolGroupTitle(group: ActiveToolGroupView): string {
 }
 
 /** A group counts as on while all of its tools are on. */
-export function isGroupOn(group: ActiveToolGroupView, switches: ToolSwitches): boolean {
-  return group.tools.every((tool) => isToolOn(tool, switches));
-}
-
-/** The lists after switching every tool of a group at once. */
-export function switchingGroup(
+export function isGroupOn(
   group: ActiveToolGroupView,
-  on: boolean,
-  switches: ToolSwitches
-): ToolSwitches {
-  return group.tools.reduce((list, tool) => switchingTool(tool, on, list), switches);
+  pending: ReadonlyMap<string, boolean>
+): boolean {
+  return group.tools.every((tool) => isToolOn(tool, pending));
 }
 
 /** What an onboarding choice lets Mokun do, in everyday words; null for an id this build does not know. */

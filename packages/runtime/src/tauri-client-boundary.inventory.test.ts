@@ -60,11 +60,6 @@ const ALLOWED: ReadonlyArray<{ file: string; rule: Rule; reason: string }> = [
     file: "domain/agent-run-chat.ts",
     rule: "runtime-text-parser",
     reason: "fallback that reads the run prompt's file block"
-  },
-  {
-    file: "domain/design-export.ts",
-    rule: "runtime-text-parser",
-    reason: "parses and words the export note"
   }
 ];
 

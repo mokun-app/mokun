@@ -453,20 +453,6 @@ const en = {
     notWebsiteHint: "“{{url}}” is not an https website address.",
     notRead: "The website could not be read."
   },
-  export: {
-    soundSkippedOpus: "The video has no sound: this computer could not encode WebM audio.",
-    soundSkippedEncoder: "The video has no sound: the sound could not be added to the MP4.",
-    soundSkippedFailed: "The video has no sound: the page's sound could not be created.",
-    imageOnlySlides: "Slides kept as pictures, not editable: {{slides}}.",
-    chartFallbacks: "Charts kept as pictures, not editable (slides): {{slides}}.",
-    tableFallbacks:
-      "Tables kept as text boxes and pictures, not editable as tables (slides): {{slides}}.",
-    missingFonts: "Fonts not embedded, PowerPoint may substitute them: {{fonts}}.",
-    template: "Built on template “{{name}}”.",
-    templateLayoutFallbacks:
-      "Slides on the template's blank layout, no matching layout declared: {{slides}}.",
-    templateLetterboxed: "Template is {{ratio}}: slides are letterboxed."
-  },
   importNotes: {
     title: "Import notes for “{{name}}”",
     dismiss: "Dismiss",
@@ -947,23 +933,6 @@ export const design: SectionCatalogs<typeof en> = {
     website: {
       notWebsiteHint: "„{{url}}“ ist keine https-Webadresse.",
       notRead: "Die Website konnte nicht gelesen werden."
-    },
-    export: {
-      soundSkippedOpus:
-        "Das Video hat keinen Ton: Dieser Computer konnte den WebM-Ton nicht kodieren.",
-      soundSkippedEncoder:
-        "Das Video hat keinen Ton: Er ließ sich nicht in die MP4-Datei einfügen.",
-      soundSkippedFailed:
-        "Das Video hat keinen Ton: Der Ton der Seite konnte nicht erzeugt werden.",
-      imageOnlySlides: "Als Bilder belassen, nicht bearbeitbar: Folien {{slides}}.",
-      chartFallbacks: "Diagramme als Bilder belassen, nicht bearbeitbar (Folien): {{slides}}.",
-      tableFallbacks:
-        "Tabellen als Textfelder und Bilder belassen, nicht als Tabelle bearbeitbar (Folien): {{slides}}.",
-      missingFonts: "Schriften nicht eingebettet, PowerPoint ersetzt sie womöglich: {{fonts}}.",
-      template: "Auf Vorlage „{{name}}“ aufgebaut.",
-      templateLayoutFallbacks:
-        "Folien auf dem leeren Layout der Vorlage, kein passendes Layout deklariert: {{slides}}.",
-      templateLetterboxed: "Die Vorlage ist {{ratio}}: Folien werden mit Rändern eingepasst."
     },
     importNotes: {
       title: "Hinweise zum Import von „{{name}}“",
@@ -1446,22 +1415,6 @@ export const design: SectionCatalogs<typeof en> = {
     website: {
       notWebsiteHint: "«{{url}}» no es una dirección web https.",
       notRead: "No se pudo leer el sitio web."
-    },
-    export: {
-      soundSkippedOpus:
-        "El video no tiene sonido: este equipo no pudo codificar el audio para WebM.",
-      soundSkippedEncoder: "El video no tiene sonido: no se pudo añadir el sonido al MP4.",
-      soundSkippedFailed: "El video no tiene sonido: no se pudo crear el sonido de la página.",
-      imageOnlySlides: "Diapositivas que se quedaron como imágenes, no editables: {{slides}}.",
-      chartFallbacks:
-        "Gráficos que se quedaron como imágenes, no editables (diapositivas): {{slides}}.",
-      tableFallbacks:
-        "Tablas que se quedaron como cuadros de texto e imágenes, no editables como tablas (diapositivas): {{slides}}.",
-      missingFonts: "Fuentes no incrustadas, PowerPoint puede sustituirlas: {{fonts}}.",
-      template: "Creado sobre la plantilla «{{name}}».",
-      templateLayoutFallbacks:
-        "Diapositivas en la disposición en blanco de la plantilla, sin disposición coincidente declarada: {{slides}}.",
-      templateLetterboxed: "La plantilla es {{ratio}}: las diapositivas se ajustan con bandas."
     },
     importNotes: {
       title: "Notas de importación de «{{name}}»",
@@ -1946,22 +1899,6 @@ export const design: SectionCatalogs<typeof en> = {
       notWebsiteHint: "« {{url}} » n’est pas une adresse web https.",
       notRead: "Le site web n’a pas pu être lu."
     },
-    export: {
-      soundSkippedOpus: "La vidéo n’a pas de son : cet ordinateur n’a pas pu encoder l’audio WebM.",
-      soundSkippedEncoder: "La vidéo n’a pas de son : impossible d’ajouter le son au fichier MP4.",
-      soundSkippedFailed: "La vidéo n’a pas de son : impossible de créer le son de la page.",
-      imageOnlySlides: "Diapositives conservées en images, non modifiables : {{slides}}.",
-      chartFallbacks:
-        "Graphiques conservés en images, non modifiables (diapositives) : {{slides}}.",
-      tableFallbacks:
-        "Tableaux conservés en zones de texte et images, non modifiables comme tableaux (diapositives) : {{slides}}.",
-      missingFonts: "Polices non intégrées, PowerPoint peut les remplacer : {{fonts}}.",
-      template: "Construit sur le modèle « {{name}} ».",
-      templateLayoutFallbacks:
-        "Diapositives sur la mise en page vide du modèle, aucune mise en page correspondante déclarée : {{slides}}.",
-      templateLetterboxed:
-        "Le modèle est en {{ratio}} : les diapositives sont affichées avec des bandes."
-    },
     importNotes: {
       title: "Remarques sur l’import de « {{name}} »",
       dismiss: "Fermer",
@@ -2411,18 +2348,6 @@ export const design: SectionCatalogs<typeof en> = {
     website: {
       notWebsiteHint: "“{{url}}”不是 https 网址。",
       notRead: "无法读取该网站。"
-    },
-    export: {
-      soundSkippedOpus: "视频没有声音：此电脑无法编码 WebM 音频。",
-      soundSkippedEncoder: "视频没有声音：无法将声音添加到 MP4 中。",
-      soundSkippedFailed: "视频没有声音：无法生成页面的声音。",
-      imageOnlySlides: "以下幻灯片保留为图片，不可编辑：{{slides}}。",
-      chartFallbacks: "以下幻灯片中的图表保留为图片，不可编辑：{{slides}}。",
-      tableFallbacks: "以下幻灯片中的表格保留为文本框和图片，无法作为表格编辑：{{slides}}。",
-      missingFonts: "未嵌入的字体，PowerPoint 可能会替换：{{fonts}}。",
-      template: "基于模板“{{name}}”创建。",
-      templateLayoutFallbacks: "使用模板空白版式（未声明匹配的版式）的幻灯片：{{slides}}。",
-      templateLetterboxed: "模板为 {{ratio}}：幻灯片以留白边的方式居中显示。"
     },
     importNotes: {
       title: "“{{name}}”的导入说明",
@@ -2888,22 +2813,6 @@ export const design: SectionCatalogs<typeof en> = {
     website: {
       notWebsiteHint: "「{{url}}」は https の Web アドレスではありません。",
       notRead: "Web サイトを読み取れませんでした。"
-    },
-    export: {
-      soundSkippedOpus:
-        "動画に音声がありません。このコンピュータでは WebM の音声をエンコードできませんでした。",
-      soundSkippedEncoder: "動画に音声がありません。MP4 に音声を追加できませんでした。",
-      soundSkippedFailed: "動画に音声がありません。ページの音声を生成できませんでした。",
-      imageOnlySlides: "画像のままで編集できないスライド：{{slides}}。",
-      chartFallbacks: "画像のままで編集できないグラフ（スライド）：{{slides}}。",
-      tableFallbacks:
-        "表として編集できず、テキストボックスと画像のままのテーブル（スライド）：{{slides}}。",
-      missingFonts:
-        "埋め込まれていないフォント（PowerPoint が代替する場合があります）：{{fonts}}。",
-      template: "テンプレート「{{name}}」をもとに作成。",
-      templateLayoutFallbacks:
-        "テンプレートの空白レイアウトに配置したスライド（一致するレイアウトの宣言なし）：{{slides}}。",
-      templateLetterboxed: "テンプレートは {{ratio}} です。スライドは余白を付けて収められます。"
     },
     importNotes: {
       title: "「{{name}}」の読み込みに関する注意",

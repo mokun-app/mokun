@@ -1,6 +1,7 @@
 {
-  "$comment": "Bounds of runtime routes a client caps itself before it sends: the browser pane's frame long poll (BROWSER_PANE_FRAME_WAIT_MAX_MS), one microphone upload of the speech stream and one whole dictation recording (MAX_AUDIO_REQUEST_BYTES in ipc/speech-route.ts, MAX_DICTATION_BYTES in speech/dictation.ts). Pinned by a runtime test and the desktop client's tests.",
+  "$comment": "Bounds of runtime routes a client caps itself before it sends: the browser pane's frame long poll (BROWSER_PANE_FRAME_WAIT_MAX_MS), one microphone upload of the speech stream and one whole dictation recording (MAX_AUDIO_REQUEST_BYTES in ipc/speech-route.ts, MAX_DICTATION_BYTES in speech/dictation.ts) and the deadline of one long render job (LONG_RENDER_DEADLINE_MS in tools/browser-verify/render-page.ts), from which a client sets how long it waits for a recording. Pinned by a runtime test and the desktop client's tests.",
   "browserPaneFrameWaitMaxMs": 5000,
   "speechAudioRequestMaxBytes": 65536,
-  "speechDictationMaxBytes": 4194304
+  "speechDictationMaxBytes": 4194304,
+  "renderJobDeadlineMs": 1800000
 }

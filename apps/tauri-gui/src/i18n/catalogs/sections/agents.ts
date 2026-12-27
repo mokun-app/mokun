@@ -47,7 +47,6 @@ const en = {
     started: "Started {{time}}",
     runNowHint:
       "Starts a real run now with your normal approvals. Use Dry run in the editor to look first.",
-    triggerProblem: "Trigger problem: {{message}}",
     more: "{{text}} (+{{count}})"
   },
   nextRun: {
@@ -120,7 +119,6 @@ const en = {
     loadTitle: "Couldn't load automations",
     save: "The automation could not be saved.",
     delete: "The automation could not be deleted.",
-    run: "The run could not be started.",
     grant: "The permission could not be saved.",
     answer: "The answer could not be sent.",
     withReason: "{{what}} {{reason}}"
@@ -622,7 +620,6 @@ export const agents: SectionCatalogs<typeof en> = {
       started: "Gestartet {{time}}",
       runNowHint:
         "Startet jetzt einen echten Lauf mit deinen normalen Freigaben. Wirf im Editor zuerst per Simulation einen Blick darauf.",
-      triggerProblem: "Auslöser-Problem: {{message}}",
       more: "{{text}} (+{{count}})"
     },
     nextRun: {
@@ -695,7 +692,6 @@ export const agents: SectionCatalogs<typeof en> = {
       loadTitle: "Automationen konnten nicht geladen werden",
       save: "Die Automation ließ sich nicht speichern.",
       delete: "Die Automation ließ sich nicht löschen.",
-      run: "Der Lauf ließ sich nicht starten.",
       grant: "Die Erlaubnis ließ sich nicht speichern.",
       answer: "Die Antwort ließ sich nicht senden.",
       withReason: "{{what}} {{reason}}"
@@ -1205,7 +1201,6 @@ export const agents: SectionCatalogs<typeof en> = {
       started: "Iniciado {{time}}",
       runNowHint:
         "Inicia ya una ejecución real con tus aprobaciones habituales. Usa la simulación del editor para verlo antes.",
-      triggerProblem: "Problema con el disparador: {{message}}",
       more: "{{text}} (+{{count}})"
     },
     nextRun: {
@@ -1279,7 +1274,6 @@ export const agents: SectionCatalogs<typeof en> = {
       loadTitle: "Automatizaciones no disponibles",
       save: "No se pudo guardar la automatización.",
       delete: "No se pudo eliminar la automatización.",
-      run: "No se pudo iniciar la ejecución.",
       grant: "No se pudo guardar el permiso.",
       answer: "No se pudo enviar la respuesta.",
       withReason: "{{what}} {{reason}}"
@@ -1792,7 +1786,6 @@ export const agents: SectionCatalogs<typeof en> = {
       started: "Démarré {{time}}",
       runNowHint:
         "Lance tout de suite une exécution réelle avec vos autorisations habituelles. Utilisez d’abord la simulation de l’éditeur pour voir.",
-      triggerProblem: "Problème de déclencheur\u00a0: {{message}}",
       more: "{{text}} (+{{count}})"
     },
     nextRun: {
@@ -1867,7 +1860,6 @@ export const agents: SectionCatalogs<typeof en> = {
       loadTitle: "Automatisations indisponibles",
       save: "L’automatisation n’a pas pu être enregistrée.",
       delete: "L’automatisation n’a pas pu être supprimée.",
-      run: "L’exécution n’a pas pu démarrer.",
       grant: "L’autorisation n’a pas pu être enregistrée.",
       answer: "La réponse n’a pas pu être envoyée.",
       withReason: "{{what}} {{reason}}"
@@ -2384,7 +2376,6 @@ export const agents: SectionCatalogs<typeof en> = {
       started: "開始 {{time}}",
       runNowHint:
         "通常の承認を使って、今すぐ実際に実行します。まずエディタのシミュレーションで確認できます。",
-      triggerProblem: "トリガーの問題：{{message}}",
       more: "{{text}}（ほか {{count}} 件）"
     },
     nextRun: {
@@ -2457,7 +2448,6 @@ export const agents: SectionCatalogs<typeof en> = {
       loadTitle: "オートメーションを利用できません",
       save: "オートメーションを保存できませんでした。",
       delete: "オートメーションを削除できませんでした。",
-      run: "実行を開始できませんでした。",
       grant: "許可を保存できませんでした。",
       answer: "回答を送信できませんでした。",
       withReason: "{{what}} {{reason}}"
@@ -2956,7 +2946,6 @@ export const agents: SectionCatalogs<typeof en> = {
       runNowFor: "立即运行 {{name}}",
       started: "开始于 {{time}}",
       runNowHint: "使用你平时的批准设置，立即真实运行。可先在编辑器中模拟运行。",
-      triggerProblem: "触发条件有问题：{{message}}",
       more: "{{text}}（另有 {{count}} 项）"
     },
     nextRun: {
@@ -3029,7 +3018,6 @@ export const agents: SectionCatalogs<typeof en> = {
       loadTitle: "自动化不可用",
       save: "无法保存自动化。",
       delete: "无法删除自动化。",
-      run: "无法开始运行。",
       grant: "无法保存该权限。",
       answer: "无法发送回答。",
       withReason: "{{what}} {{reason}}"

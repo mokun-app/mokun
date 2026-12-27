@@ -216,7 +216,7 @@ function AgentRowButton({
             }}
           >
             <PhosphorGlyph id="warning" size={iconSizes.caption} />
-            {uiText("agents.list.triggerProblem", { message: entry.message })}
+            {entry.message}
           </span>
         ))}
       </span>

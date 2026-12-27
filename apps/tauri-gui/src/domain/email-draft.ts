@@ -60,27 +60,43 @@ export function readEmailDraft(value: unknown): EmailDraftView | undefined {
 }
 
 /**
- * Split a recipient row on "," and ";" outside quotes and angle brackets
- * (`"Doe, Jane" <jane@example.com>` stays one address), trimmed, empties dropped.
+ * The pieces of a row, cut at "," ";" and newlines outside quotes and angle
+ * brackets; inside quotes a backslash takes the next character literally.
+ * Null when the row ends with a quote still open.
  */
-export function splitRecipients(text: string): string[] {
+function cutRecipients(text: string, quotes: boolean): string[] | null {
   const out: string[] = [];
   let current = "";
   let quoted = false;
+  let escaped = false;
   let angle = false;
   for (const char of text) {
-    if (char === '"') quoted = !quoted;
+    if (escaped) escaped = false;
+    else if (quoted && char === "\\") escaped = true;
+    else if (quotes && char === '"') quoted = !quoted;
     else if (!quoted && char === "<") angle = true;
     else if (!quoted && char === ">") angle = false;
-    if ((char === "," || char === ";") && !quoted && !angle) {
+    const newline = char === "\n" || char === "\r";
+    if (!quoted && (newline || (!angle && (char === "," || char === ";")))) {
       out.push(current);
       current = "";
+      if (newline) angle = false;
     } else {
       current += char;
     }
   }
   out.push(current);
-  return out.map((part) => part.trim()).filter((part) => part.length > 0);
+  return quoted ? null : out;
+}
+
+/**
+ * Split a recipient row into addresses (`"Doe, Jane" <jane@example.com>` stays
+ * one), trimmed, empties dropped. A quote that never closes counts as a plain
+ * character.
+ */
+export function splitRecipients(text: string): string[] {
+  const pieces = cutRecipients(text, true) ?? cutRecipients(text, false) ?? [];
+  return pieces.map((part) => part.trim()).filter((part) => part.length > 0);
 }
 
 export function joinRecipients(addresses: readonly string[]): string {

@@ -382,7 +382,6 @@
   "apps/tauri-gui/src/features/sessions/SessionWorktreeDiscardDialogs.tsx#SessionWorktreeDiscardDialogs": 81,
   "apps/tauri-gui/src/features/sessions/use-chat-tree-drag.ts#useChatTreeDrag": 84,
   "apps/tauri-gui/src/features/sessions/use-chat-tree.tsx#useChatTree": 119,
-  "apps/tauri-gui/src/features/settings/ActiveToolsSettings.tsx#ActiveToolsSettings": 103,
   "apps/tauri-gui/src/features/settings/AdvancedDiagnostics.tsx#TaskBudgetCard": 90,
   "apps/tauri-gui/src/features/settings/AllowedCommandsSettings.tsx#AllowedCommandsSettings": 123,
   "apps/tauri-gui/src/features/settings/AppearanceSettings.tsx#AppearanceSettings": 124,

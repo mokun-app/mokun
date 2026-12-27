@@ -432,7 +432,6 @@ export function McpView({
           <McpConnectorGrid
             mode={mode}
             connectors={connectors}
-            servers={servers}
             connectingId={
               pending !== null && connectors.some((c) => c.id === pending) ? pending : null
             }

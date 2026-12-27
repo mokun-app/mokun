@@ -282,7 +282,7 @@ describe("useAgentsCommands rounds 3", () => {
         id: "1",
         result:
           method === "runAgent"
-            ? { success: false, error: "blocked: no model" }
+            ? { success: false, error: "The agent is busy." }
             : { success: true, projectId: "p1", agents: [agent] }
       })
     );
@@ -295,7 +295,7 @@ describe("useAgentsCommands rounds 3", () => {
       );
     });
     expect(saved).toHaveBeenCalledTimes(1);
-    expect(failure).toBe("The run could not be started.");
+    expect(failure).toBe("The agent is busy.");
   });
 
   it("trusts with the digest it showed and refuses without one", async () => {

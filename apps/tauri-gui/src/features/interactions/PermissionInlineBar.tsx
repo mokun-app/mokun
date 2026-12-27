@@ -15,11 +15,7 @@ import type {
   PermissionAlwaysOptionView,
   PermissionFieldView
 } from "../../application/interaction-store.js";
-import {
-  isMcpToolName,
-  isRefusedPermission,
-  safetyFootnote
-} from "../../application/permission-prompt.js";
+import { askFlags, isMcpToolName, safetyFootnote } from "../../application/permission-prompt.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
@@ -174,7 +170,7 @@ function FieldList({
 function PermissionActions({
   mode,
   busy,
-  refused,
+  flags: { canAllow, refused },
   dryRun,
   always,
   alwaysLabel,
@@ -184,7 +180,7 @@ function PermissionActions({
 }: {
   mode: ThemeMode;
   busy: boolean;
-  refused: boolean;
+  flags: ReturnType<typeof askFlags>;
   /** A dry run's question: the answers are "Skip" and "Run for real". */
   dryRun: boolean;
   always: ReadonlyArray<PermissionAlwaysOptionView>;
@@ -266,7 +262,7 @@ function PermissionActions({
           />
         )
       ) : null}
-      {refused ? null : (
+      {!canAllow ? null : (
         <Button
           mode={mode}
           variant="primary"
@@ -307,14 +303,14 @@ export function PermissionInlineBar({
   onDeny
 }: PermissionInlineBarProps): JSX.Element {
   const palette = paletteFor(mode);
-  const refused = isRefusedPermission(prompt);
+  const flags = askFlags(prompt);
   const { presentation } = prompt;
-  const always = refused || !onAllowAlways ? [] : presentation.alwaysOptions;
+  const always = flags.refused || !onAllowAlways ? [] : presentation.alwaysOptions;
   const preview = presentation.preview;
   const fields = presentation.fields;
   const dock = useDockSection();
   usePromptShortcuts(!busy && dock.active, {
-    onEnter: refused ? undefined : onAllow,
+    onEnter: flags.canAllow ? onAllow : undefined,
     onEscape: onDeny,
     letters:
       always.length === 1 && onAllowAlways ? { a: () => onAllowAlways(always[0]!.id) } : undefined,
@@ -393,12 +389,12 @@ export function PermissionInlineBar({
           {prompt.purpose}
         </p>
       ) : null}
-      {prompt.safetyWarning ? <SafetyNote mode={mode} prompt={prompt} refused={refused} /> : null}
+      {flags.flagged ? <SafetyNote mode={mode} prompt={prompt} refused={flags.refused} /> : null}
       {error ? <InlineError mode={mode}>{error}</InlineError> : null}
       <PermissionActions
         mode={mode}
         busy={busy}
-        refused={refused}
+        flags={flags}
         dryRun={prompt.dryRun !== undefined}
         always={always}
         alwaysLabel={presentation.alwaysLabel}

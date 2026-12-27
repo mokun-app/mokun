@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
-import { customServerNames, isConnectorInstalled } from "../mcp/mcp-connector-install.js";
+import { customServerNames } from "../mcp/mcp-connector-install.js";
 import {
   validateServerJson,
   type McpActions,
@@ -54,7 +54,7 @@ export function useOnboardingConnectors(
       setError(null);
       onConnected(
         nextConnectors
-          .filter((connector) => isConnectorInstalled(connector, nextServers))
+          .filter((connector) => connector.installed)
           .map((connector) => connector.title)
           .concat(customServerNames(nextServers, nextConnectors))
       );

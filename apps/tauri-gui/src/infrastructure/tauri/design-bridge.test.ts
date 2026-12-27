@@ -13,13 +13,17 @@ beforeEach(() => mocks.invoke.mockReset());
 
 describe("saveArtifactExport", () => {
   it("returns where the file was saved and hands the runtime's note to the caller", async () => {
-    mocks.invoke.mockResolvedValue({ path: "/Users/me/deck.pptx", note: "image-only-slides=2" });
+    mocks.invoke.mockResolvedValue({
+      path: "/Users/me/deck.pptx",
+      note: "image-only-slides=2",
+      noteText: "Folie%202%20%C2%B7%20Bild"
+    });
     const notes: string[] = [];
     const saved = await saveArtifactExport("c1", "s1", "artifacts/d/d.html", "pptx", {
       onNote: (note) => notes.push(note)
     });
     expect(saved).toBe("/Users/me/deck.pptx");
-    expect(notes).toEqual(["image-only-slides=2"]);
+    expect(notes).toEqual(["Folie 2 · Bild"]);
     expect(mocks.invoke).toHaveBeenCalledWith("save_artifact_export", {
       connectionId: "c1",
       sessionId: "s1",
@@ -30,7 +34,8 @@ describe("saveArtifactExport", () => {
 
   it("calls nobody without a note, and resolves null for a cancelled dialog", async () => {
     const onNote = vi.fn();
-    mocks.invoke.mockResolvedValueOnce({ path: "/x/a.pdf", note: null });
+    // An older runtime sends the facts but no sentence: nothing is added.
+    mocks.invoke.mockResolvedValueOnce({ path: "/x/a.pdf", note: "image-only-slides=2" });
     expect(await saveArtifactExport("c", "s", "artifacts/a/a.html", "pdf", { onNote })).toBe(
       "/x/a.pdf"
     );
@@ -41,6 +46,18 @@ describe("saveArtifactExport", () => {
 });
 
 describe("prepareDesignSystemSetupFromGrants", () => {
+  it("keeps the reason of a refused action", async () => {
+    mocks.invoke.mockResolvedValue({
+      id: "r",
+      error: { code: 404, message: "Unknown action: x", reason: "unknown_action" }
+    });
+    expect(await prepareDesignSystemSetupFromGrants("c1", { name: "Acme" }, [])).toEqual({
+      success: false,
+      error: "Unknown action: x",
+      reason: "unknown_action"
+    });
+  });
+
   it("passes the website addresses on beside the repository links", async () => {
     mocks.invoke.mockResolvedValue({ result: { success: true, project: { id: "p1" } } });
     await prepareDesignSystemSetupFromGrants(

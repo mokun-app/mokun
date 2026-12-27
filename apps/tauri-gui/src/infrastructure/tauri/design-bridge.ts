@@ -146,8 +146,12 @@ export async function prepareDesignSystemSetupFromGrants(
   });
   // A refused action arrives as the envelope's `{ error: { message } }`.
   if (isRecord(response) && isRecord(response.error) && !("result" in response)) {
-    const message = response.error.message;
-    return { success: false, error: typeof message === "string" ? message : "Request failed." };
+    const { message, reason } = response.error;
+    return {
+      success: false,
+      error: typeof message === "string" ? message : "Request failed.",
+      ...(typeof reason === "string" ? { reason } : {})
+    };
   }
   return actionResultOf(response);
 }
@@ -162,7 +166,7 @@ export async function linkDesignRepository(
   connectionId: string,
   projectId: string,
   url: string
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; reason?: string }> {
   const outcome = await invoke<unknown>("link_design_repository", {
     connectionId,
     projectId,
@@ -172,9 +176,23 @@ export async function linkDesignRepository(
   if (outcome.linked === true) return { success: true };
   const response = isRecord(outcome.response) ? outcome.response : null;
   const result = actionResultOf(response);
-  const envelope = response && isRecord(response.error) ? response.error.message : undefined;
-  const error = typeof result.error === "string" && result.error ? result.error : envelope;
-  return { success: false, ...(typeof error === "string" && error ? { error } : {}) };
+  const envelope = response && isRecord(response.error) ? response.error : undefined;
+  const error = typeof result.error === "string" && result.error ? result.error : envelope?.message;
+  return {
+    success: false,
+    ...(typeof error === "string" && error ? { error } : {}),
+    ...(typeof envelope?.reason === "string" ? { reason: envelope.reason } : {})
+  };
+}
+
+/** The runtime's percent-encoded export remark as text; a garbled one is dropped. */
+function decodedNote(encoded: string | null | undefined): string | null {
+  if (!encoded) return null;
+  try {
+    return decodeURIComponent(encoded);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -196,7 +214,7 @@ export async function saveArtifactExport(
   try {
     // Where the user saved it (the OS dialog's choice) and the runtime's remark on the
     // export, if any; null when cancelled.
-    const saved = await invoke<{ path: string; note?: string | null } | null>(
+    const saved = await invoke<{ path: string; noteText?: string | null } | null>(
       "save_artifact_export",
       {
         connectionId,
@@ -208,7 +226,8 @@ export async function saveArtifactExport(
         ...(options.device !== undefined ? { device: options.device } : {})
       }
     );
-    if (saved?.note) options.onNote?.(saved.note);
+    const remark = decodedNote(saved?.noteText);
+    if (remark) options.onNote?.(remark);
     return saved?.path ?? null;
   } finally {
     options.signal?.removeEventListener("abort", cancel);

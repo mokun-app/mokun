@@ -8,7 +8,7 @@ use tauri::State;
 use crate::app_state::AppState;
 use crate::grants::{consume_grant, restore_grant, take_grant, GrantPurpose};
 use crate::recent_workspaces;
-use crate::runtime_connection::{IpcRequest, IpcResponse};
+use crate::runtime_connection::{refusal_envelope, IpcRequest, IpcResponse};
 
 /// Consume a picker grant and forward the authorized document path to the
 /// canonical runtime project action. The renderer never receives the path.
@@ -120,19 +120,15 @@ pub(crate) async fn prepare_design_system_setup_from_grants(
     if let Some(notes) = notes {
         params["notes"] = serde_json::Value::String(notes);
     }
-    state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
-                method: "createDesignSystemSetupProject".to_owned(),
-                session_id: None,
-                params: Some(params),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())
+    let id = format!("tauri-grant-{}", uuid::Uuid::new_v4());
+    let request = IpcRequest {
+        id: id.clone(),
+        method: "createDesignSystemSetupProject".to_owned(),
+        session_id: None,
+        params: Some(params),
+    };
+    let answer = state.connections.execute(&connection_id, request).await;
+    refusal_envelope(&id, answer).map_err(|error| error.to_string())
 }
 
 /// Consume a picker grant and append the authorized read-only path to the

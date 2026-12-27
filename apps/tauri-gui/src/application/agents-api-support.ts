@@ -80,23 +80,20 @@ export function failure(outcome: ExecuteOutcome, fallback: string): string | nul
 }
 
 /**
- * A refused `runAgent`: the `blocked.problems` in words (never the codes), else
- * the generic reading of `failure`. `problems` rides along for a caller that
- * acts on one (a link to an untrusted agent offers "Review and trust").
+ * A refused `runAgent`: the runtime's `error` as it is (in the UI language);
+ * `problems` rides along for a caller that acts on one (a link to an untrusted
+ * agent offers "Review and trust").
  */
 export function runRefusal(
-  outcome: ExecuteOutcome,
-  fallback: string
+  outcome: ExecuteOutcome
 ): { error: string; problems: AgentDiagnostic[] } | null {
-  const error = failure(outcome, fallback);
-  if (error === null) return null;
-  const result = outcome.kind === "ok" ? outcome.result : null;
-  const blocked = isRecord(result) && isRecord(result.blocked) ? result.blocked : null;
-  const problems = blocked ? readDiagnostics(blocked.problems) : [];
-  if (problems.length === 0) return { error, problems };
+  if (outcome.kind !== "ok") return { error: outcome.message, problems: [] };
+  const result = outcome.result;
+  if (!isRecord(result) || result.success !== false) return null;
+  const blocked = isRecord(result.blocked) ? result.blocked : null;
   return {
-    error: [fallback, ...problems.map((problem) => problem.text)].join(" "),
-    problems
+    error: typeof result.error === "string" ? result.error : uiText("app.errors.noResponse"),
+    problems: blocked ? readDiagnostics(blocked.problems) : []
   };
 }
 

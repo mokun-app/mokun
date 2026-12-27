@@ -65,14 +65,14 @@ export async function runAgentCall(
       : {}),
     ...(request.fromSessionId ? { fromSessionId: request.fromSessionId } : {})
   });
-  const refused = runRefusal(outcome, uiText("agents.errors.run"));
+  const refused = runRefusal(outcome);
   const result = outcome.kind === "ok" ? outcome.result : null;
   const sessionId = isRecord(result) ? result.sessionId : undefined;
   if (refused === null && typeof sessionId === "string") return { ok: true, value: sessionId };
   const errorCode = errorCodeOf(outcome);
   return {
     ok: false,
-    error: refused?.error ?? uiText("agents.errors.run"),
+    error: refused?.error ?? uiText("app.errors.noResponse"),
     ...(refused && refused.problems.length > 0 ? { problems: refused.problems } : {}),
     ...(errorCode ? { errorCode } : {})
   };

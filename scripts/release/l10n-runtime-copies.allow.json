@@ -512,7 +512,7 @@
   {
     "language": "en",
     "text": "The run could not be started.",
-    "surfaces": ["mac", "tauri"],
+    "surfaces": ["mac"],
     "reason": "client wording until the client reads the runtime's diagnostic text"
   },
   {
@@ -596,7 +596,7 @@
   {
     "language": "es",
     "text": "No se pudo iniciar la ejecución.",
-    "surfaces": ["mac", "tauri"],
+    "surfaces": ["mac"],
     "reason": "client wording until the client reads the runtime's diagnostic text"
   },
   {
@@ -680,7 +680,7 @@
   {
     "language": "zh-Hans",
     "text": "无法开始运行。",
-    "surfaces": ["mac", "tauri"],
+    "surfaces": ["mac"],
     "reason": "client wording until the client reads the runtime's diagnostic text"
   },
   {
@@ -716,115 +716,7 @@
   {
     "language": "ja",
     "text": "実行を開始できませんでした。",
-    "surfaces": ["mac", "tauri"],
+    "surfaces": ["mac"],
     "reason": "client wording until the client reads the runtime's diagnostic text"
-  },
-  {
-    "language": "en",
-    "text": "The video has no sound: this computer could not encode WebM audio.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "en",
-    "text": "The video has no sound: the sound could not be added to the MP4.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "en",
-    "text": "The video has no sound: the page's sound could not be created.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "de",
-    "text": "Das Video hat keinen Ton: Dieser Computer konnte den WebM-Ton nicht kodieren.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "de",
-    "text": "Das Video hat keinen Ton: Er ließ sich nicht in die MP4-Datei einfügen.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "de",
-    "text": "Das Video hat keinen Ton: Der Ton der Seite konnte nicht erzeugt werden.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "es",
-    "text": "El video no tiene sonido: este equipo no pudo codificar el audio para WebM.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "es",
-    "text": "El video no tiene sonido: no se pudo añadir el sonido al MP4.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "es",
-    "text": "El video no tiene sonido: no se pudo crear el sonido de la página.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "fr",
-    "text": "La vidéo n’a pas de son : cet ordinateur n’a pas pu encoder l’audio WebM.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "fr",
-    "text": "La vidéo n’a pas de son : impossible d’ajouter le son au fichier MP4.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "fr",
-    "text": "La vidéo n’a pas de son : impossible de créer le son de la page.",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "ja",
-    "text": "動画に音声がありません。このコンピュータでは WebM の音声をエンコードできませんでした。",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "ja",
-    "text": "動画に音声がありません。MP4 に音声を追加できませんでした。",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "ja",
-    "text": "動画に音声がありません。ページの音声を生成できませんでした。",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "zh-Hans",
-    "text": "视频没有声音：此电脑无法编码 WebM 音频。",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "zh-Hans",
-    "text": "视频没有声音：无法将声音添加到 MP4 中。",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
-  },
-  {
-    "language": "zh-Hans",
-    "text": "视频没有声音：无法生成页面的声音。",
-    "surfaces": ["mac", "tauri"],
-    "reason": "client wording until the client reads the runtime's text"
   }
 ]

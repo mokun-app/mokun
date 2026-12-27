@@ -374,11 +374,11 @@ describe("agents api", () => {
     });
   });
 
-  it("words a refused run from the blocked problems, never from their codes", async () => {
+  it("shows the runtime's sentence of a refused run as it is", async () => {
     const refused = await setup(
       ok({
         success: false,
-        error: "blocked: model_unreachable:gpt-x; folder_missing:/in",
+        error: "gpt-x cannot be reached. No folder /in.",
         blocked: {
           problems: [
             { code: "model_unreachable", subject: "gpt-x", text: "gpt-x cannot be reached." },
@@ -389,7 +389,7 @@ describe("agents api", () => {
     ).api.run({ name: "digest" });
     expect(refused).toEqual({
       ok: false,
-      error: "The run could not be started. gpt-x cannot be reached. No folder /in.",
+      error: "gpt-x cannot be reached. No folder /in.",
       problems: [
         { code: "model_unreachable", subject: "gpt-x", text: "gpt-x cannot be reached." },
         { code: "folder_missing", subject: "/in", text: "No folder /in." }
@@ -398,23 +398,15 @@ describe("agents api", () => {
     expect(JSON.stringify(refused)).not.toContain("blocked:");
   });
 
-  it("words a busy agent and a legacy refusal without problems", async () => {
-    const busy = await setup(
-      ok({
-        success: false,
-        error: "The agent is busy",
-        blocked: {
-          problems: [{ code: "agent_busy", subject: "digest", text: "digest is running." }]
-        }
-      })
+  it("keeps a refusal without problems, and reads a transport failure as it is", async () => {
+    const refused = await setup(
+      ok({ success: false, error: "Automations run in Mokun's chat, not in a code project." })
     ).api.run({ name: "digest" });
-    expect(busy).toMatchObject({
+    expect(refused).toEqual({
       ok: false,
-      error: "The run could not be started. digest is running."
+      error: "Automations run in Mokun's chat, not in a code project."
     });
-    const legacy = await setup(
-      ok({ success: false, error: "blocked: needs_trust:digest" })
-    ).api.run({ name: "digest" });
-    expect(legacy).toEqual({ ok: false, error: "The run could not be started." });
+    const silent = await setup(ok({ success: false })).api.run({ name: "digest" });
+    expect(silent).toEqual({ ok: false, error: "No response" });
   });
 });

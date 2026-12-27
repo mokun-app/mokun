@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readPendingPermission, samePendingPermission } from "./interaction-store.js";
-import { isRefusedPermission, safetyFootnote } from "./permission-prompt.js";
+import { askFlags, safetyFootnote } from "./permission-prompt.js";
 
 function prompt(overrides: Record<string, unknown>) {
   const view = readPendingPermission({
@@ -45,13 +45,21 @@ describe("samePendingPermission", () => {
   });
 });
 
-describe("refusals", () => {
-  it("explains refusals and flagged commands", () => {
+describe("ask flags", () => {
+  it("takes the runtime's flags over the raw level", () => {
+    const sent = prompt({
+      safetyLevel: "destructive",
+      presentation: { title: "t", canAllow: false, refused: true, flagged: false }
+    });
+    expect(askFlags(sent)).toEqual({ canAllow: false, refused: true, flagged: false });
+    expect(safetyFootnote(sent)).toBe("Mokun will not run this.");
+  });
+
+  it("reads the level only when the runtime sends no flags", () => {
     const refused = prompt({ safetyLevel: "secret_write" });
-    expect(isRefusedPermission(refused)).toBe(true);
-    expect(safetyFootnote(refused)).toBe("Mokun will not run this.");
-    expect(safetyFootnote(prompt({ safetyLevel: "destructive" }))).toContain(
-      "cannot be remembered"
-    );
+    expect(askFlags(refused)).toEqual({ canAllow: false, refused: true, flagged: false });
+    const flagged = prompt({ safetyLevel: "destructive", safetyWarning: "Deletes files" });
+    expect(askFlags(flagged)).toEqual({ canAllow: true, refused: false, flagged: true });
+    expect(safetyFootnote(flagged)).toContain("cannot be remembered");
   });
 });

@@ -224,21 +224,6 @@ fn session_ids_follow_the_runtime_id_shape() {
     }
 }
 
-#[tokio::test]
-async fn artifact_requests_reject_a_malformed_session_id_before_connecting() {
-    let manager = ConnectionManager::new();
-    let error = manager
-        .artifact_response("c1", "../other/x", "artifacts/a.html", &[], 5)
-        .await
-        .expect_err("rejected");
-    assert!(matches!(error, ConnectionError::InvalidSessionId));
-    let error = manager
-        .fetch_browser_pane_frame("c1", "a/b", 0, 0)
-        .await
-        .expect_err("rejected");
-    assert!(matches!(error, ConnectionError::InvalidSessionId));
-}
-
 #[test]
 fn failed_actions_keep_the_runtime_error_message() {
     assert_eq!(
@@ -259,47 +244,6 @@ fn failed_actions_keep_the_runtime_error_message() {
     assert_eq!(
         status_error_message(500, br#"{"error":{"code":1}}"#),
         "unexpected status 500"
-    );
-}
-
-#[test]
-fn artifact_url_joins_session_and_chat_ref_with_one_slash() {
-    let url = artifact_url(4100, "sid-1", "artifacts/unit/index.html", &[]).unwrap();
-    assert_eq!(
-        url.as_str(),
-        "http://127.0.0.1:4100/api/artifacts/sid-1/artifacts/unit/index.html"
-    );
-    assert!(!url.path().contains("//"));
-}
-
-#[test]
-fn artifact_url_percent_encodes_each_ref_segment() {
-    let url = artifact_url(4100, "sid-1", "artifacts/my site/ü#1?.html", &[]).unwrap();
-    assert_eq!(
-        url.path(),
-        "/api/artifacts/sid-1/artifacts/my%20site/%C3%BC%231%3F.html"
-    );
-    assert!(url.fragment().is_none() && url.query().is_none());
-    assert!(!url.path().contains("//"));
-}
-
-#[test]
-fn artifact_url_keeps_windows_working_folder_ref_segments() {
-    let url = artifact_url(4100, "sid-1", "@fs/C:/Users/me/site/index.html", &[]).unwrap();
-    assert_eq!(
-        url.path(),
-        "/api/artifacts/sid-1/@fs/C:/Users/me/site/index.html"
-    );
-    assert!(!url.path().contains("//"));
-}
-
-#[test]
-fn artifact_url_appends_query_pairs() {
-    let query = [("view", "design".to_owned()), ("version", "a b".to_owned())];
-    let url = artifact_url(4100, "sid-1", "artifacts/x.html", &query).unwrap();
-    assert_eq!(
-        url.as_str(),
-        "http://127.0.0.1:4100/api/artifacts/sid-1/artifacts/x.html?view=design&version=a+b"
     );
 }
 
@@ -361,5 +305,49 @@ fn the_frame_wait_cap_is_the_runtimes() {
     assert_eq!(
         contract["browserPaneFrameWaitMaxMs"].as_u64(),
         Some(BROWSER_PANE_FRAME_WAIT_MAX_MS)
+    );
+}
+
+#[tokio::test]
+async fn a_refused_action_reaches_the_renderer_with_its_reason() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind");
+    let port = listener.local_addr().expect("addr").port();
+    let body = r#"{"error":{"code":404,"message":"Unknown action: x","reason":"unknown_action"}}"#;
+    tokio::spawn(async move {
+        for _ in 0..2 {
+            let (mut socket, _) = listener.accept().await.expect("accept");
+            let mut read = [0u8; 4096];
+            let _ = socket.read(&mut read).await;
+            let answer = format!(
+                "HTTP/1.1 404 Not Found\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            socket.write_all(answer.as_bytes()).await.expect("answer");
+        }
+    });
+    let manager = ConnectionManager::new();
+    manager.adopt_test_connection("c1", port).await;
+    let request = IpcRequest {
+        id: "req-2".to_owned(),
+        method: "x".to_owned(),
+        params: None,
+        session_id: None,
+    };
+    let refused = manager.execute("c1", request.clone()).await;
+    assert_eq!(
+        refused.as_ref().expect_err("refused").to_string(),
+        "http error: Unknown action: x (status 404)"
+    );
+    let envelope =
+        refusal_envelope("req-2", manager.execute("c1", request).await).expect("envelope");
+    assert_eq!(
+        serde_json::to_value(envelope).expect("serializes"),
+        json!({
+            "id": "req-2",
+            "error": {"code": 404, "message": "Unknown action: x", "reason": "unknown_action"}
+        })
     );
 }

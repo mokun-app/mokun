@@ -716,10 +716,12 @@ messages. The first load of a view appears when it is up. While a page is staged
 Export (`save_artifact_export`) asks the destination first and renders or
 records after it; one export runs at a time and `cancel_artifact_export`
 stops it (a recording is filmed in the preview's device view). It answers
-`{path, note}`: the runtime's `X-Mokun-Export-Note` (the slides of an editable
-`pptx` that stayed pictures, the typefaces it could not embed) is worded after the save; `pptx_image` is the
-one-picture-per-slide PowerPoint. The runtime also sends that note as finished sentences in
-`X-Mokun-Export-Note-Text` (percent-encoded UTF-8, in the request's `X-Mokun-Ui-Locale`). Design-system setup and "Link a repository or
+`{path, note, noteText}` from the runtime's `X-Mokun-Export-Note` and `X-Mokun-Export-Note-Text`
+(finished sentences, percent-encoded UTF-8, in the request's `X-Mokun-Ui-Locale`); the client shows
+the sentences as they are and nothing when the header is absent. `pptx_image` is the
+one-picture-per-slide PowerPoint. A recording is waited for twice the runtime's render deadline
+(`renderJobDeadlineMs`, `contracts/client-transport-limits.json`). A refused design-setup or
+link action reaches the renderer as the envelope's `error`, `reason` included. Design-system setup and "Link a repository or
 website" take https website addresses (`urls`; the runtime captures them once);
 `link_design_repository` forwards any address and the runtime decides. On Linux the
 scheme is also registered as CORS-enabled on the WebKitGTK context

@@ -29,6 +29,8 @@ use crate::AppState;
 pub struct SavedExport {
     pub path: String,
     pub note: Option<String>,
+    /// The runtime's sentence for that remark, percent-encoded as sent.
+    pub note_text: Option<String>,
 }
 
 /// The export in flight, if any.
@@ -138,6 +140,7 @@ pub async fn save_artifact_export(
     Ok(Some(SavedExport {
         path,
         note: answer.export_note,
+        note_text: answer.export_note_text,
     }))
 }
 

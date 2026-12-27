@@ -44,7 +44,8 @@ function actions(toggle: McpActions["toggle"]): McpActions {
         vendor: "",
         auth: "",
         kind: "",
-        json: "{}"
+        json: "{}",
+        installed: false
       }
     ]
   };

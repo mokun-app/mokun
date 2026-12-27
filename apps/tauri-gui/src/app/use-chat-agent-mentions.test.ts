@@ -200,13 +200,13 @@ describe("useChatAgentMentions", () => {
     expect(outcome).toEqual({
       ok: false,
       queued: false,
-      reason: "The run could not be started. No model"
+      reason: "No model"
     });
     expect(result.current.starting).toBeNull();
     expect(attachments.settleSend).toHaveBeenCalledWith([], {
       ok: false,
       queued: false,
-      reason: "The run could not be started. No model"
+      reason: "No model"
     });
   });
 });

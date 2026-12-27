@@ -60,6 +60,8 @@ export interface McpConnectorEntry {
   auth: string;
   kind: string;
   json: string;
+  /** A configured server has this connector's name and address (the runtime's check). */
+  installed: boolean;
   /** Official vendor mark SVG from the runtime connector catalog. */
   iconSvg?: string;
 }
@@ -226,6 +228,7 @@ export function readMcpConnector(value: unknown): McpConnectorEntry | null {
     auth: typeof value.auth === "string" ? value.auth : "",
     kind: typeof value.kind === "string" ? value.kind : "",
     json: value.json,
+    installed: value.installed === true,
     ...(typeof value.iconSvg === "string" && value.iconSvg.trim().startsWith("<svg")
       ? { iconSvg: value.iconSvg }
       : {})

@@ -9,7 +9,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  exportNoteLine,
   isVideoExport,
   videoExportLine,
   type DesignExportArtifact,
@@ -96,8 +95,8 @@ export function useDesignExport(input: DesignExportInput): DesignExport {
         ...(duration ? { duration } : {}),
         ...(isVideoExport(format) && device ? { device } : {}),
         signal: run.signal,
-        onNote: (note) => {
-          remark = exportNoteLine(note);
+        onNote: (sentence) => {
+          remark = sentence;
         }
       })
         .then((saved) => {

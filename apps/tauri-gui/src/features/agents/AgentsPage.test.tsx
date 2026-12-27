@@ -1898,7 +1898,7 @@ describe("round-4 page behaviour", () => {
         ]
       }
     });
-    expect(screen.getByText("Trigger problem: Folder is gone")).toBeDefined();
+    expect(screen.getByText("Folder is gone")).toBeDefined();
     expect(screen.queryByText(/Not mine/)).toBeNull();
   });
 

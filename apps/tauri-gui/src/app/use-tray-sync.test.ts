@@ -294,7 +294,7 @@ describe("useTraySync", () => {
           method === "runAgent"
             ? {
                 success: false,
-                error: "blocked: needs_trust:digest",
+                error: "It has not been trusted.",
                 blocked: {
                   problems: [
                     { code: "needs_trust", subject: "digest", text: "It has not been trusted." }

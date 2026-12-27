@@ -18,7 +18,6 @@ import {
   sizeStyle
 } from "../../ui/theme/tokens.js";
 import { McpBrandIcon } from "../mcp/McpBrandIcon.js";
-import { isConnectorInstalled } from "../mcp/mcp-connector-install.js";
 import type { McpConnectorEntry } from "../mcp/mcp-model.js";
 import { SearchField } from "../../ui/primitives/TextField.js";
 import type { OnboardingDeps } from "./onboarding-deps.js";
@@ -189,7 +188,7 @@ export function AppsSection({
                 key={connector.id}
                 mode={mode}
                 connector={connector}
-                connected={isConnectorInstalled(connector, state.servers)}
+                connected={connector.installed}
                 connecting={state.connectingId === connector.id}
                 disabled={state.connectingId !== null}
                 onConnect={() => state.connect(connector)}

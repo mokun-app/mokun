@@ -88,6 +88,10 @@ pub const IPC_PROTOCOL_VERSION: u32 = 1;
 /// How long to wait for the attach snapshot after the socket opens.
 pub const SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(10);
 
+#[path = "runtime_artifacts.rs"]
+mod artifacts;
+pub use artifacts::{ArtifactResponse, RECORDING_WAIT, RENDER_JOB_DEADLINE};
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct IpcRequest {
     pub id: String,
@@ -105,6 +109,9 @@ pub struct IpcRequest {
 pub struct IpcError {
     pub code: i64,
     pub message: String,
+    /// The runtime's machine-readable cause (`session_not_open`, `unknown_action`), passed through.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -205,18 +212,6 @@ impl RuntimeChannelMessage {
     }
 }
 
-/// One answer of the runtime's artifact route, whatever its status.
-#[derive(Debug, Clone)]
-pub struct ArtifactResponse {
-    pub status: u16,
-    pub content_type: String,
-    /// The runtime's `Content-Security-Policy` (HTML pages carry the artifact viewer policy).
-    pub csp: Option<String>,
-    /// The runtime's report-only remark on a finished export (`X-Mokun-Export-Note`).
-    pub export_note: Option<String>,
-    pub body: Vec<u8>,
-}
-
 #[derive(Debug, thiserror::Error)]
 pub enum ConnectionError {
     #[error("connection not found: {0}")]
@@ -233,10 +228,34 @@ pub enum ConnectionError {
     SnapshotInvalid(String),
     #[error("http error: {0}")]
     Http(String),
+    /// The runtime answered the action with an error of its own.
+    #[error("http error: {text}")]
+    Refused { text: String, error: IpcError },
     #[error("invalid session id")]
     InvalidSessionId,
     #[error("the request was cancelled")]
     Cancelled,
+}
+
+/// The error object of a refused action's body, when the runtime sent one.
+fn refusal_of(body: &[u8]) -> Option<IpcError> {
+    let value: serde_json::Value = serde_json::from_slice(body).ok()?;
+    serde_json::from_value(value.get("error")?.clone()).ok()
+}
+
+/// A refusal as the envelope the renderer reads (`error.reason` included); any other failure stays one.
+pub(crate) fn refusal_envelope(
+    request_id: &str,
+    answer: Result<IpcResponse, ConnectionError>,
+) -> Result<IpcResponse, ConnectionError> {
+    match answer {
+        Err(ConnectionError::Refused { error, .. }) => Ok(IpcResponse {
+            id: request_id.to_owned(),
+            result: None,
+            error: Some(error),
+        }),
+        other => other,
+    }
 }
 
 /// The runtime answers failures as `{"error":{"code","message"}}` (or a bare
@@ -254,29 +273,6 @@ pub(crate) fn status_error_message(status: u16, body: &[u8]) -> String {
         Some(text) => format!("{text} (status {status})"),
         None => format!("unexpected status {status}"),
     }
-}
-
-/// Exactly one `/` joins the session id and the ref: the runtime rejects an
-/// empty path segment. Each ref segment is percent-encoded.
-pub(crate) fn artifact_url(
-    port: u16,
-    session_id: &str,
-    relative_path: &str,
-    query: &[(&str, String)],
-) -> Result<reqwest::Url, ConnectionError> {
-    let mut url = reqwest::Url::parse(&format!("http://127.0.0.1:{port}/api/artifacts"))
-        .map_err(|error| ConnectionError::Http(error.to_string()))?;
-    {
-        let mut segments = url
-            .path_segments_mut()
-            .map_err(|_| ConnectionError::Http("invalid artifact url".into()))?;
-        segments.push(session_id);
-        segments.extend(relative_path.split('/'));
-    }
-    for (name, value) in query {
-        url.query_pairs_mut().append_pair(name, value);
-    }
-    Ok(url)
 }
 
 /// Session ids are interpolated into runtime URLs; accept only the runtime's
@@ -344,6 +340,12 @@ pub struct ConnectionManager {
 
 #[cfg(test)]
 impl ConnectionManager {
+    pub(crate) async fn set_test_locale(&self, connection_id: &str, locale: &str) {
+        if let Some(handle) = self.connections.lock().await.get_mut(connection_id) {
+            handle.ui_locale = Some(locale.to_owned());
+        }
+    }
+
     /// Registers a connection to a local port without the event stream (tests of `execute`).
     pub(crate) async fn adopt_test_connection(&self, connection_id: &str, port: u16) {
         self.connections.lock().await.insert(
@@ -517,13 +519,7 @@ impl ConnectionManager {
         connection_id: &str,
         request: IpcRequest,
     ) -> Result<IpcResponse, ConnectionError> {
-        let (port, token, ui_locale) = {
-            let connections = self.connections.lock().await;
-            let handle = connections
-                .get(connection_id)
-                .ok_or_else(|| ConnectionError::NotFound(connection_id.to_owned()))?;
-            (handle.port, handle.token.clone(), handle.ui_locale.clone())
-        };
+        let (port, token, ui_locale) = self.client_context(connection_id).await?;
         let post = with_client_headers(
             self.client
                 .post(format!("http://127.0.0.1:{port}/api/action"))
@@ -539,134 +535,16 @@ impl ConnectionManager {
         if !response.status().is_success() {
             let status = response.status().as_u16();
             let body = response.bytes().await.unwrap_or_default();
-            return Err(ConnectionError::Http(status_error_message(status, &body)));
+            let text = status_error_message(status, &body);
+            return Err(match refusal_of(&body) {
+                Some(error) => ConnectionError::Refused { text, error },
+                None => ConnectionError::Http(text),
+            });
         }
         response
             .json()
             .await
             .map_err(|error| ConnectionError::Http(error.to_string()))
-    }
-
-    /// Fetch a session-scoped artifact through the runtime's artifact service.
-    /// The runtime remains the authorization and path-validation owner.
-    /// `export` asks the runtime for a download (`?export=pdf|png|html|zip|…`,
-    /// runtime `ipc/artifact-export-route.ts`) instead of the file itself;
-    /// `options` are a recording's length, frame rate and device view.
-    pub async fn fetch_artifact(
-        &self,
-        connection_id: &str,
-        session_id: &str,
-        relative_path: &str,
-        export: Option<&str>,
-        options: &crate::artifact_preview::ExportOptions,
-    ) -> Result<(String, Vec<u8>), ConnectionError> {
-        let answer = self
-            .fetch_artifact_answer(connection_id, session_id, relative_path, export, options)
-            .await?;
-        Ok((answer.content_type, answer.body))
-    }
-
-    /// [`Self::fetch_artifact`] with the whole answer, for an export that
-    /// reports back what the runtime said about it.
-    pub async fn fetch_artifact_answer(
-        &self,
-        connection_id: &str,
-        session_id: &str,
-        relative_path: &str,
-        export: Option<&str>,
-        options: &crate::artifact_preview::ExportOptions,
-    ) -> Result<ArtifactResponse, ConnectionError> {
-        let mut query: Vec<(&str, String)> = Vec::new();
-        if let Some(format) = export {
-            query.push(("export", format.to_owned()));
-            if let Some(seconds) = options.duration {
-                query.push(("duration", seconds.to_string()));
-            }
-            if let Some(fps) = options.fps {
-                query.push(("fps", fps.to_string()));
-            }
-            if let Some(device) = options.device.as_deref() {
-                query.push(("device", device.to_owned()));
-            }
-        }
-        // An export renders in Chromium first (PDF of a long deck); a video
-        // films the page frame by frame (up to 120 s) and then encodes it.
-        let timeout_secs = match export {
-            Some(format) if crate::artifact_preview::is_video_export(format) => 600,
-            Some(_) => 180,
-            None => 60,
-        };
-        let response = self
-            .artifact_response(
-                connection_id,
-                session_id,
-                relative_path,
-                &query,
-                timeout_secs,
-            )
-            .await?;
-        if !(200..300).contains(&response.status) {
-            return Err(ConnectionError::Http(format!(
-                "artifact request failed with status {}",
-                response.status
-            )));
-        }
-        Ok(response)
-    }
-
-    /// `GET /api/artifacts/<session>/<ref>?<query>` with the private token,
-    /// answered whatever its status (the design preview scheme forwards a
-    /// refusal as such). The runtime owns authorization and path validation.
-    pub async fn artifact_response(
-        &self,
-        connection_id: &str,
-        session_id: &str,
-        relative_path: &str,
-        query: &[(&str, String)],
-        timeout_secs: u64,
-    ) -> Result<ArtifactResponse, ConnectionError> {
-        validate_session_id(session_id)?;
-        let (port, token) = {
-            let connections = self.connections.lock().await;
-            let handle = connections
-                .get(connection_id)
-                .ok_or_else(|| ConnectionError::NotFound(connection_id.to_owned()))?;
-            (handle.port, handle.token.clone())
-        };
-        let url = artifact_url(port, session_id, relative_path, query)?;
-        let response = self
-            .client
-            .get(url)
-            .header("X-Mokun-Token", token)
-            .timeout(Duration::from_secs(timeout_secs))
-            .send()
-            .await
-            .map_err(|error| ConnectionError::Http(error.to_string()))?;
-        let header = |name: reqwest::header::HeaderName| {
-            response
-                .headers()
-                .get(name)
-                .and_then(|value| value.to_str().ok())
-                .map(str::to_owned)
-        };
-        let status = response.status().as_u16();
-        let content_type = header(reqwest::header::CONTENT_TYPE).unwrap_or_default();
-        let csp = header(reqwest::header::CONTENT_SECURITY_POLICY);
-        let export_note = header(reqwest::header::HeaderName::from_static(
-            "x-mokun-export-note",
-        ));
-        let body = response
-            .bytes()
-            .await
-            .map_err(|error| ConnectionError::Http(error.to_string()))?
-            .to_vec();
-        Ok(ArtifactResponse {
-            status,
-            content_type,
-            csp,
-            export_note,
-            body,
-        })
     }
 
     /// The runtime's diagnostics bundle (`GET /api/diagnostics/export`, runtime
@@ -777,6 +655,23 @@ impl ConnectionManager {
             .get(connection_id)
             .ok_or_else(|| ConnectionError::NotFound(connection_id.to_owned()))?;
         Ok((handle.port, handle.token.clone(), self.client.clone()))
+    }
+
+    /// Port, private token and UI language of a connection, for the requests the shell sends itself.
+    pub(crate) async fn client_context(
+        &self,
+        connection_id: &str,
+    ) -> Result<(u16, String, Option<String>), ConnectionError> {
+        let connections = self.connections.lock().await;
+        let handle = connections
+            .get(connection_id)
+            .ok_or_else(|| ConnectionError::NotFound(connection_id.to_owned()))?;
+        Ok((handle.port, handle.token.clone(), handle.ui_locale.clone()))
+    }
+
+    /// The shared loopback client (no proxy) every runtime request goes through.
+    pub(crate) fn http(&self) -> &reqwest::Client {
+        &self.client
     }
 
     pub async fn disconnect(&self, connection_id: &str) -> Result<(), ConnectionError> {

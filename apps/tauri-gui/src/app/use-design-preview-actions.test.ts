@@ -178,7 +178,7 @@ describe("useDesignPreviewActions", () => {
         _format: string,
         options: { onNote?: (note: string) => void }
       ) => {
-        options.onNote?.("image-only-slides=2,5");
+        options.onNote?.("Slides kept as pictures, not editable: 2, 5.");
         return "/Users/me/Desktop/deck.pptx";
       }) as never
     });
@@ -190,18 +190,9 @@ describe("useDesignPreviewActions", () => {
     );
   });
 
-  it("names a pictures-only PowerPoint like any other, and ignores a note it does not know", async () => {
+  it("names a pictures-only PowerPoint like any other", async () => {
     const { hook } = setup({
-      exportArtifact: (async (
-        _connection: string,
-        _session: string,
-        _ref: string,
-        _format: string,
-        options: { onNote?: (note: string) => void }
-      ) => {
-        options.onNote?.("something-new=1");
-        return "/Users/me/Desktop/deck.pptx";
-      }) as never
+      exportArtifact: async () => "/Users/me/Desktop/deck.pptx"
     });
     act(() => hook.result.current.exportPage({ sessionId: "s1", ref: "d.html" }, "pptx_image"));
     await waitFor(() =>

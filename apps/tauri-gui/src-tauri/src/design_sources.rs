@@ -12,7 +12,7 @@ use serde::Serialize;
 use tauri::State;
 
 use crate::design_handoff::design_action_succeeded;
-use crate::runtime_connection::{IpcRequest, IpcResponse};
+use crate::runtime_connection::{refusal_envelope, IpcRequest, IpcResponse};
 use crate::AppState;
 
 const FETCH_METHOD: &str = "fetchDesignSource";
@@ -47,19 +47,15 @@ async fn run(
     method: &str,
     params: serde_json::Value,
 ) -> Result<IpcResponse, String> {
-    state
-        .connections
-        .execute(
-            connection_id,
-            IpcRequest {
-                id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
-                method: method.to_owned(),
-                session_id: None,
-                params: Some(params),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())
+    let id = format!("tauri-grant-{}", uuid::Uuid::new_v4());
+    let request = IpcRequest {
+        id: id.clone(),
+        method: method.to_owned(),
+        session_id: None,
+        params: Some(params),
+    };
+    let answer = state.connections.execute(connection_id, request).await;
+    refusal_envelope(&id, answer).map_err(|error| error.to_string())
 }
 
 /// Fetch a repository with the runtime (shallow, the user's own git sign-in)

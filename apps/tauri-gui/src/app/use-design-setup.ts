@@ -161,7 +161,7 @@ export function useDesignSetup(input: {
       const created = readCreatedSetup(result);
       if (!created) {
         if (!current()) return;
-        const reason = isUnknownMethod(result.error)
+        const reason = isUnknownMethod(result)
           ? uiText("design.setup.runtimeOlder")
           : typeof result.error === "string" && result.error
             ? result.error
@@ -207,9 +207,7 @@ export function useDesignSetup(input: {
               ? uiText("design.website.notRead")
               : uiText("app.design.repositoryNotRead");
           }
-          return isUnknownMethod(linked.error)
-            ? uiText("app.design.cannotFetchRepos")
-            : linked.error;
+          return isUnknownMethod(linked) ? uiText("app.design.cannotFetchRepos") : linked.error;
         }
         await refreshProjects();
         return null;

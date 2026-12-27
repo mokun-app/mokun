@@ -6,16 +6,15 @@ import {
   readChatToolCatalog,
   isToolOn,
   readToolSwitches,
-  switchingGroup,
   switchingTool,
   thousandsOfTokens,
-  tokenTotals,
   withToolSwitches
 } from "./active-tools.js";
 
-const READ = { name: "read_notes", tokens: 400, defaultDeferred: false };
-const WRITE = { name: "write_notes", tokens: 600, defaultDeferred: false };
-const CHART = { name: "make_chart", tokens: 1500, defaultDeferred: true };
+const READ = { name: "read_notes", tokens: 400, defaultDeferred: false, active: true };
+const WRITE = { name: "write_notes", tokens: 600, defaultDeferred: false, active: true };
+const CHART = { name: "make_chart", tokens: 1500, defaultDeferred: true, active: false };
+const UNSAVED = new Map<string, boolean>();
 const GROUPS = [
   { id: "files", label: "Files", tools: [READ, WRITE] },
   { id: "extra", label: "Extra things", tools: [CHART] }
@@ -23,12 +22,11 @@ const GROUPS = [
 const NONE = { disabled: [], enabled: [] };
 
 describe("isToolOn", () => {
-  it("is on unless the default or the user defers it, and a pin wins", () => {
-    expect(isToolOn(READ, NONE)).toBe(true);
-    expect(isToolOn(CHART, NONE)).toBe(false);
-    expect(isToolOn(READ, { disabled: ["read_notes"], enabled: [] })).toBe(false);
-    expect(isToolOn(CHART, { disabled: [], enabled: ["make_chart"] })).toBe(true);
-    expect(isToolOn(READ, { disabled: ["read_notes"], enabled: ["read_notes"] })).toBe(true);
+  it("shows the runtime's state until an unsaved flip overrides it", () => {
+    expect(isToolOn(READ, UNSAVED)).toBe(true);
+    expect(isToolOn(CHART, UNSAVED)).toBe(false);
+    expect(isToolOn(CHART, new Map([["make_chart", true]]))).toBe(true);
+    expect(isToolOn(READ, new Map([["read_notes", false]]))).toBe(false);
   });
 });
 
@@ -51,18 +49,6 @@ describe("switchingTool", () => {
     const pinned = switchingTool(CHART, true, NONE);
     expect(pinned).toEqual({ disabled: [], enabled: ["make_chart"] });
     expect(switchingTool(CHART, false, pinned)).toEqual(NONE);
-  });
-});
-
-describe("tokenTotals", () => {
-  it("counts the tools still on against all listed tools", () => {
-    expect(tokenTotals(GROUPS, NONE)).toEqual({ on: 1000, all: 2500 });
-    expect(
-      tokenTotals(GROUPS, { disabled: ["write_notes", "unknown_tool"], enabled: ["make_chart"] })
-    ).toEqual({
-      on: 1900,
-      all: 2500
-    });
   });
 });
 
@@ -93,7 +79,7 @@ describe("readChatToolCatalog", () => {
     const choice = {
       id: "whiteboards",
       label: "Whiteboards",
-      tools: [{ name: "draw_board", tokens: 90, defaultDeferred: true }]
+      tools: [{ name: "draw_board", tokens: 90, defaultDeferred: true, active: false }]
     };
     expect(readChatToolCatalog({ groups: [], onboarding: [choice] })).toEqual({
       groups: [],
@@ -118,9 +104,16 @@ describe("readChatToolCatalog", () => {
       {
         id: "web",
         label: "Web",
-        tools: [{ name: "fetch_page", tokens: 120, defaultDeferred: false }]
+        tools: [{ name: "fetch_page", tokens: 120, defaultDeferred: false, active: false }]
       }
     ]);
+  });
+
+  it("keeps the runtime's token totals", () => {
+    expect(readChatToolCatalog({ groups: [], tokensOn: 10, tokensAll: 30 })).toMatchObject({
+      tokensOn: 10,
+      tokensAll: 30
+    });
   });
 
   it("rejects a result without groups", () => {
@@ -152,24 +145,14 @@ describe("onboarding groups", () => {
     id: "web",
     label: "Web",
     tools: [
-      { name: "fetch_page", tokens: 10, defaultDeferred: false },
-      { name: "find_pages", tokens: 20, defaultDeferred: true }
+      { name: "fetch_page", tokens: 10, defaultDeferred: false, active: true },
+      { name: "find_pages", tokens: 20, defaultDeferred: true, active: false }
     ]
   };
 
   it("is on only while all of its tools are on", () => {
-    expect(isGroupOn(web, { disabled: [], enabled: ["find_pages"] })).toBe(true);
-    expect(isGroupOn(web, NONE)).toBe(false);
-    expect(isGroupOn(web, { disabled: ["fetch_page"], enabled: ["find_pages"] })).toBe(false);
-  });
-
-  it("switches every tool of a group at once, sorted", () => {
-    const off = switchingGroup(web, false, { disabled: ["zz_tool"], enabled: ["find_pages"] });
-    expect(off).toEqual({ disabled: ["fetch_page", "zz_tool"], enabled: [] });
-    expect(switchingGroup(web, true, off)).toEqual({
-      disabled: ["zz_tool"],
-      enabled: ["find_pages"]
-    });
+    expect(isGroupOn(web, new Map([["find_pages", true]]))).toBe(true);
+    expect(isGroupOn(web, UNSAVED)).toBe(false);
   });
 
   it("summarizes known groups and none else", () => {
