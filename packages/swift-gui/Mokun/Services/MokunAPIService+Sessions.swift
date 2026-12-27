@@ -1,3 +1,4 @@
+import MokunGUIKit
 import Foundation
 
 private struct OlderMessagesActionEnvelope: Decodable {
@@ -11,8 +12,7 @@ private struct OlderMessagesActionEnvelope: Decodable {
     let error: IpcError?
 }
 
-/// The detached decoder exclusively owns these values until it returns them to
-/// the main actor; no mutable transcript state is shared with the worker.
+/// Owned by the detached decoder until it returns them to the main actor; nothing mutable is shared.
 private struct DecodedOlderMessagesPage: @unchecked Sendable {
     let messages: [StoreMessage]
     let olderAvailable: Bool

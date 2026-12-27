@@ -1,3 +1,4 @@
+import MokunGUIKit
 import Foundation
 
 /// One call of an assistant row (`StoreMessage.toolCalls`); only its presence matters here.

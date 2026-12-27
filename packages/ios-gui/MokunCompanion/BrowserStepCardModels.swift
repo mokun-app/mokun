@@ -25,50 +25,6 @@ enum BrowserPaneRequest: Equatable {
     }
 }
 
-/// What one finished `browser` rail step says about the page (runtime `BrowserStepFacts`). Decodes
-/// leniently: a reshaped part reads as absent, never as a dropped step.
-struct BrowserStepFacts: Codable, Hashable {
-    var label: String? = nil
-    var url: String? = nil
-    var tabId: String? = nil
-    var foldedInto: String? = nil
-    var card: BrowserStepCard? = nil
-
-    private enum CodingKeys: String, CodingKey { case label, url, tabId, foldedInto, card }
-
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        label = try? c.decodeIfPresent(String.self, forKey: .label)
-        url = try? c.decodeIfPresent(String.self, forKey: .url)
-        tabId = try? c.decodeIfPresent(String.self, forKey: .tabId)
-        foldedInto = try? c.decodeIfPresent(String.self, forKey: .foldedInto)
-        card = try? c.decodeIfPresent(BrowserStepCard.self, forKey: .card)
-    }
-}
-
-/// The step card of one stretch of browser calls; the first step of the stretch carries it.
-struct BrowserStepCard: Codable, Hashable {
-    struct Step: Codable, Hashable {
-        let stepId: String
-        let label: String
-        let phase: PresentationPhase
-    }
-
-    let stepIds: [String]
-    let phase: PresentationPhase
-    let count: Int
-    let host: String?
-    let title: String
-    let steps: [Step]
-    let show: BrowserPaneTarget?
-}
-
-/// Where "show in the browser pane" goes: the tab `tabId`, else the open tab on `url`.
-struct BrowserPaneTarget: Codable, Hashable {
-    let url: String
-    var tabId: String? = nil
-}
-
 extension TurnStepSnapshot {
     /// A later step of a folded stretch: the card of the stretch's first step draws it.
     var isFoldedBrowserStep: Bool { browser?.foldedInto != nil }

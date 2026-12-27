@@ -1,3 +1,4 @@
+import MokunGUIKit
 import SwiftUI
 
 /// Connects the Design tab's store to the shell (kept out of `ContentView`):

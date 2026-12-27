@@ -11,42 +11,6 @@
 import MokunGUIKit
 import Foundation
 
-/// What a running write step says about its draft; the preview reloads the draft per `revision`.
-struct DesignDraftStep: Codable, Hashable {
-    /// The chat file the write targets, as the page route names it.
-    let ref: String
-    /// Strictly increasing; changes whenever the served draft changes.
-    let revision: Int
-    let startedAt: TimeInterval
-    /// The served draft renders something; false while the page is a head or an unfinished script.
-    let visible: Bool
-    /// Characters of source streamed so far.
-    let chars: Int
-
-    private enum CodingKeys: String, CodingKey { case ref, revision, startedAt, visible, chars }
-
-    init(ref: String, revision: Int, startedAt: TimeInterval = 0, visible: Bool = true, chars: Int = 0) {
-        self.ref = ref
-        self.revision = revision
-        self.startedAt = startedAt
-        self.visible = visible
-        self.chars = chars
-    }
-
-    /// Missing or mistyped fields leave an unusable draft (`isUsable` false) instead of failing the step it rides on.
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        ref = (try? container.decode(String.self, forKey: .ref)) ?? ""
-        revision = (try? container.decode(Int.self, forKey: .revision)) ?? -1
-        startedAt = (try? container.decode(Double.self, forKey: .startedAt)) ?? 0
-        // A runtime that does not say publishes visible drafts only.
-        visible = (try? container.decode(Bool.self, forKey: .visible)) ?? true
-        chars = max(0, (try? container.decode(Int.self, forKey: .chars)) ?? 0)
-    }
-
-    var isUsable: Bool { !ref.isEmpty && revision >= 0 }
-}
-
 /// The source of a page as the model has streamed it so far (runtime
 /// `?view=design&draft=1&source=1`): the newest part of the text and how long the whole is.
 struct DesignDraftSource: Equatable {

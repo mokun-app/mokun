@@ -1,3 +1,4 @@
+import MokunGUIKit
 import SwiftUI
 
 /// One step of a merged row that has a body to open: its own message and expand kind.

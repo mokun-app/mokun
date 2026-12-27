@@ -1,3 +1,4 @@
+import MokunGUIKit
 import SwiftUI
 import AppKit
 
@@ -9,12 +10,11 @@ extension ChatView {
         let chatDocumentTopOffset = viewport.documentTopOffset
         let distanceFromBottom = viewport.distanceFromBottom
 
-        // Outer VStack carries .frame(maxWidth: .infinity); inner VStack is
-        // capped at contentColumnWidth. Two separate views, one frame each —
-        // avoids the double .frame(maxWidth:) recursive layout storm.
-        // Layout viewport: virtualize from clip-normalized document-top offset;
-        // pin the tail while auto-following. The scroll anchor plane keeps the
-        // clip still while rows above it change height.
+        // Outer VStack carries .frame(maxWidth: .infinity); inner VStack is capped at
+        // contentColumnWidth. Two views, one frame each — avoids the double
+        // .frame(maxWidth:) recursive layout storm. Layout viewport: virtualize from the
+        // clip-normalized document-top offset; pin the tail while auto-following. The
+        // scroll anchor plane keeps the clip still while rows above it change height.
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 if let state = apiService.currentState {

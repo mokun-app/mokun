@@ -1,8 +1,9 @@
+import MokunGUIKit
 import SwiftUI
 
 /// The chat's sub-agent runs with their cups and states, running ones first; a row opens the run's page.
 struct ChatInfoAgents: View {
-    let runs: [CompanionSubAgentRun]
+    let runs: [SubAgentRunPresentation]
 
     var body: some View {
         if runs.isEmpty {
@@ -47,7 +48,7 @@ struct SubAgentCup: View {
 }
 
 private struct ChatInfoAgentRow: View {
-    let run: CompanionSubAgentRun
+    let run: SubAgentRunPresentation
 
     var body: some View {
         HStack(spacing: CompanionSpace.s10) {

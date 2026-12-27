@@ -7,7 +7,7 @@ func resolveCompanionAgentRun(
     toolCallIds: [String],
     agentId: String?,
     in messages: [ChatMessage]
-) -> CompanionSubAgentRun? {
+) -> SubAgentRunPresentation? {
     let runs = messages.compactMap(\.subAgentRun)
     let calls = Set(toolCallIds.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty })
     if !calls.isEmpty,
@@ -79,7 +79,7 @@ struct TurnAgentRailRow: View {
         }
     }
 
-    private func runLine(_ run: CompanionSubAgentRun?, running: Bool, failed: Bool) -> some View {
+    private func runLine(_ run: SubAgentRunPresentation?, running: Bool, failed: Bool) -> some View {
         HStack(spacing: CompanionSpace.s8) {
             cup(run?.icon)
             Text(run?.name ?? String(localized: "Sub-agent"))
@@ -128,7 +128,7 @@ struct TurnAgentRailRow: View {
 /// The run detail of the info sheet, presented from the transcript row.
 private struct TurnAgentDetailSheet: View {
     let key: SubAgentRunKey
-    let runs: [CompanionSubAgentRun]
+    let runs: [SubAgentRunPresentation]
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

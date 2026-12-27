@@ -317,16 +317,7 @@ enum AgentStatePatchPlane {
             delta["upsert"] = messages
             prepared["messagesDelta"] = delta
         }
-        if var delta = patch["liveTurnDelta"] as? [String: Any] {
-            if let upsert = delta["upsertSteps"], let steps = try? IpcJSON.decode(upsert) as [TurnStepSnapshot] {
-                delta["upsertSteps"] = steps
-            }
-            if let files = delta["filesChanged"], !(files is NSNull),
-               let summary = try? IpcJSON.decode(files) as TurnFilesChangedSummary {
-                delta["filesChanged"] = summary
-            }
-            prepared["liveTurnDelta"] = delta
-        }
+        predecode(&prepared, "liveTurnDelta", as: LiveTurnDelta.self)
         predecode(&prepared, "liveTurnPresentation", as: LiveTurnPresentation.self)
         predecode(&prepared, "toolCallRecords", as: [ToolCallRecord].self)
         predecode(&prepared, "activeSubAgents", as: [SubAgentInfo].self)

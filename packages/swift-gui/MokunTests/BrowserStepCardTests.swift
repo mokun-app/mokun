@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import MokunGUIKit
 import XCTest
 @testable import Mokun
 
@@ -58,8 +59,8 @@ final class BrowserStepCardTests: XCTestCase {
 
     func testAStretchOfOneCallStaysTheOrdinaryRow() {
         let card = BrowserStepCard(
-            phase: "completed", count: 1, title: "Browser",
-            steps: [.init(stepId: "a", label: "Opens /", phase: "completed")])
+            phase: .completed, count: 1, title: "Browser",
+            steps: [.init(stepId: "a", label: "Opens /", phase: .completed)])
         XCTAssertFalse(card.drawsAsCard)
     }
 
@@ -79,25 +80,25 @@ final class BrowserStepCardTests: XCTestCase {
 
     // MARK: What the card says
 
-    private func card(_ phase: String, host: String? = "localhost:5173", url: String = "http://localhost:5173/login", labels: [String] = ["opens /login", "types email", "clicks Sign in"]) -> BrowserStepCard {
+    private func card(_ phase: PresentationPhase, host: String? = "localhost:5173", url: String = "http://localhost:5173/login", labels: [String] = ["opens /login", "types email", "clicks Sign in"]) -> BrowserStepCard {
         BrowserStepCard(
             phase: phase, count: labels.count, title: "t", host: host,
-            steps: labels.enumerated().map { .init(stepId: "s\($0.offset)", label: $0.element, phase: $0.offset == labels.count - 1 ? phase : "completed") },
+            steps: labels.enumerated().map { .init(stepId: "s\($0.offset)", label: $0.element, phase: $0.offset == labels.count - 1 ? phase : .completed) },
             show: .init(url: url, tabId: "tab-2"))
     }
 
     func testTheTitleIsThePageTitleOfTheOpenTabElseTheHost() {
         let tabs = [BrowserPaneTab(id: "tab-2", title: "Sign in · Garden", url: "http://localhost:5173/login", active: true)]
-        XCTAssertEqual(BrowserCardPresentation.title(card("completed"), tabs: tabs), "Sign in · Garden")
-        XCTAssertEqual(BrowserCardPresentation.title(card("completed"), tabs: []), "localhost:5173")
+        XCTAssertEqual(BrowserCardPresentation.title(card(.completed), tabs: tabs), "Sign in · Garden")
+        XCTAssertEqual(BrowserCardPresentation.title(card(.completed), tabs: []), "localhost:5173")
         let untitled = [BrowserPaneTab(id: "tab-2", title: "", url: "http://localhost:5173/login", active: true)]
-        XCTAssertEqual(BrowserCardPresentation.title(card("completed"), tabs: untitled), "localhost:5173")
+        XCTAssertEqual(BrowserCardPresentation.title(card(.completed), tabs: untitled), "localhost:5173")
     }
 
     func testTheAddressNeverRepeatsTheHostTheTitleHolds() {
-        XCTAssertEqual(BrowserCardPresentation.address(card("completed"), title: "Sign in · Garden"), "localhost:5173/login")
-        XCTAssertEqual(BrowserCardPresentation.address(card("completed"), title: "localhost:5173"), "/login")
-        let root = card("completed", url: "http://localhost:5173/")
+        XCTAssertEqual(BrowserCardPresentation.address(card(.completed), title: "Sign in · Garden"), "localhost:5173/login")
+        XCTAssertEqual(BrowserCardPresentation.address(card(.completed), title: "localhost:5173"), "/login")
+        let root = card(.completed, url: "http://localhost:5173/")
         XCTAssertNil(BrowserCardPresentation.address(root, title: "localhost:5173"))
         XCTAssertEqual(BrowserCardPresentation.address(root, title: "Home"), "localhost:5173")
     }
@@ -125,17 +126,17 @@ final class BrowserStepCardTests: XCTestCase {
 
     func testTheHeadingIsOnlyWhatHeaderAndAddressDoNotSay() {
         let tabs = [BrowserPaneTab(id: "tab-2", title: "Sign in · Garden", url: "http://localhost:5173/login", active: true)]
-        XCTAssertEqual(BrowserCardPresentation.heading(card("completed"), tabs: tabs), "Sign in · Garden")
-        XCTAssertNil(BrowserCardPresentation.heading(card("completed"), tabs: []))
-        let blank = BrowserStepCard(phase: "completed", count: 2, title: "Browser · 2 steps")
+        XCTAssertEqual(BrowserCardPresentation.heading(card(.completed), tabs: tabs), "Sign in · Garden")
+        XCTAssertNil(BrowserCardPresentation.heading(card(.completed), tabs: []))
+        let blank = BrowserStepCard(phase: .completed, count: 2, title: "Browser · 2 steps")
         XCTAssertNil(BrowserCardPresentation.heading(blank, tabs: []))
     }
 
     func testARunningCardNamesOnlyTheCurrentStepAndAFinishedOneNone() {
-        XCTAssertEqual(BrowserCardPresentation.outcome(card("running")), .running(step: "Clicks Sign in"))
-        XCTAssertEqual(BrowserCardPresentation.outcome(card("completed")), .finished)
-        XCTAssertEqual(BrowserCardPresentation.outcome(card("failed")), .failed)
-        XCTAssertEqual(BrowserCardPresentation.outcome(card("cancelled")), .ended)
+        XCTAssertEqual(BrowserCardPresentation.outcome(card(.running)), .running(step: "Clicks Sign in"))
+        XCTAssertEqual(BrowserCardPresentation.outcome(card(.completed)), .finished)
+        XCTAssertEqual(BrowserCardPresentation.outcome(card(.failed)), .failed)
+        XCTAssertEqual(BrowserCardPresentation.outcome(card(.cancelled)), .ended)
     }
 
     func testOnlyTheOlderStepsFoldBehindTheToggle() {
@@ -212,7 +213,7 @@ final class BrowserStepCardSnapshotTests: XCTestCase {
 
     private func steps(_ labels: [String], running: Bool) -> [BrowserStepCard.Step] {
         labels.enumerated().map { index, label in
-            .init(stepId: "s\(index)", label: label, phase: running && index == labels.count - 1 ? "running" : "completed")
+            .init(stepId: "s\(index)", label: label, phase: running && index == labels.count - 1 ? .running : .completed)
         }
     }
 
@@ -221,19 +222,19 @@ final class BrowserStepCardSnapshotTests: XCTestCase {
         "taking a screenshot", "clicking “Tickets”"
     ]
 
-    private func card(phase: String, image: String?, count: Int = 5, host: String? = "garden.test:8099") -> BrowserStepCard {
+    private func card(phase: PresentationPhase, image: String?, count: Int = 5, host: String? = "garden.test:8099") -> BrowserStepCard {
         let used = Array(labels.prefix(count))
-        var steps = steps(used, running: phase == "running")
-        if phase == "failed", !steps.isEmpty { steps[steps.count - 1] = .init(stepId: "s\(count - 1)", label: used[count - 1], phase: "failed") }
+        var steps = steps(used, running: phase == .running)
+        if phase == .failed, !steps.isEmpty { steps[steps.count - 1] = .init(stepId: "s\(count - 1)", label: used[count - 1], phase: .failed) }
         return BrowserStepCard(
             phase: phase, count: count, title: "Browser · \(host ?? "") · \(count) steps", host: host, steps: steps,
             show: .init(url: "http://garden.test:8099/fair"), image: image)
     }
 
-    private func ownBrowserCard(phase: String, host: String?, name: String, image: String? = nil) -> BrowserStepCard {
+    private func ownBrowserCard(phase: PresentationPhase, host: String?, name: String, image: String? = nil) -> BrowserStepCard {
         BrowserStepCard(
             phase: phase, count: 2, title: name, host: host,
-            steps: steps(["looking at open tabs", "reading the page"], running: phase == "running"),
+            steps: steps(["looking at open tabs", "reading the page"], running: phase == .running),
             ownBrowser: name, image: image)
     }
 
@@ -288,26 +289,26 @@ final class BrowserStepCardSnapshotTests: XCTestCase {
         let prefix = ProcessInfo.processInfo.environment["MOKUN_CARD_RENDER_PREFIX"] ?? "browser-card"
         defer { MokunAPIService.shared.currentState = nil }
         try seedTab(title: "Garden Fair 2027 · Tickets and talks")
-        try await write(BrowserStepCardView(card: card(phase: "running", image: page)), name: "\(prefix)-1-running", width: 680, to: dir)
-        try await write(BrowserStepCardView(card: card(phase: "running", image: nil, count: 2)), name: "\(prefix)-1b-running-no-image", width: 680, to: dir)
+        try await write(BrowserStepCardView(card: card(phase: .running, image: page)), name: "\(prefix)-1-running", width: 680, to: dir)
+        try await write(BrowserStepCardView(card: card(phase: .running, image: nil, count: 2)), name: "\(prefix)-1b-running-no-image", width: 680, to: dir)
         try seedTab(title: "Garden Fair 2027 · Tickets and talks")
-        try await write(BrowserStepCardView(card: card(phase: "completed", image: page)), name: "\(prefix)-2-finished", width: 680, to: dir)
-        try await write(BrowserStepCardView(card: card(phase: "failed", image: page, count: 4)), name: "\(prefix)-3-failed", width: 680, to: dir)
-        try await write(BrowserStepCardView(card: card(phase: "cancelled", image: page, count: 3)), name: "\(prefix)-3b-ended", width: 680, to: dir)
+        try await write(BrowserStepCardView(card: card(phase: .completed, image: page)), name: "\(prefix)-2-finished", width: 680, to: dir)
+        try await write(BrowserStepCardView(card: card(phase: .failed, image: page, count: 4)), name: "\(prefix)-3-failed", width: 680, to: dir)
+        try await write(BrowserStepCardView(card: card(phase: .cancelled, image: page, count: 3)), name: "\(prefix)-3b-ended", width: 680, to: dir)
         try seedTab(title: nil)
-        try await write(BrowserStepCardView(card: card(phase: "completed", image: nil)), name: "\(prefix)-4-no-image", width: 680, to: dir)
+        try await write(BrowserStepCardView(card: card(phase: .completed, image: nil)), name: "\(prefix)-4-no-image", width: 680, to: dir)
         try seedTab(title: "Garden Fair 2027")
-        try await write(BrowserStepCardView(card: card(phase: "completed", image: page)), name: "\(prefix)-6-narrow", width: 340, to: dir)
+        try await write(BrowserStepCardView(card: card(phase: .completed, image: page)), name: "\(prefix)-6-narrow", width: 340, to: dir)
         let two = VStack(alignment: .leading, spacing: 10) {
-            BrowserStepCardView(card: card(phase: "completed", image: page, count: 3))
-            BrowserStepCardView(card: card(phase: "running", image: page, host: "docs.garden.test"))
+            BrowserStepCardView(card: card(phase: .completed, image: page, count: 3))
+            BrowserStepCardView(card: card(phase: .running, image: page, host: "docs.garden.test"))
         }
         try await write(two, name: "\(prefix)-5-two-groups", width: 680, to: dir)
-        try await write(BrowserStepCardView(card: card(phase: "completed", image: page), startsExpanded: true), name: "\(prefix)-7-expanded", width: 680, to: dir)
+        try await write(BrowserStepCardView(card: card(phase: .completed, image: page), startsExpanded: true), name: "\(prefix)-7-expanded", width: 680, to: dir)
         let own = VStack(alignment: .leading, spacing: 16) {
-            BrowserStepCardView(card: ownBrowserCard(phase: "completed", host: nil, name: "Google Chrome"))
-            BrowserStepCardView(card: ownBrowserCard(phase: "running", host: "garden.test", name: "Microsoft Edge"))
-            BrowserStepCardView(card: ownBrowserCard(phase: "completed", host: "garden.test", name: "Microsoft Edge", image: page))
+            BrowserStepCardView(card: ownBrowserCard(phase: .completed, host: nil, name: "Google Chrome"))
+            BrowserStepCardView(card: ownBrowserCard(phase: .running, host: "garden.test", name: "Microsoft Edge"))
+            BrowserStepCardView(card: ownBrowserCard(phase: .completed, host: "garden.test", name: "Microsoft Edge", image: page))
         }
         try await write(own, name: "\(prefix)-8-own-browser", width: 680, to: dir)
     }

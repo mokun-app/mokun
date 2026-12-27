@@ -3,8 +3,8 @@ import XCTest
 @testable import MokunCompanion
 
 final class CompanionChatInfoTests: XCTestCase {
-    private func run(_ id: String, _ status: String) -> CompanionSubAgentRun {
-        CompanionSubAgentRun(agentId: id, name: "Agent \(id)", status: status)
+    private func run(_ id: String, _ status: String) -> SubAgentRunPresentation {
+        SubAgentRunPresentation(agentId: id, name: "Agent \(id)", status: status)
     }
 
     private func message(_ id: String, role: String = "assistant", urls: [String] = []) -> ChatMessage {

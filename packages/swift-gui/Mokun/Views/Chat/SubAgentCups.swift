@@ -59,7 +59,7 @@ struct SubAgentCups: View {
         let record = startId.flatMap { id in messages.first { $0.id == id }?.subAgentRun }
         let steps = record.map { $0.steps.count + ($0.omittedSteps ?? 0) } ?? 0
         let activity = isRunning ? subAgentLiveActionLabel(agent.currentAction) ?? record?.activity : nil
-        let outcome = record.map { SubAgentRunStatus(recordStatus: $0.status) }
+        let outcome = record.map { SubAgentRunStatus(recordStatus: $0.status ?? "") }
         let summary = subAgentCupSummary(name: agent.name, activity: activity, stepCount: steps)
         return Button {
             guard let startId else { return }

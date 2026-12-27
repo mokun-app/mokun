@@ -1,3 +1,4 @@
+import MokunGUIKit
 import SwiftUI
 
 /// An HTML page in the chat Canvas: the Design preview's page view

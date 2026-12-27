@@ -6,7 +6,7 @@ import SwiftUI
 struct ChatInfoSheet: View {
     let title: String
     @Binding var slot: ChatInfoSlot
-    let runs: [CompanionSubAgentRun]
+    let runs: [SubAgentRunPresentation]
     let backgroundTasks: [CompanionBackgroundTask]
     let sources: [MessageCitation]
     let projectId: String

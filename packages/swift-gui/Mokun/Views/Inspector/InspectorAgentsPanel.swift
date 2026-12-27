@@ -191,14 +191,14 @@ private struct InspectorAgentRow: View {
 
     /// "Done · 38 steps · 10m 4s" — the outcome word first, then what the run cost.
     private var outcomeLine: String {
-        [display.status.summaryLabel, facts(nowMs: display.endedAtMs ?? display.startedAtMs)].joined(separator: " · ")
+        [display.status.summaryLabel, facts(nowMs: display.endedAtMs ?? display.startedAtMs ?? 0)].joined(separator: " · ")
     }
 
     /// "12 steps · 1m 17s · 412k tokens"
     private func facts(nowMs: TimeInterval) -> String {
         [
             subAgentStepCountLabel(display.stepCount),
-            subAgentElapsedLabel(fromMs: display.startedAtMs, toMs: nowMs),
+            display.startedAtMs.map { subAgentElapsedLabel(fromMs: $0, toMs: nowMs) },
             subAgentUsageLabel(display.usage)
         ]
         .compactMap { $0 }

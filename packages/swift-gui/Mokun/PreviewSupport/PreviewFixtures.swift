@@ -1,3 +1,4 @@
+import MokunGUIKit
 import Foundation
 
 /// Loads golden IPC JSON under `Mokun/Fixtures/` for `#Preview` and decode tests.

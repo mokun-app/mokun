@@ -42,12 +42,12 @@ enum ChatInfoSlot: String, CaseIterable, Identifiable {
 /// What the info sheet derives from the transcript's run records and citations.
 enum ChatInfoFacts {
     /// Sub-agent runs still working; the count the toolbar badge and the Sub-Agents slot show.
-    static func runningCount(_ runs: [CompanionSubAgentRun]) -> Int {
+    static func runningCount(_ runs: [SubAgentRunPresentation]) -> Int {
         runs.filter(\.isRunning).count
     }
 
     /// The running count a slot carries; only Sub-Agents and Background count anything.
-    static func badge(for slot: ChatInfoSlot, runs: [CompanionSubAgentRun], tasks: [CompanionBackgroundTask]) -> Int {
+    static func badge(for slot: ChatInfoSlot, runs: [SubAgentRunPresentation], tasks: [CompanionBackgroundTask]) -> Int {
         switch slot {
         case .agents: return runningCount(runs)
         case .background: return BackgroundTaskFacts.runningCount(tasks)
@@ -56,12 +56,12 @@ enum ChatInfoFacts {
     }
 
     /// The "⋯" badge: running sub-agents plus running background commands.
-    static func menuBadge(runs: [CompanionSubAgentRun], tasks: [CompanionBackgroundTask]) -> Int {
+    static func menuBadge(runs: [SubAgentRunPresentation], tasks: [CompanionBackgroundTask]) -> Int {
         runningCount(runs) + BackgroundTaskFacts.runningCount(tasks)
     }
 
     /// Running runs first, each group in transcript order.
-    static func orderedRuns(_ runs: [CompanionSubAgentRun]) -> [CompanionSubAgentRun] {
+    static func orderedRuns(_ runs: [SubAgentRunPresentation]) -> [SubAgentRunPresentation] {
         runs.filter(\.isRunning) + runs.filter { !$0.isRunning }
     }
 

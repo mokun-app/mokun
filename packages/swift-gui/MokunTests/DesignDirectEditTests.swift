@@ -1,3 +1,4 @@
+import MokunGUIKit
 import CoreGraphics
 import XCTest
 @testable import Mokun

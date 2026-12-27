@@ -584,7 +584,7 @@
 		FOLDTRA001 /* Services/MokunAPIService+FolderTranscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = FOLDTRA011 /* Services/MokunAPIService+FolderTranscription.swift */; };
 		FOLDTRM001 /* FolderTranscriptionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FOLDTRM011 /* FolderTranscriptionModel.swift */; };
 		FOLDTRT001 /* FolderTranscriptionModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FOLDTRT011 /* FolderTranscriptionModelTests.swift */; };
-		FUPCHIP01 /* Models/FollowUpsPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = FUPCHIP02 /* Models/FollowUpsPresentation.swift */; };
+		FUPCHIP01 /* Models/FollowUpChipsPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = FUPCHIP02 /* Models/FollowUpChipsPolicy.swift */; };
 		FUPCHIP03 /* FollowUpChips.swift in Sources */ = {isa = PBXBuildFile; fileRef = FUPCHIP04 /* FollowUpChips.swift */; };
 		FUPCHIP05 /* FollowUpChipsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FUPCHIP06 /* FollowUpChipsTests.swift */; };
 		GENSTATUS001 /* GenerationStatusPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTATUS011 /* GenerationStatusPresentation.swift */; };
@@ -767,7 +767,6 @@
 		PETBEHAV01 /* CompanionPetBehavior.swift in Sources */ = {isa = PBXBuildFile; fileRef = PETBEHAV11 /* CompanionPetBehavior.swift */; };
 		PETVIEW001 /* CompanionPetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = PETVIEW011 /* CompanionPetView.swift */; };
 		PHOSPHORICONS01 /* App/ProjectAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = PHOSPHORICONS02 /* App/ProjectAppearance.swift */; };
-		PLCMAP01 /* Models/PlacesPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = PLCMAP02 /* Models/PlacesPresentation.swift */; };
 		PLCMAP03 /* PlacesMapModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = PLCMAP04 /* PlacesMapModel.swift */; };
 		PLCMAP05 /* PlacesMapCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = PLCMAP06 /* PlacesMapCard.swift */; };
 		PLCMAP07 /* PlacesMapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = PLCMAP08 /* PlacesMapTests.swift */; };
@@ -1836,7 +1835,7 @@
 		FOLDTRA011 /* Services/MokunAPIService+FolderTranscription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+FolderTranscription.swift"; sourceTree = "<group>"; };
 		FOLDTRM011 /* FolderTranscriptionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderTranscriptionModel.swift; sourceTree = "<group>"; };
 		FOLDTRT011 /* FolderTranscriptionModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderTranscriptionModelTests.swift; sourceTree = "<group>"; };
-		FUPCHIP02 /* Models/FollowUpsPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/FollowUpsPresentation.swift; sourceTree = "<group>"; };
+		FUPCHIP02 /* Models/FollowUpChipsPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/FollowUpChipsPolicy.swift; sourceTree = "<group>"; };
 		FUPCHIP04 /* FollowUpChips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowUpChips.swift; sourceTree = "<group>"; };
 		FUPCHIP06 /* FollowUpChipsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowUpChipsTests.swift; sourceTree = "<group>"; };
 		GENSTATUS011 /* GenerationStatusPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationStatusPresentation.swift; sourceTree = "<group>"; };
@@ -2023,7 +2022,6 @@
 		PETBEHAV11 /* CompanionPetBehavior.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionPetBehavior.swift; sourceTree = "<group>"; };
 		PETVIEW011 /* CompanionPetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionPetView.swift; sourceTree = "<group>"; };
 		PHOSPHORICONS02 /* App/ProjectAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/ProjectAppearance.swift; sourceTree = "<group>"; };
-		PLCMAP02 /* Models/PlacesPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/PlacesPresentation.swift; sourceTree = "<group>"; };
 		PLCMAP04 /* PlacesMapModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacesMapModel.swift; sourceTree = "<group>"; };
 		PLCMAP06 /* PlacesMapCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacesMapCard.swift; sourceTree = "<group>"; };
 		PLCMAP08 /* PlacesMapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacesMapTests.swift; sourceTree = "<group>"; };
@@ -2698,8 +2696,7 @@
 				NATPRV08B /* Services/DesignPreviewSchemeHandler.swift */,
 				BAG00002 /* Models/BrowserAgentModels.swift */,
 				WBNCH0002 /* Models/WorkbenchModels.swift */,
-				PLCMAP02 /* Models/PlacesPresentation.swift */,
-				FUPCHIP02 /* Models/FollowUpsPresentation.swift */,
+				FUPCHIP02 /* Models/FollowUpChipsPolicy.swift */,
 				CMCOMPQUEUE02 /* Models/MokunModels+ComposerQueue.swift */,
 				CMAPPRMODE02 /* Models/MokunModels+ApprovalMode.swift */,
 				AGPATCHPL2 /* Models/AgentStatePatchPlane.swift */,
@@ -4875,8 +4872,7 @@
 				P7FLOW01 /* Services/MokunAPIService+BrowserFlows.swift in Sources */,
 				DVT00007 /* Services/MokunAPIService+BrowserDevtools.swift in Sources */,
 				WBNCH0001 /* Models/WorkbenchModels.swift in Sources */,
-				PLCMAP01 /* Models/PlacesPresentation.swift in Sources */,
-				FUPCHIP01 /* Models/FollowUpsPresentation.swift in Sources */,
+				FUPCHIP01 /* Models/FollowUpChipsPolicy.swift in Sources */,
 				ONEPAGEBODY01 /* WhiteboardCanvasBody.swift in Sources */,
 				WBWEBVIEW1 /* WhiteboardWebView.swift in Sources */,
 				APIONEPAGE001 /* Services/MokunAPIService+Canvas.swift in Sources */,

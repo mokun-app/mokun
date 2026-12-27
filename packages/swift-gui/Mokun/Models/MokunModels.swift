@@ -156,53 +156,6 @@ enum NoticeArgValue: Codable, Hashable {
     }
 }
 
-/// One tool step of a sub-agent run — titles and icons from the runtime's
-/// tool presentation (no client label table).
-struct SubAgentRunStepPresentation: Codable, Hashable, Identifiable {
-    let id: String
-    let toolName: String
-    let title: String
-    let subtitle: String?
-    let icon: PresentationIcon
-    /// `running` | `completed` | `failed`
-    let phase: String
-    let startedAt: TimeInterval
-    let completedAt: TimeInterval?
-    /// The page this step's write streams right now (same shape as `TurnStepSnapshot.designDraft`); live-only.
-    var designDraft: DesignDraftStep? = nil
-}
-
-struct SubAgentRunUsage: Codable, Hashable {
-    let promptTokens: Int?
-    let completionTokens: Int?
-    let costUsd: Double?
-}
-
-struct SubAgentRunPresentation: Codable, Hashable {
-    let agentId: String
-    let name: String
-    /// Drink key of the agent's cup (`SubAgentIcon`); unknown or absent draws the fallback.
-    var icon: String? = nil
-    /// Tool call (`spawn_subagent` / `subagent_task`) that started this run: the step it anchors to.
-    var spawnToolCallId: String? = nil
-    /// The report the run handed the main agent, set when it finishes.
-    var report: String? = nil
-    /// `explore` | `general`
-    let agentType: String
-    let title: String
-    let brief: String
-    /// `running` | `completed` | `failed` | `interrupted`
-    let status: String
-    let resumed: Bool?
-    let startedAt: TimeInterval
-    let endedAt: TimeInterval?
-    let activity: String?
-    let steps: [SubAgentRunStepPresentation]
-    let omittedSteps: Int?
-    let turns: Int?
-    let usage: SubAgentRunUsage?
-}
-
 struct ToolOutcomePresentation: Codable, Hashable {
     let status: String
     let fidelity: ToolFidelityReport?

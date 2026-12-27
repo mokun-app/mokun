@@ -1,9 +1,10 @@
+import MokunGUIKit
 import SwiftUI
 
 /// The run's state in one quiet line: a spinner, the current activity and a ticking clock while it works;
 /// a check and the duration when done; a red "Failed"; "Stopped" for an interrupted run.
 struct SubAgentStatusLine: View {
-    let run: CompanionSubAgentRun
+    let run: SubAgentRunPresentation
 
     var body: some View {
         HStack(spacing: CompanionSpace.s6) {

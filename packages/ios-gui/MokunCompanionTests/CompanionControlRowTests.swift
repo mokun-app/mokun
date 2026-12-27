@@ -1,3 +1,4 @@
+import MokunGUIKit
 import XCTest
 @testable import MokunCompanion
 

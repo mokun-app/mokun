@@ -1,9 +1,10 @@
+import MokunGUIKit
 import XCTest
 @testable import MokunCompanion
 
 final class CompanionSubAgentRunTests: XCTestCase {
-    private func decode(_ json: String) throws -> CompanionSubAgentRun {
-        try JSONDecoder().decode(CompanionSubAgentRun.self, from: Data(json.utf8))
+    private func decode(_ json: String) throws -> SubAgentRunPresentation {
+        try JSONDecoder().decode(SubAgentRunPresentation.self, from: Data(json.utf8))
     }
 
     func testFullRecordDecodes() throws {
@@ -53,11 +54,11 @@ final class CompanionSubAgentRunTests: XCTestCase {
     }
 
     func testElapsedTicksWhileRunningAndFreezesAtTheEnd() {
-        let running = CompanionSubAgentRun(agentId: "a", name: "A", status: "running", startedAt: 10_000)
+        let running = SubAgentRunPresentation(agentId: "a", name: "A", status: "running", startedAt: 10_000)
         XCTAssertEqual(SubAgentRunFacts.elapsed(running, now: Date(timeIntervalSince1970: 25)), 15)
         XCTAssertNil(SubAgentRunFacts.durationText(running))
         XCTAssertNotNil(SubAgentRunFacts.runningSince(running))
-        let done = CompanionSubAgentRun(
+        let done = SubAgentRunPresentation(
             agentId: "a", name: "A", status: "completed", startedAt: 10_000, endedAt: 52_000)
         XCTAssertEqual(SubAgentRunFacts.elapsed(done, now: Date(timeIntervalSince1970: 999)), 42)
         XCTAssertTrue(SubAgentRunFacts.durationText(done)?.contains("42") == true)
@@ -65,24 +66,24 @@ final class CompanionSubAgentRunTests: XCTestCase {
     }
 
     func testNoTimesMeansNoDuration() {
-        let done = CompanionSubAgentRun(agentId: "a", name: "A", status: "completed")
+        let done = SubAgentRunPresentation(agentId: "a", name: "A", status: "completed")
         XCTAssertNil(SubAgentRunFacts.elapsed(done))
         XCTAssertNil(SubAgentRunFacts.durationText(done))
     }
 
     func testResolveFindsTheNewestRecordOfAKeyedRun() {
-        let first = CompanionSubAgentRun(agentId: "a", name: "A", spawnToolCallId: "c1", status: "running")
-        let resumed = CompanionSubAgentRun(agentId: "a", name: "A", spawnToolCallId: "c2", status: "running")
-        let settled = CompanionSubAgentRun(agentId: "a", name: "A", spawnToolCallId: "c1", status: "completed")
+        let first = SubAgentRunPresentation(agentId: "a", name: "A", spawnToolCallId: "c1", status: "running")
+        let resumed = SubAgentRunPresentation(agentId: "a", name: "A", spawnToolCallId: "c2", status: "running")
+        let settled = SubAgentRunPresentation(agentId: "a", name: "A", spawnToolCallId: "c1", status: "completed")
         let key = SubAgentRunKey(first)
         XCTAssertEqual(SubAgentRunFacts.resolve(key, in: [first, resumed, settled])?.status, "completed")
         XCTAssertNil(SubAgentRunFacts.resolve(key, in: [resumed]))
     }
 
     func testActivityIgnoresBlankText() {
-        XCTAssertNil(SubAgentRunFacts.activity(CompanionSubAgentRun(agentId: "a", name: "A", activity: "  \n")))
+        XCTAssertNil(SubAgentRunFacts.activity(SubAgentRunPresentation(agentId: "a", name: "A", activity: "  \n")))
         XCTAssertEqual(
-            SubAgentRunFacts.activity(CompanionSubAgentRun(agentId: "a", name: "A", activity: " Reading x ")),
+            SubAgentRunFacts.activity(SubAgentRunPresentation(agentId: "a", name: "A", activity: " Reading x ")),
             "Reading x")
     }
 }

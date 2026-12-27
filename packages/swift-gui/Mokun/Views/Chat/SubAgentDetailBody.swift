@@ -4,6 +4,7 @@
 // this one view. It resolves the run live from the transcript, so a running
 // agent keeps streaming into it.
 
+import MokunGUIKit
 import SwiftUI
 
 struct SubAgentDetailMetrics {
@@ -123,7 +124,7 @@ private struct SubAgentDetailContent: View {
                 factsText(display, nowMs: context.date.timeIntervalSince1970 * 1000)
             }
         } else {
-            factsText(display, nowMs: display.endedAtMs ?? display.startedAtMs)
+            factsText(display, nowMs: display.endedAtMs ?? display.startedAtMs ?? 0)
         }
     }
 
@@ -134,7 +135,9 @@ private struct SubAgentDetailContent: View {
         if let type = display.agentType, let label = subAgentTypeLabel(type) { parts.append(AttributedString(label)) }
         parts.append(status)
         parts.append(AttributedString(subAgentStepCountLabel(display.stepCount)))
-        parts.append(AttributedString(subAgentElapsedLabel(fromMs: display.startedAtMs, toMs: nowMs)))
+        if let start = display.startedAtMs {
+            parts.append(AttributedString(subAgentElapsedLabel(fromMs: start, toMs: nowMs)))
+        }
         if let usage = subAgentUsageLabel(display.usage) { parts.append(AttributedString(usage)) }
         var line = AttributedString()
         for (index, part) in parts.enumerated() {
@@ -180,7 +183,7 @@ private struct SubAgentDetailContent: View {
                         label: step.title,
                         subtitle: step.subtitle,
                         symbol: step.symbol,
-                        offsetMs: step.startedAtMs.map { $0 - display.startedAtMs },
+                        offsetMs: step.startedAtMs.flatMap { started in display.startedAtMs.map { started - $0 } },
                         isPending: step.phase == .running,
                         isFailed: step.phase == .failed,
                         isLast: index == display.steps.count - 1 && display.pendingActivity == nil

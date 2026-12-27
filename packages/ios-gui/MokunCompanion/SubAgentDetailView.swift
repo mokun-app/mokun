@@ -1,10 +1,11 @@
+import MokunGUIKit
 import SwiftUI
 
 /// One sub-agent run, pushed inside the info sheet: header, task, report and steps, resolved live from the
 /// chat's run records so a running agent keeps updating.
 struct SubAgentDetailView: View {
     let key: SubAgentRunKey
-    let runs: [CompanionSubAgentRun]
+    let runs: [SubAgentRunPresentation]
 
     var body: some View {
         Group {
@@ -27,12 +28,12 @@ struct SubAgentDetailView: View {
 }
 
 private struct SubAgentDetailBody: View {
-    let run: CompanionSubAgentRun
+    let run: SubAgentRunPresentation
     @State private var taskOpen = false
     @State private var reportOpen = true
     @State private var stepsOpen: Bool
 
-    init(run: CompanionSubAgentRun) {
+    init(run: SubAgentRunPresentation) {
         self.run = run
         _stepsOpen = State(initialValue: run.isRunning)
     }
@@ -143,7 +144,7 @@ private struct SubAgentFoldHeader: View {
 }
 
 private struct SubAgentStepRow: View {
-    let step: CompanionSubAgentStep
+    let step: SubAgentRunStepPresentation
 
     var body: some View {
         HStack(alignment: .top, spacing: CompanionSpace.s10) {

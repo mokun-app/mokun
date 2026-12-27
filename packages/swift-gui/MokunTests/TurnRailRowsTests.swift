@@ -285,6 +285,35 @@ final class TurnRailRowFactsTests: XCTestCase {
         return step
     }
 
+    /// A step with every field set: the rail rebuild must hand all of them on.
+    private func fullStep() -> TurnStepSnapshot {
+        TurnStepSnapshot(
+            id: "s1", kind: .tool, phase: .running, title: "Writing plan.md", summary: "Write", subtitle: "docs",
+            icon: .write, reasoning: "why", toolCallId: "c1", toolName: "write_file", argsPreview: "{}",
+            targetPath: "docs/plan.md", mcpServer: "Garden", subAgentId: "a1", resolvedPath: "/work/docs/plan.md",
+            resolvedAccess: "write", command: "ls", startedAt: 1, completedAt: 2, thinkingDurationMs: 3,
+            additions: 4, deletions: 5, diff: "+a", actions: ["opened"], activity: "Writing", liveOutput: "line",
+            mcpApp: McpAppBinding(serverId: "s", toolName: "t", resourceUri: "ui://a"),
+            designDraft: DesignDraftStep(ref: "artifacts/a/a.html", revision: 1),
+            phrases: StepPhraseKeys(titleKey: "step.write"), browser: BrowserStepFacts(url: "http://localhost/"),
+            outcome: "done", program: "ls", messageId: "m1", countsInDiff: true
+        )
+    }
+
+    func testACopyOfAStepKeepsEveryField() {
+        let step = fullStep()
+        let unset = Mirror(reflecting: step).children.filter { Mirror(reflecting: $0.value).displayStyle == .optional
+            && Mirror(reflecting: $0.value).children.isEmpty }
+        XCTAssertEqual(unset.compactMap(\.label), [], "the fixture must set every field")
+        XCTAssertEqual(step.applyingRailStep(step.asRailStep), step)
+        XCTAssertEqual(step.withReasoning("why"), step)
+        var rail = step.asRailStep
+        rail.title = "Wrote plan.md"
+        var expected = step
+        expected.title = "Wrote plan.md"
+        XCTAssertEqual(step.applyingRailStep(rail), expected)
+    }
+
     func testOutcomeAndProgramDecodeFromTheWire() throws {
         let wire = """
         {"id":"s1","kind":"tool","phase":"completed","title":"Ran","summary":"","icon":"terminal",

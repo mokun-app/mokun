@@ -1,115 +1,7 @@
 import Foundation
 import MokunGUIKit
 
-struct MessagePresentation: Codable, Hashable {
-    let kind: PresentationKind
-    let phase: PresentationPhase
-    let title: String
-    let subtitle: String?
-    let summary: String
-    let icon: PresentationIcon
-    let argsPreview: String?
-    let targetPath: String?
-    /// MCP tools: the display name of the owning server.
-    var mcpServer: String? = nil
-    /// Sub-agent tools (`spawn_subagent` / `subagent_task`): the run's agentId.
-    var subAgentId: String? = nil
-    let command: String?
-    let query: String?
-    let startedAt: TimeInterval?
-    let completedAt: TimeInterval?
-    let thinkingDurationMs: Int?
-    /// Catalog keys behind `title` (see `StepPhraseKeys`).
-    var phrases: StepPhraseKeys? = nil
-    /// Cursor/Claude-style green +N from unified diffs / new-file line counts.
-    var additions: Int? = nil
-    /// Cursor/Claude-style red −N from unified diffs.
-    var deletions: Int? = nil
-    /// Whether `additions` / `deletions` belong in a diff total (runtime `countsInDiff`).
-    var countsInDiff: Bool? = nil
-    /// UI-only unified diff (expand). Light open wire strips this; hydrate via fetchMessageDetails.
-    var diff: String? = nil
-    /// Dual-channel expand-only lines — never model history (TokenRing `displayActions`).
-    var actions: [String]? = nil
-    /// Files this call wrote (runtime `writtenPaths`, sidecars dropped): `artifacts/…`
-    /// or absolute paths in the working folder. Source of the created-file cards.
-    var writtenFiles: [String]? = nil
-    /// MCP App view of this result (runtime `contracts/mcp-app-meta.ts`); the page comes
-    /// from `getMcpAppView`. The preserved result body never reaches the client.
-    var mcpApp: McpAppBinding? = nil
-    /// `mark_chapter` row: drawn as a chapter divider, never as a rail step.
-    var chapter: ChapterPresentation? = nil
-    /// `suggest_side_task` row: drawn as a side-task card, never as a rail step.
-    var sideTask: SideTaskPresentation? = nil
-    /// `draft_email` row: drawn as an editable e-mail card, never as a rail step.
-    var emailDraft: EmailDraftPresentation? = nil
-    /// `suggest_followups` row: drawn as chips under the newest turn, never as a rail step.
-    var followUps: FollowUpsPresentation? = nil
-    /// `show_places` row: drawn as a map card, never as a rail step.
-    var places: PlacesPresentation? = nil
-    /// The typed expand body of a finished tool row; absent means the row has no chevron.
-    var detail: StepDetail? = nil
-    /// Short result phrase of a finished step ("8 results"), localized on the wire.
-    var outcome: String? = nil
-    /// The program a shell step runs (`npm`); present while running too.
-    var program: String? = nil
-}
-
-struct TurnStepSnapshot: Codable, Identifiable, Hashable {
-    let id: String
-    let kind: PresentationKind
-    let phase: PresentationPhase
-    let title: String
-    let summary: String
-    let subtitle: String?
-    let icon: PresentationIcon
-    let reasoning: String?
-    let toolCallId: String?
-    let toolName: String?
-    let argsPreview: String?
-    var targetPath: String? = nil
-    /// MCP tools: the display name of the owning server (runtime `mcpServer`).
-    var mcpServer: String? = nil
-    /// Sub-agent tools (`spawn_subagent` / `subagent_task`): the run's agentId.
-    var subAgentId: String? = nil
-    /// Absolute file a running step reads or writes (runtime `resolve-step-target.ts`); live-only.
-    var resolvedPath: String? = nil
-    /// `"write"` when the step writes `resolvedPath`, `"read"` when it only reads it; a string so an unknown value never fails the step.
-    var resolvedAccess: String? = nil
-    /// Shell command body — shown on expand only (collapsed rail stays Running/Ran).
-    var command: String? = nil
-    let startedAt: TimeInterval?
-    var completedAt: TimeInterval? = nil
-    var thinkingDurationMs: Int? = nil
-    var additions: Int? = nil
-    var deletions: Int? = nil
-    /// UI-only unified diff — light wire strips; expand restores via fetchTurnDetails.
-    var diff: String? = nil
-    /// Expand-only action lines from dual-channel tool results.
-    var actions: [String]? = nil
-    /// What a running tool does right now (runtime `display-catalog/tool-progress.ts`); live-only.
-    var activity: String? = nil
-    /// The last lines a running tool printed so far (runtime `liveOutputTail`); live-only.
-    var liveOutput: String? = nil
-    /// Completed MCP tool step with an inline view — see `McpAppBinding`.
-    var mcpApp: McpAppBinding? = nil
-    /// The page a running write step is drafting (live-only); the Design preview shows it.
-    var designDraft: DesignDraftStep? = nil
-    /// Catalog keys behind `title` (see `StepPhraseKeys`).
-    var phrases: StepPhraseKeys? = nil
-    /// `browser` steps: the page, its picture and the card the stretch folds into.
-    var browser: BrowserStepFacts? = nil
-    /// Short result phrase of a finished step ("8 results"), localized on the wire.
-    var outcome: String? = nil
-    /// The program a shell step runs (`npm`); present while running too.
-    var program: String? = nil
-    /// `answer` steps: the transcript message whose prose the rail paints (runtime `messageId`).
-    var messageId: String? = nil
-    /// Whether this step's `additions` / `deletions` belong in a diff total (runtime `countsInDiff`); sum the steps that carry it, never decide which write.
-    var countsInDiff: Bool? = nil
-
-    var titleKey: String? { phrases?.title?.key }
-
+extension TurnStepSnapshot {
     /// The runtime's step title (already in the UI language and phase-aware); a generic
     /// word only for a step that carries none.
     var displayTitle: String {
@@ -118,20 +10,6 @@ struct TurnStepSnapshot: Codable, Identifiable, Hashable {
         return isInFlight
             ? String(localized: "Working") : String(localized: "Action")
     }
-}
-
-struct LiveTurnPresentation: Codable, Hashable {
-    let turnId: String
-    var steps: [TurnStepSnapshot]
-    var startedAt: TimeInterval
-    var collapseSummary: String? = nil
-    /// The runtime's step groups (`build-turn-groups.ts`): membership, fold and header text.
-    var groups: [TurnGroup]? = nil
-    var filesChanged: TurnFilesChangedSummary? = nil
-    /// Created-file cards the finished turn shows under its answer.
-    var deliverableFiles: [TurnDeliverableFile]? = nil
-    /// Wire-only: runtime truncated step bodies for open. Expand must call `fetchTurnDetails`.
-    var bodiesDeferred: Bool? = nil
 }
 
 func presentationSymbolName(_ icon: PresentationIcon) -> String {

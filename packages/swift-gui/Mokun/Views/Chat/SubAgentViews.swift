@@ -156,15 +156,15 @@ struct SubAgentAccordionRow: View {
                 factsText(display, nowMs: context.date.timeIntervalSince1970 * 1000)
             }
         } else {
-            factsText(display, nowMs: display.endedAtMs ?? display.startedAtMs)
+            factsText(display, nowMs: display.endedAtMs ?? display.startedAtMs ?? 0)
         }
     }
 
     private func factsText(_ display: SubAgentRunDisplay, nowMs: TimeInterval) -> some View {
         Text([
             subAgentStepCountLabel(display.stepCount),
-            subAgentElapsedLabel(fromMs: display.startedAtMs, toMs: nowMs)
-        ].joined(separator: " · "))
+            display.startedAtMs.map { subAgentElapsedLabel(fromMs: $0, toMs: nowMs) }
+        ].compactMap { $0 }.joined(separator: " · "))
             .font(MokunType.chatUi(secondaryFontSize))
             .foregroundStyle(MokunTheme.inkMuted)
             .monospacedDigit()

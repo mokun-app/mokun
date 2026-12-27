@@ -136,7 +136,8 @@ struct SubAgentRunDisplay {
     let brief: String
     let agentType: String?
     let status: SubAgentRunStatus
-    let startedAtMs: TimeInterval
+    /// Nil when the record carries no start: no duration is shown then.
+    let startedAtMs: TimeInterval?
     let endedAtMs: TimeInterval?
     let steps: [SubAgentDisplayStep]
     let omittedSteps: Int
@@ -159,13 +160,13 @@ struct SubAgentRunDisplay {
 
 func subAgentRunDisplay(_ run: SubAgentRun, roster: SubAgentInfo?) -> SubAgentRunDisplay {
     let record = run.record
-    let status = SubAgentRunStatus(recordStatus: record.status)
+    let status = SubAgentRunStatus(recordStatus: record.status ?? "")
     let steps = record.steps.map { step in
         SubAgentDisplayStep(
             id: step.id,
             title: step.title,
             subtitle: step.subtitle,
-            symbol: presentationSymbolName(step.icon),
+            symbol: presentationSymbolName(step.icon ?? .tool),
             phase: step.phase == "failed" ? .failed : step.phase == "running" ? .running : .completed,
             startedAtMs: step.startedAt
         )
@@ -177,12 +178,12 @@ func subAgentRunDisplay(_ run: SubAgentRun, roster: SubAgentInfo?) -> SubAgentRu
         if steps.contains(where: { $0.phase == .running && $0.title == activity }) { return nil }
         return activity == steps.last?.title ? nil : activity
     }()
-    let title = subAgentGoalPreview(record.title)
+    let title = subAgentGoalPreview(record.title ?? "")
     return SubAgentRunDisplay(
         name: record.name,
         icon: record.icon ?? roster?.icon,
         title: title.isEmpty ? record.name : title,
-        brief: record.brief,
+        brief: record.brief ?? "",
         agentType: record.agentType,
         status: status,
         startedAtMs: record.startedAt,

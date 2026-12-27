@@ -159,7 +159,7 @@ struct ChatMessage: Codable, Identifiable, Hashable {
     var compaction: CompactionCheckpointPresentation? = nil
     /// Sub-agent run record on a run's start notice, updated in place by the runtime; the rail's
     /// agent row reads it (the notice itself is no transcript row on the phone).
-    var subAgentRun: CompanionSubAgentRun? = nil
+    var subAgentRun: SubAgentRunPresentation? = nil
     /// Wire-only: the actions the runtime offers on this row while the chat is idle
     /// (`agent/presentation/message-actions.ts`). The phone paints regenerate, edit and
     /// rewind; names it does not know are ignored.
@@ -249,89 +249,6 @@ struct CompanionMessagesDelta: Codable {
     var removeIds: [String]? = nil
 }
 
-/// Incremental live-rail update (runtime `ipc/live-turn-delta.ts`). Same turn:
-/// upsert/remove steps by id; a different `turnId` starts a fresh rail.
-/// `collapseSummary` / `groups` / `filesChanged` / `bodiesDeferred` distinguish absent (unchanged) from
-/// explicit `null` (cleared). The runtime's `collapsePhrases` / `deliverableFiles` draw nothing on the phone.
-struct CompanionLiveTurnDelta: Codable {
-    var turnId: String
-    var upsertSteps: [TurnStepSnapshot] = []
-    var removeStepIds: [String]? = nil
-    var startedAt: TimeInterval? = nil
-    var collapseSummary: String? = nil
-    var collapseSummaryPatched = false
-    var groups: [TurnGroup]? = nil
-    var groupsPatched = false
-    var filesChanged: TurnFilesChangedSummary? = nil
-    var filesChangedPatched = false
-    var bodiesDeferred: Bool? = nil
-    var bodiesDeferredPatched = false
-
-    private enum CodingKeys: String, CodingKey {
-        case turnId, upsertSteps, removeStepIds, startedAt, collapseSummary, groups, filesChanged
-        case bodiesDeferred
-    }
-
-    init(turnId: String, upsertSteps: [TurnStepSnapshot] = [], removeStepIds: [String]? = nil) {
-        self.turnId = turnId
-        self.upsertSteps = upsertSteps
-        self.removeStepIds = removeStepIds
-    }
-
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        turnId = try c.decode(String.self, forKey: .turnId)
-        upsertSteps = try c.decodeIfPresent([TurnStepSnapshot].self, forKey: .upsertSteps) ?? []
-        removeStepIds = try c.decodeIfPresent([String].self, forKey: .removeStepIds)
-        startedAt = try c.decodeIfPresent(TimeInterval.self, forKey: .startedAt)
-        collapseSummary = try c.decodeIfPresent(String.self, forKey: .collapseSummary)
-        collapseSummaryPatched = c.contains(.collapseSummary)
-        groups = try c.decodeIfPresent([TurnGroup].self, forKey: .groups)
-        groupsPatched = c.contains(.groups)
-        filesChanged = try c.decodeIfPresent(TurnFilesChangedSummary.self, forKey: .filesChanged)
-        filesChangedPatched = c.contains(.filesChanged)
-        bodiesDeferred = try c.decodeIfPresent(Bool.self, forKey: .bodiesDeferred)
-        bodiesDeferredPatched = c.contains(.bodiesDeferred)
-    }
-
-    func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encode(turnId, forKey: .turnId)
-        try c.encode(upsertSteps, forKey: .upsertSteps)
-        try c.encodeIfPresent(removeStepIds, forKey: .removeStepIds)
-        try c.encodeIfPresent(startedAt, forKey: .startedAt)
-        if collapseSummaryPatched { try c.encode(collapseSummary, forKey: .collapseSummary) }
-        if groupsPatched { try c.encode(groups, forKey: .groups) }
-        if filesChangedPatched { try c.encode(filesChanged, forKey: .filesChanged) }
-        if bodiesDeferredPatched { try c.encode(bodiesDeferred, forKey: .bodiesDeferred) }
-    }
-
-    func applied(to current: LiveTurnPresentation?) -> LiveTurnPresentation {
-        let base = current?.turnId == turnId ? current : nil
-        var steps = base?.steps ?? []
-        if let removeStepIds, !removeStepIds.isEmpty {
-            let remove = Set(removeStepIds)
-            steps.removeAll { remove.contains($0.id) }
-        }
-        for step in upsertSteps {
-            if let index = steps.firstIndex(where: { $0.id == step.id }) {
-                steps[index] = step
-            } else {
-                steps.append(step)
-            }
-        }
-        return LiveTurnPresentation(
-            turnId: turnId,
-            steps: steps,
-            startedAt: startedAt ?? base?.startedAt ?? Date().timeIntervalSince1970 * 1000,
-            collapseSummary: collapseSummaryPatched ? collapseSummary : base?.collapseSummary,
-            groups: groupsPatched ? groups : base?.groups,
-            filesChanged: filesChangedPatched ? filesChanged : base?.filesChanged,
-            bodiesDeferred: bodiesDeferredPatched ? bodiesDeferred : base?.bodiesDeferred
-        )
-    }
-}
-
 /// Subset of the runtime's broadcast `StateSnapshot`. Every field optional so
 /// the same struct decodes both full `state` payloads and partial `statePatch`
 /// payloads; `apply(patch:)` merges the non-nil fields.
@@ -359,7 +276,7 @@ struct CompanionState: Codable {
     /// In-flight turn rail (Cursor-style tool timeline); patchable key.
     var liveTurnPresentation: LiveTurnPresentation?
     /// Incremental live-rail steps; applied onto `liveTurnPresentation`.
-    var liveTurnDelta: CompanionLiveTurnDelta?
+    var liveTurnDelta: LiveTurnDelta?
     /// Incremental transcript upserts during generation (avoids full resync).
     var messagesDelta: CompanionMessagesDelta?
     var attachments: [PendingAttachment]?
@@ -493,7 +410,9 @@ struct CompanionState: Codable {
         liveTurnPresentationPatched = c.contains(.liveTurnPresentation)
         // A rail step this build cannot decode must not drop the whole patch —
         // the same frame usually carries the answer-text append.
-        liveTurnDelta = try? c.decodeIfPresent(CompanionLiveTurnDelta.self, forKey: .liveTurnDelta)
+        // A delta with a part this build cannot read is dropped whole; created files draw nothing here.
+        let delta = try? c.decodeIfPresent(LiveTurnDelta.self, forKey: .liveTurnDelta)
+        liveTurnDelta = delta.flatMap { $0.undecodableKeys.subtracting(["deliverableFiles"]).isEmpty ? $0 : nil }
         messagesDelta = try c.decodeIfPresent(CompanionMessagesDelta.self, forKey: .messagesDelta)
         messagesDeltaPatched = c.contains(.messagesDelta)
         // Chip rows are a hint surface — a new field shape must not drop the frame.

@@ -3,6 +3,7 @@
 // rail steps, header summary and the message ids the rail already paints.
 // The trailing live turn is re-read per token, so its derivation is memoised on exactly the inputs it reads.
 
+import MokunGUIKit
 import SwiftUI
 
 struct TurnRailDerivation {

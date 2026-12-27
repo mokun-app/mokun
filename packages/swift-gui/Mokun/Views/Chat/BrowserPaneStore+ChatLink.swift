@@ -1,3 +1,4 @@
+import MokunGUIKit
 import Foundation
 
 /// How the chat reaches the pane: the app shell installs these, the chat views call them. Same

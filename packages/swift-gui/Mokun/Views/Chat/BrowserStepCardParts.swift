@@ -1,3 +1,4 @@
+import MokunGUIKit
 import SwiftUI
 
 /// The card's picture at a fixed aspect: the pane's live frame while this card's run is the one streaming, else
@@ -79,7 +80,7 @@ struct BrowserStepList: View {
     static let visibleCount = 3
 
     var body: some View {
-        let live = card.steps.lastIndex { $0.phase == "running" || $0.phase == "pending" } ?? card.steps.count - 1
+        let live = card.steps.lastIndex { $0.phase == .running || $0.phase == .pending } ?? card.steps.count - 1
         let hidden = Self.hiddenCount(card.steps.count, expanded: expanded)
         VStack(alignment: .leading, spacing: 6) {
             if hidden > 0 || (expanded && card.steps.count > Self.visibleCount) { toggle(hidden: hidden) }
@@ -122,14 +123,14 @@ struct BrowserStepList: View {
         .accessibilityValue(Text("\(card.count) steps"))
     }
 
-    private func glyph(_ phase: String) -> some View {
+    private func glyph(_ phase: PresentationPhase) -> some View {
         let name: String
         let tint: Color
         switch phase {
-        case "failed": (name, tint) = ("exclamationmark.triangle", MokunTheme.danger)
-        case "running", "pending": (name, tint) = ("circle.dotted", MokunTheme.accent)
-        case "cancelled": (name, tint) = ("minus.circle", MokunTheme.inkMuted)
-        default: (name, tint) = ("checkmark.circle", MokunTheme.inkMuted)
+        case .failed: (name, tint) = ("exclamationmark.triangle", MokunTheme.danger)
+        case .running, .pending: (name, tint) = ("circle.dotted", MokunTheme.accent)
+        case .cancelled: (name, tint) = ("minus.circle", MokunTheme.inkMuted)
+        case .completed: (name, tint) = ("checkmark.circle", MokunTheme.inkMuted)
         }
         return MokunSymbolImage(name: name, pointSize: MokunIconSize.caption, weight: .medium)
             .foregroundStyle(tint)

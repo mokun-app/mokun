@@ -54,8 +54,8 @@ func subAgentListing(in messages: [StoreMessage]) -> SubAgentListing {
             listing.done.append(entry)
         }
     }
-    listing.running.sort { $0.display.startedAtMs < $1.display.startedAtMs }
-    listing.done.sort { ($0.display.endedAtMs ?? $0.display.startedAtMs) > ($1.display.endedAtMs ?? $1.display.startedAtMs) }
+    listing.running.sort { ($0.display.startedAtMs ?? 0) < ($1.display.startedAtMs ?? 0) }
+    listing.done.sort { ($0.display.endedAtMs ?? $0.display.startedAtMs ?? 0) > ($1.display.endedAtMs ?? $1.display.startedAtMs ?? 0) }
     return listing
 }
 

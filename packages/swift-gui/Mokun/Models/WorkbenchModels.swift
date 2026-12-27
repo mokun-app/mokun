@@ -364,22 +364,6 @@ struct ConversationOutlineEntry: Codable, Hashable, Sendable, Identifiable {
     var isChapter: Bool { kind == "chapter" }
 }
 
-/// `presentation.chapter` on the `mark_chapter` tool row.
-struct ChapterPresentation: Codable, Hashable, Sendable {
-    let title: String
-    var summary: String? = nil
-}
-
-/// `presentation.sideTask` on the `suggest_side_task` tool row.
-struct SideTaskPresentation: Codable, Hashable, Sendable {
-    let title: String
-    let summary: String
-    let prompt: String
-    /// `offered` / `started` / `dismissed`.
-    let status: String
-    var sessionId: String? = nil
-}
-
 /// The runtime's `agentsStatus` state field (`agent/agent-runs/agents-wire.ts` `AgentsStatusWire`).
 struct AgentsStatus: Codable, Hashable, Sendable {
     struct Waiting: Codable, Hashable, Sendable, Identifiable {

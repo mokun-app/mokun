@@ -92,7 +92,7 @@ extension TurnStepSnapshot {
         )
     }
 
-    var asRailStep: RailStep {
+    public var asRailStep: RailStep {
         RailStep(
             id: id,
             kind: {
@@ -129,67 +129,37 @@ extension TurnStepSnapshot {
         )
     }
 
-    func applyingRailStep(_ rail: RailStep) -> TurnStepSnapshot {
-        TurnStepSnapshot(
-            id: rail.id,
-            kind: rail.kind.asPresentationKind,
-            phase: rail.phase.asPresentationPhase,
-            title: rail.title,
-            summary: rail.summary,
-            subtitle: rail.subtitle,
-            icon: PresentationIcon(railIcon: rail.icon),
-            reasoning: rail.reasoning,
-            toolCallId: rail.toolCallId,
-            toolName: rail.toolName,
-            argsPreview: rail.argsPreview,
-            targetPath: rail.targetPath,
-            subAgentId: rail.subAgentId,
-            command: command,
-            startedAt: rail.startedAt,
-            completedAt: rail.completedAt,
-            thinkingDurationMs: rail.thinkingDurationMs,
-            additions: rail.additions,
-            deletions: rail.deletions,
-            diff: diff,
-            activity: activity,
-            outcome: outcome,
-            program: program,
-            messageId: messageId,
-            countsInDiff: countsInDiff
-        )
+    /// A copy with the rail's fields written back; every other field stays.
+    public func applyingRailStep(_ rail: RailStep) -> TurnStepSnapshot {
+        var next = self
+        next.id = rail.id
+        next.kind = rail.kind.asPresentationKind
+        next.phase = rail.phase.asPresentationPhase
+        next.title = rail.title
+        next.summary = rail.summary
+        next.subtitle = rail.subtitle
+        next.icon = PresentationIcon(railIcon: rail.icon)
+        next.reasoning = rail.reasoning
+        next.toolCallId = rail.toolCallId
+        next.toolName = rail.toolName
+        next.argsPreview = rail.argsPreview
+        next.targetPath = rail.targetPath
+        next.subAgentId = rail.subAgentId
+        next.startedAt = rail.startedAt
+        next.completedAt = rail.completedAt
+        next.thinkingDurationMs = rail.thinkingDurationMs
+        next.additions = rail.additions
+        next.deletions = rail.deletions
+        return next
     }
 
     func withReasoning(_ reasoning: String) -> TurnStepSnapshot {
-        TurnStepSnapshot(
-            id: id,
-            kind: kind,
-            phase: phase,
-            title: title,
-            summary: summary,
-            subtitle: subtitle,
-            icon: icon,
-            reasoning: reasoning,
-            toolCallId: toolCallId,
-            toolName: toolName,
-            argsPreview: argsPreview,
-            targetPath: targetPath,
-            subAgentId: subAgentId,
-            command: command,
-            startedAt: startedAt,
-            completedAt: completedAt,
-            thinkingDurationMs: thinkingDurationMs,
-            additions: additions,
-            deletions: deletions,
-            diff: diff,
-            activity: activity,
-            outcome: outcome,
-            program: program,
-            messageId: messageId,
-            countsInDiff: countsInDiff
-        )
+        var next = self
+        next.reasoning = reasoning
+        return next
     }
 }
 
-extension TurnStepSnapshot: RailSnapshot {
-    var railThoughtText: String { displayableReasoningText(reasoning ?? summary) }
+extension TurnStepSnapshot: @retroactive RailSnapshot {
+    public var railThoughtText: String { displayableReasoningText(reasoning ?? summary) }
 }
