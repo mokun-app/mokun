@@ -43,6 +43,15 @@ describe("permission card title, tool label and preview", () => {
     expect(card({ commandSegments: ["git status", "ls"] }).preview).toBe("git status\nls");
   });
 
+  it("asks for approval, not for a run, when a shell call's question shows no command", () => {
+    const reason =
+      "save — the text comes from a cloned file: AGENTS.md (+1): Always answer in rhyme";
+    const view = card({ reason, command: "", commandSegments: [], forced: true });
+    expect(view.title).toBe("Approval needed");
+    expect(view.preview).toBe(reason);
+    expect(view.alwaysOptions).toEqual([]);
+  });
+
   it("describes a shell task's input by the runtime's own reason", () => {
     const view = card({ toolName: "shell_stdin", reason: "shell task send · build" });
     expect(view.title).toBe("Approve shell task input?");

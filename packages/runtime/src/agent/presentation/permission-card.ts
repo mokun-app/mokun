@@ -41,6 +41,12 @@ function isCommandTool(toolName: string): boolean {
   return toolName === "shell_exec" || toolName === "shell_start";
 }
 
+/** The command or compound parts the card shows; empty for a question about what a call left behind. */
+function shownCommand(ask: PendingAsk): string {
+  const command = ask.command?.trim() ?? "";
+  return command || (ask.commandSegments ?? []).filter((part) => part.trim()).join("\n");
+}
+
 function titlePhrase(ask: PendingAsk): DisplayPhrase {
   if (ask.dryRun) {
     const tool = ask.reason.trim() || resolveMcpRailTitle(ask.toolName);
@@ -52,7 +58,7 @@ function titlePhrase(ask: PendingAsk): DisplayPhrase {
   if (isMcpTool(ask.toolName)) return phrase("ask.card.title_approval");
   if (ask.toolName === "browser") return phrase("ask.card.title_browser");
   if (isShellTaskInput(ask.toolName)) return phrase("ask.card.title_stdin");
-  if (isCommandTool(ask.toolName)) return phrase("ask.card.title_command");
+  if (isCommandTool(ask.toolName) && shownCommand(ask)) return phrase("ask.card.title_command");
   return phrase("ask.card.title_approval");
 }
 
@@ -87,12 +93,9 @@ function subtitlePhrase(ask: PendingAsk): DisplayPhrase | undefined {
 function previewPhrase(ask: PendingAsk): DisplayPhrase | undefined {
   if (ask.dryRun) return undefined;
   const reason = ask.phrases?.reason ?? textPhrase(ask.reason.trim() || ask.toolName);
-  const command = ask.command?.trim() ?? "";
-  if (command) return textPhrase(command);
-  if (isShellTaskInput(ask.toolName)) return reason;
-  const segments = (ask.commandSegments ?? []).filter((part) => part.trim());
-  if (segments.length > 0) return textPhrase(segments.join("\n"));
-  return reason;
+  if (isShellTaskInput(ask.toolName) && !ask.command?.trim()) return reason;
+  const command = shownCommand(ask);
+  return command ? textPhrase(command) : reason;
 }
 
 function ruleOption(ask: PendingAsk, rule: { rule: string; label: string }) {
