@@ -148,15 +148,25 @@ export function diffMessagesDeltaDetailed(
     return { delta: null, refuseReason: "reorder" };
   }
 
-  return {
-    delta: {
-      upsert,
-      ...(removeIds.length > 0 ? { removeIds } : {})
-    }
-  };
+  const delta: MessagesDelta = { upsert, ...(removeIds.length > 0 ? { removeIds } : {}) };
+  if (!placesNewRows(prev, curr, delta)) return { delta: null, refuseReason: "reorder" };
+  return { delta };
 }
 
-/** Apply a delta onto a local message list (Swift mirrors this merge). */
+/** Whether applying `delta` puts every row of `next` where `next` has it. */
+function placesNewRows(prev: unknown[], next: unknown[], delta: MessagesDelta): boolean {
+  const nextIds = next.filter(hasId).map((message) => message.id);
+  const wanted = new Set(nextIds);
+  const applied = applyMessagesDelta(prev as Array<IdMessage & { order: number }>, delta)
+    .map((message) => message.id)
+    .filter((id) => wanted.has(id));
+  return sameIdOrder(applied, nextIds);
+}
+
+/**
+ * Apply a delta onto a local message list (the native clients mirror this
+ * merge). A row without an `order` counts as the last.
+ */
 export function applyMessagesDelta<T extends { id: string; order: number }>(
   messages: T[],
   delta: MessagesDelta
@@ -177,7 +187,8 @@ export function applyMessagesDelta<T extends { id: string; order: number }>(
       next[index] = message;
       continue;
     }
-    const insertAt = next.findIndex((row) => row.order > message.order);
+    const order = orderOf(message) ?? Number.POSITIVE_INFINITY;
+    const insertAt = next.findIndex((row) => (orderOf(row) ?? Number.POSITIVE_INFINITY) > order);
     if (insertAt >= 0) next.splice(insertAt, 0, message);
     else next.push(message);
   }

@@ -1,5 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { diffLiveTurnPresentation, applyLiveTurnDelta } from "./live-turn-delta.js";
+import {
+  diffLiveTurnPresentation,
+  applyLiveTurnDelta,
+  type LiveTurnDelta
+} from "./live-turn-delta.js";
 import type { LiveTurnPresentation, TurnStepSnapshot } from "../contracts/presentation-types.js";
 import type { TurnGroup } from "../contracts/turn-group-types.js";
 
@@ -108,6 +113,125 @@ describe("live-turn-delta", () => {
       expect(
         applyLiveTurnDelta(turn([a]), { turnId: "turn_1", upsertSteps: [], groups }).groups
       ).toBe(groups);
+    });
+  });
+});
+
+/** Every field, so a field added to the type has to be listed (and round-tripped) here. */
+const COMPLETE: Required<LiveTurnPresentation> = {
+  turnId: "turn_1",
+  steps: [step("a"), step("b")],
+  startedAt: 2000,
+  groups: [{ id: "group_a", stepIds: ["a", "b"], collapses: true, chips: [] }],
+  collapseSummary: "Wrote 2 files",
+  collapsePhrases: [{ key: "text", args: { text: "Wrote 2 files" } }],
+  filesChanged: { files: [], totalAdditions: 3, totalDeletions: 1 },
+  deliverableFiles: [{ path: "artifacts/menu.pdf", displayName: "menu.pdf", kind: "pdf" }],
+  bodiesDeferred: true
+};
+
+const BARE: LiveTurnPresentation = { turnId: "turn_1", steps: [], startedAt: 1000 };
+
+function roundTrip(
+  base: LiveTurnPresentation | null,
+  next: LiveTurnPresentation | null
+): LiveTurnPresentation | null {
+  const diff = diffLiveTurnPresentation(base, next);
+  if (diff.kind === "none") return base;
+  if (diff.kind === "clear") return null;
+  if (diff.kind === "full") return diff.presentation;
+  return applyLiveTurnDelta(base, JSON.parse(JSON.stringify(diff.delta)));
+}
+
+describe("live-turn delta round trip", () => {
+  const fields = Object.keys(COMPLETE) as Array<keyof LiveTurnPresentation>;
+
+  it("sets, keeps and clears every field", () => {
+    expect(roundTrip(BARE, COMPLETE)).toStrictEqual(COMPLETE);
+    expect(roundTrip(COMPLETE, BARE)).toStrictEqual(BARE);
+    const appended = { ...COMPLETE, steps: [...COMPLETE.steps, step("c")] };
+    expect(roundTrip(COMPLETE, appended)).toStrictEqual(appended);
+  });
+
+  it.each(fields.filter((key) => key !== "turnId" && key !== "steps" && key !== "startedAt"))(
+    "carries %s when it is the only change",
+    (key) => {
+      const next = { ...BARE, [key]: COMPLETE[key] };
+      expect(diffLiveTurnPresentation(BARE, next).kind).toBe("delta");
+      expect(roundTrip(BARE, next)).toStrictEqual(next);
+      expect(roundTrip(next, BARE)).toStrictEqual(BARE);
+    }
+  );
+
+  it("carries a moved start time and keeps it otherwise", () => {
+    const moved = { ...BARE, startedAt: 1500 };
+    expect(roundTrip(BARE, moved)).toStrictEqual(moved);
+    expect(applyLiveTurnDelta(moved, { turnId: "turn_1", upsertSteps: [] }).startedAt).toBe(1500);
+  });
+
+  it("sends nothing for rebuilt phrase and file lists with the same content", () => {
+    const rebuilt = {
+      ...COMPLETE,
+      collapsePhrases: structuredClone(COMPLETE.collapsePhrases),
+      deliverableFiles: structuredClone(COMPLETE.deliverableFiles)
+    };
+    expect(diffLiveTurnPresentation(COMPLETE, rebuilt)).toEqual({ kind: "none" });
+  });
+
+  it("round-trips removal, in-place update, insertion above and another turn", () => {
+    const [a, b] = COMPLETE.steps as [TurnStepSnapshot, TurnStepSnapshot];
+    for (const steps of [[b], [a, { ...b, phase: "failed" as const }], [step("c"), a, b], [b, a]]) {
+      expect(roundTrip(COMPLETE, { ...COMPLETE, steps })).toStrictEqual({ ...COMPLETE, steps });
+    }
+    expect(roundTrip(COMPLETE, { ...BARE, turnId: "turn_2" })).toStrictEqual({
+      ...BARE,
+      turnId: "turn_2"
+    });
+  });
+
+  it("starts an empty rail for a turn that is not held", () => {
+    const applied = applyLiveTurnDelta(COMPLETE, {
+      turnId: "turn_2",
+      upsertSteps: [],
+      startedAt: 7
+    });
+    expect(applied).toStrictEqual({ turnId: "turn_2", steps: [], startedAt: 7 });
+  });
+});
+
+describe("live-turn cases of the state-stream contract", () => {
+  interface Patch {
+    liveTurnPresentation?: LiveTurnPresentation | null;
+    liveTurnDelta?: LiveTurnDelta;
+  }
+  const table = JSON.parse(
+    readFileSync(new URL("../../../../contracts/state-stream.json", import.meta.url), "utf8")
+  ) as {
+    merge: Array<{
+      name: string;
+      state: Patch;
+      patches: Patch[];
+      after: Array<Record<string, unknown>>;
+    }>;
+  };
+  const cases = table.merge.filter((c) => c.patches.some((patch) => patch.liveTurnDelta));
+  const project = (value: unknown, path: string[]): unknown => {
+    const [key, ...rest] = path;
+    if (key === undefined) return value ?? null;
+    if (Array.isArray(value)) return value.map((item) => project(item, path));
+    return project((value as Record<string, unknown> | null | undefined)?.[key], rest);
+  };
+
+  it.each(cases)("$name", ({ state, patches, after }) => {
+    let held: Patch = state;
+    patches.forEach((patch, index) => {
+      let turn =
+        "liveTurnPresentation" in patch ? patch.liveTurnPresentation : held.liveTurnPresentation;
+      if (patch.liveTurnDelta) turn = applyLiveTurnDelta(turn, patch.liveTurnDelta);
+      held = { liveTurnPresentation: turn ?? null };
+      for (const [path, expected] of Object.entries(after[index]!)) {
+        expect(project(held, path.split("."))).toEqual(expected);
+      }
     });
   });
 });

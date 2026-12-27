@@ -13,6 +13,11 @@ export type { HubMaker } from "../local-engine/hub-makers.js";
 export type { LocalModelChoices, ModelFolderUse } from "../local-engine/local-engine-settings.js";
 export type { IpcLocalModelMethods } from "./protocol/local-models.js";
 
+/** How a `statePatch` delta lands on the held state; clients apply it with these. */
+export { applyMessagesDelta, type MessagesDelta } from "./messages-delta.js";
+export { applyLiveTurnDelta, type LiveTurnDelta } from "./live-turn-delta.js";
+export type { LiveTurnPresentation, TurnStepSnapshot } from "../contracts/presentation-types.js";
+
 export interface IpcRequest {
   id: string;
   method: string;

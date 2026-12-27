@@ -9,15 +9,33 @@ import type { LiveTurnPresentation, TurnStepSnapshot } from "../contracts/presen
 
 export const MAX_LIVE_TURN_STEP_UPSERTS = 96; // @provenance cap
 
-export interface LiveTurnDelta {
+/** Presentation fields a delta carries when they change; `steps` travels as upserts. */
+type FieldKey = Exclude<keyof LiveTurnPresentation, "turnId" | "steps" | "startedAt">;
+
+/** A field absent from a delta is unchanged; `null` clears it. */
+export type LiveTurnDelta = {
   turnId: string;
   upsertSteps: TurnStepSnapshot[];
   removeStepIds?: string[];
-  collapseSummary?: string | null;
-  groups?: LiveTurnPresentation["groups"] | null;
-  filesChanged?: LiveTurnPresentation["filesChanged"] | null;
   startedAt?: number;
+} & { [K in FieldKey]?: NonNullable<LiveTurnPresentation[K]> | null };
+
+/** Compares lists every snapshot rebuilds, so identity would report each as changed. */
+function sameContent(a: unknown, b: unknown): boolean {
+  return a === b || JSON.stringify(a) === JSON.stringify(b);
 }
+
+/** One entry per field: a new presentation field does not compile until it travels. */
+const SAME_FIELD: Record<FieldKey, (a: unknown, b: unknown) => boolean> = {
+  collapseSummary: Object.is,
+  collapsePhrases: sameContent,
+  groups: Object.is,
+  filesChanged: Object.is,
+  deliverableFiles: sameContent,
+  bodiesDeferred: Object.is
+};
+
+const FIELD_KEYS = Object.keys(SAME_FIELD) as FieldKey[];
 
 export type LiveTurnDiffResult =
   | { kind: "clear" }
@@ -74,17 +92,13 @@ export function diffLiveTurnPresentation(
     return { kind: "full", presentation: next };
   }
 
-  const summaryChanged = previous.collapseSummary !== next.collapseSummary;
-  const groupsChanged = previous.groups !== next.groups;
-  const filesChanged = previous.filesChanged !== next.filesChanged;
+  const fields = changedFields(previous, next);
   const startedChanged = previous.startedAt !== next.startedAt;
 
   if (
     upsertSteps.length === 0 &&
     removeStepIds.length === 0 &&
-    !summaryChanged &&
-    !groupsChanged &&
-    !filesChanged &&
+    Object.keys(fields).length === 0 &&
     !startedChanged
   ) {
     return { kind: "none" };
@@ -96,67 +110,59 @@ export function diffLiveTurnPresentation(
       turnId: next.turnId,
       upsertSteps,
       ...(removeStepIds.length > 0 ? { removeStepIds } : {}),
-      ...(summaryChanged ? { collapseSummary: next.collapseSummary ?? null } : {}),
-      ...(groupsChanged ? { groups: next.groups ?? null } : {}),
-      ...(filesChanged ? { filesChanged: next.filesChanged ?? null } : {}),
+      ...fields,
       ...(startedChanged ? { startedAt: next.startedAt } : {})
     }
   };
 }
 
+function changedFields(
+  previous: LiveTurnPresentation,
+  next: LiveTurnPresentation
+): Partial<LiveTurnDelta> {
+  const changed: Partial<Record<FieldKey, unknown>> = {};
+  for (const key of FIELD_KEYS) {
+    if (!SAME_FIELD[key](previous[key], next[key])) changed[key] = next[key] ?? null;
+  }
+  return changed as Partial<LiveTurnDelta>;
+}
+
+function mergedSteps(steps: TurnStepSnapshot[], delta: LiveTurnDelta): TurnStepSnapshot[] {
+  let next = steps;
+  if (delta.removeStepIds && delta.removeStepIds.length > 0) {
+    const remove = new Set(delta.removeStepIds);
+    next = next.filter((step) => !remove.has(step.id));
+  }
+  if (delta.upsertSteps.length === 0) return next;
+  next = [...next];
+  for (const step of delta.upsertSteps) {
+    const index = next.findIndex((row) => row.id === step.id);
+    if (index >= 0) next[index] = step;
+    else next.push(step);
+  }
+  return next;
+}
+
+/**
+ * The inverse of {@link diffLiveTurnPresentation}. A delta for a turn that is
+ * not held starts an empty rail; one without a start time then takes the clock.
+ */
 export function applyLiveTurnDelta(
   current: LiveTurnPresentation | null | undefined,
   delta: LiveTurnDelta
 ): LiveTurnPresentation {
-  const base: LiveTurnPresentation =
-    current && current.turnId === delta.turnId
-      ? current
-      : {
-          turnId: delta.turnId,
-          steps: [],
-          startedAt: delta.startedAt ?? Date.now(),
-          ...(delta.collapseSummary ? { collapseSummary: delta.collapseSummary } : {}),
-          ...(delta.groups ? { groups: delta.groups } : {}),
-          ...(delta.filesChanged ? { filesChanged: delta.filesChanged } : {})
-        };
-
-  let steps = base.steps;
-  if (delta.removeStepIds && delta.removeStepIds.length > 0) {
-    const remove = new Set(delta.removeStepIds);
-    steps = steps.filter((step) => !remove.has(step.id));
-  }
-  if (delta.upsertSteps.length > 0) {
-    steps = [...steps];
-    for (const step of delta.upsertSteps) {
-      const index = steps.findIndex((row) => row.id === step.id);
-      if (index >= 0) steps[index] = step;
-      else steps.push(step);
-    }
-  }
-
-  const collapseSummary =
-    delta.collapseSummary === undefined
-      ? base.collapseSummary
-      : delta.collapseSummary === null
-        ? undefined
-        : delta.collapseSummary;
-  const groups =
-    delta.groups === undefined ? base.groups : delta.groups === null ? undefined : delta.groups;
-  const filesChanged =
-    delta.filesChanged === undefined
-      ? base.filesChanged
-      : delta.filesChanged === null
-        ? undefined
-        : delta.filesChanged;
-
-  // exactOptionalPropertyTypes: omit optional keys instead of assigning `undefined`.
-  return {
-    turnId: base.turnId,
-    steps,
-    startedAt: delta.startedAt ?? base.startedAt,
-    ...(collapseSummary !== undefined ? { collapseSummary } : {}),
-    ...(groups !== undefined ? { groups } : {}),
-    ...(filesChanged !== undefined ? { filesChanged } : {}),
-    ...(base.bodiesDeferred !== undefined ? { bodiesDeferred: base.bodiesDeferred } : {})
+  const base = current && current.turnId === delta.turnId ? current : null;
+  const next: LiveTurnPresentation = {
+    ...base,
+    turnId: delta.turnId,
+    steps: mergedSteps(base?.steps ?? [], delta),
+    startedAt: delta.startedAt ?? base?.startedAt ?? Date.now()
   };
+  const fields = next as unknown as Record<FieldKey, unknown>;
+  for (const key of FIELD_KEYS) {
+    const value = delta[key];
+    if (value === null) delete fields[key];
+    else if (value !== undefined) fields[key] = value;
+  }
+  return next;
 }

@@ -148,3 +148,42 @@ describe("messages-delta", () => {
     });
   });
 });
+
+describe("messages delta round trip", () => {
+  const row = (id: string, order: number, text = id) => ({ id, order, text });
+  const base = [row("a", 1), row("b", 3), row("c", 5)];
+  const [a, b, c] = base as [(typeof base)[0], (typeof base)[0], (typeof base)[0]];
+
+  it.each([
+    ["append", [a, b, c, row("d", 7)]],
+    ["insert between", [a, row("x", 2), b, c]],
+    ["insert first", [row("x", 0), a, b, c]],
+    ["update in place", [a, row("b", 3, "edited"), c]],
+    ["removal", [a, c]],
+    ["removal, update and insert", [row("a", 1, "edited"), row("x", 4), c]],
+    ["empty", []]
+  ])("%s", (_name, next) => {
+    const delta = diffMessagesDelta(base, next);
+    expect(applyMessagesDelta(base, delta!)).toStrictEqual(next);
+  });
+
+  it.each([
+    ["moved rows", [b, a, c]],
+    ["a new row placed against its order", [a, row("x", 9), b, c]],
+    ["a new row before one of the same order", [a, row("x", 3), b, c]]
+  ])("refuses %s", (_name, next) => {
+    expect(diffMessagesDeltaDetailed(base, next).refuseReason).toBe("reorder");
+  });
+
+  it("keeps the rows a paging window slid past, ahead of the new window", () => {
+    const next = [b, c, row("d", 7)];
+    const delta = diffMessagesDelta(base, next, { olderAvailable: true });
+    expect(applyMessagesDelta(base, delta!)).toStrictEqual([a, ...next]);
+  });
+
+  it("counts a row without an order as the last", () => {
+    const loose = { id: "loose" } as { id: string; order: number };
+    const merged = applyMessagesDelta([a, loose], { upsert: [row("x", 7)] });
+    expect(merged.map((message) => message.id)).toEqual(["a", "x", "loose"]);
+  });
+});
