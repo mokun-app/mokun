@@ -32,11 +32,7 @@ struct ToolDiffPreviewData: Identifiable, Hashable {
             }
         }
 
-        guard isDiffStatTool(toolName)
-            || normalizedTool == "git_diff"
-            || text.contains("@@") else {
-            return nil
-        }
+        guard text.contains("@@") else { return nil }
 
         let payload = WorkspaceDiffPayload.parse(text)
         let diff = payload.diff ?? text
@@ -54,50 +50,6 @@ struct ToolDiffPreviewData: Identifiable, Hashable {
             }
         }
         return parse(toolName: toolName, text: text, structuredDiff: structuredDiff).map { [$0] } ?? []
-    }
-
-    /// Write/diff tools only — never count bullet/`-` lines from Playwright, shell, etc.
-    static func isDiffStatTool(_ toolName: String?) -> Bool {
-        MokunGUIKit.DiffStatsPlane.isDiffStatTool(toolName)
-    }
-
-    /// Lightweight +/− counts without building the full hunk preview tree.
-    static func lineCounts(toolName: String?, text: String, structuredDiff: String? = nil) -> (additions: Int, deletions: Int)? {
-        guard isDiffStatTool(toolName) else { return nil }
-        let source = structuredDiff.flatMap { value in
-            value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : value
-        } ?? text
-        return countRawUnifiedDiff(source)
-    }
-
-    private static func countRawUnifiedDiff(_ text: String) -> (additions: Int, deletions: Int)? {
-        var source = text
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.hasPrefix("{"),
-           let data = trimmed.data(using: .utf8),
-           let payload = try? JSONDecoder().decode(WorkspaceDiffPayload.self, from: data),
-           let diff = payload.diff, !diff.isEmpty {
-            source = diff
-        }
-        // Require unified-diff markers — bare `- bullet` lines are not deletions.
-        guard source.contains("@@") || source.contains("\n+++ ") || source.contains("\n--- ") else {
-            return nil
-        }
-        var additions = 0
-        var deletions = 0
-        let hasHunks = source.contains("@@")
-        var inHunk = false
-        for line in source.components(separatedBy: "\n") {
-            if line.hasPrefix("@@") { inHunk = true; continue }
-            if line.hasPrefix("diff --git ") { inHunk = false; continue }
-            // `+++`/`---` are file headers only outside a hunk; inside one they
-            // are real lines (`-- comment` deleted, `++i;` added).
-            if hasHunks ? !inHunk : (line.hasPrefix("+++") || line.hasPrefix("---")) { continue }
-            if line.hasPrefix("+") { additions += 1 }
-            else if line.hasPrefix("-") { deletions += 1 }
-        }
-        if additions == 0 && deletions == 0 { return nil }
-        return (additions, deletions)
     }
 
     private static func parseUnifiedDiff(_ diff: String, fallbackPath: String) -> ToolDiffPreviewData? {

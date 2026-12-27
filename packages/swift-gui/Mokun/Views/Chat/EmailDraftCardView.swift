@@ -160,7 +160,7 @@ private struct EmailDraftBody: View {
     }
 
     private var rendered: some View {
-        MarkdownText(text, stripXml: false)
+        MarkdownText(text)
             .font(MokunType.chrome(MokunType.body))
             .foregroundStyle(MokunTheme.ink)
             .environment(\.markdownProseForeground, MokunTheme.ink)

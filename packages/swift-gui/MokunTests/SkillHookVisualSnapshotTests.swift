@@ -94,7 +94,7 @@ Any change to the package asks again. If you decline, the hooks stay off and Mok
             try writeImageRenderer(bar, to: dir, name: "mac-consent-bar-imagerenderer", scheme: scheme)
             // The body in full (the bar scrolls it past 300pt): same modifiers as
             // `ComposerUserInputBar.questionBody`, at the bar's text column width.
-            let body = MarkdownText(Self.consentQuestion, stripXml: false)
+            let body = MarkdownText(Self.consentQuestion)
                 .font(MokunType.chrome(MokunType.body, weight: .semibold))
                 .foregroundStyle(MokunTheme.ink)
                 .environment(\.markdownProseForeground, MokunTheme.ink)

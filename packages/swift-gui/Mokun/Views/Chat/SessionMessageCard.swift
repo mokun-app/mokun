@@ -43,7 +43,7 @@ struct SessionMessageCard: View {
             }
             .buttonStyle(.plain)
 
-            MarkdownText(bodyText, stripXml: false)
+            MarkdownText(bodyText)
                 .font(MokunTheme.bodyFont(fontSize, face: proseFace))
                 .foregroundStyle(MokunTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)

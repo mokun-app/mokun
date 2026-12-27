@@ -142,7 +142,7 @@ struct WorkActivityRow: View {
 
     private var toolMessageCount: Int {
         block.items.reduce(0) { total, item in
-            if case .tools(let messages) = item { return total + activityMessagesForDisplay(messages).count }
+            if case .tools(let messages) = item { return total + messages.count }
             return total
         }
     }
@@ -241,7 +241,7 @@ struct WorkActivityRow: View {
                     }
                     if !mergedToolMessages.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
-                            ForEach(activityMessagesForDisplay(mergedToolMessages)) { msg in
+                            ForEach(mergedToolMessages) { msg in
                                 ToolDetailRow(
                                     message: msg,
                                     isGenerating: isLive,
@@ -325,7 +325,7 @@ private struct WorkThinkingRow: View {
             expanded: expanded,
             showChevron: true
         ) {
-            MarkdownText(reasoning, stripXml: false)
+            MarkdownText(reasoning)
                 .font(MokunType.chatUi(MokunType.chatSize(fontSize, offset: -2, min: 12, max: 18)))
                 .environment(\.markdownProseForeground, MokunTheme.railInk)
                 .environment(\.markdownProseItalic, true)

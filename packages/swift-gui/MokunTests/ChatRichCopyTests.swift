@@ -147,17 +147,6 @@ final class ChatRichCopyTests: XCTestCase {
         XCTAssertFalse(html.contains("&amp;amp;"))
     }
 
-    func testPlainTextUsesCleanedSource() {
-        // Plain targets used to receive the raw markdown (with tool-call noise)
-        // while rich targets got the cleaned text.
-        let item = ChatRichCopy.build(
-            markdown: "Answer text\n<tool_call>garbage</tool_call>",
-            citations: []
-        )
-        XCTAssertFalse(item.plainText.contains("<tool_call>"))
-        XCTAssertTrue(item.plainText.contains("Answer text"))
-    }
-
     func testEmphasisContainingCodeSpanSerializes() {
         // Emphasis over a code span used to lose its styling (backtick split
         // broke the balanced delimiters).

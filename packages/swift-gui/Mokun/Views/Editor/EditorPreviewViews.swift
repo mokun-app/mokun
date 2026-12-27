@@ -8,7 +8,7 @@ struct EditorMarkdownPreview: View {
 
     var body: some View {
         ScrollView {
-            MarkdownText(content, stripXml: false, cachesParse: false)
+            MarkdownText(content, cachesParse: false)
                 .textSelection(.enabled)
                 .frame(maxWidth: 760, alignment: .leading)
                 .padding(.horizontal, 24)

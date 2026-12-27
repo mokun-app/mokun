@@ -221,24 +221,7 @@ final class MarkdownParserTests: XCTestCase {
         XCTAssertEqual(kinds(blocks), ["image"])
     }
 
-    // MARK: Tool-markup stripping and rich copy
-
-    func testMidSentenceToolTagMentionKeepsTheAnswer() {
-        let text = "Models sometimes print a <tool_call> tag by mistake. Here is the full answer."
-        XCTAssertTrue(stripXmlToolMarkup(text).hasSuffix("Here is the full answer."))
-    }
-
-    func testFencedToolTagDocumentationSurvives() {
-        let text = "Example:\n\n```xml\n<tool_call>{\"name\": \"ls\"}</tool_call>\n```\n\nDone."
-        let stripped = stripXmlToolMarkup(text)
-        XCTAssertTrue(stripped.contains("<tool_call>{\"name\": \"ls\"}</tool_call>"))
-        XCTAssertTrue(stripped.hasSuffix("Done."))
-    }
-
-    func testLeakedCallAtLineStartIsStillCut() {
-        let stripped = stripXmlToolMarkup("Checking now.\n\n<tool_call>{\"name\": \"ls\"")
-        XCTAssertEqual(stripped, "Checking now.")
-    }
+    // MARK: Rich copy
 
     func testRichCopyLinkWithCodeSpanLeavesNoPrivateUseMarkers() {
         let item = ChatRichCopy.build(markdown: "See [the `config` file](https://docs.example.test/cfg) now.", citations: [])

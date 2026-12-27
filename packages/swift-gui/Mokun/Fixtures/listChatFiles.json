@@ -7,6 +7,7 @@
     "entries": [
       {
         "path": "artifacts/weather/index.html",
+        "category": "created",
         "area": "session",
         "absolutePath": "/Users/preview/Library/Application Support/Mokun/Chat Projects/Projects/Demo/chats/session_preview/artifacts/weather/index.html",
         "size": 18234,
@@ -15,6 +16,7 @@
       },
       {
         "path": "library/budget/budget.xlsx",
+        "category": "library",
         "area": "library",
         "absolutePath": "/Users/preview/Library/Application Support/Mokun/Chat Projects/Projects/Demo/library/budget/budget.xlsx",
         "size": 9120,
@@ -23,6 +25,7 @@
       },
       {
         "path": "skill_output/deck.pptx",
+        "category": "skill",
         "area": "session",
         "absolutePath": "/Users/preview/Library/Application Support/Mokun/Chat Projects/Projects/Demo/chats/session_preview/skill_output/deck.pptx",
         "size": 40211,
@@ -30,6 +33,7 @@
       },
       {
         "path": "uploads/report.pdf",
+        "category": "uploaded",
         "area": "session",
         "absolutePath": "/Users/preview/Library/Application Support/Mokun/Chat Projects/Projects/Demo/chats/session_preview/uploads/report.pdf",
         "size": 120044,

@@ -45,7 +45,8 @@ final class ArtifactCatalogTests: XCTestCase {
                     order: 1,
                     role: .tool,
                     text: "[✓] Artifact ready → artifacts/wetter-heidelberg/index.html",
-                    toolName: "create_dashboard_artifact"
+                    toolName: "create_dashboard_artifact",
+                    written: ["artifacts/wetter-heidelberg/index.html"]
                 )
             ]
         )
@@ -86,29 +87,11 @@ final class ArtifactCatalogTests: XCTestCase {
         XCTAssertEqual(cards.first?.iconName, "doc.text")
     }
 
-    func testCatalogReadsPresentationTargetPath() throws {
+    func testWrittenFilesOfARowAreListedBeforeTheListingNamesThem() throws {
         let diskURL = try writeScopedArtifact(relative: "board/index.html", contents: "<html>board</html>")
-        var tool = makeMessage(
-            id: "tool-2",
-            order: 1,
-            role: .tool,
-            text: "Artifact ready",
-            toolName: "create_artifact"
-        )
-        tool.presentation = MessagePresentation(
-            kind: .tool,
-            phase: .completed,
-            title: "Created artifact",
-            subtitle: nil,
-            summary: "Artifact ready",
-            icon: .document,
-            argsPreview: nil,
-            targetPath: "artifacts/board/index.html",
-            command: nil,
-            query: nil,
-            startedAt: 1,
-            completedAt: 2,
-            thinkingDurationMs: nil
+        let tool = makeMessage(
+            id: "tool-2", order: 1, role: .tool, text: "Artifact ready", toolName: "create_artifact",
+            written: ["artifacts/board/index.html"]
         )
 
         let generated = ArtifactCatalog.collect(from: makeState(messages: [tool]), listing: nil).created
@@ -123,7 +106,7 @@ final class ArtifactCatalogTests: XCTestCase {
             FileManager.default.contentsOfDirectory(at: diskURL.deletingLastPathComponent(), includingPropertiesForKeys: nil)
                 .first { $0.lastPathComponent == "index.html" }
         ).path
-        let tool = makeMessage(id: "tool-ga", order: 1, role: .tool, text: "[✓] Wrote artifacts/ga/index.html", toolName: "workspace_write")
+        let tool = makeMessage(id: "tool-ga", order: 1, role: .tool, text: "Wrote", toolName: "workspace_write", written: ["artifacts/ga/index.html"])
         let listing = makeListing([entry("artifacts/ga/index.html", absolute: walked)])
 
         let catalog = ArtifactCatalog.collect(from: makeState(messages: [tool]), listing: listing)
@@ -137,7 +120,7 @@ final class ArtifactCatalogTests: XCTestCase {
         let deck = try writeFile(sessionRoot.appendingPathComponent("skill_output/deck.html"))
         let upload = try writeFile(sessionRoot.appendingPathComponent("uploads/brief.pdf"))
         let shared = try writeFile(workspace.appendingPathComponent("library/budget/budget.xlsx"))
-        let tool = makeMessage(id: "tool-r", order: 1, role: .tool, text: "[✓] Artifact ready → artifacts/report/index.html", toolName: "create_dashboard_artifact")
+        let tool = makeMessage(id: "tool-r", order: 1, role: .tool, text: "Artifact ready", toolName: "create_dashboard_artifact", written: ["artifacts/report/index.html"])
         let listing = makeListing([
             entry("artifacts/report/index.html", absolute: report.path, promoted: true),
             entry("skill_output/deck.html", absolute: deck.path),
@@ -162,7 +145,7 @@ final class ArtifactCatalogTests: XCTestCase {
         let kept = try writeFile(workspace.appendingPathComponent("library/report/index.html"))
         let keptDeck = try writeFile(workspace.appendingPathComponent("library/deck/deck.html"))
         let old = sessionRoot.appendingPathComponent("artifacts/report/index.html").path
-        let tool = makeMessage(id: "tool-k", order: 1, role: .tool, text: "[✓] Wrote artifacts/report/index.html", toolName: "workspace_write")
+        let tool = makeMessage(id: "tool-k", order: 1, role: .tool, text: "Wrote", toolName: "workspace_write", written: ["artifacts/report/index.html"])
         let listing = makeListing([
             entry("library/report/index.html", absolute: kept.path, area: .library, promoted: true, keptBy: sessionId, keptFrom: "artifacts/report/index.html"),
             entry("library/deck/deck.html", absolute: keptDeck.path, area: .library, promoted: true, keptBy: sessionId, keptFrom: "skill_output/deck.html")
@@ -220,30 +203,30 @@ final class ArtifactCatalogTests: XCTestCase {
         XCTAssertEqual(ArtifactCatalog.collect(from: makeState(messages: []), listing: listing), .empty)
     }
 
-    func testTranscriptPathsOfOtherChatsAndProjectLeftoversAreNotThisChats() throws {
+    func testWrittenPathsOutsideThisChatAreNotThisChats() throws {
         let other = try writeFile(workspace.appendingPathComponent("chats/session-other/artifacts/leak/index.html"))
         let leftover = try writeFile(workspace.appendingPathComponent("artifacts/shared.html"))
-        let shared = try writeFile(workspace.appendingPathComponent("library/board/index.html"))
         let legacyUpload = try writeFile(workspace.appendingPathComponent("uploads/old-chat/scan.png"))
         let user = makeMessage(id: "user-1", order: 1, role: .user, text: "look", attachmentPaths: [legacyUpload.path])
         let tool = makeMessage(
-            id: "tool-x",
-            order: 2,
-            role: .tool,
-            text: "Read \(other.path)\nRead \(leftover.path)\nEdited \(shared.path)",
-            toolName: "workspace_read"
+            id: "tool-x", order: 2, role: .tool, text: "Wrote", toolName: "workspace_write",
+            written: [other.path, leftover.path]
         )
 
         let catalog = ArtifactCatalog.collect(from: makeState(messages: [user, tool]), listing: nil)
         XCTAssertTrue(catalog.created.isEmpty)
         XCTAssertEqual(
-            catalog.otherKept.map { ChatDeliverablePolicy.standardizedAbsolutePath($0.path) },
-            [ChatDeliverablePolicy.standardizedAbsolutePath(shared.path)]
-        )
-        XCTAssertEqual(
             catalog.uploaded.map { ChatDeliverablePolicy.standardizedAbsolutePath($0.path) },
             [ChatDeliverablePolicy.standardizedAbsolutePath(legacyUpload.path)]
         )
+    }
+
+    func testListedFilesAreGroupedByTheRuntimesCategory() throws {
+        let file = try writeFile(sessionRoot.appendingPathComponent("artifacts/notes.md"))
+        let listing = makeListing([entry("artifacts/notes.md", absolute: file.path, category: .skill)])
+        let catalog = ArtifactCatalog.collect(from: makeState(messages: []), listing: listing)
+        XCTAssertEqual(catalog.skillOutput.map(\.path), [file.path])
+        XCTAssertTrue(catalog.created.isEmpty)
     }
 
     func testCatalogIgnoresWorkspaceFilesOutsideArtifactRoots() throws {
@@ -252,17 +235,9 @@ final class ArtifactCatalogTests: XCTestCase {
 
         // Relative paths resolve in the chat's folder: a project-root file is not this chat's.
         let catalog = ArtifactCatalog.collect(
-            from: makeState(
-                messages: [
-                    makeMessage(
-                        id: "tool-3",
-                        order: 1,
-                        role: .tool,
-                        text: "[✓] Wrote index.html",
-                        toolName: "workspace_create"
-                    )
-                ]
-            ),
+            from: makeState(messages: [
+                makeMessage(id: "tool-3", order: 1, role: .tool, text: "Wrote", toolName: "workspace_create", written: ["index.html"])
+            ]),
             listing: nil
         )
         XCTAssertEqual(catalog, .empty)
@@ -291,12 +266,26 @@ final class ArtifactCatalogTests: XCTestCase {
         area: ChatFileEntry.Area = .session,
         promoted: Bool = false,
         keptBy: String? = nil,
-        keptFrom: String? = nil
+        keptFrom: String? = nil,
+        category: ChatFileEntry.Category? = nil
     ) -> ChatFileEntry {
         ChatFileEntry(
             path: ref, area: area, absolutePath: absolute, size: 1, modifiedAt: 1,
-            promoted: promoted, sourceSessionId: keptBy, keptFrom: keptFrom
+            promoted: promoted, sourceSessionId: keptBy, keptFrom: keptFrom,
+            category: category ?? Self.category(ref, keptBy: keptBy, keptFrom: keptFrom, sessionId: sessionId)
         )
+    }
+
+    /// The category the runtime sends for these invented refs.
+    private static func category(
+        _ ref: String, keptBy: String?, keptFrom: String?, sessionId: String
+    ) -> ChatFileEntry.Category {
+        if ref.hasPrefix("library/") {
+            guard keptBy == sessionId else { return .library }
+            return keptFrom?.hasPrefix("skill_output/") == true ? .skill : .created
+        }
+        if ref.hasPrefix("uploads/") { return .uploaded }
+        return ref.hasPrefix("skill_output/") ? .skill : .created
     }
 
     private func makeListing(_ entries: [ChatFileEntry]) -> ChatFilesListing {
@@ -325,9 +314,10 @@ final class ArtifactCatalogTests: XCTestCase {
         role: StoreRole,
         text: String,
         toolName: String? = nil,
-        attachmentPaths: [String]? = nil
+        attachmentPaths: [String]? = nil,
+        written: [String]? = nil
     ) -> StoreMessage {
-        StoreMessage(
+        var message = StoreMessage(
             id: id,
             order: order,
             role: role,
@@ -345,6 +335,16 @@ final class ArtifactCatalogTests: XCTestCase {
             citations: nil,
             inlineWidget: nil
         )
+        if let written {
+            var presentation = MessagePresentation(
+                kind: .tool, phase: .completed, title: "Wrote", subtitle: nil, summary: text,
+                icon: .write, argsPreview: nil, targetPath: nil, command: nil, query: nil,
+                startedAt: nil, completedAt: nil, thinkingDurationMs: nil
+            )
+            presentation.writtenFiles = written
+            message.presentation = presentation
+        }
+        return message
     }
 
     private func makeState(messages: [StoreMessage]) -> AgentState {

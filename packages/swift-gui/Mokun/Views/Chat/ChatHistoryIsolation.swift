@@ -77,12 +77,9 @@ struct ChatBlockRevisionIndex {
                     messages.forEach(combine)
                 }
             }
-        case .subAgent(let name, let start, let content, let end):
+        case .subAgent(let name, let start):
             hasher.combine(name)
             combine(start)
-            hasher.combine(content.count)
-            content.forEach(combine)
-            if let end { combine(end) }
         case .system(let message):
             combine(message)
         case .outline(let presentation):
@@ -284,7 +281,7 @@ struct ChatToolMessageIndex: Equatable {
         var map: [String: StoreMessage] = [:]
         map.reserveCapacity(min(messages.count, 64))
         let runs = messages.filter { $0.subAgentRun != nil }
-        for message in messages {
+        for message in messages where message.audience != .control {
             guard let callId = message.toolCallId?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !callId.isEmpty else { continue }
             map[callId] = message

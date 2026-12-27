@@ -6,36 +6,6 @@ import SwiftUI
 // layout (`chats/<sessionId>/{artifacts,skill_output,uploads}` and the
 // project `library/`) and walks the disk; the Mac client only renders it.
 
-/// Where a library file came from, as the runtime states it (`origin` on listing entries): a chat that kept it,
-/// a design handed to the project, an automation's delivered answer, or the person adding it. Absent when
-/// nothing records it; clients then say nothing rather than guess.
-enum LibraryOrigin: Hashable, Sendable {
-    case chat(sessionId: String)
-    case design(designProjectId: String, designName: String, folderName: String?)
-    case automation(name: String)
-    case user
-
-    init?(wire: Any?) {
-        guard let record = wire as? [String: Any] else { return nil }
-        let text = { (key: String) in (record[key] as? String)?.nilIfEmpty }
-        switch record["kind"] as? String {
-        case "chat":
-            guard let sessionId = text("sessionId") else { return nil }
-            self = .chat(sessionId: sessionId)
-        case "design":
-            guard let id = text("designProjectId"), let name = text("designName") else { return nil }
-            self = .design(designProjectId: id, designName: name, folderName: text("folderName"))
-        case "automation":
-            guard let name = text("name") else { return nil }
-            self = .automation(name: name)
-        case "user":
-            self = .user
-        default:
-            return nil
-        }
-    }
-}
-
 /// One file of a chat session or of the project library.
 struct ChatFileEntry: Hashable, Sendable {
     enum Area: String, Sendable {
@@ -48,6 +18,7 @@ struct ChatFileEntry: Hashable, Sendable {
     /// Runtime ref: `artifacts/…`, `skill_output/…`, `uploads/…` or `library/…`.
     let path: String
     let area: Area
+    let category: Category?
     let absolutePath: String
     let size: Int
     /// Milliseconds since the epoch.
@@ -87,10 +58,12 @@ struct ChatFileEntry: Hashable, Sendable {
         canOpenInDesign: Bool = false,
         lineage: ArtifactLineage? = nil,
         lineageFacts: ArtifactLineageFacts? = nil,
-        inContext: Bool = false
+        inContext: Bool = false,
+        category: Category? = nil
     ) {
         self.path = path
         self.area = area
+        self.category = category
         self.absolutePath = absolutePath
         self.size = size
         self.modifiedAt = modifiedAt
@@ -124,7 +97,8 @@ struct ChatFileEntry: Hashable, Sendable {
             canOpenInDesign: wire["canOpenInDesign"] as? Bool ?? false,
             lineage: ArtifactLineage(wire: wire["lineage"]),
             lineageFacts: ArtifactLineageFacts(wire: wire["lineageFacts"]),
-            inContext: wire["inContext"] as? Bool ?? false
+            inContext: wire["inContext"] as? Bool ?? false,
+            category: (wire["category"] as? String).flatMap(Category.init(rawValue:))
         )
     }
 }

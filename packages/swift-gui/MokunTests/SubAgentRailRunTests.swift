@@ -26,15 +26,15 @@ final class SubAgentRailRunTests: XCTestCase {
 
     func testAnchoredRunLeavesNoStandaloneBlock() throws {
         let anchored = try run(id: "r1", agent: "a1", spawn: "call-1")
-        let legacy = try run(id: "r2", agent: "a2", spawn: nil, order: 2)
-        let blocks = groupMessages([anchored, legacy])
+        let unanchored = try run(id: "r2", agent: "a2", spawn: nil, order: 2)
+        let blocks = groupMessages([anchored, unanchored])
         let started = blocks.compactMap { block -> String? in
-            if case .subAgent(_, let start, _, _) = block { return start.id }
+            if case .subAgent(_, let start) = block { return start.id }
             return nil
         }
         XCTAssertEqual(started, ["r2"])
         XCTAssertTrue(subAgentRunIsRailAnchored(anchored))
-        XCTAssertFalse(subAgentRunIsRailAnchored(legacy))
+        XCTAssertFalse(subAgentRunIsRailAnchored(unanchored))
     }
 
     func testBlankCallIdDoesNotAnchor() throws {

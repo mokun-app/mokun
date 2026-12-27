@@ -112,7 +112,7 @@ struct AssistantRow: View {
 
             if !responseMarkdown.isEmpty {
                 // `markdownText` was stripped when the timeline item was built.
-                MarkdownText(displayText, stripXml: false)
+                MarkdownText(displayText)
                     .markdownCitationSources(citations)
                     .font(MokunTheme.bodyFont(fontSize, face: progressMuted ? .sans : proseFace))
                     .foregroundStyle(progressMuted ? MokunTheme.railInk : MokunTheme.ink)
@@ -232,7 +232,7 @@ struct AssistantRow: View {
             showHoverChrome: true
         ) {
             VStack(alignment: .leading, spacing: 6) {
-                MarkdownText(reasoning, stripXml: false)
+                MarkdownText(reasoning)
                     .font(MokunType.chatUi(fontSize))
                     .environment(\.markdownProseForeground, MokunTheme.railInk)
                     .environment(\.markdownProseItalic, true)

@@ -55,14 +55,11 @@ enum ChatRichCopy {
 
     /// Pure builder — parses with the renderer's block parser, serializes to
     /// styled HTML, and derives the plain fallback via the citation formatter.
-    /// BOTH channels share the tool-markup-cleaned source: plain targets must
-    /// not paste the `<tool_call>` noise the rich channel just removed.
     static func build(markdown: String, citations: [MessageCitation]) -> Item {
-        let cleaned = stripXmlToolMarkup(markdown)
-        let blocks = MarkdownText.parseBlocksCached(cleaned)
+        let blocks = MarkdownText.parseBlocksCached(markdown)
         return Item(
             html: documentHTML(from: blocks),
-            plainText: ChatCitationFormatter.plainText(from: cleaned, citations: citations)
+            plainText: ChatCitationFormatter.plainText(from: markdown, citations: citations)
         )
     }
 

@@ -176,7 +176,8 @@ final class ChatTimelineBuilderTests: XCTestCase {
                 completedAt: nil,
                 thinkingDurationMs: nil,
                 additions: 1,
-                deletions: 0
+                deletions: 0,
+                countsInDiff: true
             )
             messages.append(write)
             messages.append(message(

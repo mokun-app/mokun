@@ -1153,7 +1153,6 @@
 		W2OTA /* ChatOutlineRowTableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2OTB /* ChatOutlineRowTableTests.swift */; };
 		W2PERFRAIL01 /* ChatTurnRail.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2PERFRAIL02 /* ChatTurnRail.swift */; };
 		W2PTA /* TurnRailMemoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2PTB /* TurnRailMemoTests.swift */; };
-		W2SCA /* StrippedMarkupCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2SCB /* StrippedMarkupCacheTests.swift */; };
 		W2SSA /* SessionSearchCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2SSB /* SessionSearchCacheTests.swift */; };
 		W2TBA /* TimelineBuildCancellationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2TBB /* TimelineBuildCancellationTests.swift */; };
 		W2TFA /* TranscriptFactsFusedPassTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2TFB /* TranscriptFactsFusedPassTests.swift */; };
@@ -2395,7 +2394,6 @@
 		W2OTB /* ChatOutlineRowTableTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatOutlineRowTableTests.swift; sourceTree = "<group>"; };
 		W2PERFRAIL02 /* ChatTurnRail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTurnRail.swift; sourceTree = "<group>"; };
 		W2PTB /* TurnRailMemoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnRailMemoTests.swift; sourceTree = "<group>"; };
-		W2SCB /* StrippedMarkupCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrippedMarkupCacheTests.swift; sourceTree = "<group>"; };
 		W2SSB /* SessionSearchCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionSearchCacheTests.swift; sourceTree = "<group>"; };
 		W2TBB /* TimelineBuildCancellationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineBuildCancellationTests.swift; sourceTree = "<group>"; };
 		W2TFB /* TranscriptFactsFusedPassTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptFactsFusedPassTests.swift; sourceTree = "<group>"; };
@@ -3501,7 +3499,6 @@
 				W2CDB /* ChildDraftsPatchPathTests.swift */,
 				W2TFB /* TranscriptFactsFusedPassTests.swift */,
 				W2TBB /* TimelineBuildCancellationTests.swift */,
-				W2SCB /* StrippedMarkupCacheTests.swift */,
 				W2PTB /* TurnRailMemoTests.swift */,
 				AGR40001B /* AgentRoundFourTests.swift */,
 				AGNTM3T20002 /* AgentMentionTests.swift */,
@@ -5233,7 +5230,6 @@
 				W2CDA /* ChildDraftsPatchPathTests.swift in Sources */,
 				W2TFA /* TranscriptFactsFusedPassTests.swift in Sources */,
 				W2TBA /* TimelineBuildCancellationTests.swift in Sources */,
-				W2SCA /* StrippedMarkupCacheTests.swift in Sources */,
 				W2PTA /* TurnRailMemoTests.swift in Sources */,
 				AGR40001A /* AgentRoundFourTests.swift in Sources */,
 				AGNTM3T20001 /* AgentMentionTests.swift in Sources */,

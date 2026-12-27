@@ -33,6 +33,7 @@ final class DiffStatsPlaneHydrationTests: XCTestCase {
             startedAt: nil, completedAt: nil, thinkingDurationMs: nil,
             additions: 1, deletions: 0
         )
+        message.presentation?.countsInDiff = icon == .write ? true : nil
         return message
     }
 }

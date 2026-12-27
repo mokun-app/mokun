@@ -37,6 +37,8 @@ struct MessagePresentation: Codable, Hashable {
     var additions: Int? = nil
     /// Cursor/Claude-style red −N from unified diffs.
     var deletions: Int? = nil
+    /// Whether `additions` / `deletions` belong in a diff total (runtime `countsInDiff`).
+    var countsInDiff: Bool? = nil
     /// UI-only unified diff (expand). Light open wire strips this; hydrate via fetchMessageDetails.
     var diff: String? = nil
     /// Dual-channel expand-only lines — never model history (TokenRing `displayActions`).
@@ -373,7 +375,7 @@ private func rawReconstructTurnSteps(from turn: ConversationTurnPresentation) ->
                         appendUnique(step)
                     }
                 case .tools(let messages):
-                    for message in activityMessagesForDisplay(messages) {
+                    for message in messages {
                         if let step = reconstructToolStep(from: message) {
                             appendUnique(step)
                         }
@@ -480,7 +482,7 @@ private func reconstructThinkingStep(from message: StoreMessage) -> TurnStepSnap
 private func reconstructToolStep(from message: StoreMessage) -> TurnStepSnapshot? {
     guard message.isTool || message.toolName != nil else { return nil }
     if let mp = message.presentation {
-        let stats = resolveDiffStats(for: message, presentation: mp)
+        let stats = mp.diffStats
         return TurnStepSnapshot(
             id: "recon_tool_\(message.id)",
             kind: .tool,
@@ -507,51 +509,28 @@ private func reconstructToolStep(from message: StoreMessage) -> TurnStepSnapshot
             phrases: mp.phrases,
             outcome: mp.outcome,
             program: mp.program,
-            countsInDiff: (stats.additions ?? 0) + (stats.deletions ?? 0) > 0 ? true : nil
+            countsInDiff: mp.countsInDiff
         )
     }
 
-    // Legacy sessions: derive title/icon from toolName + text (same table as ToolDetailRow).
-    let fallback = toolActivityPresentation(for: message)
-    let synthetic = MessagePresentation(
-        kind: .tool,
-        phase: .completed,
-        title: fallback.title,
-        subtitle: fallback.subtitle,
-        summary: fallback.detail,
-        icon: presentationIcon(forToolName: message.toolName),
-        argsPreview: nil,
-        targetPath: nil,
-        command: nil,
-        query: nil,
-        startedAt: nil,
-        completedAt: nil,
-        thinkingDurationMs: nil
-    )
-    let stats = DiffStatsPlane.resolveRailStats(for: message, presentation: synthetic)
+    // A row without a presentation (older runtime): the generic row and its raw text.
+    let generic = toolActivityPresentation(for: message)
     return TurnStepSnapshot(
         id: "recon_tool_\(message.id)",
         kind: .tool,
         phase: message.isError == true ? .failed : .completed,
-        title: fallback.title,
-        summary: fallback.detail,
-        subtitle: fallback.subtitle,
-        icon: presentationIcon(forToolName: message.toolName),
+        title: generic.title,
+        summary: generic.detail,
+        subtitle: nil,
+        icon: .tool,
         reasoning: nil,
         toolCallId: message.toolCallId,
         toolName: message.toolName,
         argsPreview: nil,
         startedAt: message.createdAt,
         completedAt: nil,
-        thinkingDurationMs: nil,
-        additions: stats.additions,
-        deletions: stats.deletions,
-        countsInDiff: (stats.additions ?? 0) + (stats.deletions ?? 0) > 0 ? true : nil
+        thinkingDurationMs: nil
     )
-}
-
-func presentationIcon(forToolName toolName: String?) -> PresentationIcon {
-    legacyFallbackPresentationIcon(for: toolName ?? "")
 }
 
 func workActivitySummary(from messages: [StoreMessage]) -> String {
@@ -568,19 +547,17 @@ func workActivitySummary(from messages: [StoreMessage]) -> String {
 private func legacyWorkActivitySummary(from messages: [StoreMessage]) -> String {
     var parts: [String] = []
     let thinking = messages.filter { ($0.reasoning?.isEmpty == false) || $0.presentation?.kind == .thinking }.count
-    let tools = activityMessagesForDisplay(messages).count
+    let tools = messages.count
     if thinking > 0 { parts.append(String(localized: "\(thinking) thoughts")) }
     if tools > 0 { parts.append(String(localized: "\(tools) actions")) }
     return parts.joined(separator: " · ")
 }
 
-/// Prefer structured presentation stats; legacy text parse only when bodies are local.
-/// Owned by `DiffStatsPlane` — do not walk tool text on the open/rail path when deferred.
-func resolveDiffStats(
-    for message: StoreMessage,
-    presentation: MessagePresentation
-) -> (additions: Int?, deletions: Int?) {
-    DiffStatsPlane.resolveRailStats(for: message, presentation: presentation)
+extension MessagePresentation {
+    /// The +/− a row shows: the runtime's counts, only where they belong in a diff total.
+    var diffStats: (additions: Int?, deletions: Int?) {
+        countsInDiff == true ? (additions, deletions) : (nil, nil)
+    }
 }
 
 func stepShowsDiffStats(_ step: TurnStepSnapshot) -> Bool {

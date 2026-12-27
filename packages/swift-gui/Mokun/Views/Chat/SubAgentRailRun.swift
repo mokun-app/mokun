@@ -6,7 +6,7 @@ import SwiftUI
 import MokunGUIKit
 
 /// True when a run record names the tool call that started it, so its rail chip draws it and the
-/// standalone block stays out. Records of older sessions carry no call id and keep the block.
+/// standalone block stays out. A record without a call id keeps the block.
 func subAgentRunIsRailAnchored(_ message: StoreMessage) -> Bool {
     guard let id = message.subAgentRun?.spawnToolCallId?.trimmingCharacters(in: .whitespacesAndNewlines) else {
         return false
@@ -44,11 +44,8 @@ struct TurnAgentRunRecord: View {
     }
 
     var body: some View {
-        if let start = Self.record(of: item, in: toolMessageIndex.runs), let record = start.subAgentRun {
-            SubAgentAccordionRow(
-                run: SubAgentRun(name: record.name, startMessage: start, content: [], endMessage: nil),
-                embeddedInRail: true
-            )
+        if let run = Self.record(of: item, in: toolMessageIndex.runs).flatMap(SubAgentRun.init(startMessage:)) {
+            SubAgentAccordionRow(run: run, embeddedInRail: true)
         } else {
             placeholder
         }

@@ -237,10 +237,9 @@ final class MokunAppState {
         presentedModal = .subAgent(startMessageId: startMessageId)
     }
 
-    /// Opens a run in the inspector's Sub-Agents tab, or in the dialog when no inspector is on screen
-    /// (or the run has no record the tab could list).
-    func openSubAgent(startMessageId: String, hasRunRecord: Bool = true) {
-        guard isInspectorOnScreen, hasRunRecord else {
+    /// Opens a run in the inspector's Sub-Agents tab, or in the dialog when no inspector is on screen.
+    func openSubAgent(startMessageId: String) {
+        guard isInspectorOnScreen else {
             presentSubAgent(startMessageId: startMessageId)
             return
         }

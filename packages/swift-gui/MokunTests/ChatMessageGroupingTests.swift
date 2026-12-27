@@ -163,61 +163,6 @@ final class ChatMessageGroupingTests: XCTestCase {
         XCTAssertEqual(live?.messageIds, ["a2", "t1"])
     }
 
-    func testMergesPlaceholderAndResultSplitByThinkingIntoOneAction() {
-        // Real-world docx flow: placeholder tool message, thinking, result.
-        // The placeholder and result share a toolCallId and must collapse into
-        // ONE action row (status Done) instead of two rows with one spinning.
-        let messages = [
-            message(id: "u1", order: 1, role: .user, text: "Erstell mir ein Word Dokument"),
-            message(id: "a1", order: 2, role: .assistant, text: "", reasoning: "Building the blocks"),
-            message(
-                id: "t1",
-                order: 3,
-                role: .tool,
-                text: "⚙ creating Word document...",
-                toolName: "create_document",
-                toolCallId: "626826061"
-            ),
-            message(
-                id: "t2",
-                order: 4,
-                role: .tool,
-                text: "{\"success\":true,\"path\":\"artifacts/doc.docx\"}",
-                toolName: "create_document",
-                toolCallId: "626826061"
-            ),
-            message(id: "a2", order: 5, role: .assistant, text: "Fertig!")
-        ]
-
-        let blocks = groupMessages(messages)
-
-        XCTAssertEqual(blocks.count, 3)
-        guard case .workActivity(let block) = blocks[1] else {
-            return XCTFail("Expected one work activity block, got \(blocks.map(\.id))")
-        }
-        // One merged action (the result payload) + one thought — not two actions.
-        XCTAssertEqual(block.messageIds, ["a1", "t2"])
-        let toolItems = block.items.compactMap { item -> [StoreMessage]? in
-            if case .tools(let messages) = item { return messages }
-            return nil
-        }
-        XCTAssertEqual(toolItems.count, 1)
-        XCTAssertEqual(toolItems[0].map(\.id), ["t2"])
-        XCTAssertEqual(toolStatus(for: toolItems[0][0]), "Done")
-    }
-
-    func testMergeToolCallMessagesDoesNotMergeAcrossTurns() {
-        // Some models reuse ids like "call_1" every turn — merging across user
-        // messages would swallow unrelated actions.
-        let messages = [
-            message(id: "t1", order: 1, role: .tool, text: "✓ Read a.txt", toolName: "workspace_read", toolCallId: "call_1"),
-            message(id: "u1", order: 2, role: .user, text: "Now the other file"),
-            message(id: "t2", order: 3, role: .tool, text: "⚙ Reading b.txt...", toolName: "workspace_read", toolCallId: "call_1")
-        ]
-
-        XCTAssertEqual(mergeToolCallMessages(messages).map(\.id), ["t1", "u1", "t2"])
-    }
-
     func testLiveWorkDoesNotDuplicateTimelineToolGroups() {
         // While generating (no streamed answer yet, suppress = false) the live
         // "Working on it…" block and the timeline must not both render the
@@ -281,31 +226,6 @@ final class ChatMessageGroupingTests: XCTestCase {
         XCTAssertFalse(visualItemsContainWork(plan.visualItems))
     }
 
-    func testToolActivityDedupesPreviewAndResultByToolCallId() {
-        let messages = [
-            message(
-                id: "t1",
-                order: 1,
-                role: .tool,
-                text: "⚙ Creating presentation...",
-                toolName: "create_presentation",
-                toolCallId: "call-1"
-            ),
-            message(
-                id: "t2",
-                order: 2,
-                role: .tool,
-                text: "✓ Created artifacts/presentations/demo.pptx",
-                toolName: "create_presentation",
-                toolCallId: "call-1"
-            )
-        ]
-
-        let deduped = dedupedActivityMessages(messages)
-
-        XCTAssertEqual(deduped.map(\.id), ["t2"])
-    }
-
     func testStructuredToolEnvelopeReasoningDoesNotRenderAsThinking() {
         let envelope = """
         {
@@ -336,117 +256,6 @@ final class ChatMessageGroupingTests: XCTestCase {
         ]
 
         XCTAssertNil(buildLiveWorkActivityBlock(messages: messages, generating: true))
-    }
-
-    func testHidesSessionRestoredSystemMessages() {
-        let messages = [
-            message(id: "s1", order: 0, role: .system, text: "↩ Session restored from earlier"),
-            message(id: "u1", order: 1, role: .user, text: "Hello"),
-            message(id: "s2", order: 2, role: .system, text: "↩ Session restored from latest")
-        ]
-
-        let blocks = groupMessages(messages)
-
-        XCTAssertEqual(blocks.map(\.id), ["u_u1"])
-    }
-
-    func testHidesLegacyPausedEnterSystemMessage() {
-        let messages = [
-            message(id: "s1", order: 0, role: .system, text: "Generation paused by user. Press [Enter] to resume."),
-            message(id: "u1", order: 1, role: .user, text: "Hello")
-        ]
-
-        let blocks = groupMessages(messages)
-
-        XCTAssertEqual(blocks.map(\.id), ["u_u1"])
-    }
-
-    func testGroupsSubAgentProgressByNameIntoExpandableRail() {
-        let messages = [
-            message(id: "u1", order: 0, role: .user, text: "Split CSS"),
-            message(
-                id: "s1",
-                order: 1,
-                role: .system,
-                text: "▶ Sub-agent started: Glyph — Extract style.css"
-            ),
-            message(id: "p1", order: 2, role: .system, text: "▸ [Glyph]: workspace_create(style.css)"),
-            message(id: "p2", order: 3, role: .system, text: "▸ [Glyph]: workspace_replace(index.html)"),
-            message(
-                id: "s2",
-                order: 4,
-                role: .system,
-                text: "▶ Sub-agent started: Quill — Verify layout"
-            ),
-            message(id: "p3", order: 5, role: .system, text: "▸ [Quill]: workspace_read(index.html)"),
-            message(id: "e1", order: 6, role: .system, text: "✓ Sub-agent completed: Glyph"),
-            message(id: "e2", order: 7, role: .system, text: "✓ Sub-agent completed: Quill")
-        ]
-
-        let blocks = groupMessages(messages)
-        XCTAssertEqual(blocks.count, 3)
-
-        guard case .subAgent(let glyphName, _, let glyphContent, let glyphEnd) = blocks[1] else {
-            return XCTFail("Expected Glyph sub-agent block")
-        }
-        XCTAssertEqual(glyphName, "Glyph")
-        XCTAssertEqual(glyphContent.map(\.id), ["p1", "p2"])
-        XCTAssertEqual(glyphEnd?.id, "e1")
-
-        guard case .subAgent(let quillName, _, let quillContent, let quillEnd) = blocks[2] else {
-            return XCTFail("Expected Quill sub-agent block")
-        }
-        XCTAssertEqual(quillName, "Quill")
-        XCTAssertEqual(quillContent.map(\.id), ["p3"])
-        XCTAssertEqual(quillEnd?.id, "e2")
-    }
-
-    func testSubAgentProgressWithoutStartNoticeStaysVisible() {
-        // A transcript window that opens after the start notice used to claim
-        // the progress rows into a dictionary that is only ever rendered via a
-        // start notice — the rows vanished entirely.
-        let messages = [
-            message(id: "u1", order: 0, role: .user, text: "Split CSS"),
-            message(id: "p1", order: 2, role: .system, text: "▸ [Glyph]: workspace_create(style.css)"),
-            message(id: "e1", order: 6, role: .system, text: "✓ Sub-agent completed: Glyph")
-        ]
-
-        let blocks = groupMessages(messages)
-
-        // Both rows must remain visible as plain system rows.
-        XCTAssertTrue(blocks.contains { block in
-            if case .system(let m) = block { return m.id == "p1" }
-            return false
-        })
-        XCTAssertTrue(blocks.contains { block in
-            if case .system(let m) = block { return m.id == "e1" }
-            return false
-        })
-    }
-
-    func testSequentialSameNameSubAgentsKeepTheirOwnEndNotices() {
-        let messages = [
-            message(id: "u1", order: 0, role: .user, text: "Run twice"),
-            message(id: "s1", order: 1, role: .system, text: "▶ Sub-agent started: Scout — first"),
-            message(id: "e1", order: 2, role: .system, text: "✗ Sub-agent failed: Scout"),
-            message(id: "s2", order: 3, role: .system, text: "▶ Sub-agent started: Scout — retry"),
-            message(id: "p2", order: 4, role: .system, text: "▸ [Scout]: workspace_read(a.md)"),
-            message(id: "e2", order: 5, role: .system, text: "✓ Sub-agent completed: Scout")
-        ]
-
-        let blocks = groupMessages(messages)
-        XCTAssertEqual(blocks.count, 3)
-
-        guard case .subAgent(_, _, _, let firstEnd) = blocks[1] else {
-            return XCTFail("Expected first Scout block")
-        }
-        XCTAssertEqual(firstEnd?.id, "e1", "failed rerun must not inherit the retry's success notice")
-
-        guard case .subAgent(_, _, let secondContent, let secondEnd) = blocks[2] else {
-            return XCTFail("Expected retry Scout block")
-        }
-        XCTAssertEqual(secondContent.map(\.id), ["p2"], "retry content must not leak into the first block")
-        XCTAssertEqual(secondEnd?.id, "e2")
     }
 
     func testContinueGenerationUsesExplicitRuntimePolicy() {
@@ -606,15 +415,23 @@ final class ChatMessageGroupingTests: XCTestCase {
         XCTAssertEqual(systemMessageKind(for: future), .info)
     }
 
-    func testHiddenNoticeTextIsReadOnlyForKindlessLegacyRows() {
-        let legacy = message(id: "l1", order: 1, role: .system, text: "Generation stopped by user.")
-        XCTAssertTrue(isHiddenSystemNotice(legacy))
-        XCTAssertFalse(shouldDisplayMessage(legacy))
+    func testControlRowsAreHiddenWhereverRowsAreListed() {
+        var system = message(id: "c1", order: 1, role: .system, text: "Internal line")
+        system.audience = .control
+        var superseded = message(id: "t1", order: 2, role: .tool, text: "Reading", toolName: "workspace_read", toolCallId: "call-1")
+        superseded.audience = .control
+        let kept = message(id: "t2", order: 3, role: .tool, text: "Read", toolName: "workspace_read", toolCallId: "call-1")
+        let user = message(id: "u1", order: 0, role: .user, text: "Look at it")
 
-        var kinded = message(id: "k1", order: 2, role: .system, text: "Generation stopped by user.")
-        kinded.noticeKind = "hook_message"
-        XCTAssertFalse(isHiddenSystemNotice(kinded))
-        XCTAssertTrue(shouldDisplayMessage(kinded))
+        XCTAssertFalse(shouldDisplayMessage(system))
+        XCTAssertFalse(createsVisibleBlock(system))
+        let messages = [user, system, superseded, kept]
+        XCTAssertEqual(groupMessages(messages).flatMap { block -> [String] in
+            if case .workActivity(let work) = block { return work.messageIds }
+            return []
+        }, ["t2"])
+        XCTAssertEqual(buildLiveWorkActivityBlock(messages: messages, generating: true)?.messageIds, ["t2"])
+        XCTAssertEqual(ChatToolMessageIndex.build(from: [kept, superseded]).message(forToolCallId: "call-1")?.id, "t2")
     }
 
     func testFailedStatusShowsTheNoticeWhenNoRowArrived() {
@@ -1078,100 +895,20 @@ final class ChatMessageGroupingTests: XCTestCase {
         XCTAssertNil(turnToolFileDisplayName(step: shell, message: nil))
     }
 
-    func testDiffStatsPlaneSkipsDeferredTextWalk() {
+    func testARowShowsItsCountsOnlyWithCountsInDiff() {
         var presentation = MessagePresentation(
-            kind: .tool,
-            phase: .completed,
-            title: "Edited",
-            subtitle: "a.ts",
-            summary: "ok",
-            icon: .write,
-            argsPreview: nil,
-            targetPath: "a.ts",
-            command: nil,
-            query: nil,
-            startedAt: nil,
-            completedAt: nil,
-            thinkingDurationMs: nil
+            kind: .tool, phase: .completed, title: "Edited", subtitle: "a.ts", summary: "ok",
+            icon: .write, argsPreview: nil, targetPath: "a.ts", command: nil, query: nil,
+            startedAt: nil, completedAt: nil, thinkingDurationMs: nil, additions: 4, deletions: 2
         )
-        presentation.additions = 4
-        presentation.deletions = 2
-        let withScalars = DiffStatsPlane.resolveRailStats(
-            toolName: "workspace_edit",
-            text: "ignored",
-            textDeferred: true,
-            presentation: presentation
-        )
-        XCTAssertEqual(withScalars.additions, 4)
-        XCTAssertEqual(withScalars.deletions, 2)
-
-        var bare = presentation
-        bare.additions = nil
-        bare.deletions = nil
-        let deferred = DiffStatsPlane.resolveRailStats(
-            toolName: "workspace_edit",
-            text: """
-            --- a/a.ts
-            +++ b/a.ts
-            @@ -1 +1 @@
-            -old
-            +new
-            """,
-            textDeferred: true,
-            presentation: bare
-        )
-        XCTAssertNil(deferred.additions)
-        XCTAssertNil(deferred.deletions)
-
-        let legacy = DiffStatsPlane.resolveRailStats(
-            toolName: "workspace_edit",
-            text: """
-            --- a/a.ts
-            +++ b/a.ts
-            @@ -1 +1 @@
-            -old
-            +new
-            """,
-            textDeferred: false,
-            presentation: bare
-        )
-        XCTAssertEqual(legacy.additions, 1)
-        XCTAssertEqual(legacy.deletions, 1)
+        XCTAssertNil(presentation.diffStats.additions)
+        XCTAssertNil(presentation.diffStats.deletions)
+        presentation.countsInDiff = true
+        XCTAssertEqual(presentation.diffStats.additions, 4)
+        XCTAssertEqual(presentation.diffStats.deletions, 2)
     }
 
-    func testDiffStatsIgnoreNonWriteTools() {
-        // Playwright/error output often has bullet lines starting with `-`.
-        let playwrightText = """
-        Error: browser_navigate failed
-        - page closed
-        - timeout waiting for selector
-        - net::ERR_CONNECTION_REFUSED
-        - retry exhausted
-        - see logs
-        """
-        XCTAssertNil(ToolDiffPreviewData.lineCounts(toolName: "browser_navigate", text: playwrightText))
-        XCTAssertFalse(ToolDiffPreviewData.isDiffStatTool("browser_navigate"))
-        XCTAssertTrue(ToolDiffPreviewData.isDiffStatTool("workspace_edit"))
-        XCTAssertTrue(ToolDiffPreviewData.isDiffStatTool("workspace_edit_anchored"))
-        XCTAssertTrue(ToolDiffPreviewData.isDiffStatTool("workspace_replace_symbol"))
-
-        let unified = """
-        --- a/src/a.ts
-        +++ b/src/a.ts
-        @@ -1,1 +1,1 @@
-        -old
-        +new
-        """
-        let fromStructured = ToolDiffPreviewData.parse(
-            toolName: "workspace_edit",
-            text: "✓ Edited src/a.ts (+1/-1)",
-            structuredDiff: unified
-        )
-        XCTAssertNotNil(fromStructured)
-        XCTAssertEqual(fromStructured?.path, "src/a.ts")
-        XCTAssertEqual(fromStructured?.additions, 1)
-        XCTAssertEqual(fromStructured?.deletions, 1)
-
+    func testDiffTotalsSumOnlyStepsThatCount() {
         let browserStep = TurnStepSnapshot(
             id: "p1", kind: .tool, phase: .failed, title: "Playwright: Browser navigate",
             summary: "home", subtitle: nil, icon: .browser, reasoning: nil,
@@ -1211,7 +948,7 @@ final class ChatMessageGroupingTests: XCTestCase {
         XCTAssertEqual(first?.hunks.first?.unifiedLines.map(\.marker), [" ", "−", "+"])
     }
 
-    func testDiffPreviewIdentityChangesForSameLengthContentAndCountsEmbeddedJsonWithoutParsingRows() throws {
+    func testDiffPreviewIdentityChangesForSameLengthContent() {
         let original = """
         --- a/src/a.swift
         +++ b/src/a.swift
@@ -1225,12 +962,6 @@ final class ChatMessageGroupingTests: XCTestCase {
         let changedPreview = ToolDiffPreviewData.parse(toolName: "workspace_edit", text: changed)
         XCTAssertEqual(original.count, changed.count)
         XCTAssertNotEqual(originalPreview?.id, changedPreview?.id)
-
-        let encodedDiff = try XCTUnwrap(String(data: JSONEncoder().encode(original), encoding: .utf8))
-        let payload = "{\"diff\":\(encodedDiff)}"
-        let counts = ToolDiffPreviewData.lineCounts(toolName: "workspace_edit", text: payload)
-        XCTAssertEqual(counts?.additions, 1)
-        XCTAssertEqual(counts?.deletions, 1)
     }
 
     func testDiffRenderWindowProgressivelyExposesEveryCappedLine() {
@@ -1541,9 +1272,6 @@ final class ToolDiffParserTests: XCTestCase {
         XCTAssertEqual(preview?.path, "src/counter.c")
         XCTAssertEqual(preview?.additions, 2)
         XCTAssertEqual(preview?.deletions, 1)
-        let counts = ToolDiffPreviewData.lineCounts(toolName: "workspace_edit", text: diff)
-        XCTAssertEqual(counts?.additions, 2)
-        XCTAssertEqual(counts?.deletions, 1)
     }
 
     func testRemovedRunPairsWithAddedRunForSideBySide() {
@@ -1572,12 +1300,5 @@ final class ToolDiffParserTests: XCTestCase {
         )
         XCTAssertEqual(ChatActionOutcome.failureMessage(raw: ["success": false], fallback: "x"), "x")
         XCTAssertEqual(ChatActionOutcome.failureMessage(raw: nil, fallback: "x"), "x")
-    }
-
-    func testReadingAnArtifactIsNotAWrite() {
-        XCTAssertFalse(isArtifactWriteTool("read_artifact"))
-        XCTAssertFalse(isArtifactWriteTool("list_artifacts"))
-        XCTAssertTrue(isArtifactWriteTool("update_artifact"))
-        XCTAssertTrue(isArtifactWriteTool("create_dashboard_artifact"))
     }
 }

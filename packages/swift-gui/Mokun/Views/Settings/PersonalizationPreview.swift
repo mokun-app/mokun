@@ -108,7 +108,7 @@ struct PersonalizationPreviewCard: View {
                 .font(MokunType.chrome(MokunType.caption, weight: .semibold))
                 .foregroundStyle(MokunTheme.inkSecondary)
             userBubble
-            MarkdownText(PersonalizationSample.answer(values), stripXml: false)
+            MarkdownText(PersonalizationSample.answer(values))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .animation(MokunMotion.quick, value: PersonalizationSample.answer(values))

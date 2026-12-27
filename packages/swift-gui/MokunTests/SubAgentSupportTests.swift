@@ -2,61 +2,6 @@ import XCTest
 @testable import Mokun
 
 final class SubAgentSupportTests: XCTestCase {
-    func testParseSubAgentContentExtractsNameAndTrimmedContent() {
-        let parsed = parseSubAgentContent("▸ [Reviewer]:  found an edge case  ")
-
-        XCTAssertEqual(parsed?.name, "Reviewer")
-        XCTAssertEqual(parsed?.content, "found an edge case")
-    }
-
-    func testParseSubAgentContentRejectsMalformedInput() {
-        XCTAssertNil(parseSubAgentContent("[Reviewer]: missing marker"))
-        XCTAssertNil(parseSubAgentContent("▸ []: empty name"))
-        XCTAssertNil(parseSubAgentContent("▸ [Reviewer] missing separator"))
-    }
-
-    func testParseSubAgentLifecycleNoticeStartedWithGoal() {
-        let parsed = parseSubAgentLifecycleNotice(
-            "▶ Sub-agent started: planner-1 — Rewrite index.html theme"
-        )
-        XCTAssertEqual(parsed?.kind, .started)
-        XCTAssertEqual(parsed?.name, "planner-1")
-        XCTAssertEqual(parsed?.goal, "Rewrite index.html theme")
-    }
-
-    func testParseSubAgentLifecycleNoticeStartedWithoutGoal() {
-        let parsed = parseSubAgentLifecycleNotice("▶ Sub-agent started: coder-2")
-        XCTAssertEqual(parsed?.kind, .started)
-        XCTAssertEqual(parsed?.name, "coder-2")
-        XCTAssertNil(parsed?.goal)
-    }
-
-    func testExtractSubAgentNameFromStartedNotice() {
-        XCTAssertEqual(
-            extractSubAgentName(from: "▶ Sub-agent started: planner-1 — do the thing"),
-            "planner-1"
-        )
-    }
-
-    func testParseSubAgentLifecycleNoticeCompletedAndFailed() {
-        XCTAssertEqual(
-            parseSubAgentLifecycleNotice("✓ Sub-agent completed: coder-1")?.kind,
-            .completed
-        )
-        XCTAssertEqual(
-            parseSubAgentLifecycleNotice("✗ Sub-agent failed: coder-1")?.kind,
-            .failed
-        )
-        XCTAssertEqual(
-            parseSubAgentLifecycleNotice("⚠ Sub-agent interrupted: Glyph")?.kind,
-            .interrupted
-        )
-        XCTAssertEqual(
-            parseSubAgentLifecycleNotice("⚠ Sub-agent interrupted: Glyph")?.name,
-            "Glyph"
-        )
-    }
-
     func testSubAgentStatusLabel() {
         XCTAssertEqual(subAgentStatusLabel("running"), "Running")
         XCTAssertEqual(subAgentStatusLabel("completed"), "Completed")
@@ -80,58 +25,8 @@ final class SubAgentSupportTests: XCTestCase {
         XCTAssertLessThanOrEqual(preview.count, 41)
     }
 
-    func testParseSubAgentToolProgress() {
-        let parsed = parseSubAgentToolProgress("workspace_create(style.css)")
-        XCTAssertEqual(parsed?.toolName, "workspace_create")
-        XCTAssertEqual(parsed?.detail, "style.css")
-
-        XCTAssertEqual(parseSubAgentToolProgress("workspace_read")?.toolName, "workspace_read")
-        XCTAssertNil(parseSubAgentToolProgress("plain prose"))
-    }
-
-    func testParseSubAgentRailStepHumanizes() {
-        let step = parseSubAgentRailStep("▸ [Glyph]: workspace_create(artifacts/style.css)")
-        XCTAssertTrue(step.label.lowercased().contains("style.css") || step.label.lowercased().contains("creat"))
-        XCTAssertEqual(step.toolName, "workspace_create")
-    }
-
-    func testResolveSubAgentRunCollectsOwnStepsUntilEnd() {
-        let messages = [
-            notice("s1", 1, "▶ Sub-agent started: Glyph — Map the architecture"),
-            notice("s2", 2, "▶ Sub-agent started: Quill — Inspect setup"),
-            notice("p1", 3, "▸ [Glyph]: workspace_read(battle/battle.py)"),
-            notice("p2", 4, "▸ [Quill]: workspace_ls(.)"),
-            notice("e1", 5, "✓ Sub-agent completed: Glyph"),
-            notice("r1", 6, "▶ Sub-agent started: Glyph — Follow-up"),
-            notice("p3", 7, "▸ [Glyph]: workspace_glob(**/*.py)")
-        ]
-
-        let first = resolveSubAgentRun(startMessageId: "s1", in: messages)
-        XCTAssertEqual(first?.name, "Glyph")
-        XCTAssertEqual(first?.content.map(\.id), ["p1"])
-        XCTAssertEqual(first?.endMessage?.id, "e1")
-        XCTAssertEqual(SubAgentRunStatus(endMessage: first?.endMessage), .completed)
-
-        let rerun = resolveSubAgentRun(startMessageId: "r1", in: messages)
-        XCTAssertEqual(rerun?.content.map(\.id), ["p3"])
-        XCTAssertNil(rerun?.endMessage)
-        XCTAssertEqual(SubAgentRunStatus(endMessage: rerun?.endMessage), .running)
-
-        XCTAssertNil(resolveSubAgentRun(startMessageId: "p1", in: messages))
-        XCTAssertNil(resolveSubAgentRun(startMessageId: "missing", in: messages))
-    }
-
-    func testSubAgentRunStatusFromEndNotice() {
-        XCTAssertEqual(SubAgentRunStatus(endMessage: notice("f", 1, "✗ Sub-agent failed: Glyph")), .failed)
-        XCTAssertEqual(SubAgentRunStatus(endMessage: notice("i", 1, "⚠ Sub-agent interrupted: Glyph")), .interrupted)
-    }
-
-    // Legacy sessions only: a step stored as text has no runtime title, so the tool id is spelled out.
-    func testSubAgentLiveActionLabelHumanizesToolCallsAndStubs() {
-        XCTAssertEqual(subAgentLiveActionLabel("workspace_read(battle/game.py)"), "workspace read game.py")
-        XCTAssertEqual(subAgentLiveActionLabel("workspace_read_symbol(battle/battle.py)"), "workspace read symbol battle.py")
-        XCTAssertEqual(subAgentLiveActionLabel("workspace_ls…"), "workspace ls")
-        XCTAssertEqual(subAgentLiveActionLabel("Investigating the route."), "Investigating the route.")
+    func testSubAgentLiveActionLabelTrimsAndPreviews() {
+        XCTAssertEqual(subAgentLiveActionLabel("  Investigating the route. "), "Investigating the route.")
         XCTAssertNil(subAgentLiveActionLabel("   "))
         XCTAssertNil(subAgentLiveActionLabel(nil))
     }
@@ -145,7 +40,7 @@ final class SubAgentSupportTests: XCTestCase {
         XCTAssertEqual(subAgentStepCountLabel(9), "9 steps")
     }
 
-    func testRunDisplayPrefersTheRuntimeRunRecord() throws {
+    func testAStartRowWithARunRecordRendersTheRun() throws {
         let json = """
         {"agentId":"Glyph","name":"Glyph","agentType":"explore","title":"Map the architecture",
          "brief":"Map the architecture and report the main loop.","status":"running","startedAt":1000,
@@ -160,7 +55,7 @@ final class SubAgentSupportTests: XCTestCase {
         var start = notice("s1", 1, "▶ Sub-agent started: Glyph — Map the architecture")
         start.subAgentRun = record
         let display = subAgentRunDisplay(
-            SubAgentRun(name: "Glyph", startMessage: start, content: [], endMessage: nil),
+            try XCTUnwrap(SubAgentRun(startMessage: start)),
             roster: nil
         )
         XCTAssertEqual(display.status, .running)
@@ -174,23 +69,6 @@ final class SubAgentSupportTests: XCTestCase {
         // Prose no step shows yet becomes the dialog's pending row.
         XCTAssertEqual(display.pendingActivity, "Thinking about the loop")
         XCTAssertEqual(subAgentUsageLabel(display.usage), "9.4k tokens")
-    }
-
-    func testRunDisplayFallsBackToLegacyNotices() {
-        let start = notice("s1", 1, "▶ Sub-agent started: Quill — Inspect setup")
-        let display = subAgentRunDisplay(
-            SubAgentRun(
-                name: "Quill",
-                startMessage: start,
-                content: [notice("p1", 2, "▸ [Quill]: workspace_read(battle/game.py)")],
-                endMessage: notice("e1", 3, "✓ Sub-agent completed: Quill")
-            ),
-            roster: nil
-        )
-        XCTAssertEqual(display.status, .completed)
-        XCTAssertEqual(display.steps.map(\.title), ["workspace read game.py"])
-        XCTAssertNil(display.activity)
-        XCTAssertNil(display.pendingActivity)
     }
 
     func testRunRecordMarksTheStartWhateverItsText() throws {
@@ -210,30 +88,11 @@ final class SubAgentSupportTests: XCTestCase {
         XCTAssertEqual(blocks.map(\.id), ["sa_s1", "sys_x1", "sa_r1"])
         let first = resolveSubAgentRun(startMessageId: "s1", in: messages)
         XCTAssertEqual(first?.name, "Glyph")
-        XCTAssertNil(first?.endMessage)
         XCTAssertEqual(
             subAgentRunDisplay(try XCTUnwrap(first), roster: nil).status,
             .completed,
-            "status comes from the record, not from an end line"
+            "status comes from the record"
         )
-    }
-
-    func testRecordedRunsSharingANameDoNotClaimNameKeyedNotices() throws {
-        var first = notice("s1", 1, "start")
-        first.subAgentRun = try runRecord(name: "Glyph", status: "completed")
-        var second = notice("s2", 4, "start")
-        second.subAgentRun = try runRecord(name: "Glyph", status: "running")
-        let progress = notice("p1", 2, "▸ [Glyph]: workspace_read(a.py)")
-        let end = notice("e1", 3, "✓ Sub-agent completed: Glyph")
-        let messages = [first, progress, end, second]
-
-        let run = try XCTUnwrap(resolveSubAgentRun(startMessageId: "s2", in: messages))
-        XCTAssertTrue(run.content.isEmpty)
-        XCTAssertNil(run.endMessage)
-        let firstRun = try XCTUnwrap(resolveSubAgentRun(startMessageId: "s1", in: messages))
-        XCTAssertTrue(firstRun.content.isEmpty)
-        XCTAssertNil(firstRun.endMessage)
-        XCTAssertEqual(groupMessages(messages).map(\.id), ["sa_s1", "sys_p1", "sys_e1", "sa_s2"])
     }
 
     func testListingGroupsRunsAndReadsTheRunReport() throws {

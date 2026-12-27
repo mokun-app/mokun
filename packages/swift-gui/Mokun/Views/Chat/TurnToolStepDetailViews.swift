@@ -79,10 +79,9 @@ struct TurnToolStepDetailPublic: View {
     }
 
     private var isWriteDiffStep: Bool {
-        // The write icon also marks tools that change no file (ask, workplan); only a step with
+        // The flag also marks write-icon tools that change no file (ask, workplan); only a step with
         // changed lines has a diff to hydrate.
-        ToolDiffPreviewData.isDiffStatTool(step.toolName ?? message?.toolName)
-            || (step.icon == .write && ((step.additions ?? 0) + (step.deletions ?? 0)) > 0)
+        step.countsInDiff == true && (step.additions ?? 0) + (step.deletions ?? 0) > 0
     }
 
     private var needsHeavyBodies: Bool {

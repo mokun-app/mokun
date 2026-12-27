@@ -53,12 +53,12 @@ struct StreamingRow: View {
             if presenter.hasVisibleText {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(presenter.frozenSegments) { segment in
-                        MarkdownText(segment.text, stripXml: false)
+                        MarkdownText(segment.text)
                             .font(MokunTheme.bodyFont(fontSize, face: proseFace))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !presenter.tailText.isEmpty {
-                        MarkdownText(presenter.tailText, stripXml: false, cachesParse: false)
+                        MarkdownText(presenter.tailText, cachesParse: false)
                             .font(MokunTheme.bodyFont(fontSize, face: proseFace))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -139,10 +139,10 @@ extension StreamingRow {
                     .foregroundStyle(MokunTheme.railInk)
             }
             ForEach(presenter.reasoningSegments) { segment in
-                MarkdownText(segment.text, stripXml: false)
+                MarkdownText(segment.text)
             }
             if !presenter.reasoningTail.isEmpty {
-                MarkdownText(presenter.reasoningTail, stripXml: false, cachesParse: false)
+                MarkdownText(presenter.reasoningTail, cachesParse: false)
             }
         }
         .font(MokunType.chatUi(size))

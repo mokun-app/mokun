@@ -173,3 +173,33 @@ enum LibraryDates {
         return formatter.localizedString(for: Date(timeIntervalSince1970: millis / 1000), relativeTo: now)
     }
 }
+
+/// Where a library file came from, as the runtime states it (`origin` on listing entries): a chat that kept it,
+/// a design handed to the project, an automation's delivered answer, or the person adding it. Absent when
+/// nothing records it; clients then say nothing rather than guess.
+enum LibraryOrigin: Hashable, Sendable {
+    case chat(sessionId: String)
+    case design(designProjectId: String, designName: String, folderName: String?)
+    case automation(name: String)
+    case user
+
+    init?(wire: Any?) {
+        guard let record = wire as? [String: Any] else { return nil }
+        let text = { (key: String) in (record[key] as? String)?.nilIfEmpty }
+        switch record["kind"] as? String {
+        case "chat":
+            guard let sessionId = text("sessionId") else { return nil }
+            self = .chat(sessionId: sessionId)
+        case "design":
+            guard let id = text("designProjectId"), let name = text("designName") else { return nil }
+            self = .design(designProjectId: id, designName: name, folderName: text("folderName"))
+        case "automation":
+            guard let name = text("name") else { return nil }
+            self = .automation(name: name)
+        case "user":
+            self = .user
+        default:
+            return nil
+        }
+    }
+}

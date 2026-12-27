@@ -1,21 +1,18 @@
 /**
  * Phase 2C — Swift client boundary inventory (executable pins).
  * Views must not call HTTP or use MokunAPIService.shared as primary access;
- * structured presentation must win over glyph/prose reconstruction.
+ * tool rows read the runtime's presentation, never a tool-name table.
  */
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { walkSwift } from "./swift-source-test-support.js";
+import { swiftCode, walkSwift } from "./swift-source-test-support.js";
+import { BUILTIN_TOOLS } from "./tools/agent-tools.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const SWIFT_VIEWS = path.join(REPO_ROOT, "packages/swift-gui/Mokun/Views");
-const TOOL_ACTIVITY_PARSER = path.join(
-  REPO_ROOT,
-  "packages/swift-gui/Mokun/Views/Chat/ToolActivityParser.swift"
-);
 const TURN_PRESENTATION = path.join(
   REPO_ROOT,
   "packages/swift-gui/Mokun/Views/Chat/TurnPresentation.swift"
@@ -47,6 +44,22 @@ const OFF_MAIN_CALLBACK_CALL =
 
 const MAC_APP_ROOT = path.join(REPO_ROOT, "packages/swift-gui/Mokun");
 const MAC_ACCESSIBILITY = "App/MokunAccessibility.swift";
+
+const TOOL_NAMES: ReadonlySet<string> = new Set(BUILTIN_TOOLS.map((tool) => tool.function.name));
+/** A file naming this many runtime tools in string literals holds a table of them. */
+const TOOL_NAME_TABLE_MIN = 4;
+
+/** The distinct runtime tool names a Swift source spells as whole string literals. */
+function toolNameLiterals(source: string): string[] {
+  const code = swiftCode(source).split("\n");
+  const found = new Set<string>();
+  source.split("\n").forEach((line, index) => {
+    for (const match of line.matchAll(/"([a-z][a-z0-9_]*)"/g)) {
+      if (TOOL_NAMES.has(match[1]!) && code[index]?.[match.index] === '"') found.add(match[1]!);
+    }
+  });
+  return [...found].sort();
+}
 
 /** Source with string contents and line comments blanked, for brace counting. */
 function codeOnly(line: string): string {
@@ -146,11 +159,30 @@ describe("Swift client boundary inventory (Phase 2)", () => {
     expect(hits).toEqual([]);
   });
 
-  it("pins structured presentation as the primary ToolActivityParser path", () => {
-    const text = readFileSync(TOOL_ACTIVITY_PARSER, "utf8");
-    expect(text).toMatch(/Primary path:[\s*]*`StoreMessage\.presentation`/);
-    expect(text).toMatch(/message\.presentation/);
-    expect(text).toMatch(/legacy|Residue-only|last resort|soak/i);
+  it("adds no tool-name table to the Mac or the shared kit", () => {
+    // The runtime's presentation words and draws a tool row; a client that maps tool names
+    // to labels, icons or behaviour repeats it. Shrink-only: a new or stale row fails.
+    const ALLOWED: Record<string, string> = {
+      "packages/swift-gui/Mokun/Views/Chat/TurnToolResultPreviewSupport.swift":
+        "which rows may name the pages they read while no typed body has arrived"
+    };
+    const found: Record<string, string[]> = {};
+    for (const root of ["packages/swift-gui/Mokun", "packages/MokunGUIKit/Sources"]) {
+      for (const abs of walkSwift(path.join(REPO_ROOT, root))) {
+        const rel = path.relative(REPO_ROOT, abs).split(path.sep).join("/");
+        if (rel.includes("/Resources/")) continue;
+        const names = toolNameLiterals(readFileSync(abs, "utf8"));
+        if (names.length >= TOOL_NAME_TABLE_MIN) found[rel] = names;
+      }
+    }
+    expect(Object.keys(found).filter((rel) => !(rel in ALLOWED))).toEqual([]);
+    expect(Object.keys(ALLOWED).filter((rel) => !(rel in found))).toEqual([]);
+  });
+
+  it("finds tool-name literals in Swift code, not in comments", () => {
+    const table = `case "workspace_read", "workspace_create", "web_search", "web_fetch": return`;
+    expect(toolNameLiterals(table)).toHaveLength(TOOL_NAME_TABLE_MIN);
+    expect(toolNameLiterals(`// ${table}`)).toEqual([]);
   });
 
   it("pins reconstructTurnSteps as legacy fallback after turnPresentation", () => {

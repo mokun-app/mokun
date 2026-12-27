@@ -63,7 +63,7 @@ struct SubAgentCups: View {
         let summary = subAgentCupSummary(name: agent.name, activity: activity, stepCount: steps)
         return Button {
             guard let startId else { return }
-            appState.openSubAgent(startMessageId: startId, hasRunRecord: record != nil)
+            appState.openSubAgent(startMessageId: startId)
         } label: {
             SubAgentIcon(key: record?.icon ?? agent.icon, size: Self.cupSize)
                 .overlay(alignment: .topTrailing) {

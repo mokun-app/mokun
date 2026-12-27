@@ -145,7 +145,7 @@ private func finishedRowPolicy(
     let collapsed = turnToolFinishedCollapsedDetail(step: step, message: message)
     let previews = density.showsInlinePreviews
 
-    let isWriteDiff = ToolDiffPreviewData.isDiffStatTool(toolName) || step.icon == .write
+    let isWriteDiff = step.countsInDiff == true || step.icon == .write
     let hasDiffHunkMarker = hasUnifiedDiffHunkMarker(diff) || hasUnifiedDiffHunkMarker(raw)
     let hasReportedChanges = (step.additions ?? 0) > 0 || (step.deletions ?? 0) > 0
     if previews, isWriteDiff, hasDiffHunkMarker || (hasReportedChanges && message != nil) {
@@ -224,26 +224,9 @@ private func displayPathTail(_ path: String) -> String {
     return name.isEmpty ? path : name
 }
 
-/// `create_artifact` / `update_artifact` / `patch_artifact` write; the read-only
-/// artifact tools (`read_artifact`, `list_artifacts`, `get_artifact_craft`) do not.
-func isArtifactWriteTool(_ lowercasedToolName: String) -> Bool {
-    guard lowercasedToolName.contains("artifact") else { return false }
-    return !["read_", "list_", "get_"].contains { lowercasedToolName.hasPrefix($0) }
-}
-
 /// Basename for write/edit rows (Cursor: "Edited Foo.swift").
 func turnToolFileDisplayName(step: TurnStepSnapshot, message: StoreMessage?) -> String? {
-    let toolName = (step.toolName ?? message?.toolName ?? "").lowercased()
-    let isWrite =
-        toolName.contains("edit")
-        || toolName.contains("replace")
-        || toolName.contains("append")
-        || toolName == "workspace_write"
-        || toolName == "workspace_create"
-        || isArtifactWriteTool(toolName)
-        || step.icon == .write
-        || ToolDiffPreviewData.isDiffStatTool(toolName)
-    guard isWrite else { return nil }
+    guard step.icon == .write || step.countsInDiff == true else { return nil }
 
     let candidates: [String?] = [
         step.targetPath,
@@ -251,7 +234,6 @@ func turnToolFileDisplayName(step: TurnStepSnapshot, message: StoreMessage?) -> 
         message?.presentation?.targetPath,
         message?.presentation?.subtitle,
         message.flatMap { ToolDiffPreviewData.parse(toolName: $0.toolName, text: $0.text)?.path },
-        message.flatMap(fileToolRelativePath(for:)),
         humanToolArgFocus(step.argsPreview),
         humanToolArgFocus(message?.presentation?.argsPreview)
     ]

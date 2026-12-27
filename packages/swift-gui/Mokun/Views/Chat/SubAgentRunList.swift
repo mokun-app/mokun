@@ -46,9 +46,7 @@ struct SubAgentListing {
 /// Every run that has a runtime record, oldest running first and newest done first.
 func subAgentListing(in messages: [StoreMessage]) -> SubAgentListing {
     var listing = SubAgentListing()
-    for message in messages where message.isSystem && message.subAgentRun != nil {
-        guard let name = subAgentRunStartName(message) else { continue }
-        let run = SubAgentRun(name: name, startMessage: message, content: [], endMessage: nil)
+    for run in messages.compactMap(SubAgentRun.init(startMessage:)) {
         let entry = SubAgentListEntry(run: run, display: subAgentRunDisplay(run, roster: nil))
         if entry.display.status == .running {
             listing.running.append(entry)
@@ -63,7 +61,7 @@ func subAgentListing(in messages: [StoreMessage]) -> SubAgentListing {
 
 /// The report the run handed the main agent (runtime `SubAgentRunPresentation.report`).
 func subAgentReport(for run: SubAgentRun) -> String? {
-    run.startMessage.subAgentRun?.report?.nilIfEmpty
+    run.record.report?.nilIfEmpty
 }
 
 /// Start notice of the run a roster entry stands for: the record with its id, else the newest one of its name.

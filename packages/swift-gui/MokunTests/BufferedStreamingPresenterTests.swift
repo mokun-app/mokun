@@ -26,19 +26,6 @@ final class BufferedStreamingPresenterTests: XCTestCase {
         XCTAssertTrue(presenter.isRevealComplete)
     }
 
-    func testPlainAppendFallsBackWhenToolMarkupBegins() {
-        let presenter = BufferedStreamingPresenter()
-        presenter.update(text: "Hello", reasoning: nil, instantReveal: true)
-        presenter.update(text: "Hello world", reasoning: nil, instantReveal: true)
-        XCTAssertEqual(presenter.visibleText, "Hello world")
-
-        presenter.update(text: "Hello world<tool_call>", reasoning: nil, instantReveal: true)
-        XCTAssertEqual(presenter.visibleText, "Hello world")
-
-        presenter.update(text: "Hello world<tool_call>x</tool_call>!", reasoning: nil, instantReveal: true)
-        XCTAssertEqual(presenter.visibleText, "Hello world!")
-    }
-
     func testRetargetAppendAndGraphemeRewriteKeepExactVisibleText() {
         let presenter = BufferedStreamingPresenter()
         presenter.update(text: "Hello", reasoning: nil, instantReveal: true)

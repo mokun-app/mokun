@@ -1,10 +1,6 @@
 import Foundation
-import MokunGUIKit
 
-/// Diff-Stats Plane — open/rail vs expand fidelity for write-tool +/− chips.
-///
-/// Policy lives in `MokunGUIKit.DiffStatsPlane`. This wrapper binds app types
-/// (`StoreMessage`, `MessagePresentation`, `ToolDiffPreviewData`) to that plane.
+/// Which write rows Review can hydrate into hunk trees, on demand.
 enum DiffStatsPlane {
     /// Message ids whose heavy `diff` / text can produce a Review-sheet hunk tree.
     struct HydrationSource: Hashable, Identifiable {
@@ -14,49 +10,11 @@ enum DiffStatsPlane {
         let pathHint: String?
     }
 
-    /// Badge counts for the activity rail and turn collapse — no text walk when deferred.
-    static func resolveRailStats(
-        toolName: String?,
-        text: String,
-        textDeferred: Bool?,
-        presentation: MessagePresentation
-    ) -> (additions: Int?, deletions: Int?) {
-        MokunGUIKit.DiffStatsPlane.resolveRailStats(
-            toolName: toolName,
-            textDeferred: textDeferred,
-            presentationAdditions: presentation.additions,
-            presentationDeletions: presentation.deletions,
-            iconIsWrite: presentation.icon == .write,
-            legacyLineCounts: {
-                ToolDiffPreviewData.lineCounts(
-                    toolName: toolName,
-                    text: text,
-                    structuredDiff: presentation.diff
-                )
-            }
-        )
-    }
-
-    static func resolveRailStats(
-        for message: StoreMessage,
-        presentation: MessagePresentation
-    ) -> (additions: Int?, deletions: Int?) {
-        resolveRailStats(
-            toolName: message.toolName,
-            text: message.text,
-            textDeferred: message.textDeferred,
-            presentation: presentation
-        )
-    }
-
     /// The trimmed file a write-tool message touches, nil when the message is no
     /// write tool; an empty path means a write whose target the wire omitted.
     static func writeTarget(of msg: StoreMessage) -> String? {
         guard msg.isTool || msg.toolName != nil else { return nil }
-        let isWrite =
-            MokunGUIKit.DiffStatsPlane.isDiffStatTool(msg.toolName)
-            || msg.presentation?.icon == .write
-        guard isWrite else { return nil }
+        guard msg.presentation?.countsInDiff == true else { return nil }
         return (msg.presentation?.targetPath ?? msg.presentation?.subtitle)?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
@@ -77,7 +35,7 @@ enum DiffStatsPlane {
     ) -> [HydrationSource] {
         var sources: [HydrationSource] = []
         var seenPaths = Set<String>()
-        for msg in messages where msg.order > lowerOrder && msg.order < upperOrder {
+        for msg in messages where msg.order > lowerOrder && msg.order < upperOrder && msg.audience != .control {
             if let source = hydrationSource(for: msg, seenPaths: &seenPaths) { sources.append(source) }
         }
         return sources

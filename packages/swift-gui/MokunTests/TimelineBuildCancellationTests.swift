@@ -14,20 +14,16 @@ final class TimelineBuildCancellationTests: XCTestCase {
         }
     }
 
-    /// A build superseded before it starts its heavy phase does none of it:
-    /// no message of a 2,000-row transcript is stripped.
-    func testSupersededBuildDoesNotTouchTheTranscript() async {
+    /// A build superseded before it starts its heavy phase builds nothing.
+    func testSupersededBuildBuildsNothing() async {
         let messages = transcript(2_000, tag: "cancelled")
-        let before = strippedMarkupMisses.withLock { $0 }
         let task = Task.detached { () -> [ChatTimelineItem] in
             while !Task.isCancelled { await Task.yield() }
             return ChatTimelineBuilder(mode: .code, yieldsWhenCancelled: true).build(messages: messages)
         }
         task.cancel()
         let items = await task.value
-        let after = strippedMarkupMisses.withLock { $0 }
         XCTAssertTrue(items.isEmpty)
-        XCTAssertEqual(after - before, 0)
     }
 
     func testLiveBuildStillCoversTheWholeTranscript() {

@@ -5,7 +5,7 @@ enum MessageBlock: Identifiable {
     case assistant(StoreMessage, precedingUser: StoreMessage?)
     case toolGroup([StoreMessage])
     case workActivity(WorkActivityBlock)
-    case subAgent(name: String, startMessage: StoreMessage, content: [StoreMessage], endMessage: StoreMessage?)
+    case subAgent(name: String, startMessage: StoreMessage)
     case system(StoreMessage)
 
     var id: String {
@@ -14,7 +14,7 @@ enum MessageBlock: Identifiable {
         case .assistant(let message, _): return "a_\(message.id)"
         case .toolGroup(let messages): return "tg_\(messages.first?.id ?? "empty")"
         case .workActivity(let block): return block.id
-        case .subAgent(_, let startMessage, _, _): return "sa_\(startMessage.id)"
+        case .subAgent(_, let startMessage): return "sa_\(startMessage.id)"
         case .system(let message): return "sys_\(message.id)"
         }
     }
@@ -59,73 +59,33 @@ func shouldDisplayMessage(_ message: StoreMessage) -> Bool {
     if message.audience == .control {
         return false
     }
-    if message.isSystem && isHiddenSystemNotice(message) {
-        return false
-    }
     if message.isAssistant {
-        let cleanText = stripXmlToolMarkup(message.text.trimmingCharacters(in: .whitespacesAndNewlines))
-        let hasText = !cleanText.isEmpty
+        let hasText = !message.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let hasReasoning = !displayableReasoningText(message.reasoning).isEmpty
         return hasText || hasReasoning
     }
     return true
 }
 
-/// Legacy text hide for stored notices that carry neither a `noticeKind` nor
-/// `audience == .control`; the runtime hides harness-only rows by audience at
-/// the writer, so a notice with a kind never reads its text here.
-func isHiddenSystemNotice(_ message: StoreMessage) -> Bool {
-    guard message.noticeKind == nil else { return false }
-    let text = message.text
-    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    let lower = trimmed.lowercased()
-    return trimmed.hasPrefix("↩ Session restored")
-        || lower == "generation stopped by user."
-        || lower == "generation stopped by user"
-        || lower.hasPrefix("generation paused by user.")
-        || lower.contains("press [enter] to resume")
-}
-
 func createsVisibleBlock(_ message: StoreMessage) -> Bool {
+    if message.audience == .control { return false }
     if message.isUser || message.isTool { return true }
     if message.isAssistant { return shouldDisplayMessage(message) }
     if subAgentRunStartName(message) != nil { return true }
-    let cleanText = stripXmlToolMarkup(message.text.trimmingCharacters(in: .whitespacesAndNewlines))
-    return !cleanText.isEmpty
+    return !message.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 }
 
 private func isReasoningOnlyAssistant(_ message: StoreMessage) -> Bool {
     guard message.isAssistant else { return false }
-    let cleanText = stripXmlToolMarkup(message.text.trimmingCharacters(in: .whitespacesAndNewlines))
     let reasoning = displayableReasoningText(message.reasoning)
-    return cleanText.isEmpty && !reasoning.isEmpty
+    return message.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !reasoning.isEmpty
 }
 
 func groupMessages(_ messages: [StoreMessage], yieldsWhenCancelled: Bool = false) -> [MessageBlock] {
     var visibleMessages: [StoreMessage] = []
-    for message in toolTimelineMessages(messages) {
+    for message in messages {
         if yieldsWhenCancelled, Task.isCancelled { return [] }
         if shouldDisplayMessage(message), !subAgentRunIsRailAnchored(message) { visibleMessages.append(message) }
-    }
-
-    // Sub-agent progress (▸ [Name]: …) and end notices are collected by name so
-    // parallel agents don't swallow each other's rows, and expand shows a real rail.
-    // Nothing is claimed up front: rows are claimed only when a start notice
-    // actually consumes them. A transcript window that opens after the start
-    // row therefore renders its progress rows as plain system rows instead of
-    // claiming them into a block that never gets built.
-    var progressByAgent: [String: [StoreMessage]] = [:]
-    var endNoticesByAgent: [String: [StoreMessage]] = [:]
-    var claimedMessageIds = Set<String>()
-    for message in visibleMessages {
-        if let (agentName, _) = parseSubAgentContent(message.text) {
-            progressByAgent[subAgentGroupingKey(agentName), default: []].append(message)
-            continue
-        }
-        if let notice = parseSubAgentLifecycleNotice(message.text),
-           notice.kind != .started {
-            endNoticesByAgent[subAgentGroupingKey(notice.name), default: []].append(message)
-        }
     }
 
     var blocks: [MessageBlock] = []
@@ -133,10 +93,6 @@ func groupMessages(_ messages: [StoreMessage], yieldsWhenCancelled: Bool = false
     var i = 0
     while i < visibleMessages.count {
         let message = visibleMessages[i]
-        if claimedMessageIds.contains(message.id) {
-            i += 1
-            continue
-        }
         if message.isUser {
             lastUserMessage = message
             blocks.append(.user(message))
@@ -148,10 +104,6 @@ func groupMessages(_ messages: [StoreMessage], yieldsWhenCancelled: Bool = false
             var toolMessages: [StoreMessage] = []
             while i < visibleMessages.count {
                 let next = visibleMessages[i]
-                if claimedMessageIds.contains(next.id) {
-                    i += 1
-                    continue
-                }
                 if next.isTool {
                     toolMessages.append(next)
                     i += 1
@@ -165,35 +117,7 @@ func groupMessages(_ messages: [StoreMessage], yieldsWhenCancelled: Bool = false
             }
             if !toolMessages.isEmpty { blocks.append(.toolGroup(toolMessages)) }
         } else if let startName = subAgentRunStartName(message) {
-            let key = subAgentGroupingKey(startName)
-            let startOrder = message.order
-            // A run record carries its own steps and end: name-keyed notices (the only link a
-            // legacy transcript has) never attach to it, so two agents sharing a name stay apart.
-            let hasRecord = message.subAgentRun != nil
-            // Rows up to this run's end notice (or +∞ for a still-running
-            // agent) belong to THIS block — a rerun's rows must not leak into
-            // the first run's expand rail.
-            let endOrder = hasRecord ? Int.max : (endNoticesByAgent[key] ?? [])
-                .filter { $0.order > startOrder }
-                .map(\.order)
-                .min() ?? Int.max
-            let contentMessages = hasRecord ? [] : (progressByAgent[key] ?? []).filter {
-                $0.order > startOrder && $0.order < endOrder
-            }
-            for content in contentMessages {
-                claimedMessageIds.insert(content.id)
-            }
-            let endMessage = hasRecord ? nil : (endNoticesByAgent[key] ?? []).first { $0.order == endOrder }
-            if let endMessage {
-                claimedMessageIds.insert(endMessage.id)
-                endNoticesByAgent[key]?.removeAll { $0.id == endMessage.id }
-            }
-            blocks.append(.subAgent(
-                name: startName,
-                startMessage: message,
-                content: contentMessages,
-                endMessage: endMessage
-            ))
+            blocks.append(.subAgent(name: startName, startMessage: message))
             i += 1
         } else {
             blocks.append(.system(message))
@@ -201,10 +125,6 @@ func groupMessages(_ messages: [StoreMessage], yieldsWhenCancelled: Bool = false
         }
     }
     return coalesceWorkActivityBlocks(blocks)
-}
-
-private func subAgentGroupingKey(_ name: String) -> String {
-    name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 }
 
 /// Builds a collapsed work-activity preview for the current agent turn while
@@ -228,7 +148,7 @@ func buildLiveWorkActivityBlock(
         )
     }
 
-    let tail = toolTimelineMessages(Array(messages[(lastUserIndex + 1)...]))
+    let tail = messages[(lastUserIndex + 1)...].filter { $0.audience != .control }
     if tail.isEmpty {
         guard let normalizedActiveTool, !normalizedActiveTool.isEmpty else { return nil }
         return WorkActivityBlock(
@@ -243,13 +163,13 @@ func buildLiveWorkActivityBlock(
     while index < tail.count {
         let message = tail[index]
         if message.isAssistant {
-            let cleanText = stripXmlToolMarkup(message.text.trimmingCharacters(in: .whitespacesAndNewlines))
+            let cleanText = message.text.trimmingCharacters(in: .whitespacesAndNewlines)
             let reasoning = displayableReasoningText(message.reasoning)
             if !cleanText.isEmpty {
                 let hasLaterWork = tail[(index + 1)...].contains { later in
                     if later.isTool { return true }
                     guard later.isAssistant else { return false }
-                    let laterText = stripXmlToolMarkup(later.text.trimmingCharacters(in: .whitespacesAndNewlines))
+                    let laterText = later.text.trimmingCharacters(in: .whitespacesAndNewlines)
                     let laterReasoning = displayableReasoningText(later.reasoning)
                     return laterText.isEmpty && !laterReasoning.isEmpty
                 }

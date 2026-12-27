@@ -117,8 +117,8 @@ struct MarkdownText: View {
     @Environment(\.markdownCitationSources) private var citationSources
     @Environment(\.markdownLiveContent) private var insideLiveContent
 
-    init(_ value: String, stripXml: Bool = true, cachesParse: Bool = true) {
-        self.value = stripXml ? stripXmlToolMarkup(value, memoize: cachesParse) : value
+    init(_ value: String, cachesParse: Bool = true) {
+        self.value = value
         self.cachesParse = cachesParse
     }
 

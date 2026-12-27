@@ -10,8 +10,7 @@ import SwiftUI
 
 struct SubAgentAccordionRow: View {
     let run: SubAgentRun
-    /// Live roster entry (type, `currentAction`) — the fallback for sessions
-    /// written before the runtime kept a run record.
+    /// Live roster entry, for a record without its own icon.
     var roster: SubAgentInfo? = nil
     /// Drawn inside a rail row, whose timeline already insets it.
     var embeddedInRail = false
@@ -26,10 +25,7 @@ struct SubAgentAccordionRow: View {
     var body: some View {
         let display = display
         Button {
-            appState.openSubAgent(
-                startMessageId: run.startMessage.id,
-                hasRunRecord: run.startMessage.subAgentRun != nil
-            )
+            appState.openSubAgent(startMessageId: run.startMessage.id)
         } label: {
             Group {
                 if display.status == .running {
@@ -251,45 +247,4 @@ struct SubAgentStatusGlyph: View {
         }
         .frame(width: size, height: size)
     }
-}
-
-// MARK: - Helpers
-
-func parseSubAgentRailStep(_ text: String) -> (label: String, toolName: String?) {
-    let body: String
-    if let (_, content) = parseSubAgentContent(text) {
-        body = content
-    } else {
-        body = stripXmlToolMarkup(text)
-    }
-    let trimmed = body.trimmingCharacters(in: .whitespacesAndNewlines)
-    if let parsed = parseSubAgentToolProgress(trimmed) {
-        let verb = humanizeMcpToolName(parsed.toolName)
-        if let detail = parsed.detail, !detail.isEmpty, detail != ".", detail != "./" {
-            let short = (detail as NSString).lastPathComponent
-            let shown = short.isEmpty ? detail : short
-            return ("\(verb) \(shown)", parsed.toolName)
-        }
-        return (verb, parsed.toolName)
-    }
-    return (trimmed, nil)
-}
-
-/// Parses `workspace_create(path/to/file)` progress labels from the runtime bridge.
-func parseSubAgentToolProgress(_ text: String) -> (toolName: String, detail: String?)? {
-    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard let open = trimmed.firstIndex(of: "("), let close = trimmed.lastIndex(of: ")") else {
-        if trimmed.range(of: #"^[a-z][a-z0-9]+(_[a-z0-9]+)+$"#, options: .regularExpression) != nil {
-            return (trimmed, nil)
-        }
-        return nil
-    }
-    let name = String(trimmed[..<open])
-    guard name.range(of: #"^[a-z][a-z0-9]+(_[a-z0-9]+)+$"#, options: .regularExpression) != nil else {
-        return nil
-    }
-    let innerStart = trimmed.index(after: open)
-    guard innerStart < close else { return (name, nil) }
-    let detail = String(trimmed[innerStart..<close]).trimmingCharacters(in: .whitespacesAndNewlines)
-    return (name, detail.isEmpty ? nil : detail)
 }

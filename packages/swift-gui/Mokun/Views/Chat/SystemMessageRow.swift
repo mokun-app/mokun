@@ -139,7 +139,7 @@ struct PlainSystemRow: View {
     @ViewBuilder
     var body: some View {
         let presentation = self.presentation
-        if hidesAsDuplicateTerminalStatus || isHiddenSystemNotice(message) {
+        if hidesAsDuplicateTerminalStatus {
             EmptyView()
         } else if let checkpoint = message.compaction {
             CompactionDividerRow(title: message.text, checkpoint: checkpoint)

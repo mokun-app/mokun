@@ -414,7 +414,7 @@ extension MokunAPIService: AgentsAPI {
 
     func runDigest(sessionId: String) async throws -> AgentRunDigest {
         let messages = try await peekSession(id: sessionId).messages
-        let steps = messages.filter { $0.role == .tool }.map {
+        let steps = messages.filter { $0.role == .tool && $0.audience != .control }.map {
             AgentRunDigest.RawStep(toolName: $0.toolName, title: $0.presentation?.title, failed: $0.isError == true)
         }
         let result = messages.last { $0.role == .assistant && !$0.text.isEmpty }?.text

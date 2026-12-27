@@ -121,14 +121,18 @@ struct ToolDetailRow: View {
                 }
 
                 HStack(spacing: 6) {
-                    Text(presentation.subtitle)
-                        .font(MokunType.chatChrome(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption, weight: .medium))
-                        .foregroundStyle(MokunTheme.railInk)
-                        .lineLimit(1)
+                    if !presentation.subtitle.isEmpty {
+                        Text(presentation.subtitle)
+                            .font(MokunType.chatChrome(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption, weight: .medium))
+                            .foregroundStyle(MokunTheme.railInk)
+                            .lineLimit(1)
+                    }
                     if !presentation.detail.isEmpty {
-                        Text("·")
-                            .font(MokunType.chrome(MokunType.sectionLabel))
-                            .foregroundStyle(MokunTheme.railInk.opacity(MokunOpacity.dimmed))
+                        if !presentation.subtitle.isEmpty {
+                            Text("·")
+                                .font(MokunType.chrome(MokunType.sectionLabel))
+                                .foregroundStyle(MokunTheme.railInk.opacity(MokunOpacity.dimmed))
+                        }
                         Text(presentation.detail)
                             .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption))
                             .foregroundStyle(MokunTheme.railInk)

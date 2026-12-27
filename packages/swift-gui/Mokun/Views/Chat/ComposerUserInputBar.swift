@@ -59,14 +59,14 @@ struct ComposerUserInputBar: View {
     /// Code blocks wrap: the user approves exactly the command text they can see.
     private var questionBody: some View {
         VStack(alignment: .leading, spacing: 4) {
-            MarkdownText(request.question, stripXml: false)
+            MarkdownText(request.question)
                 .font(MokunType.chrome(MokunType.body, weight: .semibold))
                 .foregroundStyle(MokunTheme.ink)
                 .environment(\.markdownProseForeground, MokunTheme.ink)
                 .markdownPreferUiFont(true)
                 .fixedSize(horizontal: false, vertical: true)
             if let reason = request.reason, !reason.isEmpty {
-                MarkdownText(reason, stripXml: false)
+                MarkdownText(reason)
                     .font(MokunType.chrome(MokunType.caption))
                     .foregroundStyle(MokunTheme.inkMuted)
                     .environment(\.markdownProseForeground, MokunTheme.inkMuted)

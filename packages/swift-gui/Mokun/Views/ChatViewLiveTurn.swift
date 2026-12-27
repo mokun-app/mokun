@@ -511,13 +511,12 @@ extension ChatView {
                     ? live.flatMap { liveWorkActivityPulseStatus(for: $0.state) }
                     : nil
             )
-        case .subAgent(let name, let startMsg, let content, let endMsg):
+        case .subAgent(let name, let startMsg):
             let liveAgent = liveWork == nil ? nil : live?.state.activeSubAgents
                 .first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame })
-            SubAgentAccordionRow(
-                run: SubAgentRun(name: name, startMessage: startMsg, content: content, endMessage: endMsg),
-                roster: liveAgent
-            )
+            if let run = SubAgentRun(startMessage: startMsg) {
+                SubAgentAccordionRow(run: run, roster: liveAgent)
+            }
         case .system(let m):
             PlainSystemRow(message: m, isFirst: isFirst)
         case .outline(let row):

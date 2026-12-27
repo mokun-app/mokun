@@ -134,7 +134,7 @@ struct TurnThinkingExpandedDetailPublic: View {
     }
 
     private func markdownThought(_ text: String) -> some View {
-        MarkdownText(text, stripXml: false, cachesParse: true)
+        MarkdownText(text, cachesParse: true)
             .font(MokunType.chatUi(fontSize))
             .foregroundStyle(ink)
             .environment(\.markdownProseForeground, ink)

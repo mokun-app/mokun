@@ -23,17 +23,6 @@ final class MarkdownRendererTests: XCTestCase {
         ))
     }
 
-    func testToolMarkupPrefilterFindsTagsAndReactMarkers() {
-        XCTAssertTrue(mayContainToolOrChannelMarkup("before <tool_call>{}</tool_call>"))
-        XCTAssertTrue(mayContainToolOrChannelMarkup("[tools] run [/tools]"))
-        XCTAssertTrue(mayContainToolOrChannelMarkup("text\n[TOOLS]\ncall"))
-        XCTAssertTrue(mayContainToolOrChannelMarkup("tools]"))
-        XCTAssertFalse(mayContainToolOrChannelMarkup("Plain prose with [a link](https://example.com) and ünïcode."))
-        XCTAssertFalse(mayContainToolOrChannelMarkup("the tools are listed; a stray ] follows"))
-        XCTAssertFalse(mayContainToolOrChannelMarkup("xtool]"))
-        XCTAssertFalse(mayContainToolOrChannelMarkup(""))
-    }
-
     func testLiveReasoningRenderUsesBoundedTailAndKeepsNewestText() {
         let fullBody = "BEGIN_SENTINEL\n"
             + String(repeating: "Earlier reasoning.\n", count: 12_000)
@@ -525,63 +514,6 @@ final class MarkdownRendererTests: XCTestCase {
         )
 
         XCTAssertLessThan(step, remaining)
-    }
-
-    func testStripsGemmaThoughtChannelFromVisibleText() {
-        XCTAssertEqual(stripXmlToolMarkup("<channel>thought\nNeed sources"), "")
-        XCTAssertEqual(
-            stripXmlToolMarkup("<channel>thought\nNeed sources\n<channel>final\nAnswer"),
-            "Answer"
-        )
-        XCTAssertEqual(
-            stripXmlToolMarkup(
-                "<channel>analysis<message>Need sources</message></channel><channel>final<message>Answer</message></channel>"
-            ),
-            "Answer"
-        )
-        XCTAssertEqual(
-            stripXmlToolMarkup(
-                "Ja, ich weiß das sehr genau. Ich bin Mokun.\n\n<channel>analysis<message>Need sources</message></channel><channel>final<message></message></channel>"
-            ),
-            "Ja, ich weiß das sehr genau. Ich bin Mokun."
-        )
-        XCTAssertEqual(stripXmlToolMarkup("<|channel>thought\n<channel|>Na klar!"), "Na klar!")
-        XCTAssertEqual(stripXmlToolMarkup("<|channel>thought\n<channel|>"), "")
-    }
-
-    func testStripsReactTextToolBlocksFromVisibleText() {
-        let leaked = """
-        [tools]
-        ---
-        action: workspace_write
-        action_input: {
-          "prompt": "a lighthouse"
-        }
-        ---
-        [/tools]
-        """
-        XCTAssertEqual(stripXmlToolMarkup(leaked), "")
-        XCTAssertEqual(
-            stripXmlToolMarkup("I'll generate the image.\n\n\(leaked)"),
-            "I'll generate the image."
-        )
-        XCTAssertEqual(
-            stripXmlToolMarkup("Before\n[tools]\n---\naction: workspace_ls"),
-            "Before"
-        )
-    }
-
-    func testLiteralToolsMentionInProseIsPreserved() {
-        // The unterminated-block backstop used to truncate at ANY "[tools]"
-        // substring — a bare mention in prose lost the rest of the answer.
-        XCTAssertEqual(
-            stripXmlToolMarkup("The config exposes a [tools] section for customization."),
-            "The config exposes a [tools] section for customization."
-        )
-        XCTAssertEqual(
-            stripXmlToolMarkup("See project[tools] for details."),
-            "See project[tools] for details."
-        )
     }
 
     func testStreamingDoesNotBlankProseContainingBracketBang() {

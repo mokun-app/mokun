@@ -2,7 +2,7 @@ import Foundation
 
 /// Incremental display preparation for one streamed channel.
 ///
-/// The pipeline (tool/channel markup strip, trim, hiding in-progress trailing
+/// The pipeline (reasoning container tags, trim, hiding in-progress trailing
 /// structures) only rewrites markup it finds and the END of the text. A prefix
 /// that ends at a blank line — outside any ``` fence and `$$` block, and free
 /// of markup tokens — is therefore final: it is prepared once, and each update
@@ -82,8 +82,8 @@ struct StreamTextPreparer {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         switch channel {
         case .answer:
-            // Live bodies change every update — never memoized.
-            return stripXmlToolMarkup(trimmed, memoize: false)
+            // The runtime sends the streamed answer without tool or thinking markup.
+            return trimmed
         case .reasoning:
             return stripReasoningContainerTags(trimmed)
         }
@@ -137,17 +137,13 @@ struct StreamTextPreparer {
     private static let backtick = UInt8(ascii: "`")
     private static let dollar = UInt8(ascii: "$")
     private static let lessThan = UInt8(ascii: "<")
-    private static let closingBracket = UInt8(ascii: "]")
 
-    /// Every markup token the answer/reasoning strippers act on starts with one
-    /// of these (ASCII, compared case-insensitively). `<function` also covers
-    /// `<functioncall` / `<function=`; `<think` covers `<thinking`.
+    /// Every markup token the reasoning stripper acts on starts with one of these (ASCII,
+    /// compared case-insensitively). `<think` covers `<thinking`.
     private static let markupTokens: [[UInt8]] = [
-        "<tool_call", "</tool_call", "<function", "</function", "<parameter", "</parameter",
         "<think", "</think", "<|", "<channel", "</channel", "<message", "</message"
     ].map { Array($0.utf8) }
     private static let markupLookahead = markupTokens.map(\.count).max() ?? 0
-    private static let reactToolsWord = Array("tools".utf8)
 
     private static func scanBytes(_ bytes: UnsafeBufferPointer<UInt8>, state: inout ScanState) {
         var index = state.scannedBytes
@@ -197,10 +193,6 @@ struct StreamTextPreparer {
                 state.sawMarkup = true
                 return
             }
-            if byte == closingBracket, endsReactToolsMarker(bytes, at: index) {
-                state.sawMarkup = true
-                return
-            }
             index += 1
         }
     }
@@ -225,15 +217,6 @@ struct StreamTextPreparer {
             }
             return true
         }
-    }
-
-    private static func endsReactToolsMarker(_ bytes: UnsafeBufferPointer<UInt8>, at index: Int) -> Bool {
-        let word = reactToolsWord
-        guard index >= word.count else { return false }
-        for offset in 0..<word.count where asciiLower(bytes[index - word.count + offset]) != word[offset] {
-            return false
-        }
-        return true
     }
 
     private static func asciiLower(_ byte: UInt8) -> UInt8 {

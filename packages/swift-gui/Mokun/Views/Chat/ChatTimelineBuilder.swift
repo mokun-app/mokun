@@ -37,10 +37,10 @@ struct AssistantMessagePresentation: Identifiable {
 
     var id: String { message.id }
 
-    /// The answer markdown for an assistant body: XML tool markup stripped, citation links as
-    /// the runtime committed them. The timeline build and a hydrated body share it.
+    /// The answer markdown for an assistant body, citation links as the runtime committed them.
+    /// The timeline build and a hydrated body share it.
     static func answerMarkdown(from text: String) -> String {
-        stripXmlToolMarkup(text.trimmingCharacters(in: .whitespacesAndNewlines))
+        text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// This presentation for the whole body of a message the wire cut short
@@ -74,7 +74,7 @@ enum ChatTimelineItem: Identifiable {
     case user(UserMessagePresentation)
     case assistant(AssistantMessagePresentation)
     case workActivity(WorkActivityPresentation)
-    case subAgent(name: String, startMessage: StoreMessage, content: [StoreMessage], endMessage: StoreMessage?)
+    case subAgent(name: String, startMessage: StoreMessage)
     case system(StoreMessage)
     /// Chapter divider / side-task card (`ChatOutlineRows.swift`).
     case outline(OutlineRowPresentation)
@@ -84,7 +84,7 @@ enum ChatTimelineItem: Identifiable {
         case .user(let presentation): return "u_\(presentation.id)"
         case .assistant(let presentation): return "a_\(presentation.id)"
         case .workActivity(let presentation): return presentation.id
-        case .subAgent(_, let startMessage, _, _): return "sa_\(startMessage.id)"
+        case .subAgent(_, let startMessage): return "sa_\(startMessage.id)"
         case .system(let message): return "sys_\(message.id)"
         case .outline(let presentation): return "ol_\(presentation.id)"
         }
@@ -98,8 +98,8 @@ enum ChatTimelineItem: Identifiable {
             return [presentation.message.id]
         case .workActivity(let presentation):
             return presentation.block.messageIds
-        case .subAgent(_, let startMessage, let content, let endMessage):
-            return [startMessage.id] + content.map(\.id) + (endMessage.map { [$0.id] } ?? [])
+        case .subAgent(_, let startMessage):
+            return [startMessage.id]
         case .system(let message):
             return [message.id]
         case .outline(let presentation):
@@ -432,13 +432,8 @@ struct ChatTimelineBuilder {
                 )))
             case .workActivity(let block):
                 items.append(.workActivity(WorkActivityPresentation(block: block)))
-            case .subAgent(let name, let startMessage, let content, let endMessage):
-                items.append(.subAgent(
-                    name: name,
-                    startMessage: startMessage,
-                    content: content,
-                    endMessage: endMessage
-                ))
+            case .subAgent(let name, let startMessage):
+                items.append(.subAgent(name: name, startMessage: startMessage))
             case .system(let message):
                 items.append(.system(message))
             }
@@ -464,7 +459,7 @@ struct ChatTimelineBuilder {
 
 }
 
-/// Derives chat artifacts in one transcript pass. Tool candidates and legacy
+/// Derives chat artifacts in one transcript pass. Tool candidates and
 /// diff stats are accumulated as they arrive; each assistant receives a
 /// snapshot of its current user turn, preserving the old `(user, assistant]`
 /// boundaries without rescanning an ever-growing prefix.
@@ -495,13 +490,14 @@ private func assistantTurnArtifactSnapshots(
             seenDiffPaths.removeAll(keepingCapacity: true)
             continue
         }
+        if message.audience == .control { continue }
         if let path = DiffStatsPlane.writeTarget(of: message), let presentation = message.presentation {
             if !path.isEmpty {
                 if fileStats[path] == nil {
                     fileOrder.append(path)
                     fileStats[path] = (0, 0)
                 }
-                let stats = resolveDiffStats(for: message, presentation: presentation)
+                let stats = presentation.diffStats
                 fileStats[path]!.additions += stats.additions ?? 0
                 fileStats[path]!.deletions += stats.deletions ?? 0
             }
