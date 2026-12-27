@@ -59,6 +59,7 @@ function steps(base) {
     ["type-aware lint ratchet", npm, ["run", "lint:type-aware:ratchet"]],
     ["open dependency range ratchet", npm, ["run", "deps:open-range:ratchet"]],
     ["tauri typecheck", npm, ["run", "tauri:typecheck"]],
+    ["terminal client typecheck", npm, ["run", "tui:typecheck"]],
     ["browser extension typecheck", npm, ["run", "ext:typecheck"]],
     ["browser extension tests", npm, ["run", "ext:test"]],
     ["ratchet tests", npx, ["vitest", "run", "inventory", "ratchet"]],

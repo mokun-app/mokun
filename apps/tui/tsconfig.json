@@ -1,0 +1,8 @@
+{
+  "extends": "../tauri-gui/tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "baseUrl": "../tauri-gui"
+  },
+  "include": ["src", "test/**/*.ts"]
+}

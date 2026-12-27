@@ -30,7 +30,8 @@ export default defineConfig({
       // Tauri Slice 1: pure Node tests only (no DOM globals). The app's own
       // vitest config owns the future jsdom project; keep it out of this file
       // so DOM globals never contaminate Node tests.
-      "apps/tauri-gui/src/**/*.test.ts"
+      "apps/tauri-gui/src/**/*.test.ts",
+      "apps/tui/src/**/*.test.ts"
     ],
     // The vendored CodeGraph keeps its own config (globals, Node env); `npm run test -w @mokun/codegraph`.
     exclude: [...configDefaults.exclude, "packages/codegraph/**"],

@@ -1,0 +1,83 @@
+/** The runtime's public wire from Node: actions over HTTP, state over a WebSocket, header auth. */
+
+import { decodeStreamEvent } from "@mokun/runtime/ipc/browser";
+import { WebSocket } from "undici";
+
+import type { TransportAdapter } from "../../../tauri-gui/src/infrastructure/runtime/runtime-client.js";
+import { cleanDeep } from "./sanitize.js";
+
+export interface RuntimeEndpoint {
+  port: number;
+  token: string;
+}
+
+export function createNodeTransport(endpoint: RuntimeEndpoint, locale: string): TransportAdapter {
+  const base = `127.0.0.1:${endpoint.port}`;
+  const headers = { "x-mokun-token": endpoint.token, "x-mokun-ui-locale": locale };
+  const sockets = new Map<string, WebSocket>();
+  let next = 1;
+
+  return {
+    initialSnapshotBarrier: true,
+    async connect(_workspaceRoot, _surfaceMode, onEvent, onLoss) {
+      const response = await fetch(`http://${base}/health`, { headers });
+      if (!response.ok) throw new Error(`runtime health check failed (HTTP ${response.status})`);
+      const health = (await response.json()) as Record<string, unknown>;
+      const connectionId = `tui-${next++}`;
+      const socket = new WebSocket(`ws://${base}/`, { headers });
+      sockets.set(connectionId, socket);
+      let delivery = 0;
+      socket.addEventListener("message", (message) => {
+        const frame = JSON.parse(String(message.data)) as { type?: string; data?: unknown };
+        if (frame.type === "pong") return;
+        const event = decodeStreamEvent(connectionId, delivery, cleanDeep(frame));
+        if (!event) {
+          if (frame.type === "state" || frame.type === "statePatch") {
+            onLoss?.({ connectionId, reason: "decode-error", detail: "invalid stream frame" });
+          }
+          return;
+        }
+        delivery += 1;
+        onEvent(event);
+      });
+      socket.addEventListener("close", () => {
+        if (sockets.delete(connectionId)) onLoss?.({ connectionId, reason: "socket-closed" });
+      });
+      await new Promise<void>((resolve, reject) => {
+        socket.addEventListener("open", () => resolve(), { once: true });
+        socket.addEventListener("error", () => reject(new Error("websocket failed")), {
+          once: true
+        });
+      });
+      return {
+        connectionId,
+        runtimeInstanceId: `rt-${endpoint.port}`,
+        buildHash: typeof health.buildHash === "string" ? health.buildHash : "dev",
+        protocolVersion: 1,
+        ownership: "owned"
+      };
+    },
+
+    async execute(_connectionId, request, call) {
+      try {
+        const response = await fetch(`http://${base}/api/action`, {
+          method: "POST",
+          headers: { ...headers, "content-type": "application/json" },
+          body: JSON.stringify(request),
+          ...(call?.signal ? { signal: call.signal } : {})
+        });
+        const body = cleanDeep(await response.json());
+        return { ok: true as const, body };
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        return { ok: false as const, body: null, transportError: reason };
+      }
+    },
+
+    async disconnect(connectionId) {
+      const socket = sockets.get(connectionId);
+      sockets.delete(connectionId);
+      socket?.close();
+    }
+  };
+}

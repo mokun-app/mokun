@@ -22,11 +22,12 @@
     "packages/codegraph",
     "packages/host",
     "apps/tauri-gui",
-    "apps/browser-extension"
+    "apps/browser-extension",
+    "apps/tui"
   ],
   "scripts": {
     "build": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc -b && npm run copy-assets -w @mokun/codegraph",
-    "lint": "eslint packages apps/tauri-gui apps/browser-extension --ext .ts,.tsx",
+    "lint": "eslint packages apps/tauri-gui apps/browser-extension apps/tui --ext .ts,.tsx",
     "tauri:dev": "npm --prefix apps/tauri-gui run dev",
     "tauri:build": "npm --prefix apps/tauri-gui run build",
     "tauri:test": "npm --prefix apps/tauri-gui run test",
@@ -41,6 +42,7 @@
     "tauri:sidecar:verify": "npm --prefix apps/tauri-gui run sidecar:verify",
     "tauri:e2e": "npm --prefix apps/tauri-gui run e2e",
     "tauri:journeys": "npm --prefix apps/tauri-gui run journeys",
+    "tui:typecheck": "npm --prefix apps/tui run typecheck",
     "ext:build": "npm --prefix apps/browser-extension run build",
     "ext:typecheck": "npm --prefix apps/browser-extension run typecheck",
     "ext:test": "npm --prefix apps/browser-extension run test",
@@ -55,8 +57,8 @@
     "lint:moves": "node scripts/release/move-check.mjs",
     "lint:numeric-provenance:baseline": "node scripts/release/product-source-scan.mjs --write-numeric-baseline",
     "lint:source-rules:baseline": "node scripts/release/product-source-scan.mjs --write-source-rules-baseline",
-    "format": "prettier --write \"package.json\" \"package-lock.json\" \"tsconfig*.json\" \"*.mjs\" \"scripts/**/*.mjs\" \"README.md\" \"packages/{core,host,runtime}/**/*.{ts,json,md}\" \"apps/tauri-gui/**/*.{ts,tsx,json,md}\" \"apps/tauri-gui/*.json\" \"apps/browser-extension/**/*.{ts,tsx,mjs,json,md,css,html}\" \"contracts/**/*.json\" \"docs/**/*.md\"",
-    "format:check": "prettier --check \"package.json\" \"package-lock.json\" \"tsconfig*.json\" \"*.mjs\" \"scripts/**/*.mjs\" \"README.md\" \"packages/{core,host,runtime}/**/*.{ts,json,md}\" \"apps/tauri-gui/**/*.{ts,tsx,json,md}\" \"apps/tauri-gui/*.json\" \"apps/browser-extension/**/*.{ts,tsx,mjs,json,md,css,html}\" \"contracts/**/*.json\" \"docs/**/*.md\"",
+    "format": "prettier --write \"package.json\" \"package-lock.json\" \"tsconfig*.json\" \"*.mjs\" \"scripts/**/*.mjs\" \"README.md\" \"packages/{core,host,runtime}/**/*.{ts,json,md}\" \"apps/tauri-gui/**/*.{ts,tsx,json,md}\" \"apps/tauri-gui/*.json\" \"apps/browser-extension/**/*.{ts,tsx,mjs,json,md,css,html}\" \"apps/tui/**/*.{ts,mjs,json}\" \"contracts/**/*.json\" \"docs/**/*.md\"",
+    "format:check": "prettier --check \"package.json\" \"package-lock.json\" \"tsconfig*.json\" \"*.mjs\" \"scripts/**/*.mjs\" \"README.md\" \"packages/{core,host,runtime}/**/*.{ts,json,md}\" \"apps/tauri-gui/**/*.{ts,tsx,json,md}\" \"apps/tauri-gui/*.json\" \"apps/browser-extension/**/*.{ts,tsx,mjs,json,md,css,html}\" \"apps/tui/**/*.{ts,mjs,json}\" \"contracts/**/*.json\" \"docs/**/*.md\"",
     "typecheck": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc -b --pretty false && tsc -p packages/runtime/src/whiteboard-editor/tsconfig.json --pretty false && tsc -p packages/runtime/src/design-preview-agent/tsconfig.json --pretty false",
     "whiteboard:bundle": "node scripts/build-whiteboard-editor.mjs",
     "design-preview:bundle": "node scripts/build-whiteboard-editor.mjs",

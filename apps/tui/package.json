@@ -1,0 +1,24 @@
+{
+  "name": "@mokun/tui",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Terminal client for the Mokun runtime",
+  "bin": {
+    "mokun-tui": "dist/main.mjs"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node dist/main.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@earendil-works/pi-tui": "1.12.0",
+    "undici": "8.14.1"
+  },
+  "devDependencies": {
+    "@xterm/addon-unicode11": "0.9.0",
+    "@xterm/headless": "6.0.0"
+  }
+}

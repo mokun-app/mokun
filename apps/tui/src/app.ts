@@ -1,0 +1,159 @@
+/** What every command and dialog works with: the store, the runtime, the overlay. */
+
+import { realpathSync } from "node:fs";
+
+import type { Component, OverlayHandle, TUI } from "@earendil-works/pi-tui";
+
+import type { ChatStore } from "../../tauri-gui/src/application/chat-store.js";
+import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
+
+import { ListPanel, PromptPanel, ReaderPanel, type ListOptions } from "./ui/panel.js";
+
+/** How long the outcome of a command stays in the footer. @provenance design */
+const NOTICE_MS = 4_000;
+
+export interface Command {
+  name: string;
+  description: string;
+  run(app: App, argument: string): void | Promise<void>;
+}
+
+export class App {
+  notice: string | null = null;
+  expanded = false;
+  sidebarWanted = true;
+  private noticeTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly overlays: OverlayHandle[] = [];
+  readonly folder: string;
+
+  constructor(
+    readonly tui: TUI,
+    readonly store: ChatStore,
+    folder: string
+  ) {
+    this.folder = realpathSync(folder);
+  }
+
+  view() {
+    return this.store.getSnapshot();
+  }
+
+  refresh(): void {
+    this.tui.requestRender();
+  }
+
+  rows(): number {
+    return process.stdout.rows || 24;
+  }
+
+  say(text: string): void {
+    this.notice = text;
+    if (this.noticeTimer) clearTimeout(this.noticeTimer);
+    this.noticeTimer = setTimeout(() => {
+      this.notice = null;
+      this.refresh();
+    }, NOTICE_MS);
+    this.refresh();
+  }
+
+  /** A runtime call whose failure is the user's to see; `{ success: false }` is one too. */
+  async call(method: string, params?: unknown): Promise<unknown> {
+    const outcome = await this.store.executeRaw(method, params);
+    if (outcome.kind !== "ok") throw new Error(outcome.message);
+    const result = outcome.result;
+    if (isRecord(result) && (result.success === false || typeof result.error === "string")) {
+      const reason = result.error ?? result.reason;
+      throw new Error(typeof reason === "string" ? reason : `${method} was refused`);
+    }
+    return result;
+  }
+
+  /** Runs a user action and reports its outcome in the footer. */
+  attempt(action: () => Promise<unknown>, done?: string): void {
+    action().then(
+      () => (done ? this.say(done) : this.refresh()),
+      (error: unknown) => this.say(error instanceof Error ? error.message : String(error))
+    );
+  }
+
+  open(component: Component): () => void {
+    const handle = this.tui.showOverlay(component, {
+      width: "80%",
+      minWidth: 40,
+      maxHeight: "90%",
+      anchor: "center"
+    });
+    this.overlays.at(-1)?.setHidden(true);
+    this.overlays.push(handle);
+    this.refresh();
+    return () => {
+      handle.hide();
+      const at = this.overlays.indexOf(handle);
+      if (at >= 0) this.overlays.splice(at, 1);
+      const top = this.overlays.at(-1);
+      top?.setHidden(false);
+      top?.focus();
+      this.refresh();
+    };
+  }
+
+  hasOverlay(): boolean {
+    return this.overlays.length > 0;
+  }
+
+  closeAll(): void {
+    for (const handle of this.overlays.splice(0)) handle.hide();
+    this.refresh();
+  }
+
+  list(options: Omit<ListOptions, "onCancel">): { panel: ListPanel; close: () => void } {
+    let close = () => {};
+    const panel = new ListPanel({ ...options, onCancel: () => close() }, () => this.rows());
+    close = this.open(panel);
+    return { panel, close };
+  }
+
+  read(
+    title: string,
+    lines: (width: number) => string[],
+    keys?: ConstructorParameters<typeof ReaderPanel>[4]
+  ): () => void {
+    let close = () => {};
+    close = this.open(
+      new ReaderPanel(
+        title,
+        lines,
+        () => close(),
+        () => this.rows(),
+        keys
+      )
+    );
+    return close;
+  }
+
+  ask(title: string, lead: string[], submit: (value: string) => void, secret = false): void {
+    let close = () => {};
+    const done = (value: string) => {
+      close();
+      submit(value);
+    };
+    close = this.open(new PromptPanel(title, lead, done, () => close(), secret));
+  }
+
+  confirm(title: string, lead: string[], yes: () => void): void {
+    const { close } = this.list({
+      title,
+      lead,
+      items: [
+        { label: "Cancel", run: () => close() },
+        {
+          label: "Yes",
+          run: () => {
+            close();
+            yes();
+          }
+        }
+      ]
+    });
+  }
+}
