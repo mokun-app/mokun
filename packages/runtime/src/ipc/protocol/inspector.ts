@@ -179,6 +179,8 @@ export interface IpcInspectorMethods {
       modifiedAtMs?: number;
       truncated?: boolean;
       error?: string;
+      /** A refusal a client treats differently (no such file, binary content); branch on this. */
+      reason?: import("../workspace-files.js").ReadWorkspaceFileRefusal;
     };
   };
   /**

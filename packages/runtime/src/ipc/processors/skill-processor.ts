@@ -2,6 +2,7 @@ import { commandFileHint } from "../../agent/command-files.js";
 import {
   composerCommandToHint,
   listComposerCommands,
+  withComposerCommandIcon,
   mcpPromptCommandHint,
   type ComposerCommandHint,
   type ComposerCommandSurface
@@ -124,7 +125,7 @@ async function composerCommands(
   ].filter(
     (hint) => !hint.preferredTool || isToolAllowedForClientProfile(profile, hint.preferredTool)
   );
-  return commands;
+  return commands.map(withComposerCommandIcon);
 }
 
 /** One installed skill: read it, its files, export, delete or switch it per project. */

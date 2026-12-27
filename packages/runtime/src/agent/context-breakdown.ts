@@ -24,24 +24,17 @@ import {
 } from "./turn/provider-limits/provider-payload-policy.js";
 import { CONTEXT_BRIDGE_HEADER } from "./turn/history/history-manager-types.js";
 import { isControlInjectionWrapped } from "../utils/control-injection.js";
-import type {
-  ContextPartKind,
-  ContextBreakdownPart,
-  ContextBreakdownItem,
-  ContextBreakdown
+import {
+  CONTEXT_PART_KINDS,
+  type ContextPartKind,
+  type ContextBreakdownPart,
+  type ContextBreakdownItem,
+  type ContextItemKey,
+  type ContextBreakdown
 } from "../contracts/context-breakdown.js";
 
 /** Where a harness notice in history came from, when its writer said so. */
 export type HistoryNoticeOrigin = "memory" | "session_context";
-
-const PART_ORDER: readonly ContextPartKind[] = [
-  "system",
-  "tools",
-  "context",
-  "conversation",
-  "toolResults",
-  "attachments"
-];
 
 /**
  * Tool-result lines shown by name; the rest fold into `otherTools`.
@@ -51,12 +44,19 @@ const NAMED_TOOL_RESULTS = 4;
 
 const LOAD_SKILL_TOOL = "load_skill";
 
-type Tally = Map<ContextPartKind, Map<string, { tokens: number; count: number }>>;
+type Tally = Map<ContextPartKind, Map<ContextItemKey, { tokens: number; count: number }>>;
 
-function add(tally: Tally, kind: ContextPartKind, key: string, tokens: number, count = 0): void {
+function add(
+  tally: Tally,
+  kind: ContextPartKind,
+  key: ContextItemKey,
+  tokens: number,
+  count = 0
+): void {
   if (tokens <= 0 && count <= 0) return;
   let items = tally.get(kind);
-  if (!items) tally.set(kind, (items = new Map<string, { tokens: number; count: number }>()));
+  if (!items)
+    tally.set(kind, (items = new Map<ContextItemKey, { tokens: number; count: number }>()));
   const item = items.get(key) ?? { tokens: 0, count: 0 };
   item.tokens += Math.max(0, tokens);
   item.count += count;
@@ -106,7 +106,7 @@ function tallyWithImages(
   tally: Tally,
   message: ProviderMessage,
   kind: ContextPartKind,
-  key: string,
+  key: ContextItemKey,
   count = 0
 ): void {
   const { imageBlocks } = splitContentForEstimation(message.content);
@@ -189,7 +189,7 @@ function foldToolResults(items: ContextBreakdownItem[]): ContextBreakdownItem[] 
 
 function partsOf(tally: Tally): ContextBreakdownPart[] {
   const parts: ContextBreakdownPart[] = [];
-  for (const kind of PART_ORDER) {
+  for (const kind of CONTEXT_PART_KINDS) {
     const entries = [...(tally.get(kind)?.entries() ?? [])];
     const sorted: ContextBreakdownItem[] = entries
       .map(([key, value]) => ({

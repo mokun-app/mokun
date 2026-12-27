@@ -1,6 +1,9 @@
 // ── Composer command catalog ────────────────────────────────────────────────
 // The slash commands the composer offers.
-import type { ComposerCommandSurface } from "../contracts/composer-command-hint.js";
+import type {
+  ComposerCommandIcon,
+  ComposerCommandSurface
+} from "../contracts/composer-command-hint.js";
 
 export interface ParsedComposerAction {
   type: "message" | "clear" | "compact";
@@ -16,7 +19,9 @@ export function isComposerControlAction(value: string | undefined): value is Com
 
 export interface ComposerCommandDefinition {
   id: string;
+  /** English; the other languages are keyed by id in `display-catalog/catalog-copy-*.ts`. */
   label: string;
+  iconKey: ComposerCommandIcon;
   category: string;
   detail?: string;
   preferredTool?: string;
@@ -35,6 +40,7 @@ export interface ComposerCommandDefinition {
 export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   {
     id: "compact",
+    iconKey: "compact",
     label: "Compact",
     category: "Session",
     detail: "Summarize older context into a bridge now",
@@ -43,6 +49,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "goal",
+    iconKey: "goal",
     label: "Goal",
     category: "Session",
     detail: "Do not stop to ask until the task is finished",
@@ -51,6 +58,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "dashboard",
+    iconKey: "chart",
     label: "Dashboard",
     category: "Create",
     detail: "KPI, ranking, operational, or business analytics",
@@ -61,6 +69,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "planner",
+    iconKey: "calendar",
     label: "Planner",
     category: "Create",
     detail: "Trips, schedules, routes, programs, and decision plans",
@@ -71,6 +80,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "tracker",
+    iconKey: "checklist",
     label: "Tracker",
     category: "Create",
     detail: "Fitness, habits, health, progress, notes, and routines",
@@ -81,6 +91,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "whiteboard",
+    iconKey: "frames",
     label: "Whiteboard",
     category: "Create",
     detail: "Frames you drag, resize, and annotate",
@@ -91,6 +102,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "widget",
+    iconKey: "grid",
     label: "Inline Widget",
     category: "Create",
     detail: "Compact native table, cards, checklist, metrics, or timeline",
@@ -101,6 +113,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "table",
+    iconKey: "table",
     label: "Table",
     category: "Analyze",
     detail: "Quick structured comparison or extracted table in chat",
@@ -111,6 +124,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "artifact",
+    iconKey: "code",
     label: "HTML Artifact",
     category: "Create",
     detail: "General standalone app, page, prototype, or document",
@@ -121,6 +135,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "research",
+    iconKey: "search",
     label: "Research",
     category: "Analyze",
     detail: "Current-source research and synthesis",
@@ -129,6 +144,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "report",
+    iconKey: "report",
     label: "Report",
     category: "Create",
     detail: "A designed report page from sources or your own content",
@@ -140,6 +156,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "compare",
+    iconKey: "compare",
     label: "Compare",
     category: "Analyze",
     detail: "Criteria, tradeoffs, and recommendation",
@@ -150,6 +167,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "summarize",
+    iconKey: "summary",
     label: "Summarize",
     category: "Analyze",
     detail: "Condense context into decisions and next steps",
@@ -158,6 +176,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "review",
+    iconKey: "review",
     label: "Review",
     category: "Code",
     detail: "Bug, regression, risk, and test-gap review",
@@ -167,6 +186,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "debug",
+    iconKey: "debug",
     label: "Debug",
     category: "Code",
     detail: "Reproduce, inspect evidence, fix root cause",
@@ -176,6 +196,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "fix",
+    iconKey: "tools",
     label: "Fix",
     category: "Code",
     detail: "Narrow bug fix with verification",
@@ -185,6 +206,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "test",
+    iconKey: "test",
     label: "Test",
     category: "Code",
     detail: "Run or add focused tests",
@@ -194,6 +216,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "verify",
+    iconKey: "verify",
     label: "Verify",
     category: "Code",
     detail: "Check implementation end to end",
@@ -203,6 +226,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "refactor",
+    iconKey: "refactor",
     label: "Refactor",
     category: "Code",
     detail: "Improve structure without changing behavior",
@@ -212,6 +236,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "explain",
+    iconKey: "explain",
     label: "Explain",
     category: "Analyze",
     detail: "Explain code, artifacts, or concepts with references",
@@ -220,6 +245,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "security",
+    iconKey: "security",
     label: "Security",
     category: "Code",
     detail: "Inspect injection, permissions, secrets, auth, and data leakage",
@@ -229,6 +255,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "commit",
+    iconKey: "commit",
     label: "Commit Prep",
     category: "Code",
     detail: "Summarize diff and propose commit message",
@@ -238,6 +265,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "plan",
+    iconKey: "plan",
     label: "Plan",
     category: "Analyze",
     detail: "Concise assumptions, steps, risks, and validation",
@@ -246,6 +274,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "prototype",
+    iconKey: "prototype",
     label: "Prototype",
     category: "Create",
     detail: "Usable interaction prototype or design demo",
@@ -256,6 +285,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "handoff",
+    iconKey: "continue",
     label: "Continue later",
     category: "Analyze",
     detail: "Continuation summary with files, state, and next steps",

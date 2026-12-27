@@ -1535,7 +1535,7 @@ describe("AgentEventBridge context breakdown", () => {
     const part = {
       kind: "conversation" as const,
       tokens: 900,
-      items: [{ key: "user", tokens: 900 }]
+      items: [{ key: "user" as const, tokens: 900 }]
     };
     orchestrator.emit({
       type: "stream_telemetry",

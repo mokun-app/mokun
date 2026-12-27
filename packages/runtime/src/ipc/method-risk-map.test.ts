@@ -5,7 +5,8 @@ import {
   companionMethodsFor,
   assertIpcMethodAuthorized
 } from "./method-risk-map.js";
-import { projectIpcResultForTier, redactReasonForCompanion } from "./companion-projection.js";
+import { redactReasonForCompanion } from "./companion-agents-projection.js";
+import { projectIpcResultForTier } from "./companion-projection.js";
 import * as protocol from "./protocol.js";
 import { IpcRequestError } from "./ipc-request-error.js";
 

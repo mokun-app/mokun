@@ -43,6 +43,19 @@ export const DIAGNOSTIC_CODES = Object.keys(
   AGENT_DIAGNOSTIC_TEXT_EN.problems
 ) as AgentDiagnosticCode[];
 
+/** An absolute location, POSIX, home, drive or UNC, wherever it stands in the text. */
+export const ABSOLUTE_PATH_START = /(?<![\w.])(?:[A-Za-z]:[\\/]|\\\\|~[\\/]|\/)(?=[^\s/])/u;
+
+export const namesAbsolutePath = (text: string): boolean => ABSOLUTE_PATH_START.test(text);
+
+/** A subject a phone reads: not one of the codes that stay home, and no location (a model file). */
+export function phoneKeepsSubject(code: string, subject = ""): boolean {
+  return !PHONE_SHORT_CODES.has(code) && !namesAbsolutePath(subject);
+}
+
+/** `;` before a known code ends a part: a folder's own `;` belongs to its subject. */
+const REASON_PART = new RegExp(`;\\s*(?=(?:${DIAGNOSTIC_CODES.join("|")})(?::|;|\\s*$))`, "u");
+
 /** `missed` / `missed:<cause>`: a slot that was neither made up nor run. */
 const MISSED = "missed";
 /** The key of a run whose answer could not be written, kept where the error itself is not sent. */
@@ -81,7 +94,7 @@ export function diagnosticText(
   const text = sentence(code, subject ?? "", words);
   return {
     text,
-    textShort: PHONE_SHORT_CODES.has(code) ? sentence(code, "", words) : text
+    textShort: phoneKeepsSubject(code, subject) ? text : sentence(code, "", words)
   };
 }
 
@@ -91,7 +104,7 @@ export function statusLabel(status: AgentRowStatus, locale?: unknown): string {
 
 /** A ledger reason (`code:subject; code:subject`, or a bare code) as facts; undefined for other text. */
 function reasonFacts(reason: string): Array<{ code: string; subject: string }> | undefined {
-  const facts = reason.split(";").map((part) => {
+  const facts = reason.split(REASON_PART).map((part) => {
     const colon = part.indexOf(":");
     const code = (colon < 0 ? part : part.slice(0, colon)).trim();
     return { code, subject: colon < 0 ? "" : part.slice(colon + 1).trim() };
@@ -105,10 +118,10 @@ export function pathFreeReason(reason: string): string {
     return `${MISSED}:${pathFreeReason(reason.slice(MISSED.length + 1))}`;
   }
   return reason
-    .split(";")
+    .split(REASON_PART)
     .map((part) => {
-      const code = part.split(":", 1)[0]!.trim();
-      return PHONE_SHORT_CODES.has(code) ? code : part.trim();
+      const [code = "", ...subject] = part.split(":");
+      return phoneKeepsSubject(code.trim(), subject.join(":")) ? part.trim() : code.trim();
     })
     .join("; ");
 }

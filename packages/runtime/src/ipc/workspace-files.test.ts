@@ -138,6 +138,21 @@ describe("readWorkspaceFile", () => {
     expect(readWorkspaceFile(root, "nope.ts").success).toBe(false);
   });
 
+  it("names a missing and a binary file by reason, beside the text", () => {
+    writeFileSync(path.join(root, "bin.dat"), Buffer.from([0x00, 0x01]));
+    expect(readWorkspaceFile(root, "nope.ts")).toEqual({
+      success: false,
+      error: "File not found: nope.ts",
+      reason: "file_not_found"
+    });
+    expect(readWorkspaceFile(root, "bin.dat")).toMatchObject({
+      success: false,
+      error: "Not a text file: bin.dat",
+      reason: "not_text_file"
+    });
+    expect(readWorkspaceFile(root, "src")).not.toHaveProperty("reason");
+  });
+
   it("reads a name that merely starts with two dots, and still refuses a real parent step", () => {
     writeFileSync(path.join(root, "..notes.txt"), "dotted\n");
     const dotted = readWorkspaceFile(root, "..notes.txt");
@@ -222,7 +237,8 @@ describe("symlinks out of the workspace", () => {
     });
     expect(readWorkspaceFile(root, "src/missing.ts")).toEqual({
       success: false,
-      error: "File not found: src/missing.ts"
+      error: "File not found: src/missing.ts",
+      reason: "file_not_found"
     });
   });
 });

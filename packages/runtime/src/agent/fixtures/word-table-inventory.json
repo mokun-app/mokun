@@ -146,6 +146,16 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
+    "contracts/composer-command-hint.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "wire ids: the composer's icon keys"
+    },
+    "contracts/context-breakdown.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "wire ids: context breakdown item keys"
+    },
     "contracts/design-output-type.ts": {
       "count": 1,
       "kind": "code-or-enum",

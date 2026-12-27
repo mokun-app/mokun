@@ -1,9 +1,16 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type {
   ProviderMessage,
   ProviderToolDefinition
 } from "../provider/openai-compatible-gateway.js";
 import { buildContextBreakdown, scaleContextBreakdown } from "./context-breakdown.js";
+import {
+  CONTEXT_ITEM_KEYS,
+  CONTEXT_ITEM_KEY_PREFIXES,
+  CONTEXT_PART_KINDS
+} from "../contracts/context-breakdown.js";
 import { buildSystemPrompt } from "./prompts/system-prompts.js";
 import { wrapSkillBody } from "../skills/skill-history.js";
 import { CONTEXT_BRIDGE_HEADER } from "./turn/history/history-manager-types.js";
@@ -191,5 +198,55 @@ describe("scaleContextBreakdown", () => {
   it("leaves the breakdown alone when a size is unknown", () => {
     expect(scaleContextBreakdown(breakdown, 0)).toBe(breakdown);
     expect(scaleContextBreakdown(undefined, 500)).toBeUndefined();
+  });
+});
+
+describe("contracts/context-breakdown.json", () => {
+  const contract = JSON.parse(
+    readFileSync(
+      path.resolve(import.meta.dirname, "../../../../contracts/context-breakdown.json"),
+      "utf8"
+    )
+  ) as { kinds: string[]; itemKeys: string[]; itemKeyPrefixes: string[] };
+
+  it("holds the sets the types declare", () => {
+    expect(contract.kinds).toEqual([...CONTEXT_PART_KINDS]);
+    expect(contract.itemKeys).toEqual([...CONTEXT_ITEM_KEYS]);
+    expect(contract.itemKeyPrefixes).toEqual([...CONTEXT_ITEM_KEY_PREFIXES]);
+  });
+
+  it("names every kind and key the builder produces, and lists none it cannot", () => {
+    const names = ["a", "b", "c", "d", "e", "f"];
+    const extra: ProviderMessage[] = [
+      {
+        role: "assistant",
+        content: "",
+        tool_calls: names.map((name) => ({
+          id: `x-${name}`,
+          type: "function",
+          function: { name: `probe_${name}`, arguments: "{}" }
+        }))
+      },
+      ...names.map((name) => ({
+        role: "tool" as const,
+        tool_call_id: `x-${name}`,
+        content: "ok"
+      }))
+    ];
+    const built = buildContextBreakdown({
+      messages: [...conversation(), ...extra],
+      toolSpecs: [tool("read_file", "Read."), tool("mcp_tracker_list_issues", "List.")],
+      compactAtTokens: 1,
+      noticeOrigin: (content) => origins[content]
+    });
+    expect(built.parts.map((p) => p.kind)).toEqual(contract.kinds);
+    const keys = built.parts.flatMap((p) => p.items.map((i) => i.key as string));
+    const prefixOf = (key: string) => contract.itemKeyPrefixes.find((p) => key.startsWith(p));
+    expect([...new Set(keys.filter((k) => !prefixOf(k)))].sort()).toEqual(
+      [...contract.itemKeys].sort()
+    );
+    expect([...new Set(keys.map(prefixOf).filter(Boolean))].sort()).toEqual(
+      [...contract.itemKeyPrefixes].sort()
+    );
   });
 });

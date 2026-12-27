@@ -1,17 +1,4 @@
 {
-  "description": "The closed list of codes that say why an automation does not start. The runtime words each (display-catalog/agent-diagnostics-<locale>.ts) and sends the sentence beside code and subject; a test pins the list to it.",
-  "codes": [
-    "needs_trust",
-    "model_no_endpoint",
-    "model_unreachable",
-    "mcp_not_connected",
-    "script_not_granted",
-    "folder_missing",
-    "folder_unreadable",
-    "agent_busy",
-    "lane_busy",
-    "queue_removed",
-    "missed",
-    "start_failed"
-  ]
+  "description": "The preflight codes a client decides something from; every other code reaches a client only as the runtime's sentence beside it (`text` / `textShort`). `needs_trust`: offer the trust step (on the computer: the trust action; on a phone: say to do it there). Add a code here when a client starts to branch on it; a client test reads this list.",
+  "codes": ["needs_trust"]
 }

@@ -110,6 +110,69 @@ export const CATALOG_COPY_DE: CatalogCopy = {
     apify: "Actors, Web-Scraping und Datensätze",
     mapbox: "Karten, Geocodierung und Routen"
   },
+  commands: {
+    compact: { label: "Kompakt", detail: "Älteren Kontext jetzt zusammenfassen" },
+    goal: { label: "Ziel", detail: "Nicht nachfragen, bis die Aufgabe erledigt ist" },
+    dashboard: { label: "Dashboard", detail: "KPIs, Rankings, Geschäfts- oder Betriebsdaten" },
+    planner: {
+      label: "Planer",
+      detail: "Reisen, Zeitpläne, Routen, Programme und Entscheidungspläne"
+    },
+    tracker: {
+      label: "Tracker",
+      detail: "Fitness, Gewohnheiten, Gesundheit, Fortschritt, Notizen und Routinen"
+    },
+    whiteboard: {
+      label: "Whiteboard",
+      detail: "Rahmen, die du ziehst, skalierst und kommentierst"
+    },
+    widget: {
+      label: "Inline-Widget",
+      detail: "Kompakte native Tabelle, Karten, Checkliste, Kennzahlen oder Zeitleiste"
+    },
+    table: {
+      label: "Tabelle",
+      detail: "Schneller strukturierter Vergleich oder extrahierte Tabelle im Chat"
+    },
+    artifact: {
+      label: "HTML-Datei",
+      detail: "Allgemeine eigenständige App, Seite, Prototyp oder Dokument"
+    },
+    research: {
+      label: "Recherche",
+      detail: "Aktuelle Quellen sammeln und Ergebnisse zusammenführen"
+    },
+    report: {
+      label: "Bericht",
+      detail: "Eine gestaltete Berichtsseite aus Quellen oder deinen eigenen Inhalten"
+    },
+    compare: { label: "Vergleichen", detail: "Kriterien, Abwägungen und Empfehlung" },
+    summarize: {
+      label: "Zusammenfassen",
+      detail: "Kontext zu Entscheidungen und nächsten Schritten verdichten"
+    },
+    review: { label: "Prüfen", detail: "Bugs, Risiken, Regressionen und Testlücken finden" },
+    debug: { label: "Debuggen", detail: "Reproduzieren, Belege prüfen, Ursache beheben" },
+    fix: { label: "Beheben", detail: "Gezielte Reparatur mit Überprüfung" },
+    test: { label: "Testen", detail: "Gezielte Verhaltenstests hinzufügen oder ausführen" },
+    verify: { label: "Prüfen", detail: "Die Umsetzung von Anfang bis Ende prüfen" },
+    refactor: { label: "Refactoring", detail: "Struktur verbessern, ohne das Verhalten zu ändern" },
+    explain: { label: "Erklären", detail: "Fundierte Erklärung von Code, Dateien oder Konzepten" },
+    security: {
+      label: "Sicherheit",
+      detail: "Injection, Berechtigungen, Secrets, Auth und Datenlecks untersuchen"
+    },
+    commit: {
+      label: "Commit vorbereiten",
+      detail: "Diff zusammenfassen und Commit-Nachricht vorschlagen"
+    },
+    plan: { label: "Planen", detail: "Annahmen, Schritte, Risiken und Prüfung" },
+    prototype: { label: "Prototyp", detail: "Nutzbarer Interaktionsprototyp oder Design-Demo" },
+    handoff: {
+      label: "Später weitermachen",
+      detail: "Fortsetzungszusammenfassung mit Dateien, Stand und nächsten Schritten"
+    }
+  },
   sharedChatSummary:
     "Ein allgemeiner Chat-Bereich für Fragen, Dateien und kleine Aufgaben zwischendurch."
 };

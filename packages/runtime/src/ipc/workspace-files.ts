@@ -62,7 +62,10 @@ export type ReadWorkspaceFileResult =
       modifiedAtMs: number;
       truncated: false;
     }
-  | { success: false; error: string; sizeBytes?: number };
+  | { success: false; error: string; reason?: ReadWorkspaceFileRefusal; sizeBytes?: number };
+
+/** The refusals a client treats differently; it branches on these, never on the `error` text. */
+export type ReadWorkspaceFileRefusal = "file_not_found" | "not_text_file";
 
 export type ReadWorkspaceFileEncoding = "utf8" | "base64";
 
@@ -200,7 +203,7 @@ export function readWorkspaceFile(
   try {
     stat = fs.statSync(resolved.abs);
   } catch {
-    return { success: false, error: `File not found: ${resolved.rel}` };
+    return { success: false, error: `File not found: ${resolved.rel}`, reason: "file_not_found" };
   }
   if (!stat.isFile()) return { success: false, error: `Not a file: ${resolved.rel}` };
   if (stat.size > cap) {
@@ -228,7 +231,12 @@ export function readWorkspaceFile(
   // Null-byte probe over the head: binary content is refused, not decoded.
   const probe = buffer.subarray(0, Math.min(buffer.length, 8192));
   if (probe.includes(0)) {
-    return { success: false, error: `Not a text file: ${resolved.rel}`, sizeBytes: stat.size };
+    return {
+      success: false,
+      error: `Not a text file: ${resolved.rel}`,
+      reason: "not_text_file",
+      sizeBytes: stat.size
+    };
   }
   return {
     success: true,

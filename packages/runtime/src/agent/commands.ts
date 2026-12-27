@@ -49,6 +49,7 @@ export function composerCommandToHint(command: ComposerCommandDefinition): Compo
   return {
     id: command.id,
     label: command.label,
+    iconKey: command.iconKey,
     category: command.category,
     ...(command.detail ? { detail: command.detail } : {}),
     ...(command.preferredTool ? { preferredTool: command.preferredTool } : {}),
@@ -58,6 +59,14 @@ export function composerCommandToHint(command: ComposerCommandDefinition): Compo
     surfaces,
     ...(command.control ? { control: true } : {})
   };
+}
+
+/** A listed row that names no icon of its own gets the one for where it comes from. */
+export function withComposerCommandIcon(hint: ComposerCommandHint): ComposerCommandHint {
+  if (hint.iconKey) return hint;
+  const bySource =
+    hint.source === "skill" ? "skill" : hint.source === "mcp-prompt" ? "connection" : "command";
+  return { ...hint, iconKey: bySource };
 }
 
 export function composerCommandFromInput(

@@ -1,8 +1,47 @@
 export type ComposerCommandSurface = "chat" | "code";
 
+/** The closed set of palette icon keys (`contracts/composer-command-icons.json`). */
+export const COMPOSER_COMMAND_ICONS = [
+  "calendar",
+  "chart",
+  "checklist",
+  "code",
+  "commit",
+  "compact",
+  "compare",
+  "continue",
+  "debug",
+  "explain",
+  "frames",
+  "goal",
+  "grid",
+  "plan",
+  "prototype",
+  "refactor",
+  "report",
+  "review",
+  "search",
+  "security",
+  "summary",
+  "table",
+  "test",
+  "tools",
+  "verify",
+  "skill",
+  "command",
+  "connection"
+] as const;
+
+export type ComposerCommandIcon = (typeof COMPOSER_COMMAND_ICONS)[number];
+
 export interface ComposerCommandHint {
   id: string;
   label?: string;
+  /**
+   * A key, never a glyph name: a client maps it to its own glyph. The runtime sends one on
+   * every listed command. `icon` stays unused: clients draw that field as it stands.
+   */
+  iconKey?: ComposerCommandIcon;
   category?: string;
   detail?: string;
   preferredTool?: string;

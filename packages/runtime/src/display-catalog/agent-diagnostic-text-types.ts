@@ -1,6 +1,6 @@
 /** The words for why an automation does not start or what its row shows (`agent-runs/diagnostic-text.ts`). */
 
-/** The closed list of diagnostic codes (`contracts/agent-preflight-codes.json`). */
+/** The closed list of diagnostic codes; every catalog language words each one. */
 export type AgentDiagnosticCode =
   | "needs_trust"
   | "model_no_endpoint"

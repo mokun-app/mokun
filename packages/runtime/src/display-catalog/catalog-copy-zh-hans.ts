@@ -110,5 +110,32 @@ export const CATALOG_COPY_ZH_HANS: CatalogCopy = {
     apify: "Actor、网页爬取和数据集",
     mapbox: "地图、地理编码和路线"
   },
+  commands: {
+    compact: { label: "紧凑", detail: "立即将较早的上下文总结为衔接摘要" },
+    goal: { label: "目标", detail: "任务完成前不停下来询问" },
+    dashboard: { label: "仪表盘", detail: "KPI、排名、业务或运营数据" },
+    planner: { label: "规划", detail: "行程、时间表、路线、日程和决策计划" },
+    tracker: { label: "追踪器", detail: "健身、习惯、健康、进度、笔记和日常安排" },
+    whiteboard: { label: "白板", detail: "可拖动、调整大小和批注的画框" },
+    widget: { label: "内联小组件", detail: "精简的原生表格、卡片、清单、指标或时间线" },
+    table: { label: "表格", detail: "在聊天中快速给出结构化对比或提取的表格" },
+    artifact: { label: "HTML 文件", detail: "通用的独立应用、页面、原型或文档" },
+    research: { label: "调研", detail: "收集最新来源并综合结论" },
+    report: { label: "报告", detail: "基于来源或你自己的内容生成的精心设计的报告页面" },
+    compare: { label: "比较", detail: "评判标准、权衡和建议" },
+    summarize: { label: "总结", detail: "将上下文浓缩为决策和后续行动" },
+    review: { label: "审查", detail: "查找 bug、风险、回归和测试缺口" },
+    debug: { label: "调试", detail: "复现问题、检查证据、修复根本原因" },
+    fix: { label: "修复", detail: "带验证的定点修复" },
+    test: { label: "测试", detail: "添加或运行有针对性的行为检查" },
+    verify: { label: "验证", detail: "端到端检查实现" },
+    refactor: { label: "重构", detail: "改进结构，不改变行为" },
+    explain: { label: "解释", detail: "对代码、文件或概念的有据解释" },
+    security: { label: "安全", detail: "检查注入、权限、密钥、认证和数据泄露" },
+    commit: { label: "准备提交", detail: "总结差异并建议提交信息" },
+    plan: { label: "计划", detail: "假设、步骤、风险和验证" },
+    prototype: { label: "原型", detail: "可用的交互原型或设计演示" },
+    handoff: { label: "稍后继续", detail: "包含文件、状态和后续步骤的续接摘要" }
+  },
   sharedChatSummary: "通用聊天空间，适合日常提问、处理文件及各种小任务。"
 };

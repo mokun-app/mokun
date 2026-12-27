@@ -2,7 +2,8 @@
  * The runtime's own catalogs in the caller's UI language: provider
  * descriptions (`listProviders`), connector card subtitles
  * (`listMcpConnectorCatalog`) and the seeded shared chat project's summary
- * (`listProjects`, `getChatProject`). The English source stays where each
+ * (`listProjects`, `getChatProject`) and the built-in slash commands
+ * (`listComposerCommands`). The English source stays where each
  * catalog is defined; the words come from `display-catalog/catalog-copy-*.ts`.
  */
 
@@ -41,6 +42,12 @@ function localizedConnector(row: Row, copy: CatalogCopy): Row {
   return subtitle ? { ...row, subtitle } : row;
 }
 
+/** A built-in command row; a skill or a command file keeps the words its author wrote. */
+function localizedCommand(row: Row, copy: CatalogCopy): Row {
+  if (row.source !== "builtin" || typeof row.id !== "string") return row;
+  return Object.hasOwn(copy.commands, row.id) ? { ...row, ...copy.commands[row.id] } : row;
+}
+
 /** The shared chat project's summary, while it still is the seeded text. */
 function localizedProject(row: Row, copy: CatalogCopy): Row {
   const shared = row.id === SHARED_CHAT_PROJECT_ID;
@@ -53,7 +60,8 @@ export const CATALOG_RESULT_METHODS = [
   "listProviders",
   "listMcpConnectorCatalog",
   "listProjects",
-  "getChatProject"
+  "getChatProject",
+  "listComposerCommands"
 ] as const;
 
 export function localizeCatalogResult(
@@ -80,6 +88,8 @@ export function localizeCatalogResult(
       };
     case "getChatProject":
       return isRecord(result.project) ? { ...result, project: project(result.project) } : result;
+    case "listComposerCommands":
+      return { ...result, commands: mapRows(result.commands, (r) => localizedCommand(r, copy)) };
     default:
       return result;
   }

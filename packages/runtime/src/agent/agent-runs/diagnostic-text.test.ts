@@ -6,6 +6,7 @@ import { localizeActionResult } from "../../ipc/localized-state.js";
 import { DISPLAY_LOCALES } from "../../utils/display-locale.js";
 import { withAgentsStatusText, withAgentWireText } from "./agent-wire-text.js";
 import { DIAGNOSTIC_CODES, diagnosticText, runReasonText } from "./diagnostic-text.js";
+import { evaluatePreflight } from "./preflight.js";
 
 const contract = JSON.parse(
   readFileSync(
@@ -17,13 +18,20 @@ const contract = JSON.parse(
 const folder = { code: "folder_missing", subject: "/srv/invented/inbox" };
 
 describe("diagnostic sentences", () => {
-  it("cover exactly the closed code list", () => {
-    expect([...DIAGNOSTIC_CODES].sort()).toEqual([...contract.codes].sort());
+  it("words and produces every code a client branches on", () => {
+    expect(DIAGNOSTIC_CODES).toEqual(expect.arrayContaining(contract.codes));
+    const produced = evaluatePreflight({
+      needsTrust: "ledger-box",
+      mcpServers: [],
+      mcpConnected: [],
+      folders: []
+    }).map((problem) => problem.code);
+    expect(produced).toEqual(contract.codes);
   });
 
   it("word every code in every language, with no placeholder left", () => {
     for (const locale of DISPLAY_LOCALES) {
-      for (const code of contract.codes) {
+      for (const code of DIAGNOSTIC_CODES) {
         const { text, textShort } = diagnosticText(code, "Ledger Box", locale);
         expect(text, `${locale} ${code}`).not.toMatch(/\{\w+\}/);
         expect(textShort, `${locale} ${code}`).not.toMatch(/\{\w+\}/);
