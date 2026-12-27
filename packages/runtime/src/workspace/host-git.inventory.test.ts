@@ -93,11 +93,11 @@ describe("host-side git spawns", () => {
   });
 });
 
-/** Reads of work tree or history content: they go through `gitRead` or `hostGit*`, which harden them. */
+/** Reads of work tree or history content: the agent's go through `gitRead`, the app's through `hostGit*`. */
 const CONTENT_READS = new Set(["diff", "log", "ls-files", "show", "status"]);
 
 /**
- * A call that starts a read around the hardening: the contained exec outside its
+ * A call that starts a read around those helpers: the contained exec outside its
  * one caller, or a content read handed to `git` / `runHostProgram` directly.
  */
 export function unhardenedReads(rel: string, text: string): string[] {
@@ -123,7 +123,7 @@ export function unhardenedReads(rel: string, text: string): string[] {
 }
 
 describe("read-only git calls", () => {
-  it("run on the hardened helpers", () => {
+  it("go through the helpers", () => {
     const strays: string[] = [];
     for (const abs of listProductTsFiles()) {
       const normalized = abs.split(path.sep).join("/");

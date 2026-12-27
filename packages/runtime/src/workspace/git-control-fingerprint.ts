@@ -348,3 +348,13 @@ function capList(keys: readonly string[]): string {
 export function summarizeControlChanges(changes: readonly string[]): string {
   return capList(changes);
 }
+
+/** `-c` settings that stop every filter driver of `drivers` from running. */
+export function filterNeutralizingSettings(drivers: readonly string[]): string[] {
+  return drivers.flatMap((name) => [
+    `filter.${name}.process=`,
+    `filter.${name}.clean=`,
+    `filter.${name}.smudge=`,
+    `filter.${name}.required=false`
+  ]);
+}

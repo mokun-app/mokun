@@ -194,32 +194,25 @@ describe("git control tripwire: host inspect calls", () => {
     expect(checkGitControl(root)).toBeNull();
     const mark = plantFilter(root, marks);
 
-    await hostGit(["add", "notes.txt"], { cwd: root });
+    const status = await hostGit(["status", "--porcelain"], { cwd: root });
+    const diff = await hostGit(["diff"], { cwd: root });
     expect(existsSync(mark)).toBe(false);
+    expect(status.stdout).toContain("notes.txt");
+    expect(diff.stdout).toContain("+dirty");
   });
 
   it("lets accepted filters run again once the user approved the change", async () => {
     const { root, marks } = repoWithTrackedFile();
     expect(checkGitControl(root)).toBeNull();
     const mark = plantFilter(root, marks);
+    await hostGit(["diff"], { cwd: root });
+    expect(existsSync(mark)).toBe(false);
 
     const change = checkGitControl(root);
     expect(change).not.toBeNull();
     acceptGitControl(change!);
-    await hostGit(["add", "notes.txt"], { cwd: root });
+    await hostGit(["diff"], { cwd: root });
     expect(existsSync(mark)).toBe(true);
-  });
-
-  it("runs no filter for status and diff, accepted or not", async () => {
-    const { root, marks } = repoWithTrackedFile();
-    const mark = plantFilter(root, marks);
-    expect(checkGitControl(root)).toBeNull();
-
-    const status = await hostGit(["status", "--porcelain"], { cwd: root });
-    const diff = await hostGit(["diff"], { cwd: root });
-    expect(existsSync(mark)).toBe(false);
-    expect(status.stdout).toContain("notes.txt");
-    expect(diff.stdout).toContain("+dirty");
   });
 });
 

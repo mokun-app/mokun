@@ -79,25 +79,18 @@ describe("host-side git", () => {
 
 describe("host git argv", () => {
   it("puts the overrides before the subcommand and keeps diff free of external programs", () => {
-    const overrides = [
-      "--no-pager",
+    expect(hostGitInspectArgs(["status", "--porcelain"])).toEqual([
       "-c",
       "core.fsmonitor=false",
       "-c",
       "core.hooksPath=/dev/null",
-      "-c",
-      "log.showSignature=false"
-    ];
-    expect(hostGitInspectArgs(["status", "--porcelain"])).toEqual([
-      ...overrides,
       "status",
       "--porcelain"
     ]);
-    expect(hostGitInspectArgs(["diff", "--cached"]).slice(overrides.length)).toEqual([
+    expect(hostGitInspectArgs(["diff", "--cached"]).slice(4)).toEqual([
       "diff",
       "--no-ext-diff",
       "--no-textconv",
-      "--submodule=short",
       "--cached"
     ]);
   });

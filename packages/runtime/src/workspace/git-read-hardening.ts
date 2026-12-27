@@ -1,8 +1,10 @@
 /**
- * What a read-only git call of the harness carries so the repository it reads
- * cannot run a program through it or make it reach the network. The one list
- * for reads inside the sandbox (`tools/git/git-read.ts`) and on the host
- * (`host-git.ts`); both run it, with or without an OS sandbox.
+ * What the agent's git reads carry so the repository they read cannot run a
+ * program through them or make them reach the network, with or without an OS
+ * sandbox (`tools/git/git-read.ts`). On top of what every host inspect call
+ * has (`host-git.ts`: no fsmonitor, no hooks, no external diff or textconv).
+ * The app's own git display takes only those: it keeps the filters the user's
+ * repository was accepted with.
  *
  * Settings travel as `-c` (above every config file, and kept by the sandbox
  * wrappers, which may drop `GIT_CONFIG_*`); git hands them and the environment
@@ -12,12 +14,11 @@
 import { lstatSync } from "node:fs";
 import path from "node:path";
 
-/** Also the base of every host inspect call: no fsmonitor, no hooks, no signature program. */
-export const GIT_READ_CONFIG: readonly string[] = [
-  "core.fsmonitor=false",
-  "core.hooksPath=/dev/null",
-  "log.showSignature=false"
-];
+import { filterNeutralizingSettings } from "./git-control-fingerprint.js";
+import { hostGitInspectArgs, NO_DIFF_PROGRAMS } from "./host-git.js";
+
+/** No signature program. */
+const AGENT_READ_CONFIG = ["-c", "log.showSignature=false"] as const;
 
 /**
  * No prompt, no index write, no fetch. `GIT_ALLOW_PROTOCOL` outranks every
@@ -33,45 +34,31 @@ export const GIT_READ_ENV: Readonly<Record<string, string>> = {
   GIT_NO_LAZY_FETCH: "1"
 };
 
-const READ_SUBCOMMANDS: ReadonlySet<string> = new Set([
-  "cat-file",
-  "check-attr",
-  "diff",
-  "grep",
-  "log",
-  "ls-files",
-  "rev-list",
-  "rev-parse",
-  "show",
-  "status",
-  "symbolic-ref"
-]);
-
 /** Subcommands that run a clean or process filter on work tree files. */
 const FILTERING_SUBCOMMANDS: ReadonlySet<string> = new Set(["diff", "status"]);
 
 const PATCH_SUBCOMMANDS: ReadonlySet<string> = new Set(["diff", "log", "show"]);
-/** `--submodule=short`: a repository's `diff.submodule=diff` starts a second diff inside the submodule, with its programs. */
-const NO_DIFF_PROGRAMS = ["--no-ext-diff", "--no-textconv", "--submodule=short"] as const;
 
-/** Index of the subcommand, past leading `-c key=value` and `-C dir` pairs. */
-function subcommandIndex(args: readonly string[]): number {
-  let index = 0;
-  while (args[index] === "-c" || args[index] === "-C") index += 2;
-  return index;
+/**
+ * `diff` / `log` / `show` without submodule patches: a repository's
+ * `diff.submodule=diff` starts a second diff inside the submodule, with its
+ * programs. `diff` gets the other flags from the inspect argv.
+ */
+function withoutNestedPrograms(args: readonly string[]): string[] {
+  const verb = args[0] ?? "";
+  if (!PATCH_SUBCOMMANDS.has(verb)) return [...args];
+  const flags = verb === "diff" ? [] : NO_DIFF_PROGRAMS;
+  return [verb, ...flags, "--submodule=short", ...args.slice(1)];
 }
 
-export function isGitRead(args: readonly string[]): boolean {
-  const at = subcommandIndex(args);
-  const verb = args[at] ?? "";
-  return READ_SUBCOMMANDS.has(verb) || (verb === "worktree" && args[at + 1] === "list");
-}
-
-/** `diff` / `log` / `show` without external diff programs, textconv or submodule patches. */
-export function withoutDiffPrograms(args: readonly string[]): string[] {
-  const at = subcommandIndex(args);
-  if (!PATCH_SUBCOMMANDS.has(args[at] ?? "")) return [...args];
-  return [...args.slice(0, at + 1), ...NO_DIFF_PROGRAMS, ...args.slice(at + 1)];
+/** argv of one agent read; `filterOff` comes from {@link gitReadFilterSettings}. */
+export function gitReadArgs(args: readonly string[], filterOff: readonly string[] = []): string[] {
+  return [
+    "--no-pager",
+    ...AGENT_READ_CONFIG,
+    ...filterOff.flatMap((setting) => ["-c", setting]),
+    ...hostGitInspectArgs(withoutNestedPrograms(args))
+  ];
 }
 
 /**
@@ -130,7 +117,7 @@ export async function gitReadFilterSettings(
   args: readonly string[],
   run: GitReadRunner
 ): Promise<string[]> {
-  const verb = args[subcommandIndex(args)] ?? "";
+  const verb = args[0] ?? "";
   if (!FILTERING_SUBCOMMANDS.has(verb)) return [];
   // The index against HEAD opens no work tree, so no submodule either.
   const indexOnly = args.includes("--cached") || args.includes("--staged");
@@ -145,15 +132,5 @@ export async function gitReadFilterSettings(
       `git was not run: the repository configures a filter named "${unnameable}", which cannot be switched off for a read.`
     );
   }
-  return filterOffSettings([...names]);
-}
-
-/** A driver with no command and `required=false` is skipped by git, not an error. */
-export function filterOffSettings(drivers: readonly string[]): string[] {
-  return drivers.flatMap((name) => [
-    `filter.${name}.process=`,
-    `filter.${name}.clean=`,
-    `filter.${name}.smudge=`,
-    `filter.${name}.required=false`
-  ]);
+  return filterNeutralizingSettings([...names]);
 }

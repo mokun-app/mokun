@@ -7,8 +7,7 @@ import {
   startLearnedDeadline,
   describeCut
 } from "../utils/learned-deadline.js";
-import { GIT_READ_CONFIG } from "../workspace/git-read-hardening.js";
-import { HOST_GIT_LOCALE_ENV } from "../workspace/host-git.js";
+import { HOST_GIT_INSPECT_CONFIG, HOST_GIT_LOCALE_ENV } from "../workspace/host-git.js";
 import { spawn } from "node:child_process";
 import { gitDeadline } from "../platform/learned-exec.js";
 
@@ -43,7 +42,7 @@ export interface GhostRepo {
 
 /** Settings that would make a private command run user code, rewrite bytes, or write outside it. */
 const CONFIG_OVERRIDES = [
-  ...GIT_READ_CONFIG,
+  ...HOST_GIT_INSPECT_CONFIG,
   "core.autocrlf=false",
   "core.safecrlf=false",
   "core.untrackedCache=false",

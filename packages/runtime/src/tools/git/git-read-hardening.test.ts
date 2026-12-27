@@ -16,7 +16,6 @@ import {
   resetShellSandboxRuntimeConfig,
   setShellSandboxRuntimeConfig
 } from "../../sandbox/sandbox-runtime-config.js";
-import { hostGit } from "../../workspace/host-git.js";
 import { marker, repositoryKit, write, type Marker } from "./git-read-test-support.js";
 import { resolveCurrentBranch } from "../git-workflow-policy.js";
 import { gitPrCreate } from "./git-pr-tools.js";
@@ -240,24 +239,6 @@ describe("settings the five reads never act on", () => {
     await plain(root, "diff");
     await plain(root, "log");
     await readAll(root);
-    expect(mark.ran()).toBe(false);
-  });
-});
-
-describe("the harness's host reads", () => {
-  it.each([
-    ["status", "--porcelain"],
-    ["diff", "HEAD"]
-  ])("git %s runs no accepted filter, in the repository or a submodule", async (...args) => {
-    const mark = marker();
-    const root = withSubmodule((sub) => {
-      git(sub, "config", "filter.deep.clean", mark.command("cat"));
-      attributes(sub, "*.txt filter=deep");
-    })(mark);
-    git(root, "config", "filter.demo.clean", mark.command("cat"));
-    attributes(root, "*.txt filter=demo");
-    write(root, "notes.txt", "two\n");
-    expect((await hostGit(args, { cwd: root })).stdout).toContain("notes.txt");
     expect(mark.ran()).toBe(false);
   });
 });

@@ -29,6 +29,7 @@ import {
   controlRunsProjectCode,
   diffControl,
   digestOfControl,
+  filterNeutralizingSettings,
   locateGitDirs,
   readGitControl,
   statKeyOf,
@@ -36,7 +37,6 @@ import {
   type GitControlSnapshot,
   type GitDirs
 } from "./git-control-fingerprint.js";
-import { filterOffSettings } from "./git-read-hardening.js";
 import type { GitControlStore } from "./git-control-store.js";
 
 export interface GitControlChange {
@@ -236,7 +236,7 @@ export function createGitControlTripwire(
     run,
     neutralizingSettings(cwd) {
       const change = check(cwd);
-      return change ? filterOffSettings(change.snapshot.filterDrivers) : [];
+      return change ? filterNeutralizingSettings(change.snapshot.filterDrivers) : [];
     },
     runsProjectCode(cwd) {
       const seen = observe(cwd);
