@@ -718,7 +718,8 @@ records after it; one export runs at a time and `cancel_artifact_export`
 stops it (a recording is filmed in the preview's device view). It answers
 `{path, note}`: the runtime's `X-Mokun-Export-Note` (the slides of an editable
 `pptx` that stayed pictures, the typefaces it could not embed) is worded after the save; `pptx_image` is the
-one-picture-per-slide PowerPoint. Design-system setup and "Link a repository or
+one-picture-per-slide PowerPoint. The runtime also sends that note as finished sentences in
+`X-Mokun-Export-Note-Text` (percent-encoded UTF-8, in the request's `X-Mokun-Ui-Locale`). Design-system setup and "Link a repository or
 website" take https website addresses (`urls`; the runtime captures them once);
 `link_design_repository` forwards any address and the runtime decides. On Linux the
 scheme is also registered as CORS-enabled on the WebKitGTK context
@@ -886,6 +887,18 @@ on the codes and shows the sentences as they are, in the connection's UI languag
 - `editAgentGrants` refuses with `code` and a localized `error`. `suggestAgentName` with `handle`
   answers `valid`, `problem`, `reason` and a free `name`; the client holds no handle rules of its
   own (the link parser's `name` pattern is `contracts/agent-deep-link.json`).
+- A `runAgent` that does not start answers a localized `error`; `triggerDiagnostics` rows carry
+  a localized `message` beside `code`, `subject` and `detail`.
+
+## Facts the runtime decides
+
+A client reads these instead of deriving them; an older runtime omits them.
+
+- `pendingPermission.presentation`: `canAllow`, `refused`, `flagged`.
+- An IPC error: `reason` (`session_not_open`, `unknown_action`) beside the status `code`.
+- `listMcpConnectorCatalog` (params as `listMcpServers`): `installed` per connector.
+- `listChatToolCatalog`: `tokensOn`, `tokensAll`.
+- A companion's `listSessions`: `unlisted`, ids of chats that exist but are not listed.
 
 ## Agents in the background (tray, quit, time zone)
 

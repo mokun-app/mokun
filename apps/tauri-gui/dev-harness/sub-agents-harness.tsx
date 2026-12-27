@@ -173,21 +173,9 @@ function Page(): JSX.Element {
               mode={mode}
               chatFontSize={14}
               inRail
-              block={{
-                kind: "subAgent",
-                key: `sa_${start.id}`,
-                name: start.subAgentRun!.name,
-                start,
-                content: [],
-                end: null
-              }}
+              run={start.subAgentRun!}
               {...(roster.find((agent) => agent.id === start.subAgentRun!.agentId)
-                ? {
-                    roster: roster.find((agent) => agent.id === start.subAgentRun!.agentId)!,
-                    liveAction:
-                      roster.find((agent) => agent.id === start.subAgentRun!.agentId)!
-                        .currentAction ?? ""
-                  }
+                ? { roster: roster.find((agent) => agent.id === start.subAgentRun!.agentId)! }
                 : {})}
             />
           ))}

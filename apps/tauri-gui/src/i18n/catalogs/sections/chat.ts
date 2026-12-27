@@ -493,6 +493,7 @@ const en = {
     unavailable: "Image no longer available"
   },
   stepDetail: {
+    keyFindings: "Key findings",
     showAll: "Show all",
     exitCode: "Exit code {{code}}",
     loadFailed: "The full text could not be loaded.",
@@ -1101,6 +1102,7 @@ export const chat: SectionCatalogs<typeof en> = {
       unavailable: "Bild nicht mehr verfügbar"
     },
     stepDetail: {
+      keyFindings: "Wichtigste Erkenntnisse",
       showAll: "Alles anzeigen",
       exitCode: "Exit-Code {{code}}",
       loadFailed: "Der vollständige Text konnte nicht geladen werden.",
@@ -1716,6 +1718,7 @@ export const chat: SectionCatalogs<typeof en> = {
       unavailable: "La imagen ya no está disponible"
     },
     stepDetail: {
+      keyFindings: "Hallazgos clave",
       showAll: "Mostrar todo",
       exitCode: "Código de salida {{code}}",
       loadFailed: "No se pudo cargar el texto completo.",
@@ -2333,6 +2336,7 @@ export const chat: SectionCatalogs<typeof en> = {
       unavailable: "L’image n’est plus disponible"
     },
     stepDetail: {
+      keyFindings: "Points clés",
       showAll: "Tout afficher",
       exitCode: "Code de sortie {{code}}",
       loadFailed: "Le texte complet n’a pas pu être chargé.",
@@ -2918,6 +2922,7 @@ export const chat: SectionCatalogs<typeof en> = {
       unavailable: "图片已不可用"
     },
     stepDetail: {
+      keyFindings: "主要发现",
       showAll: "显示全部",
       exitCode: "退出码 {{code}}",
       loadFailed: "无法加载完整文本。",
@@ -3508,6 +3513,7 @@ export const chat: SectionCatalogs<typeof en> = {
       unavailable: "画像は利用できなくなりました"
     },
     stepDetail: {
+      keyFindings: "主な調査結果",
       showAll: "すべて表示",
       exitCode: "終了コード {{code}}",
       loadFailed: "全文を読み込めませんでした。",

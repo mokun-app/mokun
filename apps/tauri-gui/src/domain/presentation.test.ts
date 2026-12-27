@@ -143,7 +143,7 @@ describe("readChatMessage", () => {
     expect(none && "attachmentPaths" in none).toBe(false);
   });
 
-  it("reads diff/targetPath/actions and tool outcome metadata", () => {
+  it("reads diff, targetPath, the diff flag and tool outcome metadata", () => {
     const message = readChatMessage({
       id: "m1",
       order: 1,
@@ -159,7 +159,7 @@ describe("readChatMessage", () => {
         diff: "+x\n-y",
         additions: 1,
         deletions: 1,
-        actions: ["path: a.ts", 42]
+        countsInDiff: true
       },
       toolOutcome: { status: "ok", fidelity: { dropped: [{ what: "bytes", why: "cap" }] } }
     });
@@ -167,7 +167,7 @@ describe("readChatMessage", () => {
       targetPath: "a.ts",
       additions: 1,
       deletions: 1,
-      actions: ["path: a.ts"]
+      countsInDiff: true
     });
     expect(message?.toolOutcome).toEqual({
       status: "ok",

@@ -54,7 +54,7 @@ describe("diff-apply-plane", () => {
         role: "tool",
         order: 2,
         toolName: "workspace_edit",
-        presentation: { icon: "write", targetPath: "src/a.ts" }
+        presentation: { countsInDiff: true as const, targetPath: "src/a.ts" }
       },
       {
         id: "t2",
@@ -71,6 +71,20 @@ describe("diff-apply-plane", () => {
     ]);
   });
 
+  it("lets countsInDiff decide, not the tool name or icon", () => {
+    const row = (id: string, order: number, presentation: { countsInDiff?: true }) => ({
+      id,
+      order,
+      role: "tool",
+      toolName: "plant_notes",
+      presentation
+    });
+    const messages = [row("t1", 2, { countsInDiff: true }), row("t2", 3, {})];
+    expect(collectDiffHydrationSources(messages, 1, 4).map((source) => source.messageId)).toEqual([
+      "t1"
+    ]);
+  });
+
   it("extracts hydrated diff text and matches path hints", () => {
     expect(extractHydratedDiffText({ diff: "@@ -1 +1 @@\n+a" })).toContain("@@");
     expect(extractHydratedDiffText({ text: "hello" })).toBeNull();
@@ -84,7 +98,7 @@ describe("diff-apply-plane", () => {
       order,
       role: "tool",
       toolName: "workspace_replace",
-      presentation: { icon: "write", targetPath: "noten.py" }
+      presentation: { countsInDiff: true as const, targetPath: "noten.py" }
     });
     const messages = [{ id: "u1", role: "user", order: 1 }, write("t1", 2), write("t2", 3)];
     expect(collectDiffHydrationSources(messages, 1, 4).map((source) => source.messageId)).toEqual([

@@ -14,8 +14,7 @@ import {
   subAgentElapsedLabel,
   subAgentStepCountLabel,
   subAgentTokensLabel,
-  type SubAgentRowModel,
-  type SubAgentView
+  type SubAgentRowModel
 } from "../../domain/sub-agents.js";
 import { Icon } from "../../ui/icons/Icon.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
@@ -45,7 +44,6 @@ export interface SubAgentDetailContentProps {
   mode: ThemeMode;
   name: string;
   model: SubAgentRowModel;
-  roster: SubAgentView | undefined;
   now: number;
   /** Horizontal padding of every section. */
   inset: number;
@@ -56,7 +54,7 @@ export interface SubAgentDetailContentProps {
 }
 
 export function SubAgentDetailContent(props: SubAgentDetailContentProps): JSX.Element {
-  const { mode, name, model, roster, now, inset, headerEndInset = 0, stepsOpen } = props;
+  const { mode, name, model, now, inset, headerEndInset = 0, stepsOpen } = props;
   const [stepsShown, setStepsShown] = useState(stepsOpen);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const stepCount = model.rail.length;
@@ -77,7 +75,6 @@ export function SubAgentDetailContent(props: SubAgentDetailContentProps): JSX.El
         mode={mode}
         name={name}
         model={model}
-        roster={roster}
         now={now}
         inset={inset}
         endInset={headerEndInset}
@@ -104,7 +101,6 @@ function DetailHeader({
   mode,
   name,
   model,
-  roster,
   now,
   inset,
   endInset
@@ -112,14 +108,12 @@ function DetailHeader({
   mode: ThemeMode;
   name: string;
   model: SubAgentRowModel;
-  roster: SubAgentView | undefined;
   now: number;
   inset: number;
   endInset: number;
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const agentType = model.agentType ?? roster?.type ?? null;
-  const typeChrome = agentType ? SUB_AGENT_TYPE_PRESENTATION[agentType] : null;
+  const typeChrome = SUB_AGENT_TYPE_PRESENTATION[model.agentType];
   const tokens = subAgentTokensLabel(model.tokens);
   const facts = [
     SUB_AGENT_OUTCOME_LABEL[model.status],
@@ -163,17 +157,13 @@ function DetailHeader({
             fontVariantNumeric: "tabular-nums"
           }}
         >
-          {typeChrome ? (
-            <>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                <PhosphorGlyph id={typeChrome.glyph} size={iconSizes.inline} />
-                {agentType === "explore"
-                  ? uiText("chat.subAgent.explore")
-                  : uiText("chat.subAgent.general")}
-              </span>
-              <span aria-hidden="true">·</span>
-            </>
-          ) : null}
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+            <PhosphorGlyph id={typeChrome.glyph} size={iconSizes.inline} />
+            {model.agentType === "explore"
+              ? uiText("chat.subAgent.explore")
+              : uiText("chat.subAgent.general")}
+          </span>
+          <span aria-hidden="true">·</span>
           {facts.map((fact, index) => (
             <span key={index} style={{ display: "inline-flex", gap: 6, whiteSpace: "nowrap" }}>
               {index > 0 ? <span aria-hidden="true">·</span> : null}

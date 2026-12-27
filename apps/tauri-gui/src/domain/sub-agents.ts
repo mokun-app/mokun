@@ -8,11 +8,8 @@
  * and `currentAction`; the transcript carries each run as one `system`
  * start notice with the run record (`StoreMessage.subAgentRun`,
  * `presentation/sub-agent-run.ts`): status, steps, activity. The record marks
- * the start and drives the row and dialog. Sessions written before it carry
- * text notices instead, parsed below as the fallback only:
- *   `▶ Sub-agent started: <name>[ — <goal>]`
- *   `▸ [<name>]: <tool progress>`
- *   `✓ Sub-agent completed[: <name>]` / `✗ … failed` / `⚠ … interrupted`
+ * the start and drives the row and dialog; the runtime also builds it for
+ * stored sessions.
  * This module never invents a label table.
  */
 
@@ -139,100 +136,6 @@ export function sameSubAgents(a: SubAgentView[], b: SubAgentView[]): boolean {
   );
 }
 
-export type SubAgentLifecycleKind = "started" | "completed" | "failed" | "interrupted";
-
-export interface SubAgentLifecycleNotice {
-  kind: SubAgentLifecycleKind;
-  name: string;
-  /** Present on start notices when the bridge includes the spawn goal. */
-  goal?: string;
-}
-
-const LIFECYCLE_PREFIXES: ReadonlyArray<[string, SubAgentLifecycleKind]> = [
-  ["▶ Sub-agent started:", "started"],
-  ["✓ Sub-agent completed:", "completed"],
-  ["✗ Sub-agent failed:", "failed"],
-  ["⚠ Sub-agent interrupted:", "interrupted"],
-  // Legacy: "▶ Sub-agent [Name]" / "▶ Sub-agent Name …"
-  ["▶ Sub-agent", "started"]
-];
-
-export function parseSubAgentLifecycleNotice(text: string): SubAgentLifecycleNotice | null {
-  const trimmed = text.trim();
-  const match = LIFECYCLE_PREFIXES.find(([prefix]) => trimmed.startsWith(prefix));
-  if (!match) return null;
-  const [prefix, kind] = match;
-  const body = trimmed.slice(prefix.length).trim();
-  if (!body) return null;
-
-  if (body.startsWith("[")) {
-    const end = body.indexOf("]");
-    if (end > 0) {
-      const name = body.slice(1, end).trim();
-      return name ? { kind, name } : null;
-    }
-  }
-  const sep = body.indexOf(" — ");
-  if (sep >= 0) {
-    const name = body.slice(0, sep).trim();
-    const goal = body.slice(sep + 3).trim();
-    if (!name) return null;
-    return goal ? { kind, name, goal } : { kind, name };
-  }
-  return { kind, name: body };
-}
-
-/** `▸ [Name]: content` progress rows streamed from a running sub-agent. */
-export function parseSubAgentContent(text: string): { name: string; content: string } | null {
-  if (!text.startsWith("▸ [")) return null;
-  const end = text.indexOf("]");
-  if (end <= 3) return null;
-  if (!text.slice(end + 1).startsWith(": ")) return null;
-  return { name: text.slice(3, end), content: text.slice(end + 3).trim() };
-}
-
-const TOOL_NAME_RE = /^[a-z][a-z0-9]+(_[a-z0-9]+)+$/;
-
-/** Bridge progress labels look like `workspace_create(path/to/file)`. */
-export function parseSubAgentToolProgress(
-  text: string
-): { toolName: string; detail?: string } | null {
-  const trimmed = text.trim();
-  const open = trimmed.indexOf("(");
-  const close = trimmed.lastIndexOf(")");
-  if (open < 0 || close < open) {
-    return TOOL_NAME_RE.test(trimmed) ? { toolName: trimmed } : null;
-  }
-  const toolName = trimmed.slice(0, open);
-  if (!TOOL_NAME_RE.test(toolName)) return null;
-  const detail = trimmed.slice(open + 1, close).trim();
-  return detail ? { toolName, detail } : { toolName };
-}
-
-function lastPathComponent(path: string): string {
-  const parts = path.split(/[\\/]/).filter((part) => part.length > 0);
-  return parts[parts.length - 1] ?? "";
-}
-
-/**
- * One expand-rail line. The wire carries only the tool name and argument, so
- * the rail shows those verbatim (file arguments shortened to the basename)
- * rather than growing a client-side verb table.
- */
-export function parseSubAgentRailStep(text: string): { label: string; toolName?: string } {
-  const body = (parseSubAgentContent(text)?.content ?? text).trim();
-  const progress = parseSubAgentToolProgress(body);
-  if (!progress) return { label: body };
-  if (!progress.detail || progress.detail === "." || progress.detail === "./") {
-    return { label: progress.toolName, toolName: progress.toolName };
-  }
-  const short = lastPathComponent(progress.detail);
-  return {
-    label: `${progress.toolName} ${short || progress.detail}`,
-    toolName: progress.toolName
-  };
-}
-
 export function subAgentGoalPreview(text: string, limit = 96): string {
   const cleaned = text.replace(/\s+/g, " ").trim();
   if (!cleaned) return "";
@@ -244,10 +147,8 @@ export interface SubAgentBlock {
   kind: "subAgent";
   /** Stable React key — Swift `sa_<startMessage.id>`. */
   key: string;
-  name: string;
   start: ChatMessage;
-  content: ChatMessage[];
-  end: ChatMessage | null;
+  record: SubAgentRunView;
 }
 
 export type SubAgentTimelineItem = { kind: "message"; message: ChatMessage } | SubAgentBlock;
@@ -256,97 +157,17 @@ function groupingKey(name: string): string {
   return name.trim().toLowerCase();
 }
 
-function isNotice(message: ChatMessage): boolean {
-  return message.role === "system";
-}
-
-/**
- * Agent name when `message` opens a sub-agent run (Swift
- * `subAgentRunStartName`). The runtime run record marks a start; the
- * `▶ Sub-agent` text is read only for transcripts written before the record
- * existed, so the start line's wording can change (or be localized).
- */
-export function subAgentRunStartName(message: ChatMessage): string | null {
-  if (!isNotice(message)) return null;
-  if (message.subAgentRun) return message.subAgentRun.name;
-  const notice = parseSubAgentLifecycleNotice(message.text);
-  return notice?.kind === "started" ? notice.name : null;
-}
-
-/**
- * Fold sub-agent notices into accordion blocks (Swift `groupMessages`).
- * Progress and end rows are collected per agent name so parallel agents keep
- * their own rails, but a row is only claimed when a start notice consumes it:
- * a transcript window that opens after the start leaves them as plain rows
- * instead of dropping them. A rerun's rows never leak into an earlier run.
- */
+/** A start notice with a run record draws as its sub-agent row. */
 export function groupSubAgentMessages(messages: ChatMessage[]): SubAgentTimelineItem[] {
-  const progressByAgent = new Map<string, ChatMessage[]>();
-  const endsByAgent = new Map<string, ChatMessage[]>();
-  const push = (map: Map<string, ChatMessage[]>, key: string, message: ChatMessage): void => {
-    const list = map.get(key);
-    if (list) list.push(message);
-    else map.set(key, [message]);
-  };
-  for (const message of messages) {
-    if (!isNotice(message)) continue;
-    const progress = parseSubAgentContent(message.text);
-    if (progress) {
-      push(progressByAgent, groupingKey(progress.name), message);
-      continue;
-    }
-    const notice = parseSubAgentLifecycleNotice(message.text);
-    if (notice && notice.kind !== "started") push(endsByAgent, groupingKey(notice.name), message);
-  }
-
-  const claimed = new Set<string>();
-  const items: SubAgentTimelineItem[] = [];
-  for (const message of messages) {
-    if (claimed.has(message.id)) continue;
-    const startName = subAgentRunStartName(message);
-    if (startName === null) {
-      items.push({ kind: "message", message });
-      continue;
-    }
-    const key = groupingKey(startName);
-    const ends = (endsByAgent.get(key) ?? []).filter((end) => end.order > message.order);
-    const end = ends.reduce<ChatMessage | null>(
-      (first, candidate) => (first === null || candidate.order < first.order ? candidate : first),
-      null
-    );
-    const endOrder = end?.order ?? Number.POSITIVE_INFINITY;
-    const content = (progressByAgent.get(key) ?? []).filter(
-      (row) => row.order > message.order && row.order < endOrder && !claimed.has(row.id)
-    );
-    for (const row of content) claimed.add(row.id);
-    if (end) {
-      claimed.add(end.id);
-      endsByAgent.set(
-        key,
-        (endsByAgent.get(key) ?? []).filter((candidate) => candidate.id !== end.id)
-      );
-    }
-    items.push({
-      kind: "subAgent",
-      key: `sa_${message.id}`,
-      name: startName,
-      start: message,
-      content,
-      end
-    });
-  }
-  return items;
+  return messages.map((message) => {
+    const record = message.role === "system" ? message.subAgentRun : undefined;
+    return record
+      ? { kind: "subAgent", key: `sa_${message.id}`, start: message, record }
+      : { kind: "message", message };
+  });
 }
 
 export type SubAgentBlockStatus = "running" | "completed" | "failed" | "interrupted";
-
-export function subAgentBlockStatus(block: SubAgentBlock): SubAgentBlockStatus {
-  if (!block.end) return "running";
-  const kind = parseSubAgentLifecycleNotice(block.end.text)?.kind;
-  if (kind === "failed") return "failed";
-  if (kind === "interrupted") return "interrupted";
-  return "completed";
-}
 
 export const SUB_AGENT_STATUS_LABEL: Record<SubAgentBlockStatus, string> = {
   running: uiText("subAgents.status.running"),
@@ -367,11 +188,6 @@ export const SUB_AGENT_OUTCOME_LABEL: Record<SubAgentBlockStatus, string> = {
 export function findSubAgent(name: string, active: SubAgentView[]): SubAgentView | undefined {
   const key = groupingKey(name);
   return active.find((agent) => groupingKey(agent.name) === key);
-}
-
-/** Live `currentAction` for a block's agent. */
-export function liveActionForSubAgent(name: string, active: SubAgentView[]): string | undefined {
-  return findSubAgent(name, active)?.currentAction;
 }
 
 /** Type chrome: explore investigates read-only, general works with every tool. */
@@ -486,8 +302,8 @@ export function readSubAgentRun(value: unknown): SubAgentRunView | null {
  * `SubAgentRunDisplay`).
  */
 export interface SubAgentRowModel {
-  /** Runtime id of the agent (run record, else the live roster); null for legacy notices. */
-  agentId: string | null;
+  /** Runtime id of the agent. */
+  agentId: string;
   /** Drink key of the agent's icon. */
   icon: string | undefined;
   /** The agent's final report; null until it finished with one. */
@@ -496,35 +312,20 @@ export interface SubAgentRowModel {
   title: string;
   /** Full brief for the dialog. */
   brief: string;
-  /** Agent type when known (run record, else the live roster). */
-  agentType: SubAgentType | null;
+  agentType: SubAgentType;
   status: SubAgentBlockStatus;
-  /** Row line while running: the live action, else the last step. */
+  /** Row line while running: the run's activity, else its last step. */
   activityLine: string | null;
   rail: SubAgentRailStep[];
   /** Steps the runtime dropped past its cap. */
   omittedSteps: number;
-  /** Dialog: activity no step shows yet (prose, or a legacy live action). */
+  /** Dialog: activity no step shows yet. */
   pendingLabel: string | null;
   startedAt: number;
   /** End stamp; null while running. */
   endedAt: number | null;
   /** Host-reported prompt + completion tokens of the run. */
   tokens: number | null;
-}
-
-/**
- * Live `currentAction` as one line: a tool stub (`workspace_read…`) or call
- * (`workspace_read(a/b.ts)`) reads like a rail step; prose stays prose.
- */
-export function subAgentLiveActionLabel(action: string | undefined): string | null {
-  let text = action?.trim() ?? "";
-  for (const suffix of ["…", "..."]) {
-    if (text.endsWith(suffix)) text = text.slice(0, -suffix.length).trim();
-  }
-  if (!text) return null;
-  if (parseSubAgentToolProgress(text)) return parseSubAgentRailStep(text).label;
-  return subAgentGoalPreview(text);
 }
 
 /** `42s`, `3m 05s`, `1h 02m` from epoch-millisecond stamps. */
@@ -546,76 +347,32 @@ export function subAgentTokensLabel(tokens: number | null): string | null {
   return tokens < 1000 ? `${tokens} tokens` : `${(tokens / 1000).toFixed(1)}k tokens`;
 }
 
-/** Swift `subAgentRunDisplay`: the run record first, progress notices as fallback. */
+/** Swift `subAgentRunDisplay`: the run record as the row shows it. */
 export function buildSubAgentRowModel(
-  block: SubAgentBlock,
-  liveAction?: string,
+  record: SubAgentRunView,
   roster?: SubAgentView
 ): SubAgentRowModel {
-  const record = block.start.subAgentRun ?? null;
-  if (record) {
-    const running = record.status === "running";
-    const lastLabel = record.steps[record.steps.length - 1]?.label ?? null;
-    const activity = running
-      ? (record.activity ?? lastLabel ?? uiText("subAgents.starting"))
-      : null;
-    const shownByStep = record.steps.some(
-      (step) => step.phase === "running" && step.label === activity
-    );
-    const tokens = (record.usage?.promptTokens ?? 0) + (record.usage?.completionTokens ?? 0);
-    return {
-      agentId: record.agentId,
-      icon: record.icon ?? roster?.icon,
-      report: record.report ?? null,
-      title: subAgentGoalPreview(record.title) || record.name,
-      brief: record.brief,
-      agentType: record.agentType,
-      status: record.status,
-      activityLine: activity,
-      rail: record.steps,
-      omittedSteps: record.omittedSteps,
-      pendingLabel: running && activity && !shownByStep && activity !== lastLabel ? activity : null,
-      startedAt: record.startedAt,
-      endedAt: record.endedAt ?? null,
-      tokens: tokens > 0 ? tokens : null
-    };
-  }
-
-  const status = subAgentBlockStatus(block);
-  const running = status === "running";
-  const noticeGoal = parseSubAgentLifecycleNotice(block.start.text)?.goal ?? "";
-  const goal = subAgentGoalPreview(noticeGoal);
-  const rail: SubAgentRailStep[] = block.content.map((message) => ({
-    id: message.id,
-    createdAt: message.createdAt,
-    phase: "completed",
-    ...parseSubAgentRailStep(message.text)
-  }));
-  const lastLabel = rail[rail.length - 1]?.label;
-  const live = running ? subAgentLiveActionLabel(liveAction) : null;
-  const rosterGoal = roster?.goal.trim() ?? "";
+  const running = record.status === "running";
+  const lastLabel = record.steps[record.steps.length - 1]?.label ?? null;
+  const activity = running ? (record.activity ?? lastLabel ?? uiText("subAgents.starting")) : null;
+  const shownByStep = record.steps.some(
+    (step) => step.phase === "running" && step.label === activity
+  );
+  const tokens = (record.usage?.promptTokens ?? 0) + (record.usage?.completionTokens ?? 0);
   return {
-    agentId: roster?.id ?? null,
-    icon: roster?.icon,
-    report: null,
-    title: goal || block.name,
-    brief: rosterGoal && rosterGoal !== "(goal unavailable)" ? rosterGoal : noticeGoal,
-    agentType: roster?.type ?? null,
-    status,
-    activityLine: running ? (live ?? lastLabel ?? uiText("subAgents.starting")) : null,
-    rail,
-    omittedSteps: 0,
-    // Compared against the humanized rail label: the raw call never matched,
-    // which hung a duplicate raw row under every running agent.
-    pendingLabel: running
-      ? live && live !== lastLabel
-        ? live
-        : rail.length === 0
-          ? uiText("subAgents.starting")
-          : null
-      : null,
-    startedAt: block.start.createdAt,
-    endedAt: block.end?.createdAt ?? null,
-    tokens: null
+    agentId: record.agentId,
+    icon: record.icon ?? roster?.icon,
+    report: record.report ?? null,
+    title: subAgentGoalPreview(record.title) || record.name,
+    brief: record.brief,
+    agentType: record.agentType,
+    status: record.status,
+    activityLine: activity,
+    rail: record.steps,
+    omittedSteps: record.omittedSteps,
+    pendingLabel: running && activity && !shownByStep && activity !== lastLabel ? activity : null,
+    startedAt: record.startedAt,
+    endedAt: record.endedAt ?? null,
+    tokens: tokens > 0 ? tokens : null
   };
 }

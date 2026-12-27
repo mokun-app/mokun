@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MessageRows } from "./MessageRows.js";
 import { SubAgentInspectorProvider } from "./sub-agent-inspector.js";
-import { readActiveSubAgents } from "../../domain/sub-agents.js";
 
 const row = (id: string, order: number, text: string, role = "system") => ({
   id,
@@ -13,26 +12,37 @@ const row = (id: string, order: number, text: string, role = "system") => ({
   createdAt: 0
 });
 
+/** A restored run: the record on the start row, the consumed lines as `control`. */
+const consumed = (id: string, order: number, text: string) => ({
+  ...row(id, order, text),
+  audience: "control"
+});
+
+const restored = (status: string) => ({
+  ...row("s", 2, "▶ Sub-agent started: coder-1 — Fix auth"),
+  subAgentRun: {
+    agentId: "c1",
+    name: "coder-1",
+    agentType: "general",
+    title: "Fix auth",
+    brief: "Fix auth in the session guard and cover the regression with a test",
+    status,
+    startedAt: 1_000,
+    ...(status === "running" ? { activity: "Editing the session guard" } : { endedAt: 2_000 }),
+    steps: [{ id: "x", title: "Read auth.ts", phase: "completed", startedAt: 1_500 }]
+  }
+});
+
 describe("SubAgentAccordionRow via MessageRows", () => {
   it("folds a running sub-agent into one card that opens its details in a dialog", () => {
     const { container } = render(
       <MessageRows
         mode="light"
         chatFontSize={14}
-        activeSubAgents={readActiveSubAgents([
-          {
-            id: "c1",
-            name: "coder-1",
-            type: "general",
-            status: "running",
-            goal: "Fix auth in the session guard and cover the regression with a test",
-            currentAction: "Editing the session guard"
-          }
-        ])}
         messages={[
           row("u", 1, "Please fix auth", "user"),
-          row("s", 2, "▶ Sub-agent started: coder-1 — Fix auth"),
-          row("p", 3, "▸ [coder-1]: workspace_read(src/auth.ts)")
+          restored("running"),
+          consumed("p", 3, "▸ [coder-1]: workspace_read(src/auth.ts)")
         ]}
       />
     );
@@ -47,7 +57,7 @@ describe("SubAgentAccordionRow via MessageRows", () => {
     // One live line on the card; steps stay in the dialog.
     expect(screen.getByText("Editing the session guard")).toBeTruthy();
     expect(screen.getByText(/^1 step · /)).toBeTruthy();
-    expect(screen.queryByText("workspace_read auth.ts")).toBeNull();
+    expect(screen.queryByText("Read auth.ts")).toBeNull();
 
     fireEvent.click(
       screen.getByRole("button", {
@@ -59,7 +69,7 @@ describe("SubAgentAccordionRow via MessageRows", () => {
       dialog.textContent?.includes("Fix auth in the session guard and cover the regression")
     ).toBe(true);
     const steps = screen.getByRole("list", { name: "coder-1 steps" });
-    expect(steps.textContent).toContain("workspace_read auth.ts");
+    expect(steps.textContent).toContain("Read auth.ts");
     expect(steps.querySelector('[data-pending="true"]')?.textContent).toContain(
       "Editing the session guard"
     );
@@ -74,9 +84,9 @@ describe("SubAgentAccordionRow via MessageRows", () => {
         mode="dark"
         chatFontSize={14}
         messages={[
-          row("s", 1, "▶ Sub-agent started: coder-1 — Fix auth"),
-          row("p", 2, "▸ [coder-1]: workspace_read(src/auth.ts)"),
-          row("e", 3, "✗ Sub-agent failed: coder-1")
+          restored("failed"),
+          consumed("p", 3, "▸ [coder-1]: workspace_read(src/auth.ts)"),
+          consumed("e", 4, "✗ Sub-agent failed: coder-1")
         ]}
       />
     );
@@ -91,11 +101,13 @@ describe("SubAgentAccordionRow via MessageRows", () => {
     expect(container.querySelector(".cx-sub-agent-compact")?.textContent).toContain(
       "Fix auth · Failed"
     );
-    fireEvent.click(screen.getByRole("button", { name: "Fix auth, coder-1, Failed" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Fix auth, coder-1, General sub-agent, Failed" })
+    );
     const dialog = screen.getByRole("dialog", { name: "coder-1 details" });
     expect(dialog.querySelector('[data-pending="true"]')).toBeNull();
     expect(screen.getByRole("list", { name: "coder-1 steps" }).textContent).toContain(
-      "workspace_read auth.ts"
+      "Read auth.ts"
     );
     fireEvent.keyDown(dialog, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();

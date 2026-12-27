@@ -14,7 +14,6 @@ import { readRunStarts, resolveRailRun } from "../../domain/sub-agent-runs.js";
 import {
   findSubAgent,
   SUB_AGENT_OUTCOME_LABEL,
-  type SubAgentBlock,
   type SubAgentView
 } from "../../domain/sub-agents.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -76,9 +75,8 @@ export function SubAgentRailRow({
 }): JSX.Element {
   const { starts, roster } = useContext(SubAgentRailContext);
   const callIds = steps.flatMap((step) => (step.toolCallId ? [step.toolCallId] : []));
-  const start = resolveRailRun(starts, callIds, agentId);
-  const record = start?.subAgentRun;
-  if (!start || !record) {
+  const record = resolveRailRun(starts, callIds, agentId)?.subAgentRun;
+  if (!record) {
     return (
       <PendingAgentRow
         mode={mode}
@@ -88,26 +86,16 @@ export function SubAgentRailRow({
       />
     );
   }
-  const block: SubAgentBlock = {
-    kind: "subAgent",
-    key: `sa_${start.id}`,
-    name: record.name,
-    start,
-    content: [],
-    end: null
-  };
   const agent =
     roster.find((entry) => entry.id === record.agentId) ?? findSubAgent(record.name, [...roster]);
-  const live = record.status === "running" ? agent?.currentAction : undefined;
   return (
     <li data-kind="agent" style={{ minWidth: 0 }}>
       <SubAgentAccordionRow
         mode={mode}
-        block={block}
+        run={record}
         chatFontSize={chatFontSize}
         inRail
-        {...(live !== undefined ? { liveAction: live } : {})}
-        {...(agent ? { agentType: agent.type, roster: agent } : {})}
+        {...(agent ? { roster: agent } : {})}
       />
     </li>
   );

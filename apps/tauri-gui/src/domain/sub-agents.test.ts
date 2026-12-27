@@ -1,33 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { ChatMessage } from "./presentation.js";
+import { isUserVisible, readChatMessage } from "./presentation.js";
 import {
   buildSubAgentRowModel,
   findSubAgent,
   groupSubAgentMessages,
-  liveActionForSubAgent,
-  parseSubAgentContent,
-  parseSubAgentLifecycleNotice,
-  parseSubAgentRailStep,
   readActiveSubAgents,
   readSubAgentRun,
   sameSubAgents,
-  subAgentBlockStatus,
   subAgentElapsedLabel,
-  subAgentGoalPreview,
-  subAgentLiveActionLabel,
-  subAgentRunStartName,
-  subAgentStepCountLabel,
-  type SubAgentBlock
+  subAgentStepCountLabel
 } from "./sub-agents.js";
 
 function msg(id: string, order: number, text: string, role: ChatMessage["role"] = "system") {
   return { id, order, role, text, createdAt: 0, audience: "user" } satisfies ChatMessage;
-}
-
-function blocks(messages: ChatMessage[]): SubAgentBlock[] {
-  return groupSubAgentMessages(messages).filter(
-    (item): item is SubAgentBlock => item.kind === "subAgent"
-  );
 }
 
 describe("readActiveSubAgents", () => {
@@ -72,165 +58,8 @@ describe("readActiveSubAgents", () => {
   });
 });
 
-describe("parseSubAgentLifecycleNotice", () => {
-  it("parses the bridge start notice with goal", () => {
-    expect(parseSubAgentLifecycleNotice("▶ Sub-agent started: coder-1 — Fix the login")).toEqual({
-      kind: "started",
-      name: "coder-1",
-      goal: "Fix the login"
-    });
-  });
-
-  it("parses end notices and legacy bracket starts", () => {
-    expect(parseSubAgentLifecycleNotice("✓ Sub-agent completed: coder-1")).toEqual({
-      kind: "completed",
-      name: "coder-1"
-    });
-    expect(parseSubAgentLifecycleNotice("✗ Sub-agent failed: coder-1")?.kind).toBe("failed");
-    expect(parseSubAgentLifecycleNotice("⚠ Sub-agent interrupted: coder-1")?.kind).toBe(
-      "interrupted"
-    );
-    expect(parseSubAgentLifecycleNotice("▶ Sub-agent [Scout]")).toEqual({
-      kind: "started",
-      name: "Scout"
-    });
-  });
-
-  it("rejects unrelated or empty notices", () => {
-    expect(parseSubAgentLifecycleNotice("Session restored")).toBeNull();
-    expect(parseSubAgentLifecycleNotice("▶ Sub-agent started:   ")).toBeNull();
-  });
-});
-
-describe("rail parsing", () => {
-  it("parses progress rows and shortens file arguments", () => {
-    expect(parseSubAgentContent("▸ [coder-1]: workspace_create(src/a/b.ts)")).toEqual({
-      name: "coder-1",
-      content: "workspace_create(src/a/b.ts)"
-    });
-    expect(parseSubAgentContent("▸ [coder-1] no colon")).toBeNull();
-    expect(parseSubAgentRailStep("▸ [coder-1]: workspace_create(src/a/b.ts)")).toEqual({
-      label: "workspace_create b.ts",
-      toolName: "workspace_create"
-    });
-    expect(parseSubAgentRailStep("▸ [coder-1]: Reading the codebase")).toEqual({
-      label: "Reading the codebase"
-    });
-  });
-
-  it("caps goal previews", () => {
-    expect(subAgentGoalPreview("a\n  b")).toBe("a b");
-    expect(subAgentGoalPreview("x".repeat(120), 10)).toBe(`${"x".repeat(10)}…`);
-  });
-});
-
-describe("groupSubAgentMessages", () => {
-  it("folds start, progress and end rows into one block", () => {
-    const items = groupSubAgentMessages([
-      msg("u", 1, "do it", "user"),
-      msg("s", 2, "▶ Sub-agent started: coder-1 — Fix auth"),
-      msg("p1", 3, "▸ [coder-1]: workspace_read(src/auth.ts)"),
-      msg("a", 4, "Waiting on the helper", "assistant"),
-      msg("p2", 5, "▸ [coder-1]: workspace_edit(src/auth.ts)"),
-      msg("e", 6, "✓ Sub-agent completed: coder-1"),
-      msg("t", 7, "done", "tool")
-    ]);
-    expect(items.map((item) => (item.kind === "message" ? item.message.id : item.key))).toEqual([
-      "u",
-      "sa_s",
-      "a",
-      "t"
-    ]);
-    const block = items[1] as SubAgentBlock;
-    expect(block.content.map((row) => row.id)).toEqual(["p1", "p2"]);
-    expect(block.end?.id).toBe("e");
-    expect(subAgentBlockStatus(block)).toBe("completed");
-  });
-
-  it("keeps parallel agents and reruns apart", () => {
-    const result = blocks([
-      msg("s1", 1, "▶ Sub-agent started: coder-1 — A"),
-      msg("s2", 2, "▶ Sub-agent started: Coder-2 — B"),
-      msg("p1", 3, "▸ [coder-1]: workspace_read(a.ts)"),
-      msg("p2", 4, "▸ [coder-2]: workspace_read(b.ts)"),
-      msg("e1", 5, "✗ Sub-agent failed: coder-1"),
-      msg("r1", 6, "▶ Sub-agent started: coder-1 — A again"),
-      msg("p3", 7, "▸ [coder-1]: workspace_read(c.ts)")
-    ]);
-    expect(result.map((block) => [block.key, block.content.map((row) => row.id)])).toEqual([
-      ["sa_s1", ["p1"]],
-      ["sa_s2", ["p2"]],
-      ["sa_r1", ["p3"]]
-    ]);
-    expect(result.map(subAgentBlockStatus)).toEqual(["failed", "running", "running"]);
-  });
-
-  it("leaves orphan progress rows visible when the start is outside the window", () => {
-    const items = groupSubAgentMessages([
-      msg("p1", 3, "▸ [coder-1]: workspace_read(a.ts)"),
-      msg("e1", 4, "✓ Sub-agent completed: coder-1")
-    ]);
-    expect(items.every((item) => item.kind === "message")).toBe(true);
-    expect(items).toHaveLength(2);
-  });
-
-  it("never treats assistant prose as a lifecycle notice", () => {
-    const items = groupSubAgentMessages([msg("a", 1, "▶ Sub-agent started: me", "assistant")]);
-    expect(items[0]?.kind).toBe("message");
-  });
-});
-
-describe("buildSubAgentRowModel", () => {
-  const [running] = blocks([
-    msg("s", 1, "▶ Sub-agent started: coder-1 — Fix auth"),
-    msg("p", 2, "▸ [coder-1]: workspace_read(src/auth.ts)")
-  ]);
-
-  it("prefers the goal and shows a live action that differs from the rail", () => {
-    const model = buildSubAgentRowModel(running!, "Editing auth.ts");
-    expect(model.title).toBe("Fix auth");
-    expect(model.status).toBe("running");
-    expect(model.rail.map((step) => step.label)).toEqual(["workspace_read auth.ts"]);
-    expect(model.activityLine).toBe("Editing auth.ts");
-    expect(model.pendingLabel).toBe("Editing auth.ts");
-    expect(model.endedAt).toBeNull();
-  });
-
-  it("does not repeat the last step as a raw pending row", () => {
-    const model = buildSubAgentRowModel(running!, "workspace_read(src/auth.ts)");
-    expect(model.activityLine).toBe("workspace_read auth.ts");
-    expect(model.pendingLabel).toBeNull();
-  });
-
-  it("falls back to Starting… for a running agent with nothing to show yet", () => {
-    const [bare] = blocks([msg("s", 1, "▶ Sub-agent started: coder-1")]);
-    const model = buildSubAgentRowModel(bare!);
-    expect(model.title).toBe("coder-1");
-    expect(model.activityLine).toBe("Starting…");
-    expect(model.pendingLabel).toBe("Starting…");
-  });
-
-  it("drops live lines once the agent finished", () => {
-    const [done] = blocks([
-      msg("s", 1, "▶ Sub-agent started: coder-1"),
-      msg("e", 2, "✓ Sub-agent completed: coder-1")
-    ]);
-    const model = buildSubAgentRowModel(done!, "stale action");
-    expect(model.status).toBe("completed");
-    expect(model.activityLine).toBeNull();
-    expect(model.pendingLabel).toBeNull();
-    expect(model.endedAt).toBe(0);
-  });
-
-  it("humanizes live actions, run time and step counts", () => {
-    expect(subAgentLiveActionLabel("workspace_read(battle/game.py)")).toBe(
-      "workspace_read game.py"
-    );
-    expect(subAgentLiveActionLabel("workspace_ls…")).toBe("workspace_ls");
-    expect(subAgentLiveActionLabel("workspace_ls(.)")).toBe("workspace_ls");
-    expect(subAgentLiveActionLabel("Investigating the route.")).toBe("Investigating the route.");
-    expect(subAgentLiveActionLabel("  ")).toBeNull();
-    expect(subAgentLiveActionLabel(undefined)).toBeNull();
+describe("row helpers", () => {
+  it("formats run time and step counts", () => {
     expect(subAgentElapsedLabel(0, 42_000)).toBe("42s");
     expect(subAgentElapsedLabel(0, 185_000)).toBe("3m 05s");
     expect(subAgentElapsedLabel(0, 3_720_000)).toBe("1h 02m");
@@ -239,13 +68,12 @@ describe("buildSubAgentRowModel", () => {
     expect(subAgentStepCountLabel(9)).toBe("9 steps");
   });
 
-  it("matches live actions by case-insensitive name", () => {
+  it("matches roster entries by case-insensitive name", () => {
     const active = readActiveSubAgents([
-      { id: "c", name: "Coder-1", type: "general", status: "running", currentAction: "x" }
+      { id: "c", name: "Coder-1", type: "general", status: "running" }
     ]);
-    expect(liveActionForSubAgent("coder-1", active)).toBe("x");
     expect(findSubAgent("CODER-1", active)?.type).toBe("general");
-    expect(liveActionForSubAgent("other", active)).toBeUndefined();
+    expect(findSubAgent("other", active)).toBeUndefined();
   });
 });
 
@@ -293,13 +121,8 @@ describe("run record (runtime StoreMessage.subAgentRun)", () => {
     expect(readSubAgentRun({ ...record, status: "bogus" })).toBeNull();
   });
 
-  it("builds the row model from the record, not from progress rows", () => {
-    const start = {
-      ...msg("s", 1, "▶ Sub-agent started: Glyph — Map the architecture"),
-      subAgentRun: readSubAgentRun(record)!
-    };
-    const [block] = blocks([start]);
-    const model = buildSubAgentRowModel(block!, "stale roster action");
+  it("builds the row model from the record", () => {
+    const model = buildSubAgentRowModel(readSubAgentRun(record)!);
     expect(model.title).toBe("Map the architecture");
     expect(model.brief).toBe("Map the architecture and report the main loop.");
     expect(model.agentType).toBe("explore");
@@ -309,54 +132,57 @@ describe("run record (runtime StoreMessage.subAgentRun)", () => {
     expect(model.tokens).toBe(9_400);
   });
 
-  it("opens a block from the record whatever the start line says", () => {
-    // The start line is runtime display text (it may change or be localized).
-    const start = {
-      ...msg("s", 1, "Unteragent gestartet: Glyph"),
-      subAgentRun: readSubAgentRun(record)!
-    };
-    const rerun = {
-      ...msg("r", 3, "Unteragent gestartet: Glyph"),
-      subAgentRun: readSubAgentRun(record)!
-    };
-    const items = groupSubAgentMessages([start, msg("x", 2, "Compacted 12 messages."), rerun]);
-    expect(
-      items.map((item) => (item.kind === "subAgent" ? `sa:${item.name}` : item.message.id))
-    ).toEqual(["sa:Glyph", "x", "sa:Glyph"]);
-    expect(subAgentRunStartName(start)).toBe("Glyph");
-    expect(subAgentRunStartName(msg("x", 2, "Compacted 12 messages."))).toBeNull();
-    expect(subAgentRunStartName({ ...start, role: "assistant" })).toBeNull();
+  it("drops the live lines once the run ended", () => {
+    const run = readSubAgentRun({ ...record, status: "completed", endedAt: 9_000 })!;
+    const model = buildSubAgentRowModel(run);
+    expect(model.activityLine).toBeNull();
+    expect(model.pendingLabel).toBeNull();
+    expect(model.endedAt).toBe(9_000);
   });
-});
 
-describe("buildSubAgentRowModel with a run record", () => {
-  it("keeps the record's steps, icon and agent id", () => {
-    const start: ChatMessage = {
-      id: "s",
-      order: 1,
-      role: "system",
-      text: "",
-      createdAt: 1,
-      audience: "user",
-      subAgentRun: readSubAgentRun({
-        agentId: "a1",
-        name: "Latte",
-        icon: "latte",
-        status: "running",
-        startedAt: 1_000,
-        steps: [{ id: "x", title: "Read auth.ts", phase: "completed", startedAt: 1_500 }]
-      })!
-    };
-    const model = buildSubAgentRowModel({
-      kind: "subAgent",
-      key: "sa_s",
-      name: "Latte",
-      start,
-      content: [],
-      end: null
-    });
-    expect(model.rail.map((step) => step.label)).toEqual(["Read auth.ts"]);
-    expect(model.icon).toBe("latte");
-    expect(model.agentId).toBe("a1");
+  it("draws a restored run from its start row and hides the consumed control rows", () => {
+    const rows = [
+      {
+        id: "s",
+        order: 1,
+        role: "system",
+        text: "▶ Sub-agent started: Glyph — Map the architecture",
+        createdAt: 1,
+        subAgentRun: record
+      },
+      {
+        id: "p",
+        order: 2,
+        role: "system",
+        text: "▸ [Glyph]: workspace_read(game.py)",
+        createdAt: 2,
+        audience: "control"
+      },
+      {
+        id: "e",
+        order: 3,
+        role: "system",
+        text: "✓ Sub-agent completed: Glyph",
+        createdAt: 3,
+        audience: "control"
+      }
+    ];
+    const visible = rows
+      .map((row) => readChatMessage(row))
+      .filter((row): row is ChatMessage => row !== null && isUserVisible(row));
+    const items = groupSubAgentMessages(visible);
+    expect(items.map((item) => (item.kind === "subAgent" ? item.key : item.message.id))).toEqual([
+      "sa_s"
+    ]);
+  });
+
+  it("opens a block only for a system row with a record", () => {
+    const run = readSubAgentRun(record)!;
+    const items = groupSubAgentMessages([
+      { ...msg("s", 1, "Unteragent gestartet: Glyph"), subAgentRun: run },
+      msg("x", 2, "Compacted 12 messages."),
+      { ...msg("a", 3, "done", "assistant"), subAgentRun: run }
+    ]);
+    expect(items.map((item) => item.kind)).toEqual(["subAgent", "message", "message"]);
   });
 });

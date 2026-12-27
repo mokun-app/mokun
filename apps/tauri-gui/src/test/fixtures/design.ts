@@ -444,7 +444,7 @@ export function parityChatFiles(): unknown {
     entries: [
       {
         path: "library/VIAD pitch/pages/viad-pitch/viad.html",
-        area: "library",
+        category: "library",
         absolutePath: `${root}/brand/library/VIAD pitch/pages/viad-pitch/viad.html`,
         size: 18_400,
         modifiedAt: Date.UTC(2026, 9, 14),
@@ -457,7 +457,7 @@ export function parityChatFiles(): unknown {
       },
       {
         path: "artifacts/viad-pitch/viad.html",
-        area: "session",
+        category: "created",
         absolutePath: `${root}/brand/chats/s-populated/artifacts/viad-pitch/viad.html`,
         size: 9_200,
         modifiedAt: Date.UTC(2026, 9, 15)

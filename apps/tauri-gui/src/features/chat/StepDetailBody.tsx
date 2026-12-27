@@ -10,13 +10,8 @@ import type { ChatMessage } from "../../domain/presentation.js";
 import { decideStepDetail } from "../../domain/presentation-detail.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { fontStacks, paletteFor, typeScale, type ThemeMode } from "../../ui/theme/tokens.js";
-import {
-  StepChecks,
-  StepFacts,
-  StepFailureText,
-  StepOutputBlock,
-  StepRecordList
-} from "./StepDetailParts.js";
+import { StepChecks, StepFacts, StepFailureText, StepOutputBlock } from "./StepDetailParts.js";
+import { StepListing } from "./StepFindings.js";
 import { StepImageStrip } from "./StepImageStrip.js";
 import type { StepBody } from "./step-body.js";
 import type { StepImageHost } from "./step-image-host.js";
@@ -185,7 +180,7 @@ export function StepDetailBody({
       ) : null}
       {detail?.facts ? <StepFacts mode={mode} uiSize={uiSize} facts={detail.facts} /> : null}
       {detail?.checks ? <StepChecks mode={mode} uiSize={uiSize} checks={detail.checks} /> : null}
-      {list ? <StepRecordList mode={mode} uiSize={uiSize} list={list} /> : null}
+      <StepListing mode={mode} uiSize={uiSize} list={list} findings={detail?.findings} />
       {output && decision?.rawControlLabel ? (
         <button
           type="button"

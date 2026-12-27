@@ -9,7 +9,7 @@
  */
 
 import type { JSX } from "react";
-import type { SubAgentRowModel, SubAgentView } from "../../domain/sub-agents.js";
+import type { SubAgentRowModel } from "../../domain/sub-agents.js";
 import { SHELL_MODAL_METRICS } from "../../application/derived/shell-modal-metrics.js";
 import { ShellModalCloseButton, ShellModalHost } from "../shell/ShellModal.js";
 import { fontStacks, type ThemeMode } from "../../ui/theme/tokens.js";
@@ -23,14 +23,12 @@ export function SubAgentDetailDialog({
   mode,
   name,
   model,
-  roster,
   now,
   onClose
 }: {
   mode: ThemeMode;
   name: string;
   model: SubAgentRowModel;
-  roster: SubAgentView | undefined;
   now: number;
   onClose: () => void;
 }): JSX.Element {
@@ -56,7 +54,6 @@ export function SubAgentDetailDialog({
           mode={mode}
           name={name}
           model={model}
-          roster={roster}
           now={now}
           inset={SHELL_MODAL_METRICS.contentInset}
           headerEndInset={CLOSE_BUTTON_INSET}

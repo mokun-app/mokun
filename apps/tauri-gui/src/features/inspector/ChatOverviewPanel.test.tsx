@@ -9,18 +9,24 @@ import type { TodoItemView } from "../../domain/todo.js";
 import { ChatOverviewPanel, type ChatOverviewPanelProps } from "./ChatOverviewPanel.js";
 import type { OverviewSource } from "./chat-overview-model.js";
 
-const entry = (path: string, origin: ArtifactEntry["origin"], size = 2048): ArtifactEntry => ({
+const entry = (
+  path: string,
+  origin: ArtifactEntry["origin"],
+  size = 2048,
+  category?: ArtifactEntry["category"]
+): ArtifactEntry => ({
   path,
   displayName: path.split("/").pop() ?? path,
   size,
   modifiedAt: 0,
   origin,
+  category,
   source: origin === "uploaded" ? "User upload" : "create_artifact"
 });
 
 const createFolder = vi.fn(async () => ({ folderId: "f9" }));
 const created = entry("artifacts/report.html", "generated");
-const skill = entry("skill_output/data.csv", "generated");
+const skill = entry("skill_output/data.csv", "generated", 2048, "skills");
 const upload = entry("/Users/dev/photo.png", "uploaded", 0);
 
 const source = (index: number): OverviewSource => ({
@@ -273,7 +279,7 @@ describe("ChatOverviewPanel", () => {
 
   it("shows the project library as its own section and badges promoted files", () => {
     const promoted = { ...created, promoted: true };
-    const shared = entry("library/brief.md", "generated");
+    const shared = entry("library/brief.md", "generated", 2048, "library");
     render(<Harness artifacts={[promoted, shared]} onPromote={() => {}} />);
     const files = screen.getByRole("region", { name: "Files" });
     expect(

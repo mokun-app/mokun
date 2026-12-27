@@ -10,13 +10,16 @@
 import type { JSX } from "react";
 import { useState } from "react";
 import {
-  artifactCategory,
-  artifactDiskPath,
-  canPromoteArtifact,
   isChatFileRef,
   type ArtifactCategory,
   type ArtifactEntry
 } from "../../application/artifact-catalog.js";
+import {
+  artifactCategory,
+  artifactDiskPath,
+  canPromoteArtifact,
+  isLibraryArtifact
+} from "../../application/artifact-scopes.js";
 import {
   artifactKindIcon,
   artifactKindLabel,
@@ -143,7 +146,7 @@ export function ArtifactDetail({
   // working-folder writes) leave the app.
   const previewable = isChatFileRef(entry.path);
   // Uploads, working-folder writes and library files live where the user keeps them.
-  const onDisk = category === "uploaded" || category === "library" || entry.origin === "folder";
+  const onDisk = category === "uploaded" || isLibraryArtifact(entry) || entry.origin === "folder";
   const diskPath = artifactDiskPath(entry);
   const inCanvas = canvasPath !== null && canvasPath === entry.path;
 
@@ -189,7 +192,7 @@ export function ArtifactDetail({
       run: () => onPromote(entry.path)
     });
   }
-  if (onRemoveFromLibrary && category === "library") {
+  if (onRemoveFromLibrary && isLibraryArtifact(entry)) {
     actions.push({
       id: "remove-library",
       label: uiText("inspector.detail.remove"),

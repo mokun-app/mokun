@@ -285,7 +285,7 @@ export interface MessageRowsProps {
   actions?: MessageActionHandlers;
   readAloudAvailable?: boolean;
   chatFontSize?: number;
-  /** Decoded `activeSubAgents` — feeds the live action of running accordions. */
+  /** Decoded `activeSubAgents` — names each accordion's roster entry. */
   activeSubAgents?: SubAgentView[];
 }
 
@@ -331,9 +331,8 @@ function MessageRowsView({
     <>
       {items.map((item) => {
         if (item.kind === "subAgent") {
-          if (isRunAnchoredInRail(item.start.subAgentRun)) return null;
-          const agent = findSubAgent(item.name, activeSubAgents);
-          const liveAction = item.end ? undefined : agent?.currentAction;
+          if (isRunAnchoredInRail(item.record)) return null;
+          const agent = findSubAgent(item.record.name, activeSubAgents);
           return (
             <div
               key={item.key}
@@ -343,10 +342,9 @@ function MessageRowsView({
             >
               <SubAgentAccordionRow
                 mode={mode}
-                block={item}
+                run={item.record}
                 chatFontSize={chatFontSize ?? getChatAppearancePrefs().chatFontSize}
-                {...(liveAction !== undefined ? { liveAction } : {})}
-                {...(agent ? { agentType: agent.type, roster: agent } : {})}
+                {...(agent ? { roster: agent } : {})}
               />
             </div>
           );

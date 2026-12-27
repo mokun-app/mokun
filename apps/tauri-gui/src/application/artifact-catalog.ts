@@ -8,6 +8,7 @@
  * library (`<projectRoot>/library/`) by `library/…`. The listing returns both
  * absolute roots; transcript paths inside them map back to refs, everything
  * else stays absolute (working-folder writes, legacy project-level uploads).
+ * The listing also says which group a file shows in (`category`).
  * Pure: `inspector-store.ts` owns the state, `use-inspector-commands.ts` the IO.
  */
 import {
@@ -30,6 +31,8 @@ import { trimTrailing } from "../domain/char-trim.js";
 /** `folder`: a deliverable the runtime wrote into the chat's working folder (absolute path). */
 export type ArtifactOrigin = "generated" | "uploaded" | "folder";
 
+export type ArtifactCategory = "created" | "uploaded" | "skills" | "library";
+
 export interface ArtifactEntry {
   /** Ref (`artifacts/…`, `skill_output/…`, `uploads/…`, `library/…`) or an absolute path. */
   path: string;
@@ -37,6 +40,8 @@ export interface ArtifactEntry {
   size: number;
   modifiedAt: number;
   origin: ArtifactOrigin;
+  /** The listing's group; absent for a file only the transcript or an upload names. */
+  category?: ArtifactCategory | undefined;
   source: string;
   /** On-disk location from the listing (Open / Reveal / Copy path). */
   absolutePath?: string | undefined;
@@ -60,6 +65,9 @@ export interface ChatFileRoots {
 export interface ChatFileEntry {
   path: string;
   area: "session" | "library";
+  category?: ArtifactCategory | undefined;
+  /** Kept library file of this chat: the ref it had in the chat. */
+  keptFrom?: string | undefined;
   absolutePath?: string | undefined;
   size: number;
   modifiedAt: number;
@@ -156,6 +164,19 @@ export function chatFileRef(raw: string, roots: ChatFileRoots | null): string {
   return path;
 }
 
+/** The wire spells the skill group `skill`. */
+const WIRE_CATEGORIES: Readonly<Record<string, ArtifactCategory>> = {
+  created: "created",
+  skill: "skills",
+  uploaded: "uploaded",
+  library: "library"
+};
+
+function categoryField(value: unknown): { category?: ArtifactCategory } {
+  const category = typeof value === "string" ? WIRE_CATEGORIES[value] : undefined;
+  return category ? { category } : {};
+}
+
 function readListingEntry(value: unknown): ChatFileEntry | null {
   if (!isRecord(value)) return null;
   if (typeof value.path !== "string" || !isChatFileRef(value.path)) return null;
@@ -165,6 +186,8 @@ function readListingEntry(value: unknown): ChatFileEntry | null {
   return {
     path: value.path,
     area,
+    ...categoryField(value.category),
+    ...(typeof value.keptFrom === "string" ? { keptFrom: value.keptFrom } : {}),
     size: value.size,
     modifiedAt: value.modifiedAt,
     ...(typeof value.absolutePath === "string" && isAbsoluteLocalPath(value.absolutePath)
@@ -325,8 +348,7 @@ export function uploadArtifacts(
 
 /**
  * Extract generated-file references from transcript messages (presentation
- * `targetPath`, `writtenFiles` and dual-channel `path:` action lines).
- * Mirrors the transcript half of Swift `ArtifactCatalog.collect`; absolute
+ * `targetPath` and `writtenFiles`). Mirrors the transcript half of Swift `ArtifactCatalog.collect`; absolute
  * paths outside both roots are working-folder writes (`writtenFiles`) or
  * dropped by the merge gate.
  */
@@ -363,16 +385,6 @@ export function transcriptArtifacts(
         );
       }
     }
-    if (Array.isArray(presentation.actions)) {
-      for (const action of presentation.actions) {
-        if (typeof action !== "string") continue;
-        const trimmed = action.trim();
-        if (!trimmed.toLowerCase().startsWith("path:")) continue;
-        const candidate = trimmed.slice(5).trim();
-        if (candidate.length === 0) continue;
-        found.push({ path: chatFileRef(candidate, roots), source: toolName, uploaded: false });
-      }
-    }
   }
   return found;
 }
@@ -386,6 +398,7 @@ export function sameCatalog(a: ArtifactEntry[], b: ArtifactEntry[]): boolean {
       entry.size === other.size &&
       entry.modifiedAt === other.modifiedAt &&
       entry.origin === other.origin &&
+      entry.category === other.category &&
       entry.source === other.source &&
       entry.absolutePath === other.absolutePath &&
       entry.promoted === other.promoted &&
@@ -402,6 +415,24 @@ const LISTING_SOURCE = {
   library: uiText("app.domain.artifacts.projectLibrary")
 } as const;
 
+function listingEntry(entry: ChatFileEntry): ArtifactEntry {
+  return {
+    path: entry.path,
+    displayName: displayNameOf(entry.path),
+    size: entry.size,
+    modifiedAt: entry.modifiedAt,
+    origin: entry.category === "uploaded" ? "uploaded" : "generated",
+    ...(entry.category ? { category: entry.category } : {}),
+    source: LISTING_SOURCE[entry.area],
+    ...(entry.absolutePath ? { absolutePath: entry.absolutePath } : {}),
+    ...(entry.promoted ? { promoted: true } : {}),
+    ...(entry.canOpenInDesign ? { canOpenInDesign: true as const } : {}),
+    ...(entry.handedOffFrom ? { handedOffFrom: entry.handedOffFrom } : {}),
+    ...(entry.lineage ? { lineage: entry.lineage } : {}),
+    ...(entry.lineageFacts ? { lineageFacts: entry.lineageFacts } : {})
+  };
+}
+
 /**
  * Merge the session listing with transcript/upload-derived paths. Listing
  * entries win size/mtime/location; transcript entries contribute the tool
@@ -414,25 +445,15 @@ export function mergeArtifactCatalog(
 ): ArtifactEntry[] {
   const byPath = new Map<string, ArtifactEntry>();
   const listingSourced = new Set<string>();
+  // A file this chat kept moved; earlier messages still name its old ref.
+  const keptAt = new Map<string, string>();
   if (Array.isArray(listing)) {
     for (const item of listing) {
       const entry = readListingEntry(item);
       if (!entry || byPath.has(entry.path)) continue;
       listingSourced.add(entry.path);
-      byPath.set(entry.path, {
-        path: entry.path,
-        displayName: displayNameOf(entry.path),
-        size: entry.size,
-        modifiedAt: entry.modifiedAt,
-        origin: refRoot(entry.path) === "uploads" ? "uploaded" : "generated",
-        source: LISTING_SOURCE[entry.area],
-        ...(entry.absolutePath ? { absolutePath: entry.absolutePath } : {}),
-        ...(entry.promoted ? { promoted: true } : {}),
-        ...(entry.canOpenInDesign ? { canOpenInDesign: true as const } : {}),
-        ...(entry.handedOffFrom ? { handedOffFrom: entry.handedOffFrom } : {}),
-        ...(entry.lineage ? { lineage: entry.lineage } : {}),
-        ...(entry.lineageFacts ? { lineageFacts: entry.lineageFacts } : {})
-      });
+      if (entry.keptFrom && entry.category !== "library") keptAt.set(entry.keptFrom, entry.path);
+      byPath.set(entry.path, listingEntry(entry));
     }
   }
   const derived: TranscriptArtifact[] = [];
@@ -444,10 +465,11 @@ export function mergeArtifactCatalog(
     if (parsed) derived.push(parsed);
   }
   for (const item of derived) {
-    const existing = byPath.get(item.path);
+    const path = byPath.has(item.path) ? item.path : (keptAt.get(item.path) ?? item.path);
+    const existing = byPath.get(path);
     if (existing) {
-      if (listingSourced.delete(item.path)) {
-        byPath.set(item.path, { ...existing, source: item.source });
+      if (listingSourced.delete(path)) {
+        byPath.set(path, { ...existing, source: item.source });
       }
       continue;
     }
@@ -461,45 +483,4 @@ export function mergeArtifactCatalog(
     });
   }
   return [...byPath.values()].sort(compareEntries);
-}
-
-// ── Scopes ─────────────────────────────────────────────────────────────
-// One catalog, four scopes: what this chat created, its skill output, what
-// the user uploaded, and the project library every chat of the project shares.
-
-export type ArtifactCategory = "created" | "uploaded" | "skills" | "library";
-
-export function artifactCategory(entry: Pick<ArtifactEntry, "origin" | "path">): ArtifactCategory {
-  if (entry.origin === "uploaded") return "uploaded";
-  if (entry.path.startsWith("library/")) return "library";
-  return entry.path.startsWith("skill_output/") ? "skills" : "created";
-}
-
-/** This chat's own files (everything but the shared project library). */
-export function sessionArtifacts(artifacts: ReadonlyArray<ArtifactEntry>): ArtifactEntry[] {
-  return artifacts.filter((entry) => artifactCategory(entry) !== "library");
-}
-
-/** Created + skill paths of this chat — the ones that light the unread dot. */
-export function generatedArtifactPaths(artifacts: ReadonlyArray<ArtifactEntry>): string[] {
-  return artifacts
-    .filter((entry) => {
-      const category = artifactCategory(entry);
-      return category === "created" || category === "skills";
-    })
-    .map((entry) => entry.path);
-}
-
-/** Where the OS can open / reveal the file; null for refs the listing has not located. */
-export function artifactDiskPath(
-  entry: Pick<ArtifactEntry, "path" | "absolutePath">
-): string | null {
-  if (entry.absolutePath) return entry.absolutePath;
-  return isAbsoluteLocalPath(entry.path) ? entry.path : null;
-}
-
-/** Session artifacts (`artifacts/…`, `skill_output/…`) can be promoted to the project library. */
-export function canPromoteArtifact(entry: Pick<ArtifactEntry, "origin" | "path">): boolean {
-  const category = artifactCategory(entry);
-  return (category === "created" || category === "skills") && isChatFileRef(entry.path);
 }

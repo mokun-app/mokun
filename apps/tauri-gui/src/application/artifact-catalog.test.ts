@@ -1,22 +1,25 @@
 import { describe, expect, it } from "vitest";
 import {
-  artifactCategory,
   artifactRouteRef,
-  artifactDiskPath,
-  canPromoteArtifact,
   chatFileRef,
   chatFilesForSession,
   chatFilesListed,
-  generatedArtifactPaths,
   isChatFileRef,
   mergeArtifactCatalog,
   readChatFilesListing,
   sameCatalog,
-  sessionArtifacts,
   transcriptArtifacts,
   uploadArtifacts,
   type ChatFileRoots
 } from "./artifact-catalog.js";
+import {
+  artifactCategory,
+  artifactDiskPath,
+  canPromoteArtifact,
+  isLibraryArtifact,
+  generatedArtifactPaths,
+  sessionArtifacts
+} from "./artifact-scopes.js";
 
 const listing = [
   { path: "artifacts/report.html", size: 1200, modifiedAt: 300 },
@@ -37,6 +40,7 @@ const listChatFilesResult = {
     {
       path: "artifacts/report.html",
       area: "session",
+      category: "created",
       absolutePath: "/ws/chats/s1/artifacts/report.html",
       size: 1200,
       modifiedAt: 300,
@@ -46,6 +50,7 @@ const listChatFilesResult = {
     {
       path: "uploads/photo.png",
       area: "session",
+      category: "uploaded",
       absolutePath: "/ws/chats/s1/uploads/photo.png",
       size: 900,
       modifiedAt: 250
@@ -53,6 +58,7 @@ const listChatFilesResult = {
     {
       path: "library/report.html",
       area: "library",
+      category: "library",
       absolutePath: "/ws/library/report.html",
       size: 1100,
       modifiedAt: 200,
@@ -222,14 +228,15 @@ describe("working-folder deliverables (presentation.writtenFiles)", () => {
 });
 
 describe("transcriptArtifacts", () => {
-  it("extracts target paths and path: actions with tool sources", () => {
+  it("reads target paths and written files, never action lines", () => {
     const found = transcriptArtifacts([
       {
         id: "t1",
         toolName: "create_artifact",
         presentation: {
           targetPath: "artifacts/plan.md",
-          actions: ["path: artifacts/extra.md", "open: something", 42]
+          writtenFiles: ["artifacts/extra.md"],
+          actions: ["path: artifacts/ignored.md"]
         }
       },
       { id: "u1", role: "user", text: "hi" }
@@ -244,7 +251,7 @@ describe("transcriptArtifacts", () => {
     const found = transcriptArtifacts(
       [
         { id: "t1", toolName: "ws", presentation: { targetPath: "/ws/chats/s1/artifacts/a.html" } },
-        { id: "t2", toolName: "ws", presentation: { actions: ["path: /ws/library/deck/b.pptx"] } },
+        { id: "t2", toolName: "ws", presentation: { writtenFiles: ["/ws/library/deck/b.pptx"] } },
         // Another chat's folder is not this session's scope.
         { id: "t3", presentation: { targetPath: "/ws/chats/s2/artifacts/c.html" } },
         { id: "t4", presentation: { targetPath: "/etc/passwd" } }
@@ -412,12 +419,43 @@ describe("chat file refs", () => {
     expect(canPromoteArtifact({ ...base, path: "/Users/me/x.docx", origin: "folder" })).toBe(false);
   });
 
-  it("categorizes created, uploaded, skill output and library entries", () => {
-    expect(artifactCategory({ origin: "generated", path: "artifacts/a.md" })).toBe("created");
-    expect(artifactCategory({ origin: "generated", path: "skill_output/b.csv" })).toBe("skills");
-    expect(artifactCategory({ origin: "uploaded", path: "/tmp/c.png" })).toBe("uploaded");
-    expect(artifactCategory({ origin: "uploaded", path: "uploads/c.png" })).toBe("uploaded");
-    expect(artifactCategory({ origin: "generated", path: "library/d.md" })).toBe("library");
+  it("groups by the listing's category, not by the ref", () => {
+    const entry = (path: string, category: string, extra: Record<string, unknown> = {}) => ({
+      path,
+      category,
+      size: 1,
+      modifiedAt: 1,
+      ...extra
+    });
+    const catalog = mergeArtifactCatalog(
+      [
+        entry("artifacts/a.md", "created"),
+        entry("skill_output/b.csv", "skill"),
+        entry("uploads/c.png", "uploaded"),
+        entry("library/d.md", "library"),
+        entry("library/e.md", "created", { promoted: true, keptFrom: "artifacts/e.md" })
+      ],
+      [{ path: "artifacts/e.md", source: "Write tool", uploaded: false }],
+      []
+    );
+    expect(catalog.map((item) => [item.path, artifactCategory(item)])).toEqual([
+      ["artifacts/a.md", "created"],
+      ["skill_output/b.csv", "skills"],
+      ["uploads/c.png", "uploaded"],
+      ["library/d.md", "library"],
+      ["library/e.md", "created"]
+    ]);
+    // The kept file keeps its group but lives in the library: nothing left to promote.
+    const kept = catalog[4]!;
+    expect(kept.source).toBe("Write tool");
+    expect(canPromoteArtifact(kept)).toBe(false);
+    expect(isLibraryArtifact(kept)).toBe(true);
+  });
+
+  it("treats a file only the transcript or an upload names as this chat's own", () => {
+    expect(artifactCategory({ origin: "generated" })).toBe("created");
+    expect(artifactCategory({ origin: "folder" })).toBe("created");
+    expect(artifactCategory({ origin: "uploaded" })).toBe("uploaded");
   });
 });
 

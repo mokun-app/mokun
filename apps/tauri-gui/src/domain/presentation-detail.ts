@@ -48,6 +48,8 @@ export interface StepDetailView {
   facts?: StepDetailFactView[];
   checks?: StepDetailCheckView[];
   list?: StepDetailListView;
+  /** What a research run found, one line each; drawn after the list. */
+  findings?: string[];
   output?: StepDetailOutputView;
   failure?: string;
   failureTruncated?: boolean;
@@ -110,6 +112,21 @@ function readList(value: unknown): StepDetailListView | undefined {
   };
 }
 
+function readStrings(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((row): row is string => typeof row === "string" && row.trim() !== "");
+}
+
+/** A value the list already shows as a record's title or address is not stated twice. */
+function unlistedFacts(
+  facts: StepDetailFactView[],
+  list: StepDetailListView | undefined
+): StepDetailFactView[] {
+  if (!list) return facts;
+  const listed = new Set(list.records.flatMap((record) => [record.title, record.url]));
+  return facts.filter((fact) => !listed.has(fact.value));
+}
+
 function readOutput(value: unknown): StepDetailOutputView | undefined {
   if (!isRecord(value) || typeof value.preview !== "string") return undefined;
   const command = typeof value.command === "string" && value.command ? value.command : undefined;
@@ -129,24 +146,22 @@ function readOutput(value: unknown): StepDetailOutputView | undefined {
 export function readStepDetail(value: unknown): StepDetailView | undefined {
   if (!isRecord(value)) return undefined;
   const detail: StepDetailView = {};
-  const facts = readFacts(value.facts);
+  const list = readList(value.list);
+  const facts = unlistedFacts(readFacts(value.facts), list);
   if (facts.length > 0) detail.facts = facts;
   const checks = readChecks(value.checks);
   if (checks.length > 0) detail.checks = checks;
-  const list = readList(value.list);
   if (list) detail.list = list;
+  const findings = readStrings(value.findings);
+  if (findings.length > 0) detail.findings = findings;
   const output = readOutput(value.output);
   if (output) detail.output = output;
   if (typeof value.failure === "string" && value.failure.trim() !== "") {
     detail.failure = value.failure;
     if (value.failureTruncated === true) detail.failureTruncated = true;
   }
-  if (Array.isArray(value.images)) {
-    const images = value.images.filter(
-      (path): path is string => typeof path === "string" && path.trim() !== ""
-    );
-    if (images.length > 0) detail.images = images;
-  }
+  const images = readStrings(value.images);
+  if (images.length > 0) detail.images = images;
   return Object.keys(detail).length > 0 ? detail : undefined;
 }
 

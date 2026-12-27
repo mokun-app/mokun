@@ -2,7 +2,7 @@
  * Every sub-agent of a session as one list: the run records on the transcript's
  * start notices, the live roster for what has not reached the transcript, (the final report rides the run record). The inspector's
  * Agents tab, the chat Overview and the desk pet's cups all read this one
- * projection; the transcript row keeps using `buildSubAgentRowModel` directly.
+ * projection; the transcript row uses `buildSubAgentRowModel` directly.
  */
 
 import { readCachedChatMessage, type ChatMessage } from "./presentation.js";
@@ -11,8 +11,6 @@ import {
   buildSubAgentRowModel,
   findSubAgent,
   subAgentGoalPreview,
-  subAgentLiveActionLabel,
-  type SubAgentBlock,
   type SubAgentBlockStatus,
   type SubAgentRowModel,
   type SubAgentView
@@ -51,7 +49,7 @@ function rosterOnlyModel(agent: SubAgentView, now: number): SubAgentRowModel {
     agentType: agent.type,
     status,
     activityLine: running
-      ? (subAgentLiveActionLabel(agent.currentAction) ?? uiText("subAgents.starting"))
+      ? subAgentGoalPreview(agent.currentAction ?? "") || uiText("subAgents.starting")
       : null,
     rail: [],
     omittedSteps: 0,
@@ -120,16 +118,7 @@ export function collectSubAgentRuns(
     if (!record) continue;
     const agent =
       roster.find((entry) => entry.id === record.agentId) ?? findSubAgent(record.name, [...roster]);
-    const block: SubAgentBlock = {
-      kind: "subAgent",
-      key: `sa_${start.id}`,
-      name: record.name,
-      start,
-      content: [],
-      end: null
-    };
-    const running = record.status === "running";
-    const model = buildSubAgentRowModel(block, running ? agent?.currentAction : undefined, agent);
+    const model = buildSubAgentRowModel(record, agent);
     byAgent.set(record.agentId, {
       agentId: record.agentId,
       name: record.name,

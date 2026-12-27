@@ -35,3 +35,37 @@ describe("contracts/step-detail.json", () => {
     expect(decideStepDetail(detail as StepDetailView)).toEqual(c.expected);
   });
 });
+
+describe("readStepDetail lists", () => {
+  const list = {
+    records: [
+      {
+        title: "seed-list.pdf",
+        url: "https://garden.example/seed-list.pdf",
+        site: "garden.example"
+      }
+    ],
+    rawLabel: "Show raw output"
+  };
+
+  it("drops a fact the list already shows as title or address", () => {
+    const detail = readStepDetail({
+      list,
+      facts: [
+        { label: "Address", value: "https://garden.example/seed-list.pdf" },
+        { label: "Name", value: "seed-list.pdf" },
+        { label: "Size", value: "12 KB" }
+      ]
+    });
+    expect(detail?.facts).toEqual([{ label: "Size", value: "12 KB" }]);
+    expect(
+      readStepDetail({ list, facts: [{ label: "Name", value: "seed-list.pdf" }] })?.facts
+    ).toBeUndefined();
+  });
+
+  it("keeps research findings, dropping blank and non-string lines", () => {
+    expect(readStepDetail({ findings: ["A heap needs layers.", "", 3] })?.findings).toEqual([
+      "A heap needs layers."
+    ]);
+  });
+});

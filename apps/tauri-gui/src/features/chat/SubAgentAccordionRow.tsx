@@ -18,9 +18,8 @@ import {
   SUB_AGENT_TYPE_PRESENTATION,
   subAgentElapsedLabel,
   subAgentStepCountLabel,
-  type SubAgentBlock,
+  type SubAgentRunView,
   type SubAgentRowModel,
-  type SubAgentType,
   type SubAgentView
 } from "../../domain/sub-agents.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
@@ -43,11 +42,7 @@ import { uiText } from "../../i18n/ui-text.js";
 
 export interface SubAgentAccordionRowProps {
   mode: ThemeMode;
-  block: SubAgentBlock;
-  /** Live `currentAction` from `activeSubAgents` while the agent runs. */
-  liveAction?: string;
-  /** Roster type (`activeSubAgents`) when the agent is still listed. */
-  agentType?: SubAgentType;
+  run: SubAgentRunView;
   /** Roster entry (full brief) for the detail dialog. */
   roster?: SubAgentView;
   chatFontSize: number;
@@ -82,27 +77,24 @@ interface RowFace {
 
 export function SubAgentAccordionRow({
   mode,
-  block,
-  liveAction,
-  agentType,
+  run,
   roster,
   chatFontSize,
   inRail = false
 }: SubAgentAccordionRowProps): JSX.Element {
-  const model = buildSubAgentRowModel(block, liveAction, roster);
+  const model = buildSubAgentRowModel(run, roster);
   const running = model.status === "running";
   const [detailOpen, setDetailOpen] = useState(false);
   const now = useNow(running);
   const inspector = useSubAgentInspector();
   const agentId = model.agentId;
-  const inInspector = inspector !== null && inspector.shown && agentId !== null;
+  const inInspector = inspector !== null && inspector.shown;
 
   const uiSize = proseMatchedSize(chatFontSize);
-  const shownType = model.agentType ?? agentType;
-  const typeLabel = shownType ? SUB_AGENT_TYPE_PRESENTATION[shownType].label : null;
+  const typeLabel = SUB_AGENT_TYPE_PRESENTATION[model.agentType].label;
   const face: RowFace = {
     mode,
-    name: block.name,
+    name: run.name,
     model,
     uiSize,
     secondarySize: Math.max(11, uiSize - 1),
@@ -112,7 +104,7 @@ export function SubAgentAccordionRow({
     ].join(" · "),
     ariaLabel: [
       model.title,
-      block.name,
+      run.name,
       typeLabel,
       SUB_AGENT_STATUS_LABEL[model.status],
       model.activityLine
@@ -120,12 +112,12 @@ export function SubAgentAccordionRow({
       .filter((part): part is string => Boolean(part))
       .join(", "),
     tooltip: inInspector
-      ? uiText("subAgents.open", { name: block.name })
-      : uiText("chat.subAgent.showSteps", { name: block.name }),
+      ? uiText("subAgents.open", { name: run.name })
+      : uiText("chat.subAgent.showSteps", { name: run.name }),
     inRail,
     inInspector,
     onOpen: () => {
-      if (inspector && inInspector && agentId !== null) inspector.open(agentId);
+      if (inspector && inInspector) inspector.open(agentId);
       else setDetailOpen(true);
     }
   };
@@ -143,9 +135,8 @@ export function SubAgentAccordionRow({
       {detailOpen ? (
         <SubAgentDetailDialog
           mode={mode}
-          name={block.name}
+          name={run.name}
           model={model}
-          roster={roster}
           now={now}
           onClose={() => setDetailOpen(false)}
         />

@@ -59,23 +59,6 @@ export function precedingUserCheckpointRunId(
   return null;
 }
 
-/** Write/diff tools only (Swift `DiffStatsPlane.isDiffStatTool`). */
-export function isDiffStatTool(toolName: string | null | undefined): boolean {
-  switch ((toolName ?? "").toLowerCase()) {
-    case "workspace_edit":
-    case "workspace_edit_anchored":
-    case "workspace_replace":
-    case "workspace_replace_symbol":
-    case "workspace_write":
-    case "workspace_create":
-    case "workspace_append":
-    case "git_diff":
-      return true;
-    default:
-      return false;
-  }
-}
-
 /** Write-tool message ids Review can hydrate via `fetchMessageDetails`. */
 export interface DiffHydrationSource {
   messageId: string;
@@ -94,7 +77,7 @@ export function collectDiffHydrationSources(
     order: number;
     role: string;
     toolName?: string;
-    presentation?: { icon?: string; targetPath?: string; subtitle?: string };
+    presentation?: { countsInDiff?: true; targetPath?: string; subtitle?: string };
   }>,
   lowerOrder: number,
   upperOrder: number
@@ -104,8 +87,7 @@ export function collectDiffHydrationSources(
     if (!(msg.order > lowerOrder && msg.order < upperOrder)) continue;
     const isTool = msg.role === "tool" || Boolean(msg.toolName);
     if (!isTool) continue;
-    const isWrite = isDiffStatTool(msg.toolName) || msg.presentation?.icon === "write";
-    if (!isWrite) continue;
+    if (!msg.presentation?.countsInDiff) continue;
     const rawHint = (msg.presentation?.targetPath ?? msg.presentation?.subtitle)?.trim();
     const pathHint = rawHint && rawHint.length > 0 ? rawHint : undefined;
     sources.push({

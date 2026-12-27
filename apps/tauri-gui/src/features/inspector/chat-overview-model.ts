@@ -5,11 +5,8 @@
  * and the stable per-domain avatar hue. Pure.
  */
 
-import {
-  artifactCategory,
-  type ArtifactCategory,
-  type ArtifactEntry
-} from "../../application/artifact-catalog.js";
+import { type ArtifactCategory, type ArtifactEntry } from "../../application/artifact-catalog.js";
+import { artifactCategory } from "../../application/artifact-scopes.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { artifactKindLabel, artifactKindOf } from "../../domain/artifact-kind.js";
 import { readChatMessage, type ChatMessage } from "../../domain/presentation.js";

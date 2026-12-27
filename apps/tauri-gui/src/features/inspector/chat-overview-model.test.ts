@@ -6,12 +6,17 @@ import {
   overviewFileGroups
 } from "./chat-overview-model.js";
 
-const entry = (path: string, origin: ArtifactEntry["origin"]): ArtifactEntry => ({
+const entry = (
+  path: string,
+  origin: ArtifactEntry["origin"],
+  category?: ArtifactEntry["category"]
+): ArtifactEntry => ({
   path,
   displayName: path.split("/").pop() ?? path,
   size: 0,
   modifiedAt: 0,
   origin,
+  category,
   source: "test"
 });
 
@@ -31,7 +36,7 @@ const message = (
 
 describe("overviewFileGroups", () => {
   const created = entry("artifacts/report.html", "generated");
-  const skill = entry("skill_output/data.csv", "generated");
+  const skill = entry("skill_output/data.csv", "generated", "skills");
   const upload = entry("/Users/dev/photo.png", "uploaded");
 
   it("groups Created · Skill output · Uploaded and drops empty groups", () => {

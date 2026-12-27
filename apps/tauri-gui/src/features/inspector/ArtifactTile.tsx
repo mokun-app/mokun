@@ -9,13 +9,13 @@
 
 import type { JSX, MouseEvent } from "react";
 import { useEffect, useRef, useState } from "react";
+import { isChatFileRef, type ArtifactEntry } from "../../application/artifact-catalog.js";
 import {
   artifactCategory,
   artifactDiskPath,
   canPromoteArtifact,
-  isChatFileRef,
-  type ArtifactEntry
-} from "../../application/artifact-catalog.js";
+  isLibraryArtifact
+} from "../../application/artifact-scopes.js";
 import {
   artifactKindIcon,
   artifactKindLabel,
@@ -216,7 +216,7 @@ export function ArtifactTile({
   const kind = artifactKindOf(entry.path);
   const category = artifactCategory(entry);
   // Uploads, working-folder writes and library files live where the user keeps them.
-  const onDisk = category === "uploaded" || category === "library" || entry.origin === "folder";
+  const onDisk = category === "uploaded" || isLibraryArtifact(entry) || entry.origin === "folder";
   const diskPath = artifactDiskPath(entry);
   const thumbnail = useArtifactThumbnail(
     loader,
@@ -229,7 +229,7 @@ export function ArtifactTile({
   const line = caption ?? (entry.handedOffFrom ? handedOffLabel(entry.handedOffFrom) : null);
   const promotable = onPromote !== undefined && canPromoteArtifact(entry);
   const designable = onOpenInDesign !== undefined && entry.canOpenInDesign === true;
-  const removable = onRemoveFromLibrary !== undefined && category === "library";
+  const removable = onRemoveFromLibrary !== undefined && isLibraryArtifact(entry);
 
   const menuEntries = artifactTileMenuEntries({
     entry,

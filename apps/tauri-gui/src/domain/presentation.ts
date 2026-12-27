@@ -115,8 +115,8 @@ export interface MessagePresentationView {
   additions?: number;
   /** Unified-diff line deletes (red −N). */
   deletions?: number;
-  /** Expand-only action lines from dual-channel tool results (`path:` etc.). */
-  actions?: string[];
+  /** The row's line counts belong in a diff total (runtime rule). */
+  countsInDiff?: true;
   /** Expand body of the tool step: facts, output, failure, pictures (absent: no chevron). */
   detail?: StepDetailView;
   /** Files the runtime attests this tool wrote (chat store or a granted folder). */
@@ -281,10 +281,7 @@ function readMessagePresentation(value: unknown): MessagePresentationView | unde
   if (diff !== undefined) presentation.diff = diff;
   if (typeof value.additions === "number") presentation.additions = value.additions;
   if (typeof value.deletions === "number") presentation.deletions = value.deletions;
-  if (Array.isArray(value.actions)) {
-    const actions = value.actions.filter((action): action is string => typeof action === "string");
-    if (actions.length > 0) presentation.actions = actions;
-  }
+  if (value.countsInDiff === true) presentation.countsInDiff = true;
   if (Array.isArray(value.writtenFiles)) {
     const written = value.writtenFiles.filter(
       (path): path is string => typeof path === "string" && path.trim().length > 0

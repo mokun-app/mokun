@@ -11,11 +11,8 @@
 
 import type { JSX } from "react";
 import { useEffect, useRef, useState } from "react";
-import {
-  isChatFileRef,
-  sessionArtifacts,
-  type ArtifactEntry
-} from "../../application/artifact-catalog.js";
+import { isChatFileRef, type ArtifactEntry } from "../../application/artifact-catalog.js";
+import { sessionArtifacts } from "../../application/artifact-scopes.js";
 import { canOpenInCanvas } from "../../domain/canvas-renderer.js";
 import type { TodoItemView } from "../../domain/todo.js";
 import { basename } from "../../domain/workspace-path.js";

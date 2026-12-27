@@ -2,21 +2,26 @@ import { describe, expect, it } from "vitest";
 import type { ArtifactEntry } from "../application/artifact-catalog.js";
 import { canvasFiles, canvasPinMissing, canvasPosition } from "./canvas-files.js";
 
-function entry(path: string, origin: ArtifactEntry["origin"] = "generated"): ArtifactEntry {
+function entry(
+  path: string,
+  category: ArtifactEntry["category"] = "created",
+  origin: ArtifactEntry["origin"] = "generated"
+): ArtifactEntry {
   return {
     path,
     displayName: path.split("/").pop() ?? path,
     size: 1,
     modifiedAt: 1,
     origin,
+    category,
     source: ""
   };
 }
 
 const CATALOG = [
-  entry("library/deck.html"),
-  entry("uploads/data.csv", "uploaded"),
-  entry("skill_output/run.md"),
+  entry("library/deck.html", "library"),
+  entry("uploads/data.csv", "uploaded", "uploaded"),
+  entry("skill_output/run.md", "skills"),
   entry("artifacts/a/page.html"),
   entry("artifacts/a/archive.zip")
 ];

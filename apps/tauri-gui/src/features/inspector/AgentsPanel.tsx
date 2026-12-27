@@ -50,7 +50,6 @@ export function AgentsPanel({ mode, runs, selectedId, onSelect }: AgentsPanelPro
           mode={mode}
           name={selected.name}
           model={selected.model}
-          roster={selected.roster}
           now={now}
           inset={INSET}
           stepsOpen={false}
@@ -167,7 +166,7 @@ function AgentRow({
   const { model } = run;
   const running = model.status === "running";
   const stopped = model.status === "interrupted";
-  const type = model.agentType ?? run.roster?.type ?? null;
+  const type = model.agentType;
   const tokens = subAgentTokensLabel(model.tokens);
   const facts = [
     subAgentStepCountLabel(model.rail.length + model.omittedSteps),
@@ -212,7 +211,7 @@ function AgentRow({
           >
             {run.name}
           </span>
-          {running && type ? (
+          {running ? (
             <span
               style={{
                 flexShrink: 0,

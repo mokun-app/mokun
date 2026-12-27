@@ -7,12 +7,8 @@
  * through here — previews go through the native scoped bridge.
  */
 
-import {
-  generatedArtifactPaths,
-  mergeArtifactCatalog,
-  sameCatalog,
-  type ArtifactEntry
-} from "./artifact-catalog.js";
+import { mergeArtifactCatalog, sameCatalog, type ArtifactEntry } from "./artifact-catalog.js";
+import { generatedArtifactPaths } from "./artifact-scopes.js";
 import { defaultStorage, readJson, writeJson, type StorageLike } from "./storage.js";
 import { isRecord } from "../domain/is-record.js";
 import { INSPECTOR_SLOTS, type InspectorPanel } from "./inspector-slots.js";

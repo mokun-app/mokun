@@ -57,16 +57,6 @@ type Rule = "tool-name-table" | "runtime-text-parser";
 /** Files that still break a rule. Shrink-only: a row whose file is clean fails. */
 const ALLOWED: ReadonlyArray<{ file: string; rule: Rule; reason: string }> = [
   {
-    file: "application/artifact-catalog.ts",
-    rule: "runtime-text-parser",
-    reason: "reads file paths out of action lines"
-  },
-  {
-    file: "application/diff-apply-plane.ts",
-    rule: "tool-name-table",
-    reason: "decides diff statistics by tool name"
-  },
-  {
     file: "domain/agent-run-chat.ts",
     rule: "runtime-text-parser",
     reason: "fallback that reads the run prompt's file block"
@@ -75,11 +65,6 @@ const ALLOWED: ReadonlyArray<{ file: string; rule: Rule; reason: string }> = [
     file: "domain/design-export.ts",
     rule: "runtime-text-parser",
     reason: "parses and words the export note"
-  },
-  {
-    file: "domain/sub-agents.ts",
-    rule: "runtime-text-parser",
-    reason: "parses sub-agent notice lines of old sessions"
   }
 ];
 

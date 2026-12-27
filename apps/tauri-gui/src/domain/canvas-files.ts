@@ -6,11 +6,11 @@
  */
 
 import {
-  artifactCategory,
   isChatFileRef,
   type ArtifactCategory,
   type ArtifactEntry
 } from "../application/artifact-catalog.js";
+import { artifactCategory } from "../application/artifact-scopes.js";
 import { canOpenInCanvas } from "./canvas-renderer.js";
 
 const CATEGORY_ORDER: readonly ArtifactCategory[] = ["created", "skills", "uploaded", "library"];

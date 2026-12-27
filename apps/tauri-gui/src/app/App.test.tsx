@@ -1196,6 +1196,7 @@ describe("App", () => {
         {
           path: "artifacts/report.md",
           area: "session",
+          category: "created",
           absolutePath: "/proj/chats/s1/artifacts/report.md",
           size: 2048,
           modifiedAt: 5,
@@ -1206,6 +1207,7 @@ describe("App", () => {
               {
                 path: "library/deck.md",
                 area: "library",
+                category: "library",
                 absolutePath: "/proj/library/deck.md",
                 size: 4096,
                 modifiedAt: 4,

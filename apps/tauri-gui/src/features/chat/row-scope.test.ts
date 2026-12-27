@@ -23,6 +23,7 @@ const transcript = [
       title: "Write",
       summary: "w",
       icon: "write",
+      countsInDiff: true,
       targetPath: "a.ts"
     }
   }),

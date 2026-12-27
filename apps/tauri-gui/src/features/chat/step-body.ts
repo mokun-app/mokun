@@ -25,6 +25,7 @@ export function resolveStepBody(step: ChatStepView, message: ChatMessage | null)
     Boolean(detail?.facts?.length) ||
     Boolean(detail?.checks?.length) ||
     Boolean(detail?.list) ||
+    Boolean(detail?.findings) ||
     Boolean(detail?.output?.preview.trim()) ||
     Boolean(detail?.failure?.trim()) ||
     images.length > 0 ||
