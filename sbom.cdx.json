@@ -8810,6 +8810,39 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:cargo/libc@0.2.192",
+      "name": "libc",
+      "version": "0.2.192",
+      "scope": "required",
+      "purl": "pkg:cargo/libc@0.2.192",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rust-lang/libc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mokun:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "mokun:ships",
+          "value": "tauri"
+        },
+        {
+          "name": "mokun:license-text",
+          "value": "included"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:cargo/libdbus-sys@0.2.7",
       "name": "libdbus-sys",
       "version": "0.2.7",
@@ -9418,11 +9451,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/mio@1.2.3",
+      "bom-ref": "pkg:cargo/mio@1.2.6",
       "name": "mio",
-      "version": "1.2.3",
+      "version": "1.2.6",
       "scope": "required",
-      "purl": "pkg:cargo/mio@1.2.3",
+      "purl": "pkg:cargo/mio@1.2.6",
       "licenses": [
         {
           "license": {
@@ -15796,11 +15829,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/tokio@1.54.2",
+      "bom-ref": "pkg:cargo/tokio@1.55.0",
       "name": "tokio",
-      "version": "1.54.2",
+      "version": "1.55.0",
       "scope": "required",
-      "purl": "pkg:cargo/tokio@1.54.2",
+      "purl": "pkg:cargo/tokio@1.55.0",
       "licenses": [
         {
           "license": {
@@ -30587,35 +30620,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/clsx@2.1.1",
-      "name": "clsx",
-      "version": "2.1.1",
-      "scope": "required",
-      "purl": "pkg:npm/clsx@2.1.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "properties": [
-        {
-          "name": "mokun:ecosystem",
-          "value": "npm"
-        },
-        {
-          "name": "mokun:ships",
-          "value": "mac,tauri"
-        },
-        {
-          "name": "mokun:license-text",
-          "value": "included"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/comma-separated-tokens@2.0.3",
       "name": "comma-separated-tokens",
       "version": "2.0.3",
@@ -31573,11 +31577,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/docx@9.18.0",
+      "bom-ref": "pkg:npm/docx@9.19.0",
       "name": "docx",
-      "version": "9.18.0",
+      "version": "9.19.0",
       "scope": "required",
-      "purl": "pkg:npm/docx@9.18.0",
+      "purl": "pkg:npm/docx@9.19.0",
       "licenses": [
         {
           "license": {
@@ -31747,11 +31751,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/dompurify@3.5.1",
+      "bom-ref": "pkg:npm/dompurify@3.5.2",
       "name": "dompurify",
-      "version": "3.5.1",
+      "version": "3.5.2",
       "scope": "required",
-      "purl": "pkg:npm/dompurify@3.5.1",
+      "purl": "pkg:npm/dompurify@3.5.2",
       "licenses": [
         {
           "expression": "(MPL-2.0 OR Apache-2.0)"
@@ -33744,11 +33748,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/i18next@27.2.15",
+      "bom-ref": "pkg:npm/i18next@27.2.16",
       "name": "i18next",
-      "version": "27.2.15",
+      "version": "27.2.16",
       "scope": "required",
-      "purl": "pkg:npm/i18next@27.2.15",
+      "purl": "pkg:npm/i18next@27.2.16",
       "licenses": [
         {
           "license": {
@@ -38059,11 +38063,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/postal-mime@4.2.1",
+      "bom-ref": "pkg:npm/postal-mime@4.2.2",
       "name": "postal-mime",
-      "version": "4.2.1",
+      "version": "4.2.2",
       "scope": "required",
-      "purl": "pkg:npm/postal-mime@4.2.1",
+      "purl": "pkg:npm/postal-mime@4.2.2",
       "licenses": [
         {
           "license": {
@@ -40176,11 +40180,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/svelte@5.61.1",
+      "bom-ref": "pkg:npm/svelte@5.63.0",
       "name": "svelte",
-      "version": "5.61.1",
+      "version": "5.63.0",
       "scope": "required",
-      "purl": "pkg:npm/svelte@5.61.1",
+      "purl": "pkg:npm/svelte@5.63.0",
       "licenses": [
         {
           "license": {
@@ -40379,11 +40383,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tldts@7.6.9",
+      "bom-ref": "pkg:npm/tldts@7.6.10",
       "name": "tldts",
-      "version": "7.6.9",
+      "version": "7.6.10",
       "scope": "required",
-      "purl": "pkg:npm/tldts@7.6.9",
+      "purl": "pkg:npm/tldts@7.6.10",
       "licenses": [
         {
           "license": {

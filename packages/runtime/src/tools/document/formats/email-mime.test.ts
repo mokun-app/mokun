@@ -28,6 +28,17 @@ describe("MIME parsing", () => {
     expect((await parseMail(split)).subject).toBe("Jürgen Müller");
   });
 
+  it("shows an entry without one clear mailbox as quoted text, not as an address", async () => {
+    const from = async (value: string) =>
+      (await parseMail(Buffer.from(`From: ${value}\r\nSubject: s\r\n\r\nhi\r\n`))).from;
+    expect(await from("Boss <boss@bank.example\u00a0.other.example>")).toBe(
+      '"Boss <boss@bank.example .other.example>"'
+    );
+    expect(await from("Ann <ann@example.com> <bob@example.org>")).toBe(
+      '"Ann <ann@example.com> <bob@example.org>"'
+    );
+  });
+
   it("reads html-only, quoted-printable and non-UTF-8 bodies", async () => {
     const html = await parseMail(
       crlf(

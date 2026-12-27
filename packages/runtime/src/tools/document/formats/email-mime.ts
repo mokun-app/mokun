@@ -59,12 +59,16 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
-/** One address as `Name <addr>`; a group as `Group: member, member`. */
+/**
+ * One address as `Name <addr>`; a group as `Group: member, member`. An entry
+ * whose mailbox readers would disagree on has no address: its text stands
+ * alone, quoted, so it does not read as a sender's address.
+ */
 function formatAddress(address: Address): string {
   if (address.group) return `${address.name}: ${address.group.map(formatAddress).join(", ")}`;
-  if (!address.name || address.name === address.address) return address.address;
+  if (!address.name || address.name === address.address) return address.address ?? "";
   const name = /[",;<>@]/.test(address.name) ? JSON.stringify(address.name) : address.name;
-  return `${name} <${address.address}>`;
+  return address.address ? `${name} <${address.address}>` : name;
 }
 
 function formatAddresses(addresses: Address[] | Address | undefined): string {
