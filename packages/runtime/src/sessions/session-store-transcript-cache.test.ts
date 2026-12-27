@@ -29,7 +29,6 @@ describe("restored transcripts from the cache", () => {
       cache.loadRestored(
         "reeds",
         () => ({ signature: "1", bytes: 100 }),
-        "older",
         () => ({ messages }) as SessionData
       );
 

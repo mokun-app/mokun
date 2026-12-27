@@ -146,15 +146,19 @@ describe("due slots", () => {
     expect(ledger.dueOccurrences()).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(HOUR + CHECK_INTERVAL_MS);
     expect(ledger.dueOccurrences()).toEqual([]);
-    const first = ledger.runsOf(ROOT, "daily").filter((r) => r.status === "skipped");
-    expect(first).toMatchObject([
-      { error: "missed:model_unreachable:lan", scheduledFor: "2026-11-02T08:00:00.000Z" }
+    expect(ledger.runsOf(ROOT, "daily")).toMatchObject([
+      {
+        status: "blocked",
+        error: "model_unreachable:lan",
+        scheduledFor: "2026-11-02T08:00:00.000Z"
+      }
     ]);
 
-    // Day two ends the same way: the same cause is a second, counted occurrence.
+    // Days two and three end the same way: the same cause is counted, not told again.
     await vi.advanceTimersByTimeAsync(12 * HOUR);
     expect(ledger.dueOccurrences()).toMatchObject([{ target: "2026-11-03T08:00:00.000Z" }]);
     await vi.advanceTimersByTimeAsync(13 * HOUR);
+    await vi.advanceTimersByTimeAsync(24 * HOUR);
     const skipped = ledger.runsOf(ROOT, "daily").filter((r) => r.status === "skipped");
     expect(skipped).toMatchObject([{ error: "missed:model_unreachable:lan", skipCount: 2 }]);
     scheduler.stop();

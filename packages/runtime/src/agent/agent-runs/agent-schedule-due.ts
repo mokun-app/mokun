@@ -3,7 +3,9 @@
 // serves those records: start, retry with a growing gap, or let one expire once
 // it is nearer to the next regular run than to its own time. The scheduler owns
 // when this runs (its tick and its signals); the ledger owns what is due.
-import { dueStep, expiredSlotReason, retryDelayMs } from "./due-policy.js";
+import { blockedUntilExpiry, dueStep, expiredSlotReason, retryDelayMs } from "./due-policy.js";
+import { agentConfigKey } from "./preflight.js";
+import { entryNotifyMode } from "./agent-trigger-state.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { scheduleTriggerKey, slotIsFresh, type ScheduleTrigger } from "../sub-agent/schedule.js";
 import { SKIP_REASON_PAUSED } from "./run-policy.js";
@@ -20,6 +22,7 @@ export type DueLedger = Pick<
   | "claimSlot"
   | "dueOccurrences"
   | "failedDue"
+  | "recordBlocked"
   | "recordSkipped"
   | "settleDue"
 >;
@@ -154,6 +157,34 @@ async function attempt(
 }
 
 /**
+ * A slot that ran out of time. One whose start stayed blocked is a blocked run, news once per
+ * unchanged reason; every other one, and each repeat, is counted as missed.
+ */
+function expireSlot(
+  deps: ScheduleDueDeps,
+  agent: ScheduledAgent,
+  row: DueOccurrence,
+  now: number
+): void {
+  deps.ledger.settleDue([row]);
+  const problems = blockedUntilExpiry(row, now);
+  const told =
+    problems.length > 0 &&
+    deps.ledger.recordBlocked({
+      projectRoot: deps.home(agent).root,
+      agent: agent.entry.name,
+      trigger: "schedule",
+      problems,
+      reason: row.lastReason!,
+      blockedKey: agentConfigKey(agent.entry),
+      notifyMode: entryNotifyMode(agent.entry),
+      scheduledFor: row.target,
+      now
+    });
+  if (!told) skip(deps, agent, row.target, expiredSlotReason(row.lastReason), now);
+}
+
+/**
  * One pass over the due slots. `force` tries every one now (a signal that may
  * have fixed the cause arrived); otherwise only those whose wait ran out.
  * Expiry is judged on every pass. True when something was started, retried or expired.
@@ -180,10 +211,7 @@ export async function serveScheduleDue(
     } else if (
       !slotIsFresh(found.trigger, new Date(row.target), new Date(now), context.timeZone())
     ) {
-      deps.ledger.batch(() => {
-        deps.ledger.settleDue([row]);
-        skip(deps, found.agent, row.target, expiredSlotReason(row.lastReason), now);
-      });
+      deps.ledger.batch(() => expireSlot(deps, found.agent, row, now));
       handled = true;
     } else if (options.force || row.nextAttemptAt <= now) {
       await attempt(deps, found, row);

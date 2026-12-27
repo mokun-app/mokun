@@ -131,7 +131,7 @@ function syncScopeFromDisk(ctx: GuiRuntimeContext, scope: SessionScope): void {
   if (!disk || (disk.updatedAt ?? 0) <= scope.syncedUpdatedAt) return;
   // A peer advanced this chat while it was idle — adopt it.
   scope.syncedUpdatedAt = disk.updatedAt ?? 0;
-  const restored = restoreSessionMessages(disk.messages, `synced-${scope.sessionId}`);
+  const restored = restoreSessionMessages(disk.messages);
   scope.store.resetMessageCounter(restored.reduce((mx, m) => Math.max(mx, m.order), 0));
   // A peer may also have changed this chat's pick (model + provider) — unless
   // ours is not saved yet: the user's latest choice outlives the peer's write.

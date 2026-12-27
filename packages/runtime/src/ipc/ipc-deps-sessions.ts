@@ -52,13 +52,12 @@ export interface IpcSessionDeps {
   readSession?: (id: string) => SessionData | null;
   loadSession?: (id: string) => SessionData | null;
   /** Reuses a file-fresh, safe restored transcript for inactive IPC paging. */
-  loadRestoredSessionMessages?: (id: string, idPrefix: string) => StoreMessage[] | null;
+  loadRestoredSessionMessages?: (id: string) => StoreMessage[] | null;
   /** Loads one restored page from an inactive session without materializing its full transcript. */
   loadRestoredSessionMessagePage?: (
     id: string,
     beforeOrder: number,
-    limit: number,
-    idPrefix: string
+    limit: number
   ) => { messages: StoreMessage[]; olderAvailable: boolean } | null;
   /** ⌘K palette: chats, chat projects and artifacts of every project (`agent/global-search.ts`). */
   searchEverything?: (

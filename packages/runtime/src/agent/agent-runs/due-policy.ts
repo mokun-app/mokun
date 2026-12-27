@@ -5,8 +5,24 @@
  */
 
 import { DEFAULT_MAX_SETTLE_WAIT_MS } from "../../tools/workspace/workspace-change-feed.js";
-import { problemsAreTransient, type PreflightProblem } from "./preflight.js";
+import { problemsAreTransient, transientProblemsOf, type PreflightProblem } from "./preflight.js";
 import { isUnattendedStart, type AgentRunStartKind, type StartWaitReason } from "./run-policy.js";
+
+/**
+ * Period of the coarse check that notices a wall-clock jump and refreshes the
+ * lock heartbeat. A sleeping Mac stops the timers' monotonic clock but not the
+ * wall clock, so after wake the check sees far more wall time than it waited.
+ * @provenance design Wake-up latency of a missed slot against idle wake-ups; one tick every 30 s costs nothing.
+ */
+export const CHECK_INTERVAL_MS = 30_000;
+
+/**
+ * Wall time beyond the interval that counts as a jump: one more interval, so
+ * a stalled event loop (GC, load) does not read as a sleep. A false alarm is
+ * harmless — the reconcile is idempotent.
+ * @provenance design One check interval.
+ */
+export const JUMP_TOLERANCE_MS = CHECK_INTERVAL_MS;
 
 /**
  * Wait after the first failed attempt; doubles per failure.
@@ -90,6 +106,20 @@ export function dueStep(answer: StartAnswer, recurringSlot: boolean): DueStep {
     return { action: "retry", reason: answer.reason };
   }
   return { action: "drop" };
+}
+
+/**
+ * What held a slot back for as long as it was due, when the slot expires at `now`: the problems of
+ * its last attempt, if the scheduler was still serving it then. A retry overdue by more than a
+ * wall-clock jump means nothing was running, and the slot is only missed; a slot that waited its
+ * turn (`agent_busy`, `lane_busy`) or has a problem the user must fix is not blocked either.
+ */
+export function blockedUntilExpiry(
+  due: { lastReason?: string; nextAttemptAt: number },
+  now: number
+): PreflightProblem[] {
+  if (now - due.nextAttemptAt > CHECK_INTERVAL_MS + JUMP_TOLERANCE_MS) return [];
+  return transientProblemsOf(due.lastReason ?? "");
 }
 
 /** `error` of the skipped record a slot leaves when it expired without running. */

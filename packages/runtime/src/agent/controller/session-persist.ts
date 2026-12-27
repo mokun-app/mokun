@@ -11,6 +11,7 @@ import { chatProjectRootFor } from "../session/project-context.js";
 import type { SessionComposerPins } from "../../sessions/session-pins.js";
 import type { SessionData } from "../../sessions/session-data.js";
 import { sessionWorkingFolder } from "../../sessions/session-grants.js";
+import { withRestoredIds } from "../../sessions/session-restore.js";
 import {
   loadSession,
   saveSession,
@@ -77,8 +78,11 @@ export function loadSessionMigrating(
 ): NonNullable<ReturnType<typeof loadSession>> | null {
   const session = timeSessionOp("load.read", () => loadSession(id), { sessionId: id });
   if (!session) return null;
-  const result = migrateTurnPresentations(storeMessagesOf(session.messages));
-  if (!result.changed) return session;
+  // Rows stored without an id are named before the migration derives turn ids from them.
+  const named = withRestoredIds(session.messages);
+  const result = migrateTurnPresentations(storeMessagesOf(named));
+  if (!result.changed)
+    return named === session.messages ? session : { ...session, messages: named };
   try {
     timeSessionOp(
       "load.migrateRewrite",

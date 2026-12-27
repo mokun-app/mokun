@@ -9,7 +9,8 @@ import {
   fileIsStable,
   FIRST_RETRY_MS,
   MAX_RETRY_MS,
-  retryDelayMs
+  retryDelayMs,
+  blockedUntilExpiry
 } from "./due-policy.js";
 import { hostTimeZone, noteHostTimeZone, onHostTimeZoneChange } from "./host-time-zone.js";
 import { problemsAreTransient } from "./preflight.js";
@@ -223,5 +224,24 @@ describe("didNotRunOf", () => {
   it("ignores a pause and runs that happened", () => {
     expect(didNotRunOf({ status: "skipped", error: "paused", startedAt: 1 })).toBeUndefined();
     expect(didNotRunOf({ status: "completed", startedAt: 1 })).toBeUndefined();
+  });
+});
+
+describe("blockedUntilExpiry", () => {
+  const due = { lastReason: "folder_missing:/volumes/a;b: c; mcp_not_connected:notes" };
+
+  it("names the passing problems of a slot that was still being retried", () => {
+    expect(blockedUntilExpiry({ ...due, nextAttemptAt: 1_000_000 }, 1_000_000)).toEqual([
+      { code: "folder_missing", subject: "/volumes/a;b: c" },
+      { code: "mcp_not_connected", subject: "notes" }
+    ]);
+  });
+
+  it("is empty when nothing served the slot, or it waited or needs the user", () => {
+    expect(blockedUntilExpiry({ ...due, nextAttemptAt: 0 }, 3_600_000)).toEqual([]);
+    for (const lastReason of ["agent_busy", "needs_trust:daily", "start_failed"]) {
+      expect(blockedUntilExpiry({ lastReason, nextAttemptAt: 0 }, 0)).toEqual([]);
+    }
+    expect(blockedUntilExpiry({ nextAttemptAt: 0 }, 0)).toEqual([]);
   });
 });

@@ -126,8 +126,8 @@ describe("session persistence", () => {
     );
     const loader = vi.fn(loadSession);
 
-    const first = loadRestoredSessionMessages("paged-session", "older-paged-session", loader);
-    const second = loadRestoredSessionMessages("paged-session", "older-paged-session", loader);
+    const first = loadRestoredSessionMessages("paged-session", loader);
+    const second = loadRestoredSessionMessages("paged-session", loader);
     expect(first).toEqual(second);
     expect(loader).toHaveBeenCalledOnce();
 
@@ -142,7 +142,7 @@ describe("session persistence", () => {
       defaultSettings,
       "/tmp/project"
     );
-    const updated = loadRestoredSessionMessages("paged-session", "older-paged-session", loader);
+    const updated = loadRestoredSessionMessages("paged-session", loader);
     expect(updated).toHaveLength(2);
     expect(loader).toHaveBeenCalledTimes(2);
   });
@@ -156,16 +156,8 @@ describe("session persistence", () => {
     );
     const loader = vi.fn(loadSession);
 
-    const first = loadRestoredSessionMessages(
-      "long-paged-session",
-      "older-long-paged-session",
-      loader
-    );
-    const second = loadRestoredSessionMessages(
-      "long-paged-session",
-      "older-long-paged-session",
-      loader
-    );
+    const first = loadRestoredSessionMessages("long-paged-session", loader);
+    const second = loadRestoredSessionMessages("long-paged-session", loader);
 
     expect(second).toBe(first);
     expect(loader).toHaveBeenCalledOnce();
@@ -186,11 +178,11 @@ describe("session persistence", () => {
       "/tmp/project"
     );
 
-    const tail = loadRestoredSessionMessagePage(id, Number.POSITIVE_INFINITY, 1, `older-${id}`);
-    const previous = loadRestoredSessionMessagePage(id, 3, 1, `older-${id}`);
+    const tail = loadRestoredSessionMessagePage(id, Number.POSITIVE_INFINITY, 1);
+    const previous = loadRestoredSessionMessagePage(id, 3, 1);
 
     expect(tail?.messages[0]?.text.length).toBe(32 * 1024 * 1024 + 1024);
-    expect(previous?.messages[0]?.id).toBe(`older-${id}-2`);
+    expect(previous?.messages[0]?.id).toBe("stored-row-2");
     expect(previous?.olderAvailable).toBe(true);
   });
 

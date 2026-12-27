@@ -33,7 +33,7 @@ import {
 import { upsertMessages, deleteAllMessages } from "./session-db-messages.js";
 import { sharedChatWorkspaceRoot } from "../tools/workspace-write/session-workspace-scope.js";
 import { messageRowsFor, splitSessionRecord, toSessionRow } from "./session-db-record.js";
-import { restoreIndexByPosition } from "./session-restore.js";
+import { restoreIndexByPosition, withRestoredIds } from "./session-restore.js";
 import type { SessionData } from "./session-store.js";
 
 /**
@@ -198,7 +198,7 @@ function importParsed(
   // backfilled — so paged reads and later saves agree with the archive.
   const redacted = redactSessionTranscript(safe.messages.filter(isRecord));
   // Archived rows are StoreMessage-shaped; the migration tolerates older rows that lack optional fields.
-  const messages = migrateTurnPresentations(redacted as StoreMessage[]).messages;
+  const messages = migrateTurnPresentations(withRestoredIds(redacted) as StoreMessage[]).messages;
   // An archive file from a build that kept no root belongs to the shared chat space.
   const rooted = safe.workspaceRoot?.trim()
     ? {}

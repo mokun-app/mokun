@@ -96,3 +96,35 @@ describe("rail ownership of a live turn", () => {
     expect(calls(store)).toEqual(["harbour", "pier"]);
   });
 });
+
+describe("a turn that ends without an answer row", () => {
+  it("writes its rail onto no earlier turn's answer", () => {
+    const { store, bridge, look, say } = harness();
+    look("harbour");
+    say("They are in the harbour folder.");
+    bridge.finalizeUserTurnPresentation();
+    const earlier = rails(store)[0]!.turnPresentation;
+
+    store.applyUserMessage("And the pier notes?");
+    look("pier");
+    // The turn keeps its tool rows and no assistant row: the empty one that carried the call is gone.
+    const asked = store.getState().messages.findLastIndex((message) => message.role === "user");
+    store.setState((prev) => ({
+      ...prev,
+      messages: prev.messages.filter((message, i) => i < asked || message.role !== "assistant")
+    }));
+    bridge.finalizeUserTurnPresentation("cancelled");
+
+    expect(rails(store).map((message) => message.turnPresentation)).toEqual([earlier]);
+    expect(store.getState().liveTurnPresentation?.steps.map((step) => step.toolCallId)).toContain(
+      "pier"
+    );
+
+    const restored = migrateTurnPresentations(store.getState().messages).messages;
+    expect(restored.filter((message) => message.turnPresentation)).toHaveLength(1);
+    expect(restored.find((message) => message.turnPresentation)!.turnPresentation).toEqual(earlier);
+
+    store.applyUserMessage("Never mind.");
+    expect(store.getState().liveTurnPresentation).toBeNull();
+  });
+});

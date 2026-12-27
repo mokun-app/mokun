@@ -129,7 +129,7 @@ function save(id: string, messages: SaveMessages): void {
 /** What the chat store holds after opening `id`: the loaded record, restored. */
 function openChat(id: string) {
   const record = loadSession(id)!;
-  return restoreSessionMessages(record.messages, `restored-${id}`) as unknown as SaveMessages;
+  return restoreSessionMessages(record.messages) as unknown as SaveMessages;
 }
 
 function messageRows(id: string) {

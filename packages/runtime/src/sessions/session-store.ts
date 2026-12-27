@@ -118,21 +118,19 @@ export function loadSession(id: string): SessionData | null {
  */
 export function loadRestoredSessionMessages(
   id: string,
-  idPrefix: string,
   load: (sessionId: string) => SessionData | null
 ): StoreMessage[] | null {
   if (!isValidSessionId(id)) return null;
   const db = ensureSessionDb();
   if (!resolveRow(db, id)) return null;
-  return sessionTranscriptCache.loadRestored(id, rowVersion(db, id), idPrefix, load);
+  return sessionTranscriptCache.loadRestored(id, rowVersion(db, id), load);
 }
 
 /** Load one restored, migrated page straight from the message rows. */
 export function loadRestoredSessionMessagePage(
   id: string,
   beforeOrder: number,
-  limit: number,
-  idPrefix: string
+  limit: number
 ): { messages: StoreMessage[]; olderAvailable: boolean } | null {
   if (Number.isNaN(beforeOrder) || !Number.isFinite(limit) || limit < 1) return null;
   if (!isValidSessionId(id)) return null;
@@ -140,7 +138,7 @@ export function loadRestoredSessionMessagePage(
   if (!resolveRow(db, id)) return null;
   const page = selectMessagePage(db, id, beforeOrder, Math.min(160, Math.trunc(limit)));
   return {
-    messages: restoreMigratedPage(db, id, page.messages, idPrefix),
+    messages: restoreMigratedPage(db, id, page.messages),
     olderAvailable: page.olderAvailable
   };
 }

@@ -106,6 +106,22 @@ export function blockedReason(problems: readonly PreflightProblem[]): string {
 }
 
 /**
+ * The problems a `blockedReason` names, when every one of them passes by itself; else empty. A
+ * subject may hold `;` or `:`, so only a `; ` before a known code ends a problem.
+ */
+export function transientProblemsOf(reason: string): PreflightProblem[] {
+  const codes = [...TRANSIENT_CODES].join("|");
+  const problems: PreflightProblem[] = [];
+  for (const part of reason.split(new RegExp(`; (?=(?:${codes}):)`, "u"))) {
+    const colon = part.indexOf(":");
+    const code = part.slice(0, colon) as PreflightCode;
+    if (colon < 0 || !TRANSIENT_CODES.has(code)) return [];
+    problems.push({ code, subject: part.slice(colon + 1) });
+  }
+  return problems;
+}
+
+/**
  * What a definition says that a start depends on. A blocked agent is reported
  * once per key: the same problems under the same key are not news.
  */

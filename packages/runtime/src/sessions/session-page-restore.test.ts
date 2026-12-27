@@ -55,9 +55,9 @@ const LEGACY_TURN: Row[] = [
   { role: "assistant", text: "Any time." }
 ];
 
-const full = (id: string) => loadRestoredSessionMessages(id, "full", loadSession)!;
+const full = (id: string) => loadRestoredSessionMessages(id, loadSession)!;
 const page = (id: string, beforeOrder: number, limit: number) =>
-  loadRestoredSessionMessagePage(id, beforeOrder, limit, "page")!.messages;
+  loadRestoredSessionMessagePage(id, beforeOrder, limit)!.messages;
 
 describe("paged read of a stored legacy chat", () => {
   it("migrates every page like a full restore, whatever turn the boundary cuts", () => {

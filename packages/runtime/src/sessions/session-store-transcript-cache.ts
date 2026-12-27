@@ -55,7 +55,7 @@ export class SessionStoreTranscriptCache {
       return cached.value;
     }
     this.remove(this.parsed, sessionId, "parsed");
-    this.invalidateRestored(sessionId);
+    this.remove(this.restored, sessionId, "restored");
     const value = read();
     if (!value) return null;
     // Re-check after the read: a save during it must not admit stale content.
@@ -69,35 +69,31 @@ export class SessionStoreTranscriptCache {
   loadRestored(
     sessionId: string,
     versionOf: () => SessionVersion | null,
-    idPrefix: string,
     load: (sessionId: string) => SessionData | null
   ): StoreMessage[] | null {
     const version = versionOf();
-    const key = `${sessionId}\0${idPrefix}`;
     if (!version) {
-      this.invalidateRestored(sessionId);
+      this.remove(this.restored, sessionId, "restored");
       const session = load(sessionId);
       return session
-        ? migrateTurnPresentations(restoreSessionMessages(session.messages, idPrefix)).messages
+        ? migrateTurnPresentations(restoreSessionMessages(session.messages)).messages
         : null;
     }
-    const cached = this.restored.get(key);
+    const cached = this.restored.get(sessionId);
     if (cached?.signature === version.signature) {
-      this.touch(this.restored, key, cached);
+      this.touch(this.restored, sessionId, cached);
       return cached.value;
     }
-    this.remove(this.restored, key, "restored");
+    this.remove(this.restored, sessionId, "restored");
 
     const session = load(sessionId);
     if (!session) return null;
-    const messages = migrateTurnPresentations(
-      restoreSessionMessages(session.messages, idPrefix)
-    ).messages;
+    const messages = migrateTurnPresentations(restoreSessionMessages(session.messages)).messages;
     const finalVersion = versionOf();
     if (finalVersion?.signature === version.signature) {
       this.insert(
         this.restored,
-        key,
+        sessionId,
         finalVersion.signature,
         messages,
         version.bytes * 3,
@@ -109,13 +105,7 @@ export class SessionStoreTranscriptCache {
 
   invalidate(sessionId: string): void {
     this.remove(this.parsed, sessionId, "parsed");
-    this.invalidateRestored(sessionId);
-  }
-
-  private invalidateRestored(sessionId: string): void {
-    for (const key of this.restored.keys()) {
-      if (key.startsWith(`${sessionId}\0`)) this.remove(this.restored, key, "restored");
-    }
+    this.remove(this.restored, sessionId, "restored");
   }
 
   private touch<T>(cache: Map<string, CacheEntry<T>>, key: string, entry: CacheEntry<T>): void {

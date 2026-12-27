@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   buildMailtoUrl,
@@ -7,6 +8,16 @@ import {
 } from "./email-draft.js";
 
 const empty = { to: [], cc: [], bcc: [], subject: "", body: "" };
+
+const recipientCases = JSON.parse(
+  readFileSync(new URL("../../../../../contracts/email-recipients.json", import.meta.url), "utf8")
+) as { cases: Array<{ name: string; input: string; parts: string[] }> };
+
+describe("recipient rows (contracts/email-recipients.json)", () => {
+  it.each(recipientCases.cases)("splits: $name", ({ input, parts }) => {
+    expect(normalizeEmailDraftFields({ to: input }).to).toEqual(parts);
+  });
+});
 
 describe("buildMailtoUrl", () => {
   it("is a bare mailto: when every field is empty", () => {

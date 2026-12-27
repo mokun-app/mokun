@@ -160,7 +160,7 @@ describe("cold start from a checkpoint", () => {
     await compact(history);
     const stored = JSON.parse(JSON.stringify(store.getState().messages));
 
-    const restored = restoreSessionMessages(stored, "restored");
+    const restored = restoreSessionMessages(stored);
     const seeded = toProviderHistoryMessages({ ...store.getState(), messages: restored }, 30);
 
     expect(seeded[0]).toEqual(history.getHistory()[0]);
@@ -202,7 +202,7 @@ describe("cold start from a checkpoint", () => {
     store.applyCompaction({ kind: "begin", trigger: "auto" });
     const stored = JSON.parse(JSON.stringify(store.getState().messages));
 
-    const restored = restoreSessionMessages(stored, "r");
+    const restored = restoreSessionMessages(stored);
     const row = restored.find((m) => m.compaction)!;
 
     expect(row.compaction?.status).toBe("failed");

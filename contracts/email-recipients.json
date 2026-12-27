@@ -1,0 +1,61 @@
+{
+  "$comment": "How a typed recipient row splits into addresses (`to` / `cc` / `bcc`). Parts end at `,` or `;` outside quotes and `<…>`, and at a newline (also CRLF) outside quotes, even inside `<…>`; inside quotes a backslash takes the next character literally; if a quote is still open at the end, the text is split again with `\"` as a plain character. `parts` are trimmed, empty ones dropped. Read by the runtime's `email-draft.test.ts`, the desktop client and the Swift package.",
+  "cases": [
+    {
+      "name": "commas",
+      "input": "a@example.org, b@example.org",
+      "parts": ["a@example.org", "b@example.org"]
+    },
+    {
+      "name": "semicolons and trailing separators",
+      "input": " a@example.org ,b@example.org;; c@example.org ,",
+      "parts": ["a@example.org", "b@example.org", "c@example.org"]
+    },
+    { "name": "blank row", "input": "   ", "parts": [] },
+    {
+      "name": "quoted display name with a comma",
+      "input": "\"Doe, Jane\" <jane@example.org>, b@example.org",
+      "parts": ["\"Doe, Jane\" <jane@example.org>", "b@example.org"]
+    },
+    {
+      "name": "separator inside angle brackets",
+      "input": "Jane <jane;x@example.org>, b@example.org",
+      "parts": ["Jane <jane;x@example.org>", "b@example.org"]
+    },
+    {
+      "name": "newline",
+      "input": "a@example.org\nb@example.org",
+      "parts": ["a@example.org", "b@example.org"]
+    },
+    {
+      "name": "CRLF",
+      "input": "a@example.org\r\nb@example.org",
+      "parts": ["a@example.org", "b@example.org"]
+    },
+    {
+      "name": "newline inside angle brackets",
+      "input": "Jane <jane@example.org\nb@example.org",
+      "parts": ["Jane <jane@example.org", "b@example.org"]
+    },
+    {
+      "name": "escaped quotes inside a quoted name",
+      "input": "\"Jane \\\"JD, the second\\\" Doe\" <j@example.org>, b@example.org",
+      "parts": ["\"Jane \\\"JD, the second\\\" Doe\" <j@example.org>", "b@example.org"]
+    },
+    {
+      "name": "a lone inch sign",
+      "input": "5\" pipes <p@example.org>; q@example.org",
+      "parts": ["5\" pipes <p@example.org>", "q@example.org"]
+    },
+    {
+      "name": "a quote that never closes",
+      "input": "\"Doe, Jane <jane@example.org>, b@example.org",
+      "parts": ["\"Doe", "Jane <jane@example.org>", "b@example.org"]
+    },
+    {
+      "name": "newline inside quotes",
+      "input": "\"Doe\nJane\" <j@example.org>",
+      "parts": ["\"Doe\nJane\" <j@example.org>"]
+    }
+  ]
+}

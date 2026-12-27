@@ -31,8 +31,8 @@ import { withFullStepDetail } from "../step-detail-fetch.js";
 import type { SessionProcessorContext } from "./session-processor-types.js";
 
 /** A record read without a migrating loader, restored the way those loaders return it. */
-function restoreMigrated(messages: Parameters<typeof restoreSessionMessages>[0], prefix: string) {
-  return migrateTurnPresentations(restoreSessionMessages(messages, prefix)).messages;
+function restoreMigrated(messages: Parameters<typeof restoreSessionMessages>[0]) {
+  return migrateTurnPresentations(restoreSessionMessages(messages)).messages;
 }
 
 /** An answer with the text it was authored with; other rows as they are. */
@@ -66,8 +66,7 @@ export function handlePeekSession(context: SessionProcessorContext, params: unkn
     const selected = deps.loadRestoredSessionMessagePage(
       id,
       Number.POSITIVE_INFINITY,
-      WIRE_MESSAGE_VIEWPORT,
-      `peek-${id}`
+      WIRE_MESSAGE_VIEWPORT
     );
     if (!selected) throw new Error(`Session not found: ${id}`);
     const light = project(selected.messages);
@@ -83,7 +82,7 @@ export function handlePeekSession(context: SessionProcessorContext, params: unkn
   }
   const session = read(id);
   if (!session) throw new Error(`Session not found: ${id}`);
-  const restored = restoreMigrated(session.messages, `peek-${id}`);
+  const restored = restoreMigrated(session.messages);
   // Turn-Fidelity Plane + viewport: peek matches the open snapshot budget.
   const light = project(restored);
   const { messages, olderAvailable } = applyTranscriptViewport(
@@ -176,21 +175,21 @@ export function handleFetchOlderMessages(
   } as const;
   const activeMessages = state.sessionId === id ? state.messages : null;
   if (!activeMessages && deps.loadRestoredSessionMessagePage) {
-    const selected = deps.loadRestoredSessionMessagePage(id, beforeOrder, pageLimit, `older-${id}`);
+    const selected = deps.loadRestoredSessionMessagePage(id, beforeOrder, pageLimit);
     if (!selected) throw new Error(`Session not found: ${id}`);
     return olderPageResult(deps.turnFidelity, selected, scope);
   }
   let messages = activeMessages;
   if (!messages) {
     if (deps.loadRestoredSessionMessages) {
-      messages = deps.loadRestoredSessionMessages(id, `older-${id}`);
+      messages = deps.loadRestoredSessionMessages(id);
       if (!messages) throw new Error(`Session not found: ${id}`);
     } else if (!deps.loadSession) {
       throw new Error("Session loading is not available in this runtime");
     } else {
       const session = deps.loadSession(id);
       if (!session) throw new Error(`Session not found: ${id}`);
-      messages = restoreMigrated(session.messages, `older-${id}`);
+      messages = restoreMigrated(session.messages);
     }
   }
   return olderPageResult(
@@ -237,7 +236,7 @@ export function handleLoadSession(context: SessionProcessorContext, params: unkn
   }
   const session = deps.loadSession(id);
   if (!session) throw new Error(`Session not found: ${id}`);
-  const restored = restoreMigrated(session.messages, `session-${id}`);
+  const restored = restoreMigrated(session.messages);
   deps.store.beginSession({
     sessionId: id,
     // Headless fallback: no settings to resolve the chat's pick against.

@@ -277,12 +277,10 @@ export function sessionIpcDeps(
       cell.assertMayOpen(id);
       return loadSessionMigrating(ctx, id);
     },
-    loadRestoredSessionMessages: (id: string, idPrefix: string) =>
-      loadRestoredSessionMessages(id, idPrefix, (sessionId) =>
-        loadSessionMigrating(ctx, sessionId)
-      ),
-    loadRestoredSessionMessagePage: (id, beforeOrder, limit, idPrefix) =>
-      loadRestoredSessionMessagePage(id, beforeOrder, limit, idPrefix),
+    loadRestoredSessionMessages: (id: string) =>
+      loadRestoredSessionMessages(id, (sessionId) => loadSessionMigrating(ctx, sessionId)),
+    loadRestoredSessionMessagePage: (id, beforeOrder, limit) =>
+      loadRestoredSessionMessagePage(id, beforeOrder, limit),
     readSession: (id: string) => readSession(id),
     searchEverything: (params) => ctx.globalSearchService.search(params),
     createSession: (options) => createSessionFromOptions(ctx, options, cell),

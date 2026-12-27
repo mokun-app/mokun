@@ -36,9 +36,7 @@ export function openSessionScope(
     "open.scope",
     () => {
       const record = loadSessionMigrating(ctx, sessionId);
-      const messages = record
-        ? restoreSessionMessages(record.messages, `restored-${sessionId}`)
-        : [];
+      const messages = record ? restoreSessionMessages(record.messages) : [];
       const scope = ctx.sessionHost.open({
         sessionId,
         record,

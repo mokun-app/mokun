@@ -71,32 +71,43 @@ export function restoreIndexByPosition(messages: SessionData["messages"]): Array
 
 /**
  * A restored row keeps the id it was stored under: the turn rail's answer steps and
- * `fetchMessageDetails` name rows by that id, and a page read must agree with a full restore
- * without seeing the other pages. Only a row stored without one (an old import) is keyed by its
- * place in the restored array.
+ * `fetchMessageDetails` name rows by that id. A row stored without one (an old import) is named
+ * by its place in the restored array, the same on every read path: a page read and a migration
+ * of the stored rows agree with a full restore without seeing the other rows.
  */
-function restoredMessageId(
-  stored: SessionData["messages"][number],
-  restoredIndex: number,
-  idPrefix: string
-): string {
-  return typeof stored.id === "string" && stored.id
-    ? stored.id
-    : `${idPrefix}-${restoredIndex + 1}`;
+function restoredMessageId(stored: SessionData["messages"][number], restoredIndex: number): string {
+  return typeof stored.id === "string" && stored.id ? stored.id : `stored-row-${restoredIndex + 1}`;
+}
+
+/**
+ * Stored rows with the id a restore would give them, for a migration that runs over them
+ * before (or instead of) a restore. The input itself when every row has one.
+ */
+export function withRestoredIds(messages: SessionData["messages"]): SessionData["messages"] {
+  const indexes = restoreIndexByPosition(messages);
+  let changed = false;
+  const named = messages.map((message, i) => {
+    const index = indexes[i];
+    if (typeof index !== "number") return message;
+    const id = restoredMessageId(message, index);
+    if (id === message.id) return message;
+    changed = true;
+    return { ...message, id };
+  });
+  return changed ? named : messages;
 }
 
 /** One restored message: shared by full restore and paged reads. */
 export function restoreMessageAs(
   message: SessionData["messages"][number],
-  restoredIndex: number,
-  idPrefix: string
+  restoredIndex: number
 ): StoreMessage {
   // The approval mode is per run, not persisted: a plan card from before the
   // restart has nothing left to approve.
   const { planApproval: _answeredByRestart, ...stored } = message;
   const restored: StoreMessage = withSessionOrigin({
     ...stored,
-    id: restoredMessageId(message, restoredIndex, idPrefix),
+    id: restoredMessageId(message, restoredIndex),
     order: typeof message.order === "number" ? message.order : restoredIndex + 1,
     role: message.role as "user" | "assistant" | "system" | "tool",
     text: message.text,
@@ -130,14 +141,11 @@ function settleRestoredCompactionRow(
   return compactionRowFields(digest && digest.length > 0 ? { ...checkpoint, digest } : checkpoint);
 }
 
-export function restoreSessionMessages(
-  messages: SessionData["messages"],
-  idPrefix: string
-): StoreMessage[] {
+export function restoreSessionMessages(messages: SessionData["messages"]): StoreMessage[] {
   const restored: StoreMessage[] = [];
   for (const message of messages) {
     if (!isRestorableStoredMessage(message)) continue;
-    restored.push(restoreMessageAs(message, restored.length, idPrefix));
+    restored.push(restoreMessageAs(message, restored.length));
   }
   return restored;
 }

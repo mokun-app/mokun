@@ -24,17 +24,24 @@ const ADDRESS_MAX = 320;
 /** @provenance cap */
 const RECIPIENTS_MAX = 100;
 
-/** Split on `,` `;` and newlines outside quotes and `<…>`: `"Doe, Jane" <jane@example.org>` is one. */
-function splitList(text: string): string[] {
+/**
+ * Parts end at `,` `;` outside quotes and `<…>` (`"Doe, Jane" <jane@example.org>` is one) and at
+ * a newline outside quotes; inside quotes a backslash takes the next character literally.
+ * Null when `quotes` are honoured and one is left open.
+ */
+function splitOutsideQuotes(text: string, quotes: boolean): string[] | null {
   const parts: string[] = [];
   let current = "";
   let quoted = false;
+  let escaped = false;
   let angle = false;
   for (const char of text) {
-    if (char === '"') quoted = !quoted;
+    if (escaped) escaped = false;
+    else if (quoted && char === "\\") escaped = true;
+    else if (quotes && char === '"') quoted = !quoted;
     else if (!quoted && char === "<") angle = true;
     else if (!quoted && char === ">") angle = false;
-    const separates = char === "\n" || (!quoted && !angle && (char === "," || char === ";"));
+    const separates = !quoted && (char === "\n" || (!angle && (char === "," || char === ";")));
     if (separates) {
       parts.push(current);
       current = "";
@@ -43,7 +50,12 @@ function splitList(text: string): string[] {
     }
   }
   parts.push(current);
-  return parts;
+  return quoted ? null : parts;
+}
+
+/** A quote that never closes is read as a plain character, so it cannot swallow the row. */
+function splitList(text: string): string[] {
+  return splitOutsideQuotes(text, true) ?? splitOutsideQuotes(text, false) ?? [];
 }
 
 function recipientParts(value: unknown): string[] {

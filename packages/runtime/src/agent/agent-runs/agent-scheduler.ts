@@ -26,6 +26,7 @@ import {
 } from "./agent-schedule-due.js";
 import type { AgentRunLedger } from "./agent-run-ledger.js";
 import type { SchedulerLock } from "./agent-scheduler-lock.js";
+import { CHECK_INTERVAL_MS, JUMP_TOLERANCE_MS } from "./due-policy.js";
 
 export interface ScheduledAgent {
   project: AgentProject;
@@ -56,28 +57,12 @@ export interface SchedulerDeps extends Omit<ScheduleDueDeps, "ledger"> {
 export const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
 
 /**
- * Period of the coarse check that notices a wall-clock jump and refreshes the
- * lock heartbeat. A sleeping Mac stops the timers' monotonic clock but not the
- * wall clock, so after wake the check sees far more wall time than it waited.
- * @provenance design Wake-up latency of a missed slot against idle wake-ups; one tick every 30 s costs nothing.
- */
-export const CHECK_INTERVAL_MS = 30_000;
-
-/**
- * Wall time beyond the interval that counts as a jump: one more interval, so
- * a stalled event loop (GC, load) does not read as a sleep. A false alarm is
- * harmless — the reconcile is idempotent.
- * @provenance design One check interval.
- */
-export const JUMP_TOLERANCE_MS = CHECK_INTERVAL_MS;
-
-/**
  * A silent owner is replaced after three missed heartbeats.
  * @provenance design Tolerates a slow tick without leaving the schedules unserved for long.
  */
 export const LOCK_STALE_MS = 3 * CHECK_INTERVAL_MS;
 
-export { scheduleTriggerKey };
+export { CHECK_INTERVAL_MS, JUMP_TOLERANCE_MS, scheduleTriggerKey };
 
 function scheduleTriggers(entry: AgentCatalogEntry): ScheduleTrigger[] {
   return (entry.triggers ?? []).filter((t): t is ScheduleTrigger => t.kind === "schedule");

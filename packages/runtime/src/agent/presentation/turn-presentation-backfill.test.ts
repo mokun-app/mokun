@@ -62,7 +62,7 @@ const history = (messages: StoreMessage[]) => [
 /** Migrates, and holds what every backfill must: one pass is enough and history reads the same. */
 function migrate(messages: StoreMessage[]): StoreMessage[] {
   const migrated = migrateTurnPresentations(messages).messages;
-  const reloaded = restoreSessionMessages(JSON.parse(JSON.stringify(migrated)), "r");
+  const reloaded = restoreSessionMessages(JSON.parse(JSON.stringify(migrated)));
   expect(migrateTurnPresentations(migrated).changed).toBe(false);
   expect(migrateTurnPresentations(reloaded).changed).toBe(false);
   expect(history(migrated)).toEqual(history(messages));

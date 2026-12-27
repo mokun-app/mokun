@@ -85,7 +85,7 @@ const history = (messages: StoreMessage[]) => [
 /** Migrates, holding one pass is enough (also after JSON) and history reads the same. */
 function migrate(messages: StoreMessage[]): StoreMessage[] {
   const migrated = migrateTurnPresentations(messages).messages;
-  const reloaded = restoreSessionMessages(JSON.parse(JSON.stringify(migrated)), "r");
+  const reloaded = restoreSessionMessages(JSON.parse(JSON.stringify(migrated)));
   expect(migrateTurnPresentations(migrated).changed).toBe(false);
   expect(migrateTurnPresentations(reloaded).changed).toBe(false);
   expect(history(migrated)).toEqual(history(messages));
@@ -226,12 +226,12 @@ describe("paged read of a chat with rails on several rows of one turn", () => {
       order: i + 1
     }));
     saveSession("tides", { messages }, defaultSettings, "/work/demo");
-    const full = loadRestoredSessionMessages("tides", "full", loadSession)!;
+    const full = loadRestoredSessionMessages("tides", loadSession)!;
     expect(railRows(full)).toHaveLength(1);
     for (let limit = 1; limit <= 4; limit++) {
       for (let end = 1; end <= full.length; end++) {
         const before = full[end - 1]!.order + 1;
-        const page = loadRestoredSessionMessagePage("tides", before, limit, "page")!.messages;
+        const page = loadRestoredSessionMessagePage("tides", before, limit)!.messages;
         expect(page.map((message) => message.turnPresentation)).toEqual(
           full.slice(Math.max(0, end - limit), end).map((message) => message.turnPresentation)
         );

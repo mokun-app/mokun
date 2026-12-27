@@ -192,7 +192,7 @@ describe("migrating a chat with stored sub-agent lines", () => {
     expect(runsOf(first.messages)[0]!.spawnToolCallId).toBe("c1");
     expect(first.messages[5]!.presentation?.subAgentId).toBe("legacy_m2");
     expect(migrateTurnPresentations(first.messages).changed).toBe(false);
-    const reloaded = restoreSessionMessages(JSON.parse(JSON.stringify(first.messages)), "r");
+    const reloaded = restoreSessionMessages(JSON.parse(JSON.stringify(first.messages)));
     expect(migrateTurnPresentations(reloaded).changed).toBe(false);
   });
 

@@ -9,16 +9,13 @@ import type { StoreMessage } from "../contracts/store-message.js";
 
 describe("session-restore", () => {
   it("restoreSessionMessages filters roles and assigns ids", () => {
-    const messages = restoreSessionMessages(
-      [
-        { role: "user", text: "hi", createdAt: 1 },
-        { role: "assistant", text: "hello", createdAt: 2 },
-        { role: "internal", text: "skip", createdAt: 3 } as SessionData["messages"][number]
-      ],
-      "restored"
-    );
+    const messages = restoreSessionMessages([
+      { role: "user", text: "hi", createdAt: 1 },
+      { role: "assistant", text: "hello", createdAt: 2 },
+      { role: "internal", text: "skip", createdAt: 3 } as SessionData["messages"][number]
+    ]);
     expect(messages).toHaveLength(2);
-    expect(messages[0]?.id).toBe("restored-1");
+    expect(messages[0]?.id).toBe("stored-row-1");
     expect(messages[1]?.role).toBe("assistant");
   });
 
@@ -57,40 +54,36 @@ describe("session-restore", () => {
       },
       { role: "user", text: "legacy row without an id", createdAt: 104, order: 5 }
     ];
-    const restored = restoreSessionMessages(stored, "restored-s");
+    const restored = restoreSessionMessages(stored);
     const narration = restored.find((row) => row.text === "Checking the guide first.");
     const owner = restored.find((row) => row.turnPresentation);
     expect(owner?.turnPresentation?.steps[0]?.messageId).toBe(narration?.id);
-    expect(restored.at(-1)?.id).toBe("restored-s-5");
+    expect(restored.at(-1)?.id).toBe("stored-row-5");
     expect(new Set(restored.map((row) => row.id)).size).toBe(restored.length);
   });
 
   it("does not revive a plan-approval mark: the approval mode is not persisted", () => {
-    const [restored] = restoreSessionMessages(
-      [{ role: "assistant", text: "Plan.", createdAt: 1, planApproval: true }],
-      "restored"
-    );
+    const [restored] = restoreSessionMessages([
+      { role: "assistant", text: "Plan.", createdAt: 1, planApproval: true }
+    ]);
     expect(restored).not.toHaveProperty("planApproval");
   });
 
   it("drops the legacy seeded welcome message on restore but keeps real system notices", () => {
-    const messages = restoreSessionMessages(
-      [
-        {
-          role: "system",
-          text: "Welcome to Mokun. What's the smallest useful thing you could ship today?",
-          createdAt: 1
-        },
-        { role: "user", text: "hi", createdAt: 2 },
-        { role: "system", text: "Error: provider unavailable", createdAt: 3 },
-        {
-          role: "system",
-          text: "⚠ Previous session was interrupted (process crashed or was force-quit).",
-          createdAt: 4
-        }
-      ],
-      "restored"
-    );
+    const messages = restoreSessionMessages([
+      {
+        role: "system",
+        text: "Welcome to Mokun. What's the smallest useful thing you could ship today?",
+        createdAt: 1
+      },
+      { role: "user", text: "hi", createdAt: 2 },
+      { role: "system", text: "Error: provider unavailable", createdAt: 3 },
+      {
+        role: "system",
+        text: "⚠ Previous session was interrupted (process crashed or was force-quit).",
+        createdAt: 4
+      }
+    ]);
     expect(messages.map((message) => message.text)).toEqual([
       "hi",
       "Error: provider unavailable",
@@ -280,17 +273,14 @@ describe("session-restore sub-agent runs", () => {
         }
       ]
     };
-    const [restored] = restoreSessionMessages(
-      [
-        {
-          role: "system",
-          text: "▶ Sub-agent started: Glyph — Map",
-          createdAt: 10,
-          subAgentRun: run
-        }
-      ],
-      "r"
-    );
+    const [restored] = restoreSessionMessages([
+      {
+        role: "system",
+        text: "▶ Sub-agent started: Glyph — Map",
+        createdAt: 10,
+        subAgentRun: run
+      }
+    ]);
     expect(restored?.subAgentRun).toMatchObject({ status: "interrupted", endedAt: 20 });
     expect(restored?.subAgentRun?.icon).toMatch(/^[a-z]+$/);
     expect(restored?.subAgentRun?.activity).toBeUndefined();
@@ -298,23 +288,20 @@ describe("session-restore sub-agent runs", () => {
   });
 
   it("backfills the display digest of a completed checkpoint stored without one", () => {
-    const [row] = restoreSessionMessages(
-      [
-        {
-          role: "system",
-          text: "Context compacted",
-          createdAt: 1,
-          noticeKind: "context_compacted",
-          compaction: {
-            status: "completed",
-            trigger: "auto",
-            summary: "## Goal\n- Ship it\n\n## Blocked\n- (none)",
-            replacedMessages: 12
-          }
-        } as SessionData["messages"][number]
-      ],
-      "restored"
-    );
+    const [row] = restoreSessionMessages([
+      {
+        role: "system",
+        text: "Context compacted",
+        createdAt: 1,
+        noticeKind: "context_compacted",
+        compaction: {
+          status: "completed",
+          trigger: "auto",
+          summary: "## Goal\n- Ship it\n\n## Blocked\n- (none)",
+          replacedMessages: 12
+        }
+      } as SessionData["messages"][number]
+    ]);
     expect(row?.compaction?.digest).toEqual([{ heading: "Goal", items: ["Ship it"] }]);
     expect(row?.text).toBe("Context compacted · 12 messages");
     expect(row?.noticeArgs).toEqual({ status: "completed", replacedMessages: 12 });

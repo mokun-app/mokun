@@ -16,12 +16,12 @@ import { restoreMessageAs } from "./session-restore.js";
 
 type PageRows = RestorableMessagePage["messages"];
 
-function restoreRows(rows: PageRows, idPrefix: string): StoreMessage[] {
+function restoreRows(rows: PageRows): StoreMessage[] {
   const messages: StoreMessage[] = [];
   for (const entry of rows) {
     try {
       const message = JSON.parse(entry.json) as SessionData["messages"][number];
-      messages.push(restoreMessageAs(message, entry.restoreIndex, idPrefix));
+      messages.push(restoreMessageAs(message, entry.restoreIndex));
     } catch (error) {
       noteSuppressedError("session-page-restore.restoreRows", error, "probe");
     }
@@ -29,24 +29,19 @@ function restoreRows(rows: PageRows, idPrefix: string): StoreMessage[] {
   return messages;
 }
 
-export function restoreMigratedPage(
-  db: DatabaseSync,
-  id: string,
-  rows: PageRows,
-  idPrefix: string
-): StoreMessage[] {
+export function restoreMigratedPage(db: DatabaseSync, id: string, rows: PageRows): StoreMessage[] {
   if (rows.length === 0) return [];
-  const page = restoreRows(rows, idPrefix);
+  const page = restoreRows(rows);
   const bounds = { first: rows[0]!.restoreIndex, last: rows.at(-1)!.restoreIndex };
   let around = selectTurnNeighbours(db, id, bounds, false);
-  let before = restoreRows(around.before, idPrefix);
-  let after = restoreRows(around.after, idPrefix);
+  let before = restoreRows(around.before);
+  let after = restoreRows(around.after);
   // A run's lines and its spawn row may lie turns apart: such a page reads the whole transcript.
   const spansTurns = (row: StoreMessage) => lacksSubAgentLink(row) || isLegacySubAgentRow(row);
   if ([...before, ...page, ...after].some(spansTurns)) {
     around = selectTurnNeighbours(db, id, bounds, true);
-    before = restoreRows(around.before, idPrefix);
-    after = restoreRows(around.after, idPrefix);
+    before = restoreRows(around.before);
+    after = restoreRows(around.after);
   }
   const migrated = migrateTurnPresentations([...before, ...page, ...after]).messages;
   return migrated.slice(before.length, before.length + page.length);

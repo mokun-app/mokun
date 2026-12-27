@@ -80,7 +80,7 @@ describe("IPC processors", () => {
       { id: "s1", beforeOrder: 20, limit: 7 }
     );
 
-    expect(loadRestoredSessionMessagePage).toHaveBeenCalledWith("s1", 20, 7, "older-s1");
+    expect(loadRestoredSessionMessagePage).toHaveBeenCalledWith("s1", 20, 7);
     expect(loadSession).not.toHaveBeenCalled();
     expect(result).toEqual({
       handled: true,
@@ -151,8 +151,7 @@ describe("IPC processors", () => {
     expect(loadRestoredSessionMessagePage).toHaveBeenCalledWith(
       "s1",
       Number.POSITIVE_INFINITY,
-      120,
-      "peek-s1"
+      120
     );
     expect(readSession).not.toHaveBeenCalled();
     expect(result).toEqual({

@@ -36,7 +36,7 @@ describe("restored answers get their citation links", () => {
     expect(first.changed).toBe(true);
     expect(first.messages[1]).toMatchObject({ text: after, modelText: before });
     expect(history(first.messages)).toEqual(history(messages));
-    const reloaded = restoreSessionMessages(JSON.parse(JSON.stringify(first.messages)), "r");
+    const reloaded = restoreSessionMessages(JSON.parse(JSON.stringify(first.messages)));
     expect(migrateTurnPresentations(reloaded).changed).toBe(false);
     expect(history(reloaded)).toEqual(history(messages));
   });

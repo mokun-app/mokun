@@ -86,6 +86,11 @@ export function consumeFinishedTurnPresentation(
   return deliverableFiles ? { ...finished, deliverableFiles } : finished;
 }
 
+/** The last assistant row of the open user turn (after the latest user bubble). */
+function openTurnAssistant(messages: readonly StoreMessage[]): StoreMessage | undefined {
+  return openTurnMessages(messages).findLast((message) => message.role === "assistant");
+}
+
 /** Persist live steps onto the turn-final assistant, then clear live state. */
 function persistFinishedTurnPresentation(
   store: AgentStore,
@@ -107,17 +112,14 @@ function persistFinishedTurnPresentation(
     }
     return;
   }
-  const targetId =
-    assistantId ??
-    [...store.getState().messages].reverse().find((message) => message.role === "assistant")?.id ??
-    null;
-  if (!targetId) {
-    // A finished rail never drops with nowhere to attach — it stays live.
+  if (!assistantId) {
+    // No answer row in this turn: an earlier turn's is never the target. The rail stays
+    // live until the next user message; the turn's tool rows are what is stored.
     store.setLiveTurnPresentation(turnPresentation);
     return;
   }
   // Atomic: patch + clear live in one setState so the rail never blanks.
-  store.finishLiveTurnPresentation(targetId, turnPresentation);
+  store.finishLiveTurnPresentation(assistantId, turnPresentation);
 }
 
 /** Persist live steps onto the turn-final assistant at user-submit completion. */
@@ -126,9 +128,7 @@ export function finalizeUserTurnPresentation(
   tracker: LiveTurnTracker,
   terminalPhase: TurnTerminalPhase
 ): void {
-  const committedAssistant = [...store.getState().messages]
-    .reverse()
-    .find((message) => message.role === "assistant");
+  const committedAssistant = openTurnAssistant(store.getState().messages);
   persistFinishedTurnPresentation(
     store,
     tracker,
@@ -156,15 +156,7 @@ export function splitLiveTurnBeforeSteer(
   tracker: LiveTurnTracker
 ): { assistantId: string; turnPresentation: LiveTurnPresentation } | undefined {
   const messages = store.getState().messages;
-  let assistantId: string | undefined;
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const message = messages[i]!;
-    if (message.role === "user") break;
-    if (message.role === "assistant") {
-      assistantId = message.id;
-      break;
-    }
-  }
+  const assistantId = openTurnAssistant(messages)?.id;
   if (!assistantId) return undefined;
   const turnPresentation = consumeFinishedTurnPresentation(tracker, messages);
   return turnPresentation ? { assistantId, turnPresentation } : undefined;
