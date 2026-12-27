@@ -386,3 +386,29 @@ async fn a_disconnect_returns_once_the_runtime_has_the_close() {
     manager.disconnect_all().await;
     assert!(closed.try_recv().is_ok(), "the runtime saw the close first");
 }
+
+#[test]
+fn only_a_refusal_that_ran_nothing_becomes_an_envelope() {
+    use crate::runtime_actions::named_refusal;
+    let refused = |code: i64, reason: Option<&str>| {
+        Err(ConnectionError::Refused {
+            text: "http error".to_owned(),
+            error: IpcError {
+                code,
+                message: "no".to_owned(),
+                reason: reason.map(str::to_owned),
+            },
+        })
+    };
+    for answer in [
+        refused(404, None),
+        refused(404, Some("unknown_action")),
+        refused(409, Some("session_not_open")),
+    ] {
+        assert!(named_refusal("r", answer).is_ok());
+    }
+    // A deadline or a failure mid-action may have run: it stays a transport error.
+    for answer in [refused(504, None), refused(500, None)] {
+        assert!(named_refusal("r", answer).is_err());
+    }
+}

@@ -165,6 +165,17 @@ export function TaskBudgetCard({
   );
 }
 
+/** Said only of a runtime this app did not start itself. */
+export function RuntimeOwnershipCard({ mode }: { mode: ThemeMode }): JSX.Element {
+  return (
+    <SettingsPaneCard mode={mode} title={uiText("settings.diagnostics.runtime")}>
+      <SettingsCaption mode={mode}>
+        {uiText("settings.diagnostics.startedByOtherClient")}
+      </SettingsCaption>
+    </SettingsPaneCard>
+  );
+}
+
 /** Swift `DisclosureGroup { … } label: { Text("For developers") }`, collapsed. */
 export function DevelopersDisclosure({
   mode,

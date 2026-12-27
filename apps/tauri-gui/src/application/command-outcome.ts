@@ -10,7 +10,9 @@ import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import { isRecord } from "../domain/is-record.js";
 
 export type CommandOutcome =
-  { kind: "done"; result: unknown } | { kind: "refused"; reason: string; unknown: boolean };
+  | { kind: "done"; result: unknown }
+  /** `cause` is the runtime's machine-readable one; `reason` is for people. */
+  | { kind: "refused"; reason: string; unknown: boolean; cause?: string };
 
 export class CommandRefusedError extends Error {
   readonly unknown: boolean;
@@ -34,7 +36,8 @@ export function commandOutcomeOf(outcome: ExecuteOutcome): CommandOutcome {
     return { kind: "refused", reason: outcome.message, unknown: true };
   }
   if (outcome.kind === "envelopeError") {
-    return { kind: "refused", reason: outcome.message, unknown: false };
+    const cause = outcome.reason === undefined ? {} : { cause: outcome.reason };
+    return { kind: "refused", reason: outcome.message, unknown: false, ...cause };
   }
   if (isRecord(outcome.result) && outcome.result.success === false) {
     return { kind: "refused", reason: refusalReason(outcome.result), unknown: false };

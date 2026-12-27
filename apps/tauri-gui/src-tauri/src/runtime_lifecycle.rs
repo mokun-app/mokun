@@ -148,19 +148,19 @@ pub(crate) async fn spawn_owned_runtime(
 /// reads block, so the fill runs off the async worker.
 async fn seed_provider_keys(app: &AppHandle, process: &RuntimeProcess) {
     let payload = process.payload();
-    let app = app.clone();
-    let seeded = key_seed::seed(payload.port, &payload.token, |params| async move {
-        run_blocking(app, move |state| {
-            Ok(inject_settings_secrets(
-                "updateSettings",
-                Some(params),
-                &state.credentials,
-            ))
-        })
-        .await
-        .ok()
-    })
-    .await;
+    let attached = process.is_attached();
+    let fill = |method: &'static str, params| {
+        let app = app.clone();
+        async move {
+            run_blocking(app, move |state| {
+                let filled = inject_settings_secrets(method, Some(params), &state.credentials);
+                Ok(filled)
+            })
+            .await
+            .ok()
+        }
+    };
+    let seeded = key_seed::seed(payload.port, &payload.token, attached, fill).await;
     if !seeded {
         runtime_log::sidecar_event("provider keys were not handed to the runtime");
     }

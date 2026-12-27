@@ -54,7 +54,15 @@ One runtime serves a folder and mode. A refused start joins the incumbent
 (`runtime_attach.rs`): lease by identity, `/health`, same protocol version
 and sandbox floor `require`, else the connect fails with a code at the start of
 the message (`runtime_protocol_mismatch`, `runtime_sandbox_floor`,
-`runtime_unreachable`). An attached runtime is never signalled. Stopping a
+`runtime_unreachable`; the web side decides by that prefix alone,
+`domain/runtime-failure.ts`). Provider keys are handed over as a `patchSettings` of the secrets a runtime
+lacks; one the shell started also gets `hostKeys`, which releases its submit
+gate. A later key edit sends the keys this app just changed (and `null` for a
+removed one), never one the runtime holds otherwise. A runtime without the
+method gets the whole `updateSettings`. A request refused as `runtime_ending`
+goes once more over the client's reconnect. A kept-alive runtime that was joined
+may end on its own; the watcher sees the closed port and the re-sync starts an
+owned one. An attached runtime is never signalled. Stopping a
 spawned desktop runtime closes the shell's socket, asks `releaseRuntime` and
 terminates only when the answer is not `kept`; the companion is always
 terminated. On Windows a kept runtime's job loses kill-on-close before its

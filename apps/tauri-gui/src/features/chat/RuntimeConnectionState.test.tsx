@@ -10,7 +10,12 @@ function Harness(props: {
   onRetry: () => void;
   layout?: "page" | "banner";
 }): JSX.Element {
-  const state = useConnectionNotice(props.connection, props.onRetry, undefined, 1_000);
+  const state = useConnectionNotice(
+    { connection: props.connection },
+    props.onRetry,
+    undefined,
+    1_000
+  );
   return (
     <RuntimeConnectionState mode="light" state={state} layout={props.layout ?? "page"} canRetry />
   );

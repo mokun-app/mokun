@@ -167,3 +167,74 @@ fn fill_patch(patch: &mut JsonObject, credentials: &credentials::CredentialStore
         }
     }
 }
+
+/// The default custom slot, whose key is the flat `customProviderApiKey`.
+const DEFAULT_SLOT_FLAT_FIELD: &str = "customProviderApiKey";
+
+/// A patch naming, blank, every secret `settings` lacks: what `fill_patch` can
+/// lay a stored key into without touching a key the runtime already holds.
+pub(crate) fn blank_secrets_patch(settings: &serde_json::Value) -> serde_json::Value {
+    let mut patch = JsonObject::new();
+    for field in SETTINGS_SECRET_FIELDS {
+        if field != DEFAULT_SLOT_FLAT_FIELD && is_blank(settings.get(field)) {
+            patch.insert(field.to_owned(), "".into());
+        }
+    }
+    if let Some(keys) = settings.get("providerApiKeys").and_then(|v| v.as_object()) {
+        let blank: JsonObject = keys
+            .iter()
+            .filter(|(_, value)| is_blank(Some(value)))
+            .map(|(id, _)| (id.clone(), "".into()))
+            .collect();
+        patch.insert("providerApiKeys".to_owned(), blank.into());
+    }
+    blank_slot_keys(settings, &mut patch);
+    patch.into()
+}
+
+/// Slots are patched by id. A default slot the settings do not list yet is named
+/// by its flat field, and only when it has an address: a key alone makes no slot.
+fn blank_slot_keys(settings: &serde_json::Value, patch: &mut JsonObject) {
+    let slots = settings.get("customProviders").and_then(|v| v.as_array());
+    let mut blank = JsonObject::new();
+    let mut listed_default = false;
+    for slot in slots.into_iter().flatten() {
+        let Some(id) = slot.get("id").and_then(|v| v.as_str()) else {
+            continue;
+        };
+        listed_default |= id == "default";
+        if is_blank(slot.get("apiKey")) {
+            blank.insert(id.to_owned(), serde_json::json!({ "apiKey": "" }));
+        }
+    }
+    patch.insert("customProviders".to_owned(), blank.into());
+    if !listed_default
+        && !is_blank(settings.get("customProviderBaseUrl"))
+        && is_blank(settings.get(DEFAULT_SLOT_FLAT_FIELD))
+    {
+        patch.insert(DEFAULT_SLOT_FLAT_FIELD.to_owned(), "".into());
+    }
+}
+
+/// Drops what no stored key filled, so a hand-over writes secrets and nothing else.
+pub(crate) fn prune_unfilled(patch: &mut serde_json::Value) {
+    let Some(patch) = patch.as_object_mut() else {
+        return;
+    };
+    if let Some(keys) = patch
+        .get_mut("providerApiKeys")
+        .and_then(|v| v.as_object_mut())
+    {
+        keys.retain(|_, value| !is_blank(Some(value)));
+    }
+    if let Some(slots) = patch
+        .get_mut("customProviders")
+        .and_then(|v| v.as_object_mut())
+    {
+        slots.retain(|_, fields| !is_blank(fields.get("apiKey")));
+    }
+    patch.retain(|_, value| match value.as_object() {
+        Some(entries) => !entries.is_empty(),
+        None => !is_blank(Some(value)),
+    });
+}

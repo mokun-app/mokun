@@ -28,3 +28,8 @@ pub fn covered_by_foreground(foreground: Option<(&str, &str)>, surface: &str, pa
         foreground_surface == surface && (surface == "chat" || same_path(foreground_path, path))
     })
 }
+
+// A child of the keep-alive owner, so it sees the kept set.
+#[cfg(test)]
+#[path = "keep_alive_attached_test.rs"]
+mod attached_tests;

@@ -36,6 +36,7 @@ import { useProviderPaneData, type ProviderPaneData } from "./use-provider-pane-
 import { useProviderPaneModel } from "./use-provider-pane-model.js";
 import { useProviderSelection } from "./use-provider-selection.js";
 import { useProviderSettingsEdits } from "./use-provider-settings-edits.js";
+import type { SecretChange } from "../../domain/settings-secret-patch.js";
 
 /** Below this pane width the list and the detail become two levels. @provenance design */
 const NARROW_PANE_WIDTH = 640;
@@ -63,7 +64,7 @@ export interface ProvidersViewProps {
   /** Runtime `localEngine`; absent = a build without Mokun's own engine. */
   localEngine?: LocalEngineStatus | null | undefined;
   /** Push the now-injected secrets to the runtime (native injects them). */
-  onChanged: () => void;
+  onChanged: (change?: SecretChange) => void;
 }
 
 const isFindKey = (event: KeyboardEvent): boolean =>

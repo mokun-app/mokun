@@ -56,13 +56,17 @@ export class App {
     return process.stdout.rows || 24;
   }
 
-  say(text: string): void {
+  /** A footer line; `ms: null` leaves it until the next one. */
+  say(text: string, ms: number | null = NOTICE_MS): void {
     this.notice = cleanText(text);
     if (this.noticeTimer) clearTimeout(this.noticeTimer);
-    this.noticeTimer = setTimeout(() => {
-      this.notice = null;
-      this.refresh();
-    }, NOTICE_MS);
+    this.noticeTimer =
+      ms === null
+        ? null
+        : setTimeout(() => {
+            this.notice = null;
+            this.refresh();
+          }, ms);
     this.refresh();
   }
 

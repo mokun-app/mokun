@@ -48,6 +48,11 @@ describe("the ensure line", () => {
     });
   });
 
+  it("carries the runtime's word about the model key", () => {
+    const run = { stdout: line({ ...ready, modelCredential: "expired" }), stderr: "" };
+    expect(readEnsure(run).modelCredential).toBe("expired");
+  });
+
   it.each(["protocol_mismatch", "start_failed", "timeout"])("throws the message of %s", (code) => {
     const run = { stdout: line({ error: { code, message: `no runtime: ${code}` } }), stderr: "" };
     expect(() => readEnsure(run)).toThrow(new EnsureError(code, `no runtime: ${code}`));

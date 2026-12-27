@@ -10,6 +10,7 @@ import {
   type PatchableScalarKey,
   type WireMessage
 } from "./chat-stream-reducer.js";
+import type { RuntimeFailureCode } from "../domain/runtime-failure.js";
 import type { RuntimeStreamEvent } from "@mokun/runtime/ipc/browser";
 import {
   readPendingPermission,
@@ -98,6 +99,10 @@ export interface ChatStoreView {
   incognito: boolean;
   /** Reactive transport projection for composer/top-bar gating. */
   connection: StoreConnectionStatus;
+  /** Why a failed connect could not join the folder's runtime; null otherwise. */
+  connectionFailure: RuntimeFailureCode | null;
+  /** The connected runtime was started by another client. */
+  runtimeAttached: boolean;
   /**
    * Model identity from the latest snapshot (settings read path). Secrets
    * never travel here — provider keys stay in the native credential store.
@@ -194,6 +199,8 @@ export const INITIAL_CHAT_STORE_VIEW: ChatStoreView = {
   approvalMode: DEFAULT_APPROVAL_MODE,
   incognito: false,
   connection: "idle",
+  connectionFailure: null,
+  runtimeAttached: false,
   models: INITIAL_SNAPSHOT_MODELS,
   pendingPermission: null,
   pendingUserInput: null,

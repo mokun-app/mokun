@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { TaskBudgetCard } from "./AdvancedDiagnostics.js";
+import { RuntimeOwnershipCard, TaskBudgetCard } from "./AdvancedDiagnostics.js";
 import { ESTIMATED_COST_HINT } from "../../domain/usage-honesty.js";
 
 describe("TaskBudgetCard cost rows", () => {
@@ -38,5 +38,12 @@ describe("TaskBudgetCard cost rows", () => {
     expect(screen.getByText("Provider-reported (session)")).toBeDefined();
     expect(screen.getAllByText("$0.012")).toHaveLength(2);
     expect(screen.getByText("Provider-reported").closest("[title]")).toBeNull();
+  });
+});
+
+describe("RuntimeOwnershipCard", () => {
+  it("says who started the runtime, once", () => {
+    render(<RuntimeOwnershipCard mode="light" />);
+    expect(screen.getAllByText("Started by another Mokun client")).toHaveLength(1);
   });
 });

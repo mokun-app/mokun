@@ -192,6 +192,8 @@ describe("ProvidersView", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Remove" }));
     await waitFor(() => expect(clear).toHaveBeenCalledTimes(1));
     expect(removeProvider).toHaveBeenCalledWith("anthropic");
+    // Cleared from the keyring too, so no later hand-over brings it back.
+    expect(clear).toHaveBeenCalledWith("anthropicApiKey");
     expect(removeProvider.mock.invocationCallOrder[0]).toBeLessThan(
       clear.mock.invocationCallOrder[0]!
     );

@@ -32,15 +32,10 @@
  */
 
 import { useSyncExternalStore } from "react";
-import type {
-  MokunSurfaceMode,
-  ExecuteOutcome,
-  RuntimeStreamEvent
-} from "@mokun/runtime/ipc/browser";
+import type { MokunSurfaceMode, RuntimeStreamEvent } from "@mokun/runtime/ipc/browser";
 import {
   RuntimeClient,
   defaultRequestId,
-  type ConnectionStatus,
   type TransportAdapter
 } from "../infrastructure/runtime/runtime-client.js";
 import { envelopeSessionId } from "../infrastructure/runtime/ipc-action-request.js";
@@ -61,7 +56,9 @@ import type { SessionPinsPatch } from "../domain/composer-tool-surface.js";
 import type { ApprovalMode, ApprovalModeResult } from "../domain/approval-mode.js";
 import { uiText } from "../i18n/ui-text.js";
 import { UnknownSends } from "./unknown-sends.js";
+import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import { commandOutcomeOf, type CommandOutcome } from "./command-outcome.js";
+import { projectConnection } from "./connection-projection.js";
 
 export type {
   ArchivedWindow,
@@ -123,8 +120,8 @@ export class ChatStore {
   constructor(transport: TransportAdapter) {
     this.client = new RuntimeClient(transport);
     this.client.subscribe((status) => {
-      const connection = projectConnectionStatus(status);
-      if (connection !== this.view.connection) this.setView({ ...this.view, connection });
+      const next = projectConnection(status);
+      if (next.connection !== this.view.connection) this.setView({ ...this.view, ...next });
     });
   }
 
@@ -190,7 +187,7 @@ export class ChatStore {
     // `connecting`, and the chat must not report a stopped runtime meanwhile.
     this.setView({
       ...this.view,
-      connection: projectConnectionStatus(this.client.connectionStatus()),
+      ...projectConnection(this.client.connectionStatus()),
       lastRuntimeError: null
     });
   }
@@ -610,25 +607,6 @@ export function composerQueueActionsFor(store: ChatStore): ComposerQueueActions 
     edit: (id, text) => store.updateQueuedMessage(id, text),
     steer: (id) => store.steerQueuedMessage(id)
   };
-}
-
-function projectConnectionStatus(status: ConnectionStatus): ChatStoreView["connection"] {
-  switch (status.state) {
-    case "idle":
-      return "idle";
-    case "connecting":
-      return "connecting";
-    case "ready":
-      return "ready";
-    case "reconnecting":
-      return "reconnecting";
-    case "failed":
-      return "failed";
-    case "incompatible":
-      return "incompatible";
-    case "stopped":
-      return "stopped";
-  }
 }
 
 export function useChatStoreView(store: ChatStore): ChatStoreView {

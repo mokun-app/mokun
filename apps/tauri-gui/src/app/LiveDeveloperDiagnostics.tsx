@@ -9,6 +9,7 @@ import { useChatSelector } from "../application/chat-store-hooks.js";
 import {
   DevelopersDisclosure,
   HarnessDiagnosticsCard,
+  RuntimeOwnershipCard,
   TaskBudgetCard
 } from "../features/settings/AdvancedDiagnostics.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
@@ -32,9 +33,12 @@ function sameDiagnostics(
 }
 
 export function LiveDeveloperDiagnostics({ mode }: { mode: ThemeMode }): JSX.Element {
-  const scalars = useChatSelector(useChatStore(), diagnosticScalars, sameDiagnostics);
+  const store = useChatStore();
+  const scalars = useChatSelector(store, diagnosticScalars, sameDiagnostics);
+  const attached = useChatSelector(store, (view) => view.runtimeAttached);
   return (
     <DevelopersDisclosure mode={mode}>
+      {attached ? <RuntimeOwnershipCard mode={mode} /> : null}
       <HarnessDiagnosticsCard mode={mode} observability={scalars.harnessObservability} />
       <TaskBudgetCard
         mode={mode}

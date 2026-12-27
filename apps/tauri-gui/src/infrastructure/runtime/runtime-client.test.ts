@@ -444,3 +444,68 @@ describe("RuntimeClient", () => {
     });
   });
 });
+
+describe("RuntimeClient and a runtime it could not join", () => {
+  it.each([
+    ["runtime_protocol_mismatch: speaks protocol 2", "incompatible"],
+    ["runtime_sandbox_floor: pid 7", "failed"],
+    ["runtime_unreachable: does not answer", "failed"]
+  ])("keeps the code of %s", async (message, state) => {
+    const client = new RuntimeClient(
+      makeTransport({
+        // The shell rejects with a plain string.
+        connect: () => Promise.reject(message)
+      })
+    );
+    await expect(client.connect("/tmp/ws", "code", () => {})).rejects.toBeDefined();
+    expect(client.connectionStatus()).toEqual({ state, message });
+  });
+});
+
+describe("RuntimeClient and a runtime that is shutting down", () => {
+  const ending = {
+    id: "unknown",
+    error: { code: 503, message: "This runtime is shutting down", reason: "runtime_ending" }
+  };
+
+  function transportOf(answers: unknown[]) {
+    let connects = 0;
+    const transport = makeTransport({
+      connect: async () => makeInfo(`conn-${++connects}`),
+      execute: async (connectionId, request) => ({
+        ok: true,
+        body: answers.shift() ?? { id: request.id, result: connectionId }
+      })
+    });
+    return { transport, connects: () => connects };
+  }
+
+  it("connects again and sends the request once more", async () => {
+    const { transport, connects } = transportOf([ending]);
+    const client = new RuntimeClient(transport);
+    await client.connect("/tmp/ws", "code", () => {});
+    const outcome = await client.execute("listSessions");
+    expect(outcome).toMatchObject({ kind: "ok", result: "conn-2" });
+    expect(connects()).toBe(2);
+    expect(transport.calls).toEqual(["listSessions", "listSessions"]);
+  });
+
+  it("retries only once", async () => {
+    const { transport } = transportOf([ending, ending]);
+    const client = new RuntimeClient(transport);
+    await client.connect("/tmp/ws", "code", () => {});
+    const outcome = await client.execute("listSessions");
+    expect(outcome).toMatchObject({ kind: "envelopeError", reason: "runtime_ending" });
+    expect(transport.calls).toHaveLength(2);
+  });
+
+  it("sends nothing again after the client was stopped", async () => {
+    const { transport } = transportOf([ending]);
+    const client = new RuntimeClient(transport);
+    await client.connect("/tmp/ws", "code", () => {});
+    const pending = client.execute("listSessions");
+    await client.disconnect();
+    await expect(pending).resolves.toMatchObject({ reason: "runtime_ending" });
+    expect(transport.calls).toHaveLength(1);
+  });
+});

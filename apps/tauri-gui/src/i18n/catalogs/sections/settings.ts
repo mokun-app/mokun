@@ -560,7 +560,9 @@ const en = {
     recoveryEvents: "Recovery events",
     verdicts: "Steer / block / deny",
     disconnected: "Connect to a runtime to see harness counters.",
-    forDevelopers: "For developers"
+    forDevelopers: "For developers",
+    runtime: "Runtime",
+    startedByOtherClient: "Started by another Mokun client"
   },
   budget: {
     title: "Task budget",
@@ -1664,7 +1666,9 @@ export const settings: SectionCatalogs<typeof en> = {
       recoveryEvents: "Wiederherstellungen",
       verdicts: "Umlenken / Blockieren / Verweigern",
       disconnected: "Verbinde dich mit einer Runtime, um die Harness-Zähler zu sehen.",
-      forDevelopers: "Für Entwickler"
+      forDevelopers: "Für Entwickler",
+      runtime: "Runtime",
+      startedByOtherClient: "Von einem anderen Mokun-Client gestartet"
     },
     budget: {
       title: "Aufgabenbudget",
@@ -2783,7 +2787,9 @@ export const settings: SectionCatalogs<typeof en> = {
       recoveryEvents: "Eventos de recuperación",
       verdicts: "Redirigir / bloquear / denegar",
       disconnected: "Conéctate a un runtime para ver los contadores del harness.",
-      forDevelopers: "Para desarrolladores"
+      forDevelopers: "Para desarrolladores",
+      runtime: "Runtime",
+      startedByOtherClient: "Iniciado por otro cliente de Mokun"
     },
     budget: {
       title: "Presupuesto de la tarea",
@@ -3909,7 +3915,9 @@ export const settings: SectionCatalogs<typeof en> = {
       recoveryEvents: "Événements de récupération",
       verdicts: "Réorienter / bloquer / refuser",
       disconnected: "Connectez-vous à un runtime pour voir les compteurs du harness.",
-      forDevelopers: "Pour les développeurs"
+      forDevelopers: "Pour les développeurs",
+      runtime: "Runtime",
+      startedByOtherClient: "Démarré par un autre client Mokun"
     },
     budget: {
       title: "Budget de la tâche",
@@ -5019,7 +5027,9 @@ export const settings: SectionCatalogs<typeof en> = {
       recoveryEvents: "恢复事件",
       verdicts: "引导 / 阻止 / 拒绝",
       disconnected: "连接到运行时以查看 harness 计数。",
-      forDevelopers: "面向开发者"
+      forDevelopers: "面向开发者",
+      runtime: "Runtime",
+      startedByOtherClient: "由另一个 Mokun 客户端启动"
     },
     budget: {
       title: "任务预算",
@@ -6097,7 +6107,9 @@ export const settings: SectionCatalogs<typeof en> = {
       recoveryEvents: "リカバリーイベント",
       verdicts: "軌道修正 / ブロック / 拒否",
       disconnected: "ハーネスのカウンターを見るにはランタイムに接続してください。",
-      forDevelopers: "開発者向け"
+      forDevelopers: "開発者向け",
+      runtime: "Runtime",
+      startedByOtherClient: "別の Mokun クライアントが起動"
     },
     budget: {
       title: "タスクの予算",

@@ -25,6 +25,7 @@ import { changeSettingsRecord } from "../settings/save-settings-patch.js";
 import { appendCustomSlot, newSlotId } from "./provider-settings-model.js";
 import type { ProviderModelsState } from "./use-provider-models.js";
 import type { ProviderPaneData } from "./use-provider-pane-data.js";
+import type { SecretChange } from "../../domain/settings-secret-patch.js";
 
 export interface ProviderCommands {
   /** Whether the credential store holds a key for this provider. */
@@ -93,7 +94,7 @@ export function useProviderCommands(input: {
   models: ProviderModelsState;
   selectedId: string | null;
   announcer: Announcer;
-  onChanged: () => void;
+  onChanged: (change?: SecretChange) => void;
 }): ProviderCommands {
   const { actions, settingsActions, credentialBridge, data, models, announcer, onChanged } = input;
   const [present, setPresent] = useKeyPresence(credentialBridge, input.selectedId);
@@ -105,7 +106,7 @@ export function useProviderCommands(input: {
       settings: settingsActions,
       providers: actions,
       credentials: credentialBridge,
-      syncToRuntime: async () => onChanged(),
+      syncToRuntime: async (change) => onChanged(change),
       chooseModel: actions.chooseModel ?? (async () => false)
     }),
     [settingsActions, actions, credentialBridge, onChanged]

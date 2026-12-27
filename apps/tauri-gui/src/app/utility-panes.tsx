@@ -24,13 +24,14 @@ import { MemoryView } from "../features/memory/MemoryView.js";
 import { SkillsView } from "../features/skills/SkillsView.js";
 import { mcpBundleActions } from "./mcp-bundle-actions.js";
 import { skillImportActions } from "./skill-import-actions.js";
+import type { SecretChange } from "../domain/settings-secret-patch.js";
 
 export interface UtilityPanesInput {
   theme: ThemeMode;
   commands: AppCommands;
   actions: UtilityActions;
   credentialBridge: CredentialBridge | null;
-  syncSettingsToRuntime: () => Promise<void>;
+  syncSettingsToRuntime: (change?: SecretChange) => Promise<void>;
   connectionId: string | null;
   memoryEnabled: boolean;
   /** The memory list is per workspace: a new root reloads it. */
@@ -73,7 +74,7 @@ export function providersPaneNode(input: UtilityPanesInput): ReactNode {
         connectedProviders={input.connectedProviders}
         modelChoices={input.modelChoices}
         localEngine={input.localEngine}
-        onChanged={() => void syncSettingsToRuntime()}
+        onChanged={(change) => void syncSettingsToRuntime(change)}
       />
     </>
   );

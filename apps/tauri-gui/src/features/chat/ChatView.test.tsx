@@ -56,6 +56,8 @@ function view(overrides: Partial<ChatStoreView> = {}): ChatStoreView {
     approvalMode: "accept-edits",
     incognito: false,
     connection: "ready",
+    connectionFailure: null,
+    runtimeAttached: false,
     models: {
       activeModel: "test-model",
       activeProvider: null,

@@ -156,6 +156,6 @@ export function readCreatedSetup(value: unknown): CreatedDesignSetup | null {
  * `reason`, or the text of a runtime that sends none.
  */
 export function isUnknownMethod(answer: { error?: unknown; reason?: unknown }): boolean {
-  if (answer.reason === "unknown_action") return true;
+  if (typeof answer.reason === "string") return answer.reason === "unknown_action";
   return typeof answer.error === "string" && answer.error.startsWith("Unknown action");
 }

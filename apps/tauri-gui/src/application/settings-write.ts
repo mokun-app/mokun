@@ -24,7 +24,10 @@ export async function writeSettingsPatch(
   params: SettingsWriteParams = {}
 ): Promise<void> {
   const outcome = await port.command("patchSettings", { patch, ...params });
-  if (outcome.kind === "refused" && isUnknownMethod({ error: outcome.reason })) {
+  if (
+    outcome.kind === "refused" &&
+    isUnknownMethod({ error: outcome.reason, reason: outcome.cause })
+  ) {
     requireDone(await port.command("updateSettings", { settings: await whole(), ...params }));
     return;
   }

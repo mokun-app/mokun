@@ -197,3 +197,36 @@ export function connectionTransition(
 function stateReason(snapshot: ConnectionStoreSnapshot): string {
   return snapshot.lifecycle.state === "degraded" ? snapshot.lifecycle.reason : "unknown";
 }
+
+/** What the client tells its listeners. */
+export type ConnectionStatus =
+  | { state: "idle" }
+  | { state: "connecting" }
+  | { state: "ready"; info: RuntimeConnectionInfo }
+  | { state: "reconnecting"; previousConnectionId: string | null }
+  | { state: "failed"; message: string }
+  | { state: "incompatible"; message: string }
+  | { state: "stopped" };
+
+export function projectStatus(lifecycle: ConnectionLifecycleState): ConnectionStatus {
+  switch (lifecycle.state) {
+    case "idle":
+      return { state: "idle" };
+    case "connecting":
+      return { state: "connecting" };
+    case "ready":
+      return { state: "ready", info: lifecycle.info };
+    case "degraded":
+      return { state: "reconnecting", previousConnectionId: lifecycle.info.connectionId };
+    case "reconnecting":
+      return lifecycle.previousConnectionId === null
+        ? { state: "reconnecting", previousConnectionId: null }
+        : { state: "reconnecting", previousConnectionId: lifecycle.previousConnectionId };
+    case "failed":
+      return { state: "failed", message: lifecycle.message };
+    case "incompatible":
+      return { state: "incompatible", message: lifecycle.message };
+    case "stopped":
+      return { state: "stopped" };
+  }
+}

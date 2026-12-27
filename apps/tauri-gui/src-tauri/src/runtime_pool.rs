@@ -4,10 +4,8 @@
 //! path is a unique key. Opening another workspace or surface
 //! parks the runtime in front here instead of stopping it, so a chat running
 //! there keeps running and coming back attaches at once. The pool is bounded
-//! by the machine's memory and never lets go of a runtime that is mid-run:
-//! the runtime itself is asked (`GET /api/state`, its `sessionActivity`).
-//! The same probe gives the Code sidebar the activity of the chats in the
-//! parked runtimes. Lifecycle only: what a chat is doing is the runtime's.
+//! by the machine's memory and never lets go of a runtime with work under way
+//! (`runtime_busy.rs`). Lifecycle only: what one is doing is its own to say.
 
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
@@ -73,8 +71,7 @@ pub fn victims(
         .collect()
 }
 
-/// A chat is generating, or is parked on the user's approval or answer: stopping the runtime loses
-/// the run. `None` when the snapshot has no activity map.
+/// A chat is generating or parked on the user. `None`: the snapshot has no activity map.
 pub fn is_busy(state: &serde_json::Value) -> Option<bool> {
     let activity = state.get("sessionActivity")?.as_object()?;
     Some(activity.values().any(|row| {
@@ -298,7 +295,7 @@ fn held_by_terminals(app: &AppHandle, endpoints: &[Endpoint]) -> HashSet<String>
         .collect()
 }
 
-/// Lets go of the parked runtimes past the pool's capacity, never one that is mid-run or that a
+/// Lets go of the parked runtimes past the pool's capacity, never one with work under way or that a
 /// terminal holds. Only the would-be victims are asked; a busy one is replaced by the next
 /// idle candidate. The pool lock is held throughout, so a switch never takes a runtime that is
 /// being stopped.
@@ -328,13 +325,13 @@ pub async fn trim(app: AppHandle) {
         for key in unasked {
             asked.insert(key.clone());
             let endpoint = endpoints.iter().find(|endpoint| endpoint.workspace == key);
-            let snapshot = match (&client, endpoint) {
+            let working = match (&client, endpoint) {
                 (Some(client), Some(endpoint)) => {
-                    fetch_state(client, endpoint.port, &endpoint.token).await
+                    holds_work(client, endpoint.port, &endpoint.token).await
                 }
-                _ => None,
+                _ => true,
             };
-            if snapshot.as_ref().and_then(is_busy) != Some(false) {
+            if working {
                 busy.insert(key);
             }
         }
@@ -404,12 +401,15 @@ pub async fn sleep_workspace_runtime(
         return Err("a terminal in this workspace is running".to_owned());
     }
     let client = probe_client().ok_or_else(|| "probe client unavailable".to_owned())?;
-    let snapshot = fetch_state(&client, endpoint.port, &endpoint.token).await;
-    if snapshot.as_ref().and_then(is_busy) != Some(false) {
-        return Err("a chat in this workspace is working".to_owned());
+    if holds_work(&client, endpoint.port, &endpoint.token).await {
+        return Err("this workspace is still working".to_owned());
     }
     let stopped = pool.stop(&workspace).await;
     drop(pool);
     let _ = app.emit(KEEP_ALIVE_RESYNC_EVENT, ());
     Ok(stopped)
 }
+
+#[path = "runtime_busy.rs"]
+mod busy;
+pub use busy::holds_work;

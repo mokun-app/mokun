@@ -32,6 +32,7 @@ import { cycleMode, detailFetcher } from "./commands/chat.js";
 import { records, str } from "./commands/values.js";
 import { createDialogs } from "./dialogs.js";
 import { discoverRuntime, type DiscoveredRuntime } from "./runtime/discover.js";
+import { credentialNotice } from "./runtime/health.js";
 import { readPreferences } from "./runtime/preferences.js";
 import { original } from "./runtime/sanitize.js";
 import { createNodeTransport } from "./runtime/transport.js";
@@ -249,7 +250,9 @@ async function main(): Promise<void> {
   process.stderr.write("Starting Mokun…\n");
   const runtime: DiscoveredRuntime = await discoverRuntime(folder);
   const view = runtime.views ? randomUUID() : null;
-  const store = new ChatStore(createNodeTransport(runtime, locale(), view));
+  const store = new ChatStore(
+    createNodeTransport(runtime, locale(), view, () => discoverRuntime(folder))
+  );
   await store.connect(folder, "code");
 
   const tui = new TuiAltScreen(new ProcessTerminal(), false, undefined, {
@@ -300,6 +303,9 @@ async function main(): Promise<void> {
   await refreshCatalog(session);
   dialogs();
   if (runtime.note) app.say(runtime.note);
+  // Stays until something else is said, such as the key `/connect` just set.
+  const keyNotice = credentialNotice(runtime.modelCredential);
+  if (keyNotice) app.say(keyNotice, null);
 }
 
 main().catch((error: unknown) => {

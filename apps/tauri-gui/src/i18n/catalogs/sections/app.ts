@@ -241,7 +241,13 @@ const en = {
           "The connection to the Mokun runtime failed. Retry, or restart Mokun if it keeps failing.",
         incompatible:
           "The app and the runtime are different versions and need to match. Update or reinstall Mokun so both are the same version, then retry.",
-        stopped: "This chat can't continue until the runtime runs again. Retry to connect."
+        stopped: "This chat can't continue until the runtime runs again. Retry to connect.",
+        otherVersion:
+          "Another Mokun client with a different version serves this folder. Close it, or update both, then try again.",
+        otherWithoutSandbox:
+          "Another Mokun client has this folder open without the required command sandbox. Close it, then try again.",
+        otherSilent:
+          "Another Mokun client serves this folder but does not answer. Close it, then try again."
       }
     },
     cookies: {
@@ -1069,7 +1075,13 @@ export const app: SectionCatalogs<typeof en> = {
           incompatible:
             "App und Runtime haben unterschiedliche Versionen, müssen aber übereinstimmen. Aktualisiere oder installiere Mokun neu, damit beide dieselbe Version haben, und versuche es dann erneut.",
           stopped:
-            "Dieser Chat kann erst weitergehen, wenn die Runtime wieder läuft. Versuche erneut, dich zu verbinden."
+            "Dieser Chat kann erst weitergehen, wenn die Runtime wieder läuft. Versuche erneut, dich zu verbinden.",
+          otherVersion:
+            "Ein anderer Mokun-Client mit einer anderen Version bedient diesen Ordner. Schließe ihn oder aktualisiere beide und versuche es erneut.",
+          otherWithoutSandbox:
+            "Ein anderer Mokun-Client hat diesen Ordner ohne die erforderliche Befehls-Sandbox geöffnet. Schließe ihn und versuche es erneut.",
+          otherSilent:
+            "Ein anderer Mokun-Client bedient diesen Ordner, antwortet aber nicht. Schließe ihn und versuche es erneut."
         }
       },
       cookies: {
@@ -1897,7 +1909,13 @@ export const app: SectionCatalogs<typeof en> = {
           incompatible:
             "La app y el runtime tienen versiones distintas y deben coincidir. Actualiza o reinstala Mokun para que ambos tengan la misma versión y vuelve a intentarlo.",
           stopped:
-            "Este chat no puede continuar hasta que el runtime vuelva a ejecutarse. Reintenta para conectar."
+            "Este chat no puede continuar hasta que el runtime vuelva a ejecutarse. Reintenta para conectar.",
+          otherVersion:
+            "Otro cliente de Mokun con una versión distinta atiende esta carpeta. Ciérralo o actualiza ambos e inténtalo de nuevo.",
+          otherWithoutSandbox:
+            "Otro cliente de Mokun tiene abierta esta carpeta sin la sandbox de comandos obligatoria. Ciérralo e inténtalo de nuevo.",
+          otherSilent:
+            "Otro cliente de Mokun atiende esta carpeta, pero no responde. Ciérralo e inténtalo de nuevo."
         }
       },
       cookies: {
@@ -2752,7 +2770,13 @@ export const app: SectionCatalogs<typeof en> = {
           incompatible:
             "L’application et le runtime ont des versions différentes, qui doivent correspondre. Mettez à jour ou réinstallez Mokun pour qu’ils aient la même version, puis réessayez.",
           stopped:
-            "Ce chat ne peut pas continuer tant que le runtime n’est pas relancé. Réessayez pour vous connecter."
+            "Ce chat ne peut pas continuer tant que le runtime n’est pas relancé. Réessayez pour vous connecter.",
+          otherVersion:
+            "Un autre client Mokun, d’une version différente, s’occupe de ce dossier. Fermez-le ou mettez les deux à jour, puis réessayez.",
+          otherWithoutSandbox:
+            "Un autre client Mokun a ouvert ce dossier sans le bac à sable requis pour les commandes. Fermez-le, puis réessayez.",
+          otherSilent:
+            "Un autre client Mokun s’occupe de ce dossier, mais ne répond pas. Fermez-le, puis réessayez."
         }
       },
       cookies: {
@@ -3607,7 +3631,12 @@ export const app: SectionCatalogs<typeof en> = {
           failed: "与 Mokun 运行时的连接失败。请重试；如果仍然失败，请重启 Mokun。",
           incompatible:
             "应用和运行时的版本不同，二者必须一致。请更新或重新安装 Mokun，使两者版本相同，然后重试。",
-          stopped: "在运行时重新运行之前，此聊天无法继续。请重试连接。"
+          stopped: "在运行时重新运行之前，此聊天无法继续。请重试连接。",
+          otherVersion:
+            "另一个版本不同的 Mokun 客户端正在使用此文件夹。请将其关闭或将两者都更新，然后重试。",
+          otherWithoutSandbox:
+            "另一个 Mokun 客户端打开了此文件夹，但没有启用必需的命令沙盒。请将其关闭，然后重试。",
+          otherSilent: "另一个 Mokun 客户端正在使用此文件夹，但没有响应。请将其关闭，然后重试。"
         }
       },
       cookies: {
@@ -4397,7 +4426,13 @@ export const app: SectionCatalogs<typeof en> = {
           incompatible:
             "アプリとランタイムのバージョンが異なります。両方を同じバージョンにする必要があります。Mokun をアップデートまたは再インストールしてから再試行してください。",
           stopped:
-            "ランタイムが再び動くまで、このチャットは続けられません。再試行して接続してください。"
+            "ランタイムが再び動くまで、このチャットは続けられません。再試行して接続してください。",
+          otherVersion:
+            "バージョンの異なる別の Mokun クライアントがこのフォルダを使用しています。そのクライアントを終了するか、両方をアップデートしてから、もう一度お試しください。",
+          otherWithoutSandbox:
+            "別の Mokun クライアントが、必須のコマンド用サンドボックスなしでこのフォルダを開いています。そのクライアントを終了してから、もう一度お試しください。",
+          otherSilent:
+            "別の Mokun クライアントがこのフォルダを使用していますが、応答がありません。そのクライアントを終了してから、もう一度お試しください。"
         }
       },
       cookies: {

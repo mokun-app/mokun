@@ -47,7 +47,7 @@ import type { PendingMcpQueue } from "./use-pending-mcp.js";
 import { useSettingsSections } from "./use-settings-sections.js";
 import { useSettingsSurface } from "./use-settings-surface.js";
 import type { ShellLayoutWiring } from "./use-shell-layout.js";
-import { syncSettingsToRuntime as syncSettingsToRuntimeFn } from "./use-native-shell-wiring.js";
+import { useSecretSync } from "./sync-settings-secrets.js";
 import {
   customizeResourceNodes,
   providersPaneNode,
@@ -109,7 +109,7 @@ export function useAppDialogs(input: AppDialogsInput) {
 
   // After the keyring changes, push the settings so the native layer injects
   // the stored secrets before the runtime sees them.
-  const syncSettingsToRuntime = useCallback(() => syncSettingsToRuntimeFn(chatStore), [chatStore]);
+  const syncSettingsToRuntime = useSecretSync(chatStore);
   const presentSettings = useCallback((category?: string) => {
     setShell((prev) => shellSettingsPresented(prev, category ? appLanding(category) : undefined));
   }, []);

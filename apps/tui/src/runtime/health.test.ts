@@ -1,10 +1,10 @@
 import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import contract from "../../../../contracts/companion-protocol-version.json" with { type: "json" };
-import { protocolOutcome, readHealth } from "./health.js";
+import { credentialNotice, protocolOutcome, readHealth } from "./health.js";
 import { createNodeTransport } from "./transport.js";
 
 let server: Server | null = null;
@@ -46,6 +46,19 @@ describe("protocol check", () => {
   });
 });
 
+describe("model key notice", () => {
+  it("reads the runtime's answer and speaks only when the key needs the user", () => {
+    expect(readHealth({ modelCredential: "missing" }).modelCredential).toBe("missing");
+    expect(readHealth({ modelCredential: null })).not.toHaveProperty("modelCredential");
+    expect(credentialNotice("missing")).toBe(
+      "No model key in this runtime. Open the Mokun app once or run /connect."
+    );
+    expect(credentialNotice("rejected")).toContain("/connect");
+    expect(credentialNotice("expired")).toContain("/connect");
+    for (const fine of ["ok", "notRequired", undefined]) expect(credentialNotice(fine)).toBeNull();
+  });
+});
+
 describe("transport", () => {
   it("passes an answer through unchanged and names its view on every request", async () => {
     const content = "a\tb\u001b[2J";
@@ -65,5 +78,17 @@ describe("transport", () => {
     const endpoint = await runtime({ protocolVersion: 1 });
     await createNodeTransport(endpoint, "en").execute("c", { id: "1", method: "listSessions" });
     expect(endpoint.seen[0]).not.toHaveProperty("x-mokun-view");
+  });
+});
+
+describe("a runtime that is gone or ending", () => {
+  it("is looked up again, once, before the socket opens", async () => {
+    const next = await runtime({ protocolVersion: 1 });
+    const rediscover = vi.fn(async () => next);
+    // Nothing listens on port 1.
+    const transport = createNodeTransport({ port: 1, token: "old" }, "en", null, rediscover);
+    await expect(transport.connect("/w", "code", () => {})).rejects.toThrow("websocket failed");
+    expect(rediscover).toHaveBeenCalledTimes(1);
+    expect(next.seen[0]?.["x-mokun-token"]).toBe("t");
   });
 });

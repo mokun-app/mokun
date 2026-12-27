@@ -290,7 +290,7 @@ export function ChatView({
   const submitTopic = readSubmitTopic(view.stream.scalars.submitTopic);
   const liveActive = liveTurn !== null || view.stream.streamingText !== null || generating;
   const showTimeline = hasMessages || liveActive;
-  const connectionState = useConnectionNotice(view.connection, onRetryConnection, openingProject);
+  const connectionState = useConnectionNotice(view, onRetryConnection, openingProject);
   const connectionDown = connectionState.notice !== null;
   // Invalidated before the first snapshot: notice only. The welcome state
   // would claim an empty session while the transcript is still loading.

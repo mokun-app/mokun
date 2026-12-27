@@ -8,6 +8,7 @@
 
 import { useEffect, useState, type JSX } from "react";
 import type { StoreConnectionStatus } from "../../application/chat-store-view.js";
+import type { RuntimeFailureCode } from "../../domain/runtime-failure.js";
 import {
   connectionNotice,
   isPendingConnection,
@@ -33,12 +34,13 @@ export interface ConnectionNoticeState {
  * screen while a Retry is pending, so Retry does not flash the welcome card.
  */
 export function useConnectionNotice(
-  connection: StoreConnectionStatus,
+  view: { connection: StoreConnectionStatus; connectionFailure?: RuntimeFailureCode | null },
   onRetry: (() => void) | undefined,
   /** The project whose runtime is being opened: named while the connect is pending. */
   opening?: string,
   graceMs: number = CONNECT_GRACE_MS
 ): ConnectionNoticeState {
+  const { connection, connectionFailure = null } = view;
   const pending = isPendingConnection(connection);
   const [pendingSince, setPendingSince] = useState<number | null>(null);
   const [now, setNow] = useState(0);
@@ -61,7 +63,7 @@ export function useConnectionNotice(
   }, [connection]);
 
   const pendingForMs = pendingSince === null ? 0 : Math.max(0, now - pendingSince);
-  const derived = connectionNotice(connection, pendingForMs, graceMs, opening);
+  const derived = connectionNotice(connection, pendingForMs, graceMs, opening, connectionFailure);
   const retrying = retryNotice !== null && pending;
   const notice = derived ?? (retrying ? retryNotice : null);
 

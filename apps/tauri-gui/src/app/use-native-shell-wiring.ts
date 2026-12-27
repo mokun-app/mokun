@@ -6,7 +6,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
-import { isRecord } from "../domain/is-record.js";
 import { shellModalDismissed, type AppShellState } from "../application/app-shell-store.js";
 import type { ClientSurface } from "../application/design-shell.js";
 import { shellSettingsPresented } from "../application/settings-shell.js";
@@ -409,11 +408,4 @@ export function useNativeShellWiring(input: NativeShellWiringInput): NativeShell
     stopRuntime,
     dispatchCommand
   };
-}
-
-/** Utility executeRaw wrapper (settings secret round-trip). */
-export async function syncSettingsToRuntime(chatStore: ChatStore): Promise<void> {
-  const outcome = await chatStore.executeRaw("getSettings", undefined);
-  if (outcome.kind !== "ok" || !isRecord(outcome.result)) return;
-  await chatStore.executeRaw("updateSettings", { settings: outcome.result });
 }

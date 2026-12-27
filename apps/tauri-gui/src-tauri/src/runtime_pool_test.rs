@@ -4,8 +4,8 @@ use std::time::{Duration, Instant};
 use serde_json::json;
 
 use crate::runtime_pool::{
-    capacity, is_busy, parked_serves, runtime_state, should_park, should_take_parked, victims,
-    CEILING_SLOTS, ESTIMATED_FOOTPRINT, FLOOR_SLOTS,
+    capacity, holds_work, is_busy, parked_serves, runtime_state, should_park, should_take_parked,
+    victims, CEILING_SLOTS, ESTIMATED_FOOTPRINT, FLOOR_SLOTS,
 };
 
 const GIB: u64 = 1024 * 1024 * 1024;
@@ -111,4 +111,60 @@ fn a_parked_runtime_serves_only_its_own_surface_and_folder() {
     assert!(parked_serves(chat, "/data/chat/", "chat"));
     assert!(!parked_serves(chat, "/data/chat", "code"));
     assert!(!parked_serves(chat, "/work/a", "chat"));
+}
+
+/// A runtime answering each request by its path, until the test ends.
+async fn activity_runtime(routes: &'static [(&'static str, u16, &'static str)]) -> u16 {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind");
+    let port = listener.local_addr().expect("address").port();
+    tokio::spawn(async move {
+        while let Ok((mut socket, _)) = listener.accept().await {
+            let mut buffer = [0u8; 2048];
+            let read = socket.read(&mut buffer).await.unwrap_or(0);
+            let request = String::from_utf8_lossy(&buffer[..read]).into_owned();
+            let (status, body) = routes
+                .iter()
+                .find(|(path, ..)| request.starts_with(&format!("GET {path} ")))
+                .map_or((404, "{}"), |(_, status, body)| (*status, *body));
+            let answer = format!(
+                "HTTP/1.1 {status} X\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            let _ = socket.write_all(answer.as_bytes()).await;
+        }
+    });
+    port
+}
+
+const IDLE_CHATS: &str = r#"{"sessionActivity":{"s1":{"generating":false}}}"#;
+
+#[tokio::test]
+async fn eviction_asks_the_runtime_whether_it_holds_work() {
+    let client = reqwest::Client::builder()
+        .no_proxy()
+        .build()
+        .expect("client");
+    // Work without a generating chat (a script run, an index pass) keeps the runtime.
+    for (routes, busy) in [
+        (
+            &[
+                ("/api/activity", 200, r#"{"busy":true,"work":"working"}"#),
+                ("/api/state", 200, IDLE_CHATS),
+            ][..],
+            true,
+        ),
+        (&[("/api/activity", 200, r#"{"busy":false}"#)][..], false),
+        // No route: the chats' rows decide.
+        (&[("/api/state", 200, IDLE_CHATS)][..], false),
+        (&[][..], true),
+        // Shutting down or unreadable: not stopped by the pool.
+        (&[("/api/activity", 503, "{}")][..], true),
+        (&[("/api/activity", 200, "{}")][..], true),
+    ] {
+        let port = activity_runtime(routes).await;
+        assert_eq!(holds_work(&client, port, "t").await, busy, "{routes:?}");
+    }
 }

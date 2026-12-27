@@ -3,7 +3,7 @@
 use tauri::{AppHandle, State};
 
 use crate::app_state::{run_blocking, AppState};
-use crate::runtime_connection::{IpcRequest, IpcResponse};
+use crate::runtime_connection::{refusal_envelope, ConnectionError, IpcRequest, IpcResponse};
 use crate::settings_secrets::inject_settings_secrets;
 use crate::{project_addressing, renderer_paths};
 
@@ -40,11 +40,26 @@ pub(crate) async fn execute_runtime_action(
             .await?,
         );
     }
-    state
-        .connections
-        .execute(&connection_id, request)
-        .await
-        .map_err(|error| error.to_string())
+    let id = request.id.clone();
+    let answer = state.connections.execute(&connection_id, request).await;
+    named_refusal(&id, answer).map_err(|error| error.to_string())
+}
+
+/// A refusal that says why (`reason`) or that the method does not exist ran
+/// nothing: it reaches the renderer as the runtime's own envelope. Any other
+/// failure stays a transport error, whose outcome the renderer treats as unknown.
+pub(crate) fn named_refusal(
+    request_id: &str,
+    answer: Result<IpcResponse, ConnectionError>,
+) -> Result<IpcResponse, ConnectionError> {
+    match answer {
+        Err(ConnectionError::Refused { ref error, .. })
+            if error.reason.is_some() || error.code == 404 =>
+        {
+            refusal_envelope(request_id, answer)
+        }
+        other => other,
+    }
 }
 
 /// The root of chat project `project_id`, as the runtime lists it (`project_addressing`).

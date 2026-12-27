@@ -28,7 +28,7 @@ const en = {
     alreadyAsleep: "Already asleep",
     terminalRunning: "A terminal is still running here. Close its tab to put the project to sleep.",
     remove: "Remove from list",
-    sleepFailed: "A chat here is working. Put it to sleep when it is done."
+    sleepFailed: "Work is still running here. Put it to sleep when it is done."
   },
   move: {
     menu: "Move to project…",
@@ -103,7 +103,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
       terminalRunning:
         "Hier läuft noch ein Terminal. Schließe seinen Tab, um das Projekt schlafen zu legen.",
       remove: "Aus der Liste entfernen",
-      sleepFailed: "Hier arbeitet gerade ein Chat. Leg das Projekt schlafen, wenn er fertig ist."
+      sleepFailed: "Hier läuft noch Arbeit. Leg das Projekt schlafen, wenn sie fertig ist."
     },
     move: {
       menu: "In Projekt verschieben…",
@@ -179,7 +179,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
       terminalRunning:
         "Aquí sigue funcionando un terminal. Cierra su pestaña para poner el proyecto en reposo.",
       remove: "Quitar de la lista",
-      sleepFailed: "Un chat de aquí está trabajando. Ponlo en reposo cuando termine."
+      sleepFailed: "Aquí aún hay trabajo en curso. Ponlo en reposo cuando termine."
     },
     move: {
       menu: "Mover a un proyecto…",
@@ -255,7 +255,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
         "Un terminal est encore en cours d’exécution ici. Fermez son onglet pour mettre le projet en veille.",
       remove: "Retirer de la liste",
       sleepFailed:
-        "Un chat est en cours de travail ici. Mettez le projet en veille une fois terminé."
+        "Un travail est encore en cours ici. Mettez le projet en veille une fois terminé."
     },
     move: {
       menu: "Déplacer vers un projet…",
@@ -332,7 +332,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
       terminalRunning:
         "ここではターミナルがまだ実行中です。タブを閉じるとプロジェクトをスリープできます。",
       remove: "リストから削除",
-      sleepFailed: "ここではチャットが作業中です。終わってからスリープさせてください。"
+      sleepFailed: "ここではまだ処理が実行中です。終わってからスリープさせてください。"
     },
     move: {
       menu: "プロジェクトへ移動…",
@@ -404,7 +404,7 @@ export const chatTree: SectionCatalogs<typeof en> = {
       alreadyAsleep: "已处于休眠状态",
       terminalRunning: "此处仍有终端在运行。关闭它的标签页后才能让项目休眠。",
       remove: "从列表中移除",
-      sleepFailed: "此处有聊天正在工作。等它完成后再让项目休眠。"
+      sleepFailed: "这里仍有任务在进行。等它完成后再让项目休眠。"
     },
     move: {
       menu: "移动到项目…",

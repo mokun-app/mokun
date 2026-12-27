@@ -36,7 +36,7 @@ import { useChatStore } from "./AppProviders.js";
 import { useIpcActions } from "./use-ipc-actions.js";
 import { createImportDeps } from "./import-ports.js";
 import { loadChatToolCatalog } from "./chat-tool-catalog-port.js";
-import { syncSettingsToRuntime } from "./use-native-shell-wiring.js";
+import { syncSettingsToRuntime } from "./sync-settings-secrets.js";
 
 function settingsPorts(chatStore: ChatStore): OnboardingDeps["settings"] {
   return {
@@ -177,7 +177,7 @@ function OnboardingBody({
         settings,
         providers: actions.providersActions,
         credentials: credentialsAvailable() ? createCredentialBridge() : null,
-        syncToRuntime: () => syncSettingsToRuntime(chatStore),
+        syncToRuntime: (change) => syncSettingsToRuntime(chatStore, change),
         chooseModel: async (model, provider) => {
           const outcome = await chatStore.executeRaw("setModel", { model, provider });
           return (

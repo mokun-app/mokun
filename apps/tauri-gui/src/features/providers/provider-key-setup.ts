@@ -29,6 +29,7 @@ import {
 } from "./provider-settings-model.js";
 import { changeSettingsRecord, type SettingsRecordPort } from "../settings/save-settings-patch.js";
 import { uiText } from "../../i18n/ui-text.js";
+import type { SecretChange } from "../../domain/settings-secret-patch.js";
 
 export interface ProviderSetupPorts {
   settings: SettingsRecordPort;
@@ -37,8 +38,8 @@ export interface ProviderSetupPorts {
     getModels: (provider?: string) => Promise<ProviderModelsResult>;
   };
   credentials: CredentialBridge | null;
-  /** Pushes the stored secrets to the runtime (native injects them). */
-  syncToRuntime: () => Promise<void>;
+  /** Pushes stored secrets to the runtime (native injects them): what it lacks and `change`. */
+  syncToRuntime: (change?: SecretChange) => Promise<void>;
   /** Makes `model` of `provider` the one the chats use. */
   chooseModel: (model: string, provider: string) => Promise<boolean>;
 }
@@ -63,7 +64,13 @@ export async function storeProviderKey(
     (record) => applyProviderDrafts(record, entry.id, () => EMPTY_FIELD, entry).next
   );
   await ports.credentials.set(field, key.trim());
-  await ports.syncToRuntime();
+  await ports.syncToRuntime({ changed: [field] });
+}
+
+/** Takes a stored key back: out of the OS store, then out of the runtime. */
+export async function forgetProviderKey(ports: ProviderPanePorts, field: string): Promise<void> {
+  await ports.credentials?.clear(field);
+  await ports.syncToRuntime({ removed: [field] });
 }
 
 /** The models the stored key unlocks: the connection test's list, else a plain fetch. */

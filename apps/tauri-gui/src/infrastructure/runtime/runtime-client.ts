@@ -9,8 +9,8 @@
 import {
   classifyExecuteResult,
   decodeIpcResponse,
-  type MokunSurfaceMode,
   type ExecuteOutcome,
+  type MokunSurfaceMode,
   type IpcRequest,
   type IpcResponse,
   type RuntimeConnectionInfo,
@@ -20,13 +20,18 @@ import {
 import {
   connectionTransition,
   INITIAL_CONNECTION_STORE,
-  type ConnectionLifecycleState,
+  projectStatus,
+  type ConnectionStatus,
   type ConnectionStoreEvent,
   type ConnectionStoreSnapshot
 } from "./runtime-connection-store.js";
 import { buildIpcActionRequest } from "./ipc-action-request.js";
 import { timeSession, timeSessionAsync } from "./session-timing.js";
 import { unknownErrorMessage, toError } from "../../domain/unknown-error.js";
+import { runtimeFailureCode } from "../../domain/runtime-failure.js";
+import { isIncompatible, isSnapshotShape, refusedAsEnding } from "./runtime-answers.js";
+
+export type { ConnectionStatus };
 
 const SNAPSHOT_TIMEOUT_MS = 10_000;
 const RECONNECT_BASE_DELAY_MS = 250;
@@ -78,15 +83,6 @@ export interface TransportAdapter {
   disconnect(connectionId: string): Promise<void>;
 }
 
-export type ConnectionStatus =
-  | { state: "idle" }
-  | { state: "connecting" }
-  | { state: "ready"; info: RuntimeConnectionInfo }
-  | { state: "reconnecting"; previousConnectionId: string | null }
-  | { state: "failed"; message: string }
-  | { state: "incompatible"; message: string }
-  | { state: "stopped" };
-
 interface ConnectionAttempt {
   epoch: number;
   connectionId: string | null;
@@ -99,26 +95,6 @@ interface ConnectionAttempt {
   snapshot: Promise<void>;
   rejectFailure: (error: Error) => void;
   failure: Promise<never>;
-}
-
-function errorMessage(error: unknown): string {
-  return unknownErrorMessage(error);
-}
-
-function asError(error: unknown): Error {
-  return toError(error);
-}
-
-function isSnapshotShape(event: RuntimeStreamEvent): boolean {
-  if (event.kind !== "state" || typeof event.data !== "object" || event.data === null) {
-    return false;
-  }
-  const runtimeInstanceId = (event.data as Record<string, unknown>).runtimeInstanceId;
-  return typeof runtimeInstanceId === "string" && runtimeInstanceId.length > 0;
-}
-
-function isIncompatible(message: string): boolean {
-  return message.toLowerCase().includes("protocol mismatch") || message.includes("build mismatch");
 }
 
 export class RuntimeClient {
@@ -182,7 +158,7 @@ export class RuntimeClient {
       return await this.startAttempt(epoch);
     } catch (error) {
       if (epoch !== this.epoch || this.explicitStop) throw error;
-      const message = errorMessage(error);
+      const message = unknownErrorMessage(error);
       this.transition(
         isIncompatible(message)
           ? { type: "incompatible", message }
@@ -213,11 +189,26 @@ export class RuntimeClient {
     options?.signal?.throwIfAborted();
     const id = options?.requestId ?? defaultRequestId();
     const connectionId = this.activeConnectionId;
+    const epoch = this.epoch;
+    const request = buildIpcActionRequest(id, method, params, options?.sessionId);
+    const answer = await this.send(connectionId, request, options);
+    if (answer.kind !== "envelopeError" || answer.reason !== "runtime_ending") return answer;
+    // Nothing ran: once the client has a runtime again, the same request goes once more.
+    const next = await this.reachAgain(connectionId, epoch);
+    return next === null ? answer : this.send(next, request, options);
+  }
+
+  private async send(
+    connectionId: string,
+    request: IpcRequest,
+    options?: { signal?: AbortSignal; projectId?: string }
+  ): Promise<ExecuteOutcome> {
+    const { id } = request;
     const requestEpoch = this.epoch;
     const raw = await timeSessionAsync("rpc", () =>
       this.transport.execute(
         connectionId,
-        buildIpcActionRequest(id, method, params, options?.sessionId),
+        request,
         options?.signal || options?.projectId
           ? {
               ...(options.signal ? { signal: options.signal } : {}),
@@ -226,6 +217,11 @@ export class RuntimeClient {
           : undefined
       )
     );
+    const decoded: IpcResponse | null = raw.ok ? decodeIpcResponse(raw.body) : null;
+    // Refused before the runtime read the request, so it names no id and holds even if the
+    // socket has gone since.
+    const ending = refusedAsEnding(decoded, id);
+    if (ending) return ending;
     if (requestEpoch !== this.epoch || this.activeConnectionId !== connectionId) {
       return {
         kind: "transportError",
@@ -236,7 +232,6 @@ export class RuntimeClient {
     if (!raw.ok) {
       return { kind: "transportError", id, message: raw.transportError ?? "transport failed" };
     }
-    const decoded: IpcResponse | null = decodeIpcResponse(raw.body);
     if (!decoded) {
       return { kind: "transportError", id, message: "malformed response envelope" };
     }
@@ -244,6 +239,16 @@ export class RuntimeClient {
       return { kind: "transportError", id, message: "response id mismatch" };
     }
     return classifyExecuteResult(decoded);
+  }
+
+  /** The connection that replaced an ending runtime's, through the reconnect path; else null. */
+  private async reachAgain(lost: string, epoch: number): Promise<string | null> {
+    if (this.activeConnectionId === lost) {
+      this.beginReconnect({ connectionId: lost, reason: "runtime-exit" });
+    }
+    await this.reconnectTask;
+    const next = this.activeConnectionId;
+    return this.epoch === epoch && !this.explicitStop && next !== lost ? next : null;
   }
 
   reportStreamInvalidation(connectionId: string, reason: string): void {
@@ -480,7 +485,7 @@ export class RuntimeClient {
         return;
       } catch (error) {
         if (!this.isCurrent(epoch) || this.explicitStop) return;
-        const message = errorMessage(error);
+        const message = unknownErrorMessage(error);
         if (isIncompatible(message)) {
           this.transition({ type: "incompatible", message });
           return;
@@ -489,10 +494,12 @@ export class RuntimeClient {
       }
     }
     if (this.isCurrent(epoch) && !this.explicitStop) {
-      this.transition({
-        type: "connectFailed",
-        message: `runtime reconnect failed after ${MAX_RECONNECT_ATTEMPTS} attempts (${loss.reason})${lastMessage ? `: ${lastMessage}` : ""}`
-      });
+      // A coded failure keeps its code in front.
+      const message =
+        lastMessage && runtimeFailureCode(lastMessage)
+          ? lastMessage
+          : `runtime reconnect failed after ${MAX_RECONNECT_ATTEMPTS} attempts (${loss.reason})${lastMessage ? `: ${lastMessage}` : ""}`;
+      this.transition({ type: "connectFailed", message });
     }
   }
 
@@ -507,7 +514,7 @@ export class RuntimeClient {
   private failAttempt(attempt: ConnectionAttempt, error: unknown): void {
     if (attempt.failed) return;
     attempt.failed = true;
-    const failure = asError(error);
+    const failure = toError(error);
     attempt.rejectFailure(failure);
     attempt.rejectSnapshot(failure);
   }
@@ -527,29 +534,6 @@ export class RuntimeClient {
     this.lifecycle = connectionTransition(this.lifecycle, event);
     this.status = projectStatus(this.lifecycle.lifecycle);
     for (const listener of this.listeners) listener(this.status);
-  }
-}
-
-function projectStatus(lifecycle: ConnectionLifecycleState): ConnectionStatus {
-  switch (lifecycle.state) {
-    case "idle":
-      return { state: "idle" };
-    case "connecting":
-      return { state: "connecting" };
-    case "ready":
-      return { state: "ready", info: lifecycle.info };
-    case "degraded":
-      return { state: "reconnecting", previousConnectionId: lifecycle.info.connectionId };
-    case "reconnecting":
-      return lifecycle.previousConnectionId === null
-        ? { state: "reconnecting", previousConnectionId: null }
-        : { state: "reconnecting", previousConnectionId: lifecycle.previousConnectionId };
-    case "failed":
-      return { state: "failed", message: lifecycle.message };
-    case "incompatible":
-      return { state: "incompatible", message: lifecycle.message };
-    case "stopped":
-      return { state: "stopped" };
   }
 }
 

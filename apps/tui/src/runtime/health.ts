@@ -9,6 +9,19 @@ export const PROTOCOL_VERSION: number = contract.protocolVersion;
 export interface RuntimeHealth {
   /** The runtime keeps a focused chat per `x-mokun-view`, so switching here moves no other window. */
   views: boolean;
+  /** `ok`, `missing`, `rejected`, `expired` or `notRequired`; absent from a runtime that says none. */
+  modelCredential?: string;
+}
+
+const CREDENTIAL_NOTICES: ReadonlyMap<string, string> = new Map([
+  ["missing", "No model key in this runtime. Open the Mokun app once or run /connect."],
+  ["rejected", "The model key was rejected. Run /connect to set it again."],
+  ["expired", "The model sign-in has expired. Run /connect to sign in again."]
+]);
+
+/** What the start says about the model key; null when nothing is wrong with it. */
+export function credentialNotice(credential: string | undefined): string | null {
+  return (credential && CREDENTIAL_NOTICES.get(credential)) || null;
 }
 
 /** The rule and cases of `contracts/companion-protocol-version.json`. */
@@ -28,5 +41,9 @@ export function readHealth(body: unknown): RuntimeHealth {
       `The runtime speaks protocol ${String(health.protocolVersion)}, this client ${PROTOCOL_VERSION}. Update ${older}.`
     );
   }
-  return { views: Array.isArray(health.features) && health.features.includes("views") };
+  const credential = health.modelCredential;
+  return {
+    views: Array.isArray(health.features) && health.features.includes("views"),
+    ...(typeof credential === "string" ? { modelCredential: credential } : {})
+  };
 }

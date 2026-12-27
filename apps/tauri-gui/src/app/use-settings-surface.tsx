@@ -47,6 +47,7 @@ import { DiagnosticsCard } from "../features/settings/DiagnosticsCard.js";
 import { OpenSourceLicensesCard } from "../features/settings/OpenSourceLicenses.js";
 import { LiveDeveloperDiagnostics } from "./LiveDeveloperDiagnostics.js";
 import type { SettingsCategory } from "../features/settings/SettingsView.js";
+import type { SecretChange } from "../domain/settings-secret-patch.js";
 
 export interface CredentialSetter {
   set: (field: string, value: string) => Promise<void>;
@@ -74,7 +75,7 @@ export interface SettingsSurfaceInput {
   /** Closes the window and replays the first-launch tour. */
   onShowWelcome: () => void;
   /** Push settings after a keyring write so the native layer injects secrets. */
-  onSecretsChanged: () => Promise<void> | void;
+  onSecretsChanged: (change?: SecretChange) => Promise<void> | void;
 }
 
 export interface SettingsSurface {
@@ -136,7 +137,7 @@ export function useSettingsSurface(input: SettingsSurfaceInput): SettingsSurface
       credentialBridge
         ? async (key: string, value: string): Promise<void> => {
             await credentialBridge.set(key, value);
-            await onSecretsChanged();
+            await onSecretsChanged({ changed: [key] });
           }
         : null,
     [credentialBridge, onSecretsChanged]

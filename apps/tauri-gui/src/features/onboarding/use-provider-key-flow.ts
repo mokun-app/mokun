@@ -14,6 +14,7 @@ import type { ProviderEntry } from "../providers/provider-catalog.js";
 import {
   enableCheckedModels,
   fetchProviderModels,
+  forgetProviderKey,
   removeServerSlot,
   saveServerSlot,
   storeProviderKey
@@ -112,7 +113,7 @@ export function useProviderKeyFlow(
     const field = secretFieldForProvider(target.entry.id);
     // A key for a provider that had none is taken back; a key that was there stays.
     if (!storedNew || keySaved || !field || !deps.setup.credentials) return null;
-    return deps.setup.credentials.clear(field).then(() => deps.setup.syncToRuntime());
+    return forgetProviderKey(deps.setup, field);
   };
 
   const cancel = async (): Promise<void> => {

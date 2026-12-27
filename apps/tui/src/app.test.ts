@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { TUI } from "@earendil-works/pi-tui";
 
 import type { ChatStore } from "../../tauri-gui/src/application/chat-store.js";
@@ -31,5 +31,23 @@ describe("dismissTop", () => {
     expect(app.hasOverlay()).toBe(true);
     app.dismissTop();
     expect(app.hasOverlay()).toBe(false);
+  });
+});
+
+describe("say", () => {
+  it("clears an outcome after a while, but keeps a standing line until the next one", () => {
+    vi.useFakeTimers();
+    try {
+      const app = host();
+      app.say("No model key", null);
+      vi.advanceTimersByTime(60_000);
+      expect(app.notice).toBe("No model key");
+      app.say("API key set");
+      expect(app.notice).toBe("API key set");
+      vi.advanceTimersByTime(60_000);
+      expect(app.notice).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

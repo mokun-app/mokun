@@ -11,6 +11,7 @@
 
 import type { StoreConnectionStatus } from "../chat-store-view.js";
 import { CONNECT_GRACE_MS } from "../../infrastructure/runtime/runtime-client.js";
+import type { RuntimeFailureCode } from "../../domain/runtime-failure.js";
 import { uiText } from "../../i18n/ui-text.js";
 
 /** Short label (tooltips, Session popover); also the title of a settled notice. */
@@ -58,6 +59,13 @@ const DETAIL: Record<ConnectionNoticeKind, string> = {
   stopped: uiText("app.domain.connection.detail.stopped")
 };
 
+/** A failure the shell named says its own next step. */
+const FAILURE_DETAIL: Record<RuntimeFailureCode, string> = {
+  protocol_mismatch: uiText("app.domain.connection.detail.otherVersion"),
+  sandbox_floor: uiText("app.domain.connection.detail.otherWithoutSandbox"),
+  unreachable: uiText("app.domain.connection.detail.otherSilent")
+};
+
 const GLYPH: Record<ConnectionNoticeKind, string> = {
   opening: "folder-open",
   slow: "hourglass",
@@ -66,11 +74,15 @@ const GLYPH: Record<ConnectionNoticeKind, string> = {
   stopped: "plug"
 };
 
-function notice(kind: ConnectionNoticeKind, title: string): ConnectionNotice {
+function notice(
+  kind: ConnectionNoticeKind,
+  title: string,
+  failure: RuntimeFailureCode | null = null
+): ConnectionNotice {
   return {
     kind,
     title,
-    detail: DETAIL[kind],
+    detail: failure ? FAILURE_DETAIL[failure] : DETAIL[kind],
     role: kind === "failed" || kind === "incompatible" ? "alert" : "status",
     glyph: GLYPH[kind]
   };
@@ -87,7 +99,8 @@ export function connectionNotice(
   connection: StoreConnectionStatus | undefined,
   pendingForMs: number,
   graceMs: number = CONNECT_GRACE_MS,
-  opening?: string
+  opening?: string,
+  failure: RuntimeFailureCode | null = null
 ): ConnectionNotice | null {
   switch (connection) {
     case "ready":
@@ -95,7 +108,7 @@ export function connectionNotice(
     case "failed":
     case "incompatible":
     case "stopped":
-      return notice(connection, connectionLabel(connection));
+      return notice(connection, connectionLabel(connection), failure);
     default:
       if (pendingForMs >= graceMs) return notice("slow", uiText("app.domain.connection.slowTitle"));
       // A dropped connection coming back is not a project being opened.
