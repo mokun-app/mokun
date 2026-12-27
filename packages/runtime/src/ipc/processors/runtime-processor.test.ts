@@ -7,7 +7,9 @@ describe("releaseRuntime", () => {
   const lifecycle = (kept: boolean) => ({
     identity: vi.fn(),
     release: vi.fn(() => kept),
-    requestStarted: vi.fn(() => () => {})
+    requestStarted: vi.fn(() => () => {}),
+    work: vi.fn(() => "idle" as const),
+    ending: vi.fn(() => false)
   });
 
   it("answers what the lifetime owner decided", async () => {

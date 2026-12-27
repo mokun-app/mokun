@@ -4,7 +4,7 @@
 // no question waiting.
 // Agent schedules and folder triggers do not keep a runtime: they fire while one runs, as
 // with a closed app, and a run that has started is work until it ends.
-import type { RuntimeLifetime } from "@mokun/runtime";
+import type { RuntimeLifetime, RuntimeWork } from "@mokun/runtime";
 
 /**
  * How long a shared runtime stays with nothing to do: long enough for a client to restart
@@ -25,7 +25,7 @@ export const UNATTENDED_ASK_LIMIT_MS = 12 * 60 * 60_000;
  */
 const LIFETIME_TICK_MS = 5_000;
 
-export type RuntimeWork = "working" | "waiting" | "idle";
+export type { RuntimeWork };
 
 export interface LifetimeHost {
   /** Open sockets of local clients and phones. */
@@ -51,7 +51,12 @@ export interface RuntimeLifetimeControl {
    */
   handOver(): boolean;
   /** A request is being answered; call the returned function once it is done. */
-  request(): () => void;
+  request(kind?: "action"): () => void;
+  /**
+   * What would be lost by ending now, clients and grace aside: the one answer for the tick
+   * and for `/api/activity`.
+   */
+  work(): RuntimeWork;
   stop(): void;
 }
 
@@ -69,18 +74,20 @@ export function createRuntimeLifetime(
   let before: RuntimeWork = "working";
   let last = Date.now();
   let answering = 0;
+  let acting = 0;
   let requested = false;
 
   const stop = (): void => {
     if (timer) clearInterval(timer);
     timer = null;
   };
+  const ownWork = (): RuntimeWork => (acting > 0 ? "working" : host.work());
   const tick = (): void => {
     // Counted per tick and capped, so time the machine slept does not end a runtime.
     const step = Math.min(Date.now() - last, 2 * tickMs);
     last = Date.now();
     const busy = host.clients() > 0 || answering > 0 || requested;
-    const work = busy ? "working" : host.work();
+    const work = busy ? "working" : ownWork();
     requested = false;
     // A stretch counts from the first check that saw it, so nothing ends early.
     idleMs = work === "idle" && before === "idle" ? idleMs + step : 0;
@@ -107,14 +114,17 @@ export function createRuntimeLifetime(
       host.shared();
       return true;
     },
-    request() {
+    work: ownWork,
+    request(kind) {
       answering += 1;
+      if (kind === "action") acting += 1;
       requested = true;
       let done = false;
       return () => {
         if (done) return;
         done = true;
         answering -= 1;
+        if (kind === "action") acting -= 1;
         requested = true;
       };
     },

@@ -149,6 +149,18 @@ describe("patchSettings", () => {
     expect(context.broadcastState).toHaveBeenCalledTimes(1);
   });
 
+  it("counts as the host's key handoff only when the patch says so", async () => {
+    const received = vi.spyOn(hostKeyHandoff, "received");
+    const { context } = patching();
+    await handleSettingsAction(context, "patchSettings", {
+      patch: { openRouterApiKey: "sk-test-key" }
+    });
+    expect(received).not.toHaveBeenCalled();
+    await handleSettingsAction(context, "patchSettings", { patch: {}, hostKeys: true });
+    expect(received).toHaveBeenCalledTimes(1);
+    received.mockRestore();
+  });
+
   it("refuses an unknown key as a bad request before anything is queued", async () => {
     const { patchSettings, context } = patching();
     await expect(

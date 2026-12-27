@@ -1,6 +1,7 @@
 /** What stands in front of every route: CORS headers, the pairing door, token check, URL parse. */
 
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { IpcError } from "./browser.js";
 import { HOST_TIME_ZONE_HEADER, noteHostTimeZone } from "../agent/agent-runs/host-time-zone.js";
 import {
   COMPANION_PAIR_PATH,
@@ -11,11 +12,12 @@ import {
 import type { IpcAuthThrottle } from "./ipc-auth-throttle.js";
 import type { RuntimeLifecyclePort } from "./runtime-lifecycle-port.js";
 import { answerJson, parseRequestUrl } from "./ipc-crash-boundary.js";
+import { IPC_OBSERVING_ROUTES } from "./method-risk-map.js";
 
 export interface IpcRequestGate {
   companionAccess: CompanionAccess | undefined;
   authThrottle: IpcAuthThrottle;
-  /** Told of every admitted request until its response closed. */
+  /** Told of every admitted request that uses the runtime, until its response closed. */
   lifecycle?: RuntimeLifecyclePort | undefined;
   identify(candidate: unknown, remote: string): IpcClientIdentity | null;
 }
@@ -68,7 +70,23 @@ export function admitIpcRequest(
     answerJson(res, 400, { error: "Bad request URL" });
     return { admitted: false, answered: undefined };
   }
-  const answered = gate.lifecycle?.requestStarted();
-  if (answered) res.once("close", answered);
+  if (gate.lifecycle?.ending()) {
+    refuseEnding(res);
+    return { admitted: false, answered: undefined };
+  }
+  if (!IPC_OBSERVING_ROUTES.has(url.pathname)) {
+    const answered = gate.lifecycle?.requestStarted();
+    if (answered) res.once("close", answered);
+  }
   return { admitted: true, url, identity: identity ?? { kind: "shared" } };
+}
+
+/** Nothing of the request ran: the client gets a runtime again (`runtime ensure`) and retries. */
+function refuseEnding(res: ServerResponse): void {
+  const error: IpcError = {
+    code: 503,
+    message: "This runtime is shutting down",
+    reason: "runtime_ending"
+  };
+  answerJson(res, 503, { id: "unknown", error });
 }

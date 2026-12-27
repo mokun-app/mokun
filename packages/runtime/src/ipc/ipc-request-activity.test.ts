@@ -26,7 +26,8 @@ function port() {
       open.count += 1;
       open.started += 1;
       return () => void (open.count -= 1);
-    }
+    },
+    ending: () => false
   } as unknown as RuntimeLifecyclePort;
   return { open, lifecycle };
 }

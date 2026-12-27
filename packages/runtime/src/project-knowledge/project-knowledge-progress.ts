@@ -71,6 +71,8 @@ export class FolderIndexProgressTracker implements FolderIndexProgressSink {
   private remaining = 0;
   private embeddingsExpected = false;
   private extractionOpen = false;
+  /** The pass was finished: later batches (a watcher edit) count, without reopening a stage. */
+  private finished = false;
   private extractedChars = 0;
   private extractedFiles = 0;
   private embedBatches = 0;
@@ -95,7 +97,7 @@ export class FolderIndexProgressTracker implements FolderIndexProgressSink {
     this.samplesMs.length = 0;
     this.ocrFiles = this.ocrMs = this.largeFiles = this.largeBytes = 0;
     this.extractedChars = this.extractedFiles = this.remainingChars = this.remaining = 0;
-    this.extractionOpen = false;
+    this.extractionOpen = this.finished = false;
     this.emit(true);
   }
 
@@ -108,6 +110,7 @@ export class FolderIndexProgressTracker implements FolderIndexProgressSink {
     // The vector rate is a property of this machine and model, not of the
     // pass: a reconcile during a long backfill keeps it.
     this.extractionOpen = true;
+    this.finished = false;
     this.emit(true);
   }
 
@@ -183,7 +186,7 @@ export class FolderIndexProgressTracker implements FolderIndexProgressSink {
     const done = this.state.stages.embedding.done + batch.chunks;
     this.state = {
       ...this.state,
-      ...(this.extractionOpen || this.state.stage === "paused"
+      ...(this.extractionOpen || this.finished || this.state.stage === "paused"
         ? {}
         : { stage: "embedding" as const }),
       stages: { ...this.state.stages, embedding: { done, total: done + batch.remainingChunks } },
@@ -279,6 +282,7 @@ export class FolderIndexProgressTracker implements FolderIndexProgressSink {
     if (paused) this.state = { ...this.state, stage: "paused" };
     else if (this.state.stage === "paused") {
       const embedding =
+        !this.finished &&
         this.embeddingsExpected &&
         this.state.stages.embedding.done < this.state.stages.embedding.total;
       this.state = {
@@ -291,6 +295,7 @@ export class FolderIndexProgressTracker implements FolderIndexProgressSink {
 
   finish(error?: string): void {
     this.extractionOpen = false;
+    this.finished = true;
     this.state = {
       ...this.state,
       stage: error ? "error" : "ready",

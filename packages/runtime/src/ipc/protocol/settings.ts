@@ -184,6 +184,8 @@ export interface IpcSettingsMethods {
   patchSettings: {
     params: {
       patch: SettingsPatch;
+      /** The app that started this runtime hands over its stored provider keys with this write. */
+      hostKeys?: boolean;
       replaceAllowedCommands?: boolean;
       workspaceRoot?: string;
       scope?: IpcSwitchScope;

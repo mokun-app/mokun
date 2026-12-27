@@ -14,6 +14,9 @@ export interface RuntimeIdentity {
   modelCredential?: ProviderCredential;
 }
 
+/** `waiting`: an open question is all there is to do. */
+export type RuntimeWork = "working" | "waiting" | "idle";
+
 /** The host's lifetime owner, as the IPC server reaches it. */
 export interface RuntimeLifecyclePort {
   identity(): RuntimeIdentity;
@@ -21,7 +24,12 @@ export interface RuntimeLifecyclePort {
   release(): boolean;
   /**
    * A request is being answered: the runtime does not end before the returned function ran,
-   * and its idle grace starts again.
+   * and its idle grace starts again. An `action` is also work until it settled; observing
+   * routes are never reported (`IPC_OBSERVING_ROUTES`).
    */
-  requestStarted(): () => void;
+  requestStarted(kind?: "action"): () => void;
+  /** What keeps this runtime from being stopped now, its connected clients aside. */
+  work(): RuntimeWork;
+  /** It is shutting down: new requests are refused as `runtime_ending`. */
+  ending(): boolean;
 }

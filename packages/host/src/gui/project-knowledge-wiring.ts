@@ -109,6 +109,7 @@ function startKnowledgeFreshness(ctx: GuiRuntimeContext): void {
  */
 export function startProjectKnowledgeFreshness(ctx: GuiRuntimeContext): () => void {
   const stopDesignSourceSync = startDesignSourceSync(ctx);
+  ctx.designSourceSync = stopDesignSourceSync;
   startKnowledgeFreshness(ctx);
   return () => {
     stopDesignSourceSync();

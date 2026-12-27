@@ -30,9 +30,25 @@ export interface KnowledgeSyncParts {
 
 /**
  * `waitForVectors: false` returns once every file is readable; the backfill
- * continues and finishes the progress itself.
+ * continues and finishes the progress itself. A pass that throws finishes it too,
+ * once the vectors it queued are done.
  */
 export async function runKnowledgeSyncPass(
+  parts: KnowledgeSyncParts,
+  sources: ProjectKnowledgeSource[],
+  options: KnowledgeSyncOptions
+): Promise<void> {
+  try {
+    await indexAndSettle(parts, sources, options);
+  } catch (error) {
+    void settleKnowledgeVectors(parts.backfill, false, () =>
+      options.progress?.finish(unknownErrorMessage(error))
+    );
+    throw error;
+  }
+}
+
+async function indexAndSettle(
   { db, syncEngine, backfill, budget, embeddingsEnabled }: KnowledgeSyncParts,
   sources: ProjectKnowledgeSource[],
   options: KnowledgeSyncOptions

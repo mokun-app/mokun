@@ -163,6 +163,7 @@ export interface GuiRuntimeContext {
   projectKnowledgeIndex: KnowledgeIndex | undefined;
   /** Keeps the knowledge index current from FS events (see freshness service). */
   projectKnowledgeFreshness: ProjectKnowledgeFreshnessService | undefined;
+  designSourceSync?: { syncing(): boolean };
   /** Rebuild the summary context — one project's (`root`) or every known one. */
   refreshWorkspaceSummary: (root?: string) => Promise<void>;
   ensureWorkspaceBoundaryReady: () => Promise<void>;

@@ -3,8 +3,6 @@
  * Provides HTTP + WebSocket interface for the Swift frontend to communicate with the runtime
  */
 
-import { anySessionBusy } from "../agent/session/session-activity.js";
-import { liveSessionActivity } from "./state-snapshot.js";
 import { networkInterfaces } from "node:os";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createServer as createTlsServer } from "node:https";
@@ -48,7 +46,7 @@ import { WsHeartbeat } from "./ws-heartbeat.js";
 import { acceptWsConnection, DeviceSockets } from "./ws-handler.js";
 import { createClientActionExecutor } from "./client-action-executor.js";
 import { identifyIpcClient } from "./ipc-client-identity.js";
-import { healthBody } from "./health-route.js";
+import { activityBody, healthBody } from "./health-route.js";
 import type { IpcAuditEvent, IpcServerOptions } from "./ipc-server-options.js";
 import { IpcAuthThrottle } from "./ipc-auth-throttle.js";
 import {
@@ -273,11 +271,7 @@ export class IpcServer {
     } else if (pathname === "/api/state" && req.method === "GET") {
       return this.views.answer(req, res, identity, (view) => serveViewState(view, req, res));
     } else if (pathname === "/api/activity" && req.method === "GET") {
-      const downloads = this.deps.localLibrary?.status()?.downloads ?? [];
-      answerJson(res, 200, {
-        busy: anySessionBusy(liveSessionActivity(this.deps)),
-        downloading: downloads.some(({ phase }) => phase === "running")
-      });
+      answerJson(res, 200, activityBody(this.deps));
     } else if (pathname === "/api/action" && req.method === "POST") {
       return this.views.answer(req, res, identity, (view) =>
         handleIpcActionRequest(req, res, this.actionExecutor(req, identity, view))
@@ -330,14 +324,19 @@ export class IpcServer {
     });
   }
 
-  stop(): void {
+  /** Drops sockets and streams; the listener stays, to refuse what still arrives. */
+  quiesce(): void {
     this.heartbeat.stop();
     this.views.stop();
     this.broadcaster.stop();
     this.wss?.close();
+    this.wss = null;
+  }
+
+  stop(): void {
+    this.quiesce();
     this.server?.close();
     this.server = null;
-    this.wss = null;
   }
 
   /** The default view and every connected named one: a view with nothing to say emits nothing. */

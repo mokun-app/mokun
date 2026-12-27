@@ -128,6 +128,20 @@ describe("startDesignSourceSync", () => {
     stop();
   });
 
+  it("says it is syncing while a queued sync writes, and no longer after it threw", async () => {
+    const { repo, listener, sync, batch, stop } = setup();
+    let fail!: (error: Error) => void;
+    sync.mockImplementationOnce(() => new Promise((_resolve, reject) => (fail = reject)));
+    listener()(repo, batch(["DESIGN.md"]));
+    expect(stop.syncing()).toBe(false);
+    await vi.advanceTimersByTimeAsync(DESIGN_SOURCE_SYNC_DEBOUNCE_MS);
+    expect(stop.syncing()).toBe(true);
+    fail(new Error("render broke"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(stop.syncing()).toBe(false);
+    stop();
+  });
+
   it("does nothing for a change in files the design's system did not come from", async () => {
     const { repo, listener, sync, batch, stop } = setup();
     listener()(repo, batch(["src/main.ts", "README.md"]));

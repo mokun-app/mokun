@@ -70,6 +70,18 @@ describe("createRuntimeLifetime", () => {
     expect(owner.end).toHaveBeenCalledExactlyOnceWith("idle");
   });
 
+  it("names a running action as work for /api/activity, a request that only reads not", () => {
+    const owner = host({ clients: 3, work: "idle" });
+    const control = createRuntimeLifetime(owner, options);
+    const read = control.request();
+    expect(control.work()).toBe("idle");
+    const action = control.request("action");
+    expect(control.work()).toBe("working");
+    action();
+    read();
+    expect(control.work()).toBe("idle");
+  });
+
   it("keeps an unanswered question past the grace, up to the unattended limit", async () => {
     vi.useFakeTimers();
     const owner = host({ clients: 0, work: "waiting" });
@@ -204,5 +216,6 @@ describe("runtimeWork without a chat turn", () => {
     expect(runtimeWork(ctx({ docsyncController: { state: { state: "ready" } } }))).toBe("idle");
     const localLibrary = { status: () => ({ downloads: [{ phase: "running" }] }) };
     expect(runtimeWork(ctx({ localLibrary }))).toBe("working");
+    expect(runtimeWork(ctx({ designSourceSync: { syncing: () => true } }))).toBe("working");
   });
 });

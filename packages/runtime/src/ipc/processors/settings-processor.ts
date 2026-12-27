@@ -62,7 +62,7 @@ async function updateSettingsAction(
     throw new Error("Settings update is not available in this runtime");
   }
   await deps.updateSettings(settings, writeOptions(params));
-  // A whole-settings write is how the Mac hands over its keys; narrower setting routes are not.
+  // A whole-settings write is how an app hands over its keys; a patch says so with `hostKeys`.
   hostKeyHandoff.received();
 }
 
@@ -85,7 +85,7 @@ async function patchSettingsAction(
   deps: Pick<IpcServerDeps, "patchSettings" | "store">,
   params: unknown
 ): Promise<void> {
-  const { patch } = params as { patch: unknown };
+  const { patch, hostKeys } = params as { patch: unknown; hostKeys?: boolean };
   const problem = settingsPatchProblem(patch);
   if (problem) throw new IpcRequestError(400, problem);
   if (!deps.patchSettings) throw new Error("Settings update is not available in this runtime");
@@ -95,6 +95,7 @@ async function patchSettingsAction(
     ...writeOptions(params),
     chatStore
   });
+  if (hostKeys === true) hostKeyHandoff.received();
 }
 
 async function setChatThinkingMode(

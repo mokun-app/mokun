@@ -40,7 +40,10 @@ export function runtimeLogFile(workspaceHash: string, mode: string): string {
 
 type WorkHost = Pick<GuiRuntimeContext, "sessionHost"> &
   Partial<
-    Pick<GuiRuntimeContext, "localLibrary" | "projectKnowledgeFreshness" | "docsyncController">
+    Pick<
+      GuiRuntimeContext,
+      "localLibrary" | "projectKnowledgeFreshness" | "docsyncController" | "designSourceSync"
+    >
   >;
 
 const DOCSYNC_WORKING: ReadonlySet<string> = new Set(["detecting", "syncing", "searching"]);
@@ -61,6 +64,7 @@ function backgroundWorkUnderway(ctx: WorkHost): boolean {
     agentRunWorkUnderway(ctx as GuiRuntimeContext) ||
     (ctx.projectKnowledgeFreshness?.indexing() ?? false) ||
     importLearningUnderway() ||
+    (ctx.designSourceSync?.syncing() ?? false) ||
     DOCSYNC_WORKING.has(ctx.docsyncController?.state.state ?? "idle")
   );
 }
@@ -84,6 +88,8 @@ export interface GuiRuntimeLifecycle extends RuntimeLifecyclePort {
   leaseFacts(): RuntimeLeaseFacts;
   /** The listeners are up: sockets count, and `end` is how this runtime stops. */
   attach(servers: ReadonlyArray<SocketOwner | undefined>, end: () => void): void;
+  /** The shutdown begins: requests from here on are refused. */
+  closing(): void;
   /** The starter is gone: true when the runtime goes on without it. */
   keepsRunning(): boolean;
 }
@@ -102,6 +108,7 @@ export function createGuiRuntimeLifecycle(
   const instanceId = randomUUID();
   const sandboxFloor = resolveSandboxFloor();
   let control: ReturnType<typeof createRuntimeLifetime> | null = null;
+  let ending = false;
   const lifetime = (): RuntimeLifetime => control?.lifetime() ?? initial;
   const handOver = (): boolean => control?.handOver() ?? false;
 
@@ -114,7 +121,13 @@ export function createGuiRuntimeLifecycle(
       modelCredential: providerCredential(defaultProviderId(ctx.settings), credentialEvidence(ctx))
     }),
     release: handOver,
-    requestStarted: () => control?.request() ?? (() => {}),
+    requestStarted: (kind) => control?.request(kind) ?? (() => {}),
+    work: () => control?.work() ?? runtimeWork(ctx),
+    ending: () => ending,
+    closing() {
+      ending = true;
+      control?.stop();
+    },
     keepsRunning: handOver,
     leaseFacts: () => ({
       instanceId,

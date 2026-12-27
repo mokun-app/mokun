@@ -121,10 +121,11 @@ export const IPC_SESSION_SCOPED_METHOD_NAMES = [
 
 /**
  * The stable name of a refusal a client acts on, beside the status `code`:
- * the chat the request names is not open in this runtime, or the runtime does
- * not know the method. `message` stays for people and logs.
+ * the chat the request names is not open in this runtime, the runtime does not
+ * know the method, or it is shutting down (nothing ran; get a runtime again and
+ * retry). `message` stays for people and logs.
  */
-export type IpcErrorReason = "session_not_open" | "unknown_action";
+export type IpcErrorReason = "session_not_open" | "unknown_action" | "runtime_ending";
 
 export interface IpcError {
   code: number;
@@ -176,7 +177,7 @@ export interface RuntimeTransportLoss {
 export type ExecuteOutcome =
   | { kind: "ok"; id: string; result: unknown }
   | { kind: "transportError"; id: string; message: string }
-  | { kind: "envelopeError"; id: string; code: number; message: string };
+  | { kind: "envelopeError"; id: string; code: number; message: string; reason?: IpcErrorReason };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -192,7 +193,13 @@ export function decodeIpcResponse(value: unknown): IpcResponse | null {
     if (typeof value.error.code !== "number" || typeof value.error.message !== "string") {
       return null;
     }
-    out.error = { code: value.error.code, message: value.error.message };
+    const { code, message, reason } = value.error;
+    // A reason of a newer runtime passes through: clients compare the ones they know.
+    out.error = {
+      code,
+      message,
+      ...(typeof reason === "string" ? { reason: reason as IpcErrorReason } : {})
+    };
   }
   return out;
 }
@@ -204,7 +211,8 @@ export function classifyExecuteResult(response: IpcResponse): ExecuteOutcome {
       kind: "envelopeError",
       id: response.id,
       code: response.error.code,
-      message: response.error.message
+      message: response.error.message,
+      ...(response.error.reason ? { reason: response.error.reason } : {})
     };
   }
   return { kind: "ok", id: response.id, result: response.result };

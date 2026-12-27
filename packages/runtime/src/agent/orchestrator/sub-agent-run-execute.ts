@@ -66,8 +66,9 @@ export async function executeSubAgentRun(
   detachParentAbort: () => void
 ): Promise<{ result: SubAgentRunResult; written: Set<string> }> {
   const { state } = entry.session;
-  const releaseSlot = await acquireRunSlot(host.lanes, host.gateway, entry, signal);
+  let releaseSlot: (() => void) | null = null;
   try {
+    releaseSlot = await acquireRunSlot(host.lanes, host.gateway, entry, signal);
     if (!releaseSlot) {
       return {
         result: {

@@ -227,6 +227,7 @@ interface GuiServerParts {
   stopAgentAutomation: () => void;
   ipcServer: IpcServer;
   phoneListener: Awaited<ReturnType<typeof openPhoneListener>>;
+  lifecycle: Pick<GuiRuntimeLifecycle, "closing">;
 }
 
 /** The one graceful shutdown: every run, watcher and pool, then exit; later calls do nothing. */
@@ -242,12 +243,17 @@ function createGracefulCleanup(
     stopCodegraphSync,
     stopAgentAutomation,
     ipcServer,
-    phoneListener
+    phoneListener,
+    lifecycle
   } = parts;
   let cleaningUp = false;
   const cleanup = async (exitCode = 0) => {
     if (cleaningUp) return;
     cleaningUp = true;
+    // From this turn on requests are refused; the listeners close after the teardown.
+    lifecycle.closing();
+    ipcServer.quiesce();
+    phoneListener?.server.quiesce();
     // Stop every in-flight run (and save every live chat), then the runtime's
     // process-wide pools (background shell tasks, watchers of every root, warm
     // Chromium) so nothing keeps burning CPU after we exit.
@@ -261,9 +267,7 @@ function createGracefulCleanup(
         ["lease-heartbeat", stopLeaseHeartbeat],
         ["lockfile", () => deleteLockfile(ctx.workspaceHash, ctx.guiMode)],
         ["codegraph", () => stopCodegraphSync?.()],
-        ["agent-automation", stopAgentAutomation],
-        ["ipc", () => ipcServer.stop()],
-        ["phone-listener", () => phoneListener?.stop()]
+        ["agent-automation", stopAgentAutomation]
       ],
       // Pools are released synchronously on call; only Chromium/MCP closes are awaited.
       [
@@ -279,6 +283,10 @@ function createGracefulCleanup(
         ["memory", () => ctx.memoryService?.close()],
         ["project-knowledge", () => ctx.projectKnowledgeIndex?.close()],
         ["docsync", () => ctx.docsyncController.close()]
+      ],
+      [
+        ["ipc", () => ipcServer.stop()],
+        ["phone-listener", () => phoneListener?.stop()]
       ]
     ]);
   };
@@ -292,11 +300,12 @@ function createGracefulCleanup(
 function stopWhenUnneeded(
   ctx: GuiRuntimeContext,
   lifecycle: GuiRuntimeLifecycle,
-  parts: Omit<GuiServerParts, "stopParentWatchdog">
+  parts: Omit<GuiServerParts, "stopParentWatchdog" | "lifecycle">
 ): void {
   let stopParentWatchdog: () => void = () => {};
   const cleanup = createGracefulCleanup(ctx, {
     ...parts,
+    lifecycle,
     stopParentWatchdog: () => stopParentWatchdog()
   });
   lifecycle.attach([parts.ipcServer, parts.phoneListener?.server], () => void cleanup(0));

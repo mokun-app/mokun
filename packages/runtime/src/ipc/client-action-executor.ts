@@ -37,7 +37,7 @@ export function createClientActionExecutor(
     if (method === COMPANION_REVOKE_SELF_METHOD)
       return revokeOwnDevice(parts, req, identity, params);
     // An action goes on after its response (deadline, caller gone): held until it settled.
-    const settled = parts.deps.runtimeLifecycle?.requestStarted();
+    const settled = parts.deps.runtimeLifecycle?.requestStarted("action");
     const answer = await parts.actionRouter
       .execute(method, params, sessionId, signal)
       .finally(() => settled?.());

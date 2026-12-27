@@ -237,7 +237,7 @@ export const IPC_HTTP_ROUTE_TIER_DECISIONS: Readonly<Record<string, string>> = {
   "/health": "liveness and protocol numbers only",
   "/api/state": "state snapshot built for the tier (IpcStateBroadcaster)",
   "/api/activity":
-    "one boolean (any chat running or waiting on the user), no chat data; read from the stores without a snapshot",
+    "busy / downloading booleans and one work word, no chat data; read from the owners without a snapshot",
   "/api/action": "every method passes assertIpcMethodAuthorized and projectIpcResultForTier",
   "/api/models": "model ids the composer lists",
   "/api/artifacts/":
@@ -256,6 +256,12 @@ export const IPC_HTTP_ROUTE_TIER_DECISIONS: Readonly<Record<string, string>> = {
   "/api/browser-pane/frame":
     "the pane's page view; what it may open is bounded by browserPaneNavigate (web pages only)"
 };
+
+/**
+ * Routes that only look at the runtime: polling them is not use of it, so they neither keep it
+ * alive nor restart its idle grace.
+ */
+export const IPC_OBSERVING_ROUTES: ReadonlySet<string> = new Set(["/health", "/api/activity"]);
 
 export type IpcClientAuthTier = "local" | "companion";
 

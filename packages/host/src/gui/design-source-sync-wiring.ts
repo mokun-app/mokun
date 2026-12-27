@@ -77,12 +77,35 @@ function addToPending(
   pending.set(projectRoot, roots);
 }
 
+/** Stops the sync; `syncing` while one is queued or writing a design. */
+export type DesignSourceSync = (() => void) & { syncing(): boolean };
+
+/** Syncs run one after another (a component rebuild is a browser render); `syncing` until the last settled. */
+function createSyncQueue() {
+  let queue: Promise<void> = Promise.resolve();
+  let queued = 0;
+  return {
+    syncing: () => queued > 0,
+    enqueue(run: () => Promise<void>): void {
+      queued += 1;
+      queue = queue
+        .then(run)
+        .catch((error: unknown) => {
+          noteSuppressedError("design-source-sync-wiring.queue", error, "best-effort");
+        })
+        .finally(() => {
+          queued -= 1;
+        });
+    }
+  };
+}
+
 /** Start syncing designs with their sources; returns the stop function. No-op outside chat mode. */
 export function startDesignSourceSync(
   ctx: WiringContext,
   deps: DesignSourceSyncDeps = {}
-): () => void {
-  if (!ctx.isChatMode) return () => undefined;
+): DesignSourceSync {
+  if (!ctx.isChatMode) return Object.assign(() => undefined, { syncing: () => false });
   const follow = deps.follow ?? followKnownReadOnlyRoots;
   const sync = deps.sync ?? ((configDir, record) => syncDesignSources(configDir, record));
   const onSynced =
@@ -93,14 +116,8 @@ export function startDesignSourceSync(
   const pending = new Map<string, Map<string, Pending>>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   const caughtUp = new Set<string>();
-  let queue: Promise<void> = Promise.resolve();
+  const { enqueue, syncing } = createSyncQueue();
   let stopped = false;
-
-  const enqueue = (run: () => Promise<void>): void => {
-    queue = queue.then(run).catch((error: unknown) => {
-      noteSuppressedError("design-source-sync-wiring.queue", error, "best-effort");
-    });
-  };
 
   const syncOne = async (projectRoot: string, batches: readonly SourceBatch[] | null) => {
     if (stopped) return;
@@ -145,7 +162,7 @@ export function startDesignSourceSync(
     enqueue(() => syncOne(project.root, null));
   });
 
-  return () => {
+  const stop = (): void => {
     stopped = true;
     stopFollowing();
     stopRebuilt();
@@ -153,4 +170,5 @@ export function startDesignSourceSync(
     timers.clear();
     pending.clear();
   };
+  return Object.assign(stop, { syncing });
 }

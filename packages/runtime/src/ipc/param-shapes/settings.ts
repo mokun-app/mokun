@@ -45,6 +45,7 @@ export const SETTINGS_PARAM_SHAPES: ParamShapes<IpcSettingsMethods> = {
   },
   patchSettings: {
     patch: "object",
+    "hostKeys?": "boolean",
     "replaceAllowedCommands?": "boolean",
     "workspaceRoot?": "string",
     "scope?": ["global", "project"],
