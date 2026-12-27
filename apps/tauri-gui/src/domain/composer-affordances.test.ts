@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  COMPOSER_COMMAND_GLYPHS,
   composerCommandGlyph,
   composerModelDisplayName,
   composerSurfaceControls,
@@ -61,13 +63,23 @@ describe("composer affordances", () => {
     expect(groups.map((group) => group.title)).toEqual(["Skill", "Create", "Code", "Other"]);
   });
 
-  it("maps palette icons like ComposerSlashCommand.defaultIcon", () => {
-    expect(composerCommandGlyph({ id: "x", category: "Skill", source: "skill" })).toBe("book");
-    expect(
-      composerCommandGlyph({ id: "dash", category: "Create", artifactType: "dashboard" })
-    ).toBe("chart-bar");
-    expect(composerCommandGlyph({ id: "debug", category: "Code" })).toBe("bug");
-    expect(composerCommandGlyph({ id: "mystery", category: "Code" })).toBe("code");
-    expect(composerCommandGlyph({ id: "mystery", category: "Analyze" })).toBe("command");
+  it("draws the runtime's icon key, the agent rows and the generic glyph otherwise", () => {
+    expect(composerCommandGlyph({ category: "Code", iconKey: "debug" })).toBe("bug");
+    expect(composerCommandGlyph({ category: "Skill", iconKey: "skill" })).toBe("book");
+    expect(composerCommandGlyph({ category: "Agent" })).toBe("lightning");
+    expect(composerCommandGlyph({ category: "Code", iconKey: "hologram" })).toBe("command");
+    expect(composerCommandGlyph({ category: "Code", iconKey: "constructor" })).toBe("command");
+    expect(composerCommandGlyph({ category: "Code" })).toBe("command");
+  });
+
+  it("has a glyph for every icon key of the contract", () => {
+    const contract = JSON.parse(
+      readFileSync(
+        new URL("../../../../contracts/composer-command-icons.json", import.meta.url),
+        "utf8"
+      )
+    ) as { fallback: string; icons: string[] };
+    expect(Object.keys(COMPOSER_COMMAND_GLYPHS).sort()).toEqual([...contract.icons].sort());
+    expect(composerCommandGlyph({ category: "Code", iconKey: contract.fallback })).toBe("command");
   });
 });

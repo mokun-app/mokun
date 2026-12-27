@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   agentsBadgeCount,
@@ -5,6 +6,7 @@ import {
   didNotRunText,
   grantLabelOf,
   libraryFileName,
+  needsTrustProblem,
   pendingLineText,
   runHasChat,
   runStartText,
@@ -13,6 +15,7 @@ import {
   runStatusText,
   runStatusTone,
   runWhenText,
+  TRUST_PROBLEM_CODES,
   waitingToolText
 } from "./agent-inbox.js";
 import { readAgent, readAgentRun } from "./agents.js";
@@ -201,5 +204,21 @@ describe("pendingLineText", () => {
     const line = pendingLineText([folder, { ...folder, fileCount: 1 }], now);
     expect(line).toMatch(/^Files waiting since .* \(4\) · next try .* \(\+1\)$/);
     expect(pendingLineText([], now)).toBeNull();
+  });
+});
+
+describe("needsTrustProblem", () => {
+  it("branches on exactly the contract's preflight codes", () => {
+    const contract = JSON.parse(
+      readFileSync(
+        new URL("../../../../contracts/agent-preflight-codes.json", import.meta.url),
+        "utf8"
+      )
+    ) as { codes: string[] };
+    expect(TRUST_PROBLEM_CODES).toEqual(contract.codes);
+    for (const code of contract.codes) {
+      expect(needsTrustProblem([{ code, subject: "", text: "" }])).toBe(true);
+    }
+    expect(needsTrustProblem([{ code: "missing_model", subject: "", text: "" }])).toBe(false);
   });
 });

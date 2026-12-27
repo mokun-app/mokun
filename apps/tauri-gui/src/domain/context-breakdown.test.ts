@@ -20,12 +20,13 @@ const wire = {
 };
 
 describe("readContextBreakdown", () => {
-  it("keeps known parts and items in wire order and skips unknown kinds and keys", () => {
+  it("keeps parts and items in wire order, skips unknown kinds and keeps unknown keys", () => {
     const parsed = readContextBreakdown(wire);
     expect(parsed?.parts.map((part) => part.kind)).toEqual(["tools", "conversation"]);
     expect(parsed?.parts[0]?.items).toEqual([
       { key: "builtin", tokens: 400, count: 12 },
-      { key: "mcp:notes", tokens: 200, count: 3 }
+      { key: "mcp:notes", tokens: 200, count: 3 },
+      { key: "futureKey", tokens: 5 }
     ]);
     expect(parsed?.compactAtTokens).toBe(8000);
   });

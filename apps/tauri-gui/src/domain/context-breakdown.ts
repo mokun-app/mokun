@@ -1,7 +1,8 @@
 /**
  * The runtime's `contextBreakdown` state key: what the prompt is made of, per part. The runtime
  * already scales the parts to add up to `contextTokens`, so a client never rescales, re-sorts or
- * classifies — it skips a kind or key it does not know (a newer runtime may add some).
+ * classifies. A kind it does not know is skipped; an item key it does not know is kept and worded
+ * generically, so a newer runtime's line does not vanish from its part.
  */
 import { isRecord } from "./is-record.js";
 
@@ -39,7 +40,7 @@ export interface ContextBreakdown {
 }
 
 /** Keys with a fixed label; `mcp:<server>` and `tool:<name>` carry a name instead. */
-const FIXED_ITEM_KEYS: ReadonlySet<string> = new Set([
+export const CONTEXT_ITEM_KEYS = [
   "rules",
   "project",
   "builtin",
@@ -54,10 +55,12 @@ const FIXED_ITEM_KEYS: ReadonlySet<string> = new Set([
   "summary",
   "otherTools",
   "images"
-]);
+] as const;
 
-function isKnownItemKey(key: string): boolean {
-  return FIXED_ITEM_KEYS.has(key) || /^(mcp|tool):.+/.test(key);
+const FIXED_ITEM_KEYS: ReadonlySet<string> = new Set(CONTEXT_ITEM_KEYS);
+
+export function isFixedItemKey(key: string): key is (typeof CONTEXT_ITEM_KEYS)[number] {
+  return FIXED_ITEM_KEYS.has(key);
 }
 
 function tokenCount(value: unknown): number | null {
@@ -65,7 +68,7 @@ function tokenCount(value: unknown): number | null {
 }
 
 function readItem(value: unknown): ContextItem | null {
-  if (!isRecord(value) || typeof value.key !== "string" || !isKnownItemKey(value.key)) return null;
+  if (!isRecord(value) || typeof value.key !== "string" || value.key === "") return null;
   const tokens = tokenCount(value.tokens);
   if (tokens === null) return null;
   const count = tokenCount(value.count);

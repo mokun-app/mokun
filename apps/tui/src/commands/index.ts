@@ -149,7 +149,10 @@ export function runCommand(app: App, command: Command, argument = ""): void {
   });
 }
 
-export function palette(app: App, extra: ReadonlyArray<{ name: string; run: () => void }>): void {
+export function palette(
+  app: App,
+  extra: ReadonlyArray<{ name: string; hint: string; run: () => void }>
+): void {
   app.list({
     title: "Commands",
     items: [
@@ -163,6 +166,7 @@ export function palette(app: App, extra: ReadonlyArray<{ name: string; run: () =
       })),
       ...extra.map((entry) => ({
         label: `/${entry.name}`,
+        hint: entry.hint,
         run: () => {
           app.closeAll();
           entry.run();

@@ -14,6 +14,8 @@ export interface ComposerCommandView {
   label: string;
   category: string;
   detail: string;
+  /** Which glyph the row draws (`contracts/composer-command-icons.json`); a client-built row has none. */
+  iconKey?: string;
   preferredTool?: string;
   artifactType?: string;
   source?: string;
@@ -32,6 +34,7 @@ function readCommand(value: unknown): ComposerCommandView | null {
     label: typeof value.label === "string" && value.label.length > 0 ? value.label : value.id,
     category: typeof value.category === "string" ? value.category : "Command",
     detail: typeof value.detail === "string" ? value.detail : "",
+    ...(typeof value.iconKey === "string" ? { iconKey: value.iconKey } : {}),
     ...(typeof value.preferredTool === "string" ? { preferredTool: value.preferredTool } : {}),
     ...(typeof value.artifactType === "string" ? { artifactType: value.artifactType } : {}),
     ...(typeof value.source === "string" ? { source: value.source } : {}),

@@ -17,6 +17,7 @@ use crate::runtime_connection::IpcRequest;
 pub const PROJECT_ADDRESSED_METHODS: &[&str] = &[
     "getSettings",
     "updateSettings",
+    "patchSettings",
     "listSkills",
     "installSkill",
     "installFromRegistry",

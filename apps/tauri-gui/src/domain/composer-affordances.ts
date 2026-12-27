@@ -101,56 +101,43 @@ export function middleTruncate(text: string, maxChars: number): string {
   return `${text.slice(0, head)}…${tail > 0 ? text.slice(text.length - tail) : ""}`;
 }
 
-/** Swift `ComposerSlashCommand.defaultIcon` mapped onto bundled Phosphor ids. */
-export function composerCommandGlyph(command: {
-  id: string;
-  category: string;
-  source?: string;
-  artifactType?: string;
-}): string {
-  if (command.source === "skill") return "book";
+/** Bundled Phosphor id per runtime icon key (`contracts/composer-command-icons.json`). */
+export const COMPOSER_COMMAND_GLYPHS: Readonly<Record<string, string>> = {
+  calendar: "calendar",
+  chart: "chart-bar",
+  checklist: "check-square",
+  code: "code",
+  command: "command",
+  commit: "git-branch",
+  compact: "arrows-in",
+  compare: "grid-corners",
+  connection: "plug",
+  continue: "arrow-square-out",
+  debug: "bug",
+  explain: "chat-circle",
+  frames: "grid-corners",
+  goal: "target",
+  grid: "grid-corners",
+  plan: "notebook",
+  prototype: "code",
+  refactor: "arrows-clockwise",
+  report: "file-text",
+  review: "seal-check",
+  search: "magnifying-glass",
+  security: "shield",
+  skill: "book",
+  summary: "file-text",
+  table: "table",
+  test: "flask",
+  tools: "wrench",
+  verify: "shield-check"
+};
+
+/** A palette row's glyph: the client's own agent rows, else the runtime's `iconKey`. */
+export function composerCommandGlyph(command: { category: string; iconKey?: string }): string {
   if (command.category === "Agent") return "lightning";
-  switch (command.artifactType) {
-    case "dashboard":
-      return "chart-bar";
-    case "planner":
-      return "calendar";
-    case "tracker":
-      return "check-square";
-    case "whiteboard":
-    case "inline-widget":
-    case "inline-table":
-    case "comparison":
-      return "grid-corners";
-    default:
-      break;
-  }
-  const byId: Record<string, string> = {
-    compact: "arrows-in",
-    research: "magnifying-glass",
-    report: "file-text",
-    review: "seal-check",
-    debug: "bug",
-    fix: "wrench",
-    test: "flask",
-    verify: "shield-check",
-    security: "shield",
-    commit: "git-branch",
-    plan: "notebook",
-    handoff: "arrow-square-out",
-    dashboard: "chart-bar",
-    planner: "calendar",
-    tracker: "check-square",
-    whiteboard: "grid-corners",
-    widget: "grid-corners",
-    table: "table",
-    compare: "grid-corners",
-    artifact: "code",
-    prototype: "code",
-    summarize: "file-text",
-    explain: "chat-circle"
-  };
-  return byId[command.id] ?? (command.category === "Code" ? "code" : "command");
+  const key = command.iconKey ?? "";
+  return (Object.hasOwn(COMPOSER_COMMAND_GLYPHS, key) && COMPOSER_COMMAND_GLYPHS[key]) || "command";
 }
 
 /** Group heading for a runtime command category (the category itself stays the match key). */

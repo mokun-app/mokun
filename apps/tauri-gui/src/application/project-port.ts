@@ -14,6 +14,7 @@ import type { ChatStore } from "./chat-store.js";
 export const PROJECT_ADDRESSED_METHODS: ReadonlySet<string> = new Set([
   "getSettings",
   "updateSettings",
+  "patchSettings",
   "listSkills",
   "installSkill",
   "installFromRegistry",
@@ -55,6 +56,7 @@ export type RuntimePort = Pick<ChatStore, "executeRaw" | "execute" | "command" |
 const SCOPE_ADDRESSED_METHODS: ReadonlySet<string> = new Set([
   "getSettings",
   "updateSettings",
+  "patchSettings",
   "listSkills",
   "listMcpServers",
   "listMcpConnectorCatalog",
@@ -68,6 +70,7 @@ const SCOPE_ADDRESSED_METHODS: ReadonlySet<string> = new Set([
 const OVERRIDE_WRITES: ReadonlySet<string> = new Set([
   "getSettings",
   "updateSettings",
+  "patchSettings",
   "addMcpServer"
 ]);
 

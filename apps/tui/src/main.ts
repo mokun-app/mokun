@@ -173,6 +173,7 @@ function bindKeys(session: Session, editor: Editor, quit: () => void): void {
         app,
         session.runtimeList.map((entry) => ({
           name: str(entry.id),
+          hint: str(entry.label),
           run: () => editor.setText(`/${str(entry.id)} `)
         }))
       );

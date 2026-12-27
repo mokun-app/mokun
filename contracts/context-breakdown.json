@@ -1,5 +1,5 @@
 {
-  "description": "The closed sets of the composer's context popover (`contextBreakdown` state key, runtime contracts/context-breakdown.ts). Labels are the client's own localisation of these ids; a client words every kind and key listed here. A key starting with one of `itemKeyPrefixes` carries a name after the prefix. An unknown kind or key (a newer runtime) is skipped.",
+  "description": "The closed sets of the composer's context popover (`contextBreakdown` state key, runtime contracts/context-breakdown.ts). Labels are the client's own localisation of these ids; a client words every kind and key listed here. A key starting with one of `itemKeyPrefixes` carries a name after the prefix. An unknown item key (a newer runtime) is shown under a generic label, never dropped; an unknown kind is skipped, since a kind needs its own tint.",
   "kinds": ["system", "tools", "context", "conversation", "toolResults", "attachments"],
   "itemKeys": [
     "rules",

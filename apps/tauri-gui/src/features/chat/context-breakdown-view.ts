@@ -4,6 +4,7 @@
  * runtime already scaled the parts, so nothing here rescales, re-sorts or classifies.
  */
 import {
+  isFixedItemKey,
   readContextBreakdown,
   type ContextBreakdown,
   type ContextItem,
@@ -76,9 +77,10 @@ const COUNTED_KEYS: ReadonlySet<string> = new Set(["builtin", "skills", "toolCal
 
 function itemLabel(item: ContextItem): string {
   const { key } = item;
-  if (key.startsWith("mcp:")) return uiText("contextBreakdown.mcpServer", { server: key.slice(4) });
-  if (key.startsWith("tool:")) return key.slice(5);
+  if (/^mcp:./.test(key)) return uiText("contextBreakdown.mcpServer", { server: key.slice(4) });
+  if (/^tool:./.test(key)) return key.slice(5);
   if (key === "otherTools") return uiText("contextBreakdown.moreTools", { n: item.count ?? 0 });
+  if (!isFixedItemKey(key)) return uiText("contextBreakdown.unknownItem");
   return uiText(`contextBreakdown.item.${key}` as "contextBreakdown.item.rules");
 }
 

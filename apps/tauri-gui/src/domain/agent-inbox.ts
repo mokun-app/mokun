@@ -138,9 +138,16 @@ export function pendingLineText(
   return rest.length === 0 ? line : uiText("agents.list.more", { text: line, count: rest.length });
 }
 
+/** The preflight codes this client acts on (`contracts/agent-preflight-codes.json`). */
+export const TRUST_PROBLEM_CODES: readonly string[] = ["needs_trust"];
+
+export function isTrustProblem(problem: AgentDiagnostic): boolean {
+  return TRUST_PROBLEM_CODES.includes(problem.code);
+}
+
 /** Whether the problems say the agent's powers wait for the user's consent. */
 export function needsTrustProblem(problems: readonly AgentDiagnostic[]): boolean {
-  return problems.some((problem) => problem.code === "needs_trust");
+  return problems.some(isTrustProblem);
 }
 
 /** A row's pill: the first problem in words, "(+N)" when there are more. */

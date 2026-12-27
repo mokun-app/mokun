@@ -62,6 +62,7 @@ pub const RENDERER_PATH_KEYS: &[(&str, &[&str])] = &[
     ("getMemoryStats", &["workspaceRoot"]),
     ("refreshWorkspaceSummary", &["workspaceRoot"]),
     ("updateSettings", &["workspaceRoot"]),
+    ("patchSettings", &["workspaceRoot"]),
     ("addMcpServer", &["workspaceRoot"]),
     ("previewMcpBundle", &["archivePath"]),
     ("installMcpBundle", &["archivePath", "workspaceRoot"]),

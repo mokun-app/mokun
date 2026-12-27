@@ -13,7 +13,7 @@ import {
   triggersSummary
 } from "../../domain/agent-triggers.js";
 import type { ChatProjectSummary } from "../../application/session-store.js";
-import { diagnosticPillText } from "../../domain/agent-inbox.js";
+import { diagnosticPillText, isTrustProblem } from "../../domain/agent-inbox.js";
 import {
   agentKey,
   type AgentDidNotRunView,
@@ -120,7 +120,7 @@ function AgentRowButton({
   const palette = paletteFor(mode);
   const note = rowNote(agent, now);
   // The trust pill says it already; the preflight's own `needs_trust` fact would repeat it.
-  const problems = (agent.diagnostics ?? []).filter((fact) => fact.code !== "needs_trust");
+  const problems = (agent.diagnostics ?? []).filter((fact) => !isTrustProblem(fact));
   const brokenTriggers = triggersHidden ? [] : triggerProblemsOf(agent, triggerDiagnostics);
   const facts = useId();
   return (
