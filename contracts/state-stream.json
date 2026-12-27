@@ -1,5 +1,5 @@
 {
-  "description": "How a client follows the runtime's state stream, shared by the iPhone Companion (MokunGUIKit StateStreamRevision, CompanionState.apply(patch:)) and the Android client. (1) `gate`: a `statePatch` frame names the baseline revision it was diffed against (`baseRev`), the revision it produces (`rev`) and its chat (`sessionId`). A patch applies only when `baseRev` equals the revision held and its `sessionId` is absent or the current chat; then the held revision becomes `rev` (unchanged when the stamp has none). A frame without `baseRev` applies unless a resync is owed. Otherwise the patch is dropped, a resync is owed until a full frame arrives, and the first such patch (and one again after `resyncRetryInterval` seconds without a full frame) answers `dropAndResync`, the others `drop`. A full frame (`adopt`, with a revision or none) is the new base and clears the debt; `reset` is `adopt` with no revision. `predates` says an HTTP snapshot is older than the revision held (never while a resync is owed, never without both revisions). Steps run in order against one gate; `at` is seconds. (2) `stamp`: the envelope fields `rev`, `baseRev`, `sessionId` as the stamp reads them (absent or non-integer revision = null). (3) `merge`: how a patch's wire keys combine into the held state, a JSON object of wire keys. Keys in `replaceKeys` follow the patch by presence: a present key replaces the value, an explicit `null` clears it (the broadcaster turns `undefined` into `null`), an absent key leaves it. Keys in `replaceWhenSetKeys` replace only with a non-null value. `composerQueue` is a list that reads `null` as the empty list. `streamingTextAppend` and `streamingReasoningAppend` concatenate a non-empty, non-null delta onto the held `streamingText` / `streamingReasoning` (empty when absent or null) after that key's own replace in the same patch. `liveTurnPresentation` is replaced by presence; then a `liveTurnDelta` (`turnId`, `upsertSteps`, `removeStepIds`, `startedAt`, and by presence `collapseSummary`, `groups`, `filesChanged`) applies on top: on the same `turnId` as the held rail the steps are removed by id, then upserted by id (replaced in place, new ones appended) and absent fields keep their value; on another turn (or none) it starts a fresh rail with no groups, summary or files unless the delta carries them, and `startedAt` from the delta. Last, `messagesDelta` (`removeIds`, `upsert`) applies to `messages` (empty when absent): removals first, then each upserted message replaces the one with its id in place, or is inserted before the first message with a greater `order` (a missing `order` counts as the largest), or appended. Every case here carries a `startedAt` so none depends on the clock. A case's `after` lists, per patch, what the state holds once that patch is applied: a key is a dotted path through the state's JSON where a path through a list reads every element (`messages.id` is the list of ids), the value must equal it, and `null` also matches a missing key; keys not listed are not checked. The input shapes are the runtime's wire shapes (a step carries kind, phase, title, summary and icon; a message a role), so a client with typed models decodes them as they are.",
+  "description": "How a client follows the runtime's state stream, shared by the iPhone Companion (MokunGUIKit StateStreamRevision, CompanionState.apply(patch:)) and the Android client. (1) `gate`: a `statePatch` frame names the baseline revision it was diffed against (`baseRev`), the revision it produces (`rev`) and its chat (`sessionId`). A patch applies only when `baseRev` equals the revision held and its `sessionId` is absent or the current chat; then the held revision becomes `rev` (unchanged when the stamp has none). A frame without `baseRev` applies unless a resync is owed. Otherwise the patch is dropped, a resync is owed until a full frame arrives, and the first such patch (and one again after `resyncRetryInterval` seconds without a full frame) answers `dropAndResync`, the others `drop`. A full frame (`adopt`, with a revision or none) is the new base and clears the debt; `reset` is `adopt` with no revision. `predates` says an HTTP snapshot is older than the revision held (never while a resync is owed, never without both revisions). Steps run in order against one gate; `at` is seconds. (2) `stamp`: the envelope fields `rev`, `baseRev`, `sessionId` as the stamp reads them (absent or non-integer revision = null). (3) `merge`: how a patch's wire keys combine into the held state, a JSON object of wire keys. Keys in `replaceKeys` follow the patch by presence: a present key replaces the value, an explicit `null` clears it (the broadcaster turns `undefined` into `null`), an absent key leaves it. Keys in `replaceWhenSetKeys` replace only with a non-null value. `composerQueue` is a list that reads `null` as the empty list. `streamingTextAppend` and `streamingReasoningAppend` concatenate a non-empty, non-null delta onto the held `streamingText` / `streamingReasoning` (empty when absent or null) after that key's own replace in the same patch. `liveTurnPresentation` is replaced by presence; then a `liveTurnDelta` (`turnId`, `upsertSteps`, `removeStepIds`, `startedAt`, and by presence `collapseSummary`, `collapsePhrases`, `groups`, `filesChanged`, `deliverableFiles`, `bodiesDeferred`) applies on top: on the same `turnId` as the held rail the steps are removed by id, then upserted by id (replaced in place, new ones appended) and absent fields keep their value; on another turn (or none) it starts a fresh rail with none of those fields unless the delta carries them, and `startedAt` from the delta. Last, `messagesDelta` (`removeIds`, `upsert`) applies to `messages` (empty when absent): removals first, then each upserted message replaces the one with its id in place, or is inserted before the first message with a greater `order` (a missing `order` counts as the largest), or appended. Every case here carries a `startedAt` so none depends on the clock. A case's `after` lists, per patch, what the state holds once that patch is applied: a key is a dotted path through the state's JSON where a path through a list reads every element (`messages.id` is the list of ids), the value must equal it, and `null` also matches a missing key; keys not listed are not checked, and a client skips the keys of a field it does not model. The input shapes are the runtime's wire shapes (a step carries kind, phase, title, summary and icon; a message a role), so a client with typed models decodes them as they are.",
   "resyncRetryInterval": 2,
   "header": "X-Mokun-State-Rev",
   "resyncRequest": "{\"type\":\"resync\"}",
@@ -1367,6 +1367,170 @@
         {
           "availableModels": ["m1"],
           "generating": false
+        }
+      ]
+    },
+    {
+      "name": "phrases, created files and the deferred flag: a value sets, absent keeps, null clears",
+      "state": {
+        "liveTurnPresentation": {
+          "turnId": "t1",
+          "steps": [
+            {
+              "id": "s1",
+              "kind": "tool",
+              "phase": "running",
+              "title": "T",
+              "summary": "S",
+              "icon": "read"
+            }
+          ],
+          "startedAt": 10
+        }
+      },
+      "patches": [
+        {
+          "liveTurnDelta": {
+            "turnId": "t1",
+            "upsertSteps": [],
+            "collapseSummary": "Wrote 1 file",
+            "collapsePhrases": [
+              {
+                "key": "text",
+                "args": {
+                  "text": "Wrote 1 file"
+                }
+              }
+            ],
+            "deliverableFiles": [
+              {
+                "path": "artifacts/garden-plan.md",
+                "displayName": "garden-plan.md",
+                "kind": "document"
+              }
+            ],
+            "bodiesDeferred": true
+          }
+        },
+        {
+          "liveTurnDelta": {
+            "turnId": "t1",
+            "upsertSteps": []
+          }
+        },
+        {
+          "liveTurnDelta": {
+            "turnId": "t1",
+            "upsertSteps": [],
+            "collapseSummary": null,
+            "collapsePhrases": null,
+            "deliverableFiles": null,
+            "bodiesDeferred": null
+          }
+        }
+      ],
+      "after": [
+        {
+          "liveTurnPresentation.collapseSummary": "Wrote 1 file",
+          "liveTurnPresentation.collapsePhrases.key": ["text"],
+          "liveTurnPresentation.deliverableFiles.path": ["artifacts/garden-plan.md"],
+          "liveTurnPresentation.bodiesDeferred": true
+        },
+        {
+          "liveTurnPresentation.collapseSummary": "Wrote 1 file",
+          "liveTurnPresentation.collapsePhrases.key": ["text"],
+          "liveTurnPresentation.deliverableFiles.path": ["artifacts/garden-plan.md"],
+          "liveTurnPresentation.bodiesDeferred": true
+        },
+        {
+          "liveTurnPresentation.collapseSummary": null,
+          "liveTurnPresentation.collapsePhrases": null,
+          "liveTurnPresentation.deliverableFiles": null,
+          "liveTurnPresentation.bodiesDeferred": null
+        }
+      ]
+    },
+    {
+      "name": "another turn starts without the last turn's summary, phrases, files or deferred flag",
+      "state": {
+        "liveTurnPresentation": {
+          "turnId": "t1",
+          "steps": [
+            {
+              "id": "s1",
+              "kind": "tool",
+              "phase": "running",
+              "title": "T",
+              "summary": "S",
+              "icon": "read"
+            }
+          ],
+          "startedAt": 10,
+          "collapseSummary": "Wrote 1 file",
+          "collapsePhrases": [
+            {
+              "key": "text",
+              "args": {
+                "text": "Wrote 1 file"
+              }
+            }
+          ],
+          "deliverableFiles": [
+            {
+              "path": "artifacts/garden-plan.md",
+              "displayName": "garden-plan.md",
+              "kind": "document"
+            }
+          ],
+          "bodiesDeferred": true,
+          "filesChanged": {
+            "files": [],
+            "totalAdditions": 0,
+            "totalDeletions": 0
+          }
+        }
+      },
+      "patches": [
+        {
+          "liveTurnDelta": {
+            "turnId": "t1",
+            "upsertSteps": []
+          }
+        },
+        {
+          "liveTurnDelta": {
+            "turnId": "t2",
+            "upsertSteps": [
+              {
+                "id": "n1",
+                "kind": "tool",
+                "phase": "running",
+                "title": "T",
+                "summary": "S",
+                "icon": "read"
+              }
+            ],
+            "startedAt": 20
+          }
+        }
+      ],
+      "after": [
+        {
+          "liveTurnPresentation.collapseSummary": "Wrote 1 file",
+          "liveTurnPresentation.collapsePhrases.key": ["text"],
+          "liveTurnPresentation.deliverableFiles.path": ["artifacts/garden-plan.md"],
+          "liveTurnPresentation.bodiesDeferred": true,
+          "liveTurnPresentation.filesChanged.totalAdditions": 0
+        },
+        {
+          "liveTurnPresentation.collapseSummary": null,
+          "liveTurnPresentation.collapsePhrases": null,
+          "liveTurnPresentation.deliverableFiles": null,
+          "liveTurnPresentation.bodiesDeferred": null,
+          "liveTurnPresentation.turnId": "t2",
+          "liveTurnPresentation.steps.id": ["n1"],
+          "liveTurnPresentation.startedAt": 20,
+          "liveTurnPresentation.filesChanged": null
         }
       ]
     }

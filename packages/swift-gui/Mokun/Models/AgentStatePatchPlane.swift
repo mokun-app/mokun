@@ -284,12 +284,12 @@ enum AgentStatePatchPlane {
         if let int = value as? Int { target = Double(int) }
     }
 
-    private static func assignDecodable<T: Decodable>(_ target: inout T?, _ value: Any) {
+    static func assignDecodable<T: Decodable>(_ target: inout T?, _ value: Any) {
         if value is NSNull { target = nil; return }
         if let decoded: T = decode(value) { target = decoded }
     }
 
-    private static func decode<T: Decodable>(_ value: Any) -> T? {
+    static func decode<T: Decodable>(_ value: Any) -> T? {
         if let typed = value as? T { return typed }
         if let decoded = try? IpcJSON.decode(value) as T { return decoded }
         PatchDecodeFailures.record()
@@ -387,68 +387,5 @@ enum AgentStatePatchPlane {
             before: before,
             authoritative: upsert
         )
-    }
-
-    /// Merge incremental live-rail steps (see runtime `live-turn-delta.ts`).
-    private static func applyLiveTurnDelta(
-        _ presentation: inout LiveTurnPresentation?,
-        _ value: Any
-    ) {
-        if value is NSNull { presentation = nil; return }
-        guard let object = value as? [String: Any],
-              let turnId = object["turnId"] as? String,
-              !turnId.isEmpty else { return }
-
-        var steps = (presentation?.turnId == turnId ? presentation?.steps : nil) ?? []
-        if let removeAny = object["removeStepIds"] as? [Any] {
-            let removeIds = Set(removeAny.compactMap { $0 as? String })
-            if !removeIds.isEmpty {
-                steps.removeAll { removeIds.contains($0.id) }
-            }
-        }
-        if let upsertRaw = object["upsertSteps"],
-           let upsert: [TurnStepSnapshot] = decode(upsertRaw) {
-            for step in upsert {
-                if let index = steps.firstIndex(where: { $0.id == step.id }) {
-                    steps[index] = step
-                } else {
-                    steps.append(step)
-                }
-            }
-        }
-
-        let startedAt: TimeInterval = {
-            if let number = object["startedAt"] as? Double { return number }
-            if let number = object["startedAt"] as? Int { return Double(number) }
-            return presentation?.startedAt ?? Date().timeIntervalSince1970 * 1000
-        }()
-
-        var next = LiveTurnPresentation(
-            turnId: turnId,
-            steps: steps,
-            startedAt: startedAt,
-            collapseSummary: presentation?.collapseSummary,
-            groups: presentation?.turnId == turnId ? presentation?.groups : nil,
-            filesChanged: presentation?.filesChanged,
-            bodiesDeferred: presentation?.bodiesDeferred
-        )
-        if object.keys.contains("collapseSummary") {
-            if object["collapseSummary"] is NSNull {
-                next.collapseSummary = nil
-            } else if let summary = object["collapseSummary"] as? String {
-                next.collapseSummary = summary
-            }
-        }
-        if object.keys.contains("groups") {
-            next.groups = object["groups"] is NSNull ? nil : decode(object["groups"] as Any)
-        }
-        if object.keys.contains("filesChanged") {
-            if object["filesChanged"] is NSNull {
-                next.filesChanged = nil
-            } else if let decoded: TurnFilesChangedSummary = decode(object["filesChanged"] as Any) {
-                next.filesChanged = decoded
-            }
-        }
-        presentation = next
     }
 }

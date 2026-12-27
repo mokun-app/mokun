@@ -167,9 +167,9 @@ func resolveTurnToolExpandKind(
     }
     let toolName = step.toolName ?? message?.toolName
     let text = message?.text ?? ""
-    if ToolDiffPreviewData.parse(
+    if !ToolDiffParseCache.shared.previews(
         toolName: toolName, text: text, structuredDiff: message?.presentation?.diff
-    ) != nil { return .diff }
+    ).isEmpty { return .diff }
     if let detail, detailBodyAdds(detail, collapsed: collapsed) { return .detail(detail) }
     if ToolWebPreviewData.resolve(toolName: toolName, citations: message?.citations) != nil { return .web }
     return .none

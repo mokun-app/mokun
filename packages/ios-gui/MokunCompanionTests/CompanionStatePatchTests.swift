@@ -116,6 +116,12 @@ final class CompanionStatePatchTests: XCTestCase {
         return try JSONDecoder().decode(MergeTable.self, from: Data(contentsOf: url))
     }
 
+    /// Wire fields the phone's `LiveTurnPresentation` does not model: it draws no created-file cards,
+    /// and its header draws `collapseSummary`.
+    private static let unmodelled = [
+        "liveTurnPresentation.collapsePhrases", "liveTurnPresentation.deliverableFiles"
+    ]
+
     func testEveryMergeCaseOfTheContract() throws {
         let cases = try loadMergeTable().merge
         XCTAssertFalse(cases.isEmpty)
@@ -125,7 +131,7 @@ final class CompanionStatePatchTests: XCTestCase {
             for (index, patch) in mergeCase.patches.enumerated() {
                 state.apply(patch: try JSONDecoder().decode(CompanionState.self, from: JSONEncoder().encode(patch)))
                 let held = try JSONDecoder().decode(Json.self, from: JSONEncoder().encode(state))
-                for (path, expected) in mergeCase.after[index] {
+                for (path, expected) in mergeCase.after[index] where !Self.unmodelled.contains(where: path.hasPrefix) {
                     XCTAssertEqual(
                         held.project(path.split(separator: ".")[...]), expected,
                         "\(mergeCase.name), patch \(index + 1), \(path)")

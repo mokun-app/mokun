@@ -168,8 +168,8 @@ struct TurnDeliverableFile: Codable, Hashable {
 
 struct LiveTurnPresentation: Codable, Hashable {
     let turnId: String
-    let steps: [TurnStepSnapshot]
-    let startedAt: TimeInterval
+    var steps: [TurnStepSnapshot]
+    var startedAt: TimeInterval
     var collapseSummary: String? = nil
     /// The runtime's step groups (`build-turn-groups.ts`): membership, fold and header text.
     var groups: [TurnGroup]? = nil

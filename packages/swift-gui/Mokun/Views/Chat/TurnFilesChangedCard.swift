@@ -1,4 +1,5 @@
 import SwiftUI
+import MokunGUIKit
 
 /// Cursor-style “N Files Changed” card under the final assistant answer.
 struct TurnFilesChangedCard: View {

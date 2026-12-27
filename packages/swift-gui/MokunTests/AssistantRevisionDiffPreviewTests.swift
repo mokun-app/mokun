@@ -1,4 +1,5 @@
 import XCTest
+import MokunGUIKit
 @testable import Mokun
 
 final class AssistantRevisionDiffPreviewTests: XCTestCase {

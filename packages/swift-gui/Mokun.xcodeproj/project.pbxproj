@@ -153,6 +153,7 @@
 		AGNTTRIG0001 /* AgentTriggerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTTRIG0002 /* AgentTriggerSheet.swift */; };
 		AGNTVM0001 /* AgentsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTVM0002 /* AgentsViewModel.swift */; };
 		AGPATCHPL1 /* Models/AgentStatePatchPlane.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGPATCHPL2 /* Models/AgentStatePatchPlane.swift */; };
+		AGPATCHLT1 /* Models/AgentStatePatchPlane+LiveTurn.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGPATCHLT2 /* Models/AgentStatePatchPlane+LiveTurn.swift */; };
 		AGR40001A /* AgentRoundFourTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGR40001B /* AgentRoundFourTests.swift */; };
 		ALLOWEDCMDS001 /* AllowedCommandsGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = ALLOWEDCMDS002 /* AllowedCommandsGrid.swift */; };
 		ANAVPOL00001 /* ArtifactNavigationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = ANAVPOL00002 /* ArtifactNavigationPolicy.swift */; };
@@ -1012,6 +1013,7 @@
 		TESTOPSW001 /* MokunAPIServiceOptimisticSwitchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTOPSW002 /* MokunAPIServiceOptimisticSwitchTests.swift */; };
 		TESTOPTSTATE1 /* ChatInputOptimisticStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTOPTSTATE2 /* ChatInputOptimisticStateTests.swift */; };
 		TESTPATCHC1 /* AgentStatePatchContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTPATCHC2 /* AgentStatePatchContractTests.swift */; };
+		LTDCONTRACT1 /* LiveTurnDeltaContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = LTDCONTRACT2 /* LiveTurnDeltaContractTests.swift */; };
 		TESTPERF0B /* TranscriptPerformanceBenchmarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTPERF0F /* TranscriptPerformanceBenchmarks.swift */; };
 		TESTPERF1B /* TranscriptPerformanceFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTPERF1F /* TranscriptPerformanceFixtures.swift */; };
 		TESTPERF2B /* TranscriptPerformanceHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTPERF2F /* TranscriptPerformanceHarness.swift */; };
@@ -1394,6 +1396,7 @@
 		AGNTTRIG0002 /* AgentTriggerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentTriggerSheet.swift; sourceTree = "<group>"; };
 		AGNTVM0002 /* AgentsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentsViewModel.swift; sourceTree = "<group>"; };
 		AGPATCHPL2 /* Models/AgentStatePatchPlane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/AgentStatePatchPlane.swift; sourceTree = "<group>"; };
+		AGPATCHLT2 /* Models/AgentStatePatchPlane+LiveTurn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/AgentStatePatchPlane+LiveTurn.swift"; sourceTree = "<group>"; };
 		AGR40001B /* AgentRoundFourTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentRoundFourTests.swift; sourceTree = "<group>"; };
 		ALLOWEDCMDS002 /* AllowedCommandsGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllowedCommandsGrid.swift; sourceTree = "<group>"; };
 		ANAVPOL00002 /* ArtifactNavigationPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtifactNavigationPolicy.swift; sourceTree = "<group>"; };
@@ -2250,6 +2253,7 @@
 		TESTOPSW002 /* MokunAPIServiceOptimisticSwitchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MokunAPIServiceOptimisticSwitchTests.swift; sourceTree = "<group>"; };
 		TESTOPTSTATE2 /* ChatInputOptimisticStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputOptimisticStateTests.swift; sourceTree = "<group>"; };
 		TESTPATCHC2 /* AgentStatePatchContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentStatePatchContractTests.swift; sourceTree = "<group>"; };
+		LTDCONTRACT2 /* LiveTurnDeltaContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTurnDeltaContractTests.swift; sourceTree = "<group>"; };
 		TESTPERF0F /* TranscriptPerformanceBenchmarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptPerformanceBenchmarks.swift; sourceTree = "<group>"; };
 		TESTPERF1F /* TranscriptPerformanceFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptPerformanceFixtures.swift; sourceTree = "<group>"; };
 		TESTPERF2F /* TranscriptPerformanceHarness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptPerformanceHarness.swift; sourceTree = "<group>"; };
@@ -2677,6 +2681,7 @@
 				CMCOMPQUEUE02 /* Models/MokunModels+ComposerQueue.swift */,
 				CMAPPRMODE02 /* Models/MokunModels+ApprovalMode.swift */,
 				AGPATCHPL2 /* Models/AgentStatePatchPlane.swift */,
+				AGPATCHLT2 /* Models/AgentStatePatchPlane+LiveTurn.swift */,
 				DSGNIMP01B /* Models/DesignImportProgress.swift */,
 				SESSACTIV2 /* Models/SessionActivity.swift */,
 				CMIPCMODEL002 /* Models/MokunModels+IPC.swift */,
@@ -3620,6 +3625,7 @@
 				TESTRICHCP2 /* ChatRichCopyTests.swift */,
 				TESTSYNHL2 /* SyntaxHighlighterTests.swift */,
 				TESTPATCHC2 /* AgentStatePatchContractTests.swift */,
+				LTDCONTRACT2 /* LiveTurnDeltaContractTests.swift */,
 				TESTSESSSC2 /* IpcSessionScopeTests.swift */,
 				ANETPOLT2 /* ArtifactNetworkPolicyTests.swift */,
 				ANAVPOLT2 /* ArtifactNavigationPolicyTests.swift */,
@@ -4330,6 +4336,7 @@
 				CMCOMPQUEUE01 /* Models/MokunModels+ComposerQueue.swift in Sources */,
 				CMAPPRMODE01 /* Models/MokunModels+ApprovalMode.swift in Sources */,
 				AGPATCHPL1 /* Models/AgentStatePatchPlane.swift in Sources */,
+				AGPATCHLT1 /* Models/AgentStatePatchPlane+LiveTurn.swift in Sources */,
 				DSGNIMP01A /* Models/DesignImportProgress.swift in Sources */,
 				SESSACTIV1 /* Models/SessionActivity.swift in Sources */,
 				CMIPCMODEL001 /* Models/MokunModels+IPC.swift in Sources */,
@@ -5164,6 +5171,7 @@
 				TESTRICHCP1 /* ChatRichCopyTests.swift in Sources */,
 				TESTSYNHL1 /* SyntaxHighlighterTests.swift in Sources */,
 				TESTPATCHC1 /* AgentStatePatchContractTests.swift in Sources */,
+				LTDCONTRACT1 /* LiveTurnDeltaContractTests.swift in Sources */,
 				TESTSESSSC1 /* IpcSessionScopeTests.swift in Sources */,
 				ANETPOLT1 /* ArtifactNetworkPolicyTests.swift in Sources */,
 				ANAVPOLT1 /* ArtifactNavigationPolicyTests.swift in Sources */,

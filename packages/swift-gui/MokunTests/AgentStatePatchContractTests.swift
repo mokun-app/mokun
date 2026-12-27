@@ -500,7 +500,7 @@ final class AgentStatePatchContractTests: XCTestCase {
         return try! JSONDecoder().decode(StoreMessage.self, from: Data(json.utf8))
     }
 
-    fileprivate static func baseState() -> AgentState {
+    static func baseState() -> AgentState {
         AgentState(
             messages: [],
             attachments: [],

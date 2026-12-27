@@ -16,9 +16,9 @@ public struct EmailDraftFields: Hashable, Sendable {
         self.body = body
     }
 
-    /// Addresses typed into a recipient row: split on "," / ";" outside quotes
-    /// and `<…>` (`"Doe, Jane" <jane@example.com>` is one), trimmed, empties dropped.
-    /// A backslash escapes the next character inside quotes; a quote that never
+    /// Addresses typed into a recipient row (`contracts/email-recipients.json`): split on "," / ";"
+    /// outside quotes and `<…>` (`"Doe, Jane" <jane@example.com>` is one) and at a newline outside
+    /// quotes, trimmed, empties dropped. A backslash escapes the next character inside quotes; a quote that never
     /// closes is read as a plain character so it cannot swallow the rest of the row.
     public static func recipients(from text: String) -> [String] {
         let parts = split(text, honoringQuotes: true) ?? split(text, honoringQuotes: false) ?? []
@@ -49,7 +49,9 @@ public struct EmailDraftFields: Hashable, Sendable {
             } else if !quoted, char == ">" {
                 angle = false
             }
-            if !quoted, !angle, char == "," || char == ";" {
+            // "\r\n" is one Character in Swift.
+            let lineBreak = char == "\n" || char == "\r\n"
+            if !quoted, lineBreak || (!angle && (char == "," || char == ";")) {
                 parts.append(current)
                 current = ""
             } else {

@@ -1,4 +1,5 @@
 import SwiftUI
+import MokunGUIKit
 
 private func hasUnifiedDiffHunkMarker(_ source: String?) -> Bool {
     guard let source else { return false }

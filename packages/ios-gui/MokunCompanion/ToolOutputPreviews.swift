@@ -2,9 +2,9 @@ import Foundation
 import SwiftUI
 import MokunGUIKit
 
-// Tool-output previews (diff / read / web) ported verbatim from
-// packages/swift-gui …/{ToolDiffPreview,ToolReadPreview,ToolWebPreview}.swift.
-// `MokunTheme`/`MokunType` resolve through the RailCompat shim.
+// Tool-output previews (diff / read / web), the phone's views of what
+// packages/swift-gui …/{ToolDiffPreview,ToolReadPreview,ToolWebPreview}.swift draws.
+// The diff parser is the Kit's. `MokunTheme`/`MokunType` resolve through the RailCompat shim.
 
 // MARK: - Diff preview
 
@@ -51,7 +51,8 @@ private struct ToolDiffHunkView: View {
                 .truncationMode(.tail)
                 .padding(.horizontal, CompanionSpace.s10)
                 .padding(.vertical, CompanionSpace.s6)
-            ForEach(Array(hunk.unifiedLines.enumerated()), id: \.offset) { _, line in
+            ForEach(hunk.unifiedLines) { entry in
+                let line = entry.line
                 HStack(alignment: .firstTextBaseline, spacing: CompanionSpace.s8) {
                     Text(line.number.formatted(.number.grouping(.never)))
                         .companionFont(MokunType.railMono)
@@ -101,193 +102,13 @@ private struct ToolDiffHunkView: View {
     }
 }
 
-struct ToolDiffPreviewData: Identifiable, Hashable {
-    let id: String
-    let path: String
-    let hunks: [ToolDiffHunk]
-
-    var additions: Int {
-        hunks.reduce(0) { total, hunk in
-            total + hunk.rows.filter { $0.after?.kind == .added }.count
-        }
-    }
-
-    var deletions: Int {
-        hunks.reduce(0) { total, hunk in
-            total + hunk.rows.filter { $0.before?.kind == .removed }.count
-        }
-    }
-
-    /// Parses once per distinct diff: row bodies ask on every re-evaluation, a streaming tick included.
-    static func parse(toolName: String?, text: String, structuredDiff: String? = nil) -> ToolDiffPreviewData? {
-        ToolDiffParseCache.shared.value(
-            for: ToolDiffParseKey(toolName: toolName, text: text, structuredDiff: structuredDiff)
-        ) { parseUncached(toolName: toolName, text: text, structuredDiff: structuredDiff) }
-    }
-
-    private static func parseUncached(toolName: String?, text: String, structuredDiff: String?) -> ToolDiffPreviewData? {
-        let normalizedTool = toolName?.lowercased() ?? ""
-        if let structuredDiff, !structuredDiff.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            if let preview = parseUnifiedDiff(structuredDiff, fallbackPath: normalizedTool.isEmpty ? "file" : normalizedTool) {
-                return preview
-            }
-        }
-
-        let payload = WorkspaceDiffPayload.parse(text)
-        let diff = payload.diff ?? text
-        guard diff.contains("@@") else { return nil }
-        return parseUnifiedDiff(diff, fallbackPath: payload.path ?? normalizedTool)
-    }
-
-    private static func parseUnifiedDiff(_ diff: String, fallbackPath: String) -> ToolDiffPreviewData? {
-        let lines = diff.components(separatedBy: "\n")
-        var path = fallbackPath
-        var hunks: [ToolDiffHunk] = []
-        var currentHeader: String?
-        var currentRows: [ToolDiffRow] = []
-        var oldLine = 0
-        var newLine = 0
-
-        var rowId: String { "\(hunks.count).\(currentRows.count)" }
-
-        func flush() {
-            guard let currentHeader else { return }
-            hunks.append(ToolDiffHunk(id: "\(hunks.count)-\(currentHeader)", header: currentHeader, rows: currentRows))
-            currentRows = []
-        }
-
-        for raw in lines {
-            if raw.hasPrefix("+++ ") {
-                path = cleanPath(String(raw.dropFirst(4)))
-                continue
-            }
-
-            if raw.hasPrefix("@@") {
-                flush()
-                currentHeader = raw
-                let starts = parseHunkStarts(raw)
-                oldLine = starts.old
-                newLine = starts.new
-                continue
-            }
-
-            guard currentHeader != nil else { continue }
-
-            if raw.hasPrefix("+"), !raw.hasPrefix("+++") {
-                let text = String(raw.dropFirst())
-                currentRows.append(
-                    ToolDiffRow(id: rowId, before: nil, after: ToolDiffLine(number: newLine, text: text, kind: .added))
-                )
-                newLine += 1
-            } else if raw.hasPrefix("-"), !raw.hasPrefix("---") {
-                let text = String(raw.dropFirst())
-                currentRows.append(
-                    ToolDiffRow(id: rowId, before: ToolDiffLine(number: oldLine, text: text, kind: .removed), after: nil)
-                )
-                oldLine += 1
-            } else if raw.hasPrefix("\\") {
-                continue
-            } else {
-                let text = raw.hasPrefix(" ") ? String(raw.dropFirst()) : raw
-                currentRows.append(
-                    ToolDiffRow(
-                        id: rowId,
-                        before: ToolDiffLine(number: oldLine, text: text, kind: .context),
-                        after: ToolDiffLine(number: newLine, text: text, kind: .context)
-                    )
-                )
-                oldLine += 1
-                newLine += 1
-            }
-        }
-        flush()
-
-        guard !hunks.isEmpty else { return nil }
-        return ToolDiffPreviewData(id: "\(path)-\(hunks.count)-\(diff.count)", path: path, hunks: hunks)
-    }
-
-    private static func cleanPath(_ value: String) -> String {
-        var path = value.trimmingCharacters(in: .whitespaces)
-        if let tab = path.firstIndex(of: "\t") { path = String(path[..<tab]) }
-        if path.hasPrefix("b/") || path.hasPrefix("a/") { path = String(path.dropFirst(2)) }
-        return path == "/dev/null" ? "new file" : path
-    }
-
-    private static func parseHunkStarts(_ header: String) -> (old: Int, new: Int) {
-        let pattern = #"@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return (0, 0) }
-        let range = NSRange(header.startIndex..<header.endIndex, in: header)
-        guard let match = regex.firstMatch(in: header, range: range),
-              let oldRange = Range(match.range(at: 1), in: header),
-              let newRange = Range(match.range(at: 2), in: header) else {
-            return (0, 0)
-        }
-        return (Int(header[oldRange]) ?? 0, Int(header[newRange]) ?? 0)
-    }
-}
-
-struct ToolDiffHunk: Identifiable, Hashable {
-    let id: String
-    let header: String
-    let rows: [ToolDiffRow]
-
-    /// The hunk read top to bottom in one column: context once, and within a change its removed lines
-    /// before its added ones.
-    var unifiedLines: [ToolDiffLine] {
-        var lines: [ToolDiffLine] = []
-        var removed: [ToolDiffLine] = []
-        var added: [ToolDiffLine] = []
-        for row in rows {
-            if row.before?.kind == .context || row.after?.kind == .context {
-                lines += removed + added
-                removed = []
-                added = []
-                if let context = row.after ?? row.before { lines.append(context) }
-                continue
-            }
-            if let before = row.before, before.kind == .removed { removed.append(before) }
-            if let after = row.after, after.kind == .added { added.append(after) }
-        }
-        return lines + removed + added
-    }
-}
-
-struct ToolDiffRow: Identifiable, Hashable {
-    /// Hunk index and row position: the same diff parses to the same ids, so a re-render keeps its cells.
-    let id: String
-    let before: ToolDiffLine?
-    let after: ToolDiffLine?
-}
-
-struct ToolDiffLine: Hashable {
-    enum Kind: Hashable { case context, removed, added }
-    let number: Int
-    let text: String
-    let kind: Kind
-}
-
-private struct WorkspaceDiffPayload: Decodable {
-    let path: String?
-    let diff: String?
-
-    static func parse(_ text: String) -> WorkspaceDiffPayload {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.hasPrefix("{"), let data = trimmed.data(using: .utf8) else {
-            return WorkspaceDiffPayload(path: nil, diff: nil)
-        }
-        return (try? JSONDecoder().decode(WorkspaceDiffPayload.self, from: data))
-            ?? WorkspaceDiffPayload(path: nil, diff: nil)
-    }
-}
-
-
 struct ToolDiffParseKey: Hashable {
     let toolName: String?
     let text: String
     let structuredDiff: String?
 }
 
-/// Recent parses, oldest dropped first.
+/// Recent parses, oldest dropped first: row bodies ask on every re-evaluation, a streaming tick included.
 final class ToolDiffParseCache: @unchecked Sendable {
     static let shared = ToolDiffParseCache()
 
@@ -296,10 +117,17 @@ final class ToolDiffParseCache: @unchecked Sendable {
     static let capacity = 32
 
     private let lock = NSLock()
-    private var entries: [ToolDiffParseKey: ToolDiffPreviewData?] = [:]
+    private var entries: [ToolDiffParseKey: [ToolDiffPreviewData]] = [:]
     private var order: [ToolDiffParseKey] = []
 
-    func value(for key: ToolDiffParseKey, make: () -> ToolDiffPreviewData?) -> ToolDiffPreviewData? {
+    /// One preview per file the call's diff changes; empty when it carries none.
+    func previews(toolName: String?, text: String, structuredDiff: String?) -> [ToolDiffPreviewData] {
+        value(for: ToolDiffParseKey(toolName: toolName, text: text, structuredDiff: structuredDiff)) {
+            ToolDiffPreviewData.parseAll(toolName: toolName, text: text, structuredDiff: structuredDiff)
+        }
+    }
+
+    func value(for key: ToolDiffParseKey, make: () -> [ToolDiffPreviewData]) -> [ToolDiffPreviewData] {
         lock.lock()
         if let hit = entries[key] { lock.unlock(); return hit }
         lock.unlock()

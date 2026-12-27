@@ -1,3 +1,4 @@
+import MokunGUIKit
 import XCTest
 @testable import MokunCompanion
 
@@ -164,7 +165,7 @@ final class CompanionStepDetailTests: XCTestCase {
         let key = ToolDiffParseKey(toolName: "git_diff", text: sampleDiff + "\n", structuredDiff: nil)
         var made = 0
         for _ in 0..<3 {
-            _ = ToolDiffParseCache.shared.value(for: key) { made += 1; return nil }
+            _ = ToolDiffParseCache.shared.value(for: key) { made += 1; return [] }
         }
         XCTAssertEqual(made, 1)
     }

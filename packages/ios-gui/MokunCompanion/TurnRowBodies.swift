@@ -123,10 +123,12 @@ struct TurnToolStepDetail: View {
                     if detail.failureTruncated == true { await loadFull() }
                 }
             case .diff:
-                if let preview = ToolDiffPreviewData.parse(
+                let previews = ToolDiffParseCache.shared.previews(
                     toolName: toolName, text: text, structuredDiff: message?.presentation?.diff
-                ) {
-                    ToolDiffPreview(preview: preview, showsChromeHeader: false)
+                )
+                // The row already names a single file; several each need their own header.
+                ForEach(previews) { preview in
+                    ToolDiffPreview(preview: preview, showsChromeHeader: previews.count > 1)
                 }
             case .web:
                 if let preview = ToolWebPreviewData.resolve(toolName: toolName, citations: message?.citations) {

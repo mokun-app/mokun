@@ -1,5 +1,6 @@
 import XCTest
 import SwiftUI
+import MokunGUIKit
 @testable import Mokun
 
 @MainActor

@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import MokunGUIKit
 
 /// An undo that would overwrite newer content of `changed`.
 struct ChangedFileUndo {

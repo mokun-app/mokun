@@ -76,7 +76,6 @@
   "packages/swift-gui/Mokun/App/MokunMenu.swift": 500,
   "packages/swift-gui/Mokun/ChatProjectStore.swift": 463,
   "packages/swift-gui/Mokun/ModeSwitchCoordinator.swift": 445,
-  "packages/swift-gui/Mokun/Models/AgentStatePatchPlane.swift": 455,
   "packages/swift-gui/Mokun/Models/LocalEngine.swift": 404,
   "packages/swift-gui/Mokun/Models/MokunModels+AgentState.swift": 404,
   "packages/swift-gui/Mokun/Models/MokunModels+Agents.swift": 593,
