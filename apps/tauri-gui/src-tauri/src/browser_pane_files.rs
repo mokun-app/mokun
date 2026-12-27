@@ -13,6 +13,7 @@ use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 
 use crate::runtime_connection::{IpcRequest, IpcResponse};
+use crate::runtime_successor;
 use crate::AppState;
 
 /// The runtime answer for what the user picked: no file = Cancel.
@@ -35,7 +36,7 @@ pub fn file_prompt_answer(prompt_id: &str, paths: &[PathBuf]) -> serde_json::Val
 pub async fn answer_browser_file_prompt(
     app: AppHandle,
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     session_id: Option<String>,
     prompt_id: String,
     multiple: bool,
@@ -70,17 +71,16 @@ pub async fn answer_browser_file_prompt(
         });
     }
     let paths = rx.await.map_err(|_| "file picker unavailable".to_owned())?;
-    state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-upload-{}", uuid::Uuid::new_v4()),
-                method: "browserPanePrompt".to_owned(),
-                session_id,
-                params: Some(file_prompt_answer(&prompt_id, &paths)),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())
+    runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-upload-{}", uuid::Uuid::new_v4()),
+            method: "browserPanePrompt".to_owned(),
+            session_id,
+            params: Some(file_prompt_answer(&prompt_id, &paths)),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())
 }

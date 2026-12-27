@@ -20,6 +20,7 @@ use tauri::State;
 use crate::keep_alive::same_path;
 use crate::runtime_connection::{with_client_headers, IpcRequest, IpcResponse};
 use crate::runtime_pool::Endpoint;
+use crate::runtime_successor::{is_ending_reason, once_more, SUCCESSOR_WAIT};
 use crate::AppState;
 
 /// The only methods this lane forwards.
@@ -168,7 +169,8 @@ async fn serving(state: &AppState, workspace: &str) -> Option<Endpoint> {
         .find(|endpoint| same_path(&endpoint.workspace, workspace))
 }
 
-async fn post(port: u16, token: &str, request: &IpcRequest) -> Result<Value, String> {
+/// The runtime's envelope; the refusal of an ending runtime is one too.
+async fn post(port: u16, token: &str, request: &IpcRequest) -> Result<IpcResponse, String> {
     let client = reqwest::Client::builder()
         .no_proxy()
         .timeout(ACTION_TIMEOUT)
@@ -184,14 +186,48 @@ async fn post(port: u16, token: &str, request: &IpcRequest) -> Result<Value, Str
     .send()
     .await
     .map_err(|error| error.to_string())?;
-    if !response.status().is_success() {
-        return Err(format!("the runtime answered {}", response.status()));
+    let status = response.status();
+    let envelope = response.json::<IpcResponse>().await;
+    if status.is_success() {
+        return envelope.map_err(|error| error.to_string());
     }
-    let envelope: IpcResponse = response.json().await.map_err(|error| error.to_string())?;
-    match envelope.error {
-        Some(error) => Err(error.message),
-        None => Ok(envelope.result.unwrap_or(Value::Null)),
+    match envelope {
+        Ok(envelope) if refused_as_ending(&envelope) => Ok(envelope),
+        _ => Err(format!("the runtime answered {status}")),
     }
+}
+
+fn refused_as_ending(envelope: &IpcResponse) -> bool {
+    envelope
+        .error
+        .as_ref()
+        .is_some_and(|error| is_ending_reason(error.reason.as_deref()))
+}
+
+/// A new shell the runtime at `port` refused as ending starts on the runtime that takes
+/// `workspace` over. Returns the handle of the runtime that answered.
+async fn start_shell(
+    state: &AppState,
+    terminals: &TerminalRuntimes,
+    workspace: &str,
+    first: (String, u16, String),
+    request: &IpcRequest,
+) -> (String, Result<IpcResponse, String>) {
+    let refused = first.2.clone();
+    let refused = refused.as_str();
+    let ((handle, _, _), answer) = once_more(
+        first,
+        |(_, port, token)| async move { post(port, &token, request).await },
+        |answer| matches!(answer, Ok(envelope) if refused_as_ending(envelope)),
+        || async move {
+            let next = serving(state, workspace).await?;
+            (next.token != refused)
+                .then(|| (terminals.pin(next.port, &next.token), next.port, next.token))
+        },
+        SUCCESSOR_WAIT,
+    )
+    .await;
+    (handle, answer)
 }
 
 #[derive(Debug, Serialize)]
@@ -217,6 +253,10 @@ pub async fn terminal_action(
     if !TERMINAL_METHODS.contains(&method.as_str()) {
         return Err(format!("{method} is not a terminal method"));
     }
+    // Only a new shell has a successor: an existing one lives in its runtime.
+    let new_shell_in = (runtime.is_none() && method == "startInspectorShellTask")
+        .then(|| workspace.clone())
+        .flatten();
     let handle = match (runtime, workspace) {
         (Some(handle), _) => handle,
         (None, Some(workspace)) => {
@@ -244,7 +284,18 @@ pub async fn terminal_action(
         params: Some(params.clone()),
         session_id: None,
     };
-    let result = post(port, &token, &request).await?;
+    let (handle, answer) = match new_shell_in {
+        Some(workspace) => {
+            let first = (handle, port, token);
+            start_shell(&state, &terminals, &workspace, first, &request).await
+        }
+        None => (handle, post(port, &token, &request).await),
+    };
+    let envelope = answer?;
+    if let Some(error) = envelope.error {
+        return Err(error.message);
+    }
+    let result = envelope.result.unwrap_or(Value::Null);
     terminals.track(&handle, &method, &params, &result);
     Ok(TerminalReply {
         runtime: handle,

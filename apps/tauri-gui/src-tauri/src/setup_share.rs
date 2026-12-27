@@ -15,6 +15,7 @@ use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 
 use crate::runtime_connection::{IpcRequest, IpcResponse};
+use crate::runtime_successor;
 use crate::{consume_grant, AppState, GrantPurpose, PathGrant};
 
 async fn run_setup_action(
@@ -23,19 +24,18 @@ async fn run_setup_action(
     method: &str,
     params: serde_json::Value,
 ) -> Result<IpcResponse, String> {
-    state
-        .connections
-        .execute(
-            connection_id,
-            IpcRequest {
-                id: format!("tauri-setup-{}", uuid::Uuid::new_v4()),
-                method: method.to_owned(),
-                session_id: None,
-                params: Some(params),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())
+    runtime_successor::execute(
+        state,
+        &mut connection_id.to_owned(),
+        IpcRequest {
+            id: format!("tauri-setup-{}", uuid::Uuid::new_v4()),
+            method: method.to_owned(),
+            session_id: None,
+            params: Some(params),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())
 }
 
 /// Export after the renderer resolved every secret finding (`exportSetupBundle`

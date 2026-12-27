@@ -14,6 +14,7 @@ use std::time::{Duration, Instant};
 use tauri::State;
 
 use crate::runtime_connection::IpcRequest;
+use crate::runtime_successor;
 use crate::{consume_grant, project_addressing, resolve_project_root, AppState, GrantPurpose};
 
 /// How long a previewed bundle waits for its install (the user fills in questions meanwhile).
@@ -52,23 +53,22 @@ impl McpBundlePaths {
 pub async fn preview_mcp_bundle_from_grant(
     state: State<'_, AppState>,
     bundles: State<'_, McpBundlePaths>,
-    connection_id: String,
+    mut connection_id: String,
     grant_id: String,
 ) -> Result<serde_json::Value, String> {
     let path = consume_grant(&state, &grant_id, GrantPurpose::Open, false)?;
-    let response = state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-mcpb-{}", uuid::Uuid::new_v4()),
-                method: "previewMcpBundle".to_owned(),
-                session_id: None,
-                params: Some(serde_json::json!({ "archivePath": path.to_string_lossy() })),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())?;
+    let response = runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-mcpb-{}", uuid::Uuid::new_v4()),
+            method: "previewMcpBundle".to_owned(),
+            session_id: None,
+            params: Some(serde_json::json!({ "archivePath": path.to_string_lossy() })),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())?;
     let preview = response.result.unwrap_or(serde_json::Value::Null);
     Ok(serde_json::json!({ "token": bundles.insert(path), "preview": preview }))
 }
@@ -79,7 +79,7 @@ pub async fn preview_mcp_bundle_from_grant(
 pub async fn install_mcp_bundle(
     state: State<'_, AppState>,
     bundles: State<'_, McpBundlePaths>,
-    connection_id: String,
+    mut connection_id: String,
     token: String,
     expected_digest: String,
     user_config: Option<serde_json::Value>,
@@ -105,12 +105,10 @@ pub async fn install_mcp_bundle(
         params: Some(params),
     };
     if let Some(project_id) = project_id {
-        let root = resolve_project_root(&state, &connection_id, &project_id).await?;
+        let root = resolve_project_root(&state, &mut connection_id, &project_id).await?;
         project_addressing::address_request(&mut request, &root)?;
     }
-    let response = state
-        .connections
-        .execute(&connection_id, request)
+    let response = runtime_successor::execute(&state, &mut connection_id, request)
         .await
         .map_err(|error| error.to_string())?;
     Ok(response.result.unwrap_or(serde_json::Value::Null))

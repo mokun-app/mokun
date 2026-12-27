@@ -16,6 +16,7 @@ use tauri::{AppHandle, DragDropEvent, Manager, Runtime, State, Window, WindowEve
 use tauri_plugin_dialog::DialogExt;
 
 use crate::runtime_connection::{IpcRequest, IpcResponse};
+use crate::runtime_successor;
 use crate::AppState;
 
 /// Bound on the files one import may name (several zips of one export merge).
@@ -105,22 +106,21 @@ async fn preview_paths(
         .expect("import paths lock")
         .clone();
     let paths = merge_import_paths(&previous, picked, add);
-    let response = state
-        .connections
-        .execute(
-            connection_id,
-            IpcRequest {
-                id: format!("tauri-import-{}", uuid::Uuid::new_v4()),
-                method: "previewImport".to_owned(),
-                session_id: None,
-                params: Some(serde_json::json!({
-                    "paths": paths.iter().map(|path| path.to_string_lossy()).collect::<Vec<_>>(),
-                    "sort": sort,
-                })),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())?;
+    let response = runtime_successor::execute(
+        state,
+        &mut connection_id.to_owned(),
+        IpcRequest {
+            id: format!("tauri-import-{}", uuid::Uuid::new_v4()),
+            method: "previewImport".to_owned(),
+            session_id: None,
+            params: Some(serde_json::json!({
+                "paths": paths.iter().map(|path| path.to_string_lossy()).collect::<Vec<_>>(),
+                "sort": sort,
+            })),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())?;
     let read = response
         .result
         .as_ref()

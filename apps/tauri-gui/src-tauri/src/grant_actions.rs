@@ -9,13 +9,14 @@ use crate::app_state::AppState;
 use crate::grants::{consume_grant, restore_grant, take_grant, GrantPurpose};
 use crate::recent_workspaces;
 use crate::runtime_connection::{refusal_envelope, IpcRequest, IpcResponse};
+use crate::runtime_successor;
 
 /// Consume a picker grant and forward the authorized document path to the
 /// canonical runtime project action. The renderer never receives the path.
 #[tauri::command]
 pub(crate) async fn attach_project_document_from_grant(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     project_id: String,
     grant_id: String,
     filename: Option<String>,
@@ -25,19 +26,18 @@ pub(crate) async fn attach_project_document_from_grant(
     if let Some(filename) = filename {
         params["filename"] = serde_json::Value::String(filename);
     }
-    state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
-                method: "attachChatProjectDocument".to_owned(),
-                session_id: None,
-                params: Some(params),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())
+    runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
+            method: "attachChatProjectDocument".to_owned(),
+            session_id: None,
+            params: Some(params),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())
 }
 
 /// Consume a design-system picker grant (a folder or a file, as picked) and
@@ -46,24 +46,23 @@ pub(crate) async fn attach_project_document_from_grant(
 #[tauri::command]
 pub(crate) async fn import_design_system_from_grant(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     grant_id: String,
     directory: bool,
 ) -> Result<IpcResponse, String> {
     let path = consume_grant(&state, &grant_id, GrantPurpose::DesignSystem, directory)?;
-    state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
-                method: "importDesignSystem".to_owned(),
-                session_id: None,
-                params: Some(serde_json::json!({ "path": path })),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())
+    runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
+            method: "importDesignSystem".to_owned(),
+            session_id: None,
+            params: Some(serde_json::json!({ "path": path })),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())
 }
 
 /// Every grant of one kind, consumed; the first invalid one fails the call.
@@ -90,7 +89,7 @@ fn consume_design_source_grants(
 #[allow(clippy::too_many_arguments)]
 pub(crate) async fn prepare_design_system_setup_from_grants(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     name: String,
     blurb: Option<String>,
     notes: Option<String>,
@@ -127,7 +126,7 @@ pub(crate) async fn prepare_design_system_setup_from_grants(
         session_id: None,
         params: Some(params),
     };
-    let answer = state.connections.execute(&connection_id, request).await;
+    let answer = runtime_successor::execute(&state, &mut connection_id, request).await;
     refusal_envelope(&id, answer).map_err(|error| error.to_string())
 }
 
@@ -137,7 +136,7 @@ pub(crate) async fn prepare_design_system_setup_from_grants(
 #[tauri::command]
 pub(crate) async fn attach_project_read_only_path_from_grant(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     project_id: String,
     grant_id: String,
     label: Option<String>,
@@ -147,19 +146,18 @@ pub(crate) async fn attach_project_read_only_path_from_grant(
     if let Some(label) = label {
         params["label"] = serde_json::Value::String(label);
     }
-    state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
-                method: "attachChatProjectReadOnlyPath".to_owned(),
-                session_id: None,
-                params: Some(params),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())
+    runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
+            method: "attachChatProjectReadOnlyPath".to_owned(),
+            session_id: None,
+            params: Some(params),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())
 }
 
 /// Look at a folder grant without consuming it and forward the authorized path
@@ -169,7 +167,7 @@ pub(crate) async fn attach_project_read_only_path_from_grant(
 #[tauri::command]
 pub(crate) async fn get_folder_index_plan_from_grant(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     grant_id: String,
     purpose: GrantPurpose,
 ) -> Result<IpcResponse, String> {
@@ -184,19 +182,18 @@ pub(crate) async fn get_folder_index_plan_from_grant(
         .map_err(|error| format!("selected path is unavailable: {error}"));
     restore_grant(&state, &grant_id, grant);
     let path = path?;
-    state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
-                method: "getFolderIndexPlan".to_owned(),
-                session_id: None,
-                params: Some(serde_json::json!({ "path": path })),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())
+    runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
+            method: "getFolderIndexPlan".to_owned(),
+            session_id: None,
+            params: Some(serde_json::json!({ "path": path })),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())
 }
 
 /// Consume a picker grant and attach the authorized directory as the chat
@@ -206,7 +203,7 @@ pub(crate) async fn get_folder_index_plan_from_grant(
 #[tauri::command]
 pub(crate) async fn set_working_folder_from_grant(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     grant_id: String,
     session_id: Option<String>,
     project_id: Option<String>,
@@ -225,19 +222,18 @@ pub(crate) async fn set_working_folder_from_grant(
         ),
         None => ("setChatWorkingFolder", serde_json::json!({ "path": path })),
     };
-    let response = state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
-                method: method.to_owned(),
-                session_id,
-                params: Some(params),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())?;
+    let response = runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
+            method: method.to_owned(),
+            session_id,
+            params: Some(params),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())?;
     recent_workspaces::remember_granted_folder(
         &mut state.granted_folders.lock().expect("granted folders lock"),
         path,

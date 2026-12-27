@@ -5,6 +5,7 @@
 //! Agent, tool, memory, session, and presentation policy all stay in
 //! `packages/runtime` — this crate never re-implements them.
 
+mod app_builder;
 mod app_state;
 pub mod app_update;
 mod artifact_commands;
@@ -37,6 +38,7 @@ mod indexed_roots;
 mod install_layout;
 pub mod keep_alive;
 mod keep_alive_handover;
+mod keep_alive_tray;
 pub mod key_seed;
 mod launch_flags;
 mod managed_paths;
@@ -64,6 +66,7 @@ mod runtime_lifecycle;
 pub mod runtime_log;
 pub mod runtime_pool;
 mod runtime_stderr;
+mod runtime_successor;
 mod save_binary;
 mod save_dialogs;
 mod scheme_responses;
@@ -159,6 +162,8 @@ mod runtime_pool_test;
 #[cfg(test)]
 mod runtime_stderr_test;
 #[cfg(test)]
+mod runtime_successor_test;
+#[cfg(test)]
 mod save_binary_test;
 #[cfg(test)]
 mod settings_secret_injection_test;
@@ -173,8 +178,6 @@ mod terminal_runtimes_test;
 #[cfg(test)]
 mod window_menu_test;
 
-use tauri::Manager;
-
 pub(crate) use app_state::run_blocking;
 pub use app_state::AppState;
 pub use credential_commands::CredentialStatus;
@@ -183,155 +186,14 @@ pub use grants::{FilePickerOptions, GrantPurpose, SelectedPathGrant};
 pub(crate) use managed_paths::ensure_managed_path;
 pub(crate) use runtime_actions::resolve_project_root;
 pub(crate) use runtime_lifecycle::spawn_owned_runtime;
-use runtime_lifecycle::stop_owned_processes_on_exit;
 pub use save_dialogs::SaveTextOptions;
-use scheme_responses::{design_preview_response, media_response};
 pub use shell_commands::ClientCapabilities;
 
-/// WebKitGTK's accelerated rendering paths need a working EGL/GL driver. On
-/// VMs, arm64 GPUs, and Wayland sessions without a usable EGL display, WebKit
-/// aborts the process with `EGL_BAD_PARAMETER`/`EGL_NOT_INITIALIZED` before the
-/// first frame. Disable the DMA-BUF renderer and accelerated compositing by
-/// default so the app starts everywhere; opt back in with
-/// `MOKUN_ENABLE_DMABUF=1` (or set the WebKit vars yourself).
-#[cfg(target_os = "linux")]
-fn apply_linux_webview_defaults() {
-    if std::env::var_os("MOKUN_ENABLE_DMABUF").is_some() {
-        return;
-    }
-    for key in [
-        "WEBKIT_DISABLE_DMABUF_RENDERER",
-        "WEBKIT_DISABLE_COMPOSITING_MODE",
-    ] {
-        if std::env::var_os(key).is_none() {
-            std::env::set_var(key, "1");
-        }
-    }
-}
-
-#[cfg(not(target_os = "linux"))]
-fn apply_linux_webview_defaults() {}
-
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
-    apply_linux_webview_defaults();
-    let builder = tauri::Builder::default();
-    // macOS keeps the OS menu bar. The frameless Windows/Linux window renders
-    // the same command set in-window (`AppMenu.tsx`): a native menu would be
-    // hidden (Windows) or stacked above the webview (GTK).
-    #[cfg(target_os = "macos")]
-    let builder = builder
-        .menu(desktop::build_menu)
-        .on_menu_event(desktop::handle_menu_event);
-    builder
-        .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_notification::init())
-        // The app draws its own window chrome on every platform: a saved
-        // `decorated: true` (an older build's state file) would add the OS
-        // title bar above it, so decorations are never saved or restored.
-        .plugin(
-            tauri_plugin_window_state::Builder::default()
-                .with_state_flags(
-                    tauri_plugin_window_state::StateFlags::all()
-                        - tauri_plugin_window_state::StateFlags::DECORATIONS,
-                )
-                .build(),
-        )
-        .plugin(tauri_plugin_deep_link::init())
-        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-            // An autostart that fires while the app already runs must not pull its window forward;
-            // a link it carries still does (`deep_link::forward`).
-            if !tray::policy::is_background_launch(&argv) {
-                desktop::focus_main_window(app);
-            }
-            deep_link::forward(app, deep_link::app_links_in(argv));
-        }))
-        .plugin(tauri_plugin_autostart::init(
-            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
-            Some(vec![tray::BACKGROUND_ARG]),
-        ))
-        .manage(tray::TrayState::default())
-        .manage(deep_link::DeepLinkState::default())
-        .manage(app_update::AppUpdater::default())
-        .manage(AppState::default())
-        .manage(terminal_runtimes::TerminalRuntimes::default())
-        .manage(companion::CompanionManager::default())
-        .manage(keep_alive::KeepAliveRuntimes::default())
-        .manage(mcp_app_view::McpAppViews::default())
-        .manage(mcp_bundle::McpBundlePaths::default())
-        .register_uri_scheme_protocol(mcp_app_view::MCP_APP_SCHEME, |ctx, request| {
-            let views = ctx.app_handle().state::<mcp_app_view::McpAppViews>();
-            mcp_app_view::respond(&views, &request)
-        })
-        .manage(design_preview::DesignPreviews::default())
-        .manage(artifact_export::ExportJobs::default())
-        .register_asynchronous_uri_scheme_protocol(
-            design_preview::DESIGN_SCHEME,
-            |ctx, request, responder| {
-                let app = ctx.app_handle().clone();
-                let label = ctx.webview_label().to_owned();
-                tauri::async_runtime::spawn(async move {
-                    responder.respond(design_preview_response(&app, &label, &request).await);
-                });
-            },
-        )
-        .manage(media_stream::MediaStreams::default())
-        .manage(speech_bridge::SpeechStreams::default())
-        .register_asynchronous_uri_scheme_protocol(
-            media_stream::MEDIA_SCHEME,
-            |ctx, request, responder| {
-                let app = ctx.app_handle().clone();
-                let label = ctx.webview_label().to_owned();
-                // Disk reads stay off the webview's thread.
-                tauri::async_runtime::spawn_blocking(move || {
-                    let streams = app.state::<media_stream::MediaStreams>();
-                    responder.respond(media_response(&streams, &label, &request));
-                });
-            },
-        )
-        .setup(|app| {
-            #[cfg(target_os = "linux")]
-            design_preview::enable_cors_on_linux(app.handle());
-            #[cfg(target_os = "linux")]
-            media_permission::allow_microphone_on_linux(app.handle());
-            #[cfg(windows)]
-            media_permission::allow_microphone_on_windows(app.handle());
-            companion::restore_on_launch(app.handle());
-            tray::init(app.handle());
-            deep_link::init(app.handle());
-            if let Ok(cache) = app.path().app_cache_dir() {
-                file_open::sweep_page_copies(&cache);
-            }
-            app_update::start(app.handle());
-            #[cfg(not(target_os = "macos"))]
-            desktop::fit_main_window_to_screen(app.handle());
-            #[cfg(not(target_os = "macos"))]
-            desktop::make_main_window_native(app.handle());
-            Ok(())
-        })
-        .on_page_load(|webview, payload| {
-            // A (re)loading main webview has no listener until it drains the queue again; one that
-            // survived a plain navigation is told to drain when the page has loaded.
-            if webview.label() != "main" {
-                return;
-            }
-            match payload.event() {
-                tauri::webview::PageLoadEvent::Started => webview
-                    .app_handle()
-                    .state::<deep_link::DeepLinkState>()
-                    .rearm(),
-                tauri::webview::PageLoadEvent::Finished => {
-                    let _ = tauri::Emitter::emit(webview.app_handle(), deep_link::REARM_EVENT, ());
-                }
-            }
-        })
-        .on_window_event(|window, event| {
-            chat_attachments::handle_window_event(window, event);
-            import_assistants::handle_window_event(window, event);
-            tray::handle_window_event(window, event);
-        })
-        .invoke_handler(tauri::generate_handler![
+/// Every command the webview may invoke. The list stays in this file:
+/// `command_permissions_test` reads it here.
+macro_rules! native_commands {
+    () => {
+        tauri::generate_handler![
             runtime_lifecycle::connect_runtime,
             runtime_actions::execute_runtime_action,
             runtime_actions::cancel_runtime_action,
@@ -397,8 +259,8 @@ pub fn run() {
             runtime_pool::sleep_workspace_runtime,
             terminal_runtimes::terminal_action,
             recent_workspaces::resolve_folder_paths,
-            keep_alive::background_chat_status,
-            keep_alive::background_chat_action,
+            keep_alive_tray::background_chat_status,
+            keep_alive_tray::background_chat_action,
             workspace_commands::list_chat_project_recents,
             workspace_commands::open_recent_workspace,
             workspace_commands::remove_recent_workspace,
@@ -440,16 +302,15 @@ pub fn run() {
             tray::tray_set_unsaved,
             tray::autostart_status,
             tray::autostart_set,
-        ])
+        ]
+    };
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    app_builder::builder()
+        .invoke_handler(native_commands!())
         .build(tauri::generate_context!())
         .expect("error while building the Mokun Tauri application")
-        .run(|app, event| match event {
-            tauri::RunEvent::ExitRequested { api, code, .. }
-                if tray::should_prevent_exit(app, code.is_some()) =>
-            {
-                api.prevent_exit();
-            }
-            tauri::RunEvent::Exit => stop_owned_processes_on_exit(app),
-            _ => {}
-        });
+        .run(app_builder::handle_run_event);
 }

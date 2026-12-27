@@ -135,6 +135,34 @@ impl KeepAliveRuntimes {
             .collect()
     }
 
+    /// Port and token of the background chat-space runtime.
+    pub(crate) async fn chat_space_endpoint(&self) -> Option<(u16, String)> {
+        let inner = self.inner.lock().await;
+        let payload = inner.running.get(CHAT_SPACE_KEY)?.process.payload();
+        Some((payload.port, payload.token.clone()))
+    }
+
+    /// The runtime that took the chat space over from the one with `refused`: a new background
+    /// one, or a chat runtime that has come to the front.
+    pub(crate) async fn chat_space_successor(
+        &self,
+        app: &AppHandle,
+        refused: &str,
+    ) -> Option<(u16, String)> {
+        let background = self.chat_space_endpoint().await;
+        if let Some(next) = background.filter(|(_, token)| token != refused) {
+            return Some(next);
+        }
+        let state = app.state::<AppState>();
+        let front = state.runtime.lock().await;
+        let payload = front
+            .as_ref()
+            .filter(|owned| owned.surface == "chat")?
+            .process
+            .payload();
+        (payload.token != refused).then(|| (payload.port, payload.token.clone()))
+    }
+
     pub async fn stop_all(&self) {
         // Behind a sync under way, so what it starts is stopped too.
         let _syncing = self.syncing.lock().await;
@@ -438,96 +466,4 @@ async fn sync_pass(app: &AppHandle) -> Result<KeepAliveOutcome, String> {
             .collect(),
         failed: inner.crashes.given_up(&keys),
     })
-}
-
-/// Methods the webview may send to the background chat-space runtime: its status, the pause
-/// switch, starting an agent, and reading the agents of a chat project (a link to a chat-space
-/// agent is resolved there while a code project is in front).
-const TRAY_METHODS: [&str; 4] = [
-    "getAgentsStatus",
-    "setAgentsPaused",
-    "runAgent",
-    "listAgents",
-];
-
-pub fn tray_method_allowed(method: &str) -> bool {
-    TRAY_METHODS.contains(&method)
-}
-
-/// One request to the background chat-space runtime in the UI's language. `Ok(None)`: none runs or
-/// it does not answer; `Err`: it answered with an error envelope.
-async fn call_background_chat(
-    runtimes: &KeepAliveRuntimes,
-    method: &str,
-    params: Option<serde_json::Value>,
-    ui_locale: Option<&str>,
-) -> Result<Option<serde_json::Value>, String> {
-    let (port, token) = {
-        let inner = runtimes.inner.lock().await;
-        let Some(background) = inner.running.get(CHAT_SPACE_KEY) else {
-            return Ok(None);
-        };
-        let payload = background.process.payload();
-        (payload.port, payload.token.clone())
-    };
-    let client = reqwest::Client::builder()
-        .no_proxy()
-        .timeout(Duration::from_secs(5))
-        .build()
-        .map_err(|error| error.to_string())?;
-    let post = crate::runtime_connection::with_client_headers(
-        client
-            .post(format!("http://127.0.0.1:{port}/api/action"))
-            .header("X-Mokun-Token", token),
-        ui_locale,
-    );
-    let mut request = serde_json::json!({ "id": "tray-status", "method": method });
-    if let Some(params) = params {
-        request["params"] = params;
-    }
-    let Ok(response) = post.json(&request).send().await else {
-        return Ok(None);
-    };
-    let Ok(envelope) = response.json::<serde_json::Value>().await else {
-        return Ok(None);
-    };
-    if let Some(message) = envelope
-        .get("error")
-        .and_then(|error| error.get("message"))
-        .and_then(|message| message.as_str())
-    {
-        return Err(message.to_owned());
-    }
-    Ok(envelope.get("result").cloned())
-}
-
-/// The agents status of the background chat-space runtime (`getAgentsStatus`), or null when none
-/// runs or it does not answer: the tray lists its waiting runs while a code project is open.
-#[tauri::command]
-pub async fn background_chat_status(
-    runtimes: State<'_, KeepAliveRuntimes>,
-    ui_locale: Option<String>,
-) -> Result<Option<serde_json::Value>, String> {
-    Ok(
-        call_background_chat(&runtimes, "getAgentsStatus", None, ui_locale.as_deref())
-            .await
-            .unwrap_or(None),
-    )
-}
-
-/// A tray action for a row that came from the background chat-space runtime (run an agent, pause or
-/// resume all): it goes to that runtime, not the one in front. Errors when none runs.
-#[tauri::command]
-pub async fn background_chat_action(
-    runtimes: State<'_, KeepAliveRuntimes>,
-    method: String,
-    params: Option<serde_json::Value>,
-    ui_locale: Option<String>,
-) -> Result<serde_json::Value, String> {
-    if !tray_method_allowed(&method) {
-        return Err(format!("method not available to the tray: {method}"));
-    }
-    call_background_chat(&runtimes, &method, params, ui_locale.as_deref())
-        .await?
-        .ok_or_else(|| "the background chat runtime is not running".to_owned())
 }

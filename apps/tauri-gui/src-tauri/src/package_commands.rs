@@ -10,6 +10,7 @@ use crate::grants::{consume_grant, GrantPurpose};
 use crate::project_addressing;
 use crate::runtime_actions::resolve_project_root;
 use crate::runtime_connection::IpcRequest;
+use crate::runtime_successor;
 
 /// Install a skill package (.skill / .zip / SKILL.md / folder) from a
 /// one-shot file-picker grant. The renderer never learns the path; the
@@ -17,7 +18,7 @@ use crate::runtime_connection::IpcRequest;
 #[tauri::command]
 pub(crate) async fn install_skill_from_grant(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     grant_id: String,
     scope: Option<String>,
     project_id: Option<String>,
@@ -35,12 +36,10 @@ pub(crate) async fn install_skill_from_grant(
         params: Some(params),
     };
     if let Some(project_id) = project_id {
-        let root = resolve_project_root(&state, &connection_id, &project_id).await?;
+        let root = resolve_project_root(&state, &mut connection_id, &project_id).await?;
         project_addressing::address_request(&mut request, &root)?;
     }
-    let response = state
-        .connections
-        .execute(&connection_id, request)
+    let response = runtime_successor::execute(&state, &mut connection_id, request)
         .await
         .map_err(|error| error.to_string())?;
     Ok(response.result.unwrap_or(serde_json::Value::Null))
@@ -54,7 +53,7 @@ pub(crate) async fn install_skill_from_grant(
 pub(crate) async fn export_skill_to_save_dialog(
     app: AppHandle,
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     skill_id: String,
     title: Option<String>,
     filter_name: Option<String>,
@@ -90,12 +89,10 @@ pub(crate) async fn export_skill_to_save_dialog(
         })),
     };
     if let Some(project_id) = project_id {
-        let root = resolve_project_root(&state, &connection_id, &project_id).await?;
+        let root = resolve_project_root(&state, &mut connection_id, &project_id).await?;
         project_addressing::address_request(&mut request, &root)?;
     }
-    let response = state
-        .connections
-        .execute(&connection_id, request)
+    let response = runtime_successor::execute(&state, &mut connection_id, request)
         .await
         .map_err(|error| error.to_string())?;
     Ok(response.result.unwrap_or(serde_json::Value::Null))
@@ -109,7 +106,7 @@ pub(crate) async fn export_skill_to_save_dialog(
 pub(crate) async fn export_mokun_backup_to_save_dialog(
     app: AppHandle,
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     default_filename: Option<String>,
     include_logs: Option<bool>,
     include_traces: Option<bool>,
@@ -151,19 +148,18 @@ pub(crate) async fn export_mokun_backup_to_save_dialog(
     if let Some(password) = password.filter(|value| !value.is_empty()) {
         params["password"] = serde_json::Value::String(password);
     }
-    let response = state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-backup-export-{}", uuid::Uuid::new_v4()),
-                method: "exportMokunBackup".to_owned(),
-                session_id: None,
-                params: Some(params),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())?;
+    let response = runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-backup-export-{}", uuid::Uuid::new_v4()),
+            method: "exportMokunBackup".to_owned(),
+            session_id: None,
+            params: Some(params),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())?;
     Ok(response.result.unwrap_or(serde_json::Value::Null))
 }
 
@@ -172,7 +168,7 @@ pub(crate) async fn export_mokun_backup_to_save_dialog(
 #[tauri::command]
 pub(crate) async fn import_mokun_backup_from_grant(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     grant_id: String,
     mode: Option<String>,
     password: Option<String>,
@@ -189,18 +185,17 @@ pub(crate) async fn import_mokun_backup_from_grant(
     if let Some(password) = password.filter(|value| !value.is_empty()) {
         params["password"] = serde_json::Value::String(password);
     }
-    let response = state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-backup-import-{}", uuid::Uuid::new_v4()),
-                method: "importMokunBackup".to_owned(),
-                session_id: None,
-                params: Some(params),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())?;
+    let response = runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-backup-import-{}", uuid::Uuid::new_v4()),
+            method: "importMokunBackup".to_owned(),
+            session_id: None,
+            params: Some(params),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())?;
     Ok(response.result.unwrap_or(serde_json::Value::Null))
 }

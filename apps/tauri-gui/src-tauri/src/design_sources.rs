@@ -13,6 +13,7 @@ use tauri::State;
 
 use crate::design_handoff::design_action_succeeded;
 use crate::runtime_connection::{refusal_envelope, IpcRequest, IpcResponse};
+use crate::runtime_successor;
 use crate::AppState;
 
 const FETCH_METHOD: &str = "fetchDesignSource";
@@ -43,7 +44,7 @@ pub struct DesignRepositoryLink {
 
 async fn run(
     state: &AppState,
-    connection_id: &str,
+    connection_id: &mut String,
     method: &str,
     params: serde_json::Value,
 ) -> Result<IpcResponse, String> {
@@ -54,7 +55,7 @@ async fn run(
         session_id: None,
         params: Some(params),
     };
-    let answer = state.connections.execute(connection_id, request).await;
+    let answer = runtime_successor::execute(state, connection_id, request).await;
     refusal_envelope(&id, answer).map_err(|error| error.to_string())
 }
 
@@ -63,13 +64,13 @@ async fn run(
 #[tauri::command]
 pub async fn link_design_repository(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     project_id: String,
     url: String,
 ) -> Result<DesignRepositoryLink, String> {
     let fetched = run(
         &state,
-        &connection_id,
+        &mut connection_id,
         FETCH_METHOD,
         serde_json::json!({ "url": url }),
     )
@@ -82,7 +83,7 @@ pub async fn link_design_repository(
     };
     let attached = run(
         &state,
-        &connection_id,
+        &mut connection_id,
         ATTACH_METHOD,
         serde_json::json!({ "id": project_id, "path": path }),
     )

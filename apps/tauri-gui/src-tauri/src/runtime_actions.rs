@@ -5,7 +5,7 @@ use tauri::{AppHandle, State};
 use crate::app_state::{run_blocking, AppState};
 use crate::runtime_connection::{refusal_envelope, ConnectionError, IpcRequest, IpcResponse};
 use crate::settings_secrets::inject_settings_secrets;
-use crate::{project_addressing, renderer_paths};
+use crate::{project_addressing, renderer_paths, runtime_successor};
 
 #[tauri::command]
 pub(crate) async fn execute_runtime_action(
@@ -24,7 +24,18 @@ pub(crate) async fn execute_runtime_action(
     }
     // A project is named by id; the root is the one the runtime lists for it.
     if let Some(project_id) = project_id {
-        let root = resolve_project_root(&state, &connection_id, &project_id).await?;
+        // Refused as ending, the listing answers for the request: the renderer sends it again.
+        let listing = state
+            .connections
+            .execute(&connection_id, list_projects())
+            .await;
+        let listing = match listing {
+            Ok(listing) => listing,
+            Err(error) => {
+                return named_refusal(&request.id, Err(error)).map_err(|error| error.to_string())
+            }
+        };
+        let root = project_root(listing, &project_id)?;
         project_addressing::address_request(&mut request, &root)?;
     }
     // Only secret-bearing methods are touched; every other call keeps its
@@ -62,29 +73,33 @@ pub(crate) fn named_refusal(
     }
 }
 
-/// The root of chat project `project_id`, as the runtime lists it (`project_addressing`).
-pub(crate) async fn resolve_project_root(
-    state: &AppState,
-    connection_id: &str,
-    project_id: &str,
-) -> Result<String, String> {
-    let listing = state
-        .connections
-        .execute(
-            connection_id,
-            IpcRequest {
-                id: format!("tauri-project-{}", uuid::Uuid::new_v4()),
-                method: "listProjects".to_owned(),
-                session_id: None,
-                params: None,
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())?;
+fn list_projects() -> IpcRequest {
+    IpcRequest {
+        id: format!("tauri-project-{}", uuid::Uuid::new_v4()),
+        method: "listProjects".to_owned(),
+        session_id: None,
+        params: None,
+    }
+}
+
+fn project_root(listing: IpcResponse, project_id: &str) -> Result<String, String> {
     project_addressing::project_root(
         &listing.result.unwrap_or(serde_json::Value::Null),
         project_id,
     )
+}
+
+/// The root of chat project `project_id`, as the runtime lists it (`project_addressing`), for a
+/// command of the shell's own.
+pub(crate) async fn resolve_project_root(
+    state: &AppState,
+    connection_id: &mut String,
+    project_id: &str,
+) -> Result<String, String> {
+    let listing = runtime_successor::execute(state, connection_id, list_projects())
+        .await
+        .map_err(|error| error.to_string())?;
+    project_root(listing, project_id)
 }
 
 /// Cancel the runtime action sent under `request_id` (the renderer's abort of one request). The

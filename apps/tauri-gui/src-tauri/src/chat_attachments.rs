@@ -19,6 +19,7 @@ use tauri::{AppHandle, DragDropEvent, Emitter, Manager, Runtime, State, Window, 
 use tauri_plugin_dialog::DialogExt;
 
 use crate::runtime_connection::{IpcRequest, IpcResponse};
+use crate::runtime_successor;
 use crate::{consume_grant, grant_ttl, AppState, GrantPurpose, PathGrant, SelectedPathGrant};
 
 /// Renderer event carrying drop hover positions and drop grants.
@@ -171,24 +172,23 @@ pub async fn show_chat_attachment_picker(
 #[tauri::command]
 pub async fn attach_brief_file_from_grant(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     project_id: String,
     grant_id: String,
 ) -> Result<IpcResponse, String> {
     let path = consume_grant(&state, &grant_id, GrantPurpose::ChatAttachment, false)?;
-    state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
-                method: "addChatProjectBriefFile".to_owned(),
-                session_id: None,
-                params: Some(serde_json::json!({ "id": project_id, "path": path })),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())
+    runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
+            method: "addChatProjectBriefFile".to_owned(),
+            session_id: None,
+            params: Some(serde_json::json!({ "id": project_id, "path": path })),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())
 }
 
 /// Consume a chat-attachment grant (a picked or dropped file) and copy it into a chat project's
@@ -197,24 +197,23 @@ pub async fn attach_brief_file_from_grant(
 #[tauri::command]
 pub async fn add_project_library_file_from_grant(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     project_id: String,
     grant_id: String,
 ) -> Result<IpcResponse, String> {
     let path = consume_grant(&state, &grant_id, GrantPurpose::ChatAttachment, false)?;
-    state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
-                method: "addChatProjectLibraryFile".to_owned(),
-                session_id: None,
-                params: Some(serde_json::json!({ "id": project_id, "path": path })),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())
+    runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
+            method: "addChatProjectLibraryFile".to_owned(),
+            session_id: None,
+            params: Some(serde_json::json!({ "id": project_id, "path": path })),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())
 }
 
 /// Consume a chat-attachment grant and forward the canonical runtime
@@ -223,22 +222,21 @@ pub async fn add_project_library_file_from_grant(
 #[tauri::command]
 pub async fn attach_chat_file_from_grant(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     grant_id: String,
     session_id: Option<String>,
 ) -> Result<IpcResponse, String> {
     let path = consume_grant(&state, &grant_id, GrantPurpose::ChatAttachment, false)?;
-    state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
-                method: "attach".to_owned(),
-                session_id,
-                params: Some(serde_json::json!({ "path": path })),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())
+    runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
+            method: "attach".to_owned(),
+            session_id,
+            params: Some(serde_json::json!({ "path": path })),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())
 }

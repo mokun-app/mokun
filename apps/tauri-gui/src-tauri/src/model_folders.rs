@@ -12,6 +12,7 @@ use tauri::{AppHandle, State};
 use tauri_plugin_opener::OpenerExt;
 
 use crate::runtime_connection::{IpcRequest, IpcResponse};
+use crate::runtime_successor;
 use crate::{consume_grant, AppState, GrantPurpose};
 
 /// What the renderer may name: a folder of the list, or the file of a model in it.
@@ -38,7 +39,7 @@ pub fn listed_path(answer: &serde_json::Value, kind: Listed, named: &str) -> Opt
 
 async fn ask(
     state: &AppState,
-    connection_id: &str,
+    connection_id: &mut String,
     method: &str,
     params: Option<serde_json::Value>,
 ) -> Result<IpcResponse, String> {
@@ -48,16 +49,14 @@ async fn ask(
         session_id: None,
         params,
     };
-    state
-        .connections
-        .execute(connection_id, request)
+    runtime_successor::execute(state, connection_id, request)
         .await
         .map_err(|error| error.to_string())
 }
 
 async fn require_listed(
     state: &AppState,
-    connection_id: &str,
+    connection_id: &mut String,
     kind: Listed,
     named: &str,
 ) -> Result<PathBuf, String> {
@@ -71,7 +70,7 @@ async fn require_listed(
 
 async fn use_folder(
     state: &AppState,
-    connection_id: &str,
+    connection_id: &mut String,
     folder: &Path,
     usage: &str,
 ) -> Result<IpcResponse, String> {
@@ -83,24 +82,24 @@ async fn use_folder(
 #[tauri::command]
 pub async fn use_model_folder_from_grant(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     grant_id: String,
     usage: String,
 ) -> Result<IpcResponse, String> {
     let folder = consume_grant(&state, &grant_id, GrantPurpose::ModelsFolder, true)?;
-    use_folder(&state, &connection_id, &folder, &usage).await
+    use_folder(&state, &mut connection_id, &folder, &usage).await
 }
 
 /// Changes what a listed folder is for, or takes it out of the list.
 #[tauri::command]
 pub async fn use_listed_model_folder(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     path: String,
     usage: String,
 ) -> Result<IpcResponse, String> {
-    let folder = require_listed(&state, &connection_id, Listed::Folder, &path).await?;
-    use_folder(&state, &connection_id, &folder, &usage).await
+    let folder = require_listed(&state, &mut connection_id, Listed::Folder, &path).await?;
+    use_folder(&state, &mut connection_id, &folder, &usage).await
 }
 
 /// Shows a listed folder in the file manager.
@@ -108,10 +107,10 @@ pub async fn use_listed_model_folder(
 pub async fn open_model_folder(
     app: AppHandle,
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     path: String,
 ) -> Result<(), String> {
-    let folder = require_listed(&state, &connection_id, Listed::Folder, &path).await?;
+    let folder = require_listed(&state, &mut connection_id, Listed::Folder, &path).await?;
     if !folder.is_dir() {
         return Err("the folder is not there".to_owned());
     }
@@ -125,10 +124,10 @@ pub async fn open_model_folder(
 pub async fn show_model_file(
     app: AppHandle,
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     file: String,
 ) -> Result<(), String> {
-    let file = require_listed(&state, &connection_id, Listed::ModelFile, &file).await?;
+    let file = require_listed(&state, &mut connection_id, Listed::ModelFile, &file).await?;
     app.opener()
         .reveal_item_in_dir(file)
         .map_err(|error| error.to_string())

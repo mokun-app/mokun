@@ -21,6 +21,7 @@ use tauri::State;
 use tokio::sync::Notify;
 
 use crate::runtime_connection::{validate_session_id, ConnectionError};
+use crate::runtime_successor::{is_ending_envelope, once_more, Served, SUCCESSOR_WAIT};
 use crate::AppState;
 
 /// Largest microphone upload the runtime accepts per request (its own cap).
@@ -314,6 +315,34 @@ pub async fn speech_talk_audio(
     read_audio_answer(status, &body)
 }
 
+async fn send_recording(
+    state: &AppState,
+    connection_id: &str,
+    pcm: &[u8],
+) -> Result<(u16, Vec<u8>), SpeechBridgeFailure> {
+    let (port, token, client) = state
+        .connections
+        .route(connection_id)
+        .await
+        .map_err(reason_of)?;
+    let response = client
+        .post(dictate_url(port))
+        .header("X-Mokun-Token", token)
+        .header("Content-Type", "application/octet-stream")
+        .body(pcm.to_vec())
+        .timeout(DICTATION_TIMEOUT)
+        .send()
+        .await
+        .map_err(network)?;
+    let status = response.status().as_u16();
+    let body = response.bytes().await.map_err(network)?;
+    Ok((status, body.to_vec()))
+}
+
+fn is_ending_body(body: &[u8]) -> bool {
+    serde_json::from_slice(body).is_ok_and(|envelope| is_ending_envelope(&envelope))
+}
+
 /// One whole recording (little-endian s16, mono, 16 kHz; the raw invoke body) for the runtime to
 /// transcribe. `x-connection-id` rides as a header beside the body.
 #[tauri::command]
@@ -330,21 +359,17 @@ pub async fn speech_dictate(
         return Err(invalid("audio must be a raw body"));
     };
     validate_recording(pcm)?;
-    let (port, token, client) = state
-        .connections
-        .route(connection_id)
-        .await
-        .map_err(reason_of)?;
-    let response = client
-        .post(dictate_url(port))
-        .header("X-Mokun-Token", token)
-        .header("Content-Type", "application/octet-stream")
-        .body(pcm.clone())
-        .timeout(DICTATION_TIMEOUT)
-        .send()
-        .await
-        .map_err(network)?;
-    let status = response.status().as_u16();
-    let body = response.bytes().await.map_err(network)?;
+    let served = Served::of(&state, connection_id).await;
+    let served = served.as_ref();
+    let state = &*state;
+    let (_, answer) = once_more(
+        connection_id.to_owned(),
+        |connection_id| async move { send_recording(state, &connection_id, pcm).await },
+        |answer| matches!(answer, Ok((503, body)) if is_ending_body(body)),
+        || async move { served?.successor(state).await },
+        served.map_or(std::time::Duration::ZERO, |_| SUCCESSOR_WAIT),
+    )
+    .await;
+    let (status, body) = answer?;
     read_dictation_answer(status, &body)
 }

@@ -1,9 +1,10 @@
 use std::time::{Duration, Instant};
 
 use crate::keep_alive::{
-    covered_by_foreground, same_path, tray_method_allowed, wants_chat_space, CrashLog,
-    KeepAliveRuntimes, Restart, MAX_CRASHES, STABLE_AFTER,
+    covered_by_foreground, same_path, wants_chat_space, CrashLog, KeepAliveRuntimes, Restart,
+    MAX_CRASHES, STABLE_AFTER,
 };
+use crate::keep_alive_tray::tray_method_allowed;
 
 fn ids(values: &[&str]) -> Vec<String> {
     values.iter().map(|value| (*value).to_owned()).collect()

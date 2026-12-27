@@ -16,6 +16,7 @@ use tauri::State;
 
 use crate::recent_workspaces::{self, RecentWorkspace};
 use crate::runtime_connection::{IpcRequest, IpcResponse};
+use crate::runtime_successor;
 use crate::{consume_grant, AppState, GrantPurpose};
 
 const HANDOFF_METHOD: &str = "prepareDesignHandoff";
@@ -84,25 +85,24 @@ fn resolve_target(
 #[tauri::command]
 pub async fn prepare_design_handoff_into_workspace(
     state: State<'_, AppState>,
-    connection_id: String,
+    mut connection_id: String,
     project_id: String,
     grant_id: Option<String>,
     recent_id: Option<String>,
 ) -> Result<DesignHandoffOutcome, String> {
     let target = resolve_target(&state, grant_id.as_deref(), recent_id.as_deref())?;
-    let response = state
-        .connections
-        .execute(
-            &connection_id,
-            IpcRequest {
-                id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
-                method: HANDOFF_METHOD.to_owned(),
-                session_id: None,
-                params: Some(serde_json::json!({ "id": project_id, "target": target })),
-            },
-        )
-        .await
-        .map_err(|error| error.to_string())?;
+    let response = runtime_successor::execute(
+        &state,
+        &mut connection_id,
+        IpcRequest {
+            id: format!("tauri-grant-{}", uuid::Uuid::new_v4()),
+            method: HANDOFF_METHOD.to_owned(),
+            session_id: None,
+            params: Some(serde_json::json!({ "id": project_id, "target": target })),
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())?;
     let workspace = if design_action_succeeded(&response) {
         let _guard = state
             .recent_workspaces
