@@ -1,0 +1,9 @@
+# Advisories `cargo audit` accepts, each with why and when the entry goes.
+[advisories]
+ignore = [
+  # zbus 5 (Linux only): a message with an unknown header field ends the D-Bus
+  # connection; availability only. Fixed in zbus 6.9, which the Tauri
+  # notification, opener and single-instance plugins do not accept yet. Remove
+  # it with the update to a zbus 6 that all of them take.
+  "RUSTSEC-2026-0724",
+]
