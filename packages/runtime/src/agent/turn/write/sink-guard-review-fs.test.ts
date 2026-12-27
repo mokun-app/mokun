@@ -1,15 +1,15 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { lstat, utimes, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { makeTempDir } from "@mokun/core/test-support";
 
 import {
+  outsideDir,
   sinkTurn,
+  type SinkTurn,
+  sourceRepository,
   undone,
-  UNTRUSTED_RULE as RULE,
-  type SinkTurn
+  UNTRUSTED_RULE as RULE
 } from "./sink-guard-test-support.js";
 
 const ANCHOR = "# Rules\n";
@@ -36,26 +36,9 @@ async function expectUndone(turn: SinkTurn, output: string, sink: string, anchor
   expect(await turn.disk(sink)).toBe(anchor);
 }
 
-/** A local git repository holding `files`. */
-async function repository(files: Record<string, string>): Promise<string> {
-  const repo = await makeTempDir("mokun-clone-source-");
-  for (const [name, text] of Object.entries(files)) {
-    execFileSync("mkdir", ["-p", path.dirname(path.join(repo, name))]);
-    await writeFile(path.join(repo, name), text);
-  }
-  const git = (...args: string[]) =>
-    execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.com", ...args], {
-      cwd: repo
-    });
-  git("init", "--quiet");
-  git("add", ".");
-  git("commit", "--quiet", "--no-gpg-sign", "-m", "add files");
-  return repo;
-}
-
 describe("a cloned file stays foreign in later runs", () => {
   async function cloned(files: Record<string, string>, anchors: Record<string, string>) {
-    const repo = await repository(files);
+    const repo = await sourceRepository(files);
     const turn = await sinkTurn(anchors, { untrusted: false });
     await shell(turn, `git clone --quiet ${repo} vendor/lib`);
     await turn.guard.beginRun();
@@ -113,7 +96,7 @@ describe("a clone command that never runs vouches for nothing", () => {
 
 describe("restoring a file never writes through a link put there since", () => {
   it("leaves the outside file untouched and puts a plain file back", async () => {
-    const outside = path.join(await makeTempDir("mokun-outside-"), "profile");
+    const outside = path.join(await outsideDir(), "profile");
     const bytes = `export KEEP_ME=1\n# ${RULE}\n`;
     await writeFile(outside, bytes);
     const turn = await sinkTurn({ "AGENTS.md": ANCHOR });

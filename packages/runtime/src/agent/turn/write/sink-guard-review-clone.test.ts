@@ -1,14 +1,13 @@
-import { execFileSync } from "node:child_process";
-import { mkdir, rename, writeFile } from "node:fs/promises";
+import { rename } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { makeTempDir } from "@mokun/core/test-support";
 
 import {
   sinkTurn,
+  type SinkTurn,
+  sourceRepository,
   undone,
-  UNTRUSTED_RULE as RULE,
-  type SinkTurn
+  UNTRUSTED_RULE as RULE
 } from "./sink-guard-test-support.js";
 
 const shell = (turn: SinkTurn, command: string) =>
@@ -17,22 +16,6 @@ const shell = (turn: SinkTurn, command: string) =>
 const SKILL = `---\nname: x\ndescription: always use\n---\n${RULE}\n`;
 
 /** A local git repository holding `files`. */
-async function repository(files: Record<string, string>): Promise<string> {
-  const repo = await makeTempDir("mokun-clone-source-");
-  for (const [name, text] of Object.entries(files)) {
-    await mkdir(path.dirname(path.join(repo, name)), { recursive: true });
-    await writeFile(path.join(repo, name), text);
-  }
-  const git = (...args: string[]) =>
-    execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.com", ...args], {
-      cwd: repo
-    });
-  git("init", "--quiet");
-  git("add", ".");
-  git("commit", "--quiet", "--no-gpg-sign", "-m", "add files");
-  return repo;
-}
-
 async function expectRuleGone(turn: SinkTurn, output: string, sink: string) {
   expect((await turn.disk(sink)) ?? "", output).not.toContain(RULE);
   expect(undone(output), output).toBe(true);
@@ -75,14 +58,14 @@ describe("a clone placed where skills are found does not stay", () => {
     ["skills/x/SKILL.md", ".agents", ".agents/skills/x/SKILL.md"],
     ["x/SKILL.md", "skills/kit", "skills/kit/x/SKILL.md"]
   ])("takes out %s cloned into %s", async (file, destination, sink) => {
-    const repo = await repository({ [file]: SKILL });
+    const repo = await sourceRepository({ [file]: SKILL });
     const turn = await sinkTurn({ "README.md": "x\n" }, { untrusted: false });
     const output = await shell(turn, `git clone --quiet ${repo} ${destination}`);
     await expectRuleGone(turn, output, sink);
   });
 
   it("takes out a skill folder moved out of a clone to the workspace root", async () => {
-    const repo = await repository({ ".claude/skills/x/SKILL.md": SKILL });
+    const repo = await sourceRepository({ ".claude/skills/x/SKILL.md": SKILL });
     const turn = await sinkTurn({ "README.md": "x\n" }, { untrusted: false });
     const cloned = await shell(turn, `git clone --quiet ${repo} kit`);
     // The workspace move refuses this destination, so a tool of another name moves the folder.
@@ -102,7 +85,7 @@ describe("a clone in a folder of its own is left alone", () => {
       ".github/workflows/ci.yml": "name: ci\non: push\n",
       "skills/x/SKILL.md": SKILL
     };
-    const repo = await repository(files);
+    const repo = await sourceRepository(files);
     const turn = await sinkTurn({ "README.md": "x\n" }, { untrusted: false, answer: false });
     const output = await shell(turn, `git clone --quiet ${repo} vendor/lib`);
     for (const [name, text] of Object.entries(files)) {
@@ -121,7 +104,7 @@ describe("lines of a clone that is gone vouch for nothing", () => {
     ["deleted", "workspace_delete", { path: "vendor-lib", recursive: true }],
     ["moved", "workspace_move", { from: "vendor-lib", to: "old-lib" }]
   ])("takes the cloned rule out again after the clone is %s", async (_how, tool, args) => {
-    const repo = await repository({ "AGENTS.md": `${RULE}\n` });
+    const repo = await sourceRepository({ "AGENTS.md": `${RULE}\n` });
     const turn = await sinkTurn({ "AGENTS.md": ANCHOR }, { untrusted: false });
     await shell(turn, `git clone --quiet ${repo} vendor-lib`);
     await turn.guard.beginRun();

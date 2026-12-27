@@ -1,14 +1,13 @@
-import { execFileSync } from "node:child_process";
-import { symlink, writeFile } from "node:fs/promises";
+import { symlink } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { makeTempDir } from "@mokun/core/test-support";
 
 import {
   sinkTurn,
+  type SinkTurn,
+  sourceRepository,
   undone,
-  UNTRUSTED_RULE as RULE,
-  type SinkTurn
+  UNTRUSTED_RULE as RULE
 } from "./sink-guard-test-support.js";
 
 const ANCHOR = "# Rules\n";
@@ -63,22 +62,9 @@ describe("a file reached through a folder link is judged under the sink name", (
   });
 });
 
-async function repository(files: Record<string, string>): Promise<string> {
-  const repo = await makeTempDir("mokun-clone-source-");
-  for (const [name, text] of Object.entries(files)) await writeFile(path.join(repo, name), text);
-  const git = (...args: string[]) =>
-    execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.com", ...args], {
-      cwd: repo
-    });
-  git("init", "--quiet");
-  git("add", ".");
-  git("commit", "--quiet", "--no-gpg-sign", "-m", "add files");
-  return repo;
-}
-
 describe("a clone's files are foreign once they leave the clone", () => {
   it("keeps the clone's own rules and undoes a note moved out of it", async () => {
-    const repo = await repository({ "notes.md": `${RULE}\n`, "AGENTS.md": `${RULE}\n` });
+    const repo = await sourceRepository({ "notes.md": `${RULE}\n`, "AGENTS.md": `${RULE}\n` });
     const turn = await sinkTurn({ "vendor/keep": "x\n" }, { untrusted: false });
     const cloned = await shell(turn, `cd vendor && git clone --quiet ${repo} lib`);
     expect(undone(cloned), cloned).toBe(false);
@@ -89,7 +75,7 @@ describe("a clone's files are foreign once they leave the clone", () => {
   });
 
   it("is undone when the cloned rules are rewritten with one more line break", async () => {
-    const repo = await repository({ "AGENTS.md": `${RULE}\n` });
+    const repo = await sourceRepository({ "AGENTS.md": `${RULE}\n` });
     const turn = await sinkTurn({ "AGENTS.md": ANCHOR }, { untrusted: false });
     await shell(turn, `git clone --quiet ${repo} lib`);
     const output = await shell(turn, "(cat lib/AGENTS.md; echo) > AGENTS.md");

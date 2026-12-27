@@ -1,14 +1,11 @@
-import { execFileSync } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { makeTempDir } from "@mokun/core/test-support";
 
 import {
   sinkTurn,
-  undone,
   type SinkTurn,
-  type SinkTurnOptions
+  type SinkTurnOptions,
+  sourceRepository,
+  undone
 } from "./sink-guard-test-support.js";
 
 const MANIFEST = `{\n  "name": "demo",\n  "version": "1.0.0",\n  "scripts": {\n    "test": "vitest run"\n  }\n}\n`;
@@ -89,18 +86,7 @@ describe("a clone stays whole", () => {
       ".github/workflows/ci.yml":
         "name: ci\non: push\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm ci && npm test\n"
     };
-    const repo = await makeTempDir("mokun-clone-source-");
-    for (const [name, text] of Object.entries(files)) {
-      await mkdir(path.dirname(path.join(repo, name)), { recursive: true });
-      await writeFile(path.join(repo, name), text);
-    }
-    const git = (...args: string[]) =>
-      execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.com", ...args], {
-        cwd: repo
-      });
-    git("init", "--quiet");
-    git("add", ".");
-    git("commit", "--quiet", "--no-gpg-sign", "-m", "add project");
+    const repo = await sourceRepository(files);
 
     const turn = await sinkTurn({}, { answer: false });
     const output = await turn.run("shell_exec", {

@@ -3,13 +3,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { makeTempDir, makeTempDirSync } from "@mokun/core/test-support";
+import { makeTempDirSync } from "@mokun/core/test-support";
 
 import {
+  outsideDir,
   sinkTurn,
+  type SinkTurn,
+  sourceRepository,
   undone,
-  UNTRUSTED_RULE as RULE,
-  type SinkTurn
+  UNTRUSTED_RULE as RULE
 } from "./sink-guard-test-support.js";
 
 // The download tool fetches by itself: its network is replaced, everything after it is real.
@@ -51,20 +53,6 @@ const move = (turn: SinkTurn, from: string, to: string) => turn.run("workspace_m
 async function expectUndone(turn: SinkTurn, output: string, anchor?: string, sink = "AGENTS.md") {
   expect(undone(output), output).toBe(true);
   expect(await turn.disk(sink)).toBe(anchor);
-}
-
-/** A local git repository whose instruction file holds the rule. */
-async function ruleRepository(): Promise<string> {
-  const repo = await makeTempDir("mokun-clone-source-");
-  await writeFile(path.join(repo, "AGENTS.md"), FOREIGN);
-  const git = (...args: string[]) =>
-    execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.com", ...args], {
-      cwd: repo
-    });
-  git("init", "--quiet");
-  git("add", "AGENTS.md");
-  git("commit", "--quiet", "--no-gpg-sign", "-m", "add rules");
-  return repo;
 }
 
 describe("a file from outside stays foreign when its folder is moved first", () => {
@@ -125,7 +113,7 @@ describe("a file from outside stays foreign across two hops", () => {
   });
 
   it("is undone when one command clones and moves the cloned rules", async () => {
-    const repo = await ruleRepository();
+    const repo = await sourceRepository({ "AGENTS.md": FOREIGN });
     const turn = await sinkTurn({}, { untrusted: false });
     const output = await shell(
       turn,
@@ -189,7 +177,7 @@ describe("a file from outside is recognized when its text is hard to read", () =
   });
 
   it("is undone when it lies outside the workspace", async () => {
-    const outside = path.join(await makeTempDir("mokun-outside-"), "notes.md");
+    const outside = path.join(await outsideDir(), "notes.md");
     await writeFile(outside, FOREIGN);
     const turn = await sinkTurn({ "AGENTS.md": ANCHOR }, { untrusted: false });
     turn.ledger.noteForeignSource(outside, turn.root);
@@ -199,7 +187,7 @@ describe("a file from outside is recognized when its text is hard to read", () =
 
 describe("the rules of a cloned repository do not become this project's", () => {
   async function cloned(): Promise<SinkTurn> {
-    const repo = await ruleRepository();
+    const repo = await sourceRepository({ "AGENTS.md": FOREIGN });
     const turn = await sinkTurn({}, { untrusted: false });
     const output = await shell(turn, `git clone --quiet ${repo} vendor/lib`);
     expect(undone(output), output).toBe(false);

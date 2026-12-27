@@ -4,9 +4,11 @@
  * what is on disk afterwards and what the model and the user were told.
  */
 
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { makeTempDir } from "@mokun/core/test-support";
 
 import type { EmbeddingProvider } from "../../../embeddings/embedding-provider.js";
 import type {
@@ -19,6 +21,7 @@ import {
   type BuiltinToolExecutorDeps
 } from "../../../tools/definitions/handlers/builtin-tool-executor.js";
 import { webFetchPageFromContent } from "../../../tools/web/web-fetch-result.js";
+import { hostGitEnv, hostGitInspectArgs } from "../../../workspace/host-git.js";
 import { prepareToolCallThroughAirlock } from "../../airlock/tool-airlock.js";
 import type { PermissionController } from "../../permission/permission-ask-types.js";
 import { createSinkWatchMiddleware } from "../../permission/sink-watch-middleware.js";
@@ -29,6 +32,30 @@ import { composeMiddlewares } from "../../tool-middleware.js";
 import { UNTRUSTED_RULE, writeWorkspace } from "./write-disk-test-support.js";
 
 export { UNTRUSTED_RULE };
+
+/**
+ * A temp directory outside the workspace that the sandboxed shell can read: the
+ * Linux sandbox puts its own directory over `/tmp`, never over `/var/tmp`.
+ */
+export function outsideDir(): Promise<string> {
+  return makeTempDir("mokun-outside-", process.platform === "linux" ? "/var/tmp" : undefined);
+}
+
+/** A local git repository outside the workspace with `files` committed, to clone from. */
+export async function sourceRepository(files: Record<string, string>): Promise<string> {
+  const repo = await outsideDir();
+  for (const [name, text] of Object.entries(files)) {
+    await mkdir(path.dirname(path.join(repo, name)), { recursive: true });
+    await writeFile(path.join(repo, name), text);
+  }
+  const author = ["-c", "user.name=Test", "-c", "user.email=test@example.com"];
+  const git = (...args: string[]) =>
+    execFileSync("git", hostGitInspectArgs([...author, ...args]), { cwd: repo, env: hostGitEnv() });
+  git("init", "--quiet");
+  git("add", ".");
+  git("commit", "--quiet", "--no-gpg-sign", "-m", "add files");
+  return repo;
+}
 
 export interface SinkTurnOptions {
   /** Text the chat read from outside before the turn; the rule by default, `false` for none. */

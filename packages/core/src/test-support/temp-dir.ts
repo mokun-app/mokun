@@ -1,7 +1,7 @@
 /**
  * The one way a test creates a temp dir (`@mokun/core/test-support`).
  *
- * Every dir is created under `os.tmpdir()` and handed to the installed
+ * Every dir is created under `os.tmpdir()` by default and handed to the installed
  * tracker, which owns its removal. Under Vitest the root setup file
  * (`scripts/test/temp-dir-setup.ts`) installs a tracker that removes a dir when
  * the test that created it finishes (created inside a test or `beforeEach`) or
@@ -59,8 +59,12 @@ function track(dir: string): string {
   return dir;
 }
 
-export async function makeTempDir(prefix: string = DEFAULT_PREFIX): Promise<string> {
-  return track(await mkdtemp(path.join(os.tmpdir(), prefix)));
+/** `root` is for a test whose dir must lie elsewhere, e.g. where a sandboxed child sees it. */
+export async function makeTempDir(
+  prefix: string = DEFAULT_PREFIX,
+  root: string = os.tmpdir()
+): Promise<string> {
+  return track(await mkdtemp(path.join(root, prefix)));
 }
 
 export function makeTempDirSync(prefix: string = DEFAULT_PREFIX): string {
