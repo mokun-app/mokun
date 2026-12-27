@@ -9,7 +9,8 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { northwindTemplate } from "../design/fixtures/office/northwind-template.js";
 import { disposeAllWarmBrowsers } from "../tools/browser-verify/warm-session.js";
-import { serveArtifactExport } from "./artifact-export-route.js";
+import { noteTextHeader, serveArtifactExport } from "./artifact-export-route.js";
+import { soundNotePhrases } from "../tools/artifact/artifact-export-note-text.js";
 
 function chromiumAvailable(): boolean {
   try {
@@ -26,6 +27,18 @@ afterAll(async () => {
 });
 
 const SESSION = "11111111-2222-4333-8444-555555555555";
+
+describe("the export note header", () => {
+  it("carries the sentences of the caller's language as ASCII", () => {
+    const header = noteTextHeader(soundNotePhrases(["failed"]), "de")["X-Mokun-Export-Note-Text"]!;
+    expect(header).toMatch(/^[\x21-\x7e]+$/);
+    expect(decodeURIComponent(header)).toBe(
+      "Das Video hat keinen Ton: Der Ton der Seite konnte nicht erzeugt werden."
+    );
+    expect(noteTextHeader([], "de")).toEqual({});
+    expect(noteTextHeader(undefined, "de")).toEqual({});
+  });
+});
 
 describe("serveArtifactExport", () => {
   let root: string;

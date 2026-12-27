@@ -129,7 +129,14 @@ export interface AgentTriggerDiagnosticWire {
   agent: string;
   title: string;
   projectId: string;
+  /** In the request's UI language; "" for a companion, which reads no path. */
   message: string;
+  /** What the sentence says, for a client that acts on it. */
+  code?: string;
+  /** The folder. */
+  subject?: string;
+  /** What the operating system said when the folder could not be watched. */
+  detail?: string;
 }
 
 export interface AgentNextRunWire {

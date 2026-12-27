@@ -1,10 +1,12 @@
 /** Status prose in French (display catalog). */
 
 import { AGENT_REFUSAL_PROSE_FR } from "./agent-refusal-prose-fr.js";
+import { EXPORT_NOTE_PROSE_FR } from "./export-note-prose-fr.js";
 import type { StatusProseTable } from "./status-prose-en.js";
 
 export const STATUS_PROSE_FR: StatusProseTable = {
   ...AGENT_REFUSAL_PROSE_FR,
+  ...EXPORT_NOTE_PROSE_FR,
   "error.notice": "{title}\u00a0: {detail}",
   "error.stopped_by_user": "Arrêté par l’utilisateur",
   "error.title.out_of_credits": "Crédits épuisés",

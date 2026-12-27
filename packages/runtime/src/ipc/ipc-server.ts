@@ -280,7 +280,7 @@ export class IpcServer {
       this.handleGetModels(res);
     } else if (pathname.startsWith("/api/artifacts/") && req.method === "GET") {
       if (query.export !== undefined)
-        return serveArtifactExport(artifactDepsFor(this.deps, tier), pathname, query, res);
+        return serveArtifactExport(artifactDepsFor(this.deps, tier), pathname, query, res, req);
       if (isSoundtrackPath(pathname)) {
         return serveArtifactSoundtrack(
           artifactDepsFor(this.deps, tier),

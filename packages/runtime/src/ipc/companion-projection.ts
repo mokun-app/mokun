@@ -223,9 +223,12 @@ function projectAgentsStatus(
   const withAgents = mapList(withWaiting, "agents", (entry) =>
     isRecord(entry) ? withoutRowPaths(entry) : entry
   );
-  return mapList(withAgents, "triggerDiagnostics", (entry) =>
-    isRecord(entry) ? { ...entry, message: "" } : entry
-  );
+  // The folder and what the system said of it stay home; the code still says what is wrong.
+  return mapList(withAgents, "triggerDiagnostics", (entry) => {
+    if (!isRecord(entry)) return entry;
+    const { subject: _folder, detail: _detail, ...kept } = entry;
+    return { ...kept, message: "" };
+  });
 }
 
 /** The display fields of a chat project a phone reads; every path, grant and pending brief stays home. */

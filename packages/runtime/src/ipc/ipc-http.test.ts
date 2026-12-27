@@ -228,6 +228,20 @@ describe("IPC request errors", () => {
     expect((await refusal(new Error("handler fault"))).status).toBe(500);
   });
 
+  it("names a refusal a client acts on beside the code", async () => {
+    const answer = await executeIpcActionBody(
+      JSON.stringify({ id: "req-r", method: "doThing" }),
+      vi.fn(async () => {
+        throw new IpcRequestError(404, "Unknown action: doThing", "unknown_action");
+      })
+    );
+    expect(answer.response.error).toEqual({
+      code: 404,
+      message: "Unknown action: doThing",
+      reason: "unknown_action"
+    });
+  });
+
   it("flushes the 413 for an oversized body before it closes the socket", async () => {
     const server: Server = createServer((req, res) => {
       void handleIpcActionRequest(req, res, vi.fn());

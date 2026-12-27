@@ -192,7 +192,8 @@ describe("the chat runtime behind the gateway with code chats off", () => {
         id: "r1",
         error: {
           code: 404,
-          message: "Session code-1 is not open in this runtime"
+          message: "Session code-1 is not open in this runtime",
+          reason: "session_not_open"
         }
       });
     }

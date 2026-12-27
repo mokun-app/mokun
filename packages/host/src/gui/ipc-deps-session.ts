@@ -59,6 +59,29 @@ function listFocusedSessions(ctx: GuiRuntimeContext, cell: FocusCell) {
 }
 
 /**
+ * For a phone: the chats it may see that `listed` leaves out although they exist (an empty
+ * chat not on screen, an agent's run chat that does not matter right now). A code chat no
+ * runtime can serve is not among them: the phone drops its copy of that one.
+ */
+function unlistedPhoneSessions(
+  ctx: GuiRuntimeContext,
+  cell: FocusCell,
+  listed: ReadonlyArray<{ id: string }>
+): string[] | undefined {
+  if (cell.audience === "host") return undefined;
+  const shown = new Set(listed.map((row) => row.id));
+  return listFocusedProjectSessions(ctx, cell.audience)
+    .filter((s) => !shown.has(s.id) && !isUnservedCodeRow(ctx, s.workspaceRoot))
+    .map((s) => s.id);
+}
+
+function isUnservedCodeRow(ctx: GuiRuntimeContext, root: string | undefined): boolean {
+  if (classifyChatSession(root, ctx.configDir).kind !== "code") return false;
+  const state = root ? codeRootState(root, ctx.configDir) : "none";
+  return state !== "served" && state !== "unmounted";
+}
+
+/**
  * The phone's rows. A code chat whose volume is not mounted stays listed, marked
  * `unavailable`: it is only away for now, and a row that leaves the list tells a phone to
  * drop its copy of the chat. One whose repo no runtime can serve is left out, unless it is
@@ -224,6 +247,7 @@ export function sessionIpcDeps(
     IpcServerDeps,
     | "listAllSessions"
     | "listSessions"
+    | "unlistedSessionIds"
     | "loadSession"
     | "loadRestoredSessionMessages"
     | "loadRestoredSessionMessagePage"
@@ -248,6 +272,7 @@ export function sessionIpcDeps(
       params?.scope === "all" && cell.audience === "host"
         ? listAllProjectSessions(ctx, cell, params)
         : listFocusedSessions(ctx, cell),
+    unlistedSessionIds: (listed) => unlistedPhoneSessions(ctx, cell, listed),
     loadSession: (id: string) => {
       cell.assertMayOpen(id);
       return loadSessionMigrating(ctx, id);

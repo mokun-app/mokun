@@ -10,7 +10,9 @@
  * tables (slide:reason) that stayed text boxes and pictures; `template=<file>`,
  * `template-layout-fallbacks=2,5`, `template-letterboxed=4:3` = the deck was built on the
  * project's PowerPoint template, these slides sat on its blank layout, its slides are
- * centred in a frame of another ratio; pairs joined by `;`). Same auth, same ref grammar and root resolution as the plain
+ * centred in a frame of another ratio; pairs joined by `;`). Beside it,
+ * `X-Mokun-Export-Note-Text` is the same remark as one line in the request's
+ * `X-Mokun-Ui-Locale`, percent-encoded UTF-8 (a header is ASCII). Same auth, same ref grammar and root resolution as the plain
  * artifact route; the bytes go to the client, never into the chat folder. A `pptx` export of a
  * project whose design system came from a PowerPoint template builds on that template
  * (`design/project-export-template.ts`). An `@fs/<abs>` page the session may preview (a code
@@ -25,7 +27,7 @@
  */
 
 import path from "node:path";
-import type { ServerResponse } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { ARTIFACT_INERT_CSP } from "../tools/artifact/artifact-network-policy.js";
 import { promotionUnit, resolveChatFileAcrossRoots } from "../chat/chat-files.js";
@@ -46,6 +48,14 @@ import {
 import { readProjectExportTemplate } from "../design/project-export-template.js";
 import { parseVideoExportQuery } from "../tools/artifact/artifact-video.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
+import {
+  resolveDisplayLocale,
+  UI_LOCALE_HEADER,
+  type DisplayLocale
+} from "../utils/display-locale.js";
+import { renderBasePhrase } from "../display-catalog/render-phrase.js";
+import { renderStepPhrase } from "../display-catalog/step-phrases.js";
+import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import {
   ARTIFACT_FS_AREA,
   ARTIFACT_JSON_HEADERS,
@@ -137,7 +147,9 @@ export async function serveArtifactExport(
     Partial<Pick<IpcServerDeps, "getPreviewRoots" | "store" | "sessionDeps">>,
   pathname: string,
   query: { export?: unknown; duration?: unknown; fps?: unknown; device?: unknown },
-  res: ServerResponse
+  res: ServerResponse,
+  /** The request, for the language of the note's sentences. */
+  req?: Pick<IncomingMessage, "headers">
 ): Promise<void> {
   const format: unknown = Array.isArray(query.export) ? query.export[0] : query.export;
   const request = parseArtifactRequestPath(pathname);
@@ -192,13 +204,24 @@ export async function serveArtifactExport(
       "Content-Disposition": attachmentDisposition(result.filename),
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": ARTIFACT_INERT_CSP,
-      ...(result.note ? { "X-Mokun-Export-Note": result.note } : {})
+      ...(result.note ? { "X-Mokun-Export-Note": result.note } : {}),
+      ...noteTextHeader(result.noteLine, resolveDisplayLocale(req?.headers[UI_LOCALE_HEADER]))
     });
     res.end(result.body);
   } catch (error) {
     if (hangUp.signal.aborted) return;
     sendJson(res, 500, { error: unknownErrorMessage(error) });
   }
+}
+
+/** The note's sentences for the caller's language, as an ASCII header. */
+export function noteTextHeader(
+  line: DisplayPhrase[] | undefined,
+  locale: DisplayLocale
+): Record<string, string> {
+  if (!line?.length) return {};
+  const text = renderStepPhrase(locale, line) ?? renderBasePhrase(line);
+  return { "X-Mokun-Export-Note-Text": encodeURIComponent(text) };
 }
 
 /** Whether a request path names the soundtrack of a page. */

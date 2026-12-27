@@ -56,6 +56,19 @@ export interface PermissionPresentation {
   alwaysOptions: PermissionAlwaysOption[];
 }
 
+/** What the person can answer to a parked ask (`agent/permission/permission-ask-flags.ts`). */
+export interface PermissionAskFlags {
+  /** False: offer no Allow at all. */
+  canAllow: boolean;
+  /** The runtime refused the call outright; answering only dismisses the card. */
+  refused: boolean;
+  /** Safety-flagged (`safetyWarning` is set): deny is the emphasised answer. */
+  flagged: boolean;
+}
+
+/** `pendingPermission.presentation` as the wire carries it. */
+export type PermissionWirePresentation = PermissionPresentation & PermissionAskFlags;
+
 /** One argument of a call as the approval dialog shows it: a form field, read-only. */
 export interface PermissionField {
   label: string;

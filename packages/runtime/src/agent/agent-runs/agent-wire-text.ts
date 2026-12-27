@@ -15,6 +15,7 @@ import {
   statusLabel,
   type RunReasonFacts
 } from "./diagnostic-text.js";
+import { triggerProblemText, type TriggerProblem } from "./trigger-diagnostic-text.js";
 
 type Wire = Record<string, unknown>;
 
@@ -79,7 +80,34 @@ export function withAgentsStatusText<Status extends object>(
   locale: unknown
 ): Status {
   const wire = status as Wire;
-  return { ...status, agents: list(wire.agents, agentRow, locale) };
+  return {
+    ...status,
+    agents: list(wire.agents, agentRow, locale),
+    ...(Array.isArray(wire.triggerDiagnostics)
+      ? { triggerDiagnostics: list(wire.triggerDiagnostics, triggerDiagnostic, locale) }
+      : {})
+  };
+}
+
+/** A refused start: its problems worded, and `error` the same sentences in one line. */
+function blockedRun(result: Wire, locale: unknown): unknown {
+  if (!isRecord(result.blocked) || !Array.isArray(result.blocked.problems)) return result;
+  const problems = result.blocked.problems.map((entry) => fact(entry, locale));
+  const error = problems
+    .flatMap((entry) => (isRecord(entry) && typeof entry.text === "string" ? [entry.text] : []))
+    .join(" ");
+  return {
+    ...result,
+    ...(error ? { error } : {}),
+    blocked: { ...result.blocked, problems }
+  };
+}
+
+/** A trigger diagnostic's `message` from its facts; a redacted (empty) one stays empty. */
+function triggerDiagnostic(value: unknown, locale: unknown): unknown {
+  if (!isRecord(value) || typeof value.code !== "string" || !value.message) return value;
+  const problem = value as unknown as TriggerProblem;
+  return { ...value, message: triggerProblemText(problem, locale) };
 }
 
 /** The methods whose results carry codes a client reads as sentences. */
@@ -98,12 +126,7 @@ export function withAgentWireText(method: string, result: unknown, locale: unkno
         ? { ...result, problems: facts(result.problems, locale) }
         : result;
     case "runAgent":
-      return isRecord(result.blocked)
-        ? {
-            ...result,
-            blocked: { ...result.blocked, problems: facts(result.blocked.problems, locale) }
-          }
-        : result;
+      return blockedRun(result, locale);
     default:
       return result;
   }

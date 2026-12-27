@@ -381,7 +381,8 @@ describe("AgentFolderTriggers", () => {
     const rt = runtime({ project: { projectId: "alpha", root }, entry }, root);
     rt.triggers.sync();
     expect(rt.diagnostics()).toHaveLength(1);
-    expect(rt.diagnostics()[0]!.message).toContain("Folder not found");
+    expect(rt.diagnostics()[0]!.message).toContain("does not exist");
+    expect(rt.diagnostics()[0]).toMatchObject({ code: "folder_missing", subject: missing });
     mkdirSync(missing);
     rt.triggers.sync();
     expect(rt.diagnostics()).toEqual([]);
@@ -444,7 +445,7 @@ describe("AgentFolderTriggers", () => {
   it("refuses a trigger on the root, the home folder or a relative path", async () => {
     for (const bad of ["/", "relative/dir", "~"]) {
       const t = await setup({ path: bad });
-      expect(t.diagnostics()[0]?.message).toContain("Folder not allowed");
+      expect(t.diagnostics()[0]?.message).toContain("cannot be watched");
       t.feed.burst(["a.pdf"]);
       await settle();
       expect(t.startRun).not.toHaveBeenCalled();
@@ -510,6 +511,7 @@ describe("folder trigger allow-list", () => {
     feed.burst(["a.txt"]);
     await settle();
     expect(startRun).not.toHaveBeenCalled();
-    expect(diagnostics[0]?.message).toContain("Folder not allowed");
+    expect(diagnostics[0]).toMatchObject({ code: "folder_outside_home", subject: inbox });
+    expect(diagnostics[0]?.message).toContain("cannot be watched");
   });
 });

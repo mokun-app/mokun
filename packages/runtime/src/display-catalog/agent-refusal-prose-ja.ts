@@ -34,5 +34,13 @@ export const AGENT_REFUSAL_PROSE_JA: Readonly<Record<AgentRefusalProseKey, Phras
   "grant.error.command_not_rule": "「{command}」はコマンドのルールではありません",
   "grant.error.not_a_rule": "「{rule}」は権限ルールではありません",
   "grant.error.too_many_rules": "オートメーションに設定できるルールは {max} 件までです",
-  "grant.error.rule_too_long": "ルールが長すぎます"
+  "grant.error.rule_too_long": "ルールが長すぎます",
+  "run.error.attachment_gone": "添付ファイルは利用できなくなりました。もう一度添付してください。",
+  "run.error.script_attachments": "スクリプトのオートメーションには添付ファイルを付けられません。",
+  "run.error.script_dry_run": "スクリプトのオートメーションはシミュレーションで確認できません。",
+  "run.error.wrong_runtime":
+    "オートメーションはコードプロジェクトではなく、Mokun のチャットで実行されます。",
+  "trigger.error.folder_refused": "フォルダ {folder} は監視できません。{reason}",
+  "trigger.error.folder_unwatchable": "Mokun はフォルダ {folder} を監視できません：{detail}",
+  "trigger.error.watch_stopped": "Mokun はフォルダ {folder} の監視を停止しました。"
 };

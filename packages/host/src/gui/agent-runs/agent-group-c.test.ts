@@ -39,7 +39,10 @@ describe("runAgent attachments", () => {
       projectId: "proj-a",
       attachments: ["a1", "ghost"]
     });
-    expect(refused).toEqual({ success: false, error: "Unknown attachment: ghost" });
+    expect(refused).toMatchObject({
+      success: false,
+      error: "An attached file is no longer available. Attach it again."
+    });
     expect(h.created).toHaveLength(0);
 
     const started = await host.runAgent({
@@ -68,7 +71,10 @@ describe("runAgent attachments", () => {
       projectId: "proj-a",
       attachments: ["a1"]
     });
-    expect(out).toEqual({ success: false, error: "A script automation takes no attachments" });
+    expect(out).toMatchObject({
+      success: false,
+      error: "A script automation takes no attachments."
+    });
   });
 });
 

@@ -24,6 +24,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { EXPORT_NOTE_KEYS } from "../../contracts/export-note-keys.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
+import { soundNotePhrases, type SoundSkipReason } from "./artifact-export-note-text.js";
 import {
   designDeviceViewport,
   isDesignDevice,
@@ -187,8 +189,9 @@ export type VideoExportResult =
       body: Buffer;
       mimeType: string;
       extension: VideoExportFormat;
-      /** Report-only remark (`exportNote`): what the export could not do. */
+      /** Report-only remark (`exportNote`): what the export could not do, and as sentences. */
       note?: string;
+      noteLine?: DisplayPhrase[];
     }
   | { ok: false; status: number; message: string };
 
@@ -265,14 +268,14 @@ async function encodeCapture(
     work: string;
     signal: AbortSignal | undefined;
   }
-): Promise<{ body: Buffer | null; notes: string[] }> {
-  const notes: string[] = [];
+): Promise<{ body: Buffer | null; skipped: SoundSkipReason[] }> {
+  const skipped: SoundSkipReason[] = [];
   let body: Buffer | null;
   if (format === "gif") body = await encoders.encodeGif(capture, signal);
   else if (format === "webm") {
     body = await encoders.encodeWebm(capture, signal, {
       ...(sound ? { audio: sound.pcm } : {}),
-      onAudioSkipped: (reason) => notes.push(`${EXPORT_NOTE_KEYS.soundSkipped}=${reason}`)
+      onAudioSkipped: (reason) => skipped.push(reason)
     });
   } else {
     const mp4 = await encoders.encodeMp4(capture, path.join(work, "clip.mp4"), {
@@ -281,10 +284,20 @@ async function encodeCapture(
       ...(signal ? { signal } : {})
     });
     body = mp4.body;
-    if (sound && !mp4.audio) notes.push(`${EXPORT_NOTE_KEYS.soundSkipped}=encoder`);
+    if (sound && !mp4.audio) skipped.push("encoder");
   }
-  if (soundFailed) notes.push(`${EXPORT_NOTE_KEYS.soundSkipped}=failed`);
-  return { body, notes };
+  if (soundFailed) skipped.push("failed");
+  return { body, skipped };
+}
+
+/** The export note of a video that lost its sound, as the header's pairs and as sentences. */
+function soundRemark(skipped: readonly SoundSkipReason[]): {
+  note?: string;
+  noteLine?: DisplayPhrase[];
+} {
+  if (skipped.length === 0) return {};
+  const note = skipped.map((reason) => `${EXPORT_NOTE_KEYS.soundSkipped}=${reason}`).join(";");
+  return { note, noteLine: soundNotePhrases(skipped) };
 }
 
 /** Film `html` (its assets resolve from `baseDir`) and encode it as `format`. */
@@ -334,7 +347,7 @@ export function exportHtmlVideo(
             message: "The bundled Chromium renderer is not available"
           };
         }
-        const { body, notes } = await encodeCapture(capture, format, {
+        const { body, skipped } = await encodeCapture(capture, format, {
           encoders: { ...encode, encodeMp4 },
           sound,
           soundFailed,
@@ -348,13 +361,12 @@ export function exportHtmlVideo(
             message: "The bundled Chromium renderer is not available"
           };
         }
-        const note = notes.join(";");
         return {
           ok: true,
           body,
           mimeType: VIDEO_MIME[format],
           extension: format,
-          ...(note ? { note } : {})
+          ...soundRemark(skipped)
         };
       } catch (error) {
         if (signal?.aborted) return { ok: false, status: 499, message: "Video export cancelled" };

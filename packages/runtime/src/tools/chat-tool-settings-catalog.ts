@@ -56,6 +56,9 @@ export interface ChatToolSettingsChoice {
 export interface ChatToolSettingsCatalog {
   groups: ChatToolSettingsGroup[];
   onboarding: ChatToolSettingsChoice[];
+  /** Schema tokens of the listed tools that are `active`, and of all of them. */
+  tokensOn: number;
+  tokensAll: number;
 }
 
 /**
@@ -78,7 +81,8 @@ export function buildChatToolSettingsCatalog(
   overrides: ChatToolOverrides = {}
 ): ChatToolSettingsCatalog {
   const groups = buildSettingsGroups(definitions, overrides);
-  const listed = new Map(groups.flatMap((group) => group.tools).map((tool) => [tool.name, tool]));
+  const tools = groups.flatMap((group) => group.tools);
+  const listed = new Map(tools.map((tool) => [tool.name, tool]));
   const onboarding = ONBOARDING_CHOICES.map((choice) => ({
     id: choice.id,
     label: choice.label,
@@ -87,7 +91,16 @@ export function buildChatToolSettingsCatalog(
       return tool ? [tool] : [];
     })
   })).filter((choice) => choice.tools.length > 0);
-  return { groups, onboarding };
+  return {
+    groups,
+    onboarding,
+    tokensOn: sumTokens(tools.filter((tool) => tool.active)),
+    tokensAll: sumTokens(tools)
+  };
+}
+
+function sumTokens(tools: readonly ChatToolSettingsTool[]): number {
+  return tools.reduce((sum, tool) => sum + tool.tokens, 0);
 }
 
 function buildSettingsGroups(

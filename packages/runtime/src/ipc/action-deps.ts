@@ -29,7 +29,8 @@ export function resolveActionDeps(
   const scoped = deps.sessionDeps?.(target);
   if (!scoped) {
     if (target === focusedId) return deps;
-    throw new IpcRequestError(404, `Session ${target} is not open in this runtime`);
+    const message = `Session ${target} is not open in this runtime`;
+    throw new IpcRequestError(404, message, "session_not_open");
   }
   // Own properties over the shared deps — `defineProperty`, not assignment:
   // the host's deps expose the focused conversation through getters.

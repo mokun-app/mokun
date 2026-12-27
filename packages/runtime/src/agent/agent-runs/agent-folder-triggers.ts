@@ -22,7 +22,8 @@ import {
 import type { AgentTriggerDiagnosticWire } from "./agent-run-wire.js";
 import type { FolderTrigger } from "../sub-agent/agent-definition-fields.js";
 
-import { FOLDER_PROBLEM_TEXT, folderPathProblem } from "./folder-scope.js";
+import { folderPathProblem } from "./folder-scope.js";
+import { triggerProblemText, type TriggerProblem } from "./trigger-diagnostic-text.js";
 import { scanFolder } from "./agent-folder-scan.js";
 import {
   enrollFolder,
@@ -117,14 +118,11 @@ export class AgentFolderTriggers {
       if (problem) {
         missing.set(
           key,
-          this.diagnostic(
-            agent,
-            `Folder not allowed (${problem}): ${trigger.path}. ${FOLDER_PROBLEM_TEXT[problem]}`
-          )
+          this.diagnostic(agent, { code: `folder_${problem}`, subject: trigger.path })
         );
         this.drop(key);
       } else if (!isDirectoryPath(folder)) {
-        missing.set(key, this.diagnostic(agent, `Folder not found: ${folder}`));
+        missing.set(key, this.diagnostic(agent, { code: "folder_missing", subject: folder }));
         this.drop(key);
       } else if (!existing && !this.failed.has(key)) {
         this.watchFolder(key, agent, trigger, folder);
@@ -172,12 +170,13 @@ export class AgentFolderTriggers {
     this.failed.delete(key);
   }
 
-  private diagnostic(agent: ScheduledAgent, message: string): AgentTriggerDiagnosticWire {
+  private diagnostic(agent: ScheduledAgent, problem: TriggerProblem): AgentTriggerDiagnosticWire {
     return {
       agent: agent.entry.name,
       title: agent.entry.title ?? agent.entry.name,
       projectId: this.deps.home(agent).projectId,
-      message
+      ...problem,
+      message: triggerProblemText(problem)
     };
   }
 
@@ -220,7 +219,11 @@ export class AgentFolderTriggers {
       watch.stop();
       this.failed.set(
         key,
-        this.diagnostic(agent, `Folder cannot be watched: ${unknownErrorMessage(error)}`)
+        this.diagnostic(agent, {
+          code: "folder_unwatchable",
+          subject: folder,
+          detail: unknownErrorMessage(error)
+        })
       );
       return;
     }
@@ -253,7 +256,8 @@ export class AgentFolderTriggers {
 
   private settled(key: string, watch: Watch, feed: FolderFeed, batch: WorkspaceChangeBatch): void {
     if (batch.overflow && !feed.watching && !this.failed.has(key)) {
-      this.failed.set(key, this.diagnostic(watch.target.agent, "Folder watching stopped"));
+      const stopped = { code: "watch_stopped", subject: watch.target.folder } as const;
+      this.failed.set(key, this.diagnostic(watch.target.agent, stopped));
       this.publish();
     }
     const touched = new Set(this.absolute(watch, watch.fresh));

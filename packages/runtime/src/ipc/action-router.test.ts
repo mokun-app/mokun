@@ -85,6 +85,9 @@ describe("IPC action router", () => {
     await expect(router.execute("missingAction", {})).rejects.toThrow(
       "Unknown action: missingAction"
     );
+    await expect(router.execute("missingAction", {})).rejects.toMatchObject({
+      reason: "unknown_action"
+    });
   });
 
   it("registers every IPC action processor domain", () => {

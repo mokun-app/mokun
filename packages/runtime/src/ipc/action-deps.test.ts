@@ -34,6 +34,13 @@ describe("an action on one chat keeps its chat across a focus change", () => {
     }
   });
 
+  it("names the refusal for a chat that is not open here", () => {
+    focus = chatA;
+    expect(() => acquireActionDeps(deps, "sendMessage", "chat-gone")).toThrow(
+      expect.objectContaining({ status: 404, reason: "session_not_open" })
+    );
+  });
+
   it("leaves focus-level methods on the live focus", () => {
     focus = chatA;
     const { deps: live } = acquireActionDeps(deps, "switchSession");

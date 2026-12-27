@@ -145,22 +145,40 @@ async function handleMcpConfigAction(
   return { handled: false };
 }
 
-async function listMcpServersAction(
-  deps: Pick<IpcServerDeps, "listMcpServers" | "switchesOf">,
-  params: unknown
-): Promise<IpcActionResult> {
+/** The folder and switch level a server listing is asked for. */
+function serverListOptions(params: unknown): { workspaceRoot?: string; scope?: IpcSwitchScope } {
   const { workspaceRoot, scope } = (params ?? {}) as {
     workspaceRoot?: string;
     scope?: IpcSwitchScope;
   };
-  const options = {
+  return {
     ...(typeof workspaceRoot === "string" && workspaceRoot ? { workspaceRoot } : {}),
     ...(scope === "global" || scope === "project" ? { scope } : {})
   };
-  const switches = deps.switchesOf?.(options.workspaceRoot, options.scope);
-  const listed = deps.listMcpServers
+}
+
+async function configuredServers(deps: Pick<IpcServerDeps, "listMcpServers">, params: unknown) {
+  const options = serverListOptions(params);
+  return deps.listMcpServers
     ? await deps.listMcpServers(Object.keys(options).length > 0 ? options : undefined)
     : { servers: [] };
+}
+
+async function connectorCatalogAction(
+  deps: Pick<IpcServerDeps, "listMcpServers">,
+  params: unknown
+): Promise<IpcActionResult> {
+  const { servers } = await configuredServers(deps, params);
+  return { handled: true, result: listMcpConnectorCatalog(servers) };
+}
+
+async function listMcpServersAction(
+  deps: Pick<IpcServerDeps, "listMcpServers" | "switchesOf">,
+  params: unknown
+): Promise<IpcActionResult> {
+  const options = serverListOptions(params);
+  const switches = deps.switchesOf?.(options.workspaceRoot, options.scope);
+  const listed = await configuredServers(deps, params);
   return { handled: true, result: switches ? { ...listed, switches } : listed };
 }
 
@@ -303,7 +321,7 @@ export async function handleMcpAction(
       return listMcpServersAction(deps, params);
 
     case "listMcpConnectorCatalog":
-      return { handled: true, result: listMcpConnectorCatalog() };
+      return connectorCatalogAction(deps, params);
 
     case "setTaskMcpServers": {
       const { servers } = params as { servers?: string[] };

@@ -7,6 +7,8 @@ import { type AgentProject, resolveAgentProject, agentTitle } from "./agent-cata
 import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 import { inlineAgentEntry } from "../sub-agent/agent-definition-writer.js";
 import { startAgentRun } from "./agent-run-launcher.js";
+import { diagnosticText } from "./diagnostic-text.js";
+import { runRefused } from "./run-refusal.js";
 
 /**
  * "Started" in the chat the user started the run from: a display-only notice
@@ -51,14 +53,10 @@ export async function runAgentRoute(
   const { project, entry } = runTarget(ctx, params);
   const attached = (attachments ?? []).filter((id): id is string => typeof id === "string");
   const unknown = attached.filter((id) => ctx.attachments.describe([id]).length === 0);
-  if (unknown.length > 0) return { success: false, error: `Unknown attachment: ${unknown[0]}` };
-  if (attached.length > 0 && entry.mode === "script") {
-    return { success: false, error: "A script automation takes no attachments" };
-  }
+  if (unknown.length > 0) return runRefused("attachment_gone");
+  if (attached.length > 0 && entry.mode === "script") return runRefused("script_attachments");
   // A script has no tool boundary to simulate at: it would run for real.
-  if (dryRun && entry.mode === "script") {
-    return { success: false, error: "A script automation cannot be previewed with a dry run" };
-  }
+  if (dryRun && entry.mode === "script") return runRefused("script_dry_run");
   const kind =
     test || dryRun ? "test" : external ? "external" : extraText?.trim() ? "mention" : "manual";
   const started = await startAgentRun(ctx, {
@@ -75,16 +73,16 @@ export async function runAgentRoute(
     return { success: true, sessionId: started.sessionId };
   }
   if (started.status === "refused") {
-    return { success: false, error: started.code, errorCode: started.code };
+    return { ...runRefused(started.code), errorCode: started.code };
   }
-  // Facts, not sentences: the client words the codes it knows and never shows them raw.
+  // `error` words the same facts, for a client that shows only one line.
   const problems =
     started.status === "blocked"
       ? started.problems.map(({ code, subject }) => ({ code, subject }))
       : [{ code: started.reason, subject: entry.name }];
   return {
     success: false,
-    error: started.status === "blocked" ? `blocked: ${started.reason}` : "The automation is busy",
+    error: problems.map(({ code, subject }) => diagnosticText(code, subject).text).join(" "),
     blocked: { problems }
   };
 }

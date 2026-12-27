@@ -50,6 +50,7 @@ pub const RENDERER_PATH_KEYS: &[(&str, &[&str])] = &[
     ("importSetupBundle", &["archivePath"]),
     ("createSession", &["workspaceRoot"]),
     ("listMcpServers", &["workspaceRoot"]),
+    ("listMcpConnectorCatalog", &["workspaceRoot"]),
     ("getSettings", &["workspaceRoot"]),
     ("getProjectKnowledgeStatus", &["workspaceRoot"]),
     ("listMemories", &["workspaceRoot"]),

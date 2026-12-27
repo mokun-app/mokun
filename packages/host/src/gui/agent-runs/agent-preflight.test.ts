@@ -256,7 +256,10 @@ describe("mode: script", () => {
     expect(h.created).toHaveLength(0);
     const host = createAgentsHost(h.ctx);
     const refused = await host.runAgent({ name: "morning", projectId: "proj-a" });
-    expect(refused).toMatchObject({ success: false, error: expect.stringContaining("blocked") });
+    expect(refused).toMatchObject({
+      success: false,
+      error: expect.stringContaining("python3 report.py")
+    });
   });
 
   it("passes the same grant check when started from outside the app", async () => {

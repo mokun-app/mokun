@@ -26,6 +26,7 @@ import {
   permissionCardPhrases,
   renderPermissionCard
 } from "../agent/presentation/permission-card.js";
+import { permissionAskFlags } from "../agent/permission/permission-ask-flags.js";
 import {
   messageActionsById,
   runtimeSurface,
@@ -344,6 +345,9 @@ function pendingPermissionWire(
     ...(pending.rememberRule ? { rememberRule: pending.rememberRule } : {}),
     ...(pending.batch ? { toolCallIds: pending.batch.toolCallIds } : {}),
     ...(pending.dryRun ? { dryRun: pending.dryRun.hint ? { hint: pending.dryRun.hint } : {} } : {}),
-    presentation: renderPermissionCard(permissionCardPhrases(pending))
+    presentation: {
+      ...renderPermissionCard(permissionCardPhrases(pending)),
+      ...permissionAskFlags(pending)
+    }
   };
 }

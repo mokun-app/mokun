@@ -442,7 +442,10 @@ describe("IPC state broadcaster", () => {
         title: "Approval needed",
         subtitle: "shell",
         alwaysLabel: "Always",
-        alwaysOptions: []
+        alwaysOptions: [],
+        canAllow: true,
+        refused: false,
+        flagged: false
       }
     };
     const asked = { ...previous, pendingPermission: ask };
@@ -942,7 +945,10 @@ describe("IPC state broadcaster", () => {
         subtitle: "",
         preview: "npm test",
         alwaysLabel: "Always",
-        alwaysOptions: []
+        alwaysOptions: [],
+        canAllow: true,
+        refused: false,
+        flagged: false
       }
     });
     expect(snapshot.pendingUserInput).toEqual({

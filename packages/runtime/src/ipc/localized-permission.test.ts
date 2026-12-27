@@ -171,6 +171,8 @@ describe("permission dialog text per UI language", () => {
       toolCallId: "c1",
       toolName: "workspace_write",
       reason: "write a file",
+      safetyLevel: "secret_write",
+      safetyWarning: "Writes a secret",
       presentation: renderPermissionCard(permissionCardPhrases(ask))
     };
     const { pendingPermission: phrases } = snapshotDisplayPhrases({
@@ -187,6 +189,11 @@ describe("permission dialog text per UI language", () => {
     expect(localized?.presentation.alwaysOptions[0]).toMatchObject({
       label: "Alles in /data/out",
       value: "/data/out"
+    });
+    expect(localized?.presentation).toMatchObject({
+      canAllow: false,
+      refused: true,
+      flagged: true
     });
   });
 });

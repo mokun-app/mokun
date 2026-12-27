@@ -47,6 +47,18 @@ describe("buildChatToolSettingsCatalog", () => {
     expect(changed.get("web_fetch")).toMatchObject({ defaultDeferred: false, active: false });
   });
 
+  it("totals the schema tokens of the tools that are on and of all of them", () => {
+    const fresh = buildChatToolSettingsCatalog(BUILTIN_TOOLS);
+    const tools = fresh.groups.flatMap((group) => group.tools);
+    const sum = (list: typeof tools) => list.reduce((total, tool) => total + tool.tokens, 0);
+    expect(fresh.tokensAll).toBe(sum(tools));
+    expect(fresh.tokensOn).toBe(sum(tools.filter((tool) => tool.active)));
+    const first = tools.find((tool) => tool.active)!;
+    const off = buildChatToolSettingsCatalog(BUILTIN_TOOLS, { switchedOff: [first.name] });
+    expect(off.tokensOn).toBe(fresh.tokensOn - first.tokens);
+    expect(off.tokensAll).toBe(fresh.tokensAll);
+  });
+
   it("skips a surface tool without a definition", () => {
     const withoutFetch = BUILTIN_TOOLS.filter((tool) => tool.function.name !== "web_fetch");
     const listed = buildChatToolSettingsCatalog(withoutFetch).groups.flatMap((group) =>

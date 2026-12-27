@@ -185,9 +185,26 @@ describe("MCP connector catalog", () => {
     }
   });
 
+  it("says which connectors are configured, by name and address", () => {
+    const installed = (servers: Array<{ name: string; url?: string }>) =>
+      listMcpConnectorCatalog(servers)
+        .connectors.filter((entry) => entry.installed)
+        .map((entry) => entry.name);
+    expect(installed([])).toEqual([]);
+    expect(installed([{ name: "fal", url: " HTTPS://MCP.FAL.AI:443/mcp-relay/ " }])).toEqual([
+      "fal"
+    ]);
+    expect(installed([{ name: "fal", url: "https://mcp.fal.ai/MCP-RELAY" }])).toEqual([]);
+    expect(installed([{ name: "fal", url: "https://mcp.example.test/mcp" }])).toEqual([]);
+    expect(installed([{ name: "my-fal", url: "https://mcp.fal.ai/mcp-relay" }])).toEqual([]);
+    expect(installed([{ name: "fal" }])).toEqual([]);
+  });
+
   it("IPC list payload is a copy of the catalog", () => {
     const listed = listMcpConnectorCatalog();
-    expect(listed.connectors).toEqual([...MCP_CONNECTOR_CATALOG]);
+    expect(listed.connectors).toEqual(
+      MCP_CONNECTOR_CATALOG.map((entry) => ({ ...entry, installed: false }))
+    );
     listed.connectors.pop();
     expect(MCP_CONNECTOR_CATALOG).toHaveLength(listed.connectors.length + 1);
   });

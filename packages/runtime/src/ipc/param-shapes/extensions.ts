@@ -25,7 +25,7 @@ export const EXTENSIONS_PARAM_SHAPES: ParamShapes<IpcExtensionMethods> = {
   listMokunPlugins: null,
   uninstallMokunPlugin: { name: "string" },
   listMcpServers: { "workspaceRoot?": "string", "scope?": ["global", "project"] },
-  listMcpConnectorCatalog: null,
+  listMcpConnectorCatalog: { "workspaceRoot?": "string", "scope?": ["global", "project"] },
   addMcpServer: {
     json: "string",
     "waitForAttach?": "boolean",

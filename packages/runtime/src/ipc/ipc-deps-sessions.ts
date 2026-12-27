@@ -39,6 +39,11 @@ export interface IpcSessionDeps {
   externalSessionActivity?: () => Record<string, SessionActivity>;
   listSessions?: (params?: SessionListParams) => SessionMeta[];
   /**
+   * For a phone: ids of chats that exist but are not in `listed`, so it keeps what it stored
+   * of them. Undefined for a host client.
+   */
+  unlistedSessionIds?: (listed: ReadonlyArray<{ id: string }>) => string[] | undefined;
+  /**
    * Every saved chat of every project (streaming metadata reader, no
    * transcript parse) — titles for the Library page's "from chat" labels.
    */

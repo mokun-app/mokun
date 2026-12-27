@@ -52,7 +52,9 @@ export type { SessionProcessorContext } from "./session-processor-types.js";
 function handleListSessions({ deps }: SessionProcessorContext, params: unknown): unknown {
   // The one sidebar order for every client (pinned, recent, archived).
   const rows = deps.listSessions?.(params ?? undefined);
-  return { sessions: rows ? orderSessionList(rows) : [] };
+  if (!rows) return { sessions: [] };
+  const unlisted = deps.unlistedSessionIds?.(rows);
+  return { sessions: orderSessionList(rows), ...(unlisted ? { unlisted } : {}) };
 }
 
 async function handleListCodeProjects({ deps }: SessionProcessorContext): Promise<unknown> {

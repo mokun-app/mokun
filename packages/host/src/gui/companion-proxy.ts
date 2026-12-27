@@ -20,6 +20,7 @@ import {
   noteSuppressedError,
   readIpcActionBody,
   type IpcClientIdentity,
+  type IpcErrorReason,
   type IpcRouteExtension,
   type IpcRouteServer
 } from "@mokun/runtime";
@@ -301,5 +302,6 @@ async function forwardAction(
  */
 function sendNotOpen(res: ServerResponse, body: string, sessionId: string): void {
   const message = `Session ${sessionId} is not open in this runtime`;
-  sendJson(res, 404, { id: actionIdOf(body), error: { code: 404, message } });
+  const error = { code: 404, message, reason: "session_not_open" satisfies IpcErrorReason };
+  sendJson(res, 404, { id: actionIdOf(body), error });
 }

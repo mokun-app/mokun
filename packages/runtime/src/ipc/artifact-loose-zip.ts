@@ -25,7 +25,14 @@ function commonDirectory(files: readonly string[]): string {
 }
 
 export type LooseZip =
-  | { ok: true; body: Buffer; mimeType: string; filename: string; note?: undefined }
+  | {
+      ok: true;
+      body: Buffer;
+      mimeType: string;
+      filename: string;
+      note?: undefined;
+      noteLine?: undefined;
+    }
   | { ok: false; status: number; message: string };
 
 /** `<stem>.zip` holding `<stem>/…` with the page and its local files in their on-disk layout. */

@@ -36,5 +36,13 @@ export const AGENT_REFUSAL_PROSE_DE: Readonly<Record<AgentRefusalProseKey, Phras
   "grant.error.command_not_rule": "„{command}“ ist keine Befehlsregel",
   "grant.error.not_a_rule": "„{rule}“ ist keine Berechtigungsregel",
   "grant.error.too_many_rules": "Eine Automation kann höchstens {max} Regeln enthalten",
-  "grant.error.rule_too_long": "Eine Regel ist zu lang"
+  "grant.error.rule_too_long": "Eine Regel ist zu lang",
+  "run.error.attachment_gone":
+    "Eine angehängte Datei ist nicht mehr verfügbar. Hänge sie erneut an.",
+  "run.error.script_attachments": "Eine Skript-Automation nimmt keine Anhänge an.",
+  "run.error.script_dry_run": "Eine Skript-Automation lässt sich nicht als Simulation prüfen.",
+  "run.error.wrong_runtime": "Automationen laufen im Chat von Mokun, nicht in einem Code-Projekt.",
+  "trigger.error.folder_refused": "Der Ordner {folder} kann nicht beobachtet werden. {reason}",
+  "trigger.error.folder_unwatchable": "Mokun kann den Ordner {folder} nicht beobachten: {detail}",
+  "trigger.error.watch_stopped": "Mokun beobachtet den Ordner {folder} nicht mehr."
 };

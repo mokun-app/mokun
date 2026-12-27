@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { IpcRequest, IpcResponse } from "./protocol.js";
+import type { IpcError } from "./browser.js";
 import { IpcActionAbortedError, resolveIpcActionDeadlineMs } from "./ipc-action-deadline.js";
 import { IpcRequestError } from "./ipc-request-error.js";
 import { answerJson } from "./ipc-crash-boundary.js";
@@ -61,9 +62,19 @@ export async function executeIpcActionBody(
     return { status: 200, response: { id: requestId, result } };
   } catch (error) {
     const status = errorStatus(error);
-    const message = error instanceof IpcRequestError ? error.message : unknownErrorMessage(error);
-    return { status, response: { id: requestId, error: { code: status, message } } };
+    return { status, response: { id: requestId, error: wireError(status, error) } };
   }
+}
+
+function wireError(status: number, error: unknown): IpcError {
+  if (!(error instanceof IpcRequestError)) {
+    return { code: status, message: unknownErrorMessage(error) };
+  }
+  return {
+    code: status,
+    message: error.message,
+    ...(error.reason ? { reason: error.reason } : {})
+  };
 }
 
 function parseEnvelope(body: string): unknown {

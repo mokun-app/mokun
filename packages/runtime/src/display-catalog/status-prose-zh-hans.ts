@@ -1,10 +1,12 @@
 /** Status prose in Simplified Chinese (display catalog). */
 
 import { AGENT_REFUSAL_PROSE_ZH_HANS } from "./agent-refusal-prose-zh-hans.js";
+import { EXPORT_NOTE_PROSE_ZH_HANS } from "./export-note-prose-zh-hans.js";
 import type { StatusProseTable } from "./status-prose-en.js";
 
 export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   ...AGENT_REFUSAL_PROSE_ZH_HANS,
+  ...EXPORT_NOTE_PROSE_ZH_HANS,
   "error.notice": "{title}：{detail}",
   "error.stopped_by_user": "用户已停止",
   "error.title.out_of_credits": "额度已用完",

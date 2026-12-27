@@ -128,7 +128,7 @@ export function createIpcActionRouter(
               : scrubCompanionResult(method, projected, companionScopeOf(deps, params, sessionId));
           }
         }
-        throw new IpcRequestError(404, `Unknown action: ${method}`);
+        throw new IpcRequestError(404, `Unknown action: ${method}`, "unknown_action");
       } finally {
         release();
       }

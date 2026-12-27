@@ -34,5 +34,13 @@ export const AGENT_REFUSAL_PROSE_ES: Readonly<Record<AgentRefusalProseKey, Phras
   "grant.error.command_not_rule": "«{command}» no es una regla de comando",
   "grant.error.not_a_rule": "«{rule}» no es una regla de permiso",
   "grant.error.too_many_rules": "Una automatización admite como máximo {max} reglas",
-  "grant.error.rule_too_long": "Una regla es demasiado larga"
+  "grant.error.rule_too_long": "Una regla es demasiado larga",
+  "run.error.attachment_gone": "Un archivo adjunto ya no está disponible. Vuelve a adjuntarlo.",
+  "run.error.script_attachments": "Una automatización de script no admite adjuntos.",
+  "run.error.script_dry_run": "Una automatización de script no se puede probar con una simulación.",
+  "run.error.wrong_runtime":
+    "Las automatizaciones se ejecutan en el chat de Mokun, no en un proyecto de código.",
+  "trigger.error.folder_refused": "No se puede vigilar la carpeta {folder}. {reason}",
+  "trigger.error.folder_unwatchable": "Mokun no puede vigilar la carpeta {folder}: {detail}",
+  "trigger.error.watch_stopped": "Mokun ha dejado de vigilar la carpeta {folder}."
 };

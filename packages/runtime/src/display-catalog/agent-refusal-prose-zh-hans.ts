@@ -30,5 +30,12 @@ export const AGENT_REFUSAL_PROSE_ZH_HANS: Readonly<Record<AgentRefusalProseKey, 
   "grant.error.command_not_rule": "“{command}”不是命令规则",
   "grant.error.not_a_rule": "“{rule}”不是权限规则",
   "grant.error.too_many_rules": "一个自动化最多包含 {max} 条规则",
-  "grant.error.rule_too_long": "规则过长"
+  "grant.error.rule_too_long": "规则过长",
+  "run.error.attachment_gone": "某个附件已不可用。请重新添加。",
+  "run.error.script_attachments": "脚本自动化不接受附件。",
+  "run.error.script_dry_run": "脚本自动化无法用模拟运行来预览。",
+  "run.error.wrong_runtime": "自动化在 Mokun 的聊天中运行，而不是在代码项目中。",
+  "trigger.error.folder_refused": "无法监视文件夹 {folder}。{reason}",
+  "trigger.error.folder_unwatchable": "Mokun 无法监视文件夹 {folder}：{detail}",
+  "trigger.error.watch_stopped": "Mokun 已停止监视文件夹 {folder}。"
 };

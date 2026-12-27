@@ -63,8 +63,33 @@ function remoteEntry(spec: RemoteSpec): McpConnectorCatalogEntry {
 export const MCP_CONNECTOR_CATALOG: readonly McpConnectorCatalogEntry[] =
   REMOTE_CONNECTORS.map(remoteEntry);
 
-export function listMcpConnectorCatalog(): {
-  connectors: McpConnectorCatalogEntry[];
-} {
-  return { connectors: [...MCP_CONNECTOR_CATALOG] };
+/** A catalog row as `listMcpConnectorCatalog` answers it. */
+export type McpConnectorListEntry = McpConnectorCatalogEntry & {
+  /** A configured server has this connector's name and address. */
+  installed: boolean;
+};
+
+const CONNECTOR_URLS: ReadonlyMap<string, string> = new Map(
+  REMOTE_CONNECTORS.map((spec) => [spec.name, spec.url])
+);
+
+/** An address as compared: scheme, host and default port as `URL` reads them, no trailing slash. */
+function comparableUrl(raw: unknown): string | undefined {
+  if (typeof raw !== "string" || !URL.canParse(raw.trim())) return undefined;
+  return new URL(raw.trim()).href.replace(/\/(?=$|\?|#)/, "");
+}
+
+export function listMcpConnectorCatalog(
+  servers: ReadonlyArray<{ name: string; url?: unknown }> = []
+): { connectors: McpConnectorListEntry[] } {
+  const isInstalled = (name: string): boolean => {
+    const wanted = comparableUrl(CONNECTOR_URLS.get(name));
+    return servers.some((server) => server.name === name && comparableUrl(server.url) === wanted);
+  };
+  return {
+    connectors: MCP_CONNECTOR_CATALOG.map((entry) => ({
+      ...entry,
+      installed: isInstalled(entry.name)
+    }))
+  };
 }

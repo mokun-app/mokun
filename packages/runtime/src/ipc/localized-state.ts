@@ -29,6 +29,7 @@ import {
   permissionCardPhrases,
   renderPermissionCard
 } from "../agent/presentation/permission-card.js";
+import { permissionAskFlags } from "../agent/permission/permission-ask-flags.js";
 import { LITTLE_MEMORY_PHRASE, knownFailurePhrase } from "../local-engine/engine-failure-text.js";
 import { localizeDesignPackResult } from "../design/design-output-type-copy.js";
 import type { StateSnapshot } from "./state-snapshot-types.js";
@@ -112,7 +113,14 @@ function localizedPermission(
   if (!wire || !phrases) return wire;
   return localizedOnce(permissionCache, locale, wire, () => ({
     ...wire,
-    ...(phrases.card ? { presentation: renderPermissionCard(phrases.card, locale) } : {}),
+    ...(phrases.card
+      ? {
+          presentation: {
+            ...renderPermissionCard(phrases.card, locale),
+            ...permissionAskFlags(wire)
+          }
+        }
+      : {}),
     reason: localizedScalar(wire.reason, phrases.reason, locale) ?? wire.reason,
     ...(wire.safetyWarning !== undefined
       ? {

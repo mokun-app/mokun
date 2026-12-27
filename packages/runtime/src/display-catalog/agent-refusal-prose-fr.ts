@@ -35,5 +35,14 @@ export const AGENT_REFUSAL_PROSE_FR: Readonly<Record<AgentRefusalProseKey, Phras
   "grant.error.command_not_rule": "« {command} » n’est pas une règle de commande",
   "grant.error.not_a_rule": "« {rule} » n’est pas une règle d’autorisation",
   "grant.error.too_many_rules": "Une automatisation contient au maximum {max} règles",
-  "grant.error.rule_too_long": "Une règle est trop longue"
+  "grant.error.rule_too_long": "Une règle est trop longue",
+  "run.error.attachment_gone": "Un fichier joint n’est plus disponible. Joignez-le à nouveau.",
+  "run.error.script_attachments": "Une automatisation par script n’accepte aucune pièce jointe.",
+  "run.error.script_dry_run":
+    "Une automatisation par script ne peut pas être essayée en simulation.",
+  "run.error.wrong_runtime":
+    "Les automatisations s’exécutent dans le chat de Mokun, pas dans un projet de code.",
+  "trigger.error.folder_refused": "Le dossier {folder} ne peut pas être surveillé. {reason}",
+  "trigger.error.folder_unwatchable": "Mokun ne peut pas surveiller le dossier {folder} : {detail}",
+  "trigger.error.watch_stopped": "Mokun ne surveille plus le dossier {folder}."
 };

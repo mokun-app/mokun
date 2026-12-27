@@ -119,9 +119,17 @@ export const IPC_SESSION_SCOPED_METHOD_NAMES = [
   "talkInterrupt"
 ] as const;
 
+/**
+ * The stable name of a refusal a client acts on, beside the status `code`:
+ * the chat the request names is not open in this runtime, or the runtime does
+ * not know the method. `message` stays for people and logs.
+ */
+export type IpcErrorReason = "session_not_open" | "unknown_action";
+
 export interface IpcError {
   code: number;
   message: string;
+  reason?: IpcErrorReason;
 }
 
 export interface IpcResponse {

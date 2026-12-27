@@ -119,5 +119,6 @@ export function assertPhoneSessionExists(
 ): void {
   if (ctx.sessionHost.get(sessionId) || ctx.unsavedSessions.peek(sessionId)) return;
   if (sessionStoredExists(sessionId)) return;
-  throw new IpcRequestError(404, `Session ${sessionId} is not open in this runtime`);
+  const message = `Session ${sessionId} is not open in this runtime`;
+  throw new IpcRequestError(404, message, "session_not_open");
 }

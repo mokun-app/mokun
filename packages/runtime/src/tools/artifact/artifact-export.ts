@@ -28,6 +28,8 @@ import {
   type VideoExportOptions
 } from "./artifact-video.js";
 import { EXPORT_NOTE_KEYS as KEY } from "../../contracts/export-note-keys.js";
+import type { DisplayPhrase } from "../../contracts/presentation-types.js";
+import { deckNotePhrases } from "./artifact-export-note-text.js";
 import { motionSoundtrackFor } from "./artifact-motion-sound.js";
 import type { ChartFallback } from "./artifact-export-pptx-chart-capture.js";
 import type { DeckTemplateSource } from "./artifact-export-pptx-template.js";
@@ -102,6 +104,8 @@ export type ArtifactExport =
       filename: string;
       /** Report-only remark on what the export could not do (`exportNote`). */
       note?: string;
+      /** The same remark as sentences (`artifact-export-note-text.ts`). */
+      noteLine?: DisplayPhrase[];
     }
   | { ok: false; status: number; message: string };
 
@@ -300,7 +304,14 @@ async function pptxExport(
         editable.tableFallbacks,
         editable.template
       );
-      return { ...exportedFile(editable.body, "pptx", "pptx", stem), ...(note ? { note } : {}) };
+      const noteLine = deckNotePhrases({
+        ...editable,
+        missingFonts: missingFontFamilies(editable.fonts)
+      });
+      return {
+        ...exportedFile(editable.body, "pptx", "pptx", stem),
+        ...(note ? { note, noteLine } : {})
+      };
     }
     if (video.signal?.aborted) return { ok: false, status: 499, message: "Export cancelled" };
   }
@@ -329,7 +340,7 @@ export async function exportHtmlArtifact(
     if (!clip.ok) return clip;
     return {
       ...exportedFile(clip.body, clip.extension, format, stem),
-      ...(clip.note ? { note: clip.note } : {})
+      ...(clip.note ? { note: clip.note, noteLine: clip.noteLine } : {})
     };
   }
   switch (format) {

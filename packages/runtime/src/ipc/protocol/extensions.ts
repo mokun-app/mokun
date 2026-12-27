@@ -72,7 +72,8 @@ export interface IpcExtensionMethods {
     result: { servers: unknown[]; switches?: IpcSwitchesWire };
   };
   listMcpConnectorCatalog: {
-    params: undefined;
+    /** As for `listMcpServers`: `installed` is judged against that listing. */
+    params: { workspaceRoot?: string; scope?: IpcSwitchScope } | undefined;
     result: { connectors: unknown[] };
   };
   addMcpServer: {

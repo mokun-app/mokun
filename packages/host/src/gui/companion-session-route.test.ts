@@ -161,6 +161,19 @@ describe("companion list rows", () => {
     expect(ids).not.toContain("legacy-1");
   });
 
+  it("names the chats that exist although the list leaves them out", () => {
+    const { ctx, phone, chatRoot } = phoneWorld();
+    saveSession("empty-1", { messages: [] }, ctx.settings, chatRoot);
+    const deps = sessionIpcDeps(ctx, {} as never, phone);
+    const rows = deps.listSessions() as unknown as Array<{ id: string }>;
+    const unlisted = deps.unlistedSessionIds(rows) ?? [];
+    expect(rows.map((row) => row.id)).not.toContain("empty-1");
+    expect(unlisted).toContain("empty-1");
+    expect(unlisted).not.toContain("chat-1");
+    expect(unlisted).not.toContain("deleted-chat");
+    expect(sessionIpcDeps(ctx, {} as never).unlistedSessionIds(rows)).toBeUndefined();
+  });
+
   it("hides a chat recorded inside Mokun's own data folder unless it is focused", () => {
     const { ctx, phone } = phoneWorld();
     const scratch = path.join(ctx.configDir, "scratch");

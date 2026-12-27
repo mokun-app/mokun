@@ -19,7 +19,7 @@ import type { BrowserPaneState } from "../tools/browser-pane/browser-pane-types.
 import type { ConversationOutline } from "../agent/presentation/conversation-outline.js";
 import type { AgentsStatusWire } from "../agent/agent-runs/agents-wire.js";
 import type { BackgroundTaskWire } from "./background-tasks-wire.js";
-import type { PermissionPresentation } from "../contracts/permission-presentation.js";
+import type { PermissionWirePresentation } from "../contracts/permission-presentation.js";
 
 export interface StateSnapshot extends CatalogSnapshotFields {
   /** Stable per-process id; changes only when the runtime restarts. */
@@ -138,7 +138,7 @@ export interface StateSnapshot extends CatalogSnapshotFields {
         /** A dry run's question about one MCP tool: allow = run it for real, deny = skip it. */
         dryRun?: { hint?: "reads" | "destructive" };
         /** Title, tool label, command preview and "always" scopes, in the connection's language. */
-        presentation: PermissionPresentation;
+        presentation: PermissionWirePresentation;
       }
     | undefined;
   pendingUserInput:

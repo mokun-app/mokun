@@ -32,7 +32,14 @@ export const AGENT_REFUSAL_PROSE_EN = {
   "grant.error.command_not_rule": '"{command}" is not a command rule',
   "grant.error.not_a_rule": '"{rule}" is not a permission rule',
   "grant.error.too_many_rules": "An automation holds at most {max} rules",
-  "grant.error.rule_too_long": "A rule is too long"
+  "grant.error.rule_too_long": "A rule is too long",
+  "run.error.attachment_gone": "An attached file is no longer available. Attach it again.",
+  "run.error.script_attachments": "A script automation takes no attachments.",
+  "run.error.script_dry_run": "A script automation cannot be previewed with a dry run.",
+  "run.error.wrong_runtime": "Automations run in Mokun’s chat, not in a code project.",
+  "trigger.error.folder_refused": "The folder {folder} cannot be watched. {reason}",
+  "trigger.error.folder_unwatchable": "Mokun cannot watch the folder {folder}: {detail}",
+  "trigger.error.watch_stopped": "Mokun stopped watching the folder {folder}."
 } satisfies Record<string, PhraseTemplate>;
 
 export type AgentRefusalProseKey = keyof typeof AGENT_REFUSAL_PROSE_EN;

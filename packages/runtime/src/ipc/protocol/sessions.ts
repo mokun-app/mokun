@@ -55,6 +55,9 @@ export interface CodeProjectsWire {
  * start of the newest assistant message as one plain line (markup, code and tool output
  * left out; at most ~200 Latin-equivalent characters, cut at a grapheme). It is stored when
  * the chat is saved, so a listing reads no transcript; an incognito chat is never stored.
+ * A companion's answer also carries `unlisted`: ids of chats that exist although they are not
+ * in `sessions` (an empty chat not on screen, an agent's run chat that does not matter right
+ * now). A row that left both is gone; absent from an older runtime.
  */
 export interface SessionListParams {
   scope?: "focused" | "all";
@@ -69,7 +72,10 @@ export interface SessionListParams {
 
 export interface IpcSessionMethods extends IpcChatProjectMethods, IpcDesignFolderMethods {
   // Sessions
-  listSessions: { params: SessionListParams | undefined; result: { sessions: unknown[] } };
+  listSessions: {
+    params: SessionListParams | undefined;
+    result: { sessions: unknown[]; unlisted?: string[] };
+  };
   /**
    * The ⌘K palette (`agent/global-search.ts`): chats of every chat project
    * (plus the served code workspace's), chat projects and artifacts, each
