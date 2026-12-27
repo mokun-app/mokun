@@ -23,7 +23,7 @@ export class App {
   expanded = false;
   sidebarWanted = true;
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
-  private readonly overlays: OverlayHandle[] = [];
+  private readonly overlays: Array<{ handle: OverlayHandle; component: Component }> = [];
   readonly folder: string;
 
   constructor(
@@ -83,16 +83,16 @@ export class App {
       maxHeight: "90%",
       anchor: "center"
     });
-    this.overlays.at(-1)?.setHidden(true);
-    this.overlays.push(handle);
+    this.overlays.at(-1)?.handle.setHidden(true);
+    this.overlays.push({ handle, component });
     this.refresh();
     return () => {
       handle.hide();
-      const at = this.overlays.indexOf(handle);
+      const at = this.overlays.findIndex((entry) => entry.handle === handle);
       if (at >= 0) this.overlays.splice(at, 1);
       const top = this.overlays.at(-1);
-      top?.setHidden(false);
-      top?.focus();
+      top?.handle.setHidden(false);
+      top?.handle.focus();
       this.refresh();
     };
   }
@@ -101,8 +101,16 @@ export class App {
     return this.overlays.length > 0;
   }
 
+  /**
+   * Escape on the top box. A box the runtime waits on answers with it; hiding it would leave the
+   * run waiting on a question nobody can see.
+   */
+  dismissTop(): void {
+    this.overlays.at(-1)?.component.handleInput?.("\x1b");
+  }
+
   closeAll(): void {
-    for (const handle of this.overlays.splice(0)) handle.hide();
+    for (const { handle } of this.overlays.splice(0)) handle.hide();
     this.refresh();
   }
 

@@ -132,11 +132,14 @@ function bindKeys(session: Session, editor: Editor, quit: () => void): void {
     if (isKeyRelease(data)) return undefined;
     const consume = { consume: true };
     if (matchesKey(data, Key.ctrl("c"))) {
-      if (app.hasOverlay()) app.closeAll();
+      if (app.hasOverlay()) app.dismissTop();
       else if (editor.getText()) editor.setText("");
       else if (Date.now() - lastInterrupt < QUIT_AGAIN_MS) quit();
-      else app.say("Press ctrl+c again to quit");
-      lastInterrupt = Date.now();
+      else {
+        // Only this press arms the quit: closing a box must not leave quit one key away.
+        lastInterrupt = Date.now();
+        app.say("Press ctrl+c again to quit");
+      }
       return consume;
     }
     if (app.hasOverlay()) return undefined;
@@ -216,7 +219,8 @@ function follow(session: Session, onChange: () => void): () => void {
 async function main(): Promise<void> {
   const folder = path.resolve(process.argv[2] ?? process.env.MOKUN_TUI_WORKSPACE ?? ".");
   if (!statSync(folder).isDirectory()) throw new Error(`${folder} is not a folder`);
-  if (!process.stdin.isTTY) throw new Error("mokun-tui needs a terminal; use `mokun exec`");
+  if (!process.stdin.isTTY)
+    throw new Error("mokun-tui needs a terminal; use `mokun exec` for scripts");
   process.stderr.write("Starting Mokun…\n");
   const runtime: DiscoveredRuntime = await discoverRuntime(folder);
   const store = new ChatStore(createNodeTransport(runtime, locale()));
