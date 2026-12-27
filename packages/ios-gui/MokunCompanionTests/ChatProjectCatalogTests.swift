@@ -65,6 +65,21 @@ final class ChatProjectCatalogTests: XCTestCase {
         XCTAssertEqual(groups.map(\.id), ["fav", "busy", "quiet"])
     }
 
+    func testTheMacsOrderWinsOverRecentActivity() throws {
+        let reply = Data(#"""
+        {"result":{"projects":[{"id":"fav","name":"Fav","pinned":true,"order":0},
+          {"id":"quiet","name":"Quiet","order":1},{"id":"busy","name":"Busy","order":2}]}}
+        """#.utf8)
+        let entries = try XCTUnwrap(ChatProjectEntry.decodeList(reply: reply))
+        XCTAssertEqual(entries.map(\.order), [0, 1, 2])
+        let sessions = try rows(#"""
+        [{"id":"a","projectId":"quiet","updatedAt":10},{"id":"b","projectId":"busy","updatedAt":90},
+         {"id":"c","projectId":"fav","updatedAt":5}]
+        """#)
+        let groups = ChatProjectCatalog.groups(sessions: sessions, catalog: entries)
+        XCTAssertEqual(groups.map(\.id), ["fav", "quiet", "busy"])
+    }
+
     func testArchivedProjectsLeaveTheListAndAreReachableOnTheirOwn() throws {
         let sessions = try rows(#"[{"id":"a","projectId":"old","updatedAt":10},{"id":"b","projectId":"trip","updatedAt":5}]"#)
         let entries = [

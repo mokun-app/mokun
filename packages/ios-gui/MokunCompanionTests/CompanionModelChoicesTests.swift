@@ -44,6 +44,18 @@ final class CompanionModelChoicesTests: XCTestCase {
         XCTAssertEqual(state.modelGroups.first?.label, "Alpha")
         XCTAssertEqual(state.activeProvider, "a")
     }
+
+    func testTheReadableNameIsShownAndTheIdStandsInWithoutOne() throws {
+        let json = #"""
+        {"activeModel":"vendor/m-1","activeProvider":"a","modelChoices":[
+          {"provider":"a","providerLabel":"Alpha","model":"vendor/m-1","displayName":"Model One"},
+          {"provider":"a","providerLabel":"Alpha","model":"vendor/m-2"}]}
+        """#
+        let state = try JSONDecoder().decode(CompanionState.self, from: Data(json.utf8))
+        let group = try XCTUnwrap(state.modelGroups.first)
+        XCTAssertEqual(group.models.map { group.name(of: $0) }, ["Model One", "vendor/m-2"])
+        XCTAssertEqual(state.activeModelName, "Model One")
+    }
 }
 
 final class CompanionModelPauseTests: XCTestCase {

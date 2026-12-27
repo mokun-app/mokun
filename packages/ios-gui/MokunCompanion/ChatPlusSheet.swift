@@ -46,7 +46,7 @@ struct ChatPlusSheet: View {
                     VStack(spacing: CompanionSpace.s0) {
                         routeRow(String(localized: "Thinking"), thinkingValue, .thinking, enabled: api.state.chatThinkingCapabilities?.isControllable ?? false)
                         routeRow(String(localized: "Approvals"), approvalMode?.label ?? "", .approvals, enabled: approvalMode != nil)
-                        routeRow(String(localized: "Model"), api.state.activeModel ?? "", .model, enabled: !api.state.modelGroups.isEmpty)
+                        routeRow(String(localized: "Model"), api.state.activeModelName ?? "", .model, enabled: !api.state.modelGroups.isEmpty)
                         routeRow(String(localized: "Connectors"), toolsValue, .tools, enabled: true)
                         commandsRow
                     }
@@ -171,8 +171,8 @@ struct ChatPlusSheet: View {
                         let pause = group.paused[model]
                         return ChatPlusChoice(
                             id: CompanionModelChoices.rowId(provider: group.provider, model: model),
-                            label: model, systemImage: nil, enabled: true, section: group.label,
-                            pausedReason: pause?.reason, pausedLabel: pause?.accessibilityLabel(model: model)
+                            label: group.name(of: model), systemImage: nil, enabled: true, section: group.label,
+                            pausedReason: pause?.reason, pausedLabel: pause?.accessibilityLabel(model: group.name(of: model))
                         )
                     }
                 },

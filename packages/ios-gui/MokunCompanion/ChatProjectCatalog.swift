@@ -20,15 +20,17 @@ struct ChatProjectEntry: Decodable, Equatable {
     let fileCount: Int
     /// The record states standing instructions (`instructionMarker`).
     let hasInstructions: Bool
+    /// The row's place in the Mac's display order; nil from a Mac that does not send it.
+    let order: Int?
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, workspaceRoot, icon, color, pinned, design, archived, summary, documentCount, instructionMarker
+        case id, name, workspaceRoot, icon, color, pinned, design, archived, summary, documentCount, instructionMarker, order
     }
     private struct DesignFact: Decodable { let folderId: String? }
 
     init(id: String, name: String, workspaceRoot: String? = nil, icon: String? = nil, color: String? = nil,
          pinned: Bool = false, isDesign: Bool = false, designFolderId: String? = nil, archived: Bool = false,
-         purpose: String = "", fileCount: Int = 0, hasInstructions: Bool = false) {
+         purpose: String = "", fileCount: Int = 0, hasInstructions: Bool = false, order: Int? = nil) {
         self.id = id
         self.name = name
         self.workspaceRoot = workspaceRoot
@@ -41,6 +43,7 @@ struct ChatProjectEntry: Decodable, Equatable {
         self.purpose = purpose
         self.fileCount = fileCount
         self.hasInstructions = hasInstructions
+        self.order = order
     }
 
     init(from decoder: Decoder) throws {
@@ -59,6 +62,7 @@ struct ChatProjectEntry: Decodable, Equatable {
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         fileCount = (try? c.decodeIfPresent(Int.self, forKey: .documentCount)) ?? 0
         hasInstructions = ((try? c.decodeIfPresent(String.self, forKey: .instructionMarker)) ?? nil) != nil
+        order = try? c.decodeIfPresent(Int.self, forKey: .order)
     }
 }
 
@@ -112,8 +116,8 @@ enum ChatProjectCatalog {
         }
     }
 
-    /// The projects the phone lists: pinned first, then by recent activity. With a catalog every real project
-    /// appears, chats or not; without one only projects that have chats do. Chats without a project belong to
+    /// The projects the phone lists: pinned first, then in the Mac's order, else (no catalog, or a Mac that
+    /// sends no order) by recent activity. With a catalog every real project appears, chats or not; without one only projects that have chats do. Chats without a project belong to
     /// no group, a design project and an archived one never list (`archivedGroups`).
     static func groups(sessions: [SessionSummary], catalog: [ChatProjectEntry]?) -> [ChatProjectGroup] {
         let grouped = Dictionary(grouping: sessions.filter { !$0.isCode && $0.hasProject }) { $0.projectId ?? genericId }
@@ -137,6 +141,8 @@ enum ChatProjectCatalog {
                 hasInstructions: entry?.hasInstructions ?? false)
         }.sorted {
             if $0.pinned != $1.pinned { return $0.pinned }
+            let places = (byId[$0.id]?.order ?? .max, byId[$1.id]?.order ?? .max)
+            if places.0 != places.1 { return places.0 < places.1 }
             if $0.lastActivity != $1.lastActivity { return $0.lastActivity > $1.lastActivity }
             return $0.name < $1.name
         }
