@@ -310,13 +310,22 @@ async fn attach_owned_runtime(
         })
 }
 
-/// Stop the front runtime. Only processes this shell started are stopped;
-/// an attached runtime only loses this shell's socket (`RuntimeProcess::stop`).
+/// `stop_runtime`'s refusal; the web side decides by this prefix.
+const RUNTIME_WORKING: &str = "runtime_working: the runtime still holds work";
+
+/// Stop the front runtime. Only processes this shell started are stopped, and
+/// not while one holds work (`RUNTIME_WORKING`, nothing changes then); an
+/// attached runtime only loses this shell's socket (`RuntimeProcess::stop`).
 #[tauri::command]
 pub(crate) async fn stop_runtime(
     state: State<'_, AppState>,
     connection_id: String,
 ) -> Result<(), String> {
+    if let Some(owned) = state.runtime.lock().await.as_mut() {
+        if owned.process.stop_would_lose_work().await {
+            return Err(RUNTIME_WORKING.to_owned());
+        }
+    }
     let _ = state.connections.disconnect(&connection_id).await;
     state.stop_owned_runtime().await;
     Ok(())

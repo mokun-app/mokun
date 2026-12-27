@@ -44,9 +44,17 @@ export function useProviderPaneData(
     setSettingsState(next);
   }, []);
 
+  // The caller builds these per render; a reload that followed their identity would run again on
+  // every render its own result causes.
+  const ports = useRef({ actions, settingsActions });
+  ports.current = { actions, settingsActions };
+
   const reload = useCallback(async (): Promise<void> => {
     try {
-      const [entries, record] = await Promise.all([actions.list(), settingsActions.load()]);
+      const [entries, record] = await Promise.all([
+        ports.current.actions.list(),
+        ports.current.settingsActions.load()
+      ]);
       setProviders(entries);
       setSettings(record);
       setFailed(false);
@@ -55,7 +63,7 @@ export function useProviderPaneData(
     } finally {
       setLoading(false);
     }
-  }, [actions, settingsActions, setSettings]);
+  }, [setSettings]);
 
   useEffect(() => {
     void reload();

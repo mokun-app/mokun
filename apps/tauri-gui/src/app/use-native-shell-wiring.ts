@@ -42,6 +42,7 @@ import {
   runEditCommand
 } from "../features/shell/document-commands.js";
 import { isOnboardingOpen, requestOnboarding } from "../application/onboarding-store.js";
+import { stopFrontRuntime } from "./stop-front-runtime.js";
 import { workspaceFromSelection, writeWorkspace } from "../application/workspace-store.js";
 import type { WelcomeRecentSpace } from "../features/welcome/WelcomeRecentSpaceRow.js";
 
@@ -389,13 +390,10 @@ export function useNativeShellWiring(input: NativeShellWiringInput): NativeShell
   const stopRuntime = useCallback(async (): Promise<void> => {
     const connectionId = input.view?.stream.connectionId;
     if (!connectionId) return;
-    const { stopRuntime: stopNative } = await import("../infrastructure/tauri/desktop-bridge.js");
-    await stopNative(connectionId)
-      .catch(() => {})
-      .finally(() => {
-        void input.chatStore.disconnect();
-        void refreshRecentSpaces();
-      });
+    await stopFrontRuntime(connectionId, () => {
+      void input.chatStore.disconnect();
+      void refreshRecentSpaces();
+    });
   }, [input.view, input.chatStore, refreshRecentSpaces]);
 
   return {

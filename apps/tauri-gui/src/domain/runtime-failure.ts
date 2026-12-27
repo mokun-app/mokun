@@ -11,3 +11,8 @@ const CODES: readonly RuntimeFailureCode[] = ["protocol_mismatch", "sandbox_floo
 export function runtimeFailureCode(message: string): RuntimeFailureCode | null {
   return CODES.find((code) => message.startsWith(`runtime_${code}:`)) ?? null;
 }
+
+/** `stop_runtime` refuses a runtime that still holds work (`runtime_lifecycle.rs`). */
+export function isRuntimeWorking(message: string): boolean {
+  return message.startsWith("runtime_working:");
+}

@@ -6,7 +6,7 @@
  * runtime's `availableModels` while none is cached.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ProviderEntry } from "./provider-catalog.js";
 import type { ProviderModelsResult } from "./provider-settings-model.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
@@ -62,14 +62,20 @@ export function useProviderModels(
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // The selected entry is a new object on every list load; the effect follows what it reads.
+  const getModels = useRef(actions.getModels);
+  getModels.current = actions.getModels;
+  const selectedId = selected?.id ?? null;
+  const dormantLocal = selected ? selected.isLocal && !selected.isActive : false;
+
   useEffect(() => {
-    if (!selected) return;
-    const providerId = selected.id;
+    if (selectedId === null) return;
+    const providerId = selectedId;
     let cancelled = false;
-    if (selected.isLocal && !selected.isActive) {
+    if (dormantLocal) {
       if (!LOCAL_SERVING_PROVIDERS.has(providerId)) return;
-      void actions
-        .getModels(providerId)
+      void getModels
+        .current(providerId)
         .then((result) => {
           if (cancelled || result.models.length === 0) return;
           setCatalogs((previous) =>
@@ -83,8 +89,8 @@ export function useProviderModels(
     }
     setLoading(true);
     setError(null);
-    void actions
-      .getModels(providerId)
+    void getModels
+      .current(providerId)
       .then((result) => {
         if (!cancelled) applyResult(providerId, result, setCatalogs, setError);
       })
@@ -97,7 +103,7 @@ export function useProviderModels(
     return () => {
       cancelled = true;
     };
-  }, [actions, selected]);
+  }, [selectedId, dormantLocal]);
 
   return {
     catalogFor: (id) => catalogs[id],

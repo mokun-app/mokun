@@ -143,6 +143,28 @@ async fn dropping_a_spawned_handle_still_kills_the_child() {
 }
 
 #[tokio::test]
+async fn only_a_live_spawned_runtime_with_work_refuses_to_be_stopped() {
+    // The fake answers every route the same: no `busy: false` reads as working.
+    let (port, _) = runtime(Answer::Kept(false)).await;
+    let (child, pid) = sleeper();
+    let mut process = spawned(child, port, true);
+    assert!(process.stop_would_lose_work().await);
+    assert!(
+        !RuntimeProcess::attached(payload(port, pid))
+            .stop_would_lose_work()
+            .await
+    );
+    end(pid);
+    for _ in 0..100 {
+        if process.try_exit_code().is_some() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert!(!process.stop_would_lose_work().await);
+}
+
+#[tokio::test]
 async fn an_attached_runtime_is_neither_asked_nor_signalled() {
     let (port, seen) = runtime(Answer::Kept(false)).await;
     let (mut child, pid) = sleeper();

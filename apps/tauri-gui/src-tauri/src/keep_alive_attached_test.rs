@@ -15,8 +15,8 @@ use crate::ready_line::{Incumbent, Refusal, RefusalCode};
 use crate::sidecar::attach::start_or_join;
 use crate::sidecar::{RuntimeProcess, SidecarError};
 
-/// A runtime that answers `/health` until aborted, and its lease.
-async fn joined_runtime() -> (RuntimeProcess, JoinHandle<()>) {
+/// A runtime that answers `/health` and `/api/activity` until aborted, and its lease.
+async fn joined_runtime(busy: bool) -> (RuntimeProcess, JoinHandle<()>) {
     let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
     let port = listener.local_addr().expect("address").port();
     let server = tokio::spawn(async move {
@@ -24,7 +24,8 @@ async fn joined_runtime() -> (RuntimeProcess, JoinHandle<()>) {
             let mut request = [0u8; 2048];
             let _ = socket.read(&mut request).await;
             let body = json!({
-                "ok": true, "instanceId": "rt-1", "protocolVersion": 1, "sandboxFloor": "require"
+                "ok": true, "instanceId": "rt-1", "protocolVersion": 1, "sandboxFloor": "require",
+                "busy": busy
             })
             .to_string();
             let answer = format!(
@@ -60,10 +61,7 @@ async fn joined_runtime() -> (RuntimeProcess, JoinHandle<()>) {
     (process, server)
 }
 
-#[tokio::test]
-async fn a_joined_runtime_that_ends_is_started_again_and_counts_as_no_crash() {
-    let (process, server) = joined_runtime().await;
-    assert!(process.is_attached());
+fn keeping(process: RuntimeProcess) -> Inner {
     let mut inner = Inner::default();
     inner.running.insert(
         "a".to_owned(),
@@ -74,6 +72,31 @@ async fn a_joined_runtime_that_ends_is_started_again_and_counts_as_no_crash() {
             surface: "code",
         },
     );
+    inner
+}
+
+#[tokio::test]
+async fn an_unwanted_runtime_stays_while_it_works_and_goes_once_idle() {
+    for busy in [true, false] {
+        let (process, server) = joined_runtime(busy).await;
+        let mut inner = keeping(process);
+        drop_stale(
+            &mut inner,
+            &ForegroundClaims::default(),
+            &[],
+            Instant::now(),
+        )
+        .await;
+        assert_eq!(inner.running.contains_key("a"), busy, "busy: {busy}");
+        server.abort();
+    }
+}
+
+#[tokio::test]
+async fn a_joined_runtime_that_ends_is_started_again_and_counts_as_no_crash() {
+    let (process, server) = joined_runtime(false).await;
+    assert!(process.is_attached());
+    let mut inner = keeping(process);
     inner.wanted = vec!["a".to_owned()];
     assert!(!inner.resync_due(Instant::now()));
 

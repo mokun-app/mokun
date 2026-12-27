@@ -87,7 +87,7 @@ describe("MermaidBlock", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open in viewer" }));
     const dialog = await screen.findByRole("dialog", { name: "Diagram viewer" });
     const viewport = dialog.querySelector("[data-diagram-viewport]") as HTMLElement;
-    fireEvent.click(screen.getByRole("button", { name: "100 %" }));
+    fireEvent.click(screen.getByRole("button", { name: "100%" }));
     expect(screen.getByText("100 %", { selector: "span" })).toBeDefined();
     fireEvent.keyDown(viewport, { key: "+" });
     expect(screen.getByText("125 %")).toBeDefined();

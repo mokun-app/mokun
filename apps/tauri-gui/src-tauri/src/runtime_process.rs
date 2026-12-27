@@ -158,6 +158,21 @@ impl RuntimeProcess {
         }
     }
 
+    /// Whether stopping it would lose work: only a live spawned one is ended by
+    /// `stop`, and it is asked what `holds_work` asks a parked one.
+    pub async fn stop_would_lose_work(&mut self) -> bool {
+        if self.is_attached() || self.try_exit_code().is_some() {
+            return false;
+        }
+        match crate::runtime_pool::probe_client() {
+            Some(client) => {
+                let payload = &self.payload;
+                crate::runtime_pool::holds_work(&client, payload.port, &payload.token).await
+            }
+            None => true,
+        }
+    }
+
     /// Ends this shell's use of the runtime; the caller has closed its sockets to
     /// it. A spawned one that other clients still use stays up for them, any
     /// other spawned one is terminated, an attached one is left alone.

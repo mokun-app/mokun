@@ -24,6 +24,9 @@ use crate::{recent_workspaces, AppState};
 #[path = "keep_alive_targets.rs"]
 mod targets;
 pub use targets::{covered_by_foreground, same_path};
+#[path = "keep_alive_stale.rs"]
+mod stale;
+use stale::drop_stale;
 
 /// Key of the background chat-space runtime: the Chat Workspace's own scheduled
 /// agents keep firing while a code project holds the foreground runtime.
@@ -222,34 +225,6 @@ async fn resolve(
     .await
 }
 
-/// Stops the runtimes that are no longer told to run, and the ones that exited (a crash is noted).
-/// A live one the foreground has claimed is left for it to take over.
-async fn drop_stale(inner: &mut Inner, claims: &ForegroundClaims, keep: &[String], now: Instant) {
-    let drop_ids: Vec<String> = inner
-        .running
-        .iter_mut()
-        .filter_map(|(id, background)| {
-            let exited = background.process.try_exit_code().is_some();
-            let unwanted =
-                !keep.contains(id) && !claims.covers(&background.path, background.surface);
-            (unwanted || exited).then(|| id.clone())
-        })
-        .collect();
-    for id in drop_ids {
-        let Some(mut background) = inner.running.remove(&id) else {
-            continue;
-        };
-        let exited = background.process.try_exit_code().is_some();
-        background.process.stop().await;
-        // A joined runtime that ends when nobody needs it has not crashed.
-        if exited && !background.process.is_attached() {
-            inner
-                .crashes
-                .note_exit(&id, background.started.elapsed(), now);
-        }
-    }
-}
-
 /// Claims `path` on `surface` for the foreground and hands over the background runtime that
 /// serves it, if one is up or starting: it keeps running, mid-run or not, as the one in front.
 ///
@@ -280,22 +255,26 @@ pub async fn claim_foreground(
     (claim, taken)
 }
 
-/// Looks at the kept runtimes until nothing is wanted; the renderer re-syncs on the event.
+/// Looks at the kept runtimes until none is wanted or left; the renderer re-syncs on the event.
 async fn watch(app: AppHandle) {
     loop {
         tokio::time::sleep(WATCH_INTERVAL).await;
         let runtimes = app.state::<KeepAliveRuntimes>();
         // A sync under way is about to change what is running.
-        if runtimes.syncing.try_lock().is_err() {
+        let Ok(_syncing) = runtimes.syncing.try_lock() else {
             continue;
-        }
+        };
         let mut inner = runtimes.inner.lock().await;
-        if inner.wanted.is_empty() {
+        if inner.wanted.is_empty() && inner.running.is_empty() {
             inner.watching = false;
             return;
         }
-        if inner.resync_due(Instant::now()) {
+        let now = Instant::now();
+        if inner.resync_due(now) {
             let _ = app.emit(KEEP_ALIVE_RESYNC_EVENT, ());
+        } else if inner.running.keys().any(|id| !inner.wanted.contains(id)) {
+            let wanted = inner.wanted.clone();
+            drop_stale(&mut inner, &runtimes.claims, &wanted, now).await;
         }
     }
 }
@@ -447,7 +426,7 @@ async fn sync_pass(app: &AppHandle) -> Result<KeepAliveOutcome, String> {
     }
     let mut inner = runtimes.inner.lock().await;
     inner.wanted = keys.clone();
-    if !inner.wanted.is_empty() && !inner.watching {
+    if !(inner.wanted.is_empty() && inner.running.is_empty()) && !inner.watching {
         inner.watching = true;
         tauri::async_runtime::spawn(watch(app.clone()));
     }

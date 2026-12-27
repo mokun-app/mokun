@@ -259,7 +259,7 @@ impl RuntimePool {
     }
 }
 
-fn probe_client() -> Option<reqwest::Client> {
+pub(crate) fn probe_client() -> Option<reqwest::Client> {
     reqwest::Client::builder()
         .no_proxy()
         .timeout(BUSY_PROBE_TIMEOUT)
