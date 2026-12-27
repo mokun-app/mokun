@@ -143,7 +143,7 @@ extension RuntimeManager {
         // Stopped, restarted or crashed while booting: the handler or the newer
         // start owns the state now, and this one must not touch it.
         guard companionProcess === proc else { return }
-        guard let payload = startup else {
+        guard case .ready(let listenPort, let token, _) = startup else {
             companionError = runtimeStartupFailureMessage(
                 base: "Companion runtime did not become ready within \(Self.startupTimeoutSeconds) seconds.",
                 logPath: logSink.path,
@@ -152,8 +152,8 @@ extension RuntimeManager {
             stopCompanion()
             return
         }
-        companionPort = payload.port
-        companionToken = payload.token
+        companionPort = listenPort
+        companionToken = token
         companionRunning = true
         startCompanionWakeLoop()
         Task { @MainActor [weak self] in await self?.refreshCompanionAllowCodeChats() }

@@ -33,6 +33,7 @@ struct RuntimeHealthPayload: Equatable {
     let ok: Bool
     let buildHash: String?
     let protocolVersion: Int?
+    var instanceId: String? = nil
 }
 
 enum RuntimeHealthProbe {
@@ -50,7 +51,8 @@ enum RuntimeHealthProbe {
         return RuntimeHealthPayload(
             ok: json["ok"] as? Bool ?? false,
             buildHash: json["buildHash"] as? String,
-            protocolVersion: json["protocolVersion"] as? Int
+            protocolVersion: json["protocolVersion"] as? Int,
+            instanceId: json["instanceId"] as? String
         )
     }
 

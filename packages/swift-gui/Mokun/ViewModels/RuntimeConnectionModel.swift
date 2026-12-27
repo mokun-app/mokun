@@ -32,6 +32,7 @@ final class RuntimeConnectionModel {
             if await api.restoreSettingsToNode() { syncedKey = key }
         }
         disconnect = { api.disconnect() }
+        runtime.closeClientSockets = { api.closeSockets(port: $0) }
         track()
     }
 

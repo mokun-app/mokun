@@ -68,7 +68,7 @@ final class AgentsBackgroundModel {
     /// send every running runtime one cheap call, so the new value reaches it without waiting for other traffic.
     func systemZoneChanged() {
         HostTimeZoneHeader.refreshSystemZone()
-        let endpoints = (runtime.map { Array($0.pool.values) } ?? []).filter { $0.process.isRunning }.map { ($0.port, $0.token) }
+        let endpoints = (runtime.map { Array($0.pool.values) } ?? []).filter { $0.isRunning }.map { ($0.port, $0.token) }
         launch {
             for (port, token) in endpoints { _ = await AgentStatusProbe.fetch(port: port, token: token) }
         }
@@ -106,7 +106,7 @@ final class AgentsBackgroundModel {
     }
 
     private func pooledChatRuntime() -> RuntimeManager.PooledRuntime? {
-        runtime?.pool.values.first(where: { $0.mode == .chat && $0.process.isRunning })
+        runtime?.pool.values.first(where: { $0.mode == .chat && $0.isRunning })
     }
 
     /// Whether agent actions have no chat runtime to reach (the menu offers to open it).

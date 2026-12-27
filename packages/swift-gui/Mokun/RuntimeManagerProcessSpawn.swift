@@ -12,14 +12,39 @@ extension RuntimeManager {
     /// bundled .app (first-launch module scan, deferred init) can exceed 30 s.
     nonisolated static var startupTimeoutSeconds: Int { 90 }
 
-    /// Spawn a runtime process and wait for its ready line. Does not touch the
-    /// active connection — callers decide whether to activate the result.
+    /// The runtime of a folder: a process of this app, or, when another client's runtime already
+    /// serves it, an attachment to that one. Does not touch the active connection — callers decide
+    /// whether to activate the result.
     func spawnRuntime(
         workspace: URL,
         mode: MokunSurfaceMode,
         key: String,
         userInitiated: Bool
     ) async -> PooledRuntime? {
+        let request = RuntimeRequest(workspace: workspace, mode: mode, key: key, userInitiated: userInitiated)
+        guard let tools = spawnTools(userInitiated: userInitiated) else { return nil }
+        for attempt in 1...RuntimeAttach.attempts {
+            switch await startRuntime(request, tools: tools) {
+            case .started(let pooled): return pooled
+            case .failed: return nil
+            case .refused(let refusal):
+                switch await attach(to: refusal, for: request, expectedBuildHash: tools.bundle.buildHash) {
+                case .attached(let pooled): return pooled
+                case .failed(let message):
+                    reportSpawnFailure(message, userInitiated: isWaitedOn(request))
+                    return nil
+                case .retry:
+                    if attempt < RuntimeAttach.attempts { try? await Task.sleep(for: RuntimeAttach.retryPause) }
+                }
+            }
+        }
+        reportSpawnFailure(RuntimeAttach.silentMessage, userInitiated: isWaitedOn(request))
+        return nil
+    }
+
+    /// The node binary and runtime bundle to start, or nil after reporting what is missing.
+    private func spawnTools(userInitiated: Bool) -> (node: String, bundle: RuntimeBundle)? {
+        if let spawnToolsOverride { return spawnToolsOverride }
         guard let node = findNodeBinary() else {
             reportSpawnFailure(
                 String(localized: "Node.js not found. Checked /opt/homebrew/bin/node, /usr/local/bin/node, ~/.nvm, and ~/.local/share/fnm. Install Node.js via Homebrew (brew install node) or nvm."),
@@ -27,38 +52,127 @@ extension RuntimeManager {
             )
             return nil
         }
-
         guard let bundle = findRuntimeBundle() else {
-            reportSpawnFailure(
-                runtimeMissingMessage,
-                userInitiated: userInitiated
-            )
+            reportSpawnFailure(runtimeMissingMessage, userInitiated: userInitiated)
             return nil
         }
+        return (node, bundle)
+    }
 
-        RuntimeStartupWarm.warm(root: bundle.root)
-        let proc = Process()
+    /// A failure only takes over the window when this spawn is for what the user waits on.
+    private func isWaitedOn(_ request: RuntimeRequest) -> Bool {
+        request.userInitiated
+            && Self.poolKey(workspace: currentWorkspace ?? request.workspace, mode: surfaceMode) == request.key
+    }
+
+    private enum StartOutcome {
+        case started(PooledRuntime)
+        case refused(RuntimeRefusal)
+        case failed
+    }
+
+    /// One `gui run`: spawn it and wait for the line it prints.
+    private func startRuntime(
+        _ request: RuntimeRequest, tools: (node: String, bundle: RuntimeBundle)
+    ) async -> StartOutcome {
+        RuntimeStartupWarm.warm(root: tools.bundle.root)
         let pipe = Pipe()
+        let proc = makeRuntimeProcess(request, tools: tools, output: pipe)
+        do {
+            try proc.run()
+        } catch {
+            reportSpawnFailure(
+                String(localized: "Failed to start runtime: \(error.localizedDescription)"),
+                userInitiated: request.userInitiated
+            )
+            return .failed
+        }
 
-        proc.executableURL = URL(fileURLWithPath: node)
+        bootingProcesses.append(proc)
+        defer { bootingProcesses.removeAll { $0 === proc } }
+
+        // Foundation's `Process` already leads the child's own process group
+        // (pgid == pid), so `kill(-pid, …)` reaches the runtime and its MCP children.
+
+        switch await readStartupLine(from: pipe) {
+        case .refused(let refusal):
+            return .refused(refusal)
+        case .ready(let port, let token, let buildHash):
+            return await connectSpawned(
+                proc, port: port, token: token ?? "", readyBuildHash: buildHash,
+                for: request, bundle: tools.bundle
+            )
+        case nil:
+            reportSpawnFailure(
+                runtimeStartupFailureMessage(
+                    base: String(localized: "Runtime did not become ready within 90 seconds."),
+                    logPath: RuntimeLogSink.shared.path
+                ),
+                userInitiated: isWaitedOn(request)
+            )
+            Self.terminate(proc, grace: Self.terminationGraceSeconds, blocking: false)
+            return .failed
+        }
+    }
+
+    private func connectSpawned(
+        _ proc: Process, port: Int, token: String, readyBuildHash: String?,
+        for request: RuntimeRequest, bundle: RuntimeBundle
+    ) async -> StartOutcome {
+        expectedBuildHash = bundle.buildHash ?? expectedBuildHash
+        let handshake = await performIdentityHandshake(
+            port: port,
+            token: token,
+            readyBuildHash: readyBuildHash,
+            expectedBuildHash: expectedBuildHash
+        )
+        if handshake.blocksConnect {
+            reportSpawnFailure(
+                handshake.mismatch?.bannerMessage ?? String(localized: "Runtime protocol mismatch."),
+                userInitiated: request.userInitiated
+            )
+            Self.terminate(proc, grace: Self.terminationGraceSeconds, blocking: false)
+            return .failed
+        }
+        identityMismatch = handshake.mismatch
+        // Background and phone-woken runtimes are never attached to the window, which is
+        // otherwise the only path that hands a runtime its provider keys.
+        if let base = URL(string: "http://127.0.0.1:\(port)") {
+            await RuntimeKeySeed.seed(baseURL: base, token: token)
+        }
+        return .started(PooledRuntime(
+            key: request.key,
+            workspace: Self.processWorkspace(for: request.workspace, mode: request.mode),
+            mode: request.mode,
+            process: proc,
+            port: port,
+            token: token,
+            served: request.workspace
+        ))
+    }
+
+    private func makeRuntimeProcess(
+        _ request: RuntimeRequest, tools: (node: String, bundle: RuntimeBundle), output: Pipe
+    ) -> Process {
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: tools.node)
         // One chat runtime serves every chat project: it runs in the Chat
         // Workspace and opens `workspace` (the project) first.
-        let processRoot = Self.processWorkspace(for: workspace, mode: mode)
-        proc.arguments = [bundle.entry, "gui", "run", "--workspace", processRoot.path, "--port", "0"]
-        proc.currentDirectoryURL = URL(fileURLWithPath: bundle.root, isDirectory: true)
-        var environment = Self.runtimeEnvironment(bundle: bundle)
-        environment["MOKUN_GUI_MODE"] = mode.rawValue
-        if mode == .chat, !Self.sameFolder(processRoot, workspace) {
-            environment["MOKUN_CHAT_PROJECT_ROOT"] = workspace.path
+        let processRoot = Self.processWorkspace(for: request.workspace, mode: request.mode)
+        proc.arguments = [tools.bundle.entry, "gui", "run", "--workspace", processRoot.path, "--port", "0"]
+        proc.currentDirectoryURL = URL(fileURLWithPath: tools.bundle.root, isDirectory: true)
+        var environment = Self.runtimeEnvironment(bundle: tools.bundle)
+        environment["MOKUN_GUI_MODE"] = request.mode.rawValue
+        if request.mode == .chat, !Self.sameFolder(processRoot, request.workspace) {
+            environment["MOKUN_CHAT_PROJECT_ROOT"] = request.workspace.path
         } else {
             environment.removeValue(forKey: "MOKUN_CHAT_PROJECT_ROOT")
         }
         // Pipe stderr into the shared runtime.log for diagnostics
         let logSink = RuntimeLogSink.shared
-        let logPath = logSink.path
         environment["MOKUN_LOG_DIR"] = logSink.directoryURL.path
         proc.environment = environment
-        proc.standardOutput = pipe
+        proc.standardOutput = output
         let stderrWriter = logSink.makeLineWriter()
         let stderrPipe = Pipe()
         stderrPipe.fileHandleForReading.readabilityHandler = { handle in
@@ -80,96 +194,13 @@ extension RuntimeManager {
         // only surface a crash if it was the ACTIVE runtime.
         proc.terminationHandler = { [weak self] p in
             Task { @MainActor [weak self] in
-                guard let self else { return }
-                if let entry = self.pool.first(where: { $0.value.process === p }) {
-                    self.pool.removeValue(forKey: entry.key)
-                    if self.activeKey == entry.key {
-                        self.activeKey = nil
-                        if self.state == .running || self.state == .launching || self.state == .relaunching {
-                            self.state = .crashed
-                            self.errorMessage = String(localized: "Runtime exited unexpectedly (code \(p.terminationStatus)).")
-                            self.port = nil
-                        }
-                    }
+                self?.runtimeExited(status: p.terminationStatus) {
+                    if case .spawned(let process) = $0.host { return process === p }
+                    return false
                 }
             }
         }
-
-        do {
-            try proc.run()
-        } catch {
-            reportSpawnFailure(
-                String(localized: "Failed to start runtime: \(error.localizedDescription)"),
-                userInitiated: userInitiated
-            )
-            return nil
-        }
-
-        bootingProcesses.append(proc)
-        defer { bootingProcesses.removeAll { $0 === proc } }
-
-        // Foundation's `Process` already leads the child's own process group
-        // (pgid == pid), so `kill(-pid, …)` reaches the runtime and its MCP children.
-
-        guard let payload = await readStartupLine(from: pipe) else {
-            // Timeout/EOF — only report a crash if this spawn was for the
-            // workspace the user is actually waiting on.
-            let waitedOn =
-                Self.poolKey(workspace: currentWorkspace ?? workspace, mode: surfaceMode) == key
-            reportSpawnFailure(
-                runtimeStartupFailureMessage(
-                    base: String(localized: "Runtime did not become ready within 90 seconds."),
-                    logPath: logPath
-                ),
-                userInitiated: userInitiated && waitedOn
-            )
-            RuntimeManager.terminate(
-                proc,
-                grace: RuntimeManager.terminationGraceSeconds,
-                blocking: false
-            )
-            return nil
-        }
-
-        expectedBuildHash = bundle.buildHash ?? expectedBuildHash
-        let handshake = await performIdentityHandshake(
-            port: payload.port,
-            token: payload.token ?? "",
-            readyBuildHash: payload.buildHash,
-            expectedBuildHash: expectedBuildHash
-        )
-        if handshake.blocksConnect {
-            reportSpawnFailure(
-                handshake.mismatch?.bannerMessage ?? String(localized: "Runtime protocol mismatch."),
-                userInitiated: userInitiated
-            )
-            RuntimeManager.terminate(
-                proc,
-                grace: RuntimeManager.terminationGraceSeconds,
-                blocking: false
-            )
-            return nil
-        }
-        if let mismatch = handshake.mismatch {
-            identityMismatch = mismatch
-        } else {
-            identityMismatch = nil
-        }
-        // Background and phone-woken runtimes are never attached to the window, which is
-        // otherwise the only path that hands a runtime its provider keys.
-        if let base = URL(string: "http://127.0.0.1:\(payload.port)") {
-            await RuntimeKeySeed.seed(baseURL: base, token: payload.token ?? "")
-        }
-
-        return PooledRuntime(
-            key: key,
-            workspace: processRoot,
-            mode: mode,
-            process: proc,
-            port: payload.port,
-            token: payload.token ?? "",
-            served: workspace
-        )
+        return proc
     }
 
     /// The environment every runtime process gets, GUI and companion alike.
@@ -224,62 +255,6 @@ extension RuntimeManager {
             health: payload
         )
         return HandshakeResult(mismatch: mismatch)
-    }
-
-    func readStartupLine(from pipe: Pipe) async -> (port: Int, token: String?, buildHash: String?)? {
-        let timeout = StartupTimeoutBox()
-        return await withCheckedContinuation { (continuation: CheckedContinuation<(port: Int, token: String?, buildHash: String?)?, Never>) in
-            let handle = pipe.fileHandleForReading
-            let startup = StartupLineBuffer()
-
-            let finish: @Sendable ((port: Int, token: String?, buildHash: String?)?) -> Void = { payload in
-                guard startup.markFinished() else { return }
-                // Stop the safety timer — otherwise every spawn leaves a task
-                // sitting for the full 90s, and a few project switches stack them up.
-                timeout.cancel()
-                continuation.resume(returning: payload)
-            }
-
-            handle.readabilityHandler = { fh in
-                let chunk = fh.availableData
-                guard !chunk.isEmpty else {
-                    handle.readabilityHandler = nil
-                    finish(nil)
-                    return
-                }
-
-                // Past the ready line the handler STAYS installed and just drains.
-                // Detaching it (what this used to do) leaves the child's stdout
-                // pipe unread for the rest of the process's life: anything the
-                // runtime writes there afterwards — a stray console.log from an
-                // MCP reconnect, say — accumulates with no reader. Nothing here is
-                // worth keeping; real logs go to stderr → runtime.log.
-                if startup.isFinished { return }
-
-                if let payload = startup.consume(chunk, parsePayload: RuntimeManager.parseReadyPayload(from:)) {
-                    finish(payload)
-                }
-            }
-
-            // Safety timeout: cold starts from a bundled .app (first launch module
-            // scan + deferred init) can exceed 30s on a fresh machine.
-            timeout.start {
-                guard !startup.isFinished else { return }
-                handle.readabilityHandler = nil
-                finish(nil)
-            }
-        }
-    }
-
-    /// Parse `{"port": N, "pid": N, "token": "...", "buildHash": "..."}` from a line of stdout.
-    nonisolated static func parseReadyPayload(from line: String) -> (port: Int, token: String?, buildHash: String?)? {
-        guard let data = line.data(using: .utf8),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let portValue = json["port"] as? Int,
-              portValue > 0 else { return nil }
-        let token = json["token"] as? String
-        let buildHash = json["buildHash"] as? String
-        return (port: portValue, token: token, buildHash: buildHash)
     }
 
     // MARK: - Binary / Entry Discovery
@@ -514,83 +489,3 @@ extension RuntimeManager {
     }
 }
 
-
-/// Holds the startup safety timer so the success path can cancel it. Without
-/// this every spawn left a 90-second task running to completion.
-private final class StartupTimeoutBox: @unchecked Sendable {
-    private let lock = NSLock()
-    private var task: Task<Void, Never>?
-    private var cancelled = false
-
-    /// A `cancel()` that lands before `start` wins: no timer is armed at all.
-    func start(_ fire: @escaping @Sendable () -> Void) {
-        lock.lock()
-        let alreadyCancelled = cancelled
-        lock.unlock()
-        if alreadyCancelled { return }
-        let task = Task {
-            try? await Task.sleep(for: .seconds(RuntimeManager.startupTimeoutSeconds))
-            guard !Task.isCancelled else { return }
-            fire()
-        }
-        lock.lock()
-        if cancelled {
-            lock.unlock()
-            task.cancel()
-            return
-        }
-        self.task = task
-        lock.unlock()
-    }
-
-    func cancel() {
-        lock.lock()
-        cancelled = true
-        let task = self.task
-        self.task = nil
-        lock.unlock()
-        task?.cancel()
-    }
-}
-
-private final class StartupLineBuffer: @unchecked Sendable {
-    private let lock = NSLock()
-    private var buffer = Data()
-    private var finished = false
-
-    var isFinished: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return finished
-    }
-
-    func markFinished() -> Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        guard !finished else { return false }
-        finished = true
-        return true
-    }
-
-    func consume(
-        _ chunk: Data,
-        parsePayload: (String) -> (port: Int, token: String?, buildHash: String?)?
-    ) -> (port: Int, token: String?, buildHash: String?)? {
-        lock.lock()
-        defer { lock.unlock() }
-
-        buffer.append(chunk)
-        while let nlRange = buffer.range(of: Data([0x0A])) {
-            let lineData = buffer[buffer.startIndex..<nlRange.lowerBound]
-            buffer.removeSubrange(buffer.startIndex...nlRange.lowerBound)
-            guard let line = String(data: lineData, encoding: .utf8)?
-                .trimmingCharacters(in: .whitespacesAndNewlines),
-                !line.isEmpty else { continue }
-            if let payload = parsePayload(line) {
-                return payload
-            }
-        }
-
-        return nil
-    }
-}

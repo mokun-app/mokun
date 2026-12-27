@@ -69,39 +69,17 @@ final class RuntimeManager {
 
     // MARK: - Pool
 
-    /// `@MainActor` because every field is read and written from the manager,
-    /// which is main-actor isolated. Marking it makes that fact checkable
-    /// instead of assumed — the spawn path hands instances across `Task`
-    /// boundaries, which Swift 6 rejects for a non-Sendable type.
-    @MainActor
-    final class PooledRuntime {
-        let key: String
-        /// The process root (`--workspace`). A chat runtime runs in the Chat Workspace.
-        let workspace: URL
-        let mode: MokunSurfaceMode
-        let process: Process
-        let port: Int
-        let token: String
-        var lastUsed: Date
-        /// The project the runtime serves now: a chat runtime serves every chat
-        /// project and switches between them by IPC (`openChatProject`), never
-        /// by a relaunch. Code: the process root.
-        var served: URL
-
-        init(
-            key: String, workspace: URL, mode: MokunSurfaceMode, process: Process, port: Int, token: String,
-            served: URL? = nil
-        ) {
-            self.key = key
-            self.workspace = workspace
-            self.mode = mode
-            self.process = process
-            self.port = port
-            self.token = token
-            self.lastUsed = Date()
-            self.served = served ?? workspace
-        }
+    /// Runtimes that left the pool and are still being let go (`retire`).
+    @ObservationIgnored var retiring: [PooledRuntime] = []
+    /// Closes this app's sockets to the runtime on a port and returns them. The app sets it.
+    @ObservationIgnored var closeClientSockets: @MainActor (Int) -> [any RuntimeClientSocket] = { _ in [] }
+    /// `releaseRuntime`, the health probe, the lease directory and what to spawn; tests replace them.
+    @ObservationIgnored var keepsRuntime: @Sendable (Int, String) async -> Bool = RuntimeRelease.keeps
+    @ObservationIgnored var runtimeHealth: @Sendable (Int, String) async -> RuntimeHealthPayload? = {
+        await RuntimeHealthProbe.fetch(port: $0, token: $1)
     }
+    @ObservationIgnored var runDirectory = RuntimeLeases.directory
+    @ObservationIgnored var spawnToolsOverride: (node: String, bundle: RuntimeBundle)? = nil
 
     /// Chat plus the most recently used code runtimes stay warm — the first
     /// switch in either direction attaches instantly. Several warm runtimes
@@ -113,7 +91,7 @@ final class RuntimeManager {
         RuntimePoolSizing.capacity(
             physicalMemory: ProcessInfo.processInfo.physicalMemory,
             observedFootprints: pool.values.compactMap {
-                RuntimePoolSizing.footprint(ofProcess: $0.process.processIdentifier)
+                RuntimePoolSizing.footprint(ofProcess: $0.pid)
             },
             override: UserDefaults.standard.integer(forKey: MokunDefaultsKey.runtimePoolSlots)
         )
@@ -192,7 +170,7 @@ final class RuntimeManager {
         let generation = launchGeneration
 
         // Fast path: warm runtime available — just repoint the connection.
-        if let pooled = pool[key], pooled.process.isRunning {
+        if let pooled = pool[key], pooled.isRunning {
             // A chat runtime serving another project switches by IPC first
             // (`ModeSwitchCoordinator`); reaching here with a different project
             // means that failed (an older runtime) — the restart path below.
@@ -200,9 +178,15 @@ final class RuntimeManager {
                 await activate(pooled)
                 return
             }
-            kill(pooled)
             pool.removeValue(forKey: key)
-            if activeKey == key { activeKey = nil }
+            if activeKey == key {
+                // The same runtime may come back on the same port: the client has to see it leave.
+                activeKey = nil
+                port = nil
+                authToken = nil
+            }
+            await retire(pooled).value
+            guard generation == launchGeneration else { return }
         }
 
         // Keep the UI visible if something is already running (.relaunching),
@@ -241,8 +225,8 @@ final class RuntimeManager {
         // Joined a startup preload that opened another chat project: start
         // again in the one asked for (the runtime picks its first project at boot).
         if !Self.sameFolder(pooled.served, workspace) {
-            kill(pooled)
             pool.removeValue(forKey: key)
+            await retire(pooled).value
             let respawnedRuntime = await spawnPooled(
                 workspace: workspace, mode: mode, key: key, userInitiated: true
             )
@@ -275,7 +259,7 @@ final class RuntimeManager {
     /// booting, or spawns it when none exists. Never switches to it.
     func warmChatRuntime(workspace: URL) async -> PooledRuntime? {
         let key = Self.poolKey(workspace: workspace, mode: .chat)
-        if let pooled = pool[key], pooled.process.isRunning { return pooled }
+        if let pooled = pool[key], pooled.isRunning { return pooled }
         return await spawnPooled(workspace: workspace, mode: .chat, key: key, userInitiated: false)
     }
 
@@ -298,7 +282,7 @@ final class RuntimeManager {
         let key = Self.poolKey(workspace: workspace, mode: mode)
         phoneKeptUntil = phoneKeptUntil.filter { $0.value > now }
         guard FileManager.default.fileExists(atPath: workspace.path) else { return }
-        if let pooled = pool[key], pooled.process.isRunning {
+        if let pooled = pool[key], pooled.isRunning {
             phoneKeptUntil[key] = now.addingTimeInterval(Self.phoneKeepSeconds)
             pooled.lastUsed = now
             return
@@ -334,7 +318,7 @@ final class RuntimeManager {
     ) async -> PooledRuntime? {
         if let existing = spawnTasks[key] {
             let joined = await existing.value
-            if let pooled = joined, pooled.process.isRunning { return pooled }
+            if let pooled = joined, pooled.isRunning { return pooled }
             return nil
         }
         let task = Task { [weak self] in
@@ -378,12 +362,12 @@ final class RuntimeManager {
     var servesChatProjects: Bool {
         guard state == .running || state == .relaunching, surfaceMode == .chat,
               let key = activeKey, let pooled = pool[key] else { return false }
-        return pooled.process.isRunning
+        return pooled.isRunning
     }
 
     /// Code workspaces with a running runtime in the pool, as standardized folder paths. The open one is among them.
     var pooledCodeRoots: Set<String> {
-        Set(pool.values.filter { $0.mode == .code && $0.process.isRunning }.map { $0.served.standardizedFileURL.path })
+        Set(pool.values.filter { $0.mode == .code && $0.isRunning }.map { $0.served.standardizedFileURL.path })
     }
 
     /// A runtime could be spawned without making another leave (a mere expand never evicts).
@@ -391,7 +375,7 @@ final class RuntimeManager {
 
     /// Port and token of the pooled code runtime of `workspace`, for a read-only probe of its activity.
     func codeEndpoint(for workspace: URL) -> (port: Int, token: String)? {
-        guard let pooled = pool[Self.poolKey(workspace: workspace, mode: .code)], pooled.process.isRunning else { return nil }
+        guard let pooled = pool[Self.poolKey(workspace: workspace, mode: .code)], pooled.isRunning else { return nil }
         return (pooled.port, pooled.token)
     }
 
@@ -402,9 +386,8 @@ final class RuntimeManager {
         let key = Self.poolKey(workspace: workspace, mode: .code)
         guard !terminalRuntimeKeys.contains(key) else { return }
         if activeKey == key { return stop() }
-        guard let pooled = pool[key] else { return }
-        kill(pooled)
-        pool.removeValue(forKey: key)
+        guard let pooled = pool.removeValue(forKey: key) else { return }
+        retire(pooled)
         keptWorkspaceKeys.remove(key)
     }
 
@@ -412,7 +395,7 @@ final class RuntimeManager {
     func startTurnPower() {
         turnPower.start { [weak self] in
             guard let self else { return false }
-            let endpoints = self.pool.values.filter { $0.process.isRunning }.map { (port: $0.port, token: $0.token) }
+            let endpoints = self.pool.values.filter { $0.isRunning }.map { (port: $0.port, token: $0.token) }
             return await withTaskGroup(of: Bool.self) { group in
                 for endpoint in endpoints {
                     group.addTask {
@@ -428,9 +411,8 @@ final class RuntimeManager {
     /// Terminate the ACTIVE runtime (explicit user stop) and drop it from the pool.
     func stop() {
         launchGeneration += 1
-        if let key = activeKey, let pooled = pool[key] {
-            kill(pooled)
-            pool.removeValue(forKey: key)
+        if let key = activeKey, let pooled = pool.removeValue(forKey: key) {
+            retire(pooled)
         }
         activeKey = nil
         port = nil
@@ -440,7 +422,7 @@ final class RuntimeManager {
         state = .stopped
     }
 
-    /// Terminate every pooled runtime. Called from `applicationWillTerminate`, so
+    /// Let go of every pooled runtime and terminate the ones nobody else needs. Called from `applicationWillTerminate`, so
     /// the wait is deliberately blocking — see `terminate(_:grace:blocking:)`.
     ///
     /// SIGTERM goes to every runtime first, then we wait once. Killing them one
@@ -449,7 +431,7 @@ final class RuntimeManager {
     func stopAll() {
         launchGeneration += 1
         turnPower.shutDown()
-        let processes = pool.values.map(\.process) + bootingProcesses + [companionProcess].compactMap { $0 }
+        let processes = processesToTerminateOnQuit() + bootingProcesses
         for process in processes where process.processIdentifier > 0 {
             Foundation.kill(-process.processIdentifier, SIGTERM)
         }
@@ -545,7 +527,7 @@ final class RuntimeManager {
     /// and sparing it if so. When every candidate is busy the pool stays over its cap, however
     /// far over: a run is never the price of a slot, and the next switch tries again.
     private func evictIdleRuntimes(keeping: Int, mayEvictChat: Bool) async {
-        let endpoints = pool.mapValues { (port: $0.port, token: $0.token, running: $0.process.isRunning) }
+        let endpoints = pool.mapValues { (port: $0.port, token: $0.token, running: $0.isRunning) }
         let victims = await RuntimePoolSizing.idleVictims(
             entries: pool.values.map { ($0.key, $0.mode, $0.lastUsed) },
             activeKey: activeKey,
@@ -560,9 +542,8 @@ final class RuntimeManager {
         )
         // The pool moved while the runtimes answered: only a runtime still pooled and not the active one goes.
         for key in victims where key != activeKey {
-            guard let victim = pool[key] else { continue }
-            kill(victim)
-            pool.removeValue(forKey: key)
+            guard let victim = pool.removeValue(forKey: key) else { continue }
+            await retire(victim).value
         }
     }
 

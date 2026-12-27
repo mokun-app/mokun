@@ -72,6 +72,7 @@
 		A1B2C3D402 /* RuntimeIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D401 /* RuntimeIdentity.swift */; };
 		A1B2C3D404 /* RuntimeLeaseReap.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D403 /* RuntimeLeaseReap.swift */; };
 		A1B2C3D406 /* RuntimeLeaseAndIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D405 /* RuntimeLeaseAndIdentityTests.swift */; };
+		RTSHARE011B /* RuntimeSharingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTSHARE011F /* RuntimeSharingTests.swift */; };
 		A3CPYB010000 /* CopyFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3CPYR010000 /* CopyFeedback.swift */; };
 		A3PRSB010000 /* MarkdownParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3PRSR010000 /* MarkdownParserTests.swift */; };
 		A3MPHB010000 /* MathParagraphTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3MPHR010000 /* MathParagraphTests.swift */; };
@@ -176,6 +177,7 @@
 		APISOUL000001 /* Services/MokunAPIService+ProjectKnowledge.swift in Sources */ = {isa = PBXBuildFile; fileRef = APISOUL000011 /* Services/MokunAPIService+ProjectKnowledge.swift */; };
 		APISTATE0001 /* Services/MokunAPIService+State.swift in Sources */ = {isa = PBXBuildFile; fileRef = APISTATE0011 /* Services/MokunAPIService+State.swift */; };
 		APIWS0000001 /* Services/MokunAPIService+WebSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIWS0000011 /* Services/MokunAPIService+WebSocket.swift */; };
+		RTSHARE010B /* Services/MokunAPIService+SocketClose.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTSHARE010F /* Services/MokunAPIService+SocketClose.swift */; };
 		APPMGMTPERM01 /* AppManagementPermissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = APPMGMTPERM02 /* AppManagementPermissionView.swift */; };
 		ARTCATALOG01 /* ArtifactCatalogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = ARTCATALOG02 /* ArtifactCatalogs.swift */; };
 		KEEBED03FF7236954FB7375B /* LibraryFileList.swift in Sources */ = {isa = PBXBuildFile; fileRef = KEEPED03FF7236954FB7375B /* LibraryFileList.swift */; };
@@ -889,6 +891,12 @@
 		SPLAGUSAG001 /* Models/MokunModels+Usage.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLAGUSAG002 /* Models/MokunModels+Usage.swift */; };
 		SPLRMCOMP001 /* RuntimeManagerCompanion.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLRMCOMP002 /* RuntimeManagerCompanion.swift */; };
 		RTKEYSEED001 /* RuntimeKeySeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTKEYSEED002 /* RuntimeKeySeed.swift */; };
+		RTSHARE005B /* RuntimeReaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTSHARE005F /* RuntimeReaper.swift */; };
+		RTSHARE004B /* RuntimeRelease.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTSHARE004F /* RuntimeRelease.swift */; };
+		RTSHARE003B /* RuntimeAttach.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTSHARE003F /* RuntimeAttach.swift */; };
+		RTSHARE002B /* RuntimeLeases.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTSHARE002F /* RuntimeLeases.swift */; };
+		RTSHARE001B /* RuntimeStartupLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTSHARE001F /* RuntimeStartupLine.swift */; };
+		RTSHARE000B /* RuntimeHandle.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTSHARE000F /* RuntimeHandle.swift */; };
 		RTSTARTWARM001 /* RuntimeStartupWarm.swift in Sources */ = {isa = PBXBuildFile; fileRef = RTSTARTWARM002 /* RuntimeStartupWarm.swift */; };
 		SPLRMREAP001 /* RuntimeManagerReaping.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLRMREAP002 /* RuntimeManagerReaping.swift */; };
 		SPLTPG0001 /* TurnPowerGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLTPG0002 /* TurnPowerGuard.swift */; };
@@ -1314,6 +1322,7 @@
 		A1B2C3D401 /* RuntimeIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeIdentity.swift; sourceTree = "<group>"; };
 		A1B2C3D403 /* RuntimeLeaseReap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeLeaseReap.swift; sourceTree = "<group>"; };
 		A1B2C3D405 /* RuntimeLeaseAndIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeLeaseAndIdentityTests.swift; sourceTree = "<group>"; };
+		RTSHARE011F /* RuntimeSharingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeSharingTests.swift; sourceTree = "<group>"; };
 		A3CPYR010000 /* CopyFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyFeedback.swift; sourceTree = "<group>"; };
 		A3PRSR010000 /* MarkdownParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownParserTests.swift; sourceTree = "<group>"; };
 		A3MPHR010000 /* MathParagraphTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathParagraphTests.swift; sourceTree = "<group>"; };
@@ -1422,6 +1431,7 @@
 		APISOUL000011 /* Services/MokunAPIService+ProjectKnowledge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ProjectKnowledge.swift"; sourceTree = "<group>"; };
 		APISTATE0011 /* Services/MokunAPIService+State.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+State.swift"; sourceTree = "<group>"; };
 		APIWS0000011 /* Services/MokunAPIService+WebSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+WebSocket.swift"; sourceTree = "<group>"; };
+		RTSHARE010F /* Services/MokunAPIService+SocketClose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+SocketClose.swift"; sourceTree = "<group>"; };
 		APPMGMTPERM02 /* AppManagementPermissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppManagementPermissionView.swift; sourceTree = "<group>"; };
 		APPPRODUCT01 /* Mokun.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mokun.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		ARTCATALOG02 /* ArtifactCatalogs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtifactCatalogs.swift; sourceTree = "<group>"; };
@@ -2137,6 +2147,12 @@
 		SPLAGUSAG002 /* Models/MokunModels+Usage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+Usage.swift"; sourceTree = "<group>"; };
 		SPLRMCOMP002 /* RuntimeManagerCompanion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeManagerCompanion.swift; sourceTree = "<group>"; };
 		RTKEYSEED002 /* RuntimeKeySeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeKeySeed.swift; sourceTree = "<group>"; };
+		RTSHARE005F /* RuntimeReaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeReaper.swift; sourceTree = "<group>"; };
+		RTSHARE004F /* RuntimeRelease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeRelease.swift; sourceTree = "<group>"; };
+		RTSHARE003F /* RuntimeAttach.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeAttach.swift; sourceTree = "<group>"; };
+		RTSHARE002F /* RuntimeLeases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeLeases.swift; sourceTree = "<group>"; };
+		RTSHARE001F /* RuntimeStartupLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeStartupLine.swift; sourceTree = "<group>"; };
+		RTSHARE000F /* RuntimeHandle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeHandle.swift; sourceTree = "<group>"; };
 		RTSTARTWARM002 /* RuntimeStartupWarm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeStartupWarm.swift; sourceTree = "<group>"; };
 		SPLRMREAP002 /* RuntimeManagerReaping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeManagerReaping.swift; sourceTree = "<group>"; };
 		SPLTPG0002 /* TurnPowerGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnPowerGuard.swift; sourceTree = "<group>"; };
@@ -2734,6 +2750,7 @@
 				OPSWSVC0011 /* Services/MokunAPIService+OptimisticSwitch.swift */,
 				APISOUL000011 /* Services/MokunAPIService+ProjectKnowledge.swift */,
 				APIWS0000011 /* Services/MokunAPIService+WebSocket.swift */,
+				RTSHARE010F /* Services/MokunAPIService+SocketClose.swift */,
 				KEYCHAINSERVICE02 /* Services/KeychainService.swift */,
 				VOICESERVICE002 /* Services/VoiceService.swift */,
 				CMPXREF00016 /* Services/DictationLevelMeter.swift */,
@@ -2771,6 +2788,12 @@
 				SPLTPG0002 /* TurnPowerGuard.swift */,
 				SPLRMCOMP002 /* RuntimeManagerCompanion.swift */,
 				RTKEYSEED002 /* RuntimeKeySeed.swift */,
+				RTSHARE005F /* RuntimeReaper.swift */,
+				RTSHARE004F /* RuntimeRelease.swift */,
+				RTSHARE003F /* RuntimeAttach.swift */,
+				RTSHARE002F /* RuntimeLeases.swift */,
+				RTSHARE001F /* RuntimeStartupLine.swift */,
+				RTSHARE000F /* RuntimeHandle.swift */,
 				RTSTARTWARM002 /* RuntimeStartupWarm.swift */,
 				A7C3E19B5D2F48A60B1C9E04 /* RuntimeLogSink.swift */,
 				A1B2C3D403 /* RuntimeLeaseReap.swift */,
@@ -3649,6 +3672,7 @@
 				TESTLIVEOWN2 /* ChatLiveOwnershipTests.swift */,
 				TESTSETTLE2 /* ChatSettlingRevealTests.swift */,
 				A1B2C3D405 /* RuntimeLeaseAndIdentityTests.swift */,
+				RTSHARE011F /* RuntimeSharingTests.swift */,
 				TESTGENPH11 /* GenerationIdlePhraseTests.swift */,
 				TESTSHCON11 /* SharedContractTests.swift */,
 				TESTPET011 /* CompanionPetBehaviorTests.swift */,
@@ -4277,6 +4301,12 @@
 				SPLTPG0001 /* TurnPowerGuard.swift in Sources */,
 				SPLRMCOMP001 /* RuntimeManagerCompanion.swift in Sources */,
 				RTKEYSEED001 /* RuntimeKeySeed.swift in Sources */,
+				RTSHARE005B /* RuntimeReaper.swift in Sources */,
+				RTSHARE004B /* RuntimeRelease.swift in Sources */,
+				RTSHARE003B /* RuntimeAttach.swift in Sources */,
+				RTSHARE002B /* RuntimeLeases.swift in Sources */,
+				RTSHARE001B /* RuntimeStartupLine.swift in Sources */,
+				RTSHARE000B /* RuntimeHandle.swift in Sources */,
 				RTSTARTWARM001 /* RuntimeStartupWarm.swift in Sources */,
 				A7C3E19B5D2F48A60B1C9E03 /* RuntimeLogSink.swift in Sources */,
 				A1B2C3D404 /* RuntimeLeaseReap.swift in Sources */,
@@ -4371,6 +4401,7 @@
 				OPSWSVC0001 /* Services/MokunAPIService+OptimisticSwitch.swift in Sources */,
 				APISOUL000001 /* Services/MokunAPIService+ProjectKnowledge.swift in Sources */,
 				APIWS0000001 /* Services/MokunAPIService+WebSocket.swift in Sources */,
+				RTSHARE010B /* Services/MokunAPIService+SocketClose.swift in Sources */,
 				KEYCHAINSERVICE01 /* Services/KeychainService.swift in Sources */,
 				VOICESERVICE001 /* Services/VoiceService.swift in Sources */,
 				CMPXBLD00016 /* Services/DictationLevelMeter.swift in Sources */,
@@ -5198,6 +5229,7 @@
 				TESTLIVEOWN1 /* ChatLiveOwnershipTests.swift in Sources */,
 				TESTSETTLE1 /* ChatSettlingRevealTests.swift in Sources */,
 				A1B2C3D406 /* RuntimeLeaseAndIdentityTests.swift in Sources */,
+				RTSHARE011B /* RuntimeSharingTests.swift in Sources */,
 				TESTGENPH01 /* GenerationIdlePhraseTests.swift in Sources */,
 				TESTSHCON01 /* SharedContractTests.swift in Sources */,
 				TESTPET001 /* CompanionPetBehaviorTests.swift in Sources */,

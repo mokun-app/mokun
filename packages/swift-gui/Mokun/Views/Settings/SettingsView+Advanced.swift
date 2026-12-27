@@ -81,6 +81,12 @@ extension SettingsView {
     private var forDevelopersDisclosure: some View {
         DisclosureGroup {
             VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
+                if runtimeManager.servesAttachedRuntime {
+                    settingsSection(String(localized: "Runtime")) {
+                        SettingsRow(title: String(localized: "Started by another Mokun client"))
+                    }
+                }
+
                 settingsSection(
                     String(localized: "Diagnostics"),
                     subtitle: String(localized: "How often the agent harness had to step in during this chat.")

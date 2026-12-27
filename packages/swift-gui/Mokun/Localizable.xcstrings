@@ -181,6 +181,74 @@
         }
       }
     },
+    "Another Mokun client serves this folder but does not answer. Close it, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderer Mokun-Client bedient diesen Ordner, antwortet aber nicht. Schließe ihn und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro cliente de Mokun atiende esta carpeta, pero no responde. Ciérralo e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre client Mokun s’occupe de ce dossier, mais ne répond pas. Fermez-le, puis réessayez."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別の Mokun クライアントがこのフォルダを使用していますが、応答がありません。そのクライアントを終了してから、もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个 Mokun 客户端正在使用此文件夹，但没有响应。请将其关闭，然后重试。"
+          }
+        }
+      }
+    },
+    "Another Mokun client with a different version serves this folder. Close it, or update both, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderer Mokun-Client mit einer anderen Version bedient diesen Ordner. Schließe ihn oder aktualisiere beide und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro cliente de Mokun con una versión distinta atiende esta carpeta. Ciérralo o actualiza ambos e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre client Mokun, d’une version différente, s’occupe de ce dossier. Fermez-le ou mettez les deux à jour, puis réessayez."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョンの異なる別の Mokun クライアントがこのフォルダを使用しています。そのクライアントを終了するか、両方をアップデートしてから、もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个版本不同的 Mokun 客户端正在使用此文件夹。请将其关闭或将两者都更新，然后重试。"
+          }
+        }
+      }
+    },
     "Browse the skills.sh skill registry" : {
       "localizations" : {
         "de" : {
@@ -1318,6 +1386,74 @@
         }
       }
     },
+    "Runtime" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtime"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtime"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtime"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ランタイム"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行时"
+          }
+        }
+      }
+    },
+    "Runtime exited unexpectedly." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Runtime wurde unerwartet beendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El runtime se cerró inesperadamente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le runtime s’est arrêté de façon inattendue."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ランタイムが予期せず終了しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行时意外退出。"
+          }
+        }
+      }
+    },
     "Saved. Contains no chats or files. Have a look before you share it." : {
       "localizations" : {
         "de" : {
@@ -1589,6 +1725,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "skills.sh 技能库"
+          }
+        }
+      }
+    },
+    "Started by another Mokun client" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von einem anderen Mokun-Client gestartet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciado por otro cliente de Mokun"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarré par un autre client Mokun"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別の Mokun クライアントが起動"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由另一个 Mokun 客户端启动"
           }
         }
       }

@@ -42,8 +42,7 @@ extension MokunAPIService {
 
     func connectWebSocket() {
         stopSocketTasks()
-        webSocketTask?.cancel(with: .goingAway, reason: nil)
-        webSocketTask = nil
+        retireSocket()
         webSocketGeneration &+= 1
         let generation = webSocketGeneration
         stateRevision.reset()
@@ -71,8 +70,7 @@ extension MokunAPIService {
     func disconnect() {
         stopSocketTasks()
         webSocketGeneration &+= 1
-        webSocketTask?.cancel(with: .goingAway, reason: nil)
-        webSocketTask = nil
+        retireSocket()
         isConnected = false
         reconnectAttempts = 0
         settleOptimisticSwitch()
@@ -153,8 +151,7 @@ extension MokunAPIService {
     private func socketLost(generation: UInt64) {
         guard webSocketGeneration == generation else { return }
         webSocketGeneration &+= 1
-        webSocketTask?.cancel(with: .goingAway, reason: nil)
-        webSocketTask = nil
+        retireSocket()
         isConnected = false
         scheduleReconnect()
     }

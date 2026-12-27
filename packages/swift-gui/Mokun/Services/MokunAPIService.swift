@@ -28,6 +28,8 @@ final class MokunAPIService {
     let liveViewSession: URLSession
     let terminalSession: URLSession
     var webSocketTask: URLSessionWebSocketTask?
+    /// Cancelled sockets that may still be closing (`retireSocket`).
+    @ObservationIgnored var retiringSockets: [URLSessionWebSocketTask] = []
 
     @ObservationIgnored private var storedState: AgentState?
 
@@ -291,7 +293,7 @@ final class MokunAPIService {
     var droppedPatchesWhilePending: Int = 0
     /// Which runtime patch baseline this client holds (`StateStreamRevision`).
     @ObservationIgnored var stateRevision = StateStreamRevision()
-    private var configuredPort: Int?
+    private(set) var configuredPort: Int?
     private var configuredToken: String?
 
     // Panel caches (stale-while-revalidate) — see MokunAPIService+PanelCache.swift

@@ -13,21 +13,26 @@ enum RuntimeKeySeed {
     /// False when the runtime did not take them (the next attach of the window retries for its runtime).
     @discardableResult
     static func seed(baseURL: URL, token: String, session: URLSession = .shared) async -> Bool {
-        guard let current = await action("getSettings", params: [:], baseURL: baseURL, token: token, session: session)
+        guard let current = await RuntimeActionCall.run("getSettings", params: [:], baseURL: baseURL, token: token, session: session)
                 as? [String: Any]
         else { return false }
         let filled = KeychainService.inject(into: current)
-        let answer = await action(
+        let answer = await RuntimeActionCall.run(
             "updateSettings", params: ["settings": MokunAPIService.withoutFlatProviderFields(filled)], baseURL: baseURL, token: token, session: session
         )
         return answer != nil
     }
+}
 
-    /// One `/api/action` call; the `result` on success, nil on any failure.
-    private static func action(
-        _ method: String, params: [String: Any], baseURL: URL, token: String, session: URLSession
+/// One `/api/action` call to a runtime the window is not connected to.
+enum RuntimeActionCall {
+    /// The `result` on success, nil on any failure.
+    static func run(
+        _ method: String, params: [String: Any], baseURL: URL, token: String, session: URLSession = .shared,
+        timeout: TimeInterval? = nil
     ) async -> Any? {
         var request = URLRequest(url: baseURL.appendingPathComponent("api/action"))
+        if let timeout { request.timeoutInterval = timeout }
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(token, forHTTPHeaderField: "X-Mokun-Token")
