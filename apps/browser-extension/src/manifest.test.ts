@@ -4,9 +4,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
+import { EXTENSION_LOCALE_DIRS } from "../../../scripts/release/l10n-catalog-strings.mjs";
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (file: string) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
 const manifest = readJson("public/manifest.json");
+const contract = readJson("../../contracts/ui-locale.json") as {
+  baseLocale: string;
+  locales: string[];
+};
 const LOCALES = readdirSync(path.join(root, "public/_locales")).sort();
 
 type Catalog = Record<string, { message: string; placeholders?: Record<string, unknown> }>;
@@ -46,9 +52,10 @@ describe("manifest", () => {
 });
 
 describe("locales", () => {
-  it("are exactly the six UI languages of Mokun", () => {
-    expect(LOCALES).toEqual(["de", "en", "es", "fr", "ja", "zh_CN"]);
-    expect(manifest.default_locale).toBe("en");
+  it("are exactly the languages of the UI locale contract, under Chrome's folder names", () => {
+    const folders = contract.locales.map((locale) => EXTENSION_LOCALE_DIRS[locale] ?? locale);
+    expect(LOCALES).toEqual(folders.sort());
+    expect(manifest.default_locale).toBe(contract.baseLocale);
   });
 
   it.each(LOCALES)("%s has the keys and placeholders of English", (locale) => {

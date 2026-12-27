@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  BASE_UI_LOCALE,
   UI_CATALOG_LOCALES,
   UI_LANGUAGE_STORAGE_KEY,
   formattingLocale,
@@ -10,6 +12,16 @@ import {
   uiLanguageEndonym,
   writeUiLanguageChoice
 } from "./ui-locales.js";
+
+describe("UI_CATALOG_LOCALES", () => {
+  it("lists exactly the languages of the UI locale contract", () => {
+    const contract = JSON.parse(
+      readFileSync(new URL("../../../../contracts/ui-locale.json", import.meta.url), "utf8")
+    ) as { baseLocale: string; locales: string[] };
+    expect([...UI_CATALOG_LOCALES].sort()).toEqual([...contract.locales].sort());
+    expect(BASE_UI_LOCALE).toBe(contract.baseLocale);
+  });
+});
 
 describe("resolveUiLocale", () => {
   const all = UI_CATALOG_LOCALES;

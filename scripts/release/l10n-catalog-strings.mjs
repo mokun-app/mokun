@@ -28,7 +28,7 @@ export const STRING_CATALOGS = [
 
 const ANDROID_RES = "packages/android-gui/app/src/main/res";
 /** Android names its resource folders with qualifiers: `values` is base English and `values-b+zh+Hans` is `zh-Hans`. */
-const ANDROID_LOCALE_DIRS = {
+export const ANDROID_LOCALE_DIRS = {
   en: "values",
   de: "values-de",
   es: "values-es",
@@ -39,7 +39,7 @@ const ANDROID_LOCALE_DIRS = {
 const TAURI_SECTIONS = "apps/tauri-gui/src/i18n/catalogs/sections";
 const EXTENSION_LOCALES = "apps/browser-extension/public/_locales";
 /** Chrome names its locale folders with an underscore: `zh_CN` is the glossary's `zh-Hans`. */
-const EXTENSION_LOCALE_DIRS = { "zh-Hans": "zh_CN" };
+export const EXTENSION_LOCALE_DIRS = { "zh-Hans": "zh_CN" };
 const DISPLAY_CATALOG = "packages/runtime/src/display-catalog";
 
 /** Runtime tables that hold several languages in one file. */
@@ -49,7 +49,7 @@ const MULTI_LOCALE_RUNTIME_FILES = [
 ];
 
 /** Names a locale goes by as a table key or constant in runtime and Tauri sources. */
-const LOCALE_ALIASES = {
+export const LOCALE_ALIASES = {
   en: ["en", "EN"],
   de: ["de", "DE"],
   es: ["es", "ES"],
@@ -257,8 +257,9 @@ function runtimeStrings(locale, root) {
     (ts.isVariableDeclaration(node) &&
       ts.isIdentifier(node.name) &&
       aliases.includes(node.name.text));
+  const perLocale = new RegExp(`-(en|${glossaryLocales(root).join("|")})\\.ts$`, "i");
   const shared = files
-    .filter((name) => !/-(en|de|es|fr|ja|zh-hans)\.ts$/.test(name))
+    .filter((name) => !perLocale.test(name))
     .map((name) => `${DISPLAY_CATALOG}/${name}`);
   for (const file of [...shared, ...MULTI_LOCALE_RUNTIME_FILES]) {
     out.push(...runtimeFileStrings(file, root, ownsLocale));

@@ -69,8 +69,9 @@ uncommitted edit carries — and the file stays out of your commit.
 1. **Glossary first.** Copy an existing `contracts/l10n-glossary/<locale>.json`, keep the `id`s and decide
    `register`, `style`, every `terms` entry and the `checks` with a native speaker. Platform words (Edit menu,
    Settings, keys) come from Apple's and Microsoft's localization of that language.
-2. **Contract.** Add the tag to `contracts/ui-locale.json` `locales` and to `DISPLAY_LOCALES` in
-   `packages/runtime/src/utils/display-locale.ts`.
+2. **Contract.** Add the tag to `contracts/ui-locale.json` `locales`, to `DISPLAY_LOCALES` in
+   `packages/runtime/src/utils/display-locale.ts`, and to `ANDROID_LOCALE_DIRS` and `LOCALE_ALIASES` in
+   `scripts/release/l10n-catalog-strings.mjs`.
 3. **Runtime.** Add `notices-`, `harness-blocks-`, `step-titles-`, `step-titles-action-`, `step-titles-outcome-`, `step-prose-`, `status-prose-`, `explore-prose-`,
    `ask-prose-`, `result-prose-`, `outcome-prose-`, `catalog-copy-` and `speech-terms-<locale>.ts` in `display-catalog/`
    (and the `agent-grants-`, `agent-templates-`, `agent-triggers-` files, registered in `agent/agent-runs/`) and register them in `notices.ts`,
@@ -79,9 +80,19 @@ uncommitted edit carries — and the file stays out of your commit.
    completeness.
 4. **Tauri.** Add the tag to `UI_CATALOG_LOCALES` (`apps/tauri-gui/src/i18n/ui-locales.ts`) and a block for
    it in every `sections/<area>.ts` (`catalogs.test.ts` checks keys, CLDR plural forms and placeholders).
-5. **Apple.** Add the region to `knownRegions` of both Xcode projects and translate the String Catalogs. Use
-   the same plural substitutions as English (never "Rows: 3" workarounds). `xcodebuild -exportLocalizations`
-   rewrites the catalogs; commit its synced form.
-6. **Check.** `node scripts/release/l10n-catalog-strings.mjs <locale>` until it prints nothing, then
-   `npm test`. A native read-through of the running apps is still required: the checks catch drift and
-   typography, not tone.
+5. **Apple.** Add the region to `knownRegions` of both Xcode projects and translate all String Catalogs
+   (Mac, Companion, share extension, MokunGUIKit, both `InfoPlist` catalogs). Use the same plural
+   substitutions as English (never "Rows: 3" workarounds). `xcodebuild -exportLocalizations` rewrites the
+   catalogs; commit its synced form.
+6. **Browser extension.** Add `apps/browser-extension/public/_locales/<dir>/messages.json` and the store
+   text `apps/browser-extension/store/listing/<dir>.md`. Where Chrome's folder name differs from the tag
+   (`zh_CN`), add it to `EXTENSION_LOCALE_DIRS` in `scripts/release/l10n-catalog-strings.mjs`.
+7. **Android.** Add the tag to `packages/android-gui/app/src/main/res/xml/locales_config.xml` and to
+   `UiLocale.locales` (plus `resolve` if the tag has a script or region), add
+   `res/values-<qualifier>/strings*.xml` and `packages/android-gui/store/listing/<Play language>/`, and
+   raise the count of translated resource folders in `scripts/android-boundary.test.mjs`.
+8. **Check.** `node scripts/release/l10n-catalog-strings.mjs <locale>` until it prints nothing, then
+   `npm test` and the Android unit tests. The language lists of every client are pinned to the contract
+   (`scripts/release/ui-locales.inventory.test.mjs` and the clients' own tests), so a missed list fails. A
+   native read-through of the running apps is still required: the checks catch drift and typography, not
+   tone.
