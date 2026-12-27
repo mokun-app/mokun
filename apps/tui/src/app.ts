@@ -9,7 +9,13 @@ import type { ChatStore } from "../../tauri-gui/src/application/chat-store.js";
 import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
 
 import { cleanText, forDisplay } from "./runtime/sanitize.js";
-import { ListPanel, PromptPanel, ReaderPanel, type ListOptions } from "./ui/panel.js";
+import {
+  BOX_HEIGHT_SHARE,
+  ListPanel,
+  PromptPanel,
+  ReaderPanel,
+  type ListOptions
+} from "./ui/panel.js";
 
 /** How long the outcome of a command stays in the footer. @provenance design */
 const NOTICE_MS = 4_000;
@@ -97,7 +103,7 @@ export class App {
     const handle = this.tui.showOverlay(component, {
       width: "80%",
       minWidth: 40,
-      maxHeight: "90%",
+      maxHeight: `${BOX_HEIGHT_SHARE * 100}%`,
       anchor: "center"
     });
     this.overlays.at(-1)?.handle.setHidden(true);

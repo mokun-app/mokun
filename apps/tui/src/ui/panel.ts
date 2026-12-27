@@ -5,6 +5,11 @@ import { Input, Key, matchesKey, type Component, type Focusable } from "@earendi
 import { fit, padTo, wrap } from "./lines.js";
 import { paint } from "./theme.js";
 
+/** Share of the terminal's rows a box may take; what is lower is cut off. @provenance design */
+export const BOX_HEIGHT_SHARE = 0.9;
+/** Rows of the lead kept on the smallest terminal. @provenance design */
+const LEAD_MIN_ROWS = 3;
+
 export function frame(title: string, body: string[], hint: string, width: number): string[] {
   const inner = width - 4;
   const edge = paint.faint("│");
@@ -55,6 +60,8 @@ export interface ListOptions {
 export class ListPanel implements Component {
   private index = 0;
   private filter = "";
+  private leadOffset = 0;
+  private leadPage = 0;
 
   constructor(
     public options: ListOptions,
@@ -77,6 +84,8 @@ export class ListPanel implements Component {
     if (matchesKey(data, Key.escape)) return this.options.onCancel();
     if (matchesKey(data, Key.up)) this.index = Math.max(0, this.index - 1);
     else if (matchesKey(data, Key.down)) this.index = Math.min(items.length - 1, this.index + 1);
+    else if (matchesKey(data, Key.pageUp)) this.leadOffset -= this.leadPage;
+    else if (matchesKey(data, Key.pageDown)) this.leadOffset += this.leadPage;
     else if (matchesKey(data, Key.enter)) current?.run?.();
     else if (matchesKey(data, Key.backspace)) this.filter = this.filter.slice(0, -1);
     else {
@@ -90,13 +99,37 @@ export class ListPanel implements Component {
     }
   }
 
+  /** The lead cut to `room` rows, so that a long one never pushes the choices out of the box. */
+  private leadRows(lead: string[], room: number): string[] {
+    this.leadPage = Math.max(1, room - 1);
+    if (lead.length <= room) return lead;
+    this.leadOffset = Math.max(0, Math.min(this.leadOffset, lead.length - this.leadPage));
+    const end = this.leadOffset + this.leadPage;
+    const place = `── ${this.leadOffset + 1}–${end} of ${lead.length} lines · pgup/pgdn ──`;
+    return [...lead.slice(this.leadOffset, end), paint.warning(place)];
+  }
+
   render(width: number): string[] {
+    const inner = width - 4;
+    const keys = (this.options.keys ?? []).map((entry) => `${entry.key} ${entry.label}`);
+    const hint = ["↑↓ select", "⏎ open", ...keys, `esc ${this.options.escape ?? "close"}`].join(
+      " · "
+    );
+    const choices = this.choiceRows(inner);
+    // Beside the lead and the choices: two edges, the blank row and the key legend.
+    const chrome = 3 + wrapHint(hint, inner).length;
+    const room = Math.floor(this.rows() * BOX_HEIGHT_SHARE) - chrome - choices.length;
+    const lead = (this.options.lead ?? []).flatMap((line) => wrap(line, inner));
+    const body = [...this.leadRows(lead, Math.max(LEAD_MIN_ROWS, room)), ...choices];
+    return frame(this.options.title, body, hint, width);
+  }
+
+  private choiceRows(inner: number): string[] {
     const items = this.visible();
     this.index = Math.max(0, Math.min(this.index, items.length - 1));
-    const inner = width - 4;
     const room = Math.max(3, this.rows() - 12);
     const first = Math.max(0, Math.min(this.index - Math.floor(room / 2), items.length - room));
-    const body = (this.options.lead ?? []).flatMap((line) => wrap(line, inner));
+    const body: string[] = [];
     if (this.filter) body.push(paint.muted(`filter: ${this.filter}`));
     if (!items.length) body.push(paint.muted(this.options.empty ?? "Nothing here"));
     for (const [offset, item] of items.slice(first, first + room).entries()) {
@@ -106,11 +139,7 @@ export class ListPanel implements Component {
     }
     const detail = items[this.index]?.detail;
     if (detail) body.push("", ...wrap(detail, inner).slice(0, 6).map(paint.muted));
-    const keys = (this.options.keys ?? []).map((entry) => `${entry.key} ${entry.label}`);
-    const hint = ["↑↓ select", "⏎ open", ...keys, `esc ${this.options.escape ?? "close"}`].join(
-      " · "
-    );
-    return frame(this.options.title, body, hint, width);
+    return body;
   }
 }
 
