@@ -68,7 +68,7 @@ enum MokunUserNotification {
 
     struct Snapshot: Equatable {
         var permissionId: String?
-        var permissionToolName: String?
+        var permissionTitle: String?
         var userInputId: String?
         var userInputQuestion: String?
         var sessionId: String?
@@ -106,14 +106,15 @@ enum MokunUserNotification {
             }
             for item in waiting where item.sessionId != state?.sessionId {
                 var ask = background[item.sessionId] ?? BackgroundAsk(permission: true, askId: item.askId, agentRun: true)
-                ask.detail = item.askText
+                // Without a label or a reason the status text would be the bare tool name.
+                ask.detail = item.toolLabel?.nilIfEmpty ?? item.reason?.nilIfEmpty == nil ? nil : item.askText
                 ask.canRemember = item.canRemember
                 ask.dryRun = item.dryRun != nil
                 background[item.sessionId] = ask
             }
             return Snapshot(
                 permissionId: state?.pendingPermission?.toolCallId,
-                permissionToolName: state?.pendingPermission?.toolName,
+                permissionTitle: state?.pendingPermission?.presentation?.title,
                 userInputId: state?.pendingUserInput?.id,
                 userInputQuestion: state?.pendingUserInput?.question,
                 sessionId: state?.sessionId,
@@ -228,12 +229,12 @@ enum MokunUserNotification {
 
         if allowed(.needsYou, focused: true),
            next.permissionId != previous.permissionId, let id = next.permissionId {
-            let name = next.permissionToolName?.nilIfEmpty ?? String(localized: "Permission", comment: "Notification body when the tool needing approval is unknown")
+            let ask = next.permissionTitle?.nilIfEmpty ?? String(localized: "Permission", comment: "Notification body when the tool needing approval is unknown")
             result.append(
                 .post(
                     id: permissionIdentifier(id),
                     title: String(localized: "Mokun needs you"),
-                    body: truncateBody(name),
+                    body: truncateBody(ask),
                     sessionId: next.sessionId
                 )
             )

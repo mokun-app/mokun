@@ -39,10 +39,13 @@ export const COMPARE_PROPERTIES = [
 ] as const;
 export type CompareProperty = (typeof COMPARE_PROPERTIES)[number];
 
-/** One difference as the runtime lists it: what each side uses at a subject's property. */
+/**
+ * One difference as the runtime lists it: what each side uses at a subject's property.
+ * A word this client does not know reads as null; the line then names no element.
+ */
 export interface CompareDifference {
-  subject: CompareSubject;
-  property: CompareProperty;
+  subject: CompareSubject | null;
+  property: CompareProperty | null;
   mockup: string;
   app: string;
 }
@@ -68,18 +71,24 @@ const FAILED = (message?: string): CompareOutcome => ({
   message: message ?? uiText("app.errors.requestFailed")
 });
 
-/** The differences this client has words for; the rest counts as omitted, as on Mac. */
-function readDifferences(value: unknown): { read: CompareDifference[]; dropped: number } | null {
+const known = <T extends string>(words: readonly T[], value: unknown): T | null =>
+  words.find((word) => word === value) ?? null;
+
+/** Every difference that carries both values; null for no list. */
+function readDifferences(value: unknown): CompareDifference[] | null {
   if (!Array.isArray(value)) return null;
-  const read = value.filter(
-    (entry): entry is CompareDifference =>
-      isRecord(entry) &&
-      COMPARE_SUBJECTS.some((subject) => subject === entry.subject) &&
-      COMPARE_PROPERTIES.some((property) => property === entry.property) &&
-      typeof entry.mockup === "string" &&
-      typeof entry.app === "string"
+  return value.flatMap((entry) =>
+    isRecord(entry) && typeof entry.mockup === "string" && typeof entry.app === "string"
+      ? [
+          {
+            subject: known(COMPARE_SUBJECTS, entry.subject),
+            property: known(COMPARE_PROPERTIES, entry.property),
+            mockup: entry.mockup,
+            app: entry.app
+          }
+        ]
+      : []
   );
-  return { read, dropped: value.length - read.length };
 }
 
 /** The outcome an answer of `compareMockupWithApp` amounts to. */
@@ -110,8 +119,8 @@ export function readCompareOutcome(
     appUrl,
     mockupPng: mockupPngBase64,
     appPng: appPngBase64,
-    differences: listed.read,
-    omitted: (typeof omitted === "number" ? omitted : 0) + listed.dropped
+    differences: listed,
+    omitted: typeof omitted === "number" ? omitted : 0
   };
 }
 
@@ -145,18 +154,24 @@ const BEFORE_FAILURES: Readonly<
 };
 
 /**
- * One difference in plain words: "Button: background color differs (mockup #… · app #…)";
- * `side` "before" words the two sides as before / now.
+ * One difference in plain words: "Button: background color differs (mockup #… · app #…)",
+ * or a generic line for a word this client does not know; `side` "before" words the two
+ * sides as before / now.
  */
 export function differenceLine(
   difference: CompareDifference,
   side: "mockup" | "before" = "mockup"
 ): string {
+  const { subject, property, mockup, app } = difference;
+  if (!subject || !property) {
+    const key = side === "before" ? "canvasCompare.otherLineBefore" : "canvasCompare.otherLine";
+    return uiText(key, { mockup, app });
+  }
   return uiText(side === "before" ? "canvasCompare.lineBefore" : "canvasCompare.line", {
-    subject: uiText(`canvasCompare.subject.${difference.subject}`),
-    property: uiText(`canvasCompare.property.${difference.property}`),
-    mockup: difference.mockup,
-    app: difference.app
+    subject: uiText(`canvasCompare.subject.${subject}`),
+    property: uiText(`canvasCompare.property.${property}`),
+    mockup,
+    app
   });
 }
 

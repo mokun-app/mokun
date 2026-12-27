@@ -17,7 +17,7 @@ import { uiText } from "../i18n/ui-text.js";
 
 export interface AttentionSnapshot {
   permissionId: string | null;
-  permissionToolName: string | null;
+  permissionTitle: string | null;
   userInputId: string | null;
   userInputQuestion: string | null;
   sessionId: string | null;
@@ -25,7 +25,7 @@ export interface AttentionSnapshot {
 
 export const EMPTY_ATTENTION_SNAPSHOT: AttentionSnapshot = {
   permissionId: null,
-  permissionToolName: null,
+  permissionTitle: null,
   userInputId: null,
   userInputQuestion: null,
   sessionId: null
@@ -103,7 +103,7 @@ export function attentionNotifications(
       id: `mokun.hitl.permission.${next.permissionId}`,
       title: HITL_TITLE,
       body: truncateNotificationBody(
-        next.permissionToolName?.trim() || uiText("app.domain.attention.permission")
+        next.permissionTitle?.trim() || uiText("app.domain.attention.permission")
       )
     });
   }

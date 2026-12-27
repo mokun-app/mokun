@@ -62,7 +62,7 @@ const titles = (id: string): string | null => (id === "bg" ? "Refactor auth" : n
 const permission: AttentionSnapshot = {
   ...EMPTY_ATTENTION_SNAPSHOT,
   permissionId: "call-1",
-  permissionToolName: "shell_task",
+  permissionTitle: "Send input to this command?",
   sessionId: "s1"
 };
 
@@ -72,7 +72,7 @@ describe("attentionNotifications", () => {
       {
         id: "mokun.hitl.permission.call-1",
         title: "Mokun needs you",
-        body: "shell_task",
+        body: "Send input to this command?",
         sessionId: "s1",
         event: "needs_you",
         focused: true

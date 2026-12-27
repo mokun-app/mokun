@@ -206,7 +206,9 @@ export function CompareResult(props: {
       ) : (
         <ul style={{ margin: 0, paddingInlineStart: 20, display: "grid", gap: 4 }}>
           {outcome.differences.map((difference) => (
-            <li key={`${difference.subject}:${difference.property}:${difference.mockup}`}>
+            <li
+              key={`${difference.subject}:${difference.property}:${difference.mockup}:${difference.app}`}
+            >
               {differenceLine(difference, side)}
             </li>
           ))}

@@ -3970,6 +3970,74 @@
         }
       }
     },
+    "Other difference (before %@ · now %@)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderer Unterschied (vorher %@ · jetzt %@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra diferencia (antes %@ · ahora %@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre différence (avant %@ · maintenant %@)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他の違い（変更前 %@ · 現在 %@）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他差异（之前 %@ · 现在 %@）"
+          }
+        }
+      }
+    },
+    "Other difference (mockup %@ · app %@)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderer Unterschied (Mockup %@ · App %@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra diferencia (maqueta %@ · app %@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre différence (maquette %@ · application %@)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他の違い（モックアップ %@ · アプリ %@）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他差异（原型 %@ · 应用 %@）"
+          }
+        }
+      }
+    },
     "Overwrite newer changes?" : {
       "localizations" : {
         "de" : {

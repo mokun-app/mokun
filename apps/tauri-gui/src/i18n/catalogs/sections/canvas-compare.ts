@@ -21,6 +21,8 @@ const en = {
   before: "Before",
   now: "Now",
   lineBefore: "{{subject}}: {{property}} changed (before {{mockup}} · now {{app}})",
+  otherLine: "Other difference (mockup {{mockup}} · app {{app}})",
+  otherLineBefore: "Other difference (before {{mockup}} · now {{app}})",
   subject: {
     heading: "Heading",
     button: "Button",
@@ -71,6 +73,8 @@ export const canvasCompare: SectionCatalogs<typeof en> = {
     before: "Vorher",
     now: "Jetzt",
     lineBefore: "{{subject}}: {{property}} hat sich geändert (vorher {{mockup}} · jetzt {{app}})",
+    otherLine: "Anderer Unterschied (Mockup {{mockup}} · App {{app}})",
+    otherLineBefore: "Anderer Unterschied (vorher {{mockup}} · jetzt {{app}})",
     subject: {
       heading: "Überschrift",
       button: "Button",
@@ -118,6 +122,8 @@ export const canvasCompare: SectionCatalogs<typeof en> = {
     before: "Antes",
     now: "Ahora",
     lineBefore: "{{subject}}: {{property}} cambió (antes {{mockup}} · ahora {{app}})",
+    otherLine: "Otra diferencia (maqueta {{mockup}} · app {{app}})",
+    otherLineBefore: "Otra diferencia (antes {{mockup}} · ahora {{app}})",
     subject: {
       heading: "Título",
       button: "Botón",
@@ -165,6 +171,8 @@ export const canvasCompare: SectionCatalogs<typeof en> = {
     before: "Avant",
     now: "Maintenant",
     lineBefore: "{{subject}}\u00a0: {{property}} a changé (avant {{mockup}} · maintenant {{app}})",
+    otherLine: "Autre différence (maquette {{mockup}} · application {{app}})",
+    otherLineBefore: "Autre différence (avant {{mockup}} · maintenant {{app}})",
     subject: {
       heading: "Titre",
       button: "Bouton",
@@ -212,6 +220,8 @@ export const canvasCompare: SectionCatalogs<typeof en> = {
     before: "変更前",
     now: "現在",
     lineBefore: "{{subject}}：{{property}}が変わりました（変更前 {{mockup}} · 現在 {{app}}）",
+    otherLine: "その他の違い（モックアップ {{mockup}} · アプリ {{app}}）",
+    otherLineBefore: "その他の違い（変更前 {{mockup}} · 現在 {{app}}）",
     subject: {
       heading: "見出し",
       button: "ボタン",
@@ -258,6 +268,8 @@ export const canvasCompare: SectionCatalogs<typeof en> = {
     before: "之前",
     now: "现在",
     lineBefore: "{{subject}}：{{property}}有变化（之前 {{mockup}} · 现在 {{app}}）",
+    otherLine: "其他差异（原型 {{mockup}} · 应用 {{app}}）",
+    otherLineBefore: "其他差异（之前 {{mockup}} · 现在 {{app}}）",
     subject: {
       heading: "标题",
       button: "按钮",

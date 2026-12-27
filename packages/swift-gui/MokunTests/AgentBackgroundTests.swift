@@ -238,7 +238,10 @@ final class AgentBackgroundTests: XCTestCase {
     }
 
     func testAWaitingAskFromTheChatRuntimeNotifiesInCodeMode() {
-        let item = waitingItem("run-9")
+        var item = waitingItem("run-9")
+        let unnamed = MokunUserNotification.Snapshot.from(state: nil, waiting: [item])
+        XCTAssertNil(unnamed.backgroundAsks["run-9"]?.detail, "a raw tool name is no ask a person can answer")
+        item.toolLabel = "Terminal"
         let snapshot = MokunUserNotification.Snapshot.from(state: nil, waiting: [item])
         XCTAssertEqual(snapshot.backgroundAsks["run-9"]?.permission, true)
         XCTAssertEqual(snapshot.backgroundAsks["run-9"]?.agentRun, true)
@@ -247,7 +250,7 @@ final class AgentBackgroundTests: XCTestCase {
         )
         XCTAssertEqual(actions, [.postAgentWaiting(
             id: MokunUserNotification.backgroundPermissionIdentifier("run-9"),
-            title: "Mokun needs you", body: "Daily needs approval — Wants to use Bash.", sessionId: "run-9", offersAlways: true
+            title: "Mokun needs you", body: "Daily needs approval — Wants to use Terminal.", sessionId: "run-9", offersAlways: true
         )], "the answer buttons come with it although no loaded session names the run")
     }
 

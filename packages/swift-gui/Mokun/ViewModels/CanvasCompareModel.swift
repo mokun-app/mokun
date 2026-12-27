@@ -9,6 +9,7 @@ import Observation
 // `use-canvas-compare.tsx`.
 
 /// One difference of the comparison: what each side uses at a subject's property.
+/// A word this client does not know reads as nil; the line then names no element.
 struct CompareDifference: Equatable, Sendable {
     enum Subject: String, CaseIterable, Sendable {
         case heading, button, input, link, text, navigation, header, footer, card, page
@@ -51,19 +52,25 @@ struct CompareDifference: Equatable, Sendable {
         }
     }
 
-    let subject: Subject
-    let property: Property
+    let subject: Subject?
+    let property: Property?
     let mockup: String
     let app: String
 
     /// "Button: background color differs (mockup #… · app #…)".
     var line: String {
-        String(localized: "\(subject.label): \(property.label) differs (mockup \(mockup) · app \(app))")
+        guard let subject, let property else {
+            return String(localized: "Other difference (mockup \(mockup) · app \(app))")
+        }
+        return String(localized: "\(subject.label): \(property.label) differs (mockup \(mockup) · app \(app))")
     }
 
     /// The same difference worded for a page against its earlier picture.
     var beforeAfterLine: String {
-        String(localized: "\(subject.label): \(property.label) differs (before \(mockup) · now \(app))")
+        guard let subject, let property else {
+            return String(localized: "Other difference (before \(mockup) · now \(app))")
+        }
+        return String(localized: "\(subject.label): \(property.label) differs (before \(mockup) · now \(app))")
     }
 }
 
@@ -75,7 +82,7 @@ enum CanvasCompareOutcome: Equatable, Sendable {
         let mockupPng: Data
         let appPng: Data
         let differences: [CompareDifference]
-        /// Differences the runtime left out (over its cap) or this client has no words for.
+        /// Differences the runtime left out (over its cap).
         let omitted: Int
     }
 
@@ -99,17 +106,13 @@ enum CanvasCompareOutcome: Equatable, Sendable {
               let mockupPng = (result["mockupPngBase64"] as? String).flatMap({ Data(base64Encoded: $0) }),
               let appPng = (result["appPngBase64"] as? String).flatMap({ Data(base64Encoded: $0) })
         else { return .failed(fallback) }
-        var omitted = (result["omitted"] as? NSNumber)?.intValue ?? 0
-        var differences: [CompareDifference] = []
-        for entry in listed {
-            guard let subject = (entry["subject"] as? String).flatMap(CompareDifference.Subject.init(rawValue:)),
-                  let property = (entry["property"] as? String).flatMap(CompareDifference.Property.init(rawValue:)),
-                  let mockup = entry["mockup"] as? String, let app = entry["app"] as? String
-            else {
-                omitted += 1
-                continue
-            }
-            differences.append(CompareDifference(subject: subject, property: property, mockup: mockup, app: app))
+        let omitted = (result["omitted"] as? NSNumber)?.intValue ?? 0
+        let differences = listed.compactMap { entry -> CompareDifference? in
+            guard let mockup = entry["mockup"] as? String, let app = entry["app"] as? String else { return nil }
+            return CompareDifference(
+                subject: (entry["subject"] as? String).flatMap(CompareDifference.Subject.init(rawValue:)),
+                property: (entry["property"] as? String).flatMap(CompareDifference.Property.init(rawValue:)),
+                mockup: mockup, app: app)
         }
         return .compared(
             Compared(appUrl: appUrl, mockupPng: mockupPng, appPng: appPng, differences: differences, omitted: omitted))

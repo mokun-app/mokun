@@ -36,13 +36,15 @@ final class CanvasCompareModelTests: XCTestCase {
         XCTAssertEqual(compared.omitted, 2)
     }
 
-    func testADifferenceTheClientHasNoWordsForCountsAsOmitted() {
+    func testADifferenceTheClientHasNoWordsForIsStillListed() {
         let unknown: [String: Any] = ["kind": "color", "subject": "sidebar", "property": "textColor", "mockup": "a", "app": "b"]
         guard case .compared(let compared) = CanvasCompareOutcome.decode(answer(differences: [unknown], omitted: 1)) else {
             return XCTFail("not a comparison")
         }
-        XCTAssertEqual(compared.differences, [])
-        XCTAssertEqual(compared.omitted, 2)
+        XCTAssertEqual(compared.differences, [CompareDifference(subject: nil, property: .textColor, mockup: "a", app: "b")])
+        XCTAssertTrue(compared.differences[0].line.contains("a") && compared.differences[0].line.contains("b"))
+        XCTAssertFalse(compared.differences[0].line.contains(CompareDifference.Property.textColor.label))
+        XCTAssertEqual(compared.omitted, 1)
     }
 
     func testAHostThatIsNotThisComputerAsksForConfirmation() {

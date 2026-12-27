@@ -6,7 +6,7 @@ final class MokunUserNotificationTests: XCTestCase {
         let previous = MokunUserNotification.Snapshot()
         let next = MokunUserNotification.Snapshot(
             permissionId: "call-1",
-            permissionToolName: "shell_exec",
+            permissionTitle: "Run this command?",
             sessionId: "s1"
         )
         let first = MokunUserNotification.actions(previous: previous, next: next, appIsActive: false)
@@ -16,7 +16,7 @@ final class MokunUserNotificationTests: XCTestCase {
                 .post(
                     id: MokunUserNotification.permissionIdentifier("call-1"),
                     title: "Mokun needs you",
-                    body: "shell_exec",
+                    body: "Run this command?",
                     sessionId: "s1"
                 )
             ]

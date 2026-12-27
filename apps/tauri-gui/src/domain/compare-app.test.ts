@@ -37,7 +37,6 @@ describe("readCompareOutcome", () => {
       appPng: "BBBB",
       differences: [
         {
-          kind: "color",
           subject: "button",
           property: "backgroundColor",
           mockup: "#0e7490",
@@ -75,13 +74,12 @@ describe("readCompareOutcome", () => {
     });
   });
 
-  it("counts a difference it has no words for as omitted, as Mac does", () => {
-    const unknown = { subject: "sidebar", property: "textColor", mockup: "a", app: "b" };
+  it("drops an entry without both values and counts only what the runtime left out", () => {
     const outcome = readCompareOutcome({
       kind: "ok",
-      result: { ...compared, differences: [unknown, { subject: "button" }], omitted: 1 }
+      result: { ...compared, differences: [{ subject: "button" }], omitted: 1 }
     });
-    expect(outcome).toMatchObject({ kind: "compared", differences: [], omitted: 3 });
+    expect(outcome).toMatchObject({ kind: "compared", differences: [], omitted: 1 });
   });
 
   it("fails on an answer that lacks a picture or lists no differences", () => {
@@ -184,5 +182,34 @@ describe("contracts/design-compare-vocabulary.json", () => {
         expect(line).not.toContain("canvasCompare.");
       }
     }
+  });
+});
+
+describe("a difference in words this client does not know", () => {
+  const outcome = readCompareOutcome({
+    kind: "ok",
+    result: {
+      success: true,
+      appUrl: "http://localhost:5173/",
+      mockupPngBase64: "AA",
+      appPngBase64: "BB",
+      differences: [
+        { subject: "sidebar", property: "textColor", mockup: "red", app: "blue" },
+        { subject: "button", property: "opacity", mockup: "1", app: "0.5" }
+      ],
+      omitted: 1
+    }
+  });
+
+  it("is listed as another difference with both values", () => {
+    expect(outcome).toMatchObject({ kind: "compared", omitted: 1 });
+    if (outcome.kind !== "compared") return;
+    expect(outcome.differences.map((difference) => differenceLine(difference))).toEqual([
+      "Other difference (mockup red · app blue)",
+      "Other difference (mockup 1 · app 0.5)"
+    ]);
+    expect(differenceLine(outcome.differences[0]!, "before")).toBe(
+      "Other difference (before red · now blue)"
+    );
   });
 });

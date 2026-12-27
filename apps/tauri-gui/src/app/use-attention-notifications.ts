@@ -74,6 +74,34 @@ type AgentRunEnd = AgentRunEndView;
 
 const NO_RUN_ENDS: AgentRunEnds = { foreground: null, background: null };
 
+/** What in the chat in front waits for the person. */
+function useAttentionSnapshot(view: ShellChatView): AttentionSnapshot {
+  const permission = view.pendingPermission;
+  const input = view.pendingUserInput;
+  const sessionId = view.focusedSessionId;
+  return useMemo<AttentionSnapshot>(
+    () => ({
+      permissionId: permission?.toolCallId ?? null,
+      // A prompt without dialog text carries the bare tool name as its title.
+      permissionTitle:
+        permission && permission.presentation.title !== permission.toolName
+          ? permission.presentation.title
+          : null,
+      userInputId: input?.id ?? null,
+      userInputQuestion: input?.question ?? null,
+      sessionId
+    }),
+    [
+      permission?.toolCallId,
+      permission?.toolName,
+      permission?.presentation.title,
+      input?.id,
+      input?.question,
+      sessionId
+    ]
+  );
+}
+
 export function useAttentionNotifications(
   view: ShellChatView,
   capability: CapabilityState,
@@ -82,20 +110,9 @@ export function useAttentionNotifications(
   agentRuns: AgentRunEnds = NO_RUN_ENDS
 ): void {
   const enabled = capability.available;
-  const permission = view.pendingPermission;
-  const input = view.pendingUserInput;
   const sessionId = view.focusedSessionId;
   const activity = view.sessionActivity;
-  const snapshot = useMemo<AttentionSnapshot>(
-    () => ({
-      permissionId: permission?.toolCallId ?? null,
-      permissionToolName: permission?.toolName ?? null,
-      userInputId: input?.id ?? null,
-      userInputQuestion: input?.question ?? null,
-      sessionId
-    }),
-    [permission?.toolCallId, permission?.toolName, input?.id, input?.question, sessionId]
-  );
+  const snapshot = useAttentionSnapshot(view);
   const previous = useRef<AttentionSnapshot>(snapshot);
   const current = useRef(snapshot);
   current.current = snapshot;

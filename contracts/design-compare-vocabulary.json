@@ -1,5 +1,5 @@
 {
-  "$comment": "The closed words a mockup-versus-app comparison names a difference with (compareMockupWithApp, packages/runtime/src/ipc/processors/design-compare-differences.ts). Clients word them in the user's language and count a difference with an unknown word as omitted; the runtime and client tests assert against this file.",
+  "$comment": "The closed words a mockup-versus-app comparison names a difference with (compareMockupWithApp, packages/runtime/src/ipc/processors/design-compare-differences.ts). Clients word them in the user's language and list a difference with an unknown word as a generic one with both values; the runtime and client tests assert against this file.",
   "subjects": [
     "heading",
     "button",

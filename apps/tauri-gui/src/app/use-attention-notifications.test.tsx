@@ -58,7 +58,7 @@ describe("useAttentionNotifications", () => {
     const { deliver, hook } = setup(false);
     hook.rerender({ view: viewWith({ pendingPermission: permission }) });
     expect(deliver).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "Mokun needs you", body: "shell_task" })
+      expect.objectContaining({ title: "Mokun needs you", body: permission.presentation.title })
     );
     hook.rerender({ view: viewWith({ pendingPermission: permission }) });
     expect(deliver).toHaveBeenCalledTimes(1);
@@ -91,7 +91,9 @@ describe("useAttentionNotifications", () => {
     act(() => {
       window.dispatchEvent(new Event("blur"));
     });
-    expect(deliver).toHaveBeenCalledWith(expect.objectContaining({ body: "shell_task" }));
+    expect(deliver).toHaveBeenCalledWith(
+      expect.objectContaining({ body: permission.presentation.title })
+    );
   });
 
   it("raises attention for a background chat whose activity flips to an ask", () => {
