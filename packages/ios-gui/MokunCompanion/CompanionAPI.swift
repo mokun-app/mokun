@@ -383,7 +383,8 @@ final class CompanionAPI: ObservableObject {
         // Only a reply that names a list replaces the one on screen and in the offline cache.
         let epoch = hostEpoch
         guard let reply = await rawAction("listSessions", params: [:]), epoch == hostEpoch,
-              let listed = Self.listedSessions(fromReply: reply.data, status: reply.status) else { return }
+              let list = Self.listReply(fromReply: reply.data, status: reply.status) else { return }
+        let listed = list.sessions
         // A code surface lists one repo's chats: it has no chat projects and must not
         // overwrite the drawer's cached chat list.
         guard !surface.isCode else {
@@ -392,15 +393,15 @@ final class CompanionAPI: ObservableObject {
         }
         let catalog = await fetchProjectCatalog() ?? projectCatalog
         guard epoch == hostEpoch else { return }
-        applyListing(listed, catalog: catalog)
+        applyListing(listed, catalog: catalog, unlisted: list.unlisted)
     }
 
     /// Takes over a complete chat list the computer answered with: the list on screen and in the cache,
     /// and what the phone keeps for chats that were in the list before and are not any more.
-    func applyListing(_ listed: [SessionSummary], catalog: [ChatProjectEntry]?) {
+    func applyListing(_ listed: [SessionSummary], catalog: [ChatProjectEntry]?, unlisted: [String]? = nil) {
         let ids = Set(listed.map(\.id))
         let before = sessions + designChats
-        let dropped = Set(before.filter(\.leavesListOnlyWhenGone).map(\.id)).subtracting(ids)
+        let dropped = Self.droppedChats(before, listed: ids, unlisted: unlisted)
         let returned = ids.subtracting(before.map(\.id))
         projectCatalog = catalog
         designChats = listed.filter(\.isDesignProject)

@@ -150,13 +150,18 @@ extension CompanionAPI {
 
     /// The runtime answers a scoped action for a chat it released (idle and
     /// unfocused — e.g. the Mac opened another chat meanwhile) with this
-    /// error. Focusing the chat loads it again; the caller retries once.
+    /// error. Focusing the chat loads it again; the caller retries once. The
+    /// error's `reason` names it; an older Mac sends only the text.
     nonisolated static func isSessionNotOpenReply(_ data: Data, status: Int) -> Bool {
         guard status != 200 else { return false }
-        struct ErrorBody: Decodable { let message: String? }
+        struct ErrorBody: Decodable {
+            let message: String?
+            let reason: String?
+        }
         struct Reply: Decodable { let error: ErrorBody? }
-        let message = (try? JSONDecoder().decode(Reply.self, from: data))?.error?.message ?? ""
-        return message.contains("is not open in this runtime")
+        guard let error = (try? JSONDecoder().decode(Reply.self, from: data))?.error else { return false }
+        if let reason = error.reason { return reason == "session_not_open" }
+        return error.message?.contains("is not open in this runtime") == true
     }
 
     /// Whether a not-open refusal for `target` is answered by focusing it and retrying. Only for the chat

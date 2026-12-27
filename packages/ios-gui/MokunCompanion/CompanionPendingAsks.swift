@@ -81,7 +81,9 @@ struct PendingPermission: Codable, Equatable {
         presentation = try? c.decodeIfPresent(PermissionPresentation.self, forKey: .presentation)
     }
 
-    var isSafetyFlagged: Bool { !(safetyWarning ?? "").isEmpty }
+    /// The runtime's verdict (`PermissionAskFlags`); the raw safety fields decide only for an older Mac.
+    var isRefused: Bool { presentation?.refused ?? (safetyLevel == "secret_write") }
+    var isSafetyFlagged: Bool { presentation?.flagged ?? !(safetyWarning ?? "").isEmpty }
 
     /// The agent's stated reason, trimmed; nil when it gave none.
     var agentPurpose: String? {
@@ -111,6 +113,10 @@ struct PermissionPresentation: Codable, Equatable, Hashable {
     let alwaysLabel: String
     /// Every scope in the runtime's order; empty when nothing may be remembered.
     let alwaysOptions: [PermissionAlwaysOption]
+    /// `PermissionAskFlags`: what may be answered. Nil from an older Mac.
+    var canAllow: Bool? = nil
+    var refused: Bool? = nil
+    var flagged: Bool? = nil
 }
 
 /// One argument of the call as the runtime words it (`mcp-argument-fields.ts`).

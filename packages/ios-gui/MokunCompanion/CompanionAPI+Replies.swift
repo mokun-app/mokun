@@ -23,8 +23,24 @@ extension CompanionAPI {
 
     /// The chats a `listSessions` reply names; nil when it names no list, which is not an empty one.
     nonisolated static func listedSessions(fromReply data: Data, status: Int) -> [SessionSummary]? {
+        listReply(fromReply: data, status: status)?.sessions
+    }
+
+    /// The whole answer of `listSessions`, with the chats it names as unlisted.
+    nonisolated static func listReply(fromReply data: Data, status: Int) -> SessionsResult? {
         struct Wrapper: Decodable { let result: SessionsResult? }
-        return answer(Wrapper.self, from: data, status: status)?.result?.sessions
+        return answer(Wrapper.self, from: data, status: status)?.result
+    }
+
+    /// The chats of `before` that a new list says are gone: neither listed nor `unlisted`. Without
+    /// `unlisted` (an older Mac) the row says whether its absence means that.
+    nonisolated static func droppedChats(
+        _ before: [SessionSummary], listed: Set<String>, unlisted: [String]?
+    ) -> Set<String> {
+        guard let unlisted else {
+            return Set(before.filter(\.leavesListOnlyWhenGone).map(\.id)).subtracting(listed)
+        }
+        return Set(before.map(\.id)).subtracting(listed).subtracting(unlisted)
     }
 }
 

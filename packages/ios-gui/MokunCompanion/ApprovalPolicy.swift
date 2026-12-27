@@ -38,10 +38,9 @@ struct ApprovalChoices: Equatable {
     var directRemember: PermissionAlwaysOption? { remember.count == 1 ? remember.first : nil }
 
     static func make(for ask: PendingPermission) -> ApprovalChoices {
-        let level = ask.safetyLevel ?? ""
-        let kind: Kind = level == "secret_write" ? .refused : (ask.dryRun != nil ? .dryRun : .command)
+        let kind: Kind = ask.isRefused ? .refused : (ask.dryRun != nil ? .dryRun : .command)
         return ApprovalChoices(
-            kind: kind, canAllow: kind != .refused, denyIsDefault: ask.isSafetyFlagged,
+            kind: kind, canAllow: ask.presentation?.canAllow ?? (kind != .refused), denyIsDefault: ask.isSafetyFlagged,
             remember: ask.presentation?.alwaysOptions ?? [])
     }
 }

@@ -37,12 +37,12 @@ extension CompanionAPI {
         return result?.runs
     }
 
-    private struct SuccessResult: Decodable {
+    struct SuccessResult: Decodable {
         let success: Bool?
         let error: String?
         /// Where a newer Mac puts the cause when it sends no `error`.
         let reason: String?
-        /// Set when `error` is a machine code and not a sentence.
+        /// The machine code of a refusal; an older Mac sends it as `error` too.
         let errorCode: String?
         let sessionId: String?
         /// A refused `runAgent`: the facts that stopped it.
@@ -68,17 +68,18 @@ extension CompanionAPI {
     private func outcome(_ result: SuccessResult?) -> CompanionAgentsFailure? {
         guard let result else { return CompanionAgentsFailure(message: String(localized: "No answer from the \(HostKind.current.name).")) }
         if result.success == true { return nil }
-        return CompanionAgentsFailure(message: failureMessage(result))
+        return CompanionAgentsFailure(message: Self.failureMessage(result))
     }
 
-    private func failureMessage(_ result: SuccessResult) -> String {
+    nonisolated static func failureMessage(_ result: SuccessResult) -> String {
         let cause = result.error?.nilIfEmpty ?? result.reason?.nilIfEmpty
         // The Mac answers a replaced ask with a code; the person reads a sentence.
         if cause == "stale_ask" {
             return String(localized: "This request was already answered or has changed. Open the run to see what it asks now.")
         }
         if !result.problems.isEmpty { return CompanionAgentProblemText.sentences(result.problems) }
-        if result.errorCode != nil { return CompanionAgentProblemText.unknown }
+        // An older Mac repeats the code as `error`; a sentence beside the code is shown.
+        if let code = result.errorCode, cause == nil || cause == code { return CompanionAgentProblemText.unknown }
         return cause ?? ""
     }
 
