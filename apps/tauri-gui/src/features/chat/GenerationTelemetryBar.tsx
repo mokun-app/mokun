@@ -96,6 +96,8 @@ function GenerationTelemetryBarView({
   const status = barStatus({ generating, scalars, loadingText, streamingText, surface, live });
   const now = useIdleClock(status.kind === "whimsicalIdle");
   const failure = status.kind === "failed" ? (live?.failure ?? null) : null;
+  // The failure row in the transcript says it; a second line would repeat it.
+  if (failure && live?.failureShown) return null;
   const label =
     failure?.title ??
     generationStatusLabel(status, now, surface, readSubmitTopic(scalars.submitTopic));
@@ -167,6 +169,7 @@ const TELEMETRY_SCALARS = [
 const sameLive = (a: LiveRail | undefined, b: LiveRail | undefined): boolean =>
   a?.hasHeader === b?.hasHeader &&
   a?.runningStep === b?.runningStep &&
+  a?.failureShown === b?.failureShown &&
   a?.failure?.title === b?.failure?.title &&
   a?.failure?.detail === b?.failure?.detail &&
   a?.failure?.icon === b?.failure?.icon;

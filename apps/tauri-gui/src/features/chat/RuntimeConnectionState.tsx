@@ -34,13 +34,17 @@ export interface ConnectionNoticeState {
  * screen while a Retry is pending, so Retry does not flash the welcome card.
  */
 export function useConnectionNotice(
-  view: { connection: StoreConnectionStatus; connectionFailure?: RuntimeFailureCode | null },
+  view: {
+    connection: StoreConnectionStatus;
+    connectionFailure?: RuntimeFailureCode | null;
+    asleep?: boolean;
+  },
   onRetry: (() => void) | undefined,
   /** The project whose runtime is being opened: named while the connect is pending. */
   opening?: string,
   graceMs: number = CONNECT_GRACE_MS
 ): ConnectionNoticeState {
-  const { connection, connectionFailure = null } = view;
+  const { connection, connectionFailure = null, asleep = false } = view;
   const pending = isPendingConnection(connection);
   const [pendingSince, setPendingSince] = useState<number | null>(null);
   const [now, setNow] = useState(0);
@@ -63,7 +67,14 @@ export function useConnectionNotice(
   }, [connection]);
 
   const pendingForMs = pendingSince === null ? 0 : Math.max(0, now - pendingSince);
-  const derived = connectionNotice(connection, pendingForMs, graceMs, opening, connectionFailure);
+  const derived = connectionNotice(
+    connection,
+    pendingForMs,
+    graceMs,
+    opening,
+    connectionFailure,
+    asleep
+  );
   const retrying = retryNotice !== null && pending;
   const notice = derived ?? (retrying ? retryNotice : null);
 
@@ -101,7 +112,11 @@ export function RuntimeConnectionState({
         disabled={retrying}
         onClick={retry}
       >
-        {retrying ? uiText("chat.common.retrying") : uiText("chat.common.retry")}
+        {notice.kind === "asleep"
+          ? uiText("projectHome.code.start")
+          : retrying
+            ? uiText("chat.common.retrying")
+            : uiText("chat.common.retry")}
       </Button>
     ) : null;
   if (layout === "banner") {

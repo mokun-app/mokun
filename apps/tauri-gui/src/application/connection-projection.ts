@@ -2,7 +2,11 @@
 
 import type { ConnectionStatus } from "../infrastructure/runtime/runtime-client.js";
 import { runtimeFailureCode, type RuntimeFailureCode } from "../domain/runtime-failure.js";
-import type { StoreConnectionStatus } from "./chat-store-view.js";
+import {
+  INITIAL_CHAT_STORE_VIEW,
+  type ChatStoreView,
+  type StoreConnectionStatus
+} from "./chat-store-view.js";
 
 export interface ConnectionProjection {
   connection: StoreConnectionStatus;
@@ -19,4 +23,11 @@ export function projectConnection(status: ConnectionStatus): ConnectionProjectio
         : null,
     runtimeAttached: status.state === "ready" && status.info.ownership === "attached"
   };
+}
+
+/** The view of a folder that cannot be connected: its error alone, nothing read from another. */
+export function withoutFolder(view: ChatStoreView): ChatStoreView {
+  const { connection, connectionFailure } = view;
+  if (connection !== "failed" && connection !== "incompatible") return view;
+  return { ...INITIAL_CHAT_STORE_VIEW, connection, connectionFailure };
 }

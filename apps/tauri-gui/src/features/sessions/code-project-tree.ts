@@ -237,6 +237,36 @@ export function codeFolderAsleep(
   return node.id !== activeId && !runtimes.pooled.has(node.id);
 }
 
+/** The folder in front without a runtime: put to sleep, or one that cannot be reached. */
+export type CodeFrontState = "asleep" | "failed" | null;
+
+export function codeFrontState(view: {
+  asleep?: boolean | undefined;
+  connection: string;
+}): CodeFrontState {
+  if (view.asleep) return "asleep";
+  return ["failed", "incompatible", "stopped"].includes(view.connection) ? "failed" : null;
+}
+
+/** What the row of one folder says about its runtime. */
+export function codeRowState(
+  node: CodeProjectNode,
+  activeId: string | null,
+  config: {
+    frontState?: CodeFrontState | undefined;
+    runtimes: WorkspaceRuntimes;
+    activeSessions: readonly unknown[] | null;
+  }
+): { quiet: CodeFrontState; loading: boolean } {
+  const own = node.id === activeId ? (config.frontState ?? null) : null;
+  const asleep = codeFolderAsleep(node, activeId, config.runtimes);
+  return {
+    quiet: asleep ? "asleep" : own,
+    // The folder in front lists nothing until its runtime serves it: loading, not empty.
+    loading: node.id === activeId && own === null && config.activeSessions === null
+  };
+}
+
 /** Whether "Put to sleep" is offered: a working chat is never the price of a slot. */
 export type CodeSleepVerdict = "allowed" | "working" | "terminalRunning" | "asleep";
 

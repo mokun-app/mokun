@@ -24,7 +24,7 @@ import {
   pauseForCredential,
   type ModelTab
 } from "./provider-model-rows.js";
-import { providerHeaderStatus } from "./provider-pane-rows.js";
+import { needsAddress, providerHeaderStatus } from "./provider-pane-rows.js";
 import {
   autoRefreshModelsOff,
   reliabilityTierFrom,
@@ -54,26 +54,48 @@ export interface ProviderDetailProps {
   commands: ProviderCommands;
   models: ProviderModelsState;
   credentialsAvailable: boolean;
-  storeName: string;
+  storeName: string | null;
   chatgptPlan: ChatgptPlanActions | undefined;
   searchRef: RefObject<HTMLInputElement | null>;
   onRemove: (() => void) | undefined;
+}
+
+/**
+ * What the detail knows of the provider's server. An endpoint without an address has no list, no
+ * answer and nothing to check: what was recorded for it is not said.
+ */
+function serverFacts(props: ProviderDetailProps) {
+  const { entry, row, status, models } = props;
+  const unaddressed = needsAddress(entry.id, props.settings);
+  const answer = unaddressed ? undefined : status;
+  return {
+    unaddressed,
+    status: answer,
+    catalog: unaddressed ? [] : (models.catalogFor(entry.id) ?? props.fallbackModels),
+    // The banner already says why it does not answer.
+    modelsError: unaddressed || answer?.state === "unreachable" ? null : models.error,
+    canCheck: !unaddressed && (row.kind !== "plan" || row.credential !== "missing"),
+    header: providerHeaderStatus(row, answer, undefined, undefined, unaddressed)
+  };
 }
 
 function emptyKind(
   row: ConnectedProviderRow,
   catalogSize: number,
   checkedCount: number,
-  loading: boolean
+  loading: boolean,
+  unaddressed: boolean
 ): ModelsEmpty {
+  if (unaddressed && checkedCount === 0) return "needsAddress";
   if (catalogSize > 0 || checkedCount > 0) return null;
   if (row.credential === "missing") return "needsCredential";
   return loading ? null : "none";
 }
 
 export function ProviderDetail(props: ProviderDetailProps): JSX.Element {
-  const { mode, entry, row, status, edits, commands, models } = props;
-  const catalog = models.catalogFor(entry.id) ?? props.fallbackModels;
+  const { mode, entry, row, edits, commands, models } = props;
+  const server = serverFacts(props);
+  const { catalog, status, canCheck } = server;
   const [tab, setTab] = useState<ModelTab | null>(null);
   const [query, setQuery] = useState("");
   useEffect(() => {
@@ -94,7 +116,6 @@ export function ProviderDetail(props: ProviderDetailProps): JSX.Element {
   const rows = buildModelRows({ ...base, tab: shownTab });
   const listAge =
     status && status.catalogFetchedAt !== null ? relativeOpened(status.catalogFetchedAt) : null;
-  const canCheck = row.kind !== "plan" || row.credential !== "missing";
   const keyed = entry.keyedCredentials === true || row.kind === "apiKey";
 
   return (
@@ -104,7 +125,7 @@ export function ProviderDetail(props: ProviderDetailProps): JSX.Element {
         providerId={entry.id}
         name={props.name}
         description={entry.description}
-        status={providerHeaderStatus(row, status)}
+        status={server.header}
         serves={row.isLive}
         checking={commands.checking}
         onCheck={canCheck ? () => commands.check(entry) : undefined}
@@ -150,9 +171,9 @@ export function ProviderDetail(props: ProviderDetailProps): JSX.Element {
         onQuery={setQuery}
         searchRef={props.searchRef}
         loading={models.loading}
-        error={models.error}
+        error={server.modelsError}
         onReload={models.refresh}
-        empty={emptyKind(row, catalog.length, checkedCount, models.loading)}
+        empty={emptyKind(row, catalog.length, checkedCount, models.loading, server.unaddressed)}
         pausedCount={rows.pausedCount}
         staleNote={
           listAge && autoRefreshModelsOff(props.settings)

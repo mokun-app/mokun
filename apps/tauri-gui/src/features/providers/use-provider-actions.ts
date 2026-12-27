@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
+import { needsAddress } from "./provider-pane-rows.js";
 import { secretFieldForProvider } from "../../domain/provider-credentials.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -86,6 +87,28 @@ function useAttempts(selectedId: string | null): [Attempt, (id: string, next: At
   return [shown, (id, next) => setAttempts((prev) => ({ ...prev, [id]: next }))];
 }
 
+/** Asks the provider with the stored key and says what it answered; the failure, if any. */
+async function testSavedKey(
+  actions: ProviderActions,
+  models: ProviderModelsState,
+  announcer: Announcer,
+  entry: ProviderEntry
+): Promise<string | null> {
+  const result = await actions.test(entry.id);
+  if (result.models?.length) models.adopt(entry.id, result.models);
+  if (result.success) {
+    announcer.announce(
+      uiText("providerPane.announce.keyWorks", {
+        name: entry.name,
+        count: result.models?.length ?? 0
+      })
+    );
+    return null;
+  }
+  announcer.announce(uiText("providerPane.announce.keyRejected", { name: entry.name }), true);
+  return result.error ?? uiText("providers.view.testFailed");
+}
+
 export function useProviderCommands(input: {
   actions: ProviderActions;
   settingsActions: ProviderSettingsActions;
@@ -124,21 +147,9 @@ export function useProviderCommands(input: {
           await storeProviderKey(ports, entry, key);
           const field = secretFieldForProvider(entry.id);
           if (field) setPresent(field, true);
-          const result = await actions.test(entry.id);
-          if (result.models?.length) models.adopt(entry.id, result.models);
-          if (result.success) {
-            announcer.announce(
-              uiText("providerPane.announce.keyWorks", {
-                name: entry.name,
-                count: result.models?.length ?? 0
-              })
-            );
-          } else {
-            failure = result.error ?? uiText("providers.view.testFailed");
-            announcer.announce(
-              uiText("providerPane.announce.keyRejected", { name: entry.name }),
-              true
-            );
+          // A key alone reaches nothing while the address is still to come.
+          if (!needsAddress(entry.id, data.settings)) {
+            failure = await testSavedKey(actions, models, announcer, entry);
           }
           await data.reload();
         } catch (error) {
@@ -155,7 +166,7 @@ export function useProviderCommands(input: {
       void actions
         .getModels(entry.id)
         .then((result) => {
-          if (result.models.length > 0) models.adopt(entry.id, result.models);
+          if (!result.error && result.models.length > 0) models.adopt(entry.id, result.models);
           setCheckAttempt(entry.id, { busy: false, error: result.error ?? null });
           if (result.error) announcer.announce(`${entry.name}: ${result.error}`, true);
           else

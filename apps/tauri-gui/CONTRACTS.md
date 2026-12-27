@@ -190,6 +190,9 @@ Rules:
   only a provisional or just-filed row is placed locally until the next listing;
 - the folded row of an automation's runs shows one status by the rank of
   `contracts/automation-fold-rank.json` (`automation-fold.test.ts`, shared with the Mac);
+- a runtime the person put to sleep is `asleep`, not a failure: "Start" (the same
+  retry) wakes it. A folder that cannot be connected shows its error alone, never
+  the transcript read from another folder;
 - absence means unchanged; explicit null means clear where defined by the wire;
 - optimistic state must reconcile with the canonical backend response;
 - stale async work is scoped to connection, runtime, session and request identity;

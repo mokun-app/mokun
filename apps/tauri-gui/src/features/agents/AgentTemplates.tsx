@@ -147,7 +147,12 @@ export function AgentTemplates({
   onPickFolder
 }: {
   mode: ThemeMode;
-  commands: { templates: AgentTemplatesState; editor: Pick<AgentEditorServices, "suggestName"> };
+  commands: {
+    templates: AgentTemplatesState;
+    editor: Pick<AgentEditorServices, "suggestName">;
+    /** A code workspace: an automation starts with `@` only, so a template brings no trigger. */
+    triggersHidden: boolean;
+  };
   /** The project a picked agent will live in; absent = the one on screen. */
   home?: string | null | undefined;
   onPick: (prefill: AgentPrefill) => void;
@@ -165,7 +170,7 @@ export function AgentTemplates({
   const pick = async (template: AgentTemplateView, folder: string | null): Promise<void> => {
     const answer = await commands.editor.suggestName(template.title, template.handle, home);
     const chosen = folder ? templateWithFolder(template, folder) : template;
-    onPick(templatePrefill(chosen, answer?.name ?? template.handle));
+    onPick(templatePrefill(chosen, answer?.name ?? template.handle, !commands.triggersHidden));
   };
   return (
     <section aria-label={uiText("agents.templates.title")} style={{ display: "grid", gap: 10 }}>
@@ -190,7 +195,8 @@ export function AgentTemplates({
             template={template}
             states={templates.connectors}
             onPick={() => {
-              if (!onPickFolder || !templateAsksFolder(template)) {
+              const watches = !commands.triggersHidden && templateAsksFolder(template);
+              if (!onPickFolder || !watches) {
                 void pick(template, null);
                 return;
               }

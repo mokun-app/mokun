@@ -66,6 +66,8 @@ export function Reveal({
     <div
       ref={rootRef}
       className="cx-reveal"
+      // The one column is as wide as the box: the implicit track would grow to the longest line.
+      style={{ gridTemplateColumns: "minmax(0, 1fr)" }}
       data-open={shown}
       data-clip={!settled || !open}
       {...(open ? {} : { inert: true, "aria-hidden": true })}

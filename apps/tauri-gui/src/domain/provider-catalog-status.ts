@@ -6,7 +6,13 @@
 
 import { isRecord } from "./is-record.js";
 
-export const PROVIDER_CATALOG_STATES = ["ok", "stale", "unreachable", "unchecked"] as const;
+export const PROVIDER_CATALOG_STATES = [
+  "ok",
+  "stale",
+  "unreachable",
+  "unchecked",
+  "notSetUp"
+] as const;
 
 export type ProviderCatalogState = (typeof PROVIDER_CATALOG_STATES)[number];
 

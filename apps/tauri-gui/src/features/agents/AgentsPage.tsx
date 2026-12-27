@@ -259,16 +259,14 @@ function AgentsOverview({
       {noAgents ? list : null}
       {noAgents && inboxEmpty ? null : inbox}
       {noAgents ? null : list}
-      {commands.triggersHidden ? null : (
-        <AgentTemplates
-          mode={mode}
-          commands={commands}
-          home={newHome}
-          onPick={onNew}
-          onConnect={onConnect}
-          onPickFolder={onPickFolder}
-        />
-      )}
+      <AgentTemplates
+        mode={mode}
+        commands={commands}
+        home={newHome}
+        onPick={onNew}
+        onConnect={onConnect}
+        onPickFolder={onPickFolder}
+      />
     </DestinationPage>
   );
 }

@@ -10,7 +10,6 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { withUnseenCompletions } from "../application/session-activity.js";
 import {
   INITIAL_SESSION_STORE,
   catalogReplaced,
@@ -25,23 +24,16 @@ import type { ProjectHomeTab } from "../application/project-home.js";
 import { useStableActions } from "../features/chat/stable-actions.js";
 import type { CodeTreeConfig } from "../features/sessions/CodeProjectTree.js";
 import {
-  NO_WORKSPACE_RUNTIMES,
   codeChatActivity,
-  readWorkspaceRuntimes,
+  codeFrontState,
   type CodeFolder,
   type WorkspaceRuntimes
 } from "../features/sessions/code-project-tree.js";
 import type { WelcomeRecentSpace } from "../features/welcome/WelcomeRecentSpaceRow.js";
 import { uiText } from "../i18n/ui-text.js";
-import {
-  desktopBridgeAvailable,
-  onKeepAliveResync,
-  revealWorkspace
-} from "../infrastructure/tauri/desktop-bridge.js";
-import {
-  probeWorkspaceRuntimes,
-  sleepWorkspaceRuntime
-} from "../infrastructure/tauri/workspace-runtimes-bridge.js";
+import { desktopBridgeAvailable, revealWorkspace } from "../infrastructure/tauri/desktop-bridge.js";
+import { sleepWorkspaceRuntime } from "../infrastructure/tauri/workspace-runtimes-bridge.js";
+import { useRowActivity, useWorkspaceRuntimes } from "./use-code-tree-runtimes.js";
 import type { ShellNodesInput } from "./use-shell-nodes.js";
 
 const NO_SPACES: WelcomeRecentSpace[] = [];
@@ -110,52 +102,6 @@ function useWorkspaceChats(
   return rows;
 }
 
-/** The probe of the other folders' runtimes, re-asked on the triggers above. */
-function useWorkspaceRuntimes(
-  enabled: boolean,
-  ready: boolean,
-  workspaceRoot: string,
-  listRevision: number
-): { runtimes: WorkspaceRuntimes; refresh: () => void } {
-  const [runtimes, setRuntimes] = useState<WorkspaceRuntimes>(NO_WORKSPACE_RUNTIMES);
-  const [asked, setAsked] = useState(0);
-  const refresh = useCallback(() => setAsked((value) => value + 1), []);
-  useEffect(() => {
-    if (!enabled) {
-      setRuntimes(NO_WORKSPACE_RUNTIMES);
-      return;
-    }
-    let current = true;
-    void probeWorkspaceRuntimes().then(
-      (raw) => {
-        if (current) setRuntimes(readWorkspaceRuntimes(raw));
-      },
-      () => undefined
-    );
-    return () => {
-      current = false;
-    };
-  }, [enabled, asked, ready, workspaceRoot, listRevision]);
-  // The shell let a parked runtime go (the pool was full): the tree says Asleep again.
-  useEffect(() => {
-    if (!enabled) return;
-    let current = true;
-    let stop: (() => void) | null = null;
-    void onKeepAliveResync(refresh).then(
-      (unlisten) => {
-        if (current) stop = unlisten;
-        else unlisten();
-      },
-      () => undefined
-    );
-    return () => {
-      current = false;
-      stop?.();
-    };
-  }, [enabled, refresh]);
-  return { runtimes, refresh };
-}
-
 export interface CodeTree {
   config: CodeTreeConfig | undefined;
   /** Every row's status: the live one of the folder in front, else the probed one. */
@@ -210,19 +156,11 @@ function codeFolders(spaces: readonly WelcomeRecentSpace[]): CodeFolder[] {
 }
 
 /**
- * What a row does with its folder, and the routing to another folder: it comes to the front
- * through its recents lease, then — once a new connection is ready — the chat is focused or a
- * new one started there.
+ * Brings a folder to the front through its recents lease (or wakes the one in front), then,
+ * once a new connection is ready, does what was asked there.
  */
-function useCodeTreeRouting(
-  input: ShellNodesInput,
-  treeSessions: readonly SessionSummary[],
-  actions: TreeActions,
-  runtimes: WorkspaceRuntimes,
-  refresh: () => void
-) {
+function useFolderSwitch(input: ShellNodesInput, spaces: readonly WelcomeRecentSpace[]) {
   const { commands, view, workspaceRoot } = input;
-  const spaces = input.recentSpaces ?? NO_SPACES;
   const ready = view.connection === "ready";
   const connectionId = view.stream.connectionId;
   const [pending, setPending] = useState<Pending | null>(null);
@@ -243,13 +181,39 @@ function useCodeTreeRouting(
 
   const isActive = (root: string): boolean =>
     workspaceRoot.length > 0 && isSamePath(root, workspaceRoot);
+  // In front without a runtime: waking it is the retry, and what was asked follows.
+  const asleep = view.asleep === true;
+  const isServed = (root: string): boolean => isActive(root) && !asleep;
   const bringToFront = (folder: CodeFolder, then: Pending["then"] | null): boolean => {
+    if (asleep && isActive(folder.root)) {
+      if (then) setPending({ from: connectionId, then });
+      commands.retryConnection();
+      return true;
+    }
     const space = spaces.find((entry) => entry.id === folder.recentId);
     if (!space) return false;
     if (then) setPending({ from: connectionId, then });
     input.onOpenRecent?.(space);
     return true;
   };
+  return { asleep, isActive, isServed, bringToFront };
+}
+
+/**
+ * What a row does with its folder, and the routing to another folder: it comes to the front
+ * through its recents lease, then — once a new connection is ready — the chat is focused or a
+ * new one started there.
+ */
+function useCodeTreeRouting(
+  input: ShellNodesInput,
+  treeSessions: readonly SessionSummary[],
+  actions: TreeActions,
+  runtimes: WorkspaceRuntimes,
+  refresh: () => void
+) {
+  const { commands, workspaceRoot } = input;
+  const spaces = input.recentSpaces ?? NO_SPACES;
+  const { asleep, isActive, isServed, bringToFront } = useFolderSwitch(input, spaces);
   // A home opens at once. Its runtime is attached only when one is parked (a sleeping folder
   // reads Asleep with "Start", the Mac's `openHome`); an own runtime is never started by looking.
   const openHome = (folder: CodeFolder, target?: { tab: ProjectHomeTab }): void => {
@@ -268,10 +232,10 @@ function useCodeTreeRouting(
     },
     onStartHome: (folder: CodeFolder) => {
       // "Start" of a sleeping folder: its runtime comes up, the home stays.
-      if (!isActive(folder.root)) bringToFront(folder, { kind: "home" });
+      if (!isServed(folder.root)) bringToFront(folder, { kind: "home" });
     },
     onStartChatHere: async (folder: CodeFolder, request: StartRequest) => {
-      if (isActive(folder.root)) {
+      if (isServed(folder.root)) {
         await input.commands.startChat(request);
         input.chatDestination?.leave();
       } else if (!bringToFront(folder, { kind: "start", request })) {
@@ -279,7 +243,7 @@ function useCodeTreeRouting(
       }
     },
     onNewChatIn: (folder: CodeFolder) => {
-      if (isActive(folder.root)) actions.onCreateSession();
+      if (isServed(folder.root)) actions.onCreateSession();
       else bringToFront(folder, { kind: "new" });
     },
     onReveal: (folder: CodeFolder) => {
@@ -298,8 +262,11 @@ function useCodeTreeRouting(
       if (space) input.onRemoveRecent?.(space);
     },
     openChat: (sessionId: string): boolean => {
-      const root = treeSessions.find((session) => session.id === sessionId)?.workspaceRoot;
-      if (!root || !workspaceRoot || isActive(root)) return false;
+      const own = asleep && commands.sessions.sessions.some((session) => session.id === sessionId);
+      const root = own
+        ? workspaceRoot
+        : treeSessions.find((session) => session.id === sessionId)?.workspaceRoot;
+      if (!root || !workspaceRoot || isServed(root)) return false;
       const folder = codeFolders(spaces).find((entry) => isSamePath(entry.root, root));
       return folder ? bringToFront(folder, { kind: "focus", sessionId }) : false;
     }
@@ -317,17 +284,9 @@ export function useCodeTreeConfig(
   const revision = view.sessionListRevision;
   const native = enabled && desktopBridgeAvailable();
   const { runtimes, refresh } = useWorkspaceRuntimes(native, ready, workspaceRoot, revision);
-  const unseen = view.stream.scalars.unseenCompletions;
-  const liveActivity = useMemo(
-    () => withUnseenCompletions(view.sessionActivity, unseen),
-    [view.sessionActivity, unseen]
-  );
+  const { liveActivity, rowActivity } = useRowActivity(view, enabled, runtimes);
   const terminalTabs = input.inspectorCommands.terminalTabs;
   const terminalRoots = useCallback(() => terminalTabs?.heldRoots() ?? [], [terminalTabs]);
-  const rowActivity = useMemo(
-    () => (enabled ? codeChatActivity(liveActivity, runtimes) : liveActivity),
-    [enabled, liveActivity, runtimes]
-  );
   const spaces = input.recentSpaces ?? NO_SPACES;
   const folders = useMemo(() => codeFolders(spaces), [spaces]);
   const active = useMemo(
@@ -370,6 +329,7 @@ export function useCodeTreeConfig(
             active,
             activeSessions,
             sessions: treeSessions,
+            frontState: codeFrontState(view),
             runtimes,
             liveActivity,
             platform: input.platform ?? "linux",
@@ -387,6 +347,8 @@ export function useCodeTreeConfig(
       active,
       activeSessions,
       treeSessions,
+      view.asleep,
+      view.connection,
       runtimes,
       liveActivity,
       input.platform,

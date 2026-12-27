@@ -162,6 +162,7 @@ export interface ChatViewProps {
     | "onOpenSkills"
     | "onOpenMcp"
     | "onSearchFiles"
+    | "asleep"
     | "prompts"
     | "modeSlot"
     | "suggestions"
@@ -181,7 +182,6 @@ function thinkingPickerOf(
 ): ThinkingChoice | undefined {
   return variants.length > 0 ? { variants, mode: mode ?? null, onSelect } : undefined;
 }
-
 /** Browser fallback picker; inside Tauri the native multi-file picker keeps paths in Rust (grants) and never reads bytes into the heap. */
 function AttachFilesInput(props: {
   inputRef: RefObject<HTMLInputElement | null>;
@@ -285,7 +285,7 @@ export function ChatView({
   const subAgentsRaw = view.stream.scalars.activeSubAgents;
   const activeSubAgents = useMemo(() => readActiveSubAgents(subAgentsRaw), [subAgentsRaw]);
   const liveTurn = view.stream.liveTurn;
-  const liveRail = useLiveRail(generating, view.stream);
+  const liveRail = useLiveRail(generating, view.stream, talking);
   const hasMessages = view.stream.messages.length > 0;
   const submitTopic = readSubmitTopic(view.stream.scalars.submitTopic);
   const liveActive = liveTurn !== null || view.stream.streamingText !== null || generating;
@@ -386,7 +386,7 @@ export function ChatView({
       {/* Browser fallback picker; inside Tauri the native multi-file picker
           keeps paths in Rust (grants) and never reads bytes into the heap. */}
       <AttachFilesInput inputRef={fileInputRef} onFiles={attachmentActions.attachFiles} />
-      {canResume && onResume ? (
+      {canResume && onResume && !liveRail.failureContinues ? (
         <ResumeButton mode={mode} unavailableReason={resumeUnavailableReason} onResume={onResume} />
       ) : null}
       <GenerationTelemetryBar

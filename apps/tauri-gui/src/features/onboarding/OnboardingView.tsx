@@ -15,7 +15,7 @@ import { uiText } from "../../i18n/ui-text.js";
 import { usePersonalization } from "../personalization/use-personalization.js";
 import { mergeBrought } from "../import/import-brought.js";
 import type { ImportKept } from "../import/use-import-flow.js";
-import { credentialStoreName } from "../providers/provider-pane-rows.js";
+import { onboardingKeyText, useKeyStoreName } from "../providers/key-store-text.js";
 import { BringStep } from "./BringStep.js";
 import { ConnectStep } from "./ConnectStep.js";
 import { ModelStep } from "./ModelStep.js";
@@ -62,10 +62,13 @@ export type OnboardingPicks = Pick<OnboardingSummary, "model" | "connectors" | "
 const RUNTIME_STEPS: ReadonlySet<OnboardingStep> = new Set(["model", "bring", "connect", "you"]);
 
 /** The footer's hint of a step and whether a lock glyph goes with it. */
-function footerHint(step: OnboardingStep, store: string): { text: string; lock: boolean } | null {
+function footerHint(
+  step: OnboardingStep,
+  store: string | null
+): { text: string; lock: boolean } | null {
   switch (step) {
     case "model":
-      return { text: uiText("onboarding.model.keyStore", { store }), lock: true };
+      return { text: onboardingKeyText(store), lock: true };
     case "bring":
       return { text: uiText("onboarding.bring.hint"), lock: true };
     case "connect":
@@ -185,7 +188,7 @@ export function OnboardingView({
     }
   })();
 
-  const hint = footerHint(step, credentialStoreName(platform));
+  const hint = footerHint(step, useKeyStoreName(platform, deps.setup.credentials, picks));
   return (
     <div
       ref={root}

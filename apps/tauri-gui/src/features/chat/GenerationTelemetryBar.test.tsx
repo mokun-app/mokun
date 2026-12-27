@@ -10,6 +10,8 @@ const live = (over: Partial<LiveRail>): LiveRail => ({
   hasHeader: false,
   runningStep: null,
   failure: null,
+  failureShown: false,
+  failureContinues: false,
   ...over
 });
 

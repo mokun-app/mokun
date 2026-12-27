@@ -29,6 +29,7 @@ const en = {
     showFewer: "Show fewer",
     loadFailed: "Providers could not be loaded.",
     keyStore: "Keys are stored in {{store}}, never in a file.",
+    keyUntilQuit: "Keys are kept until Mokun quits, never in a file.",
     status: {
       checking: "Looking for model servers…",
       running: "Running",
@@ -165,6 +166,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       showFewer: "Weniger anzeigen",
       loadFailed: "Die Anbieter konnten nicht geladen werden.",
       keyStore: "Schlüssel liegen in {{store}}, nie in einer Datei.",
+      keyUntilQuit: "Schlüssel bleiben bis zum Beenden von Mokun und stehen nie in einer Datei.",
       status: {
         checking: "Suche nach Modellservern…",
         running: "Läuft",
@@ -300,6 +302,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       showFewer: "Mostrar menos",
       loadFailed: "No se pudieron cargar los proveedores.",
       keyStore: "Las claves se guardan en {{store}}, nunca en un archivo.",
+      keyUntilQuit: "Las claves se conservan hasta cerrar Mokun, nunca en un archivo.",
       status: {
         checking: "Buscando servidores de modelos…",
         running: "En ejecución",
@@ -437,6 +440,8 @@ export const onboarding: SectionCatalogs<typeof en> = {
       showFewer: "Afficher moins",
       loadFailed: "Les fournisseurs n’ont pas pu être chargés.",
       keyStore: "Les clés sont enregistrées dans {{store}}, jamais dans un fichier.",
+      keyUntilQuit:
+        "Les clés sont conservées jusqu’à la fermeture de Mokun, jamais dans un fichier.",
       status: {
         checking: "Recherche de serveurs de modèles…",
         running: "En cours d’exécution",
@@ -573,6 +578,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       showFewer: "表示を減らす",
       loadFailed: "プロバイダを読み込めませんでした。",
       keyStore: "キーは{{store}}に保存され、ファイルには保存されません。",
+      keyUntilQuit: "キーは Mokun を終了するまで保持され、ファイルには保存されません。",
       status: {
         checking: "モデルサーバを探しています…",
         running: "実行中",
@@ -703,6 +709,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       showFewer: "显示更少",
       loadFailed: "无法加载提供商。",
       keyStore: "密钥保存在{{store}}中，绝不会写入文件。",
+      keyUntilQuit: "密钥仅保留到退出 Mokun 为止，绝不会写入文件。",
       status: {
         checking: "正在查找模型服务器…",
         running: "运行中",

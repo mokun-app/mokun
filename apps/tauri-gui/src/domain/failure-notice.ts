@@ -61,6 +61,19 @@ export function liveFailureNotice(messages: readonly NoticeRow[]): FailureNotice
   return null;
 }
 
+/**
+ * Whether the last turn's failure row offers Continue: it does unless an answer followed it
+ * (`answeredLater` of the row's scope).
+ */
+export function lastFailureOffersContinue(messages: readonly NoticeRow[]): boolean {
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const message = messages[i]!;
+    if (message.role === "user" || message.role === "assistant") return false;
+    if (systemFailureNotice(message)) return true;
+  }
+  return false;
+}
+
 /** Where the runtime says a provider failure is fixed (`remedy` of a failure notice or a refused send). */
 export type ProviderRemedy = "open_providers" | "pick_model";
 

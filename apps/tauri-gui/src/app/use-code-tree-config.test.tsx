@@ -22,7 +22,7 @@ const spaces: WelcomeRecentSpace[] = ["alpha", "beta", "gamma"].map((name, index
   lastOpened: 10 - index
 }));
 
-function setup() {
+function setup(view: Record<string, unknown> = {}) {
   const chatDestination = { openCodeHome: vi.fn(), leave: vi.fn(), destination: null };
   const onOpenRecent = vi.fn();
   const input = {
@@ -30,13 +30,15 @@ function setup() {
       sessions: { sessions: [] },
       selectSession: vi.fn(),
       createSession: vi.fn(),
-      startChat: vi.fn()
+      startChat: vi.fn(),
+      retryConnection: vi.fn()
     },
     view: {
       connection: "ready",
       sessionListRevision: 0,
       sessionActivity: {},
-      stream: { connectionId: "c1", scalars: {} }
+      stream: { connectionId: "c1", scalars: {} },
+      ...view
     },
     workspaceRoot: "/work/alpha",
     workspaceName: "alpha",
@@ -100,5 +102,31 @@ describe("a code folder's row opens its home", () => {
     await waitFor(() =>
       expect(input.commands.startChat).toHaveBeenCalledWith({ ...request, returnToDraft: true })
     );
+  });
+});
+
+describe("the folder in front put to sleep", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const asleep = { connection: "stopped", asleep: true };
+
+  it("reads as asleep, and Start wakes it", () => {
+    const { hook, input, onOpenRecent } = setup(asleep);
+    expect(hook.result.current.config?.frontState).toBe("asleep");
+    act(() => hook.result.current.home.onStart(folder("alpha")));
+    expect(input.commands.retryConnection).toHaveBeenCalledTimes(1);
+    expect(onOpenRecent).not.toHaveBeenCalled();
+  });
+
+  it("is woken before a new chat starts there", () => {
+    const { hook, input } = setup(asleep);
+    act(() => hook.result.current.config?.onNewChatIn(folder("alpha")));
+    expect(input.commands.retryConnection).toHaveBeenCalledTimes(1);
+    expect(input.commands.createSession).not.toHaveBeenCalled();
+  });
+
+  it("says nothing of sleep while it is connected", () => {
+    const { hook } = setup();
+    expect(hook.result.current.config?.frontState).toBeNull();
   });
 });

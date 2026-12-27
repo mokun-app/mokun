@@ -40,12 +40,18 @@ describe("buildModelRows", () => {
   });
 
   it("keeps a checked model the provider no longer lists", () => {
-    const { rows } = buildModelRows(input({ catalog: ["b"], tab: "menu" }));
-    expect(rows.map((row) => row.model)).toEqual(["glm-flash"]);
+    const { rows } = buildModelRows(input({ catalog: ["b"] }));
+    expect(rows.map((row) => row.model)).toEqual(["glm-flash", "b"]);
+  });
+
+  it("keeps a short list whole: it has no tabs to leave the checked models with", () => {
+    const { rows } = buildModelRows(input({ tab: "menu" }));
+    expect(rows.map((row) => row.model)).toEqual(["glm-flash", "a", "b", "c"]);
   });
 
   it("narrows by tab and by search over id and name", () => {
-    expect(buildModelRows(input({ tab: "menu" })).rows).toHaveLength(1);
+    const long = ["a", "b", "c", "d", "e", "f", "g", "h", "glm-flash"];
+    expect(buildModelRows(input({ catalog: long, tab: "menu" })).rows).toHaveLength(1);
     expect(buildModelRows(input({ query: "GLM" })).rows.map((row) => row.model)).toEqual([
       "glm-flash"
     ]);

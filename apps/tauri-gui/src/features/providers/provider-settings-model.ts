@@ -102,7 +102,8 @@ export function readSettingString(settings: SettingsRecord | null, key: string):
   const marker = "slot:";
   if (!key.startsWith(marker)) return "";
   const rest = key.slice(marker.length);
-  const sep = rest.indexOf(":");
+  // The provider id of an extra slot has a colon of its own (`custom:<id>`).
+  const sep = rest.lastIndexOf(":");
   const providerId = rest.slice(0, sep);
   const field = rest.slice(sep + 1);
   const slotId = providerId === "custom" ? DEFAULT_CUSTOM_SLOT_ID : slotIdOf(providerId);

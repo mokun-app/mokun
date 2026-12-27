@@ -23,7 +23,7 @@ import type { ModelOverrides } from "./provider-settings-model.js";
 import type { TurnOffPlan } from "./provider-switch-plan.js";
 
 /** What the group says when it has no rows to show. */
-export type ModelsEmpty = "needsCredential" | "none" | null;
+export type ModelsEmpty = "needsCredential" | "needsAddress" | "none" | null;
 
 export interface ProviderModelsGroupProps {
   mode: ThemeMode;
@@ -39,7 +39,7 @@ export interface ProviderModelsGroupProps {
   loading: boolean;
   error: string | null;
   onReload: () => void;
-  /** No key or sign-in yet: the list is empty on purpose. */
+  /** No key, sign-in or address yet: the list is empty on purpose. */
   empty: ModelsEmpty;
   pausedCount: number;
   /** "From the list of 2 hours ago", while the provider does not answer. */
@@ -91,6 +91,29 @@ function Callouts(props: ProviderModelsGroupProps): JSX.Element {
   );
 }
 
+/** Why there is no list, when there is none on purpose; null: show the rows. */
+function emptyBlock(mode: ThemeMode, empty: ModelsEmpty, loading: boolean): JSX.Element | null {
+  if (empty === "needsCredential") {
+    return (
+      <EmptyState
+        mode={mode}
+        glyph="key"
+        title={uiText("providerPane.models.needsKeyTitle")}
+        text={uiText("providerPane.models.needsKeyBody")}
+      />
+    );
+  }
+  if (empty === "needsAddress") {
+    return (
+      <EmptyState mode={mode} glyph="plug" text={uiText("providerPane.models.needsAddress")} />
+    );
+  }
+  if (empty === "none" && !loading) {
+    return <EmptyState mode={mode} glyph="cpu" text={uiText("providers.models.noModels")} />;
+  }
+  return null;
+}
+
 export function ProviderModelsGroup(props: ProviderModelsGroupProps): JSX.Element {
   const { mode, rows, tab, query, loading, error, empty, staleNote, tier, providerNote } = props;
   const palette = paletteFor(mode);
@@ -114,7 +137,7 @@ export function ProviderModelsGroup(props: ProviderModelsGroupProps): JSX.Elemen
           glyph="arrow-clockwise"
           size={tileSizes.md}
           onClick={props.onReload}
-          disabled={loading}
+          disabled={loading || empty === "needsAddress"}
         />
       </div>
       {rows.filterable ? (
@@ -156,16 +179,7 @@ export function ProviderModelsGroup(props: ProviderModelsGroupProps): JSX.Elemen
           {error}
         </InlineError>
       ) : null}
-      {empty === "needsCredential" ? (
-        <EmptyState
-          mode={mode}
-          glyph="key"
-          title={uiText("providerPane.models.needsKeyTitle")}
-          text={uiText("providerPane.models.needsKeyBody")}
-        />
-      ) : empty === "none" && !loading ? (
-        <EmptyState mode={mode} glyph="cpu" text={uiText("providers.models.noModels")} />
-      ) : (
+      {emptyBlock(mode, empty, loading) ?? (
         <>
           {rows.filterable && query.trim() ? (
             <span style={{ ...sizeStyle("caption"), color: palette.inkSecondary }}>

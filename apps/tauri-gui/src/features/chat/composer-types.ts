@@ -57,6 +57,8 @@ export interface ComposerProps {
   prompts?: ComposerPrompts;
   /** Transport ready. False disables input with a connecting hint. */
   ready: boolean;
+  /** The runtime was put to sleep: the chat column says so, the composer only waits. */
+  asleep?: boolean;
   generating: boolean;
   /** The chat's todo plan; the dock shows it as its lowest section. */
   todos?: ReadonlyArray<TodoItemView> | undefined;

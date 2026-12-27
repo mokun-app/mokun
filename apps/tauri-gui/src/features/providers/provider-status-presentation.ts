@@ -28,6 +28,8 @@ export function providerStatusLabel(
         : uiText("providers.status.unreachableWithList", { when });
     case "unchecked":
       return uiText("providers.status.unchecked");
+    case "notSetUp":
+      return uiText("providerPane.status.notSetUp");
   }
 }
 

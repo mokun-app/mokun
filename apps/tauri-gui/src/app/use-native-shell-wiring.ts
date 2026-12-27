@@ -391,7 +391,7 @@ export function useNativeShellWiring(input: NativeShellWiringInput): NativeShell
     const connectionId = input.view?.stream.connectionId;
     if (!connectionId) return;
     await stopFrontRuntime(connectionId, () => {
-      void input.chatStore.disconnect();
+      void input.chatStore.sleep();
       void refreshRecentSpaces();
     });
   }, [input.view, input.chatStore, refreshRecentSpaces]);

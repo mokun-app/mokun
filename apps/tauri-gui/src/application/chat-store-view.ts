@@ -101,6 +101,8 @@ export interface ChatStoreView {
   connection: StoreConnectionStatus;
   /** Why a failed connect could not join the folder's runtime; null otherwise. */
   connectionFailure: RuntimeFailureCode | null;
+  /** The person put this folder's runtime to sleep: not connected, and nothing failed. */
+  asleep?: boolean;
   /** The connected runtime was started by another client. */
   runtimeAttached: boolean;
   /**

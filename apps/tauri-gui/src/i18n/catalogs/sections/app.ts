@@ -236,6 +236,7 @@ const en = {
       slowTitle: "Still connecting to the runtime",
       opening: "Opening {{name}}…",
       detail: {
+        asleep: "Start it to send messages and run tools.",
         slow: "The runtime hasn't answered yet. Retry to start a new connection.",
         failed:
           "The connection to the Mokun runtime failed. Retry, or restart Mokun if it keeps failing.",
@@ -1069,6 +1070,7 @@ export const app: SectionCatalogs<typeof en> = {
         slowTitle: "Verbindung zur Runtime wird noch hergestellt",
         opening: "{{name}} wird geöffnet…",
         detail: {
+          asleep: "Starte das Projekt, um Nachrichten zu senden und Tools auszuführen.",
           slow: "Die Runtime hat noch nicht geantwortet. Versuche es erneut, um eine neue Verbindung aufzubauen.",
           failed:
             "Die Verbindung zur Mokun-Runtime ist fehlgeschlagen. Versuche es erneut oder starte Mokun neu, wenn es weiter fehlschlägt.",
@@ -1903,6 +1905,7 @@ export const app: SectionCatalogs<typeof en> = {
         slowTitle: "Sigue conectando con el runtime…",
         opening: "Abriendo {{name}}…",
         detail: {
+          asleep: "Inícialo para enviar mensajes y usar herramientas.",
           slow: "El runtime aún no ha respondido. Reintenta para iniciar una nueva conexión.",
           failed:
             "Falló la conexión con el runtime de Mokun. Reintenta o reinicia Mokun si sigue fallando.",
@@ -2764,6 +2767,7 @@ export const app: SectionCatalogs<typeof en> = {
         slowTitle: "Connexion au runtime toujours en cours",
         opening: "Ouverture de {{name}}…",
         detail: {
+          asleep: "Démarrez-le pour envoyer des messages et lancer des outils.",
           slow: "Le runtime n’a pas encore répondu. Réessayez pour établir une nouvelle connexion.",
           failed:
             "La connexion au runtime Mokun a échoué. Réessayez, ou redémarrez Mokun si l’échec persiste.",
@@ -3627,6 +3631,7 @@ export const app: SectionCatalogs<typeof en> = {
         slowTitle: "仍在连接运行时",
         opening: "正在打开 {{name}}…",
         detail: {
+          asleep: "启动后即可发送消息和运行工具。",
           slow: "运行时尚未响应。重试即可建立新连接。",
           failed: "与 Mokun 运行时的连接失败。请重试；如果仍然失败，请重启 Mokun。",
           incompatible:
@@ -4420,6 +4425,7 @@ export const app: SectionCatalogs<typeof en> = {
         slowTitle: "ランタイムに接続しています",
         opening: "{{name}} を開いています…",
         detail: {
+          asleep: "開始すると、メッセージの送信とツールの実行ができます。",
           slow: "ランタイムからまだ応答がありません。再試行すると新しい接続を開始します。",
           failed:
             "Mokun ランタイムへの接続に失敗しました。再試行し、それでも失敗する場合は Mokun を再起動してください。",

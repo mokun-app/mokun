@@ -28,6 +28,7 @@ import { ProviderPaneSkeleton } from "./ProviderPaneSkeleton.js";
 import type { ProviderActions, ProviderSettingsActions } from "./provider-actions.js";
 import { LocalEngineSetup } from "./LocalEngineSetup.js";
 import { nothingSetUp, splitSetupProviders } from "./provider-pane-rows.js";
+import { useKeyStoreName } from "./key-store-text.js";
 import { useLocalEnginePane } from "./use-local-engine-pane.js";
 import { useProviderCommands } from "./use-provider-actions.js";
 import { useProviderModels } from "./use-provider-models.js";
@@ -100,7 +101,7 @@ export function ProvidersView(props: ProvidersViewProps): JSX.Element {
   const showsEngine = selectedId === LOCAL_ENGINE_PROVIDER;
   const entry =
     (!showsEngine && data.providers.find((candidate) => candidate.id === selectedId)) || null;
-  const models = useProviderModels(actions, entry);
+  const models = useProviderModels(actions, entry, data.settings);
   const edits = useProviderSettingsEdits({
     settings: data.settings,
     latestSettings: data.latestSettings,
@@ -122,7 +123,7 @@ export function ProvidersView(props: ProvidersViewProps): JSX.Element {
     data,
     modelChoices: props.modelChoices ?? null,
     activeModel: props.activeModel,
-    platform: props.platform,
+    storeName: useKeyStoreName(props.platform, credentialBridge, commands.keyBusy),
     catalogStatus
   });
   const controller = useProviderPaneController({

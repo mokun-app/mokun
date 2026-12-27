@@ -40,6 +40,9 @@ const en = {
     placeholder: "Paste the key and press Enter",
     hint: "Paste the key and press Enter. Mokun checks it right away and stores it in {{store}}.",
     savedIn: "Saved in {{store}}",
+    hintUntilQuit:
+      "Paste the key and press Enter. Mokun checks it right away and keeps it until it quits.",
+    keptUntilQuit: "Kept until Mokun quits",
     rejected: "Saved key was rejected",
     replace: "Replace…",
     replaceKey: "Replace key…"
@@ -66,6 +69,7 @@ const en = {
       "It stays in your list and comes back by itself once the connection works again. In the chat menu it shows greyed out with “Needs key”.",
     pausedBody_other:
       "They stay in your list and come back by themselves once the connection works again. In the chat menu they show greyed out with “Needs key”.",
+    needsAddress: "Models appear once a base URL is entered.",
     needsKeyTitle: "Models appear once the connection works",
     needsKeyBody: "Then you pick which of them show up in the chat menu."
   },
@@ -126,7 +130,8 @@ const en = {
     title: "Connect a model to start",
     subtitle:
       "One running on {{device}}, a plan you already pay for, or an API key. You can add more later.",
-    store: "API keys are stored in {{store}}."
+    store: "API keys are stored in {{store}}.",
+    storeUntilQuit: "API keys are kept until Mokun quits."
   },
   offline: {
     title: "Waiting for Mokun’s engine",
@@ -202,6 +207,9 @@ export const providerPane: SectionCatalogs<typeof en> = {
       placeholder: "Schlüssel einfügen und Eingabetaste drücken",
       hint: "Füge den Schlüssel ein und drücke die Eingabetaste. Mokun prüft ihn sofort und speichert ihn sicher ({{store}}).",
       savedIn: "Gespeichert ({{store}})",
+      hintUntilQuit:
+        "Füge den Schlüssel ein und drücke die Eingabetaste. Mokun prüft ihn sofort und behält ihn bis zum Beenden.",
+      keptUntilQuit: "Bleibt bis zum Beenden von Mokun",
       rejected: "Gespeicherter Schlüssel wurde abgelehnt",
       replace: "Ersetzen…",
       replaceKey: "Schlüssel ersetzen…"
@@ -228,6 +236,7 @@ export const providerPane: SectionCatalogs<typeof en> = {
         "Es bleibt in deiner Liste und kehrt von selbst zurück, sobald die Verbindung wieder funktioniert. Im Chat-Menü erscheint es ausgegraut mit „Schlüssel nötig“.",
       pausedBody_other:
         "Sie bleiben in deiner Liste und kehren von selbst zurück, sobald die Verbindung wieder funktioniert. Im Chat-Menü erscheinen sie ausgegraut mit „Schlüssel nötig“.",
+      needsAddress: "Modelle erscheinen, sobald eine Basis-URL eingetragen ist.",
       needsKeyTitle: "Modelle erscheinen, sobald die Verbindung funktioniert",
       needsKeyBody: "Danach wählst du aus, welche davon im Chat-Menü auftauchen."
     },
@@ -289,7 +298,8 @@ export const providerPane: SectionCatalogs<typeof en> = {
       title: "Verbinde ein Modell, um zu starten",
       subtitle:
         "Eines, das auf {{device}} läuft, ein Abo, das du schon bezahlst, oder ein API-Schlüssel. Weitere kannst du später hinzufügen.",
-      store: "API-Schlüssel werden sicher gespeichert ({{store}})."
+      store: "API-Schlüssel werden sicher gespeichert ({{store}}).",
+      storeUntilQuit: "API-Schlüssel bleiben nur bis zum Beenden von Mokun."
     },
     offline: {
       title: "Warten auf die Mokun-Engine",
@@ -360,6 +370,9 @@ export const providerPane: SectionCatalogs<typeof en> = {
       placeholder: "Pega la clave y pulsa Intro",
       hint: "Pega la clave y pulsa Intro. Mokun la comprueba al instante y la guarda de forma segura ({{store}}).",
       savedIn: "Guardada ({{store}})",
+      hintUntilQuit:
+        "Pega la clave y pulsa Intro. Mokun la comprueba al instante y la conserva hasta que se cierre.",
+      keptUntilQuit: "Se conserva hasta cerrar Mokun",
       rejected: "La clave guardada fue rechazada",
       replace: "Reemplazar…",
       replaceKey: "Reemplazar clave…"
@@ -390,6 +403,7 @@ export const providerPane: SectionCatalogs<typeof en> = {
         "Siguen en tu lista y vuelven solos cuando la conexión funcione de nuevo. En el menú del chat aparecen atenuados con «Falta clave».",
       pausedBody_other:
         "Siguen en tu lista y vuelven solos cuando la conexión funcione de nuevo. En el menú del chat aparecen atenuados con «Falta clave».",
+      needsAddress: "Los modelos aparecen cuando se introduce una URL base.",
       needsKeyTitle: "Los modelos aparecen cuando la conexión funciona",
       needsKeyBody: "Después eliges cuáles aparecen en el menú del chat."
     },
@@ -454,7 +468,8 @@ export const providerPane: SectionCatalogs<typeof en> = {
       title: "Conecta un modelo para empezar",
       subtitle:
         "Uno que se ejecute en {{device}}, un plan que ya pagas o una clave de API. Puedes añadir más después.",
-      store: "Las claves de API se guardan de forma segura ({{store}})."
+      store: "Las claves de API se guardan de forma segura ({{store}}).",
+      storeUntilQuit: "Las claves de API se conservan hasta cerrar Mokun."
     },
     offline: {
       title: "Esperando al motor de Mokun",
@@ -527,6 +542,9 @@ export const providerPane: SectionCatalogs<typeof en> = {
       placeholder: "Collez la clé et appuyez sur Entrée",
       hint: "Collez la clé et appuyez sur Entrée. Mokun la vérifie aussitôt et la stocke en sécurité ({{store}}).",
       savedIn: "Enregistrée ({{store}})",
+      hintUntilQuit:
+        "Collez la clé et appuyez sur Entrée. Mokun la vérifie aussitôt et la conserve jusqu’à sa fermeture.",
+      keptUntilQuit: "Conservée jusqu’à la fermeture de Mokun",
       rejected: "La clé enregistrée a été refusée",
       replace: "Remplacer…",
       replaceKey: "Remplacer la clé…"
@@ -557,6 +575,7 @@ export const providerPane: SectionCatalogs<typeof en> = {
         "Ils restent dans votre liste et reviennent tout seuls dès que la connexion refonctionne. Dans le menu du chat, ils apparaissent grisés avec « Clé requise ».",
       pausedBody_other:
         "Ils restent dans votre liste et reviennent tout seuls dès que la connexion refonctionne. Dans le menu du chat, ils apparaissent grisés avec « Clé requise ».",
+      needsAddress: "Les modèles apparaissent une fois l’URL de base saisie.",
       needsKeyTitle: "Les modèles apparaissent une fois la connexion établie",
       needsKeyBody: "Vous choisissez ensuite lesquels s’affichent dans le menu du chat."
     },
@@ -621,7 +640,8 @@ export const providerPane: SectionCatalogs<typeof en> = {
       title: "Connectez un modèle pour commencer",
       subtitle:
         "Un modèle qui tourne sur {{device}}, un abonnement que vous payez déjà ou une clé d’API. Vous pourrez en ajouter d’autres plus tard.",
-      store: "Les clés d’API sont stockées en sécurité ({{store}})."
+      store: "Les clés d’API sont stockées en sécurité ({{store}}).",
+      storeUntilQuit: "Les clés d’API sont conservées jusqu’à la fermeture de Mokun."
     },
     offline: {
       title: "En attente du moteur de Mokun",
@@ -691,6 +711,9 @@ export const providerPane: SectionCatalogs<typeof en> = {
       placeholder: "キーを貼り付けて Enter キーを押す",
       hint: "キーを貼り付けて Enter キーを押してください。Mokun がすぐに確認し、安全に保存します（{{store}}）。",
       savedIn: "保存済み（{{store}}）",
+      hintUntilQuit:
+        "キーを貼り付けて Enter キーを押してください。Mokun がすぐに確認し、終了するまで保持します。",
+      keptUntilQuit: "Mokun を終了するまで保持",
       rejected: "保存済みのキーが拒否されました",
       replace: "置き換え…",
       replaceKey: "キーを置き換え…"
@@ -713,6 +736,7 @@ export const providerPane: SectionCatalogs<typeof en> = {
       pausedTitle_other: "{{count}} 個のモデルが一時停止中",
       pausedBody_other:
         "モデルは一覧に残り、接続が回復すると自動的に戻ります。チャットメニューでは「キーが必要」とグレー表示されます。",
+      needsAddress: "ベース URL を入力するとモデルが表示されます。",
       needsKeyTitle: "接続できるとモデルが表示されます",
       needsKeyBody: "その後、チャットメニューに表示するモデルを選びます。"
     },
@@ -770,7 +794,8 @@ export const providerPane: SectionCatalogs<typeof en> = {
       title: "モデルを接続して始めましょう",
       subtitle:
         "{{device}}で動作しているモデル、すでに契約しているプラン、または API キーのいずれかを使えます。あとから追加することもできます。",
-      store: "API キーは安全に保存されます（{{store}}）。"
+      store: "API キーは安全に保存されます（{{store}}）。",
+      storeUntilQuit: "API キーは Mokun を終了するまで保持されます。"
     },
     offline: {
       title: "Mokun のエンジンを待っています",
@@ -832,6 +857,8 @@ export const providerPane: SectionCatalogs<typeof en> = {
       placeholder: "粘贴密钥并按 Enter 键",
       hint: "粘贴密钥并按 Enter 键。Mokun 会立即检查，并安全保存（{{store}}）。",
       savedIn: "已保存（{{store}}）",
+      hintUntilQuit: "粘贴密钥并按 Enter 键。Mokun 会立即检查，并保留到退出为止。",
+      keptUntilQuit: "仅保留到退出 Mokun 为止",
       rejected: "已保存的密钥被拒绝",
       replace: "替换…",
       replaceKey: "替换密钥…"
@@ -854,6 +881,7 @@ export const providerPane: SectionCatalogs<typeof en> = {
       pausedTitle_other: "{{count}} 个模型已暂停",
       pausedBody_other:
         "模型会保留在列表中，连接恢复后自动回来。在聊天菜单中会显示为灰色，并标注“需要密钥”。",
+      needsAddress: "填写基础 URL 后，模型才会显示。",
       needsKeyTitle: "连接正常后才会显示模型",
       needsKeyBody: "之后你可以选择哪些模型出现在聊天菜单中。"
     },
@@ -909,7 +937,8 @@ export const providerPane: SectionCatalogs<typeof en> = {
     empty: {
       title: "连接一个模型即可开始",
       subtitle: "可以是在{{device}}上运行的模型、你已订阅的套餐，或 API 密钥。之后还可以添加更多。",
-      store: "API 密钥会安全保存（{{store}}）。"
+      store: "API 密钥会安全保存（{{store}}）。",
+      storeUntilQuit: "API 密钥仅保留到退出 Mokun 为止。"
     },
     offline: {
       title: "正在等待 Mokun 的引擎",

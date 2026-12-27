@@ -13,7 +13,6 @@
   "apps/tauri-gui/src/app/app-view.tsx": 479,
   "apps/tauri-gui/src/app/chat-pane-node.tsx": 599,
   "apps/tauri-gui/src/app/use-agents-commands.ts": 411,
-  "apps/tauri-gui/src/app/use-code-tree-config.ts": 425,
   "apps/tauri-gui/src/app/use-design-preview.tsx": 482,
   "apps/tauri-gui/src/app/use-native-shell-wiring.ts": 420,
   "apps/tauri-gui/src/app/workbench-actions.ts": 409,

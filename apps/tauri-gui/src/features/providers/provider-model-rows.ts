@@ -77,15 +77,18 @@ export function buildModelRows(input: ModelRowsInput): ModelRows {
     };
   });
   const needle = input.query.trim().toLowerCase();
+  // A short list has no tabs, so it cannot be narrowed to the checked models: all of it stays.
+  const filterable = all.length > FILTER_THRESHOLD;
+  const onlyChecked = filterable && input.tab === "menu";
   const shown = all.filter(
-    (row) => (input.tab === "all" || row.entry !== undefined) && matches(row, needle)
+    (row) => (!onlyChecked || row.entry !== undefined) && matches(row, needle)
   );
   return {
     rows: shown,
     total: new Set([...listed, ...own.map((entry) => entry.model)]).size,
     checkedCount: own.length,
     pausedCount: all.filter((row) => row.paused !== undefined).length,
-    filterable: all.length > FILTER_THRESHOLD
+    filterable
   };
 }
 

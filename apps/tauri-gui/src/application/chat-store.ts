@@ -58,7 +58,7 @@ import { uiText } from "../i18n/ui-text.js";
 import { UnknownSends } from "./unknown-sends.js";
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import { commandOutcomeOf, type CommandOutcome } from "./command-outcome.js";
-import { projectConnection } from "./connection-projection.js";
+import { projectConnection, withoutFolder } from "./connection-projection.js";
 
 export type {
   ArchivedWindow,
@@ -116,6 +116,8 @@ export class ChatStore {
   private view: ChatStoreView = INITIAL_CHAT_STORE_VIEW;
   private readonly details = new DetailCache(MAX_DETAIL_ENTRIES);
   private olderInFlight: Promise<boolean> | null = null;
+  /** The folder the transcript on screen was read from. */
+  private shownFolder: string | null = null;
 
   constructor(transport: TransportAdapter) {
     this.client = new RuntimeClient(transport);
@@ -167,14 +169,28 @@ export class ChatStore {
     workspaceGrantId?: string,
     workspaceLeaseId?: string
   ): Promise<void> {
-    this.setView({ ...this.view, connection: "connecting" });
-    await this.client.connect(
-      workspaceRoot,
-      surfaceMode,
-      (event) => this.onStreamEvent(event),
-      workspaceGrantId,
-      workspaceLeaseId
-    );
+    const folder = `${surfaceMode}\n${workspaceLeaseId ?? workspaceRoot}`;
+    this.setView({ ...this.view, connection: "connecting", asleep: false });
+    try {
+      await this.client.connect(
+        workspaceRoot,
+        surfaceMode,
+        (event) => this.onStreamEvent(event),
+        workspaceGrantId,
+        workspaceLeaseId
+      );
+    } catch (error) {
+      // Never another folder's chat beside this one's error.
+      if ((this.shownFolder ?? folder) !== folder) this.setView(withoutFolder(this.view));
+      throw error;
+    }
+    this.shownFolder = folder;
+  }
+
+  /** The person put the runtime to sleep: the transcript stays, the state says asleep. */
+  async sleep(): Promise<void> {
+    await this.disconnect();
+    this.setView({ ...this.view, asleep: true });
   }
 
   async disconnect(): Promise<void> {

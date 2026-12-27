@@ -8,6 +8,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ProviderEntry } from "./provider-catalog.js";
+import { needsAddress } from "./provider-pane-rows.js";
+import type { SettingsRecord } from "./provider-settings-model.js";
 import type { ProviderModelsResult } from "./provider-settings-model.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 
@@ -35,7 +37,8 @@ function applyResult(
   setCatalogs: Setter<Record<string, string[]>>,
   setError: Setter<string | null>
 ): void {
-  if (result.models.length > 0) {
+  // With an error the list is the runtime's fallback (the chat's provider), not this one's.
+  if (result.models.length > 0 && !result.error) {
     setCatalogs((previous) => ({ ...previous, [id]: result.models }));
   }
   setError(result.error ?? null);
@@ -56,8 +59,11 @@ function message(err: unknown): string {
  */
 export function useProviderModels(
   actions: { getModels: (provider?: string) => Promise<ProviderModelsResult> },
-  selected: Pick<ProviderEntry, "id" | "isLocal" | "isActive"> | null
+  entry: Pick<ProviderEntry, "id" | "isLocal" | "isActive"> | null,
+  /** An endpoint without an address is not asked for anything. */
+  settings: SettingsRecord | null = null
 ): ProviderModelsState {
+  const selected = entry && !needsAddress(entry.id, settings) ? entry : null;
   const [catalogs, setCatalogs] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +75,7 @@ export function useProviderModels(
   const dormantLocal = selected ? selected.isLocal && !selected.isActive : false;
 
   useEffect(() => {
+    setError(null);
     if (selectedId === null) return;
     const providerId = selectedId;
     let cancelled = false;
@@ -77,7 +84,7 @@ export function useProviderModels(
       void getModels
         .current(providerId)
         .then((result) => {
-          if (cancelled || result.models.length === 0) return;
+          if (cancelled || result.error || result.models.length === 0) return;
           setCatalogs((previous) =>
             previous[providerId] ? previous : { ...previous, [providerId]: result.models }
           );
@@ -88,7 +95,6 @@ export function useProviderModels(
       };
     }
     setLoading(true);
-    setError(null);
     void getModels
       .current(providerId)
       .then((result) => {

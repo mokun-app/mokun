@@ -398,6 +398,23 @@ describe("App", () => {
     expect(codeLoads()).toBe(before);
   });
 
+  it("opens the file references on # in Chat as in Code", async () => {
+    const transport = fakeTransport();
+    render(<AppRoot transport={transport} workspaceRoot="/tmp/mokun-ws" workspaceName="demo" />);
+    await waitFor(() => expect(transport.methodsCalled("listSessions")).toHaveLength(1));
+    fireEvent.click(screen.getByRole("radio", { name: "Chat" }));
+    await waitFor(() => expect(transport.methodsCalled("listSessions").length).toBeGreaterThan(1));
+    act(() =>
+      transport.emit("state", {
+        ...emptySessionSnapshot("s1"),
+        workspaceRoot: "/tmp/mokun-ws"
+      })
+    );
+    const composer = screen.getByRole("textbox", { name: /message/i }) as HTMLTextAreaElement;
+    fireEvent.change(composer, { target: { value: "#", selectionStart: 1 } });
+    expect(await screen.findByText("File reference")).toBeDefined();
+  });
+
   it("edits the theme from the app page of Settings", async () => {
     const transport = fakeTransport();
     render(<AppRoot transport={transport} workspaceRoot="/tmp/mokun-ws" workspaceName="demo" />);

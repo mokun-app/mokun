@@ -40,7 +40,8 @@ export function isPendingConnection(connection: StoreConnectionStatus | undefine
   return connection === "idle" || connection === "connecting" || connection === "reconnecting";
 }
 
-export type ConnectionNoticeKind = "opening" | "slow" | "failed" | "incompatible" | "stopped";
+export type ConnectionNoticeKind =
+  "opening" | "slow" | "failed" | "incompatible" | "stopped" | "asleep";
 
 export interface ConnectionNotice {
   kind: ConnectionNoticeKind;
@@ -56,7 +57,8 @@ const DETAIL: Record<ConnectionNoticeKind, string> = {
   slow: uiText("app.domain.connection.detail.slow"),
   failed: uiText("app.domain.connection.detail.failed"),
   incompatible: uiText("app.domain.connection.detail.incompatible"),
-  stopped: uiText("app.domain.connection.detail.stopped")
+  stopped: uiText("app.domain.connection.detail.stopped"),
+  asleep: uiText("app.domain.connection.detail.asleep")
 };
 
 /** A failure the shell named says its own next step. */
@@ -71,7 +73,8 @@ const GLYPH: Record<ConnectionNoticeKind, string> = {
   slow: "hourglass",
   failed: "plug",
   incompatible: "warning",
-  stopped: "plug"
+  stopped: "plug",
+  asleep: "moon"
 };
 
 function notice(
@@ -100,8 +103,11 @@ export function connectionNotice(
   pendingForMs: number,
   graceMs: number = CONNECT_GRACE_MS,
   opening?: string,
-  failure: RuntimeFailureCode | null = null
+  failure: RuntimeFailureCode | null = null,
+  /** The person put the runtime to sleep: a state with a way to wake it, not a failure. */
+  asleep = false
 ): ConnectionNotice | null {
+  if (asleep && connection === "stopped") return notice("asleep", uiText("chatTree.code.asleep"));
   switch (connection) {
     case "ready":
       return null;

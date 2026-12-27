@@ -30,7 +30,6 @@
   "apps/tauri-gui/src/app/use-code-keep-alive.ts#useCodeKeepAlive": 82,
   "apps/tauri-gui/src/app/use-code-start.tsx#useCodeStart": 84,
   "apps/tauri-gui/src/app/use-code-tree-config.ts#useCodeTreeConfig": 115,
-  "apps/tauri-gui/src/app/use-code-tree-config.ts#useCodeTreeRouting": 92,
   "apps/tauri-gui/src/app/use-customize-surface.tsx#useCustomizeSurface": 106,
   "apps/tauri-gui/src/app/use-design-board.tsx#useDesignBoard": 132,
   "apps/tauri-gui/src/app/use-design-catalog.ts#useDesignCatalog": 85,

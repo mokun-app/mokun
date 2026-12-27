@@ -427,9 +427,8 @@ function composerExtrasOf(
     capabilities: input.capabilities,
     onOpenSkills: () => input.presentCustomize("skills"),
     onOpenMcp: () => input.presentCustomize("mcp"),
-    // `#file` references: code workspaces only (Swift reads the
-    // workspace tree, which chat projects do not have).
-    onSearchFiles: input.surface === "code" ? input.workspaceFiles.searchMentions : undefined,
+    asleep: input.view.asleep === true,
+    onSearchFiles: input.workspaceFiles.searchMentions,
     // The folder control shows the attached folder's files in the inspector (chat only).
     onShowWorkingFolder: input.surface === "chat" ? input.showWorkingFolder : undefined,
     projectTag: composerProjectTag(input),

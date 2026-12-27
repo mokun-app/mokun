@@ -10,6 +10,7 @@ afterEach(cleanup);
 
 const deps = {
   providers: { localModels: fakeLocalModelActions() },
+  setup: { credentials: null },
   settings: { load: async () => ({}), save: async () => undefined },
   loadToolCatalog: async () => ({ groups: [], onboarding: [] })
 } as unknown as OnboardingDeps;
@@ -93,6 +94,7 @@ describe("OnboardingView bring step", () => {
     };
     const bringDeps = {
       providers: { localModels: fakeLocalModelActions() },
+      setup: { credentials: null },
       settings: { load, save: async () => undefined },
       import: importDeps,
       openUrl: vi.fn(),

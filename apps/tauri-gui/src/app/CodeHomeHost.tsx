@@ -87,6 +87,17 @@ function folderNamed(root: string, listed: CodeFolder | undefined): CodeFolder {
 
 type RuntimeState = "asleep" | "working" | "ready";
 
+/** In front it is asleep once it was put to sleep, elsewhere while no runtime is parked for it. */
+function homeState(
+  view: ShellChatView,
+  attached: boolean,
+  pooled: boolean,
+  working: boolean
+): RuntimeState {
+  if (attached ? view.asleep === true : !pooled) return "asleep";
+  return working ? "working" : "ready";
+}
+
 const STATE_TONE = { asleep: "neutral", working: "accent", ready: "success" } as const;
 const STATE_TEXT = {
   asleep: "chatTree.code.asleep",
@@ -257,7 +268,7 @@ export function CodeHomeHost(input: CodeHomeHostInput): JSX.Element {
   const working = attached
     ? chats.some((chat) => sessionRowStatus(support.activity[chat.id]) === "running")
     : support.runtimes.busy.has(key);
-  const state: RuntimeState = !attached && !pooled ? "asleep" : working ? "working" : "ready";
+  const state = homeState(input.view, attached, pooled, working);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
   const openSection = (target: ProjectHomeSection): void => destinations.selectHomeSection(target);

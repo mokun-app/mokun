@@ -26,7 +26,8 @@ import { ChatItem, InsertionLine, LIST_STYLE, type RenderChatRow } from "./ChatP
 import { ChatTreeSectionHeader, ChatTreeShowMoreRow, QuietActionRow } from "./ChatTreeParts.js";
 import {
   buildCodeProjectTree,
-  codeFolderAsleep,
+  codeRowState,
+  type CodeFrontState,
   codeNodeContaining,
   codeProjectAttention,
   codeSleepVerdict,
@@ -41,6 +42,8 @@ import { useChatTreeDrag, type ChatTreeDrag } from "./use-chat-tree-drag.js";
 import { useChatTreeView, type ChatTreeView } from "./use-chat-tree-view.js";
 import { useCodeFolderRanking } from "./use-code-folder-ranking.js";
 
+const QUIET_LABEL = { asleep: "chatTree.code.asleep", failed: "composer.offlineTitle" } as const;
+
 /** What the Code tab hands the list: its folders, the chats of all of them and what a row can do. */
 export interface CodeTreeConfig {
   /** The native recents (code folders), last opened first. */
@@ -51,6 +54,8 @@ export interface CodeTreeConfig {
   activeSessions: SessionSummary[] | null;
   /** The code runtime's every-workspace chat rows (the other folders' chats). */
   sessions: SessionSummary[];
+  /** The folder in front has no runtime (asleep, or unreachable). */
+  frontState?: CodeFrontState | undefined;
   /** What the shell's runtimes of the other folders answered. */
   runtimes: WorkspaceRuntimes;
   /** The live activity of the folder in front (unseen completions folded in). */
@@ -175,10 +180,8 @@ function CodeProjectBlock(props: {
     showsAll: view.fullyListed.has(node.id),
     openSessionId: p.selectedSessionId
   });
-  const asleep = codeFolderAsleep(node, activeId, p.config.runtimes);
+  const row = codeRowState(node, activeId, p.config);
   const context = { ...p, view, activity: p.rowActivity, level: 1 };
-  // The folder in front lists nothing until its runtime serves it: that is loading, not empty.
-  const loading = node.id === activeId && p.config.activeSessions === null;
   const insertion = drag.insertion?.projectId === node.id ? drag.insertion.edge : null;
   return (
     <li style={{ position: "relative" }} {...drag.projectTarget(node.id)}>
@@ -194,7 +197,7 @@ function CodeProjectBlock(props: {
           p.config.runtimes,
           p.selectedSessionId
         )}
-        quietLabel={asleep ? uiText("chatTree.code.asleep") : undefined}
+        quietLabel={row.quiet ? uiText(QUIET_LABEL[row.quiet]) : undefined}
         expanded={expanded}
         selected={p.config.openRoot != null && workspacePathKey(p.config.openRoot) === node.id}
         dropActive={false}
@@ -229,12 +232,12 @@ function CodeProjectBlock(props: {
               />
             </li>
           ) : null}
-          {loading && node.sessions.length === 0 ? (
+          {row.loading && node.sessions.length === 0 ? (
             <li>
               <SidebarListSkeleton mode={p.mode} rows={2} label={uiText("chatTree.loadingChats")} />
             </li>
           ) : null}
-          {node.sessions.length === 0 && !loading ? (
+          {node.sessions.length === 0 && !row.loading && row.quiet !== "failed" ? (
             <li>
               <QuietActionRow
                 mode={p.mode}
@@ -364,7 +367,7 @@ export function CodeProjectTree(props: CodeProjectTreeProps): JSX.Element | null
             menu.node.id === activeId,
             codeSleepVerdict(
               menu.node,
-              activeId,
+              config.frontState ? null : activeId,
               activeIsWorking,
               config.runtimes,
               config.terminalRoots?.()

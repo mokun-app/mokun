@@ -164,7 +164,7 @@ function dockSections(
       body: props.prompts.userInput
     };
   }
-  if (!props.ready) {
+  if (!props.ready && !props.asleep) {
     sections.offline = {
       tab: { glyph: "warning", label: uiText("composer.offlineTitle"), compact: true },
       body: <ComposerOfflineNotice mode={mode} />
@@ -362,7 +362,7 @@ export function Composer(props: ComposerProps): JSX.Element {
             mode={mode}
             value={field.draft}
             placeholder={
-              ready
+              ready || props.asleep
                 ? (props.placeholder ?? profile.placeholder ?? field.placeholder)
                 : uiText("chat.composer.connecting")
             }

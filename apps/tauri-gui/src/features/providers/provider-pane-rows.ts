@@ -12,7 +12,7 @@ import type { ProviderCatalogStatusRow } from "../../domain/provider-catalog-sta
 import type { DesktopPlatform } from "../../domain/capabilities.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { LOCAL_ENGINE_NAME, LOCAL_ENGINE_PROVIDER } from "../local-models/local-model-actions.js";
-import { slotDisplayName } from "./provider-settings-model.js";
+import { readSettingString, slotDisplayName } from "./provider-settings-model.js";
 import type { SettingsRecord } from "./provider-settings-model.js";
 import type { ProviderEntry } from "./provider-catalog.js";
 import { providerStatusLabel } from "./provider-status-presentation.js";
@@ -103,6 +103,7 @@ type ProblemKey =
   | "providerPane.line.signInExpired"
   | "providerPane.line.needsKey"
   | "providerPane.line.notSignedIn"
+  | "providerPane.status.notSetUp"
   | "providerPane.line.offline";
 
 function problem(key: ProblemKey, tone: LineTone): ProviderListStatus {
@@ -116,8 +117,11 @@ function problem(key: ProblemKey, tone: LineTone): ProviderListStatus {
  */
 export function providerListStatus(
   row: ConnectedProviderRow,
-  status: ProviderCatalogStatusRow | undefined
+  status: ProviderCatalogStatusRow | undefined,
+  /** A custom endpoint without an address (`needsAddress`): nothing to reach yet. */
+  unaddressed = false
 ): ProviderListStatus {
+  if (unaddressed) return problem("providerPane.status.notSetUp", "warning");
   if (row.credential === "rejected") return problem("providerPane.line.keyRejected", "danger");
   if (row.credential === "expired") return problem("providerPane.line.signInExpired", "danger");
   if (row.credential === "missing") {
@@ -138,6 +142,12 @@ export function providerListStatus(
   return NO_STATUS;
 }
 
+/** A custom endpoint nobody gave an address yet: it is not asked for anything. */
+export function needsAddress(providerId: string, settings: SettingsRecord | null): boolean {
+  if (!isCustomId(providerId) || !settings) return false;
+  return readSettingString(settings, `slot:${providerId}:baseUrl`).trim() === "";
+}
+
 /** Where the OS keeps the keys, in words ("Windows Credential Manager"). */
 export function credentialStoreName(platform: DesktopPlatform): string {
   switch (platform) {
@@ -155,8 +165,12 @@ export function providerHeaderStatus(
   row: ConnectedProviderRow,
   status: ProviderCatalogStatusRow | undefined,
   now: number = Date.now(),
-  locale?: string
+  locale?: string,
+  unaddressed = false
 ): ProviderLine {
+  if (unaddressed) {
+    return { text: uiText("providerPane.status.notSetUp"), tone: "warning", dot: true };
+  }
   if (row.credential === "rejected") {
     return { text: uiText("providerPane.status.keyRejected"), tone: "danger", dot: true };
   }
@@ -173,6 +187,8 @@ export function providerHeaderStatus(
       return { text, tone: "danger", dot: true };
     case "unchecked":
       return { text, tone: "normal", dot: false };
+    case "notSetUp":
+      return { text, tone: "warning", dot: true };
     case "stale":
     case "ok":
       return {

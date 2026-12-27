@@ -19,13 +19,14 @@ import { useLocalServers } from "../onboarding/use-local-servers.js";
 import type { SetupHandlers } from "./AddProviderSheet.js";
 import { ProviderSetupSections, type SetupSectionsProps } from "./ProviderSetupSections.js";
 import type { LocalServer } from "./local-servers.js";
+import { keyListFooterText } from "./key-store-text.js";
 
 export interface ProviderEmptyStateProps extends SetupHandlers {
   mode: ThemeMode;
   discover: () => Promise<LocalServer[]>;
   keyProviders: SetupSectionsProps["keyProviders"];
   plan: SetupSectionsProps["plan"];
-  storeName: string;
+  storeName: string | null;
   onShowAll: () => void;
   /** What Mokun's own engine offers, above everything that needs an account or another app. */
   localEngine: ReactNode;
@@ -72,7 +73,7 @@ export function ProviderEmptyState({
         }}
       >
         <PhosphorGlyph id="lock" size={iconSizes.inline} />
-        {uiText("providerPane.empty.store", { store: storeName })}
+        {keyListFooterText(storeName)}
       </span>
     </div>
   );

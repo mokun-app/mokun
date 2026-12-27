@@ -992,12 +992,26 @@ describe("templates", () => {
     expect(screen.queryByText("Needs Todoist")).toBeNull();
   });
 
-  it("shows none while the catalog is empty and none in the Code tab", () => {
+  it("shows none while the catalog is empty", () => {
     renderPage({ templates: { list: [], connectors: new Map() } });
     expect(screen.queryByRole("region", { name: "Start from a template" })).toBeNull();
-    cleanup();
-    renderPage({ triggersHidden: true });
-    expect(screen.queryByRole("region", { name: "Start from a template" })).toBeNull();
+  });
+
+  it("offers them in the Code tab too, without a trigger and without asking for a folder", async () => {
+    const watcher = { ...invoices, grantFolder: "~/Downloads" };
+    const { c, onPickFolder } = renderPage({
+      triggersHidden: true,
+      templates: { list: [watcher], connectors: new Map() }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Use template Invoice sorter" }));
+    expect(((await screen.findByLabelText("Instructions")) as HTMLTextAreaElement).value).toBe(
+      "Sort each new invoice by sender."
+    );
+    expect(screen.queryByRole("dialog", { name: /^When should .* run\?$/ })).toBeNull();
+    expect(onPickFolder).not.toHaveBeenCalled();
+    await clickSave();
+    await waitFor(() => expect(c.onSave).toHaveBeenCalled());
+    expect(vi.mocked(c.onSave).mock.calls[0]?.[0]).toMatchObject({ triggers: [] });
   });
 });
 

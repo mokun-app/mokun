@@ -4,14 +4,13 @@
  */
 
 import { useMemo } from "react";
-import type { DesktopPlatform } from "../../domain/capabilities.js";
 import type { ModelChoiceRef } from "../../domain/unavailable-models.js";
 import {
   providerCatalogRow,
   type ProviderCatalogStatusRow
 } from "../../domain/provider-catalog-status.js";
 import type { ProviderListItem } from "./ProviderList.js";
-import { credentialStoreName, providerListStatus } from "./provider-pane-rows.js";
+import { needsAddress, providerListStatus } from "./provider-pane-rows.js";
 import {
   enabledModelsFrom,
   liveProviderIdFrom,
@@ -28,14 +27,15 @@ export interface ProviderPaneModel {
   liveProvider: string;
   live: { provider: string; model: string | null };
   items: ProviderListItem[];
-  storeName: string;
+  storeName: string | null;
 }
 
 export function useProviderPaneModel(input: {
   data: ProviderPaneData;
   modelChoices: ReadonlyArray<ModelChoiceRef> | null;
   activeModel: string | null;
-  platform: DesktopPlatform;
+  /** `useKeyStoreName`. */
+  storeName: string | null;
   catalogStatus: ReadonlyArray<ProviderCatalogStatusRow>;
 }): ProviderPaneModel {
   const { data, catalogStatus } = input;
@@ -61,11 +61,12 @@ export function useProviderPaneModel(input: {
     choices,
     liveProvider,
     live: { provider: liveProvider, model: input.activeModel },
-    storeName: credentialStoreName(input.platform),
+    storeName: input.storeName,
     items: data.rows.map((row) => {
       const { line, offline } = providerListStatus(
         row,
-        providerCatalogRow(catalogStatus, row.provider)
+        providerCatalogRow(catalogStatus, row.provider),
+        needsAddress(row.provider, data.settings)
       );
       return {
         id: row.provider,
