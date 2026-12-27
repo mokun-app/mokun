@@ -389,7 +389,7 @@ describe("ChatTimeline", () => {
             id: "a1",
             order: 3,
             role: "assistant",
-            text: "Quantum widgets are practical now [1].",
+            text: "Quantum widgets are practical now [1](<https://www.nature.com/a>).",
             citations: [{ url: "https://www.nature.com/a", title: "Quantum widgets" }],
             turnPresentation: withGroups({
               turnId: "t",

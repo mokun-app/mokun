@@ -1,19 +1,13 @@
 /**
- * Session-export command: prefers the runtime `exportSession` IPC, falls back
- * to a local transcript build, then saves via the webview/OS save path. Split
- * out of `use-app-commands.ts` to keep the container thin.
+ * Session-export command: the runtime's `exportSession` builds and redacts the
+ * transcript; this saves it through the webview/OS save path. A runtime refusal
+ * is reported as is, never rebuilt locally.
  *
- * PDF matches Swift `ChatExporter.exportPDF`: fetch/build HTML, then native
- * HTML→PDF save (or browser print fallback when the native shell is absent).
+ * PDF matches Swift `ChatExporter.exportPDF`: fetch the HTML, then native
+ * HTML→PDF save (or browser print when the native shell is absent).
  */
 
 import type { ChatStore } from "../application/chat-store.js";
-import {
-  buildSessionHtml,
-  buildSessionMarkdown,
-  sanitizeFilename,
-  suggestedSessionTitle
-} from "../domain/session-export.js";
 import { saveTextFile, type SaveOutcome } from "../infrastructure/export/download-file.js";
 import { isRecord } from "../domain/is-record.js";
 import { uiText } from "../i18n/ui-text.js";
@@ -26,11 +20,11 @@ export interface ExportSessionResult {
   error?: string;
 }
 
-const TEXT_FORMATS = {
-  markdown: { extension: "md", mime: "text/markdown" },
-  html: { extension: "html", mime: "text/html" },
-  json: { extension: "json", mime: "application/json" }
-} as const;
+interface RuntimeExport {
+  content: string;
+  filename: string;
+  mimeType: string;
+}
 
 function finish(outcome: SaveOutcome, filename: string): ExportSessionResult {
   if (outcome === "saved") return { ok: true, filename };
@@ -38,32 +32,20 @@ function finish(outcome: SaveOutcome, filename: string): ExportSessionResult {
   return { ok: false, error: uiText("app.errors.saveUnavailable") };
 }
 
-async function resolveHtmlContent(
+async function fetchExport(
   chatStore: ChatStore,
-  messages: readonly unknown[],
-  title: string
-): Promise<{ content: string; filename: string }> {
-  const outcome = await chatStore.executeRaw("exportSession", { format: "html" });
-  if (
-    outcome.kind === "ok" &&
-    isRecord(outcome.result) &&
-    outcome.result.success === true &&
-    typeof outcome.result.content === "string"
-  ) {
-    const filename =
-      typeof outcome.result.filename === "string" && outcome.result.filename.length > 0
-        ? outcome.result.filename.replace(/\.html?$/i, ".pdf")
-        : `${sanitizeFilename(title)}.pdf`;
-    // Runtime may return *.html — PDF export always suggests .pdf.
-    const pdfName = filename.toLowerCase().endsWith(".pdf")
-      ? filename
-      : `${sanitizeFilename(title)}.pdf`;
-    return { content: outcome.result.content, filename: pdfName };
+  format: Exclude<ExportFormat, "pdf">
+): Promise<RuntimeExport | { error: string }> {
+  const outcome = await chatStore.command("exportSession", { format });
+  if (outcome.kind === "refused") {
+    return { error: outcome.reason || uiText("app.errors.exportFailed") };
   }
-  return {
-    content: buildSessionHtml(messages, { title, now: Date.now() }),
-    filename: `${sanitizeFilename(title)}.pdf`
-  };
+  const result = isRecord(outcome.result) ? outcome.result : {};
+  const { content, filename, mimeType } = result;
+  if (typeof content !== "string" || typeof filename !== "string" || typeof mimeType !== "string") {
+    return { error: uiText("app.errors.exportFailed") };
+  }
+  return { content, filename, mimeType };
 }
 
 async function savePdf(html: string, filename: string): Promise<SaveOutcome> {
@@ -98,49 +80,13 @@ async function savePdf(html: string, filename: string): Promise<SaveOutcome> {
 
 export async function exportSessionCommand(
   chatStore: ChatStore,
-  messages: readonly unknown[],
   format: ExportFormat
 ): Promise<ExportSessionResult> {
-  const title = suggestedSessionTitle(messages);
-
+  const exported = await fetchExport(chatStore, format === "pdf" ? "html" : format);
+  if ("error" in exported) return { ok: false, error: exported.error };
   if (format === "pdf") {
-    const { content, filename } = await resolveHtmlContent(chatStore, messages, title);
-    const saved = await savePdf(content, filename);
-    return finish(saved, filename);
+    const filename = exported.filename.replace(/\.html$/i, ".pdf");
+    return finish(await savePdf(exported.content, filename), filename);
   }
-
-  const { extension, mime: defaultMime } = TEXT_FORMATS[format];
-
-  const outcome = await chatStore.executeRaw("exportSession", { format });
-  if (
-    outcome.kind === "ok" &&
-    isRecord(outcome.result) &&
-    outcome.result.success === true &&
-    typeof outcome.result.content === "string"
-  ) {
-    const filename =
-      typeof outcome.result.filename === "string" && outcome.result.filename.length > 0
-        ? outcome.result.filename
-        : `${sanitizeFilename(title)}.${extension}`;
-    const mimeType =
-      typeof outcome.result.mimeType === "string" ? outcome.result.mimeType : defaultMime;
-    const saved = await saveTextFile({
-      filename,
-      content: outcome.result.content,
-      mimeType
-    });
-    return finish(saved, filename);
-  }
-
-  // The archive envelope exists only in the runtime; there is no local rebuild.
-  if (format === "json") return { ok: false, error: uiText("app.errors.exportFailed") };
-
-  const now = Date.now();
-  const content =
-    format === "html"
-      ? buildSessionHtml(messages, { title, now })
-      : buildSessionMarkdown(messages, { title, now });
-  const filename = `${sanitizeFilename(title)}.${extension}`;
-  const saved = await saveTextFile({ filename, content, mimeType: defaultMime });
-  return finish(saved, filename);
+  return finish(await saveTextFile(exported), exported.filename);
 }

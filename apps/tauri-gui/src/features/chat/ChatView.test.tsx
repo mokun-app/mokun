@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { LiveTurnPresentation } from "@mokun/runtime/ipc/browser";
 import { withGroups } from "../../test/fixtures/turn-groups.js";
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -214,7 +215,7 @@ describe("ChatView", () => {
                   icon: "tool"
                 }
               ]
-            })
+            }) as LiveTurnPresentation
           }
         })}
         {...commands}

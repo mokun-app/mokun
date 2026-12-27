@@ -226,7 +226,7 @@ function componentsFor(
         return <>{children}</>;
       }
       // Swift InlineMarkdown: with turn sources present, numeric link runs
-      // (`[n](<url>)` from `inline-citations.ts`) paint as round accent chips.
+      // (`[n](<url>)`, linked by the runtime) paint as round accent chips.
       const number =
         citations.length > 0 ? citationChipNumber(nodeText(node), resolved.href, citations) : null;
       if (number !== null) {

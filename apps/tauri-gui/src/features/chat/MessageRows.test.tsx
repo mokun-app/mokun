@@ -318,4 +318,31 @@ describe("MessageRows", () => {
       expect(screen.queryByText("1 file changed")).toBeNull();
     });
   });
+
+  it("renders a committed answer's source links as the runtime stored them", () => {
+    const a = "https://www.kites.example/guide/";
+    const b = "https://tides.example/report";
+    // Expected strings of the runtime's `citation-marker-links.test.ts`.
+    const one = `[1](<${a}>)`;
+    const two = `[2](<${b}>)`;
+    const { container } = render(
+      <MessageRows
+        mode="light"
+        messages={[
+          {
+            ...base,
+            id: "a1",
+            role: "assistant",
+            text: `Lift ${one}. Tide ${two}.${one}${two} See [3] and x[1].`,
+            citations: [{ url: a, title: "Kite guide" }, { url: b }]
+          }
+        ]}
+      />
+    );
+    const prose = container.querySelector(".mokun-markdown") ?? container;
+    expect(screen.getAllByRole("link", { name: "Source 1" })).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: "Source 2" })).toHaveLength(2);
+    expect(prose.textContent).toContain("See [3] and x[1].");
+    expect(prose.textContent).not.toContain("](");
+  });
 });

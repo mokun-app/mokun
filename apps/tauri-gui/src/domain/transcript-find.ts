@@ -1,13 +1,16 @@
 /**
  * In-thread find: message ids whose visible user/assistant text contains the
  * query (case-insensitive). Tool/system/control rows never match, and an empty
- * query has no hits. Port of Swift `Chat/TranscriptFind.swift`.
+ * query has no hits. An answer's link destinations are not visible text. Port of Swift `Chat/TranscriptFind.swift`.
  */
 
 import { isUserVisible, readChatMessage } from "./presentation.js";
 
 /** Cap on older-page fetches while hunting for a find match (Swift: 20). */
 export const FIND_EXPAND_MAX_PAGES = 20;
+
+/** `[label](url)` as written by the runtime for sources and files. */
+const MARKDOWN_LINK = /\[([^\]\n]*)\]\((?:<[^<>\n]*>|[^()\s]*)\)/g;
 
 export function findMatchMessageIds(messages: readonly unknown[], query: string): string[] {
   const needle = query.trim().toLowerCase();
@@ -18,7 +21,9 @@ export function findMatchMessageIds(messages: readonly unknown[], query: string)
     if (!message || !isUserVisible(message)) continue;
     if (message.role !== "user" && message.role !== "assistant") continue;
     if (message.text.length === 0) continue;
-    if (message.text.toLowerCase().includes(needle)) ids.push(message.id);
+    const shown =
+      message.role === "assistant" ? message.text.replace(MARKDOWN_LINK, "$1") : message.text;
+    if (shown.toLowerCase().includes(needle)) ids.push(message.id);
   }
   return ids;
 }

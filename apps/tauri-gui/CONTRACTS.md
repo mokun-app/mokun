@@ -31,6 +31,9 @@ policy, protocol, presentation, persistence or sandbox plane.
 `AgentState` is an internal runtime type, not the wire snapshot. The client must
 consume the browser-safe canonical exports from `packages/runtime/src/ipc/browser.ts`;
 the Tauri app must not maintain a local protocol mirror.
+Apply `messagesDelta` and `liveTurnDelta` with `applyMessagesDelta` /
+`applyLiveTurnDelta` from `@mokun/runtime/ipc/browser`; the renderer validates
+the wire shape and keeps no merge of its own.
 
 ## 2. Runtime process contract
 
@@ -868,6 +871,20 @@ storage under `mokun.agentLinks.allowed`, keyed on scope, handle, definition `so
 agent whose powers are untrusted gets "Review and trust" instead), then calls `runAgent {external: true}`. The runtime
 decides what the run may do; the shell and the link never carry permissions. Parsing (path case,
 `+` as a literal plus, grapheme-safe `text` cut) is pinned with the Mac by `contracts/agent-deep-link.json`.
+
+## Agent sentences and row status
+
+The runtime words why an automation does not start and ranks its row status; a client branches
+on the codes and shows the sentences as they are, in the connection's UI language.
+
+- Every `{code, subject}` problem (`diagnostics`, `didNotRun`, `problems`, `blocked.problems`)
+  carries `text` and `textShort` (the phone's form: no path or command, no step only the computer offers). The codes are the closed list of
+  `contracts/agent-preflight-codes.json`.
+- Run rows carry `reasonText` (and `reasonTextShort`), pending entries the same for `reason`;
+  `reasonKey` is not for display.
+- An agent row of `listAgents` carries `status` and `statusLabel`; a run row carries `notifies`.
+- `editAgentGrants` refuses with `code` and a localized `error`. `suggestAgentName` with `handle`
+  answers `valid`, `problem`, `reason` and a free `name`.
 
 ## Agents in the background (tray, quit, time zone)
 

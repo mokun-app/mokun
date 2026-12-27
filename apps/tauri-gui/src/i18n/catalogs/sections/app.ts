@@ -265,11 +265,6 @@ const en = {
       undone_one: "{{count}} undone",
       undone_other: "{{count}} undone"
     },
-    export: {
-      tool: "Tool",
-      you: "You",
-      exportedFrom: "Exported from Mokun — {{date}}"
-    },
     fileChange: {
       noEarlier: "No earlier version.",
       comparedAsText: "compared as text",
@@ -1106,11 +1101,6 @@ export const app: SectionCatalogs<typeof en> = {
         filesChanged_other: "{{count}} Dateien geändert",
         undone_one: "{{count}} rückgängig gemacht",
         undone_other: "{{count}} rückgängig gemacht"
-      },
-      export: {
-        tool: "Tool",
-        you: "Du",
-        exportedFrom: "Aus Mokun exportiert – {{date}}"
       },
       fileChange: {
         noEarlier: "Keine frühere Version.",
@@ -1950,11 +1940,6 @@ export const app: SectionCatalogs<typeof en> = {
         undone_one: "{{count}} deshecho",
         undone_many: "{{count}} de deshechos",
         undone_other: "{{count}} deshechos"
-      },
-      export: {
-        tool: "Herramienta",
-        you: "Tú",
-        exportedFrom: "Exportado desde Mokun: {{date}}"
       },
       fileChange: {
         noEarlier: "No hay ninguna versión anterior.",
@@ -2820,11 +2805,6 @@ export const app: SectionCatalogs<typeof en> = {
         undone_many: "{{count}} annulés",
         undone_other: "{{count}} annulés"
       },
-      export: {
-        tool: "Outil",
-        you: "Vous",
-        exportedFrom: "Exporté depuis Mokun — {{date}}"
-      },
       fileChange: {
         noEarlier: "Aucune version antérieure.",
         comparedAsText: "comparé comme texte",
@@ -3685,11 +3665,6 @@ export const app: SectionCatalogs<typeof en> = {
         filesChanged_other: "{{count}} 个文件已更改",
         undone_other: "已撤销 {{count}} 个"
       },
-      export: {
-        tool: "工具",
-        you: "你",
-        exportedFrom: "导出自 Mokun——{{date}}"
-      },
       fileChange: {
         noEarlier: "没有更早的版本。",
         comparedAsText: "按文本比较",
@@ -4488,11 +4463,6 @@ export const app: SectionCatalogs<typeof en> = {
         withUndone: "{{base}} · {{undone}}",
         filesChanged_other: "{{count}} 個のファイルを変更",
         undone_other: "{{count}} 件を取り消し"
-      },
-      export: {
-        tool: "ツール",
-        you: "あなた",
-        exportedFrom: "Mokun から書き出し：{{date}}"
       },
       fileChange: {
         noEarlier: "以前のバージョンはありません。",

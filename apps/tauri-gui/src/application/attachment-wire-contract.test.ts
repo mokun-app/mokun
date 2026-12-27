@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { RuntimeConnectionInfo, RuntimeStreamEvent } from "@mokun/runtime/ipc/browser";
 import type { TransportAdapter } from "../infrastructure/runtime/runtime-client.js";
 import { readChatMessage } from "../domain/presentation.js";
-import { markdownWithInlineCitations } from "../features/chat/inline-citations.js";
 import { citationOpenTarget } from "../ui/markdown/safe-link-policy.js";
 import { readAttachEnvelope } from "./attachment-controller.js";
 import {
@@ -205,9 +204,6 @@ describe("attachment wire contract (runtime-generated fixture)", () => {
       title: "Q3 Report.pdf · 3",
       snippet: "Revenue grew 12% year over year."
     });
-    const linked = markdownWithInlineCitations(assistant?.text ?? "", sources);
-    expect(linked).toContain("[1](<file:///ws/uploads/q3-chat/Q3%20Report.pdf#page=3>)");
-    expect(linked).toContain("[2](<file:///ws/uploads/q3-chat/Q3%20Report.pdf>)");
     expect(sources.map((source) => citationOpenTarget(source.url))).toEqual([
       {
         kind: "managedPath",

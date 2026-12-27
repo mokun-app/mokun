@@ -128,7 +128,7 @@ export function scanFences(lines: readonly string[]): FenceScan {
 }
 
 /** Apply `transform` to each run of lines outside fenced code. */
-export function mapOutsideFences(input: string, transform: (part: string) => string): string {
+function mapOutsideFences(input: string, transform: (part: string) => string): string {
   const lines = input.split("\n");
   const { fenced } = scanFences(lines);
   const parts: string[] = [];

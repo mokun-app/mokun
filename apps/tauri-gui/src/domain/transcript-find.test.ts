@@ -34,6 +34,21 @@ describe("transcript-find", () => {
     expect(findMatchMessageIds(messages, "deploying")).toEqual(["a1"]);
   });
 
+  it("matches an answer's link text, not the address behind it", () => {
+    const cited = [
+      {
+        id: "a2",
+        order: 0,
+        role: "assistant",
+        text: "Lift [1](<https://www.kites.example/guide/>), see [the chart](<file:///ws/tides.png>).",
+        createdAt: 0
+      }
+    ];
+    expect(findMatchMessageIds(cited, "the chart")).toEqual(["a2"]);
+    expect(findMatchMessageIds(cited, "kites.example")).toEqual([]);
+    expect(findMatchMessageIds(cited, "tides.png")).toEqual([]);
+  });
+
   it("never matches tool/system/control rows and ignores empty queries", () => {
     expect(findMatchMessageIds(messages, "output")).toEqual([]);
     expect(findMatchMessageIds(messages, "")).toEqual([]);

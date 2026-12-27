@@ -151,9 +151,8 @@ export function useTranscriptCommands(
   }, [chatStore]);
 
   const exportSession = useCallback(
-    (format: ExportFormat): Promise<ExportSessionResult> =>
-      exportSessionCommand(chatStore, view.stream.messages, format),
-    [chatStore, view.stream.messages]
+    (format: ExportFormat): Promise<ExportSessionResult> => exportSessionCommand(chatStore, format),
+    [chatStore]
   );
 
   const regenerateResponse = useCallback(

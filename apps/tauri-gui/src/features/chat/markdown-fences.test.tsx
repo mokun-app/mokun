@@ -5,7 +5,6 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { MarkdownRenderer } from "./MarkdownRenderer.js";
-import { markdownWithInlineCitations } from "./inline-citations.js";
 import {
   advanceStreamingBlocks,
   splitStreamingBlocks,
@@ -71,16 +70,6 @@ describe("fence rule of the block contract", () => {
 
 describe("passes beside the renderer", () => {
   const nested = "````md\n```\n[1] and see[^a]\n```\n````\nOutside [1] too[^a].\n\n[^a]: Note.";
-
-  it("leaves citation markers inside a longer or tilde fence as written", () => {
-    const citations = [{ url: "https://example.com/a", title: "A" }];
-    const linked = markdownWithInlineCitations(nested, citations);
-    expect(linked).toContain("```\n[1] and see[^a]\n```");
-    expect(linked).toContain("Outside [1](<https://example.com/a>)");
-    expect(markdownWithInlineCitations("~~~\n[1]\n~~~\nEnd [1]", citations)).toBe(
-      "~~~\n[1]\n~~~\nEnd [1](<https://example.com/a>)"
-    );
-  });
 
   it("leaves footnote references inside a longer fence as written", () => {
     expect(extractFootnotes(nested).body).toBe(

@@ -3,9 +3,8 @@
  *
  * Authority: `packages/runtime/src/ipc/state-patch.ts`
  * (`LightweightStatePatch`, `LIVE_PATCHABLE_SNAPSHOT_KEYS`) and
- * `agent/live-reasoning-rail.ts` (append-vs-replace). Delta validation and
- * merge live in `chat-stream-deltas.ts`. Wire validation itself stays in the
- * runtime IPC owner. Follow-up: re-export the canonical `PATCHABLE_STATE_KEYS`
+ * `agent/live-reasoning-rail.ts` (append-vs-replace). Delta wire validation
+ * lives in `chat-stream-deltas.ts`; the merge is the runtime's. Follow-up: re-export the canonical `PATCHABLE_STATE_KEYS`
  * through the planned browser-safe runtime surface instead of mirroring.
  *
  * Rules enforced here (CONTRACTS.md):
@@ -26,7 +25,8 @@
  *   index but leave transcript state untouched.
  */
 
-import type { RuntimeStreamEvent } from "@mokun/runtime/ipc/browser";
+import { applyLiveTurnDelta, applyMessagesDelta } from "@mokun/runtime/ipc/browser";
+import type { LiveTurnPresentation, RuntimeStreamEvent } from "@mokun/runtime/ipc/browser";
 import { readTodos, type TodoItemView } from "../domain/todo.js";
 import {
   readProviderCatalogStatus,
@@ -50,18 +50,15 @@ import {
 } from "../domain/composer-tool-surface.js";
 import {
   applyWireFrameMessages,
-  applyWireLiveTurnDelta,
-  applyWireMessagesDelta,
   hasWireId,
   readWireLiveTurn,
   readWireLiveTurnDelta,
   readWireMessagesDelta,
-  type WireLiveTurn,
   type WireMessage
 } from "./chat-stream-deltas.js";
 import { isRecord } from "../domain/is-record.js";
 
-export type { WireLiveTurn, WireMessage, WireTurnStep } from "./chat-stream-deltas.js";
+export type { WireMessage } from "./chat-stream-deltas.js";
 
 /**
  * Scalar snapshot keys accepted in a `statePatch`, mirroring
@@ -181,7 +178,7 @@ export interface ChatStreamState {
   sessionId: string | null;
   lastDeliveryIndex: number;
   messages: WireMessage[];
-  liveTurn: WireLiveTurn | null;
+  liveTurn: LiveTurnPresentation | null;
   streamingText: string | null;
   streamingReasoning: string | null;
   scalars: Scalars;
@@ -262,7 +259,7 @@ function readMessages(value: unknown): WireMessage[] | null {
 
 interface SnapshotRead {
   messages: WireMessage[];
-  liveTurn: WireLiveTurn | null;
+  liveTurn: LiveTurnPresentation | null;
   streamingText: string | null;
   streamingReasoning: string | null;
   scalars: Scalars;
@@ -536,7 +533,7 @@ export function applyStreamEvent(
         if (delta === null) {
           return invalidate(state, event.deliveryIndex, "malformed-messages-delta");
         }
-        messages = applyWireMessagesDelta(messages, delta);
+        messages = applyMessagesDelta(messages, delta);
       }
       if (patch.liveTurnPresentation !== undefined) {
         const turn = readWireLiveTurn(patch.liveTurnPresentation);
@@ -550,7 +547,7 @@ export function applyStreamEvent(
         if (delta === null) {
           return invalidate(state, event.deliveryIndex, "malformed-live-turn-delta");
         }
-        liveTurn = applyWireLiveTurnDelta(liveTurn, delta);
+        liveTurn = applyLiveTurnDelta(liveTurn, delta);
       }
       const reasoning = applyStreamBody(streamingReasoning, patch, "streamingReasoning");
       if ("invalid" in reasoning) return invalidate(state, event.deliveryIndex, reasoning.invalid);

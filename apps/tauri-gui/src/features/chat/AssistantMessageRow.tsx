@@ -6,7 +6,7 @@
  */
 
 import type { JSX } from "react";
-import { useCallback, useMemo, useState } from "react";
+import { useState } from "react";
 import { readTurnPresentation, type ChatMessage } from "../../domain/presentation.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import {
@@ -25,7 +25,6 @@ import { CardRow } from "./CardRows.js";
 import { Reveal } from "./Reveal.js";
 import { Citations } from "./Citations.js";
 import { TurnCreatedFileCards } from "./TurnCreatedFileCards.js";
-import { markdownWithInlineCitations } from "./inline-citations.js";
 import { MarkdownRenderer } from "./MarkdownRenderer.js";
 import { TurnSteps } from "./TurnSteps.js";
 import { InlineWidgetCard } from "./InlineWidget.js";
@@ -51,8 +50,6 @@ import { uiText } from "../../i18n/ui-text.js";
 
 const NO_CREATED_FILES: RowScope["createdFiles"] = [];
 /** Control characters never occur in a URL or title, so they delimit the citation content key. */
-const FIELD_SEP = "\u0001";
-const RECORD_SEP = "\u0002";
 
 /**
  * Collapsible thinking chrome (Swift `ThinkingRowChrome`): brain + "Thought",
@@ -316,26 +313,6 @@ export function AssistantRow({
   const showReasoningChrome = hasReasoning && !turnHasThinking;
   const fontSize = chatFontSize ?? typeScale.chatBase;
   const citations = message.citations;
-  // Content key (url + title feed the auto-insert matcher): a fresh-but-equal
-  // array from the timeline must not recompute the markdown every render.
-  const citationKey = (citations ?? [])
-    .map((citation) => `${citation.url}${FIELD_SEP}${citation.title ?? ""}`)
-    .join(RECORD_SEP);
-  // Swift `ChatTimelineBuilder`: markers / bare source URLs → `[n](<url>)`.
-  const toMarkdown = useCallback(
-    (text: string): string => {
-      const sources = (citationKey ? citationKey.split(RECORD_SEP) : []).map((record) => {
-        const [url = "", title = ""] = record.split(FIELD_SEP);
-        return title ? { url, title } : { url };
-      });
-      return markdownWithInlineCitations(text.trim(), sources);
-    },
-    [citationKey]
-  );
-  const markdownText = useMemo(
-    () => (hasText ? toMarkdown(body.text) : ""),
-    [hasText, body.text, toMarkdown]
-  );
   const showFooter = !reasoningOnly && (Boolean(actions) || readAloudAvailable);
   const createdFilesPort = actions?.createdFiles;
   const widgetPort = actions?.inlineWidget;
@@ -351,7 +328,7 @@ export function AssistantRow({
     answer: {
       resolveMarkdown: async () => {
         const text = await body.load();
-        return text === null ? null : toMarkdown(text);
+        return text === null ? null : text.trim();
       },
       readAloud: readAloudAvailable ? readAloudSource(body) : null
     }
@@ -377,7 +354,7 @@ export function AssistantRow({
         {hasText ? (
           <MarkdownRenderer
             mode={mode}
-            text={markdownText}
+            text={body.text.trim()}
             fontSize={fontSize}
             {...(citations ? { citations } : {})}
           />
