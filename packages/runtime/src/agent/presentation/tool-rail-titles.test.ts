@@ -432,3 +432,15 @@ describe("one file, one name", () => {
     expect(step.subtitle).toBe("retro.html");
   });
 });
+
+describe("a running call of a tool without a title of its own", () => {
+  it("takes the runtime's generic running title, so no client words it from the name", () => {
+    const built = buildToolPresentation({
+      toolName: "compost_sensor_probe",
+      args: {},
+      phase: "running"
+    });
+    expect(built.title).toBe("Working on the next step");
+    expect(built.phrases?.title?.key).toBe("label.running_tool");
+  });
+});

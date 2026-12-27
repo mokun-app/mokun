@@ -38,6 +38,8 @@ public struct TurnStepSnapshot: Codable, Identifiable, Hashable, Sendable {
     public var activity: String?
     /// The last lines a running tool printed so far (runtime `liveOutputTail`); live-only.
     public var liveOutput: String?
+    /// The typed expand body a running tool has so far (the pages it read); live-only, like `liveOutput`.
+    public var detail: StepDetail?
     /// Completed MCP tool step with an inline view — see `McpAppBinding`.
     public var mcpApp: McpAppBinding?
     /// The page a running write step is drafting (live-only); the Design preview shows it.
@@ -66,7 +68,8 @@ public struct TurnStepSnapshot: Codable, Identifiable, Hashable, Sendable {
         thinkingDurationMs: Int? = nil, additions: Int? = nil, deletions: Int? = nil, diff: String? = nil,
         actions: [String]? = nil, activity: String? = nil, liveOutput: String? = nil, mcpApp: McpAppBinding? = nil,
         designDraft: DesignDraftStep? = nil, phrases: StepPhraseKeys? = nil, browser: BrowserStepFacts? = nil,
-        outcome: String? = nil, program: String? = nil, messageId: String? = nil, countsInDiff: Bool? = nil
+        outcome: String? = nil, program: String? = nil, messageId: String? = nil, countsInDiff: Bool? = nil,
+        detail: StepDetail? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -102,6 +105,7 @@ public struct TurnStepSnapshot: Codable, Identifiable, Hashable, Sendable {
         self.program = program
         self.messageId = messageId
         self.countsInDiff = countsInDiff
+        self.detail = detail
     }
 
     public init(from decoder: any Decoder) throws {
@@ -137,6 +141,7 @@ public struct TurnStepSnapshot: Codable, Identifiable, Hashable, Sendable {
         resolvedAccess = c.lenient(String.self, .resolvedAccess)
         actions = c.lenient([String].self, .actions)
         liveOutput = c.lenient(String.self, .liveOutput)
+        detail = c.lenient(StepDetail.self, .detail)
         designDraft = c.lenient(DesignDraftStep.self, .designDraft)
         phrases = c.lenient(StepPhraseKeys.self, .phrases)
         browser = c.lenient(BrowserStepFacts.self, .browser)

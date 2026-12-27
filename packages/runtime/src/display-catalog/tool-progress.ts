@@ -11,7 +11,7 @@
  * helpers) reporting is a no-op, so a tool never depends on being observed.
  *
  * Progress is presentation only: it lands on the live rail step
- * (`TurnStepSnapshot.activity` / `actions` / `liveOutput`) and never in model history.
+ * (`TurnStepSnapshot.activity` / `detail.list` / `liveOutput`) and never in model history.
  */
 
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -20,16 +20,18 @@ import { renderBasePhrase } from "./render-phrase.js";
 import type { DisplayPhrase } from "../contracts/presentation-types.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 
+export interface ToolProgressPage {
+  url: string;
+  title?: string;
+}
+
 export interface ToolProgressUpdate {
   /** What the tool does right now — replaces the previous line. */
   activity?: string;
   /** Display-catalog phrase behind `activity`, shown in each client's UI language. */
   activityPhrase?: DisplayPhrase;
-  /**
-   * Lines appended to the step's expand-only action log, in the same shape as
-   * the result's display actions (e.g. `Title — https://…` for a source read).
-   */
-  actions?: string[];
+  /** Pages the tool has read since its last report; the running row lists them. */
+  pages?: ToolProgressPage[];
   /** The newest part of what the tool printed so far — replaces the previous text. */
   output?: string;
 }
@@ -55,7 +57,7 @@ function deliver(sink: ToolProgressSink, update: ToolProgressUpdate): void {
 /** A progress report: the activity as a catalog phrase (preferred) or as data text. */
 export interface ToolProgressReport {
   activity?: string | DisplayPhrase;
-  actions?: string[];
+  pages?: ToolProgressPage[];
   output?: string;
 }
 
@@ -63,13 +65,13 @@ export interface ToolProgressReport {
 export function reportToolProgress(report: ToolProgressReport): void {
   const sink = progressScope.getStore();
   if (!sink) return;
-  const { activity, actions, output } = report;
+  const { activity, pages, output } = report;
   deliver(sink, {
     ...(typeof activity === "string" ? { activity } : {}),
     ...(activity && typeof activity !== "string"
       ? { activity: renderBasePhrase(activity), activityPhrase: activity }
       : {}),
-    ...(actions ? { actions } : {}),
+    ...(pages ? { pages } : {}),
     ...(output !== undefined ? { output } : {})
   });
 }

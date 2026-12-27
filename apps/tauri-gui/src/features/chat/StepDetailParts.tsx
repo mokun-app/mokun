@@ -178,7 +178,7 @@ function RecordTitle({
   );
 }
 
-/** The records of a listed result: a name per row, a few quiet values beside it. */
+/** The records of a listed result: a name per row, its excerpt and a few quiet values below it. */
 export function StepRecordList({
   mode,
   uiSize,
@@ -211,6 +211,19 @@ export function StepRecordList({
           style={{ overflowWrap: "anywhere" }}
         >
           <RecordTitle mode={mode} record={record} />
+          {record.snippet ? (
+            <div
+              style={{
+                color: palette.inkMuted,
+                display: "-webkit-box",
+                WebkitBoxOrient: "vertical",
+                WebkitLineClamp: 3,
+                overflow: "hidden"
+              }}
+            >
+              {record.snippet}
+            </div>
+          ) : null}
           {record.fields.length > 0 ? (
             <div style={{ color: palette.inkMuted }}>
               {record.fields.map((field) => `${field.label}: ${field.value}`).join(" · ")}

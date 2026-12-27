@@ -105,8 +105,12 @@ function sealList(list: StepDetailList): StepDetailList | undefined {
     .filter((record) => !isStructuredText(record.title))
     .map((record) => {
       const fields = record.fields?.filter((field) => !isStructuredText(field.value));
-      const { fields: _dropped, ...bare } = record;
-      return fields && fields.length > 0 ? { ...bare, fields } : bare;
+      const { fields: _dropped, snippet, ...bare } = record;
+      return {
+        ...bare,
+        ...(snippet && !isStructuredText(snippet) ? { snippet } : {}),
+        ...(fields && fields.length > 0 ? { fields } : {})
+      };
     });
   return records.length > 0 ? { ...list, records } : undefined;
 }

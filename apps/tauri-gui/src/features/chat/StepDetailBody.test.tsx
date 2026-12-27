@@ -337,3 +337,34 @@ describe("rail step pictures", () => {
     expect(await screen.findByRole("button", { name: "Open one.png larger" })).toBeTruthy();
   });
 });
+
+describe("a running research call", () => {
+  it("opens to the pages the runtime lists on its step", () => {
+    renderRail(
+      [
+        step("research", {
+          phase: "running",
+          toolName: "deep_research",
+          detail: {
+            list: {
+              records: [
+                {
+                  title: "Compost basics",
+                  url: "https://garden.example/compost",
+                  site: "garden.example",
+                  snippet: "Layer green and brown."
+                }
+              ],
+              rawLabel: ""
+            }
+          }
+        })
+      ],
+      []
+    );
+    const chips = screen.getAllByRole("button", { name: /Ran research/u });
+    fireEvent.click(chips[chips.length - 1] as HTMLElement);
+    expect(screen.getByRole("link", { name: "Compost basics" })).toBeTruthy();
+    expect(screen.getByText("Layer green and brown.")).toBeTruthy();
+  });
+});

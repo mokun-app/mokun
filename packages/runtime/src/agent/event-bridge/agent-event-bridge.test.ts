@@ -664,7 +664,7 @@ describe("AgentEventBridge streaming preservation", () => {
       toolCallId: "call-research",
       progress: {
         activity: "Round 1 · searching “toucans”",
-        actions: ["Toucan facts — https://a.test/toucans"]
+        pages: [{ title: "Toucan facts", url: "https://a.test/toucans" }]
       }
     });
 
@@ -672,7 +672,9 @@ describe("AgentEventBridge streaming preservation", () => {
       .getState()
       .liveTurnPresentation?.steps.find((step) => step.toolCallId === "call-research");
     expect(running?.activity).toBe("Round 1 · searching “toucans”");
-    expect(running?.actions).toEqual(["Toucan facts — https://a.test/toucans"]);
+    expect(running?.detail?.list?.records).toEqual([
+      { title: "Toucan facts", url: "https://a.test/toucans", site: "a.test" }
+    ]);
     // Presentation only: the transcript tool message carries no progress.
     const toolMessage = store
       .getState()

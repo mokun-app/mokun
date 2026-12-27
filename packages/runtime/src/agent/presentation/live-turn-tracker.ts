@@ -308,8 +308,8 @@ export class LiveTurnTracker {
 
   /**
    * Live progress of a running tool (`display-catalog/tool-progress.ts`): `activity`
-   * replaces the live line, `actions` extend the expand log (newest kept past
-   * the cap), `output` replaces the step's live output with its last lines.
+   * replaces the live line, `pages` extend the list of pages the row opens to,
+   * `output` replaces the step's live output with its last lines.
    * Returns false when the step is unknown, no longer running or unchanged.
    */
   progressTool(toolCallId: string, update: ToolProgressUpdate): boolean {

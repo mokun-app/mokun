@@ -9,6 +9,7 @@ import {
   type PresentationPhase
 } from "./presentation-vocabulary.js";
 import { isRecord } from "./is-record.js";
+import { readStepDetail, type StepDetailView } from "./presentation-detail.js";
 import { readBrowserStep, type BrowserStepView } from "./presentation-browser-step.js";
 
 /** A plan item as a step or group carries it (runtime `TurnStepTodo`). */
@@ -56,6 +57,8 @@ export interface ChatStepView {
   activity?: string;
   /** The last lines a running tool printed so far (runtime `liveOutputTail`); live-only. */
   liveOutput?: string;
+  /** The pages a running tool has read so far; live-only. */
+  detail?: StepDetailView;
   startedAt?: number;
   completedAt?: number;
   thinkingDurationMs?: number;
@@ -121,6 +124,8 @@ export function readTurnStep(value: unknown): ChatStepView | null {
   if (mcpApp) step.mcpApp = mcpApp;
   const browser = readBrowserStep(value.browser);
   if (browser) step.browser = browser;
+  const detail = readStepDetail(value.detail);
+  if (detail) step.detail = detail;
   const todo = readTurnTodo(value.todo);
   if (todo) step.todo = todo;
   return step;

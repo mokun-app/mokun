@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { decideStepDetail, readStepDetail, type StepDetailView } from "./presentation-detail.js";
+import { readChatMessage } from "./presentation.js";
 
 describe("readStepDetail checks", () => {
   it("keeps well-formed checks and drops malformed ones", () => {
@@ -67,5 +68,34 @@ describe("readStepDetail lists", () => {
     expect(readStepDetail({ findings: ["A heap needs layers.", "", 3] })?.findings).toEqual([
       "A heap needs layers."
     ]);
+  });
+});
+
+describe("contracts/legacy-session-backfill.json", () => {
+  const fixture = JSON.parse(
+    readFileSync(
+      new URL("../../../../contracts/legacy-session-backfill.json", import.meta.url),
+      "utf8"
+    )
+  ) as { migrated: unknown[] };
+  const rows = fixture.migrated.flatMap((raw) => readChatMessage(raw) ?? []);
+  const row = (id: string) => rows.find((entry) => entry.id === id);
+
+  it("shows an old chat's web rows from the typed detail the runtime restored", () => {
+    expect(row("search")?.presentation?.detail?.list?.records.map((r) => r.site)).toEqual([
+      "garden.example"
+    ]);
+    expect(row("fetch")?.presentation?.detail?.list).toBeUndefined();
+    expect(row("fetch")?.presentation?.detail?.output?.preview).toContain("Layer green");
+    expect(row("research")?.presentation?.detail?.list?.records[0]?.snippet).toBe(
+      "Layer green and brown."
+    );
+  });
+
+  it("gives a run rebuilt from old notices no agent type", () => {
+    const run = row("n1")?.subAgentRun;
+    expect(run?.name).toBe("Glyph");
+    expect(run?.agentType).toBeUndefined();
+    expect(run?.steps).toHaveLength(1);
   });
 });

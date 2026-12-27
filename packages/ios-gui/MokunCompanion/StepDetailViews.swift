@@ -87,7 +87,7 @@ extension StepDetailRecord {
     }
 }
 
-/// The records of a listed result: a name per row, a few quiet values under it.
+/// The records of a listed result: a name per row, its excerpt and a few quiet values under it.
 private struct StepRecordList: View {
     let list: StepDetailList
 
@@ -98,6 +98,11 @@ private struct StepRecordList: View {
                     Text(record.titleText)
                         .foregroundStyle(MokunTheme.inkSecondary)
                         .accessibilityLabel(record.title)
+                    if let snippet = record.snippet, !snippet.isEmpty {
+                        Text(snippet)
+                            .foregroundStyle(MokunTheme.inkMuted)
+                            .lineLimit(3)
+                    }
                     if let fields = record.fields, !fields.isEmpty {
                         Text(fields.map { "\($0.label): \($0.value)" }.joined(separator: " · "))
                             .foregroundStyle(MokunTheme.inkMuted)

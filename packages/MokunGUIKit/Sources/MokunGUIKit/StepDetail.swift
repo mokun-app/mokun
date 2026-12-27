@@ -42,8 +42,7 @@ public struct StepDetailRecord: Codable, Hashable, Sendable {
 
     public let title: String
     public var fields: [Field]?
-    /// A short excerpt of the page. The runtime sends none: the Mac fills it for the records it
-    /// builds itself from a message's citations.
+    /// A short excerpt of the page.
     public var snippet: String?
     /// The page this record opens: its title is a link, `site` (its host) sits quietly after it.
     public var url: String?

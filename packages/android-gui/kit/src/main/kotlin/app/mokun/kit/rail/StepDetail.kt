@@ -25,6 +25,8 @@ public data class StepDetailRecord(
     /** The page this record opens: its title is a link, `site` (its host) sits quietly after it. */
     val url: String? = null,
     val site: String? = null,
+    /** A short excerpt of the page. */
+    val snippet: String? = null,
 )
 
 /** A result that lists records, read for people; `rawLabel` reveals the verbatim output. */

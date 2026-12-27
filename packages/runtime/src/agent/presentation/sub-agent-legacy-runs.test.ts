@@ -40,13 +40,14 @@ describe("stored sub-agent lines", () => {
     expect(otter).toMatchObject({
       agentId: "legacy_m0",
       name: "Otter",
-      agentType: "general",
       title: "chart the harbour",
       brief: "chart the harbour",
       status: "completed",
       startedAt: 1_000,
       endedAt: 1_006
     });
+    // The notices never said which kind of agent ran.
+    expect(otter).not.toHaveProperty("agentType");
     expect(otter!.icon).toBeTruthy();
     expect(otter!.activity).toBeUndefined();
     expect(otter!.steps.map((step) => [step.id, step.toolName, step.phase])).toEqual([

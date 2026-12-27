@@ -91,7 +91,9 @@ export function SubAgentAccordionRow({
   const inInspector = inspector !== null && inspector.shown;
 
   const uiSize = proseMatchedSize(chatFontSize);
-  const typeLabel = SUB_AGENT_TYPE_PRESENTATION[model.agentType].label;
+  const typeLabel = model.agentType
+    ? SUB_AGENT_TYPE_PRESENTATION[model.agentType].label
+    : undefined;
   const face: RowFace = {
     mode,
     name: run.name,

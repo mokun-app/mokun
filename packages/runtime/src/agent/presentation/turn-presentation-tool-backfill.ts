@@ -8,7 +8,8 @@ import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { observeRowWrites } from "./build-deliverable-files.js";
 import { isWriteDiffStep } from "./build-files-changed-summary.js";
 import { deriveStepDetail } from "./display-detail.js";
-import { listsPages } from "./display-detail-web.js";
+import { sealStepDetail } from "./display-detail-gate.js";
+import { citedPagesDetail, listsPages } from "./display-detail-web.js";
 import { deriveStepOutcome } from "./display-outcome.js";
 import { resolveWriteDiffStats } from "./diff-stats.js";
 import { isPreview } from "./preview-step.js";
@@ -52,16 +53,17 @@ function settled(message: StoreMessage, presentation: MessagePresentation): Mess
  * A restored tool row recorded before `detail` existed gets the one the live
  * path would have built; so does a web row stored before its pages were listed.
  */
-function withBackfilledDetail(
+function withResultDetail(
   message: StoreMessage,
   presentation: MessagePresentation,
   args: ArgumentsReader
 ): MessagePresentation {
   const output = message.modelText ?? message.text;
   const { toolName } = message;
-  if (!toolName || !output || isPreview(presentation)) return presentation;
+  if (!toolName || !output) return presentation;
   const stored = presentation.detail;
-  if (stored && (!listsPages(toolName) || stored.list || stored.failure)) return presentation;
+  const listed = listsPages(toolName) || toolName === "deep_research";
+  if (stored && (!listed || stored.list || stored.failure)) return presentation;
   const input = {
     toolName,
     output,
@@ -79,6 +81,35 @@ function withBackfilledDetail(
     ...(outcome ? { outcome: outcome.text } : {}),
     ...(phrases ? { phrases } : {})
   };
+}
+
+/** A web row whose result yields no body, or a research body naming no page, lists its citations. */
+function withCitedPages(
+  message: StoreMessage,
+  presentation: MessagePresentation
+): MessagePresentation {
+  const { toolName } = message;
+  // The runtime draws every web tool with the web icon; only those rows cite pages to list.
+  if (presentation.icon !== "web" || message.isError || presentation.phase === "failed") {
+    return presentation;
+  }
+  const stored = presentation.detail;
+  if (stored && (toolName !== "deep_research" || stored.list || stored.failure)) {
+    return presentation;
+  }
+  const cited = citedPagesDetail(message.citations);
+  if (!cited) return presentation;
+  const list = sealStepDetail(cited, undefined).list;
+  return list ? { ...presentation, detail: { ...stored, list } } : presentation;
+}
+
+function withBackfilledDetail(
+  message: StoreMessage,
+  presentation: MessagePresentation,
+  args: ArgumentsReader
+): MessagePresentation {
+  if (isPreview(presentation)) return presentation;
+  return withCitedPages(message, withResultDetail(message, presentation, args));
 }
 
 function withLineCounts(

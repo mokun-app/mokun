@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.mokun.client.wire.ChatMessage
 import app.mokun.client.wire.TurnStepSnapshot
@@ -86,6 +87,7 @@ private fun DetailBlock(block: StepDetail.Block, detail: StepDetail, body: StepB
                         val open = record.url?.let { url -> Modifier.clickable(role = Role.Button) { actions.env.onLink(url) } } ?: Modifier
                         Text(record.title, style = MokunText.chrome(TypeSize.label, FontWeight.Medium, if (record.url != null) colors.accent else colors.ink), modifier = open.heightIn(min = if (record.url != null) TouchTarget else 0.dp))
                         record.site?.let { Muted(it) }
+                        record.snippet?.let { Muted(it, maxLines = 3, color = colors.inkMuted) }
                         record.fields.orEmpty().forEach { Muted("${it.label}: ${it.value}") }
                     }
                 }

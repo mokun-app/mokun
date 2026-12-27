@@ -211,7 +211,7 @@ function AgentRow({
           >
             {run.name}
           </span>
-          {running ? (
+          {running && type ? (
             <span
               style={{
                 flexShrink: 0,

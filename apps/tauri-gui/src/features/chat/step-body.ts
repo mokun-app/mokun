@@ -45,15 +45,18 @@ export interface RowBody {
 }
 
 /**
- * A running step opens to its shell command and what the tool printed so far
- * (`liveOutput`), in the block a finished step shows its output in.
+ * A running step opens to the pages it has read, or to its shell command and what
+ * the tool printed so far (`liveOutput`), in the blocks a finished step uses.
  */
 function runningStepBody(step: ChatStepView): StepBody | null {
   const printed = step.liveOutput ?? "";
   const command = step.toolName?.startsWith("shell_")
     ? step.command?.replace(/^\$\s+/, "").trim()
     : undefined;
-  if (!command && !printed) return null;
+  const list = step.detail?.list;
+  if (!command && !printed) {
+    return list ? { messageId: null, detail: { list }, diffMessage: null, images: [] } : null;
+  }
   const output = { preview: printed, truncated: false, ...(command ? { command } : {}) };
   return { messageId: null, detail: { output }, diffMessage: null, images: [] };
 }

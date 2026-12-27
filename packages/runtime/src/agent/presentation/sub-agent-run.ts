@@ -23,7 +23,7 @@ export const MAX_SUB_AGENT_RUN_STEPS = 200; // @provenance cap
 export function createSubAgentRun(input: {
   agentId: string;
   name: string;
-  agentType: "explore" | "general";
+  agentType?: "explore" | "general";
   title: string;
   brief: string;
   resumed?: boolean;
@@ -35,7 +35,7 @@ export function createSubAgentRun(input: {
     name: input.name,
     icon: subAgentIconKey(input.name),
     ...(input.spawnToolCallId ? { spawnToolCallId: input.spawnToolCallId } : {}),
-    agentType: input.agentType,
+    ...(input.agentType ? { agentType: input.agentType } : {}),
     title: input.title,
     brief: input.brief,
     status: "running",

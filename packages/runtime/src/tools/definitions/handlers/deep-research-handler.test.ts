@@ -502,10 +502,9 @@ describe("runDeepResearch", () => {
     ).toBe(true);
     expect(activities.some((line) => /^Read \d of 2 pages · example\.test$/.test(line))).toBe(true);
     expect(activities).toContain("Round 1 · checking coverage (2 sources read)");
-    const sourceLines = updates.flatMap((update) => update.actions ?? []);
-    expect(sourceLines).toEqual([
-      "Source for toucan lifespan — https://example.test/toucan%20lifespan",
-      "Source for toucan habitat — https://example.test/toucan%20habitat"
+    expect(updates.flatMap((update) => update.pages ?? [])).toEqual([
+      { title: "Source for toucan lifespan", url: "https://example.test/toucan%20lifespan" },
+      { title: "Source for toucan habitat", url: "https://example.test/toucan%20habitat" }
     ]);
   });
 

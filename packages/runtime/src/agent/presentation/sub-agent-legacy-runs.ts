@@ -116,7 +116,6 @@ function runRecord(
   let run = createSubAgentRun({
     agentId: `legacy_${open.start.message.id}`,
     name: open.name,
-    agentType: "general",
     title: goal,
     brief: goal,
     now: startedAt

@@ -10,7 +10,6 @@ import type { CSSProperties, JSX, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import {
   SUB_AGENT_OUTCOME_LABEL,
-  SUB_AGENT_TYPE_PRESENTATION,
   subAgentElapsedLabel,
   subAgentStepCountLabel,
   subAgentTokensLabel,
@@ -29,7 +28,7 @@ import {
   sizeStyle
 } from "../../ui/theme/tokens.js";
 import type { PresentationIcon } from "../../domain/presentation.js";
-import { SubAgentIcon } from "./SubAgentIcon.js";
+import { SubAgentIcon, SubAgentTypeFact } from "./SubAgentIcon.js";
 import { SubAgentStatusGlyph, subAgentStatusTint } from "./SubAgentStatusGlyph.js";
 import { uiText } from "../../i18n/ui-text.js";
 
@@ -113,7 +112,6 @@ function DetailHeader({
   endInset: number;
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const typeChrome = SUB_AGENT_TYPE_PRESENTATION[model.agentType];
   const tokens = subAgentTokensLabel(model.tokens);
   const facts = [
     SUB_AGENT_OUTCOME_LABEL[model.status],
@@ -157,13 +155,7 @@ function DetailHeader({
             fontVariantNumeric: "tabular-nums"
           }}
         >
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-            <PhosphorGlyph id={typeChrome.glyph} size={iconSizes.inline} />
-            {model.agentType === "explore"
-              ? uiText("chat.subAgent.explore")
-              : uiText("chat.subAgent.general")}
-          </span>
-          <span aria-hidden="true">·</span>
+          <SubAgentTypeFact type={model.agentType} />
           {facts.map((fact, index) => (
             <span key={index} style={{ display: "inline-flex", gap: 6, whiteSpace: "nowrap" }}>
               {index > 0 ? <span aria-hidden="true">·</span> : null}

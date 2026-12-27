@@ -7,6 +7,7 @@
  * that is none of them yields no body. `web_collect` and `download_file` list
  * the pages they captured or saved; `deep_research` lists its labelled sources
  * and what they say. A `web_fetch` row lists nothing: it shows its page text.
+ * A web row without such a body lists the pages it is reading or cites.
  */
 
 import path from "node:path";
@@ -19,10 +20,15 @@ import { extractWebCitations } from "./formatters/citations.js";
 import { parseToonTables } from "./formatters/toon-formatters.js";
 import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type { StepDetail, StepDetailRecord } from "../../contracts/step-detail-types.js";
+import type { MessageCitation } from "../../contracts/message-citation.js";
+import type { ToolProgressPage } from "../../display-catalog/tool-progress.js";
 import { detailList, MAX_LIST_RECORDS } from "./display-detail-list.js";
 
 /** One hit's title or URL in the row. @provenance cap */
 const MAX_HIT_CHARS = 160;
+
+/** A cited page's excerpt under its title. @provenance cap */
+const MAX_SNIPPET_CHARS = 280;
 
 const SECTION_MARKER_RE = /^=== Results for query \d+:.*===$/m;
 
@@ -223,4 +229,41 @@ export function researchDetail(body: string): StepDetail | undefined {
     ...(records.length > 0 ? { list: detailList(records, sources.length) } : {}),
     ...(findings.length > 0 ? { findings } : {})
   };
+}
+
+function firstPerUrl<T extends { url: string }>(pages: readonly T[]): T[] {
+  return [...new Map(pages.map((page) => [page.url, page] as const).reverse()).values()].reverse();
+}
+
+/** The sources a web row cites, listed with their excerpts; undefined when it cites none. */
+export function citedPagesDetail(
+  citations: readonly MessageCitation[] | undefined
+): StepDetail | undefined {
+  if (!citations?.length) return undefined;
+  const pages = firstPerUrl(citations);
+  const records = pages.slice(0, MAX_LIST_RECORDS).map((source) => {
+    const snippet = text(source.snippet);
+    return {
+      ...pageRecord({ url: source.url, title: text(source.title) }),
+      ...(snippet ? { snippet: truncate(snippet, MAX_SNIPPET_CHARS, "…") } : {})
+    };
+  });
+  return { list: detailList(records, pages.length) };
+}
+
+/**
+ * The running row's body: the pages listed so far plus the ones just read, each once and in
+ * reading order. It has no verbatim output, so the list names no raw control.
+ */
+export function readPagesDetail(
+  current: StepDetail | undefined,
+  pages: readonly ToolProgressPage[]
+): StepDetail {
+  const listed = current?.list?.records ?? [];
+  const known = new Set(listed.map((record) => record.url));
+  const added = firstPerUrl(pages)
+    .filter((page) => !known.has(page.url))
+    .map((page) => pageRecord({ url: page.url, title: text(page.title) }));
+  const records = [...listed, ...added].slice(0, MAX_LIST_RECORDS);
+  return { list: { records, rawLabel: "" } };
 }

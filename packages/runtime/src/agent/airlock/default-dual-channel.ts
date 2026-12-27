@@ -12,17 +12,14 @@
 
 import { resolveEffectiveArtifactToolName } from "../../tools/artifact/artifact-actions.js";
 import { formatToolResultBody } from "../presentation/formatters/tool-results.js";
-import { parseToonTables } from "../presentation/formatters/toon-formatters.js";
 import type { DualChannelPayload } from "./dual-channel.js";
 import {
   extractTestFailureCatalog,
   isTestCommand
 } from "../../tools/shell/shell-result-interpretation.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
-import { truncateWithin } from "../../utils/text-utils.js";
 import { isToolResultFailure } from "../../tools/tool-result/tool-result-outcome.js";
 import { deriveStepDetail } from "../presentation/display-detail.js";
-import { researchFindings } from "../presentation/display-detail-web.js";
 
 const MAX_ACTIONS = 12; // @provenance cap
 /** Head of the action line that names a file a result wrote or returned. */
@@ -69,101 +66,12 @@ function pathishActions(record: Record<string, unknown>): string[] {
   return actions;
 }
 
-/** Parsed JSON, or undefined when the body is another serialization (TOON, prose). */
-function tryParseJson(text: string): unknown {
-  try {
-    return JSON.parse(text) as unknown;
-  } catch (error) {
-    noteSuppressedError("default-dual-channel.tryParseJson", error, "probe");
-    return undefined;
-  }
-}
-
-function webSearchActions(body: string): string[] {
-  const trimmed = body.trim();
-  const parsed = tryParseJson(trimmed);
-  const rows = Array.isArray(parsed)
-    ? parsed
-    : parsed && typeof parsed === "object"
-      ? ((parsed as Record<string, unknown>).results ?? (parsed as Record<string, unknown>).items)
-      : null;
-  if (Array.isArray(rows)) {
-    return rows
-      .slice(0, MAX_ACTIONS)
-      .map((row) => {
-        if (!row || typeof row !== "object") return "";
-        const record = row as Record<string, unknown>;
-        const title = stringField(record, "title", "name") ?? "result";
-        const url = stringField(record, "url", "href", "link");
-        return url ? `${title} — ${url}` : title;
-      })
-      .filter(Boolean);
-  }
-
-  const tableRows = parseToonTables(trimmed).flatMap((table) => table.rows);
-  if (tableRows.length > 0) {
-    return tableRows.slice(0, MAX_ACTIONS).map((row) => {
-      const title = row.title || row.name || "result";
-      const url = row.url || row.href || row.link;
-      return url ? `${title} — ${url}` : title;
-    });
-  }
-
-  if (trimmed.includes("=== Results for query")) {
-    const actions: string[] = [];
-    for (const match of trimmed.matchAll(/^\[?\d+\]?\s*(.+?)\s+(https?:\/\/\S+)/gm)) {
-      const title = match[1]?.trim();
-      const url = match[2]?.trim();
-      if (!url?.startsWith("http")) continue;
-      actions.push(title ? `${title} — ${url}` : url);
-      if (actions.length >= MAX_ACTIONS) break;
-    }
-    if (actions.length) return actions;
-  }
-
-  return [];
-}
-
-/** `[S1] Title — URL` lines from deep_research prose output. */
-function deepResearchSourceActions(body: string): string[] {
-  const actions: string[] = [];
-  for (const match of body.matchAll(/^\[S\d+\]\s+(.+?)\s+—\s+(https?:\/\/\S+)\s*$/gm)) {
-    const title = match[1]?.trim();
-    const url = match[2]?.trim();
-    if (!url) continue;
-    actions.push(title ? `${title} — ${url}` : url);
-  }
-  return actions;
-}
-
 function lineActions(body: string, limit: number): string[] {
   return body
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean)
     .slice(0, limit);
-}
-
-function deepResearchActions(body: string): string[] {
-  const record = tryParseJsonObject(body);
-  if (record) {
-    const actions = pathishActions(record);
-    const notes = record.notes ?? record.findings ?? record.summary;
-    if (typeof notes === "string" && notes.trim()) {
-      actions.push(truncateWithin(notes.trim(), 160));
-    } else if (Array.isArray(notes)) {
-      for (const note of notes.slice(0, 6)) {
-        if (typeof note === "string" && note.trim()) actions.push(truncateWithin(note.trim(), 120));
-      }
-    }
-    return actions.slice(0, MAX_ACTIONS);
-  }
-  const actions: string[] = [];
-  const complete = body.match(/^Deep research complete:\s*(.+)$/m)?.[1]?.trim();
-  if (complete) actions.push(complete);
-  actions.push(...deepResearchSourceActions(body));
-  actions.push(...researchFindings(body));
-  return actions.slice(0, MAX_ACTIONS);
 }
 
 /** Exit code, folder and command of a shell or git result; its first lines otherwise. */
@@ -202,25 +110,17 @@ export function deriveDisplayActions(
     return lineActions(body, 8);
   }
 
-  if (toolName === "web_search") {
-    return webSearchActions(body);
-  }
-
+  // Web rows show the pages in their typed detail, never as action lines.
   if (
+    toolName === "web_search" ||
     toolName === "web_fetch" ||
-    toolName === "download_file" ||
     toolName === "web_collect" ||
     toolName === "web_scrape" ||
-    toolName === "web_monitor"
+    toolName === "web_monitor" ||
+    toolName === "download_file" ||
+    toolName === "deep_research"
   ) {
-    const record = tryParseJsonObject(body);
-    if (record) return pathishActions(record).slice(0, MAX_ACTIONS);
-    const url = typeof args?.url === "string" ? args.url.trim() : "";
-    return url ? [`URL: ${url}`] : [];
-  }
-
-  if (toolName === "deep_research") {
-    return deepResearchActions(body);
+    return [];
   }
 
   if (

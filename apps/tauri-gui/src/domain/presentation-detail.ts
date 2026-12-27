@@ -35,6 +35,8 @@ export interface StepDetailRecordView {
   /** The page the record opens: its title is drawn as a link, `site` quietly beside it. */
   url?: string;
   site?: string;
+  /** A short excerpt of the page. */
+  snippet?: string;
 }
 
 /** A result that lists records, read for people; `rawLabel` reveals the verbatim output. */
@@ -100,7 +102,10 @@ function readList(value: unknown): StepDetailListView | undefined {
       title: entry.title,
       fields: readFacts(entry.fields),
       ...(url ? { url } : {}),
-      ...(site ? { site } : {})
+      ...(site ? { site } : {}),
+      ...(typeof entry.snippet === "string" && entry.snippet.trim()
+        ? { snippet: entry.snippet.trim() }
+        : {})
     });
   }
   if (records.length === 0) return undefined;

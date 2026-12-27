@@ -366,68 +366,6 @@ final class TurnToolRowPolicyTests: XCTestCase {
         XCTAssertTrue(collapsedHistorySteps(in: steps).isEmpty)
     }
 
-    func testWebSearchCitationsMakeResearchRowExpandable() {
-        let step = TurnStepSnapshot(
-            id: "s3",
-            kind: .tool,
-            phase: .completed,
-            title: "Searched web",
-            summary: "Web search — 2 results",
-            subtitle: "Ethel Cain Preacher's Daughter",
-            icon: .search,
-            reasoning: nil,
-            toolCallId: "tc3",
-            toolName: "web_search",
-            argsPreview: nil,
-            startedAt: 0,
-            completedAt: 1
-        )
-        let message = toolMessage(
-            id: "m3",
-            order: 3,
-            toolName: "web_search",
-            text: "Web search — 2 results",
-            toolCallId: "tc3"
-        )
-        let cited = StoreMessage(
-            id: message.id,
-            order: message.order,
-            role: message.role,
-            text: message.text,
-            reasoning: message.reasoning,
-            createdAt: message.createdAt,
-            agentId: message.agentId,
-            toolName: message.toolName,
-            toolCallId: message.toolCallId,
-            toolCalls: message.toolCalls,
-            attachmentPaths: message.attachmentPaths,
-            documentAttachments: message.documentAttachments,
-            isError: message.isError,
-            checkpointRunId: message.checkpointRunId,
-            citations: [
-                MessageCitation(
-                    url: "https://pitchfork.com/reviews/albums/ethel-cain-preachers-daughter/",
-                    title: "Preacher's Daughter",
-                    publishedAt: nil,
-                    snippet: "A gothic Americana epic."
-                ),
-                MessageCitation(
-                    url: "https://en.wikipedia.org/wiki/Preacher%27s_Daughter",
-                    title: "Preacher's Daughter — Wikipedia",
-                    publishedAt: nil,
-                    snippet: nil
-                )
-            ],
-            inlineWidget: message.inlineWidget
-        )
-        let policy = resolveTurnToolRowPolicy(step: step, message: cited)
-        XCTAssertTrue(policy.isExpandable)
-        guard case .detail(let sources) = policy.expandKind else { return XCTFail("the cited sources open") }
-        XCTAssertEqual(sources.list?.records.map(\.site), ["pitchfork.com", "en.wikipedia.org"])
-        XCTAssertEqual(sources.list?.records.first?.snippet, "A gothic Americana epic.")
-        XCTAssertEqual(policy.collapsedDetail, "Ethel Cain Preacher's Daughter")
-    }
-
     func testWriteDiffRowUsesLightweightHunkMarkerForExpandability() {
         let diff = """
         --- a/Sources/App.swift
@@ -487,16 +425,16 @@ final class TurnToolRowPolicyTests: XCTestCase {
         }
     }
 
-    func testARunningResearchRowListsTheSourcesItRead() throws {
+    func testARunningResearchRowOpensThePagesTheRuntimeListsOnTheStep() throws {
         let step = try JSONDecoder().decode(TurnStepSnapshot.self, from: Data("""
         {"id":"s","kind":"tool","phase":"running","title":"Researching","summary":"","icon":"web","toolCallId":"c","toolName":"deep_research",
-         "actions":["Compost basics — https://www.garden.example/compost","Compost basics — https://www.garden.example/compost","reading notes"]}
+         "detail":{"list":{"records":[{"title":"Compost basics","url":"https://www.garden.example/compost","site":"garden.example"}],"rawLabel":""}}}
         """.utf8))
-        let policy = resolveTurnToolRowPolicy(step: step, message: nil)
-        guard case .detail(let detail) = policy.expandKind else { return XCTFail("live sources open") }
+        guard case .detail(let detail) = resolveTurnToolRowPolicy(step: step, message: nil).expandKind else {
+            return XCTFail("live sources open")
+        }
         XCTAssertEqual(detail.list?.records.map(\.title), ["Compost basics"])
-        XCTAssertEqual(detail.list?.records.first?.url, "https://www.garden.example/compost")
-        XCTAssertEqual(detail.list?.records.first?.site, "garden.example")
+        XCTAssertFalse(resolveTurnToolRowPolicy(step: step, message: nil, density: .compact).isExpandable)
     }
 
     func testAFetchRowWithoutAListShowsThePageTextDirectly() {
@@ -510,16 +448,24 @@ final class TurnToolRowPolicyTests: XCTestCase {
         XCTAssertEqual(detail.output?.preview, "A heap needs layers.")
     }
 
-    func testASettledFetchStepWithoutItsMessageStillNamesThePage() throws {
-        let step = try JSONDecoder().decode(TurnStepSnapshot.self, from: Data("""
-        {"id":"s","kind":"tool","phase":"completed","title":"Fetched","summary":"","icon":"web","toolCallId":"c","toolName":"web_fetch",
-         "actions":["URL: https://www.garden.example/compost","URL: httpx://tracker.example/a"]}
-        """.utf8))
-        guard case .detail(let detail) = resolveTurnToolRowPolicy(step: step, message: nil).expandKind else {
-            return XCTFail("the page opens")
+    /// `contracts/legacy-session-backfill.json`: an old chat's web rows open on what the runtime restored.
+    func testARestoredOldChatOpensItsWebRowsFromTheTypedDetail() throws {
+        struct Fixture: Decodable { let migrated: [StoreMessage] }
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appendingPathComponent("contracts/legacy-session-backfill.json"))
+        let rows = try JSONDecoder().decode(Fixture.self, from: data).migrated
+        func opened(_ id: String) throws -> StepDetail {
+            let message = try XCTUnwrap(rows.first { $0.id == id })
+            let step = finishedToolStep(title: "Ran", summary: "", toolName: try XCTUnwrap(message.toolName))
+            guard case .detail(let detail) = resolveTurnToolRowPolicy(step: step, message: message).expandKind
+            else { return try XCTUnwrap(nil as StepDetail?, "row \(id) has no body") }
+            return detail
         }
-        XCTAssertEqual(detail.list?.records.map(\.url), ["https://www.garden.example/compost"])
-        XCTAssertEqual(detail.list?.records.first?.title, "garden.example")
+
+        XCTAssertEqual(try opened("search").list?.records.map(\.site), ["garden.example"])
+        XCTAssertEqual(try opened("fetch").output?.preview, "# Compost basics\n\nLayer green and brown.")
+        XCTAssertEqual(try opened("research").list?.records.first?.snippet, "Layer green and brown.")
     }
 
     private func finishedToolStep(

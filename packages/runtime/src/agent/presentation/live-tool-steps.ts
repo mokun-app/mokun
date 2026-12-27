@@ -3,6 +3,7 @@
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import type { runningBrowserFacts } from "./browser-step-card.js";
 import { outlineStamp } from "./conversation-outline.js";
+import { readPagesDetail } from "./display-detail-web.js";
 import { isPreview, withoutRunningClaims } from "./preview-step.js";
 import {
   phrasesOf,
@@ -19,8 +20,6 @@ import type {
 } from "../../contracts/presentation-types.js";
 import type { ToolProgressUpdate } from "../../display-catalog/tool-progress.js";
 
-/** Expand log cap for progress lines; the oldest drop first. */
-const MAX_TOOL_PROGRESS_ACTIONS = 40; // @provenance cap
 /** Below this the arguments stream in well under a second — no progress line. */
 const ARGUMENT_STREAM_ACTIVITY_MIN_CHARS = 2_048; // @provenance design
 
@@ -125,19 +124,16 @@ export function progressedToolStep(
   update: ToolProgressUpdate
 ): { step: TurnStepSnapshot; activity: string | undefined } | null {
   const activity = update.activity?.trim().slice(0, ACTIVITY_MAX_CHARS);
-  const added = (update.actions ?? []).map((line) => line.trim()).filter(Boolean);
+  const pages = update.pages ?? [];
   const liveOutput = update.output === undefined ? undefined : liveOutputTail(update.output);
   const printed = liveOutput !== undefined && liveOutput !== (current.liveOutput ?? "");
-  if (!activity && added.length === 0 && !printed) return null;
-  const actions =
-    added.length > 0
-      ? [...(current.actions ?? []), ...added].slice(-MAX_TOOL_PROGRESS_ACTIONS)
-      : current.actions;
+  if (!activity && pages.length === 0 && !printed) return null;
+  const detail = pages.length > 0 ? readPagesDetail(current.detail, pages) : current.detail;
   return {
     step: {
       ...(activity ? withActivityPhrase(current, update.activityPhrase) : current),
       ...(activity ? { activity } : {}),
-      ...(actions?.length ? { actions } : {}),
+      ...(detail ? { detail } : {}),
       ...(printed ? { liveOutput } : {})
     },
     activity

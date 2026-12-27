@@ -10,20 +10,27 @@ describe("LiveTurnTracker.progressTool", () => {
     return tracker;
   }
 
-  it("sets the live activity line and appends action lines", () => {
+  const page = (name: string) => ({ url: `https://www.${name}.test/a`, title: name });
+  const listed = (tracker: LiveTurnTracker) =>
+    tracker.getPresentation()!.steps[0]!.detail?.list?.records ?? [];
+
+  it("sets the live activity line and lists the pages read, each once", () => {
     const tracker = runningTracker();
     expect(tracker.progressTool("c1", { activity: "Round 1 · searching “toucans”" })).toBe(true);
-    expect(tracker.progressTool("c1", { actions: ["A — https://a.test"] })).toBe(true);
-    expect(tracker.progressTool("c1", { actions: ["B — https://b.test"] })).toBe(true);
+    expect(tracker.progressTool("c1", { pages: [page("a")] })).toBe(true);
+    expect(tracker.progressTool("c1", { pages: [page("a"), page("b"), page("b")] })).toBe(true);
     const step = tracker.getPresentation()!.steps[0]!;
     expect(step.activity).toBe("Round 1 · searching “toucans”");
-    expect(step.actions).toEqual(["A — https://a.test", "B — https://b.test"]);
+    expect(listed(tracker)).toEqual([
+      { title: "a", url: "https://www.a.test/a", site: "a.test" },
+      { title: "b", url: "https://www.b.test/a", site: "b.test" }
+    ]);
   });
 
   it("ignores unknown calls, empty updates and finished steps", () => {
     const tracker = runningTracker();
     expect(tracker.progressTool("nope", { activity: "x" })).toBe(false);
-    expect(tracker.progressTool("c1", { activity: "  ", actions: [] })).toBe(false);
+    expect(tracker.progressTool("c1", { activity: "  ", pages: [] })).toBe(false);
     tracker.completeTool("c1");
     expect(tracker.progressTool("c1", { activity: "late" })).toBe(false);
   });
@@ -35,12 +42,12 @@ describe("LiveTurnTracker.progressTool", () => {
     expect(tracker.getPresentation()!.steps[0]!.phase).toBe("cancelled");
   });
 
-  it("caps the action log, keeping the newest lines", () => {
+  it("caps the live list and drops it when the step settles", () => {
     const tracker = runningTracker();
-    for (let i = 0; i < 50; i++) tracker.progressTool("c1", { actions: [`line ${i}`] });
-    const actions = tracker.getPresentation()!.steps[0]!.actions!;
-    expect(actions).toHaveLength(40);
-    expect(actions.at(-1)).toBe("line 49");
+    for (let i = 0; i < 50; i++) tracker.progressTool("c1", { pages: [page(`p${i}`)] });
+    expect(listed(tracker)).toHaveLength(12);
+    tracker.completeTool("c1");
+    expect(tracker.getPresentation()!.steps[0]!.detail).toBeUndefined();
   });
 
   it("keeps the last lines a running tool printed, without terminal escapes", () => {

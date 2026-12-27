@@ -67,6 +67,7 @@ export function withoutLiveFields(step: TurnStepSnapshot): TurnStepSnapshot {
     resolvedPath: _resolvedPath,
     resolvedAccess: _resolvedAccess,
     liveOutput: _liveOutput,
+    detail: _runningDetail,
     ...rest
   } = withoutArgumentStream(step);
   return rest;

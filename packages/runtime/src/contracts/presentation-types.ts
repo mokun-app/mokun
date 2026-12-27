@@ -203,7 +203,8 @@ export interface SubAgentRunPresentation {
   icon?: string;
   /** Tool call (`spawn_subagent` / `subagent_task`) that started this run: the step it anchors to. */
   spawnToolCallId?: string;
-  agentType: "explore" | "general";
+  /** Absent when unknown: a run rebuilt from old notices. */
+  agentType?: "explore" | "general";
   /** Short label: the spawn `description`, else a preview of the brief. */
   title: string;
   /** Full brief (spawn) or the main agent's message (resume). */
@@ -284,6 +285,8 @@ export interface TurnStepSnapshot {
    * where the tool message's `detail.output` takes over.
    */
   liveOutput?: string;
+  /** The pages a running tool has read so far. Live-only, like `liveOutput`. */
+  detail?: StepDetail;
   startedAt?: number;
   completedAt?: number;
   thinkingDurationMs?: number;

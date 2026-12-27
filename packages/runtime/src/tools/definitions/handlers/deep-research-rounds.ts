@@ -199,7 +199,7 @@ export async function runSearchRound(
   });
   sources.push(...added);
   if (added.length > 0) {
-    reportToolProgress({ actions: added.map((source) => `${source.title} — ${source.url}`) });
+    reportToolProgress({ pages: added.map(({ url, title }) => ({ url, title })) });
   }
   return {
     roundQueries,

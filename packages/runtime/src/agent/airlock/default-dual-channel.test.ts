@@ -40,25 +40,14 @@ describe("default dual-channel (F1-1)", () => {
     expect(channel.displaySummary).toBe("**Custom** fetch summary");
   });
 
-  it("derives web_search actions from TOON result tables", () => {
-    const body = formatToon([
-      { title: "First, page", url: "https://a.example/x", snippet: "s" },
-      { title: "Second", url: "https://b.example/y", snippet: "t" }
-    ]);
-    expect(deriveDisplayActions("web_search", body)).toEqual([
-      "First, page — https://a.example/x",
-      "Second — https://b.example/y"
-    ]);
+  it("writes no action lines for web tools: their pages are in the typed detail", () => {
+    const body = formatToon([{ title: "First", url: "https://a.example/x", snippet: "s" }]);
+    for (const tool of ["web_search", "web_fetch", "web_collect", "deep_research"]) {
+      expect(deriveDisplayActions(tool, body, { url: "https://a.example/x" })).toEqual([]);
+    }
   });
 
-  it("adds path/url actions for web_fetch and artifacts", () => {
-    expect(
-      deriveDisplayActions(
-        "web_fetch",
-        JSON.stringify({ success: true, path: "artifacts/a.html", url: "https://ex.test/a" })
-      )
-    ).toEqual(expect.arrayContaining(["Path: artifacts/a.html", "URL: https://ex.test/a"]));
-
+  it("adds path actions for artifacts", () => {
     expect(
       deriveDisplayActions(
         "create_artifact",
@@ -126,51 +115,5 @@ describe("default dual-channel (F1-1)", () => {
     expect(finalized.displaySummary).toBe('**Search** 2 hits for "foo"');
     expect(finalized.displayActions).toEqual(["a.ts:1:foo", "b.ts:2:bar"]);
     expect(finalized.modelContent).toBe("a.ts:1:foo\nb.ts:2:bar");
-  });
-
-  it("derives deep_research source and finding actions from prose output", () => {
-    const body = [
-      "Deep research complete: 2 round(s), 2 sources read.",
-      "Confidence: high (0.82) — breadth; recency.",
-      "",
-      "Sources:",
-      "[S1] Toucan | San Diego Zoo — https://animals.sandiegozoo.org/animals/toucan",
-      "[S2] Keel-billed Toucan — https://www.pbs.org/…",
-      "",
-      "Key findings per source (trimmed to a fair share each):",
-      "Toucans are frugivores with oversized bills used for thermoregulation.",
-      "They nest in tree hollows across Central and South America.",
-      "",
-      "Full accumulated findings: .mokun/research/notes.md"
-    ].join("\n");
-    const actions = deriveDisplayActions("deep_research", body);
-    expect(actions[0]).toMatch(/2 sources read/);
-    expect(actions.some((line) => line.includes("sandiegozoo.org"))).toBe(true);
-    expect(actions.some((line) => line.includes("frugivores"))).toBe(true);
-  });
-
-  it("takes one finding line per deep_research source block, never the block label", () => {
-    const body = [
-      "Deep research complete: 1 round(s), 2 sources read.",
-      "",
-      "Sources:",
-      "[S1] Toucan — https://zoo.example/toucan",
-      "[S2] Bills — https://bird.example/bills",
-      "",
-      "Key findings per source (trimmed to a fair share each):",
-      "### S1 · zoo.example",
-      "Toucans are frugivores.",
-      "They nest in tree hollows.",
-      "",
-      "### S2 · bird.example",
-      "Bills regulate body heat.",
-      "",
-      "Full accumulated findings: .mokun/research/notes.md"
-    ].join("\n");
-    const actions = deriveDisplayActions("deep_research", body);
-    expect(actions).toContain("Toucans are frugivores.");
-    expect(actions).toContain("Bills regulate body heat.");
-    expect(actions).not.toContain("They nest in tree hollows.");
-    expect(actions.some((line) => line.startsWith("###"))).toBe(false);
   });
 });

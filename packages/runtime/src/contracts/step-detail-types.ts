@@ -39,6 +39,8 @@ export interface StepDetailRecord {
   url?: string;
   /** The page's host without `www.`, shown quietly beside the title. */
   site?: string;
+  /** A short excerpt of the page, drawn quietly under the title. */
+  snippet?: string;
   /** A label that is Mokun's own word (a display card's) carries its phrase; a result's own key does not. */
   fields?: { label: string; value: string; labelPhrase?: DisplayPhrase }[];
 }

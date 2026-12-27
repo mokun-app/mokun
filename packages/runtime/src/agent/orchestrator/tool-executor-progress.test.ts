@@ -17,7 +17,7 @@ describe("tool executor → onProgress", () => {
       parameters: { type: "object" },
       execute: async () => {
         reportToolProgress({ activity: "step 1" });
-        reportToolProgress({ actions: ["Page — https://a.test/1"] });
+        reportToolProgress({ pages: [{ url: "https://a.test/1", title: "Page" }] });
         return "done";
       }
     });
@@ -30,7 +30,7 @@ describe("tool executor → onProgress", () => {
     );
     expect(progress).toEqual([
       ["call-7", { activity: "step 1" }],
-      ["call-7", { actions: ["Page — https://a.test/1"] }]
+      ["call-7", { pages: [{ url: "https://a.test/1", title: "Page" }] }]
     ]);
   });
 });

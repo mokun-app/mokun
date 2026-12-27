@@ -1,0 +1,575 @@
+{
+  "description": "An invented chat stored before rows carried their presentation: sub-agent notices, `▸` progress lines, web results and an artifact. `migrated` is what the runtime restores it as (`agent/presentation/turn-presentation-migrate.ts`); the runtime pins it and clients read it.",
+  "stored": [
+    {
+      "id": "u1",
+      "order": 1,
+      "role": "user",
+      "text": "Plan the herb bed",
+      "createdAt": 1700000001000
+    },
+    {
+      "id": "a1",
+      "order": 2,
+      "role": "assistant",
+      "text": "",
+      "createdAt": 1700000002000,
+      "toolCalls": [
+        {
+          "id": "call-search",
+          "type": "function",
+          "function": {
+            "name": "web_search",
+            "arguments": "{\"query\":\"herb bed\"}"
+          }
+        },
+        {
+          "id": "call-fetch",
+          "type": "function",
+          "function": {
+            "name": "web_fetch",
+            "arguments": "{\"url\":\"https://www.garden.example/compost\"}"
+          }
+        },
+        {
+          "id": "call-research",
+          "type": "function",
+          "function": {
+            "name": "deep_research",
+            "arguments": "{\"topic\":\"herb beds\"}"
+          }
+        },
+        {
+          "id": "call-art",
+          "type": "function",
+          "function": {
+            "name": "create_artifact",
+            "arguments": "{\"title\":\"Bed plan\",\"content\":\"# Bed plan\"}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "order": 3,
+      "role": "tool",
+      "text": "[{\"title\":\"Raised beds\",\"url\":\"https://garden.example/beds\"}]",
+      "createdAt": 1700000003000,
+      "toolName": "web_search",
+      "toolCallId": "call-search"
+    },
+    {
+      "id": "fetch",
+      "order": 4,
+      "role": "tool",
+      "text": "# Compost basics\n\nLayer green and brown.",
+      "createdAt": 1700000004000,
+      "toolName": "web_fetch",
+      "toolCallId": "call-fetch",
+      "citations": [
+        {
+          "url": "https://www.garden.example/compost",
+          "title": "Compost basics",
+          "snippet": "Layer green and brown."
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "order": 5,
+      "role": "tool",
+      "text": "",
+      "createdAt": 1700000005000,
+      "toolName": "deep_research",
+      "toolCallId": "call-research",
+      "citations": [
+        {
+          "url": "https://www.garden.example/compost",
+          "title": "Compost basics",
+          "snippet": "Layer green and brown."
+        },
+        {
+          "url": "https://garden.example/beds",
+          "title": "Raised beds"
+        }
+      ]
+    },
+    {
+      "id": "art",
+      "order": 6,
+      "role": "tool",
+      "text": "{\"success\":true,\"path\":\"artifacts/bed-plan.md\"}",
+      "createdAt": 1700000006000,
+      "toolName": "create_artifact",
+      "toolCallId": "call-art"
+    },
+    {
+      "id": "n1",
+      "order": 7,
+      "role": "system",
+      "text": "▶ Sub-agent started: Glyph — map the beds",
+      "createdAt": 1700000007000
+    },
+    {
+      "id": "n2",
+      "order": 8,
+      "role": "system",
+      "text": "▸ [Glyph]: workspace_read(notes/beds.md)",
+      "createdAt": 1700000008000
+    },
+    {
+      "id": "n3",
+      "order": 9,
+      "role": "system",
+      "text": "▸ [Glyph]: Looking at the plan.",
+      "createdAt": 1700000009000
+    },
+    {
+      "id": "n4",
+      "order": 10,
+      "role": "system",
+      "text": "✓ Sub-agent completed: Glyph",
+      "createdAt": 1700000010000
+    },
+    {
+      "id": "a2",
+      "order": 11,
+      "role": "assistant",
+      "text": "The bed plan is ready.",
+      "createdAt": 1700000011000
+    }
+  ],
+  "migrated": [
+    {
+      "id": "u1",
+      "order": 1,
+      "role": "user",
+      "text": "Plan the herb bed",
+      "createdAt": 1700000001000
+    },
+    {
+      "id": "a1",
+      "order": 2,
+      "role": "assistant",
+      "text": "",
+      "createdAt": 1700000002000,
+      "toolCalls": [
+        {
+          "id": "call-search",
+          "type": "function",
+          "function": {
+            "name": "web_search",
+            "arguments": "{\"query\":\"herb bed\"}"
+          }
+        },
+        {
+          "id": "call-fetch",
+          "type": "function",
+          "function": {
+            "name": "web_fetch",
+            "arguments": "{\"url\":\"https://www.garden.example/compost\"}"
+          }
+        },
+        {
+          "id": "call-research",
+          "type": "function",
+          "function": {
+            "name": "deep_research",
+            "arguments": "{\"topic\":\"herb beds\"}"
+          }
+        },
+        {
+          "id": "call-art",
+          "type": "function",
+          "function": {
+            "name": "create_artifact",
+            "arguments": "{\"title\":\"Bed plan\",\"content\":\"# Bed plan\"}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "order": 3,
+      "role": "tool",
+      "text": "[{\"title\":\"Raised beds\",\"url\":\"https://garden.example/beds\"}]",
+      "createdAt": 1700000003000,
+      "toolName": "web_search",
+      "toolCallId": "call-search",
+      "presentation": {
+        "kind": "tool",
+        "phase": "completed",
+        "title": "Searched web",
+        "summary": "herb bed",
+        "outcome": "1 result",
+        "phrases": {
+          "title": {
+            "key": "searched_web"
+          },
+          "outcome": {
+            "key": "outcome.results",
+            "args": {
+              "count": 1
+            }
+          }
+        },
+        "icon": "web",
+        "subtitle": "herb bed",
+        "query": "herb bed",
+        "startedAt": 1700000003000,
+        "detail": {
+          "list": {
+            "records": [
+              {
+                "title": "Raised beds",
+                "url": "https://garden.example/beds",
+                "site": "garden.example"
+              }
+            ],
+            "rawLabel": "Show raw output",
+            "rawLabelPhrase": {
+              "key": "detail.show_raw"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "fetch",
+      "order": 4,
+      "role": "tool",
+      "text": "# Compost basics\n\nLayer green and brown.",
+      "createdAt": 1700000004000,
+      "toolName": "web_fetch",
+      "toolCallId": "call-fetch",
+      "citations": [
+        {
+          "url": "https://www.garden.example/compost",
+          "title": "Compost basics",
+          "snippet": "Layer green and brown."
+        }
+      ],
+      "presentation": {
+        "kind": "tool",
+        "phase": "completed",
+        "title": "Fetched page",
+        "summary": "www.garden.example/compost",
+        "phrases": {
+          "title": {
+            "key": "fetched_page"
+          }
+        },
+        "icon": "web",
+        "subtitle": "www.garden.example/compost",
+        "targetPath": "https://www.garden.example/compost",
+        "startedAt": 1700000004000,
+        "detail": {
+          "output": {
+            "preview": "# Compost basics\n\nLayer green and brown.",
+            "truncated": false
+          }
+        }
+      }
+    },
+    {
+      "id": "research",
+      "order": 5,
+      "role": "tool",
+      "text": "",
+      "createdAt": 1700000005000,
+      "toolName": "deep_research",
+      "toolCallId": "call-research",
+      "citations": [
+        {
+          "url": "https://www.garden.example/compost",
+          "title": "Compost basics",
+          "snippet": "Layer green and brown."
+        },
+        {
+          "url": "https://garden.example/beds",
+          "title": "Raised beds"
+        }
+      ],
+      "presentation": {
+        "kind": "tool",
+        "phase": "completed",
+        "title": "Did deep research",
+        "summary": "herb beds",
+        "phrases": {
+          "title": {
+            "key": "deep_research"
+          }
+        },
+        "icon": "web",
+        "subtitle": "herb beds",
+        "query": "herb beds",
+        "startedAt": 1700000005000,
+        "detail": {
+          "list": {
+            "records": [
+              {
+                "title": "Compost basics",
+                "url": "https://www.garden.example/compost",
+                "site": "garden.example",
+                "snippet": "Layer green and brown."
+              },
+              {
+                "title": "Raised beds",
+                "url": "https://garden.example/beds",
+                "site": "garden.example"
+              }
+            ],
+            "rawLabel": "Show raw output",
+            "rawLabelPhrase": {
+              "key": "detail.show_raw"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "art",
+      "order": 6,
+      "role": "tool",
+      "text": "{\"success\":true,\"path\":\"artifacts/bed-plan.md\"}",
+      "createdAt": 1700000006000,
+      "toolName": "create_artifact",
+      "toolCallId": "call-art",
+      "presentation": {
+        "kind": "tool",
+        "phase": "completed",
+        "title": "Created file",
+        "summary": "bed-plan.md",
+        "phrases": {
+          "title": {
+            "key": "created_file"
+          }
+        },
+        "icon": "write",
+        "subtitle": "bed-plan.md",
+        "targetPath": "artifacts/bed-plan.md",
+        "query": "Bed plan",
+        "startedAt": 1700000006000,
+        "countsInDiff": true
+      }
+    },
+    {
+      "id": "n1",
+      "order": 7,
+      "role": "system",
+      "text": "▶ Sub-agent started: Glyph — map the beds",
+      "createdAt": 1700000007000,
+      "subAgentRun": {
+        "agentId": "legacy_n1",
+        "name": "Glyph",
+        "icon": "macchiato",
+        "title": "map the beds",
+        "brief": "map the beds",
+        "status": "completed",
+        "startedAt": 1700000007000,
+        "steps": [
+          {
+            "id": "n2",
+            "toolName": "workspace_read",
+            "title": "Read",
+            "subtitle": "notes/beds.md",
+            "phrases": {
+              "title": {
+                "key": "read"
+              }
+            },
+            "icon": "read",
+            "phase": "completed",
+            "startedAt": 1700000008000,
+            "completedAt": 1700000008000
+          }
+        ],
+        "endedAt": 1700000010000
+      }
+    },
+    {
+      "id": "n2",
+      "order": 8,
+      "role": "system",
+      "text": "▸ [Glyph]: workspace_read(notes/beds.md)",
+      "createdAt": 1700000008000,
+      "audience": "control"
+    },
+    {
+      "id": "n3",
+      "order": 9,
+      "role": "system",
+      "text": "▸ [Glyph]: Looking at the plan.",
+      "createdAt": 1700000009000
+    },
+    {
+      "id": "n4",
+      "order": 10,
+      "role": "system",
+      "text": "✓ Sub-agent completed: Glyph",
+      "createdAt": 1700000010000,
+      "audience": "control"
+    },
+    {
+      "id": "a2",
+      "order": 11,
+      "role": "assistant",
+      "text": "The bed plan is ready.",
+      "createdAt": 1700000011000,
+      "turnPresentation": {
+        "turnId": "migrated_a2",
+        "startedAt": 1700000003000,
+        "steps": [
+          {
+            "id": "recon_tool_search",
+            "kind": "tool",
+            "phase": "completed",
+            "title": "Searched web",
+            "summary": "herb bed",
+            "subtitle": "herb bed",
+            "phrases": {
+              "title": {
+                "key": "searched_web"
+              },
+              "outcome": {
+                "key": "outcome.results",
+                "args": {
+                  "count": 1
+                }
+              }
+            },
+            "icon": "web",
+            "toolCallId": "call-search",
+            "toolName": "web_search",
+            "outcome": "1 result",
+            "startedAt": 1700000003000
+          },
+          {
+            "id": "recon_tool_fetch",
+            "kind": "tool",
+            "phase": "completed",
+            "title": "Fetched page",
+            "summary": "www.garden.example/compost",
+            "subtitle": "www.garden.example/compost",
+            "phrases": {
+              "title": {
+                "key": "fetched_page"
+              }
+            },
+            "icon": "web",
+            "toolCallId": "call-fetch",
+            "toolName": "web_fetch",
+            "targetPath": "https://www.garden.example/compost",
+            "startedAt": 1700000004000
+          },
+          {
+            "id": "recon_tool_research",
+            "kind": "tool",
+            "phase": "completed",
+            "title": "Did deep research",
+            "summary": "herb beds",
+            "subtitle": "herb beds",
+            "phrases": {
+              "title": {
+                "key": "deep_research"
+              }
+            },
+            "icon": "web",
+            "toolCallId": "call-research",
+            "toolName": "deep_research",
+            "startedAt": 1700000005000
+          },
+          {
+            "id": "recon_tool_art",
+            "kind": "tool",
+            "phase": "completed",
+            "title": "Created file",
+            "summary": "bed-plan.md",
+            "subtitle": "bed-plan.md",
+            "phrases": {
+              "title": {
+                "key": "created_file"
+              }
+            },
+            "icon": "write",
+            "toolCallId": "call-art",
+            "toolName": "create_artifact",
+            "targetPath": "artifacts/bed-plan.md",
+            "startedAt": 1700000006000,
+            "countsInDiff": true
+          }
+        ],
+        "collapseSummary": "Edited 1 file · Searched the web 3 times",
+        "collapsePhrases": [
+          {
+            "key": "collapse.edited_files",
+            "args": {
+              "count": 1
+            }
+          },
+          {
+            "key": "collapse.searched_web",
+            "args": {
+              "count": 3
+            }
+          }
+        ],
+        "groups": [
+          {
+            "id": "group_recon_tool_search",
+            "stepIds": [
+              "recon_tool_search",
+              "recon_tool_fetch",
+              "recon_tool_research",
+              "recon_tool_art"
+            ],
+            "collapses": true,
+            "chips": [
+              {
+                "phrase": {
+                  "key": "explore.edited",
+                  "args": {
+                    "count": 1
+                  }
+                },
+                "text": "Edited 1 file"
+              },
+              {
+                "phrase": {
+                  "key": "explore.searches",
+                  "args": {
+                    "count": 3
+                  }
+                },
+                "text": "3 searches"
+              }
+            ]
+          }
+        ],
+        "filesChanged": {
+          "files": [
+            {
+              "path": "artifacts/bed-plan.md",
+              "displayName": "bed-plan.md",
+              "additions": 0,
+              "deletions": 0
+            }
+          ],
+          "totalAdditions": 0,
+          "totalDeletions": 0
+        }
+      },
+      "citations": [
+        {
+          "url": "https://www.garden.example/compost",
+          "title": "Compost basics",
+          "snippet": "Layer green and brown."
+        },
+        {
+          "url": "https://garden.example/beds",
+          "title": "Raised beds"
+        }
+      ]
+    }
+  ]
+}

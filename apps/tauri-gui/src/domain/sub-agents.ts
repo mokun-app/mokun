@@ -217,7 +217,8 @@ export interface SubAgentRunView {
   spawnToolCallId?: string;
   /** The agent's final report, set when the run finished. */
   report?: string;
-  agentType: SubAgentType;
+  /** Absent when the runtime does not know it. */
+  agentType?: SubAgentType;
   title: string;
   brief: string;
   status: SubAgentBlockStatus;
@@ -268,7 +269,6 @@ export function readSubAgentRun(value: unknown): SubAgentRunView | null {
   const run: SubAgentRunView = {
     agentId: value.agentId,
     name: value.name,
-    agentType: value.agentType === "explore" ? "explore" : "general",
     title: typeof value.title === "string" ? value.title : "",
     brief: typeof value.brief === "string" ? value.brief : "",
     status: value.status as SubAgentBlockStatus,
@@ -276,6 +276,9 @@ export function readSubAgentRun(value: unknown): SubAgentRunView | null {
     steps: value.steps.flatMap((step) => readRunStep(step) ?? []),
     omittedSteps: typeof value.omittedSteps === "number" ? value.omittedSteps : 0
   };
+  if (value.agentType === "explore" || value.agentType === "general") {
+    run.agentType = value.agentType;
+  }
   if (typeof value.icon === "string" && value.icon.length > 0) run.icon = value.icon;
   if (typeof value.spawnToolCallId === "string" && value.spawnToolCallId.length > 0) {
     run.spawnToolCallId = value.spawnToolCallId;
@@ -312,7 +315,7 @@ export interface SubAgentRowModel {
   title: string;
   /** Full brief for the dialog. */
   brief: string;
-  agentType: SubAgentType;
+  agentType: SubAgentType | undefined;
   status: SubAgentBlockStatus;
   /** Row line while running: the run's activity, else its last step. */
   activityLine: string | null;

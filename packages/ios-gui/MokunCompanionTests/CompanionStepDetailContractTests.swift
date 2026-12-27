@@ -50,4 +50,19 @@ final class CompanionStepDetailContractTests: XCTestCase {
             XCTAssertEqual(present, Set(expected["blocks"] as? [String] ?? []), name)
         }
     }
+
+    /// `contracts/legacy-session-backfill.json`: the rows the runtime restores for an old chat.
+    func testARestoredOldChatDecodes() throws {
+        struct Fixture: Decodable { let migrated: [ChatMessage] }
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        let data = try Data(contentsOf: root.appendingPathComponent("contracts/legacy-session-backfill.json"))
+        let rows = try JSONDecoder().decode(Fixture.self, from: data).migrated
+        func row(_ id: String) throws -> ChatMessage { try XCTUnwrap(rows.first { $0.id == id }) }
+
+        XCTAssertEqual(try row("research").presentation?.detail?.list?.records.first?.snippet, "Layer green and brown.")
+        XCTAssertEqual(try row("fetch").presentation?.detail?.output?.truncated, false)
+        XCTAssertNil(try row("n1").subAgentRun?.agentType)
+        XCTAssertEqual(try row("n1").subAgentRun?.steps.map(\.toolName), ["workspace_read"])
+    }
 }
