@@ -488,7 +488,15 @@ const en = {
           p3: "Words are finding their rhythm…",
           p4: "Letting creativity flow…",
           p5: "Weaving sentences together…",
-          p6: "Drafting with care…"
+          p6: "Drafting with care…",
+          p7: "Trying an unexpected angle…",
+          p8: "Sketching in broad strokes first…",
+          p9: "Catching a spark before it fades…",
+          p10: "Listening for the cadence…",
+          p11: "Leaving room for a pleasant surprise…",
+          p12: "Polishing the opening line…",
+          p13: "Mixing familiar notes in a new way…",
+          p14: "Editing out the clichés…"
         },
         explain: {
           p1: "Finding the clearest way to explain…",
@@ -496,14 +504,33 @@ const en = {
           p3: "Simplifying without losing the magic…",
           p4: "Making the complex feel friendly…",
           p5: "Choosing the right analogy…",
-          p6: "Translating from expert to human…"
+          p6: "Translating from expert to human…",
+          p7: "Starting from the part that clicks…",
+          p8: "Peeling away the jargon…",
+          p9: "Picking an example that sticks…",
+          p10: "Showing the why before the how…",
+          p11: "Lining up the pieces in order…",
+          p12: "Turning abstraction into a picture…",
+          p13: "Keeping it crisp, not watered down…",
+          p14: "Checking what a fresh eye needs…",
+          p15: "Drawing the short path to “aha”…"
         },
         debug: {
           p1: "Putting on detective hat…",
           p2: "Following the trail of breadcrumbs…",
           p3: "Narrowing down suspects…",
           p4: "Reproducing the crime scene…",
-          p5: "Isolating the troublemaker…"
+          p5: "Isolating the troublemaker…",
+          p6: "Checking the usual suspects…",
+          p7: "Reading between the stack frames…",
+          p8: "Dusting for subtle fingerprints…",
+          p9: "Asking the bug what it wants…",
+          p10: "Tracing the silent assumption…",
+          p11: "Checking where state went sideways…",
+          p12: "Turning on the workbench lamp…",
+          p13: "Comparing what ran with what we meant…",
+          p14: "Listening for the faint rattle…",
+          p15: "Following the thread to its knot…"
         },
         design: {
           p1: "Sketching in pixels…",
@@ -514,7 +541,14 @@ const en = {
           p6: "Pixel-perfecting the details…",
           p7: "Quieting the visual noise…",
           p8: "Finding the calmer rhythm…",
-          p9: "Giving the interface a small exhale…"
+          p9: "Giving the interface a small exhale…",
+          p10: "Giving the type room to breathe…",
+          p11: "Checking contrast and hierarchy…",
+          p12: "Trimming anything that shouts…",
+          p13: "Lining up the invisible grid…",
+          p14: "Letting whitespace do the heavy lifting…",
+          p15: "Tuning the micro-details…",
+          p16: "Making the focal point unmistakable…"
         },
         performance: {
           p1: "Profiling the thought process…",
@@ -522,7 +556,15 @@ const en = {
           p3: "Reducing cognitive overhead…",
           p4: "Finding the hot path…",
           p5: "Trimming unnecessary cycles…",
-          p6: "Caching the insight…"
+          p6: "Caching the insight…",
+          p7: "Measuring before optimizing…",
+          p8: "Hunting down hidden allocations…",
+          p9: "Checking what runs on every frame…",
+          p10: "Spotting the real bottleneck…",
+          p11: "Skipping work that is already done…",
+          p12: "Shaving off the milliseconds…",
+          p13: "Keeping the fast path lean…",
+          p14: "Watching memory stay calm…"
         },
         data: {
           p1: "Crunching the numbers…",
@@ -530,7 +572,16 @@ const en = {
           p3: "Letting the data tell its story…",
           p4: "Tabulating insights…",
           p5: "Running the mental spreadsheet…",
-          p6: "Correlating the evidence…"
+          p6: "Correlating the evidence…",
+          p7: "Checking the outliers twice…",
+          p8: "Separating signal from static…",
+          p9: "Lining up the columns…",
+          p10: "Checking whether the trend holds…",
+          p11: "Turning rows into takeaways…",
+          p12: "Watching out for skewed averages…",
+          p13: "Grouping what belongs together…",
+          p14: "Sanity-checking the totals…",
+          p15: "Reading the shape of the curve…"
         },
         plan: {
           p1: "Sketching the blueprint…",
@@ -538,7 +589,16 @@ const en = {
           p3: "Mapping the territory…",
           p4: "Considering trade-offs…",
           p5: "Drawing the big picture first…",
-          p6: "Laying foundations carefully…"
+          p6: "Laying foundations carefully…",
+          p7: "Ordering the steps cleanly…",
+          p8: "Checking what depends on what…",
+          p9: "Measuring twice before cutting…",
+          p10: "Spotting the tricky corners early…",
+          p11: "Keeping the first milestone small…",
+          p12: "Sorting must-haves from nice-to-haves…",
+          p13: "Checking the exit ramps…",
+          p14: "Turning a big ask into clear moves…",
+          p15: "Looking two turns ahead…"
         },
         communication: {
           p1: "Finding the right tone…",
@@ -546,7 +606,15 @@ const en = {
           p3: "Balancing warmth and clarity…",
           p4: "Choosing words with care…",
           p5: "Striking the right chord…",
-          p6: "Composing thoughtfully…"
+          p6: "Composing thoughtfully…",
+          p7: "Reading it out loud mentally…",
+          p8: "Keeping it clear and kind…",
+          p9: "Making the ask easy to answer…",
+          p10: "Trimming filler words…",
+          p11: "Putting the main point up front…",
+          p12: "Checking how it lands…",
+          p13: "Softening the sharp edges…",
+          p14: "Keeping it brief and respectful…"
         },
         math: {
           p1: "Carrying the one…",
@@ -554,7 +622,15 @@ const en = {
           p3: "Solving step by step…",
           p4: "Running mental calculations…",
           p5: "Checking the math twice…",
-          p6: "Following the proof trail…"
+          p6: "Following the proof trail…",
+          p7: "Keeping track of the minus signs…",
+          p8: "Checking the units…",
+          p9: "Simplifying the fraction…",
+          p10: "Testing the boundary values…",
+          p11: "Writing out the neat derivation…",
+          p12: "Canceling out the extra terms…",
+          p13: "Verifying the order of magnitude…",
+          p14: "Closing the loop on the proof…"
         },
         recipe: {
           p1: "Preheating the idea oven…",
@@ -562,7 +638,15 @@ const en = {
           p3: "Letting the flavors mingle…",
           p4: "Tasting as we go…",
           p5: "Following the recipe of intuition…",
-          p6: "Seasoning to perfection…"
+          p6: "Seasoning to perfection…",
+          p7: "Checking what is in the pantry…",
+          p8: "Balancing sweet, salty, and bright…",
+          p9: "Timing the steps so nothing burns…",
+          p10: "Keeping the prep tidy…",
+          p11: "Tasting for a pinch of acid…",
+          p12: "Letting it rest a moment…",
+          p13: "Picking the simplest pan for the job…",
+          p14: "Plating the instructions clearly…"
         },
         travel: {
           p1: "Unfolding the map…",
@@ -570,7 +654,15 @@ const en = {
           p3: "Exploring possibilities…",
           p4: "Packing ideas for the journey…",
           p5: "Checking all the routes…",
-          p6: "Finding the scenic path…"
+          p6: "Finding the scenic path…",
+          p7: "Checking transfer times…",
+          p8: "Leaving breathing room in the itinerary…",
+          p9: "Looking for the neighborhood gems…",
+          p10: "Grouping stops so you walk less…",
+          p11: "Checking opening days and seasons…",
+          p12: "Keeping a rainy-day backup handy…",
+          p13: "Comparing train and flight times…",
+          p14: "Pinning the stops on the map…"
         },
         health: {
           p1: "Taking a mindful breath…",
@@ -578,7 +670,15 @@ const en = {
           p3: "Stretching toward an answer…",
           p4: "Finding balance…",
           p5: "Listening to the body of evidence…",
-          p6: "Flowing through ideas…"
+          p6: "Flowing through ideas…",
+          p7: "Keeping the pace sustainable…",
+          p8: "Focusing on small, steady habits…",
+          p9: "Checking recovery as well as effort…",
+          p10: "Grounding advice in clear evidence…",
+          p11: "Keeping it practical for real days…",
+          p12: "Checking what fits your routine…",
+          p13: "Listening for the gentle next step…",
+          p14: "Clearing away the hype…"
         },
         music: {
           p1: "Finding the right tempo…",
@@ -586,7 +686,15 @@ const en = {
           p3: "Tuning into the right frequency…",
           p4: "Composing the answer…",
           p5: "Building to the chorus…",
-          p6: "Mixing the tracks of thought…"
+          p6: "Mixing the tracks of thought…",
+          p7: "Listening for the groove…",
+          p8: "Checking the chord progression…",
+          p9: "Letting the melody breathe…",
+          p10: "Balancing bass and treble…",
+          p11: "Counting in: one, two, three…",
+          p12: "Warming up the instruments…",
+          p13: "Finding the hook that stays…",
+          p14: "Setting the dynamics…"
         },
         test: {
           p1: "Asserting correctness…",
@@ -594,7 +702,15 @@ const en = {
           p3: "Checking edge cases…",
           p4: "Verifying assumptions…",
           p5: "Green-lighting the logic…",
-          p6: "Coverage: thinking…"
+          p6: "Coverage: thinking…",
+          p7: "Trying the empty input first…",
+          p8: "Poking the off-by-one corners…",
+          p9: "Checking that failures fail loudly…",
+          p10: "Making sure nothing broke nearby…",
+          p11: "Testing the path nobody expects…",
+          p12: "Checking the happy path and the rainy one…",
+          p13: "Keeping assertions sharp…",
+          p14: "Re-running to be sure it is not luck…"
         },
         ai: {
           p1: "Thinking about thinking…",
@@ -602,7 +718,15 @@ const en = {
           p3: "Layers of abstraction activating…",
           p4: "Tokens aligning meaningfully…",
           p5: "Attention mechanisms focusing…",
-          p6: "Inference in progress…"
+          p6: "Inference in progress…",
+          p7: "Weighing the next token carefully…",
+          p8: "Keeping context sharp…",
+          p9: "Checking grounding before replying…",
+          p10: "Letting the context window breathe…",
+          p11: "Aligning intent with output…",
+          p12: "Separating signal from probability…",
+          p13: "Keeping the reasoning chain tidy…",
+          p14: "Checking that the answer actually helps…"
         }
       }
     },
@@ -1325,7 +1449,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Die Sätze finden ihren Rhythmus…",
             p4: "Lasse der Kreativität freien Lauf…",
             p5: "Verwebe die Sätze sauber miteinander…",
-            p6: "Entwerfe mit Sorgfalt…"
+            p6: "Entwerfe mit Sorgfalt…",
+            p7: "Probiere einen unerwarteten Blickwinkel…",
+            p8: "Skizziere erst in groben Strichen…",
+            p9: "Fange einen Funken ein…",
+            p10: "Lausche auf den Sprachrhythmus…",
+            p11: "Lasse Raum für eine gute Überraschung…",
+            p12: "Feile am ersten Satz…",
+            p13: "Kombiniere Vertrautes neu…",
+            p14: "Streiche die Klischees…"
           },
           explain: {
             p1: "Suche die verständlichste Erklärung…",
@@ -1333,14 +1465,33 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Mache es einfach, ohne das Wesentliche zu verlieren…",
             p4: "Mache Komplexes leicht verdaulich…",
             p5: "Suche den passenden Vergleich…",
-            p6: "Übersetze aus dem Fachchinesisch…"
+            p6: "Übersetze aus dem Fachchinesisch…",
+            p7: "Beginne dort, wo es Klick macht…",
+            p8: "Schäle den Fachjargon ab…",
+            p9: "Wähle ein Beispiel, das hängen bleibt…",
+            p10: "Zeige erst das Warum, dann das Wie…",
+            p11: "Lege die Bausteine der Reihe nach hin…",
+            p12: "Mache aus Theorie ein klares Bild…",
+            p13: "Halte es knapp, ohne zu verwässern…",
+            p14: "Prüfe, was ein frischer Blick braucht…",
+            p15: "Zeichne den kurzen Weg zum Aha-Moment…"
           },
           debug: {
             p1: "Setze die Detektivmütze auf…",
             p2: "Folge der Spur…",
             p3: "Grenze die Ursachen ein…",
             p4: "Stelle den Ablauf Schritt für Schritt nach…",
-            p5: "Kreise den Störenfried ein…"
+            p5: "Kreise den Störenfried ein…",
+            p6: "Prüfe die üblichen Verdächtigen…",
+            p7: "Lese zwischen den Stack-Frames…",
+            p8: "Suche nach feinen Spuren…",
+            p9: "Frage den Bug, was er will…",
+            p10: "Prüfe die versteckten Annahmen…",
+            p11: "Prüfe, wo der Zustand abgebogen ist…",
+            p12: "Knipse die Werkbanklampe an…",
+            p13: "Vergleiche Ablauf und Absicht…",
+            p14: "Lausche nach dem leisen Klappern…",
+            p15: "Folge dem Faden bis zum Knoten…"
           },
           design: {
             p1: "Skizziere in Pixeln…",
@@ -1351,7 +1502,14 @@ export const app: SectionCatalogs<typeof en> = {
             p6: "Schleife die Details auf den Pixel genau…",
             p7: "Bringe Ruhe ins Layout…",
             p8: "Suche einen ruhigeren Rhythmus…",
-            p9: "Gebe dem Layout Luft zum Atmen…"
+            p9: "Gebe dem Layout Luft zum Atmen…",
+            p10: "Gebe der Schrift Raum zum Atmen…",
+            p11: "Prüfe Kontrast und Hierarchie…",
+            p12: "Streiche alles, was zu laut ist…",
+            p13: "Richte das unsichtbare Raster aus…",
+            p14: "Lasse den Weißraum wirken…",
+            p15: "Feile an den feinen Details…",
+            p16: "Mache den Fokus unverkennbar…"
           },
           performance: {
             p1: "Messe den Denkprozess durch…",
@@ -1359,7 +1517,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Streiche unnötigen Ballast…",
             p4: "Suche den schnellsten Pfad…",
             p5: "Spare unnötige Ehrenrunden…",
-            p6: "Lege die Erkenntnis im Cache ab…"
+            p6: "Lege die Erkenntnis im Cache ab…",
+            p7: "Messe zuerst, bevor ich optimiere…",
+            p8: "Suche nach versteckten Allokationen…",
+            p9: "Prüfe, was in jedem Frame läuft…",
+            p10: "Finde den echten Flaschenhals…",
+            p11: "Spare mir Arbeit, die schon erledigt ist…",
+            p12: "Feile an den Millisekunden…",
+            p13: "Halte den schnellen Pfad schlank…",
+            p14: "Achte darauf, dass der Speicher ruhig bleibt…"
           },
           data: {
             p1: "Rechne die Zahlen durch…",
@@ -1367,7 +1533,16 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Lasse die Zahlen sprechen…",
             p4: "Stelle die Ergebnisse sauber zusammen…",
             p5: "Rechne die Tabelle im Kopf durch…",
-            p6: "Gleiche die Fakten miteinander ab…"
+            p6: "Gleiche die Fakten miteinander ab…",
+            p7: "Prüfe die Ausreißer doppelt…",
+            p8: "Trenne Signal von Rauschen…",
+            p9: "Richte die Spalten sauber aus…",
+            p10: "Prüfe, ob der Trend standhält…",
+            p11: "Mache aus Zeilen klare Erkenntnisse…",
+            p12: "Achte auf verzerrte Durchschnitte…",
+            p13: "Gruppiere, was zusammengehört…",
+            p14: "Prüfe die Summen auf Plausibilität…",
+            p15: "Lese den Verlauf der Kurve…"
           },
           plan: {
             p1: "Skizziere den Fahrplan…",
@@ -1375,7 +1550,16 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Verschaffe mir einen Überblick…",
             p4: "Wäge Vor- und Nachteile ab…",
             p5: "Zeichne erst das große Bild…",
-            p6: "Lege ein solides Fundament…"
+            p6: "Lege ein solides Fundament…",
+            p7: "Bringe die Schritte in eine klare Reihenfolge…",
+            p8: "Prüfe, was wovon abhängt…",
+            p9: "Prüfe zweimal, bevor es losgeht…",
+            p10: "Erkenne die kniffligen Ecken früh…",
+            p11: "Halte den ersten Meilenstein schlank…",
+            p12: "Trenne Pflicht von Kür…",
+            p13: "Prüfe die Ausweichmöglichkeiten…",
+            p14: "Zerlege das Große in klare Schritte…",
+            p15: "Denke zwei Züge voraus…"
           },
           communication: {
             p1: "Treffe den richtigen Ton…",
@@ -1383,7 +1567,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Verbinde Klarheit mit Wärme…",
             p4: "Wähle die Worte mit Bedacht…",
             p5: "Treffe genau den richtigen Punkt…",
-            p6: "Formuliere in aller Ruhe…"
+            p6: "Formuliere in aller Ruhe…",
+            p7: "Lese es im Kopf einmal laut vor…",
+            p8: "Halte es klar und freundlich…",
+            p9: "Formuliere die Bitte leicht beantwortbar…",
+            p10: "Streiche Füllwörter…",
+            p11: "Stelle die Kernaussage nach vorn…",
+            p12: "Prüfe, wie es beim Gegenüber ankommt…",
+            p13: "Glätte die harten Kanten…",
+            p14: "Halte es kurz und wertschätzend…"
           },
           math: {
             p1: "Eins im Sinn…",
@@ -1391,7 +1583,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Löse Schritt für Schritt…",
             p4: "Rechne kurz im Kopf nach…",
             p5: "Rechne sicherheitshalber zweimal nach…",
-            p6: "Prüfe den Beweisweg…"
+            p6: "Prüfe den Beweisweg…",
+            p7: "Behalte die Vorzeichen im Blick…",
+            p8: "Prüfe die Einheiten…",
+            p9: "Kürze den Bruch…",
+            p10: "Prüfe die Grenzwerte…",
+            p11: "Schreibe die Herleitung sauber auf…",
+            p12: "Streiche überflüssige Terme weg…",
+            p13: "Prüfe die Größenordnung…",
+            p14: "Schließe den Beweis sauber ab…"
           },
           recipe: {
             p1: "Heize schon mal vor…",
@@ -1399,7 +1599,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Lasse die Aromen kurz ziehen…",
             p4: "Schmecke zwischendurch ab…",
             p5: "Koche nach Bauchgefühl…",
-            p6: "Schmecke perfekt ab…"
+            p6: "Schmecke perfekt ab…",
+            p7: "Schaue, was im Vorratsschrank steht…",
+            p8: "Balanciere Süße, Salz und Frische…",
+            p9: "Stimme das Timing ab, damit nichts anbrennt…",
+            p10: "Halte die Vorbereitung übersichtlich…",
+            p11: "Prüfe, ob ein Spritzer Säure fehlt…",
+            p12: "Lasse es kurz durchziehen…",
+            p13: "Wähle die einfachste Pfanne dafür…",
+            p14: "Richte die Schritte appetitlich an…"
           },
           travel: {
             p1: "Falte die Karte auf…",
@@ -1407,7 +1615,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Lote die Möglichkeiten aus…",
             p4: "Packe gute Ideen ein…",
             p5: "Prüfe alle Wege…",
-            p6: "Suche den schönsten Weg…"
+            p6: "Suche den schönsten Weg…",
+            p7: "Prüfe die Umsteigezeiten…",
+            p8: "Lasse Luft im Reiseplan…",
+            p9: "Suche nach den kleinen Viertel-Tipps…",
+            p10: "Gruppiere Stopps für kurze Wege…",
+            p11: "Prüfe Öffnungszeiten und Saison…",
+            p12: "Halte eine Regenwetter-Alternative bereit…",
+            p13: "Vergleiche Bahn- und Flugzeiten…",
+            p14: "Stecke die Stationen auf der Karte ab…"
           },
           health: {
             p1: "Atme bewusst durch…",
@@ -1415,7 +1631,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Strecke mich nach der besten Antwort…",
             p4: "Suche die richtige Balance…",
             p5: "Höre aufmerksam auf die Faktenlage…",
-            p6: "Lasse die Gedanken fließen…"
+            p6: "Lasse die Gedanken fließen…",
+            p7: "Achte auf ein machbares Tempo…",
+            p8: "Setze auf kleine, verlässliche Gewohnheiten…",
+            p9: "Denke an Erholung genauso wie an Einsatz…",
+            p10: "Stütze die Hinweise auf klare Belege…",
+            p11: "Halte es alltagstauglich…",
+            p12: "Prüfe, was in deinen Alltag passt…",
+            p13: "Suche nach dem stimmigen nächsten Schritt…",
+            p14: "Räume mit Mythen auf…"
           },
           music: {
             p1: "Suche das passende Tempo…",
@@ -1423,7 +1647,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Stimme mich fein ein…",
             p4: "Komponiere die Antwort…",
             p5: "Steuere auf den Kern zu…",
-            p6: "Mische die Gedankenspuren ab…"
+            p6: "Mische die Gedankenspuren ab…",
+            p7: "Spüre dem Groove nach…",
+            p8: "Prüfe die Akkordfolge…",
+            p9: "Lasse die Melodie atmen…",
+            p10: "Stimme Bass und Höhen ab…",
+            p11: "Zähle ein: eins, zwei, drei…",
+            p12: "Stimme die Instrumente…",
+            p13: "Suche die Melodie, die bleibt…",
+            p14: "Feile an der Dynamik…"
           },
           test: {
             p1: "Prüfe auf Korrektheit…",
@@ -1431,7 +1663,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Prüfe die Grenzfälle…",
             p4: "Prüfe die Annahmen…",
             p5: "Prüfe, ob alles auf Grün steht…",
-            p6: "Abdeckung: denke nach…"
+            p6: "Abdeckung: denke nach…",
+            p7: "Teste zuerst die leere Eingabe…",
+            p8: "Klopfe die Off-by-one-Ecken ab…",
+            p9: "Prüfe, ob Fehler klar gemeldet werden…",
+            p10: "Stelle sicher, dass nebenan nichts bricht…",
+            p11: "Teste den Pfad, mit dem niemand rechnet…",
+            p12: "Prüfe den Idealfall und den Ernstfall…",
+            p13: "Halte die Prüfungen präzise…",
+            p14: "Prüfe erneut, damit es kein Zufall ist…"
           },
           ai: {
             p1: "Denke übers Denken nach…",
@@ -1439,7 +1679,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Abstraktionsebenen fahren hoch…",
             p4: "Token reihen sich sinnvoll aneinander…",
             p5: "Attention-Schichten fokussieren…",
-            p6: "Inferenz läuft…"
+            p6: "Inferenz läuft…",
+            p7: "Wäge das nächste Token sorgfältig ab…",
+            p8: "Halte den Kontext scharf…",
+            p9: "Prüfe die Faktenbasis vor der Antwort…",
+            p10: "Lasse das Kontextfenster durchatmen…",
+            p11: "Stimme Absicht und Ausgabe ab…",
+            p12: "Trenne Substanz von bloßer Wahrscheinlichkeit…",
+            p13: "Halte die Gedankenkette sauber…",
+            p14: "Prüfe, ob die Antwort wirklich weiterhilft…"
           }
         }
       },
@@ -2170,7 +2418,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Las palabras están encontrando su ritmo…",
             p4: "Dejando fluir la creatividad…",
             p5: "Tejiendo las frases con cuidado…",
-            p6: "Redactando con esmero…"
+            p6: "Redactando con esmero…",
+            p7: "Probando un enfoque inesperado…",
+            p8: "Bocetando primero a grandes rasgos…",
+            p9: "Atrapando una buena chispa…",
+            p10: "Buscando la cadencia justa…",
+            p11: "Dejando espacio para una buena sorpresa…",
+            p12: "Puliendo la primera frase…",
+            p13: "Combinando lo conocido de una forma nueva…",
+            p14: "Quitando los clichés…"
           },
           explain: {
             p1: "Buscando la forma más clara de explicarlo…",
@@ -2178,14 +2434,33 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Simplificando sin perder lo importante…",
             p4: "Haciendo accesible lo complejo…",
             p5: "Eligiendo la mejor analogía…",
-            p6: "Traduciendo de jerga técnica a lenguaje claro…"
+            p6: "Traduciendo de jerga técnica a lenguaje claro…",
+            p7: "Empezando por la parte que más aclara…",
+            p8: "Quitando la jerga innecesaria…",
+            p9: "Eligiendo un ejemplo fácil de recordar…",
+            p10: "Mostrando el porqué antes del cómo…",
+            p11: "Colocando las piezas en orden…",
+            p12: "Convirtiendo lo abstracto en una imagen clara…",
+            p13: "Manteniéndolo claro sin perder rigor…",
+            p14: "Pensando en qué ayuda a verlo por primera vez…",
+            p15: "Trazando el camino corto hacia la idea clave…"
           },
           debug: {
             p1: "Poniéndome la lupa de detective…",
             p2: "Siguiendo el rastro de pistas…",
             p3: "Reduciendo la lista de sospechosos…",
             p4: "Reconstruyendo lo ocurrido…",
-            p5: "Aislando al causante del problema…"
+            p5: "Aislando al causante del problema…",
+            p6: "Revisando a los sospechosos habituales…",
+            p7: "Leyendo entre líneas del stack…",
+            p8: "Buscando huellas sutiles…",
+            p9: "Preguntándole al bug qué quiere…",
+            p10: "Rastreando la suposición oculta…",
+            p11: "Rastreando dónde se desvió el estado…",
+            p12: "Encendiendo la lámpara de trabajo…",
+            p13: "Comparando lo que pasó con lo esperado…",
+            p14: "Escuchando de dónde viene el ruido…",
+            p15: "Siguiendo el hilo hasta el nudo…"
           },
           design: {
             p1: "Bocetando en píxeles…",
@@ -2196,7 +2471,14 @@ export const app: SectionCatalogs<typeof en> = {
             p6: "Puliendo cada detalle al píxel…",
             p7: "Limpiando el ruido visual…",
             p8: "Buscando un ritmo más sereno…",
-            p9: "Dándole un respiro a la interfaz…"
+            p9: "Dándole un respiro a la interfaz…",
+            p10: "Dándole aire a la tipografía…",
+            p11: "Revisando contraste y jerarquía…",
+            p12: "Quitando todo lo que sobra…",
+            p13: "Ajustando la cuadrícula invisible…",
+            p14: "Dejando que el espacio en blanco trabaje…",
+            p15: "Afinando los pequeños detalles…",
+            p16: "Dejando claro el punto focal…"
           },
           performance: {
             p1: "Perfilando el proceso…",
@@ -2204,7 +2486,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Quitando peso innecesario…",
             p4: "Buscando la ruta crítica…",
             p5: "Recortando pasos innecesarios…",
-            p6: "Guardando la clave en caché…"
+            p6: "Guardando la clave en caché…",
+            p7: "Midiendo antes de optimizar…",
+            p8: "Buscando asignaciones ocultas…",
+            p9: "Revisando qué se ejecuta en cada fotograma…",
+            p10: "Localizando el verdadero cuello de botella…",
+            p11: "Evitando repetir trabajo ya hecho…",
+            p12: "Recortando milisegundos…",
+            p13: "Manteniendo ligera la ruta rápida…",
+            p14: "Vigilando que la memoria se mantenga estable…"
           },
           data: {
             p1: "Procesando los números…",
@@ -2212,7 +2502,16 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Dejando que los datos hablen…",
             p4: "Organizando los hallazgos…",
             p5: "Haciendo las cuentas en mente…",
-            p6: "Cruzando los datos…"
+            p6: "Cruzando los datos…",
+            p7: "Revisando dos veces los valores atípicos…",
+            p8: "Separando la señal del ruido…",
+            p9: "Alineando las columnas…",
+            p10: "Comprobando si la tendencia se sostiene…",
+            p11: "Convirtiendo filas en conclusiones…",
+            p12: "Cuidando que los promedios no engañen…",
+            p13: "Agrupando lo que va junto…",
+            p14: "Verificando que los totales cuadren…",
+            p15: "Leyendo la forma de la curva…"
           },
           plan: {
             p1: "Trazando el plan…",
@@ -2220,7 +2519,16 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Reconociendo el terreno…",
             p4: "Evaluando ventajas y compromisos…",
             p5: "Viendo primero el panorama completo…",
-            p6: "Sentando bien las bases…"
+            p6: "Sentando bien las bases…",
+            p7: "Ordenando los pasos con claridad…",
+            p8: "Revisando qué depende de qué…",
+            p9: "Midiendo bien antes de empezar…",
+            p10: "Detectando los puntos delicados a tiempo…",
+            p11: "Manteniendo pequeño el primer hito…",
+            p12: "Separando lo esencial de lo opcional…",
+            p13: "Revisando las salidas de respaldo…",
+            p14: "Convirtiendo una gran tarea en pasos claros…",
+            p15: "Pensando dos pasos adelante…"
           },
           communication: {
             p1: "Buscando el tono adecuado…",
@@ -2228,7 +2536,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Equilibrando cercanía y claridad…",
             p4: "Eligiendo cada palabra con cuidado…",
             p5: "Dando en la tecla adecuada…",
-            p6: "Escribiendo con cuidado…"
+            p6: "Escribiendo con cuidado…",
+            p7: "Leyéndolo en voz alta mentalmente…",
+            p8: "Manteniéndolo claro y amable…",
+            p9: "Haciendo la petición fácil de responder…",
+            p10: "Quitando palabras de relleno…",
+            p11: "Poniendo lo importante al principio…",
+            p12: "Viendo cómo se recibe el mensaje…",
+            p13: "Suavizando las aristas…",
+            p14: "Manteniéndolo breve y considerado…"
           },
           math: {
             p1: "Llevando una…",
@@ -2236,7 +2552,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Resolviendo paso a paso…",
             p4: "Haciendo el cálculo mental…",
             p5: "Revisando las cuentas dos veces…",
-            p6: "Siguiendo la demostración…"
+            p6: "Siguiendo la demostración…",
+            p7: "Cuidando los signos negativos…",
+            p8: "Comprobando las unidades…",
+            p9: "Simplificando la fracción…",
+            p10: "Probando los valores límite…",
+            p11: "Desarrollando el paso a paso…",
+            p12: "Cancelando términos redundantes…",
+            p13: "Comprobando el orden de magnitud…",
+            p14: "Cerrando la demostración…"
           },
           recipe: {
             p1: "Poniendo todo a punto…",
@@ -2244,7 +2568,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Dejando que se integren los sabores…",
             p4: "Probando sobre la marcha…",
             p5: "Siguiendo el instinto en la cocina…",
-            p6: "Dándole el punto justo…"
+            p6: "Dándole el punto justo…",
+            p7: "Revisando qué hay en la despensa…",
+            p8: "Equilibrando sabores…",
+            p9: "Calculando los tiempos para que nada se pase…",
+            p10: "Manteniendo la preparación ordenada…",
+            p11: "Probando si le falta un toque cítrico…",
+            p12: "Dejándolo reposar un momento…",
+            p13: "Eligiendo la forma más sencilla de cocinarlo…",
+            p14: "Presentando los pasos con claridad…"
           },
           travel: {
             p1: "Desplegando el mapa…",
@@ -2252,7 +2584,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Explorando posibilidades…",
             p4: "Preparando ideas para el camino…",
             p5: "Revisando todos los caminos…",
-            p6: "Buscando el camino más bonito…"
+            p6: "Buscando el camino más bonito…",
+            p7: "Revisando los tiempos de conexión…",
+            p8: "Dejando respiro en el itinerario…",
+            p9: "Buscando rincones con encanto…",
+            p10: "Agrupando paradas para caminar menos…",
+            p11: "Revisando horarios y temporada…",
+            p12: "Guardando un plan B por si llueve…",
+            p13: "Comparando opciones de traslado…",
+            p14: "Marcando las paradas en el mapa…"
           },
           health: {
             p1: "Tomando un respiro con calma…",
@@ -2260,7 +2600,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Acercándome a una buena respuesta…",
             p4: "Buscando el equilibrio…",
             p5: "Atendiendo bien a los hechos…",
-            p6: "Dejando fluir las ideas…"
+            p6: "Dejando fluir las ideas…",
+            p7: "Buscando un ritmo sostenible…",
+            p8: "Apostando por hábitos pequeños y constantes…",
+            p9: "Equilibrando esfuerzo y descanso…",
+            p10: "Basando las ideas en evidencia clara…",
+            p11: "Adaptándolo a días reales…",
+            p12: "Viendo qué encaja con tu rutina…",
+            p13: "Buscando el siguiente paso más sensato…",
+            p14: "Dejando fuera las modas pasajeras…"
           },
           music: {
             p1: "Buscando el ritmo justo…",
@@ -2268,7 +2616,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Afinando la sintonía…",
             p4: "Componiendo la respuesta…",
             p5: "Llegando al estribillo…",
-            p6: "Mezclando las pistas de ideas…"
+            p6: "Mezclando las pistas de ideas…",
+            p7: "Buscando el groove…",
+            p8: "Revisando la progresión de acordes…",
+            p9: "Dejando respirar la melodía…",
+            p10: "Equilibrando graves y agudos…",
+            p11: "Marcando el compás: un, dos, tres…",
+            p12: "Afinando los instrumentos…",
+            p13: "Buscando el giro que engancha…",
+            p14: "Ajustando los matices…"
           },
           test: {
             p1: "Verificando que todo cuadre…",
@@ -2276,7 +2632,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Revisando casos límite…",
             p4: "Comprobando las suposiciones…",
             p5: "Dando luz verde a la lógica…",
-            p6: "Cobertura: pensando…"
+            p6: "Cobertura: pensando…",
+            p7: "Probando primero la entrada vacía…",
+            p8: "Revisando los errores por uno…",
+            p9: "Comprobando que los fallos avisen con claridad…",
+            p10: "Comprobando que nada alrededor se rompa…",
+            p11: "Probando el camino que nadie espera…",
+            p12: "Probando el caso ideal y el difícil…",
+            p13: "Afinando las aserciones…",
+            p14: "Repitiendo para confirmar que no fue suerte…"
           },
           ai: {
             p1: "Pensando sobre cómo pensar…",
@@ -2284,7 +2648,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Activando capas de abstracción…",
             p4: "Alineando tokens con sentido…",
             p5: "Enfocando la atención del modelo…",
-            p6: "Inferencia en curso…"
+            p6: "Inferencia en curso…",
+            p7: "Ponderando con cuidado el siguiente token…",
+            p8: "Manteniendo el contexto bien enfocado…",
+            p9: "Comprobando el respaldo antes de responder…",
+            p10: "Dejando respirar la ventana de contexto…",
+            p11: "Alineando intención y respuesta…",
+            p12: "Separando lo sólido de lo probable…",
+            p13: "Manteniendo ordenada la cadena de razonamiento…",
+            p14: "Comprobando que la respuesta realmente ayude…"
           }
         }
       },
@@ -3036,7 +3408,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Les mots trouvent leur rythme…",
             p4: "Libre cours à la créativité…",
             p5: "Tissage des phrases…",
-            p6: "Rédaction soignée…"
+            p6: "Rédaction soignée…",
+            p7: "Exploration d’un angle inattendu…",
+            p8: "Esquisse à grands traits…",
+            p9: "Capture d’une étincelle d’idée…",
+            p10: "Recherche de la bonne cadence…",
+            p11: "Place à une bonne surprise…",
+            p12: "Peaufinage de la phrase d’ouverture…",
+            p13: "Nouvelle variation sur un thème connu…",
+            p14: "Chasse aux clichés…"
           },
           explain: {
             p1: "Recherche de l’explication la plus claire…",
@@ -3044,14 +3424,33 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Simplification sans perdre la subtilité…",
             p4: "Rendre le complexe plus abordable…",
             p5: "Choix de la bonne analogie…",
-            p6: "Traduction du jargon en français clair…"
+            p6: "Traduction du jargon en français clair…",
+            p7: "Départ par le point qui éclaire tout…",
+            p8: "Allègement du jargon…",
+            p9: "Choix d’un exemple marquant…",
+            p10: "Le pourquoi avant le comment…",
+            p11: "Mise en ordre des explications…",
+            p12: "Mise en image des concepts…",
+            p13: "Clarté sans rien simplifier à l’excès…",
+            p14: "Mise à la place d’un regard neuf…",
+            p15: "Raccourci vers le déclic…"
           },
           debug: {
             p1: "Sortie de la loupe de détective…",
             p2: "Remontée de la piste…",
             p3: "Tri des pistes probables…",
             p4: "Reconstitution du scénario…",
-            p5: "Identification du coupable…"
+            p5: "Identification du coupable…",
+            p6: "Vérification des suspects habituels…",
+            p7: "Lecture entre les lignes de la pile…",
+            p8: "Recherche d’indices subtils…",
+            p9: "Discussion sérieuse avec le bug…",
+            p10: "Recherche de l’hypothèse silencieuse…",
+            p11: "Recherche du moment où l’état a dévié…",
+            p12: "Allumage de la lampe d’atelier…",
+            p13: "Comparaison entre l’intention et le résultat…",
+            p14: "À l’écoute du moindre grincement…",
+            p15: "Suivi du fil jusqu’au nœud…"
           },
           design: {
             p1: "Esquisse au pixel près…",
@@ -3062,7 +3461,14 @@ export const app: SectionCatalogs<typeof en> = {
             p6: "Finition au pixel près…",
             p7: "Allègement du bruit visuel…",
             p8: "Recherche d’un rythme plus apaisé…",
-            p9: "Un peu d’air pour l’interface…"
+            p9: "Un peu d’air pour l’interface…",
+            p10: "Un peu d’espace pour la typographie…",
+            p11: "Vérification du contraste et de la hiérarchie…",
+            p12: "Suppression du superflu visuel…",
+            p13: "Alignement sur la grille…",
+            p14: "Place aux espaces blancs…",
+            p15: "Réglage des micro-détails…",
+            p16: "Mise en valeur du point focal…"
           },
           performance: {
             p1: "Profilage de la réflexion…",
@@ -3070,7 +3476,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Réduction du superflu…",
             p4: "Recherche du chemin critique…",
             p5: "Suppression des détours inutiles…",
-            p6: "Mise en cache de l’essentiel…"
+            p6: "Mise en cache de l’essentiel…",
+            p7: "Mesure avant optimisation…",
+            p8: "Chasse aux allocations cachées…",
+            p9: "Vérification de ce qui tourne à chaque image…",
+            p10: "Identification du vrai goulot d’étranglement…",
+            p11: "Évitement du travail déjà fait…",
+            p12: "Chasse aux millisecondes…",
+            p13: "Allègement du chemin critique…",
+            p14: "Surveillance de l’empreinte mémoire…"
           },
           data: {
             p1: "Traitement des chiffres…",
@@ -3078,7 +3492,16 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Lecture de ce que racontent les données…",
             p4: "Synthèse des constats…",
             p5: "Calcul mental en cours…",
-            p6: "Recoupement des éléments…"
+            p6: "Recoupement des éléments…",
+            p7: "Double vérification des valeurs atypiques…",
+            p8: "Tri entre le signal et le bruit…",
+            p9: "Alignement des colonnes…",
+            p10: "Vérification de la tendance…",
+            p11: "Synthèse des chiffres en constats…",
+            p12: "Vigilance sur les moyennes biaisées…",
+            p13: "Regroupement des données proches…",
+            p14: "Contrôle de cohérence des totaux…",
+            p15: "Lecture de la courbe…"
           },
           plan: {
             p1: "Esquisse du plan…",
@@ -3086,7 +3509,16 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Repérage du terrain…",
             p4: "Arbitrage des compromis…",
             p5: "Vue d’ensemble avant les détails…",
-            p6: "Mise en place de bases solides…"
+            p6: "Mise en place de bases solides…",
+            p7: "Mise en ordre des étapes…",
+            p8: "Vérification des dépendances…",
+            p9: "Vérification avant de trancher…",
+            p10: "Repérage des points délicats…",
+            p11: "Découpage d’une première étape légère…",
+            p12: "Tri entre l’essentiel et le bonus…",
+            p13: "Vérification des plans de repli…",
+            p14: "Découpage du projet en actions claires…",
+            p15: "Deux coups d’avance…"
           },
           communication: {
             p1: "Recherche du ton juste…",
@@ -3094,7 +3526,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Équilibre entre chaleur et clarté…",
             p4: "Choix attentif des mots…",
             p5: "Recherche de la note juste…",
-            p6: "Composition attentive…"
+            p6: "Composition attentive…",
+            p7: "Relecture mentale à voix haute…",
+            p8: "Clarté et bienveillance…",
+            p9: "Formulation d’une demande simple à traiter…",
+            p10: "Suppression des mots superflus…",
+            p11: "L’essentiel dès les premières lignes…",
+            p12: "Vérification du ressenti…",
+            p13: "Adoucissement des angles…",
+            p14: "Concision et courtoisie…"
           },
           math: {
             p1: "Retenue en tête…",
@@ -3102,7 +3542,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Résolution étape par étape…",
             p4: "Petit calcul mental…",
             p5: "Double vérification des calculs…",
-            p6: "Vérification de la démonstration…"
+            p6: "Vérification de la démonstration…",
+            p7: "Surveillance des signes moins…",
+            p8: "Vérification des unités…",
+            p9: "Simplification de la fraction…",
+            p10: "Test des cas limites…",
+            p11: "Mise au propre de la démonstration…",
+            p12: "Élimination des termes superflus…",
+            p13: "Contrôle de l’ordre de grandeur…",
+            p14: "Bouclage de la démonstration…"
           },
           recipe: {
             p1: "Préparation en cuisine…",
@@ -3110,7 +3558,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Les saveurs se mélangent…",
             p4: "Petite dégustation en cours de route…",
             p5: "Recette au feeling…",
-            p6: "Assaisonnement au point…"
+            p6: "Assaisonnement au point…",
+            p7: "Coup d’œil dans le garde-manger…",
+            p8: "Équilibre des saveurs…",
+            p9: "Synchronisation des cuissons…",
+            p10: "Organisation de la mise en place…",
+            p11: "Une pointe d’acidité pour relever le tout…",
+            p12: "Un petit temps de repos…",
+            p13: "Choix de la méthode la plus simple…",
+            p14: "Mise en page des étapes de cuisine…"
           },
           travel: {
             p1: "Dépliage de la carte…",
@@ -3118,7 +3574,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Exploration des options…",
             p4: "Mise en valise des bonnes idées…",
             p5: "Vérification de tous les itinéraires…",
-            p6: "Recherche du plus beau détour…"
+            p6: "Recherche du plus beau détour…",
+            p7: "Vérification des correspondances…",
+            p8: "Ajout de marge dans l’itinéraire…",
+            p9: "Recherche de bonnes adresses locales…",
+            p10: "Regroupement des étapes par quartier…",
+            p11: "Vérification des horaires et de la saison…",
+            p12: "Préparation d’une option en cas de pluie…",
+            p13: "Comparaison des temps de trajet…",
+            p14: "Repérage des étapes sur la carte…"
           },
           health: {
             p1: "Une respiration posée…",
@@ -3126,7 +3590,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "En chemin vers la bonne réponse…",
             p4: "Recherche du juste équilibre…",
             p5: "À l’écoute des faits…",
-            p6: "Les idées s’enchaînent naturellement…"
+            p6: "Les idées s’enchaînent naturellement…",
+            p7: "Recherche d’un rythme durable…",
+            p8: "Priorité aux petites habitudes durables…",
+            p9: "Équilibre entre effort et récupération…",
+            p10: "Appui sur des données fiables…",
+            p11: "Adaptation au rythme du quotidien…",
+            p12: "Ajustement à votre quotidien…",
+            p13: "Recherche d’une prochaine étape douce…",
+            p14: "Tri loin des effets de mode…"
           },
           music: {
             p1: "Recherche du bon tempo…",
@@ -3134,7 +3606,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Accordage sur la bonne fréquence…",
             p4: "Composition de la réponse…",
             p5: "Montée vers le refrain…",
-            p6: "Mixage des pistes de réflexion…"
+            p6: "Mixage des pistes de réflexion…",
+            p7: "Recherche du bon groove…",
+            p8: "Vérification de la suite d’accords…",
+            p9: "Place à la mélodie…",
+            p10: "Équilibre entre basses et aigus…",
+            p11: "Décompte : un, deux, trois…",
+            p12: "Accordage des instruments…",
+            p13: "Recherche du motif qui reste en tête…",
+            p14: "Réglage des nuances…"
           },
           test: {
             p1: "Vérification de l’exactitude…",
@@ -3142,7 +3622,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Vérification des cas limites…",
             p4: "Vérification des hypothèses…",
             p5: "Validation de la logique…",
-            p6: "Couverture : réflexion en cours…"
+            p6: "Couverture : réflexion en cours…",
+            p7: "Test de l’entrée vide d’abord…",
+            p8: "Vérification des décalages d’un cran…",
+            p9: "Vérification que les erreurs remontent bien…",
+            p10: "Vérification qu’aucun effet de bord ne casse…",
+            p11: "Test du scénario inattendu…",
+            p12: "Test du cas idéal et des cas difficiles…",
+            p13: "Affûtage des assertions…",
+            p14: "Nouvelle passe pour écarter le hasard…"
           },
           ai: {
             p1: "Réflexion sur la réflexion…",
@@ -3150,7 +3638,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "Activation des couches d’abstraction…",
             p4: "Alignement des tokens…",
             p5: "Focalisation de l’attention…",
-            p6: "Inférence en cours…"
+            p6: "Inférence en cours…",
+            p7: "Choix attentif du prochain token…",
+            p8: "Maintien d’un contexte précis…",
+            p9: "Vérification des appuis avant de répondre…",
+            p10: "Un peu d’air pour la fenêtre de contexte…",
+            p11: "Alignement entre l’intention et la réponse…",
+            p12: "Tri entre le solide et le probable…",
+            p13: "Mise au propre du raisonnement…",
+            p14: "Vérification de l’utilité de la réponse…"
           }
         }
       },
@@ -3866,7 +4362,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "字句正在找到节奏…",
             p4: "让创意自由流淌…",
             p5: "正在把句子织得更顺…",
-            p6: "正在用心起草…"
+            p6: "正在用心起草…",
+            p7: "正在试一个意想不到的角度…",
+            p8: "正在先勾勒大轮廓…",
+            p9: "正在趁灵感还在赶紧记下…",
+            p10: "正在揣摩行文节奏…",
+            p11: "正在留一点恰到好处的惊喜…",
+            p12: "正在打磨开篇第一句…",
+            p13: "正在把熟悉元素换种组合…",
+            p14: "正在删掉陈词滥调…"
           },
           explain: {
             p1: "正在找最容易懂的讲法…",
@@ -3874,14 +4378,33 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "化繁为简，又不丢精髓…",
             p4: "把复杂的事讲得平易近人…",
             p5: "正在挑一个最贴切的比喻…",
-            p6: "正在把行话翻译成大白话…"
+            p6: "正在把行话翻译成大白话…",
+            p7: "正在从最容易懂的地方切入…",
+            p8: "正在剥离多余术语…",
+            p9: "正在挑一个好记的例子…",
+            p10: "正在先讲清原因再讲做法…",
+            p11: "正在按顺序理清知识点…",
+            p12: "正在把抽象概念说得具象些…",
+            p13: "正在做到精炼而不失重点…",
+            p14: "正在换个初学者的视角检查…",
+            p15: "正在铺一条直达“原来如此”的路…"
           },
           debug: {
             p1: "戴上侦探帽排查中…",
             p2: "正在顺藤摸瓜…",
             p3: "正在缩小排查范围…",
             p4: "正在还原现场…",
-            p5: "正在锁定问题根源…"
+            p5: "正在锁定问题根源…",
+            p6: "正在排查常见嫌疑点…",
+            p7: "正在细读调用栈的字里行间…",
+            p8: "正在寻找细微线索…",
+            p9: "正在问问这个 bug 到底想干嘛…",
+            p10: "正在顺藤摸瓜找隐含假设…",
+            p11: "正在查状态是从哪一步跑偏的…",
+            p12: "正在打开检修灯细看…",
+            p13: "正在对照预期和实际执行…",
+            p14: "正在听清细微的异响来源…",
+            p15: "正在顺着线头找死结…"
           },
           design: {
             p1: "正在像素级勾勒…",
@@ -3892,7 +4415,14 @@ export const app: SectionCatalogs<typeof en> = {
             p6: "正在精雕细琢每一像素…",
             p7: "正在精简多余的视觉干扰…",
             p8: "正在找更舒展的版面节奏…",
-            p9: "给界面留出一点呼吸感…"
+            p9: "给界面留出一点呼吸感…",
+            p10: "正在给排版留出呼吸空间…",
+            p11: "正在推敲对比度与层级…",
+            p12: "正在去掉喧宾夺主的元素…",
+            p13: "正在对齐隐形网格…",
+            p14: "正在让留白发挥作用…",
+            p15: "正在打磨细微质感…",
+            p16: "正在让视觉焦点一眼可见…"
           },
           performance: {
             p1: "正在给思考过程做性能分析…",
@@ -3900,7 +4430,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "正在去掉多余的冗余…",
             p4: "正在定位关键路径…",
             p5: "正在精简多余循环…",
-            p6: "正在缓存关键洞察…"
+            p6: "正在缓存关键洞察…",
+            p7: "正在先测量再优化…",
+            p8: "正在排查隐蔽的内存分配…",
+            p9: "正在查每一帧都在跑什么…",
+            p10: "正在锁定真正的瓶颈…",
+            p11: "正在省去重复计算…",
+            p12: "正在一点点抠出毫秒级耗时…",
+            p13: "正在让主路径保持轻快…",
+            p14: "正在留意内存占用是否平稳…"
           },
           data: {
             p1: "正在核算数据…",
@@ -3908,7 +4446,16 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "让数据自己说话…",
             p4: "正在归整关键发现…",
             p5: "正在心里飞速拉表核算…",
-            p6: "正在交叉印证依据…"
+            p6: "正在交叉印证依据…",
+            p7: "正在复核异常值…",
+            p8: "正在从杂音里筛出信号…",
+            p9: "正在把数据列对齐理顺…",
+            p10: "正在核对趋势是否站得住脚…",
+            p11: "正在把一行行数据变成结论…",
+            p12: "正在留意均值有没有被拉偏…",
+            p13: "正在把同类数据归到一起…",
+            p14: "正在核对总数是否合理…",
+            p15: "正在观察曲线的走势…"
           },
           plan: {
             p1: "正在勾画蓝图…",
@@ -3916,7 +4463,16 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "正在摸清全貌…",
             p4: "正在权衡利弊取舍…",
             p5: "先搭起全局框架…",
-            p6: "正在稳稳打好基础…"
+            p6: "正在稳稳打好基础…",
+            p7: "正在理清先后步骤…",
+            p8: "正在梳理各项依赖关系…",
+            p9: "正在仔细推敲方案…",
+            p10: "正在提前标出棘手环节…",
+            p11: "正在把第一步拆得更轻巧…",
+            p12: "正在区分核心项和加分项…",
+            p13: "正在预留稳妥的回退方案…",
+            p14: "正在把大目标拆成清晰动作…",
+            p15: "正在往前多看两步…"
           },
           communication: {
             p1: "正在拿捏最合适的语气…",
@@ -3924,7 +4480,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "兼顾温度与清晰度…",
             p4: "正在字斟句酌…",
             p5: "正在寻找最贴心的表达…",
-            p6: "正在细细斟酌…"
+            p6: "正在细细斟酌…",
+            p7: "正在心里默读一遍顺不顺口…",
+            p8: "正在兼顾清晰和礼貌…",
+            p9: "正在让对方更容易回复…",
+            p10: "正在删掉多余客套话…",
+            p11: "正在把重点放到最前面…",
+            p12: "正在琢磨对方读起来的感受…",
+            p13: "正在把生硬的语气磨圆润些…",
+            p14: "正在做到简短又得体…"
           },
           math: {
             p1: "满十进一中…",
@@ -3932,7 +4496,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "正在一步步求解…",
             p4: "正在心里飞快验算…",
             p5: "再复核一遍计算…",
-            p6: "正在沿着推导思路验证…"
+            p6: "正在沿着推导思路验证…",
+            p7: "正在盯紧每一个负号…",
+            p8: "正在核对单位有没有搞混…",
+            p9: "正在把式子化简干净…",
+            p10: "正在代入边界值验算…",
+            p11: "正在把推导过程理顺…",
+            p12: "正在消去多余的项…",
+            p13: "正在检查数量级对不对…",
+            p14: "正在把证明的最后一环扣上…"
           },
           recipe: {
             p1: "正在热锅备料…",
@@ -3940,7 +4512,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "让风味慢慢融合…",
             p4: "边调边尝咸淡…",
             p5: "跟着直觉掌勺中…",
-            p6: "正在做最后的点睛调味…"
+            p6: "正在做最后的点睛调味…",
+            p7: "正在看看手头有哪些食材…",
+            p8: "正在拿捏酸甜咸鲜的平衡…",
+            p9: "正在算好火候和先后顺序…",
+            p10: "正在把备菜步骤理清楚…",
+            p11: "正在琢磨要不要来点提鲜…",
+            p12: "正在让香味慢慢融合…",
+            p13: "正在挑最省事的做法…",
+            p14: "正在把步骤写得一目了然…"
           },
           travel: {
             p1: "正在展开地图…",
@@ -3948,7 +4528,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "正在探索更多可能…",
             p4: "正在把好点子装进行囊…",
             p5: "正在比对各条路线…",
-            p6: "正在找风景最美的一条路…"
+            p6: "正在找风景最美的一条路…",
+            p7: "正在核对换乘时间…",
+            p8: "正在给行程留出松弛感…",
+            p9: "正在搜罗小众宝藏去处…",
+            p10: "正在把顺路的景点串成一线…",
+            p11: "正在留意开放时间和季节…",
+            p12: "正在顺手备一个雨天方案…",
+            p13: "正在比较不同交通方式耗时…",
+            p14: "正在把每一站标到地图上…"
           },
           health: {
             p1: "静心深呼吸…",
@@ -3956,7 +4544,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "正在舒展思路…",
             p4: "正在寻找平衡点…",
             p5: "正在细听各方依据…",
-            p6: "思路顺畅流动中…"
+            p6: "思路顺畅流动中…",
+            p7: "正在找一个能长期坚持的节奏…",
+            p8: "正在聚焦小而稳的日常习惯…",
+            p9: "正在兼顾锻炼和恢复…",
+            p10: "正在以可靠依据来梳理建议…",
+            p11: "正在让方案贴合真实生活…",
+            p12: "正在看怎样更契合你的作息…",
+            p13: "正在找一个温和好上手的起步…",
+            p14: "正在过滤掉夸张说法…"
           },
           music: {
             p1: "正在找准节奏…",
@@ -3964,7 +4560,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "正在精准调频…",
             p4: "正在谱写回复…",
             p5: "正在铺垫到精彩部分…",
-            p6: "正在把几条思路混音调匀…"
+            p6: "正在把几条思路混音调匀…",
+            p7: "正在找准律动感…",
+            p8: "正在推敲和弦走向…",
+            p9: "正在让旋律留出呼吸感…",
+            p10: "正在调平低音和高音…",
+            p11: "正在打拍子起头：一、二、三…",
+            p12: "正在给乐器调音热身…",
+            p13: "正在找一段过耳不忘的旋律…",
+            p14: "正在拿捏强弱起伏…"
           },
           test: {
             p1: "正在断言验证正确性…",
@@ -3972,7 +4576,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "正在排查边界情况…",
             p4: "正在核验前提假设…",
             p5: "正在确认逻辑一路绿灯…",
-            p6: "覆盖率：思考中…"
+            p6: "覆盖率：思考中…",
+            p7: "正在先拿空输入试一试…",
+            p8: "正在敲打差一边界情况…",
+            p9: "正在确认出错时能明确报出来…",
+            p10: "正在确认周边功能没受波及…",
+            p11: "正在测那条没人想到的路径…",
+            p12: "正在把正常和异常路径都过一遍…",
+            p13: "正在把断言写得精准些…",
+            p14: "正在复测确认不是碰巧通过…"
           },
           ai: {
             p1: "正在思考“思考”本身…",
@@ -3980,7 +4592,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "抽象层逐级激活中…",
             p4: "token 正在有序就位…",
             p5: "注意力机制正在聚焦…",
-            p6: "推理进行中…"
+            p6: "推理进行中…",
+            p7: "正在仔细斟酌下一个 token…",
+            p8: "正在把上下文聚焦清晰…",
+            p9: "正在回复前核对依据…",
+            p10: "正在让上下文窗口透透气…",
+            p11: "正在让输出贴合你的意图…",
+            p12: "正在挑有把握的，不靠猜…",
+            p13: "正在把推理链条理干净…",
+            p14: "正在检查回答是不是真能帮上忙…"
           }
         }
       },
@@ -4669,7 +5289,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "言葉が心地よいリズムを探し中…",
             p4: "発想を広げ中…",
             p5: "文章をていねいに織り上げ中…",
-            p6: "ていねいに下書き中…"
+            p6: "ていねいに下書き中…",
+            p7: "ちょっと意外な切り口を試案中…",
+            p8: "まずは大まかにスケッチ中…",
+            p9: "ひらめきを形にし中…",
+            p10: "言葉のリズムを確かめ中…",
+            p11: "ちょっとした遊び心を混ぜ中…",
+            p12: "書き出しのひと言を磨き中…",
+            p13: "おなじみの要素を新しく組み合わせ中…",
+            p14: "ありきたりな表現を削り中…"
           },
           explain: {
             p1: "いちばん分かりやすい伝え方を探し中…",
@@ -4677,14 +5305,33 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "魅力を損なわず、分かりやすく整理中…",
             p4: "難しい話を親しみやすく言い換え中…",
             p5: "ぴったりな例えを探し中…",
-            p6: "専門用語をかみ砕き中…"
+            p6: "専門用語をかみ砕き中…",
+            p7: "すっと腑に落ちる入口を探し中…",
+            p8: "専門用語をかみ砕き中…",
+            p9: "印象に残る例を選び中…",
+            p10: "方法の前に理由を整理中…",
+            p11: "要素を順を追って並べ中…",
+            p12: "抽象的な話を図のように整理中…",
+            p13: "本質を保ったまま簡潔にまとめ中…",
+            p14: "初めて見る人の目線で確認中…",
+            p15: "納得までの近道を組み立て中…"
           },
           debug: {
             p1: "名探偵モードで調査中…",
             p2: "手がかりをたどり中…",
             p3: "原因の候補を絞り込み中…",
             p4: "状況を再現して確認中…",
-            p5: "原因を特定中…"
+            p5: "原因を特定中…",
+            p6: "よくある原因を確認中…",
+            p7: "スタックフレームの行間を読み取り中…",
+            p8: "かすかな手がかりを捜索中…",
+            p9: "バグの言い分を聞き取り中…",
+            p10: "隠れた前提をたどり中…",
+            p11: "状態がずれた箇所を追跡中…",
+            p12: "作業灯をつけて調査中…",
+            p13: "意図と実際の動きを見比べ中…",
+            p14: "小さな異音の出どころを探し中…",
+            p15: "糸をたどって結び目を探し中…"
           },
           design: {
             p1: "ピクセル単位でスケッチ中…",
@@ -4695,7 +5342,14 @@ export const app: SectionCatalogs<typeof en> = {
             p6: "細部までぴたりと仕上げ中…",
             p7: "視覚的なごちゃつきを整理中…",
             p8: "落ち着いたリズムを探し中…",
-            p9: "画面に心地よい余白を作り中…"
+            p9: "画面に心地よい余白を作り中…",
+            p10: "文字まわりに余白を整え中…",
+            p11: "コントラストと階層を確認中…",
+            p12: "主張しすぎる要素を引き算中…",
+            p13: "見えないグリッドに整列中…",
+            p14: "余白のバランスを調整中…",
+            p15: "細部の手触りを調整中…",
+            p16: "視線の中心をはっきりさせ中…"
           },
           performance: {
             p1: "思考プロセスをプロファイリング中…",
@@ -4703,7 +5357,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "余計な負荷をそぎ落とし中…",
             p4: "ホットパスを探索中…",
             p5: "ムダな工程をカット中…",
-            p6: "気づきをキャッシュ中…"
+            p6: "気づきをキャッシュ中…",
+            p7: "最適化の前に計測中…",
+            p8: "隠れた負荷の元を探し中…",
+            p9: "毎フレーム動く処理を確認中…",
+            p10: "本当のボトルネックを特定中…",
+            p11: "済んでいる処理の重複を省き中…",
+            p12: "ミリ秒単位で無駄を削り中…",
+            p13: "高速パスをスリムに保ち中…",
+            p14: "RAM の使用量が落ち着くか確認中…"
           },
           data: {
             p1: "数値を集計中…",
@@ -4711,7 +5373,16 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "データが語る流れを読み取り中…",
             p4: "分かったことを表に整理中…",
             p5: "頭の中で試算中…",
-            p6: "事実関係を照らし合わせ中…"
+            p6: "事実関係を照らし合わせ中…",
+            p7: "外れ値を念入りに確認中…",
+            p8: "ノイズから傾向を取り出し中…",
+            p9: "列をきれいに整列中…",
+            p10: "傾向が本物か確かめ中…",
+            p11: "行データから要点を抽出中…",
+            p12: "平均値の偏りに注意して確認中…",
+            p13: "関連する項目をグループ化中…",
+            p14: "合計値が合うか確認中…",
+            p15: "グラフの動きを読み取り中…"
           },
           plan: {
             p1: "設計図を描き中…",
@@ -4719,7 +5390,16 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "全体像を把握中…",
             p4: "メリットとトレードオフを比較中…",
             p5: "まずは全体像を整理中…",
-            p6: "土台をしっかり固め中…"
+            p6: "土台をしっかり固め中…",
+            p7: "手順をきれいに並べ替え中…",
+            p8: "依存関係を確認中…",
+            p9: "始める前にもう一度確認中…",
+            p10: "つまずきそうな箇所を先に確認中…",
+            p11: "最初の区切りを小さく設計中…",
+            p12: "必須事項と余力を仕分け中…",
+            p13: "引き返せるルートを確認中…",
+            p14: "大きな課題を明確な手順に分解中…",
+            p15: "二手先を読み中…"
           },
           communication: {
             p1: "ちょうどいいトーンを探し中…",
@@ -4727,7 +5407,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "温かさと分かりやすさを調整中…",
             p4: "言葉を慎重に選び中…",
             p5: "響く表現を探し中…",
-            p6: "心を込めて文章を組み立て中…"
+            p6: "心を込めて文章を組み立て中…",
+            p7: "心の中で声に出して読み返し中…",
+            p8: "わかりやすく、やわらかく整え中…",
+            p9: "相手が返事しやすい形に整え中…",
+            p10: "余計な言葉を削ぎ落とし中…",
+            p11: "要点を先頭にまとめ中…",
+            p12: "伝わり方を確かめ中…",
+            p13: "角が立たないように整え中…",
+            p14: "簡潔で丁寧な表現に仕上げ中…"
           },
           math: {
             p1: "繰り上がりを計算中…",
@@ -4735,7 +5423,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "ひとつずつ解き進め中…",
             p4: "暗算で確認中…",
             p5: "念のため二度検算中…",
-            p6: "証明の筋道を確認中…"
+            p6: "証明の筋道を確認中…",
+            p7: "マイナス符号の見落としを確認中…",
+            p8: "単位が合っているか確認中…",
+            p9: "分数をすっきり約分中…",
+            p10: "境界値で検算中…",
+            p11: "導出をていねいに展開中…",
+            p12: "余分な項を整理中…",
+            p13: "桁が合っているか確認中…",
+            p14: "証明の筋道を仕上げ中…"
           },
           recipe: {
             p1: "下ごしらえ中…",
@@ -4743,7 +5439,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "味をなじませ中…",
             p4: "味見しながら調整中…",
             p5: "直感のレシピで仕上げ中…",
-            p6: "仕上げの味付け中…"
+            p6: "仕上げの味付け中…",
+            p7: "食材の取り合わせを確認中…",
+            p8: "味のバランスを整え中…",
+            p9: "焦げないように段取りを調整中…",
+            p10: "下ごしらえを手際よく整理中…",
+            p11: "仕上げのひと工夫を考え中…",
+            p12: "味がなじむのを待ち中…",
+            p13: "洗い物が少なく済む手順を考え中…",
+            p14: "作りやすい手順に盛り付け中…"
           },
           travel: {
             p1: "地図を広げ中…",
@@ -4751,7 +5455,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "選択肢を探り中…",
             p4: "旅のアイデアを荷造り中…",
             p5: "あらゆるルートを確認中…",
-            p6: "景色のいい道を探し中…"
+            p6: "景色のいい道を探し中…",
+            p7: "乗り継ぎ時間を確認中…",
+            p8: "詰め込みすぎない行程に調整中…",
+            p9: "地元らしい立ち寄り先を探し中…",
+            p10: "移動が楽になるようルートを整理中…",
+            p11: "営業日や季節の条件を確認中…",
+            p12: "雨の日の代案も用意中…",
+            p13: "移動手段と所要時間を見比べ中…",
+            p14: "立ち寄り先を地図に並べ中…"
           },
           health: {
             p1: "深呼吸して整え中…",
@@ -4759,7 +5471,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "よい答えへ向かって準備中…",
             p4: "バランスを整え中…",
             p5: "根拠をしっかり確かめ中…",
-            p6: "アイデアをなめらかにつなぎ中…"
+            p6: "アイデアをなめらかにつなぎ中…",
+            p7: "無理なく続けられるペースを考え中…",
+            p8: "小さく続けやすい習慣を整理中…",
+            p9: "運動と休息のバランスを確認中…",
+            p10: "確かな根拠をもとに整理中…",
+            p11: "普段の生活に合う形に調整中…",
+            p12: "毎日のリズムに合うか確認中…",
+            p13: "負担の少ない次の一歩を探し中…",
+            p14: "極端な情報を取り除き中…"
           },
           music: {
             p1: "心地よいテンポを探し中…",
@@ -4767,7 +5487,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "周波数をぴったり合わせ中…",
             p4: "回答を組み立て中…",
             p5: "サビに向かって盛り上げ中…",
-            p6: "考えのトラックをミックス中…"
+            p6: "考えのトラックをミックス中…",
+            p7: "グルーヴ感を確かめ中…",
+            p8: "コード進行を確認中…",
+            p9: "メロディの間の取り方を調整中…",
+            p10: "低音と高音のバランスを調整中…",
+            p11: "ワン、ツー、スリーでカウント中…",
+            p12: "楽器のチューニング中…",
+            p13: "耳に残るフレーズを探し中…",
+            p14: "強弱のニュアンスを整え中…"
           },
           test: {
             p1: "正しさをアサート中…",
@@ -4775,7 +5503,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "エッジケースを確認中…",
             p4: "前提条件を検証中…",
             p5: "ロジックがグリーンか確認中…",
-            p6: "カバレッジ：思考中…"
+            p6: "カバレッジ：思考中…",
+            p7: "まずは空の入力から確認中…",
+            p8: "境界の 1 ズレがないか確認中…",
+            p9: "失敗時にわかりやすく検知できるか確認中…",
+            p10: "周辺に影響が出ていないか確認中…",
+            p11: "想定外のルートを試し中…",
+            p12: "正常系と異常系の両方を確認中…",
+            p13: "アサーションの精度を確かめ中…",
+            p14: "まぐれでないか再確認中…"
           },
           ai: {
             p1: "思考について思考中…",
@@ -4783,7 +5519,15 @@ export const app: SectionCatalogs<typeof en> = {
             p3: "抽象化レイヤーを起動中…",
             p4: "トークンがきれいに整列中…",
             p5: "アテンションを集中させ中…",
-            p6: "推論を実行中…"
+            p6: "推論を実行中…",
+            p7: "次のトークンを慎重に吟味中…",
+            p8: "コンテキストの焦点を合わせ中…",
+            p9: "根拠を確かめてから回答を組み立て中…",
+            p10: "コンテキスト枠にゆとりを確保中…",
+            p11: "意図と出力の向きをそろえ中…",
+            p12: "それっぽさより確かさを選び中…",
+            p13: "推論の筋道を整頓中…",
+            p14: "ちゃんと役立つ答えになっているか確認中…"
           }
         }
       },
