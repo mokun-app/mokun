@@ -19,6 +19,7 @@ import {
   addAllowedCommand,
   addAllowedCommands,
   allowMcpTools,
+  listAllowedCommands,
   removeAllowedCommands
 } from "./settings-command-actions.js";
 import {
@@ -240,7 +241,8 @@ const SETTINGS_ACTIONS: Record<string, SettingsAction> = {
   addAllowedCommand: ({ deps }, params) => addAllowedCommand(deps, params),
   addAllowedCommands: ({ deps }, params) => addAllowedCommands(deps, params),
   allowMcpTools: ({ deps }, params) => allowMcpTools(deps, params),
-  removeAllowedCommands: ({ deps }, params) => removeAllowedCommands(deps, params)
+  removeAllowedCommands: ({ deps }, params) => removeAllowedCommands(deps, params),
+  listAllowedCommands: ({ deps }) => listAllowedCommands(deps)
 };
 
 export async function handleSettingsAction(

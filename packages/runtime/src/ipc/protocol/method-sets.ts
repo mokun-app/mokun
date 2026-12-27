@@ -133,7 +133,8 @@ export const IPC_SETTINGS_METHODS = new Set<IpcMethod>([
   "addAllowedCommand",
   "addAllowedCommands",
   "allowMcpTools",
-  "removeAllowedCommands"
+  "removeAllowedCommands",
+  "listAllowedCommands"
 ]);
 
 export const IPC_PROVIDER_METHODS = new Set<IpcMethod>([

@@ -1,4 +1,8 @@
 import type { AppSettings } from "../../settings/app-settings.js";
+import {
+  reviewAllowedCommands,
+  type AllowedCommandEntry
+} from "../../tools/shell/shell-allowlist-review.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 
 type ActionResult = { success: boolean; reason?: string };
@@ -72,4 +76,11 @@ export async function removeAllowedCommands(
     { replaceAllowedCommands: true }
   );
   return { success: true };
+}
+
+export function listAllowedCommands(deps: Pick<IpcServerDeps, "getSettings">): {
+  commands: AllowedCommandEntry[];
+} {
+  if (!deps.getSettings) throw new Error("Settings are not available in this runtime");
+  return { commands: reviewAllowedCommands(deps.getSettings().allowedCommands ?? []) };
 }

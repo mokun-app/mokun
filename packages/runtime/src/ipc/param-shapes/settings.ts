@@ -67,6 +67,7 @@ export const SETTINGS_PARAM_SHAPES: ParamShapes<IpcSettingsMethods> = {
   addAllowedCommands: { prefixes: "array" },
   allowMcpTools: { toolNames: "array" },
   removeAllowedCommands: { prefixes: "array" },
+  listAllowedCommands: null,
   listProviders: null,
   testConnection: { "provider?": "string" },
   getModels: { "provider?": "string" },
