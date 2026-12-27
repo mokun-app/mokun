@@ -2,13 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { mcpNeedsReconnect } from "./mcp-model.js";
-import {
-  McpView,
-  readMcpConnector,
-  readMcpServer,
-  validateServerJson,
-  type McpActions
-} from "./McpView.js";
+import { McpView, readMcpConnector, readMcpServer, type McpActions } from "./McpView.js";
 
 const servers = [
   {
@@ -98,15 +92,6 @@ describe("readMcpServer / readMcpConnector", () => {
     expect(
       readMcpConnector({ id: "gh", title: "GitHub", json: "{}", iconSvg: "not-svg" })?.iconSvg
     ).toBeUndefined();
-  });
-});
-
-describe("validateServerJson", () => {
-  it("accepts an mcpServers map and rejects everything else", () => {
-    expect(validateServerJson('{"mcpServers":{"a":{"command":"x"}}}')).toBeNull();
-    expect(validateServerJson("not json")).toMatch(/JSON/);
-    expect(validateServerJson("{}")).toMatch(/mcpServers/);
-    expect(validateServerJson('{"mcpServers":{}}')).toMatch(/No servers/);
   });
 });
 

@@ -62,6 +62,9 @@ export type McpServerListEntry = McpServerConfigLocal & {
   sourcePath?: string;
 };
 
+const UNRECOGNISED_PASTE =
+  "Unrecognised MCP server. Paste server JSON (mcpServers, servers or one server object), a server URL, an install link or an install command such as `claude mcp add …` or `npx -y …`.";
+
 export class McpServerManager {
   /** A function root follows the host's active workspace; a string pins one project. */
   constructor(
@@ -92,8 +95,7 @@ export class McpServerManager {
 
   /** Returns the servers written. */
   addProjectServer(serverJson: string): McpServerConfigLocal[] {
-    const toAdd = this.parsePastedServers(serverJson, true);
-    this.assertNoBundledNameClash(toAdd);
+    const toAdd = this.serversToAdd(serverJson);
     this.mutate("project", (cfg) => {
       for (const server of toAdd) {
         const idx = cfg.servers.findIndex((candidate) => candidate.name === server.name);
@@ -105,8 +107,7 @@ export class McpServerManager {
   }
 
   addGlobalServer(serverJson: string): void {
-    const toAdd = this.parsePastedServers(serverJson, true);
-    this.assertNoBundledNameClash(toAdd);
+    const toAdd = this.serversToAdd(serverJson);
     this.mutate("global", (cfg) => {
       for (const server of toAdd) {
         const idx = cfg.servers.findIndex((candidate) => candidate.name === server.name);
@@ -370,14 +371,17 @@ export class McpServerManager {
     );
   }
 
+  private serversToAdd(serverJson: string): McpServerConfigLocal[] {
+    const servers = this.parsePastedServers(serverJson, true);
+    if (servers.length === 0) throw new Error(UNRECOGNISED_PASTE);
+    this.assertNoBundledNameClash(servers);
+    return servers;
+  }
+
   /** Pasted text in any form `parsePastedMcpText` reads: server JSON, a URL, an install link or command. */
   private parsePastedServers(serverJson: string, defaultEnabled: boolean): McpServerConfigLocal[] {
     const servers = parsePastedMcpText(serverJson, defaultEnabled);
-    if (!servers) {
-      throw new Error(
-        "Unrecognised MCP server. Paste server JSON (mcpServers, servers or one server object), a server URL, an install link or an install command such as `claude mcp add …` or `npx -y …`."
-      );
-    }
+    if (!servers) throw new Error(UNRECOGNISED_PASTE);
     for (const server of servers) assertSupportedMcpTransport(server.transport);
     return servers;
   }

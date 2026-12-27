@@ -1,0 +1,77 @@
+{
+  "$comment": "What the MCP server editor's text comes to (updateMcpServer, one server). `accepted` is the runtime's verdict; `clientRefuses` marks what a client may refuse before sending, which is never something the runtime accepts. Invented servers only.",
+  "cases": [
+    {
+      "name": "one stdio server in mcpServers",
+      "text": "{\"mcpServers\": {\"acme\": {\"command\": \"acme-mcp\"}}}",
+      "accepted": true,
+      "clientRefuses": false
+    },
+    {
+      "name": "one remote server in mcpServers",
+      "text": "{\"mcpServers\": {\"acme\": {\"url\": \"https://tools.example.com/mcp\"}}}",
+      "accepted": true,
+      "clientRefuses": false
+    },
+    {
+      "name": "one bare server object",
+      "text": "{\"command\": \"acme-mcp\", \"args\": [\"--stdio\"]}",
+      "accepted": true,
+      "clientRefuses": false
+    },
+    {
+      "name": "a VS Code servers object",
+      "text": "{\"servers\": {\"acme\": {\"command\": \"acme-mcp\"}}}",
+      "accepted": true,
+      "clientRefuses": false
+    },
+    {
+      "name": "a server address",
+      "text": "https://tools.example.com/mcp",
+      "accepted": true,
+      "clientRefuses": false
+    },
+    {
+      "name": "an install command",
+      "text": "npx -y acme-mcp",
+      "accepted": true,
+      "clientRefuses": false
+    },
+    {
+      "name": "two servers",
+      "text": "{\"mcpServers\": {\"a\": {\"command\": \"a-mcp\"}, \"b\": {\"command\": \"b-mcp\"}}}",
+      "accepted": false,
+      "clientRefuses": false
+    },
+    {
+      "name": "an empty mcpServers map",
+      "text": "{\"mcpServers\":{}}",
+      "accepted": false,
+      "clientRefuses": false
+    },
+    {
+      "name": "an object that names no server",
+      "text": "{}",
+      "accepted": false,
+      "clientRefuses": false
+    },
+    {
+      "name": "an SSE server",
+      "text": "{\"mcpServers\": {\"acme\": {\"type\": \"sse\", \"url\": \"https://tools.example.com/sse\"}}}",
+      "accepted": false,
+      "clientRefuses": false
+    },
+    {
+      "name": "a sentence",
+      "text": "Please add the Acme server.",
+      "accepted": false,
+      "clientRefuses": false
+    },
+    {
+      "name": "JSON that does not parse",
+      "text": "{\"mcpServers\":{",
+      "accepted": false,
+      "clientRefuses": true
+    }
+  ]
+}

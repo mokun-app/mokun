@@ -299,17 +299,18 @@ export function withStartInProject(json: string, on: boolean): string {
   return JSON.stringify(parsed.document, null, 2);
 }
 
-/** Validate an add-server payload before it reaches the runtime. */
-export function validateServerJson(json: string): string | null {
-  let parsed: unknown;
+/**
+ * The one refusal that needs no runtime: text that opens like JSON and does not
+ * parse. Every other form (a server object in any shape, an address, an install
+ * command) is the runtime's to read, and its refusal shows when saving.
+ */
+export function validateServerJson(text: string): string | null {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith("{") && !trimmed.startsWith("[")) return null;
   try {
-    parsed = JSON.parse(json);
+    JSON.parse(trimmed);
+    return null;
   } catch {
     return uiText("mcp.validation.invalidJson");
   }
-  if (!isRecord(parsed) || !isRecord(parsed.mcpServers)) {
-    return uiText("mcp.validation.expectedMap");
-  }
-  if (Object.keys(parsed.mcpServers).length === 0) return uiText("mcp.validation.noServers");
-  return null;
 }
