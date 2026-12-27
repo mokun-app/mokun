@@ -44,6 +44,9 @@ export interface AppWorkspaceProps {
   codeReady?: boolean;
   /** Brings Code's own folder forward (remembered, else the picker); false keeps the current tab. */
   onEnterCode?: () => Promise<boolean>;
+  /** The window's folder was put to sleep: the root shows the start page over this shell. */
+  onFrontSlept?: () => void;
+  startPageShown?: boolean;
 }
 
 export function useAppModel(props: AppWorkspaceProps) {

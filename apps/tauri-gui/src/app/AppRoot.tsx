@@ -9,6 +9,7 @@
 import type { JSX } from "react";
 import { useMemo, useState } from "react";
 import { App } from "./App.js";
+import { SleptStartPage, useSleptFolder } from "./SleptStartPage.js";
 import { AppProviders } from "./AppProviders.js";
 import { WelcomeView } from "../features/welcome/WelcomeView.js";
 import { SecretStorePromptHost } from "./SecretStorePromptHost.js";
@@ -61,6 +62,20 @@ export interface AppRootProps {
   onboardingMode?: OnboardingMode;
 }
 
+const lastSurface = (): ClientSurface =>
+  readPersistedDesignTab() ? "design" : readPersistedSurface();
+
+/** The folder the window opens with; null shows the start page. */
+function firstWorkspace(native: boolean, root?: string, name?: string): WorkspaceState | null {
+  if (root) return { root, name: name ?? workspaceNameFromPath(root) };
+  const stored = readWorkspace();
+  if (!stored) return null;
+  // Fail closed in the native shell: a persisted display path without a
+  // native lease cannot re-enter the connect path — require re-selection.
+  if (native && !stored.recentId) return null;
+  return bootWorkspace(stored);
+}
+
 export function AppRoot({
   transport,
   workspaceRoot,
@@ -73,25 +88,16 @@ export function AppRoot({
 }: AppRootProps): JSX.Element {
   const resolved = useMemo(() => transport ?? unavailableTransport(), [transport]);
   const native = useMemo(() => isTauriRuntime(), []);
-  const [workspace, setWorkspace] = useState<WorkspaceState | null>(() => {
-    if (workspaceRoot) {
-      return { root: workspaceRoot, name: workspaceName ?? workspaceNameFromPath(workspaceRoot) };
-    }
-    const stored = readWorkspace();
-    if (!stored) return null;
-    // Fail closed in the native shell: a persisted display path without a
-    // native lease cannot re-enter the connect path — require re-selection.
-    if (native && !stored.recentId) return null;
-    return bootWorkspace(stored);
-  });
+  const [workspace, setWorkspace] = useState<WorkspaceState | null>(() =>
+    firstWorkspace(native, workspaceRoot, workspaceName)
+  );
   const code = useCodeWorkspace(native, workspace, setWorkspace, !!workspaceRoot);
-  const { adopt } = code;
   const hasWorkspace = workspace !== null;
-  const lastSurface: ClientSurface = readPersistedDesignTab() ? "design" : readPersistedSurface();
   const { recentSpaces, setRecentSpaces, projectRecents, refreshRecentSpaces } = useWelcomeRecents(
     welcomeRecentSpaces,
     welcomeProjects
   );
+  const { slept, onFrontSlept, adopt } = useSleptFolder(code.adopt, refreshRecentSpaces);
 
   const {
     openFolder,
@@ -104,9 +110,8 @@ export function AppRoot({
   } = useWelcomeActions({ adopt, hasWorkspace, refreshRecentSpaces, setRecentSpaces });
 
   const capabilities = useClientCapabilities(platformOverride);
-  const prefersDark = usePrefersDark();
   usePrefersMoreContrast();
-  const mode: ThemeMode = resolveThemeMode(readPersistedTheme(), prefersDark);
+  const mode: ThemeMode = resolveThemeMode(readPersistedTheme(), usePrefersDark());
 
   const codeStart = useCodeStart({
     mode,
@@ -121,13 +126,26 @@ export function AppRoot({
     openChat,
     setBusy: setWelcomeBusy
   });
-  const enterCode = codeStart.enterCode;
   useGoneFolder(workspace, setWorkspace, codeStart.open);
 
   const codeReady = workspace !== null && isCodeWorkspace(workspace, native);
   const launchers = { openCodeStart: codeStart.open, openChat, hasWorkspace, codeReady };
   const onboarding = useOnboardingRoot(onboardingMode, launchers);
 
+  const welcome = {
+    mode,
+    ...(welcomeGreeting ? { greetingOverride: welcomeGreeting } : {}),
+    onOpenCode: () => void codeStart.enterFromTitle(),
+    lastSurface: lastSurface(),
+    onOpenChat: () => void openChat({ surface: "chat" }),
+    onOpenDesign: () => void openChat({ surface: "design" }),
+    onOpenRecent: (space: WelcomeRecentSpace) => void openRecent(space),
+    onRemoveRecent: (space: WelcomeRecentSpace) => void removeRecent(space),
+    busy: welcomeBusy,
+    error: pickError
+  };
+
+  const covered = onboarding.open || slept || codeStart.screen !== null;
   if (code.legacyPending) return <></>;
   if (!workspace) {
     return (
@@ -139,17 +157,8 @@ export function AppRoot({
           codeStart.screen
         ) : (
           <WelcomeView
-            mode={mode}
+            {...welcome}
             recentSpaces={mergeWelcomeRecents(recentSpaces, projectRecents)}
-            {...(welcomeGreeting ? { greetingOverride: welcomeGreeting } : {})}
-            onOpenCode={() => void codeStart.enterFromTitle()}
-            lastSurface={lastSurface}
-            onOpenChat={() => void openChat({ surface: "chat" })}
-            onOpenDesign={() => void openChat({ surface: "design" })}
-            onOpenRecent={(space) => void openRecent(space)}
-            onRemoveRecent={(space) => void removeRecent(space)}
-            busy={welcomeBusy}
-            error={pickError}
           />
         )}
       </>
@@ -157,7 +166,7 @@ export function AppRoot({
   }
   return (
     <AppProviders transport={resolved}>
-      <InertWhile on={onboarding.open || codeStart.screen !== null}>
+      <InertWhile on={covered}>
         <App
           workspaceRoot={workspace.root}
           workspaceName={workspace.name}
@@ -168,15 +177,21 @@ export function AppRoot({
           onOpenFolder={openFolder}
           onOpenWorkspace={code.openWorkspace}
           onOpenChatWorkspace={code.openChatWorkspace}
-          codeReady={isCodeWorkspace(workspace, native)}
-          onEnterCode={enterCode}
+          codeReady={codeReady}
+          onEnterCode={codeStart.enterCode}
+          onFrontSlept={onFrontSlept}
+          startPageShown={slept}
         />
       </InertWhile>
+      {slept ? (
+        <SleptStartPage
+          {...welcome}
+          platform={capabilities.platform}
+          recentSpaces={mergeWelcomeRecents(recentSpaces, [])}
+        />
+      ) : null}
       {codeStart.screen}
-      <SecretStorePromptHost
-        mode={mode}
-        coveredByOtherScreen={onboarding.open || codeStart.screen !== null}
-      />
+      <SecretStorePromptHost mode={mode} coveredByOtherScreen={covered} />
       <OnboardingLayer
         open={onboarding.open}
         mode={mode}

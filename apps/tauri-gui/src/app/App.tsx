@@ -17,12 +17,20 @@ import { unavailableTransport } from "../infrastructure/runtime/unavailable-tran
 import { appView } from "./app-view.js";
 import { LaunchScreen, useFirstConnectPending } from "../features/shell/LaunchScreen.js";
 import { useAppModel, type AppWorkspaceProps } from "./use-app-model.js";
+import { useStartPageWhileAsleep } from "./SleptStartPage.js";
 
 export { unavailableTransport };
 export { AppRoot } from "./AppRoot.js";
 
 export function App(props: AppWorkspaceProps): JSX.Element {
   const model = useAppModel(props);
+  useStartPageWhileAsleep({
+    chatStore: model.chatStore,
+    asleep: model.view.asleep === true,
+    shown: props.startPageShown === true,
+    onAsleep: props.onFrontSlept,
+    wake: model.commands.retryConnection
+  });
   const launching = useFirstConnectPending(model.view.connection);
   return launching ? (
     <LaunchScreen
