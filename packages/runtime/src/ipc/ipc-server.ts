@@ -11,7 +11,7 @@ import { createServer as createTlsServer } from "node:https";
 import { randomUUID } from "node:crypto";
 import { WebSocketServer } from "ws";
 import type { WebSocket } from "ws";
-import { createIpcActionRouter, type IpcActionRouter } from "./action-router.js";
+import type { IpcActionRouter } from "./action-router.js";
 import {
   isSoundtrackPath,
   serveArtifactExport,
@@ -31,13 +31,18 @@ import {
   guardRequestListener,
   WS_MAX_PAYLOAD_BYTES
 } from "./ipc-crash-boundary.js";
-import { resolveDisplayLocale, UI_LOCALE_HEADER } from "../utils/display-locale.js";
 import type { IpcClientAuthTier } from "./method-risk-map.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
 import { admitIpcRequest } from "./ipc-request-admission.js";
 import type { IpcRouteExtension } from "./route-extension.js";
-import { IpcStateBroadcaster } from "./state-broadcaster.js";
-import { STATE_REV_HEADER } from "./state-patch.js";
+import type { IpcStateBroadcaster } from "./state-broadcaster.js";
+import {
+  createIpcView,
+  IpcViews,
+  serveViewState,
+  type IpcView,
+  type IpcViewServer
+} from "./ipc-views.js";
 import { WsHeartbeat } from "./ws-heartbeat.js";
 import { acceptWsConnection, DeviceSockets } from "./ws-handler.js";
 import { createClientActionExecutor } from "./client-action-executor.js";
@@ -60,6 +65,7 @@ export type { IpcServerDeps } from "./ipc-server-deps.js";
 export const IPC_PROTOCOL_VERSION = 1;
 
 export type { IpcServerOptions, IpcAuditEvent } from "./ipc-server-options.js";
+type ActionView = Pick<IpcView, "deps" | "actionRouter">;
 
 export class IpcServer {
   private server: ReturnType<typeof createServer> | null = null;
@@ -69,6 +75,7 @@ export class IpcServer {
   private wss: WebSocketServer | null = null;
   private readonly actionRouter: IpcActionRouter;
   private readonly broadcaster: IpcStateBroadcaster;
+  private readonly views: IpcViews;
   private readonly heartbeat = new WsHeartbeat();
   /** Shared secret. The Swift app receives it via the ready-line JSON and must
    *  include it as `X-Mokun-Token` on every request; companion clients get a
@@ -98,14 +105,15 @@ export class IpcServer {
       }
     });
     this.clientAuthTier = options.clientAuthTier ?? "local";
-    this.broadcaster = new IpcStateBroadcaster(deps, this.clientAuthTier);
-    this.actionRouter = createIpcActionRouter({
-      deps,
-      clientAuthTier: options.clientAuthTier ?? "local",
-      broadcastState: () => this.broadcaster.broadcastState(),
-      broadcastSessionListUpdated: () => this.broadcaster.broadcastSessionListUpdated(),
-      resolveMemoryWorkspaceHash: (value) => this.resolveMemoryWorkspaceHash(value)
-    });
+    const shared: IpcViewServer = {
+      clientAuthTier: this.clientAuthTier,
+      broadcastState: () => this.broadcastState(),
+      broadcastSessionListUpdated: () => this.broadcastSessionListUpdated()
+    };
+    const main = createIpcView(deps, shared);
+    this.broadcaster = main.broadcaster;
+    this.actionRouter = main.actionRouter;
+    this.views = new IpcViews(main, shared, options.openView);
   }
 
   /** Returns the auth token so the caller can embed it in the ready-line. */
@@ -135,11 +143,6 @@ export class IpcServer {
       // audit must never break serving
       noteSuppressedError("ipc-server.emitAudit", error);
     }
-  }
-
-  private resolveMemoryWorkspaceHash(value?: string): string {
-    if (value && value !== this.deps.workspaceRoot) return value;
-    return this.deps.workspaceHash ?? this.deps.workspaceRoot;
   }
 
   /** Resolves with the bound port; rejects when the listener cannot bind (e.g. `EADDRINUSE`). */
@@ -183,12 +186,11 @@ export class IpcServer {
       acceptWsConnection(ws, req, {
         bindHost: this.bindHost,
         authThrottle: this.authThrottle,
-        broadcaster: this.broadcaster,
         heartbeat: this.heartbeat,
         deviceSockets: this.deviceSockets,
         routeExtension: this.routeExtension,
         identify: (candidate, remote) => this.identify(candidate, remote),
-        onClientConnected: () => this.deps.onClientConnected?.(),
+        openView: (request, identity) => this.views.socket(request, identity),
         emitAudit: (type, remote, detail, device) => this.emitAudit(type, remote, detail, device)
       });
     });
@@ -267,7 +269,7 @@ export class IpcServer {
     if (pathname === "/health" && req.method === "GET") {
       this.answerHealth(res, identity);
     } else if (pathname === "/api/state" && req.method === "GET") {
-      this.handleGetState(req, res);
+      return this.views.answer(req, res, identity, (view) => serveViewState(view, req, res));
     } else if (pathname === "/api/activity" && req.method === "GET") {
       const downloads = this.deps.localLibrary?.status()?.downloads ?? [];
       answerJson(res, 200, {
@@ -275,7 +277,9 @@ export class IpcServer {
         downloading: downloads.some(({ phase }) => phase === "running")
       });
     } else if (pathname === "/api/action" && req.method === "POST") {
-      return this.handleAction(req, res, identity);
+      return this.views.answer(req, res, identity, (view) =>
+        handleIpcActionRequest(req, res, this.actionExecutor(req, identity, view))
+      );
     } else if (pathname === "/api/models" && req.method === "GET") {
       this.handleGetModels(res);
     } else if (pathname.startsWith("/api/artifacts/") && req.method === "GET") {
@@ -319,12 +323,14 @@ export class IpcServer {
       buildHash: this.deps.buildHash ?? null,
       protocolVersion: IPC_PROTOCOL_VERSION,
       host: process.platform === "darwin" ? "mac" : "pc",
+      ...(this.views.supported && identity.kind !== "device" ? { features: ["views"] } : {}),
       ...(identity.kind === "device" ? { endpoints: this.listenerEndpoints() } : {})
     });
   }
 
   stop(): void {
     this.heartbeat.stop();
+    this.views.stop();
     this.broadcaster.stop();
     this.wss?.close();
     this.server?.close();
@@ -332,15 +338,21 @@ export class IpcServer {
     this.wss = null;
   }
 
+  /** The default view and every connected named one: a view with nothing to say emits nothing. */
+  private everyView(send: (broadcaster: IpcStateBroadcaster) => void): void {
+    send(this.broadcaster);
+    for (const broadcaster of this.views.connected()) send(broadcaster);
+  }
+
   /** Notify Swift clients of a runtime error so the UI can display it. */
   broadcastError(category: string, message: string): void {
-    this.broadcaster.broadcastError(category, message);
+    this.everyView((view) => view.broadcastError(category, message));
   }
 
   /** Tell clients the session list changed (e.g. another process wrote to the
    *  shared store) so they refresh — used by the cross-process session watch. */
   broadcastSessionListUpdated(): void {
-    this.broadcaster.broadcastSessionListUpdated();
+    this.everyView((view) => view.broadcastSessionListUpdated());
   }
 
   /** The host focused another conversation (`deps.store` now resolves to its store). */
@@ -351,36 +363,23 @@ export class IpcServer {
   /** Re-broadcast the full state snapshot (e.g. after reloading the active
    *  session from disk when another process updated it). */
   broadcastState(): void {
-    this.broadcaster.broadcastState();
+    this.everyView((view) => view.broadcastState());
   }
 
   /** A change that may fire in bursts (progress ticks): ships on the 50 ms coalescer, not at once. */
   scheduleStateBroadcast(): void {
-    this.broadcaster.scheduleBroadcast();
+    this.everyView((view) => view.scheduleBroadcast());
   }
 
-  private handleGetState(req: IncomingMessage, res: ServerResponse): void {
-    const locale = resolveDisplayLocale(req.headers?.[UI_LOCALE_HEADER]);
-    // A pending change ships first, so the revision names exactly the baseline this snapshot is.
-    this.broadcaster.flushPending();
-    const rev = this.broadcaster.currentRevision(locale);
-    if (rev !== null) res.setHeader(STATE_REV_HEADER, String(rev));
-    answerJson(res, 200, this.broadcaster.getStateSnapshot(locale));
-  }
-
-  private async handleAction(
+  private actionExecutor(
     req: IncomingMessage,
-    res: ServerResponse,
-    identity: IpcClientIdentity
-  ): Promise<void> {
-    await handleIpcActionRequest(req, res, this.actionExecutor(req, identity));
-  }
-
-  private actionExecutor(req: IncomingMessage, identity: IpcClientIdentity): IpcActionExecutor {
+    identity: IpcClientIdentity,
+    view: ActionView = { deps: this.deps, actionRouter: this.actionRouter }
+  ): IpcActionExecutor {
     return createClientActionExecutor(
       {
-        deps: this.deps,
-        actionRouter: this.actionRouter,
+        deps: view.deps,
+        actionRouter: view.actionRouter,
         clientAuthTier: this.clientAuthTier,
         companionAccess: this.companionAccess,
         deviceSockets: this.deviceSockets,

@@ -19,7 +19,6 @@ import { createAgentsHost } from "@mokun/runtime";
 import { workbenchIpcDeps } from "./workbench-wiring.js";
 import {
   effectiveWorkingFolder,
-  focusedProject,
   memoryEnabledFor,
   namedProjectMemory,
   namedProjectRoot
@@ -124,6 +123,41 @@ export function resolvePreviewRoots(ctx: GuiRuntimeContext, previewSessionId?: s
   return roots;
 }
 
+/** What happens when a client connects, and how a view enters a chat project. */
+function chatEntryDeps(
+  ctx: GuiRuntimeContext,
+  extras: BuildIpcServerDepsExtras,
+  getFull: () => IpcServerDeps,
+  view: IpcDepsView
+): Pick<IpcServerDeps, "onClientConnected" | "openChatProject"> {
+  return {
+    onClientConnected: () => {
+      extras.startProviderProbes();
+      // A new chat project's first message waits on its record for the
+      // runtime that serves it (the project on screen).
+      if (ctx.isChatMode) {
+        void deliverPendingBrief({
+          configDir: ctx.configDir,
+          workspaceRoot: focusedProjectOf(ctx, view.focus).root,
+          deps: getFull()
+        });
+      }
+    },
+    // Chat: another project is a focus change in this runtime, never a restart.
+    openChatProject: (input) =>
+      Promise.resolve(
+        openChatProjectById(
+          {
+            configDir: ctx.configDir,
+            doOpenChatProject: (target) => view.focus.openChatProject(target)
+          },
+          getFull(),
+          input
+        )
+      )
+  };
+}
+
 /**
  * Focus-level wiring: the project on screen, client connect, workspace feed and
  * the chat project roots. The live getters stay on this object — spreading it
@@ -147,20 +181,7 @@ function coreIpcDeps(
     get memoryService() {
       return memoryEnabledFor(ctx, shown()) ? (ctx.memoryService ?? null) : null;
     },
-    onClientConnected: () => {
-      extras.startProviderProbes();
-      // A new chat project's first message waits on its record for the
-      // runtime that serves it (the project on screen).
-      if (ctx.isChatMode) {
-        void deliverPendingBrief({
-          configDir: ctx.configDir,
-          workspaceRoot: focusedProject(ctx).root,
-          deps: getFull()
-        });
-      }
-    },
-    // Chat: another project is a focus change in this runtime, never a restart.
-    openChatProject: (input) => Promise.resolve(openChatProjectById(ctx, getFull(), input)),
+    ...chatEntryDeps(ctx, extras, getFull, view),
     getReasoningCapability: (modelId: string) => lookupReasoningCapability(ctx, modelId),
     getAvailableModels: () => ctx.availableModels,
     getProviderCatalogStatus: () => ctx.modelDiscovery.statusRows(),
@@ -196,7 +217,8 @@ function coreIpcDeps(
             resolveChatProjectRoots(ctx, chatSessionId)
         }
       : {}),
-    getPreviewRoots: (previewSessionId?: string) => resolvePreviewRoots(ctx, previewSessionId),
+    getPreviewRoots: (previewSessionId?: string) =>
+      resolvePreviewRoots(ctx, previewSessionId?.trim() || view.focus.sessionId()),
     attachments: ctx.attachments,
     ...(ctx.speech ? { speech: ctx.speech } : {}),
     // A named project rebuilds alone; without one every served project does.
@@ -243,7 +265,7 @@ export function buildIpcServerDeps(
     chatProjectIpcDeps(ctx),
     designFolderIpcDeps(ctx),
     designLibraryIpcDeps(ctx),
-    workingFolderIpcDeps(ctx),
+    workingFolderIpcDeps(ctx, view.focus),
     sessionRemovalIpcDeps(ctx, view.focus),
     skillIpcDeps(ctx),
     mcpIpcDeps(ctx),

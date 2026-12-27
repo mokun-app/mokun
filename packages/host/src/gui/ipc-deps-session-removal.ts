@@ -2,7 +2,7 @@ import path from "node:path";
 import { deleteChatProjectData, type IpcServerDeps } from "@mokun/runtime";
 import { hostFocusCell, type FocusCell } from "./focus-cell.js";
 import { refocusAfterRemoval } from "./session-lifecycle.js";
-import { projectRootOf } from "@mokun/runtime";
+import { projectOf, projectRootOf } from "@mokun/runtime";
 import {
   deletedChatProjectIds,
   isOrphanProjectRoot,
@@ -16,16 +16,31 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 
 type DeleteProjectParams = Parameters<NonNullable<IpcServerDeps["deleteProject"]>>[0];
 
-async function deleteSessionData(ctx: GuiRuntimeContext, id: string) {
-  const wasFocused = id === ctx.sessionId;
-  // Never without a focused chat (every IPC read and broadcast needs one):
-  // move focus first (never cancels). The chat's run is cancelled only once
+/** The window, and a local view that asked while showing `id`: both move off it first. */
+function chatsShowing(ctx: GuiRuntimeContext, id: string, view: FocusCell) {
+  const window = hostFocusCell(ctx);
+  const onWindow = id === window.sessionId();
+  const onView =
+    view.ownsFocus && view.audience === "host" && view.hasFocus() && view.sessionId() === id;
+  return { window: onWindow ? window : null, view: onView ? view : null };
+}
+
+async function deleteSessionData(ctx: GuiRuntimeContext, id: string, view: FocusCell) {
+  const showing = chatsShowing(ctx, id, view);
+  // Never without a shown chat (every IPC read and broadcast needs one):
+  // move first (never cancels). The chat's run is cancelled only once
   // every refusal check passed — a refused delete keeps it running and its
   // unsaved messages — and it is never saved back over the delete.
-  if (wasFocused) refocusAfterRemoval(ctx, id);
+  if (showing.window) refocusAfterRemoval(ctx, id);
+  if (showing.view) {
+    refocusAfterRemoval(ctx, id, projectOf(ctx, showing.view.focused()).root, showing.view);
+  }
   const outcome = await deleteStoredChat(ctx, id);
   // Nothing was deleted: show it again.
-  if (!outcome.ok && wasFocused) ctx.doSwitchSession(id);
+  if (!outcome.ok) {
+    showing.window?.switchTo(id);
+    showing.view?.switchTo(id);
+  }
   return outcome;
 }
 
@@ -37,11 +52,12 @@ async function deleteSessionData(ctx: GuiRuntimeContext, id: string) {
  */
 function retireProjectChats(ctx: GuiRuntimeContext, ids: readonly string[]): string | null {
   let focusLost: string | null = null;
+  const window = hostFocusCell(ctx);
   for (const id of ids) {
     if (!ctx.sessionHost.get(id)) continue;
-    if (id === ctx.sessionId) {
+    if (id === window.sessionId()) {
       focusLost = id;
-      ctx.doCreateSession(true, ctx.workspaceRoot);
+      window.createSession(true, ctx.workspaceRoot);
     }
     ctx.unsavedSessions.forget(id);
     ctx.disposeSession(id);
@@ -99,10 +115,11 @@ async function deleteProjectData(ctx: GuiRuntimeContext, params: DeleteProjectPa
         ctx.unsavedSessions.forget(id);
         // As for deleteSession: keep a focused chat (a fresh one for now),
         // then drop the deleted chat without saving it back.
-        if (id === ctx.sessionId) {
+        const window = hostFocusCell(ctx);
+        if (id === window.sessionId()) {
           focusLost = id;
           // Never into the project going away.
-          ctx.doCreateSession(true, ctx.workspaceRoot);
+          window.createSession(true, ctx.workspaceRoot);
         }
         ctx.disposeSession(id);
         params.onSessionDeleted?.(id);
@@ -125,7 +142,7 @@ export function sessionRemovalIpcDeps(
     deleteSession: (id) => {
       // A client deletes only the conversations its view may show.
       cell.assertMayOpen(id);
-      return deleteSessionData(ctx, id);
+      return deleteSessionData(ctx, id, cell);
     },
     deleteProject: (params) => deleteProjectData(ctx, params)
   };

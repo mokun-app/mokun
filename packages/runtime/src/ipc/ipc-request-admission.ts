@@ -31,7 +31,7 @@ export function admitIpcRequest(
   res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Content-Type, X-Mokun-Token, X-Mokun-Ui-Locale, X-Mokun-Time-Zone"
+    "Content-Type, X-Mokun-Token, X-Mokun-Ui-Locale, X-Mokun-Time-Zone, X-Mokun-View"
   );
 
   if (req.method === "OPTIONS") {

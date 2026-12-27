@@ -139,6 +139,7 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "resolveUserInput.cancelled": FLAG,
   "resolveUserInput.back": FLAG,
   "resolveUserInput.then": "an enum",
+  "resolveUserInput.stepIndex": "a number; only narrows which step an answer may land on",
   "chooseInlineWidgetReply.messageId": OWN_ID,
   "chooseInlineWidgetReply.item": FLAG,
   "chooseInlineWidgetReply.reply": FLAG,

@@ -105,3 +105,26 @@ describe("project scope ratchet", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+/**
+ * A client action reaches "the focused chat" through the cell of the view that made it
+ * (`focus-cell.ts`): read or moved on `ctx`, it would be the window's for every view.
+ */
+const WINDOW_FOCUS = new Set([
+  ...FOCUSED_VIEWS,
+  "doSwitchSession",
+  "doCreateSession",
+  "doForkSession",
+  "doOpenChatProject"
+]);
+
+describe("view focus ratchet", () => {
+  const actionDeps = readdirSync(HERE).filter(
+    (file) => /^ipc-deps-.*\.ts$/.test(file) && !file.endsWith(".test.ts")
+  );
+
+  it.each(actionDeps)("%s neither reads nor moves the window's focus on ctx", (file) => {
+    const reads = ctxReads(file).filter((read) => WINDOW_FOCUS.has(read.name));
+    expect(reads.map((read) => `${file}:${read.line} ctx.${read.name}`)).toEqual([]);
+  });
+});

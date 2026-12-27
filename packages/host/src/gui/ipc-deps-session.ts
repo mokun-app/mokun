@@ -22,7 +22,7 @@ import { existingAgentRunHub } from "@mokun/runtime";
 import { archivedProjectRoots } from "@mokun/runtime";
 import { classifyChatSession, isDesignProjectRoot } from "@mokun/runtime";
 import { codeRootState, isServableCodeRoot } from "./companion-code-projects.js";
-import { hostFocusCell, type FocusCell } from "./focus-cell.js";
+import { focusedProjectOf, hostFocusCell, type FocusCell } from "./focus-cell.js";
 import { listFocusedProjectSessions } from "./session-search-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { effectiveWorkingFolder } from "@mokun/runtime";
@@ -49,9 +49,11 @@ function listFocusedSessions(ctx: GuiRuntimeContext, cell: FocusCell) {
   // there); the window the project on screen (one runtime serves several projects).
   const rows = filterRunChats(
     ctx,
-    timeSessionOp("list.scan", () => listFocusedProjectSessions(ctx, cell.audience), {
-      sessionId: focusedId
-    }).filter((s) => s.id === focusedId || (s.messageCount ?? 0) > 0),
+    timeSessionOp(
+      "list.scan",
+      () => listFocusedProjectSessions(ctx, cell.audience, () => focusedProjectOf(ctx, cell).root),
+      { sessionId: focusedId }
+    ).filter((s) => s.id === focusedId || (s.messageCount ?? 0) > 0),
     focusedId
   );
   if (cell.audience === "host") return rows;
@@ -190,9 +192,9 @@ export function companionPathRootsOf(
 }
 
 /**
- * A phone's new conversation, created without focus and shown in the phone's view, so the
- * Mac window keeps its chat. On a code runtime it is the own repo's (named by project id,
- * never a path); on the chat runtime in the chat project the phone named, if any.
+ * A phone's new conversation is shown in the phone's view only, so the Mac window keeps its
+ * chat. On a code runtime it is the own repo's (named by project id, never a path); on the
+ * chat runtime in the chat project the phone named, if any.
  */
 function createPhoneSession(
   ctx: GuiRuntimeContext,
@@ -203,11 +205,11 @@ function createPhoneSession(
     throw new IpcRequestError(403, "This runtime does not serve that code project");
   }
   const workspace = ctx.isChatMode ? options?.workspaceRoot : ctx.workspaceRoot;
-  const { sessionId } = ctx.doCreateSession(true, workspace, {
-    unfocused: true,
-    ...(options?.incognito === true ? { incognito: true } : {})
-  });
-  cell.switchTo(sessionId);
+  const { sessionId } = cell.createSession(
+    true,
+    workspace,
+    options?.incognito === true ? { incognito: true } : {}
+  );
   return { sessionId };
 }
 
@@ -220,7 +222,7 @@ function createSessionFromOptions(
   if (options?.projectId !== undefined) {
     throw new IpcRequestError(403, "This runtime does not serve that code project");
   }
-  return ctx.doCreateSession(
+  return cell.createSession(
     false,
     options?.workspaceRoot,
     options?.useWorktree === true ||
@@ -284,11 +286,11 @@ export function sessionIpcDeps(
     readSession: (id: string) => readSession(id),
     searchEverything: (params) => ctx.globalSearchService.search(params),
     createSession: (options) => createSessionFromOptions(ctx, options, cell),
-    forkSession: (input) => ctx.doForkSession(input.userMessageId, input.sessionId),
+    forkSession: (input) => cell.forkSession(input.userMessageId, input.sessionId),
     provisionSessionWorktree: (sessionId, options) =>
       ctx.provisionSessionWorktree(sessionId, options),
     discardSessionWorktree: (input) => discardBoundSessionWorktree(ctx, input),
-    moveSessionToProject: (input) => moveSessionToProject(ctx, input),
+    moveSessionToProject: (input) => moveSessionToProject(ctx, input, undefined, cell),
     switchSession: (id: string) => {
       cell.assertMayOpen(id);
       cell.switchTo(id);

@@ -8,11 +8,16 @@ import {
   loadProjectSettings,
   readChatProjectIndex
 } from "@mokun/runtime";
-import { appDefaultPickOf, focusedProject } from "@mokun/runtime";
+import { appDefaultPickOf, projectOf } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { SessionScope } from "./session-scope.js";
 import { chatProjectRootOfSession } from "./session-worktree-wiring.js";
-import { focusSessionScope, openSessionScope } from "./session-focus.js";
+import {
+  focusSessionScope,
+  openSessionScope,
+  windowChat,
+  type ShownChat
+} from "./session-focus.js";
 
 /** True when `sessionId` is a chat of the project at `root` (live, unsaved or saved). */
 function sessionBelongsToProject(ctx: GuiRuntimeContext, sessionId: string, root: string): boolean {
@@ -28,14 +33,15 @@ function seedSessionOf(ctx: GuiRuntimeContext, root: string): string | undefined
 }
 
 /**
- * Serve a chat project in this runtime: focus `sessionId` (a chat of that
- * project), else the focused chat when it already is one, else the project's
+ * Serve a chat project in this runtime: `chat` shows `sessionId` (a chat of that
+ * project), else its current chat when it already is one, else the project's
  * last chat, else its newest, else a new one. Never a restart; a running chat
  * of another project keeps running in the background.
  */
 export function openChatProjectScope(
   ctx: GuiRuntimeContext,
-  input: { projectRoot: string; sessionId?: string }
+  input: { projectRoot: string; sessionId?: string },
+  chat: ShownChat = windowChat(ctx)
 ): { success: true; sessionId: string } | { success: false; error: string } {
   if (!ctx.isChatMode) return { success: false, error: "a code runtime serves one workspace" };
   const root = path.resolve(input.projectRoot);
@@ -45,11 +51,11 @@ export function openChatProjectScope(
     if (!sessionBelongsToProject(ctx, input.sessionId, root)) {
       return { success: false, error: "that conversation belongs to another project" };
     }
-    ctx.doSwitchSession(input.sessionId);
-    return { success: true, sessionId: ctx.sessionId };
+    chat.switchTo(input.sessionId);
+    return { success: true, sessionId: chat.sessionId() };
   }
-  if (ctx.sessionHost.hasFocus() && focusedProject(ctx).root === root) {
-    return { success: true, sessionId: ctx.sessionId };
+  if (chat.hasFocus() && projectOf(ctx, chat.focused()).root === root) {
+    return { success: true, sessionId: chat.sessionId() };
   }
   const remembered = loadProjectSettings(root, ctx.configDir).activeSessionId;
   const saved = listSessions(root).filter(
@@ -57,8 +63,8 @@ export function openChatProjectScope(
   );
   const target = remembered && saved.some((s) => s.id === remembered) ? remembered : saved[0]?.id;
   if (target) {
-    ctx.doSwitchSession(target);
-    return { success: true, sessionId: ctx.sessionId };
+    chat.switchTo(target);
+    return { success: true, sessionId: chat.sessionId() };
   }
   const seed = seedSessionOf(ctx, root);
   if (seed) {
@@ -68,10 +74,10 @@ export function openChatProjectScope(
       workingFolder: null,
       pins: { ...EMPTY_SESSION_PINS }
     });
-    ctx.doSwitchSession(seed);
+    chat.switchTo(seed);
     return { success: true, sessionId: seed };
   }
-  const created = ctx.doCreateSession(
+  const created = chat.createSession(
     false,
     root === path.resolve(ctx.workspaceRoot) ? undefined : root
   );

@@ -21,10 +21,11 @@ function listsEveryProject(ctx: GuiRuntimeContext, audience: FocusAudience): boo
 /** The sessions a client lists for the project it shows. */
 export function listFocusedProjectSessions(
   ctx: GuiRuntimeContext,
-  audience: FocusAudience = "host"
+  audience: FocusAudience = "host",
+  shownRoot: () => string = () => focusedProject(ctx).root
 ): ReturnType<typeof listSessions> {
   if (listsEveryProject(ctx, audience)) return listSessions();
-  return listSessions(ctx.isChatMode ? focusedProject(ctx).root : ctx.workspaceRoot);
+  return listSessions(ctx.isChatMode ? shownRoot() : ctx.workspaceRoot);
 }
 
 /** What a client's chat search covers: its list, and on the phone only the chat runtime's own chats. */

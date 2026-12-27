@@ -38,6 +38,7 @@ import { openPhoneListener } from "./gui/phone-listener.js";
 import { startCodeActivityPublisher } from "./gui/code-session-activity.js";
 import { createSettingsUpdater } from "./gui/settings-apply.js";
 import { buildIpcServerDeps } from "./gui/build-ipc-server-deps.js";
+import { localViews } from "./gui/client-views.js";
 import {
   acquireRuntimeLease,
   announceReady,
@@ -291,7 +292,8 @@ export async function runGuiServer(opts: GuiServerOptions = {}): Promise<void> {
 
   const ipcServer = new IpcServer(
     buildIpcServerDeps(ctx, { startProviderProbes, settingsUpdater }),
-    requestedPort
+    requestedPort,
+    { openView: localViews(ctx, { startProviderProbes }) }
   );
   ctx.ipcServer = ipcServer;
   // Focus is not a run: the wire follows the focused store, other chats keep going.

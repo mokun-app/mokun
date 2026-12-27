@@ -1,6 +1,7 @@
 /** What the caller of `IpcServer` configures, and the connection events it can audit. */
 
 import type { CompanionAccess } from "./companion-access.js";
+import type { IpcViewHandle } from "./ipc-views.js";
 import type { IpcRouteExtension } from "./route-extension.js";
 
 export interface IpcServerOptions {
@@ -21,6 +22,8 @@ export interface IpcServerOptions {
   companionAccess?: CompanionAccess;
   /** Routes the host owns on this listener (the phone runtime's proxy); asked first. */
   routeExtension?: IpcRouteExtension;
+  /** Builds a view of its own for a local client that names one (`ipc-views.ts`); absent: one view. */
+  openView?: (viewId: string) => IpcViewHandle;
 }
 
 export interface IpcAuditEvent {

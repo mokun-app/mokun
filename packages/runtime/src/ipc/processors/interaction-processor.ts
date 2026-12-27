@@ -116,21 +116,31 @@ function resolvePermissionAction(
   };
 }
 
+/** An answer to a question that is no longer the one on screen; `named` marks it like a permission's. */
+function staleUserInput(named: boolean): IpcActionResult {
+  return {
+    handled: true,
+    result: { success: false, reason: "stale user input", ...(named ? { error: STALE_ASK } : {}) }
+  };
+}
+
 /** The user's answer to the visible question, applied to the store that holds it. */
 function resolveUserInputAction(
   deps: Pick<IpcServerDeps, "liveSessionStores" | "store" | "workspaceRoot">,
   params: unknown
 ): IpcActionResult {
-  const { id, answer, optionId, optionIds, customText, cancelled, back, then } = params as {
-    id?: string;
-    answer?: string;
-    optionId?: string;
-    optionIds?: string[];
-    customText?: string;
-    cancelled?: boolean;
-    back?: boolean;
-    then?: string;
-  };
+  const { id, answer, optionId, optionIds, customText, cancelled, back, then, stepIndex } =
+    params as {
+      id?: string;
+      answer?: string;
+      optionId?: string;
+      optionIds?: string[];
+      customText?: string;
+      cancelled?: boolean;
+      back?: boolean;
+      then?: string;
+      stepIndex?: number;
+    };
   const store =
     typeof id === "string" && id
       ? storeHoldingAsk(deps, (state) => state.pendingUserInput?.id === id)
@@ -139,8 +149,10 @@ function resolveUserInputAction(
   // The id names the question the user actually answered; older clients
   // omit it and address whatever is visible (backward compatible).
   if (typeof id === "string" && id && pending?.id !== id) {
-    return { handled: true, result: { success: false, reason: "stale user input" } };
+    return staleUserInput(stepIndex !== undefined);
   }
+  // One id covers every step: a client that names its step is not applied to another.
+  if (stepIndex !== undefined && pending?.stepIndex !== stepIndex) return staleUserInput(true);
   if (!pending) {
     return { handled: true, result: { success: true } };
   }

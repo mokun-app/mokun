@@ -1614,6 +1614,68 @@ describe("IPC processors", () => {
     });
     expect(store.clearPendingUserInput).toHaveBeenCalledOnce();
   });
+
+  it("refuses an answer that names a step the question has left, as a stale permission is", async () => {
+    const resolve = vi.fn();
+    const steps = [
+      {
+        id: "tree",
+        question: "Which tree?",
+        options: [{ id: "a", label: "Apple" }],
+        allowFreeform: false
+      },
+      {
+        id: "month",
+        question: "Which month?",
+        options: [{ id: "m", label: "May" }],
+        allowFreeform: false
+      }
+    ];
+    let state: Record<string, any> = {
+      messages: [],
+      attachments: [],
+      pendingUserInput: {
+        id: "q-orchard",
+        steps,
+        stepIndex: 0,
+        collected: [],
+        question: steps[0]!.question,
+        options: steps[0]!.options,
+        allowFreeform: false,
+        resolve
+      }
+    };
+    const store = {
+      getState: () => state,
+      setPendingUserInput: vi.fn((input: unknown) => {
+        state = { ...state, pendingUserInput: input };
+      }),
+      clearPendingUserInput: vi.fn(() => {
+        state = { ...state, pendingUserInput: null };
+      })
+    };
+    const answer = (params: object) =>
+      handleInteractionAction({ deps: { store } as never }, "resolveUserInput", params);
+    const stale = {
+      handled: true,
+      result: { success: false, reason: "stale user input", error: "stale_ask" }
+    };
+    const first = { id: "q-orchard", optionId: "a", answer: "Apple", stepIndex: 0 };
+
+    expect(await answer(first)).toEqual({ handled: true, result: { success: true } });
+    // The second client's answer to the same step, arriving late.
+    expect(await answer(first)).toEqual(stale);
+    expect(await answer({ id: "q-orchard", cancelled: true, stepIndex: 0 })).toEqual(stale);
+    expect(state.pendingUserInput.stepIndex).toBe(1);
+    expect(resolve).not.toHaveBeenCalled();
+
+    const last = { id: "q-orchard", optionId: "m", answer: "May", stepIndex: 1 };
+    expect(await answer(last)).toEqual({ handled: true, result: { success: true } });
+    expect(await answer(last)).toEqual(stale);
+    // Without an id the named step still guards: nothing is pending any more.
+    expect(await answer({ answer: "May", stepIndex: 1 })).toEqual(stale);
+    expect(resolve).toHaveBeenCalledOnce();
+  });
 });
 
 describe("getOsSandboxStatus", () => {

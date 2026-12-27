@@ -20,6 +20,29 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { SessionScope } from "./session-scope.js";
 import { loadSessionMigrating, saveSessionScope } from "./session-persist.js";
 
+/** What a window or view moves: its shown conversation, and the two ways to show another. */
+export interface ShownChat {
+  hasFocus(): boolean;
+  focused(): SessionScope;
+  /** The shown conversation's id. */
+  sessionId(): string;
+  /** Show a conversation here (opens it when it is not live). */
+  switchTo(sessionId: string): void;
+  /** A new conversation, shown here unless it is a `background` one. */
+  createSession: GuiRuntimeContext["doCreateSession"];
+}
+
+/** The window's: the host's focus, moved through the context's focus-level functions. */
+export function windowChat(ctx: GuiRuntimeContext): ShownChat {
+  return {
+    hasFocus: () => ctx.sessionHost.hasFocus(),
+    focused: () => ctx.sessionHost.focused,
+    sessionId: () => ctx.sessionId,
+    switchTo: (sessionId) => ctx.doSwitchSession(sessionId),
+    createSession: (...args) => ctx.doCreateSession(...args)
+  };
+}
+
 /**
  * Make a conversation live: its persisted record (restored transcript, pick,
  * project, folder, pins) or, without a file, an empty chat attributed to

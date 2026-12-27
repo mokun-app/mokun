@@ -154,8 +154,14 @@ export interface IpcGenerationMethods {
        * answer settles the question, as for clients that answer each step as it is shown.
        */
       then?: "next" | "submit";
+      /**
+       * The step this answer is for (`pendingUserInput.stepIndex`). When the question has moved on,
+       * or is gone, the answer is refused (`error: "stale_ask"`) instead of landing on another step.
+       * Absent: the answer goes to the current step.
+       */
+      stepIndex?: number;
     };
-    result: { success: boolean; reason?: string };
+    result: { success: boolean; reason?: string; error?: string };
   };
   /**
    * The user answered an inline widget (`agent/inline-widget-reply.ts`): exactly

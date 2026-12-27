@@ -70,6 +70,13 @@ export interface LiveSessionHostDeps<S extends HostedScope, I extends HostedScop
   beforeIdleRelease(scope: S): void;
 }
 
+/** Counts per chat; a chat at zero leaves the map. */
+function adjust(counts: Map<string, number>, sessionId: string, by: 1 | -1): void {
+  const next = (counts.get(sessionId) ?? 0) + by;
+  if (next > 0) counts.set(sessionId, next);
+  else counts.delete(sessionId);
+}
+
 export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
   private readonly scopes = new Map<string, S>();
   private focusedId: string | null = null;
@@ -86,6 +93,9 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
   private readonly completedUnseen = new Set<string>();
   /** Chats an IPC action opened in the background, kept until it lets go (`hold`). */
   private readonly holds = new Map<string, number>();
+  /** Chats a client view other than the focus shows (`show`), and those among them a user is at. */
+  private readonly shown = new Map<string, number>();
+  private readonly read = new Map<string, number>();
   /**
    * What a released chat's shell grants had learned (denials, first-run claims,
    * the user's answers), for the scope its next send opens. Ends with the chat.
@@ -155,10 +165,10 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
         const settled = lastOutcome === undefined;
         lastOutcome = state.lastRunOutcome;
         const needsAttention = lastOutcome === "failed" || lastOutcome === "blocked";
-        if (settled && needsAttention && scope.sessionId !== this.focusedId) {
+        if (settled && needsAttention && !this.isRead(scope.sessionId)) {
           this.unseenFailures.add(scope.sessionId);
         }
-        if (settled && lastOutcome === "completed" && scope.sessionId !== this.focusedId) {
+        if (settled && lastOutcome === "completed" && !this.isRead(scope.sessionId)) {
           this.completedUnseen.add(scope.sessionId);
         }
       }
@@ -184,8 +194,9 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
   /**
    * Show `sessionId` (already live). The previous focus keeps running when it
    * is busy and is saved + disposed otherwise — except an incognito chat:
-   * leaving it ends it (a run is cancelled, its data purged). Listeners (IPC
-   * rebinding, MCP project context) run after the switch.
+   * leaving it ends it (a run is cancelled, its data purged) unless another
+   * view still shows it. Listeners (IPC rebinding, MCP project context) run
+   * after the switch.
    */
   focus(sessionId: string): S {
     const scope = this.scopes.get(sessionId);
@@ -193,14 +204,54 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
     const previous = this.focusedId ? this.scopes.get(this.focusedId) : undefined;
     if (previous === scope) return scope;
     this.focusedId = sessionId;
-    this.unseenFailures.delete(sessionId);
-    if (this.completedUnseen.delete(sessionId)) this.notifyActivity();
+    this.markRead(sessionId);
     // Load this chat's KV ahead of its next submit (skipped while another runs).
     scope.controller.prefetchKvSlot();
     for (const listener of this.focusListeners) listener(scope);
-    if (previous?.incognito) this.dispose(previous.sessionId, { save: false });
-    else if (previous) this.releaseIfIdle(previous);
+    if (previous) this.left(previous);
     return scope;
+  }
+
+  /** `sessionId` was opened where the user sees it: its unseen marks are gone. */
+  markRead(sessionId: string): void {
+    this.unseenFailures.delete(sessionId);
+    if (this.completedUnseen.delete(sessionId)) this.notifyActivity();
+  }
+
+  /**
+   * A view beside the focus shows `sessionId` (already live) until it calls the
+   * returned function (idempotent): the chat is held, and leaving it elsewhere
+   * does not end it. `reading`: a user is at that view, so what finishes here
+   * is not unseen.
+   */
+  show(sessionId: string, options: { reading: boolean }): () => void {
+    const letGo = this.hold(sessionId);
+    adjust(this.shown, sessionId, 1);
+    if (options.reading) adjust(this.read, sessionId, 1);
+    let showing = true;
+    return () => {
+      if (!showing) return;
+      showing = false;
+      adjust(this.shown, sessionId, -1);
+      if (options.reading) adjust(this.read, sessionId, -1);
+      letGo();
+    };
+  }
+
+  /** A view or the focus left an incognito chat: it ends once nothing shows it. */
+  endIncognitoIfLeft(sessionId: string): void {
+    if (!this.scopes.get(sessionId)?.incognito) return;
+    if (sessionId === this.focusedId || this.shown.has(sessionId)) return;
+    this.dispose(sessionId, { save: false });
+  }
+
+  private left(scope: S): void {
+    if (scope.incognito) this.endIncognitoIfLeft(scope.sessionId);
+    else this.releaseIfIdle(scope);
+  }
+
+  private isRead(sessionId: string): boolean {
+    return sessionId === this.focusedId || this.read.has(sessionId);
   }
 
   onFocusChange(listener: (scope: S) => void): () => void {
@@ -271,14 +322,12 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
    * function lets go (idempotent); the usual idle policy applies after that.
    */
   hold(sessionId: string): () => void {
-    this.holds.set(sessionId, (this.holds.get(sessionId) ?? 0) + 1);
+    adjust(this.holds, sessionId, 1);
     let held = true;
     return () => {
       if (!held) return;
       held = false;
-      const left = (this.holds.get(sessionId) ?? 1) - 1;
-      if (left > 0) this.holds.set(sessionId, left);
-      else this.holds.delete(sessionId);
+      adjust(this.holds, sessionId, -1);
       const scope = this.scopes.get(sessionId);
       if (scope) this.releaseIfIdle(scope);
     };

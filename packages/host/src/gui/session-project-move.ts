@@ -2,10 +2,12 @@
 import { updateSessionRecord, type MoveSessionToProjectResult } from "@mokun/runtime";
 import { moveSessionBetweenProjects, type MoveFileOps } from "@mokun/runtime";
 
+import type { FocusCell } from "./focus-cell.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { copySessionMemories } from "./session-project-move-memories.js";
 import { saveSessionScope } from "./session-persist.js";
 import { isScopeBusy } from "./session-scope.js";
+import { windowChat } from "./session-focus.js";
 
 export type { MoveFileOps };
 
@@ -13,9 +15,12 @@ export type { MoveFileOps };
 export function moveSessionToProject(
   ctx: GuiRuntimeContext,
   input: { sessionId: string; projectId: string; copyMemories?: boolean },
-  ops?: MoveFileOps
+  ops?: MoveFileOps,
+  view?: Pick<FocusCell, "ownsFocus" | "hasFocus" | "sessionId" | "switchTo">
 ): MoveSessionToProjectResult {
-  return moveSessionBetweenProjects(
+  const shownByView =
+    view?.ownsFocus === true && view.hasFocus() && view.sessionId() === input.sessionId;
+  const result = moveSessionBetweenProjects(
     {
       isChatMode: ctx.isChatMode,
       configDir: ctx.configDir,
@@ -24,9 +29,12 @@ export function moveSessionToProject(
       saveScope: (scope) => saveSessionScope(ctx, scope),
       updateRecord: (id, change) => updateSessionRecord(id, change),
       copyMemories: (plan) => copySessionMemories(ctx, plan),
-      refocus: (sessionId) => ctx.doSwitchSession(sessionId)
+      refocus: (sessionId) => windowChat(ctx).switchTo(sessionId)
     },
     input,
     ops
   );
+  // The move closed the chat: the view that showed it shows it again.
+  if (shownByView) view.switchTo(input.sessionId);
+  return result;
 }

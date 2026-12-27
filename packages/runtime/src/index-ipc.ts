@@ -2,6 +2,7 @@
 // IPC server, state wire, companion
 // ---------------------------------------------------------------------------
 export { IpcServer, type IpcServerDeps } from "./ipc/ipc-server.js";
+export type { IpcViewHandle } from "./ipc/ipc-views.js";
 export {
   STATE_FRAME_HIGH_WATER_BYTES,
   STATE_FRAME_RESYNC_LOW_WATER_BYTES,

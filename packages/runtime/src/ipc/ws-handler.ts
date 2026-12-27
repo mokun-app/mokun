@@ -31,15 +31,22 @@ export class DeviceSockets {
   }
 }
 
+/** The view an accepted socket follows. */
+export interface WsView {
+  broadcaster: IpcStateBroadcaster;
+  onClientConnected: (() => void) | undefined;
+  release(): void;
+}
+
 export interface WsConnectionParts {
   bindHost: string;
   authThrottle: IpcAuthThrottle;
-  broadcaster: IpcStateBroadcaster;
+  /** `null`: the request names no valid view. */
+  openView(req: IncomingMessage, identity: IpcClientIdentity): WsView | null;
   heartbeat: WsHeartbeat;
   deviceSockets: DeviceSockets;
   routeExtension: IpcRouteExtension | undefined;
   identify(candidate: unknown, remote: string): IpcClientIdentity | null;
-  onClientConnected: (() => void) | undefined;
   emitAudit(
     type: "ws_connect" | "ws_disconnect",
     remote: string,
@@ -58,8 +65,8 @@ export function acceptWsConnection(
     handleWsConnection(ws, req, parts);
   } catch (error) {
     // A throw here would reach uncaughtException and shut the runtime down.
+    // The socket's close lets its view go.
     noteSuppressedError("ws-handler.handleConnection", error, "best-effort");
-    parts.broadcaster.removeClient(ws);
     try {
       ws.close(1011, "Internal error");
     } catch (closeError) {
@@ -95,29 +102,37 @@ function handleWsConnection(ws: WebSocket, req: IncomingMessage, parts: WsConnec
     ws.close(4429, "Too many failed auth attempts");
     return;
   }
-  if (verdict === "unauthorized") {
+  if (verdict === "unauthorized" || !identity) {
     ws.close(4401, "Unauthorized");
     return;
   }
-  parts.onClientConnected?.();
-  if (identity?.kind !== "device") noteHostTimeZone(req.headers?.[HOST_TIME_ZONE_HEADER]);
+  const view = parts.openView(req, identity);
+  if (!view) {
+    ws.close(4400, "Invalid view");
+    return;
+  }
+  ws.on("close", () => {
+    view.broadcaster.removeClient(ws);
+    view.release();
+  });
+  view.onClientConnected?.();
+  if (identity.kind !== "device") noteHostTimeZone(req.headers?.[HOST_TIME_ZONE_HEADER]);
   parts.heartbeat.attach(ws);
   // Tracked before an extension takes the socket, so a revoke cuts a proxied one too.
-  const device = identity?.kind === "device" ? identity : null;
+  const device = identity.kind === "device" ? identity : null;
   if (device) parts.deviceSockets.track(device.id, ws);
-  if (identity && parts.routeExtension?.websocket(ws, req, identity)) return;
-  parts.broadcaster.addClient(ws, resolveDisplayLocale(req.headers?.[UI_LOCALE_HEADER]));
+  if (parts.routeExtension?.websocket(ws, req, identity)) return;
+  view.broadcaster.addClient(ws, resolveDisplayLocale(req.headers?.[UI_LOCALE_HEADER]));
   const connectedAt = Date.now();
   parts.emitAudit("ws_connect", remote, undefined, device?.name);
 
   ws.on("close", () => {
-    parts.broadcaster.removeClient(ws);
     const seconds = Math.round((Date.now() - connectedAt) / 1000);
     parts.emitAudit("ws_disconnect", remote, `${seconds}s`, device?.name);
   });
 
   ws.on("message", (data: Buffer) => {
-    handleWsMessage(ws, data.toString(), parts.broadcaster);
+    handleWsMessage(ws, data.toString(), view.broadcaster);
   });
 }
 

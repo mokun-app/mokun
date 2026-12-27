@@ -5,12 +5,12 @@
 // its own, so what the phone shows never moves the Mac window. The listener's port and a
 // per-start token go into this runtime's lease; the phone runtime proxies the phone's
 // calls to it (`companion-proxy.ts`) and the phone never learns either.
-import { IpcServer, unknownErrorMessage, type IpcServerDeps } from "@mokun/runtime";
+import { IpcServer, unknownErrorMessage } from "@mokun/runtime";
 
-import { buildIpcServerDeps, type BuildIpcServerDepsExtras } from "./build-ipc-server-deps.js";
-import { phoneFocusCell, type FocusCell } from "./focus-cell.js";
+import type { BuildIpcServerDepsExtras } from "./build-ipc-server-deps.js";
+import { createView } from "./client-views.js";
+import { phoneFocusCell } from "./focus-cell.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { createSettingsUpdater } from "./settings-apply.js";
 
 export interface PhoneListener {
   readonly server: IpcServer;
@@ -24,35 +24,26 @@ export function servesPhone(): boolean {
   return process.env.MOKUN_INERT !== "1";
 }
 
-/**
- * The context as the phone's settings updates see it: `store` is the chat the phone shows,
- * so a model or thinking pick made there retargets that chat and never the Mac window's.
- * Every other field, and every write, is the runtime's own.
- */
-export function phoneView(ctx: GuiRuntimeContext, focus: FocusCell): GuiRuntimeContext {
-  return new Proxy(ctx, {
-    get: (target, property) =>
-      property === "store" ? focus.store() : (Reflect.get(target, property, target) as unknown)
-  });
-}
+export { viewContext as phoneView } from "./client-views.js";
 
 export async function startPhoneListener(
   ctx: GuiRuntimeContext,
   extras: Pick<BuildIpcServerDepsExtras, "startProviderProbes">
 ): Promise<PhoneListener> {
   const focus = phoneFocusCell(ctx);
-  const deps: IpcServerDeps = buildIpcServerDeps(
-    ctx,
-    {
-      ...extras,
-      settingsUpdater: createSettingsUpdater(phoneView(ctx, focus))
-    },
-    { focus, companionSurface: ctx.guiMode }
-  );
+  const deps = createView(ctx, focus, extras, ctx.guiMode);
   const server = new IpcServer(deps, 0, { clientAuthTier: "companion" });
   focus.onChange(() => server.refocusSession());
   const port = await server.start();
-  return { server, port, token: server.getAuthToken(), stop: () => server.stop() };
+  return {
+    server,
+    port,
+    token: server.getAuthToken(),
+    stop: () => {
+      server.stop();
+      focus.dispose();
+    }
+  };
 }
 
 /** Methods of the window's server that must also reach the listener's clients. */

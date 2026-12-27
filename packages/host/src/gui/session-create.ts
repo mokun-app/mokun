@@ -9,20 +9,23 @@ import {
   sessionWorkingFolder,
   sliceMessagesThroughUserMessage
 } from "@mokun/runtime";
-import { appDefaultPickOf, focusedProject } from "@mokun/runtime";
+import { appDefaultPickOf, projectOf } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { isScopeBusy } from "./session-scope.js";
-import { focusSessionScope } from "./session-focus.js";
+import { focusSessionScope, windowChat, type ShownChat } from "./session-focus.js";
 import { loadSessionMigrating, saveSessionScope } from "./session-persist.js";
 
 /**
- * The project new chats go to when a client names none: the focused chat's
+ * The project new chats go to when a client names none: the shown chat's
  * (chat mode — one runtime serves several projects). `undefined` = the
  * process root, which a scope records as `null`.
  */
-function defaultChatTarget(ctx: GuiRuntimeContext): string | undefined {
-  if (!ctx.isChatMode || !ctx.sessionHost.hasFocus()) return undefined;
-  const root = focusedProject(ctx).root;
+export function defaultChatTarget(
+  ctx: GuiRuntimeContext,
+  chat: Pick<ShownChat, "hasFocus" | "focused">
+): string | undefined {
+  if (!ctx.isChatMode || !chat.hasFocus()) return undefined;
+  const root = projectOf(ctx, chat.focused()).root;
   return root === path.resolve(ctx.workspaceRoot) ? undefined : root;
 }
 
@@ -36,7 +39,7 @@ export function createSession(
   // A new chat joins the project on screen unless the client names one.
   const targetWorkspace = options?.unfocused
     ? requestedWorkspace
-    : (requestedWorkspace ?? defaultChatTarget(ctx));
+    : (requestedWorkspace ?? defaultChatTarget(ctx, windowChat(ctx)));
   if (options?.background) {
     // Created for a headless caller: not live and not focused — the window
     // keeps its chat. Its first send opens it in the background
@@ -67,13 +70,14 @@ export function createSession(
   return { sessionId: scope.sessionId };
 }
 
-/** A saved chat holding `sessionId`'s transcript through `userMessageId`; it takes the focus. */
+/** A saved chat holding `sessionId`'s transcript through `userMessageId`; `chat` then shows it. */
 export function forkSession(
   ctx: GuiRuntimeContext,
   userMessageId: string,
-  sessionId?: string
+  sessionId?: string,
+  chat: Pick<ShownChat, "sessionId" | "switchTo"> = windowChat(ctx)
 ): { sessionId: string } {
-  const sourceId = sessionId?.trim() || ctx.sessionId;
+  const sourceId = sessionId?.trim() || chat.sessionId();
   const source = ctx.sessionHost.get(sourceId);
   // A fork is a saved chat: it would keep what the incognito chat may not.
   if (source?.incognito) throw new Error("An incognito chat cannot be forked");
@@ -127,6 +131,6 @@ export function forkSession(
     ctx.settings,
     workspace
   );
-  ctx.doSwitchSession(newId);
+  chat.switchTo(newId);
   return { sessionId: newId };
 }

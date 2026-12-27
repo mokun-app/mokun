@@ -8,7 +8,8 @@ import {
 } from "@mokun/runtime";
 import { CHAT_KNOWLEDGE_MAX_FILES } from "@mokun/runtime";
 import { projectKnowledgeSources } from "./knowledge-roots.js";
-import { addressedProject, namedProject, refreshedProject } from "@mokun/runtime";
+import { namedProject, refreshedProject } from "@mokun/runtime";
+import { focusedProjectOf, hostFocusCell, type FocusCell } from "./focus-cell.js";
 import { notifyProjectFilesChanged } from "./project-feed.js";
 import { projectSettingsFor } from "@mokun/runtime";
 import {
@@ -180,7 +181,8 @@ function knowledgeEnabledOf(ctx: GuiRuntimeContext, root: string): boolean {
 
 /** Working-folder index state and the opt-in recording transcription of a chat's folder. */
 export function workingFolderIpcDeps(
-  ctx: GuiRuntimeContext
+  ctx: GuiRuntimeContext,
+  cell: FocusCell = hostFocusCell(ctx)
 ): Required<
   Pick<
     IpcServerDeps,
@@ -205,7 +207,10 @@ export function workingFolderIpcDeps(
     },
     // The switch is the project's own: the named one, else the chat on screen.
     getProjectKnowledgeEnabled: (workspaceRoot) =>
-      knowledgeEnabledOf(ctx, addressedProject(ctx, workspaceRoot).root),
+      knowledgeEnabledOf(
+        ctx,
+        (namedProject(ctx, workspaceRoot) ?? focusedProjectOf(ctx, cell)).root
+      ),
     setFolderIndexPaused: (paused: boolean) => {
       ctx.projectKnowledgeFreshness?.setPaused(paused);
       return {
@@ -233,10 +238,12 @@ export function workingFolderIpcDeps(
           ? getLocalEmbeddingProvider().preferredDevice()
           : null
       }),
-    getFolderTranscriptionPlan: async () =>
-      ctx.chatWorkingFolder ? planFolderTranscription(ctx.chatWorkingFolder) : null,
+    getFolderTranscriptionPlan: async () => {
+      const folder = cell.workingFolder();
+      return folder ? planFolderTranscription(folder) : null;
+    },
     setFolderTranscription: async (enabled: boolean) => {
-      const folder = ctx.chatWorkingFolder;
+      const folder = cell.workingFolder();
       if (!folder)
         return { success: false, enabled: false, error: "This chat has no working folder." };
       await setMediaTranscription(folder, enabled);

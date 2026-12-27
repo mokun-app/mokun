@@ -82,8 +82,13 @@ function startGitStrip(
     }
     strip.refresh();
   };
-  focus.onChange(follow);
-  ctx.sessionHost.onActivityChange(() => strip.refresh());
+  const stops = [focus.onChange(follow), ctx.sessionHost.onActivityChange(() => strip.refresh())];
+  // A closed view takes its strip and everything it followed with it.
+  focus.onDispose?.(() => {
+    for (const stop of stops) stop();
+    unwatch?.();
+    strip.dispose();
+  });
   follow();
   return strip;
 }
@@ -117,7 +122,7 @@ export function workbenchIpcDeps(
       // A git checkout gets its own worktree, so the side task never edits
       // the files the current chat is working on.
       const inGit = !ctx.isChatMode && strip().current() !== null;
-      const created = ctx.doCreateSession(false, workspace, {
+      const created = focus.createSession(false, workspace, {
         background: true,
         ...(inGit ? { useWorktree: true } : {})
       });

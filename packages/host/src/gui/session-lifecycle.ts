@@ -10,7 +10,7 @@ import { saveSessionScope } from "./session-persist.js";
 import { provisionSessionWorktree } from "./session-worktree-wiring.js";
 import { openChatProjectScope } from "./chat-project-open.js";
 import { createSession, forkSession } from "./session-create.js";
-import { switchFocusedSession } from "./session-focus.js";
+import { switchFocusedSession, windowChat, type ShownChat } from "./session-focus.js";
 import { setupSessionSearch } from "./session-search-wiring.js";
 
 /** Populates the focus/create/fork/dispose session functions onto `ctx`. */
@@ -41,8 +41,8 @@ export function setupSessionLifecycle(ctx: GuiRuntimeContext): void {
 }
 
 /**
- * Move focus to the newest other chat with content (or a new one) after the
- * focused chat went away (deleted here or by a peer). Archived chats are filed
+ * Move `chat` to the newest other chat with content (or a new one) after the
+ * chat it shows went away (deleted here or by a peer). Archived chats are filed
  * away — never the fallback focus.
  */
 export function refocusAfterRemoval(
@@ -53,7 +53,8 @@ export function refocusAfterRemoval(
    * focused project (the removed chat is still the focused one). Never read
    * from its record: a corrupt file must reach the delete untouched.
    */
-  projectRoot: string = focusedProject(ctx).root
+  projectRoot: string = focusedProject(ctx).root,
+  chat: Pick<ShownChat, "switchTo" | "createSession"> = windowChat(ctx)
 ): void {
   // Stay in the removed chat's project (chat: the runtime serves several).
   const root = ctx.isChatMode ? path.resolve(projectRoot) : ctx.workspaceRoot;
@@ -62,9 +63,9 @@ export function refocusAfterRemoval(
   );
   const target = ctx.isChatMode && root !== path.resolve(ctx.workspaceRoot) ? root : undefined;
   try {
-    if (remaining[0]) ctx.doSwitchSession(remaining[0].id);
-    else ctx.doCreateSession(true, target);
+    if (remaining[0]) chat.switchTo(remaining[0].id);
+    else chat.createSession(true, target);
   } catch {
-    ctx.doCreateSession(true, target);
+    chat.createSession(true, target);
   }
 }

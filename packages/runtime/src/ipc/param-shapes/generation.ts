@@ -48,7 +48,8 @@ export const GENERATION_PARAM_SHAPES: ParamShapes<IpcGenerationMethods> = {
     "customText?": "string",
     "cancelled?": "boolean",
     "back?": "boolean",
-    "then?": "string"
+    "then?": "string",
+    "stepIndex?": "int"
   },
   chooseInlineWidgetReply: { messageId: "string", "item?": "number", "reply?": "number" }
 };
