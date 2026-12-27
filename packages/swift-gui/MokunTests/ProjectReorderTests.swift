@@ -165,7 +165,7 @@ final class ProjectReorderTests: XCTestCase {
         XCTAssertEqual(Drag.target(at: CGPoint(x: 10, y: 50), in: nested, reach: 0)?.target, "row", "the smaller of two that hold the pointer")
     }
 
-    func testAHeldValueLandsOnlyOnATargetThatAcceptsIt() async {
+    func testAHeldValueLandsOnlyOnATargetThatAcceptsIt() {
         let drag = PointerDragModel<String, String>()
         drag.place("garden", frame: CGRect(x: 0, y: 0, width: 200, height: 30))
         drag.place("kiln", frame: CGRect(x: 0, y: 30, width: 200, height: 30))
@@ -180,26 +180,40 @@ final class ProjectReorderTests: XCTestCase {
         XCTAssertEqual(landed?.value, "chat")
         XCTAssertEqual(landed?.target, "kiln")
         XCTAssertNil(drag.held)
-        XCTAssertTrue(drag.swallowsClick(on: "chat"), "the release itself")
-        try? await Task.sleep(for: .milliseconds(20))
-        XCTAssertFalse(drag.swallowsClick(on: "chat"))
         drag.forget("kiln")
         drag.move("chat", to: CGPoint(x: 20, y: 44), travel: .zero, accepts: accepts)
         XCTAssertNil(drag.target, "a target that left the screen takes nothing")
     }
 
-    func testTheHeldRowsButtonsDoNotTakeTheReleaseAsAClick() async {
+    func testAnUnfoldedBlockMovesPastItsNeighbourWithoutLeavingItsOwnChatsFirst() {
         let model = ProjectReorderModel()
-        _ = placed(model)
-        XCTAssertFalse(model.swallowsClick(on: "d"))
-        model.drag("d", to: CGPoint(x: 40, y: 4), travel: CGSize(width: 0, height: -90), nodes: nodes)
-        XCTAssertTrue(model.swallowsClick(on: "d"))
-        XCTAssertFalse(model.swallowsClick(on: "a"))
-        _ = model.drop()
-        XCTAssertTrue(model.swallowsClick(on: "d"), "the release itself")
-        await Task.yield()
-        try? await Task.sleep(for: .milliseconds(20))
-        XCTAssertFalse(model.swallowsClick(on: "d"), "the next press is a click again")
+        let block = ProjectTreeMetrics.blockHeight
+        // a is unfolded and ten rows high; b, c and d follow, one row each.
+        model.place("a", frame: CGRect(x: 0, y: 0, width: 240, height: block * 10))
+        for (index, id) in ["b", "c", "d"].enumerated() {
+            model.place(id, frame: CGRect(x: 0, y: block * CGFloat(10 + index), width: 240, height: block))
+        }
+        func carry(_ rows: CGFloat) {
+            model.drag("a", to: CGPoint(x: 40, y: block * (0.5 + rows)), travel: CGSize(width: 0, height: block * rows), nodes: nodes)
+        }
+        carry(0.3)
+        XCTAssertNil(model.slot, "still over its own last row")
+        carry(1)
+        XCTAssertEqual(model.slot, ProjectDropSlot(targetId: "b", after: true))
+        carry(2.4)
+        XCTAssertEqual(model.slot, ProjectDropSlot(targetId: "c", after: true))
+        carry(8)
+        XCTAssertEqual(model.slot, ProjectDropSlot(targetId: "d", after: true), "the group's end holds it")
+        XCTAssertEqual(model.drop(), ["p1", "p2", "b", "c", "d", "a"])
+    }
+
+    func testTheHeldBlockStaysUnderThePointerWhileTheListScrolls() {
+        let model = ProjectReorderModel()
+        let frames = placed(model)
+        model.drag("d", to: CGPoint(x: 40, y: 10), travel: CGSize(width: 0, height: -90), nodes: nodes)
+        XCTAssertEqual(model.travel, -90)
+        for (id, frame) in frames { model.place(id, frame: frame.offsetBy(dx: 0, dy: 50)) }
+        XCTAssertEqual(model.travel, -140, "its place moved down by 50, the pointer did not")
     }
 }
 

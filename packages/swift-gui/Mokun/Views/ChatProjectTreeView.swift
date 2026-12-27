@@ -123,6 +123,8 @@ struct ChatProjectTreeContent<Row: View>: View {
         row(session) { beginMove(session) }
             .pointerDragSource(
                 session.id, model: chatDrag,
+                // A name being edited selects its text with the pointer.
+                isEnabled: viewModel.renamingId != session.id,
                 accepts: { moveTarget(of: session, at: $0) != nil },
                 onDrop: { drop(session, at: $0) }
             )

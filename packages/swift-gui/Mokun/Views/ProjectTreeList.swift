@@ -83,18 +83,12 @@ struct ProjectTreeList<Tree: ProjectTreeModel, Row: View, Menu: View>: View {
         .overlay(alignment: .top) {
             if let reorder, onReorder != nil { ProjectInsertionLine(model: reorder) }
         }
-        .coordinateSpace(.named(ProjectReorderModel.space))
         .padding(.horizontal, SidebarMetrics.treeInset)
     }
 
     private func moves(of node: ProjectTreeNode, visible: [ProjectTreeNode]) -> ProjectMoveActions {
         guard reorder != nil, let onReorder else { return .none }
         return tree.moveActions(of: node.id, visible: visible, commit: onReorder)
-    }
-
-    /// A row's button acts, unless the press was the row being dragged.
-    private func click(_ node: ProjectTreeNode, _ action: () -> Void) {
-        if reorder?.swallowsClick(on: node.id) != true { action() }
     }
 
     private func block(_ node: ProjectTreeNode, visible: [ProjectTreeNode]) -> some View {
@@ -109,17 +103,17 @@ struct ProjectTreeList<Tree: ProjectTreeModel, Row: View, Menu: View>: View {
                 isSelected: openHomeId == node.id,
                 isDropTarget: dropTargetId == node.id,
                 quietLabel: quietLabel(node),
-                onOpen: { click(node) { onOpen(node) } },
-                onToggle: { click(node) { withAnimation(MokunMotion.standard) { disclosure.toggle(node.id) } } },
-                onNewChat: { click(node) { onNewChat(node) } },
+                onOpen: { onOpen(node) },
+                onToggle: { withAnimation(MokunMotion.standard) { disclosure.toggle(node.id) } },
+                onNewChat: { onNewChat(node) },
                 moves: moves,
                 menuItems: { menu(node, moves) }
             )
             .projectDragSource(node, nodes: tree.projects, model: reorder, commit: onReorder)
             if isExpanded { chats(of: node) }
         }
-        // The 2 pt between two blocks belongs to the block, so a drop in the gap lands.
-        .padding(.vertical, 1)
+        // The gap between two blocks belongs to the block, so a drop in it lands.
+        .padding(.vertical, ProjectTreeMetrics.blockGap / 2)
         .modifier(ReorderBlock(node: node, model: onReorder == nil ? nil : reorder))
     }
 

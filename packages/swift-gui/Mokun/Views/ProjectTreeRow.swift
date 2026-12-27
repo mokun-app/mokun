@@ -4,6 +4,9 @@ import SwiftUI
 /// titles start on edge B, the column of the navigation labels.
 enum ProjectTreeMetrics {
     static let rowHeight: CGFloat = SessionListMetrics.rowHeight
+    static let blockGap: CGFloat = 2
+    /// A folded project with its share of the gaps around it.
+    static let blockHeight: CGFloat = rowHeight + blockGap
     static let chevronColumn: CGFloat = 14
     static let badgeSize: CGFloat = 22
     static let gap: CGFloat = 6

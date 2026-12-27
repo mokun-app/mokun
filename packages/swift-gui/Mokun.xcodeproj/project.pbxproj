@@ -54,6 +54,7 @@
 		KEEBC9F121E949E856BD3CEC /* ChatDeleteSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = KEEPC9F121E949E856BD3CEC /* ChatDeleteSheet.swift */; };
 		566A0C9907FC03E42FA14C3D /* ChatProjectTreeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE8705F941A9877F9E34BE97 /* ChatProjectTreeView.swift */; };
 		C9FAD2994CCCC66681988CC1 /* ProjectTreeRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE53AE5777ADDD50F0E0DA41 /* ProjectTreeRow.swift */; };
+		C0FDE33BE74C1EFBC5016EE3 /* PointerDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = A497FEA5B297A33155137A34 /* PointerDrag.swift */; };
 		F46AA21371B20FEA1742439C /* ProjectTreeReorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CEDA606476B2E2EA6E36450 /* ProjectTreeReorder.swift */; };
 		8F031610E44EB3F03D431B82 /* ProjectHomeRunsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8764D8D7881DFCF66642900 /* ProjectHomeRunsRow.swift */; };
 		B054C143E6A940F919A4B213 /* ProjectHomeScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1868338A03F01DD11D3E1DE7 /* ProjectHomeScaffold.swift */; };
@@ -1045,6 +1046,7 @@
 		74BFF90170DF560B5AD05F1D /* Wave3SnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9A2975F6C4F3220A9D3B738 /* Wave3SnapshotTests.swift */; };
 		TRCARD0000000000000000001 /* TranscriptCardSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TRCARD0000000000000000002 /* TranscriptCardSnapshotTests.swift */; };
 		FDE0FCA27D5BF7D0C7F5AAC5 /* AgentHomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 774B70843D0777AEC6AA1F8B /* AgentHomeTests.swift */; };
+		EB199CB61E2D9EEAA9638A75 /* PointerDragTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BACE301BBA0E84ACF09C8D3 /* PointerDragTrackerTests.swift */; };
 		E9BFF02935111FBE92BB40FB /* ProjectReorderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D9ADA93B484F0B5ED569F97 /* ProjectReorderTests.swift */; };
 		SSBTARCH1 /* ArchiveCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SSBTARCH2 /* ArchiveCatalogTests.swift */; };
 		SSBTSCOPE1 /* GlobalSearchScopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SSBTSCOPE2 /* GlobalSearchScopeTests.swift */; };
@@ -1307,6 +1309,7 @@
 		KEEPC9F121E949E856BD3CEC /* ChatDeleteSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatDeleteSheet.swift; sourceTree = "<group>"; };
 		FE8705F941A9877F9E34BE97 /* ChatProjectTreeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProjectTreeView.swift; sourceTree = "<group>"; };
 		BE53AE5777ADDD50F0E0DA41 /* ProjectTreeRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectTreeRow.swift; sourceTree = "<group>"; };
+		A497FEA5B297A33155137A34 /* PointerDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointerDrag.swift; sourceTree = "<group>"; };
 		0CEDA606476B2E2EA6E36450 /* ProjectTreeReorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectTreeReorder.swift; sourceTree = "<group>"; };
 		D8764D8D7881DFCF66642900 /* ProjectHomeRunsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectHomeRunsRow.swift; sourceTree = "<group>"; };
 		1868338A03F01DD11D3E1DE7 /* ProjectHomeScaffold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectHomeScaffold.swift; sourceTree = "<group>"; };
@@ -2298,6 +2301,7 @@
 		E9A2975F6C4F3220A9D3B738 /* Wave3SnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Wave3SnapshotTests.swift"; sourceTree = "<group>"; };
 		TRCARD0000000000000000002 /* TranscriptCardSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TranscriptCardSnapshotTests.swift"; sourceTree = "<group>"; };
 		774B70843D0777AEC6AA1F8B /* AgentHomeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgentHomeTests.swift"; sourceTree = "<group>"; };
+		0BACE301BBA0E84ACF09C8D3 /* PointerDragTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PointerDragTrackerTests.swift"; sourceTree = "<group>"; };
 		9D9ADA93B484F0B5ED569F97 /* ProjectReorderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProjectReorderTests.swift"; sourceTree = "<group>"; };
 		SSBTARCH2 /* ArchiveCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveCatalogTests.swift; sourceTree = "<group>"; };
 		SSBTSCOPE2 /* GlobalSearchScopeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalSearchScopeTests.swift; sourceTree = "<group>"; };
@@ -2840,6 +2844,7 @@
 				KEEPC9F121E949E856BD3CEC /* ChatDeleteSheet.swift */,
 				FE8705F941A9877F9E34BE97 /* ChatProjectTreeView.swift */,
 				BE53AE5777ADDD50F0E0DA41 /* ProjectTreeRow.swift */,
+				A497FEA5B297A33155137A34 /* PointerDrag.swift */,
 				0CEDA606476B2E2EA6E36450 /* ProjectTreeReorder.swift */,
 				D8764D8D7881DFCF66642900 /* ProjectHomeRunsRow.swift */,
 				1868338A03F01DD11D3E1DE7 /* ProjectHomeScaffold.swift */,
@@ -3596,6 +3601,7 @@
 				E9A2975F6C4F3220A9D3B738 /* Wave3SnapshotTests.swift */,
 				TRCARD0000000000000000002 /* TranscriptCardSnapshotTests.swift */,
 				774B70843D0777AEC6AA1F8B /* AgentHomeTests.swift */,
+				0BACE301BBA0E84ACF09C8D3 /* PointerDragTrackerTests.swift */,
 				9D9ADA93B484F0B5ED569F97 /* ProjectReorderTests.swift */,
 				TESTCHATPROJ2 /* ChatProjectStoreTests.swift */,
 				TESTRTTERM2 /* RuntimeTerminationTests.swift */,
@@ -4521,6 +4527,7 @@
 				KEEBC9F121E949E856BD3CEC /* ChatDeleteSheet.swift in Sources */,
 				566A0C9907FC03E42FA14C3D /* ChatProjectTreeView.swift in Sources */,
 				C9FAD2994CCCC66681988CC1 /* ProjectTreeRow.swift in Sources */,
+				C0FDE33BE74C1EFBC5016EE3 /* PointerDrag.swift in Sources */,
 				F46AA21371B20FEA1742439C /* ProjectTreeReorder.swift in Sources */,
 				8F031610E44EB3F03D431B82 /* ProjectHomeRunsRow.swift in Sources */,
 				B054C143E6A940F919A4B213 /* ProjectHomeScaffold.swift in Sources */,
@@ -5154,6 +5161,7 @@
 				74BFF90170DF560B5AD05F1D /* Wave3SnapshotTests.swift in Sources */,
 				TRCARD0000000000000000001 /* TranscriptCardSnapshotTests.swift in Sources */,
 				FDE0FCA27D5BF7D0C7F5AAC5 /* AgentHomeTests.swift in Sources */,
+				EB199CB61E2D9EEAA9638A75 /* PointerDragTrackerTests.swift in Sources */,
 				E9BFF02935111FBE92BB40FB /* ProjectReorderTests.swift in Sources */,
 				TESTCHATPROJ1 /* ChatProjectStoreTests.swift in Sources */,
 				TESTRTTERM1 /* RuntimeTerminationTests.swift in Sources */,
