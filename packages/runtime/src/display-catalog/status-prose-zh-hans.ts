@@ -27,6 +27,7 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "error.title.timeout": "回答响应超时",
   "error.title.auth_failed": "提供商身份验证失败",
   "error.title.unreachable": "无法连接提供商",
+  "error.title.response_failed": "回复失败",
   "error.title.request_failed": "请求失败",
   "error.title.request_preparation": "无法构建请求",
   "error.detail.out_of_credits": "所选提供商的 token 额度已用完。请为账户充值后继续。",

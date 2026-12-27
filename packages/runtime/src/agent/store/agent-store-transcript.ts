@@ -31,6 +31,7 @@ import type { InlineWidget, SessionMessageOrigin } from "../../contracts/store-m
 import type { NoticeArgsByKind, NoticeKind } from "../../contracts/agent-state.js";
 import type { StoreMessageAudience } from "../../contracts/store-message.js";
 import { renderNoticeText, splitNoticeArgs } from "../../display-catalog/notices.js";
+import { withFailureView } from "../presentation/failure-view.js";
 import { BASE_DISPLAY_LOCALE } from "../../utils/display-locale.js";
 
 import { applyCompactionChange, type CompactionChange } from "./agent-store-compaction-reducers.js";
@@ -226,7 +227,7 @@ export class TranscriptWriter {
         undefined,
         {
           kind,
-          args: scalars,
+          args: withFailureView(BASE_DISPLAY_LOCALE, kind, scalars, phrases),
           ...(Object.keys(phrases).length > 0 ? { phrases } : {})
         },
         modelText

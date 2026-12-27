@@ -27,6 +27,7 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "error.title.timeout": "応答がタイムアウトしました",
   "error.title.auth_failed": "プロバイダの認証に失敗しました",
   "error.title.unreachable": "プロバイダに接続できません",
+  "error.title.response_failed": "応答に失敗しました",
   "error.title.request_failed": "リクエストに失敗しました",
   "error.title.request_preparation": "リクエストを準備できませんでした",
   "error.detail.out_of_credits":

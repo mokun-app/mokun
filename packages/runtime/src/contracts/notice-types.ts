@@ -34,6 +34,20 @@ export type TransportRetryDiscard =
     }
   | { variant: "provider_wait_too_long"; seconds: number; maxSeconds: number };
 
+/** The closed icon set of a failure notice; a client maps each to its own glyph. */
+export type FailureIcon = "alert" | "offline" | "unloaded";
+
+/**
+ * What a client shows of a failure notice, as it is. The runtime adds these to
+ * the args in the base language and renders them anew per UI language.
+ */
+export type FailureViewArgs = {
+  title?: string;
+  /** Absent when there is nothing readable beside the title. */
+  summary?: string;
+  icon?: FailureIcon;
+};
+
 /**
  * The args of every client-visible system notice, by its language-free kind
  * (kinds agreed with the clients). The notice text is rendered from kind + args by the
@@ -52,9 +66,9 @@ export type NoticeArgsByKind = {
     reason: "changed" | "unpinnable" | "failed";
     detail: string;
   };
-  start_failed: { source: StartFailedSource; detail: string };
+  start_failed: FailureViewArgs & { source: StartFailedSource; detail: string };
   /** `copy`: the provider error as a display phrase ("title: detail"), when it is one. */
-  run_failed: {
+  run_failed: FailureViewArgs & {
     errorKind: string;
     detail: string;
     copy?: DisplayPhrase;
@@ -76,7 +90,7 @@ export type NoticeArgsByKind = {
   compaction_no_history: Record<string, never>;
   compaction_busy: Record<string, never>;
   compaction_done: { compacted: boolean };
-  compaction_failed: { error: string };
+  compaction_failed: FailureViewArgs & { error: string };
   /** The divider row of a context bridge; its record is `StoreMessage.compaction`. */
   context_compacted: {
     status: "running" | "completed" | "failed";
@@ -105,7 +119,7 @@ export type NoticeArgsByKind = {
   checkpoint_kept: { keptFiles: string };
   command_unavailable: { command: string };
   mcp_prompt_unavailable: { command: string };
-  mcp_prompt_failed: { command: string; error: string };
+  mcp_prompt_failed: FailureViewArgs & { command: string; error: string };
   /** The pinned `oauth.callbackPort` of an MCP server was busy; sign-in used another port. */
   mcp_callback_port_busy: { server: string; port: number };
   /** A connector's stored sign-in cannot be used and no browser was opened; `reason` is an `McpSignInReason`. */

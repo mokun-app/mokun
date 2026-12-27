@@ -392,6 +392,41 @@ describe("migrateTurnPresentations", () => {
     expect(result.upgradedAssistants).toBe(1);
   });
 
+  it("owns an answer step of an already linked answer by its authored text", () => {
+    const messages = [
+      msg({ id: "u", role: "user", text: "build it", order: 1 }),
+      msg({
+        id: "a0",
+        role: "assistant",
+        text: "Checking [1](<https://kites.example/guide>) first.",
+        modelText: "Checking [1] first.",
+        order: 2
+      }),
+      msg({
+        id: "a1",
+        role: "assistant",
+        text: "Done.",
+        order: 3,
+        turnPresentation: {
+          turnId: "t",
+          startedAt: 1,
+          steps: [
+            {
+              id: "s1",
+              kind: "answer",
+              phase: "completed",
+              title: "Answer",
+              summary: "Checking [1] first.",
+              icon: "tool"
+            }
+          ]
+        }
+      })
+    ];
+    const result = migrateTurnPresentations(messages);
+    expect(result.messages[2]!.turnPresentation!.steps[0]?.messageId).toBe("a0");
+  });
+
   it("flags the write steps of a stored rail that predates countsInDiff, once", () => {
     const step = (id: string, icon: "write" | "read", toolName: string) => ({
       id,

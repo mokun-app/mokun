@@ -21,6 +21,7 @@ import {
 } from "./turn-presentation-reconstruct.js";
 import { authoredAnswerText } from "../../utils/authored-answer-text.js";
 import { isPreview } from "./preview-step.js";
+import { backfillFailureViews } from "./failure-view.js";
 import { backfillSubAgentLinks } from "./sub-agent-links.js";
 import { answerSourceList, turnToolCitations } from "./formatters/attachment-citations.js";
 import { linkStoredAnswers } from "./formatters/citation-marker-links.js";
@@ -136,7 +137,8 @@ export function migrateTurnPresentations(
   const next = [...messages];
   const upgradedTools = upgradeToolMessages(next);
   const upgradedAssistants = upgradeAssistantTurns(next);
-  const migrated = linkStoredAnswers(backfillAnswerSources(backfillSubAgentLinks(next)));
+  const answered = linkStoredAnswers(backfillAnswerSources(backfillSubAgentLinks(next)));
+  const migrated = backfillFailureViews(answered);
   return {
     messages: migrated,
     upgradedAssistants,

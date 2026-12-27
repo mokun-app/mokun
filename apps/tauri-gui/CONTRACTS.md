@@ -165,12 +165,21 @@ Rules:
   call. The two catalogs are separate caches, so a refresh of one never replaces the
   other. New chats of the Chat tab start in the shared space (`default-chat`) unless a
   project row names its project, and the active chat project follows the open chat;
+- the chat list keeps the runtime's order (`contracts/session-list-order.json`);
+  only a provisional or just-filed row is placed locally until the next listing;
+- the folded row of an automation's runs shows one status by the rank of
+  `contracts/automation-fold-rank.json` (`automation-fold.test.ts`, shared with the Mac);
 - absence means unchanged; explicit null means clear where defined by the wire;
 - optimistic state must reconcile with the canonical backend response;
 - stale async work is scoped to connection, runtime, session and request identity;
 - product state is not persisted in browser local storage when runtime/core owns it;
 - credentials never enter local storage or a general settings snapshot;
-- canonical presentation fields are rendered before any legacy fallback parser.
+- canonical presentation fields are rendered before any legacy fallback parser;
+- a failure notice (`noticeKind` `run_failed`, `start_failed`, `compaction_failed`,
+  `mcp_prompt_failed`) is shown from its `noticeArgs`: `title`, `summary` (may be
+  absent) and `icon` (`alert` | `offline` | `unloaded`), all in the connection's UI
+  language, plus the optional `remedy` of `run_failed`. A client neither splits,
+  classifies nor rewords `text`; a row without `title` shows `text` as it is.
 
 ### Shell layout (columns, companion, inspector tabs, composer)
 

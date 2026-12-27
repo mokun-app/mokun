@@ -27,6 +27,7 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "error.title.timeout": "La respuesta tarda demasiado",
   "error.title.auth_failed": "Error de autenticación del proveedor",
   "error.title.unreachable": "Proveedor inaccesible",
+  "error.title.response_failed": "No se pudo responder",
   "error.title.request_failed": "Falló la solicitud",
   "error.title.request_preparation": "No se pudo preparar la solicitud",
   "error.detail.out_of_credits":

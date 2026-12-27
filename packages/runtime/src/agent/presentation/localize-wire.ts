@@ -11,6 +11,7 @@
  */
 
 import { isRecord } from "../../utils/unknown-record.js";
+import { localizeFailureView } from "./failure-view.js";
 import { localizeHarnessBlocksMessage } from "./harness-blocks.js";
 import { localizeNoticeMessage } from "../../display-catalog/notices.js";
 import { localizeLiveTurnSteps, localizeStepMessage } from "../../display-catalog/step-phrases.js";
@@ -30,7 +31,12 @@ export interface WireLocalizers {
 
 /** The localizers every connection's state goes through — one per display-text owner. */
 export const WIRE_LOCALIZERS: WireLocalizers = {
-  messages: [localizeNoticeMessage, localizeHarnessBlocksMessage, localizeStepMessage],
+  messages: [
+    localizeNoticeMessage,
+    localizeFailureView,
+    localizeHarnessBlocksMessage,
+    localizeStepMessage
+  ],
   liveTurn: [localizeLiveTurnSteps]
 };
 

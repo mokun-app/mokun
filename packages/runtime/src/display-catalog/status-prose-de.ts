@@ -27,6 +27,7 @@ export const STATUS_PROSE_DE: StatusProseTable = {
   "error.title.timeout": "Die Antwort dauert zu lange",
   "error.title.auth_failed": "Anmeldung beim Anbieter fehlgeschlagen",
   "error.title.unreachable": "Anbieter nicht erreichbar",
+  "error.title.response_failed": "Antwort fehlgeschlagen",
   "error.title.request_failed": "Anfrage fehlgeschlagen",
   "error.title.request_preparation": "Anfrage konnte nicht vorbereitet werden",
   "error.detail.out_of_credits":

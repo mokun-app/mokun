@@ -220,6 +220,10 @@ local serving. Reasoning always travels as `reasoning_content`, never inline.
   `run_failed` notice and on the `code`-carrying refusal of `sendMessage`
   (`model_not_found`, `provider_unselected`); older stored notices lack it and
   stay valid. Clients map the word to their own destination, never the text.
+- **Failure view.** The `run_failed`, `start_failed`, `compaction_failed` and `mcp_prompt_failed` notices carry
+  `title`, `summary` (optional) and `icon` (`alert`, `offline`, `unloaded`) in their args, rendered per UI
+  language (`agent/presentation/failure-view.ts`). Clients show them as they are and never split or reword
+  the notice text.
 - **Availability preflight.** `sendMessage` / `editUserMessage` /
   `regenerateResponse` call `rejectUnavailableModel`
   (`ipc/processors/generation-model-preflight.ts` →

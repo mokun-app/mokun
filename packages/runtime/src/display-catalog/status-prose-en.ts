@@ -32,6 +32,7 @@ export const STATUS_PROSE_EN = {
   "error.title.timeout": "The answer is taking too long",
   "error.title.auth_failed": "Sign-in to the provider failed",
   "error.title.unreachable": "Provider unreachable",
+  "error.title.response_failed": "Response failed",
   "error.title.request_failed": "Provider request failed",
   "error.title.request_preparation": "Could not prepare the request",
   "error.detail.out_of_credits":

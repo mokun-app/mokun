@@ -27,6 +27,7 @@ export const STATUS_PROSE_FR: StatusProseTable = {
   "error.title.timeout": "Délai de réponse dépassé",
   "error.title.auth_failed": "Échec de l’authentification",
   "error.title.unreachable": "Fournisseur injoignable",
+  "error.title.response_failed": "La réponse a échoué",
   "error.title.request_failed": "La requête a échoué",
   "error.title.request_preparation": "Préparation de la requête impossible",
   "error.detail.out_of_credits":
