@@ -1,4 +1,11 @@
 {
+  "apps/tauri-gui/src-tauri/src/desktop.rs#build_menu": 104,
+  "apps/tauri-gui/src-tauri/src/lib.rs#connect_runtime": 82,
+  "apps/tauri-gui/src-tauri/src/lib.rs#ensure_runtime": 91,
+  "apps/tauri-gui/src-tauri/src/lib.rs#run": 240,
+  "apps/tauri-gui/src-tauri/src/pdf_export.rs#strip_html_to_text": 98,
+  "apps/tauri-gui/src-tauri/src/runtime_connection.rs#run_event_stream": 139,
+  "apps/tauri-gui/src-tauri/src/sidecar.rs#spawn_role": 85,
   "apps/tauri-gui/src/app/app-view.tsx#chatColumnNode": 106,
   "apps/tauri-gui/src/app/AppRoot.tsx#AppRoot": 125,
   "apps/tauri-gui/src/app/chat-canvas-node.tsx#ChatCanvasHost": 113,

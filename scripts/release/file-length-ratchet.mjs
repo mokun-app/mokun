@@ -4,12 +4,15 @@
  * ratchets in `structural-debt.inventory.test.ts`: the dated waivers from
  * FILE_LENGTH_WAIVER_AT lines and the shrink-only baseline from
  * FILE_LENGTH_THRESHOLD lines.
+ * Rust files have no waivers: every one from the threshold on is baselined, and
+ * a Rust row must equal the real count, so a shrunk file lowers its row.
  * `node scripts/release/file-length-ratchet.mjs --write-baseline` rewrites the
  * baseline (`npm run lint:file-length:baseline`).
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { RUST_ROOT, isRustProductFile } from "./rust-source-scan.mjs";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 /** @provenance contract — the module size rule in the root AGENTS.md */
@@ -25,7 +28,8 @@ const PRODUCT_ROOTS = [
   "packages/runtime/src",
   "packages/host/src",
   "packages/swift-gui/Mokun",
-  "apps/tauri-gui/src"
+  "apps/tauri-gui/src",
+  RUST_ROOT
 ];
 const SKIPPED_DIRS = new Set(["node_modules", "dist", "Resources", "Fixtures", "PreviewSupport"]);
 const PRODUCT_FILE = /\.(ts|tsx|swift)$/;
@@ -46,11 +50,14 @@ function walkProduct(dir, out) {
     if (SKIPPED_DIRS.has(name)) continue;
     const abs = path.join(dir, name);
     if (statSync(abs).isDirectory()) {
-      if (name.endsWith("Tests")) continue;
+      if (name.endsWith("Tests") || (name === "tests" && dir.includes("src-tauri"))) continue;
       // Translation catalogs are data, not logic; their size follows the UI's word count.
       if (name === "catalogs" && path.basename(dir) === "i18n") continue;
       walkProduct(abs, out);
-    } else if (PRODUCT_FILE.test(name) && !NOT_PRODUCT_FILE.test(name)) {
+    } else if (
+      isRustProductFile(name) ||
+      (PRODUCT_FILE.test(name) && !NOT_PRODUCT_FILE.test(name))
+    ) {
       out.push(abs);
     }
   }
@@ -70,11 +77,34 @@ export function measureFileLengths(threshold = FILE_LENGTH_THRESHOLD) {
   return Object.fromEntries(Object.entries(lengths).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-/** The baselined class: at least the threshold, below the line where a dated waiver takes over. */
+const isRustKey = (key) => key.split("#")[0].endsWith(".rs");
+
+/** Files from the waiver line on that a dated waiver may carry (Rust files are baselined instead). */
+export function waiverFileLengths() {
+  return Object.keys(measureFileLengths(FILE_LENGTH_WAIVER_AT)).filter((file) => !isRustKey(file));
+}
+
+/** The baselined class: from the threshold on, below the waiver line except for Rust. */
 export function baselinedFileLengths() {
   return Object.fromEntries(
-    Object.entries(measureFileLengths()).filter(([, lines]) => lines < FILE_LENGTH_WAIVER_AT)
+    Object.entries(measureFileLengths()).filter(
+      ([file, lines]) => isRustKey(file) || lines < FILE_LENGTH_WAIVER_AT
+    )
   );
+}
+
+/** Measured entries that are new or longer than their row (file or `file#function` keys). */
+export function grownRows(current, baseline) {
+  return Object.entries(current)
+    .filter(([key, lines]) => lines > (baseline[key] ?? 0))
+    .map(([key, lines]) => `${key}: ${lines} > baseline ${baseline[key] ?? 0}`);
+}
+
+/** Rows whose entry left the class, and Rust rows above the real count. */
+export function staleRows(current, baseline) {
+  return Object.entries(baseline)
+    .filter(([key, lines]) => !(key in current) || (isRustKey(key) && current[key] < lines))
+    .map(([key, lines]) => `${key}: ${current[key] ?? "gone"} < baseline ${lines}`);
 }
 
 const entry = process.argv[1] ? path.resolve(process.argv[1]) : "";

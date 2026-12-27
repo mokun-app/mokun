@@ -11,9 +11,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   FILE_LENGTH_BASELINE_PATH,
   FILE_LENGTH_THRESHOLD,
-  FILE_LENGTH_WAIVER_AT,
   baselinedFileLengths,
-  measureFileLengths
+  grownRows,
+  staleRows,
+  waiverFileLengths
 } from "../../../scripts/release/file-length-ratchet.mjs";
 import { isUtcDateActive, isValidUtcDate } from "../../../scripts/release/quality-date.mjs";
 import {
@@ -42,14 +43,11 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 export const GOD_FILE_WAIVERS: Record<string, { owner: string; expiresAt: string; plan: string }> =
   {};
 
-function listGodFiles(): string[] {
-  return Object.keys(measureFileLengths(FILE_LENGTH_WAIVER_AT));
-}
-
 /**
  * Line counts of the product files between the module size rule and the waiver
- * line. Shrink-only: a file may not enter or grow, and a row whose file left
- * the class is stale.
+ * line (Rust files of any length from the rule on). Shrink-only: a file may not
+ * enter or grow, and a row whose file left the class (or a Rust row above its
+ * file's count) is stale.
  */
 const FILE_LENGTH_BASELINE: Record<string, number> = JSON.parse(
   readFileSync(FILE_LENGTH_BASELINE_PATH, "utf8")
@@ -57,19 +55,19 @@ const FILE_LENGTH_BASELINE: Record<string, number> = JSON.parse(
 
 describe("structural debt inventory (Phase 5)", () => {
   it("drops waivers whose file fell below the threshold (no stale rows)", () => {
-    const hits = new Set(listGodFiles());
+    const hits = new Set(waiverFileLengths());
     const stale = Object.keys(GOD_FILE_WAIVERS).filter((file) => !hits.has(file));
     expect(stale).toEqual([]);
   });
 
   it("requires every ≥650 product file to carry a dated waiver", () => {
-    const hits = listGodFiles();
+    const hits = waiverFileLengths();
     const missing = hits.filter((file) => !(file in GOD_FILE_WAIVERS));
     expect(missing).toEqual([]);
   });
 
   it("forbids new ≥650 paths outside the waiver table", () => {
-    const hits = new Set(listGodFiles());
+    const hits = new Set(waiverFileLengths());
     for (const file of hits) {
       expect(GOD_FILE_WAIVERS[file], file).toBeTruthy();
       const waiver = GOD_FILE_WAIVERS[file]!;
@@ -81,9 +79,7 @@ describe("structural debt inventory (Phase 5)", () => {
   });
 
   it(`lets no file reach ${FILE_LENGTH_THRESHOLD} lines or grow past its baseline`, () => {
-    const grown = Object.entries(baselinedFileLengths())
-      .filter(([file, lines]) => lines > (FILE_LENGTH_BASELINE[file] ?? 0))
-      .map(([file, lines]) => `${file}: ${lines} > baseline ${FILE_LENGTH_BASELINE[file] ?? 0}`);
+    const grown = grownRows(baselinedFileLengths(), FILE_LENGTH_BASELINE);
     expect(
       grown,
       `Split by domain into modules of at most ${FILE_LENGTH_THRESHOLD} lines; do not add or raise a baseline row.`
@@ -91,8 +87,7 @@ describe("structural debt inventory (Phase 5)", () => {
   });
 
   it("drops file-length baseline rows whose file left the class", () => {
-    const current = baselinedFileLengths();
-    const stale = Object.keys(FILE_LENGTH_BASELINE).filter((file) => !(file in current));
+    const stale = staleRows(baselinedFileLengths(), FILE_LENGTH_BASELINE);
     expect(
       stale,
       "Delete these rows from file-length.baseline.json (or run `npm run lint:file-length:baseline`) so the class only shrinks."
@@ -208,14 +203,13 @@ describe("product source AST ratchets", () => {
   });
 
   it("never lets a baselined function grow", () => {
-    const grown = Object.entries(FUNCTION_LENGTH_BASELINE)
-      .filter(([key, recorded]) => (scan.functions[key] ?? 0) > recorded)
-      .map(([key, recorded]) => `${key}: ${scan.functions[key]} > baseline ${recorded}`);
+    const known = Object.entries(scan.functions).filter(([key]) => key in FUNCTION_LENGTH_BASELINE);
+    const grown = grownRows(Object.fromEntries(known), FUNCTION_LENGTH_BASELINE);
     expect(grown).toEqual([]);
   });
 
   it("drops baseline rows whose function is gone or fell under the threshold", () => {
-    const stale = Object.keys(FUNCTION_LENGTH_BASELINE).filter((key) => !(key in scan.functions));
+    const stale = staleRows(scan.functions, FUNCTION_LENGTH_BASELINE);
     expect(
       stale,
       "Delete these rows from function-length.baseline.json (or run `npm run lint:function-length:baseline`) so the class only shrinks."

@@ -1,7 +1,8 @@
 /**
  * One parse of the handwritten TypeScript product sources, shared by the AST
  * ratchets in `structural-debt.inventory.test.ts`:
- *   - function length (≥ FUNCTION_LENGTH_THRESHOLD lines, baselined),
+ *   - function length (≥ FUNCTION_LENGTH_THRESHOLD lines, baselined; the Tauri
+ *     shell's Rust functions join it through `rust-source-scan.mjs`),
  *   - history markers in comments (dates, tracker sections, finding ids),
  *   - numeric provenance (named numeric constants need an `@provenance` tag),
  *   - wiring hooks (an optional `*Deps`/`*Options`/… member production never sets).
@@ -29,6 +30,7 @@ import {
   testEnvironmentBranches,
   timerLiterals
 } from "./product-source-rules.mjs";
+import { rustFunctionLengths } from "./rust-source-scan.mjs";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 /** @provenance contract — the function size rule in the root AGENTS.md */
@@ -617,7 +619,7 @@ function collectSites(sites, file, sf) {
  * @returns {{ fileCount: number, functions: Record<string, number>, historyHits: Array<{ file: string, line: number, pattern: string, count: number }>, extendedHistoryHits: Array<{ file: string, line: number, pattern: string, count: number }>, sites: Record<string, Array<{ file: string, line: number, key: string }>>, numeric: Array<{ key: string, line: number, kind: string | undefined }>, wiring: Array<{ file: string, key: string, name: string, line: number, testSeam: boolean }>, writtenNames: Set<string> }}
  */
 export function scanProductSources(root = REPO_ROOT) {
-  const functions = {};
+  const functions = rustFunctionLengths(root, FUNCTION_LENGTH_THRESHOLD);
   const historyHits = [];
   const extendedHistoryHits = [];
   /** Detector name → `{ file, line, key }` sites; see `product-source-rules.mjs`. */
