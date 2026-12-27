@@ -34,6 +34,31 @@ final class CompanionStatePatchTests: XCTestCase {
         XCTAssertNil(state.terminalNotice)
     }
 
+    func testBodiesDeferredFollowsTheLiveTurnDelta() throws {
+        var state = try decode(#"{"liveTurnPresentation":{"turnId":"t1","startedAt":1,"steps":[]}}"#)
+        func patch(_ fields: String, turn: String = "t1") throws {
+            state.apply(patch: try decode(#"{"liveTurnDelta":{"turnId":"\#(turn)","upsertSteps":[]\#(fields)}}"#))
+        }
+        try patch(#","bodiesDeferred":true"#)
+        XCTAssertEqual(state.liveTurnPresentation?.bodiesDeferred, true)
+        try patch("")
+        XCTAssertEqual(state.liveTurnPresentation?.bodiesDeferred, true)
+        try patch(#","bodiesDeferred":null"#)
+        XCTAssertNil(state.liveTurnPresentation?.bodiesDeferred)
+        try patch(#","bodiesDeferred":true"#)
+        try patch(#","startedAt":5"#, turn: "t2")
+        XCTAssertNil(state.liveTurnPresentation?.bodiesDeferred)
+    }
+
+    func testDeltaKeysThePhoneDrawsNothingFromKeepTheRail() throws {
+        var state = try decode(#"{"liveTurnPresentation":{"turnId":"t1","startedAt":1,"steps":[],"collapseSummary":"one"}}"#)
+        state.apply(patch: try decode(#"""
+        {"liveTurnDelta":{"turnId":"t1","upsertSteps":[],"collapsePhrases":null,
+         "deliverableFiles":[{"path":"artifacts/garden-plan.md","displayName":"garden-plan.md","kind":"document"}]}}
+        """#))
+        XCTAssertEqual(state.liveTurnPresentation?.collapseSummary, "one")
+    }
+
     // MARK: - Contract table
 
     private enum Json: Codable, Equatable {

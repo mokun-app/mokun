@@ -32,22 +32,6 @@ func overlayLiveStreamingReasoning(
     }
 }
 
-func presentationIcon(forToolName toolName: String?) -> PresentationIcon {
-    let name = toolName?.lowercased() ?? ""
-    if name == "workspace_read" || name == "workspace_pwd" || name == "workspace_ls" { return .read }
-    if name == "workspace_write" || name == "workspace_create" || name == "workspace_edit"
-        || name == "workspace_replace" || name == "workspace_append" { return .write }
-    if name.hasPrefix("shell_") { return .terminal }
-    if name == "web_search" || name == "deep_research" { return .search }
-    if name == "web_fetch" || name == "web_collect" || name == "download_file" { return .web }
-    if name.hasPrefix("git") { return .git }
-    if name == "create_document" || name == "create_spreadsheet" || name == "create_presentation" { return .document }
-    if name.contains("playwright") || name.contains("browser") { return .browser }
-    if name == "recall_memories" || name == "extract_memory" { return .memory }
-    if name.hasPrefix("mcp") { return .mcp }
-    return .tool
-}
-
 func stepShowsDiffStats(_ step: TurnStepSnapshot) -> Bool {
     step.countsInDiff == true
 }

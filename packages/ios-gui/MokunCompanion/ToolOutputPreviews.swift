@@ -133,53 +133,10 @@ struct ToolDiffPreviewData: Identifiable, Hashable {
             }
         }
 
-        guard isDiffStatTool(toolName)
-            || normalizedTool == "git_diff"
-            || text.contains("@@") else {
-            return nil
-        }
-
         let payload = WorkspaceDiffPayload.parse(text)
         let diff = payload.diff ?? text
         guard diff.contains("@@") else { return nil }
         return parseUnifiedDiff(diff, fallbackPath: payload.path ?? normalizedTool)
-    }
-
-    static func isDiffStatTool(_ toolName: String?) -> Bool {
-        DiffStatsPlane.isDiffStatTool(toolName)
-    }
-
-    static func lineCounts(toolName: String?, text: String, structuredDiff: String? = nil) -> (additions: Int, deletions: Int)? {
-        guard isDiffStatTool(toolName) else { return nil }
-        if let preview = parse(toolName: toolName, text: text, structuredDiff: structuredDiff) {
-            let adds = preview.additions
-            let dels = preview.deletions
-            if adds > 0 || dels > 0 { return (adds, dels) }
-        }
-        return countRawUnifiedDiff(structuredDiff ?? text)
-    }
-
-    private static func countRawUnifiedDiff(_ text: String) -> (additions: Int, deletions: Int)? {
-        var source = text
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.hasPrefix("{"),
-           let data = trimmed.data(using: .utf8),
-           let payload = try? JSONDecoder().decode(WorkspaceDiffPayload.self, from: data),
-           let diff = payload.diff, !diff.isEmpty {
-            source = diff
-        }
-        guard source.contains("@@") || source.contains("\n+++ ") || source.contains("\n--- ") else {
-            return nil
-        }
-        var additions = 0
-        var deletions = 0
-        for line in source.components(separatedBy: "\n") {
-            if line.hasPrefix("+++") || line.hasPrefix("---") { continue }
-            if line.hasPrefix("+") { additions += 1 }
-            else if line.hasPrefix("-") { deletions += 1 }
-        }
-        if additions == 0 && deletions == 0 { return nil }
-        return (additions, deletions)
     }
 
     private static func parseUnifiedDiff(_ diff: String, fallbackPath: String) -> ToolDiffPreviewData? {

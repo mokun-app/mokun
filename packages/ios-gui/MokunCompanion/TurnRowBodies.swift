@@ -16,7 +16,7 @@ struct ToolMessageIndex {
 
     init(_ messages: [ChatMessage]) {
         var index: [String: ChatMessage] = [:]
-        for message in messages {
+        for message in messages where !message.isControlRow {
             if let callId = message.toolCallId, !callId.isEmpty { index[callId] = message }
         }
         byCallId = index

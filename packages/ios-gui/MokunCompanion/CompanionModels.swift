@@ -168,6 +168,10 @@ struct ChatMessage: Codable, Identifiable, Hashable {
     /// Kind of a system notice and, for a failure, its finished title, summary and icon.
     var noticeKind: String? = nil
     var noticeArgs: FailureNoticeArgs? = nil
+    /// Runtime `StoreMessageAudience`; `control` rows are harness-only and never render. Omitted = the person.
+    var audience: String? = nil
+
+    var isControlRow: Bool { audience == "control" }
 
     var failureRow: FailureNoticeRow? { FailureNoticeRow(noticeKind: noticeKind, text: text, args: noticeArgs) }
 
@@ -179,8 +183,10 @@ struct ChatMessage: Codable, Identifiable, Hashable {
     /// Rows the phone draws: the conversation itself, a compaction divider and
     /// an e-mail draft card. Other system notices and tool rows stay Mac-only.
     var isTranscriptRow: Bool {
-        (role == "user" || role == "assistant" || (role == "system" && compaction != nil)
-            || emailDraft != nil) && !isHollowAssistantRow
+        !isControlRow
+            && (role == "user" || role == "assistant" || (role == "system" && compaction != nil)
+                || emailDraft != nil)
+            && !isHollowAssistantRow
     }
 
     /// An assistant row with nothing to draw: the carrier of a tool call, whose thoughts and steps
@@ -272,8 +278,8 @@ struct CompanionMessagesDelta: Codable {
 
 /// Incremental live-rail update (runtime `ipc/live-turn-delta.ts`). Same turn:
 /// upsert/remove steps by id; a different `turnId` starts a fresh rail.
-/// `collapseSummary` / `groups` / `filesChanged` distinguish absent (unchanged) from
-/// explicit `null` (cleared).
+/// `collapseSummary` / `groups` / `filesChanged` / `bodiesDeferred` distinguish absent (unchanged) from
+/// explicit `null` (cleared). The runtime's `collapsePhrases` / `deliverableFiles` draw nothing on the phone.
 struct CompanionLiveTurnDelta: Codable {
     var turnId: String
     var upsertSteps: [TurnStepSnapshot] = []
@@ -285,9 +291,12 @@ struct CompanionLiveTurnDelta: Codable {
     var groupsPatched = false
     var filesChanged: TurnFilesChangedSummary? = nil
     var filesChangedPatched = false
+    var bodiesDeferred: Bool? = nil
+    var bodiesDeferredPatched = false
 
     private enum CodingKeys: String, CodingKey {
         case turnId, upsertSteps, removeStepIds, startedAt, collapseSummary, groups, filesChanged
+        case bodiesDeferred
     }
 
     init(turnId: String, upsertSteps: [TurnStepSnapshot] = [], removeStepIds: [String]? = nil) {
@@ -308,6 +317,8 @@ struct CompanionLiveTurnDelta: Codable {
         groupsPatched = c.contains(.groups)
         filesChanged = try c.decodeIfPresent(TurnFilesChangedSummary.self, forKey: .filesChanged)
         filesChangedPatched = c.contains(.filesChanged)
+        bodiesDeferred = try c.decodeIfPresent(Bool.self, forKey: .bodiesDeferred)
+        bodiesDeferredPatched = c.contains(.bodiesDeferred)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -319,6 +330,7 @@ struct CompanionLiveTurnDelta: Codable {
         if collapseSummaryPatched { try c.encode(collapseSummary, forKey: .collapseSummary) }
         if groupsPatched { try c.encode(groups, forKey: .groups) }
         if filesChangedPatched { try c.encode(filesChanged, forKey: .filesChanged) }
+        if bodiesDeferredPatched { try c.encode(bodiesDeferred, forKey: .bodiesDeferred) }
     }
 
     func applied(to current: LiveTurnPresentation?) -> LiveTurnPresentation {
@@ -342,7 +354,7 @@ struct CompanionLiveTurnDelta: Codable {
             collapseSummary: collapseSummaryPatched ? collapseSummary : base?.collapseSummary,
             groups: groupsPatched ? groups : base?.groups,
             filesChanged: filesChangedPatched ? filesChanged : base?.filesChanged,
-            bodiesDeferred: base?.bodiesDeferred
+            bodiesDeferred: bodiesDeferredPatched ? bodiesDeferred : base?.bodiesDeferred
         )
     }
 }

@@ -1,7 +1,7 @@
 import XCTest
 @testable import MokunCompanion
 
-/// The iPhone half of `contracts/rail-steps.json`: technical text, tool icons, live steps, elapsed time,
+/// The iPhone half of `contracts/rail-steps.json`: technical text, live steps, elapsed time,
 /// narration, the live reasoning overlay, the diff total and the one-line detail of a finished row.
 /// The kit half is read by `RailStepsContractTests` in MokunGUIKit.
 final class CompanionRailStepsContractTests: XCTestCase {
@@ -59,12 +59,7 @@ final class CompanionRailStepsContractTests: XCTestCase {
         }
     }
 
-    func testToolIconAndLiveSteps() throws {
-        for entry in try cases("toolIcon") {
-            XCTAssertEqual(
-                presentationIcon(forToolName: entry["toolName"] as? String).rawValue, entry["icon"] as? String,
-                "\(entry["toolName"] ?? "nil")")
-        }
+    func testLiveSteps() throws {
         for entry in try cases("liveSteps") {
             let steps = try snapshots(entry["steps"])
             XCTAssertEqual(ids(liveRunningSteps(in: steps)), entry["live"] as? [String], name(entry))
