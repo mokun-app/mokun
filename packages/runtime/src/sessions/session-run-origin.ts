@@ -18,6 +18,12 @@ export const SESSION_RUN_TRIGGERS = [
 
 export type SessionRunTrigger = (typeof SESSION_RUN_TRIGGERS)[number];
 
+/**
+ * New-file paths an origin keeps: it travels on every row of the session list.
+ * @provenance cap
+ */
+const ORIGIN_MAX_NEW_FILES = 200;
+
 export interface SessionRunOrigin {
   agent: string;
   trigger: SessionRunTrigger;
@@ -27,6 +33,10 @@ export interface SessionRunOrigin {
   startedAt?: string;
   /** A preview: built-in writes were only listed. */
   dryRun?: true;
+  /** Paths of the new files a folder run was started for, as the run request carried them. */
+  newFiles?: string[];
+  /** What was typed after `@name`, or what an `external` start sent; outside content, shown only. */
+  extraText?: string;
 }
 
 /** Where a chat came from when it was imported from another assistant; absent on a native chat. */
@@ -49,6 +59,13 @@ function isoString(value: unknown): string | undefined {
   return typeof value === "string" && Number.isFinite(Date.parse(value)) ? value : undefined;
 }
 
+function pathList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((entry): entry is string => typeof entry === "string" && entry.length > 0)
+    .slice(0, ORIGIN_MAX_NEW_FILES);
+}
+
 /** A well-formed origin or undefined (garbage reads as "not a run chat"). */
 export function readSessionRunOriginValue(value: unknown): SessionRunOrigin | undefined {
   const record = asRecord(value);
@@ -58,12 +75,16 @@ export function readSessionRunOriginValue(value: unknown): SessionRunOrigin | un
   if (!SESSION_RUN_TRIGGERS.includes(trigger as SessionRunTrigger)) return undefined;
   const scheduledFor = isoString(record.scheduledFor);
   const startedAt = isoString(record.startedAt);
+  const newFiles = pathList(record.newFiles);
+  const extraText = typeof record.extraText === "string" ? record.extraText.trim() : "";
   return {
     agent,
     trigger: trigger as SessionRunTrigger,
     ...(scheduledFor ? { scheduledFor } : {}),
     ...(startedAt ? { startedAt } : {}),
-    ...(record.dryRun === true ? { dryRun: true as const } : {})
+    ...(record.dryRun === true ? { dryRun: true as const } : {}),
+    ...(newFiles.length > 0 ? { newFiles } : {}),
+    ...(extraText ? { extraText } : {})
   };
 }
 

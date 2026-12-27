@@ -23,6 +23,10 @@ export interface RunOriginView {
   scheduledFor?: string;
   /** ISO time the run started (the session summary carries it). */
   startedAt?: string;
+  /** Paths of the new files a folder run was started for. */
+  newFiles?: string[];
+  /** What was typed after `@name`, or what an outside start sent. */
+  extraText?: string;
 }
 
 export interface RunTriggerView {
@@ -45,19 +49,36 @@ const CAUGHT_UP_AFTER_MS = 120_000;
  */
 const MAX_FILE_NAMES = 3;
 
-const NEW_FILES = /<new_files>\s*([\s\S]*?)\s*<\/new_files>/;
+/** `buildRunPrompt`'s block: the file paths as a one-line JSON array between the tags. */
+const NEW_FILES = /<new_files>\n(.*)\n<\/new_files>/;
 
-/** Base names of the files a folder run was started for (`buildRunPrompt`'s `<new_files>` block). */
-export function newFilesOf(text: string): string[] {
-  const block = NEW_FILES.exec(text)?.[1] ?? "";
-  return block
-    .split(/\r?\n/)
-    .map((line) => line.trim().split(/[\\/]/).pop() ?? "")
+function filesInPrompt(text: string): string[] {
+  const block = NEW_FILES.exec(text)?.[1];
+  if (!block) return [];
+  try {
+    const paths: unknown = JSON.parse(block);
+    return Array.isArray(paths) ? paths.filter((path) => typeof path === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Base names of the files a folder run was started for: the origin's list, or for
+ * a chat stored without one the block in the run's first message.
+ */
+export function newFilesOf(origin: RunOriginView, text: string): string[] {
+  return (origin.newFiles ?? filesInPrompt(text))
+    .map((path) => path.split(/[\\/]/).pop() ?? "")
     .filter((name) => name.length > 0);
 }
 
-/** The typed input of an `@` start: the message without the instruction and the file block. */
-function extraTextOf(text: string, agent: AgentView | undefined): string {
+/**
+ * The typed input of an `@` or outside start: the origin's text, or for a chat
+ * stored without one the message without the instruction and the file block.
+ */
+function extraTextOf(origin: RunOriginView, text: string, agent: AgentView | undefined): string {
+  if (origin.extraText) return origin.extraText;
   const withoutFiles = text.replace(NEW_FILES, "").trim();
   const instruction = agent?.prompt.trim() ?? "";
   if (instruction.length === 0 || !withoutFiles.startsWith(instruction)) return "";
@@ -114,11 +135,11 @@ export function runTriggerView(
     case "folder":
       return {
         glyph: "folder",
-        summary: newFilesSummary(newFilesOf(message.text)),
+        summary: newFilesSummary(newFilesOf(origin, message.text)),
         detail: null
       };
     case "mention": {
-      const extra = extraTextOf(message.text, agent);
+      const extra = extraTextOf(origin, message.text, agent);
       return {
         glyph: "chat-circle",
         summary: extra ? `@${origin.agent} ${extra}` : `@${origin.agent}`,
@@ -130,7 +151,7 @@ export function runTriggerView(
     case "manual":
       return { glyph: "play", summary: uiText("agents.run.manual"), detail: null };
     case "external": {
-      const extra = extraTextOf(message.text, agent);
+      const extra = extraTextOf(origin, message.text, agent);
       return {
         glyph: "link",
         summary: extra

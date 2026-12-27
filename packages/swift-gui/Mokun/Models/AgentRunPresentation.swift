@@ -43,13 +43,13 @@ struct AgentTriggerBubble: Equatable {
                 agent: origin.agent
             )
         case "folder":
-            let files = newFiles(in: messageText)
+            let files = newFileNames(origin: origin, messageText: messageText)
             let text = files.isEmpty
                 ? String(localized: "New file in a watched folder")
                 : String(localized: "New files: \(files.joined(separator: ", "))")
             return AgentTriggerBubble(systemImage: "folder", text: text, agent: origin.agent)
         case "mention":
-            let typed = extraText(in: messageText, instruction: agent?.prompt)
+            let typed = typedText(origin: origin, messageText: messageText, instruction: agent?.prompt)
             return AgentTriggerBubble(
                 systemImage: "at",
                 text: typed.isEmpty ? String(localized: "Started with @\(origin.agent)") : typed,
@@ -58,7 +58,7 @@ struct AgentTriggerBubble: Equatable {
         case "test":
             return AgentTriggerBubble(systemImage: "play", text: String(localized: "Test run"), agent: origin.agent)
         case "external":
-            let typed = extraText(in: messageText, instruction: agent?.prompt)
+            let typed = typedText(origin: origin, messageText: messageText, instruction: agent?.prompt)
             return AgentTriggerBubble(
                 systemImage: "arrow.up.forward.app",
                 text: typed.isEmpty ? String(localized: "Started from a link or the command line") : typed,
@@ -90,16 +90,26 @@ struct AgentTriggerBubble: Equatable {
         return String(localized: "\(base) · caught up at \(formatter.string(from: startedAt))")
     }
 
-    /// File names out of the `<new_files>` block a folder start appends.
-    static func newFiles(in text: String) -> [String] {
-        guard let open = text.range(of: "<new_files>"),
-              let close = text.range(of: "</new_files>", range: open.upperBound..<text.endIndex)
-        else { return [] }
-        return text[open.upperBound..<close.lowerBound]
-            .split(whereSeparator: \.isNewline)
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
+    /// Names of the files a folder run was started for: the origin's list, or for a
+    /// chat stored without one the block in the run's first message.
+    static func newFileNames(origin: SessionRunOrigin, messageText: String) -> [String] {
+        (origin.newFiles ?? filesInPrompt(messageText))
             .map { path in path.split(separator: "/").last.map(String.init) ?? path }
+            .filter { !$0.isEmpty }
+    }
+
+    /// The `<new_files>` block of the run prompt: the paths as a one-line JSON array.
+    static func filesInPrompt(_ text: String) -> [String] {
+        guard let open = text.range(of: "<new_files>\n"),
+              let close = text.range(of: "\n</new_files>", range: open.upperBound..<text.endIndex)
+        else { return [] }
+        let block = Data(text[open.upperBound..<close.lowerBound].utf8)
+        return (try? JSONDecoder().decode([String].self, from: block)) ?? []
+    }
+
+    /// The typed or sent text of an `@` or outside start: the origin's, else read from the message.
+    static func typedText(origin: SessionRunOrigin, messageText: String, instruction: String?) -> String {
+        origin.extraText?.nilIfEmpty ?? extraText(in: messageText, instruction: instruction)
     }
 
     /// What the user typed after `@handle`: the message minus the agent's instruction.

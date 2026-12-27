@@ -14,6 +14,10 @@ struct SessionRunOrigin: Codable, Equatable {
     var startedAt: String? = nil
     /// A preview: built-in writes were only listed.
     var dryRun: Bool? = nil
+    /// Paths of the new files a folder run was started for.
+    var newFiles: [String]? = nil
+    /// What was typed after `@name`, or what an outside start sent.
+    var extraText: String? = nil
 }
 
 /// Where an imported chat came from (`SessionMeta.importedFrom`): the assistant and the import batch.

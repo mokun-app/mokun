@@ -6,7 +6,7 @@ const messages = [
     id: "u1",
     order: 1,
     role: "user",
-    text: "Sort the files.\n\n<new_files>\n/in/a.pdf\n</new_files>",
+    text: 'Sort the files.\n\n<new_files>\n["/in/a.pdf"]\n</new_files>',
     createdAt: 1,
     audience: "user"
   },

@@ -50,6 +50,24 @@ describe("run origin normalization", () => {
     }
   });
 
+  it("keeps the trigger facts of a run and drops malformed ones", () => {
+    const base = { agent: "digest", trigger: "folder" };
+    const newFiles = ["/in/a.pdf", '/in/quote "b" <c>.pdf'];
+    expect(
+      readSessionRunOrigin({ origin: { ...base, newFiles, extraText: "  for Monday " } }).origin
+    ).toEqual({ ...base, newFiles, extraText: "for Monday" });
+    expect(
+      readSessionRunOrigin({ origin: { ...base, newFiles: [1, ""], extraText: 7 } }).origin
+    ).toEqual(base);
+    expect(readSessionRunOrigin({ origin: { ...base, newFiles: "/in/a.pdf" } }).origin).toEqual(
+      base
+    );
+    const many = Array.from({ length: 500 }, (_, index) => `/in/${index}.pdf`);
+    expect(readSessionRunOrigin({ origin: { ...base, newFiles: many } }).origin?.newFiles).toEqual(
+      many.slice(0, 200)
+    );
+  });
+
   it("reads an unparsable origin column as absent", () => {
     expect(readSessionRunOriginColumns({ originJson: "{oops", openedAt: null })).toEqual({});
   });
@@ -103,6 +121,20 @@ describe("run origin persistence", () => {
       "2026-03-02T07:00:00.000Z"
     );
     expect(rows.find((row) => row.id === "plain")).not.toHaveProperty("origin");
+  });
+
+  it("carries the trigger facts through apply, later saves and the list", () => {
+    const origin = {
+      agent: "digest",
+      trigger: "folder" as const,
+      newFiles: ["/in/a.pdf", "/in/b.pdf"],
+      extraText: "only EU"
+    };
+    save("run-facts");
+    expect(setSessionOrigin("run-facts", origin)).toBe(true);
+    save("run-facts", [...hello, { role: "assistant", text: "done", createdAt: 2 }]);
+    expect(loadSession("run-facts")?.origin).toEqual(origin);
+    expect(listSessions(ROOT).find((row) => row.id === "run-facts")?.origin).toEqual(origin);
   });
 
   it("refuses an unknown chat and a malformed origin", () => {

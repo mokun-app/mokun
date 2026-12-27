@@ -206,6 +206,33 @@ describe("startAgentRun", () => {
     );
   });
 
+  it("stores the new files and the typed text on the run chat's origin", async () => {
+    const h = await harness();
+    const entry = saveAgent(h, "project");
+    await startAgentRun(h.ctx, {
+      entry,
+      project: project(h),
+      kind: "folder",
+      files: ["/in/a.pdf", '/in/b "v2".pdf']
+    });
+    await startAgentRun(h.ctx, {
+      entry,
+      project: project(h),
+      kind: "mention",
+      extraText: "  only EU tickets "
+    });
+    await vi.waitFor(() => {
+      expect(runtime.setSessionOrigin).toHaveBeenCalledWith(
+        "run-1",
+        expect.objectContaining({ newFiles: ["/in/a.pdf", '/in/b "v2".pdf'] })
+      );
+      expect(runtime.setSessionOrigin).toHaveBeenCalledWith(
+        "run-2",
+        expect.objectContaining({ extraText: "only EU tickets" })
+      );
+    });
+  });
+
   it("runs an app-wide agent in the shared chat space, whichever project asked", async () => {
     const h = await harness();
     const entry = saveAgent(h, "user");

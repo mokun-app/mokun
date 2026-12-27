@@ -31,6 +31,10 @@ export interface SessionRunOrigin {
   startedAt?: string;
   /** A preview: built-in writes were only listed. */
   dryRun?: true;
+  /** Paths of the new files a folder run was started for. */
+  newFiles?: string[];
+  /** What was typed after `@name`, or what an outside start sent. */
+  extraText?: string;
 }
 
 export interface SessionSummary {
@@ -141,7 +145,11 @@ function readRunOrigin(value: unknown): SessionRunOrigin | undefined {
     trigger: trigger as SessionRunOrigin["trigger"],
     ...(typeof value.scheduledFor === "string" ? { scheduledFor: value.scheduledFor } : {}),
     ...(typeof value.startedAt === "string" ? { startedAt: value.startedAt } : {}),
-    ...(value.dryRun === true ? { dryRun: true as const } : {})
+    ...(value.dryRun === true ? { dryRun: true as const } : {}),
+    ...(Array.isArray(value.newFiles)
+      ? { newFiles: value.newFiles.filter((path): path is string => typeof path === "string") }
+      : {}),
+    ...(typeof value.extraText === "string" ? { extraText: value.extraText } : {})
   };
 }
 

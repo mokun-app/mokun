@@ -112,7 +112,9 @@ function runRecordOf(
     trigger: kind,
     startedAt: new Date(startedAt).toISOString(),
     ...(request.scheduledFor ? { scheduledFor: request.scheduledFor } : {}),
-    ...(request.dryRun ? { dryRun: true as const } : {})
+    ...(request.dryRun ? { dryRun: true as const } : {}),
+    ...(request.files?.length ? { newFiles: [...request.files] } : {}),
+    ...(request.extraText?.trim() ? { extraText: request.extraText.trim() } : {})
   };
   const run = {
     sessionId,
