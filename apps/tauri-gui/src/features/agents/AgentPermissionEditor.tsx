@@ -8,12 +8,17 @@
  * Save stores them, Revert resets them.
  */
 
-import { useMemo, useRef, useState, type JSX, type Ref } from "react";
+import { useRef, useState, type JSX, type Ref } from "react";
 import type { GrantsDescriptionView } from "../../application/agents-api.js";
 import type { AgentEditorServices } from "../../app/use-agent-editor-services.js";
 import { grantLabelOf } from "../../domain/agent-inbox.js";
-import { EMPTY_GRANT_SECTIONS, type GrantChange } from "../../domain/agent-grant-sections.js";
-import { diffCounts, diffGrantSections, rowSnapshots } from "../../domain/agent-grant-diff.js";
+import {
+  diffCounts,
+  grantRowCount,
+  EMPTY_GRANT_SECTIONS,
+  NO_GRANT_DIFF,
+  type GrantChange
+} from "../../domain/agent-grant-sections.js";
 import type { AgentView } from "../../domain/agents.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
@@ -44,16 +49,18 @@ export interface PermissionEditorProps {
 }
 
 /**
- * The runtime's reading of the grants (sections), held across the next lookup
- * so the lists do not blink away while a change is on its way; null grants ask nothing.
+ * The runtime's reading of the grants (sections, and what differs from the
+ * saved ones), held across the next lookup so the lists do not blink away
+ * while a change is on its way.
  */
 function useGrantsDescription(
-  grants: readonly string[] | null,
+  grants: readonly string[],
+  saved: readonly string[] | undefined,
   describe: PermissionEditorProps["services"]["describeGrants"]
 ): GrantsDescriptionView | null {
   const answer = useDebouncedAsync(
-    grants === null ? null : JSON.stringify(grants),
-    () => describe(grants ?? []),
+    JSON.stringify([grants, saved]),
+    () => describe(grants, saved),
     0
   );
   const last = useRef<GrantsDescriptionView | null>(null);
@@ -128,17 +135,13 @@ function openSuggestions(props: PermissionEditorProps): SectionProps["suggestion
 export function PermissionEditor(props: PermissionEditorProps): JSX.Element {
   const { mode, grants, original } = props;
   const palette = paletteFor(mode);
-  const described = useGrantsDescription(grants, props.services.describeGrants);
   const savedGrants = original ? original.grants : null;
-  const savedDescribed = useGrantsDescription(savedGrants, props.services.describeGrants);
+  const described = useGrantsDescription(grants, original?.grants, props.services.describeGrants);
   const [now] = useState(() => Date.now());
   const [expanded, setExpanded] = useState(false);
   const edits = useGrantEdits(props);
   const sections = described?.sections ?? EMPTY_GRANT_SECTIONS;
-  const diff = useMemo(
-    () => diffGrantSections(savedDescribed?.sections ?? null, sections),
-    [savedDescribed, sections]
-  );
+  const diff = described?.diff ?? NO_GRANT_DIFF;
   const section: SectionProps = {
     mode,
     sections,
@@ -154,9 +157,9 @@ export function PermissionEditor(props: PermissionEditorProps): JSX.Element {
   };
   // Commands and Additional rules stay folded away until one holds a rule (or lost one, still to undo).
   const holds = (group: "commands" | "other"): boolean =>
-    sections[group].length > 0 || diff.removed.some((row) => row.group === group);
+    sections[group].length > 0 || diff.removed[group].length > 0;
   const showMore = holds("commands") || holds("other") || expanded;
-  const allowed = rowSnapshots(sections).length;
+  const allowed = grantRowCount(sections);
   const muted = { ...sizeStyle("bodySmall"), color: palette.inkMuted } as const;
   return (
     <div ref={props.anchorRef}>
@@ -182,9 +185,7 @@ export function PermissionEditor(props: PermissionEditorProps): JSX.Element {
           <FilesSection {...section} onPickFolder={props.onPickFolder} />
           <WebSection {...section} />
           {showMore ? <CommandsSection {...section} /> : null}
-          {showMore && holds("other") ? (
-            <OtherRulesSection props={section} labelOf={section.labelOf} />
-          ) : null}
+          {showMore && holds("other") ? <OtherRulesSection props={section} /> : null}
           <div
             style={{
               display: "flex",

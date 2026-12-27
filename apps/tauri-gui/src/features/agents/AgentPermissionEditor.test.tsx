@@ -6,6 +6,8 @@ import type { GrantsDescriptionView } from "../../application/agents-api.js";
 import {
   EMPTY_GRANT_SECTIONS,
   type GrantChange,
+  type GrantDiff,
+  type GrantRowFacts,
   type GrantSectionsView
 } from "../../domain/agent-grant-sections.js";
 import type { AgentView } from "../../domain/agents.js";
@@ -15,20 +17,44 @@ afterEach(cleanup);
 
 const DAY = 86_400_000;
 
+/** A row as the runtime sends it: an identity, its rules and the change that gives it back. */
+const row = (rowId: string, rules: string[] = [], unused = false): GrantRowFacts => ({
+  rowId,
+  rules,
+  unused,
+  restore: { kind: "addRules", rules }
+});
+const site = (host: string | undefined, mode: "fetch" | "browser" = "fetch") => ({
+  ...row(`${mode}:${host ?? "*"}`, [`${mode}:${host ?? "*"}`]),
+  mode,
+  ...(host ? { host } : {})
+});
+const command = (text: string, pattern = false) => ({
+  ...row(`command:${text}`, [`Bash(${text})`]),
+  command: text,
+  pattern
+});
+
 const mail: GrantSectionsView["connections"][number] = {
+  ...row("connection:mail"),
   server: "mail",
   label: "Mail",
   connected: true,
   allTools: false,
-  rules: [],
-  unused: false,
   tools: [
     { name: "mcp_mail_list", label: "List mail", allowed: false, hint: "reads" },
     { name: "mcp_mail_draft", label: "Draft a mail", allowed: false },
     { name: "mcp_mail_erase", label: "Erase mail", allowed: false, hint: "destructive" }
   ]
 };
-const notes = { ...mail, server: "notes", label: "Notes", connected: false, tools: [] };
+const notes = {
+  ...mail,
+  rowId: "connection:notes",
+  server: "notes",
+  label: "Notes",
+  connected: false,
+  tools: []
+};
 /** Mail with the listed tools allowed, one tool rule each. */
 const mailWith = (...allowed: string[]): GrantSectionsView["connections"][number] => ({
   ...mail,
@@ -36,11 +62,10 @@ const mailWith = (...allowed: string[]): GrantSectionsView["connections"][number
   tools: mail.tools.map((tool) => ({ ...tool, allowed: allowed.includes(tool.name) }))
 });
 const folder = (path: string, level: "read" | "readWrite" | "delete" = "read") => ({
+  ...row(`folder:${path}`, [`Read(/${path}/**)`]),
   path,
   label: path,
-  level,
-  rules: [`Read(/${path}/**)`],
-  unused: false
+  level
 });
 
 function agent(patch: Partial<AgentView> = {}): AgentView {
@@ -76,17 +101,23 @@ function Harness(props: {
   onConnect?: () => void;
   onPickFolder?: () => Promise<string | null>;
   highlight?: ReadonlySet<string>;
-  /** The runtime's reading of any grant list, for tests that compare the draft with the saved agent. */
+  /** The runtime's reading of any grant list. */
   describe?: (grants: readonly string[]) => Partial<GrantSectionsView>;
+  /** The runtime's comparison of the draft with the saved agent. */
+  diff?: (grants: readonly string[], saved: readonly string[]) => GrantDiff;
   editGrants?: (
     grants: readonly string[],
     change: GrantChange
   ) => Promise<string[] | { error: string } | null>;
 }) {
   const [grants, setGrants] = useState(props.grants ?? []);
-  const describeFor = (list: readonly string[]): GrantsDescriptionView => ({
+  const describeFor = (
+    list: readonly string[],
+    saved?: readonly string[]
+  ): GrantsDescriptionView => ({
     summary: "",
     items: [],
+    ...(saved && props.diff ? { diff: props.diff(list, saved) } : {}),
     sections: {
       ...EMPTY_GRANT_SECTIONS,
       connections: [mail, notes],
@@ -102,7 +133,7 @@ function Harness(props: {
         locked={false}
         original={props.original ?? null}
         services={{
-          describeGrants: async (list) => describeFor(list),
+          describeGrants: async (list, saved) => describeFor(list, saved),
           editGrants:
             props.editGrants ??
             (async (current) =>
@@ -282,6 +313,11 @@ describe("connections", () => {
             mailWith(...list.map((rule) => `mcp_mail_${rule.replace("mcp__mail__", "")}`))
           ]
         })}
+        diff={() => ({
+          added: new Set(),
+          changed: new Set(["connection:mail"]),
+          removed: EMPTY_GRANT_SECTIONS
+        })}
       />
     );
     await screen.findByText("1 changed — not saved yet");
@@ -324,12 +360,7 @@ describe("web and commands", () => {
   it("offers search and all websites, adds a site as Read or Operate, and a command", async () => {
     const { calls, editGrants } = recorder();
     render(
-      <Harness
-        editGrants={editGrants}
-        sections={{
-          web: { search: false, fetchDomains: ["docs.example.org"], browserDomains: [] }
-        }}
-      />
+      <Harness editGrants={editGrants} sections={{ web: { sites: [site("docs.example.org")] } }} />
     );
     fireEvent.click(await screen.findByRole("button", { name: "Web search" }));
     await waitFor(() => expect(calls).toHaveLength(1));
@@ -368,7 +399,7 @@ describe("web and commands", () => {
     render(
       <Harness
         sections={{
-          web: { search: false, fetchDomains: ["a.example"], browserDomains: ["b.example"] }
+          web: { sites: [site("a.example"), site("b.example", "browser")] }
         }}
       />
     );
@@ -413,19 +444,19 @@ describe("web and commands", () => {
     }
   });
 
-  it("shows the rule for every website as one site chip and removes it without a host", async () => {
+  it("shows the rule for every website as one site chip and removes its rules", async () => {
     const { calls, editGrants } = recorder();
     render(
       <Harness
         editGrants={editGrants}
         grants={["WebFetch"]}
-        sections={{ web: { search: false, fetchDomains: ["*"], browserDomains: [] } }}
+        sections={{ web: { sites: [site(undefined)] } }}
       />
     );
     fireEvent.click(await screen.findByRole("button", { name: "Remove site All websites" }));
     expect(screen.queryByText("*")).toBeNull();
     await waitFor(() => expect(calls).toHaveLength(1));
-    expect(calls[0]).toEqual({ kind: "domain", mode: "fetch", add: false });
+    expect(calls[0]).toEqual({ kind: "removeRule", rule: "fetch:*" });
   });
 
   it("keeps Commands behind Commands and rules… until one holds a rule", async () => {
@@ -440,9 +471,7 @@ describe("web and commands", () => {
       <Harness
         grants={["Bash(git status)"]}
         sections={{
-          commands: [
-            { command: "git status", pattern: false, rules: ["Bash(git status)"], unused: false }
-          ]
+          commands: [command("git status")]
         }}
       />
     );
@@ -499,10 +528,7 @@ describe("command rules", () => {
         editGrants={editGrants}
         grants={["Bash(rm *.tmp)"]}
         sections={{
-          commands: [
-            { command: "rm *.tmp", pattern: true, rules: ["Bash(rm *.tmp)"], unused: false },
-            { command: "df -h", pattern: false, rules: ["Bash(df -h)"], unused: false }
-          ]
+          commands: [command("rm *.tmp", true), command("df -h")]
         }}
       />
     );
@@ -524,7 +550,7 @@ describe("count line, other rules and use", () => {
     const first = render(
       <Harness
         grants={["WebSearch"]}
-        sections={{ web: { search: true, fetchDomains: [], browserDomains: [] } }}
+        sections={{ web: { search: row("search", ["WebSearch"]), sites: [] } }}
       />
     );
     expect(await screen.findByText("1 allowed")).toBeDefined();
@@ -542,7 +568,9 @@ describe("count line, other rules and use", () => {
         grants={["Mystery(1)", "WebSearch"]}
         editGrants={editGrants}
         sections={{
-          other: [{ rule: "Mystery(1)", label: "Mystery(1)", rules: ["Mystery(1)"], unused: false }]
+          other: [
+            { ...row("other:Mystery(1)", ["Mystery(1)"]), rule: "Mystery(1)", label: "Mystery(1)" }
+          ]
         }}
       />
     );
@@ -566,16 +594,7 @@ describe("count line, other rules and use", () => {
         original={original}
         editGrants={editGrants}
         sections={{
-          folders: [
-            { path: "/old", label: "/old", level: "read", rules: ["Read(//old/**)"], unused: true },
-            {
-              path: "/fresh",
-              label: "/fresh",
-              level: "read",
-              rules: ["Read(//fresh/**)"],
-              unused: false
-            }
-          ]
+          folders: [{ ...folder("/old"), unused: true }, folder("/fresh")]
         }}
       />
     );
@@ -593,9 +612,7 @@ describe("count line, other rules and use", () => {
         original={agent({ grants: [] })}
         highlight={new Set(["Read(//new/**)"])}
         sections={{
-          folders: [
-            { path: "/new", label: "/new", level: "read", rules: ["Read(//new/**)"], unused: false }
-          ]
+          folders: [folder("/new")]
         }}
       />
     );
@@ -636,16 +653,37 @@ describe("count line, other rules and use", () => {
 
 describe("changes against the saved agent", () => {
   const original = () => agent({ grants: ["R:/one", "R:/two"] });
-  const describeFolders = (grants: readonly string[]) => ({
-    folders: grants.map((grant) => ({ ...folder(grant.slice(2)), rules: [grant] }))
+  const folderOf = (grant: string) => ({
+    ...folder(grant.slice(2), grant.startsWith("W") ? "readWrite" : "read"),
+    ...row(`folder:${grant.slice(2)}`, [grant])
   });
+  const describeFolders = (grants: readonly string[]) => ({ folders: grants.map(folderOf) });
+  /** What the runtime would answer for these folder lists. */
+  const folderDiff = (grants: readonly string[], saved: readonly string[]): GrantDiff => {
+    const before = saved.map(folderOf);
+    const now = grants.map(folderOf);
+    const had = (id: string) => before.find((entry) => entry.rowId === id);
+    return {
+      added: new Set(now.filter((entry) => !had(entry.rowId)).map((entry) => entry.rowId)),
+      changed: new Set(
+        now
+          .filter((entry) => had(entry.rowId) && had(entry.rowId)?.level !== entry.level)
+          .map((entry) => entry.rowId)
+      ),
+      removed: {
+        ...EMPTY_GRANT_SECTIONS,
+        folders: before.filter((entry) => !now.some((held) => held.rowId === entry.rowId))
+      }
+    };
+  };
 
   it("marks new rows, strikes removed ones through and counts both in the bar", async () => {
     render(
       <Harness
         grants={["R:/one", "R:/three"]}
         original={original()}
-        describe={(grants) => describeFolders(grants)}
+        describe={describeFolders}
+        diff={folderDiff}
       />
     );
     const bar = await screen.findByText("1 added · 1 removed — not saved yet");
@@ -660,13 +698,8 @@ describe("changes against the saved agent", () => {
       <Harness
         grants={["W:/one", "R:/two"]}
         original={original()}
-        describe={(grants) => ({
-          folders: grants.map((grant) => ({
-            ...folder(grant.slice(2)),
-            level: grant.startsWith("W") ? ("readWrite" as const) : ("read" as const),
-            rules: [grant]
-          }))
-        })}
+        describe={describeFolders}
+        diff={folderDiff}
       />
     );
     await screen.findByText("1 changed — not saved yet");
@@ -680,7 +713,8 @@ describe("changes against the saved agent", () => {
         grants={["R:/one"]}
         original={original()}
         editGrants={editGrants}
-        describe={(grants) => describeFolders(grants)}
+        describe={describeFolders}
+        diff={folderDiff}
       />
     );
     await screen.findByText("1 removed — not saved yet");
@@ -695,7 +729,8 @@ describe("changes against the saved agent", () => {
       <Harness
         grants={["R:/three"]}
         original={original()}
-        describe={(grants) => describeFolders(grants)}
+        describe={describeFolders}
+        diff={folderDiff}
       />
     );
     await screen.findByText("1 added · 2 removed — not saved yet");
@@ -708,13 +743,11 @@ describe("changes against the saved agent", () => {
       <Harness
         grants={[]}
         original={agent({ grants: ["Bash(ls)"] })}
-        describe={(grants) => ({
-          commands: grants.map((rule) => ({
-            command: "ls",
-            pattern: false,
-            rules: [rule],
-            unused: false
-          }))
+        describe={(grants) => ({ commands: grants.map(() => command("ls")) })}
+        diff={() => ({
+          added: new Set(),
+          changed: new Set(),
+          removed: { ...EMPTY_GRANT_SECTIONS, commands: [command("ls")] }
         })}
       />
     );

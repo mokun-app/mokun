@@ -100,7 +100,7 @@ extension AgentEditorModel {
             dryRunNeeds = nil
             return
         }
-        dryRunNeeds = try? await api.describeGrants(result.neededGrants)
+        dryRunNeeds = try? await api.describeGrants(result.neededGrants, saved: nil)
     }
 
     /// First poll, then doubling up to the ceiling: a dry run is usually over in seconds.

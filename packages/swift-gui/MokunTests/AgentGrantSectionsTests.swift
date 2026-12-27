@@ -8,7 +8,7 @@ private final class GrantsAPI: AgentsAPI {
     var editFailure: Error?
     private(set) var edits: [(grants: [String], change: [String: Any])] = []
 
-    func describeGrants(_ grants: [String]) async throws -> AgentGrantsDescription { described }
+    func describeGrants(_ grants: [String], saved: [String]?) async throws -> AgentGrantsDescription { described }
     func editGrants(_ grants: [String], change: AgentGrantChange) async throws -> AgentGrantEditResult {
         edits.append((grants, change.json))
         if let editFailure { throw editFailure }
@@ -38,47 +38,41 @@ final class AgentGrantSectionsTests: XCTestCase {
         try JSONDecoder().decode(AgentGrantsDescription.self, from: Data(json.utf8))
     }
 
-    func testSectionsDecodeTheRuntimesGroupingAndSkipWhatTheyCannotRead() throws {
+    func testSectionsDecodeTheRuntimesRowsAndSkipWhatTheyCannotRead() throws {
+        let row = { (id: String) in "\"rowId\":\"\(id)\",\"restore\":{\"kind\":\"addRules\",\"rules\":[\"\(id)\"]}" }
         let described = try decode("""
         {"summary":"S","items":[{"rule":"WebFetch(domain:a.org)","section":"web","family":"web_fetch","label":"L","unused":true}],
          "sections":{
-          "connections":[{"server":"linear","label":"Linear","connected":true,"allTools":false,"unused":true,"rules":["mcp__linear__list"],
+          "connections":[{\(row("c1")),"server":"linear","label":"Linear","connected":true,"allTools":false,"unused":true,"rules":["mcp__linear__list"],
              "tools":[{"name":"list","label":"List","allowed":true,"hint":"reads"},{"name":"erase","label":"Erase","allowed":false,"hint":"destructive"},
                       {"name":"gone","label":"Gone","allowed":true},{"name":"odd","label":"Odd","allowed":false,"hint":"sideways"},{"label":"no name"}]},
-            {"label":"no server"},{"server":"mail","label":"Mail","connected":false,"allTools":true,"rules":["mcp__mail"]}],
-          "folders":[{"path":"/Users/me/Docs","label":"Docs","level":"delete","rules":["Read(//Users/me/Docs/**)"]}],
-          "web":{"search":true,"fetchDomains":["a.org",{"domain":"b.org","rule":"WebFetch(domain:b.org)","unused":true},"*"],"browserDomains":[]},
-          "commands":[{"command":"npm test","rules":["Bash(npm test)"],"unused":false},
-                      {"command":"git log:*","pattern":true,"rules":["Bash(git log:*)"],"unused":true}],
-          "other":["Weird(thing)",{"rule":"Other(x)","label":"An other"}]}}
+            {"label":"no server"},{"server":"no id"}],
+          "folders":[{\(row("f1")),"path":"/Users/me/Docs","label":"Docs","level":"delete","rules":["Read(//Users/me/Docs/**)"]}],
+          "web":{"search":{\(row("search")),"rules":["WebSearch"]},
+                 "sites":[{\(row("fetch:a.org")),"mode":"fetch","host":"a.org"},{\(row("browser:*")),"mode":"browser","unused":true}]},
+          "commands":[{\(row("cmd")),"command":"git log:*","pattern":true,"rules":["Bash(git log:*)"],"unused":true}],
+          "other":[{\(row("o1")),"rule":"Other(x)","label":"An other"}]}}
         """)
         let s = described.sections
-        XCTAssertEqual(s.connections.map(\.server), ["linear", "mail"])
-        XCTAssertFalse(s.connections[0].allTools)
+        XCTAssertEqual(s.connections.map(\.server), ["linear"])
         XCTAssertTrue(s.connections[0].unused)
         XCTAssertEqual(s.connections[0].tools.map(\.name), ["list", "erase", "gone", "odd"])
         XCTAssertEqual(s.connections[0].tools.map(\.hint), [.reads, .destructive, nil, nil], "a hint only when the server said one this client knows")
         XCTAssertEqual(s.connections[0].allowedCount, 2)
-        XCTAssertTrue(s.connections[0].isGranted)
-        XCTAssertTrue(s.connections[1].allTools)
-        XCTAssertFalse(s.connections[1].connected)
         XCTAssertEqual(s.folders.first?.level, .delete)
-        XCTAssertTrue(s.searchOn)
-        XCTAssertEqual(s.fetch.map(\.text), ["a.org", "b.org", nil], "a star is any website")
-        XCTAssertEqual(s.fetch[1].rules, ["WebFetch(domain:b.org)"])
-        XCTAssertTrue(s.fetch[1].unused)
-        XCTAssertEqual(s.commands.map(\.text), ["npm test", "git log:*"])
-        XCTAssertEqual(s.commands.map(\.pattern), [false, true])
-        XCTAssertEqual(s.commands.map(\.rules), [["Bash(npm test)"], ["Bash(git log:*)"]])
-        XCTAssertEqual(s.commands.map(\.unused), [false, true])
-        XCTAssertEqual(s.other.map(\.rules), [["Weird(thing)"], ["Other(x)"]], "a bare string in other is the rule itself")
+        XCTAssertEqual(s.search?.id, "search")
+        XCTAssertEqual(s.fetch.map(\.text), ["a.org"])
+        XCTAssertEqual(s.browser.map(\.text), [nil], "a site without a host is any website")
+        XCTAssertEqual(s.commands.map(\.pattern), [true])
+        XCTAssertEqual(s.other.map(\.label), ["An other"])
+        XCTAssertNil(described.diff)
         XCTAssertEqual(described.items.first?.unused, true)
     }
 
-    func testAnOlderRuntimeWithoutSectionsDecodesToAnEmptyEditor() throws {
+    func testAnAnswerWithoutSectionsDecodesToAnEmptyEditor() throws {
         let s = try decode(#"{"summary":"S","items":[]}"#).sections
         XCTAssertTrue(s.connections.isEmpty && s.folders.isEmpty && s.commands.isEmpty && s.other.isEmpty)
-        XCTAssertFalse(s.searchOn)
+        XCTAssertNil(s.search)
     }
 
     func testUsageLineFollowsTheRuntimesVerdict() {
@@ -142,11 +136,11 @@ final class AgentGrantSectionsTests: XCTestCase {
     func testAnOfferedConnectionOpensItsToolsAndGrantsNothingByItself() throws {
         let sections = try JSONDecoder().decode(AgentGrantSections.self, from: Data(#"""
         {"connections":[
-          {"server":"notes","label":"Notes","connected":true,"allTools":false,"rules":[],
+          {"rowId":"connection:notes","restore":{"kind":"addRules","rules":[]},"server":"notes","label":"Notes","connected":true,"allTools":false,"rules":[],
            "tools":[{"name":"mcp_notes_list_pages","label":"List pages","allowed":false,"hint":"reads"}]},
-          {"server":"tickets","label":"Tickets","connected":true,"allTools":false,"rules":[],"tools":[]},
-          {"server":"away","label":"Away","connected":false,"allTools":false,"rules":[],"tools":[]},
-          {"server":"mail","label":"Mail","connected":true,"allTools":true,"rules":["mcp__mail"],"tools":[]}
+          {"rowId":"connection:tickets","restore":{"kind":"addRules","rules":[]},"server":"tickets","label":"Tickets","connected":true,"allTools":false,"rules":[],"tools":[]},
+          {"rowId":"connection:away","restore":{"kind":"addRules","rules":[]},"server":"away","label":"Away","connected":false,"allTools":false,"rules":[],"tools":[]},
+          {"rowId":"connection:mail","restore":{"kind":"addRules","rules":[]},"server":"mail","label":"Mail","connected":true,"allTools":true,"rules":["mcp__mail"],"tools":[]}
         ]}
         """#.utf8))
         let editor = AgentEditorModel(api: GrantsAPI(), draft: AgentDraft())
@@ -164,12 +158,12 @@ final class AgentGrantSectionsTests: XCTestCase {
     func testAGrantedConnectionIsItsToolsOrTheServerWideRule() throws {
         let sections = try JSONDecoder().decode(AgentGrantSections.self, from: Data(#"""
         {"connections":[
-          {"server":"notes","label":"Notes","connected":true,"allTools":false,"rules":["mcp__notes__a","mcp__notes__b"],
+          {"rowId":"connection:notes","restore":{"kind":"addRules","rules":[]},"server":"notes","label":"Notes","connected":true,"allTools":false,"rules":["mcp__notes__a","mcp__notes__b"],
            "tools":[{"name":"mcp_notes_a","label":"A","allowed":true},{"name":"mcp_notes_b","label":"B","allowed":true},{"name":"mcp_notes_c","label":"C","allowed":false}]},
-          {"server":"mail","label":"Mail","connected":true,"allTools":true,"rules":["mcp__mail"],"tools":[{"name":"mcp_mail_send","label":"Send","allowed":true}]}
+          {"rowId":"connection:mail","restore":{"kind":"addRules","rules":[]},"server":"mail","label":"Mail","connected":true,"allTools":true,"rules":["mcp__mail"],"tools":[{"name":"mcp_mail_send","label":"Send","allowed":true}]}
         ]}
         """#.utf8))
-        let items = AgentGrantDiff.make(saved: nil, draft: sections) { _ in "" }.items(in: .connections)
+        let items = AgentGrantDiff.make(draft: sections, changes: nil).items(in: .connections)
         XCTAssertEqual(items.map(\.toolScope), [.tools(2), .all])
         XCTAssertEqual(items.map { $0.removal.first?.json["kind"] as? String }, ["removeServer", "removeServer"])
         XCTAssertNil(items[0].access, "a connection has no access switch")

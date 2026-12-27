@@ -295,7 +295,7 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
     private final class SnapshotAgentsAPI: AgentsAPI {
         let describe: @Sendable ([String]) -> AgentGrantsDescription
         init(describe: @escaping @Sendable ([String]) -> AgentGrantsDescription) { self.describe = describe }
-        func describeGrants(_ grants: [String]) async throws -> AgentGrantsDescription { describe(grants) }
+        func describeGrants(_ grants: [String], saved: [String]?) async throws -> AgentGrantsDescription { describe(grants) }
         func editGrants(_ grants: [String], change: AgentGrantChange) async throws -> AgentGrantEditResult {
             AgentGrantEditResult(success: true, grants: grants)
         }
@@ -319,10 +319,10 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
     private static let emptyGrants = #"""
     {"summary":"Nothing is allowed yet: every action waits for you.","items":[],
      "sections":{"connections":[
-       {"server":"notes","label":"Team notes","connected":true,"allTools":false,"rules":[],"unused":false,
+       {"rowId":"connection:notes","restore":{"kind":"addRules","rules":[]},"server":"notes","label":"Team notes","connected":true,"allTools":false,"rules":[],"unused":false,
         "tools":[{"name":"search","label":"Search notes","allowed":false,"hint":"reads"},{"name":"create","label":"Create a note","allowed":false}]},
-       {"server":"tracker","label":"Issue tracker","connected":true,"allTools":false,"rules":[],"unused":false,"tools":[]}],
-      "folders":[],"web":{"search":false,"fetchDomains":[],"browserDomains":[]},"commands":[],"other":[]}}
+       {"rowId":"connection:tracker","restore":{"kind":"addRules","rules":[]},"server":"tracker","label":"Issue tracker","connected":true,"allTools":false,"rules":[],"unused":false,"tools":[]}],
+      "folders":[],"web":{"sites":[]},"commands":[],"other":[]}}
     """#
 
     nonisolated private static let fullGrantList = [
@@ -333,23 +333,36 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
     /// The saved grants hold search; the edited draft drops it and adds a command, so the card shows a removed and an added chip.
     nonisolated private static let editedGrantList = fullGrantList.filter { $0 != "WebSearch" } + ["Bash(npm test:*)"]
 
-    nonisolated private static func grantsJSON(search: Bool, commands: [String]) -> String {
-        let command = commands.map { "{\"command\":\"\($0)\",\"pattern\":true,\"rules\":[\"Bash(\($0))\"],\"unused\":false}" }
+    /// The identity, rules and restore change every row carries.
+    nonisolated private static func row(_ id: String, _ rule: String) -> String {
+        "\"rowId\":\"\(id)\",\"rules\":[\"\(rule)\"],\"restore\":{\"kind\":\"addRules\",\"rules\":[\"\(rule)\"]}"
+    }
+
+    nonisolated private static var editedDiff: String {
+        #"{"added":["command:npm test:*"],"changed":[],"removed":{"web":{"search":{\#(row("search", "WebSearch"))},"sites":[]}}}"#
+    }
+
+    nonisolated private static func grantsJSON(search: Bool, commands: [String], diff: String = "null") -> String {
+        let command = commands.map { "{\(row("command:\($0)", "Bash(\($0))")),\"command\":\"\($0)\",\"pattern\":true}" }
             .joined(separator: ",")
         return #"""
         {"summary":"x","items":[],
          "sections":{"connections":[
-           {"server":"notes","label":"Team notes","connected":true,"allTools":true,"rules":["mcp__notes"],"unused":false,
+           {"rowId":"connection:notes","restore":{"kind":"addRules","rules":[]},"server":"notes","label":"Team notes","connected":true,"allTools":true,"rules":["mcp__notes"],"unused":false,
             "tools":[{"name":"search","label":"Search notes","allowed":true,"hint":"reads"},
                      {"name":"create","label":"Create a note","allowed":true},
                      {"name":"remove","label":"Delete a note","allowed":true,"hint":"destructive"}]},
-           {"server":"tracker","label":"Issue tracker","connected":true,"allTools":false,"rules":["mcp__tracker__list"],"unused":false,
+           {"rowId":"connection:tracker","restore":{"kind":"addRules","rules":[]},"server":"tracker","label":"Issue tracker","connected":true,"allTools":false,"rules":["mcp__tracker__list"],"unused":false,
             "tools":[{"name":"list","label":"List issues","allowed":true},{"name":"create","label":"Create an issue","allowed":false}]},
-           {"server":"mail","label":"Mail","connected":true,"allTools":false,"rules":[],"unused":false,"tools":[{"name":"send","label":"Send a mail","allowed":false}]}],
-          "folders":[{"path":"/Users/alice/Documents/Reports","label":"Reports","level":"readWrite","rules":["Edit(//Users/alice/Documents/Reports/**)"]},
-                     {"path":"/Users/alice/Documents/Archive","label":"Archive","level":"read","rules":["Read(//Users/alice/Documents/Archive/**)"]}],
-          "web":{"search":\#(search),"fetchDomains":["*","example.org"],"browserDomains":["intranet.example.com"]},
-          "commands":[\#(command)],"other":[]}}
+           {"rowId":"connection:mail","restore":{"kind":"addRules","rules":[]},"server":"mail","label":"Mail","connected":true,"allTools":false,"rules":[],"unused":false,"tools":[{"name":"send","label":"Send a mail","allowed":false}]}],
+          "folders":[{"rowId":"folder:/Users/alice/Documents/Reports","restore":{"kind":"addRules","rules":[]},"path":"/Users/alice/Documents/Reports","label":"Reports","level":"readWrite","rules":["Edit(//Users/alice/Documents/Reports/**)"]},
+                     {"rowId":"folder:/Users/alice/Documents/Archive","restore":{"kind":"addRules","rules":[]},"path":"/Users/alice/Documents/Archive","label":"Archive","level":"read","rules":["Read(//Users/alice/Documents/Archive/**)"]}],
+          "web":{\#(search ? #""search":{\#(row("search", "WebSearch"))},"# : "")
+                 "sites":[{\#(row("fetch:*", "WebFetch")),"mode":"fetch"},
+                          {\#(row("fetch:example.org", "WebFetch(domain:example.org)")),"mode":"fetch","host":"example.org"},
+                          {\#(row("browser:intranet.example.com", "browser(domain:intranet.example.com)")),"mode":"browser","host":"intranet.example.com"}]},
+          "commands":[\#(command)],"other":[]},
+         "diff":\#(diff)}
         """#
     }
 
@@ -480,7 +493,7 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
             }
             let edited = editor(draft: draft, triggersEditable: true) { grants in
                 if grants == Self.fullGrantList { return Self.described(Self.grantsJSON(search: true, commands: ["git log:*"])) }
-                return Self.described(Self.grantsJSON(search: false, commands: ["git log:*", "npm test:*"]))
+                return Self.described(Self.grantsJSON(search: false, commands: ["git log:*", "npm test:*"], diff: Self.editedDiff))
             }
             edited.draft.grants = Self.editedGrantList
             edited.refreshGrantsSummary(debounce: .zero)

@@ -81,7 +81,10 @@ describe("command rules", () => {
     text,
     add
   });
-  const rows = (grants: string[]) => buildGrantSections(grants, { catalog }).commands;
+  const rows = (grants: string[]) =>
+    buildGrantSections(grants, { catalog }).commands.map(
+      ({ rowId: _rowId, restore: _restore, ...row }) => row
+    );
 
   it("allows exactly the typed command, a star included", () => {
     const grants = edit([], command("rm *.log"));
@@ -307,7 +310,11 @@ describe("the rule for every website", () => {
     const sections = buildGrantSections(["WebFetch", "WebFetch(domain:example.org)"], {
       catalog: []
     });
-    expect(sections.web.fetchDomains).toEqual(["*", "example.org"]);
+    expect(sections.web.sites).toEqual([
+      expect.objectContaining({ rowId: "fetch:*", mode: "fetch", rules: ["WebFetch"] }),
+      expect.objectContaining({ rowId: "fetch:example.org", host: "example.org" })
+    ]);
+    expect(sections.web.sites[0]).not.toHaveProperty("host");
     expect(sections.other).toEqual([]);
   });
 });

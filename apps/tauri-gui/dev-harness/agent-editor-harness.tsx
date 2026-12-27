@@ -12,6 +12,9 @@ import type { AgentEditorServices } from "../src/app/use-agent-editor-services.j
 import { blankAgentDraft, draftFromAgent } from "../src/domain/agent-editor.js";
 import type {
   GrantConnectionView,
+  GrantDiff,
+  GrantRowFacts,
+  GrantSectionsView,
   GrantsDescriptionView
 } from "../src/domain/agent-grant-sections.js";
 import type { AgentView } from "../src/domain/agents.js";
@@ -58,18 +61,30 @@ const FULL_GRANTS = [
   "Bash(git log:*)"
 ];
 
+/** What the runtime sends with every row. */
+function row(rowId: string, rules: string[]): GrantRowFacts {
+  return { rowId, rules, unused: false, restore: { kind: "addRules", rules } };
+}
+
+function site(mode: "fetch" | "browser", rule: string, host?: string) {
+  return {
+    ...row(`${mode}:${host ?? "*"}`, [rule]),
+    mode,
+    ...(host ? { host } : {})
+  };
+}
+
 /** The sections a grant list reads as (the runtime does this for real). */
 function describe(grants: readonly string[]): GrantsDescriptionView {
   const has = (rule: string): boolean => grants.includes(rule);
   const notes = ["mcp__notes__search", "mcp__notes__create"].filter(has);
   const connections: GrantConnectionView[] = [
     {
+      ...row("connection:notes", notes),
       server: "notes",
       label: "Team notes",
       connected: true,
       allTools: false,
-      rules: notes,
-      unused: false,
       tools: [
         {
           name: "mcp_notes_search",
@@ -81,12 +96,11 @@ function describe(grants: readonly string[]): GrantsDescriptionView {
       ]
     },
     {
+      ...row("connection:issues", has("mcp__issues") ? ["mcp__issues"] : []),
       server: "issues",
       label: "Issue tracker",
       connected: true,
       allTools: has("mcp__issues"),
-      rules: has("mcp__issues") ? ["mcp__issues"] : [],
-      unused: false,
       tools: [
         {
           name: "mcp_issues_list",
@@ -104,12 +118,11 @@ function describe(grants: readonly string[]): GrantsDescriptionView {
       ]
     },
     {
+      ...row("connection:mail", []),
       server: "mail",
       label: "Mail",
       connected: false,
       allTools: false,
-      rules: [],
-      unused: false,
       tools: []
     }
   ];
@@ -129,7 +142,11 @@ function describe(grants: readonly string[]): GrantsDescriptionView {
     }
   ]
     .filter((folder) => folder.rules.some(has))
-    .map((folder) => ({ ...folder, label: folder.path, unused: false }));
+    .map((folder) => ({
+      ...row(`folder:${folder.path}`, folder.rules.filter(has)),
+      ...folder,
+      label: folder.path
+    }));
   return {
     summary: "",
     items: [],
@@ -137,23 +154,68 @@ function describe(grants: readonly string[]): GrantsDescriptionView {
       connections,
       folders,
       web: {
-        search: has("WebSearch"),
-        fetchDomains: [
-          ...(has("WebFetch(domain:*)") ? ["*"] : []),
-          ...(has("WebFetch(domain:example.org)") ? ["example.org"] : [])
-        ],
-        browserDomains: has("Browser(domain:docs.example.net)") ? ["docs.example.net"] : []
+        ...(has("WebSearch") ? { search: row("search", ["WebSearch"]) } : {}),
+        sites: [
+          ...(has("WebFetch(domain:*)") ? [site("fetch", "WebFetch(domain:*)")] : []),
+          ...(has("WebFetch(domain:example.org)")
+            ? [site("fetch", "WebFetch(domain:example.org)", "example.org")]
+            : []),
+          ...(has("Browser(domain:docs.example.net)")
+            ? [site("browser", "Browser(domain:docs.example.net)", "docs.example.net")]
+            : [])
+        ]
       },
       commands: has("Bash(git log:*)")
-        ? [{ command: "git log:*", pattern: true, rules: ["Bash(git log:*)"], unused: false }]
+        ? [
+            {
+              ...row("command:git log:*", ["Bash(git log:*)"]),
+              command: "git log:*",
+              pattern: true
+            }
+          ]
         : [],
       other: []
     }
   };
 }
 
+/** Rows one list has and the other lacks (the runtime does this for real). */
+function compare(current: GrantSectionsView, before: GrantSectionsView): GrantDiff {
+  const ids = (sections: GrantSectionsView): string[] =>
+    [
+      ...sections.connections.filter((entry) => entry.rules.length > 0),
+      ...sections.folders,
+      ...(sections.web.search ? [sections.web.search] : []),
+      ...sections.web.sites,
+      ...sections.commands
+    ].map((entry) => entry.rowId);
+  const now = new Set(ids(current));
+  const had = new Set(ids(before));
+  const gone = <Row extends GrantRowFacts>(rows: Row[]): Row[] =>
+    rows.filter((entry) => had.has(entry.rowId) && !now.has(entry.rowId));
+  return {
+    added: new Set([...now].filter((id) => !had.has(id))),
+    changed: new Set(),
+    removed: {
+      connections: gone(before.connections),
+      folders: gone(before.folders),
+      web: {
+        ...(before.web.search && !now.has("search") ? { search: before.web.search } : {}),
+        sites: gone(before.web.sites)
+      },
+      commands: gone(before.commands),
+      other: []
+    }
+  };
+}
+
 const services: AgentEditorServices = {
-  describeGrants: async (current) => describe(current),
+  describeGrants: async (current, before) => {
+    const described = describe(current);
+    return before
+      ? { ...described, diff: compare(described.sections, describe(before).sections) }
+      : described;
+  },
   editGrants: async (current) => [...current],
   previewTrigger: async () => ({
     valid: true,

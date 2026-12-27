@@ -2,41 +2,51 @@ import XCTest
 @testable import Mokun
 
 final class AgentGrantDiffTests: XCTestCase {
-    private func folder(_ path: String, _ level: AgentFolderLevel) -> AgentGrantSections.Folder {
-        .init(path: path, label: path, level: level, rules: ["Read(\(path))"], unused: false)
+    /// A row as the runtime sends it: an identity and the change that gives it back.
+    private func restore(_ rules: [String]) -> AgentGrantRestore {
+        let json: [String: Any] = ["kind": "addRules", "rules": rules]
+        // swiftlint:disable:next force_try
+        return try! JSONDecoder().decode(AgentGrantRestore.self, from: JSONSerialization.data(withJSONObject: json))
     }
 
-    private func connection(_ server: String, tools: [String] = [], allTools: Bool = false) -> AgentGrantSections.Connection {
-        let rules = allTools ? ["mcp__\(server)"] : tools.map { "mcp__\(server)__\($0)" }
+    private func folder(_ path: String, _ level: AgentFolderLevel) -> AgentGrantSections.Folder {
+        .init(rowId: "folder:\(path)", restore: restore(["Read(\(path))"]), path: path, label: path, level: level, rules: ["Read(\(path))"], unused: false)
+    }
+
+    private func connection(_ server: String, tools: [String] = []) -> AgentGrantSections.Connection {
+        let rules = tools.map { "mcp__\(server)__\($0)" }
         return .init(
-            server: server, label: server, connected: true, allTools: allTools,
+            rowId: "connection:\(server)", restore: restore(rules),
+            server: server, label: server, connected: true, allTools: false,
             tools: tools.map { .init(name: $0, label: $0, allowed: true, hint: nil) },
             rules: rules, unused: false
         )
     }
 
-    private func entry(_ text: String, rules: [String] = []) -> AgentGrantEntry {
-        AgentGrantEntry(text: text, label: text, rules: rules, unused: false)
+    private func entry(_ id: String, text: String?, rules: [String] = []) -> AgentGrantEntry {
+        AgentGrantEntry(id: id, text: text, label: text ?? "", rules: rules, unused: false, restore: restore(rules))
     }
 
-    private func diff(saved: AgentGrantSections?, draft: AgentGrantSections) -> AgentGrantDiff {
-        AgentGrantDiff.make(saved: saved, draft: draft) { $0.text ?? "" }
+    private func command(_ text: String) -> AgentGrantEntry { entry("command:\(text)", text: text, rules: ["Bash(\(text))"]) }
+
+    private func diff(_ draft: AgentGrantSections, added: Set<String> = [], changed: Set<String> = [], removed: AgentGrantSections = AgentGrantSections()) -> AgentGrantDiff {
+        AgentGrantDiff.make(draft: draft, changes: AgentGrantChanges(added: added, changed: changed, removed: removed))
     }
 
     func testAnAgentThatWasNeverSavedMarksNothing() {
         var draft = AgentGrantSections()
         draft.folders = [folder("/docs", .read)]
-        let result = diff(saved: nil, draft: draft)
+        let result = AgentGrantDiff.make(draft: draft, changes: nil)
         XCTAssertTrue(result.isEmpty)
         XCTAssertEqual(result.allowedCount, 1)
     }
 
     func testTheAllowedCountShowsOnlyWhenSomethingIsAllowed() {
-        XCTAssertFalse(diff(saved: nil, draft: AgentGrantSections()).showsAllowedCount)
-        var draft = AgentGrantSections()
-        draft.commands = [entry("npm test")]
-        XCTAssertTrue(diff(saved: nil, draft: draft).showsAllowedCount)
-        XCTAssertFalse(diff(saved: draft, draft: AgentGrantSections()).showsAllowedCount, "a removed rule is not allowed any more")
+        XCTAssertFalse(diff(AgentGrantSections()).showsAllowedCount)
+        var held = AgentGrantSections()
+        held.commands = [command("npm test")]
+        XCTAssertTrue(diff(held).showsAllowedCount)
+        XCTAssertFalse(diff(AgentGrantSections(), removed: held).showsAllowedCount, "a removed rule is not allowed any more")
     }
 
     func testTheInlineSiteEntryReadsUnlessTheUserChoseTheBrowser() {
@@ -52,90 +62,59 @@ final class AgentGrantDiffTests: XCTestCase {
         XCTAssertNil(AgentGrantChange.entry(in: .files, text: "x"))
     }
 
-    func testARuleOnlyTheDraftHoldsIsAddedAndOneOnlyTheSavedHoldsIsRemovedButStaysListed() {
-        var saved = AgentGrantSections()
-        saved.folders = [folder("/old", .read)]
-        saved.commands = [entry("npm test")]
+    func testTheRuntimesMarksAreDrawnAndRemovedRowsStayListedAfterTheHeldOnes() {
         var draft = AgentGrantSections()
-        draft.folders = [folder("/new", .read)]
-        draft.commands = [entry("npm test")]
-        let result = diff(saved: saved, draft: draft)
+        draft.folders = [folder("/new", .read), folder("/wider", .readWrite)]
+        draft.commands = [command("npm test")]
+        var removed = AgentGrantSections()
+        removed.folders = [folder("/old", .read)]
+        let result = diff(draft, added: ["folder:/new"], changed: ["folder:/wider"], removed: removed)
         XCTAssertEqual(result.added, 1)
         XCTAssertEqual(result.removed, 1)
-        XCTAssertEqual(result.changed, 0)
-        XCTAssertEqual(result.items(in: .files).map(\.status), [.added, .removed], "held rules first, dropped ones after")
+        XCTAssertEqual(result.changed, 1)
+        XCTAssertEqual(result.items(in: .files).map(\.status), [.added, .edited, .removed])
         XCTAssertEqual(result.items(in: .commands).map(\.status), [.unchanged])
-        XCTAssertEqual(result.allowedCount, 2, "a removed rule is not allowed any more")
+        XCTAssertEqual(result.allowedCount, 3)
     }
 
-    func testAChangedAccessOrToolSetIsEditedAndTheSameIsNot() {
-        var saved = AgentGrantSections()
-        saved.folders = [folder("/a", .read), folder("/b", .readWrite)]
-        saved.connections = [connection("vantic", tools: ["list"])]
-        var draft = AgentGrantSections()
-        draft.folders = [folder("/a", .readWrite), folder("/b", .readWrite)]
-        draft.connections = [connection("vantic", allTools: true)]
-        let result = diff(saved: saved, draft: draft)
-        XCTAssertEqual(result.changed, 2, "a connection changes when its rules do")
-        XCTAssertEqual(result.items(in: .files).map(\.status), [.edited, .unchanged])
-        XCTAssertEqual(result.items(in: .connections).map(\.status), [.edited])
-    }
-
-    func testACommandThatBecomesAPlaceholderIsEditedAndUndoKeepsTheBreadth() throws {
-        var saved = AgentGrantSections()
-        saved.commands = [entry("ls *", rules: ["Bash(ls \\*)"])]
-        var wide = entry("ls *", rules: ["Bash(ls \\*)", "Bash(ls *)"])
-        wide.pattern = true
-        var draft = AgentGrantSections()
-        draft.commands = [wide]
-        let widened = try XCTUnwrap(diff(saved: saved, draft: draft).items(in: .commands).first)
-        XCTAssertEqual(widened.status, .edited)
-        XCTAssertTrue(widened.pattern)
-        XCTAssertEqual(widened.removal.map { $0.json["rule"] as? String }, ["Bash(ls \\*)", "Bash(ls *)"])
-        let removed = try XCTUnwrap(diff(saved: draft, draft: AgentGrantSections()).items(in: .commands).first)
-        XCTAssertEqual(removed.restore.json["rules"] as? [String], ["Bash(ls \\*)", "Bash(ls *)"])
-    }
-
-    func testAConnectionDroppedIsRemovedAndUndoPutsItsRulesBack() throws {
+    func testUndoSendsTheRuntimesRestoreAndRemovalNamesTheRows() throws {
         var saved = AgentGrantSections()
         saved.connections = [connection("vantic", tools: ["list", "get"])]
-        var draft = AgentGrantSections()
-        draft.connections = [connection("vantic")]
-        let removed = try XCTUnwrap(diff(saved: saved, draft: draft).items(in: .connections).first)
-        XCTAssertEqual(removed.status, .removed)
-        XCTAssertEqual(removed.restore.json["kind"] as? String, "addRules")
-        XCTAssertEqual(removed.restore.json["rules"] as? [String], ["mcp__vantic__list", "mcp__vantic__get"])
-        XCTAssertEqual(removed.removal.first?.json["kind"] as? String, "removeServer")
+        saved.search = entry("search", text: nil, rules: ["WebSearch"])
+        saved.fetch = [entry("fetch:*", text: nil, rules: ["WebFetch"])]
+        let removed = diff(AgentGrantSections(), removed: saved).items
+        XCTAssertEqual(removed.map(\.id), ["connection:vantic", "search", "fetch:*"])
+        XCTAssertEqual(removed[0].restore.json["kind"] as? String, "addRules")
+        XCTAssertEqual(removed[0].restore.json["rules"] as? [String], ["mcp__vantic__list", "mcp__vantic__get"])
+        XCTAssertEqual(removed[0].removal.first?.json["kind"] as? String, "removeServer")
+        XCTAssertEqual(removed[1].removal.first?.json["kind"] as? String, "webSearch")
+        XCTAssertEqual(removed[2].removal.first?.json["rule"] as? String, "WebFetch")
     }
 
     func testAConnectionWithoutRulesIsNoChip() {
         var draft = AgentGrantSections()
         draft.connections = [connection("vantic")]
-        XCTAssertTrue(diff(saved: nil, draft: draft).items.isEmpty)
+        XCTAssertTrue(diff(draft).items.isEmpty)
     }
 
-    func testRestoreAndRemovalSpeakTheRulesTheRuntimeSent() throws {
-        var saved = AgentGrantSections()
-        saved.fetch = [entry("example.com", rules: ["WebFetch(domain:example.com)"])]
-        saved.browser = [entry("wttr.in")]
-        saved.searchOn = true
-        let removed = diff(saved: saved, draft: AgentGrantSections()).items(in: .web)
-        XCTAssertEqual(removed.count, 3)
-        let fetch = try XCTUnwrap(removed.first { $0.id == "fetch|example.com" })
-        XCTAssertEqual(fetch.restore.json["kind"] as? String, "addRules")
-        XCTAssertEqual(fetch.removal.first?.json["rule"] as? String, "WebFetch(domain:example.com)")
-        let browser = try XCTUnwrap(removed.first { $0.id == "browser|wttr.in" })
-        XCTAssertEqual(browser.restore.json["kind"] as? String, "domain")
-        XCTAssertEqual(browser.restore.json["add"] as? Bool, true)
-        XCTAssertEqual(browser.removal.first?.json["add"] as? Bool, false)
-        XCTAssertEqual(try XCTUnwrap(removed.first { $0.id == "search" }).restore.json["on"] as? Bool, true)
+    /// The runtime writes this file's expectation in `grant-sections.test.ts`.
+    func testTheSharedVectorDrawsTheRuntimesDiff() throws {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        let file = try Data(contentsOf: root.appendingPathComponent("contracts/agent-grant-diff.json"))
+        struct Vector: Decodable { var description: AgentGrantsDescription }
+        let described = try JSONDecoder().decode(Vector.self, from: file).description
+        let result = AgentGrantDiff.make(draft: described.sections, changes: try XCTUnwrap(described.diff))
+        XCTAssertEqual([result.added, result.changed, result.removed], [1, 1, 7])
+        let gone = try XCTUnwrap(result.items.first { $0.id == "command:ls *" })
+        XCTAssertEqual(gone.restore.json["rules"] as? [String], ["Bash(ls \\*)"])
     }
 
     func testTheSwitchMovesOnlyFolders() throws {
         var draft = AgentGrantSections()
         draft.folders = [folder("/a", .delete)]
-        draft.commands = [entry("git status")]
-        let items = diff(saved: nil, draft: draft).items
+        draft.commands = [command("git status")]
+        let items = diff(draft).items
         XCTAssertEqual(items[0].access, .delete)
         XCTAssertEqual(items[0].setting(.readWrite)?.json["level"] as? String, "readWrite")
         XCTAssertEqual(items[0].setting(.delete)?.json["level"] as? String, "delete")

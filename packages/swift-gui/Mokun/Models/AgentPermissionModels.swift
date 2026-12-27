@@ -84,6 +84,8 @@ struct AgentGrantsDescription: Decodable, Sendable {
     var summary: String
     var items: [Item]
     var sections: AgentGrantSections
+    /// Present when the grants were compared with a saved list.
+    var diff: AgentGrantChanges?
 
     init(summary: String = "", items: [Item] = [], sections: AgentGrantSections = AgentGrantSections()) {
         self.summary = summary
@@ -91,13 +93,14 @@ struct AgentGrantsDescription: Decodable, Sendable {
         self.sections = sections
     }
 
-    private enum CodingKeys: String, CodingKey { case summary, items, sections }
+    private enum CodingKeys: String, CodingKey { case summary, items, sections, diff }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         summary = (try? c.decodeIfPresent(String.self, forKey: .summary)) ?? ""
         items = c.decodeLossy(Item.self, forKey: .items)
         sections = (try? c.decodeIfPresent(AgentGrantSections.self, forKey: .sections)) ?? AgentGrantSections()
+        diff = try? c.decodeIfPresent(AgentGrantChanges.self, forKey: .diff)
     }
 }
 

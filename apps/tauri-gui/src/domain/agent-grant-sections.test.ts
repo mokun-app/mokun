@@ -1,84 +1,91 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_GRANT_SECTIONS,
   connectionGranted,
+  diffCounts,
+  grantRowCount,
   grantUse,
   readEditedGrants,
   readGrantsDescription
 } from "./agent-grant-sections.js";
 
+const vector = JSON.parse(
+  readFileSync(new URL("../../../../contracts/agent-grant-diff.json", import.meta.url), "utf8")
+) as { description: Record<string, unknown> };
+
+const row = (rowId: string, extra: Record<string, unknown> = {}) => ({
+  rowId,
+  rules: [rowId],
+  unused: false,
+  restore: { kind: "addRules", rules: [rowId] },
+  ...extra
+});
+
 describe("readGrantsDescription", () => {
-  it("reads the sentence, the items and every section tolerantly", () => {
+  it("reads the runtime's shared vector: rows, ids, restores and the diff", () => {
+    const described = readGrantsDescription({ success: true, ...vector.description })!;
+    const { sections } = described;
+    const diff = described.diff!;
+    expect(sections.folders.map((folder) => [folder.rowId, folder.level])).toEqual([
+      ["folder:/Users/alice/In", "readWrite"]
+    ]);
+    expect(grantRowCount(sections)).toBe(3);
+    expect(diffCounts(diff)).toEqual({ added: 1, changed: 1, removed: 7 });
+    expect(diff.removed.web.sites.map((site) => [site.mode, site.host])).toEqual([
+      ["fetch", undefined],
+      ["browser", "example.org"]
+    ]);
+    // Handed back exactly as the runtime sent it.
+    const sent = vector.description.diff as { removed: { commands: Array<{ restore: unknown }> } };
+    expect(diff.removed.commands[0]?.restore).toEqual(sent.removed.commands[0]?.restore);
+  });
+
+  it("drops a malformed entry, never the list", () => {
     const described = readGrantsDescription({
       success: true,
       summary: "S",
-      items: [
-        { rule: "Read", section: "files", family: "files_read", access: "read", label: "L" },
-        { rule: "WebSearch", unused: true },
-        {}
-      ],
+      items: [{ rule: "Read" }, { rule: "WebSearch", unused: true }, {}],
       sections: {
         connections: [
-          {
+          row("connection:mail", {
             server: "mail",
-            label: "Mail",
-            connected: true,
-            allTools: false,
-            rules: ["mcp__mail__list"],
-            unused: true,
             tools: [
-              { name: "list", label: "List", allowed: true, hint: "reads" },
+              { name: "list", allowed: true, hint: "reads" },
               { label: "no name" },
-              { name: "wipe", hint: "destructive" },
-              { name: "sync", allowed: true, hint: "dangerous" }
+              { name: "sync", hint: "dangerous" }
             ]
-          },
-          { label: "no server" },
-          { server: "odd", allTools: true }
+          }),
+          { server: "no id" }
         ],
         folders: [
-          { path: "/docs", label: "/docs", level: "delete", rules: ["Delete(//docs/**)"] },
-          { path: "/x", level: "sideways" }
+          row("folder:/x", { path: "/x", level: "sideways" }),
+          row("folder:/y", { path: "/y", level: "read", restore: {} })
         ],
-        web: { search: true, fetchDomains: ["a.org", 3], browserDomains: ["b.org"] },
-        commands: [
-          { command: "git status", pattern: true, rules: ["Bash(git status:*)"] },
-          { command: "ls", rules: ["Bash(ls)"], unused: true },
-          7
-        ],
-        other: ["Mystery(1)", { rule: "Odd(2)", label: "Odd", unused: true }]
+        web: { sites: [row("odd", { mode: "sideways" })] },
+        commands: [row("command:ls", { command: "ls", pattern: true }), 7],
+        other: [row("other:Odd(2)", { rule: "Odd(2)" })]
       }
     });
-    expect(described?.summary).toBe("S");
     expect(described?.items.map((item) => [item.rule, item.unused])).toEqual([
       ["Read", false],
       ["WebSearch", true]
     ]);
     const sections = described?.sections;
-    expect(sections?.connections.map((c) => [c.server, c.allTools, c.unused])).toEqual([
-      ["mail", false, true],
-      ["odd", true, false]
-    ]);
     // A hint is kept only when the server declared one of the two known claims.
-    expect(sections?.connections[0]?.tools).toEqual([
-      { name: "list", label: "List", allowed: true, hint: "reads" },
-      { name: "wipe", label: "wipe", allowed: false, hint: "destructive" },
-      { name: "sync", label: "sync", allowed: true }
+    expect(sections?.connections.map((entry) => entry.tools)).toEqual([
+      [
+        { name: "list", label: "list", allowed: true, hint: "reads" },
+        { name: "sync", label: "sync", allowed: false }
+      ]
     ]);
-    expect(sections?.folders).toHaveLength(1);
-    expect(sections?.web).toEqual({
-      search: true,
-      fetchDomains: ["a.org"],
-      browserDomains: ["b.org"]
-    });
-    expect(sections?.commands).toEqual([
-      { command: "git status", pattern: true, rules: ["Bash(git status:*)"], unused: false },
-      { command: "ls", pattern: false, rules: ["Bash(ls)"], unused: true }
+    expect(sections?.folders).toEqual([]);
+    expect(sections?.web).toEqual({ sites: [] });
+    expect(sections?.commands.map((entry) => [entry.command, entry.pattern])).toEqual([
+      ["ls", true]
     ]);
-    expect(sections?.other.map((o) => [o.rule, o.unused])).toEqual([
-      ["Mystery(1)", false],
-      ["Odd(2)", true]
-    ]);
+    expect(sections?.other.map((entry) => entry.label)).toEqual(["Odd(2)"]);
+    expect(described?.diff).toBeUndefined();
   });
 
   it("falls back to empty sections and fails on an unsuccessful answer", () => {
@@ -113,7 +120,11 @@ describe("connectionGranted", () => {
   const read = (entry: Record<string, unknown>) =>
     readGrantsDescription({
       success: true,
-      sections: { connections: [{ server: "mail", ...entry }] }
+      sections: {
+        connections: [
+          { server: "mail", rowId: "connection:mail", restore: { kind: "addRules" }, ...entry }
+        ]
+      }
     })?.sections.connections[0];
 
   it("is granted by the server-wide rule, by any rule or by an allowed tool, never by a listed tool alone", () => {

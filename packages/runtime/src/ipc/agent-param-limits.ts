@@ -220,6 +220,7 @@ export const AGENT_PARAM_LIMITS: Readonly<Record<string, Refinement>> = {
   describeAgentGrants: (method, input) => {
     text(input, method, "locale", LOCALE_MAX_CHARS);
     strings(input, method, "grants", LIST_MAX_ENTRIES, AGENT_GRANT_MAX_CHARS);
+    strings(input, method, "saved", LIST_MAX_ENTRIES, AGENT_GRANT_MAX_CHARS);
     const used = input.lastUsed;
     if (typeof used === "object" && used !== null && Object.keys(used).length > LIST_MAX_ENTRIES) {
       throw new Error(`${method} lastUsed holds at most ${LIST_MAX_ENTRIES} entries`);

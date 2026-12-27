@@ -5,7 +5,7 @@
  */
 
 import type { JSX } from "react";
-import type { GrantDiffCounts } from "../../domain/agent-grant-diff.js";
+import type { diffCounts } from "../../domain/agent-grant-sections.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { ChangeBar } from "../../ui/primitives/ChangeBar.js";
@@ -14,7 +14,7 @@ import type { ThemeMode } from "../../ui/theme/tokens.js";
 const KINDS = ["added", "removed", "changed"] as const;
 
 /** "2 added · 1 removed"; kinds with no rule are left out. Null when nothing differs. */
-export function dirtyParts(counts: GrantDiffCounts): string | null {
+export function dirtyParts(counts: ReturnType<typeof diffCounts>): string | null {
   const parts = KINDS.filter((kind) => counts[kind] > 0).map((kind) =>
     uiText(`agents.permissions.dirty.${kind}`, { count: counts[kind] })
   );
@@ -28,7 +28,7 @@ export function UnsavedBar({
   onRevert
 }: {
   mode: ThemeMode;
-  counts: GrantDiffCounts;
+  counts: ReturnType<typeof diffCounts>;
   disabled: boolean;
   onRevert: () => void;
 }): JSX.Element | null {

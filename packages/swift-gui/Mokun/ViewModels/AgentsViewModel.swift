@@ -441,7 +441,7 @@ final class AgentsViewModel {
                 summaries.append((try? await api.previewTrigger(trigger, count: 1))?.summary ?? "")
             }
         }
-        let grants = result.grants.isEmpty ? nil : (try? await api.describeGrants(result.grants))?.summary
+        let grants = result.grants.isEmpty ? nil : (try? await api.describeGrants(result.grants, saved: nil))?.summary
         var free: AgentHandleCheck?
         if !result.name.isEmpty { free = try? await api.suggestAgentName(title: result.title, handle: result.name, projectId: nil) }
         return AgentDraftConfirm.make(

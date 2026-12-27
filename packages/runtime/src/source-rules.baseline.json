@@ -5,7 +5,6 @@
     "apps/tauri-gui/src/app/use-design-element-jobs.ts": 1,
     "apps/tauri-gui/src/app/use-design-surface.tsx": 1,
     "apps/tauri-gui/src/domain/agent-draft-view.ts": 1,
-    "apps/tauri-gui/src/domain/agent-grant-diff.ts": 1,
     "apps/tauri-gui/src/features/agents/AgentDraftCard.tsx": 1,
     "apps/tauri-gui/src/features/agents/AgentProjectFilter.tsx": 1,
     "apps/tauri-gui/src/features/chat/use-composer-draft.ts": 1,

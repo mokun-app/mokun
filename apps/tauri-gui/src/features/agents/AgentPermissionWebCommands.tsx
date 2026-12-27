@@ -7,13 +7,6 @@
  */
 
 import type { JSX } from "react";
-import {
-  ANY_WEBSITE,
-  siteChange,
-  type GrantChange,
-  type GrantSectionsView
-} from "../../domain/agent-grant-sections.js";
-import { WEB_SEARCH_KEY } from "../../domain/agent-grant-diff.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { fontStacks, iconSizes, paletteFor, sizeStyle } from "../../ui/theme/tokens.js";
@@ -29,20 +22,6 @@ import {
   usageOf,
   type SectionProps
 } from "./AgentPermissionSections.js";
-
-/** The sites of the web section: those the agent may read pages of and those it may browse, each once. */
-function sitesOf(web: GrantSectionsView["web"]): Array<{
-  domain: string;
-  fetch: boolean;
-  browser: boolean;
-}> {
-  const names = [...new Set([...web.fetchDomains, ...web.browserDomains])];
-  return names.map((domain) => ({
-    domain,
-    fetch: web.fetchDomains.includes(domain),
-    browser: web.browserDomains.includes(domain)
-  }));
-}
 
 const noEdit = (): void => undefined;
 
@@ -120,10 +99,13 @@ function OperateMark({ props }: { props: SectionProps }): JSX.Element {
 
 export function WebSection(props: SectionProps): JSX.Element {
   const { mode, locked, sections } = props;
-  const sites = sitesOf(sections.web);
-  const dropped = (key: string): boolean => props.diff.removed.some((row) => row.key === key);
-  const offerSearch = !sections.web.search && !dropped(WEB_SEARCH_KEY);
-  const offerAll = !sites.some((site) => site.domain === ANY_WEBSITE) && !dropped(ANY_WEBSITE);
+  const { search, sites } = sections.web;
+  const removed = props.diff.removed.web;
+  const offerSearch = !search && !removed.search;
+  // Reading any website is what the offer grants; a row of it, held or just removed, replaces it.
+  const offerAll = ![...sites, ...removed.sites].some(
+    (site) => !site.host && site.mode === "fetch"
+  );
   const add = (text: string, choice: string | undefined): boolean => {
     const domain = text.trim();
     if (domain === "") return false;
@@ -154,36 +136,33 @@ export function WebSection(props: SectionProps): JSX.Element {
         />
       }
     >
-      {sections.web.search ? (
+      {search ? (
         <PlainChip
           props={props}
-          tag={tagOf(props, "web", WEB_SEARCH_KEY, [])}
+          tag={tagOf(props, search)}
           name={uiText("agents.permissions.search")}
           removeLabel={uiText("agents.permissions.removeSearch")}
           onRemove={() => props.apply({ kind: "webSearch", on: false })}
         />
       ) : null}
       {sites.map((site) => {
-        const remove: GrantChange[] = (["fetch", "browser"] as const)
-          .filter((kind) => site[kind])
-          .map((kind) => siteChange(site.domain, kind, false));
-        const name =
-          site.domain === ANY_WEBSITE ? uiText("agents.permissions.allWebsites") : site.domain;
+        const name = site.host ?? uiText("agents.permissions.allWebsites");
+        const operates = site.mode === "browser";
         return (
           <PlainChip
-            key={site.domain}
+            key={site.rowId}
             props={props}
-            tag={tagOf(props, "web", site.domain, [])}
+            tag={tagOf(props, site)}
             name={name}
-            lead={site.browser ? <OperateMark props={props} /> : null}
+            lead={operates ? <OperateMark props={props} /> : null}
             label={uiText(
-              site.browser
+              operates
                 ? "agents.permissions.siteAccess.operate"
                 : "agents.permissions.siteAccess.read",
               { name }
             )}
             removeLabel={uiText("agents.permissions.removeSite", { domain: name })}
-            onRemove={() => props.apply(remove)}
+            onRemove={() => props.apply(removeRules(site.rules))}
           />
         );
       })}
@@ -202,7 +181,7 @@ export function WebSection(props: SectionProps): JSX.Element {
         <AddChip
           mode={mode}
           disabled={locked}
-          onClick={() => props.apply(siteChange(ANY_WEBSITE, "fetch", true))}
+          onClick={() => props.apply({ kind: "domain", mode: "fetch", add: true })}
         >
           {uiText("agents.permissions.allWebsites")}
         </AddChip>
@@ -254,7 +233,7 @@ export function CommandsSection(props: SectionProps): JSX.Element {
           <PlainChip
             key={entry.command}
             props={props}
-            tag={tagOf(props, "commands", entry.command, entry.rules)}
+            tag={tagOf(props, entry)}
             name={entry.command}
             mono
             title={use.title}
@@ -275,13 +254,7 @@ export function CommandsSection(props: SectionProps): JSX.Element {
 }
 
 /** Rules no group knows: shown with their runtime label, the raw rule next to it. */
-export function OtherRulesSection({
-  props,
-  labelOf
-}: {
-  props: SectionProps;
-  labelOf: (rule: string) => string;
-}): JSX.Element {
+export function OtherRulesSection({ props }: { props: SectionProps }): JSX.Element {
   const palette = paletteFor(props.mode);
   return (
     <PermissionGroup
@@ -291,14 +264,13 @@ export function OtherRulesSection({
       glyph="list-bullets"
     >
       {props.sections.other.map((entry) => {
-        const { rule } = entry;
-        const label = entry.label === rule ? labelOf(rule) : entry.label;
+        const { rule, label } = entry;
         const use = usageOf(props, entry);
         return (
           <PlainChip
             key={rule}
             props={props}
-            tag={tagOf(props, "other", rule, entry.rules)}
+            tag={tagOf(props, entry)}
             name={label}
             title={use.title ?? (label !== rule ? rule : undefined)}
             removeLabel={uiText("agents.editor.removeGrant", { rule: label })}

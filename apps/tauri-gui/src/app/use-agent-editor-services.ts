@@ -19,7 +19,10 @@ import type { AgentDraftView } from "../domain/agent-draft-view.js";
 import type { AgentTrigger } from "../domain/agents.js";
 
 export interface AgentEditorServices {
-  describeGrants: (grants: readonly string[]) => Promise<GrantsDescriptionView | null>;
+  describeGrants: (
+    grants: readonly string[],
+    saved?: readonly string[]
+  ) => Promise<GrantsDescriptionView | null>;
   /** One edit of a grant list, applied by the runtime; `{ error }` is the runtime's refusal in words, null an unreadable failure. */
   editGrants: (
     grants: readonly string[],
@@ -49,8 +52,8 @@ export function createAgentEditorServices(
   projectId: string | null
 ): AgentEditorServices {
   return {
-    describeGrants: async (grants) => {
-      const result = await api.describeGrants(grants);
+    describeGrants: async (grants, saved) => {
+      const result = await api.describeGrants(grants, saved);
       return result.ok ? result.value : null;
     },
     editGrants: async (grants, change) => {

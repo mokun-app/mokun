@@ -11,8 +11,8 @@ struct AgentPermissionPanel {
     /// The runtime's one sentence for the current grants, in the app's language.
     var summary = ""
     var labels: [String: String] = [:]
-    /// The sections of the grants as last saved, for marking what the draft changed.
-    var saved: AgentSavedSections?
+    /// What the draft changed against the saved grants, for the marks on its chips.
+    var diff: AgentSavedDiff?
     var dismissedSuggestions: Set<String> = []
     /// Rules a dry run proposes that the grants do not hold yet ("Review").
     var proposed: [String] = []
@@ -20,10 +20,10 @@ struct AgentPermissionPanel {
     var revealToken = 0
 }
 
-/// The runtime's sections for one list of grants, kept with the list they describe.
-struct AgentSavedSections {
-    var grants: [String]
-    var sections: AgentGrantSections
+/// The runtime's comparison, kept with the saved list it was made against.
+struct AgentSavedDiff {
+    var saved: [String]
+    var changes: AgentGrantChanges
 }
 
 /// What a dry run found, from the run's record.

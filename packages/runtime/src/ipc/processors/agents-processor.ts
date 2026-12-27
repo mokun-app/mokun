@@ -47,12 +47,17 @@ function catalogServers(host: IpcServerDeps["agents"]): PermissionCatalogServerW
   return host?.listAgentPermissionCatalog()?.servers ?? [];
 }
 
+const ruleStrings = (grants: readonly unknown[]): string[] =>
+  grants.filter((rule): rule is string => typeof rule === "string");
+
 /** One editor change of the grants; a change that cannot be made answers with its worded refusal. */
 function editGrants(host: IpcServerDeps["agents"], params: unknown) {
   const { grants, change } = params as IpcMethodMap["editAgentGrants"]["params"];
-  const rules = grants.filter((rule): rule is string => typeof rule === "string");
   try {
-    return { success: true, grants: editAgentGrants(rules, change, catalogServers(host)) };
+    return {
+      success: true,
+      grants: editAgentGrants(ruleStrings(grants), change, catalogServers(host))
+    };
   } catch (error) {
     return error instanceof AgentGrantRefusal
       ? error.failure()
@@ -89,10 +94,13 @@ export async function handleAgentsAction(
   }
   const host = deps.agents;
   if (method === "describeAgentGrants") {
-    const { grants, locale, lastUsed } = params as IpcMethodMap["describeAgentGrants"]["params"];
-    const rules = grants.filter((rule): rule is string => typeof rule === "string");
-    const catalog = catalogServers(host);
-    const described = describeAgentGrantsForEditor(rules, locale, { catalog, lastUsed });
+    const { grants, saved, locale, lastUsed } =
+      params as IpcMethodMap["describeAgentGrants"]["params"];
+    const described = describeAgentGrantsForEditor(ruleStrings(grants), locale, {
+      catalog: catalogServers(host),
+      lastUsed,
+      ...(saved ? { saved: ruleStrings(saved) } : {})
+    });
     return { handled: true, result: { success: true, ...described } };
   }
   if (method === "editAgentGrants") {

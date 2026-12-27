@@ -16,6 +16,7 @@ struct AgentPermissionGroupView: View {
     @State private var webKind = AgentWebKind.fetch
     /// Off: a typed command is allowed exactly as written.
     @State private var usesPlaceholder = false
+    /// Servers whose tool list is open.
     @State private var openTools: Set<String> = []
 
     private var locked: Bool { model.isReadOnly }
@@ -176,17 +177,17 @@ struct AgentPermissionGroupView: View {
     // MARK: Rules
 
     private func chip(_ item: AgentGrantItem) -> some View {
-        var hasTools = false
-        if case .connection = item.kind { hasTools = item.connected && !(connection(of: item)?.tools.isEmpty ?? true) }
+        let server = connection(of: item)?.server
+        let hasTools = item.connected && !(connection(of: item)?.tools.isEmpty ?? true)
         return AgentGrantChip(
             chip: item,
             row: model.row(item.id, rules: item.rules, unused: item.unused),
             locked: locked,
-            toolsExpanded: hasTools ? openTools.contains(item.id) : nil,
+            toolsExpanded: hasTools ? server.map { openTools.contains($0) } : nil,
             onSetAccess: { access in if let change = item.setting(access) { model.apply(change) } },
             onRemove: { model.apply(item.removal) },
             onUndo: { model.apply(item.restore) },
-            onToggleTools: { if !openTools.insert(item.id).inserted { openTools.remove(item.id) } }
+            onToggleTools: { if let server { toggleTools(server) } }
         )
     }
 
@@ -196,9 +197,9 @@ struct AgentPermissionGroupView: View {
     }
 
     private var openConnections: [AgentGrantSections.Connection] {
-        let granted = items.filter { openTools.contains($0.id) && $0.status != .removed }.compactMap(connection(of:))
+        let granted = items.filter { $0.status != .removed }.compactMap(connection(of:)).filter { openTools.contains($0.server) }
         let offered = offers.compactMap(\.listsToolsOf)
-            .filter { server in openTools.contains("connection|\(server)") && !granted.contains { $0.server == server } }
+            .filter { server in openTools.contains(server) && !granted.contains { $0.server == server } }
             .compactMap { server in model.permissions.sections.connections.first { $0.server == server } }
         return granted + offered
     }
@@ -206,8 +207,11 @@ struct AgentPermissionGroupView: View {
     /// An offer for a connection opens its tool list and grants nothing; any other offer is granted by one click.
     private func take(_ offer: AgentGrantOffer) {
         guard let server = offer.listsToolsOf else { return model.accept(offer) }
-        let id = "connection|\(server)"
-        if !openTools.insert(id).inserted { openTools.remove(id) }
+        toggleTools(server)
+    }
+
+    private func toggleTools(_ server: String) {
+        if !openTools.insert(server).inserted { openTools.remove(server) }
     }
 
     private func tools(of connection: AgentGrantSections.Connection) -> some View {

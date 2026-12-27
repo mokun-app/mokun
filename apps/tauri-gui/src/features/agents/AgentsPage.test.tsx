@@ -65,6 +65,44 @@ const briefing: AgentTemplateView = {
   setup: []
 };
 
+const rowOf = (rule: string) => ({
+  rowId: rule,
+  rules: [rule],
+  unused: false,
+  restore: { kind: "addRules" as const, rules: [rule] }
+});
+
+const sectionsOf = (grants: readonly string[], label: (rule: string) => string) => ({
+  ...EMPTY_GRANT_SECTIONS,
+  commands: grants
+    .filter((rule) => rule.startsWith("Bash("))
+    .map((rule) => ({ ...rowOf(rule), command: rule.slice(5, -1), pattern: false })),
+  other: grants
+    .filter((rule) => !rule.startsWith("Bash("))
+    .map((rule) => ({ ...rowOf(rule), rule, label: label(rule) }))
+});
+
+/** A scripted runtime: a command rule is a command row, every other rule an "other" row. */
+const describing =
+  (label: (rule: string) => string = (rule) => rule) =>
+  async (grants: readonly string[], saved?: readonly string[]) => ({
+    summary: "Can read files.",
+    items: [],
+    sections: sectionsOf(grants, label),
+    ...(saved
+      ? {
+          diff: {
+            added: new Set(grants.filter((rule) => !saved.includes(rule))),
+            changed: new Set<string>(),
+            removed: sectionsOf(
+              saved.filter((rule) => !grants.includes(rule)),
+              label
+            )
+          }
+        }
+      : {})
+  });
+
 /** A scripted runtime: it words every trigger (the client holds no wording of its own). */
 function wording(trigger: AgentTrigger): string {
   if (trigger.kind === "folder") {
@@ -158,25 +196,8 @@ function commands(overrides: Partial<AgentsCommands> = {}): AgentsCommands {
     editor: {
       listSkills: vi.fn(async () => []),
       listFlows: vi.fn(async () => []),
-      // A scripted runtime: every rule reads as an "other" row, edits are the plain list changes.
-      describeGrants: vi.fn(async (grants: readonly string[]) => ({
-        summary: "Can read files.",
-        items: [],
-        sections: {
-          ...EMPTY_GRANT_SECTIONS,
-          commands: grants
-            .filter((rule) => rule.startsWith("Bash("))
-            .map((rule) => ({
-              command: rule.slice(5, -1),
-              pattern: false,
-              rules: [rule],
-              unused: false
-            })),
-          other: grants
-            .filter((rule) => !rule.startsWith("Bash("))
-            .map((rule) => ({ rule, label: rule, rules: [rule], unused: false }))
-        }
-      })),
+      describeGrants: vi.fn(describing()),
+      // A scripted runtime: edits are the plain list changes.
       editGrants: vi.fn(async (grants: readonly string[], change: GrantChange) =>
         change.kind === "removeRule"
           ? grants.filter((rule) => rule !== change.rule)
@@ -574,15 +595,7 @@ describe("labels", () => {
 
   it("shows a grant's label with the raw rule as caption", async () => {
     renderPage({
-      listing: {
-        projectId: "p1",
-        agents: [
-          {
-            ...morning,
-            grantLabels: [{ rule: "mcp__linear__list_issues", label: "List Linear issues" }]
-          }
-        ]
-      }
+      editor: { ...commands().editor, describeGrants: describing(() => "List Linear issues") }
     });
     fireEvent.click(screen.getByText("Morning overview"));
     expect(await screen.findByText("List Linear issues")).toBeDefined();

@@ -51,7 +51,11 @@ export interface AgentLookupsApi {
   /** Describe -> draft: one model call; nothing is saved. A failure means "use the plain pre-fill". */
   draft(text: string, projectId: string | null): Promise<AgentsResult<AgentDraftView>>;
   /** The grants as one sentence in the UI language, with the rules by section. */
-  describeGrants(grants: readonly string[]): Promise<AgentsResult<GrantsDescriptionView>>;
+  /** With `saved`, the answer also says how `grants` differ from it. */
+  describeGrants(
+    grants: readonly string[],
+    saved?: readonly string[]
+  ): Promise<AgentsResult<GrantsDescriptionView>>;
   /** Validates a trigger the way a definition file is read, words it and lists the next runs. */
   previewTrigger(trigger: AgentTrigger): Promise<AgentsResult<TriggerPreviewView>>;
   /** Applies one edit to a grant list; the runtime owns the rule grammar. */
@@ -88,6 +92,12 @@ async function suggestName(
     : { ok: false, error: failure(outcome, uiText("agents.errors.load")) ?? "" };
 }
 
+const describeParams = (grants: readonly string[], saved?: readonly string[]) => ({
+  grants: [...grants],
+  ...(saved ? { saved: [...saved] } : {}),
+  locale: activeUiLocale
+});
+
 export function createAgentLookups(execute: AgentsExecutor): AgentLookupsApi {
   return {
     suggestName: (title, projectId, handle) => suggestName(execute, title, projectId, handle),
@@ -103,11 +113,8 @@ export function createAgentLookups(execute: AgentsExecutor): AgentLookupsApi {
         ? { ok: true, value: draft }
         : { ok: false, error: error ?? uiText("agents.draft.failed") };
     },
-    async describeGrants(grants) {
-      const outcome = await execute("describeAgentGrants", {
-        grants: [...grants],
-        locale: activeUiLocale
-      });
+    async describeGrants(grants, saved) {
+      const outcome = await execute("describeAgentGrants", describeParams(grants, saved));
       const error = failure(outcome, uiText("agents.permissions.failed"));
       const described = outcome.kind === "ok" ? readGrantsDescription(outcome.result) : null;
       return error === null && described

@@ -8,19 +8,14 @@
 
 import { useState, type JSX } from "react";
 import {
-  ANY_WEBSITE,
   grantUse,
   FOLDER_LEVELS,
   type FolderLevel,
   type GrantChange,
+  type GrantDiff,
+  type GrantRowFacts,
   type GrantSectionsView
 } from "../../domain/agent-grant-sections.js";
-import {
-  WEB_SEARCH_KEY,
-  rowId,
-  type GrantDiff,
-  type GrantGroupId
-} from "../../domain/agent-grant-diff.js";
 import type { GrantSuggestionView } from "../../domain/agent-dry-run.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
@@ -77,15 +72,11 @@ export function usageOf(
 }
 
 /** How a row differs from the saved agent: the diff first, then a dry run's ask for it. */
-export function tagOf(
-  props: SectionProps,
-  group: GrantGroupId,
-  key: string,
-  rules: readonly string[]
-): ChipTag {
-  const id = rowId(group, key);
-  if (props.diff.changed.has(id)) return "edited";
-  if (props.diff.added.has(id) || rules.some((rule) => props.highlight.has(rule))) return "new";
+export function tagOf(props: SectionProps, row: GrantRowFacts): ChipTag {
+  if (props.diff.changed.has(row.rowId)) return "edited";
+  if (props.diff.added.has(row.rowId) || row.rules.some((rule) => props.highlight.has(rule))) {
+    return "new";
+  }
   return null;
 }
 
@@ -93,33 +84,50 @@ export function muted(mode: ThemeMode) {
   return { ...sizeStyle("caption"), color: paletteFor(mode).inkMuted } as const;
 }
 
+export type GrantGroupId = "connections" | "files" | "web" | "commands" | "other";
+
+/** The saved rows of one group the draft dropped, each with the words its chip shows. */
+function removedRows(
+  removed: GrantSectionsView,
+  group: GrantGroupId
+): ReadonlyArray<{ row: GrantRowFacts; name: string }> {
+  switch (group) {
+    case "connections":
+      return removed.connections.map((row) => ({ row, name: row.label }));
+    case "files":
+      return removed.folders.map((row) => ({ row, name: row.label }));
+    case "web":
+      return [
+        ...(removed.web.search
+          ? [{ row: removed.web.search, name: uiText("agents.permissions.search") }]
+          : []),
+        ...removed.web.sites.map((row) => ({
+          row,
+          name: row.host ?? uiText("agents.permissions.allWebsites")
+        }))
+      ];
+    case "commands":
+      return removed.commands.map((row) => ({ row, name: row.command }));
+    case "other":
+      return removed.other.map((row) => ({ row, name: row.label }));
+  }
+}
+
 /** The group's rows the saved agent had and the draft dropped: struck through until Save, Undo gives them back. */
 export function removedChips(props: SectionProps, group: GrantGroupId): JSX.Element[] {
-  return props.diff.removed
-    .filter((row) => row.group === group)
-    .map((row) => {
-      // Only the web group has these two keys: elsewhere "search" or "*" is a name like any other.
-      const web = group === "web";
-      const name =
-        web && row.key === WEB_SEARCH_KEY
-          ? uiText("agents.permissions.search")
-          : web && row.key === ANY_WEBSITE
-            ? uiText("agents.permissions.allWebsites")
-            : row.label;
-      return (
-        <GrantChip
-          key={`removed:${row.key}`}
-          mode={props.mode}
-          tag="removed"
-          lead={<strong style={{ fontWeight: "inherit" }}>{name}</strong>}
-          removeLabel=""
-          onRemove={() => undefined}
-          undoLabel={uiText("agents.permissions.undoRemove", { name })}
-          onUndo={() => props.apply(row.restore)}
-          disabled={props.locked}
-        />
-      );
-    });
+  return removedRows(props.diff.removed, group).map(({ row, name }) => (
+    <GrantChip
+      key={`removed:${row.rowId}`}
+      mode={props.mode}
+      tag="removed"
+      lead={<strong style={{ fontWeight: "inherit" }}>{name}</strong>}
+      removeLabel=""
+      onRemove={() => undefined}
+      undoLabel={uiText("agents.permissions.undoRemove", { name })}
+      onUndo={() => props.apply(row.restore)}
+      disabled={props.locked}
+    />
+  ));
 }
 
 /** Broader read rules the runtime learned from repeated allowed reads, offered inside the group they widen. */
@@ -232,7 +240,7 @@ export function FilesSection(
           <GrantChip
             key={folder.path}
             mode={mode}
-            tag={tagOf(props, "files", folder.path, folder.rules)}
+            tag={tagOf(props, folder)}
             title={use.title}
             removeLabel={uiText("agents.permissions.removeFolder", { path: folder.label })}
             disabled={locked}

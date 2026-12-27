@@ -163,8 +163,8 @@ protocol AgentsAPI: AgentLinkAPI {
     func checkAgent(name: String, projectId: String?) async throws -> AgentCheckResult
     /// The true first user message of a chat and the tools it called.
     func chatAgentSeed(sessionId: String) async throws -> ChatAgentSeed
-    /// The grants as one sentence in the app's language, each rule's words and the editor's sections.
-    func describeGrants(_ grants: [String]) async throws -> AgentGrantsDescription
+    /// The grants as one sentence in the app's language, each rule's words and the editor's sections; with `saved`, also how they differ from it.
+    func describeGrants(_ grants: [String], saved: [String]?) async throws -> AgentGrantsDescription
     /// The runtime applies one editor change to the grants; the rule grammar stays there.
     func editGrants(_ grants: [String], change: AgentGrantChange) async throws -> AgentGrantEditResult
     /// Describe -> draft; nil when the runtime could not draft (the caller falls back to a plain pre-fill).
@@ -224,7 +224,7 @@ extension AgentsAPI {
     func connectorState() async -> AgentConnectorState { .unknown }
     func checkAgent(name: String, projectId: String?) async throws -> AgentCheckResult { AgentCheckResult(ok: true) }
     func chatAgentSeed(sessionId: String) async throws -> ChatAgentSeed { ChatAgentSeed() }
-    func describeGrants(_ grants: [String]) async throws -> AgentGrantsDescription { AgentGrantsDescription() }
+    func describeGrants(_ grants: [String], saved: [String]?) async throws -> AgentGrantsDescription { AgentGrantsDescription() }
     func editGrants(_ grants: [String], change: AgentGrantChange) async throws -> AgentGrantEditResult { AgentGrantEditResult(success: false) }
     func draftAgent(text: String) async throws -> AgentDraftResult? { nil }
     func previewTrigger(_ trigger: AgentTrigger, count: Int) async throws -> AgentTriggerPreview { AgentTriggerPreview(valid: true) }
@@ -333,8 +333,8 @@ extension MokunAPIService: AgentsAPI {
         try await agentsCall("getChatAgentSeed", params: ["sessionId": sessionId])
     }
 
-    func describeGrants(_ grants: [String]) async throws -> AgentGrantsDescription {
-        try await agentsCall("describeAgentGrants", params: ["grants": grants, "locale": UiLocaleHeader.value()])
+    func describeGrants(_ grants: [String], saved: [String]?) async throws -> AgentGrantsDescription {
+        try await agentsCall("describeAgentGrants", params: (["grants": grants, "saved": saved, "locale": UiLocaleHeader.value()] as [String: Any?]).compactMapValues { $0 })
     }
 
     func editGrants(_ grants: [String], change: AgentGrantChange) async throws -> AgentGrantEditResult {

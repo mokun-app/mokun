@@ -257,9 +257,16 @@ export interface IpcAgentMethods {
    * web, commands, other). Local clients only. A connection is its allowed tools or
    * the server-wide rule (`allTools`); a tool's `hint` is what its server says about it
    * (`reads` / `destructive`), present only when it said so, and never decides what is allowed.
+   * Every row carries its `rowId` and the `restore` change that gives it back; with `saved`
+   * (the saved agent's grants) `diff` names the rows added, changed and removed since.
    */
   describeAgentGrants: {
-    params: { grants: string[]; locale?: string; lastUsed?: Record<string, number> };
+    params: {
+      grants: string[];
+      saved?: string[];
+      locale?: string;
+      lastUsed?: Record<string, number>;
+    };
     result: { success: boolean; error?: string } & Partial<AgentGrantsEditorDescription>;
   };
   /**

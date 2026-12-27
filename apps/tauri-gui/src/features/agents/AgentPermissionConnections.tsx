@@ -142,7 +142,7 @@ function ConnectionChip({
   return (
     <GrantChip
       mode={mode}
-      tag={tagOf(props, "connections", connection.server, connection.rules)}
+      tag={tagOf(props, connection)}
       title={use.title}
       removeLabel={uiText("agents.permissions.removeConnection", { name: connection.label })}
       disabled={locked}

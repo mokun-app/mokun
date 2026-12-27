@@ -37,6 +37,29 @@ enum AgentGrantUsage {
     }
 }
 
+/// The change the runtime sent to give a row back, handed to `editAgentGrants` as it came.
+struct AgentGrantRestore: Decodable, Hashable, Sendable {
+    private let wire: Data
+
+    init(from decoder: Decoder) throws {
+        let value = try AnyCodable(from: decoder).value
+        guard value is [String: Any] else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "A restore change is an object"))
+        }
+        wire = try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys])
+    }
+
+    var json: [String: Any] { (try? JSONSerialization.jsonObject(with: wire)) as? [String: Any] ?? [:] }
+}
+
+/// The runtime's comparison of the grants with the saved agent's, by row id.
+struct AgentGrantChanges: Decodable, Sendable {
+    var added: Set<String>
+    var changed: Set<String>
+    /// The saved rows that are gone.
+    var removed: AgentGrantSections
+}
+
 /// A row of the editor with the rules it stands for.
 struct AgentGrantRow: Hashable, Identifiable, Sendable {
     var id: String
@@ -47,17 +70,18 @@ struct AgentGrantRow: Hashable, Identifiable, Sendable {
     var usage: AgentGrantUsage.Status { AgentGrantUsage.status(unused: unused, lastUsedAt: lastUsedAt) }
 }
 
-/// A website, a command or a rule the editor lists as a chip.
+/// Web search, a website, a command or a rule the editor lists as a chip.
 struct AgentGrantEntry: Hashable, Identifiable, Sendable {
-    /// The domain or command; nil is "any website".
+    /// The row's identity, the same for the same subject in any list of grants.
+    var id: String
+    /// The domain, command or rule; nil for web search and for "any website".
     var text: String?
     var label: String
     var rules: [String]
     var unused: Bool
+    var restore: AgentGrantRestore
     /// A command row whose rule covers more than the command spelled (`*` stands for anything).
     var pattern = false
-
-    var id: String { text ?? "any" }
 }
 
 struct AgentGrantSections: Decodable, Sendable {
@@ -72,6 +96,8 @@ struct AgentGrantSections: Decodable, Sendable {
     }
 
     struct Connection: Hashable, Identifiable, Sendable {
+        var rowId: String
+        var restore: AgentGrantRestore
         var server: String
         var label: String
         /// False: configured but not listing tools now (offer "Connect").
@@ -89,6 +115,8 @@ struct AgentGrantSections: Decodable, Sendable {
     }
 
     struct Folder: Hashable, Identifiable, Sendable {
+        var rowId: String
+        var restore: AgentGrantRestore
         var path: String
         var label: String
         var level: AgentFolderLevel
@@ -100,8 +128,7 @@ struct AgentGrantSections: Decodable, Sendable {
 
     var connections: [Connection] = []
     var folders: [Folder] = []
-    var searchOn = false
-    var searchUnused = false
+    var search: AgentGrantEntry?
     var fetch: [AgentGrantEntry] = []
     var browser: [AgentGrantEntry] = []
     var commands: [AgentGrantEntry] = []
@@ -110,74 +137,44 @@ struct AgentGrantSections: Decodable, Sendable {
     init() {}
 
     private enum CodingKeys: String, CodingKey { case connections, folders, web, commands, other }
-    private enum WebKeys: String, CodingKey { case search, fetchDomains, browserDomains }
-    private struct SearchFlag: Decodable {
-        var on: Bool
-        var unused: Bool
-        init(from decoder: Decoder) throws {
-            if let flag = try? decoder.singleValueContainer().decode(Bool.self) {
-                on = flag
-                unused = false
-                return
-            }
-            let c = try decoder.container(keyedBy: Keys.self)
-            on = (try? c.decodeIfPresent(Bool.self, forKey: .on)) ?? (try? c.decodeIfPresent(Bool.self, forKey: .enabled)) ?? true
-            unused = (try? c.decodeIfPresent(Bool.self, forKey: .unused)) ?? false
-        }
-        private enum Keys: String, CodingKey { case on, enabled, unused }
-    }
+    private enum WebKeys: String, CodingKey { case search, sites }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        connections = Self.lossy(Connection.self, c, .connections)
-        folders = Self.lossy(Folder.self, c, .folders)
+        connections = c.decodeLossy(Connection.self, forKey: .connections)
+        folders = c.decodeLossy(Folder.self, forKey: .folders)
         if let w = try? c.nestedContainer(keyedBy: WebKeys.self, forKey: .web) {
-            let search = try? w.decodeIfPresent(SearchFlag.self, forKey: .search)
-            searchOn = search?.on ?? false
-            searchUnused = search?.unused ?? false
-            fetch = Self.entries(w, .fetchDomains)
-            browser = Self.entries(w, .browserDomains)
+            search = (try? w.decodeIfPresent(EntryWire.self, forKey: .search))?.entry
+            let sites = w.decodeLossy(EntryWire.self, forKey: .sites)
+            fetch = sites.filter { $0.mode == .fetch }.map(\.entry)
+            browser = sites.filter { $0.mode == .browser }.map(\.entry)
         }
-        commands = Self.entries(c, .commands)
-        other = Self.entries(c, .other).map { entry in
-            var entry = entry
-            if entry.rules.isEmpty, let rule = entry.text { entry.rules = [rule] }
-            return entry
-        }
+        commands = c.decodeLossy(EntryWire.self, forKey: .commands).map(\.entry)
+        other = c.decodeLossy(EntryWire.self, forKey: .other).map(\.entry)
     }
 
-    private static func lossy<T: Decodable, K: CodingKey>(_: T.Type, _ c: KeyedDecodingContainer<K>, _ key: K) -> [T] {
-        c.decodeLossy(T.self, forKey: key)
-    }
-
-    private static func entries<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ key: K) -> [AgentGrantEntry] {
-        lossy(EntryWire.self, c, key).map(\.entry)
-    }
-
-    /// An entry arrives as a bare string (a domain, a command or a rule) or as an object.
+    /// One row without tools or a level: its subject is the host, command or rule, whichever it has.
     private struct EntryWire: Decodable {
         var entry: AgentGrantEntry
+        var mode: AgentWebKind?
 
         init(from decoder: Decoder) throws {
-            if let text = try? decoder.singleValueContainer().decode(String.self) {
-                entry = AgentGrantEntry(text: text == "*" ? nil : text, label: text, rules: [], unused: false)
-                return
-            }
             let c = try decoder.container(keyedBy: Keys.self)
-            let text = [Keys.domain, .command, .text, .value, .rule].lazy
+            let text = [Keys.host, .command, .rule].lazy
                 .compactMap { (try? c.decodeIfPresent(String.self, forKey: $0)) ?? nil }.first
-            var rules = (try? c.decodeIfPresent([String].self, forKey: .rules)) ?? []
-            if let rule = (try? c.decodeIfPresent(String.self, forKey: .rule)) ?? nil, !rules.contains(rule) { rules.append(rule) }
+            mode = ((try? c.decodeIfPresent(String.self, forKey: .mode)) ?? nil).flatMap(AgentWebKind.init(rawValue:))
             entry = AgentGrantEntry(
-                text: text == "*" ? nil : text,
+                id: try c.decode(String.self, forKey: .rowId),
+                text: text,
                 label: ((try? c.decodeIfPresent(String.self, forKey: .label)) ?? nil) ?? text ?? "",
-                rules: rules,
+                rules: (try? c.decodeIfPresent([String].self, forKey: .rules)) ?? [],
                 unused: (try? c.decodeIfPresent(Bool.self, forKey: .unused)) ?? false,
+                restore: try c.decode(AgentGrantRestore.self, forKey: .restore),
                 pattern: (try? c.decodeIfPresent(Bool.self, forKey: .pattern)) ?? false
             )
         }
 
-        private enum Keys: String, CodingKey { case domain, command, text, value, rule, rules, label, unused, pattern }
+        private enum Keys: String, CodingKey { case rowId, restore, host, mode, command, rule, rules, label, unused, pattern }
     }
 }
 
@@ -193,9 +190,11 @@ extension AgentGrantSections.Tool: Decodable {
 }
 
 extension AgentGrantSections.Connection: Decodable {
-    private enum CodingKeys: String, CodingKey { case server, label, connected, allTools, tools, rules, unused }
+    private enum CodingKeys: String, CodingKey { case rowId, restore, server, label, connected, allTools, tools, rules, unused }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        rowId = try c.decode(String.self, forKey: .rowId)
+        restore = try c.decode(AgentGrantRestore.self, forKey: .restore)
         server = try c.decode(String.self, forKey: .server)
         label = (try? c.decodeIfPresent(String.self, forKey: .label)) ?? server
         connected = (try? c.decodeIfPresent(Bool.self, forKey: .connected)) ?? false
@@ -207,9 +206,11 @@ extension AgentGrantSections.Connection: Decodable {
 }
 
 extension AgentGrantSections.Folder: Decodable {
-    private enum CodingKeys: String, CodingKey { case path, label, level, rules, unused }
+    private enum CodingKeys: String, CodingKey { case rowId, restore, path, label, level, rules, unused }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        rowId = try c.decode(String.self, forKey: .rowId)
+        restore = try c.decode(AgentGrantRestore.self, forKey: .restore)
         path = try c.decode(String.self, forKey: .path)
         label = (try? c.decodeIfPresent(String.self, forKey: .label)) ?? path
         level = (try? c.decodeIfPresent(AgentFolderLevel.self, forKey: .level)) ?? .read
@@ -235,6 +236,8 @@ enum AgentGrantChange {
     case commandPattern(text: String, on: Bool)
     case removeRule(String)
     case addRules([String])
+    /// A change the runtime named itself, sent back as it came.
+    case runtime(AgentGrantRestore)
 
     /// What a group's inline entry adds: a site (read unless the user chose the browser) or a command; other groups have no entry.
     static func entry(in group: AgentGrantGroup, web kind: AgentWebKind = .fetch, placeholder: Bool = false, text: String) -> AgentGrantChange? {
@@ -262,6 +265,7 @@ enum AgentGrantChange {
         case .commandPattern(let text, let on): return ["kind": "commandPattern", "text": text, "add": on]
         case .removeRule(let rule): return ["kind": "removeRule", "rule": rule]
         case .addRules(let rules): return ["kind": "addRules", "rules": rules]
+        case .runtime(let change): return change.json
         }
     }
 }

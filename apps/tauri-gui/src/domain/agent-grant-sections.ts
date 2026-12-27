@@ -1,6 +1,7 @@
 /**
  * The permission editor's wire: `describeAgentGrants` (one sentence, the rules
- * by section, per-rule `unused`) and `editAgentGrants` (one change applied to
+ * by section, per-rule `unused`, the rows against the saved agent's) and
+ * `editAgentGrants` (one change applied to
  * a grant list) of `packages/runtime/src/agent/agent-runs/agents-wire.ts`. The runtime
  * owns the rule grammar and the unused verdict; this only decodes
  * tolerantly — a malformed entry is dropped, never the list — and names the
@@ -45,9 +46,12 @@ export interface GrantToolView {
   hint?: McpToolHint;
 }
 
-/** The rules behind a row and the runtime's verdict on their use. */
-interface GrantRowFacts {
+/** A row's identity, its rules, the runtime's verdict on their use and the change that gives it back. */
+export interface GrantRowFacts {
+  rowId: string;
   rules: string[];
+  /** Sent back unchanged to restore a removed row. */
+  restore: GrantChange;
   /** Not used for long enough that the runtime offers removal. */
   unused: boolean;
 }
@@ -82,6 +86,12 @@ export interface GrantCommandView extends GrantRowFacts {
   pattern: boolean;
 }
 
+export interface GrantSiteView extends GrantRowFacts {
+  mode: "fetch" | "browser";
+  /** Absent for the rule that allows every website. */
+  host?: string;
+}
+
 export interface GrantOtherView extends GrantRowFacts {
   rule: string;
   label: string;
@@ -90,7 +100,7 @@ export interface GrantOtherView extends GrantRowFacts {
 export interface GrantSectionsView {
   connections: GrantConnectionView[];
   folders: GrantFolderView[];
-  web: { search: boolean; fetchDomains: string[]; browserDomains: string[] };
+  web: { search?: GrantRowFacts; sites: GrantSiteView[] };
   commands: GrantCommandView[];
   other: GrantOtherView[];
 }
@@ -110,28 +120,74 @@ export interface GrantsDescriptionView {
   summary: string;
   items: GrantItemView[];
   sections: GrantSectionsView;
+  /** Absent when no saved list was compared with. */
+  diff?: GrantDiff;
+}
+
+/** The runtime's comparison of the grants with the saved agent's, by row id. */
+export interface GrantDiff {
+  added: ReadonlySet<string>;
+  changed: ReadonlySet<string>;
+  /** The saved rows that are gone. */
+  removed: GrantSectionsView;
 }
 
 export const EMPTY_GRANT_SECTIONS: GrantSectionsView = {
   connections: [],
   folders: [],
-  web: { search: false, fetchDomains: [], browserDomains: [] },
+  web: { sites: [] },
   commands: [],
   other: []
 };
 
-function facts(entry: Record<string, unknown>, fallbackRule?: string): GrantRowFacts {
-  const rules = strings(entry.rules);
-  const single = text(entry.rule) ?? fallbackRule;
+export const NO_GRANT_DIFF: GrantDiff = {
+  added: new Set(),
+  changed: new Set(),
+  removed: EMPTY_GRANT_SECTIONS
+};
+
+/** How many rows the sections grant; a connection with nothing allowed is none. */
+export function grantRowCount(sections: GrantSectionsView): number {
+  const { connections, folders, web, commands, other } = sections;
+  return (
+    connections.filter(connectionGranted).length +
+    folders.length +
+    (web.search ? 1 : 0) +
+    web.sites.length +
+    commands.length +
+    other.length
+  );
+}
+
+export function diffCounts(diff: GrantDiff): { added: number; removed: number; changed: number } {
   return {
-    rules: rules.length > 0 ? rules : single ? [single] : [],
-    unused: entry.unused === true
+    added: diff.added.size,
+    removed: grantRowCount(diff.removed),
+    changed: diff.changed.size
   };
 }
 
-function readConnection(entry: unknown): GrantConnectionView[] {
-  const server = isRecord(entry) ? text(entry.server) : undefined;
-  if (!isRecord(entry) || !server) return [];
+/** The row every list entry starts from; undefined for one without an identity or a restore. */
+function facts(entry: unknown): (GrantRowFacts & { raw: Record<string, unknown> }) | undefined {
+  if (!isRecord(entry)) return undefined;
+  const rowId = text(entry.rowId);
+  const restore = isRecord(entry.restore) && text(entry.restore.kind) ? entry.restore : undefined;
+  return rowId && restore
+    ? {
+        raw: entry,
+        rowId,
+        rules: strings(entry.rules),
+        unused: entry.unused === true,
+        restore: restore as GrantChange
+      }
+    : undefined;
+}
+
+function readConnection(value: unknown): GrantConnectionView[] {
+  const row = facts(value);
+  const server = row && text(row.raw.server);
+  if (!row || !server) return [];
+  const { raw: entry, ...shared } = row;
   const tools = (Array.isArray(entry.tools) ? entry.tools : []).flatMap((tool) => {
     const name = isRecord(tool) ? text(tool.name) : undefined;
     if (!isRecord(tool) || !name) return [];
@@ -152,52 +208,79 @@ function readConnection(entry: unknown): GrantConnectionView[] {
       connected: entry.connected === true,
       allTools: entry.allTools === true,
       tools,
-      ...facts(entry)
+      ...shared
     }
   ];
 }
 
-function readFolder(entry: unknown): GrantFolderView[] {
-  const path = isRecord(entry) ? text(entry.path) : undefined;
-  const level = isRecord(entry)
-    ? FOLDER_LEVELS.find((candidate) => candidate === entry.level)
-    : undefined;
-  if (!isRecord(entry) || !path || !level) return [];
-  return [{ path, label: text(entry.label) ?? path, level, ...facts(entry) }];
+function readFolder(value: unknown): GrantFolderView[] {
+  const row = facts(value);
+  const path = row && text(row.raw.path);
+  const level = row && FOLDER_LEVELS.find((candidate) => candidate === row.raw.level);
+  if (!row || !path || !level) return [];
+  const { raw, ...shared } = row;
+  return [{ path, label: text(raw.label) ?? path, level, ...shared }];
 }
 
-function readCommand(entry: unknown): GrantCommandView[] {
-  const command = isRecord(entry) ? text(entry.command) : undefined;
-  return isRecord(entry) && command
-    ? [{ command, pattern: entry.pattern === true, ...facts(entry) }]
-    : [];
+function readSite(value: unknown): GrantSiteView[] {
+  const row = facts(value);
+  const mode = row?.raw.mode;
+  if (!row || (mode !== "fetch" && mode !== "browser")) return [];
+  const { raw, ...shared } = row;
+  const host = text(raw.host);
+  return [{ mode, ...(host ? { host } : {}), ...shared }];
 }
 
-function readOther(entry: unknown): GrantOtherView[] {
-  if (typeof entry === "string") {
-    return entry ? [{ rule: entry, label: entry, rules: [entry], unused: false }] : [];
-  }
-  const rule = isRecord(entry) ? text(entry.rule) : undefined;
-  return isRecord(entry) && rule
-    ? [{ rule, label: text(entry.label) ?? rule, ...facts(entry, rule) }]
-    : [];
+function readCommand(value: unknown): GrantCommandView[] {
+  const row = facts(value);
+  const command = row && text(row.raw.command);
+  if (!row || !command) return [];
+  const { raw, ...shared } = row;
+  return [{ command, pattern: raw.pattern === true, ...shared }];
+}
+
+function readOther(value: unknown): GrantOtherView[] {
+  const row = facts(value);
+  const rule = row && text(row.raw.rule);
+  if (!row || !rule) return [];
+  const { raw, ...shared } = row;
+  return [{ rule, label: text(raw.label) ?? rule, ...shared }];
 }
 
 function readSections(value: unknown): GrantSectionsView {
   if (!isRecord(value)) return EMPTY_GRANT_SECTIONS;
   const list = (entry: unknown): unknown[] => (Array.isArray(entry) ? entry : []);
   const web = isRecord(value.web) ? value.web : {};
+  const search = facts(web.search);
   return {
     connections: list(value.connections).flatMap(readConnection),
     folders: list(value.folders).flatMap(readFolder),
     web: {
-      search: web.search === true,
-      fetchDomains: strings(web.fetchDomains),
-      browserDomains: strings(web.browserDomains)
+      ...(search
+        ? {
+            search: {
+              rowId: search.rowId,
+              rules: search.rules,
+              unused: search.unused,
+              restore: search.restore
+            }
+          }
+        : {}),
+      sites: list(web.sites).flatMap(readSite)
     },
     commands: list(value.commands).flatMap(readCommand),
     other: list(value.other).flatMap(readOther)
   };
+}
+
+function readDiff(value: unknown): GrantDiff | undefined {
+  return isRecord(value)
+    ? {
+        added: new Set(strings(value.added)),
+        changed: new Set(strings(value.changed)),
+        removed: readSections(value.removed)
+      }
+    : undefined;
 }
 
 /** A `describeAgentGrants` result; null for a failure. */
@@ -220,10 +303,12 @@ export function readGrantsDescription(result: unknown): GrantsDescriptionView | 
       }
     ];
   });
+  const diff = readDiff(result.diff);
   return {
     summary: typeof result.summary === "string" ? result.summary : "",
     items,
-    sections: readSections(result.sections)
+    sections: readSections(result.sections),
+    ...(diff ? { diff } : {})
   };
 }
 
@@ -244,20 +329,6 @@ export type GrantChange =
   | { kind: "commandPattern"; text: string; add: boolean }
   | { kind: "removeRule"; rule: string }
   | { kind: "addRules"; rules: string[] };
-
-/** The runtime's name for the rule that allows every website (`classifyGrant`). */
-export const ANY_WEBSITE = "*";
-
-/** The `domain` change for one site; "All websites" names no host. */
-export function siteChange(
-  domain: string,
-  mode: "fetch" | "browser",
-  add: boolean
-): Extract<GrantChange, { kind: "domain" }> {
-  return domain === ANY_WEBSITE
-    ? { kind: "domain", mode, add }
-    : { kind: "domain", mode, host: domain, add };
-}
 
 /** An `editAgentGrants` result: the new grant list; null for a failure. */
 export function readEditedGrants(result: unknown): string[] | null {

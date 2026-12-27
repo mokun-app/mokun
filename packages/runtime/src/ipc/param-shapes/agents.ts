@@ -41,7 +41,12 @@ export const AGENTS_PARAM_SHAPES: ParamShapes<IpcAgentMethods> = {
   listAgentTemplates: { "locale?": "string" },
   draftAgent: { text: "string", "projectId?": "string", "locale?": "string", "model?": "object" },
   previewAgentTrigger: { trigger: "object", "count?": "int", "locale?": "string" },
-  describeAgentGrants: { grants: "array", "locale?": "string", "lastUsed?": "object" },
+  describeAgentGrants: {
+    grants: "array",
+    "saved?": "array",
+    "locale?": "string",
+    "lastUsed?": "object"
+  },
   editAgentGrants: { grants: "array", change: "object" },
   listScheduledWorkspaces: { paths: "array", "slots?": "int" },
   getAgentsStatus: null,

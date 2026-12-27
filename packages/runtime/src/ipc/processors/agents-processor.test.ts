@@ -371,15 +371,24 @@ describe("grant editor routes", () => {
       [false, "destructive"]
     ]);
     expect(sections.folders).toMatchObject([{ path: "/Users/me/a", level: "readWrite" }]);
-    expect(sections.web).toEqual({
-      search: true,
-      fetchDomains: ["example.com"],
-      browserDomains: ["example.org"]
+    expect(sections.web).toMatchObject({
+      search: { rowId: "search", rules: ["WebSearch"], unused: true },
+      sites: [
+        { mode: "fetch", host: "example.com" },
+        { mode: "browser", host: "example.org" }
+      ]
     });
     expect(sections.commands).toEqual([
-      { command: "npm test:*", pattern: true, rules: ["Bash(npm test:*)"], unused: false }
+      {
+        rowId: "command:npm test:*",
+        command: "npm test:*",
+        pattern: true,
+        rules: ["Bash(npm test:*)"],
+        restore: { kind: "addRules", rules: ["Bash(npm test:*)"] },
+        unused: false
+      }
     ]);
-    expect(sections.other).toEqual(["Read"]);
+    expect(sections.other).toMatchObject([{ rowId: "other:Read", rule: "Read", rules: ["Read"] }]);
     expect(items.find((i) => i.rule === "WebSearch")?.unused).toBe(true);
     expect(items.find((i) => i.rule === "Bash(npm test:*)")?.unused).toBe(false);
   });

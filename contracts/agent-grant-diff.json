@@ -1,0 +1,208 @@
+{
+  "saved": [
+    "mcp__notes__list",
+    "Read(//Users/alice/In/**)",
+    "Delete(//Users/alice/Out/**)",
+    "WebSearch",
+    "WebFetch",
+    "browser(domain:example.org)",
+    "Bash(ls \\*)",
+    "Bash(git log *)",
+    "some_new_tool"
+  ],
+  "draft": [
+    "Read(//Users/alice/In/**)",
+    "Edit(//Users/alice/In/**)",
+    "WebFetch(domain:example.com)",
+    "Bash(git log *)"
+  ],
+  "description": {
+    "summary": "Without asking you, this automation may read files in //Users/alice/In/**, change files in //Users/alice/In/**, open pages on example.com and run git log. Everything else asks first.",
+    "items": [
+      {
+        "rule": "Read(//Users/alice/In/**)",
+        "section": "files",
+        "family": "files_read",
+        "access": "read",
+        "label": "reading …/In/**",
+        "subject": "//Users/alice/In/**",
+        "unused": false
+      },
+      {
+        "rule": "Edit(//Users/alice/In/**)",
+        "section": "files",
+        "family": "files_write",
+        "access": "write",
+        "label": "editing notebook //Users/alice/In/**",
+        "subject": "//Users/alice/In/**",
+        "unused": false
+      },
+      {
+        "rule": "WebFetch(domain:example.com)",
+        "section": "web",
+        "family": "web_fetch",
+        "access": "read",
+        "label": "fetching example.com/",
+        "subject": "example.com",
+        "unused": false
+      },
+      {
+        "rule": "Bash(git log *)",
+        "section": "commands",
+        "family": "shell",
+        "access": "write",
+        "label": "running: git log",
+        "subject": "git log",
+        "pattern": true,
+        "unused": false
+      }
+    ],
+    "sections": {
+      "connections": [],
+      "folders": [
+        {
+          "rowId": "folder:/Users/alice/In",
+          "rules": ["Read(//Users/alice/In/**)", "Edit(//Users/alice/In/**)"],
+          "unused": false,
+          "restore": {
+            "kind": "addRules",
+            "rules": ["Read(//Users/alice/In/**)", "Edit(//Users/alice/In/**)"]
+          },
+          "path": "/Users/alice/In",
+          "label": "In",
+          "level": "readWrite"
+        }
+      ],
+      "web": {
+        "sites": [
+          {
+            "rowId": "fetch:example.com",
+            "rules": ["WebFetch(domain:example.com)"],
+            "unused": false,
+            "restore": {
+              "kind": "addRules",
+              "rules": ["WebFetch(domain:example.com)"]
+            },
+            "mode": "fetch",
+            "host": "example.com"
+          }
+        ]
+      },
+      "commands": [
+        {
+          "rowId": "command:git log:*",
+          "rules": ["Bash(git log *)"],
+          "unused": false,
+          "restore": {
+            "kind": "addRules",
+            "rules": ["Bash(git log *)"]
+          },
+          "command": "git log:*",
+          "pattern": true
+        }
+      ],
+      "other": []
+    },
+    "diff": {
+      "added": ["fetch:example.com"],
+      "changed": ["folder:/Users/alice/In"],
+      "removed": {
+        "connections": [
+          {
+            "rowId": "connection:notes",
+            "rules": ["mcp__notes__list"],
+            "unused": false,
+            "restore": {
+              "kind": "addRules",
+              "rules": ["mcp__notes__list"]
+            },
+            "server": "notes",
+            "label": "Notes",
+            "connected": false,
+            "allTools": false,
+            "tools": [
+              {
+                "name": "mcp_notes_list",
+                "label": "Notes: List",
+                "allowed": true
+              }
+            ]
+          }
+        ],
+        "folders": [
+          {
+            "rowId": "folder:/Users/alice/Out",
+            "rules": ["Delete(//Users/alice/Out/**)"],
+            "unused": false,
+            "restore": {
+              "kind": "addRules",
+              "rules": ["Delete(//Users/alice/Out/**)"]
+            },
+            "path": "/Users/alice/Out",
+            "label": "Out",
+            "level": "delete"
+          }
+        ],
+        "web": {
+          "search": {
+            "rowId": "search",
+            "rules": ["WebSearch"],
+            "unused": false,
+            "restore": {
+              "kind": "addRules",
+              "rules": ["WebSearch"]
+            }
+          },
+          "sites": [
+            {
+              "rowId": "fetch:*",
+              "rules": ["WebFetch"],
+              "unused": false,
+              "restore": {
+                "kind": "addRules",
+                "rules": ["WebFetch"]
+              },
+              "mode": "fetch"
+            },
+            {
+              "rowId": "browser:example.org",
+              "rules": ["browser(domain:example.org)"],
+              "unused": false,
+              "restore": {
+                "kind": "addRules",
+                "rules": ["browser(domain:example.org)"]
+              },
+              "mode": "browser",
+              "host": "example.org"
+            }
+          ]
+        },
+        "commands": [
+          {
+            "rowId": "command:ls *",
+            "rules": ["Bash(ls \\*)"],
+            "unused": false,
+            "restore": {
+              "kind": "addRules",
+              "rules": ["Bash(ls \\*)"]
+            },
+            "command": "ls *"
+          }
+        ],
+        "other": [
+          {
+            "rowId": "other:some_new_tool",
+            "rules": ["some_new_tool"],
+            "unused": false,
+            "restore": {
+              "kind": "addRules",
+              "rules": ["some_new_tool"]
+            },
+            "rule": "some_new_tool",
+            "label": "working on the next step"
+          }
+        ]
+      }
+    }
+  }
+}

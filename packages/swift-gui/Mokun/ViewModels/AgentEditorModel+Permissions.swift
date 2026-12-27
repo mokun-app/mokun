@@ -31,33 +31,24 @@ extension AgentEditorModel {
         summaryTask?.cancel()
         let grants = draft.grants
         let offers = (grantSuggestions.map(\.rule) + testRunSuggestions).filter { !grants.contains($0) }
+        let saved = draft.isNew || isReadOnly ? nil : savedGrants
         summaryTask = Task { [weak self] in
             if debounce > .zero { try? await Task.sleep(for: debounce) }
             guard let self, !Task.isCancelled else { return }
-            guard let description = try? await self.api.describeGrants(grants), !Task.isCancelled else { return }
+            guard let description = try? await self.api.describeGrants(grants, saved: saved), !Task.isCancelled else { return }
             self.permissions.summary = description.summary
             self.permissions.sections = description.sections
-            await self.describeSavedGrants(current: grants, described: description.sections)
+            self.permissions.diff = saved.flatMap { saved in description.diff.map { AgentSavedDiff(saved: saved, changes: $0) } }
             for item in description.items {
                 self.permissions.labels[item.rule] = item.label
                 self.permissions.items[item.rule] = item
             }
-            if !offers.isEmpty, let extra = try? await self.api.describeGrants(offers), !Task.isCancelled {
+            if !offers.isEmpty, let extra = try? await self.api.describeGrants(offers, saved: nil), !Task.isCancelled {
                 for item in extra.items {
                     self.permissions.labels[item.rule] = item.label
                     self.permissions.items[item.rule] = item
                 }
             }
-        }
-    }
-
-    /// Keeps the sections of the saved grants at hand: the draft's own when nothing changed, else one more ask.
-    private func describeSavedGrants(current: [String], described: AgentGrantSections) async {
-        let saved = savedGrants
-        if saved == current {
-            permissions.saved = AgentSavedSections(grants: saved, sections: described)
-        } else if permissions.saved?.grants != saved, let old = try? await api.describeGrants(saved), !Task.isCancelled {
-            permissions.saved = AgentSavedSections(grants: saved, sections: old.sections)
         }
     }
 
@@ -101,13 +92,6 @@ extension AgentEditorModel {
         permissions.proposed.removeAll { rules.contains($0) }
     }
 
-    /// Takes away a chip: by its rule when the runtime sent one, else by its text.
-    func remove(_ entry: AgentGrantEntry, web: AgentWebKind?) {
-        if !entry.rules.isEmpty { return removeRules(entry.rules) }
-        guard let web else { return apply(.command(text: entry.text ?? "", on: false)) }
-        apply(.domain(kind: web, text: entry.text, on: false))
-    }
-
     /// A rule the runtime or a dry run proposed: added; the editor marks it as new until the agent is saved.
     func allow(_ rules: [String]) {
         apply(.addRules(rules))
@@ -128,11 +112,8 @@ extension AgentEditorModel {
 
     /// The editor's chips, marked against the saved grants (a never-saved agent has nothing to compare with).
     var grantDiff: AgentGrantDiff {
-        let saved = draft.isNew || isReadOnly || permissions.saved?.grants != savedGrants ? nil : permissions.saved?.sections
-        let labels = permissions.labels.merging(draft.grantLabels) { runtime, _ in runtime }
-        return AgentGrantDiff.make(saved: saved, draft: permissions.sections) { entry in
-            AgentGrantText.line(for: entry.rules.first ?? "", labels: labels).primary
-        }
+        let current = draft.isNew || isReadOnly || permissions.diff?.saved != savedGrants ? nil : permissions.diff?.changes
+        return AgentGrantDiff.make(draft: permissions.sections, changes: current)
     }
 
     /// Puts the grants back to the saved ones; changes already on their way finish first.
@@ -182,20 +163,20 @@ extension AgentEditorModel {
                 label: connection.label,
                 hint: nil,
                 change: nil,
-                chipID: "connection|\(connection.server)",
+                chipKind: .connection(server: connection.server),
                 listsToolsOf: connection.server
             )
         }
-        if !sections.searchOn {
-            offers.append(AgentGrantOffer(id: "search", group: .web, label: String(localized: "Web search"), hint: nil, change: .webSearch(true), chipID: "search"))
+        if sections.search == nil {
+            offers.append(AgentGrantOffer(id: "search", group: .web, label: String(localized: "Web search"), hint: nil, change: .webSearch(true), chipKind: .search))
         }
         if !sections.fetch.contains(where: { $0.text == nil }) {
-            offers.append(AgentGrantOffer(id: "fetch|any", group: .web, label: String(localized: "All websites"), hint: nil, change: .domain(kind: .fetch, text: nil, on: true), chipID: "fetch|any"))
+            offers.append(AgentGrantOffer(id: "fetch|any", group: .web, label: String(localized: "All websites"), hint: nil, change: .domain(kind: .fetch, text: nil, on: true), chipKind: .fetch(host: nil)))
         }
-        let removed = Set(diff.items.filter { $0.status == .removed }.map(\.id))
+        let removed = Set(diff.items.filter { $0.status == .removed }.map(\.kind))
         var seen = Set<String>()
         return offers.filter { offer in
-            if let chipID = offer.chipID, removed.contains(chipID) { return false }
+            if let kind = offer.chipKind, removed.contains(kind) { return false }
             return seen.insert(offer.id).inserted
         }
     }
