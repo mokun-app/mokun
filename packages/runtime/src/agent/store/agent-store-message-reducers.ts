@@ -4,6 +4,7 @@
  * out from `agent-store.ts` so the store class stays a thin façade over these
  * behaviors (AGENTS.md: extract message reducers).
  */
+import { collapseOpenTurnRails } from "../presentation/turn-rail-owner.js";
 import { isPreview } from "../presentation/preview-step.js";
 import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 import type {
@@ -96,7 +97,8 @@ export function applySteeredUserMessageState(
   return {
     ...prev,
     messages: capMessages([
-      ...messages,
+      // The turn above the steered bubble is finished: its steps sit on one row.
+      ...collapseOpenTurnRails(messages),
       { ...meta, role: "user", text, agentId: "main", ...(fromSession ? { fromSession } : {}) }
     ]),
     // Nowhere to attach the earlier steps: keep them live rather than drop them.

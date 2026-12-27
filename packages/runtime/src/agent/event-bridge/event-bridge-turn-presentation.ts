@@ -11,6 +11,7 @@ import {
   buildDeliverableFiles,
   openTurnMessages
 } from "../presentation/build-deliverable-files.js";
+import { collapseOpenTurnRails } from "../presentation/turn-rail-owner.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { stepPhrasesOf } from "../presentation/live-step-fields.js";
 import {
@@ -135,6 +136,11 @@ export function finalizeUserTurnPresentation(
     committedAssistant?.reasoning,
     terminalPhase
   );
+  // An answer the run went on past holds a rail the final one repeats. Folded only now:
+  // until the run ends the last answer can still be retracted, rail and all.
+  const { messages } = store.getState();
+  const folded = collapseOpenTurnRails(messages);
+  if (folded !== messages) store.setState((prev) => ({ ...prev, messages: folded }));
 }
 
 /**

@@ -13,6 +13,7 @@ import { buildTurnGroups } from "./build-turn-groups.js";
 import {
   lastAssistantIndex,
   listUserTurnSpans,
+  railedRows,
   reconstructTurnSteps,
   type TurnSpan
 } from "./turn-presentation-reconstruct.js";
@@ -20,7 +21,12 @@ import { authoredAnswerText } from "../../utils/authored-answer-text.js";
 import { backfillLegacyRows } from "./legacy-row-backfill.js";
 import { supersedeToolRows } from "./superseded-tool-rows.js";
 import { upgradeToolMessages } from "./turn-presentation-tool-backfill.js";
-import { completeStoredRails, linkRailAnswers } from "./turn-presentation-rail-backfill.js";
+import {
+  completeStoredRails,
+  linkRailAnswers,
+  type CompletedRails
+} from "./turn-presentation-rail-backfill.js";
+import { collapseSpanRails, paintsAnswer } from "./turn-rail-owner.js";
 import { backfillFailureViews } from "./failure-view.js";
 import { backfillSubAgentLinks } from "./sub-agent-links.js";
 import { backfillLegacySubAgentRuns } from "./sub-agent-legacy-runs.js";
@@ -38,44 +44,57 @@ export interface TurnPresentationMigrateResult {
   changed: boolean;
 }
 
-/** Each user turn's last assistant gets its turn presentation: normalized when stored, rebuilt from its rows when not. Returns the upgrade count. */
+/** A last assistant without a rail gets one rebuilt from the rows no earlier rail shows. */
+function rebuildMissingRail(
+  next: StoreMessage[],
+  span: TurnSpan,
+  assistantIndex: number,
+  rails: CompletedRails
+): boolean {
+  const assistant = next[assistantIndex]!;
+  if (hasTurnPresentation(assistant)) return false;
+  const rest = { start: Math.max(span.start, rails.lastRailed + 1), end: span.end };
+  const steps = reconstructTurnSteps(next, rest).filter(
+    (step) => !step.toolCallId || !rails.covered.has(step.toolCallId)
+  );
+  if (steps.length === 0) return false;
+  const turnPresentation = withDeliverableFiles(
+    buildMigratedTurnPresentation(assistant, steps),
+    next.slice(span.start, span.end)
+  );
+  next[assistantIndex] = { ...assistant, turnPresentation };
+  return true;
+}
+
+/** Gives the turn's stored rail what rails written today have. True when the stored turn changed. */
+function normalizeRailOwner(next: StoreMessage[], span: TurnSpan): boolean {
+  const ownerIndex = railedRows(next, span).at(-1);
+  if (ownerIndex === undefined) return false;
+  const owner = next[ownerIndex]!;
+  const normalized = normalizeTerminalTurnPresentation(owner, owner.turnPresentation!);
+  const withGroups = withTurnGroups(normalized);
+  const owned = withAnswerOwners(withGroups, next, span);
+  const grouped = withDeliverableFiles(withDiffTotals(owned), next.slice(span.start, span.end));
+  if (grouped === owner.turnPresentation) return false;
+  next[ownerIndex] = { ...owner, turnPresentation: grouped };
+  // Adding derived fields alone is not an upgrade of the stored turn; naming an answer's
+  // owner is.
+  return normalized !== owner.turnPresentation || owned !== withGroups;
+}
+
+/** Each user turn ends with one rail: completed, rebuilt where missing, on one row. */
 function upgradeAssistantTurns(next: StoreMessage[]): number {
   let upgradedAssistants = 0;
   for (const span of listUserTurnSpans(next)) {
     const assistantIndex = lastAssistantIndex(next, span);
     if (assistantIndex < 0) continue;
     const rails = completeStoredRails(next, span, assistantIndex);
-    upgradedAssistants += rails.changed;
-    const assistant = next[assistantIndex]!;
-    if (hasTurnPresentation(assistant)) {
-      const normalized = normalizeTerminalTurnPresentation(assistant, assistant.turnPresentation!);
-      const withGroups = withTurnGroups(normalized);
-      const owned = withAnswerOwners(withGroups, next, span);
-      const grouped = withDeliverableFiles(withDiffTotals(owned), next.slice(span.start, span.end));
-      if (grouped !== assistant.turnPresentation) {
-        next[assistantIndex] = { ...assistant, turnPresentation: grouped };
-        // Adding derived fields alone is not an upgrade of the stored turn; naming an
-        // answer's owner is.
-        if (normalized !== assistant.turnPresentation || owned !== withGroups) {
-          upgradedAssistants += 1;
-        }
-      }
-      continue;
-    }
-
-    // Rows an earlier rail of the turn shows are not rebuilt into a second one.
-    const rest = { start: Math.max(span.start, rails.lastRailed + 1), end: span.end };
-    const steps = reconstructTurnSteps(next, rest).filter(
-      (step) => !step.toolCallId || !rails.covered.has(step.toolCallId)
-    );
-    if (steps.length === 0) continue;
-
-    const turnPresentation = withDeliverableFiles(
-      buildMigratedTurnPresentation(assistant, steps),
-      next.slice(span.start, span.end)
-    );
-    next[assistantIndex] = { ...assistant, turnPresentation };
-    upgradedAssistants += 1;
+    const rebuilt = rebuildMissingRail(next, span, assistantIndex, rails);
+    const folded = collapseSpanRails(next, span);
+    upgradedAssistants += rails.changed + (rebuilt || folded ? 1 : 0);
+    // A rail rebuilt here already has everything.
+    if (rebuilt && !folded) continue;
+    if (normalizeRailOwner(next, span)) upgradedAssistants += 1;
   }
   return upgradedAssistants;
 }
@@ -141,14 +160,6 @@ function withAnswerOwners(
     return { ...step, messageId: owner.id };
   });
   return changed ? { ...presentation, steps } : presentation;
-}
-
-function paintsAnswer(summary: string, text: string): boolean {
-  const painted = summary.trim();
-  if (painted === text) return true;
-  return (
-    painted.endsWith("…") && text.length > painted.length && text.startsWith(painted.slice(0, -1))
-  );
 }
 
 /**

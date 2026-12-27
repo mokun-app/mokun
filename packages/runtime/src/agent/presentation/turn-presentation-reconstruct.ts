@@ -45,6 +45,16 @@ export function listUserTurnSpans(messages: readonly StoreMessage[]): TurnSpan[]
   return spans;
 }
 
+/** Indices of the span's assistant rows that carry a rail, in transcript order. */
+export function railedRows(messages: readonly StoreMessage[], span: TurnSpan): number[] {
+  const railed: number[] = [];
+  for (let i = span.start; i < span.end; i++) {
+    const message = messages[i]!;
+    if (message.role === "assistant" && message.turnPresentation?.steps?.length) railed.push(i);
+  }
+  return railed;
+}
+
 export function lastAssistantIndex(messages: readonly StoreMessage[], span: TurnSpan): number {
   for (let i = span.end - 1; i >= span.start; i--) {
     if (messages[i]!.role === "assistant") return i;

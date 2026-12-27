@@ -10,6 +10,7 @@ import { turnCollapseFields } from "./build-turn-collapse-summary.js";
 import { stripXmlToolCallMarkup } from "./formatters/xml-tool-markup.js";
 import {
   isToolMessage,
+  railedRows,
   reconstructToolStep,
   reconstructTurnSteps,
   type TurnSpan
@@ -120,7 +121,10 @@ function withRowSteps(
 }
 
 /** A rail with other steps: everything read off them is rebuilt. */
-function withSteps(rail: LiveTurnPresentation, steps: TurnStepSnapshot[]): LiveTurnPresentation {
+export function withSteps(
+  rail: LiveTurnPresentation,
+  steps: TurnStepSnapshot[]
+): LiveTurnPresentation {
   const {
     collapseSummary: _summary,
     collapsePhrases: _phrases,
@@ -133,7 +137,7 @@ function withSteps(rail: LiveTurnPresentation, steps: TurnStepSnapshot[]): LiveT
 }
 
 /** A rail stored before the Files Changed card gets it. */
-function withFilesChanged(rail: LiveTurnPresentation): LiveTurnPresentation {
+export function withFilesChanged(rail: LiveTurnPresentation): LiveTurnPresentation {
   if (rail.filesChanged) return rail;
   const filesChanged = buildFilesChangedSummary(rail.steps);
   return filesChanged ? { ...rail, filesChanged } : rail;
@@ -156,11 +160,7 @@ export function completeStoredRails(
   span: TurnSpan,
   lastAssistant: number
 ): CompletedRails {
-  const railed: number[] = [];
-  for (let i = span.start; i < span.end; i++) {
-    const message = next[i]!;
-    if (message.role === "assistant" && message.turnPresentation?.steps?.length) railed.push(i);
-  }
+  const railed = railedRows(next, span);
   const lastRailed = railed.at(-1) ?? -1;
   const covered = new Set<string>();
   if (lastRailed < 0) return { lastRailed, covered, changed: 0 };

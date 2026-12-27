@@ -99,9 +99,10 @@ export type StoreMessage = {
    */
   harnessBlocks?: HarnessTextBlock[];
   /**
-   * Finished-turn step timeline attached to the turn-final assistant message.
-   * Survives session restore so Swift can collapse/expand the same steps
-   * that were shown live (Claude/Cursor-style).
+   * Finished-turn step timeline. At most one assistant row per user turn carries it: the latest
+   * one that has any, holding every step of the turn (`turn-rail-owner.ts`). Clients take it as
+   * it is and never merge or dedupe rails. It survives session restore, so clients fold the same
+   * steps that were shown live.
    */
   turnPresentation?: LiveTurnPresentation;
   /**
