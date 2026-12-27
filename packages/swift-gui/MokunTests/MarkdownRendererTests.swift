@@ -550,12 +550,4 @@ final class MarkdownRendererTests: XCTestCase {
         let text = "İlk satır\n\n```Mermaid\ngraph TD\nA --> B\n```\n\nDone."
         XCTAssertTrue(StreamingMarkdownReveal.visibleTarget(from: text).contains("Done."))
     }
-
-    func testReasoningStripsGemmaChannelContainer() {
-        XCTAssertEqual(displayableReasoningText("<channel>thought\nNeed sources"), "Need sources")
-        XCTAssertEqual(
-            displayableReasoningText("<channel>analysis<message>Need sources</message></channel>"),
-            "Need sources"
-        )
-    }
 }

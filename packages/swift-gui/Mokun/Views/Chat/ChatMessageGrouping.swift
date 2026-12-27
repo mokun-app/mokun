@@ -1,4 +1,5 @@
 import Foundation
+import MokunGUIKit
 
 enum MessageBlock: Identifiable {
     case user(StoreMessage)

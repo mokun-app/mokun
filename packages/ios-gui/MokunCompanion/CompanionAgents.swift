@@ -74,10 +74,8 @@ struct CompanionAgentWaiting: Decodable, Equatable, Identifiable {
         dryRun = c.lenient(DryRunAsk.self, .dryRun)
     }
 
-    /// What the run asks for, in the words a person reads.
-    var askLabel: String? {
-        [toolLabel, toolName].compactMap { $0 }.first { !$0.isEmpty }
-    }
+    /// What the run asks for, in the words a person reads; nil when only the tool's raw name came.
+    var askLabel: String? { toolLabel?.nilIfEmpty }
 }
 
 /// One agent of the visible scopes (`agentsStatus.agents`).

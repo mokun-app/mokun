@@ -30,7 +30,7 @@ object StateSnapshots {
         val item = row as? JsonObject ?: return@mapNotNull null
         val id = item.string("sessionId") ?: return@mapNotNull null
         val agent = item.string("agent").orEmpty()
-        Waiting(id, item.string("title") ?: agent, listOf(item.string("toolLabel"), item.string("toolName")).firstOrNull { !it.isNullOrEmpty() })
+        Waiting(id, item.string("title") ?: agent, item.string("toolLabel")?.takeIf { it.isNotEmpty() })
     }
 
     /** `listAgentInbox`'s `runs`; null when the computer refused. */

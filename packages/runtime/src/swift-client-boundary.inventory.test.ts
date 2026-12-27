@@ -4,7 +4,7 @@
  * tool rows read the runtime's presentation, never a tool-name table.
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -25,6 +25,19 @@ const SWIFT_CLIENT_SOURCE_ROOTS = [
   "packages/ios-gui/MokunShare",
   "packages/MokunGUIKit/Sources"
 ].map((rel) => path.join(REPO_ROOT, rel));
+
+/** Android app and library sources; their tests may name tools. */
+const ANDROID_SOURCE_ROOTS = ["app", "client", "design", "kit", "speech"].map((module) =>
+  path.join(REPO_ROOT, "packages/android-gui", module, "src/main")
+);
+
+function walkKotlin(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const abs = path.join(dir, entry.name);
+    if (entry.isDirectory()) return walkKotlin(abs);
+    return entry.name.endsWith(".kt") ? [abs] : [];
+  });
+}
 
 /**
  * Apple APIs whose callback runs off the main thread and whose block type is not
@@ -155,19 +168,20 @@ describe("Swift client boundary inventory (Phase 2)", () => {
     expect(hits).toEqual([]);
   });
 
-  it("adds no tool-name table to the Mac or the shared kit", () => {
+  it("adds no tool-name table to any native client", () => {
     // The runtime's presentation words and draws a tool row; a client that maps tool names
     // to labels, icons or behaviour repeats it. Shrink-only: a new or stale row fails.
-    const ALLOWED: Record<string, string> = {
-      "packages/swift-gui/Mokun/Views/Chat/TurnToolResultPreviewSupport.swift":
-        "which rows may name the pages they read while no typed body has arrived"
-    };
+    const ALLOWED: Record<string, string> = {};
     const found: Record<string, string[]> = {};
-    for (const root of ["packages/swift-gui/Mokun", "packages/MokunGUIKit/Sources"]) {
-      for (const abs of walkSwift(path.join(REPO_ROOT, root))) {
-        const rel = path.relative(REPO_ROOT, abs).split(path.sep).join("/");
-        if (rel.includes("/Resources/")) continue;
+    const sources = [
+      ...SWIFT_CLIENT_SOURCE_ROOTS.map((root) => walkSwift(root)),
+      ANDROID_SOURCE_ROOTS.flatMap((root) => walkKotlin(root))
+    ];
+    for (const files of sources) {
+      expect(files.length).toBeGreaterThan(0);
+      for (const abs of files) {
         const names = toolNameLiterals(readFileSync(abs, "utf8"));
+        const rel = path.relative(REPO_ROOT, abs).split(path.sep).join("/");
         if (names.length >= TOOL_NAME_TABLE_MIN) found[rel] = names;
       }
     }
@@ -179,6 +193,14 @@ describe("Swift client boundary inventory (Phase 2)", () => {
     const table = `case "workspace_read", "workspace_create", "web_search", "web_fetch": return`;
     expect(toolNameLiterals(table)).toHaveLength(TOOL_NAME_TABLE_MIN);
     expect(toolNameLiterals(`// ${table}`)).toEqual([]);
+  });
+
+  it("finds tool-name literals in Kotlin code, not in comments or raw strings", () => {
+    const table =
+      'val labels = mapOf("workspace_read" to 1, "workspace_create" to 2, "web_search" to 3, "web_fetch" to 4)';
+    expect(toolNameLiterals(table)).toHaveLength(TOOL_NAME_TABLE_MIN);
+    expect(toolNameLiterals(`/* ${table} */`)).toEqual([]);
+    expect(toolNameLiterals(`val help = """\n${table}\n"""`)).toEqual([]);
   });
 
   it("builds no step rail from transcript rows: the runtime sends the turn's", () => {

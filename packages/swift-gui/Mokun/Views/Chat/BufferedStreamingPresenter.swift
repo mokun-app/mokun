@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import Observation
+import MokunGUIKit
 
 /// Paces streamed LLM text into a smooth ~60fps typewriter reveal. Answer and
 /// reasoning are two channels over the same mechanism, so neither costs more

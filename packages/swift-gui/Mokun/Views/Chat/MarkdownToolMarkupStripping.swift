@@ -1,82 +1,9 @@
 // Chat/MarkdownToolMarkupStripping.swift
-// Container tags and structured envelopes that stored reasoning can still carry, plus the
-// reasoning and inline-markdown render caches.
+// The bounded live-reasoning tail and the inline-markdown render cache.
 
 import MokunGUIKit
 import Foundation
 import os
-
-// Compiled once: reasoning is sanitized on every live patch and parent body.
-private func makeMarkupRegex(_ pattern: String) -> NSRegularExpression? {
-    try? NSRegularExpression(pattern: pattern)
-}
-
-private func replacingMarkupMatches(
-    _ regex: NSRegularExpression?,
-    in text: String,
-    with template: String = ""
-) -> String {
-    guard let regex else { return text }
-    return regex.stringByReplacingMatches(
-        in: text,
-        range: NSRange(location: 0, length: (text as NSString).length),
-        withTemplate: template
-    )
-}
-
-private let closedChannelTagRegex = try? NSRegularExpression(pattern: #"<channel\|>"#, options: [.caseInsensitive])
-private let channelTokenRegexes: [NSRegularExpression?] = [
-    makeMarkupRegex(#"<\|?channel\|?>\s*(?:(?:thought|analysis|commentary|final)\b)?\s*(?:<\|?message\|?>)?"#),
-    makeMarkupRegex(#"</channel>"#),
-    makeMarkupRegex(#"</?message>|<\|(?:message|end)\|>"#),
-]
-private let thinkingTagRegex = makeMarkupRegex(#"</?thinking>"#)
-private let thinkTagRegex = makeMarkupRegex(#"</?think>"#)
-
-private func stripChannelMarkupTokens(_ text: String) -> String {
-    var result = replacingMarkupMatches(closedChannelTagRegex, in: text, with: "<channel>final\n")
-    for regex in channelTokenRegexes { result = replacingMarkupMatches(regex, in: result) }
-    return result.trimmingCharacters(in: .whitespacesAndNewlines)
-}
-
-func stripReasoningContainerTags(_ text: String) -> String {
-    guard text.utf8.contains(UInt8(ascii: "<")) else {
-        return text.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-    var result = stripChannelMarkupTokens(text)
-    result = replacingMarkupMatches(thinkingTagRegex, in: result)
-    result = replacingMarkupMatches(thinkTagRegex, in: result)
-    return result.trimmingCharacters(in: .whitespacesAndNewlines)
-}
-
-func looksLikeStructuredToolEnvelope(_ text: String) -> Bool {
-    // End checks walk only the edges; the body scans run for JSON-shaped text only.
-    guard text.first(where: { !$0.isWhitespace }) == "{",
-          text.last(where: { !$0.isWhitespace }) == "}" else { return false }
-    guard text.contains("\"tool_calls\"") else { return false }
-    return text.contains("\"reasoning\"") || text.contains("\"final_message\"")
-}
-
-func displayableReasoningText(_ text: String?) -> String {
-    guard let text, !text.isEmpty else { return "" }
-    // One live think is sanitized by several rail helpers per patch; the memo
-    // turns those repeats into one pass. Short texts are cheaper than the lookup.
-    let memoize = text.utf8.count >= displayableReasoningMemoMinBytes
-    let key = text as NSString
-    if memoize, let hit = displayableReasoningCache.object(forKey: key) { return hit as String }
-    let trimmed = stripReasoningContainerTags(text.trimmingCharacters(in: .whitespacesAndNewlines))
-    let result = trimmed.isEmpty || looksLikeStructuredToolEnvelope(trimmed) ? "" : trimmed
-    if memoize { displayableReasoningCache.setObject(result as NSString, forKey: key) }
-    return result
-}
-
-private let displayableReasoningMemoMinBytes = 2_048
-
-private nonisolated(unsafe) let displayableReasoningCache: NSCache<NSString, NSString> = {
-    let cache = NSCache<NSString, NSString>()
-    cache.countLimit = 32
-    return cache
-}()
 
 /// Keep each live-thinking Markdown render bounded. The full reasoning remains
 /// in the turn state and is hydrated from the fidelity plane after completion.

@@ -134,27 +134,6 @@ struct MarkdownText: View {
     }
 }
 
-// MARK: - Reasoning / thinking text helpers
-
-func displayableReasoningText(_ text: String?) -> String {
-    let trimmed = (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else { return "" }
-    // Structured tool envelopes are never shown as thinking prose.
-    if trimmed.hasPrefix("{") || trimmed.hasPrefix("[") { return "" }
-    return trimmed
-}
-
-func thinkingPreviewText(_ text: String, limit: Int = 92) -> String {
-    let stripped = displayableReasoningText(text)
-        .replacingOccurrences(of: "\n", with: " ")
-        .replacingOccurrences(of: #"```[\s\S]*?```"#, with: " ", options: .regularExpression)
-        .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-        .trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !stripped.isEmpty else { return "" }
-    if stripped.count <= limit { return stripped }
-    return String(stripped.prefix(limit)).trimmingCharacters(in: .whitespacesAndNewlines) + "…"
-}
-
 // MARK: - Diff stat chips (mirrors DiffStatBadges)
 
 struct DiffStatBadges: View {

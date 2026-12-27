@@ -9,7 +9,7 @@ final class CompanionAgentsTests: XCTestCase {
     }
 
     private let statusJSON = #"""
-    {"agentsStatus":{"waiting":[{"sessionId":"s1","agent":"digest","title":"Daily digest","projectId":"p1","toolName":"shell","toolLabel":"Run a command","reason":"Needs a shell","rememberRule":"Bash(ls)"},{"nope":1}],
+    {"agentsStatus":{"waiting":[{"sessionId":"s1","agent":"digest","title":"Daily digest","projectId":"p1","toolName":"shell","toolLabel":"Run a command","reason":"Needs a shell","rememberRule":"Bash(ls)"},{"sessionId":"s2","agent":"digest","title":"Daily digest","projectId":"p1","toolName":"mcp__x__send"},{"nope":1}],
      "unreadCount":2,"paused":true,"nextRuns":[],"keepAlive":true,
      "agents":[{"name":"digest","title":"Daily digest","projectId":"p1","nextRunAt":"2026-11-08T07:00:00.000Z","paused":false,"diagnostics":[{"code":"model_unreachable","subject":"m"}]}]}}
     """#
@@ -17,8 +17,8 @@ final class CompanionAgentsTests: XCTestCase {
     func testAgentsStatusDecodesFromAStateFrameAndSkipsUnreadableElements() throws {
         let state = try decode(statusJSON)
         let status = try XCTUnwrap(state.agentsStatus)
-        XCTAssertEqual(status.waiting.map(\.sessionId), ["s1"])
-        XCTAssertEqual(status.waiting.first?.askLabel, "Run a command")
+        XCTAssertEqual(status.waiting.map(\.sessionId), ["s1", "s2"])
+        XCTAssertEqual(status.waiting.map(\.askLabel), ["Run a command", nil])
         XCTAssertEqual(status.unreadCount, 2)
         XCTAssertTrue(status.paused)
         XCTAssertEqual(status.agents.first?.problemCount, 1)
@@ -210,6 +210,23 @@ final class CompanionAgentsTests: XCTestCase {
         XCTAssertEqual(status.entry(for: CompanionAgentSummary(name: "digest", projectId: "p2"))?.paused, false)
         XCTAssertNil(status.entry(for: CompanionAgentSummary(name: "digest")), "two projects hold that handle: no guess")
         XCTAssertNotEqual(CompanionAgentSummary(name: "digest", projectId: "p1").id, CompanionAgentSummary(name: "digest", projectId: "p2").id)
+    }
+
+    /// `contracts/agent-preflight-codes.json`: every code listed there is one the phone decides something from.
+    func testThePhoneDecidesFromEveryListedPreflightCode() throws {
+        struct Contract: Decodable { let codes: [String] }
+        let root = (0..<4).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+        let codes = try JSONDecoder().decode(
+            Contract.self, from: Data(contentsOf: root.appendingPathComponent("contracts/agent-preflight-codes.json"))).codes
+        XCTAssertFalse(codes.isEmpty)
+        for code in codes {
+            let state = try decode(#"{"agentsStatus":{"agents":[{"name":"a","projectId":"p1","diagnostics":[{"code":"\#(code)"}]}]}}"#)
+            let entry = try XCTUnwrap(state.agentsStatus?.agents.first)
+            switch code {
+            case "needs_trust": XCTAssertTrue(entry.needsTrust, "the phone says to trust the agent on the computer")
+            default: XCTFail("the phone has no behaviour for \(code)")
+            }
+        }
     }
 
     func testUnknownRunStatusesAndAskIdsAreKept() throws {

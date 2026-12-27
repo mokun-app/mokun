@@ -18,4 +18,12 @@ class StateSnapshotsTest {
         assertEquals(null, older.reasonText)
         assertEquals(null, older.notifies)
     }
+
+    @Test
+    fun `a waiting automation is named by the tool's label, never its raw name`() {
+        val status = Json.parseToJsonElement(
+            """{"waiting":[{"sessionId":"w1","toolName":"mcp__x__send","toolLabel":"Send mail"},{"sessionId":"w2","toolName":"mcp__x__send"}]}""",
+        ) as JsonObject
+        assertEquals(listOf("Send mail", null), StateSnapshots.waitingOf(status).map { it.askLabel })
+    }
 }

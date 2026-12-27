@@ -40,54 +40,6 @@ func thinkingStartsExpanded(_ reasoning: String, deferred: Bool) -> Bool {
     !deferred && reasoning.utf8.count <= thinkingAutoExpandMaxCharacters
 }
 
-/// Collapsed thought line: always the HEAD of the thought, so a live row
-/// reads as one stable line instead of a scrolling ticker.
-func thinkingPreviewText(_ text: String, limit: Int = 92) -> String {
-    if looksLikeStructuredToolEnvelope(text) { return "" }
-    let stripped = displayableReasoningText(thinkingPreviewWindow(text, limit: limit))
-        .replacingOccurrences(of: "\n", with: " ")
-        .replacingOccurrences(of: #"```[\s\S]*?```"#, with: " ", options: .regularExpression)
-        .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-        .trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !stripped.isEmpty else { return "" }
-    if stripped.count <= limit { return stripped }
-    return String(stripped.prefix(limit)).trimmingCharacters(in: .whitespacesAndNewlines) + "…"
-}
-
-/// The preview only shows the first `limit` characters, so sanitize a bounded
-/// head window instead of the whole (possibly 100k-char) thought. The window
-/// is aligned to the full text's ``` pairing, so fenced blocks drop out
-/// exactly as they would in a full pass.
-func thinkingPreviewWindow(_ text: String, limit: Int) -> String {
-    let budget = max(limit * 16, 1_500)
-    guard text.utf8.count > budget * 4 else { return text }
-    var window = text.prefix(budget)
-    if !fenceMarkerCount(in: window).isMultiple(of: 2),
-       let open = window.range(of: "```", options: .backwards) {
-        // A fence opened here closes past the window: a full pass removes it.
-        window = window[..<open.lowerBound]
-    }
-    return String(window)
-}
-
-/// Count of ``` markers, byte-scanned (no regex, no allocation).
-func fenceMarkerCount(in text: Substring) -> Int {
-    var count = 0
-    var run = 0
-    for byte in text.utf8 {
-        if byte == UInt8(ascii: "`") {
-            run += 1
-            if run == 3 {
-                count += 1
-                run = 0
-            }
-        } else {
-            run = 0
-        }
-    }
-    return count
-}
-
 struct ThinkingRowChrome<ExpandedContent: View>: View {
     let preview: String
     @Binding var expanded: Bool

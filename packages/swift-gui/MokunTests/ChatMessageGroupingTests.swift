@@ -533,15 +533,6 @@ final class ChatMessageGroupingTests: XCTestCase {
         let overlaid = overlayLiveStreamingReasoning(steps, streamingReasoning: "full cumulative body")
         XCTAssertEqual(overlaid[0].reasoning, "old preview")
         XCTAssertEqual(overlaid[1].reasoning, "full cumulative body")
-
-        // Collapsed thought = stable head; streamed growth never moves it.
-        let headPreview = thinkingPreviewText("HEAD" + String(repeating: "x", count: 20), limit: 8)
-        XCTAssertTrue(headPreview.hasPrefix("HEAD"))
-        XCTAssertTrue(headPreview.hasSuffix("…"))
-        XCTAssertEqual(
-            thinkingPreviewText("HEAD" + String(repeating: "x", count: 20) + " more streamed", limit: 8),
-            headPreview
-        )
     }
 
     @MainActor

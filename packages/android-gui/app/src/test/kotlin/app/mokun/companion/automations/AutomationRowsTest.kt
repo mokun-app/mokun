@@ -1,5 +1,10 @@
 package app.mokun.companion.automations
 
+import java.io.File
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -8,6 +13,22 @@ import kotlin.test.assertTrue
 class AutomationRowsTest {
     private fun run(status: String, problem: Boolean = false, reasonText: String? = null, unworded: Boolean = false, skip: Int? = null, hasChat: Boolean = true, unread: Boolean = false) =
         InboxRun("r", "digest", "Morning digest", status, 1_000.0, 2_000.0, unread, problem, reasonText, unworded, skip, hasChat)
+
+    /** `contracts/agent-preflight-codes.json`: every code listed there is one the phone decides something from. */
+    @Test
+    fun `the phone decides something from every listed preflight code`() {
+        val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "contracts").isDirectory }
+        val contract = Json.parseToJsonElement(File(root, "contracts/agent-preflight-codes.json").readText()).jsonObject
+        val codes = (contract.getValue("codes") as JsonArray).map { (it as JsonPrimitive).content }
+        assertTrue(codes.isNotEmpty())
+        for (code in codes) {
+            val entry = AgentStatusEntry.of(obj("""{"name":"digest","diagnostics":[{"code":"$code"}]}"""))!!
+            when (code) {
+                "needs_trust" -> assertTrue(entry.needsTrust)
+                else -> error("the phone has no behaviour for $code")
+            }
+        }
+    }
 
     @Test
     fun `a running or waiting run says so, a quiet finished one says only when`() {
