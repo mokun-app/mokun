@@ -112,6 +112,7 @@ export interface IpcChatProjectMethods {
    * (`archivedAt`). A project addressed by id stays reachable either way.
    * `projects` come in display order (pinned first, then the user's `reorderChatProjects`
    * order, then recency); each row's `order` is its 0-based position in that list.
+   * `records` come in the same order with the same `order`.
    */
   listProjects: {
     params: { detail?: boolean; includeArchivedProjects?: boolean } | undefined;

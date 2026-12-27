@@ -54,6 +54,18 @@ final class ChatProjectStoreTests: XCTestCase {
 
     // MARK: - Order
 
+    /// Before the runtime answers, the list already stands in the user's order, pinned projects on top.
+    func testTheLaunchSnapshotFollowsTheIndexOrder() throws {
+        try writeIndex("""
+        {"schemaVersion": 4, "projectOrder": ["kiln", "garden", "loom"], "projects": [
+          {"id": "garden", "name": "Garden", "rootPath": "/Users/alice/garden", "createdAt": 1, "updatedAt": 3},
+          {"id": "loom", "name": "Loom", "rootPath": "/Users/alice/loom", "createdAt": 1, "updatedAt": 2, "pinned": true},
+          {"id": "kiln", "name": "Kiln", "rootPath": "/Users/alice/kiln", "createdAt": 1, "updatedAt": 1}
+        ]}
+        """)
+        XCTAssertEqual(makeStore().chatTabProjects.filter { !$0.isSharedChatSpace }.map(\.id), ["loom", "kiln", "garden"])
+    }
+
     func testReorderShowsAtOnceKeepsTheRuntimesAnswerAndRollsBackOnRefusal() async throws {
         let (store, runtime) = await makeConnectedStore()
         _ = try await store.createProject(name: "Alpha")

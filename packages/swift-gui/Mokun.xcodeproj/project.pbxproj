@@ -780,6 +780,7 @@
 		PRMRULEST001 /* PermissionRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRMRULEST011 /* PermissionRulesTests.swift */; };
 		PRMRULESV001 /* PermissionRulesSettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRMRULESV011 /* PermissionRulesSettingsModel.swift */; };
 		PRMRULESW001 /* PermissionRulesSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRMRULESW011 /* PermissionRulesSection.swift */; };
+		AD7F888CBC4EFAD2D1644900 /* ChatProjectIndexSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 537E898BD2750686079BE6B0 /* ChatProjectIndexSnapshot.swift */; };
 		PROJ000000001 /* ChatProjectStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = PROJ000000011 /* ChatProjectStore.swift */; };
 		DA0EF623E0FBDC05FE6BCDF7 /* ChatProjectRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA28308C53B004A407D0487 /* ChatProjectRecords.swift */; };
 		PROV000000001 /* ProvidersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = PROV000000002 /* ProvidersView.swift */; };
@@ -2039,6 +2040,7 @@
 		PRMRULEST011 /* PermissionRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionRulesTests.swift; sourceTree = "<group>"; };
 		PRMRULESV011 /* PermissionRulesSettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionRulesSettingsModel.swift; sourceTree = "<group>"; };
 		PRMRULESW011 /* PermissionRulesSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionRulesSection.swift; sourceTree = "<group>"; };
+		537E898BD2750686079BE6B0 /* ChatProjectIndexSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProjectIndexSnapshot.swift; sourceTree = "<group>"; };
 		PROJ000000011 /* ChatProjectStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProjectStore.swift; sourceTree = "<group>"; };
 		EAA28308C53B004A407D0487 /* ChatProjectRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProjectRecords.swift; sourceTree = "<group>"; };
 		PROV000000002 /* ProvidersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProvidersView.swift; sourceTree = "<group>"; };
@@ -2777,6 +2779,7 @@
 				VOICEAUD002 /* Services/VoiceAudioDevices.swift */,
 				VMGROUP000001 /* ViewModels */,
 				ABC1234567919 /* Views */,
+				537E898BD2750686079BE6B0 /* ChatProjectIndexSnapshot.swift */,
 				PROJ000000011 /* ChatProjectStore.swift */,
 				EAA28308C53B004A407D0487 /* ChatProjectRecords.swift */,
 				DFLD000C /* ChatProjectStore+DesignFolders.swift */,
@@ -4331,6 +4334,7 @@
 				SHELLVGRP0B /* ShellViewGroup.swift in Sources */,
 				CVSIDEB001 /* ContentViewSidebar.swift in Sources */,
 				CVSIDEPICK1 /* WorkspaceInstructionFile.swift in Sources */,
+				AD7F888CBC4EFAD2D1644900 /* ChatProjectIndexSnapshot.swift in Sources */,
 				PROJ000000001 /* ChatProjectStore.swift in Sources */,
 				DA0EF623E0FBDC05FE6BCDF7 /* ChatProjectRecords.swift in Sources */,
 				DFLD000B /* ChatProjectStore+DesignFolders.swift in Sources */,

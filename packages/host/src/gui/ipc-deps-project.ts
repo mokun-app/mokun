@@ -17,17 +17,13 @@ import {
   chatProjectSummary,
   createChatProject,
   getChatProject,
+  listChatProjectRecords,
   listChatProjects,
   reorderChatProjects,
   removeChatProjectReadOnlyPath,
   updateChatProject
 } from "@mokun/runtime";
-import {
-  findChatProject,
-  markChatProjectViewed,
-  readChatProjectIndex,
-  rebuildChatProjectIndex
-} from "@mokun/runtime";
+import { findChatProject, markChatProjectViewed, rebuildChatProjectIndex } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { attachChatProjectDocument, removeChatProjectDocument } from "@mokun/runtime";
 import { addChatProjectLibraryFile } from "@mokun/runtime";
@@ -108,7 +104,7 @@ function projectRecordIpcDeps(
     resolveChatProjectRootById: (id: string) =>
       findChatProject(ctx.configDir, id)?.rootPath ?? null,
     listProjects: () => listChatProjects(ctx.configDir),
-    listChatProjectRecords: () => readChatProjectIndex(ctx.configDir).projects,
+    listChatProjectRecords: () => listChatProjectRecords(ctx.configDir),
     rebuildChatProjectIndex: () => rebuildChatProjectIndex(ctx.configDir)
   };
 }

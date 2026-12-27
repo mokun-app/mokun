@@ -116,7 +116,7 @@ final class ChatProjectStore {
     init(appSupportRoot: URL = MokunAppPaths.applicationSupportRoot, defaults: UserDefaults = .standard) {
         self.appSupportRoot = appSupportRoot
         self.defaults = defaults
-        let snapshot = Self.readIndexSnapshot(under: appSupportRoot)
+        let snapshot = ChatProjectIndexSnapshot.read(under: appSupportRoot)
         apply(snapshot?.projects ?? [], designFolders: snapshot?.designFolders ?? [])
         // The index's activeProjectId is where builds before 2026-09-30 kept it.
         activeProjectId = defaults.string(forKey: MokunDefaultsKey.activeChatProjectId) ?? snapshot?.activeProjectId
@@ -406,7 +406,7 @@ final class ChatProjectStore {
     /// exists in the list even before the runtime first wrote it.
     private func apply(_ records: [ChatProject], designFolders folders: [DesignFolder]) {
         designFolders = folders
-        // The runtime lists in display order; the launch snapshot (the index file) says it in `order` only.
+        // The runtime names each record's place; the launch snapshot comes sorted by the index's own order.
         let listed = records.contains { $0.order != nil }
             ? records.enumerated().sorted { ($0.element.order ?? .max, $0.offset) < ($1.element.order ?? .max, $1.offset) }.map(\.element)
             : records
@@ -421,42 +421,5 @@ final class ChatProjectStore {
             next.append(.sharedChatPlaceholder(rootPath: localChatWorkspace))
         }
         projects = next
-    }
-
-    private struct IndexSnapshot: Decodable {
-        var activeProjectId: String?
-        var projects: [ChatProject]
-        var designFolders: [DesignFolder]
-
-        /// One undecodable entry must not hide every other project.
-        private struct Lossy: Decodable {
-            let project: ChatProject?
-            init(from decoder: Decoder) throws { project = try? ChatProject(from: decoder) }
-        }
-
-        private enum CodingKeys: String, CodingKey { case activeProjectId, projects, designFolders }
-
-        init(from decoder: Decoder) throws {
-            let c = try decoder.container(keyedBy: CodingKeys.self)
-            activeProjectId = try c.decodeIfPresent(String.self, forKey: .activeProjectId)
-            projects = try c.decode([Lossy].self, forKey: .projects).compactMap(\.project)
-            designFolders = ((try? c.decodeIfPresent([DesignFolder.Lossy].self, forKey: .designFolders)) ?? [])
-                .compactMap(\.folder)
-        }
-    }
-
-    /// Launch-time read of the runtime-owned index. Never written from here; an
-    /// unreadable index reads as empty and the runtime repairs it on start.
-    private static func readIndexSnapshot(under appSupportRoot: URL) -> IndexSnapshot? {
-        let url = appSupportRoot
-            .appendingPathComponent("Chat Projects", isDirectory: true)
-            .appendingPathComponent("index.json")
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        do {
-            return try JSONDecoder().decode(IndexSnapshot.self, from: data)
-        } catch {
-            NSLog("[ChatProjectStore] index unreadable at launch: %@", String(describing: error))
-            return nil
-        }
     }
 }

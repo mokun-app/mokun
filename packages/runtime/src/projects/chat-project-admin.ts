@@ -13,7 +13,11 @@ import {
   saveChatProjectOrder
 } from "../chat/chat-project-index.js";
 import { isProjectFolderId, projectsRoot } from "../chat/chat-project-manifest.js";
-import type { ProjectRecord, ProjectWorkingFolder } from "../chat/chat-project-types.js";
+import type {
+  ChatProjectIndex,
+  ProjectRecord,
+  ProjectWorkingFolder
+} from "../chat/chat-project-types.js";
 import { CHAT_PROJECT_MANIFEST } from "../workspace/chat-session-layout.js";
 import { designFactProblem } from "../design/design-pack.js";
 import { designSystemLibraryDir, readDesignCatalog } from "../design/design-system-library.js";
@@ -145,11 +149,25 @@ export function chatProjectSummary(record: ProjectRecord): ChatProjectSummary {
   };
 }
 
+function orderedRecords(index: ChatProjectIndex): ProjectRecord[] {
+  return orderedChatProjects(index.projects, index.projectOrder);
+}
+
+/** The full records in the order of `listChatProjects`, each with its place in it. */
+export function listChatProjectRecords(
+  configDir: string
+): Array<ProjectRecord & { order: number }> {
+  return orderedRecords(readChatProjectIndex(configDir)).map((record, order) => ({
+    ...record,
+    order
+  }));
+}
+
 /** Catalog of chat projects for a client list: pinned first, then the user's order, then recent. */
 export function listChatProjects(configDir: string): ChatProjectSummary[] {
   const index = readChatProjectIndex(configDir);
   const folderIds = new Set((index.designFolders ?? []).map((folder) => folder.id));
-  return orderedChatProjects(index.projects, index.projectOrder).map((record, order) => {
+  return orderedRecords(index).map((record, order) => {
     const summary = { ...chatProjectSummary(record), order };
     // A folder that is gone (lost manifest) leaves its designs loose, not orphaned.
     if (!summary.design?.folderId || folderIds.has(summary.design.folderId)) return summary;

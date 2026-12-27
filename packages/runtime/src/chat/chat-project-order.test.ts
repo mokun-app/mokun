@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import {
   createChatProject,
+  listChatProjectRecords,
   listChatProjects,
   reorderChatProjects,
   updateChatProject
@@ -42,6 +43,16 @@ describe("manual project order", () => {
     expect(listChatProjects(configDir).map((row) => row.order)).toEqual(
       listChatProjects(configDir).map((_row, index) => index)
     );
+  });
+
+  it("lists the full records in the same order, so a client reading them keeps a drag", () => {
+    const { configDir, a, b, c } = world();
+    updateChatProject(configDir, { id: b, pinned: true });
+    reorderChatProjects(configDir, [a, c, b]);
+    const records = listChatProjectRecords(configDir);
+    expect(records.map((record) => record.id)).toEqual(listed(configDir));
+    expect(records.map((record) => record.order)).toEqual(records.map((_record, index) => index));
+    expect(records.map((r) => r.id).filter((id) => [a, b, c].includes(id))).toEqual([b, a, c]);
   });
 
   it("puts unnamed projects behind the named ones in their current order and ignores unknown ids", () => {
