@@ -289,6 +289,23 @@ function PetBody({ pose, patting }: { pose: CompanionPetPose; patting: boolean }
   );
 }
 
+/** The cup and its bubble for one pose, inside the pet's 64-unit box. */
+export function CompanionPetArt({
+  pose,
+  patting = false
+}: {
+  pose: CompanionPetPose;
+  patting?: boolean;
+}): JSX.Element {
+  return (
+    <>
+      <PetPaints />
+      <PetBody pose={pose} patting={patting} />
+      <Bubble pose={pose} />
+    </>
+  );
+}
+
 export function CompanionPet({
   mood,
   cups
@@ -333,9 +350,7 @@ export function CompanionPet({
         }}
       >
         <svg viewBox="0 0 64 64" width={56} height={56} aria-hidden="true">
-          <PetPaints />
-          <PetBody pose={pose} patting={patting} />
-          <Bubble pose={pose} />
+          <CompanionPetArt pose={pose} patting={patting} />
           {patting ? (
             <g key={behavior.lastPat ?? 0} fill={C.heart}>
               {[-125, -90, -55].map((angle) => (

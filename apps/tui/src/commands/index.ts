@@ -1,6 +1,8 @@
 /** One registry behind the palette, the slash menu and help. */
 
 import type { App, Command } from "../app.js";
+import { writePreferences } from "../runtime/preferences.js";
+import { PET_MIN_ROWS } from "../ui/pet.js";
 import { paint } from "../ui/theme.js";
 import { chatCommands } from "./chat.js";
 import { extensionCommands } from "./extensions.js";
@@ -66,7 +68,20 @@ async function projectKnowledge(app: App): Promise<void> {
   app.read("Project knowledge", () => JSON.stringify(result, null, 2).split("\n"));
 }
 
+function togglePet(app: App): void {
+  if (!app.pictures) {
+    return app.say("No pet here: it needs iTerm2, Ghostty, Kitty, WezTerm or Warp, outside tmux");
+  }
+  app.petWanted = !app.petWanted;
+  writePreferences({ pet: app.petWanted });
+  if (app.petWanted && app.tui.terminal.rows < PET_MIN_ROWS) {
+    return app.say("The pet appears when the window is taller");
+  }
+  app.say(app.petWanted ? "The pet is here" : "The pet left");
+}
+
 const appCommands: Command[] = [
+  { name: "pet", description: "Show or hide the desk pet", run: togglePet },
   { name: "settings", description: "All simple settings", run: settings },
   { name: "knowledge", description: "Project knowledge index", run: projectKnowledge },
   {

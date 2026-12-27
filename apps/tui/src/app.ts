@@ -3,6 +3,7 @@
 import { realpathSync } from "node:fs";
 
 import type { Component, OverlayHandle, TUI } from "@earendil-works/pi-tui";
+import type { ImageProtocol } from "@earendil-works/pi-tui";
 
 import type { ChatStore } from "../../tauri-gui/src/application/chat-store.js";
 import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
@@ -22,6 +23,9 @@ export class App {
   notice: string | null = null;
   expanded = false;
   sidebarWanted = true;
+  petWanted = false;
+  /** How the terminal shows pictures; null when it cannot. */
+  pictures: ImageProtocol = null;
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly overlays: Array<{ handle: OverlayHandle; component: Component }> = [];
   readonly folder: string;

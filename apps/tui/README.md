@@ -16,3 +16,9 @@ It attaches to a running runtime for that folder, otherwise it starts one and st
 and `crew` pick a turn). `source test/env.sh <dir>` points an isolated `HOME` at it.
 `test/drive.mjs <cols> <rows> <steps.json>` runs the client in a pseudo-terminal and prints the
 screens; with `SHOTS=<dir>` it writes HTML that `test/shot.mjs <dir>` renders to PNG.
+
+## Desk pet
+
+`/pet` shows the desktop's cup above the input, on terminals that can show pictures (iTerm2,
+Ghostty, Kitty, WezTerm, Warp; not under tmux). Its pictures are rendered ahead of time from the
+desktop's art: run `node apps/tui/scripts/pet-frames.mjs` after that art changes.

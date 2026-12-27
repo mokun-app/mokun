@@ -8,6 +8,7 @@ import path from "node:path";
 
 import {
   Editor,
+  getCapabilities,
   HStack,
   isKeyRelease,
   Key,
@@ -30,17 +31,21 @@ import { cycleMode } from "./commands/chat.js";
 import { records, str } from "./commands/values.js";
 import { createDialogs } from "./dialogs.js";
 import { discoverRuntime, type DiscoveredRuntime } from "./runtime/discover.js";
+import { readPreferences } from "./runtime/preferences.js";
 import { createNodeTransport } from "./runtime/transport.js";
 import { createCompletion } from "./ui/complete.js";
+import { Pet, PET_MIN_ROWS } from "./ui/pet.js";
 import { Sidebar, SIDEBAR_WIDTH } from "./ui/sidebar.js";
 import { Footer, Header } from "./ui/status.js";
-import { editorTheme, paint } from "./ui/theme.js";
+import { editorTheme, followBackground, paint } from "./ui/theme.js";
 import { Transcript } from "./ui/transcript.js";
 
 /** Columns below which the sidebar gives way to the chat. @provenance design */
 const SIDEBAR_MIN_COLUMNS = 100;
 /** Window for the second ctrl+c. @provenance design */
 const QUIT_AGAIN_MS = 1_500;
+/** Wait for the terminal to report its colours. @provenance design */
+const COLOR_QUERY_MS = 500;
 /** Redraw interval while a run works, for its clock. @provenance design */
 const CLOCK_MS = 1_000;
 
@@ -118,6 +123,16 @@ function layout(session: Session, editor: Editor): void {
         basis: 0,
         grow: 1,
         minSize: 3
+      },
+      {
+        component: new Pet({
+          protocol: app.pictures,
+          mood: () => app.view().stream.scalars.companionMood,
+          redraw: () => app.refresh()
+        }),
+        basis: "auto",
+        shrink: 0,
+        visible: () => app.petWanted && tui.terminal.rows >= PET_MIN_ROWS && app.pictures !== null
       },
       { component: editor, basis: "auto", shrink: 1, minSize: 3 },
       { component: new Footer(status), basis: "auto", shrink: 0 }
@@ -231,6 +246,9 @@ async function main(): Promise<void> {
     searchCurrentMatchStyle: paint.accentBold
   });
   const app = new App(tui, store, folder);
+  app.petWanted = readPreferences().pet;
+  // Asked before the screen starts: full screen mode reports iTerm2 as unable to show pictures.
+  app.pictures = getCapabilities().images;
   const session: Session = { app, runtimeList: [], title: "New chat", runningSince: null };
   const clock = setInterval(() => {
     if (session.runningSince) app.refresh();
@@ -241,6 +259,7 @@ async function main(): Promise<void> {
     if (leaving) return;
     leaving = true;
     clearInterval(clock);
+    app.petWanted = false; // the screen left behind in the scrollback carries no picture
     tui.stop();
     void store.disconnect().finally(() => {
       runtime.child?.kill("SIGTERM");
@@ -262,6 +281,12 @@ async function main(): Promise<void> {
   follow(session, dialogs);
   tui.setFocus(editor);
   tui.start();
+  void tui.queryTerminalColors({ timeoutMs: COLOR_QUERY_MS }).then(({ background }) => {
+    if (!background) return;
+    followBackground(background);
+    tui.invalidate();
+    app.refresh();
+  });
   await refreshCatalog(session);
   dialogs();
 }
