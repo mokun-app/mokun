@@ -1,8 +1,10 @@
 /** Status prose in German (display catalog). */
 
+import { AGENT_REFUSAL_PROSE_DE } from "./agent-refusal-prose-de.js";
 import type { StatusProseTable } from "./status-prose-en.js";
 
 export const STATUS_PROSE_DE: StatusProseTable = {
+  ...AGENT_REFUSAL_PROSE_DE,
   "error.notice": "{title}: {detail}",
   "error.stopped_by_user": "Von dir gestoppt",
   "error.title.out_of_credits": "Kein Guthaben mehr",

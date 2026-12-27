@@ -21,6 +21,8 @@ import { nextRunOf, entryNotifyMode, agentOwnPaused } from "./agent-trigger-stat
 import { withTriggerSummary } from "./trigger-summary.js";
 import { grantLabels } from "./grant-label.js";
 import { scriptCoveredByGrants } from "./script-grant.js";
+import { agentRowStatus } from "./agent-row-status.js";
+import type { AppSettings } from "../../settings/app-settings.js";
 
 /** Indices of `once` triggers whose slot has been handled. */
 function doneTriggers(
@@ -57,7 +59,8 @@ function grantUse(
 }
 
 export function summarizeAgent(
-  ctx: TrustHost & Pick<CatalogHost, "isChatMode">,
+  ctx: TrustHost &
+    Pick<CatalogHost, "isChatMode"> & { settings?: Pick<AppSettings, "agentsPaused"> },
   project: AgentProject,
   entry: AgentCatalogEntry,
   ledger: AgentRunLedger,
@@ -78,6 +81,15 @@ export function summarizeAgent(
     ...(diagnostics ?? [])
   ];
   const nextRunAt = trust && trust.state !== "trusted" ? undefined : nextRunOf(entry, now);
+  const waiting = runs.some((run) => run.status === "waiting");
+  const paused = agentOwnPaused(ledger, home.root, entry);
+  const status = agentRowStatus({
+    waiting,
+    trust: trust?.state,
+    paused: paused || ctx.settings?.agentsPaused === true,
+    problemCount: shown.length,
+    lastRunStatus: last?.status
+  });
   return {
     name: entry.name,
     title: agentTitle(entry),
@@ -98,12 +110,13 @@ export function summarizeAgent(
     ...suggestionsOf(ledger, runProjectOf(ctx, project, entry).root, entry),
     ...(entry.notify ? { notify: entry.notify } : {}),
     notifyMode: entryNotifyMode(entry),
-    paused: agentOwnPaused(ledger, runProjectOf(ctx, project, entry).root, entry),
+    paused,
     ...(nextRunAt ? { nextRunAt } : {}),
     ...(last
       ? { lastRun: { sessionId: last.sessionId, status: last.status, startedAt: last.startedAt } }
       : {}),
-    waiting: runs.some((run) => run.status === "waiting"),
+    waiting,
+    status,
     ...(didNotRun ? { didNotRun } : {}),
     ...(pending && pending.length > 0 ? { pending: [...pending] } : {}),
     ...doneTriggers(ledger, runProjectOf(ctx, project, entry).root, entry),

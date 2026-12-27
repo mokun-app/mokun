@@ -34,6 +34,7 @@ import { localizeDesignPackResult } from "../design/design-output-type-copy.js";
 import type { StateSnapshot } from "./state-snapshot-types.js";
 import { CATALOG_RESULT_METHODS, localizeCatalogResult } from "./localized-catalog-result.js";
 import { withAgentsTray } from "../agent/agent-runs/tray-summary.js";
+import { withAgentWireText } from "../agent/agent-runs/agent-wire-text.js";
 import type { CompanionPathScope } from "./companion-path-scrub.js";
 import { projectSnapshotForCompanion } from "./companion-snapshot.js";
 
@@ -253,6 +254,15 @@ function applyResultPhrases(result: unknown, locale: string): unknown {
   return rest;
 }
 
+/** Agent methods whose sentences are rebuilt from their codes for the caller's language. */
+const AGENT_TEXT_METHODS: ReadonlySet<string> = new Set([
+  "listAgents",
+  "listAgentRuns",
+  "listAgentInbox",
+  "checkAgent",
+  "runAgent"
+]);
+
 /** An action result in the caller's UI language: its `messages` / `message` / `turn` localized, the rest as is. */
 export function localizeActionResult(
   method: string,
@@ -273,6 +283,7 @@ export function localizeActionResult(
   ) {
     return withAgentsTray(result as AgentsStatusWire, locale);
   }
+  if (AGENT_TEXT_METHODS.has(method)) return withAgentWireText(method, result, locale);
   if (!(LOCALIZED_ACTION_METHODS as readonly string[]).includes(method)) return result;
   if (method === "getThinkingVariants") return localizeThinkingVariants(result, locale);
   if (method === "getDesignPack") return localizeDesignPackResult(result, locale);

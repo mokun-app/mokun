@@ -1,8 +1,10 @@
 /** Status prose in Japanese (display catalog). */
 
+import { AGENT_REFUSAL_PROSE_JA } from "./agent-refusal-prose-ja.js";
 import type { StatusProseTable } from "./status-prose-en.js";
 
 export const STATUS_PROSE_JA: StatusProseTable = {
+  ...AGENT_REFUSAL_PROSE_JA,
   "error.notice": "{title}：{detail}",
   "error.stopped_by_user": "ユーザが停止しました",
   "error.title.out_of_credits": "クレジット不足",

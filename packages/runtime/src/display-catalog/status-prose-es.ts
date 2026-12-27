@@ -1,8 +1,10 @@
 /** Status prose in Spanish (display catalog). */
 
+import { AGENT_REFUSAL_PROSE_ES } from "./agent-refusal-prose-es.js";
 import type { StatusProseTable } from "./status-prose-en.js";
 
 export const STATUS_PROSE_ES: StatusProseTable = {
+  ...AGENT_REFUSAL_PROSE_ES,
   "error.notice": "{title}: {detail}",
   "error.stopped_by_user": "Detenido por el usuario",
   "error.title.out_of_credits": "Sin créditos",

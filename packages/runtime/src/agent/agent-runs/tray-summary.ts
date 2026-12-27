@@ -7,6 +7,7 @@
 
 import type { AgentsStatusWire, AgentsTrayWire } from "./agents-wire.js";
 import { resolveDisplayLocale } from "../../utils/display-locale.js";
+import { withAgentsStatusText } from "./agent-wire-text.js";
 import { toolKindLabel } from "./grant-summary.js";
 import { hostTimeZone } from "./host-time-zone.js";
 import { DAY_MS, offsetAt } from "../sub-agent/schedule-clock.js";
@@ -68,7 +69,7 @@ export function agentsTray(
 
 const trayCache = new WeakMap<object, Map<string, AgentsStatusWire>>();
 
-/** The status with its tray in `locale`; the same object for the same status and language (the patch differ sees no change). */
+/** The status with its tray and sentences in `locale`; the same object for the same status and language (the patch differ sees no change). */
 export function withAgentsTray(status: AgentsStatusWire, locale: string): AgentsStatusWire {
   let byLocale = trayCache.get(status);
   if (!byLocale) trayCache.set(status, (byLocale = new Map<string, AgentsStatusWire>()));
@@ -77,6 +78,12 @@ export function withAgentsTray(status: AgentsStatusWire, locale: string): Agents
   const key = `${locale}\n${zone ?? ""}`;
   let out = byLocale.get(key);
   if (!out)
-    byLocale.set(key, (out = { ...status, tray: agentsTray(status, locale, new Date(), zone) }));
+    byLocale.set(
+      key,
+      (out = {
+        ...withAgentsStatusText(status, locale),
+        tray: agentsTray(status, locale, new Date(), zone)
+      })
+    );
   return out;
 }

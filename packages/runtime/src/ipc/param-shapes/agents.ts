@@ -46,5 +46,5 @@ export const AGENTS_PARAM_SHAPES: ParamShapes<IpcAgentMethods> = {
   listScheduledWorkspaces: { paths: "array", "slots?": "int" },
   getAgentsStatus: null,
   getModelServingSlots: { provider: "id", model: "id" },
-  suggestAgentName: { title: "string", "projectId?": "string" }
+  suggestAgentName: { title: "string", "projectId?": "string", "handle?": "string" }
 };

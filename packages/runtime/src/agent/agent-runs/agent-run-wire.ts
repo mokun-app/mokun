@@ -14,6 +14,17 @@ export interface AgentRunWire {
   trigger: AgentRunStartKind;
   startedAt: number;
   status: AgentRunStatus;
+  /** Whether the end of this run is news (`runNotifies`): post a notification only when true. */
+  notifies: boolean;
+  /**
+   * Why the run did not go well, worded in the caller's language: the problems,
+   * the delivery failure or the reason. Absent when there is nothing to say.
+   */
+  reasonText?: string;
+  /** `reasonText` without paths and commands; absent for free text (a tool's own error). */
+  reasonTextShort?: string;
+  /** The path-free codes behind `reasonText`; the sentence is rebuilt from it. Not for display. */
+  reasonKey?: string;
   endedAt?: number;
   openedAt?: number;
   archived?: boolean;
@@ -147,6 +158,9 @@ export interface AgentPendingWire {
   nextAttemptAt: string;
   /** Why the last attempt did not start: a ledger `code:subject` list or `agent_busy`; absent before the first. */
   reason?: string;
+  /** `reason` in words, in the caller's language. */
+  reasonText?: string;
+  reasonTextShort?: string;
 }
 
 /** One agent of the visible scopes, for menus that offer Run now. */

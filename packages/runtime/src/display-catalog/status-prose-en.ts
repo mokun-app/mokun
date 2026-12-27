@@ -5,9 +5,11 @@
  * (`step-prose-en.ts`), rendered by the same `render-phrase.ts`.
  */
 
+import { AGENT_REFUSAL_PROSE_EN } from "./agent-refusal-prose-en.js";
 import type { PhraseTemplate } from "./step-prose-en.js";
 
 export const STATUS_PROSE_EN = {
+  ...AGENT_REFUSAL_PROSE_EN,
   "error.notice": "{title}: {detail}",
   "error.stopped_by_user": "Stopped by user",
   "error.title.out_of_credits": "Out of credits",

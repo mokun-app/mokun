@@ -21,7 +21,8 @@ import { AGENT_GRANT_MAX_CHARS, AGENT_MAX_GRANTS } from "../sub-agent/agent-defi
 import { familyOfTools } from "./grant-summary.js";
 import { classifyGrant, folderOfGlob, type GrantFolderFamily } from "./grant-classify.js";
 import { escapeRuleLiteral, literalRulePath } from "./dry-run.js";
-import { FOLDER_PROBLEM_TEXT, globFolderProblem } from "./folder-scope.js";
+import { globFolderProblem } from "./folder-scope.js";
+import { AgentGrantRefusal } from "./grant-refusal.js";
 import type { GrantFolderLevel } from "./grant-sections.js";
 import type { PermissionCatalogServerWire } from "./permission-catalog.js";
 import { trimTrailing } from "../../utils/char-trim.js";
@@ -81,7 +82,7 @@ function knownServer(
   const server = findServer(catalog, name);
   const segment = mcpNameSegment(server?.id ?? name);
   if (!server && !grants.some((rule) => ruleOfServerIs(rule, segment))) {
-    throw new Error(`"${name}" is not a connection of this app`);
+    throw new AgentGrantRefusal("not_a_connection", { name });
   }
   return { server, segment };
 }
@@ -125,9 +126,9 @@ function editTool(
   if (change.allowed) {
     if (wide || grants.some(isThis)) return grants;
     if (!server?.tools.some((tool) => tool.name === bridged)) {
-      throw new Error(
-        `"${change.tool}" is not a tool ${server ? `of "${server.label}"` : "listed now"}`
-      );
+      throw server
+        ? new AgentGrantRefusal("tool_not_of", { tool: change.tool, server: server.label })
+        : new AgentGrantRefusal("tool_not_listed", { tool: change.tool });
     }
     return [...grants, toolRule];
   }
@@ -147,8 +148,8 @@ function editTool(
  */
 function folderGlob(folderPath: string): string {
   const trimmed = trimTrailing(folderPath.trim().replace(/\\/g, "/"), "/");
-  if (trimmed === "") throw new Error("A folder needs a path");
-  if (trimmed === "~") throw new Error("Name a folder inside the home folder");
+  if (trimmed === "") throw new AgentGrantRefusal("folder_needs_path");
+  if (trimmed === "~") throw new AgentGrantRefusal("folder_is_home");
   if (trimmed.startsWith("~/")) return `~/${escapeRuleLiteral(trimmed.slice(2))}/**`;
   if (trimmed.startsWith("/") || /^[A-Za-z]:\//u.test(trimmed)) {
     return `${literalRulePath(trimmed)}/**`;
@@ -162,7 +163,7 @@ function editFolder(
 ): string[] {
   const glob = folderGlob(change.path);
   const problem = change.level === null ? undefined : globFolderProblem(glob);
-  if (problem) throw new Error(FOLDER_PROBLEM_TEXT[problem]);
+  if (problem) throw new AgentGrantRefusal(`folder_${problem}`);
   const wanted = folderOfGlob(glob) ?? change.path;
   const kept = grants.filter((rule) => {
     const kind = classifyGrant(rule);
@@ -205,7 +206,7 @@ function editDomain(
   // No host: the user chose "any website" — the bare rule. Never produced by suggestions or drafts.
   if (change.host === undefined || change.host.trim() === "") return editAnySite(grants, change);
   const host = canonicalRuleHost(change.host.trim());
-  if (host === undefined) throw new Error(`"${change.host}" is not a website address`);
+  if (host === undefined) throw new AgentGrantRefusal("not_a_website", { host: change.host });
   const name = DOMAIN_RULE[change.mode];
   const isThis = (rule: string) => {
     const kind = classifyGrant(rule);
@@ -216,19 +217,18 @@ function editDomain(
   // This machine's own services are named by port (`localhost:5173`), since every one shares the name.
   const bare = host.replace(/:\d+$/u, "");
   if (classifyHostname(bare) === "loopback") {
-    if (bare === host)
-      throw new Error(`"${host}" is this computer: name the port, like ${host}:5173`);
+    if (bare === host) throw new AgentGrantRefusal("local_needs_port", { host });
   } else if (isPublicSuffix(bare)) {
-    throw new Error(`"${host}" names every site below it: name one site`);
+    throw new AgentGrantRefusal("shared_suffix", { host });
   } else if (!isRegistrableHost(bare)) {
-    throw new Error(`"${host}" is not a public website`);
+    throw new AgentGrantRefusal("not_public_site", { host });
   }
   return grants.some(isThis) ? grants : [...grants, `${name}(domain:${host})`];
 }
 
 function commandText(change: { text: string }): string {
   const text = change.text.trim();
-  if (text === "") throw new Error("A command rule needs a command");
+  if (text === "") throw new AgentGrantRefusal("command_empty");
   return text;
 }
 
@@ -264,9 +264,7 @@ function editCommand(
   if (!change.add) return removeCommand(grants, text);
   const rule = exactShellRule(text);
   if (rule === undefined) {
-    throw new Error(
-      `"${text}" is not one plain command: allow each command on its own, without redirects or nested shells`
-    );
+    throw new AgentGrantRefusal("command_not_plain", { command: text });
   }
   return withRule(grants, rule);
 }
@@ -277,7 +275,7 @@ function editCommandPattern(
 ): string[] {
   const text = commandText(change);
   const parsed = classifyGrant(`Bash(${text})`);
-  if (parsed.kind !== "command") throw new Error(`"${text}" is not a command rule`);
+  if (parsed.kind !== "command") throw new AgentGrantRefusal("command_not_rule", { command: text });
   // `git :*` and `git:*` are one rule: compared by what the rule says, written in its canonical spelling.
   const rule = `Bash(${parsed.text})`;
   if (change.add) return withRule(grants, rule);
@@ -291,7 +289,7 @@ function editSearch(grants: string[], on: boolean): string[] {
   return grants.some(isSearch) ? grants : [...grants, WEB_SEARCH_RULE];
 }
 
-/** The grants after one editor change; throws a sentence the client may show for a change that cannot be made. */
+/** The grants after one editor change; throws an `AgentGrantRefusal` for a change that cannot be made. */
 export function editAgentGrants(
   grants: readonly string[],
   change: AgentGrantChange,
@@ -332,15 +330,17 @@ export function editAgentGrants(
     case "addRules": {
       const added = change.rules.map((rule) => rule.trim()).filter(Boolean);
       const bad = added.find((rule) => !parsePermissionRule(rule, "allow", "session"));
-      if (bad !== undefined) throw new Error(`"${bad}" is not a permission rule`);
+      if (bad !== undefined) throw new AgentGrantRefusal("not_a_rule", { rule: bad });
       next = [...current, ...added];
       break;
     }
   }
   next = [...new Map(next.map((rule) => [permissionRuleIdentity(rule), rule])).values()];
-  if (next.length > AGENT_MAX_GRANTS)
-    throw new Error(`An automation holds at most ${AGENT_MAX_GRANTS} rules`);
-  if (next.some((rule) => rule.length > AGENT_GRANT_MAX_CHARS))
-    throw new Error("A rule is too long");
+  if (next.length > AGENT_MAX_GRANTS) {
+    throw new AgentGrantRefusal("too_many_rules", { max: AGENT_MAX_GRANTS });
+  }
+  if (next.some((rule) => rule.length > AGENT_GRANT_MAX_CHARS)) {
+    throw new AgentGrantRefusal("rule_too_long");
+  }
   return next;
 }

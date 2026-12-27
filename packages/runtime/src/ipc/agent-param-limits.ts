@@ -187,6 +187,8 @@ export const AGENT_PARAM_LIMITS: Readonly<Record<string, Refinement>> = {
   suggestAgentName: (method, input) => {
     identity(method, input);
     text(input, method, "title", AGENT_TITLE_MAX_CHARS);
+    // Longer than a name may be: the answer says so instead of the transport refusing.
+    text(input, method, "handle", AGENT_TITLE_MAX_CHARS);
   },
   saveAgent: definition,
   deleteAgent: identity,

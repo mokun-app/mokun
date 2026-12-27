@@ -106,7 +106,7 @@ function expiredSlotCause(error: string): string {
       : error;
 }
 
-/** The latest occurrence that did not run and why: a code (the client words it) and its subject. */
+/** The latest occurrence that did not run and why: a code and its subject (worded on the wire). */
 export interface DidNotRun {
   code: string;
   subject?: string;

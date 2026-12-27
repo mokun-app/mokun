@@ -5,6 +5,7 @@
 // folder); the waiting list is rebuilt from the ledger and the live scopes.
 import { agentConfigKey } from "./preflight.js";
 import { agentsTray } from "./tray-summary.js";
+import { withAgentsStatusText } from "./agent-wire-text.js";
 import { alwaysAllowRule } from "./dry-run.js";
 import { isUnreadRun } from "./run-policy.js";
 import { toolNameLabel } from "./grant-label.js";
@@ -258,5 +259,5 @@ export function composeAgentsStatus(
     ...(diagnostics.length > 0 ? { triggerDiagnostics: [...diagnostics] } : {}),
     ...(ends.length > 0 ? { recentEnds: ends } : {})
   };
-  return { ...status, tray: agentsTray(status, "en") };
+  return { ...withAgentsStatusText(status, "en"), tray: agentsTray(status, "en") };
 }

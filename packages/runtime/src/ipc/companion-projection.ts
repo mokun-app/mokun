@@ -1,23 +1,27 @@
 import { redactSettingsForPersistence } from "../settings/settings-redaction.js";
 import { isRecord, asScalarString } from "../utils/unknown-record.js";
 import { grantKindLabel, toolKindLabel } from "../agent/agent-runs/grant-summary.js";
+import { PHONE_SHORT_CODES, pathFreeReason } from "../agent/agent-runs/diagnostic-text.js";
 import type { IpcClientAuthTier } from "./method-risk-map.js";
 
-/** Problem codes whose subject is a Mac path or a command line. */
-const PATH_SUBJECT_CODES: ReadonlySet<string> = new Set([
-  "folder_missing",
-  "folder_unreadable",
-  "script_not_granted"
-]);
-
-/** Diagnostics without the folder or command they were found for (the code stays). */
+/** Diagnostics in the phone's form: without the subjects that stay home, worded for the phone. */
 function withoutDiagnosticPaths(value: unknown): unknown {
   if (!Array.isArray(value)) return value;
   return value.map((entry): unknown => {
-    if (!isRecord(entry) || !PATH_SUBJECT_CODES.has(String(entry.code))) return entry;
-    const { subject: _subject, ...rest } = entry;
-    return { ...rest, subject: "" };
+    if (!isRecord(entry) || !PHONE_SHORT_CODES.has(String(entry.code))) return entry;
+    const { subject: _subject, text, ...rest } = entry;
+    // The sentence may name the path or a step only this computer offers: the short form takes its place.
+    const short = typeof rest.textShort === "string" ? { text: rest.textShort } : {};
+    return { ...rest, ...(text === undefined ? {} : short), subject: "" };
   });
+}
+
+/** A refused start's problems, in the phone's form like any other. */
+function withoutBlockedPaths(result: Record<string, unknown>): Record<string, unknown> {
+  const blocked = result.blocked;
+  return isRecord(blocked)
+    ? { ...result, blocked: { ...blocked, problems: withoutDiagnosticPaths(blocked.problems) } }
+    : result;
 }
 
 /** An occurrence that did not run keeps its code and time; a folder or command subject stays home. */
@@ -26,12 +30,23 @@ function withoutDidNotRunPath(value: unknown): unknown {
   return (withoutDiagnosticPaths([value]) as unknown[])[0];
 }
 
+/** A worded reason without its path; free text has no short form and is left out. */
+function shortReason(value: Record<string, unknown>): Record<string, unknown> {
+  const { reasonText: _text, reasonTextShort, ...rest } = value;
+  return typeof reasonTextShort === "string"
+    ? { ...rest, reasonText: reasonTextShort, reasonTextShort }
+    : rest;
+}
+
 /** Waiting triggers keep their times; the reason (a `code:subject` list) is redacted like any other. */
 function withoutPendingPaths(value: unknown): unknown {
   if (!Array.isArray(value)) return value;
   return value.map((entry): unknown =>
     isRecord(entry) && typeof entry.reason === "string"
-      ? { ...entry, reason: redactReasonForCompanion(entry.reason) }
+      ? {
+          ...shortReason(entry),
+          reason: redactReasonForCompanion(pathFreeReason(entry.reason))
+        }
       : entry
   );
 }
@@ -125,7 +140,10 @@ function withoutRunDetails(run: unknown): unknown {
         isRecord(problem) && typeof problem.code === "string" ? [problem.code] : []
       )
     : skipCode(rest.status, reason);
-  const withCodes = { ...rest, ...(codes.length > 0 ? { reasonCodes: [...new Set(codes)] } : {}) };
+  const withCodes = {
+    ...shortReason(rest),
+    ...(codes.length > 0 ? { reasonCodes: [...new Set(codes)] } : {})
+  };
   return "problems" in withCodes
     ? { ...withCodes, problems: withoutDiagnosticPaths(withCodes.problems) }
     : withCodes;
@@ -348,6 +366,7 @@ export function projectIpcResultForTier(
   if (method === "searchEverything") return projectGlobalSearch(result);
   if (method === "listMcpServers") return projectMcpServers(result);
   if (method === "listAgentInbox") return mapList(result, "runs", withoutRunDetails);
+  if (method === "runAgent") return withoutBlockedPaths(result);
   if (method === "getAgentsStatus") return projectAgentsStatus(result, locale);
   if (method === "browserPaneLaunchpad") return projectLaunchpad(result);
   if (method === "browserPaneDevtools") return projectDevtools(result);

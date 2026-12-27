@@ -5,6 +5,7 @@
  * ship must not point an unattended run at everything.
  */
 
+import { AGENT_REFUSAL_PROSE_EN } from "../../display-catalog/agent-refusal-prose-en.js";
 import os from "node:os";
 import path from "node:path";
 
@@ -100,15 +101,11 @@ function onMountedVolume(folder: string): boolean {
 
 /** What a refused folder path means, in the sentence a diagnostic carries. */
 export const FOLDER_PROBLEM_TEXT = {
-  not_absolute: "Use an absolute path or one starting with ~/.",
-  too_broad:
-    "That folder is too broad: pick a subfolder (not the home folder, a drive or a volume itself).",
-  system_folder:
-    "System folders and credential or app-state folders (~/.ssh, ~/Library, the Mokun settings) are off limits.",
-  outside_home:
-    "Folders must be inside the home folder or on a mounted volume (/Volumes, /mnt, /media or another drive).",
-  hidden_folder:
-    "Folders that start with a dot directly under the home folder (~/.config) are off limits."
+  not_absolute: AGENT_REFUSAL_PROSE_EN["grant.error.folder_not_absolute"],
+  too_broad: AGENT_REFUSAL_PROSE_EN["grant.error.folder_too_broad"],
+  system_folder: AGENT_REFUSAL_PROSE_EN["grant.error.folder_system_folder"],
+  outside_home: AGENT_REFUSAL_PROSE_EN["grant.error.folder_outside_home"],
+  hidden_folder: AGENT_REFUSAL_PROSE_EN["grant.error.folder_hidden_folder"]
 } as const;
 
 export type FolderPathProblem = keyof typeof FOLDER_PROBLEM_TEXT;

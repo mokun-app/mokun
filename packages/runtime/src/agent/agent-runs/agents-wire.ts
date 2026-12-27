@@ -9,6 +9,7 @@ import type { AgentRunStatus } from "./run-policy.js";
 import type { AgentTrustState } from "./agent-trust.js";
 import type { AgentTriggerWire } from "./trigger-summary.js";
 import type { PreflightProblem } from "./preflight.js";
+import type { AgentRowStatus } from "../../display-catalog/agent-diagnostic-text-types.js";
 import type { NotifyMode } from "../sub-agent/quiet-run.js";
 import type { DidNotRun } from "./due-policy.js";
 
@@ -47,20 +48,24 @@ export interface AgentGrantLabelWire {
   label: string;
 }
 
-/** A fact that stops an unattended start (`code` and `subject`: the client words them). */
-export type AgentDiagnosticWire = PreflightProblem;
+/**
+ * A fact that stops an unattended start. The runtime words it: `text` in the
+ * caller's language and `textShort` without a path or command; `code` and
+ * `subject` are what a client branches on.
+ */
+export type AgentDiagnosticWire = PreflightProblem & { text?: string; textShort?: string };
 
-/** A refused start: language-free problems, never shown raw. */
+/** A refused start: its problems, each worded (`text`); a code is never shown raw. */
 export interface AgentRunBlockedWire {
-  problems: Array<{ code: string; subject?: string }>;
+  problems: Array<{ code: string; subject?: string; text?: string; textShort?: string }>;
 }
 
 /**
  * An occurrence that did not run and why. `code` is a preflight code
  * (`model_unreachable`, `needs_trust` …) or `missed`, `agent_busy`, `lane_busy`,
- * `start_failed`; the client words it. `at` is epoch ms of the occurrence.
+ * `start_failed`; `text` words it. `at` is epoch ms of the occurrence.
  */
-export type AgentDidNotRunWire = DidNotRun;
+export type AgentDidNotRunWire = DidNotRun & { text?: string; textShort?: string };
 
 /** One agent as the Agents page shows it. */
 export interface AgentSummaryWire {
@@ -109,6 +114,12 @@ export interface AgentSummaryWire {
   lastRun?: { sessionId: string; status: AgentRunStatus; startedAt: number };
   /** A run of this agent waits on the user right now. */
   waiting: boolean;
+  /**
+   * The one status the row shows (`agent-row-status.ts`); `statusLabel` is its
+   * name in the caller's language. Clients never rank these facts themselves.
+   */
+  status: AgentRowStatus;
+  statusLabel?: string;
   /** The latest occurrence that did not run, while no later run happened. */
   didNotRun?: AgentDidNotRunWire;
   /** Triggers that fired and wait to start (see `AgentStatusEntryWire.pending`). */

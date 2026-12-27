@@ -1,5 +1,6 @@
 // ── Agent IPC methods ───────────────────────────────────────────────────────
 // The agent routes: their params and results, and the host that answers them.
+import type { AgentHandleProblem } from "./agent-handle.js";
 import type {
   AgentHomeParam,
   AgentSummaryWire,
@@ -264,11 +265,12 @@ export interface IpcAgentMethods {
   /**
    * One editor change applied to `grants` by the runtime's rule grammar (the
    * single owner of rules <-> editor controls); returns the new grants, nothing is saved.
-   * A change that cannot be made answers `success: false` with a sentence.
+   * A change that cannot be made answers `success: false` with a `code` and `error`,
+   * a sentence in the caller's language.
    */
   editAgentGrants: {
     params: { grants: string[]; change: AgentGrantChange };
-    result: { success: boolean; grants?: string[]; error?: string };
+    result: { success: boolean; grants?: string[]; code?: string; error?: string };
   };
   /**
    * Which of the given code workspaces have agents with schedule or folder
@@ -295,9 +297,21 @@ export interface IpcAgentMethods {
     result: ModelServingSlots & ServingLane;
   };
   /** A free handle (`@name`) for a title: ASCII, valid, unique among the agents the project sees. */
+  /**
+   * A handle for `title`. With `handle` (what the person typed for a new
+   * automation) also says whether it can be saved; `name` is then that handle
+   * or a free one near it, and `reason` words the `problem` in the caller's language.
+   */
   suggestAgentName: {
-    params: { title: string; projectId?: AgentHomeParam };
-    result: { success: boolean; name?: string; error?: string };
+    params: { title: string; projectId?: AgentHomeParam; handle?: string };
+    result: {
+      success: boolean;
+      name?: string;
+      valid?: boolean;
+      problem?: AgentHandleProblem;
+      reason?: string;
+      error?: string;
+    };
   };
 }
 

@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { parsePermissionRule } from "../../permissions/permission-rule-parse.js";
 import { evaluatePermissionRules } from "../../permissions/permission-rules.js";
 import type { PermissionCatalogServerWire } from "./permission-catalog.js";
+import { localizeActionResult } from "../../ipc/localized-state.js";
+import { DISPLAY_LOCALES } from "../../utils/display-locale.js";
+import { AgentGrantRefusal } from "./grant-refusal.js";
 import { classifyGrant, folderOfGlob } from "./grant-classify.js";
 import { editAgentGrants, type AgentGrantChange } from "./grant-edit.js";
 import { buildGrantSections, describeAgentGrantsForEditor } from "./grant-sections.js";
@@ -324,5 +327,50 @@ describe("rule identity and folders", () => {
     expect(
       edit(["Read(~/Library/**)"], { kind: "folder", path: "~/Library", level: null })
     ).toEqual([]);
+  });
+});
+
+describe("refusals are worded for the caller", () => {
+  const refusalOf = (change: AgentGrantChange): AgentGrantRefusal => {
+    try {
+      edit([], change);
+    } catch (error) {
+      if (error instanceof AgentGrantRefusal) return error;
+      throw error;
+    }
+    throw new Error("expected a refusal");
+  };
+  const chain: AgentGrantChange = { kind: "command", text: "make && make install", add: true };
+
+  it("keeps a code and the base sentence", () => {
+    expect(refusalOf(chain).code).toBe("command_not_plain");
+    expect(refusalOf(chain).message).toContain('"make && make install" is not one plain command');
+  });
+
+  it("renders in every catalog language", () => {
+    const changes: AgentGrantChange[] = [
+      chain,
+      { kind: "command", text: " ", add: true },
+      { kind: "serverWide", server: "ghost", on: true },
+      { kind: "tool", server: "notes", tool: "ghost", allowed: true },
+      { kind: "folder", path: "/", level: "read" },
+      { kind: "domain", mode: "fetch", host: "localhost", add: true },
+      { kind: "addRules", rules: ["((("] }
+    ];
+    for (const change of changes) {
+      const failure = refusalOf(change).failure();
+      const seen = new Set<string>();
+      for (const locale of DISPLAY_LOCALES) {
+        const result = localizeActionResult("editAgentGrants", failure, locale) as {
+          error: string;
+          code: string;
+        };
+        expect(result).not.toHaveProperty("displayPhrases");
+        expect(result.code).toBe(failure.code);
+        expect(result.error).not.toMatch(/\{\w+\}/);
+        seen.add(result.error);
+      }
+      expect(seen.size, failure.code).toBe(DISPLAY_LOCALES.length);
+    }
   });
 });

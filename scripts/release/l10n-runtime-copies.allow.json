@@ -478,5 +478,527 @@
     "text": "随附模型条款",
     "surfaces": ["android", "companion", "mac", "tauri"],
     "reason": "speech terms title the client also writes"
+  },
+  {
+    "language": "en",
+    "text": "The model cannot be reached.",
+    "surfaces": ["android", "companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "en",
+    "text": "A folder the automation watches is missing or unreadable.",
+    "surfaces": ["android", "companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "en",
+    "text": "Skipped: the previous run was still going.",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "en",
+    "text": "This queued run was removed before it started.",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "en",
+    "text": "Mokun cannot start this automation right now.",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "en",
+    "text": "Another run is using the same model.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "en",
+    "text": "Mokun was not running when it was due.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "en",
+    "text": "Skipped: Mokun was not running when it was due.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "en",
+    "text": "The previous run is still going.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "en",
+    "text": "The run could not be started.",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "en",
+    "text": "This handle is reserved for a built-in sub-agent.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "en",
+    "text": "You have not trusted this automation yet. Review it and trust it so it can run.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "en",
+    "text": "A connection the automation needs is not connected.",
+    "surfaces": ["companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Das Modell ist nicht erreichbar.",
+    "surfaces": ["android", "companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Ein Ordner, den die Automation beobachtet, fehlt oder lässt sich nicht lesen.",
+    "surfaces": ["android", "companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Übersprungen: Der vorherige Lauf lief noch.",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Dieser eingereihte Lauf wurde entfernt, bevor er startete.",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Mokun kann diese Automation gerade nicht starten.",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Ein anderer Lauf nutzt dasselbe Modell.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Mokun lief nicht, als der Lauf fällig war.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Braucht eine Korrektur",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Braucht dein Vertrauen",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Noch nicht ausgeführt",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Übersprungen: Mokun lief nicht, als der Lauf fällig war.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Der vorherige Lauf läuft noch.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Der Lauf konnte nicht gestartet werden.",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Dieses Kürzel ist für einen integrierten Sub-Agenten reserviert.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Du hast dieser Automation noch nicht vertraut. Prüfe sie und vertraue ihr, damit sie laufen kann.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "de",
+    "text": "Eine Verbindung, die die Automation braucht, ist nicht verbunden.",
+    "surfaces": ["companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "No se puede acceder al modelo.",
+    "surfaces": ["android", "companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "Falta una carpeta que la automatización vigila o no se puede leer.",
+    "surfaces": ["android", "companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "Omitido: la ejecución anterior seguía en curso.",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "Esta ejecución en cola se quitó antes de empezar.",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "Mokun no puede iniciar esta automatización ahora mismo.",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "Otra ejecución está usando el mismo modelo.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "Mokun no estaba en ejecución cuando tocaba.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "Necesita un arreglo",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "Necesita tu confianza",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "Omitido: Mokun no estaba en ejecución cuando tocaba.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "La ejecución anterior sigue en curso.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "No se pudo iniciar la ejecución.",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "Este identificador está reservado para un subagente integrado.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "Todavía no confías en esta automatización. Revísala y confía en ella para que pueda ejecutarse.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "es",
+    "text": "Una conexión que la automatización necesita no está conectada.",
+    "surfaces": ["companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "En cours d’exécution",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client state label that shares its words with the runtime's automation status"
+  },
+  {
+    "language": "fr",
+    "text": "Le modèle est inaccessible.",
+    "surfaces": ["android", "companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "Un dossier surveillé par l’automatisation est introuvable ou illisible.",
+    "surfaces": ["android", "companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "Ignoré : l’exécution précédente était encore en cours.",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "Cette exécution en file d’attente a été retirée avant de démarrer.",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "Mokun ne peut pas démarrer cette automatisation pour le moment.",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "Une autre exécution utilise le même modèle.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "Mokun n’était pas lancé à l’heure prévue.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "Attend votre confiance",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "Pas encore exécuté",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "Ignoré : Mokun n’était pas lancé à l’heure prévue.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "L’exécution précédente est encore en cours.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "L’exécution n’a pas pu être démarrée.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "Cet identifiant est réservé à un sous-agent intégré.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "Vous n’avez pas encore fait confiance à cette automatisation. Examinez-la et faites-lui confiance pour qu’elle puisse s’exécuter.",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "fr",
+    "text": "Une connexion nécessaire à l’automatisation n’est pas connectée.",
+    "surfaces": ["companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "无法连接到模型。",
+    "surfaces": ["android", "companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "自动化监视的某个文件夹缺失或无法读取。",
+    "surfaces": ["android", "companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "已跳过：上一次运行仍在进行。",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "Mokun 现在无法启动这个自动化。",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "另一个运行正在使用同一模型。",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "到点时 Mokun 没有在运行。",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "需要你的信任",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "已跳过：到点时 Mokun 没有在运行。",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "上一次运行仍在进行。",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "无法开始运行。",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "此标识名已保留给内置子智能体。",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "这个排队中的运行在开始前已被移除。",
+    "surfaces": ["companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "你还没有信任这个自动化。查看并信任它之后，它才能运行。",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "自动化所需的连接尚未连上。",
+    "surfaces": ["companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "モデルに接続できません。",
+    "surfaces": ["android", "companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "オートメーションが監視しているフォルダが見つからないか、読み取れません。",
+    "surfaces": ["android", "companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "スキップ：前回の実行がまだ続いていました。",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "キューに入っていたこの実行は、開始前に削除されました。",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "現在、このオートメーションを開始できません。",
+    "surfaces": ["android", "companion", "mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "別の実行が同じモデルを使用中です。",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "予定の時刻に Mokun が起動していませんでした。",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "スキップ：予定の時刻に Mokun が起動していませんでした。",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "前回の実行がまだ続いています。",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "実行を開始できませんでした。",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "このハンドル名は組み込みのサブエージェントに予約されています。",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "このオートメーションはまだ信頼されていません。内容を確認して信頼すると、実行できるようになります。",
+    "surfaces": ["mac"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
+  },
+  {
+    "language": "ja",
+    "text": "オートメーションに必要な接続が確立されていません。",
+    "surfaces": ["companion"],
+    "reason": "client wording until the client reads the runtime's diagnostic text"
   }
 ]

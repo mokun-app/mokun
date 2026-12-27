@@ -10,7 +10,7 @@ import type { AgentCatalogEntry } from "../sub-agent/agent-definitions.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { saveAgentRoute } from "./agent-definition-routes.js";
 import { definitionPaths } from "./agent-route-host.js";
-import { suggestAgentHandle } from "./agent-handle.js";
+import { checkAgentHandle, suggestAgentHandle } from "./agent-handle.js";
 import type { AgentsHost } from "./agents-ipc-wire.js";
 
 import {
@@ -85,13 +85,15 @@ function listAgentsRoute(
 
 function suggestAgentNameRoute(
   ctx: AgentRoutesHost,
-  { title, projectId }: Parameters<AgentsHost["suggestAgentName"]>[0]
+  { title, projectId, handle }: Parameters<AgentsHost["suggestAgentName"]>[0]
 ): ReturnType<AgentsHost["suggestAgentName"]> {
   try {
     const taken = loadProjectAgents(ctx, resolveAgentProject(ctx, projectId)).agents.map(
       (agent) => agent.name
     );
-    return { success: true, name: suggestAgentHandle(title, taken) };
+    return handle === undefined
+      ? { success: true, name: suggestAgentHandle(title, taken) }
+      : { success: true, ...checkAgentHandle(handle, title, taken) };
   } catch (error) {
     return { success: false, error: unknownErrorMessage(error) };
   }

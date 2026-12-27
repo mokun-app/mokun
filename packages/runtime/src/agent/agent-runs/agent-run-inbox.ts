@@ -1,7 +1,7 @@
 // ── Run wire shapes ─────────────────────────────────────────────────────────
 // Ledger runs as clients read them: one agent's history and the cross-agent
 // inbox. Unread and problem are derived by the runtime's run policy, never stored.
-import { isProblemRun, isUnreadRun } from "./run-policy.js";
+import { isProblemRun, isUnreadRun, runNotifies } from "./run-policy.js";
 import type { AgentInboxFilter, AgentInboxRunWire, AgentRunWire } from "./agent-run-wire.js";
 
 import type { RunHubHost } from "./agent-run-hub.js";
@@ -27,6 +27,7 @@ export function runWire(run: LedgerRun): AgentRunWire {
     trigger: run.trigger,
     startedAt: run.startedAt,
     status: run.status,
+    notifies: runNotifies(run),
     ...(run.endedAt !== undefined ? { endedAt: run.endedAt } : {}),
     ...(run.openedAt !== undefined ? { openedAt: run.openedAt } : {}),
     ...(run.archived ? { archived: true } : {}),

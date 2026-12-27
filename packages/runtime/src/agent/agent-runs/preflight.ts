@@ -2,7 +2,8 @@
  * Preflight of an unattended agent start: the facts a run needs (a reachable
  * model, the MCP servers its tools and grants name, the folders its triggers
  * watch) judged in one place. Adapters gather the facts; this decides. A
- * problem is a language-free code plus its subject, so clients word it.
+ * problem is a language-free code plus its subject; `diagnostic-text.ts` words
+ * it for the wire, and the ledger stores only the code and subject.
  */
 
 import { createHash } from "node:crypto";

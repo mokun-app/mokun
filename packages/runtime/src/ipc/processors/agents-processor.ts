@@ -1,3 +1,5 @@
+import { withAgentWireText } from "../../agent/agent-runs/agent-wire-text.js";
+import { AgentGrantRefusal } from "../../agent/agent-runs/grant-refusal.js";
 import { editAgentGrants } from "../../agent/agent-runs/grant-edit.js";
 import { describeAgentGrantsForEditor } from "../../agent/agent-runs/grant-sections.js";
 import type { PermissionCatalogServerWire } from "../../agent/agent-runs/permission-catalog.js";
@@ -45,6 +47,19 @@ function catalogServers(host: IpcServerDeps["agents"]): PermissionCatalogServerW
   return host?.listAgentPermissionCatalog()?.servers ?? [];
 }
 
+/** One editor change of the grants; a change that cannot be made answers with its worded refusal. */
+function editGrants(host: IpcServerDeps["agents"], params: unknown) {
+  const { grants, change } = params as IpcMethodMap["editAgentGrants"]["params"];
+  const rules = grants.filter((rule): rule is string => typeof rule === "string");
+  try {
+    return { success: true, grants: editAgentGrants(rules, change, catalogServers(host)) };
+  } catch (error) {
+    return error instanceof AgentGrantRefusal
+      ? error.failure()
+      : { success: false, error: unknownErrorMessage(error) };
+  }
+}
+
 export async function handleAgentsAction(
   context: AgentsProcessorContext,
   method: string,
@@ -81,14 +96,7 @@ export async function handleAgentsAction(
     return { handled: true, result: { success: true, ...described } };
   }
   if (method === "editAgentGrants") {
-    const { grants, change } = params as IpcMethodMap["editAgentGrants"]["params"];
-    const rules = grants.filter((rule): rule is string => typeof rule === "string");
-    try {
-      const next = editAgentGrants(rules, change, catalogServers(host));
-      return { handled: true, result: { success: true, grants: next } };
-    } catch (error) {
-      return { handled: true, result: { success: false, error: unknownErrorMessage(error) } };
-    }
+    return { handled: true, result: editGrants(host, params) };
   }
   if (!host) {
     if (method === "getAgentsStatus") {
@@ -115,7 +123,10 @@ export async function handleAgentsAction(
   }
   try {
     const call = host[method as keyof typeof host] as (p: unknown) => unknown;
-    return { handled: true, result: await call.call(host, params) };
+    const result = await call.call(host, params);
+    // Base English unless the request names a language; the IPC layer words it again for the header's.
+    const { locale } = (params ?? {}) as { locale?: unknown };
+    return { handled: true, result: withAgentWireText(method, result, locale) };
   } catch (error) {
     if (method === "getAgentsStatus") throw error;
     return { handled: true, result: { success: false, error: unknownErrorMessage(error) } };

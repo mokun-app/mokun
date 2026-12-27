@@ -75,7 +75,8 @@ export interface SubAgentDefinitionPaths {
  * @provenance cap
  */
 export const AGENT_NAME_MAX_CHARS = 64;
-const NAME_RE = new RegExp(`^[A-Za-z0-9][A-Za-z0-9_-]{0,${AGENT_NAME_MAX_CHARS - 1}}$`);
+/** The characters of a name, whatever its length. */
+export const AGENT_NAME_CHARS_RE = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 const MAX_DEFINITIONS = 32; // @provenance cap
 /**
  * Characters of frontmatter besides the capped fields: the description (a save carries up to
@@ -99,7 +100,11 @@ const MAX_DEFINITION_BYTES =
 const RESERVED_NAMES = new Set(["explore", "general"]);
 
 export function isValidAgentName(name: string): boolean {
-  return NAME_RE.test(name) && !RESERVED_NAMES.has(name.toLowerCase());
+  return (
+    name.length <= AGENT_NAME_MAX_CHARS &&
+    AGENT_NAME_CHARS_RE.test(name) &&
+    !RESERVED_NAMES.has(name.toLowerCase())
+  );
 }
 
 export { PROJECT_AGENT_DEFINITION_REL_DIRS };
