@@ -4,10 +4,11 @@
  * structured presentation must win over glyph/prose reconstruction.
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { walkSwift } from "./swift-source-test-support.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const SWIFT_VIEWS = path.join(REPO_ROOT, "packages/swift-gui/Mokun/Views");
@@ -43,19 +44,6 @@ const SWIFT_CLIENT_SOURCE_ROOTS = [
  */
 const OFF_MAIN_CALLBACK_CALL =
   /\b(requestAuthorization|installTap|recognitionTask|convert(?=\(to:))(?:\([^{}]*?\))?\s*\{(?!\s*@Sendable\b)/g;
-
-function walkSwift(dir: string, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    const abs = path.join(dir, name);
-    const st = statSync(abs);
-    if (st.isDirectory()) {
-      walkSwift(abs, out);
-      continue;
-    }
-    if (name.endsWith(".swift")) out.push(abs);
-  }
-  return out;
-}
 
 const MAC_APP_ROOT = path.join(REPO_ROOT, "packages/swift-gui/Mokun");
 const MAC_ACCESSIBILITY = "App/MokunAccessibility.swift";

@@ -1,7 +1,22 @@
 # MokunGUIKit
 
-Shared **pure** presentation and wire helpers for the macOS app (`packages/swift-gui`) and
-iOS Companion (`packages/ios-gui`).
+Shared native client core for the macOS app (`packages/swift-gui`) and iOS Companion
+(`packages/ios-gui`): wire types, pure presentation helpers, and a small named set of
+transport, state and file pieces.
+
+## I/O and state
+
+Only these files may use network, web view bridges, files, defaults, the app bundle,
+observable state or timers; `packages/runtime/src/swift-kit-purity.inventory.test.ts` holds
+the list with each file's allowed APIs.
+
+- `DesignPreviewTransport.swift`: authenticated loading of design previews into a web view
+- `ArtifactLinkTrust.swift`: trusted-click reports of a model-authored page
+- `EmailDraftModel.swift`: client edit state of the e-mail draft card, debounced
+- `SharedFileHandover.swift`: files from the share sheet and clipboard to the composer
+- `UiLanguageChoice.swift`: the stored interface language choice
+- `UiLocaleHeader.swift`: the interface language header on runtime requests
+- `SlideSwap.swift`, `SlideMorphText.swift`: animation timing
 
 ## Authority
 
