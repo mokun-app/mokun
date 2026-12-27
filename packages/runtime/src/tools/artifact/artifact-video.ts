@@ -112,7 +112,7 @@ export function resetVideoExportFormats(): void {
 // ── Export ──────────────────────────────────────────────────────────────────
 
 export interface VideoExportOptions {
-  /** Seconds; clamped to 0.1–180 s (and to the frame cap at the chosen fps). */
+  /** Seconds; clamped to the clip bounds (and to the frame cap at the chosen fps). */
   duration?: number;
   fps?: number;
   device?: DesignDevice;

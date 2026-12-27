@@ -199,7 +199,61 @@ fn video_exports_name_their_container_and_bound_the_recording() {
     assert!(!is_video_export("pdf"));
     assert_eq!(validate_export_duration(None), Ok(None));
     assert_eq!(validate_export_duration(Some(1)), Ok(Some(1)));
-    assert_eq!(validate_export_duration(Some(60)), Ok(Some(60)));
+    assert_eq!(validate_export_duration(Some(120)), Ok(Some(120)));
     assert!(validate_export_duration(Some(0)).is_err());
-    assert!(validate_export_duration(Some(61)).is_err());
+    assert!(validate_export_duration(Some(121)).is_err());
+}
+
+#[test]
+fn export_formats_and_ranges_match_the_contract() {
+    let contract: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../contracts/artifact-export-formats.json"
+    ))
+    .expect("contract parses");
+    let formats = contract["formats"].as_array().expect("formats");
+    let ids: Vec<&str> = formats
+        .iter()
+        .map(|format| format["id"].as_str().expect("id"))
+        .collect();
+    assert_eq!(ids, EXPORT_FORMATS);
+    for format in formats {
+        let id = format["id"].as_str().expect("id");
+        assert_eq!(is_video_export(id), format["kind"] == "video", "{id}");
+    }
+    // The client sends whole seconds, so the shortest is one.
+    let seconds = &contract["durationSeconds"];
+    assert_eq!(
+        u64::from(*EXPORT_DURATION_RANGE.start()),
+        seconds["min"].as_f64().expect("min").ceil() as u64
+    );
+    assert_eq!(
+        Some(u64::from(*EXPORT_DURATION_RANGE.end())),
+        seconds["max"].as_u64()
+    );
+    let fps = (
+        contract["fps"]["min"].as_u64(),
+        contract["fps"]["max"].as_u64(),
+    );
+    assert_eq!(
+        (
+            Some(u64::from(*EXPORT_FPS_RANGE.start())),
+            Some(u64::from(*EXPORT_FPS_RANGE.end()))
+        ),
+        fps
+    );
+}
+
+#[test]
+fn export_devices_match_the_preview_device_contract() {
+    let contract: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../contracts/design-preview-devices.json"
+    ))
+    .expect("contract parses");
+    let ids: Vec<&str> = contract["devices"]
+        .as_array()
+        .expect("devices")
+        .iter()
+        .map(|device| device["id"].as_str().expect("id"))
+        .collect();
+    assert_eq!(ids, EXPORT_DEVICES);
 }

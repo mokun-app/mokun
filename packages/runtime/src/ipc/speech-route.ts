@@ -22,7 +22,7 @@ const SPEECH_STREAM_PATH_PREFIX = "/api/speech/stream/";
  * clients send 100–300 ms.
  * @provenance cap
  */
-const MAX_AUDIO_REQUEST_BYTES = 64 * 1024;
+export const MAX_AUDIO_REQUEST_BYTES = 64 * 1024;
 
 export function serveSpeechStream(
   host: SpeechHost | undefined,

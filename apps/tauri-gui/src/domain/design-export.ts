@@ -3,7 +3,7 @@
  * artifact route's `?export=`) and the video length a recording asks for.
  * The runtime decides per design which formats make sense
  * (`exports` on a preview unit — a deck exports to PowerPoint, an animation
- * to video); this only shape-checks its list.
+ * to video, a page with sound to WAV); this only shape-checks its list.
  */
 
 import { uiText } from "../i18n/ui-text.js";
@@ -11,7 +11,10 @@ import type { DesignDevice } from "./design-zoom.js";
 
 export type DesignStaticExportFormat = "pdf" | "png" | "html" | "zip" | "pptx" | "pptx_image";
 export type DesignVideoExportFormat = "mp4" | "gif" | "webm";
-export type DesignExportFormat = DesignStaticExportFormat | DesignVideoExportFormat;
+/** The soundtrack of a page that declares sound. */
+export type DesignSoundExportFormat = "wav";
+export type DesignExportFormat =
+  DesignStaticExportFormat | DesignVideoExportFormat | DesignSoundExportFormat;
 
 /** What the export route makes of a page outside the chat folders (`@fs/` ref, a code mockup): stills, no zip or deck formats. */
 export const FS_PAGE_EXPORT_FORMATS: readonly DesignStaticExportFormat[] = ["pdf", "png", "html"];
@@ -30,7 +33,8 @@ export const DESIGN_VIDEO_FORMATS: readonly DesignVideoExportFormat[] = ["mp4", 
 const KNOWN: readonly DesignExportFormat[] = [
   ...DESIGN_EXPORT_FORMATS,
   "pptx_image",
-  ...DESIGN_VIDEO_FORMATS
+  ...DESIGN_VIDEO_FORMATS,
+  "wav"
 ];
 
 /** The file extension a format saves with (`pptx_image` is a PowerPoint file too). */
@@ -207,7 +211,7 @@ export function exportNoteLine(note: string | null | undefined): string | null {
 /**
  * The recording's length: "auto" lets the runtime read it from the page
  * (`data-duration`, the detected animation length); seconds otherwise. The
- * runtime caps it (60 s).
+ * runtime caps it (`contracts/artifact-export-formats.json`).
  */
 export type DesignVideoDuration = "auto" | 5 | 10 | 15;
 

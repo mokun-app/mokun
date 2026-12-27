@@ -107,3 +107,19 @@ fn a_dictation_answer_is_the_text_with_the_language_heard() {
     assert!(read_dictation_answer(200, b"not json").is_err());
     assert!(read_dictation_answer(500, br#"{"error":"transcription_failed"}"#).is_err());
 }
+
+#[test]
+fn the_upload_caps_are_the_runtimes() {
+    let contract: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../contracts/client-transport-limits.json"
+    ))
+    .expect("contract parses");
+    assert_eq!(
+        contract["speechAudioRequestMaxBytes"].as_u64(),
+        Some(MAX_AUDIO_REQUEST_BYTES as u64)
+    );
+    assert_eq!(
+        contract["speechDictationMaxBytes"].as_u64(),
+        Some(MAX_DICTATION_BYTES as u64)
+    );
+}

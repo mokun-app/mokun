@@ -41,7 +41,8 @@ const en = {
       pptx: "PowerPoint (editable)",
       pptxImage: "PowerPoint (pictures)",
       mp4: "Video (MP4)",
-      webm: "Video (WebM)"
+      webm: "Video (WebM)",
+      wav: "Sound (WAV)"
     },
     video: "Video",
     length: "{{format}} · length",
@@ -524,7 +525,8 @@ export const design: SectionCatalogs<typeof en> = {
         pptx: "PowerPoint (bearbeitbar)",
         pptxImage: "PowerPoint (Bilder)",
         mp4: "Video (MP4)",
-        webm: "Video (WebM)"
+        webm: "Video (WebM)",
+        wav: "Ton (WAV)"
       },
       video: "Video",
       length: "{{format}} · Länge",
@@ -1018,7 +1020,8 @@ export const design: SectionCatalogs<typeof en> = {
         pptx: "PowerPoint (editable)",
         pptxImage: "PowerPoint (imágenes)",
         mp4: "Video (MP4)",
-        webm: "Video (WebM)"
+        webm: "Video (WebM)",
+        wav: "Sonido (WAV)"
       },
       video: "Video",
       length: "{{format}} · duración",
@@ -1515,7 +1518,8 @@ export const design: SectionCatalogs<typeof en> = {
         pptx: "PowerPoint (modifiable)",
         pptxImage: "PowerPoint (images)",
         mp4: "Vidéo (MP4)",
-        webm: "Vidéo (WebM)"
+        webm: "Vidéo (WebM)",
+        wav: "Son (WAV)"
       },
       video: "Vidéo",
       length: "{{format}} · durée",
@@ -2014,7 +2018,8 @@ export const design: SectionCatalogs<typeof en> = {
         pptx: "PowerPoint（可编辑）",
         pptxImage: "PowerPoint（图片）",
         mp4: "视频（MP4）",
-        webm: "视频（WebM）"
+        webm: "视频（WebM）",
+        wav: "声音（WAV）"
       },
       video: "视频",
       length: "{{format}} · 时长",
@@ -2474,7 +2479,8 @@ export const design: SectionCatalogs<typeof en> = {
         pptx: "PowerPoint（編集可能）",
         pptxImage: "PowerPoint（画像）",
         mp4: "ビデオ（MP4）",
-        webm: "ビデオ（WebM）"
+        webm: "ビデオ（WebM）",
+        wav: "音声（WAV）"
       },
       video: "ビデオ",
       length: "{{format}} · 長さ",

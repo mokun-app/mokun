@@ -1,0 +1,29 @@
+{
+  "$comment": "The closed words a mockup-versus-app comparison names a difference with (compareMockupWithApp, packages/runtime/src/ipc/processors/design-compare-differences.ts). Clients word them in the user's language and count a difference with an unknown word as omitted; the runtime and client tests assert against this file.",
+  "subjects": [
+    "heading",
+    "button",
+    "input",
+    "link",
+    "text",
+    "navigation",
+    "header",
+    "footer",
+    "card",
+    "page"
+  ],
+  "properties": [
+    "textColor",
+    "backgroundColor",
+    "borderColor",
+    "accentColor",
+    "font",
+    "textSize",
+    "textWeight",
+    "verticalSpacing",
+    "horizontalSpacing",
+    "spacing",
+    "spacingGrid",
+    "cornerRadius"
+  ]
+}

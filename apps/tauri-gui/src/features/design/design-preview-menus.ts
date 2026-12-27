@@ -221,7 +221,8 @@ const EXPORT_ROWS: Record<DesignExportFormat, { label: string; icon: string }> =
   pptx_image: { label: uiText("design.menus.format.pptxImage"), icon: "images" },
   mp4: { label: uiText("design.menus.format.mp4"), icon: "video" },
   gif: { label: "GIF", icon: "images" },
-  webm: { label: uiText("design.menus.format.webm"), icon: "video" }
+  webm: { label: uiText("design.menus.format.webm"), icon: "video" },
+  wav: { label: uiText("design.menus.format.wav"), icon: "speaker-high" }
 };
 
 /** A "Keep working in Mokun" row: its contract action's label and glyph. */
@@ -234,9 +235,8 @@ function keepWorkingRow(
 }
 
 /**
- * Share: the formats the runtime offers for this design under "Save as file"
- * (stills, then recordings under "Video", each asking for its length next),
- * then "Keep working in Mokun": a chat project, or have it built as an app.
+ * Share: the runtime's formats under "Save as file" (recordings under "Video",
+ * asking their length next), then "Keep working in Mokun".
  */
 export function shareMenuEntries(input: {
   formats: readonly DesignExportFormat[];

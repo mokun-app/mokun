@@ -7,31 +7,35 @@
 
 import type { StyleDiffKind, StyleDifference } from "../../tools/browser-verify/style-compare.js";
 
-export type CompareSubject =
-  | "heading"
-  | "button"
-  | "input"
-  | "link"
-  | "text"
-  | "navigation"
-  | "header"
-  | "footer"
-  | "card"
-  | "page";
+export const COMPARE_SUBJECTS = [
+  "heading",
+  "button",
+  "input",
+  "link",
+  "text",
+  "navigation",
+  "header",
+  "footer",
+  "card",
+  "page"
+] as const;
+export type CompareSubject = (typeof COMPARE_SUBJECTS)[number];
 
-export type CompareProperty =
-  | "textColor"
-  | "backgroundColor"
-  | "borderColor"
-  | "accentColor"
-  | "font"
-  | "textSize"
-  | "textWeight"
-  | "verticalSpacing"
-  | "horizontalSpacing"
-  | "spacing"
-  | "spacingGrid"
-  | "cornerRadius";
+export const COMPARE_PROPERTIES = [
+  "textColor",
+  "backgroundColor",
+  "borderColor",
+  "accentColor",
+  "font",
+  "textSize",
+  "textWeight",
+  "verticalSpacing",
+  "horizontalSpacing",
+  "spacing",
+  "spacingGrid",
+  "cornerRadius"
+] as const;
+export type CompareProperty = (typeof COMPARE_PROPERTIES)[number];
 
 /** One difference as the Canvas lists it; `mockup` / `app` are the values each side uses. */
 export interface CompareDifference {

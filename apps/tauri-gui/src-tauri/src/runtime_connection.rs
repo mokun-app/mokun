@@ -590,7 +590,7 @@ impl ConnectionManager {
             }
         }
         // An export renders in Chromium first (PDF of a long deck); a video
-        // records the page in real time (up to 60 s) and then encodes it.
+        // films the page frame by frame (up to 120 s) and then encodes it.
         let timeout_secs = match export {
             Some(format) if crate::artifact_preview::is_video_export(format) => 600,
             Some(_) => 180,

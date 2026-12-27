@@ -33,9 +33,9 @@ pub enum PreviewError {
     NotFound,
 }
 
-/// Export formats the runtime renders (`tools/artifact/artifact-export.ts`); the
-/// last three record the page's animation (`ipc/artifact-export-route.ts`).
-pub const EXPORT_FORMATS: [&str; 9] = [
+/// Export formats the runtime renders (`contracts/artifact-export-formats.json`):
+/// stills, recordings of the page's animation and its soundtrack.
+pub const EXPORT_FORMATS: [&str; 10] = [
     "pdf",
     "png",
     "html",
@@ -45,6 +45,7 @@ pub const EXPORT_FORMATS: [&str; 9] = [
     "mp4",
     "gif",
     "webm",
+    "wav",
 ];
 
 /// Video exports record the page in real time before encoding.
@@ -53,14 +54,14 @@ pub fn is_video_export(format: &str) -> bool {
 }
 
 /// Recording length the runtime accepts (`duration`, seconds).
-pub const EXPORT_DURATION_RANGE: std::ops::RangeInclusive<u32> = 1..=60;
+pub const EXPORT_DURATION_RANGE: std::ops::RangeInclusive<u32> = 1..=120;
 
 /// Reject a recording length outside [`EXPORT_DURATION_RANGE`]; `None` lets
 /// the runtime pick (the page's `data-duration` or its animation length).
 pub fn validate_export_duration(duration: Option<u32>) -> Result<Option<u32>, String> {
     match duration {
         Some(seconds) if !EXPORT_DURATION_RANGE.contains(&seconds) => {
-            Err("export duration must be 1–60 seconds".to_owned())
+            Err("export duration must be 1–120 seconds".to_owned())
         }
         other => Ok(other),
     }

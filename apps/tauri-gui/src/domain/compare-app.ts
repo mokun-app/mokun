@@ -9,7 +9,7 @@
 import { uiText } from "../i18n/ui-text.js";
 import { isRecord } from "./is-record.js";
 
-const COMPARE_SUBJECTS = [
+export const COMPARE_SUBJECTS = [
   "heading",
   "button",
   "input",
@@ -23,7 +23,7 @@ const COMPARE_SUBJECTS = [
 ] as const;
 export type CompareSubject = (typeof COMPARE_SUBJECTS)[number];
 
-const COMPARE_PROPERTIES = [
+export const COMPARE_PROPERTIES = [
   "textColor",
   "backgroundColor",
   "borderColor",

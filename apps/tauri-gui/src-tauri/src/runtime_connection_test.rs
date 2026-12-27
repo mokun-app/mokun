@@ -339,3 +339,27 @@ async fn a_cancelled_action_answers_cancelled_and_leaves_nothing_in_flight() {
     assert!(matches!(error, ConnectionError::Cancelled));
     assert!(!manager.cancel_action("req-1"), "the action left the table");
 }
+
+#[test]
+fn the_protocol_version_is_the_one_the_runtime_reports() {
+    let contract: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../contracts/companion-protocol-version.json"
+    ))
+    .expect("contract parses");
+    assert_eq!(
+        contract["protocolVersion"].as_u64(),
+        Some(u64::from(IPC_PROTOCOL_VERSION))
+    );
+}
+
+#[test]
+fn the_frame_wait_cap_is_the_runtimes() {
+    let contract: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../contracts/client-transport-limits.json"
+    ))
+    .expect("contract parses");
+    assert_eq!(
+        contract["browserPaneFrameWaitMaxMs"].as_u64(),
+        Some(BROWSER_PANE_FRAME_WAIT_MAX_MS)
+    );
+}

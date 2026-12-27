@@ -694,11 +694,10 @@ async fn attach_owned_runtime(
         })
 }
 
-/// Secret settings fields owned by the OS credential store. Mirrors
-/// `API_KEY_FIELDS` in `packages/runtime/src/settings/settings-redaction.ts`;
-/// the runtime never persists these (it redacts them), so the native layer is
-/// the only writer. Follow-up: expose the canonical list through the planned
-/// browser-safe runtime export instead of mirroring.
+/// Secret settings fields owned by the OS credential store
+/// (`contracts/settings-secrets.json`, the runtime's `API_KEY_FIELDS`). The
+/// runtime never persists these (it redacts them), so the native layer is the
+/// only writer.
 const SETTINGS_SECRET_FIELDS: [&str; 15] = [
     "providerApiKey",
     "anthropicApiKey",
@@ -734,6 +733,7 @@ fn is_blank(value: Option<&serde_json::Value>) -> bool {
 /// the legacy top-level field, extra `custom:<id>` slots get a flat
 /// `customProvider:<id>:apiKey` credential key. Do not fork the naming here.
 fn custom_slot_credential_key(slot_id: &str) -> String {
+    let slot_id = slot_id.trim();
     if slot_id.is_empty() || slot_id == "default" {
         return "customProviderApiKey".to_owned();
     }
@@ -743,7 +743,7 @@ fn custom_slot_credential_key(slot_id: &str) -> String {
 /// Credential key of a catalog provider's API key (`providerApiKeys[id]`).
 /// Mirrors `keyedProviderCredentialKey` in `settings-redaction.ts`.
 fn keyed_provider_credential_key(provider_id: &str) -> String {
-    format!("providerApiKey:{provider_id}")
+    format!("providerApiKey:{}", provider_id.trim())
 }
 
 pub(crate) fn inject_settings_secrets(

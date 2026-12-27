@@ -34,7 +34,7 @@ fn recording_options_stay_within_what_the_runtime_takes() {
     assert!(ExportOptions::default().validated().is_ok());
     for bad in [
         ExportOptions {
-            duration: Some(61),
+            duration: Some(121),
             ..ExportOptions::default()
         },
         ExportOptions {

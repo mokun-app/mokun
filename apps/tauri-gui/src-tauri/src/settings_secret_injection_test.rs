@@ -4,8 +4,38 @@
 //! mapping, blank-slot-only injection, and the default-slot legacy ride.
 //! Only the memory backend is exercised: never touch the OS keychain in tests.
 
-use super::{custom_slot_credential_key, inject_settings_secrets, keyed_provider_credential_key};
+use super::{
+    custom_slot_credential_key, inject_settings_secrets, keyed_provider_credential_key,
+    SETTINGS_SECRET_FIELDS,
+};
 use crate::credentials::CredentialStore;
+
+#[test]
+fn secret_fields_and_derived_keys_match_the_contract() {
+    let contract: serde_json::Value =
+        serde_json::from_str(include_str!("../../../../contracts/settings-secrets.json"))
+            .expect("contract parses");
+    let text = |value: &serde_json::Value| value.as_str().expect("string").to_owned();
+    let fields: Vec<String> = contract["fields"]
+        .as_array()
+        .expect("fields")
+        .iter()
+        .map(text)
+        .collect();
+    assert_eq!(fields, SETTINGS_SECRET_FIELDS);
+    for case in contract["customSlotKeys"].as_array().expect("slots") {
+        assert_eq!(
+            custom_slot_credential_key(&text(&case["slotId"])),
+            text(&case["key"])
+        );
+    }
+    for case in contract["keyedProviderKeys"].as_array().expect("providers") {
+        assert_eq!(
+            keyed_provider_credential_key(&text(&case["providerId"])),
+            text(&case["key"])
+        );
+    }
+}
 
 #[test]
 fn slot_credential_keys_follow_the_browser_safe_contract() {

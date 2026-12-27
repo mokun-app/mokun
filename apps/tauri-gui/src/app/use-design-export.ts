@@ -62,6 +62,8 @@ function savedNotice(format: DesignExportFormat, name: string): string {
       return uiText("app.design.saved.pptx", { name });
     case "gif":
       return uiText("app.design.saved.gif", { name });
+    case "wav":
+      return uiText("app.design.saved.sound", { name });
     default:
       return uiText("app.design.saved.video", { name });
   }

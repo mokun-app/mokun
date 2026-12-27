@@ -1,0 +1,53 @@
+{
+  "$comment": "What the artifact route's ?export= takes (ARTIFACT_EXPORT_FORMATS in packages/runtime/src/tools/artifact/artifact-export.ts) and the recording bounds of a video (duration in seconds, frames per second). Which of these a design offers is decided per page by the runtime (`exports` on a preview unit). `still` renders the page, `video` records it (takes duration / fps / device), `audio` is the soundtrack of a page that declares sound. Pinned by the runtime test and by the desktop client's Rust and TypeScript tests.",
+  "formats": [
+    {
+      "id": "pdf",
+      "kind": "still"
+    },
+    {
+      "id": "png",
+      "kind": "still"
+    },
+    {
+      "id": "html",
+      "kind": "still"
+    },
+    {
+      "id": "zip",
+      "kind": "still"
+    },
+    {
+      "id": "pptx",
+      "kind": "still"
+    },
+    {
+      "id": "pptx_image",
+      "kind": "still"
+    },
+    {
+      "id": "mp4",
+      "kind": "video"
+    },
+    {
+      "id": "gif",
+      "kind": "video"
+    },
+    {
+      "id": "webm",
+      "kind": "video"
+    },
+    {
+      "id": "wav",
+      "kind": "audio"
+    }
+  ],
+  "durationSeconds": {
+    "min": 0.1,
+    "max": 120
+  },
+  "fps": {
+    "min": 1,
+    "max": 60
+  }
+}

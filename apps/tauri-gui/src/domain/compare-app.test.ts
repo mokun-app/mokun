@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  COMPARE_PROPERTIES,
+  COMPARE_SUBJECTS,
   MAX_REMEMBERED_ADDRESSES,
   differenceLine,
   readCompareBeforeOutcome,
@@ -160,6 +163,26 @@ describe("readCompareBeforeOutcome", () => {
       expect(differenceLine(outcome.differences[0]!, "before")).toBe(
         "Button: background color changed (before red · now blue)"
       );
+    }
+  });
+});
+
+const vocabulary = JSON.parse(
+  readFileSync(
+    new URL("../../../../contracts/design-compare-vocabulary.json", import.meta.url),
+    "utf8"
+  )
+) as { subjects: string[]; properties: string[] };
+
+describe("contracts/design-compare-vocabulary.json", () => {
+  it("is the vocabulary this client reads and words", () => {
+    expect(COMPARE_SUBJECTS).toEqual(vocabulary.subjects);
+    expect(COMPARE_PROPERTIES).toEqual(vocabulary.properties);
+    for (const subject of COMPARE_SUBJECTS) {
+      for (const property of COMPARE_PROPERTIES) {
+        const line = differenceLine({ subject, property, mockup: "a", app: "b" });
+        expect(line).not.toContain("canvasCompare.");
+      }
     }
   });
 });
