@@ -86,6 +86,8 @@ Chrome does not put the tab of a popup window into a group. Such a tab stays own
 
 ## Protocol
 
+The names, lists and defaults in the tables below are those of `contracts/browser-extension.json`, which the extension and the runtime test against.
+
 The relay and the extension use protocol version 2 of the Playwright extension on the WebSocket. The extension opens the WebSocket to the relay. A version 2 client assumes that it is the only client: it has no message for ownership, so the extension tells it about ownership with the Chrome events that it knows.
 
 ### Commands

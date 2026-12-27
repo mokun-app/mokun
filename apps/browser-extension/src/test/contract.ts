@@ -1,8 +1,12 @@
 import { readFileSync } from "node:fs";
+import path from "node:path";
 
 // The wire to the runtime's relay; the runtime asserts the same file from its side.
 export const contract = JSON.parse(
-  readFileSync(new URL("../../../../contracts/browser-extension.json", import.meta.url), "utf8")
+  readFileSync(
+    path.join(import.meta.dirname, "../../../../contracts/browser-extension.json"),
+    "utf8"
+  )
 ) as {
   protocolVersion: number;
   connectPage: { path: string; params: Record<string, string> };
@@ -10,12 +14,13 @@ export const contract = JSON.parse(
   events: string[];
   pairing: { event: string; param: string; order: string[] };
   pageMessages: string[];
-  userErrorKeys: string[];
+  userErrorMessages: Record<string, string>;
   tabGroup: {
     defaultTitle: string;
     defaultColor: string;
     orphanColor: string;
     allowedColors: string[];
+    numberedTitles: string[];
   };
   closeReasons: { userDisconnected: string };
   refusedCdpMethods: string[];

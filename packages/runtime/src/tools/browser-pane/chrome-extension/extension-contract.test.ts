@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TAB_GROUP } from "./extension-connect.js";
 import { FakeExtension, FakePlaywright } from "./extension-fixture.js";
 import { MOKUN_DEV_EXTENSION_ID } from "./extension-profiles.js";
+import { holdTabGroupName } from "./extension-tab-group.js";
 import {
   CONNECT_PARAMS,
   PAIRED_METHOD,
@@ -29,7 +30,7 @@ const contract = JSON.parse(readFileSync(CONTRACT_PATH, "utf8")) as {
   commands: string[];
   events: string[];
   pairing: { event: string; param: string; order: string[] };
-  tabGroup: { defaultTitle: string; defaultColor: string };
+  tabGroup: { defaultTitle: string; defaultColor: string; numberedTitles: string[] };
   closeReasons: { userDisconnected: string };
   refusedCdpMethods: string[];
   relayAnsweredCdpMethods: string[];
@@ -93,6 +94,19 @@ describe("browser extension contract: names and values", () => {
       title: contract.tabGroup.defaultTitle,
       color: contract.tabGroup.defaultColor
     });
+  });
+
+  it("numbers simultaneous tab groups as the contract shows, reusing a freed name", () => {
+    const { defaultTitle, numberedTitles } = contract.tabGroup;
+    const held = numberedTitles.map(() => holdTabGroupName(defaultTitle));
+    try {
+      expect(held.map((group) => group.name)).toEqual(numberedTitles);
+      held[1]!.release();
+      held[1] = holdTabGroupName(defaultTitle);
+      expect(held[1].name).toBe(numberedTitles[1]);
+    } finally {
+      for (const group of held) group.release();
+    }
   });
 
   it("computes the token proof of the vector", () => {

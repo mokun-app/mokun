@@ -1,5 +1,5 @@
 {
-  "$comment": "The wire between the runtime's relay (packages/runtime/src/tools/browser-pane/chrome-extension/) and the browser extension (apps/browser-extension). Each side asserts against this file: extension-contract.test.ts in the runtime, contract.test.ts and design.test.ts in the extension, the latter against the tables of design.md. `commands` go from the relay to the extension, `events` from the extension to the relay; `pairing.order` is the order in which a new connection sends them, with `mokun.paired` after the tab events of the selection and only when the user ticked the pairing box. `pageMessages` are internal to the extension (its two pages to its service worker). `relayAnsweredCdpMethods` are refused methods that the relay handles itself instead of forwarding them.",
+  "$comment": "The wire between the runtime's relay (packages/runtime/src/tools/browser-pane/chrome-extension/) and the browser extension (apps/browser-extension). Each side asserts against this file: extension-contract.test.ts in the runtime, contract.test.ts and design.test.ts in the extension, the latter against the tables of design.md. `commands` go from the relay to the extension, `events` from the extension to the relay; `pairing.order` is the order in which a new connection sends them, with `mokun.paired` after the tab events of the selection and only when the user ticked the pairing box. `userErrorMessages` maps the error key of a failed connect to the `chrome.i18n` message that the connect page shows. `tabGroup.numberedTitles` shows how the runtime names the groups of simultaneous connections: each takes the first free of the title, then the title with 2, 3 and so on after a space. `pageMessages` are internal to the extension (its two pages to its service worker). `relayAnsweredCdpMethods` are refused methods that the relay handles itself instead of forwarding them.",
   "protocolVersion": 2,
   "connectPage": {
     "path": "connect.html",
@@ -41,17 +41,18 @@
     "getStatus",
     "disconnect"
   ],
-  "userErrorKeys": [
-    "relayUnreachable",
-    "groupTaken",
-    "tabTaken",
-    "requestClosed",
-    "unsupportedColor"
-  ],
+  "userErrorMessages": {
+    "relayUnreachable": "errorRelayUnreachable",
+    "groupTaken": "errorGroupTaken",
+    "tabTaken": "errorTabTaken",
+    "requestClosed": "errorRequestClosed",
+    "unsupportedColor": "errorUnsupportedColor"
+  },
   "tabGroup": {
     "defaultTitle": "Mokun",
     "defaultColor": "orange",
     "orphanColor": "grey",
+    "numberedTitles": ["Mokun", "Mokun 2", "Mokun 3"],
     "allowedColors": ["orange", "green", "blue", "purple", "pink", "cyan", "yellow", "red"]
   },
   "closeReasons": {

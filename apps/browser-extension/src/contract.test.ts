@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChromeListeners } from "./chromeListeners";
 import { ClientSession } from "./clientSession";
 import { ConnectionBroker } from "./connectionBroker";
-import { USER_ERROR_MESSAGES, type UserErrorKey } from "./errors";
+import { USER_ERROR_MESSAGES } from "./errors";
 import { TabGroupManager } from "./tabGroupManager";
 import { TabPicker } from "./tabPicker";
 import { TabRegistry } from "./tabRegistry";
@@ -116,11 +116,14 @@ describe("contract: names", () => {
     expect(sent.at(-1)?.params).toEqual({ [contract.pairing.param]: "invented-token" });
   });
 
-  it("names the page messages and the error keys of the contract", () => {
+  it("names the page messages of the contract", () => {
     expect(Object.keys(PAGE_MESSAGES).sort()).toEqual([...contract.pageMessages].sort());
-    const keys = Object.keys(USER_ERROR_MESSAGES) as UserErrorKey[];
-    expect(keys.sort()).toEqual([...contract.userErrorKeys].sort());
-    for (const key of keys) expect(en).toHaveProperty(USER_ERROR_MESSAGES[key]);
+  });
+
+  it("shows the contract's message for each error key", () => {
+    expect(USER_ERROR_MESSAGES).toEqual(contract.userErrorMessages);
+    for (const message of Object.values(contract.userErrorMessages))
+      expect(en).toHaveProperty(message);
   });
 });
 
@@ -159,7 +162,7 @@ describe("contract: connection", () => {
 describe("contract: tab group", () => {
   const { defaultTitle, defaultColor, orphanColor, allowedColors } = contract.tabGroup;
 
-  function register(color: string | undefined) {
+  function register(color: string | undefined, title?: string) {
     const world = createChromeStub();
     vi.stubGlobal("chrome", world.stub);
     const listeners = new ChromeListeners();
@@ -169,7 +172,7 @@ describe("contract: tab group", () => {
     const session = new ClientSession(channel, registry, {
       clientName: "Mokun",
       background: false,
-      tabGroup: color === undefined ? {} : { color }
+      tabGroup: { ...(color === undefined ? {} : { color }), ...(title ? { title } : {}) }
     });
     groups.register(session);
     return { ...world, registry, groups, session };
@@ -187,6 +190,17 @@ describe("contract: tab group", () => {
     await groups.orphan(session);
     expect(stub.tabGroups.update).toHaveBeenLastCalledWith(7, { color: orphanColor });
   });
+
+  it.each(contract.tabGroup.numberedTitles)(
+    "titles a group %s as the client asks",
+    async (title) => {
+      const { registry, session, stub, addTab } = register(undefined, title);
+      registry.claim(addTab(1), session);
+      await vi.waitFor(() =>
+        expect(stub.tabGroups.update).toHaveBeenCalledWith(7, { color: defaultColor, title })
+      );
+    }
+  );
 
   it.each(allowedColors)("allows the colour %s", (color) => {
     expect(() => register(color)).not.toThrow();
