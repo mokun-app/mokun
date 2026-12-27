@@ -1,0 +1,542 @@
+[
+  {
+    "language": "en",
+    "text": "It is a tool of a connected app; Mokun cannot tell what it changes.",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "en",
+    "text": "No background commands",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client empty or error text with the wording of a runtime result"
+  },
+  {
+    "language": "en",
+    "text": "Suggested follow-ups",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client label with the wording of a runtime step title"
+  },
+  {
+    "language": "en",
+    "text": "Terms for bundled models",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "speech terms title the client also writes"
+  },
+  {
+    "language": "en",
+    "text": "The change could not be saved.",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "en",
+    "text": "The design system could not be added.",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "en",
+    "text": "The provider is temporarily limiting requests. Wait a moment, then continue.",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "en",
+    "text": "The request could not be sent.",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "en",
+    "text": "The selected provider has no remaining token balance. Top up the account, then continue.",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "en",
+    "text": "Waiting for your answer",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client status label with the wording of a runtime step phrase"
+  },
+  {
+    "language": "en",
+    "text": "Write outside the project",
+    "surfaces": ["companion"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "de",
+    "text": "Anbieter hat die Anfrage abgelehnt",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "de",
+    "text": "Aufgabe konnte nicht gestartet werden",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step title"
+  },
+  {
+    "language": "de",
+    "text": "Aufgabe konnte nicht gestoppt werden",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step title"
+  },
+  {
+    "language": "de",
+    "text": "Bedingungen für mitgelieferte Modelle",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "speech terms title the client also writes"
+  },
+  {
+    "language": "de",
+    "text": "Das Designsystem konnte nicht hinzugefügt werden.",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "de",
+    "text": "Die Anfrage konnte nicht gesendet werden.",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "de",
+    "text": "Die Änderung konnte nicht gespeichert werden.",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "de",
+    "text": "Diesen Befehl ausführen?",
+    "surfaces": ["companion"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "de",
+    "text": "Kein Guthaben mehr",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "de",
+    "text": "Kontext wird komprimiert…",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client status text with the wording of a runtime notice"
+  },
+  {
+    "language": "de",
+    "text": "Modell nicht geladen",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "de",
+    "text": "Schreiben außerhalb des Projekts",
+    "surfaces": ["companion"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "de",
+    "text": "Wartet auf deine Antwort",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client status label with the wording of a runtime step phrase"
+  },
+  {
+    "language": "es",
+    "text": "Compactando el contexto…",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client status text with the wording of a runtime notice"
+  },
+  {
+    "language": "es",
+    "text": "Condiciones de los modelos incluidos",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "speech terms title the client also writes"
+  },
+  {
+    "language": "es",
+    "text": "El proveedor rechazó la solicitud",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "es",
+    "text": "Es una herramienta de una app conectada; Mokun no puede saber qué cambia.",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "es",
+    "text": "Esperando tu respuesta",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client status label with the wording of a runtime step phrase"
+  },
+  {
+    "language": "es",
+    "text": "No se pudieron listar los archivos",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "es",
+    "text": "No se pudo detener la tarea",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client label with the wording of a runtime step title"
+  },
+  {
+    "language": "es",
+    "text": "No se pudo enviar la solicitud.",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "es",
+    "text": "No se pudo guardar el cambio.",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "es",
+    "text": "No se pudo guardar el recuerdo",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "es",
+    "text": "No se pudo iniciar la tarea",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step title"
+  },
+  {
+    "language": "es",
+    "text": "No se pudo leer el archivo",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "es",
+    "text": "Se necesita aprobación",
+    "surfaces": ["companion", "mac"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "es",
+    "text": "¿Ejecutar este comando?",
+    "surfaces": ["companion"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "fr",
+    "text": "Aucune commande en arrière-plan",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client empty or error text with the wording of a runtime result"
+  },
+  {
+    "language": "fr",
+    "text": "Compactage du contexte…",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client status text with the wording of a runtime notice"
+  },
+  {
+    "language": "fr",
+    "text": "Conditions des modèles fournis",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "speech terms title the client also writes"
+  },
+  {
+    "language": "fr",
+    "text": "En attente de votre réponse",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client status label with the wording of a runtime step phrase"
+  },
+  {
+    "language": "fr",
+    "text": "Exécuter cette commande ?",
+    "surfaces": ["companion"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "fr",
+    "text": "Fermer le navigateur",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "fr",
+    "text": "Impossible de lire le fichier",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "fr",
+    "text": "Impossible de lister les fichiers",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "fr",
+    "text": "Impossible d’ajouter le système de design.",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "fr",
+    "text": "Impossible d’arrêter la tâche",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client label with the wording of a runtime step title"
+  },
+  {
+    "language": "fr",
+    "text": "Impossible d’enregistrer le souvenir",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "fr",
+    "text": "Le fournisseur a refusé la requête",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "fr",
+    "text": "Recherche de fichiers",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client label with the wording of a runtime step title"
+  },
+  {
+    "language": "fr",
+    "text": "Recherche en cours",
+    "surfaces": ["mac"],
+    "reason": "client label with the wording of a runtime step title"
+  },
+  {
+    "language": "fr",
+    "text": "Recherche web effectuée",
+    "surfaces": ["companion", "kit", "mac"],
+    "reason": "client status label with the wording of a runtime step phrase"
+  },
+  {
+    "language": "fr",
+    "text": "Écriture hors du projet",
+    "surfaces": ["companion"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "ja",
+    "text": "1 件のファイルを読み取り",
+    "surfaces": ["kit"],
+    "reason": "client status label with the wording of a runtime step phrase"
+  },
+  {
+    "language": "ja",
+    "text": "OpenAI 互換のエンドポイント",
+    "surfaces": ["mac"],
+    "reason": "client label with the wording of a runtime catalog entry"
+  },
+  {
+    "language": "ja",
+    "text": "お使いのブラウザ",
+    "surfaces": ["tauri"],
+    "reason": "client status label with the wording of a runtime step phrase"
+  },
+  {
+    "language": "ja",
+    "text": "このコマンドを実行しますか？",
+    "surfaces": ["companion"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "ja",
+    "text": "すべてのツール",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "ja",
+    "text": "インラインウィジェット",
+    "surfaces": ["mac"],
+    "reason": "client empty or error text with the wording of a runtime result"
+  },
+  {
+    "language": "ja",
+    "text": "スキルを読み込めませんでした",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "ja",
+    "text": "タスクを停止できませんでした",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client label with the wording of a runtime step title"
+  },
+  {
+    "language": "ja",
+    "text": "タスクを開始できませんでした",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step title"
+  },
+  {
+    "language": "ja",
+    "text": "デザインシステムを追加できませんでした。",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "ja",
+    "text": "ファイルの一覧を取得できませんでした",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "ja",
+    "text": "ファイルを検索中",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client status label with the wording of a runtime step phrase"
+  },
+  {
+    "language": "ja",
+    "text": "ブラウザで確認済み",
+    "surfaces": ["android", "kit", "tauri"],
+    "reason": "client status label with the wording of a runtime step phrase"
+  },
+  {
+    "language": "ja",
+    "text": "ブラウザを閉じる",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "ja",
+    "text": "プロジェクト外への書き込み",
+    "surfaces": ["companion"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "ja",
+    "text": "プロバイダがリクエストを拒否しました",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "ja",
+    "text": "ページを再読み込み",
+    "surfaces": ["mac"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "ja",
+    "text": "メモリを保存できませんでした",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "ja",
+    "text": "リクエストを送信できませんでした。",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "ja",
+    "text": "同梱モデルの利用条件",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "speech terms title the client also writes"
+  },
+  {
+    "language": "ja",
+    "text": "回答を待っています",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client status label with the wording of a runtime step phrase"
+  },
+  {
+    "language": "ja",
+    "text": "変更を保存できませんでした。",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "ja",
+    "text": "検索に失敗しました",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client empty or error text with the wording of a runtime result"
+  },
+  {
+    "language": "ja",
+    "text": "選択したプロバイダのトークン残高がありません。アカウントにチャージしてから続けてください。",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "已读取 1 个文件",
+    "surfaces": ["kit"],
+    "reason": "client status label with the wording of a runtime step phrase"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "提供商拒绝了请求",
+    "surfaces": ["mac"],
+    "reason": "client error or status text with the wording of a runtime status sentence"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "文件操作失败",
+    "surfaces": ["tauri"],
+    "reason": "client empty or error text with the wording of a runtime result"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "无法保存记忆",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "无法停止任务",
+    "surfaces": ["mac", "tauri"],
+    "reason": "client label with the wording of a runtime step title"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "无法列出文件",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "无法加载技能",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "无法读取文件",
+    "surfaces": ["tauri"],
+    "reason": "client label with the wording of a runtime step outcome"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "正在压缩上下文…",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client status text with the wording of a runtime notice"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "正在等待你的回答",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "client status label with the wording of a runtime step phrase"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "重新加载页面",
+    "surfaces": ["mac"],
+    "reason": "client dialog text with the wording of a runtime question"
+  },
+  {
+    "language": "zh-Hans",
+    "text": "随附模型条款",
+    "surfaces": ["android", "companion", "mac", "tauri"],
+    "reason": "speech terms title the client also writes"
+  }
+]
