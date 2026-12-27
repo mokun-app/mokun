@@ -600,6 +600,8 @@
 		GENTELEMET01 /* GenerationTelemetryBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENTELEMET11 /* GenerationTelemetryBar.swift */; };
 		GUIKITBF0001 /* MokunGUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = GUIKITPR0001 /* MokunGUIKit */; };
 		HITLNOTIF01 /* App/MokunUserNotification.swift in Sources */ = {isa = PBXBuildFile; fileRef = HITLNOTIF02 /* App/MokunUserNotification.swift */; };
+		NOTEDELIVER0001 /* App/MokunUserNotification+Delivery.swift in Sources */ = {isa = PBXBuildFile; fileRef = NOTEDELIVER0011 /* App/MokunUserNotification+Delivery.swift */; };
+		AGENTRUNNOTE0001 /* App/MokunUserNotification+AgentRuns.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGENTRUNNOTE0011 /* App/MokunUserNotification+AgentRuns.swift */; };
 		HOTKEYS00002 /* App/MokunHotKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = HOTKEYS00001 /* App/MokunHotKeys.swift */; };
 		I18NCAT00002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = I18NCAT00001 /* Localizable.xcstrings */; };
 		I18NPLS00002 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = I18NPLS00001 /* InfoPlist.xcstrings */; };
@@ -1072,7 +1074,7 @@
 		TOOLDETAIL01 /* ToolDetailRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLDETAIL11 /* ToolDetailRow.swift */; };
 		TOOLIMGPRV01 /* ToolImagePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLIMGPRV02 /* ToolImagePreview.swift */; };
 		TOOLPARSER001 /* ToolActivityParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLPARSER011 /* ToolActivityParser.swift */; };
-		TOOLWEB0001 /* ToolWebPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLWEB0011 /* ToolWebPreview.swift */; };
+		STEPLIST0001 /* StepDetailListViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = STEPLIST0011 /* StepDetailListViews.swift */; };
 		TOOLWIDGET01 /* ToolInlineWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLWIDGET11 /* ToolInlineWidgetView.swift */; };
 		TURNFILECHG01 /* TurnFilesChangedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNFILECHG02 /* TurnFilesChangedCard.swift */; };
 		TURNPRES001 /* TurnPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNPRES011 /* TurnPresentation.swift */; };
@@ -1839,6 +1841,8 @@
 		GENSTG18 /* DesignGeneratingSourceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGeneratingSourceTests.swift; sourceTree = "<group>"; };
 		GENTELEMET11 /* GenerationTelemetryBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationTelemetryBar.swift; sourceTree = "<group>"; };
 		HITLNOTIF02 /* App/MokunUserNotification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunUserNotification.swift; sourceTree = "<group>"; };
+		NOTEDELIVER0011 /* App/MokunUserNotification+Delivery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/MokunUserNotification+Delivery.swift"; sourceTree = "<group>"; };
+		AGENTRUNNOTE0011 /* App/MokunUserNotification+AgentRuns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/MokunUserNotification+AgentRuns.swift"; sourceTree = "<group>"; };
 		HOTKEYS00001 /* App/MokunHotKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunHotKeys.swift; sourceTree = "<group>"; };
 		I18NCAT00001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		I18NPLS00001 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
@@ -2312,7 +2316,7 @@
 		TOOLDETAIL11 /* ToolDetailRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolDetailRow.swift; sourceTree = "<group>"; };
 		TOOLIMGPRV02 /* ToolImagePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolImagePreview.swift; sourceTree = "<group>"; };
 		TOOLPARSER011 /* ToolActivityParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolActivityParser.swift; sourceTree = "<group>"; };
-		TOOLWEB0011 /* ToolWebPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolWebPreview.swift; sourceTree = "<group>"; };
+		STEPLIST0011 /* StepDetailListViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepDetailListViews.swift; sourceTree = "<group>"; };
 		TOOLWIDGET11 /* ToolInlineWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolInlineWidgetView.swift; sourceTree = "<group>"; };
 		TURNFILECHG02 /* TurnFilesChangedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnFilesChangedCard.swift; sourceTree = "<group>"; };
 		TURNPRES011 /* TurnPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnPresentation.swift; sourceTree = "<group>"; };
@@ -2514,6 +2518,8 @@
 			children = (
 				ABC1234567891 /* App/MokunApp.swift */,
 				HITLNOTIF02 /* App/MokunUserNotification.swift */,
+				NOTEDELIVER0011 /* App/MokunUserNotification+Delivery.swift */,
+				AGENTRUNNOTE0011 /* App/MokunUserNotification+AgentRuns.swift */,
 				AUXWINRET02 /* App/AuxiliaryWindowRetention.swift */,
 				PREVSUPGRP1 /* PreviewSupport */,
 				MENUCMD00001 /* App/MokunMenuCommands.swift */,
@@ -3162,7 +3168,7 @@
 				CHAT000000032 /* ToolDiffPreview.swift */,
 				DIFFSTAT002 /* DiffStatsPlane.swift */,
 				TOOLIMGPRV02 /* ToolImagePreview.swift */,
-				TOOLWEB0011 /* ToolWebPreview.swift */,
+				STEPLIST0011 /* StepDetailListViews.swift */,
 				CHAT000000036 /* BottomTerminalPanel.swift */,
 				STERMVIEW002 /* TerminalScreenView.swift */,
 				PERMINLINE02 /* PermissionInlineBar.swift */,
@@ -4208,6 +4214,8 @@
 				DSGNR2A1 /* DesignTabShell.swift in Sources */,
 				ABC1234567890 /* App/MokunApp.swift in Sources */,
 				HITLNOTIF01 /* App/MokunUserNotification.swift in Sources */,
+				NOTEDELIVER0001 /* App/MokunUserNotification+Delivery.swift in Sources */,
+				AGENTRUNNOTE0001 /* App/MokunUserNotification+AgentRuns.swift in Sources */,
 				AUXWINRET01 /* App/AuxiliaryWindowRetention.swift in Sources */,
 				MENUCMD00002 /* App/MokunMenuCommands.swift in Sources */,
 				DIAGEXP0002 /* App/MokunDiagnosticsExport.swift in Sources */,
@@ -4722,7 +4730,7 @@
 				CHAT000000031 /* ToolDiffPreview.swift in Sources */,
 				DIFFSTAT001 /* DiffStatsPlane.swift in Sources */,
 				TOOLIMGPRV01 /* ToolImagePreview.swift in Sources */,
-				TOOLWEB0001 /* ToolWebPreview.swift in Sources */,
+				STEPLIST0001 /* StepDetailListViews.swift in Sources */,
 				CHAT000000035 /* BottomTerminalPanel.swift in Sources */,
 				STERMVIEW001 /* TerminalScreenView.swift in Sources */,
 				PERMINLINE01 /* PermissionInlineBar.swift in Sources */,

@@ -23,6 +23,8 @@ enum MokunUserNotification {
     static let agentSkipActionId = "mokun.agent.skip"
     static let sessionIdKey = "sessionId"
     static let askIdKey = "askId"
+    static let agentNameKey = "agentName"
+    static let agentProjectKey = "agentProjectId"
     private static let bodyLimit = 180
 
     enum Level: String, CaseIterable {
@@ -158,6 +160,8 @@ enum MokunUserNotification {
         /// `offersAlways`: the body names what is asked and there is a rule to remember, so "Always allow" is among the buttons.
         /// `dryRun`: the buttons are "Run for real" and "Skip" instead.
         case postAgentWaiting(id: String, title: String, body: String, sessionId: String, askId: String? = nil, offersAlways: Bool = false, dryRun: Bool = false)
+        /// A run that never started has no chat: the notification opens its automation instead.
+        case postAgentBlocked(id: String, title: String, body: String, agent: String, projectId: String)
         case clear(ids: [String])
     }
 
@@ -308,114 +312,11 @@ enum MokunUserNotification {
             } else if row?.outcome == "blocked" {
                 body = String(localized: "Stopped before finishing — open the chat to continue.")
             } else {
-                body = truncateBody(row?.error?.nilIfEmpty.map(AgentDiagnosticText.humanize) ?? String(localized: "The run failed."))
+                body = truncateBody(row?.error?.nilIfEmpty ?? String(localized: "The run failed."))
             }
             result.append(.post(id: runIdentifier(id), title: titleOf(id) ?? "Mokun", body: body, sessionId: id))
         }
         return result
-    }
-
-    /// Settled agent runs the runtime says notify (`AgentsStatus.RunEnd.notifies`), under the global level.
-    static func agentRunEndActions(
-        _ ends: [AgentsStatus.RunEnd], level: Level, appIsActive: Bool, focusedSessionId: String?
-    ) -> [Action] {
-        ends.filter(\.notifies).compactMap { end in
-            let event: Event = end.failed ? .runFailed : .runCompleted
-            guard shouldPost(event, level: level, appIsActive: appIsActive, sessionFocused: end.sessionId == focusedSessionId) else { return nil }
-            let body = end.failed ? String(localized: "The run failed.") : String(localized: "Response ready.")
-            return .post(id: runIdentifier(end.sessionId), title: end.title.nilIfEmpty ?? "Mokun", body: body, sessionId: end.sessionId)
-        }
-    }
-
-    /// Which settled runs of the status were not seen yet (`sessionId` + `endedAt`). The first status only
-    /// takes the baseline, so runs that ended before the app looked do not notify. Nothing is persisted.
-    struct RunEndTracker: Equatable {
-        private var seen: Set<String>?
-
-        mutating func fresh(_ ends: [AgentsStatus.RunEnd]) -> [AgentsStatus.RunEnd] {
-            let keys = ends.map { "\($0.sessionId)|\($0.endedAt)" }
-            defer { seen = Set(keys) }
-            guard let known = seen else { return [] }
-            return zip(ends, keys).filter { !known.contains($0.1) }.map(\.0)
-        }
-    }
-
-    static func registerCategories() {
-        let hitl = UNNotificationCategory(
-            identifier: hitlCategoryId,
-            actions: [],
-            intentIdentifiers: [],
-            options: []
-        )
-        let agentWaiting = UNNotificationCategory(
-            identifier: agentWaitingCategoryId,
-            actions: [
-                UNNotificationAction(identifier: agentOnceActionId, title: String(localized: "Only this time")),
-                UNNotificationAction(identifier: agentAlwaysActionId, title: String(localized: "Always allow")),
-                UNNotificationAction(identifier: agentEndActionId, title: String(localized: "End run"), options: [.destructive])
-            ],
-            intentIdentifiers: [],
-            options: []
-        )
-        let agentWaitingOnce = UNNotificationCategory(
-            identifier: agentWaitingOnceCategoryId,
-            actions: [
-                UNNotificationAction(identifier: agentOnceActionId, title: String(localized: "Only this time")),
-                UNNotificationAction(identifier: agentEndActionId, title: String(localized: "End run"), options: [.destructive])
-            ],
-            intentIdentifiers: [],
-            options: []
-        )
-        let agentWaitingDryRun = UNNotificationCategory(
-            identifier: agentWaitingDryRunCategoryId,
-            actions: [
-                UNNotificationAction(identifier: agentOnceActionId, title: String(localized: "Run for real")),
-                UNNotificationAction(identifier: agentSkipActionId, title: String(localized: "Skip"))
-            ],
-            intentIdentifiers: [],
-            options: []
-        )
-        UNUserNotificationCenter.current().setNotificationCategories([hitl, agentWaiting, agentWaitingOnce, agentWaitingDryRun])
-    }
-
-    static func deliver(_ actions: [Action]) {
-        guard !MokunRuntimeEnvironment.isInert else { return }
-        let center = UNUserNotificationCenter.current()
-        for action in actions {
-            switch action {
-            case .clear(let ids):
-                center.removeDeliveredNotifications(withIdentifiers: ids)
-                center.removePendingNotificationRequests(withIdentifiers: ids)
-            case .post(let id, let title, let body, let sessionId):
-                post(id: id, title: title, body: body, sessionId: sessionId, category: hitlCategoryId, center: center)
-            case .postAgentWaiting(let id, let title, let body, let sessionId, let askId, let offersAlways, let dryRun):
-                post(
-                    id: id, title: title, body: body, sessionId: sessionId, askId: askId,
-                    category: dryRun ? agentWaitingDryRunCategoryId : offersAlways ? agentWaitingCategoryId : agentWaitingOnceCategoryId,
-                    center: center
-                )
-            }
-        }
-    }
-
-    private static func post(id: String, title: String, body: String, sessionId: String?, askId: String? = nil, category: String, center: UNUserNotificationCenter) {
-        let content = UNMutableNotificationContent()
-        content.title = title
-        content.body = body
-        content.sound = .default
-        content.categoryIdentifier = category
-        if let sessionId, !sessionId.isEmpty {
-            content.userInfo = [sessionIdKey: sessionId]
-            if let askId, !askId.isEmpty { content.userInfo[askIdKey] = askId }
-        }
-        center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
-    }
-
-    /// A plain notice for a failure that happened with no window to show a toast in.
-    static func postNotice(_ text: String) {
-        guard !MokunRuntimeEnvironment.isInert else { return }
-        post(id: "mokun.agent.notice.\(UUID().uuidString)", title: String(localized: "Mokun"), body: truncateBody(text), sessionId: nil,
-             category: "", center: UNUserNotificationCenter.current())
     }
 
     /// The answer a notification button stands for; nil for a tap on the notification itself.

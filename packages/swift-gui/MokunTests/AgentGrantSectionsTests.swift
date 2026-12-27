@@ -110,7 +110,7 @@ final class AgentGrantSectionsTests: XCTestCase {
         let api = GrantsAPI()
         api.editResult = AgentGrantEditResult(success: true, grants: ["mcp__linear__list"])
         api.described = AgentGrantsDescription(summary: "Reads Linear.", sections: AgentGrantSections())
-        let editor = AgentEditorModel(api: api, draft: AgentDraft(), takenNames: [])
+        let editor = AgentEditorModel(api: api, draft: AgentDraft())
         let accepted = await editor.edit(.tool(server: "linear", tool: "list", allowed: true))
         XCTAssertTrue(accepted)
         XCTAssertEqual(editor.draft.grants, ["mcp__linear__list"], "no client grammar: the runtime's answer is the new value")
@@ -129,7 +129,7 @@ final class AgentGrantSectionsTests: XCTestCase {
     func testARefusedEditShowsTheRuntimesSentence() async {
         let api = GrantsAPI()
         api.editFailure = APIError.serverError("That site is not allowed.")
-        let editor = AgentEditorModel(api: api, draft: AgentDraft(), takenNames: [])
+        let editor = AgentEditorModel(api: api, draft: AgentDraft())
         let accepted = await editor.edit(.domain(kind: .fetch, text: "localhost", on: true))
         XCTAssertFalse(accepted)
         XCTAssertEqual(editor.failure?.message, "That site is not allowed.")
@@ -149,7 +149,7 @@ final class AgentGrantSectionsTests: XCTestCase {
           {"server":"mail","label":"Mail","connected":true,"allTools":true,"rules":["mcp__mail"],"tools":[]}
         ]}
         """#.utf8))
-        let editor = AgentEditorModel(api: GrantsAPI(), draft: AgentDraft(), takenNames: [])
+        let editor = AgentEditorModel(api: GrantsAPI(), draft: AgentDraft())
         editor.permissions.sections = sections
         let offers = Dictionary(uniqueKeysWithValues: editor.grantOffers(diff: editor.grantDiff).map { ($0.id, $0) })
         for server in ["notes", "tickets"] {

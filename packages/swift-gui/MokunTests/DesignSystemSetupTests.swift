@@ -131,7 +131,7 @@ final class DesignSystemSetupTests: XCTestCase {
         XCTAssertTrue(DesignExportFormat.gif.isRecording)
         XCTAssertFalse(DesignExportFormat.pdf.isRecording)
         XCTAssertNil(DesignRecordingDuration.auto.seconds)
-        XCTAssertEqual(DesignRecordingDuration.allCases.compactMap(\.seconds), [5, 10, 15])
+        XCTAssertEqual(DesignRecordingDuration.allCases.compactMap(\.seconds), [5, 10, 15, 30, 60])
     }
 
     func testADropThatFitsNothingNamesTheRowItMissed() {

@@ -422,7 +422,9 @@ final class TurnToolRowPolicyTests: XCTestCase {
         )
         let policy = resolveTurnToolRowPolicy(step: step, message: cited)
         XCTAssertTrue(policy.isExpandable)
-        XCTAssertEqual(policy.expandKind, .web)
+        guard case .detail(let sources) = policy.expandKind else { return XCTFail("the cited sources open") }
+        XCTAssertEqual(sources.list?.records.map(\.site), ["pitchfork.com", "en.wikipedia.org"])
+        XCTAssertEqual(sources.list?.records.first?.snippet, "A gothic Americana epic.")
         XCTAssertEqual(policy.collapsedDetail, "Ethel Cain Preacher's Daughter")
     }
 
@@ -473,6 +475,51 @@ final class TurnToolRowPolicyTests: XCTestCase {
         if case .diff = statsOnlyPolicy.expandKind {
             XCTFail("Diff stats without a diff or hydratable tool message must not open an empty preview")
         }
+    }
+
+    func testResearchFindingsAloneOpenARowAndSurviveCompactDensity() throws {
+        let step = finishedToolStep(title: "Researched", summary: "", toolName: "deep_research")
+        let message = detailMessage(#"{"findings":["A heap needs layers.","Cedar outlasts pine."]}"#, toolName: "deep_research")
+        for density in [ChatToolDensity.standard, .compact] {
+            let policy = resolveTurnToolRowPolicy(step: step, message: message, density: density)
+            guard case .detail(let detail) = policy.expandKind else { return XCTFail("findings open") }
+            XCTAssertEqual(detail.findings, ["A heap needs layers.", "Cedar outlasts pine."])
+        }
+    }
+
+    func testARunningResearchRowListsTheSourcesItRead() throws {
+        let step = try JSONDecoder().decode(TurnStepSnapshot.self, from: Data("""
+        {"id":"s","kind":"tool","phase":"running","title":"Researching","summary":"","icon":"web","toolCallId":"c","toolName":"deep_research",
+         "actions":["Compost basics — https://www.garden.example/compost","Compost basics — https://www.garden.example/compost","reading notes"]}
+        """.utf8))
+        let policy = resolveTurnToolRowPolicy(step: step, message: nil)
+        guard case .detail(let detail) = policy.expandKind else { return XCTFail("live sources open") }
+        XCTAssertEqual(detail.list?.records.map(\.title), ["Compost basics"])
+        XCTAssertEqual(detail.list?.records.first?.url, "https://www.garden.example/compost")
+        XCTAssertEqual(detail.list?.records.first?.site, "garden.example")
+    }
+
+    func testAFetchRowWithoutAListShowsThePageTextDirectly() {
+        let step = finishedToolStep(title: "Fetched", summary: "", toolName: "web_fetch")
+        let message = detailMessage(#"{"output":{"preview":"A heap needs layers.","truncated":false}}"#, toolName: "web_fetch")
+        guard case .detail(let detail) = resolveTurnToolRowPolicy(step: step, message: message).expandKind else {
+            return XCTFail("the text opens")
+        }
+        XCTAssertNil(detail.list)
+        XCTAssertNil(detail.rawControlLabel)
+        XCTAssertEqual(detail.output?.preview, "A heap needs layers.")
+    }
+
+    func testASettledFetchStepWithoutItsMessageStillNamesThePage() throws {
+        let step = try JSONDecoder().decode(TurnStepSnapshot.self, from: Data("""
+        {"id":"s","kind":"tool","phase":"completed","title":"Fetched","summary":"","icon":"web","toolCallId":"c","toolName":"web_fetch",
+         "actions":["URL: https://www.garden.example/compost","URL: httpx://tracker.example/a"]}
+        """.utf8))
+        guard case .detail(let detail) = resolveTurnToolRowPolicy(step: step, message: nil).expandKind else {
+            return XCTFail("the page opens")
+        }
+        XCTAssertEqual(detail.list?.records.map(\.url), ["https://www.garden.example/compost"])
+        XCTAssertEqual(detail.list?.records.first?.title, "garden.example")
     }
 
     private func finishedToolStep(
@@ -769,5 +816,29 @@ final class StepDetailBodyPolicyTests: XCTestCase {
         """)
         guard case .detail(let detail) = policy.expandKind else { return XCTFail("the facts open") }
         XCTAssertEqual(detail.rawControlLabel, "Show raw output")
+    }
+
+    func testAFetchedPageDecodesItsExcerptAndTheListedAddressIsNoFactAgain() throws {
+        let policy = try policy(toolName: "web_fetch", detailJSON: """
+        {"facts":[{"label":"URL","value":"https://garden.example/compost"},{"label":"Pages","value":"1"}],
+         "list":{"records":[{"title":"Compost basics","url":"https://garden.example/compost","site":"garden.example","snippet":"Layer green and brown."}],"rawLabel":"Show raw output"}}
+        """)
+        guard case .detail(let detail) = policy.expandKind else { return XCTFail("the page opens") }
+        XCTAssertEqual(detail.list?.records.first?.snippet, "Layer green and brown.")
+        XCTAssertEqual(detail.unlistedFacts.map(\.label), ["Pages"])
+        XCTAssertEqual(String(try XCTUnwrap(detail.list?.records.first).titleText.characters), "Compost basics · garden.example")
+    }
+
+    func testAFailedPageKeepsItsReasonAndATitlelessOneDoesNotRepeatItsSite() throws {
+        let record = try JSONDecoder().decode(StepDetailRecord.self, from: Data("""
+        {"title":"https://garden.example/soil","url":"https://garden.example/soil","site":"garden.example","fields":[{"label":"Reason","value":"HTTP 503"}]}
+        """.utf8))
+        XCTAssertEqual(record.fields?.map(\.value), ["HTTP 503"])
+        XCTAssertEqual(String(record.titleText.characters), "https://garden.example/soil")
+        let collected = StepDetailRecord(
+            title: "Raised beds", fields: [.init(label: "URL", value: "https://garden.example/beds")],
+            url: "https://garden.example/beds", site: "garden.example"
+        )
+        XCTAssertEqual(String(collected.titleText.characters), "Raised beds", "the address below already names the site")
     }
 }

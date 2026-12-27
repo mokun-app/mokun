@@ -178,10 +178,9 @@ struct AgentListRow: View {
                     .foregroundStyle(MokunTheme.inkMuted)
                     .lineLimit(1)
             }
-            let pill = AgentStatusPill.make(for: agent, globalPaused: globalPaused)
             // The switch beside it says "paused" for this agent; only a pause of all automations has no switch of its own.
-            if pill != .paused || globalPaused {
-                AgentStatusPillView(pill: pill)
+            if let badge = agent.badge, badge.key != "paused" || globalPaused {
+                AgentStatusPillView(badge: badge)
             }
             if !agent.readOnly {
                 AgentPauseSwitch(isPaused: agent.paused, onChange: onSetPaused)
@@ -204,10 +203,20 @@ struct AgentListRow: View {
 
 /// State as glyph and word (never colour alone); colour only for the minority that needs attention.
 struct AgentStatusPillView: View {
-    let pill: AgentStatusPill
+    private let title: String
+    private let systemImage: String
+    private let statusTone: AgentStatusPill.Tone
+
+    init(pill: AgentStatusPill) {
+        (title, systemImage, statusTone) = (pill.title, pill.systemImage, pill.tone)
+    }
+
+    init(badge: AgentRowBadge) {
+        (title, systemImage, statusTone) = (badge.label, badge.systemImage, badge.tone)
+    }
 
     private var tone: MokunChipTone {
-        switch pill.tone {
+        switch statusTone {
         case .attention: return .accent
         case .danger: return .danger
         case .neutral: return .neutral
@@ -215,8 +224,8 @@ struct AgentStatusPillView: View {
     }
 
     var body: some View {
-        MokunChip(tone: tone, size: .compact, systemImage: pill.systemImage) {
-            Text(pill.title)
+        MokunChip(tone: tone, size: .compact, systemImage: systemImage) {
+            Text(title)
                 .lineLimit(1)
         }
         .fixedSize()

@@ -23,7 +23,7 @@ struct TurnToolStepExpandedContent: View {
                 } else {
                     TurnThinkingExpandedDetailPublic(reasoning: full)
                 }
-            case .diff, .web, .detail:
+            case .diff, .detail:
                 TurnToolStepDetailPublic(
                     step: step,
                     message: message,
@@ -94,7 +94,7 @@ struct TurnToolStepDetailPublic: View {
             // Write diffs live on presentation.diff / step.diff — light wire strips them.
             return (message?.textDeferred == true && hydratedText == nil)
                 || (isWriteDiffStep && effectiveDiff == nil)
-        case .web, .none, .thinking:
+        case .none, .thinking:
             return false
         }
     }
@@ -146,12 +146,6 @@ struct TurnToolStepDetailPublic: View {
         )
     }
 
-    private var webPreview: ToolWebPreviewData? {
-        guard case .web = expandKind else { return nil }
-        guard density.showsInlinePreviews, !isFailed else { return nil }
-        return resolveToolResearchPreview(step: step, message: message)
-    }
-
     private func fetchFullBodies() {
         guard !hydratingText else { return }
         guard let message,
@@ -200,8 +194,6 @@ struct TurnToolStepDetailPublic: View {
                 loadingLine(String(localized: "Loading diff…"))
             } else if isPreparingDiffPreview {
                 loadingLine(String(localized: "Preparing diff…"))
-            } else if let webPreview {
-                ToolWebPreview(preview: webPreview, showsChromeHeader: false)
             }
 
             if hydratingText, needsHeavyBodies, !isWriteDiffStep {

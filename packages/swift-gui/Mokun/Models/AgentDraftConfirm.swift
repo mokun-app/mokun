@@ -5,7 +5,7 @@ import Foundation
 
 struct AgentDraftConfirm: Equatable {
     var title: String
-    /// The handle the agent would get; made unique among the existing ones.
+    /// The handle the agent would get: the free one the runtime answered for the draft's proposal.
     var handle: String
     /// The runtime's wording of each trigger; "Only when you start it" when there is none.
     var when: [String]
@@ -26,7 +26,7 @@ struct AgentDraftConfirm: Equatable {
 
     /// The field "Create" is waiting for; "Edit" opens with the cursor there.
     var missingField: AgentEditorFocus? {
-        if title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || AgentNaming.problem(handle) != nil { return .title }
+        if title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || handle.isEmpty { return .title }
         if draft.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .instruction }
         return nil
     }
@@ -35,11 +35,11 @@ struct AgentDraftConfirm: Equatable {
         _ result: AgentDraftResult,
         triggerSummaries: [String],
         grantsSummary: String?,
-        takenNames: [String],
+        freeHandle: String? = nil,
         triggersEditable: Bool = true
     ) -> AgentDraftConfirm {
         let title = result.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let handle = result.name.isEmpty ? "" : AgentNaming.unique(result.name, taken: takenNames)
+        let handle = freeHandle ?? result.name
         let prompt = result.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         let triggers = triggersEditable ? result.triggers : []
 

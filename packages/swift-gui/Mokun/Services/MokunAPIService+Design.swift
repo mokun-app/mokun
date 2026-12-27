@@ -434,8 +434,8 @@ extension MokunAPIService: DesignTabClient {
         var request = URLRequest(url: url)
         request.setValue(authToken, forHTTPHeaderField: "X-Mokun-Token")
         HostTimeZoneHeader.apply(to: &request)
-        // PDF and PNG render in Chromium, recordings run the page for their length; give it time.
-        request.timeoutInterval = format.isRecording ? 300 : 120
+        // A recording films, then encodes, before its first byte: the runtime's `LONG_RENDER_DEADLINE_MS` (30 min) each.
+        request.timeoutInterval = format.isRecording ? 2 * 30 * 60 : 120
         let (data, response) = try await session.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
             let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any]

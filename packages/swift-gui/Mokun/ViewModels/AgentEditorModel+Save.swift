@@ -82,8 +82,7 @@ extension AgentEditorModel {
                     draft.projectKey = Self.projectKey(of: draft.home)
                 }
                 saveConflict = false
-                handleTaken = false
-                nameOffer = nil
+                handleRefusal = nil
                 await adoptTrust(trust)
                 baseline = NSDictionary(dictionary: sent)
                 refreshGrantsSummary(debounce: .zero)
@@ -94,8 +93,12 @@ extension AgentEditorModel {
             saveConflict = true
             return false
         } catch let refusal as AgentCodedError where refusal.code == AgentCodedError.agentExists {
-            handleTaken = true
-            suggestName(for: draft.title, debounce: .zero)
+            handleRefusal = (draft.name, refusal.message)
+            if draft.nameWasEdited {
+                checkHandle(debounce: .zero)
+            } else {
+                suggestName(for: draft.title, debounce: .zero)
+            }
             return false
         } catch {
             fail(.save, error)

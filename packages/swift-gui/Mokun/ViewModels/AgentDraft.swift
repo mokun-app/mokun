@@ -184,7 +184,8 @@ struct AgentEditorFailure: Equatable {
 
 /// Why the draft cannot be saved yet; nil when it can.
 enum AgentDraftProblem: Equatable {
-    case name(AgentNameProblem)
+    /// The handle: nil while there is none, else the runtime's reason it cannot be saved.
+    case name(String?)
     case title
     case instruction
     case script

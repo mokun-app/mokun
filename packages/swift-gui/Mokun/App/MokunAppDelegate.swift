@@ -108,6 +108,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         let userInfo = response.notification.request.content.userInfo
         let sessionId = userInfo[MokunUserNotification.sessionIdKey] as? String
         let askId = userInfo[MokunUserNotification.askIdKey] as? String
+        let blocked = MokunUserNotification.blockedAgent(in: userInfo)
         let appState = self.appState
         let apiService = self.apiService
         let agents = self.agents
@@ -116,6 +117,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         Task { @MainActor in
             if let choice, let sessionId, let agents {
                 agents.answer(sessionId: sessionId, askId: askId, choice)
+            } else if let blocked {
+                agents?.showMainWindow()
+                appState?.openAgentEditor(name: blocked.name, projectId: blocked.projectId)
             } else {
                 await MokunUserNotification.focusSession(sessionId, appState: appState, apiService: apiService)
             }

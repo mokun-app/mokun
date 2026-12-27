@@ -66,14 +66,14 @@ final class AgentRoundFourTests: XCTestCase {
     func testADraftStartsQuietAndEditFocusesTheMissingField() {
         let schedule = AgentTrigger.schedule(AgentSchedule(every: .day, at: "08:00", days: []))
         let drafted = AgentDraftResult(title: "Daily", name: "daily", prompt: "Do it.", triggers: [schedule], notifyMode: "always")
-        let confirm = AgentDraftConfirm.make(drafted, triggerSummaries: [], grantsSummary: nil, takenNames: [])
+        let confirm = AgentDraftConfirm.make(drafted, triggerSummaries: [], grantsSummary: nil)
         XCTAssertNil(confirm.draft.notifyMode, "the draft's default is no choice: the runtime's default for a scheduled agent applies")
-        let never = AgentDraftConfirm.make(AgentDraftResult(title: "Daily", name: "daily", prompt: "Do it.", notifyMode: "never"), triggerSummaries: [], grantsSummary: nil, takenNames: [])
+        let never = AgentDraftConfirm.make(AgentDraftResult(title: "Daily", name: "daily", prompt: "Do it.", notifyMode: "never"), triggerSummaries: [], grantsSummary: nil)
         XCTAssertEqual(never.draft.notifyMode, .never)
         XCTAssertNil(confirm.missingField)
-        let noPrompt = AgentDraftConfirm.make(AgentDraftResult(title: "Daily", name: "daily", prompt: ""), triggerSummaries: [], grantsSummary: nil, takenNames: [])
+        let noPrompt = AgentDraftConfirm.make(AgentDraftResult(title: "Daily", name: "daily", prompt: ""), triggerSummaries: [], grantsSummary: nil)
         XCTAssertEqual(noPrompt.missingField, .instruction)
-        let noTitle = AgentDraftConfirm.make(AgentDraftResult(title: "", name: "", prompt: "Do it."), triggerSummaries: [], grantsSummary: nil, takenNames: [])
+        let noTitle = AgentDraftConfirm.make(AgentDraftResult(title: "", name: "", prompt: "Do it."), triggerSummaries: [], grantsSummary: nil)
         XCTAssertEqual(noTitle.missingField, .title)
         XCTAssertFalse(noTitle.canCreate)
     }

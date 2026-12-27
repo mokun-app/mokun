@@ -82,14 +82,17 @@ struct TurnStepDetailBody: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let facts = detail.facts, !facts.isEmpty {
-                StepFactsList(facts: facts)
+            if !detail.unlistedFacts.isEmpty {
+                StepFactsList(facts: detail.unlistedFacts)
             }
             if let checks = detail.checks, !checks.isEmpty {
                 StepChecksList(checks: checks)
             }
             if let list = detail.list {
                 StepRecordList(list: list)
+            }
+            if let findings = detail.findings, !findings.isEmpty {
+                StepFindingsList(findings: findings)
             }
             if let output = detail.output {
                 if let rawLabel = detail.rawControlLabel {
@@ -112,54 +115,6 @@ struct TurnStepDetailBody: View {
             }
             if let images = detail.images, !images.isEmpty {
                 ToolImageRow(paths: images)
-            }
-        }
-    }
-}
-
-extension StepDetailRecord {
-    /// The title as a link to its page, then the site in muted text; the plain title without a web address.
-    var titleText: AttributedString {
-        var text = AttributedString(title)
-        guard let url, let target = URL(string: url), target.scheme == "http" || target.scheme == "https" else {
-            return text
-        }
-        text.link = target
-        text.foregroundColor = MokunTheme.accent
-        if let site, !site.isEmpty {
-            var suffix = AttributedString(" · \(site)")
-            suffix.foregroundColor = MokunTheme.inkMuted
-            text.append(suffix)
-        }
-        return text
-    }
-}
-
-/// The records of a listed result: a name per row, a few quiet values beside it.
-private struct StepRecordList: View {
-    let list: StepDetailList
-    @Environment(\.chatFontSize) private var fontSize
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(list.records.enumerated()), id: \.offset) { _, record in
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(record.titleText)
-                        .foregroundStyle(MokunTheme.inkSecondary)
-                        .accessibilityLabel(record.title)
-                    if let fields = record.fields, !fields.isEmpty {
-                        Text(fields.map { "\($0.label): \($0.value)" }.joined(separator: " · "))
-                            .foregroundStyle(MokunTheme.inkMuted)
-                    }
-                }
-                .font(MokunType.chatCaption(fontSize))
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            if let more = list.moreLabel {
-                Text(more)
-                    .font(MokunType.chatCaption(fontSize))
-                    .foregroundStyle(MokunTheme.inkMuted)
             }
         }
     }

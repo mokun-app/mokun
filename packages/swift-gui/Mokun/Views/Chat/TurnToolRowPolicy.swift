@@ -28,6 +28,8 @@ struct StepDetailRecord: Codable, Hashable {
 
     let title: String
     var fields: [Field]? = nil
+    /// A short excerpt of the page.
+    var snippet: String? = nil
     /// The page this record opens: its title is a link, `site` (its host) sits quietly after it.
     var url: String? = nil
     var site: String? = nil
@@ -55,6 +57,8 @@ struct StepDetail: Codable, Hashable {
     var facts: [StepDetailFact]? = nil
     var checks: [StepDetailCheck]? = nil
     var list: StepDetailList? = nil
+    /// What a research run found, one line each.
+    var findings: [String]? = nil
     var output: StepDetailOutput? = nil
     var failure: String? = nil
     var failureTruncated: Bool? = nil
@@ -86,14 +90,21 @@ struct StepDetail: Codable, Hashable {
     var hasChecks: Bool { !(checks ?? []).isEmpty }
     var hasFailure: Bool { !(failure ?? "").isEmpty }
     var hasPictures: Bool { !(images ?? []).isEmpty }
+    var hasFindings: Bool { !(findings ?? []).isEmpty }
+
+    /// The facts the list does not already show as a record's name or address.
+    var unlistedFacts: [StepDetailFact] {
+        let listed = Set((list?.records ?? []).flatMap { [$0.title, $0.url].compactMap { $0 } })
+        return (facts ?? []).filter { !listed.contains($0.value) }
+    }
 
     /// Compact density keeps facts, checks and the failure; output blocks and pictures are dropped.
     var factsAndFailure: StepDetail? {
-        let kept = StepDetail(facts: facts, checks: checks, list: list, failure: failure, failureTruncated: failureTruncated)
-        return kept.hasFacts || kept.hasChecks || kept.list != nil || kept.hasFailure ? kept : nil
+        let kept = StepDetail(facts: facts, checks: checks, list: list, findings: findings, failure: failure, failureTruncated: failureTruncated)
+        return kept.hasFacts || kept.hasChecks || kept.list != nil || kept.hasFindings || kept.hasFailure ? kept : nil
     }
 
-    var hasBody: Bool { hasFacts || hasChecks || list != nil || hasFailure || output != nil || hasPictures }
+    var hasBody: Bool { hasFacts || hasChecks || list != nil || hasFindings || hasFailure || output != nil || hasPictures }
 }
 
 // MARK: - Turn tool row policy (single owner: collapsed vs expand)
@@ -103,8 +114,6 @@ enum TurnToolExpandKind: Equatable {
     case none
     case thinking(full: String)
     case diff
-    /// Live research progress: the sources a running research tool already read (`step.actions`).
-    case web
     /// The runtime's typed body: failure, facts, checks, list, output, pictures. A running row opens
     /// the same body with its command and what it printed so far.
     case detail(StepDetail)
@@ -125,7 +134,7 @@ struct TurnToolRowPolicy: Equatable {
                 return full.count > 96
             }
             return full.count > collapsed.count + 24
-        case .diff, .web, .detail:
+        case .diff, .detail:
             return true
         }
     }

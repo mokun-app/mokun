@@ -7,55 +7,47 @@ private func hasUnifiedDiffHunkMarker(_ source: String?) -> Bool {
         || source.contains("\\n@@")
 }
 
-/// Resolve structured research preview from runtime data: citations first, then the dual-channel
-/// actions (`step.actions`, the sources a research tool read).
-func resolveToolResearchPreview(
-    step: TurnStepSnapshot,
-    message: StoreMessage?
-) -> ToolWebPreviewData? {
-    let toolName = step.toolName ?? message?.toolName
-    guard ToolWebPreviewData.isWebTool(toolName) else { return nil }
+/// Web tools, whose row can name the pages it read before it has a typed `detail`.
+private let webTools: Set<String> = ["web_search", "web_fetch", "web_collect", "deep_research", "download_file"]
 
-    let queryLabel = turnToolResearchQueryLabel(step: step, message: message)
-    if let citations = message?.citations, !citations.isEmpty,
-       let preview = ToolWebPreviewData.fromCitations(
-           citations,
-           queryLabel: queryLabel,
-           kind: .searchResults
-       ) {
-        var enriched = preview
-        if let actions = step.actions ?? message?.presentation?.actions,
-           let fromActions = ToolWebPreviewData.fromActions(actions, queryLabel: queryLabel, toolName: toolName) {
-            enriched.findings = fromActions.findings
-        }
-        return enriched
+/// The pages a web row names while it has no typed body: the citations of a row stored without one, else
+/// what a running research tool already read (`step.actions`, one line per page).
+func readSourcesDetail(step: TurnStepSnapshot, message: StoreMessage?) -> StepDetail? {
+    guard webTools.contains((step.toolName ?? message?.toolName ?? "").lowercased()) else { return nil }
+    var records = (message?.citations ?? []).map(sourceRecord(citation:))
+    if records.isEmpty {
+        records = (step.actions ?? message?.presentation?.actions ?? []).compactMap(sourceRecord(progressLine:))
     }
-
-    let actions = step.actions ?? message?.presentation?.actions ?? []
-    if let fromActions = ToolWebPreviewData.fromActions(actions, queryLabel: queryLabel, toolName: toolName),
-       fromActions.hasMeaningfulExpandContent {
-        return fromActions
-    }
-
-    return nil
+    var seen = Set<String>()
+    let unique = records.filter { seen.insert($0.url ?? $0.title).inserted }
+    guard !unique.isEmpty else { return nil }
+    return StepDetail(list: StepDetailList(records: Array(unique.prefix(8)), rawLabel: ""))
 }
 
-private func turnToolResearchQueryLabel(step: TurnStepSnapshot, message: StoreMessage?) -> String? {
-    if let query = step.subtitle?.trimmingCharacters(in: .whitespacesAndNewlines), !query.isEmpty {
-        return query
+private func sourceRecord(citation: MessageCitation) -> StepDetailRecord {
+    let title = citation.title?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty ?? citation.domain
+    return StepDetailRecord(title: title, snippet: citation.snippet, url: citation.url, site: siteHost(citation.url))
+}
+
+/// "Title — https://…" (a page read) or "URL: https://…" (the page a row names).
+private func sourceRecord(progressLine line: String) -> StepDetailRecord? {
+    let title: String
+    let url: String
+    if line.hasPrefix("URL: http://") || line.hasPrefix("URL: https://") {
+        title = ""
+        url = String(line.dropFirst("URL: ".count)).trimmingCharacters(in: .whitespacesAndNewlines)
+    } else if let dash = line.range(of: " — http", options: .backwards) {
+        title = line[..<dash.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+        url = ("http" + line[dash.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
+    } else {
+        return nil
     }
-    if let query = message?.presentation?.query?.trimmingCharacters(in: .whitespacesAndNewlines),
-       !query.isEmpty {
-        return query
-    }
-    if let query = message?.presentation?.subtitle?.trimmingCharacters(in: .whitespacesAndNewlines),
-       !query.isEmpty {
-        return query
-    }
-    if let query = humanToolArgFocus(step.argsPreview ?? message?.presentation?.argsPreview) {
-        return query
-    }
-    return nil
+    let site = siteHost(url)
+    return StepDetailRecord(title: title.isEmpty ? site ?? url : title, url: url, site: site)
+}
+
+private func siteHost(_ url: String) -> String? {
+    URL(string: url)?.host?.replacingOccurrences(of: #"^www\."#, with: "", options: .regularExpression)
 }
 
 /// Tools whose question and answer live in the composer's user-input bar: a finished one stays a
@@ -133,16 +125,14 @@ private func runningRowPolicy(
         let output = StepDetailOutput(preview: printed, truncated: false, command: command)
         return TurnToolRowPolicy(collapsedDetail: collapsed, expandKind: .detail(StepDetail(output: output)))
     }
-    // Live progress: sources a running research tool already read (`step.actions`).
-    if density.showsInlinePreviews,
-       let live = resolveToolResearchPreview(step: step, message: message),
-       live.hasMeaningfulExpandContent {
-        return TurnToolRowPolicy(collapsedDetail: collapsed, expandKind: .web)
+    // Live progress: sources a running research tool already read.
+    if density.showsInlinePreviews, let sources = readSourcesDetail(step: step, message: message) {
+        return TurnToolRowPolicy(collapsedDetail: collapsed, expandKind: .detail(sources))
     }
     return TurnToolRowPolicy(collapsedDetail: collapsed, expandKind: .none)
 }
 
-/// The diff first; otherwise the typed `detail`; otherwise the sources a research tool read; otherwise no chevron.
+/// The diff first; otherwise the typed `detail`; otherwise the sources a web row read; otherwise no chevron.
 private func finishedRowPolicy(
     step: TurnStepSnapshot,
     message: StoreMessage?,
@@ -166,20 +156,16 @@ private func finishedRowPolicy(
     if let body, detailBodyAdds(body, collapsed: collapsed) {
         return TurnToolRowPolicy(collapsedDetail: collapsed, expandKind: .detail(body))
     }
-    // A research tool without a typed body (`deep_research`) opens on the sources it read.
-    if previews, let web = resolveToolResearchPreview(step: step, message: message),
-       web.hasMeaningfulExpandContent {
-        return TurnToolRowPolicy(
-            collapsedDetail: turnToolWebCollapsedDetail(step: step, web: web) ?? collapsed,
-            expandKind: .web
-        )
+    // A web row stored without a typed body opens on the sources it read.
+    if previews, let sources = readSourcesDetail(step: step, message: message) {
+        return TurnToolRowPolicy(collapsedDetail: collapsed, expandKind: .detail(sources))
     }
     return TurnToolRowPolicy(collapsedDetail: collapsed, expandKind: .none)
 }
 
 /// A body earns a chevron only when it carries more than the row's own one-liner.
 private func detailBodyAdds(_ detail: StepDetail, collapsed: String?) -> Bool {
-    if detail.hasFacts || detail.hasChecks || detail.list != nil || detail.output != nil || detail.hasPictures || detail.failureTruncated == true {
+    if detail.hasFacts || detail.hasChecks || detail.list != nil || detail.hasFindings || detail.output != nil || detail.hasPictures || detail.failureTruncated == true {
         return true
     }
     guard let failure = detail.failure?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -218,27 +204,6 @@ private func turnToolRunningCollapsedDetail(
     if !(step.toolName ?? message?.toolName ?? "").lowercased().hasPrefix("shell_"),
        let query = humanToolArgFocus(step.argsPreview ?? message?.presentation?.argsPreview) {
         return query
-    }
-    return nil
-}
-
-private func turnToolWebCollapsedDetail(step: TurnStepSnapshot, web: ToolWebPreviewData) -> String? {
-    if let query = web.queryLabel?.trimmingCharacters(in: .whitespacesAndNewlines), !query.isEmpty {
-        return query
-    }
-    if let subtitle = step.subtitle?.trimmingCharacters(in: .whitespacesAndNewlines),
-       !subtitle.isEmpty,
-       !looksLikeTechnicalDump(subtitle) {
-        return subtitle
-    }
-    if web.kind == .pageSummary, let host = web.results.first?.host, !host.isEmpty {
-        return host
-    }
-    if web.kind == .searchResults, !web.results.isEmpty {
-        return web.summaryLine
-    }
-    if step.toolName?.lowercased() == "deep_research", !web.findings.isEmpty {
-        return String(localized: "Research complete")
     }
     return nil
 }

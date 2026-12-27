@@ -140,8 +140,8 @@ final class AgentExplicitSaveTests: XCTestCase {
 
     // MARK: Pending
 
-    private func pending(reason: String? = nil, due: String = "2026-11-13T08:00:00.000Z", next: String = "2026-11-13T08:07:00.000Z") -> AgentPending {
-        AgentPending(kind: "schedule", dueSince: due, scheduledFor: nil, fileCount: nil, attempts: 1, nextAttemptAt: next, reason: reason)
+    private func pending(reasonText: String? = nil, due: String = "2026-11-13T08:00:00.000Z", next: String = "2026-11-13T08:07:00.000Z") -> AgentPending {
+        AgentPending(kind: "schedule", dueSince: due, scheduledFor: nil, fileCount: nil, attempts: 1, nextAttemptAt: next, reasonText: reasonText)
     }
 
     func testPendingLineNamesWhenItWasDueAndWhenItTriesNext() throws {
@@ -149,21 +149,13 @@ final class AgentExplicitSaveTests: XCTestCase {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = utc
         let now = try XCTUnwrap(AgentTriggerFormat.parseISO("2026-11-13T09:00:00Z"))
-        let line = try XCTUnwrap(AgentPendingLine.make(pending(reason: "model_unreachable:lan"), now: now, locale: Locale(identifier: "en_GB"), calendar: calendar))
+        let line = try XCTUnwrap(AgentPendingLine.make(pending(reasonText: "The model lan cannot be reached."), now: now, locale: Locale(identifier: "en_GB"), calendar: calendar))
         XCTAssertEqual(line.headline, "Due since 08:00 · next try 08:07")
         XCTAssertEqual(line.reason, "The model lan cannot be reached.")
     }
 
-    func testAnUnknownPendingReasonReadsGenericAndNeverAsTheCode() throws {
-        let line = try XCTUnwrap(AgentPendingLine.make(pending(reason: "something_new:x")))
-        XCTAssertEqual(line.reason, "Mokun cannot start this automation right now.")
+    func testAPendingLineWithoutAnAttemptHasNoReason() throws {
         XCTAssertNil(try XCTUnwrap(AgentPendingLine.make(pending())).reason)
-    }
-
-    func testNewLedgerCodesHaveWords() {
-        XCTAssertEqual(AgentDiagnosticText.humanize("lane_busy"), "Another run is using the same model.")
-        XCTAssertEqual(AgentDiagnosticText.humanize("mcp_not_connected:notion"), "notion is not connected.")
-        XCTAssertEqual(AgentDiagnosticText.humanize("folder_missing:/tmp/in"), "The folder /tmp/in does not exist.")
     }
 
     func testStatusEntryDecodesPendingAndSkipsBrokenOnes() throws {
@@ -174,7 +166,7 @@ final class AgentExplicitSaveTests: XCTestCase {
         let entry = try JSONDecoder().decode(AgentsStatus.Entry.self, from: Data(json.utf8))
         XCTAssertEqual(entry.pending.count, 1)
         XCTAssertEqual(entry.pending[0].fileCount, 2)
-        XCTAssertNil(entry.pending[0].reason)
+        XCTAssertNil(entry.pending[0].reasonText)
     }
 
     func testViewModelKeepsPendingEntriesByAgent() {
@@ -185,17 +177,6 @@ final class AgentExplicitSaveTests: XCTestCase {
         ))
         XCTAssertEqual(model.pending(name: "daily", projectId: nil).count, 1)
         XCTAssertTrue(model.pending(name: "other", projectId: nil).isEmpty)
-    }
-
-    // MARK: Missed cause
-
-    func testAMissedSkipNamesItsCause() {
-        func run(_ reason: String) -> AgentInboxRun {
-            AgentInboxRun(sessionId: "s", agent: "daily", title: "Daily", projectId: "p", status: .skipped, startedAt: 1, problem: true, reason: reason)
-        }
-        XCTAssertEqual(AgentDiagnosticText.reason(for: run("missed")), "Skipped: Mokun was not running when it was due.")
-        XCTAssertEqual(AgentDiagnosticText.reason(for: run("missed:model_unreachable:lan")), "Missed: The model lan cannot be reached.")
-        XCTAssertEqual(AgentDiagnosticText.reason(for: run("missed:weird_new_code")), "Missed: Mokun cannot start this automation right now.")
     }
 
     func testSchedulesAndFoldersNeedMokunRunning() {

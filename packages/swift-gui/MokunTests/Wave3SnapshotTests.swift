@@ -120,7 +120,7 @@ final class Wave3SnapshotTests: XCTestCase {
             draft.savedName = "water-the-beds"
             draft.savedHome = home
         }
-        let model = AgentEditorModel(api: api, draft: draft, takenNames: [])
+        let model = AgentEditorModel(api: api, draft: draft)
         model.homes = AgentHomeCatalog(records: projects, onScreenProjectId: nil)
         return model
     }

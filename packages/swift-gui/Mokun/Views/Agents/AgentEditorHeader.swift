@@ -119,7 +119,7 @@ struct AgentEditorHeader: View {
 
     static func text(for problem: AgentDraftProblem) -> String {
         switch problem {
-        case .name(let nameProblem): return nameProblem == .empty ? String(localized: "Add a title") : String(localized: "Fix the handle")
+        case .name(let reason): return reason == nil ? String(localized: "Add a title") : String(localized: "Fix the handle")
         case .title: return String(localized: "Add a title")
         case .instruction: return String(localized: "Add instructions")
         case .script: return String(localized: "Add a command")

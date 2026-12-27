@@ -194,26 +194,6 @@ enum AgentRunStatus: String, Codable, Hashable, Sendable {
     }
 }
 
-/// A fact that stopped an unattended start (`AgentDiagnosticWire`): a runtime `code` and its `subject` (model, MCP server or folder).
-struct AgentDiagnostic: Codable, Hashable, Sendable {
-    let code: String
-    let subject: String
-
-    init(code: String, subject: String = "") {
-        self.code = code
-        self.subject = subject
-    }
-
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        code = try c.decode(String.self, forKey: .code)
-        subject = (try? c.decodeIfPresent(String.self, forKey: .subject)) ?? ""
-    }
-
-    /// A list that drops entries it cannot read.
-    static func lossy(_ list: [Lossy<AgentDiagnostic>]?) -> [AgentDiagnostic] { list?.compactMap(\.value) ?? [] }
-}
-
 enum AgentRunTrigger: String, Codable, Hashable, Sendable {
     case mention, schedule, folder, manual, test
     /// Started from outside the app (`mokun agent run`, a deep link).
@@ -297,6 +277,8 @@ struct AgentSummary: Decodable, Hashable, Sendable, Identifiable {
     var nextRunAt: String?
     var lastRun: AgentLastRun?
     var waiting: Bool
+    /// The one status the row shows, ranked and worded by the runtime (`status`, `statusLabel`).
+    var badge: AgentRowBadge?
     /// Indices (into `triggers`) of `once` triggers that already fired.
     var doneTriggers: [Int]
     /// `new` (a chat per run) or `same` (one persistent run chat).
@@ -365,6 +347,7 @@ struct AgentSummary: Decodable, Hashable, Sendable, Identifiable {
         nextRunAt = try? c.decodeIfPresent(String.self, forKey: .nextRunAt)
         lastRun = try? c.decodeIfPresent(AgentLastRun.self, forKey: .lastRun)
         waiting = (try? c.decodeIfPresent(Bool.self, forKey: .waiting)) ?? false
+        badge = try? AgentRowBadge(from: decoder)
         doneTriggers = (try? c.decodeIfPresent([Int].self, forKey: .doneTriggers)) ?? []
         session = (try? c.decodeIfPresent(String.self, forKey: .session)) ?? "new"
         mode = (try? c.decodeIfPresent(String.self, forKey: .mode)) ?? "agent"
@@ -416,8 +399,10 @@ struct AgentSummary: Decodable, Hashable, Sendable, Identifiable {
         didNotRun: AgentDidNotRun? = nil,
         pending: [AgentPending] = [],
         scriptGranted: Bool? = nil,
-        workflow: String? = nil
+        workflow: String? = nil,
+        badge: AgentRowBadge? = nil
     ) {
+        self.badge = badge
         self.workflow = workflow
         self.didNotRun = didNotRun
         self.pending = pending
@@ -484,8 +469,6 @@ struct AgentRunInfo: Decodable, Hashable, Sendable, Identifiable {
     /// Ended on "nothing new": no notification, never unread.
     var quiet: Bool?
     var notifyMode: String?
-    /// A blocked run: what the preflight found.
-    var problems: [AgentDiagnostic]?
     /// Library ref of the file the answer was delivered to.
     var deliveredFile: String?
     /// The answer could not be delivered; the run counts as a problem.

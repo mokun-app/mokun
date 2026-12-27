@@ -139,8 +139,8 @@ protocol AgentsAPI: AgentLinkAPI {
     /// Moves an automation between homes or toggles "callable"; returns the consent state of the moved file.
     /// A refusal throws `AgentCodedError` with the runtime's code and text.
     func moveAgent(name: String, from: AgentHomeLocation, to: AgentHomeLocation) async throws -> AgentTrust
-    /// A valid, unique handle for a title; nil when the runtime has none to offer.
-    func suggestAgentName(title: String, projectId: String?) async throws -> String?
+    /// A free handle for a title; with a typed `handle`, whether it can be saved. nil when the runtime cannot say.
+    func suggestAgentName(title: String, handle: String?, projectId: String?) async throws -> AgentHandleCheck?
     func deleteAgent(scope: AgentScope, name: String) async throws
     /// Deletes the file of the automation at `projectId` (its `AgentSummary.projectId`); nil is the project on screen.
     func deleteAgent(scope: AgentScope, name: String, projectId: String?) async throws
@@ -208,7 +208,7 @@ extension AgentsAPI {
         try await listAgentRuns(name: name)
     }
 
-    func suggestAgentName(title: String, projectId: String?) async throws -> String? { nil }
+    func suggestAgentName(title: String, handle: String?, projectId: String?) async throws -> AgentHandleCheck? { nil }
 
     func listAgents(projectId: String?) async throws -> [AgentSummary] { try await listAgents() }
 
@@ -282,10 +282,10 @@ extension MokunAPIService: AgentsAPI {
         return AgentTrust(wire: raw["trust"] as? String)
     }
 
-    func suggestAgentName(title: String, projectId: String?) async throws -> String? {
-        var params: [String: Any] = ["title": title]
+    func suggestAgentName(title: String, handle: String?, projectId: String?) async throws -> AgentHandleCheck? {
+        var params: [String: Any] = handle.map { ["title": title, "handle": $0] } ?? ["title": title]
         if let projectId, !projectId.isEmpty { params["projectId"] = projectId }
-        return try await agentsRaw("suggestAgentName", params: params)["name"] as? String
+        return try await agentsCall("suggestAgentName", params: params)
     }
 
     func deleteAgent(scope: AgentScope, name: String) async throws {

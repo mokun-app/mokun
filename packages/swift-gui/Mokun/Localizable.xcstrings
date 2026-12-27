@@ -5098,40 +5098,6 @@
         }
       }
     },
-    "%@ is not connected." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ist nicht verbunden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ no está conectado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ n’est pas connecté."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ は接続されていません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 未连接。"
-          }
-        }
-      }
-    },
     "%@ is not on this computer. Mokun opens it in a hidden browser to take a picture and measure its styles." : {
       "localizations" : {
         "de" : {
@@ -14585,118 +14551,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "已批准 %lld 个技能"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld sources" : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Quelle"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Quellen"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld source"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sources"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld de fuentes"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld fuente"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld fuentes"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sources"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld source"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sources"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 件のソース"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 个来源"
                 }
               }
             }
@@ -25153,74 +25007,6 @@
         }
       }
     },
-    "Another automation already uses this handle." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine andere Automation verwendet dieses Kürzel bereits."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otra automatización ya usa este identificador."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une autre automatisation utilise déjà cet identifiant."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "別のオートメーションがこのハンドル名を使用しています。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已有其他自动化使用此标识名。"
-          }
-        }
-      }
-    },
-    "Another automation already uses this handle. Try @%@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine andere Automation verwendet dieses Kürzel bereits. Versuche @%@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otra automatización ya usa este identificador. Prueba con @%@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une autre automatisation utilise déjà cet identifiant. Essayez @%@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "別のオートメーションがこのハンドル名を使用しています。@%@ を試してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已有其他自动化使用此标识名。试试 @%@。"
-          }
-        }
-      }
-    },
     "Another change to the files is still running." : {
       "localizations" : {
         "de" : {
@@ -25353,40 +25139,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其他触发条件"
-          }
-        }
-      }
-    },
-    "Another run is using the same model." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein anderer Lauf nutzt dasselbe Modell."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otra ejecución está usando el mismo modelo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une autre exécution utilise le même modèle."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "別の実行が同じモデルを使用中です。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "另一个运行正在使用同一模型。"
           }
         }
       }
@@ -38739,40 +38491,6 @@
         }
       }
     },
-    "Mokun cannot read the folder %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun kann den Ordner %@ nicht lesen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun no puede leer la carpeta %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun ne peut pas lire le dossier %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun はフォルダ %@ を読み取れません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun 无法读取文件夹 %@。"
-          }
-        }
-      }
-    },
     "Mokun cannot start this automation right now." : {
       "localizations" : {
         "de" : {
@@ -40202,40 +39920,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mokun 将在重新启动后切换到新语言。"
-          }
-        }
-      }
-    },
-    "Mokun was not running when it was due." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun lief nicht, als der Lauf fällig war."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun no estaba en ejecución cuando tocaba."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun n’était pas lancé à l’heure prévue."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "予定の時刻に Mokun が起動していませんでした。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "到点时 Mokun 没有在运行。"
           }
         }
       }
@@ -88225,40 +87909,6 @@
         }
       }
     },
-    "Missed: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verpasst: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perdida: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manquée : %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未実行：%@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已错过：%@"
-          }
-        }
-      }
-    },
     "Missing file" : {
       "localizations" : {
         "de" : {
@@ -90794,40 +90444,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要命令许可"
-          }
-        }
-      }
-    },
-    "Needs a fix" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Braucht eine Korrektur"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Necesita un arreglo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À corriger"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要修正"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要修复"
           }
         }
       }
@@ -95512,40 +95128,6 @@
         }
       }
     },
-    "No page summary" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Seitenzusammenfassung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin resumen de la página"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun résumé de page"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ページの要約なし"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无页面摘要"
-          }
-        }
-      }
-    },
     "No page to present yet" : {
       "comment" : "Design: why Present is disabled",
       "localizations" : {
@@ -95849,40 +95431,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有符合搜索的提供商。"
-          }
-        }
-      }
-    },
-    "No readable sources in this result." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine lesbaren Quellen in diesem Ergebnis."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay fuentes legibles en este resultado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune source lisible dans ce résultat."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この結果には読み取れるソースがありません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此结果中没有可读的来源。"
           }
         }
       }
@@ -96263,40 +95811,6 @@
         }
       }
     },
-    "No server address is set for the model %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für das Modell %@ ist keine Serveradresse eingestellt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay dirección de servidor para el modelo %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune adresse de serveur n’est définie pour le modèle %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "モデル %@ のサーバアドレスが設定されていません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型 %@ 没有设置服务器地址。"
-          }
-        }
-      }
-    },
     "No sign-ins found" : {
       "localizations" : {
         "de" : {
@@ -96463,40 +95977,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未安装技能"
-          }
-        }
-      }
-    },
-    "No sources found" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Quellen gefunden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se encontraron fuentes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune source trouvée"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ソースが見つかりません"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未找到来源"
           }
         }
       }
@@ -97872,40 +97352,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不记忆"
-          }
-        }
-      }
-    },
-    "Not run yet" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nicht ausgeführt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún sin ejecutar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore exécuté"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未実行"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚未运行"
           }
         }
       }
@@ -104107,40 +103553,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "页面按 %@ 显示"
-          }
-        }
-      }
-    },
-    "Page summary" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seitenzusammenfassung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resumen de la página"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Résumé de la page"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ページの要約"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "页面摘要"
           }
         }
       }
@@ -116251,40 +115663,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "调研"
-          }
-        }
-      }
-    },
-    "Research complete" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche abgeschlossen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Investigación completada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche terminée"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リサーチ完了"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "调研完成"
           }
         }
       }
@@ -131579,74 +130957,6 @@
         }
       }
     },
-    "Skipped: Mokun was not running when it was due." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Übersprungen: Mokun lief nicht, als der Lauf fällig war."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Omitido: Mokun no estaba en ejecución cuando tocaba."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ignoré : Mokun n’était pas lancé à l’heure prévue."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スキップ：予定の時刻に Mokun が起動していませんでした。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已跳过：到点时 Mokun 没有在运行。"
-          }
-        }
-      }
-    },
-    "Skipped: the previous run was still going." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Übersprungen: Der vorherige Lauf lief noch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Omitido: la ejecución anterior seguía en curso."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ignoré : l’exécution précédente était encore en cours."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スキップ：前回の実行がまだ続いていました。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已跳过：上一次运行仍在进行。"
-          }
-        }
-      }
-    },
     "Slash command + auto" : {
       "localizations" : {
         "de" : {
@@ -140686,40 +139996,6 @@
         }
       }
     },
-    "The answer could not be saved as a file: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Antwort konnte nicht als Datei gespeichert werden: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo guardar la respuesta como archivo: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d’enregistrer la réponse dans un fichier : %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答をファイルとして保存できませんでした：%@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法将回答保存为文件：%@"
-          }
-        }
-      }
-    },
     "The attachment was rejected." : {
       "localizations" : {
         "de" : {
@@ -141580,40 +140856,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该代码只能使用一次，将在 %lld:%@ 后失效。"
-          }
-        }
-      }
-    },
-    "The command %@ is not allowed when unattended." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Befehl %@ ist ohne dich nicht erlaubt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El comando %@ no está permitido sin supervisión."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La commande %@ n’est pas autorisée sans surveillance."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コマンド %@ は無人実行で許可されていません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "命令 %@ 在无人值守时不被允许。"
           }
         }
       }
@@ -143362,40 +142604,6 @@
         }
       }
     },
-    "The folder %@ does not exist." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den Ordner %@ gibt es nicht."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La carpeta %@ no existe."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le dossier %@ n’existe pas."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フォルダ %@ が存在しません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文件夹 %@ 不存在。"
-          }
-        }
-      }
-    },
     "The folder and everything in it will be removed. You can undo this right after, or later with Restore checkpoint." : {
       "localizations" : {
         "de" : {
@@ -144108,40 +143316,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "麦克风输入似乎没有声音。请在“系统设置 > 声音 > 输入”中检查输入音量，然后重试。"
-          }
-        }
-      }
-    },
-    "The model %@ cannot be reached." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Modell %@ ist nicht erreichbar."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se puede acceder al modelo %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le modèle %@ est injoignable."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "モデル %@ に接続できません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法连接到模型 %@。"
           }
         }
       }
@@ -145033,40 +144207,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "原项目"
-          }
-        }
-      }
-    },
-    "The previous run is still going." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der vorherige Lauf läuft noch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La ejecución anterior sigue en curso."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’exécution précédente est encore en cours."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "前回の実行がまだ続いています。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上一次运行仍在进行。"
           }
         }
       }
@@ -149018,40 +148158,6 @@
         }
       }
     },
-    "This handle is reserved for a built-in sub-agent." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Kürzel ist für einen integrierten Sub-Agenten reserviert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este identificador está reservado para un subagente integrado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cet identifiant est réservé à un sous-agent intégré."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このハンドル名は組み込みのサブエージェントに予約されています。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此标识名已保留给内置子智能体。"
-          }
-        }
-      }
-    },
     "This is an interesting one…" : {
       "localizations" : {
         "de" : {
@@ -149765,40 +148871,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此项目使用自己的设置。"
-          }
-        }
-      }
-    },
-    "This queued run was removed before it started." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser eingereihte Lauf wurde entfernt, bevor er startete."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta ejecución en cola se quitó antes de empezar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette exécution en file d’attente a été retirée avant de démarrer."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キューに入っていたこの実行は、開始前に削除されました。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这个排队中的运行在开始前已被移除。"
           }
         }
       }
@@ -155207,40 +154279,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在所有项目中使用"
-          }
-        }
-      }
-    },
-    "Use letters, numbers, - and _ (up to 64 characters, starting with a letter or number)." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verwende Buchstaben, Ziffern, - und _ (bis zu 64 Zeichen, beginnend mit einem Buchstaben oder einer Ziffer)."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa letras, números, - y _ (hasta 64 caracteres, empezando por una letra o un número)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utilisez des lettres, des chiffres, - et _ (64 caractères maximum, en commençant par une lettre ou un chiffre)."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "英数字、- と _ が使えます（64 文字まで、先頭は英数字）。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可使用字母、数字、- 和 _（最多 64 个字符，以字母或数字开头）。"
           }
         }
       }
@@ -160764,40 +159802,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你需要用 Touch ID 确认，并选择要导入哪些网站。任何数据都不会离开这台 Mac。"
-          }
-        }
-      }
-    },
-    "You have not trusted this automation yet. Review it and trust it so it can run." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast dieser Automation noch nicht vertraut. Prüfe sie und vertraue ihr, damit sie laufen kann."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todavía no confías en esta automatización. Revísala y confía en ella para que pueda ejecutarse."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous n’avez pas encore fait confiance à cette automatisation. Examinez-la et faites-lui confiance pour qu’elle puisse s’exécuter."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このオートメーションはまだ信頼されていません。内容を確認して信頼すると、実行できるようになります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你还没有信任这个自动化。查看并信任它之后，它才能运行。"
           }
         }
       }

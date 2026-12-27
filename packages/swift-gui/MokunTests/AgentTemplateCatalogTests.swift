@@ -106,7 +106,8 @@ final class AgentTemplateCatalogTests: XCTestCase {
         model.begin(templateId: "reminder-summary")
         let editor = try XCTUnwrap(model.editor)
         XCTAssertEqual(editor.draft.title, "Reminder")
-        XCTAssertEqual(editor.draft.name, "reminder-2", "the template's handle was taken")
+        await waitUntil("the runtime's free handle replaces the taken one") { editor.draft.name == "reminder-2" }
+        XCTAssertNil(editor.handleRefusal, "a proposed handle is replaced, not refused")
         XCTAssertEqual(editor.draft.prompt, "Remind me about ...")
         XCTAssertEqual(editor.focus, .trigger(index: nil))
         XCTAssertTrue(editor.draft.isNew)
@@ -129,6 +130,12 @@ private final class TemplateAPI: AgentsAPI {
 
     func listAgents() async throws -> [AgentSummary] { agents }
     func listAgentTemplates() async throws -> [BundledAgentTemplate] { templates }
+    /// The runtime's answer about a handle: a listed one is refused with a free one beside it.
+    func suggestAgentName(title: String, handle: String?, projectId: String?) async throws -> AgentHandleCheck? {
+        guard let handle else { return nil }
+        guard agents.contains(where: { $0.name == handle }) else { return AgentHandleCheck(name: handle) }
+        return AgentHandleCheck(name: "\(handle)-2", valid: false, reason: "Taken.")
+    }
     func saveAgent(scope: AgentScope, definition: [String: Any]) async throws {}
     func deleteAgent(scope: AgentScope, name: String) async throws {}
     func runAgent(name: String, test: Bool, projectId: String?, extraText: String?) async throws -> String { "run" }

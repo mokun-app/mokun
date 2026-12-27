@@ -3,127 +3,67 @@ import XCTest
 
 @MainActor
 final class AgentPreflightTests: XCTestCase {
-    func testEveryRuntimeCodeHasASentenceWithItsSubject() {
-        let cases: [(String, String)] = [
-            ("model_no_endpoint", "qwen"), ("model_unreachable", "qwen"), ("mcp_not_connected", "Linear"),
-            ("script_not_granted", "make"), ("folder_missing", "~/Inbox"), ("folder_unreadable", "~/Inbox")
-        ]
-        for (code, subject) in cases {
-            let sentence = AgentDiagnosticText.sentence(AgentDiagnostic(code: code, subject: subject))
-            XCTAssertTrue(sentence.contains(subject), "\(code): \(sentence)")
-            XCTAssertFalse(sentence.contains(code), "the code is not a sentence: \(sentence)")
-        }
-        let unknown = AgentDiagnosticText.sentence(AgentDiagnostic(code: "future_code", subject: "x"))
-        XCTAssertFalse(unknown.contains("future_code"), "an unknown code reads as a generic sentence, never as the code")
+    func testDiagnosticsShowTheRuntimesTextAsReceived() {
+        let worded = AgentDiagnostic(code: "folder_missing", subject: "~/In", text: "The inbox folder is gone.")
+        XCTAssertEqual(AgentDiagnosticText.sentence(worded), "The inbox folder is gone.")
+        let unworded = AgentDiagnosticText.sentence(AgentDiagnostic(code: "future_code", subject: "x"))
+        XCTAssertFalse(unworded.contains("future_code"), "without a sentence the code is never shown")
     }
 
-    func testTrustAndRefusalsAreWordedFromBlockedProblems() throws {
-        let trust = AgentDiagnosticText.sentence(AgentDiagnostic(code: "needs_trust", subject: "daily"))
-        XCTAssertFalse(trust.contains("needs_trust"))
+    func testARefusalReadsTheBlockedProblemsSentences() throws {
         let result: [String: Any] = [
-            "success": false, "error": "needs_trust:daily",
-            "blocked": ["problems": [["code": "needs_trust", "subject": "daily"], ["code": "folder_missing", "subject": "~/In"]]]
+            "success": false, "error": "blocked: needs_trust:daily",
+            "blocked": ["problems": [
+                ["code": "needs_trust", "subject": "daily", "text": "Trust it first."],
+                ["code": "folder_missing", "subject": "~/In", "text": "The folder is gone."]
+            ]]
         ]
         let refusal = try XCTUnwrap(AgentRunRefusal(result: result))
         XCTAssertTrue(refusal.needsTrust)
-        XCTAssertFalse(refusal.localizedDescription.contains("needs_trust"))
-        XCTAssertTrue(refusal.localizedDescription.contains("~/In"))
-        // Without a `blocked` list the machine `error` string is parsed, and a bare code never shows.
-        let parsed = try XCTUnwrap(AgentRunRefusal(result: ["success": false, "error": "needs_trust:daily"]))
-        XCTAssertTrue(parsed.needsTrust)
-        XCTAssertFalse(parsed.localizedDescription.contains("needs_trust"))
-        let bare = try XCTUnwrap(AgentRunRefusal(result: ["success": false, "error": "agent_not_runnable"]))
-        XCTAssertFalse(bare.localizedDescription.contains("agent_not_runnable"))
+        XCTAssertEqual(refusal.localizedDescription, "Trust it first. The folder is gone.")
         let plain = try XCTUnwrap(AgentRunRefusal(result: ["success": false, "error": "Disk full"]))
+        XCTAssertFalse(plain.needsTrust)
         XCTAssertEqual(plain.localizedDescription, "Disk full")
         XCTAssertNil(AgentRunRefusal(result: ["success": false]))
-    }
-
-    func testARemovedQueuedRunReadsAsASentence() {
-        XCTAssertFalse(AgentDiagnosticText.humanize("queue_removed").contains("queue_removed"))
-    }
-
-    func testAFailedRunNotificationNeverShowsAMachineCode() {
-        XCTAssertFalse(AgentDiagnosticText.humanize("needs_trust:daily").contains("needs_trust"))
-        XCTAssertEqual(AgentDiagnosticText.humanize("boom"), "boom")
     }
 
     func testSkipCountReadsAsATimesCount() {
         XCTAssertNil(AgentDiagnosticText.skipText(count: nil))
         XCTAssertNil(AgentDiagnosticText.skipText(count: 1))
         XCTAssertEqual(AgentDiagnosticText.skipText(count: 12), "Skipped 12×")
-        let json = #"{"sessionId":"s","agent":"a","title":"A","trigger":"schedule","status":"skipped","startedAt":1,"problem":true,"reason":"agent_busy","skipCount":12,"deliveredFile":"library/agent-runs/a/x.md"}"#
+        let json = #"{"sessionId":"s","agent":"a","title":"A","trigger":"schedule","status":"skipped","startedAt":1,"problem":true,"reasonText":"Skipped: still busy.","skipCount":12,"deliveredFile":"library/agent-runs/a/x.md"}"#
         let run = try? JSONDecoder().decode(AgentInboxRun.self, from: Data(json.utf8))
         let row = run.map { AgentInboxRow.make($0) }
         XCTAssertEqual(row?.skipNote, "Skipped 12×")
-        XCTAssertTrue(row?.reason?.contains("12×") == true)
+        XCTAssertEqual(row?.reason, "Skipped: still busy. Skipped 12×")
         XCTAssertEqual(row?.deliveredFile, "library/agent-runs/a/x.md")
     }
 
     func testRowSummaryNamesTheFirstProblemAndCountsTheRest() {
         XCTAssertNil(AgentDiagnosticText.summary([]))
-        let one = [AgentDiagnostic(code: "mcp_not_connected", subject: "Linear")]
-        XCTAssertEqual(AgentDiagnosticText.summary(one), AgentDiagnosticText.sentence(one[0]))
+        let one = [AgentDiagnostic(code: "mcp_not_connected", subject: "Linear", text: "Linear is not connected.")]
+        XCTAssertEqual(AgentDiagnosticText.summary(one), "Linear is not connected.")
         let two = one + [AgentDiagnostic(code: "folder_missing", subject: "~/In")]
         XCTAssertTrue(AgentDiagnosticText.summary(two)?.contains("+1") == true)
     }
 
     func testCheckResultDecodesAndKeepsTheReadableProblems() throws {
-        let json = #"{"success":true,"ok":false,"problems":[{"code":"folder_missing","subject":"~/In"},{"nope":1}],"checkedAt":1760000000000}"#
+        let json = #"{"success":true,"ok":false,"problems":[{"code":"folder_missing","subject":"~/In","text":"Gone."},{"nope":1}],"checkedAt":1760000000000}"#
         let result = try JSONDecoder().decode(AgentCheckResult.self, from: Data(json.utf8))
         XCTAssertFalse(result.ok)
-        XCTAssertEqual(result.problems, [AgentDiagnostic(code: "folder_missing", subject: "~/In")])
+        XCTAssertEqual(result.problems, [AgentDiagnostic(code: "folder_missing", subject: "~/In", text: "Gone.")])
         XCTAssertEqual(result.checkedAt, 1_760_000_000_000)
         let clean = try JSONDecoder().decode(AgentCheckResult.self, from: Data(#"{"success":true,"ok":true,"problems":[]}"#.utf8))
         XCTAssertTrue(clean.ok)
     }
 
-    func testBlockedReasonParsesTheLedgerString() {
-        let parsed = AgentDiagnosticText.parse(blockedReason: "mcp_not_connected:Linear; folder_missing:~/Inbox")
-        XCTAssertEqual(parsed, [AgentDiagnostic(code: "mcp_not_connected", subject: "Linear"), AgentDiagnostic(code: "folder_missing", subject: "~/Inbox")])
-        XCTAssertTrue(AgentDiagnosticText.parse(blockedReason: "Disk full").isEmpty)
-    }
-
-    private func run(status: AgentRunStatus = .completed, problem: Bool = true, reason: String? = nil, problems: [AgentDiagnostic] = [], deliveryError: String? = nil) -> AgentInboxRun {
-        AgentInboxRun(sessionId: "s", agent: "a", title: "A", status: status, startedAt: 1_700_000_000_000, problem: problem, reason: reason, problems: problems, deliveryError: deliveryError)
-    }
-
-    func testResultsProblemReasonPrefersTheFactsThenDeliveryThenTheRawText() {
-        let facts = run(status: .blocked, problems: [AgentDiagnostic(code: "mcp_not_connected", subject: "Linear")], deliveryError: "x")
-        XCTAssertEqual(AgentDiagnosticText.reason(for: facts), AgentDiagnosticText.sentence(facts.problems[0]))
-
-        let delivery = run(deliveryError: "disk full")
-        XCTAssertTrue(AgentDiagnosticText.reason(for: delivery)?.contains("disk full") == true)
-        XCTAssertEqual(AgentStatusPill.make(for: delivery), .completed, "the answer exists; only the file is missing")
-
-        let ledger = run(status: .blocked, reason: "folder_missing:~/In")
-        XCTAssertTrue(AgentDiagnosticText.reason(for: ledger)?.contains("~/In") == true)
-        XCTAssertNotNil(AgentDiagnosticText.reason(for: run(status: .skipped, reason: "missed")))
-        XCTAssertEqual(AgentDiagnosticText.reason(for: run(status: .failed, reason: "Disk full")), "Disk full")
-        XCTAssertNil(AgentDiagnosticText.reason(for: run(problem: false, reason: "paused")), "a skip the user chose is not a problem")
-    }
-
-    func testInboxRunDecodesProblemsAndDeliveryError() throws {
-        let json = """
-        [{"sessionId":"s1","agent":"a","title":"A","projectId":"p","trigger":"external","startedAt":1700000000000,"status":"blocked","problem":true,
-          "problems":[{"code":"script_not_granted","subject":"make"}],"deliveryError":"no space","deliveredFile":"library/agent-runs/a/x.md"}]
-        """
-        let runs = try JSONDecoder().decode([AgentInboxRun].self, from: Data(json.utf8))
-        XCTAssertEqual(runs[0].trigger, .external)
-        XCTAssertEqual(runs[0].problems.first?.code, "script_not_granted")
-        XCTAssertEqual(runs[0].deliveryError, "no space")
-    }
-
-    func testAgentRowShowsTheProblemPillUnlessPausedOrWaiting() {
-        let broken = AgentSummary(name: "a", title: "A", diagnostics: [AgentDiagnostic(code: "folder_missing", subject: "~/In")])
-        XCTAssertEqual(AgentStatusPill.make(for: broken), .misconfigured)
-        XCTAssertEqual(AgentStatusPill.misconfigured.tone, .attention)
-        var paused = broken
-        paused.paused = true
-        XCTAssertEqual(AgentStatusPill.make(for: paused), .paused)
-        var waiting = broken
-        waiting.waiting = true
-        XCTAssertEqual(AgentStatusPill.make(for: waiting), .waiting)
+    func testResultsShowTheRunsReasonOnlyForAProblem() throws {
+        func row(problem: Bool) throws -> AgentInboxRow {
+            let json = #"{"sessionId":"s","agent":"a","trigger":"external","status":"blocked","startedAt":1,"problem":\#(problem),"reasonText":"Linear is not connected."}"#
+            return AgentInboxRow.make(try JSONDecoder().decode(AgentInboxRun.self, from: Data(json.utf8)))
+        }
+        XCTAssertEqual(try row(problem: true).reason, "Linear is not connected.")
+        XCTAssertNil(try row(problem: false).reason)
     }
 
     // MARK: Script agents
@@ -131,7 +71,7 @@ final class AgentPreflightTests: XCTestCase {
     func testScriptGrantStateIsTheRuntimesVerdictOnTheSavedAgent() {
         func editor(granted: Bool?) -> AgentEditorModel {
             let agent = AgentSummary(name: "backup", title: "Backup", mode: "script", script: "./backup.sh", scriptGranted: granted)
-            return AgentEditorModel(api: ScriptAPI(), draft: AgentDraft(editing: agent), takenNames: [])
+            return AgentEditorModel(api: ScriptAPI(), draft: AgentDraft(editing: agent))
         }
         XCTAssertEqual(editor(granted: true).scriptGrantState, .granted)
         XCTAssertEqual(editor(granted: false).scriptGrantState, .notGranted)
@@ -143,7 +83,7 @@ final class AgentPreflightTests: XCTestCase {
         let regranted = editor(granted: false)
         regranted.draft.grants = ["Bash(./backup.sh)"]
         XCTAssertEqual(regranted.scriptGrantState, .checkedWhenSaved, "the verdict is about the saved grants")
-        XCTAssertEqual(AgentEditorModel(api: ScriptAPI(), draft: AgentDraft(), takenNames: []).scriptGrantState, .checkedWhenSaved)
+        XCTAssertEqual(AgentEditorModel(api: ScriptAPI(), draft: AgentDraft()).scriptGrantState, .checkedWhenSaved)
     }
 
     func testScriptGrantedDecodesFromTheListing() throws {
@@ -158,7 +98,7 @@ final class AgentPreflightTests: XCTestCase {
     }
 
     func testEditorWritesAScriptAgentAndAllowsItsCommandInOneClick() async throws {
-        let editor = AgentEditorModel(api: ScriptAPI(), draft: AgentDraft(), takenNames: [])
+        let editor = AgentEditorModel(api: ScriptAPI(), draft: AgentDraft())
         editor.setTitle("Backup")
         editor.setName("backup")
         editor.draft.usesScript = true
@@ -185,7 +125,7 @@ final class AgentPreflightTests: XCTestCase {
     func testARefusedScriptCommandKeepsTheRuntimesSentenceAtTheScript() async {
         let api = ScriptAPI()
         api.editFailure = APIError.serverError("That is not one plain command.")
-        let editor = AgentEditorModel(api: api, draft: AgentDraft(), takenNames: [])
+        let editor = AgentEditorModel(api: api, draft: AgentDraft())
         editor.draft.usesScript = true
         editor.draft.script = "make && make install"
         editor.allowScriptCommand()
@@ -225,7 +165,7 @@ final class AgentPreflightTests: XCTestCase {
         api.check = AgentCheckResult(ok: false, problems: [AgentDiagnostic(code: "mcp_not_connected", subject: "Linear")])
         var draft = AgentDraft(editing: AgentSummary(name: "brief", title: "Brief", diagnostics: [AgentDiagnostic(code: "folder_missing", subject: "~/Old")]))
         draft.savedName = "brief"
-        let editor = AgentEditorModel(api: api, draft: draft, takenNames: [])
+        let editor = AgentEditorModel(api: api, draft: draft)
         XCTAssertEqual(editor.diagnostics.first?.code, "folder_missing", "what the list carried shows before the first check")
         editor.checkNow()
         await waitUntil("editor.checkResult != nil") { editor.checkResult != nil }

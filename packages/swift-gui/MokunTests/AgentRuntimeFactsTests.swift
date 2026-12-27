@@ -37,18 +37,15 @@ final class AgentRuntimeFactsTests: XCTestCase {
 
     // MARK: didNotRun
 
-    func testTheDidNotRunLineWordsTheCodeAndNeverTheRawSubject() {
+    func testTheDidNotRunLineShowsTheRuntimesSentenceAndNeverTheCode() {
         let at = Date().timeIntervalSince1970 * 1000
-        func text(_ code: String, _ subject: String? = nil) -> String {
-            AgentDidNotRunLine.make(AgentDidNotRun(code: code, subject: subject, at: at)).text
+        func line(_ text: String?) -> String {
+            AgentDidNotRunLine.make(AgentDidNotRun(code: "something_new", subject: "secret-subject", text: text, at: at)).text
         }
-        XCTAssertTrue(text("missed").contains(AgentDiagnosticText.sentence(AgentDiagnostic(code: "missed"))))
-        XCTAssertTrue(text("start_failed").contains(AgentDiagnosticText.sentence(AgentDiagnostic(code: "start_failed"))))
-        XCTAssertNotEqual(AgentDiagnosticText.sentence(AgentDiagnostic(code: "missed")), AgentDiagnosticText.sentence(AgentDiagnostic(code: "nothing_known")))
-        let unknown = text("something_new", "secret-subject")
-        XCTAssertFalse(unknown.contains("something_new") || unknown.contains("secret-subject"), "an unknown code reads as the generic sentence")
-        XCTAssertTrue(text("model_unreachable", "qwen").contains("qwen"), "the existing wording of that code names its subject")
-        XCTAssertTrue(text("agent_busy", "x").contains(AgentDiagnosticText.sentence(AgentDiagnostic(code: "agent_busy"))))
+        XCTAssertTrue(line("The model is away.").contains("The model is away."))
+        let unworded = line(nil)
+        XCTAssertFalse(unworded.contains("something_new") || unworded.contains("secret-subject"))
+        XCTAssertTrue(unworded.contains(AgentDiagnosticText.sentence(nil)))
     }
 
     func testPendingWinsOverDidNotRunOnRowsAndInTheEditor() {
@@ -59,7 +56,7 @@ final class AgentRuntimeFactsTests: XCTestCase {
         let model = AgentsViewModel(api: api)
         XCTAssertNotNil(model.didNotRunLine(for: agent), "a listing row carries the fact")
 
-        let pending = AgentPending(kind: "schedule", dueSince: "2026-11-13T08:00:00Z", scheduledFor: nil, fileCount: nil, attempts: 1, nextAttemptAt: "2026-11-13T08:07:00Z", reason: nil)
+        let pending = AgentPending(kind: "schedule", dueSince: "2026-11-13T08:00:00Z", scheduledFor: nil, fileCount: nil, attempts: 1, nextAttemptAt: "2026-11-13T08:07:00Z")
         model.applyStatus(AgentsStatus(waiting: [], nextRuns: [], agents: [
             AgentsStatus.Entry(name: "daily", title: "Daily", projectId: "", pending: [pending], didNotRun: agent.didNotRun)
         ], keepAlive: false))
@@ -87,7 +84,7 @@ final class AgentRuntimeFactsTests: XCTestCase {
     func testTheHandleFollowsTheRuntimesSuggestionUntilTheUserTypesOne() async throws {
         let api = StubAgentsAPI()
         api.suggestion = { "h-" + $0.lowercased() }
-        let editor = AgentEditorModel(api: api, draft: AgentDraft(), takenNames: [])
+        let editor = AgentEditorModel(api: api, draft: AgentDraft())
         editor.nameDebounce = .milliseconds(20)
         editor.setTitle("A")
         editor.setTitle("Ab")
@@ -106,7 +103,7 @@ final class AgentRuntimeFactsTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(80))
         XCTAssertEqual(editor.draft.name, "mine", "a handle typed by hand is not replaced")
 
-        let blank = AgentEditorModel(api: api, draft: AgentDraft(), takenNames: [])
+        let blank = AgentEditorModel(api: api, draft: AgentDraft())
         blank.setTitle("x", debounce: .zero)
         await waitUntil("x") { blank.draft.name == "h-x" }
         blank.setTitle("  ")
@@ -117,7 +114,7 @@ final class AgentRuntimeFactsTests: XCTestCase {
 
     func testANewAgentCreatesAndAnExistingOneSendsTheDigestItLoaded() async throws {
         let api = StubAgentsAPI()
-        let fresh = AgentEditorModel(api: api, draft: AgentDraft(), takenNames: [])
+        let fresh = AgentEditorModel(api: api, draft: AgentDraft())
         fresh.setTitle("Daily", debounce: .zero)
         fresh.draft.prompt = "do it"
         await waitUntil("handle") { fresh.draft.name == "daily" }
@@ -144,28 +141,24 @@ final class AgentRuntimeFactsTests: XCTestCase {
 
     func testATakenHandleIsShownOnTheHandleAndAsksForAnother() async throws {
         let api = StubAgentsAPI()
-        let editor = AgentEditorModel(api: api, draft: AgentDraft(), takenNames: [])
+        let editor = AgentEditorModel(api: api, draft: AgentDraft())
         editor.setTitle("Daily", debounce: .zero)
         editor.draft.prompt = "do it"
         await waitUntil("handle") { editor.draft.name == "daily" }
         api.saveRefusal = AgentCodedError(code: AgentCodedError.agentExists, message: "exists")
         api.suggestion = { _ in "daily-2" }
         editor.save()
-        await waitUntil("taken") { editor.handleTaken || editor.draft.name == "daily-2" }
         await waitUntil("another handle") { editor.draft.name == "daily-2" }
-        XCTAssertFalse(editor.handleTaken, "the new suggestion is a different handle")
+        XCTAssertNil(editor.problem, "the refusal was about the other handle")
         XCTAssertNil(editor.failure, "the handle field says it, not a failure card")
         XCTAssertEqual(api.suggestedTitles.count, 2, "the runtime was asked again")
 
-        api.suggestion = { _ in nil }
         editor.setName("typed")
-        api.saveRefusal = AgentCodedError(code: AgentCodedError.agentExists, message: "exists")
         editor.save()
-        await waitUntil("taken again") { editor.handleTaken }
-        XCTAssertEqual(editor.problem, .name(.taken))
+        await waitUntil("refused") { editor.problem == .name("exists") }
         XCTAssertFalse(editor.canSave)
         editor.setName("typed-2")
-        XCTAssertFalse(editor.handleTaken)
+        XCTAssertNil(editor.problem)
     }
 
     func testAChangedFileOffersReloadAndSaveAnywayAndNeverOverwritesSilently() async throws {
@@ -204,7 +197,7 @@ final class AgentRuntimeFactsTests: XCTestCase {
 
     func testADryRunSendsTheFormAndWritesNothing() async throws {
         let api = StubAgentsAPI()
-        let editor = AgentEditorModel(api: api, draft: AgentDraft(), takenNames: [])
+        let editor = AgentEditorModel(api: api, draft: AgentDraft())
         editor.setTitle("Daily", debounce: .zero)
         editor.draft.prompt = "do it"
         await waitUntil("handle") { editor.draft.name == "daily" }
@@ -226,7 +219,7 @@ final class AgentRuntimeFactsTests: XCTestCase {
 
     func testCreateAndDryRunSavesFirstBecauseTheUserAskedToCreate() async throws {
         let api = StubAgentsAPI()
-        let editor = AgentEditorModel(api: api, draft: AgentDraft(), takenNames: [])
+        let editor = AgentEditorModel(api: api, draft: AgentDraft())
         editor.setTitle("Daily", debounce: .zero)
         editor.draft.prompt = "do it"
         await waitUntil("handle") { editor.draft.name == "daily" }

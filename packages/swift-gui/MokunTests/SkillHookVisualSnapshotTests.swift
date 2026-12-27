@@ -405,7 +405,7 @@ final class AgentEditorVisualSnapshotTests: XCTestCase {
     }
 
     private func editor(draft: AgentDraft, triggersEditable: Bool, describe: @escaping @Sendable ([String]) -> AgentGrantsDescription) -> AgentEditorModel {
-        let model = AgentEditorModel(api: SnapshotAgentsAPI(describe: describe), draft: draft, takenNames: [], triggersEditable: triggersEditable)
+        let model = AgentEditorModel(api: SnapshotAgentsAPI(describe: describe), draft: draft, triggersEditable: triggersEditable)
         model.refreshGrantsSummary(debounce: .zero)
         return model
     }

@@ -95,7 +95,7 @@ struct AgentEditorView: View {
     private func fix(_ problem: AgentDraftProblem, _ proxy: ScrollViewProxy) {
         let target: (AgentEditorFocus, Anchor)
         switch problem {
-        case .name(let nameProblem): target = (nameProblem == .empty ? .title : .handle, .name)
+        case .name(let reason): target = (reason == nil ? .title : .handle, .name)
         case .title: target = (.title, .name)
         case .instruction: target = (.instruction, .what)
         case .script: target = (.command, .what)
@@ -246,16 +246,7 @@ struct AgentEditorView: View {
     }
 
     private var nameDetail: String {
-        if let problem = model.problem, case .name(let nameProblem) = problem, nameProblem != .empty {
-            switch nameProblem {
-            case .invalid: return String(localized: "Use letters, numbers, - and _ (up to 64 characters, starting with a letter or number).")
-            case .reserved: return String(localized: "This handle is reserved for a built-in sub-agent.")
-            case .taken:
-                if let offer = model.nameOffer { return String(localized: "Another automation already uses this handle. Try @\(offer).") }
-                return String(localized: "Another automation already uses this handle.")
-            case .empty: break
-            }
-        }
+        if case .name(let reason?)? = model.problem { return reason }
         let handle = model.draft.name.isEmpty ? String(localized: "handle") : model.draft.name
         return String(localized: "Type @\(handle) in any chat to start it.")
     }

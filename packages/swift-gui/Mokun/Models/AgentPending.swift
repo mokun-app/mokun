@@ -12,15 +12,15 @@ struct AgentPending: Codable, Hashable, Sendable {
     var fileCount: Int?
     var attempts: Int
     var nextAttemptAt: String
-    /// A ledger `code:subject` list, `agent_busy` or nothing before the first attempt.
-    var reason: String?
+    /// Why the last attempt did not start, in the runtime's words; nil before the first attempt.
+    var reasonText: String?
 }
 
 /// The "why did it not run" line of an agent row and of the editor header, in words.
 struct AgentPendingLine: Equatable {
     /// "Due since 08:00 · next try 08:07".
     let headline: String
-    /// Why the last attempt did not start, in the preflight's sentences; nil before the first attempt.
+    /// Why the last attempt did not start, in the runtime's words; nil before the first attempt.
     let reason: String?
 
     static func make(_ pending: AgentPending, now: Date = Date(), locale: Locale = .current, calendar: Calendar = .current) -> AgentPendingLine? {
@@ -28,8 +28,7 @@ struct AgentPendingLine: Equatable {
         let dueText = clock(due, now: now, locale: locale, calendar: calendar)
         let next = AgentTriggerFormat.parseISO(pending.nextAttemptAt).map { clock($0, now: now, locale: locale, calendar: calendar) }
         let headline = next.map { String(localized: "Due since \(dueText) · next try \($0)") } ?? String(localized: "Due since \(dueText)")
-        let reason = pending.reason?.nilIfEmpty.map(AgentDiagnosticText.humanize)
-        return AgentPendingLine(headline: headline, reason: reason)
+        return AgentPendingLine(headline: headline, reason: pending.reasonText?.nilIfEmpty)
     }
 
     /// The time of day; the weekday and date too when it is not today.
@@ -56,6 +55,8 @@ struct AgentDidNotRun: Codable, Hashable, Sendable {
     /// A preflight code, or `missed`, `agent_busy`, `lane_busy`, `start_failed`.
     var code: String
     var subject: String?
+    /// The runtime's sentence for `code`.
+    var text: String?
     /// Epoch milliseconds of the occurrence.
     var at: Double
 }
@@ -66,7 +67,7 @@ struct AgentDidNotRunLine: Equatable {
 
     static func make(_ didNotRun: AgentDidNotRun, now: Date = Date(), locale: Locale = .current, calendar: Calendar = .current) -> AgentDidNotRunLine {
         let time = AgentPendingLine.clock(Date(timeIntervalSince1970: didNotRun.at / 1000), now: now, locale: locale, calendar: calendar)
-        let reason = AgentDiagnosticText.sentence(AgentDiagnostic(code: didNotRun.code, subject: didNotRun.subject ?? ""))
+        let reason = AgentDiagnosticText.sentence(didNotRun.text)
         return AgentDidNotRunLine(text: String(localized: "Did not run at \(time) — \(reason)"))
     }
 

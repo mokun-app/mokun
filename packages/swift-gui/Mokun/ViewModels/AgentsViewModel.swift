@@ -324,7 +324,8 @@ final class AgentsViewModel {
         allPaused = paused
         launch { [weak self] in
             guard let self else { return }
-            defer { self.pausing.remove(Self.allKey); self.pauseSequence += 1 }
+            // Each row's `status` includes the global pause: the list is read again once the runtime answered.
+            defer { self.pausing.remove(Self.allKey); self.pauseSequence += 1; self.load() }
             do {
                 try await self.api.setAgentsPaused(paused)
             } catch {
@@ -344,14 +345,10 @@ final class AgentsViewModel {
 
     // MARK: Editor
 
-    private func makeEditor(_ draft: AgentDraft, ignoring name: String?, readOnly: Bool = false) -> AgentEditorModel {
-        // A handle is free per home: the ones of its own home and the callable ones (which every chat sees) are taken.
-        let sameHome = agents.filter { !triggersEditable || $0.callable || $0.homeProjectId == draft.home.projectId }
-        let taken = sameHome.map(\.name).filter { $0.caseInsensitiveCompare(name ?? "\u{0}") != .orderedSame }
+    private func makeEditor(_ draft: AgentDraft, readOnly: Bool = false) -> AgentEditorModel {
         let model = AgentEditorModel(
             api: api,
             draft: draft,
-            takenNames: taken,
             isReadOnly: readOnly,
             triggersEditable: triggersEditable
         )
@@ -370,7 +367,7 @@ final class AgentsViewModel {
 
     /// `checking` runs the doctor as the editor opens ("Check now" in a row's menu).
     func edit(_ agent: AgentSummary, checking: Bool = false) {
-        let model = makeEditor(AgentDraft(editing: agent), ignoring: agent.name, readOnly: agent.readOnly)
+        let model = makeEditor(AgentDraft(editing: agent), readOnly: agent.readOnly)
         model.pending = pending(for: agent)
         model.didNotRun = didNotRun(for: agent)
         model.loadTestRunTools()
@@ -390,7 +387,7 @@ final class AgentsViewModel {
         draft.prompt = instruction.trimmingCharacters(in: .whitespacesAndNewlines)
         draft.grants = grants
         if let trigger, triggersEditable { draft.triggers = [trigger] }
-        let model = makeEditor(draft, ignoring: nil)
+        let model = makeEditor(draft)
         if !title.isEmpty { model.setTitle(title, debounce: .zero) }
         model.refreshGrantsSummary()
         model.loadTriggerSummaries()
@@ -410,9 +407,9 @@ final class AgentsViewModel {
         draft.notifyMode = seed.notifyMode
         draft.session = seed.session
         draft.deliver = seed.deliver
-        let model = makeEditor(draft, ignoring: nil)
+        let model = makeEditor(draft)
         model.setTitle(seed.title, debounce: .zero)
-        model.setName(AgentNaming.unique(seed.handle, taken: agents.map(\.name)))
+        model.adoptName(seed.handle)
         model.focus = seed.focus
         model.refreshGrantsSummary()
         model.loadTriggerSummaries()
@@ -445,11 +442,13 @@ final class AgentsViewModel {
             }
         }
         let grants = result.grants.isEmpty ? nil : (try? await api.describeGrants(result.grants))?.summary
+        var free: AgentHandleCheck?
+        if !result.name.isEmpty { free = try? await api.suggestAgentName(title: result.title, handle: result.name, projectId: nil) }
         return AgentDraftConfirm.make(
             result,
             triggerSummaries: summaries,
             grantsSummary: grants,
-            takenNames: agents.map(\.name),
+            freeHandle: free?.name,
             triggersEditable: triggersEditable
         )
     }
@@ -464,7 +463,7 @@ final class AgentsViewModel {
         guard case .confirm(let confirm) = draftPhase else { return }
         draftPhase = .idle
         describeText = ""
-        let model = makeEditor(confirm.draft, ignoring: nil)
+        let model = makeEditor(confirm.draft)
         model.focus = confirm.missingField
         model.loadTriggerSummaries()
         model.refreshGrantsSummary()
@@ -477,7 +476,7 @@ final class AgentsViewModel {
         guard case .confirm(let confirm) = draftPhase else { return }
         draftPhase = .idle
         describeText = ""
-        let model = makeEditor(confirm.draft, ignoring: nil)
+        let model = makeEditor(confirm.draft)
         if model.problem == nil, confirm.canCreate {
             showEditor(model)
             model.save(thenDryRun: simulate)

@@ -11,7 +11,7 @@ final class AgentDraftConfirmTests: XCTestCase {
     }
 
     func testTheCardCarriesTheRuntimesWordsAndTheFieldsToSave() {
-        let confirm = AgentDraftConfirm.make(result(), triggerSummaries: ["Fridays at 09:00"], grantsSummary: "It may search the web.", takenNames: [])
+        let confirm = AgentDraftConfirm.make(result(), triggerSummaries: ["Fridays at 09:00"], grantsSummary: "It may search the web.")
         XCTAssertEqual(confirm.title, "Weekly report")
         XCTAssertEqual(confirm.handle, "weekly-report")
         XCTAssertEqual(confirm.when, ["Fridays at 09:00"])
@@ -25,30 +25,30 @@ final class AgentDraftConfirmTests: XCTestCase {
     }
 
     func testAMissingWordingFallsBackToTheKindAndNoTriggerReadsAsOnDemand() {
-        let local = AgentDraftConfirm.make(result(), triggerSummaries: [], grantsSummary: nil, takenNames: [])
+        let local = AgentDraftConfirm.make(result(), triggerSummaries: [], grantsSummary: nil)
         XCTAssertEqual(local.when, [local.draft.triggers[0].kindTitle])
         XCTAssertEqual(local.allowed, "")
         var none = result()
         none.triggers = []
-        XCTAssertEqual(AgentDraftConfirm.make(none, triggerSummaries: [], grantsSummary: nil, takenNames: []).when, [AgentTriggerFormat.line(summaries: [], triggers: [])])
-        let code = AgentDraftConfirm.make(result(), triggerSummaries: ["x"], grantsSummary: nil, takenNames: [], triggersEditable: false)
+        XCTAssertEqual(AgentDraftConfirm.make(none, triggerSummaries: [], grantsSummary: nil).when, [AgentTriggerFormat.line(summaries: [], triggers: [])])
+        let code = AgentDraftConfirm.make(result(), triggerSummaries: ["x"], grantsSummary: nil, triggersEditable: false)
         XCTAssertTrue(code.draft.triggers.isEmpty, "a code workspace agent starts with @ only")
     }
 
     func testTheHandleIsMadeValidAndUniqueAndAnEmptyInstructionCannotBeCreated() {
-        let taken = AgentDraftConfirm.make(result(), triggerSummaries: [], grantsSummary: nil, takenNames: ["weekly-report"])
+        let taken = AgentDraftConfirm.make(result(), triggerSummaries: [], grantsSummary: nil, freeHandle: "weekly-report-2")
         XCTAssertEqual(taken.handle, "weekly-report-2")
-        let unnamed = AgentDraftConfirm.make(result(name: ""), triggerSummaries: [], grantsSummary: nil, takenNames: [])
+        let unnamed = AgentDraftConfirm.make(result(name: ""), triggerSummaries: [], grantsSummary: nil)
         XCTAssertEqual(unnamed.handle, "", "the editor asks the runtime for a handle")
         XCTAssertFalse(unnamed.draft.nameWasEdited)
         XCTAssertFalse(unnamed.canCreate)
-        let empty = AgentDraftConfirm.make(result(prompt: "  "), triggerSummaries: [], grantsSummary: nil, takenNames: [])
+        let empty = AgentDraftConfirm.make(result(prompt: "  "), triggerSummaries: [], grantsSummary: nil)
         XCTAssertFalse(empty.canCreate)
     }
 
     func testALongInstructionIsCutForTheCardOnly() {
         let long = String(repeating: "Check the inbox. ", count: 40)
-        let confirm = AgentDraftConfirm.make(result(prompt: long), triggerSummaries: [], grantsSummary: nil, takenNames: [])
+        let confirm = AgentDraftConfirm.make(result(prompt: long), triggerSummaries: [], grantsSummary: nil)
         XCTAssertTrue(confirm.what.hasSuffix("…"))
         XCTAssertLessThanOrEqual(confirm.what.count, AgentDraftConfirm.excerptLimit + 1)
         XCTAssertEqual(confirm.draft.prompt, long.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -57,7 +57,7 @@ final class AgentDraftConfirmTests: XCTestCase {
     func testDroppedPartsAreListedAsWarnings() {
         var r = result()
         r.warnings = [AgentDraftWarning(code: "tool_unknown", subject: "teleport"), AgentDraftWarning(code: "name_invalid")]
-        let confirm = AgentDraftConfirm.make(r, triggerSummaries: [], grantsSummary: nil, takenNames: [])
+        let confirm = AgentDraftConfirm.make(r, triggerSummaries: [], grantsSummary: nil)
         XCTAssertEqual(confirm.warnings.count, 2)
         XCTAssertTrue(confirm.warnings[0].contains("teleport"))
     }
@@ -65,6 +65,6 @@ final class AgentDraftConfirmTests: XCTestCase {
     func testTheDraftsDefaultNotifyModeLeavesTheRuntimeDefaultInForce() {
         var plain = result()
         plain.notifyMode = "always"
-        XCTAssertNil(AgentDraftConfirm.make(plain, triggerSummaries: [], grantsSummary: nil, takenNames: []).draft.notifyMode)
+        XCTAssertNil(AgentDraftConfirm.make(plain, triggerSummaries: [], grantsSummary: nil).draft.notifyMode)
     }
 }

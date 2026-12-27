@@ -76,6 +76,57 @@ final class ChatTimelineBuilderTests: XCTestCase {
         XCTAssertEqual(turn.messageIds, ["t1", "a1"])
     }
 
+    func testASystemNoticeInTheMiddleOfATurnKeepsOneTurnWithEveryToolOnce() throws {
+        var answer = message(id: "a1", order: 4, role: .assistant, text: "Both files are read.")
+        answer.turnPresentation = LiveTurnPresentation(turnId: "t", steps: [railStep("c1"), railStep("c2")], startedAt: 1)
+        let messages = [
+            message(id: "u1", order: 0, role: .user, text: "Read both files"),
+            message(id: "t1", order: 1, role: .tool, text: "Read", toolName: "workspace_read", toolCallId: "c1"),
+            message(id: "s1", order: 2, role: .system, text: "Earlier messages were summarized."),
+            message(id: "t2", order: 3, role: .tool, text: "Read", toolName: "workspace_read", toolCallId: "c2"),
+            answer
+        ]
+
+        let visual = groupConversationTurns(ChatTimelineBuilder(mode: .chat).build(messages: messages))
+        let turns = visual.compactMap { item -> ConversationTurnPresentation? in
+            if case .conversationTurn(let turn) = item { return turn }
+            return nil
+        }
+        // What each turn's rail lists: its persisted steps, else the ones rebuilt from its tool rows.
+        let shown = turns.flatMap { turn -> [String] in
+            let steps = turn.persistedTurnPresentations.last?.steps ?? reconstructTurnSteps(from: turn)
+            return steps.compactMap(\.toolCallId)
+        }
+
+        XCTAssertEqual(turns.count, 1)
+        XCTAssertEqual(visual.count, 2, "the question, then one turn that holds the notice")
+        XCTAssertEqual(shown, ["c1", "c2"])
+    }
+
+    func testASystemNoticeBetweenTurnsStaysItsOwnRow() {
+        var first = message(id: "a1", order: 1, role: .assistant, text: "Done.")
+        first.turnPresentation = LiveTurnPresentation(turnId: "t", steps: [], startedAt: 1)
+        let messages = [
+            message(id: "u1", order: 0, role: .user, text: "Go"),
+            first,
+            message(id: "s1", order: 2, role: .system, text: "Earlier messages were summarized."),
+            message(id: "a2", order: 3, role: .assistant, text: "One more thing."),
+            message(id: "s2", order: 4, role: .system, text: "The list was saved."),
+            message(id: "u2", order: 5, role: .user, text: "Thanks")
+        ]
+
+        let visual = groupConversationTurns(ChatTimelineBuilder(mode: .chat).build(messages: messages))
+
+        XCTAssertEqual(visual.map(\.messageIds), [["u1"], ["a1"], ["s1"], ["a2"], ["s2"], ["u2"]])
+    }
+
+    private func railStep(_ callId: String) -> TurnStepSnapshot {
+        TurnStepSnapshot(
+            id: "step_\(callId)", kind: .tool, phase: .completed, title: "Read", summary: "", subtitle: nil, icon: .read,
+            reasoning: nil, toolCallId: callId, toolName: "workspace_read", argsPreview: nil, startedAt: 1
+        )
+    }
+
     func testTurnFinalAssistantIdsMarkLastAssistantOfEveryTurn() {
         // Turn 1: user → assistant (a1 answers, model stops)
         // Turn 2: user → assistant plan (a2) → tool → assistant answer (a3)
@@ -176,7 +227,8 @@ final class ChatTimelineBuilderTests: XCTestCase {
         checkpointRunId: String? = nil,
         citations: [MessageCitation]? = nil,
         toolName: String? = nil,
-        toolCalls: [ToolCall]? = nil
+        toolCalls: [ToolCall]? = nil,
+        toolCallId: String? = nil
     ) -> StoreMessage {
         StoreMessage(
             id: id,
@@ -187,7 +239,7 @@ final class ChatTimelineBuilderTests: XCTestCase {
             createdAt: 1_700_000_000 + Double(order),
             agentId: nil,
             toolName: toolName,
-            toolCallId: nil,
+            toolCallId: toolCallId,
             toolCalls: toolCalls,
             attachmentPaths: nil,
             documentAttachments: nil,

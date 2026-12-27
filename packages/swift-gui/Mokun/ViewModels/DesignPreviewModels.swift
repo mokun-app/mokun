@@ -245,7 +245,7 @@ enum DesignExportFormat: String, CaseIterable, Identifiable {
 /// How long a recording runs: the page's own length (`data-duration` or the
 /// detected animation, decided by the runtime) or a fixed number of seconds.
 enum DesignRecordingDuration: Hashable, CaseIterable, Identifiable {
-    case auto, seconds5, seconds10, seconds15
+    case auto, seconds5, seconds10, seconds15, seconds30, seconds60
 
     var id: Self { self }
 
@@ -256,6 +256,8 @@ enum DesignRecordingDuration: Hashable, CaseIterable, Identifiable {
         case .seconds5: return 5
         case .seconds10: return 10
         case .seconds15: return 15
+        case .seconds30: return 30
+        case .seconds60: return 60
         }
     }
 

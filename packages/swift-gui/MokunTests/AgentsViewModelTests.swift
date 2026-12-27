@@ -23,6 +23,8 @@ final class StubAgentsAPI: AgentsAPI {
         title.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).joined(separator: "-")
     }
     private(set) var suggestedTitles: [String] = []
+    /// The runtime's answer about a typed handle.
+    var handleCheck: (String) -> AgentHandleCheck = { AgentHandleCheck(name: $0) }
     /// A refusal the next saves answer with (`agent_changed`, `agent_exists`).
     var saveRefusal: AgentCodedError?
     private(set) var savedPreconditions: [AgentSavePrecondition] = []
@@ -101,10 +103,11 @@ final class StubAgentsAPI: AgentsAPI {
         return saveTrust
     }
 
-    func suggestAgentName(title: String, projectId: String?) async throws -> String? {
+    func suggestAgentName(title: String, handle: String?, projectId: String?) async throws -> AgentHandleCheck? {
+        if let handle { return handleCheck(handle) }
         suggestedTitles.append(title)
         guard let name = suggestion(title) else { throw APIError.serverError("no route") }
-        return name
+        return AgentHandleCheck(name: name)
     }
 
     func start(_ request: AgentRunRequest) async throws -> String {
@@ -337,15 +340,22 @@ final class AgentsViewModelTests: XCTestCase {
         XCTAssertTrue(editor.canSave)
     }
 
-    func testTakenHandleBlocksANewAgentButNotTheSavedOne() async {
+    func testTheRuntimesReasonBlocksATypedHandleButNotTheSavedAgent() async throws {
         let api = StubAgentsAPI()
         api.agents = [makeAgent("daily")]
+        api.handleCheck = { AgentHandleCheck(name: "\($0)-2", valid: $0 != "daily", reason: "Taken. Try @\($0)-2.") }
         let model = AgentsViewModel(api: api)
         model.load()
         await waitUntil("agents") { !model.agents.isEmpty }
-        model.beginNew(instruction: "x", title: "Daily")
-        await waitUntil("handle") { model.editor?.draft.name.isEmpty == false }
-        XCTAssertEqual(model.editor?.problem, .name(.taken))
+        model.beginNew(instruction: "x", title: "Watch")
+        let editor = try XCTUnwrap(model.editor)
+        editor.nameDebounce = .zero
+        editor.setName("daily")
+        await waitUntil("refused") { editor.problem == .name("Taken. Try @daily-2.") }
+        editor.setName("other")
+        XCTAssertNil(editor.problem, "the refusal was about the other handle")
+        editor.adoptName("daily")
+        await waitUntil("a proposed handle takes the free one") { editor.draft.name == "daily-2" }
         model.edit(api.agents[0])
         XCTAssertNil(model.editor?.problem)
     }
@@ -829,7 +839,6 @@ final class AgentsViewModelTests: XCTestCase {
         let model = AgentsViewModel(api: api)
         model.load()
         await waitUntil("agents") { !model.agents.isEmpty }
-        XCTAssertEqual(AgentStatusPill.make(for: model.agents[0]), .needsTrust)
         model.edit(model.agents[0])
         let editor = try! XCTUnwrap(model.editor)
         XCTAssertTrue(editor.needsTrust)
@@ -857,7 +866,6 @@ final class AgentsViewModelTests: XCTestCase {
         XCTAssertEqual(agent.triggers.count, 2)
         XCTAssertFalse(agent.triggers[0].isEditable)
         XCTAssertEqual(agent.lastRun?.status, .unknown)
-        XCTAssertEqual(AgentStatusPill.make(for: agent), .other)
         let run = try JSONDecoder().decode(
             AgentInboxRun.self,
             from: Data(#"{"sessionId":"s","agent":"a","trigger":"carrier-pigeon","status":"teleported","startedAt":1}"#.utf8)

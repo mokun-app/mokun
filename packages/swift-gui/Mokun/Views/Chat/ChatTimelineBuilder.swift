@@ -243,8 +243,8 @@ func groupConversationTurns(_ items: [ChatTimelineItem]) -> [ChatVisualTimelineI
         pendingTurnItems.removeAll()
     }
 
-    for item in items {
-        if item.belongsToAssistantConversationTurn {
+    for (index, item) in items.enumerated() {
+        if ChatOutlinePlacement.joinsTurn(at: index, in: items) {
             pendingTurnItems.append(item)
         } else {
             flushPendingTurn()
@@ -356,12 +356,6 @@ func shouldRenderVisualItem(
             }
         }
         return true
-    }
-}
-
-private extension ChatTimelineItem {
-    var belongsToAssistantConversationTurn: Bool {
-        ChatOutlinePlacement.belongsToTurn(self)
     }
 }
 

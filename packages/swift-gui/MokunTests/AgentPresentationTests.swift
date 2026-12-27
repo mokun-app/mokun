@@ -11,19 +11,6 @@ final class AgentPresentationTests: XCTestCase {
 
     // MARK: Handles
 
-    func testNameProblems() {
-        XCTAssertEqual(AgentNaming.problem(""), .empty)
-        XCTAssertEqual(AgentNaming.problem("-start"), .invalid)
-        XCTAssertEqual(AgentNaming.problem("has space"), .invalid)
-        XCTAssertEqual(AgentNaming.problem(String(repeating: "a", count: 65)), .invalid)
-        XCTAssertNil(AgentNaming.problem(String(repeating: "a", count: 64)))
-        XCTAssertEqual(AgentNaming.problem("General"), .reserved)
-        XCTAssertEqual(AgentNaming.problem("Daily", existing: ["daily"]), .taken)
-        XCTAssertNil(AgentNaming.problem("Daily_2-b", existing: ["other"]))
-    }
-
-    // MARK: Trigger text
-
     func testFolderNameIsTheLastComponent() {
         XCTAssertEqual(AgentTriggerFormat.folderName("~/Documents/Inbox/"), "Inbox")
         XCTAssertEqual(AgentTriggerFormat.folderName("/Users/me/Scans"), "Scans")
@@ -49,18 +36,21 @@ final class AgentPresentationTests: XCTestCase {
 
     // MARK: Status pill
 
-    func testStatusPillFollowsWaitingThenLastRun() {
-        var agent = AgentSummary(name: "a", title: "A")
-        XCTAssertEqual(AgentStatusPill.make(for: agent), .idle)
-        agent.lastRun = AgentLastRun(sessionId: "s", status: .failed, startedAt: 1)
-        XCTAssertEqual(AgentStatusPill.make(for: agent), .failed)
-        XCTAssertEqual(AgentStatusPill.failed.tone, .danger)
-        agent.waiting = true
-        XCTAssertEqual(AgentStatusPill.make(for: agent), .waiting)
-        XCTAssertEqual(AgentStatusPill.waiting.tone, .attention)
-        agent.waiting = false
-        agent.lastRun = AgentLastRun(sessionId: "s", status: .completed, startedAt: 1)
-        XCTAssertEqual(AgentStatusPill.make(for: agent).tone, .neutral)
+    func testAgentRowShowsTheRuntimesStatusWithItsGlyphAndTint() throws {
+        let expected: [(key: String, image: String, tone: AgentStatusPill.Tone)] = [
+            ("waiting", "hand.raised", .attention), ("needs_trust", "lock.shield", .attention), ("failed", "exclamationmark.triangle", .danger),
+            ("paused", "pause.circle", .neutral), ("needs_fix", "exclamationmark.triangle", .attention), ("running", "play.circle", .neutral),
+            ("completed", "checkmark.circle", .neutral), ("cancelled", "stop.circle", .neutral), ("idle", "circle.dashed", .neutral),
+            ("from_a_newer_runtime", "questionmark.circle", .neutral)
+        ]
+        for row in expected {
+            let json = #"{"name":"a","status":"\#(row.key)","statusLabel":"Worded \#(row.key)"}"#
+            let badge = try XCTUnwrap(JSONDecoder().decode(AgentSummary.self, from: Data(json.utf8)).badge)
+            XCTAssertEqual(badge.label, "Worded \(row.key)")
+            XCTAssertEqual(badge.systemImage, row.image, row.key)
+            XCTAssertEqual(badge.tone, row.tone, row.key)
+        }
+        XCTAssertNil(try JSONDecoder().decode(AgentSummary.self, from: Data(#"{"name":"a"}"#.utf8)).badge)
     }
 
     // MARK: Trigger form
@@ -173,19 +163,19 @@ final class AgentInboxTests: XCTestCase {
     func testInboxRunDecodesTheWireShapeAndToleratesNewKinds() throws {
         let runs = try decode("""
         [{"sessionId":"s1","agent":"brief","title":"Morning briefing","projectId":"p1","trigger":"schedule",
-          "startedAt":1700000000000,"status":"failed","unread":true,"problem":true,"reason":"Folder is missing"},
+          "startedAt":1700000000000,"status":"failed","unread":true,"problem":true,"reasonText":"Folder is missing"},
          {"sessionId":"s2","agent":"brief","title":"Morning briefing","projectId":"p1","trigger":"webhook",
           "startedAt":1700000100000,"status":"paused-by-future","quiet":true}]
         """)
         XCTAssertEqual(runs.count, 2, "an unknown kind or status must not drop the list")
-        XCTAssertEqual(runs[0].reason, "Folder is missing")
+        XCTAssertEqual(runs[0].reasonText, "Folder is missing")
         XCTAssertTrue(runs[0].unread && runs[0].problem)
         XCTAssertEqual(runs[1].trigger, .unknown)
         XCTAssertTrue(runs[1].quiet)
     }
 
     func testRowPresentationNamesStatusReasonAndUnread() {
-        let failed = AgentInboxRun(sessionId: "a", agent: "x", title: "Backup", trigger: .folder, status: .failed, startedAt: 1_700_000_000_000, unread: true, problem: true, reason: "Disk full")
+        let failed = AgentInboxRun(sessionId: "a", agent: "x", title: "Backup", trigger: .folder, status: .failed, startedAt: 1_700_000_000_000, unread: true, problem: true, reasonText: "Disk full")
         let row = AgentInboxRow.make(failed, locale: locale, timeZone: utc)
         XCTAssertEqual(row.pill, .failed)
         XCTAssertEqual(row.reason, "Disk full")
@@ -197,7 +187,7 @@ final class AgentInboxTests: XCTestCase {
         XCTAssertEqual(AgentInboxRow.make(quiet, locale: locale, timeZone: utc).pill, .quiet)
         XCTAssertNil(AgentInboxRow.make(quiet, locale: locale, timeZone: utc).reason)
 
-        let blocked = AgentInboxRun(sessionId: "c", agent: "x", title: "Sync", status: .skipped, startedAt: 1_700_000_000_000, problem: true, reason: "Model not reachable")
+        let blocked = AgentInboxRun(sessionId: "c", agent: "x", title: "Sync", status: .skipped, startedAt: 1_700_000_000_000, problem: true, reasonText: "Model not reachable")
         XCTAssertEqual(AgentInboxRow.make(blocked, locale: locale, timeZone: utc).pill, .blocked)
         let chosen = AgentInboxRun(sessionId: "d", agent: "x", title: "Sync", status: .skipped, startedAt: 1_700_000_000_000)
         XCTAssertEqual(AgentInboxRow.make(chosen, locale: locale, timeZone: utc).pill, .skipped, "a skip the user chose is not a problem")
@@ -269,20 +259,6 @@ final class AgentInboxTests: XCTestCase {
         XCTAssertFalse(AgentCaughtUp.isCaughtUp(origin: origin("folder", started: "2026-11-09T09:00:00Z")))
         XCTAssertEqual(AgentRunRow.note(origin: origin("schedule", started: "2026-11-09T08:12:00Z"), status: .idle)?.text, "caught up")
         XCTAssertEqual(AgentRunRow.note(origin: origin("schedule", started: "2026-11-09T08:00:30Z"), status: .idle)?.text, "scheduled")
-    }
-
-    func testAgentRowShowsPausedWhenItOrTheAppIsPaused() {
-        XCTAssertEqual(AgentStatusPill.make(for: AgentSummary(name: "a", title: "A", paused: true)), .paused)
-        XCTAssertEqual(AgentStatusPill.make(for: AgentSummary(name: "a", title: "A"), globalPaused: true), .paused)
-        XCTAssertEqual(AgentStatusPill.make(for: AgentSummary(name: "a", title: "A", paused: true, waiting: true)), .waiting, "a run that waits for the user still shows")
-    }
-
-    func testAFailedLastRunOutranksThePause() {
-        let failed = AgentLastRun(sessionId: "s", status: .failed, startedAt: 1)
-        XCTAssertEqual(AgentStatusPill.make(for: AgentSummary(name: "a", title: "A", paused: true, lastRun: failed)), .failed)
-        XCTAssertEqual(AgentStatusPill.make(for: AgentSummary(name: "a", title: "A", lastRun: failed), globalPaused: true), .failed)
-        let done = AgentLastRun(sessionId: "s", status: .completed, startedAt: 1)
-        XCTAssertEqual(AgentStatusPill.make(for: AgentSummary(name: "a", title: "A", paused: true, lastRun: done)), .paused)
     }
 
 }

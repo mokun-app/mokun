@@ -82,6 +82,8 @@ enum AgentDeepLinkParser {
     static let scheme = "mokun"
     /// Characters of `text` a link may carry. @provenance cap: far above any real hand-off input; the dialog shows all of it.
     static let maxTextLength = 4000
+    /// The handle shape of `contracts/agent-deep-link.json`: a link is read without asking a runtime.
+    private static let handlePattern = "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
 
     static func parse(_ url: URL) -> Result<AgentDeepLink, AgentDeepLinkProblem> {
         guard url.scheme?.lowercased() == scheme,
@@ -94,7 +96,7 @@ enum AgentDeepLinkParser {
             items.first { $0.name == key }?.value?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
         }
         guard let name = value("name") else { return .failure(.missingName) }
-        guard AgentNaming.isValid(name) else { return .failure(.invalidName(name)) }
+        guard name.range(of: handlePattern, options: .regularExpression) != nil else { return .failure(.invalidName(name)) }
         return .success(AgentDeepLink(name: name, projectId: value("project"), text: value("text").map { String($0.prefix(maxTextLength)) }))
     }
 }

@@ -29,8 +29,14 @@ extension AgentEditorModel {
     func setName(_ name: String) {
         draft.name = name
         draft.nameWasEdited = true
-        handleTaken = false
-        nameOffer = nil
+        handleRefusal = nil
+        checkHandle(debounce: nameDebounce)
+    }
+
+    /// A handle the app proposes (a template's): the runtime's free one takes its place when it cannot be saved.
+    func adoptName(_ name: String) {
+        setName(name)
+        checkHandle(debounce: .zero, replacing: true)
     }
 
     /// Asks `suggestAgentName`; a failed or missing route keeps the last answer and the handle stays editable.
@@ -39,21 +45,36 @@ extension AgentEditorModel {
         nameTask = Task { [weak self] in
             if debounce > .zero { try? await Task.sleep(for: debounce) }
             guard let self, !Task.isCancelled else { return }
-            guard let name = try? await self.api.suggestAgentName(title: title, projectId: nil), !name.isEmpty,
-                  !Task.isCancelled, self.draft.title == title, self.draft.isNew
+            guard let free = try? await self.api.suggestAgentName(title: title, handle: nil, projectId: self.formProjectKey),
+                  !free.name.isEmpty, !Task.isCancelled, self.draft.title == title, self.draft.isNew, !self.draft.nameWasEdited
             else { return }
-            if self.draft.nameWasEdited {
-                if self.handleTaken, name != self.draft.name { self.nameOffer = name }
-                return
+            self.draft.name = free.name
+        }
+    }
+
+    /// Asks the runtime whether the form's handle can be saved.
+    func checkHandle(debounce: Duration, replacing: Bool = false) {
+        nameTask?.cancel()
+        let handle = draft.name
+        guard draft.isNew, !handle.isEmpty else { return }
+        nameTask = Task { [weak self] in
+            if debounce > .zero { try? await Task.sleep(for: debounce) }
+            guard let self, !Task.isCancelled else { return }
+            guard let check = try? await self.api.suggestAgentName(title: self.draft.title, handle: handle, projectId: self.formProjectKey),
+                  !Task.isCancelled, self.draft.name == handle, !check.valid
+            else { return }
+            if replacing {
+                self.draft.name = check.name
+            } else if let reason = check.reason?.nilIfEmpty {
+                self.handleRefusal = (handle, reason)
             }
-            if name != self.draft.name { self.handleTaken = false }
-            self.draft.name = name
         }
     }
 
     var problem: AgentDraftProblem? {
-        if draft.isNew, let nameProblem = handleTaken ? .taken : AgentNaming.problem(draft.name, existing: takenNames) {
-            return .name(nameProblem)
+        if draft.isNew {
+            if draft.name.isEmpty { return .name(nil) }
+            if let refusal = handleRefusal, refusal.handle == draft.name { return .name(refusal.reason) }
         }
         if draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .title }
         if draft.usesScript {

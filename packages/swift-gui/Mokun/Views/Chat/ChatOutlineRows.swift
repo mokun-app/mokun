@@ -96,6 +96,22 @@ enum ChatOutlinePlacement {
         }
     }
 
+    /// `belongsToTurn` for the item at `index`: a system row in the middle of a turn (a compaction, a discarded
+    /// reply) stays in it. The turn's `turnPresentation` sits on its last answer, so a row after that answer,
+    /// before the next user message or at the end is between turns.
+    static func joinsTurn(at index: Int, in items: [ChatTimelineItem]) -> Bool {
+        guard items[index].isSystem else { return belongsToTurn(items[index]) }
+        let before = items[..<index].last { item in
+            if case .outline(let row) = item { return row.isChapter }
+            return !item.isSystem
+        }
+        guard let before, belongsToTurn(before),
+              let after = items[(index + 1)...].first(where: { !$0.isSystem }), belongsToTurn(after)
+        else { return false }
+        if case .assistant(let answer) = before { return answer.message.turnPresentation == nil }
+        return true
+    }
+
     /// The answer cards among a turn's items, in transcript order.
     static func answerCards(in items: [ChatTimelineItem]) -> [OutlineRowPresentation] {
         items.compactMap { item in
@@ -114,7 +130,7 @@ enum ChatOutlinePlacement {
     static func jumpTargetId(forBlockAt index: Int, in blocks: [ChatTimelineItem]) -> String? {
         guard blocks.indices.contains(index) else { return nil }
         let block = blocks[index]
-        guard belongsToTurn(block) else { return block.id }
+        guard joinsTurn(at: index, in: blocks) else { return block.id }
         let run = turnRun(around: index, in: blocks)
         let host = blocks[run].last { item in
             guard case .assistant(let presentation) = item else { return false }
@@ -123,7 +139,7 @@ enum ChatOutlinePlacement {
         switch block {
         case .outline(let row):
             return row.isAnswerCard ? (host?.id ?? block.id) : block.id
-        case .assistant where block.id == host?.id, .subAgent:
+        case .assistant where block.id == host?.id, .subAgent, .system:
             return block.id
         default:
             return groupConversationTurns(Array(blocks[run])).first?.id ?? block.id
@@ -216,16 +232,16 @@ enum ChatOutlinePlacement {
     /// Half-open range of the turn run containing `anchor` (or the run that
     /// starts right after a non-turn anchor; empty at `anchor + 1` when none).
     static func turnRun(around anchor: Int, in items: [ChatTimelineItem]) -> Range<Int> {
-        if anchor >= 0, anchor < items.count, belongsToTurn(items[anchor]) {
+        if anchor >= 0, anchor < items.count, joinsTurn(at: anchor, in: items) {
             var start = anchor
-            while start > 0, belongsToTurn(items[start - 1]) { start -= 1 }
+            while start > 0, joinsTurn(at: start - 1, in: items) { start -= 1 }
             var end = anchor + 1
-            while end < items.count, belongsToTurn(items[end]) { end += 1 }
+            while end < items.count, joinsTurn(at: end, in: items) { end += 1 }
             return start..<end
         }
         let start = min(max(anchor + 1, 0), items.count)
         var end = start
-        while end < items.count, belongsToTurn(items[end]) { end += 1 }
+        while end < items.count, joinsTurn(at: end, in: items) { end += 1 }
         return start..<end
     }
 }

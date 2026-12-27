@@ -130,6 +130,21 @@ final class AgentBackgroundTests: XCTestCase {
         )
     }
 
+    func testABlockedRunThatNotifiesCountsAsImportant() {
+        let blocked = end("blocked:daily:1", status: "blocked")
+        XCTAssertEqual(
+            MokunUserNotification.agentRunEndActions([blocked], level: .important, appIsActive: false, focusedSessionId: nil),
+            [.postAgentBlocked(
+                id: MokunUserNotification.runIdentifier("blocked:daily:1"), title: "Daily",
+                body: String(localized: "The run could not be started."), agent: blocked.agent, projectId: blocked.projectId
+            )]
+        )
+        let tapped = MokunUserNotification.blockedAgent(in: [MokunUserNotification.agentNameKey: "daily", MokunUserNotification.agentProjectKey: ""])
+        XCTAssertEqual(tapped?.name, "daily")
+        XCTAssertNil(tapped?.projectId)
+        XCTAssertNil(MokunUserNotification.blockedAgent(in: [MokunUserNotification.sessionIdKey: "chat"]))
+    }
+
     func testARunEndInTheChatRuntimeNotifiesWhileTheCodeTabIsInFront() throws {
         let codeRuntime = status()
         let chat = AgentsStatus(waiting: [], nextRuns: [], keepAlive: true, recentEnds: [])
@@ -309,7 +324,6 @@ final class AgentBackgroundTests: XCTestCase {
          "problems":[{"code":"model_unreachable","subject":"qwen"}],"deliveredFile":"library/agent-runs/a/x.md"}
         """.utf8))
         XCTAssertEqual(run.status, .blocked)
-        XCTAssertEqual(run.problems, [AgentDiagnostic(code: "model_unreachable", subject: "qwen")])
         XCTAssertEqual(AgentStatusPill.make(for: run), .blocked)
 
         let agent = try JSONDecoder().decode(AgentSummary.self, from: Data("""

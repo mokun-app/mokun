@@ -1,7 +1,7 @@
 import Foundation
 
-// Pure presentation logic of the Agents pages: trigger lines, handle
-// validation, the status pill and the starter templates. Views render these; nothing here touches the runtime.
+// Pure presentation logic of the Agents pages: trigger lines, the handle check,
+// the status pill and the starter templates. Views render these; nothing here touches the runtime.
 
 // MARK: - Trigger summaries
 
@@ -52,12 +52,30 @@ enum AgentTriggerFormat {
 
 // MARK: - Handle (name)
 
-enum AgentNameProblem: Equatable {
-    case empty
-    case invalid
-    case reserved
-    case taken
+/// The runtime's answer about a handle (`suggestAgentName`): a free `name`, and for a typed one that cannot be
+/// saved the `reason` in the app's language.
+struct AgentHandleCheck: Decodable, Equatable, Sendable {
+    let name: String
+    var valid: Bool
+    var reason: String?
+
+    init(name: String, valid: Bool = true, reason: String? = nil) {
+        self.name = name
+        self.valid = valid
+        self.reason = reason
+    }
+
+    private enum CodingKeys: String, CodingKey { case name, valid, reason }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        valid = (try? c.decodeIfPresent(Bool.self, forKey: .valid)) ?? true
+        reason = try? c.decodeIfPresent(String.self, forKey: .reason)
+    }
 }
+
+// MARK: - Trigger kinds
 
 extension AgentTrigger {
     /// What the trigger is, in a word: the line shown until the runtime has worded it.
@@ -70,67 +88,51 @@ extension AgentTrigger {
     }
 }
 
-enum AgentNaming {
-    /// `agent-definitions.ts` `NAME_RE`.
-    static let pattern = "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
-    static let maxLength = 64
-    /// The two built-in kinds the runtime keeps for itself.
-    static let reserved: Set<String> = ["explore", "general"]
+// MARK: - Status pill
 
-    static func isValid(_ name: String) -> Bool {
-        name.range(of: pattern, options: .regularExpression) != nil
+/// The one status the runtime ranked for an agent row (`AgentSummaryWire.status`); the client keeps only the
+/// glyph and tint of its key.
+struct AgentRowBadge: Decodable, Hashable, Sendable {
+    let key: String
+    let label: String
+
+    private enum CodingKeys: String, CodingKey {
+        case key = "status"
+        case label = "statusLabel"
     }
 
-    /// `base`, or `base-2`, `base-3`… when a handle is already taken.
-    static func unique(_ base: String, taken: [String]) -> String {
-        func isTaken(_ name: String) -> Bool { taken.contains { $0.caseInsensitiveCompare(name) == .orderedSame } }
-        guard isTaken(base) else { return base }
-        return (2...).lazy.map { "\(base)-\($0)" }.first { !isTaken($0) } ?? base
+    var systemImage: String {
+        switch key {
+        case "waiting": return "hand.raised"
+        case "needs_trust": return "lock.shield"
+        case "failed", "needs_fix": return "exclamationmark.triangle"
+        case "paused": return "pause.circle"
+        case "running": return "play.circle"
+        case "completed": return "checkmark.circle"
+        case "cancelled": return "stop.circle"
+        case "idle": return "circle.dashed"
+        default: return "questionmark.circle"
+        }
     }
 
-    /// What is wrong with `name`, nil when it can be saved. `existing` are the handles already taken.
-    static func problem(_ name: String, existing: [String] = []) -> AgentNameProblem? {
-        if name.isEmpty { return .empty }
-        if !isValid(name) { return .invalid }
-        if reserved.contains(name.lowercased()) { return .reserved }
-        if existing.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) { return .taken }
-        return nil
+    var tone: AgentStatusPill.Tone {
+        switch key {
+        case "waiting", "needs_trust", "needs_fix": return .attention
+        case "failed": return .danger
+        default: return .neutral
+        }
     }
 }
 
-// MARK: - Status pill
-
+/// The verdict of one run (Results, run history).
 enum AgentStatusPill: Equatable {
     enum Tone { case neutral, attention, danger }
 
-    case waiting, running, completed, failed, cancelled, skipped, idle
-    /// Inbox verdicts: a quiet run (nothing new), a run that did not start for a reason the user did not choose, a paused agent.
-    case quiet, blocked, paused
-    /// The preflight found something that stops an unattended start.
-    case misconfigured
-    /// The file's grants, script or triggers wait for the user's trust.
-    case needsTrust
+    case waiting, running, completed, failed, cancelled, skipped
+    /// Inbox verdicts: a quiet run (nothing new), a run that did not start for a reason the user did not choose.
+    case quiet, blocked
     /// A status a newer runtime adds.
     case other
-
-    static func make(for agent: AgentSummary, globalPaused: Bool = false) -> AgentStatusPill {
-        if agent.waiting { return .waiting }
-        if agent.trust.needsTrust { return .needsTrust }
-        // A failed last run outranks the pause: the row's switch and the missing "Next:" already say it is paused.
-        if agent.paused || globalPaused { return agent.lastRun?.status == .failed ? .failed : .paused }
-        if !agent.diagnostics.isEmpty { return .misconfigured }
-        guard let last = agent.lastRun else { return .idle }
-        switch last.status {
-        case .waiting: return .waiting
-        case .running: return .running
-        case .completed: return .completed
-        case .failed: return .failed
-        case .cancelled: return .cancelled
-        case .skipped: return .skipped
-        case .blocked: return .blocked
-        case .unknown: return .other
-        }
-    }
 
     var title: String {
         switch self {
@@ -140,12 +142,8 @@ enum AgentStatusPill: Equatable {
         case .failed: return String(localized: "Failed")
         case .cancelled: return String(localized: "Ended")
         case .skipped: return String(localized: "Skipped")
-        case .idle: return String(localized: "Not run yet")
         case .quiet: return String(localized: "Nothing new")
         case .blocked: return String(localized: "Blocked")
-        case .paused: return String(localized: "Paused")
-        case .misconfigured: return String(localized: "Needs a fix")
-        case .needsTrust: return String(localized: "Needs your trust")
         case .other: return String(localized: "Other")
         }
     }
@@ -158,12 +156,8 @@ enum AgentStatusPill: Equatable {
         case .failed: return "exclamationmark.triangle"
         case .cancelled: return "stop.circle"
         case .skipped: return "forward.end"
-        case .idle: return "circle.dashed"
         case .quiet: return "moon.zzz"
         case .blocked: return "exclamationmark.octagon"
-        case .paused: return "pause.circle"
-        case .misconfigured: return "exclamationmark.triangle"
-        case .needsTrust: return "lock.shield"
         case .other: return "questionmark.circle"
         }
     }
@@ -171,7 +165,7 @@ enum AgentStatusPill: Equatable {
     /// V5: colour marks the minority that needs attention.
     var tone: Tone {
         switch self {
-        case .waiting, .misconfigured, .needsTrust: return .attention
+        case .waiting: return .attention
         case .failed, .blocked: return .danger
         default: return .neutral
         }

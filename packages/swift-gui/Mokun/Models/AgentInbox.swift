@@ -32,11 +32,8 @@ struct AgentInboxRun: Decodable, Hashable, Sendable, Identifiable {
     var quiet: Bool
     var unread: Bool
     var problem: Bool
-    var reason: String?
-    /// A blocked run: the facts the preflight found.
-    var problems: [AgentDiagnostic]
-    /// `deliver: [file]` could not write the answer.
-    var deliveryError: String?
+    /// Why the run did not go well, in the runtime's words (problems, delivery failure or reason).
+    var reasonText: String?
     /// Library ref of the file the answer was delivered to.
     var deliveredFile: String?
     /// A skip record stands for this many identical skips in a row (absent = 1).
@@ -51,7 +48,7 @@ struct AgentInboxRun: Decodable, Hashable, Sendable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case sessionId, agent, title, projectId, trigger, status, startedAt, endedAt
-        case quiet, unread, problem, reason, problems, deliveryError, deliveredFile, skipCount, hasChat
+        case quiet, unread, problem, reasonText, deliveredFile, skipCount, hasChat
     }
 
     init(from decoder: Decoder) throws {
@@ -68,9 +65,7 @@ struct AgentInboxRun: Decodable, Hashable, Sendable, Identifiable {
         quiet = (try? c.decodeIfPresent(Bool.self, forKey: .quiet)) ?? false
         unread = (try? c.decodeIfPresent(Bool.self, forKey: .unread)) ?? false
         problem = (try? c.decodeIfPresent(Bool.self, forKey: .problem)) ?? false
-        reason = (try? c.decodeIfPresent(String.self, forKey: .reason)).flatMap { $0.isEmpty ? nil : $0 }
-        problems = AgentDiagnostic.lossy(try? c.decodeIfPresent([Lossy<AgentDiagnostic>].self, forKey: .problems))
-        deliveryError = (try? c.decodeIfPresent(String.self, forKey: .deliveryError)).flatMap { $0.isEmpty ? nil : $0 }
+        reasonText = (try? c.decodeIfPresent(String.self, forKey: .reasonText)).flatMap { $0.isEmpty ? nil : $0 }
         deliveredFile = (try? c.decodeIfPresent(String.self, forKey: .deliveredFile)).flatMap { $0.isEmpty ? nil : $0 }
         skipCount = try? c.decodeIfPresent(Int.self, forKey: .skipCount)
         hasChat = try? c.decodeIfPresent(Bool.self, forKey: .hasChat)
@@ -88,9 +83,7 @@ struct AgentInboxRun: Decodable, Hashable, Sendable, Identifiable {
         quiet: Bool = false,
         unread: Bool = false,
         problem: Bool = false,
-        reason: String? = nil,
-        problems: [AgentDiagnostic] = [],
-        deliveryError: String? = nil,
+        reasonText: String? = nil,
         deliveredFile: String? = nil,
         skipCount: Int? = nil,
         hasChat: Bool? = nil
@@ -107,9 +100,7 @@ struct AgentInboxRun: Decodable, Hashable, Sendable, Identifiable {
         self.quiet = quiet
         self.unread = unread
         self.problem = problem
-        self.reason = reason
-        self.problems = problems
-        self.deliveryError = deliveryError
+        self.reasonText = reasonText
         self.deliveredFile = deliveredFile
         self.skipCount = skipCount
     }
@@ -169,7 +160,7 @@ struct AgentInboxRow: Equatable, Identifiable {
 
     static func make(_ run: AgentInboxRun, locale: Locale = .current, timeZone: TimeZone = .current) -> AgentInboxRow {
         let skip = run.status == .skipped ? AgentDiagnosticText.skipText(count: run.skipCount) : nil
-        let reason = [AgentDiagnosticText.reason(for: run), skip].compactMap { $0 }.joined(separator: " ")
+        let reason = [run.problem ? run.reasonText : nil, skip].compactMap { $0 }.joined(separator: " ")
         return AgentInboxRow(
             id: run.sessionId,
             title: run.title,

@@ -5,9 +5,6 @@ import Observation
 @Observable
 final class AgentEditorModel {
     let api: AgentsAPI
-    /// Handles taken by other agents (the saved agent's own is not among them).
-    let takenNames: [String]
-
     var draft: AgentDraft
     /// A read-only agent opened for copying: fields are shown, not editable.
     let isReadOnly: Bool
@@ -82,10 +79,8 @@ final class AgentEditorModel {
     var didNotRun: AgentDidNotRun?
     /// The last save found the file changed since the editor loaded it: Reload or Save anyway.
     var saveConflict = false
-    /// The runtime refused to create the agent because the handle is taken.
-    var handleTaken = false
-    /// A free handle the runtime offered while the typed one is taken.
-    var nameOffer: String?
+    /// The runtime's refusal of a handle; it blocks Save while the form still holds that handle.
+    var handleRefusal: (handle: String, reason: String)?
     /// Waits for the title to settle before asking for a handle.
     var nameDebounce: Duration = .milliseconds(350)
     var nameTask: Task<Void, Never>?
@@ -93,14 +88,12 @@ final class AgentEditorModel {
     init(
         api: AgentsAPI,
         draft: AgentDraft,
-        takenNames: [String],
         isReadOnly: Bool = false,
         triggersEditable: Bool = true
     ) {
         self.api = api
         self.draft = draft
         self.baseline = NSDictionary(dictionary: (draft.isNew ? AgentDraft() : draft).definition())
-        self.takenNames = takenNames
         self.isReadOnly = isReadOnly
         self.triggersEditable = triggersEditable
     }

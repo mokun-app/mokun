@@ -8,15 +8,6 @@ final class ToolActivityParserTests: XCTestCase {
         XCTAssertEqual(presentationIcon(forToolName: nil), .tool)
     }
 
-    func testWebPreviewKeepsOnlyHttpAndHttpsLinks() throws {
-        let preview = try XCTUnwrap(ToolWebPreviewData.fromActions(
-            ["URL: httpx://tracker.example/a", "URL: https://docs.example/guide"],
-            queryLabel: nil,
-            toolName: "web_fetch"
-        ))
-        XCTAssertEqual(preview.results.map(\.url), ["https://docs.example/guide"])
-    }
-
     func testToolDisplayNameCleansMCPNames() {
         XCTAssertEqual(toolDisplayName("mcp__github__create_pull_request"), "Github Create Pull Request")
     }

@@ -465,13 +465,13 @@ struct AgentsStatus: Codable, Hashable, Sendable {
         let agent: String
         let title: String
         var projectId: String = ""
-        /// `completed` or `failed`.
+        /// `completed`, `failed` or `blocked` (no chat behind it: the `sessionId` is synthetic).
         let status: String
         /// Epoch milliseconds the run settled.
         let endedAt: Double
         let notifies: Bool
 
-        var failed: Bool { status == "failed" }
+        var failed: Bool { status != "completed" }
 
         init(sessionId: String, agent: String, title: String, projectId: String = "", status: String, endedAt: Double, notifies: Bool) {
             self.sessionId = sessionId
