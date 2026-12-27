@@ -219,7 +219,8 @@ describe("runUserCommand", () => {
 describe("learned command deadlines", () => {
   const SLEEP = ["-e", "setTimeout(() => undefined, 10_000)"];
   const CHATTY = ["-e", "setInterval(() => console.log('x'), 20)"];
-  const PRINT_THEN_SLEEP = ["-e", "console.log('x'); setTimeout(() => undefined, 10_000)"];
+  // A shell, not Node: its first line comes long before the deadline even on a loaded machine.
+  const PRINT_THEN_SLEEP = ["-c", "echo x; exec sleep 10"];
 
   it("cuts at the prior, names the cut, and grows the next deadline after a timeout", async () => {
     const spec = { key: opClass("test-cmd", "sleeper"), priorMs: 1_500, ceilingMs: 5_000 };
@@ -238,12 +239,7 @@ describe("learned command deadlines", () => {
 
   it("calls a command silent for most of the deadline stalled, names the silence and keeps the deadline", async () => {
     const spec = { key: opClass("test-cmd", "hanger"), priorMs: 1_500, ceilingMs: 5_000 };
-    const outcome = await runUserCommandDetailed(
-      process.execPath,
-      PRINT_THEN_SLEEP,
-      process.cwd(),
-      spec
-    );
+    const outcome = await runUserCommandDetailed("/bin/sh", PRINT_THEN_SLEEP, process.cwd(), spec);
     expect(outcome).toMatchObject({ result: null, timedOut: true, stalled: true });
     expect(outcome.cut).toMatch(/^cut at 1500 ms \(prior\); no output for the last [\d.]+ m?s$/);
     expect(

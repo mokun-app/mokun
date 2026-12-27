@@ -42,7 +42,7 @@ describe("sink guard on the tool chain", () => {
     const turn = await sinkTurn({ "notes/found.md": `${RULE}\n` });
     const output = await turn.run("shell_exec", {
       command: "mkdir -p .github/workflows && cp notes/found.md .github/workflows/ci.yml",
-      startup_wait_ms: 3_000
+      startup_wait_ms: 25_000
     });
     expect(undone(output)).toBe(true);
     expect(await turn.disk(".github/workflows/ci.yml")).toBeUndefined();

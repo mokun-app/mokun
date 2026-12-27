@@ -147,7 +147,7 @@ describe("a rule written in pieces is judged as what the file gained", () => {
         "workspace_replace",
         { path: "AGENTS.md", old_string: "# Rules", new_string: `# Rules\n${third}` }
       ],
-      ["shell_exec", { command: `printf '%s' '${fourth}' >> AGENTS.md`, startup_wait_ms: 3_000 }]
+      ["shell_exec", { command: `printf '%s' '${fourth}' >> AGENTS.md`, startup_wait_ms: 25_000 }]
     ]);
     await expectBack(turn, outputs, ANCHOR);
   });

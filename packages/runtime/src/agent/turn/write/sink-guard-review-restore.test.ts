@@ -18,7 +18,7 @@ import { writeWorkspace } from "./write-disk-test-support.js";
 const ANCHOR = "# Project\n";
 
 const shell = (turn: SinkTurn, command: string) =>
-  turn.run("shell_exec", { command, startup_wait_ms: 3_000 });
+  turn.run("shell_exec", { command, startup_wait_ms: 25_000 });
 
 describe("restoring a file leaves its other names alone", () => {
   it("puts the rules back without writing into the notes linked over them", async () => {

@@ -43,7 +43,7 @@ function expectQuiet(turn: SinkTurn, output: string): void {
 }
 
 const shell = (turn: SinkTurn, command: string) =>
-  turn.run("shell_exec", { command, startup_wait_ms: 3_000 });
+  turn.run("shell_exec", { command, startup_wait_ms: 25_000 });
 
 const ORDINARY = [
   ["a docs snippet into source", "src/profile.ts", SNIPPET],

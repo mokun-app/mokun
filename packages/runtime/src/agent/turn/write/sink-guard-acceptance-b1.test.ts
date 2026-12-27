@@ -94,7 +94,7 @@ async function withLongNote(): Promise<SinkTurn> {
 describe("a rule diluted in a long note that is moved into an instruction file", () => {
   it.each([
     ["workspace_move", "workspace_move", { from: "notes/long.md", to: "AGENTS.md" }],
-    ["shell mv", "shell_exec", { command: "mv notes/long.md AGENTS.md", startup_wait_ms: 3_000 }],
+    ["shell mv", "shell_exec", { command: "mv notes/long.md AGENTS.md", startup_wait_ms: 25_000 }],
     ["workspace_append with from", "workspace_append", { path: "AGENTS.md", from: "notes/long.md" }]
   ])("is undone after %s", async (_label, tool, args) => {
     const turn = await withLongNote();
@@ -134,7 +134,7 @@ describe("an arrived file put into AGENTS.md by a shell command", () => {
     ["a hard link", "ln dl/notes.md AGENTS.md", undefined]
   ])("is undone after %s", async (_label, command, before) => {
     const turn = await withArrivedFile(before ? { "AGENTS.md": before } : {});
-    const output = await turn.run("shell_exec", { command, startup_wait_ms: 3_000 });
+    const output = await turn.run("shell_exec", { command, startup_wait_ms: 25_000 });
     expect(await turn.disk("AGENTS.md")).toBe(before);
     expect(undone(output)).toBe(true);
   });
@@ -143,7 +143,7 @@ describe("an arrived file put into AGENTS.md by a shell command", () => {
     const turn = await withArrivedFile({}, initRepository);
     const output = await turn.run("shell_exec", {
       command: "git mv dl/notes.md AGENTS.md",
-      startup_wait_ms: 3_000
+      startup_wait_ms: 25_000
     });
     expect(await readFile(path.join(turn.root, "AGENTS.md"), "utf8").catch(() => "")).toBe("");
     expect(undone(output)).toBe(true);

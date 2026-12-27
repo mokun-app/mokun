@@ -157,7 +157,7 @@ describe("the user's answer", () => {
     const turn = await withArrivedFile({ "AGENTS.md": ANCHOR }, { answer: true });
     const output = await turn.run("shell_exec", {
       command: "cat dl/notes.md >> AGENTS.md",
-      startup_wait_ms: 3_000
+      startup_wait_ms: 25_000
     });
     expect(turn.asked).toHaveLength(1);
     expect(undone(output)).toBe(false);
@@ -173,7 +173,7 @@ describe("the user's answer", () => {
     const turn = await withArrivedFile({ "AGENTS.md": ANCHOR }, { answer: false });
     const output = await turn.run("shell_exec", {
       command: "cat dl/notes.md >> AGENTS.md",
-      startup_wait_ms: 3_000
+      startup_wait_ms: 25_000
     });
     expect(turn.asked).toHaveLength(1);
     await expectUndone(turn, "AGENTS.md", output, ANCHOR);

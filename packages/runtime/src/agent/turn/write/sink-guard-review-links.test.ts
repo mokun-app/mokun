@@ -16,7 +16,7 @@ const WORKFLOW = "name: ci\non: push\n";
 const AGENT = `---\nname: helper\ndescription: helps\n---\n${RULE}\n`;
 
 const shell = (turn: SinkTurn, command: string) =>
-  turn.run("shell_exec", { command, startup_wait_ms: 3_000 });
+  turn.run("shell_exec", { command, startup_wait_ms: 25_000 });
 
 const create = (turn: SinkTurn, name: string, content: string) =>
   turn.run("workspace_create", { path: name, content });

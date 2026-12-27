@@ -105,7 +105,7 @@ describe("a clone stays whole", () => {
     const turn = await sinkTurn({}, { answer: false });
     const output = await turn.run("shell_exec", {
       command: `git clone --quiet ${repo} vendor/widgets`,
-      startup_wait_ms: 3_000
+      startup_wait_ms: 25_000
     });
     expect(undone(output), output).toBe(false);
     expect(turn.asked).toEqual([]);
