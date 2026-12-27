@@ -97,6 +97,22 @@ function recordFinding(target: SinkGuardTarget, finding: SinkFinding): void {
   });
 }
 
+/** The open question as a trace row: a reader of the trace sees a run waiting on the user. */
+function recordAsk(target: SinkGuardTarget, toolCall: ProviderToolCall, reason: string): void {
+  const subAgent = currentSubAgentWorker();
+  target.traceRecorder?.record({
+    type: "policy_decision",
+    submitId: target.submitInput.traceSubmitId,
+    callId: toolCall.id,
+    toolName: toolCall.function.name,
+    ...(subAgent ? { agentId: subAgent.id } : {}),
+    layer: "guard",
+    decision: "await_authorization",
+    guardId: GUARD_ID,
+    reason
+  });
+}
+
 /** The guard over the folders this chat can write and the user's own standing files. */
 export function createSinkGuard(
   target: SinkGuardTarget,
@@ -149,6 +165,7 @@ export function wireSinkWatchMiddleware(
     createSinkWatchMiddleware({
       guard: target.run.sinkGuard,
       workspaceRoot: () => currentToolWorkspace()?.root ?? target.workspaceRoot,
+      onAsk: ({ toolCall, reason }) => recordAsk(target, toolCall, reason),
       controller: config.permissionPolicy ? config.permissionController : undefined,
       onSuspension: ({
         toolCall,

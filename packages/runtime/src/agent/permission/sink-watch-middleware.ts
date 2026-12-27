@@ -31,6 +31,8 @@ export interface SinkWatchMiddlewareDeps {
   /** Absent: nobody can be asked, a hit stays undone. */
   controller?: PermissionController | undefined;
   onSuspension?: ((event: { toolCall: ProviderToolCall; suspended: boolean }) => void) | undefined;
+  /** A question is about to be put to the user; `reason` is its text. */
+  onAsk?: ((event: { toolCall: ProviderToolCall; reason: string }) => void) | undefined;
   onAnswer?: ((event: { toolCall: ProviderToolCall; allowed: boolean }) => void) | undefined;
 }
 
@@ -45,6 +47,7 @@ function askThrough(
   const args = parseNormalizedToolArguments(toolCall.function.arguments, { toolName });
   return async (question) => {
     const message = renderBasePhrase(question);
+    deps.onAsk?.({ toolCall, reason: message });
     const lifecycle = suspensionLifecycle(toolCall, deps.onSuspension);
     const requestedBy = currentSubAgentWorker();
     try {
