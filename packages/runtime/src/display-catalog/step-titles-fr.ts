@@ -35,6 +35,7 @@ export const STEP_TITLES_FR: StepTitleTable = {
   move: "Impossible de déplacer",
   creating: "Création",
   created: "Créé",
+  previewed: "Aperçu",
   create: "Impossible de créer",
   editing: "Modification",
   edited: "Modifié",

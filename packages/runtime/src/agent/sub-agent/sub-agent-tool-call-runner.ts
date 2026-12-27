@@ -36,7 +36,12 @@ import {
   type HandlerRefusalProbe
 } from "../../utils/tool-call-context.js";
 import { exploreCallReadOnly } from "./tool-utils.js";
-import { markPreviewedCall, markRanCall, markRefusedCall } from "./sub-agent-write-tracking.js";
+import {
+  isPreviewedCall,
+  markPreviewedCall,
+  markRanCall,
+  markRefusedCall
+} from "./sub-agent-write-tracking.js";
 import { classifyCallOutcome } from "../turn/tool-call/call-outcome.js";
 import { isToolError } from "../turn/tool-call/tool-result-report.js";
 import { toolMessage } from "./sub-agent-executor-helpers.js";
@@ -122,7 +127,8 @@ export async function executeSubAgentToolCall(
     toolCallId: toolCall.id,
     toolName,
     argumentsJson: toolCall.function.arguments,
-    failed: typeof message.content === "string" && isToolError(message.content, toolName)
+    failed: typeof message.content === "string" && isToolError(message.content, toolName),
+    ...(isPreviewedCall(message) ? { previewed: true as const } : {})
   });
   return message;
 }

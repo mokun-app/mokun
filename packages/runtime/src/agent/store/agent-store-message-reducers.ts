@@ -4,6 +4,7 @@
  * out from `agent-store.ts` so the store class stays a thin façade over these
  * behaviors (AGENTS.md: extract message reducers).
  */
+import { isPreview } from "../presentation/preview-step.js";
 import type { SubmitUntrustedInput } from "../provenance/untrusted-content-ledger.js";
 import type {
   AgentState,
@@ -179,7 +180,10 @@ export function applyToolMessageState(
     role: "tool",
     text: storedText,
     ...(storedModelText !== undefined ? { modelText: storedModelText } : {}),
-    isError: isPresentedToolResultError(storedText, toolOutcome, storedModelText),
+    // A preview's call was not executed, which is no failure of it.
+    isError:
+      !isPreview(presentation) &&
+      isPresentedToolResultError(storedText, toolOutcome, storedModelText),
     ...(toolOutcome ? { toolOutcome } : {}),
     ...(toolName !== undefined ? { toolName } : {}),
     ...(toolCallId !== undefined ? { toolCallId } : {}),

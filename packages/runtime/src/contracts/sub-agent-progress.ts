@@ -27,6 +27,8 @@ export type SubAgentProgress =
       toolName: string;
       argumentsJson: string;
       failed: boolean;
+      /** A dry run answered the call without running it. */
+      previewed?: true;
     }
   /** The agent's own prose between tool calls (activity line only). */
   | { kind: "note"; text: string }

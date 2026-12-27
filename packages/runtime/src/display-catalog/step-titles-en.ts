@@ -39,6 +39,7 @@ export const STEP_TITLES_EN = {
   move: "Couldn’t move",
   creating: "Creating",
   created: "Created",
+  previewed: "Preview",
   create: "Couldn’t create",
   editing: "Editing",
   edited: "Edited",

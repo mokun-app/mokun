@@ -95,6 +95,8 @@ export type ToolExecutionHooks = {
       structuredEvidence?: { failingTests?: string[] };
       mcpApp?: McpAppChannel;
       detail?: StepDetail;
+      /** See `ExecutedToolResult.simulated`. */
+      simulated?: true;
     }
   ) => void;
   onOutcome?: (
@@ -251,7 +253,8 @@ export function reportExecutedTool(
     ...(sources?.length ? { sources } : {}),
     ...(structuredEvidence ? { structuredEvidence } : {}),
     ...(mcpApp ? { mcpApp } : {}),
-    ...(detail ? { detail } : {})
+    ...(detail ? { detail } : {}),
+    ...(facts.simulated ? { simulated: true as const } : {})
   });
   return {
     content: contentForUi,

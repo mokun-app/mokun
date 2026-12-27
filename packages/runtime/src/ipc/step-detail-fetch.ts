@@ -5,6 +5,7 @@
  * function instead of being stored twice.
  */
 
+import { isPreview } from "../agent/presentation/preview-step.js";
 import { deriveStepDetail } from "../agent/presentation/display-detail.js";
 import { parseNormalizedToolArguments } from "../agent/dialect/tool-arg-normalize.js";
 import { isRecord } from "../utils/unknown-record.js";
@@ -45,10 +46,11 @@ export function withFullStepDetail(
   if (!isRecord(message)) return details;
   const toolName = stringField(message, "toolName");
   const output = stringField(message, "modelText") ?? stringField(message, "text");
-  if (!toolName || !output) return details;
+  const presentation = isRecord(message.presentation) ? message.presentation : undefined;
+  if (!toolName || !output || isPreview(presentation)) return details;
   const toolCallId = stringField(message, "toolCallId");
   const args = toolCallId ? callArguments(messages, index, toolCallId, toolName) : undefined;
-  const phase = isRecord(message.presentation) ? message.presentation.phase : undefined;
+  const phase = presentation?.phase;
   const detail = deriveStepDetail(
     { toolName, output, args, failed: message.isError === true || phase === "failed" },
     Number.POSITIVE_INFINITY

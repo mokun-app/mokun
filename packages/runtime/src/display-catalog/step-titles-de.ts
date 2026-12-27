@@ -35,6 +35,7 @@ export const STEP_TITLES_DE: StepTitleTable = {
   move: "Verschieben fehlgeschlagen",
   creating: "Erstelle",
   created: "Erstellt",
+  previewed: "Vorschau",
   create: "Erstellen fehlgeschlagen",
   editing: "Bearbeite",
   edited: "Bearbeitet",

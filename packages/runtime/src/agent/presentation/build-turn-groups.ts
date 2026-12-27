@@ -1,5 +1,6 @@
 import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
 import { isOutlineStep } from "./conversation-outline.js";
+import { isPreview } from "./preview-step.js";
 import { buildTurnRuns, type TurnRunsAnalysis } from "./build-turn-runs.js";
 import { mcpServerLabel } from "./mcp-step-phrases.js";
 import { canonicalTargetPath } from "./tool-display-target.js";
@@ -96,6 +97,11 @@ function countActivity(
     if (step.toolName !== undefined && toolCallWritesTodoList(step.toolName)) continue;
     if (step.phase === "failed") {
       if (!recovered.has(step.id)) counts.failed += 1;
+      continue;
+    }
+    // A preview is a step of the group, never an edit, command or server call.
+    if (isPreview(step)) {
+      counts.byKind.other += 1;
       continue;
     }
     const server = step.mcpServer ?? mcpServerLabel(step.toolName ?? "");

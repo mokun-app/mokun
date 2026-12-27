@@ -19,6 +19,7 @@ import {
   synthesizeToolPresentation,
   type TurnSpan
 } from "./turn-presentation-reconstruct.js";
+import { isPreview } from "./preview-step.js";
 import { backfillSubAgentLinks } from "./sub-agent-links.js";
 import { answerSourceList, turnToolCitations } from "./formatters/attachment-citations.js";
 import { deriveStepDetail } from "./display-detail.js";
@@ -263,7 +264,7 @@ function pendingDetailOutput(
   message: StoreMessage,
   presentation: MessagePresentation
 ): string | undefined {
-  if (presentation.detail || !message.toolName) return undefined;
+  if (presentation.detail || !message.toolName || isPreview(presentation)) return undefined;
   return (message.modelText ?? message.text) || undefined;
 }
 

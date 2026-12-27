@@ -14,5 +14,6 @@ export const OUTCOME_PROSE_JA: OutcomeProseTable = {
   "outcome.pages": (a) => `${a.count} ページ`,
   "outcome.checks_passed": "{total} 件中 {passed} 件合格",
   "outcome.checks_all_passed": "{total} 件すべて合格",
+  "outcome.not_run": "未実行",
   "outcome.exit_code": "終了コード {code}"
 };

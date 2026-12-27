@@ -131,6 +131,8 @@ export interface ToolResultAgentEvent extends AgentEvent {
   arguments?: string;
   output: string;
   outcome?: ToolOutcomePresentation;
+  /** A preview answered in the tool's place (`reportSimulatedResult`): nothing ran. */
+  simulated?: true;
   /** Human-only unified diff — never stored in model history. */
   uiDiff?: string;
   /** Dual-channel GUI summary — never model history. */

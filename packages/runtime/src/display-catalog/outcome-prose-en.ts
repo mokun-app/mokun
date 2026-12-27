@@ -21,6 +21,7 @@ export const OUTCOME_PROSE_EN = {
   "outcome.pages": (a) => (a.count === 1 ? "1 page" : `${a.count} pages`),
   "outcome.checks_passed": "{passed} of {total} passed",
   "outcome.checks_all_passed": "all {total} passed",
+  "outcome.not_run": "not run",
   "outcome.exit_code": "exit {code}"
 } satisfies Record<string, PhraseTemplate>;
 

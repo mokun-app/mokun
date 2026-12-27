@@ -5,6 +5,7 @@
  */
 
 import { canonicalTargetPath, displayTargetPath } from "./tool-display-target.js";
+import { isPreview } from "./preview-step.js";
 import type { TurnStepSnapshot } from "../../contracts/presentation-types.js";
 import type { TurnGroupRun, TurnRunRound } from "../../contracts/turn-group-types.js";
 
@@ -18,8 +19,9 @@ function inFlight(step: TurnStepSnapshot): boolean {
   return step.phase === "running" || step.phase === "pending";
 }
 
+/** A step that did or is doing its work: a preview is no edit, check, lookup or retry. */
 function isLive(step: TurnStepSnapshot): boolean {
-  return step.phase === "completed" || inFlight(step);
+  return inFlight(step) || (step.phase === "completed" && !isPreview(step));
 }
 
 function isVerifyTool(step: TurnStepSnapshot): boolean {
@@ -63,6 +65,7 @@ function findRecovered(tools: readonly TurnStepSnapshot[]): Set<string> {
       .some(
         (later) =>
           later.phase === "completed" &&
+          !isPreview(later) &&
           later.toolName === failed.toolName &&
           sameFile(failed, later)
       );

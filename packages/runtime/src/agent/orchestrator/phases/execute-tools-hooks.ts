@@ -115,6 +115,7 @@ function announceToolResult(
     output: presentedOutput,
     ...(extracted.uiDiff ? { uiDiff: extracted.uiDiff } : {}),
     ...(outcome ? { outcome } : {}),
+    ...(display?.simulated ? { simulated: true as const } : {}),
     ...(display?.displaySummary ? { displaySummary: display.displaySummary } : {}),
     ...(display?.displayPhrase ? { displayPhrase: display.displayPhrase } : {}),
     ...cardActions(display?.displayActions, tables.guardDisplayNotes.get(tc.id)),

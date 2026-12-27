@@ -46,7 +46,7 @@ export function createSubAgentRun(input: {
 }
 
 function stepFor(
-  progress: { toolCallId: string; toolName: string; argumentsJson: string },
+  progress: { toolCallId: string; toolName: string; argumentsJson: string; previewed?: true },
   phase: SubAgentRunStep["phase"],
   startedAt: number,
   completedAt?: number
@@ -54,7 +54,8 @@ function stepFor(
   const presentation = buildToolPresentation({
     toolName: progress.toolName,
     args: parseNormalizedToolArguments(progress.argumentsJson),
-    phase
+    phase,
+    ...(progress.previewed ? { previewed: true as const } : {})
   });
   const { title, subtitle } = presentation.phrases ?? {};
   const phrases = { ...(title ? { title } : {}), ...(subtitle ? { subtitle } : {}) };

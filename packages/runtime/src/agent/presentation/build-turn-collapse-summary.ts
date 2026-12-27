@@ -1,4 +1,5 @@
 import { foldBrowserSteps } from "./browser-step-card.js";
+import { isPreview } from "./preview-step.js";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
 import { buildTurnGroups, stepEditsFile } from "./build-turn-groups.js";
 import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
@@ -149,6 +150,11 @@ function countToolSteps(steps: TurnStepSnapshot[]) {
               ? phrase("collapse.title_cancelled", { title: label })
               : label
       );
+    }
+    // A preview did nothing: it is named, never counted as an edit, search or browser action.
+    if (isPreview(step)) {
+      otherToolCount += 1;
+      continue;
     }
     switch (step.icon) {
       case "write":

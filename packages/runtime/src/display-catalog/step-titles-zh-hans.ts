@@ -35,6 +35,7 @@ export const STEP_TITLES_ZH_HANS: StepTitleTable = {
   move: "无法移动",
   creating: "正在创建",
   created: "已创建",
+  previewed: "预览",
   create: "无法创建",
   editing: "正在编辑",
   edited: "已编辑",

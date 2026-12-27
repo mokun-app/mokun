@@ -3,9 +3,10 @@ import type {
   TurnFilesChangedSummary,
   TurnStepSnapshot
 } from "../../contracts/presentation-types.js";
+import { isPreview } from "./preview-step.js";
 
 function isWriteDiffStep(step: TurnStepSnapshot): boolean {
-  if (step.kind !== "tool") return false;
+  if (step.kind !== "tool" || isPreview(step)) return false;
   if (step.icon === "write") return true;
   const name = step.toolName?.toLowerCase() ?? "";
   return (

@@ -130,14 +130,15 @@ async function collectViaBrowserTools(
           arguments: tc.function.arguments
         });
       },
-      onResult: (tc, outputText) => {
+      onResult: (tc, outputText, _modelOutput, display) => {
         eventEmitter.emit({
           type: "tool_result",
           orchestratorId,
           toolName: tc.function.name,
           toolCallId: tc.id,
           arguments: tc.function.arguments,
-          output: outputText
+          output: outputText,
+          ...(display?.simulated ? { simulated: true as const } : {})
         });
       }
     },

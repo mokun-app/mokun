@@ -3,6 +3,7 @@
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import type { runningBrowserFacts } from "./browser-step-card.js";
 import { outlineStamp } from "./conversation-outline.js";
+import { isPreview, withoutRunningClaims } from "./preview-step.js";
 import {
   phrasesOf,
   withActivityPhrase,
@@ -180,8 +181,9 @@ export function settledToolStep(
     subtitle: priorSubtitle,
     command: _priorCommand,
     diff: _priorDiff,
-    ...base
+    ...settled
   } = withoutLiveFields(current);
+  const base = isPreview(presentation) ? withoutRunningClaims(settled) : settled;
   return {
     ...base,
     phase: outcome,

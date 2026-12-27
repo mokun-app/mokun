@@ -35,6 +35,7 @@ export const STEP_TITLES_JA: StepTitleTable = {
   move: "移動できませんでした",
   creating: "作成中",
   created: "作成済み",
+  previewed: "プレビュー",
   create: "作成できませんでした",
   editing: "編集中",
   edited: "編集済み",

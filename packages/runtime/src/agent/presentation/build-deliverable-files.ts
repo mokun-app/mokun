@@ -1,6 +1,11 @@
 import { isSkillIntermediateFile } from "../../skills/skill-output-paths.js";
 import { observedWrittenFiles } from "./result-evidence.js";
-import type { DeliverableKind, TurnDeliverableFile } from "../../contracts/presentation-types.js";
+import { isPreview } from "./preview-step.js";
+import type {
+  DeliverableKind,
+  StepPhrases,
+  TurnDeliverableFile
+} from "../../contracts/presentation-types.js";
 
 const EXTENSIONS_BY_KIND: Readonly<Record<DeliverableKind, string>> = {
   html: "html|htm|xhtml",
@@ -36,7 +41,7 @@ interface TurnToolMessage {
   isError?: boolean;
   text: string;
   modelText?: string;
-  presentation?: { writtenFiles?: string[] };
+  presentation?: { writtenFiles?: string[]; phrases?: StepPhrases };
   toolCalls?: ReadonlyArray<{ id: string; function: { arguments: string } }>;
 }
 
@@ -46,7 +51,7 @@ interface TurnToolMessage {
  */
 function rowWrites(message: TurnToolMessage, argumentsById: ReadonlyMap<string, string>): string[] {
   if (message.presentation?.writtenFiles) return message.presentation.writtenFiles;
-  if (!message.toolName || message.isError) return [];
+  if (!message.toolName || message.isError || isPreview(message.presentation)) return [];
   const argumentsJson = (message.toolCallId && argumentsById.get(message.toolCallId)) || "{}";
   return (
     observedWrittenFiles(message.toolName, argumentsJson, message.modelText ?? message.text) ?? []

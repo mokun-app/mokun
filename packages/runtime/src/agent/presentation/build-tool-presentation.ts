@@ -11,8 +11,9 @@ import {
 } from "./result-evidence.js";
 import { extractToolCommand, extractToolQuery } from "./tool-arg-extract.js";
 import { displayTargetPath, resolveRailTarget } from "./tool-display-target.js";
-import { renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
-import { mcpServerLabel, mcpStepPhrases } from "./mcp-step-phrases.js";
+import { phrase, renderBasePhrase, textPhrase } from "../../display-catalog/render-phrase.js";
+import { mcpServerLabel, mcpStepPhrases, resolveMcpRailTitle } from "./mcp-step-phrases.js";
+import { PREVIEW_TITLE_KEY } from "./preview-step.js";
 import { resolveShellCommand, shellArgv0Brief } from "./shell-step-presentation.js";
 import { resolveEffectiveArtifactToolName } from "../../tools/artifact/artifact-actions.js";
 import { resolveEffectiveSessionToolName } from "../../tools/session-actions.js";
@@ -169,6 +170,8 @@ interface ToolPresentationInput {
   actions?: string[];
   /** The active skills' `intermediate_files` globs: writes they match are not listed. */
   intermediateFiles?: readonly string[];
+  /** The call was answered without running (dry run): the step claims nothing. */
+  previewed?: true;
 }
 
 /** The `session` and `artifact` frontdoors present as the handler their action runs. */
@@ -178,7 +181,54 @@ export function buildToolPresentation(input: ToolPresentationInput): MessagePres
     resolveEffectiveSessionToolName(name, input.args ?? {}),
     input.args ?? {}
   );
-  return buildToolStepPresentation(handler === name ? input : { ...input, toolName: handler });
+  const effective = handler === name ? input : { ...input, toolName: handler };
+  return effective.previewed
+    ? buildPreviewPresentation(effective)
+    : buildToolStepPresentation(effective);
+}
+
+/**
+ * A previewed step is done under the preview title, "not run". Its subject
+ * comes from the arguments alone, and it carries no file, diff or card field:
+ * nothing exists that they could name.
+ */
+function buildPreviewPresentation(input: ToolPresentationInput): MessagePresentation {
+  const { rawOutput: _rawOutput, ...call } = input;
+  const facts = collectStepFacts({ ...call, phase: "completed" });
+  const { toolName, description, command } = facts;
+  const mcpServer = mcpServerLabel(toolName);
+  // A completed step may name its file from the result; a preview has only the arguments.
+  const named =
+    (description ?? (typeof input.args?.title === "string" ? input.args.title.trim() : "")) ||
+    (toolName.startsWith("mcp_") ? resolveMcpRailTitle(input.toolName) : "");
+  const subtitlePhrase =
+    resolveStepSubtitlePhrase(facts) ?? (named ? textPhrase(named) : undefined);
+  const titlePhrase: DisplayPhrase = { key: PREVIEW_TITLE_KEY };
+  const summaryPhrase = subtitlePhrase ?? textPhrase("");
+  const outcomePhrase = phrase("outcome.not_run");
+  const program = shellProgram(facts.displayToolName, command);
+  const phrases = catalogPhrases({
+    title: titlePhrase,
+    subtitle: subtitlePhrase,
+    summary: summaryPhrase,
+    outcome: outcomePhrase
+  });
+  return {
+    kind: "tool",
+    phase: "completed",
+    title: renderBasePhrase(titlePhrase),
+    summary: renderBasePhrase(summaryPhrase),
+    outcome: renderBasePhrase(outcomePhrase),
+    ...(phrases ? { phrases } : {}),
+    icon: resolveToolPresentationIcon(input.toolName),
+    ...(subtitlePhrase ? { subtitle: renderBasePhrase(subtitlePhrase) } : {}),
+    ...(mcpServer ? { mcpServer } : {}),
+    ...(command ? { command } : {}),
+    ...(program ? { program } : {}),
+    ...(input.argsPreview ? { argsPreview: input.argsPreview } : {}),
+    ...(input.startedAt ? { startedAt: input.startedAt } : {}),
+    ...(input.completedAt ? { completedAt: input.completedAt } : {})
+  };
 }
 
 /** What `buildToolStepPresentation` resolves once per step, before it words title, subtitle and summary. */

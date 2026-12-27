@@ -285,11 +285,55 @@ function finishToolCallStep(
   });
   if (subAgentId) bridge.liveTurnTracker.setStepFields(toolCallId, { subAgentId });
   const browser =
-    resultEvent.toolName === "browser"
+    resultEvent.toolName === "browser" && !resultEvent.simulated
       ? browserStepFacts({ args, output: resultEvent.output, images: detail?.images })
       : undefined;
   if (browser) bridge.liveTurnTracker.setStepFields(toolCallId, { browser });
   bridge.syncLiveTurnPresentation();
+}
+
+/**
+ * A previewed call settles as a done step that claims nothing: its result text
+ * is for the model, so it gives the row no body, sources, files or detail.
+ */
+function settlePreview(
+  bridge: AgentEventBridge,
+  resultEvent: ToolResultAgentEvent,
+  args: Record<string, unknown> | undefined
+): void {
+  const { toolName, toolCallId, output, outcome } = resultEvent;
+  const presentation = buildToolPresentation({
+    toolName,
+    ...(args ? { args } : {}),
+    phase: "completed",
+    completedAt: Date.now(),
+    previewed: true
+  });
+  bridge.store.applyToolMessage(
+    "",
+    toolName,
+    toolCallId,
+    undefined,
+    undefined,
+    outcome,
+    presentation,
+    output
+  );
+  if (toolCallId) {
+    finishToolCallStep(bridge, resultEvent, toolCallId, {
+      args,
+      resultSummary: "",
+      failed: false,
+      phase: "completed",
+      diffStats: null,
+      presentation,
+      mcpAppBinding: undefined,
+      detail: undefined,
+      subAgentId: undefined
+    });
+  }
+  bridge.store.recordHarnessToolOutcome(outcome);
+  bridge.store.setActiveTool(null);
 }
 
 function settleToolResult(
@@ -299,6 +343,7 @@ function settleToolResult(
 ): void {
   const args = resultEvent.toolCallId ? resolveCallArgs(bridge, resultEvent.toolCallId) : undefined;
   if (resultEvent.toolCallId) bridge.toolCallArgs.delete(resultEvent.toolCallId);
+  if (resultEvent.simulated) return settlePreview(bridge, resultEvent, args);
   const body = resolveResultBody(resultEvent, args, summaryOverride);
   const resultSummary = body.text;
   const facts = settledResultFacts(resultEvent, args, resultSummary);
