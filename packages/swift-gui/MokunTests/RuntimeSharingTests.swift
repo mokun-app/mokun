@@ -244,7 +244,9 @@ final class RuntimeAttachFlowTests: XCTestCase {
             RuntimeManager.RuntimeBundle(entry: script.path, root: folder.path, nodeModulesPath: nil, buildHash: nil)
         )
         manager.runtimeHealth = { _, _ in
-            RuntimeHealthPayload(ok: true, buildHash: nil, protocolVersion: protocolVersion, instanceId: "one")
+            RuntimeHealthPayload(
+                ok: true, buildHash: nil, protocolVersion: protocolVersion, instanceId: "one", sandboxFloor: "require"
+            )
         }
         return manager
     }
@@ -269,6 +271,7 @@ final class RuntimeAttachFlowTests: XCTestCase {
         XCTAssertEqual(manager.port, 9)
         XCTAssertEqual(manager.authToken, "test-token")
         XCTAssertTrue(manager.servesAttachedRuntime)
+        XCTAssertEqual(manager.activeSandboxFloor, "require")
 
         incumbent.terminate()
         let deadline = Date().addingTimeInterval(3)

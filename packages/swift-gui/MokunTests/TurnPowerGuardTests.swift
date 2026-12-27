@@ -18,12 +18,31 @@ final class TurnPowerGuardTests: XCTestCase {
         XCTAssertNil(state.observe(busy: true, now: t0.addingTimeInterval(5)))
     }
 
-    func testARunOrADownloadKeepsTheMacAwake() {
-        let needs = { (json: String) in RuntimeBusyProbe.needsAwake(activityJSON: Data(json.utf8)) }
-        XCTAssertTrue(needs(#"{"busy":true,"downloading":false}"#))
-        XCTAssertTrue(needs(#"{"busy":false,"downloading":true}"#))
-        XCTAssertFalse(needs(#"{"busy":false,"downloading":false}"#))
-        XCTAssertFalse(needs("{}"))
+    private func needsAwake(_ json: String, chatBusy: Bool? = false) async -> Bool {
+        await RuntimeBusyProbe.needsAwake(activityJSON: Data(json.utf8)) { chatBusy }
+    }
+
+    func testARunOrADownloadKeepsTheMacAwake() async {
+        let cases: [(json: String, chatBusy: Bool?, awake: Bool)] = [
+            (#"{"busy":true,"downloading":false}"#, false, true),
+            (#"{"busy":false,"downloading":true}"#, false, true),
+            (#"{"busy":false,"downloading":false}"#, false, false),
+            ("{}", false, false),
+            (#"{"busy":true,"downloading":false,"work":"waiting"}"#, false, true),
+            (#"{"busy":true,"downloading":false,"work":"idle"}"#, false, true),
+            (#"{"busy":true,"downloading":false,"work":"working"}"#, true, true),
+            (#"{"busy":true,"downloading":false,"work":"working"}"#, nil, true),
+            (#"{"busy":true,"downloading":true,"work":"working"}"#, false, true),
+        ]
+        for (json, chatBusy, expected) in cases {
+            let awake = await needsAwake(json, chatBusy: chatBusy)
+            XCTAssertEqual(awake, expected, "\(json) chatBusy: \(String(describing: chatBusy))")
+        }
+    }
+
+    func testABackgroundPassAloneLetsTheMacSleep() async {
+        let awake = await needsAwake(#"{"busy":true,"downloading":false,"work":"working"}"#)
+        XCTAssertFalse(awake)
     }
 
     func testIdleNeverAcquires() {

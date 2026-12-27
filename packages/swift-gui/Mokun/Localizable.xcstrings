@@ -1042,6 +1042,40 @@
         }
       }
     },
+    "Mokun is still working here. Put it to sleep when it is done." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun arbeitet hier noch. Leg das Projekt schlafen, wenn es fertig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun todavía está trabajando aquí. Ponlo en reposo cuando termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun travaille encore ici. Mettez le projet en veille une fois qu’il a terminé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここでは Mokun がまだ作業中です。終わってからスリープさせてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mokun 仍在此处工作。等它完成后再让项目休眠。"
+          }
+        }
+      }
+    },
     "Mokun looks for a new version once a day and asks before it installs one." : {
       "localizations" : {
         "de" : {
@@ -17074,40 +17108,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从容地开启崭新的一天。"
-          }
-        }
-      }
-    },
-    "A chat here is working. Put it to sleep when it is done." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier arbeitet gerade ein Chat. Leg das Projekt schlafen, wenn er fertig ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un chat de aquí está trabajando. Ponlo en reposo cuando termine."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un chat est en cours de travail ici. Mettez le projet en veille une fois terminé."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ここではチャットが作業中です。終わってからスリープさせてください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此处有聊天正在工作。等它完成后再让项目休眠。"
           }
         }
       }
@@ -146230,6 +146230,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此文件夹未被接受。"
+          }
+        }
+      }
+    },
+    "This folder's runtime was started by another Mokun client and always sandboxes commands." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Runtime dieses Ordners wurde von einem anderen Mokun-Client gestartet und führt Befehle immer in der Sandbox aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro cliente de Mokun inició el runtime de esta carpeta, que siempre ejecuta los comandos en la sandbox."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le runtime de ce dossier a été démarré par un autre client Mokun et exécute toujours les commandes dans le bac à sable."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このフォルダのランタイムは別の Mokun クライアントが起動したもので、コマンドは常にサンドボックスで実行されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件夹的运行时由另一个 Mokun 客户端启动，始终在沙盒中运行命令。"
           }
         }
       }

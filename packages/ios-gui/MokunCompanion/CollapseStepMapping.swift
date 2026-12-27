@@ -120,6 +120,7 @@ extension TurnStepSnapshot {
             toolName: toolName,
             argsPreview: argsPreview,
             targetPath: targetPath,
+            mcpServer: mcpServer,
             startedAt: startedAt,
             completedAt: completedAt,
             thinkingDurationMs: thinkingDurationMs,
@@ -144,6 +145,7 @@ extension TurnStepSnapshot {
         next.toolName = rail.toolName
         next.argsPreview = rail.argsPreview
         next.targetPath = rail.targetPath
+        next.mcpServer = rail.mcpServer
         next.subAgentId = rail.subAgentId
         next.startedAt = rail.startedAt
         next.completedAt = rail.completedAt

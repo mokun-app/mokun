@@ -38,6 +38,7 @@ final class CompanionRailRowFactsTests: XCTestCase {
             && Mirror(reflecting: $0.value).children.isEmpty }
         XCTAssertEqual(unset.compactMap(\.label), [], "the fixture must set every field")
         XCTAssertEqual(step.applyingRailStep(step.asRailStep), step)
+        XCTAssertEqual(step.asRailStep.mcpServer, "Garden")
         XCTAssertEqual(step.withReasoning("why"), step)
         var rail = step.asRailStep
         rail.title = "Wrote plan.md"

@@ -53,6 +53,8 @@ extension RuntimeManager {
         let host: RuntimeHost
         let port: Int
         let token: String
+        /// Set for an attached runtime only: what its `/health` says it enforces.
+        let sandboxFloor: String?
         var lastUsed: Date
         /// The project the runtime serves now: a chat runtime serves every chat
         /// project and switches between them by IPC (`openChatProject`), never
@@ -61,7 +63,7 @@ extension RuntimeManager {
 
         init(
             key: String, workspace: URL, mode: MokunSurfaceMode, host: RuntimeHost, port: Int, token: String,
-            served: URL? = nil
+            served: URL? = nil, sandboxFloor: String? = nil
         ) {
             self.key = key
             self.workspace = workspace
@@ -69,6 +71,7 @@ extension RuntimeManager {
             self.host = host
             self.port = port
             self.token = token
+            self.sandboxFloor = sandboxFloor
             self.lastUsed = Date()
             self.served = served ?? workspace
         }
@@ -107,6 +110,11 @@ extension RuntimeManager {
     var servesAttachedRuntime: Bool {
         guard let activeKey, let pooled = pool[activeKey] else { return false }
         return pooled.isAttached
+    }
+
+    /// The shell sandbox floor of the window's runtime, when another client started it.
+    var activeSandboxFloor: String? {
+        activeKey.flatMap { pool[$0]?.sandboxFloor }
     }
 
     /// A runtime's process ended: it leaves the pool, and only the active one surfaces as a crash.

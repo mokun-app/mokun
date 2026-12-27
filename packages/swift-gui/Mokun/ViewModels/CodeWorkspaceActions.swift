@@ -143,8 +143,18 @@ struct CodeWorkspaceActions {
 
     func sleep(root: String) {
         guard sleepVerdict(ofRoot: root) == .allowed else { return }
-        runtimeManager.sleepRuntime(workspace: URL(fileURLWithPath: root))
-        model.refreshBusy(runtimeManager: runtimeManager)
+        let workspace = URL(fileURLWithPath: root)
+        Task {
+            if let endpoint = runtimeManager.codeEndpoint(for: workspace) {
+                let busy = await RuntimeBusyProbe.fetch(port: endpoint.port, token: endpoint.token)
+                // The answer takes a moment: the terminal and the chats are judged again with it.
+                if let reason = sleepVerdict(ofRoot: root).confirmed(runtimeBusy: busy).disabledReason {
+                    return appState.showToast(reason, isError: false)
+                }
+            }
+            runtimeManager.sleepRuntime(workspace: workspace)
+            model.refreshBusy(runtimeManager: runtimeManager)
+        }
     }
 
     /// Waits for the window's connection to belong to `root`'s runtime, up to the switch gate's own limit.

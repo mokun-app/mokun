@@ -34,6 +34,8 @@ struct RuntimeHealthPayload: Equatable {
     let buildHash: String?
     let protocolVersion: Int?
     var instanceId: String? = nil
+    /// The least strict shell sandbox mode the runtime allows; nil = none.
+    var sandboxFloor: String? = nil
 }
 
 enum RuntimeHealthProbe {
@@ -52,7 +54,8 @@ enum RuntimeHealthProbe {
             ok: json["ok"] as? Bool ?? false,
             buildHash: json["buildHash"] as? String,
             protocolVersion: json["protocolVersion"] as? Int,
-            instanceId: json["instanceId"] as? String
+            instanceId: json["instanceId"] as? String,
+            sandboxFloor: json["sandboxFloor"] as? String
         )
     }
 

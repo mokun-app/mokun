@@ -153,7 +153,7 @@ struct ChatPlusSheet: View {
                     ChatPlusChoice(id: $0.id, label: $0.label, systemImage: $0.systemImage, enabled: $0.enabled)
                 },
                 selection: ChatThinkingChoices.effectiveMode(
-                    api.chatThinkingMode, caps: api.state.chatThinkingCapabilities, effective: api.state.chatThinkingEffective)
+                    api.chatThinkingMode, effective: api.state.chatThinkingEffective)
             ) { id in Task { await api.setThinkingMode(id) } }
         case .approvals:
             ChatPlusChoiceList(

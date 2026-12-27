@@ -42,7 +42,7 @@ enum RuntimePoolSizing {
         return status == 0 ? info.ri_phys_footprint : nil
     }
 
-    /// The runtimes to evict, never one that is mid-run. `isBusy` asks a runtime itself (nil: no answer,
+    /// The runtimes to evict, never one with work under way. `isBusy` asks a runtime itself (nil: no answer,
     /// treated as busy: a runtime that cannot answer may still be working); only runtimes that would
     /// otherwise be victims are asked, and a busy one is replaced by the next idle candidate.
     nonisolated static func idleVictims(
@@ -73,8 +73,8 @@ enum RuntimePoolSizing {
     }
 }
 
-/// Whether one runtime has a chat in the middle of a run, asked of the runtime itself
-/// (`GET /api/activity`; the full `GET /api/state` snapshot only where the per-chat rows are needed).
+/// What one runtime is in the middle of, asked of the runtime itself. `GET /api/activity` `busy`: stopping it would
+/// lose something (a chat or any background work). The per-chat rows come from the full `GET /api/state` snapshot.
 enum RuntimeBusyProbe {
     /// @provenance design: a switch waits for this at most; a runtime that has not answered by then counts as busy.
     static let timeout: TimeInterval = 2
@@ -108,18 +108,29 @@ enum RuntimeBusyProbe {
         await get("api/activity", port: port, token: token).flatMap { flag("busy", activityJSON: $0) }
     }
 
-    /// Whether the Mac should not fall asleep: a run, or a model that is being downloaded.
+    /// Whether the Mac should not fall asleep: a chat mid-run, or a model that is being downloaded.
     static func needsAwake(port: Int, token: String) async -> Bool {
         guard let data = await get("api/activity", port: port, token: token) else { return false }
-        return needsAwake(activityJSON: data)
+        return await needsAwake(activityJSON: data) {
+            await fetchState(port: port, token: token).flatMap { isBusy(stateJSON: $0) }
+        }
     }
 
-    static func needsAwake(activityJSON data: Data) -> Bool {
-        flag("busy", activityJSON: data) == true || flag("downloading", activityJSON: data) == true
+    /// `busy` also covers background passes (indexing, syncing), which must not hold the Mac awake: while the
+    /// runtime's `work` says `working`, only its chat rows (`chatBusy`; nil: no answer) tell the two apart.
+    static func needsAwake(activityJSON data: Data, chatBusy: @Sendable () async -> Bool?) async -> Bool {
+        if flag("downloading", activityJSON: data) == true { return true }
+        guard flag("busy", activityJSON: data) == true else { return false }
+        guard field("work", activityJSON: data) as? String == "working" else { return true }
+        return await chatBusy() != false
     }
 
     private static func flag(_ name: String, activityJSON data: Data) -> Bool? {
-        (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?[name] as? Bool
+        field(name, activityJSON: data) as? Bool
+    }
+
+    private static func field(_ name: String, activityJSON data: Data) -> Any? {
+        (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?[name]
     }
 
     private static func get(_ path: String, port: Int, token: String) async -> Data? {

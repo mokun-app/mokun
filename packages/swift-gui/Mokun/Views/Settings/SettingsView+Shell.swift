@@ -40,6 +40,10 @@ extension SettingsView {
 
     @ViewBuilder
     func shellSandboxSection(_ s: AppSettings) -> some View {
+        let sandbox = SandboxModePresentation.make(
+            stored: s.shellOsSandboxMode, runtimeFloor: runtimeManager.activeSandboxFloor
+        )
+        let sandboxOff = sandbox.shown == "off"
         settingsSection(
             String(localized: "Shell commands"),
             subtitle: String(localized: "What commands the agent runs in this project may do on their own.")
@@ -53,42 +57,56 @@ extension SettingsView {
             settingsPickerRow(
                 String(localized: "Sandbox"),
                 detail: String(localized: "A macOS boundary around each command: it can only change files in this project, temporary folders and package caches. “Always” refuses to run a command when the sandbox cannot start."),
-                selection: binding(\.shellOsSandboxMode),
+                selection: sandboxSelection(sandbox),
                 options: [
                     SettingsSegmentOption(value: "prefer", label: String(localized: "When available")),
                     SettingsSegmentOption(value: "require", label: String(localized: "Always")),
                     SettingsSegmentOption(value: "off", label: String(localized: "Off"))
                 ]
             )
+            .disabled(sandbox.isLocked)
+            .opacity(sandbox.isLocked ? 0.55 : 1)
+            if let reason = sandbox.lockReason {
+                settingsNote(reason)
+            }
 
             SettingsToggleRow(
                 title: String(localized: "Allow internet access"),
                 detail: String(localized: "Off keeps the sandbox offline outside the built-in registry list — private npm registries, fonts, CDNs and brew need this (or a per-command approve). npm, pip and cargo installs already work; risky commands still ask. Services on this computer (localhost) stay reachable, including databases and HTTP proxies — except SOCKS/Tor proxies, the Docker TCP port (unless Docker access is on) and the ports of this app and your configured model servers."),
                 isOn: binding(\.shellSandboxFullNetwork),
-                isEnabled: s.shellOsSandboxMode != "off"
+                isEnabled: !sandboxOff
             )
 
             SettingsToggleRow(
                 title: String(localized: "Allow local servers"),
                 detail: String(localized: "Lets sandboxed commands run a dev server the agent can open in the browser pane. A server that listens on all interfaces is reachable from your network, like one you start yourself."),
                 isOn: binding(\.shellSandboxLocalServers),
-                isEnabled: s.shellOsSandboxMode != "off"
+                isEnabled: !sandboxOff
             )
 
             SettingsToggleRow(
                 title: String(localized: "Allow Docker access"),
                 detail: String(localized: "Lets sandboxed commands reach the Docker daemon and read the registry auth config. The socket is daemon-level power — off keeps docker commands asking to leave the sandbox."),
                 isOn: binding(\.shellSandboxDockerAccess),
-                isEnabled: s.shellOsSandboxMode != "off"
+                isEnabled: !sandboxOff
             )
 
             settingsPickerRow(String(localized: "Project files"), selection: binding(\.shellSandboxFilesystem), options: [
                 SettingsSegmentOption(value: "workspace-write", label: String(localized: "Can be changed")),
                 SettingsSegmentOption(value: "read-only", label: String(localized: "Read-only"))
             ])
-            .disabled(s.shellOsSandboxMode == "off")
-            .opacity(s.shellOsSandboxMode == "off" ? 0.55 : 1)
+            .disabled(sandboxOff)
+            .opacity(sandboxOff ? 0.55 : 1)
         }
+    }
+
+    /// A locked picker shows the enforced mode and never writes over the stored one.
+    private func sandboxSelection(_ sandbox: SandboxModePresentation) -> Binding<String> {
+        let stored = binding(\.shellOsSandboxMode)
+        return Binding(
+            get: { sandbox.shown },
+            set: { if !sandbox.isLocked { stored.wrappedValue = $0 } }
+        )
     }
 
     // MARK: - Supply chain (per project)

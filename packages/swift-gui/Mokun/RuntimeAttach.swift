@@ -54,6 +54,25 @@ enum RuntimeAttach {
     }
 }
 
+/// The sandbox mode Settings shows: the stored choice, unless the runtime enforces a stricter one.
+struct SandboxModePresentation: Equatable {
+    let shown: String
+    let isLocked: Bool
+    let lockReason: String?
+
+    static func make(stored: String, runtimeFloor: String?) -> SandboxModePresentation {
+        guard runtimeFloor == "require" else {
+            let raised = runtimeFloor == "prefer" && stored == "off"
+            return SandboxModePresentation(shown: raised ? "prefer" : stored, isLocked: false, lockReason: nil)
+        }
+        return SandboxModePresentation(
+            shown: "require",
+            isLocked: true,
+            lockReason: String(localized: "This folder's runtime was started by another Mokun client and always sandboxes commands.")
+        )
+    }
+}
+
 /// The folder and surface one spawn or attach is for.
 struct RuntimeRequest {
     let workspace: URL
@@ -86,12 +105,14 @@ extension RuntimeManager {
         case .attach(let buildDrift):
             guard let lease, let port = lease.port, let token = lease.token else { return .retry }
             if buildDrift { NSLog("[mokun] attached to a runtime of another build (%@)", lease.buildHash ?? "?") }
-            return await connectAttached(lease: lease, port: port, token: token, for: request)
+            return await connectAttached(
+                lease: lease, port: port, token: token, sandboxFloor: health?.sandboxFloor, for: request
+            )
         }
     }
 
     private func connectAttached(
-        lease: RuntimeLeaseRecord, port: Int, token: String, for request: RuntimeRequest
+        lease: RuntimeLeaseRecord, port: Int, token: String, sandboxFloor: String?, for request: RuntimeRequest
     ) async -> RuntimeAttachOutcome {
         identityMismatch = nil
         if let base = URL(string: "http://127.0.0.1:\(port)") {
@@ -114,7 +135,8 @@ extension RuntimeManager {
             host: .attached(handle),
             port: port,
             token: token,
-            served: request.workspace
+            served: request.workspace,
+            sandboxFloor: sandboxFloor
         ))
     }
 

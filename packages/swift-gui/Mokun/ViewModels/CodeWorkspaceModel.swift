@@ -19,7 +19,7 @@ enum CodeChatRoute: Equatable {
     }
 }
 
-/// Whether "Put to sleep" is offered for a workspace; a working chat or a running terminal is never the price of a slot.
+/// Whether "Put to sleep" is offered for a workspace; running work or a running terminal is never the price of a slot.
 enum CodeSleepVerdict: Equatable {
     case allowed
     case working
@@ -29,7 +29,7 @@ enum CodeSleepVerdict: Equatable {
     var disabledReason: String? {
         switch self {
         case .allowed: return nil
-        case .working: return String(localized: "A chat here is working. Put it to sleep when it is done.")
+        case .working: return String(localized: "Mokun is still working here. Put it to sleep when it is done.")
         case .terminalRunning:
             return String(localized: "A terminal is still running here. Close its tab to put the project to sleep.")
         case .alreadyAsleep: return String(localized: "Already asleep")
@@ -51,6 +51,12 @@ enum CodeSleepVerdict: Equatable {
         let isActive = root == activeRoot.map(SessionListCatalog.standardizedRoot)
         if isActive ? activeIsWorking : busyRoots.contains(root) { return .working }
         return terminalRoots.map(SessionListCatalog.standardizedRoot).contains(root) ? .terminalRunning : .allowed
+    }
+
+    /// The verdict at the click: the runtime's `/api/activity` `busy` also covers work no chat row shows (script
+    /// runs, shell tasks, index passes). No answer counts as busy, as for eviction.
+    func confirmed(runtimeBusy: Bool?) -> CodeSleepVerdict {
+        self == .allowed && runtimeBusy != false ? .working : self
     }
 }
 

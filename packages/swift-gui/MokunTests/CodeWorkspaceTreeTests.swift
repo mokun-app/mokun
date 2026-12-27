@@ -170,6 +170,14 @@ final class CodeWorkspaceTreeTests: XCTestCase {
         XCTAssertNotNil(CodeSleepVerdict.working.disabledReason)
     }
 
+    func testTheRuntimesOwnAnswerDecidesAtTheClick() {
+        XCTAssertEqual(CodeSleepVerdict.allowed.confirmed(runtimeBusy: false), .allowed)
+        XCTAssertEqual(CodeSleepVerdict.allowed.confirmed(runtimeBusy: true), .working, "work no chat row shows")
+        XCTAssertEqual(CodeSleepVerdict.allowed.confirmed(runtimeBusy: nil), .working, "no answer is not idle")
+        XCTAssertEqual(CodeSleepVerdict.terminalRunning.confirmed(runtimeBusy: false), .terminalRunning)
+        XCTAssertEqual(CodeSleepVerdict.alreadyAsleep.confirmed(runtimeBusy: true), .alreadyAsleep)
+    }
+
     // MARK: Routing
 
     func testRoutePlan() {
