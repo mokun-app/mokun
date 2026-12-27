@@ -1,4 +1,4 @@
-/** The running conversation: stop, continue, retry, edit, rewind, queue, plan. */
+/** The running conversation: stop, continue, edit, rewind, queue, plan. */
 
 import { availableActionsFor } from "../../../tauri-gui/src/application/message-actions.js";
 import { APPROVAL_MODES, approvalModeChrome } from "../../../tauri-gui/src/domain/approval-mode.js";
@@ -73,18 +73,6 @@ function pickTurn(
     }
   }));
   app.list({ title, items, empty: "No message offers this now" });
-}
-
-function retry(app: App): void {
-  const [latest] = offeredTurns(app, "regenerate");
-  // A code chat offers no regenerate: it rewinds or forks instead.
-  if (!latest) return app.say("Nothing to retry here · /rewind or /fork");
-  app.attempt(() =>
-    app.call("regenerateResponse", {
-      userMessageId: latest.userId,
-      assistantMessageId: latest.message.id
-    })
-  );
 }
 
 function edit(app: App): void {
@@ -210,7 +198,6 @@ export const chatCommands: Command[] = [
       });
     }
   },
-  { name: "retry", description: "Answer the last message again", run: retry },
   { name: "edit", description: "Change an earlier message and run again", run: edit },
   { name: "fork", description: "New chat from an earlier message", run: fork },
   { name: "rewind", description: "Restore files to before a message", run: rewind },
