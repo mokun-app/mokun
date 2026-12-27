@@ -7,9 +7,7 @@
 import type { AgentEventBridge } from "./agent-event-bridge.js";
 import { extractWebCitations, withDeclaredSources } from "../presentation/formatters/citations.js";
 import type { ToolResultAgentEvent } from "../events.js";
-import { normalizeTodoListInput } from "../../tools/todo-list-input.js";
 import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
-import { tagTodosForActiveEpoch } from "../presentation/todo-obligation-scope.js";
 import { truncate } from "../../utils/text-utils.js";
 import {
   buildToolPresentation,
@@ -18,13 +16,15 @@ import {
 } from "../presentation/index.js";
 import { resolveFileChanges } from "../presentation/file-changes.js";
 import { browserStepFacts } from "../presentation/browser-step-card.js";
-import { formatToolResultBody } from "../presentation/formatters/tool-results.js";
-import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
-import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { StepDetail } from "../../contracts/step-detail-types.js";
 import { deriveStepDetail } from "../presentation/display-detail.js";
 import { extractUiDiff } from "../../tools/workspace-write/diff-preview.js";
 import { extractArtifactQualityWidget, extractInlineWidget } from "./event-bridge-tool-widgets.js";
+import {
+  applyTodoListResult,
+  resolveResultBody,
+  type ResultBody
+} from "./event-bridge-tool-result-body.js";
 import {
   declaresCancelledResult,
   isPresentedToolResultError
@@ -39,79 +39,6 @@ function resolveCallArgs(
   if (held) return held;
   const record = bridge.store.getState().toolCallRecords.find((entry) => entry.id === toolCallId);
   return record?.arguments ? parseNormalizedToolArguments(record.arguments) : undefined;
-}
-
-/** A result body as stored text and, where it holds Mokun prose, the catalog phrase behind it. */
-interface ResultBody {
-  text: string;
-  phrase?: DisplayPhrase;
-}
-
-/**
- * Apply a todo-list result to the store's todo state and return the transcript
- * summary. Only the store side effect differs from other tools — the tool's
- * lifecycle (rail step, call record, active tool) settles through the one
- * generic path, or the step stays "running" and pulls every later mid-turn
- * answer above itself on the rail.
- */
-function applyTodoListResult(
-  bridge: AgentEventBridge,
-  resultEvent: ToolResultAgentEvent
-): ResultBody {
-  let todosRaw: unknown;
-  let mergeFlag: unknown;
-  const storedArgs = resultEvent.toolCallId
-    ? bridge.toolCallArgs.get(resultEvent.toolCallId)
-    : undefined;
-  try {
-    const result = JSON.parse(resultEvent.output) as Record<string, unknown>;
-    todosRaw = result.todos;
-    mergeFlag = result.merge;
-  } catch {
-    todosRaw = storedArgs?.todos;
-    mergeFlag = storedArgs?.merge;
-  }
-  if (mergeFlag === undefined) {
-    mergeFlag = storedArgs?.merge;
-  }
-  const previousTodos = bridge.store.getState().todos;
-  const todosInput = todosRaw === "" ? [] : todosRaw;
-  const todos = tagTodosForActiveEpoch(
-    normalizeTodoListInput(todosInput, previousTodos, { merge: mergeFlag }),
-    bridge.store.getState().activeTodoObligationEpochId
-  );
-  if (todos.length === 0 && bridge.store.getState().todos.length > 0) {
-    const ignored = phrase("result.todo_update_ignored");
-    return { text: renderBasePhrase(ignored), phrase: ignored };
-  }
-  // The model's own bookkeeping is applied as sent. Refusing to mark verify
-  // todos done without matching evidence left them open forever when a check
-  // was env-broken, and the open-work gate then held finished runs on them
-  bridge.store.applyTodoUpdate(todos);
-  const done = todos.filter((t) => t.status === "completed").length;
-  const summary = phrase("result.todos_updated", { done, total: todos.length });
-  return { text: `Updated todo list (${done}/${todos.length} done)`, phrase: summary };
-}
-
-/** The airlock's summary (or the todo update's, or the formatter's) with the phrase behind it. */
-function resolveResultBody(
-  resultEvent: ToolResultAgentEvent,
-  args: Record<string, unknown> | undefined,
-  override: ResultBody | undefined
-): ResultBody {
-  if (override) return override;
-  const summary = resultEvent.displaySummary?.trim();
-  if (summary) {
-    return {
-      text: summary,
-      ...(resultEvent.displayPhrase ? { phrase: resultEvent.displayPhrase } : {})
-    };
-  }
-  return formatToolResultBody({
-    toolName: resultEvent.toolName,
-    rawOutput: resultEvent.output,
-    args
-  });
 }
 
 /**
@@ -269,6 +196,11 @@ function finishToolCallStep(
     resultEvent.output,
     failed ? truncate(resultSummary, 500, "") : undefined
   );
+  bridge.liveTurnTracker.ensureTool({
+    toolCallId,
+    toolName: resultEvent.toolName,
+    ...(args ? { args } : {})
+  });
   bridge.liveTurnTracker.completeTool(toolCallId, phase, diffStats ?? undefined, {
     title: presentation.title,
     summary: presentation.summary,

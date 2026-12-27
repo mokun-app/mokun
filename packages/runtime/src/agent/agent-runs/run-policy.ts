@@ -167,15 +167,21 @@ export function pickRunsToArchive(
   return picked;
 }
 
+/** Whether nobody in the app started this run, so its end has to be told. */
+export function isNewsTrigger(kind: AgentRunStartKind): boolean {
+  return UNATTENDED.has(kind) || kind === "external";
+}
+
 /**
- * Whether the end of a run is news: it finished (done or failed), nobody
- * started it by hand, it did not end on "nothing new" and its agent does not
- * mute it. The one reading behind a notification and the unread mark.
+ * Whether the end of a run is news: it finished (done or failed) or could not
+ * start (blocked), nobody started it by hand, it did not end on "nothing new"
+ * and its agent does not mute it. The one reading behind a notification and the
+ * unread mark.
  */
 export function runNotifies(run: AgentRunRecord): boolean {
-  if (!(UNATTENDED.has(run.trigger) || run.trigger === "external")) return false;
+  if (!isNewsTrigger(run.trigger)) return false;
   if (run.quiet || run.notifyMode === "never") return false;
-  return run.status === "completed" || run.status === "failed";
+  return run.status === "completed" || run.status === "failed" || run.status === "blocked";
 }
 
 /** Finished and never opened, nothing to read if quiet. */

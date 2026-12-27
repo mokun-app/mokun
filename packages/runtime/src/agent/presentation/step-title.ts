@@ -43,10 +43,11 @@ function resolveActiveTitle(
   // Arg-dependent titles stay here; everything else is TOOL_RAIL_TITLES.
   if (name === "shell_task") {
     const actionTool = resolveShellTaskHandlerName(args.action);
-    return actionTool ? (resolveRailTitle(actionTool, phase) ?? "shell_task") : "shell_task";
+    const title = actionTool ? resolveRailTitle(actionTool, phase) : undefined;
+    return title ?? (running ? "running_task" : "shell_task");
   }
   if (name.startsWith("mcp_")) return textPhrase(resolveMcpRailTitle(toolName));
-  if (name === "edit_document") return "edited_document";
+  if (name === "edit_document") return running ? "editing_document" : "edited_document";
   if (name === "create_inline_widget") {
     const widgetTitle = typeof args.title === "string" ? args.title.trim() : "";
     if (widgetTitle) return textPhrase(truncateWithin(widgetTitle, 56));

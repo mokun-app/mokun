@@ -74,6 +74,12 @@ describe("runNotifies", () => {
     expect(runNotifies(run({ sessionId: "a", status: "completed", quiet: true }))).toBe(false);
     expect(runNotifies(run({ sessionId: "a", status: "failed", notifyMode: "never" }))).toBe(false);
     expect(runNotifies(run({ sessionId: "a", status: "running" }))).toBe(false);
+    for (const trigger of ["schedule", "folder", "external"] as const) {
+      expect(runNotifies(run({ sessionId: "a", status: "blocked", trigger }))).toBe(true);
+    }
+    for (const muted of [{ notifyMode: "never" as const }, { quiet: true }]) {
+      expect(runNotifies(run({ sessionId: "a", status: "blocked", ...muted }))).toBe(false);
+    }
     expect(runNotifies(run({ sessionId: "a", status: "completed", trigger: "manual" }))).toBe(
       false
     );
@@ -167,7 +173,7 @@ describe("isProblemRun", () => {
     expect(isProblemRun(run({ sessionId: "a", status: "skipped", error: "missed" }))).toBe(true);
     const blocked = run({ sessionId: "b", status: "blocked", error: "model_unreachable:x" });
     expect(isProblemRun(blocked)).toBe(true);
-    expect(isUnreadRun(blocked)).toBe(false);
+    expect(isUnreadRun(blocked)).toBe(true);
     expect(isProblemRun(run({ sessionId: "a", status: "skipped", error: "agent_busy" }))).toBe(
       true
     );

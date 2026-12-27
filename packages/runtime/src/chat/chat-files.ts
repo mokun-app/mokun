@@ -41,7 +41,13 @@ import {
   promotionUnit,
   walkFiles
 } from "./chat-file-walk.js";
+import {
+  keptFileCategory,
+  sessionFileCategory,
+  type ChatFileCategory
+} from "./chat-file-category.js";
 
+export type { ChatFileCategory } from "./chat-file-category.js";
 export { isDesignSeedablePage, promotionUnit, walkFiles } from "./chat-file-walk.js";
 export {
   listProjectArtifacts,
@@ -61,6 +67,8 @@ export {
 export interface ChatFileEntry {
   path: string;
   area: ChatFileArea;
+  /** The group a chat's file list shows it in (`chat-file-category.ts`). */
+  category: ChatFileCategory;
   absolutePath: string;
   size: number;
   modifiedAt: number;
@@ -119,6 +127,7 @@ export function listChatFiles(projectRoot: string, sessionId: string): ChatFiles
         push({
           path: ref,
           area: "session",
+          category: sessionFileCategory(ref),
           absolutePath: abs,
           size: stat.size,
           modifiedAt: stat.mtimeMs,
@@ -135,6 +144,7 @@ export function listChatFiles(projectRoot: string, sessionId: string): ChatFiles
     push({
       path: ref,
       area: "session",
+      category: sessionFileCategory(ref),
       absolutePath: abs,
       size: stat.size,
       modifiedAt: stat.mtimeMs
@@ -145,19 +155,22 @@ export function listChatFiles(projectRoot: string, sessionId: string): ChatFiles
       path.join(libraryRoot, top.name),
       `${CHAT_LIBRARY_DIR}/${top.name}`,
       (abs, ref, stat) => {
+        const origin = libraryOrigin(top, ref);
+        const kept = keptFlags(top, ref, keptMoves);
         push({
           path: ref,
           area: "library",
+          category: keptFileCategory(origin.sourceSessionId === sessionId, kept.keptFrom),
           absolutePath: abs,
           size: stat.size,
           modifiedAt: stat.mtimeMs,
-          ...libraryOrigin(top, ref),
+          ...origin,
           ...originField(top, ref),
-          ...keptFlags(top, ref, keptMoves),
+          ...kept,
           ...(contextRefs.has(ref) ? { inContext: true as const } : {}),
           ...factsOf(
             { projectRoot, entryDir: path.join(libraryRoot, top.name), lineages: top.lineages },
-            libraryOrigin(top, ref).lineage ?? null
+            origin.lineage ?? null
           )
         });
       }

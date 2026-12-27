@@ -9,23 +9,23 @@ import { normalizeSelector, pickSelector } from "../../tools/tool-selectors.js";
 import type { StepTitleKey } from "../../display-catalog/step-titles-en.js";
 
 /**
- * A tool's title per outcome. `running` is absent for tools whose one title fits
- * both states. `failed` and `cancelled` are complete titles that need no
+ * A tool's title per outcome. `running` reads as ongoing and `done` as
+ * finished. `failed` and `cancelled` are complete titles that need no
  * conjugated verb; a tool with neither gets the neutral step titles.
  */
 export interface ToolRailTitle {
-  running?: StepTitleKey;
+  running: StepTitleKey;
   done: StepTitleKey;
   failed: StepTitleKey;
   cancelled: StepTitleKey;
 }
 
 export const entry = (
-  running: StepTitleKey | undefined,
+  running: StepTitleKey,
   done: StepTitleKey,
   failed: StepTitleKey,
   cancelled: StepTitleKey
-): ToolRailTitle => ({ ...(running ? { running } : {}), done, failed, cancelled });
+): ToolRailTitle => ({ running, done, failed, cancelled });
 
 export interface SelectorTitles {
   /** The call's selector value, normalized; "" when it names none. */
@@ -36,6 +36,7 @@ export interface SelectorTitles {
 
 /** An Office tool in `append` / `patch` mode changes the file it earlier created. */
 function officeEditTitles(
+  running: StepTitleKey,
   done: StepTitleKey,
   failed: StepTitleKey,
   cancelled: StepTitleKey
@@ -45,7 +46,7 @@ function officeEditTitles(
       const mode = normalizeSelector(args.mode);
       return mode === "append" || mode === "patch" ? "edit" : "";
     },
-    titles: { edit: entry(undefined, done, failed, cancelled) }
+    titles: { edit: entry(running, done, failed, cancelled) }
   };
 }
 
@@ -256,7 +257,10 @@ export const TOOL_SELECTOR_TITLES: Readonly<Record<string, SelectorTitles>> = {
           ["metric-strip", "metrics"],
           ["timeline", "timeline"]
         ] as const
-      ).map(([kind, title]) => [kind, entry(title, title, "failed_widget", "cancelled_widget")])
+      ).map(([kind, title]) => [
+        kind,
+        entry("building_widget", title, "failed_widget", "cancelled_widget")
+      ])
     )
   },
   web_search: {
@@ -285,16 +289,23 @@ export const TOOL_SELECTOR_TITLES: Readonly<Record<string, SelectorTitles>> = {
   create_whiteboard_artifact: {
     select: (args) => (Array.isArray(args.ops) && args.ops.length > 0 ? "edit" : ""),
     titles: {
-      edit: entry(undefined, "edited_board", "failed_whiteboard", "cancelled_whiteboard")
+      edit: entry("editing_board", "edited_board", "failed_whiteboard", "cancelled_whiteboard")
     }
   },
-  create_document: officeEditTitles("edited_word_doc", "failed_word_doc", "cancelled_word_doc"),
+  create_document: officeEditTitles(
+    "editing_word_doc",
+    "edited_word_doc",
+    "failed_word_doc",
+    "cancelled_word_doc"
+  ),
   create_spreadsheet: officeEditTitles(
+    "editing_workbook",
     "edited_workbook",
     "failed_excel_workbook",
     "cancelled_excel_workbook"
   ),
   create_presentation: officeEditTitles(
+    "editing_presentation",
     "edited_presentation",
     "failed_presentation",
     "cancelled_presentation"
@@ -302,15 +313,20 @@ export const TOOL_SELECTOR_TITLES: Readonly<Record<string, SelectorTitles>> = {
   workplan: {
     select: (args) => normalizeSelector(args.scope),
     titles: {
-      project_map: entry(undefined, "project_map", "failed_project_map", "cancelled_project_map")
+      project_map: entry(
+        "mapping_project",
+        "project_map",
+        "failed_project_map",
+        "cancelled_project_map"
+      )
     }
   },
   workspace_read: {
     select: (args) => normalizeSelector(args.view),
     titles: {
-      skeleton: entry(undefined, "read_skeleton", "failed_overview", "cancelled_overview"),
-      excerpt: entry(undefined, "read_excerpt", "failed_read", "cancelled_read"),
-      reduce: entry(undefined, "reduced_read", "failed_condense", "cancelled_condense")
+      skeleton: entry("reading_outline", "read_skeleton", "failed_overview", "cancelled_overview"),
+      excerpt: entry("reading_excerpt", "read_excerpt", "failed_read", "cancelled_read"),
+      reduce: entry("reducing", "reduced_read", "failed_condense", "cancelled_condense")
     }
   }
 };

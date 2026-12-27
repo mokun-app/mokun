@@ -1,3 +1,4 @@
+import { migrateTurnPresentations } from "../../agent/presentation/turn-presentation-migrate.js";
 import { restoreSessionMessages, restoreTodosFromSession } from "../../sessions/session-restore.js";
 import {
   exportSessionJson,
@@ -28,6 +29,11 @@ import {
 import { authoredAnswerText } from "../../utils/authored-answer-text.js";
 import { withFullStepDetail } from "../step-detail-fetch.js";
 import type { SessionProcessorContext } from "./session-processor-types.js";
+
+/** A record read without a migrating loader, restored the way those loaders return it. */
+function restoreMigrated(messages: Parameters<typeof restoreSessionMessages>[0], prefix: string) {
+  return migrateTurnPresentations(restoreSessionMessages(messages, prefix)).messages;
+}
 
 /** An answer with the text it was authored with; other rows as they are. */
 function asAuthored(message: StoreMessage): StoreMessage {
@@ -77,7 +83,7 @@ export function handlePeekSession(context: SessionProcessorContext, params: unkn
   }
   const session = read(id);
   if (!session) throw new Error(`Session not found: ${id}`);
-  const restored = restoreSessionMessages(session.messages, `peek-${id}`);
+  const restored = restoreMigrated(session.messages, `peek-${id}`);
   // Turn-Fidelity Plane + viewport: peek matches the open snapshot budget.
   const light = project(restored);
   const { messages, olderAvailable } = applyTranscriptViewport(
@@ -184,7 +190,7 @@ export function handleFetchOlderMessages(
     } else {
       const session = deps.loadSession(id);
       if (!session) throw new Error(`Session not found: ${id}`);
-      messages = restoreSessionMessages(session.messages, `older-${id}`);
+      messages = restoreMigrated(session.messages, `older-${id}`);
     }
   }
   return olderPageResult(
@@ -231,7 +237,7 @@ export function handleLoadSession(context: SessionProcessorContext, params: unkn
   }
   const session = deps.loadSession(id);
   if (!session) throw new Error(`Session not found: ${id}`);
-  const restored = restoreSessionMessages(session.messages, `session-${id}`);
+  const restored = restoreMigrated(session.messages, `session-${id}`);
   deps.store.beginSession({
     sessionId: id,
     // Headless fallback: no settings to resolve the chat's pick against.

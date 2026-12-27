@@ -24,6 +24,7 @@ import { agentTrustOf } from "./agent-consent.js";
 import { folderPathProblem } from "./folder-scope.js";
 import { agentRunHub, type RunHubHost } from "./agent-run-hub.js";
 import type { ModelEndpoints, ProjectToolServers } from "./run-host-views.js";
+import { entryNotifyMode } from "./agent-trigger-state.js";
 
 /** What the preflight asks of its host beyond the run hub: the model server and the project's tool servers. */
 export interface PreflightHost extends RunHubHost {
@@ -133,6 +134,7 @@ export async function blockIfPreflightFails(
       problems,
       reason,
       blockedKey: configKey,
+      notifyMode: entryNotifyMode(entry),
       ...(input.scheduledFor ? { scheduledFor: input.scheduledFor } : {})
     });
   }
@@ -165,7 +167,8 @@ export function blockIfUntrusted(
     trigger: input.kind,
     problems,
     reason,
-    blockedKey: agentConfigKey(entry)
+    blockedKey: agentConfigKey(entry),
+    notifyMode: entryNotifyMode(entry)
   });
   return { status: "blocked", reason, problems };
 }

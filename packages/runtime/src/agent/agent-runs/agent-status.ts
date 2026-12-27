@@ -7,7 +7,6 @@ import { agentConfigKey } from "./preflight.js";
 import { agentsTray } from "./tray-summary.js";
 import { withAgentsStatusText } from "./agent-wire-text.js";
 import { alwaysAllowRule } from "./dry-run.js";
-import { isUnreadRun } from "./run-policy.js";
 import { toolNameLabel } from "./grant-label.js";
 import type { AgentDiagnosticWire } from "./agents-wire.js";
 import type { AppSettings } from "../../settings/app-settings.js";
@@ -37,7 +36,7 @@ import { agentTrustOf } from "./agent-consent.js";
 import type { AgentRunLedger } from "./agent-run-ledger.js";
 import type { LedgerRun } from "./agent-run-ledger-doc.js";
 import { pendingByAgent } from "./agent-status-pending.js";
-import { latestDidNotRun, recentEnds, runsByAgent } from "./agent-status-runs.js";
+import { latestDidNotRun, recentEnds, runsByAgent, unreadRuns } from "./agent-status-runs.js";
 
 /** @provenance cap Agents one status carries; it rides every state snapshot. */
 const MAX_STATUS_AGENTS = 64;
@@ -249,7 +248,7 @@ export function composeAgentsStatus(
   const needsTrust = view.agents.filter((a) => a.trust !== undefined && a.trust !== "trusted");
   const status = {
     waiting,
-    unreadCount: runs.filter(isUnreadRun).length,
+    unreadCount: unreadRuns(runs).length,
     paused: ctx.settings.agentsPaused === true,
     nextRuns: view.nextRuns,
     agents,

@@ -97,4 +97,71 @@ describe("paged read of a stored legacy chat", () => {
 
     expect(row?.presentation?.subAgentId).toBe("agent-7");
   });
+
+  it("builds a run whose start, progress and end lines fall on different pages", () => {
+    save("harbour", [
+      { role: "user", text: "send a helper" },
+      { role: "system", text: "▶ Sub-agent started: Otter — chart the harbour" },
+      { role: "user", text: "how is it going" },
+      { role: "system", text: "▸ [Otter]: workspace_read(docs/harbour.md)" },
+      { role: "user", text: "and now" },
+      { role: "system", text: "✓ Sub-agent completed: Otter" },
+      { role: "assistant", text: "Done." }
+    ]);
+    const expected = full("harbour");
+    expect(expected[1]?.subAgentRun?.steps).toHaveLength(1);
+    expect(expected[3]?.audience).toBe("control");
+
+    for (let limit = 1; limit <= 3; limit += 1) {
+      for (let before = 2; before <= expected.length + 1; before += 1) {
+        const end = before - 1;
+        expect(page("harbour", before, limit)).toEqual(
+          expected.slice(Math.max(0, end - limit), end)
+        );
+      }
+    }
+  });
+});
+
+describe("paged read of rows stored in old shapes", () => {
+  const OLD_SHAPES: Row[] = [
+    { role: "assistant", text: "", toolCalls: call("p1", "read_file", { path: "north.csv" }) },
+    readRow("p1"),
+    { role: "assistant", text: "Read before any request." },
+    { role: "system", text: "Generation stopped by user." },
+    { role: "user", text: "compare the two tide tables" },
+    { role: "assistant", text: "", toolCalls: call("c1", "read_file", { path: "north.csv" }) },
+    readRow("c1", {
+      presentation: { kind: "tool", phase: "running", title: "T", summary: "S", icon: "read" }
+    }),
+    readRow("c1"),
+    { role: "tool", text: "no ids" },
+    {
+      role: "assistant",
+      text: 'Checking.\n<tool_call>{"name":"read_file","arguments":{}}</tool_call>'
+    },
+    { role: "user", text: "and the diff" },
+    {
+      role: "tool",
+      text: "--- a/n.md\n+++ b/n.md\n@@ -1 +1 @@\n-a\n+b\n",
+      toolName: "workspace_replace",
+      toolCallId: "w1"
+    },
+    { role: "assistant", text: "Done." }
+  ];
+
+  it("returns every page as the full restore does", () => {
+    save("shoals", OLD_SHAPES);
+    const expected = full("shoals");
+    expect(expected.some((message) => message.audience === "control")).toBe(true);
+
+    for (let limit = 1; limit <= 5; limit += 1) {
+      for (let before = 2; before <= expected.length + 1; before += 1) {
+        const end = before - 1;
+        expect(page("shoals", before, limit)).toEqual(
+          expected.slice(Math.max(0, end - limit), end)
+        );
+      }
+    }
+  });
 });

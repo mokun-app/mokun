@@ -7,6 +7,7 @@
 
 import { STEP_TITLES_ACTION_EN } from "./step-titles-action-en.js";
 import { STEP_TITLES_OUTCOME_EN } from "./step-titles-outcome-en.js";
+import { STEP_TITLES_RUNNING_EN } from "./step-titles-running-en.js";
 
 export const STEP_TITLES_EN = {
   read: "Read",
@@ -62,7 +63,7 @@ export const STEP_TITLES_EN = {
   contract_check: "Checked that the parts fit together",
   integration_check: "Checked that the parts work together",
   asset_check: "Checked images and files",
-  bootstrap: "Setting up the project",
+  bootstrap: "Set up the project",
   project_map: "Mapped the project",
   analysis: "Ran an analysis",
   starting: "Starting a task",
@@ -189,6 +190,7 @@ export const STEP_TITLES_EN = {
   timeline: "Timeline",
   ...STEP_TITLES_ACTION_EN,
   ...STEP_TITLES_OUTCOME_EN,
+  ...STEP_TITLES_RUNNING_EN,
   thinking: "Thinking",
   answer: "Answer"
 } as const;

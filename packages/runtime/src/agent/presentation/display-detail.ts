@@ -19,7 +19,7 @@ import { cardDetail } from "./display-detail-card.js";
 import { factsOfRecord } from "./display-detail-facts.js";
 import { sealStepDetail } from "./display-detail-gate.js";
 import { mcpDetailList, readableFields } from "./display-detail-list.js";
-import { webSearchDetail } from "./display-detail-web.js";
+import { researchDetail, webSearchDetail, withPageRecords } from "./display-detail-web.js";
 import { readStepResult, type StepDetailInput } from "./display-step-result.js";
 import { collectStepImages } from "./display-detail-images.js";
 import {
@@ -73,6 +73,7 @@ function ownedDetail(
   if (toolName === "browser") return browserDetail(record, args, previewChars);
   if (toolName === "workspace_browser_verify") return verifyDetail(record, input.failed);
   if (toolName === "web_search") return webSearchDetail(body);
+  if (toolName === "deep_research") return researchDetail(body);
   const output = searchOutput(body, previewChars);
   return output ? { output } : undefined;
 }
@@ -110,7 +111,7 @@ function successDetail(
     const output = shellOutput(input.toolName, body, record, input.args, previewChars);
     return output ? { output } : undefined;
   }
-  if (card) return cardDetail(card, body, record, previewChars);
+  if (card) return withPageRecords(input, record, cardDetail(card, body, record, previewChars));
   return genericDetail(body, record, previewChars);
 }
 

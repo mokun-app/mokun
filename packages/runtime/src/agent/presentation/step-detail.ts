@@ -79,7 +79,12 @@ function listOf(value: unknown): StepDetailList | undefined {
     const fields = Array.isArray(entry.fields)
       ? entry.fields.flatMap((field) => fieldOf(field) ?? [])
       : [];
-    records.push({ title: entry.title, ...(fields.length > 0 ? { fields } : {}) });
+    records.push({
+      title: entry.title,
+      ...(typeof entry.url === "string" && entry.url ? { url: entry.url } : {}),
+      ...(typeof entry.site === "string" && entry.site ? { site: entry.site } : {}),
+      ...(fields.length > 0 ? { fields } : {})
+    });
   }
   if (records.length === 0) return undefined;
   const rawLabelPhrase = phraseOf(value.rawLabelPhrase);
@@ -107,6 +112,10 @@ export function parseStepDetail(raw: unknown): StepDetail | undefined {
   if (checks.length > 0) detail.checks = checks;
   const list = listOf(raw.list);
   if (list) detail.list = list;
+  const findings = Array.isArray(raw.findings)
+    ? raw.findings.filter((row): row is string => typeof row === "string" && row.length > 0)
+    : [];
+  if (findings.length > 0) detail.findings = findings;
   const output = raw.output;
   if (isRecord(output) && typeof output.preview === "string" && output.preview) {
     const rawLabelPhrase = phraseOf(output.rawLabelPhrase);

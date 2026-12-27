@@ -6,6 +6,7 @@
 import type { DatabaseSync } from "node:sqlite";
 
 import { migrateTurnPresentations } from "../agent/presentation/turn-presentation-migrate.js";
+import { isLegacySubAgentRow } from "../agent/presentation/sub-agent-legacy-runs.js";
 import { lacksSubAgentLink } from "../agent/presentation/sub-agent-links.js";
 import type { StoreMessage } from "../contracts/store-message.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
@@ -40,7 +41,9 @@ export function restoreMigratedPage(
   let around = selectTurnNeighbours(db, id, bounds, false);
   let before = restoreRows(around.before, idPrefix);
   let after = restoreRows(around.after, idPrefix);
-  if ([...before, ...page, ...after].some(lacksSubAgentLink)) {
+  // A run's lines and its spawn row may lie turns apart: such a page reads the whole transcript.
+  const spansTurns = (row: StoreMessage) => lacksSubAgentLink(row) || isLegacySubAgentRow(row);
+  if ([...before, ...page, ...after].some(spansTurns)) {
     around = selectTurnNeighbours(db, id, bounds, true);
     before = restoreRows(around.before, idPrefix);
     after = restoreRows(around.after, idPrefix);

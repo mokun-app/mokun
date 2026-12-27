@@ -6,32 +6,27 @@
  * rewrite of every session file on app launch.
  */
 import type { StoreMessage } from "../../contracts/store-message.js";
-import { parseNormalizedToolArguments } from "../dialect/tool-arg-normalize.js";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
 import { turnCollapseFields } from "./build-turn-collapse-summary.js";
 import { buildDeliverableFiles } from "./build-deliverable-files.js";
 import { buildTurnGroups } from "./build-turn-groups.js";
 import {
-  isToolMessage,
   lastAssistantIndex,
   listUserTurnSpans,
   reconstructTurnSteps,
-  synthesizeToolPresentation,
   type TurnSpan
 } from "./turn-presentation-reconstruct.js";
 import { authoredAnswerText } from "../../utils/authored-answer-text.js";
-import { isPreview } from "./preview-step.js";
+import { backfillLegacyRows } from "./legacy-row-backfill.js";
+import { supersedeToolRows } from "./superseded-tool-rows.js";
+import { upgradeToolMessages } from "./turn-presentation-tool-backfill.js";
+import { completeStoredRails, linkRailAnswers } from "./turn-presentation-rail-backfill.js";
 import { backfillFailureViews } from "./failure-view.js";
 import { backfillSubAgentLinks } from "./sub-agent-links.js";
+import { backfillLegacySubAgentRuns } from "./sub-agent-legacy-runs.js";
 import { answerSourceList, turnToolCitations } from "./formatters/attachment-citations.js";
 import { linkStoredAnswers } from "./formatters/citation-marker-links.js";
-import { deriveStepDetail } from "./display-detail.js";
-import { deriveStepOutcome } from "./display-outcome.js";
-import type {
-  LiveTurnPresentation,
-  MessagePresentation,
-  TurnStepSnapshot
-} from "../../contracts/presentation-types.js";
+import type { LiveTurnPresentation, TurnStepSnapshot } from "../../contracts/presentation-types.js";
 
 export interface TurnPresentationMigrateResult {
   messages: StoreMessage[];
@@ -43,60 +38,14 @@ export interface TurnPresentationMigrateResult {
   changed: boolean;
 }
 
-/** Tool rows: a call left running becomes cancelled, a missing presentation or detail is derived. Returns the upgrade count. */
-function upgradeToolMessages(next: StoreMessage[]): number {
-  let upgradedTools = 0;
-  const callsById = new Map<string, { name: string; argumentsJson: string }>();
-  for (let i = 0; i < next.length; i++) {
-    const message = next[i]!;
-    if (message.role === "assistant") {
-      for (const call of message.toolCalls ?? []) {
-        callsById.set(call.id, {
-          name: call.function.name,
-          argumentsJson: call.function.arguments
-        });
-      }
-    }
-    if (!isToolMessage(message) || !message.toolName) continue;
-    if (
-      message.presentation &&
-      (message.presentation.phase === "running" || message.presentation.phase === "pending")
-    ) {
-      next[i] = {
-        ...message,
-        presentation: {
-          ...message.presentation,
-          phase: "cancelled",
-          summary: message.presentation.summary || "Cancelled before the session was restored",
-          completedAt: message.presentation.completedAt ?? message.createdAt
-        }
-      };
-      upgradedTools += 1;
-      continue;
-    }
-    // A stored presentation with nothing left to derive is final: its call arguments stay unparsed.
-    if (message.presentation && pendingDetailOutput(message, message.presentation) === undefined) {
-      continue;
-    }
-    const call = message.toolCallId ? callsById.get(message.toolCallId) : undefined;
-    const args = call
-      ? parseNormalizedToolArguments(call.argumentsJson, { toolName: call.name })
-      : undefined;
-    const presentation = message.presentation ?? synthesizeToolPresentation(message, args);
-    const detailed = withBackfilledDetail(message, presentation, args);
-    if (message.presentation && detailed === presentation) continue;
-    next[i] = { ...message, presentation: detailed };
-    upgradedTools += 1;
-  }
-  return upgradedTools;
-}
-
 /** Each user turn's last assistant gets its turn presentation: normalized when stored, rebuilt from its rows when not. Returns the upgrade count. */
 function upgradeAssistantTurns(next: StoreMessage[]): number {
   let upgradedAssistants = 0;
   for (const span of listUserTurnSpans(next)) {
     const assistantIndex = lastAssistantIndex(next, span);
     if (assistantIndex < 0) continue;
+    const rails = completeStoredRails(next, span, assistantIndex);
+    upgradedAssistants += rails.changed;
     const assistant = next[assistantIndex]!;
     if (hasTurnPresentation(assistant)) {
       const normalized = normalizeTerminalTurnPresentation(assistant, assistant.turnPresentation!);
@@ -114,7 +63,11 @@ function upgradeAssistantTurns(next: StoreMessage[]): number {
       continue;
     }
 
-    const steps = reconstructTurnSteps(next, span);
+    // Rows an earlier rail of the turn shows are not rebuilt into a second one.
+    const rest = { start: Math.max(span.start, rails.lastRailed + 1), end: span.end };
+    const steps = reconstructTurnSteps(next, rest).filter(
+      (step) => !step.toolCallId || !rails.covered.has(step.toolCallId)
+    );
     if (steps.length === 0) continue;
 
     const turnPresentation = withDeliverableFiles(
@@ -134,11 +87,14 @@ export function migrateTurnPresentations(
     return { messages: [], upgradedAssistants: 0, upgradedTools: 0, changed: false };
   }
   // Upgraded messages are replaced, never edited: the rest keep their identity.
-  const next = [...messages];
+  const next = [...backfillLegacyRows([...messages])];
+  supersedeToolRows(next);
   const upgradedTools = upgradeToolMessages(next);
   const upgradedAssistants = upgradeAssistantTurns(next);
-  const answered = linkStoredAnswers(backfillAnswerSources(backfillSubAgentLinks(next)));
-  const migrated = backfillFailureViews(answered);
+  const answered = linkStoredAnswers(
+    backfillAnswerSources(backfillSubAgentLinks(backfillLegacySubAgentRuns(next)))
+  );
+  const migrated = backfillFailureViews(linkRailAnswers(answered));
   return {
     messages: migrated,
     upgradedAssistants,
@@ -269,41 +225,6 @@ function withDiffTotals(presentation: LiveTurnPresentation): LiveTurnPresentatio
 
 function hasTurnPresentation(message: StoreMessage): boolean {
   return (message.turnPresentation?.steps?.length ?? 0) > 0;
-}
-
-/** The tool output a missing step detail is derived from; undefined when there is nothing to derive. */
-function pendingDetailOutput(
-  message: StoreMessage,
-  presentation: MessagePresentation
-): string | undefined {
-  if (presentation.detail || !message.toolName || isPreview(presentation)) return undefined;
-  return (message.modelText ?? message.text) || undefined;
-}
-
-/** A restored tool row recorded before `detail` existed gets the one the live path would have built. */
-function withBackfilledDetail(
-  message: StoreMessage,
-  presentation: MessagePresentation,
-  args: Record<string, unknown> | undefined
-): MessagePresentation {
-  const output = pendingDetailOutput(message, presentation);
-  if (output === undefined || !message.toolName) return presentation;
-  const input = {
-    toolName: message.toolName,
-    output,
-    args,
-    failed: message.isError === true || presentation.phase === "failed"
-  };
-  const detail = deriveStepDetail(input);
-  const outcome = presentation.outcome ? undefined : deriveStepOutcome(input);
-  if (!detail && !outcome) return presentation;
-  const phrases = outcome ? { ...presentation.phrases, outcome: outcome.phrase } : undefined;
-  return {
-    ...presentation,
-    ...(detail ? { detail } : {}),
-    ...(outcome ? { outcome: outcome.text } : {}),
-    ...(phrases ? { phrases } : {})
-  };
 }
 
 function buildMigratedTurnPresentation(

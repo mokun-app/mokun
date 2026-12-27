@@ -106,7 +106,7 @@ describe("preflight before an unattended start", () => {
     expect(started.status).toBe("started");
   });
 
-  it("counts a blocked run as a problem, never as unread, and shows it on the agent row", async () => {
+  it("counts a blocked run as a problem and as unread, and shows it on the agent row", async () => {
     const h = await harness();
     vi.mocked(checkModelReachable).mockResolvedValue({ ok: false, code: "model_no_endpoint" });
     const entry = saveAgent(h, "project", { triggers: [schedule] });
@@ -114,7 +114,7 @@ describe("preflight before an unattended start", () => {
     const host = createAgentsHost(h.ctx);
     const listed = await host.listAgents({ projectId: "proj-a" });
     expect(listed.agents?.[0]?.diagnostics).toEqual([{ code: "model_no_endpoint", subject: "" }]);
-    expect(agentRunHub(h.ctx).status().unreadCount).toBe(0);
+    expect(agentRunHub(h.ctx).status().unreadCount).toBe(1);
     const inbox = await host.listAgentInbox({ projectId: "proj-a", filter: "problems" });
     expect(inbox.runs?.map((r) => r.status)).toEqual(["blocked"]);
   });

@@ -3,6 +3,7 @@
 import type { StepTitleTable } from "./step-titles-en.js";
 import { STEP_TITLES_ACTION_ES } from "./step-titles-action-es.js";
 import { STEP_TITLES_OUTCOME_ES } from "./step-titles-outcome-es.js";
+import { STEP_TITLES_RUNNING_ES } from "./step-titles-running-es.js";
 
 export const STEP_TITLES_ES: StepTitleTable = {
   read: "Leído",
@@ -58,7 +59,7 @@ export const STEP_TITLES_ES: StepTitleTable = {
   contract_check: "Se comprobó que las partes encajan",
   integration_check: "Se comprobó que las partes funcionan juntas",
   asset_check: "Imágenes y archivos comprobados",
-  bootstrap: "Configurando el proyecto",
+  bootstrap: "Proyecto configurado",
   project_map: "Proyecto mapeado",
   analysis: "Análisis realizado",
   starting: "Iniciando una tarea",
@@ -185,6 +186,7 @@ export const STEP_TITLES_ES: StepTitleTable = {
   timeline: "Cronología",
   ...STEP_TITLES_ACTION_ES,
   ...STEP_TITLES_OUTCOME_ES,
+  ...STEP_TITLES_RUNNING_ES,
   thinking: "Pensando",
   answer: "Respuesta"
 };

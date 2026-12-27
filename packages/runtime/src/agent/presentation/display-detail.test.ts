@@ -594,7 +594,8 @@ describe("restored sessions and the wire", () => {
         phase: "completed",
         title: "Edited",
         summary: "a.txt",
-        icon: "write"
+        icon: "write",
+        countsInDiff: true
       }
     });
     const { messages } = migrateTurnPresentations([quiet]);

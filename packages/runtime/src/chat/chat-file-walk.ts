@@ -91,7 +91,11 @@ function isKeptEntry(top: LibraryTop): boolean {
 }
 
 /** The flags a library file carries because a chat kept it. */
-export function keptFlags(top: LibraryTop, ref: string, moves: readonly KeptMove[]) {
+export function keptFlags(
+  top: LibraryTop,
+  ref: string,
+  moves: readonly KeptMove[]
+): { promoted?: true; canOpenInDesign?: true; keptFrom?: string } {
   if (!isKeptEntry(top)) return {};
   const from = keptOriginOf(moves, ref);
   return {

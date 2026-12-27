@@ -154,13 +154,13 @@ export function selectMessagePage(
 /**
  * The restorable rows around a page `first..last` (restore indexes) that complete its turns:
  * back to the user row that opened the first one (or to the transcript start), and on to the
- * next user row.
+ * next user row. `whole` takes every row before and after the page instead.
  */
 export function selectTurnNeighbours(
   db: DatabaseSync,
   id: string,
   page: { first: number; last: number },
-  fromStart: boolean
+  whole: boolean
 ): { before: RestorableMessagePage["messages"]; after: RestorableMessagePage["messages"] } {
   const opener = prepared(
     db,
@@ -172,10 +172,11 @@ export function selectTurnNeighbours(
     `SELECT MIN(restore_index) AS bound FROM messages
      WHERE session_id = ? AND restore_index > ? AND role = 'user'`
   ).get(id, page.last) as { bound: number | null };
-  const start = fromStart ? 0 : (opener.bound ?? 0);
+  const start = whole ? 0 : (opener.bound ?? 0);
+  const end = whole ? Number.MAX_SAFE_INTEGER : (closer.bound ?? Number.MAX_SAFE_INTEGER);
   return {
     before: selectRestorableRange(db, id, start, page.first),
-    after: selectRestorableRange(db, id, page.last + 1, closer.bound ?? Number.MAX_SAFE_INTEGER)
+    after: selectRestorableRange(db, id, page.last + 1, end)
   };
 }
 

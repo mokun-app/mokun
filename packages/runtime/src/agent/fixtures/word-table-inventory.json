@@ -26,6 +26,11 @@
       "kind": "code-or-enum",
       "note": "tool / step / file / enum tokens, tool output — reviewed 2026-10-07"
     },
+    "agent/presentation/tool-rail-code-titles.ts": {
+      "count": 1,
+      "kind": "code-or-enum",
+      "note": "display-catalog title keys of one rail entry, not words read from anyone"
+    },
     "agent/workspace-occupancy.ts": {
       "count": 1,
       "kind": "code-or-enum",

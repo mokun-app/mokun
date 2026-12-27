@@ -3,7 +3,8 @@
 // counted while they repeat, and blocked ones, news only while the problem
 // changes.
 import type { AgentDiagnosticWire } from "./agents-wire.js";
-import type { AgentRunStartKind } from "./run-policy.js";
+import { isNewsTrigger, type AgentRunStartKind } from "./run-policy.js";
+import type { NotifyMode } from "../sub-agent/quiet-run.js";
 import type { LedgerDb } from "./agent-run-ledger-db.js";
 import { LAST_SEEN, recordId } from "./agent-run-ledger-rows.js";
 import type { LedgerRuns } from "./agent-run-ledger-runs.js";
@@ -67,9 +68,10 @@ export function recordSkipped(
 
 /**
  * An agent that has no chat for this occurrence: the preflight failed. One
- * record per unchanged problem — the same problems under the same
- * definition fingerprint are not recorded (or notified) again. True when
- * this is news.
+ * record per unchanged problem until the agent runs again — the same problems
+ * under the same definition fingerprint are not recorded (or notified) again,
+ * skipped occurrences in between included. A record of a start the user made
+ * does not stand for an unattended one. True when this is news.
  */
 export function recordBlocked(
   { database, runs }: SkipDeps,
@@ -81,19 +83,22 @@ export function recordBlocked(
     reason: string;
     blockedKey: string;
     scheduledFor?: string;
+    notifyMode?: NotifyMode;
     now?: number;
   }
 ): boolean {
   return database.write(() => {
     const latest = runs.query(
-      "WHERE project_root = ? AND agent = ? ORDER BY started_at DESC, rowid LIMIT 1",
+      `WHERE project_root = ? AND agent = ? AND status != 'skipped'
+         ORDER BY started_at DESC, rowid LIMIT 1`,
       input.projectRoot,
       input.agent
     )[0];
     if (
       latest?.status === "blocked" &&
       latest.blockedKey === input.blockedKey &&
-      latest.error === input.reason
+      latest.error === input.reason &&
+      (isNewsTrigger(latest.trigger) || !isNewsTrigger(input.trigger))
     ) {
       return false;
     }
@@ -109,6 +114,7 @@ export function recordBlocked(
       error: input.reason,
       problems: input.problems,
       blockedKey: input.blockedKey,
+      ...(input.notifyMode ? { notifyMode: input.notifyMode } : {}),
       ...(input.scheduledFor ? { scheduledFor: input.scheduledFor } : {})
     });
     return true;

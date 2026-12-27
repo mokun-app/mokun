@@ -44,7 +44,7 @@ import { noteSuppressedError } from "../utils/unknown-error.js";
  * uploads or work files). Refs are relative to the owning chat (`sessionId`)
  * or the project (`library/…`), exactly as `listChatFiles` reports them.
  */
-export interface ProjectArtifactEntry extends Omit<ChatFileEntry, "area"> {
+export interface ProjectArtifactEntry extends Omit<ChatFileEntry, "area" | "category"> {
   /**
    * `document`: a copy attached before files could be marked In context
    * (`<project>/documents/…`; `path` is relative to the project, `inContext` is

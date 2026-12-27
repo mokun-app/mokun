@@ -75,6 +75,8 @@ export interface StepDetail {
   /** The checks a verify run made, failed ones first. */
   checks?: StepDetailCheck[];
   list?: StepDetailList;
+  /** What a research run found, one line each (the sources' own words). */
+  findings?: string[];
   output?: StepDetailOutput;
   /** The human-readable failure text; the light wire cuts it past a cap and sets `failureTruncated`. */
   failure?: string;

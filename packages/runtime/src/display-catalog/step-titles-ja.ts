@@ -3,6 +3,7 @@
 import type { StepTitleTable } from "./step-titles-en.js";
 import { STEP_TITLES_ACTION_JA } from "./step-titles-action-ja.js";
 import { STEP_TITLES_OUTCOME_JA } from "./step-titles-outcome-ja.js";
+import { STEP_TITLES_RUNNING_JA } from "./step-titles-running-ja.js";
 
 export const STEP_TITLES_JA: StepTitleTable = {
   read: "読み取り済み",
@@ -58,7 +59,7 @@ export const STEP_TITLES_JA: StepTitleTable = {
   contract_check: "各部分の整合性をチェックしました",
   integration_check: "連携をチェックしました",
   asset_check: "画像とファイルをチェックしました",
-  bootstrap: "プロジェクトを準備中",
+  bootstrap: "プロジェクトを準備しました",
   project_map: "プロジェクトマップを作成しました",
   analysis: "分析を実行しました",
   starting: "タスクを開始中",
@@ -185,6 +186,7 @@ export const STEP_TITLES_JA: StepTitleTable = {
   timeline: "タイムライン",
   ...STEP_TITLES_ACTION_JA,
   ...STEP_TITLES_OUTCOME_JA,
+  ...STEP_TITLES_RUNNING_JA,
   thinking: "思考中",
   answer: "回答"
 };

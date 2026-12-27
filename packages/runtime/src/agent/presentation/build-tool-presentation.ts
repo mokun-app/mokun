@@ -4,6 +4,7 @@ import { emailDraftToolPresentationFields } from "./email-draft.js";
 import { followUpsToolPresentationFields } from "./follow-ups.js";
 import { placesToolPresentationFields } from "./places.js";
 import { carriesLineCounts } from "./diff-stats.js";
+import { isWriteDiffStep } from "./build-files-changed-summary.js";
 import {
   observedWrittenFiles,
   extractResultPath,
@@ -182,9 +183,12 @@ export function buildToolPresentation(input: ToolPresentationInput): MessagePres
     input.args ?? {}
   );
   const effective = handler === name ? input : { ...input, toolName: handler };
-  return effective.previewed
-    ? buildPreviewPresentation(effective)
-    : buildToolStepPresentation(effective);
+  if (effective.previewed) return buildPreviewPresentation(effective);
+  const presentation = buildToolStepPresentation(effective);
+  const { icon } = presentation;
+  return isWriteDiffStep({ kind: "tool", icon, toolName: input.toolName })
+    ? { ...presentation, countsInDiff: true }
+    : presentation;
 }
 
 /**

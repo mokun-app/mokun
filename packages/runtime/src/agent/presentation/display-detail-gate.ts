@@ -134,7 +134,7 @@ export function sealStepDetail(
   card: ToolDisplayCard | undefined,
   previewChars: number = Number.POSITIVE_INFINITY
 ): StepDetail {
-  const { facts, checks, list, ...rest } = detail;
+  const { facts, checks, list, findings, ...rest } = detail;
   const sealed: StepDetail = sealFailure(rest, previewChars);
   const keptFacts = facts?.filter(
     (fact) => !isStructuredText(fact.value) && !isStructuredText(fact.label)
@@ -147,6 +147,8 @@ export function sealStepDetail(
       return note && !isStructuredText(note) ? { ...bare, note } : bare;
     });
   if (keptChecks && keptChecks.length > 0) sealed.checks = keptChecks;
+  const keptFindings = findings?.filter((finding) => !isStructuredText(finding));
+  if (keptFindings && keptFindings.length > 0) sealed.findings = keptFindings;
   const keptList = list ? sealList(list) : undefined;
   if (keptList) sealed.list = keptList;
   if (sealed.output) sealed.output = sealOutput(sealed.output, card, sealed.list !== undefined);

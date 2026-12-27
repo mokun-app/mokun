@@ -3,6 +3,7 @@
 import type { StepTitleTable } from "./step-titles-en.js";
 import { STEP_TITLES_ACTION_ZH_HANS } from "./step-titles-action-zh-hans.js";
 import { STEP_TITLES_OUTCOME_ZH_HANS } from "./step-titles-outcome-zh-hans.js";
+import { STEP_TITLES_RUNNING_ZH_HANS } from "./step-titles-running-zh-hans.js";
 
 export const STEP_TITLES_ZH_HANS: StepTitleTable = {
   read: "已读取",
@@ -58,7 +59,7 @@ export const STEP_TITLES_ZH_HANS: StepTitleTable = {
   contract_check: "已检查各部分是否衔接",
   integration_check: "已检查各部分能否协同工作",
   asset_check: "已检查图片和文件",
-  bootstrap: "正在搭建项目",
+  bootstrap: "已搭建项目",
   project_map: "已构建项目地图",
   analysis: "已运行分析",
   starting: "正在启动任务",
@@ -185,6 +186,7 @@ export const STEP_TITLES_ZH_HANS: StepTitleTable = {
   timeline: "时间线",
   ...STEP_TITLES_ACTION_ZH_HANS,
   ...STEP_TITLES_OUTCOME_ZH_HANS,
+  ...STEP_TITLES_RUNNING_ZH_HANS,
   thinking: "思考中",
   answer: "回答"
 };

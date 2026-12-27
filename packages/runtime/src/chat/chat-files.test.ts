@@ -127,6 +127,14 @@ describe("listChatFiles", () => {
       "session:skill_output/_src_deck.html",
       "session:uploads/brief.pdf"
     ]);
+    const categories = Object.fromEntries(listing.entries.map((e) => [e.path, e.category]));
+    expect(categories).toEqual({
+      "library/shared/shared.html": "library",
+      "artifacts/dash/dash.html": "created",
+      "artifacts/data/rechnungen.csv": "created",
+      "skill_output/_src_deck.html": "skill",
+      "uploads/brief.pdf": "uploaded"
+    });
   });
 });
 
@@ -280,7 +288,7 @@ describe("generated images of a chat", () => {
       "uploads/generated-images/image-aa11.png",
       "uploads/generated-images/image-bb22.jpg"
     ]);
-    expect(images[0]).toMatchObject({ area: "session" });
+    expect(images[0]).toMatchObject({ area: "session", category: "uploaded" });
     const ref = resolveChatFileRef(p.root, "sess-a", "uploads/generated-images/image-aa11.png");
     expect(ref.abs).toBe(path.join(chatGeneratedImagesDir("sess-a"), "image-aa11.png"));
     expect(resolveChatFileRef(p.root, "sess-a", ref.abs).ref).toBe(

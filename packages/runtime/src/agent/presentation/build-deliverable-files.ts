@@ -46,15 +46,19 @@ interface TurnToolMessage {
 }
 
 /**
- * What a tool row wrote: its presentation's `writtenFiles`, or for a row stored before that
- * field covered every writer, the same observation run on its stored call and result.
+ * What a tool row's stored call and result show it wrote: how a row from before
+ * `writtenFiles` covered every writer gets that field.
  */
-function rowWrites(message: TurnToolMessage, argumentsById: ReadonlyMap<string, string>): string[] {
-  if (message.presentation?.writtenFiles) return message.presentation.writtenFiles;
+export function observeRowWrites(message: TurnToolMessage, argumentsJson?: string): string[] {
   if (!message.toolName || message.isError || isPreview(message.presentation)) return [];
-  const argumentsJson = (message.toolCallId && argumentsById.get(message.toolCallId)) || "{}";
+  const output = message.modelText ?? message.text;
+  return observedWrittenFiles(message.toolName, argumentsJson || "{}", output) ?? [];
+}
+
+function rowWrites(message: TurnToolMessage, argumentsById: ReadonlyMap<string, string>): string[] {
   return (
-    observedWrittenFiles(message.toolName, argumentsJson, message.modelText ?? message.text) ?? []
+    message.presentation?.writtenFiles ??
+    observeRowWrites(message, argumentsById.get(message.toolCallId ?? ""))
   );
 }
 

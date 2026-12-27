@@ -136,8 +136,8 @@ describe("buildToolPresentation", () => {
       args: { path: "src/app.ts", view: "skeleton" },
       phase: "running"
     });
-    expect(map.title).toBe("Mapped the project");
-    expect(skeleton.title).toBe("Read a file’s outline");
+    expect(map.title).toBe("Mapping the project");
+    expect(skeleton.title).toBe("Reading a file’s outline");
   });
 
   it("uses Viewed + image icon for vision auto-attach", () => {
@@ -221,7 +221,7 @@ describe("buildToolPresentation", () => {
       args: { path: "src/ledger/types.ts", offset: 1, limit: 79 },
       phase: "running"
     });
-    expect(presentation.title).toBe("Read");
+    expect(presentation.title).toBe("Reading");
     expect(presentation.subtitle).toBe("types.ts L1-79");
   });
 
@@ -494,7 +494,7 @@ describe("buildToolPresentation", () => {
         args: {},
         phase: "running"
       }).title
-    ).toBe("Ran a quality check");
+    ).toBe("Running a quality check");
   });
 });
 

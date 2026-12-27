@@ -22,6 +22,7 @@ import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { truncateWithin } from "../../utils/text-utils.js";
 import { isToolResultFailure } from "../../tools/tool-result/tool-result-outcome.js";
 import { deriveStepDetail } from "../presentation/display-detail.js";
+import { researchFindings } from "../presentation/display-detail-web.js";
 
 const MAX_ACTIONS = 12; // @provenance cap
 /** Head of the action line that names a file a result wrote or returned. */
@@ -135,42 +136,6 @@ function deepResearchSourceActions(body: string): string[] {
   return actions;
 }
 
-const DEEP_RESEARCH_SOURCE_BLOCK_RE = /^### S\d+ · /;
-
-/**
- * Trimmed finding lines after the "Key findings" header — the first line of
- * each per-source block (`### S1 · host`), or the leading lines of a block
- * without per-source labels.
- */
-function deepResearchFindingActions(body: string): string[] {
-  const marker = body.indexOf("Key findings");
-  if (marker < 0) return [];
-  const tail = body.slice(marker).split("\n").slice(1);
-  const findings: string[] = [];
-  let perSource = false;
-  let blockTaken = false;
-  for (const line of tail) {
-    const trimmed = line.trim();
-    if (DEEP_RESEARCH_SOURCE_BLOCK_RE.test(trimmed)) {
-      perSource = true;
-      blockTaken = false;
-      continue;
-    }
-    if (!trimmed) {
-      if (findings.length > 0 && !perSource) break;
-      continue;
-    }
-    if (/^Full accumulated findings:/i.test(trimmed)) break;
-    if (/^Now synthesize/i.test(trimmed)) break;
-    if (/^Sources:/i.test(trimmed)) break;
-    if (perSource && blockTaken) continue;
-    blockTaken = true;
-    findings.push(truncateWithin(trimmed, 140));
-    if (findings.length >= 4) break;
-  }
-  return findings;
-}
-
 function lineActions(body: string, limit: number): string[] {
   return body
     .split("\n")
@@ -197,7 +162,7 @@ function deepResearchActions(body: string): string[] {
   const complete = body.match(/^Deep research complete:\s*(.+)$/m)?.[1]?.trim();
   if (complete) actions.push(complete);
   actions.push(...deepResearchSourceActions(body));
-  actions.push(...deepResearchFindingActions(body));
+  actions.push(...researchFindings(body));
   return actions.slice(0, MAX_ACTIONS);
 }
 

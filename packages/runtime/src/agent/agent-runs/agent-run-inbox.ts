@@ -1,7 +1,8 @@
 // ── Run wire shapes ─────────────────────────────────────────────────────────
 // Ledger runs as clients read them: one agent's history and the cross-agent
 // inbox. Unread and problem are derived by the runtime's run policy, never stored.
-import { isProblemRun, isUnreadRun, runNotifies } from "./run-policy.js";
+import { isProblemRun, runNotifies } from "./run-policy.js";
+import { unreadRuns } from "./agent-status-runs.js";
 import type { AgentInboxFilter, AgentInboxRunWire, AgentRunWire } from "./agent-run-wire.js";
 
 import type { RunHubHost } from "./agent-run-hub.js";
@@ -46,7 +47,7 @@ export function runWire(run: LedgerRun): AgentRunWire {
   };
 }
 
-function inboxWire(ctx: RouteHost, run: LedgerRun): AgentInboxRunWire {
+function inboxWire(ctx: RouteHost, run: LedgerRun, unread: boolean): AgentInboxRunWire {
   const { error, ...rest } = runWire(run);
   const reason = error ?? rest.deliveryError;
   const { title, projectId } = agentRunHub(ctx).describeRun(run.projectRoot, run.agent);
@@ -54,15 +55,15 @@ function inboxWire(ctx: RouteHost, run: LedgerRun): AgentInboxRunWire {
     ...rest,
     title,
     projectId,
-    unread: isUnreadRun(run),
+    unread,
     problem: isProblemRun(run),
     ...(reason ? { reason } : {})
   };
 }
 
-const FILTERS: Record<AgentInboxFilter, (run: LedgerRun) => boolean> = {
+const FILTERS: Record<AgentInboxFilter, (run: LedgerRun, unread: boolean) => boolean> = {
   all: () => true,
-  unread: isUnreadRun,
+  unread: (_run, unread) => unread,
   problems: isProblemRun
 };
 
@@ -76,10 +77,13 @@ export function listInbox(
     : undefined;
   const limit = Math.min(Math.max(params.limit ?? DEFAULT_INBOX_LIMIT, 1), MAX_INBOX_LIMIT);
   const keep = FILTERS[params.filter];
-  return agentRunHub(ctx)
-    .ledger.all()
-    .filter((run) => keep(run) && (!visible || visible.has(run.projectRoot)))
+  const runs = agentRunHub(ctx).ledger.all();
+  const unread = new Set(unreadRuns(runs).map((run) => run.sessionId));
+  return runs
+    .filter(
+      (run) => keep(run, unread.has(run.sessionId)) && (!visible || visible.has(run.projectRoot))
+    )
     .sort((a, b) => (b.endedAt ?? b.startedAt) - (a.endedAt ?? a.startedAt))
     .slice(0, limit)
-    .map((run) => inboxWire(ctx, run));
+    .map((run) => inboxWire(ctx, run, unread.has(run.sessionId)));
 }

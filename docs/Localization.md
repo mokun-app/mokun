@@ -72,7 +72,7 @@ uncommitted edit carries — and the file stays out of your commit.
 2. **Contract.** Add the tag to `contracts/ui-locale.json` `locales`, to `DISPLAY_LOCALES` in
    `packages/runtime/src/utils/display-locale.ts`, and to `ANDROID_LOCALE_DIRS` and `LOCALE_ALIASES` in
    `scripts/release/l10n-catalog-strings.mjs`.
-3. **Runtime.** Add `notices-`, `harness-blocks-`, `step-titles-`, `step-titles-action-`, `step-titles-outcome-`, `step-prose-`, `status-prose-`, `explore-prose-`,
+3. **Runtime.** Add `notices-`, `harness-blocks-`, `step-titles-`, `step-titles-action-`, `step-titles-outcome-`, `step-titles-running-`, `step-prose-`, `status-prose-`, `explore-prose-`,
    `ask-prose-`, `result-prose-`, `outcome-prose-`, `catalog-copy-`, `agent-diagnostics-`, `agent-refusal-prose-` and `speech-terms-<locale>.ts` in `display-catalog/`
    (and the `agent-grants-`, `agent-templates-`, `agent-triggers-` files, registered in `agent/agent-runs/`) and register them in `notices.ts`,
    `harness-blocks.ts`, `step-phrases.ts`, `catalog-copy.ts` and `speech-terms.ts`; add the language's rows to the design chrome

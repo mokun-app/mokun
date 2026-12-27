@@ -1,15 +1,23 @@
 /**
- * The expanded body of a `web_search` result: one list record per hit, read by
- * structure only — a JSON array of rows (or `{ results }`), a TOON table, or
- * the sections of a fan-out (`=== Results for query N: "…" ===`), each of which
- * is one of those. A shape that is none of them yields no body.
+ * The expanded bodies of the web tools: one list record per page.
+ *
+ * A `web_search` result is read by structure only — a JSON array of rows (or
+ * `{ results }`), a TOON table, or the sections of a fan-out
+ * (`=== Results for query N: "…" ===`), each of which is one of those. A shape
+ * that is none of them yields no body. `web_collect` and `download_file` list
+ * the pages they captured or saved; `deep_research` lists its labelled sources
+ * and what they say. A `web_fetch` row lists nothing: it shows its page text.
  */
+
+import path from "node:path";
 
 import { parseJsonLenient } from "../dialect/json-repair.js";
 import { progressHostLabel } from "../../display-catalog/tool-progress.js";
-import { truncate } from "../../utils/text-utils.js";
+import { truncate, truncateWithin } from "../../utils/text-utils.js";
 import { asRecord } from "../../utils/unknown-record.js";
+import { extractWebCitations } from "./formatters/citations.js";
 import { parseToonTables } from "./formatters/toon-formatters.js";
+import { phrase, renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import type { StepDetail, StepDetailRecord } from "../../contracts/step-detail-types.js";
 import { detailList, MAX_LIST_RECORDS } from "./display-detail-list.js";
 
@@ -88,4 +96,131 @@ export function webSearchDetail(body: string): StepDetail | undefined {
   if (hits.length === 0) return undefined;
   const records = hits.slice(0, MAX_LIST_RECORDS).map(recordOfHit);
   return { list: detailList(records, hits.length) };
+}
+
+/** One finding of a research run. @provenance cap */
+const MAX_FINDING_CHARS = 140;
+/** Findings a research row shows. @provenance cap */
+const MAX_FINDINGS = 4;
+
+interface Page {
+  url: string;
+  title?: string | undefined;
+  error?: string | undefined;
+  /** One page of a collection: its row also spells out the address. */
+  collected?: boolean;
+}
+
+function text(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return value.replace(/\s+/g, " ").trim() || undefined;
+}
+
+function field(key: "detail.url" | "detail.reason", value: string) {
+  const labelPhrase = phrase(key);
+  return {
+    label: renderBasePhrase(labelPhrase),
+    value: truncate(value, MAX_HIT_CHARS, "…"),
+    labelPhrase
+  };
+}
+
+function pageRecord(page: Page): StepDetailRecord {
+  const site = siteOf(page.url);
+  const fields = [
+    ...(page.collected ? [field("detail.url", page.url)] : []),
+    ...(page.error ? [field("detail.reason", page.error)] : [])
+  ];
+  return {
+    title: truncate(page.title ?? page.url, MAX_HIT_CHARS, "…"),
+    url: page.url,
+    ...(site ? { site } : {}),
+    ...(fields.length > 0 ? { fields } : {})
+  };
+}
+
+/** The pages of one result: a collection's own list, else the file a download saved. */
+function pagesOf(record: Record<string, unknown>): Page[] {
+  if (Array.isArray(record.pages)) {
+    return (record.pages as unknown[]).flatMap((row): Page[] => {
+      const page = asRecord(row);
+      const url = text(page?.url);
+      const found = { title: text(page?.title), error: text(page?.error), collected: true };
+      return url ? [{ url, ...found }] : [];
+    });
+  }
+  const url = text(record.url);
+  if (!url) return [];
+  const saved = text(record.path);
+  return [{ url, title: saved ? path.posix.basename(saved) : undefined }];
+}
+
+/** The tools whose row lists the pages they saved. */
+export function listsPages(toolName: string): boolean {
+  return toolName === "web_collect" || toolName === "download_file";
+}
+
+/**
+ * `detail` with the pages of a collection or download listed; other tools
+ * unchanged. A failed call lists only the pages its result itself reports.
+ */
+export function withPageRecords(
+  input: { toolName: string; failed: boolean },
+  record: Record<string, unknown> | null,
+  detail: StepDetail | undefined
+): StepDetail | undefined {
+  if (!record || !listsPages(input.toolName)) return detail;
+  if (input.failed && !Array.isArray(record.pages)) return detail;
+  const pages = pagesOf(record);
+  if (pages.length === 0) return detail;
+  const records = pages.slice(0, MAX_LIST_RECORDS).map(pageRecord);
+  return { ...detail, list: detailList(records, pages.length) };
+}
+
+const SOURCE_BLOCK_RE = /^### S\d+ · /;
+
+/**
+ * Trimmed finding lines after the "Key findings" header — the first line of
+ * each per-source block (`### S1 · host`), or the leading lines of a block
+ * without per-source labels.
+ */
+export function researchFindings(body: string): string[] {
+  const marker = body.indexOf("Key findings");
+  if (marker < 0) return [];
+  const tail = body.slice(marker).split("\n").slice(1);
+  const findings: string[] = [];
+  let perSource = false;
+  let blockTaken = false;
+  for (const line of tail) {
+    const trimmed = line.trim();
+    if (SOURCE_BLOCK_RE.test(trimmed)) {
+      perSource = true;
+      blockTaken = false;
+      continue;
+    }
+    if (!trimmed) {
+      if (findings.length > 0 && !perSource) break;
+      continue;
+    }
+    if (/^Full accumulated findings:/i.test(trimmed)) break;
+    if (/^Now synthesize/i.test(trimmed)) break;
+    if (/^Sources:/i.test(trimmed)) break;
+    if (perSource && blockTaken) continue;
+    blockTaken = true;
+    findings.push(truncateWithin(trimmed, MAX_FINDING_CHARS));
+    if (findings.length >= MAX_FINDINGS) break;
+  }
+  return findings;
+}
+
+/** A research run's sources and findings; undefined when the report names neither. */
+export function researchDetail(body: string): StepDetail | undefined {
+  const sources = extractWebCitations("deep_research", body);
+  const findings = researchFindings(body);
+  if (sources.length === 0 && findings.length === 0) return undefined;
+  const records = sources.slice(0, MAX_LIST_RECORDS).map(pageRecord);
+  return {
+    ...(records.length > 0 ? { list: detailList(records, sources.length) } : {}),
+    ...(findings.length > 0 ? { findings } : {})
+  };
 }

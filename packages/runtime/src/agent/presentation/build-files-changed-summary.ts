@@ -5,7 +5,9 @@ import type {
 } from "../../contracts/presentation-types.js";
 import { isPreview } from "./preview-step.js";
 
-function isWriteDiffStep(step: TurnStepSnapshot): boolean {
+export function isWriteDiffStep(
+  step: Pick<TurnStepSnapshot, "kind" | "icon" | "toolName" | "phrases">
+): boolean {
   if (step.kind !== "tool" || isPreview(step)) return false;
   if (step.icon === "write") return true;
   const name = step.toolName?.toLowerCase() ?? "";

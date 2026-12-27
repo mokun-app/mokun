@@ -2,8 +2,8 @@ import type { ToolDisplayMap } from "../definitions/tool-display-card.js";
 import { toolDisplay } from "../definitions/tool-display-card.js";
 
 export const WEB_SEARCH_TOOL_DEFINITIONS_DISPLAY: ToolDisplayMap = {
-  // `web_search` lists its hits through the owned builder (`display-detail-web.ts`).
-  ...toolDisplay({ none: ["deep_research"], owned: ["web_search"] }),
+  // Hits, research sources and fetched pages are listed by `display-detail-web.ts`.
+  ...toolDisplay({ owned: ["web_search", "deep_research"] }),
   web_fetch: {
     kind: "fields",
     facts: [
@@ -33,14 +33,6 @@ export const WEB_SEARCH_TOOL_DEFINITIONS_DISPLAY: ToolDisplayMap = {
       { keys: ["output_path"], label: "detail.path" },
       { keys: ["attention"], label: "detail.note" }
     ],
-    items: {
-      keys: ["pages"],
-      title: ["title", "url"],
-      fields: [
-        { key: "url", label: "detail.url" },
-        { key: "error", label: "detail.reason" }
-      ]
-    },
     outcome: [
       { keys: ["record_count"], phrase: "outcome.records" },
       { keys: ["pages"], phrase: "outcome.pages", format: "length" }

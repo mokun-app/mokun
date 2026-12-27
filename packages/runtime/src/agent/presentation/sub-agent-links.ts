@@ -71,7 +71,7 @@ function runFor(
  * partial read needs the rows before it to link it.
  */
 export function lacksSubAgentLink(message: StoreMessage): boolean {
-  if (message.role !== "tool" || !message.toolName) return false;
+  if (message.role !== "tool" || !message.toolName || message.audience === "control") return false;
   return SUB_AGENT_TOOLS.has(message.toolName) && !message.presentation?.subAgentId;
 }
 
@@ -92,6 +92,7 @@ export function backfillSubAgentLinks(messages: readonly StoreMessage[]): StoreM
   const next = messages.map((message, index) => {
     const presentation = message.presentation;
     if (message.role !== "tool" || !message.toolCallId || !message.toolName) return message;
+    if (message.audience === "control") return message;
     if (!SUB_AGENT_TOOLS.has(message.toolName) || !presentation) return message;
     const args = callArgs.get(message.toolCallId);
     const run = runFor(message, args, index, runs, claimed);

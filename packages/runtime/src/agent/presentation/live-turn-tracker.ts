@@ -113,16 +113,9 @@ export class LiveTurnTracker {
       steps: [...this.steps],
       startedAt: this.startedAt
     };
+    this.reset();
     this.turnId = "";
     this.startedAt = 0;
-    this.steps = [];
-    this.thinkingStepId = null;
-    this.thoughts.clear();
-    this.toolStepIds.clear();
-    this.argumentStreamSteps.clear();
-    this.modelTurnToolStepIds.clear();
-    this.lastFilesChanged = undefined;
-    this.lastGroups = undefined;
     return snapshot;
   }
 
@@ -256,6 +249,20 @@ export class LiveTurnTracker {
     );
     if (streamActivity || input.designDraft) this.argumentStreamSteps.add(id);
     return this.getPresentation();
+  }
+
+  /** Open the step of a call that settles without ever having announced itself. */
+  ensureTool(input: LiveToolInput): void {
+    this.ensureStarted();
+    if (!this.toolStepIds.has(input.toolCallId)) this.upsertTool(input);
+  }
+
+  /** Rebuild the rail from the transcript now; null when the turn has nothing on it. */
+  reseed(): LiveTurnPresentation | null {
+    this.ensureStarted();
+    if (this.steps.length > 0) return this.getPresentation();
+    this.clear();
+    return null;
   }
 
   /** The running tool's file, resolved from complete arguments. Returns true when the step changed. */

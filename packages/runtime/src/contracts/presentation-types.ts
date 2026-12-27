@@ -116,6 +116,8 @@ export interface MessagePresentation {
   deletions?: number;
   /** A call that changed several files: what each changed; `additions` / `deletions` are their sums. */
   fileChanges?: FileChangeStat[];
+  /** Set when `additions` / `deletions` belong in a diff total: the rule of the step's flag. */
+  countsInDiff?: true;
   /** Capped unified diff for expand-in-UI (human only). */
   diff?: string;
   /**

@@ -27,6 +27,10 @@ export interface TurnSpan {
 
 export function listUserTurnSpans(messages: readonly StoreMessage[]): TurnSpan[] {
   const spans: TurnSpan[] = [];
+  const firstUser = messages.findIndex((message) => message.role === "user");
+  const opening = firstUser < 0 ? messages.length : firstUser;
+  // Tool rows before the first user row (a run without a typed request) are a turn too.
+  if (messages.slice(0, opening).some(isToolMessage)) spans.push({ start: 0, end: opening });
   let start = -1;
   for (let i = 0; i < messages.length; i++) {
     if (messages[i]!.role !== "user") continue;
@@ -136,8 +140,8 @@ function reconstructAnswerStep(message: StoreMessage): TurnStepSnapshot | null {
   };
 }
 
-function reconstructToolStep(message: StoreMessage): TurnStepSnapshot | null {
-  if (!isToolMessage(message)) return null;
+export function reconstructToolStep(message: StoreMessage): TurnStepSnapshot | null {
+  if (!isToolMessage(message) || message.audience === "control") return null;
   const mp =
     message.presentation ?? (message.toolName ? synthesizeToolPresentation(message) : null);
   if (!mp) return null;
@@ -174,8 +178,16 @@ function reconstructToolStep(message: StoreMessage): TurnStepSnapshot | null {
     ...(mp.additions !== undefined ? { additions: mp.additions } : {}),
     ...(mp.deletions !== undefined ? { deletions: mp.deletions } : {}),
     ...(mp.fileChanges ? { fileChanges: mp.fileChanges } : {}),
-    ...(mp.diff ? { diff: mp.diff } : {})
+    ...(mp.diff ? { diff: mp.diff } : {}),
+    ...(mp.actions?.length ? { actions: mp.actions } : {}),
+    ...(mp.mcpApp && phase !== "failed" ? { mcpApp: mcpAppBinding(mp.mcpApp) } : {})
   };
+}
+
+/** The step carries the view's binding only; the preserved result stays on the message. */
+function mcpAppBinding(view: NonNullable<MessagePresentation["mcpApp"]>) {
+  const { serverId, toolName, resourceUri } = view;
+  return { serverId, toolName, resourceUri };
 }
 
 export function synthesizeToolPresentation(

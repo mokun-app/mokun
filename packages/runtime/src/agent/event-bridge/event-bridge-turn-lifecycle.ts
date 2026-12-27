@@ -212,7 +212,6 @@ function handleSilentTurnDiscard(bridge: AgentEventBridge): void {
   // streamed reasoning — so it leaves no transcript trace.
   bridge.liveTurnTracker.clear();
   bridge.designDraft?.clear();
-  bridge.store.setLiveTurnPresentation(null);
   bridge.store.clearToolCallRecords();
   bridge.clearStreamingTimer();
   bridge.pendingStreamingContent = null;
@@ -227,6 +226,8 @@ function handleSilentTurnDiscard(bridge: AgentEventBridge): void {
   bridge.store.setStreamingReasoning(null);
   bridge.lastTurnEndedCommittedAssistant = false;
   bridge.store.setActiveTool(null);
+  // The tools the turn already ran stay on the transcript: the rail shows them at once.
+  bridge.store.setLiveTurnPresentation(bridge.liveTurnTracker.reseed());
 }
 
 /** The row text of a tool failed by a discard that gave no reason. */

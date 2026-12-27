@@ -129,7 +129,9 @@ export function isModelVisibleStoreMessage(m: StoreMessage): boolean {
   if (m.role === "system") return (m.modelText ?? "").trim().length > 0;
   if (m.role === "user") return m.text.trim().length > 0;
   if (m.role === "assistant") {
-    return m.text.trim().length > 0 || (m.toolCalls && m.toolCalls.length > 0) === true;
+    return (
+      authoredAnswerText(m).trim().length > 0 || (m.toolCalls && m.toolCalls.length > 0) === true
+    );
   }
   if (m.role === "tool") {
     const toolBody = (m.modelText ?? m.text).trim();

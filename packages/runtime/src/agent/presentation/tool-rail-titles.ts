@@ -56,54 +56,69 @@ export const TOOL_RAIL_TITLES: Record<string, ToolRailTitle> = {
     "failed_search_integrations",
     "cancelled_search_integrations"
   ),
-  call_mcp_tool: entry(undefined, "integration", "failed_integration", "cancelled_integration"),
-  run_mcp_script: entry(undefined, "integration", "failed_integration", "cancelled_integration"),
-  create_document: entry(undefined, "created_word_doc", "failed_word_doc", "cancelled_word_doc"),
+  call_mcp_tool: entry(
+    "using_integration",
+    "integration",
+    "failed_integration",
+    "cancelled_integration"
+  ),
+  run_mcp_script: entry(
+    "using_integration",
+    "integration",
+    "failed_integration",
+    "cancelled_integration"
+  ),
+  create_document: entry(
+    "creating_word_doc",
+    "created_word_doc",
+    "failed_word_doc",
+    "cancelled_word_doc"
+  ),
   create_spreadsheet: entry(
-    undefined,
+    "creating_workbook",
     "created_workbook",
     "failed_excel_workbook",
     "cancelled_excel_workbook"
   ),
   create_presentation: entry(
-    undefined,
+    "creating_presentation",
     "created_presentation",
     "failed_presentation",
     "cancelled_presentation"
   ),
   create_whiteboard_artifact: entry(
-    undefined,
+    "creating_board",
     "created_board",
     "failed_whiteboard",
     "cancelled_whiteboard"
   ),
-  create_artifact: entry(undefined, "created_file", "failed_artifact", "cancelled_artifact"),
+  create_artifact: entry("creating_file", "created_file", "failed_artifact", "cancelled_artifact"),
   update_artifact: entry(
-    undefined,
+    "updating_artifact",
     "updated_artifact",
     "failed_update_artifact",
     "cancelled_update_artifact"
   ),
   patch_artifact: entry(
-    undefined,
+    "patching_artifact",
     "patched_artifact",
     "failed_update_artifact",
     "cancelled_update_artifact"
   ),
   validate_artifact: entry(
-    undefined,
+    "validating_artifact",
     "validated_artifact",
     "failed_validate_artifact",
     "cancelled_validate_artifact"
   ),
   list_artifacts: entry(
-    undefined,
+    "listing_artifacts",
     "listed_artifacts",
     "failed_list_artifacts",
     "cancelled_list_artifacts"
   ),
   get_artifact_craft: entry(
-    undefined,
+    "reading_craft_guide",
     "craft_guide",
     "failed_craft_guide",
     "cancelled_craft_guide"
@@ -159,7 +174,7 @@ export const TOOL_RAIL_TITLES: Record<string, ToolRailTitle> = {
     "failed_read_terminal",
     "cancelled_read_terminal"
   ),
-  mark_chapter: entry(undefined, "chapter", "failed_chapter", "cancelled_chapter"),
+  mark_chapter: entry("marking_chapter", "chapter", "failed_chapter", "cancelled_chapter"),
   suggest_side_task: entry(
     "suggesting_task",
     "suggested_task",
@@ -184,22 +199,22 @@ export const TOOL_RAIL_TITLES: Record<string, ToolRailTitle> = {
     "failed_show_places",
     "cancelled_show_places"
   ),
-  browser: entry(undefined, "browser", "failed_browser", "cancelled_browser"),
+  browser: entry("using_browser", "browser", "failed_browser", "cancelled_browser"),
   create_inline_widget: entry(
-    "rendered_widget",
+    "building_widget",
     "rendered_widget",
     "failed_widget",
     "cancelled_widget"
   ),
   list_project_documents: entry(
-    undefined,
+    "listing_docs",
     "listed_docs",
     "failed_list_docs",
     "cancelled_list_docs"
   ),
-  save_project_document: entry(undefined, "saved_doc", "failed_save_doc", "cancelled_save_doc"),
+  save_project_document: entry("saving_doc", "saved_doc", "failed_save_doc", "cancelled_save_doc"),
   update_project_instructions: entry(
-    undefined,
+    "updating_instructions",
     "updated_instructions",
     "failed_update_instructions",
     "cancelled_update_instructions"
@@ -216,31 +231,41 @@ export const TOOL_RAIL_TITLES: Record<string, ToolRailTitle> = {
     "failed_save_memory",
     "cancelled_save_memory"
   ),
-  load_skill: entry(undefined, "loaded_skill", "failed_load_skill", "cancelled_load_skill"),
-  read_skill_file: entry(undefined, "read_skill", "failed_read_skill", "cancelled_read_skill"),
+  load_skill: entry("loading_skill", "loaded_skill", "failed_load_skill", "cancelled_load_skill"),
+  read_skill_file: entry(
+    "reading_skill",
+    "read_skill",
+    "failed_read_skill",
+    "cancelled_read_skill"
+  ),
   mokun_app_status: entry(
-    undefined,
+    "checking_app_status",
     "checked_app_status",
     "failed_app_status",
     "cancelled_app_status"
   ),
   synthesize_skill: entry(
-    undefined,
+    "synthesizing_skill",
     "synthesized_skill",
     "failed_synthesize_skill",
     "cancelled_synthesize_skill"
   ),
   spawn_subagent: entry("spawning", "sub_agent", "failed_sub_agent", "cancelled_sub_agent"),
-  subagent_task: entry("sub_agent", "sub_agent", "failed_sub_agent", "cancelled_sub_agent"),
-  update_todo_list: entry(undefined, "todos", "failed_todos", "cancelled_todos"),
-  workplan: entry(undefined, "workplan", "failed_workplan", "cancelled_workplan"),
+  subagent_task: entry("using_sub_agent", "sub_agent", "failed_sub_agent", "cancelled_sub_agent"),
+  update_todo_list: entry("updating_todos", "todos", "failed_todos", "cancelled_todos"),
+  workplan: entry("updating_workplan", "workplan", "failed_workplan", "cancelled_workplan"),
   request_user_input: entry(
     "waiting_for_your_answer",
     "asked_you",
     "failed_ask_user",
     "cancelled_ask_user"
   ),
-  request_run_goal: entry(undefined, "switched_run_goal", "failed_run_goal", "cancelled_run_goal")
+  request_run_goal: entry(
+    "switching_run_goal",
+    "switched_run_goal",
+    "failed_run_goal",
+    "cancelled_run_goal"
+  )
 };
 
 export type RailOutcome = "running" | "done" | "failed" | "cancelled";
@@ -277,7 +302,7 @@ export function resolveRailTitle(
   const outcome = railOutcome(phase, isError);
   if (outcome === "failed") return meta.failed;
   if (outcome === "cancelled") return meta.cancelled;
-  return outcome === "running" ? (meta.running ?? meta.done) : meta.done;
+  return outcome === "running" ? meta.running : meta.done;
 }
 
 /**

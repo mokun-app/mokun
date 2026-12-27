@@ -236,6 +236,15 @@ describe("a kept file in listings and refs", () => {
     expect(resolveChatFileRef(p.root, "sess-b", "library/dash/dash.html")).toMatchObject(expected);
   });
 
+  it("keeps a skill's output in the skill group after Keep", () => {
+    const p = project();
+    write(path.join(p.session, "skill_output", "deck", "deck.html"), "<h1>v1</h1>");
+    keepChatArtifact(p.root, "sess-a", "skill_output/deck/deck.html");
+
+    const [kept] = listChatFiles(p.root, "sess-a").entries;
+    expect(kept).toMatchObject({ area: "library", category: "skill" });
+  });
+
   it("lists the file once, flagged for the chat that kept it, and the project once", () => {
     const p = project();
     write(path.join(p.session, "artifacts", "dash", "dash.html"), "<h1>v1</h1>");
@@ -248,12 +257,14 @@ describe("a kept file in listings and refs", () => {
       promoted: true,
       sourceSessionId: "sess-a",
       keptFrom: "artifacts/dash/dash.html",
+      category: "created",
       canOpenInDesign: true
     });
     expect(mine[0]?.lineageFacts).toBeUndefined();
     const theirs = listChatFiles(p.root, "sess-b").entries;
     expect(theirs[0]).toMatchObject({ promoted: true, sourceSessionId: "sess-a" });
     expect(theirs[0]?.keptFrom).toBeUndefined();
+    expect(theirs[0]?.category).toBe("library");
 
     const catalog = listProjectArtifacts([{ projectId: "p1", projectRoot: p.root }]).entries;
     expect(catalog.map((entry) => entry.path)).toEqual(["library/dash/dash.html"]);

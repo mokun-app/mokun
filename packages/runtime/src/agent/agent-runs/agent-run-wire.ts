@@ -184,13 +184,14 @@ export interface AgentStatusEntryWire {
   didNotRun?: AgentDidNotRunWire;
 }
 
-/** A settled unattended run, for the notification a client posts. */
+/** A settled or blocked unattended run, for the notification a client posts. */
 export interface AgentRunEndWire {
   sessionId: string;
   agent: string;
   title: string;
   projectId: string;
-  status: "completed" | "failed";
+  /** `blocked` never started and has no chat: its `sessionId` is synthetic. */
+  status: "completed" | "failed" | "blocked";
   /** Epoch ms the run settled. */
   endedAt: number;
   /** The runtime's verdict: not quiet, not muted by the agent's notify mode. Post a notification when true. */
@@ -216,7 +217,10 @@ export interface AgentsTrayWire {
 /** The `agentsStatus` state field and the `getAgentsStatus` result. */
 export interface AgentsStatusWire {
   waiting: AgentWaitingWire[];
-  /** Finished unattended runs the user has not opened (quiet ones excluded). */
+  /**
+   * Finished unattended runs the user has not opened (quiet ones excluded), and
+   * blocked ones whose agent has not run since.
+   */
   unreadCount: number;
   /** Global pause: no schedule or folder start anywhere. */
   paused: boolean;

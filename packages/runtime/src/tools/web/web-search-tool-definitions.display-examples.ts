@@ -22,9 +22,9 @@ export const DISPLAY_EXAMPLES: ToolDisplayExamples = {
   },
   deep_research: {
     success:
-      "# Deep research: Compost basics\n\nDate: 2026-01-15\n\n## Queries run\n- compost basics\n\n## Sources\n[S1] Composting basics — https://garden.example/compost\n\n## S1 · https://garden.example/compost\n\nA heap needs green and brown layers.\n",
+      "# Deep research: Compost basics\n\nDate: 2026-01-15\n\n## Queries run\n- compost basics\n\n## Sources\n[S1] Composting basics — https://garden.example/compost\n\nKey findings per source:\n### S1 · garden.example\nA heap needs green and brown layers.\n",
     args: { topic: "Compost basics" },
-    shows: []
+    shows: ["list"]
   },
   web_fetch: {
     success: JSON.stringify({
@@ -119,7 +119,7 @@ export const DISPLAY_EXAMPLES: ToolDisplayExamples = {
       url: "https://garden.example/files/seed-guide.pdf"
     }),
     args: { url: "https://garden.example/files/seed-guide.pdf" },
-    shows: ["facts"],
+    shows: ["facts", "list"],
     failure: JSON.stringify({
       success: false,
       error: "Download failed: HTTP 404. Try a different URL.",
