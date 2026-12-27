@@ -135,4 +135,35 @@ extension RuntimeManager {
             Task { await self.preload(workspace: workspace, mode: entry.value.mode) }
         }
     }
+    /// How long an ending runtime gets to save its chats and exit before its successor is started anyway.
+    /// @provenance design
+    static let endingExitWait: Duration = .seconds(10)
+
+    /// The window's runtime on `ending` refuses everything while it shuts down: let it finish and start (or
+    /// attach to) its successor. Nil when the window has no runtime to replace or none came up.
+    func replaceEndingRuntime(port ending: Int) async -> (port: Int, token: String)? {
+        if let port, let authToken, port != ending { return (port, authToken) }
+        guard let workspace = currentWorkspace else { return nil }
+        let mode = surfaceMode
+        if let key = activeKey, let pooled = pool.removeValue(forKey: key) {
+            // Out of the pool first, so its exit is not reported as a crash.
+            activeKey = nil
+            port = nil
+            state = .relaunching
+            await Self.waitForExit(of: pooled, atMost: Self.endingExitWait)
+            await retire(pooled).value
+        } else if state != .crashed {
+            return nil
+        }
+        await launch(workspace: workspace, mode: mode)
+        guard let port, let authToken else { return nil }
+        return (port, authToken)
+    }
+
+    private static func waitForExit(of pooled: PooledRuntime, atMost limit: Duration) async {
+        let deadline = ContinuousClock.now + limit
+        while pooled.isRunning, ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+    }
 }

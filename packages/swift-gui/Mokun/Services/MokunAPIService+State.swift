@@ -8,6 +8,10 @@ extension MokunAPIService {
     /// runtime's authoritative answer and settles the switch.
     @discardableResult
     func getState(resolvingSwitch: Bool = false) async throws -> AgentState {
+        try await sendingOnceMoreToSuccessor { try await fetchState(resolvingSwitch: resolvingSwitch) }
+    }
+
+    private func fetchState(resolvingSwitch: Bool) async throws -> AgentState {
         guard !baseURL.isEmpty, let url = URL(string: "\(baseURL)/api/state") else {
             throw APIError.invalidURL
         }

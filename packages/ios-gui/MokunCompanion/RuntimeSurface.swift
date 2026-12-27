@@ -36,8 +36,10 @@ enum SurfaceRefusal: Equatable {
     case runtimeUnhealthy
     case other(status: Int)
 
-    /// Only the two proxy answers are classified; an unknown 403 / 503 is `other`.
+    /// Only the two proxy answers and an ending runtime's are classified; an unknown 403 / 503 is `other`.
     static func decode(status: Int, body: Data) -> SurfaceRefusal {
+        // It is about to be gone: wait for and wake its successor, as with no runtime at all.
+        if CompanionAPI.isRuntimeEnding(body, status: status) { return .runtimeNotRunning }
         struct Body: Decodable { let error: String? }
         let code = (try? JSONDecoder().decode(Body.self, from: body))?.error
         switch (status, code) {

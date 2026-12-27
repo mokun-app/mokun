@@ -21,6 +21,16 @@ extension CompanionAPI {
         status.map { [429, 502, 503, 504].contains($0) } ?? false
     }
 
+    /// Whether a runtime that is shutting down refused the request (`reason: "runtime_ending"`): nothing
+    /// ran, and the computer is not reachable until its successor is up.
+    nonisolated static func isRuntimeEnding(_ data: Data, status: Int) -> Bool {
+        struct Reply: Decodable {
+            struct Refusal: Decodable { let reason: String? }
+            let error: Refusal?
+        }
+        return status == 503 && (try? JSONDecoder().decode(Reply.self, from: data))?.error?.reason == "runtime_ending"
+    }
+
     /// The chats a `listSessions` reply names; nil when it names no list, which is not an empty one.
     nonisolated static func listedSessions(fromReply data: Data, status: Int) -> [SessionSummary]? {
         listReply(fromReply: data, status: status)?.sessions

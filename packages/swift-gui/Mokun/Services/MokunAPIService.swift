@@ -294,6 +294,8 @@ final class MokunAPIService {
     /// Which runtime patch baseline this client holds (`StateStreamRevision`).
     @ObservationIgnored var stateRevision = StateStreamRevision()
     private(set) var configuredPort: Int?
+    /// The runtime on this port is shutting down: true once its successor is connected (`RuntimeConnectionModel`).
+    @ObservationIgnored var replaceEndingRuntime: ((Int) async -> Bool)?
     private var configuredToken: String?
 
     // Panel caches (stale-while-revalidate) — see MokunAPIService+PanelCache.swift

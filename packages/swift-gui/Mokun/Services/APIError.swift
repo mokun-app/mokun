@@ -8,6 +8,8 @@ enum APIError: Error, LocalizedError, Equatable {
     case serverError(String)
     /// The runtime does not know the method (`reason: "unknown_action"`).
     case unknownAction(String)
+    /// The runtime is shutting down and ran nothing of the request (`reason: "runtime_ending"`).
+    case runtimeEnding(String)
     case decodingError
     case unauthorized(String)
     case rateLimited(String)
@@ -19,7 +21,7 @@ enum APIError: Error, LocalizedError, Equatable {
         switch self {
         case .invalidURL:
             return String(localized: "Invalid URL")
-        case .serverError(let message), .unknownAction(let message):
+        case .serverError(let message), .unknownAction(let message), .runtimeEnding(let message):
             return String(localized: "Server error: \(message)")
         case .decodingError:
             return String(localized: "Failed to decode response")
@@ -41,7 +43,11 @@ enum APIError: Error, LocalizedError, Equatable {
 
     /// An action the runtime rejected, as its IPC error says it.
     static func rejected(_ message: String, reason: String?) -> APIError {
-        reason == "unknown_action" ? .unknownAction(message) : .serverError(message)
+        switch reason {
+        case "unknown_action": .unknownAction(message)
+        case "runtime_ending": .runtimeEnding(message)
+        default: .serverError(message)
+        }
     }
 
     /// Maps a non-2xx response to a typed error. The runtime answers

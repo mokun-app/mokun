@@ -41,3 +41,20 @@ final class CompanionReconnectBackoffTests: XCTestCase {
         }
     }
 }
+
+/// A runtime that is shutting down refused the request: the phone treats it as a computer it cannot reach yet.
+final class CompanionRuntimeEndingTests: XCTestCase {
+    private let refusal = Data(
+        #"{"id":"unknown","error":{"code":503,"message":"This runtime is shutting down","reason":"runtime_ending"}}"#.utf8)
+
+    func testOnlyAnEndingRuntimesRefusalCounts() {
+        XCTAssertTrue(CompanionAPI.isRuntimeEnding(refusal, status: 503))
+        XCTAssertFalse(CompanionAPI.isRuntimeEnding(refusal, status: 200))
+        XCTAssertFalse(CompanionAPI.isRuntimeEnding(Data(#"{"error":"runtime_not_running"}"#.utf8), status: 503))
+        XCTAssertFalse(CompanionAPI.isRuntimeEnding(Data("busy".utf8), status: 503))
+    }
+
+    func testACodeSurfaceWaitsForTheSuccessorInsteadOfGivingUp() {
+        XCTAssertEqual(SurfaceRefusal.decode(status: 503, body: refusal), .runtimeNotRunning)
+    }
+}

@@ -374,3 +374,249 @@ final class RuntimeReaperTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: silent.path))
     }
 }
+
+/// A loopback runtime that answers every request with the next queued status and body.
+private final class AnsweringRuntime: @unchecked Sendable {
+    private let listener: Int32
+    private let lock = NSLock()
+    private var answers: [(status: Int, body: String)]
+    private var served = 0
+    private(set) var port = 0
+
+    init(_ answers: [(status: Int, body: String)]) {
+        self.answers = answers
+        listener = socket(AF_INET, SOCK_STREAM, 0)
+        var address = sockaddr_in()
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_addr.s_addr = inet_addr("127.0.0.1")
+        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
+        _ = withUnsafeMutablePointer(to: &address) { pointer in
+            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                Darwin.bind(listener, $0, length) == 0 && Darwin.listen(listener, 4) == 0
+                    && getsockname(listener, $0, &length) == 0
+            }
+        }
+        port = Int(UInt16(bigEndian: address.sin_port))
+        Thread.detachNewThread { [self] in serve() }
+    }
+
+    var requests: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return served
+    }
+
+    func stop() { close(listener) }
+
+    private func serve() {
+        while true {
+            let client = accept(listener, nil, nil)
+            guard client >= 0 else { return }
+            readRequest(client)
+            lock.lock()
+            served += 1
+            let answer = answers.isEmpty ? (status: 500, body: "{}") : answers.removeFirst()
+            lock.unlock()
+            let reply = "HTTP/1.1 \(answer.status) Answer\r\nContent-Type: application/json\r\n"
+                + "Content-Length: \(answer.body.utf8.count)\r\nConnection: close\r\n\r\n\(answer.body)"
+            _ = reply.withCString { send(client, $0, strlen($0), 0) }
+            close(client)
+        }
+    }
+
+    /// Headers and the announced body, so closing afterwards does not reset the connection.
+    private func readRequest(_ client: Int32) {
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        while true {
+            let count = recv(client, &buffer, buffer.count, 0)
+            guard count > 0 else { return }
+            data.append(contentsOf: buffer[0..<count])
+            let text = String(decoding: data, as: UTF8.self)
+            guard let end = text.range(of: "\r\n\r\n") else { continue }
+            let length = text[..<end.lowerBound].lowercased().components(separatedBy: "\r\n")
+                .first { $0.hasPrefix("content-length:") }
+                .flatMap { Int($0.dropFirst("content-length:".count).trimmingCharacters(in: .whitespaces)) } ?? 0
+            if text[end.upperBound...].utf8.count >= length { return }
+        }
+    }
+}
+
+@MainActor
+final class RuntimeEndingTests: XCTestCase {
+    private let api = MokunAPIService.shared
+    private var runtimes: [AnsweringRuntime] = []
+    private var restore: (() -> Void)?
+
+    override func setUp() async throws {
+        let api = api
+        let (base, token, hook) = (api.baseURL, api.authToken, api.replaceEndingRuntime)
+        restore = { (api.baseURL, api.authToken, api.replaceEndingRuntime) = (base, token, hook) }
+    }
+
+    override func tearDown() async throws {
+        restore?()
+        runtimes.forEach { $0.stop() }
+        runtimes = []
+    }
+
+    private let ending = (status: 503, body: #"{"id":"unknown","error":{"code":503,"message":"This runtime is shutting down","reason":"runtime_ending"}}"#)
+    private let done = (status: 200, body: #"{"id":"a","result":{"success":true}}"#)
+
+    private func runtime(_ answers: [(status: Int, body: String)]) -> AnsweringRuntime {
+        let runtime = AnsweringRuntime(answers)
+        runtimes.append(runtime)
+        return runtime
+    }
+
+    private func point(at runtime: AnsweringRuntime) {
+        api.baseURL = "http://127.0.0.1:\(runtime.port)"
+        api.authToken = "test-token"
+    }
+
+    func testARefusalOfAnEndingRuntimeGoesOnceMoreToItsSuccessor() async throws {
+        let old = runtime([ending])
+        let next = runtime([done])
+        point(at: old)
+        var replaced: [Int] = []
+        api.replaceEndingRuntime = { [self] port in
+            replaced.append(port)
+            point(at: next)
+            return true
+        }
+        let answered = try await api.performActionRaw(method: "listSessions", params: [:]) as? [String: Any]
+        XCTAssertEqual(answered?["success"] as? Bool, true)
+        XCTAssertEqual(replaced, [old.port])
+        XCTAssertEqual([old.requests, next.requests], [1, 1])
+    }
+
+    func testARequestIsSentAgainOnlyOnce() async {
+        let old = runtime([ending, ending, done])
+        point(at: old)
+        api.replaceEndingRuntime = { _ in true }
+        await assertEnding { try await self.api.performActionRaw(method: "listSessions", params: [:]) }
+        XCTAssertEqual(old.requests, 2)
+    }
+
+    func testWithoutASuccessorTheRefusalStands() async {
+        let old = runtime([ending, done])
+        point(at: old)
+        api.replaceEndingRuntime = { _ in false }
+        await assertEnding { try await self.api.performActionRaw(method: "listSessions", params: [:]) }
+        XCTAssertEqual(old.requests, 1)
+    }
+
+    private func assertEnding(_ send: () async throws -> Any?) async {
+        do {
+            _ = try await send()
+            XCTFail("the runtime refused")
+        } catch {
+            XCTAssertEqual(error as? APIError, .runtimeEnding("This runtime is shutting down"))
+        }
+    }
+
+    func testRefusalsOfOneEndingRuntimeShareOneReplacement() async {
+        let connection = RuntimeConnectionModel()
+        var started: [Int] = []
+        var connected: [Int] = []
+        connection.connect = { port, _ in connected.append(port) }
+        connection.successor = { port in
+            started.append(port)
+            try? await Task.sleep(for: .milliseconds(50))
+            return (port: 9002, token: "b")
+        }
+        connection.portChanged(to: 9001, token: "a")
+        async let first = connection.replace(endingPort: 9001)
+        async let second = connection.replace(endingPort: 9001)
+        let answers = await [first, second]
+        XCTAssertEqual(answers, [true, true])
+        XCTAssertEqual(started, [9001])
+        let late = await connection.replace(endingPort: 9001)
+        XCTAssertTrue(late, "the client already holds the successor")
+        XCTAssertEqual(started, [9001])
+        XCTAssertEqual(connected.last, 9002)
+    }
+}
+
+/// The window's runtime says it is ending: the manager starts over instead of showing a crash.
+@MainActor
+final class RuntimeReplacementTests: XCTestCase {
+    private var folder: URL!
+    private var children: [Process] = []
+
+    override func setUp() async throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent("mokun-ending-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+
+    override func tearDown() async throws {
+        for child in children where child.isRunning { child.terminate() }
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    /// A runtime another client started on `port`: a lease, and a start that refuses because of it.
+    private func incumbent(port: Int) throws -> Process {
+        let child = try sleepingChild()
+        children.append(child)
+        let pid = Int(child.processIdentifier)
+        let lease: [String: Any] = [
+            "pid": pid, "port": port, "authToken": "token-\(port)", "instanceId": "i-\(port)",
+            "lifetime": "clients", "mode": "code"
+        ]
+        try JSONSerialization.data(withJSONObject: lease).write(to: folder.appendingPathComponent("abc-code.json"))
+        let refusal = #"{"refused":{"code":"runtime_already_running","incumbent":{"pid":\#(pid),"port":\#(port),"instanceId":"i-\#(port)"}}}"#
+        try "printf '%s\\n' '\(refusal)'\nexit 75\n"
+            .write(to: folder.appendingPathComponent("refuse.sh"), atomically: true, encoding: .utf8)
+        return child
+    }
+
+    private func manager() -> RuntimeManager {
+        let manager = RuntimeManager()
+        manager.runDirectory = folder
+        manager.spawnToolsOverride = (
+            "/bin/sh",
+            RuntimeManager.RuntimeBundle(
+                entry: folder.appendingPathComponent("refuse.sh").path, root: folder.path, nodeModulesPath: nil,
+                buildHash: nil
+            )
+        )
+        manager.runtimeHealth = { [folder] _, _ in
+            let data = try? Data(contentsOf: folder!.appendingPathComponent("abc-code.json"))
+            let lease = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            return RuntimeHealthPayload(
+                ok: true, buildHash: nil, protocolVersion: 1, instanceId: lease?["instanceId"] as? String
+            )
+        }
+        return manager
+    }
+
+    func testAnEndingRuntimeIsLeftToExitAndItsSuccessorTaken() async throws {
+        let old = try incumbent(port: 9)
+        let manager = manager()
+        await manager.launch(workspace: folder)
+        XCTAssertEqual(manager.port, 9)
+        _ = try incumbent(port: 10)
+        Task {
+            try? await Task.sleep(for: .milliseconds(200))
+            old.terminate()
+        }
+        let next = await manager.replaceEndingRuntime(port: 9)
+        XCTAssertEqual(next?.port, 10)
+        XCTAssertEqual(next?.token, "token-10")
+        XCTAssertEqual(manager.state, .running)
+        XCTAssertFalse(old.isRunning, "the successor is started once the old one is gone")
+    }
+
+    func testARuntimeThatExitedBeforeTheAnswerWasReadIsReplacedToo() async throws {
+        let old = try incumbent(port: 9)
+        let manager = manager()
+        await manager.launch(workspace: folder)
+        old.terminate()
+        let deadline = Date().addingTimeInterval(3)
+        while manager.state == .running, Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
+        _ = try incumbent(port: 10)
+        let next = await manager.replaceEndingRuntime(port: 9)
+        XCTAssertEqual(next?.port, 10)
+        XCTAssertEqual(manager.state, .running)
+    }
+}

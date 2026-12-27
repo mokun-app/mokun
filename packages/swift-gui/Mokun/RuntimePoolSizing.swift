@@ -108,7 +108,7 @@ enum RuntimeBusyProbe {
         await get("api/activity", port: port, token: token).flatMap { flag("busy", activityJSON: $0) }
     }
 
-    /// Whether the Mac should not fall asleep: a chat mid-run, or a model that is being downloaded.
+    /// Whether the Mac should not fall asleep: a task of someone's going, or a model that is being downloaded.
     static func needsAwake(port: Int, token: String) async -> Bool {
         guard let data = await get("api/activity", port: port, token: token) else { return false }
         return await needsAwake(activityJSON: data) {
@@ -116,10 +116,11 @@ enum RuntimeBusyProbe {
         }
     }
 
-    /// `busy` also covers background passes (indexing, syncing), which must not hold the Mac awake: while the
-    /// runtime's `work` says `working`, only its chat rows (`chatBusy`; nil: no answer) tell the two apart.
+    /// The runtime's `tasks` leaves background passes (indexing, syncing) out. A runtime that sends none has only
+    /// `busy`: while its `work` says `working`, the chat rows (`chatBusy`; nil: no answer) tell the two apart.
     static func needsAwake(activityJSON data: Data, chatBusy: @Sendable () async -> Bool?) async -> Bool {
         if flag("downloading", activityJSON: data) == true { return true }
+        if let tasks = flag("tasks", activityJSON: data) { return tasks }
         guard flag("busy", activityJSON: data) == true else { return false }
         guard field("work", activityJSON: data) as? String == "working" else { return true }
         return await chatBusy() != false

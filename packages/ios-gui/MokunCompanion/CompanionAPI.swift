@@ -874,7 +874,7 @@ final class CompanionAPI: ObservableObject {
         return Self.answer(T.self, from: reply.data, status: reply.status)
     }
 
-    /// POST one IPC action; nil only when the request never got an answer.
+    /// POST one IPC action; nil when the request never got an answer, or an ending runtime refused it.
     /// The runtime rejects an envelope without a non-empty `id` (400). Scoped
     /// methods name `sessionId` (default: the displayed chat); the displayed
     /// chat, if the runtime released it meanwhile, is focused again and the
@@ -904,7 +904,12 @@ final class CompanionAPI: ObservableObject {
         )
         let lane = Self.controlLaneMethods.contains(method) ? controlSession : session
         guard let (data, response) = try? await lane.data(for: req) else { return nil }
-        return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
+        let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard !Self.isRuntimeEnding(data, status: code) else {
+            if status == .connected { scheduleReconnect(reason: "The \(HostKind.current.name) is restarting.") }
+            return nil
+        }
+        return (data, code)
     }
 
     /// Keep trying to reconnect with capped exponential backoff — never a hard

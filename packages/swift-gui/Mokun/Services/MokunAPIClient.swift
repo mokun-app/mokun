@@ -110,4 +110,89 @@ extension MokunAPIService {
         if IpcActionLane.isTerminal(method) { return terminalSession }
         return IpcActionLane.isLiveView(method) ? liveViewSession : session
     }
+
+    /// `send`, and once more when the runtime refused it because it is shutting down and a successor took
+    /// its place. Nothing ran in the refusing runtime, so any request may go again.
+    func sendingOnceMoreToSuccessor<T: Sendable>(_ send: () async throws -> T) async throws -> T {
+        let port = URL(string: baseURL)?.port
+        do {
+            return try await send()
+        } catch APIError.runtimeEnding(let message) {
+            guard let port, await replaceEndingRuntime?(port) == true else { throw APIError.runtimeEnding(message) }
+            return try await send()
+        }
+    }
+
+    func performActionRaw(
+        method: String,
+        params: [String: Any],
+        sessionId: String? = nil,
+        timeout: TimeInterval? = nil
+    ) async throws -> Any? {
+        let data = try await performActionData(method: method, params: params, sessionId: sessionId, timeout: timeout)
+        let response = try decoder.decode(IpcResponse.self, from: data)
+
+        if let error = response.error {
+            throw APIError.rejected(error.message, reason: error.reason)
+        }
+
+        return response.result?.value
+    }
+
+    /// Keep transport separate from response decoding so large typed results can
+    /// be decoded off the main actor without routing through `AnyCodable`.
+    ///
+    /// `sessionId` overrides the envelope's conversation for a session-scoped
+    /// method (e.g. a parked ask resolved for the chat that asked); the default
+    /// is the displayed chat. `timeout` replaces the lane's wait for an action
+    /// that answers only once its long work is done.
+    func performActionData(
+        method: String,
+        params: [String: Any],
+        sessionId: String? = nil,
+        timeout: TimeInterval? = nil
+    ) async throws -> Data {
+        // Read once: a successor runtime may show another chat by the time a request goes again.
+        let session = sessionId ?? displayedSessionId
+        return try await sendingOnceMoreToSuccessor {
+            try await postAction(method: method, params: params, sessionId: session, timeout: timeout)
+        }
+    }
+
+    private func postAction(
+        method: String,
+        params: [String: Any],
+        sessionId: String?,
+        timeout: TimeInterval?
+    ) async throws -> Data {
+        guard !baseURL.isEmpty, let url = URL(string: "\(baseURL)/api/action") else {
+            throw APIError.invalidURL
+        }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(authToken, forHTTPHeaderField: "X-Mokun-Token")
+        HostTimeZoneHeader.apply(to: &request)
+        if let timeout { request.timeoutInterval = timeout }
+
+        let body = IpcActionEnvelope.body(
+            id: UUID().uuidString,
+            method: method,
+            params: params,
+            sessionId: sessionId
+        )
+
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+        // The write may have landed even when the answer is an error, and a list
+        // fetched before it is stale either way.
+        defer { invalidatePanelFlights(afterWrite: method) }
+        let (data, response) = try await actionSession(for: method).data(for: request)
+        if let http = response as? HTTPURLResponse,
+           let failure = APIError.fromHTTP(status: http.statusCode, body: data) {
+            throw failure
+        }
+        return data
+    }
 }

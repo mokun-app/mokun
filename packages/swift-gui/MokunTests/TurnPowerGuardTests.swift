@@ -40,6 +40,22 @@ final class TurnPowerGuardTests: XCTestCase {
         }
     }
 
+    func testARuntimesTasksAnswerDecidesWithoutReadingTheChats() async {
+        let cases: [(json: String, awake: Bool)] = [
+            (#"{"busy":true,"tasks":false,"downloading":false,"work":"working"}"#, false),
+            (#"{"busy":true,"tasks":true,"downloading":false,"work":"working"}"#, true),
+            (#"{"busy":true,"tasks":true,"downloading":false,"work":"waiting"}"#, true),
+            (#"{"busy":true,"tasks":false,"downloading":true,"work":"working"}"#, true),
+        ]
+        for (json, expected) in cases {
+            let awake = await RuntimeBusyProbe.needsAwake(activityJSON: Data(json.utf8)) {
+                XCTFail("the chat rows are not read: \(json)")
+                return true
+            }
+            XCTAssertEqual(awake, expected, json)
+        }
+    }
+
     func testABackgroundPassAloneLetsTheMacSleep() async {
         let awake = await needsAwake(#"{"busy":true,"downloading":false,"work":"working"}"#)
         XCTAssertFalse(awake)
