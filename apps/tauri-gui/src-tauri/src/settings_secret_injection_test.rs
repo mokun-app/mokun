@@ -4,7 +4,7 @@
 //! mapping, blank-slot-only injection, and the default-slot legacy ride.
 //! Only the memory backend is exercised: never touch the OS keychain in tests.
 
-use super::{
+use super::settings_secrets::{
     custom_slot_credential_key, inject_settings_secrets, keyed_provider_credential_key,
     SETTINGS_SECRET_FIELDS,
 };

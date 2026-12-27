@@ -9,7 +9,8 @@ use std::time::{Duration, Instant};
 use super::chat_attachments::{
     issue_chat_attachment_grants, ChatDropEvent, RejectedDrop, MAX_GRANTS_PER_GESTURE,
 };
-use super::{GrantPurpose, PathGrant, GRANT_TTL};
+use super::grants::GRANT_TTL;
+use super::{GrantPurpose, PathGrant};
 
 fn temp_dir(label: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(

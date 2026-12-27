@@ -1,6 +1,6 @@
 //! The OS opener is handed web links and mail drafts, nothing else.
 
-use super::external_scheme_allowed;
+use super::shell_commands::external_scheme_allowed;
 
 #[test]
 fn allows_web_and_mailto_schemes() {

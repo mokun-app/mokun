@@ -1,7 +1,11 @@
 //! The managed-root set must not depend on whether the runtime owner's lock
 //! is free: `ensure_runtime` holds it across a spawn.
 
-use super::*;
+use std::path::PathBuf;
+use std::time::Instant;
+
+use super::grants::{restore_grant, take_grant};
+use super::{AppState, GrantPurpose, PathGrant};
 
 #[test]
 fn owned_workspace_stays_a_managed_root_while_the_runtime_lock_is_held() {
