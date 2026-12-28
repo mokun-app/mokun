@@ -107,12 +107,12 @@ function openQuestion(app: App): () => void {
   const lead = [ask.question, ask.reason ?? "", ask.stepLabel ?? ""].filter(Boolean);
   const ticked = new Set<string>();
   const items: ListItem[] = ask.options.map((option) => ({
-    label: option.label,
+    label: ask.multiSelect ? `[ ] ${option.label}` : option.label,
     ...(option.description ? { detail: option.description } : {}),
     run: () => {
       const options = original(ask.options);
       const submission = ask.multiSelect
-        ? multiSelectSubmission(options, ticked, "")
+        ? multiSelectSubmission(options, ticked.size ? ticked : new Set([option.id]), "")
         : singleChoiceSubmission(original(option));
       if (submission) send(submission);
     }
@@ -127,16 +127,14 @@ function openQuestion(app: App): () => void {
   const keys = ask.multiSelect
     ? [
         {
-          key: "tab",
+          key: "space",
           label: "tick",
           run: (item: ListItem, index: number) => {
             const option = ask.options[index];
             if (!option) return;
-            if (ticked.delete(option.id)) item.label = option.label;
-            else {
-              ticked.add(option.id);
-              item.label = `✓ ${option.label}`;
-            }
+            const off = ticked.delete(option.id);
+            if (!off) ticked.add(option.id);
+            item.label = `[${off ? " " : "✓"}] ${option.label}`;
           }
         }
       ]

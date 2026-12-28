@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from "node:util";
+
 import { describe, expect, it } from "vitest";
 
 import { BOX_HEIGHT_SHARE, ListPanel } from "./panel.js";
@@ -48,5 +50,52 @@ describe("ListPanel", () => {
     const text = permission(["npm test"]).render(COLUMNS).join("\n");
     expect(text).toContain("npm test");
     expect(text).not.toContain("lines ·");
+  });
+
+  it("shows the key legend and the lower edge of a long list on any height", () => {
+    const items = Array.from({ length: 60 }, (_, at) => ({
+      label: `Row ${at}`,
+      detail: "Explains the row at length. ".repeat(12)
+    }));
+    for (const height of [20, 30, 44, 60]) {
+      const panel = new ListPanel({ title: "Long", items, onCancel() {} }, () => height);
+      const rows = panel.render(COLUMNS);
+      expect(rows.length).toBeLessThanOrEqual(Math.floor(height * BOX_HEIGHT_SHARE));
+      expect(rows.join("\n")).toContain("esc close");
+    }
+  });
+
+  it("keeps its height and its columns whichever row is highlighted, and while typing", () => {
+    const steps: string[] = [];
+    const items = [
+      {
+        label: "Bell",
+        section: "Terminal",
+        hint: "On",
+        detail: "Rings when a boat arrives. ".repeat(5)
+      },
+      {
+        label: "Pier",
+        section: "Terminal",
+        hint: "North",
+        step: (by: number) => steps.push(`${by}`)
+      },
+      { label: "Quay", section: "Harbour", hint: "/quay", detail: "One line." }
+    ];
+    const panel = new ListPanel(
+      { title: "Settings", items, columns: true, onCancel() {} },
+      () => 40
+    );
+    const seen = [];
+    for (const key of ["\x1b[B", "\x1b[C", "\x1b[D", "\x1b[B", "q", "u", "x"]) {
+      seen.push(panel.render(COLUMNS));
+      panel.handleInput(key);
+    }
+    seen.push(panel.render(COLUMNS));
+    expect(new Set(seen.map((rows) => rows.length)).size).toBe(1);
+    expect(steps).toEqual(["1", "-1"]);
+    const column = (rows: string[]) =>
+      stripVTControlCharacters(rows.find((row) => row.includes("North"))!).indexOf("North");
+    expect(column(seen[0]!)).toBe(column(seen[1]!));
   });
 });

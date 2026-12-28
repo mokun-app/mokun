@@ -94,6 +94,42 @@ describe("a waiting permission", () => {
   });
 });
 
+describe("a question with several answers", () => {
+  const pendingUserInput = {
+    id: "q-2",
+    kind: "choice",
+    question: "Which boats?",
+    options: [
+      { id: "a", label: "Cutter" },
+      { id: "b", label: "Ferry" }
+    ],
+    multiSelect: true,
+    allowFreeform: false
+  };
+
+  it("ticks with space and sends what is ticked", async () => {
+    const host = testHost({}, { pendingUserInput });
+    createDialogs(host.app)();
+    host.top().handleInput(" ");
+    host.top().handleInput("\x1b[B");
+    host.top().handleInput(" ");
+    expect(host.top().options.items.map((item) => item.label)).toEqual(["[✓] Cutter", "[✓] Ferry"]);
+    host.top().handleInput("\r");
+    await settle();
+    expect(JSON.stringify(host.calls)).toMatch(/Cutter.*Ferry/);
+  });
+
+  it("takes the highlighted row when nothing is ticked", async () => {
+    const host = testHost({}, { pendingUserInput });
+    createDialogs(host.app)();
+    host.top().handleInput("\x1b[B");
+    host.top().handleInput("\r");
+    await settle();
+    expect(JSON.stringify(host.calls)).toContain("Ferry");
+    expect(JSON.stringify(host.calls)).not.toContain("Cutter");
+  });
+});
+
 describe("a questionnaire step", () => {
   it("sends the number of the step it answers", async () => {
     const host = testHost(

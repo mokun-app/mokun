@@ -9,6 +9,10 @@ import { paint } from "./theme.js";
 export const BOX_HEIGHT_SHARE = 0.9;
 /** Rows of the lead kept on the smallest terminal. @provenance design */
 const LEAD_MIN_ROWS = 3;
+/** Most rows the explanation of a row may take. @provenance design */
+const DETAIL_MAX_ROWS = 3;
+/** Rows of choices kept on the smallest terminal. @provenance design */
+const CHOICES_MIN_ROWS = 3;
 
 export function frame(title: string, body: string[], hint: string, width: number): string[] {
   const inner = width - 4;
@@ -45,6 +49,8 @@ export interface ListItem {
   /** Heading above the first row that names it, while nothing is filtered. */
   section?: string;
   run?: () => void;
+  /** Left and right change the row's value in place; `by` is −1 or 1. */
+  step?: (by: number) => void;
 }
 
 export interface ListOptions {
@@ -72,6 +78,8 @@ export class ListPanel implements Component {
   private filter = "";
   private leadOffset = 0;
   private leadPage = 0;
+  /** Rows kept free for explanations: the most any row needed so far at this width. */
+  private detailRoom = { width: 0, rows: 0 };
 
   constructor(
     public options: ListOptions,
@@ -102,6 +110,8 @@ export class ListPanel implements Component {
     else if (matchesKey(data, Key.pageUp)) this.leadOffset -= this.leadPage;
     else if (matchesKey(data, Key.pageDown)) this.leadOffset += this.leadPage;
     else if (matchesKey(data, Key.enter)) current?.run?.();
+    else if (matchesKey(data, Key.left)) current?.step?.(-1);
+    else if (matchesKey(data, Key.right)) current?.step?.(1);
     else if (matchesKey(data, Key.backspace)) this.filter = this.filter.slice(0, -1);
     else {
       const extra = this.options.keys?.find((entry) => matchesKey(data, entry.key as never));
@@ -129,14 +139,17 @@ export class ListPanel implements Component {
     const keys = (this.options.keys ?? []).map((entry) => `${entry.key} ${entry.label}`);
     const hint = [
       "↑↓ select",
+      ...(this.steps() ? ["←→ change"] : []),
       `⏎ ${this.options.enter ?? "open"}`,
       ...keys,
       `esc ${this.options.escape ?? "close"}`
     ].join(" · ");
-    const choices = this.choiceRows(inner);
     // Beside the lead and the choices: two edges, the blank row and the key legend.
     const chrome = 3 + wrapHint(hint, inner).length;
-    const room = Math.floor(this.rows() * BOX_HEIGHT_SHARE) - chrome - choices.length;
+    const most = Math.floor(this.rows() * BOX_HEIGHT_SHARE) - chrome;
+    const hasLead = this.options.lead?.length || this.options.shown;
+    const choices = this.choiceRows(inner, most - (hasLead ? LEAD_MIN_ROWS : 0));
+    const room = most - choices.length;
     const shown = this.options.shown?.(inner) ?? [];
     const lead = [
       ...(this.options.lead ?? []).flatMap((line) => wrap(line, inner)),
@@ -144,40 +157,71 @@ export class ListPanel implements Component {
       ...(shown.length ? [""] : [])
     ];
     const body = [...this.leadRows(lead, Math.max(LEAD_MIN_ROWS, room)), ...choices];
-    return frame(this.options.title, body, hint, width);
+    // In the edge, so that typing moves no row.
+    const title = this.options.title + (this.filter ? ` · ${this.filter}` : "");
+    return frame(title, body, hint, width);
+  }
+
+  private steps(): boolean {
+    return this.options.items.some((item) => item.step);
+  }
+
+  /** The explanation of the highlighted row, in as many rows as the longest one takes. */
+  private detailRows(detail: string | undefined, inner: number): string[] {
+    const lines = (text: string | undefined) => (text ? wrap(text, inner) : []);
+    if (this.detailRoom.width !== inner) this.detailRoom = { width: inner, rows: 0 };
+    const most = Math.max(...this.options.items.map((item) => lines(item.detail).length), 0);
+    const room = Math.max(this.detailRoom.rows, Math.min(DETAIL_MAX_ROWS, most));
+    this.detailRoom.rows = room;
+    if (!room) return [];
+    const all = lines(detail);
+    const shown = all.slice(0, room);
+    if (all.length > room) shown[room - 1] = fit(`${shown[room - 1]!.trimEnd()}…`, inner);
+    return ["", ...Array.from({ length: room }, (_, at) => paint.muted(shown[at] ?? ""))];
   }
 
   private choiceRow(item: ListItem, active: boolean, inner: number): string {
     const label = `${active ? paint.accent("›") : " "} ${active ? paint.bold(item.label) : item.label}`;
     if (!item.hint) return fit(label, inner);
-    const hint = paint.muted(item.hint);
+    // The arrows' room is kept on every row, so that no value moves when they appear.
+    const [before, after] = active && item.step ? ["‹ ", " ›"] : ["", this.steps() ? "  " : ""];
+    const hint = paint.muted(before + item.hint + after);
     return this.options.columns
       ? spreadKeepingRight(label, fit(hint, Math.floor(inner / 2)), inner)
       : fit(`${label}  ${hint}`, inner);
   }
 
-  private choiceRows(inner: number): string[] {
+  private choiceRows(inner: number, most: number): string[] {
     const items = this.visible();
     this.index = Math.max(0, Math.min(this.index, items.length - 1));
+    const { rows, activeRow } = this.sectionedRows(items, inner);
+    if (!items.length) rows.push(paint.muted(this.options.empty ?? "Nothing here"));
+    const detail = this.detailRows(items[this.index]?.detail, inner);
+    const room = Math.max(CHOICES_MIN_ROWS, most - detail.length);
+    const first = Math.max(0, Math.min(activeRow - Math.floor(room / 2), rows.length - room));
+    const body = rows.slice(first, first + room);
+    // A narrowed list keeps the height of the whole one.
+    const whole = this.filter ? this.sectionedRows(this.options.items, inner, true).rows.length : 0;
+    while (body.length < Math.min(room, whole)) body.push("");
+    return [...body, ...detail];
+  }
+
+  private sectionedRows(
+    items: ListItem[],
+    inner: number,
+    headings = !this.filter
+  ): { rows: string[]; activeRow: number } {
     const rows: string[] = [];
     let activeRow = 0;
     for (const [at, item] of items.entries()) {
-      if (!this.filter && item.section && item.section !== items[at - 1]?.section) {
+      if (headings && item.section && item.section !== items[at - 1]?.section) {
         if (at > 0) rows.push("");
         rows.push(paint.accentBold(fit(item.section, inner)));
       }
       if (at === this.index) activeRow = rows.length;
       rows.push(this.choiceRow(item, at === this.index, inner));
     }
-    const room = Math.max(3, this.rows() - 12);
-    const first = Math.max(0, Math.min(activeRow - Math.floor(room / 2), rows.length - room));
-    const body: string[] = [];
-    if (this.filter) body.push(paint.muted(`filter: ${this.filter}`));
-    if (!items.length) body.push(paint.muted(this.options.empty ?? "Nothing here"));
-    body.push(...rows.slice(first, first + room));
-    const detail = items[this.index]?.detail;
-    if (detail) body.push("", ...wrap(detail, inner).slice(0, 6).map(paint.muted));
-    return body;
+    return { rows, activeRow };
   }
 }
 

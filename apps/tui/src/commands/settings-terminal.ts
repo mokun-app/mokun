@@ -26,16 +26,13 @@ export function toggleSidebar(app: App): void {
 }
 
 export function terminalRows(app: App, redraw: () => void): ListItem[] {
-  const row = (label: string, hint: string, detail: string, change: () => void): ListItem => ({
-    section: SECTION,
-    label,
-    hint,
-    detail,
-    run: () => {
+  const row = (label: string, hint: string, detail: string, change: () => void): ListItem => {
+    const run = () => {
       change();
       redraw();
-    }
-  });
+    };
+    return { section: SECTION, label, hint, detail, run, step: run };
+  };
   const on = (value: boolean): string => (value ? "On" : "Off");
   return [
     row("Sidebar", on(app.sidebarWanted), "Plan, context and changes beside a wide chat.", () =>

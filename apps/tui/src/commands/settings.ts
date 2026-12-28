@@ -171,6 +171,9 @@ const LONG_TEXTS: ReadonlySet<string> = new Set(["aboutUser", "responseInstructi
 class SettingsMenu {
   private stored: Stored = {};
   private menu: { options: { items: ListItem[] } } | null = null;
+  /** Changes shown already and not yet written, in their order. */
+  private unsaved: Array<(current: Stored) => Stored> = [];
+  private saving = false;
 
   constructor(
     private readonly app: App,
@@ -183,7 +186,7 @@ class SettingsMenu {
       title: "Settings",
       items: this.items(),
       columns: true,
-      enter: "change"
+      enter: "open"
     });
     this.menu = panel;
   }
@@ -219,11 +222,35 @@ class SettingsMenu {
     }));
   }
 
+  /** Shown at once and written one after the other, so that a held arrow key loses no step. */
   private save(change: (current: Stored) => Stored): void {
+    this.stored = change(this.stored);
+    if (this.menu) this.menu.options.items = this.items();
+    this.app.refresh();
+    this.unsaved.push(change);
+    if (this.saving) return;
+    this.saving = true;
     this.app.attempt(async () => {
-      await changeSettings(this.app, change);
-      await this.load();
+      try {
+        while (this.unsaved.length) {
+          const changes = this.unsaved.splice(0);
+          await changeSettings(this.app, (current) =>
+            changes.reduce((settings, apply) => apply(settings), current)
+          );
+        }
+      } finally {
+        this.saving = false;
+        this.unsaved = [];
+        await this.load(); // What the runtime made of it, also after a refusal.
+      }
     });
+  }
+
+  /** The choice `by` places on, round the ends. */
+  private next(options: readonly SettingsOption[], now: string, by: number): string {
+    const at = options.findIndex((option) => option.value === now);
+    if (at < 0) return options[0]!.value;
+    return options[(at + by + options.length) % options.length]!.value;
   }
 
   private pick(
@@ -251,15 +278,15 @@ class SettingsMenu {
     const now = field.read(this.stored);
     const { options } = field.control;
     const detail = field.detailFor?.(now);
+    const choose = (value: string) =>
+      this.save((current) => ({ ...current, ...field.write(current, value) }));
     return {
       section,
       label: field.label,
       hint: options.find((option) => option.value === now)?.label ?? now,
       ...(detail ? { detail } : {}),
-      run: () =>
-        this.pick(field.label, [...options], now, (value) =>
-          this.save((current) => ({ ...current, ...field.write(current, value) }))
-        )
+      run: () => this.pick(field.label, [...options], now, choose),
+      step: (by) => choose(this.next(options, now, by))
     };
   }
 
@@ -268,20 +295,43 @@ class SettingsMenu {
       (field.disabledWhen !== undefined &&
         conditionsHold(field.disabledWhen, this.stored, HOST_FACTS)) ||
       anyConditionHolds(field.disabledWhenAny, this.stored, HOST_FACTS);
+    const unlocked = (change: () => void) =>
+      locked ? this.app.say(`“${field.label}” follows another setting now`) : change();
+    const { kind } = field.control;
     return {
       section,
       label: field.label,
       hint: shownValue(field, this.stored),
       detail: detailOf(field),
-      run: () =>
-        locked ? this.app.say(`“${field.label}” follows another setting now`) : this.change(field)
+      run: () => unlocked(() => this.change(field)),
+      ...(kind === "text" || kind === "secret"
+        ? {}
+        : { step: (by: number) => unlocked(() => this.step(field, by)) })
     };
+  }
+
+  private store(field: SettingsField, value: unknown): void {
+    this.save((current) => ({ ...current, [field.key]: coerceFieldValue(field, value) }));
+  }
+
+  private step(field: SettingsField, by: number): void {
+    const { control, key } = field;
+    const now = this.stored[key];
+    if (control.kind === "toggle" || control.kind === "toggleCard") {
+      return this.store(field, now !== true);
+    }
+    if (control.kind === "stepper") {
+      const { min, max, step = 1 } = control;
+      const next = Math.min(max, Math.max(min, Number(now ?? min) + by * step));
+      return next === now ? undefined : this.store(field, next);
+    }
+    const options = optionsOf(control);
+    if (options.length) this.store(field, this.next(options, String(now), by));
   }
 
   private change(field: SettingsField): void {
     const { control, key, label } = field;
-    const store = (value: unknown) =>
-      this.save((current) => ({ ...current, [key]: coerceFieldValue(field, value) }));
+    const store = (value: unknown) => this.store(field, value);
     if (control.kind === "toggle" || control.kind === "toggleCard") {
       return store(this.stored[key] !== true);
     }
