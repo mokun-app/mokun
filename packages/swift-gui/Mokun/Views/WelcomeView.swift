@@ -44,7 +44,14 @@ struct WelcomeView: View {
         }
         .frame(minWidth: 520, minHeight: 460)
         .disabled(launching != nil)
-        .onAppear { greeting = WelcomeGreetings.pick() }
+        .onAppear {
+            greeting = WelcomeGreetings.pick()
+            // A dialog left from a runtime that ended has no shell here to show it.
+            appState.dismissModal()
+        }
+        .onChange(of: appState.presentedModal) { _, modal in
+            if modal == .settings { openSettings() }
+        }
     }
 
     // MARK: - Sections
@@ -70,7 +77,7 @@ struct WelcomeView: View {
 
     private var spaces: some View {
         let cards = Group {
-            card(.code, subtitle: String(localized: "Open a project and build it together."), action: openCode)
+            card(.code, subtitle: String(localized: "Open a project and build it together."), action: { openCode() })
             card(.chat, subtitle: String(localized: "Ask anything, no project needed."), action: { launchChatRuntime(.chat) })
             card(.design, subtitle: String(localized: "Sites, decks and prototypes with a live preview."), action: { launchChatRuntime(.design) })
         }
@@ -153,10 +160,25 @@ struct WelcomeView: View {
 
     // MARK: - Actions
 
+    /// Settings live in the runtime, so the space used last opens underneath them. Opening a space closes
+    /// every dialog: the page asked for is kept and shown once the space is up.
+    private func openSettings() {
+        let landing = appState.settingsLanding
+        appState.dismissModal()
+        guard launching == nil else { return }
+        let showSettings = {
+            if runtimeManager.state == .running { appState.presentSettings(landing: landing) }
+        }
+        switch lastUsed {
+        case .code: openCode(then: showSettings)
+        case .chat, .design: launchChatRuntime(lastUsed, then: showSettings)
+        }
+    }
+
     /// The last folder when there is one, else the Code tab's start page; no dialog opens from here.
-    private func openCode() {
+    private func openCode(then: @escaping () -> Void = {}) {
         if let url = ModeSwitchCoordinator.rememberedCodeWorkspace(appState: appState, recentProjects: recentProjects) {
-            return launchCode(url)
+            return launchCode(url, then: then)
         }
         launching = .code
         do {
@@ -167,6 +189,7 @@ struct WelcomeView: View {
                 stopCurrentRuntime: false
             ) {
                 launching = nil
+                then()
             }
         } catch {
             runtimeManager.errorMessage = String(localized: "Could not prepare chat storage: \(error.localizedDescription)")
@@ -174,7 +197,7 @@ struct WelcomeView: View {
         }
     }
 
-    private func launchCode(_ url: URL) {
+    private func launchCode(_ url: URL, then: @escaping () -> Void = {}) {
         launching = .code
         ModeSwitchCoordinator.launchCodeWorkspace(
             url,
@@ -184,12 +207,13 @@ struct WelcomeView: View {
             stopCurrentRuntime: false
         ) {
             launching = nil
+            then()
         }
     }
 
     /// Chat and Design both run on the chat runtime in the Chat tab's project;
     /// Design lands on its start page (projects are in the recent list).
-    private func launchChatRuntime(_ surface: ClientSurface) {
+    private func launchChatRuntime(_ surface: ClientSurface, then: @escaping () -> Void = {}) {
         launching = surface
         DesignTabStore.prepareLaunch(surface)
         do {
@@ -200,6 +224,7 @@ struct WelcomeView: View {
                 stopCurrentRuntime: false
             ) {
                 launching = nil
+                then()
             }
         } catch {
             runtimeManager.errorMessage = String(localized: "Could not prepare chat storage: \(error.localizedDescription)")

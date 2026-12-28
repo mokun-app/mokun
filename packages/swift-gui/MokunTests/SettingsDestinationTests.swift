@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Mokun
 
@@ -105,6 +106,46 @@ final class SettingsDestinationTests: XCTestCase {
         XCTAssertEqual(state.settingsLanding, .app(.voice))
         state.presentSettings(.keyboard)
         XCTAssertEqual(state.settingsLanding, .app(.keyboard))
+    }
+
+    /// The start screen has no runtime and no dialog host. The chat storage is a file here, so the launch the
+    /// command asks for stops at its first step and reports that.
+    @MainActor
+    func testSettingsOnTheStartScreenOpensASpaceInsteadOfNothing() async throws {
+        let blocked = FileManager.default.temporaryDirectory.appendingPathComponent("mokun-start-settings-\(UUID().uuidString)")
+        try Data().write(to: blocked)
+        defer { try? FileManager.default.removeItem(at: blocked) }
+        let state = MokunAppState()
+        let savedMode = state.surfaceMode
+        defer { state.surfaceMode = savedMode }
+        state.surfaceMode = .chat
+        let runtime = RuntimeManager()
+        state.presentedModal = .image(path: "left-over.png")
+        let view = WelcomeView()
+            .environment(state)
+            .environment(runtime)
+            .environment(RecentProjectsStore(defaults: InMemoryDefaults()))
+            .environment(ChatProjectStore(appSupportRoot: blocked, defaults: InMemoryDefaults()))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 960, height: 700), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: view)
+        window.orderFrontRegardless()
+        defer { window.close() }
+
+        try await waitUntil("a dialog of an ended runtime is dropped") { state.presentedModal == nil }
+        XCTAssertNil(runtime.errorMessage)
+        state.presentSettings(.voice)
+        try await waitUntil("the command reaches the launch") { runtime.errorMessage != nil }
+        XCTAssertNil(state.presentedModal, "nothing waits invisibly for a space that did not open")
+    }
+
+    @MainActor
+    private func waitUntil(_ what: String, _ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(10)
+        while !condition() {
+            guard ContinuousClock.now < deadline else { return XCTFail("timed out: \(what)") }
+            try await Task.sleep(for: .milliseconds(20))
+        }
     }
 
     // MARK: Memory & search
