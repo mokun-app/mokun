@@ -7,7 +7,7 @@ import { attachPath, droppedPicture, pasteClipboard } from "./attach.js";
 import { cycleMode } from "./commands/chat.js";
 import { commands, palette, runCommand } from "./commands/index.js";
 import { records, str } from "./commands/values.js";
-import { editOutside } from "./external-editor.js";
+import { editOutside, ownEditor } from "./external-editor.js";
 import { isEmptyChat, send, type Session } from "./session.js";
 import { createCompletion } from "./ui/complete.js";
 import { PromptBox } from "./ui/prompt.js";
@@ -84,7 +84,11 @@ function escape(app: App, prompt: PromptBox): boolean {
 }
 
 function editInEditor(tui: TUI, app: App, prompt: PromptBox): void {
-  const text = editOutside(tui, prompt.getExpandedText());
+  const editor = ownEditor();
+  if (!editor) {
+    return app.say("No editor is set. Put one in $EDITOR, such as: export EDITOR=nano");
+  }
+  const text = editOutside(tui, editor, prompt.getExpandedText());
   if (text === null) app.say("The editor ended with an error; the message is unchanged");
   else prompt.setText(text);
 }

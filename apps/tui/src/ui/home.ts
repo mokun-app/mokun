@@ -6,6 +6,7 @@ import { visibleWidth, type Component, type ImageProtocol } from "@earendil-work
 
 import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
 
+import { ownEditor } from "../external-editor.js";
 import { center, fit, sliceEnd, spreadKeepingRight } from "./lines.js";
 import { indentPicture, terminalPicture } from "./picture.js";
 import { paint } from "./theme.js";
@@ -104,13 +105,18 @@ const TIPS = [
   "Type @ to add a file to your message",
   "Start a line with ! to run a command yourself",
   "Press ctrl+v to add the picture in your clipboard",
-  "Press ctrl+g to write the message in your own editor",
   "Run mokun -c to open a project's last chat",
   "/diff shows what changed, /rewind takes it back"
 ];
 
+function pickTip(): string {
+  const editor = ownEditor();
+  const tips = editor ? [...TIPS, `Press ctrl+g to write a long message in ${editor}`] : TIPS;
+  return tips[Math.floor(Math.random() * tips.length)]!;
+}
+
 export class HomeHints implements Component {
-  private readonly tip = TIPS[Math.floor(Math.random() * TIPS.length)]!;
+  private readonly tip = pickTip();
 
   constructor(private readonly source: Pick<HomeSource, "rows">) {}
 

@@ -27,7 +27,7 @@ const KEYS = [
   ["ctrl+c twice", "quit"],
   ["@", "add a file of the project"],
   ["ctrl+v", "add the picture or files in the clipboard"],
-  ["ctrl+g", "write in your own editor"],
+  ["ctrl+g", "write the message in the editor $EDITOR names"],
   ["!", "run a command yourself"]
 ];
 

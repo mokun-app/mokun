@@ -7,10 +7,11 @@ import path from "node:path";
 
 import type { TUI } from "@earendil-works/pi-tui";
 
-/** The text as the editor left it; null when it ended with an error. */
-export function editOutside(tui: TUI, text: string): string | null {
-  const editor =
-    process.env.VISUAL || process.env.EDITOR || (process.platform === "win32" ? "notepad" : "vi");
+/** The editor the person chose for their terminal; without a choice nothing opens unasked. */
+export const ownEditor = (): string => process.env.VISUAL || process.env.EDITOR || "";
+
+/** The text as `editor` left it; null when it ended with an error. */
+export function editOutside(tui: TUI, editor: string, text: string): string | null {
   const folder = mkdtempSync(path.join(os.tmpdir(), "mokun-message-"));
   const file = path.join(folder, "message.md");
   writeFileSync(file, text, { mode: 0o600 });
