@@ -39,9 +39,15 @@ const color = (value: string): Color => parseColor(value);
 const styleOf = (part: "fg" | "bg", value: Color | null): TextStyle | null =>
   value && { [part]: value };
 
-/** Text in a colour that is not a palette role, such as a syntax colour. */
-export function inColor(text: string, value: string, attributes: TextStyle = {}): string {
-  return painter(() => ({ ...attributes, fg: color(value) }))(text);
+/** Whether the terminal said what it draws on; without it no foreign colour is safe to use. */
+export const knowsGround = (): boolean => scheme.legible !== null;
+
+/** Text in a syntax colour of the desktop's editor. */
+export function inSyntaxColor(text: string, value: string, attributes: TextStyle = {}): string {
+  return painter(() => ({
+    ...attributes,
+    ...styleOf("fg", scheme.legible?.(color(value)) ?? null)
+  }))(text);
 }
 
 /** Quiet text without a known ground is left to the terminal's own dimming. */

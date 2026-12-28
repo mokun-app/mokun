@@ -5,6 +5,7 @@ import { readModelThinking } from "../../../tauri-gui/src/domain/model-thinking.
 
 import type { App, Command } from "../app.js";
 import { original } from "../runtime/sanitize.js";
+import { facts, factsOr } from "../ui/facts.js";
 import { changeSettings } from "./settings-write.js";
 import { records, str } from "./values.js";
 
@@ -141,9 +142,7 @@ async function provider(app: App, entry: Record<string, unknown>): Promise<void>
           run: () =>
             app.ask(
               `${str(entry.name, id)} · ${name}`,
-              secret
-                ? ["Held by the running runtime only; the desktop app manages stored keys."]
-                : [],
+              secret ? ["Kept sealed on this computer, for the app and every project."] : [],
               (value) =>
                 app.attempt(async () => {
                   const setting = str(original(field).setting);
@@ -162,7 +161,7 @@ async function provider(app: App, entry: Record<string, unknown>): Promise<void>
         run: () =>
           app.attempt(async () => {
             const result = await app.call("testConnection", { provider: id });
-            app.read("Connection", () => JSON.stringify(result, null, 2).split("\n"));
+            app.read("Connection", factsOr("The provider answered", result));
           })
       }
     ]
@@ -186,10 +185,8 @@ async function connect(app: App): Promise<void> {
         run: () =>
           app.attempt(async () => {
             const found = records(await app.call("discoverLocalServers"), "servers");
-            app.read("Local servers", () =>
-              found.length
-                ? found.map((server) => JSON.stringify(server))
-                : ["No local server answered"]
+            app.read("Local servers", (width) =>
+              found.length ? facts(found, width) : ["No local server answered"]
             );
           })
       }
@@ -199,7 +196,7 @@ async function connect(app: App): Promise<void> {
 
 async function local(app: App): Promise<void> {
   const library = await app.call("getLocalLibrary");
-  app.read("Local engine", () => JSON.stringify(library, null, 2).split("\n"));
+  app.read("Local engine", factsOr("No local models yet", library));
 }
 
 export const modelCommands: Command[] = [

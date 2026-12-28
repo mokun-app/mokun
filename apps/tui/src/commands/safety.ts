@@ -7,6 +7,7 @@ import {
 
 import type { App, Command } from "../app.js";
 import { forDisplay, original } from "../runtime/sanitize.js";
+import { factsOr } from "../ui/facts.js";
 import { records, str } from "./values.js";
 
 async function permissions(app: App): Promise<void> {
@@ -120,16 +121,24 @@ async function memory(app: App): Promise<void> {
   });
 }
 
-function json(method: string, title: string) {
+function view(method: string, title: string, empty: string) {
   return async (app: App) => {
     const result = await app.call(method);
-    app.read(title, () => JSON.stringify(result, null, 2).split("\n"));
+    app.read(title, factsOr(empty, result));
   };
 }
 
 export const safetyCommands: Command[] = [
   { name: "permissions", description: "Allow, ask and deny rules", run: permissions },
   { name: "memory", description: "What Mokun remembers here", run: memory },
-  { name: "hooks", description: "Project hooks", run: json("getProjectHooks", "Hooks") },
-  { name: "sandbox", description: "Shell sandbox", run: json("getOsSandboxStatus", "Sandbox") }
+  {
+    name: "hooks",
+    description: "Project hooks",
+    run: view("getProjectHooks", "Hooks", "This project has no hooks")
+  },
+  {
+    name: "sandbox",
+    description: "Shell sandbox",
+    run: view("getOsSandboxStatus", "Sandbox", "No sandbox on this system")
+  }
 ];

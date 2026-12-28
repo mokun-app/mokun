@@ -22,6 +22,7 @@ import { discoverRuntime } from "./runtime/discover.js";
 import { credentialNotice } from "./runtime/health.js";
 import { readPreferences } from "./runtime/preferences.js";
 import { createNodeTransport } from "./runtime/transport.js";
+import { createNotifier } from "./notify.js";
 import { layout } from "./screen.js";
 import { applyStart, follow, greet, newSession, refreshCatalog } from "./session.js";
 import { followTerminal, paint } from "./ui/theme.js";
@@ -31,8 +32,20 @@ const COLOR_QUERY_MS = 500;
 /** Redraw interval while a run works, for its clock. @provenance design */
 const CLOCK_MS = 1_000;
 
-function createApp(store: ChatStore, folder: string): App {
-  const tui = new TuiAltScreen(new ProcessTerminal(), false, undefined, {
+/** Full screen mode keeps the focus reports for itself, so they are read before it. */
+class WatchedTerminal extends ProcessTerminal {
+  watch: (data: string) => void = () => {};
+
+  override start(onInput: (data: string) => void, onResize: () => void): void {
+    super.start((data) => {
+      this.watch(data);
+      onInput(data);
+    }, onResize);
+  }
+}
+
+function createApp(terminal: ProcessTerminal, store: ChatStore, folder: string): App {
+  const tui = new TuiAltScreen(terminal, false, undefined, {
     searchMatchStyle: paint.inverse,
     searchCurrentMatchStyle: paint.accentBold
   });
@@ -95,7 +108,8 @@ async function open(options: StartOptions): Promise<void> {
   );
   await store.connect(folder, "code");
 
-  const app = createApp(store, folder);
+  const terminal = new WatchedTerminal();
+  const app = createApp(terminal, store, folder);
   // A runtime started for this client has no window on it yet; a running one may have the app's.
   app.sharedChat = !runtime.views && runtime.attached;
   const session = newSession(app);
@@ -107,7 +121,12 @@ async function open(options: StartOptions): Promise<void> {
   layout(session, prompt);
   bindKeys(session, prompt, quit);
   const dialogs = createDialogs(app);
-  follow(session, dialogs);
+  const notifier = createNotifier(app, (data) => app.tui.terminal.write(data));
+  terminal.watch = (data) => void notifier.focus(data);
+  follow(session, () => {
+    dialogs();
+    notifier.sync();
+  });
   app.tui.setFocus(prompt);
   app.tui.start();
   followColors(app);

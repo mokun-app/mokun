@@ -50,9 +50,7 @@ describe("model key notice", () => {
   it("reads the runtime's answer and speaks only when the key needs the user", () => {
     expect(readHealth({ modelCredential: "missing" }).modelCredential).toBe("missing");
     expect(readHealth({ modelCredential: null })).not.toHaveProperty("modelCredential");
-    expect(credentialNotice("missing")).toBe(
-      "No model key in this runtime. Open the Mokun app once or run /connect."
-    );
+    expect(credentialNotice("missing")).toBe("No key for this model yet. Run /connect to add one.");
     expect(credentialNotice("rejected")).toContain("/connect");
     expect(credentialNotice("expired")).toContain("/connect");
     for (const fine of ["ok", "notRequired", undefined]) expect(credentialNotice(fine)).toBeNull();

@@ -14,7 +14,7 @@ export interface RuntimeHealth {
 }
 
 const CREDENTIAL_NOTICES: ReadonlyMap<string, string> = new Map([
-  ["missing", "No model key in this runtime. Open the Mokun app once or run /connect."],
+  ["missing", "No key for this model yet. Run /connect to add one."],
   ["rejected", "The model key was rejected. Run /connect to set it again."],
   ["expired", "The model sign-in has expired. Run /connect to sign in again."]
 ]);

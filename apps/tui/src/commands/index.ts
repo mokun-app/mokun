@@ -1,6 +1,7 @@
 /** One registry behind the palette, the slash menu and help. */
 
 import type { App, Command } from "../app.js";
+import { factsOr } from "../ui/facts.js";
 import { paint } from "../ui/theme.js";
 import { chatCommands } from "./chat.js";
 import { extensionCommands } from "./extensions.js";
@@ -49,7 +50,7 @@ function settings(app: App): Promise<void> {
 
 async function projectKnowledge(app: App): Promise<void> {
   const result = await app.call("getProjectKnowledgeStatus", { workspaceRoot: app.folder });
-  app.read("Project knowledge", () => JSON.stringify(result, null, 2).split("\n"));
+  app.read("Project knowledge", factsOr("Nothing is indexed yet", result));
 }
 
 const appCommands: Command[] = [

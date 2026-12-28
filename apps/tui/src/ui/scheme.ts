@@ -23,6 +23,8 @@ const GROUND_KEEPS = 0.8;
 const STEP = 0.05;
 
 export interface Scheme {
+  /** Moves a foreign colour until it reads here; null when the ground is unknown. */
+  legible: ((color: Color) => Color) | null;
   light: boolean;
   brand: Color;
   accent: Color;
@@ -72,6 +74,7 @@ function until(start: Color, end: Color, passes: (color: Color) => boolean): Col
 
 /** For a terminal that does not say: hues that stand on black and on white, and no grounds. */
 const UNKNOWN: Scheme = {
+  legible: null,
   light: false,
   brand: BRAND,
   accent: mix(BRAND, parseColor(LIGHT_PALETTE.accent), 0.35),
@@ -104,6 +107,7 @@ export function schemeFor({ background, foreground }: TerminalColors): Scheme {
     Math.min(contrast(color, ground), contrast(color, band)) >= least;
   const text = (color: Color): Color => until(color, pole, reads(CONTRAST.text));
   return {
+    legible: text,
     light,
     brand: until(BRAND, pole, reads(CONTRAST.shape)),
     // Through the brand's own darker shade first, which keeps the hue.

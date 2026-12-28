@@ -2,7 +2,11 @@
 
 import type { App, Command } from "../app.js";
 import { original } from "../runtime/sanitize.js";
+import { facts, factsOr } from "../ui/facts.js";
 import { records, str } from "./values.js";
+
+/** Room for facts inside a box; the box wraps again when it is narrower. @provenance design */
+const DETAIL_WIDTH = 72;
 
 async function skills(app: App): Promise<void> {
   const all = records(await app.call("listSkills"), "skills");
@@ -18,7 +22,7 @@ async function skills(app: App): Promise<void> {
       run: () =>
         app.attempt(async () => {
           const result = await app.call("getSkill", { id: original(skill).id });
-          app.read(str(skill.name), () => JSON.stringify(result, null, 2).split("\n"));
+          app.read(str(skill.name), factsOr("Nothing more is known", result));
         })
     })),
     keys: [
@@ -114,7 +118,7 @@ async function pendingMcp(app: App): Promise<void> {
     empty: "None waiting",
     items: pending.map((server) => ({
       label: str(server.name),
-      detail: JSON.stringify(server, null, 1),
+      detail: facts(server, DETAIL_WIDTH).join("\n"),
       run: () => {
         app.closeAll();
         app.confirm("Trust server", [`Start “${str(server.name)}” from this project?`], () =>
@@ -148,18 +152,15 @@ async function plugins(app: App): Promise<void> {
               const preview = (await app.call("previewClaudePlugin", { url })) as {
                 digest?: unknown;
               };
-              app.confirm(
-                "Install plugin",
-                JSON.stringify(preview, null, 1).split("\n").slice(0, 12),
-                () =>
-                  app.attempt(
-                    () =>
-                      app.call("installClaudePlugin", {
-                        url,
-                        expectedDigest: original(preview).digest
-                      }),
-                    "Installed"
-                  )
+              app.confirm("Install plugin", facts(preview, DETAIL_WIDTH).slice(0, 12), () =>
+                app.attempt(
+                  () =>
+                    app.call("installClaudePlugin", {
+                      url,
+                      expectedDigest: original(preview).digest
+                    }),
+                  "Installed"
+                )
               );
             })
           )

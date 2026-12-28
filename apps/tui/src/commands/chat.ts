@@ -9,6 +9,7 @@ import {
 } from "../../../tauri-gui/src/domain/presentation.js";
 
 import type { App, Command } from "../app.js";
+import { showAttachments } from "../attach.js";
 import { original } from "../runtime/sanitize.js";
 import { str } from "./values.js";
 
@@ -210,6 +211,7 @@ export const chatCommands: Command[] = [
     description: "Show the waiting question again",
     run: (app) => app.reopenAsk()
   },
+  { name: "attach", description: "Add a file or picture to the message", run: showAttachments },
   { name: "queue", description: "Queued follow-ups", run: queue },
   { name: "plan", description: "Decide on the proposed plan", run: plan },
   {

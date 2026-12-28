@@ -1,12 +1,13 @@
 /** The conversation: stored messages, then the live turn and the streaming answer. */
 
-import { Markdown, type Component } from "@earendil-works/pi-tui";
+import { Markdown, type Component, type MarkdownTheme } from "@earendil-works/pi-tui";
 
 import type { ChatMessage, ChatStepView } from "../../../tauri-gui/src/domain/presentation.js";
 import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
 
 import { bar, wrap, fit } from "./lines.js";
 import { StepDetails } from "./step-details.js";
+import { createHighlighter } from "./syntax.js";
 import { markdownTheme, paint } from "./theme.js";
 import {
   buildTimelineRows,
@@ -28,8 +29,14 @@ export interface TranscriptSource {
 export class Transcript implements Component {
   private readonly markdown = new Map<string, Markdown>();
   private readonly details: StepDetails;
+  private readonly theme: MarkdownTheme;
 
   constructor(private readonly source: TranscriptSource) {
+    const highlightCode = createHighlighter(() => {
+      this.markdown.clear();
+      source.redraw();
+    });
+    this.theme = { ...markdownTheme, highlightCode };
     this.details = new StepDetails(
       (id) => source.details(id),
       () => source.redraw()
@@ -45,7 +52,7 @@ export class Transcript implements Component {
     const text = markdown.replace(/\[([^\]]+)\]\(file:\/\/[^)]*\)/g, "$1");
     let block = this.markdown.get(key);
     if (!block) {
-      block = new Markdown(text, 0, 0, markdownTheme);
+      block = new Markdown(text, 0, 0, this.theme);
       this.markdown.set(key, block);
     } else {
       block.setText(text);
