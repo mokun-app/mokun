@@ -18,12 +18,28 @@ export interface PermissionPromptPhrases {
 /** What a remembered "always" answer covers; the client calls the channel of its kind. */
 export type PermissionAlwaysKind = "path" | "rule" | "prefix" | "mcpTool" | "mode";
 
+/**
+ * How far a remembered command reaches: the project it was asked in, or every
+ * project. `addAllowedCommands` takes it back with the choice.
+ */
+export type PermissionAlwaysScope = "project" | "global";
+
 /** One remembered scope as the dialog shows it. */
 export interface PermissionAlwaysOption {
-  /** The kind, or `program`: the second `prefix` choice, for every command of the programs. */
-  id: PermissionAlwaysKind | "program";
+  /**
+   * The kind, or `program`: the second `prefix` choice, for every command of the
+   * programs. `-everywhere` marks the choice whose `scope` is every project.
+   */
+  id: PermissionAlwaysKind | "program" | "prefix-everywhere" | "program-everywhere";
   kind: PermissionAlwaysKind;
+  /** The whole choice in one line, for a client that lists the options flat. */
   label: string;
+  /** Only a `prefix` choice: how far it reaches. */
+  scope?: PermissionAlwaysScope;
+  /** Heading of the choices that differ only in `scope`; they follow each other. */
+  group?: string;
+  /** The choice under its `group` heading. */
+  shortLabel?: string;
   /** What choosing it does, for a tooltip. */
   help: string;
   /** The folder (`path`), the settings rule (`rule`), the approval mode to switch this chat to (`mode`) or the first name of `values`. */
@@ -56,7 +72,7 @@ export interface PermissionPresentation {
   fields?: PermissionField[];
   /** What the call does in one sentence, in this language; absent when none was learned. */
   sentence?: string;
-  /** The button text: the scope itself when one rule is offered, else "Always". */
+  /** The button text: what is allowed when only one thing can be, else "Always allow". */
   alwaysLabel: string;
   /** All scopes in one order (path, rule, prefix or MCP tool); empty when nothing may be remembered. */
   alwaysOptions: PermissionAlwaysOption[];
@@ -105,6 +121,9 @@ export interface PermissionAlwaysOptionPhrases {
   values?: string[];
   label: DisplayPhrase;
   help: DisplayPhrase;
+  scope?: PermissionAlwaysScope;
+  group?: DisplayPhrase;
+  shortLabel?: DisplayPhrase;
 }
 
 /** `PermissionPresentation` as catalog phrases (runtime-only). */

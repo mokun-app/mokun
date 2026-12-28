@@ -128,7 +128,7 @@ Code mode cold-pins its whole tool set; consolidated "frontdoor" tools replace o
 
 `read_terminal` (code mode) reads what the user ran and saw in the terminal drawer — read-only, most recently active terminals first, the rendered screen text (colors, redraws and erased lines applied; what a full-screen program such as vim or less drew is left out, and the result says when one is still open; `handlers/shell/user-terminal-read.ts`, `terminal-text.ts`). `shell_task` never lists, reads, types into or kills those shells, and no tool writes to the terminal.
 
-Shell commands run in an OS sandbox when available (macOS Seatbelt, Linux bubblewrap, Windows sandbox runtime), offline by default with package-registry access through a proxy; on macOS sandboxed commands may run local servers (project settings › Shell & security › Allow local servers, on by default) so the agent can start a dev server and test it in the browser pane. The **terminal drawer** (Code mode; Mac and Linux/Windows) is a real terminal: each tab is the user's own login shell on a PTY (`$SHELL -l`, UTF-8, `TERM=xterm-256color`), started in the workspace and **outside** the agent sandbox, so `cd`, environment, `git push`, `npm install`, Ctrl-C, tab completion, vim and htop behave as in any terminal; it has no timeout and ends when the user exits it, closes the tab or the runtime quits. The Mac app draws it with SwiftTerm, the Tauri client with xterm.js; the drawer keeps its shells when it is closed and reopened. The inspector **Run log** shows the model's background tasks live. A task the model holds in the background (`shell_start`, or a `shell_exec` that outlived its wait) keeps running across turns, Stop and chat switches, like a dev server in a terminal; it ends when the model or user kills it, the conversation is deleted, its worktree is discarded or the runtime quits. Stop kills only the commands the run is still waiting on. Shell writes are captured in checkpoints like tool writes, so Undo and checkpoint restore cover them.
+Shell commands run in an OS sandbox when available (macOS Seatbelt, Linux bubblewrap, Windows sandbox runtime), offline by default with package-registry access through a proxy; on macOS sandboxed commands may run local servers (Settings › Shell & security › Local servers, on by default) so the agent can start a dev server and test it in the browser pane. The **terminal drawer** (Code mode; Mac and Linux/Windows) is a real terminal: each tab is the user's own login shell on a PTY (`$SHELL -l`, UTF-8, `TERM=xterm-256color`), started in the workspace and **outside** the agent sandbox, so `cd`, environment, `git push`, `npm install`, Ctrl-C, tab completion, vim and htop behave as in any terminal; it has no timeout and ends when the user exits it, closes the tab or the runtime quits. The Mac app draws it with SwiftTerm, the Tauri client with xterm.js; the drawer keeps its shells when it is closed and reopened. The inspector **Run log** shows the model's background tasks live. A task the model holds in the background (`shell_start`, or a `shell_exec` that outlived its wait) keeps running across turns, Stop and chat switches, like a dev server in a terminal; it ends when the model or user kills it, the conversation is deleted, its worktree is discarded or the runtime quits. Stop kills only the commands the run is still waiting on. Shell writes are captured in checkpoints like tool writes, so Undo and checkpoint restore cover them.
 
 ---
 
@@ -404,27 +404,27 @@ The provider **Mokun** runs GGUF models on this computer with the bundled llama.
 
 ## Settings reference (high-signal)
 
-| Setting                   | Default       | Notes                                                                    |
-| ------------------------- | ------------- | ------------------------------------------------------------------------ |
-| `provider`                | none          | Chosen in Settings › Providers; until then no server is contacted        |
-| `maxContextTokens`        | `65536`       | Manual cap (32k–262k in the GUI); used until discovery finds the window  |
-| `autoDetectContextLength` | `true`        | Read the context window from the provider                                |
-| `requestTimeoutMs`        | 1200000 (20m) | Provider request timeout                                                 |
-| `maxContextMessages`      | `30`          | History messages kept in LLM context                                     |
-| `maxImageSizeMb`          | `20`          | Per-image attachment cap                                                 |
-| `searchBackend`           | `duckduckgo`  | `brave` or `searxng`                                                     |
-| `npmIgnoreScripts`        | `false`       | Require `--ignore-scripts` on npm install/ci                             |
-| `chatThinkingMode`        | `auto`        | Session thinking level (`auto` = the model's default variant)            |
-| `chatThinkingModeByModel` | —             | Last level picked per provider + model; that model gets it back          |
-| `chatStreamRevealMode`    | `smooth`      | `smooth` typewriter vs `instant` snap                                    |
-| `notificationLevel`       | `all`         | OS notifications: `off` / `important` / `all`                            |
-| `mapLookupOnline`         | `true`        | Look up places in answers online (map on the place card)                 |
-| `autoMemoryEnabled`       | `true`        | Background memory extraction                                             |
-| `chatSpaceMemoryEnabled`  | `false`       | Memory in general chats; offered once when the model first saves         |
-| `projectKnowledgeEnabled` | `true`        | Document indexing                                                        |
-| `shellOsSandboxMode`      | `prefer`      | `off` / `prefer` / `require` OS sandbox for shell commands               |
-| `shellAutoApprove`        | `false`       | Skip shell prompts, app-wide or by project (flagged commands always ask) |
-| `writeReviewMode`         | `off`         | Ask before writes: `off` / `risky` / `all`                               |
+| Setting                   | Default       | Notes                                                                              |
+| ------------------------- | ------------- | ---------------------------------------------------------------------------------- |
+| `provider`                | none          | Chosen in Settings › Providers; until then no server is contacted                  |
+| `maxContextTokens`        | `65536`       | Manual cap (32k–262k in the GUI); used until discovery finds the window            |
+| `autoDetectContextLength` | `true`        | Read the context window from the provider                                          |
+| `requestTimeoutMs`        | 1200000 (20m) | Provider request timeout                                                           |
+| `maxContextMessages`      | `30`          | History messages kept in LLM context                                               |
+| `maxImageSizeMb`          | `20`          | Per-image attachment cap                                                           |
+| `searchBackend`           | `duckduckgo`  | `brave` or `searxng`                                                               |
+| `npmIgnoreScripts`        | `false`       | Require `--ignore-scripts` on npm install/ci                                       |
+| `chatThinkingMode`        | `auto`        | Session thinking level (`auto` = the model's default variant)                      |
+| `chatThinkingModeByModel` | —             | Last level picked per provider + model; that model gets it back                    |
+| `chatStreamRevealMode`    | `smooth`      | `smooth` typewriter vs `instant` snap                                              |
+| `notificationLevel`       | `all`         | OS notifications: `off` / `important` / `all`                                      |
+| `mapLookupOnline`         | `true`        | Look up places in answers online (map on the place card)                           |
+| `autoMemoryEnabled`       | `true`        | Background memory extraction                                                       |
+| `chatSpaceMemoryEnabled`  | `false`       | Memory in general chats; offered once when the model first saves                   |
+| `projectKnowledgeEnabled` | `true`        | Document indexing                                                                  |
+| `shellOsSandboxMode`      | `prefer`      | `off` / `prefer` / `require` OS sandbox for shell commands, app-wide or by project |
+| `shellAutoApprove`        | `false`       | Skip shell prompts, app-wide or by project (flagged commands always ask)           |
+| `writeReviewMode`         | `off`         | Ask before writes: `off` / `risky` / `all`                                         |
 
 Full GUI reference: [GUI-Guide.md](GUI-Guide.md#settings-and-projects).
 

@@ -9,7 +9,7 @@
 
 import { useEffect, useState, type JSX } from "react";
 import type { OsSandboxStatusView } from "../../domain/settings-extras.js";
-import type { OsSandboxStatusActions } from "../settings/OsSandboxStatusRow.js";
+import type { OsSandboxStatusActions } from "../settings/shell-security-port.js";
 import { NoticeCard } from "../interactions/NoticeCard.js";
 import { Button } from "../../ui/primitives/Button.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";

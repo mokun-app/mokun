@@ -26,6 +26,8 @@ internal data class RememberOption(
     /** The folder label, the settings rule, the approval mode, or the first name of [values]. */
     val value: String,
     val values: List<String>,
+    /** How far a remembered command reaches (`project`, `global`); null from an older computer. */
+    val scope: String? = null,
 ) {
     val names: List<String> get() = values.ifEmpty { listOf(value) }
 }
@@ -153,7 +155,7 @@ internal data class PermissionAsk(
                 "mode" -> RememberKind.Mode
                 else -> RememberKind.Other
             }
-            return RememberOption(id, kind, row.text("label").orEmpty(), row.text("help").orEmpty(), row.text("value").orEmpty(), row.texts("values"))
+            return RememberOption(id, kind, row.text("label").orEmpty(), row.text("help").orEmpty(), row.text("value").orEmpty(), row.texts("values"), row.text("scope"))
         }
 
         /** Nesting beyond this reads as the deepest level; a reshaped payload cannot push text off screen. @provenance cap */

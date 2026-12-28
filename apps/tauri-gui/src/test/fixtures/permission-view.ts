@@ -1,8 +1,8 @@
 import type {
   PendingPermissionView,
-  PermissionAlwaysOptionView,
   PermissionPresentationView
 } from "../../application/interaction-store.js";
+import type { PermissionAlwaysOptionView } from "../../application/permission-always-option.js";
 
 /** An "always" scope as the runtime's dialog text carries it. */
 export function alwaysOption(

@@ -3,6 +3,7 @@ import type { IpcBrowserPaneMethods } from "./browser-pane.js";
 import type { IpcDesignMethods } from "./design.js";
 import type { IpcExtensionMethods } from "./extensions.js";
 import type { IpcSettingsMethods } from "./settings.js";
+import type { IpcStandingGrantMethods } from "./standing-grants.js";
 import type { IpcInspectorMethods } from "./inspector.js";
 import type { IpcGenerationMethods } from "./generation.js";
 import type { IpcCanvasMethods } from "./canvas.js";
@@ -22,6 +23,7 @@ export interface IpcMethodMap
     IpcDesignMethods,
     IpcExtensionMethods,
     IpcSettingsMethods,
+    IpcStandingGrantMethods,
     IpcInspectorMethods,
     IpcBrowserPaneMethods,
     IpcGenerationMethods,

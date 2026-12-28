@@ -63,7 +63,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .chats: return String(localized: "Where chats are kept and what a message may carry.")
         case .activeTools: return String(localized: "The tools every chat sends to the model. One you turn off stays reachable: Mokun loads it when a chat needs it.")
         case .webSearch: return String(localized: "How Mokun searches and reads the web, and the browser pane.")
-        case .shell: return String(localized: "Shell commands that may run without asking, in every project.")
+        case .shell: return String(localized: "Applies wherever a project sets nothing of its own.")
         case .voice: return String(localized: "Dictation and read-aloud audio.")
         case .languageServers: return String(localized: "Give Mokun the same code understanding your editor has.")
         case .dataImport: return String(localized: "Bring memories, chats and projects over from ChatGPT, Claude and other assistants.")

@@ -46,6 +46,9 @@ pub const PROJECT_ADDRESSED_METHODS: &[&str] = &[
     "updateMemory",
     "getProjectKnowledgeStatus",
     "refreshWorkspaceSummary",
+    "addAllowedCommands",
+    "listStandingGrants",
+    "revokeStandingGrants",
 ];
 
 pub fn is_project_addressed(method: &str) -> bool {

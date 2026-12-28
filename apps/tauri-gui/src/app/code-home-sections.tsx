@@ -4,12 +4,19 @@ import type { ReactNode } from "react";
 import type { ProjectHomeSection } from "../application/project-home.js";
 import { uiText } from "../i18n/ui-text.js";
 import { CodeInstructionsSection } from "../features/project-home/CodeHomeParts.js";
-import { MemoryOffNote } from "../features/project-home/ProjectKnowledgeSections.js";
-import { StorageSection } from "../features/project-home/ProjectSettingsSections.js";
+import {
+  IndexedFilesLink,
+  IndexLine,
+  MemoryOffNote
+} from "../features/project-home/ProjectKnowledgeSections.js";
+import { ProjectFolderRow } from "../features/project-home/ProjectSettingsSections.js";
 import { MemoryView, type MemoryActions } from "../features/memory/MemoryView.js";
+import { indexStatusLine } from "../features/project-home/project-home-model.js";
+import { SettingsPaneCard } from "../ui/primitives/SettingsPaneCard.js";
 import { ProjectPaneBody } from "../features/settings/SettingsProjectGroup.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import type { CustomizeSurface } from "./use-customize-surface.js";
+import type { ProjectHomeFacts } from "./use-project-home-facts.js";
 
 export interface CodeSectionEnv {
   mode: ThemeMode;
@@ -17,9 +24,10 @@ export interface CodeSectionEnv {
   instructionFile: string | undefined;
   instructionExcerpt: { text: string; isCut: boolean } | null;
   revealLabel: string;
-  customize: CustomizeSurface["content"];
+  customize: Pick<CustomizeSurface, "content" | "indexList">;
+  /** Its index status is null until the runtime in front has answered. */
+  facts: Pick<ProjectHomeFacts, "indexStatus" | "autoMemoryOff">;
   memoryActions: MemoryActions;
-  autoMemoryOff: boolean;
   onOpenInstructionFile: () => void;
   onCreateInstructionFile: (() => void) | undefined;
   onReveal: () => void;
@@ -39,15 +47,28 @@ export function codeKnowledgeSection(
   const { mode } = env;
   if (section === "sources") {
     return (
-      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-        {env.customize.index?.resource}
-      </div>
+      <ProjectPaneBody
+        mode={mode}
+        name={env.name}
+        content={{
+          settings: (
+            <>
+              <IndexLine
+                mode={mode}
+                line={env.facts.indexStatus ? indexStatusLine(env.facts.indexStatus) : null}
+                onOpenSettings={() => env.onSection("memorySearch")}
+              />
+              {env.facts.indexStatus?.enabled ? env.customize.indexList : null}
+            </>
+          )
+        }}
+      />
     );
   }
   if (section === "memories") {
     return (
       <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: 8 }}>
-        {env.autoMemoryOff ? (
+        {env.facts.autoMemoryOff ? (
           <div style={{ padding: "0 32px" }}>
             <MemoryOffNote mode={mode} onOpenSettings={() => env.onSection("memorySearch")} />
           </div>
@@ -79,7 +100,8 @@ export function codeSettingsSection(
   section: ProjectHomeSection | undefined,
   env: CodeSectionEnv
 ): ReactNode {
-  const { mode, name, customize } = env;
+  const { mode, name } = env;
+  const customize = env.customize.content;
   const pane = (settings: ReactNode, resource?: ReactNode): ReactNode => (
     <ProjectPaneBody
       mode={mode}
@@ -97,22 +119,28 @@ export function codeSettingsSection(
         <>
           {customize.memory?.settings}
           {customize.index?.settings}
-        </>,
-        customize.index?.resource
+          {env.facts.indexStatus?.enabled ? (
+            <IndexedFilesLink
+              mode={mode}
+              line={indexStatusLine(env.facts.indexStatus)}
+              onOpen={() => env.onSection("sources")}
+            />
+          ) : null}
+          {customize.docsync?.settings}
+        </>
       );
     case "shell":
       return pane(customize.security?.settings);
-    case "docsync":
-      return pane(customize.docsync?.settings, customize.docsync?.resource);
     default:
       return pane(
-        <StorageSection
-          mode={mode}
-          title={uiText("projectHome.section.general")}
-          revealLabel={env.revealLabel}
-          onReveal={env.onReveal}
-          onCopy={env.onCopyPath}
-        />
+        <SettingsPaneCard mode={mode} title={uiText("projectHome.section.general")}>
+          <ProjectFolderRow
+            mode={mode}
+            revealLabel={env.revealLabel}
+            onReveal={env.onReveal}
+            onCopy={env.onCopyPath}
+          />
+        </SettingsPaneCard>
       );
   }
 }

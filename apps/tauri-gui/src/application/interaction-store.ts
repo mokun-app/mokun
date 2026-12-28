@@ -9,18 +9,7 @@ import { readDryRunAsk, type DryRunAskView } from "../domain/agent-dry-run.js";
 import type { UserInputAnswered } from "./user-input-submission.js";
 import { isRecord } from "../domain/is-record.js";
 import { uiText } from "../i18n/ui-text.js";
-
-/** One scope an answer may be remembered for (`PermissionAlwaysOption` of the runtime's dialog text). */
-export interface PermissionAlwaysOptionView {
-  id: string;
-  kind: "path" | "rule" | "prefix" | "mcpTool" | "mode";
-  label: string;
-  help: string;
-  /** The folder, the settings rule, the approval mode (`mode`), or the first name of `values`. */
-  value: string;
-  /** Every command prefix or tool name the choice saves. */
-  values: string[];
-}
+import { readAlwaysOption, type PermissionAlwaysOptionView } from "./permission-always-option.js";
 
 /** One argument of the call as the runtime words it (`mcp-argument-fields.ts`). */
 export interface PermissionFieldView {
@@ -85,26 +74,6 @@ function sameFields(
       );
     })
   );
-}
-
-const ALWAYS_KINDS: ReadonlySet<string> = new Set(["path", "rule", "prefix", "mcpTool", "mode"]);
-
-function readAlwaysOption(value: unknown): PermissionAlwaysOptionView | null {
-  if (!isRecord(value)) return null;
-  const { id, kind, label, help, value: scope, values } = value;
-  if (typeof id !== "string" || typeof kind !== "string" || !ALWAYS_KINDS.has(kind)) return null;
-  if (typeof label !== "string" || typeof scope !== "string") return null;
-  const list = Array.isArray(values)
-    ? values.filter((entry): entry is string => typeof entry === "string")
-    : [];
-  return {
-    id,
-    kind: kind as PermissionAlwaysOptionView["kind"],
-    label,
-    help: typeof help === "string" ? help : "",
-    value: scope,
-    values: list.length > 0 ? list : [scope]
-  };
 }
 
 /** The runtime's answer flags (`permission-ask-flags.ts`); a runtime without them sends none. */

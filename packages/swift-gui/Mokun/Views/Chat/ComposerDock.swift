@@ -27,7 +27,7 @@ struct ComposerDock: View {
     /// Return / A / Esc act on the dock only while the draft is empty.
     let armsKeys: Bool
     let onAllow: () -> Void
-    let onAllowAlways: ([String]) -> Void
+    let onAllowAlways: (PermissionAlwaysOption) -> Void
     let onAllowAlwaysPath: (String) -> Void
     let onAllowAlwaysRule: (String) -> Void
     let onAllowAlwaysMode: (String) -> Void

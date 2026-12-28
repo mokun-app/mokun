@@ -40,12 +40,13 @@ import { requestOnboarding } from "../application/onboarding-store.js";
 import { openManagedPath } from "../infrastructure/tauri/desktop-bridge.js";
 import type { AppCommands } from "./use-app-commands.js";
 import { useCustomizeSurface } from "./use-customize-surface.js";
-import { projectScopedPort } from "../application/project-port.js";
+import { projectScopedPort, type RuntimePort } from "../application/project-port.js";
 import { usePortPanes, type ProjectPaneEnv } from "./use-project-panes.js";
+import { shellSecurityPane } from "./ShellSecurityPane.js";
 import type { UtilityActions } from "./use-ipc-actions.js";
 import type { PendingMcpQueue } from "./use-pending-mcp.js";
 import { useSettingsSections } from "./use-settings-sections.js";
-import { useSettingsSurface } from "./use-settings-surface.js";
+import { useSettingsSurface, type SchemaPaneDeps } from "./use-settings-surface.js";
 import type { ShellLayoutWiring } from "./use-shell-layout.js";
 import { useSecretSync } from "./sync-settings-secrets.js";
 import {
@@ -87,6 +88,9 @@ function providerNamesOf(rows: ChatStreamState["connectedProviders"]): ProviderN
   return (rows ?? []).map((row) => ({ id: row.provider, name: row.label }));
 }
 
+const useCredentialBridge = () =>
+  useMemo(() => (credentialsAvailable() ? createCredentialBridge() : null), []);
+
 export function useAppDialogs(input: AppDialogsInput) {
   const {
     chatStore,
@@ -102,10 +106,7 @@ export function useAppDialogs(input: AppDialogsInput) {
     setSettingsCategory,
     workspaceRoot
   } = input;
-  const credentialBridge = useMemo(
-    () => (credentialsAvailable() ? createCredentialBridge() : null),
-    []
-  );
+  const credentialBridge = useCredentialBridge();
 
   // After the keyring changes, push the settings so the native layer injects
   // the stored secrets before the runtime sees them.
@@ -168,6 +169,7 @@ export function useAppDialogs(input: AppDialogsInput) {
     platform: capabilities.platform,
     homeDir: capabilities.homeDir
   });
+  const shellPage = shellPageOf(input, () => presentSettings("shell"));
   const settingsSurface = useSettingsSurface({
     theme: shell.theme,
     commands,
@@ -182,6 +184,7 @@ export function useAppDialogs(input: AppDialogsInput) {
     inspectorMode: shellPanelModes(shell).inspectorMode,
     onSelectInspectorMode: shellLayout.setInspectorMode,
     providersPane: providersPaneNode(utilityInput),
+    shellSecurity: shellSecurityPane({ ...shellPage, level: "app", version: skillsVersion ?? 0 }),
     providerNames: providerNamesOf(view.stream.connectedProviders),
     onSelectCategory: setSettingsCategory,
     onShowWelcome: () => {
@@ -202,11 +205,9 @@ export function useAppDialogs(input: AppDialogsInput) {
     ...customizeEnv,
     surface: settingsSurfaceOf(shell),
     sharedChatSpace,
-    chatStore: code ? codePort : chatStore,
-    deps: code ? { ...settingsSurface.deps, actions: codePanes.settings } : settingsSurface.deps,
-    overrides: code ? codePanes.overrides : null,
-    onClearOverride: codePanes.clearOverride,
-    settingsVersion: code ? codePanes.settingsVersion : undefined,
+    ...(code
+      ? codeSurfaceInput(codePort, codePanes, settingsSurface.deps, shellPage)
+      : { chatStore, deps: settingsSurface.deps, memoryFollowsApp: true }),
     sections: settingsSections,
     resources: customizeResourceNodes({
       ...utilityInput,
@@ -218,12 +219,14 @@ export function useAppDialogs(input: AppDialogsInput) {
     theme: shell.theme,
     customize: customizeEnv,
     schemaDeps: settingsSurface.deps,
+    shellSecurity: shellPage.env,
     sections: settingsSections,
     resources: resourceEnvOf(shell, view, mcpQueue, skillsVersion, mcpServerCounts)
   };
   return {
     projectPaneEnv,
     settingsSurface,
+    codeHome: { customize: customizeSurface, ownSections: codePanes.ownSections },
     customizeSurface,
     presentSettings,
     presentCustomize,
@@ -231,6 +234,47 @@ export function useAppDialogs(input: AppDialogsInput) {
     dismissModal,
     appPageOpener,
     activeProjectName: activeProject?.name ?? null
+  };
+}
+
+type ShellPage = Pick<
+  Parameters<typeof shellSecurityPane>[0],
+  "env" | "mode" | "platform" | "homeDir" | "onOpenAppSettings"
+>;
+
+/** What Shell & security needs on every level. */
+function shellPageOf(input: AppDialogsInput, onOpenAppSettings: () => void): ShellPage {
+  const { chatStore, commands, capabilities, shell } = input;
+  return {
+    env: { chatStore, commands, sandboxRequired: capabilities.osShellSandboxRequired },
+    mode: shell.theme,
+    platform: capabilities.platform,
+    homeDir: capabilities.homeDir,
+    onOpenAppSettings
+  };
+}
+
+/** The open code project's side of the project pages: its own port, switches and shell page. */
+function codeSurfaceInput(
+  chatStore: RuntimePort,
+  panes: ReturnType<typeof usePortPanes>,
+  appDeps: SchemaPaneDeps,
+  shellPage: ShellPage
+) {
+  const { settings, own, settingsVersion } = panes;
+  return {
+    chatStore,
+    deps: { ...appDeps, actions: settings },
+    own,
+    settingsVersion,
+    memoryFollowsApp: false,
+    security: shellSecurityPane({
+      ...shellPage,
+      level: "code",
+      version: settingsVersion,
+      settings,
+      own: own ?? undefined
+    })
   };
 }
 

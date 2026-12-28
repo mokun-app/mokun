@@ -19,6 +19,8 @@ import {
   withAlpha,
   type ThemeMode
 } from "../../ui/theme/tokens.js";
+import { SettingsCard } from "../../ui/primitives/SettingsPaneCard.js";
+import { SettingsRowLink } from "../settings/SettingsMarkedRow.js";
 import { ContextRow, ContextSection, EmptyContextRow } from "./ProjectHomeParts.js";
 
 export function InstructionsSection(props: {
@@ -50,7 +52,7 @@ export function InstructionsSection(props: {
 }
 
 /** The line over a project's index: facts, or a spinner until the runtime answers. */
-function IndexLine(props: {
+export function IndexLine(props: {
   mode: ThemeMode;
   line: string | null;
   onOpenSettings: () => void;
@@ -170,6 +172,24 @@ export function SourcesSection(props: SourcesSectionProps): JSX.Element {
         <IndexLine mode={mode} line={props.indexLine} onOpenSettings={props.onOpenSearchSettings} />
       )}
     </div>
+  );
+}
+
+/** Memory & search leads to what the index holds. */
+export function IndexedFilesLink(props: {
+  mode: ThemeMode;
+  line: string;
+  onOpen: () => void;
+}): JSX.Element {
+  return (
+    <SettingsCard mode={props.mode}>
+      <SettingsRowLink
+        mode={props.mode}
+        title={uiText("projectHome.indexedFiles")}
+        value={props.line}
+        onClick={props.onOpen}
+      />
+    </SettingsCard>
   );
 }
 

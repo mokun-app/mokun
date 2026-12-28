@@ -87,8 +87,30 @@ describe("rememberUserAllowRule", () => {
     expect(permissionRulesIpcDeps(ctx).getPermissionRules!().rules).toContainEqual({
       raw: "browser(domain:shop.example.com)",
       decision: "allow",
-      source: "user"
+      source: "user",
+      site: true
     });
+  });
+});
+
+describe("websites among the rules", () => {
+  it("marks a website the user allowed, and no other rule", async () => {
+    const ctx = {
+      configDir: await makeTempDir("mokun-perm-site-config-"),
+      workspaceRoot: await makeTempDir("mokun-perm-site-ws-"),
+      permissionPolicy: new PermissionPolicyEngine([])
+    };
+    const deps = permissionRulesIpcDeps(ctx);
+    const add = (decision: "allow" | "deny", rule: string) =>
+      deps.editPermissionRule!({ op: "add", layer: "user", decision, rule });
+    add("allow", "browser(domain:weather.example)");
+    add("allow", "Bash(npm test:*)");
+    const view = add("deny", "browser(domain:shop.example)") as {
+      rules: Array<{ raw: string; site?: true }>;
+    };
+    expect(view.rules.filter((rule) => rule.site).map((rule) => rule.raw)).toEqual([
+      "browser(domain:weather.example)"
+    ]);
   });
 });
 

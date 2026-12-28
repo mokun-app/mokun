@@ -11,20 +11,14 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
     case mcp
     case skills
     case memorySearch
-    case design
-    case storage
-    case danger
-    /// Code workspaces only: the panes the Settings window's "This project" group held.
     case shell
-    case docsync
 
     var id: String { rawValue }
 
     var tab: ProjectHomeTab {
         switch self {
         case .instructions, .sources, .memories: return .knowledge
-        case .general, .mcp, .skills, .memorySearch, .design, .storage, .danger, .shell, .docsync:
-            return .settings
+        case .general, .mcp, .skills, .memorySearch, .shell: return .settings
         }
     }
 
@@ -37,11 +31,7 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
         case .mcp: return String(localized: "Connectors")
         case .skills: return String(localized: "Skills")
         case .memorySearch: return String(localized: "Memory & search")
-        case .design: return String(localized: "Design")
-        case .storage: return String(localized: "Storage")
-        case .danger: return String(localized: "Danger zone")
         case .shell: return String(localized: "Shell & security")
-        case .docsync: return CustomizePane.docsync.title
         }
     }
 
@@ -59,11 +49,7 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
         case .mcp: return CustomizePane.mcp.systemImage
         case .skills: return CustomizePane.skills.systemImage
         case .memorySearch: return "magnifyingglass"
-        case .design: return "paintpalette"
-        case .storage: return "internaldrive"
-        case .danger: return "exclamationmark.triangle"
         case .shell: return CustomizePane.security.systemImage
-        case .docsync: return CustomizePane.docsync.systemImage
         }
     }
 
@@ -74,29 +60,32 @@ enum ProjectHomeSection: String, CaseIterable, Identifiable {
         case .memory, .index: return .memorySearch
         case .mcp: return .mcp
         case .skills: return .skills
-        case .security: return kind == .code ? .shell : .general
-        case .docsync: return kind == .code ? .docsync : .general
+        case .security: return .shell
+        case .docsync: return kind == .code ? .memorySearch : .general
         case nil: return .general
         }
     }
 
-    /// The sections of `tab` in `kind`'s home. A code workspace has no storage of its own and nothing to delete.
-    static func sections(of tab: ProjectHomeTab, for kind: ProjectKind) -> [ProjectHomeSection] {
-        switch (tab, kind) {
-        case (.knowledge, _): return [.instructions, .sources, .memories]
-        case (.settings, .chat): return [.general, .mcp, .skills, .memorySearch, .design, .storage, .danger]
-        case (.settings, .code): return [.general, .mcp, .skills, .memorySearch, .shell, .docsync]
-        default: return []
+    /// The switches of the section a project can take over from the app.
+    var switchKeys: [SwitchKey] {
+        switch self {
+        case .mcp: return [.mcpEnabled]
+        case .skills: return [.skillsEnabled]
+        case .memorySearch: return [.autoMemoryEnabled, .projectKnowledgeEnabled, .projectRerankerEnabled]
+        case .shell: return [.shellAutoApprove, .shellOsSandboxMode, .shellSandboxFullNetwork, .shellSandboxLocalServers]
+        case .instructions, .sources, .memories, .general: return []
         }
     }
 }
 
 extension ProjectHomeTab {
-    /// The sections the tab's left list offers in a chat project's home; empty for the tabs that are one page.
-    var sections: [ProjectHomeSection] { sections(for: .chat) }
-
-    func sections(for kind: ProjectKind) -> [ProjectHomeSection] {
-        ProjectHomeSection.sections(of: self, for: kind)
+    /// The sections the tab's left list offers, the same in every kind of project; empty for the tabs that are one page.
+    var sections: [ProjectHomeSection] {
+        switch self {
+        case .knowledge: return [.instructions, .sources, .memories]
+        case .settings: return [.general, .mcp, .skills, .memorySearch, .shell]
+        default: return []
+        }
     }
 
     var defaultSection: ProjectHomeSection? { sections.first }

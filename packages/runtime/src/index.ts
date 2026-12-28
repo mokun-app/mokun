@@ -314,4 +314,6 @@ export * from "./agent/session/project-memory.js";
 export * from "./agent/session/project-refresh.js";
 export * from "./chat/project-settings.js";
 export * from "./chat/app-switches.js";
+export * from "./projects/project-overrides.js";
+export { storedWorkspaceRoots } from "./sessions/session-db-list.js";
 export * from "./agent/session/project-skills.js";

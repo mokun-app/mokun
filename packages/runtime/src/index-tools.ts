@@ -92,6 +92,8 @@ export {
 } from "./tools/shell/shell-allowlist-policy.js";
 export {
   allowShippedEverywhere,
+  allowedCommandsFor,
+  changeProjectCommands,
   keepShippedInside,
   loadAllowedCommands,
   loadShippedEverywhere,

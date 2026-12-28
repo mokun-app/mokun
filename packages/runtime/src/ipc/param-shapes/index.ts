@@ -15,6 +15,7 @@ import { LOCAL_MODEL_PARAM_SHAPES } from "./local-models.js";
 import { RUNTIME_PARAM_SHAPES } from "./runtime.js";
 import { SESSIONS_PARAM_SHAPES } from "./sessions.js";
 import { SPEECH_PARAM_SHAPES } from "./speech.js";
+import { STANDING_GRANT_PARAM_SHAPES } from "./standing-grants.js";
 import { SETTINGS_PARAM_SHAPES } from "./settings.js";
 import type { ParamShape } from "./types.js";
 
@@ -36,5 +37,6 @@ export const IPC_PARAM_SHAPES: Readonly<Record<IpcMethod, ParamShape>> = {
   ...RUNTIME_PARAM_SHAPES,
   ...SESSIONS_PARAM_SHAPES,
   ...SETTINGS_PARAM_SHAPES,
-  ...SPEECH_PARAM_SHAPES
+  ...SPEECH_PARAM_SHAPES,
+  ...STANDING_GRANT_PARAM_SHAPES
 };

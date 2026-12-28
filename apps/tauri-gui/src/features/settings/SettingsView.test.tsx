@@ -102,7 +102,7 @@ describe("SettingsView", () => {
     expect(screen.queryByText("This project · Atlas")).toBeNull();
     expect(screen.queryByRole("button", { name: "Memory" })).toBeNull();
     rerender(view({ project: code, query: "hooks" }));
-    fireEvent.click(screen.getByText("Project hooks"));
+    fireEvent.click(screen.getByText("Hooks"));
     expect(onOpen).toHaveBeenCalledWith("security");
   });
 

@@ -243,12 +243,16 @@ export interface EditablePermissionLayerInfo {
 export interface PermissionRulesPayload {
   files: Array<PermissionSettingsFile & { exists: boolean }>;
   editableLayers: EditablePermissionLayerInfo[];
-  /** `kept`: in force while absent from its file (`permission-rule-floor.ts`). */
+  /**
+   * `kept`: in force while absent from its file (`permission-rule-floor.ts`).
+   * `site`: a website the user allowed, which the settings pages list among the standing grants.
+   */
   rules: Array<{
     raw: string;
     decision: PermissionRuleDecision;
     source: PermissionRuleSource;
     kept?: true;
+    site?: true;
   }>;
   ignoredAllowRules: string[];
   defaultMode?: ApprovalMode;

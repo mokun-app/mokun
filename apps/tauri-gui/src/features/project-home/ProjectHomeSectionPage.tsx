@@ -14,14 +14,16 @@ import { radii, type ThemeMode } from "../../ui/theme/tokens.js";
 import {
   ShellModalCompactPicker,
   ShellModalSidebar,
-  ShellModalSidebarGroup,
-  ShellModalSidebarRow
+  ShellModalSidebarGroup
 } from "../shell/ShellModal.js";
+import { ShellModalSidebarRow } from "../shell/ShellModalSidebarRow.js";
 
 export interface SectionEntry {
   id: ProjectHomeSection;
   title: string;
   glyph: string;
+  /** The project decides something in here itself. */
+  marked?: boolean;
 }
 
 export function ProjectHomeSectionPage(props: {
@@ -78,6 +80,7 @@ export function ProjectHomeSectionPage(props: {
                   title={entry.title}
                   glyph={entry.glyph}
                   selected={entry.id === selection}
+                  marked={entry.marked === true}
                   onSelect={() => props.onSelect(entry.id)}
                 />
               ))}

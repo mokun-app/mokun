@@ -88,12 +88,6 @@ export function readSkillHookApprovals(value: unknown): SkillHookApprovalView[] 
   return approvals;
 }
 
-/** Display form of a trust hash: algorithm prefix dropped, first 12 hex digits. */
-export function shortSkillHookHash(trustHash: string): string {
-  const hex = trustHash.startsWith("sha256:") ? trustHash.slice("sha256:".length) : trustHash;
-  return hex.slice(0, 12);
-}
-
 export const DOCSYNC_STATES = [
   "idle",
   "detecting",

@@ -107,38 +107,6 @@ describe("settings-schema", () => {
   });
 });
 
-describe("shell sandbox toggles per platform", () => {
-  const security = findSettingsSchema("security");
-  const shown = (key: string, platform: string) =>
-    schemaFields(security!)
-      .filter((field) => field.key === key && conditionsHold(field.visibleWhen, {}, { platform }))
-      .map((field) => (field.control.kind === "toggleCard" ? field.control.detail : ""));
-
-  it("states only what the OS sandbox does about the network", () => {
-    const [mac, ...extraMac] = shown("shellSandboxFullNetwork", "macos");
-    const [linux, ...extraLinux] = shown("shellSandboxFullNetwork", "linux");
-    const [windows, ...extraWindows] = shown("shellSandboxFullNetwork", "windows");
-    expect([extraMac, extraLinux, extraWindows]).toEqual([[], [], []]);
-    expect(mac).toContain("npm, pip and cargo installs already work");
-    expect(mac).toContain("(localhost) stay reachable");
-    expect(linux).toContain("npm, pip and cargo installs already work");
-    expect(linux).toContain("not reachable from the sandbox");
-    // Windows is the WFP fence with no proxy: installs are not allowlisted there.
-    expect(windows).not.toContain("already work");
-    expect(windows).toContain("no registry allowlist");
-  });
-
-  it("offers the Docker opt-in where it does something, with its own scope", () => {
-    expect(shown("shellSandboxDockerAccess", "macos")).toEqual([
-      expect.stringContaining("Docker daemon")
-    ]);
-    expect(shown("shellSandboxDockerAccess", "linux")).toEqual([
-      expect.stringContaining("rootless Docker daemon")
-    ]);
-    expect(shown("shellSandboxDockerAccess", "windows")).toEqual([]);
-  });
-});
-
 describe("where the moved settings live", () => {
   const keys = (id: string): string[] =>
     schemaFields(findSettingsSchema(id)!).map((field) => field.key);

@@ -13,6 +13,7 @@ import {
   storeSwitches,
   switchesOf
 } from "./app-switches.js";
+import { persistProjectSettingsFor } from "./project-settings.js";
 
 function runtime(configDir: string, workspaceRoot: string, isChatMode: boolean) {
   return {
@@ -88,6 +89,35 @@ describe("storeSwitches", () => {
       value: false,
       origin: "project"
     });
+  });
+
+  it("lets a code project choose its own sandbox, and keeps the choice the app's in chat projects", () => {
+    const { chat, code, project } = boot();
+    storeSwitches(code as never, "project", code.workspaceRoot, { shellOsSandboxMode: "require" });
+    expect(switchesOf(code as never, code.workspaceRoot).shellOsSandboxMode).toEqual({
+      value: "require",
+      origin: "project"
+    });
+
+    storeSwitches(chat as never, "project", project, { shellOsSandboxMode: "off" });
+    expect(switchesOf(chat as never, project).shellOsSandboxMode).toEqual({
+      value: defaultSettings.shellOsSandboxMode,
+      origin: "global"
+    });
+  });
+
+  it("says which memory switches a chat project decides itself, and lets go of them", () => {
+    const { chat, code, project } = boot();
+    persistProjectSettingsFor(chat as never, project, { autoMemoryEnabled: false });
+    const origins = switchesOf(chat as never, project);
+    expect(origins.autoMemoryEnabled).toEqual({ value: false, origin: "project" });
+    expect(origins.projectKnowledgeEnabled?.origin).toBe("global");
+    expect(switchesOf(code as never, code.workspaceRoot).autoMemoryEnabled).toBeUndefined();
+
+    expect(clearSwitchOverrides(chat as never, project, ["autoMemoryEnabled"])).toEqual([
+      "autoMemoryEnabled"
+    ]);
+    expect(switchesOf(chat as never, project).autoMemoryEnabled?.origin).toBe("global");
   });
 
   it("refuses a project override with no project named", () => {

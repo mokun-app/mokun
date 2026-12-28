@@ -206,6 +206,8 @@ const COMPANION_FORBIDDEN_PARAMS: Readonly<Record<string, readonly string[]>> = 
   // `design` / `designSystem` are the desktop-only Design tab's project facts.
   updateChatProject: ["readOnlyPaths", "documents", "memoryLinks", "design", "designSystem"],
   createChatProject: ["design", "designSystem"],
+  // The project of a command grant is the one the ask came from (`companion-remember.ts`).
+  addAllowedCommands: ["workspaceRoot"],
   // A file-chooser answer names absolute Mac paths to upload to the page.
   browserPanePrompt: ["files"]
 };

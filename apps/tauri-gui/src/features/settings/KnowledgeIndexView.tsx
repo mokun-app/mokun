@@ -7,6 +7,7 @@
  * scalar). Pause/Resume is the existing `setFolderIndexPaused` method.
  */
 
+import { KnowledgeIndexFrame } from "./KnowledgeIndexFrame.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
 import {
@@ -56,6 +57,8 @@ export interface KnowledgeIndexViewProps {
   revealLabel?: string | undefined;
   /** The shared chat space: the empty states speak of chats, not of a project's documents. */
   sharedChatSpace?: boolean | undefined;
+  /** Among other content of a page: no heading, inset or scrolling of its own. */
+  embedded?: boolean | undefined;
 }
 
 /** Swift `reloadDebounceMilliseconds`: counts settle in batches. */
@@ -126,7 +129,8 @@ export function KnowledgeIndexView({
   onClear,
   onOpenPath,
   revealLabel,
-  sharedChatSpace = false
+  sharedChatSpace = false,
+  embedded = false
 }: KnowledgeIndexViewProps): JSX.Element {
   const palette = paletteFor(mode);
   const live = readFolderIndexProgress(progress);
@@ -147,26 +151,7 @@ export function KnowledgeIndexView({
   );
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 16,
-        height: "100%",
-        minHeight: 0,
-        overflowY: "auto",
-        /* 32 = Swift `ShellModalMetrics.contentInset`; 4 top / 28 bottom. */
-        padding: "4px 32px 28px",
-        boxSizing: "border-box"
-      }}
-    >
-      <span
-        role="heading"
-        aria-level={3}
-        style={{ ...roleStyle("heading"), color: palette.ink, flexShrink: 0 }}
-      >
-        {uiText("settings.index.title")}
-      </span>
+    <KnowledgeIndexFrame mode={mode} embedded={embedded}>
       {presentation ? (
         <>
           {presentation.activity ? (
@@ -224,7 +209,7 @@ export function KnowledgeIndexView({
       ) : (
         <Spinner size="small" label={uiText("settings.index.loading")} tone="inherit" />
       )}
-    </div>
+    </KnowledgeIndexFrame>
   );
 }
 

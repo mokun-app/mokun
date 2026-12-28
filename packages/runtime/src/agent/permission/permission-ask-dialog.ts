@@ -110,7 +110,10 @@ function askReasonPhraseOf(input: PermissionAskPreflightInput): DisplayPhrase {
   return known && renderBasePhrase(known) === input.askReason ? known : textPhrase(input.askReason);
 }
 
-type AllowOffer = Pick<PermissionAskPrompt, "suggestedPrefixes" | "programPrefixes">;
+type AllowOffer = Pick<
+  PermissionAskPrompt,
+  "suggestedPrefixes" | "programPrefixes" | "generalChats"
+>;
 
 const NO_ALLOW_OFFER: AllowOffer = { suggestedPrefixes: [], programPrefixes: [] };
 
@@ -146,7 +149,11 @@ function offeredAllowPrefixes(input: PermissionAskPreflightInput, facts: AskFact
   const suggestedPrefixes = answering(suggestShellCommandAllowPrefixes(command, unanswered));
   const programs = answering(suggestProgramAllowPrefixes(unanswered));
   const widens = programs.some((program) => !suggestedPrefixes.includes(program));
-  return { suggestedPrefixes, programPrefixes: widens ? programs : [] };
+  return {
+    suggestedPrefixes,
+    programPrefixes: widens ? programs : [],
+    ...(input.generalChats ? { generalChats: true as const } : {})
+  };
 }
 
 /** The ask for a write into a consent-bearing config: it always reaches the user. */

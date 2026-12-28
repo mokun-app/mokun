@@ -76,7 +76,7 @@ extension SettingsView {
     }
 
     /// A pane of the project group under its header; the pane's own list sits below its toggles.
-    func projectPaneColumn(_ pane: CustomizePane, settings: AppSettings) -> some View {
+    func projectPaneColumn(_ pane: CustomizePane) -> some View {
         VStack(spacing: 0) {
             MokunPageHeader(
                 title: pane.title,
@@ -88,7 +88,7 @@ extension SettingsView {
                 Spacer(minLength: 0)
             } else {
                 VStack(spacing: 0) {
-                    projectLayout(pane, settings: settings)
+                    projectLayout(pane)
                     projectResourceView(pane)
                 }
                 .id(pane)
@@ -100,9 +100,9 @@ extension SettingsView {
     }
 
     /// One pane of the project group on its own: a code workspace's home shows it as a Settings section.
-    func embeddedProjectPane(_ pane: CustomizePane, settings: AppSettings) -> some View {
+    func embeddedProjectPane(_ pane: CustomizePane) -> some View {
         VStack(spacing: 0) {
-            projectLayout(pane, settings: settings)
+            projectLayout(pane)
             projectResourceView(pane)
         }
         .id(pane)
@@ -115,8 +115,7 @@ extension SettingsView {
         case .index: KnowledgeIndexView()
         case .mcp: MCPView()
         case .skills: SkillsView()
-        case .docsync: DocSyncView()
-        case .security: EmptyView()
+        case .docsync, .security: EmptyView()
         }
     }
 }

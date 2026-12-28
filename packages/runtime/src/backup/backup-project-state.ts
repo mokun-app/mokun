@@ -12,7 +12,7 @@ import { DatabaseSync } from "node:sqlite";
 import { isPathInside } from "@mokun/core";
 
 import { projectStateId, rootIdentity } from "../project-state/project-state-dir.js";
-import { sessionDbPathFor } from "../sessions/session-db.js";
+import { storedWorkspaceRoots } from "../sessions/session-db-list.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 import {
@@ -103,22 +103,7 @@ export function prepareSessionSnapshot(file: string, level: BackupRedaction): st
  * archive's own roots are untrusted input.
  */
 export function knownWorkspaceRoots(sessionsDir: string): Set<string> {
-  const file = sessionDbPathFor(sessionsDir);
-  if (!existsSync(file)) return new Set();
-  try {
-    const db = new DatabaseSync(file, { readOnly: true });
-    try {
-      const rows = db
-        .prepare("SELECT DISTINCT workspace_root FROM sessions WHERE workspace_root IS NOT NULL")
-        .all() as Array<{ workspace_root: string }>;
-      return new Set(rows.map((row) => rootIdentity(row.workspace_root)));
-    } finally {
-      db.close();
-    }
-  } catch (error) {
-    noteSuppressedError("backup-project-state.knownWorkspaceRoots", error, "probe");
-    return new Set();
-  }
+  return new Set(storedWorkspaceRoots(sessionsDir).map(rootIdentity));
 }
 
 export async function isDirectory(dir: string): Promise<boolean> {

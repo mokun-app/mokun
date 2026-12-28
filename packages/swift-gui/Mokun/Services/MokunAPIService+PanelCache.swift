@@ -106,7 +106,7 @@ enum PanelCacheDomain: CaseIterable {
     /// here leaves every flight alone.
     static func affected(byWrite method: String) -> Set<PanelCacheDomain> {
         switch method {
-        case "updateSettings", "resetSettings", "addAllowedCommand", "addAllowedCommands", "removeAllowedCommands",
+        case "updateSettings", "patchSettings", "resetSettings", "addAllowedCommands", "revokeStandingGrants",
              "speechSetPreferences":
             return [.settings]
         case "addMcpServer", "addMcpServerGlobal", "removeMcpServer", "toggleMcpServer", "updateMcpServer",

@@ -124,7 +124,7 @@ final class ComposerProjectContextTests: XCTestCase {
     func testEveryRowJumpsToTheSectionThatEditsIt() {
         let sections = Dictionary(uniqueKeysWithValues: [
             (ComposerProjectContext.Row.Kind.instructions, ProjectHomeSection.instructions),
-            (.files, .sources), (.workingFolder, .general), (.memory, .memorySearch), (.designSystem, .design)
+            (.files, .sources), (.workingFolder, .general), (.memory, .memorySearch), (.designSystem, .general)
         ])
         for (kind, section) in sections {
             XCTAssertEqual(ComposerProjectContext.Row(kind: kind, title: "", value: "").section, section)

@@ -93,8 +93,24 @@ struct PermissionAlwaysOption: Codable, Equatable, Identifiable {
     let value: String
     /// Every command prefix or tool name the choice saves (`prefix`, `mcpTool`).
     var values: [String]? = nil
+    /// How far a remembered command reaches (`project`, `global`); sent back with the choice.
+    var scope: String? = nil
+    /// Heading of the choices that differ only in `scope`, and this one's text under it.
+    var group: String? = nil
+    var shortLabel: String? = nil
 
     var names: [String] { values ?? [value] }
+
+    /// The menu's sections: choices of one `group` stand under it, any other stands alone.
+    static func sections(_ options: [PermissionAlwaysOption]) -> [(heading: String?, options: [PermissionAlwaysOption])] {
+        options.reduce(into: []) { sections, option in
+            if let last = sections.last, last.heading == option.group {
+                sections[sections.count - 1].options.append(option)
+            } else {
+                sections.append((option.group, [option]))
+            }
+        }
+    }
 }
 
 struct PermissionRememberRule: Codable, Hashable {

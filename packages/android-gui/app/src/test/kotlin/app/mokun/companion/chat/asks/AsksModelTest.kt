@@ -210,6 +210,15 @@ class AsksModelTest {
     }
 
     @Test
+    fun `a remembered command carries how far it reaches`() {
+        val option = RememberOption("prefix", RememberKind.Prefix, "In this project: npm test", "", "npm test", emptyList(), "project")
+        val params = Resolver.commandParams(option, "c1")
+        assertEquals(JsonPrimitive("project"), params["scope"])
+        assertEquals(JsonPrimitive("c1"), params["toolCallId"])
+        assertEquals(setOf("prefixes"), Resolver.commandParams(option.copy(scope = null), "c1").keys)
+    }
+
+    @Test
     fun `a remembered rule and folder ride on the answer itself`() = blocking {
         ChatRig().use { rig ->
             rig.gateway.onAction("resolvePermission") { ok() }

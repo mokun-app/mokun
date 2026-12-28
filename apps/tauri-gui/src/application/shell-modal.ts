@@ -69,8 +69,11 @@ const CODE_PANES: readonly CustomizePaneId[] = [
   "docsync"
 ];
 
-/** Chat projects have no shell hooks or DocSync. */
-export const CHAT_PANES: readonly CustomizePaneId[] = ["memory", "index", "mcp", "skills"];
+/** A design's panes: it runs no commands of its own and has no libraries to look up. */
+export const DESIGN_PANES: readonly CustomizePaneId[] = ["memory", "index", "mcp", "skills"];
+
+/** What a chat project's home holds: a design's panes and what may run in its chats. */
+export const CHAT_PANES: readonly CustomizePaneId[] = [...DESIGN_PANES, "security"];
 
 /**
  * What the Settings window's project group is drawn for. The Chat tab has none: a chat project's
@@ -87,6 +90,6 @@ export function settingsSurfaceOf(state: {
 
 /** Swift `CustomizePane.panes(for:)`. */
 export function customizePanes(surface: ProjectGroupSurface): CustomizePaneEntry[] {
-  const ids = surface === "code" ? CODE_PANES : surface === "design" ? CHAT_PANES : [];
+  const ids = surface === "code" ? CODE_PANES : surface === "design" ? DESIGN_PANES : [];
   return ids.map((id) => CUSTOMIZE_PANES[id]);
 }

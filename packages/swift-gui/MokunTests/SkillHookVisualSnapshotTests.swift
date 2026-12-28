@@ -108,46 +108,53 @@ Any change to the package asks again. If you decline, the hooks stay off and Mok
         }
     }
 
-    func testRenderApprovedSkillHooksSection() async throws {
+    func testRenderShellSecurityPages() async throws {
         let dir = try outputDirectory()
-        let approvals = try PreviewFixtures.decodeSkillHookApprovals()
+        let api = FakeShellSecurity()
+        api.settings.autoApprove = true
+        api.overrides = [ProjectShellOverrides(name: "atlas-app", workspaceRoot: "/work/atlas-app", summary: "Internet access off")]
+        api.grants = StandingGrants(grants: [
+            StandingGrant(kind: .command, value: "npm run", cleanup: nil),
+            StandingGrant(kind: .command, value: "npm run build", cleanup: .covered(by: "npm run")),
+            StandingGrant(kind: .command, value: "cargo test"),
+            StandingGrant(kind: .command, value: "cat", countsOutsideProjects: true),
+            StandingGrant(kind: .folder, value: "/data/shared/plans", mayWrite: true),
+            StandingGrant(kind: .host, value: "registry.example.test"),
+            StandingGrant(kind: .credential, value: "/data/shared/.npmrc"),
+            StandingGrant(kind: .site, value: "browser(domain:weather.example)", label: "weather.example", mayWrite: false),
+            StandingGrant(kind: .command, value: "ls", isShipped: true)
+        ], everywhere: 12)
+        let service = MokunAPIService.shared
+        for (name, level) in [("app", ShellSecurityLevel.app), ("code", .code), ("chat", .chat(root: "/projects/garden"))] {
+            let model = ShellSecurityModel(level: level)
+            await model.load(api)
+            let grants = StandingGrantsModel(level: level)
+            await grants.load(api)
+            for scheme in [ColorScheme.light, .dark] {
+                let page = ShellSecurityPage(level: level, model: model, grants: grants)
+                    .environment(service).environment(MokunAppState()).environment(RuntimeManager())
+                    .toggleStyle(.mokunRow)
+                    .padding(20)
+                    .background(MokunTheme.windowBackground)
+                try await writeHosted(page, to: dir, name: "mac-shell-\(name)", scheme: scheme)
+            }
+        }
+        let sheet = StandingGrantsCleanupSheet(candidates: api.grants.grants.filter { $0.cleanup != nil }, onClose: {}, onRemove: { _ in })
+        try await writeHosted(sheet, to: dir, name: "mac-shell-cleanup", scheme: .light)
+    }
+
+    func testRenderProjectHooksRow() async throws {
+        let dir = try outputDirectory()
+        let model = SettingsViewModel()
+        model.hooksJson = #"{"hooks":{"PreToolUse":[{"matcher":"shell_exec","hooks":[{"type":"command","command":"./scripts/check-command.sh"}]}]}}"#
+        model.projectHooksAreTrusted = true
+        model.skillHookApprovals = try PreviewFixtures.decodeSkillHookApprovals()
         for scheme in [ColorScheme.light, .dark] {
-            let filled = SkillHookApprovalsSection(
-                approvals: approvals,
-                isLoading: false,
-                errorMessage: nil,
-                revokingId: nil,
-                onRefresh: {},
-                onRevoke: { _ in }
-            )
-            .padding(20)
-            .background(MokunTheme.windowBackground)
-            try await writeHosted(filled, to: dir, name: "mac-skill-hooks-approved", scheme: scheme)
-            try writeImageRenderer(filled, to: dir, name: "mac-skill-hooks-approved-imagerenderer", scheme: scheme)
-
-            let empty = SkillHookApprovalsSection(
-                approvals: [],
-                isLoading: false,
-                errorMessage: nil,
-                revokingId: nil,
-                onRefresh: {},
-                onRevoke: { _ in }
-            )
-            .padding(20)
-            .background(MokunTheme.windowBackground)
-            try await writeHosted(empty, to: dir, name: "mac-skill-hooks-empty", scheme: scheme)
-
-            let failed = SkillHookApprovalsSection(
-                approvals: approvals,
-                isLoading: false,
-                errorMessage: "Failed to revoke repo-formatter: Server error: Method not allowed for companion client: revokeSkillHookTrust",
-                revokingId: nil,
-                onRefresh: {},
-                onRevoke: { _ in }
-            )
-            .padding(20)
-            .background(MokunTheme.windowBackground)
-            try await writeHosted(failed, to: dir, name: "mac-skill-hooks-error", scheme: scheme)
+            let card = SettingsCard { ProjectHooksRow(model: model, isExpanded: true) }
+                .environment(MokunAPIService.shared)
+                .padding(20)
+                .background(MokunTheme.windowBackground)
+            try await writeHosted(card, to: dir, name: "mac-project-hooks", scheme: scheme)
         }
     }
 

@@ -54,9 +54,9 @@ final class PermissionRulesTests: XCTestCase {
 
         XCTAssertEqual(snapshot.files.map(\.source), [.managed, .project, .claudeImport])
         XCTAssertEqual(snapshot.files.map(\.exists), [false, true, true])
-        XCTAssertEqual(snapshot.rules(.deny).map(\.raw), ["Read(./secrets/**)"])
-        XCTAssertEqual(snapshot.rules(.ask).map(\.source), [.local])
-        XCTAssertEqual(snapshot.rules(.allow).map(\.raw), ["Bash(npm test:*)", "WebFetch(domain:example.com)"])
+        XCTAssertEqual(snapshot.rules.filter { $0.decision == .deny }.map(\.raw), ["Read(./secrets/**)"])
+        XCTAssertEqual(snapshot.rules.filter { $0.decision == .ask }.map(\.source), [.local])
+        XCTAssertEqual(snapshot.rules.filter { $0.decision == .allow }.map(\.raw), ["Bash(npm test:*)", "WebFetch(domain:example.com)"])
         XCTAssertEqual(snapshot.ignoredAllowRules, ["Bash(rm:*)"])
         XCTAssertEqual(snapshot.defaultMode, .fullAuto)
         XCTAssertEqual(snapshot.errors.count, 1)
@@ -118,7 +118,7 @@ final class PermissionRulesTests: XCTestCase {
         XCTAssertEqual(snapshot.rules.map(snapshot.isRemovable), [true, true, false])
 
         let api = FakePermissionRules(.success(snapshot))
-        let model = PermissionRulesSettingsModel()
+        let model = PermissionRulesSettingsModel(level: .app)
         await model.refresh(api)
 
         model.remove(snapshot.rules[2], api)
@@ -130,21 +130,33 @@ final class PermissionRulesTests: XCTestCase {
         XCTAssertEqual(api.edits.map { $0.3 }, ["Bash(git push:*)"])
     }
 
-    func testAllowDraftIntoLocalLayerIsBlockedWithAReason() async {
-        let snapshot = PermissionRulesSnapshot(editableLayers: editableLayers)
-        let api = FakePermissionRules(.success(snapshot))
-        let model = PermissionRulesSettingsModel()
-        await model.refresh(api)
+    /// A project cannot grant itself access, so its page never offers "allow".
+    func testAProjectsPageOffersNoAllowRule() async {
+        let api = FakePermissionRules(.success(PermissionRulesSnapshot(editableLayers: editableLayers)))
+        let project = PermissionRulesSettingsModel(level: .code)
+        await project.refresh(api)
+        XCTAssertEqual(project.draftDecisions, [.deny, .ask])
+        project.draftRule = "Bash(npm test:*)"
+        project.draftDecision = .allow
+        XCTAssertFalse(project.canAddDraft)
 
-        model.draftRule = "Bash(npm test:*)"
-        model.draftDecision = .allow
-        model.draftLayer = .local
-        XCTAssertNotNil(model.draftBlockedReason)
-        XCTAssertFalse(model.canAddDraft)
+        let app = PermissionRulesSettingsModel(level: .app)
+        await app.refresh(api)
+        XCTAssertEqual(app.draftDecisions, [.deny, .ask, .allow])
+    }
 
-        model.draftLayer = .user
-        XCTAssertNil(model.draftBlockedReason)
-        XCTAssertTrue(model.canAddDraft)
+    func testEachLevelListsItsOwnLayersAndNoWebsite() {
+        let snapshot = PermissionRulesSnapshot.decode(from: [
+            "rules": [
+                ["raw": "Bash(npm test:*)", "decision": "allow", "source": "user"],
+                ["raw": "browser(domain:weather.example)", "decision": "allow", "source": "user", "site": true],
+                ["raw": "Bash(git push:*)", "decision": "ask", "source": "local"],
+                ["raw": "Read(./secrets/**)", "decision": "deny", "source": "project"],
+                ["raw": "Bash(sudo:*)", "decision": "deny", "source": "managed"]
+            ]
+        ] as [String: Any])
+        XCTAssertEqual(snapshot.rules(at: .app).map(\.raw), ["Bash(sudo:*)", "Bash(npm test:*)"])
+        XCTAssertEqual(snapshot.rules(at: .code).map(\.raw), ["Read(./secrets/**)", "Bash(git push:*)"])
     }
 
     func testAddAndRemoveGoThroughTheRuntimeAndShowItsRefusal() async {
@@ -153,7 +165,7 @@ final class PermissionRulesTests: XCTestCase {
             rules: [PermissionRule(raw: "Bash(rm:*)", decision: .deny, source: .user)]
         )
         let api = FakePermissionRules(.success(PermissionRulesSnapshot(editableLayers: editableLayers)))
-        let model = PermissionRulesSettingsModel()
+        let model = PermissionRulesSettingsModel(level: .app)
         await model.refresh(api)
 
         api.editResult = .success(added)
@@ -176,7 +188,7 @@ final class PermissionRulesTests: XCTestCase {
     func testModelLoadsAndReportsFailures() async throws {
         let snapshot = PermissionRulesSnapshot(rules: [PermissionRule(raw: "Bash(ls)", decision: .ask, source: .user)])
         let api = FakePermissionRules(.success(snapshot))
-        let model = PermissionRulesSettingsModel()
+        let model = PermissionRulesSettingsModel(level: .app)
 
         await model.refresh(api)
         XCTAssertEqual(model.snapshot, snapshot)

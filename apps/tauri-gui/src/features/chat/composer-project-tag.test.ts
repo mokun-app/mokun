@@ -66,7 +66,7 @@ describe("composer project tag", () => {
       ["instructions", "Answer in rhymes.", "instructions"],
       ["files", "2 files, 1 paths", "sources"],
       ["workingFolder", "Beds", "general"],
-      ["designSystem", "Paper", "design"]
+      ["designSystem", "Paper", "general"]
     ]);
   });
 

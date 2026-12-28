@@ -21,6 +21,7 @@ import {
 } from "../features/settings/settings-schema.js";
 import {
   GenericSettingsSection,
+  type GenericSettingsSectionProps,
   type SettingsSlot
 } from "../features/settings/GenericSettingsSection.js";
 import { ChatFolderRow } from "../features/settings/ChatFolderRow.js";
@@ -69,6 +70,8 @@ export interface SettingsSurfaceInput {
   onSelectInspectorMode: (mode: ShellInspectorMode) => void;
   /** The Providers pane (full-bleed `ProvidersView`). */
   providersPane: ReactNode;
+  /** The app's Shell & security page. */
+  shellSecurity: ReactNode;
   /** The connected providers, so settings search can name them. */
   providerNames: ReadonlyArray<ProviderName>;
   onSelectCategory: (id: string) => void;
@@ -89,7 +92,6 @@ export interface SettingsSurface {
 export interface SchemaPaneDeps {
   theme: ThemeMode;
   actions: SettingsRecordPort;
-  sandboxRequired: boolean;
   onSecret: ((key: string, value: string) => Promise<void>) | null;
   /** Opens a Settings category (a schema `deeplink` or a note's link). */
   onNavigate?: (target: SettingsDeepLinkTarget) => void;
@@ -101,7 +103,8 @@ export interface SchemaPaneDeps {
 export function schemaPane(
   deps: SchemaPaneDeps,
   id: string,
-  slots: Record<string, SettingsSlot> = {}
+  slots: Record<string, SettingsSlot> = {},
+  project: Pick<GenericSettingsSectionProps, "heading" | "own" | "version"> = {}
 ): ReactNode {
   const schema = findSettingsSchema(id);
   if (!schema) return null;
@@ -111,11 +114,11 @@ export function schemaPane(
       mode={deps.theme}
       category={schema}
       actions={deps.actions}
-      sandboxRequired={deps.sandboxRequired}
       slots={slots}
       {...(deps.onNavigate ? { onNavigate: deps.onNavigate } : {})}
       {...(deps.facts ? { facts: deps.facts } : {})}
       onSecret={deps.onSecret}
+      {...project}
     />
   );
 }
@@ -163,7 +166,6 @@ export function useSettingsSurface(input: SettingsSurfaceInput): SettingsSurface
   const deps: SchemaPaneDeps = {
     theme,
     actions: settingsActions,
-    sandboxRequired: capabilities.osShellSandboxRequired,
     onSecret,
     onNavigate: (target) => input.onSelectCategory(target)
   };
@@ -205,10 +207,7 @@ export function useSettingsSurface(input: SettingsSurfaceInput): SettingsSurface
         <MapLookupRow mode={theme} settings={settings} onSave={update} />
       )
     }),
-    shell: schemaPane(deps, "shell", {
-      allowedCommands: sections.allowedCommandsSection,
-      permissionRules: sections.permissionRulesSection
-    }),
+    shell: input.shellSecurity,
     voice: <VoiceSettings mode={theme} readAloud={capabilities.readAloud} />,
     languageServers: sections.languageServersSection,
     backup: sections.backupSection,

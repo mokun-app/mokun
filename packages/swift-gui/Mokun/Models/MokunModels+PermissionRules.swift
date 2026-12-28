@@ -29,17 +29,10 @@ enum PermissionRuleSource: String, CaseIterable, Equatable, Sendable {
         }
     }
 
-    /// Name of an editable layer in the add-rule picker.
-    var editTitle: String {
-        switch self {
-        case .user: return String(localized: "User", comment: "Permission settings layer")
-        case .local: return String(localized: "Project (local)", comment: "Permission settings layer")
-        default: return title
-        }
-    }
-
-    /// Only managed / user layers may grant (allow rules, default mode).
+    /// Only managed / user layers may grant (allow rules, default mode), and only they count in every project.
     var mayGrant: Bool { self == .managed || self == .user }
+
+    func isShown(at level: ShellSecurityLevel) -> Bool { mayGrant == (level == .app) }
 }
 
 enum PermissionRuleDecision: String, CaseIterable, Equatable, Sendable {
@@ -77,6 +70,8 @@ struct PermissionRule: Equatable, Identifiable, Sendable {
     let source: PermissionRuleSource
     /// A project restriction its file no longer holds; the runtime keeps applying it here until the user removes it.
     var kept = false
+    /// A website the user allowed: listed among the standing grants, not here.
+    var isSite = false
     var id: String { "\(decision.rawValue)|\(source.rawValue)|\(raw)" }
 }
 
@@ -99,10 +94,16 @@ struct PermissionRulesSnapshot: Equatable, Sendable {
 
     static let empty = PermissionRulesSnapshot()
 
-    /// Rules of one decision, in the order the runtime listed them.
-    func rules(_ decision: PermissionRuleDecision) -> [PermissionRule] {
-        rules.filter { $0.decision == decision }
+    /// What one level's page lists, deny before ask before allow: the app's page the layers that count everywhere,
+    /// a project's page the layers that live with it.
+    func rules(at level: ShellSecurityLevel) -> [PermissionRule] {
+        PermissionRuleDecision.allCases.flatMap { decision in
+            rules.filter { $0.decision == decision && $0.source.isShown(at: level) && !$0.isSite }
+        }
     }
+
+    /// The file a rule of `source` came from.
+    func path(of source: PermissionRuleSource) -> String? { files.first { $0.source == source }?.path }
 
     /// The rule lives in a layer the user edits here, or only this Mac still holds it
     /// (managed / project / imported / session rows in their file stay read-only).
@@ -131,7 +132,7 @@ struct PermissionRulesSnapshot: Equatable, Sendable {
                   let decision = (row["decision"] as? String).flatMap(PermissionRuleDecision.init(rawValue:)),
                   let source = (row["source"] as? String).flatMap(PermissionRuleSource.init(rawValue:))
             else { return nil }
-            return PermissionRule(raw: raw, decision: decision, source: source, kept: row["kept"] as? Bool ?? false)
+            return PermissionRule(raw: raw, decision: decision, source: source, kept: row["kept"] as? Bool ?? false, isSite: row["site"] as? Bool ?? false)
         }
         let editableLayers: [EditablePermissionLayer] = (dict["editableLayers"] as? [Any] ?? []).compactMap { entry in
             guard let row = entry as? [String: Any],

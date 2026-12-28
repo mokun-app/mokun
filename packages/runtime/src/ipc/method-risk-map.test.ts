@@ -161,8 +161,9 @@ describe("assertIpcMethodAuthorized", () => {
       "updateSettings",
       "patchSettings",
       "resetSettings",
-      "addAllowedCommand",
-      "removeAllowedCommands",
+      "listStandingGrants",
+      "revokeStandingGrants",
+      "listProjectOverrides",
       "addPermissionRule",
       "setupOsSandbox"
     ]) {

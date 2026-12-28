@@ -47,6 +47,8 @@ export interface PermissionRuleView {
   source: PermissionRuleSource;
   /** A deny / ask rule gone from its file that stays in force until removed here. */
   kept?: true;
+  /** A website the user allowed: "Always allowed" lists it. */
+  site?: true;
 }
 
 /** A layer the user edits from Settings (runtime `EDITABLE_PERMISSION_LAYERS`). */
@@ -112,7 +114,8 @@ export function readPermissionRules(value: unknown): PermissionRulesView {
       raw: entry.raw,
       decision,
       source,
-      ...(entry.kept === true ? { kept: true as const } : {})
+      ...(entry.kept === true ? { kept: true as const } : {}),
+      ...(entry.site === true ? { site: true as const } : {})
     });
   }
   const defaultMode = APPROVAL_MODES.find((mode) => mode === value.defaultMode);
@@ -170,39 +173,40 @@ export function isPermissionRuleRemovable(
   return rule.kept === true || view.editableLayers.some((layer) => layer.source === rule.source);
 }
 
-/** Name of an editable layer in the add-rule picker. */
-export function permissionRuleLayerEditLabel(source: PermissionRuleSource): string {
-  return source === "local"
-    ? uiText("app.domain.permissionRules.projectLocal")
-    : permissionRuleSourceLabel(source);
+/** The layer whose rules are added on a page: the user's file for the app, the local one for a project. */
+export function editedPermissionLayer(level: "app" | "code"): PermissionRuleSource {
+  return level === "app" ? "user" : "local";
 }
 
-/** Why a draft cannot be written (an allow rule into a layer whose allows are ignored). */
-export function permissionRuleDraftBlockedReason(
+/**
+ * What a rule added to `layer` can say: nothing where the runtime edits no file, never "allow" where the
+ * layer's allows are ignored.
+ */
+export function draftDecisions(
   view: PermissionRulesView,
-  decision: PermissionRuleDecision,
   layer: PermissionRuleSource
-): string | undefined {
-  if (decision !== "allow") return undefined;
+): PermissionRuleDecision[] {
   const target = view.editableLayers.find((entry) => entry.source === layer);
-  if (!target || target.allowHonored) return undefined;
-  return uiText("app.domain.permissionRules.allowIgnored", { layer: layerInSentence(layer) });
+  if (!target) return [];
+  return PERMISSION_RULE_DECISIONS.filter(
+    (decision) => decision !== "allow" || target.allowHonored
+  );
 }
 
-/** A layer's name inside the "allow rules … are ignored" sentence. */
-function layerInSentence(source: PermissionRuleSource): string {
-  switch (source) {
-    case "managed":
-      return uiText("app.domain.permissionRules.inSentence.managed");
-    case "user":
-      return uiText("app.domain.permissionRules.inSentence.user");
-    case "project":
-      return uiText("app.domain.permissionRules.inSentence.project");
-    case "local":
-      return uiText("app.domain.permissionRules.inSentence.local");
-    case "claude-import":
-      return uiText("app.domain.permissionRules.inSentence.claudeImport");
-    case "session":
-      return uiText("app.domain.permissionRules.inSentence.session");
-  }
+/**
+ * What a page lists, deny before ask before allow: the app's page the layers that count everywhere, a
+ * project's page the layers that live with it.
+ */
+export function permissionRulesAt(
+  view: PermissionRulesView,
+  level: "app" | "code"
+): PermissionRuleView[] {
+  return PERMISSION_RULE_DECISIONS.flatMap((decision) =>
+    view.rules.filter(
+      (rule) =>
+        rule.decision === decision &&
+        !rule.site &&
+        permissionRuleSourceMayGrant(rule.source) === (level === "app")
+    )
+  );
 }

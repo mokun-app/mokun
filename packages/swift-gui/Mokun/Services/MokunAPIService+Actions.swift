@@ -317,19 +317,11 @@ extension MokunAPIService {
         return try await performAction(method: "resolveUserInput", params: params)
     }
 
-    /// Adds a command prefix to the global allowlist and saves settings.
-    func addAllowedCommand(_ prefix: String) async throws -> Bool {
-        return try await performAction(method: "addAllowedCommand", params: ["prefix": prefix])
-    }
-
-    /// Adds command prefixes to the global allowlist and saves settings.
-    func addAllowedCommands(_ prefixes: [String]) async throws -> Bool {
-        return try await performActionResult(method: "addAllowedCommands", params: ["prefixes": prefixes])
-    }
-
-    /// Removes command prefixes from the global allowlist and saves settings.
-    func removeAllowedCommands(_ prefixes: [String]) async throws -> Bool {
-        return try await performActionResult(method: "removeAllowedCommands", params: ["prefixes": prefixes])
+    /// Remembers command prefixes: for the project of the chat that asked (`scope: "project"`), or for every project.
+    func addAllowedCommands(_ prefixes: [String], scope: String?, toolCallId: String) async throws -> Bool {
+        var params: [String: Any] = ["prefixes": prefixes, "toolCallId": toolCallId]
+        params["scope"] = scope
+        return try await performActionResult(method: "addAllowedCommands", params: params)
     }
 
     /// Adds MCP tool names to the persistent always-allow list.

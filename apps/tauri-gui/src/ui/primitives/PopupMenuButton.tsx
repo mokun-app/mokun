@@ -37,20 +37,13 @@ import {
   sizeStyle
 } from "../theme/tokens.js";
 import { MENU_METRICS, menuSurfaceStyle } from "./Menu.js";
+import { PopupMenuRows, estimatedMenuHeight, type PopupMenuOption } from "./PopupMenuRows.js";
 import { useDismissable } from "../accessibility/use-dismissable.js";
 import { PhosphorGlyph } from "../icons/PhosphorGlyph.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { paddingBox } from "../../ui/theme/logical-box.js";
 
-export interface PopupMenuOption<T extends string> {
-  value: T;
-  label: string;
-  /** Phosphor glyph id shown before the label (bezel trigger + menu row). */
-  glyph?: string;
-  /** One quiet line under the label (the row grows to two lines). */
-  description?: string;
-  disabled?: boolean;
-}
+export type { PopupMenuOption };
 
 export type PopupMenuVariant = "accent" | "bezel" | "plain";
 
@@ -84,12 +77,6 @@ interface MenuPosition {
   right: number;
 }
 
-const MENU_ROW_HEIGHT = MENU_METRICS.itemHeight;
-/** Extra height of a row's description line, for the flip estimate. @provenance design */
-const MENU_DESCRIPTION_HEIGHT = 16;
-/** Height of the heading above the rows, for the flip estimate. @provenance design */
-const MENU_HEADING_HEIGHT = 30;
-
 /**
  * The `bezel` trigger chrome (Swift `SettingsMenuButton` field). Exported for
  * settings pickers whose list is not a menu (the catalog model picker).
@@ -110,86 +97,6 @@ export function bezelTriggerStyle(mode: ThemeMode): CSSProperties {
     ...sizeStyle("body", "medium"),
     whiteSpace: "nowrap"
   };
-}
-
-function MenuHeading({ mode, text }: { mode: ThemeMode; text: string }): JSX.Element {
-  return (
-    <div
-      style={{
-        padding: `4px ${MENU_METRICS.itemInsetX}px 6px 8px`,
-        color: paletteFor(mode).inkMuted,
-        whiteSpace: "normal",
-        ...sizeStyle("caption")
-      }}
-    >
-      {text}
-    </div>
-  );
-}
-
-function MenuOptionRow<T extends string>({
-  mode,
-  option,
-  checked,
-  highlighted,
-  onHover,
-  onChoose
-}: {
-  mode: ThemeMode;
-  option: PopupMenuOption<T>;
-  checked: boolean;
-  highlighted: boolean;
-  onHover: () => void;
-  onChoose: () => void;
-}): JSX.Element {
-  const palette = paletteFor(mode);
-  return (
-    <div
-      role="menuitemradio"
-      aria-checked={checked}
-      aria-disabled={option.disabled || undefined}
-      onMouseEnter={onHover}
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={onChoose}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        minHeight: MENU_ROW_HEIGHT,
-        padding: option.description
-          ? `4px ${MENU_METRICS.itemInsetX}px 4px 8px`
-          : `0 ${MENU_METRICS.itemInsetX}px 0 8px`,
-        borderRadius: MENU_METRICS.itemRadius,
-        ...sizeStyle("body"),
-        whiteSpace: "nowrap",
-        cursor: "default",
-        color: option.disabled ? palette.inkMuted : highlighted ? palette.onAccent : palette.ink,
-        background: highlighted ? palette.accentFill : "transparent"
-      }}
-    >
-      <span style={{ width: 14, display: "inline-flex", justifyContent: "center" }}>
-        {checked ? (
-          <PhosphorGlyph id="check" size={iconSizes.caption} />
-        ) : option.glyph ? (
-          <PhosphorGlyph id={option.glyph} size={iconSizes.caption} />
-        ) : null}
-      </span>
-      <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-        <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{option.label}</span>
-        {option.description ? (
-          <span
-            style={{
-              ...sizeStyle("caption"),
-              whiteSpace: "normal",
-              color: highlighted ? palette.onAccent : palette.inkMuted
-            }}
-          >
-            {option.description}
-          </span>
-        ) : null}
-      </span>
-    </div>
-  );
 }
 
 export function PopupMenuButton<T extends string>({
@@ -237,12 +144,7 @@ export function PopupMenuButton<T extends string>({
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
     const viewportHeight = typeof window === "undefined" ? 800 : window.innerHeight;
-    const described = options.filter((option) => option.description).length;
-    const estimated =
-      options.length * MENU_ROW_HEIGHT +
-      described * MENU_DESCRIPTION_HEIGHT +
-      (heading ? MENU_HEADING_HEIGHT : 0) +
-      12;
+    const estimated = estimatedMenuHeight(options, heading !== undefined);
     const below = rect.bottom + 4;
     const top =
       below + estimated > viewportHeight - 8 ? Math.max(8, rect.top - estimated - 4) : below;
@@ -391,18 +293,15 @@ export function PopupMenuButton<T extends string>({
             fontFamily: fontStacks.chrome
           }}
         >
-          {heading ? <MenuHeading mode={mode} text={heading} /> : null}
-          {options.map((option, index) => (
-            <MenuOptionRow
-              key={option.value}
-              mode={mode}
-              option={option}
-              checked={option.value === value}
-              highlighted={index === active && !option.disabled}
-              onHover={() => setActive(index)}
-              onChoose={() => choose(option)}
-            />
-          ))}
+          <PopupMenuRows
+            mode={mode}
+            heading={heading}
+            options={options}
+            value={value}
+            active={active}
+            onHover={setActive}
+            onChoose={choose}
+          />
         </div>
       ) : null}
     </>

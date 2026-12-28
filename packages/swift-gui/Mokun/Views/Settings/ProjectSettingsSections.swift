@@ -40,15 +40,42 @@ struct ProjectSettingsHost<Content: View>: View {
     }
 }
 
+/// One switch of a project pane: marked and given back where the project decides it itself.
+private struct ProjectSwitchRow: View {
+    let title: String
+    let info: String
+    let key: SwitchKey
+    let keyPath: WritableKeyPath<AppSettings, Bool>
+    let model: SettingsViewModel
+    var isEnabled = true
+    @Environment(MokunAPIService.self) private var apiService
+
+    var body: some View {
+        SettingsMarkedToggleRow(
+            title: title, info: info,
+            isOwn: apiService.currentSwitchOrigins.ownKeys.contains(key),
+            isOn: model.binding(keyPath, apiService: apiService),
+            isEnabled: isEnabled,
+            onFollowApp: { model.useAppSetting([key], apiService: apiService) }
+        )
+    }
+}
+
 struct ProjectMemorySettings: View {
     let model: SettingsViewModel
     /// The shared Mokun Chat space has memory only after its opt-in (runtime `memory-feature-gate.ts`);
     /// projects always have it.
     var sharedSpace = false
     @Environment(MokunAPIService.self) private var apiService
+    @Environment(MokunAppState.self) private var appState
 
     var body: some View {
         settingsSection(CustomizePane.memory.title) {
+            // A code workspace keeps these for itself; there is no app setting behind them.
+            if !sharedSpace, apiService.projectScopeRoot != MokunAPIService.codeProjectKey {
+                SettingsAppLink { appState.presentSettings(.memory) }
+            }
+        } content: {
             if sharedSpace {
                 SettingsToggleRow(
                     title: String(localized: "Use memory in general chats"),
@@ -56,10 +83,10 @@ struct ProjectMemorySettings: View {
                     isOn: model.binding(\.chatSpaceMemoryEnabled, apiService: apiService)
                 )
             }
-            SettingsToggleRow(
+            ProjectSwitchRow(
                 title: String(localized: "Remember automatically"),
-                detail: String(localized: "After a chat, Mokun saves lasting facts and preferences — your stack, naming rules, decisions — so you don't have to repeat them."),
-                isOn: model.binding(\.autoMemoryEnabled, apiService: apiService),
+                info: String(localized: "After a chat, Mokun saves lasting facts and preferences — your stack, naming rules, decisions — so you don't have to repeat them."),
+                key: .autoMemoryEnabled, keyPath: \.autoMemoryEnabled, model: model,
                 // Presence with a lock (GUI rule P4): the switch above unlocks it.
                 isEnabled: !sharedSpace || model.settings?.chatSpaceMemoryEnabled == true
             )
@@ -71,39 +98,55 @@ struct ProjectIndexSettings: View {
     let model: SettingsViewModel
     /// The Settings window's page for general chats: no project documents, and the page is called Search.
     var sharedSpace = false
+    /// On a project's home: where the index stands, and the way to it under Knowledge.
+    var index: KnowledgeIndexViewModel?
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
 
     var body: some View {
         let s = model.settings
         settingsSection(sharedSpace ? String(localized: "Search") : CustomizePane.index.title) {
-            SettingsToggleRow(
+            ProjectSwitchRow(
                 title: String(localized: "Search documents"),
-                detail: sharedSpace
+                info: sharedSpace
                     ? String(localized: "Indexes the working folder of each chat, so answers can look things up and quote them.")
                     : String(localized: "Indexes this project's documents and the working folder of each chat, so answers can look things up and quote them."),
-                isOn: model.binding(\.projectKnowledgeEnabled, apiService: apiService)
+                key: .projectKnowledgeEnabled, keyPath: \.projectKnowledgeEnabled, model: model
             )
-            SettingsToggleRow(
+            ProjectSwitchRow(
                 title: String(localized: "Sharper search everywhere"),
-                detail: String(localized: "Searches in a chat's working folder are double-checked by a reranker on this Mac when it answers in time. Turn this on to do the same for every search. Adds 2–3 s per search and about 3 GB of memory while it runs."),
-                isOn: model.binding(\.projectRerankerEnabled, apiService: apiService),
+                info: String(localized: "Searches in a chat's working folder are double-checked by a reranker on this Mac when it answers in time. Turn this on to do the same for every search. Adds 2–3 s per search and about 3 GB of memory while it runs."),
+                key: .projectRerankerEnabled, keyPath: \.projectRerankerEnabled, model: model,
                 isEnabled: s?.projectKnowledgeEnabled == true && s?.semanticMemoryEnabled == true
             )
-            if s?.projectKnowledgeEnabled == true && s?.semanticMemoryEnabled == false {
-                HStack(spacing: 6) {
-                    Text("Search by meaning is off on this Mac, so search matches words only and nothing is reranked.")
-                        .font(MokunType.chrome(MokunType.bodySmall))
-                        .foregroundStyle(MokunTheme.inkMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button("Open Settings") { appState.presentSettings(.memory) }
-                        .buttonStyle(.plain)
-                        .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
-                        .foregroundStyle(MokunTheme.accent)
+            if s?.projectKnowledgeEnabled == true && s?.semanticMemoryEnabled == false { meaningIsOff }
+            if let index, s?.projectKnowledgeEnabled == true {
+                Button { appState.showProjectHomeSection(.sources) } label: {
+                    SettingsRowLink(
+                        title: String(localized: "Indexed files"),
+                        value: index.status.map {
+                            KnowledgeIndexPresentation.statusLine($0, progress: apiService.workspace.folderIndexProgress)
+                        }
+                    )
                 }
-                .settingsCardRole(.note)
+                .buttonStyle(.mokunFocusablePlain(cornerRadius: MokunRadius.segment))
+                .task(id: apiService.projectScopeRoot) { await index.load(apiService: apiService) }
             }
         }
+    }
+
+    private var meaningIsOff: some View {
+        HStack(spacing: 6) {
+            Text("Search by meaning is off on this Mac, so search matches words only and nothing is reranked.")
+                .font(MokunType.chrome(MokunType.bodySmall))
+                .foregroundStyle(MokunTheme.inkMuted)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Open Settings") { appState.presentSettings(.memory) }
+                .buttonStyle(.plain)
+                .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
+                .foregroundStyle(MokunTheme.accent)
+        }
+        .settingsCardRole(.note)
     }
 }
 
@@ -113,36 +156,24 @@ enum SwitchLevel {
     case project
 }
 
-/// Under a project's switch, quiet and once: the app's setting applies here, or this project decides itself and can
-/// go back to the app's.
-private struct SwitchOriginNote: View {
-    let appText: String
+/// The master switch above a list of connectors or skills, with the way to the app's list from a project.
+private struct ProjectListSwitch: View {
+    let title: String
     let page: ChatDestination
-    let keys: [SwitchKey]
-    let model: SettingsViewModel
-    @Environment(MokunAPIService.self) private var apiService
+    let level: SwitchLevel
+    let row: ProjectSwitchRow
     @Environment(MokunAppState.self) private var appState
 
     var body: some View {
-        let own = !apiService.currentSwitchOrigins.overridden(keys).isEmpty
-        HStack(spacing: 6) {
-            Text(own ? String(localized: "This project uses its own setting.") : appText)
-                .font(MokunType.chrome(MokunType.bodySmall))
-                .foregroundStyle(MokunTheme.inkMuted)
-                .fixedSize(horizontal: false, vertical: true)
-            if own {
-                Button("Use the app setting") { model.useAppSetting(keys, apiService: apiService) }
-                    .buttonStyle(.plain)
-                    .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
-                    .foregroundStyle(MokunTheme.accent)
-            } else {
-                Button("Open \(page.title)") { appState.presentAppPage(page) }
-                    .buttonStyle(.plain)
-                    .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
-                    .foregroundStyle(MokunTheme.accent)
+        if level == .app {
+            settingsSection(title) { row }
+        } else {
+            settingsSection(title) {
+                SettingsAppLink { appState.presentAppPage(page) }
+            } content: {
+                row
             }
         }
-        .settingsCardRole(.note)
     }
 }
 
@@ -150,54 +181,30 @@ struct ProjectMcpSettings: View {
     let model: SettingsViewModel
     /// The app's page speaks for the app, a project's home for that project.
     var level: SwitchLevel = .project
-    @Environment(MokunAPIService.self) private var apiService
 
     var body: some View {
-        let isApp = level == .app
-        settingsSection(CustomizePane.mcp.title) {
-            SettingsToggleRow(
-                title: isApp
-                    ? String(localized: "Use connectors")
-                    : String(localized: "Use connectors in this project"),
-                detail: isApp
-                    ? String(localized: "When off, no connector is started in any chat.")
-                    : String(localized: "When off, no connector is started in this project."),
-                isOn: model.binding(\.mcpEnabled, apiService: apiService)
-            )
-            if !isApp {
-                SwitchOriginNote(
-                    appText: String(localized: "The app’s connectors also apply here."),
-                    page: .connectors, keys: [.mcpEnabled], model: model
-                )
-            }
-        }
+        ProjectListSwitch(title: CustomizePane.mcp.title, page: .connectors, level: level, row: ProjectSwitchRow(
+            title: level == .app ? String(localized: "Use connectors") : String(localized: "Use connectors in this project"),
+            info: level == .app
+                ? String(localized: "When off, no connector is started in any chat.")
+                : String(localized: "When off, no connector is started in this project."),
+            key: .mcpEnabled, keyPath: \.mcpEnabled, model: model
+        ))
     }
 }
 
 struct ProjectSkillsSettings: View {
     let model: SettingsViewModel
     var level: SwitchLevel = .project
-    @Environment(MokunAPIService.self) private var apiService
 
     var body: some View {
-        let isApp = level == .app
-        settingsSection(CustomizePane.skills.title) {
-            SettingsToggleRow(
-                title: isApp
-                    ? String(localized: "Use skills")
-                    : String(localized: "Use skills in this project"),
-                detail: isApp
-                    ? String(localized: "When off, no skill is used in any chat.")
-                    : String(localized: "When off, no skill is used in this project."),
-                isOn: model.binding(\.skillsEnabled, apiService: apiService)
-            )
-            if !isApp {
-                SwitchOriginNote(
-                    appText: String(localized: "The app’s skills also apply here."),
-                    page: .skills, keys: [.skillsEnabled], model: model
-                )
-            }
-        }
+        ProjectListSwitch(title: CustomizePane.skills.title, page: .skills, level: level, row: ProjectSwitchRow(
+            title: level == .app ? String(localized: "Use skills") : String(localized: "Use skills in this project"),
+            info: level == .app
+                ? String(localized: "When off, no skill is used in any chat.")
+                : String(localized: "When off, no skill is used in this project."),
+            key: .skillsEnabled, keyPath: \.skillsEnabled, model: model
+        ))
     }
 }
 

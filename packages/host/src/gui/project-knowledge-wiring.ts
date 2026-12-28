@@ -23,6 +23,17 @@ function knowledgeEnabledFor(ctx: GuiRuntimeContext, root: string): boolean {
   return projectSettingsFor(ctx, root).projectKnowledgeEnabled !== false;
 }
 
+/** A project's search switches changed: the shared index opens or closes for it, and its sources are read again. */
+export async function applyKnowledgeSwitches(
+  ctx: GuiRuntimeContext,
+  changed: readonly string[]
+): Promise<void> {
+  if (changed.includes("projectKnowledgeEnabled")) await syncKnowledgeIndex(ctx);
+  if (changed.includes("projectKnowledgeEnabled") || changed.includes("projectRerankerEnabled")) {
+    ctx.projectKnowledgeFreshness?.sourcesChanged();
+  }
+}
+
 /** Some project this runtime served wants knowledge search: the shared index stays open for it. */
 function anyProjectWantsKnowledge(ctx: GuiRuntimeContext): boolean {
   return ctx.projects.known().some((project) => knowledgeEnabledFor(ctx, project.root));

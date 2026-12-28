@@ -320,6 +320,14 @@ extension AppSettings {
 enum SwitchKey: String, CaseIterable, Equatable {
     case mcpEnabled
     case skillsEnabled
+    case shellAutoApprove
+    case shellOsSandboxMode
+    case shellSandboxFullNetwork
+    case shellSandboxLocalServers
+    /// A chat project inherits these from the general chats.
+    case autoMemoryEnabled
+    case projectKnowledgeEnabled
+    case projectRerankerEnabled
 }
 
 /// Which switches a project decides itself (`origin: "project"`); every other one follows the app.
@@ -337,6 +345,6 @@ struct SwitchOrigins: Equatable {
         }
     }
 
-    /// The keys among `keys` the project overrides; the quiet note under a switch and its "use the app setting" link.
+    /// The keys among `keys` the project overrides; the mark under a switch and its way back to the app's.
     func overridden(_ keys: [SwitchKey]) -> [SwitchKey] { keys.filter(ownKeys.contains) }
 }

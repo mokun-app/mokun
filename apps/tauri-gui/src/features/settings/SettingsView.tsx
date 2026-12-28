@@ -36,9 +36,9 @@ import {
   ShellModalCloseButton,
   ShellModalCompactPicker,
   ShellModalSidebar,
-  ShellModalSidebarGroup,
-  ShellModalSidebarRow
+  ShellModalSidebarGroup
 } from "../shell/ShellModal.js";
+import { ShellModalSidebarRow } from "../shell/ShellModalSidebarRow.js";
 import { modalSidebarDensity } from "../shell/modal-sidebar-density.js";
 import {
   findSettingsNavEntry,
@@ -48,11 +48,11 @@ import {
 import { SettingsDeepLink } from "./settings-controls.js";
 import { SETTINGS_PAGE_MAX_WIDTH, SETTINGS_SECTION_GAP } from "./settings-metrics.js";
 import {
-  customizeSearchHits,
   settingsCategoriesMatching,
   settingsSearchHits,
   type SettingsSearchHit
 } from "./settings-search-index.js";
+import { customizeSearchHits } from "./customize-search-index.js";
 import { requestProviderPane } from "../providers/provider-pane-intent.js";
 import {
   ProjectGroupRows,

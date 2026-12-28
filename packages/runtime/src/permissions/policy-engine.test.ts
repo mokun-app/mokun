@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { parsePermissionRule } from "./permission-rule-parse.js";
-import { PermissionPolicyEngine } from "./policy-engine.js";
+import { PermissionPolicyEngine, type PolicyRule } from "./policy-engine.js";
 
 describe("PermissionPolicyEngine", () => {
   it("uses explicit matching rule", () => {
@@ -92,15 +92,6 @@ describe("policy engine — boundaries, precedence, settings rules", () => {
     ).toBe("ask");
   });
 
-  it("adds dialog-remembered rules idempotently by id", () => {
-    const engine = new PermissionPolicyEngine([]);
-    engine.addRule({ id: "folder", decision: "allow", pathPrefix: "/a" });
-    engine.addRule({ id: "folder", decision: "deny", pathPrefix: "/a" });
-    expect(
-      engine.evaluate({ tool: "workspace_create", risk: "medium", path: "/a/x" }).decision
-    ).toBe("deny");
-  });
-
   it("server-wide MCP allow rules grant only for the server the bridge resolves", () => {
     const engine = new PermissionPolicyEngine([]);
     engine.setSettingsRules("/ws", [parsePermissionRule("mcp__github", "allow", "user")!]);
@@ -167,15 +158,26 @@ describe("policy engine — boundaries, precedence, settings rules", () => {
     expect(engine.evaluate(call("/data/out/a.md")).decision).toBe("ask");
     // A rule without a project covers every project.
     expect(beta.evaluate(call("/data/shared/a.md")).decision).toBe("allow");
-    // Views share live state: a rule added later applies to the existing view.
-    engine.addRule({
+  });
+
+  it("applies a rule added later to an existing view of a project", () => {
+    const rules: PolicyRule[] = [];
+    const beta = new PermissionPolicyEngine(() => rules).forProject("/p/beta");
+    const call = {
+      tool: "workspace_create",
+      risk: "medium" as const,
+      path: "/data/out/a.md",
+      access: "write" as const
+    };
+    expect(beta.evaluate(call).decision).toBe("ask");
+    rules.push({
       id: "allow-write-path@beta:/data/out",
       decision: "allow",
       pathPrefix: "/data/out",
       access: "write",
       project: "/p/beta"
     });
-    expect(beta.evaluate(call("/data/out/a.md")).decision).toBe("allow");
+    expect(beta.evaluate(call).decision).toBe("allow");
   });
 });
 

@@ -950,7 +950,7 @@ describe("IPC state broadcaster", () => {
         title: "Run this command?",
         subtitle: "",
         preview: "npm test",
-        alwaysLabel: "Always",
+        alwaysLabel: "Always allow",
         alwaysOptions: [],
         canAllow: true,
         refused: false,

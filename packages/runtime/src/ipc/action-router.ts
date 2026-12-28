@@ -3,6 +3,7 @@ import { projectIpcResultForTier } from "./companion-projection.js";
 import { redactRefusalForCompanion } from "./companion-error-text.js";
 import {
   assertCompanionRememberAllowed,
+  translateCompanionAllow,
   translateCompanionResolvePermission
 } from "./companion-remember.js";
 import {
@@ -82,6 +83,22 @@ function companionScopeOf(
   return companionPathScope(known?.roots ?? [], known?.home);
 }
 
+/** A phone's answer to an ask, in the values the runtime parked it with; any other call as it came. */
+function companionAnswer(
+  deps: IpcServerDeps,
+  method: string,
+  params: unknown,
+  sessionId: string | undefined
+): unknown {
+  if (method === "addAllowedCommands") return translateCompanionAllow(deps, params);
+  if (method !== "resolvePermission") return params;
+  return translateCompanionResolvePermission(
+    deps,
+    companionScopeOf(deps, params, sessionId),
+    params
+  );
+}
+
 export function createIpcActionRouter(
   context: IpcActionRouterContext,
   processors: IpcActionProcessor[] = createIpcActionProcessors(context)
@@ -108,13 +125,7 @@ export function createIpcActionRouter(
         if (tier === "companion") assertCompanionRememberAllowed(deps, method, params);
         const normalized = normalizeIpcParams(
           method,
-          tier === "companion" && method === "resolvePermission"
-            ? translateCompanionResolvePermission(
-                deps,
-                companionScopeOf(deps, params, sessionId),
-                params
-              )
-            : params
+          tier === "companion" ? companionAnswer(deps, method, params, sessionId) : params
         );
         for (const processor of routed) {
           const action = await processor.handle(method, normalized, signal);

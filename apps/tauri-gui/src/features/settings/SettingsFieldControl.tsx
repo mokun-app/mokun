@@ -6,24 +6,18 @@
 
 import type { JSX } from "react";
 import { ChoiceGroup } from "../../ui/primitives/ChoiceGroup.js";
-import {
-  controlSizes,
-  paletteFor,
-  radii,
-  withAlpha,
-  type ThemeMode,
-  sizeStyle
-} from "../../ui/theme/tokens.js";
+import type { ThemeMode } from "../../ui/theme/tokens.js";
 import { formatStepperValue, type SettingsField } from "./settings-schema.js";
 import {
   SettingsInfoGlyph,
   SettingsMenuRow,
   SettingsPickerRow,
-  SettingsRow,
   SettingsStepperRow,
   SettingsTextFieldRow,
   SettingsToggleRow
 } from "./settings-controls.js";
+import { SettingsMarkedToggleRow } from "./SettingsMarkedRow.js";
+import type { OwnSwitches } from "./shell-security-port.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { TextField } from "../../ui/primitives/TextField.js";
 
@@ -33,8 +27,8 @@ export interface SettingsFieldControlProps {
   value: unknown;
   disabled: boolean;
   onChange: (value: unknown) => void;
-  /** Measured desktop fact: the sandbox floor forbids lowering `require`. */
-  sandboxRequired: boolean;
+  /** A project's page: its switches say when only this project decides them. */
+  own?: OwnSwitches | null | undefined;
   secret: {
     draft: string;
     available: boolean;
@@ -43,35 +37,30 @@ export interface SettingsFieldControlProps {
   };
 }
 
-/**
- * Measured floor: the desktop sidecar always runs `require`; show the
- * effective mode, locked, instead of an editable picker.
- */
-function SandboxLockedRow({ mode, label }: { mode: ThemeMode; label: string }): JSX.Element {
-  const palette = paletteFor(mode);
-  return (
-    <SettingsRow
-      mode={mode}
-      title={label}
-      detail={uiText("settings.field.sandboxEnforced")}
-      help={uiText("settings.field.sandboxEnforcedHelp")}
-    >
-      <span
-        aria-label={label}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          height: controlSizes.segment,
-          padding: "0 12px",
-          borderRadius: radii.segment,
-          background: withAlpha(palette.accent, 0.08),
-          color: palette.inkSecondary,
-          ...sizeStyle("body")
-        }}
-      >
-        {uiText("settings.common.always")}
-      </span>
-    </SettingsRow>
+/** A switch with its explanation; on a project's page it says when only this project decides it. */
+function SwitchRow({
+  mode,
+  field,
+  detail,
+  checked,
+  disabled,
+  own,
+  onChange
+}: Pick<SettingsFieldControlProps, "mode" | "field" | "disabled" | "own" | "onChange"> & {
+  detail: string;
+  checked: boolean;
+}): JSX.Element {
+  const shared = { mode, checked, disabled, onChange };
+  return own ? (
+    <SettingsMarkedToggleRow
+      {...shared}
+      title={field.label}
+      info={detail}
+      isOwn={own.keys.has(field.key)}
+      onFollowApp={() => void own.followApp(field.key).catch(() => {})}
+    />
+  ) : (
+    <SettingsToggleRow {...shared} label={field.label} detail={detail} />
   );
 }
 
@@ -81,15 +70,12 @@ export function SettingsFieldControl({
   value,
   disabled,
   onChange,
-  sandboxRequired,
+  own,
   secret
 }: SettingsFieldControlProps): JSX.Element {
   const control = field.control;
   // Swift shows a field's explanation as the row's description.
   const detail = field.help ? { detail: field.help } : {};
-  if (field.key === "shellOsSandboxMode" && sandboxRequired) {
-    return <SandboxLockedRow mode={mode} label={field.label} />;
-  }
   switch (control.kind) {
     case "toggle":
       return (
@@ -104,12 +90,13 @@ export function SettingsFieldControl({
       );
     case "toggleCard":
       return (
-        <SettingsToggleRow
+        <SwitchRow
           mode={mode}
-          label={field.label}
+          field={field}
           detail={control.detail}
           checked={value === true}
           disabled={disabled}
+          own={own}
           onChange={onChange}
         />
       );

@@ -13,7 +13,6 @@ import type {
   RestoredGrantRefusalCode
 } from "../../backup/restored-grant-store.js";
 import type { IpcSwitchScope } from "../../contracts/switch-wire.js";
-import type { AllowedCommandEntry } from "../../tools/shell/shell-allowlist-review.js";
 
 /** Why a backup call failed when the client can act on it: ask for a password, or say it is wrong. */
 export type BackupErrorCode =
@@ -235,22 +234,6 @@ export interface IpcSettingsMethods {
   listSkillHookTrust: { params: undefined; result: unknown };
   /** Withdraw one skill's hook approval (and its snapshot) for the current workspace. */
   revokeSkillHookTrust: { params: { skillId: string }; result: { revoked: boolean } };
-  addAllowedCommand: { params: { prefix: string }; result: { success: boolean; reason?: string } };
-  addAllowedCommands: {
-    params: { prefixes: string[] };
-    result: { success: boolean; reason?: string };
-  };
-  allowMcpTools: { params: { toolNames: string[] }; result: { success: boolean; reason?: string } };
-  removeAllowedCommands: {
-    params: { prefixes: string[] };
-    result: { success: boolean; reason?: string };
-  };
-  /**
-   * The allow list with where each prefix comes from and which of the user's own
-   * do nothing (`cleanup`); the client offers those, `removeAllowedCommands` with
-   * the ones the user confirmed removes them.
-   */
-  listAllowedCommands: { params: undefined; result: { commands: AllowedCommandEntry[] } };
   // Providers
   listProviders: { params: undefined; result: { providers: unknown[] } };
   testConnection: { params: { provider?: string } | undefined; result: unknown };

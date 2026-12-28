@@ -86,6 +86,11 @@
       "use": "bac à sable"
     },
     {
+      "id": "always-allowed",
+      "en": "always allowed",
+      "use": "Toujours autorisé"
+    },
+    {
       "id": "checkpoint",
       "en": "checkpoint",
       "use": "point de contrôle"

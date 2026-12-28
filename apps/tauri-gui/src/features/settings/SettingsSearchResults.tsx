@@ -19,7 +19,8 @@ import {
   type ThemeMode
 } from "../../ui/theme/tokens.js";
 import { SETTINGS_PAGE_MAX_WIDTH } from "./settings-metrics.js";
-import type { CustomizeSearchHit, SettingsSearchHit } from "./settings-search-index.js";
+import type { CustomizeSearchHit } from "./customize-search-index.js";
+import type { SettingsSearchHit } from "./settings-search-index.js";
 
 /** Result rows listed before "Showing first …" (Swift `searchHits.prefix(24)`). @provenance cap */
 const MAX_ROW_HITS = 24;

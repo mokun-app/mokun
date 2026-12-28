@@ -5,7 +5,6 @@ import { GenericSettingsSection } from "./GenericSettingsSection.js";
 import { findSettingsSchema } from "./settings-schema.js";
 
 const advanced = findSettingsSchema("advanced");
-const security = findSettingsSchema("security");
 const web = findSettingsSchema("webSearch");
 const memory = findSettingsSchema("memory");
 const chats = findSettingsSchema("chats");
@@ -13,7 +12,7 @@ const index = findSettingsSchema("index");
 const skills = findSettingsSchema("skills");
 const mcp = findSettingsSchema("mcp");
 if (!skills || !mcp) throw new Error("settings schema missing");
-if (!chats || !advanced || !security || !web || !memory || !index) {
+if (!chats || !advanced || !web || !memory || !index) {
   throw new Error("settings schema missing");
 }
 
@@ -92,16 +91,16 @@ describe("GenericSettingsSection", () => {
     await waitFor(() => expect(save).toHaveBeenCalledWith(expect.anything(), { maxRetries: 4 }));
   });
 
-  it("rolls back and reports a failed toggle-card save", async () => {
+  it("rolls back and reports a failed toggle save", async () => {
     const save = vi.fn().mockRejectedValue(new Error("save failed"));
     render(
       <GenericSettingsSection
         mode="dark"
-        category={security}
-        actions={{ load: vi.fn().mockResolvedValue({ shellAutoApprove: false }), save }}
+        category={chats}
+        actions={{ load: vi.fn().mockResolvedValue({ designEverywhere: false }), save }}
       />
     );
-    const toggle = await screen.findByRole("switch", { name: "Run every command without asking" });
+    const toggle = await screen.findByRole("switch", { name: "Design quality in every chat" });
     fireEvent.click(toggle);
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("save failed"));
     await waitFor(() => expect(toggle.getAttribute("aria-checked")).toBe("false"));
@@ -130,20 +129,6 @@ describe("GenericSettingsSection", () => {
     );
     expect(await screen.findByLabelText("Server URL")).toBeDefined();
     expect(document.querySelector("select")).toBeNull();
-  });
-
-  it("renders the enforced sandbox mode read-only when the floor is pinned", async () => {
-    render(
-      <GenericSettingsSection
-        mode="light"
-        category={security}
-        actions={{ load: vi.fn().mockResolvedValue({ shellOsSandboxMode: "off" }), save: vi.fn() }}
-        sandboxRequired
-      />
-    );
-    const badge = await screen.findByTitle("OS sandbox is enforced (require) in the desktop app");
-    expect(badge.textContent).toContain("Always");
-    expect(screen.queryByRole("button", { name: "Sandbox" })).toBeNull();
   });
 
   it("writes secrets to the credential store, never the settings record", async () => {
@@ -215,79 +200,46 @@ describe("GenericSettingsSection", () => {
   // note points back to the app page.
   it("words the skills and connectors switches for the app page or for a project", async () => {
     const load = vi.fn().mockResolvedValue({ skillsEnabled: true, mcpEnabled: true });
-    for (const [category, all, project, target, link] of [
-      [skills, "Use skills", "Use skills in this project", "skills", "Open Skills"],
-      [mcp, "Use connectors", "Use connectors in this project", "connectors", "Open Connectors"]
+    for (const [category, all, project] of [
+      [skills, "Use skills", "Use skills in this project"],
+      [mcp, "Use connectors", "Use connectors in this project"]
     ] as const) {
-      const onNavigate = vi.fn();
-      const { container, unmount } = render(
-        <GenericSettingsSection
-          mode="light"
-          category={category}
-          actions={{ load, save: vi.fn() }}
-          onNavigate={onNavigate}
-          facts={{ sharedChatSpace: true }}
-        />
-      );
-      const app = within(container);
-      expect(await app.findByRole("switch", { name: all })).toBeDefined();
-      expect(app.queryByRole("switch", { name: project })).toBeNull();
-      expect(app.queryByText(link)).toBeNull();
-      unmount();
-
-      const inProject = render(
-        <GenericSettingsSection
-          mode="light"
-          category={category}
-          actions={{ load, save: vi.fn() }}
-          onNavigate={onNavigate}
-          facts={{ sharedChatSpace: false }}
-        />
-      );
-      const home = within(inProject.container);
-      expect(await home.findByRole("switch", { name: project })).toBeDefined();
-      expect(home.queryByRole("switch", { name: all })).toBeNull();
-      expect(home.getAllByText(/for every chat also apply here\./)).toHaveLength(1);
-      fireEvent.click(home.getByText(link));
-      expect(onNavigate).toHaveBeenCalledWith(target);
-      inProject.unmount();
+      for (const sharedChatSpace of [true, false]) {
+        const { container, unmount } = render(
+          <GenericSettingsSection
+            mode="light"
+            category={category}
+            actions={{ load, save: vi.fn() }}
+            facts={{ sharedChatSpace }}
+          />
+        );
+        const [shown, hidden] = sharedChatSpace ? [all, project] : [project, all];
+        expect(await within(container).findByRole("switch", { name: shown })).toBeDefined();
+        expect(within(container).queryByRole("switch", { name: hidden })).toBeNull();
+        unmount();
+      }
     }
   });
 
-  // Say it once: a project shows the pointer to the app page, or — once it has its own value — the way back.
-  it("shows one note per project: the app pointer, or the project's own setting", async () => {
-    const load = vi.fn().mockResolvedValue({ skillsEnabled: true, mcpEnabled: true });
-    for (const [category, fact, text] of [
-      [skills, "skillsOverridden", "Skills for every chat also apply here."],
-      [mcp, "mcpOverridden", "Connectors for every chat also apply here."]
-    ] as const) {
-      const follows = render(
-        <GenericSettingsSection
-          mode="light"
-          category={category}
-          actions={{ load, save: vi.fn() }}
-          onNavigate={vi.fn()}
-          slots={{ overrideNote: <p>own</p> }}
-          facts={{ sharedChatSpace: false, [fact]: false }}
-        />
-      );
-      expect(await within(follows.container).findByText(text)).toBeDefined();
-      expect(within(follows.container).queryByText("own")).toBeNull();
-      follows.unmount();
-      const own = render(
-        <GenericSettingsSection
-          mode="light"
-          category={category}
-          actions={{ load, save: vi.fn() }}
-          onNavigate={vi.fn()}
-          slots={{ overrideNote: <p>own</p> }}
-          facts={{ sharedChatSpace: false, [fact]: true }}
-        />
-      );
-      expect(await within(own.container).findByText("own")).toBeDefined();
-      expect(within(own.container).queryByText(text)).toBeNull();
-      own.unmount();
-    }
+  it("marks a switch the project decides itself and gives it back to the app", async () => {
+    const followApp = vi.fn().mockResolvedValue(undefined);
+    const load = vi.fn().mockResolvedValue({ skillsEnabled: false });
+    const pane = (keys: string[]) => (
+      <GenericSettingsSection
+        mode="light"
+        category={skills}
+        actions={{ load, save: vi.fn() }}
+        facts={{ sharedChatSpace: false }}
+        own={{ keys: new Set(keys), followApp }}
+      />
+    );
+    const { rerender } = render(pane([]));
+    await screen.findByRole("switch", { name: "Use skills in this project" });
+    expect(screen.queryByText("Only in this project")).toBeNull();
+    rerender(pane(["skillsEnabled"]));
+    expect(screen.getByText("Only in this project")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Use the app setting" }));
+    expect(followApp).toHaveBeenCalledWith("skillsEnabled");
   });
 
   it("disables the reranker when either search switch is off and links to Settings", async () => {

@@ -1,7 +1,10 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-import { GLOBAL_PROJECT_DEFAULT_KEYS } from "../settings/global-setting-keys.js";
+import {
+  GLOBAL_PROJECT_DEFAULT_KEYS,
+  SANDBOX_DEFAULT_KEYS
+} from "../settings/global-setting-keys.js";
 import {
   PROJECT_SCOPED_SETTING_KEYS,
   clearProjectScopedSettingsOrThrow,
@@ -20,6 +23,7 @@ import type { AppSettings } from "../settings/app-settings.js";
 // value for (`GLOBAL_PROJECT_DEFAULT_KEYS`) resolve the same way for every
 // project, the process root (the shared space, a code workspace) included:
 // stored override, else the app's value in the host's settings, else the default.
+// The sandbox is one per process, so in a chat runtime its keys are the app's alone.
 
 export interface ProjectSettingsHost {
   settings: AppSettings;
@@ -62,6 +66,16 @@ export function switchOverrideRoot(
   return path.resolve(root) === processRoot ? processRoot : undefined;
 }
 
+/** What the project folder `project` stores and may decide in this runtime. */
+export function storedProjectSettings(
+  ctx: ProjectSettingsHost,
+  project: string
+): Partial<AppSettings> {
+  const stored = loadStoredProjectScopedSettings(project, ctx.configDir);
+  if (ctx.isChatMode) for (const key of SANDBOX_DEFAULT_KEYS) delete stored[key];
+  return stored;
+}
+
 /**
  * The effective settings of the project at `root`: the process value (the
  * app's, for the switches) under the project's own stored overrides. No root
@@ -81,7 +95,7 @@ export function projectSettingsFor(
   const stamp = projectSettingsStamp(target);
   const hit = entries.get(target);
   if (hit && hit.stamp === stamp && hit.base === ctx.settings) return hit.value;
-  const stored = loadStoredProjectScopedSettings(target, ctx.configDir);
+  const stored = storedProjectSettings(ctx, target);
   // The process root's other keys already are the host's settings; only its switches are its own.
   const managed = projectSettingsRoot(ctx, root) !== undefined;
   const own = managed ? stored : pickSwitches(stored);
@@ -107,7 +121,7 @@ export function projectSwitchOverrides(
   root: string | undefined
 ): Partial<AppSettings> {
   const target = switchOverrideRoot(ctx, root);
-  return target ? pickSwitches(loadStoredProjectScopedSettings(target, ctx.configDir)) : {};
+  return target ? pickSwitches(storedProjectSettings(ctx, target)) : {};
 }
 
 /** The project-scoped keys of `settings`. */
@@ -128,6 +142,7 @@ export function changedProjectScopedSettings(
 ): Partial<AppSettings> {
   const current: Record<string, unknown> = { ...projectSettingsFor(ctx, root) };
   const picked = pickProjectScopedSettings(next) as Record<string, unknown>;
+  if (ctx.isChatMode) for (const key of SANDBOX_DEFAULT_KEYS) delete picked[key];
   return Object.fromEntries(
     Object.entries(picked).filter(([key, value]) => !isDeepStrictEqual(value, current[key]))
   );

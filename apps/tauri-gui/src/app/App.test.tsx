@@ -775,7 +775,8 @@ describe("App", () => {
     fireEvent.click(await screen.findByText("Always"));
     await waitFor(() => expect(transport.methodsCalled("resolvePermission")).toHaveLength(1));
     expect(transport.methodsCalled("addAllowedCommands")[0]?.params).toEqual({
-      prefixes: ["npm test"]
+      prefixes: ["npm test"],
+      toolCallId: "c2"
     });
     expect(transport.methodsCalled("resolvePermission")[0]?.params).toEqual({
       allowed: true,
@@ -939,7 +940,10 @@ describe("App", () => {
                 label: "Commands starting with npm test and 1 more",
                 help: "Always allow: npm test, npm",
                 value: "npm test",
-                values: ["npm test", "npm"]
+                values: ["npm test", "npm"],
+                scope: "project",
+                group: "npm test and 1 more",
+                shortLabel: "In this project"
               }
             ]
           }
@@ -947,10 +951,13 @@ describe("App", () => {
       });
     });
     fireEvent.click(await screen.findByRole("button", { name: "Always" }));
-    fireEvent.click(screen.getByText("Commands starting with npm test and 1 more"));
+    expect(screen.getByText("npm test and 1 more")).toBeDefined();
+    fireEvent.click(screen.getByText("In this project"));
     await waitFor(() => expect(transport.methodsCalled("resolvePermission")).toHaveLength(1));
     expect(transport.methodsCalled("addAllowedCommands")[0]?.params).toEqual({
-      prefixes: ["npm test", "npm"]
+      prefixes: ["npm test", "npm"],
+      scope: "project",
+      toolCallId: "c5"
     });
     expect(transport.methodsCalled("resolvePermission")[0]?.params).toEqual({
       allowed: true,

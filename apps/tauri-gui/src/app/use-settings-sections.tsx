@@ -1,7 +1,6 @@
 /**
  * IPC-backed settings sections shared by the app and project pages of Settings:
- * backup (with the settings file) + project index, DocSync, language servers, allowlist, permission rules, project
- * hooks and skill-hook approvals. Pane assembly lives in
+ * backup (with the settings file), project index, DocSync and language servers. Pane assembly lives in
  * `use-settings-surface.tsx` (app-wide) and `use-customize-surface.tsx`
  * (per project).
  */
@@ -13,16 +12,12 @@ import { isRecord } from "../domain/is-record.js";
 import { platformCopy, type DesktopPlatform } from "../domain/capabilities.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import { BackupSettings } from "../features/settings/BackupSettings.js";
-import { DocSyncView } from "../features/docsync/DocSyncView.js";
+import { DocSyncLibrariesRow } from "../features/docsync/DocSyncLibrariesRow.js";
+import type { SettingsSlot } from "../features/settings/GenericSettingsSection.js";
 import { SecretStoreRow } from "../features/settings/SecretStoreRow.js";
 import { secretStoreActionsFor } from "./secret-store-ipc-actions.js";
-import { OsSandboxStatusRow } from "../features/settings/OsSandboxStatusRow.js";
 import { OfficePackSettings } from "../features/settings/OfficePackSettings.js";
-import { ProjectHooksSettings } from "../features/settings/ProjectHooksSettings.js";
-import { SkillHookApprovalsSettings } from "../features/settings/SkillHookApprovalsSettings.js";
 import { LanguageServersSettings } from "../features/settings/LanguageServersSettings.js";
-import { AllowedCommandsSettings } from "../features/settings/AllowedCommandsSettings.js";
-import { PermissionRulesSettings } from "../features/settings/PermissionRulesSettings.js";
 import { ProjectIndexSettings } from "../features/settings/ProjectIndexSettings.js";
 import { SettingsFileSettings } from "../features/settings/SettingsFileSettings.js";
 import { ShareSetupSettings } from "../features/settings/ShareSetupSettings.js";
@@ -48,15 +43,11 @@ export interface SettingsSectionsInput {
 export interface SettingsSections {
   backupSection: JSX.Element;
   projectIndexSection: JSX.Element;
-  docSyncSection: JSX.Element;
-  sandboxStatusSection: JSX.Element;
+  /** Below the DocSync switch: the libraries it found. */
+  docSyncSlots: Record<string, SettingsSlot>;
   secretStoreSection: JSX.Element;
   languageServersSection: JSX.Element;
   officePackSection: JSX.Element;
-  allowedCommandsSection: JSX.Element;
-  permissionRulesSection: JSX.Element;
-  projectHooksSection: JSX.Element;
-  skillHookApprovalsSection: JSX.Element;
 }
 
 function backupStampFilename(): string {
@@ -172,13 +163,16 @@ export function useSettingsSections({
     [theme, chatStore]
   );
 
-  const docSyncSection = useMemo(
-    () => (
-      <DocSyncView
-        mode={theme}
-        actions={{ loadStatus: commands.loadDocSyncStatus, syncNow: commands.syncDocSync }}
-      />
-    ),
+  const docSyncSlots = useMemo<Record<string, SettingsSlot>>(
+    () => ({
+      libraries: ({ settings }) => (
+        <DocSyncLibrariesRow
+          mode={theme}
+          actions={{ loadStatus: commands.loadDocSyncStatus, syncNow: commands.syncDocSync }}
+          enabled={settings.docSyncEnabled === true}
+        />
+      )
+    }),
     [theme, commands.loadDocSyncStatus, commands.syncDocSync]
   );
 
@@ -196,16 +190,6 @@ export function useSettingsSections({
     [theme, commands.loadOfficePack, commands.installOfficePack, commands.removeOfficePack]
   );
 
-  const sandboxStatusSection = useMemo(
-    () => (
-      <OsSandboxStatusRow
-        mode={theme}
-        actions={{ load: commands.loadOsSandboxStatus, setUp: commands.setupOsSandbox }}
-      />
-    ),
-    [theme, commands.loadOsSandboxStatus, commands.setupOsSandbox]
-  );
-
   const secretStoreSection = useMemo(
     () => <SecretStoreRow mode={theme} actions={secretStoreActionsFor(chatStore)} />,
     [theme, chatStore]
@@ -221,73 +205,12 @@ export function useSettingsSections({
     [theme, commands.listLspServers, commands.installLspServer]
   );
 
-  const allowedCommandsSection = useMemo(
-    () => (
-      <AllowedCommandsSettings
-        mode={theme}
-        actions={{
-          load: commands.loadAllowedCommands,
-          add: commands.addAllowedCommands,
-          remove: commands.removeAllowedCommands
-        }}
-      />
-    ),
-    [
-      theme,
-      commands.loadAllowedCommands,
-      commands.addAllowedCommands,
-      commands.removeAllowedCommands
-    ]
-  );
-
-  const permissionRulesSection = useMemo(
-    () => (
-      <PermissionRulesSettings
-        mode={theme}
-        actions={{ load: commands.loadPermissionRules, edit: commands.editPermissionRule }}
-      />
-    ),
-    [theme, commands.loadPermissionRules, commands.editPermissionRule]
-  );
-
-  const projectHooksSection = useMemo(
-    () => (
-      <ProjectHooksSettings
-        mode={theme}
-        actions={{
-          load: commands.loadProjectHooks,
-          save: commands.saveProjectHooks,
-          trustImported: commands.trustImportedHooks
-        }}
-      />
-    ),
-    [theme, commands.loadProjectHooks, commands.saveProjectHooks, commands.trustImportedHooks]
-  );
-
-  const skillHookApprovalsSection = useMemo(
-    () => (
-      <SkillHookApprovalsSettings
-        mode={theme}
-        actions={{
-          load: commands.loadSkillHookApprovals,
-          revoke: commands.revokeSkillHookApproval
-        }}
-      />
-    ),
-    [theme, commands.loadSkillHookApprovals, commands.revokeSkillHookApproval]
-  );
-
   return {
     backupSection,
     projectIndexSection,
-    docSyncSection,
-    sandboxStatusSection,
+    docSyncSlots,
     secretStoreSection,
     languageServersSection,
-    officePackSection,
-    allowedCommandsSection,
-    permissionRulesSection,
-    projectHooksSection,
-    skillHookApprovalsSection
+    officePackSection
   };
 }

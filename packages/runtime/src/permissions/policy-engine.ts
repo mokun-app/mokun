@@ -113,24 +113,18 @@ export class PermissionPolicyEngine {
   /** Told which session grant allowed a call (a session-source allow rule won). */
   private sessionGrantObserver: ((sessionId: string, rule: string) => void) | undefined;
 
-  constructor(private readonly rules: PolicyRule[]) {}
+  /** A function is asked on every call: what it stops returning stops counting at once. */
+  constructor(private readonly source: readonly PolicyRule[] | (() => readonly PolicyRule[])) {}
+
+  private get rules(): readonly PolicyRule[] {
+    return typeof this.source === "function" ? this.source() : this.source;
+  }
 
   /** One observer per engine; views made by `forProject` share it. */
   setSessionGrantObserver(observer: ((sessionId: string, rule: string) => void) | undefined): void {
     this.sessionGrantObserver = observer;
   }
 
-  /**
-   * Add a rule decided at runtime — today "always allow writes under this
-   * folder", answered in the permission dialog. Idempotent by id.
-   */
-  addRule(rule: PolicyRule): void {
-    const existing = this.rules.findIndex((entry) => entry.id === rule.id);
-    if (existing >= 0) this.rules[existing] = rule;
-    else this.rules.push(rule);
-  }
-
-  /** Replace one workspace's settings-file rules (`permission-settings.ts`); reloadable. */
   /**
    * This engine as one project sees it: same rules, settings and MCP resolver
    * (live — a rule added later applies), but rules remembered in another
@@ -163,6 +157,7 @@ export class PermissionPolicyEngine {
     this.sessionRules.delete(sessionId);
   }
 
+  /** Replace one workspace's settings-file rules (`permission-settings.ts`); reloadable. */
   setSettingsRules(workspaceRoot: string, rules: readonly ParsedPermissionRule[]): void {
     this.settingsRules.set(workspaceRoot, [...rules]);
   }

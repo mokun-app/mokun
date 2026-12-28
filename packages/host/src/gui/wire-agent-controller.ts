@@ -62,11 +62,11 @@ export function wireSharedAgentServices(ctx: GuiRuntimeContext): void {
   // terminal / verifier spawns before the first tool call are not refused.
   void prepareShellSandboxForWorkspace(ctx.workspaceRoot);
   /**
-   * Permission rules, seeded from the folders the user already approved for
-   * out-of-workspace writes. Shared, not rebuilt per orchestrator, so a
-   * "always allow this folder" answered mid-run applies immediately.
+   * Permission rules of every conversation. The folders the user approved are
+   * read from their file, so an answer given or taken back anywhere counts on
+   * the next call.
    */
-  ctx.permissionPolicy = new PermissionPolicyEngine(
+  ctx.permissionPolicy = new PermissionPolicyEngine(() =>
     buildPathAllowRules(loadAllowedPathEntries(ctx.configDir))
   );
 }

@@ -449,10 +449,8 @@ describe("Swift client boundary inventory (Phase 2)", () => {
       "Views/Onboarding/OnboardingKeyDialog.swift": 1,
       "Views/Onboarding/OnboardingTerminalStep.swift": 1,
       "Views/ProjectFormControls.swift": 1,
-      "Views/Settings/PermissionRulesSection.swift": 1,
       "Views/Settings/PersonalizationPreview.swift": 1,
       "Views/Settings/SettingsSheetScaffold.swift": 1,
-      "Views/Settings/SkillHookApprovalsSection.swift": 2,
       "Views/ShellImageLightbox.swift": 1
     };
     const OWNERS = new Set(["App/MokunTheme.swift", "Views/ShellChrome.swift"]);

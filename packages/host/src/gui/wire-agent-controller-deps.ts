@@ -3,18 +3,17 @@ import { agentAwarePermissionController } from "@mokun/runtime";
 import { browserPagesOf } from "./chrome-browser-pane.js";
 import { ensurePermissionSettings, rememberUserAllowRule } from "./permission-settings-wiring.js";
 import {
-  PermissionPolicyEngine,
   devServerOriginsOfSession,
   ownedResourcesOfSession,
   sessionScratchRel,
   prepareShellSandboxForWorkspace,
   isOsShellSandboxActive,
-  loadAllowedCommands,
-  loadShippedEverywhere,
+  allowedCommandsFor,
+  loadMcpAllowedTools,
+  managedChatProjectRoot,
   loadAllowedPathEntries,
   mcpToolSentenceKey,
   mcpToolSentenceStore,
-  pathAllowRuleId,
   rememberedProjectFor,
   resolveGrantedReadRoots,
   resolveWriteSandboxRoots,
@@ -47,13 +46,12 @@ import { sessionWorkspaceGrants } from "./session-grants.js";
 type McpSurface = ReturnType<ReturnType<GuiRuntimeContext["mcpStacks"]["stackFor"]>["surface"]>;
 
 /**
- * "Always allow this folder" answered in a chat: persisted and seeded as a rule
- * for the project it was answered in, not for every project.
+ * "Always allow this folder" answered in a chat: kept for the project it was
+ * answered in, not for every project.
  */
 function rememberPermissionPath(
   ctx: GuiRuntimeContext,
   scope: SessionScope,
-  permissionPolicy: PermissionPolicyEngine,
   pathPrefix: string,
   access: "read" | "write"
 ): void {
@@ -69,13 +67,6 @@ function rememberPermissionPath(
       { pathPrefix, access, ...(project ? { project } : {}) }
     ]);
   }
-  permissionPolicy.addRule({
-    id: pathAllowRuleId(pathPrefix, access, project),
-    decision: "allow",
-    pathPrefix,
-    access,
-    ...(project ? { project } : {})
-  });
 }
 
 /** Every folder a read opens without a question: the session's grants and its readable skill packages. */
@@ -183,7 +174,8 @@ export function mcpDeps(
 > {
   return {
     mcpTools: mcp.tools,
-    getMcpAllowedTools: () => ctx.mcpAllowedTools,
+    // Read from the file, like the commands: a tool taken back in another window stops counting here.
+    getMcpAllowedTools: () => loadMcpAllowedTools(ctx.configDir),
     renderMcpPrompt: (server, prompt, words) =>
       ctx.mcpStacks.renderPrompt(mcpRoot, server, prompt, words),
     pinnedMcpToolNames: mcp.pinned,
@@ -242,7 +234,7 @@ export function permissionDeps(
     // and before B4 there was no way to answer it even once.
     permissionPolicy: permissionPolicy.forProject(projectRootOf(ctx, scope), scope.sessionId),
     onRememberPermissionPath: (pathPrefix, access) =>
-      rememberPermissionPath(ctx, scope, permissionPolicy, pathPrefix, access),
+      rememberPermissionPath(ctx, scope, pathPrefix, access),
     onRememberPermissionRule: (rule: string) => rememberUserAllowRule(ctx, rule),
     getWriteReviewMode: () => ctx.settings.writeReviewMode ?? "off",
     getModelReliabilityTierOverride: () => ctx.settings.modelReliabilityTierOverride,
@@ -270,8 +262,10 @@ export function permissionDeps(
           osSandboxActive
         ),
         // Read from the file: a prefix removed in another window stops counting here.
-        allowedCommands: loadAllowedCommands(ctx.configDir),
-        shippedEverywhere: loadShippedEverywhere(ctx.configDir),
+        ...allowedCommandsFor(ctx.configDir, projectRootOf(ctx, scope)),
+        generalChats:
+          ctx.isChatMode &&
+          managedChatProjectRoot(ctx.configDir, projectRootOf(ctx, scope)) === undefined,
         // Plan mode runs an MCP tool only when its server declared it read-only.
         isMcpToolReadOnly: (toolName: string) => ctx.mcpStacks.isReadOnly(mcpRoot, toolName),
         mcpToolFacts: (toolName: string) => ctx.mcpStacks.factsOf(mcpRoot, toolName),

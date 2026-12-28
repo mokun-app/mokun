@@ -7,6 +7,8 @@ struct CustomizeSearchHit: Identifiable, Hashable {
     let pane: CustomizePane
     let title: String
     let subtitle: String?
+    /// A setting a chat project has not got.
+    var isCodeOnly = false
 
     var landing: SettingsLanding { .project(pane) }
 
@@ -108,8 +110,12 @@ enum SettingsSearchIndex {
         .init(id: "web.places", category: .webSearch, label: .placesOnline, subtitle: nil),
 
         // Shell
-        .init(id: "shell.allowlist", category: .shell, label: .addPrefix, subtitle: String(localized: "Allowlist")),
+        .init(id: "shell.sandbox", category: .shell, label: .sandbox, subtitle: nil),
+        .init(id: "shell.internet", category: .shell, label: .internetAccess, subtitle: nil),
+        .init(id: "shell.localServers", category: .shell, label: .localServers, subtitle: nil),
+        .init(id: "shell.allowlist", category: .shell, label: .alwaysAllowed, subtitle: String(localized: "Allowlist")),
         .init(id: "shell.permissionRules", category: .shell, label: .permissionRules, subtitle: String(localized: "Allow, ask and deny files")),
+        .init(id: "shell.runEveryCommand", category: .shell, label: .runEveryCommand, subtitle: nil),
 
         // Voice
         .init(id: "voice.mic", category: .voice, label: .microphone, subtitle: nil),
@@ -154,20 +160,22 @@ enum SettingsSearchIndex {
         .init(id: "customize.memory.auto", pane: .memory, title: String(localized: "Remember automatically"), subtitle: String(localized: "Auto memory extraction")),
         .init(id: "customize.index.search", pane: .index, title: String(localized: "Search documents"), subtitle: String(localized: "Document index, working folders")),
         .init(id: "customize.index.rerank", pane: .index, title: String(localized: "Sharper search everywhere"), subtitle: String(localized: "On-device reranker")),
-        .init(id: "customize.security.sandbox", pane: .security, title: String(localized: "Shell sandbox"), subtitle: String(localized: "Auto-approve, network, filesystem")),
-        .init(id: "customize.security.hooks", pane: .security, title: String(localized: "Project hooks"), subtitle: String(localized: "hooks.json")),
-        .init(id: "customize.security.skillHooks", pane: .security, title: String(localized: "Approved skill hooks"), subtitle: nil),
-        .init(id: "customize.security.npm", pane: .security, title: String(localized: "npm install scripts"), subtitle: String(localized: "Supply chain, new dependencies")),
+        .init(id: "customize.security.sandbox", pane: .security, title: SettingsRowLabel.sandbox.title, subtitle: SettingsRowLabel.internetAccess.title),
+        .init(id: "customize.security.alwaysAllowed", pane: .security, title: SettingsRowLabel.alwaysAllowed.title, subtitle: String(localized: "Allowlist")),
+        .init(id: "customize.security.rules", pane: .security, title: SettingsRowLabel.permissionRules.title, subtitle: nil, isCodeOnly: true),
+        .init(id: "customize.security.hooks", pane: .security, title: String(localized: "Hooks"), subtitle: String(localized: "hooks.json"), isCodeOnly: true),
+        .init(id: "customize.security.npm", pane: .security, title: String(localized: "Block npm install scripts"), subtitle: String(localized: "Supply chain, new dependencies"), isCodeOnly: true),
         .init(id: "customize.mcp", pane: .mcp, title: String(localized: "Connectors"), subtitle: String(localized: "Use connectors in this project")),
         .init(id: "customize.skills", pane: .skills, title: String(localized: "Skills"), subtitle: String(localized: "Use skills in this project")),
         .init(id: "customize.docsync", pane: .docsync, title: CustomizePane.docsync.title, subtitle: String(localized: "Library docs for the project stack"))
     ]
 
-    static func customizeHits(matching query: String, panes: [CustomizePane]) -> [CustomizeSearchHit] {
+    static func customizeHits(matching query: String, for mode: MokunSurfaceMode) -> [CustomizeSearchHit] {
+        let panes = CustomizePane.panes(for: mode)
         let tokens = searchTokens(query)
         guard !tokens.isEmpty else { return [] }
         return customizeRows.filter { hit in
-            panes.contains(hit.pane) && tokens.allSatisfy { hit.searchBlob.contains($0) }
+            panes.contains(hit.pane) && (mode == .code || !hit.isCodeOnly) && tokens.allSatisfy { hit.searchBlob.contains($0) }
         }
     }
 
@@ -218,7 +226,7 @@ enum SettingsRowLabel: CaseIterable {
     case theme, textSize, tokenUsage, answersAppear, toolSteps, deskPet, placesOnline
     case chatFolder, largestImage, notifications, openAtLogin, terminalCommand, designEverywhere, defaultDesignSystem
     case searchWith, apiKey, serverURL, openPages, developerMode, browserSearchEngine
-    case addPrefix, permissionRules
+    case sandbox, internetAccess, localServers, alwaysAllowed, permissionRules, runEveryCommand
     case microphone, output
     case importFromAssistant
     case protectBackup, backUpAndRestore, importAndReplace, rebuildIndex
@@ -260,8 +268,12 @@ enum SettingsRowLabel: CaseIterable {
         case .openPages: return String(localized: "Open pages")
         case .developerMode: return String(localized: "Developer mode")
         case .browserSearchEngine: return String(localized: "Search engine")
-        case .addPrefix: return String(localized: "Add a prefix")
+        case .sandbox: return String(localized: "Sandbox")
+        case .internetAccess: return String(localized: "Internet access")
+        case .localServers: return String(localized: "Local servers")
+        case .alwaysAllowed: return String(localized: "Always allowed")
         case .permissionRules: return String(localized: "Permission rules")
+        case .runEveryCommand: return String(localized: "Run every command without asking")
         case .microphone: return String(localized: "Microphone")
         case .output: return String(localized: "Output")
         case .protectBackup: return String(localized: "Protect with a password")

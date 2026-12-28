@@ -95,7 +95,7 @@ export function composerProjectRows(
       id: "designSystem",
       title: uiText("projectHome.tag.designSystem"),
       value: system,
-      section: "design"
+      section: "general"
     });
   }
   return rows;

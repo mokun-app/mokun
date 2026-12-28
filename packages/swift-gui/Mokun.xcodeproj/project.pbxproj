@@ -100,7 +100,7 @@
 		MCPBNDVW01 /* McpBundleInstallPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPBNDVW02 /* McpBundleInstallPanel.swift */; };
 		ABC1234567908 /* MemoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567909 /* MemoryView.swift */; };
 		ABC1234567910 /* SkillsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567911 /* SkillsView.swift */; };
-		ABC1234567912 /* DocSyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567913 /* DocSyncView.swift */; };
+		ABC1234567912 /* ProjectDocSyncSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567913 /* ProjectDocSyncSettings.swift */; };
 		ABC1234567950 /* SkillDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567951 /* SkillDetailView.swift */; };
 		ABCDE41A6C149DE42B83A8A0 /* DesignPinStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCDE41A6C149DE42B83A8A0 /* DesignPinStatus.swift */; };
 		2BA687630778E76AA5A73359 /* DesignEditChangesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F8DC7C3215A3ED4D28DA657 /* DesignEditChangesTests.swift */; };
@@ -161,7 +161,7 @@
 		AGPATCHPL1 /* Models/AgentStatePatchPlane.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGPATCHPL2 /* Models/AgentStatePatchPlane.swift */; };
 		AGPATCHLT1 /* Models/AgentStatePatchPlane+LiveTurn.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGPATCHLT2 /* Models/AgentStatePatchPlane+LiveTurn.swift */; };
 		AGR40001A /* AgentRoundFourTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGR40001B /* AgentRoundFourTests.swift */; };
-		ALLOWEDCMDS001 /* AllowedCommandsGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = ALLOWEDCMDS002 /* AllowedCommandsGrid.swift */; };
+		ALLOWEDCMDS001 /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = ALLOWEDCMDS002 /* FlowLayout.swift */; };
 		ANAVPOL00001 /* ArtifactNavigationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = ANAVPOL00002 /* ArtifactNavigationPolicy.swift */; };
 		ANAVPOLT1 /* ArtifactNavigationPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ANAVPOLT2 /* ArtifactNavigationPolicyTests.swift */; };
 		ANETPOL00001 /* ArtifactNetworkPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = ANETPOL00002 /* ArtifactNetworkPolicy.swift */; };
@@ -175,6 +175,7 @@
 		APIMEMORY0001 /* Services/MokunAPIService+Memory.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIMEMORY0011 /* Services/MokunAPIService+Memory.swift */; };
 		APIONEPAGE001 /* Services/MokunAPIService+Canvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIONEPAGE011 /* Services/MokunAPIService+Canvas.swift */; };
 		APIPANEL0001 /* Services/MokunAPIService+PanelCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = APIPANEL0011 /* Services/MokunAPIService+PanelCache.swift */; };
+		SHSECAPI0001 /* Services/MokunAPIService+ShellSecurity.swift in Sources */ = {isa = PBXBuildFile; fileRef = SHSECAPI0002 /* Services/MokunAPIService+ShellSecurity.swift */; };
 		APISESSION001 /* Services/MokunAPIService+Sessions.swift in Sources */ = {isa = PBXBuildFile; fileRef = APISESSION011 /* Services/MokunAPIService+Sessions.swift */; };
 		APISETTING001 /* Services/MokunAPIService+Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = APISETTING011 /* Services/MokunAPIService+Settings.swift */; };
 		MCPBNDAPI01 /* Services/MokunAPIService+McpBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = MCPBNDAPI02 /* Services/MokunAPIService+McpBundle.swift */; };
@@ -771,6 +772,7 @@
 		E57A2D00A2CBE258F25C66DC /* DesignImageKindTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57B17576B308027FF2A6AD1 /* DesignImageKindTests.swift */; };
 		E57A232568CCC4CA53E96149 /* DesignElementJobTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57B2B8EAB16371C70300CA6 /* DesignElementJobTests.swift */; };
 		PERMINLINE01 /* PermissionInlineBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = PERMINLINE02 /* PermissionInlineBar.swift */; };
+		PERMFIELDS01 /* PermissionFieldList.swift in Sources */ = {isa = PBXBuildFile; fileRef = PERMFIELDS02 /* PermissionFieldList.swift */; };
 		PETBEHAV01 /* CompanionPetBehavior.swift in Sources */ = {isa = PBXBuildFile; fileRef = PETBEHAV11 /* CompanionPetBehavior.swift */; };
 		PETVIEW001 /* CompanionPetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = PETVIEW011 /* CompanionPetView.swift */; };
 		PHOSPHORICONS01 /* App/ProjectAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = PHOSPHORICONS02 /* App/ProjectAppearance.swift */; };
@@ -782,8 +784,11 @@
 		PREVSUP001 /* PreviewFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = PREVSUP011 /* PreviewFixtures.swift */; };
 		PRMRULESM001 /* Models/MokunModels+PermissionRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRMRULESM011 /* Models/MokunModels+PermissionRules.swift */; };
 		PRMRULEST001 /* PermissionRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRMRULEST011 /* PermissionRulesTests.swift */; };
+		SHSECTST0001 /* ShellSecurityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SHSECTST0002 /* ShellSecurityTests.swift */; };
 		PRMRULESV001 /* PermissionRulesSettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRMRULESV011 /* PermissionRulesSettingsModel.swift */; };
-		PRMRULESW001 /* PermissionRulesSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRMRULESW011 /* PermissionRulesSection.swift */; };
+		STGRNTVM0001 /* StandingGrantsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = STGRNTVM0002 /* StandingGrantsModel.swift */; };
+		SHSECVMD0001 /* ShellSecurityModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = SHSECVMD0002 /* ShellSecurityModel.swift */; };
+		PRMRULESW001 /* PermissionRulesRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRMRULESW011 /* PermissionRulesRow.swift */; };
 		AD7F888CBC4EFAD2D1644900 /* ChatProjectIndexSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 537E898BD2750686079BE6B0 /* ChatProjectIndexSnapshot.swift */; };
 		PROJ000000001 /* ChatProjectStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = PROJ000000011 /* ChatProjectStore.swift */; };
 		DA0EF623E0FBDC05FE6BCDF7 /* ChatProjectRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA28308C53B004A407D0487 /* ChatProjectRecords.swift */; };
@@ -865,11 +870,14 @@
 		SETKNOW0001 /* SettingsView+KnowledgeWeb.swift in Sources */ = {isa = PBXBuildFile; fileRef = SETKNOW0002 /* SettingsView+KnowledgeWeb.swift */; };
 		SETLSP0001 /* SettingsView+LanguageServers.swift in Sources */ = {isa = PBXBuildFile; fileRef = SETLSP0002 /* SettingsView+LanguageServers.swift */; };
 		SETPICKCTL001 /* SettingsPickerControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = SETPICKCTL002 /* SettingsPickerControls.swift */; };
+		STGRNTSE0001 /* StandingGrantsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = STGRNTSE0002 /* StandingGrantsSection.swift */; };
+		SHSECPGE0001 /* ShellSecurityPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = SHSECPGE0002 /* ShellSecurityPage.swift */; };
+		SETMARKR0001 /* SettingsMarkedRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = SETMARKR0002 /* SettingsMarkedRow.swift */; };
 		SETPROJ0001 /* SettingsView+Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = SETPROJ0002 /* SettingsView+Project.swift */; };
 		SETRELIAB001 /* SettingsView+Reliability.swift in Sources */ = {isa = PBXBuildFile; fileRef = SETRELIAB002 /* SettingsView+Reliability.swift */; };
 		SETSEARCH001 /* SettingsSearchIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = SETSEARCH002 /* SettingsSearchIndex.swift */; };
 		SETSHEETSC001 /* SettingsSheetScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = SETSHEETSC002 /* SettingsSheetScaffold.swift */; };
-		SETSHELL0001 /* SettingsView+Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = SETSHELL0002 /* SettingsView+Shell.swift */; };
+		SETSHELL0001 /* ProjectHooksEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = SETSHELL0002 /* ProjectHooksEditorSheet.swift */; };
 		SETVOICE0001 /* SettingsView+VoiceAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = SETVOICE0002 /* SettingsView+VoiceAppearance.swift */; };
 		SPCH0013B000 /* SettingsView+Speech.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPCH0013R000 /* SettingsView+Speech.swift */; };
 		SHELLCHROME0B /* ShellChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = SHELLCHROME0F /* ShellChrome.swift */; };
@@ -888,7 +896,7 @@
 		CB82F34EA8F391BAEA9D87AB /* MokunPulseDotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBA76FA8D236D2FC1A6B649A /* MokunPulseDotTests.swift */; };
 		85285D9C0E10D2380C7070B6 /* ProjectContextSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4394D72F1209EEE31C781C9 /* ProjectContextSnapshotTests.swift */; };
 		SKHOOKTEST001 /* SkillHookApprovalsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SKHOOKTEST002 /* SkillHookApprovalsTests.swift */; };
-		SKHOOKVIEW001 /* SkillHookApprovalsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = SKHOOKVIEW002 /* SkillHookApprovalsSection.swift */; };
+		SKHOOKVIEW001 /* ProjectHooksRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = SKHOOKVIEW002 /* ProjectHooksRow.swift */; };
 		SKHOOKVM001 /* SettingsViewModel+SkillHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = SKHOOKVM002 /* SettingsViewModel+SkillHooks.swift */; };
 		SKILLREG0001 /* SkillRegistryBrowseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = SKILLREG0002 /* SkillRegistryBrowseView.swift */; };
 		SKREGDETSH001 /* SkillRegistryDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = SKREGDETSH002 /* SkillRegistryDetailSheet.swift */; };
@@ -910,6 +918,8 @@
 		TESTTPG001 /* TurnPowerGuardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTTPG002 /* TurnPowerGuardTests.swift */; };
 		SPLRPSIZ001 /* RuntimePoolSizing.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLRPSIZ002 /* RuntimePoolSizing.swift */; };
 		SPLSTHOOK001 /* Models/MokunModels+ProjectHooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLSTHOOK002 /* Models/MokunModels+ProjectHooks.swift */; };
+		STGRNTMD0001 /* Models/MokunModels+StandingGrants.swift in Sources */ = {isa = PBXBuildFile; fileRef = STGRNTMD0002 /* Models/MokunModels+StandingGrants.swift */; };
+		SHSECMDL0001 /* Models/MokunModels+ShellSecurity.swift in Sources */ = {isa = PBXBuildFile; fileRef = SHSECMDL0002 /* Models/MokunModels+ShellSecurity.swift */; };
 		SPLSTPROV001 /* Models/MokunModels+Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = SPLSTPROV002 /* Models/MokunModels+Providers.swift */; };
 		PRVR535CE3CE /* Models/ProvidersTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRVR068571D7 /* Models/ProvidersTarget.swift */; };
 		PRVRA6B1691E /* Models/ConnectedProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = PRVRF813BA80 /* Models/ConnectedProviders.swift */; };
@@ -1355,7 +1365,7 @@
 		MCPBNDVW02 /* McpBundleInstallPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = McpBundleInstallPanel.swift; sourceTree = "<group>"; };
 		ABC1234567909 /* MemoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryView.swift; sourceTree = "<group>"; };
 		ABC1234567911 /* SkillsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillsView.swift; sourceTree = "<group>"; };
-		ABC1234567913 /* DocSyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocSyncView.swift; sourceTree = "<group>"; };
+		ABC1234567913 /* ProjectDocSyncSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDocSyncSettings.swift; sourceTree = "<group>"; };
 		ABC1234567914 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		ABC1234567951 /* SkillDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillDetailView.swift; sourceTree = "<group>"; };
 		ABC1234567999 /* Mokun.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Mokun.entitlements; sourceTree = "<group>"; };
@@ -1423,7 +1433,7 @@
 		AGPATCHPL2 /* Models/AgentStatePatchPlane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/AgentStatePatchPlane.swift; sourceTree = "<group>"; };
 		AGPATCHLT2 /* Models/AgentStatePatchPlane+LiveTurn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/AgentStatePatchPlane+LiveTurn.swift"; sourceTree = "<group>"; };
 		AGR40001B /* AgentRoundFourTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentRoundFourTests.swift; sourceTree = "<group>"; };
-		ALLOWEDCMDS002 /* AllowedCommandsGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllowedCommandsGrid.swift; sourceTree = "<group>"; };
+		ALLOWEDCMDS002 /* FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowLayout.swift; sourceTree = "<group>"; };
 		ANAVPOL00002 /* ArtifactNavigationPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtifactNavigationPolicy.swift; sourceTree = "<group>"; };
 		ANAVPOLT2 /* ArtifactNavigationPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtifactNavigationPolicyTests.swift; sourceTree = "<group>"; };
 		ANETPOL00002 /* ArtifactNetworkPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtifactNetworkPolicy.swift; sourceTree = "<group>"; };
@@ -1437,6 +1447,7 @@
 		APIMEMORY0011 /* Services/MokunAPIService+Memory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Memory.swift"; sourceTree = "<group>"; };
 		APIONEPAGE011 /* Services/MokunAPIService+Canvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Canvas.swift"; sourceTree = "<group>"; };
 		APIPANEL0011 /* Services/MokunAPIService+PanelCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+PanelCache.swift"; sourceTree = "<group>"; };
+		SHSECAPI0002 /* Services/MokunAPIService+ShellSecurity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ShellSecurity.swift"; sourceTree = "<group>"; };
 		APISESSION011 /* Services/MokunAPIService+Sessions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Sessions.swift"; sourceTree = "<group>"; };
 		APISETTING011 /* Services/MokunAPIService+Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Settings.swift"; sourceTree = "<group>"; };
 		MCPBNDAPI02 /* Services/MokunAPIService+McpBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+McpBundle.swift"; sourceTree = "<group>"; };
@@ -2035,6 +2046,7 @@
 		E57B17576B308027FF2A6AD1 /* DesignImageKindTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignImageKindTests.swift; sourceTree = "<group>"; };
 		E57B2B8EAB16371C70300CA6 /* DesignElementJobTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignElementJobTests.swift; sourceTree = "<group>"; };
 		PERMINLINE02 /* PermissionInlineBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionInlineBar.swift; sourceTree = "<group>"; };
+		PERMFIELDS02 /* PermissionFieldList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionFieldList.swift; sourceTree = "<group>"; };
 		PETBEHAV11 /* CompanionPetBehavior.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionPetBehavior.swift; sourceTree = "<group>"; };
 		PETVIEW011 /* CompanionPetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionPetView.swift; sourceTree = "<group>"; };
 		PHOSPHORICONS02 /* App/ProjectAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/ProjectAppearance.swift; sourceTree = "<group>"; };
@@ -2046,8 +2058,11 @@
 		PREVSUP011 /* PreviewFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewFixtures.swift; sourceTree = "<group>"; };
 		PRMRULESM011 /* Models/MokunModels+PermissionRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+PermissionRules.swift"; sourceTree = "<group>"; };
 		PRMRULEST011 /* PermissionRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionRulesTests.swift; sourceTree = "<group>"; };
+		SHSECTST0002 /* ShellSecurityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellSecurityTests.swift; sourceTree = "<group>"; };
 		PRMRULESV011 /* PermissionRulesSettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionRulesSettingsModel.swift; sourceTree = "<group>"; };
-		PRMRULESW011 /* PermissionRulesSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionRulesSection.swift; sourceTree = "<group>"; };
+		STGRNTVM0002 /* StandingGrantsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandingGrantsModel.swift; sourceTree = "<group>"; };
+		SHSECVMD0002 /* ShellSecurityModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellSecurityModel.swift; sourceTree = "<group>"; };
+		PRMRULESW011 /* PermissionRulesRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionRulesRow.swift; sourceTree = "<group>"; };
 		537E898BD2750686079BE6B0 /* ChatProjectIndexSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProjectIndexSnapshot.swift; sourceTree = "<group>"; };
 		PROJ000000011 /* ChatProjectStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProjectStore.swift; sourceTree = "<group>"; };
 		EAA28308C53B004A407D0487 /* ChatProjectRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProjectRecords.swift; sourceTree = "<group>"; };
@@ -2129,11 +2144,14 @@
 		SETKNOW0002 /* SettingsView+KnowledgeWeb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+KnowledgeWeb.swift"; sourceTree = "<group>"; };
 		SETLSP0002 /* SettingsView+LanguageServers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+LanguageServers.swift"; sourceTree = "<group>"; };
 		SETPICKCTL002 /* SettingsPickerControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPickerControls.swift; sourceTree = "<group>"; };
+		STGRNTSE0002 /* StandingGrantsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandingGrantsSection.swift; sourceTree = "<group>"; };
+		SHSECPGE0002 /* ShellSecurityPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellSecurityPage.swift; sourceTree = "<group>"; };
+		SETMARKR0002 /* SettingsMarkedRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsMarkedRow.swift; sourceTree = "<group>"; };
 		SETPROJ0002 /* SettingsView+Project.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+Project.swift"; sourceTree = "<group>"; };
 		SETRELIAB002 /* SettingsView+Reliability.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+Reliability.swift"; sourceTree = "<group>"; };
 		SETSEARCH002 /* SettingsSearchIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSearchIndex.swift; sourceTree = "<group>"; };
 		SETSHEETSC002 /* SettingsSheetScaffold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheetScaffold.swift; sourceTree = "<group>"; };
-		SETSHELL0002 /* SettingsView+Shell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+Shell.swift"; sourceTree = "<group>"; };
+		SETSHELL0002 /* ProjectHooksEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectHooksEditorSheet.swift; sourceTree = "<group>"; };
 		SETVOICE0002 /* SettingsView+VoiceAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+VoiceAppearance.swift"; sourceTree = "<group>"; };
 		SPCH0013R000 /* SettingsView+Speech.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView+Speech.swift"; sourceTree = "<group>"; };
 		SHELLCHROME0F /* ShellChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellChrome.swift; sourceTree = "<group>"; };
@@ -2152,7 +2170,7 @@
 		CBA76FA8D236D2FC1A6B649A /* MokunPulseDotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MokunPulseDotTests.swift; sourceTree = "<group>"; };
 		D4394D72F1209EEE31C781C9 /* ProjectContextSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectContextSnapshotTests.swift; sourceTree = "<group>"; };
 		SKHOOKTEST002 /* SkillHookApprovalsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillHookApprovalsTests.swift; sourceTree = "<group>"; };
-		SKHOOKVIEW002 /* SkillHookApprovalsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillHookApprovalsSection.swift; sourceTree = "<group>"; };
+		SKHOOKVIEW002 /* ProjectHooksRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectHooksRow.swift; sourceTree = "<group>"; };
 		SKHOOKVM002 /* SettingsViewModel+SkillHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsViewModel+SkillHooks.swift"; sourceTree = "<group>"; };
 		SKILLREG0002 /* SkillRegistryBrowseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillRegistryBrowseView.swift; sourceTree = "<group>"; };
 		SKREGDETSH002 /* SkillRegistryDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillRegistryDetailSheet.swift; sourceTree = "<group>"; };
@@ -2174,6 +2192,8 @@
 		TESTTPG002 /* TurnPowerGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnPowerGuardTests.swift; sourceTree = "<group>"; };
 		SPLRPSIZ002 /* RuntimePoolSizing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimePoolSizing.swift; sourceTree = "<group>"; };
 		SPLSTHOOK002 /* Models/MokunModels+ProjectHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+ProjectHooks.swift"; sourceTree = "<group>"; };
+		STGRNTMD0002 /* Models/MokunModels+StandingGrants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+StandingGrants.swift"; sourceTree = "<group>"; };
+		SHSECMDL0002 /* Models/MokunModels+ShellSecurity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+ShellSecurity.swift"; sourceTree = "<group>"; };
 		SPLSTPROV002 /* Models/MokunModels+Providers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+Providers.swift"; sourceTree = "<group>"; };
 		PRVR068571D7 /* Models/ProvidersTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/ProvidersTarget.swift; sourceTree = "<group>"; };
 		PRVRF813BA80 /* Models/ConnectedProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/ConnectedProviders.swift; sourceTree = "<group>"; };
@@ -2613,6 +2633,8 @@
 				SPLSTSESS002 /* Models/MokunModels+SessionSummary.swift */,
 				18C35BD8534495281EFA1DBB /* Models/MokunModels+SessionMove.swift */,
 				SPLSTHOOK002 /* Models/MokunModels+ProjectHooks.swift */,
+				STGRNTMD0002 /* Models/MokunModels+StandingGrants.swift */,
+				SHSECMDL0002 /* Models/MokunModels+ShellSecurity.swift */,
 				SPLSTPROV002 /* Models/MokunModels+Providers.swift */,
 				PRVR068571D7 /* Models/ProvidersTarget.swift */,
 				PRVRF813BA80 /* Models/ConnectedProviders.swift */,
@@ -2761,6 +2783,7 @@
 				CHATPROJ0002 /* Services/MokunAPIService+ChatProjects.swift */,
 				DHND02 /* Services/MokunAPIService+DesignFolders.swift */,
 				APIPANEL0011 /* Services/MokunAPIService+PanelCache.swift */,
+				SHSECAPI0002 /* Services/MokunAPIService+ShellSecurity.swift */,
 				SRCLOSSYF /* Models/LossyDecoding.swift */,
 				SRCCTXBRKF /* Models/ContextBreakdown.swift */,
 				SRCCTXPRSF /* Models/ContextBreakdownPresentation.swift */,
@@ -2929,7 +2952,7 @@
 				FF22154838914CEC510AB011 /* ClaudePluginsPanel.swift */,
 				SKREGDETSH002 /* SkillRegistryDetailSheet.swift */,
 				APPMGMTPERM02 /* AppManagementPermissionView.swift */,
-				ABC1234567913 /* DocSyncView.swift */,
+				ABC1234567913 /* ProjectDocSyncSettings.swift */,
 				KNOWIDX004 /* KnowledgeIndexPresentation.swift */,
 				KNOWIDX002 /* KnowledgeIndexView.swift */,
 				PROV000000002 /* ProvidersView.swift */,
@@ -2962,7 +2985,7 @@
 				PROVROWVW002 /* ProviderRowViews.swift */,
 				PROVCATLG002 /* ProviderCatalog.swift */,
 				CGPTVIEWS02 /* ChatgptPlanSignInView.swift */,
-				ALLOWEDCMDS002 /* AllowedCommandsGrid.swift */,
+				ALLOWEDCMDS002 /* FlowLayout.swift */,
 				AGNTGROUP0001 /* Agents */,
 				IMPRT007F /* Import/ImportControls.swift */,
 				IMPRT008F /* Import/ImportChooserView.swift */,
@@ -3221,6 +3244,7 @@
 				CHAT000000036 /* BottomTerminalPanel.swift */,
 				STERMVIEW002 /* TerminalScreenView.swift */,
 				PERMINLINE02 /* PermissionInlineBar.swift */,
+				PERMFIELDS02 /* PermissionFieldList.swift */,
 				IMPRT016F /* ImportedChatBar.swift */,
 			);
 			path = Chat;
@@ -3418,11 +3442,14 @@
 				ONBD00117 /* SettingsView+Personalization.swift */,
 				SETCHROME002 /* SettingsChrome.swift */,
 				SETPICKCTL002 /* SettingsPickerControls.swift */,
+				STGRNTSE0002 /* StandingGrantsSection.swift */,
+				SHSECPGE0002 /* ShellSecurityPage.swift */,
+				SETMARKR0002 /* SettingsMarkedRow.swift */,
 				SETSHEETSC002 /* SettingsSheetScaffold.swift */,
 				SETPROJ0002 /* SettingsView+Project.swift */,
 				SETAGENT0002 /* SettingsView+Agent.swift */,
-				SETSHELL0002 /* SettingsView+Shell.swift */,
-				SKHOOKVIEW002 /* SkillHookApprovalsSection.swift */,
+				SETSHELL0002 /* ProjectHooksEditorSheet.swift */,
+				SKHOOKVIEW002 /* ProjectHooksRow.swift */,
 				RESIZESHELL2F /* SettingsView+Layout.swift */,
 				PRVRC0E66583 /* SettingsProviderSearch.swift */,
 				SETPRJGRP02 /* SettingsView+ProjectGroup.swift */,
@@ -3439,7 +3466,7 @@
 				ACTTOOLV011 /* SettingsView+ActiveTools.swift */,
 				CAFCED5D3CB02F2ACFDDE548 /* ShareSetupSettingsSection.swift */,
 				RSTGR003F /* RestoredFolderGrantsSection.swift */,
-				PRMRULESW011 /* PermissionRulesSection.swift */,
+				PRMRULESW011 /* PermissionRulesRow.swift */,
 				SETCOMP0002 /* SettingsView+Companion.swift */,
 			);
 			path = Settings;
@@ -3664,6 +3691,7 @@
 				OFFPACKT011 /* OfficePackSettingsModelTests.swift */,
 				ACTTOOLT011 /* ActiveToolsSettingsModelTests.swift */,
 				PRMRULEST011 /* PermissionRulesTests.swift */,
+				SHSECTST0002 /* ShellSecurityTests.swift */,
 				FOLDTRT011 /* FolderTranscriptionModelTests.swift */,
 				CHATFILESTT011 /* ChatFilesStoreTests.swift */,
 				KEEPF83C92A505107129A3C2 /* ProjectFilesTests.swift */,
@@ -3846,6 +3874,8 @@
 				ACTTOOLM011 /* ActiveToolsSettingsModel.swift */,
 				853CB38113927A9661880B6A /* ShareSetupViewModel.swift */,
 				PRMRULESV011 /* PermissionRulesSettingsModel.swift */,
+				STGRNTVM0002 /* StandingGrantsModel.swift */,
+				SHSECVMD0002 /* ShellSecurityModel.swift */,
 				FOLDIDXM011 /* FolderIndexConfirmationModel.swift */,
 				FOLDTRM011 /* FolderTranscriptionModel.swift */,
 				CHATFILESST011 /* ChatFilesStore.swift */,
@@ -4359,6 +4389,8 @@
 				SPLSTSESS001 /* Models/MokunModels+SessionSummary.swift in Sources */,
 				854497BA8C2C74006FF67332 /* Models/MokunModels+SessionMove.swift in Sources */,
 				SPLSTHOOK001 /* Models/MokunModels+ProjectHooks.swift in Sources */,
+				STGRNTMD0001 /* Models/MokunModels+StandingGrants.swift in Sources */,
+				SHSECMDL0001 /* Models/MokunModels+ShellSecurity.swift in Sources */,
 				SPLSTPROV001 /* Models/MokunModels+Providers.swift in Sources */,
 				PRVR535CE3CE /* Models/ProvidersTarget.swift in Sources */,
 				PRVRA6B1691E /* Models/ConnectedProviders.swift in Sources */,
@@ -4421,6 +4453,7 @@
 				APIATTACH0001 /* Services/MokunAPIService+Attachments.swift in Sources */,
 				L2UNKSND001 /* Services/UnknownSendLedger.swift in Sources */,
 				APIPANEL0001 /* Services/MokunAPIService+PanelCache.swift in Sources */,
+				SHSECAPI0001 /* Services/MokunAPIService+ShellSecurity.swift in Sources */,
 				SRCLOSSYB /* Models/LossyDecoding.swift in Sources */,
 				SRCCTXBRKB /* Models/ContextBreakdown.swift in Sources */,
 				SRCCTXPRSB /* Models/ContextBreakdownPresentation.swift in Sources */,
@@ -4501,11 +4534,14 @@
 				SETAUX000001 /* SettingsAuxiliaryPanes.swift in Sources */,
 				SETCHROME001 /* SettingsChrome.swift in Sources */,
 				SETPICKCTL001 /* SettingsPickerControls.swift in Sources */,
+				STGRNTSE0001 /* StandingGrantsSection.swift in Sources */,
+				SHSECPGE0001 /* ShellSecurityPage.swift in Sources */,
+				SETMARKR0001 /* SettingsMarkedRow.swift in Sources */,
 				SETSHEETSC001 /* SettingsSheetScaffold.swift in Sources */,
 				SETPROJ0001 /* SettingsView+Project.swift in Sources */,
 				SETAGENT0001 /* SettingsView+Agent.swift in Sources */,
-				SETSHELL0001 /* SettingsView+Shell.swift in Sources */,
-				SKHOOKVIEW001 /* SkillHookApprovalsSection.swift in Sources */,
+				SETSHELL0001 /* ProjectHooksEditorSheet.swift in Sources */,
+				SKHOOKVIEW001 /* ProjectHooksRow.swift in Sources */,
 				RESIZESHELL2B /* SettingsView+Layout.swift in Sources */,
 				PRVRE75A0C8D /* SettingsProviderSearch.swift in Sources */,
 				SETPRJGRP01 /* SettingsView+ProjectGroup.swift in Sources */,
@@ -4520,7 +4556,7 @@
 				SETLSP0001 /* SettingsView+LanguageServers.swift in Sources */,
 				OFFPACKV001 /* OfficePackSettingsSection.swift in Sources */,
 				ACTTOOLV001 /* SettingsView+ActiveTools.swift in Sources */,
-				PRMRULESW001 /* PermissionRulesSection.swift in Sources */,
+				PRMRULESW001 /* PermissionRulesRow.swift in Sources */,
 				SETCOMP0001 /* SettingsView+Companion.swift in Sources */,
 				ABC1234567906 /* MCPView.swift in Sources */,
 				MCPBNDVW01 /* McpBundleInstallPanel.swift in Sources */,
@@ -4605,7 +4641,7 @@
 				SSBSCOPE1 /* GlobalSearchScope.swift in Sources */,
 				SSBPALCARD1 /* PaletteCard.swift in Sources */,
 				SSBGRP1 /* SessionListGrouping.swift in Sources */,
-				ABC1234567912 /* DocSyncView.swift in Sources */,
+				ABC1234567912 /* ProjectDocSyncSettings.swift in Sources */,
 				KNOWIDX003 /* KnowledgeIndexPresentation.swift in Sources */,
 				KNOWIDX001 /* KnowledgeIndexView.swift in Sources */,
 				PROV000000001 /* ProvidersView.swift in Sources */,
@@ -4623,7 +4659,7 @@
 				PROVROWVW001 /* ProviderRowViews.swift in Sources */,
 				PROVCATLG001 /* ProviderCatalog.swift in Sources */,
 				CGPTVIEWS01 /* ChatgptPlanSignInView.swift in Sources */,
-				ALLOWEDCMDS001 /* AllowedCommandsGrid.swift in Sources */,
+				ALLOWEDCMDS001 /* FlowLayout.swift in Sources */,
 				CHAT000000001 /* MarkdownRenderer.swift in Sources */,
 				814509418939B619DDDA3B9A /* MarkdownToolMarkupStripping.swift in Sources */,
 				MDPARSE0001 /* MarkdownParser.swift in Sources */,
@@ -4798,6 +4834,7 @@
 				CHAT000000035 /* BottomTerminalPanel.swift in Sources */,
 				STERMVIEW001 /* TerminalScreenView.swift in Sources */,
 				PERMINLINE01 /* PermissionInlineBar.swift in Sources */,
+				PERMFIELDS01 /* PermissionFieldList.swift in Sources */,
 				INSP000000001 /* InspectorSupport.swift in Sources */,
 				INSP000000002 /* RightInspectorView.swift in Sources */,
 				CHATOVERVW0B /* ChatOverviewPanel.swift in Sources */,
@@ -4947,6 +4984,8 @@
 				OFFPACKM001 /* OfficePackSettingsModel.swift in Sources */,
 				ACTTOOLM001 /* ActiveToolsSettingsModel.swift in Sources */,
 				PRMRULESV001 /* PermissionRulesSettingsModel.swift in Sources */,
+				STGRNTVM0001 /* StandingGrantsModel.swift in Sources */,
+				SHSECVMD0001 /* ShellSecurityModel.swift in Sources */,
 				FOLDIDXM001 /* FolderIndexConfirmationModel.swift in Sources */,
 				FOLDTRM001 /* FolderTranscriptionModel.swift in Sources */,
 				CHATFILESST001 /* ChatFilesStore.swift in Sources */,
@@ -5228,6 +5267,7 @@
 				OFFPACKT001 /* OfficePackSettingsModelTests.swift in Sources */,
 				ACTTOOLT001 /* ActiveToolsSettingsModelTests.swift in Sources */,
 				PRMRULEST001 /* PermissionRulesTests.swift in Sources */,
+				SHSECTST0001 /* ShellSecurityTests.swift in Sources */,
 				FOLDTRT001 /* FolderTranscriptionModelTests.swift in Sources */,
 				CHATFILESTT001 /* ChatFilesStoreTests.swift in Sources */,
 				KEEBF83C92A505107129A3C2 /* ProjectFilesTests.swift in Sources */,

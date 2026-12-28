@@ -53,6 +53,7 @@ struct ProjectHomeKnowledgeTab: View {
                     },
                     onOpenSettings: { appState.showProjectHomeSection(.memorySearch) }
                 )
+                KnowledgeIndexView(viewModel: knowledge, embedded: true)
             }
         }
     }

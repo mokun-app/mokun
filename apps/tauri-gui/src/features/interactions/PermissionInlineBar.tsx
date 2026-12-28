@@ -11,10 +11,10 @@
 
 import type { JSX } from "react";
 import type { PendingPermissionView } from "../../application/interaction-store.js";
-import type { PermissionAlwaysOptionView } from "../../application/interaction-store.js";
+import type { PermissionAlwaysOptionView } from "../../application/permission-always-option.js";
 import { askFlags, isMcpToolName, safetyFootnote } from "../../application/permission-prompt.js";
 import { Button } from "../../ui/primitives/Button.js";
-import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
+import { PopupMenuButton, type PopupMenuOption } from "../../ui/primitives/PopupMenuButton.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import {
   paletteFor,
@@ -94,6 +94,12 @@ function SafetyNote({
     </div>
   );
 }
+
+const alwaysMenuOption = (option: PermissionAlwaysOptionView): PopupMenuOption<string> => ({
+  value: option.id,
+  label: option.shortLabel ?? option.label,
+  ...(option.group ? { group: option.group } : {})
+});
 
 function PermissionActions({
   mode,
@@ -181,7 +187,7 @@ function PermissionActions({
             variant="bezel"
             ariaLabel={alwaysLabel}
             fallbackLabel={alwaysLabel}
-            options={always.map((option) => ({ value: option.id, label: option.label }))}
+            options={always.map(alwaysMenuOption)}
             value={null}
             disabled={busy}
             onSelect={onAllowAlways}

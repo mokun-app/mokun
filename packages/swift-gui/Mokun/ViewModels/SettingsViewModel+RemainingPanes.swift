@@ -1,45 +1,10 @@
 import Foundation
 import AppKit
 
-/// Shell hooks, allowlist, knowledge, models, and advanced import/reset —
+/// Shell hooks, knowledge, models, and advanced import/reset —
 /// kept out of the primary `SettingsViewModel` file so that type stays focused
 /// on core settings + the first pane migrations (AGENTS.md module size).
 extension SettingsViewModel {
-    // MARK: - Shell allowlist
-
-    func addAllowedCommand(apiService: MokunAPIService) async {
-        let trimmed = newCommandText.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return }
-        if settings?.allowedCommands.contains(trimmed) == true {
-            newCommandText = ""
-            return
-        }
-        newCommandText = ""
-        do {
-            let saved = try await apiService.addAllowedCommand(trimmed)
-            if saved {
-                settings = try await apiService.getSettings(workspaceRoot: apiService.projectScopeRoot)
-            } else {
-                errorMessage = String(localized: "Could not save allowed command.")
-            }
-        } catch {
-            errorMessage = String(localized: "Failed to add command: \(error.localizedDescription)")
-        }
-    }
-
-    func removeAllowedCommand(_ command: String, apiService: MokunAPIService) async {
-        do {
-            let saved = try await apiService.removeAllowedCommands([command])
-            if saved {
-                settings = try await apiService.getSettings(workspaceRoot: apiService.projectScopeRoot)
-            } else {
-                errorMessage = String(localized: "Could not remove allowed command.")
-            }
-        } catch {
-            errorMessage = String(localized: "Failed to remove command: \(error.localizedDescription)")
-        }
-    }
-
     // MARK: - Project hooks
 
     func reloadHooks(apiService: MokunAPIService) async {
@@ -122,6 +87,8 @@ extension SettingsViewModel {
             hooksJson = payload.json
             hooksPath = payload.path
             hooksMessage = payload.trustNote
+            projectHooksTrustNote = payload.trustNote
+            projectHooksAreTrusted = payload.isTrusted
             importedHooks = payload.imported
             importedHooksMessage = nil
             importedHooksMessageIsError = false
@@ -142,6 +109,8 @@ extension SettingsViewModel {
             guard !Task.isCancelled else { return }
             hooksJson = payload.json
             hooksPath = payload.path
+            projectHooksTrustNote = payload.trustNote
+            projectHooksAreTrusted = payload.isTrusted
             hooksMessage = payload.isTrusted ? String(localized: "Hooks saved and approved.") : String(localized: "Hooks saved.")
             importedHooks = payload.imported
         } catch {

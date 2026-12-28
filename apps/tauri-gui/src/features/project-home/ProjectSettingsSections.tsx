@@ -1,7 +1,6 @@
 /**
- * The Settings tab's own sections (Swift `ProjectHomeSettingsTab`): General — name, purpose, look, pin,
- * working folder — Storage and the delete row of the Danger zone. MCP servers, Skills, Memory & search
- * and Design put the existing panes of the Settings window in the same place.
+ * The Settings tab's General section (Swift `ProjectHomeSettingsTab`): name, look, pin, working folder,
+ * design system and project folder, then archive and delete. The other sections are the project's panes.
  */
 
 import type { JSX } from "react";
@@ -16,6 +15,8 @@ import {
   SettingsTextFieldRow,
   SettingsToggleRow
 } from "../settings/settings-controls.js";
+import { ProjectDesignSystemRow } from "../projects/ProjectDesignSystemRow.js";
+import type { DesignSystemView } from "../../domain/design-catalog.js";
 import { ProjectLookButton } from "./ProjectLookButton.js";
 import { abbreviateHome } from "./project-home-model.js";
 
@@ -100,6 +101,10 @@ export function GeneralSection(props: {
   workingFolder: WorkingFolderControls;
   revealLabel: string;
   homeDir: string;
+  onLoadDesignSystems: () => Promise<DesignSystemView[]>;
+  onSelectDesignSystem: (id: string | null) => void;
+  onRevealFolder: () => void;
+  onCopyFolderPath: () => void;
 }): JSX.Element {
   const { mode, project } = props;
   return (
@@ -133,40 +138,42 @@ export function GeneralSection(props: {
         revealLabel={props.revealLabel}
         homeDir={props.homeDir}
       />
+      <ProjectDesignSystemRow
+        mode={mode}
+        project={project}
+        onLoad={props.onLoadDesignSystems}
+        onSelect={props.onSelectDesignSystem}
+      />
+      <ProjectFolderRow
+        mode={mode}
+        path={abbreviateHome(project.workspaceRoot ?? "", props.homeDir)}
+        revealLabel={props.revealLabel}
+        onReveal={props.onRevealFolder}
+        onCopy={props.onCopyFolderPath}
+      />
     </SettingsPaneCard>
   );
 }
 
-export function StorageSection(props: {
+/** The project folder's row (Swift `ProjectFolderRow`): where it is, unless the page header already says it. */
+export function ProjectFolderRow(props: {
   mode: ThemeMode;
-  /** The card's title; a chat project's is "Storage". */
-  title?: string;
-  /** The project folder, abbreviated; left out where the page header already names it. */
   path?: string;
   revealLabel: string;
   onReveal: () => void;
   onCopy: () => void;
 }): JSX.Element {
   return (
-    <SettingsPaneCard
-      mode={props.mode}
-      title={props.title ?? uiText("projectHome.section.storage")}
-    >
-      <SettingsRow
-        mode={props.mode}
-        title={uiText("projectHome.projectFolder")}
-        detail={props.path}
-      >
-        <div style={{ display: "flex", gap: 8 }}>
-          <SettingsButton mode={props.mode} onClick={props.onReveal}>
-            {props.revealLabel}
-          </SettingsButton>
-          <SettingsButton mode={props.mode} onClick={props.onCopy}>
-            {uiText("shell.switcher.copyStoragePath")}
-          </SettingsButton>
-        </div>
-      </SettingsRow>
-    </SettingsPaneCard>
+    <SettingsRow mode={props.mode} title={uiText("projectHome.projectFolder")} detail={props.path}>
+      <div style={{ display: "flex", gap: 8 }}>
+        <SettingsButton mode={props.mode} onClick={props.onReveal}>
+          {props.revealLabel}
+        </SettingsButton>
+        <SettingsButton mode={props.mode} onClick={props.onCopy}>
+          {uiText("shell.switcher.copyStoragePath")}
+        </SettingsButton>
+      </div>
+    </SettingsRow>
   );
 }
 

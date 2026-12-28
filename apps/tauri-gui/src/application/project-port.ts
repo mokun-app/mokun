@@ -42,7 +42,10 @@ export const PROJECT_ADDRESSED_METHODS: ReadonlySet<string> = new Set([
   "deleteMemory",
   "updateMemory",
   "getProjectKnowledgeStatus",
-  "refreshWorkspaceSummary"
+  "refreshWorkspaceSummary",
+  "addAllowedCommands",
+  "listStandingGrants",
+  "revokeStandingGrants"
 ]);
 
 /** What the action adapters of a pane use of the store. */
@@ -50,7 +53,7 @@ export type RuntimePort = Pick<ChatStore, "executeRaw" | "execute" | "command" |
 
 /**
  * The methods whose runtime handler takes `scope: "global" | "project"` (`IpcSwitchScope`): the skill,
- * connector and settings routes that carry the app-wide switches. Native does not touch `scope`; only
+ * connector, settings and "always allowed" routes. Native does not touch `scope`; only
  * `workspaceRoot` is the renderer's to leave out.
  */
 const SCOPE_ADDRESSED_METHODS: ReadonlySet<string> = new Set([
@@ -60,25 +63,32 @@ const SCOPE_ADDRESSED_METHODS: ReadonlySet<string> = new Set([
   "listSkills",
   "listMcpServers",
   "listMcpConnectorCatalog",
-  "addMcpServer"
+  "addMcpServer",
+  "addAllowedCommands",
+  "listStandingGrants",
+  "revokeStandingGrants"
 ]);
 
 /**
- * What the project scope changes: the switch writes create a project's own override, and the settings
- * read answers the project's effective values (a code runtime's unscoped read is the app's).
+ * What the project scope changes: the switch writes create a project's own override, the settings read
+ * answers the project's effective values (a code runtime's unscoped read is the app's), and the "always
+ * allowed" routes speak for the project's own list.
  */
-const OVERRIDE_WRITES: ReadonlySet<string> = new Set([
+const PROJECT_SCOPE_METHODS: ReadonlySet<string> = new Set([
   "getSettings",
   "updateSettings",
   "patchSettings",
-  "addMcpServer"
+  "addMcpServer",
+  "addAllowedCommands",
+  "listStandingGrants",
+  "revokeStandingGrants"
 ]);
 
 type Params = Record<string, unknown> | undefined;
 
 function withScope(method: string, params: unknown, scope: "global" | "project"): unknown {
   const record = params as Params;
-  if (scope === "project" && !OVERRIDE_WRITES.has(method)) return params;
+  if (scope === "project" && !PROJECT_SCOPE_METHODS.has(method)) return params;
   if (!SCOPE_ADDRESSED_METHODS.has(method) || record?.scope !== undefined) return params;
   return { ...(record ?? {}), scope };
 }

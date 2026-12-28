@@ -82,22 +82,19 @@ const SECTION_GLYPH: Readonly<Record<ProjectHomeSection, string>> = {
   mcp: "plug",
   skills: "book-open",
   memorySearch: "magnifying-glass",
-  design: "sparkle",
-  storage: "hard-drives",
-  danger: "warning",
-  shell: "shield-check",
-  docsync: "file-text"
+  shell: "shield-check"
 };
 
-/** The section list of `tab`'s page; a code workspace's Settings has fewer. */
+/** The section list of `tab`'s page, marked where the project decides something itself. */
 export function sectionEntries(
   tab: ProjectHomeTab,
-  kind: "chat" | "code" = "chat"
+  own: ReadonlySet<ProjectHomeSection>
 ): SectionEntry[] {
-  return sectionsOfTab(tab, kind).map((id) => ({
+  return sectionsOfTab(tab).map((id) => ({
     id,
     title: uiText(`projectHome.section.${id}`),
-    glyph: SECTION_GLYPH[id]
+    glyph: SECTION_GLYPH[id],
+    marked: own.has(id)
   }));
 }
 
@@ -123,7 +120,7 @@ export function ProjectHomeHost(input: ProjectHomeHostInput): JSX.Element {
   );
   const { indexStatus, memoryCount, autoMemoryOff } = useProjectHomeFacts(
     panes,
-    `${project.updatedAt}:${tab}`
+    `${project.updatedAt}:${tab}:${panes.settingsVersion}`
   );
 
   const rows = useProjectChatRows({
@@ -135,6 +132,7 @@ export function ProjectHomeHost(input: ProjectHomeHostInput): JSX.Element {
   });
   const projectActions = useChatProjectActions(mode, chatTree, { settings: false });
   const [deleting, setDeleting] = useState(false);
+  const onDelete = (): void => setDeleting(true);
 
   const glance = projectGlance({
     project,
@@ -188,15 +186,13 @@ export function ProjectHomeHost(input: ProjectHomeHostInput): JSX.Element {
       <ProjectHomeSectionPage
         mode={mode}
         label={uiText(`projectHome.tab.${tab}`)}
-        sections={sectionEntries(tab)}
+        sections={sectionEntries(tab, panes.ownSections)}
         selection={section ?? "instructions"}
         onSelect={openSection}
       >
         {tab === "knowledge"
           ? knowledgeSection(section, input, data, panes, indexStatus, autoMemoryOff)
-          : settingsSection(section, input, data, panes, {
-              onDelete: () => setDeleting(true)
-            })}
+          : settingsSection(section, input, data, panes, { indexStatus, onDelete })}
       </ProjectHomeSectionPage>
     );
   })();

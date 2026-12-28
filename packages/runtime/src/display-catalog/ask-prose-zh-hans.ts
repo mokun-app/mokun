@@ -295,6 +295,12 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.card.shell_stdin": "Shell 任务 · stdin",
   "ask.card.browser": "浏览器",
   "ask.card.always": "始终允许",
+  "ask.card.always_named": "始终允许 {what}",
+  "ask.card.always_scoped": "{scope}：{what}",
+  "ask.card.scope_project": "在此项目中",
+  "ask.card.scope_everywhere": "在所有项目中",
+  "ask.card.scope_general_chats": "在通用聊天中",
+  "ask.card.group_prefix_more": "{first} 及另外 {count} 项",
   "ask.card.always_path": "{folder} 中的所有内容",
   "ask.card.always_chat": "{label}：仅限此次聊天",
   "ask.card.always_on": "在 {label} 上始终允许",
@@ -307,12 +313,11 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.card.help_chat": "仅在本次聊天中允许 {label}，不保存规则，聊天结束即失效。",
   "ask.card.help_on": "在 {label} 上始终允许",
   "ask.card.help_browser":
-    "始终允许在 {label} 上执行此类浏览器操作。可在“设置 › Shell › 权限规则”中移除。",
+    "始终允许在 {label} 上执行此类浏览器操作。可在“设置 › Shell 与安全”中移除。",
   "ask.card.help_browser_control":
-    "始终允许在 {label} 上点击、输入文字和运行脚本。可在“设置 › Shell › 权限规则”中移除。",
+    "始终允许在 {label} 上点击、输入文字和运行脚本。可在“设置 › Shell 与安全”中移除。",
   "ask.card.help_prefix": "始终允许：{commands}",
-  "ask.card.help_program":
-    "在任何项目中，使用 {programs} 的命令都不再询问。破坏性命令和涉及凭据的命令仍会询问。",
+  "ask.card.help_program": "使用 {programs} 的命令都不再询问。破坏性命令和涉及凭据的命令仍会询问。",
   "ask.card.help_mcp_tool": "始终允许此 MCP 工具",
   "ask.card.help_mode": "将此聊天切换为“接受编辑”",
   "ask.field.yes": "是",

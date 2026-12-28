@@ -31,9 +31,9 @@ describe("allowAlways", () => {
 
   it("saves a command prefix before it allows", async () => {
     const { app, calls } = recorder();
-    await allowAlways(app, "call-1", choice("prefix", { values: ["npm test"] }));
+    await allowAlways(app, "call-1", choice("prefix", { values: ["npm test"], scope: "project" }));
     expect(calls).toEqual([
-      ["addAllowedCommands", { prefixes: ["npm test"] }],
+      ["addAllowedCommands", { prefixes: ["npm test"], scope: "project", toolCallId: "call-1" }],
       ["resolvePermission", { allowed: true, toolCallId: "call-1" }]
     ]);
   });

@@ -72,6 +72,11 @@
       "use": "サンドボックス"
     },
     {
+      "id": "always-allowed",
+      "en": "always allowed",
+      "use": "常に許可"
+    },
+    {
       "id": "checkpoint",
       "en": "checkpoint",
       "use": "チェックポイント"

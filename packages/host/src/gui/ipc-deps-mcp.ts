@@ -2,6 +2,7 @@ import {
   attachMcpToolInventory,
   clearPersistedMcpOAuth,
   mergeMcpAllowedTools,
+  loadMcpAllowedTools,
   saveMcpAllowedTools,
   trustProjectMcpServer,
   type IpcServerDeps
@@ -322,8 +323,10 @@ export function mcpIpcDeps(
 > {
   return {
     addMcpAllowedTools: (toolNames: string[]) => {
-      ctx.mcpAllowedTools = mergeMcpAllowedTools(ctx.mcpAllowedTools, toolNames);
-      saveMcpAllowedTools(ctx.configDir, ctx.mcpAllowedTools);
+      saveMcpAllowedTools(
+        ctx.configDir,
+        mergeMcpAllowedTools(loadMcpAllowedTools(ctx.configDir), toolNames)
+      );
     },
     listMcpPromptCommands: async () =>
       (await ctx.mcpStacks.peek(ctx.mcpStacks.focusedRoot())?.bridge.listPromptCommands()) ?? [],

@@ -61,30 +61,6 @@ struct SettingsView: View {
         get { viewModel.languageServerMessage }
         nonmutating set { viewModel.languageServerMessage = newValue }
     }
-    var hooksJson: String {
-        get { viewModel.hooksJson }
-        nonmutating set { viewModel.hooksJson = newValue }
-    }
-    var hooksPath: String {
-        get { viewModel.hooksPath }
-        nonmutating set { viewModel.hooksPath = newValue }
-    }
-    var hooksLoading: Bool {
-        get { viewModel.hooksLoading }
-        nonmutating set { viewModel.hooksLoading = newValue }
-    }
-    var hooksSaving: Bool {
-        get { viewModel.hooksSaving }
-        nonmutating set { viewModel.hooksSaving = newValue }
-    }
-    var hooksMessage: String? {
-        get { viewModel.hooksMessage }
-        nonmutating set { viewModel.hooksMessage = newValue }
-    }
-    var newCommandText: String {
-        get { viewModel.newCommandText }
-        nonmutating set { viewModel.newCommandText = newValue }
-    }
     var isResetting: Bool {
         get { viewModel.isResetting }
         nonmutating set { viewModel.isResetting = newValue }
@@ -122,8 +98,7 @@ struct SettingsView: View {
 
     var projectHits: [CustomizeSearchHit] {
         SettingsSearchIndex.customizeHits(
-            matching: settingsSearch,
-            panes: CustomizePane.panes(for: appState.surfaceMode)
+            matching: settingsSearch, for: appState.surfaceMode
         )
     }
 
@@ -146,15 +121,10 @@ struct SettingsView: View {
         content
         .task {
             await reloadSettings()
-            await reloadHooks()
         }
         .onChange(of: apiService.isConnected) { _, connected in
             if connected {
-                Task {
-                    async let settingsLoad: Void = reloadSettings()
-                    async let hooks: Void = reloadHooks()
-                    _ = await (settingsLoad, hooks)
-                }
+                Task { await reloadSettings() }
             }
         }
         // Providers saves through its own view model; pick its result up
@@ -266,8 +236,8 @@ struct SettingsView: View {
 
     private var modeContent: some View {
         Group {
-            if let settings, let embeddedPane {
-                embeddedProjectPane(embeddedPane, settings: settings)
+            if settings != nil, let embeddedPane {
+                embeddedProjectPane(embeddedPane)
             } else if let settings {
                 settingsLayout(settings)
             } else if isLoading {
@@ -432,8 +402,7 @@ struct SettingsView: View {
         case .webSearch:
             webSearchSection(settings)
         case .shell:
-            allowedCommandsSection(settings)
-            PermissionRulesSection()
+            ShellSecurityPage(level: .app)
         case .voice:
             voiceSection
         case .languageServers:
@@ -569,14 +538,6 @@ struct SettingsView: View {
     /// Change several fields as one edit (one save, one rebase).
     func updateSettings(_ mutate: (inout AppSettings) -> Void) {
         viewModel.edit(apiService: apiService, mutate)
-    }
-
-    /// Bind string fields owned by `SettingsViewModel` (hooks JSON, shell allowlist input).
-    func syncField(_ keyPath: ReferenceWritableKeyPath<SettingsViewModel, String>) -> Binding<String> {
-        Binding(
-            get: { viewModel[keyPath: keyPath] },
-            set: { viewModel[keyPath: keyPath] = $0 }
-        )
     }
 
     var appearanceBinding: Binding<MokunAppearanceMode> {

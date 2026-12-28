@@ -104,6 +104,23 @@ final class PermissionAlwaysOptionTests: XCTestCase {
         XCTAssertEqual(options[2].names, ["npm test", "npm"])
     }
 
+    func testChoicesThatDifferOnlyInReachStandUnderOneHeading() throws {
+        let permission = try decode("""
+        {"toolCallId":"c1","toolName":"shell_exec","reason":"run it","presentation":{
+          "title":"Run this command?","subtitle":"","preview":"npm test","alwaysLabel":"Always allow",
+          "alwaysOptions":[
+            {"id":"rule","kind":"rule","label":"npm: for this chat only","help":"h","value":"session-shell:x"},
+            {"id":"prefix","kind":"prefix","label":"In this project: npm test","help":"h","value":"npm test",
+             "scope":"project","group":"npm test","shortLabel":"In this project"},
+            {"id":"prefix-everywhere","kind":"prefix","label":"In all projects: npm test","help":"h","value":"npm test",
+             "scope":"global","group":"npm test","shortLabel":"In all projects"}
+          ]}}
+        """)
+        let sections = PermissionAlwaysOption.sections(try XCTUnwrap(permission.presentation?.alwaysOptions))
+        XCTAssertEqual(sections.map(\.heading), [nil, "npm test"])
+        XCTAssertEqual(sections.map { $0.options.map(\.scope) }, [[nil], ["project", "global"]])
+    }
+
     func testAnMcpToolIsOfferedAsTheToolNotAsACommand() throws {
         let permission = try decode("""
         {"toolCallId":"c1","toolName":"mcp_github_search","reason":"Search","presentation":{

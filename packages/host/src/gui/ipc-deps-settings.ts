@@ -1,4 +1,5 @@
 import {
+  APP_CONSENT_DEFAULT_KEYS,
   PROVIDER_REGISTRY,
   providerFieldLayout,
   customEndpointFields,
@@ -27,6 +28,8 @@ import { clearSwitchOverrides } from "@mokun/runtime";
 import { connectedProvidersFor } from "./connected-providers-wiring.js";
 import { localLibraryFor } from "./local-library-wiring.js";
 import { projectSettingsFor, projectSettingsRoot, switchOverrideRoot } from "@mokun/runtime";
+import { applyKnowledgeSwitches } from "./project-knowledge-wiring.js";
+import { standingGrantsPort } from "./standing-grants-wiring.js";
 import { enqueueSettingsWrite, type SettingsUpdater } from "./settings-apply.js";
 
 type SettingsCallOptions = Parameters<NonNullable<IpcServerDeps["updateSettings"]>>[1];
@@ -97,21 +100,21 @@ function listProviderRows(ctx: GuiRuntimeContext) {
 }
 
 /**
- * What a write for the app may carry. Running every command unasked in every
+ * What a write for the app may carry. Loosening what commands may do in every
  * project is a decision a client names the app for; a whole object without a
- * scope (an import, an older copy) only happens to hold the key.
+ * scope (an import, an older copy) only happens to hold the keys.
  */
 function appWrite(
   ctx: GuiRuntimeContext,
   settings: AppSettings,
   options: ClientWriteOptions
 ): AppSettings {
-  return options?.scope === "global"
-    ? settings
-    : { ...settings, shellAutoApprove: ctx.settings.shellAutoApprove };
+  if (options?.scope === "global") return settings;
+  const kept = APP_CONSENT_DEFAULT_KEYS.map((key) => [key, ctx.settings[key]]);
+  return { ...settings, ...(Object.fromEntries(kept) as Partial<AppSettings>) };
 }
 
-/** The reset object applied, with the consent to unasked commands that is stored beside it. */
+/** The reset object applied, with the consents to looser commands that are stored beside it. */
 async function applyReset(
   ctx: GuiRuntimeContext,
   settingsUpdater: SettingsUpdater,
@@ -119,8 +122,8 @@ async function applyReset(
 ): Promise<void> {
   await settingsUpdater.applySettingsUpdate(next, { replaceAllowedCommands: true });
   keepShippedInside(ctx.configDir);
-  // The open project's own "never ask" goes too; the others keep what was set for them.
-  clearSwitchOverrides(ctx, ctx.workspaceRoot, ["shellAutoApprove"]);
+  // The open project's own choices for commands go too; the others keep what was set for them.
+  clearSwitchOverrides(ctx, ctx.workspaceRoot, APP_CONSENT_DEFAULT_KEYS);
 }
 
 /** Reading and writing the settings object, its writes in one queue. */
@@ -149,7 +152,8 @@ function settingsWriteIpcDeps(
         : settingsUpdater.applySettingsUpdate(appWrite(ctx, settings, options), options));
       // After the save: a cleared override must not be stored again by the settings it came with.
       if (project && options?.clearOverrides?.length) {
-        clearSwitchOverrides(ctx, project, options.clearOverrides);
+        const changed = clearSwitchOverrides(ctx, project, options.clearOverrides);
+        await applyKnowledgeSwitches(ctx, changed);
       }
     });
   };
@@ -249,6 +253,7 @@ export function settingsIpcDeps(
   | "patchSettings"
   | "changeSettings"
   | "allowShippedEverywhere"
+  | "standingGrants"
   | "resetSettings"
   | "removeProvider"
   | "gatewayForProvider"
@@ -271,6 +276,7 @@ export function settingsIpcDeps(
   return {
     localLibrary: localLibraryFor(ctx, settingsUpdater),
     ...settingsWriteIpcDeps(ctx, settingsUpdater),
+    standingGrants: standingGrantsPort(ctx, settingsUpdater),
     gatewayForProvider: (provider: string) => ctx.roleGateways.gatewayForProvider(provider),
     discoverProviderModels: async (provider: string) =>
       (await ctx.modelDiscovery.discover({ provider, trigger: "explicit" })).models,

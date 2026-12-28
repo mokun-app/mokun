@@ -137,28 +137,21 @@ final class ProjectHomeTests: XCTestCase {
             XCTAssertNil(params["workspaceRoot"], "a code runtime reads the missing root as its workspace")
         }
         XCTAssertNil(MokunAPIService.params([:], projectRoot: key)["workspaceRoot"], "the key is never sent as a path")
-        let clear = MokunAPIService.settingsWriteParams(
-            ["skillsEnabled": true], root: key, replaceAllowedCommands: false, clearOverrides: [.mcpEnabled]
-        )
+        let clear = MokunAPIService.settingsPatchParams([:], followingApp: [.mcpEnabled], root: key)
         XCTAssertEqual(clear["clearOverrides"] as? [String], ["mcpEnabled"])
         XCTAssertEqual(clear["scope"] as? String, "project")
         XCTAssertNil(clear["workspaceRoot"])
     }
 
     func testSettingsWritesClearOverridesOnlyForAProject() {
-        let own = MokunAPIService.settingsWriteParams(
-            ["skillsEnabled": true], root: "/p/garden", replaceAllowedCommands: false,
-            clearOverrides: [.mcpEnabled, .skillsEnabled]
-        )
+        let own = MokunAPIService.settingsPatchParams([:], followingApp: [.mcpEnabled, .skillsEnabled], root: "/p/garden")
         XCTAssertEqual(own["clearOverrides"] as? [String], ["mcpEnabled", "skillsEnabled"])
         XCTAssertEqual(own["scope"] as? String, "project")
         XCTAssertEqual(own["workspaceRoot"] as? String, "/p/garden")
-        let app = MokunAPIService.settingsWriteParams(
-            ["skillsEnabled": true], root: nil, replaceAllowedCommands: false, clearOverrides: [.skillsEnabled]
-        )
+        let app = MokunAPIService.settingsPatchParams(["skillsEnabled": true], followingApp: [.skillsEnabled], root: nil)
         XCTAssertNil(app["clearOverrides"], "the app level has no override to clear")
-        let plain = MokunAPIService.settingsWriteParams(["a": 1], root: "/p/garden", replaceAllowedCommands: true, clearOverrides: [])
-        XCTAssertNil(plain["clearOverrides"])
+        XCTAssertEqual(app["scope"] as? String, "global")
+        let plain = MokunAPIService.settingsWriteParams(["a": 1], root: "/p/garden", replaceAllowedCommands: true)
         XCTAssertEqual(plain["replaceAllowedCommands"] as? Bool, true)
     }
 
@@ -214,7 +207,7 @@ final class ProjectHomeTests: XCTestCase {
 
         let landings: [(CustomizePane, ProjectHomeSection)] = [
             (.mcp, .mcp), (.skills, .skills), (.memory, .memorySearch), (.index, .memorySearch),
-            (.security, .general), (.docsync, .general)
+            (.security, .shell), (.docsync, .general)
         ]
         for (pane, section) in landings {
             appState.presentCustomize(pane)
@@ -227,7 +220,7 @@ final class ProjectHomeTests: XCTestCase {
         XCTAssertEqual(ProjectHomeTab.knowledge.sections, [.instructions, .sources, .memories])
         XCTAssertEqual(
             ProjectHomeTab.settings.sections,
-            [.general, .mcp, .skills, .memorySearch, .design, .storage, .danger]
+            [.general, .mcp, .skills, .memorySearch, .shell]
         )
         XCTAssertTrue(ProjectHomeTab.chats.sections.isEmpty)
         XCTAssertTrue(ProjectHomeTab.files.sections.isEmpty)
@@ -247,14 +240,14 @@ final class ProjectHomeTests: XCTestCase {
 
         appState.presentProjectHome(garden.id, tab: .knowledge)
         appState.showProjectHomeSection(.memories)
-        appState.showProjectHomeSection(.danger)
+        appState.showProjectHomeSection(.shell)
         XCTAssertEqual(appState.projectHomeTab, .settings, "a section selects its tab")
 
         appState.presentProjectHome(report.id, tab: .settings)
         XCTAssertEqual(appState.projectHomeSections.section(of: .settings, in: report.id), .general)
         appState.presentProjectHome(garden.id, tab: .knowledge)
         XCTAssertEqual(appState.projectHomeSections.section(of: .knowledge, in: garden.id), .memories)
-        XCTAssertEqual(appState.projectHomeSections.section(of: .settings, in: garden.id), .danger)
+        XCTAssertEqual(appState.projectHomeSections.section(of: .settings, in: garden.id), .shell)
     }
 
     func testTheGlancesEditLinkLandsOnTheInstructions() async throws {

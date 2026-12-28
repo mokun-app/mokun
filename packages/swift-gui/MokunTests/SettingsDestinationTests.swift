@@ -33,9 +33,9 @@ final class SettingsDestinationTests: XCTestCase {
     }
 
     func testSearchHitsLandOnTheirPage() {
-        let sandbox = SettingsSearchIndex.customizeHits(matching: "sandbox", panes: CustomizePane.codePanes)
+        let sandbox = SettingsSearchIndex.customizeHits(matching: "sandbox", for: .code)
         XCTAssertEqual(sandbox.first?.landing, SettingsLanding(destination: .app(.shell)))
-        let rerank = SettingsSearchIndex.customizeHits(matching: "reranker", panes: CustomizePane.codePanes)
+        let rerank = SettingsSearchIndex.customizeHits(matching: "reranker", for: .code)
         XCTAssertEqual(rerank.first?.landing, SettingsLanding(destination: .project(.index)))
         let prefix = SettingsSearchIndex.hits(matching: "allowlist")
         XCTAssertEqual(prefix.first?.landing, SettingsLanding(destination: .app(.shell)))

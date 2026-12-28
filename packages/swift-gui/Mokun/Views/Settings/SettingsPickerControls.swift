@@ -257,9 +257,11 @@ struct SettingsInfoButton: View {
                     .foregroundStyle(MokunTheme.ink)
                 ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(section.title)
-                            .font(MokunType.chrome(MokunType.body, weight: .semibold))
-                            .foregroundStyle(MokunTheme.ink)
+                        if !section.title.isEmpty {
+                            Text(section.title)
+                                .font(MokunType.chrome(MokunType.body, weight: .semibold))
+                                .foregroundStyle(MokunTheme.ink)
+                        }
                         Text(section.body)
                             .font(MokunType.chrome(MokunType.body))
                             .foregroundStyle(MokunTheme.inkSecondary)

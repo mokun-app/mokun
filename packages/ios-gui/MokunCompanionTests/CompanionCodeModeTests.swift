@@ -244,6 +244,17 @@ final class CompanionCodeModeTests: XCTestCase {
         XCTAssertEqual(prefixed.presentation?.preview, "git status && ls")
     }
 
+    func testARememberedCommandCarriesHowFarItReaches() throws {
+        let scoped = PermissionAlwaysOption(
+            id: "prefix", kind: .prefix, label: "In this project: npm test", help: "h", value: "npm test",
+            values: ["npm test"], scope: "project")
+        let params = CompanionAPI.allowCommandsParams(scoped, toolCallId: "t1")
+        XCTAssertEqual(params["scope"] as? String, "project")
+        XCTAssertEqual(params["toolCallId"] as? String, "t1")
+        let older = PermissionAlwaysOption(id: "prefix", kind: .prefix, label: "npm test", help: "h", value: "npm test")
+        XCTAssertEqual(Array(CompanionAPI.allowCommandsParams(older, toolCallId: "t1").keys), ["prefixes"])
+    }
+
     func testAnMcpToolOffersItselfAndKeepsTheRuntimesLabel() throws {
         let mcp = try ask(#"""
         {"toolCallId":"t","toolName":"mcp_ledger__post_entry","reason":"Post an entry",

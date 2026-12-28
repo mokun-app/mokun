@@ -233,7 +233,7 @@ extension View {
 
 /// One settings section: a sentence-case header (and optional one-line
 /// subtitle) above a `SettingsCard`. The pane's lead section — its title is
-/// the pane title — skips the header; the pane header already says it. A
+/// the pane title — skips the header unless it carries a control; the pane header already says it. A
 /// section with no rows renders nothing, header included.
 struct SettingsPaneCard<Content: View, Accessory: View>: View {
     let title: String
@@ -248,7 +248,7 @@ struct SettingsPaneCard<Content: View, Accessory: View>: View {
         Group(subviews: content()) { subviews in
             if !subviews.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    if paneTitle != title {
+                    if paneTitle != title || Accessory.self != EmptyView.self {
                         header
                     }
                     SettingsCardBlocks(subviews: subviews, tone: tone)

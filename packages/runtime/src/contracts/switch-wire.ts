@@ -21,4 +21,12 @@ export interface IpcSwitchesWire {
   skillsEnabled: IpcSwitchWire<boolean>;
   /** Run every command without asking; a flagged command still asks. */
   shellAutoApprove: IpcSwitchWire<boolean>;
+  /** The OS sandbox around commands. A chat project always follows the app. */
+  shellOsSandboxMode: IpcSwitchWire<"off" | "prefer" | "require">;
+  shellSandboxFullNetwork: IpcSwitchWire<boolean>;
+  shellSandboxLocalServers: IpcSwitchWire<boolean>;
+  /** Only for a chat project, which inherits these from the general chats. */
+  autoMemoryEnabled?: IpcSwitchWire<boolean>;
+  projectKnowledgeEnabled?: IpcSwitchWire<boolean>;
+  projectRerankerEnabled?: IpcSwitchWire<boolean>;
 }

@@ -12,10 +12,10 @@ import {
   isInContextEntry
 } from "../features/library/library-model.js";
 import { MemoryView } from "../features/memory/MemoryView.js";
-import { ProjectDesignSystemRow } from "../features/projects/ProjectDesignSystemRow.js";
 import { ProjectMemoryLinks } from "../features/projects/ProjectMemoryLinks.js";
 import { projectDeletable } from "../features/projects/project-rules.js";
 import {
+  IndexedFilesLink,
   InstructionsSection,
   MemoryOffNote,
   SourcesSection,
@@ -24,10 +24,9 @@ import {
 import {
   ArchiveProjectRow,
   DeleteProjectRow,
-  GeneralSection,
-  StorageSection
+  GeneralSection
 } from "../features/project-home/ProjectSettingsSections.js";
-import { abbreviateHome, indexStatusLine } from "../features/project-home/project-home-model.js";
+import { indexStatusLine } from "../features/project-home/project-home-model.js";
 import { ProjectPaneBody } from "../features/settings/SettingsProjectGroup.js";
 import { SettingsDangerZone } from "../features/settings/settings-controls.js";
 import type { ProjectHomeHostInput } from "./ProjectHomeHost.js";
@@ -70,16 +69,19 @@ export function knowledgeSection(
   );
   if (section === "sources") {
     return body(
-      <SourcesSection
-        mode={mode}
-        contextFiles={contextFileRows(input.library)}
-        readOnlyPaths={data.detail?.readOnlyPaths ?? []}
-        indexLine={indexStatus ? indexStatusLine(indexStatus) : null}
-        onAddDocument={data.addDocument}
-        onAddPath={data.addPath}
-        onRemovePath={data.removePath}
-        onOpenSearchSettings={() => input.onSection("memorySearch")}
-      />
+      <>
+        <SourcesSection
+          mode={mode}
+          contextFiles={contextFileRows(input.library)}
+          readOnlyPaths={data.detail?.readOnlyPaths ?? []}
+          indexLine={indexStatus ? indexStatusLine(indexStatus) : null}
+          onAddDocument={data.addDocument}
+          onAddPath={data.addPath}
+          onRemovePath={data.removePath}
+          onOpenSearchSettings={() => input.onSection("memorySearch")}
+        />
+        {indexStatus?.enabled ? panes.indexList : null}
+      </>
     );
   }
   if (section === "memories") {
@@ -108,9 +110,10 @@ export function settingsSection(
   input: ProjectHomeHostInput,
   data: ReturnType<typeof useProjectHomeData>,
   panes: ReturnType<typeof useProjectPanes>,
-  options: { onDelete: () => void }
+  options: { indexStatus: KnowledgeIndexStatus | null; onDelete: () => void }
 ): ReactNode {
   const { theme: mode, project } = input;
+  const { indexStatus } = options;
   const pane = (settings: ReactNode, resource?: ReactNode): ReactNode => (
     <ProjectPaneBody
       mode={mode}
@@ -137,34 +140,36 @@ export function settingsSection(
             onToggle={data.toggleMemoryLink}
           />
           {panes.content.index?.settings}
-        </>,
-        panes.content.index?.resource
-      );
-    case "design":
-      return pane(
-        <>
-          <ProjectDesignSystemRow
-            mode={mode}
-            project={project}
-            disabled={false}
-            onLoad={input.commands.loadDesignSystems}
-            onSelect={data.selectDesignSystem}
-          />
+          {indexStatus?.enabled ? (
+            <IndexedFilesLink
+              mode={mode}
+              line={indexStatusLine(indexStatus)}
+              onOpen={() => input.onSection("sources")}
+            />
+          ) : null}
         </>
       );
-    case "storage":
-      return pane(
-        <StorageSection
-          mode={mode}
-          path={abbreviateHome(project.workspaceRoot ?? "", input.homeDir)}
-          revealLabel={input.revealLabel}
-          onReveal={() => input.chatTree?.onRevealStorage(project)}
-          onCopy={() => input.chatTree?.onCopyStoragePath(project)}
-        />
-      );
-    case "danger":
+    case "shell":
+      return pane(panes.content.security?.settings);
+    default:
       return pane(
         <>
+          <GeneralSection
+            mode={mode}
+            project={project}
+            name={data.drafts.name}
+            onName={(value) => data.drafts.edit("name", value)}
+            onSelectIcon={data.selectIcon}
+            onSelectColor={data.selectColor}
+            onTogglePin={data.togglePinned}
+            workingFolder={data.workingFolder}
+            revealLabel={input.revealLabel}
+            homeDir={input.homeDir}
+            onLoadDesignSystems={input.commands.loadDesignSystems}
+            onSelectDesignSystem={data.selectDesignSystem}
+            onRevealFolder={() => input.chatTree?.onRevealStorage(project)}
+            onCopyFolderPath={() => input.chatTree?.onCopyStoragePath(project)}
+          />
           <SettingsDangerZone mode={mode}>
             <ArchiveProjectRow
               mode={mode}
@@ -179,21 +184,6 @@ export function settingsSection(
             />
           </SettingsDangerZone>
         </>
-      );
-    default:
-      return pane(
-        <GeneralSection
-          mode={mode}
-          project={project}
-          name={data.drafts.name}
-          onName={(value) => data.drafts.edit("name", value)}
-          onSelectIcon={data.selectIcon}
-          onSelectColor={data.selectColor}
-          onTogglePin={data.togglePinned}
-          workingFolder={data.workingFolder}
-          revealLabel={input.revealLabel}
-          homeDir={input.homeDir}
-        />
       );
   }
 }

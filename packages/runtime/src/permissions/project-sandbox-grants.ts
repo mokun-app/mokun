@@ -10,7 +10,7 @@
  * checks the files again (`widenedCredentialFiles`).
  */
 
-import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { grantableCredentialFile } from "../sandbox/credential-deny.js";
@@ -18,6 +18,7 @@ import { isRegistrableHost } from "../utils/public-suffix.js";
 import { WIDENING_MAX_ENTRIES } from "./session-shell-rules.js";
 import type { SandboxWidening } from "../sandbox/types.js";
 import { writeFileAtomic } from "../utils/atomic-write.js";
+import { canonicalizePath } from "../utils/canonical-path.js";
 import { isRecord } from "../utils/unknown-record.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
@@ -27,15 +28,6 @@ const HOST_NAME =
   /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/;
 
 type GrantsFile = { version: 1; projects: Record<string, SandboxWidening> };
-
-function projectKey(projectRoot: string): string {
-  try {
-    return realpathSync(projectRoot);
-  } catch (error) {
-    noteSuppressedError("project-sandbox-grants.projectKey", error, "probe");
-    return path.resolve(projectRoot);
-  }
-}
 
 function strings(value: unknown): string[] {
   return Array.isArray(value)
@@ -91,7 +83,7 @@ function validFor(projectRoot: string, widening: SandboxWidening): SandboxWideni
 
 /** The widening the user allowed for this project, checked again; empty when none. */
 export function loadProjectSandboxGrants(configDir: string, projectRoot: string): SandboxWidening {
-  const kept = readGrantsFile(configDir).projects[projectKey(projectRoot)];
+  const kept = readGrantsFile(configDir).projects[canonicalizePath(projectRoot)];
   return kept ? validFor(projectRoot, kept) : { credentialFiles: [], hosts: [] };
 }
 
@@ -102,18 +94,41 @@ export function saveProjectSandboxGrants(
   widening: SandboxWidening
 ): void {
   const grants = readGrantsFile(configDir);
-  const key = projectKey(projectRoot);
+  const key = canonicalizePath(projectRoot);
   const before = grants.projects[key] ?? { credentialFiles: [], hosts: [] };
   grants.projects[key] = validFor(projectRoot, {
     credentialFiles: [...before.credentialFiles, ...widening.credentialFiles],
     hosts: [...before.hosts, ...widening.hosts]
   });
   try {
-    writeFileAtomic(
-      path.join(configDir, PROJECT_SANDBOX_GRANTS_FILE),
-      `${JSON.stringify(grants, null, 2)}\n`
-    );
+    writeGrantsFile(configDir, grants);
   } catch (error) {
     noteSuppressedError("project-sandbox-grants.save", error, "best-effort");
   }
+}
+
+function writeGrantsFile(configDir: string, grants: GrantsFile): void {
+  writeFileAtomic(
+    path.join(configDir, PROJECT_SANDBOX_GRANTS_FILE),
+    `${JSON.stringify(grants, null, 2)}\n`
+  );
+}
+
+/** Take `widening` back from the project. A failed write throws: the user was told it is gone. */
+export function removeProjectSandboxGrants(
+  configDir: string,
+  projectRoot: string,
+  widening: SandboxWidening
+): void {
+  const grants = readGrantsFile(configDir);
+  const key = canonicalizePath(projectRoot);
+  const before = grants.projects[key];
+  if (!before) return;
+  grants.projects[key] = {
+    credentialFiles: before.credentialFiles.filter(
+      (file) => !widening.credentialFiles.includes(file)
+    ),
+    hosts: before.hosts.filter((host) => !widening.hosts.includes(host.toLowerCase()))
+  };
+  writeGrantsFile(configDir, grants);
 }

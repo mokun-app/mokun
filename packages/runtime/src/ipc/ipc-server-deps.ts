@@ -30,6 +30,11 @@ import type { IpcProjectAddressedDeps } from "./project-addressed-deps.js";
 import type { IpcMethodMap } from "./protocol/method-map.js";
 import type { UpdateSettingsOptions } from "./project-op-types.js";
 import type { IpcSwitchScope } from "../contracts/switch-wire.js";
+import type {
+  ProjectOverrides,
+  StandingGrantRef,
+  StandingGrants
+} from "../contracts/standing-grants-wire.js";
 import type { RuntimeLifecyclePort } from "./runtime-lifecycle-port.js";
 
 /**
@@ -245,6 +250,22 @@ export interface IpcServerDeps
     change: (current: AppSettings) => AppSettings,
     options?: { replaceAllowedCommands?: boolean; chatStore?: IpcServerDeps["store"] }
   ) => Promise<void>;
+  /** The "always" answers behind the settings pages and the permission dialog. */
+  standingGrants?: {
+    /** The project a call means; undefined = the app. Throws when a named one does not resolve. */
+    projectOf: (call: {
+      scope?: "global" | "project";
+      workspaceRoot?: string;
+      /** The ask the answer belongs to: its chat's project. */
+      toolCallId?: string;
+    }) => string | undefined;
+    allowInProject: (project: string, prefixes: readonly string[]) => void;
+    list: (project: string | undefined) => StandingGrants;
+    revoke: (project: string | undefined, grants: readonly StandingGrantRef[]) => Promise<void>;
+    /** The folder general chats run in; absent on a code runtime. */
+    generalChatsRoot?: string | undefined;
+    projectOverrides: () => ProjectOverrides[];
+  };
   /** Shipped commands among `prefixes` answer outside the project too: the user named them. */
   allowShippedEverywhere?: (prefixes: readonly string[]) => void;
   /**

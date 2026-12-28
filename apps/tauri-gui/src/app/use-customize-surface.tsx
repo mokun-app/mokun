@@ -1,17 +1,16 @@
 /**
- * Project panes of the Settings window — replica of the Swift project group:
- * what the open project decides for itself (memory, index,
- * MCP, skills, shell & security, DocSync). Each pane is its schema-driven
- * settings, and — for Memory / Index / MCP / Skills / DocSync — the pane's
- * own list below them (Swift `CustomizePane.hasResourceView`).
+ * What a project decides for itself (memory, index, connectors, skills, shell & security, DocSync), for the
+ * project homes and the Settings window's project group. Each pane is its settings, and — for memory, index,
+ * connectors and skills — the pane's own list below them (Swift `CustomizePane.hasResourceView`).
  */
 
-import { Fragment, useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import type { RuntimePort } from "../application/project-port.js";
 import type { DesktopPlatform } from "../domain/capabilities.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import type { UnavailableModelRef } from "../domain/unavailable-models.js";
 import {
+  CUSTOMIZE_PANES,
   customizePanes,
   type CustomizePaneEntry,
   type CustomizePaneId,
@@ -24,8 +23,9 @@ import {
   readKnowledgeIndexStatus
 } from "../domain/knowledge-index-presentation.js";
 import type { SettingsSections } from "./use-settings-sections.js";
-import { SettingsAccentLink, SettingsNote } from "../features/settings/settings-controls.js";
-import { uiText } from "../i18n/ui-text.js";
+import { SettingsAppLink } from "../features/settings/SettingsMarkedRow.js";
+import type { SettingsSlot } from "../features/settings/GenericSettingsSection.js";
+import type { OwnSwitches } from "../features/settings/shell-security-port.js";
 import type { SettingsDeepLinkTarget } from "../features/settings/settings-schema.js";
 import { schemaPane, type SchemaPaneDeps, type SettingsProviders } from "./use-settings-surface.js";
 
@@ -46,10 +46,12 @@ export interface CustomizeSurfaceInput {
   resources: Partial<Record<CustomizePaneId, ReactNode>>;
   /** Chat surface and the active project is the shared Mokun Chat space. */
   sharedChatSpace: boolean;
-  /** The project's own values of the skill and connector switches; absent: they follow the app. */
-  overrides?: { skillsOverridden: boolean; mcpOverridden: boolean } | null;
-  /** Drops a project's own value of one pane's switches ("Use the app setting"). */
-  onClearOverride?: (pane: "skills" | "mcp") => Promise<void>;
+  /** The switches the project decides itself; null: the panes speak for the app or the general chats. */
+  own?: OwnSwitches | null;
+  /** The project's Shell & security page. */
+  security?: ReactNode;
+  /** Only a chat project's memory has an app setting behind it; a code project keeps its own. */
+  memoryFollowsApp: boolean;
   /** Changes when the settings were rewritten from here: the panes read them again. */
   settingsVersion?: number | undefined;
   /** Capability-plane platform: Shell copy and the Docker toggle follow what the OS sandbox does. */
@@ -67,6 +69,8 @@ export interface CustomizeSurfaceInput {
 export interface CustomizeSurface {
   panes: CustomizePaneEntry[];
   content: Partial<Record<CustomizePaneId, ProjectPaneContent>>;
+  /** What the index holds, for a page that shows it among other content. */
+  indexList: ReactNode;
 }
 
 export function useCustomizeSurface(input: CustomizeSurfaceInput): CustomizeSurface {
@@ -106,72 +110,63 @@ export function useCustomizeSurface(input: CustomizeSurfaceInput): CustomizeSurf
       target === "skills" || target === "connectors"
         ? onOpenAppPage(target)
         : onOpenSettings(target),
-    facts: {
-      sharedChatSpace: input.sharedChatSpace,
-      platform: input.platform,
-      skillsOverridden: input.overrides?.skillsOverridden === true,
-      mcpOverridden: input.overrides?.mcpOverridden === true
-    }
+    facts: { sharedChatSpace: input.sharedChatSpace }
   };
-  const overrideNote = (pane: "skills" | "mcp"): ReactNode =>
-    input.onClearOverride ? (
-      <SettingsNote
-        mode={theme}
-        trailing={
-          <SettingsAccentLink
-            mode={theme}
-            label={uiText("settings.project.useAppSetting")}
-            onClick={() => void input.onClearOverride?.(pane).catch(() => {})}
-          />
-        }
-      >
-        {uiText("settings.project.ownNote")}
-      </SettingsNote>
-    ) : null;
+  const inProject = !input.sharedChatSpace;
+  /** A project's pane names itself and leads to the app's page of the same settings. */
+  const projectPane = (
+    id: CustomizePaneId,
+    paneDeps: SchemaPaneDeps,
+    onOpenApp: (() => void) | null,
+    slots?: Record<string, SettingsSlot>
+  ): ReactNode =>
+    schemaPane(paneDeps, id, slots, {
+      own: input.own,
+      version: input.settingsVersion,
+      heading: inProject
+        ? {
+            title: CUSTOMIZE_PANES[id].title,
+            accessory: onOpenApp ? <SettingsAppLink mode={theme} onClick={onOpenApp} /> : undefined
+          }
+        : undefined
+    });
+  const openMemory = input.memoryFollowsApp ? () => onOpenSettings("memory") : null;
 
   const withResource = (id: CustomizePaneId, settings: ReactNode): ProjectPaneContent =>
     resources[id] ? { settings, resource: resources[id] } : { settings };
 
+  const indexView = (embedded: boolean): ReactNode => (
+    <KnowledgeIndexView
+      mode={theme}
+      load={loadKnowledgeStatus}
+      progress={input.folderIndexProgress}
+      searchEnabled={searchEnabled}
+      homeDir={input.homeDir}
+      onSetPaused={setFolderIndexPaused}
+      onClear={clearKnowledgeIndex}
+      onOpenPath={input.onOpenPath}
+      revealLabel={input.revealLabel}
+      sharedChatSpace={input.sharedChatSpace}
+      embedded={embedded}
+    />
+  );
   const content: Partial<Record<CustomizePaneId, ProjectPaneContent>> = {
-    memory: withResource("memory", schemaPane(customizeDeps, "memory")),
+    memory: withResource("memory", projectPane("memory", customizeDeps, openMemory)),
     index: {
-      settings: schemaPane({ ...customizeDeps, actions: indexActions }, "index"),
-      resource: (
-        <KnowledgeIndexView
-          mode={theme}
-          load={loadKnowledgeStatus}
-          progress={input.folderIndexProgress}
-          searchEnabled={searchEnabled}
-          homeDir={input.homeDir}
-          onSetPaused={setFolderIndexPaused}
-          onClear={clearKnowledgeIndex}
-          onOpenPath={input.onOpenPath}
-          revealLabel={input.revealLabel}
-          sharedChatSpace={input.sharedChatSpace}
-        />
-      )
+      settings: projectPane("index", { ...customizeDeps, actions: indexActions }, null),
+      resource: indexView(false)
     },
     mcp: withResource(
       "mcp",
-      <Fragment key={input.settingsVersion ?? 0}>
-        {schemaPane(customizeDeps, "mcp", { overrideNote: overrideNote("mcp") })}
-      </Fragment>
+      projectPane("mcp", customizeDeps, () => onOpenAppPage("connectors"))
     ),
     skills: withResource(
       "skills",
-      <Fragment key={input.settingsVersion ?? 0}>
-        {schemaPane(customizeDeps, "skills", { overrideNote: overrideNote("skills") })}
-      </Fragment>
+      projectPane("skills", customizeDeps, () => onOpenAppPage("skills"))
     ),
-    security: {
-      settings: schemaPane(customizeDeps, "security", {
-        sandboxStatus: sections.sandboxStatusSection,
-        projectHooks: sections.projectHooksSection,
-        skillHookApprovals: sections.skillHookApprovalsSection
-      })
-    },
-    docsync: { settings: schemaPane(customizeDeps, "docsync"), resource: sections.docSyncSection }
+    security: { settings: input.security },
+    docsync: { settings: projectPane("docsync", customizeDeps, null, sections.docSyncSlots) }
   };
 
-  return { panes: customizePanes(input.surface), content };
+  return { panes: customizePanes(input.surface), content, indexList: indexView(true) };
 }

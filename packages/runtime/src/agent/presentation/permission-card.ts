@@ -115,33 +115,80 @@ function ruleOption(ask: PendingAsk, rule: { rule: string; label: string }) {
   return { label: phrase("ask.card.always_on", { label }), help };
 }
 
-function prefixOption(prefixes: readonly string[]) {
-  const first = prefixes[0] ?? "";
+/** What a remembered command choice covers, before it is asked for how far. */
+interface CommandChoice {
+  id: "prefix" | "program";
+  names: string[];
+  /** The heading over its two scopes. */
+  group: DisplayPhrase;
+  /** What it covers, for the line that says both. */
+  what: DisplayPhrase;
+  help: DisplayPhrase;
+}
+
+function prefixChoice(names: string[]): CommandChoice {
+  const first = names[0] ?? "";
+  const more = { first, count: names.length - 1 };
   return {
-    label:
-      prefixes.length > 1
-        ? phrase("ask.card.always_prefix_more", { first, count: prefixes.length - 1 })
+    id: "prefix",
+    names,
+    group: names.length > 1 ? phrase("ask.card.group_prefix_more", more) : textPhrase(first),
+    what:
+      names.length > 1
+        ? phrase("ask.card.always_prefix_more", more)
         : phrase("ask.card.always_prefix", { first }),
-    help: phrase("ask.card.help_prefix", { commands: prefixes.join(", ") })
+    help: phrase("ask.card.help_prefix", { commands: names.join(", ") })
   };
 }
 
 /** Every command of the line's programs: the wide choice, under the narrow one. */
-function programOption(programs: string[]): PermissionAlwaysOptionPhrases {
-  const names = programs.join(", ");
+function programChoice(names: string[]): CommandChoice {
+  const what = phrase("ask.card.always_program", { programs: names.join(", ") });
   return {
     id: "program",
-    kind: "prefix",
-    value: programs[0] ?? "",
-    values: programs,
-    label: phrase("ask.card.always_program", { programs: names }),
-    help: phrase("ask.card.help_program", { programs: names })
+    names,
+    group: what,
+    what,
+    help: phrase("ask.card.help_program", { programs: names.join(", ") })
   };
 }
 
-/** A choice the button names itself when it is the only one: "Always" alone would not say how far it reaches. */
-function namesItself(option: PermissionAlwaysOptionPhrases): boolean {
-  return option.kind === "rule" || option.kind === "mode" || option.id === "program";
+/** Each choice for the project first, then for every project. */
+function commandOptions(
+  choices: readonly CommandChoice[],
+  generalChats: boolean
+): PermissionAlwaysOptionPhrases[] {
+  const here = phrase(generalChats ? "ask.card.scope_general_chats" : "ask.card.scope_project");
+  return choices.flatMap(({ id, names, group, what, help }) =>
+    (["project", "global"] as const).map((scope): PermissionAlwaysOptionPhrases => {
+      const shortLabel = scope === "project" ? here : phrase("ask.card.scope_everywhere");
+      return {
+        id: scope === "project" ? id : `${id}-everywhere`,
+        kind: "prefix",
+        value: names[0] ?? "",
+        values: names,
+        scope,
+        group,
+        shortLabel,
+        label: phrase("ask.card.always_scoped", { scope: shortLabel, what }),
+        help
+      };
+    })
+  );
+}
+
+/** The button text: "Always allow" alone would not say what the one thing on offer is. */
+function alwaysLabelPhrase(options: readonly PermissionAlwaysOptionPhrases[]): DisplayPhrase {
+  const [first, ...others] = options;
+  if (first && others.length === 0 && (first.kind === "rule" || first.kind === "mode")) {
+    return first.label;
+  }
+  if (first?.scope && others.every((option) => option.values === first.values)) {
+    const more = { first: first.value, count: (first.values?.length ?? 1) - 1 };
+    const what = more.count > 0 ? phrase("ask.card.group_prefix_more", more) : first.value;
+    return phrase("ask.card.always_named", { what });
+  }
+  return phrase("ask.card.always");
 }
 
 /**
@@ -195,16 +242,11 @@ function alwaysOptionPhrases(ask: PendingAsk): PermissionAlwaysOptionPhrases[] {
     }
     return options;
   }
-  if (prefixes.length > 0) {
-    options.push({
-      kind: "prefix",
-      value: prefixes[0] ?? "",
-      values: prefixes,
-      ...prefixOption(prefixes)
-    });
-  }
-  if (ask.programPrefixes?.length) options.push(programOption(ask.programPrefixes));
-  return options;
+  const choices = [
+    ...(prefixes.length > 0 ? [prefixChoice(prefixes)] : []),
+    ...(ask.programPrefixes?.length ? [programChoice(ask.programPrefixes)] : [])
+  ];
+  return [...options, ...commandOptions(choices, ask.generalChats === true)];
 }
 
 export function permissionCardPhrases(ask: PendingAsk): PermissionCardPhrases {
@@ -213,17 +255,13 @@ export function permissionCardPhrases(ask: PendingAsk): PermissionCardPhrases {
   const subtitle = subtitlePhrase(ask);
   const fields = ask.dryRun ? undefined : ask.phrases?.fields;
   const sentences = ask.dryRun ? undefined : ask.phrases?.sentences;
-  const [only] = alwaysOptions;
   return {
     title: titlePhrase(ask),
     ...(subtitle ? { subtitle } : {}),
     ...(preview ? { preview } : {}),
     ...(fields?.length ? { fields } : {}),
     ...(sentences ? { sentences } : {}),
-    alwaysLabel:
-      only && namesItself(only) && alwaysOptions.length === 1
-        ? only.label
-        : phrase("ask.card.always"),
+    alwaysLabel: alwaysLabelPhrase(alwaysOptions),
     alwaysOptions
   };
 }
@@ -260,7 +298,10 @@ export function renderPermissionCard(
       label: text(option.label),
       help: text(option.help),
       value: option.value,
-      ...(option.values ? { values: option.values } : {})
+      ...(option.values ? { values: option.values } : {}),
+      ...(option.scope ? { scope: option.scope } : {}),
+      ...(option.group ? { group: text(option.group) } : {}),
+      ...(option.shortLabel ? { shortLabel: text(option.shortLabel) } : {})
     }))
   };
 }

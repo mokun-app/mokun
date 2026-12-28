@@ -48,6 +48,17 @@ describe("the review of the shell allowlist", () => {
     expect(cleanupOf("git push", ["git"])).toBeUndefined();
   });
 
+  it("names the one prefix that makes another needless, also from a wider list", () => {
+    expect(reviewAllowedCommands(["npm run build"], ["npm run"])).toEqual([
+      { prefix: "npm run build", origin: "user", cleanup: "covered", coveredBy: "npm run" }
+    ]);
+    expect(reviewAllowedCommands(["npm test && make lint", "npm test", "make lint"])[0]).toEqual({
+      prefix: "npm test && make lint",
+      origin: "user",
+      cleanup: "covered"
+    });
+  });
+
   it("does not count a prefix as covered by one that covers nothing", () => {
     const listed = ["echo $(whoami)", "echo $(whoami) twice"];
     expect(reviewAllowedCommands(listed).map((entry) => entry.cleanup)).toEqual([

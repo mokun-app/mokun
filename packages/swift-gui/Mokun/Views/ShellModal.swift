@@ -304,6 +304,8 @@ struct ShellModalSidebarRow: View {
     let systemImage: String
     let isSelected: Bool
     var badgeCount: Int = 0
+    /// A quiet dot: the project decides something here itself.
+    var isMarked = false
     let action: () -> Void
 
     var body: some View {
@@ -322,6 +324,11 @@ struct ShellModalSidebarRow: View {
                         .font(MokunType.chrome(MokunType.caption))
                         .monospacedDigit()
                         .foregroundStyle(MokunTheme.inkMuted)
+                }
+                if isMarked {
+                    SettingsDeviationDot()
+                        .help("Differs from the app here")
+                        .accessibilityLabel("Differs from the app here")
                 }
             }
             .padding(.horizontal, ShellModalMetrics.sidebarRowInset)

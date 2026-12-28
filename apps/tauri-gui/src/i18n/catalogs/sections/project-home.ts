@@ -17,11 +17,7 @@ const en = {
     mcp: "Connectors",
     skills: "Skills",
     memorySearch: "Memory & search",
-    design: "Design",
-    storage: "Storage",
-    danger: "Danger zone",
-    shell: "Shell & security",
-    docsync: "DocSync"
+    shell: "Shell & security"
   },
   edit: "Edit",
   noInstructions: "Tell Mokun how to work in this project: tone, formats, what to avoid.",
@@ -38,6 +34,7 @@ const en = {
   index: "Index",
   linkedFolders: "Linked folders",
   searchSettings: "Search settings",
+  indexedFiles: "Indexed files",
   indexOff: "Document search is off",
   memoryOff: "Remember automatically is off for this project.",
   openMemorySearch: "Open Memory & search",
@@ -93,11 +90,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       mcp: "Connectors",
       skills: "Skills",
       memorySearch: "Erinnerungen & Suche",
-      design: "Design",
-      storage: "Speicher",
-      danger: "Gefahrenzone",
-      shell: "Shell & Sicherheit",
-      docsync: "Doku-Abgleich"
+      shell: "Shell & Sicherheit"
     },
     edit: "Bearbeiten",
     noInstructions:
@@ -115,6 +108,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
     index: "Index",
     linkedFolders: "Verknüpfte Ordner",
     searchSettings: "Einstellungen durchsuchen",
+    indexedFiles: "Dateien im Index",
     indexOff: "Dokumentensuche ist aus",
     memoryOff: "„Automatisch merken“ ist für dieses Projekt aus.",
     openMemorySearch: "Erinnerungen & Suche öffnen",
@@ -167,11 +161,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       mcp: "Conectores",
       skills: "Skills",
       memorySearch: "Memoria y búsqueda",
-      design: "Diseño",
-      storage: "Almacenamiento",
-      danger: "Zona de peligro",
-      shell: "Shell y seguridad",
-      docsync: "Sincronización de docs"
+      shell: "Shell y seguridad"
     },
     edit: "Editar",
     noInstructions: "Dile a Mokun cómo trabajar en este proyecto: tono, formatos, qué evitar.",
@@ -188,6 +178,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
     index: "Índice",
     linkedFolders: "Carpetas vinculadas",
     searchSettings: "Buscar en los ajustes",
+    indexedFiles: "Archivos indexados",
     indexOff: "La búsqueda en documentos está desactivada",
     memoryOff: "«Recordar automáticamente» está desactivado en este proyecto.",
     openMemorySearch: "Abrir Memoria y búsqueda",
@@ -242,11 +233,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       mcp: "Connecteurs",
       skills: "Skills",
       memorySearch: "Mémoire et recherche",
-      design: "Design",
-      storage: "Stockage",
-      danger: "Zone de danger",
-      shell: "Shell et sécurité",
-      docsync: "Synchronisation des docs"
+      shell: "Shell et sécurité"
     },
     edit: "Modifier",
     noInstructions:
@@ -264,6 +251,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
     index: "Index",
     linkedFolders: "Dossiers liés",
     searchSettings: "Rechercher dans les paramètres",
+    indexedFiles: "Fichiers indexés",
     indexOff: "La recherche dans les documents est désactivée",
     memoryOff: "« Mémoriser automatiquement » est désactivé pour ce projet.",
     openMemorySearch: "Ouvrir Mémoire et recherche",
@@ -318,11 +306,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       mcp: "コネクタ",
       skills: "スキル",
       memorySearch: "メモリと検索",
-      design: "デザイン",
-      storage: "ストレージ",
-      danger: "危険な操作",
-      shell: "シェルとセキュリティ",
-      docsync: "ドキュメント同期"
+      shell: "シェルとセキュリティ"
     },
     edit: "編集",
     noInstructions:
@@ -340,6 +324,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
     index: "インデックス",
     linkedFolders: "リンク済みのフォルダ",
     searchSettings: "設定を検索",
+    indexedFiles: "インデックス済みのファイル",
     indexOff: "ドキュメント検索はオフです",
     memoryOff: "このプロジェクトでは「自動で覚える」がオフです。",
     openMemorySearch: "メモリと検索を開く",
@@ -391,11 +376,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
       mcp: "连接器",
       skills: "技能",
       memorySearch: "记忆与搜索",
-      design: "设计",
-      storage: "存储",
-      danger: "危险区域",
-      shell: "Shell 与安全",
-      docsync: "文档同步"
+      shell: "Shell 与安全"
     },
     edit: "编辑",
     noInstructions: "告诉 Mokun 在这个项目中该怎么做：语气、格式、要避免的事。",
@@ -412,6 +393,7 @@ export const projectHome: SectionCatalogs<typeof en> = {
     index: "索引",
     linkedFolders: "已关联的文件夹",
     searchSettings: "搜索设置",
+    indexedFiles: "已索引的文件",
     indexOff: "文档搜索已关闭",
     memoryOff: "此项目已关闭“自动记忆”。",
     openMemorySearch: "打开记忆与搜索",

@@ -17,31 +17,29 @@ extension MokunAPIService {
     }
 
     /// `workspaceRoot` stores the project-scoped keys for that project only; every other
-    /// key applies app-wide. Only an editor of a project pane passes it. `clearOverrides` drops the
-    /// project's own value of those switches (back to the app's) and needs a root.
+    /// key applies app-wide. Only an editor of a project pane passes it.
     func updateSettings(
         _ settings: AppSettings,
         replaceAllowedCommands: Bool = false,
         workspaceRoot: String? = nil
     ) async throws -> Bool {
         try await updateSettings(
-            settings, replaceAllowedCommands: replaceAllowedCommands, workspaceRoot: workspaceRoot, clearOverrides: []
+            settings, replaceAllowedCommands: replaceAllowedCommands, workspaceRoot: workspaceRoot, keyOrigin: .userEdit
         )
     }
 
-    func updateSettings(
+    private func updateSettings(
         _ settings: AppSettings,
         replaceAllowedCommands: Bool,
         workspaceRoot: String?,
-        clearOverrides: [SwitchKey],
-        keyOrigin: KeychainService.SettingsOrigin = .userEdit
+        keyOrigin: KeychainService.SettingsOrigin
     ) async throws -> Bool {
         let data = try JSONEncoder().encode(settings)
         guard let dict = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw APIError.decodingError
         }
         let params = Self.settingsWriteParams(
-            dict, root: workspaceRoot, replaceAllowedCommands: replaceAllowedCommands, clearOverrides: clearOverrides
+            dict, root: workspaceRoot, replaceAllowedCommands: replaceAllowedCommands
         )
         let ok = try await performAction(method: "updateSettings", params: params)
         if ok {
@@ -57,12 +55,10 @@ extension MokunAPIService {
     static func settingsWriteParams(
         _ settings: [String: Any],
         root: String?,
-        replaceAllowedCommands: Bool,
-        clearOverrides: [SwitchKey]
+        replaceAllowedCommands: Bool
     ) -> [String: Any] {
         var params = scoped(["settings": withoutFlatProviderFields(settings)], root: root, write: true)
         if replaceAllowedCommands { params["replaceAllowedCommands"] = true }
-        if !clearOverrides.isEmpty, root?.isEmpty == false { params["clearOverrides"] = clearOverrides.map(\.rawValue) }
         return params
     }
 
@@ -151,7 +147,7 @@ extension MokunAPIService {
         // .runtimeSnapshot: nobody edited these. A key field that is empty because the Keychain
         // could not be read a moment ago must not revoke the stored key.
         return (try? await updateSettings(
-            settings, replaceAllowedCommands: false, workspaceRoot: nil, clearOverrides: [], keyOrigin: .runtimeSnapshot
+            settings, replaceAllowedCommands: false, workspaceRoot: nil, keyOrigin: .runtimeSnapshot
         )) ?? false
     }
 

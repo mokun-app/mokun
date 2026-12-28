@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ownSections,
   projectHomeTabLabel,
   sectionForPane,
   sectionOf,
@@ -16,18 +17,7 @@ describe("project home sections", () => {
       "mcp",
       "skills",
       "memorySearch",
-      "design",
-      "storage",
-      "danger"
-    ]);
-    // A code workspace has no project record: no design system, storage or danger zone, but a shell.
-    expect(sectionsOfTab("settings", "code")).toEqual([
-      "general",
-      "mcp",
-      "skills",
-      "memorySearch",
-      "shell",
-      "docsync"
+      "shell"
     ]);
     expect(sectionsOfTab("changes")).toEqual([]);
     expect(sectionsOfTab("chats")).toEqual([]);
@@ -38,7 +28,7 @@ describe("project home sections", () => {
 
   it("holds Knowledge to content: no switch lives in its sections", () => {
     const content = new Set(sectionsOfTab("knowledge"));
-    for (const section of ["mcp", "skills", "memorySearch", "design"] as const) {
+    for (const section of ["mcp", "skills", "memorySearch", "shell"] as const) {
       expect(content.has(section)).toBe(false);
     }
   });
@@ -47,21 +37,33 @@ describe("project home sections", () => {
     let memory = {};
     memory = sectionSelected(memory, "a", "skills");
     memory = sectionSelected(memory, "a", "sources");
-    memory = sectionSelected(memory, "b", "danger");
+    memory = sectionSelected(memory, "b", "shell");
     expect(sectionOf(memory, "a", "settings")).toBe("skills");
     expect(sectionOf(memory, "a", "knowledge")).toBe("sources");
-    expect(sectionOf(memory, "b", "settings")).toBe("danger");
+    expect(sectionOf(memory, "b", "settings")).toBe("shell");
     expect(sectionOf(memory, "b", "knowledge")).toBe("instructions");
     expect(sectionOf(memory, "a", "chats")).toBeUndefined();
     expect(sectionSelected(memory, "a", "skills")).toBe(memory);
   });
 
-  it("lands a retired project pane on its section", () => {
+  it("lands a project pane on the section that holds it", () => {
     expect(sectionForPane(null)).toBe("general");
     expect(sectionForPane("mcp")).toBe("mcp");
     expect(sectionForPane("skills")).toBe("skills");
     expect(sectionForPane("memory")).toBe("memorySearch");
     expect(sectionForPane("index")).toBe("memorySearch");
+    expect(sectionForPane("docsync")).toBe("memorySearch");
+    expect(sectionForPane("security")).toBe("shell");
+  });
+
+  it("marks the sections in which the project decides something itself", () => {
+    const none = { skills: false, mcp: false };
+    expect([...ownSections(undefined, none)]).toEqual([]);
+    expect([...ownSections(new Set(["shellSandboxFullNetwork"]), none)]).toEqual(["shell"]);
+    expect([...ownSections(new Set(["autoMemoryEnabled"]), { skills: true, mcp: false })]).toEqual([
+      "memorySearch",
+      "skills"
+    ]);
   });
 
   it("counts chats and files on their tabs only", () => {

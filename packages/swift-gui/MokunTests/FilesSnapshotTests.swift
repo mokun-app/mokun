@@ -253,7 +253,7 @@ final class FilesSnapshotTests: XCTestCase {
 
     func testRenderSettingsDangerZoneWithArchive() async throws {
         try await renderWindow("files-10-danger-zone-archive", provider: FilesRenderStub(projectId: "garden")) {
-            $0.presentProjectHome("garden", section: .danger)
+            $0.presentProjectHome("garden", section: .general)
         }
     }
 

@@ -1,24 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { defaultSettings } from "../../settings/default-settings.js";
-import { addAllowedCommands, listAllowedCommands } from "./settings-command-actions.js";
-
-describe("listAllowedCommands", () => {
-  it("names where each prefix comes from and which of the user's own do nothing", () => {
-    const settings = {
-      ...defaultSettings,
-      allowedCommands: ["ls", "npm", "npm test", "<main>"]
-    };
-    expect(listAllowedCommands({ getSettings: () => settings })).toEqual({
-      commands: [
-        { prefix: "ls", origin: "shipped" },
-        { prefix: "npm", origin: "user" },
-        { prefix: "npm test", origin: "user", cleanup: "covered" },
-        { prefix: "<main>", origin: "user", cleanup: "unusable" }
-      ]
-    });
-  });
-});
+import { addAllowedCommands } from "./settings-command-actions.js";
 
 describe("addAllowedCommands", () => {
   it("hands every named prefix on, also one the list already holds", async () => {
@@ -35,5 +18,25 @@ describe("addAllowedCommands", () => {
     );
     expect(named).toEqual([["cat", "npm"]]);
     expect(settings.allowedCommands).toEqual(["cat", "npm"]);
+  });
+
+  it("keeps an answer for the project of the chat that asked", async () => {
+    const allowed: unknown[] = [];
+    const deps = {
+      changeSettings: async () => {
+        throw new Error("the app's list must stay as it is");
+      },
+      standingGrants: {
+        projectOf: ({ toolCallId }: { toolCallId?: string }) => `/work/${toolCallId}`,
+        allowInProject: (project: string, prefixes: readonly string[]) =>
+          void allowed.push([project, prefixes])
+      }
+    };
+    await addAllowedCommands(deps as never, {
+      prefixes: ["npm test"],
+      scope: "project",
+      toolCallId: "station"
+    });
+    expect(allowed).toEqual([["/work/station", ["npm test"]]]);
   });
 });

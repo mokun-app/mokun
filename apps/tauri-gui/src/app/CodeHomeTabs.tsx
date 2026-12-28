@@ -203,6 +203,7 @@ export function CodeSectionTab(props: {
   tab: ProjectHomeTab;
   section: ProjectHomeSection | undefined;
   env: CodeSectionEnv;
+  ownSections: ReadonlySet<ProjectHomeSection>;
   notice: ReactNode;
   onSelect: (section: ProjectHomeSection) => void;
 }): JSX.Element {
@@ -211,7 +212,7 @@ export function CodeSectionTab(props: {
     <ProjectHomeSectionPage
       mode={props.mode}
       label={uiText(`projectHome.tab.${tab}`)}
-      sections={sectionEntries(tab, "code")}
+      sections={sectionEntries(tab, props.ownSections)}
       selection={section ?? "instructions"}
       onSelect={props.onSelect}
     >

@@ -6,6 +6,10 @@ vi.mock("@mokun/runtime", () => ({
   applyShellSandboxSettings: (settings: { shellOsSandboxMode?: string }) => {
     applied.push(settings);
   },
+  projectSettingsFor: (ctx: { settings: object; projectOwn?: object }) => ({
+    ...ctx.settings,
+    ...ctx.projectOwn
+  }),
   configuredModelEndpointUrls: (settings: { configuredEndpoints?: string[] }) =>
     settings.configuredEndpoints ?? [],
   protectSandboxLoopbackUrl: (url: string) => {
@@ -46,6 +50,17 @@ describe("effective shell sandbox", () => {
         { dangerouslySkipSandbox: false }
       ).shellOsSandboxMode
     ).toBe("prefer");
+  });
+
+  it("takes the code project's own choice, and the app's in a chat runtime", () => {
+    const ctx = {
+      settings: { shellOsSandboxMode: "prefer" },
+      projectOwn: { shellOsSandboxMode: "require" },
+      workspaceRoot: "/work/station"
+    };
+    applyEffectiveShellSandbox({ ...ctx, isChatMode: false } as never);
+    applyEffectiveShellSandbox({ ...ctx, isChatMode: true } as never);
+    expect(applied.map((settings) => settings.shellOsSandboxMode)).toEqual(["require", "prefer"]);
   });
 
   it("limits GUI shellAutoApprove to sandboxed commands in a headless run", () => {

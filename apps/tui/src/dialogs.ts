@@ -36,13 +36,25 @@ export async function allowAlways(app: App, toolCallId: string, shown: Always): 
   }
   try {
     if (choice.kind === "mcpTool") await app.call("allowMcpTools", { toolNames: choice.values });
-    else await app.call("addAllowedCommands", { prefixes: choice.values });
+    else {
+      await app.call("addAllowedCommands", {
+        prefixes: choice.values,
+        ...(choice.scope ? { scope: choice.scope } : {}),
+        toolCallId
+      });
+    }
   } catch (error) {
     // Not saved: refuse rather than let "always" silently mean "once".
     await app.call("resolvePermission", { allowed: false, toolCallId });
     throw error;
   }
   await app.call("resolvePermission", { allowed: true, toolCallId });
+}
+
+/** One line per choice: what is allowed, then how far it reaches. */
+function alwaysLabel(always: string, choice: Always): string {
+  if (choice.group) return `Always: ${choice.group} · ${choice.shortLabel ?? choice.label}`;
+  return choice.label === always ? choice.label : `${always}: ${choice.label}`;
 }
 
 function openPermission(app: App, ask: PendingPermissionView): () => void {
@@ -60,8 +72,7 @@ function openPermission(app: App, ask: PendingPermissionView): () => void {
     { label: "Allow once", run: () => answer(true) },
     { label: "Deny", run: () => answer(false) },
     ...card.alwaysOptions.map((choice) => ({
-      label:
-        choice.label === card.alwaysLabel ? choice.label : `${card.alwaysLabel}: ${choice.label}`,
+      label: alwaysLabel(card.alwaysLabel, choice),
       detail: choice.help,
       run: () => app.attempt(() => allowAlways(app, toolCallId, choice))
     }))

@@ -299,6 +299,7 @@ export function prepareAsk(deps: AssessmentDeps, a: AssessedCall): PreparedAsk {
     shellAutoApprove: hostContext?.shellAutoApprove === true,
     allowedCommands: hostContext?.allowedCommands ?? [],
     ...(hostContext?.shippedEverywhere ? { shippedEverywhere: hostContext.shippedEverywhere } : {}),
+    ...(hostContext?.generalChats ? { generalChats: true } : {}),
     approvalMode,
     forced: forcedDialog,
     ...(owedChatRule ? { owedChatRule } : {}),

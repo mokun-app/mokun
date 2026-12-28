@@ -11,6 +11,7 @@
 
 import { useCallback, useState } from "react";
 import type { ChatStore, ShellChatView } from "../application/chat-store.js";
+import type { PermissionAlwaysOptionView } from "../application/permission-always-option.js";
 import {
   userInputParams,
   type UserInputMove,
@@ -36,6 +37,21 @@ export interface InteractionResolve {
   /** The previous step of a walked questionnaire, its answer kept. */
   stepBackUserInput: () => void;
   cancelUserInput: () => void;
+}
+
+/** Saves the choice; a failure is an answer too, because the call is then refused. */
+async function persistAlways(
+  allowList: AllowListCommands,
+  choice: PermissionAlwaysOptionView,
+  toolCallId: string
+): Promise<{ success: boolean; reason?: string }> {
+  try {
+    return choice.kind === "mcpTool"
+      ? await allowList.allowMcpTools(choice.values)
+      : await allowList.addAllowedCommands(choice.values, { scope: choice.scope, toolCallId });
+  } catch (cause) {
+    return { success: false, reason: unknownErrorMessage(cause, "") };
+  }
 }
 
 export function useInteractionResolve(
@@ -100,17 +116,8 @@ export function useInteractionResolve(
       void (async () => {
         setBusy(true);
         setError(null);
-        let persisted: { success: boolean; reason?: string };
-        try {
-          persisted =
-            choice.kind === "mcpTool"
-              ? await allowList.allowMcpTools(choice.values)
-              : await allowList.addAllowedCommands(choice.values);
-        } catch (cause) {
-          persisted = { success: false, reason: unknownErrorMessage(cause, "") };
-        } finally {
-          setBusy(false);
-        }
+        const persisted = await persistAlways(allowList, choice, toolCallId);
+        setBusy(false);
         if (!persisted.success) {
           await resolveWith("resolvePermission", { allowed: false, toolCallId }, "");
           setError(

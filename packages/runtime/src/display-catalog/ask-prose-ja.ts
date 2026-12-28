@@ -320,6 +320,12 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.shell_stdin": "シェルタスク · stdin",
   "ask.card.browser": "ブラウザ",
   "ask.card.always": "常に許可",
+  "ask.card.always_named": "{what} を常に許可",
+  "ask.card.always_scoped": "{scope}：{what}",
+  "ask.card.scope_project": "このプロジェクト内で",
+  "ask.card.scope_everywhere": "すべてのプロジェクトで",
+  "ask.card.scope_general_chats": "一般チャットで",
+  "ask.card.group_prefix_more": "{first} とその他 {count} 件",
   "ask.card.always_path": "{folder} 内のすべて",
   "ask.card.always_chat": "{label}：このチャットのみ",
   "ask.card.always_on": "{label} で常に許可",
@@ -333,12 +339,12 @@ export const ASK_PROSE_JA: AskProseTable = {
     "このチャットでのみ {label} を許可します。設定は保存されず、チャット終了とともに無効になります。",
   "ask.card.help_on": "{label} で常に許可",
   "ask.card.help_browser":
-    "{label} での同種のブラウザ操作を常に許可します。「設定 › 許可するコマンド › 権限ルール」から削除できます。",
+    "{label} での同種のブラウザ操作を常に許可します。「設定 › シェルとセキュリティ」から削除できます。",
   "ask.card.help_browser_control":
-    "{label} でのクリック、文字入力、スクリプトの実行を常に許可します。「設定 › 許可するコマンド › 権限ルール」から削除できます。",
+    "{label} でのクリック、文字入力、スクリプトの実行を常に許可します。「設定 › シェルとセキュリティ」から削除できます。",
   "ask.card.help_prefix": "常に許可：{commands}",
   "ask.card.help_program":
-    "どのプロジェクトでも、{programs} を使うコマンドは確認なしで実行されます。破壊的なコマンドや認証情報に触れるコマンドは引き続き確認します。",
+    "{programs} を使うコマンドは確認なしで実行されます。破壊的なコマンドや認証情報に触れるコマンドは引き続き確認します。",
   "ask.card.help_mcp_tool": "この MCP ツールを常に許可",
   "ask.card.help_mode": "このチャットを「編集を許可」に切り替えます",
   "ask.field.yes": "はい",

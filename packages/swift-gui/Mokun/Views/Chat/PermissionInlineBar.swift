@@ -71,7 +71,7 @@ struct PermissionInlineBar: View {
     var armsKeys = true
     @Environment(\.chatEscapeClaimed) private var escapeClaimed
     let onAllow: () -> Void
-    let onAllowAlways: ([String]) -> Void
+    let onAllowAlways: (PermissionAlwaysOption) -> Void
     let onAllowAlwaysPath: (String) -> Void
     let onAllowAlwaysRule: (String) -> Void
     let onAllowAlwaysMode: (String) -> Void
@@ -314,14 +314,32 @@ struct PermissionInlineBar: View {
         .help(options.count == 1 ? (options.first?.help ?? "") : (permission.presentation?.alwaysLabel ?? ""))
         .popover(isPresented: $showsAlwaysOptions, arrowEdge: .top) {
             ComposerPopoverScaffold(title: String(localized: "Always allow without asking"), width: 300) {
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(options) { option in
-                        ComposerMenuRow(icon: "checkmark.shield", title: option.label) {
-                            showsAlwaysOptions = false
-                            grant(option)
-                        }
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(Array(PermissionAlwaysOption.sections(options).enumerated()), id: \.offset) { _, section in
+                        alwaysSection(section.heading, section.options)
                     }
                 }
+            }
+        }
+    }
+
+    private func alwaysSection(_ heading: String?, _ options: [PermissionAlwaysOption]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let heading {
+                Text(heading)
+                    .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
+                    .foregroundStyle(MokunTheme.ink)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(options.first?.help ?? "")
+                    .accessibilityAddTraits(.isHeader)
+            }
+            ForEach(options) { option in
+                ComposerMenuRow(icon: "checkmark.shield", title: option.shortLabel ?? option.label) {
+                    showsAlwaysOptions = false
+                    grant(option)
+                }
+                .accessibilityLabel(option.label)
             }
         }
     }
@@ -331,56 +349,7 @@ struct PermissionInlineBar: View {
         case .path: onAllowAlwaysPath(option.value)
         case .rule: onAllowAlwaysRule(option.value)
         case .mode: onAllowAlwaysMode(option.value)
-        case .prefix, .mcpTool: onAllowAlways(option.names)
+        case .prefix, .mcpTool: onAllowAlways(option)
         }
-    }
-}
-
-/// The call's arguments as a read-only form: a label above each value, a long or
-/// multi-line value in a monospaced block, nested fields indented under their group.
-struct PermissionFieldList: View {
-    let fields: [PermissionField]
-
-    var body: some View {
-        ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(Array(fields.enumerated()), id: \.offset) { _, field in
-                    row(field)
-                        .padding(.leading, CGFloat(field.depth) * 12)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .frame(maxHeight: 240)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
-                .fill(MokunTheme.panelBackground)
-                .overlay(
-                    RoundedRectangle(cornerRadius: MokunRadius.tile, style: .continuous)
-                        .stroke(MokunTheme.borderSoft, lineWidth: 1)
-                )
-        )
-    }
-
-    @ViewBuilder
-    private func row(_ field: PermissionField) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(field.label)
-                .font(MokunType.chrome(MokunType.caption, weight: .semibold))
-                .foregroundStyle(field.isGroup ? MokunTheme.ink : MokunTheme.inkMuted)
-            if !field.isGroup {
-                Text(field.value)
-                    .font(field.isBlock ? MokunType.mono(MokunType.monoCaption) : MokunType.chrome(MokunType.bodySmall))
-                    .foregroundStyle(MokunTheme.ink)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .help(field.hint ?? "")
-        .accessibilityElement(children: .combine)
     }
 }

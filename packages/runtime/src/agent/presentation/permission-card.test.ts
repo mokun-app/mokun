@@ -17,7 +17,7 @@ function card(overrides: Partial<Ask>, locale?: "de" | "ja") {
 }
 
 describe("permission card title, tool label and preview", () => {
-  it("reads a shell command and offers its prefixes as one option", () => {
+  it("reads a shell command and offers its prefixes for this project, then for all", () => {
     const view = card({
       command: "npm test",
       reason: "npm test",
@@ -26,15 +26,28 @@ describe("permission card title, tool label and preview", () => {
     expect(view.title).toBe("Run this command?");
     expect(view.subtitle).toBe("");
     expect(view.preview).toBe("npm test");
-    expect(view.alwaysLabel).toBe("Always");
+    expect(view.alwaysLabel).toBe("Always allow npm test and 1 more");
+    const both = {
+      kind: "prefix",
+      help: "Always allow: npm test, npm",
+      value: "npm test",
+      values: ["npm test", "npm"],
+      group: "npm test and 1 more"
+    };
     expect(view.alwaysOptions).toEqual([
       {
+        ...both,
         id: "prefix",
-        kind: "prefix",
-        label: "Commands starting with npm test and 1 more",
-        help: "Always allow: npm test, npm",
-        value: "npm test",
-        values: ["npm test", "npm"]
+        scope: "project",
+        shortLabel: "In this project",
+        label: "In this project: Commands starting with npm test and 1 more"
+      },
+      {
+        ...both,
+        id: "prefix-everywhere",
+        scope: "global",
+        shortLabel: "In all projects",
+        label: "In all projects: Commands starting with npm test and 1 more"
       }
     ]);
   });
@@ -45,17 +58,26 @@ describe("permission card title, tool label and preview", () => {
       suggestedPrefixes: ["npm run build"],
       programPrefixes: ["npm"]
     });
-    expect(view.alwaysLabel).toBe("Always");
-    expect(view.alwaysOptions.map(({ id, kind, values }) => ({ id, kind, values }))).toEqual([
-      { id: "prefix", kind: "prefix", values: ["npm run build"] },
-      { id: "program", kind: "prefix", values: ["npm"] }
+    expect(view.alwaysLabel).toBe("Always allow");
+    expect(view.alwaysOptions.map(({ id, group, values }) => ({ id, group, values }))).toEqual([
+      { id: "prefix", group: "npm run build", values: ["npm run build"] },
+      { id: "prefix-everywhere", group: "npm run build", values: ["npm run build"] },
+      { id: "program", group: "All commands with npm", values: ["npm"] },
+      { id: "program-everywhere", group: "All commands with npm", values: ["npm"] }
     ]);
-    expect(view.alwaysOptions[1]?.label).toBe("All commands with npm");
   });
 
-  it("says on the button how far a lone wide choice reaches", () => {
+  it("speaks of the general chats where there is no project", () => {
+    const view = card({ command: "make", programPrefixes: ["make"], generalChats: true }, "de");
+    expect(view.alwaysOptions.map((option) => option.shortLabel)).toEqual([
+      "In allgemeinen Chats",
+      "In allen Projekten"
+    ]);
+  });
+
+  it("names on the button the one thing that can be allowed", () => {
     const view = card({ command: "make", programPrefixes: ["make"] }, "de");
-    expect(view.alwaysLabel).toBe("Alle Befehle mit make");
+    expect(view.alwaysLabel).toBe("make immer erlauben");
     expect(
       card({ command: "x", programPrefixes: ["x"], safetyLevel: "destructive" })
     ).toMatchObject({
@@ -143,8 +165,13 @@ describe("permission card always options", () => {
       rememberRule: { rule: "browser(domain:shop.example.com)", label: "shop.example.com" },
       suggestedPrefixes: ["ls"]
     });
-    expect(view.alwaysOptions.map((option) => option.kind)).toEqual(["path", "rule", "prefix"]);
-    expect(view.alwaysLabel).toBe("Always");
+    expect(view.alwaysOptions.map((option) => option.kind)).toEqual([
+      "path",
+      "rule",
+      "prefix",
+      "prefix"
+    ]);
+    expect(view.alwaysLabel).toBe("Always allow");
   });
 
   it("names a lone browser rule on the button and in its help", () => {
@@ -152,7 +179,7 @@ describe("permission card always options", () => {
     const view = card({ toolName: "browser", reason: "Click", rememberRule: rule });
     expect(view.alwaysLabel).toBe("Always on shop.example.com");
     expect(view.alwaysOptions[0]?.help).toBe(
-      "Always allow browser actions like this on shop.example.com. Remove it in Settings › Shell › Permission rules."
+      "Always allow browser actions like this on shop.example.com. Remove it in Settings › Shell & security."
     );
     const control = card({
       toolName: "browser",
@@ -215,7 +242,8 @@ describe("permission card per language", () => {
     expect(view.preview).toBe("npm test");
     expect(view.alwaysOptions.map((option) => option.label)).toEqual([
       "Alles in /data/out",
-      "Befehle, die mit npm test beginnen"
+      "In diesem Projekt: Befehle, die mit npm test beginnen",
+      "In allen Projekten: Befehle, die mit npm test beginnen"
     ]);
     expect(view.alwaysOptions[0]?.value).toBe("/data/out");
   });

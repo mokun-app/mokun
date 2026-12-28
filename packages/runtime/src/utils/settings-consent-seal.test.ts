@@ -64,12 +64,12 @@ describe("consent keys of a project settings file", () => {
 
     saveProjectSettings(
       root,
-      { ...defaultSettings, shellOsSandboxMode: "require", writeReviewMode: "all" },
+      { ...defaultSettings, shellSandboxDockerAccess: true, writeReviewMode: "all" },
       configDir
     );
 
     const loaded = loadProjectSettings(root, configDir);
-    expect(loaded.shellOsSandboxMode).toBe("require");
+    expect(loaded.shellSandboxDockerAccess).toBe(true);
     expect(loaded.writeReviewMode).toBe("all");
   });
 

@@ -10,7 +10,6 @@ import {
   noteSuppressedError,
   pruneStaleCompileCaches,
   recoverInterruptedRestore,
-  loadMcpAllowedTools,
   focusedProject,
   runStartupMigrations,
   ensureChatProjectIndex
@@ -108,7 +107,6 @@ export async function loadConfigDirState(
     process.env.MOKUN_DEFAULT_MODEL ?? ""
   );
 
-  ctx.mcpAllowedTools = loadMcpAllowedTools(ctx.configDir);
   const currentSelection = await ctx.selectionStore.load();
 
   return currentSelection;

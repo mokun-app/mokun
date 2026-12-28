@@ -3,10 +3,10 @@ import { CHAT_PANES, customizePanes } from "../../application/shell-modal.js";
 import { SETTINGS_NAV } from "./settings-categories.js";
 import {
   SETTINGS_SEARCH_ROWS,
-  customizeSearchHits,
   settingsCategoriesMatching,
   settingsSearchHits
 } from "./settings-search-index.js";
+import { customizeSearchHits } from "./customize-search-index.js";
 
 const codePanes = customizePanes("code").map((pane) => pane.id);
 const chatPanes = customizePanes("design").map((pane) => pane.id);

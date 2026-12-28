@@ -18,11 +18,8 @@ import {
 import { uiText } from "../../i18n/ui-text.js";
 import { modalSidebarMetrics } from "../../ui/theme/modal-sidebar-metrics.js";
 import { paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
-import {
-  ShellModalSidebarGroup,
-  ShellModalSidebarGroupLabel,
-  ShellModalSidebarRow
-} from "../shell/ShellModal.js";
+import { ShellModalSidebarGroup, ShellModalSidebarGroupLabel } from "../shell/ShellModal.js";
+import { ShellModalSidebarRow } from "../shell/ShellModalSidebarRow.js";
 import { SETTINGS_PAGE_MAX_WIDTH, SETTINGS_SECTION_GAP } from "./settings-metrics.js";
 
 export interface ProjectPaneContent {

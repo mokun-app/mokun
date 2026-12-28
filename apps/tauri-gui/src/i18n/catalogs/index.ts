@@ -26,6 +26,7 @@ import { localModels } from "./sections/local-models.js";
 import { memory } from "./sections/memory.js";
 import { projects } from "./sections/projects.js";
 import { shell } from "./sections/shell.js";
+import { shellSecurity } from "./sections/shell-security.js";
 import { sessions } from "./sections/sessions.js";
 import { chatTree } from "./sections/chat-tree.js";
 import { projectHome } from "./sections/project-home.js";
@@ -82,6 +83,7 @@ const SECTIONS = {
   memory,
   projects,
   shell,
+  shellSecurity,
   sessions,
   chatTree,
   projectHome,

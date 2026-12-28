@@ -83,6 +83,29 @@ function refuse(message: string): never {
   throw new IpcRequestError(403, `Method not allowed for companion client: ${message}`);
 }
 
+function offeredPrefixes(ask: PendingAsk): string[] {
+  return [...(ask.suggestedPrefixes ?? []), ...(ask.programPrefixes ?? [])];
+}
+
+/**
+ * `addAllowedCommands` as the runtime applies it: for the project of the ask the
+ * phone answers, unless the phone names every project. A phone app that sends no
+ * scope showed a choice that never said how far it reaches.
+ */
+export function translateCompanionAllow(
+  deps: Pick<IpcServerDeps, "liveSessionStores" | "store">,
+  params: unknown
+): unknown {
+  if (!isRecord(params) || params.scope === "global") return params;
+  const prefixes = stringList(params.prefixes);
+  const offering = pendingAsks(deps)
+    .filter(offersRemember)
+    .filter((ask) => prefixes.every((prefix) => offeredPrefixes(ask).includes(prefix)));
+  const ask =
+    offering.find((candidate) => candidate.toolCallId === params.toolCallId) ?? offering[0];
+  return { prefixes, scope: "project", ...(ask ? { toolCallId: ask.toolCallId } : {}) };
+}
+
 /**
  * `addAllowedCommands` / `allowMcpTools` from a phone: only what a parked ask offers.
  * Command prefixes must be among an ask's `suggestedPrefixes` or `programPrefixes`; MCP tool names must be the
@@ -98,10 +121,7 @@ export function assertCompanionRememberAllowed(
   const asks = pendingAsks(deps).filter(offersRemember);
   if (method === "addAllowedCommands") {
     const prefixes = stringList(input.prefixes);
-    const offered = asks.flatMap((ask) => [
-      ...(ask.suggestedPrefixes ?? []),
-      ...(ask.programPrefixes ?? [])
-    ]);
+    const offered = asks.flatMap(offeredPrefixes);
     if (prefixes.length === 0 || !prefixes.every((prefix) => offered.includes(prefix))) {
       refuse("addAllowedCommands may only confirm the command prefixes of the pending ask");
     }

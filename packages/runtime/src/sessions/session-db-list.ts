@@ -1,6 +1,29 @@
-import type { DatabaseSync } from "node:sqlite";
+import { existsSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+
+import { noteSuppressedError } from "../utils/unknown-error.js";
 import { previewSelect } from "./session-db-preview.js";
-import { prepared } from "./session-db.js";
+import { prepared, sessionDbPathFor } from "./session-db.js";
+
+/** Every folder a stored session ran in; empty when the database cannot be read. */
+export function storedWorkspaceRoots(sessionsDir: string): string[] {
+  const file = sessionDbPathFor(sessionsDir);
+  if (!existsSync(file)) return [];
+  try {
+    const db = new DatabaseSync(file, { readOnly: true });
+    try {
+      const rows = db
+        .prepare("SELECT DISTINCT workspace_root FROM sessions WHERE workspace_root IS NOT NULL")
+        .all() as Array<{ workspace_root: string }>;
+      return rows.map((row) => row.workspace_root);
+    } finally {
+      db.close();
+    }
+  } catch (error) {
+    noteSuppressedError("session-db-list.storedWorkspaceRoots", error, "probe");
+    return [];
+  }
+}
 
 /** The columns the sidebar reads — everything else stays out of the query. */
 export interface ListSessionRow {

@@ -15,13 +15,12 @@ import {
 import { resolveChatThinkingCapabilities } from "../../models/chat-thinking-capabilities.js";
 import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
 import { buildChatToolSettingsCatalog } from "../../tools/chat-tool-settings-catalog.js";
+import { addAllowedCommands, allowMcpTools } from "./settings-command-actions.js";
 import {
-  addAllowedCommand,
-  addAllowedCommands,
-  allowMcpTools,
-  listAllowedCommands,
-  removeAllowedCommands
-} from "./settings-command-actions.js";
+  listProjectOverrides,
+  listStandingGrants,
+  revokeStandingGrants
+} from "./standing-grant-actions.js";
 import {
   editPermissionRule,
   getOsSandboxStatus,
@@ -238,11 +237,11 @@ const SETTINGS_ACTIONS: Record<string, SettingsAction> = {
   trustImportedHooks: ({ deps }, params) => trustImportedHooks(deps, params),
   listSkillHookTrust: ({ deps }) => listSkillHookTrust(deps),
   revokeSkillHookTrust: ({ deps }, params) => revokeSkillHookTrust(deps, params),
-  addAllowedCommand: ({ deps }, params) => addAllowedCommand(deps, params),
   addAllowedCommands: ({ deps }, params) => addAllowedCommands(deps, params),
   allowMcpTools: ({ deps }, params) => allowMcpTools(deps, params),
-  removeAllowedCommands: ({ deps }, params) => removeAllowedCommands(deps, params),
-  listAllowedCommands: ({ deps }) => listAllowedCommands(deps)
+  listStandingGrants: ({ deps }, params) => listStandingGrants(deps, params),
+  revokeStandingGrants: ({ deps }, params) => revokeStandingGrants(deps, params),
+  listProjectOverrides: ({ deps }) => listProjectOverrides(deps)
 };
 
 export async function handleSettingsAction(

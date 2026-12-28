@@ -70,7 +70,9 @@ final class SettingsViewModel {
     var importedHooksApproving = false
     var importedHooksMessage: String?
     var importedHooksMessageIsError = false
-    var newCommandText: String = ""
+    /// The hooks file as saved runs; the note says why it does not.
+    var projectHooksAreTrusted = false
+    var projectHooksTrustNote: String?
     var skillHookApprovals: [SkillHookApproval] = []
     var skillHookApprovalsLoading = false
     var skillHookApprovalsError: String?

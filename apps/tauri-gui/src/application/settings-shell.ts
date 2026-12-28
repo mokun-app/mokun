@@ -80,7 +80,7 @@ export function shellProjectPresented(
   }
   if (surface === "code" && codeRoot) {
     return shellCodeHomeOpened({ ...state, modal: null }, codeRoot, {
-      section: sectionForPane(pane, "code")
+      section: sectionForPane(pane)
     });
   }
   const landing = pane ? projectLanding(pane) : firstProjectLanding(surface);

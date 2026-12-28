@@ -39,9 +39,7 @@ export function getProjectSettingsPath(workspaceRoot: string): string {
  * root's. Every key belongs to one of the layers above.
  */
 export const PROJECT_SCOPED_SETTING_KEYS = [
-  "mcpEnabled",
-  "skillsEnabled",
-  "shellAutoApprove",
+  ...GLOBAL_PROJECT_DEFAULT_KEYS,
   "autoMemoryEnabled",
   "projectKnowledgeEnabled",
   "projectRerankerEnabled",

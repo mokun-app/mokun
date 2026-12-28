@@ -186,7 +186,7 @@ struct CodeHomeKnowledgeTab: View {
     @Environment(WorkspaceEditorStore.self) private var editorStore
 
     var body: some View {
-        ProjectHomeSectionPage(tab: .knowledge, projectId: root, kind: .code) { section in
+        ProjectHomeSectionPage(tab: .knowledge, projectId: root) { section in
             switch section {
             case .instructions: SettingsPage { instructions }
             case .sources: sources
@@ -263,8 +263,10 @@ struct CodeHomeSettingsTab: View {
     let knowledge: KnowledgeIndexViewModel
     let actions: CodeWorkspaceActions
 
+    @Environment(MokunAPIService.self) private var apiService
+
     var body: some View {
-        ProjectHomeSectionPage(tab: .settings, projectId: root, kind: .code) { section in
+        ProjectHomeSectionPage(tab: .settings, projectId: root) { section in
             if section == .general {
                 SettingsPage { general }
             } else if scope == .attached {
@@ -273,6 +275,8 @@ struct CodeHomeSettingsTab: View {
                 CodeWorkspaceStartNotice(name: name, scope: scope) { Task { await actions.attach(root) } }
             }
         }
+        // Who decides each switch, for the marks in the list.
+        .task(id: scope) { if scope == .attached { _ = try? await apiService.listSkills() } }
     }
 
     private var general: some View {
@@ -295,15 +299,14 @@ struct CodeHomeSettingsTab: View {
                 SettingsPage {
                     if let settings {
                         ProjectMemorySettings(model: settings)
-                        ProjectIndexSettings(model: settings)
+                        ProjectIndexSettings(model: settings, index: knowledge)
+                        ProjectDocSyncSettings(model: settings)
                     } else {
                         MokunSpinner()
                     }
-                    KnowledgeIndexView(viewModel: knowledge, embedded: true)
                 }
             }
-        case .shell: SettingsView(embeddedPane: .security)
-        case .docsync: SettingsView(embeddedPane: .docsync)
+        case .shell: SettingsPage { ShellSecurityPage(level: .code) }
         default: EmptyView()
         }
     }

@@ -21,7 +21,7 @@ extension ChatInputView {
             dismissedPlan: dismissedPlan,
             armsKeys: viewModel.inputText.isEmpty,
             onAllow: { withPendingPermission { resolvePermissionAllow($0) } },
-            onAllowAlways: { prefixes in withPendingPermission { resolvePermissionAllowAlways(prefixes, $0) } },
+            onAllowAlways: { option in withPendingPermission { resolvePermissionAllowAlways(option, $0) } },
             onAllowAlwaysPath: { folder in withPendingPermission { resolvePermissionAllow($0, rememberPathPrefix: folder) } },
             onAllowAlwaysRule: { rule in withPendingPermission { resolvePermissionAllow($0, rememberRule: rule) } },
             onAllowAlwaysMode: { mode in withPendingPermission { resolvePermissionAllow($0, rememberMode: mode) } },
@@ -175,13 +175,14 @@ extension ChatInputView {
         }
     }
 
-    func resolvePermissionAllowAlways(_ prefixes: [String], _ pending: PendingPermission) {
+    func resolvePermissionAllowAlways(_ option: PermissionAlwaysOption, _ pending: PendingPermission) {
         permissionQueue.enqueue {
             do {
-                if pending.toolName.hasPrefix("mcp_") {
-                    _ = try await apiService.allowMcpTools(prefixes)
+                if option.kind == .mcpTool {
+                    _ = try await apiService.allowMcpTools(option.names)
                 } else {
-                    _ = try await apiService.addAllowedCommands(prefixes)
+                    _ = try await apiService.addAllowedCommands(
+                        option.names, scope: option.scope, toolCallId: pending.toolCallId)
                 }
                 let ok = try await apiService.resolvePermission(
                     allowed: true,

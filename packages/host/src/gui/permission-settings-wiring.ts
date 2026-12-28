@@ -12,6 +12,7 @@ import {
   describePermissionSettings,
   editPermissionSettingsRule,
   isEditablePermissionLayer,
+  isSiteGrantRule,
   loadPermissionSettings,
   noteSuppressedError,
   PermissionRuleFloor,
@@ -127,11 +128,18 @@ function removesKeptRule(
 export function permissionRulesIpcDeps(
   ctx: Pick<GuiRuntimeContext, "configDir" | "permissionPolicy" | "workspaceRoot">
 ): Pick<IpcServerDeps, "getPermissionRules" | "editPermissionRule"> {
-  const describe = () =>
-    describePermissionSettings(
+  const describe = () => {
+    const view = describePermissionSettings(
       ensurePermissionSettings(ctx, ctx.workspaceRoot) ??
         loadPermissionSettings({ configDir: ctx.configDir, workspaceRoot: ctx.workspaceRoot })
     );
+    const isSite = ({ source, decision, raw }: (typeof view.rules)[number]) =>
+      source === "user" && decision === "allow" && isSiteGrantRule(raw);
+    return {
+      ...view,
+      rules: view.rules.map((rule) => (isSite(rule) ? { ...rule, site: true as const } : rule))
+    };
+  };
   return {
     getPermissionRules: describe,
     editPermissionRule: (edit) => {

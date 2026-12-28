@@ -282,16 +282,14 @@ final class CodeWorkspaceTreeTests: XCTestCase {
         XCTAssertEqual(attached.facts, [.index(.files(12)), .linkedFolders(2)])
     }
 
-    func testHomeTabsAndSectionsDifferByKind() {
+    func testHomeTabsDifferByKindAndSectionsDoNot() {
         XCTAssertEqual(ProjectHomeTab.tabs(for: .code), [.chats, .changes, .knowledge, .settings])
         XCTAssertEqual(ProjectHomeTab.tabs(for: .chat), [.chats, .files, .knowledge, .settings])
-        XCTAssertEqual(
-            ProjectHomeTab.settings.sections(for: .code),
-            [.general, .mcp, .skills, .memorySearch, .shell, .docsync]
-        )
-        XCTAssertFalse(ProjectHomeTab.settings.sections(for: .code).contains(.danger), "nothing destructive to offer")
-        XCTAssertEqual(ProjectHomeSection.section(for: .security, kind: .code), .shell)
-        XCTAssertEqual(ProjectHomeSection.section(for: .security, kind: .chat), .general)
+        XCTAssertEqual(ProjectHomeTab.settings.sections, [.general, .mcp, .skills, .memorySearch, .shell])
+        for kind in [ProjectKind.code, .chat] {
+            XCTAssertEqual(ProjectHomeSection.section(for: .security, kind: kind), .shell)
+        }
+        XCTAssertEqual(ProjectHomeSection.section(for: .docsync, kind: .code), .memorySearch, "library docs are part of search")
     }
 
     // MARK: Client-side marks

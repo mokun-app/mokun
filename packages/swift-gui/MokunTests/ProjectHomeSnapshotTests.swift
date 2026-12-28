@@ -152,12 +152,8 @@ final class ProjectHomeSnapshotTests: XCTestCase {
         try await renderSection("home-4-settings-memory-search", .memorySearch)
     }
 
-    func testRenderSettingsDesign() async throws {
-        try await renderSection("home-4-settings-design", .design)
-    }
-
-    func testRenderSettingsDangerZone() async throws {
-        try await renderSection("home-4-settings-danger", .danger)
+    func testRenderSettingsShell() async throws {
+        try await renderSection("home-4-settings-shell", .shell)
     }
 
     /// A window too narrow for the list beside the section: the section list is the Settings window's menu.

@@ -66,7 +66,9 @@ export interface CodeHomeHostInput {
   support: CodeHomeSupport;
   /** The folder the window's runtime serves. */
   workspaceRoot: string;
-  customize: CustomizeSurface["content"];
+  customize: CustomizeSurface;
+  /** The sections in which the workspace decides something itself. */
+  ownSections: ReadonlySet<ProjectHomeSection>;
   startComposer: StartComposerPort;
   destinations: ChatDestinationCommands;
   platform: DesktopPlatform;
@@ -215,11 +217,14 @@ function codeHomeContent(c: HomeContentInput): ReactNode {
       tab={input.tab}
       section={c.section}
       env={c.sectionEnv}
+      ownSections={c.connected ? input.ownSections : NO_SECTIONS}
       notice={!c.connected && codeSectionNeedsRuntime(c.section) ? c.notice : null}
       onSelect={c.openSection}
     />
   );
 }
+
+const NO_SECTIONS: ReadonlySet<ProjectHomeSection> = new Set();
 
 export function CodeHomeHost(input: CodeHomeHostInput): JSX.Element {
   const { theme: mode, root, tab, support, commands, destinations } = input;
@@ -287,8 +292,8 @@ export function CodeHomeHost(input: CodeHomeHostInput): JSX.Element {
     instructionExcerpt: instruction.excerpt,
     revealLabel: input.revealLabel,
     customize: input.customize,
+    facts,
     memoryActions: panes.actions.memoryActions,
-    autoMemoryOff: facts.autoMemoryOff,
     onOpenInstructionFile: instruction.open,
     onCreateInstructionFile: instruction.create,
     onReveal: () => support.onReveal(folder),

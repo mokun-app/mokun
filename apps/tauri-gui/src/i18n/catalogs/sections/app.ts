@@ -841,18 +841,7 @@ const en = {
         deny: "Deny",
         ask: "Ask",
         allow: "Allow"
-      },
-      projectLocal: "Project (local)",
-      inSentence: {
-        managed: "managed",
-        user: "user",
-        project: "project",
-        local: "project (local)",
-        claudeImport: "claude code",
-        session: "session"
-      },
-      allowIgnored:
-        "Allow rules in the {{layer}} file are ignored — a project cannot grant itself access. Add allow rules to User instead."
+      }
     },
     pet: {
       idle: "Relaxing",
@@ -1802,18 +1791,7 @@ export const app: SectionCatalogs<typeof en> = {
           deny: "Verweigern",
           ask: "Nachfragen",
           allow: "Erlauben"
-        },
-        projectLocal: "Projekt (lokal)",
-        inSentence: {
-          managed: "Verwaltet",
-          user: "Benutzer",
-          project: "Projekt",
-          local: "Projekt (lokal)",
-          claudeImport: "Claude Code",
-          session: "Sitzung"
-        },
-        allowIgnored:
-          "Erlauben-Regeln in der Datei „{{layer}}“ werden ignoriert – ein Projekt kann sich nicht selbst Zugriff gewähren. Füge Erlauben-Regeln stattdessen bei „Benutzer“ hinzu."
+        }
       },
       pet: {
         idle: "Entspannt",
@@ -2780,18 +2758,7 @@ export const app: SectionCatalogs<typeof en> = {
           deny: "Denegar",
           ask: "Preguntar",
           allow: "Permitir"
-        },
-        projectLocal: "Proyecto (local)",
-        inSentence: {
-          managed: "administrado",
-          user: "de usuario",
-          project: "del proyecto",
-          local: "del proyecto (local)",
-          claudeImport: "de Claude Code",
-          session: "de sesión"
-        },
-        allowIgnored:
-          "Las reglas de permiso del archivo {{layer}} se ignoran: un proyecto no puede concederse acceso a sí mismo. Añade las reglas de permiso en Usuario."
+        }
       },
       pet: {
         idle: "Relajado",
@@ -3770,18 +3737,7 @@ export const app: SectionCatalogs<typeof en> = {
           deny: "Refuser",
           ask: "Confirmer",
           allow: "Autoriser"
-        },
-        projectLocal: "Projet (local)",
-        inSentence: {
-          managed: "géré",
-          user: "utilisateur",
-          project: "de projet",
-          local: "de projet (local)",
-          claudeImport: "Claude Code",
-          session: "de session"
-        },
-        allowIgnored:
-          "Les règles d’autorisation du fichier {{layer}} sont ignorées — un projet ne peut pas s’accorder lui-même l’accès. Ajoutez plutôt les règles d’autorisation dans Utilisateur."
+        }
       },
       pet: {
         idle: "Détendu",
@@ -4705,18 +4661,7 @@ export const app: SectionCatalogs<typeof en> = {
           deny: "拒绝",
           ask: "询问",
           allow: "允许"
-        },
-        projectLocal: "项目（本地）",
-        inSentence: {
-          managed: "托管",
-          user: "用户",
-          project: "项目",
-          local: "项目（本地）",
-          claudeImport: "Claude Code",
-          session: "会话"
-        },
-        allowIgnored:
-          "{{layer}}文件中的允许规则会被忽略——项目不能给自己授予访问权限。请改为在“用户”中添加允许规则。"
+        }
       },
       pet: {
         idle: "放松中",
@@ -5634,18 +5579,7 @@ export const app: SectionCatalogs<typeof en> = {
           deny: "拒否",
           ask: "確認",
           allow: "許可"
-        },
-        projectLocal: "プロジェクト（ローカル）",
-        inSentence: {
-          managed: "管理対象の",
-          user: "ユーザの",
-          project: "プロジェクトの",
-          local: "プロジェクト（ローカル）の",
-          claudeImport: "Claude Code の",
-          session: "セッションの"
-        },
-        allowIgnored:
-          "{{layer}} ファイルの許可ルールは無視されます。プロジェクトは自分自身にアクセス権を与えられません。許可ルールは「ユーザ」に追加してください。"
+        }
       },
       pet: {
         idle: "のんびり中",

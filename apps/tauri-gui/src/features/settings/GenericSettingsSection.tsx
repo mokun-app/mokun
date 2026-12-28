@@ -1,9 +1,8 @@
 /**
  * Schema-driven settings pane: loads the full settings record once, renders
  * the pane's sections (schema sections, bare groups and caller-owned slots)
- * with the shared Swift row vocabulary, and saves each changed key through
- * `saveSettingsPatch` (optimistic with rollback on failure; text fields debounce
- * like Swift's 180 ms `scheduleSave`). One component for every scalar pane in
+ * with the shared Swift row vocabulary, and saves each changed key
+ * (`use-settings-record.ts`). One component for every scalar pane in
  * the app and project pages — extend `settings-schema.ts`, not this file.
  * Slots may be render functions: they get the same record and `update`, so a
  * bespoke row (role model, chat folder) never loads a second settings copy.
@@ -12,9 +11,10 @@
  * Reference: `Settings/SettingsView+*.swift`.
  */
 
-import { Fragment, useEffect, useRef, useState, type JSX, type ReactNode } from "react";
-import { saveSettingsPatch, type SettingsRecordPort } from "./save-settings-patch.js";
-import { useDebouncedSave } from "./use-debounced-save.js";
+import { Fragment, useState, type JSX, type ReactNode } from "react";
+import type { SettingsRecordPort } from "./save-settings-patch.js";
+import type { OwnSwitches } from "./shell-security-port.js";
+import { useSettingsRecord } from "./use-settings-record.js";
 import { SettingsCard, SettingsPaneCard } from "../../ui/primitives/SettingsPaneCard.js";
 import { ChoiceGroup } from "../../ui/primitives/ChoiceGroup.js";
 import { EmptyState } from "../../ui/primitives/EmptyState.js";
@@ -92,8 +92,6 @@ export interface GenericSettingsSectionProps {
   mode: ThemeMode;
   category: SettingsCategorySchema;
   actions: GenericSettingsActions;
-  /** Measured desktop fact: the sandbox floor forbids lowering `require`. */
-  sandboxRequired?: boolean;
   /** Caller-owned content for `{ type: "slot" }` items and `{ slot }` entries. */
   slots?: Record<string, SettingsSlot>;
   onNavigate?: (target: SettingsDeepLinkTarget) => void;
@@ -101,84 +99,44 @@ export interface GenericSettingsSectionProps {
   onSecret?: ((key: string, value: string) => Promise<void>) | null;
   /** Read-only host state for `source: "host"` conditions. */
   facts?: Record<string, unknown>;
+  /** The title over a bare card, with what belongs at its right; without it the card stands alone. */
+  heading?: SettingsHeading | undefined;
+  /** A project's page: which switches it decides itself. */
+  own?: OwnSwitches | null | undefined;
+  /** Changes when the settings were rewritten elsewhere. */
+  version?: number | undefined;
+}
+
+export interface SettingsHeading {
+  title: string;
+  accessory?: ReactNode;
 }
 
 const NO_FACTS: Record<string, unknown> = {};
-
-const TEXT_SAVE_DEBOUNCE_MS = 180;
 
 export function GenericSettingsSection({
   mode,
   category,
   actions,
-  sandboxRequired = false,
   slots = {},
   onNavigate,
   onSecret = null,
-  facts = NO_FACTS
+  facts = NO_FACTS,
+  heading,
+  own,
+  version = 0
 }: GenericSettingsSectionProps): JSX.Element {
-  const [settings, setSettings] = useState<Record<string, unknown> | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { settings, loading, error, setError, commit } = useSettingsRecord(actions, version);
   const [secretDrafts, setSecretDrafts] = useState<Record<string, string>>({});
-  const textSave = useDebouncedSave(TEXT_SAVE_DEBOUNCE_MS);
-  const load = actions.load;
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    void load()
-      .then((value) => {
-        if (!cancelled) setSettings(value);
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(unknownErrorMessage(err));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [load]);
-
-  /** Keys changed and not sent yet: a debounced edit travels with the next save. */
-  const unsaved = useRef<Record<string, unknown>>({});
-
-  const persist = async (previous: Record<string, unknown>) => {
-    const patch = unsaved.current;
-    unsaved.current = {};
-    try {
-      await saveSettingsPatch(actions, patch);
-    } catch (err) {
-      setSettings(previous);
-      setError(unknownErrorMessage(err));
-    }
-  };
-
-  const commit = (
-    patch: Record<string, unknown>,
-    previous: Record<string, unknown>,
-    debounce: boolean
-  ): void => {
-    setSettings({ ...previous, ...patch });
-    unsaved.current = { ...unsaved.current, ...patch };
-    setError(null);
-    textSave.cancel();
-    if (debounce) textSave.schedule(() => void persist(previous));
-    else void persist(previous);
-  };
 
   const change = (field: SettingsField, value: unknown): void => {
     if (!settings) return;
     const next = applySettingsField(settings, field, value);
-    commit({ [field.key]: next[field.key] }, settings, field.control.kind === "text");
+    commit({ [field.key]: next[field.key] }, field.control.kind === "text");
   };
 
-  const update: SettingsRecordContext["update"] = (patch, options) => {
-    if (!settings) return;
-    commit(patch, settings, options?.debounce === true);
-  };
+  const update: SettingsRecordContext["update"] = (patch, options) =>
+    commit(patch, options?.debounce === true);
 
   const commitSecret = async (field: SettingsField): Promise<void> => {
     const value = secretDrafts[field.key] ?? "";
@@ -224,7 +182,7 @@ export function GenericSettingsSection({
         value={settings[field.key]}
         disabled={disabled}
         onChange={(value) => change(field, value)}
-        sandboxRequired={sandboxRequired}
+        own={own}
         secret={{
           draft: secretDrafts[field.key] ?? "",
           available: onSecret !== null,
@@ -287,9 +245,14 @@ export function GenericSettingsSection({
       return <Fragment key={`card-slot-${entry.slot}`}>{renderSlot(entry.slot)}</Fragment>;
     }
     if ("bare" in entry) {
-      return (
+      const rows = entry.items.map(renderItem);
+      return heading ? (
+        <SettingsPaneCard key={`bare-${entry.bare}`} mode={mode} {...heading}>
+          {rows}
+        </SettingsPaneCard>
+      ) : (
         <SettingsCard key={`bare-${entry.bare}`} mode={mode}>
-          {entry.items.map(renderItem)}
+          {rows}
         </SettingsCard>
       );
     }

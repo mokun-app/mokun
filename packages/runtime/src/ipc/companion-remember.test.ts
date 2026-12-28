@@ -5,6 +5,7 @@ import { createIpcActionRouter } from "./action-router.js";
 import { companionPathScope } from "./companion-path-scrub.js";
 import {
   assertCompanionRememberAllowed,
+  translateCompanionAllow,
   translateCompanionResolvePermission
 } from "./companion-remember.js";
 import type { IpcServerDeps } from "./ipc-server-deps.js";
@@ -94,6 +95,22 @@ describe("translateCompanionResolvePermission", () => {
       rememberPathPrefix: "build"
     }) as Record<string, unknown>;
     expect(out.rememberPathPrefix).toBe("/Users/ada/work/atlas/build");
+  });
+});
+
+describe("translateCompanionAllow", () => {
+  it("keeps an answer without a scope for the project of the ask it answers", () => {
+    const deps = depsWith(undefined, [ask()]);
+    expect(translateCompanionAllow(deps, { prefixes: ["npm test"] })).toEqual({
+      prefixes: ["npm test"],
+      scope: "project",
+      toolCallId: "t1"
+    });
+  });
+
+  it("lets the phone widen it to every project only by saying so", () => {
+    const everywhere = { prefixes: ["npm test"], scope: "global" };
+    expect(translateCompanionAllow(depsWith(ask()), everywhere)).toEqual(everywhere);
   });
 });
 

@@ -241,20 +241,20 @@ internal class Resolver(private val actions: CompanionActions, private val sessi
         RememberKind.Rule -> answer(true, id, "rememberRule", option.value)
         RememberKind.Path -> answer(true, id, "rememberPathPrefix", option.value)
         RememberKind.Mode -> answer(true, id, "rememberMode", option.value)
-        RememberKind.Prefix -> allowAfterSaving("addAllowedCommands", "prefixes", option, id)
-        RememberKind.McpTool -> allowAfterSaving("allowMcpTools", "toolNames", option, id)
+        RememberKind.Prefix -> allowAfterSaving("addAllowedCommands", commandParams(option, id), id)
+        RememberKind.McpTool -> allowAfterSaving("allowMcpTools", buildJsonObject { put("toolNames", stringArray(option.names)) }, id)
         // A scope this build cannot save is never silently dropped: the ask is answered for this once.
         RememberKind.Other -> answer(true, id).let { if (it == ApprovalOutcome.Answered) ApprovalOutcome.AllowedOnlyOnce else it }
     }
 
-    private suspend fun allowAfterSaving(method: String, key: String, option: RememberOption, id: String?): ApprovalOutcome {
-        val saved = save(method, key, option.names)
+    private suspend fun allowAfterSaving(method: String, params: JsonObject, id: String?): ApprovalOutcome {
+        val saved = save(method, params)
         val outcome = answer(true, id)
         return if (outcome == ApprovalOutcome.Answered && !saved) ApprovalOutcome.AllowedOnlyOnce else outcome
     }
 
-    private suspend fun save(method: String, key: String, names: List<String>): Boolean {
-        val reply = actions.call(method, buildJsonObject { put(key, stringArray(names)) }, sessionId) as? ActionReply.Answered ?: return false
+    private suspend fun save(method: String, params: JsonObject): Boolean {
+        val reply = actions.call(method, params, sessionId) as? ActionReply.Answered ?: return false
         return reply.isOk && ((reply.result as? JsonObject)?.get("success") as? JsonPrimitive)?.booleanOrNull == true
     }
 
@@ -267,6 +267,15 @@ internal class Resolver(private val actions: CompanionActions, private val sessi
             put("allowed", allowed)
             id?.let { put("toolCallId", it) }
             if (allowed && rememberKey != null && rememberValue != null) put(rememberKey, rememberValue)
+        }
+
+        /** A choice without a scope comes from a computer that knows only one list. */
+        internal fun commandParams(option: RememberOption, id: String?): JsonObject = buildJsonObject {
+            put("prefixes", stringArray(option.names))
+            option.scope?.let { scope ->
+                put("scope", scope)
+                id?.let { put("toolCallId", it) }
+            }
         }
 
         internal fun outcomeOf(reply: ActionReply): ApprovalOutcome {

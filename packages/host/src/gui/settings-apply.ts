@@ -38,7 +38,7 @@ import {
   withSessionThinkingState
 } from "@mokun/runtime";
 
-import { syncKnowledgeIndex } from "./project-knowledge-wiring.js";
+import { applyKnowledgeSwitches, syncKnowledgeIndex } from "./project-knowledge-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { withProviderListInvariants } from "./provider-list-invariants.js";
 
@@ -161,10 +161,7 @@ async function saveProjectScopedUpdate(
   if (Object.keys(changed).length === 0) return;
   persistProjectSettingsFor(ctx, root, changed);
   applySwitchEffects(ctx, root, Object.keys(changed));
-  if ("projectKnowledgeEnabled" in changed) await syncKnowledgeIndex(ctx);
-  if ("projectKnowledgeEnabled" in changed || "projectRerankerEnabled" in changed) {
-    ctx.projectKnowledgeFreshness?.sourcesChanged();
-  }
+  await applyKnowledgeSwitches(ctx, Object.keys(changed));
 }
 
 function syncInMemorySettingsFromGlobalProvider(ctx: GuiRuntimeContext): void {

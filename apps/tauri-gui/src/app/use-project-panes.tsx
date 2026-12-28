@@ -11,9 +11,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ChatStore } from "../application/chat-store.js";
 import { commandOutcomeOf, requireDone } from "../application/command-outcome.js";
 import { appScopedPort, projectScopedPort, type RuntimePort } from "../application/project-port.js";
+import { ownSections, type ProjectHomeSection } from "../application/project-home.js";
 import { isRecord } from "../domain/is-record.js";
+import { hasOwnListing, readOwnSwitchKeys } from "../domain/switch-origins.js";
+import type { OwnSwitches } from "../features/settings/shell-security-port.js";
 import { readKnowledgeIndexStatus } from "../domain/knowledge-index-presentation.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
+import { shellSecurityPane, type ShellSecurityEnv } from "./ShellSecurityPane.js";
 import type { SettingsSections } from "./use-settings-sections.js";
 import type { SchemaPaneDeps } from "./use-settings-surface.js";
 import {
@@ -29,32 +33,22 @@ export interface ProjectPaneEnv {
   theme: ThemeMode;
   customize: Omit<
     CustomizeSurfaceInput,
-    "chatStore" | "deps" | "sections" | "resources" | "sharedChatSpace" | "surface"
+    | "chatStore"
+    | "deps"
+    | "sections"
+    | "resources"
+    | "sharedChatSpace"
+    | "surface"
+    | "security"
+    | "memoryFollowsApp"
   >;
   schemaDeps: SchemaPaneDeps;
+  shellSecurity: ShellSecurityEnv;
   sections: SettingsSections;
   resources: Omit<
     ResourceNodesInput,
     "actions" | "workspaceRoot" | "sharedChatSpace" | "projectId" | "memoryEnabled"
   >;
-}
-
-/** Whether a project stores its own value of the switches, or follows the app (`switches.<key>.origin`). */
-export interface SwitchOverrides {
-  skillsOverridden: boolean;
-  mcpOverridden: boolean;
-}
-
-/** The overrides of one `listSkills` answer; null when the runtime sends no switches. */
-export function readSwitchOverrides(result: unknown): SwitchOverrides | null {
-  const switches = isRecord(result) && isRecord(result.switches) ? result.switches : null;
-  if (!switches) return null;
-  const projectOwns = (key: string): boolean =>
-    isRecord(switches[key]) && switches[key].origin === "project";
-  return {
-    skillsOverridden: projectOwns("skillsEnabled"),
-    mcpOverridden: projectOwns("mcpEnabled")
-  };
 }
 
 /** Whether the master switches of the lists below them are on (`switches.<key>.value`); on until read. */
@@ -74,17 +68,18 @@ export function readSwitchGates(result: unknown): SwitchGates {
   return { skillsOn: on("skillsEnabled"), mcpOn: on("mcpEnabled") };
 }
 
-/** The switches each pane's "Use the app setting" drops. */
-const OVERRIDE_KEYS = { skills: ["skillsEnabled"], mcp: ["mcpEnabled"] } as const;
+/** No list holds an entry only this project switched off. */
+const NO_OWN_LISTINGS = { skills: false, mcp: false };
 
 export interface ProjectPanes {
   port: RuntimePort;
-  /** A project's own values of the switches; null for the app and the shared space. */
-  overrides: SwitchOverrides | null;
+  /** The switches the project decides itself; null for the app and the shared space. */
+  own: OwnSwitches | null;
+  /** The sections of its home in which the project decides something itself. */
+  ownSections: ReadonlySet<ProjectHomeSection>;
   /** The master switches the Skills and Connectors lists dim under. */
   gates: SwitchGates;
-  clearOverride: (pane: keyof typeof OVERRIDE_KEYS) => Promise<void>;
-  /** Changes when the settings behind the panes were rewritten here: panes remount to read them. */
+  /** Changes when the settings behind the panes were rewritten here or elsewhere: they read them again. */
   settingsVersion: number;
   actions: UtilityActions;
   settings: {
@@ -95,6 +90,66 @@ export interface ProjectPanes {
   /** The scope's last loaded or saved `chatSpaceMemoryEnabled`; null until known. */
   memoryOn: boolean | null;
   content: CustomizeSurface["content"];
+  indexList: CustomizeSurface["indexList"];
+}
+
+interface SwitchOrigins {
+  own: OwnSwitches | null;
+  sections: ReadonlySet<ProjectHomeSection>;
+  gates: SwitchGates;
+  /** Changes when the switches were rewritten here or elsewhere. */
+  version: number;
+  reload: () => Promise<void>;
+}
+
+/** Where the switches of `port`'s scope come from, and the way back to the app's value. */
+function useSwitchOrigins(
+  port: RuntimePort,
+  withOverrides: boolean,
+  withSwitches: boolean,
+  skillsVersion: number | undefined
+): SwitchOrigins {
+  const [ownKeys, setOwnKeys] = useState<ReadonlySet<string> | null>(null);
+  const [ownListings, setOwnListings] = useState(NO_OWN_LISTINGS);
+  const [gates, setGates] = useState<SwitchGates>(SWITCHES_ON);
+  const [writes, setWrites] = useState(0);
+  const reload = useCallback(async () => {
+    const listed = await port.executeRaw("listSkills", undefined);
+    if (listed.kind !== "ok") return;
+    setOwnKeys(readOwnSwitchKeys(listed.result));
+    setGates(readSwitchGates(listed.result));
+    if (!withOverrides) return;
+    const servers = await port.executeRaw("listMcpServers", undefined);
+    setOwnListings({
+      skills: isRecord(listed.result) && hasOwnListing(listed.result.skills),
+      mcp:
+        servers.kind === "ok" && isRecord(servers.result) && hasOwnListing(servers.result.servers)
+    });
+  }, [port, withOverrides]);
+  // A change from anywhere (this window, another runtime process) bumps `skillsVersion`.
+  useEffect(() => {
+    if (withSwitches) void reload().catch(() => {});
+  }, [withSwitches, reload, skillsVersion]);
+  const followApp = useCallback(
+    async (key: string) => {
+      const current = async (): Promise<Record<string, unknown>> => {
+        const record = requireDone(
+          commandOutcomeOf(await port.executeRaw("getSettings", undefined))
+        );
+        return record as Record<string, unknown>;
+      };
+      await writeSettingsPatch(port, {}, current, { clearOverrides: [key] });
+      await reload();
+      setWrites((count) => count + 1);
+    },
+    [port, reload]
+  );
+  const own = useMemo<OwnSwitches | null>(
+    () => (withOverrides && ownKeys ? { keys: ownKeys, followApp } : null),
+    [withOverrides, ownKeys, followApp]
+  );
+  const sections = useMemo(() => ownSections(own?.keys, ownListings), [own, ownListings]);
+  return { own, sections, gates, version: writes + (skillsVersion ?? 0), reload };
 }
 
 /** What the home's overview and sections read through `port`: memories, settings and the index status. */
@@ -107,58 +162,36 @@ export function usePortPanes(
   | "settings"
   | "loadKnowledgeStatus"
   | "memoryOn"
-  | "overrides"
+  | "own"
+  | "ownSections"
   | "gates"
-  | "clearOverride"
   | "settingsVersion"
 > {
   const actions = useIpcActions(port);
   const [memoryOn, setMemoryOn] = useState<boolean | null>(null);
-  const [overrides, setOverrides] = useState<SwitchOverrides | null>(null);
-  const [settingsVersion, setSettingsVersion] = useState(0);
-  const [gates, setGates] = useState<SwitchGates>(SWITCHES_ON);
-  const withOverrides = options.overrides === true;
-  const withSwitches = withOverrides || options.gates === true;
-  const loadOverrides = useCallback(async () => {
-    const listed = await port.executeRaw("listSkills", undefined);
-    if (listed.kind !== "ok") return;
-    setOverrides(readSwitchOverrides(listed.result));
-    setGates(readSwitchGates(listed.result));
-  }, [port]);
-  // A change from anywhere (this window, another runtime process) bumps `skillsVersion`.
-  useEffect(() => {
-    if (withSwitches) void loadOverrides().catch(() => {});
-  }, [withSwitches, loadOverrides, options.skillsVersion]);
+  const withSwitches = options.overrides === true || options.gates === true;
+  const { own, sections, gates, version, reload } = useSwitchOrigins(
+    port,
+    options.overrides === true,
+    withSwitches,
+    options.skillsVersion
+  );
   const settings = useMemo<ProjectPanes["settings"]>(
     () => ({
       load: async () => {
         const outcome = await port.executeRaw("getSettings", undefined);
         const record = outcome.kind === "ok" && isRecord(outcome.result) ? outcome.result : null;
         if (record) setMemoryOn(record.chatSpaceMemoryEnabled === true);
-        if (withSwitches) await loadOverrides();
+        if (withSwitches) await reload();
         return record;
       },
       save: async (next, patch) => {
         await writeSettingsPatch(port, patch, () => next);
         if ("chatSpaceMemoryEnabled" in next) setMemoryOn(next.chatSpaceMemoryEnabled === true);
-        if (withSwitches) await loadOverrides();
+        if (withSwitches) await reload();
       }
     }),
-    [port, withSwitches, loadOverrides]
-  );
-  const clearOverride = useCallback(
-    async (pane: keyof typeof OVERRIDE_KEYS) => {
-      const current = async (): Promise<Record<string, unknown>> => {
-        const record = requireDone(
-          commandOutcomeOf(await port.executeRaw("getSettings", undefined))
-        );
-        return record as Record<string, unknown>;
-      };
-      await writeSettingsPatch(port, {}, current, { clearOverrides: [...OVERRIDE_KEYS[pane]] });
-      await loadOverrides();
-      setSettingsVersion((version) => version + 1);
-    },
-    [port, loadOverrides]
+    [port, withSwitches, reload]
   );
   const loadKnowledgeStatus = useMemo(
     () => async () => {
@@ -172,10 +205,10 @@ export function usePortPanes(
     settings,
     loadKnowledgeStatus,
     memoryOn,
-    overrides: withOverrides ? overrides : null,
+    own,
+    ownSections: sections,
     gates,
-    clearOverride,
-    settingsVersion: settingsVersion + (options.skillsVersion ?? 0)
+    settingsVersion: version
   };
 }
 
@@ -227,9 +260,22 @@ export function useProjectPanes(
     sections: env.sections,
     resources,
     sharedChatSpace: shared,
-    overrides: base.overrides,
-    onClearOverride: base.clearOverride,
-    settingsVersion: base.settingsVersion
+    own: base.own,
+    settingsVersion: base.settingsVersion,
+    memoryFollowsApp: true,
+    security:
+      scope === "project"
+        ? shellSecurityPane({
+            env: env.shellSecurity,
+            mode: env.theme,
+            level: "chat",
+            projectId: project.id,
+            platform: env.customize.platform,
+            homeDir: env.customize.homeDir,
+            version: base.settingsVersion,
+            onOpenAppSettings: () => env.customize.onOpenSettings("shell")
+          })
+        : undefined
   });
   return {
     port,
@@ -237,10 +283,11 @@ export function useProjectPanes(
     settings,
     loadKnowledgeStatus,
     memoryOn,
-    overrides: base.overrides,
+    own: base.own,
+    ownSections: base.ownSections,
     gates: base.gates,
-    clearOverride: base.clearOverride,
     settingsVersion: base.settingsVersion,
-    content: surface.content
+    content: surface.content,
+    indexList: surface.indexList
   };
 }

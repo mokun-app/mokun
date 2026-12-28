@@ -1,6 +1,6 @@
 /**
- * The app's own value of the project-scoped switches (`mcpEnabled`,
- * `skillsEnabled`, `shellAutoApprove`): one answer for Chat, Code and Design. A
+ * The app's own value of the project-scoped switches
+ * (`GLOBAL_PROJECT_DEFAULT_KEYS`): one answer for Chat, Code and Design. A
  * project resolves a switch as its stored override, else this value, else the
  * default; it stores one only to deviate. The values live in the app-wide
  * provider file (`global-provider-settings.ts`); every process writes them
@@ -18,9 +18,22 @@ import { GLOBAL_PROJECT_DEFAULT_KEYS } from "./global-setting-keys.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export type GlobalProjectDefaultKey = (typeof GLOBAL_PROJECT_DEFAULT_KEYS)[number];
+type AppSwitches = Partial<Pick<AppSettings, GlobalProjectDefaultKey>>;
 
-function validValue(value: unknown): boolean {
-  return typeof value === "boolean";
+/** What every switch is while the app file stores nothing for it. */
+const APP_DEFAULTS = {
+  mcpEnabled: defaultSettings.mcpEnabled,
+  skillsEnabled: defaultSettings.skillsEnabled,
+  shellAutoApprove: defaultSettings.shellAutoApprove,
+  shellOsSandboxMode: defaultSettings.shellOsSandboxMode ?? "off",
+  shellSandboxFullNetwork: defaultSettings.shellSandboxFullNetwork === true,
+  shellSandboxLocalServers: defaultSettings.shellSandboxLocalServers !== false
+} satisfies Record<GlobalProjectDefaultKey, unknown>;
+
+const SANDBOX_MODES: readonly unknown[] = ["off", "prefer", "require"];
+
+function validValue(key: GlobalProjectDefaultKey, value: unknown): boolean {
+  return key === "shellOsSandboxMode" ? SANDBOX_MODES.includes(value) : typeof value === "boolean";
 }
 
 function parseObject(text: string | undefined): Record<string, unknown> | undefined {
@@ -37,34 +50,27 @@ function parseObject(text: string | undefined): Record<string, unknown> | undefi
 }
 
 /** The switches the app file stores; a key it lacks (or holds in a wrong shape) is absent. */
-export function loadGlobalProjectDefaults(configDir: string): Partial<AppSettings> {
+export function loadGlobalProjectDefaults(configDir: string): AppSwitches {
   const file = getGlobalProviderSettingsPath(configDir);
   if (!existsSync(file)) return {};
   const raw = parseObject(readFileSync(file, "utf8")) ?? {};
   const picked: Record<string, unknown> = {};
   for (const key of GLOBAL_PROJECT_DEFAULT_KEYS) {
-    if (validValue(raw[key])) picked[key] = raw[key];
+    if (validValue(key, raw[key])) picked[key] = raw[key];
   }
   return picked;
 }
 
 /** The app's value of every switch: what the file stores, else the default. */
-export function resolveGlobalProjectDefaults(
-  configDir: string
-): Pick<AppSettings, GlobalProjectDefaultKey> {
-  const stored = loadGlobalProjectDefaults(configDir);
-  return {
-    mcpEnabled: stored.mcpEnabled ?? defaultSettings.mcpEnabled,
-    skillsEnabled: stored.skillsEnabled ?? defaultSettings.skillsEnabled,
-    shellAutoApprove: stored.shellAutoApprove ?? defaultSettings.shellAutoApprove
-  };
+export function resolveGlobalProjectDefaults(configDir: string): Required<AppSwitches> {
+  return { ...APP_DEFAULTS, ...loadGlobalProjectDefaults(configDir) };
 }
 
 /** The switches of `settings`, nothing else. */
-export function pickGlobalProjectDefaults(settings: Partial<AppSettings>): Partial<AppSettings> {
+export function pickGlobalProjectDefaults(settings: Partial<AppSettings>): AppSwitches {
   const picked: Record<string, unknown> = {};
   for (const key of GLOBAL_PROJECT_DEFAULT_KEYS) {
-    if (validValue(settings[key])) picked[key] = settings[key];
+    if (validValue(key, settings[key])) picked[key] = settings[key];
   }
   return picked;
 }

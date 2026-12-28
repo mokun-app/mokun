@@ -40,12 +40,10 @@ extension SettingsViewModel {
     /// "Use the app setting": drops this project's own value of `keys` so it follows the app again, then
     /// refetches what shows them (this pane, the skill and connector lists).
     func useAppSetting(_ keys: [SwitchKey], apiService: MokunAPIService) {
-        guard let root = apiService.projectScopeRoot, let current = settings else { return }
+        guard let root = apiService.projectScopeRoot else { return }
         Task { [weak self] in
             do {
-                _ = try await apiService.updateSettings(
-                    current, replaceAllowedCommands: false, workspaceRoot: root, clearOverrides: keys
-                )
+                try await apiService.patchSettings([:], followingApp: keys, root: root)
                 if let fresh = try? await apiService.refreshSettingsCache(projectRoot: root) { self?.settings = fresh }
                 await apiService.refetchSwitches()
             } catch {

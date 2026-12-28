@@ -256,7 +256,12 @@ describe("projectSnapshotForCompanion", () => {
 
   it("keeps a dialog the same object while it stays, and the local tier untouched", () => {
     const wire = baseSnapshot({
-      pendingPermission: { toolCallId: "c1", toolName: "t", reason: `in ${REPO}` }
+      pendingPermission: {
+        toolCallId: "c1",
+        toolName: "t",
+        reason: `in ${REPO}`,
+        presentation: { title: "Allow?", subtitle: "", alwaysLabel: "", alwaysOptions: [] }
+      }
     });
     const first = projectSnapshotForCompanion(wire, scope);
     const second = projectSnapshotForCompanion(wire, scope);

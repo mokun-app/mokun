@@ -66,7 +66,7 @@ final class ServicesStorageTests: XCTestCase {
                 "customProviders": [["id": "default", "name": "Custom", "baseUrl": "https://slot.example.invalid/v1", "apiKey": "sk-test-slot"]],
                 "theme": "dark",
             ],
-            root: nil, replaceAllowedCommands: false, clearOverrides: []
+            root: nil, replaceAllowedCommands: false
         )
         let settings = try XCTUnwrap(sent["settings"] as? [String: Any])
         XCTAssertNil(settings["customProviderBaseUrl"])

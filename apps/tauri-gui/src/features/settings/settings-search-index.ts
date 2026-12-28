@@ -1,13 +1,10 @@
 /**
  * Row-level settings search — replica of Swift `SettingsSearchIndex`
- * (`SettingsSearchIndex.swift`). Settings rows map to an app-wide category;
- * per-project rows map to a pane of the window's project group, so one search
- * finds both and lands on the right page. Matching: every whitespace token must
+ * (`SettingsSearchIndex.swift`). Every row maps to an app-wide category; a
+ * project's own rows are in `customize-search-index.ts`. Matching: every whitespace token must
  * occur in the row blob (title, subtitle, place, category search terms).
  */
 
-import type { CustomizePaneId } from "../../application/shell-modal.js";
-import { CUSTOMIZE_PANES } from "../../application/shell-modal.js";
 import {
   SETTINGS_NAV,
   settingsCategoryMatches,
@@ -27,26 +24,12 @@ export interface SettingsSearchHit {
   target?: ProviderPaneTarget;
 }
 
-export interface CustomizeSearchHit {
-  id: string;
-  pane: CustomizePaneId;
-  title: string;
-  subtitle: string | null;
-}
-
 const row = (
   id: string,
   category: SettingsCategoryId,
   title: string,
   subtitle: string | null = null
 ): SettingsSearchHit => ({ id, category, title, subtitle });
-
-const projectRow = (
-  id: string,
-  pane: CustomizePaneId,
-  title: string,
-  subtitle: string | null = null
-): CustomizeSearchHit => ({ id, pane, title, subtitle });
 
 export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
   row(
@@ -280,18 +263,21 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
     uiText("settings.searchRows.web.bundledBrowser.subtitle")
   ),
 
+  row("shell.sandbox", "shell", uiText("shellSecurity.sandbox.title")),
+  row("shell.internet", "shell", uiText("shellSecurity.internet.title")),
   row(
     "shell.allowlist",
     "shell",
-    uiText("settings.searchRows.shell.allowlist.title"),
+    uiText("shellSecurity.grants.title"),
     uiText("settings.searchRows.shell.allowlist.subtitle")
   ),
   row(
     "shell.permissionRules",
     "shell",
-    uiText("settings.searchRows.shell.permissionRules.title"),
+    uiText("shellSecurity.rules.title"),
     uiText("settings.searchRows.shell.permissionRules.subtitle")
   ),
+  row("shell.runEveryCommand", "shell", uiText("shellSecurity.autoApprove.title")),
 
   row("voice.voice", "voice", uiText("settings.searchRows.voice.voice.title")),
   row("voice.speed", "voice", uiText("settings.searchRows.voice.speed.title")),
@@ -396,70 +382,8 @@ export const SETTINGS_SEARCH_ROWS: readonly SettingsSearchHit[] = [
   )
 ];
 
-export const CUSTOMIZE_SEARCH_ROWS: readonly CustomizeSearchHit[] = [
-  projectRow(
-    "customize.memory.auto",
-    "memory",
-    uiText("settings.searchRows.customize.memory.auto.title"),
-    uiText("settings.searchRows.customize.memory.auto.subtitle")
-  ),
-  projectRow(
-    "customize.memory.chatSpace",
-    "memory",
-    uiText("settings.searchRows.customize.memory.chatSpace.title")
-  ),
-  projectRow(
-    "customize.index.search",
-    "index",
-    uiText("settings.searchRows.customize.index.search.title"),
-    uiText("settings.searchRows.customize.index.search.subtitle")
-  ),
-  projectRow(
-    "customize.index.rerank",
-    "index",
-    uiText("settings.searchRows.customize.index.rerank.title"),
-    uiText("settings.searchRows.customize.index.rerank.subtitle")
-  ),
-  projectRow(
-    "customize.security.sandbox",
-    "security",
-    uiText("settings.searchRows.customize.security.sandbox.title"),
-    uiText("settings.searchRows.customize.security.sandbox.subtitle")
-  ),
-  projectRow(
-    "customize.security.writes",
-    "security",
-    uiText("settings.searchRows.customize.security.writes.title"),
-    uiText("settings.searchRows.customize.security.writes.subtitle")
-  ),
-  projectRow(
-    "customize.security.hooks",
-    "security",
-    uiText("settings.searchRows.customize.security.hooks.title"),
-    "hooks.json"
-  ),
-  projectRow(
-    "customize.security.skillHooks",
-    "security",
-    uiText("settings.searchRows.customize.security.skillHooks.title")
-  ),
-  projectRow(
-    "customize.security.npm",
-    "security",
-    uiText("settings.searchRows.customize.security.npm.title"),
-    uiText("settings.searchRows.customize.security.npm.subtitle")
-  ),
-  projectRow("customize.mcp", "mcp", uiText("settings.searchRows.customize.mcp.title")),
-  projectRow("customize.skills", "skills", uiText("settings.searchRows.customize.skills.title")),
-  projectRow(
-    "customize.docsync",
-    "docsync",
-    CUSTOMIZE_PANES.docsync.title,
-    uiText("settings.searchRows.customize.docsync.subtitle")
-  )
-];
-
-function searchTokens(query: string): string[] {
+/** The words of a query; a row matches when it holds every one of them. */
+export function searchTokens(query: string): string[] {
   return query
     .trim()
     .toLowerCase()
@@ -474,13 +398,6 @@ function categoryEntry(id: SettingsCategoryId): SettingsCategoryEntry | undefine
 function settingsBlob(hit: SettingsSearchHit): string {
   const category = categoryEntry(hit.category);
   return [hit.title, hit.subtitle, category?.label, ...(category?.searchTerms ?? [])]
-    .filter((part): part is string => typeof part === "string")
-    .join(" ")
-    .toLowerCase();
-}
-
-function customizeBlob(hit: CustomizeSearchHit): string {
-  return [hit.title, hit.subtitle, CUSTOMIZE_PANES[hit.pane].title, hit.pane, "project"]
     .filter((part): part is string => typeof part === "string")
     .join(" ")
     .toLowerCase();
@@ -501,20 +418,6 @@ export function settingsSearchHits(
     return tokens.every((token) => blob.includes(token));
   });
   return [...rows, ...extra];
-}
-
-/** Project-group rows the current surface offers (Swift `customizeHits`). */
-export function customizeSearchHits(
-  query: string,
-  panes: readonly CustomizePaneId[]
-): CustomizeSearchHit[] {
-  const tokens = searchTokens(query);
-  if (tokens.length === 0) return [];
-  return CUSTOMIZE_SEARCH_ROWS.filter((hit) => {
-    if (!panes.includes(hit.pane)) return false;
-    const blob = customizeBlob(hit);
-    return tokens.every((token) => blob.includes(token));
-  });
 }
 
 /** Categories with a row hit first, then those matching by title / terms. */

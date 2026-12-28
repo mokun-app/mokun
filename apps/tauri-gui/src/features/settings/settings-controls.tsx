@@ -309,7 +309,7 @@ export function SettingsNote({
 }
 SettingsNote.settingsRole = "note" as const;
 
-/** Swift `SettingsInfoButton`: an ⓘ beside a row label that explains the choices. */
+/** Swift `SettingsInfoButton`: an ⓘ beside a row label; a section without a title is the whole text. */
 export function SettingsInfoGlyph({
   mode,
   title,
@@ -317,12 +317,12 @@ export function SettingsInfoGlyph({
 }: {
   mode: ThemeMode;
   title: string;
-  sections: ReadonlyArray<{ title: string; body: string }>;
+  sections: ReadonlyArray<{ title?: string; body: string }>;
 }): JSX.Element {
   const text = [
     title,
-    ...sections.map((section) =>
-      uiText("settings.common.infoSection", { title: section.title, body: section.body })
+    ...sections.map(({ title: name, body }) =>
+      name ? uiText("settings.common.infoSection", { title: name, body }) : body
     )
   ].join("\n");
   return (

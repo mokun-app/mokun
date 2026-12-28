@@ -100,6 +100,8 @@ export interface SessionShellGrants extends SandboxWideningStore {
    * next send of the same call is then what the result asked for, not a repeat.
    */
   takeSandboxRun(toolCallId: string): boolean;
+  /** The user took these back: the chat's next sandboxed run no longer reaches them. */
+  withdraw(widening: SandboxWidening): void;
   /** What the chat has learned and been told, for the next scope of the same chat (`restore`). */
   snapshot(): SessionShellGrantsState;
   /** The chat ended: its identity at the registry proxy goes with it. */
@@ -244,6 +246,12 @@ class SessionShellGrantsStore implements SessionShellGrants {
       for (const word of programsOf(prefix)) this.triedFirst.add(word);
     }
     return true;
+  };
+
+  withdraw = (widening: SandboxWidening): void => {
+    for (const file of widening.credentialFiles) this.wideningFiles.delete(file);
+    for (const host of widening.hosts) this.wideningHosts.delete(host);
+    this.epoch += 1;
   };
 
   gitGrants = (): string[] => [...this.gitGranted];

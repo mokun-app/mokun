@@ -81,6 +81,11 @@
       "use": "Skill / Hook / Runtime / Sandbox / Worktree / Checkpoint"
     },
     {
+      "id": "always-allowed",
+      "en": "always allowed",
+      "use": "Dauerhaft erlaubt"
+    },
+    {
       "id": "memory",
       "en": "memory (feature) / a memory",
       "use": "Erinnerungen / Erinnerung",

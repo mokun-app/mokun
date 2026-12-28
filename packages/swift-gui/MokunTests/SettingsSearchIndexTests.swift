@@ -3,10 +3,10 @@ import XCTest
 
 final class SettingsSearchIndexTests: XCTestCase {
     func testProjectSettingsAreFoundAsCustomizeHits() {
-        let hits = SettingsSearchIndex.customizeHits(matching: "reranker", panes: CustomizePane.chatPanes)
+        let hits = SettingsSearchIndex.customizeHits(matching: "reranker", for: .chat)
         XCTAssertEqual(hits.first?.pane, .index)
         XCTAssertEqual(
-            SettingsSearchIndex.customizeHits(matching: "remember", panes: CustomizePane.chatPanes).first?.pane,
+            SettingsSearchIndex.customizeHits(matching: "remember", for: .chat).first?.pane,
             .memory
         )
     }
@@ -21,12 +21,15 @@ final class SettingsSearchIndexTests: XCTestCase {
         let hits = SettingsSearchIndex.hits(matching: "semantic")
         XCTAssertEqual(hits.first { $0.id == "memory.onDeviceModels" }?.category, .memory)
         XCTAssertEqual(Set(hits.map(\.category)), [.memory])
-        XCTAssertTrue(SettingsSearchIndex.customizeHits(matching: "semantic", panes: CustomizePane.codePanes).isEmpty)
+        XCTAssertTrue(SettingsSearchIndex.customizeHits(matching: "semantic", for: .code).isEmpty)
     }
 
     func testCustomizeHitsOnlyOfferPanesTheModeHas() {
-        XCTAssertFalse(SettingsSearchIndex.customizeHits(matching: "sandbox", panes: CustomizePane.codePanes).isEmpty)
-        XCTAssertTrue(SettingsSearchIndex.customizeHits(matching: "sandbox", panes: CustomizePane.chatPanes).isEmpty)
+        XCTAssertFalse(SettingsSearchIndex.customizeHits(matching: "sandbox", for: .chat).isEmpty)
+        for codeOnly in ["hooks", "docsync"] {
+            XCTAssertFalse(SettingsSearchIndex.customizeHits(matching: codeOnly, for: .code).isEmpty, codeOnly)
+            XCTAssertTrue(SettingsSearchIndex.customizeHits(matching: codeOnly, for: .chat).isEmpty, codeOnly)
+        }
     }
 
     func testRowsFollowTheirControlsToTheirNewPages() {

@@ -284,44 +284,6 @@ describe("IpcServer", () => {
     expect(result).toEqual({ success: false, reason: "settings update unavailable" });
   });
 
-  it("removes allowed command prefixes", async () => {
-    let settings: AppSettings = {
-      ...defaultSettings,
-      allowedCommands: ["git", "sleep", "npm"]
-    };
-    const updateSettings = vi.fn(
-      async (next: AppSettings, options?: { replaceAllowedCommands?: boolean }) => {
-        settings = next;
-        expect(options?.replaceAllowedCommands).toBe(true);
-      }
-    );
-    const server = new IpcServer({
-      store: {
-        getState: vi.fn(),
-        setState: vi.fn()
-      } as any,
-      agentController: {} as any,
-      docsyncController: {} as any,
-      selectionStore: {} as any,
-      gateway: {} as any,
-      workspaceRoot: "/tmp/mokun",
-      getAvailableModels: () => [],
-      getWorkspaceSummary: () => "",
-      getSettings: () => settings,
-      changeSettings: async (
-        change: (current: AppSettings) => AppSettings,
-        options?: { replaceAllowedCommands?: boolean }
-      ) => updateSettings(change(settings), options)
-    } as any);
-
-    const result = await (server as any).actionRouter.execute("removeAllowedCommands", {
-      prefixes: ["sleep"]
-    });
-
-    expect(result).toEqual({ success: true });
-    expect(settings.allowedCommands).toEqual(["git", "npm"]);
-  });
-
   it("does not resolve stale permission approvals", async () => {
     let resolved: boolean | undefined;
     const clearPendingPermission = vi.fn();

@@ -8,8 +8,10 @@ import { defaultSettings } from "../../settings/default-settings.js";
 import { isShellCommandAllowed } from "./shell-allowlist-policy.js";
 import {
   allowShippedEverywhere,
+  changeProjectCommands,
   keepShippedInside,
   loadAllowedCommands,
+  loadProjectCommands,
   loadShippedEverywhere,
   updateAllowedCommands
 } from "./shell-allowlist-store.js";
@@ -140,5 +142,21 @@ describe("a shipped command the user allowed everywhere", () => {
     keepShippedInside(dir);
     expect(loadShippedEverywhere(dir)).toEqual([]);
     expect(loadAllowedCommands(dir)).toEqual([...shipped, "make lint"]);
+  });
+});
+
+describe("commands allowed in one project", () => {
+  it("survive every write of the app's list and leave with their last entry", () => {
+    const dir = configDirWith();
+    changeProjectCommands(dir, "/work/station", { add: ["npm test", "make lint"] });
+    changeProjectCommands(dir, "/work/harbour", { add: ["go test"] });
+    change(dir, (held) => [...held, "npm run"]);
+    allowShippedEverywhere(dir, ["cat"]);
+    keepShippedInside(dir);
+    expect(loadProjectCommands(dir, "/work/station")).toEqual(["npm test", "make lint"]);
+    expect(loadProjectCommands(dir, "/work/harbour")).toEqual(["go test"]);
+    changeProjectCommands(dir, "/work/harbour", { remove: ["go test"] });
+    expect(loadProjectCommands(dir, "/work/harbour")).toEqual([]);
+    expect(loadAllowedCommands(dir)).toEqual([...shipped, "npm run"]);
   });
 });

@@ -26,48 +26,9 @@ import {
   type PermissionRuleSource,
   type PermissionRulesView
 } from "../domain/permission-rules.js";
-import {
-  PROJECT_HOOKS_TRUST_STATES,
-  type ImportedProjectHooks,
-  type ProjectHooksPayload,
-  type ProjectHooksTrust
-} from "../features/settings/ProjectHooksSettings.js";
+import { readProjectHooksPayload, type ProjectHooksPayload } from "../domain/project-hooks.js";
 import { isRecord } from "../domain/is-record.js";
 import { uiText } from "../i18n/ui-text.js";
-
-function readProjectHooksTrust(value: unknown): ProjectHooksTrust | undefined {
-  if (!isRecord(value)) return undefined;
-  const state = PROJECT_HOOKS_TRUST_STATES.find((known) => known === value.state);
-  if (!state) return undefined;
-  return typeof value.hooksHash === "string" && value.hooksHash.length > 0
-    ? { state, hooksHash: value.hooksHash }
-    : { state };
-}
-
-/** Claude Code hooks imported read-only; a malformed block reads as absent. */
-function readImportedProjectHooks(value: unknown): ImportedProjectHooks | undefined {
-  if (!isRecord(value)) return undefined;
-  const trust = readProjectHooksTrust(value.trust);
-  return {
-    sources: Array.isArray(value.sources)
-      ? value.sources.filter((source): source is string => typeof source === "string")
-      : [],
-    json: typeof value.json === "string" ? value.json : "",
-    ...(trust ? { trust } : {})
-  };
-}
-
-function readProjectHooksPayload(result: unknown): ProjectHooksPayload {
-  const record = isRecord(result) ? result : {};
-  const trust = readProjectHooksTrust(record.trust);
-  const imported = readImportedProjectHooks(record.imported);
-  return {
-    path: typeof record.path === "string" ? record.path : "",
-    json: typeof record.json === "string" ? record.json : "",
-    ...(trust ? { trust } : {}),
-    ...(imported ? { imported } : {})
-  };
-}
 
 export interface SettingsExtrasCommands {
   listLspServers: () => Promise<LspServerView[]>;
@@ -87,9 +48,11 @@ export interface SettingsExtrasCommands {
   loadOfficePack: () => Promise<OfficePackStatusView | null>;
   installOfficePack: () => Promise<OfficePackStatusView | null>;
   removeOfficePack: () => Promise<OfficePackStatusView | null>;
-  loadAllowedCommands: () => Promise<string[]>;
-  addAllowedCommands: (prefixes: string[]) => Promise<{ success: boolean; reason?: string }>;
-  removeAllowedCommands: (prefixes: string[]) => Promise<{ success: boolean; reason?: string }>;
+  /** Remember command prefixes: for the project of the ask that is answered, or for every project. */
+  addAllowedCommands: (
+    prefixes: string[],
+    answer?: { scope: "project" | "global" | undefined; toolCallId: string }
+  ) => Promise<{ success: boolean; reason?: string }>;
   /** Persist MCP tool names into the runtime's always-allow list. */
   allowMcpTools: (toolNames: string[]) => Promise<{ success: boolean; reason?: string }>;
   loadProjectHooks: () => Promise<ProjectHooksPayload>;
@@ -208,19 +171,10 @@ export function useSettingsExtrasCommands(chatStore: ChatStore): SettingsExtrasC
     [officePackCall]
   );
 
-  const loadAllowedCommands = useCallback(async (): Promise<string[]> => {
-    const outcome = await chatStore.executeRaw("getSettings", undefined);
-    if (outcome.kind !== "ok" || !isRecord(outcome.result)) return [];
-    const value = outcome.result.allowedCommands;
-    return Array.isArray(value)
-      ? value.filter((entry): entry is string => typeof entry === "string")
-      : [];
-  }, [chatStore]);
-
   const mutateAllowList = useCallback(
     async (
-      method: "addAllowedCommands" | "removeAllowedCommands" | "allowMcpTools",
-      params: { prefixes: string[] } | { toolNames: string[] }
+      method: "addAllowedCommands" | "allowMcpTools",
+      params: Record<string, unknown>
     ): Promise<{ success: boolean; reason?: string }> => {
       const outcome = await chatStore.executeRaw(method, params);
       if (outcome.kind !== "ok" || !isRecord(outcome.result)) {
@@ -238,12 +192,10 @@ export function useSettingsExtrasCommands(chatStore: ChatStore): SettingsExtrasC
   );
 
   const addAllowedCommands = useCallback(
-    (prefixes: string[]) => mutateAllowList("addAllowedCommands", { prefixes }),
-    [mutateAllowList]
-  );
-
-  const removeAllowedCommands = useCallback(
-    (prefixes: string[]) => mutateAllowList("removeAllowedCommands", { prefixes }),
+    (
+      prefixes: string[],
+      answer?: { scope: "project" | "global" | undefined; toolCallId: string }
+    ) => mutateAllowList("addAllowedCommands", { prefixes, ...answer }),
     [mutateAllowList]
   );
 
@@ -346,9 +298,7 @@ export function useSettingsExtrasCommands(chatStore: ChatStore): SettingsExtrasC
     loadOfficePack,
     installOfficePack,
     removeOfficePack,
-    loadAllowedCommands,
     addAllowedCommands,
-    removeAllowedCommands,
     allowMcpTools,
     loadProjectHooks,
     saveProjectHooks,

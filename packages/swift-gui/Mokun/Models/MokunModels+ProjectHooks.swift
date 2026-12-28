@@ -93,3 +93,50 @@ struct ImportedProjectHooks: Codable, Equatable {
     }
 }
 
+
+/// One command of a hooks file, with the moment it runs.
+struct ProjectHookEntry: Equatable, Identifiable {
+    let id: Int
+    let event: String
+    let command: String
+
+    /// The commands of a hooks file in the order the agent's work reaches them; none for a file switched off or
+    /// one that does not parse.
+    static func entries(json: String) -> [ProjectHookEntry] {
+        guard let config = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
+              config["enabled"] as? Bool != false,
+              let events = config["hooks"] as? [String: Any] else { return [] }
+        let order = Moment.allCases.map(\.rawValue)
+        let names = events.keys.sorted { (order.firstIndex(of: $0) ?? order.count, $0) < (order.firstIndex(of: $1) ?? order.count, $1) }
+        let commands = names.flatMap { event in
+            (events[event] as? [[String: Any]] ?? [])
+                .flatMap { $0["hooks"] as? [[String: Any]] ?? [] }
+                .compactMap { ($0["command"] as? String).map { (event, $0) } }
+        }
+        return commands.enumerated().map { ProjectHookEntry(id: $0.offset, event: $0.element.0, command: $0.element.1) }
+    }
+
+    var moment: String { Moment(rawValue: event)?.title ?? event }
+
+    private enum Moment: String, CaseIterable {
+        case sessionStart = "SessionStart"
+        case userPromptSubmit = "UserPromptSubmit"
+        case preToolUse = "PreToolUse"
+        case postToolUse = "PostToolUse"
+        case postToolUseFailure = "PostToolUseFailure"
+        case postToolBatch = "PostToolBatch"
+        case stop = "Stop"
+
+        var title: String {
+            switch self {
+            case .sessionStart: return String(localized: "When a chat starts")
+            case .userPromptSubmit: return String(localized: "With every message you send")
+            case .preToolUse: return String(localized: "Before a tool runs")
+            case .postToolUse: return String(localized: "After a tool has run")
+            case .postToolUseFailure: return String(localized: "After a tool has failed")
+            case .postToolBatch: return String(localized: "After several tools have run")
+            case .stop: return String(localized: "When an answer is finished")
+            }
+        }
+    }
+}

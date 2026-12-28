@@ -34,8 +34,18 @@ describe("app value of the project switches", () => {
     expect(resolveGlobalProjectDefaults(configDir)).toEqual({
       mcpEnabled: defaultSettings.mcpEnabled,
       skillsEnabled: defaultSettings.skillsEnabled,
-      shellAutoApprove: false
+      shellAutoApprove: false,
+      shellOsSandboxMode: defaultSettings.shellOsSandboxMode,
+      shellSandboxFullNetwork: false,
+      shellSandboxLocalServers: true
     });
+  });
+
+  it("stores a sandbox mode and ignores a value that is none", async () => {
+    const configDir = await makeTempDir("mokun-defaults-cfg-");
+    updateGlobalProjectDefaults(configDir, { shellOsSandboxMode: "require" });
+    updateGlobalProjectDefaults(configDir, { shellOsSandboxMode: "sometimes" as never });
+    expect(loadGlobalProjectDefaults(configDir)).toEqual({ shellOsSandboxMode: "require" });
   });
 
   it("stores a switch beside the provider slice and keeps the rest of the file", async () => {

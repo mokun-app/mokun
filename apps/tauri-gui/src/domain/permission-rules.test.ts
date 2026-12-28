@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_PERMISSION_RULES,
   isPermissionRuleRemovable,
-  permissionRuleDraftBlockedReason,
+  draftDecisions,
   permissionRuleSourceLabel,
   permissionRuleSourceMayGrant,
   readPermissionRules
@@ -99,9 +99,10 @@ describe("readPermissionRules", () => {
     expect(
       isPermissionRuleRemovable(view, { raw: "Bash", decision: "deny", source: "project" })
     ).toBe(false);
-    expect(permissionRuleDraftBlockedReason(view, "allow", "local")).toMatch(/ignored/);
-    expect(permissionRuleDraftBlockedReason(view, "allow", "user")).toBeUndefined();
-    expect(permissionRuleDraftBlockedReason(view, "deny", "local")).toBeUndefined();
+    // Only the app can allow, so a project is not offered it.
+    expect([...draftDecisions(view, "local")].sort()).toEqual(["ask", "deny"]);
+    expect([...draftDecisions(view, "user")].sort()).toEqual(["allow", "ask", "deny"]);
+    expect(draftDecisions(view, "project")).toEqual([]);
   });
 
   it("lets a rule only this computer still holds be removed, from a layer not edited here", () => {

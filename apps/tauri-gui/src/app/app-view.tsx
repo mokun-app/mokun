@@ -54,7 +54,7 @@ function codeHomeNode(model: AppModel, workspaceRoot: string): JSX.Element | nul
       commands={commands}
       support={chrome.codeHome}
       workspaceRoot={workspaceRoot}
-      customize={dialogs.customizeSurface.content}
+      {...dialogs.codeHome}
       startComposer={surfaces.startComposer}
       destinations={surfaces.destinations.commands}
       platform={capabilities.platform}

@@ -1,18 +1,14 @@
 /**
- * Project-group panes as schema data — replica of Swift
- * `SettingsView+Project.swift` / `SettingsView+Shell.swift` (what the open
- * project decides for itself; stored in its `.mokun/settings.json`). Types and
+ * Project panes as schema data (Swift `ProjectSettingsSections.swift`): the switches a project can decide
+ * itself. Shell & security is `ShellSecurityPage.tsx`. Types and
  * the renderer contract live in `settings-schema.ts`; app-wide panes stay there.
  */
 
 import type {
   SettingsCategorySchema,
   SettingsCondition,
-  SettingsDeepLinkTarget,
-  SettingsField,
-  SettingsItem
+  SettingsField
 } from "./settings-schema.js";
-import { opts } from "./schema-options.js";
 import { uiText } from "../../i18n/ui-text.js";
 
 const toggleCard = (
@@ -28,11 +24,6 @@ const toggleCard = (
   ...(disabledWhen ? { disabledWhen } : {}),
   ...(visibleWhen ? { visibleWhen } : {})
 });
-
-/** The platform the client reports (`ClientCapabilities.platform`), as a host fact. */
-const onPlatform = (platform: string): SettingsCondition[] => [
-  { key: "platform", source: "host", equals: platform }
-];
 
 const inSharedSpace: SettingsCondition[] = [
   { key: "sharedChatSpace", source: "host", truthy: true }
@@ -52,34 +43,6 @@ function appOrProjectSwitch(
     toggleCard(key, copy.project[0], copy.project[1], undefined, inProject)
   ];
 }
-
-/** Host fact: the project stores its own value of the switches behind `originKey`. */
-const overridden = (originKey: string, truthy: boolean): SettingsCondition[] => [
-  ...inProject,
-  { key: originKey, source: "host", truthy }
-];
-
-/**
- * What a project says about an inherited resource: the one pointer back to the app page that also
- * applies to it, or — once the project has its own value — that, with the way back (`overrideNote`).
- */
-function inheritanceNotes(
-  originKey: string,
-  text: string,
-  link: { label: string; target: SettingsDeepLinkTarget }
-): SettingsItem[] {
-  return [
-    {
-      type: "note",
-      text,
-      visibleWhen: overridden(originKey, false),
-      link
-    },
-    { type: "slot", id: "overrideNote", visibleWhen: overridden(originKey, true) }
-  ];
-}
-
-const sandboxOff: SettingsCondition[] = [{ key: "shellOsSandboxMode", equals: "off" }];
 
 /** Project-group panes (Swift `SettingsView+Project.swift`). */
 export const CUSTOMIZE_SCHEMA_PANES: readonly SettingsCategorySchema[] = [
@@ -158,148 +121,6 @@ export const CUSTOMIZE_SCHEMA_PANES: readonly SettingsCategorySchema[] = [
     ]
   },
   {
-    id: "security",
-    cards: [
-      {
-        id: "shell-commands",
-        title: uiText("settings.project.shell.title"),
-        subtitle: uiText("settings.project.shell.subtitle"),
-        items: [
-          toggleCard(
-            "shellAutoApprove",
-            uiText("settings.project.shell.autoApprove"),
-            uiText("settings.project.shell.autoApproveDetail")
-          ),
-          {
-            key: "shellOsSandboxMode",
-            label: uiText("settings.project.shell.sandbox"),
-            control: {
-              kind: "picker",
-              options: opts(
-                ["prefer", uiText("settings.project.shell.whenAvailable")],
-                ["require", uiText("settings.common.always")],
-                ["off", uiText("settings.common.off")]
-              )
-            }
-          },
-          // Each OS names only its own sandbox.
-          {
-            type: "note",
-            text: uiText("settings.project.shell.sandboxNoteMacos"),
-            visibleWhen: onPlatform("macos")
-          },
-          {
-            type: "note",
-            text: uiText("settings.project.shell.sandboxNoteLinux"),
-            visibleWhen: onPlatform("linux")
-          },
-          {
-            type: "note",
-            text: uiText("settings.project.shell.sandboxNoteWindows"),
-            visibleWhen: onPlatform("windows")
-          },
-          {
-            type: "slot",
-            id: "sandboxStatus",
-            visibleWhen: [{ key: "shellOsSandboxMode", notEquals: "off" }]
-          },
-          // The registry allowlist and localhost differ per OS sandbox, so does the copy.
-          toggleCard(
-            "shellSandboxFullNetwork",
-            uiText("settings.project.shell.network"),
-            uiText("settings.project.shell.networkDetail"),
-            sandboxOff,
-            onPlatform("macos")
-          ),
-          toggleCard(
-            "shellSandboxFullNetwork",
-            uiText("settings.project.shell.network"),
-            uiText("settings.project.shell.networkDetailLinux"),
-            sandboxOff,
-            onPlatform("linux")
-          ),
-          toggleCard(
-            "shellSandboxFullNetwork",
-            uiText("settings.project.shell.network"),
-            uiText("settings.project.shell.networkDetailWindows"),
-            sandboxOff,
-            onPlatform("windows")
-          ),
-          // Only the macOS profile has a local-servers rule; the other sandboxes ignore it.
-          toggleCard(
-            "shellSandboxLocalServers",
-            uiText("settings.project.shell.localServers"),
-            uiText("settings.project.shell.localServersDetail"),
-            sandboxOff,
-            onPlatform("macos")
-          ),
-          // Windows has no Docker opt-in to give: the toggle is not offered there.
-          toggleCard(
-            "shellSandboxDockerAccess",
-            uiText("settings.project.shell.dockerAccess"),
-            uiText("settings.project.shell.dockerAccessDetail"),
-            sandboxOff,
-            onPlatform("macos")
-          ),
-          toggleCard(
-            "shellSandboxDockerAccess",
-            uiText("settings.project.shell.dockerAccess"),
-            uiText("settings.project.shell.dockerAccessDetailLinux"),
-            sandboxOff,
-            onPlatform("linux")
-          ),
-          {
-            key: "shellSandboxFilesystem",
-            label: uiText("settings.project.shell.files"),
-            control: {
-              kind: "picker",
-              options: opts(
-                ["workspace-write", uiText("settings.project.shell.canChange")],
-                ["read-only", uiText("settings.project.shell.readOnly")]
-              )
-            },
-            disabledWhen: sandboxOff
-          }
-        ]
-      },
-      {
-        // Desktop extra (no Swift row): the runtime's per-project write-review gate.
-        id: "file-writes",
-        title: uiText("settings.project.writes.title"),
-        subtitle: uiText("settings.project.writes.subtitle"),
-        items: [
-          {
-            key: "writeReviewMode",
-            label: uiText("settings.project.writes.ask"),
-            help: uiText("settings.project.writes.askHelp"),
-            control: {
-              kind: "menu",
-              options: opts(
-                ["off", uiText("settings.project.writes.never"), "lightning"],
-                ["risky", uiText("settings.project.writes.risky"), "warning"],
-                ["all", uiText("settings.project.writes.every"), "shield"]
-              )
-            }
-          }
-        ]
-      },
-      {
-        id: "dependencies",
-        title: uiText("settings.project.deps.title"),
-        subtitle: uiText("settings.project.deps.subtitle"),
-        items: [
-          toggleCard(
-            "npmIgnoreScripts",
-            uiText("settings.project.deps.blockScripts"),
-            uiText("settings.project.deps.blockScriptsDetail")
-          )
-        ]
-      },
-      { slot: "projectHooks" },
-      { slot: "skillHookApprovals" }
-    ]
-  },
-  {
     id: "mcp",
     cards: [
       {
@@ -314,10 +135,6 @@ export const CUSTOMIZE_SCHEMA_PANES: readonly SettingsCategorySchema[] = [
               uiText("settings.project.mcp.enable"),
               uiText("settings.project.mcp.enableDetail")
             ]
-          }),
-          ...inheritanceNotes("mcpOverridden", uiText("settings.project.mcp.appNote"), {
-            label: uiText("settings.project.mcp.openApp"),
-            target: "connectors"
           })
         ]
       }
@@ -338,10 +155,6 @@ export const CUSTOMIZE_SCHEMA_PANES: readonly SettingsCategorySchema[] = [
               uiText("settings.project.skills.enable"),
               uiText("settings.project.skills.enableDetail")
             ]
-          }),
-          ...inheritanceNotes("skillsOverridden", uiText("settings.project.skills.appNote"), {
-            label: uiText("settings.project.skills.openApp"),
-            target: "skills"
           })
         ]
       }
@@ -357,7 +170,8 @@ export const CUSTOMIZE_SCHEMA_PANES: readonly SettingsCategorySchema[] = [
             "docSyncEnabled",
             uiText("settings.project.docsync.enable"),
             uiText("settings.project.docsync.enableDetail")
-          )
+          ),
+          { type: "slot", id: "libraries" }
         ]
       }
     ]

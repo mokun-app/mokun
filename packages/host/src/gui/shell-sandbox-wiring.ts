@@ -11,6 +11,7 @@
 import {
   applyShellSandboxSettings,
   configuredModelEndpointUrls,
+  projectSettingsFor,
   protectSandboxLoopbackUrl,
   type AppSettings
 } from "@mokun/runtime";
@@ -41,19 +42,21 @@ export function effectiveShellSandboxSettings(
 
 /**
  * Sync the process-wide sandbox config (call before tool execution / asks).
+ * A code runtime serves one project, whose own choice counts; a chat runtime
+ * serves several with this one config, so there the app's does.
  * `modelEndpointUrl`: where the session's model is served, and every model
  * endpoint the settings configure — a local model server is a loopback
  * service the sandboxed shell must not reach. No port is guessed: only the
  * endpoints this wiring knows.
  */
 export function applyEffectiveShellSandbox(
-  ctx: {
-    settings: AppSettings;
+  ctx: Parameters<typeof projectSettingsFor>[0] & {
     headlessRun?: HeadlessRunPolicy | undefined;
   },
   modelEndpointUrl?: string
 ): void {
-  applyShellSandboxSettings(effectiveShellSandboxSettings(ctx.settings, ctx.headlessRun));
+  const settings = ctx.isChatMode ? ctx.settings : projectSettingsFor(ctx, ctx.workspaceRoot);
+  applyShellSandboxSettings(effectiveShellSandboxSettings(settings, ctx.headlessRun));
   for (const url of [modelEndpointUrl, ...configuredModelEndpointUrls(ctx.settings)]) {
     if (url) protectSandboxLoopbackUrl(url);
   }

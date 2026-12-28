@@ -215,6 +215,8 @@ export interface AgentState {
         suggestedPrefixes?: string[];
         /** Programs the dialog may allow every command of; the card's `program` choice carries them. */
         programPrefixes?: string[];
+        /** The chat belongs to no project: "in this project" reads as the general chats. */
+        generalChats?: true;
         /**
          * Set when `shell-safety-policy.ts` flagged the command (destructive,
          * or credential-touching). The dialog must show it prominently and must

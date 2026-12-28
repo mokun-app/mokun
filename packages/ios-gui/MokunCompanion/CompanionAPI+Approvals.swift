@@ -43,11 +43,21 @@ extension CompanionAPI {
             case .mode:
                 return await resolvePermission(allowed: true, toolCallId: id, rememberMode: option.value)
             case .prefix:
-                return await allowAfterSaving("addAllowedCommands", params: ["prefixes": option.names], toolCallId: id)
+                return await allowAfterSaving(
+                    "addAllowedCommands", params: Self.allowCommandsParams(option, toolCallId: id), toolCallId: id)
             case .mcpTool:
                 return await allowAfterSaving("allowMcpTools", params: ["toolNames": option.names], toolCallId: id)
             }
         }
+    }
+
+    /// A choice without a scope comes from a computer that knows only one list.
+    nonisolated static func allowCommandsParams(_ option: PermissionAlwaysOption, toolCallId: String?) -> [String: Any] {
+        var params: [String: Any] = ["prefixes": option.names]
+        guard let scope = option.scope else { return params }
+        params["scope"] = scope
+        params["toolCallId"] = toolCallId
+        return params
     }
 
     private func allowAfterSaving(_ method: String, params: [String: Any], toolCallId: String?) async -> ApprovalOutcome {

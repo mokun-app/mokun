@@ -30,6 +30,12 @@ export type {
 } from "./agent/index.js";
 export type { StreamingTelemetryCallbacks } from "./provider/openai-compatible-gateway.js";
 export { createPermissionMiddleware } from "./agent/permission/permission-middleware.js";
+export {
+  isSiteGrantRule,
+  listAppGrants,
+  listProjectGrants,
+  revokeStoredGrants
+} from "./agent/permission/standing-grants.js";
 export { type PermissionController } from "./agent/permission/permission-ask-types.js";
 export {
   createSessionShellGrants,

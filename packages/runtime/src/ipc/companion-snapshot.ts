@@ -1,5 +1,6 @@
 /** The companion form of the state snapshot: no Mac location in it. */
 
+import type { PermissionAlwaysOption } from "../contracts/permission-presentation.js";
 import {
   companionPathLabel,
   companionPathScope,
@@ -24,6 +25,19 @@ function projectedOnce<T extends object>(
   return result;
 }
 
+/**
+ * A phone lists the choices flat, so of a command's choices it gets the two ends:
+ * the narrow one for this project and the wide one for every project.
+ */
+function companionAlwaysOptions(options: readonly PermissionAlwaysOption[]) {
+  const scoped = options.filter((option) => option.scope !== undefined);
+  const kept = new Set([
+    scoped.find((option) => option.scope === "project"),
+    scoped.findLast((option) => option.scope === "global")
+  ]);
+  return options.filter((option) => option.scope === undefined || kept.has(option));
+}
+
 /** What the phone's approval chip reads: the ask's text without a Mac location, a remember target as a label. */
 function companionPermission(
   ask: NonNullable<StateSnapshot["pendingPermission"]>,
@@ -31,7 +45,10 @@ function companionPermission(
 ): NonNullable<StateSnapshot["pendingPermission"]> {
   const { rememberPathPrefix, ...rest } = ask;
   const scrubbed = scrubCompanionValue(rest, scope);
-  if (rememberPathPrefix === undefined) return scrubbed;
+  const alwaysOptions = companionAlwaysOptions(scrubbed.presentation.alwaysOptions);
+  if (rememberPathPrefix === undefined) {
+    return { ...scrubbed, presentation: { ...scrubbed.presentation, alwaysOptions } };
+  }
   const label = companionPathLabel(rememberPathPrefix, scope);
   // The phone sends the folder back as the label it saw (`companion-remember.ts`).
   return {
@@ -39,7 +56,7 @@ function companionPermission(
     rememberPathPrefix: label,
     presentation: {
       ...scrubbed.presentation,
-      alwaysOptions: scrubbed.presentation.alwaysOptions.map((option) =>
+      alwaysOptions: alwaysOptions.map((option) =>
         option.kind === "path" ? { ...option, value: label } : option
       )
     }

@@ -130,11 +130,11 @@ export const IPC_SETTINGS_METHODS = new Set<IpcMethod>([
   "removePermissionRule",
   "listSkillHookTrust",
   "revokeSkillHookTrust",
-  "addAllowedCommand",
   "addAllowedCommands",
   "allowMcpTools",
-  "removeAllowedCommands",
-  "listAllowedCommands"
+  "listStandingGrants",
+  "revokeStandingGrants",
+  "listProjectOverrides"
 ]);
 
 export const IPC_PROVIDER_METHODS = new Set<IpcMethod>([

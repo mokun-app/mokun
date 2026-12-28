@@ -6,7 +6,7 @@
  */
 
 import { uiText } from "../i18n/ui-text.js";
-import { CHAT_PANES, type CustomizePaneId, type ProjectGroupSurface } from "./shell-modal.js";
+import { DESIGN_PANES, type CustomizePaneId, type ProjectGroupSurface } from "./shell-modal.js";
 
 export type SettingsDestination =
   { kind: "app"; category: string } | { kind: "project"; pane: CustomizePaneId };
@@ -45,7 +45,7 @@ export function sharedSpaceLanding(pane: CustomizePaneId): SettingsLanding | nul
 
 /** The panes the project group lists: the open design's, on the Design tab only. */
 export function projectGroupPanes(surface: ProjectGroupSurface): readonly CustomizePaneId[] {
-  return surface === "design" ? CHAT_PANES : [];
+  return surface === "design" ? DESIGN_PANES : [];
 }
 
 /** The "Customize" entry point's landing: the group's first pane; null where the window has no group. */

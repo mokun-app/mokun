@@ -1,8 +1,4 @@
 import type { AppSettings } from "../../settings/app-settings.js";
-import {
-  reviewAllowedCommands,
-  type AllowedCommandEntry
-} from "../../tools/shell/shell-allowlist-review.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
 
 type ActionResult = { success: boolean; reason?: string };
@@ -28,26 +24,32 @@ function withAllowedCommands(current: AppSettings, prefixes: string[]): AppSetti
     : { ...current, allowedCommands: merged };
 }
 
-type AllowDeps = Pick<IpcServerDeps, "changeSettings" | "allowShippedEverywhere">;
+type AllowDeps = Pick<
+  IpcServerDeps,
+  "changeSettings" | "allowShippedEverywhere" | "standingGrants"
+>;
 
-/** The user named these prefixes: they go on the list, and a shipped one answers everywhere from now on. */
-async function allowNamed(deps: AllowDeps, prefixes: string[]): Promise<ActionResult> {
-  if (!deps.changeSettings) return UNAVAILABLE;
-  deps.allowShippedEverywhere?.(prefixes);
-  await deps.changeSettings((current) => withAllowedCommands(current, prefixes));
-  return { success: true };
-}
-
-export async function addAllowedCommand(deps: AllowDeps, params: unknown): Promise<ActionResult> {
-  const { prefix } = params as { prefix: string };
-  if (!prefix?.trim()) return { success: false, reason: "empty prefix" };
-  return allowNamed(deps, [prefix.trim()]);
-}
-
+/** The user named these prefixes: for one project, or on the list for all, where a shipped one now answers everywhere. */
 export async function addAllowedCommands(deps: AllowDeps, params: unknown): Promise<ActionResult> {
-  const cleaned = cleanPrefixes((params as { prefixes?: string[] }).prefixes);
+  const { prefixes, ...place } = params as {
+    prefixes?: string[];
+    scope?: "global" | "project";
+    toolCallId?: string;
+    workspaceRoot?: string;
+  };
+  const cleaned = cleanPrefixes(prefixes);
   if (cleaned.length === 0) return { success: false, reason: "empty prefixes" };
-  return allowNamed(deps, cleaned);
+  if (place.scope === "project") {
+    if (!deps.standingGrants) return UNAVAILABLE;
+    const project = deps.standingGrants.projectOf(place);
+    if (project === undefined) return UNAVAILABLE;
+    deps.standingGrants.allowInProject(project, cleaned);
+    return { success: true };
+  }
+  if (!deps.changeSettings) return UNAVAILABLE;
+  deps.allowShippedEverywhere?.(cleaned);
+  await deps.changeSettings((current) => withAllowedCommands(current, cleaned));
+  return { success: true };
 }
 
 export function allowMcpTools(
@@ -58,29 +60,4 @@ export function allowMcpTools(
   if (cleaned.length === 0) return { success: false, reason: "empty tool names" };
   deps.addMcpAllowedTools?.(cleaned);
   return { success: true };
-}
-
-export async function removeAllowedCommands(
-  deps: Pick<IpcServerDeps, "changeSettings">,
-  params: unknown
-): Promise<ActionResult> {
-  const cleaned = cleanPrefixes((params as { prefixes?: string[] }).prefixes);
-  if (cleaned.length === 0) return { success: false, reason: "empty prefixes" };
-  if (!deps.changeSettings) return UNAVAILABLE;
-  const toRemove = new Set(cleaned);
-  await deps.changeSettings(
-    (current) => ({
-      ...current,
-      allowedCommands: (current.allowedCommands ?? []).filter((prefix) => !toRemove.has(prefix))
-    }),
-    { replaceAllowedCommands: true }
-  );
-  return { success: true };
-}
-
-export function listAllowedCommands(deps: Pick<IpcServerDeps, "getSettings">): {
-  commands: AllowedCommandEntry[];
-} {
-  if (!deps.getSettings) throw new Error("Settings are not available in this runtime");
-  return { commands: reviewAllowedCommands(deps.getSettings().allowedCommands ?? []) };
 }

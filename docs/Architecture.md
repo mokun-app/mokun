@@ -68,14 +68,14 @@ Entry point for the `mokun` command (`bin.ts`: `gui run`, headless `exec`, `mcp`
 
 The native macOS application (SwiftUI, macOS Tahoe 26+, Apple Silicon / arm64 only).
 
-| Directory                  | Contents                                                                                                                                                                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `App/`                     | `MokunApp` entry point; `RuntimeManager` launches the Node.js child process and reads the IPC port and auth token                                                                                                                          |
-| `Services/MokunAPIService` | `@Observable` WebSocket subscriber + HTTP client; applies `statePatch` / `state` frames to `AgentState`; sends `X-Mokun-Token` on every request                                                                                            |
-| `Services/KeychainService` | Stores API keys in the macOS Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`                                                                                                                                                  |
-| `ViewModels/`              | `@MainActor` + `@Observable` state owners (chat input, timeline, sessions, settings, MCP, skills, explorer, …)                                                                                                                             |
-| `Views/`                   | Layout only: `ContentView`, `ChatView`, `SettingsView`, `MemoryView`, `SkillsView`, `MCPView`, `DocSyncView`, `SessionListView`, `AllowedCommandsGrid`, editor / inspector panes; permission asks render in the composer (`ChatInputView`) |
-| `Models/MokunModels*`      | Swift mirror of the TypeScript `AgentState`, `StoreMessage`, `AppSettings`, `PendingPermission`; `AgentStatePatchPlane` applies patches                                                                                                    |
+| Directory                  | Contents                                                                                                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `App/`                     | `MokunApp` entry point; `RuntimeManager` launches the Node.js child process and reads the IPC port and auth token                                                                                                         |
+| `Services/MokunAPIService` | `@Observable` WebSocket subscriber + HTTP client; applies `statePatch` / `state` frames to `AgentState`; sends `X-Mokun-Token` on every request                                                                           |
+| `Services/KeychainService` | Stores API keys in the macOS Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`                                                                                                                                 |
+| `ViewModels/`              | `@MainActor` + `@Observable` state owners (chat input, timeline, sessions, settings, MCP, skills, explorer, …)                                                                                                            |
+| `Views/`                   | Layout only: `ContentView`, `ChatView`, `SettingsView`, `MemoryView`, `SkillsView`, `MCPView`, `SessionListView`, `ShellSecurityPage`, editor / inspector panes; permission asks render in the composer (`ChatInputView`) |
+| `Models/MokunModels*`      | Swift mirror of the TypeScript `AgentState`, `StoreMessage`, `AppSettings`, `PendingPermission`; `AgentStatePatchPlane` applies patches                                                                                   |
 
 ### `packages/ios-gui`
 
@@ -127,7 +127,7 @@ Node.js child process  ←  packages/host/src/gui-server.ts
         toggleMcpServer | updateMcpServer | removeMcpServer |
         listProviders | testConnection | exportMokunBackup | importMokunBackup |
         listMemories | deleteMemory | getMemoryStats |
-        resolvePermission | addAllowedCommand |
+        resolvePermission | addAllowedCommands |
         listAgents | saveAgent | moveAgent | deleteAgent | runAgent | listAgentRuns |
         addAgentGrant | getAgentsStatus | listAgentInbox | setAgentPaused |
         setAgentsPaused | checkAgent | listAgentTemplates | getChatAgentSeed |

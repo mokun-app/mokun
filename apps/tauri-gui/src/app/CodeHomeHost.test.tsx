@@ -58,7 +58,8 @@ function input(tab: ProjectHomeTab, overrides: Partial<CodeHomeHostInput> = {}):
     commands: {} as AppCommands,
     support: support(),
     workspaceRoot: "/work/other",
-    customize: {},
+    customize: { panes: [], content: {}, indexList: null },
+    ownSections: new Set(),
     startComposer: {},
     destinations: {
       selectHomeTab: vi.fn(),

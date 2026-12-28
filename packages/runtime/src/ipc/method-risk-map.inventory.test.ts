@@ -196,6 +196,9 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "browserPanePrompt.files": FORBIDDEN,
   "addAllowedCommands.prefixes":
     "command prefixes; assertCompanionRememberAllowed accepts only those a parked ask offers",
+  "addAllowedCommands.scope": "project or every project; without it, the project of the parked ask",
+  "addAllowedCommands.toolCallId": OWN_ID,
+  "addAllowedCommands.workspaceRoot": FORBIDDEN,
   "allowMcpTools.toolNames":
     "tool names; assertCompanionRememberAllowed accepts only the tool a parked ask is on",
   "setModel.model": "a model id",

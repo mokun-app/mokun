@@ -89,6 +89,7 @@ export {
 export type { SealedValueVault } from "./utils/sealed-value-vault.js";
 export {
   GLOBAL_PROVIDER_SETTING_KEYS,
+  APP_CONSENT_DEFAULT_KEYS,
   GLOBAL_PROJECT_DEFAULT_KEYS
 } from "./settings/global-setting-keys.js";
 export {

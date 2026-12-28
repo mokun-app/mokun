@@ -8,8 +8,8 @@
  * row per element. A child whose component carries `settingsRole = "note"`
  * (`SettingsNote`) joins the row above it; `"bare"` sits outside the card and
  * splits it. A section whose title equals the pane title
- * (`SettingsPaneTitleContext`, Swift `settingsPaneTitle`) skips its header —
- * the pane header already says it. `tone="danger"` is the "Danger zone".
+ * (`SettingsPaneTitleContext`, Swift `settingsPaneTitle`) skips its title —
+ * the pane header already says it — and keeps its accessory. `tone="danger"` is the "Danger zone".
  */
 
 import {
@@ -259,7 +259,11 @@ export function SettingsPaneCard({
         fontFamily: fontStacks.chrome
       }}
     >
-      {isLead ? null : (
+      {isLead ? (
+        accessory ? (
+          <div style={{ display: "flex", justifyContent: "flex-end" }}>{accessory}</div>
+        ) : null
+      ) : (
         <SettingsSectionHeader
           mode={mode}
           title={title}

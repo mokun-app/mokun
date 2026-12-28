@@ -705,7 +705,6 @@ describe("design-token hygiene", () => {
       "features/design/DesignPreviewBar.tsx": 1,
       "features/design/DesignPreviewPane.tsx": 1,
       "features/design/DesignVersionsPanel.tsx": 1,
-      "features/docsync/DocSyncView.tsx": 1,
       "features/inspector/ExplorerInlineInput.tsx": 1,
       "features/library/LibraryPage.tsx": 1,
       "features/onboarding/AppsSection.tsx": 1,

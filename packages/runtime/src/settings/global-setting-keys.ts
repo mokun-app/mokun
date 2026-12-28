@@ -189,5 +189,27 @@ export const GLOBAL_UNSEEDABLE_KEYS = [
 export const GLOBAL_PROJECT_DEFAULT_KEYS = [
   "mcpEnabled",
   "skillsEnabled",
-  "shellAutoApprove"
+  "shellAutoApprove",
+  "shellOsSandboxMode",
+  "shellSandboxFullNetwork",
+  "shellSandboxLocalServers"
 ] as const satisfies ReadonlyArray<keyof AppSettings>;
+
+/**
+ * The app defaults one runtime process has a single value of: a chat runtime
+ * serves several projects with one sandbox, so there only the app decides.
+ */
+export const SANDBOX_DEFAULT_KEYS = [
+  "shellOsSandboxMode",
+  "shellSandboxFullNetwork",
+  "shellSandboxLocalServers"
+] as const satisfies ReadonlyArray<(typeof GLOBAL_PROJECT_DEFAULT_KEYS)[number]>;
+
+/**
+ * The app defaults that loosen what commands may do in every project: only a
+ * write that names the app for it moves them.
+ */
+export const APP_CONSENT_DEFAULT_KEYS = [
+  "shellAutoApprove",
+  ...SANDBOX_DEFAULT_KEYS
+] as const satisfies ReadonlyArray<(typeof GLOBAL_PROJECT_DEFAULT_KEYS)[number]>;

@@ -178,13 +178,23 @@ describe("path allow rules reach the engine", () => {
     ).toBe("ask");
   });
 
-  it("addRule is idempotent per folder", () => {
-    const engine = new PermissionPolicyEngine([]);
-    engine.addRule({ id: pathAllowRuleId("/tmp/a"), decision: "allow", pathPrefix: "/tmp/a" });
-    engine.addRule({ id: pathAllowRuleId("/tmp/a"), decision: "allow", pathPrefix: "/tmp/a" });
-    expect(
-      engine.evaluate({ tool: "workspace_create", risk: "medium", path: "/tmp/a/x" }).decision
-    ).toBe("allow");
+  it("counts from the next call once given, and no longer once taken back", async () => {
+    const dir = await makeTempDir("mokun-path-live-");
+    const engine = new PermissionPolicyEngine(() =>
+      buildPathAllowRules(loadAllowedPathEntries(dir))
+    );
+    const decide = () =>
+      engine.evaluate({
+        tool: "workspace_create",
+        risk: "medium",
+        path: "/data/out/x",
+        access: "write"
+      }).decision;
+    expect(decide()).toBe("ask");
+    saveAllowedPathEntries(dir, [{ pathPrefix: "/data/out", access: "write" }]);
+    expect(decide()).toBe("allow");
+    saveAllowedPathEntries(dir, []);
+    expect(decide()).toBe("ask");
   });
 
   it("keeps the project an answer was given in, and one entry per folder and project", async () => {

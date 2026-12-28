@@ -77,6 +77,11 @@
       "definition": "The OS isolation shell commands run in."
     },
     {
+      "id": "always-allowed",
+      "en": "always allowed",
+      "definition": "What runs without asking because the user once answered \"Always\": commands, folders, connector tools, websites. The heading of that list."
+    },
+    {
       "id": "checkpoint",
       "en": "checkpoint",
       "definition": "A saved file state the user can restore."

@@ -210,7 +210,6 @@ export function createSessionHostFixture(gateway: GatedGateway): SessionHostFixt
     memoryService: undefined,
     docsyncController: { service: null },
     hookRunner: null,
-    mcpAllowedTools: [],
     mcpStacks: {
       rootFor: () => root,
       focusedRoot: () => root,

@@ -148,6 +148,8 @@ struct PermissionAlwaysOption: Codable, Equatable, Hashable, Identifiable {
     let value: String
     /// Every command prefix or tool name the choice saves (`prefix`, `mcpTool`).
     var values: [String]? = nil
+    /// How far a remembered command reaches (`project`, `global`); nil from an older computer.
+    var scope: String? = nil
 
     var names: [String] { values ?? [value] }
 }

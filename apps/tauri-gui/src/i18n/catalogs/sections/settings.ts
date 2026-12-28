@@ -4,8 +4,6 @@ const en = {
   common: {
     off: "Off",
     on: "On",
-    always: "Always",
-    loading: "Loading…",
     add: "Add",
     remove: "Remove",
     cancel: "Cancel",
@@ -151,31 +149,6 @@ const en = {
         "Indexes the working folder of each chat, so answers can look things up and quote them."
     },
     shell: {
-      title: "Shell commands",
-      subtitle: "What commands the agent runs in this project may do on their own.",
-      autoApprove: "Run every command without asking",
-      autoApproveDetail:
-        "Convenient for trusted projects, but the agent can then run anything — including deleting files. Leave off to approve commands, or allow safe ones in Settings › Shell & security.",
-      sandbox: "Sandbox",
-      whenAvailable: "When available",
-      network: "Allow internet access",
-      networkDetail:
-        "Off keeps the sandbox offline outside the built-in registry list — private npm registries, fonts, CDNs and brew need this (or a per-command approve). npm, pip and cargo installs already work; risky commands still ask. Services on {{device}} (localhost) stay reachable, including databases and HTTP proxies — except SOCKS/Tor proxies, the Docker TCP port (unless Docker access is on) and the ports of this app and your configured model servers.",
-      networkDetailLinux:
-        "Off keeps the sandbox offline outside the built-in registry list — private npm registries, fonts, CDNs and brew need this (or a per-command approve). npm, pip and cargo installs already work; risky commands still ask. Services on {{device}} (localhost) are not reachable from the sandbox while this is off.",
-      networkDetailWindows:
-        "Off keeps the sandbox fully offline — Windows has no registry allowlist, so npm, pip and cargo installs, private registries, fonts and CDNs need this (or a per-command approve). Risky commands still ask.",
-      localServers: "Allow local servers",
-      localServersDetail:
-        "Lets sandboxed commands run a dev server the agent can open in the browser pane. A server that listens on all interfaces is reachable from your network, like one you start yourself.",
-      dockerAccess: "Allow Docker access",
-      dockerAccessDetail:
-        "Lets sandboxed commands reach the Docker daemon and read the registry auth config. The socket is daemon-level power — off keeps docker commands asking to leave the sandbox.",
-      dockerAccessDetailLinux:
-        "Lets sandboxed commands use a rootless Docker daemon of your session and read the registry login. A system-wide Docker daemon is reachable from the sandbox with or without this switch (it follows your docker group membership).",
-      files: "Project files",
-      canChange: "Can be changed",
-      readOnly: "Read-only",
       sandboxNoteMacos:
         "A macOS boundary around each command: it can only change files in this project, temporary folders and package caches. “Always” refuses to run a command when the sandbox cannot start.",
       sandboxNoteLinux:
@@ -184,8 +157,6 @@ const en = {
         "A Windows boundary around each command: it can only change files in this project, temporary folders and package caches. “Always” refuses to run a command when the sandbox cannot start."
     },
     writes: {
-      title: "File changes",
-      subtitle: "When the agent asks before it changes files in this project.",
       ask: "Ask before writes",
       askHelp:
         "Never keeps autonomy; Risky tools asks for medium or higher risk; Every write asks before each change to a project file. Documents, Office files and whiteboards the agent creates for you are made without asking.",
@@ -193,36 +164,23 @@ const en = {
       risky: "Risky tools",
       every: "Every write"
     },
-    deps: {
-      title: "Dependencies",
-      subtitle: "Guardrails for packages the agent installs in this project.",
-      blockScripts: "Block npm install scripts",
-      blockScriptsDetail:
-        "Packages can run their own code while they install. With this on, installs use --ignore-scripts so nothing runs by surprise."
-    },
     mcp: {
       enable: "Use connectors in this project",
       enableDetail: "When off, no connector is started in this project.",
       enableAll: "Use connectors",
-      enableAllDetail: "When off, no connector is started in any chat.",
-      appNote: "Connectors for every chat also apply here.",
-      openApp: "Open Connectors"
+      enableAllDetail: "When off, no connector is started in any chat."
     },
     skills: {
       enable: "Use skills in this project",
       enableDetail: "When off, no skill is used in this project.",
       enableAll: "Use skills",
-      enableAllDetail: "When off, no skill is used in any chat.",
-      appNote: "Skills for every chat also apply here.",
-      openApp: "Open Skills"
+      enableAllDetail: "When off, no skill is used in any chat."
     },
     docsync: {
       enable: "Fetch docs for this project's stack",
       enableDetail:
         "Mokun detects the libraries and versions this project uses and downloads their documentation, so the agent looks things up in the right docs instead of guessing from memory."
-    },
-    ownNote: "This project uses its own setting.",
-    useAppSetting: "Use the app setting"
+    }
   },
   categories: {
     providers: {
@@ -248,7 +206,7 @@ const en = {
     },
     shell: {
       label: "Shell & security",
-      description: "Shell commands that may run without asking, in every project."
+      description: "Applies wherever a project sets nothing of its own."
     },
     voice: {
       label: "Voice",
@@ -402,11 +360,9 @@ const en = {
     },
     shell: {
       allowlist: {
-        title: "Allowed command prefixes",
         subtitle: "Allowlist"
       },
       permissionRules: {
-        title: "Permission rules",
         subtitle: "Allow, ask and deny files"
       }
     },
@@ -515,22 +471,10 @@ const en = {
         }
       },
       security: {
-        sandbox: {
-          title: "Shell sandbox",
-          subtitle: "Auto-approve, network, filesystem"
-        },
         writes: {
-          title: "Ask before writes",
           subtitle: "Write review"
         },
-        hooks: {
-          title: "Project hooks"
-        },
-        skillHooks: {
-          title: "Approved skill hooks"
-        },
         npm: {
-          title: "npm install scripts",
           subtitle: "Supply chain, new dependencies"
         }
       },
@@ -605,21 +549,6 @@ const en = {
     importConfirmMessage:
       "The file replaces your allowed shell commands and every other setting it contains. Your saved API keys are kept.",
     importConfirmButton: "Import"
-  },
-  allowedCommands: {
-    title: "Allowed commands",
-    updateFailed: "Update failed",
-    empty: "No commands allowed",
-    emptyDetail: "Every shell command will require approval.",
-    listLabel: "Allowed commands",
-    remove: "Remove {{command}}",
-    removeHint: "Remove {{command}} from allowlist",
-    note: "Commands that start with one of these prefixes run without asking; everything else shows an approval dialog. Outside the sandbox, destructive commands (like rm -rf) always ask, even if allowed here; inside it they run and can be undone with Restore checkpoint.",
-    addPrefix: "Add a prefix",
-    addLabel: "Add allowed command",
-    placeholder: "e.g. npm test, git status",
-    alwaysNote:
-      "Choosing “Always allow” in an approval dialog adds the prefix here. A project can skip approvals entirely in its own Shell & security settings."
   },
   appearance: {
     title: "Appearance",
@@ -893,14 +822,8 @@ const en = {
     download: "Download and install"
   },
   sandbox: {
-    windows: "Windows sandbox",
-    os: "OS sandbox",
     setupFailed: "Setup failed: {{error}}",
     cancelled: "Setup was cancelled at the administrator prompt.",
-    active: "{{helper}} is active on {{device}} — commands in every project run inside it.",
-    requiredNotReady:
-      "{{helper}} is not ready on {{device}} — local commands are refused in every project until it is.",
-    notReady: "{{helper}} is not ready — commands run without the sandbox.",
     settingUp: "Setting up…",
     setUp: "Set up sandbox",
     loopbackClosed: "Commands cannot reach servers running on this computer.",
@@ -909,48 +832,8 @@ const en = {
     recheck: "Recheck"
   },
   permissions: {
-    addLabel: "Add permission rule",
-    kind: "Kind",
-    kindLabel: "Rule kind",
-    decisionRule: {
-      deny: "Deny rule",
-      ask: "Ask rule",
-      allow: "Allow rule"
-    },
-    decisionRules: {
-      deny: "Deny rules",
-      ask: "Ask rules",
-      allow: "Allow rules"
-    },
-    settingsFile: "Settings file",
-    writeTo: "Write to {{path}}",
-    ruleLabel: "Permission rule",
-    rulePlaceholder: "Rule (e.g. Bash(npm test:*), Read(./secrets/**), mcp__github)",
     removeRule: "Remove rule {{rule}}",
-    readOnlyRule: "Read-only rule",
-    readOnlyHint: "Read-only — this layer is not edited from Settings",
-    keptRule: "No longer in its file, still applies on {{device}}",
-    notLoaded: "Not loaded",
-    noRules: "No rules",
-    ruleCount_one: "{{count}} rule",
-    ruleCount_other: "{{count}} rules",
-    title: "Permission rules",
-    subtitle:
-      "Allow, ask and deny rules from Mokun's permission files and Claude Code settings. Deny wins over ask, ask wins over allow — the order of the rules does not matter.",
-    note: "Rules of your user file and this project's local file are edited here. Managed, shared project and Claude Code files are read-only — edit them by hand. Only user or managed settings may grant access: allow rules and the default mode in project, local or imported files are ignored.",
-    defaultMode: "Default mode",
-    files: "Files",
-    filesLabel: "Permission files",
-    present: "Exists",
-    notPresent: "Not present",
-    rules: "Rules",
-    empty:
-      "No permission rules. Approvals follow the session's approval mode and the allowed commands above.",
-    addRule: "Add rule",
-    ignoredTitle: "Ignored allow rules ({{count}})",
-    ignoredSubtitle:
-      "Found in project or imported files. Only user or managed settings may grant, so these have no effect.",
-    ignoredLabel: "Ignored allow rules"
+    keptRule: "No longer in its file, still applies on {{device}}"
   },
   hooks: {
     noteUntrusted:
@@ -961,8 +844,6 @@ const en = {
     saved: "Hooks saved.",
     importedApproved: "Imported hooks approved.",
     title: "Project hooks",
-    subtitle:
-      "Commands that run automatically at points in the agent's work (for example before a commit). Stored in this project's .mokun/hooks.json.",
     saving: "Saving",
     save: "Save",
     jsonLabel: "Project hooks JSON",
@@ -981,8 +862,6 @@ const en = {
     rebuilding: "Rebuilding…"
   },
   field: {
-    sandboxEnforced: "Enforced by the desktop app — the sandbox floor is non-downgradable.",
-    sandboxEnforcedHelp: "OS sandbox is enforced (require) in the desktop app",
     secretDesktopOnly: "Saved in the OS credential store by the desktop app."
   },
   view: {
@@ -1050,18 +929,6 @@ const en = {
     hidden: "Always hide"
   },
   skillHooks: {
-    revoked: 'Approval for "{{skill}}" revoked — its hooks are off until you allow them again.',
-    notApproved: '"{{skill}}" was not approved.',
-    title: "Approved skill hooks",
-    subtitle: "Skill packages whose hook commands you allowed in this project.",
-    count_one: "{{count}} approval",
-    count_other: "{{count}} approvals",
-    note: "Approval pins one exact package version; any change to the package asks again. Revoking turns the skill's hooks off at once, and Mokun asks again the next time the skill is activated.",
-    empty: "No skill hooks approved. Mokun asks before a skill's hooks run for the first time.",
-    listLabel: "Approved skill hooks",
-    noPath: "Package path not recorded",
-    revokeLabel: "Revoke {{skill}}",
-    revoking: "Revoking…",
     revoke: "Revoke",
     revokeConfirmTitle: "Revoke hooks for {{skill}}?",
     revokeConfirmMessage:
@@ -1107,8 +974,6 @@ export const settings: SectionCatalogs<typeof en> = {
     common: {
       off: "Aus",
       on: "Ein",
-      always: "Immer",
-      loading: "Wird geladen…",
       add: "Hinzufügen",
       remove: "Entfernen",
       cancel: "Abbrechen",
@@ -1257,31 +1122,6 @@ export const settings: SectionCatalogs<typeof en> = {
           "Indexiert den Arbeitsordner jedes Chats, damit Antworten darin nachschlagen und daraus zitieren können."
       },
       shell: {
-        title: "Shell-Befehle",
-        subtitle: "Was Befehle, die der Agent in diesem Projekt ausführt, von sich aus tun dürfen.",
-        autoApprove: "Jeden Befehl ohne Nachfrage ausführen",
-        autoApproveDetail:
-          "Praktisch für vertrauenswürdige Projekte, aber der Agent kann dann alles ausführen – auch Dateien löschen. Lass es aus, um Befehle freizugeben, oder erlaube sichere in Einstellungen › Shell & Sicherheit.",
-        sandbox: "Sandbox",
-        whenAvailable: "Wenn verfügbar",
-        network: "Internetzugriff erlauben",
-        networkDetail:
-          "Ist die Option aus, bleibt die Sandbox außerhalb der integrierten Registry-Liste offline – private npm-Registries, Fonts, CDNs und brew brauchen das (oder eine Freigabe pro Befehl). npm-, pip- und cargo-Installationen funktionieren bereits; riskante Befehle fragen weiterhin. Dienste auf {{device}} (localhost) bleiben erreichbar, auch Datenbanken und HTTP-Proxys – außer SOCKS-/Tor-Proxys, dem Docker-TCP-Port (solange der Docker-Zugriff aus ist) und den Ports dieser App und deiner konfigurierten Modellserver.",
-        networkDetailLinux:
-          "Ist die Option aus, bleibt die Sandbox außerhalb der integrierten Registry-Liste offline – private npm-Registries, Fonts, CDNs und brew brauchen das (oder eine Freigabe pro Befehl). npm-, pip- und cargo-Installationen funktionieren bereits; riskante Befehle fragen weiterhin. Dienste auf {{device}} (localhost) sind aus der Sandbox nicht erreichbar, solange das aus ist.",
-        networkDetailWindows:
-          "Ist die Option aus, bleibt die Sandbox komplett offline – unter Windows gibt es keine Registry-Liste, daher brauchen npm-, pip- und cargo-Installationen, private Registries, Fonts und CDNs das (oder eine Freigabe pro Befehl). Riskante Befehle fragen weiterhin.",
-        localServers: "Lokale Server erlauben",
-        localServersDetail:
-          "Erlaubt Befehlen in der Sandbox, einen Dev-Server zu starten, den der Agent im Browser-Bereich öffnen kann. Ein Server, der auf allen Schnittstellen lauscht, ist aus deinem Netzwerk erreichbar – wie einer, den du selbst startest.",
-        dockerAccess: "Docker-Zugriff erlauben",
-        dockerAccessDetail:
-          "Lässt Befehle in der Sandbox den Docker-Daemon erreichen und die Registry-Auth-Konfiguration lesen. Der Socket ist Daemon-Vollzugriff – ist der Schalter aus, fragt Mokun bei Docker-Befehlen weiterhin nach, bevor sie die Sandbox verlassen.",
-        dockerAccessDetailLinux:
-          "Lässt Befehle in der Sandbox einen rootlosen Docker-Daemon deiner Sitzung nutzen und die Registry-Anmeldung lesen. Ein systemweiter Docker-Daemon ist aus der Sandbox mit oder ohne diesen Schalter erreichbar (je nach Mitgliedschaft in der docker-Gruppe).",
-        files: "Projektdateien",
-        canChange: "Änderbar",
-        readOnly: "Schreibgeschützt",
         sandboxNoteMacos:
           "Eine macOS-Grenze um jeden Befehl: Er kann nur Dateien in diesem Projekt, in temporären Ordnern und in Paket-Caches ändern. „Immer“ verweigert einen Befehl, wenn die Sandbox nicht starten kann.",
         sandboxNoteLinux:
@@ -1290,8 +1130,6 @@ export const settings: SectionCatalogs<typeof en> = {
           "Eine Windows-Grenze um jeden Befehl: Er kann nur Dateien in diesem Projekt, in temporären Ordnern und in Paket-Caches ändern. „Immer“ verweigert einen Befehl, wenn die Sandbox nicht starten kann."
       },
       writes: {
-        title: "Dateiänderungen",
-        subtitle: "Wann der Agent fragt, bevor er Dateien in diesem Projekt ändert.",
         ask: "Vor dem Schreiben fragen",
         askHelp:
           "„Nie“: Der Agent entscheidet allein. „Riskante Tools“: Rückfrage ab mittlerem Risiko. „Jeder Schreibvorgang“: Rückfrage vor jeder Änderung an einer Projektdatei. Dokumente, Office-Dateien und Whiteboards, die der Agent für dich anlegt, entstehen ohne Rückfrage.",
@@ -1299,36 +1137,23 @@ export const settings: SectionCatalogs<typeof en> = {
         risky: "Riskante Tools",
         every: "Jeder Schreibvorgang"
       },
-      deps: {
-        title: "Abhängigkeiten",
-        subtitle: "Leitplanken für Pakete, die der Agent in diesem Projekt installiert.",
-        blockScripts: "npm-Installationsskripte blockieren",
-        blockScriptsDetail:
-          "Pakete können beim Installieren eigenen Code ausführen. Ist dies an, nutzen Installationen --ignore-scripts, damit nichts überraschend läuft."
-      },
       mcp: {
         enable: "Connectors in diesem Projekt nutzen",
         enableDetail: "Wenn aus, wird in diesem Projekt kein Connector gestartet.",
         enableAll: "Connectors nutzen",
-        enableAllDetail: "Wenn aus, wird in keinem Chat ein Connector gestartet.",
-        appNote: "Connectors für alle Chats gelten auch hier.",
-        openApp: "Connectors öffnen"
+        enableAllDetail: "Wenn aus, wird in keinem Chat ein Connector gestartet."
       },
       skills: {
         enable: "Skills in diesem Projekt nutzen",
         enableDetail: "Wenn aus, wird in diesem Projekt kein Skill verwendet.",
         enableAll: "Skills nutzen",
-        enableAllDetail: "Wenn aus, wird in keinem Chat ein Skill verwendet.",
-        appNote: "Skills für alle Chats gelten auch hier.",
-        openApp: "Skills öffnen"
+        enableAllDetail: "Wenn aus, wird in keinem Chat ein Skill verwendet."
       },
       docsync: {
         enable: "Docs für den Stack dieses Projekts abrufen",
         enableDetail:
           "Mokun erkennt die Bibliotheken und Versionen dieses Projekts und lädt ihre Dokumentation herunter, damit der Agent in der richtigen Doku nachschlägt, statt aus dem Gedächtnis zu raten."
-      },
-      ownNote: "Dieses Projekt nutzt eine eigene Einstellung.",
-      useAppSetting: "App-Einstellung verwenden"
+      }
     },
     categories: {
       providers: {
@@ -1354,7 +1179,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       shell: {
         label: "Shell & Sicherheit",
-        description: "Shell-Befehle, die in jedem Projekt ohne Nachfrage laufen dürfen."
+        description: "Gilt überall, wo ein Projekt nichts Eigenes festlegt."
       },
       voice: {
         label: "Sprachfunktionen",
@@ -1508,11 +1333,9 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       shell: {
         allowlist: {
-          title: "Erlaubte Befehlspräfixe",
           subtitle: "Erlaubnisliste"
         },
         permissionRules: {
-          title: "Berechtigungsregeln",
           subtitle: "Dateien für Erlauben, Nachfragen und Verweigern"
         }
       },
@@ -1621,22 +1444,10 @@ export const settings: SectionCatalogs<typeof en> = {
           }
         },
         security: {
-          sandbox: {
-            title: "Shell-Sandbox",
-            subtitle: "Automatisch erlauben, Netzwerk, Dateisystem"
-          },
           writes: {
-            title: "Vor dem Schreiben fragen",
             subtitle: "Schreibvorgänge prüfen"
           },
-          hooks: {
-            title: "Projekt-Hooks"
-          },
-          skillHooks: {
-            title: "Freigegebene Skill-Hooks"
-          },
           npm: {
-            title: "npm-Installationsskripte",
             subtitle: "Lieferkette, neue Abhängigkeiten"
           }
         },
@@ -1711,21 +1522,6 @@ export const settings: SectionCatalogs<typeof en> = {
       importConfirmMessage:
         "Die Datei ersetzt deine erlaubten Shell-Befehle und jede andere darin enthaltene Einstellung. Deine gespeicherten API-Schlüssel bleiben erhalten.",
       importConfirmButton: "Importieren"
-    },
-    allowedCommands: {
-      title: "Erlaubte Befehle",
-      updateFailed: "Aktualisierung fehlgeschlagen",
-      empty: "Keine Befehle erlaubt",
-      emptyDetail: "Jeder Shell-Befehl braucht eine Freigabe.",
-      listLabel: "Erlaubte Befehle",
-      remove: "{{command}} entfernen",
-      removeHint: "{{command}} aus der Erlaubnisliste entfernen",
-      note: "Befehle, die mit einem dieser Präfixe beginnen, laufen ohne Nachfrage; für alles andere erscheint ein Freigabedialog. Außerhalb der Sandbox fragen destruktive Befehle (wie rm -rf) immer nach, auch wenn sie hier erlaubt sind; innerhalb laufen sie und lassen sich mit „Checkpoint wiederherstellen“ rückgängig machen.",
-      addPrefix: "Präfix hinzufügen",
-      addLabel: "Erlaubten Befehl hinzufügen",
-      placeholder: "z. B. npm test, git status",
-      alwaysNote:
-        "Wählst du in einem Freigabedialog „Immer erlauben“, landet das Präfix hier. Ein Projekt kann Freigaben in seinen eigenen Einstellungen unter „Shell & Sicherheit“ ganz überspringen."
     },
     appearance: {
       title: "Erscheinungsbild",
@@ -2008,14 +1804,8 @@ export const settings: SectionCatalogs<typeof en> = {
       download: "Herunterladen und installieren"
     },
     sandbox: {
-      windows: "Windows-Sandbox",
-      os: "System-Sandbox",
       setupFailed: "Einrichtung fehlgeschlagen: {{error}}",
       cancelled: "Die Einrichtung wurde bei der Administrator-Abfrage abgebrochen.",
-      active: "{{helper}} ist auf {{device}} aktiv – Befehle laufen in jedem Projekt darin.",
-      requiredNotReady:
-        "{{helper}} ist auf {{device}} nicht bereit – lokale Befehle werden in allen Projekten abgelehnt, bis es so weit ist.",
-      notReady: "{{helper}} ist nicht bereit – Befehle laufen ohne Sandbox.",
       settingUp: "Wird eingerichtet…",
       setUp: "Sandbox einrichten",
       loopbackClosed: "Befehle erreichen keine Server, die auf diesem Computer laufen.",
@@ -2024,48 +1814,8 @@ export const settings: SectionCatalogs<typeof en> = {
       recheck: "Erneut prüfen"
     },
     permissions: {
-      addLabel: "Berechtigungsregel hinzufügen",
-      kind: "Art",
-      kindLabel: "Art der Regel",
-      decisionRule: {
-        deny: "Verweigern",
-        ask: "Nachfragen",
-        allow: "Erlauben"
-      },
-      decisionRules: {
-        deny: "Verweigern-Regeln",
-        ask: "Nachfragen-Regeln",
-        allow: "Erlauben-Regeln"
-      },
-      settingsFile: "Einstellungsdatei",
-      writeTo: "In {{path}} schreiben",
-      ruleLabel: "Berechtigungsregel",
-      rulePlaceholder: "Regel (z. B. Bash(npm test:*), Read(./secrets/**), mcp__github)",
       removeRule: "Regel {{rule}} entfernen",
-      readOnlyRule: "Schreibgeschützte Regel",
-      readOnlyHint: "Schreibgeschützt – diese Ebene wird nicht in den Einstellungen bearbeitet",
-      keptRule: "Steht nicht mehr in der Datei, gilt auf {{device}} weiter",
-      notLoaded: "Nicht geladen",
-      noRules: "Keine Regeln",
-      ruleCount_one: "{{count}} Regel",
-      ruleCount_other: "{{count}} Regeln",
-      title: "Berechtigungsregeln",
-      subtitle:
-        "Regeln zum Erlauben, Nachfragen und Verweigern aus den Berechtigungsdateien von Mokun und den Claude-Code-Einstellungen. Verweigern schlägt Nachfragen, Nachfragen schlägt Erlauben – die Reihenfolge der Regeln spielt keine Rolle.",
-      note: "Hier bearbeitest du die Regeln deiner Benutzerdatei und der lokalen Datei dieses Projekts. Verwaltete, geteilte Projekt- und Claude-Code-Dateien sind schreibgeschützt – bearbeite sie von Hand. Nur Benutzer- oder verwaltete Einstellungen dürfen Zugriff gewähren: Erlauben-Regeln und der Standardmodus in Projekt-, lokalen oder importierten Dateien werden ignoriert.",
-      defaultMode: "Standardmodus",
-      files: "Dateien",
-      filesLabel: "Berechtigungsdateien",
-      present: "Vorhanden",
-      notPresent: "Nicht vorhanden",
-      rules: "Regeln",
-      empty:
-        "Keine Berechtigungsregeln. Freigaben richten sich nach dem Freigabemodus der Sitzung und den erlaubten Befehlen oben.",
-      addRule: "Regel hinzufügen",
-      ignoredTitle: "Ignorierte Erlauben-Regeln ({{count}})",
-      ignoredSubtitle:
-        "In Projekt- oder importierten Dateien gefunden. Nur Benutzer- oder verwaltete Einstellungen dürfen Rechte gewähren, daher haben diese keine Wirkung.",
-      ignoredLabel: "Ignorierte Erlauben-Regeln"
+      keptRule: "Steht nicht mehr in der Datei, gilt auf {{device}} weiter"
     },
     hooks: {
       noteUntrusted:
@@ -2076,8 +1826,6 @@ export const settings: SectionCatalogs<typeof en> = {
       saved: "Hooks gespeichert.",
       importedApproved: "Importierte Hooks freigegeben.",
       title: "Projekt-Hooks",
-      subtitle:
-        "Befehle, die an bestimmten Punkten der Agentenarbeit automatisch laufen (zum Beispiel vor einem Commit). Gespeichert in .mokun/hooks.json dieses Projekts.",
       saving: "Wird gespeichert",
       save: "Speichern",
       jsonLabel: "JSON der Projekt-Hooks",
@@ -2096,9 +1844,6 @@ export const settings: SectionCatalogs<typeof en> = {
       rebuilding: "Wird neu aufgebaut…"
     },
     field: {
-      sandboxEnforced:
-        "Von der Desktop-App erzwungen – die Mindest-Sandbox lässt sich nicht herabsetzen.",
-      sandboxEnforcedHelp: "Die System-Sandbox ist in der Desktop-App erzwungen (require)",
       secretDesktopOnly: "Wird von der Desktop-App im Anmeldedatenspeicher des Systems gesichert."
     },
     view: {
@@ -2168,20 +1913,6 @@ export const settings: SectionCatalogs<typeof en> = {
       hidden: "Immer ausblenden"
     },
     skillHooks: {
-      revoked:
-        "Freigabe für „{{skill}}“ widerrufen – seine Hooks sind aus, bis du sie wieder erlaubst.",
-      notApproved: "„{{skill}}“ war nicht freigegeben.",
-      title: "Freigegebene Skill-Hooks",
-      subtitle: "Skill-Pakete, deren Hook-Befehle du in diesem Projekt erlaubt hast.",
-      count_one: "{{count}} Freigabe",
-      count_other: "{{count}} Freigaben",
-      note: "Eine Freigabe gilt genau für eine Paketversion; jede Änderung am Paket fragt erneut. Widerrufen schaltet die Hooks des Skills sofort ab, und Mokun fragt beim nächsten Aktivieren des Skills wieder nach.",
-      empty:
-        "Keine Skill-Hooks freigegeben. Mokun fragt, bevor die Hooks eines Skills zum ersten Mal laufen.",
-      listLabel: "Freigegebene Skill-Hooks",
-      noPath: "Paketpfad nicht erfasst",
-      revokeLabel: "{{skill}} widerrufen",
-      revoking: "Wird widerrufen…",
       revoke: "Freigabe widerrufen",
       revokeConfirmTitle: "Hooks für {{skill}} widerrufen?",
       revokeConfirmMessage:
@@ -2225,8 +1956,6 @@ export const settings: SectionCatalogs<typeof en> = {
     common: {
       off: "Desactivado",
       on: "Activado",
-      always: "Siempre",
-      loading: "Cargando…",
       add: "Añadir",
       remove: "Quitar",
       cancel: "Cancelar",
@@ -2374,32 +2103,6 @@ export const settings: SectionCatalogs<typeof en> = {
           "Indexa la carpeta de trabajo de cada chat, para que las respuestas puedan consultarla y citarla."
       },
       shell: {
-        title: "Comandos de shell",
-        subtitle:
-          "Qué pueden hacer por su cuenta los comandos que el agente ejecuta en este proyecto.",
-        autoApprove: "Ejecutar todos los comandos sin preguntar",
-        autoApproveDetail:
-          "Práctico en proyectos de confianza, pero el agente podrá ejecutar cualquier cosa, incluso borrar archivos. Déjalo desactivado para aprobar comandos, o permite los seguros en Ajustes › Shell y seguridad.",
-        sandbox: "Sandbox",
-        whenAvailable: "Si está disponible",
-        network: "Permitir acceso a internet",
-        networkDetail:
-          "Si está desactivado, la sandbox no tiene conexión fuera de la lista de registros integrada: los registros npm privados, las fuentes, las CDN y brew necesitan este ajuste (o una aprobación por comando). Las instalaciones de npm, pip y cargo ya funcionan; los comandos de riesgo siguen preguntando. Los servicios de {{device}} (localhost) siguen siendo accesibles, incluidas las bases de datos y los proxies HTTP, salvo los proxies SOCKS/Tor, el puerto TCP de Docker (salvo que el acceso a Docker esté activado) y los puertos de esta app y de tus servidores de modelos configurados.",
-        networkDetailLinux:
-          "Si está desactivado, la sandbox no tiene conexión fuera de la lista de registros integrada: los registros npm privados, las fuentes, las CDN y brew necesitan este ajuste (o una aprobación por comando). Las instalaciones de npm, pip y cargo ya funcionan; los comandos de riesgo siguen preguntando. Mientras esté desactivado, la sandbox no puede acceder a los servicios de {{device}} (localhost).",
-        networkDetailWindows:
-          "Si está desactivado, la sandbox queda totalmente sin conexión: Windows no tiene lista de registros permitidos, así que las instalaciones de npm, pip y cargo, los registros privados, las fuentes y las CDN necesitan este ajuste (o una aprobación por comando). Los comandos de riesgo siguen preguntando.",
-        localServers: "Permitir servidores locales",
-        localServersDetail:
-          "Permite que los comandos en la sandbox ejecuten un servidor de desarrollo que el agente puede abrir en el panel del navegador. Un servidor que escucha en todas las interfaces es accesible desde tu red, como uno que inicies tú.",
-        dockerAccess: "Permitir acceso a Docker",
-        dockerAccessDetail:
-          "Permite a los comandos de la sandbox alcanzar el demonio de Docker y leer la configuración de autenticación del registro. El socket es poder a nivel de demonio; si está desactivado, los comandos docker siguen pidiendo salir de la sandbox.",
-        dockerAccessDetailLinux:
-          "Permite a los comandos de la sandbox usar un demonio de Docker sin root de tu sesión y leer el inicio de sesión del registro. Un demonio de Docker de todo el sistema es accesible desde la sandbox con o sin este interruptor (según tu pertenencia al grupo docker).",
-        files: "Archivos del proyecto",
-        canChange: "Modificables",
-        readOnly: "Solo lectura",
         sandboxNoteMacos:
           "Un límite de macOS alrededor de cada comando: solo puede cambiar archivos dentro de este proyecto, carpetas temporales y cachés de paquetes. «Siempre» se niega a ejecutar un comando cuando la sandbox no puede iniciarse.",
         sandboxNoteLinux:
@@ -2408,8 +2111,6 @@ export const settings: SectionCatalogs<typeof en> = {
           "Un límite de Windows alrededor de cada comando: solo puede cambiar archivos dentro de este proyecto, carpetas temporales y cachés de paquetes. «Siempre» se niega a ejecutar un comando cuando la sandbox no puede iniciarse."
       },
       writes: {
-        title: "Cambios en archivos",
-        subtitle: "Cuándo pregunta el agente antes de cambiar archivos en este proyecto.",
         ask: "Preguntar antes de escribir",
         askHelp:
           "Nunca: el agente trabaja con autonomía. Herramientas arriesgadas: pregunta en las de riesgo medio o alto. Cada escritura: pregunta antes de cada cambio en un archivo del proyecto. Los documentos, archivos de Office y pizarras que el agente crea para ti se generan sin preguntar.",
@@ -2417,36 +2118,23 @@ export const settings: SectionCatalogs<typeof en> = {
         risky: "Herramientas arriesgadas",
         every: "Cada escritura"
       },
-      deps: {
-        title: "Dependencias",
-        subtitle: "Límites para los paquetes que instala el agente en este proyecto.",
-        blockScripts: "Bloquear scripts de instalación de npm",
-        blockScriptsDetail:
-          "Los paquetes pueden ejecutar su propio código al instalarse. Con esto activado, las instalaciones usan --ignore-scripts para que nada se ejecute por sorpresa."
-      },
       mcp: {
         enable: "Usar conectores en este proyecto",
         enableDetail: "Si está desactivado, no se inicia ningún conector en este proyecto.",
         enableAll: "Usar conectores",
-        enableAllDetail: "Si está desactivado, no se inicia ningún conector en ningún chat.",
-        appNote: "Los conectores de todos los chats también se aplican aquí.",
-        openApp: "Abrir conectores"
+        enableAllDetail: "Si está desactivado, no se inicia ningún conector en ningún chat."
       },
       skills: {
         enable: "Usar skills en este proyecto",
         enableDetail: "Si está desactivado, no se usa ningún skill en este proyecto.",
         enableAll: "Usar skills",
-        enableAllDetail: "Si está desactivado, no se usa ningún skill en ningún chat.",
-        appNote: "Los skills de todos los chats también se aplican aquí.",
-        openApp: "Abrir skills"
+        enableAllDetail: "Si está desactivado, no se usa ningún skill en ningún chat."
       },
       docsync: {
         enable: "Obtener la documentación del stack de este proyecto",
         enableDetail:
           "Mokun detecta las bibliotecas y versiones que usa este proyecto y descarga su documentación, para que el agente consulte la documentación correcta en lugar de adivinar de memoria."
-      },
-      ownNote: "Este proyecto usa su propio ajuste.",
-      useAppSetting: "Usar el ajuste de la app"
+      }
     },
     categories: {
       providers: {
@@ -2472,8 +2160,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       shell: {
         label: "Shell y seguridad",
-        description:
-          "Comandos de shell que pueden ejecutarse sin preguntar, en todos los proyectos."
+        description: "Se aplica donde un proyecto no define nada propio."
       },
       voice: {
         label: "Voz",
@@ -2628,11 +2315,9 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       shell: {
         allowlist: {
-          title: "Prefijos de comandos permitidos",
           subtitle: "Lista de permitidos"
         },
         permissionRules: {
-          title: "Reglas de permisos",
           subtitle: "Archivos de permiso, confirmación y denegación"
         }
       },
@@ -2742,22 +2427,10 @@ export const settings: SectionCatalogs<typeof en> = {
           }
         },
         security: {
-          sandbox: {
-            title: "Sandbox de shell",
-            subtitle: "Aprobación automática, red, sistema de archivos"
-          },
           writes: {
-            title: "Preguntar antes de escribir",
             subtitle: "Revisión de escrituras"
           },
-          hooks: {
-            title: "Hooks del proyecto"
-          },
-          skillHooks: {
-            title: "Hooks de skills aprobados"
-          },
           npm: {
-            title: "Scripts de instalación de npm",
             subtitle: "Cadena de suministro, dependencias nuevas"
           }
         },
@@ -2832,21 +2505,6 @@ export const settings: SectionCatalogs<typeof en> = {
       importConfirmMessage:
         "El archivo reemplaza tus comandos de shell permitidos y cualquier otro ajuste que contenga. Se conservan tus claves de API guardadas.",
       importConfirmButton: "Importar"
-    },
-    allowedCommands: {
-      title: "Comandos permitidos",
-      updateFailed: "Error al actualizar",
-      empty: "No hay comandos permitidos",
-      emptyDetail: "Cada comando de shell requerirá aprobación.",
-      listLabel: "Comandos permitidos",
-      remove: "Quitar {{command}}",
-      removeHint: "Quitar {{command}} de la lista de permitidos",
-      note: "Los comandos que empiezan por uno de estos prefijos se ejecutan sin preguntar; para todo lo demás aparece un diálogo de aprobación. Fuera de la sandbox, los comandos destructivos (como rm -rf) siempre preguntan, aunque estén permitidos aquí; dentro se ejecutan y se pueden deshacer con «Restaurar punto de control».",
-      addPrefix: "Añadir un prefijo",
-      addLabel: "Añadir comando permitido",
-      placeholder: "p. ej., npm test, git status",
-      alwaysNote:
-        "Elegir «Permitir siempre» en un diálogo de aprobación añade el prefijo aquí. Un proyecto puede omitir las aprobaciones por completo en sus propios ajustes de «Shell y seguridad»."
     },
     appearance: {
       title: "Apariencia",
@@ -3130,15 +2788,8 @@ export const settings: SectionCatalogs<typeof en> = {
       download: "Descargar e instalar"
     },
     sandbox: {
-      windows: "Sandbox de Windows",
-      os: "Sandbox del sistema",
       setupFailed: "Error en la configuración: {{error}}",
       cancelled: "La configuración se canceló en la solicitud de administrador.",
-      active:
-        "{{helper}} está activo en {{device}}: los comandos de todos los proyectos se ejecutan dentro.",
-      requiredNotReady:
-        "{{helper}} no está listo en {{device}}: los comandos locales se rechazan en todos los proyectos hasta que lo esté.",
-      notReady: "{{helper}} no está listo: los comandos se ejecutan sin sandbox.",
       settingUp: "Configurando…",
       setUp: "Configurar sandbox",
       loopbackClosed: "Los comandos no pueden acceder a servidores que se ejecutan en este equipo.",
@@ -3147,49 +2798,8 @@ export const settings: SectionCatalogs<typeof en> = {
       recheck: "Volver a comprobar"
     },
     permissions: {
-      addLabel: "Añadir regla de permisos",
-      kind: "Tipo",
-      kindLabel: "Tipo de regla",
-      decisionRule: {
-        deny: "Regla de denegación",
-        ask: "Regla de confirmación",
-        allow: "Regla de permiso"
-      },
-      decisionRules: {
-        deny: "Reglas de denegación",
-        ask: "Reglas de confirmación",
-        allow: "Reglas de permiso"
-      },
-      settingsFile: "Archivo de ajustes",
-      writeTo: "Escribir en {{path}}",
-      ruleLabel: "Regla de permisos",
-      rulePlaceholder: "Regla (p. ej., Bash(npm test:*), Read(./secrets/**), mcp__github)",
       removeRule: "Quitar la regla {{rule}}",
-      readOnlyRule: "Regla de solo lectura",
-      readOnlyHint: "Solo lectura: esta capa no se edita desde Ajustes",
-      keptRule: "Ya no está en su archivo, sigue aplicándose en {{device}}",
-      notLoaded: "No cargado",
-      noRules: "Sin reglas",
-      ruleCount_one: "{{count}} regla",
-      ruleCount_other: "{{count}} reglas",
-      ruleCount_many: "{{count}} de reglas",
-      title: "Reglas de permisos",
-      subtitle:
-        "Reglas de permiso, confirmación y denegación de los archivos de permisos de Mokun y de los ajustes de Claude Code. La denegación prevalece sobre la confirmación y esta sobre el permiso; el orden de las reglas no importa.",
-      note: "Aquí se editan las reglas de tu archivo de usuario y del archivo local de este proyecto. Los archivos administrados, los compartidos del proyecto y los de Claude Code son de solo lectura: edítalos a mano. Solo los ajustes de usuario o administrados pueden conceder acceso: las reglas de permiso y el modo predeterminado de archivos del proyecto, locales o importados se ignoran.",
-      defaultMode: "Modo predeterminado",
-      files: "Archivos",
-      filesLabel: "Archivos de permisos",
-      present: "Existe",
-      notPresent: "No existe",
-      rules: "Reglas",
-      empty:
-        "No hay reglas de permisos. Las aprobaciones siguen el modo de aprobación de la sesión y los comandos permitidos de arriba.",
-      addRule: "Añadir regla",
-      ignoredTitle: "Reglas de permiso ignoradas ({{count}})",
-      ignoredSubtitle:
-        "Encontradas en archivos del proyecto o importados. Solo los ajustes de usuario o administrados pueden conceder permisos, así que estas no tienen efecto.",
-      ignoredLabel: "Reglas de permiso ignoradas"
+      keptRule: "Ya no está en su archivo, sigue aplicándose en {{device}}"
     },
     hooks: {
       noteUntrusted:
@@ -3200,8 +2810,6 @@ export const settings: SectionCatalogs<typeof en> = {
       saved: "Hooks guardados.",
       importedApproved: "Hooks importados aprobados.",
       title: "Hooks del proyecto",
-      subtitle:
-        "Comandos que se ejecutan automáticamente en ciertos momentos del trabajo del agente (por ejemplo, antes de un commit). Se guardan en .mokun/hooks.json de este proyecto.",
       saving: "Guardando",
       save: "Guardar",
       jsonLabel: "JSON de los hooks del proyecto",
@@ -3221,10 +2829,6 @@ export const settings: SectionCatalogs<typeof en> = {
       rebuilding: "Reconstruyendo…"
     },
     field: {
-      sandboxEnforced:
-        "Lo impone la app de escritorio: el nivel mínimo de la sandbox no se puede rebajar.",
-      sandboxEnforcedHelp:
-        "La sandbox del sistema es obligatoria (require) en la app de escritorio",
       secretDesktopOnly: "La app de escritorio lo guarda en el almacén de credenciales del sistema."
     },
     view: {
@@ -3296,21 +2900,6 @@ export const settings: SectionCatalogs<typeof en> = {
       hidden: "Ocultar siempre"
     },
     skillHooks: {
-      revoked:
-        "Se revocó la aprobación de «{{skill}}»: sus hooks están desactivados hasta que vuelvas a permitirlos.",
-      notApproved: "«{{skill}}» no estaba aprobado.",
-      title: "Hooks de skills aprobados",
-      subtitle: "Paquetes de skills cuyos comandos de hook permitiste en este proyecto.",
-      count_one: "{{count}} aprobación",
-      count_other: "{{count}} aprobaciones",
-      count_many: "{{count}} de aprobaciones",
-      note: "La aprobación fija una versión exacta del paquete; cualquier cambio en el paquete vuelve a preguntar. Al revocarla, los hooks del skill se desactivan de inmediato y Mokun vuelve a preguntar la próxima vez que se active el skill.",
-      empty:
-        "No hay hooks de skills aprobados. Mokun pregunta antes de que los hooks de un skill se ejecuten por primera vez.",
-      listLabel: "Hooks de skills aprobados",
-      noPath: "Ruta del paquete no registrada",
-      revokeLabel: "Revocar {{skill}}",
-      revoking: "Revocando…",
       revoke: "Revocar",
       revokeConfirmTitle: "¿Revocar los hooks de {{skill}}?",
       revokeConfirmMessage:
@@ -3353,8 +2942,6 @@ export const settings: SectionCatalogs<typeof en> = {
     common: {
       off: "Désactivé",
       on: "Activé",
-      always: "Toujours",
-      loading: "Chargement…",
       add: "Ajouter",
       remove: "Retirer",
       cancel: "Annuler",
@@ -3503,32 +3090,6 @@ export const settings: SectionCatalogs<typeof en> = {
           "Indexe le dossier de travail de chaque chat, pour que les réponses puissent y chercher et le citer."
       },
       shell: {
-        title: "Commandes shell",
-        subtitle:
-          "Ce que les commandes lancées par l’agent dans ce projet peuvent faire d’elles-mêmes.",
-        autoApprove: "Exécuter chaque commande sans demander",
-        autoApproveDetail:
-          "Pratique pour les projets de confiance, mais l’agent peut alors tout exécuter — y compris supprimer des fichiers. Laissez désactivé pour approuver les commandes, ou autorisez les commandes sûres dans Paramètres › Shell et sécurité.",
-        sandbox: "Bac à sable",
-        whenAvailable: "Si disponible",
-        network: "Autoriser l’accès à Internet",
-        networkDetail:
-          "Désactivé, le bac à sable reste hors ligne en dehors de la liste des registres intégrée — registres npm privés, polices, CDN et brew en ont besoin (ou une approbation par commande). Les installations npm, pip et cargo fonctionnent déjà ; les commandes à risque demandent toujours. Les services de {{device}} (localhost) restent accessibles, y compris les bases de données et les proxys HTTP, sauf les proxys SOCKS/Tor, le port TCP de Docker (tant que l’accès à Docker est désactivé) et les ports de cette app et de vos serveurs de modèles configurés.",
-        networkDetailLinux:
-          "Désactivé, le bac à sable reste hors ligne en dehors de la liste des registres intégrée — registres npm privés, polices, CDN et brew en ont besoin (ou une approbation par commande). Les installations npm, pip et cargo fonctionnent déjà ; les commandes à risque demandent toujours. Les services de {{device}} (localhost) ne sont pas joignables depuis le bac à sable tant que c’est désactivé.",
-        networkDetailWindows:
-          "Désactivé, le bac à sable reste entièrement hors ligne : Windows n’a pas de liste de registres, donc les installations npm, pip et cargo, les registres privés, les polices et les CDN en ont besoin (ou une approbation par commande). Les commandes à risque demandent toujours.",
-        localServers: "Autoriser les serveurs locaux",
-        localServersDetail:
-          "Permet aux commandes exécutées dans le bac à sable de lancer un serveur de développement que l’agent peut ouvrir dans le panneau navigateur. Un serveur qui écoute sur toutes les interfaces est accessible depuis votre réseau, comme un serveur que vous lancez vous-même.",
-        dockerAccess: "Autoriser l’accès à Docker",
-        dockerAccessDetail:
-          "Autorise les commandes du bac à sable à joindre le daemon Docker et à lire la configuration d’authentification du registre. Le socket donne les pleins pouvoirs sur le daemon ; si l’option est désactivée, les commandes docker demandent toujours à quitter le bac à sable.",
-        dockerAccessDetailLinux:
-          "Permet aux commandes en bac à sable d’utiliser un daemon Docker rootless de votre session et de lire la connexion au registre. Un daemon Docker système est joignable depuis le bac à sable avec ou sans ce paramètre (selon votre appartenance au groupe docker).",
-        files: "Fichiers du projet",
-        canChange: "Modifiables",
-        readOnly: "Lecture seule",
         sandboxNoteMacos:
           "Une frontière macOS autour de chaque commande : elle ne peut modifier que les fichiers de ce projet, les dossiers temporaires et les caches de paquets. « Toujours » refuse d’exécuter une commande si le bac à sable ne peut pas démarrer.",
         sandboxNoteLinux:
@@ -3537,8 +3098,6 @@ export const settings: SectionCatalogs<typeof en> = {
           "Une frontière Windows autour de chaque commande : elle ne peut modifier que les fichiers de ce projet, les dossiers temporaires et les caches de paquets. « Toujours » refuse d’exécuter une commande si le bac à sable ne peut pas démarrer."
       },
       writes: {
-        title: "Modifications de fichiers",
-        subtitle: "Quand l’agent demande avant de modifier des fichiers dans ce projet.",
         ask: "Demander avant d’écrire",
         askHelp:
           "Jamais conserve l’autonomie ; Outils risqués demande pour les outils à risque moyen ou plus ; Chaque écriture demande avant chaque modification d’un fichier du projet. Les documents, fichiers Office et tableaux blancs que l’agent crée pour vous sont générés sans confirmation.",
@@ -3546,36 +3105,23 @@ export const settings: SectionCatalogs<typeof en> = {
         risky: "Outils risqués",
         every: "Chaque écriture"
       },
-      deps: {
-        title: "Dépendances",
-        subtitle: "Garde-fous pour les paquets que l’agent installe dans ce projet.",
-        blockScripts: "Bloquer les scripts d’installation npm",
-        blockScriptsDetail:
-          "Les paquets peuvent exécuter leur propre code pendant l’installation. Avec cette option, les installations utilisent --ignore-scripts pour que rien ne s’exécute par surprise."
-      },
       mcp: {
         enable: "Utiliser des connecteurs dans ce projet",
         enableDetail: "Désactivé, aucun connecteur n’est lancé dans ce projet.",
         enableAll: "Utiliser les connecteurs",
-        enableAllDetail: "Désactivé, aucun connecteur n’est lancé dans aucun chat.",
-        appNote: "Les connecteurs de tous les chats s’appliquent aussi ici.",
-        openApp: "Ouvrir les connecteurs"
+        enableAllDetail: "Désactivé, aucun connecteur n’est lancé dans aucun chat."
       },
       skills: {
         enable: "Utiliser des skills dans ce projet",
         enableDetail: "Désactivé, aucun skill n’est utilisé dans ce projet.",
         enableAll: "Utiliser les skills",
-        enableAllDetail: "Désactivé, aucun skill n’est utilisé dans aucun chat.",
-        appNote: "Les skills de tous les chats s’appliquent aussi ici.",
-        openApp: "Ouvrir les skills"
+        enableAllDetail: "Désactivé, aucun skill n’est utilisé dans aucun chat."
       },
       docsync: {
         enable: "Récupérer la documentation de la stack de ce projet",
         enableDetail:
           "Mokun détecte les bibliothèques et versions utilisées par ce projet et télécharge leur documentation, pour que l’agent consulte la bonne documentation au lieu de deviner de mémoire."
-      },
-      ownNote: "Ce projet utilise son propre paramètre.",
-      useAppSetting: "Utiliser le paramètre de l’app"
+      }
     },
     categories: {
       providers: {
@@ -3601,7 +3147,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       shell: {
         label: "Shell et sécurité",
-        description: "Commandes shell autorisées sans confirmation, dans tous les projets."
+        description: "S’applique partout où un projet ne définit rien lui-même."
       },
       voice: {
         label: "Voix",
@@ -3756,11 +3302,9 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       shell: {
         allowlist: {
-          title: "Préfixes de commandes autorisés",
           subtitle: "Liste d’autorisation"
         },
         permissionRules: {
-          title: "Règles d’autorisation",
           subtitle: "Fichiers de règles (autoriser, confirmer, refuser)"
         }
       },
@@ -3870,22 +3414,10 @@ export const settings: SectionCatalogs<typeof en> = {
           }
         },
         security: {
-          sandbox: {
-            title: "Bac à sable du shell",
-            subtitle: "Approbation automatique, réseau, système de fichiers"
-          },
           writes: {
-            title: "Demander avant d’écrire",
             subtitle: "Vérification des écritures"
           },
-          hooks: {
-            title: "Hooks du projet"
-          },
-          skillHooks: {
-            title: "Hooks de skills approuvés"
-          },
           npm: {
-            title: "Scripts d’installation npm",
             subtitle: "Chaîne d’approvisionnement, nouvelles dépendances"
           }
         },
@@ -3961,21 +3493,6 @@ export const settings: SectionCatalogs<typeof en> = {
       importConfirmMessage:
         "Le fichier remplace vos commandes shell autorisées et tous les autres paramètres qu’il contient. Vos clés d’API enregistrées sont conservées.",
       importConfirmButton: "Importer"
-    },
-    allowedCommands: {
-      title: "Commandes autorisées",
-      updateFailed: "Échec de la mise à jour",
-      empty: "Aucune commande autorisée",
-      emptyDetail: "Chaque commande shell nécessitera une approbation.",
-      listLabel: "Commandes autorisées",
-      remove: "Retirer {{command}}",
-      removeHint: "Retirer {{command}} de la liste d’autorisation",
-      note: "Les commandes qui commencent par l’un de ces préfixes s’exécutent sans confirmation ; pour tout le reste, une demande d’approbation s’affiche. En dehors du bac à sable, les commandes destructrices (comme rm -rf) demandent toujours, même si elles sont autorisées ici ; à l’intérieur, elles s’exécutent et peuvent être annulées avec « Restaurer le point de contrôle ».",
-      addPrefix: "Ajouter un préfixe",
-      addLabel: "Ajouter une commande autorisée",
-      placeholder: "p. ex. npm test, git status",
-      alwaysNote:
-        "Choisir « Toujours autoriser » dans une demande d’approbation ajoute le préfixe ici. Un projet peut ignorer complètement les approbations dans ses propres paramètres « Shell et sécurité »."
     },
     appearance: {
       title: "Apparence",
@@ -4261,15 +3778,8 @@ export const settings: SectionCatalogs<typeof en> = {
       download: "Télécharger et installer"
     },
     sandbox: {
-      windows: "Bac à sable Windows",
-      os: "Bac à sable du système",
       setupFailed: "Échec de la configuration : {{error}}",
       cancelled: "La configuration a été annulée à l’invite d’administrateur.",
-      active:
-        "{{helper}} est actif sur {{device}} — les commandes de tous les projets s’y exécutent.",
-      requiredNotReady:
-        "{{helper}} n’est pas prêt sur {{device}} — les commandes locales sont refusées dans tous les projets tant qu’il ne l’est pas.",
-      notReady: "{{helper}} n’est pas prêt — les commandes s’exécutent sans bac à sable.",
       settingUp: "Configuration…",
       setUp: "Configurer le bac à sable",
       loopbackClosed:
@@ -4279,49 +3789,8 @@ export const settings: SectionCatalogs<typeof en> = {
       recheck: "Revérifier"
     },
     permissions: {
-      addLabel: "Ajouter une règle d’autorisation",
-      kind: "Type",
-      kindLabel: "Type de règle",
-      decisionRule: {
-        deny: "Règle de refus",
-        ask: "Règle de confirmation",
-        allow: "Règle d’autorisation"
-      },
-      decisionRules: {
-        deny: "Règles de refus",
-        ask: "Règles de confirmation",
-        allow: "Règles d’autorisation"
-      },
-      settingsFile: "Fichier de paramètres",
-      writeTo: "Écrire dans {{path}}",
-      ruleLabel: "Règle d’autorisation",
-      rulePlaceholder: "Règle (p. ex. Bash(npm test:*), Read(./secrets/**), mcp__github)",
       removeRule: "Retirer la règle {{rule}}",
-      readOnlyRule: "Règle en lecture seule",
-      readOnlyHint: "Lecture seule — cette couche ne se modifie pas depuis les paramètres",
-      keptRule: "N’est plus dans son fichier, s’applique toujours sur {{device}}",
-      notLoaded: "Non chargé",
-      noRules: "Aucune règle",
-      ruleCount_one: "{{count}} règle",
-      ruleCount_other: "{{count}} règles",
-      ruleCount_many: "{{count}} de règles",
-      title: "Règles d’autorisation",
-      subtitle:
-        "Règles d’autorisation, de confirmation et de refus issues des fichiers d’autorisation de Mokun et des paramètres de Claude Code. Le refus l’emporte sur la confirmation, la confirmation sur l’autorisation — l’ordre des règles n’a pas d’importance.",
-      note: "Les règles de votre fichier utilisateur et du fichier local de ce projet se modifient ici. Les fichiers gérés, les fichiers partagés du projet et ceux de Claude Code sont en lecture seule — modifiez-les à la main. Seuls les paramètres utilisateur ou gérés peuvent accorder un accès : les règles d’autorisation et le mode par défaut des fichiers de projet, locaux ou importés sont ignorés.",
-      defaultMode: "Mode par défaut",
-      files: "Fichiers",
-      filesLabel: "Fichiers d’autorisation",
-      present: "Présent",
-      notPresent: "Absent",
-      rules: "Règles",
-      empty:
-        "Aucune règle d’autorisation. Les approbations suivent le mode d’approbation de la session et les commandes autorisées ci-dessus.",
-      addRule: "Ajouter une règle",
-      ignoredTitle: "Règles d’autorisation ignorées ({{count}})",
-      ignoredSubtitle:
-        "Trouvées dans des fichiers de projet ou importés. Seuls les paramètres utilisateur ou gérés peuvent accorder un accès, elles n’ont donc aucun effet.",
-      ignoredLabel: "Règles d’autorisation ignorées"
+      keptRule: "N’est plus dans son fichier, s’applique toujours sur {{device}}"
     },
     hooks: {
       noteUntrusted:
@@ -4332,8 +3801,6 @@ export const settings: SectionCatalogs<typeof en> = {
       saved: "Hooks enregistrés.",
       importedApproved: "Hooks importés approuvés.",
       title: "Hooks du projet",
-      subtitle:
-        "Commandes exécutées automatiquement à certains moments du travail de l’agent (par exemple avant un commit). Stockées dans le fichier .mokun/hooks.json de ce projet.",
       saving: "Enregistrement",
       save: "Enregistrer",
       jsonLabel: "JSON des hooks du projet",
@@ -4353,9 +3820,6 @@ export const settings: SectionCatalogs<typeof en> = {
       rebuilding: "Reconstruction…"
     },
     field: {
-      sandboxEnforced:
-        "Imposé par l’app de bureau — le niveau minimal du bac à sable ne peut pas être abaissé.",
-      sandboxEnforcedHelp: "Le bac à sable du système est imposé (require) dans l’app de bureau",
       secretDesktopOnly: "Enregistré par l’app de bureau dans le magasin d’identifiants du système."
     },
     view: {
@@ -4428,21 +3892,6 @@ export const settings: SectionCatalogs<typeof en> = {
       hidden: "Toujours masquer"
     },
     skillHooks: {
-      revoked:
-        "Approbation de « {{skill}} » révoquée — ses hooks sont désactivés jusqu’à ce que vous les autorisiez de nouveau.",
-      notApproved: "« {{skill}} » n’a pas été approuvé.",
-      title: "Hooks de skills approuvés",
-      subtitle: "Paquets de skills dont vous avez autorisé les commandes de hook dans ce projet.",
-      count_one: "{{count}} approbation",
-      count_other: "{{count}} approbations",
-      count_many: "{{count}} d’approbations",
-      note: "L’approbation fixe une version exacte du paquet ; toute modification du paquet redemande l’approbation. La révocation désactive immédiatement les hooks du skill, et Mokun redemande à la prochaine activation du skill.",
-      empty:
-        "Aucun hook de skill approuvé. Mokun demande avant la première exécution des hooks d’un skill.",
-      listLabel: "Hooks de skills approuvés",
-      noPath: "Chemin du paquet non enregistré",
-      revokeLabel: "Révoquer {{skill}}",
-      revoking: "Révocation…",
       revoke: "Révoquer",
       revokeConfirmTitle: "Révoquer les hooks de {{skill}} ?",
       revokeConfirmMessage:
@@ -4485,8 +3934,6 @@ export const settings: SectionCatalogs<typeof en> = {
     common: {
       off: "关",
       on: "开",
-      always: "始终",
-      loading: "正在加载…",
       add: "添加",
       remove: "移除",
       cancel: "取消",
@@ -4620,31 +4067,6 @@ export const settings: SectionCatalogs<typeof en> = {
         searchDetailAll: "为每个聊天的工作文件夹建立索引，以便回答时查阅和引用。"
       },
       shell: {
-        title: "Shell 命令",
-        subtitle: "智能体在此项目中运行的命令可以自行执行哪些操作。",
-        autoApprove: "运行所有命令且不询问",
-        autoApproveDetail:
-          "适合可信项目使用，但智能体随后可以运行任何命令——包括删除文件。保持关闭以逐一批准命令，或在“设置 › Shell 与安全”中放行安全的命令。",
-        sandbox: "沙盒",
-        whenAvailable: "可用时",
-        network: "允许访问互联网",
-        networkDetail:
-          "关闭时，沙盒在内置仓库列表之外保持离线——私有 npm 仓库、字体、CDN 和 brew 需要开启（或逐条命令批准）。npm、pip 和 cargo 安装本已可用；风险命令仍会询问。{{device}}（localhost）上的服务仍可访问，包括数据库和 HTTP 代理，但 SOCKS/Tor 代理、Docker TCP 端口（未开启 Docker 访问时）以及本应用和你已配置的模型服务器的端口除外。",
-        networkDetailLinux:
-          "关闭时，沙盒在内置仓库列表之外保持离线——私有 npm 仓库、字体、CDN 和 brew 需要开启（或逐条命令批准）。npm、pip 和 cargo 安装本已可用；风险命令仍会询问。关闭期间，沙盒无法访问{{device}}（localhost）上的服务。",
-        networkDetailWindows:
-          "关闭时，沙盒完全离线——Windows 上没有仓库白名单，因此 npm、pip 和 cargo 安装、私有仓库、字体和 CDN 都需要开启（或逐条命令批准）。风险命令仍会询问。",
-        localServers: "允许本地服务器",
-        localServersDetail:
-          "允许沙盒中的命令运行开发服务器，智能体可在浏览器面板中打开它。监听所有网络接口的服务器可从你的网络访问，与你自己启动的服务器一样。",
-        dockerAccess: "允许 Docker 访问",
-        dockerAccessDetail:
-          "允许沙盒命令访问 Docker 守护进程并读取仓库认证配置。套接字具备守护进程级权限——关闭后 docker 命令仍会请求离开沙盒。",
-        dockerAccessDetailLinux:
-          "允许沙盒命令使用你会话中的无 root Docker 守护进程并读取仓库登录信息。无论是否开启此开关，沙盒都能访问系统级 Docker 守护进程（取决于你是否属于 docker 组）。",
-        files: "项目文件",
-        canChange: "可修改",
-        readOnly: "只读",
         sandboxNoteMacos:
           "macOS 为每条命令设置的边界：命令只能更改此项目内的文件、临时文件夹和包缓存。“始终”会在沙盒无法启动时拒绝运行命令。",
         sandboxNoteLinux:
@@ -4653,8 +4075,6 @@ export const settings: SectionCatalogs<typeof en> = {
           "Windows 为每条命令设置的边界：命令只能更改此项目内的文件、临时文件夹和包缓存。“始终”会在沙盒无法启动时拒绝运行命令。"
       },
       writes: {
-        title: "文件更改",
-        subtitle: "智能体在更改此项目中的文件前何时询问。",
         ask: "写入前询问",
         askHelp:
           "从不：保持自主；有风险的工具：对中等及以上风险的工具询问；每次写入：修改项目文件前都询问。智能体为你创建的文档、Office 文件和白板不会询问。",
@@ -4662,36 +4082,23 @@ export const settings: SectionCatalogs<typeof en> = {
         risky: "有风险的工具",
         every: "每次写入"
       },
-      deps: {
-        title: "依赖项",
-        subtitle: "为智能体在此项目中安装的软件包设置防护规则。",
-        blockScripts: "阻止 npm 安装脚本",
-        blockScriptsDetail:
-          "软件包在安装时可能运行自己的代码。开启后，安装会使用 --ignore-scripts，避免意外运行任何代码。"
-      },
       mcp: {
         enable: "在此项目中使用连接器",
         enableDetail: "关闭后，此项目不会启动连接器。",
         enableAll: "使用连接器",
-        enableAllDetail: "关闭后，任何聊天都不会启动连接器。",
-        appNote: "适用于所有聊天的连接器在这里同样适用。",
-        openApp: "打开连接器"
+        enableAllDetail: "关闭后，任何聊天都不会启动连接器。"
       },
       skills: {
         enable: "在此项目中使用技能",
         enableDetail: "关闭后，此项目不会使用技能。",
         enableAll: "使用技能",
-        enableAllDetail: "关闭后，任何聊天都不会使用技能。",
-        appNote: "适用于所有聊天的技能在这里同样适用。",
-        openApp: "打开技能"
+        enableAllDetail: "关闭后，任何聊天都不会使用技能。"
       },
       docsync: {
         enable: "获取此项目技术栈的文档",
         enableDetail:
           "Mokun 会检测此项目使用的库和版本并下载其文档，让智能体查阅正确的文档，而不是凭记忆猜测。"
-      },
-      ownNote: "此项目使用自己的设置。",
-      useAppSetting: "使用应用设置"
+      }
     },
     categories: {
       providers: {
@@ -4717,7 +4124,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       shell: {
         label: "Shell 与安全",
-        description: "在所有项目中无需询问即可运行的 Shell 命令。"
+        description: "适用于没有单独设置的所有项目。"
       },
       voice: {
         label: "语音",
@@ -4869,11 +4276,9 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       shell: {
         allowlist: {
-          title: "允许的命令前缀",
           subtitle: "允许列表"
         },
         permissionRules: {
-          title: "权限规则",
           subtitle: "允许、询问和拒绝文件"
         }
       },
@@ -4982,22 +4387,10 @@ export const settings: SectionCatalogs<typeof en> = {
           }
         },
         security: {
-          sandbox: {
-            title: "Shell 沙盒",
-            subtitle: "自动批准、网络、文件系统"
-          },
           writes: {
-            title: "写入前询问",
             subtitle: "写入审查"
           },
-          hooks: {
-            title: "项目钩子"
-          },
-          skillHooks: {
-            title: "已批准的技能钩子"
-          },
           npm: {
-            title: "npm 安装脚本",
             subtitle: "供应链、新依赖"
           }
         },
@@ -5072,21 +4465,6 @@ export const settings: SectionCatalogs<typeof en> = {
       importConfirmMessage:
         "该文件会替换你允许的 Shell 命令及其包含的所有其他设置。已保存的 API 密钥会保留。",
       importConfirmButton: "导入"
-    },
-    allowedCommands: {
-      title: "允许的命令",
-      updateFailed: "更新失败",
-      empty: "没有允许的命令",
-      emptyDetail: "每条 Shell 命令都需要批准。",
-      listLabel: "允许的命令",
-      remove: "移除 {{command}}",
-      removeHint: "从允许列表中移除 {{command}}",
-      note: "以这些前缀开头的命令无需询问即可运行；其他命令会显示批准对话框。在沙盒之外，破坏性命令（如 rm -rf）即使在此允许也始终会询问；在沙盒内则直接运行，并可通过“恢复检查点”撤销。",
-      addPrefix: "添加前缀",
-      addLabel: "添加允许的命令",
-      placeholder: "例如 npm test、git status",
-      alwaysNote:
-        "在批准对话框中选择“始终允许”会将前缀添加到这里。项目可以在其自己的“Shell 与安全”设置中完全跳过批准。"
     },
     appearance: {
       title: "外观",
@@ -5348,14 +4726,8 @@ export const settings: SectionCatalogs<typeof en> = {
       download: "下载并安装"
     },
     sandbox: {
-      windows: "Windows 沙盒",
-      os: "系统沙盒",
       setupFailed: "设置失败：{{error}}",
       cancelled: "你在管理员权限提示中取消了设置。",
-      active: "{{helper}} 已在{{device}}上启用——所有项目的命令都在其中运行。",
-      requiredNotReady:
-        "{{helper}} 在{{device}}上尚未就绪——在就绪之前，所有项目中的本地命令都会被拒绝。",
-      notReady: "{{helper}} 尚未就绪——命令将在沙盒外运行。",
       settingUp: "正在配置…",
       setUp: "配置沙盒",
       loopbackClosed: "命令无法访问在这台电脑上运行的服务器。",
@@ -5364,46 +4736,8 @@ export const settings: SectionCatalogs<typeof en> = {
       recheck: "重新检查"
     },
     permissions: {
-      addLabel: "添加权限规则",
-      kind: "类型",
-      kindLabel: "规则类型",
-      decisionRule: {
-        deny: "拒绝规则",
-        ask: "询问规则",
-        allow: "允许规则"
-      },
-      decisionRules: {
-        deny: "拒绝规则",
-        ask: "询问规则",
-        allow: "允许规则"
-      },
-      settingsFile: "设置文件",
-      writeTo: "写入 {{path}}",
-      ruleLabel: "权限规则",
-      rulePlaceholder: "规则（例如 Bash(npm test:*)、Read(./secrets/**)、mcp__github）",
       removeRule: "移除规则 {{rule}}",
-      readOnlyRule: "只读规则",
-      readOnlyHint: "只读——此层级不能在设置中编辑",
-      keptRule: "原文件中已没有此项，但在{{device}}上仍然生效",
-      notLoaded: "未加载",
-      noRules: "没有规则",
-      ruleCount_other: "{{count}} 条规则",
-      title: "权限规则",
-      subtitle:
-        "来自 Mokun 权限文件和 Claude Code 设置的允许、询问和拒绝规则。拒绝优先于询问，询问优先于允许——规则的顺序无关紧要。",
-      note: "这里可以编辑你的用户文件和此项目本地文件中的规则。托管文件、共享的项目文件和 Claude Code 文件是只读的——请手动编辑。只有用户设置或托管设置可以授予访问权限：项目文件、本地文件或导入文件中的允许规则和默认模式会被忽略。",
-      defaultMode: "默认模式",
-      files: "文件",
-      filesLabel: "权限文件",
-      present: "存在",
-      notPresent: "不存在",
-      rules: "规则",
-      empty: "没有权限规则。批准遵循会话的批准模式和上方允许的命令。",
-      addRule: "添加规则",
-      ignoredTitle: "已忽略的允许规则（{{count}}）",
-      ignoredSubtitle:
-        "在项目文件或导入的文件中找到。只有用户设置或托管设置可以授予权限，因此这些规则不生效。",
-      ignoredLabel: "已忽略的允许规则"
+      keptRule: "原文件中已没有此项，但在{{device}}上仍然生效"
     },
     hooks: {
       noteUntrusted: "未批准——这些钩子不会运行。请检查命令，然后点击“保存”以批准。",
@@ -5412,8 +4746,6 @@ export const settings: SectionCatalogs<typeof en> = {
       saved: "钩子已保存。",
       importedApproved: "导入的钩子已批准。",
       title: "项目钩子",
-      subtitle:
-        "在智能体工作的特定时刻自动运行的命令（例如提交之前）。保存在此项目的 .mokun/hooks.json 中。",
       saving: "正在保存",
       save: "保存",
       jsonLabel: "项目钩子 JSON",
@@ -5430,8 +4762,6 @@ export const settings: SectionCatalogs<typeof en> = {
       rebuilding: "正在重建…"
     },
     field: {
-      sandboxEnforced: "由桌面应用强制执行——沙盒的最低级别不可降低。",
-      sandboxEnforcedHelp: "桌面应用中强制使用系统沙盒（require）",
       secretDesktopOnly: "由桌面应用保存在系统凭据存储中。"
     },
     view: {
@@ -5496,17 +4826,6 @@ export const settings: SectionCatalogs<typeof en> = {
       hidden: "始终隐藏"
     },
     skillHooks: {
-      revoked: "已撤销对“{{skill}}”的批准——在你再次允许之前，它的钩子保持关闭。",
-      notApproved: "“{{skill}}”未被批准。",
-      title: "已批准的技能钩子",
-      subtitle: "你在此项目中允许其钩子命令的技能包。",
-      count_other: "{{count}} 项批准",
-      note: "批准只针对一个确切的包版本；包的任何更改都会再次询问。撤销会立即关闭该技能的钩子，下次激活该技能时 Mokun 会再次询问。",
-      empty: "没有已批准的技能钩子。技能的钩子首次运行前，Mokun 会先询问。",
-      listLabel: "已批准的技能钩子",
-      noPath: "未记录包路径",
-      revokeLabel: "撤销 {{skill}}",
-      revoking: "正在撤销…",
       revoke: "撤销",
       revokeConfirmTitle: "要撤销 {{skill}} 的钩子吗？",
       revokeConfirmMessage: "其钩子命令将不再在此项目中运行。下次该技能激活时，Mokun 会再次询问。"
@@ -5548,8 +4867,6 @@ export const settings: SectionCatalogs<typeof en> = {
     common: {
       off: "オフ",
       on: "オン",
-      always: "常に",
-      loading: "読み込み中…",
       add: "追加",
       remove: "削除",
       cancel: "キャンセル",
@@ -5696,32 +5013,6 @@ export const settings: SectionCatalogs<typeof en> = {
           "各チャットの作業フォルダをインデックス化し、回答で調べたり引用したりできるようにします。"
       },
       shell: {
-        title: "シェルコマンド",
-        subtitle:
-          "このプロジェクトでエージェントが実行するコマンドのうち、確認なしで行える操作です。",
-        autoApprove: "すべてのコマンドを確認なしで実行",
-        autoApproveDetail:
-          "信頼できるプロジェクトでは便利ですが、エージェントはファイルの削除を含め、何でも実行できるようになります。オフのままにしてコマンドを承認するか、「設定 › シェルとセキュリティ」で安全なコマンドを許可してください。",
-        sandbox: "サンドボックス",
-        whenAvailable: "利用可能な場合",
-        network: "インターネットへのアクセスを許可",
-        networkDetail:
-          "オフの場合、組み込みレジストリ一覧以外はサンドボックスがオフラインのままです（プライベート npm レジストリ、フォント、CDN、brew にはオンかコマンドごとの承認が必要）。npm・pip・cargo のインストールは既に動作し、リスクのあるコマンドは引き続き確認します。{{device}}上のサービス（localhost）には引き続き接続できます（データベースや HTTP プロキシを含む）。ただし、SOCKS/Tor プロキシ、Docker の TCP ポート（Docker アクセスがオフの場合）、このアプリと設定済みモデルサーバのポートは除きます。",
-        networkDetailLinux:
-          "オフの場合、組み込みレジストリ一覧以外はサンドボックスがオフラインのままです（プライベート npm レジストリ、フォント、CDN、brew にはオンかコマンドごとの承認が必要）。npm・pip・cargo のインストールは既に動作し、リスクのあるコマンドは引き続き確認します。オフの間、{{device}}上のサービス（localhost）にはサンドボックスから接続できません。",
-        networkDetailWindows:
-          "オフの場合、サンドボックスは完全にオフラインです。Windows にはレジストリの許可リストがないため、npm・pip・cargo のインストール、プライベートレジストリ、フォント、CDN にはオンかコマンドごとの承認が必要です。リスクのあるコマンドは引き続き確認します。",
-        localServers: "ローカルサーバを許可",
-        localServersDetail:
-          "サンドボックス内のコマンドが開発サーバを起動し、エージェントがブラウザペインで開けるようにします。すべてのインターフェイスで待ち受けるサーバは、自分で起動したものと同様にネットワークからアクセスできます。",
-        dockerAccess: "Docker アクセスを許可",
-        dockerAccessDetail:
-          "サンドボックス内のコマンドが Docker デーモンに接続し、レジストリ認証設定を読めるようにします。ソケットはデーモン級の権限です。オフのままだと docker コマンドは引き続きサンドボックス退出の確認を待ちます。",
-        dockerAccessDetailLinux:
-          "サンドボックス内のコマンドが、ユーザセッションのルートレス Docker デーモンを使い、レジストリのログイン情報を読めるようにします。システム全体の Docker デーモンは、このスイッチに関係なくサンドボックスから接続できます（docker グループへの所属に従います）。",
-        files: "プロジェクトのファイル",
-        canChange: "変更可能",
-        readOnly: "読み取り専用",
         sandboxNoteMacos:
           "各コマンドを囲む macOS の境界です。コマンドが変更できるのは、このプロジェクト内のファイル、一時フォルダ、パッケージキャッシュだけです。「常に」では、サンドボックスを起動できないときはコマンドを実行しません。",
         sandboxNoteLinux:
@@ -5730,9 +5021,6 @@ export const settings: SectionCatalogs<typeof en> = {
           "各コマンドを囲む Windows の境界です。コマンドが変更できるのは、このプロジェクト内のファイル、一時フォルダ、パッケージキャッシュだけです。「常に」では、サンドボックスを起動できないときはコマンドを実行しません。"
       },
       writes: {
-        title: "ファイルの変更",
-        subtitle:
-          "このプロジェクトのファイルを変更する前に、エージェントが確認するタイミングです。",
         ask: "書き込み前に確認",
         askHelp:
           "しない：自律性を保ちます。危険なツール：中リスク以上のツールで確認します。すべての書き込み：プロジェクト内のファイルを変更するたびに確認します。エージェントが作成するドキュメント、Office ファイル、ホワイトボードは確認なしで作られます。",
@@ -5740,36 +5028,23 @@ export const settings: SectionCatalogs<typeof en> = {
         risky: "危険なツール",
         every: "すべての書き込み"
       },
-      deps: {
-        title: "依存関係",
-        subtitle: "エージェントがこのプロジェクトにインストールするパッケージのガードレール。",
-        blockScripts: "npm のインストールスクリプトをブロック",
-        blockScriptsDetail:
-          "パッケージはインストール中に独自のコードを実行できます。オンにすると、インストールに --ignore-scripts が使われ、予期せぬ実行を防ぎます。"
-      },
       mcp: {
         enable: "このプロジェクトでコネクタを使う",
         enableDetail: "オフの場合、このプロジェクトではコネクタは起動しません。",
         enableAll: "コネクタを使う",
-        enableAllDetail: "オフの場合、どのチャットでもコネクタは起動しません。",
-        appNote: "すべてのチャット向けのコネクタはここにも適用されます。",
-        openApp: "コネクタを開く"
+        enableAllDetail: "オフの場合、どのチャットでもコネクタは起動しません。"
       },
       skills: {
         enable: "このプロジェクトでスキルを使う",
         enableDetail: "オフの場合、このプロジェクトではスキルは使われません。",
         enableAll: "スキルを使う",
-        enableAllDetail: "オフの場合、どのチャットでもスキルは使われません。",
-        appNote: "すべてのチャット向けのスキルはここにも適用されます。",
-        openApp: "スキルを開く"
+        enableAllDetail: "オフの場合、どのチャットでもスキルは使われません。"
       },
       docsync: {
         enable: "このプロジェクトの技術スタックのドキュメントを取得",
         enableDetail:
           "Mokun はこのプロジェクトで使われているライブラリとバージョンを検出してドキュメントをダウンロードするので、エージェントはうろ覚えで推測する代わりに正しいドキュメントを参照します。"
-      },
-      ownNote: "このプロジェクトは独自の設定を使っています。",
-      useAppSetting: "アプリの設定を使う"
+      }
     },
     categories: {
       providers: {
@@ -5795,7 +5070,7 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       shell: {
         label: "シェルとセキュリティ",
-        description: "すべてのプロジェクトで確認なしに実行できるシェルコマンド。"
+        description: "プロジェクト独自の設定がない場所すべてに適用されます。"
       },
       voice: {
         label: "音声",
@@ -5950,11 +5225,9 @@ export const settings: SectionCatalogs<typeof en> = {
       },
       shell: {
         allowlist: {
-          title: "許可するコマンドのプレフィックス",
           subtitle: "許可リスト"
         },
         permissionRules: {
-          title: "権限ルール",
           subtitle: "許可・確認・拒否のファイル"
         }
       },
@@ -6063,22 +5336,10 @@ export const settings: SectionCatalogs<typeof en> = {
           }
         },
         security: {
-          sandbox: {
-            title: "シェルのサンドボックス",
-            subtitle: "自動承認、ネットワーク、ファイルシステム"
-          },
           writes: {
-            title: "書き込み前に確認",
             subtitle: "書き込みの確認"
           },
-          hooks: {
-            title: "プロジェクトのフック"
-          },
-          skillHooks: {
-            title: "承認済みのスキルフック"
-          },
           npm: {
-            title: "npm のインストールスクリプト",
             subtitle: "サプライチェーン、新しい依存関係"
           }
         },
@@ -6153,21 +5414,6 @@ export const settings: SectionCatalogs<typeof en> = {
       importConfirmMessage:
         "ファイルの内容で、許可したシェルコマンドと、ファイルに含まれるすべての設定が置き換えられます。保存済みの API キーは保持されます。",
       importConfirmButton: "読み込む"
-    },
-    allowedCommands: {
-      title: "許可するコマンド",
-      updateFailed: "更新に失敗しました",
-      empty: "許可されたコマンドはありません",
-      emptyDetail: "すべてのシェルコマンドに承認が必要になります。",
-      listLabel: "許可するコマンド",
-      remove: "{{command}} を削除",
-      removeHint: "{{command}} を許可リストから削除",
-      note: "これらのプレフィックスで始まるコマンドは確認なしで実行され、それ以外は承認ダイアログが表示されます。サンドボックスの外では、破壊的なコマンド（rm -rf など）は、ここで許可していても常に確認されます。サンドボックス内では実行され、「チェックポイントを復元」で元に戻せます。",
-      addPrefix: "プレフィックスを追加",
-      addLabel: "許可するコマンドを追加",
-      placeholder: "例：npm test、git status",
-      alwaysNote:
-        "承認ダイアログで「常に許可」を選ぶと、ここにプレフィックスが追加されます。プロジェクトは、自身の「シェルとセキュリティ」の設定で承認を完全に省略できます。"
     },
     appearance: {
       title: "外観",
@@ -6445,15 +5691,8 @@ export const settings: SectionCatalogs<typeof en> = {
       download: "ダウンロードしてインストール"
     },
     sandbox: {
-      windows: "Windows サンドボックス",
-      os: "OS のサンドボックス",
       setupFailed: "セットアップに失敗しました：{{error}}",
       cancelled: "管理者の確認画面でセットアップがキャンセルされました。",
-      active:
-        "{{helper}} は{{device}}で有効です。すべてのプロジェクトのコマンドがその中で実行されます。",
-      requiredNotReady:
-        "{{helper}} は{{device}}で準備ができていません。準備が整うまで、すべてのプロジェクトでローカルコマンドは拒否されます。",
-      notReady: "{{helper}} の準備ができていません。コマンドはサンドボックスなしで実行されます。",
       settingUp: "セットアップ中…",
       setUp: "サンドボックスをセットアップ",
       loopbackClosed: "コマンドからこのコンピュータ上で動作しているサーバへは接続できません。",
@@ -6462,47 +5701,8 @@ export const settings: SectionCatalogs<typeof en> = {
       recheck: "再確認"
     },
     permissions: {
-      addLabel: "権限ルールを追加",
-      kind: "種類",
-      kindLabel: "ルールの種類",
-      decisionRule: {
-        deny: "拒否ルール",
-        ask: "確認ルール",
-        allow: "許可ルール"
-      },
-      decisionRules: {
-        deny: "拒否ルール",
-        ask: "確認ルール",
-        allow: "許可ルール"
-      },
-      settingsFile: "設定ファイル",
-      writeTo: "{{path}} に書き込む",
-      ruleLabel: "権限ルール",
-      rulePlaceholder: "ルール（例：Bash(npm test:*)、Read(./secrets/**)、mcp__github）",
       removeRule: "ルール {{rule}} を削除",
-      readOnlyRule: "読み取り専用のルール",
-      readOnlyHint: "読み取り専用：このレイヤーは設定から編集できません",
-      keptRule: "元のファイルからは削除されましたが、{{device}}では引き続き適用されます",
-      notLoaded: "未読み込み",
-      noRules: "ルールなし",
-      ruleCount_other: "{{count}} 件のルール",
-      title: "権限ルール",
-      subtitle:
-        "Mokun の権限ファイルと Claude Code の設定にある許可・確認・拒否のルールです。拒否は確認より、確認は許可より優先されます。ルールの順序は関係ありません。",
-      note: "ここではユーザファイルとこのプロジェクトのローカルファイルのルールを編集できます。管理ファイル、共有プロジェクトファイル、Claude Code のファイルは読み取り専用なので、手動で編集してください。アクセスを付与できるのはユーザ設定または管理設定だけです。プロジェクト、ローカル、読み込んだファイルにある許可ルールとデフォルトモードは無視されます。",
-      defaultMode: "デフォルトモード",
-      files: "ファイル",
-      filesLabel: "権限ファイル",
-      present: "あり",
-      notPresent: "なし",
-      rules: "ルール",
-      empty:
-        "権限ルールはありません。承認はセッションの承認モードと上の許可するコマンドに従います。",
-      addRule: "ルールを追加",
-      ignoredTitle: "無視された許可ルール（{{count}}）",
-      ignoredSubtitle:
-        "プロジェクトファイルまたは読み込んだファイルで見つかりました。許可を与えられるのはユーザ設定か管理設定だけなので、これらは効果がありません。",
-      ignoredLabel: "無視された許可ルール"
+      keptRule: "元のファイルからは削除されましたが、{{device}}では引き続き適用されます"
     },
     hooks: {
       noteUntrusted:
@@ -6513,8 +5713,6 @@ export const settings: SectionCatalogs<typeof en> = {
       saved: "フックを保存しました。",
       importedApproved: "読み込んだフックを承認しました。",
       title: "プロジェクトのフック",
-      subtitle:
-        "エージェントの作業の特定のタイミング（コミット前など）で自動実行されるコマンドです。このプロジェクトの .mokun/hooks.json に保存されます。",
       saving: "保存中",
       save: "保存",
       jsonLabel: "プロジェクトのフックの JSON",
@@ -6532,9 +5730,6 @@ export const settings: SectionCatalogs<typeof en> = {
       rebuilding: "再構築中…"
     },
     field: {
-      sandboxEnforced:
-        "デスクトップアプリにより強制されています。サンドボックスの最低レベルは下げられません。",
-      sandboxEnforcedHelp: "デスクトップアプリでは OS のサンドボックスが必須（require）です",
       secretDesktopOnly: "デスクトップアプリが OS の認証情報ストアに保存します。"
     },
     view: {
@@ -6599,18 +5794,6 @@ export const settings: SectionCatalogs<typeof en> = {
       hidden: "常に非表示"
     },
     skillHooks: {
-      revoked: "「{{skill}}」の承認を取り消しました。再び許可するまで、そのフックはオフです。",
-      notApproved: "「{{skill}}」は承認されていませんでした。",
-      title: "承認済みのスキルフック",
-      subtitle: "このプロジェクトでフックコマンドを許可したスキルパッケージ。",
-      count_other: "{{count}} 件の承認",
-      note: "承認はパッケージの特定のバージョンに固定され、パッケージが変わると再度確認します。取り消すとスキルのフックはすぐにオフになり、次にスキルが有効になったときに Mokun が再度確認します。",
-      empty:
-        "承認済みのスキルフックはありません。スキルのフックが初めて実行される前に Mokun が確認します。",
-      listLabel: "承認済みのスキルフック",
-      noPath: "パッケージのパスは記録されていません",
-      revokeLabel: "{{skill}} を取り消す",
-      revoking: "取り消し中…",
       revoke: "取り消す",
       revokeConfirmTitle: "{{skill}} のフックを取り消しますか？",
       revokeConfirmMessage:

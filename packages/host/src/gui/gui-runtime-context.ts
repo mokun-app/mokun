@@ -213,8 +213,6 @@ export interface GuiRuntimeContext {
   // ── MCP ───────────────────────────────────────────────────────────────────
   /** One MCP stack per project the runtime serves (`mcp-lifecycle.ts`). */
   mcpStacks: McpStacks;
-  /** Persistent MCP tool always-allow list — tools here skip permission dialog. */
-  mcpAllowedTools: string[];
   mcpServerManager: McpServerManager;
 
   // ── Search ────────────────────────────────────────────────────────────────

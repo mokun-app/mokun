@@ -90,16 +90,10 @@ struct ProjectDesignSystemSection: View {
 
     var body: some View {
         if let store {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Design system")
-                        .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
-                        .foregroundStyle(MokunTheme.ink)
-                    Text("Every chat in this project follows its colors, type and PowerPoint template.")
-                        .font(MokunType.chrome(MokunType.body))
-                        .foregroundStyle(MokunTheme.inkMuted)
-                }
-                Spacer(minLength: 0)
+            let title = String(localized: "Design system")
+            SettingsRow(title: title, infoTitle: title, infoSections: [
+                (title: "", body: String(localized: "Every chat in this project follows its colors, type and PowerPoint template."))
+            ]) {
                 Button { isPicking.toggle() } label: {
                     DesignComposerChipLabel(value: currentTitle(store), systemImage: "swatchpalette")
                 }

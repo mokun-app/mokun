@@ -35,7 +35,7 @@ extension SettingsView {
     @ViewBuilder
     private func detailPage(_ settings: AppSettings) -> some View {
         if !isSearching, case .project(let pane) = destination {
-            projectPaneColumn(pane, settings: settings)
+            projectPaneColumn(pane)
         } else if !isSearching, case .app(let category) = destination, category.hasOwnColumn {
             ownColumn(category)
         } else {

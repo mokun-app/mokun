@@ -362,10 +362,6 @@ const SETTINGS_PANES: readonly SettingsCategorySchema[] = [
     ]
   },
   {
-    id: "shell",
-    cards: [{ slot: "allowedCommands" }, { slot: "permissionRules" }]
-  },
-  {
     id: "advanced",
     cards: [
       {

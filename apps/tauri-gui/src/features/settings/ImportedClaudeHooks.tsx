@@ -1,7 +1,7 @@
 /**
  * Project Hooks → hooks imported read-only from Claude Code settings files
- * (Swift `ImportedClaudeHooksBlock` in `SettingsView+Shell.swift`). Layout
- * only: `ProjectHooksSettings` owns the `trustImportedHooks` flight. The user
+ * (Swift `ImportedClaudeHooksBlock`). Layout
+ * only: `ProjectHooksDialog` owns the `trustImportedHooks` flight. The user
  * approves exactly the config shown — its `trust.hooksHash` goes back as-is.
  */
 
@@ -10,7 +10,7 @@ import { Badge } from "../../ui/primitives/Badge.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { paletteFor, type ThemeMode, iconSizes, sizeStyle } from "../../ui/theme/tokens.js";
 import { SettingsButton, SettingsNote } from "./settings-controls.js";
-import type { ImportedProjectHooks } from "./ProjectHooksSettings.js";
+import { importedHooksTrustNote, type ImportedProjectHooks } from "../../domain/project-hooks.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { StartEllipsisText } from "../../ui/primitives/StartEllipsisText.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
@@ -20,18 +20,6 @@ import { TextArea } from "../../ui/primitives/TextField.js";
 export function importedHooksNeedApproval(imported: ImportedProjectHooks): boolean {
   const state = imported.trust?.state;
   return (state === "untrusted" || state === "changed") && Boolean(imported.trust?.hooksHash);
-}
-
-/** Consent note in the Project Hooks wording; null when nothing needs the user. */
-export function importedHooksTrustNote(imported: ImportedProjectHooks): string | null {
-  switch (imported.trust?.state) {
-    case "untrusted":
-      return uiText("settings.importedHooks.noteUntrusted");
-    case "changed":
-      return uiText("settings.importedHooks.noteChanged");
-    default:
-      return null;
-  }
 }
 
 export interface ImportedClaudeHooksSectionProps {

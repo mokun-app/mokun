@@ -52,9 +52,8 @@ enum ComposerProjectContext {
             switch kind {
             case .instructions: return .instructions
             case .files: return .sources
-            case .workingFolder: return .general
+            case .workingFolder, .designSystem: return .general
             case .memory: return .memorySearch
-            case .designSystem: return .design
             }
         }
 

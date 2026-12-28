@@ -24,43 +24,19 @@ export const CODE_HOME_TABS: readonly ProjectHomeTab[] = [
 ];
 
 export type ProjectHomeSection =
-  | "instructions"
-  | "sources"
-  | "memories"
-  | "general"
-  | "mcp"
-  | "skills"
-  | "memorySearch"
-  | "design"
-  | "storage"
-  | "danger"
-  | "shell"
-  | "docsync";
+  "instructions" | "sources" | "memories" | "general" | "mcp" | "skills" | "memorySearch" | "shell";
 
 const SECTIONS: Readonly<Record<ProjectHomeTab, readonly ProjectHomeSection[]>> = {
   chats: [],
   files: [],
   changes: [],
   knowledge: ["instructions", "sources", "memories"],
-  settings: ["general", "mcp", "skills", "memorySearch", "design", "storage", "danger"]
+  settings: ["general", "mcp", "skills", "memorySearch", "shell"]
 };
 
-/** A code workspace has no project record (no design system, storage card or danger zone) but a shell and DocSync. */
-const CODE_SETTINGS: readonly ProjectHomeSection[] = [
-  "general",
-  "mcp",
-  "skills",
-  "memorySearch",
-  "shell",
-  "docsync"
-];
-
 /** The sections `tab`'s left list offers; empty for the tabs that are one page. */
-export function sectionsOfTab(
-  tab: ProjectHomeTab,
-  kind: "chat" | "code" = "chat"
-): readonly ProjectHomeSection[] {
-  return kind === "code" && tab === "settings" ? CODE_SETTINGS : SECTIONS[tab];
+export function sectionsOfTab(tab: ProjectHomeTab): readonly ProjectHomeSection[] {
+  return SECTIONS[tab];
 }
 
 export function tabOfSection(section: ProjectHomeSection): ProjectHomeTab {
@@ -90,29 +66,50 @@ export function sectionSelected(
   return memory[key] === section ? memory : { ...memory, [key]: section };
 }
 
-/**
- * Where a project pane of the retired "This project" settings group lives now; no pane (the
- * "Project Settings…" entry) lands on General.
- */
-export function sectionForPane(
-  pane: CustomizePaneId | null,
-  kind: "chat" | "code" = "chat"
-): ProjectHomeSection {
+/** The section that holds a project pane; no pane (the "Project Settings…" entry) lands on General. */
+export function sectionForPane(pane: CustomizePaneId | null): ProjectHomeSection {
   switch (pane) {
     case "memory":
     case "index":
+    case "docsync":
       return "memorySearch";
     case "mcp":
       return "mcp";
     case "skills":
       return "skills";
     case "security":
-      return kind === "code" ? "shell" : "general";
-    case "docsync":
-      return kind === "code" ? "docsync" : "general";
+      return "shell";
     default:
       return "general";
   }
+}
+
+/** The switches each section holds; a project that decides one itself marks the section. */
+const SECTION_SWITCHES: Partial<Record<ProjectHomeSection, readonly string[]>> = {
+  mcp: ["mcpEnabled"],
+  skills: ["skillsEnabled"],
+  memorySearch: ["autoMemoryEnabled", "projectKnowledgeEnabled", "projectRerankerEnabled"],
+  shell: [
+    "shellAutoApprove",
+    "shellOsSandboxMode",
+    "shellSandboxFullNetwork",
+    "shellSandboxLocalServers"
+  ]
+};
+
+/** The sections in which the project decides something itself: a switch, or an entry of the app's lists. */
+export function ownSections(
+  ownKeys: ReadonlySet<string> | undefined,
+  ownListings: { skills: boolean; mcp: boolean }
+): ReadonlySet<ProjectHomeSection> {
+  const own = SECTIONS.settings.filter((section) =>
+    (SECTION_SWITCHES[section] ?? []).some((key) => ownKeys?.has(key))
+  );
+  return new Set([
+    ...own,
+    ...(ownListings.mcp ? (["mcp"] as const) : []),
+    ...(ownListings.skills ? (["skills"] as const) : [])
+  ]);
 }
 
 /** The tab control's label: Chats and Files carry how many they hold, unless none. */

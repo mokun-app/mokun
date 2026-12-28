@@ -1,5 +1,5 @@
 // ── The app-held switches: app value, project override ──────────────────────
-// `mcpEnabled`, `skillsEnabled` and `shellAutoApprove` have one app value for
+// The switches of `GLOBAL_PROJECT_DEFAULT_KEYS` have one app value for
 // Chat, Code and Design (`updateGlobalProjectDefaults`); a project stores an
 // override only to deviate (`project-settings.ts` resolves the two). The
 // wire speaks `scope: "global" | "project"`: global writes the app value,
@@ -9,7 +9,11 @@ import { isDeepStrictEqual } from "node:util";
 
 import { getGlobalProviderSettingsPath } from "../settings/global-provider-settings.js";
 import { GLOBAL_PROJECT_DEFAULT_KEYS } from "../settings/global-setting-keys.js";
-import { loadStoredProjectScopedSettings } from "../settings/settings-persistence.js";
+import { defaultSettings } from "../settings/default-settings.js";
+import {
+  PROJECT_SCOPED_SETTING_KEYS,
+  loadStoredProjectScopedSettings
+} from "../settings/settings-persistence.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
   pickGlobalProjectDefaults,
@@ -25,8 +29,10 @@ import {
   clearProjectSettingsFor,
   persistProjectSettingsFor,
   projectSettingsFor,
+  projectSettingsRoot,
   type ProjectSettingsHost,
   projectSwitchOverrides,
+  storedProjectSettings,
   switchOverrideRoot
 } from "./project-settings.js";
 
@@ -34,6 +40,14 @@ export type SwitchScope = IpcSwitchScope;
 export type SwitchKey = GlobalProjectDefaultKey;
 
 const SKILL_SWITCHES: readonly SwitchKey[] = ["skillsEnabled"];
+
+/** What a chat project inherits from the general chats rather than from the app. */
+const INHERITED_MEMORY_KEYS = [
+  "autoMemoryEnabled",
+  "projectKnowledgeEnabled",
+  "projectRerankerEnabled"
+] as const satisfies ReadonlyArray<(typeof PROJECT_SCOPED_SETTING_KEYS)[number]>;
+type InheritedMemoryKey = (typeof INHERITED_MEMORY_KEYS)[number];
 
 /** What a switch change reads and drives in the process: its settings, the connectors' stacks and the skill filter. */
 export interface SwitchHost extends ProjectSettingsHost {
@@ -55,11 +69,47 @@ function differingKeys<K extends keyof AppSettings>(
 export function switchesOf(ctx: SwitchHost, root: string | undefined): IpcSwitchesWire {
   const effective = projectSettingsFor(ctx, root);
   const overrides = projectSwitchOverrides(ctx, root);
-  const origin = (key: SwitchKey): SwitchScope => (key in overrides ? "project" : "global");
+  const wire = <Value>(key: SwitchKey, value: Value) => ({
+    value,
+    origin: key in overrides ? ("project" as const) : ("global" as const)
+  });
   return {
-    mcpEnabled: { value: effective.mcpEnabled, origin: origin("mcpEnabled") },
-    skillsEnabled: { value: effective.skillsEnabled, origin: origin("skillsEnabled") },
-    shellAutoApprove: { value: effective.shellAutoApprove, origin: origin("shellAutoApprove") }
+    mcpEnabled: wire("mcpEnabled", effective.mcpEnabled),
+    skillsEnabled: wire("skillsEnabled", effective.skillsEnabled),
+    shellAutoApprove: wire("shellAutoApprove", effective.shellAutoApprove),
+    shellOsSandboxMode: wire(
+      "shellOsSandboxMode",
+      effective.shellOsSandboxMode ?? defaultSettings.shellOsSandboxMode ?? "off"
+    ),
+    shellSandboxFullNetwork: wire(
+      "shellSandboxFullNetwork",
+      effective.shellSandboxFullNetwork === true
+    ),
+    shellSandboxLocalServers: wire(
+      "shellSandboxLocalServers",
+      effective.shellSandboxLocalServers !== false
+    ),
+    ...inheritedMemorySwitches(ctx, root, effective)
+  };
+}
+
+/** The memory switches of a chat project, which inherits them from the general chats; nothing elsewhere. */
+function inheritedMemorySwitches(
+  ctx: SwitchHost,
+  root: string | undefined,
+  effective: AppSettings
+): Pick<IpcSwitchesWire, InheritedMemoryKey> {
+  const project = projectSettingsRoot(ctx, root);
+  if (!project) return {};
+  const stored = storedProjectSettings(ctx, project);
+  const wire = (key: InheritedMemoryKey) => {
+    const deviates = stored[key] !== undefined && stored[key] !== ctx.settings[key];
+    return { value: effective[key], origin: deviates ? ("project" as const) : ("global" as const) };
+  };
+  return {
+    autoMemoryEnabled: wire("autoMemoryEnabled"),
+    projectKnowledgeEnabled: wire("projectKnowledgeEnabled"),
+    projectRerankerEnabled: wire("projectRerankerEnabled")
   };
 }
 
@@ -97,7 +147,7 @@ export function setProjectDisabled(
   else persistProjectSettingsFor(ctx, project, { [key]: next });
 }
 
-/** Re-apply what a changed switch drives: the connectors' stacks, the skill filter, the clients' lists. */
+/** Re-apply what a changed switch drives: the connectors' stacks, the skill filter, the clients' pages. */
 export function applySwitchEffects(
   ctx: SwitchHost,
   root: string | undefined,
@@ -111,8 +161,9 @@ export function applySwitchEffects(
   }
   if (changed.some((key) => SKILL_SWITCHES.includes(key as SwitchKey))) {
     ctx.applySkillFilter(root);
-    ctx.bumpSkillsVersion();
   }
+  // Clients read the switches and their origins again when this moves.
+  if (changed.length > 0) ctx.bumpSkillsVersion();
 }
 
 /**
@@ -148,18 +199,22 @@ export function storeSwitches(
   if (effects) applySwitchEffects(ctx, project, changed);
 }
 
-/** Back to following the app: drop the project's override of `keys`. */
+/** Back to following the app: drop the project's own value of `keys`. Returns the keys whose effective value changed. */
 export function clearSwitchOverrides(
   ctx: SwitchHost,
   root: string | undefined,
   keys: readonly string[]
-): void {
+): Array<keyof AppSettings> {
   const project = switchOverrideRoot(ctx, root);
   if (!project) throw new Error("Only a project has overrides to clear");
-  const named = GLOBAL_PROJECT_DEFAULT_KEYS.filter((key) => keys.includes(key));
+  // Only a chat project inherits its memory switches; elsewhere they have no other value to follow.
+  const inherited = projectSettingsRoot(ctx, root) ? INHERITED_MEMORY_KEYS : [];
+  const named = [...GLOBAL_PROJECT_DEFAULT_KEYS, ...inherited].filter((key) => keys.includes(key));
   const before = projectSettingsFor(ctx, root);
   clearProjectSettingsFor(ctx, project, named);
-  applySwitchEffects(ctx, project, differingKeys(before, projectSettingsFor(ctx, root), named));
+  const changed = differingKeys(before, projectSettingsFor(ctx, root), named);
+  applySwitchEffects(ctx, project, changed);
+  return changed;
 }
 
 /** Take the app value another runtime stored into this process, and apply what it changes. */

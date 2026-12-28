@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The Settings tab, one section at a time — General (name, look, pin, working folder), MCP servers, Skills, Memory &
-/// search, Design, Storage and, last, the Danger zone. Every switch of the project lives here; the
-/// Knowledge tab shows only content.
+/// The Settings tab, one section at a time — General (name, look, pin, folders, design system, archive and delete),
+/// Connectors, Skills, Memory & search, Shell & security. Every switch of the project lives here; the Knowledge tab
+/// shows only content.
 struct ProjectHomeSettingsTab: View {
     let project: ChatProject
     let model: ProjectHomeModel
@@ -26,7 +26,11 @@ struct ProjectHomeSettingsTab: View {
     @ViewBuilder
     private func sectionBody(_ section: ProjectHomeSection, _ settings: SettingsViewModel?) -> some View {
         switch section {
-        case .general: SettingsPage { general }
+        case .general:
+            SettingsPage {
+                general
+                dangerZone
+            }
         case .mcp:
             VStack(spacing: 0) {
                 switches(settings) { ProjectMcpSettings(model: $0) }
@@ -38,10 +42,8 @@ struct ProjectHomeSettingsTab: View {
                 SkillsView().gatedBySwitch(settings?.settings?.skillsEnabled ?? true)
             }
         case .memorySearch: SettingsPage { memorySearch(settings) }
-        case .design: SettingsPage { design }
-        case .storage: SettingsPage { storage }
-        case .danger: SettingsPage { dangerZone }
-        case .instructions, .sources, .memories, .shell, .docsync: EmptyView()
+        case .shell: SettingsPage { ShellSecurityPage(level: .chat(root: project.rootPath)) }
+        case .instructions, .sources, .memories: EmptyView()
         }
     }
 
@@ -77,6 +79,12 @@ struct ProjectHomeSettingsTab: View {
                 isOn: Binding(get: { project.isPinned }, set: { _ in model.togglePinned() })
             )
             ProjectWorkingFolderRow(project: project)
+            ProjectDesignSystemSection(project: project, onSelect: { model.selectDesignSystem($0) })
+            ProjectFolderRow(
+                detail: storageDetail,
+                onReveal: { NSWorkspace.shared.activateFileViewerSelecting([project.rootURL]) },
+                onCopyPath: copyPath
+            )
         }
     }
 
@@ -87,12 +95,9 @@ struct ProjectHomeSettingsTab: View {
         if let settings {
             ProjectMemorySettings(model: settings)
             ProjectLinkedMemorySection(project: project, linkable: linkable, model: model)
-            ProjectIndexSettings(model: settings)
+            ProjectIndexSettings(model: settings, index: scopeIsBound ? knowledge : nil)
         } else {
             MokunSpinner()
-        }
-        if scopeIsBound {
-            KnowledgeIndexView(viewModel: knowledge, embedded: true)
         }
     }
 
@@ -100,25 +105,7 @@ struct ProjectHomeSettingsTab: View {
         chatProjects.chatTabProjects.filter { $0.id != project.id && !$0.isSharedChatSpace }
     }
 
-    // MARK: Design
-
-    private var design: some View {
-        settingsSection(ProjectHomeSection.design.title) {
-            ProjectDesignSystemSection(project: project, onSelect: { model.selectDesignSystem($0) })
-        }
-    }
-
-    // MARK: Storage
-
-    private var storage: some View {
-        settingsSection(String(localized: "Storage")) {
-            ProjectFolderRow(
-                detail: storageDetail,
-                onReveal: { NSWorkspace.shared.activateFileViewerSelecting([project.rootURL]) },
-                onCopyPath: copyPath
-            )
-        }
-    }
+    // MARK: Project folder
 
     private func copyPath() {
         NSPasteboard.general.clearContents()
@@ -165,8 +152,8 @@ struct ProjectFolderRow: View {
     var body: some View {
         SettingsRow(title: String(localized: "Project folder"), detail: detail) {
             HStack(spacing: 8) {
+                MokunToolbarButton(systemImage: "doc.on.doc", help: "Copy path", action: onCopyPath)
                 Button("Reveal in Finder", action: onReveal).buttonStyle(MokunSecondaryButtonStyle())
-                Button("Copy path", action: onCopyPath).buttonStyle(MokunSecondaryButtonStyle())
             }
         }
     }

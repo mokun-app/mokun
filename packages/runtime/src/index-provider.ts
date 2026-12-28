@@ -112,7 +112,6 @@ export {
   allowedPathEntriesForProject,
   buildPathAllowRules,
   loadAllowedPathEntries,
-  pathAllowRuleId,
   rememberedProjectFor,
   saveAllowedPathEntries,
   type AllowedPathEntry

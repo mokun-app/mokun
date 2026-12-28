@@ -56,7 +56,7 @@ const scopesOf = (transport: FakeTransport, method: string): unknown[] =>
 describe("the Skills pane of the open code project", () => {
   it("names the project scope without a root and shows its own override", async () => {
     const { dialog, transport } = await openCodeProjectSkills("project");
-    expect(await within(dialog).findByText("This project uses its own setting.")).toBeTruthy();
+    expect(await within(dialog).findByText("Only in this project")).toBeTruthy();
     for (const call of transport.methodsCalled("listSkills")) {
       expect(
         (call.params as { workspaceRoot?: unknown } | undefined)?.workspaceRoot
@@ -85,7 +85,7 @@ describe("the Skills pane of the open code project", () => {
     const toggle = await within(dialog).findByRole("switch", {
       name: "Use skills in this project"
     });
-    expect(within(dialog).queryByText("This project uses its own setting.")).toBeNull();
+    expect(within(dialog).queryByText("Only in this project")).toBeNull();
     fireEvent.click(toggle);
     await waitFor(() => expect(scopesOf(transport, "patchSettings")).toContain("project"));
   });
