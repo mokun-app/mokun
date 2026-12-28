@@ -1,7 +1,8 @@
 /**
- * The `mokun` command of an installed app: a small script in the user's own command folder that
- * runs the app's bundled Node and CLI. Every start of a bundled runtime writes it again when the
- * app has moved; no shell profile and no PATH setting is touched.
+ * The `mokun` command of an installed Mac or Windows app: a small script in the user's own command
+ * folder that runs the app's bundled Node and CLI. Every start of a bundled runtime writes it again
+ * when the app has moved; no shell profile and no PATH setting is touched. The Linux packages bring
+ * their own `/usr/bin/mokun`.
  */
 
 import { existsSync, lstatSync, readFileSync } from "node:fs";
@@ -26,7 +27,7 @@ export interface TerminalCommandFacts {
   execPath: string;
   /** What `bundledResourceEnv` says about `execPath`. */
   bundle: Record<string, string>;
-  /** The Windows and Linux bundle's manifest says it was staged for a release. */
+  /** The Windows bundle's manifest says it was staged for a release. */
   releaseBuild: boolean;
   home: string;
   homeRedirected: boolean;
@@ -44,16 +45,29 @@ function shQuoted(value: string): string {
   return `'${value.replaceAll("'", `'\\''`)}'`;
 }
 
-function shScript(node: string, cli: string): string {
+/**
+ * Git Bash's own window hands a program pipes, which look like no terminal at all; `winpty`, which
+ * comes with it, gives the program a console.
+ */
+const GIT_BASH_CONSOLE = [
+  'if [ "$TERM_PROGRAM" = mintty ] && [ -t 0 ] && [ -t 1 ] && command -v winpty >/dev/null; then',
+  '  set -- "$node" "$cli" "$@"',
+  '  exec winpty "$@"',
+  "fi"
+];
+
+function shScript(node: string, cli: string, beforeStart: readonly string[] = []): string {
   return [
     "#!/bin/sh",
     `# ${TERMINAL_COMMAND_MARKER}: written by the Mokun app, which rewrites it.`,
     `node=${shQuoted(node)}`,
+    `cli=${shQuoted(cli)}`,
     'if [ ! -x "$node" ]; then',
     `  echo ${shQuoted(MOVED)} >&2`,
     "  exit 127",
     "fi",
-    `exec "$node" ${shQuoted(cli)} "$@"`,
+    ...beforeStart,
+    'exec "$node" "$cli" "$@"',
     ""
   ].join("\n");
 }
@@ -99,31 +113,41 @@ function isInstalledBundle(facts: TerminalCommandFacts): boolean {
   const nodeDir = path.posix.dirname(facts.execPath.replaceAll("\\", "/"));
   // Build output and a checkout's staged sidecar are not installations.
   if (/\/(DerivedData|src-tauri)\//.test(`${nodeDir}/`)) return false;
-  if (facts.platform !== "darwin") return facts.releaseBuild;
+  if (facts.platform === "win32") return facts.releaseBuild;
   // A disk image and a translocated copy are read-only places that disappear.
   if (/\/(AppTranslocation|Volumes)\//.test(nodeDir)) return false;
   return nodeDir.endsWith(".app/Contents/Resources");
 }
 
-export function planTerminalCommand(facts: TerminalCommandFacts): TerminalCommandPlan | null {
-  if (facts.homeRedirected || !isInstalledBundle(facts)) return null;
+/** The scripts this installation gets; none where there is nothing to install. */
+export function planTerminalCommand(facts: TerminalCommandFacts): TerminalCommandPlan[] {
+  if (facts.platform !== "darwin" && facts.platform !== "win32") return [];
+  if (facts.homeRedirected || !isInstalledBundle(facts)) return [];
   const windows = facts.platform === "win32";
   const paths = windows ? path.win32 : path.posix;
   const cli = paths.join(facts.bundle.MOKUN_BUNDLE_ROOT!, "host-dist", "bin.js");
   if (!windows) {
-    return {
-      file: paths.join(facts.home, ".local", "bin", "mokun"),
-      script: shScript(facts.execPath, cli),
-      createFolder: true
-    };
+    return [
+      {
+        file: paths.join(facts.home, ".local", "bin", "mokun"),
+        script: shScript(facts.execPath, cli),
+        createFolder: true
+      }
+    ];
   }
   const localAppData = facts.env.LOCALAPPDATA;
-  if (!localAppData) return null;
-  return {
-    file: paths.join(localAppData, "Microsoft", "WindowsApps", "mokun.cmd"),
-    script: cmdScript(facts.execPath, cli, facts.env),
-    createFolder: false
-  };
+  if (!localAppData) return [];
+  const file = paths.join(localAppData, "Microsoft", "WindowsApps", "mokun");
+  const slashed = (value: string): string => value.replaceAll("\\", "/");
+  return [
+    { file: `${file}.cmd`, script: cmdScript(facts.execPath, cli, facts.env), createFolder: false },
+    // Git Bash finds a command only under its exact name, so it does not see `mokun.cmd`.
+    {
+      file,
+      script: shScript(slashed(facts.execPath), slashed(cli), GIT_BASH_CONSOLE),
+      createFolder: false
+    }
+  ];
 }
 
 /** Nothing there, or a script of ours that no longer says what it should. */
@@ -178,8 +202,7 @@ function currentFacts(): TerminalCommandFacts {
 /** Best-effort: a runtime serves the same without the command. */
 export function installTerminalCommand(): void {
   try {
-    const plan = planTerminalCommand(currentFacts());
-    if (plan) writeTerminalCommand(plan);
+    for (const plan of planTerminalCommand(currentFacts())) writeTerminalCommand(plan);
   } catch (error) {
     noteSuppressedError("terminal-command.install", error, "best-effort");
   }

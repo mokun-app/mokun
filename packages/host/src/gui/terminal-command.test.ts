@@ -40,17 +40,17 @@ function windowsFacts(install: string): TerminalCommandFacts {
 
 describe("planTerminalCommand", () => {
   it("puts the command of an installed Mac app into ~/.local/bin", () => {
-    const plan = planTerminalCommand(macFacts())!;
+    const plan = planTerminalCommand(macFacts())[0]!;
     expect(plan.file).toBe("/Users/demo/.local/bin/mokun");
     expect(plan.script).toContain(TERMINAL_COMMAND_MARKER);
-    expect(plan.script).toContain(`exec "$node" '${APP}/runtime/host-dist/bin.js' "$@"`);
+    expect(plan.script).toContain(`cli='${APP}/runtime/host-dist/bin.js'`);
   });
 
   it.each([
     ["a checkout without a bundle", { bundle: {} }],
     ["a redirected home", { homeRedirected: true }]
   ])("plans nothing for %s", (_name, change) => {
-    expect(planTerminalCommand({ ...macFacts(), ...change })).toBeNull();
+    expect(planTerminalCommand({ ...macFacts(), ...change })).toEqual([]);
   });
 
   it.each([
@@ -59,24 +59,22 @@ describe("planTerminalCommand", () => {
     "/Users/demo/Library/Developer/Xcode/DerivedData/L-1/Build/Products/Debug/L.app/Contents/Resources",
     "/Users/demo/code/lindenhof/Resources"
   ])("plans nothing for an app at %s", (resources) => {
-    expect(planTerminalCommand(macFacts(resources))).toBeNull();
+    expect(planTerminalCommand(macFacts(resources))).toEqual([]);
   });
 
-  it("takes a Linux app only when its bundle was staged for a release", () => {
+  it("leaves Linux to the command its package installs", () => {
     const root = "/usr/lib/Lindenhof";
     const facts: TerminalCommandFacts = {
       ...macFacts(root),
       platform: "linux",
       execPath: `${root}/runtime/node`,
-      bundle: { MOKUN_RESOURCES: root, MOKUN_BUNDLE_ROOT: `${root}/runtime` },
       releaseBuild: true
     };
-    expect(planTerminalCommand(facts)?.script).toContain(`'${root}/runtime/host-dist/bin.js'`);
-    expect(planTerminalCommand({ ...facts, releaseBuild: false })).toBeNull();
+    expect(planTerminalCommand(facts)).toEqual([]);
   });
 
   it("writes a batch file for Windows that names the user's folder by variable", () => {
-    const plan = planTerminalCommand(windowsFacts(`${WIN_LOCAL}\\Lindenhof 100%`))!;
+    const plan = planTerminalCommand(windowsFacts(`${WIN_LOCAL}\\Lindenhof 100%`))[0]!;
     expect(plan.file).toBe(`${WIN_LOCAL}\\Microsoft\\WindowsApps\\mokun.cmd`);
     expect(plan.createFolder).toBe(false);
     expect(plan.script).toContain(
@@ -89,8 +87,15 @@ describe("planTerminalCommand", () => {
   });
 
   it("switches the code page only for a Windows path outside ASCII", () => {
-    const plan = planTerminalCommand(windowsFacts("D:\\Werkzeuge\\Grünhof"))!;
+    const plan = planTerminalCommand(windowsFacts("D:\\Werkzeuge\\Grünhof"))[0]!;
     expect(plan.script).toContain("chcp 65001 >nul");
+  });
+
+  it("gives Git Bash a script under the plain name, with paths it can read", () => {
+    const plan = planTerminalCommand(windowsFacts("D:\\Werkzeuge\\Grünhof"))[1]!;
+    expect(plan.file).toBe(`${WIN_LOCAL}\\Microsoft\\WindowsApps\\mokun`);
+    expect(plan.script).toContain("node='D:/Werkzeuge/Grünhof/runtime/node.exe'");
+    expect(plan.script).not.toContain("\r");
   });
 });
 
@@ -102,7 +107,7 @@ function tempPlan(folderName = "Lindenhof.app") {
   const node = path.join(resources, "node");
   writeFileSync(node, "#!/bin/sh\nprintf '%s\\n' \"$@\"\n", { mode: 0o755 });
   const facts = macFacts(resources, path.join(root, "home"));
-  return { plan: planTerminalCommand(facts)!, facts, root };
+  return { plan: planTerminalCommand(facts)[0]!, facts, root };
 }
 
 describe.skipIf(process.platform === "win32")("writeTerminalCommand", () => {
@@ -136,7 +141,7 @@ describe.skipIf(process.platform === "win32")("writeTerminalCommand", () => {
     writeTerminalCommand(plan);
     expect(writeTerminalCommand(plan)).toBe(false);
     const moved = path.join(root, "Elsewhere.app", "Contents", "Resources");
-    const next = planTerminalCommand(macFacts(moved, facts.home))!;
+    const next = planTerminalCommand(macFacts(moved, facts.home))[0]!;
     expect(writeTerminalCommand(next)).toBe(true);
     expect(readFileSync(plan.file, "utf8")).toBe(next.script);
   });

@@ -1,0 +1,4 @@
+#!/bin/sh
+# The `mokun` command of the deb and rpm packages, installed as /usr/bin/mokun.
+runtime=/usr/lib/Mokun/runtime
+exec "$runtime/node" "$runtime/host-dist/bin.js" "$@"

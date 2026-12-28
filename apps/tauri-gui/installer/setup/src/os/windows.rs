@@ -45,6 +45,8 @@ const PROTOCOL_KEY: &str = r"Software\Classes\mokun";
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 /// Marks the uninstall entry as ours (a Tauri NSIS install writes the same key without it).
 const ROOT_MARKER: &str = "MokunInstallRoot";
+/// In every script `packages/host/src/gui/terminal-command.ts` writes.
+const TERMINAL_COMMAND_MARKER: &str = "mokun-terminal-command";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 pub fn fatal(message: &str, silent: bool) {
@@ -310,7 +312,22 @@ pub fn disintegrate(root: &InstallRoot) {
             let _ = run.remove_value(PRODUCT);
         }
     }
+    remove_terminal_command();
     unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None) };
+}
+
+/// The `mokun` scripts the app writes at each start; another program's file has no marker and stays.
+fn remove_terminal_command() {
+    let Some(folder) = dirs::data_local_dir().map(|d| d.join("Microsoft").join("WindowsApps"))
+    else {
+        return;
+    };
+    for name in ["mokun.cmd", "mokun"] {
+        let file = folder.join(name);
+        if fs::read_to_string(&file).is_ok_and(|text| text.contains(TERMINAL_COMMAND_MARKER)) {
+            let _ = fs::remove_file(file);
+        }
+    }
 }
 
 /// Chats, settings, logs and the webview profile.

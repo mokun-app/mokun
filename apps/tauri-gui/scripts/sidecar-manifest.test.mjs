@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -306,6 +306,22 @@ describe("tauri.release.conf.json", () => {
     expected["icons/tray/hicolor"] = "tray-icons/hicolor";
     expect(resources).toEqual(expected);
   });
+
+  it.skipIf(process.platform === "win32")(
+    "gives both Linux packages a mokun command that starts the packaged runtime",
+    () => {
+      const folder = path.dirname(RELEASE_CONFIG);
+      const read = (file) => JSON.parse(readFileSync(path.join(folder, file), "utf8"));
+      const { linux } = read("tauri.release.conf.json").bundle;
+      for (const format of [linux.deb, linux.rpm]) {
+        const command = path.join(folder, format.files["/usr/bin/mokun"]);
+        expect(statSync(command).mode & 0o111).not.toBe(0);
+        expect(readFileSync(command, "utf8")).toContain(
+          `=/usr/lib/${read("tauri.conf.json").productName}/runtime\n`
+        );
+      }
+    }
+  );
 });
 
 describe("sidecarBinaryName", () => {
