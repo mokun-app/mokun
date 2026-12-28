@@ -3,9 +3,14 @@
 import { withSettingValue } from "../../../tauri-gui/src/features/providers/provider-settings-model.js";
 import { readModelThinking } from "../../../tauri-gui/src/domain/model-thinking.js";
 
+import {
+  readLocalServers,
+  type LocalServer
+} from "../../../tauri-gui/src/features/providers/local-servers.js";
+
 import type { App, Command } from "../app.js";
 import { original } from "../runtime/sanitize.js";
-import { facts, factsOr } from "../ui/facts.js";
+import { factsOr } from "../ui/facts.js";
 import { changeSettings } from "./settings-write.js";
 import { records, str } from "./values.js";
 
@@ -112,6 +117,15 @@ async function save(
   app.say(done);
 }
 
+/** A key alone answers nothing: it is tried, and the models it opens are offered. */
+async function useNewKey(app: App, provider: string): Promise<void> {
+  app.say("Trying the key…", null);
+  await app.call("testConnection", { provider });
+  app.say("The key works. Pick a model.");
+  app.closeAll();
+  await models(app);
+}
+
 async function provider(app: App, entry: Record<string, unknown>): Promise<void> {
   const id = str(original(entry).id);
   const fields = records(entry.credentialFields);
@@ -151,6 +165,7 @@ async function provider(app: App, entry: Record<string, unknown>): Promise<void>
                     (current) => withCredential(current, setting, value),
                     `${name} set`
                   );
+                  if (secret) await useNewKey(app, id);
                 }),
               { secret }
             )
@@ -168,6 +183,37 @@ async function provider(app: App, entry: Record<string, unknown>): Promise<void>
   });
 }
 
+/** The model servers on this computer; choosing one makes it the provider. */
+async function localServers(app: App, providers: Record<string, unknown>[]): Promise<void> {
+  const servers = readLocalServers(await app.call("discoverLocalServers"));
+  const use = async (server: LocalServer) => {
+    const own = server.configuredProviderId ?? server.kind;
+    const known = providers.some((entry) => original(entry).id === own);
+    await changeSettings(app, (current) =>
+      known
+        ? { ...current, provider: own }
+        : {
+            ...withCredential(current, "customProviderBaseUrl", server.baseUrl),
+            provider: "custom"
+          }
+    );
+    app.closeAll();
+    app.say(`Provider: ${server.name}`);
+    await models(app);
+  };
+  app.list({
+    title: "Local servers",
+    empty: "No local server answered",
+    enter: "use",
+    items: servers.map((server) => ({
+      label: server.name,
+      hint: server.status === "not-running" ? "not running" : `${server.models.length} models`,
+      detail: server.baseUrl,
+      run: () => app.attempt(() => use(original(server)))
+    }))
+  });
+}
+
 async function connect(app: App): Promise<void> {
   const list = records(await app.call("listProviders"), "providers");
   app.list({
@@ -182,13 +228,7 @@ async function connect(app: App): Promise<void> {
       {
         key: "ctrl+l",
         label: "find local servers",
-        run: () =>
-          app.attempt(async () => {
-            const found = records(await app.call("discoverLocalServers"), "servers");
-            app.read("Local servers", (width) =>
-              found.length ? facts(found, width) : ["No local server answered"]
-            );
-          })
+        run: () => app.attempt(() => localServers(app, list))
       }
     ]
   });

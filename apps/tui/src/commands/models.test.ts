@@ -31,6 +31,75 @@ describe("/effort", () => {
   });
 });
 
+describe("local servers", () => {
+  const servers = [
+    { kind: "lmstudio", name: "LM Studio", baseUrl: "http://127.0.0.1:1234/v1", models: ["m-1"] },
+    { kind: "vllm", name: "vLLM", baseUrl: "http://127.0.0.1:8000/v1", models: ["m-2"] }
+  ];
+  const choose = async (name: string) => {
+    const host = testHost({
+      listProviders: { providers: [{ id: "lmstudio", name: "LM Studio" }] },
+      discoverLocalServers: { servers }
+    });
+    await command("connect").run(host.app, "");
+    const { options } = host.top();
+    options.keys!.find((entry) => entry.key === "ctrl+l")!.run(options.items[0]!, 0);
+    await settle();
+    await host.pick(name);
+    await settle();
+    return JSON.stringify(host.calls.filter(([method]) => method === "patchSettings"));
+  };
+
+  it("makes a known server the provider", async () => {
+    expect(await choose("LM Studio")).toContain('"provider":"lmstudio"');
+  });
+
+  it("enters any other one as the custom provider's address", async () => {
+    const written = await choose("vLLM");
+    expect(written).toContain('"provider":"custom"');
+    expect(written).toContain("http://127.0.0.1:8000/v1");
+  });
+});
+
+describe("a new key", () => {
+  const start = async (tested: Record<string, unknown>) => {
+    const host = testHost({
+      getSettings: {},
+      testConnection: tested,
+      listProviders: {
+        providers: [
+          {
+            id: "depot",
+            name: "Depot",
+            credentialFields: [{ kind: "apiKey", secret: true, setting: "depotApiKey" }]
+          }
+        ]
+      }
+    });
+    await command("connect").run(host.app, "");
+    await host.pick("Depot");
+    await host.pick("Set API key");
+    const field = host.boxes.at(-1) as { handleInput(data: string): void };
+    for (const key of ["k", "1", "\r"]) field.handleInput(key);
+    await settle();
+    await settle();
+    return host;
+  };
+
+  it("is tried and leads to the models", async () => {
+    const host = await start({ success: true });
+    expect(host.calls).toContainEqual(["testConnection", { provider: "depot" }]);
+    expect(host.boxes).toHaveLength(1);
+    expect(host.top().options.title).toBe("Model");
+  });
+
+  it("says why when the provider refuses it", async () => {
+    const host = await start({ success: false, error: "Key refused" });
+    expect(host.app.notice).toBe("Key refused");
+    expect(host.top().options.title).toBe("Depot");
+  });
+});
+
 describe("settings writes", () => {
   const stored = {
     provider: "lab",
