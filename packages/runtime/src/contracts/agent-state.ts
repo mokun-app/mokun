@@ -247,6 +247,8 @@ export interface AgentState {
         /** `modeOnly`: the approval mode alone asks, so the card offers the mode switch. `batch`: one answer covers these calls (first = `toolCallId`). */
         modeOnly?: boolean;
         batch?: { toolCallIds: string[] };
+        /** Unified diff of what the call would change; wired as `presentation.diff`, never stored. */
+        diff?: string;
         /**
          * A dry run's question about one MCP tool: allowed means "run it for real", denied
          * "skip it". Never offers "always allow"; `argsSummary` stays off the state wire.

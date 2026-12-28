@@ -57,7 +57,12 @@ export function buildWriteDiffPreview(
   let capped = diff;
   if (rawLines.length > maxLines) {
     truncated = true;
-    capped = rawLines.slice(0, maxLines).join("\n") + `\n…[diff truncated at ${maxLines} lines]`;
+    // Clients match the first marker line as it stands; how much is hidden is a line of its own.
+    capped = [
+      ...rawLines.slice(0, maxLines),
+      `…[diff truncated at ${maxLines} lines]`,
+      `…[${rawLines.length - maxLines} more lines not shown]`
+    ].join("\n");
   }
   const stats = countLineChanges(oldContent, after);
   return {

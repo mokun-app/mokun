@@ -262,17 +262,23 @@ export interface AppliedWorkspacePatch {
   stored_differs?: string[];
 }
 
-/** Validate the whole transaction, then commit it with rollback on commit failure. */
-export async function applyWorkspacePatch(
-  raw: string,
-  options: ApplyWorkspacePatchOptions
-): Promise<AppliedWorkspacePatch> {
+/** The whole transaction computed in memory: each named file's bytes now and after (null = absent). */
+export async function planWorkspacePatch(raw: string, options: ApplyWorkspacePatchOptions) {
   const parsed = parseWorkspacePatch(raw);
   const mapPath = options.mapPath ?? ((value: string) => value);
   const absByLogical = resolvePatchPaths(parsed, options, mapPath);
   const originals = await readPatchOriginals(parsed, absByLogical, options, mapPath);
   const notes: PatchWriteNotes = { warnings: [], issues: [], storedDiffers: [] };
   const desired = await planPatchContents(parsed, originals, absByLogical, options, mapPath, notes);
+  return { absByLogical, originals, desired, notes };
+}
+
+/** Validate the whole transaction, then commit it with rollback on commit failure. */
+export async function applyWorkspacePatch(
+  raw: string,
+  options: ApplyWorkspacePatchOptions
+): Promise<AppliedWorkspacePatch> {
+  const { absByLogical, originals, desired, notes } = await planWorkspacePatch(raw, options);
 
   const changed = [...desired.keys()].filter((logicalPath) => {
     return !sameBytes(desired.get(logicalPath) ?? null, originals.get(logicalPath) ?? null);

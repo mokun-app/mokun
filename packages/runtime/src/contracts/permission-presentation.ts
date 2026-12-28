@@ -44,6 +44,12 @@ export interface PermissionPresentation {
   /** What will run (command, input, path); absent for a dry run's question. */
   preview?: string;
   /**
+   * What a file-writing call would change: a unified diff in the format of a
+   * tool row's `presentation.diff`, one block per file. Absent when it cannot
+   * be told or the call is flagged.
+   */
+  diff?: string;
+  /**
    * The call's arguments as a read-only form, for a tool whose preview is not
    * a command (an MCP tool): what the user is asked to let it send.
    */

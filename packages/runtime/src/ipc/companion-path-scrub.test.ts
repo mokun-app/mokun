@@ -153,6 +153,28 @@ describe("projectSnapshotForCompanion", () => {
     }
   });
 
+  it("hands the phone the ask's diff with no Mac location in it", () => {
+    const diff = [
+      "--- src/cart.ts",
+      "+++ src/cart.ts",
+      "@@ -1,1 +1,1 @@",
+      `-const root = "${REPO}/assets";`,
+      `+const root = "${HOME}/assets";`
+    ].join("\n");
+    const wire = baseSnapshot({
+      pendingPermission: {
+        toolCallId: "c2",
+        toolName: "workspace_replace",
+        reason: "edit a file",
+        presentation: { title: "Allow?", subtitle: "", diff, alwaysLabel: "", alwaysOptions: [] }
+      }
+    });
+    const shown = projectSnapshotForCompanion(wire, scope).pendingPermission?.presentation.diff;
+    expect(shown).toContain("--- src/cart.ts\n+++ src/cart.ts");
+    expect(shown).toContain('-const root = "assets";');
+    expect(shown).toContain('+const root = "~/assets";');
+  });
+
   it("keeps what an approval chip renders and shows the remember target as a label", () => {
     const wire = baseSnapshot({
       pendingPermission: {

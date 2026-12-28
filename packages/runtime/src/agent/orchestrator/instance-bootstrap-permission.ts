@@ -154,7 +154,8 @@ export function wirePermissionMiddleware(
         }),
       config.getReadRoots,
       config.getWriteRoots,
-      config.sessionShellGrants
+      config.sessionShellGrants,
+      config.sessionId
     )
   );
 }

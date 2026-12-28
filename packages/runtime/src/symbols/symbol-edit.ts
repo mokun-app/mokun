@@ -185,7 +185,7 @@ function spliceReplacements(before: string, ranges: readonly PlannedReplacement[
 }
 
 /** One file's replacements resolved against its current symbols: what failed, and the plan or conflict. */
-async function planFileReplacement(
+export async function planFileReplacement(
   workspaceRoot: string,
   relPath: string,
   batch: readonly SymbolReplacement[]

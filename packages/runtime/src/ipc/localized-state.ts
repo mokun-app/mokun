@@ -117,6 +117,7 @@ function localizedPermission(
       ? {
           presentation: {
             ...renderPermissionCard(phrases.card, locale),
+            ...(wire.presentation.diff ? { diff: wire.presentation.diff } : {}),
             ...permissionAskFlags(wire)
           }
         }

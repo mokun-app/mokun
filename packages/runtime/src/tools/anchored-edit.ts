@@ -258,6 +258,19 @@ export interface AnchoredEditFileResult {
   normalizations?: string[];
 }
 
+/** What the edits make of a file's lines; touches nothing. */
+export async function planAnchoredEdits(
+  lines: string[],
+  anchors: string[],
+  edits: AnchoredEdit[],
+  absPath: string
+): Promise<{ finalLines: string[]; resolved: ResolvedEdit[]; failed: FailedEdit[] }> {
+  const resolution = await resolveEdits(edits, lines, anchors, absPath);
+  const failed = resolution.failedEdits;
+  const resolved = rejectConflictingEdits(resolution.resolvedEdits, failed);
+  return { finalLines: applyEdits(lines, resolved), resolved, failed };
+}
+
 export async function applyAnchoredEditsToFile(
   absPath: string,
   relativePath: string,
@@ -277,9 +290,8 @@ export async function applyAnchoredEditsToFile(
 
     const lines = decoded.text.split(/\r?\n/);
     const anchors = AnchorStateManager.reconcile(absPath, lines, taskId);
-    const resolution = await resolveEdits(edits, lines, anchors, absPath);
-    const failedEdits = resolution.failedEdits;
-    const resolvedEdits = rejectConflictingEdits(resolution.resolvedEdits, failedEdits);
+    const planned = await planAnchoredEdits(lines, anchors, edits, absPath);
+    const { finalLines, resolved: resolvedEdits, failed: failedEdits } = planned;
 
     if (resolvedEdits.length === 0) {
       return {
@@ -290,7 +302,6 @@ export async function applyAnchoredEditsToFile(
       };
     }
 
-    const finalLines = applyEdits(lines, resolvedEdits);
     const encoded = encodeTextFile(finalLines.join(decoded.codec.eol), decoded.codec);
     if (!encoded.ok) return { path: relativePath, success: false, error: encoded.error };
     try {

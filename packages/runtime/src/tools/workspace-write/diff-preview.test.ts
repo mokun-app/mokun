@@ -48,6 +48,12 @@ describe("buildWriteDiffPreview", () => {
     expect(preview.truncated).toBe(true);
     expect(preview.diff.split("\n").length).toBeLessThanOrEqual(52);
     expect(preview.diff).toContain("truncated");
+    const lines = preview.diff.split("\n");
+    const whole = buildWriteDiffPreview(before, after, "big.ts", 100_000).diff.split("\n");
+    expect(lines.slice(-2)).toEqual([
+      "…[diff truncated at 50 lines]",
+      `…[${whole.length - 50} more lines not shown]`
+    ]);
   });
 
   it("marks binary content", () => {

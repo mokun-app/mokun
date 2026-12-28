@@ -29,6 +29,8 @@ export type PermissionAskContext = {
   modeOnly?: true;
   /** One question for these calls (the first is the asking call). */
   batch?: { toolCallIds: string[] };
+  /** Unified diff of what the call would change (`permission-ask-diff.ts`). */
+  diff?: string;
 };
 
 /** What a parked dialog needs of its prompt: a dry run's question has no command, safety verdict or offers. */
@@ -46,6 +48,7 @@ export function parkPermissionAskDialog(
     forced?: boolean;
     modeOnly?: boolean;
     batch?: { toolCallIds: string[] };
+    diff?: string;
     /** A dry run's question about one MCP tool (`DryRunSession.askMcp`). */
     dryRun?: NonNullable<ParkedPermissionAsk["dryRun"]>;
   }
@@ -88,6 +91,7 @@ export function parkPermissionAskDialog(
         ...(input.forced ? { forced: true } : {}),
         ...(input.modeOnly ? { modeOnly: true } : {}),
         ...(input.batch ? { batch: input.batch } : {}),
+        ...(input.diff ? { diff: input.diff } : {}),
         ...(prompt.purpose ? { purpose: prompt.purpose } : {}),
         ...(prompt.rememberRule ? { rememberRule: prompt.rememberRule } : {}),
         ...(input.dryRun ? { dryRun: input.dryRun } : {}),
@@ -111,6 +115,7 @@ export async function resolveGuiPermissionAsk(
     ...(askContext.requestedBy ? { requestedBy: askContext.requestedBy } : {}),
     ...(askContext.forceDialog ? { forced: true } : {}),
     ...(askContext.modeOnly ? { modeOnly: true } : {}),
-    ...(askContext.batch ? { batch: askContext.batch } : {})
+    ...(askContext.batch ? { batch: askContext.batch } : {}),
+    ...(askContext.diff ? { diff: askContext.diff } : {})
   });
 }

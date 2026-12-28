@@ -196,4 +196,30 @@ describe("permission dialog text per UI language", () => {
       flagged: true
     });
   });
+
+  it("keeps the diff when it rewords the dialog", () => {
+    const parked = {
+      toolCallId: "c1",
+      toolName: "workspace_replace",
+      reason: "edit a file",
+      diff: "--- a.txt\n+++ a.txt\n@@ -1,1 +1,1 @@\n-one\n+uno",
+      resolve: () => undefined
+    } as unknown as NonNullable<AgentState["pendingPermission"]>;
+    const wire = {
+      toolCallId: "c1",
+      toolName: "workspace_replace",
+      reason: "edit a file",
+      presentation: {
+        ...renderPermissionCard(permissionCardPhrases(parked)),
+        diff: parked.diff
+      }
+    };
+    const localized = localizeStateSnapshot(
+      { uiLocale: "en", messages: [], pendingPermission: wire } as unknown as StateSnapshot,
+      "de",
+      undefined,
+      snapshotDisplayPhrases({ pendingPermission: parked } as unknown as AgentState)
+    ).pendingPermission;
+    expect(localized?.presentation.diff).toBe(parked.diff);
+  });
 });

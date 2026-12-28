@@ -199,7 +199,9 @@ export function createPermissionMiddleware(
   /** Write-access session grants: extra prefixes for the write boundary only. */
   getWriteRoots?: () => string[],
   /** The chat's session grants, shared with its shell executor (sandbox widenings). */
-  sharedSessionGrants?: SessionShellGrants
+  sharedSessionGrants?: SessionShellGrants,
+  /** The chat's session id: an ask's diff resolves anchored edits against its anchors. */
+  sessionId?: string
 ): ToolMiddleware {
   const sessionGrants = sharedSessionGrants ?? createSessionShellGrants();
   const controller = unlessStopped(host);
@@ -214,7 +216,8 @@ export function createPermissionMiddleware(
     getUntrustedFlow,
     getReadRoots,
     getWriteRoots,
-    sessionGrants
+    sessionGrants,
+    sessionId
   };
   // Only a controller that parks a group question may answer for several calls.
   const batchPlan = (): BatchAskPlan | undefined => {

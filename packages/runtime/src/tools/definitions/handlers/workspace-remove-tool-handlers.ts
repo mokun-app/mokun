@@ -50,7 +50,7 @@ export interface WorkspaceRemoveToolDeps {
 }
 
 /** Subjects after the shared path-arg canonicalization (the effect registry reads the same). */
-function collectPaths(args: Record<string, unknown>): string[] {
+export function collectPaths(args: Record<string, unknown>): string[] {
   const canonical = canonicalizePathBearingArgs("workspace_delete", args);
   const out: string[] = [];
   const push = (value: unknown) => {

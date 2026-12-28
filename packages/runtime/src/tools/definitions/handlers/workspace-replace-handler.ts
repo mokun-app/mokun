@@ -2,8 +2,10 @@
 
 import { getWriteTools } from "../../workspace/workspace-tools.js";
 import {
+  groupReplaceEditsByPath,
   parseReplaceEdits,
   readReplaceForm,
+  replaceEditsArgIsMalformed,
   replacePairOf,
   type ReplaceEdit
 } from "../../workspace-write/replace-args.js";
@@ -19,35 +21,6 @@ function unusableEntriesError(invalid: number[], applicable: number): string {
     edits_requested: applicable + invalid.length,
     edits_applied: 0
   });
-}
-
-function groupReplaceEditsByPath(
-  topLevelPath: string,
-  edits: Array<{ path?: string; oldText: string; newText: string; replaceAll?: boolean }>
-): { ok: true; groups: Map<string, typeof edits> } | { ok: false; error: string } {
-  const groups = new Map<string, typeof edits>();
-  for (const [index, edit] of edits.entries()) {
-    const targetPath = edit.path ?? topLevelPath;
-    if (!targetPath) {
-      return {
-        ok: false,
-        error: `edits[${index}] names no file and the call has no top-level path: add \`path\` (top level for one file, or on each edit for several).`
-      };
-    }
-    const bucket = groups.get(targetPath) ?? [];
-    bucket.push(edit);
-    groups.set(targetPath, bucket);
-  }
-  return { ok: true, groups };
-}
-
-/** Empty `edits: []` is absent (schema noise). Non-empty junk without pairs is malformed. */
-function replaceEditsArgIsMalformed(value: unknown, parsedLength: number): boolean {
-  if (parsedLength > 0) return false;
-  if (value === undefined || value === null || value === "") return false;
-  if (Array.isArray(value) && value.length === 0) return false;
-  if (typeof value === "string" && value.trim() === "[]") return false;
-  return true;
 }
 
 function singleReplaceResponse(result: EditFileResult): Record<string, unknown> {

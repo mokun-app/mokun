@@ -11,6 +11,8 @@ import {
   isNotebookCellType,
   newNotebookCellId,
   notebookUsesCellIds,
+  parseNotebook,
+  serializeNotebook,
   toSourceField,
   validateNotebookCell,
   type Notebook,
@@ -258,4 +260,27 @@ export function applyNotebookEdits(
     if (reason) return { ok: false, error: reason, failedEdit: ops.length - 1 };
   }
   return { ok: true, notebook: draft, applied };
+}
+
+/** A notebook file's text after the edits, or why nothing may be written; touches nothing. */
+export function editNotebookSource(
+  current: string,
+  target: string,
+  ops: NotebookEditOp[]
+): { content: string; value: { applied: string[]; cells: number } } | { error: string } {
+  const parsed = parseNotebook(current);
+  if (!parsed.ok) return { error: `${target}: ${parsed.error}` };
+  const edited = applyNotebookEdits(parsed.notebook, ops);
+  if (!edited.ok) {
+    return {
+      error:
+        ops.length > 1
+          ? `edit ${edited.failedEdit}: ${edited.error} (nothing was written)`
+          : edited.error
+    };
+  }
+  return {
+    content: serializeNotebook(edited.notebook, parsed.format),
+    value: { applied: edited.applied, cells: edited.notebook.cells.length }
+  };
 }

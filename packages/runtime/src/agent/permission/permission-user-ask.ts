@@ -25,6 +25,8 @@ import {
   type PermissionResolution,
   normalizePermissionResolution
 } from "../../permissions/permission-resolution.js";
+import { askDiff } from "./permission-ask-diff.js";
+import { hasChangePreview } from "../../tools/definitions/handlers/write-change-preview.js";
 import { currentSubAgentWorker } from "../../tools/shell/shell-task-owner.js";
 import { renderBlockedRefusal } from "../policy/steering-render.js";
 import type { PolicyEvaluation } from "../../permissions/policy-engine.js";
@@ -151,8 +153,14 @@ export async function askUserBeforeRun(input: {
     onDecision?.({ toolCall, decision: "ask", reason });
     const requestedBy = currentSubAgentWorker();
     const lifecycle = suspensionLifecycle(toolCall, onSuspension);
-    const ask = (group?: readonly ModeAskMember[]) => {
+    const ask = async (group?: readonly ModeAskMember[]) => {
       const grouped = group && groupedAsk(preflight.prompt, group);
+      const calls = grouped?.batch && group ? group.map((member) => member.call) : [toolCall];
+      // A flagged call shows no content; other tools keep the ask synchronous.
+      const diff =
+        !preflight.prompt.safetyWarning && hasChangePreview(toolName)
+          ? await askDiff(calls, deps, a.workspaceRoot)
+          : undefined;
       return controller.ask(toolCall, reason, lifecycle, {
         ...(rememberablePathPrefix ? { rememberablePathPrefix } : {}),
         ...(requestedBy ? { requestedBy } : {}),
@@ -160,6 +168,7 @@ export async function askUserBeforeRun(input: {
         ...(reasonPhrase ? { reasonPhrase } : {}),
         ...(group ? { modeOnly: true } : {}),
         ...(grouped?.batch ? { batch: grouped.batch } : {}),
+        ...(diff ? { diff } : {}),
         prompt: grouped?.prompt ?? preflight.prompt
       });
     };

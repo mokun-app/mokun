@@ -347,6 +347,7 @@ function pendingPermissionWire(
     ...(pending.dryRun ? { dryRun: pending.dryRun.hint ? { hint: pending.dryRun.hint } : {} } : {}),
     presentation: {
       ...renderPermissionCard(permissionCardPhrases(pending)),
+      ...(pending.diff ? { diff: pending.diff } : {}),
       ...permissionAskFlags(pending)
     }
   };

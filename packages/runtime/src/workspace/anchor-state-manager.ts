@@ -104,6 +104,21 @@ export class AnchorStateManager {
     return state;
   }
 
+  /** The anchors of exactly these lines, without tracking or changing anything; undefined otherwise. */
+  public static peek(
+    absolutePath: string,
+    currentLines: string[],
+    taskId = "default"
+  ): string[] | undefined {
+    if (currentLines.length > AnchorStateManager.MAX_TRACKED_LINES) {
+      return currentLines.map((_, i) => `L${i + 1}`);
+    }
+    const tracked = AnchorStateManager.storage.get(taskId)?.get(absolutePath);
+    if (!tracked || tracked.hashes.length !== currentLines.length) return undefined;
+    const hashes = AnchorStateManager.computeHashes(currentLines);
+    return hashes.every((hash, i) => hash === tracked.hashes[i]) ? tracked.anchors : undefined;
+  }
+
   public static reconcile(absolutePath: string, currentLines: string[], taskId?: string): string[] {
     if (currentLines.length > AnchorStateManager.MAX_TRACKED_LINES) {
       return currentLines.map((_, i) => `L${i + 1}`);

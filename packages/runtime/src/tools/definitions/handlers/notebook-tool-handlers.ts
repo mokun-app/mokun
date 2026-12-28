@@ -8,12 +8,8 @@
  */
 
 import type { ChatDeliverableScope } from "../../../workspace/chat-session-layout.js";
-import { applyNotebookEdits, coerceNotebookEdits } from "../../notebook/notebook-edit.js";
-import {
-  isNotebookPath,
-  parseNotebook,
-  serializeNotebook
-} from "../../notebook/notebook-document.js";
+import { coerceNotebookEdits, editNotebookSource } from "../../notebook/notebook-edit.js";
+import { isNotebookPath } from "../../notebook/notebook-document.js";
 import { canonicalizePathBearingArgs } from "../../../agent/dialect/tool-arg-normalize.js";
 import { transformWorkspaceFile } from "../../workspace-write/transform-file.js";
 import { getWriteTools, notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
@@ -59,23 +55,7 @@ export async function handleNotebookTool(
     relativePath: target,
     extraRoots,
     ...(tracker ? { tracker } : {}),
-    transform: (current) => {
-      const parsed = parseNotebook(current);
-      if (!parsed.ok) return { error: `${target}: ${parsed.error}` };
-      const edited = applyNotebookEdits(parsed.notebook, coerced.ops);
-      if (!edited.ok) {
-        return {
-          error:
-            coerced.ops.length > 1
-              ? `edit ${edited.failedEdit}: ${edited.error} (nothing was written)`
-              : edited.error
-        };
-      }
-      return {
-        content: serializeNotebook(edited.notebook, parsed.format),
-        value: { applied: edited.applied, cells: edited.notebook.cells.length }
-      };
-    }
+    transform: (current) => editNotebookSource(current, target, coerced.ops)
   });
   if (!result.ok) return failure(result.error, { path: target });
   notifyWorkspaceAgentEdit(workspaceRoot, target, deps.sessionId ?? "");

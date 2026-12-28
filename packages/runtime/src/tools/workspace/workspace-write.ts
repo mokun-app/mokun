@@ -44,6 +44,14 @@ export {
   type WriteFileResult
 } from "../workspace-write/write-results.js";
 
+/** An append as stored: a newline is put between a file that lacks one and the new text. */
+export function appendedText(existing: string, content: string) {
+  const needsBoundaryNewline =
+    existing.length > 0 && !existing.endsWith("\n") && !content.startsWith("\n");
+  const tail = needsBoundaryNewline ? `\n${content}` : content;
+  return { tail, combined: `${existing}${tail}`, needsBoundaryNewline };
+}
+
 export interface WorkspaceWriteOptions {
   tracker?: ReadStateTracker;
   extraRoots?: string[];
@@ -264,10 +272,11 @@ export class WorkspaceWriteTools {
 
       assertJsonAppendAllowed(relativePath, existing, offered);
 
-      const needsBoundaryNewline =
-        existing.length > 0 && !existing.endsWith("\n") && !content.startsWith("\n");
-      const contentToAppend = needsBoundaryNewline ? `\n${content}` : content;
-      const combined = `${existing}${contentToAppend}`;
+      const {
+        tail: contentToAppend,
+        combined,
+        needsBoundaryNewline
+      } = appendedText(existing, content);
       const structure = await assessWriteStructure(relativePath, existing, combined, "append", {
         rawAppend: content
       });

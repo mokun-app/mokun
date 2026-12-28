@@ -53,6 +53,8 @@ export interface AssessmentDeps {
   getReadRoots: (() => string[]) | undefined;
   getWriteRoots: (() => string[]) | undefined;
   sessionGrants: SessionShellGrants;
+  /** Session whose read state and anchors the chat's edits address. */
+  sessionId?: string | undefined;
 }
 
 export interface AssessedCall {
