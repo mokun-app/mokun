@@ -66,6 +66,13 @@ function mapDiagnostic(uri: string, raw: Record<string, unknown>): Diagnostic | 
   };
 }
 
+/** The server's problems for one document, without the entries that name no place or text. */
+export function mapDiagnostics(uri: string, raw: Array<Record<string, unknown>>): Diagnostic[] {
+  return raw
+    .map((diagnostic) => mapDiagnostic(uri, diagnostic))
+    .filter((diagnostic): diagnostic is Diagnostic => diagnostic !== null);
+}
+
 export function createServerTransport(
   server: DetectedServer,
   ledger: DiagnosticsLedger,
@@ -80,10 +87,7 @@ export function createServerTransport(
       diagnostics?: Array<Record<string, unknown>>;
     };
     if (!record.uri || !Array.isArray(record.diagnostics)) return;
-    const mapped = record.diagnostics
-      .map((diagnostic) => mapDiagnostic(record.uri!, diagnostic))
-      .filter((diagnostic): diagnostic is Diagnostic => diagnostic !== null);
-    ledger.publish(record.uri, mapped, record.version);
+    ledger.publish(record.uri, mapDiagnostics(record.uri, record.diagnostics), record.version);
   });
   transport.onNotification("$/progress", (params) => {
     const record = params as { token?: string | number; value?: { kind?: string } } | null;
@@ -126,6 +130,7 @@ export function initializeParams(server: DetectedServer): Record<string, unknown
       textDocument: {
         synchronization: { didOpen: true, didChange: true, didClose: true, didSave: true },
         publishDiagnostics: { versionSupport: true },
+        ...(server.config.pullsDiagnostics ? { diagnostic: {} } : {}),
         definition: {},
         references: {},
         rename: {},

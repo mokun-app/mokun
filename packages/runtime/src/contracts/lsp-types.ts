@@ -28,6 +28,8 @@ export interface ServerConfig {
   rootMarkers: string[];
   initOptions?: Record<string, unknown>;
   settings?: Record<string, unknown>;
+  /** The server reports problems only when asked (`textDocument/diagnostic`), never on its own. */
+  pullsDiagnostics?: boolean;
   disabled?: boolean;
   /** Biome/ruff-style servers: diagnostics only, no type intelligence. */
   isLinter?: boolean;

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { detectLspServers, findServerForExtension } from "./detect.js";
 import type { DetectProbe } from "./detect.js";
+import { getManagedLspBinDir, getManagedTypescriptLibDir } from "./managed-dir.js";
 
 /** An empty machine; each test names the files and programs it has. */
 const emptyMachine: DetectProbe = {
@@ -55,6 +56,45 @@ describe("detectLspServers", () => {
       tsserver: { path: expect.stringContaining(path.join("typescript", "lib")) }
     });
     expect(detectLspServers(workspaceRoot, probeFor(false))[0]?.config.initOptions).toBeUndefined();
+  });
+
+  it("starts a TypeScript that ships its own language server directly", () => {
+    const workspaceRoot = "/tmp/project";
+    const modules = path.join(workspaceRoot, "node_modules");
+    const compiler = path.join(modules, ".bin", "tsc");
+    const probeFor = (...files: string[]): DetectProbe => ({
+      ...emptyMachine,
+      fileExists: (filePath) =>
+        [path.join(workspaceRoot, "package.json"), ...files].includes(filePath),
+      isExecutable: (filePath) =>
+        filePath === compiler || filePath.endsWith("typescript-language-server")
+    });
+    const lib = path.join(modules, "typescript", "lib");
+
+    const own = detectLspServers(workspaceRoot, probeFor(lib))[0];
+    expect(own?.commandPath).toBe(compiler);
+    expect(own?.config).toMatchObject({ args: ["--lsp", "--stdio"], pullsDiagnostics: true });
+
+    const classic = detectLspServers(
+      workspaceRoot,
+      probeFor(lib, path.join(lib, "tsserver.js"))
+    )[0];
+    expect(classic?.commandPath).toMatch(/typescript-language-server$/);
+    expect(classic?.config.initOptions).toBeUndefined();
+    expect(classic?.config.pullsDiagnostics).toBeUndefined();
+  });
+
+  it("does the same for a managed TypeScript when the project has none", () => {
+    const workspaceRoot = "/tmp/project";
+    const managedLib = getManagedTypescriptLibDir();
+    const managedCompiler = path.join(getManagedLspBinDir(), "tsc");
+    const probe: DetectProbe = {
+      ...emptyMachine,
+      fileExists: (filePath) =>
+        filePath === path.join(workspaceRoot, "package.json") || filePath === managedLib,
+      isExecutable: (filePath) => filePath === managedCompiler
+    };
+    expect(detectLspServers(workspaceRoot, probe)[0]?.commandPath).toBe(managedCompiler);
   });
 
   it("prefers pyright over ruff for python", () => {

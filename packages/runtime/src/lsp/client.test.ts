@@ -104,6 +104,46 @@ describe("LspClient process lifecycle", () => {
     await client.shutdown();
   });
 
+  it("asks a server that never publishes for its diagnostics, and only such a server", async () => {
+    const { server, log } = await serverFor(
+      lspScript(`
+        if (msg.method === "initialize") {
+          fs.appendFileSync(process.argv[1], String("diagnostic" in msg.params.capabilities.textDocument) + "\\n");
+          send({ jsonrpc: "2.0", id: msg.id, result: {} });
+        }
+        if (msg.method === "textDocument/diagnostic") {
+          const start = { line: 1, character: 13 };
+          send({ jsonrpc: "2.0", id: msg.id, result: { kind: "full", items: [
+            { range: { start, end: start }, severity: 1, source: "ts", message: "Not a string." }
+          ] } });
+        }`)
+    );
+    const { readFileSync } = await import("node:fs");
+    const file = `${server.workspaceRoot}/cart.ts`;
+    const text = "export const count = 3;\nexport const total: string = count;\n";
+
+    const asked = new LspClient({
+      ...server,
+      config: { ...server.config, pullsDiagnostics: true }
+    });
+    await asked.connect(10_000);
+    const answer = await asked.collectFreshDiagnostics(file, text, 5_000);
+    expect(answer.fresh).toBe(true);
+    expect(answer.diagnostics).toMatchObject([
+      { line: 2, column: 14, severity: "error", message: "Not a string." }
+    ]);
+    await asked.shutdown();
+
+    const silent = new LspClient(server);
+    await silent.connect(10_000);
+    expect(await silent.collectFreshDiagnostics(file, text, 300)).toEqual({
+      diagnostics: [],
+      fresh: false
+    });
+    await silent.shutdown();
+    expect(readFileSync(log, "utf8")).toBe("true\nfalse\n");
+  });
+
   it("greets the server with the empty params the protocol asks for", async () => {
     const { server, log } = await serverFor(
       lspScript(`

@@ -12,7 +12,7 @@ import {
   type AnsweredEdits,
   type AnsweredRename
 } from "./protocol-results.js";
-import { createServerTransport, initializeParams } from "./server-transport.js";
+import { createServerTransport, initializeParams, mapDiagnostics } from "./server-transport.js";
 import { requestWorkspaceEdit } from "./workspace-edit-request.js";
 import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error.js";
 import { opClass, recordDuration, sharedLatencyModel } from "../utils/learned-deadline.js";
@@ -167,6 +167,17 @@ export class LspClient {
     await this.documents.refreshFromDisk();
   }
 
+  /** Asks a server that never publishes on its own, and records the answer as its publish. */
+  private async pullDiagnostics(sync: DocumentSync, timeoutMs: number): Promise<void> {
+    const answer = (await this.transport.request(
+      "textDocument/diagnostic",
+      { textDocument: { uri: sync.uri } },
+      timeoutMs
+    )) as { items?: Array<Record<string, unknown>> } | null;
+    if (!Array.isArray(answer?.items)) return;
+    this.ledger.publish(sync.uri, mapDiagnostics(sync.uri, answer.items), sync.version);
+  }
+
   /**
    * Diagnostics the server published for exactly this text. `fresh: false`
    * means it did not answer within the wait (cold, slow, crashed): the list is
@@ -183,6 +194,7 @@ export class LspClient {
         const sync = await this.openDocument(absPath, text, timeoutMs);
         const since = this.documents.seqOf(sync.uri);
         const normalizedUri = fromFileUri(sync.uri);
+        if (this.server.config.pullsDiagnostics) await this.pullDiagnostics(sync, timeoutMs);
         const isFresh = () => this.ledger.hasPublishSince(normalizedUri, since, sync.version);
         if (!isFresh()) {
           const waitBudget = Math.max(250, Math.min(timeoutMs, 3_500));

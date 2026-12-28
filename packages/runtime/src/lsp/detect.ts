@@ -97,26 +97,67 @@ function scoreServer(config: ServerConfig): number {
   return config.isLinter ? 0 : 1;
 }
 
+/** The TypeScript that judges the project: its own copy, else the managed one. */
+function typescriptFor(
+  workspaceRoot: string,
+  probe: DetectProbe
+): { lib: string; compiler: string; source: LspServerSource } {
+  const modules = path.join(workspaceRoot, "node_modules");
+  const lib = path.join(modules, "typescript", "lib");
+  return probe.fileExists(lib)
+    ? { lib, compiler: path.join(modules, ".bin", "tsc"), source: "project" }
+    : {
+        lib: getManagedTypescriptLibDir(),
+        compiler: path.join(getManagedLspBinDir(), "tsc"),
+        source: "managed"
+      };
+}
+
 /**
- * typescript-language-server resolves TypeScript from the workspace and exits
- * when it finds none. Point it at the managed copy in exactly that case — never
- * when the project has its own, because an explicit `tsserver.path` OVERRIDES
- * the workspace version and would analyse the project with the wrong compiler.
+ * typescript-language-server drives the `tsserver.js` of a TypeScript copy and
+ * exits when it finds none. TypeScript 7 ships without that file and answers as
+ * a language server itself, so such a copy is started directly. The managed
+ * copy is named to the server only when the project has no TypeScript: an
+ * explicit `tsserver.path` overrides the project's version and would analyse it
+ * with the wrong compiler.
  */
-function withResolvedInitOptions(
+function resolveTypescript(
+  config: ServerConfig,
+  workspaceRoot: string,
+  probe: DetectProbe
+): ResolvedServer | null {
+  const { lib, compiler, source } = typescriptFor(workspaceRoot, probe);
+  const resolved = resolveBinary(workspaceRoot, config.command, probe);
+  const hasServerFile = probe.fileExists(path.join(lib, "tsserver.js"));
+  const isOwnServer = !hasServerFile && probe.fileExists(lib) && probe.isExecutable(compiler);
+  // The managed copy never displaces a server the project brings itself.
+  if (isOwnServer && (source === "project" || resolved?.source !== "project")) {
+    const args = ["--lsp", "--stdio"];
+    return { commandPath: compiler, source, config: { ...config, args, pullsDiagnostics: true } };
+  }
+  if (!resolved) return null;
+  return source === "managed" && hasServerFile
+    ? { ...resolved, config: { ...config, initOptions: { tsserver: { path: lib } } } }
+    : { ...resolved, config };
+}
+
+export interface ResolvedServer {
+  commandPath: string;
+  source: LspServerSource;
+  /** The catalog entry as this workspace needs it (arguments, `initOptions`). */
+  config: ServerConfig;
+}
+
+/** The program that serves `id` in this workspace, or null when none is installed. */
+export function resolveServer(
   id: string,
   config: ServerConfig,
   workspaceRoot: string,
   probe: DetectProbe
-): ServerConfig {
-  if (id !== "typescript" || config.initOptions) return config;
-  if (probe.fileExists(path.join(workspaceRoot, "node_modules", "typescript", "lib"))) {
-    return config;
-  }
-  const managedLib = getManagedTypescriptLibDir();
-  // A managed TypeScript without tsserver.js cannot serve the language server.
-  if (!probe.fileExists(path.join(managedLib, "tsserver.js"))) return config;
-  return { ...config, initOptions: { tsserver: { path: managedLib } } };
+): ResolvedServer | null {
+  if (id === "typescript") return resolveTypescript(config, workspaceRoot, probe);
+  const resolved = resolveBinary(workspaceRoot, config.command, probe);
+  return resolved ? { ...resolved, config } : null;
 }
 
 /** Sync detection — safe to call from prompt builders. Never throws. */
@@ -131,12 +172,12 @@ export function detectLspServers(
     for (const [id, config] of Object.entries(SERVER_DEFAULTS)) {
       if (config.disabled) continue;
       if (!hasRootMarker(resolvedRoot, config.rootMarkers, probe)) continue;
-      const commandPath = resolveBinary(resolvedRoot, config.command, probe)?.commandPath;
-      if (!commandPath) continue;
+      const resolved = resolveServer(id, config, resolvedRoot, probe);
+      if (!resolved) continue;
       candidates.push({
         id,
-        config: withResolvedInitOptions(id, config, resolvedRoot, probe),
-        commandPath,
+        config: resolved.config,
+        commandPath: resolved.commandPath,
         workspaceRoot: resolvedRoot
       });
     }

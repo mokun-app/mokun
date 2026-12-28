@@ -15,9 +15,10 @@ import pins from "./lsp-pin.json" with { type: "json" };
 import {
   defaultDetectProbe,
   hasRootMarker,
-  resolveBinary,
+  resolveServer,
   type DetectProbe,
-  type LspServerSource
+  type LspServerSource,
+  type ResolvedServer
 } from "./detect.js";
 import type { ServerConfig, ServerInstallSpec } from "../contracts/lsp-types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
@@ -56,10 +57,10 @@ export function listLspServerStatus(
 
   for (const [id, config] of Object.entries(SERVER_DEFAULTS)) {
     if (config.disabled) continue;
-    let resolved: { commandPath: string; source: LspServerSource } | null = null;
+    let resolved: ResolvedServer | null = null;
     let relevant = false;
     try {
-      resolved = resolveBinary(resolvedRoot, config.command, probe);
+      resolved = resolveServer(id, config, resolvedRoot, probe);
       relevant = hasRootMarker(resolvedRoot, config.rootMarkers, probe);
     } catch (error) {
       // keep the row, just without resolution
