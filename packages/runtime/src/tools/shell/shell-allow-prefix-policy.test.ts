@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   RUNNER_PARTIALS,
-  suggestShellAllowRules,
   suggestShellCommandAllowPrefixes,
   suggestShellEscalationGrants
 } from "./shell-allow-prefix-policy.js";
@@ -11,24 +10,56 @@ import { RUNNER_OPTION_HAZARDS } from "./shell-runner-hazards.js";
 import { isShellCommandAllowed } from "./shell-allowlist-policy.js";
 import { makeTempDirSync } from "@mokun/core/test-support";
 
-describe("suggestShellAllowRules", () => {
-  it("suggests Kiro-style partial + base tiers for git", () => {
-    const rules = suggestShellAllowRules("git pull --rebase origin main");
-    expect(rules.map((r) => r.value)).toEqual(["git pull", "git"]);
-    expect(rules.find((r) => r.value === "git pull")?.defaultSelected).toBe(true);
-    expect(rules.find((r) => r.value === "git")?.defaultSelected).toBe(false);
+describe("suggestShellCommandAllowPrefixes", () => {
+  it("offers the operation asked for, never the program that could run anything", () => {
+    expect(suggestShellCommandAllowPrefixes("git pull --rebase origin main")).toEqual(["git pull"]);
+    expect(suggestShellCommandAllowPrefixes("gh pr create")).toEqual(["gh pr"]);
   });
 
-  it("uses npm run as partial, not the script name", () => {
-    expect(suggestShellCommandAllowPrefixes("npm run build -- --watch")).toEqual(["npm run"]);
+  it.each([
+    ["npm run build -- --watch", "npm run build", "npm run deploy"],
+    ["npm run-script build", "npm run-script build", "npm run-script deploy"],
+    ["pnpm run lint", "pnpm run lint", "pnpm run release"],
+    ["yarn run lint", "yarn run lint", "yarn run release"],
+    ["bun run dev", "bun run dev", "bun run scripts/reset.ts"],
+    ["deno task check", "deno task check", "deno task publish"]
+  ])("names the script of `%s`", (command, prefix, other) => {
+    const offered = suggestShellCommandAllowPrefixes(command);
+    expect(offered).toEqual([prefix]);
+    expect(isShellCommandAllowed(command, offered)).toBe(true);
+    expect(isShellCommandAllowed(other, offered)).toBe(false);
+  });
+
+  it.each([
+    "npm",
+    "npm run",
+    "npm exec",
+    "git",
+    "git rebase",
+    "node",
+    "python3",
+    "bash",
+    "sudo",
+    "sudo npm",
+    "sudo npm run",
+    "sudo -n git",
+    "env",
+    "env FOO=1",
+    "env FOO=1 node",
+    "make"
+  ])("offers nothing for `%s`: the stored line would cover all it can start", (command) => {
+    expect(suggestShellCommandAllowPrefixes(command)).toEqual([]);
+  });
+
+  it("offers a script of the project by its path, with or without arguments", () => {
+    expect(suggestShellCommandAllowPrefixes("./scripts/check.sh")).toEqual(["./scripts/check.sh"]);
+    expect(suggestShellCommandAllowPrefixes("npm run -s build")).toEqual(["npm run -s build"]);
   });
 
   it("skips cd and does not flood with pipeline helpers", () => {
-    const prefixes = suggestShellCommandAllowPrefixes(
-      "cd /tmp/project && npm install && npm run test"
-    );
-    expect(prefixes).toEqual(["npm install", "npm run"]);
-    expect(prefixes).not.toContain("cd");
+    expect(
+      suggestShellCommandAllowPrefixes("cd /tmp/project && npm install && npm run test")
+    ).toEqual(["npm install", "npm run test"]);
   });
 
   it("keeps pipelines as one display step", () => {
@@ -53,39 +84,26 @@ describe("suggestShellAllowRules", () => {
     ]);
   });
 
-  it("dedupes bases across a long compound command", () => {
-    const prefixes = suggestShellCommandAllowPrefixes(
-      "npx tsc -p tsconfig.json && npx vitest run && npx eslint ."
-    );
-    expect(prefixes).toEqual(["npx tsc", "npx vitest", "npx eslint"]);
+  it("offers one rule for each command of a long line", () => {
     expect(
-      suggestShellAllowRules("npx tsc && npx vitest").filter((r) => r.value === "npx")
-    ).toHaveLength(1);
-  });
-
-  it("suggests gh pr as a partial allow prefix for PR creation", () => {
-    const rules = suggestShellAllowRules(
-      'gh pr create --title "feat: x" --body "$(cat <<\'EOF\'\\nbody\\nEOF\\n)"'
-    );
-    expect(rules.map((r) => r.value)).toContain("gh pr");
-    expect(rules.map((r) => r.value)).toContain("gh");
-    expect(suggestShellCommandAllowPrefixes("gh pr create")).toEqual(["gh pr"]);
+      suggestShellCommandAllowPrefixes(
+        "npx tsc -p tsconfig.json && npx vitest run && npx eslint . && npx vitest run --coverage"
+      )
+    ).toEqual(["npx tsc", "npx vitest", "npx eslint"]);
   });
 
   it.each([
-    ["python3 -c 'print(1)'", "python3"],
-    ["node -e \"require('fs')\"", "node"],
-    ["bash deploy.sh", "bash"],
-    ["sudo launchctl list", "sudo"],
-    ["xargs rm < files.txt", "xargs"],
-    ["git -C repo status", "git"]
-  ])("never pre-selects the blanket rule for %s", (command, base) => {
-    const rules = suggestShellAllowRules(command);
-    expect(rules.find((r) => r.value === base)?.defaultSelected).toBe(false);
+    "python3 -c 'print(1)'",
+    "node -e \"require('fs')\"",
+    "bash deploy.sh",
+    "sudo launchctl list",
+    "xargs rm < files.txt",
+    "git -C repo status"
+  ])("offers only the exact command for %s", (command) => {
     expect(suggestShellCommandAllowPrefixes(command)).toEqual([command]);
   });
 
-  it("pre-selects the base of a plain command", () => {
+  it("offers the bare name of an inert tool", () => {
     expect(suggestShellCommandAllowPrefixes("ls -la src")).toEqual(["ls"]);
   });
 
@@ -376,10 +394,11 @@ describe("escalation grants stay the exact command", () => {
   it("is a bare base only when every segment is an inert tool", () => {
     expect(suggestShellEscalationGrants("cd app && ls -la")).toEqual(["ls"]);
     expect(suggestShellEscalationGrants("ls && git push")).toEqual(["ls && git push"]);
+    expect(suggestShellEscalationGrants("ls && npm")).toEqual(["ls && npm"]);
   });
 });
 
-describe("every preselected suggestion covers the command it came from", () => {
+describe("every suggestion covers the command it came from", () => {
   const root = () => makeTempDirSync();
   it.each([
     "venv/bin/python manage.py test app.tests --keepdb 2>&1 | tail -8",
@@ -404,6 +423,25 @@ describe("every preselected suggestion covers the command it came from", () => {
     expect(suggestShellCommandAllowPrefixes("SENTRY_DSN= venv/bin/python manage.py check")).toEqual(
       ["SENTRY_DSN= venv/bin/python manage.py"]
     );
+  });
+});
+
+describe("what the allow list does not answer", () => {
+  const offer = (command: string, unanswered: string[]) =>
+    suggestShellCommandAllowPrefixes(command, unanswered);
+
+  it("offers rules only for those commands of the line", () => {
+    expect(offer("npm test 2>&1 | tail -5", ["npm test 2>&1"])).toEqual(["npm test"]);
+    expect(offer("ls && pwd", [])).toEqual([]);
+  });
+
+  it("offers the exact command where the shipped prefix does not reach", () => {
+    expect(offer("cat /etc/hosts", ["cat /etc/hosts"])).toEqual(["cat /etc/hosts"]);
+    expect(offer("cd /srv/app && npm test", ["cd /srv/app", "npm test"])).toEqual([
+      "cd /srv/app",
+      "npm test"
+    ]);
+    expect(offer("ls", ["ls"])).toEqual([]);
   });
 });
 

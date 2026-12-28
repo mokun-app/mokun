@@ -178,10 +178,16 @@ export function redirectsToFile(segment: string): boolean {
   return stripped.includes(">");
 }
 
+export interface ShellInvocation {
+  name: string;
+  args: string[];
+  /** The same arguments with what the shell would still rewrite in them. */
+  argWords: ShellWord[];
+  argsExpand: boolean;
+}
+
 /** The program a segment runs and its arguments; null when it cannot be named with certainty. */
-export function parseShellInvocation(
-  segment: string
-): { name: string; args: string[]; argsExpand: boolean } | null {
+export function parseShellInvocation(segment: string): ShellInvocation | null {
   const words: ShellWord[] = shellWords(segment);
   let i = 0;
   for (; i < words.length; i += 1) {
@@ -197,10 +203,12 @@ export function parseShellInvocation(
   if (!command || command.expands) return null;
   const slashAt = command.text.lastIndexOf("/");
   if (slashAt >= 0 && !SYSTEM_BIN_DIRS.has(command.text.slice(0, slashAt))) return null;
+  const argWords = words.slice(i + 1);
   return {
     name: command.text.slice(slashAt + 1).toLowerCase(),
-    args: words.slice(i + 1).map((word) => word.text),
-    argsExpand: words.slice(i + 1).some(expandsToUnknownText)
+    args: argWords.map((word) => word.text),
+    argWords,
+    argsExpand: argWords.some(expandsToUnknownText)
   };
 }
 

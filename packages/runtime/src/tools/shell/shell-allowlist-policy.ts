@@ -1,4 +1,6 @@
+import { defaultSettings } from "../../settings/default-settings.js";
 import { commandFindsOutsideWorkspace } from "./shell-broad-find-policy.js";
+import { segmentsWithinRoots } from "./shell-read-only-roots.js";
 import { segmentRedirectsToFile } from "./shell-redirect-targets.js";
 import {
   commandContainsNestedShellExecution,
@@ -75,10 +77,51 @@ export function coverableShellSegments(command: string): string[] | undefined {
   return segments;
 }
 
+/** Where the shipped prefixes answer: the project and the granted folders, read from the folder the shell starts in. */
+export interface ShippedAllowReach {
+  roots: readonly string[];
+  startDirectory?: string | undefined;
+}
+
+const SHIPPED_PREFIXES: ReadonlySet<string> = new Set(defaultSettings.allowedCommands);
+
+/** A prefix Mokun ships; it answers for the project and the granted folders only. */
+export function isShippedAllowPrefix(prefix: string): boolean {
+  return SHIPPED_PREFIXES.has(prefix);
+}
+
+/**
+ * The commands of a line the list does not answer. The user's own prefixes
+ * answer everywhere; with a `reach`, a shipped one answers only a command that
+ * provably stays inside it.
+ */
+export function shellSegmentsNotAllowed(
+  segments: readonly string[],
+  allowedCommands: readonly string[],
+  workspaceRoot?: string,
+  reach?: ShippedAllowReach
+): string[] {
+  const allowed = normalizeAllowedCommands(allowedCommands);
+  const everywhere = reach ? allowed.filter((prefix) => !isShippedAllowPrefix(prefix)) : allowed;
+  const insideOnly = reach ? allowed.filter(isShippedAllowPrefix) : [];
+  const inside = reach ? segmentsWithinRoots(segments, reach.roots, reach.startDirectory) : [];
+  const covers = (segment: string) => (prefix: string) => segmentCoveredByPrefix(segment, prefix);
+  // Literal comparison, like the settings-rule matcher (shell-rule-match.ts):
+  // a leading env assignment changes what runs (`NODE_OPTIONS=--require …`
+  // loads code before `npm test`), so auto-consent covers the literal line —
+  // never its env-prefixed variants.
+  return segments.filter(
+    (segment, i) =>
+      runnerCallLoadsForeignCode(segment, workspaceRoot) ||
+      !(everywhere.some(covers(segment)) || (inside[i] && insideOnly.some(covers(segment))))
+  );
+}
+
 export function isShellCommandAllowed(
   command: string,
   allowedCommands: string[],
-  workspaceRoot?: string
+  workspaceRoot?: string,
+  reach?: ShippedAllowReach
 ): boolean {
   const segments = coverableShellSegments(command);
   if (segments === undefined) return false;
@@ -95,16 +138,13 @@ export function isShellCommandAllowed(
   if (workspaceRoot !== undefined) {
     if (!isPermanentlyAllowable(classifyShellSafety(command, workspaceRoot))) return false;
   }
-  const allowed = normalizeAllowedCommands(allowedCommands);
-  const trimmedCommand = command.trim();
-  if (trimmedCommand && allowed.includes(trimmedCommand)) return true;
-  // Literal comparison, like the settings-rule matcher (shell-rule-match.ts):
-  // a leading env assignment changes what runs (`NODE_OPTIONS=--require …`
-  // loads code before `npm test`), so auto-consent covers the literal line —
-  // never its env-prefixed variants.
-  return segments.every(
-    (segment) =>
-      !runnerCallLoadsForeignCode(segment, workspaceRoot) &&
-      allowed.some((prefix) => segmentCoveredByPrefix(segment, prefix))
+  const line = command.trim();
+  const wholeLineListed =
+    line !== "" &&
+    !(reach && isShippedAllowPrefix(line)) &&
+    normalizeAllowedCommands(allowedCommands).includes(line);
+  return (
+    wholeLineListed ||
+    shellSegmentsNotAllowed(segments, allowedCommands, workspaceRoot, reach).length === 0
   );
 }

@@ -83,12 +83,7 @@ export {
   resolveShellCommandCwd,
   stripLeadingEnvAssignments
 } from "./sandbox/shell/shell-command-segments.js";
-export {
-  suggestShellAllowRules,
-  suggestShellCommandAllowPrefixes,
-  type ShellAllowRuleSuggestion,
-  type ShellAllowRuleKind
-} from "./tools/shell/shell-allow-prefix-policy.js";
+export { suggestShellCommandAllowPrefixes } from "./tools/shell/shell-allow-prefix-policy.js";
 export {
   normalizeAllowedCommands,
   mergeAllowedCommands,

@@ -14,7 +14,10 @@ import {
   escalationGrantCovers,
   shellStartDirectory
 } from "../../permissions/session-shell-escalation.js";
-import { isShellCommandAllowed } from "../../tools/shell/shell-allowlist-policy.js";
+import {
+  isShellCommandAllowed,
+  type ShippedAllowReach
+} from "../../tools/shell/shell-allowlist-policy.js";
 import { isReadOnlyWithinRoots } from "../../tools/shell/shell-read-only-roots.js";
 import {
   classifyShellSafety,
@@ -43,21 +46,15 @@ export type StandingConsentFacts = {
   startDirectory: string;
 };
 
-/**
- * A provably read-only line whose every path, starting from the directory the
- * shell really starts in, stays in the workspace or a granted folder needs no
- * dialog, sandbox or not.
- */
-function readsOnlyGrantedFolders(
-  command: string,
-  input: PermissionAskPreflightInput,
+/** The folders a line may read without a dialog, from the directory the shell really starts in. */
+export function grantedReach(
+  input: Pick<PermissionAskPreflightInput, "workspaceRoot" | "shellReach">,
   startDirectory: string
-): boolean {
-  return isReadOnlyWithinRoots(
-    command,
-    [input.workspaceRoot, ...(input.shellReach?.writeRoots ?? [])],
+): ShippedAllowReach {
+  return {
+    roots: [input.workspaceRoot, ...(input.shellReach?.writeRoots ?? [])],
     startDirectory
-  );
+  };
 }
 
 /**
@@ -66,7 +63,9 @@ function readsOnlyGrantedFolders(
  *    the receiving task may run outside the sandbox.
  *  - shellAutoApprove (the user's consent): shell INPUT — a new command and
  *    stdin to a running task — when the payload is unflagged.
- *  - the allowlist, and the approval mode's own auto-allow.
+ *  - the allowlist (its shipped prefixes inside the granted folders only), a
+ *    provably read-only line that stays in them, and the approval mode's own
+ *    auto-allow.
  * Never covered: deletes, moves, reverts and MCP enablement keep their own
  * consent; a git push / PR create and a non-read-only MCP tool arrive here
  * forced (`publishOwedAsk`), so no mode answers them.
@@ -79,14 +78,15 @@ export function standingConsentAllows(
   const heldAsk = flagged || approvalModeHoldsShellAsk(input);
   if (input.osSandboxActive && executesShellCommand && !heldAsk) return true;
   if (input.shellAutoApprove && (executesShellCommand || isStdinDelivery) && !heldAsk) return true;
-  if (command && isShellCommandAllowed(command, input.allowedCommands, input.workspaceRoot))
+  const reach = grantedReach(input, facts.startDirectory);
+  if (command && isShellCommandAllowed(command, input.allowedCommands, input.workspaceRoot, reach))
     return true;
   if (
     command &&
     executesShellCommand &&
     !flagged &&
     !escalate &&
-    readsOnlyGrantedFolders(command, input, facts.startDirectory)
+    isReadOnlyWithinRoots(command, reach.roots, reach.startDirectory)
   ) {
     return true;
   }

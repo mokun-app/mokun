@@ -15,7 +15,12 @@ import {
 import { gitRememberRule, parseWideningRule } from "../../permissions/session-shell-rules.js";
 import { suggestShellCommandAllowPrefixes } from "../../tools/shell/shell-allow-prefix-policy.js";
 import type { classifyWorkspaceShellFileAccess } from "../../tools/shell/shell-file-access.js";
-import { splitShellCommandDisplaySteps } from "../../sandbox/shell/shell-command-segments.js";
+import { shellSegmentsNotAllowed } from "../../tools/shell/shell-allowlist-policy.js";
+import {
+  splitShellCommandDisplaySteps,
+  splitShellCommandSegments
+} from "../../sandbox/shell/shell-command-segments.js";
+import { grantedReach } from "./permission-ask-standing-consent.js";
 import { readToolCallPurpose } from "../../tools/definitions/tool-call-purpose.js";
 import { browserChatSiteRules, browserHostRememberRule } from "./permission-browser-ask.js";
 import type { BrowserApprovalPage } from "../presentation/formatters/tool-labels-browser-approval.js";
@@ -98,9 +103,24 @@ function askReasonPhraseOf(input: PermissionAskPreflightInput): DisplayPhrase {
   return known && renderBasePhrase(known) === input.askReason ? known : textPhrase(input.askReason);
 }
 
-/** "Always allow" prefixes the dialog offers: none for a flagged command or a path-guarded read. */
-function offeredAllowPrefixes(command: string, flagged: boolean, fileAccess: boolean): string[] {
-  return command && !flagged && !fileAccess ? suggestShellCommandAllowPrefixes(command) : [];
+/** "Always allow" prefixes the dialog offers: none for a forced ask, a flagged command or a path-guarded read. */
+function offeredAllowPrefixes(input: PermissionAskPreflightInput, facts: AskFacts): string[] {
+  const { command, parsedArgs } = facts;
+  if (!command || facts.forced || facts.flagged || facts.workspaceFileAccess !== null) return [];
+  const startDirectory = shellStartDirectory(
+    input.workspaceRoot,
+    input.shellReach?.startDirectory,
+    parsedArgs
+  );
+  return suggestShellCommandAllowPrefixes(
+    command,
+    shellSegmentsNotAllowed(
+      splitShellCommandSegments(command.trim()),
+      input.allowedCommands,
+      input.workspaceRoot,
+      grantedReach(input, startDirectory)
+    )
+  );
 }
 
 /** The ask for a write into a consent-bearing config: it always reaches the user. */
@@ -228,9 +248,7 @@ export function buildAskVerdict(
       displayReason: renderBasePhrase(displayReasonPhrase),
       displayReasonPhrase,
       ...(sites?.rules.length ? { chatSiteRules: sites.rules } : {}),
-      suggestedPrefixes: forced
-        ? []
-        : offeredAllowPrefixes(command, flagged, workspaceFileAccess !== null),
+      suggestedPrefixes: offeredAllowPrefixes(input, facts),
       safety,
       safetyWarning,
       safetyWarningPhrase,
