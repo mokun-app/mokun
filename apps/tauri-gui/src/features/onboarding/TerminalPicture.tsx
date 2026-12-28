@@ -13,13 +13,13 @@ import wordmarkUrl from "./wordmark.svg";
 
 /** What the client prints, which has no other language. */
 const SCREEN = {
-  folder: "backstube",
+  folder: "checkout-api",
   greeting: "Monday! Fresh slate, fresh energy.",
   prompt: "Describe what to build, fix or explain",
   permission: "Accept edits",
   model: "harbor-35b-a3b",
   provider: "LM Studio",
-  place: "~/backstube:main"
+  place: "~/checkout-api:main"
 };
 
 const KEYS = [
