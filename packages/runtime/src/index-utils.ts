@@ -82,6 +82,12 @@ export {
   resolveSettingsWithGlobalProvider
 } from "./settings/global-provider-settings.js";
 export {
+  createProviderKeyVault,
+  providerKeyChanges,
+  withStoredProviderKeys
+} from "./settings/provider-key-vault.js";
+export type { SealedValueVault } from "./utils/sealed-value-vault.js";
+export {
   GLOBAL_PROVIDER_SETTING_KEYS,
   GLOBAL_PROJECT_DEFAULT_KEYS
 } from "./settings/global-setting-keys.js";

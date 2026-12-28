@@ -26,6 +26,7 @@ import {
   settingsAreEquivalent,
   updateGlobalProjectDefaults,
   withSessionThinkingState,
+  withStoredProviderKeys,
   type AppSettings
 } from "@mokun/runtime";
 
@@ -192,6 +193,19 @@ function syncInMemorySettingsFromGlobalProvider(ctx: GuiRuntimeContext): void {
   }
 }
 
+/** Fills blank credentials from the user's stored ones and connects with them. */
+export function takeProviderKeys(
+  ctx: GuiRuntimeContext,
+  keys: Record<string, string>
+): Promise<void> {
+  return enqueueSettingsWrite(ctx, () => {
+    const previous = ctx.settings;
+    ctx.settings = withStoredProviderKeys(previous, keys);
+    if (providerConnectionChanged(previous, ctx.settings)) swapGateway(ctx);
+    return Promise.resolve();
+  });
+}
+
 /**
  * Keys the runtime or a narrower route moves (the last chat, the memory offer,
  * write review, a project's off-lists, memory links, `setAgentsPaused`,
@@ -345,6 +359,7 @@ async function applyWholeSettings(
   }
 
   ctx.settings = merged;
+  ctx.keepProviderKeys?.(previous, merged);
   const switchChanges = persistSettingsWrite(ctx, previous, merged);
   refreshDesignDefaultFollowers(ctx, previous, merged);
   applyAgentsPauseChange(ctx, previous.agentsPaused === true, merged.agentsPaused === true);

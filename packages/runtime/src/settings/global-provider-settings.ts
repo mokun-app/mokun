@@ -9,7 +9,8 @@
  * `.mokun/settings.json` keeps what a project decides for itself: memory /
  * sub-agent / MCP / skills / DocSync toggles, shell sandbox, supply-chain limits.
  *
- * API key *values* stay in the macOS Keychain (Swift); disk stores empty strings.
+ * API key *values* are blank here; the clients' own stores and the sealed vault
+ * (`provider-key-vault.ts`) hold them.
  */
 
 import { existsSync, mkdirSync, readFileSync } from "node:fs";

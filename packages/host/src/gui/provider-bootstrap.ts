@@ -27,6 +27,7 @@ import {
 
 import { buildProjectKnowledgeConfig, knowledgeDocumentCacheDir } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
+import { wireProviderKeys } from "./provider-keys-wiring.js";
 
 /** `ctx.settings`: the workspace's file, the app-wide provider slice and allowlist over it. */
 function loadBootSettings(ctx: GuiRuntimeContext): void {
@@ -117,6 +118,7 @@ function openBootKnowledgeIndex(
  */
 export async function bootstrapProviderAndSettings(ctx: GuiRuntimeContext): Promise<void> {
   loadBootSettings(ctx);
+  await wireProviderKeys(ctx);
   wireSettingsPersistence(ctx);
 
   ctx.syncNpmIgnoreScriptsEnv = (current: AppSettings): void => {

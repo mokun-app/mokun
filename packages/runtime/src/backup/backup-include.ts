@@ -60,6 +60,7 @@ const MCP_OAUTH_DIR = "mcp-oauth";
 
 const MACHINE_BOUND_SECRET_FILES: readonly string[] = [
   "mcp-secrets.json",
+  "provider-keys.json",
   "credentials-local.json",
   "local-seal-salt"
 ];
@@ -76,7 +77,7 @@ export function isSecretBackupPath(relativePosix: string): boolean {
   if (parts[0] === BROWSER_PANE_COOKIE_DIR) return true;
   // DPAPI blobs (Windows secret store) open only under this Windows login.
   if (parts[0] === SECRET_BLOB_DIR) return true;
-  // Sealed MCP credential values and the local-key store's files: bound to this machine's key.
+  // Sealed MCP credential values, sealed provider keys and the local-key store's files: bound to this machine's key.
   if (parts.length === 1 && MACHINE_BOUND_SECRET_FILES.includes(base)) return true;
   return base === COMPANION_TOKEN_FILE;
 }

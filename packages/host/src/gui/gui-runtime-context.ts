@@ -91,6 +91,10 @@ export interface GuiRuntimeContext {
   persistProjectSettings: (next: AppSettings) => void;
   persistProjectSettingsOrThrow: (next: AppSettings) => void;
   syncNpmIgnoreScriptsEnv: (current: AppSettings) => void;
+  /** Stores the provider keys a settings write brought or removed (`provider-keys-wiring.ts`). */
+  keepProviderKeys?: (previous: AppSettings, next: AppSettings) => void;
+  /** Takes the user's stored keys when this runtime has none for `provider` (empty: the default one). */
+  ensureProviderKey?: (provider: string) => Promise<void>;
 
   // ── Provider gateway (hot-swappable; activeGateway is reassigned on
   //    provider/credential changes, `gateway` is the stable proxy of the

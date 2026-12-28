@@ -295,6 +295,10 @@ function submitReadinessGates(
   return [
     { name: "mcp", wait: async () => void (await ctx.mcpStacks.ensure(mcpRoot)) },
     {
+      name: "stored-provider-key",
+      wait: async () => ctx.ensureProviderKey?.(scope.store.getState().activeProvider ?? "")
+    },
+    {
       name: "workspace-boundary",
       // The boot boundary, then this chat's own project (built on first use).
       wait: async () => {
