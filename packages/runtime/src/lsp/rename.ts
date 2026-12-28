@@ -16,7 +16,7 @@ import { unknownErrorMessage, noteSuppressedError } from "../utils/unknown-error
 /** @provenance cap */
 const LISTED_OUTSIDE_FILES = 20;
 
-function groupEditsByFile(edits: LspTextEdit[]): Map<string, LspTextEdit[]> {
+export function groupEditsByFile(edits: LspTextEdit[]): Map<string, LspTextEdit[]> {
   const grouped = new Map<string, LspTextEdit[]>();
   for (const edit of edits) {
     const absPath = path.resolve(edit.filePath);
@@ -56,10 +56,10 @@ export function applyEditsToContent(content: string, edits: LspTextEdit[]): stri
 }
 
 /**
- * Validate every target first, then apply all files as one transaction — an
- * LSP rename either lands everywhere or nowhere (rolled back from pre-images).
+ * Validate every target first, then apply all files as one transaction — the
+ * edits of one server answer land everywhere or nowhere (rolled back from pre-images).
  */
-async function applyLspTextEdits(
+export async function applyLspTextEdits(
   workspaceRoot: string,
   edits: LspTextEdit[],
   answeredTexts: ReadonlyMap<string, string>,
@@ -91,12 +91,12 @@ async function applyLspTextEdits(
         rewrite: (before: string) => {
           if (before !== answeredTexts.get(absPath)) {
             throw new Error(
-              `${relPath} changed since the language server read it, so the rename positions no longer fit. Nothing was changed; run the rename again.`
+              `${relPath} changed since the language server read it, so its edit positions no longer fit. Nothing was changed; run the call again.`
             );
           }
           return applyEditsToContent(before, fileEdits);
         },
-        successMessage: `LSP rename applied ${fileEdits.length} edit(s) in ${relPath}.`
+        successMessage: `Applied ${fileEdits.length} edit(s) from the language server in ${relPath}.`
       };
     }),
     hooks

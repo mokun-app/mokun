@@ -222,8 +222,12 @@ export const TOOL_EFFECTS: Readonly<Record<string, ToolEffectSpec>> = {
   workspace_move: {
     ...FILE_WRITE_BASE,
     pathArguments: [FROM, TO],
+    // The files whose imports follow the move are only known once the language
+    // server has answered; the handler checkpoints each of them.
+    writeScopeArguments: ["update_imports"],
     checkpointMode: "relocate",
-    targetProfile: "entry"
+    targetProfile: "entry",
+    pathObservation: "result"
   },
   shell_exec: {
     writesFiles: false,

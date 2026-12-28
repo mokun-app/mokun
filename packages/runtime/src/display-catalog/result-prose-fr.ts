@@ -187,6 +187,7 @@ export const RESULT_PROSE_FR: ResultProseTable = {
   "detail.unstaged": "Non indexé",
   "detail.untracked": "Non suivi",
   "detail.removed": "Retiré",
+  "detail.imports": "Imports",
   "detail.moved_to": "Déplacé vers",
   "detail.branch": "Branche",
   "detail.commit": "Commit",

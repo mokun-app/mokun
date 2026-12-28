@@ -190,6 +190,7 @@ export const RESULT_PROSE_DE: ResultProseTable = {
   "detail.unstaged": "Unstaged",
   "detail.untracked": "Untracked",
   "detail.removed": "Entfernt",
+  "detail.imports": "Importe",
   "detail.moved_to": "Verschoben nach",
   "detail.branch": "Branch",
   "detail.commit": "Commit",

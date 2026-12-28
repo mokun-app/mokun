@@ -79,18 +79,17 @@ export function hoverContentsToText(contents: unknown): string {
 }
 
 /**
- * A `WorkspaceEdit` as text edits. A `documentChanges` entry that creates,
+ * The text edits of a `WorkspaceEdit`. A `documentChanges` entry that creates,
  * renames or deletes a file cannot be applied here, and applying only its text
- * edits would leave the project half-renamed — so it refuses the whole result.
+ * edits would leave the project half-changed — so its kind is reported and no
+ * edit is.
  */
-export function workspaceEditToRenameResult(result: unknown): LspRenameResult {
+export function workspaceEditTexts(result: unknown): {
+  edits: LspTextEdit[];
+  fileOperation?: string;
+} {
   const edit = result as
-    | {
-        changes?: Record<string, unknown[]>;
-        documentChanges?: unknown[];
-      }
-    | null
-    | undefined;
+    { changes?: Record<string, unknown[]>; documentChanges?: unknown[] } | null | undefined;
   if (Array.isArray(edit?.documentChanges)) {
     const edits: LspTextEdit[] = [];
     for (const change of edit.documentChanges) {
@@ -100,45 +99,55 @@ export function workspaceEditToRenameResult(result: unknown): LspRenameResult {
         textDocument?: { uri?: string };
         edits?: unknown[];
       };
-      if (typeof record.kind === "string") {
-        return {
-          status: "refused",
-          message: `The language server's rename also needs a file operation (${record.kind}), which is not supported. Nothing was changed.`
-        };
-      }
+      if (typeof record.kind === "string") return { edits: [], fileOperation: record.kind };
       if (record.textDocument?.uri) {
         edits.push(...mapTextEdits(fromFileUri(record.textDocument.uri), record.edits));
       }
     }
-    if (edits.length > 0) return { status: "edits", edits };
-  }
-  if (edit?.changes) {
-    const edits = Object.entries(edit.changes).flatMap(([uri, list]) =>
-      mapTextEdits(fromFileUri(uri), list)
-    );
-    if (edits.length > 0) return { status: "edits", edits };
+    if (edits.length > 0) return { edits };
   }
   return {
-    status: "refused",
-    message: "The language server returned no edits for this rename: it cannot rename the symbol."
+    edits: Object.entries(edit?.changes ?? {}).flatMap(([uri, list]) =>
+      mapTextEdits(fromFileUri(uri), list)
+    )
   };
+}
+
+export function workspaceEditToRenameResult(result: unknown): LspRenameResult {
+  const { edits, fileOperation } = workspaceEditTexts(result);
+  if (fileOperation) {
+    return {
+      status: "refused",
+      message: `The language server's rename also needs a file operation (${fileOperation}), which is not supported. Nothing was changed.`
+    };
+  }
+  return edits.length > 0
+    ? { status: "edits", edits }
+    : {
+        status: "refused",
+        message:
+          "The language server returned no edits for this rename: it cannot rename the symbol."
+      };
 }
 
 /** A rename answer with, per edited file (resolved path), the text its positions refer to. */
 export type AnsweredRename =
-  | Extract<LspRenameResult, { status: "refused" }>
-  | { status: "edits"; edits: LspTextEdit[]; answeredTexts: ReadonlyMap<string, string> };
+  Extract<LspRenameResult, { status: "refused" }> | ({ status: "edits" } & AnsweredEdits);
+
+export interface AnsweredEdits {
+  edits: LspTextEdit[];
+  answeredTexts: ReadonlyMap<string, string>;
+}
 
 /**
  * A file the server never held is one it read from disk itself; what it read is
  * taken to be the file's text as the answer arrives.
  */
 export async function withAnsweredTexts(
-  result: LspRenameResult,
+  edits: LspTextEdit[],
   heldTexts: Map<string, string>
-): Promise<AnsweredRename> {
-  if (result.status === "refused") return result;
-  for (const filePath of new Set(result.edits.map((edit) => path.resolve(edit.filePath)))) {
+): Promise<AnsweredEdits> {
+  for (const filePath of new Set(edits.map((edit) => path.resolve(edit.filePath)))) {
     if (heldTexts.has(filePath)) continue;
     try {
       heldTexts.set(filePath, await readDecodedText(filePath));
@@ -147,5 +156,5 @@ export async function withAnsweredTexts(
       noteSuppressedError("protocol-results.withAnsweredTexts", error, "probe");
     }
   }
-  return { ...result, answeredTexts: heldTexts };
+  return { edits, answeredTexts: heldTexts };
 }

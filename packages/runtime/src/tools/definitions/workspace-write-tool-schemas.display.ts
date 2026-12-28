@@ -30,6 +30,7 @@ export const WORKSPACE_WRITE_TOOL_SCHEMAS_DISPLAY: ToolDisplayMap = {
     kind: "fields",
     facts: [
       { keys: ["to"], label: "detail.moved_to" },
+      { keys: ["imports"], label: "detail.imports" },
       { keys: ["note"], label: "detail.note" }
     ]
   }

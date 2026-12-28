@@ -213,6 +213,12 @@ export const WORKSPACE_WRITE_TOOL_SCHEMAS: ProviderToolDefinition[] = [
           overwrite: {
             type: "boolean",
             description: "Replace the destination if it already exists. Default false."
+          },
+          update_imports: {
+            type: "array",
+            items: { type: "string" },
+            description:
+              'Source files: paths whose imports may be rewritten to follow the move, e.g. ["."].'
           }
         },
         required: ["from", "to"]

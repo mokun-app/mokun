@@ -181,6 +181,7 @@ export const RESULT_PROSE_JA: ResultProseTable = {
   "detail.unstaged": "未ステージ",
   "detail.untracked": "未追跡",
   "detail.removed": "除外済み",
+  "detail.imports": "import 文",
   "detail.moved_to": "移動先",
   "detail.branch": "ブランチ",
   "detail.commit": "コミット",

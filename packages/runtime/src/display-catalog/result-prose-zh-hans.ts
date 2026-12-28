@@ -178,6 +178,7 @@ export const RESULT_PROSE_ZH_HANS: ResultProseTable = {
   "detail.unstaged": "未暂存",
   "detail.untracked": "未跟踪",
   "detail.removed": "已移除",
+  "detail.imports": "导入",
   "detail.moved_to": "移至",
   "detail.branch": "分支",
   "detail.commit": "提交",

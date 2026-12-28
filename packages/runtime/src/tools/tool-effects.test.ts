@@ -275,6 +275,7 @@ const HANDLER_WRITE_FIXTURES: Record<
   },
   workspace_revert: { writtenPaths: ["src/reverted.ts", "src/removed.ts"] },
   workspace_rename_symbol: { writtenPaths: ["src/a.ts", "src/nested/b.ts"] },
+  workspace_move: { writtenPaths: ["src/old.ts", "src/new.ts", "src/index.ts"] },
   run_analysis: {
     writtenPaths: ["artifacts/summary.json", "artifacts/charts/plot1.png"],
     args: { output_file: "artifacts/summary.json" }
@@ -290,12 +291,15 @@ describe("tool-effects observed write paths", () => {
       } else if (effects.checkpointedBy === "handler") {
         expect(effects.pathObservation, name).toBe("result");
       } else if (effects.checkpointedBy === "executor") {
-        expect(effects.pathObservation, name).toBe("arguments");
+        // A scope says where files may change; only the result says which did.
+        expect(effects.pathObservation, name).toBe(
+          effects.writeScopeArguments ? "result" : "arguments"
+        );
       }
     }
   });
 
-  it("records both ends of workspace_move", () => {
+  it("records both ends of workspace_move and the files whose imports followed", () => {
     const args = parseNormalizedToolArguments(
       JSON.stringify({ from: "src/old.ts", to: "src/new.ts" })
     );
@@ -303,9 +307,17 @@ describe("tool-effects observed write paths", () => {
     expect(
       resolveObservedWritePaths({
         toolName: "workspace_move",
-        argumentsJson: JSON.stringify({ from: "src/old.ts", to: "src/new.ts" })
+        argumentsJson: JSON.stringify({
+          from: "src/old.ts",
+          to: "src/new.ts",
+          update_imports: ["src"]
+        }),
+        resultContent: JSON.stringify({
+          success: true,
+          writtenPaths: ["src/old.ts", "src/new.ts", "src/index.ts"]
+        })
       })
-    ).toEqual(["src/old.ts", "src/new.ts"]);
+    ).toEqual(["src/old.ts", "src/new.ts", "src/index.ts"]);
   });
 
   it("records every workspace_delete paths[] entry", () => {

@@ -68,6 +68,8 @@ export const DISPLAY_EXAMPLES: ToolDisplayExamples = {
       success: true,
       from: "beds/old.md",
       to: "archive/old.md",
+      imports: "Updated in 1 file(s): beds/index.ts.",
+      writtenPaths: ["beds/old.md", "archive/old.md", "beds/index.ts"],
       note: "This move is checkpointed — Restore checkpoint puts these files back."
     }),
     shows: ["facts"],

@@ -12,6 +12,7 @@
  */
 
 import { lstatSync, readdirSync, type Stats } from "node:fs";
+import path from "node:path";
 
 import { notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
 import {
@@ -29,6 +30,8 @@ import {
   resolveValidatedWriteTarget,
   type WriteTargetContext
 } from "../../artifact/write-target.js";
+import { attachWrittenPaths } from "../../write-result-contract.js";
+import { planMoveImports } from "./move-import-updates.js";
 import { missingTargetError } from "../../tool-arg-targets.js";
 import { unknownErrorMessage, noteSuppressedError } from "../../../utils/unknown-error.js";
 
@@ -46,7 +49,10 @@ export interface WorkspaceRemoveToolDeps {
   /** Chat session marker: a move destination obeys the same deliverable scope as a create. */
   deliverableScope?: ChatDeliverableScope | null;
   /** Executor write plane: the only way a delete or move touches the file system. */
-  writes: Pick<HandlerWriteContext, "remove" | "move" | "checkpointAvailable" | "uncoveredPaths">;
+  writes: Pick<
+    HandlerWriteContext,
+    "beforeWrite" | "remove" | "move" | "checkpointAvailable" | "uncoveredPaths"
+  >;
 }
 
 /** Subjects after the shared path-arg canonicalization (the effect registry reads the same). */
@@ -176,6 +182,24 @@ function chatMoveOffScope(
   return `${rawTo} is outside artifacts/ — chat files stay under artifacts/, where the user sees them.${stay}`;
 }
 
+/** Why nothing can be moved from here to there; undefined when it can. */
+function moveProblem(
+  args: Record<string, unknown>,
+  raw: { from: string; to: string },
+  target: { from: string; to: string }
+): string | undefined {
+  if (!lstatOrNull(target.from)) return `source not found: ${raw.from}`;
+  // Identity, not spelling: on a case-insensitive volume `a.ts` → `A.ts` names
+  // the same file, and "replacing" the destination would delete the source.
+  if (isSamePath(target.from, target.to)) {
+    return "source and destination are the same path (they may differ only in letter case)";
+  }
+  if (lstatOrNull(target.to) && args.overwrite !== true) {
+    return `destination already exists: ${raw.to} — pass overwrite=true to replace it`;
+  }
+  return undefined;
+}
+
 async function handleMove(
   args: Record<string, unknown>,
   deps: WorkspaceRemoveToolDeps,
@@ -191,43 +215,54 @@ async function handleMove(
   try {
     const from = resolveValidatedWriteTarget(rawFrom, ctx, "entry");
     const to = resolveValidatedWriteTarget(rawTo, ctx, "entry");
+    const problem = moveProblem(
+      args,
+      { from: rawFrom, to: rawTo },
+      { from: from.absPath, to: to.absPath }
+    );
+    if (problem) return JSON.stringify({ success: false, error: problem });
 
-    if (!lstatOrNull(from.absPath)) {
-      return JSON.stringify({ success: false, error: `source not found: ${rawFrom}` });
+    const imports = await planMoveImports(
+      args,
+      { ...deps, beforeWrite: deps.writes.beforeWrite },
+      {
+        fromAbs: path.resolve(ctx.workspaceRoot, from.path),
+        toAbs: path.resolve(ctx.workspaceRoot, to.path)
+      }
+    );
+    if (imports.refusal) return JSON.stringify({ success: false, error: imports.refusal });
+    const restoreImports = await imports.apply();
+    try {
+      await deps.writes.move(from.absPath, to.absPath, { from: rawFrom, to: rawTo });
+    } catch (error) {
+      await restoreImports();
+      throw error;
     }
-    // Identity, not spelling: on a case-insensitive volume `a.ts` → `A.ts` names
-    // the same file, and "replacing" the destination would delete the source.
-    if (isSamePath(from.absPath, to.absPath)) {
-      return JSON.stringify({
-        success: false,
-        error: "source and destination are the same path (they may differ only in letter case)"
-      });
+    await imports.announce();
+
+    const written = [from.path, to.path, ...imports.updated];
+    for (const rel of written) {
+      notifyWorkspaceAgentEdit(ctx.workspaceRoot, rel, deps.sessionId ?? "");
     }
-    if (lstatOrNull(to.absPath) && args.overwrite !== true) {
-      return JSON.stringify({
-        success: false,
-        error: `destination already exists: ${rawTo} — pass overwrite=true to replace it`
-      });
-    }
-
-    await deps.writes.move(from.absPath, to.absPath, { from: rawFrom, to: rawTo });
-
-    notifyWorkspaceAgentEdit(ctx.workspaceRoot, from.path, deps.sessionId ?? "");
-    notifyWorkspaceAgentEdit(ctx.workspaceRoot, to.path, deps.sessionId ?? "");
-
-    return JSON.stringify({
-      success: true,
-      from: from.path,
-      to: to.path,
-      ...checkpointNote(
-        deps,
-        [
-          { display: rawFrom, abs: from.absPath },
-          { display: rawTo, abs: to.absPath }
-        ],
-        "This move is"
+    return JSON.stringify(
+      attachWrittenPaths(
+        {
+          success: true,
+          from: from.path,
+          to: to.path,
+          ...imports.report,
+          ...checkpointNote(
+            deps,
+            [
+              { display: rawFrom, abs: from.absPath },
+              { display: rawTo, abs: to.absPath }
+            ],
+            "This move is"
+          )
+        },
+        written
       )
-    });
+    );
   } catch (err) {
     if (err instanceof CheckpointRefusedError) {
       return JSON.stringify({ success: false, error: err.message });

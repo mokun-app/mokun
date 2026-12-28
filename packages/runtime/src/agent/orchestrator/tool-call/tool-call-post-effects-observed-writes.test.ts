@@ -72,7 +72,7 @@ describe("collectAndAnnounceWrites observed paths", () => {
     const summary = await announce(
       ctx,
       [call("1", "workspace_move", { from: "src/old.ts", to: "src/new.ts" })],
-      ['{"success":true}']
+      ['{"success":true,"writtenPaths":["src/old.ts","src/new.ts"]}']
     );
     expect(summary?.successfulWrites.map((row) => row.path)).toEqual(["src/old.ts", "src/new.ts"]);
     expect(loopCtx.files.filesModifiedThisSession.get("src/old.ts")).toBe("workspace_move");

@@ -190,6 +190,7 @@ export const RESULT_PROSE_EN = {
   "detail.unstaged": "Unstaged",
   "detail.untracked": "Untracked",
   "detail.removed": "Removed",
+  "detail.imports": "Imports",
   "detail.moved_to": "Moved to",
   "detail.branch": "Branch",
   "detail.commit": "Commit",

@@ -122,6 +122,7 @@ export function initializeParams(server: DetectedServer): Record<string, unknown
     rootUri,
     capabilities: {
       window: { workDoneProgress: true },
+      workspace: { fileOperations: { willRename: true, didRename: true } },
       textDocument: {
         synchronization: { didOpen: true, didChange: true, didClose: true, didSave: true },
         publishDiagnostics: { versionSupport: true },
