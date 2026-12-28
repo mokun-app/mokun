@@ -34,6 +34,7 @@ final class OnboardingViewModel {
     let activeTools = ActiveToolsSettingsModel()
     /// The "bring what other assistants know" step; the Settings sheet runs the same model.
     let importFlow = ImportFlowModel()
+    let terminalCommand: TerminalCommandModel
     /// `AppSettings.chatDisabledTools` and `chatEnabledTools` as the connect step edits them.
     private(set) var toolSwitches = ActiveToolSwitches()
     private var loadedToolSwitches = ActiveToolSwitches()
@@ -42,6 +43,10 @@ final class OnboardingViewModel {
     private(set) var saveFailure: String?
     private var saveTask: Task<Void, Never>?
     private var didLoadPersonalization = false
+
+    init(terminalCommand: TerminalCommandModel = TerminalCommandModel()) {
+        self.terminalCommand = terminalCommand
+    }
 
     // MARK: - Navigation
 
@@ -163,6 +168,7 @@ final class OnboardingViewModel {
             imported: imported != nil,
             connectedAnApp: !connectedTitles.isEmpty,
             changedLargeTools: toolSwitches != loadedToolSwitches,
+            hasTerminalCommand: terminalCommand.status == .on,
             values: personalization
         )
     }
@@ -201,7 +207,8 @@ final class OnboardingViewModel {
             connectorTitles: connectedTitles,
             disabledTools: offLargeTools,
             values: personalization,
-            imported: imported
+            imported: imported,
+            hasTerminalCommand: terminalCommand.status == .on
         )
     }
 }

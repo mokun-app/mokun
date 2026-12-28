@@ -90,7 +90,7 @@ struct OnboardingReadyStep: View {
                 .accessibilityLabel(String(localized: "Change \(row.title)", comment: "Onboarding summary: go back to a step"))
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.vertical, 8)
     }
 
     /// A quiet check for what is set, a warning for the missing model, nothing for a step left open.

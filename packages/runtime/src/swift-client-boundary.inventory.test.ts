@@ -447,6 +447,7 @@ describe("Swift client boundary inventory (Phase 2)", () => {
       "Views/Design/DesignPreviewPane.swift": 2,
       "Views/LocalModels/FindModelsSheet.swift": 1,
       "Views/Onboarding/OnboardingKeyDialog.swift": 1,
+      "Views/Onboarding/OnboardingTerminalStep.swift": 1,
       "Views/ProjectFormControls.swift": 1,
       "Views/Settings/PermissionRulesSection.swift": 1,
       "Views/Settings/PersonalizationPreview.swift": 1,

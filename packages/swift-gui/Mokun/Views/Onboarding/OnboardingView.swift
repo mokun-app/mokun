@@ -1,5 +1,5 @@
 // Views/Onboarding/OnboardingView.swift
-// First-run onboarding in a fixed window: six steps behind a named step strip, a footer bar with Back, a
+// First-run onboarding in a fixed window: seven steps behind a named step strip, a footer bar with Back, a
 // hint and the step's one button. It replaces the start screen while it is open (`MokunApp` `rootView`)
 // and hands over to it when it ends.
 
@@ -103,6 +103,7 @@ struct OnboardingView: View {
             case .bring: OnboardingBringStep(model: model, retry: { Task { await connect() } })
             case .connect: OnboardingConnectStep(model: model, retry: { Task { await connect() } })
             case .you: OnboardingYouStep(model: model, retry: { Task { await connect() } })
+            case .terminal: OnboardingTerminalStep(command: model.terminalCommand)
             case .ready: OnboardingReadyStep(model: model)
             }
         }

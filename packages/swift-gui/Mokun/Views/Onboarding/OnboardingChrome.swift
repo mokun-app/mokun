@@ -47,7 +47,7 @@ struct OnboardingStepHeader: View {
     }
 }
 
-/// The six step names in the title area: earlier ones with an accent check, the current one raised on a
+/// The seven step names in the title area: earlier ones with an accent check, the current one raised on a
 /// panel pill, later ones muted. The window controls own the left end.
 struct OnboardingStepStrip: View {
     let step: OnboardingStep

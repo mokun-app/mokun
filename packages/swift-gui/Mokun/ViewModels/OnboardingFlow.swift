@@ -5,7 +5,7 @@
 import Foundation
 
 enum OnboardingStep: Int, CaseIterable, Identifiable {
-    case welcome, model, bring, connect, you, ready
+    case welcome, model, bring, connect, you, terminal, ready
 
     var id: Int { rawValue }
     var next: OnboardingStep? { OnboardingStep(rawValue: rawValue + 1) }
@@ -21,6 +21,7 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
         case .bring: String(localized: "Bring along")
         case .connect: String(localized: "Connect")
         case .you: String(localized: "You")
+        case .terminal: String(localized: "Terminal")
         case .ready: String(localized: "Ready")
         }
     }
@@ -33,6 +34,7 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
         case .bring: String(localized: "Read on this Mac. Nothing is kept until you have reviewed it.", comment: "Onboarding footer hint")
         case .connect: String(localized: "Change both later in Settings.", comment: "Onboarding footer hint")
         case .you: String(localized: "Stored on this Mac. A cloud model gets it with your messages.", comment: "Onboarding footer hint")
+        case .terminal: String(localized: "Later at any time in Settings › General.", comment: "Onboarding footer hint")
         }
     }
 
@@ -46,6 +48,7 @@ struct OnboardingProgress: Equatable {
     var imported = false
     var connectedAnApp = false
     var changedLargeTools = false
+    var hasTerminalCommand = false
     var values = PersonalizationValues()
 
     func isSatisfied(_ step: OnboardingStep) -> Bool {
@@ -54,6 +57,7 @@ struct OnboardingProgress: Equatable {
         case .model: hasModel
         case .bring: imported
         case .connect: connectedAnApp || changedLargeTools
+        case .terminal: hasTerminalCommand
         case .you: values.length != nil || values.tone != nil || !values.hasNoFreeText
         }
     }
@@ -121,13 +125,15 @@ enum OnboardingSummary {
         connectorTitles: [String],
         disabledTools: [String],
         values: PersonalizationValues,
-        imported: ImportOutcome? = nil
+        imported: ImportOutcome? = nil,
+        hasTerminalCommand: Bool = false
     ) -> [OnboardingSummaryRow] {
         [
             modelRow(settings: settings, providerName: providerName, modelName: modelName, arrivingModel: arrivingModel),
             broughtRow(imported),
             appsRow(titles: connectorTitles, disabled: disabledTools),
-            youRow(values)
+            youRow(values),
+            terminalRow(hasTerminalCommand)
         ]
     }
 
@@ -189,6 +195,14 @@ enum OnboardingSummary {
             return OnboardingSummaryRow(step: .you, title: title, value: notSetUp, isConfigured: false)
         }
         return OnboardingSummaryRow(step: .you, title: title, value: parts.joined(separator: " · "), isConfigured: true)
+    }
+
+    private static func terminalRow(_ isSetUp: Bool) -> OnboardingSummaryRow {
+        OnboardingSummaryRow(
+            step: .terminal, title: String(localized: "Terminal"),
+            value: isSetUp ? String(localized: "“mokun” command set up", comment: "Onboarding summary: every terminal finds the command") : notSetUp,
+            isConfigured: isSetUp
+        )
     }
 
     private static var notSetUp: String {

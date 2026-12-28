@@ -55,6 +55,7 @@ enum SettingsSearchIndex {
         .init(id: "general.language", category: .general, label: .language, subtitle: String(localized: "The language of Mokun’s menus, settings and messages")),
         .init(id: "general.notifications", category: .general, label: .notifications, subtitle: String(localized: "Off, important or all")),
         .init(id: "general.loginItem", category: .general, label: .openAtLogin, subtitle: String(localized: "Keeps scheduled automations running in the menu bar")),
+        .init(id: "general.terminalCommand", category: .general, label: .terminalCommand, subtitle: nil),
         .init(id: "general.updates", category: .general, label: .automaticUpdates, subtitle: String(localized: "Updates")),
         .init(id: "general.welcome", category: .general, label: .showWelcome, subtitle: String(localized: "Onboarding")),
 
@@ -215,7 +216,7 @@ enum SettingsRowLabel: CaseIterable {
     case length, tone, headingsAndLists, emoji, language, preferredName, aboutYou, responseInstructions
     case matchModelContext, contextSize, answerRoom
     case theme, textSize, tokenUsage, answersAppear, toolSteps, deskPet, placesOnline
-    case chatFolder, largestImage, notifications, openAtLogin, designEverywhere, defaultDesignSystem
+    case chatFolder, largestImage, notifications, openAtLogin, terminalCommand, designEverywhere, defaultDesignSystem
     case searchWith, apiKey, serverURL, openPages, developerMode, browserSearchEngine
     case addPrefix, permissionRules
     case microphone, output
@@ -250,6 +251,7 @@ enum SettingsRowLabel: CaseIterable {
         case .notifications: return String(localized: "Notifications")
         case .automaticUpdates: return String(localized: "Check for updates automatically")
         case .openAtLogin: return String(localized: "Open Mokun at login")
+        case .terminalCommand: return String(localized: "“mokun” command in the terminal")
         case .designEverywhere: return String(localized: "Design quality in every chat")
         case .defaultDesignSystem: return String(localized: "Default design system")
         case .searchWith: return String(localized: "Search with")

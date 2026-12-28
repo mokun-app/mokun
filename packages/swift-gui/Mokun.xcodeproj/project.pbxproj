@@ -117,6 +117,7 @@
 		AGNTM3D0001 /* ViewModels/AgentsBackgroundModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3D0002 /* ViewModels/AgentsBackgroundModel.swift */; };
 		M2A08X /* ViewModels/RuntimeConnectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = M2A07X /* ViewModels/RuntimeConnectionModel.swift */; };
 		AGNTM3E0001 /* ViewModels/LoginItemModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3E0002 /* ViewModels/LoginItemModel.swift */; };
+		TRMCM0000001 /* ViewModels/TerminalCommandModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = TRMCM0000002 /* ViewModels/TerminalCommandModel.swift */; };
 		AGNTM3F0001 /* ViewModels/AgentTriggerBubbleModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3F0002 /* ViewModels/AgentTriggerBubbleModel.swift */; };
 		AGNTM3G0001 /* App/MokunNotificationRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3G0002 /* App/MokunNotificationRouter.swift */; };
 		AGNTM3H0001 /* Views/Agents/AgentMenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3H0002 /* Views/Agents/AgentMenuBarView.swift */; };
@@ -127,7 +128,9 @@
 		OWCARD0003 /* Models/OpenWorkCardPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = OWCARD0004 /* Models/OpenWorkCardPresentation.swift */; };
 		OWCARD0001 /* Views/Chat/OpenWorkCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = OWCARD0002 /* Views/Chat/OpenWorkCardView.swift */; };
 		AGNTM3L0001 /* Views/Settings/LoginItemSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */; };
+		TRMCM0000003 /* Views/Settings/TerminalCommandSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = TRMCM0000004 /* Views/Settings/TerminalCommandSettingsRow.swift */; };
 		AGNTM3T10001 /* AgentBackgroundTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3T10002 /* AgentBackgroundTests.swift */; };
+		TRMCM0000007 /* TerminalCommandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TRMCM0000008 /* TerminalCommandTests.swift */; };
 		AGNTM3T20001 /* AgentMentionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3T20002 /* AgentMentionTests.swift */; };
 		AGNTM3T30001 /* AgentRunHeaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTM3T30002 /* AgentRunHeaderTests.swift */; };
 		AGNTMODEL0001 /* Models/MokunModels+Agents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AGNTMODEL0002 /* Models/MokunModels+Agents.swift */; };
@@ -716,6 +719,7 @@
 		ONBD00130 /* OnboardingModelStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00129 /* OnboardingModelStep.swift */; };
 		ONBD00132 /* OnboardingReadyStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00131 /* OnboardingReadyStep.swift */; };
 		ONBD00134 /* OnboardingYouStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00133 /* OnboardingYouStep.swift */; };
+		TRMCM0000005 /* OnboardingTerminalStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = TRMCM0000006 /* OnboardingTerminalStep.swift */; };
 		ONBD00136 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00135 /* OnboardingView.swift */; };
 		ONBD00138 /* OnboardingWelcomeStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = ONBD00137 /* OnboardingWelcomeStep.swift */; };
 		LMODTSTA0001 /* LocalModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = LMODTSTF0001 /* LocalModelsTests.swift */; };
@@ -1375,6 +1379,7 @@
 		UPDRW0002 /* Views/Settings/UpdatesSettingsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Settings/UpdatesSettingsRow.swift; sourceTree = "<group>"; };
 		UPDTS0002 /* AppUpdateModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateModelTests.swift; sourceTree = "<group>"; };
 		AGNTM3E0002 /* ViewModels/LoginItemModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModels/LoginItemModel.swift; sourceTree = "<group>"; };
+		TRMCM0000002 /* ViewModels/TerminalCommandModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModels/TerminalCommandModel.swift; sourceTree = "<group>"; };
 		AGNTM3F0002 /* ViewModels/AgentTriggerBubbleModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModels/AgentTriggerBubbleModel.swift; sourceTree = "<group>"; };
 		AGNTM3G0002 /* App/MokunNotificationRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunNotificationRouter.swift; sourceTree = "<group>"; };
 		AGNTM3H0002 /* Views/Agents/AgentMenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Agents/AgentMenuBarView.swift; sourceTree = "<group>"; };
@@ -1385,7 +1390,9 @@
 		OWCARD0004 /* Models/OpenWorkCardPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/OpenWorkCardPresentation.swift; sourceTree = "<group>"; };
 		OWCARD0002 /* Views/Chat/OpenWorkCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Chat/OpenWorkCardView.swift; sourceTree = "<group>"; };
 		AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Settings/LoginItemSettingsRow.swift; sourceTree = "<group>"; };
+		TRMCM0000004 /* Views/Settings/TerminalCommandSettingsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/Settings/TerminalCommandSettingsRow.swift; sourceTree = "<group>"; };
 		AGNTM3T10002 /* AgentBackgroundTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentBackgroundTests.swift; sourceTree = "<group>"; };
+		TRMCM0000008 /* TerminalCommandTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalCommandTests.swift; sourceTree = "<group>"; };
 		AGNTM3T20002 /* AgentMentionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentMentionTests.swift; sourceTree = "<group>"; };
 		AGNTM3T30002 /* AgentRunHeaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentRunHeaderTests.swift; sourceTree = "<group>"; };
 		AGNTMODEL0002 /* Models/MokunModels+Agents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models/MokunModels+Agents.swift"; sourceTree = "<group>"; };
@@ -1971,6 +1978,7 @@
 		ONBD00129 /* OnboardingModelStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingModelStep.swift; sourceTree = "<group>"; };
 		ONBD00131 /* OnboardingReadyStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingReadyStep.swift; sourceTree = "<group>"; };
 		ONBD00133 /* OnboardingYouStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingYouStep.swift; sourceTree = "<group>"; };
+		TRMCM0000006 /* OnboardingTerminalStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTerminalStep.swift; sourceTree = "<group>"; };
 		ONBD00135 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		ONBD00137 /* OnboardingWelcomeStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingWelcomeStep.swift; sourceTree = "<group>"; };
 		LMODTSTF0001 /* LocalModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModelsTests.swift; sourceTree = "<group>"; };
@@ -2648,6 +2656,7 @@
 				AGNTM3D0002 /* ViewModels/AgentsBackgroundModel.swift */,
 				M2A07X /* ViewModels/RuntimeConnectionModel.swift */,
 				AGNTM3E0002 /* ViewModels/LoginItemModel.swift */,
+				TRMCM0000002 /* ViewModels/TerminalCommandModel.swift */,
 				UPDMD0002 /* ViewModels/AppUpdateModel.swift */,
 				AGNTM3F0002 /* ViewModels/AgentTriggerBubbleModel.swift */,
 				AGNTM3G0002 /* App/MokunNotificationRouter.swift */,
@@ -2665,6 +2674,7 @@
 				OWCARD0004 /* Models/OpenWorkCardPresentation.swift */,
 				OWCARD0002 /* Views/Chat/OpenWorkCardView.swift */,
 				AGNTM3L0002 /* Views/Settings/LoginItemSettingsRow.swift */,
+				TRMCM0000004 /* Views/Settings/TerminalCommandSettingsRow.swift */,
 				UPDRW0002 /* Views/Settings/UpdatesSettingsRow.swift */,
 				AGNTPRES0002 /* Models/AgentPresentation.swift */,
 				AGNTMODEL0002 /* Models/MokunModels+Agents.swift */,
@@ -3373,6 +3383,7 @@
 				ONBD00129 /* OnboardingModelStep.swift */,
 				ONBD00131 /* OnboardingReadyStep.swift */,
 				ONBD00133 /* OnboardingYouStep.swift */,
+				TRMCM0000006 /* OnboardingTerminalStep.swift */,
 				ONBD00135 /* OnboardingView.swift */,
 				ONBD00137 /* OnboardingWelcomeStep.swift */,
 				IMPRT015F /* OnboardingBringStep.swift */,
@@ -3524,6 +3535,7 @@
 				TESTSKILLVM2 /* SkillsViewModelTests.swift */,
 				AGNTTESTV0002 /* AgentsViewModelTests.swift */,
 				AGNTM3T10002 /* AgentBackgroundTests.swift */,
+				TRMCM0000008 /* TerminalCommandTests.swift */,
 				UPDTS0002 /* AppUpdateModelTests.swift */,
 				MOKUNF2TT02 /* MokunThemeCSSTests.swift */,
 				MOKUNF2PH02 /* AgentGrantDiffTests.swift */,
@@ -4098,6 +4110,7 @@
 				ONBD00130 /* OnboardingModelStep.swift in Sources */,
 				ONBD00132 /* OnboardingReadyStep.swift in Sources */,
 				ONBD00134 /* OnboardingYouStep.swift in Sources */,
+				TRMCM0000005 /* OnboardingTerminalStep.swift in Sources */,
 				ONBD00136 /* OnboardingView.swift in Sources */,
 				ONBD00138 /* OnboardingWelcomeStep.swift in Sources */,
 				DSGNTAB01 /* DesignCatalog.swift in Sources */,
@@ -4990,6 +5003,7 @@
 				AGNTM3D0001 /* ViewModels/AgentsBackgroundModel.swift in Sources */,
 				M2A08X /* ViewModels/RuntimeConnectionModel.swift in Sources */,
 				AGNTM3E0001 /* ViewModels/LoginItemModel.swift in Sources */,
+				TRMCM0000001 /* ViewModels/TerminalCommandModel.swift in Sources */,
 				UPDMD0001 /* ViewModels/AppUpdateModel.swift in Sources */,
 				AGNTM3F0001 /* ViewModels/AgentTriggerBubbleModel.swift in Sources */,
 				AGNTM3G0001 /* App/MokunNotificationRouter.swift in Sources */,
@@ -5007,6 +5021,7 @@
 				OWCARD0003 /* Models/OpenWorkCardPresentation.swift in Sources */,
 				OWCARD0001 /* Views/Chat/OpenWorkCardView.swift in Sources */,
 				AGNTM3L0001 /* Views/Settings/LoginItemSettingsRow.swift in Sources */,
+				TRMCM0000003 /* Views/Settings/TerminalCommandSettingsRow.swift in Sources */,
 				UPDRW0001 /* Views/Settings/UpdatesSettingsRow.swift in Sources */,
 				AGNTPRES0001 /* Models/AgentPresentation.swift in Sources */,
 				AGNTAPI0001 /* Services/MokunAPIService+Agents.swift in Sources */,
@@ -5274,6 +5289,7 @@
 				TESTOPSW001 /* MokunAPIServiceOptimisticSwitchTests.swift in Sources */,
 				TESTGITSTAT1 /* WorkspaceGitStatusTests.swift in Sources */,
 				AGNTM3T10001 /* AgentBackgroundTests.swift in Sources */,
+				TRMCM0000007 /* TerminalCommandTests.swift in Sources */,
 				UPDTS0001 /* AppUpdateModelTests.swift in Sources */,
 				MOKUNF2TT01 /* MokunThemeCSSTests.swift in Sources */,
 				MOKUNF2PH01 /* AgentGrantDiffTests.swift in Sources */,

@@ -66,6 +66,7 @@ extension SettingsView {
                 options: SettingsOptionCatalog.notificationLevelOptions
             )
             LoginItemSettingsRow()
+            TerminalCommandSettingsRow()
         }
         settingsSection(String(localized: "Updates")) {
             UpdatesSettingsRow()

@@ -31,7 +31,7 @@ final class SettingsSearchIndexTests: XCTestCase {
 
     func testRowsFollowTheirControlsToTheirNewPages() {
         let expected: [(String, SettingsCategory)] = [
-            ("general.language", .general), ("general.notifications", .general), ("general.loginItem", .general),
+            ("general.language", .general), ("general.notifications", .general), ("general.loginItem", .general), ("general.terminalCommand", .general),
             ("general.updates", .general), ("general.welcome", .general),
             ("personalization.terse", .personalization),
             ("web.bundledBrowser", .webSearch), ("web.places", .webSearch),

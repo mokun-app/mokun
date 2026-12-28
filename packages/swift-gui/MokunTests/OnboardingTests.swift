@@ -67,15 +67,16 @@ final class OnboardingPresentationTests: XCTestCase {
         XCTAssertEqual(OnboardingStep.model.next, .bring)
         XCTAssertEqual(OnboardingStep.bring.next, .connect)
         XCTAssertEqual(OnboardingStep.connect.next, .you)
-        XCTAssertEqual(OnboardingStep.you.next, .ready)
+        XCTAssertEqual(OnboardingStep.you.next, .terminal)
+        XCTAssertEqual(OnboardingStep.terminal.next, .ready)
         XCTAssertNil(OnboardingStep.ready.next)
-        XCTAssertEqual(OnboardingStep.allCases.filter(\.canSkip), [.model, .bring, .connect, .you])
-        XCTAssertEqual(OnboardingStep.allCases.map(\.rawValue), Array(0..<6))
+        XCTAssertEqual(OnboardingStep.allCases.filter(\.canSkip), [.model, .bring, .connect, .you, .terminal])
+        XCTAssertEqual(OnboardingStep.allCases.map(\.rawValue), Array(0..<7))
     }
 
     func testTheButtonTurnsToContinueOnceAStepHasSomethingChosen() {
         var progress = OnboardingProgress()
-        for step in [OnboardingStep.model, .bring, .connect, .you] { XCTAssertFalse(progress.isSatisfied(step), "\(step)") }
+        for step in [OnboardingStep.model, .bring, .connect, .you, .terminal] { XCTAssertFalse(progress.isSatisfied(step), "\(step)") }
         progress.hasModel = true
         XCTAssertTrue(progress.isSatisfied(.model))
         progress.imported = true
@@ -96,7 +97,7 @@ final class OnboardingPresentationTests: XCTestCase {
     func testOnlyTheLaterStepsCarryAHint() {
         XCTAssertNil(OnboardingStep.welcome.hint)
         XCTAssertNil(OnboardingStep.ready.hint)
-        for step in [OnboardingStep.model, .bring, .connect, .you] { XCTAssertNotNil(step.hint, "\(step)") }
+        for step in [OnboardingStep.model, .bring, .connect, .you, .terminal] { XCTAssertNotNil(step.hint, "\(step)") }
     }
 
     func testTheWindowKeepsItsDesignSizeAndStaysInsideTheScreen() {
@@ -267,13 +268,13 @@ final class OnboardingSummaryTests: XCTestCase {
         )
     }
 
-    func testFourRowsSayWhatIsSetUpAndWhatWasLeftOpen() {
+    func testTheRowsSayWhatIsSetUpAndWhatWasLeftOpen() {
         var values = PersonalizationValues()
         values.length = .balanced
         values.tone = .playful
         let summary = rows(connectors: ["GitHub", "Slack"], values: values)
-        XCTAssertEqual(summary.map(\.step), [.model, .bring, .connect, .you])
-        XCTAssertEqual(summary.map(\.isConfigured), [false, false, true, true])
+        XCTAssertEqual(summary.map(\.step), [.model, .bring, .connect, .you, .terminal])
+        XCTAssertEqual(summary.map(\.isConfigured), [false, false, true, true, false])
         XCTAssertEqual(summary[2].value, "GitHub, Slack")
         XCTAssertTrue(summary[3].value.contains(AnswerLength.balanced.label))
         XCTAssertTrue(summary[3].value.contains(AnswerTone.playful.label))
@@ -537,7 +538,7 @@ final class OnboardingSnapshotTests: XCTestCase {
     /// A model that has what the runtime would have loaded for this step.
     private func seededModel(_ step: OnboardingStep, configured: Bool) async throws -> OnboardingViewModel {
         let api = MokunAPIService.shared
-        let model = OnboardingViewModel()
+        let model = OnboardingViewModel(terminalCommand: TerminalCommandModel(service: StubTerminalCommand(configured ? .on : .off)))
         model.link = .ready
         api.cachedProviderCatalog = try JSONDecoder().decode([ProviderInfo].self, from: Data(Self.providersJSON.utf8))
         api.cachedSettings = configured
@@ -621,12 +622,30 @@ final class OnboardingSnapshotTests: XCTestCase {
         let api = MokunAPIService.shared
         let (savedSettings, savedCatalog) = (api.cachedSettings, api.cachedProviderCatalog)
         defer { (api.cachedSettings, api.cachedProviderCatalog) = (savedSettings, savedCatalog) }
-        let names: [OnboardingStep: String] = [.welcome: "welcome", .model: "model", .bring: "bring", .connect: "connect", .you: "you", .ready: "ready"]
+        let names: [OnboardingStep: String] = [.welcome: "welcome", .model: "model", .bring: "bring", .connect: "connect", .you: "you", .terminal: "terminal", .ready: "ready"]
         for step in OnboardingStep.allCases {
             let model = try await seededModel(step, configured: step == .ready)
             try await render("onboarding-\(try XCTUnwrap(names[step]))", to: dir, size: OnboardingWindowSpec.size) {
                 OnboardingView(previewModel: model)
             }
+        }
+    }
+
+    func testRenderTheTerminalStepsOtherStates() async throws {
+        let dir = try outputDirectory()
+        let cases: [(name: String, status: TerminalCommandStatus, failure: TerminalCommandFailure?)] = [
+            ("done", .on, nil), ("cancelled", .off, .cancelled), ("taken", .taken, nil)
+        ]
+        for item in cases {
+            let service = StubTerminalCommand(item.status)
+            service.failure = item.failure
+            let model = OnboardingViewModel(terminalCommand: TerminalCommandModel(service: service))
+            if item.failure != nil { model.terminalCommand.setEnabled(true) }
+            model.go(to: .terminal)
+            try await render("onboarding-terminal-\(item.name)", to: dir, size: OnboardingWindowSpec.size) { OnboardingView(previewModel: model) }
+        }
+        try await render("settings-terminal-row", to: dir, size: CGSize(width: 760, height: 120)) {
+            TerminalCommandSettingsRow(model: TerminalCommandModel(service: StubTerminalCommand(.on))).padding(20)
         }
     }
 
