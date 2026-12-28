@@ -6,8 +6,8 @@
 # production node_modules on that host (never a copy from another platform).
 #
 # `release: true` is the only mode that runs inside the `release` environment,
-# so only it can read the feed signing key; without it a Windows feed is built
-# unsigned and installed copies never update themselves.
+# so only it can read the feed signing key. A test build is unsigned: it hands
+# over Mokun Setup without a feed, which no client would accept.
 
 name: Build Tauri apps
 
@@ -125,6 +125,7 @@ jobs:
         env:
           BUNDLES: ${{ matrix.bundles }}
           TARGET: ${{ matrix.target }}
+          RELEASE: ${{ inputs.release }}
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -142,7 +143,7 @@ jobs:
             mkdir -p "dist-artifacts/$bundle"
             cp "${files[@]}" "dist-artifacts/$bundle/"
           done
-          if [[ "$BUNDLES" == setup ]]; then
+          if [[ "$BUNDLES" == setup && "$RELEASE" == true ]]; then
             node scripts/release/windows-feed-assets.mjs --feed dist-setup/feed --target "$TARGET" --out dist-artifacts/feed
           fi
           ls -laR dist-artifacts
@@ -157,7 +158,7 @@ jobs:
           retention-days: 30
 
       - name: Upload update feed
-        if: matrix.bundles == 'setup'
+        if: inputs.release && matrix.bundles == 'setup'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mokun-${{ matrix.name }}-feed

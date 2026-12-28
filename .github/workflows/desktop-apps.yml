@@ -12,11 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       win_amd64:
-        description: "Windows amd64 (Mokun Setup + update feed)"
+        description: "Windows amd64 (Mokun Setup)"
         type: boolean
         default: false
       win_arm64:
-        description: "Windows arm64 (Mokun Setup + update feed)"
+        description: "Windows arm64 (Mokun Setup)"
         type: boolean
         default: false
       deb_amd64:
