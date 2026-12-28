@@ -63,6 +63,8 @@ async function startRuntime(
         MOKUN_WS_QUERY_TOKEN: "1",
         MOKUN_GUI_MODE: guiMode,
         MOKUN_EMBEDDING_DEVICE: "cpu",
+        // An empty model folder: no journey searches by meaning, and a download would outlive the world.
+        MOKUN_EMBEDDING_MODEL_DIR: path.join(home, "no-model"),
         MOKUN_PARENT_PID: String(process.pid),
         MOKUN_LOG_DIR: logDir
       },
