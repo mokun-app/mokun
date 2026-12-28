@@ -205,8 +205,15 @@ describe("CodeActivityFeed", () => {
     });
     const seen = vi.fn();
     const unsubscribe = f.subscribe(seen);
-    updateLeaseActivity(hash, "code", { s1: running });
-    await vi.waitFor(() => expect(seen).toHaveBeenCalled(), { timeout: 20_000 });
+    // The system may start watching a moment after `watch` returned and drop what came before,
+    // so one write is not enough: the lease is written again until the feed notices.
+    await vi.waitFor(
+      () => {
+        updateLeaseActivity(hash, "code", { s1: running });
+        expect(seen).toHaveBeenCalled();
+      },
+      { timeout: 20_000, interval: 500 }
+    );
     expect(Object.keys(f.current())).toEqual(["s1"]);
     unsubscribe();
   });
