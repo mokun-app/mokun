@@ -1,18 +1,18 @@
 // Runs the built TUI in a real pseudo-terminal and prints the screen at each "shot".
-//   node test/drive.mjs <cols> <rows> <steps.json>
+//   node test/drive.mjs <cols> <rows> <steps.json> [options of the client]
 import { readFileSync } from "node:fs";
 import pty from "node-pty";
 import xterm from "@xterm/headless";
 import unicode11 from "@xterm/addon-unicode11";
-import { shoot } from "./shot.mjs";
+import { THEME, shoot } from "./shot.mjs";
 
-const [cols, rows, file] = process.argv.slice(2);
+const [cols, rows, file, ...options] = process.argv.slice(2);
 const steps = JSON.parse(readFileSync(file, "utf8"));
 const term = new xterm.Terminal({ cols: +cols, rows: +rows, allowProposedApi: true });
 term.loadAddon(new unicode11.Unicode11Addon());
 term.unicode.activeVersion = "11";
 const main = new URL("../dist/main.mjs", import.meta.url).pathname;
-const child = pty.spawn(process.execPath, ["--no-warnings", main], {
+const child = pty.spawn(process.execPath, ["--no-warnings", main, ...options], {
   cols: +cols,
   rows: +rows,
   env: { ...process.env, TERM: "xterm-256color", COLORTERM: "truecolor" }
@@ -23,6 +23,17 @@ child.onData((data) => {
   term.write(data);
 });
 term.onData((data) => child.write(data));
+// The client asks the terminal for its text and ground colour and works its own colours out from them.
+for (const [code, color] of [
+  [10, THEME.text],
+  [11, THEME.ground]
+]) {
+  term.parser.registerOscHandler(code, (data) => {
+    if (data !== "?") return false;
+    child.write(`\x1b]${code};rgb:${color.slice(1).match(/../g).join("/")}\x1b\\`);
+    return true;
+  });
+}
 let exited = null;
 child.onExit(({ exitCode }) => (exited = exitCode));
 

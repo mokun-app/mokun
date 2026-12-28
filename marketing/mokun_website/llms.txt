@@ -7,6 +7,7 @@
 - Chat: reads PDFs, Word and Excel files, scans, photos, and web pages; writes Word, Excel, PowerPoint, and PDF, or edits existing files in place. Research comes with its sources.
 - Code: reads a project, edits files, runs the build and tests in an operating-system sandbox, and only calls a fix done once they pass. Every change is a checkpoint that can be rolled back.
 - Design: slides, landing pages, dashboards, and invoices built as pages beside the chat, from 147 templates or your own design system; export to PowerPoint or PDF.
+- Terminal: `mokun` opens the coding agent in the current folder, with the same models, chats, and settings as the app; `mokun -c` continues the last chat, `mokun -p "…"` answers once and exits.
 - Automations: jobs that run on a schedule or when a file lands in a folder, with a dry run first.
 - Also: projects, memory stored locally on your machine, a whiteboard, skills in the Claude Code format (SKILL.md) and plugins from a GitHub link, 77 built-in MCP connectors, a built-in browser, an extension for Chrome, Edge, and Brave that lets the agent work in your own signed-in tabs, voice, and an iPhone app (coming soon).
 

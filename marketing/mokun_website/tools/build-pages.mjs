@@ -105,6 +105,10 @@ async function render() {
             </div>`);
   }
 
+  const term = c.terminal;
+  const termSize = await size(`assets/img/shots/${term.shot}-light.webp`);
+  const terminal = `<div class="frame panel__shot rise" style="--i: 2; --ratio: ${termSize.width} / ${termSize.height}">${await screen(term.shot, term.alt, { narrow: true })}</div>`;
+
   const tuned = c.tuned.items
     .map(
       ([ic, h, p], i) =>
@@ -203,6 +207,16 @@ async function render() {
           <div class="switch rise" role="tablist" aria-label="${esc(c.modes.label)}">${tabs}</div>
           <div class="panels">${panels.join("")}
           </div>
+        </div>
+      </section>
+
+      <section class="sec sec--follow grain" id="terminal" aria-labelledby="terminal-title">
+        <div class="shell">
+          <div class="sec__head center-head">
+            <h2 id="terminal-title" class="rise">${term.title}</h2>
+            <p class="lede rise" style="--i: 1">${term.lede}</p>
+          </div>
+          ${terminal}
         </div>
       </section>
 

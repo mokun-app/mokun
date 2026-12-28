@@ -6,6 +6,7 @@ import path from "node:path";
 
 /** Ground and text of the drawn terminal, as in `SHOT_THEME="#fdf6e3,#657b83"`. */
 const [BG, FG] = (process.env.SHOT_THEME ?? "#1e1d1c,#ebe9e5").split(",");
+export const THEME = { ground: BG, text: FG };
 const ANSI = [
   "#000000",
   "#cd3131",

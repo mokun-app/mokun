@@ -6,7 +6,7 @@
     <title>Mokun — an open-source AI agent for local models</title>
     <meta
       name="description"
-      content="Mokun is a free, open-source AI agent for chat, code, and design. It runs on the model in your LM Studio, Ollama, or llama.cpp, or on any frontier model like Claude, GPT, or Gemini. For macOS, Windows, and Linux."
+      content="Mokun is a free, open-source AI agent for chat, code, and design. It runs on the model in your LM Studio, Ollama, or llama.cpp, or on any frontier model like Claude, GPT, or Gemini. For macOS, Windows, and Linux, as an app and in the terminal."
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#eba06a" media="(prefers-color-scheme: light)" />
@@ -88,7 +88,7 @@
             "@id": "https://mokun.app/#app",
             "name": "Mokun",
             "url": "https://mokun.app/",
-            "description": "Mokun is a free, open-source AI agent for chat, code, and design. It runs on the model in your LM Studio, Ollama, or llama.cpp, or on any frontier model like Claude, GPT, or Gemini. For macOS, Windows, and Linux.",
+            "description": "Mokun is a free, open-source AI agent for chat, code, and design. It runs on the model in your LM Studio, Ollama, or llama.cpp, or on any frontier model like Claude, GPT, or Gemini. For macOS, Windows, and Linux, as an app and in the terminal.",
             "applicationCategory": "DeveloperApplication",
             "applicationSubCategory": "AI agent",
             "operatingSystem": "macOS 26 (Apple silicon), Windows 10 and 11 (x64, ARM), Linux (x64, ARM)",
@@ -154,6 +154,14 @@
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "Two reasons. It does more in one app: chat, code, and design, Office files, a browser, automations, memory, a whiteboard, and an iPhone app. And it is tuned for models on your own machine, not just big cloud ones: it finds your server, reads the context you actually loaded, holds tool calls to a strict schema, and gives smaller models closer guidance. LM Studio, Ollama, and llama.cpp stick to what they do best: serving the model."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use it in the terminal?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. mokun opens the coding agent in the current folder, mokun -c continues your last chat there, and mokun -p with a question answers once and exits. On Windows and Linux the command comes with the app; on a Mac you turn it on in Settings › General."
                 }
               },
               {
@@ -888,6 +896,47 @@
         </div>
       </section>
 
+      <section class="sec sec--follow grain" id="terminal" aria-labelledby="terminal-title">
+        <div class="shell">
+          <div class="sec__head center-head">
+            <h2 id="terminal-title" class="rise">Or stay in your terminal.</h2>
+            <p class="lede rise" style="--i: 1">
+              Type <code>mokun</code> in a project folder. It is the same agent with the same models
+              and chats, and the app can have the project open at the same time.
+            </p>
+          </div>
+          <div class="frame panel__shot rise" style="--i: 2; --ratio: 2006 / 1244">
+            <picture class="only-light"
+              ><source
+                media="(max-width: 640px)"
+                srcset="assets/img/shots/terminal-narrow-light.webp"
+                width="998"
+                height="1280" />
+              <img
+                src="assets/img/shots/terminal-light.webp"
+                width="2006"
+                height="1244"
+                alt="Mokun in a terminal: it finds why vouchers are one cent off, edits two files, runs npm test, and explains the fix"
+                loading="lazy"
+                decoding="async" /></picture
+            ><picture class="only-dark"
+              ><source
+                media="(max-width: 640px)"
+                srcset="assets/img/shots/terminal-narrow-dark.webp"
+                width="998"
+                height="1280" />
+              <img
+                src="assets/img/shots/terminal-dark.webp"
+                width="2006"
+                height="1244"
+                alt="Mokun in a terminal: it finds why vouchers are one cent off, edits two files, runs npm test, and explains the fix"
+                loading="lazy"
+                decoding="async"
+            /></picture>
+          </div>
+        </div>
+      </section>
+
       <section class="sec grain" id="tuned" aria-labelledby="tuned-title">
         <div class="shell">
           <div class="sec__head center-head">
@@ -1418,6 +1467,15 @@
                 context you actually loaded, holds tool calls to a strict schema, and gives smaller
                 models closer guidance. LM Studio, Ollama, and llama.cpp stick to what they do best:
                 serving the model.
+              </p>
+            </details>
+            <details>
+              <summary>Can I use it in the terminal?</summary>
+              <p>
+                Yes. <code>mokun</code> opens the coding agent in the current folder,
+                <code>mokun -c</code> continues your last chat there, and <code>mokun -p</code> with
+                a question answers once and exits. On Windows and Linux the command comes with the
+                app; on a Mac you turn it on in Settings › General.
               </p>
             </details>
             <details>

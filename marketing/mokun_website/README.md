@@ -175,6 +175,9 @@ also helps run a linen shop.
   narrow window (540 and 440 px), so phones get readable text instead of a shrunk desktop window;
   the automation editor has no narrow layout, so its phone screen is a crop of the desktop one.
   `capture.mjs narrow`, after `automation`.
+- **Terminal** (`terminal-*.webp`, and `docs/images/terminal*.webp` for the README) — the real
+  terminal client and runtime in a pseudo-terminal, on an invented project with a real bug; only the
+  model's words are scripted. `tools/capture-terminal.mjs` writes all of them.
 - **Design templates** (`template-*.webp`) — preview images of real templates from the app's
   design pack (the installed app's `Resources/runtime/design-pack/previews/`), all from the
   OpenDesign project (Apache-2.0), named as such on the page.
@@ -188,6 +191,8 @@ also helps run a linen shop.
 npm --prefix apps/tauri-gui run dev                                  # one shell
 npm run ext:build                                                    # once, for the extension shot
 node marketing/mokun_website/tools/capture.mjs                       # the screenshots
+npm run build && npm run tui:build                                   # once, for the terminal
+node marketing/mokun_website/tools/capture-terminal.mjs              # the terminal's pictures
 node marketing/mokun_website/tools/brand.mjs                         # grain, icons, social card
 node marketing/mokun_website/tools/build-pages.mjs                   # then rebuild (image sizes)
 ```

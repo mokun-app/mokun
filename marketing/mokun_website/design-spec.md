@@ -20,15 +20,17 @@ https://evilmartians.com/chronicles/we-studied-100-devtool-landing-pages-here-is
 2. **Works with.** A slow belt of provider marks, local servers first.
 3. **One app, three ways to work.** A Chat / Code / Design pill switch with one big picture each
    and one line of words.
-4. **Tuned and tested on local models.** Three tiles: the server and its real context found,
+4. **Or stay in your terminal.** One line and one big picture of the terminal client, on the
+   same ground as the switch above it.
+5. **Tuned and tested on local models.** Three tiles: the server and its real context found,
    tool calls that hold, guidance sized to the model.
-5. **Also built in.** One big automation card with its screen, then one sheet of smaller
+6. **Also built in.** One big automation card with its screen, then one sheet of smaller
    features (projects, memory, whiteboard, skills, connectors, Office files, browser, voice,
    checkpoints).
-6. **Privacy** as one sentence on the ink band.
-7. **Ways in.** Desktop, the extension and the iPhone (drawn phone), the phone "Coming soon";
+7. **Privacy** as one sentence on the ink band.
+8. **Ways in.** Desktop, the extension and the iPhone (drawn phone), the phone "Coming soon";
    the download card links the extension in the Chrome Web Store and says "Coming soon" for the phone.
-8. **Open source**, the **download cards** (ready for the first release), the **questions**.
+9. **Open source**, the **download cards** (ready for the first release), the **questions**.
 
 ## Brand rules
 

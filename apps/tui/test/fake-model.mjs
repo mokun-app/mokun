@@ -1,9 +1,14 @@
 // OpenAI-compatible stand-in for tests and demos: plays one scripted coding turn.
+// `FAKE_SCRIPT=<file>` plays a story of its own instead: `{ model, context, title, steps }`, each
+// step a `text` (sent in one piece, then open for `hold` ms) or a tool `call: [name, arguments]`,
+// one per model request.
 import { createServer } from "node:http";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 
 const port = Number(process.argv[2] ?? 18765);
 const logFile = process.argv[3];
+const story = process.env.FAKE_SCRIPT && JSON.parse(readFileSync(process.env.FAKE_SCRIPT, "utf8"));
+const MODELS = story ? [story.model] : ["fake-coder", "fake-small"];
 
 const answer = `## Done
 
@@ -22,7 +27,7 @@ export const answer: number = 42;
 `;
 
 const chunk = (delta, finish = null) =>
-  `data: ${JSON.stringify({ id: "x", object: "chat.completion.chunk", model: "fake-coder", choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`;
+  `data: ${JSON.stringify({ id: "x", object: "chat.completion.chunk", model: MODELS[0], choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`;
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -91,6 +96,11 @@ function scene(messages, tools) {
 
 function script(body) {
   const messages = body.messages ?? [];
+  if (story) {
+    if (!body.tools?.length) return { text: story.title };
+    const done = messages.filter((m) => m.role === "tool").length;
+    return story.steps[Math.min(done, story.steps.length - 1)];
+  }
   // The harness adds its own user-role notes, so find the last one that asks for the demo.
   const lastUser = messages
     .map((m) => m.role === "user" && /\bdemo\b/.test(JSON.stringify(m.content)))
@@ -122,8 +132,9 @@ createServer((req, res) => {
   req.on("data", (part) => (raw += part));
   req.on("end", async () => {
     if (req.url.endsWith("/models")) {
+      const loaded = story && { state: "loaded", loaded_context_length: story.context };
       res.setHeader("content-type", "application/json");
-      res.end(JSON.stringify({ data: [{ id: "fake-coder" }, { id: "fake-small" }] }));
+      res.end(JSON.stringify({ data: MODELS.map((id) => ({ id, type: "llm", ...loaded })) }));
       return;
     }
     if (!req.url.endsWith("/chat/completions")) {
@@ -170,10 +181,11 @@ createServer((req, res) => {
       res.write(chunk({ role: "assistant", tool_calls: [{ index: 0, ...toolCall }] }));
       res.write(chunk({}, "tool_calls"));
     } else {
-      for (const piece of (step.text ?? answer).match(/[\s\S]{1,8}/g)) {
+      for (const piece of story ? [step.text] : (step.text ?? answer).match(/[\s\S]{1,8}/g)) {
         res.write(chunk({ content: piece }));
         await pause(8);
       }
+      if (step.hold) await pause(step.hold);
       res.write(chunk({}, "stop"));
     }
     res.end("data: [DONE]\n\n");

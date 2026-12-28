@@ -17,7 +17,7 @@ export default {
   lang: "en",
   title: "Mokun — an open-source AI agent for local models",
   description:
-    "Mokun is a free, open-source AI agent for chat, code, and design. It runs on the model in your LM Studio, Ollama, or llama.cpp, or on any frontier model like Claude, GPT, or Gemini. For macOS, Windows, and Linux.",
+    "Mokun is a free, open-source AI agent for chat, code, and design. It runs on the model in your LM Studio, Ollama, or llama.cpp, or on any frontier model like Claude, GPT, or Gemini. For macOS, Windows, and Linux, as an app and in the terminal.",
   ogDescription:
     "An open-source AI agent for chat, code, and design, built for the model on your machine: it finds LM Studio, Ollama, or llama.cpp automatically, and runs any frontier model like Claude, GPT, or Gemini too. Free, no account.",
   nav: {
@@ -106,6 +106,12 @@ export default {
         ]
       }
     ]
+  },
+  terminal: {
+    title: "Or stay in your terminal.",
+    lede: "Type <code>mokun</code> in a project folder. It is the same agent with the same models and chats, and the app can have the project open at the same time.",
+    shot: "terminal",
+    alt: "Mokun in a terminal: it finds why vouchers are one cent off, edits two files, runs npm test, and explains the fix"
   },
   tuned: {
     title: "Tuned and tested on local models.",
@@ -212,6 +218,10 @@ export default {
       [
         "Why Mokun instead of an established agent?",
         "Two reasons. It does more in one app: chat, code, and design, Office files, a browser, automations, memory, a whiteboard, and an iPhone app. And it is tuned for models on your own machine, not just big cloud ones: it finds your server, reads the context you actually loaded, holds tool calls to a strict schema, and gives smaller models closer guidance. LM Studio, Ollama, and llama.cpp stick to what they do best: serving the model."
+      ],
+      [
+        "Can I use it in the terminal?",
+        "Yes. <code>mokun</code> opens the coding agent in the current folder, <code>mokun -c</code> continues your last chat there, and <code>mokun -p</code> with a question answers once and exits. On Windows and Linux the command comes with the app; on a Mac you turn it on in Settings › General."
       ],
       [
         "Can it break things?",
