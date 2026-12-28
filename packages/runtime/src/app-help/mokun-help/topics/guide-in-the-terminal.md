@@ -1,0 +1,20 @@
+# In the terminal
+
+Type `mokun` in a project folder and Code mode opens there, with the same models, chats, skills, connectors and settings as the app. Both can have the project open at once: a permission question in a chat both show can be answered in either. Chat mode and Design are only in the app.
+
+**Setup.** On Windows and Linux the command comes with the app. On a Mac, turn on the `mokun` command in Settings → **General** (or in the welcome flow); macOS asks for your password once. Open a new terminal window if it is not found right away.
+
+| Command                       | What it does                                          |
+| ----------------------------- | ----------------------------------------------------- |
+| `mokun`, `mokun <folder>`     | Work in this folder, or in the one named              |
+| `mokun -c`, `mokun -r <chat>` | Open the last chat of the project, or one by its id   |
+| `mokun -m <model>`            | Model for this chat                                   |
+| `mokun --mode <mode>`         | Start in `ask`, `accept-edits`, `full-auto` or `plan` |
+| `mokun --prompt "…"`          | Send this as the first message                        |
+| `mokun -p "…"`                | Answer once without a screen and exit, for scripts    |
+
+**Keys.** Return sends (queued while a run works), Ctrl+J starts a new line, Esc stops the run or closes a box, Shift+Tab changes the approval mode, Ctrl+P lists every command, Ctrl+S the chats, Ctrl+T the settings, Ctrl+O expands steps and thinking, Ctrl+B shows or hides the sidebar, Ctrl+V adds a picture or files from the clipboard, and Ctrl+C twice quits. Type `/` for commands, `@` to add a file of the project and `!` to run a command yourself. `/help` shows them all.
+
+**A question that was closed.** Esc on a permission question only closes the box: the run keeps waiting, and `/answer` brings the question back.
+
+**Colors.** They are worked out from your terminal's own background and text color, so they fit light and dark themes.

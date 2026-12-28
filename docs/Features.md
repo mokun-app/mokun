@@ -22,7 +22,7 @@ Mokun has three app surfaces: Code and Chat (selected at launch or via the welco
 
 All surfaces share thinking controls from the live model catalog (composer + Settings) and the Skills / MCP composer pickers. Several chats run at once in one runtime: switching chats focuses, it never cancels a running one.
 
-Clients: the macOS app (`packages/swift-gui`), an iPhone companion (`packages/ios-gui`), and a Windows / Linux desktop client (`apps/tauri-gui`; it follows the Mac app) over the same runtime.
+Clients: the macOS app (`packages/swift-gui`), an iPhone companion (`packages/ios-gui`), and a Windows / Linux desktop client (`apps/tauri-gui`; it follows the Mac app) and a terminal client for Code mode (`apps/tui`), over the same runtime.
 
 See [GUI Guide — layout](GUI-Guide.md#layout) and `packages/swift-gui/Mokun/App/SurfaceModeCapabilities.swift`.
 
@@ -365,6 +365,12 @@ See [Guardrails](Guardrails.md#checkpoints--restore).
 ## MCP
 
 MCP servers from `<configDir>/mcp.json` (global) and `.mokun/mcp.json` (project, behind a trust prompt) over stdio or streamable HTTP, with OAuth, elicitation, MCP Apps (`ui://` views) and server prompts as slash commands. Small or pinned servers load with `enable_mcp_server`; the rest are reached through `search_mcp_tools` / `call_mcp_tool`. A connector catalog offers ready-made servers. See [MCP Integration](MCP-Integration.md).
+
+---
+
+## Terminal client
+
+`mokun` in a terminal opens Code mode for the current folder: streaming answers, steps with their output, permission questions with the lines an edit will change, plans, questions, sub-agents, checkpoints, skills, MCP servers, models, permissions and settings. It attaches to the runtime the app already runs for that folder, or starts a shared one that ends by itself once no client and no work is left. Each terminal has its own focused chat. Setup, options and keys: [GUI Guide — In the terminal](GUI-Guide.md#in-the-terminal).
 
 ---
 

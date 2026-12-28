@@ -16,6 +16,6 @@ Mokun has three app surfaces: Code and Chat (selected at launch or via the welco
 
 All surfaces share thinking controls from the live model catalog (composer + Settings) and the Skills / MCP composer pickers. Several chats run at once in one runtime: switching chats focuses, it never cancels a running one.
 
-Clients: the macOS app (`packages/swift-gui`), an iPhone companion (`packages/ios-gui`), and a Windows / Linux desktop client (`apps/tauri-gui`; it follows the Mac app) over the same runtime.
+Clients: the macOS app (`packages/swift-gui`), an iPhone companion (`packages/ios-gui`), and a Windows / Linux desktop client (`apps/tauri-gui`; it follows the Mac app) and a terminal client for Code mode (`apps/tui`), over the same runtime.
 
 See GUI Guide — layout and `packages/swift-gui/Mokun/App/SurfaceModeCapabilities.swift`.

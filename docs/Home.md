@@ -1,6 +1,6 @@
 # Mokun Documentation
 
-Mokun is a local-first AI agent for code and knowledge work: a Node runtime driven by a native macOS app, a Windows and Linux app (Tauri), an iPhone companion, or headless from the CLI.
+Mokun is a local-first AI agent for code and knowledge work: a Node runtime driven by a native macOS app, a Windows and Linux app (Tauri), an iPhone companion, a terminal client, or headless from the CLI.
 
 This hub is the **product + contributor** entry point. Engineering trackers and dated audits live under `docs/tracker/` on maintainer machines only (gitignored) — they record intent and history, not current behavior. When a doc and the code disagree, the code wins.
 
@@ -13,6 +13,7 @@ This hub is the **product + contributor** entry point. Engineering trackers and 
 | [README](../README.md)                          | Overview, quick start, known limits, feature summary, trust model              |
 | [Feature catalog](Features.md)                  | Tools, surfaces, slash commands, artifacts, settings                           |
 | [GUI Guide](GUI-Guide.md)                       | macOS app reference — layout, chat, settings, projects, shortcuts              |
+| [In the terminal](GUI-Guide.md#in-the-terminal) | The `mokun` command: setup, options, keys                                      |
 | [Knowledge Systems](Knowledge-Systems.md)       | Memory, DocSync, project knowledge                                             |
 | [Web Engines](Web-Engines.md)                   | Search backends, page reading, deep research                                   |
 | [Guardrails](Guardrails.md)                     | Project rules, checkpoints, permissions, OS shell sandbox, hooks, supply chain |

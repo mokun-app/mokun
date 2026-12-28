@@ -1,6 +1,6 @@
 # Architecture
 
-Mokun is a monorepo with a strict separation between the agentic reasoning engine (Node.js runtime) and its clients: the native macOS app (SwiftUI), the iOS companion, and the Tauri desktop client for Linux/Windows (`apps/tauri-gui`). The core logic is provider-agnostic and UI-agnostic; every client is presentation plus an IPC client.
+Mokun is a monorepo with a strict separation between the agentic reasoning engine (Node.js runtime) and its clients: the native macOS app (SwiftUI), the iOS companion, the Tauri desktop client for Linux/Windows (`apps/tauri-gui`), and the terminal client (`apps/tui`). The core logic is provider-agnostic and UI-agnostic; every client is presentation plus an IPC client.
 
 ## Harness 2.0 architecture
 

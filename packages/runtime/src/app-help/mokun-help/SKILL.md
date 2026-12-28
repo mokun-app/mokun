@@ -1,6 +1,6 @@
 ---
 name: mokun-help
-description: Mokun's own manual, for questions about Mokun itself — the app this conversation runs in. Load it before saying how to set up, find, use or fix anything in Mokun, for example where a setting is, providers and models, approval modes, the shell sandbox and permissions, memory, projects, skills, connectors, agents and schedules, the browser pane and extension, voice, keyboard shortcuts, backup, updates, the iPhone Companion, an error message Mokun showed, or why a Mokun feature is off or missing.
+description: Mokun's own manual, for questions about Mokun itself — the app this conversation runs in. Load it before saying how to set up, find, use or fix anything in Mokun, for example where a setting is, providers and models, approval modes, the shell sandbox and permissions, memory, projects, skills, connectors, agents and schedules, the browser pane and extension, voice, keyboard shortcuts, the `mokun` command in the terminal, backup, updates, the iPhone Companion, an error message Mokun showed, or why a Mokun feature is off or missing.
 user-invocable: false
 ---
 
@@ -66,6 +66,7 @@ A project's own settings are on the Settings tab of its home page, not in this l
 - `topics/guide-docsync.md` — DocSync
 - `topics/guide-keyboard-shortcuts.md` — Keyboard shortcuts (Design viewers)
 - `topics/guide-browser-extension.md` — Browser extension
+- `topics/guide-in-the-terminal.md` — In the terminal
 - `topics/guide-connection-status.md` — Connection status
 - `topics/guide-right-inspector.md` — Right inspector
 - `topics/features-about-the-feature-catalog.md` — About the Feature Catalog
@@ -87,6 +88,7 @@ A project's own settings are on the Settings tab of its home page, not in this l
 - `topics/features-checkpoints-rewind.md` — Checkpoints & rewind
 - `topics/features-macos-app-ui.md` — macOS app UI
 - `topics/features-mcp.md` — MCP
+- `topics/features-terminal-client.md` — Terminal client
 - `topics/features-headless-benchmark.md` — Headless / benchmark
 - `topics/features-local-models-mokun-s-own-engine.md` — Local models (Mokun's own engine)
 - `topics/features-settings-reference-high-signal.md` — Settings reference (high-signal)
