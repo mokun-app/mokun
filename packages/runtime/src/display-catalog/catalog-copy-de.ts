@@ -167,7 +167,7 @@ export const CATALOG_COPY_DE: CatalogCopy = {
       detail: "Diff zusammenfassen und Commit-Nachricht vorschlagen"
     },
     init: {
-      label: "Projektanweisungen",
+      label: "Projekt einrichten",
       detail: "AGENTS.md für dieses Projekt schreiben oder aktualisieren"
     },
     plan: { label: "Planen", detail: "Annahmen, Schritte, Risiken und Prüfung" },
