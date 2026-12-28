@@ -81,6 +81,8 @@ export function coverableShellSegments(command: string): string[] | undefined {
 export interface ShippedAllowReach {
   roots: readonly string[];
   startDirectory?: string | undefined;
+  /** Shipped prefixes the user allowed themselves: these answer everywhere, like any other of their own. */
+  everywhere?: readonly string[] | undefined;
 }
 
 const SHIPPED_PREFIXES: ReadonlySet<string> = new Set(defaultSettings.allowedCommands);
@@ -89,6 +91,13 @@ const SHIPPED_PREFIXES: ReadonlySet<string> = new Set(defaultSettings.allowedCom
 export function isShippedAllowPrefix(prefix: string): boolean {
   return SHIPPED_PREFIXES.has(prefix);
 }
+
+function answersInsideOnly(prefix: string, reach: ShippedAllowReach | undefined): boolean {
+  return reach !== undefined && isShippedAllowPrefix(prefix) && !reach.everywhere?.includes(prefix);
+}
+
+/** Builtins that only set a status: beside another command (`npm test || true`) there is nothing to allow. */
+const STATUS_ONLY_COMMANDS: ReadonlySet<string> = new Set(["true", "false", ":"]);
 
 /**
  * The commands of a line the list does not answer. The user's own prefixes
@@ -102,8 +111,8 @@ export function shellSegmentsNotAllowed(
   reach?: ShippedAllowReach
 ): string[] {
   const allowed = normalizeAllowedCommands(allowedCommands);
-  const everywhere = reach ? allowed.filter((prefix) => !isShippedAllowPrefix(prefix)) : allowed;
-  const insideOnly = reach ? allowed.filter(isShippedAllowPrefix) : [];
+  const everywhere = allowed.filter((prefix) => !answersInsideOnly(prefix, reach));
+  const insideOnly = allowed.filter((prefix) => answersInsideOnly(prefix, reach));
   const inside = reach ? segmentsWithinRoots(segments, reach.roots, reach.startDirectory) : [];
   const covers = (segment: string) => (prefix: string) => segmentCoveredByPrefix(segment, prefix);
   // Literal comparison, like the settings-rule matcher (shell-rule-match.ts):
@@ -112,8 +121,9 @@ export function shellSegmentsNotAllowed(
   // never its env-prefixed variants.
   return segments.filter(
     (segment, i) =>
-      runnerCallLoadsForeignCode(segment, workspaceRoot) ||
-      !(everywhere.some(covers(segment)) || (inside[i] && insideOnly.some(covers(segment))))
+      !(segments.length > 1 && STATUS_ONLY_COMMANDS.has(segment)) &&
+      (runnerCallLoadsForeignCode(segment, workspaceRoot) ||
+        !(everywhere.some(covers(segment)) || (inside[i] && insideOnly.some(covers(segment)))))
   );
 }
 
@@ -141,7 +151,7 @@ export function isShellCommandAllowed(
   const line = command.trim();
   const wholeLineListed =
     line !== "" &&
-    !(reach && isShippedAllowPrefix(line)) &&
+    !answersInsideOnly(line, reach) &&
     normalizeAllowedCommands(allowedCommands).includes(line);
   return (
     wholeLineListed ||

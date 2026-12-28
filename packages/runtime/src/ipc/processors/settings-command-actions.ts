@@ -28,26 +28,26 @@ function withAllowedCommands(current: AppSettings, prefixes: string[]): AppSetti
     : { ...current, allowedCommands: merged };
 }
 
-export async function addAllowedCommand(
-  deps: Pick<IpcServerDeps, "changeSettings">,
-  params: unknown
-): Promise<ActionResult> {
-  const { prefix } = params as { prefix: string };
-  if (!prefix?.trim()) return { success: false, reason: "empty prefix" };
+type AllowDeps = Pick<IpcServerDeps, "changeSettings" | "allowShippedEverywhere">;
+
+/** The user named these prefixes: they go on the list, and a shipped one answers everywhere from now on. */
+async function allowNamed(deps: AllowDeps, prefixes: string[]): Promise<ActionResult> {
   if (!deps.changeSettings) return UNAVAILABLE;
-  await deps.changeSettings((current) => withAllowedCommands(current, [prefix.trim()]));
+  deps.allowShippedEverywhere?.(prefixes);
+  await deps.changeSettings((current) => withAllowedCommands(current, prefixes));
   return { success: true };
 }
 
-export async function addAllowedCommands(
-  deps: Pick<IpcServerDeps, "changeSettings">,
-  params: unknown
-): Promise<ActionResult> {
+export async function addAllowedCommand(deps: AllowDeps, params: unknown): Promise<ActionResult> {
+  const { prefix } = params as { prefix: string };
+  if (!prefix?.trim()) return { success: false, reason: "empty prefix" };
+  return allowNamed(deps, [prefix.trim()]);
+}
+
+export async function addAllowedCommands(deps: AllowDeps, params: unknown): Promise<ActionResult> {
   const cleaned = cleanPrefixes((params as { prefixes?: string[] }).prefixes);
   if (cleaned.length === 0) return { success: false, reason: "empty prefixes" };
-  if (!deps.changeSettings) return UNAVAILABLE;
-  await deps.changeSettings((current) => withAllowedCommands(current, cleaned));
-  return { success: true };
+  return allowNamed(deps, cleaned);
 }
 
 export function allowMcpTools(

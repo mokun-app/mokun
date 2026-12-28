@@ -126,9 +126,27 @@ function prefixOption(prefixes: readonly string[]) {
   };
 }
 
+/** Every command of the line's programs: the wide choice, under the narrow one. */
+function programOption(programs: string[]): PermissionAlwaysOptionPhrases {
+  const names = programs.join(", ");
+  return {
+    id: "program",
+    kind: "prefix",
+    value: programs[0] ?? "",
+    values: programs,
+    label: phrase("ask.card.always_program", { programs: names }),
+    help: phrase("ask.card.help_program", { programs: names })
+  };
+}
+
+/** A choice the button names itself when it is the only one: "Always" alone would not say how far it reaches. */
+function namesItself(option: PermissionAlwaysOptionPhrases): boolean {
+  return option.kind === "rule" || option.kind === "mode" || option.id === "program";
+}
+
 /**
  * The scopes an answer may be remembered for, in one order: the folder, the
- * settings rule, then the command prefixes or MCP tool. A refused or flagged
+ * settings rule, then the command prefixes, their programs or the MCP tool. A refused or flagged
  * call, a dry run and a forced ask offer nothing remembered by command or tool:
  * the user decides each of those every time, and a sandbox escalation must not
  * become a standing rule (the policy already withholds its prefixes).
@@ -175,7 +193,9 @@ function alwaysOptionPhrases(ask: PendingAsk): PermissionAlwaysOptionPhrases[] {
         help: phrase("ask.card.help_mcp_tool")
       });
     }
-  } else if (prefixes.length > 0) {
+    return options;
+  }
+  if (prefixes.length > 0) {
     options.push({
       kind: "prefix",
       value: prefixes[0] ?? "",
@@ -183,6 +203,7 @@ function alwaysOptionPhrases(ask: PendingAsk): PermissionAlwaysOptionPhrases[] {
       ...prefixOption(prefixes)
     });
   }
+  if (ask.programPrefixes?.length) options.push(programOption(ask.programPrefixes));
   return options;
 }
 
@@ -200,7 +221,7 @@ export function permissionCardPhrases(ask: PendingAsk): PermissionCardPhrases {
     ...(fields?.length ? { fields } : {}),
     ...(sentences ? { sentences } : {}),
     alwaysLabel:
-      (only?.kind === "rule" || only?.kind === "mode") && alwaysOptions.length === 1
+      only && namesItself(only) && alwaysOptions.length === 1
         ? only.label
         : phrase("ask.card.always"),
     alwaysOptions
@@ -234,7 +255,7 @@ export function renderPermissionCard(
       : {}),
     alwaysLabel: text(card.alwaysLabel),
     alwaysOptions: card.alwaysOptions.map((option): PermissionAlwaysOption => ({
-      id: option.kind,
+      id: option.id ?? option.kind,
       kind: option.kind,
       label: text(option.label),
       help: text(option.help),

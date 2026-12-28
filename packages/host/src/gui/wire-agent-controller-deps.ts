@@ -10,6 +10,7 @@ import {
   prepareShellSandboxForWorkspace,
   isOsShellSandboxActive,
   loadAllowedCommands,
+  loadShippedEverywhere,
   loadAllowedPathEntries,
   mcpToolSentenceKey,
   mcpToolSentenceStore,
@@ -25,7 +26,7 @@ import {
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import type { SessionScope } from "./session-scope.js";
 import { chatFolderFacts } from "@mokun/runtime";
-import { effectiveWorkingFolder, projectRootOf } from "@mokun/runtime";
+import { effectiveWorkingFolder, projectRootOf, projectSettingsFor } from "@mokun/runtime";
 import { knowledgeIndexOf } from "./scoped-knowledge-index.js";
 import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
 import { applyEffectiveShellSandbox, effectiveShellAutoApprove } from "./shell-sandbox-wiring.js";
@@ -261,9 +262,16 @@ export function permissionDeps(
       const osSandboxActive = isOsShellSandboxActive();
       return {
         osSandboxActive,
-        shellAutoApprove: effectiveShellAutoApprove(ctx, osSandboxActive),
+        shellAutoApprove: effectiveShellAutoApprove(
+          {
+            settings: projectSettingsFor(ctx, projectRootOf(ctx, scope)),
+            headlessRun: ctx.headlessRun
+          },
+          osSandboxActive
+        ),
         // Read from the file: a prefix removed in another window stops counting here.
         allowedCommands: loadAllowedCommands(ctx.configDir),
+        shippedEverywhere: loadShippedEverywhere(ctx.configDir),
         // Plan mode runs an MCP tool only when its server declared it read-only.
         isMcpToolReadOnly: (toolName: string) => ctx.mcpStacks.isReadOnly(mcpRoot, toolName),
         mcpToolFacts: (toolName: string) => ctx.mcpStacks.factsOf(mcpRoot, toolName),

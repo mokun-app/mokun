@@ -213,6 +213,8 @@ export interface AgentState {
         command?: string;
         commandSegments?: string[];
         suggestedPrefixes?: string[];
+        /** Programs the dialog may allow every command of; the card's `program` choice carries them. */
+        programPrefixes?: string[];
         /**
          * Set when `shell-safety-policy.ts` flagged the command (destructive,
          * or credential-touching). The dialog must show it prominently and must

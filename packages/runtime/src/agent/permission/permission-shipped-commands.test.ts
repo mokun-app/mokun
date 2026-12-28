@@ -37,11 +37,14 @@ function ask(
   });
 }
 
-function offered(command: string, own: string[] = []): string[] {
+function promptOf(command: string, own: string[] = []) {
   const verdict = ask(command, own);
   if (verdict.kind !== "ask") throw new Error(`${command} was not asked for`);
-  return verdict.prompt.suggestedPrefixes;
+  return verdict.prompt;
 }
+
+const offered = (command: string, own?: string[]) => promptOf(command, own).suggestedPrefixes;
+const programs = (command: string, own?: string[]) => promptOf(command, own).programPrefixes;
 
 describe("the shipped commands without a sandbox", () => {
   it.each([
@@ -107,4 +110,51 @@ describe("what the dialog offers", () => {
     expect(offered("cd src && npm run build | tail -5")).toEqual(["npm run build"]);
     expect(offered("npm test && npm run lint", ["npm test"])).toEqual(["npm run lint"]);
   });
+});
+
+describe("a shipped command the user allowed everywhere", () => {
+  it("answers outside the project, the other shipped ones still do not", () => {
+    const extra = { shippedEverywhere: ["cat"] };
+    expect(ask("cat /etc/hosts", [], extra).kind).toBe("allow");
+    expect(ask("cat /etc/hosts | tail -3", [], extra).kind).toBe("allow");
+    expect(ask("ls /etc", [], extra).kind).toBe("ask");
+    expect(ask("cat .env", [], extra).kind).toBe("ask");
+  });
+});
+
+describe("the wide choice", () => {
+  it.each([
+    ["npm run build", ["npm"]],
+    ["make", ["make"]],
+    ["git pull && npm test", ["git", "npm"]],
+    ["CI=1 npm test", ["CI=1 npm"]],
+    ["cat /etc/hosts", ["cat"]],
+    ["npm test || true", ["npm"]]
+  ])("for `%s` is every command of its programs", (command, expected) => {
+    expect(programs(command)).toEqual(expected);
+    const extra = { shippedEverywhere: expected.filter((name) => shipped.includes(name)) };
+    expect(ask(command, expected, extra).kind).toBe("allow");
+  });
+
+  it("still leaves a destructive command to the user", () => {
+    expect(ask("git reset --hard", ["git"]).kind).toBe("ask");
+    expect(programs("git reset --hard")).toEqual([]);
+  });
+
+  it("is left out where it says no more than the narrow one, or names no program", () => {
+    expect(offered("pytest tests")).toEqual(["pytest"]);
+    expect(programs("pytest tests")).toEqual([]);
+    expect(programs("$TOOL run")).toEqual([]);
+    expect(programs("for f in a b; do npm test; done")).toEqual([]);
+  });
+});
+
+describe("a command no stored prefix can answer", () => {
+  it.each(["npm run build > log.txt", "(npm test)", "find / -name sample.txt"])(
+    "gets no offer for `%s`",
+    (command) => {
+      expect(offered(command)).toEqual([]);
+      expect(programs(command)).toEqual([]);
+    }
+  );
 });

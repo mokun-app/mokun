@@ -269,6 +269,31 @@ export function suggestShellCommandAllowPrefixes(
   return [...values].slice(0, MAX_OFFERED_PREFIXES);
 }
 
+/** Words of the shell's own grammar: they open a construct and name no program. */
+const SHELL_GRAMMAR_WORDS: ReadonlySet<string> = new Set(
+  "if then elif else fi for while until do done case esac select function in ! { } [[ ]]".split(" ")
+);
+
+/** The program a command starts, with its env assignments, as the matcher compares it. */
+function segmentProgram(segment: string): string | undefined {
+  const line = segment.trim();
+  const stripped = stripLeadingEnvAssignments(segment);
+  const [program] = tokenizeSegment(stripped);
+  // An expanded name (`$TOOL run`) says nothing about what it will start.
+  if (!program || program.includes("$") || SHELL_GRAMMAR_WORDS.has(program)) return undefined;
+  const value = `${line.slice(0, line.length - stripped.length)}${program}`;
+  return segmentCoveredByPrefix(line, value) ? value : undefined;
+}
+
+/**
+ * The wide choice beside the narrow one: every command of the programs the
+ * line starts (`npm`, `git`, `make`). Empty when one of them cannot be named.
+ */
+export function suggestProgramAllowPrefixes(unanswered: readonly string[]): string[] {
+  const programs = unanswered.map(segmentProgram);
+  return programs.every((program) => program !== undefined) ? [...new Set(programs)] : [];
+}
+
 /**
  * The chat-scoped grant an unsandboxed escalation may store. The grant runs
  * without a prompt, so it is a bare base only when every segment is an inert

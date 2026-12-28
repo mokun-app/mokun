@@ -1,5 +1,5 @@
-// ── The switches of skills and connectors: app value, project override ──────
-// `mcpEnabled` and `skillsEnabled` have one app value for
+// ── The app-held switches: app value, project override ──────────────────────
+// `mcpEnabled`, `skillsEnabled` and `shellAutoApprove` have one app value for
 // Chat, Code and Design (`updateGlobalProjectDefaults`); a project stores an
 // override only to deviate (`project-settings.ts` resolves the two). The
 // wire speaks `scope: "global" | "project"`: global writes the app value,
@@ -58,7 +58,8 @@ export function switchesOf(ctx: SwitchHost, root: string | undefined): IpcSwitch
   const origin = (key: SwitchKey): SwitchScope => (key in overrides ? "project" : "global");
   return {
     mcpEnabled: { value: effective.mcpEnabled, origin: origin("mcpEnabled") },
-    skillsEnabled: { value: effective.skillsEnabled, origin: origin("skillsEnabled") }
+    skillsEnabled: { value: effective.skillsEnabled, origin: origin("skillsEnabled") },
+    shellAutoApprove: { value: effective.shellAutoApprove, origin: origin("shellAutoApprove") }
   };
 }
 

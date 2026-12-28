@@ -188,5 +188,6 @@ export const GLOBAL_UNSEEDABLE_KEYS = [
  */
 export const GLOBAL_PROJECT_DEFAULT_KEYS = [
   "mcpEnabled",
-  "skillsEnabled"
+  "skillsEnabled",
+  "shellAutoApprove"
 ] as const satisfies ReadonlyArray<keyof AppSettings>;

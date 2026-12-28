@@ -145,7 +145,7 @@ export interface IpcSettingsMethods {
   getThinkingVariants: { params: { modelId?: string; provider?: string }; result: unknown };
   /**
    * `workspaceRoot`: a chat project's folder; the result carries that project's own "This project" values.
-   * `scope: "global"`: the app's own values (`mcpEnabled` / `skillsEnabled` without any project's override).
+   * `scope: "global"`: the app's own values (`mcpEnabled` / `skillsEnabled` / `shellAutoApprove` without any project's override).
    */
   getSettings: {
     params: { workspaceRoot?: string; scope?: IpcSwitchScope } | undefined;
@@ -154,10 +154,11 @@ export interface IpcSettingsMethods {
   /**
    * `workspaceRoot`: a chat project's folder; its project-scoped keys are saved
    * for that project alone, every other key applies as without it. The
-   * switches (`mcpEnabled` / `skillsEnabled`) are the app's
+   * switches (`mcpEnabled` / `skillsEnabled` / `shellAutoApprove`) are the app's
    * unless `scope: "project"` names the project (a chat project, the shared
    * space or the code workspace) that stores its own override of them;
-   * `scope: "global"` saves for the app whatever `workspaceRoot` says.
+   * `scope: "global"` saves for the app whatever `workspaceRoot` says, and only
+   * a write that names it moves the app's `shellAutoApprove`.
    * `clearOverrides` (switch names, with `workspaceRoot`) then drops those
    * overrides: the project follows the app again.
    * `settings` is the whole settings object, also beside `clearOverrides`: a

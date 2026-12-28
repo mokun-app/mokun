@@ -48,12 +48,13 @@ export type StandingConsentFacts = {
 
 /** The folders a line may read without a dialog, from the directory the shell really starts in. */
 export function grantedReach(
-  input: Pick<PermissionAskPreflightInput, "workspaceRoot" | "shellReach">,
+  input: Pick<PermissionAskPreflightInput, "workspaceRoot" | "shellReach" | "shippedEverywhere">,
   startDirectory: string
 ): ShippedAllowReach {
   return {
     roots: [input.workspaceRoot, ...(input.shellReach?.writeRoots ?? [])],
-    startDirectory
+    startDirectory,
+    everywhere: input.shippedEverywhere
   };
 }
 

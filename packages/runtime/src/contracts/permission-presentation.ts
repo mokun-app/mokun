@@ -20,8 +20,8 @@ export type PermissionAlwaysKind = "path" | "rule" | "prefix" | "mcpTool" | "mod
 
 /** One remembered scope as the dialog shows it. */
 export interface PermissionAlwaysOption {
-  /** One option per kind, so the kind names it. */
-  id: PermissionAlwaysKind;
+  /** The kind, or `program`: the second `prefix` choice, for every command of the programs. */
+  id: PermissionAlwaysKind | "program";
   kind: PermissionAlwaysKind;
   label: string;
   /** What choosing it does, for a tooltip. */
@@ -98,6 +98,8 @@ export interface PermissionFieldPhrases {
 }
 
 export interface PermissionAlwaysOptionPhrases {
+  /** Set where it differs from `kind`. */
+  id?: PermissionAlwaysOption["id"];
   kind: PermissionAlwaysKind;
   value: string;
   values?: string[];

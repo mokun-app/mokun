@@ -41,6 +41,7 @@ export function getProjectSettingsPath(workspaceRoot: string): string {
 export const PROJECT_SCOPED_SETTING_KEYS = [
   "mcpEnabled",
   "skillsEnabled",
+  "shellAutoApprove",
   "autoMemoryEnabled",
   "projectKnowledgeEnabled",
   "projectRerankerEnabled",

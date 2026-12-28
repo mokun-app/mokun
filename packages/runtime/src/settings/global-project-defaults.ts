@@ -1,6 +1,6 @@
 /**
  * The app's own value of the project-scoped switches (`mcpEnabled`,
- * `skillsEnabled`): one answer for Chat, Code and Design. A
+ * `skillsEnabled`, `shellAutoApprove`): one answer for Chat, Code and Design. A
  * project resolves a switch as its stored override, else this value, else the
  * default; it stores one only to deviate. The values live in the app-wide
  * provider file (`global-provider-settings.ts`); every process writes them
@@ -55,7 +55,8 @@ export function resolveGlobalProjectDefaults(
   const stored = loadGlobalProjectDefaults(configDir);
   return {
     mcpEnabled: stored.mcpEnabled ?? defaultSettings.mcpEnabled,
-    skillsEnabled: stored.skillsEnabled ?? defaultSettings.skillsEnabled
+    skillsEnabled: stored.skillsEnabled ?? defaultSettings.skillsEnabled,
+    shellAutoApprove: stored.shellAutoApprove ?? defaultSettings.shellAutoApprove
   };
 }
 

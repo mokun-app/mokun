@@ -33,7 +33,8 @@ describe("app value of the project switches", () => {
     expect(loadGlobalProjectDefaults(configDir)).toEqual({});
     expect(resolveGlobalProjectDefaults(configDir)).toEqual({
       mcpEnabled: defaultSettings.mcpEnabled,
-      skillsEnabled: defaultSettings.skillsEnabled
+      skillsEnabled: defaultSettings.skillsEnabled,
+      shellAutoApprove: false
     });
   });
 

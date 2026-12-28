@@ -80,6 +80,7 @@ export function parkPermissionAskDialog(
         ...(prompt.suggestedPrefixes?.length
           ? { suggestedPrefixes: prompt.suggestedPrefixes }
           : {}),
+        ...(prompt.programPrefixes?.length ? { programPrefixes: prompt.programPrefixes } : {}),
         ...(prompt.safetyWarning
           ? {
               safetyWarning: prompt.safetyWarning,

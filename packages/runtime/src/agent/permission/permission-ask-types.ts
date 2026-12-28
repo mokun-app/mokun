@@ -30,6 +30,8 @@ export type PermissionAskPrompt = {
   /** The catalog phrase `displayReason` renders (runtime-only; the dialog shows it per UI language). */
   displayReasonPhrase: DisplayPhrase;
   suggestedPrefixes: string[];
+  /** The wide choice: every command of these programs. Empty when it would be the narrow one again. */
+  programPrefixes: string[];
   safety: ShellSafetyVerdict;
   safetyWarning: string;
   /** The catalog phrase `safetyWarning` renders (runtime-only). */
@@ -75,6 +77,8 @@ export type PermissionAskHostContext = {
   osSandboxActive: boolean;
   shellAutoApprove: boolean;
   allowedCommands: string[];
+  /** Shipped commands the user allowed everywhere themselves (`shell-allowlist-store.ts`). */
+  shippedEverywhere?: readonly string[];
   /** Session approval mode (`permissions/approval-mode.ts`); default accept-edits. */
   approvalMode?: ApprovalMode;
   /**

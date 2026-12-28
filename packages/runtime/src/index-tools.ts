@@ -90,7 +90,13 @@ export {
   resolveAllowedCommandsForSettingsUpdate,
   isShellCommandAllowed
 } from "./tools/shell/shell-allowlist-policy.js";
-export { loadAllowedCommands, updateAllowedCommands } from "./tools/shell/shell-allowlist-store.js";
+export {
+  allowShippedEverywhere,
+  keepShippedInside,
+  loadAllowedCommands,
+  loadShippedEverywhere,
+  updateAllowedCommands
+} from "./tools/shell/shell-allowlist-store.js";
 export {
   buildShellSafetyWarning,
   classifyShellSafety,

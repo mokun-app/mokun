@@ -5,7 +5,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { defaultSettings } from "../settings/default-settings.js";
 import { resolveSettingsWithGlobalProvider } from "../settings/global-provider-settings.js";
-import { loadProjectSettings, saveProjectSettings } from "../settings/settings-persistence.js";
+import {
+  loadProjectSettings,
+  loadStoredProjectScopedSettings,
+  saveProjectScopedSettingsOrThrow,
+  saveProjectSettings
+} from "../settings/settings-persistence.js";
 
 const shipped = {
   shellOsSandboxMode: "off",
@@ -59,13 +64,25 @@ describe("consent keys of a project settings file", () => {
 
     saveProjectSettings(
       root,
-      { ...defaultSettings, shellAutoApprove: true, writeReviewMode: "all" },
+      { ...defaultSettings, shellOsSandboxMode: "require", writeReviewMode: "all" },
       configDir
     );
 
     const loaded = loadProjectSettings(root, configDir);
-    expect(loaded.shellAutoApprove).toBe(true);
+    expect(loaded.shellOsSandboxMode).toBe("require");
     expect(loaded.writeReviewMode).toBe("all");
+  });
+
+  it("takes a switch the app holds from the project's own save, never from a whole one", async () => {
+    const configDir = await makeTempDir("mokun-seal-cfg-");
+    const root = await makeTempDir("mokun-seal-ws-");
+    const stored = () => loadStoredProjectScopedSettings(root, configDir).shellAutoApprove;
+
+    saveProjectSettings(root, { ...defaultSettings, shellAutoApprove: true }, configDir);
+    expect(stored()).toBeUndefined();
+    saveProjectScopedSettingsOrThrow(root, { shellAutoApprove: true }, configDir);
+    saveProjectSettings(root, { ...defaultSettings, maxTurns: 9 }, configDir);
+    expect(stored()).toBe(true);
   });
 
   it("drops a consent key edited into a file and keeps the sealed one", async () => {

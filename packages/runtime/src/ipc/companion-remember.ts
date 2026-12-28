@@ -85,7 +85,7 @@ function refuse(message: string): never {
 
 /**
  * `addAllowedCommands` / `allowMcpTools` from a phone: only what a parked ask offers.
- * Command prefixes must be among an ask's `suggestedPrefixes`; MCP tool names must be the
+ * Command prefixes must be among an ask's `suggestedPrefixes` or `programPrefixes`; MCP tool names must be the
  * tool an ask is parked on, which offered no prefixes (the Mac chip's two cases).
  */
 export function assertCompanionRememberAllowed(
@@ -98,7 +98,10 @@ export function assertCompanionRememberAllowed(
   const asks = pendingAsks(deps).filter(offersRemember);
   if (method === "addAllowedCommands") {
     const prefixes = stringList(input.prefixes);
-    const offered = asks.flatMap((ask) => ask.suggestedPrefixes ?? []);
+    const offered = asks.flatMap((ask) => [
+      ...(ask.suggestedPrefixes ?? []),
+      ...(ask.programPrefixes ?? [])
+    ]);
     if (prefixes.length === 0 || !prefixes.every((prefix) => offered.includes(prefix))) {
       refuse("addAllowedCommands may only confirm the command prefixes of the pending ask");
     }

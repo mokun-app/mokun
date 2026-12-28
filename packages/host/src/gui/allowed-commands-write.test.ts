@@ -1,10 +1,18 @@
 // The shell allowlist from a client's write to the next start and to another runtime's windows.
 import { describe, expect, it, vi } from "vitest";
 
-import { defaultSettings, loadAllowedCommands, updateAllowedCommands } from "@mokun/runtime";
+import {
+  defaultSettings,
+  loadAllowedCommands,
+  loadGlobalProjectDefaults,
+  loadShippedEverywhere,
+  updateAllowedCommands,
+  type AppSettings
+} from "@mokun/runtime";
 
 import { settingsIpcDeps } from "./ipc-deps-settings.js";
 import { createSettingsUpdater } from "./settings-apply.js";
+import { permissionDeps } from "./wire-agent-controller-deps.js";
 import { createSessionHostFixture, GatedGateway } from "./test-support/session-host-fixture.js";
 
 function setup() {
@@ -59,8 +67,61 @@ describe("the shell allowlist", () => {
     const { ctx, deps } = setup();
     const held = loadAllowedCommands(ctx.configDir);
     updateAllowedCommands(ctx.configDir, held, [...without("cat")(held), "make lint"]);
+    deps.allowShippedEverywhere!(["ls"]);
     deps.getSettings!();
     await deps.resetSettings!();
     expect(loadAllowedCommands(ctx.configDir)).toEqual(defaultSettings.allowedCommands);
+    expect(loadShippedEverywhere(ctx.configDir)).toEqual([]);
+  });
+});
+
+describe("running every command without asking", () => {
+  const on = (current: AppSettings): AppSettings => ({ ...current, shellAutoApprove: true });
+  const stored = (configDir: string) => loadGlobalProjectDefaults(configDir).shellAutoApprove;
+
+  it("counts for every project once the app is named", async () => {
+    const { ctx, deps } = setup();
+    await deps.patchSettings!(on, { scope: "global" });
+    expect(stored(ctx.configDir)).toBe(true);
+    expect(deps.getSettings!({ scope: "project", workspaceRoot: ctx.workspaceRoot })).toMatchObject(
+      { shellAutoApprove: true }
+    );
+  });
+
+  it("is not switched on by a whole object that names no scope", async () => {
+    const { ctx, deps } = setup();
+    await deps.updateSettings!({ ...on(ctx.settings), maxTurns: 9 });
+    expect(ctx.settings.maxTurns).toBe(9);
+    expect(stored(ctx.configDir)).toBeUndefined();
+    expect(ctx.settings.shellAutoApprove).toBe(false);
+  });
+
+  it("stays with the project it was set for, and a reset ends it there", async () => {
+    const { ctx, deps } = setup();
+    const project = { scope: "project", workspaceRoot: ctx.workspaceRoot } as const;
+    await deps.patchSettings!(on, project);
+    expect(deps.getSettings!(project).shellAutoApprove).toBe(true);
+    expect(deps.getSettings!({ scope: "global" }).shellAutoApprove).toBe(false);
+    await deps.resetSettings!();
+    expect(deps.getSettings!(project).shellAutoApprove).toBe(false);
+  });
+
+  it("can be off in one project while the app has it on", async () => {
+    const { ctx, deps } = setup();
+    const project = { scope: "project", workspaceRoot: ctx.workspaceRoot } as const;
+    await deps.patchSettings!(on, { scope: "global" });
+    await deps.patchSettings!((current) => ({ ...current, shellAutoApprove: false }), project);
+    expect(deps.getSettings!(project).shellAutoApprove).toBe(false);
+    expect(deps.getSettings!({ scope: "global" }).shellAutoApprove).toBe(true);
+  });
+
+  it("reaches the question a command raises, and so does a shipped command allowed everywhere", async () => {
+    const { ctx, deps } = setup();
+    const [scope] = ctx.sessionHost.liveScopes();
+    const asked = () => permissionDeps(ctx, scope!, ctx.workspaceRoot).getPermissionAskContext!();
+    expect(asked()).toMatchObject({ shellAutoApprove: false, shippedEverywhere: [] });
+    deps.allowShippedEverywhere!(["cat"]);
+    await deps.patchSettings!(on, { scope: "project", workspaceRoot: ctx.workspaceRoot });
+    expect(asked()).toMatchObject({ shellAutoApprove: true, shippedEverywhere: ["cat"] });
   });
 });

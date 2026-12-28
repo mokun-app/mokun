@@ -39,6 +39,30 @@ describe("permission card title, tool label and preview", () => {
     ]);
   });
 
+  it("offers every command of the program as a second, wider choice", () => {
+    const view = card({
+      command: "npm run build",
+      suggestedPrefixes: ["npm run build"],
+      programPrefixes: ["npm"]
+    });
+    expect(view.alwaysLabel).toBe("Always");
+    expect(view.alwaysOptions.map(({ id, kind, values }) => ({ id, kind, values }))).toEqual([
+      { id: "prefix", kind: "prefix", values: ["npm run build"] },
+      { id: "program", kind: "prefix", values: ["npm"] }
+    ]);
+    expect(view.alwaysOptions[1]?.label).toBe("All commands with npm");
+  });
+
+  it("says on the button how far a lone wide choice reaches", () => {
+    const view = card({ command: "make", programPrefixes: ["make"] }, "de");
+    expect(view.alwaysLabel).toBe("Alle Befehle mit make");
+    expect(
+      card({ command: "x", programPrefixes: ["x"], safetyLevel: "destructive" })
+    ).toMatchObject({
+      alwaysOptions: []
+    });
+  });
+
   it("joins a compound command's parts when no command text came", () => {
     expect(card({ commandSegments: ["git status", "ls"] }).preview).toBe("git status\nls");
   });

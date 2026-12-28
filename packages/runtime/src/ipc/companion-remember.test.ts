@@ -110,6 +110,14 @@ describe("assertCompanionRememberAllowed", () => {
     }
   });
 
+  it("accepts the wide choice only when the ask offered it", () => {
+    const deps = depsWith(ask({ programPrefixes: ["npm"] }));
+    const answer = (prefixes: string[]) => () =>
+      assertCompanionRememberAllowed(deps, "addAllowedCommands", { prefixes });
+    expect(answer(["npm"])).not.toThrow();
+    expect(answer(["git"])).toThrow(/pending ask/);
+  });
+
   it("offers no prefix for a safety-flagged ask or without any ask", () => {
     for (const deps of [depsWith(ask({ safetyLevel: "destructive" })), depsWith(undefined)]) {
       expect(() =>

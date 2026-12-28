@@ -6,7 +6,9 @@ import {
   customProviderWireId,
   listCustomProviderSlots,
   LEGACY_CUSTOM_SLOT_ID,
+  allowShippedEverywhere,
   buildResetSettings,
+  keepShippedInside,
   defaultProviderId,
   removeProviderFromSettings,
   describeProjectHooks,
@@ -94,6 +96,33 @@ function listProviderRows(ctx: GuiRuntimeContext) {
   return { providers: [...registry, ...extras] };
 }
 
+/**
+ * What a write for the app may carry. Running every command unasked in every
+ * project is a decision a client names the app for; a whole object without a
+ * scope (an import, an older copy) only happens to hold the key.
+ */
+function appWrite(
+  ctx: GuiRuntimeContext,
+  settings: AppSettings,
+  options: ClientWriteOptions
+): AppSettings {
+  return options?.scope === "global"
+    ? settings
+    : { ...settings, shellAutoApprove: ctx.settings.shellAutoApprove };
+}
+
+/** The reset object applied, with the consent to unasked commands that is stored beside it. */
+async function applyReset(
+  ctx: GuiRuntimeContext,
+  settingsUpdater: SettingsUpdater,
+  next: AppSettings
+): Promise<void> {
+  await settingsUpdater.applySettingsUpdate(next, { replaceAllowedCommands: true });
+  keepShippedInside(ctx.configDir);
+  // The open project's own "never ask" goes too; the others keep what was set for them.
+  clearSwitchOverrides(ctx, ctx.workspaceRoot, ["shellAutoApprove"]);
+}
+
 /** Reading and writing the settings object, its writes in one queue. */
 function settingsWriteIpcDeps(
   ctx: GuiRuntimeContext,
@@ -101,6 +130,7 @@ function settingsWriteIpcDeps(
 ): Pick<
   IpcServerDeps,
   | "changeSettings"
+  | "allowShippedEverywhere"
   | "getSettings"
   | "updateSettings"
   | "patchSettings"
@@ -116,7 +146,7 @@ function settingsWriteIpcDeps(
       const settings = next();
       await (project
         ? settingsUpdater.applyProjectSettingsUpdate(project, settings, options)
-        : settingsUpdater.applySettingsUpdate(settings, options));
+        : settingsUpdater.applySettingsUpdate(appWrite(ctx, settings, options), options));
       // After the save: a cleared override must not be stored again by the settings it came with.
       if (project && options?.clearOverrides?.length) {
         clearSwitchOverrides(ctx, project, options.clearOverrides);
@@ -125,6 +155,7 @@ function settingsWriteIpcDeps(
   };
   return {
     changeSettings: (change, options) => settingsUpdater.changeSettings(change, options),
+    allowShippedEverywhere: (prefixes) => allowShippedEverywhere(ctx.configDir, prefixes),
     getSettings: (options) => {
       settingsUpdater.syncInMemorySettingsFromGlobalProvider();
       const root =
@@ -145,9 +176,7 @@ function settingsWriteIpcDeps(
     },
     resetSettings: async () => {
       const next = buildResetSettings(ctx.settings);
-      await enqueueUpdate(() =>
-        settingsUpdater.applySettingsUpdate(next, { replaceAllowedCommands: true })
-      );
+      await enqueueUpdate(() => applyReset(ctx, settingsUpdater, next));
       return { ...ctx.settings };
     },
     removeProvider: async (provider) => {
@@ -219,6 +248,7 @@ export function settingsIpcDeps(
   | "updateSettings"
   | "patchSettings"
   | "changeSettings"
+  | "allowShippedEverywhere"
   | "resetSettings"
   | "removeProvider"
   | "gatewayForProvider"

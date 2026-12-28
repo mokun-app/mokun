@@ -13,10 +13,12 @@ export interface IpcSwitchWire<Value> {
 }
 
 /**
- * `mcpEnabled` / `skillsEnabled` for the addressed scope: `scope: "global"`
+ * The app-held switches for the addressed scope: `scope: "global"`
  * answers the app's own values (every origin "global").
  */
 export interface IpcSwitchesWire {
   mcpEnabled: IpcSwitchWire<boolean>;
   skillsEnabled: IpcSwitchWire<boolean>;
+  /** Run every command without asking; a flagged command still asks. */
+  shellAutoApprove: IpcSwitchWire<boolean>;
 }

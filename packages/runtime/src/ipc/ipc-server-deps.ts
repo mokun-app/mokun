@@ -245,6 +245,8 @@ export interface IpcServerDeps
     change: (current: AppSettings) => AppSettings,
     options?: { replaceAllowedCommands?: boolean; chatStore?: IpcServerDeps["store"] }
   ) => Promise<void>;
+  /** Shipped commands among `prefixes` answer outside the project too: the user named them. */
+  allowShippedEverywhere?: (prefixes: readonly string[]) => void;
   /**
    * `updateSettings` for a few keys, in the same queue and scope: `change` gets the scope's
    * settings as they are once every earlier write is done.

@@ -28,7 +28,10 @@ const WRITTEN_WITH_THE_SHIPPED_LIST = new Set(
   ).split(" ")
 );
 
-/** `allowedCommands` holds the user's own prefixes; the name is the one older builds read. */
+/**
+ * `allowedCommands` holds the user's own prefixes; the name is the one older
+ * builds read. A shipped prefix among them is one the user allowed everywhere.
+ */
 type StoredAllowlist = { allowedCommands: string[]; removedShipped: string[] };
 
 function shippedCommands(): string[] {
@@ -74,6 +77,47 @@ export function loadAllowedCommands(configDir: string): string[] {
   return mergeAllowedCommands(kept, stored.allowedCommands);
 }
 
+function storeAllowlist(stored: StoredAllowlist): string {
+  return JSON.stringify({ schemaVersion: 2, ...stored }, null, 2);
+}
+
+function isShipped(prefix: string): boolean {
+  return shippedCommands().includes(prefix);
+}
+
+/** The shipped prefixes the user allowed themselves, so they answer outside the project too. */
+export function loadShippedEverywhere(configDir: string): string[] {
+  return readStored(path.join(configDir, ALLOWED_COMMANDS_FILE)).allowedCommands.filter(isShipped);
+}
+
+/**
+ * The user named these prefixes: a shipped one among them now answers
+ * everywhere. It is on the list already, so a change of the list cannot say it.
+ */
+export function allowShippedEverywhere(configDir: string, prefixes: readonly string[]): void {
+  const named = prefixes.filter(isShipped);
+  if (named.length === 0) return;
+  updateFileAtomic(path.join(configDir, ALLOWED_COMMANDS_FILE), (current) => {
+    const stored = parseStored(current);
+    return storeAllowlist({
+      allowedCommands: mergeAllowedCommands(stored.allowedCommands, named),
+      removedShipped: stored.removedShipped.filter((prefix) => !named.includes(prefix))
+    });
+  });
+}
+
+/** Shipped prefixes answer for the project only again (a reset to defaults). */
+export function keepShippedInside(configDir: string): void {
+  if (loadShippedEverywhere(configDir).length === 0) return;
+  updateFileAtomic(path.join(configDir, ALLOWED_COMMANDS_FILE), (current) => {
+    const stored = parseStored(current);
+    return storeAllowlist({
+      ...stored,
+      allowedCommands: stored.allowedCommands.filter((prefix) => !isShipped(prefix))
+    });
+  });
+}
+
 /**
  * Stores what one write changed, on top of what the file holds now: another
  * runtime's older copy of the list neither revives nor drops an entry.
@@ -90,7 +134,7 @@ export function updateAllowedCommands(
   updateFileAtomic(path.join(configDir, ALLOWED_COMMANDS_FILE), (current) => {
     const stored = parseStored(current);
     const own = added.filter((prefix) => !shipped.includes(prefix));
-    const updated: StoredAllowlist = {
+    return storeAllowlist({
       allowedCommands: mergeAllowedCommands(stored.allowedCommands, own).filter(
         (prefix) => !removed.includes(prefix)
       ),
@@ -98,7 +142,6 @@ export function updateAllowedCommands(
         stored.removedShipped,
         removed.filter((prefix) => shipped.includes(prefix))
       ).filter((prefix) => !added.includes(prefix))
-    };
-    return JSON.stringify({ schemaVersion: 2, ...updated }, null, 2);
+    });
   });
 }

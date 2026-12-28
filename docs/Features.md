@@ -423,7 +423,7 @@ The provider **Mokun** runs GGUF models on this computer with the bundled llama.
 | `chatSpaceMemoryEnabled`  | `false`       | Memory in general chats; offered once when the model first saves         |
 | `projectKnowledgeEnabled` | `true`        | Document indexing                                                        |
 | `shellOsSandboxMode`      | `prefer`      | `off` / `prefer` / `require` OS sandbox for shell commands               |
-| `shellAutoApprove`        | `false`       | Skip shell prompts (never covers flagged commands or sandbox escalation) |
+| `shellAutoApprove`        | `false`       | Skip shell prompts, app-wide or by project (flagged commands always ask) |
 | `writeReviewMode`         | `off`         | Ask before writes: `off` / `risky` / `all`                               |
 
 Full GUI reference: [GUI-Guide.md](GUI-Guide.md#settings-and-projects).

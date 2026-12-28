@@ -6,7 +6,13 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { defaultSettings } from "../../settings/default-settings.js";
 import { isShellCommandAllowed } from "./shell-allowlist-policy.js";
-import { loadAllowedCommands, updateAllowedCommands } from "./shell-allowlist-store.js";
+import {
+  allowShippedEverywhere,
+  keepShippedInside,
+  loadAllowedCommands,
+  loadShippedEverywhere,
+  updateAllowedCommands
+} from "./shell-allowlist-store.js";
 
 const shipped = defaultSettings.allowedCommands;
 
@@ -99,5 +105,40 @@ describe("the stored allow list", () => {
     expect(loadAllowedCommands(dir)).not.toContain("npm");
     change(dir, (held) => [...held, "npm"]);
     expect(loadAllowedCommands(dir)).toContain("npm");
+  });
+});
+
+describe("a shipped command the user allowed everywhere", () => {
+  it("is remembered beside the list, which shows it once", () => {
+    const dir = configDirWith();
+    allowShippedEverywhere(dir, ["cat", "npm"]);
+    expect(loadShippedEverywhere(dir)).toEqual(["cat"]);
+    expect(loadAllowedCommands(dir)).toEqual(shipped);
+  });
+
+  it("ends when it is removed, and a later write of the list does not bring it back", () => {
+    const dir = configDirWith();
+    allowShippedEverywhere(dir, ["cat"]);
+    change(dir, (held) => held.filter((prefix) => prefix !== "cat"));
+    expect(loadShippedEverywhere(dir)).toEqual([]);
+    change(dir, (held) => [...held, "cat"]);
+    expect(loadAllowedCommands(dir)).toContain("cat");
+    expect(loadShippedEverywhere(dir)).toEqual([]);
+  });
+
+  it("comes back to the list when it was removed before", () => {
+    const dir = configDirWith();
+    change(dir, (held) => held.filter((prefix) => prefix !== "cat"));
+    allowShippedEverywhere(dir, ["cat"]);
+    expect(loadAllowedCommands(dir)).toContain("cat");
+  });
+
+  it("answers for the project only again after a reset, and the user's own stay", () => {
+    const dir = configDirWith();
+    change(dir, (held) => [...held, "make lint"]);
+    allowShippedEverywhere(dir, ["cat"]);
+    keepShippedInside(dir);
+    expect(loadShippedEverywhere(dir)).toEqual([]);
+    expect(loadAllowedCommands(dir)).toEqual([...shipped, "make lint"]);
   });
 });

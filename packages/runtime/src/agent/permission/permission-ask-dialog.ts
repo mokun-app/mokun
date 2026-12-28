@@ -5,7 +5,8 @@
 
 import type {
   PermissionAskPreflight,
-  PermissionAskPreflightInput
+  PermissionAskPreflightInput,
+  PermissionAskPrompt
 } from "./permission-ask-types.js";
 import type { PermissionRememberRule } from "./permission-ask-types.js";
 import {
@@ -13,9 +14,15 @@ import {
   shellStartDirectory
 } from "../../permissions/session-shell-escalation.js";
 import { gitRememberRule, parseWideningRule } from "../../permissions/session-shell-rules.js";
-import { suggestShellCommandAllowPrefixes } from "../../tools/shell/shell-allow-prefix-policy.js";
+import {
+  suggestProgramAllowPrefixes,
+  suggestShellCommandAllowPrefixes
+} from "../../tools/shell/shell-allow-prefix-policy.js";
 import type { classifyWorkspaceShellFileAccess } from "../../tools/shell/shell-file-access.js";
-import { shellSegmentsNotAllowed } from "../../tools/shell/shell-allowlist-policy.js";
+import {
+  isShellCommandAllowed,
+  shellSegmentsNotAllowed
+} from "../../tools/shell/shell-allowlist-policy.js";
 import {
   splitShellCommandDisplaySteps,
   splitShellCommandSegments
@@ -103,24 +110,43 @@ function askReasonPhraseOf(input: PermissionAskPreflightInput): DisplayPhrase {
   return known && renderBasePhrase(known) === input.askReason ? known : textPhrase(input.askReason);
 }
 
-/** "Always allow" prefixes the dialog offers: none for a forced ask, a flagged command or a path-guarded read. */
-function offeredAllowPrefixes(input: PermissionAskPreflightInput, facts: AskFacts): string[] {
+type AllowOffer = Pick<PermissionAskPrompt, "suggestedPrefixes" | "programPrefixes">;
+
+const NO_ALLOW_OFFER: AllowOffer = { suggestedPrefixes: [], programPrefixes: [] };
+
+/**
+ * What "always allow" offers: the command as narrow as it can be named, and
+ * every command of its programs. Nothing for a forced ask, a flagged command
+ * or a path-guarded read, and never a choice that would leave this same
+ * command asking again (a redirection into a file, a subshell).
+ */
+function offeredAllowPrefixes(input: PermissionAskPreflightInput, facts: AskFacts): AllowOffer {
   const { command, parsedArgs } = facts;
-  if (!command || facts.forced || facts.flagged || facts.workspaceFileAccess !== null) return [];
-  const startDirectory = shellStartDirectory(
-    input.workspaceRoot,
-    input.shellReach?.startDirectory,
-    parsedArgs
+  if (!command || facts.forced || facts.flagged || facts.workspaceFileAccess !== null) {
+    return NO_ALLOW_OFFER;
+  }
+  const { allowedCommands, workspaceRoot } = input;
+  const reach = grantedReach(
+    input,
+    shellStartDirectory(workspaceRoot, input.shellReach?.startDirectory, parsedArgs)
   );
-  return suggestShellCommandAllowPrefixes(
-    command,
-    shellSegmentsNotAllowed(
-      splitShellCommandSegments(command.trim()),
-      input.allowedCommands,
-      input.workspaceRoot,
-      grantedReach(input, startDirectory)
-    )
+  const unanswered = shellSegmentsNotAllowed(
+    splitShellCommandSegments(command.trim()),
+    allowedCommands,
+    workspaceRoot,
+    reach
   );
+  const answering = (prefixes: string[]): string[] => {
+    const stored = [...allowedCommands, ...prefixes];
+    const everywhere = [...(reach.everywhere ?? []), ...prefixes];
+    return isShellCommandAllowed(command, stored, workspaceRoot, { ...reach, everywhere })
+      ? prefixes
+      : [];
+  };
+  const suggestedPrefixes = answering(suggestShellCommandAllowPrefixes(command, unanswered));
+  const programs = answering(suggestProgramAllowPrefixes(unanswered));
+  const widens = programs.some((program) => !suggestedPrefixes.includes(program));
+  return { suggestedPrefixes, programPrefixes: widens ? programs : [] };
 }
 
 /** The ask for a write into a consent-bearing config: it always reaches the user. */
@@ -137,7 +163,7 @@ export function consentWriteAsk(
       commandSegments: [],
       displayReason: consentWrite.message,
       displayReasonPhrase: consentWrite.messagePhrase ?? textPhrase(consentWrite.message),
-      suggestedPrefixes: [],
+      ...NO_ALLOW_OFFER,
       safety: { level: "none", scope: "unknown", matched: "", reason: "" },
       safetyWarning: "",
       safetyWarningPhrase: undefined,
@@ -248,7 +274,7 @@ export function buildAskVerdict(
       displayReason: renderBasePhrase(displayReasonPhrase),
       displayReasonPhrase,
       ...(sites?.rules.length ? { chatSiteRules: sites.rules } : {}),
-      suggestedPrefixes: offeredAllowPrefixes(input, facts),
+      ...offeredAllowPrefixes(input, facts),
       safety,
       safetyWarning,
       safetyWarningPhrase,
