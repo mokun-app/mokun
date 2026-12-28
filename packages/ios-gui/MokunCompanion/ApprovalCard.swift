@@ -1,3 +1,4 @@
+import MokunGUIKit
 import SwiftUI
 
 /// The tool-permission ask, inline in the transcript where the work stopped. The command is what will
@@ -16,28 +17,7 @@ struct ApprovalCard: View {
         VStack(alignment: .leading, spacing: CompanionSpace.s12) {
             header
             if let warning = ask.safetyWarning, !warning.isEmpty { SafetyBanner(warning: warning, refused: !choices.canAllow) }
-            if choices.kind == .dryRun {
-                Text("Mokun is checking what this tool would do. Allow to run it for real, or skip it.")
-                    .companionFont(CompanionTheme.chrome(CompanionType.label))
-                    .foregroundStyle(CompanionTheme.ink)
-            } else if let fields = ask.presentation?.fields, !fields.isEmpty {
-                if let sentence = ask.presentation?.sentence {
-                    Text(sentence)
-                        .companionFont(CompanionTheme.chrome(CompanionType.callout))
-                        .foregroundStyle(CompanionTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                // Beside a form the preview is prose (why the call is asked), not a command to read.
-                ForEach(previewLines, id: \.self) { line in
-                    Text(line)
-                        .companionFont(CompanionTheme.chrome(CompanionType.label))
-                        .foregroundStyle(CompanionTheme.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                FieldList(fields: fields)
-            } else {
-                CommandBox(lines: previewLines)
-            }
+            subject
             if let purpose = ask.agentPurpose { PurposeRow(text: purpose) }
             actions
         }
@@ -53,6 +33,47 @@ struct ApprovalCard: View {
         .disabled(busy)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
+    }
+
+    // MARK: - Subject
+
+    /// What the card draws as the thing that will happen (form, diff, preview or a dry run's note).
+    static func content(for ask: PendingPermission) -> PermissionCardContent {
+        PermissionCardContent.choose(
+            isDryRun: ApprovalChoices.make(for: ask).kind == .dryRun,
+            hasFields: !(ask.presentation?.fields ?? []).isEmpty,
+            diff: ask.presentation?.diff,
+            parse: { ToolDiffParseCache.shared.previews(toolName: nil, text: "", structuredDiff: $0) })
+    }
+
+    @ViewBuilder
+    private var subject: some View {
+        switch Self.content(for: ask) {
+        case .dryRun:
+            Text("Mokun is checking what this tool would do. Allow to run it for real, or skip it.")
+                .companionFont(CompanionTheme.chrome(CompanionType.label))
+                .foregroundStyle(CompanionTheme.ink)
+        case .fields:
+            if let sentence = ask.presentation?.sentence {
+                Text(sentence)
+                    .companionFont(CompanionTheme.chrome(CompanionType.callout))
+                    .foregroundStyle(CompanionTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            // Beside a form the preview is prose (why the call is asked), not a command to read.
+            ForEach(previewLines, id: \.self) { line in
+                Text(line)
+                    .companionFont(CompanionTheme.chrome(CompanionType.label))
+                    .foregroundStyle(CompanionTheme.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            FieldList(fields: ask.presentation?.fields ?? [])
+        case .diff(let files):
+            DiffBox(files: files)
+                .id(ask.toolCallId)
+        case .preview:
+            CommandBox(lines: previewLines)
+        }
     }
 
     // MARK: - Header
@@ -183,6 +204,26 @@ private struct CommandBox: View {
 
     /// A long command scrolls inside the card rather than pushing the buttons off a small screen.
     private static let maxHeight: CGFloat = 180
+}
+
+/// The file edit asked about: every file's diff one after the other.
+private struct DiffBox: View {
+    let files: [ToolDiffPreviewData]
+
+    var body: some View {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: CompanionSpace.s8) {
+                ForEach(files) { ToolDiffPreview(preview: $0) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxHeight: DiffBox.maxHeight)
+    }
+
+    /// A long diff scrolls inside the card rather than pushing the buttons off a small screen.
+    /// @provenance design
+    private static let maxHeight: CGFloat = 260
 }
 
 /// The call's arguments as a read-only form: a label above each value, a long or multi-line

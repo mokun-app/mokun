@@ -109,6 +109,8 @@ struct PermissionPresentation: Codable, Equatable, Hashable {
     var fields: [PermissionField]? = nil
     /// What the call does in one sentence, in this app's language; nil when none was learned.
     var sentence: String? = nil
+    /// The unified diff of a file edit, in the format of a tool row's `presentation.diff`; may span several files.
+    var diff: String? = nil
     /// The menu text: the scope itself when one rule is offered, else "Always".
     let alwaysLabel: String
     /// Every scope in the runtime's order; empty when nothing may be remembered.

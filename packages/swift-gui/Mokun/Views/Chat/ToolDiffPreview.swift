@@ -9,6 +9,8 @@ struct ToolDiffPreview: View {
     var showsChromeHeader: Bool = true
     /// False where the surrounding view owns the unified / side-by-side switch.
     var showsLayoutToggle: Bool = true
+    /// False where the reader consents to the change: the side-by-side cells then wrap every line in full.
+    var truncatesLongLines: Bool = true
     @Environment(\.chatFontSize) private var fontSize
     @AppStorage(MokunDefaultsKey.chatDiffPrefersSideBySide) private var prefersSideBySide = MokunDefaultsKey.Default.chatDiffPrefersSideBySide
     @State private var availableWidth: CGFloat = 0
@@ -23,8 +25,10 @@ struct ToolDiffPreview: View {
     }
 
     var body: some View {
-        let rowCounts = ToolDiffRenderWindow.rowCounts(for: preview.hunks, limit: visibleLineLimit)
-        let remainingLineCount = max(0, preview.lineCount - visibleLineLimit)
+        // One column draws each removed and added line on its own, so it windows more lines than the paired rows.
+        let lineCount = ToolDiffRenderWindow.lineCount(of: preview, unified: !usesSideBySide)
+        let rowCounts = ToolDiffRenderWindow.rowCounts(for: preview.hunks, limit: visibleLineLimit, unified: !usesSideBySide)
+        let remainingLineCount = max(0, lineCount - visibleLineLimit)
 
         VStack(alignment: .leading, spacing: 6) {
             if showsChromeHeader {
@@ -54,7 +58,9 @@ struct ToolDiffPreview: View {
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(preview.hunks.indices, id: \.self) { index in
                             if rowCounts[index] > 0 {
-                                ToolDiffHunkView(hunk: preview.hunks[index], rowCount: rowCounts[index], columnWidth: columnWidth)
+                                ToolDiffHunkView(
+                                    hunk: preview.hunks[index], rowCount: rowCounts[index], columnWidth: columnWidth,
+                                    lineLimit: truncatesLongLines ? 2 : nil)
                             }
                         }
                     }
@@ -81,7 +87,7 @@ struct ToolDiffPreview: View {
 
             if remainingLineCount > 0 {
                 Button {
-                    visibleLineLimit = min(preview.lineCount, visibleLineLimit + ToolDiffRenderWindow.pageSize)
+                    visibleLineLimit = min(lineCount, visibleLineLimit + ToolDiffRenderWindow.pageSize)
                 } label: {
                     Label(
                         remainingLineCount <= ToolDiffRenderWindow.pageSize
@@ -199,6 +205,7 @@ private struct ToolDiffHunkView: View {
     let hunk: ToolDiffHunk
     let rowCount: Int
     let columnWidth: CGFloat
+    let lineLimit: Int?
     @Environment(\.chatFontSize) private var fontSize
 
     var body: some View {
@@ -218,8 +225,8 @@ private struct ToolDiffHunkView: View {
 
             ForEach(hunk.rows.prefix(rowCount)) { row in
                 HStack(spacing: 0) {
-                    ToolDiffCell(line: row.before, side: .before, columnWidth: columnWidth)
-                    ToolDiffCell(line: row.after, side: .after, columnWidth: columnWidth)
+                    ToolDiffCell(line: row.before, side: .before, columnWidth: columnWidth, lineLimit: lineLimit)
+                    ToolDiffCell(line: row.after, side: .after, columnWidth: columnWidth, lineLimit: lineLimit)
                 }
             }
         }
@@ -250,6 +257,7 @@ private struct ToolDiffCell: View {
     let line: ToolDiffLine?
     let side: Side
     let columnWidth: CGFloat
+    let lineLimit: Int?
     @Environment(\.chatFontSize) private var fontSize
 
     var body: some View {
@@ -262,8 +270,9 @@ private struct ToolDiffCell: View {
             Text(line?.text ?? "")
                 .font(MokunType.chatMono(fontSize, offset: -4, min: MokunType.sectionLabel, max: MokunType.caption))
                 .foregroundStyle(foreground)
-                .lineLimit(2)
+                .lineLimit(lineLimit)
                 .truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: lineLimit == nil)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 8)
@@ -301,5 +310,36 @@ private struct ToolDiffCell: View {
         case .context:
             return MokunTheme.inkSecondary
         }
+    }
+}
+
+/// The file edit an approval asks about: every file's diff one after the other, scrolling past `maxHeight`
+/// so the answers below stay in reach.
+struct PermissionDiffBox: View {
+    let files: [ToolDiffPreviewData]
+    let maxHeight: CGFloat
+
+    var body: some View {
+        ClampedHeightLayout(maxHeight: maxHeight) {
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(files) { ToolDiffPreview(preview: $0, truncatesLongLines: false) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}
+
+/// The last parsed ask: the card is redrawn far more often than its diff changes.
+final class PermissionDiffMemo {
+    private var last: (diff: String, files: [ToolDiffPreviewData])?
+
+    func files(_ diff: String) -> [ToolDiffPreviewData] {
+        if let last, last.diff == diff { return last.files }
+        let files = PermissionCardContent.parse(diff)
+        last = (diff, files)
+        return files
     }
 }

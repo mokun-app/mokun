@@ -1,3 +1,4 @@
+import MokunGUIKit
 import XCTest
 @testable import Mokun
 
@@ -41,6 +42,43 @@ final class PermissionInlineCopyTests: XCTestCase {
         let option = try XCTUnwrap(permission.presentation?.alwaysOptions.first)
         XCTAssertEqual(option.kind, .mode)
         XCTAssertEqual(option.value, "accept-edits")
+    }
+
+    private func edit(diff: String?) throws -> PendingPermission {
+        var presentation: [String: Any] = [
+            "title": "Approval needed", "subtitle": "", "preview": "Edit notes/garden.md",
+            "alwaysLabel": "Always", "alwaysOptions": [String]()
+        ]
+        presentation["diff"] = diff
+        let json: [String: Any] = [
+            "toolCallId": "e1", "toolName": "edit_file", "reason": "Edit notes/garden.md", "presentation": presentation
+        ]
+        return try JSONDecoder().decode(PendingPermission.self, from: JSONSerialization.data(withJSONObject: json))
+    }
+
+    func testAnEditsDiffDecodesAndTakesThePreviewsPlace() throws {
+        let diff = "--- a/notes/garden.md\n+++ b/notes/garden.md\n@@ -1 +1 @@\n-tulips\n+crocuses\n"
+            + "--- a/notes/seeds.txt\n+++ b/notes/seeds.txt\n@@ -1 +1,2 @@\n basil\n+chives\n"
+        let permission = try edit(diff: diff)
+        XCTAssertEqual(permission.presentation?.diff, diff)
+        guard case .diff(let files) = PermissionInlineCopy.content(for: permission) else { return XCTFail("expected a diff") }
+        XCTAssertEqual(files.map(\.path), ["notes/garden.md", "notes/seeds.txt"])
+        XCTAssertEqual(PermissionDiffMemo().files(diff), files)
+    }
+
+    func testWithoutADiffTheCardKeepsItsPreview() throws {
+        let permission = try edit(diff: nil)
+        XCTAssertNil(permission.presentation?.diff)
+        XCTAssertEqual(PermissionInlineCopy.content(for: permission), .preview)
+        XCTAssertEqual(PermissionInlineCopy.commandPreview(for: permission), "Edit notes/garden.md")
+    }
+
+    func testTheOneColumnDiffCountsEveryRemovedAndAddedLine() throws {
+        let diff = "--- a/a.txt\n+++ b/a.txt\n@@ -1,3 +1,3 @@\n-one\n-two\n-three\n+1\n+2\n+3\n"
+        let preview = try XCTUnwrap(PermissionCardContent.parse(diff).first)
+        XCTAssertEqual(ToolDiffRenderWindow.lineCount(of: preview, unified: false), 3)
+        XCTAssertEqual(ToolDiffRenderWindow.lineCount(of: preview, unified: true), 6)
+        XCTAssertEqual(ToolDiffRenderWindow.rowCounts(for: preview.hunks, limit: 40, unified: true), [6])
     }
 
     func testADryRunQuestionIsASimulationWithoutAnyAlways() throws {

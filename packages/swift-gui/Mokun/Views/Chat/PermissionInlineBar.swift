@@ -5,6 +5,7 @@
 // the dock header (`PermissionInlineCopy`). A dry run's question about an MCP
 // tool has two answers only: Run for real, Skip (Esc).
 
+import MokunGUIKit
 import SwiftUI
 
 enum PermissionInlineCopy {
@@ -35,6 +36,16 @@ enum PermissionInlineCopy {
     static func fields(for permission: PendingPermission) -> [PermissionField]? {
         guard let fields = permission.presentation?.fields, !fields.isEmpty else { return nil }
         return fields
+    }
+
+    /// What the card draws as the thing that will happen (form, diff, preview or a dry run's note).
+    static func content(
+        for permission: PendingPermission,
+        parse: (String) -> [ToolDiffPreviewData] = PermissionCardContent.parse
+    ) -> PermissionCardContent {
+        PermissionCardContent.choose(
+            isDryRun: permission.dryRun != nil, hasFields: fields(for: permission) != nil,
+            diff: permission.presentation?.diff, parse: parse)
     }
 
     /// The runtime refused the call outright: answering only dismisses the card.
@@ -69,6 +80,19 @@ struct PermissionInlineBar: View {
     @State private var showsAlwaysOptions = false
     /// Return and A count only after `MokunKeyArming.delay`; the buttons never wait.
     @State private var isArmed = false
+    @Environment(\.composerWindowHeight) private var windowHeight
+    /// Height of what stands under the subject (purpose, warning, answers).
+    @State private var footerHeight: CGFloat = 0
+    @State private var diffMemo = PermissionDiffMemo()
+
+    /// A very short window still shows a few lines of a diff.
+    /// @provenance design
+    private static let diffMinHeight: CGFloat = 72
+
+    /// What the dock's share of the window leaves once the answers have their room.
+    private var diffMaxHeight: CGFloat {
+        max(Self.diffMinHeight, ComposerLayoutBudget.dockMaxHeight(windowHeight: windowHeight) - footerHeight - 10)
+    }
 
     private var isRefused: Bool { PermissionInlineCopy.isRefused(permission) }
     private var isDryRunQuestion: Bool { permission.dryRun != nil }
@@ -76,18 +100,13 @@ struct PermissionInlineBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let dryRun = permission.dryRun {
-                dryRunNote(dryRun)
-            } else if let fields = PermissionInlineCopy.fields(for: permission) {
-                if let sentence = permission.presentation?.sentence { sentenceLine(sentence) }
-                effectLine
-                PermissionFieldList(fields: fields)
-            } else {
-                commandBox
+            subject
+            VStack(alignment: .leading, spacing: 10) {
+                if let purpose = PermissionInlineCopy.agentPurpose(for: permission) { purposeRow(purpose) }
+                if let warning = permission.safetyWarning, !warning.isEmpty { warningRow(warning) }
+                actions
             }
-            if let purpose = PermissionInlineCopy.agentPurpose(for: permission) { purposeRow(purpose) }
-            if let warning = permission.safetyWarning, !warning.isEmpty { warningRow(warning) }
-            actions
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { footerHeight = $0 }
         }
         .task(id: permission.toolCallId) {
             isArmed = false
@@ -97,6 +116,23 @@ struct PermissionInlineBar: View {
                     .joined(separator: ". ")
             )
             isArmed = await MokunKeyArming.waitUntilArmed()
+        }
+    }
+
+    @ViewBuilder
+    private var subject: some View {
+        switch PermissionInlineCopy.content(for: permission, parse: diffMemo.files) {
+        case .dryRun:
+            if let dryRun = permission.dryRun { dryRunNote(dryRun) }
+        case .fields:
+            if let sentence = permission.presentation?.sentence { sentenceLine(sentence) }
+            effectLine
+            PermissionFieldList(fields: permission.presentation?.fields ?? [])
+        case .diff(let files):
+            PermissionDiffBox(files: files, maxHeight: diffMaxHeight)
+                .id(permission.toolCallId)
+        case .preview:
+            commandBox
         }
     }
 
