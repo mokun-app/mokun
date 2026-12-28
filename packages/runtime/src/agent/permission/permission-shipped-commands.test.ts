@@ -141,6 +141,13 @@ describe("the wide choice", () => {
     expect(programs("git reset --hard")).toEqual([]);
   });
 
+  it("of git leaves a push to the user, who can allow it by name", () => {
+    expect(ask("git push origin main", ["git"]).kind).toBe("ask");
+    expect(promptOf("git push origin main", ["git"]).suggestedPrefixes).toEqual(["git push"]);
+    expect(programs("git push origin main")).toEqual([]);
+    expect(ask("git push origin main", ["git push"]).kind).toBe("allow");
+  });
+
   it("is left out where it says no more than the narrow one, or names no program", () => {
     expect(offered("pytest tests")).toEqual(["pytest"]);
     expect(programs("pytest tests")).toEqual([]);

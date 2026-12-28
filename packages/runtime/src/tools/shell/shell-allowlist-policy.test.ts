@@ -31,6 +31,22 @@ describe("shell-allowlist-policy", () => {
     expect(isShellCommandAllowed(command, ["cd"])).toBe(false);
   });
 
+  it("answers a push only where the prefix names it", () => {
+    const pushes = ["git push", "git push origin main", "git -C app push", "git -c a.b=c push"];
+    for (const push of pushes) {
+      expect(isShellCommandAllowed(push, ["git"]), push).toBe(false);
+      expect(isShellCommandAllowed(push, [push]), push).toBe(true);
+    }
+    expect(isShellCommandAllowed("sudo git push", ["sudo"])).toBe(false);
+    expect(isShellCommandAllowed("git add . && git push", ["git"])).toBe(false);
+    expect(isShellCommandAllowed("git add . && git push", ["git", "git push"])).toBe(true);
+    expect(isShellCommandAllowed("git push origin main", ["git push"])).toBe(true);
+    for (const other of ["git pull", "git log push", "git stash push", "git commit -m push"]) {
+      expect(isShellCommandAllowed(other, ["git"]), other).toBe(true);
+    }
+    expect(isShellCommandAllowed("npm publish", ["npm"])).toBe(true);
+  });
+
   it("rejects nested shell execution even when prefix matches", () => {
     expect(isShellCommandAllowed("cat $(rm -rf /)", ["cat"])).toBe(false);
     expect(isShellCommandAllowed("ls `whoami`", ["ls"])).toBe(false);

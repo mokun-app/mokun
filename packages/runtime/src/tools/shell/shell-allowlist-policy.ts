@@ -7,6 +7,8 @@ import {
   shellCommandHasUnbalancedQuotes,
   splitShellCommandSegments
 } from "../../sandbox/shell/shell-command-segments.js";
+import { withoutGlobalOptions } from "../../sandbox/shell/shell-global-options.js";
+import { commandLineWords, commandOf } from "../../sandbox/shell/shell-safety-commands.js";
 import { runnerCallLoadsForeignCode } from "./shell-runner-hazards.js";
 import { classifyShellSafety, isPermanentlyAllowable } from "./shell-safety-policy.js";
 
@@ -96,6 +98,23 @@ function answersInsideOnly(prefix: string, reach: ShippedAllowReach | undefined)
   return reach !== undefined && isShippedAllowPrefix(prefix) && !reach.everywhere?.includes(prefix);
 }
 
+/** `git push` in any spelling (`git -C app push`, `sudo git push`). */
+function pushesCommits(segment: string): boolean {
+  const call = commandOf(commandLineWords(segment));
+  return call?.word === "git" && withoutGlobalOptions(["git", ...call.args])[1] === "push";
+}
+
+/**
+ * Whether a prefix on the list answers a command. A push sends the user's work
+ * to others, so only a prefix that names it (`git push`) does, never the
+ * program alone.
+ */
+function prefixAnswers(segment: string, prefix: string): boolean {
+  return (
+    segmentCoveredByPrefix(segment, prefix) && (!pushesCommits(segment) || pushesCommits(prefix))
+  );
+}
+
 /** Builtins that only set a status: beside another command (`npm test || true`) there is nothing to allow. */
 const STATUS_ONLY_COMMANDS: ReadonlySet<string> = new Set(["true", "false", ":"]);
 
@@ -114,7 +133,7 @@ export function shellSegmentsNotAllowed(
   const everywhere = allowed.filter((prefix) => !answersInsideOnly(prefix, reach));
   const insideOnly = allowed.filter((prefix) => answersInsideOnly(prefix, reach));
   const inside = reach ? segmentsWithinRoots(segments, reach.roots, reach.startDirectory) : [];
-  const covers = (segment: string) => (prefix: string) => segmentCoveredByPrefix(segment, prefix);
+  const covers = (segment: string) => (prefix: string) => prefixAnswers(segment, prefix);
   // Literal comparison, like the settings-rule matcher (shell-rule-match.ts):
   // a leading env assignment changes what runs (`NODE_OPTIONS=--require …`
   // loads code before `npm test`), so auto-consent covers the literal line —

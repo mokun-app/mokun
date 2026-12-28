@@ -45,6 +45,7 @@ describe("the review of the shell allowlist", () => {
     expect(cleanupOf("npm run", ["npm run build"])).toBeUndefined();
     expect(cleanupOf("npm test && make lint", ["npm test", "make lint"])).toBe("covered");
     expect(cleanupOf("npmx", ["npm"])).toBeUndefined();
+    expect(cleanupOf("git push", ["git"])).toBeUndefined();
   });
 
   it("does not count a prefix as covered by one that covers nothing", () => {
