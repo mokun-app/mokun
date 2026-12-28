@@ -375,6 +375,7 @@ export async function applySymbolRename(
     if (!fileBatches.has(rel)) fileBatches.set(rel, []);
     fileBatches.get(rel)!.push(occ);
   }
+  for (const rel of fileBatches.keys()) validatePath(rel);
 
   const counts = new Map<string, number>();
   const plans: FileRewritePlan[] = [...fileBatches].map(([relPath, batch]) => ({

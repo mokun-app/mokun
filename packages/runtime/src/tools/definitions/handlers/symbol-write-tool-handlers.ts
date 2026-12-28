@@ -8,6 +8,8 @@
  * are reported as `writtenPaths` for the post-write plane.
  */
 
+import path from "node:path";
+
 import { applySymbolRenameWithLsp } from "../../../lsp/rename.js";
 import { applySymbolRename, applySymbolReplacements } from "../../../symbols/index.js";
 import { coerceSymbolReplacements } from "../../workspace-write/symbol-replacement-args.js";
@@ -147,5 +149,9 @@ export async function handleSymbolWriteTool(
   const validate = (rel: string) => validateWriteTarget(workspaceRoot, rel, writeRoots);
 
   if (name === "workspace_replace_symbol") return replaceSymbols(args, deps, validate);
-  return renameSymbol(args, deps, validate);
+  // The whole project may be the scope of a rename; it is never a file that gets written.
+  const root = path.resolve(workspaceRoot);
+  return renameSymbol(args, deps, (rel) =>
+    path.resolve(root, rel) === root ? root : validate(rel)
+  );
 }

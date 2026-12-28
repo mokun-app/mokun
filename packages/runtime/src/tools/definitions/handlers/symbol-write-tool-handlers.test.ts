@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { makeTempDir } from "@mokun/core/test-support";
+import { getSymbolIndexStore } from "../../../symbols/symbol-index.js";
 import { coerceSymbolReplacements } from "../../workspace-write/symbol-replacement-args.js";
 import { handleSymbolWriteTool } from "./symbol-write-tool-handlers.js";
 
@@ -53,5 +54,21 @@ describe("workspace_replace_symbol", () => {
     });
     expect(out.results.some((r) => r.success)).toBe(true);
     expect(await readFile(path.join(root, "calc.ts"), "utf8")).toContain("return 2;");
+  });
+});
+
+describe("workspace_rename_symbol", () => {
+  it("takes the whole project as its scope", async () => {
+    const root = await makeTempDir("mokun-rename-symbol-");
+    await writeFile(path.join(root, "bulb.ts"), "export const bulb = 40;\n");
+    await getSymbolIndexStore(root).initialize(root);
+    await getSymbolIndexStore(root).whenScanned();
+    const out = await handleSymbolWriteTool(
+      "workspace_rename_symbol",
+      { existing_symbol: "bulb", new_symbol: "spark", paths: ["."] },
+      { workspaceRoot: root }
+    );
+    expect(JSON.parse(out)).toMatchObject({ success: true, writtenPaths: ["bulb.ts"] });
+    expect(await readFile(path.join(root, "bulb.ts"), "utf8")).toBe("export const spark = 40;\n");
   });
 });
