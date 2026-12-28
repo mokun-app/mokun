@@ -23,7 +23,12 @@ afterEach(() => {
 
 /** The engine's slot calls with one token per character; `savedTokens` overrides what a save reports. */
 async function engine(
-  options: { savedTokens?: number; refuseRestore?: boolean; dropRead?: boolean } = {}
+  options: {
+    savedTokens?: number;
+    refuseRestore?: boolean;
+    busyRestore?: number;
+    dropRead?: boolean;
+  } = {}
 ) {
   const dir = path.join(makeTempDirSync("mokun-ws-"), "states");
   const states = new SavedStates(dir, () => Promise.resolve(1_000_000));
@@ -51,9 +56,13 @@ async function engine(
     let text = "";
     request.on("data", (chunk) => (text += String(chunk)));
     request.on("end", () => {
-      const body = JSON.parse(text) as Record<string, unknown>;
       if (request.headers.authorization !== `Bearer ${KEY}`)
         return void response.writeHead(401).end();
+      if (request.method === "GET" && request.url === "/slots") {
+        response.writeHead(200, { "content-type": "application/json" });
+        return void response.end(JSON.stringify([{ id: 0, is_processing: false }]));
+      }
+      const body = JSON.parse(text) as Record<string, unknown>;
       if (request.url === "/completion") {
         held = (body.prompt as number[]).length;
         calls.push(`read ${held}`);
@@ -70,6 +79,10 @@ async function engine(
         if (options.dropRead) return void response.end();
         const last = { index: 0, content: "", tokens: [], stop: true, stop_type: "limit" };
         return void response.end(`data: ${JSON.stringify(last)}\n\n`);
+      }
+      if (options.busyRestore && request.url?.endsWith("restore")) {
+        response.writeHead(options.busyRestore, { "content-type": "application/json" });
+        return void response.end(JSON.stringify({ error: "slot is processing" }));
       }
       const refused = options.refuseRestore && request.url?.endsWith("restore");
       response.writeHead(refused ? 400 : 200, { "content-type": "application/json" });
@@ -146,6 +159,24 @@ describe("WarmStart", () => {
     await new WarmStart(states).before(request("s1"));
     expect(states.has(chat)).toBe(false);
     expect(calls).toEqual(["read 1", `read ${HEAD_TOKENS}`, "save"]);
+  });
+
+  it("keeps a saved state when restore fails because the slot is busy", async () => {
+    const { states, request } = await engine({ busyRestore: 503 });
+    const chat = states.chat("s1", model.owner);
+    states.prepare();
+    writeFileSync(path.join(states.dir, chat), "state");
+    await new WarmStart(states).before(request("s1"));
+    expect(states.has(chat)).toBe(true);
+  });
+
+  it("retries warm-start on a later turn after an aborted attempt", async () => {
+    const { states, calls, request } = await engine();
+    const warm = new WarmStart(states);
+    const signal = AbortSignal.abort(new Error("stopped"));
+    await expect(warm.before({ ...request("s1"), signal })).rejects.toThrow("stopped");
+    await warm.before(request("s1"));
+    expect(calls).toEqual([`read ${HEAD_TOKENS}`, "save"]);
   });
 
   it("leaves a short beginning and a full disk alone", async () => {

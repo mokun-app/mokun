@@ -1,4 +1,8 @@
+import { writeFileSync } from "node:fs";
+import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { makeTempDirSync } from "@mokun/core/test-support";
 
 import { fetchContextWindow } from "../models/context-window-discovery.js";
 import { getServingModelDescriptor } from "../models/serving-model-registry.js";
@@ -50,8 +54,8 @@ async function* words(): AsyncGenerator<ChatCompletionChunk> {
   yield { id: "2", choices: [] } as unknown as ChatCompletionChunk;
 }
 
-const inner = (stream = words) =>
-  ({ streamChatCompletion: stream }) as unknown as OpenAICompatibleGateway;
+const inner = (stream = words, updateConfig = vi.fn()) =>
+  ({ streamChatCompletion: stream, updateConfig }) as unknown as OpenAICompatibleGateway;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -127,11 +131,39 @@ describe("LocalEngineGateway", () => {
   it("asks at the address the engine got", async () => {
     const elsewhere = "http://127.0.0.1:23999/v1";
     acquire.mockResolvedValue({ baseUrl: elsewhere, release });
-    const gatewayAt = vi.fn(() => inner());
+    const updateConfig = vi.fn();
+    const gatewayAt = vi.fn(() => inner(words, updateConfig));
     const gateway = new LocalEngineGateway(engine(), undefined, gatewayAt);
+    await gateway.listModels();
+    gateway.updateConfig({ requestTimeoutMs: 45_000, maxRetries: 4 });
     for await (const _chunk of gateway.streamChatCompletion(REQUEST));
     expect(gatewayAt).toHaveBeenLastCalledWith(elsewhere);
     expect(gateway.getEndpointUrl()).toBe(elsewhere);
+    expect(updateConfig).toHaveBeenLastCalledWith({ requestTimeoutMs: 45_000, maxRetries: 4 });
+    expect(getServingModelDescriptor(elsewhere, ID)?.displayName.value).toBe("Finch 4B");
+  });
+
+  it("treats an existing custom engineFile as available when no bundled binary exists", async () => {
+    const dir = makeTempDirSync("mokun-leg-");
+    const customEngine = path.join(dir, "llama-server");
+    writeFileSync(customEngine, "#!/bin/sh\n");
+    const memory = vi.fn(() =>
+      Promise.resolve({ devices: [], budgetMiB: 8_000, totalMiB: 16_000 })
+    );
+    const custom = new LocalEngine({
+      client: { home: { baseUrl: () => BASE }, acquire } as unknown as EngineClient,
+      program: () => null,
+      models: () => Promise.resolve([MODEL]),
+      memory,
+      line
+    });
+    const settings = { engineFile: customEngine };
+    const gateway = new LocalEngineGateway(custom, settings, () => inner());
+    expect(await gateway.ping()).toBe(true);
+    expect(await gateway.listModels()).toEqual([{ id: ID, ownedBy: "mokun" }]);
+    for await (const _chunk of gateway.streamChatCompletion(REQUEST));
+    expect(line).toHaveBeenCalledWith(MODEL, expect.any(Object), customEngine);
+    expect(memory).toHaveBeenCalledWith(customEngine);
   });
 
   it("points at the user's own start options when the engine just ends", async () => {

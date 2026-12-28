@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { cacheRoomMiB, machineMemoryOf, plainNeedMiB } from "./memory-measure.js";
+import {
+  allMemoryMiB,
+  cacheRoomMiB,
+  isSharedMemoryDevice,
+  machineMemoryOf,
+  plainNeedMiB
+} from "./memory-measure.js";
 import {
   AUTOMATIC_CONTEXT_TOKENS,
   MIN_CONTEXT_TOKENS,
@@ -87,6 +93,28 @@ describe("planMemory", () => {
 });
 
 describe("plainNeedMiB", () => {
+  it("treats integrated Vulkan GPUs as shared memory instead of double-counting RAM", () => {
+    const gib = 1024 ** 3;
+    const igpu = {
+      id: "Vulkan0",
+      name: "AMD Radeon(TM) Graphics (UMA)",
+      totalMiB: 16_000,
+      freeMiB: 15_000
+    };
+    const discrete = {
+      id: "Vulkan0",
+      name: "AMD Radeon RX 7800 XT (RADV NAVI32)",
+      totalMiB: 16_368,
+      freeMiB: 15_900
+    };
+    expect(isSharedMemoryDevice(igpu)).toBe(true);
+    expect(isSharedMemoryDevice(discrete)).toBe(false);
+    const sharedMem = machineMemoryOf([igpu], 32 * gib);
+    expect(sharedMem.expertRoomMiB).toBeUndefined();
+    expect(allMemoryMiB(sharedMem)).toBe(32 * 1024);
+    expect(plainNeedMiB(sharedMem, 12_000)).toBe(12_000);
+  });
+
   it("counts all of a model on shared memory, else what the card cannot take", () => {
     const gib = 1024 ** 3;
     const card = { name: "Card", totalMiB: 16_000, freeMiB: 16_000 };

@@ -53,11 +53,13 @@ export class WarmStart {
       this.engineId = request.engine.id;
       this.known.clear();
     }
-    if (!this.isNew(`session ${request.sessionId}`)) return;
+    const sessionKey = `session ${request.sessionId}`;
+    if (!this.isNew(sessionKey)) return;
     try {
       const chat = this.states.chat(request.sessionId, request.model.owner);
       if (!(await this.load(request, chat))) await this.giveHead(request);
     } catch (error) {
+      this.known.delete(sessionKey);
       request.signal?.throwIfAborted();
       noteSuppressedError("local-engine-warm-start", error, "best-effort");
     }
@@ -78,7 +80,10 @@ export class WarmStart {
     const bytes = tokens.length * model.bytesPerToken;
     if (!(await this.states.hasRoomFor(bytes, model.mostBytes))) return;
     await read(request, tokens);
-    const saved = await llamaSlotFile(request.engine.baseUrl, "save", head, request.engine);
+    const saved = await llamaSlotFile(request.engine.baseUrl, "save", head, {
+      ...request.engine,
+      waitForIdle: true
+    });
     // Another chat's request may have come between: then the slot holds that one.
     if (!saved.ok || saved.nTokens !== tokens.length) return this.states.remove(head);
     await this.states.settle(head);
@@ -89,10 +94,13 @@ export class WarmStart {
     if (!this.states.has(name)) return false;
     // Loading replaces what the engine holds; any other text first makes it put that aside in memory.
     await read(request, FIRST_TOKEN);
-    const loaded = await llamaSlotFile(request.engine.baseUrl, "restore", name, request.engine);
+    const loaded = await llamaSlotFile(request.engine.baseUrl, "restore", name, {
+      ...request.engine,
+      waitForIdle: true
+    });
     if (loaded.ok) this.states.used(name);
-    // The engine answered and does not take it: it never will.
-    else if (loaded.error?.startsWith("HTTP")) this.states.remove(name);
+    // Only a permanent client-side rejection means the saved state is unusable; transient busy/5xx errors keep it.
+    else if (loaded.error === "HTTP 400" || loaded.error === "HTTP 422") this.states.remove(name);
     return loaded.ok;
   }
 }

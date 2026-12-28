@@ -290,6 +290,19 @@ describe("engine host", () => {
     expect(one.state()).toEqual({ phase: "ready", model: "heron-9b" });
   });
 
+  it("stops and fails a hung engine once its startup timeout runs out", async () => {
+    const where = world();
+    const proc = await EngineProcess.start(
+      where.launch("quill-4b", { args: ["--hang"] }),
+      where.home,
+      () => undefined
+    );
+    processes.push(proc);
+    const failure = await proc.loaded(250);
+    expect(failure).toEqual({ code: "unknown", detail: "the engine did not answer in time" });
+    expect(enginePid(where)).toBeUndefined();
+  });
+
   it("tells a runtime that never asked for a model what another one loaded", async () => {
     const where = world();
     const nobody = client(where);

@@ -9,7 +9,7 @@ import { existsSync } from "node:fs";
 
 import { hostSpawnCwd } from "../platform/host-spawn-cwd.js";
 import { signalProcessGroup } from "../platform/process-group.js";
-import { llamaSlotFile } from "./llama-slot-client.js";
+import { llamaSlotFile, PERSIST_TIMEOUT_MS } from "./llama-slot-client.js";
 import { isPidRunning, readPidStartTime } from "../utils/process-identity.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 import { asRecord } from "../utils/unknown-record.js";
@@ -24,17 +24,24 @@ const HEALTH_POLL_MS = 100;
 /** An engine asked to stop may still finish a step; past this it is killed.
  * @provenance cap */
 export const STOP_GRACE_MS = 10_000;
+/** Largest model load from a slow drive; past this a hung engine is ended.
+ * @provenance cap */
+export const STARTUP_TIMEOUT_MS = 10 * 60_000;
 /** The engine's last output, kept to explain a failure.
  * @provenance cap */
 const LOG_TAIL_CHARS = 8_000;
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-async function answers(url: string, key?: string): Promise<number | null> {
+async function answers(
+  url: string,
+  key?: string,
+  timeoutMs = STOP_GRACE_MS
+): Promise<number | null> {
   try {
     const response = await fetch(url, {
       ...(key ? { headers: { authorization: `Bearer ${key}` } } : {}),
-      signal: AbortSignal.timeout(STOP_GRACE_MS)
+      signal: AbortSignal.timeout(timeoutMs)
     });
     await response.body?.cancel();
     return response.status;
@@ -142,15 +149,28 @@ export class EngineProcess {
     return running;
   }
 
-  /** Waits until the model is loaded; the failure when the engine ended instead. */
-  async loaded(): Promise<EngineFailure | null> {
+  /** Waits until the model is loaded; the failure when the engine ended or hung instead. */
+  async loaded(timeoutMs = STARTUP_TIMEOUT_MS): Promise<EngineFailure | null> {
     const health = new URL("/health", this.baseUrl).href;
+    const deadline = Date.now() + timeoutMs;
     while (!this.gone) {
-      if ((await answers(health)) === 200) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) {
+        await this.stop();
+        return { code: "unknown", detail: "the engine did not answer in time" };
+      }
+      if ((await answers(health, undefined, Math.min(STOP_GRACE_MS, remaining))) === 200) {
         this.contextTokens = await openedContext(this.baseUrl, this.home.apiKey());
         return null;
       }
-      await Promise.race([pause(HEALTH_POLL_MS), this.exited]);
+      if (Date.now() >= deadline) {
+        await this.stop();
+        return { code: "unknown", detail: "the engine did not answer in time" };
+      }
+      await Promise.race([
+        pause(Math.min(HEALTH_POLL_MS, Math.max(1, deadline - Date.now()))),
+        this.exited
+      ]);
     }
     return this.failure();
   }
@@ -174,7 +194,7 @@ export class EngineProcess {
     const name = states.chat(chat, model.owner);
     const saved = await llamaSlotFile(this.baseUrl, "save", name, {
       apiKey: this.home.apiKey(),
-      timeoutMs: STOP_GRACE_MS
+      timeoutMs: PERSIST_TIMEOUT_MS
     });
     if (saved.ok) await states.settle(name);
     else states.remove(name);

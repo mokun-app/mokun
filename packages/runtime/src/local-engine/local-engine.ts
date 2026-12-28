@@ -3,6 +3,7 @@
  * would be opened on this computer, and borrowing one for a request.
  */
 
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { lineOfSibling } from "./choose-version.js";
@@ -54,10 +55,14 @@ export interface LocalEngineDeps {
     settings: LocalEngineSettings | undefined,
     onlyRepo?: string
   ) => Promise<InstalledModel[]>;
-  memory?: () => Promise<MachineMemory>;
+  memory?: (engineFile?: string) => Promise<MachineMemory>;
   /** Whether a program starts on this system. */
   runs?: (program: string) => Promise<boolean>;
-  line?: (model: InstalledModel, choices: LocalModelChoices) => Promise<MemoryLine | null>;
+  line?: (
+    model: InstalledModel,
+    choices: LocalModelChoices,
+    engineFile?: string
+  ) => Promise<MemoryLine | null>;
 }
 
 /** How a model would be opened with certain choices. */
@@ -113,7 +118,7 @@ export class LocalEngine {
       runs: deps.runs ?? programRuns,
       line:
         deps.line ??
-        ((model, choices) =>
+        ((model, choices, engineFile) =>
           memoryLineOf(
             {
               files: model.version.files.map((file) => path.join(model.dir, file.path)),
@@ -122,7 +127,8 @@ export class LocalEngine {
               tableOnDisk: choices.tableOnDisk,
               args: estimatorArgs(choices)
             },
-            String(model.version.size)
+            String(model.version.size),
+            engineFile
           ))
     };
   }
@@ -131,8 +137,10 @@ export class LocalEngine {
     return this.client.home.baseUrl();
   }
 
-  /** Whether this build carries an engine, and none that turned out not to start here. */
-  available(): boolean {
+  /** Whether this build carries an engine (or the user pointed to one), and none that failed to start. */
+  available(settings?: LocalEngineSettings): boolean {
+    const custom = settings?.engineFile?.trim();
+    if (custom && existsSync(custom)) return true;
     this.present ??= this.deps.program() !== null;
     return this.present;
   }
@@ -145,7 +153,7 @@ export class LocalEngine {
   }
 
   async models(settings: LocalEngineSettings | undefined): Promise<InstalledModel[]> {
-    return this.available() ? this.deps.models(settings) : [];
+    return this.available(settings) ? this.deps.models(settings) : [];
   }
 
   /** The installed versions of one repository. */
@@ -164,7 +172,12 @@ export class LocalEngine {
 
   /** How the model is opened on this computer. */
   opening(model: InstalledModel, settings: LocalEngineSettings | undefined): Promise<ModelOpening> {
-    return this.openingWith(model, modelChoices(settings, model.id));
+    return this.openingWith(
+      model,
+      modelChoices(settings, model.id),
+      undefined,
+      settings?.engineFile?.trim() || undefined
+    );
   }
 
   /**
@@ -174,16 +187,17 @@ export class LocalEngine {
   async openingWith(
     model: InstalledModel,
     choices: LocalModelChoices,
-    downloadBytes?: number
+    downloadBytes?: number,
+    engineFile?: string
   ): Promise<ModelOpening> {
     const trainedTokens = model.header.contextTokens ?? AUTOMATIC_CONTEXT_TOKENS;
     const { contextTokens: chosenTokens } = choices;
     const eyesMiB = Math.ceil((projectorFor(model, choices)?.size ?? 0) / BYTES_PER_MIB);
-    const own = await this.deps.line(model, choices);
+    const own = await this.deps.line(model, choices, engineFile);
     const otherSize = downloadBytes && downloadBytes - (model.projector?.size ?? 0);
     const line = own && otherSize ? lineOfSibling(own, model.version.size, otherSize) : own;
     if (!line) return { plan: unmeasuredPlan(trainedTokens, chosenTokens), trainedTokens, eyesMiB };
-    const { budgetMiB, expertRoomMiB } = await this.deps.memory();
+    const { budgetMiB, expertRoomMiB } = await this.deps.memory(engineFile);
     const plan = planMemory(line, {
       budgetMiB: budgetMiB - eyesMiB,
       expertRoomMiB,
@@ -252,16 +266,17 @@ export class LocalEngine {
     signal?: AbortSignal,
     chat?: string
   ): Promise<BorrowedModel> {
-    const program = settings?.engineFile?.trim() || this.deps.program();
+    const customEngine = settings?.engineFile?.trim() || undefined;
+    const program = customEngine || this.deps.program();
     if (!program) throw new EngineFailureError({ code: "engine-missing", detail: "" }, modelId);
     const model = await this.model(modelId, settings);
     if (!model) throw new EngineFailureError({ code: "missing-file", detail: "" }, modelId);
     const choices = modelChoices(settings, model.id);
-    const { plan, eyesMiB } = await this.openingWith(model, choices);
+    const { plan, eyesMiB } = await this.openingWith(model, choices, undefined, customEngine);
     const { contextTokens } = plan;
     const needMiB = totalOf(plan.need) + eyesMiB;
     // The engine would fill all memory and the disk behind it before it gave up.
-    const memory = await this.deps.memory();
+    const memory = await this.deps.memory(customEngine);
     if (needMiB > allMemoryMiB(memory)) {
       const detail = `The model needs ${needMiB} MiB`;
       throw new EngineFailureError({ code: "out-of-memory", detail }, modelId);

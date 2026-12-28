@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { readGgufWeights, type GgufWeights } from "./gguf-header.js";
-import { engineEnv, llamaCppProgram } from "./llama-cpp.js";
+import { engineEnv, llamaCppProgram, llamaCppSibling } from "./llama-cpp.js";
 import { MemoryLines, programStamp } from "./memory-lines.js";
 import {
   AUTOMATIC_CONTEXT_TOKENS,
@@ -56,9 +56,17 @@ export async function programRuns(program: string): Promise<boolean> {
   }
 }
 
-/** Whether a graphics card has memory of its own; Apple's chips share the computer's. */
+/** Apple Metal and integrated/UMA graphics share the computer's plain memory instead of carrying their own. */
+const SHARED_GPU_NAME =
+  /\(UMA\)|\b(Intel\(R\) (UHD|HD|Iris)|Radeon\(TM\) Graphics|Radeon [678]80M|Radeon 890M|Radeon 80[56]0S|llvmpipe)\b/i;
+
+/** Whether a device uses the computer's own plain memory rather than dedicated VRAM. */
+export const isSharedMemoryDevice = (device: EngineDevice): boolean =>
+  device.id.startsWith("MTL") || SHARED_GPU_NAME.test(device.name);
+
+/** Whether a graphics card has memory of its own; Apple's chips and integrated GPUs share the computer's. */
 const hasOwnMemory = (devices: readonly EngineDevice[]): boolean =>
-  devices.some(({ id }) => !id.startsWith("MTL"));
+  devices.some((device) => !isSharedMemoryDevice(device));
 
 export function machineMemoryOf(devices: EngineDevice[], totalBytes: number): MachineMemory {
   const totalMiB = Math.round(totalBytes / MIB);
@@ -75,10 +83,10 @@ export function machineMemoryOf(devices: EngineDevice[], totalBytes: number): Ma
 /** Plain memory programs can still get: what is free, and what the system only keeps in case it is read again. */
 export const availableMiB = (): number => process.availableMemory() / MIB;
 
-/** All the memory there is, the graphics cards' own included; Apple's chips share the computer's. */
+/** All the memory there is, the graphics cards' own included; shared-memory GPUs do not add to plain RAM. */
 export const allMemoryMiB = ({ devices, totalMiB }: MachineMemory): number =>
   devices
-    .filter(({ id }) => !id.startsWith("MTL"))
+    .filter((device) => !isSharedMemoryDevice(device))
     .reduce((sum, device) => sum + device.totalMiB, totalMiB);
 
 /** The engine's own limit.
@@ -95,21 +103,26 @@ export function cacheRoomMiB(memory: MachineMemory, needMiB: number): number {
   return Math.round(Math.min(MOST_CACHE_MIB, Math.max(0, room)));
 }
 
-let machine: Promise<MachineMemory> | undefined;
+const machines = new Map<string, Promise<MachineMemory>>();
 
-/** Asked once per process: hardware does not change under a running one. */
-export function machineMemory(): Promise<MachineMemory> {
-  machine ??= (async () => {
-    const server = llamaCppProgram("llama-server");
-    let devices: EngineDevice[] = [];
-    try {
-      if (server) devices = parseDevices(await run(server, ["--list-devices"]));
-    } catch (error) {
-      noteSuppressedError("memory-measure.devices", error, "best-effort");
-    }
-    return machineMemoryOf(devices, os.totalmem());
-  })();
-  return machine;
+/** Asked once per server binary: hardware does not change under a running process. */
+export function machineMemory(engineFile?: string): Promise<MachineMemory> {
+  const server = engineFile?.trim() || llamaCppProgram("llama-server");
+  const cacheKey = server ?? "";
+  let cached = machines.get(cacheKey);
+  if (!cached) {
+    cached = (async () => {
+      let devices: EngineDevice[] = [];
+      try {
+        if (server) devices = parseDevices(await run(server, ["--list-devices"]));
+      } catch (error) {
+        noteSuppressedError("memory-measure.devices", error, "best-effort");
+      }
+      return machineMemoryOf(devices, os.totalmem());
+    })();
+    machines.set(cacheKey, cached);
+  }
+  return cached;
 }
 
 /** The engine reads a table from the disk when it is larger than this (`--lazy-mode auto`).
@@ -119,16 +132,24 @@ const DISK_TABLE_BYTES = 4 * 1024 * MIB;
 const lines = new Map<string, Promise<MemoryLine | null>>();
 let kept: MemoryLines | undefined;
 
+function fitParamsProgram(engineFile?: string): string | null {
+  return llamaCppSibling(engineFile, "llama-fit-params") ?? llamaCppProgram("llama-fit-params");
+}
+
 /** What an installed model needs, asked once per file and engine; null when the engine cannot tell. */
 export function memoryLineOf(
   model: MeasuredFiles,
   /** Tells a replaced file from the one measured. */
-  stamp: string
+  stamp: string,
+  engineFile?: string
 ): Promise<MemoryLine | null> {
-  const key = [model.files[0], stamp, model.tableOnDisk, ...(model.args ?? [])].join("\0");
+  const program = fitParamsProgram(engineFile);
+  const key = [program ?? "", model.files[0], stamp, model.tableOnDisk, ...(model.args ?? [])].join(
+    "\0"
+  );
   const known = lines.get(key);
   if (known) return known;
-  const measured = keptOrMeasured(model, key).then((line) => {
+  const measured = keptOrMeasured(model, key, program).then((line) => {
     if (!line) lines.delete(key);
     return line;
   });
@@ -136,14 +157,17 @@ export function memoryLineOf(
   return measured;
 }
 
-async function keptOrMeasured(model: MeasuredFiles, key: string): Promise<MemoryLine | null> {
-  const program = llamaCppProgram("llama-fit-params");
+async function keptOrMeasured(
+  model: MeasuredFiles,
+  key: string,
+  program: string | null
+): Promise<MemoryLine | null> {
   if (!program) return null;
   kept ??= new MemoryLines();
   const keptKey = `${programStamp(program)}\0${key}`;
   const known = kept.get(keptKey);
   if (known) return known;
-  const line = await measureMemoryLine(model);
+  const line = await measureMemoryLine(model, program);
   if (line) await kept.put(keptKey, line);
   return line;
 }
@@ -161,8 +185,10 @@ export interface MeasuredFiles {
 }
 
 /** Asks the engine's estimator at two lengths. It counts a table it will read from the disk; that is taken off. */
-export async function measureMemoryLine(model: MeasuredFiles): Promise<MemoryLine | null> {
-  const program = llamaCppProgram("llama-fit-params");
+export async function measureMemoryLine(
+  model: MeasuredFiles,
+  program: string | null = llamaCppProgram("llama-fit-params")
+): Promise<MemoryLine | null> {
   const [first] = model.files;
   if (!program || !first) return null;
   const longTokens = Math.min(model.trainedTokens, AUTOMATIC_CONTEXT_TOKENS);

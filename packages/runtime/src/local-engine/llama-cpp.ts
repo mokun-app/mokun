@@ -38,6 +38,19 @@ export function llamaCppProgram(
   return found.find((candidate) => existsSync(candidate)) ?? null;
 }
 
+/** A companion program sitting beside a user-chosen `engineFile`, or null when absent. */
+export function llamaCppSibling(
+  engineFile: string | undefined,
+  program: LlamaCppProgram,
+  platform: NodeJS.Platform = process.platform
+): string | null {
+  const trimmed = engineFile?.trim();
+  if (!trimmed) return null;
+  const file = platform === "win32" ? `${program}.exe` : program;
+  const candidate = path.join(path.dirname(trimmed), file);
+  return existsSync(candidate) ? candidate : null;
+}
+
 /** llama.cpp takes any start option from the environment too; only those Mokun passes count. */
 export function engineEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return Object.fromEntries(

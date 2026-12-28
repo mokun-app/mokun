@@ -47,6 +47,10 @@ export class LocalEngineGateway implements ProviderGateway {
   private inner: OpenAICompatibleGateway;
   private innerUrl: string;
   private listed: KnownModelCatalog | undefined;
+  private lastModels: InstalledModel[] = [];
+  private configPatch:
+    | Partial<Pick<ProviderConfig, "requestTimeoutMs" | "maxRetries" | "streamIdleTimeoutMs">>
+    | undefined;
 
   constructor(
     private readonly engine: LocalEngine,
@@ -59,7 +63,9 @@ export class LocalEngineGateway implements ProviderGateway {
 
   private gatewayFor(baseUrl: string): OpenAICompatibleGateway {
     describeEndpointModelsBy(baseUrl, (modelId) => this.describe(modelId));
-    return this.gatewayAt(baseUrl);
+    const gateway = this.gatewayAt(baseUrl);
+    if (this.configPatch) gateway.updateConfig?.(this.configPatch);
+    return gateway;
   }
 
   /** The gateway of the address the engine really has: another program may have taken its port. */
@@ -67,12 +73,16 @@ export class LocalEngineGateway implements ProviderGateway {
     if (baseUrl !== this.innerUrl) {
       this.innerUrl = baseUrl;
       this.inner = this.gatewayFor(baseUrl);
+      for (const model of this.lastModels) {
+        if (!getServingModelDescriptor(this.innerUrl, model.id)) this.record(model);
+      }
     }
     return this.inner;
   }
 
   async listModels(): Promise<ProviderModel[]> {
     const models = await this.engine.models(this.settings);
+    this.lastModels = models;
     for (const model of models) {
       // What a model can do is in its file; how long a conversation it holds is worked out when asked.
       if (!getServingModelDescriptor(this.innerUrl, model.id)) this.record(model);
@@ -171,12 +181,13 @@ export class LocalEngineGateway implements ProviderGateway {
 
   /** The models are files: they are there whether or not an engine runs. */
   ping(): Promise<boolean> {
-    return Promise.resolve(this.engine.available());
+    return Promise.resolve(this.engine.available(this.settings));
   }
 
   updateConfig(
     patch: Partial<Pick<ProviderConfig, "requestTimeoutMs" | "maxRetries" | "streamIdleTimeoutMs">>
   ): void {
+    this.configPatch = { ...this.configPatch, ...patch };
     this.inner.updateConfig(patch);
   }
 

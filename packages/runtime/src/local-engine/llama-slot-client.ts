@@ -32,7 +32,7 @@ export const IDLE_WAIT_MS = 8_000;
  * Save/restore can write gigabytes — allow longer than erase. A safety cap on a transfer sized by the KV state, not a latency, so it is not learned.
  * @provenance cap
  */
-const PERSIST_TIMEOUT_MS = 120_000;
+export const PERSIST_TIMEOUT_MS = 120_000;
 
 /** Marks a transport failure (no connection, abort, deadline) the server never answered. */
 export const UNAVAILABLE_PREFIX = "unavailable";
@@ -72,6 +72,9 @@ function classifySlotHttpError(status: number, body: unknown): string {
   const message = slotErrorMessageFromBody(body);
   // llama.cpp states "not supported" / multimodal only as prose; there is no code field.
   if (/not supported|multimodal/i.test(message)) return `unsupported (${status})`;
+  if (status === 503 || /\bbusy\b|is processing|slot.*in use/i.test(message)) {
+    return `busy (${status})`;
+  }
   return `HTTP ${status}`;
 }
 
