@@ -325,6 +325,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.always_on": "{label} で常に許可",
   "ask.card.always_prefix": "{first} で始まるコマンド",
   "ask.card.always_prefix_more": "{first} で始まるコマンドとその他 {count} 件",
+  "ask.card.always_program": "{programs} を使うすべてのコマンド",
   "ask.card.always_mcp_tool": "このツール：{tool}",
   "ask.card.always_mode": "このチャットで編集を許可",
   "ask.card.help_path": "{folder} への書き込みを常に許可",
@@ -336,6 +337,8 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.help_browser_control":
     "{label} でのクリック、文字入力、スクリプトの実行を常に許可します。「設定 › 許可するコマンド › 権限ルール」から削除できます。",
   "ask.card.help_prefix": "常に許可：{commands}",
+  "ask.card.help_program":
+    "どのプロジェクトでも、{programs} を使うコマンドは確認なしで実行されます。破壊的なコマンドや認証情報に触れるコマンドは引き続き確認します。",
   "ask.card.help_mcp_tool": "この MCP ツールを常に許可",
   "ask.card.help_mode": "このチャットを「編集を許可」に切り替えます",
   "ask.field.yes": "はい",

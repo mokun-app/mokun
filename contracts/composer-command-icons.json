@@ -165,6 +165,12 @@
       "surfaces": ["code"]
     },
     {
+      "id": "init",
+      "iconKey": "explain",
+      "category": "Code",
+      "surfaces": ["code"]
+    },
+    {
       "id": "plan",
       "iconKey": "plan",
       "category": "Analyze",

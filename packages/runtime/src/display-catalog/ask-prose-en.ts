@@ -318,6 +318,7 @@ export const ASK_PROSE_EN = {
   "ask.card.always_on": "Always on {label}",
   "ask.card.always_prefix": "Commands starting with {first}",
   "ask.card.always_prefix_more": "Commands starting with {first} and {count} more",
+  "ask.card.always_program": "All commands with {programs}",
   "ask.card.always_mcp_tool": "This tool: {tool}",
   "ask.card.always_mode": "Allow edits in this chat",
   "ask.card.help_path": "Always allow writes in {folder}",
@@ -329,6 +330,8 @@ export const ASK_PROSE_EN = {
   "ask.card.help_browser_control":
     "Always allow clicks, typing and scripts on {label}. Remove it in Settings › Shell › Permission rules.",
   "ask.card.help_prefix": "Always allow: {commands}",
+  "ask.card.help_program":
+    "Mokun no longer asks about any command with {programs}, in any project. Destructive ones and anything touching credentials still ask.",
   "ask.card.help_mcp_tool": "Always allow this MCP tool",
   "ask.card.help_mode": "Switches this chat to Accept edits",
   "ask.field.yes": "Yes",

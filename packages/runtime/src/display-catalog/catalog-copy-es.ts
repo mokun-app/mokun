@@ -163,6 +163,10 @@ export const CATALOG_COPY_ES: CatalogCopy = {
       detail: "Inspeccionar inyecciones, permisos, secretos, autenticación y fugas de datos"
     },
     commit: { label: "Preparar commit", detail: "Resumir el diff y proponer un mensaje de commit" },
+    init: {
+      label: "Instrucciones del proyecto",
+      detail: "Escribir o actualizar AGENTS.md para este proyecto"
+    },
     plan: { label: "Planificar", detail: "Supuestos, pasos, riesgos y validación" },
     prototype: {
       label: "Prototipo",

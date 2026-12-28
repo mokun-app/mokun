@@ -264,6 +264,16 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
       "Prepare the current work for commit: summarize the diff, flag risks or unrelated changes, propose a concise commit message, and do not stage or commit unless explicitly asked."
   },
   {
+    id: "init",
+    iconKey: "explain",
+    label: "Project instructions",
+    category: "Code",
+    detail: "Write or update AGENTS.md for this project",
+    surfaces: ["code"],
+    instruction:
+      "Write the project's instructions for coding agents to AGENTS.md at the project root. If that file or another agent instruction file exists, keep what is still true and improve it rather than starting over. Read the manifests, build and test configuration, CI and the main source folders first, and state only what they show: the commands to build, test, lint and run a single test, the parts of the project and how they work together, and conventions that differ from what is usual. Leave out generic advice and anything a listing of the folder already tells. Keep it short."
+  },
+  {
     id: "plan",
     iconKey: "plan",
     label: "Plan",

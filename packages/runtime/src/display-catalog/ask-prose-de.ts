@@ -334,6 +334,7 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.card.always_on": "Immer auf {label}",
   "ask.card.always_prefix": "Befehle, die mit {first} beginnen",
   "ask.card.always_prefix_more": "Befehle, die mit {first} beginnen, und {count} weitere",
+  "ask.card.always_program": "Alle Befehle mit {programs}",
   "ask.card.always_mcp_tool": "Dieses Tool: {tool}",
   "ask.card.always_mode": "Änderungen in diesem Chat erlauben",
   "ask.card.help_path": "Schreibzugriffe in {folder} immer erlauben",
@@ -345,6 +346,8 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.card.help_browser_control":
     "Klicks, Eingaben und Skripte auf {label} immer erlauben. Lässt sich unter Einstellungen › Shell › Berechtigungsregeln wieder entfernen.",
   "ask.card.help_prefix": "Immer erlauben: {commands}",
+  "ask.card.help_program":
+    "Mokun fragt bei keinem Befehl mit {programs} mehr nach, in keinem Projekt. Zerstörende Befehle und Zugriffe auf Zugangsdaten fragen weiter.",
   "ask.card.help_mcp_tool": "Dieses MCP-Tool immer erlauben",
   "ask.card.help_mode": "Schaltet diesen Chat auf „Änderungen annehmen“ um",
   "ask.field.yes": "Ja",

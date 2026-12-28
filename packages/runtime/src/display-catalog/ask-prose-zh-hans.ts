@@ -300,6 +300,7 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.card.always_on": "在 {label} 上始终允许",
   "ask.card.always_prefix": "以 {first} 开头的命令",
   "ask.card.always_prefix_more": "以 {first} 开头的命令及另外 {count} 项",
+  "ask.card.always_program": "所有使用 {programs} 的命令",
   "ask.card.always_mcp_tool": "此工具：{tool}",
   "ask.card.always_mode": "在此聊天中允许编辑",
   "ask.card.help_path": "始终允许在 {folder} 中写入",
@@ -310,6 +311,8 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.card.help_browser_control":
     "始终允许在 {label} 上点击、输入文字和运行脚本。可在“设置 › Shell › 权限规则”中移除。",
   "ask.card.help_prefix": "始终允许：{commands}",
+  "ask.card.help_program":
+    "在任何项目中，使用 {programs} 的命令都不再询问。破坏性命令和涉及凭据的命令仍会询问。",
   "ask.card.help_mcp_tool": "始终允许此 MCP 工具",
   "ask.card.help_mode": "将此聊天切换为“接受编辑”",
   "ask.field.yes": "是",

@@ -330,6 +330,7 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.card.always_on": "Siempre en {label}",
   "ask.card.always_prefix": "Comandos que empiezan con {first}",
   "ask.card.always_prefix_more": "Comandos que empiezan con {first} y {count} más",
+  "ask.card.always_program": "Todos los comandos con {programs}",
   "ask.card.always_mcp_tool": "Esta herramienta: {tool}",
   "ask.card.always_mode": "Permitir ediciones en este chat",
   "ask.card.help_path": "Permitir siempre escrituras en {folder}",
@@ -341,6 +342,8 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.card.help_browser_control":
     "Permitir siempre clics, escritura y scripts en {label}. Puedes quitar esta regla en Ajustes › Shell › Reglas de permisos.",
   "ask.card.help_prefix": "Permitir siempre: {commands}",
+  "ask.card.help_program":
+    "Mokun ya no pregunta por ningún comando con {programs}, en ningún proyecto. Los destructivos y los que tocan credenciales siguen preguntando.",
   "ask.card.help_mcp_tool": "Permitir siempre esta herramienta MCP",
   "ask.card.help_mode": "Cambia este chat a Aceptar ediciones",
   "ask.field.yes": "Sí",

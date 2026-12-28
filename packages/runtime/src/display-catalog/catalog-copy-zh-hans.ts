@@ -133,6 +133,7 @@ export const CATALOG_COPY_ZH_HANS: CatalogCopy = {
     explain: { label: "解释", detail: "结合依据清晰解释代码、文件或概念" },
     security: { label: "安全", detail: "检查注入、权限、密钥、认证和数据泄露" },
     commit: { label: "准备提交", detail: "总结差异并建议提交信息" },
+    init: { label: "项目说明", detail: "为此项目编写或更新 AGENTS.md" },
     plan: { label: "计划", detail: "假设、步骤、风险和验证" },
     prototype: { label: "原型", detail: "可用的交互原型或设计演示" },
     handoff: { label: "稍后继续", detail: "包含文件、当前状态和后续步骤的续作摘要" }

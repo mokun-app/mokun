@@ -148,6 +148,7 @@ export const CATALOG_COPY_JA: CatalogCopy = {
       detail: "インジェクション、権限、シークレット、認証、データ漏えいを調査"
     },
     commit: { label: "コミット準備", detail: "差分を要約してコミットメッセージを提案" },
+    init: { label: "プロジェクトの指示", detail: "このプロジェクトの AGENTS.md を作成または更新" },
     plan: { label: "プラン", detail: "前提、手順、リスク、検証" },
     prototype: { label: "プロトタイプ", detail: "操作できるプロトタイプやデザインデモ" },
     handoff: { label: "あとで続ける", detail: "ファイル、状況、次のステップをまとめた再開用の要約" }

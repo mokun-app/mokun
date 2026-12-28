@@ -178,6 +178,10 @@ export const CATALOG_COPY_FR: CatalogCopy = {
       label: "Préparer le commit",
       detail: "Résumer le diff et proposer un message de commit"
     },
+    init: {
+      label: "Instructions du projet",
+      detail: "Rédiger ou mettre à jour AGENTS.md pour ce projet"
+    },
     plan: { label: "Plan", detail: "Hypothèses, étapes, risques et validation" },
     prototype: {
       label: "Prototype",

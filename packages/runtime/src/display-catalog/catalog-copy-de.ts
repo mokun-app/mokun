@@ -166,6 +166,10 @@ export const CATALOG_COPY_DE: CatalogCopy = {
       label: "Commit vorbereiten",
       detail: "Diff zusammenfassen und Commit-Nachricht vorschlagen"
     },
+    init: {
+      label: "Projektanweisungen",
+      detail: "AGENTS.md für dieses Projekt schreiben oder aktualisieren"
+    },
     plan: { label: "Planen", detail: "Annahmen, Schritte, Risiken und Prüfung" },
     prototype: { label: "Prototyp", detail: "Nutzbarer Interaktionsprototyp oder Design-Demo" },
     handoff: {

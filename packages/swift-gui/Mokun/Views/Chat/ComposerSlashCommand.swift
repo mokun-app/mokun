@@ -184,6 +184,7 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
         stub("test", "Code", "test"), stub("verify", "Code", "verify"),
         stub("refactor", "Code", "refactor"), stub("explain", "Analyze", "explain"),
         stub("security", "Code", "security"), stub("commit", "Code", "commit"),
+        stub("init", "Code", "explain"),
         stub("plan", "Analyze", "plan"), stub("prototype", "Create", "prototype"),
         stub("handoff", "Analyze", "continue")
     ]
