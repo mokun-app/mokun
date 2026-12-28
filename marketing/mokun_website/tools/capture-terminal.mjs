@@ -4,11 +4,12 @@
 //
 //   npm run build && npm run tui:build
 //   node marketing/mokun_website/tools/capture-terminal.mjs
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import sharp from "sharp";
@@ -142,12 +143,16 @@ function stage(port) {
   return { home, project };
 }
 
-/** Ends the runtime the client started for the invented project, and only that one. */
-function endRuntime(project) {
-  try {
-    execFileSync("pkill", ["-f", `host/dist/bin.js.*${project}`]);
-  } catch {
-    // None is left.
+/**
+ * Ends the runtime the client started for the invented project, and only that one. Waits until it
+ * is gone: a runtime that is still closing writes its folders again after they were removed.
+ */
+async function endRuntime(project) {
+  const runtime = `host/dist/bin.js.*${project}`;
+  const isLeft = (tool) => spawnSync(tool, ["-f", runtime]).status === 0;
+  if (!isLeft("pkill")) return;
+  for (const deadline = Date.now() + WAIT; isLeft("pgrep"); await setTimeout(200)) {
+    if (Date.now() > deadline) throw new Error(`The runtime of ${project} does not end.`);
   }
 }
 
@@ -176,8 +181,8 @@ async function record({ name, theme, cells: [cols, rows], port, out }) {
     );
     await once(client, "exit");
   } finally {
-    endRuntime(project);
     model.kill();
+    await endRuntime(project);
     rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
   }
 }
