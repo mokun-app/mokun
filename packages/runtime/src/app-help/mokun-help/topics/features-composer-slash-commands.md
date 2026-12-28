@@ -28,7 +28,7 @@ Type `/` in the composer. Built-in commands (from `packages/runtime/src/agent/co
 | `/verify`     | Code     | End-to-end verification                                                                              |
 | `/refactor`   | Code     | Structure without behavior change                                                                    |
 | `/security`   | Code     | Security inspection                                                                                  |
-| `/commit`     | Code     | Splits the changes into self-contained commits in dependency order and makes them after one approval |
+| `/commit`     | Code     | Splits the changes into self-contained commits and makes them; asks once if your repo runs its hooks |
 | `/init`       | Code     | Write or update the project's AGENTS.md                                                              |
 
 `Code` commands appear only in code mode. The same palette also lists installed skills, markdown command files (`.mokun/commands/`, read-only `.claude/commands/`, plugin commands) and MCP prompts as `/mcp__<server>__<prompt>`.
