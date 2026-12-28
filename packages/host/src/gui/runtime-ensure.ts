@@ -97,7 +97,12 @@ function attachTo(
   return {
     ok: true,
     ready: readyLine(lease, health, lease.pid !== startedPid),
-    ...(drift ? { warning: `attached to a runtime of another build (${lease.buildHash})` } : {})
+    ...(drift
+      ? {
+          warning:
+            "this project is still open in another build of Mokun; close it there to use this one"
+        }
+      : {})
   };
 }
 
