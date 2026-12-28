@@ -18,6 +18,7 @@ import { INLINE_WIDGET_TOOLS_DISPLAY } from "./definitions/inline-widget-tools.d
 import { MCP_TASK_TOOLS_DISPLAY } from "./definitions/mcp-task-tools.display.js";
 import { MEMORY_TOOLS_DISPLAY } from "./definitions/memory-tools.display.js";
 import { NAVIGATE_TOOL_SCHEMAS_DISPLAY } from "./definitions/navigate-tool-schemas.display.js";
+import { DEBUG_TOOLS_DISPLAY } from "./definitions/debug-tools.display.js";
 import { NOTEBOOK_TOOL_SCHEMAS_DISPLAY } from "./definitions/notebook-tool-schemas.display.js";
 import { PRESENTATION_TOOLS_DISPLAY } from "./definitions/presentation-tools.display.js";
 import { PROJECT_KNOWLEDGE_TOOLS_DISPLAY } from "./definitions/project-knowledge-tools.display.js";
@@ -57,6 +58,7 @@ export const BUILTIN_TOOL_DISPLAY: Readonly<Record<string, ToolDisplayCard>> = {
   ...MCP_TASK_TOOLS_DISPLAY,
   ...MEMORY_TOOLS_DISPLAY,
   ...NAVIGATE_TOOL_SCHEMAS_DISPLAY,
+  ...DEBUG_TOOLS_DISPLAY,
   ...NOTEBOOK_TOOL_SCHEMAS_DISPLAY,
   ...PRESENTATION_TOOLS_DISPLAY,
   ...PROJECT_KNOWLEDGE_TOOLS_DISPLAY,

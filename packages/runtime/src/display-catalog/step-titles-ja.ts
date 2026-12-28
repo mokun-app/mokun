@@ -61,6 +61,7 @@ export const STEP_TITLES_JA: StepTitleTable = {
   asset_check: "画像とファイルをチェックしました",
   bootstrap: "プロジェクトを準備しました",
   project_map: "プロジェクトマップを作成しました",
+  debugged: "デバッガを使用しました",
   analysis: "分析を実行しました",
   starting: "タスクを開始中",
   background: "バックグラウンドで実行中",

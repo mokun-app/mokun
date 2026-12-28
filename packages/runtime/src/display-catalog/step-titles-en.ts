@@ -65,6 +65,7 @@ export const STEP_TITLES_EN = {
   asset_check: "Checked images and files",
   bootstrap: "Set up the project",
   project_map: "Mapped the project",
+  debugged: "Used the debugger",
   analysis: "Ran an analysis",
   starting: "Starting a task",
   background: "Running in the background",

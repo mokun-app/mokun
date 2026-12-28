@@ -1,6 +1,4 @@
-import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
-import os from "node:os";
-import { buildUserToolEnv } from "../platform/user-tool-env.js";
+import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import {
   describeCut,
   opClass,
@@ -9,7 +7,12 @@ import {
   type DeadlineBounds,
   type OpClass
 } from "../utils/learned-deadline.js";
-import { getShellSandboxRuntimeConfig, resolveShellSpawnPlan } from "../sandbox/index.js";
+import {
+  NoToolServerSandboxError,
+  spawnToolServer,
+  type ToolServerSpawnOptions
+} from "../sandbox/spawn-tool-server.js";
+import { encodeFrame, FrameReader } from "../utils/content-length-frames.js";
 import { noteSuppressedError, unknownErrorMessage } from "../utils/unknown-error.js";
 
 /**
@@ -62,20 +65,10 @@ export class LspSandboxUnavailableError extends Error {
   }
 }
 
-export interface JsonRpcSpawnOptions {
-  command: string;
-  args?: string[];
-  cwd?: string;
-  env?: Record<string, string>;
-  /**
-   * The workspace the server is contained to. Language servers execute project
-   * code (tsserver plugins, build scripts, proc macros), so every spawn takes
-   * the shell sandbox plan and a plan without an OS sandbox is refused.
-   */
-  sandboxWorkspace: string;
-  /** Read-only host paths the server needs (its install dir, toolchain). */
-  extraReadOnlyPaths?: string[];
-}
+export type JsonRpcSpawnOptions = Omit<
+  ToolServerSpawnOptions,
+  "approvedOutsideSandbox" | "detached"
+>;
 
 /** Answers a server→client request; the return value is the JSON-RPC result. */
 export type RequestHandler = (params: unknown) => unknown;
@@ -108,11 +101,6 @@ const KILL_GRACE_MS = 2_000;
 
 export class JsonRpcStdioTransport {
   private proc: ChildProcessWithoutNullStreams | null = null;
-  /** Received bytes not yet parsed; joined once a whole frame has arrived. */
-  private chunks: Buffer[] = [];
-  private buffered = 0;
-  /** Bytes the frame being received needs in total; 0 while its header is incomplete. */
-  private frameBytesNeeded = 0;
   private nextId = 1;
   private pending = new Map<number, PendingRequest>();
   private notificationHandlers = new Map<string, (params: unknown) => void>();
@@ -146,48 +134,12 @@ export class JsonRpcStdioTransport {
     if (this.proc && !this.closed) return;
     this.closed = false;
     this.deathReason = null;
-    this.chunks = [];
-    this.buffered = 0;
-    this.frameBytesNeeded = 0;
     this.stderrTail = "";
-    const systemTmpDir = os.tmpdir();
-    // Language servers can execute project code (build scripts, proc macros,
-    // tsserver plugins) with no consent prompt, so they get the same child
-    // environment as shell tools: the login-shell toolchain PATH, never the
-    // runtime's IPC tokens or provider credentials.
-    const env = {
-      ...buildUserToolEnv(),
-      TMPDIR: systemTmpDir,
-      TEMP: systemTmpDir,
-      TMP: systemTmpDir,
-      ...(options.env ?? {})
-    };
-    const argv = [options.command, ...(options.args ?? [])];
-    const plan = resolveShellSpawnPlan({
-      command: argv.join(" "),
-      workspaceRoot: options.sandboxWorkspace,
-      env,
-      wrapCommand: (command) => command,
-      transport: "pipe",
-      directArgv: argv,
-      ...(options.extraReadOnlyPaths ? { extraReadOnlyPaths: options.extraReadOnlyPaths } : {})
-    });
-    // Sandbox mode "off" is the user's own opt-out, as for the unattended auto-runs.
-    if (!plan.sandboxed && getShellSandboxRuntimeConfig().mode !== "off") {
-      throw new LspSandboxUnavailableError(plan.passthroughReason);
-    }
-    const proc = spawn(plan.argv[0] ?? options.command, plan.argv.slice(1), {
-      cwd: options.cwd ?? process.cwd(),
-      env: plan.env,
-      stdio: ["pipe", "pipe", "pipe"]
-    });
+    const proc = startServer(options);
     this.proc = proc;
 
-    proc.stdout.on("data", (chunk: Buffer) => {
-      this.chunks.push(chunk);
-      this.buffered += chunk.length;
-      if (this.buffered >= this.frameBytesNeeded) this.drainBuffer();
-    });
+    const frames = new FrameReader((body) => this.handleMessage(body));
+    proc.stdout.on("data", (chunk: Buffer) => frames.push(chunk));
     // An undrained stderr pipe fills (~64 KB) and blocks the server on its next log line.
     proc.stderr.on("data", (chunk: Buffer) => {
       this.stderrTail = (this.stderrTail + chunk.toString("utf8")).slice(-STDERR_TAIL_CHARS);
@@ -287,40 +239,7 @@ export class JsonRpcStdioTransport {
 
   private writeMessage(message: JsonRpcMessage): void {
     if (!this.proc?.stdin.writable) return;
-    const body = JSON.stringify(message);
-    const frame = `Content-Length: ${Buffer.byteLength(body, "utf8")}\r\n\r\n${body}`;
-    this.proc.stdin.write(frame, "utf8");
-  }
-
-  private drainBuffer(): void {
-    let buffer = this.chunks.length === 1 ? this.chunks[0]! : Buffer.concat(this.chunks);
-    while (true) {
-      const headerEnd = buffer.indexOf("\r\n\r\n");
-      if (headerEnd < 0) {
-        this.frameBytesNeeded = 0;
-        break;
-      }
-
-      const header = buffer.subarray(0, headerEnd).toString("utf8");
-      const match = /Content-Length:\s*(\d+)/i.exec(header);
-      if (!match?.[1]) {
-        buffer = buffer.subarray(headerEnd + 4);
-        continue;
-      }
-
-      const contentLength = Number.parseInt(match[1], 10);
-      const bodyStart = headerEnd + 4;
-      if (buffer.length < bodyStart + contentLength) {
-        this.frameBytesNeeded = bodyStart + contentLength;
-        break;
-      }
-
-      const body = buffer.subarray(bodyStart, bodyStart + contentLength).toString("utf8");
-      buffer = buffer.subarray(bodyStart + contentLength);
-      this.handleMessage(body);
-    }
-    this.chunks = buffer.length > 0 ? [buffer] : [];
-    this.buffered = buffer.length;
+    this.proc.stdin.write(encodeFrame(message), "utf8");
   }
 
   private handleMessage(raw: string): void {
@@ -382,6 +301,17 @@ export class JsonRpcStdioTransport {
       pending.reject(error);
     }
     this.pending.clear();
+  }
+}
+
+function startServer(options: JsonRpcSpawnOptions): ChildProcessWithoutNullStreams {
+  try {
+    return spawnToolServer(options);
+  } catch (error) {
+    if (error instanceof NoToolServerSandboxError) {
+      throw new LspSandboxUnavailableError(error.reason);
+    }
+    throw error;
   }
 }
 

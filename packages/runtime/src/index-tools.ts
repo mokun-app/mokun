@@ -17,6 +17,7 @@ export {
   type WorkspaceWriteOptions
 } from "./tools/workspace/workspace-write.js";
 export { rgSearch, rgGlob } from "./tools/ripgrep.js";
+export { DebugSessionHost } from "./debugger/debug-session-host.js";
 export { AnalysisKernelHost } from "./tools/run-analysis/run-analysis-kernel.js";
 export {
   astGrepSearch,

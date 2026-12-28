@@ -27,14 +27,14 @@ import {
   buildWebToolDeps,
   dispatchAnalysisTool,
   dispatchDeliverableEditTools,
-  dispatchKnowledgeTools
+  dispatchKnowledgeTools,
+  type KeptProgramDeps
 } from "./builtin-research-dispatch.js";
 import { type SandboxRootSource } from "../../sandbox-roots.js";
 import { type SessionMessageToolDeps } from "./session-message-tool-handlers.js";
 import { type McpCapabilityToolDeps } from "./mcp-capability-tool-handlers.js";
 import type { ResearchSearchSource } from "../../research-search-source.js";
 import { handleTodoToolCall } from "./todo-tool-handlers.js";
-import { type AnalysisKernelDeps } from "./analysis-tool-handlers.js";
 import type { MemoryService } from "../../../memory/memory-service.js";
 import { notifyWorkspaceAgentEdit } from "../../workspace/workspace-tools.js";
 import { toolCallIsReadOnly } from "../../tool-effects.js";
@@ -67,7 +67,7 @@ import type { WebFetchPageResult } from "../../web/web-fetch-result.js";
 import type { SkillLoadAck } from "./skill-loader-tool-handlers.js";
 
 export interface BuiltinToolExecutorDeps
-  extends SandboxRootSource, SessionMessageToolDeps, AnalysisKernelDeps, WorkbenchToolDeps {
+  extends SandboxRootSource, SessionMessageToolDeps, KeptProgramDeps, WorkbenchToolDeps {
   workspaceRoot: string;
   preferredEditFormat?: import("../../workspace-write/edit-guidance.js").PreferredEditFormat;
   webSearch: {

@@ -56,6 +56,7 @@ export const RUNTIME_LAYERS = [
       "workspace",
       "sandbox",
       "lsp",
+      "debugger",
       "agent/dialect"
     ]
   },

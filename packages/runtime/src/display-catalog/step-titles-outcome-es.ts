@@ -59,6 +59,8 @@ export const STEP_TITLES_OUTCOME_ES: StepOutcomeTitleTable = {
   cancelled_bootstrap: "Configuración del proyecto cancelada",
   failed_project_map: "No se pudo crear el mapa del proyecto",
   cancelled_project_map: "Creación del mapa del proyecto cancelada",
+  failed_debug: "Error al depurar",
+  cancelled_debug: "Depuración cancelada",
   failed_analysis: "Falló el análisis",
   cancelled_analysis: "Análisis cancelado",
   failed_git: "No se pudo trabajar con el historial del proyecto",

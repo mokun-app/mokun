@@ -23,6 +23,7 @@ import {
   removeSessionScratch,
   unregisterActiveSessionWriteScope,
   AnalysisKernelHost,
+  DebugSessionHost,
   BrowserPaneBaselines,
   BrowserPaneHost,
   captureBaselinesOnFirstWrite,
@@ -84,6 +85,8 @@ export interface SessionScope {
   readonly codeRepairSession: CodeRepairSession;
   /** This conversation's run_analysis kernel (variables persist between calls). */
   readonly analysisKernels: AnalysisKernelHost;
+  /** The program this conversation has in the debugger, if any. */
+  readonly debugSessions: DebugSessionHost;
   /** What this chat's user allowed for the shell: command prefixes, sandbox widenings. Ends with the chat. */
   readonly shellGrants: SessionShellGrants;
   /** This conversation's persistent browser (the browser pane; launched on first use). */
@@ -293,6 +296,7 @@ export function disposeSessionScope(
   scope.skillService.release();
   scope.memoryInjector?.release();
   scope.analysisKernels.dispose();
+  scope.debugSessions.dispose();
   scope.shellGrants.dispose();
   void scope.browserPane.dispose();
   void scope.chromeBrowserPane.dispose();

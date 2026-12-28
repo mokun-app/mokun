@@ -1,6 +1,7 @@
 import type { BuiltinToolExecutorDeps } from "./builtin-tool-executor.js";
-import { handleAnalysisTool } from "./analysis-tool-handlers.js";
+import { handleAnalysisTool, type AnalysisKernelDeps } from "./analysis-tool-handlers.js";
 import type { BuiltinCallScope } from "./builtin-control-dispatch.js";
+import { handleDebugTool, type DebugToolDeps } from "./debug-tool-handlers.js";
 import { deliverableCheckpointOf } from "./builtin-deliverable-dispatch.js";
 import { handleEditDocumentTool } from "./edit-document-tool-handler.js";
 import { handleMemoryTool } from "./memory-tool-handlers.js";
@@ -35,19 +36,25 @@ export function buildWebToolDeps(
   };
 }
 
-/** `run_analysis` and its kernels. */
-export function dispatchAnalysisTool(
+/** What the tools keep of a chat between calls: its analysis kernels and its debugger. */
+export interface KeptProgramDeps extends AnalysisKernelDeps, DebugToolDeps {}
+
+/** Tools whose program keeps running between calls: `debug_program`, and `run_analysis` with its kernels. */
+export async function dispatchAnalysisTool(
   name: string,
   args: Record<string, unknown>,
   deps: Pick<
     BuiltinToolExecutorDeps,
     | "analysisKernels"
     | "checkpointManager"
+    | "debugSessions"
     | "getAttachmentDocumentPaths"
     | "getLatestAttachmentDocumentPath"
   >,
   scope: BuiltinCallScope
 ): Promise<string | null> {
+  const debugResult = await handleDebugTool(name, args, scope.workspaceRoot, deps);
+  if (debugResult !== null) return debugResult;
   return handleAnalysisTool(name, args, {
     workspaceRoot: scope.workspaceRoot,
     grants: scope.grants,

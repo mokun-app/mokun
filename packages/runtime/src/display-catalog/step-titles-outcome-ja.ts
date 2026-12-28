@@ -59,6 +59,8 @@ export const STEP_TITLES_OUTCOME_JA: StepOutcomeTitleTable = {
   cancelled_bootstrap: "プロジェクトの準備を中止しました",
   failed_project_map: "プロジェクトマップを作成できませんでした",
   cancelled_project_map: "プロジェクトマップの作成を中止しました",
+  failed_debug: "デバッグに失敗しました",
+  cancelled_debug: "デバッグを中止しました",
   failed_analysis: "分析に失敗しました",
   cancelled_analysis: "分析を中止しました",
   failed_git: "プロジェクトの履歴を操作できませんでした",

@@ -57,6 +57,8 @@ export const STEP_TITLES_OUTCOME_EN = {
   cancelled_bootstrap: "Stopped setting up the project",
   failed_project_map: "Couldn’t build the project map",
   cancelled_project_map: "Stopped building the project map",
+  failed_debug: "Debugging failed",
+  cancelled_debug: "Stopped debugging",
   failed_analysis: "Analysis failed",
   cancelled_analysis: "Stopped the analysis",
   failed_git: "Couldn’t work with the project history",

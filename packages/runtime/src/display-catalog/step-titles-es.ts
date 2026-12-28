@@ -61,6 +61,7 @@ export const STEP_TITLES_ES: StepTitleTable = {
   asset_check: "Imágenes y archivos comprobados",
   bootstrap: "Proyecto configurado",
   project_map: "Proyecto mapeado",
+  debugged: "Depurador utilizado",
   analysis: "Análisis realizado",
   starting: "Iniciando una tarea",
   background: "En segundo plano",

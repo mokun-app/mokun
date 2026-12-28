@@ -152,7 +152,10 @@ export const DEFAULT_TOOL_RISK_MAP: Record<string, RiskTier> = {
   load_skill: "low",
   read_skill_file: "low",
   mokun_app_status: "low",
-  run_analysis: "low"
+  run_analysis: "low",
+  // Inside the sandbox like run_analysis; a start that leaves it asks by itself
+  // (`debugOwedAsk`).
+  debug_program: "low"
 };
 
 /**

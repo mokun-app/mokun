@@ -153,6 +153,7 @@ export const CODE_DEMAND_ONLY_TOOLS = new Set<string>(["run_analysis"]);
  * grammar only admits offered names, so the model could not follow the voice.
  */
 export const CODE_DEFAULT_DEFERRED_TOOLS = [
+  "debug_program",
   "deep_research",
   "download_file",
   "mokun_app_status",

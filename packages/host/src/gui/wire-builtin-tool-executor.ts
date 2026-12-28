@@ -237,6 +237,7 @@ function conversationDeps(
   | "sessionWriteScope"
   | "sessionMessaging"
   | "analysisKernels"
+  | "debugSessions"
   | keyof ReturnType<typeof browserPanesOf>
   | "userTerminalRoots"
   | "attachImageFromPath"
@@ -256,6 +257,7 @@ function conversationDeps(
     },
     sessionMessaging: sessionMessaging(sessionMessagingHost(ctx, scope)),
     analysisKernels: scope.analysisKernels,
+    debugSessions: scope.debugSessions,
     ...browserPanesOf(scope),
     // The terminal panel runs in the process root; a worktree chat's tools do not.
     userTerminalRoots: () => [ctx.workspaceRoot],

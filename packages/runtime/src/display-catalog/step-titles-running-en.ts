@@ -17,6 +17,7 @@ export const STEP_TITLES_RUNNING_EN = {
   checking_assets: "Checking images and files",
   setting_up_project: "Setting up the project",
   mapping_project: "Mapping the project",
+  debugging: "Debugging",
   running_analysis: "Running an analysis",
   running_task: "Running a task",
   reading_task_output: "Reading task output",

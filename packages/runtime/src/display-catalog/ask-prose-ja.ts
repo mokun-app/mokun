@@ -30,6 +30,8 @@ export const ASK_PROSE_JA: AskProseTable = {
     "`{tool}` がサインイン済みのブラウザセッションで {url} を開こうとしています。確認が必要です。",
   "ask.permission.egress_probe":
     "`{tool}` がサンドボックスの外で Mokun から直接 {url} に接続しようとしています。確認が必要です。",
+  "ask.permission.debug_outside_sandbox":
+    "サンドボックスの外で、デバッガを使って `{program}` を起動しますか？プログラムとその中で評価される式は、このコンピュータへの全アクセス権で実行されます。",
   "ask.permission.unsandboxed_code":
     "`{tool}` がこのコンピュータ上でコードを実行しようとしていますが、OS サンドボックスが有効ではないため実行が制限されません。確認が必要です。",
   "ask.permission.save_project_document":

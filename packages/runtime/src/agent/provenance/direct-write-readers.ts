@@ -187,6 +187,7 @@ export const UNJUDGED_WRITERS: Readonly<Record<string, string>> = {
   read_skill_file: "not judged: copies a skill file into the chat, target path chosen by the model",
   save_project_document: "not judged: copies an existing file into the project",
   workspace_bootstrap_stack: "writes the stack's template files",
+  debug_program: "not judged: what the user's own program writes while it is stepped through",
   run_analysis:
     "not judged: a program's output, target path chosen by the model; a saved script lands under `artifacts/`"
 };

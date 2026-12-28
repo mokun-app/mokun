@@ -145,6 +145,7 @@ export const CODE_RAIL_TITLES: Record<string, ToolRailTitle> = {
     "cancelled_project_map"
   ),
   run_analysis: entry("running_analysis", "analysis", "failed_analysis", "cancelled_analysis"),
+  debug_program: entry("debugging", "debugged", "failed_debug", "cancelled_debug"),
   shell_start: entry("starting", "background", "couldnt_start_task", "cancelled_start_task"),
   shell_task: entry(
     "running_task",

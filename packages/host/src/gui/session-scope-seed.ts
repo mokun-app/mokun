@@ -11,6 +11,7 @@ import {
   loadProjectSandboxGrants,
   saveProjectSandboxGrants,
   AnalysisKernelHost,
+  DebugSessionHost,
   BrowserPaneHost,
   browserPaneDownloadFolder,
   createRecentPagesStore,
@@ -96,6 +97,7 @@ export function createScopeSeed(
     memoryInjector: ctx.memoryInjector?.forSession(),
     hookRunner: ctx.hookRunner?.forSession() ?? null,
     analysisKernels: new AnalysisKernelHost(),
+    debugSessions: new DebugSessionHost(),
     shellGrants: createSessionShellGrants(incognito ? {} : projectSandboxGrantOptions(ctx, init)),
     chromeBrowserPane: createChromeBrowserPaneSlot(ctx, incognito),
     // Incognito: the pane starts signed out and nothing it signs into is kept.

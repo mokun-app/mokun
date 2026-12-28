@@ -147,6 +147,11 @@ const STEP_LABEL_PROSE_FR: StepLabelProseTable = {
   "label.checking_app_status": "vérification de la configuration de Mokun",
   "label.reading_skill_file_path": "lecture du fichier de skill {path}",
   "label.reading_skill_file": "lecture du fichier de skill",
+  "label.debug_launch": "démarrage de {program} dans le débogueur",
+  "label.debugging": "exécution du programme pas à pas",
+  "label.debug_breakpoints": "pose de points d’arrêt",
+  "label.debug_values": "examen des valeurs dans le débogueur",
+  "label.debug_stop": "arrêt du débogueur",
   "label.running_analysis": "analyse en cours",
   "label.searching_project_chats_for":
     "recherche de «\u202f{query}\u202f» dans les chats du projet",

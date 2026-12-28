@@ -8,6 +8,7 @@ import { ARTIFACT_MANAGE_TOOL_SCHEMAS } from "./artifact-manage-tool-schemas.js"
 import { ARTIFACT_FRONTDOOR_TOOL_SCHEMAS } from "./artifact-frontdoor-tool-schemas.js";
 import { WORKSPACE_WRITE_TOOL_SCHEMAS } from "./workspace-write-tool-schemas.js";
 import { CHECKPOINT_TOOL_SCHEMAS } from "./checkpoint-tool-schemas.js";
+import { DEBUG_TOOLS } from "./debug-tools.js";
 import { NOTEBOOK_TOOL_SCHEMAS } from "./notebook-tool-schemas.js";
 
 export const FILE_TOOLS: ProviderToolDefinition[] = [
@@ -19,5 +20,6 @@ export const FILE_TOOLS: ProviderToolDefinition[] = [
   ...ARTIFACT_FRONTDOOR_TOOL_SCHEMAS,
   ...WORKSPACE_WRITE_TOOL_SCHEMAS,
   ...NOTEBOOK_TOOL_SCHEMAS,
+  ...DEBUG_TOOLS,
   ...CHECKPOINT_TOOL_SCHEMAS
 ];

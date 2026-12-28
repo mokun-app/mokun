@@ -30,6 +30,8 @@ export const ASK_PROSE_FR: AskProseTable = {
     "`{tool}` souhaite ouvrir {url} avec votre session de navigateur connectée. Votre confirmation est requise.",
   "ask.permission.egress_probe":
     "`{tool}` souhaite contacter {url} directement depuis Mokun, hors du bac à sable. Votre confirmation est requise.",
+  "ask.permission.debug_outside_sandbox":
+    "Démarrer `{program}` dans le débogueur hors du bac à sable ? Le programme et chaque expression évaluée s’exécutent avec tous vos accès à cet ordinateur.",
   "ask.permission.unsandboxed_code":
     "`{tool}` souhaite exécuter du code sur votre ordinateur, mais aucun bac à sable du système n’est actif ici pour l’isoler. Votre confirmation est requise.",
   "ask.permission.save_project_document":

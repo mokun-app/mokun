@@ -336,7 +336,8 @@ export function validateWriteTarget(
   return validateSandbox(workspaceRoot, relativePath, extraRoots, { access: "write" });
 }
 
-function canonicalExistingPath(targetPath: string): string {
+/** The real path of what exists there, else the path as it is resolved. */
+export function canonicalExistingPath(targetPath: string): string {
   const resolved = path.resolve(targetPath);
   try {
     return realpathSync(resolved);

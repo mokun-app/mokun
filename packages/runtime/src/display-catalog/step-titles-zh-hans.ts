@@ -61,6 +61,7 @@ export const STEP_TITLES_ZH_HANS: StepTitleTable = {
   asset_check: "已检查图片和文件",
   bootstrap: "已搭建项目",
   project_map: "已构建项目地图",
+  debugged: "已使用调试器",
   analysis: "已运行分析",
   starting: "正在启动任务",
   background: "在后台运行",

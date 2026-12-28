@@ -5,6 +5,11 @@ import {
   unsandboxedCodeNeedsApproval,
   withUnsandboxedCodeApproval
 } from "../../tools/approval/unsandboxed-code-approval.js";
+import {
+  debugActionOf,
+  debugLaunchLeavesSandbox,
+  debugProgramLabel
+} from "../../tools/debug-call.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { TOOL_EFFECTS } from "../../tools/tool-effects.js";
 import { externalReadPaths } from "../policy/path-boundary-policy.js";
@@ -199,6 +204,22 @@ function unsandboxedCodeOwedAsk(toolName: string, argumentsJson: string): OwedAs
   };
 }
 
+/** A program the debugger can only start outside the sandbox; the yes holds for that start alone. */
+function debugOwedAsk(
+  toolName: string,
+  argumentsJson: string,
+  workspaceRoot: string | undefined
+): OwedAsk | undefined {
+  const root = currentToolWorkspace()?.root ?? workspaceRoot;
+  if (toolName !== "debug_program" || !root) return undefined;
+  const args = parseNormalizedToolArguments(argumentsJson, { toolName });
+  if (debugActionOf(args) !== "launch" || !debugLaunchLeavesSandbox(args, root)) return undefined;
+  return {
+    phrase: phrase("ask.permission.debug_outside_sandbox", { program: debugProgramLabel(args) }),
+    run: withUnsandboxedCodeApproval
+  };
+}
+
 /**
  * A document kept In context reaches every chat of the project and is
  * read-only for tools afterwards, so saving one is the user's call in every
@@ -290,6 +311,7 @@ export function owedAskOf(
     gitControlOwedAsk(toolName, argumentsJson, workspaceRoot),
     externalReadOwedAsk(toolName, argumentsJson, workspaceRoot),
     unsandboxedCodeOwedAsk(toolName, argumentsJson),
+    debugOwedAsk(toolName, argumentsJson, workspaceRoot),
     projectDocumentOwedAsk(toolName, argumentsJson),
     publishOwedAsk(toolName, argumentsJson, workspaceRoot, risk, mcp)
   ].filter((ask): ask is OwedAsk => ask !== undefined);

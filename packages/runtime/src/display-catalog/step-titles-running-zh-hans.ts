@@ -19,6 +19,7 @@ export const STEP_TITLES_RUNNING_ZH_HANS: StepRunningTitleTable = {
   checking_assets: "正在检查图片和文件",
   setting_up_project: "正在搭建项目",
   mapping_project: "正在构建项目地图",
+  debugging: "正在调试",
   running_analysis: "正在运行分析",
   running_task: "正在运行任务",
   reading_task_output: "正在读取任务输出",

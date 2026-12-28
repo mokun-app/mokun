@@ -19,6 +19,7 @@ export const STEP_TITLES_RUNNING_JA: StepRunningTitleTable = {
   checking_assets: "画像とファイルをチェック中",
   setting_up_project: "プロジェクトを準備中",
   mapping_project: "プロジェクトマップを作成中",
+  debugging: "デバッグ中",
   running_analysis: "分析を実行中",
   running_task: "タスクを実行中",
   reading_task_output: "タスクの出力を読み取り中",

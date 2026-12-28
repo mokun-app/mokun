@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 // The OS sandbox itself is exercised in jsonrpc-stdio-sandbox.test.ts; here the
 // plan is the identity so the transport's own behavior runs on a real child.
-vi.mock("../sandbox/index.js", () => ({
+vi.mock("../sandbox/resolve-shell-spawn-plan.js", () => ({
   resolveShellSpawnPlan: (input: { env: NodeJS.ProcessEnv; directArgv?: string[] }) => ({
     argv: input.directArgv ?? [],
     env: input.env,

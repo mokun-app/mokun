@@ -5,29 +5,37 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-const dir = path.dirname(fileURLToPath(import.meta.url));
+const src = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 function sources(): string[] {
-  return readdirSync(dir).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
+  return ["lsp", "debugger"].flatMap((folder) =>
+    readdirSync(path.join(src, folder))
+      .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
+      .map((file) => `${folder}/${file}`)
+  );
 }
 
 function parse(file: string): ts.SourceFile {
   return ts.createSourceFile(
     file,
-    readFileSync(path.join(dir, file), "utf8"),
+    readFileSync(path.join(src, file), "utf8"),
     ts.ScriptTarget.Latest,
     true
   );
 }
 
-describe("language servers spawn only through the sandbox plan", () => {
-  it("imports child_process and calls spawn only in jsonrpc-stdio.ts (and the npm installer)", () => {
+describe("language servers and debug adapters spawn only through the sandbox plan", () => {
+  it("imports child_process and calls spawn only in the npm installer", () => {
     const offenders: string[] = [];
     for (const file of sources()) {
-      if (file === "jsonrpc-stdio.ts" || file === "installer.ts") continue;
+      if (file === "lsp/installer.ts") continue;
       const sf = parse(file);
       const visit = (node: ts.Node): void => {
-        if (ts.isImportDeclaration(node) && /child_process/.test(node.moduleSpecifier.getText())) {
+        if (
+          ts.isImportDeclaration(node) &&
+          node.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword &&
+          /child_process/.test(node.moduleSpecifier.getText())
+        ) {
           offenders.push(`${file}: child_process import`);
         }
         if (
@@ -43,11 +51,11 @@ describe("language servers spawn only through the sandbox plan", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("JsonRpcStdioTransport.spawn has no branch around the plan", () => {
-    const sf = parse("jsonrpc-stdio.ts");
+  it("the shared spawn has no branch around the plan", () => {
+    const sf = parse("sandbox/spawn-tool-server.ts");
     let body: ts.Block | undefined;
     const find = (node: ts.Node): void => {
-      if (ts.isMethodDeclaration(node) && node.name.getText() === "spawn" && node.body)
+      if (ts.isFunctionDeclaration(node) && node.name?.text === "spawnToolServer" && node.body)
         body = node.body;
       ts.forEachChild(node, find);
     };

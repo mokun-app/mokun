@@ -19,6 +19,7 @@ export const STEP_TITLES_RUNNING_FR: StepRunningTitleTable = {
   checking_assets: "Vérification des images et fichiers",
   setting_up_project: "Mise en place du projet",
   mapping_project: "Cartographie du projet",
+  debugging: "Débogage",
   running_analysis: "Analyse en cours",
   running_task: "Exécution d’une tâche",
   reading_task_output: "Lecture de la sortie de la tâche",

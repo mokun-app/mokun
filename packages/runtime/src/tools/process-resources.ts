@@ -1,7 +1,7 @@
 /**
  * Process-wide resource pools the runtime keeps outside any session scope:
  * background shell tasks, running user-project commands (tests, builds), the workspace change feeds, the file-context watchers,
- * the language servers, the analysis kernels still exiting, the symbol index writes still waiting out their debounce,
+ * the language servers, the debugged programs, the analysis kernels still exiting, the symbol index writes still waiting out their debounce,
  * the warm Chromium sessions of browser verify / render export, and the
  * learned-deadline latency model (pending samples are written on exit).
  *
@@ -17,6 +17,7 @@
 
 import { killLiveUserCommands } from "../sandbox/user-command-supervision.js";
 import { sharedLatencyModel } from "../utils/learned-deadline.js";
+import { killAllDebugSessions } from "../debugger/debug-session-host.js";
 import { shutdownAllLsp } from "../lsp/server-session.js";
 import { flushSymbolIndexes } from "../symbols/symbol-index.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
@@ -62,6 +63,7 @@ const POOLS: readonly ProcessResourcePool[] = [
   { name: "workspace change feeds", dispose: () => stopAllWorkspaceChangeFeeds() },
   { name: "file-context watchers", dispose: () => stopAllFileContextWatchers() },
   { name: "language servers", dispose: () => shutdownAllLsp() },
+  { name: "debugged programs", dispose: () => killAllDebugSessions() },
   {
     name: "symbol indexes",
     dispose: () =>

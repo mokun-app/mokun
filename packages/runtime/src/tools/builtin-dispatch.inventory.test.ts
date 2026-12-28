@@ -98,7 +98,8 @@ const PINNED_ICONS: Record<string, string[]> = {
     "shell_wait",
     "shell_kill",
     "shell_list",
-    "read_terminal"
+    "read_terminal",
+    "debug_program"
   ],
   web: [
     "web_search",

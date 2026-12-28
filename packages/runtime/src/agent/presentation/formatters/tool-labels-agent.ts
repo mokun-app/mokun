@@ -3,6 +3,7 @@
  * family; `undefined` means "not a tool of this family".
  */
 
+import { debugLabelPhrase } from "./tool-labels-debug.js";
 import type { DisplayPhrase } from "../../../contracts/presentation-types.js";
 import { phrase, textPhrase } from "../../../display-catalog/render-phrase.js";
 import { mcpLabelParts, type McpToolParts } from "../mcp-result-records.js";
@@ -22,7 +23,8 @@ export function agentToolLabelPhrase(
   const familyLabel =
     memorySkillLabelPhrase(toolName, parsedArgs) ??
     projectLabelPhrase(toolName, parsedArgs) ??
-    subAgentLabelPhrase(toolName, parsedArgs);
+    subAgentLabelPhrase(toolName, parsedArgs) ??
+    debugLabelPhrase(toolName, parsedArgs);
   if (familyLabel !== undefined) return familyLabel;
   switch (toolName) {
     case "request_user_input":

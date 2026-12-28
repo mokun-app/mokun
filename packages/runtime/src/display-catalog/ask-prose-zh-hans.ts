@@ -27,6 +27,8 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.permission.egress_signed_in":
     "`{tool}` 想借助你当前的浏览器登录状态打开 {url}。这需要你的确认。",
   "ask.permission.egress_probe": "`{tool}` 想由 Mokun 直接访问 {url}（不经沙盒）。这需要你的确认。",
+  "ask.permission.debug_outside_sandbox":
+    "要在沙盒外的调试器中启动 `{program}` 吗？程序以及在其中求值的每个表达式都将以你对这台电脑的完整访问权限运行。",
   "ask.permission.unsandboxed_code":
     "`{tool}` 想在你的电脑上运行代码，但当前未启用系统沙盒，运行不受隔离限制。这需要你的确认。",
   "ask.permission.save_project_document":

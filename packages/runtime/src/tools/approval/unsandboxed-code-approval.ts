@@ -23,7 +23,12 @@ export function unsandboxedCodeNeedsApproval(): boolean {
   return getShellSandboxRuntimeConfig().mode !== "off" && !isOsShellSandboxActive();
 }
 
+/** The user approved this very call to run code without the OS sandbox around it. */
+export function codeOutsideSandboxApproved(): boolean {
+  return approvals.getStore() === true;
+}
+
 /** Whether the running call may execute model code without OS containment. */
 export function unsandboxedCodeAllowed(): boolean {
-  return approvals.getStore() === true || !unsandboxedCodeNeedsApproval();
+  return codeOutsideSandboxApproved() || !unsandboxedCodeNeedsApproval();
 }

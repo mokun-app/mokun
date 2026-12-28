@@ -181,7 +181,7 @@ describe("rules that name a family decide on the call, not on a static tool list
     artifact: { action: "patch", path: "locked/a.html", replacements: [] }
   };
   /** Rows that resolve per call and never write files (they act elsewhere). */
-  const NEVER_WRITING = ["git", "shell_task", "browser", "session"];
+  const NEVER_WRITING = ["git", "shell_task", "browser", "session", "debug_program"];
 
   it("names every row with a resolveCall as writing or never writing", () => {
     const resolving = Object.entries(TOOL_EFFECTS)

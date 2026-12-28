@@ -11,6 +11,7 @@ import { CHAT_PROJECT_TOOLS_ICONS } from "./definitions/chat-project-tools.js";
 import { CHECKPOINT_TOOL_SCHEMAS_ICONS } from "./definitions/checkpoint-tool-schemas.js";
 import { CONVERSATION_OUTLINE_TOOLS_ICONS } from "./definitions/conversation-outline-tools.js";
 import { APP_STATUS_TOOLS_ICONS } from "./definitions/app-status-tools.js";
+import { DEBUG_TOOLS_ICONS } from "./definitions/debug-tools.js";
 import { DOCSYNC_TOOLS_ICONS } from "./definitions/docsync-tools.js";
 import { EDIT_DOCUMENT_TOOLS_ICONS } from "./definitions/edit-document-tools.js";
 import { EMAIL_DRAFT_TOOLS_ICONS } from "./definitions/email-draft-tools.js";
@@ -61,6 +62,7 @@ export const BUILTIN_TOOL_ICONS: Readonly<Record<string, PresentationIcon>> = {
   ...MCP_TASK_TOOLS_ICONS,
   ...MEMORY_TOOLS_ICONS,
   ...NAVIGATE_TOOL_SCHEMAS_ICONS,
+  ...DEBUG_TOOLS_ICONS,
   ...NOTEBOOK_TOOL_SCHEMAS_ICONS,
   ...PRESENTATION_TOOLS_ICONS,
   ...PROJECT_KNOWLEDGE_TOOLS_ICONS,

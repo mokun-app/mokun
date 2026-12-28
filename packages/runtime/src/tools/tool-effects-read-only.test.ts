@@ -449,3 +449,19 @@ describe("write destinations of the builtin writers", () => {
     }
   });
 });
+
+describe("debug_program", () => {
+  const observed = (action: string) => toolCallObservesLiveState("debug_program", { action });
+
+  it("judges a repeated step by where the program got to, not by its arguments", () => {
+    expect(["continue", "step", "pause"].map(observed)).toEqual(["wait", "wait", "wait"]);
+    expect(["variables", "evaluate"].map(observed)).toEqual(["poll", "poll"]);
+    expect(observed("launch")).toBeUndefined();
+  });
+
+  it("counts whatever lets the program run as a call that may change files", () => {
+    const readOnly = (action: string) => toolCallDeclaredReadOnly("debug_program", { action });
+    expect(["launch", "continue", "step", "evaluate", "unknown"].some(readOnly)).toBe(false);
+    expect(["variables", "breakpoints", "pause", "stop"].every(readOnly)).toBe(true);
+  });
+});

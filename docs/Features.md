@@ -95,16 +95,17 @@ Code mode cold-pins its whole tool set; consolidated "frontdoor" tools replace o
 
 ### Write / edit
 
-| Tool                                    | Purpose                                                                                                         |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `workspace_create` / `workspace_append` | Create or overwrite a file; build large files in chunks (~250 lines)                                            |
-| `workspace_replace`                     | Exact-match replace after a read                                                                                |
-| `workspace_edit_anchored`               | Anchor-based edits after an `include_anchors` read (recovery path)                                              |
-| `workspace_replace_symbol`              | Replace whole symbol bodies via AST                                                                             |
-| `workspace_rename_symbol`               | Rename symbol across paths                                                                                      |
-| `workspace_delete` / `workspace_move`   | Delete or move files; a move can rewrite the imports that name the old path (`update_imports`, language server) |
-| `notebook_edit`                         | Edit Jupyter (.ipynb) cells by id/index: replace, insert, delete, retype                                        |
-| `workspace_revert`                      | Revert the agent's own writes from the current submit (conflict-checked)                                        |
+| Tool                                    | Purpose                                                                                                                                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `workspace_create` / `workspace_append` | Create or overwrite a file; build large files in chunks (~250 lines)                                                                                                                             |
+| `workspace_replace`                     | Exact-match replace after a read                                                                                                                                                                 |
+| `workspace_edit_anchored`               | Anchor-based edits after an `include_anchors` read (recovery path)                                                                                                                               |
+| `workspace_replace_symbol`              | Replace whole symbol bodies via AST                                                                                                                                                              |
+| `workspace_rename_symbol`               | Rename symbol across paths                                                                                                                                                                       |
+| `workspace_delete` / `workspace_move`   | Delete or move files; a move can rewrite the imports that name the old path (`update_imports`, language server)                                                                                  |
+| `notebook_edit`                         | Edit Jupyter (.ipynb) cells by id/index: replace, insert, delete, retype                                                                                                                         |
+| `debug_program`                         | Run a Python, Go or compiled program under a real debugger: breakpoints (with conditions), stepping, variables, expressions. Go and compiled programs start outside the sandbox after a question |
+| `workspace_revert`                      | Revert the agent's own writes from the current submit (conflict-checked)                                                                                                                         |
 
 **Adaptive edit policy:** repeated precision-edit failures steer whole-file or symbol-edit recovery. Precision-edit schemas stay on the code surface for every serving class; the handler/guard returns the structured remedy instead of shrinking the frozen tool block.
 

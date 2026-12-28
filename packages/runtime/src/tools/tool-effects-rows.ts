@@ -11,6 +11,8 @@ import {
   resolveGitCall,
   resolveWebFetchMode
 } from "./tool-selectors.js";
+import { DEBUG_PROGRAM_EFFECTS } from "./debug-effects.js";
+import { OBSERVE_POLL, OBSERVE_WAIT, PARALLEL_READ, READ_ONLY } from "./tool-effects-shapes.js";
 import { batchStepActions } from "./browser-pane/browser-pane-batch.js";
 import { resolveArtifactHandlerName } from "./artifact/artifact-actions.js";
 import { resolveSessionHandlerName } from "./session-actions.js";
@@ -62,14 +64,6 @@ const DELIVERABLE_PATH_WRITE: ToolEffectSpec = {
   writeScopeArguments: ["path"]
 };
 
-const READ_ONLY: ToolEffectSpec = {
-  writesFiles: false,
-  pathArguments: [],
-  checkpointedBy: "none",
-  pathObservation: "shell",
-  postWriteDiagnostics: false
-};
-
 /** What `browser` is in every variant a call resolves to: `upload` reads the files named by `files`. */
 const BROWSER_FACTS: Pick<ToolEffectSpec, "externalReadArguments"> = {
   externalReadArguments: ["files"]
@@ -89,11 +83,6 @@ const GIT_EFFECTS: ToolEffectSpec = {
       ? READ_ONLY
       : { ...READ_ONLY, mutatesRepository: true }
 };
-
-const PARALLEL_READ: ToolEffectSpec = { ...READ_ONLY, parallelSafe: true };
-
-const OBSERVE_POLL: ToolEffectSpec = { ...READ_ONLY, observesLiveState: "poll" };
-const OBSERVE_WAIT: ToolEffectSpec = { ...READ_ONLY, observesLiveState: "wait" };
 
 /** Browser reads that answer from Mokun's own state, not from a page that keeps changing. */
 const BROWSER_STABLE_READ_ACTIONS: ReadonlySet<string> = new Set([
@@ -360,6 +349,8 @@ export const TOOL_EFFECTS: Readonly<Record<string, ToolEffectSpec>> = {
   // into the workspace; a plain analysis only reads and computes. The static
   // row stays a writer (work accounting), the per-call row says which calls
   // write — read-only sub-agents may compute, a writing call is refused.
+  debug_program: DEBUG_PROGRAM_EFFECTS,
+
   run_analysis: {
     ...DELIVERABLE_WRITE_BASE,
     ...RUN_ANALYSIS_FACTS,

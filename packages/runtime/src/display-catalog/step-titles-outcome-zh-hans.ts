@@ -59,6 +59,8 @@ export const STEP_TITLES_OUTCOME_ZH_HANS: StepOutcomeTitleTable = {
   cancelled_bootstrap: "已取消搭建项目",
   failed_project_map: "无法构建项目地图",
   cancelled_project_map: "已取消构建项目地图",
+  failed_debug: "调试失败",
+  cancelled_debug: "已取消调试",
   failed_analysis: "分析失败",
   cancelled_analysis: "已取消分析",
   failed_git: "无法操作项目历史",
