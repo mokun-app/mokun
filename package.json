@@ -42,6 +42,7 @@
     "tauri:sidecar:verify": "npm --prefix apps/tauri-gui run sidecar:verify",
     "tauri:e2e": "npm --prefix apps/tauri-gui run e2e",
     "tauri:journeys": "npm --prefix apps/tauri-gui run journeys",
+    "tui:build": "node apps/tui/build.mjs",
     "tui:typecheck": "npm --prefix apps/tui run typecheck",
     "ext:build": "npm --prefix apps/browser-extension run build",
     "ext:typecheck": "npm --prefix apps/browser-extension run typecheck",

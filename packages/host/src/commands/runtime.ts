@@ -61,10 +61,18 @@ export function bundledResourceEnv(
   execPath: string,
   exists: (file: string) => boolean = existsSync
 ): Record<string, string> {
-  const resources = path.dirname(execPath);
-  const bundleRoot = path.join(resources, "runtime");
-  if (!exists(path.join(bundleRoot, "host-dist", "bin.js"))) return {};
-  return { MOKUN_RESOURCES: resources, MOKUN_BUNDLE_ROOT: bundleRoot };
+  const nodeDir = path.dirname(execPath);
+  // The macOS app keeps Node beside `runtime/`, the Windows and Linux apps inside it.
+  const layouts: Array<[resources: string, bundleRoot: string]> = [
+    [nodeDir, path.join(nodeDir, "runtime")]
+  ];
+  if (path.basename(nodeDir) === "runtime") layouts.push([path.dirname(nodeDir), nodeDir]);
+  for (const [resources, bundleRoot] of layouts) {
+    if (exists(path.join(bundleRoot, "host-dist", "bin.js"))) {
+      return { MOKUN_RESOURCES: resources, MOKUN_BUNDLE_ROOT: bundleRoot };
+    }
+  }
+  return {};
 }
 
 function openLog(file: string): number {

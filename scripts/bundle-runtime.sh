@@ -124,6 +124,14 @@ echo "▸ Copying core dist..."
 cp -r "$ROOT/packages/core/dist" "$DEST/core-dist" 2>/dev/null || true
 node "$ROOT/scripts/prune-dist-tests.mjs" "$DEST/core-dist"
 
+# The terminal client, one self-contained file beside host-dist. Not part of
+# buildHash: a changed client leaves the runtime it talks to as it was.
+echo "▸ Bundling the terminal client..."
+node "$ROOT/apps/tui/build.mjs" --standalone "$DEST/tui-dist" --platform darwin --arch arm64 || {
+  echo "✗ Bundling the terminal client failed"
+  exit 1
+}
+
 # ── 6b. Bundle the on-device models (EmbeddingGemma 2, Qwen3 reranker, PP-OCRv5) ─
 # One owner for every product that ships the runtime (the Tauri sidecar calls
 # the same module): pinned repo/revision/dtype, exactly the pinned file set,

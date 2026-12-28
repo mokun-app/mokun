@@ -40,6 +40,7 @@ export const SIDECAR_RESOURCE_DIRS = Object.freeze({
  */
 export const REQUIRED_SIDECAR_FILES = [
   "host-dist/bin.js",
+  "tui-dist/main.mjs",
   "runtime-dist/index.js",
   "runtime-dist/project-knowledge/project-knowledge-worker.js"
 ];

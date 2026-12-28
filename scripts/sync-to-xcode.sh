@@ -68,6 +68,9 @@ node "$ROOT/scripts/prune-dist-tests.mjs" "$DEST/runtime-dist" "$DEST/host-dist"
 # Same entry-point bundles as the full bundler.
 node "$ROOT/scripts/bundle-backend-js.mjs" "$DEST"
 
+# The terminal client, as bundle-runtime.sh stages it.
+node "$ROOT/apps/tui/build.mjs" --standalone "$DEST/tui-dist" --platform darwin --arch arm64
+
 echo "  ✓ Sync complete"
 
 # ── 3. Refresh the entry-point manifest ───────────────────────────────────────

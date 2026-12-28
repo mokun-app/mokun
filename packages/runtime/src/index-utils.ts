@@ -115,7 +115,7 @@ export {
   writeLocalKeySecretConsent,
   localKeySecretsAllowed
 } from "./utils/secret-store-consent.js";
-export { sharedSealingStore } from "./utils/os-secret-store.js";
+export { homeIsRedirected, sharedSealingStore } from "./utils/os-secret-store.js";
 export { secretStoreStatus, type SecretStoreStatus } from "./utils/secret-store-status.js";
 export {
   exportMokunBackup,

@@ -85,18 +85,25 @@ export function splitRuleList(value: string): string[] {
   return out;
 }
 
+/** The short forms `mokun` itself takes, so that adding `-p` to a start keeps its meaning. */
+const SHORT_FLAGS: ReadonlyMap<string, string> = new Map([
+  ["-c", "--continue"],
+  ["-r", "--resume"],
+  ["--print", "-p"]
+]);
+
 export function parseExecArgs(args: readonly string[]): ExecOptions | { error: string } {
   const values = new Map<string, string>();
   const positional: string[] = [];
   const flags = new Set<string>();
   for (let i = 0; i < args.length; i += 1) {
-    const arg = args[i]!;
+    const arg = SHORT_FLAGS.get(args[i]!) ?? args[i]!;
     if (VALUE_FLAGS.has(arg)) {
       const value = args[i + 1];
       if (value === undefined) return { error: `${arg} needs a value` };
       values.set(arg, value);
       i += 1;
-    } else if (arg.startsWith("--")) {
+    } else if (/^--?[a-z]/iu.test(arg)) {
       flags.add(arg);
     } else {
       positional.push(arg);

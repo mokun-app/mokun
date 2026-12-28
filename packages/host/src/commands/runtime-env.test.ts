@@ -15,6 +15,16 @@ describe("bundledResourceEnv", () => {
     });
   });
 
+  it("finds a Windows or Linux app's Node inside its runtime folder", () => {
+    const root = path.join(path.sep, "usr", "lib", "Lindenhof");
+    const inside = path.join(root, "runtime", "node");
+    const hostBin = path.join(root, "runtime", "host-dist", "bin.js");
+    expect(bundledResourceEnv(inside, (file) => file === hostBin)).toEqual({
+      MOKUN_RESOURCES: root,
+      MOKUN_BUNDLE_ROOT: path.join(root, "runtime")
+    });
+  });
+
   it("names nothing for a Node outside a bundle", () => {
     expect(bundledResourceEnv(path.join(path.sep, "usr", "local", "bin", "node"), bundled)).toEqual(
       {}

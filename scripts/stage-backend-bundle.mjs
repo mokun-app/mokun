@@ -306,6 +306,19 @@ export const THIRD_PARTY_FILES = ["LICENSE", "THIRD_PARTY_NOTICES", "sbom.cdx.js
  */
 export const RUNTIME_DATA_FILES = [["scripts/donsetch-pin.json", "donsetch-pin.json"]];
 
+/** The terminal client, one self-contained file in `tui-dist` beside `host-dist`. */
+function stageTerminalClient({ root, dest, platform, arch }) {
+  run(process.execPath, [
+    path.join(root, "apps/tui/build.mjs"),
+    "--standalone",
+    path.join(dest, "tui-dist"),
+    "--platform",
+    platform,
+    "--arch",
+    arch
+  ]);
+}
+
 /**
  * Stage the backend into `dest`.
  *
@@ -337,6 +350,7 @@ export function stageBackendBundle({
     cpSync(path.join(root, source), path.join(dest, target), { recursive: true });
     pruneDistTests(path.join(dest, target));
   }
+  stageTerminalClient({ root, dest, platform, arch });
   for (const notice of THIRD_PARTY_FILES) {
     if (existsSync(path.join(root, notice)))
       cpSync(path.join(root, notice), path.join(dest, notice));

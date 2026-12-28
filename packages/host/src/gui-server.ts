@@ -57,6 +57,7 @@ import {
 } from "./gui/runtime-boot-wiring.js";
 import { createServingProbeCaches, wireModelCatalog } from "./gui/model-catalog-wiring.js";
 import { identifyRuntime, loadConfigDirState, prepareConfigDir } from "./gui/boot-identity.js";
+import { installTerminalCommand } from "./gui/terminal-command.js";
 
 // ── Server entry point ────────────────────────────────────────────────────────
 
@@ -372,6 +373,7 @@ export async function runGuiServer(opts: GuiServerOptions = {}): Promise<number>
     announceReady(actualPort, ipcServer.getAuthToken(), ctx.buildHash);
   }
   console.error(`[gui-server] ready port=${actualPort} boot_ms=${Date.now() - ctx.bootStartedAt}`);
+  setImmediate(installTerminalCommand);
 
   // ── CodeGraph: auto-init + live sync ──────────────────────────────────
   // Keep this to code workspaces. Chat projects can attach large read-only

@@ -166,6 +166,17 @@ function fakeRepo() {
     mkdirSync(path.join(root, rel), { recursive: true });
     writeFileSync(path.join(root, rel, file), "// built\n");
   }
+  // Stands in for the real build (scripts/tui-standalone.test.mjs runs that one).
+  mkdirSync(path.join(root, "apps/tui"), { recursive: true });
+  writeFileSync(
+    path.join(root, "apps/tui/build.mjs"),
+    `import { mkdirSync, writeFileSync } from "node:fs";
+const args = process.argv.slice(2);
+const out = args[args.indexOf("--standalone") + 1];
+mkdirSync(out, { recursive: true });
+writeFileSync(out + "/main.mjs", args.slice(2).join(" "));
+`
+  );
   const node = path.join(root, "fake-node");
   writeFileSync(node, '#!/bin/sh\nexec node "$@"\n', { mode: 0o755 });
   return { root, node, dest: path.join(root, "out", "runtime") };
@@ -214,5 +225,29 @@ describe("stageBackendBundle", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  it("stages the terminal client beside host-dist for the target platform", () => {
+    const { root, node, dest } = fakeRepo();
+    stageBackendBundle({
+      root,
+      dest,
+      platform: "linux",
+      arch: "arm64",
+      nodeExecutable: node,
+      skipInstall: true,
+      log: () => {}
+    });
+    expect(readFileSync(path.join(dest, "tui-dist/main.mjs"), "utf8")).toBe(
+      "--platform linux --arch arm64"
+    );
+  });
+
+  it("fails when the terminal client does not build", () => {
+    const { root, node, dest } = fakeRepo();
+    writeFileSync(path.join(root, "apps/tui/build.mjs"), "process.exit(3);\n");
+    expect(() =>
+      stageBackendBundle({ root, dest, nodeExecutable: node, skipInstall: true, log: () => {} })
+    ).toThrow(/Command failed/);
   });
 });

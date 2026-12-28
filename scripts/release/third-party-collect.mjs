@@ -1,6 +1,6 @@
 /**
  * Everything that ships, as one flat list: npm packages (bundle lockfile + the
- * Tauri client's closure in the root lockfile), Rust crates (`cargo metadata`),
+ * Tauri and terminal clients' closures in the root lockfile), Rust crates (`cargo metadata`),
  * Swift packages (Package.resolved), Python wheels and the non-lockfile assets
  * (`third-party-assets.json`, `scripts/*-pin.json`, the design pack pin).
  *
@@ -106,8 +106,16 @@ function resolveLockKey(lock, from, name) {
 }
 
 /** Production closure of the Tauri client's dependencies in the root lockfile. */
-export function collectTauriNpm(lock = readJson("package-lock.json")) {
-  const workspace = "apps/tauri-gui";
+export function collectTauriNpm(lock) {
+  return collectWorkspaceNpm("apps/tauri-gui", ["tauri"], lock);
+}
+
+/** The terminal client is bundled into one file that every desktop app carries. */
+export function collectTuiNpm(lock) {
+  return collectWorkspaceNpm("apps/tui", ["mac", "tauri"], lock);
+}
+
+function collectWorkspaceNpm(workspace, ships, lock = readJson("package-lock.json")) {
   const seen = new Set();
   const queue = [];
   const enqueue = (from, deps) => {
@@ -128,7 +136,7 @@ export function collectTauriNpm(lock = readJson("package-lock.json")) {
     }
   }
   return [...seen].map((key) =>
-    npmComponent(key, lock.packages[key], { ships: ["tauri"], textDirs: [path.join(ROOT, key)] })
+    npmComponent(key, lock.packages[key], { ships, textDirs: [path.join(ROOT, key)] })
   );
 }
 
@@ -386,10 +394,10 @@ function designPackComponents() {
 export function collectAll() {
   const assets = readJson("scripts/release/third-party-assets.json");
   const merged = new Map();
-  for (const component of [...collectBundleNpm(), ...collectTauriNpm()]) {
+  for (const component of [...collectBundleNpm(), ...collectTauriNpm(), ...collectTuiNpm()]) {
     const known = merged.get(component.id);
     if (!known) merged.set(component.id, component);
-    else known.ships = [...new Set([...known.ships, ...component.ships])];
+    else known.ships = [...new Set([...known.ships, ...component.ships])].sort();
   }
   for (const component of merged.values()) {
     component.license ??= assets.licenseOverrides[`${component.name}@${component.version}`];

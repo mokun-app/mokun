@@ -119,8 +119,11 @@ function accountHome(): string | undefined {
   }
 }
 
-/** A redirected `$HOME` (isolated eval / test homes) must never reach the user's real Keychain. */
-function homeIsRedirected(input: ResolveOsSecretStoreInput): boolean {
+/**
+ * A redirected `$HOME` (isolated eval / test homes) must never reach what belongs to the
+ * user's account: the real Keychain, or files installed into the home folder.
+ */
+export function homeIsRedirected(input: ResolveOsSecretStoreInput = {}): boolean {
   const homeDir = input.homeDir ?? os.homedir();
   const realHome = "accountHomeDir" in input ? input.accountHomeDir : accountHome();
   return !realHome || path.resolve(homeDir) !== path.resolve(realHome);

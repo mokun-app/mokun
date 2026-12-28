@@ -29,6 +29,7 @@ import {
 import { runGuiRunCommand } from "./commands/gui-run.js";
 import { runRuntimeCommand } from "./commands/runtime.js";
 import { runImagesInspectCommand } from "./commands/images.js";
+import { COMMAND_USAGE, openTerminalClient, terminalRequest } from "./commands/terminal-client.js";
 import {
   runModelsCapabilitiesCommand,
   runModelsCurrentCommand,
@@ -136,7 +137,9 @@ function buildCommandTable(configDir: string, env: ModelCommandEnv): Map<string,
 }
 
 async function main(): Promise<void> {
-  const args = process.argv.slice(2);
+  const request = terminalRequest(process.argv.slice(2));
+  if (request.kind === "client") return openTerminalClient(import.meta.url);
+  const { args } = request;
   if (await dispatchStoreOnlyCommands(args)) return;
   await dispatchProcessCommands(args);
   const configDir = getGlobalConfigDirFromEnv({ homeDir: os.homedir() });
@@ -164,10 +167,8 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.log("Mokun CLI bootstrap complete.");
-  console.log(
-    "Run `mokun doctor`, `mokun models list`, `mokun mcp status`, `mokun mcp` (MCP server on stdio), `mokun images inspect <path>`, `mokun docs status`, `mokun exec <task>`, `mokun runtime ensure --workspace <dir>`, or `mokun gui run`."
-  );
+  console.error(`mokun: no command "${args.slice(0, 2).join(" ")}"\n${COMMAND_USAGE}`);
+  process.exitCode = 2;
 }
 
 main().catch(async (error: unknown) => {

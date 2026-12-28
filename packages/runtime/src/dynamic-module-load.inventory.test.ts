@@ -17,6 +17,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 
 /** Reviewed non-literal loads, `file` -> why the specifier is Mokun-owned. */
 const DYNAMIC_LOAD_ALLOW: Record<string, string> = {
+  "packages/host/src/commands/terminal-client.ts":
+    "one of two constant places relative to the running host's own file",
   "packages/runtime/src/tools/document/pdfjs-loader.ts":
     "URL built from require.resolve of the bundled pdfjs-dist package",
   "packages/runtime/src/tools/document/formats/xlsx.ts":

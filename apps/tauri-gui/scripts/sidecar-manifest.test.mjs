@@ -332,10 +332,14 @@ describe("REQUIRED_SIDECAR_FILES", () => {
   it("lists only files a build of this repo produces", () => {
     const sourceOf = (required) => {
       const [dist, ...rest] = required.split("/");
-      const pkg = dist === "host-dist" ? "host" : "runtime";
+      const workspaces = {
+        "host-dist": "packages/host",
+        "runtime-dist": "packages/runtime",
+        "tui-dist": "apps/tui"
+      };
       return path.join(
-        fileURLToPath(new URL(`../../../packages/${pkg}/src`, import.meta.url)),
-        rest.join("/").replace(/\.js$/, ".ts")
+        fileURLToPath(new URL(`../../../${workspaces[dist]}/src`, import.meta.url)),
+        rest.join("/").replace(/\.m?js$/, ".ts")
       );
     };
     for (const required of REQUIRED_SIDECAR_FILES) {
