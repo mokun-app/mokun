@@ -110,6 +110,17 @@ describe("readPendingPermission", () => {
     ).toEqual({ title: "shell_exec", subtitle: "", alwaysLabel: "", alwaysOptions: [] });
   });
 
+  it("reads the diff of a file change", () => {
+    const diff = "--- a.txt\n+++ a.txt\n@@ -1,1 +1,1 @@\n-one\n+uno";
+    const view = readPendingPermission({
+      toolCallId: "c1",
+      toolName: "workspace_replace",
+      reason: "edit",
+      presentation: { title: "Allow?", diff }
+    });
+    expect(view?.presentation.diff).toBe(diff);
+  });
+
   it("detects path prompts", () => {
     const view = readPendingPermission({
       toolCallId: "c1",

@@ -43,6 +43,8 @@ export interface PermissionPresentationView {
   title: string;
   subtitle: string;
   preview?: string;
+  /** Unified diff of what a file-writing call would change. */
+  diff?: string;
   /** The call's arguments as a read-only form (an MCP tool); absent when the preview is a command. */
   fields?: PermissionFieldView[];
   /** What the call does in one sentence, in this app's language; absent when none was learned. */
@@ -129,6 +131,7 @@ function readPermissionPresentation(value: unknown, toolName: string): Permissio
     ...(typeof record.preview === "string" && record.preview.length > 0
       ? { preview: record.preview }
       : {}),
+    ...(typeof record.diff === "string" && record.diff ? { diff: record.diff } : {}),
     ...(fields.length > 0 ? { fields } : {}),
     ...(typeof record.sentence === "string" && record.sentence
       ? { sentence: record.sentence }
@@ -144,6 +147,7 @@ function samePresentation(a: PermissionPresentationView, b: PermissionPresentati
     a.title === b.title &&
     a.subtitle === b.subtitle &&
     a.preview === b.preview &&
+    a.diff === b.diff &&
     sameFields(a.fields, b.fields) &&
     a.sentence === b.sentence &&
     a.canAllow === b.canAllow &&

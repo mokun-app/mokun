@@ -46,7 +46,6 @@
   "apps/tauri-gui/src/features/design/DesignPreviewBar.tsx": 480,
   "apps/tauri-gui/src/features/design/design-preview-menus.ts": 430,
   "apps/tauri-gui/src/features/editor/WorkspaceEditor.tsx": 412,
-  "apps/tauri-gui/src/features/interactions/PermissionInlineBar.tsx": 408,
   "apps/tauri-gui/src/features/library/library-model.ts": 419,
   "apps/tauri-gui/src/features/mcp/McpServerRows.tsx": 532,
   "apps/tauri-gui/src/features/mcp/McpView.tsx": 451,

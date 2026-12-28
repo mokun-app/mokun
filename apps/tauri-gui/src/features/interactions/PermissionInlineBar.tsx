@@ -11,16 +11,12 @@
 
 import type { JSX } from "react";
 import type { PendingPermissionView } from "../../application/interaction-store.js";
-import type {
-  PermissionAlwaysOptionView,
-  PermissionFieldView
-} from "../../application/interaction-store.js";
+import type { PermissionAlwaysOptionView } from "../../application/interaction-store.js";
 import { askFlags, isMcpToolName, safetyFootnote } from "../../application/permission-prompt.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { PopupMenuButton } from "../../ui/primitives/PopupMenuButton.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import {
-  fontStacks,
   paletteFor,
   radii,
   withAlpha,
@@ -35,9 +31,9 @@ import {
   KeyHint,
   PERMISSION_ARM_DELAY_MS,
   inlinePromptBodyStyle,
-  inlinePromptWellStyle,
   usePromptShortcuts
 } from "./inline-prompt-chrome.js";
+import { PermissionCallDetail } from "./PermissionCallDetail.js";
 import { useDockSection } from "./dock-section.js";
 import { buttonSpec } from "../../ui/theme/button-spec.js";
 import { uiText } from "../../i18n/ui-text.js";
@@ -96,74 +92,6 @@ function SafetyNote({
         </span>
       </span>
     </div>
-  );
-}
-
-/**
- * The call's arguments as a read-only form: a label above each value, a long or
- * multi-line value in a monospaced block, nested fields indented under their group.
- */
-function FieldList({
-  mode,
-  fields
-}: {
-  mode: ThemeMode;
-  fields: readonly PermissionFieldView[];
-}): JSX.Element {
-  const palette = paletteFor(mode);
-  return (
-    <dl
-      data-selectable=""
-      style={{
-        ...inlinePromptWellStyle(mode),
-        margin: 0,
-        maxHeight: 240,
-        overflowY: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: 8
-      }}
-    >
-      {fields.map((field, index) => (
-        <div
-          key={index}
-          title={field.hint}
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 2,
-            paddingLeft: field.depth * 12
-          }}
-        >
-          <dt
-            style={{
-              ...sizeStyle("caption", "semibold"),
-              color: field.value ? palette.inkMuted : palette.ink
-            }}
-          >
-            {field.label}
-          </dt>
-          {field.value ? (
-            <dd
-              style={{
-                margin: 0,
-                color: palette.ink,
-                overflowWrap: "anywhere",
-                ...(field.block
-                  ? {
-                      fontFamily: fontStacks.mono,
-                      ...sizeStyle("monoCaption"),
-                      whiteSpace: "pre-wrap"
-                    }
-                  : roleStyle("bodySmall", "inherit"))
-              }}
-            >
-              {field.value}
-            </dd>
-          ) : null}
-        </div>
-      ))}
-    </dl>
   );
 }
 
@@ -307,7 +235,6 @@ export function PermissionInlineBar({
   const { presentation } = prompt;
   const always = flags.refused || !onAllowAlways ? [] : presentation.alwaysOptions;
   const preview = presentation.preview;
-  const fields = presentation.fields;
   const dock = useDockSection();
   usePromptShortcuts(!busy && dock.active, {
     onEnter: flags.canAllow ? onAllow : undefined,
@@ -321,6 +248,7 @@ export function PermissionInlineBar({
   return (
     <section
       aria-label={uiText("interactions.permission.label", { tool: prompt.toolName })}
+      className="cx-permission-card"
       style={inlinePromptBodyStyle()}
     >
       <InlinePromptHeader
@@ -340,36 +268,12 @@ export function PermissionInlineBar({
           {prompt.reason}
         </p>
       ) : null}
-      {fields && presentation.sentence ? (
+      {presentation.fields && presentation.sentence ? (
         <p style={{ margin: 0, ...roleStyle("body", "inherit"), color: palette.ink }}>
           {presentation.sentence}
         </p>
       ) : null}
-      {preview !== undefined && fields ? (
-        // Beside a form the preview is prose (why the call is asked), not a command to read.
-        <p style={{ margin: 0, ...roleStyle("bodySmall", "inherit"), color: palette.inkSecondary }}>
-          {preview}
-        </p>
-      ) : null}
-      {fields ? <FieldList mode={mode} fields={fields} /> : null}
-      {preview === undefined || fields ? null : (
-        <pre
-          data-selectable=""
-          style={{
-            ...inlinePromptWellStyle(mode),
-            margin: 0,
-            maxHeight: 180,
-            overflowY: "auto",
-            fontFamily: fontStacks.mono,
-            ...sizeStyle("monoCaption"),
-            color: palette.ink,
-            whiteSpace: "pre-wrap",
-            overflowWrap: "anywhere"
-          }}
-        >
-          {preview}
-        </pre>
-      )}
+      <PermissionCallDetail mode={mode} presentation={presentation} />
       {prompt.purpose ? (
         // The agent's own words, below the runtime's description and marked as
         // theirs: page text can steer what the agent writes here.

@@ -118,7 +118,7 @@ function Cell({
           whiteSpace: "pre-wrap",
           overflowWrap: "anywhere",
           display: "-webkit-box",
-          WebkitLineClamp: 2,
+          WebkitLineClamp: "var(--cx-diff-line-clamp, 2)",
           WebkitBoxOrient: "vertical",
           overflow: "hidden"
         }}

@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { layoutLength, parseUnifiedDiff, windowRowCounts } from "./tool-diff-rows.js";
+import {
+  layoutLength,
+  parseUnifiedDiff,
+  splitDiffByFile,
+  windowRowCounts
+} from "./tool-diff-rows.js";
 
 const DIFF = [
   "--- a/src/total.ts",
@@ -104,5 +109,31 @@ describe("windowRowCounts", () => {
     const hunks = parseUnifiedDiff(`${DIFF}\n@@ -40 +41 @@\n-a\n+b`)!;
     expect(windowRowCounts(hunks, 6, true)).toEqual([5, 1]);
     expect(windowRowCounts(hunks, 0, true)).toEqual([0, 0]);
+  });
+});
+
+describe("splitDiffByFile", () => {
+  const first = "--- a.txt\n+++ a.txt\n@@ -1 +1 @@\n-one\n+two";
+
+  it("takes a joined diff apart per file and counts each", () => {
+    const files = splitDiffByFile(`${first}\n\n--- b.txt\n+++ b.txt\n@@ -0,0 +1 @@\n+new`);
+    expect(files.map((file) => [file.path, file.additions, file.deletions])).toEqual([
+      ["a.txt", 1, 1],
+      ["b.txt", 1, 0]
+    ]);
+    expect(files[0]!.diff).toBe(first);
+  });
+
+  it("names a removed file by its old path and joins a repeated file", () => {
+    expect(splitDiffByFile("--- gone.txt\n+++ /dev/null\n@@ -1 +0,0 @@\n-x")[0]!.path).toBe(
+      "gone.txt"
+    );
+    const [only, ...rest] = splitDiffByFile(`${first}\n\n--- a.txt\n+++ a.txt\n@@ -9 +9 @@\n+z`);
+    expect(rest).toEqual([]);
+    expect([only!.additions, only!.deletions]).toEqual([2, 1]);
+  });
+
+  it("is empty without a file header", () => {
+    expect(splitDiffByFile("@@ -1 +1 @@\n-a\n+b")).toEqual([]);
   });
 });

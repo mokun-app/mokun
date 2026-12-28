@@ -4,6 +4,8 @@
  * that follow it, so the side-by-side view reads like Cursor's.
  */
 
+import { trimTrailing } from "../../domain/char-trim.js";
+
 export type DiffLineKind = "context" | "removed" | "added";
 
 export interface DiffLine {
@@ -119,6 +121,69 @@ export function parseUnifiedDiff(diff: string): DiffHunk[] | null {
   }
   flush();
   return hunks.length > 0 ? hunks : null;
+}
+
+export interface DiffFile {
+  path: string;
+  /** This file's section of the joined diff, for `parseUnifiedDiff`. */
+  diff: string;
+  additions: number;
+  deletions: number;
+  /** The runtime capped the diff: the counts cover only what is shown. */
+  truncated: boolean;
+}
+
+const TRUNCATED = /^…\[diff truncated at \d+ lines\]$/m;
+
+function headerPath(line: string): string {
+  return line.slice(4).split("\t")[0]!.trim();
+}
+
+/** A file header is `--- x`, `+++ y`, `@@`: a hunk line always carries a sign or a space first. */
+function startsFile(lines: readonly string[], at: number): boolean {
+  return (
+    lines[at]!.startsWith("--- ") &&
+    lines[at + 1]?.startsWith("+++ ") === true &&
+    lines[at + 2]?.startsWith("@@") === true
+  );
+}
+
+function diffFile(path: string, lines: readonly string[]): DiffFile {
+  const diff = trimTrailing(lines.join("\n"), "\n");
+  const shown = (parseUnifiedDiff(diff) ?? []).flatMap((hunk) => hunk.unified);
+  return {
+    path,
+    diff,
+    additions: shown.filter((line) => line.kind === "added").length,
+    deletions: shown.filter((line) => line.kind === "removed").length,
+    truncated: TRUNCATED.test(diff)
+  };
+}
+
+/**
+ * A joined diff taken apart per file header, in order, a repeated file once
+ * (the runtime's `splitDiffByFile`). Empty when it has no file header.
+ */
+export function splitDiffByFile(diff: string): DiffFile[] {
+  const lines = diff.split(/\r?\n/);
+  const byPath = new Map<string, string[]>();
+  let current: string[] | undefined;
+  for (let at = 0; at < lines.length; at += 1) {
+    if (startsFile(lines, at)) {
+      const target = headerPath(lines[at + 1]!);
+      const path = target === "/dev/null" ? headerPath(lines[at]!) : target;
+      current = byPath.get(path);
+      if (current) {
+        // A second header of the same file would read as a removed line: keep its hunks only.
+        at += 1;
+        continue;
+      }
+      current = [];
+      byPath.set(path, current);
+    }
+    current?.push(lines[at]!);
+  }
+  return [...byPath].map(([path, section]) => diffFile(path, section));
 }
 
 /** Rows of the diff in the given layout (paired rows side by side, lines in the unified list). */
