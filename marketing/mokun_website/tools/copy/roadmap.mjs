@@ -48,14 +48,6 @@ export default {
         {
           title: "Menu bar and system tray",
           text: "See waiting runs and ask a quick question from the menu bar on macOS or the system tray on Windows and Linux, without opening the main window."
-        },
-        {
-          title: "A built-in model runner",
-          text: "Download, load, and switch local models inside Mokun, for when you don't want a separate server app."
-        },
-        {
-          title: "KV cache on disk",
-          text: "Long chats on a local model pick up where they left off after a restart, without reading the whole conversation again."
         }
       ]
     }
