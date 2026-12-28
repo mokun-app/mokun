@@ -242,7 +242,7 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
 fi
 if [[ -n "$NOTARY_PROFILE" ]]; then
   echo "▸ Notarizing (profile $NOTARY_PROFILE)"
-  xcrun notarytool submit "$OUT" --keychain-profile "$NOTARY_PROFILE" --wait
+  node "$ROOT/scripts/release/notarize.mjs" "$OUT" --profile "$NOTARY_PROFILE"
   xcrun stapler staple "$OUT"
   spctl --assess --type open --context context:primary-signature --verbose=2 "$OUT"
 fi

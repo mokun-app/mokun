@@ -90,7 +90,7 @@ if [[ $NOTARIZE -eq 1 ]]; then
   fi
   ZIP="$(mktemp -d)/Mokun-notarize.zip"
   ditto -c -k --keepParent "$APP" "$ZIP"
-  xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait
+  node scripts/release/notarize.mjs "$ZIP" --profile "$NOTARY_PROFILE"
   rm -rf "$(dirname "$ZIP")"
   xcrun stapler staple "$APP"
   spctl -a -t exec -vv "$APP"

@@ -63,7 +63,7 @@ Clients read `https://github.com/mokun-app/mokun/releases/latest/download/<file>
 
 ## Local signing
 
-`scripts/sign-mac-app.sh <Mokun.app> "<identity>"` signs a built app inside-out (every Mach-O by magic bytes, then the nested bundles, then the app) with the hardened runtime. CI runs it before notarizing. `--dry-run` lists what it would sign. The first local run may ask for access to the login keychain: choose Always Allow.
+`scripts/sign-mac-app.sh <Mokun.app> "<identity>"` signs a built app inside-out (every Mach-O by magic bytes, then the nested bundles, then the app) with the hardened runtime. CI runs it before notarizing. `scripts/release/notarize.mjs` uploads the app and the disk image and then asks Apple for the verdict until there is one, so a dropped connection or a crash of `notarytool` does not end the build. `--dry-run` lists what it would sign. The first local run may ask for access to the login keychain: choose Always Allow.
 
 ## LGPL source offer
 
