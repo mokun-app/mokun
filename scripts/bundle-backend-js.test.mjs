@@ -5,6 +5,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync
 } from "node:fs";
@@ -140,6 +141,17 @@ describe("bundleBackendJs", () => {
         .map((f) => path.join(moved, "node_modules/@mokun/runtime/dist/_chunks", f))
     ];
     for (const file of outputs) expect(readFileSync(file, "utf8")).not.toContain(root);
+  });
+
+  it("keeps the start line of an entry that reads its own address", async () => {
+    const { root } = stagedRuntime();
+    const bin = path.join(root, "host-dist", "bin.js");
+    write(bin, "#!/usr/bin/env node\nconsole.log(JSON.stringify(import.meta.url));\n");
+
+    await bundleBackendJs(root, () => {});
+
+    expect(readFileSync(bin, "utf8").split("\n")[0]).toBe("#!/usr/bin/env node");
+    expect(runCli(root)).toBe(pathToFileURL(realpathSync(bin)).href);
   });
 
   it("leaves a function that is sent into a web page runnable on its own", async () => {

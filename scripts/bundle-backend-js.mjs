@@ -96,7 +96,9 @@ function pinImportMeta(outbase) {
           `const __mokunImportMetaUrl = __mokunModuleUrl(${JSON.stringify(relative)});` +
           " const __mokunImportMetaFilename = __mokunFileURLToPath(__mokunImportMetaUrl);" +
           ' const __mokunImportMetaDirname = __mokunFileURLToPath(new URL(".", __mokunImportMetaUrl)).replace(/[\\\\/]$/, "");\n';
-        return { contents: pinned + code, loader: "js" };
+        // An entry's `#!` line is only valid as the very first one.
+        const start = code.match(/^#!.*\n/)?.[0] ?? "";
+        return { contents: start + pinned + code.slice(start.length), loader: "js" };
       });
     }
   };
