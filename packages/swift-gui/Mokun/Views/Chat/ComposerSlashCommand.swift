@@ -154,6 +154,7 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
         "review": "checkmark.seal",
         "search": "magnifyingglass",
         "security": "lock.shield",
+        "setup": "folder.badge.gearshape",
         "skill": MokunSymbol.skill,
         "summary": "text.alignleft",
         "table": "rectangle.grid.2x2",
@@ -184,7 +185,7 @@ struct ComposerSlashCommand: Identifiable, Hashable, Codable {
         stub("test", "Code", "test"), stub("verify", "Code", "verify"),
         stub("refactor", "Code", "refactor"), stub("explain", "Analyze", "explain"),
         stub("security", "Code", "security"), stub("commit", "Code", "commit"),
-        stub("init", "Code", "explain"),
+        stub("init", "Code", "setup"),
         stub("plan", "Analyze", "plan"), stub("prototype", "Create", "prototype"),
         stub("handoff", "Analyze", "continue")
     ]

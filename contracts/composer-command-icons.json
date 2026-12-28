@@ -22,6 +22,7 @@
     "review",
     "search",
     "security",
+    "setup",
     "summary",
     "table",
     "test",
@@ -166,7 +167,7 @@
     },
     {
       "id": "init",
-      "iconKey": "explain",
+      "iconKey": "setup",
       "category": "Code",
       "surfaces": ["code"]
     },

@@ -125,6 +125,7 @@ export const COMPOSER_COMMAND_GLYPHS: Readonly<Record<string, string>> = {
   review: "seal-check",
   search: "magnifying-glass",
   security: "shield",
+  setup: "gear",
   skill: "book",
   summary: "file-text",
   table: "table",

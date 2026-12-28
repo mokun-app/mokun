@@ -265,7 +265,7 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   },
   {
     id: "init",
-    iconKey: "explain",
+    iconKey: "setup",
     label: "Set up project",
     category: "Code",
     detail: "Write or update AGENTS.md for this project",

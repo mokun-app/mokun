@@ -22,6 +22,7 @@ export const COMPOSER_COMMAND_ICONS = [
   "review",
   "search",
   "security",
+  "setup",
   "summary",
   "table",
   "test",
