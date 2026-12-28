@@ -104,6 +104,19 @@ describe("LspClient process lifecycle", () => {
     await client.shutdown();
   });
 
+  it("greets the server with the empty params the protocol asks for", async () => {
+    const { server, log } = await serverFor(
+      lspScript(`
+        if (msg.method === "initialize") send({ jsonrpc: "2.0", id: msg.id, result: {} });
+        if (msg.method === "initialized") fs.writeFileSync(process.argv[1], JSON.stringify(msg.params ?? null));`)
+    );
+    const client = new LspClient(server);
+    await client.connect(10_000);
+    const { readFileSync } = await import("node:fs");
+    await vi.waitFor(() => expect(readFileSync(log, "utf8")).toBe("{}"), { timeout: 5_000 });
+    await client.shutdown();
+  });
+
   it("kills a server whose initialize never answers and does not respawn it at once", async () => {
     const { server, log } = await serverFor(
       `require("node:fs").writeFileSync(process.argv[1], String(process.pid)); setInterval(() => {}, 1000);`

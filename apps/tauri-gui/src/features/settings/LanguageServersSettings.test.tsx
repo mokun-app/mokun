@@ -44,6 +44,28 @@ describe("LanguageServersSettings", () => {
     await waitFor(() => expect(list).toHaveBeenCalledTimes(2));
   });
 
+  it("keeps servers nobody uses here behind Show all", async () => {
+    const zig: LspServerView = {
+      id: "zig",
+      label: "Zig",
+      fileTypes: [".zig"],
+      installed: false,
+      relevantForWorkspace: false,
+      linterOnly: false,
+      installMethod: "manual"
+    };
+    render(
+      <LanguageServersSettings
+        mode="light"
+        actions={{ list: vi.fn().mockResolvedValue([...servers, zig]), install: vi.fn() }}
+      />
+    );
+    expect(await screen.findByText("TypeScript")).toBeDefined();
+    expect(screen.queryByText("Zig")).toBeNull();
+    fireEvent.click(screen.getByText("Show all 3"));
+    expect(screen.getByText("Zig")).toBeDefined();
+  });
+
   it("shows an empty state", async () => {
     render(
       <LanguageServersSettings

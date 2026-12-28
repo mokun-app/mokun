@@ -19,6 +19,12 @@ export interface ServerConfig {
   command: string;
   args?: string[];
   fileTypes: string[];
+  /**
+   * Any of these in the workspace root offers the server; `*.sln` matches a
+   * root entry by its ending. Where a server needs build settings to judge a
+   * file, the marker is those settings, not the language: without them it
+   * reports errors the project does not have.
+   */
   rootMarkers: string[];
   initOptions?: Record<string, unknown>;
   settings?: Record<string, unknown>;

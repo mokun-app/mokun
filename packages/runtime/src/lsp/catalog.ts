@@ -14,6 +14,7 @@ import defaults from "./defaults.json" with { type: "json" };
 import pins from "./lsp-pin.json" with { type: "json" };
 import {
   defaultDetectProbe,
+  hasRootMarker,
   resolveBinary,
   type DetectProbe,
   type LspServerSource
@@ -59,9 +60,7 @@ export function listLspServerStatus(
     let relevant = false;
     try {
       resolved = resolveBinary(resolvedRoot, config.command, probe);
-      relevant = config.rootMarkers.some((marker) =>
-        probe.fileExists(path.join(resolvedRoot, marker))
-      );
+      relevant = hasRootMarker(resolvedRoot, config.rootMarkers, probe);
     } catch (error) {
       // keep the row, just without resolution
       noteSuppressedError("catalog.listLspServerStatus", error, "probe");

@@ -1,6 +1,26 @@
 import SwiftUI
 import AppKit
 
+/// The servers that matter here first: installed or used in this project. The rest of the catalog is one click away.
+private struct LanguageServerList<Row: View>: View {
+    let servers: [LspServerStatus]
+    @ViewBuilder let row: (LspServerStatus) -> Row
+    @State private var showsAll = false
+
+    var body: some View {
+        let inUse = servers.filter { $0.installed || $0.relevantForWorkspace }
+        ForEach(showsAll ? servers : inUse) { server in
+            row(server)
+        }
+        if inUse.count < servers.count {
+            Button(showsAll ? String(localized: "Show fewer") : String(localized: "Show all \(servers.count)")) {
+                withAnimation(MokunMotion.standard) { showsAll.toggle() }
+            }
+            .buttonStyle(MokunSecondaryButtonStyle())
+        }
+    }
+}
+
 extension SettingsView {
     // MARK: - Language Servers
 
@@ -18,9 +38,7 @@ extension SettingsView {
                 }
                 .frame(minHeight: MokunControlSize.row)
             } else {
-                ForEach(languageServers) { server in
-                    languageServerRow(server)
-                }
+                LanguageServerList(servers: languageServers) { languageServerRow($0) }
             }
 
             if let message = languageServerMessage {

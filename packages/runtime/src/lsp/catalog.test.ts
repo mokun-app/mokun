@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { listLspServerStatus, pinnedNpmSpecs } from "./catalog.js";
 import defaults from "./defaults.json" with { type: "json" };
@@ -13,21 +13,16 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 /** Nothing installed anywhere — the empty-state the settings panel must render. */
 const nothingInstalled: DetectProbe = {
   fileExists: () => false,
-  isExecutable: () => false
+  isExecutable: () => false,
+  entries: () => [],
+  toolEnv: () => ({})
 };
 
 describe("listLspServerStatus", () => {
   let workspace: string;
-  const originalPath = process.env.PATH;
 
   beforeEach(() => {
     workspace = makeTempDirSync("mokun-lsp-catalog-");
-    // A stray server on the developer's PATH must not change assertions.
-    process.env.PATH = "";
-  });
-
-  afterEach(() => {
-    process.env.PATH = originalPath;
   });
 
   it("lists every configured server even when none is installed", () => {
@@ -65,11 +60,12 @@ describe("listLspServerStatus", () => {
   it("marks servers whose root marker is present as relevant, and sorts them first", () => {
     writeFileSync(path.join(workspace, "package.json"), "{}");
     const rows = listLspServerStatus(workspace, {
-      fileExists: (filePath) => filePath.endsWith("package.json"),
-      isExecutable: () => false
+      ...nothingInstalled,
+      fileExists: (filePath) => filePath.endsWith("package.json")
     });
-    expect(rows[0]?.id).toBe("typescript");
-    expect(rows[0]?.relevantForWorkspace).toBe(true);
+    const relevant = rows.filter((row) => row.relevantForWorkspace).map((row) => row.id);
+    expect(relevant).toContain("typescript");
+    expect(rows.slice(0, relevant.length).map((row) => row.id)).toEqual(relevant);
     expect(rows.find((row) => row.id === "go")?.relevantForWorkspace).toBe(false);
   });
 

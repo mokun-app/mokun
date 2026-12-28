@@ -5,10 +5,19 @@ import { describe, expect, it } from "vitest";
 import { detectLspServers, findServerForExtension } from "./detect.js";
 import type { DetectProbe } from "./detect.js";
 
+/** An empty machine; each test names the files and programs it has. */
+const emptyMachine: DetectProbe = {
+  fileExists: () => false,
+  isExecutable: () => false,
+  entries: () => [],
+  toolEnv: () => ({ PATH: "" })
+};
+
 describe("detectLspServers", () => {
   it("returns no servers when markers exist but binaries are missing", () => {
     const workspaceRoot = "/tmp/project";
     const probe: DetectProbe = {
+      ...emptyMachine,
       fileExists: (filePath) => filePath.endsWith(path.join("project", "package.json")),
       isExecutable: () => false
     };
@@ -20,6 +29,7 @@ describe("detectLspServers", () => {
   it("selects a server when marker and binary are present", () => {
     const workspaceRoot = "/tmp/project";
     const probe: DetectProbe = {
+      ...emptyMachine,
       fileExists: (filePath) => filePath.endsWith(path.join("project", "package.json")),
       isExecutable: (filePath) => filePath.endsWith("typescript-language-server")
     };
@@ -33,6 +43,7 @@ describe("detectLspServers", () => {
   it("hands over the managed TypeScript only when it ships tsserver.js", () => {
     const workspaceRoot = "/tmp/project";
     const probeFor = (managedHasServer: boolean): DetectProbe => ({
+      ...emptyMachine,
       fileExists: (filePath) =>
         filePath.endsWith(path.join("project", "package.json")) ||
         (managedHasServer && filePath.endsWith(path.join("typescript", "lib", "tsserver.js"))),
@@ -49,6 +60,7 @@ describe("detectLspServers", () => {
   it("prefers pyright over ruff for python", () => {
     const workspaceRoot = "/tmp/pyproj";
     const probe: DetectProbe = {
+      ...emptyMachine,
       fileExists: (filePath) =>
         filePath.endsWith(path.join("pyproj", "pyproject.toml")) ||
         filePath.endsWith(path.join("pyproj", "ruff.toml")),
@@ -59,5 +71,43 @@ describe("detectLspServers", () => {
     const servers = detectLspServers(workspaceRoot, probe);
     expect(servers.some((server) => server.id === "python")).toBe(true);
     expect(servers.some((server) => server.id === "python-ruff")).toBe(false);
+  });
+
+  it("finds a server in the user's tool environment, not in the process PATH", () => {
+    const probe: DetectProbe = {
+      ...emptyMachine,
+      fileExists: (filePath) => filePath === path.resolve("/tmp/project/go.mod"),
+      isExecutable: (filePath) => filePath === path.join("/home/ada/go/bin", "gopls"),
+      toolEnv: () => ({ PATH: "/home/ada/go/bin" })
+    };
+    expect(findServerForExtension("/tmp/project", ".go", probe)?.commandPath).toBe(
+      path.join("/home/ada/go/bin", "gopls")
+    );
+    expect(
+      findServerForExtension("/tmp/project", ".go", { ...probe, toolEnv: () => ({ PATH: "" }) })
+    ).toBeNull();
+  });
+
+  it("matches a wildcard marker by the ending of a root entry", () => {
+    const probe: DetectProbe = {
+      ...emptyMachine,
+      entries: () => ["network.tf", "README.md"],
+      isExecutable: (filePath) => filePath.endsWith("terraform-ls"),
+      toolEnv: () => ({ PATH: "/opt/tools" })
+    };
+    expect(findServerForExtension("/tmp/project", ".tf", probe)?.id).toBe("terraform");
+    expect(
+      findServerForExtension("/tmp/project", ".tf", { ...probe, entries: () => ["README.md"] })
+    ).toBeNull();
+  });
+
+  it("serves a Deno project with Deno even when it has a package.json", () => {
+    const probe: DetectProbe = {
+      ...emptyMachine,
+      fileExists: (filePath) => /(deno|package)\.json$/.test(filePath),
+      isExecutable: (filePath) => /(deno|typescript-language-server)$/.test(filePath),
+      toolEnv: () => ({ PATH: "/opt/tools" })
+    };
+    expect(findServerForExtension("/tmp/project", ".ts", probe)?.id).toBe("deno");
   });
 });

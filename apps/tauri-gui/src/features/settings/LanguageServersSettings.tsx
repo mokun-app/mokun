@@ -64,6 +64,83 @@ function LspExplainer({ mode }: { mode: ThemeMode }): JSX.Element {
   );
 }
 
+function LspBadge({ mode, text }: { mode: ThemeMode; text: string }): JSX.Element {
+  const palette = paletteFor(mode);
+  return (
+    <span
+      style={{
+        ...roleStyle("caption", "inherit"),
+        color: palette.inkMuted,
+        padding: "0 6px",
+        borderRadius: radii.segment,
+        border: `1px solid ${withAlpha(palette.borderSoft, 0.9)}`
+      }}
+    >
+      {text}
+    </span>
+  );
+}
+
+/** The servers in use here; the rest of the catalog is one click away. */
+function LspServerList({
+  mode,
+  servers,
+  action
+}: {
+  mode: ThemeMode;
+  servers: LspServerView[];
+  action: (server: LspServerView) => JSX.Element | null;
+}): JSX.Element {
+  const palette = paletteFor(mode);
+  const [showsAll, setShowsAll] = useState(false);
+  const inUse = servers.filter((server) => server.installed || server.relevantForWorkspace);
+  return (
+    <>
+      {(showsAll ? servers : inUse).map((server) => (
+        <div
+          key={server.id}
+          style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 36 }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: "50%",
+              flexShrink: 0,
+              background: server.installed ? palette.success : withAlpha(palette.inkMuted, 0.35)
+            }}
+          />
+          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+            <span
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}
+            >
+              <span style={inkStyle(palette.ink, "body", "medium")}>{server.label}</span>
+              {server.relevantForWorkspace ? (
+                <LspBadge mode={mode} text={uiText("settings.lsp.usedHere")} />
+              ) : null}
+              {server.linterOnly ? (
+                <LspBadge mode={mode} text={uiText("settings.lsp.diagnosticsOnly")} />
+              ) : null}
+            </span>
+            <span style={inkStyle(palette.inkSecondary, "bodySmall")}>{lspDetail(server)}</span>
+          </div>
+          {action(server)}
+        </div>
+      ))}
+      {inUse.length < servers.length ? (
+        <div>
+          <SettingsButton mode={mode} onClick={() => setShowsAll(!showsAll)}>
+            {showsAll
+              ? uiText("settings.lsp.showFewer")
+              : uiText("settings.lsp.showAll", { count: servers.length })}
+          </SettingsButton>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 export function LanguageServersSettings({
   mode,
   actions
@@ -124,20 +201,6 @@ export function LanguageServersSettings({
     }
   };
 
-  const badge = (text: string): JSX.Element => (
-    <span
-      style={{
-        ...roleStyle("caption", "inherit"),
-        color: palette.inkMuted,
-        padding: "0 6px",
-        borderRadius: radii.segment,
-        border: `1px solid ${withAlpha(palette.borderSoft, 0.9)}`
-      }}
-    >
-      {text}
-    </span>
-  );
-
   const action = (server: LspServerView): JSX.Element | null => {
     if (server.installed) {
       return (
@@ -195,34 +258,7 @@ export function LanguageServersSettings({
       ) : servers.length === 0 ? (
         <EmptyState mode={mode} glyph="code" text={uiText("settings.lsp.empty")} />
       ) : (
-        servers.map((server) => (
-          <div
-            key={server.id}
-            style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 36 }}
-          >
-            <span
-              aria-hidden="true"
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
-                flexShrink: 0,
-                background: server.installed ? palette.success : withAlpha(palette.inkMuted, 0.35)
-              }}
-            />
-            <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-              <span
-                style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}
-              >
-                <span style={inkStyle(palette.ink, "body", "medium")}>{server.label}</span>
-                {server.relevantForWorkspace ? badge(uiText("settings.lsp.usedHere")) : null}
-                {server.linterOnly ? badge(uiText("settings.lsp.diagnosticsOnly")) : null}
-              </span>
-              <span style={inkStyle(palette.inkSecondary, "bodySmall")}>{lspDetail(server)}</span>
-            </div>
-            {action(server)}
-          </div>
-        ))
+        <LspServerList mode={mode} servers={servers} action={action} />
       )}
       {message !== null ? (
         <SettingsNote mode={mode}>

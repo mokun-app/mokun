@@ -1,4 +1,19 @@
 {
+  "deno": {
+    "command": "deno",
+    "args": ["lsp"],
+    "fileTypes": [".ts", ".tsx", ".js", ".jsx", ".mjs", ".mts"],
+    "rootMarkers": ["deno.json", "deno.jsonc"],
+    "initOptions": {
+      "enable": true,
+      "lint": true
+    },
+    "label": "Deno",
+    "install": {
+      "method": "manual",
+      "docsUrl": "https://docs.deno.com/runtime/getting_started/installation/"
+    }
+  },
   "typescript": {
     "command": "typescript-language-server",
     "args": ["--stdio"],
@@ -56,6 +71,156 @@
       "method": "manual",
       "manualCommand": "go install golang.org/x/tools/gopls@latest",
       "docsUrl": "https://pkg.go.dev/golang.org/x/tools/gopls"
+    }
+  },
+  "cpp": {
+    "command": "clangd",
+    "args": [],
+    "fileTypes": [".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx"],
+    "rootMarkers": [
+      "compile_commands.json",
+      "build/compile_commands.json",
+      "compile_flags.txt",
+      ".clangd"
+    ],
+    "label": "C / C++",
+    "install": {
+      "method": "manual",
+      "docsUrl": "https://clangd.llvm.org/installation"
+    }
+  },
+  "php": {
+    "command": "intelephense",
+    "args": ["--stdio"],
+    "fileTypes": [".php"],
+    "rootMarkers": ["composer.json"],
+    "label": "PHP (Intelephense)",
+    "install": {
+      "method": "manual",
+      "manualCommand": "npm install -g intelephense",
+      "docsUrl": "https://intelephense.com/docs"
+    }
+  },
+  "php-phpactor": {
+    "command": "phpactor",
+    "args": ["language-server"],
+    "fileTypes": [".php"],
+    "rootMarkers": ["composer.json"],
+    "label": "PHP (Phpactor)",
+    "install": {
+      "method": "manual",
+      "docsUrl": "https://phpactor.readthedocs.io/en/master/usage/standalone.html"
+    }
+  },
+  "css": {
+    "command": "vscode-css-language-server",
+    "args": ["--stdio"],
+    "fileTypes": [".css", ".scss", ".less"],
+    "rootMarkers": ["package.json", "index.html"],
+    "label": "CSS / SCSS / Less",
+    "install": {
+      "method": "npm",
+      "packages": ["vscode-langservers-extracted"]
+    }
+  },
+  "svelte": {
+    "command": "svelteserver",
+    "args": ["--stdio"],
+    "fileTypes": [".svelte"],
+    "rootMarkers": ["svelte.config.js", "svelte.config.mjs", "svelte.config.ts"],
+    "label": "Svelte",
+    "install": {
+      "method": "npm",
+      "packages": ["svelte-language-server"]
+    }
+  },
+  "lua": {
+    "command": "lua-language-server",
+    "args": [],
+    "fileTypes": [".lua"],
+    "rootMarkers": [".luarc.json", ".luarc.jsonc"],
+    "label": "Lua",
+    "install": {
+      "method": "manual",
+      "docsUrl": "https://luals.github.io/#install"
+    }
+  },
+  "zig": {
+    "command": "zls",
+    "args": [],
+    "fileTypes": [".zig"],
+    "rootMarkers": ["build.zig"],
+    "label": "Zig",
+    "install": {
+      "method": "manual",
+      "docsUrl": "https://zigtools.org/zls/install/"
+    }
+  },
+  "dart": {
+    "command": "dart",
+    "args": ["language-server", "--protocol=lsp"],
+    "fileTypes": [".dart"],
+    "rootMarkers": ["pubspec.yaml"],
+    "label": "Dart",
+    "install": {
+      "method": "manual",
+      "docsUrl": "https://dart.dev/get-dart"
+    }
+  },
+  "ocaml": {
+    "command": "ocamllsp",
+    "args": [],
+    "fileTypes": [".ml", ".mli"],
+    "rootMarkers": ["dune-project"],
+    "label": "OCaml",
+    "install": {
+      "method": "manual",
+      "manualCommand": "opam install ocaml-lsp-server",
+      "docsUrl": "https://github.com/ocaml/ocaml-lsp#installation"
+    }
+  },
+  "terraform": {
+    "command": "terraform-ls",
+    "args": ["serve"],
+    "fileTypes": [".tf", ".tfvars"],
+    "rootMarkers": ["*.tf"],
+    "label": "Terraform",
+    "install": {
+      "method": "manual",
+      "docsUrl": "https://github.com/hashicorp/terraform-ls/blob/main/docs/installation.md"
+    }
+  },
+  "gleam": {
+    "command": "gleam",
+    "args": ["lsp"],
+    "fileTypes": [".gleam"],
+    "rootMarkers": ["gleam.toml"],
+    "label": "Gleam",
+    "install": {
+      "method": "manual",
+      "docsUrl": "https://gleam.run/getting-started/installing/"
+    }
+  },
+  "clojure": {
+    "command": "clojure-lsp",
+    "args": [],
+    "fileTypes": [".clj", ".cljs", ".cljc"],
+    "rootMarkers": ["deps.edn", "project.clj"],
+    "label": "Clojure",
+    "install": {
+      "method": "manual",
+      "docsUrl": "https://clojure-lsp.io/installation/"
+    }
+  },
+  "nix": {
+    "command": "nixd",
+    "args": [],
+    "fileTypes": [".nix"],
+    "rootMarkers": ["flake.nix"],
+    "label": "Nix",
+    "install": {
+      "method": "manual",
+      "docsUrl": "https://github.com/nix-community/nixd#install"
     }
   }
 }

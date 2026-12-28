@@ -5,7 +5,9 @@
   },
   "npm": {
     "pyright": "1.1.414",
+    "svelte-language-server": "0.19.3",
     "typescript": "5.9.3",
-    "typescript-language-server": "6.1.0"
+    "typescript-language-server": "6.1.0",
+    "vscode-langservers-extracted": "4.10.0"
   }
 }

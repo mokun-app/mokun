@@ -1,14 +1,25 @@
-import { accessSync, constants, existsSync } from "node:fs";
+import { accessSync, constants, existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import defaults from "./defaults.json" with { type: "json" };
 import { getManagedLspBinDir, getManagedTypescriptLibDir } from "./managed-dir.js";
+import {
+  defaultAppleToolProbe,
+  findAppleDeveloperTool,
+  isAppleToolStandIn
+} from "../platform/apple-developer-tools.js";
+import { getLoginShellEnv } from "../platform/login-shell-env.js";
+import { findUserTool } from "../platform/user-tool-env.js";
 import type { DetectedServer, ServerConfig } from "../contracts/lsp-types.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 
 export interface DetectProbe {
   fileExists: (filePath: string) => boolean;
   isExecutable: (filePath: string) => boolean;
+  /** Names in the folder itself, for `*.ext` root markers. */
+  entries: (dir: string) => string[];
+  /** The environment the user's own tools are looked up in. */
+  toolEnv: () => NodeJS.ProcessEnv;
 }
 
 export const defaultDetectProbe: DetectProbe = {
@@ -22,7 +33,18 @@ export const defaultDetectProbe: DetectProbe = {
       noteSuppressedError("detect.isExecutable", error, "probe");
       return false;
     }
-  }
+  },
+  entries(dir) {
+    try {
+      return readdirSync(dir);
+    } catch (error) {
+      noteSuppressedError("detect.entries", error, "probe");
+      return [];
+    }
+  },
+  // Not `process.env`: an app started from the Dock has launchd's PATH, which
+  // names none of the folders gopls, rust-analyzer or gem programs live in.
+  toolEnv: () => getLoginShellEnv()
 };
 
 const SERVER_DEFAULTS = defaults as Record<string, ServerConfig>;
@@ -37,29 +59,38 @@ export function resolveBinary(
 ): { commandPath: string; source: LspServerSource } | null {
   // Order is the policy: the project's own server wins, because its version
   // matches the project's toolchain. Mokun's managed install is the fallback,
-  // and PATH stays last for users who installed a server themselves. PATH
-  // cannot be first — a Dock-launched app sees launchd's PATH, so it is the
-  // least reliable source, not the most. The project's binaries are files the
-  // sandboxed model can write, which is why every server (whatever its origin)
-  // is spawned inside the shell sandbox.
+  // then a server the user installed themselves, then the one of the active
+  // Xcode. The project's binaries are files the sandboxed model can write,
+  // which is why every server (whatever its origin) is spawned inside the
+  // shell sandbox.
   const candidates: Array<{ commandPath: string; source: LspServerSource }> = [
     { commandPath: path.join(workspaceRoot, "node_modules", ".bin", command), source: "project" },
     { commandPath: path.join(workspaceRoot, ".venv", "bin", command), source: "project" },
+    { commandPath: path.join(workspaceRoot, "vendor", "bin", command), source: "project" },
     { commandPath: path.join(getManagedLspBinDir(), command), source: "managed" }
   ];
   for (const candidate of candidates) {
     if (probe.isExecutable(candidate.commandPath)) return candidate;
   }
-  for (const dir of (process.env.PATH ?? "").split(path.delimiter)) {
-    if (!dir) continue;
-    const commandPath = path.join(dir, command);
-    if (probe.isExecutable(commandPath)) return { commandPath, source: "path" };
-  }
-  return null;
+  const appleTools = defaultAppleToolProbe(probe.isExecutable);
+  const commandPath =
+    findUserTool(command, probe.toolEnv(), {
+      isFile: (filePath) =>
+        probe.isExecutable(filePath) && !isAppleToolStandIn(filePath, appleTools)
+    }) ?? findAppleDeveloperTool(command, appleTools);
+  return commandPath ? { commandPath, source: "path" } : null;
 }
 
-function hasRootMarker(workspaceRoot: string, markers: string[], probe: DetectProbe): boolean {
-  return markers.some((marker) => probe.fileExists(path.join(workspaceRoot, marker)));
+export function hasRootMarker(
+  workspaceRoot: string,
+  markers: readonly string[],
+  probe: DetectProbe
+): boolean {
+  return markers.some((marker) =>
+    marker.startsWith("*")
+      ? probe.entries(workspaceRoot).some((name) => name.endsWith(marker.slice(1)))
+      : probe.fileExists(path.join(workspaceRoot, marker))
+  );
 }
 
 function scoreServer(config: ServerConfig): number {

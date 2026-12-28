@@ -123,7 +123,7 @@ export class LspClient {
     });
 
     await this.transport.request("initialize", initializeParams(this.server), timeoutMs);
-    this.transport.notify("initialized");
+    this.transport.notify("initialized", {});
     this.initialized = true;
   }
 

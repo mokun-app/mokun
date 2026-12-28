@@ -37,7 +37,7 @@ After every successful workspace write, the tool write plane runs the fastest ap
 | `.json`                    | `JSON.parse`                                                                                              |
 | `.py`                      | `python3` `ast.parse` syntax check (when python3 exists)                                                  |
 
-When a language server is available for the file (TypeScript, Pyright/Ruff, rust-analyzer, gopls, … — see `lsp/`), its error diagnostics are merged in; warnings are reported but never counted.
+When a language server is available for the file (TypeScript, Pyright/Ruff, rust-analyzer, gopls, clangd, … — the catalog is `lsp/defaults.json`), its error diagnostics are merged in; warnings are reported but never counted.
 
 The model sees `[DIAGNOSTICS] src/app.ts has errors after this edit: … Fix these now before moving on.` on the very next turn. This matters most for local models, which frequently fail to _decide_ to run a typecheck — the harness checks deterministically; the model only has to fix.
 
