@@ -109,7 +109,7 @@
     <main id="main" class="shell legal">
       <article>
         <h1>Privacy policy for the Mokun browser extension</h1>
-        <p class="legal__stand">Last updated: 13 December 2026</p>
+        <p class="legal__stand">Last updated: December 13, 2026</p>
 
         <p>
           This policy covers the <strong>Mokun browser extension</strong> for Chrome, Edge and
@@ -124,13 +124,13 @@
           Nikias Herzhauser<br />
           Mannheimer Straße 12<br />
           69115 Heidelberg<br />
-          Germany<br />E-mail: <a href="mailto:hello@mokun.app">hello@mokun.app</a>
+          Germany<br />Email: <a href="mailto:hello@mokun.app">hello@mokun.app</a>
         </p>
 
         <h2>2. What the extension does</h2>
         <p>
           When the Mokun app asks to connect, the extension shows you a page where you choose which
-          tabs the app may use. After you allow it, the extension lets the app work in those tabs:
+          tabs the app can use. After you allow it, the extension lets the app work in those tabs:
           it passes the app’s commands to the tabs and passes the page data the app asks for back to
           the app. To do so it attaches the Chrome debugger (the <code>debugger</code> permission)
           to the tabs you chose. That is its single purpose:
@@ -143,19 +143,19 @@
         <h2>3. What data it handles</h2>
         <ul>
           <li>
-            The address, title and icon of open tabs, to list the tabs you can share and to show
-            what Mokun has.
+            The address, title, and icon of open tabs, to list the tabs you can share and to show
+            what Mokun has access to.
           </li>
           <li>
             The content of the tabs you shared (page text, screenshots, cookies of the profile that
             the app reads through the debugger), when the app asks for it. Reading cookies is part
             of working in signed-in pages. The extension refuses commands that write cookies or site
-            data, change permissions or downloads, close or crash the browser, or create, close or
+            data, change permissions or downloads, close or crash the browser, or create, close, or
             switch tabs outside the shared ones.
           </li>
           <li>
             A random pairing token that the extension creates in its own storage. It is used only if
-            you tick “Let Mokun connect without asking from now on”, and works like a password for
+            you check “Let Mokun connect without asking from now on”, and works like a password for
             the connection. It goes to the Mokun app over the local connection, never into a web
             address, and “Revoke pairing” makes it useless.
           </li>

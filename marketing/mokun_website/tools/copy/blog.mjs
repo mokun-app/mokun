@@ -6,7 +6,7 @@ export default {
     title: "Blog — Mokun",
     heading: "Blog",
     description:
-      "How Mokun makes local models hold up as an agent: prompt caching, small-model tool calls, privacy and the design behind them.",
+      "How Mokun makes local models hold up as an agent: prompt caching, small-model tool calls, privacy, and the design behind them.",
     lede: "Notes on building an AI agent for models that run on your own machine."
   },
   post: {
@@ -14,7 +14,8 @@ export default {
     draft: "Draft · not listed",
     minutes: (n) => `${n} min read`,
     endTitle: "Try it on your own model",
-    endText: "Mokun is free and open source. It finds LM Studio, Ollama and llama.cpp on its own.",
+    endText:
+      "Mokun is free and open source. It finds LM Studio, Ollama, and llama.cpp automatically.",
     endLink: "Download Mokun",
     source: "Read the code"
   },

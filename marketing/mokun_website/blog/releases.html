@@ -136,6 +136,260 @@
       <article class="post__article releases">
         <p class="post__meta"><a href="./">All posts</a></p>
         <h1>Release notes</h1>
+        <section class="release" id="v1-8-0">
+          <h2>1.8.0</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-25">25 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.8.0"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>
+            Mokun can now run AI models itself. Pick one, download it and chat, with no other
+            program and no account.
+          </p>
+          <h3 id="models-on-your-own-computer">Models on your own computer</h3>
+          <ul>
+            <li>
+              <strong>Built in:</strong> choose the provider &quot;Mokun&quot; in the settings or
+              during setup. It runs on llama.cpp, which comes with the app, on Mac, Windows and
+              Linux.
+            </li>
+            <li>
+              <strong>A pick for your computer:</strong> Mokun looks at your memory and graphics
+              card and suggests a model and version that suit them. It says when a model is too
+              large or would answer slowly.
+            </li>
+            <li>
+              <strong>Find models:</strong> search Hugging Face from the app, compare the versions
+              of a model by size, and download. A download that was interrupted continues where it
+              stopped.
+            </li>
+            <li>
+              <strong>Models you already have:</strong> add any number of folders, and Mokun lists
+              the models it finds there. You choose where new ones go.
+            </li>
+            <li>
+              <strong>Set up a model:</strong> change the context size and see right away how much
+              memory it takes, or leave everything on automatic.
+            </li>
+            <li>
+              <strong>Models with an agreement:</strong> sign in to Hugging Face from the app to
+              download models that ask for your consent first.
+            </li>
+            <li>
+              <strong>Quick to start again:</strong> Mokun keeps what a model has already read on
+              disk, so new chats and your last chat start without reading everything again.
+              Incognito chats are never kept. The size and a Delete button are in the settings.
+            </li>
+            <li>
+              <strong>Faster engines:</strong> if another engine would run a model better on your
+              computer, Mokun says so and links to it.
+            </li>
+          </ul>
+          <p>
+            Without a graphics card, the first answer of a local model can take several minutes.
+          </p>
+          <h3 id="chats-and-files">Chats and files</h3>
+          <ul>
+            <li>
+              <strong>Restore asks first:</strong> going back to a checkpoint no longer overwrites a
+              file you changed in another program without asking. You can overwrite it, keep your
+              changes or cancel.
+            </li>
+            <li>
+              <strong>Nothing lost on the way:</strong> unsent text, open whiteboards and mail
+              drafts are kept when you switch chats or quit.
+            </li>
+            <li>
+              <strong>Mail drafts:</strong> when you change a draft Mokun wrote, the model knows
+              about your changes.
+            </li>
+            <li>
+              <strong>Stop keeps the answer:</strong> when you stop an answer, the part you already
+              have stays and the model remembers it.
+            </li>
+            <li><strong>Encoding:</strong> editing a file keeps its encoding and line endings.</li>
+            <li>
+              <strong>Step list:</strong> the time a group of steps took stands right beside its
+              title.
+            </li>
+          </ul>
+          <h3 id="settings">Settings</h3>
+          <ul>
+            <li>
+              <strong>Clearer pages:</strong> the settings and the provider list have more room and
+              clearer groups.
+            </li>
+            <li>
+              <strong>Restored backups:</strong> folder permissions from a backup wait until you
+              confirm them.
+            </li>
+          </ul>
+          <h3 id="mac">Mac</h3>
+          <ul>
+            <li>
+              <strong>Smaller updates:</strong> updates from recent versions only download what
+              changed.
+            </li>
+            <li>
+              <strong>Closed folders:</strong> when macOS doesn't let Mokun into a project folder,
+              Mokun says so and what to do.
+            </li>
+          </ul>
+          <h3 id="windows">Windows</h3>
+          <ul>
+            <li>
+              <strong>Start:</strong> an empty file left behind in Mokun's folder can no longer keep
+              the app from starting. If your app no longer opens, install this version over it.
+            </li>
+          </ul>
+          <h3 id="windows-and-linux">Windows and Linux</h3>
+          <ul>
+            <li>
+              <strong>Missing project folder:</strong> if the folder you worked in last is gone,
+              Mokun asks for another one instead of only offering Retry.
+            </li>
+          </ul>
+          <h3 id="under-the-hood">Under the hood</h3>
+          <ul>
+            <li>
+              <strong>Many fixes:</strong> a thorough check of the whole app led to a long list of
+              fixes for Office and PDF files, the browser, connectors, backups, sub-agents and the
+              phone app.
+            </li>
+          </ul>
+        </section>
+        <section class="release" id="v1-7-1">
+          <h2>1.7.1</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-24">24 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.7.1"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>This update makes the memories of a project easier to read and to find.</p>
+          <h3 id="memory">Memory</h3>
+          <ul>
+            <li>
+              <strong>Grouped by date:</strong> memories now stand in groups by date, and a colored
+              symbol shows what each one is: a decision, a convention, a fact, a preference or a
+              mistake.
+            </li>
+            <li>
+              <strong>Open in place:</strong> click a memory to read its full text, with its age,
+              how reliable it is and its tags. A closed row only notes what sets it apart, such as
+              low confidence.
+            </li>
+            <li>
+              <strong>From outside:</strong> an opened memory says when its text came from something
+              Mokun read, such as a web page, and not from you.
+            </li>
+            <li>
+              <strong>Filter by category:</strong> the categories keep their order, and empty ones
+              are left out.
+            </li>
+            <li>
+              <strong>More than 200:</strong> &quot;Show more&quot; loads the rest of a long list,
+              and a category filter covers all memories of the project. On Windows and Linux the
+              count is right for long lists too.
+            </li>
+            <li>
+              <strong>Info button:</strong> it explains how memory works and holds export, refresh
+              and clear all.
+            </li>
+          </ul>
+        </section>
+        <section class="release" id="v1-7-0">
+          <h2>1.7.0</h2>
+          <p class="post__meta">
+            <time datetime="2026-12-23">23 December 2026</time> ·
+            <a href="https://github.com/mokun-app/mokun/releases/tag/v1.7.0"
+              >Downloads for this version</a
+            >
+          </p>
+          <p>
+            Memory you can add to, export and look back in, earlier chats found by meaning, and a
+            search that answers right away.
+          </p>
+          <h3 id="memory">Memory</h3>
+          <ul>
+            <li>
+              <strong>Add a memory yourself:</strong> the memory pane has an Add button. What you
+              write there stands as your own note, and nothing the model saves replaces it.
+            </li>
+            <li>
+              <strong>Export as Markdown:</strong> save everything a project remembers as one
+              Markdown document, with dates, sources, earlier versions and links between related
+              memories.
+            </li>
+            <li>
+              <strong>What held before:</strong> when a newer memory replaces an older one, the
+              older one is kept as history. Ask what was true on a certain day and Mokun can look it
+              up. Deleting a memory removes its earlier versions too.
+            </li>
+            <li>
+              <strong>Nothing overlooked:</strong> when a project holds more memories than fit into
+              a request, the model sees a list of all stored topics and can look up the rest. A
+              memory it finds also brings up others on the same theme.
+            </li>
+            <li>
+              <strong>Saved from outside:</strong> a memory that came from a web page, a connector
+              or a foreign file is marked as such and can't replace what your own chats established.
+            </li>
+          </ul>
+          <h3 id="chats-and-search">Chats and search</h3>
+          <ul>
+            <li>
+              <strong>Search answers right away:</strong> the first search after a start no longer
+              waits until every chat has been indexed, which could take minutes in a large library.
+            </li>
+            <li>
+              <strong>Earlier chats by meaning:</strong> ask about an earlier chat in a project and
+              Mokun finds it by what it was about, not only by the exact words. Search also finds
+              messages that hold all your words in a different order.
+            </li>
+            <li>
+              <strong>Long or unusual text:</strong> very long web addresses, imported chats and
+              pasted settings no longer slow Mokun down.
+            </li>
+          </ul>
+          <h3 id="phone">Phone</h3>
+          <ul>
+            <li>
+              <strong>Companion app:</strong> the settings page that pairs your phone was called
+              &quot;iOS Companion&quot; and is now &quot;Companion app&quot;. It works the same, and
+              phones you paired stay paired.
+            </li>
+            <li>
+              <strong>Talk in a new chat:</strong> on the iPhone, the Speak button is there in a new
+              chat too, not only after the first message.
+            </li>
+            <li>
+              <strong>Voice download:</strong> the progress of a voice download on the iPhone now
+              moves and disappears when the voice is ready.
+            </li>
+            <li>
+              <strong>Links in the activity sheet:</strong> links to pages and files open from the
+              list of steps on the iPhone.
+            </li>
+          </ul>
+          <h3 id="windows-and-linux">Windows and Linux</h3>
+          <ul>
+            <li><strong>Diagrams:</strong> Mermaid diagrams are drawn with the new Mermaid 13.</li>
+          </ul>
+          <h3 id="under-the-hood">Under the hood</h3>
+          <ul>
+            <li>
+              <strong>Safer page reading:</strong> the part that reads web pages is updated, so a
+              maliciously nested page can no longer stall it.
+            </li>
+            <li>
+              <strong>Updated components:</strong> the built-in browser is now Chromium 161, and
+              several other components are up to date.
+            </li>
+          </ul>
+        </section>
         <section class="release" id="v1-6-0">
           <h2>1.6.0</h2>
           <p class="post__meta">

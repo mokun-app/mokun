@@ -11,7 +11,7 @@ So the diagnostics export had to be something you can attach to a public issue w
 
 ## Cleaning a log does not work
 
-The usual approach is to take the log and remove what looks sensitive: e-mail addresses, things shaped like API keys, your user name in paths. That catches what has a shape. It cannot catch what has none. A project called `Brightwater Bakery`, a chat titled "Plan the spring menu", a sentence from a document quoted in an error message: no pattern tells those apart from harmless text. Every cleaner is a list of what someone thought of, and the leak is whatever they didn't.
+The usual approach is to take the log and remove what looks sensitive: email addresses, things shaped like API keys, your username in paths. That catches what has a shape. It cannot catch what has none. A project called `Brightwater Bakery`, a chat titled "Plan the spring menu", a sentence from a document quoted in an error message: no pattern tells those apart from harmless text. Every cleaner is a list of what someone thought of, and the leak is whatever they didn't.
 
 ## Keeping instead of removing
 
@@ -36,7 +36,7 @@ Here are four invented log lines, the way the app writes them:
     at fetchWithRetry (gateway.js:88:13)
 ```
 
-And here is what the export makes of them. This is the real function's output, not a mock-up:
+And here is what the export makes of them. This is the real function's output, not a mockup:
 
 ```text
 2026-12-19T09:14:02.118Z pid=4211 runtime [mcp] connect failed ECONNREFUSED host=loopback attempt=2
@@ -58,12 +58,12 @@ The export is one zip with four files:
 
 Nothing in it is fetched from a provider or the network.
 
-Behind the list sits one more net. Secret-shaped strings, credential headers, e-mail addresses and account names in home folder paths are replaced on every file, in case something on the list ever carries more than it should.
+Behind the allowlist sits one more safety net. Secret-shaped strings, credential headers, email addresses, and account names in home folder paths are replaced in every file, in case something on the list ever carries more than it should.
 
 ## The cost, and the rule
 
 Some bugs are harder to read this way. A developer sometimes wishes the error message were still there in full. The rule for that case: a field joins the list only if it is technical, never to make one bug easier to read.
 
-The tests hold the export to it. They feed it invented sensitive data, names, paths, prompts and keys, and check that none of it comes out the other side.
+The tests hold the export to it. They feed it invented sensitive data — names, paths, prompts, and keys — and check that none of it comes out the other side.
 
-To make one: on the Mac, **Help › Export Diagnostics…**; on Windows and Linux, **Settings › Advanced › About**. Then open `timeline.log` in any text editor and have a look before you share it. It should be boring.
+To export one: on the Mac, **Help › Export Diagnostics…**; on Windows and Linux, **Settings › Advanced › About**. Then open `timeline.log` in any text editor and have a look before you share it. It should be boring.

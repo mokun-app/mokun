@@ -35,7 +35,7 @@ None of these look like a bug. Each looks like a reasonable feature.
 
 **Context is added once.** Recalled memories, the project's conventions and its map go into history once and are updated by a delta, not served again near the top.
 
-**Facts change at your next message, not in the system prompt.** The environment and the project's instructions sit in a baseline that stays the same within a stretch of conversation. When the date, the list of available skills or the working folder changes, Mokun adds a short notice to history at your next message.
+**Facts change at your next message, not in the system prompt.** The environment and the project's instructions sit in a baseline that stays the same throughout a conversation. When the date, the list of available skills, or the working folder changes, Mokun adds a short notice to history at your next message.
 
 **Old history is only ever changed forward.** When Mokun shortens tool output to save room, it shortens the new duplicate, not the copy the server has already read.
 
@@ -55,6 +55,6 @@ Rules like these break quietly. Someone adds a helpful line to the system prompt
 
 llama.cpp reports two numbers with each answer: `prompt_n`, the tokens it had to read, and `cache_n`, the tokens it took from the cache. Mokun records both for every turn. When less than 30% of the prompt comes from the cache over at least four requests, it shows a warning.
 
-The usual cause on the server side is more than one slot. llama-server splits the cache across `--parallel N` slots and hands requests out in turn, so two turns of the same conversation land in different slots and each starts from nothing. For a single conversation, serve with `--parallel 1`. If the model file sits on a network or external drive, add `--no-mmap` too: paging weights in over the network stalls prefill.
+The usual cause on the server side is more than one slot. llama-server splits the cache across `--parallel N` slots and hands requests out round-robin, so two turns of the same conversation land in different slots and each starts from nothing. For a single conversation, serve with `--parallel 1`. If the model file sits on a network or external drive, add `--no-mmap` too: paging weights in over the network stalls prefill.
 
 If you build agents yourself, the short version: decide what the start of your prompt is, and then never touch it. Everything new goes at the end.

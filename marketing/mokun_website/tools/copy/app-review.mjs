@@ -33,10 +33,10 @@ export default {
 
         <h2>2. Give it a model</h2>
         <ul>
-          <li>The first start walks through a short setup. On the step
+          <li>When you first open the app, it walks you through a short setup. On the step
             <strong>Choose who does the thinking</strong>, click <strong>Add key</strong> next to the provider
             named in the review notes, under “In the cloud” (<strong>Show all providers</strong> lists the
-            rest). Paste the test key, click <strong>Fetch models</strong>, tick the model named in the notes
+            rest). Paste the test key, click <strong>Fetch models</strong>, select the model named in the notes,
             and save.</li>
           <li>Finish the setup. The chat window opens; send any message to check that the model answers.</li>
         </ul>

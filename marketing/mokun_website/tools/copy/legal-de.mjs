@@ -45,7 +45,7 @@ export default {
 
         <h2>Anbieter</h2>
         <p>${OPERATOR}</p>
-        <p>Mokun ist ein privates, kostenloses Open-Source-Projekt. Ich handle als Privatperson, nicht als Unternehmen; es gibt keine Gesellschaft, kein Registereintrag und keine Umsatzsteuer-Identifikationsnummer.</p>
+        <p>Mokun ist ein privates, kostenloses Open-Source-Projekt. Ich handle als Privatperson, nicht als Unternehmen; es gibt keine Gesellschaft, keinen Registereintrag und keine Umsatzsteuer-Identifikationsnummer.</p>
 
         <h2>Kontakt</h2>
         <p>
@@ -396,7 +396,7 @@ ${RIGHTS}
           Die iPhone-App ist eine Fernbedienung für Mokun auf Ihrem Mac. Sie verbindet sich ausschließlich
           mit den Macs, die Sie per QR-Code gekoppelt haben, über Ihr WLAN oder, wenn Sie es einrichten,
           über Tailscale; die Verbindung ist per TLS mit festgelegtem Zertifikat gesichert. Es gibt keinen
-          Mokun-Server dazwischen. Chats laufen im Mac; die Texte, Fotos, Kamerabilder und Dateien, die Sie
+          Mokun-Server dazwischen. Chats laufen auf dem Mac; die Texte, Fotos, Kamerabilder und Dateien, die Sie
           am iPhone anhängen, gehen an Ihren Mac und von dort wie in Abschnitt 4 an das Modell, das Sie dort
           gewählt haben.
         </p>
@@ -439,7 +439,7 @@ ${RIGHTS}
 
         <h2>6. Weitergabe, Verkauf, Kinder</h2>
         <p>
-          Ich verkaufe keine Daten und gebe keine Daten zu Werbe- oder Analysezwecken weiter, und erhalte außer den Meldungen aus Abschnitt 5.1 auch keine. Mokun richtet sich nicht an Kinder.
+          Ich verkaufe keine Daten, gebe keine zu Werbe- oder Analysezwecken weiter und erhalte außer den Meldungen aus Abschnitt 5.1 auch keine. Mokun richtet sich nicht an Kinder.
         </p>
 
         <h2>7. Speicherdauer, Löschen und Widerruf</h2>

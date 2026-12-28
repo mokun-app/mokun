@@ -1,31 +1,31 @@
 # Mokun
 
-> Mokun is a free, open-source AI agent for chat, code and design that runs on your own computer (macOS, Windows, Linux). It is built for local models served by LM Studio, Ollama, llama.cpp or any OpenAI-compatible server, and runs any frontier model too: Claude, GPT, Gemini and more, with your own API key from Anthropic, OpenAI, Google, OpenRouter and about twenty other providers, or with a ChatGPT plan. Apache 2.0, no account.
+> Mokun is a free, open-source AI agent for chat, code, and design that runs on your own computer (macOS, Windows, Linux). It is built for local models served by LM Studio, Ollama, llama.cpp, or any OpenAI-compatible server, and runs any frontier model too: Claude, GPT, Gemini, and more, with your own API key from Anthropic, OpenAI, Google, OpenRouter, and about twenty other providers, or with a ChatGPT plan. Apache 2.0, no account.
 
 ## What it does
 
-- Chat: reads PDFs, Word and Excel files, scans, photos and web pages; writes Word, Excel, PowerPoint and PDF, or edits existing files in place. Research comes with its sources.
-- Code: reads a project, edits files, runs the build and the tests in an operating-system sandbox, and only calls a fix done once they pass. Every change is a checkpoint that can be rewound.
-- Design: slides, landing pages, dashboards and invoices built as pages beside the chat, from 147 templates or your own design system; export to PowerPoint or PDF.
+- Chat: reads PDFs, Word and Excel files, scans, photos, and web pages; writes Word, Excel, PowerPoint, and PDF, or edits existing files in place. Research comes with its sources.
+- Code: reads a project, edits files, runs the build and tests in an operating-system sandbox, and only calls a fix done once they pass. Every change is a checkpoint that can be rolled back.
+- Design: slides, landing pages, dashboards, and invoices built as pages beside the chat, from 147 templates or your own design system; export to PowerPoint or PDF.
 - Automations: jobs that run on a schedule or when a file lands in a folder, with a dry run first.
-- Also: projects, memory kept on your disk, a whiteboard, skills in the Claude Code format (SKILL.md) and plugins from a GitHub link, 77 built-in MCP connectors, a built-in browser, an extension for Chrome, Edge and Brave that lets the agent work in your own signed-in tabs, voice, and an iPhone app (coming soon).
+- Also: projects, memory stored locally on your machine, a whiteboard, skills in the Claude Code format (SKILL.md) and plugins from a GitHub link, 77 built-in MCP connectors, a built-in browser, an extension for Chrome, Edge, and Brave that lets the agent work in your own signed-in tabs, voice, and an iPhone app (coming soon).
 
 ## Built for local models
 
-- Finds LM Studio, Ollama, llama.cpp, vLLM, Splash, Jan and KoboldCpp on their usual ports and reads the context length actually loaded. oMLX, MLX-LM and any other OpenAI-compatible server connect with one address.
-- Sends strict tool schemas to local servers, so llama.cpp can enforce them with a grammar; models that keep fumbling calls move to a JSON-schema envelope.
-- Gives smaller models closer guidance and more checks; takes sampling settings from each model's card. Developed and tested against local models such as Qwen 3.6 and Gemma 4.
-- Ships its own small models for document search, OCR, dictation and read-aloud.
+- Finds LM Studio, Ollama, llama.cpp, vLLM, Splash, Jan, and KoboldCpp on their usual ports and reads the context length actually loaded. oMLX, MLX-LM, and any other OpenAI-compatible server connect with a single URL.
+- Sends strict tool schemas to local servers, so llama.cpp can enforce them with a grammar; models that keep fumbling calls switch to a JSON-schema envelope.
+- Gives smaller models closer guidance and more checks; takes sampling settings straight from each model card. Developed and tested against local models such as Qwen 3.6 and Gemma 4.
+- Ships its own small models for document search, OCR, dictation, and read-aloud.
 - Works with 27 provider types, any OpenAI-compatible server, or a ChatGPT plan.
 
 ## Requirements
 
-- macOS 26 on Apple silicon, Windows 10 or 11, or a recent Linux (for example Ubuntu 24.04, Debian 12, Fedora 40); x64 or ARM.
-- About 4 GB of disk space, including the bundled small models. Memory beyond that depends on the model you run; with a cloud model any of these machines will do.
+- macOS 26 on Apple silicon, Windows 10 or 11, or a recent Linux distribution (for example Ubuntu 24.04, Debian 12, or Fedora 40); x64 or ARM.
+- About 4 GB of free disk space, including the bundled small models. Memory beyond that depends on the model you run; with a cloud model, any of these machines will do.
 
 ## Privacy
 
-- Chats, memory and the document index stay on your disk. No account, no analytics, no crash reports.
+- Chats, memory, and the document index stay on your machine. No account, no analytics, no crash reports.
 - With a local model nothing has to leave the machine. API keys live in the system keychain.
 
 ## Who makes it

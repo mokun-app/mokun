@@ -22,7 +22,7 @@ const RIGHTS = `
           <li>data portability (Art.&nbsp;20), and</li>
           <li>object to processing that rests on Art.&nbsp;6(1)(f) GDPR (Art.&nbsp;21). If you object, I stop processing the data unless I can show compelling legitimate grounds.</li>
         </ul>
-        <p>You can withdraw a consent at any time with effect for the future (Art.&nbsp;7(3) GDPR); write to <a href="mailto:hello@mokun.app">hello@mokun.app</a>.</p>
+        <p>You can withdraw consent at any time with effect for the future (Art.&nbsp;7(3) GDPR); write to <a href="mailto:hello@mokun.app">hello@mokun.app</a>.</p>
         <p>You also have the right to lodge a complaint with a data protection authority (Art.&nbsp;77 GDPR). The authority responsible for my place of residence is: ${AUTHORITY}. You can also turn to the authority where you live.</p>`;
 
 export default {
@@ -31,7 +31,7 @@ export default {
   home: "Mokun home",
   theme: "Switch theme",
   updated: "Last updated",
-  date: "13 December 2026",
+  date: "December 13, 2026",
   license: "Open source · Apache 2.0",
   footerLabel: "Legal",
   contact: "Contact",
@@ -49,15 +49,15 @@ export default {
 
         <h2>Provider</h2>
         <p>${OPERATOR}</p>
-        <p>Mokun is a private, free, open-source project. I act as an individual, not as a company: there is no legal entity, no register entry and no VAT identification number.</p>
+        <p>Mokun is a private, free, open-source project. I act as an individual, not as a company: there is no legal entity, no register entry, and no VAT identification number.</p>
 
         <h2>Contact</h2>
         <p>
-          E-mail: <a href="mailto:hello@mokun.app">hello@mokun.app</a><br />
-          Post: address above<br />
-          Public, without e-mail: the project’s <a href="https://github.com/mokun-app/mokun/issues" rel="noopener noreferrer">GitHub Issues</a>
+          Email: <a href="mailto:hello@mokun.app">hello@mokun.app</a><br />
+          Mail: address above<br />
+          Public, without email: the project’s <a href="https://github.com/mokun-app/mokun/issues" rel="noopener noreferrer">GitHub Issues</a>
         </p>
-        <p>I do not offer a telephone number. For quick, direct contact there are the e-mail address and GitHub Issues; I answer on the same channel. Posts in GitHub Issues are public, so do not put personal data there; use e-mail for that.</p>
+        <p>I do not offer a telephone number. For quick, direct contact, use email or GitHub Issues; I answer on the same channel. Posts in GitHub Issues are public, so do not put personal data there — use email for that.</p>
 
         <h2>Responsible for journalistic and editorial content</h2>
         <p>Under § 18(2) MStV:<br />${OPERATOR}</p>
@@ -90,20 +90,20 @@ export default {
 
     privacy: {
       title: "Privacy policy (website)",
-      date: "22 December 2026",
+      date: "December 22, 2026",
       heading: "Privacy policy for the website",
       description:
-        "Privacy policy for mokun.app under Art. 13 GDPR: hosting on GitHub Pages, contact by e-mail, no cookies, no tracking.",
+        "Privacy policy for mokun.app under Art. 13 GDPR: hosting on GitHub Pages, contact by email, no cookies, no tracking.",
       body: `
         <p>
-          This policy covers the website <strong>mokun.app</strong>. The programs themselves are covered by the
-          <a href="app-privacy.html">app privacy policy</a>, the browser extension by the
+          This policy covers the website <strong>mokun.app</strong>. The apps themselves are covered by the
+          <a href="app-privacy.html">app privacy policy</a>, and the browser extension by the
           <a href="extension-privacy.html">extension privacy policy</a>. The
           <a href="de/datenschutz.html" hreflang="de" lang="de">German version</a> is the legally binding one.
         </p>
 
         <h2>1. Controller</h2>
-        <p>${OPERATOR}<br />E-mail: <a href="mailto:hello@mokun.app">hello@mokun.app</a></p>
+        <p>${OPERATOR}<br />Email: <a href="mailto:hello@mokun.app">hello@mokun.app</a></p>
         <p>I have not appointed a data protection officer; I am not required to.</p>
 
         <h2>2. In short</h2>
@@ -171,18 +171,18 @@ export default {
           Data Privacy Framework.
         </p>
 
-        <h2>7. Contact by e-mail</h2>
+        <h2>7. Contact by email</h2>
         <p>
-          The mailbox hello@mokun.app is held by <strong>Proton AG</strong> (Route de la Galaise 32, 1228
+          The mailbox hello@mokun.app is hosted by <strong>Proton AG</strong> (Route de la Galaise 32, 1228
           Plan-les-Ouates, Switzerland), which processes your message and its metadata (sender, recipient,
-          subject, time, content) for me. For Switzerland the EU Commission has issued an adequacy decision. I use what you tell me
-          (e-mail address, name, content) only to answer your request.
+          subject, time, content) for me. For Switzerland, the EU Commission has issued an adequacy decision. I use what you share with me
+          (email address, name, content) only to answer your request.
         </p>
         <p>
           The legal basis is Art.&nbsp;6(1)(b) GDPR if the request concerns a contract or steps before one,
-          otherwise (f) (my interest in answering requests). I delete the message once your request is dealt
-          with and no statutory retention duty applies. An ordinary e-mail is not encrypted along its whole
-          way; do not send confidential data if you do not want that.
+          otherwise (f) (my interest in answering requests). I delete the message once your request has been
+          resolved and no statutory retention duty applies. Standard email is not end-to-end encrypted;
+          do not send confidential data if you are not comfortable with that.
         </p>
 
         <h2>8. GitHub Issues</h2>
@@ -201,18 +201,18 @@ export default {
 ${RIGHTS}
 
         <h2>Changes</h2>
-        <p>I change this policy when the website, the hosting or the law changes. The version published here applies; the date is at the top.</p>`
+        <p>I update this policy when the website, the hosting, or the law changes. The version published here applies; the date is at the top.</p>`
     },
 
     app: {
       title: "Privacy policy (app)",
-      date: "24 December 2026",
+      date: "December 24, 2026",
       heading: "Privacy policy for the Mokun apps",
       description:
-        "Privacy policy for Mokun on macOS, Windows and Linux and the iPhone app Mokun Companion: what stays on your device and where connections go.",
+        "Privacy policy for Mokun on macOS, Windows, and Linux and the iPhone app Mokun Companion: what stays on your device and where connections go.",
       body: `
         <p>
-          This policy covers <strong>Mokun</strong> on macOS, Windows and Linux and the iPhone app
+          This policy covers <strong>Mokun</strong> on macOS, Windows, and Linux and the iPhone app
           <strong>Mokun Companion</strong>. The browser extension has its own
           <a href="extension-privacy.html">policy</a>, and so does the website
           (<a href="privacy.html">website privacy</a>). Mokun is free software (Apache 2.0); the source code,
@@ -222,7 +222,7 @@ ${RIGHTS}
         </p>
 
         <h2>1. Controller and short version</h2>
-        <p>${OPERATOR}<br />E-mail: <a href="mailto:hello@mokun.app">hello@mokun.app</a></p>
+        <p>${OPERATOR}<br />Email: <a href="mailto:hello@mokun.app">hello@mokun.app</a></p>
         <ul>
           <li><strong>I run no server on which Mokun collects your data.</strong> There is no account, no sign-in with me, no usage statistics, no crash reports, no advertising and no tracking. I receive data from the app only if you report an answer to me (section 5.1).</li>
           <li>Your chats, files, memories and settings are stored on your device.</li>
@@ -266,8 +266,8 @@ ${RIGHTS}
           You choose which model answers. With a cloud provider (for example OpenRouter, Anthropic, OpenAI,
           Azure OpenAI, Google Gemini, DeepSeek, Mistral, xAI, Groq, Together, Fireworks, Cerebras,
           SambaNova, DeepInfra, Novita, Nebius, Moonshot, Z.AI, Alibaba DashScope, MiniMax, OpenCode Go or a
-          custom endpoint) Mokun sends that provider’s servers what the answer needs: your messages,
-          instructions, excerpts of files the assistant reads, images and tool results, plus your API key.
+          custom endpoint), Mokun sends that provider’s servers what it needs to generate an answer: your messages,
+          instructions, excerpts of files the assistant reads, images, and tool results, plus your API key.
           How the provider uses and stores the data is set out in its own privacy policy. Signing in with a
           ChatGPT subscription goes through <code>auth.openai.com</code>; the credentials stay on your
           device. A local server (LM Studio, Ollama, llama.cpp) is called at the address you enter; Mokun
@@ -296,9 +296,9 @@ ${RIGHTS}
         <p>
           If the publisher of a model asks for your agreement, you can sign in to <strong>Hugging Face</strong>
           in your browser from the desktop app; for all other models you need no account there. Mokun then
-          receives your user name and an access token that lets it read models you have access to. Both are
+          receives your username and an access token that lets it read models you have access to. Both are
           stored encrypted on your device and go only to Hugging Face; “Sign out” deletes them. You give the
-          agreement itself on the model’s page; Hugging Face then shares your name and e-mail address with the
+          agreement itself on the model’s page; Hugging Face then shares your name and email address with the
           publisher.
         </p>
 
@@ -366,7 +366,7 @@ ${RIGHTS}
           </li>
           <li>
             <strong>Windows</strong>, when Mokun was installed with “Mokun Setup”: 45 seconds after
-            start and every six hours after that. The requested file names the kind of processor,
+            start and every six hours after that. The requested file names your processor architecture,
             not your version. Mokun downloads only the parts that changed.
           </li>
           <li>
@@ -403,17 +403,17 @@ ${RIGHTS}
 
         <h3>5.1 Reporting an answer (Android app)</h3>
         <p>
-          In the Android app you can report an answer that is dangerous, offensive or misleading. Only when
+          In the Android app you can report an answer that is dangerous, offensive, or misleading. Only when
           you press Send does the app transmit: the reason you chose, your note if you write one, the name of
-          the model, the app version and your language. The text of the answer goes along only if you switch
-          that on. Your name, an e-mail address, the rest of the chat and your files are not sent.
+          the model, the app version, and your language. The text of the answer goes along only if you switch
+          that on. Your name, email address, the rest of the chat, and your files are not sent.
         </p>
         <p>
-          The report goes to a small service of mine at report.mokun.app, which runs at
+          The report goes to a small service of mine at report.mokun.app, which runs on
           <strong>Cloudflare, Inc.</strong> (101 Townsend St, San Francisco, CA 94107, USA). It turns the
-          report into an e-mail to me and keeps no copy. Cloudflare processes your IP address to deliver the
+          report into an email to me and keeps no copy. Cloudflare processes your IP address to deliver the
           request and to limit how many reports one connection can send; the address is not part of the
-          e-mail. Cloudflare says it takes part in the EU-US Data Privacy Framework. The e-mail is held in my
+          email. Cloudflare says it takes part in the EU-US Data Privacy Framework. The email is stored in my
           mailbox at Proton AG in Switzerland, for which the EU Commission has issued an adequacy decision.
         </p>
         <p>
@@ -459,12 +459,12 @@ ${RIGHTS}
         </p>
 
         <h2>1. Controller</h2>
-        <p>${OPERATOR}<br />E-mail: <a href="mailto:hello@mokun.app">hello@mokun.app</a></p>
+        <p>${OPERATOR}<br />Email: <a href="mailto:hello@mokun.app">hello@mokun.app</a></p>
 
         <h2>2. What the extension does</h2>
         <p>
           When the Mokun app asks to connect, the extension shows you a page where you choose which tabs the
-          app may use. After you allow it, the extension lets the app work in those tabs: it passes the
+          app can use. After you allow it, the extension lets the app work in those tabs: it passes the
           app’s commands to the tabs and passes the page data the app asks for back to the app. To do so it
           attaches the Chrome debugger (the <code>debugger</code> permission) to the tabs you chose. That is
           its single purpose: <em>to let the Mokun desktop app work in browser tabs that you choose, in your
@@ -473,9 +473,9 @@ ${RIGHTS}
 
         <h2>3. What data it handles</h2>
         <ul>
-          <li>The address, title and icon of open tabs, to list the tabs you can share and to show what Mokun has.</li>
-          <li>The content of the tabs you shared (page text, screenshots, cookies of the profile that the app reads through the debugger), when the app asks for it. Reading cookies is part of working in signed-in pages. The extension refuses commands that write cookies or site data, change permissions or downloads, close or crash the browser, or create, close or switch tabs outside the shared ones.</li>
-          <li>A random pairing token that the extension creates in its own storage. It is used only if you tick “Let Mokun connect without asking from now on”, and works like a password for the connection. It goes to the Mokun app over the local connection, never into a web address, and “Revoke pairing” makes it useless.</li>
+          <li>The address, title, and icon of open tabs, to list the tabs you can share and to show what Mokun has access to.</li>
+          <li>The content of the tabs you shared (page text, screenshots, cookies of the profile that the app reads through the debugger), when the app asks for it. Reading cookies is part of working in signed-in pages. The extension refuses commands that write cookies or site data, change permissions or downloads, close or crash the browser, or create, close, or switch tabs outside the shared ones.</li>
+          <li>A random pairing token that the extension creates in its own storage. It is used only if you check “Let Mokun connect without asking from now on”, and works like a password for the connection. It goes to the Mokun app over the local connection, never into a web address, and “Revoke pairing” makes it useless.</li>
           <li>The icon of each tab, which Chrome supplies from its own local icon cache, so no request goes to the sites.</li>
           <li>The ids of Mokun’s tab groups, kept in <code>chrome.storage.session</code> until the browser closes.</li>
         </ul>

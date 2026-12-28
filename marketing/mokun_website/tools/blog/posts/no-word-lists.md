@@ -27,11 +27,11 @@ A plain similarity score isn't enough here: with this model, even unrelated sent
 
 One detail matters a lot: the model is asymmetric. Examples are embedded as documents, your message as a query. Embedding both as documents lowers every score without any error to tell you.
 
-The numbers come from calibration runs in 14 languages. Requests to keep going until done scored 0.796 to 0.863 against their examples, 0.101 to 0.188 ahead of the plain-chat ones. Not everything lands: the French "Ça plante et le texte est illisible" ("it crashes and the text is unreadable") came in 0.006 _below_ its plain-chat neighbours. Which is why the result is a hint and not a verdict. When the hint is unsure, nothing changes: the agent goes by what structure says, and does the work.
+The numbers come from calibration runs in 14 languages. Requests to keep going until done scored 0.796 to 0.863 against their examples, 0.101 to 0.188 ahead of the plain-chat ones. Not everything lands: the French "Ça plante et le texte est illisible" ("it crashes and the text is unreadable") came in 0.006 _below_ its plain-chat neighbors. Which is why the result is a hint and not a verdict. When the hint is unsure, nothing changes: the agent goes by what structure says, and does the work.
 
 ## Counting without characters
 
-Rules like "ignore messages shorter than 18 characters, they are greetings" hide the same bias in a number. Count `.length` and 这个函数是做什么的？ ("what does this function do?") is 10 characters, so it never reached a view its English twin reaches. Neither did 全部終わるまで続けて ("keep going until it's all done") or the Korean 이 함수는 뭐 하는 거야?
+Rules like "ignore messages shorter than 18 characters, they are greetings" hide the same bias in a number. Count `.length` and 这个函数是做什么的？ ("what does this function do?") is 10 characters, so it never reached a view its English equivalent reaches. Neither did 全部終わるまで続けて ("keep going until it's all done") or the Korean 이 함수는 뭐 하는 거야?
 
 Mokun counts lengths in Latin-equivalent units instead: about what the same content would cost in Latin letters.
 
@@ -42,7 +42,7 @@ Mokun counts lengths in Latin-equivalent units instead: about what the same cont
 | Thai, Lao, Khmer, Devanagari and other Brahmic |         2 |
 | Any other letter (accented Latin, Cyrillic, …) |      1.25 |
 
-The same floor now means the same amount of request in every script. The Chinese, Japanese and Korean requests above pass it. Short acknowledgements still land where their English twins do: ちょっと待って scores the same as "wait a moment please". In a check of 27 short acknowledgements in seven non-Latin scripts, 25 changed no view either way.
+The same floor now means the same amount of request in every script. The Chinese, Japanese, and Korean requests above pass it. Short acknowledgments still land where their English equivalents do: ちょっと待って scores the same as "wait a moment please". In a check of 27 short acknowledgments in seven non-Latin scripts, 25 changed no view either way.
 
 ## Words without spaces
 
