@@ -6,6 +6,7 @@
  * those builders run (`permissions/permission-rules.scope.test.ts` covers every action).
  */
 
+import { commitPaths, plannedCommits } from "./git-commit-plan.js";
 import { resolveGitCall } from "./tool-selectors.js";
 
 function quote(text: string): string {
@@ -17,18 +18,14 @@ function textArgument(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function stringList(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0)
-    : [];
-}
-
 function pathspec(paths: readonly string[]): string {
   return paths.length > 0 ? ` -- ${paths.map(quote).join(" ")}` : "";
 }
 
 function commitLines(args: Record<string, unknown>): string[] {
-  const paths = stringList(args.paths);
+  const series = plannedCommits(args);
+  if (series) return series.flatMap(({ message, paths }) => commitLines({ message, paths }));
+  const paths = commitPaths(args.paths);
   const message = typeof args.message === "string" ? args.message : "";
   const stage =
     paths.length > 0 ? [`git add${pathspec(paths)}`] : args.stageAll === true ? ["git add ."] : [];

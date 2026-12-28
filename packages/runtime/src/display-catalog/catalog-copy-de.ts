@@ -151,7 +151,7 @@ export const CATALOG_COPY_DE: CatalogCopy = {
       label: "Zusammenfassen",
       detail: "Kontext zu Entscheidungen und nächsten Schritten verdichten"
     },
-    review: { label: "Review", detail: "Bugs, Risiken, Regressionen und Testlücken finden" },
+    review: { label: "Review", detail: "Gewichtete Befunde und ein Urteil zur Änderung" },
     debug: { label: "Debuggen", detail: "Reproduzieren, Belege prüfen, Ursache beheben" },
     fix: { label: "Beheben", detail: "Gezielte Reparatur mit Überprüfung" },
     test: { label: "Testen", detail: "Gezielte Verhaltenstests hinzufügen oder ausführen" },
@@ -163,8 +163,8 @@ export const CATALOG_COPY_DE: CatalogCopy = {
       detail: "Injection, Berechtigungen, Secrets, Anmeldung und Datenlecks prüfen"
     },
     commit: {
-      label: "Commit vorbereiten",
-      detail: "Diff zusammenfassen und Commit-Nachricht vorschlagen"
+      label: "Committen",
+      detail: "Änderungen in saubere Commits aufteilen und committen"
     },
     init: {
       label: "Projekt einrichten",

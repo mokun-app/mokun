@@ -51,6 +51,7 @@ export const TOOL_PERMISSION_PATH_ARGUMENTS: Readonly<Record<string, readonly st
   workspace_browser_verify: ["html_path", "compare_to"],
   web_fetch: ["notes_path"],
   run_analysis: ["inputs", "output_file", "script"],
+  git: ["commits"],
   // `file#anchor`: canonicalization lifts the file part into `path`.
   workspace_read: ["ref"],
   // An Office template is a file the call reads its styles from.

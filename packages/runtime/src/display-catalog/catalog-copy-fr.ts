@@ -154,7 +154,10 @@ export const CATALOG_COPY_FR: CatalogCopy = {
       label: "Résumer",
       detail: "Condenser le contexte en décisions et prochaines actions"
     },
-    review: { label: "Relire", detail: "Trouver bugs, risques, régressions et lacunes de tests" },
+    review: {
+      label: "Relire",
+      detail: "Problèmes classés par priorité et verdict sur la modification"
+    },
     debug: {
       label: "Déboguer",
       detail: "Reproduire, examiner les indices, corriger la cause racine"
@@ -175,8 +178,8 @@ export const CATALOG_COPY_FR: CatalogCopy = {
       detail: "Inspecter injections, autorisations, secrets, authentification et fuites de données"
     },
     commit: {
-      label: "Préparer le commit",
-      detail: "Résumer le diff et proposer un message de commit"
+      label: "Commiter",
+      detail: "Répartir les modifications en commits propres et les créer"
     },
     init: {
       label: "Préparer le projet",

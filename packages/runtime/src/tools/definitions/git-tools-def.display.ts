@@ -16,12 +16,14 @@ export const GIT_TOOLS_DEF_DISPLAY: ToolDisplayMap = {
       { keys: ["changedFiles"], label: "detail.files", format: "count" },
       { keys: ["unstaged"], label: "detail.unstaged", format: "list" },
       { keys: ["untracked"], label: "detail.untracked", format: "list" },
+      { keys: ["notCommitted", "leftOver"], label: "detail.not_committed", format: "list" },
       { keys: ["note"], label: "detail.note" }
     ],
     items: {
-      keys: ["entries", "comments", "staged", "checks.failing", "runs"],
+      keys: ["entries", "commits", "comments", "staged", "checks.failing", "runs"],
       title: ["message", "body", "name", "runId"],
       fields: [
+        { key: "hash", label: "detail.commit" },
         { key: "author", label: "detail.name" },
         { key: "date", label: "detail.created" },
         { key: "createdAt", label: "detail.created" },

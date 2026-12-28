@@ -141,7 +141,7 @@ export const CATALOG_COPY_ES: CatalogCopy = {
     summarize: { label: "Resumir", detail: "Condensar el contexto en decisiones y próximos pasos" },
     review: {
       label: "Revisar",
-      detail: "Encontrar bugs, riesgos, regresiones y pruebas faltantes"
+      detail: "Hallazgos por prioridad y un veredicto sobre el cambio"
     },
     debug: {
       label: "Depurar",
@@ -162,7 +162,7 @@ export const CATALOG_COPY_ES: CatalogCopy = {
       label: "Seguridad",
       detail: "Inspeccionar inyecciones, permisos, secretos, autenticación y fugas de datos"
     },
-    commit: { label: "Preparar commit", detail: "Resumir el diff y proponer un mensaje de commit" },
+    commit: { label: "Hacer commit", detail: "Dividir los cambios en commits limpios y crearlos" },
     init: {
       label: "Preparar el proyecto",
       detail: "Escribir o actualizar AGENTS.md para este proyecto"

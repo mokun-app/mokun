@@ -8,7 +8,9 @@ import {
 } from "../../platform/learned-exec.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
 import { runHostProgram } from "../../workspace/host-git.js";
+import { commitPaths, plannedCommits } from "../git-commit-plan.js";
 import { globalGitIdentityEnv } from "../host-git-identity.js";
+import { makeCommitSeries, type CommitOutcome } from "./git-commit-series.js";
 import { gitErrorDetail, outputTail, refTip, retryWait, stoppedByHarness } from "./git-failure.js";
 
 const commitDeadline = () => gitHookDeadline("commit", GIT_LOCAL_CEILING_MS);
@@ -75,62 +77,115 @@ async function resolveCommitIdentity(
   return given && (await identityResolves(workspaceRoot, given)) ? given : null;
 }
 
-function stringList(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0)
-    : [];
+interface SingleCommit {
+  message: string;
+  /** With paths the commit holds exactly those, whatever else was staged before. */
+  paths: string[];
+  /** Arguments of the `git add` that runs first; none when nothing is left to stage. */
+  add?: string[];
 }
 
-export async function gitCommit(workspaceRoot: string, args: Record<string, unknown>) {
-  const message = typeof args.message === "string" ? args.message : "";
+/** What a commit cut at its deadline left behind: the commit after all, or none. */
+async function stoppedCommit(
+  workspaceRoot: string,
+  message: string,
+  stop: { error: unknown; cutMs: number; headBefore: string }
+): Promise<CommitOutcome> {
+  const { error, cutMs, headBefore } = stop;
+  const head = await refTip(workspaceRoot, "HEAD");
+  const committed = head !== "" && head !== headBefore;
+  const stopped = stoppedByHarness(cutMs, committed);
+  if (committed) return { success: true, message, output: "", head, stopped };
+  const hookOutput = outputTail(error);
+  return {
+    success: false,
+    error:
+      `Git commit was stopped by the harness after ${cutMs} ms while a hook or git was still running; ` +
+      `no commit was created.${retryWait(commitDeadline(), cutMs)}${hookOutput ? `\n${hookOutput}` : ""}`,
+    stopped
+  };
+}
+
+async function makeCommit(
+  workspaceRoot: string,
+  { message, paths, add }: SingleCommit,
+  identityEnv: Record<string, string>
+): Promise<CommitOutcome> {
   let headBefore: string | undefined;
   try {
-    if (!message) throw new Error("Commit requires 'message'");
-    const identityEnv = await resolveCommitIdentity(workspaceRoot, args);
-    if (!identityEnv) return JSON.stringify({ success: false, error: IDENTITY_MISSING });
-    const paths = stringList(args.paths);
-    if (paths.length > 0) {
-      await runHostProgram("git", ["add", "--", ...paths], {
-        cwd: workspaceRoot,
-        learn: gitDeadline("add", 10_000)
-      });
-    } else if (args.stageAll === true) {
-      await runHostProgram("git", ["add", "."], {
+    if (add) {
+      await runHostProgram("git", ["add", ...add], {
         cwd: workspaceRoot,
         learn: gitDeadline("add", 10_000)
       });
     }
     headBefore = await refTip(workspaceRoot, "HEAD");
-    // With paths the commit holds exactly those, whatever else was staged before.
     const { stdout } = await runHostProgram(
       "git",
       ["commit", "-m", message, ...(paths.length > 0 ? ["--", ...paths] : [])],
-      {
-        cwd: workspaceRoot,
-        learn: commitDeadline(),
-        env: identityEnv
-      }
+      { cwd: workspaceRoot, learn: commitDeadline(), env: identityEnv }
     );
-    return JSON.stringify({ success: true, message, output: stdout.trim() });
+    return { success: true, message, output: stdout.trim() };
   } catch (error) {
     const cutMs = harnessCutMs(error);
     if (cutMs !== undefined && headBefore !== undefined) {
-      const head = await refTip(workspaceRoot, "HEAD");
-      const committed = head !== "" && head !== headBefore;
-      const stopped = stoppedByHarness(cutMs, committed);
-      if (committed) return JSON.stringify({ success: true, message, output: "", head, stopped });
-      const hookOutput = outputTail(error);
-      return JSON.stringify({
-        success: false,
-        error:
-          `Git commit was stopped by the harness after ${cutMs} ms while a hook or git was still running; ` +
-          `no commit was created.${retryWait(commitDeadline(), cutMs)}${hookOutput ? `\n${hookOutput}` : ""}`,
-        stopped
-      });
+      return stoppedCommit(workspaceRoot, message, { error, cutMs, headBefore });
     }
-    const msg = gitErrorDetail(error);
-    if (IDENTITY_UNKNOWN_RE.test(msg))
-      return JSON.stringify({ success: false, error: IDENTITY_MISSING });
-    return JSON.stringify({ success: false, error: `Git commit failed: ${msg}` });
+    const detail = gitErrorDetail(error);
+    return {
+      success: false,
+      error: IDENTITY_UNKNOWN_RE.test(detail) ? IDENTITY_MISSING : `Git commit failed: ${detail}`
+    };
+  }
+}
+
+function singleCommitOf(args: Record<string, unknown>): SingleCommit {
+  const paths = commitPaths(args.paths);
+  const add = paths.length > 0 ? ["--", ...paths] : args.stageAll === true ? ["."] : undefined;
+  return {
+    message: typeof args.message === "string" ? args.message : "",
+    paths,
+    ...(add ? { add } : {})
+  };
+}
+
+async function commitCall(
+  workspaceRoot: string,
+  args: Record<string, unknown>
+): Promise<CommitOutcome> {
+  const series = plannedCommits(args);
+  const single = singleCommitOf(args);
+  if (series && (single.message || single.add)) {
+    return {
+      success: false,
+      error: "No commit was made. Give either commits or message with paths / stageAll, not both."
+    };
+  }
+  if (!series && !single.message) {
+    return { success: false, error: "Git commit failed: Commit requires 'message'" };
+  }
+  const identityEnv = await resolveCommitIdentity(workspaceRoot, args);
+  if (!identityEnv) return { success: false, error: IDENTITY_MISSING };
+  if (!series) return makeCommit(workspaceRoot, single, identityEnv);
+  return makeCommitSeries(workspaceRoot, series, ({ message, paths, stage }) =>
+    makeCommit(
+      workspaceRoot,
+      { message, paths, ...(stage.length > 0 ? { add: ["--", ...stage] } : {}) },
+      identityEnv
+    )
+  );
+}
+
+export async function gitCommit(
+  workspaceRoot: string,
+  args: Record<string, unknown>
+): Promise<string> {
+  try {
+    return JSON.stringify(await commitCall(workspaceRoot, args));
+  } catch (error) {
+    return JSON.stringify({
+      success: false,
+      error: `Git commit failed: ${gitErrorDetail(error)}`
+    });
   }
 }

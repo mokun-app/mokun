@@ -179,10 +179,15 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
     iconKey: "review",
     label: "Review",
     category: "Code",
-    detail: "Bug, regression, risk, and test-gap review",
+    detail: "Ranked findings and a verdict on the change",
     surfaces: ["code"],
     instruction:
-      "Review from a bug/risk/regression perspective. Lead with actionable findings and file/line references when code is involved."
+      "Review a change for bugs, regressions, risks and missing tests, and edit nothing. " +
+      "Scope: what the user named (paths, a commit, a branch, a pull request); otherwise the uncommitted changes; with none of those, this branch against the one it started from. Read the whole diff and as much of the code around it as judging it takes. " +
+      "Review a small diff yourself. When it covers several independent areas, give each area to its own read-only sub-agent (spawn_subagent, agent_type explore) at the same time, with its files, the intent of the change and this finding format. " +
+      "Before you report a finding, your own or a sub-agent's, check it in the code: name the input or state that goes wrong and what happens then, and drop it when you cannot. Leave out style, and problems that were there before the change unless it makes them worse. " +
+      "Report each finding once, the worst first: priority (P0 data loss, a security hole or a break for everyone; P1 wrong in normal use; P2 wrong in a rarer case; P3 minor), confidence in percent, file:line, what goes wrong, and the fix. " +
+      "Close with a verdict, ready to merge or not, the findings that decide it, and what you did not check. Finding nothing is a valid result."
   },
   {
     id: "debug",
@@ -256,12 +261,16 @@ export const COMPOSER_COMMANDS: readonly ComposerCommandDefinition[] = [
   {
     id: "commit",
     iconKey: "commit",
-    label: "Commit Prep",
+    label: "Commit",
     category: "Code",
-    detail: "Summarize diff and propose commit message",
+    detail: "Split the changes into clean commits and make them",
     surfaces: ["code"],
     instruction:
-      "Prepare the current work for commit: summarize the diff, flag risks or unrelated changes, propose a concise commit message, and do not stage or commit unless explicitly asked."
+      "Commit the current work. Read the git status, the whole diff and the git log first; the messages follow the style of the log. " +
+      "Leave out what does not belong in the history (secrets, debug output, generated or unrelated files) and say what you left out and why. " +
+      "Group the rest into commits that each hold one self-contained change together with its tests and docs, and order them so that the project works after every one: what other changes build on comes first. Work that is one change stays one commit. A file goes into one commit; when it holds two changes, keep them together and say so. " +
+      "Make them in one git call (action=commit, commits=[{message, paths}]). When the user asks only for a message or a proposal, answer with that and commit nothing. Do not push. " +
+      "Close with the commits you made and what is still uncommitted."
   },
   {
     id: "init",

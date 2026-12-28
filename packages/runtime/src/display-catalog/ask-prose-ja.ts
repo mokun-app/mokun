@@ -98,6 +98,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.permission.subjects_many": "{tool}（{count} 件）：\n{paths}",
   "ask.permission.subjects_more": "ほか {count} 件",
   "ask.permission.subjects_recursive": "{detail}\nフォルダは中身ごと削除されます。",
+  "ask.permission.git_commit_series": "次の順で {count} 件のコミット：",
   "ask.permission.git_commit_paths": "「{message}」をコミット：\n{paths}",
   "ask.permission.git_commit_all": "すべての変更をコミット：「{message}」",
   "ask.permission.git_commit_staged": "ステージ済みの変更をコミット：「{message}」",

@@ -44,34 +44,34 @@ The main model also reads every image — there is no separate vision model.
 
 Type `/` in the composer. Built-in commands (from `packages/runtime/src/agent/commands.ts`) inject an intent block into the message — they steer the agent, they do not route to a different agent. Only `/compact` (and the unlisted `/clear`) run a harness action directly.
 
-| Command       | Category | Purpose                                                  |
-| ------------- | -------- | -------------------------------------------------------- |
-| `/compact`    | Session  | Summarize older context into a bridge now                |
-| `/goal`       | Session  | Do not stop to ask until the task is finished            |
-| `/dashboard`  | Create   | KPI / analytics HTML artifact                            |
-| `/planner`    | Create   | Itinerary, schedule, route planner artifact              |
-| `/tracker`    | Create   | Habits, fitness, progress tracker artifact               |
-| `/whiteboard` | Create   | Frames, notes, shapes and diagrams you can drag and edit |
-| `/widget`     | Create   | Compact inline table/cards/checklist in chat             |
-| `/table`      | Analyze  | Structured comparison table (inline widget)              |
-| `/artifact`   | Create   | General HTML app                                         |
-| `/prototype`  | Create   | Interactive prototype / design demo (`artifact`)         |
-| `/report`     | Create   | Designed report page (researched or from your text)      |
-| `/research`   | Analyze  | Web research + synthesis (a report ends as a page)       |
-| `/compare`    | Analyze  | Criteria / tradeoffs                                     |
-| `/summarize`  | Analyze  | Condense context                                         |
-| `/explain`    | Analyze  | Explain code or concepts                                 |
-| `/plan`       | Analyze  | Execution plan                                           |
-| `/handoff`    | Analyze  | Continuation summary                                     |
-| `/review`     | Code     | Bug / risk review                                        |
-| `/debug`      | Code     | Evidence-first debugging                                 |
-| `/fix`        | Code     | Narrow bug fix + verify                                  |
-| `/test`       | Code     | Run or add tests                                         |
-| `/verify`     | Code     | End-to-end verification                                  |
-| `/refactor`   | Code     | Structure without behavior change                        |
-| `/security`   | Code     | Security inspection                                      |
-| `/commit`     | Code     | Commit message prep (no auto-commit)                     |
-| `/init`       | Code     | Write or update the project's AGENTS.md                  |
+| Command       | Category | Purpose                                                                                              |
+| ------------- | -------- | ---------------------------------------------------------------------------------------------------- |
+| `/compact`    | Session  | Summarize older context into a bridge now                                                            |
+| `/goal`       | Session  | Do not stop to ask until the task is finished                                                        |
+| `/dashboard`  | Create   | KPI / analytics HTML artifact                                                                        |
+| `/planner`    | Create   | Itinerary, schedule, route planner artifact                                                          |
+| `/tracker`    | Create   | Habits, fitness, progress tracker artifact                                                           |
+| `/whiteboard` | Create   | Frames, notes, shapes and diagrams you can drag and edit                                             |
+| `/widget`     | Create   | Compact inline table/cards/checklist in chat                                                         |
+| `/table`      | Analyze  | Structured comparison table (inline widget)                                                          |
+| `/artifact`   | Create   | General HTML app                                                                                     |
+| `/prototype`  | Create   | Interactive prototype / design demo (`artifact`)                                                     |
+| `/report`     | Create   | Designed report page (researched or from your text)                                                  |
+| `/research`   | Analyze  | Web research + synthesis (a report ends as a page)                                                   |
+| `/compare`    | Analyze  | Criteria / tradeoffs                                                                                 |
+| `/summarize`  | Analyze  | Condense context                                                                                     |
+| `/explain`    | Analyze  | Explain code or concepts                                                                             |
+| `/plan`       | Analyze  | Execution plan                                                                                       |
+| `/handoff`    | Analyze  | Continuation summary                                                                                 |
+| `/review`     | Code     | Findings ranked P0 to P3 with confidence, and a verdict; large diffs go to parallel sub-agents       |
+| `/debug`      | Code     | Evidence-first debugging                                                                             |
+| `/fix`        | Code     | Narrow bug fix + verify                                                                              |
+| `/test`       | Code     | Run or add tests                                                                                     |
+| `/verify`     | Code     | End-to-end verification                                                                              |
+| `/refactor`   | Code     | Structure without behavior change                                                                    |
+| `/security`   | Code     | Security inspection                                                                                  |
+| `/commit`     | Code     | Splits the changes into self-contained commits in dependency order and makes them after one approval |
+| `/init`       | Code     | Write or update the project's AGENTS.md                                                              |
 
 `Code` commands appear only in code mode. The same palette also lists installed skills, markdown command files (`.mokun/commands/`, read-only `.claude/commands/`, plugin commands) and MCP prompts as `/mcp__<server>__<prompt>`.
 
@@ -114,7 +114,7 @@ Code mode cold-pins its whole tool set; consolidated "frontdoor" tools replace o
 
 ### Git
 
-`git` — one tool with `action` = `status` / `diff` / `log` / `commit` / `push` / `pr_review`; branches, stash, worktrees and plain staging go through the shell. `status` / `diff` / `log` run in the shell sandbox without a prompt; `commit {message, paths?}` (stages exactly `paths`, then commits only them), `push` and `pr_review create` run on the host after the permission plane approved them (the keychain, ssh keys and `gh` login live there), and refuse without a permission channel. `pr_review` works on GitHub through `gh` (default: the current branch's PR): `fetch_comments`, `create {title, body, base?, draft?}` (asks like a push), `checks` (CI state) and `ci_logs` (failed Actions logs, tail-capped) — `tools/git/git-pr-tools.ts`.
+`git` — one tool with `action` = `status` / `diff` / `log` / `commit` / `push` / `pr_review`; branches, stash, worktrees and plain staging go through the shell. `status` / `diff` / `log` run in the shell sandbox without a prompt; `commit {message, paths?}` (stages exactly `paths`, then commits only them) or `commit {commits: [{message, paths}]}` (several in order after one approval, checked as a whole before the first one: `tools/git/git-commit-series.ts`), `push` and `pr_review create` run on the host after the permission plane approved them (the keychain, ssh keys and `gh` login live there), and refuse without a permission channel. `pr_review` works on GitHub through `gh` (default: the current branch's PR): `fetch_comments`, `create {title, body, base?, draft?}` (asks like a push), `checks` (CI state) and `ci_logs` (failed Actions logs, tail-capped) — `tools/git/git-pr-tools.ts`.
 
 **Git strip** (code mode, clients): one bar above the composer with repo, branch, uncommitted `+/−` lines, the branch's PR and its CI state, and a split button (Create PR · Create draft PR · Commit · Commit and push · Fix CI · View PR). The runtime owns the data (`gitStrip` wire scalar, `ipc/workspace-git-strip.ts`: git on workspace changes / focus / run activity, `gh` polled every 20 s while checks run, 2 min otherwise) and the wording of each button (`runGitStripAction` → `ipc/git-strip-actions.ts`, submitted like a typed message).
 

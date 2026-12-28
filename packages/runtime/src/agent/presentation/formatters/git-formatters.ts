@@ -86,6 +86,12 @@ export function formatGitResult(action: string, parsed: Record<string, unknown>)
     }
 
     case "commit": {
+      const series = parsed.commits as Array<{ hash: string; message: string }> | undefined;
+      if (series?.length === 1) {
+        const { message, hash } = series[0]!;
+        return phrase("result.git.committed_hash", { message, hash: hash.slice(0, 7) });
+      }
+      if (series) return phrase("result.git.committed_series", { count: series.length });
       const message = String(parsed.message);
       const output = parsed.output as string | undefined;
       if (output && output.includes("branch")) {

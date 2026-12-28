@@ -100,6 +100,7 @@ export const ASK_PROSE_FR: AskProseTable = {
   "ask.permission.subjects_more": "et {count} autres",
   "ask.permission.subjects_recursive":
     "{detail}\nLes dossiers sont supprimés avec tout leur contenu.",
+  "ask.permission.git_commit_series": "{count} commits, dans cet ordre\u00a0:",
   "ask.permission.git_commit_paths": "commiter «\u202f{message}\u202f»\u00a0:\n{paths}",
   "ask.permission.git_commit_all":
     "commiter toutes les modifications\u00a0: «\u202f{message}\u202f»",

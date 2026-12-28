@@ -7,6 +7,7 @@
  */
 
 import { extractWritePathsFromArgs } from "../../tools/tool-effects.js";
+import { commitPaths, plannedCommits } from "../../tools/git-commit-plan.js";
 import { leavesSandbox, resolveGitCall } from "../../tools/tool-selectors.js";
 import { truncate } from "../../utils/text-utils.js";
 import { standingTextPreview } from "../provenance/persistent-instruction-sinks.js";
@@ -82,10 +83,16 @@ function headline(value: unknown): string {
 }
 
 function gitCommitPhrase(args: Record<string, unknown>): DisplayPhrase {
+  const series = plannedCommits(args);
+  if (series?.length === 1) return gitCommitPhrase({ ...series[0] });
+  if (series) {
+    return joinedPhrase("ask.layout.lines", [
+      phrase("ask.permission.git_commit_series", { count: series.length }),
+      ...series.map(({ message, paths }) => gitCommitPhrase({ message, paths }))
+    ]);
+  }
   const message = headline(args.message);
-  const paths = Array.isArray(args.paths)
-    ? args.paths.filter((path): path is string => typeof path === "string")
-    : [];
+  const paths = commitPaths(args.paths);
   if (paths.length > 0) {
     return phrase("ask.permission.git_commit_paths", { message, paths: listedPaths(paths) });
   }

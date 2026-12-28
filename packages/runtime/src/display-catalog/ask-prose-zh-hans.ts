@@ -90,6 +90,7 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.permission.subjects_many": "{tool}（{count} 项）：\n{paths}",
   "ask.permission.subjects_more": "另有 {count} 项",
   "ask.permission.subjects_recursive": "{detail}\n此操作会连同文件夹及其中的全部内容一并删除。",
+  "ask.permission.git_commit_series": "按此顺序进行 {count} 次提交：",
   "ask.permission.git_commit_paths": "提交“{message}”：\n{paths}",
   "ask.permission.git_commit_all": "提交所有更改：“{message}”",
   "ask.permission.git_commit_staged": "提交已暂存的更改：“{message}”",

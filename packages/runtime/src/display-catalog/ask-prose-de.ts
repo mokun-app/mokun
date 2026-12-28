@@ -99,6 +99,7 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.permission.subjects_more": "und {count} weitere",
   "ask.permission.subjects_recursive":
     "{detail}\nOrdner werden mitsamt ihrem gesamten Inhalt gelöscht.",
+  "ask.permission.git_commit_series": "{count} Commits in dieser Reihenfolge:",
   "ask.permission.git_commit_paths": "„{message}“ committen:\n{paths}",
   "ask.permission.git_commit_all": "alle Änderungen committen: „{message}“",
   "ask.permission.git_commit_staged": "die vorgemerkten Änderungen committen: „{message}“",

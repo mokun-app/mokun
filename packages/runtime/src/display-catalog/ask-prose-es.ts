@@ -97,6 +97,7 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.permission.subjects_many": "{tool} ({count}):\n{paths}",
   "ask.permission.subjects_more": "y {count} más",
   "ask.permission.subjects_recursive": "{detail}\nLas carpetas se eliminan con todo su contenido.",
+  "ask.permission.git_commit_series": "{count} commits, en este orden:",
   "ask.permission.git_commit_paths": "hacer commit de «{message}»:\n{paths}",
   "ask.permission.git_commit_all": "hacer commit de todos los cambios: «{message}»",
   "ask.permission.git_commit_staged": "hacer commit de los cambios preparados: «{message}»",

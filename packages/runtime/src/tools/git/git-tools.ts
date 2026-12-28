@@ -12,6 +12,7 @@ import {
 } from "../git-workflow-policy.js";
 import { isCredentialFilePath, isCredentialTemplateName } from "../../utils/redaction.js";
 import { runHostProgram } from "../../workspace/host-git.js";
+import { readChangedFiles } from "./git-changed-files.js";
 import { gitErrorDetail, refTip, retryWait, stoppedByHarness } from "./git-failure.js";
 import { gitRead } from "./git-read.js";
 
@@ -40,33 +41,11 @@ export async function gitStatus(workspaceRoot: string) {
       isRepo = "";
     }
     if (!isRepo.trim()) return JSON.stringify(noRepositoryResult());
-    const [branch, stagedRaw, unstagedRaw, untrackedRaw] = await Promise.all([
+    const [currentBranch, changed] = await Promise.all([
       resolveCurrentBranch(workspaceRoot),
-      gitRead(["diff", "--cached", "--name-only", "-z"], {
-        cwd: workspaceRoot,
-        maxBuffer: 512 * 1024
-      }),
-      gitRead(["diff", "--name-only", "-z"], {
-        cwd: workspaceRoot,
-        maxBuffer: 512 * 1024
-      }),
-      gitRead(["ls-files", "--others", "--exclude-standard", "-z"], {
-        cwd: workspaceRoot,
-        maxBuffer: 512 * 1024
-      })
+      readChangedFiles(workspaceRoot)
     ]);
-    // NUL-separated: git quotes names with spaces or non-ASCII bytes on a line-based listing.
-    const names = (raw: { stdout: string }) => raw.stdout.split("\0").filter(Boolean);
-    const staged = names(stagedRaw);
-    const unstaged = names(unstagedRaw);
-    const untracked = names(untrackedRaw);
-    return JSON.stringify({
-      success: true,
-      currentBranch: branch,
-      staged,
-      unstaged,
-      untracked
-    });
+    return JSON.stringify({ success: true, currentBranch, ...changed });
   } catch (error) {
     const msg = gitErrorDetail(error);
     return JSON.stringify({ success: false, error: `Git status failed: ${msg}` });

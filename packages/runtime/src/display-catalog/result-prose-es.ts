@@ -115,6 +115,7 @@ export const RESULT_PROSE_ES: ResultProseTable = {
     `[✓] ${a.count} ${a.count === 1 ? "línea modificada" : "líneas modificadas"}`,
   "result.git.no_changes": "[✓] Sin cambios",
   "result.git.committed": "[✓] Commit realizado: {message}",
+  "result.git.committed_series": "[✓] {count} commits realizados",
   "result.git.committed_hash": "[✓] Commit realizado: {message} ({hash})",
   "result.git.staged_paths": (a) =>
     `[✓] Se ${a.count === 1 ? "preparó 1 ruta" : `prepararon ${a.count} rutas`}`,
@@ -190,6 +191,7 @@ export const RESULT_PROSE_ES: ResultProseTable = {
   "detail.updated": "Actualizado",
   "detail.added": "Agregado",
   "detail.unstaged": "Sin preparar",
+  "detail.not_committed": "Sin commit",
   "detail.untracked": "Sin seguimiento",
   "detail.removed": "Retirado",
   "detail.imports": "Importaciones",

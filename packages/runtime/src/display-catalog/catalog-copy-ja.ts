@@ -136,7 +136,7 @@ export const CATALOG_COPY_JA: CatalogCopy = {
     },
     compare: { label: "比較", detail: "評価基準、トレードオフ、推奨案" },
     summarize: { label: "要約", detail: "コンテキストを決定事項と次のアクションに要約" },
-    review: { label: "レビュー", detail: "バグ、リスク、リグレッション、テストの抜けを見つける" },
+    review: { label: "レビュー", detail: "変更の問題点を優先度順に示し、可否を判定" },
     debug: { label: "デバッグ", detail: "再現し、証拠を調べ、根本原因を修正" },
     fix: { label: "修正", detail: "検証付きの限定的な修正" },
     test: { label: "テスト", detail: "対象を絞った動作チェックを追加・実行" },
@@ -147,7 +147,7 @@ export const CATALOG_COPY_JA: CatalogCopy = {
       label: "セキュリティ",
       detail: "インジェクション、権限、シークレット、認証、データ漏えいを調査"
     },
-    commit: { label: "コミット準備", detail: "差分を要約してコミットメッセージを提案" },
+    commit: { label: "コミット", detail: "変更を整理された複数のコミットに分けて作成" },
     init: { label: "プロジェクトを準備", detail: "このプロジェクトの AGENTS.md を作成または更新" },
     plan: { label: "プラン", detail: "前提、手順、リスク、検証" },
     prototype: { label: "プロトタイプ", detail: "操作できるプロトタイプやデザインデモ" },

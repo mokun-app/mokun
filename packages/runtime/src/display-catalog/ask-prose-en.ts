@@ -101,6 +101,7 @@ export const ASK_PROSE_EN = {
   "ask.permission.subjects_more": "and {count} more",
   "ask.permission.subjects_recursive":
     "{detail}\nDirectories are deleted together with everything inside them.",
+  "ask.permission.git_commit_series": "{count} commits, in this order:",
   "ask.permission.git_commit_paths": "commit “{message}”:\n{paths}",
   "ask.permission.git_commit_all": "commit all changes: “{message}”",
   "ask.permission.git_commit_staged": "commit the staged changes: “{message}”",
