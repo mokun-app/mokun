@@ -6,6 +6,7 @@ import {
   defaultProviderId,
   hostKeyHandoff,
   noteSuppressedError,
+  providerConnectionChanged,
   providerCredential,
   providerKeyChanges,
   sharedSealingStore,
@@ -16,7 +17,17 @@ import {
 
 import { credentialEvidence } from "./connected-providers-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { takeProviderKeys } from "./settings-apply.js";
+import { enqueueSettingsWrite, swapGateway } from "./settings-apply.js";
+
+/** Fills blank credentials from the user's stored ones and connects with them. */
+function takeProviderKeys(ctx: GuiRuntimeContext, keys: Record<string, string>): Promise<void> {
+  return enqueueSettingsWrite(ctx, () => {
+    const previous = ctx.settings;
+    ctx.settings = withStoredProviderKeys(previous, keys);
+    if (providerConnectionChanged(previous, ctx.settings)) swapGateway(ctx);
+    return Promise.resolve();
+  });
+}
 
 function keepChanges(vault: SealedValueVault, previous: AppSettings, next: AppSettings): void {
   const { put, remove } = providerKeyChanges(previous, next);
@@ -25,7 +36,7 @@ function keepChanges(vault: SealedValueVault, previous: AppSettings, next: AppSe
   if (remove.length > 0) writes.push(vault.delete(remove));
   // Not awaited: a locked keyring may ask its user first. The key already works in this process.
   void Promise.all(writes).catch((error: unknown) => {
-    noteSuppressedError("provider-keys.keep", error, "best-effort");
+    noteSuppressedError("provider-keys-wiring.keep", error, "best-effort");
     console.warn("[provider-keys] a key was not stored; it lasts as long as this runtime");
   });
 }

@@ -6,44 +6,41 @@
 import { isDeepStrictEqual } from "node:util";
 
 import {
-  WebSearch,
+  applyAgentsPauseChange,
+  applySwitchEffects,
+  type AppSettings,
+  changedProjectScopedSettings,
   createGateway,
-  GLOBAL_PROJECT_DEFAULT_KEYS,
   declareEnabledModelOverrides,
   defaultMainModelPick,
+  GLOBAL_PROJECT_DEFAULT_KEYS,
   hasSelectedProvider,
   loadAllowedCommands,
   loadGlobalProviderSettings,
   mergeGlobalProviderSettings,
-  noteSuppressedError,
   normalizePersonalization,
+  noteSuppressedError,
+  persistProjectSettingsFor,
   personalizationOf,
-  providerConnectionChanged,
-  resolveAllowedCommandsForSettingsUpdate,
-  updateAllowedCommands,
   pickGlobalProjectDefaults,
+  pickProjectScopedSettings,
+  projectSettingsRoot,
+  providerConnectionChanged,
+  reapplyAppDefault,
+  refreshContextWindowMeter,
+  refreshedProjects,
+  resolveAllowedCommandsForSettingsUpdate,
   saveGlobalProviderSettings,
   settingsAreEquivalent,
+  updateAllowedCommands,
   updateGlobalProjectDefaults,
-  withSessionThinkingState,
-  withStoredProviderKeys,
-  type AppSettings
+  WebSearch,
+  withSessionThinkingState
 } from "@mokun/runtime";
 
 import { syncKnowledgeIndex } from "./project-knowledge-wiring.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
-import { applyAgentsPauseChange } from "@mokun/runtime";
-import { reapplyAppDefault } from "@mokun/runtime";
-import { refreshedProjects } from "@mokun/runtime";
-import { applySwitchEffects } from "@mokun/runtime";
-import {
-  changedProjectScopedSettings,
-  persistProjectSettingsFor,
-  pickProjectScopedSettings,
-  projectSettingsRoot
-} from "@mokun/runtime";
 import { withProviderListInvariants } from "./provider-list-invariants.js";
-import { refreshContextWindowMeter } from "@mokun/runtime";
 
 interface ApplyOptions {
   replaceAllowedCommands?: boolean;
@@ -118,7 +115,7 @@ function refetchCatalog(ctx: GuiRuntimeContext): void {
 }
 
 /** The provider connection changed: a gateway for the new one, its roles and catalog rebuilt. */
-function swapGateway(ctx: GuiRuntimeContext): void {
+export function swapGateway(ctx: GuiRuntimeContext): void {
   try {
     ctx.activeGateway = createGateway(ctx.settings);
     ctx.roleGateways.invalidate();
@@ -191,19 +188,6 @@ function syncInMemorySettingsFromGlobalProvider(ctx: GuiRuntimeContext): void {
   if (ctx.settings.defaultModel && ctx.settings.defaultModel !== previous.defaultModel) {
     void ctx.selectionStore.setDefaultModel(ctx.settings.defaultModel);
   }
-}
-
-/** Fills blank credentials from the user's stored ones and connects with them. */
-export function takeProviderKeys(
-  ctx: GuiRuntimeContext,
-  keys: Record<string, string>
-): Promise<void> {
-  return enqueueSettingsWrite(ctx, () => {
-    const previous = ctx.settings;
-    ctx.settings = withStoredProviderKeys(previous, keys);
-    if (providerConnectionChanged(previous, ctx.settings)) swapGateway(ctx);
-    return Promise.resolve();
-  });
 }
 
 /**
