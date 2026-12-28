@@ -5,10 +5,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -129,10 +131,11 @@ private fun RawOutput(output: StepDetailOutput, detail: StepDetail, body: StepBo
 
 /** A unified diff: each changed line on a tinted band across the block, never wrapped into a pill. */
 @Composable
-private fun DiffView(diff: String) {
+internal fun DiffView(diff: String) {
     val colors = MokunTheme.colors
     val lines = remember(diff) { DiffLines.of(diff) }
-    Column(Modifier.fillMaxWidth().background(colors.panelMuted).horizontalScroll(rememberScrollState())) {
+    // As wide as the longest line and never narrower than the block, so every band reaches across it.
+    Column(Modifier.fillMaxWidth().background(colors.panelMuted).horizontalScroll(rememberScrollState()).width(IntrinsicSize.Max)) {
         lines.forEach { line ->
             val (fill, ink) = when (line.kind) {
                 DiffKind.Added -> colors.success.copy(alpha = TINT) to colors.success

@@ -1,6 +1,7 @@
 package app.mokun.companion.chat.asks
 
 import androidx.compose.runtime.Immutable
+import app.mokun.companion.chat.rail.FileDiff
 import app.mokun.companion.chat.composer.flag
 import app.mokun.companion.chat.composer.int
 import app.mokun.companion.chat.composer.obj
@@ -49,6 +50,8 @@ internal data class PermissionCard(
     val canAllow: Boolean? = null,
     val refused: Boolean? = null,
     val flagged: Boolean? = null,
+    /** The unified diff of a file edit, possibly of several files; null for every other ask and from an older computer. */
+    val diff: String? = null,
 )
 
 /** What the card says the ask is: a command to run, a dry run's question, or a call the phone does not know. */
@@ -79,6 +82,12 @@ internal data class PermissionAsk(
 
     /** The text the person reads before the button: the preview, else the reason. */
     val previewLines: List<String> get() = listOfNotNull(card?.preview?.takeIf { it.isNotEmpty() } ?: reason?.takeIf { it.isNotEmpty() })
+
+    /** The change the card shows as a diff, file by file; empty when there is none. */
+    val diffFiles: List<FileDiff> get() = card?.diff?.let(FileDiff::split).orEmpty()
+
+    /** A diff that names all its files says what the preview says, so it stands in its place. */
+    val showsPreview: Boolean get() = diffFiles.let { files -> files.isEmpty() || files.any { it.path == null } }
 
     companion object {
         private val knownLevels = setOf("destructive", "secret_exposure", "secret_write")
@@ -123,6 +132,7 @@ internal data class PermissionAsk(
             canAllow = card.flag("canAllow"),
             refused = card.flag("refused"),
             flagged = card.flag("flagged"),
+            diff = card.text("diff")?.takeIf { it.isNotBlank() },
         )
 
         private fun fieldOf(row: JsonObject) = PermissionField(

@@ -69,8 +69,8 @@ internal fun RejectObscuredTouches() {
 }
 
 /**
- * The tool-permission ask, in the transcript where the work stopped. The command or the arguments are
- * shown whole before the buttons (a long one scrolls inside the card); the agent's own reason sits under it,
+ * The tool-permission ask, in the transcript where the work stopped. The change, the command or the arguments
+ * are shown whole before the buttons (a long one scrolls inside the card); the agent's own reason sits under it,
  * marked as the agent's. A flagged command makes Deny the emphasised answer. No button is the default, and a
  * call this build cannot read gets no way to allow it.
  */
@@ -143,15 +143,17 @@ private fun Header(ask: PermissionAsk) {
 private fun Body(ask: PermissionAsk) {
     val colors = MokunTheme.colors
     val card = ask.card
+    val preview = if (ask.showsPreview) ask.previewLines else emptyList()
     when {
         ask.isDryRun -> Text(stringResource(R.string.asks_dry_run_hint), style = MokunText.chrome(TypeSize.label))
         card != null && card.fields.isNotEmpty() -> {
             card.sentence?.let { Text(it, style = MokunText.chrome(TypeSize.callout)) }
-            ask.previewLines.forEach { Text(it, style = MokunText.chrome(TypeSize.label, color = colors.inkSecondary)) }
+            preview.forEach { Text(it, style = MokunText.chrome(TypeSize.label, color = colors.inkSecondary)) }
             FieldList(card.fields)
         }
-        else -> CommandBox(ask.previewLines)
+        else -> CommandBox(preview)
     }
+    ask.diffFiles.takeIf { it.isNotEmpty() }?.let { DiffBox(it) }
 }
 
 @Composable

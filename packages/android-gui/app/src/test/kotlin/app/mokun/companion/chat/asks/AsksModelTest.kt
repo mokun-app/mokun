@@ -27,6 +27,7 @@ internal fun permission(
     dry: Boolean = false,
     options: List<JsonObject> = emptyList(),
     command: String = "rm -rf build && make",
+    diff: String? = null,
 ): JsonObject = buildJsonObject {
     id?.let { put("toolCallId", it) }
     put("toolName", "shell")
@@ -38,6 +39,7 @@ internal fun permission(
         put("title", "Run this command?")
         put("subtitle", "Terminal")
         put("preview", command)
+        diff?.let { put("diff", it) }
         put("alwaysLabel", "Always")
         put("alwaysOptions", buildJsonArray { options.forEach { add(it) } })
     })
