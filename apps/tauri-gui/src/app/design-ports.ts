@@ -19,11 +19,11 @@ import {
 } from "../infrastructure/tauri/design-bridge.js";
 import {
   desktopBridgeAvailable,
-  getDesktopCapabilities,
   listRecentWorkspaces,
   pickChatAttachments,
   pickDirectory
 } from "../infrastructure/tauri/desktop-bridge.js";
+import { getDesktopCapabilities } from "../infrastructure/tauri/native-capabilities.js";
 import { windowFullscreen } from "../infrastructure/tauri/window-chrome.js";
 import type { DesignFramePort } from "./use-design-frame.js";
 import type { DesignHandoffPort } from "./use-design-handoff.js";

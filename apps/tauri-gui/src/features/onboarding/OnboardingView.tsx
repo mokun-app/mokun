@@ -1,12 +1,12 @@
 /**
- * First-run onboarding: six skippable steps in a fixed window — the named
+ * First-run onboarding: seven skippable steps in a fixed window — the named
  * step strip on top, the step, and a footer bar with Back, a hint and the
  * step's one button. It owns step order and the picks the summary reads
  * back; every step's IO comes in through `OnboardingDeps`, and its way out
  * (`OnboardingExit`) is the host's to act on.
  */
 
-import type { JSX } from "react";
+import type { JSX, RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SurfaceTransition } from "../shell/SurfaceTransition.js";
 import { groundBackdrop, paletteFor, type ThemeMode } from "../../ui/theme/tokens.js";
@@ -36,6 +36,7 @@ import type { ConnectedProviderRow } from "../../domain/connected-providers.js";
 import type { LocalEngineStatus } from "../../domain/local-engine.js";
 import { useLargeTools } from "./use-large-tools.js";
 import { useOnboardingEngine } from "./use-onboarding-engine.js";
+import { TerminalStep } from "./TerminalStep.js";
 import { WelcomeStep } from "./WelcomeStep.js";
 import { YouStep } from "./YouStep.js";
 
@@ -73,9 +74,24 @@ function footerHint(step: OnboardingStep, store: KeyStore): { text: string; lock
     case "you":
       return { text: uiText("onboarding.you.hint"), lock: true };
     case "welcome":
+    case "terminal":
     case "ready":
       return null;
   }
+}
+
+/** Return takes the primary button while focus rests on the window rather than on a control. */
+function useReturnKey(root: RefObject<HTMLElement | null>, action: (() => void) | null): void {
+  useEffect(() => {
+    if (!action) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      const target = event.target;
+      if (event.key !== "Enter" || event.defaultPrevented || !(target instanceof Node)) return;
+      if (target === document.body || target.contains(root.current)) action();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [root, action]);
 }
 
 export function OnboardingView({
@@ -147,18 +163,7 @@ export function OnboardingView({
           onClick: next
         };
 
-  // Return takes the primary button while focus rests on the window rather than on a control.
-  const primaryAction = step !== "welcome" && action.primary ? action.onClick : null;
-  useEffect(() => {
-    if (!primaryAction) return;
-    const onKeyDown = (event: KeyboardEvent): void => {
-      const target = event.target;
-      if (event.key !== "Enter" || event.defaultPrevented || !(target instanceof Node)) return;
-      if (target === document.body || target.contains(root.current)) primaryAction();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [primaryAction]);
+  useReturnKey(root, step !== "welcome" && action.primary ? action.onClick : null);
 
   const body = ((): JSX.Element => {
     switch (step) {
@@ -172,6 +177,8 @@ export function OnboardingView({
         return <ConnectStep mode={mode} deps={deps} tools={tools} onConnected={onConnected} />;
       case "you":
         return <YouStep mode={mode} model={personalization} />;
+      case "terminal":
+        return <TerminalStep mode={mode} deps={deps} link={link} />;
       case "ready":
         return (
           <ReadyStep

@@ -1,7 +1,7 @@
 import type { SectionCatalogs } from "../section.js";
 
 /**
- * First-run onboarding (six steps). The answer-style and "About you" controls
+ * First-run onboarding (seven steps). The answer-style and "About you" controls
  * of the "You" step live in `personalization.ts`, shared with Settings.
  */
 const en = {
@@ -129,7 +129,21 @@ const en = {
     bring: "Bring along",
     connect: "Connect",
     you: "You",
+    terminal: "Terminal",
     ready: "Ready"
+  },
+  terminal: {
+    title: "Mokun in the terminal",
+    subtitle:
+      "Type “mokun” in a project folder and carry on there, with the same models, chats and settings.",
+    command: "“mokun” command",
+    installed: "Set up",
+    everywhere: "Works in every terminal",
+    missing: "Not available in this copy of Mokun",
+    tryTitle: "Try it in a project folder",
+    tryOpen: "opens Mokun in this folder",
+    tryContinue: "continues the last chat",
+    tryOnce: "answers once, without the interface"
   },
   bring: { hint: "Read on {{device}}. Nothing is kept until you have reviewed it." },
   you: {
@@ -268,7 +282,21 @@ export const onboarding: SectionCatalogs<typeof en> = {
       bring: "Übernehmen",
       connect: "Verbinden",
       you: "Du",
+      terminal: "Terminal",
       ready: "Fertig"
+    },
+    terminal: {
+      title: "Mokun im Terminal",
+      subtitle:
+        "Tippe in einem Projektordner „mokun“ und arbeite dort weiter, mit denselben Modellen, Chats und Einstellungen.",
+      command: "Befehl „mokun“",
+      installed: "Eingerichtet",
+      everywhere: "Ab jetzt in jedem Terminal",
+      missing: "In dieser Mokun-Installation nicht verfügbar",
+      tryTitle: "Probier es in einem Projektordner aus",
+      tryOpen: "öffnet Mokun in diesem Ordner",
+      tryContinue: "macht beim letzten Chat weiter",
+      tryOnce: "antwortet einmal, ohne Oberfläche"
     },
     bring: {
       hint: "Wird auf {{device}} eingelesen. Nichts wird gespeichert, bevor du es geprüft hast."
@@ -407,7 +435,21 @@ export const onboarding: SectionCatalogs<typeof en> = {
       bring: "Importar",
       connect: "Conectar",
       you: "Tú",
+      terminal: "Terminal",
       ready: "Listo"
+    },
+    terminal: {
+      title: "Mokun en el terminal",
+      subtitle:
+        "Escribe «mokun» en la carpeta de un proyecto y sigue allí, con los mismos modelos, chats y ajustes.",
+      command: "Comando «mokun»",
+      installed: "Configurado",
+      everywhere: "Disponible en cualquier terminal",
+      missing: "No disponible en esta instalación de Mokun",
+      tryTitle: "Pruébalo en la carpeta de un proyecto",
+      tryOpen: "abre Mokun en esta carpeta",
+      tryContinue: "continúa el último chat",
+      tryOnce: "responde una vez, sin interfaz"
     },
     bring: { hint: "Se lee en {{device}}. No se guarda nada hasta que lo revises." },
     you: {
@@ -547,7 +589,21 @@ export const onboarding: SectionCatalogs<typeof en> = {
       bring: "Importer",
       connect: "Connecter",
       you: "Vous",
+      terminal: "Terminal",
       ready: "Prêt"
+    },
+    terminal: {
+      title: "Mokun dans le terminal",
+      subtitle:
+        "Tapez « mokun » dans un dossier de projet et continuez-y, avec les mêmes modèles, chats et paramètres.",
+      command: "Commande « mokun »",
+      installed: "Configurée",
+      everywhere: "Disponible dans tous les terminaux",
+      missing: "Non disponible dans cette installation de Mokun",
+      tryTitle: "Essayez-la dans un dossier de projet",
+      tryOpen: "ouvre Mokun dans ce dossier",
+      tryContinue: "reprend le dernier chat",
+      tryOnce: "répond une fois, sans interface"
     },
     bring: { hint: "Lu sur {{device}}. Rien n’est conservé tant que vous ne l’avez pas relu." },
     you: {
@@ -681,7 +737,21 @@ export const onboarding: SectionCatalogs<typeof en> = {
       bring: "引き継ぎ",
       connect: "接続",
       you: "自分",
+      terminal: "ターミナル",
       ready: "完了"
+    },
+    terminal: {
+      title: "ターミナルで使う Mokun",
+      subtitle:
+        "プロジェクトのフォルダで「mokun」と入力すると、同じモデル、チャット、設定のまま作業を続けられます。",
+      command: "「mokun」コマンド",
+      installed: "設定済み",
+      everywhere: "どのターミナルでも使えます",
+      missing: "この Mokun では利用できません",
+      tryTitle: "プロジェクトのフォルダで試す",
+      tryOpen: "このフォルダで Mokun を開く",
+      tryContinue: "最後のチャットを続ける",
+      tryOnce: "画面を開かずに 1 回だけ回答する"
     },
     bring: { hint: "{{device}}上で読み込みます。確認するまで何も保存されません。" },
     you: {
@@ -811,7 +881,20 @@ export const onboarding: SectionCatalogs<typeof en> = {
       bring: "导入",
       connect: "连接",
       you: "你",
+      terminal: "终端",
       ready: "完成"
+    },
+    terminal: {
+      title: "在终端中使用 Mokun",
+      subtitle: "在项目文件夹中输入“mokun”，即可用相同的模型、聊天和设置继续工作。",
+      command: "“mokun”命令",
+      installed: "已设置",
+      everywhere: "可在任何终端中使用",
+      missing: "此 Mokun 安装中不可用",
+      tryTitle: "在项目文件夹中试一试",
+      tryOpen: "在此文件夹中打开 Mokun",
+      tryContinue: "继续上一个聊天",
+      tryOnce: "只回答一次，不打开界面"
     },
     bring: { hint: "在{{device}}上读取。在你确认之前不会保存任何内容。" },
     you: {

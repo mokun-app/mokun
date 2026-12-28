@@ -10,17 +10,26 @@ import {
 } from "./onboarding-steps.js";
 
 describe("onboarding steps", () => {
-  it("runs the six steps in order, bring after model", () => {
-    expect([...ONBOARDING_STEPS]).toEqual(["welcome", "model", "bring", "connect", "you", "ready"]);
+  it("runs the seven steps in order, bring after model", () => {
+    expect([...ONBOARDING_STEPS]).toEqual([
+      "welcome",
+      "model",
+      "bring",
+      "connect",
+      "you",
+      "terminal",
+      "ready"
+    ]);
   });
 
   it("walks the steps and stops at both ends", () => {
     expect(stepNumber("welcome")).toBe(1);
-    expect(stepNumber("ready")).toBe(6);
+    expect(stepNumber("ready")).toBe(7);
     expect(stepAfter("welcome")).toBe("model");
     expect(stepAfter("bring")).toBe("connect");
     expect(stepAfter("connect")).toBe("you");
-    expect(stepAfter("you")).toBe("ready");
+    expect(stepAfter("you")).toBe("terminal");
+    expect(stepAfter("terminal")).toBe("ready");
     expect(stepAfter("ready")).toBe("ready");
     expect(stepBefore("connect")).toBe("bring");
     expect(stepBefore("model")).toBe("welcome");

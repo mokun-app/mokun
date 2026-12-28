@@ -1,9 +1,17 @@
-/** The six onboarding steps in order, the moves between them, and what counts as done on each. */
+/** The seven onboarding steps in order, the moves between them, and what counts as done on each. */
 
 import type { Personalization } from "../../domain/personalization.js";
 import type { BroughtSummary } from "../import/import-brought.js";
 
-export const ONBOARDING_STEPS = ["welcome", "model", "bring", "connect", "you", "ready"] as const;
+export const ONBOARDING_STEPS = [
+  "welcome",
+  "model",
+  "bring",
+  "connect",
+  "you",
+  "terminal",
+  "ready"
+] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
 export function stepNumber(step: OnboardingStep): number {
@@ -50,7 +58,10 @@ export const EMPTY_SUMMARY: OnboardingSummary = {
   brought: null
 };
 
-/** Whether the step has something chosen: its right button then reads "Continue", else "Skip for now". */
+/**
+ * Whether the step has something chosen: its right button then reads "Continue", else "Skip for now".
+ * The terminal step offers no choice, because the installation brings the command along.
+ */
 export function stepSatisfied(
   step: OnboardingStep,
   summary: OnboardingSummary,
@@ -71,6 +82,7 @@ export function stepSatisfied(
         value.tone !== null
       );
     case "welcome":
+    case "terminal":
     case "ready":
       return true;
   }

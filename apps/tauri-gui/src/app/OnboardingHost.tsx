@@ -25,6 +25,7 @@ import {
   openExternalUrl,
   prepareChatWorkspace
 } from "../infrastructure/tauri/desktop-bridge.js";
+import { getDesktopCapabilities } from "../infrastructure/tauri/native-capabilities.js";
 import type { TransportAdapter } from "../infrastructure/runtime/runtime-client.js";
 import { layers, type ThemeMode } from "../ui/theme/tokens.js";
 import { useDismissable } from "../ui/accessibility/use-dismissable.js";
@@ -49,6 +50,14 @@ function settingsPorts(chatStore: ChatStore): OnboardingDeps["settings"] {
       hydrateChatAppearancePrefs(settings);
     }
   };
+}
+
+function openUrl(url: string): void {
+  void openExternalUrl(url).catch(() => undefined);
+}
+
+async function terminalCommandInstalled(): Promise<boolean> {
+  return desktopBridgeAvailable() && (await getDesktopCapabilities())?.terminalCommand === true;
 }
 
 /** The app under the onboarding overlay: out of the tab order and the accessibility tree while it covers it. */
@@ -166,9 +175,6 @@ function OnboardingBody({
 
   const deps = useMemo<OnboardingDeps>(() => {
     const settings = settingsPorts(chatStore);
-    const openUrl = (url: string): void => {
-      void openExternalUrl(url).catch(() => undefined);
-    };
     return {
       providers: actions.providersActions,
       mcp: actions.mcpActions,
@@ -186,6 +192,7 @@ function OnboardingBody({
         }
       },
       loadToolCatalog: () => loadChatToolCatalog(chatStore),
+      terminalCommandInstalled,
       import: createImportDeps({ chatStore, providers: actions.providersActions, openUrl }),
       openUrl
     };

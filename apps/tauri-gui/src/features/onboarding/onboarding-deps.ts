@@ -20,6 +20,8 @@ export interface OnboardingDeps {
   loadToolCatalog: () => Promise<ActiveToolCatalogView | { error: string }>;
   /** The bring step's ports: paste, the native picker, commit. */
   import: ImportDeps;
+  /** Whether typing `mokun` in a terminal opens the terminal client on this computer. */
+  terminalCommandInstalled: () => Promise<boolean>;
   /** Opens a documentation or key-page URL in the system browser. */
   openUrl: (url: string) => void;
 }

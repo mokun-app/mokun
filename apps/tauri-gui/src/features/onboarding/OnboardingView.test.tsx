@@ -12,7 +12,8 @@ const deps = {
   providers: { localModels: fakeLocalModelActions() },
   setup: { credentials: null },
   settings: { load: async () => ({}), save: async () => undefined },
-  loadToolCatalog: async () => ({ groups: [], onboarding: [] })
+  loadToolCatalog: async () => ({ groups: [], onboarding: [] }),
+  terminalCommandInstalled: async () => true
 } as unknown as OnboardingDeps;
 
 describe("OnboardingView while the runtime starts", () => {
@@ -119,14 +120,14 @@ describe("OnboardingView bring step", () => {
 });
 
 describe("OnboardingView chrome", () => {
-  it("names the six steps in the strip and marks the current one", () => {
+  it("names the seven steps in the strip and marks the current one", () => {
     render(<OnboardingView mode="light" deps={deps} initialStep="you" onFinish={vi.fn()} />);
     const strip = screen.getByRole("list", { name: "Setup steps" });
     expect(
       within(strip)
         .getAllByRole("listitem")
         .map((item) => item.textContent?.replace(/\p{Co}/gu, ""))
-    ).toEqual(["Welcome", "Model", "Bring along", "Connect", "You", "Ready"]);
+    ).toEqual(["Welcome", "Model", "Bring along", "Connect", "You", "Terminal", "Ready"]);
     expect(within(strip).getByText("You").closest("li")?.getAttribute("aria-current")).toBe("step");
   });
 
@@ -152,7 +153,7 @@ describe("OnboardingView chrome", () => {
     fireEvent.click(await screen.findByRole("radio", { name: "Brief" }));
     await screen.findByRole("button", { name: "Continue" });
     fireEvent.keyDown(document.body, { key: "Enter" });
-    expect(screen.getByRole("heading", { name: "Almost ready" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Mokun in the terminal" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByRole("heading", { name: "Make Mokun yours" })).toBeTruthy();
   });
@@ -171,5 +172,33 @@ describe("OnboardingView while a local model downloads", () => {
       />
     );
     expect(screen.getByText("Heron 30B · still downloading")).toBeTruthy();
+  });
+});
+
+describe("OnboardingView terminal step", () => {
+  const open = (installed: boolean): void => {
+    render(
+      <OnboardingView
+        mode="light"
+        deps={{ ...deps, terminalCommandInstalled: async () => installed }}
+        initialStep="terminal"
+        onFinish={vi.fn()}
+      />
+    );
+  };
+
+  it("shows the installed command with examples, asks for no password and moves on", async () => {
+    open(true);
+    expect(await screen.findByText("Set up")).toBeTruthy();
+    expect(screen.getByText("mokun -c")).toBeTruthy();
+    expect(screen.queryByText(/password/i)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByRole("heading", { name: "Almost ready" })).toBeTruthy();
+  });
+
+  it("promises nothing where the command is missing", async () => {
+    open(false);
+    expect(await screen.findByText("Not available in this copy of Mokun")).toBeTruthy();
+    expect(screen.queryByText("mokun -c")).toBeNull();
   });
 });

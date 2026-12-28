@@ -25,6 +25,8 @@ pub struct ClientCapabilities {
     pub home_dir: String,
     /// The main window shows a Mica backdrop the shell's ground lets through.
     pub translucent_ground: bool,
+    /// Typing `mokun` in a terminal opens this product's terminal client.
+    pub terminal_command: bool,
 }
 
 /// Platform identity for the capability plane.
@@ -81,5 +83,19 @@ pub(crate) fn get_desktop_capabilities() -> ClientCapabilities {
         os_shell_sandbox_required: true,
         home_dir,
         translucent_ground: desktop::translucent_ground(),
+        terminal_command: terminal_command_installed(),
+    }
+}
+
+/// The package installs the command on Linux; on Windows the runtime writes it at each start and
+/// leaves another program's file of that name alone, so the file has to carry its marker.
+fn terminal_command_installed() -> bool {
+    match std::env::consts::OS {
+        "linux" => std::path::Path::new("/usr/bin/mokun").is_file(),
+        "windows" => dirs::data_local_dir()
+            .map(|dir| dir.join("Microsoft").join("WindowsApps").join("mokun.cmd"))
+            .and_then(|file| std::fs::read_to_string(file).ok())
+            .is_some_and(|script| script.contains("mokun-terminal-command")),
+        _ => false,
     }
 }

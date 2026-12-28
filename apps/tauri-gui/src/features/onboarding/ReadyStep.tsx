@@ -1,4 +1,4 @@
-/** Step 6: what Mokun will use (with Change links) and three prompts to start with. */
+/** Step 7: what Mokun will use (with Change links) and three prompts to start with. */
 
 import type { JSX } from "react";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";

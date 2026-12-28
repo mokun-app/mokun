@@ -53,36 +53,12 @@ export function desktopBridgeAvailable(): boolean {
   return isTauriRuntime();
 }
 
-export interface NativeCapabilities {
-  platform: string;
-  osShellSandboxRequired: boolean;
-  homeDir: string;
-  /** This copy was installed by `mokun-setup` and can update itself. */
-  autoUpdate: boolean;
-  /** The main window shows a Mica backdrop under the ground. */
-  translucentGround: boolean;
-}
-
-/** Measured desktop capability report (build-time facts, not user settings). */
-export async function getDesktopCapabilities(): Promise<NativeCapabilities | null> {
-  const native = await invoke<Record<string, unknown> | null>("get_desktop_capabilities");
-  if (!native || typeof native !== "object") return null;
-  return {
-    platform: typeof native.platform === "string" ? native.platform : "unknown",
-    osShellSandboxRequired: native.osShellSandboxRequired === true,
-    homeDir: typeof native.homeDir === "string" ? native.homeDir : "",
-    autoUpdate: native.autoUpdate === true,
-    translucentGround: native.translucentGround === true
-  };
-}
-
 /** Launch flags native code reads from argv / env (`--onboarding`, `MOKUN_ONBOARDING`). */
 export async function getLaunchFlags(): Promise<{ onboarding: boolean }> {
   const flags = await invoke<Record<string, unknown> | null>("get_launch_flags");
   return { onboarding: flags?.onboarding === true };
 }
 
-/** The browser pane's frame long poll as raw bytes (native `read_browser_pane_frame`). */
 /**
  * A page's file chooser in the browser pane: Rust shows the native picker and
  * answers the runtime's `browserPanePrompt` itself — the renderer never sees
@@ -103,6 +79,7 @@ export async function answerBrowserFilePrompt(
   });
 }
 
+/** The browser pane's frame long poll as raw bytes (native `read_browser_pane_frame`). */
 export async function readBrowserPaneFrame(
   connectionId: string,
   sessionId: string,

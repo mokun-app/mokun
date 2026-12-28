@@ -7,10 +7,8 @@
  */
 
 import { useEffect, useState } from "react";
-import {
-  desktopBridgeAvailable,
-  getDesktopCapabilities
-} from "../infrastructure/tauri/desktop-bridge.js";
+import { desktopBridgeAvailable } from "../infrastructure/tauri/desktop-bridge.js";
+import { getDesktopCapabilities } from "../infrastructure/tauri/native-capabilities.js";
 import {
   resolveClientCapabilities,
   type ClientCapabilities,

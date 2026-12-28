@@ -71,7 +71,7 @@ export function OnboardingRuntimeNotice({
   );
 }
 
-/** The six step names centred in the title bar: done ones checked, the current one raised, later ones muted. */
+/** The seven step names centred in the title bar: done ones checked, the current one raised, later ones muted. */
 export function OnboardingStrip({
   mode,
   step

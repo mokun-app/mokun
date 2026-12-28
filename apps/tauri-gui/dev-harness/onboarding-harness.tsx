@@ -2,7 +2,7 @@
  * Dev-only page for looking at first-run onboarding without a runtime: vite
  * dev serves `/dev-harness/onboarding.html`; the production build only takes
  * `index.html`, so this never ships. Query:
- * `step=welcome|model|bring|connect|you|ready` (or `view=settings-import`: the
+ * `step=welcome|model|bring|connect|you|terminal|ready` (or `view=settings-import`: the
  * Settings › Import data card, whose button opens the same chooser in a dialog), `theme=light|dark`,
  * `platform=windows|linux|macos` (the window controls and the wording of
  * "this computer"), `lang=<tag>` draws the UI in that language. The view
@@ -30,6 +30,7 @@ import {
 import type { ProviderEntry } from "../src/features/providers/provider-catalog.js";
 import type { LocalServer } from "../src/features/providers/local-servers.js";
 import { StandaloneWindowChrome } from "../src/features/shell/StandaloneWindowChrome.js";
+import { emptyLibrary, makers } from "../src/test/fixtures/local-models.js";
 import { setUiPlatform } from "../src/ui/ui-platform.js";
 import { paletteFor, type ThemeMode } from "../src/ui/theme/tokens.js";
 import "../src/ui/theme/globals.css";
@@ -213,7 +214,12 @@ const deps: OnboardingDeps = {
     list: async () => PROVIDERS,
     test: async () => ({ ok: true, message: "" }),
     getModels: async () => ({ ok: true, models: [] }),
-    discoverLocalServers: async () => [LM_STUDIO, OLLAMA]
+    discoverLocalServers: async () => [LM_STUDIO, OLLAMA],
+    localModels: {
+      library: async () => emptyLibrary,
+      makers: async () => makers,
+      suggest: async () => undefined
+    }
   } as unknown as OnboardingDeps["providers"],
   mcp,
   settings,
@@ -228,6 +234,7 @@ const deps: OnboardingDeps = {
     chooseModel: async () => true
   } as unknown as OnboardingDeps["setup"],
   loadToolCatalog: async () => catalog,
+  terminalCommandInstalled: async () => params.get("command") !== "missing",
   import: importDeps,
   openUrl: () => undefined
 };
