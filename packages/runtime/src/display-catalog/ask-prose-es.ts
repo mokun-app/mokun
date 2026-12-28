@@ -349,7 +349,7 @@ export const ASK_PROSE_ES: AskProseTable = {
     "Permitir siempre clics, escritura y scripts en {label}. Puedes quitar esta regla en Ajustes › Shell y seguridad.",
   "ask.card.help_prefix": "Permitir siempre: {commands}",
   "ask.card.help_program":
-    "Mokun ya no pregunta por ningún comando con {programs}. Los destructivos y los que tocan credenciales siguen preguntando.",
+    "Mokun ya no pregunta por ningún comando con {programs}. Los comandos destructivos y los que acceden a credenciales siguen pidiendo confirmación.",
   "ask.card.help_mcp_tool": "Permitir siempre esta herramienta MCP",
   "ask.card.help_mode": "Cambia este chat a Aceptar ediciones",
   "ask.field.yes": "Sí",

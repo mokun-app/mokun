@@ -2453,7 +2453,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ablehnen geht vor Fragen, Fragen geht vor Erlauben."
+            "value" : "Verweigern geht vor Nachfragen, Nachfragen geht vor Erlauben."
           }
         },
         "es" : {
@@ -172154,7 +172154,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewege Mokun zuerst in den Ordner „Programme“"
+            "value" : "Verschiebe Mokun zuerst in den Ordner „Programme“"
           }
         },
         "es" : {
@@ -172336,7 +172336,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tapez « mokun » dans un dossier de projet et continuez-y, avec les mêmes modèles, chats et réglages."
+            "value" : "Tapez « mokun » dans un dossier de projet pour y continuer votre travail, avec les mêmes modèles, chats et réglages."
           }
         },
         "ja" : {
@@ -172528,7 +172528,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er liegt in einem Ordner, den alle Terminals durchsuchen. Der gehört macOS, deshalb braucht es deine Zustimmung."
+            "value" : "Er liegt in einem Ordner, den alle Terminals durchsuchen. Dieser gehört zu macOS, deshalb ist deine Zustimmung nötig."
           }
         },
         "es" : {
@@ -172698,7 +172698,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Probier es in einem Projektordner aus"
+            "value" : "Probiere es in einem Projektordner aus"
           }
         },
         "es" : {

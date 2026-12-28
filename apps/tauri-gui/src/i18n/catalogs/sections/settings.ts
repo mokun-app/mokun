@@ -3109,13 +3109,13 @@ export const settings: SectionCatalogs<typeof en> = {
         enable: "Utiliser des connecteurs dans ce projet",
         enableDetail: "Désactivé, aucun connecteur n’est lancé dans ce projet.",
         enableAll: "Utiliser les connecteurs",
-        enableAllDetail: "Désactivé, aucun connecteur n’est lancé dans aucun chat."
+        enableAllDetail: "Une fois désactivé, aucun connecteur n’est lancé dans les chats."
       },
       skills: {
         enable: "Utiliser des skills dans ce projet",
         enableDetail: "Désactivé, aucun skill n’est utilisé dans ce projet.",
         enableAll: "Utiliser les skills",
-        enableAllDetail: "Désactivé, aucun skill n’est utilisé dans aucun chat."
+        enableAllDetail: "Une fois désactivé, aucun skill n’est utilisé dans les chats."
       },
       docsync: {
         enable: "Récupérer la documentation de la stack de ce projet",

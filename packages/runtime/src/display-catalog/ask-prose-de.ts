@@ -353,7 +353,7 @@ export const ASK_PROSE_DE: AskProseTable = {
     "Klicks, Eingaben und Skripte auf {label} immer erlauben. Lässt sich unter Einstellungen › Shell & Sicherheit wieder entfernen.",
   "ask.card.help_prefix": "Immer erlauben: {commands}",
   "ask.card.help_program":
-    "Mokun fragt bei Befehlen mit {programs} nicht mehr nach. Zerstörende Befehle und Zugriffe auf Zugangsdaten fragen weiter.",
+    "Mokun fragt bei Befehlen mit {programs} nicht mehr nach. Bei zerstörenden Befehlen und Zugriffen auf Zugangsdaten fragt Mokun weiterhin nach.",
   "ask.card.help_mcp_tool": "Dieses MCP-Tool immer erlauben",
   "ask.card.help_mode": "Schaltet diesen Chat auf „Änderungen annehmen“ um",
   "ask.field.yes": "Ja",

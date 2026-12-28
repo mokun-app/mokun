@@ -278,7 +278,7 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       title: "Berechtigungsregeln",
       defaultMode: "Standardmodus",
       ignored: "Wirkt nicht: Erlauben geht nur in der App",
-      order: "Ablehnen geht vor Fragen, Fragen geht vor Erlauben.",
+      order: "Verweigern geht vor Nachfragen, Nachfragen geht vor Erlauben.",
       placeholder: "Regel, z. B. Bash(git push:*) oder Read(./secrets/**)",
       kind: "Art",
       editedInFile: "Wird in der eigenen Datei bearbeitet",
@@ -317,7 +317,7 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       title: "Sandbox",
       prefer: "Si está disponible",
       require: "Siempre",
-      off: "Desactivado",
+      off: "Desactivada",
       enforced: "Siempre activa en esta app",
       active: "Activa en {{device}}"
     },
@@ -464,8 +464,8 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
     title: "Commandes shell",
     appSettings: "Paramètres de l’app",
     onlyHere: "Seulement dans ce projet",
-    useAppSetting: "Utiliser le réglage de l’app",
-    chatNote: "Dans les projets de chat, le réglage de l’app s’applique toujours.",
+    useAppSetting: "Utiliser le paramètre de l’app",
+    chatNote: "Dans les projets de chat, le paramètre de l’app s’applique toujours.",
     loadFailed: "Impossible de charger les paramètres : {{error}}",
     saveFailed: "Échec de l’enregistrement : {{error}}",
     sandbox: {
@@ -502,7 +502,7 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       infoMacos:
         "Donne aux commandes un accès complet au service Docker. Désactivé : Mokun demande avant chaque commande Docker.",
       infoLinux:
-        "Donne aux commandes l’accès à un service Docker sans root de votre session. Un service système est accessible avec ou sans ce réglage."
+        "Donne aux commandes l’accès à un service Docker sans root de votre session. Un service système est accessible avec ou sans ce paramètre."
     },
     files: {
       title: "Fichiers du projet",
@@ -511,10 +511,10 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
     },
     npm: {
       title: "Bloquer les scripts d’installation npm",
-      info: "Les paquets peuvent exécuter leur propre code pendant l’installation. Avec ce réglage, ils ne le font pas."
+      info: "Les paquets peuvent exécuter leur propre code pendant l’installation. Avec ce paramètre, ils ne le font pas."
     },
     overrides: {
-      title: "Projets avec leur propre réglage",
+      title: "Projets avec leur propre paramètre",
       sandboxOff: "Bac à sable désactivé",
       sandboxPrefer: "Bac à sable si disponible",
       sandboxRequire: "Bac à sable toujours",
@@ -848,7 +848,7 @@ export const shellSecurity: SectionCatalogs<typeof en> = {
       remove: "{{entry}} を削除",
       removeCount: "{{amount}} 件を削除",
       removed_other: "{{count}} 件の許可を削除しました",
-      undo: "取り消す",
+      undo: "元に戻す",
       loadFailed: "リストを読み込めませんでした：{{error}}",
       removeFailed: "許可を削除できませんでした：{{error}}",
       addFailed: "コマンドを追加できませんでした：{{error}}",

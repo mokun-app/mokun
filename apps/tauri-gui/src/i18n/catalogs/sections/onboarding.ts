@@ -293,7 +293,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
       installed: "Eingerichtet",
       everywhere: "Ab jetzt in jedem Terminal",
       missing: "In dieser Mokun-Installation nicht verfügbar",
-      tryTitle: "Probier es in einem Projektordner aus",
+      tryTitle: "Probiere es in einem Projektordner aus",
       tryOpen: "öffnet Mokun in diesem Ordner",
       tryContinue: "macht beim letzten Chat weiter",
       tryOnce: "antwortet einmal, ohne Oberfläche"
@@ -595,7 +595,7 @@ export const onboarding: SectionCatalogs<typeof en> = {
     terminal: {
       title: "Mokun dans le terminal",
       subtitle:
-        "Tapez « mokun » dans un dossier de projet et continuez-y, avec les mêmes modèles, chats et paramètres.",
+        "Tapez « mokun » dans un dossier de projet pour y continuer votre travail, avec les mêmes modèles, chats et paramètres.",
       command: "Commande « mokun »",
       installed: "Configurée",
       everywhere: "Disponible dans tous les terminaux",
