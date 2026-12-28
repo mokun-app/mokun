@@ -115,8 +115,7 @@ final class DesignImportTests: XCTestCase {
         XCTAssertEqual(store.importRun?.outcome, .finished(systemId: "acme"))
         XCTAssertFalse(store.isImporting)
         XCTAssertEqual(store.pack.designSystems.map(\.id), ["acme"], "the catalog is reloaded before the run reads as done")
-        for _ in 0..<100 where store.importRun != nil { await Task.yield() }
-        XCTAssertNil(store.importRun, "a finished run leaves after its hold")
+        await waitUntil("a finished run leaves after its hold") { store.importRun == nil }
     }
 
     func testNotesFromTheRuntimeHoldTheFinishedRunOpenUntilClosed() async {
@@ -141,8 +140,7 @@ final class DesignImportTests: XCTestCase {
         client.importWarnings = []
         _ = await store.importDesignSystem(from: source)
         XCTAssertEqual(store.importRun?.hasNotes, false)
-        for _ in 0..<100 where store.importRun != nil { await Task.yield() }
-        XCTAssertNil(store.importRun, "a clean import still leaves after its hold")
+        await waitUntil("a clean import still leaves after its hold") { store.importRun == nil }
     }
 
     func testImportNotesAreReadFromTheResultList() {
