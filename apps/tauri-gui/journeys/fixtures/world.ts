@@ -126,6 +126,18 @@ export async function startWorld(options: WorldOptions): Promise<World> {
     })
   );
   const runtime = await startRuntime(home, workspace, guiMode);
+  const action: World["action"] = async (method, params = {}) => {
+    const res = await fetch(`http://127.0.0.1:${runtime.port}/api/action`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-mokun-token": runtime.token },
+      body: JSON.stringify({ id: `journey-${method}-${Math.random()}`, method, params })
+    });
+    const body = (await res.json()) as { result?: unknown; error?: { message: string } };
+    if (body.error) throw new Error(`${method}: ${body.error.message}`);
+    return body.result;
+  };
+  // This runtime reports no system keyring; unanswered, the question about it covers the shell.
+  await action("setLocalKeySecretConsent", { localKey: false });
   const browser: Browser = await chromium.launch({ args: ["--disable-web-security"] });
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -172,16 +184,7 @@ export async function startWorld(options: WorldOptions): Promise<World> {
     workspace,
     port: runtime.port,
     token: runtime.token,
-    async action(method, params = {}) {
-      const res = await fetch(`http://127.0.0.1:${runtime.port}/api/action`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-mokun-token": runtime.token },
-        body: JSON.stringify({ id: `journey-${method}-${Math.random()}`, method, params })
-      });
-      const body = (await res.json()) as { result?: unknown; error?: { message: string } };
-      if (body.error) throw new Error(`${method}: ${body.error.message}`);
-      return body.result;
-    },
+    action,
     async stop() {
       await browser.close().catch(() => undefined);
       try {
