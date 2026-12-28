@@ -12,7 +12,11 @@ import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
 
 import type { App } from "./app.js";
 import { original } from "./runtime/sanitize.js";
+import { diffLines } from "./ui/diff.js";
 import type { ListItem } from "./ui/panel.js";
+
+/** Quiet time after the last key before a question may open. @provenance design */
+const TYPING_PAUSE_MS = 700;
 
 type Always = PendingPermissionView["presentation"]["alwaysOptions"][number];
 
@@ -47,7 +51,9 @@ function openPermission(app: App, ask: PendingPermissionView): () => void {
   const answer = (allowed: boolean) =>
     app.attempt(() => app.call("resolvePermission", { allowed, toolCallId }));
   const lead = [card.title, card.subtitle, card.sentence ?? ""].filter(Boolean);
-  if (card.preview) lead.push("", card.preview);
+  // The change itself says more than the call's text, and stands in for it.
+  const change = card.diff ? (width: number) => diffLines(card.diff!, width) : undefined;
+  if (card.preview && !change) lead.push("", card.preview);
   for (const field of card.fields ?? []) lead.push(`${field.label}: ${field.value}`);
   if (ask.safetyWarning) lead.push("", `! ${ask.safetyWarning}`);
   const items: ListItem[] = [
@@ -65,7 +71,10 @@ function openPermission(app: App, ask: PendingPermissionView): () => void {
   const { close } = app.list({
     title: "Permission",
     lead: [...lead, ""],
+    ...(change ? { shown: change } : {}),
     items,
+    filter: false,
+    enter: "answer",
     escape: "later · /answer"
   });
   return close;
@@ -137,6 +146,8 @@ function openQuestion(app: App): () => void {
     lead: [...lead, ""],
     items,
     keys,
+    filter: false,
+    enter: "answer",
     escape: "skip"
   });
   panel.options.onCancel = cancel;
@@ -149,7 +160,9 @@ function openQuestion(app: App): () => void {
  */
 export function createDialogs(app: App): () => void {
   let shown: { id: string; close: () => void } | null = null;
+  let waiting: NodeJS.Timeout | undefined;
   const sync = () => {
+    clearTimeout(waiting);
     const view = app.view();
     const permission = view.pendingPermission;
     const question = view.pendingUserInput;
@@ -158,6 +171,12 @@ export function createDialogs(app: App): () => void {
     shown?.close();
     shown = null;
     if (!id) return;
+    // A box that opens under the fingers would take the next enter as its answer.
+    const pause = app.lastTyped + TYPING_PAUSE_MS - Date.now();
+    if (pause > 0) {
+      waiting = setTimeout(sync, pause);
+      return;
+    }
     app.closeAll();
     shown = { id, close: permission ? openPermission(app, permission) : openQuestion(app) };
   };
@@ -167,6 +186,7 @@ export function createDialogs(app: App): () => void {
     }
     shown?.close();
     shown = null;
+    app.lastTyped = 0;
     sync();
   };
   return sync;

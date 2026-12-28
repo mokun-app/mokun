@@ -45,6 +45,19 @@ async function models(app: App): Promise<void> {
   });
 }
 
+/** `--model`: a model id, or `provider/model` where two providers serve the same one. */
+export async function switchModel(app: App, wanted: string): Promise<void> {
+  const choices = original(app.view().stream.modelChoices) ?? [];
+  const match =
+    choices.find((entry) => `${entry.provider}/${entry.model}` === wanted) ??
+    choices.find((entry) => entry.model === wanted);
+  if (!match && !original(app.view().models.availableModels).includes(wanted)) {
+    throw new Error(`There is no model ${wanted} · /model lists them`);
+  }
+  const { model, provider } = match ?? { model: wanted, provider: "" };
+  await app.call("setModel", { model, ...(provider ? { provider } : {}) });
+}
+
 async function effort(app: App): Promise<void> {
   const { activeModel, activeProvider } = original(app.view().models);
   const result = await app.call("getThinkingVariants", {
@@ -140,7 +153,7 @@ async function provider(app: App, entry: Record<string, unknown>): Promise<void>
                     `${name} set`
                   );
                 }),
-              secret
+              { secret }
             )
         };
       }),

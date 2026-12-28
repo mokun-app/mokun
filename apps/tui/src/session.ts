@@ -1,0 +1,137 @@
+/** The chat on screen: what it is called, sending into it, and opening it as the command line asked. */
+
+import {
+  composerSendOptions,
+  readComposerCommands
+} from "../../tauri-gui/src/domain/composer-commands.js";
+import { pickStartGreeting } from "../../tauri-gui/src/features/welcome/welcome-greetings.js";
+
+import type { App } from "./app.js";
+import type { StartOptions } from "./args.js";
+import { commands, runCommand, runtimeCommands } from "./commands/index.js";
+import { switchModel } from "./commands/models.js";
+import { isRecord, records, str } from "./commands/values.js";
+import { original } from "./runtime/sanitize.js";
+import { runShell } from "./shell.js";
+
+export interface Session {
+  app: App;
+  runtimeList: Array<Record<string, unknown>>;
+  title: string;
+  greeting: string;
+  runningSince: number | null;
+}
+
+export function newSession(app: App): Session {
+  const greeting = pickStartGreeting("");
+  return { app, runtimeList: [], title: "New chat", greeting, runningSince: null };
+}
+
+/** Nothing was said in this chat yet. */
+export function isEmptyChat(app: App): boolean {
+  const { stream } = app.view();
+  return !stream.messages.length && !stream.liveTurn && stream.scalars.generating !== true;
+}
+
+/** Throws when the message did not leave, so that its text can go back into the prompt. */
+export async function send(session: Session, text: string): Promise<void> {
+  const { app } = session;
+  const { editing } = app.draft;
+  if (editing) {
+    await editing.submit(text);
+    app.draft.clear();
+    return app.say("Saved");
+  }
+  const trimmed = text.trim();
+  if (trimmed.startsWith("!") && trimmed.length > 1) return runShell(app, trimmed.slice(1).trim());
+  const slash = /^\/([\w-]+)(?:\s+([\s\S]*))?$/.exec(trimmed);
+  const local = slash && commands().find((entry) => names(entry).includes(slash[1]!));
+  if (local) return runCommand(app, local, slash[2] ?? "");
+  if (slash && !session.runtimeList.some((entry) => str(entry.id) === slash[1])) {
+    throw new Error(`There is no command /${slash[1]} · ctrl+p lists them`);
+  }
+  const known = readComposerCommands({ commands: session.runtimeList.map(original) });
+  const servers = original(app.view().stream.sessionChatMcpServers);
+  const attachments = app.draft.ids();
+  const result = await app.store.sendMessage(text, {
+    ...composerSendOptions(text, known, servers),
+    ...(attachments.length ? { attachments } : {})
+  });
+  if (!result.ok) throw new Error(result.reason ?? "The message was not accepted");
+  app.draft.clear();
+  if (result.queued) app.say("Queued · /queue");
+}
+
+const names = (entry: { name: string; alias?: string }): string[] =>
+  entry.alias ? [entry.name, entry.alias] : [entry.name];
+
+export async function refreshCatalog(session: Session): Promise<void> {
+  const { app } = session;
+  session.runtimeList = await runtimeCommands(app);
+  const id = app.view().focusedSessionId;
+  const list = records(await app.call("listSessions"), "sessions");
+  session.title = str(list.find((entry) => entry.id === id)?.title, "New chat");
+  app.refresh();
+}
+
+/** The person's name, when Settings hold one, greets by the time of day. */
+export async function greet(session: Session): Promise<void> {
+  const settings = await session.app.call("getSettings");
+  const name = isRecord(settings) ? str(settings.preferredName) : "";
+  if (name) session.greeting = pickStartGreeting(name);
+  session.app.refresh();
+}
+
+/** Follows the chat: its run clock, and its title and commands when it or its run changes. */
+export function follow(session: Session, onChange: () => void): () => void {
+  const { app } = session;
+  let chatId = "";
+  let generating = false;
+  let listRevision = 0;
+  return app.store.subscribe(() => {
+    const view = app.view();
+    const busy = view.stream.scalars.generating === true;
+    if (busy && !generating) session.runningSince = Date.now();
+    if (!busy) session.runningSince = null;
+    const renamed = view.sessionListRevision !== listRevision;
+    listRevision = view.sessionListRevision;
+    if (renamed || view.focusedSessionId !== chatId || (generating && !busy)) {
+      chatId = view.focusedSessionId ?? "";
+      void refreshCatalog(session).catch(() => {});
+    }
+    generating = busy;
+    onChange();
+    app.refresh();
+  });
+}
+
+/** The chat `--resume` or `--continue` means: an id or its beginning, else the newest. */
+export function chatToOpen(
+  list: ReadonlyArray<Record<string, unknown>>,
+  options: Pick<StartOptions, "continueLast" | "resume">
+): string | null {
+  if (options.resume) {
+    const found = list.filter((entry) => str(entry.id).startsWith(options.resume!));
+    const exact = found.find((entry) => entry.id === options.resume);
+    if (!found.length) throw new Error(`There is no chat ${options.resume} in this project`);
+    if (found.length > 1 && !exact) throw new Error(`Several chats start with ${options.resume}`);
+    return str((exact ?? found[0]!).id);
+  }
+  if (!options.continueLast) return null;
+  const open = list.filter((entry) => !entry.archivedAt);
+  if (!open.length) throw new Error("This project has no chat to continue yet");
+  const newest = open.reduce((a, b) => (Number(b.updatedAt) > Number(a.updatedAt) ? b : a));
+  return str(newest.id);
+}
+
+/** Applies the command line's options, in the order they build on each other. */
+export async function applyStart(session: Session, options: StartOptions): Promise<void> {
+  const { app } = session;
+  if (options.continueLast || options.resume) {
+    const id = chatToOpen(records(original(await app.call("listSessions")), "sessions"), options);
+    if (id) await app.call("switchSession", { id });
+  }
+  if (options.mode) await app.call("setApprovalMode", { mode: options.mode });
+  if (options.model) await switchModel(app, options.model);
+  if (options.prompt) await send(session, options.prompt);
+}

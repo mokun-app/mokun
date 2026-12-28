@@ -28,7 +28,7 @@ function contextRows(view: ChatStoreView, width: number): string[] {
   if (!max) return [];
   const share = Math.min(1, used / max);
   const filled = Math.round(share * METER);
-  const tone = scalars.contextUsageLevel === "normal" ? paint.accent : paint.warning;
+  const tone = scalars.contextUsageLevel === "normal" ? paint.brand : paint.warning;
   const meter = tone("█".repeat(filled)) + paint.faint("░".repeat(METER - filled));
   const rows = [
     paint.bold("Context"),
@@ -70,7 +70,7 @@ function subAgentRows(view: ChatStoreView, width: number): string[] {
   if (!agents.length) return [];
   const rows = [spread(paint.bold("Subagents"), paint.muted("/subagents"), width)];
   for (const agent of agents) {
-    rows.push(fit(`${paint.accent("◆")} ${agent.name}`, width));
+    rows.push(fit(`${paint.brand("◆")} ${agent.name}`, width));
   }
   return rows;
 }

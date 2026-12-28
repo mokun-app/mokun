@@ -66,7 +66,6 @@ function transcript(expanded: boolean, asked: string[]) {
   return new Transcript({
     view: () => view,
     expanded: () => expanded,
-    welcome: () => [],
     redraw: () => {},
     details: async (id) => {
       asked.push(id);

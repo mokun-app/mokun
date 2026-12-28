@@ -1,0 +1,151 @@
+/** The screen of an empty chat: wordmark, greeting, the prompt in the middle and where to go next. */
+
+import { readFileSync } from "node:fs";
+
+import { visibleWidth, type Component, type ImageProtocol } from "@earendil-works/pi-tui";
+
+import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
+
+import { center, fit, sliceEnd, spreadKeepingRight } from "./lines.js";
+import { indentPicture, terminalPicture } from "./picture.js";
+import { paint } from "./theme.js";
+import { WORDMARK, WORDMARK_PX } from "./wordmark.generated.js";
+
+/** Width of the prompt on the start screen. @provenance design */
+export const HOME_WIDTH = 76;
+/** Rows of the prompt, the hints and the footer, with and without the tip. @provenance design */
+const BELOW_HEAD = { roomy: 13, tight: 9 };
+/** Rows from which the screen has room for the tip and wider gaps. @provenance design */
+const ROOMY_ROWS = 30;
+/** Rows from which the wordmark leaves the prompt its room. @provenance design */
+const WORDMARK_MIN_ROWS = 24;
+/** Width of the wordmark as a picture, in columns. @provenance design */
+const PICTURE_CELLS = 46;
+
+const loadAsset = (): Buffer => readFileSync(new URL(`../assets/wordmark.png`, import.meta.url));
+
+/** The wordmark as a picture where the terminal shows one, else in braille dots. */
+class Wordmark {
+  private picture: (() => readonly string[]) | undefined;
+
+  constructor(private readonly source: HomeSource) {}
+
+  private drawn(): readonly string[] {
+    this.picture ??= terminalPicture(this.source.pictures(), (this.source.load ?? loadAsset)(), {
+      ...WORDMARK_PX,
+      cells: PICTURE_CELLS
+    });
+    return this.picture();
+  }
+
+  render(width: number): string[] {
+    const dots = Math.max(...WORDMARK.map((line) => line.length));
+    if (this.source.rows() < WORDMARK_MIN_ROWS || width <= Math.max(dots, PICTURE_CELLS)) {
+      return [center(paint.accentBold("mokun"), width)];
+    }
+    // A panel cannot be drawn over a picture, only over text.
+    if (this.source.pictures() && !this.source.covered()) {
+      return indentPicture(this.drawn(), Math.floor((width - PICTURE_CELLS) / 2));
+    }
+    return WORDMARK.map((line) => center(paint.brand(line.padEnd(dots)), width));
+  }
+}
+
+export interface HomeSource {
+  view(): ChatStoreView;
+  rows(): number;
+  greeting(): string;
+  folder(): string;
+  version: string;
+  notice(): string | null;
+  /** How the terminal shows pictures; null when it cannot. */
+  pictures(): ImageProtocol;
+  /** Whether a panel lies over this screen. */
+  covered(): boolean;
+  load?(): Buffer;
+}
+
+export class HomeHead implements Component {
+  private readonly wordmark: Wordmark;
+
+  constructor(private readonly source: HomeSource) {
+    this.wordmark = new Wordmark(source);
+  }
+
+  invalidate(): void {}
+
+  render(width: number): string[] {
+    const roomy = this.source.rows() >= ROOMY_ROWS;
+    const gap = roomy ? ["", ""] : [""];
+    const rows = [
+      ...this.wordmark.render(width),
+      ...gap,
+      center(paint.bold(this.source.greeting()), width),
+      ...gap
+    ];
+    // pi-tui hands uneven shares to equal spacers, so the head brings the space above itself.
+    const above = Math.max(
+      0,
+      Math.floor((this.source.rows() - rows.length - BELOW_HEAD[roomy ? "roomy" : "tight"]) / 2)
+    );
+    return [...Array<string>(above).fill(""), ...rows];
+  }
+}
+
+/** The keys worth knowing first, right under the prompt. */
+const NEXT: ReadonlyArray<readonly [string, string]> = [
+  ["ctrl+s", "chats"],
+  ["ctrl+t", "settings"],
+  ["shift+tab", "mode"],
+  ["ctrl+p", "commands"]
+];
+
+const TIPS = [
+  "Type @ to add a file to your message",
+  "Start a line with ! to run a command yourself",
+  "Press ctrl+v to add the picture in your clipboard",
+  "Press ctrl+g to write the message in your own editor",
+  "Run mokun -c to open a project's last chat",
+  "/diff shows what changed, /rewind takes it back"
+];
+
+export class HomeHints implements Component {
+  private readonly tip = TIPS[Math.floor(Math.random() * TIPS.length)]!;
+
+  constructor(private readonly source: Pick<HomeSource, "rows">) {}
+
+  invalidate(): void {}
+
+  render(width: number): string[] {
+    const keys = NEXT.map(([key, what]) => `${key} ${paint.muted(what)}`);
+    while (keys.length > 1 && fit(keys.join("  "), width) !== keys.join("  ")) keys.pop();
+    const rows = ["", center(keys.join("    "), width)];
+    if (this.source.rows() < ROOMY_ROWS) return rows;
+    const tip = `${paint.brand("●")} ${paint.bold("Tip")}  ${paint.muted(this.tip)}`;
+    return [...rows, "", "", center(tip, width)];
+  }
+}
+
+/** Folder, branch and servers on the left, the version on the right. */
+export class HomeFooter implements Component {
+  constructor(private readonly source: HomeSource) {}
+
+  invalidate(): void {}
+
+  render(width: number): string[] {
+    const { gitStrip, mcpConnected, mcpTotal } = this.source.view().stream.scalars;
+    const branch = (gitStrip as { branch?: unknown } | null | undefined)?.branch;
+    const place = this.source.folder() + (typeof branch === "string" ? `:${branch}` : "");
+    const servers =
+      Number(mcpTotal) > 0 ? `   ${paint.brand("●")} ${mcpConnected}/${mcpTotal} MCP` : "";
+    const version = paint.muted(`${this.source.version}  `);
+    // A deep folder gives way at its start, where it says least.
+    const room = width - visibleWidth(servers) - visibleWidth(version) - 4;
+    const shown = visibleWidth(place) > room ? `…${sliceEnd(place, room - 1)}` : place;
+    const left = `  ${paint.muted(shown)}${servers}`;
+    const notice = this.source.notice();
+    const rows = [spreadKeepingRight(left, version, width)];
+    if (this.source.rows() >= ROOMY_ROWS) rows.push("");
+    return notice ? [center(notice, width), "", ...rows] : rows;
+  }
+}

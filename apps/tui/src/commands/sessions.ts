@@ -5,74 +5,139 @@ import path from "node:path";
 
 import type { GlobalSearchResult } from "@mokun/runtime";
 
+import { sessionRowStatus } from "../../../tauri-gui/src/application/session-activity.js";
+import { groupByDate } from "../../../tauri-gui/src/features/sessions/session-date-groups.js";
+import { uiText } from "../../../tauri-gui/src/i18n/ui-text.js";
+
 import type { App, Command } from "../app.js";
 import { original } from "../runtime/sanitize.js";
-import type { ListItem } from "../ui/panel.js";
+import type { ListItem, ListOptions, ListPanel } from "../ui/panel.js";
 import { records, str, when, isRecord } from "./values.js";
 
 type GlobalSearchHit = GlobalSearchResult["chats"][number];
 
-async function sessions(app: App): Promise<void> {
-  // The runtime's order: pinned, manual order, archive (`session-list-filing.ts`).
-  const all = records(await app.call("listSessions"), "sessions");
-  const current = app.view().focusedSessionId;
-  const items = all.map((session) => ({
-    label: str(session.title, "Untitled"),
-    hint: [
-      when(session.updatedAt),
-      session.id === current ? "open" : "",
-      session.pinnedAt ? "pinned" : "",
-      session.archivedAt ? "archived" : ""
-    ]
-      .filter(Boolean)
-      .join(" · "),
-    run: () => {
-      app.closeAll();
-      app.attempt(() => app.call("switchSession", { id: session.id }));
-    }
-  }));
-  const act = (
-    label: string,
-    key: string,
-    run: (id: string, row: Record<string, unknown>) => void
-  ) => ({
-    key,
-    label,
-    run: (_item: unknown, index: number) => {
-      const session = all[index];
-      app.closeAll();
-      if (session) run(str(session.id), session);
-    }
-  });
-  app.list({
-    title: "Chats",
-    items,
-    empty: "No chats yet",
-    keys: [
-      act("rename", "ctrl+r", (id, row) =>
-        app.ask("Rename chat", [str(row.title)], (title) =>
-          app.attempt(() => app.call("renameSession", { id, title }), "Renamed")
+type Row = Record<string, unknown>;
+
+/** What a chat is doing, before how old it is. */
+function sessionHint(app: App, session: Row): string {
+  const state = sessionRowStatus(app.view().sessionActivity[str(session.id)]);
+  return [
+    state ? `● ${uiText(`sessions.row.status.${state}`)}` : "",
+    session.id === app.view().focusedSessionId ? "open" : "",
+    when(session.updatedAt)
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+class SessionMenu {
+  private all: Row[] = [];
+  /** The chat of each list row; the first row starts a new one. */
+  private rows: Array<Row | null> = [];
+  private archived = false;
+  private panel: ListPanel | null = null;
+
+  constructor(private readonly app: App) {}
+
+  async open(): Promise<void> {
+    await this.load();
+    const { panel } = this.app.list({
+      title: "Chats of this project",
+      items: this.items(),
+      columns: true,
+      keys: this.keys()
+    });
+    this.panel = panel;
+    // The chat on screen, so that enter twice leaves everything as it is.
+    const open = this.rows.findIndex((row) => row?.id === this.app.view().focusedSessionId);
+    panel.select(open);
+  }
+
+  /** The runtime's order: pinned, manual order, archive (`session-list-filing.ts`). */
+  private async load(): Promise<void> {
+    this.all = records(await this.app.call("listSessions"), "sessions");
+    if (this.panel) this.panel.options.items = this.items();
+    this.app.refresh();
+  }
+
+  private items(): ListItem[] {
+    const shown = this.all.filter((session) => Boolean(session.archivedAt) === this.archived);
+    const groups = groupByDate(shown, new Date(), (session) => ({
+      at: Number(session.updatedAt ?? 0),
+      pinned: Boolean(session.pinnedAt)
+    }));
+    const chats = groups.flatMap(({ id, items }) =>
+      items.map((session) => ({ session, section: uiText(`sessions.group.${id}`) }))
+    );
+    this.rows = [null, ...chats.map(({ session }) => session)];
+    const start: ListItem = {
+      section: this.archived ? "Archive" : "Start",
+      label: "New chat",
+      hint: "/new",
+      run: () => this.go("createSession", {})
+    };
+    return [
+      start,
+      ...chats.map(({ session, section }) => ({
+        section,
+        label: str(session.title, uiText("sessions.row.untitled")),
+        hint: sessionHint(this.app, session),
+        run: () => this.go("switchSession", { id: session.id })
+      }))
+    ];
+  }
+
+  private go(method: string, params: Row): void {
+    this.app.closeAll();
+    this.app.attempt(() => this.app.call(method, params));
+  }
+
+  /** Changes a chat and shows the list as it is afterwards. */
+  private change(method: string, params: Row): void {
+    this.app.attempt(async () => {
+      await this.app.call(method, params);
+      await this.load();
+    });
+  }
+
+  private keys(): NonNullable<ListOptions["keys"]> {
+    const act = (key: string, label: string, run: (id: string, row: Row) => void) => ({
+      key,
+      label,
+      run: (_item: ListItem, index: number) => {
+        const session = this.rows[index];
+        if (session) run(str(session.id), session);
+      }
+    });
+    return [
+      act("ctrl+r", "rename", (id, row) =>
+        this.app.ask("Rename chat", [], (title) => this.change("renameSession", { id, title }), {
+          initial: str(row.title)
+        })
+      ),
+      act("ctrl+t", "pin", (id, row) =>
+        this.change("setSessionPinned", { id, pinned: !row.pinnedAt })
+      ),
+      act("ctrl+a", "archive", (id, row) =>
+        this.change("setSessionArchived", { id, archived: !row.archivedAt })
+      ),
+      act("ctrl+d", "delete", (id, row) =>
+        this.app.confirm(
+          "Delete chat",
+          [`“${str(row.title, uiText("sessions.row.untitled"))}” is removed for good.`],
+          () => this.change("deleteSession", { id })
         )
       ),
-      act("pin", "ctrl+t", (id, row) =>
-        app.attempt(
-          () => app.call("setSessionPinned", { id, pinned: !row.pinnedAt }),
-          row.pinnedAt ? "Unpinned" : "Pinned"
-        )
-      ),
-      act("archive", "ctrl+a", (id, row) =>
-        app.attempt(
-          () => app.call("setSessionArchived", { id, archived: !row.archivedAt }),
-          row.archivedAt ? "Restored" : "Archived"
-        )
-      ),
-      act("delete", "ctrl+d", (id, row) =>
-        app.confirm("Delete chat", [`“${str(row.title, "Untitled")}” is removed for good.`], () =>
-          app.attempt(() => app.call("deleteSession", { id }), "Deleted")
-        )
-      )
-    ]
-  });
+      {
+        key: "tab",
+        label: "archived chats",
+        run: () => {
+          this.archived = !this.archived;
+          if (this.panel) this.panel.options.items = this.items();
+        }
+      }
+    ];
+  }
 }
 
 function searchItem(app: App, hit: GlobalSearchHit): ListItem {
@@ -133,7 +198,12 @@ export const sessionCommands: Command[] = [
     description: "New chat in its own git worktree",
     run: create({ useWorktree: true })
   },
-  { name: "sessions", description: "Switch, rename, delete chats", run: sessions },
+  {
+    name: "sessions",
+    alias: "resume",
+    description: "Switch, rename, pin, archive and delete chats",
+    run: (app) => new SessionMenu(app).open()
+  },
   {
     name: "search",
     description: "Search this project's chats",

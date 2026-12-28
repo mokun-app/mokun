@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { settingsPatchBetween } from "../../../tauri-gui/src/features/settings/settings-patch.js";
 import { settle, testHost } from "../test-support/host.js";
-import { holdsSecret, simpleSettings } from "./index.js";
 import { modelCommands, withCredential } from "./models.js";
 
 const command = (name: string) => modelCommands.find((entry) => entry.name === name)!;
@@ -102,25 +101,5 @@ describe("settings writes", () => {
       ...stored,
       customProviders: [...stored.customProviders, { id: "default", baseUrl: "http://z.test" }]
     });
-  });
-});
-
-describe("/settings", () => {
-  it("hides the runtime's secret fields and their derived keys, not look-alikes", () => {
-    const secrets = [
-      "openAiApiKey",
-      "providerApiKey:depot",
-      "customProviderApiKey:extra",
-      "customProvider:extra:apiKey"
-    ];
-    expect(secrets.map(holdsSecret)).toEqual([true, true, true, true]);
-    expect(
-      simpleSettings({
-        openAiApiKey: "k",
-        "providerApiKey:depot": "k",
-        maxOutputTokens: 4,
-        customProviderBaseUrl: "mirror"
-      })
-    ).toEqual([["maxOutputTokens", 4]]);
   });
 });

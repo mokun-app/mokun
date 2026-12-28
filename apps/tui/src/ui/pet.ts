@@ -8,14 +8,7 @@
 
 import { readFileSync } from "node:fs";
 
-import {
-  calculateImageRows,
-  encodeITerm2,
-  getCellDimensions,
-  Image,
-  type Component,
-  type ImageProtocol
-} from "@earendil-works/pi-tui";
+import type { Component, ImageProtocol } from "@earendil-works/pi-tui";
 
 import {
   initialCompanionBehavior,
@@ -27,6 +20,7 @@ import {
 } from "../../../tauri-gui/src/domain/companion-pet-behavior.js";
 
 import { apngFrames } from "./apng.js";
+import { indentPicture, terminalPicture } from "./picture.js";
 
 /** Width of the picture in cells. @provenance design */
 const PET_CELLS = 8;
@@ -47,23 +41,6 @@ interface Animation {
   /** The rows of each picture. */
   pictures: Array<() => readonly string[]>;
   delayMs: number;
-}
-
-const theme = { fallbackColor: (text: string) => text };
-
-/**
- * pi-tui turns iTerm2 pictures off in full screen, since it cannot delete or crop them. The pet's
- * rows hold nothing else and never scroll, so it writes the picture itself.
- */
-function itermPicture(base64: string): string[] {
-  const rows = calculateImageRows(
-    { widthPx: FRAME_PX, heightPx: FRAME_PX },
-    PET_CELLS,
-    getCellDimensions()
-  );
-  const up = rows > 1 ? `\x1b[${rows - 1}A` : "";
-  const picture = encodeITerm2(base64, { width: PET_CELLS, height: "auto" });
-  return [...new Array<string>(rows - 1).fill(""), up + picture];
 }
 
 function loadAsset(pose: CompanionPetPose): Buffer {
@@ -92,12 +69,8 @@ export class Pet implements Component {
     const file = (this.source.load ?? loadAsset)(pose);
     const kitty = this.source.protocol === "kitty";
     const { frames, delayMs } = kitty ? apngFrames(file) : { frames: [file], delayMs: 0 };
-    const pictures = frames.map((frame) => {
-      const base64 = frame.toString("base64");
-      if (!kitty) return () => itermPicture(base64);
-      const image = new Image(base64, "image/png", theme, { maxWidthCells: PET_CELLS });
-      return () => image.render(PET_CELLS + 2);
-    });
+    const size = { widthPx: FRAME_PX, heightPx: FRAME_PX, cells: PET_CELLS };
+    const pictures = frames.map((frame) => terminalPicture(this.source.protocol, frame, size));
     const animation = { pictures, delayMs };
     this.animations.set(pose, animation);
     return animation;
@@ -119,9 +92,6 @@ export class Pet implements Component {
     const { pictures, delayMs } = this.animation(resolveCompanionPose(this.behavior, now));
     this.schedule(pictures.length > 1 ? delayMs : 0, now);
     const picture = pictures[Math.floor(now / (delayMs || 1)) % pictures.length]!;
-    const indent = Math.max(0, width - PET_CELLS - 1);
-    const lines = picture();
-    // The escape moves the cursor right without writing, so nothing is painted under the picture.
-    return lines.map((line) => (line && indent ? `\x1b[${indent}C${line}` : line));
+    return indentPicture(picture(), width - PET_CELLS - 1);
   }
 }

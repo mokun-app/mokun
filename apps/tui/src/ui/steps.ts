@@ -23,7 +23,7 @@ function glyph(step: ChatStepView): string {
   if (step.phase === "completed") return paint.success("✓");
   if (step.phase === "failed") return paint.danger("✗");
   if (step.phase === "cancelled") return paint.muted("⊘");
-  return paint.warning("●");
+  return paint.brand("●");
 }
 
 function header(step: ChatStepView, width: number): string {

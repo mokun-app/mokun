@@ -4,8 +4,8 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const BG = "#1e1d1c";
-const FG = "#ebe9e5";
+/** Ground and text of the drawn terminal, as in `SHOT_THEME="#fdf6e3,#657b83"`. */
+const [BG, FG] = (process.env.SHOT_THEME ?? "#1e1d1c,#ebe9e5").split(",");
 const ANSI = [
   "#000000",
   "#cd3131",
@@ -43,6 +43,19 @@ function color(cell, side) {
   return `#${rgb.map((v) => v.toString(16).padStart(2, "0")).join("")}` || (fg ? FG : BG);
 }
 
+/** Block elements fill their cell edge to edge in a terminal; a browser's font leaves gaps. */
+function block(char, fg) {
+  if (!char.trim()) return undefined;
+  const area = (x, y, w, h) => `linear-gradient(${fg},${fg}) ${x}% ${y}%/${w}% ${h}% no-repeat`;
+  const lower = "▁▂▃▄▅▆▇█".indexOf(char) + 1;
+  if (lower) return area(0, 100, 100, lower * 12.5);
+  const left = "▉▊▋▌▍▎▏".indexOf(char);
+  if (left >= 0) return area(0, 0, (7 - left) * 12.5, 100);
+  const quarters = { "▀": ["0 0", "100 0"], "▘": ["0 0"], "▝": ["100 0"], "▖": ["0 100"] };
+  Object.assign(quarters, { "▗": ["100 100"], "▚": ["0 0", "100 100"] });
+  return quarters[char]?.map((at) => area(...at.split(" "), 50, 50)).join(",");
+}
+
 const escape = (text) =>
   text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 
@@ -57,11 +70,13 @@ function row(line, cols) {
     if (cell.isInverse()) [fg, bg] = [bg ?? BG, fg];
     const style = [`left:${PAD + x * CELL}px`, `width:${width * CELL}px`, `color:${fg}`];
     if (bg) style.push(`background:${bg}`);
+    const drawn = block(cell.getChars(), fg);
+    if (drawn) style.push(`background:${drawn}${bg ? `,${bg}` : ""}`);
     if (cell.isBold()) style.push("font-weight:700");
     if (cell.isItalic()) style.push("font-style:italic");
     if (cell.isUnderline()) style.push("text-decoration:underline");
     if (cell.isDim()) style.push("opacity:.6");
-    html += `<i style="${style.join(";")}">${escape(cell.getChars() || " ")}</i>`;
+    html += `<i style="${style.join(";")}">${drawn ? "" : escape(cell.getChars() || " ")}</i>`;
   }
   return html;
 }

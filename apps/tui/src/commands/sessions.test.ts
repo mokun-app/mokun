@@ -9,22 +9,56 @@ import { sessionCommands } from "./sessions.js";
 const command = (name: string) => sessionCommands.find((entry) => entry.name === name)!;
 
 describe("/sessions", () => {
-  it("keeps the runtime's order, however old a pinned chat is", async () => {
-    const host = testHost({
-      listSessions: {
-        sessions: [
-          { id: "a", title: "Pinned", updatedAt: 1, pinnedAt: 5 },
-          { id: "b", title: "Newest", updatedAt: 9 },
-          { id: "c", title: "Older", updatedAt: 3 }
-        ]
-      }
+  const now = Date.now();
+  const list = {
+    listSessions: {
+      sessions: [
+        { id: "a", title: "Pinned", updatedAt: 1, pinnedAt: 5 },
+        { id: "b", title: "Newest", updatedAt: now },
+        { id: "c", title: "Older", updatedAt: 3 },
+        { id: "d", title: "Put away", updatedAt: now, archivedAt: now }
+      ]
+    }
+  };
+  const rows = (host: ReturnType<typeof testHost>) =>
+    host.top().options.items.map((item) => `${item.section}: ${item.label}`);
+
+  it("offers a new chat, then the project's chats by date, however old a pinned one is", async () => {
+    const host = testHost(list);
+    await command("sessions").run(host.app, "");
+    expect(rows(host)).toEqual([
+      "Start: New chat",
+      "Pinned: Pinned",
+      "Today: Newest",
+      "Older: Older"
+    ]);
+    await host.pick("Older");
+    expect(host.calls.at(-1)).toEqual(["switchSession", { id: "c" }]);
+    expect(host.boxes).toHaveLength(0);
+  });
+
+  it("shows the archive on its own key and brings a chat back from it", async () => {
+    const host = testHost(list);
+    await command("sessions").run(host.app, "");
+    const { options } = host.top();
+    const press = (key: string, index: number) =>
+      options.keys!.find((entry) => entry.key === key)!.run(options.items[index]!, index);
+    press("tab", 0);
+    expect(rows(host)).toEqual(["Archive: New chat", "Today: Put away"]);
+    press("ctrl+a", 1);
+    await settle();
+    expect(host.calls).toContainEqual(["setSessionArchived", { id: "d", archived: false }]);
+  });
+
+  it("names the chats that work or wait", async () => {
+    const host = testHost(list, {
+      sessionActivity: { b: { status: "running" }, c: { status: "waiting_permission" } }
     });
     await command("sessions").run(host.app, "");
-    expect(host.top().options.items.map((item) => item.label)).toEqual([
-      "Pinned",
-      "Newest",
-      "Older"
-    ]);
+    const hint = (label: string) =>
+      host.top().options.items.find((item) => item.label === label)?.hint;
+    expect(hint("Newest")).toContain("Generating response");
+    expect(hint("Older")).toContain("Needs approval");
   });
 });
 

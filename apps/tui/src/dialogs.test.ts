@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { App } from "./app.js";
 import { allowAlways, createDialogs } from "./dialogs.js";
@@ -65,6 +65,32 @@ describe("escape on a waiting ask", () => {
     expect(host.calls).toEqual([]);
     host.app.reopenAsk();
     expect(host.boxes).toHaveLength(1);
+  });
+});
+
+describe("a waiting permission", () => {
+  it("shows the change in place of the call's text", () => {
+    const diff = "--- a/quay.ts\n+++ b/quay.ts\n@@ -1 +1 @@\n-north\n+south";
+    const presentation = { ...permission.presentation, preview: "quay.ts", diff };
+    const host = testHost({}, { pendingPermission: { ...permission, presentation } });
+    createDialogs(host.app)();
+    const text = host.top().render(80).join("\n");
+    expect(text).toContain("+south");
+    expect(host.top().options.lead).not.toContain("quay.ts");
+  });
+
+  it("does not open under the fingers of someone typing", () => {
+    vi.useFakeTimers();
+    try {
+      const host = testHost({}, { pendingPermission: permission });
+      host.app.lastTyped = Date.now();
+      createDialogs(host.app)();
+      expect(host.boxes).toEqual([]);
+      vi.advanceTimersByTime(1_000);
+      expect(host.boxes).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

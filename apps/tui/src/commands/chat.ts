@@ -9,6 +9,7 @@ import {
 } from "../../../tauri-gui/src/domain/presentation.js";
 
 import type { App, Command } from "../app.js";
+import { original } from "../runtime/sanitize.js";
 import { str } from "./values.js";
 
 /** The store's detail reads in the shape its caches take. */
@@ -77,8 +78,13 @@ function pickTurn(
 
 function edit(app: App): void {
   pickTurn(app, "Edit which message?", offeredTurns(app, "edit"), ({ message }) =>
-    app.ask("Edit message", [message.text], (text) =>
-      app.attempt(() => app.call("editUserMessage", { messageId: message.id, text }))
+    app.compose("Editing an earlier message", original(message).text, (text) =>
+      app.call("editUserMessage", {
+        messageId: message.id,
+        text,
+        attachments: app.draft.ids(),
+        keepOriginalAttachments: true
+      })
     )
   );
 }
@@ -108,12 +114,10 @@ function queue(app: App): void {
   const items = app.view().composerQueue.map((item) => ({
     label: item.text,
     hint: item.steer ? "steering" : "queued",
-    run: () => {
-      app.closeAll();
-      app.ask("Edit queued message", [item.text], (text) =>
-        app.attempt(() => app.call("updateComposerQueue", { id: item.id, text }))
-      );
-    }
+    run: () =>
+      app.compose("Editing a queued message", original(item).text, (text) =>
+        app.call("updateComposerQueue", { id: item.id, text })
+      )
   }));
   app.list({
     title: "Queue",

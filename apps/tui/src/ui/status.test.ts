@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
-import { Footer, runState, type StatusSource } from "./status.js";
+import { Footer, Header, runState, type StatusSource } from "./status.js";
 
 function source(activity: object | undefined, shared = false): StatusSource {
   const view = {
@@ -9,12 +9,14 @@ function source(activity: object | undefined, shared = false): StatusSource {
     sessionActivity: activity ? { s1: activity } : {},
     approvalMode: "accept-edits",
     models: { activeModel: null, activeProvider: null },
+    connection: "ready",
     // A phase that alone would read as waiting; only the status word counts.
     stream: { scalars: { generating: true, generationPhase: "awaiting_model" } }
   } as unknown as ChatStoreView;
   return {
     view: () => view,
     folder: () => "~/w",
+    title: () => "Tide table",
     notice: () => null,
     shared: () => shared,
     runningSince: () => null,
@@ -31,9 +33,16 @@ describe("run state", () => {
     expect(runState(source(undefined))).toBe("");
   });
 
-  it("says in one line that the chat is shared with the app", () => {
-    const shared = new Footer(source(undefined, true)).render(80);
-    expect(shared[0]).toContain("This chat is shared with the Mokun app");
-    expect(new Footer(source(undefined)).render(80).join("")).not.toContain("shared");
+  it("says in the header that the chat is shared with the app", () => {
+    expect(new Header(source(undefined, true)).render(80)[0]).toContain(
+      "shared with the Mokun app"
+    );
+    expect(new Header(source(undefined)).render(80).join("")).not.toContain("shared");
+  });
+
+  it("keeps the key that stops a run on a narrow terminal", () => {
+    const running = new Footer(source({ status: "running" })).render(44).join("\n");
+    expect(running).toContain("esc stop");
+    expect(running).toContain("working");
   });
 });

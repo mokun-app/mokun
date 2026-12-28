@@ -8,6 +8,7 @@ import type { ImageProtocol } from "@earendil-works/pi-tui";
 import type { ChatStore } from "../../tauri-gui/src/application/chat-store.js";
 import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
 
+import { Draft } from "./draft.js";
 import { cleanText, forDisplay } from "./runtime/sanitize.js";
 import {
   BOX_HEIGHT_SHARE,
@@ -20,8 +21,15 @@ import {
 /** How long the outcome of a command stays in the footer. @provenance design */
 const NOTICE_MS = 4_000;
 
+export interface PromptField {
+  setText(text: string): void;
+  insertTextAtCursor(text: string): void;
+}
+
 export interface Command {
   name: string;
+  /** A second name other clients taught people. */
+  alias?: string;
   description: string;
   run(app: App, argument: string): void | Promise<void>;
 }
@@ -29,10 +37,18 @@ export interface Command {
 export class App {
   notice: string | null = null;
   expanded = false;
+  /** Bell and terminal notification when a chat needs the person. */
+  notifyWanted = true;
   /** The focused chat is also the desktop window's (a runtime without per-view focus). */
   sharedChat = false;
   sidebarWanted = true;
   petWanted = false;
+  /** What goes with the next message. */
+  readonly draft = new Draft();
+  /** The text field of the screen; set once it exists. */
+  prompt: PromptField | null = null;
+  /** When the person last typed into the prompt; a question waits for the pause after it. */
+  lastTyped = 0;
   /** Shows the runtime's waiting ask again after it was closed; set by the dialogs. */
   reopenAsk: () => void = () => {};
   /** How the terminal shows pictures; null when it cannot. */
@@ -144,28 +160,38 @@ export class App {
   read(
     title: string,
     lines: (width: number) => string[],
-    keys?: ConstructorParameters<typeof ReaderPanel>[4]
+    keys?: ConstructorParameters<typeof ReaderPanel>[4],
+    { end = false, onClose = () => {} }: { end?: boolean; onClose?: () => void } = {}
   ): () => void {
-    let close = () => {};
-    close = this.open(
-      new ReaderPanel(
-        title,
-        lines,
-        () => close(),
-        () => this.rows(),
-        keys
-      )
-    );
+    let hide = () => {};
+    const close = () => {
+      hide();
+      onClose();
+    };
+    hide = this.open(new ReaderPanel(title, lines, close, () => this.rows(), keys, end));
     return close;
   }
 
-  ask(title: string, lead: string[], submit: (value: string) => void, secret = false): void {
+  /** Puts an earlier text back into the prompt; sending it runs `submit` instead of a new message. */
+  compose(label: string, text: string, submit: (text: string) => Promise<unknown>): void {
+    this.closeAll();
+    this.draft.editing = { label, submit: async (value) => submit(value) };
+    this.prompt?.setText(text);
+    this.refresh();
+  }
+
+  ask(
+    title: string,
+    lead: string[],
+    submit: (value: string) => void,
+    { secret = false, initial = "" }: { secret?: boolean; initial?: string } = {}
+  ): void {
     let close = () => {};
     const done = (value: string) => {
       close();
       submit(value);
     };
-    close = this.open(new PromptPanel(title, lead, done, () => close(), secret));
+    close = this.open(new PromptPanel(title, lead, done, () => close(), secret, initial));
   }
 
   confirm(title: string, lead: string[], yes: () => void): void {

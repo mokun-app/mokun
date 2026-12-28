@@ -5,7 +5,7 @@ import { Markdown, type Component } from "@earendil-works/pi-tui";
 import type { ChatMessage, ChatStepView } from "../../../tauri-gui/src/domain/presentation.js";
 import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
 
-import { wrap, fit, padTo } from "./lines.js";
+import { bar, wrap, fit } from "./lines.js";
 import { StepDetails } from "./step-details.js";
 import { markdownTheme, paint } from "./theme.js";
 import {
@@ -20,8 +20,6 @@ import {
 export interface TranscriptSource {
   view(): ChatStoreView;
   expanded(): boolean;
-  /** Shown while the conversation is empty. */
-  welcome(): string[];
   /** The runtime's `fetchMessageDetails` result for one row of the shown chat. */
   details(messageId: string): Promise<unknown>;
   redraw(): void;
@@ -61,10 +59,10 @@ export class Transcript implements Component {
     // A subagent's start notice repeats what its step row and the sidebar show.
     if (message.subAgentRun) return [];
     if (message.role === "user") {
-      const rows = wrap(message.text, width - 2);
+      const rows = wrap(message.text, width - 6);
       const files = message.documentAttachments?.map((file) => file.filename) ?? [];
-      if (files.length) rows.push(paint.muted(fit(`⎘ ${files.join(", ")}`, width - 2)));
-      return ["", ...rows.map((row) => paint.accent("▌ ") + paint.userBand(padTo(row, width - 2)))];
+      if (files.length) rows.push(paint.muted(fit(`⎘ ${files.join(", ")}`, width - 6)));
+      return ["", ...rows.map((row) => bar(row, width))];
     }
     if (message.role === "system") {
       return ["", ...wrap(message.text, width, "  ").map(paint.muted)];
@@ -104,7 +102,6 @@ export class Transcript implements Component {
     };
     const rows = timeline.rows.flatMap((message) => this.messageLines(message, context));
     rows.push(...this.liveLines(timeline.live?.steps ?? [], context));
-    if (!rows.length) return this.source.welcome().map((row) => fit(row, width));
     if (view.stream.transcriptOlderAvailable) rows.unshift(paint.muted("↑ /older"));
     return rows.map((row) => fit(row, width));
   }
