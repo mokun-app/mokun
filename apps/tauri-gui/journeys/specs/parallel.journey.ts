@@ -15,7 +15,7 @@ function script(request: { lastUser: string; afterTool: boolean }) {
   if (request.afterTool)
     return { text: `${mine} finished`, delayMs: mine === "alpha" ? 3_000 : 6_000 };
   return {
-    toolCalls: [{ name: "list_sessions", arguments: {} }],
+    toolCalls: [{ name: "session", arguments: { action: "list" } }],
     delayMs: mine === "alpha" ? 4_000 : 7_000
   };
 }

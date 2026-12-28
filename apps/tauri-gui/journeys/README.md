@@ -32,16 +32,17 @@ Not part of `npm test` (about a minute, spawns a runtime per file). Runner is vi
 bug the journey asserts; it flips red when the bug is fixed, then drop `.fails`) or `it.todo`
 (none of the journeys uses `it.fails` today).
 
-| Journey                                             | File                   | State                                                                          |
-| --------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------ |
-| 1 send, streamed answer, session in sidebar         | `chat.journey.ts`      | passes                                                                         |
-| 2 question cards, last card closes, run continues   | `question.journey.ts`  | passes                                                                         |
-| 3 Code mode opens on a code folder                  | `code-mode.journey.ts` | passes for a remembered folder; the picker branch is `it.todo` (native dialog) |
-| 4 model switch, thinking levels                     | `model.journey.ts`     | passes                                                                         |
-| 5 two parallel sessions, stable order, working dots | `parallel.journey.ts`  | passes                                                                         |
-| 6 a chat page opened in Design starts no turn       | `design.journey.ts`    | passes; on-page editing is `it.todo` (no HTML preview in the browser build)    |
-| 7 the wheel scrolls the transcript over any block   | `scroll.journey.ts`    | passes                                                                         |
-| 8 a dragged project row is placed and stored        | `projects.journey.ts`  | passes                                                                         |
+| Journey                                             | File                          | State                                                                          |
+| --------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------ |
+| 1 send, streamed answer, session in sidebar         | `chat.journey.ts`             | passes                                                                         |
+| 2 question cards, last card closes, run continues   | `question.journey.ts`         | passes                                                                         |
+| 3 Code mode opens on a code folder                  | `code-mode.journey.ts`        | passes for a remembered folder; the picker branch is `it.todo` (native dialog) |
+| 4 model switch, thinking levels                     | `model.journey.ts`            | passes                                                                         |
+| 5 two parallel sessions, stable order, working dots | `parallel.journey.ts`         | passes                                                                         |
+| 6 a chat page opened in Design starts no turn       | `design.journey.ts`           | passes; on-page editing is `it.todo` (no HTML preview in the browser build)    |
+| 7 the wheel scrolls the transcript over any block   | `scroll.journey.ts`           | passes                                                                         |
+| 8 a dragged project row is placed and stored        | `projects.journey.ts`         | passes                                                                         |
+| 9 project settings: own values and grants           | `project-settings.journey.ts` | passes                                                                         |
 
 Limits: the HTTP transport never reconnects the runtime to another folder, so after
 switching to Code the runtime still serves the chat workspace (explorer content is not asserted).

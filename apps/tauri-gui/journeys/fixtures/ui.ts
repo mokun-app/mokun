@@ -22,20 +22,21 @@ export const modelPill = (page: Page, model: string) =>
   page.getByText(model, { exact: true }).first();
 
 /**
- * Open a fresh chat and send into it. Waits until the new row is in the
- * sidebar and selected: text typed in the same instant as the click is lost.
+ * Send into a fresh chat. A new chat has no sidebar row until its first message,
+ * so the window already shows one while no row is selected; otherwise the click
+ * has landed once the selection is gone (text typed before that is lost).
  */
 export async function startChat(page: Page, text: string): Promise<void> {
   const before = await sessionRows(page).count();
-  await newChat(page).click();
+  const selected = page.locator("li.cx-row-in button[aria-current='true']").first();
+  if ((await selected.count()) > 0) {
+    await newChat(page).click();
+    await selected.waitFor({ state: "detached", timeout: 10_000 });
+  }
+  await send(page, text);
   await page.waitForFunction(
     (count) => document.querySelectorAll("li.cx-row-in").length > count,
     before,
     { timeout: 15_000 }
   );
-  await page
-    .locator("li.cx-row-in button[aria-current='true']")
-    .first()
-    .waitFor({ timeout: 10_000 });
-  await send(page, text);
 }

@@ -44,16 +44,17 @@ beforeAll(async () => {
 afterAll(async () => world?.stop());
 
 describe("journey 2: the model asks a question", () => {
-  it("closes the cards after the last answer and the run continues", async () => {
+  it("closes the card once every answer is sent and the run continues", async () => {
     const { page } = world;
     await send(page, "Plan something");
-    await page.getByText("Question 1 of 2").waitFor({ timeout: 30_000 });
+    await page.getByText("1/2", { exact: true }).waitFor({ timeout: 30_000 });
     await page.getByRole("button", { name: /Route Beta/ }).click();
-    await page.getByText("Question 2 of 2").waitFor({ timeout: 10_000 });
+    await page.getByText("2/2", { exact: true }).waitFor({ timeout: 10_000 });
     await page.getByRole("button", { name: /Large/ }).click();
+    await page.getByRole("button", { name: "Send every answer" }).click();
 
     await page.getByText("Going with your picks.").first().waitFor({ timeout: 30_000 });
-    await page.getByText(/Question \d of 2/).waitFor({ state: "detached", timeout: 10_000 });
+    await page.getByText(/^\d\/2$/).waitFor({ state: "detached", timeout: 10_000 });
     await expect(page.getByText("Mokun asks").count()).resolves.toBe(0);
 
     const resumed = world.stub.requests.find((r) => r.afterTool);
