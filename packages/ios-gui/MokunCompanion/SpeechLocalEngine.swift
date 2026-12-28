@@ -1,5 +1,5 @@
 import Foundation
-import SherpaOnnx
+import SpeechLibrary
 
 /// Mono PCM from the local engine, ready for the player.
 struct SpeechPCM: Sendable {
@@ -48,7 +48,7 @@ final class SpeechLocalEngine: @unchecked Sendable {
 
     private let queue = DispatchQueue(label: "app.mokun.companion.speech-synthesis", qos: .userInitiated)
     /// Touched only on `queue`.
-    private var loaded: [SpeechEngine: SherpaOnnxOfflineTtsWrapper] = [:]
+    private var loaded: [SpeechEngine: OfflineVoice] = [:]
 
     /// Half the cores so the rest of the app keeps its own, at most four.
     static func threads(cores: Int = ProcessInfo.processInfo.activeProcessorCount) -> Int {
@@ -57,33 +57,26 @@ final class SpeechLocalEngine: @unchecked Sendable {
 
     /// Loads the engine ahead of its first request (no synthesis).
     func prewarm(_ engine: SpeechEngine, folder: URL) async throws {
-        try await onQueue { _ = try self.wrapper(for: engine, folder: folder) }
+        try await onQueue { _ = try self.voice(for: engine, folder: folder) }
     }
 
     func synthesize(_ request: SpeechSynthesisRequest, folder: URL, cancel: SpeechCancelFlag) async throws -> SpeechPCM {
         try await onQueue {
             if cancel.isCancelled { throw CancellationError() }
-            let tts = try self.wrapper(for: request.engine, folder: folder)
-            var config = SherpaOnnxGenerationConfigSwift()
-            config.sid = request.sid
-            config.speed = 1
+            let voice = try self.voice(for: request.engine, folder: folder)
+            var options = OfflineVoiceOptions()
+            options.speaker = request.sid
             switch request.engine {
             case .supertonic:
-                config.numSteps = Self.supertonicSteps
-                config.extra = ["lang": request.language]
+                options.steps = Self.supertonicSteps
+                options.language = request.language
             case .kokoroChinese:
-                config.silenceScale = Self.kokoroSilenceScale
+                options.silenceScale = Self.kokoroSilenceScale
             }
-            let audio = tts.generateWithConfig(
-                text: request.text, config: config,
-                callback: { _, _, _, arg in
-                    Unmanaged<SpeechCancelFlag>.fromOpaque(arg!).takeUnretainedValue().isCancelled ? 0 : 1
-                },
-                arg: Unmanaged.passUnretained(cancel).toOpaque())
+            let audio = voice.generate(request.text, options: options) { cancel.isCancelled }
             if cancel.isCancelled { throw CancellationError() }
-            let samples = audio.samples
-            guard !samples.isEmpty, audio.sampleRate > 0 else { throw SpeechLocalEngineError.silent }
-            return SpeechPCM(samples: samples, sampleRate: Int(audio.sampleRate))
+            guard !audio.samples.isEmpty, audio.sampleRate > 0 else { throw SpeechLocalEngineError.silent }
+            return SpeechPCM(samples: audio.samples, sampleRate: audio.sampleRate)
         }
     }
 
@@ -99,40 +92,30 @@ final class SpeechLocalEngine: @unchecked Sendable {
     }
 
     /// Runs on `queue`.
-    private func wrapper(for engine: SpeechEngine, folder: URL) throws -> SherpaOnnxOfflineTtsWrapper {
+    private func voice(for engine: SpeechEngine, folder: URL) throws -> OfflineVoice {
         if let existing = loaded[engine] { return existing }
-        guard let created = Self.create(engine, folder: folder) else { throw SpeechLocalEngineError.loadFailed(engine) }
+        guard let created = OfflineVoice(model: Self.model(engine, folder: folder), threads: Self.threads()) else {
+            throw SpeechLocalEngineError.loadFailed(engine)
+        }
         loaded[engine] = created
         return created
     }
 
-    private static func create(_ engine: SpeechEngine, folder: URL) -> SherpaOnnxOfflineTtsWrapper? {
+    private static func model(_ engine: SpeechEngine, folder: URL) -> OfflineVoiceModel {
         func path(_ name: String) -> String { folder.appendingPathComponent(name).path }
-        let threads = threads()
-        let wrapper: SherpaOnnxOfflineTtsWrapper
+        func exists(_ name: String) -> Bool { FileManager.default.fileExists(atPath: path(name)) }
         switch engine {
         case .supertonic:
-            let model = sherpaOnnxOfflineTtsSupertonicModelConfig(
+            return .supertonic(
                 durationPredictor: path("duration_predictor.int8.onnx"), textEncoder: path("text_encoder.int8.onnx"),
                 vectorEstimator: path("vector_estimator.int8.onnx"), vocoder: path("vocoder.int8.onnx"),
                 ttsJson: path("tts.json"), unicodeIndexer: path("unicode_indexer.bin"), voiceStyle: path("voice.bin"))
-            var config = sherpaOnnxOfflineTtsConfig(
-                model: sherpaOnnxOfflineTtsModelConfig(numThreads: threads, supertonic: model), maxNumSentences: 1)
-            wrapper = SherpaOnnxOfflineTtsWrapper(config: &config)
         case .kokoroChinese:
-            let modelName = SpeechEngineFiles.kokoroModels.first {
-                FileManager.default.fileExists(atPath: path($0))
-            } ?? SpeechEngineFiles.kokoroModels[0]
-            let kokoro = sherpaOnnxOfflineTtsKokoroModelConfig(
-                model: path(modelName), voices: path("voices.bin"), tokens: path("tokens.txt"),
-                lexicon: [path("lexicon-us-en.txt"), path("lexicon-zh.txt")].joined(separator: ","))
-            let rules = SpeechEngineFiles.kokoroRuleFsts.map(path)
-                .filter { FileManager.default.fileExists(atPath: $0) }.joined(separator: ",")
-            var config = sherpaOnnxOfflineTtsConfig(
-                model: sherpaOnnxOfflineTtsModelConfig(kokoro: kokoro, numThreads: threads),
-                ruleFsts: rules, maxNumSentences: 1)
-            wrapper = SherpaOnnxOfflineTtsWrapper(config: &config)
+            let model = SpeechEngineFiles.kokoroModels.first(where: exists) ?? SpeechEngineFiles.kokoroModels[0]
+            return .kokoro(
+                model: path(model), voices: path("voices.bin"), tokens: path("tokens.txt"),
+                lexicon: [path("lexicon-us-en.txt"), path("lexicon-zh.txt")].joined(separator: ","),
+                ruleFsts: SpeechEngineFiles.kokoroRuleFsts.filter(exists).map(path).joined(separator: ","))
         }
-        return wrapper.tts == nil ? nil : wrapper
     }
 }

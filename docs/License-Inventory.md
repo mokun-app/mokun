@@ -236,13 +236,14 @@ built-in reader and the other engines.
 The Mac app links one remote SPM package, pinned to an exact version in
 `packages/swift-gui/Mokun.xcodeproj` and its committed `Package.resolved`;
 the local `packages/MokunGUIKit` and `packages/platform-helper` declare no
-external dependencies. The Companion project references one remote package,
-sherpa-onnx, for its on-device voice engine (below).
+external dependencies. The Companion's local `packages/ios-gui/SpeechLibrary`
+names the two prebuilt iOS archives of its on-device voice engine (below) by
+URL and checksum.
 
 | Package                                                                             | License                                      | Ships in                        | Notes                                                                                                                                                                                                                                                 |
 | ----------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | SwiftTerm 1.99.1 (`github.com/migueldeicaza/SwiftTerm`)                             | MIT                                          | Mac app (terminal)              | Statically linked; the MIT notice (Miguel de Icaza, xterm.js authors, SourceLair, Christopher Jeffrey) must travel with the binary. Its build-tool plugin makes every `xcodebuild` need `-skipPackagePluginValidation` (Xcode asks once to trust it). |
-| sherpa-onnx 2.0.4 (`github.com/k2-fsa/sherpa-onnx`), with `onnxruntime-libs` 1.28.2 | Apache-2.0 (sherpa-onnx), MIT (ONNX Runtime) | iOS Companion (on-device voice) | Exact pin in the Companion's `project.pbxproj` and its `Package.resolved`.                                                                                                                                                                            |
+| sherpa-onnx 2.0.4 (`github.com/k2-fsa/sherpa-onnx`), with `onnxruntime-libs` 1.28.2 | Apache-2.0 (sherpa-onnx), MIT (ONNX Runtime) | iOS Companion (on-device voice) | Pinned by checksum in `packages/ios-gui/SpeechLibrary/Package.swift`; the upstream packages also declare macOS archives with broken links, which Xcode 27 refuses.                                                                                    |
 | swift-png, h, swift-argument-parser (SwiftTerm's own pins)                          | Apache-2.0                                   | not linked on macOS             | Resolved and fetched with SwiftTerm but only built for its Linux / Windows portable-graphics trait and its `termcast` executable. Re-check when SwiftTerm is bumped.                                                                                  |
 
 ## Fonts
@@ -291,8 +292,8 @@ Where users find them:
   that reads the same files through Rust (`open_source_licenses.rs`), one page
   at a time, with search.
 - **iOS Companion:** Settings › About › "Open-Source Licenses". The iPhone app
-  links the first-party `MokunGUIKit` and the remote sherpa-onnx package
-  (Apache-2.0, with ONNX Runtime, MIT); besides that it ships `mermaid.min.js`
+  links the first-party `MokunGUIKit` and sherpa-onnx through the local
+  `SpeechLibrary` package (Apache-2.0, with ONNX Runtime, MIT); besides that it ships `mermaid.min.js`
   (MIT, with its own embedded npm dependencies) and KaTeX (MIT), whose licences
   `scripts/bundle-web-preview-assets.sh` stages as `mermaid-LICENSE.txt` and
   `katex-LICENSE.txt`, and two Phosphor glyphs (MIT). The screen shows those texts and links to the

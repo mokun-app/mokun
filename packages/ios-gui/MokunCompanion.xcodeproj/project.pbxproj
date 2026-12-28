@@ -11,7 +11,7 @@
 		C0DE000000000000000000B8 /* MokunShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C0DE000000000000000000A5 /* MokunShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		GUIKITBF0001 /* MokunGUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = GUIKITPR0001 /* MokunGUIKit */; };
 		GUIKITBF0002 /* MokunGUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = GUIKITPR0001 /* MokunGUIKit */; };
-		SHERPABF0001 /* sherpa-onnx in Frameworks */ = {isa = PBXBuildFile; productRef = SHERPAPR0001 /* sherpa-onnx */; };
+		SHERPABF0001 /* SpeechLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = SHERPAPR0001 /* SpeechLibrary */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,7 +73,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				GUIKITBF0001 /* MokunGUIKit in Frameworks */,
-				SHERPABF0001 /* sherpa-onnx in Frameworks */,
+				SHERPABF0001 /* SpeechLibrary in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -139,7 +139,7 @@
 			name = MokunCompanion;
 			packageProductDependencies = (
 				GUIKITPR0001 /* MokunGUIKit */,
-				SHERPAPR0001 /* sherpa-onnx */,
+				SHERPAPR0001 /* SpeechLibrary */,
 			);
 			productName = MokunCompanion;
 			productReference = C0DE000000000000000000A2 /* MokunCompanion.app */;
@@ -230,7 +230,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				GUIKITPKG0001 /* XCLocalSwiftPackageReference "../MokunGUIKit" */,
-				SHERPAPKG0001 /* XCRemoteSwiftPackageReference "sherpa-onnx" */,
+				SHERPAPKG0001 /* XCLocalSwiftPackageReference "SpeechLibrary" */,
 			);
 			productRefGroup = C0DE000000000000000000A3 /* Products */;
 			projectDirPath = "";
@@ -558,18 +558,11 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../MokunGUIKit;
 		};
-/* End XCLocalSwiftPackageReference section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		SHERPAPKG0001 /* XCRemoteSwiftPackageReference "sherpa-onnx" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/k2-fsa/sherpa-onnx";
-			requirement = {
-				kind = exactVersion;
-				version = 2.0.4;
-			};
+		SHERPAPKG0001 /* XCLocalSwiftPackageReference "SpeechLibrary" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = SpeechLibrary;
 		};
-/* End XCRemoteSwiftPackageReference section */
+/* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		GUIKITPR0001 /* MokunGUIKit */ = {
@@ -577,10 +570,10 @@
 			package = GUIKITPKG0001 /* XCLocalSwiftPackageReference "../MokunGUIKit" */;
 			productName = MokunGUIKit;
 		};
-		SHERPAPR0001 /* sherpa-onnx */ = {
+		SHERPAPR0001 /* SpeechLibrary */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = SHERPAPKG0001 /* XCRemoteSwiftPackageReference "sherpa-onnx" */;
-			productName = "sherpa-onnx";
+			package = SHERPAPKG0001 /* XCLocalSwiftPackageReference "SpeechLibrary" */;
+			productName = SpeechLibrary;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
