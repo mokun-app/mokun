@@ -3,9 +3,18 @@ import { chmodSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import {
+  resetShellSandboxRuntimeConfig,
+  setShellSandboxRuntimeConfig
+} from "../../sandbox/sandbox-runtime-config.js";
 import { gitCommit } from "./git-commit.js";
+
+// The Linux sandbox has a /tmp of its own with only the workspace in it, so git would not find a
+// temporary repository from one of its folders. These tests are about the commits.
+beforeEach(() => setShellSandboxRuntimeConfig({ mode: "off" }));
+afterEach(() => resetShellSandboxRuntimeConfig());
 
 function repo(files: Record<string, string>) {
   const root = makeTempDirSync("git-commit-series-");
