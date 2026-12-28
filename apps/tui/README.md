@@ -1,11 +1,20 @@
-# Mokun terminal client (prototype)
+# Mokun terminal client
 
 A presentation client for the code runtime, built on pi-tui. It reuses the desktop client's
 view models and holds no agent logic.
 
 ```bash
-npm run build && node apps/tui/build.mjs
-node apps/tui/dist/main.mjs /path/to/project
+mokun                # work in this folder
+mokun -c             # open its last chat
+mokun --help         # folder, model, mode, first message
+mokun -p "…"         # answer once without a screen
+```
+
+The app installs that command (`docs/Code-Map.md`, `terminal-command.ts`). In a checkout:
+
+```bash
+npm run build && npm run tui:build
+node packages/host/dist/bin.js
 ```
 
 It takes the runtime of that folder from `mokun runtime ensure`: the running one, or a shared one
@@ -20,6 +29,13 @@ chat is shared with the app.
 
 Escape on a permission question only closes the box; the run keeps waiting, and `/answer` brings
 it back.
+
+## Look
+
+Colours are worked out from the ground and text colour the terminal reports (`src/ui/scheme.ts`)
+and move until they read; `scheme.test.ts` holds the contrast on widespread themes. A terminal that
+reports nothing gets no grounds. The wordmark is a picture where the terminal shows pictures and
+braille dots elsewhere; run `node apps/tui/scripts/wordmark.mjs` after the logo changes.
 
 ## Trying it without a real model
 
