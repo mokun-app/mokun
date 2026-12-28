@@ -104,6 +104,7 @@ $RECYCLE.BIN/
 node-v*/
 packages/swift-gui/Mokun/Resources/node
 packages/swift-gui/Mokun/Resources/codegraph
+packages/swift-gui/Mokun/Resources/mokun
 packages/swift-gui/Mokun/Resources/context7-mcp
 packages/swift-gui/Mokun/Resources/wikipedia-mcp
 packages/swift-gui/Mokun/Resources/ms-playwright/

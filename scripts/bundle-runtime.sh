@@ -131,6 +131,7 @@ node "$ROOT/apps/tui/build.mjs" --standalone "$DEST/tui-dist" --platform darwin 
   echo "✗ Bundling the terminal client failed"
   exit 1
 }
+install -m 755 "$ROOT/packages/swift-gui/launcher/mokun" "$(dirname "$DEST")/mokun"
 
 # ── 6b. Bundle the on-device models (EmbeddingGemma 2, Qwen3 reranker, PP-OCRv5) ─
 # One owner for every product that ships the runtime (the Tauri sidecar calls

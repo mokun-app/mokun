@@ -116,7 +116,8 @@ function isInstalledBundle(facts: TerminalCommandFacts): boolean {
   if (facts.platform === "win32") return facts.releaseBuild;
   // A disk image and a translocated copy are read-only places that disappear.
   if (/\/(AppTranslocation|Volumes)\//.test(nodeDir)) return false;
-  return nodeDir.endsWith(".app/Contents/Resources");
+  // Xcode copies the project's `Resources` folder as a folder of that name.
+  return /\.app\/Contents\/Resources(\/Resources)?$/.test(nodeDir);
 }
 
 /** The scripts this installation gets; none where there is nothing to install. */

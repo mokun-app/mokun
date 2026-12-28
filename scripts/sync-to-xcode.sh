@@ -70,6 +70,7 @@ node "$ROOT/scripts/bundle-backend-js.mjs" "$DEST"
 
 # The terminal client, as bundle-runtime.sh stages it.
 node "$ROOT/apps/tui/build.mjs" --standalone "$DEST/tui-dist" --platform darwin --arch arm64
+install -m 755 "$ROOT/packages/swift-gui/launcher/mokun" "$(dirname "$DEST")/mokun"
 
 echo "  ✓ Sync complete"
 

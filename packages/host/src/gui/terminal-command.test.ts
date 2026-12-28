@@ -1,6 +1,16 @@
 import { spawnSync } from "node:child_process";
-import { lstatSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  symlinkSync,
+  writeFileSync
+} from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { makeTempDirSync } from "@mokun/core/test-support";
 import {
@@ -44,6 +54,10 @@ describe("planTerminalCommand", () => {
     expect(plan.file).toBe("/Users/demo/.local/bin/mokun");
     expect(plan.script).toContain(TERMINAL_COMMAND_MARKER);
     expect(plan.script).toContain(`cli='${APP}/runtime/host-dist/bin.js'`);
+  });
+
+  it("knows the app by the folder Xcode nests its resources in", () => {
+    expect(planTerminalCommand(macFacts(`${APP}/Resources`))).toHaveLength(1);
   });
 
   it.each([
@@ -167,5 +181,22 @@ describe.skipIf(process.platform === "win32")("writeTerminalCommand", () => {
   it("does not create the Windows command folder", () => {
     const { plan } = tempPlan();
     expect(writeTerminalCommand({ ...plan, createFolder: false })).toBe(false);
+  });
+});
+
+describe.skipIf(process.platform === "win32")("the command inside the Mac app", () => {
+  const launcher = fileURLToPath(new URL("../../../swift-gui/launcher/mokun", import.meta.url));
+
+  it("finds the app's own Node through a chain of links", () => {
+    const root = makeTempDirSync("terminal-launcher-");
+    const resources = path.join(root, "Linden hof.app", "Resources");
+    mkdirSync(resources, { recursive: true });
+    copyFileSync(launcher, path.join(resources, "mokun"));
+    writeFileSync(path.join(resources, "node"), '#!/bin/sh\nprintf "%s|" "$@"\n', { mode: 0o755 });
+    symlinkSync(path.join(resources, "mokun"), path.join(root, "first"));
+    symlinkSync("first", path.join(root, "second"));
+    const run = spawnSync(path.join(root, "second"), ["-p", "zwei Worte"], { encoding: "utf8" });
+    const cli = path.join(realpathSync(resources), "runtime", "host-dist", "bin.js");
+    expect(run.stdout).toBe(`${cli}|-p|zwei Worte|`);
   });
 });

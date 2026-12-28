@@ -1,0 +1,13 @@
+#!/bin/sh
+# The `mokun` command inside the Mac app, staged beside the bundled Node. /usr/local/bin/mokun links
+# here, so an update of the app needs no new link: the script finds its own folder through the link.
+self=$0
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  case $link in
+    /*) self=$link ;;
+    *) self=$(dirname "$self")/$link ;;
+  esac
+done
+resources=$(cd -P "$(dirname "$self")" && pwd) || exit 1
+exec "$resources/node" "$resources/runtime/host-dist/bin.js" "$@"
