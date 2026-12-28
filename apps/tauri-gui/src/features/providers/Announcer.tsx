@@ -33,10 +33,10 @@ export function useAnnouncer(): Announcer {
     announce,
     element: (
       <div style={VISUALLY_HIDDEN}>
-        <div key={polite.n} role="status" aria-live="polite">
+        <div key={`polite-${polite.n}`} role="status" aria-live="polite">
           {polite.text}
         </div>
-        <div key={urgent.n} aria-live="assertive" aria-atomic="true">
+        <div key={`urgent-${urgent.n}`} aria-live="assertive" aria-atomic="true">
           {urgent.text}
         </div>
       </div>
