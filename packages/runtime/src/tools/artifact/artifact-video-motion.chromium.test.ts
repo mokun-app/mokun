@@ -3,10 +3,8 @@
  * frames: the timeline sets the length, and every frame is seeked to its own time.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { afterAll, describe, expect, it } from "vitest";
 
@@ -14,6 +12,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { captureArtifactFrames } from "./artifact-video-capture.js";
 import { withArtifactPage } from "../browser-verify/render-export.js";
 import { disposeAllWarmBrowsers } from "../browser-verify/warm-session.js";
+import { ANIME_UMD, writeMotionVendor } from "./motion-page-test-support.js";
 
 function chromiumAvailable(): boolean {
   try {
@@ -29,13 +28,6 @@ afterAll(async () => {
   await disposeAllWarmBrowsers();
 });
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
-const ANIME_UMD = path.join(
-  REPO_ROOT,
-  ".cache/design-pack/animejs/2c9cf8ea00329f6768c7d7902252ed977d75ce42/dist/bundles/anime.umd.min.js"
-);
-const MOTION_KIT = path.join(REPO_ROOT, "packages/runtime/design-pack/parts/motion-kit.js");
-
 /** A 20 px box that moves 300 px in two seconds on a paused Anime.js timeline the kit registers. */
 const KIT_PAGE = `<!doctype html><style>body{margin:0;background:#fff}
 #box{position:absolute;top:80px;left:0;width:20px;height:40px;background:#000}</style>
@@ -49,9 +41,7 @@ MokunMotion.register(tl);
 
 function kitPageDir(): string {
   const dir = makeTempDirSync("mokun-video-kit-");
-  mkdirSync(path.join(dir, "vendor"));
-  writeFileSync(path.join(dir, "vendor/anime.umd.min.js"), readFileSync(ANIME_UMD));
-  writeFileSync(path.join(dir, "vendor/motion-kit.js"), readFileSync(MOTION_KIT));
+  writeMotionVendor(dir);
   return dir;
 }
 
@@ -108,6 +98,26 @@ describe.skipIf(!chromiumAvailable() || !existsSync(ANIME_UMD))(
       expect(positions?.jumped).toBe(positions?.direct);
       expect(positions?.direct).toBeCloseTo(180, 0);
       expect(JSON.parse(positions?.sound ?? "[]")).toEqual([2, [{ id: "move", at: 0 }]]);
+    }, 60_000);
+
+    it("hands a drawn scene the exact time of a 60 fps frame", async () => {
+      const page = KIT_PAGE.replace(
+        "MokunMotion.register",
+        "MokunMotion.clock(tl, (t) => { window.drawnAt = t; }, 2);\nMokunMotion.register"
+      );
+      const drawn = await withArtifactPage(
+        page,
+        { width: 320, height: 200, scale: 1, secureOrigin: true, baseDir: kitPageDir() },
+        async (tab, load) => {
+          await load();
+          return (await tab.evaluate(
+            `[...Array(120).keys(), 7, 0].map((i) => { window.__mokunMotion.seek(i / 60); return window.drawnAt; })`
+          )) as number[];
+        }
+      );
+      const asked = [...Array(120).keys(), 7, 0].map((i) => i / 60);
+      const off = asked.map((seconds, i) => Math.abs((drawn?.[i] ?? Number.NaN) - seconds));
+      expect(Math.max(...off)).toBeLessThan(1e-5);
     }, 60_000);
   }
 );

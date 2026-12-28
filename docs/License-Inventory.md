@@ -170,7 +170,7 @@ Every upstream file is pinned (revision + sha256) in `scripts/design-pack-pin.js
 
 | Component                                                    | License     | Notes                                                                                                     |
 | ------------------------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------- |
-| Anime.js 4.5.0 (`anime.umd.min.js`)                          | MIT         | pin `libraries`; copied beside motion pages; replaces GSAP, whose license forbids no-code animation tools |
+| Anime.js 5.1.0 (`anime.umd.min.js`)                          | MIT         | pin `libraries`; copied beside motion pages; replaces GSAP, whose license forbids no-code animation tools |
 | huashu-motion fonts (42 `.woff`, `fonts/LICENSES.md`)        | SIL OFL 1.1 | pin `fonts`; byte for byte (Reserved Font Names); the design-system font plane's offline fallback         |
 | huashu-motion method, canvas engine, synthesizer (rewritten) | MIT         | derived work: `design-pack/parts/motion-*`, `skills/design-animation/`, `src/design/motion-sound/`        |
 

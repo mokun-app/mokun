@@ -22,7 +22,7 @@ interface ClockTween {
   t: [number, number];
   duration: number;
   ease: string;
-  onUpdate?: (tween: { currentTime: number }) => void;
+  onUpdate?: () => void;
 }
 
 interface FakeTimeline {
@@ -347,14 +347,15 @@ describe("MokunMotion.clock", () => {
     expect(tl.adds).toHaveLength(1);
     const added = tl.adds[0];
     if (!added) throw new Error("no tween was added");
-    const { position } = added;
-    // A clock tween runs the plain object's `t` to the length in seconds.
-    const params = added.params as unknown as ClockTween & { t: number };
-    expect(position).toBe(0);
-    expect(params).toMatchObject({ t: 2.5, duration: 2500, ease: "linear" });
-    params.onUpdate?.({ currentTime: 700 });
-    params.onUpdate?.({ currentTime: 2500 });
-    expect(drawn).toEqual([0.7, 2.5]);
+    // The clock tweens a plain object's milliseconds and draws from that value.
+    const clock = added.target as unknown as { ms: number };
+    expect(added.position).toBe(0);
+    expect(added.params).toMatchObject({ ms: 2500, duration: 2500, ease: "linear" });
+    for (const ms of [16.6667, 700, 2500]) {
+      clock.ms = ms;
+      added.params.onUpdate?.();
+    }
+    expect(drawn).toEqual([0.016667, 0.7, 2.5]);
   });
 
   it("refuses a missing timeline, draw function or length", () => {

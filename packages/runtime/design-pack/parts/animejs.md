@@ -1,8 +1,8 @@
 # Anime.js timelines
 
-Use Anime.js 4 when a piece has many sequenced beats, needs exact overlaps or must show the same frame
+Use Anime.js 5 when a piece has many sequenced beats, needs exact overlaps or must show the same frame
 at any time. Pages here use the bundled copy plus the motion kit (global `MokunMotion`); never a CDN
-link. Only the version 4 API exists: `createTimeline`, `animate`, `stagger`. The older `anime({ targets,
+link. Only the current API exists: `createTimeline`, `animate`, `stagger`. The older `anime({ targets,
 easing })` and `anime.timeline()` do not.
 
 ## Load
@@ -81,11 +81,14 @@ Strings: `outExpo` (default entrance), `outCubic`, `outQuart`, `inOutQuad`, `inO
 `inQuad` (exits), `outBack(1.6)` (small pop), `outElastic(1, 0.4)`, `outBounce`, `linear`; `out(3)` is a
 power-3 ease-out. The default ease is `out(2)`, not linear:
 say `"linear"` for conveyors. Springs: `ease: MokunMotion.spring({ damping: 12 })` (ends exactly at 1;
-the tween's `duration` is the settle time; stiffness 100 by default, damping 7 is bouncier, 20 plain). Anime.js's own spring object overrides `duration`: avoid it.
+the tween's `duration` is the settle time; stiffness 100 by default, damping 7 is bouncier, 20 plain).
+Anime.js's own `anime.spring({ bounce: 0.5 })` sets the tween's length itself and ignores `duration`;
+`.stretch(800)` on it makes that 800 ms.
 
 ## Kit helpers (pure functions of time)
 
-- `MokunMotion.random(seed)` returns a seeded generator `() => 0..1`. `anime.utils.random` is unseeded.
+- `MokunMotion.random(seed)` returns a seeded generator `() => 0..1`. `anime.utils.random` is unseeded,
+  and with its `seed` option it returns the same number on every call.
 - `MokunMotion.beat(n, bpm)` returns n beats in seconds.
 - `const cam = MokunMotion.camera(world, { width: 1920, height: 1080 })`, then
   `cam.to(tl, 3.2, { fit: "#panel", pad: 80, duration: 1.1, ease: "inOutExpo" })`: a 2D camera on one world
@@ -113,8 +116,10 @@ const draw = (t) => {
 MokunMotion.clock(tl, draw, tl.duration / 1000);
 ```
 
-The film starter carries this example. A `requestAnimationFrame` loop started in `onPlay`, `Date.now()` or
-`Math.random()` in a draw function gives a different picture for the same time and breaks the export.
+The film starter carries this example. Use the `t` it passes: `tl.currentTime` is rounded to whole
+milliseconds, so a canvas drawn from it is slightly off at 60 fps. A `requestAnimationFrame` loop
+started in `onPlay`, `Date.now()` or `Math.random()` in a draw function gives a different picture for
+the same time and breaks the export.
 
 ## Sound
 
@@ -146,20 +151,19 @@ alternate: true` (L a multiple of d; `d: 800, loop: 4` fills 4000 ms) and place 
   the timeline length follows from it, so compute the film's length from the beats, not from n.
 - **Positions below 0 do not shift the timeline.** A caption placed at `-120` is already partly in at
   frame 0. Clamp computed positions with `Math.max(0, t)`.
-- **Before its tween starts, an element sits in its CSS state.** One that enters at 8 s is visible at
-  0 s unless CSS hides it (`opacity: 0`) or `tl.set(el, { opacity: 0 }, 0)` does. Write the frame-0
-  look in CSS.
+- **Before its tween starts, an element shows its first `from` value, or its CSS state if the tween has
+  none.** `opacity: [0, 1]` at 8 s hides it from 0 s; `opacity: 1` at 8 s leaves it as CSS drew it, so
+  hide that one in CSS or write `[from, to]`.
 - **A tween with only an end value reads its start from the page while you build.** That is right when
   beats are added in time order and wrong when a later beat is added first. Out of order, or when unsure,
   write `[from, to]`; then seek to a frame just after each scene cut and look.
 - **Two tweens of the same property on one element must not overlap**: the later one cuts the earlier
-  off at its start.
+  off where its own motion starts (after its `delay`).
 - **Cut scenes with `opacity` only.** Seeking back restores numeric values, but not a `visibility`,
   `display` or class that `tl.set` wrote, nor what a `tl.call` did: after the scrubber, a replay or a
   reload the film shows the wrong scene or none, while a forward-only video export still looks right.
   Hide a cut-away scene with `tl.set(scene, { opacity: 0 }, t)`; if a scene must stop taking clicks,
-  give it `pointer-events: none` in CSS. Fade a scene out on its wrapper, not by tweening the
-  children's entrance property a second time: seeking back past that exit can leave them blank.
+  give it `pointer-events: none` in CSS.
 - **Centre with a wrapper; animate the inner element.** Anime.js writes the whole `transform` of an
   element it moves, so a stylesheet `translate(-50%, -50%)` on that element is gone at the first tick
   (and `scale` / `x` / `y` then act from the wrong place). Never put a centring transform on an animated element:

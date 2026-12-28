@@ -20710,9 +20710,9 @@
     },
     {
       "type": "data",
-      "bom-ref": "mokun:design-pack/animejs@2c9cf8ea00329f6768c7d7902252ed977d75ce42",
+      "bom-ref": "mokun:design-pack/animejs@271ec6787976305647d63cb4d406a8b3ca4fe447",
       "name": "design pack: animejs",
-      "version": "2c9cf8ea00329f6768c7d7902252ed977d75ce42",
+      "version": "271ec6787976305647d63cb4d406a8b3ca4fe447",
       "scope": "required",
       "licenses": [
         {

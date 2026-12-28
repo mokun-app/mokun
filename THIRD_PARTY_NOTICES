@@ -644,7 +644,7 @@ zvariant_utils 4.2.0 - MIT
 [design-pack]
 design pack: alchaincyf/huashu-design pinned template - MIT  (text: ships-with-artifact)
 design pack: algorithmic-art (Anthropic skills) dbd4588f9e1033efb41dad4bef2f7947c8993d44 - Apache-2.0  (text: ships-with-artifact)
-design pack: animejs 2c9cf8ea00329f6768c7d7902252ed977d75ce42 - MIT
+design pack: animejs 271ec6787976305647d63cb4d406a8b3ca4fe447 - MIT
 design pack: ant-design (design system) d9d01594fa64ff0dec183244702207b82925b3d6 - MIT
 design pack: bootstrap (design system) 25aa8cc0b32f0d1a54be575347e6d84b70b1acd7 - MIT
 design pack: canvas-design (Anthropic skills) dbd4588f9e1033efb41dad4bef2f7947c8993d44 - Apache-2.0  (text: ships-with-artifact)
@@ -52512,7 +52512,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-Applies to: design pack: animejs 2c9cf8ea00329f6768c7d7902252ed977d75ce42 (animejs-LICENSE)
+Applies to: design pack: animejs 271ec6787976305647d63cb4d406a8b3ca4fe447 (animejs-LICENSE)
 
 The MIT License
 

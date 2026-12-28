@@ -20,7 +20,7 @@ Particles, flow fields, point clouds, noise, shaders, glowing gradients: abstrac
 - Canvas 2D up to about 20k particles; beyond that WebGL points or a shader in Three.js (`references/threejs.md`).
 - Flow field: angle = `noise(x*k, y*k, t*s)` (implement a small simplex or value noise with a fixed permutation table); trace short streamlines per frame instead of integrating over time.
 - Formation: each particle has a start (field) position and a target (sampled from a logo path, text rendered to an offscreen canvas, or a lattice); position = mix(start, target, ease(progress - delay_i)), with a seeded per-particle delay.
-- Draw from the timeline's time (`tl.currentTime / 1000`, read in a proxy beat's `onUpdate` or the render callback), not from `performance.now()`.
+- Draw with `MokunMotion.clock` (`references/animejs.md`, Canvas): it passes the timeline's exact time in seconds. Not from `performance.now()`, and not from `tl.currentTime`, which is rounded to whole milliseconds.
 
 ## Pitfalls
 

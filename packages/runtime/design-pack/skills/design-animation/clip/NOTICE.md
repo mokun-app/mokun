@@ -18,7 +18,7 @@ What is here, and how it differs from the upstream code:
 - `grammars/*.js` — seven of the eight grammars (`t1_3b1b`, `t2_keynote_ui`, `t3_finance_chart`,
   `y1_kurzgesagt`, `y2_vox`, `y3_whiteboard`, `y5_kinetic_type`), drawing the same pictures as upstream
   (checked frame by frame), with the pickable-region bookkeeping removed.
-- `clip.js` — ported from GSAP to Anime.js 4 and the page's motion kit (`MokunMotion`): the film is driven by
+- `clip.js` — ported from GSAP to Anime.js and the page's motion kit (`MokunMotion`): the film is driven by
   one paused timeline, scene labels and cue sounds are declared on it, and fonts and images are awaited
   through `MokunMotion.ready`. Studio-only parts (composition variables, narration word anchors, region
   picking) are gone; the spec JSON is what a film's author edits.

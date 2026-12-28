@@ -38,7 +38,7 @@
     },
     "animejs": {
       "repo": "juliangarnier/anime",
-      "revision": "2c9cf8ea00329f6768c7d7902252ed977d75ce42",
+      "revision": "271ec6787976305647d63cb4d406a8b3ca4fe447",
       "license": "MIT",
       "licenseFile": "LICENSE.md",
       "attribution": "Anime.js (juliangarnier/anime), Copyright (c) Julian Garnier",
@@ -1794,7 +1794,7 @@
     ]
   },
   "fileDigests": {
-    "animejs/dist/bundles/anime.umd.min.js": "8d5b3a58a1f64023a04a4cedeef135a2263b18da04b35177ac13438a0bad033b",
+    "animejs/dist/bundles/anime.umd.min.js": "9df840054841d06180fd6c745210647316baaef08b63b066497c38c4590defd2",
     "animejs/LICENSE.md": "3f3e835a9952cfc2a6ca836fb95b3257c981f24fa3ef51249055acb09931897b",
     "effective-html/LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
     "effective-html/site/public/examples/product-design/product-change-review-wireframe.html": "c41e5a443994bc02001ebb7c3870686e678874fb9adb86ee3fa18e90ce1d5cb9",

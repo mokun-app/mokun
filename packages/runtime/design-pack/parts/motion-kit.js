@@ -1,5 +1,5 @@
 /*
- * MokunMotion: helpers for a motion page built on Anime.js 4 (UMD global `anime`, one paused
+ * MokunMotion: helpers for a motion page built on Anime.js (UMD global `anime`, one paused
  * timeline). Everything is a pure function of time or of a seed: no Date.now, no Math.random.
  * The exporter finds the page through `window.__mokunMotion` and calls `seek(seconds)` per frame.
  *
@@ -55,15 +55,18 @@
   /**
    * Draws a scene from the timeline's own time: a linear tween on a plain object whose update
    * calls draw(seconds). `draw` must be a pure function of that time (a canvas frame, a counter).
-   * Anime.js renders nothing when a timeline is seeked back to 0, so register()'s seek paints it.
+   * The time is the tweened value: Anime.js rounds `currentTime` to whole milliseconds, which a
+   * 60 fps frame is not. A timeline still at its start renders nothing when it is seeked to 0, so
+   * register()'s seek paints that frame.
    */
   function clock(tl, draw, durationSeconds) {
     if (!tl || typeof tl.add !== "function" || typeof draw !== "function")
       fail("clock(tl, draw, seconds)");
     if (!(durationSeconds > 0)) fail("clock(): the length in seconds must be > 0");
-    const to = { t: durationSeconds, duration: durationSeconds * unit(), ease: "linear" };
-    const onUpdate = (tween) => draw(round6(tween.currentTime / unit()));
-    tl.add({ t: 0 }, Object.assign(to, { onUpdate }), 0);
+    const at = { ms: 0 };
+    const to = { ms: durationSeconds * 1000, duration: durationSeconds * unit(), ease: "linear" };
+    const onUpdate = () => draw(round6(at.ms / 1000));
+    tl.add(at, Object.assign(to, { onUpdate }), 0);
     clocks.push(draw);
   }
 

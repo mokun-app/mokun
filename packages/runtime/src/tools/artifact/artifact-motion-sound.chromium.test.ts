@@ -4,10 +4,9 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { afterAll, describe, expect, it } from "vitest";
 
@@ -15,6 +14,7 @@ import { makeTempDirSync } from "@mokun/core/test-support";
 import { exportHtmlArtifact } from "./artifact-export.js";
 import { readMotionDeclarations } from "./artifact-motion-sound.js";
 import { disposeAllWarmBrowsers } from "../browser-verify/warm-session.js";
+import { ANIME_UMD, writeMotionVendor } from "./motion-page-test-support.js";
 
 function chromiumAvailable(): boolean {
   try {
@@ -29,13 +29,6 @@ function chromiumAvailable(): boolean {
 afterAll(async () => {
   await disposeAllWarmBrowsers();
 });
-
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
-const ANIME_UMD = path.join(
-  REPO_ROOT,
-  ".cache/design-pack/animejs/2c9cf8ea00329f6768c7d7902252ed977d75ce42/dist/bundles/anime.umd.min.js"
-);
-const MOTION_KIT = path.join(REPO_ROOT, "packages/runtime/design-pack/parts/motion-kit.js");
 
 function film(body: string): string {
   return `<!doctype html><style>body{margin:0}#a{width:40px;height:40px;background:#c33}</style>
@@ -52,9 +45,7 @@ MokunMotion.register(tl);
 
 function folder(html: string): string {
   const dir = makeTempDirSync("mokun-motion-sound-");
-  mkdirSync(path.join(dir, "vendor"));
-  writeFileSync(path.join(dir, "vendor/anime.umd.min.js"), readFileSync(ANIME_UMD));
-  writeFileSync(path.join(dir, "vendor/motion-kit.js"), readFileSync(MOTION_KIT));
+  writeMotionVendor(dir);
   writeFileSync(path.join(dir, "index.html"), html);
   return dir;
 }

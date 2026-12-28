@@ -19,7 +19,7 @@ Mathematical and algorithmic ideas shown by continuous transformation of the sam
 ## Build
 
 - SVG for formulas and diagrams, canvas for many-point curves. Morph a path by interpolating matched point lists (same count in both states) inside one beat's `onUpdate` (animate a plain object `{ k: [0, 1] }` and write the interpolated points from `k`); moving terms are separate elements animated in `x`/`y`.
-- Parametric motion (a rotating vector, epicycles, a sampled curve) is a pure function of `t`; drive it from a plain-object proxy beat or draw straight from the timeline time (`tl.currentTime`, milliseconds).
+- Parametric motion (a rotating vector, epicycles, a sampled curve) is a pure function of `t`; drive it from a plain-object proxy beat or draw it with `MokunMotion.clock` (`references/animejs.md`, Canvas).
 - Captions are timed on the same timeline as the visuals; each transformation starts with its sentence.
 
 ## Pitfalls

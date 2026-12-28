@@ -4,10 +4,9 @@
  * contact sheet whose tiles show the stage and not the window around it.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { afterAll, describe, expect, it } from "vitest";
 
@@ -19,6 +18,7 @@ import { STAGE_BOX_SCRIPT } from "./artifact-motion-probe.js";
 import { captureArtifactStills } from "./artifact-stills.js";
 import { disposeAllWarmBrowsers } from "../browser-verify/warm-session.js";
 import { withFilmEvidence } from "../definitions/handlers/artifact-film-handlers.js";
+import { ANIME_UMD, writeMotionVendor } from "./motion-page-test-support.js";
 
 function chromiumAvailable(): boolean {
   try {
@@ -34,18 +34,9 @@ afterAll(async () => {
   await disposeAllWarmBrowsers();
 });
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
-const ANIME_UMD = path.join(
-  REPO_ROOT,
-  ".cache/design-pack/animejs/2c9cf8ea00329f6768c7d7902252ed977d75ce42/dist/bundles/anime.umd.min.js"
-);
-const MOTION_KIT = path.join(REPO_ROOT, "packages/runtime/design-pack/parts/motion-kit.js");
-
 function kitDir(): string {
   const dir = makeTempDirSync("mokun-stage-kit-");
-  mkdirSync(path.join(dir, "vendor"));
-  writeFileSync(path.join(dir, "vendor/anime.umd.min.js"), readFileSync(ANIME_UMD));
-  writeFileSync(path.join(dir, "vendor/motion-kit.js"), readFileSync(MOTION_KIT));
+  writeMotionVendor(dir);
   return dir;
 }
 

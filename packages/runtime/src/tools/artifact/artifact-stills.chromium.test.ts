@@ -5,10 +5,9 @@
  * one.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { afterAll, describe, expect, it } from "vitest";
 
@@ -18,6 +17,7 @@ import { checkMotionPage } from "./artifact-motion-check.js";
 import { captureArtifactStills } from "./artifact-stills.js";
 import { withFilmEvidence } from "../definitions/handlers/artifact-film-handlers.js";
 import { disposeAllWarmBrowsers } from "../browser-verify/warm-session.js";
+import { ANIME_UMD, writeMotionVendor } from "./motion-page-test-support.js";
 
 function chromiumAvailable(): boolean {
   try {
@@ -32,13 +32,6 @@ function chromiumAvailable(): boolean {
 afterAll(async () => {
   await disposeAllWarmBrowsers();
 });
-
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
-const ANIME_UMD = path.join(
-  REPO_ROOT,
-  ".cache/design-pack/animejs/2c9cf8ea00329f6768c7d7902252ed977d75ce42/dist/bundles/anime.umd.min.js"
-);
-const MOTION_KIT = path.join(REPO_ROOT, "packages/runtime/design-pack/parts/motion-kit.js");
 
 /** A 20 px black box slides 300 px in two seconds (CSS animation, no script). */
 const CSS_PAGE = `<!doctype html><html data-duration="2"><style>body{margin:0;background:#fff}
@@ -75,9 +68,7 @@ h1,p{position:absolute;left:40px;margin:0;font-size:40px}h1{top:100px}p{top:220p
 
 function kitDir(): string {
   const dir = makeTempDirSync("mokun-stills-kit-");
-  mkdirSync(path.join(dir, "vendor"));
-  writeFileSync(path.join(dir, "vendor/anime.umd.min.js"), readFileSync(ANIME_UMD));
-  writeFileSync(path.join(dir, "vendor/motion-kit.js"), readFileSync(MOTION_KIT));
+  writeMotionVendor(dir);
   return dir;
 }
 

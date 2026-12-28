@@ -119,7 +119,7 @@ export const STAGE_HELPERS = `${TRANSFORM_PARTS_SOURCE}
 
 /**
  * The elements the registered timeline tweens a transform property of (`x`, `scale`, `rotate` …;
- * the timeline's children and their tweens, read off Anime.js 4) while their stylesheet declares a
+ * the timeline's children and their tweens, read off Anime.js's internals) while their stylesheet declares a
  * transform component the timeline does not tween: a tween writes the inline `transform` from its
  * own properties, so a declared translation, rotation or scale that no tween covers is gone from the
  * first frame (a declared `scale(0.9)` under a `scale` tween loses nothing). Read once; the

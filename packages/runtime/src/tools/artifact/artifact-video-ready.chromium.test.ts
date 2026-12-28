@@ -3,16 +3,15 @@
  * fonts and images that way): the export films nothing before the promise has settled.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { afterAll, describe, expect, it } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { captureArtifactFrames } from "./artifact-video-capture.js";
 import { disposeAllWarmBrowsers } from "../browser-verify/warm-session.js";
+import { ANIME_UMD, writeMotionVendor } from "./motion-page-test-support.js";
 
 function chromiumAvailable(): boolean {
   try {
@@ -27,13 +26,6 @@ function chromiumAvailable(): boolean {
 afterAll(async () => {
   await disposeAllWarmBrowsers();
 });
-
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
-const ANIME_UMD = path.join(
-  REPO_ROOT,
-  ".cache/design-pack/animejs/2c9cf8ea00329f6768c7d7902252ed977d75ce42/dist/bundles/anime.umd.min.js"
-);
-const MOTION_KIT = path.join(REPO_ROOT, "packages/runtime/design-pack/parts/motion-kit.js");
 
 /**
  * A canvas film whose draw reads a flag that only an image decode sets (time-free, like the fonts
@@ -59,9 +51,7 @@ describe.skipIf(!chromiumAvailable() || !existsSync(ANIME_UMD))(
   () => {
     it("films the frames after the readiness promise has settled", async () => {
       const baseDir = makeTempDirSync("mokun-video-ready-");
-      mkdirSync(path.join(baseDir, "vendor"));
-      writeFileSync(path.join(baseDir, "vendor/anime.umd.min.js"), readFileSync(ANIME_UMD));
-      writeFileSync(path.join(baseDir, "vendor/motion-kit.js"), readFileSync(MOTION_KIT));
+      writeMotionVendor(baseDir);
       const capture = await captureArtifactFrames(READY_PAGE, {
         width: 64,
         height: 40,
