@@ -286,8 +286,7 @@ export function disposeSessionScope(
   const unsaved = !scope.store.getState().messages.some((m) => m.role === "user");
   if (options.save && unsaved && !scope.incognito) {
     ctx.unsavedSessions.keep({ ...scope, approvalMode: live.approvalMode });
-  }
-  else ctx.unsavedSessions.forget(scope.sessionId);
+  } else ctx.unsavedSessions.forget(scope.sessionId);
   // Only our own marker: a peer process may be running this chat right now,
   // and its marker says so — then the scratch folder is not ours to clear.
   const peerRunning = !state.markerOwned && existsSync(scope.crashMarkerPath);

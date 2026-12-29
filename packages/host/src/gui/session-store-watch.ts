@@ -2,11 +2,7 @@
 // Every runtime on this disk writes the shared session store; this one watches
 // it and brings its client list and live chats up to date.
 import { watch, type FSWatcher } from "node:fs";
-import {
-  noteSuppressedError,
-  onSessionRecordUpdated,
-  sessionDbPathFor
-} from "@mokun/runtime";
+import { noteSuppressedError, onSessionRecordUpdated, sessionDbPathFor } from "@mokun/runtime";
 import { registerHardShutdownHook } from "./hard-shutdown.js";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { isScopeBusy } from "./session-scope.js";
