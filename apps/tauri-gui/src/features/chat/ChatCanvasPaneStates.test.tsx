@@ -89,7 +89,7 @@ describe("ChatCanvasPane switch canvas", () => {
   it("counts the pin among several canvases and switches through the title menu", async () => {
     const onOpenFile = vi.fn();
     render(pane({ relativePath: "artifacts/b.md", canvasFiles: files, onOpenFile }));
-    expect(screen.getByText("Markdown · 2 of 3")).toBeDefined();
+    expect(screen.getByText("Markdown · file 2 of 3")).toBeDefined();
     const trigger = screen.getByRole("button", { name: "b.md" });
     expect(trigger.getAttribute("title")).toBe("Switch canvas");
     fireEvent.click(trigger);

@@ -55,7 +55,13 @@ function sameFile(a: TurnStepSnapshot, b: TurnStepSnapshot): boolean {
   return left === undefined || right === undefined || left === right;
 }
 
-/** Failed tool steps a later completed step of the same tool on the same file made good. */
+/** A failed read or search asks nothing of the user once any later lookup succeeded. */
+function madeGoodBy(failed: TurnStepSnapshot, later: TurnStepSnapshot): boolean {
+  if (later.toolName === failed.toolName) return true;
+  return (failed.icon === "read" || failed.icon === "search") && isLookup(later);
+}
+
+/** Failed tool steps a later completed step of the same kind on the same file made good. */
 function findRecovered(tools: readonly TurnStepSnapshot[]): Set<string> {
   const recovered = new Set<string>();
   tools.forEach((failed, index) => {
@@ -66,7 +72,7 @@ function findRecovered(tools: readonly TurnStepSnapshot[]): Set<string> {
         (later) =>
           later.phase === "completed" &&
           !isPreview(later) &&
-          later.toolName === failed.toolName &&
+          madeGoodBy(failed, later) &&
           sameFile(failed, later)
       );
     if (retried) recovered.add(failed.id);

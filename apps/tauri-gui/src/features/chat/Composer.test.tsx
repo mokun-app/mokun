@@ -184,7 +184,7 @@ describe("Composer", () => {
       />
     );
     showQueue();
-    fireEvent.click(screen.getByLabelText("Steer queued follow-up"));
+    fireEvent.click(screen.getByLabelText("Send queued follow-up now"));
     await waitFor(() => expect(actions.steer).toHaveBeenCalledWith("q1"));
     await waitFor(() =>
       expect(screen.getByRole("alert").textContent).toContain("already left the queue")
@@ -209,7 +209,7 @@ describe("Composer", () => {
     );
     showQueue();
     const [afterRun, steering, free] = screen.getAllByLabelText(
-      "Steer queued follow-up"
+      "Send queued follow-up now"
     ) as HTMLButtonElement[];
     expect(afterRun?.disabled).toBe(true);
     expect(afterRun?.title).toBe("Runs after the current task");
@@ -217,7 +217,9 @@ describe("Composer", () => {
     expect(actions.steer).not.toHaveBeenCalled();
     expect(steering?.disabled).toBe(true);
     expect(free?.disabled).toBe(false);
-    expect(screen.getByLabelText("Steering follow-up").textContent).toContain("going");
+    expect(screen.getByLabelText("Follow-up waiting for the current step").textContent).toContain(
+      "going"
+    );
   });
 
   it("captions a hook-blocked steer under the item and nothing otherwise", () => {

@@ -1,5 +1,5 @@
 {
-  "description": "How one tool-rail group (the steps between two answer steps) becomes beats, shared by the Mac (MokunGUIKit) and Tauri clients. A beat is a thought and the calls it led to. (1) Each thinking step starts a beat, unless it directly follows another thinking step with no tool step between them: then it joins that thought's beat (`thoughtIds` in order). Tool steps join the latest beat; tool steps before the group's first thinking step form a beat with empty `thoughtIds`. A finished thought with no tool after it is a beat with empty `chips`. (2) A beat's tools become chips in order. Consecutive tool steps of one beat with the same title merge into one `tool` chip unless either is cancelled or only one of them failed (failed steps merge only with failed steps); the same title in a later beat is a new chip. A chip keeps every step id; `count` = steps, `targets` = the non-empty subtitles in order, de-duplicated, at most `maxTargets`, `moreTargets` = distinct subtitles beyond that, `missingTargets` = steps without a subtitle, `title` = the shared title. (3) Two or more consecutive `tool` chips of one beat whose steps all carry an explore icon (`exploreIcons`) and none of which failed or was cancelled merge into one `explore` chip: `stepIds` concatenated, `count` = steps, `title` null, targets counted as in (2) over all its steps. (4) A tool step with `subAgentId` is an agent step: the first step of an agent becomes a chip of kind `agent` carrying `agentId`, in the beat of that step; every later step with the same `subAgentId` folds into that chip (its id appended to `stepIds`), also from a later beat. Agent chips never merge with other chips; `title` null, `targets` empty, `moreTargets` and `missingTargets` 0. (5) A case may carry the runtime group's `recoveredStepIds` and `runs`. A failed tool step listed in `recoveredStepIds` is no chip: it attaches as `retryIds` to the chip of the first later step that retried it (the same `toolName` and, when both carry one, the same `targetPath`; a step without a `toolName` on either side matches the next tool, agent or run step), also in a later beat. With no later step it stays a failed chip of its own. (6) The steps of each `runs` entry become one chip of kind `run` carrying `runId`, in the beat of the run's first present step; later steps of the run fold into it, also from a later beat. `count` = steps in `stepIds`, `title` null, `targets` empty; retried failures inside the run belong to it (in `stepIds`, not `retryIds`). (7) A chip's phase is running if any of its steps is running or pending, else its last step's; a run chip is completed unless one of its steps runs. Running steps stay in their beat (there is no separate live pulse). (8) When `live`, a running thinking step is `liveThoughtId` and is in the last beat; only the last `liveWindow` beats are open: `visibleFrom` = index of the first open beat, `foldedSteps` = tool steps in the chips of the beats before it. Not live: `liveThoughtId` null, `visibleFrom` 0, `foldedSteps` 0. Chips list `retryIds` only when non-empty, `agentId` only on agent chips and `runId` only on run chips.",
+  "description": "How one tool-rail group (the steps between two answer steps) becomes beats, shared by the Mac (MokunGUIKit) and Tauri clients. A beat is a thought and the calls it led to. (1) Each thinking step starts a beat, unless it directly follows another thinking step with no tool step between them: then it joins that thought's beat (`thoughtIds` in order). Tool steps join the latest beat; tool steps before the group's first thinking step form a beat with empty `thoughtIds`. A finished thought with no tool after it is a beat with empty `chips`. (2) A beat's tools become chips in order. Consecutive tool steps of one beat with the same title merge into one `tool` chip unless either is cancelled or only one of them failed (failed steps merge only with failed steps); the same title in a later beat is a new chip. A chip keeps every step id; `count` = steps, `targets` = the non-empty subtitles in order, de-duplicated, at most `maxTargets`, `moreTargets` = distinct subtitles beyond that, `missingTargets` = steps without a subtitle, `title` = the shared title. (3) Two or more consecutive `tool` chips of one beat whose steps all carry an explore icon (`exploreIcons`) and none of which failed or was cancelled merge into one `explore` chip: `stepIds` concatenated, `count` = steps, `title` null, targets counted as in (2) over all its steps. (4) A tool step with `subAgentId` is an agent step: the first step of an agent becomes a chip of kind `agent` carrying `agentId`, in the beat of that step; every later step with the same `subAgentId` folds into that chip (its id appended to `stepIds`), also from a later beat. Agent chips never merge with other chips; `title` null, `targets` empty, `moreTargets` and `missingTargets` 0. (5) A case may carry the runtime group's `recoveredStepIds` and `runs`. A failed tool step listed in `recoveredStepIds` is no chip: it attaches as `retryIds` to the chip of the first later step that retried it (the same `toolName`, or for two explore icons any tool, and, when both carry one, the same `targetPath`; a step without a `toolName` on either side matches the next tool, agent or run step), also in a later beat. With no later step it stays a failed chip of its own. (6) The steps of each `runs` entry become one chip of kind `run` carrying `runId`, in the beat of the run's first present step; later steps of the run fold into it, also from a later beat. `count` = steps in `stepIds`, `title` null, `targets` empty; retried failures inside the run belong to it (in `stepIds`, not `retryIds`). (7) A chip's phase is running if any of its steps is running or pending, else its last step's; a run chip is completed unless one of its steps runs. Running steps stay in their beat (there is no separate live pulse). (8) When `live`, a running thinking step is `liveThoughtId` and is in the last beat; only the last `liveWindow` beats are open: `visibleFrom` = index of the first open beat, `foldedSteps` = tool steps in the chips of the beats before it. Not live: `liveThoughtId` null, `visibleFrom` 0, `foldedSteps` 0. Chips list `retryIds` only when non-empty, `agentId` only on agent chips and `runId` only on run chips.",
   "liveWindow": 4,
   "maxTargets": 3,
   "exploreIcons": ["read", "search"],
@@ -928,6 +928,56 @@
               "moreTargets": 0,
               "missingTargets": 0,
               "phase": "completed"
+            }
+          ]
+        }
+      ],
+      "liveThoughtId": null,
+      "visibleFrom": 0,
+      "foldedSteps": 0
+    },
+    {
+      "name": "a failed search rides on the lookup that made it good",
+      "live": false,
+      "recoveredStepIds": ["t1"],
+      "steps": [
+        {
+          "id": "th1",
+          "kind": "thinking",
+          "phase": "completed",
+          "title": "Thought"
+        },
+        {
+          "id": "t1",
+          "kind": "tool",
+          "phase": "failed",
+          "title": "Couldn’t search the project",
+          "icon": "search",
+          "toolName": "workspace_search"
+        },
+        {
+          "id": "t2",
+          "kind": "tool",
+          "phase": "completed",
+          "title": "Read",
+          "icon": "read",
+          "toolName": "workspace_read"
+        }
+      ],
+      "beats": [
+        {
+          "thoughtIds": ["th1"],
+          "chips": [
+            {
+              "kind": "tool",
+              "stepIds": ["t2"],
+              "count": 1,
+              "title": "Read",
+              "targets": [],
+              "moreTargets": 0,
+              "missingTargets": 1,
+              "phase": "completed",
+              "retryIds": ["t1"]
             }
           ]
         }

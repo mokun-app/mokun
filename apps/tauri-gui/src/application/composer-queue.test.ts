@@ -104,6 +104,6 @@ describe("composerQueueSteerBlock", () => {
       expect(composerQueueSteerFailure(reason)).toContain("after the current task");
     }
     expect(composerQueueSteerFailure("not_found")).toContain("left the queue");
-    expect(composerQueueSteerFailure(undefined)).toBe("Could not steer the message.");
+    expect(composerQueueSteerFailure(undefined)).toBe("Could not send the message now.");
   });
 });

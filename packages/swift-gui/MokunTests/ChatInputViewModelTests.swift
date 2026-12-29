@@ -143,6 +143,14 @@ final class ComposerDraftStateTests: XCTestCase {
         return file
     }
 
+    func testOnlyAMessageThatReachesTheTranscriptMovesIt() {
+        let state = ComposerDraftState()
+        state.noteSend(queued: true)
+        XCTAssertEqual(state.sentCount, 0)
+        state.noteSend(queued: false)
+        XCTAssertEqual(state.sentCount, 1)
+    }
+
     private func state(on chat: String, text: String) -> ComposerDraftState {
         let state = ComposerDraftState()
         _ = state.show(chat)

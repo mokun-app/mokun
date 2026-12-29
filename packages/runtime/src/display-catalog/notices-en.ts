@@ -44,7 +44,7 @@ export const NOTICES_EN: NoticeCatalog = {
   hook_blocked_prompt: (a) =>
     `Project hook blocked the prompt: ${textArg(a, "reason") ?? "blocked"}`,
   hook_blocked_steer: (a) =>
-    `Project hook blocked the steered message: ${textArg(a, "reason") ?? "blocked"}`,
+    `Project hook blocked the queued message: ${textArg(a, "reason") ?? "blocked"}`,
   hook_message: (a) => withTexts(a, ["message"], ({ message }) => `Project hook: ${message}`),
   skill_hook_consent: (a) => {
     const p = consentParts(a);

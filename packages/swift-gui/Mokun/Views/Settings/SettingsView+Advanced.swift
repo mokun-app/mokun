@@ -98,7 +98,7 @@ extension SettingsView {
                         harnessCounterRow(String(localized: "Rollbacks"), obs.rollbacks)
                         harnessCounterRow(String(localized: "Recovery events"), obs.recoveryEvents)
                         harnessCounterRow(
-                            String(localized: "Steer / block / deny"),
+                            String(localized: "Redirect / block / deny"),
                             "\(obs.verdictsSteer) / \(obs.verdictsRecoverableBlock) / \(obs.verdictsDeny)"
                         )
                     } else {

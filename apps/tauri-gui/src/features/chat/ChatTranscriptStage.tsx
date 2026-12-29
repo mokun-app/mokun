@@ -27,6 +27,7 @@ export interface ChatTranscriptStageProps {
   readAloudAvailable: boolean;
   activeSubAgents: SubAgentView[];
   onLoadOlder: (() => Promise<void>) | undefined;
+  sentCount: number;
 }
 
 export function ChatTranscriptStage({
@@ -38,7 +39,8 @@ export function ChatTranscriptStage({
   revealMode,
   readAloudAvailable,
   activeSubAgents,
-  onLoadOlder
+  onLoadOlder,
+  sentCount
 }: ChatTranscriptStageProps): JSX.Element {
   return (
     <div data-timeline-stage style={{ flex: 1, minHeight: 0, position: "relative" }}>
@@ -90,6 +92,7 @@ export function ChatTranscriptStage({
                 outline={view.stream.scalars.conversationOutline}
                 olderAvailable={view.stream.transcriptOlderAvailable}
                 onLoadOlder={onLoadOlder}
+                sentCount={sentCount}
                 {...(actions ? { actions: actions } : {})}
               />
             </FileLinkOpenerContext.Provider>

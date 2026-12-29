@@ -90,10 +90,14 @@ function makesChip(step: ChatStepView): boolean {
   return step.kind === "tool" && !step.browser?.foldedInto;
 }
 
-/** The runtime's own retry test: the same tool on the same file. Without a tool name either side matches. */
+/**
+ * The runtime's own retry test: the same tool, or any lookup after a failed lookup, on the same file.
+ * Without a tool name either side matches.
+ */
 function retries(failed: ChatStepView, later: ChatStepView): boolean {
   if (!failed.toolName || !later.toolName) return true;
-  if (failed.toolName !== later.toolName) return false;
+  const lookups = [failed, later].every((step) => RAIL_EXPLORE_ICONS.includes(step.icon));
+  if (failed.toolName !== later.toolName && !lookups) return false;
   if (!failed.targetPath || !later.targetPath) return true;
   return failed.targetPath === later.targetPath;
 }

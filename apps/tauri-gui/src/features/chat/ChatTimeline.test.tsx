@@ -376,6 +376,29 @@ describe("ChatTimeline", () => {
     expect(screen.queryByText("Jump to latest")).toBeNull();
   });
 
+  it("goes to the end when the person sends while scrolled up, not for other new rows", () => {
+    const row = (id: string, role: string, text: string) => ({ ...base, id, role, text });
+    const first = [row("u1", "user", "Earlier question")];
+    const view = (messages: unknown[], sentCount: number) => (
+      <ChatTimeline
+        mode="light"
+        messages={messages}
+        liveTurn={null}
+        streamingText={null}
+        sentCount={sentCount}
+      />
+    );
+    const { rerender } = render(view(first, 0));
+    const transcript = screen.getByLabelText("Transcript");
+    setMetrics(transcript, { scrollTop: 0, scrollHeight: 2000, clientHeight: 400 });
+    fireEvent.scroll(transcript);
+    rerender(view([...first, row("a1", "assistant", "An answer")], 0));
+    expect(transcript.scrollTop).toBe(0);
+    rerender(view([...first, row("u2", "user", "My follow-up")], 1));
+    expect(transcript.scrollTop).toBe(1600);
+    expect(screen.queryByText("Jump to latest")).toBeNull();
+  });
+
   it("renders the sources the answer carries as Sources + inline chips", () => {
     const tool = { ...toolRow("t1", 2, "Searched the web"), toolName: "web_search" };
     render(

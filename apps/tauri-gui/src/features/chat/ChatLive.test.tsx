@@ -133,7 +133,7 @@ describe("ChatLive", () => {
       generating: true,
       composerQueue: [composerQueueItem("q1", "use tabs instead")]
     });
-    fireEvent.click(screen.getByLabelText("Steer queued follow-up"));
+    fireEvent.click(screen.getByLabelText("Send queued follow-up now"));
     await waitFor(() =>
       expect(harness.transport.methodsCalled("steerComposerQueue")).toHaveLength(1)
     );
@@ -146,7 +146,7 @@ describe("ChatLive", () => {
       generating: true,
       composerQueue: [composerQueueItem("q1", "use tabs instead", { steer: true })]
     });
-    expect(screen.getByLabelText("Steering follow-up")).toBeDefined();
+    expect(screen.getByLabelText("Follow-up waiting for the current step")).toBeDefined();
     emit(harness, "state", {
       ...emptySessionSnapshot("s-live"),
       generating: true,

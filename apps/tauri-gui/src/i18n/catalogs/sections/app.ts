@@ -866,16 +866,16 @@ const en = {
     },
     queue: {
       afterRun: "Runs after the current task",
-      steering: "Steering — the agent reads this at its next step",
-      unsupported: "This runtime cannot steer queued messages",
-      steerNow: "Steer — send this into the running agent at its next step",
+      steering: "Received. Mokun reads it when the current step is done.",
+      unsupported: "This runtime cannot send queued messages right away",
+      steerNow: "Send now — Mokun takes this in after its current step",
       attachmentsAfterRun: "Messages with attachments run after the current task.",
       commandAfterRun: "Commands run after the current task.",
       goalAfterRun: "/goal messages run after the current task.",
       mcpAfterRun: "Messages that add connectors run after the current task.",
       notFound: "That message already left the queue.",
-      failedReason: "Could not steer: {{reason}}",
-      failed: "Could not steer the message."
+      failedReason: "Could not send it now: {{reason}}",
+      failed: "Could not send the message now."
     },
     table: {
       none: "No table",
@@ -1816,16 +1816,16 @@ export const app: SectionCatalogs<typeof en> = {
       },
       queue: {
         afterRun: "Läuft nach der aktuellen Aufgabe",
-        steering: "Wird zugestellt – der Agent liest das bei seinem nächsten Schritt",
-        unsupported: "Diese Runtime kann wartende Nachrichten nicht sofort senden",
-        steerNow: "Sofort senden – der laufende Agent liest es bei seinem nächsten Schritt",
+        steering: "Angekommen. Mokun liest es, sobald der aktuelle Schritt fertig ist.",
+        unsupported: "Diese Runtime kann wartende Nachrichten nicht jetzt berücksichtigen",
+        steerNow: "Jetzt berücksichtigen – Mokun liest es nach dem aktuellen Schritt",
         attachmentsAfterRun: "Nachrichten mit Anhängen laufen nach der aktuellen Aufgabe.",
         commandAfterRun: "Befehle laufen nach der aktuellen Aufgabe.",
         goalAfterRun: "/goal-Nachrichten laufen nach der aktuellen Aufgabe.",
         mcpAfterRun: "Nachrichten, die Connectors hinzufügen, laufen nach der aktuellen Aufgabe.",
         notFound: "Diese Nachricht ist nicht mehr in der Warteschlange.",
-        failedReason: "Sofort senden nicht möglich: {{reason}}",
-        failed: "Die Nachricht konnte nicht sofort zugestellt werden."
+        failedReason: "Nicht berücksichtigt: {{reason}}",
+        failed: "Die Nachricht konnte nicht jetzt berücksichtigt werden."
       },
       table: {
         none: "Keine Tabelle",
@@ -2783,9 +2783,9 @@ export const app: SectionCatalogs<typeof en> = {
       },
       queue: {
         afterRun: "Se ejecuta después de la tarea actual",
-        steering: "Enviando ya: el agente lo leerá en su siguiente paso",
+        steering: "Recibido. Mokun lo leerá cuando termine el paso actual.",
         unsupported: "Este runtime no puede enviar ya los mensajes en cola",
-        steerNow: "Enviar ya: el agente en ejecución lo recibirá en su siguiente paso",
+        steerNow: "Atender ya: Mokun lo leerá al terminar el paso actual",
         attachmentsAfterRun: "Los mensajes con adjuntos se ejecutan después de la tarea actual.",
         commandAfterRun: "Los comandos se ejecutan después de la tarea actual.",
         goalAfterRun: "Los mensajes /goal se ejecutan después de la tarea actual.",
@@ -3762,9 +3762,9 @@ export const app: SectionCatalogs<typeof en> = {
       },
       queue: {
         afterRun: "S’exécute après la tâche en cours",
-        steering: "Envoi immédiat — l’agent le lira à sa prochaine étape",
+        steering: "Reçu. Mokun le lira dès que l’étape en cours sera terminée.",
         unsupported: "Ce runtime ne peut pas envoyer maintenant les messages en file d’attente",
-        steerNow: "Envoyer maintenant — transmettre ceci à l’agent en cours dès sa prochaine étape",
+        steerNow: "Prendre en compte — Mokun le lira après l’étape en cours",
         attachmentsAfterRun:
           "Les messages avec pièces jointes s’exécutent après la tâche en cours.",
         commandAfterRun: "Les commandes s’exécutent après la tâche en cours.",
@@ -4686,9 +4686,9 @@ export const app: SectionCatalogs<typeof en> = {
       },
       queue: {
         afterRun: "在当前任务之后运行",
-        steering: "正在立即发送——智能体会在下一步读取",
+        steering: "已收到。当前步骤完成后，Mokun 会读取。",
         unsupported: "此运行时无法立即发送排队中的消息",
-        steerNow: "立即发送——在下一步送达正在运行的智能体",
+        steerNow: "立即处理——当前步骤完成后 Mokun 会读取",
         attachmentsAfterRun: "带附件的消息会在当前任务之后运行。",
         commandAfterRun: "命令会在当前任务完成后运行。",
         goalAfterRun: "/goal 消息会在当前任务之后运行。",
@@ -5604,9 +5604,9 @@ export const app: SectionCatalogs<typeof en> = {
       },
       queue: {
         afterRun: "現在のタスクの後に実行",
-        steering: "今すぐ送信中。エージェントが次のステップで読み取ります",
+        steering: "受け付けました。現在のステップが終わり次第、Mokun が読みます。",
         unsupported: "このランタイムは送信待ちのメッセージを今すぐ送信できません",
-        steerNow: "今すぐ送信：実行中のエージェントに次のステップで送信",
+        steerNow: "今すぐ反映：現在のステップの後に Mokun が読みます",
         attachmentsAfterRun: "添付ファイル付きのメッセージは現在のタスクの後に実行されます。",
         commandAfterRun: "コマンドは現在のタスクの後に実行されます。",
         goalAfterRun: "/goal メッセージは現在のタスクの後に実行されます。",

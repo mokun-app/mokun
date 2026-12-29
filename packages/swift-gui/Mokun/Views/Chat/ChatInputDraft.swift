@@ -1,49 +1,6 @@
 import Foundation
 import Observation
 
-/// A first message its new chat could not send, waiting for the composer that holds that chat.
-@MainActor
-@Observable
-final class ComposerUnsentInbox {
-    static let shared = ComposerUnsentInbox()
-
-    struct Message {
-        var text: String
-        var attachments: [PendingAttachment]
-        /// The send got no answer: the runtime may hold the message already.
-        var mayHaveArrived = false
-    }
-
-    /// Bumps whenever a message waits; a composer already on that chat takes it on change.
-    private(set) var revision = 0
-    @ObservationIgnored private var waiting: [String: Message] = [:]
-
-    /// `uploaded` are the files the chat already took; those the runtime reports as gone are left out.
-    func leave(
-        for chat: String, text: String, uploaded: [StoreAttachment], missingIds: [String] = [],
-        mayHaveArrived: Bool = false
-    ) {
-        let chips = uploaded.map { summary in
-            var chip = PendingAttachment(
-                sourcePath: summary.originalPath ?? "", thumbnail: nil, label: summary.label, kind: .document
-            )
-            chip.confirm(summary)
-            return chip
-        }
-        waiting[chat] = Message(
-            text: text,
-            attachments: ChatInputDraftBuilder.restorableAttachments(chips, missingIds: missingIds),
-            mayHaveArrived: mayHaveArrived
-        )
-        revision += 1
-    }
-
-    /// Handed over once.
-    func take(for chat: String) -> Message? {
-        waiting.removeValue(forKey: chat)
-    }
-}
-
 /// What a composer holds, kept outside its view: the chat column swaps the composer for other bars
 /// (imported chat, starting workspace), and every chat's drafts have to be there when it returns.
 /// `sessionId` is the chat the held text, files and edit belong to; whatever arrives later (a failed
@@ -174,6 +131,14 @@ final class ComposerDraftState {
     func dismissMayHaveArrived() {
         guard let sessionId else { return }
         unconfirmed[sessionId]?.noticeDismissed = true
+    }
+
+    /// Counts the person's sends that put a message into the transcript; the transcript brings it into view.
+    private(set) var sentCount = 0
+
+    /// A queued message stays in the dock and moves nothing.
+    func noteSend(queued: Bool) {
+        if !queued { sentCount += 1 }
     }
 
     /// The person sends: what they do with the returned message is decided.

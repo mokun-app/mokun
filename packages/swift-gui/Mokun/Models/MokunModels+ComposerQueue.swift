@@ -114,6 +114,15 @@ struct ComposerQueueItem: Codable, Equatable, Identifiable {
     }
 }
 
+/// Below this width of the queue, Steer and its waiting state show as icons with a tooltip.
+enum ComposerQueueRowLayout {
+    static let labelledMinWidth: CGFloat = 440
+
+    static func iconOnlySteer(width: CGFloat) -> Bool {
+        width > 0 && width < labelledMinWidth
+    }
+}
+
 /// Pure presentation of one queue row (steer availability, labels, help copy).
 struct ComposerQueueRowPresentation: Equatable, Identifiable {
     let id: String
@@ -131,11 +140,11 @@ struct ComposerQueueRowPresentation: Equatable, Identifiable {
         let trimmed = item.text.trimmingCharacters(in: .whitespacesAndNewlines)
         let steerHelp: String
         if steering {
-            steerHelp = String(localized: "Steering — the agent reads this at its next step")
+            steerHelp = String(localized: "Received. Mokun reads it when the current step is done.")
         } else if !item.steerable {
             steerHelp = String(localized: "Runs after the current task")
         } else {
-            steerHelp = String(localized: "Steer — send this into the running agent at its next step")
+            steerHelp = String(localized: "Send now — Mokun takes this in after its current step")
         }
         return ComposerQueueRowPresentation(
             id: item.id,
@@ -164,17 +173,17 @@ struct ComposerQueueRowPresentation: Equatable, Identifiable {
     static func steerFailureMessage(reason: String?) -> String {
         switch reason {
         case "attachments_after_run":
-            return String(localized: "Messages with attachments can't steer — they're sent after this run.")
+            return String(localized: "Messages with attachments can't be sent now — they're sent after this run.")
         case "command_after_run":
-            return String(localized: "Commands can't steer — this runs after the current task.")
+            return String(localized: "Commands can't be sent now — this runs after the current task.")
         case "goal_after_run":
-            return String(localized: "/goal messages can't steer — this runs after the current task.")
+            return String(localized: "/goal messages can't be sent now — this runs after the current task.")
         case "mcp_servers_after_run":
-            return String(localized: "Messages that add connectors can't steer — this runs after the current task.")
+            return String(localized: "Messages that add connectors can't be sent now — this runs after the current task.")
         case "not_found":
             return String(localized: "That message already left the queue.")
         default:
-            return String(localized: "Could not steer the queued message.")
+            return String(localized: "Could not send the queued message now.")
         }
     }
 }

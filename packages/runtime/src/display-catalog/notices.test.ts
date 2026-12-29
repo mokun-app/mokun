@@ -28,7 +28,7 @@ const SAMPLES: { [K in NoticeKind]: [NoticeArgsByKind[K], string] } = {
     "[hook could not run — its check did not happen]\n- UserPromptSubmit (exit 127)"
   ],
   hook_blocked_prompt: [{ reason: "no secrets" }, "Project hook blocked the prompt: no secrets"],
-  hook_blocked_steer: [{}, "Project hook blocked the steered message: blocked"],
+  hook_blocked_steer: [{}, "Project hook blocked the queued message: blocked"],
   hook_message: [{ message: "lint ran" }, "Project hook: lint ran"],
   skill_hook_consent: [
     { skill: "evil", reason: "unpinnable", detail: "EACCES" },

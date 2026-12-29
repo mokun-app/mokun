@@ -104,7 +104,8 @@ public enum RailBeats {
     /// on the same file. A step without a tool name, or either without a target path, matches.
     static func retries(_ failed: RailStep, with later: RailStep) -> Bool {
         guard let name = failed.toolName, let laterName = later.toolName else { return true }
-        guard name == laterName else { return false }
+        let lookups = exploreIcons.contains(failed.icon) && exploreIcons.contains(later.icon)
+        guard name == laterName || lookups else { return false }
         guard let path = failed.targetPath, let laterPath = later.targetPath, !path.isEmpty, !laterPath.isEmpty
         else { return true }
         return path == laterPath

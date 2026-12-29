@@ -290,6 +290,7 @@
 		CHATCQLIST001 /* ComposerDockQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATCQLIST002 /* ComposerDockQueue.swift */; };
 		CHATDELIV001 /* ChatDeliverablePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATDELIV011 /* ChatDeliverablePolicy.swift */; };
 		CHATDRAFT001 /* ChatInputDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATDRAFT011 /* ChatInputDraft.swift */; };
+		ABE15C0E172C955EA1746754 /* ComposerUnsentInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE15C0E172C955EA1746754 /* ComposerUnsentInbox.swift */; };
 		CHATFILECARD01 /* ChatCreatedFileCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATFILECARD02 /* ChatCreatedFileCards.swift */; };
 		CHATFILESAPI001 /* Services/MokunAPIService+ChatFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATFILESAPI011 /* Services/MokunAPIService+ChatFiles.swift */; };
 		15A2BB1CF39D0A8F9C1197E0 /* Services/MokunAPIService+ProjectFileState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75AC2CC9690FC7CFC8C127C2 /* Services/MokunAPIService+ProjectFileState.swift */; };
@@ -1560,6 +1561,7 @@
 		CHATCQLIST002 /* ComposerDockQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerDockQueue.swift; sourceTree = "<group>"; };
 		CHATDELIV011 /* ChatDeliverablePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatDeliverablePolicy.swift; sourceTree = "<group>"; };
 		CHATDRAFT011 /* ChatInputDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputDraft.swift; sourceTree = "<group>"; };
+		ACE15C0E172C955EA1746754 /* ComposerUnsentInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerUnsentInbox.swift; sourceTree = "<group>"; };
 		CHATFILECARD02 /* ChatCreatedFileCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCreatedFileCards.swift; sourceTree = "<group>"; };
 		CHATFILESAPI011 /* Services/MokunAPIService+ChatFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ChatFiles.swift"; sourceTree = "<group>"; };
 		75AC2CC9690FC7CFC8C127C2 /* Services/MokunAPIService+ProjectFileState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ProjectFileState.swift"; sourceTree = "<group>"; };
@@ -3043,6 +3045,7 @@
 				CHATCQLIST002 /* ComposerDockQueue.swift */,
 				CHATAPPRMODE2 /* ChatApprovalModeViews.swift */,
 				CHATDRAFT011 /* ChatInputDraft.swift */,
+				ACE15C0E172C955EA1746754 /* ComposerUnsentInbox.swift */,
 				ATTACHFLOW011 /* ChatInputAttachmentFlow.swift */,
 				CFREF000001R /* ComposerFileReference.swift */,
 				CINOTIF001R /* ChatInputView+Notifications.swift */,
@@ -4700,6 +4703,7 @@
 				CHATCQLIST001 /* ComposerDockQueue.swift in Sources */,
 				CHATAPPRMODE1 /* ChatApprovalModeViews.swift in Sources */,
 				CHATDRAFT001 /* ChatInputDraft.swift in Sources */,
+				ABE15C0E172C955EA1746754 /* ComposerUnsentInbox.swift in Sources */,
 				ATTACHFLOW001 /* ChatInputAttachmentFlow.swift in Sources */,
 				CFREF000001B /* ComposerFileReference.swift in Sources */,
 				CINOTIF001B /* ChatInputView+Notifications.swift in Sources */,

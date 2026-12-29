@@ -39,8 +39,8 @@ export const NOTICES_ZH_HANS: NoticeCatalog = {
     withTexts(a, ["reason"], ({ reason }) => `项目钩子拦截了该消息：${reason}`) ??
     "项目钩子拦截了该消息。",
   hook_blocked_steer: (a) =>
-    withTexts(a, ["reason"], ({ reason }) => `项目钩子拦截了立即发送的消息：${reason}`) ??
-    "项目钩子拦截了立即发送的消息。",
+    withTexts(a, ["reason"], ({ reason }) => `项目钩子拦截了排队的消息：${reason}`) ??
+    "项目钩子拦截了排队的消息。",
   hook_message: (a) => withTexts(a, ["message"], ({ message }) => `项目钩子：${message}`),
   skill_hook_consent: (a) => {
     const p = consentParts(a);

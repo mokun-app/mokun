@@ -55,6 +55,16 @@ describe("recovered failures", () => {
     expect(buildTurnRuns(steps).recoveredStepIds).toEqual(["f"]);
   });
 
+  it("counts a failed lookup any later lookup made good, but never a failed edit", () => {
+    const steps = [
+      lookup("s", { phase: "failed" }),
+      step("r", "read", "workspace_read", { targetPath: "a.ts" }),
+      step("w", "write", "workspace_replace", { phase: "failed", targetPath: "a.ts" }),
+      step("r2", "read", "workspace_read", { targetPath: "a.ts" })
+    ];
+    expect(buildTurnRuns(steps).recoveredStepIds).toEqual(["s"]);
+  });
+
   it("accepts a missing target on either side and the two spellings of one file", () => {
     const steps = [
       edit("f", { phase: "failed", targetPath: "retro.html" }),

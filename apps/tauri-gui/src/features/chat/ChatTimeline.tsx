@@ -38,6 +38,7 @@ import {
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { bottomScrollTop, isNearBottom, jumpScrollBehavior } from "./chat-scroll-anchor.js";
 import { usePrependAnchor } from "./use-prepend-anchor.js";
+import { useOutlineJump } from "./use-outline-jump.js";
 import { useOlderPaging } from "./use-older-paging.js";
 import { SubAgentRailProvider } from "./SubAgentRailRow.js";
 import { MessageRows, type MessageActionHandlers } from "./MessageRows.js";
@@ -53,9 +54,6 @@ import { buildTimelineRows } from "./timeline-rows.js";
 import { OutlineToc } from "./OutlineToc.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { windowAxisColumnStyle } from "../../ui/primitives/window-axis.js";
-
-/** Older pages fetched at most per outline jump to an anchor outside the window. */
-const OUTLINE_JUMP_PAGE_LIMIT = 10;
 
 /** Transcript content fades out over the top 21px, so scrolled content dissolves into the paper. */
 const TOP_FADE_MASK = {
@@ -85,6 +83,8 @@ export interface ChatTimelineProps {
   /** Loads one older page (an outline anchor may sit before the loaded window). */
   onLoadOlder?: (() => Promise<void>) | undefined;
   olderAvailable?: boolean;
+  /** Counts the person's sends; each brings the transcript to its end. */
+  sentCount?: number;
 }
 
 type TimelineFrameProps = Omit<ChatTimelineProps, "streamingText" | "streamingReasoning">;
@@ -281,7 +281,8 @@ function TimelineFrameView({
   activeSubAgents,
   outline,
   onLoadOlder,
-  olderAvailable = false
+  olderAvailable = false,
+  sentCount = 0
 }: TimelineFrameProps): JSX.Element {
   const palette = paletteFor(mode);
   const prefs = useChatAppearancePrefs();
@@ -303,52 +304,13 @@ function TimelineFrameView({
   const { outlineEntries, frameRef, showOutline } = useOutlineFit(outline);
   // The committed answer is held back while its stream is still revealing.
   const hold = useSettledAnswerHold(visible);
-  const pendingJump = useRef<{ id: string; pages: number } | null>(null);
-
-  const scrollToAnchor = useCallback(
-    (anchorId: string): boolean => {
-      const el = containerRef.current?.querySelector(`[id="message-${resolveAnchor(anchorId)}"]`);
-      if (!el || typeof el.scrollIntoView !== "function") return Boolean(el);
-      const container = containerRef.current;
-      const distance = container
-        ? el.getBoundingClientRect().top - container.getBoundingClientRect().top
-        : 0;
-      el.scrollIntoView({
-        block: "start",
-        behavior: jumpScrollBehavior(distance, container?.clientHeight ?? 0, prefersReducedMotion())
-      });
-      return true;
-    },
-    [resolveAnchor]
-  );
-
-  const jumpToAnchor = (anchorId: string): void => {
-    setPinned(false);
-    if (scrollToAnchor(anchorId)) {
-      pendingJump.current = null;
-      return;
-    }
-    // Older than the loaded window: show the oldest row and page backwards.
-    if (containerRef.current) containerRef.current.scrollTop = 0;
-    pendingJump.current = null;
-    if (olderAvailable && onLoadOlder) {
-      pendingJump.current = { id: anchorId, pages: 1 };
-      void onLoadOlder();
-    }
-  };
-
-  useEffect(() => {
-    const pending = pendingJump.current;
-    if (!pending) return;
-    if (scrollToAnchor(pending.id)) {
-      pendingJump.current = null;
-    } else if (olderAvailable && onLoadOlder && pending.pages < OUTLINE_JUMP_PAGE_LIMIT) {
-      pending.pages += 1;
-      void onLoadOlder();
-    } else {
-      pendingJump.current = null;
-    }
-  }, [visible.length, olderAvailable, onLoadOlder, scrollToAnchor]);
+  const jumpToAnchor = useOutlineJump({
+    containerRef,
+    resolveAnchor,
+    rowCount: visible.length,
+    onLoadOlder: olderAvailable ? onLoadOlder : undefined,
+    leaveTail: () => setPinned(false)
+  });
 
   const {
     loading: olderLoading,
@@ -366,6 +328,10 @@ function TimelineFrameView({
     const el = containerRef.current;
     if (el && performance.now() > smoothJumpUntil.current) el.scrollTop = bottomScrollTop(el);
   }, []);
+
+  useEffect(() => {
+    if (sentCount > 0) setPinned(true);
+  }, [sentCount]);
 
   useEffect(() => {
     if (pinned) pinToTail();

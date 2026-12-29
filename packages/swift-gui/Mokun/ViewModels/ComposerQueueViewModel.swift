@@ -50,7 +50,7 @@ final class ComposerQueueViewModel {
             return nil
         } catch {
             pendingSteerIds.remove(id)
-            return String(localized: "Could not steer — \(error.localizedDescription)")
+            return String(localized: "Could not send it now — \(error.localizedDescription)")
         }
     }
 

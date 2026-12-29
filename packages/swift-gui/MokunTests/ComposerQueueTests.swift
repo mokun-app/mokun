@@ -101,6 +101,20 @@ final class ComposerQueueRowPresentationTests: XCTestCase {
         XCTAssertEqual(row.displayText, "hello")
     }
 
+    func testWaitingItemSaysWhenItIsRead() {
+        let row = ComposerQueueRowPresentation.make(
+            item: ComposerQueueItem(id: "a", text: "x", steer: true),
+            locallySteering: false
+        )
+        XCTAssertEqual(row.steerHelp, "Received. Mokun reads it when the current step is done.")
+    }
+
+    func testNarrowQueueShowsSteerAsAnIcon() {
+        XCTAssertTrue(ComposerQueueRowLayout.iconOnlySteer(width: 340))
+        XCTAssertFalse(ComposerQueueRowLayout.iconOnlySteer(width: ComposerQueueRowLayout.labelledMinWidth))
+        XCTAssertFalse(ComposerQueueRowLayout.iconOnlySteer(width: 0), "not measured yet")
+    }
+
     func testNonSteerableItemCannotSteer() {
         let row = ComposerQueueRowPresentation.make(
             item: ComposerQueueItem(

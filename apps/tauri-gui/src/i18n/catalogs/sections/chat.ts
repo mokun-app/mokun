@@ -85,7 +85,7 @@ const en = {
     goneTitle: "File is gone",
     goneText: "{{name}} is no longer on disk. Open another file from this chat.",
     missingFile: "Missing file",
-    position: "{{kind}} · {{index}} of {{total}}"
+    position: "{{kind}} · file {{index}} of {{total}}"
   },
   emptyState: {
     chat: {
@@ -221,7 +221,7 @@ const en = {
   },
   queue: {
     updateFailed: "Could not update the queued message.",
-    steeringItem: "Steering follow-up",
+    steeringItem: "Follow-up waiting for the current step",
     item: "Queued follow-up",
     itemText: "Queued follow-up text",
     editHint: "Enter to save, Esc to cancel",
@@ -229,9 +229,9 @@ const en = {
     attachments_one: "{{count}} attachment",
     attachments_other: "{{count}} attachments",
     save: "Save queued follow-up",
-    steerItem: "Steer queued follow-up",
-    steering: "Steering…",
-    steer: "Steer",
+    steerItem: "Send queued follow-up now",
+    steering: "Runs after this step",
+    steer: "Send now",
     edit: "Edit queued follow-up",
     remove: "Remove queued follow-up",
     header: "Queued",
@@ -432,6 +432,7 @@ const en = {
     close: "Close find"
   },
   createdFiles: {
+    downloaded: "Saved “{{name}}”",
     download: "Download",
     browser: "Browser",
     revealFailed: "Couldn't show {{name}} in its folder.",
@@ -691,7 +692,7 @@ export const chat: SectionCatalogs<typeof en> = {
       goneText:
         "{{name}} ist nicht mehr auf dem Datenträger. Öffne eine andere Datei aus diesem Chat.",
       missingFile: "Datei fehlt",
-      position: "{{kind}} · {{index}} von {{total}}"
+      position: "{{kind}} · Datei {{index}} von {{total}}"
     },
     emptyState: {
       chat: {
@@ -829,7 +830,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     queue: {
       updateFailed: "Die wartende Nachricht konnte nicht aktualisiert werden.",
-      steeringItem: "Nachricht wird zugestellt…",
+      steeringItem: "Nachricht wartet auf den aktuellen Schritt",
       item: "Wartende Nachricht",
       itemText: "Text der wartenden Nachricht",
       editHint: "Eingabetaste zum Speichern, Esc zum Abbrechen",
@@ -837,9 +838,9 @@ export const chat: SectionCatalogs<typeof en> = {
       attachments_one: "{{count}} Anhang",
       attachments_other: "{{count}} Anhänge",
       save: "Wartende Nachricht speichern",
-      steerItem: "Wartende Nachricht sofort senden",
-      steering: "Wird zugestellt…",
-      steer: "Sofort senden",
+      steerItem: "Wartende Nachricht jetzt berücksichtigen",
+      steering: "Kommt nach diesem Schritt dran",
+      steer: "Jetzt berücksichtigen",
       edit: "Wartende Nachricht bearbeiten",
       remove: "Wartende Nachricht entfernen",
       header: "In Warteschlange",
@@ -1040,6 +1041,7 @@ export const chat: SectionCatalogs<typeof en> = {
       close: "Suche schließen"
     },
     createdFiles: {
+      downloaded: "„{{name}}“ gespeichert",
       download: "Herunterladen",
       browser: "Browser",
       revealFailed: "{{name}} konnte nicht im Ordner gezeigt werden.",
@@ -1296,7 +1298,7 @@ export const chat: SectionCatalogs<typeof en> = {
       goneTitle: "El archivo ya no existe",
       goneText: "{{name}} ya no está en el disco. Abre otro archivo de este chat.",
       missingFile: "Archivo no encontrado",
-      position: "{{kind}} · {{index}} de {{total}}"
+      position: "{{kind}} · archivo {{index}} de {{total}}"
     },
     emptyState: {
       chat: {
@@ -1434,7 +1436,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     queue: {
       updateFailed: "No se pudo actualizar el mensaje en cola.",
-      steeringItem: "Mensaje que se envía ya",
+      steeringItem: "Mensaje a la espera del paso actual",
       item: "Mensaje en cola",
       itemText: "Texto del mensaje en cola",
       editHint: "Intro para guardar, Esc para cancelar",
@@ -1443,9 +1445,9 @@ export const chat: SectionCatalogs<typeof en> = {
       attachments_many: "{{count}} de adjuntos",
       attachments_other: "{{count}} adjuntos",
       save: "Guardar el mensaje en cola",
-      steerItem: "Enviar ya el mensaje en cola",
-      steering: "Enviando ya…",
-      steer: "Enviar ya",
+      steerItem: "Atender ya el mensaje en cola",
+      steering: "Se atiende tras este paso",
+      steer: "Atender ya",
       edit: "Editar el mensaje en cola",
       remove: "Quitar el mensaje en cola",
       header: "En cola",
@@ -1649,6 +1651,7 @@ export const chat: SectionCatalogs<typeof en> = {
       close: "Cerrar búsqueda"
     },
     createdFiles: {
+      downloaded: "Se guardó «{{name}}»",
       download: "Descargar",
       browser: "Navegador",
       revealFailed: "No se pudo mostrar {{name}} en su carpeta.",
@@ -1913,7 +1916,7 @@ export const chat: SectionCatalogs<typeof en> = {
       goneTitle: "Le fichier a disparu",
       goneText: "{{name}} n’est plus sur le disque. Ouvrez un autre fichier de ce chat.",
       missingFile: "Fichier manquant",
-      position: "{{kind}} · {{index}} sur {{total}}"
+      position: "{{kind}} · fichier {{index}} sur {{total}}"
     },
     emptyState: {
       chat: {
@@ -2052,7 +2055,7 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     queue: {
       updateFailed: "Impossible de mettre à jour le message en file d’attente.",
-      steeringItem: "Message en cours d’envoi",
+      steeringItem: "Message en attente de l’étape en cours",
       item: "Message en file d’attente",
       itemText: "Texte du message en attente",
       editHint: "Entrée pour enregistrer, Échap pour annuler",
@@ -2061,9 +2064,9 @@ export const chat: SectionCatalogs<typeof en> = {
       attachments_many: "{{count}} de pièces jointes",
       attachments_other: "{{count}} pièces jointes",
       save: "Enregistrer le message en attente",
-      steerItem: "Envoyer maintenant le message en file d’attente",
-      steering: "Envoi immédiat…",
-      steer: "Envoyer maintenant",
+      steerItem: "Prendre en compte le message en attente",
+      steering: "Après cette étape",
+      steer: "Prendre en compte",
       edit: "Modifier le message en attente",
       remove: "Retirer le message en file d’attente",
       header: "En file d’attente",
@@ -2267,6 +2270,7 @@ export const chat: SectionCatalogs<typeof en> = {
       close: "Fermer la recherche"
     },
     createdFiles: {
+      downloaded: "« {{name}} » enregistré",
       download: "Télécharger",
       browser: "Navigateur",
       revealFailed: "Impossible d’afficher {{name}} dans son dossier.",
@@ -2530,7 +2534,7 @@ export const chat: SectionCatalogs<typeof en> = {
       goneTitle: "文件已不存在",
       goneText: "{{name}} 已不在磁盘上。请打开此聊天中的其他文件。",
       missingFile: "文件缺失",
-      position: "{{kind}} · {{index}}/{{total}}"
+      position: "{{kind}} · 文件 {{index}}/{{total}}"
     },
     emptyState: {
       chat: {
@@ -2662,16 +2666,16 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     queue: {
       updateFailed: "无法更新排队的消息。",
-      steeringItem: "正在立即发送的消息",
+      steeringItem: "等待当前步骤完成的消息",
       item: "排队的消息",
       itemText: "排队消息的文本",
       editHint: "按 Enter 保存，按 Esc 取消",
       attachmentOnly: "（附件）",
       attachments_other: "{{count}} 个附件",
       save: "保存排队的消息",
-      steerItem: "立即发送排队的消息",
-      steering: "正在立即发送…",
-      steer: "立即发送",
+      steerItem: "立即处理排队的消息",
+      steering: "本步骤后处理",
+      steer: "立即处理",
       edit: "编辑排队的消息",
       remove: "移除排队的消息",
       header: "已排队",
@@ -2869,6 +2873,7 @@ export const chat: SectionCatalogs<typeof en> = {
       close: "关闭查找"
     },
     createdFiles: {
+      downloaded: "已保存“{{name}}”",
       download: "下载",
       browser: "浏览器",
       revealFailed: "无法在文件夹中显示 {{name}}。",
@@ -3114,7 +3119,7 @@ export const chat: SectionCatalogs<typeof en> = {
       goneTitle: "ファイルがありません",
       goneText: "{{name}} はディスク上にありません。このチャットの別のファイルを開いてください。",
       missingFile: "ファイルが見つかりません",
-      position: "{{kind}} · {{index}}/{{total}}"
+      position: "{{kind}} · ファイル {{index}}/{{total}}"
     },
     emptyState: {
       chat: {
@@ -3252,16 +3257,16 @@ export const chat: SectionCatalogs<typeof en> = {
     },
     queue: {
       updateFailed: "送信待ちのメッセージを更新できませんでした。",
-      steeringItem: "今すぐ送信中のメッセージ",
+      steeringItem: "現在のステップの完了待ちのメッセージ",
       item: "送信待ちのメッセージ",
       itemText: "送信待ちのメッセージのテキスト",
       editHint: "Enter で保存、Esc でキャンセル",
       attachmentOnly: "（添付ファイル）",
       attachments_other: "添付ファイル {{count}} 件",
       save: "送信待ちのメッセージを保存",
-      steerItem: "送信待ちのメッセージを今すぐ送信",
-      steering: "今すぐ送信中…",
-      steer: "今すぐ送信",
+      steerItem: "待機中のメッセージを今すぐ反映",
+      steering: "このステップの後に反映",
+      steer: "今すぐ反映",
       edit: "送信待ちのメッセージを編集",
       remove: "送信待ちのメッセージを削除",
       header: "送信待ち",
@@ -3459,6 +3464,7 @@ export const chat: SectionCatalogs<typeof en> = {
       close: "検索を閉じる"
     },
     createdFiles: {
+      downloaded: "「{{name}}」を保存しました",
       download: "ダウンロード",
       browser: "ブラウザ",
       revealFailed: "{{name}} をフォルダに表示できませんでした。",

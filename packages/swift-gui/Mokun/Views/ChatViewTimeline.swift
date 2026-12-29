@@ -447,6 +447,7 @@ extension ChatView {
                     recomputeBlocks()
                 }
             }
+            .onChange(of: composerDraft.sentCount) { _, _ in followOwnMessage(with: proxy) }
             .onChange(of: apiService.liveTurn.activeTool) { _, _ in
                 guard apiService.chromeState?.generating == true else { return }
                 guard shouldAutoFollow() else { return }
@@ -473,7 +474,6 @@ extension ChatView {
                 )
             }
     }
-
 }
 
 /// The transcript rows as a view of their own: the observed clip

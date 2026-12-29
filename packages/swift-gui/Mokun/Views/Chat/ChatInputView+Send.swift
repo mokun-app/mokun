@@ -130,6 +130,7 @@ extension ChatInputView {
         let keptEditingId = editingMessageId
         let editingId = isDirect ? nil : keptEditingId
         let willQueue = isGenerating && editingId == nil
+        composer.noteSend(queued: willQueue)
         // Snapshot composer MCP pins before any session-id / diagnostics
         // onChange can run. The displayed chat getting its first live id used
         // to wipe pins, then this Task sent `[]` and the runtime unloaded them.

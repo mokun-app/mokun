@@ -140,6 +140,13 @@ extension ChatView {
         syncOlderPaginationArmed()
     }
 
+    /// The person's own message comes into view. Its `onChange` stands after the revision handler, whose
+    /// browsing branch builds without scrolling.
+    func followOwnMessage(with proxy: ScrollViewProxy) {
+        resumeAutoFollow()
+        recomputeBlocks(scrollToBottomWith: proxy)
+    }
+
     func resumeAutoFollow() {
         setUserHasScrolledUp(false, animation: MokunMotion.standard)
         hasLeftBottom = false

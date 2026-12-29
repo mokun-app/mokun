@@ -9,6 +9,7 @@
 
 import type { CSSProperties, JSX, ReactNode, RefObject } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useComposerSeed, useCountedSends } from "./use-composer-handoff.js";
 import { selectGenerating, type ChatStoreView } from "../../application/chat-store.js";
 import { type ThemeMode, composerWashLayer } from "../../ui/theme/tokens.js";
 import { ComposerSlot, type ImportedChatPort } from "./ImportedChatBar.js";
@@ -256,12 +257,7 @@ export function ChatView({
   composerSeed: handedSeed = null,
   onComposerSeedTaken
 }: ChatViewProps): JSX.Element {
-  const [composerSeed, setComposerSeed] = useState<{ text: string; nonce: number } | null>(null);
-  useEffect(() => {
-    if (!handedSeed) return;
-    setComposerSeed((prev) => ({ text: handedSeed.text, nonce: (prev?.nonce ?? 0) + 1 }));
-    onComposerSeedTaken?.();
-  }, [handedSeed?.nonce]);
+  const [composerSeed, setComposerSeed] = useComposerSeed(handedSeed, onComposerSeedTaken);
   const edit = useMessageEdit({
     sessionId: view.focusedSessionId,
     actions,
@@ -271,6 +267,7 @@ export function ChatView({
   const revealMode = streamRevealMode ?? appearance.chatStreamRevealMode;
   // Stream frames re-render this view; rows keep one handler identity so they can skip.
   const generating = selectGenerating(view);
+  const sends = useCountedSends(generating);
   const canResume =
     view.stream.scalars.canResumeGeneration === true && !generating && Boolean(onResume);
   const remedy = useFailureRemedy(
@@ -370,6 +367,7 @@ export function ChatView({
           readAloudAvailable={readAloudAvailable}
           activeSubAgents={activeSubAgents}
           onLoadOlder={onLoadOlder}
+          sentCount={sends.count}
         />
       ) : connectionDown ? (
         <RuntimeConnectionState
@@ -456,7 +454,7 @@ export function ChatView({
           onPasteFiles={attachmentActions.attachFiles}
           attachmentsPending={attachmentsPending}
           attachmentsReady={attachmentsReady}
-          onSend={firstSend.around(edit.wrapSend(onSend))}
+          onSend={sends.around(firstSend.around(edit.wrapSend(onSend)))}
           editing={edit.editing}
           onCancel={onCancel}
           queueActions={queueActions}

@@ -502,7 +502,7 @@ const en = {
     demotions: "Demotions",
     rollbacks: "Rollbacks",
     recoveryEvents: "Recovery events",
-    verdicts: "Steer / block / deny",
+    verdicts: "Redirect / block / deny",
     disconnected: "Connect to a runtime to see harness counters.",
     forDevelopers: "For developers",
     runtime: "Runtime",

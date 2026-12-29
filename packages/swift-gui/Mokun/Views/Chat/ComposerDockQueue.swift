@@ -25,6 +25,9 @@ struct ComposerDockQueue: View {
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
     @State private var isExpanded = false
+    @State private var width: CGFloat = 0
+
+    private var iconOnlySteer: Bool { ComposerQueueRowLayout.iconOnlySteer(width: width) }
 
     var body: some View {
         let rows = model.rows(for: queue)
@@ -41,6 +44,8 @@ struct ComposerDockQueue: View {
                 if rows.count > 1 { collapseButton }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 
     /// The next message and how many follow it; one click opens the rows.
@@ -99,19 +104,9 @@ struct ComposerDockQueue: View {
                 }
             } else {
                 if row.isSteering {
-                    steeringBadge
+                    waitingBadge
                 } else {
-                    Button {
-                        run { await model.steer(row.id, client: apiService) }
-                    } label: {
-                        Label("Steer", systemImage: "bolt")
-                            .labelStyle(.titleAndIcon)
-                    }
-                    .buttonStyle(MokunSecondaryButtonStyle(size: .medium))
-                    .disabled(!row.canSteer)
-                    .opacity(row.canSteer ? 1 : 0.45)
-                    .help(row.steerHelp)
-                    .accessibilityHint(row.steerHelp)
+                    steerButton(row)
                 }
                 if row.canEdit, let item = queue.first(where: { $0.id == row.id }) {
                     MokunToolbarButton(
@@ -129,6 +124,26 @@ struct ComposerDockQueue: View {
                 run { await model.remove(row.id, client: apiService) }
             }
         }
+    }
+
+    private func steerButton(_ row: ComposerQueueRowPresentation) -> some View {
+        Button {
+            run { await model.steer(row.id, client: apiService) }
+        } label: {
+            if iconOnlySteer {
+                Label("Send now", systemImage: "bolt").labelStyle(.iconOnly)
+            } else {
+                Label("Send now", systemImage: "bolt")
+                    .labelStyle(.titleAndIcon)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+        .buttonStyle(MokunSecondaryButtonStyle(size: .medium))
+        .disabled(!row.canSteer)
+        .opacity(row.canSteer ? 1 : 0.45)
+        .help(row.steerHelp)
+        .accessibilityHint(row.steerHelp)
     }
 
     private var rowLabel: some View {
@@ -208,12 +223,16 @@ struct ComposerDockQueue: View {
             .help("Return to save, Esc to cancel")
     }
 
-    private var steeringBadge: some View {
+    private var waitingBadge: some View {
         HStack(spacing: 6) {
             MokunSpinner(size: .mini)
-            Text("Steering…")
-                .font(MokunType.chrome(MokunType.label, weight: .semibold))
-                .foregroundStyle(MokunTheme.accent)
+            if !iconOnlySteer {
+                Text("Runs after this step")
+                    .font(MokunType.chrome(MokunType.label, weight: .semibold))
+                    .foregroundStyle(MokunTheme.accent)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
         }
         .padding(.horizontal, 12)
         .frame(minHeight: ComposerQueueMetrics.controlHeight)
@@ -221,7 +240,9 @@ struct ComposerDockQueue: View {
             RoundedRectangle(cornerRadius: MokunRadius.control, style: .continuous)
                 .fill(MokunTheme.accent.opacity(MokunOpacity.tint))
         )
-        .help("The agent reads this message at its next step")
+        .help("Received. Mokun reads it when the current step is done.")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Received. Mokun reads it when the current step is done.")
     }
 
     /// Runs one queue action; a returned message is shown as an error toast.

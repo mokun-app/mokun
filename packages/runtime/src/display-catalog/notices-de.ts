@@ -50,8 +50,8 @@ export const NOTICES_DE: NoticeCatalog = {
     withTexts(
       a,
       ["reason"],
-      ({ reason }) => `Ein Projekt-Hook hat die sofort gesendete Nachricht blockiert: ${reason}`
-    ) ?? "Ein Projekt-Hook hat die sofort gesendete Nachricht blockiert.",
+      ({ reason }) => `Ein Projekt-Hook hat die wartende Nachricht blockiert: ${reason}`
+    ) ?? "Ein Projekt-Hook hat die wartende Nachricht blockiert.",
   hook_message: (a) => withTexts(a, ["message"], ({ message }) => `Projekt-Hook: ${message}`),
   skill_hook_consent: (a) => {
     const p = consentParts(a);

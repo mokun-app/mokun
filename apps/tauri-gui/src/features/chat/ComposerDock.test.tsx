@@ -92,7 +92,7 @@ describe("composer dock", () => {
     expect(queue.closest(".cx-composer-card")).not.toBeNull();
     expect(queue.closest("[data-composer-dock]")).toBeNull();
     expect(within(queue).getByText("then run lint")).toBeDefined();
-    expect(within(queue).getByRole("button", { name: "Steer queued follow-up" })).toBeDefined();
+    expect(within(queue).getByRole("button", { name: "Send queued follow-up now" })).toBeDefined();
     // Deny leads, Allow is the primary action at the trailing edge.
     const verdicts = screen
       .getAllByRole("button")
