@@ -1,12 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
-import { noteSuppressedError } from "../utils/unknown-error.js";
+import { ensureColumn } from "./session-db-columns.js";
 
 /**
  * `sessions.preview`: the one-line start of the newest answer (`session-preview.ts`),
  * kept beside the list columns so a listing never reads a transcript. The column is
- * added on open instead of by a schema-version bump: a build that does not know it
- * keeps reading and saving the same file (its explicit column lists skip it, and its
- * upsert leaves the value alone).
+ * added on open (`ensureColumn`), not by a schema-version bump.
  */
 const columnPresent = new WeakMap<DatabaseSync, boolean>();
 
@@ -15,18 +13,9 @@ function probeColumn(db: DatabaseSync): boolean {
   return columns.some((column) => column.name === "preview");
 }
 
-/** Add the column to a database this process may write; a peer that won the race is fine. */
+/** Add the column to a database this process may write. */
 export function ensurePreviewColumn(db: DatabaseSync): void {
-  let present = probeColumn(db);
-  if (!present) {
-    try {
-      db.exec("ALTER TABLE sessions ADD COLUMN preview TEXT;");
-    } catch (error) {
-      noteSuppressedError("session-db-preview.alter", error, "probe");
-    }
-    present = probeColumn(db);
-  }
-  columnPresent.set(db, present);
+  columnPresent.set(db, ensureColumn(db, "preview", "TEXT"));
 }
 
 /** The SELECT expression for the list query; NULL on a read-only file written before the column. */

@@ -19,6 +19,7 @@ import {
   listSessions,
   readSession,
   parsePermissionRule,
+  setSessionHeadless,
   type ParsedPermissionRule,
   unknownErrorMessage
 } from "@mokun/runtime";
@@ -29,6 +30,7 @@ import type { GuiRuntimeContext } from "./gui/gui-runtime-context.js";
 import { pickableChoicesFor } from "./gui/model-catalog-wiring.js";
 import { setSessionPermissionRules } from "./gui/permission-settings-wiring.js";
 import { openSessionScope } from "./gui/session-focus.js";
+import { saveSessionScope } from "./gui/session-persist.js";
 import { claimScopeForRun } from "./gui/session-peer-sync.js";
 import type { SessionScope } from "./gui/session-scope.js";
 import type { ExecOptions } from "./headless-exec-args.js";
@@ -150,6 +152,31 @@ function openExecScope(
   return claimScopeForRun(ctx, scope) ? scope : { error: RUNNING_ELSEWHERE };
 }
 
+/**
+ * Mark the chat a run starts as headless, as soon as it holds the prompt and so can be saved.
+ * The returned function ends the watch and marks a chat that only the shutdown stored.
+ */
+export function markStartedChat(
+  scope: Pick<SessionScope, "sessionId"> & {
+    store: Pick<SessionScope["store"], "getState" | "subscribe">;
+  },
+  save: () => void
+): () => void {
+  let done = false;
+  const attempt = () => {
+    if (done || !scope.store.getState().messages.some((m) => m.role === "user")) return;
+    done = true;
+    save();
+    setSessionHeadless(scope.sessionId);
+  };
+  const unsubscribe = scope.store.subscribe(attempt);
+  attempt();
+  return () => {
+    unsubscribe();
+    setSessionHeadless(scope.sessionId);
+  };
+}
+
 /** One submit in `scope`; a throw is a harness error. */
 export async function runExecPrompt(
   ctx: GuiRuntimeContext,
@@ -251,9 +278,12 @@ async function bootAndRun(options: ExecOptions, stderr: ExecStderr): Promise<num
     await shutdownExecRuntime(ctx, stopKnowledgeFreshnessSync);
     return 2;
   }
+  const started = !options.resume && !options.continueLast;
+  const marked = started ? markStartedChat(scope, () => saveSessionScope(ctx, scope)) : undefined;
   const exitCode = await runInScope(ctx, options, scope, stderr.say, startedAt);
   if (exitCode !== 0) stderr.release(true);
   await shutdownExecRuntime(ctx, stopKnowledgeFreshnessSync);
+  marked?.();
   return exitCode;
 }
 

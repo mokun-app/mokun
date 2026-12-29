@@ -50,6 +50,24 @@ describe("/sessions", () => {
     expect(host.calls).toContainEqual(["setSessionArchived", { id: "d", archived: false }]);
   });
 
+  it("says which chats a script started, opened or not", async () => {
+    const host = testHost({
+      listSessions: {
+        sessions: [
+          { id: "a", title: "Job", updatedAt: now, headless: true },
+          { id: "b", title: "Seen", updatedAt: now, headless: true, openedAt: "2026-03-02" },
+          { id: "c", title: "Mine", updatedAt: now }
+        ]
+      }
+    });
+    await command("sessions").run(host.app, "");
+    const hint = (label: string) =>
+      host.top().options.items.find((item) => item.label === label)?.hint;
+    expect(hint("Job")).toMatch(/^script · /);
+    expect(hint("Seen")).toMatch(/^script · /);
+    expect(hint("Mine")).not.toContain("script");
+  });
+
   it("names the chats that work or wait", async () => {
     const host = testHost(list, {
       sessionActivity: { b: { status: "running" }, c: { status: "waiting_permission" } }

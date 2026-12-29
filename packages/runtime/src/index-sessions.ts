@@ -12,7 +12,11 @@ export {
   withSessionThinkingState,
   type AppScopedState
 } from "./agent/store/agent-store-session-reducers.js";
-export { setSessionOrigin, markSessionOpened } from "./sessions/session-run-origin-store.js";
+export {
+  setSessionOrigin,
+  setSessionHeadless,
+  markSessionOpened
+} from "./sessions/session-run-origin-store.js";
 export type { SessionRunOrigin, SessionRunTrigger } from "./sessions/session-run-origin.js";
 export { SessionSearchService, type SessionSearchHit } from "./sessions/session-search.js";
 export {

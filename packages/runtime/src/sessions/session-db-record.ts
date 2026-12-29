@@ -24,7 +24,8 @@ const LIST_COLUMN_FIELDS = [
   "pinnedAt",
   "origin",
   "openedAt",
-  "importedFrom"
+  "importedFrom",
+  "headless"
 ] as const;
 
 export interface SplitSessionRecord {
@@ -42,6 +43,7 @@ export interface SplitSessionRecord {
   originJson: string | null;
   openedAt: string | null;
   importedFromJson: string | null;
+  headless: number | null;
   messageCount: number;
   byteSize: number;
   activityHashes: string;
@@ -86,6 +88,7 @@ export function splitSessionRecord(
     originJson: data.origin ? JSON.stringify(data.origin) : null,
     openedAt: optionalString(data.openedAt),
     importedFromJson: data.importedFrom ? JSON.stringify(data.importedFrom) : null,
+    headless: data.headless ? 1 : null,
     // The sidebar counts user turns.
     messageCount: data.messages.filter((message) => message.role === "user").length,
     byteSize,
@@ -110,6 +113,7 @@ export function splitMatchesRow(row: SessionRow, split: SplitSessionRecord): boo
     row.originJson === split.originJson &&
     row.openedAt === split.openedAt &&
     row.importedFromJson === split.importedFromJson &&
+    row.headless === split.headless &&
     row.messageCount === split.messageCount &&
     row.byteSize === split.byteSize &&
     row.activityHashes === split.activityHashes &&

@@ -39,13 +39,15 @@ export interface ListSessionRow {
   originJson: string | null;
   openedAt: string | null;
   importedFromJson: string | null;
+  headless: number | null;
   messageCount: number;
   /** One-line start of the newest answer (`session-preview.ts`); null when none is stored. */
   preview: string | null;
 }
 
 const LIST_COLUMNS = `id, title, workspace_root, project_name, worktree_path, branch_name,
-  updated_at, archived_at, pinned_at, origin_json, opened_at, imported_from_json, message_count`;
+  updated_at, archived_at, pinned_at, origin_json, opened_at, imported_from_json, headless,
+  message_count`;
 
 function toListSessionRow(record: Record<string, unknown>): ListSessionRow {
   return {
@@ -61,6 +63,7 @@ function toListSessionRow(record: Record<string, unknown>): ListSessionRow {
     originJson: (record.origin_json as string | null) ?? null,
     openedAt: (record.opened_at as string | null) ?? null,
     importedFromJson: (record.imported_from_json as string | null) ?? null,
+    headless: (record.headless as number | null) ?? null,
     messageCount: record.message_count as number,
     preview: (record.preview as string | null) ?? null
   };

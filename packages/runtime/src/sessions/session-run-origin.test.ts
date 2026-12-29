@@ -19,6 +19,7 @@ import {
   setSessionOrigin,
   markSessionOpened
 } from "../agent/theme.js";
+import { setSessionHeadless } from "./session-run-origin-store.js";
 
 const ROOT = "/tmp/run-origin-project";
 const hello = [{ role: "user", text: "hello", createdAt: 1 }];
@@ -72,8 +73,16 @@ describe("run origin normalization", () => {
     expect(readSessionRunOriginColumns({ originJson: "{oops", openedAt: null })).toEqual({});
   });
 
-  it("stamps openedAt only for a run chat, once", () => {
+  it("reads headless only when it is exactly true", () => {
+    expect(readSessionRunOrigin({ headless: true })).toEqual({ headless: true });
+    for (const headless of [false, "true", 1]) {
+      expect(readSessionRunOrigin({ headless })).toEqual({});
+    }
+  });
+
+  it("stamps openedAt only for a run or headless chat, once", () => {
     expect(applySessionOpened({}, new Date(5))).toBe(false);
+    expect(applySessionOpened({ headless: true }, new Date(5))).toBe(true);
     const run = { origin: { agent: "digest", trigger: "manual" as const } };
     expect(applySessionOpened(run, new Date(5))).toBe(true);
     expect(applySessionOpened(run, new Date(9))).toBe(false);
@@ -161,6 +170,41 @@ describe("run origin persistence", () => {
       "2026-03-02T08:00:00.000Z"
     );
     expect(markSessionOpened("nobody")).toBe(false);
+  });
+
+  it("keeps headless through later saves and the list, and stamps its first opening", () => {
+    expect(setSessionHeadless("nobody")).toBe(false);
+    save("script");
+    save("plain");
+    const updatedAt = loadSession("script")?.updatedAt;
+    expect(setSessionHeadless("script")).toBe(true);
+    expect(setSessionHeadless("script")).toBe(true);
+    expect(loadSession("script")?.updatedAt).toBe(updatedAt);
+    save("script", [...hello, { role: "assistant", text: "done", createdAt: 2 }]);
+
+    const rows = orderSessionList(listSessions(ROOT));
+    expect(rows.find((row) => row.id === "script")?.headless).toBe(true);
+    expect(rows.find((row) => row.id === "plain")).not.toHaveProperty("headless");
+    expect(markSessionOpened("script", new Date("2026-03-02T08:00:00.000Z"))).toBe(true);
+    expect(loadSession("script")).toMatchObject({
+      headless: true,
+      openedAt: "2026-03-02T08:00:00.000Z"
+    });
+  });
+
+  it("adds the headless column to a database of the current schema version", () => {
+    save("earlier");
+    const db = new DatabaseSync(path.join(getSessionsDir(), "sessions.db"));
+    db.exec("ALTER TABLE sessions DROP COLUMN headless");
+    db.close();
+    // Another HOME and back: the shared handle is reopened on the changed file.
+    const home = process.env.HOME;
+    process.env.HOME = makeTempDirSync("mokun-run-origin-other-");
+    listSessions();
+    process.env.HOME = home;
+
+    expect(setSessionHeadless("earlier")).toBe(true);
+    expect(listSessions(ROOT).find((row) => row.id === "earlier")?.headless).toBe(true);
   });
 
   it("loads a version 3 database without the origin columns unchanged", () => {

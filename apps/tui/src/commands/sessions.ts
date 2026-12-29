@@ -26,6 +26,7 @@ function sessionHint(app: App, session: Row): string {
   return [
     state ? `● ${uiText(`sessions.row.status.${state}`)}` : "",
     session.id === app.view().focusedSessionId ? "open" : "",
+    session.headless ? "script" : "",
     when(session.updatedAt)
   ]
     .filter(Boolean)

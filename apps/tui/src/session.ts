@@ -154,7 +154,10 @@ export function follow(session: Session, onChange: () => void): () => void {
   });
 }
 
-/** The chat `--resume` or `--continue` means: an id or its beginning, else the newest. */
+/**
+ * The chat `--resume` or `--continue` means: an id or its beginning, else the newest. A
+ * script's chat nobody has opened counts as newest only when there is no other.
+ */
 export function chatToOpen(
   list: ReadonlyArray<Record<string, unknown>>,
   options: Pick<StartOptions, "continueLast" | "resume">
@@ -169,7 +172,10 @@ export function chatToOpen(
   if (!options.continueLast) return null;
   const open = list.filter((entry) => !entry.archivedAt);
   if (!open.length) throw new Error("This project has no chat to continue yet");
-  const newest = open.reduce((a, b) => (Number(b.updatedAt) > Number(a.updatedAt) ? b : a));
+  const seen = open.filter((entry) => !entry.headless || entry.openedAt);
+  const newest = (seen.length ? seen : open).reduce((a, b) =>
+    Number(b.updatedAt) > Number(a.updatedAt) ? b : a
+  );
   return str(newest.id);
 }
 

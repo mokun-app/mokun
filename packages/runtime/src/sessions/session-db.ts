@@ -22,7 +22,7 @@ import path from "node:path";
 import { mkdirSync, existsSync, openSync, closeSync, chmodSync } from "node:fs";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { getSessionsDir, sessionTranscriptCache } from "./session-file-io.js";
-import { upgradeLegacyColumns } from "./session-db-columns.js";
+import { ensureColumn, upgradeLegacyColumns } from "./session-db-columns.js";
 import { ensurePreviewColumn } from "./session-db-preview.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import {
@@ -51,6 +51,8 @@ export interface SessionRow {
   openedAt: string | null;
   /** Where an imported chat came from (`session-run-origin.ts`), JSON; null for a native chat. */
   importedFromJson: string | null;
+  /** 1 for a chat `mokun exec` started. */
+  headless: number | null;
   messageCount: number;
   byteSize: number;
   rev: number;
@@ -133,6 +135,7 @@ export function openSessionDbFile(dbPath: string): DatabaseSync {
       enableWal(db);
       db.exec("PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;");
       migrateSessionDb(db);
+      ensureColumn(db, "headless", "INTEGER");
       ensurePreviewColumn(db);
     }
   });
@@ -306,6 +309,7 @@ function toSessionRow(record: Record<string, unknown>): SessionRow {
     originJson: (record.origin_json as string | null) ?? null,
     openedAt: (record.opened_at as string | null) ?? null,
     importedFromJson: (record.imported_from_json as string | null) ?? null,
+    headless: (record.headless as number | null) ?? null,
     messageCount: record.message_count as number,
     byteSize: record.byte_size as number,
     rev: record.rev as number,
@@ -316,7 +320,7 @@ function toSessionRow(record: Record<string, unknown>): SessionRow {
 
 export const SESSION_COLUMNS = `id, title, workspace_root, project_name, repo_root, worktree_path,
   branch_name, created_at, updated_at, archived_at, pinned_at, origin_json, opened_at, imported_from_json, message_count, byte_size, rev,
-  activity_hashes, record_json`;
+  activity_hashes, record_json, headless`;
 
 export function getSessionRow(db: DatabaseSync, id: string): SessionRow | undefined {
   const record = prepared(db, `SELECT ${SESSION_COLUMNS} FROM sessions WHERE id = ?`).get(id) as
@@ -344,7 +348,7 @@ export function upsertSessionRow(db: DatabaseSync, row: SessionRow): void {
   prepared(
     db,
     `INSERT INTO sessions (${SESSION_COLUMNS})
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        title = excluded.title,
        workspace_root = excluded.workspace_root,
@@ -363,7 +367,8 @@ export function upsertSessionRow(db: DatabaseSync, row: SessionRow): void {
        byte_size = excluded.byte_size,
        rev = sessions.rev + 1,
        activity_hashes = excluded.activity_hashes,
-       record_json = excluded.record_json`
+       record_json = excluded.record_json,
+       headless = excluded.headless`
   ).run(
     row.id,
     row.title,
@@ -383,7 +388,8 @@ export function upsertSessionRow(db: DatabaseSync, row: SessionRow): void {
     row.byteSize,
     row.rev,
     row.activityHashes,
-    row.recordJson
+    row.recordJson,
+    row.headless
   );
 }
 

@@ -1,8 +1,17 @@
 import { PassThrough } from "node:stream";
 
-import { describe, expect, it } from "vitest";
+import { mkdirSync } from "node:fs";
 
-import { drainStream, execExitCode, resolveExecSessionId } from "./headless-exec.js";
+import { makeTempDirSync } from "@mokun/core/test-support";
+import { defaultSettings, getSessionsDir, loadSession, saveSession } from "@mokun/runtime";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  drainStream,
+  execExitCode,
+  markStartedChat,
+  resolveExecSessionId
+} from "./headless-exec.js";
 
 describe("mokun exec exit code", () => {
   it("maps the run's terminal phase to an exit code", () => {
@@ -37,6 +46,51 @@ describe("mokun exec sessions", () => {
       error: expect.stringContaining("--continue")
     });
     expect(resolveExecSessionId({ continueLast: false }, deps(["a"]))).toEqual({});
+  });
+});
+
+describe("mokun exec chat mark", () => {
+  afterEach(() => void vi.unstubAllEnvs());
+
+  function run(id: string) {
+    vi.stubEnv("HOME", makeTempDirSync("mokun-exec-mark-"));
+    mkdirSync(getSessionsDir(), { recursive: true });
+    let messages: Array<{ role: string; text: string; createdAt: number }> = [];
+    let listener = () => {};
+    const store = {
+      getState: () => ({ messages }),
+      subscribe: (next: () => void) => {
+        listener = next;
+        return () => void (listener = () => {});
+      }
+    };
+    const save = vi.fn(() => saveSession(id, { messages }, defaultSettings, "/tmp/exec-mark"));
+    const finish = markStartedChat({ sessionId: id, store } as never, save);
+    const prompt = () => {
+      messages = [{ role: "user", text: "list the piers", createdAt: 1 }];
+      listener();
+      listener();
+    };
+    return { save, finish, prompt };
+  }
+
+  it("marks the chat as soon as it holds the prompt, saving it once", () => {
+    const { save, prompt } = run("exec-a");
+    expect(save).not.toHaveBeenCalled();
+    prompt();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(loadSession("exec-a")?.headless).toBe(true);
+  });
+
+  it("marks a chat that only the shutdown stored, and stores none itself", () => {
+    const { save, finish } = run("exec-b");
+    finish();
+    expect(loadSession("exec-b")).toBeNull();
+    const notice = { role: "assistant", text: "blocked", createdAt: 1 };
+    saveSession("exec-b", { messages: [notice] }, defaultSettings, "/tmp/exec-mark");
+    finish();
+    expect(save).not.toHaveBeenCalled();
+    expect(loadSession("exec-b")?.headless).toBe(true);
   });
 });
 

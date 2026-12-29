@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { ChatStoreView } from "../../tauri-gui/src/application/chat-store.js";
 import { INITIAL_CHAT_STORE_VIEW } from "../../tauri-gui/src/application/chat-store-view.js";
 
-import { newSession, resumeHint, serverWatch } from "./session.js";
+import { chatToOpen, newSession, resumeHint, serverWatch } from "./session.js";
 import { settle, testHost } from "./test-support/host.js";
 import { HomeFooter } from "./ui/home.js";
 
@@ -31,6 +31,30 @@ describe("the line on leaving", () => {
     const empty = view({ stream: { messages: [], scalars: {} } });
     expect(resumeHint(empty, "/w", "/w")).toBeNull();
     expect(resumeHint(view({ incognito: true }), "/w", "/w")).toBeNull();
+  });
+});
+
+describe("--continue", () => {
+  const newest = (list: Array<Record<string, unknown>>) => chatToOpen(list, { continueLast: true });
+  const script = (id: string, updatedAt: number, extra: object = {}) => ({
+    id,
+    updatedAt,
+    headless: true,
+    ...extra
+  });
+
+  it("passes over a script's chat nobody has opened", () => {
+    expect(newest([{ id: "mine", updatedAt: 1 }, script("job", 2)])).toBe("mine");
+    const opened = script("job", 2, { openedAt: "2026-03-02T08:00:00.000Z" });
+    expect(newest([{ id: "mine", updatedAt: 1 }, opened])).toBe("job");
+  });
+
+  it("takes the newest of them when there is nothing else", () => {
+    expect(newest([script("old", 1), script("new", 2)])).toBe("new");
+  });
+
+  it("still resumes one by id", () => {
+    expect(chatToOpen([script("job", 2)], { continueLast: false, resume: "job" })).toBe("job");
   });
 });
 

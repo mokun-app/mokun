@@ -1,7 +1,7 @@
 /**
- * Run origin — which agent started a chat and how, plus when the user first
- * opened it. Metadata on the persisted session like filing: it never touches
- * the transcript and never bumps `updatedAt`. Absent on every chat the user
+ * Run origin — which agent started a chat and how, whether `mokun exec` did,
+ * plus when the user first opened it. Metadata on the persisted session like
+ * filing: it never touches the transcript and never bumps `updatedAt`. Absent on every chat the user
  * started themselves (and on every record written before agents existed).
  */
 import { noteSuppressedError } from "../utils/unknown-error.js";
@@ -51,7 +51,9 @@ export interface SessionRunFields {
   origin?: SessionRunOrigin;
   /** Metadata like filing: clients read it to show an imported chat without a composer. */
   importedFrom?: SessionImportedFrom;
-  /** ISO time the user first focused the run chat; absent = never opened. */
+  /** Started by `mokun exec`, with nobody at the screen. */
+  headless?: true;
+  /** ISO time the user first focused a run or headless chat; absent = never opened. */
   openedAt?: string;
 }
 
@@ -107,7 +109,8 @@ export function readSessionRunOrigin(record: unknown): SessionRunFields {
   return {
     ...(origin ? { origin } : {}),
     ...(openedAt ? { openedAt } : {}),
-    ...(importedFrom ? { importedFrom } : {})
+    ...(importedFrom ? { importedFrom } : {}),
+    ...(obj.headless === true ? { headless: true as const } : {})
   };
 }
 
@@ -121,16 +124,18 @@ function parseColumn(json: string | null): unknown {
   }
 }
 
-/** Same, from the `sessions` list columns (`origin_json`, `opened_at`, `imported_from_json`). */
+/** Same, from the `sessions` list columns (`origin_json`, `opened_at`, `imported_from_json`, `headless`). */
 export function readSessionRunOriginColumns(row: {
   originJson: string | null;
   openedAt: string | null;
   importedFromJson?: string | null;
+  headless?: number | null;
 }): SessionRunFields {
   return readSessionRunOrigin({
     origin: parseColumn(row.originJson),
     openedAt: row.openedAt,
-    importedFrom: parseColumn(row.importedFromJson ?? null)
+    importedFrom: parseColumn(row.importedFromJson ?? null),
+    headless: row.headless === 1
   });
 }
 
@@ -148,9 +153,9 @@ export function applySessionRunOrigin(data: SessionRunFields, origin: SessionRun
   return true;
 }
 
-/** First-open stamp; true only when it changed (a chat without origin is never stamped). */
+/** First-open stamp of a run or headless chat; true only when it changed. */
 export function applySessionOpened(data: SessionRunFields, now: Date): boolean {
-  if (!data.origin || data.openedAt) return false;
+  if ((!data.origin && !data.headless) || data.openedAt) return false;
   data.openedAt = now.toISOString();
   return true;
 }

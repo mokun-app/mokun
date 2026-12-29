@@ -83,6 +83,7 @@ describe("incognito sessions", () => {
         archivedAt: null,
         pinnedAt: null,
         originJson: null,
+        headless: null,
         openedAt: null,
         importedFromJson: null,
         messageCount: 1,
