@@ -32,24 +32,22 @@ export function runShell(app: App, command: string): void {
     state = signal ? `stopped (${signal})` : `exit ${code ?? "?"}`;
     app.refresh();
   });
-  const close = app.read(
-    `$ ${command}`,
-    (width) => [
-      ...wrap(cleanText(output.trimEnd()) || "(no output)", width),
-      "",
-      state === "exit 0" ? paint.success("✓ done") : paint.warning(`● ${state}`)
-    ],
-    [
-      {
-        key: "ctrl+s",
-        label: "add to message",
-        run: () => {
-          close();
-          const text = cleanText(output.trimEnd());
-          app.prompt?.insertTextAtCursor(`\`${command}\` (${state}):\n\`\`\`\n${text}\n\`\`\`\n`);
-        }
-      }
-    ],
-    { end: true, onClose: () => void (state === "running" && child.kill()) }
+  const insert = () => {
+    close();
+    const text = cleanText(output.trimEnd());
+    app.prompt?.insertTextAtCursor(`\`${command}\` (${state}):\n\`\`\`\n${text}\n\`\`\`\n`);
+  };
+  const { close } = app.reader(
+    {
+      title: `$ ${command}`,
+      lines: (width) => [
+        ...wrap(cleanText(output.trimEnd()) || "(no output)", width),
+        "",
+        state === "exit 0" ? paint.success("✓ done") : paint.warning(`● ${state}`)
+      ],
+      keys: [{ key: "ctrl+s", label: "add to message", run: insert }],
+      end: true
+    },
+    () => void (state === "running" && child.kill())
   );
 }

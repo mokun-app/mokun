@@ -21,6 +21,18 @@ function permission(lead: string[]): ListPanel {
 }
 
 describe("ListPanel", () => {
+  it("follows a list that changes while it is open, and tells no match from no entry", () => {
+    let names: string[] = [];
+    const live = () => names.map((label) => ({ label }));
+    const options = { title: "Agents", items: live(), live, empty: "None yet", onCancel() {} };
+    const panel = new ListPanel(options, () => 40);
+    expect(panel.render(60).join("\n")).toContain("None yet");
+    names = ["Marigold"];
+    expect(panel.render(60).join("\n")).toContain("Marigold");
+    panel.handleInput("x");
+    expect(panel.render(60).join("\n")).toContain("Nothing matches");
+  });
+
   const command = Array.from({ length: 60 }, (_, at) => `echo step-${at + 1}`);
 
   it("keeps the choices inside the box under a long command", () => {

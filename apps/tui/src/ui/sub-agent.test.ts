@@ -69,7 +69,7 @@ describe("sub-agents", () => {
 
   it("reports the task, the steps and the report as text", () => {
     const run = runsOf(record("a", "Heron", done))[0]!;
-    const text = agentReport(run, 60, NOW, new Prose()).map(stripVTControlCharacters).join("\n");
+    const text = agentReport(run, 60, new Prose()).map(stripVTControlCharacters).join("\n");
     expect(text).toContain("Read tide.ts and explain it.");
     expect(text).toContain("✓ Read tide.ts");
     expect(text).toContain("It lists two tides.");

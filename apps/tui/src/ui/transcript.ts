@@ -67,7 +67,8 @@ export class Transcript implements Component {
   private timeline: { messages: unknown; liveTurn: unknown; rows: TimelineRows } | null = null;
   /** What each thought of the running turn streamed: the wire keeps a preview once it is over. */
   private readonly streamed = new Map<string, string>();
-  private thinkingSince: number | null = null;
+  /** The thought in progress: when it was first seen, and how many steps of the turn came before. */
+  private thinking: { since: number; after: number } | null = null;
   private readonly pointer: Pointer;
 
   constructor(private readonly source: TranscriptSource) {
@@ -206,8 +207,10 @@ export class Transcript implements Component {
     }
     const context = this.context(width - 2 * INSET, () => {});
     const thinks = Boolean(streamingReasoning) && !streamingText;
-    this.thinkingSince = thinks ? (this.thinkingSince ?? context.now) : null;
-    const rail = liveRail(turn, thinks, this.thinkingSince ?? context.now);
+    const after = turn?.steps.length ?? 0;
+    if (!thinks) this.thinking = null;
+    else if (this.thinking?.after !== after) this.thinking = { since: context.now, after };
+    const rail = liveRail(turn, thinks, this.thinking?.since ?? context.now);
     const running = rail.steps.findLast((step) => isThinking(step) && step.phase === "running");
     if (running && streamingReasoning) this.streamed.set(running.id, streamingReasoning);
     const working = scalars.generating === true && !streamingText;

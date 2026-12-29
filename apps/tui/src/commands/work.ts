@@ -15,9 +15,8 @@ import { original } from "../runtime/sanitize.js";
 import { contextReport } from "../ui/context.js";
 import { diffLines } from "../ui/diff.js";
 import { compactNumber, wrap } from "../ui/lines.js";
-import { Prose } from "../ui/prose.js";
-import { agentReport } from "../ui/sub-agent.js";
 import { paint } from "../ui/theme.js";
+import { openAgentChat } from "./agent-chat.js";
 import { isRecord, records, str } from "./values.js";
 
 async function diff(app: App): Promise<void> {
@@ -61,27 +60,18 @@ export function runs(app: App) {
   return collectSubAgentRuns(messages, readActiveSubAgents(scalars.activeSubAgents), Date.now());
 }
 
-/** One subagent, drawn anew on every frame, so a running one stays live. */
-export function openSubAgent(app: App, agentId: string): void {
-  const find = () => runs(app).find((run) => run.agentId === agentId);
-  const prose = new Prose();
-  app.read(find()?.name ?? "Sub-agent", (width) => {
-    const run = find();
-    return run ? agentReport(run, width, Date.now(), prose) : ["This sub-agent is gone"];
-  });
-}
+export const openSubAgent = (app: App, agentId: string): void =>
+  openAgentChat(app, agentId, () => runs(app).find((run) => run.agentId === agentId));
 
 function subagents(app: App): void {
-  app.list({
-    title: "Sub-agents",
-    empty: "No sub-agents in this chat",
-    items: runs(app).map((run) => ({
+  const live = () =>
+    runs(app).map((run) => ({
       label: run.name,
       hint: SUB_AGENT_OUTCOME_LABEL[run.model.status],
       detail: run.model.title,
       run: () => openSubAgent(app, run.agentId)
-    }))
-  });
+    }));
+  app.list({ title: "Sub-agents", empty: "No sub-agents in this chat", items: live(), live });
 }
 
 async function output(app: App, taskId: string, command: string): Promise<void> {

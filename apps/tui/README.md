@@ -37,6 +37,10 @@ everything. Which steps form a group, and what the line says, comes from the des
 modules (`src/ui/rail-group.ts` only draws them). Thoughts are shown in opened groups only.
 Columns, margins and bands are in `src/ui/grid.ts`.
 
+A sub-agent opens like a chat of its own (`src/commands/agent-chat.ts`): its steps, thoughts and
+texts, drawn by the same transcript. The box reads that chat once per second while the agent works
+and stays at the end until it is scrolled up.
+
 A file joins a message with `/attach`, with ctrl+v from the clipboard, or by dropping it on the
 terminal; a dropped text file of the project is named in the message (`@path`) instead. An attached
 picture is shown above the input where the terminal can show it.

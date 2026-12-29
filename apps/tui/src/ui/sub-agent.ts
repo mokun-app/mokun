@@ -89,26 +89,26 @@ function stepRows({ rail, omittedSteps }: SubAgentRowModel, width: number, now: 
   return omittedSteps ? [paint.muted(`… ${omittedSteps} earlier`), ...rows] : rows;
 }
 
-/** Everything one agent was asked, did and reported. */
-export function agentReport(
-  { model }: SubAgentRun,
-  width: number,
-  now: number,
-  prose: Prose
-): string[] {
-  const facts = [
+/** How it stands with an agent, in one line. */
+export const agentFacts = ({ model }: SubAgentRun, now: number): string =>
+  [
     SUB_AGENT_OUTCOME_LABEL[model.status],
     model.agentType ?? "",
     took(model, now),
     subAgentTokensLabel(model.tokens) ?? ""
-  ];
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+/** What one agent was asked, did and reported, as far as its run record says. */
+export function agentReport({ model }: SubAgentRun, width: number, prose: Prose): string[] {
+  const now = Date.now();
   const part = (title: string, rows: readonly string[]) =>
-    rows.length ? ["", paint.bold(title), ...rows] : [];
+    rows.length ? [paint.bold(title), ...rows, ""] : [];
+  const pending = model.pendingLabel ? [paint.muted(fit(`  ${model.pendingLabel}`, width))] : [];
   return [
-    paint.muted(facts.filter(Boolean).join(" · ")),
     ...part(uiText("subAgents.task"), wrap(model.brief, width)),
-    ...part("Steps", stepRows(model, width, now)),
-    ...(model.pendingLabel ? [paint.muted(fit(`  ${model.pendingLabel}`, width))] : []),
+    ...part("Steps", [...stepRows(model, width, now), ...pending]),
     ...part(
       uiText("subAgents.report"),
       model.report ? flatRows(prose.rows("report", model.report, width)) : []

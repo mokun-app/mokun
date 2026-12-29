@@ -1,4 +1,4 @@
-/** The three boxes every view is built from: a list, a reader and a one-line prompt. */
+/** Two of the boxes every view is built from, a list and a one-line prompt; `reader.ts` has the third. */
 
 import {
   Input,
@@ -43,6 +43,8 @@ export interface ListItem {
 export interface ListOptions {
   title: string;
   items: ListItem[];
+  /** Reads the items anew for every frame, for a list of what changes while it is open. */
+  live?: () => ListItem[];
   /** Extra keys acting on the highlighted row, shown in the footer. */
   keys?: Array<{ key: string; label: string; run: (item: ListItem, index: number) => void }>;
   empty?: string;
@@ -160,6 +162,7 @@ export class ListPanel implements Component {
   }
 
   render(width: number): string[] {
+    if (this.options.live) this.options.items = this.options.live();
     const inner = width - BODY_INSET;
     const keys = (this.options.keys ?? []).map((entry) => `${entry.key} ${entry.label}`);
     const hint = [
@@ -241,7 +244,8 @@ export class ListPanel implements Component {
     const items = this.visible();
     this.index = Math.max(0, Math.min(this.index, items.length - 1));
     const { rows, activeRow } = this.sectionedRows(items, inner);
-    if (!items.length) rows.push({ text: paint.muted(this.options.empty ?? "Nothing here") });
+    const none = this.options.items.length ? "Nothing matches" : this.options.empty;
+    if (!items.length) rows.push({ text: paint.muted(none ?? "Nothing here") });
     const detail = this.detailRows(items[this.index]?.detail, inner).map((text) => ({ text }));
     const room = Math.max(CHOICES_MIN_ROWS, most - detail.length);
     const first = Math.max(0, Math.min(activeRow - Math.floor(room / 2), rows.length - room));
@@ -268,53 +272,6 @@ export class ListPanel implements Component {
       rows.push({ text: this.choiceRow(item, at === this.index, inner), item });
     }
     return { rows, activeRow };
-  }
-}
-
-export class ReaderPanel implements Component {
-  private offset = 0;
-
-  constructor(
-    private readonly title: string,
-    private readonly lines: (width: number) => string[],
-    private readonly onClose: () => void,
-    private readonly rows: () => number,
-    private readonly keys: Array<{ key: string; label: string; run: () => void }> = [],
-    /** Stays at the last line while output arrives, until the person scrolls up. */
-    private following = false
-  ) {}
-
-  invalidate(): void {}
-
-  private room(): number {
-    return Math.max(5, this.rows() - 8);
-  }
-
-  handleInput(data: string): void {
-    if (matchesKey(data, Key.escape) || data === "q") return this.onClose();
-    if (matchesKey(data, Key.up) || matchesKey(data, Key.pageUp)) this.following = false;
-    if (matchesKey(data, Key.up)) this.offset -= 1;
-    else if (matchesKey(data, Key.down)) this.offset += 1;
-    else if (matchesKey(data, Key.pageUp)) this.offset -= this.room();
-    else if (matchesKey(data, Key.pageDown) || data === " ") this.offset += this.room();
-    else this.keys.find((entry) => matchesKey(data, entry.key as never))?.run();
-  }
-
-  handleMouse(event: TuiMouseEvent): TuiMouseEventResult | undefined {
-    if (event.type !== "wheel") return undefined;
-    const by = event.wheelDelta ?? 0;
-    if (by < 0) this.following = false;
-    this.offset += by;
-    return { handled: true, render: true };
-  }
-
-  render(width: number): string[] {
-    const all = this.lines(width - BODY_INSET);
-    const last = Math.max(0, all.length - this.room());
-    this.offset = this.following ? last : Math.max(0, Math.min(this.offset, last));
-    const keys = this.keys.map((entry) => `${entry.key} ${entry.label}`);
-    const hint = ["↑↓ scroll", ...keys, "esc close"].join(" · ");
-    return frame(this.title, all.slice(this.offset, this.offset + this.room()), hint, width).rows;
   }
 }
 

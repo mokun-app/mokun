@@ -13,7 +13,8 @@ import { Draft } from "./draft.js";
 import { cleanText, forDisplay } from "./runtime/sanitize.js";
 import { Folds } from "./ui/folds.js";
 import { card, frame } from "./ui/frame.js";
-import { ListPanel, PromptPanel, ReaderPanel, type ListOptions } from "./ui/panel.js";
+import { ListPanel, PromptPanel, type ListOptions } from "./ui/panel.js";
+import { ReaderPanel, type ReaderOptions } from "./ui/reader.js";
 
 /** How long the outcome of a command stays in the footer. @provenance design */
 const NOTICE_MS = 4_000;
@@ -145,19 +146,22 @@ export class App {
     return { panel, close };
   }
 
-  read(
-    title: string,
-    lines: (width: number) => string[],
-    keys?: ConstructorParameters<typeof ReaderPanel>[4],
-    { end = false, onClose = () => {} }: { end?: boolean; onClose?: () => void } = {}
-  ): () => void {
+  reader(
+    options: ReaderOptions,
+    onClose: () => void = () => {}
+  ): { panel: ReaderPanel; close: () => void } {
     let hide = () => {};
     const close = () => {
       hide();
       onClose();
     };
-    hide = this.open(new ReaderPanel(title, lines, close, () => this.rows(), keys, end));
-    return close;
+    const panel = new ReaderPanel(options, close, () => this.rows());
+    hide = this.open(panel);
+    return { panel, close };
+  }
+
+  read(title: string, lines: ReaderOptions["lines"]): void {
+    this.reader({ title, lines });
   }
 
   /** Puts an earlier text back into the prompt; sending it runs `submit` instead of a new message. */

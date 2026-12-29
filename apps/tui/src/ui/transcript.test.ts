@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
 import { forDisplay } from "../runtime/sanitize.js";
@@ -66,18 +66,20 @@ function transcript(
   stream: Record<string, unknown> = {},
   answers: { turn?: unknown; asked?: string[] } = {}
 ) {
-  const view = forDisplay({
-    stream: {
-      messages,
-      liveTurn: null,
-      streamingText: "",
-      streamingReasoning: "",
-      scalars: {},
-      transcriptOlderAvailable: false,
-      ...stream
-    }
-  }) as unknown as ChatStoreView;
-  return new Transcript({
+  const viewOf = (part: Record<string, unknown>) =>
+    forDisplay({
+      stream: {
+        messages,
+        liveTurn: null,
+        streamingText: "",
+        streamingReasoning: "",
+        scalars: {},
+        transcriptOlderAvailable: false,
+        ...part
+      }
+    }) as unknown as ChatStoreView;
+  let view = viewOf(stream);
+  const shown = new Transcript({
     view: () => view,
     folds: new Folds(),
     waiting: () => false,
@@ -90,6 +92,8 @@ function transcript(
       return { success: true, message: { messageId: id, diff: "-\told\n+\tnew" } };
     }
   });
+  const show = (part: Record<string, unknown>) => void (view = viewOf(part));
+  return Object.assign(shown, { show });
 }
 
 const plain = (rows: string[]) => rows.join("\n").replace(/\u001b\[[0-9;]*m/g, "");
@@ -104,6 +108,27 @@ const thoughtful = (reasoning: string, extra: object = {}) => ({
 });
 
 describe("transcript", () => {
+  it("times each running thought on its own, however rarely it looks", () => {
+    vi.useFakeTimers();
+    const liveTurn = { turnId: "live", startedAt: 0, steps: [] as object[] };
+    const stream = {
+      messages: [],
+      liveTurn,
+      streamingReasoning: "Low",
+      scalars: { generating: true }
+    };
+    const shown = transcript(stream);
+    shown.render(80);
+    vi.advanceTimersByTime(9_000);
+    expect(plain(shown.render(80))).toContain("Thinking for 9s");
+    const steps = [step("s1", "tool", "Read tide.ts", { toolCallId: "c1" })];
+    shown.show({ ...stream, liveTurn: { ...liveTurn, steps }, streamingReasoning: "High" });
+    shown.render(80);
+    vi.advanceTimersByTime(2_000);
+    expect(plain(shown.render(80))).toContain("Thinking for 2s");
+    vi.useRealTimers();
+  });
+
   it("draws the turn's one rail in order, each prose once", () => {
     const text = plain(transcript().render(80));
     expect(text.match(/First I read it\./g)).toHaveLength(1);
