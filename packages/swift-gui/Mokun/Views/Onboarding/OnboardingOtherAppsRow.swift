@@ -94,6 +94,7 @@ struct OnboardingOtherAppsRow: View {
             }
             .padding(8)
         }
+        .mokunScrollCue()
         .frame(maxHeight: 280)
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -121,12 +122,13 @@ struct OnboardingOtherAppsRow: View {
 struct OnboardingColumnRow<Logo: View, Trailing: View>: View {
     let title: String
     let detail: String
+    var isHighlighted = false
     @ViewBuilder let logo: () -> Logo
     @ViewBuilder let trailing: () -> Trailing
 
     var body: some View {
         HStack(spacing: 12) {
-            OnboardingLogoTile { logo() }
+            OnboardingLogoTile(isHighlighted: isHighlighted) { logo() }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(MokunType.chrome(MokunType.sectionTitle, weight: .semibold))
@@ -138,11 +140,11 @@ struct OnboardingColumnRow<Logo: View, Trailing: View>: View {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
             trailing()
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.vertical, 8)
         .accessibilityElement(children: .contain)
     }
 }

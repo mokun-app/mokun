@@ -21,7 +21,7 @@ struct OnboardingReadyStep: View {
     var body: some View {
         ViewThatFits(in: .vertical) {
             column.frame(maxHeight: .infinity)
-            ScrollView { column }.scrollBounceBehavior(.basedOnSize)
+            ScrollView { column }.mokunScrollCue()
         }
     }
 

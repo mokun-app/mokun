@@ -161,6 +161,7 @@ struct OnboardingKeyDialog: View {
                     }
                 }
             }
+            .mokunScrollCue()
             .frame(height: min(CGFloat(providers.availableModels.count) * Self.modelRowHeight, Self.checklistMaxHeight))
             .background(RoundedRectangle(cornerRadius: MokunRadius.control, style: .continuous).fill(MokunTheme.panelBackground))
             .overlay(RoundedRectangle(cornerRadius: MokunRadius.control, style: .continuous).stroke(MokunTheme.borderSoft, lineWidth: 1))

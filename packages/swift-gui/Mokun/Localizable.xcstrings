@@ -45250,40 +45250,6 @@
         }
       }
     },
-    "Mokun also finds models you put there" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun findet auch Modelle, die du selbst hineinlegst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun también encuentra los modelos que pongas ahí"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mokun trouve aussi les modèles que vous y placez"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自分で置いたモデルも Mokun が見つけます"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你自己放入的模型 Mokun 也能找到"
-          }
-        }
-      }
-    },
     "Mokun also picks up skills from .mokun/skills and .claude/skills in the project, and from ~/.claude/skills, ~/.cursor/skills, ~/.agents and ~/.config/mokun/skills." : {
       "localizations" : {
         "de" : {
@@ -90553,40 +90519,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本地可靠性等级"
-          }
-        }
-      }
-    },
-    "Local, on your network or hosted" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokal, im Netzwerk oder gehostet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local, en tu red o alojado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En local, sur votre réseau ou hébergé"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ローカル、ネットワーク上、またはホスティング"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本地、局域网或托管"
           }
         }
       }
@@ -169657,36 +169589,37 @@
         }
       }
     },
-    "Mokun runs it on this Mac · powered by llama.cpp" : {
+    "powered by llama.cpp" : {
+      "comment" : "Last part of a line about a local model: what runs it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun führt es auf diesem Mac aus · mit llama.cpp"
+            "value" : "mit llama.cpp"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun lo ejecuta en este Mac · con llama.cpp"
+            "value" : "con llama.cpp"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun l’exécute sur ce Mac · avec llama.cpp"
+            "value" : "avec llama.cpp"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mokun がこの Mac で実行 · llama.cpp を使用"
+            "value" : "llama.cpp を使用"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由 Mokun 在这台 Mac 上运行 · 基于 llama.cpp"
+            "value" : "基于 llama.cpp"
           }
         }
       }

@@ -56,7 +56,7 @@ struct OnboardingConnectStep: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionLabel(String(localized: "Apps"))
             if connectors.showAddPanel {
-                ScrollView(.vertical, showsIndicators: false) { customPanel }
+                ScrollView(.vertical) { customPanel }.mokunScrollCue()
             } else {
                 SettingsSearchField(
                     prompt: connectors.remoteConnectors.isEmpty
@@ -79,7 +79,7 @@ struct OnboardingConnectStep: View {
     }
 
     private var grid: some View {
-        ScrollView(.vertical, showsIndicators: true) {
+        ScrollView(.vertical) {
             if visible.isEmpty {
                 Text(connectors.catalog.isEmpty ? String(localized: "Loading connectors…") : String(localized: "No connector matches your search."))
                     .font(MokunType.chrome(MokunType.body))
@@ -93,6 +93,7 @@ struct OnboardingConnectStep: View {
                 .padding(.vertical, 2)
             }
         }
+        .mokunScrollCue()
     }
 
     private func tile(_ entry: McpConnectorCatalogEntry) -> some View {

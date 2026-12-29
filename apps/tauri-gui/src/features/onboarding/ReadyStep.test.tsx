@@ -172,7 +172,6 @@ describe("CloudColumn ChatGPT sign-in row", () => {
         cloud={cloud}
         keyPresent={{}}
         chatgptSignedIn={false}
-        showAll={false}
         onAddKey={onAddKey}
       />
     );
@@ -189,10 +188,17 @@ describe("CloudColumn ChatGPT sign-in row", () => {
         cloud={cloud}
         keyPresent={{}}
         chatgptSignedIn={false}
-        showAll
         onAddKey={vi.fn()}
       />
     );
-    expect(screen.getAllByRole("listitem")).toHaveLength(cloud.length);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: uiText("onboarding.model.allCount", { count: cloud.length })
+      })
+    );
+    const names = screen.getAllByRole("listitem").map((row) => row.textContent ?? "");
+    expect(names).toHaveLength(cloud.length);
+    expect(names[0]).toContain("ChatGPT");
+    expect(names[1]).toContain("openrouter");
   });
 });

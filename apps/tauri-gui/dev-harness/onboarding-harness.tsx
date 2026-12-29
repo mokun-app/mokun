@@ -5,7 +5,9 @@
  * `step=welcome|model|bring|connect|you|terminal|ready` (or `view=settings-import`: the
  * Settings › Import data card, whose button opens the same chooser in a dialog), `theme=light|dark`,
  * `platform=windows|linux|macos` (the window controls and the wording of
- * "this computer"), `lang=<tag>` draws the UI in that language. The view
+ * "this computer"), `lang=<tag>` draws the UI in that language,
+ * `engine=beside|suggested|downloading|none|looking` what Mokun's own engine offers on the
+ * model step (`beside`: next to the running server; the others: no server runs). The view
  * fills the window, so open it in a 1000 × 680 viewport. Invented data: a
  * running LM Studio with one model, Ollama not running, 24 providers, a few
  * connectors with one connected; every action is a stub.
@@ -30,7 +32,13 @@ import {
 import type { ProviderEntry } from "../src/features/providers/provider-catalog.js";
 import type { LocalServer } from "../src/features/providers/local-servers.js";
 import { StandaloneWindowChrome } from "../src/features/shell/StandaloneWindowChrome.js";
-import { emptyLibrary, makers } from "../src/test/fixtures/local-models.js";
+import {
+  emptyLibrary,
+  engineOff,
+  makers,
+  runningDownload
+} from "../src/test/fixtures/local-models.js";
+import type { LocalEngineStatus } from "../src/domain/local-engine.js";
 import { setUiPlatform } from "../src/ui/ui-platform.js";
 import { paletteFor, type ThemeMode } from "../src/ui/theme/tokens.js";
 import "../src/ui/theme/globals.css";
@@ -73,6 +81,17 @@ const OLLAMA: LocalServer = {
   status: "not-running",
   models: []
 };
+
+const ENGINES: Readonly<Record<string, LocalEngineStatus>> = {
+  beside: engineOff,
+  suggested: engineOff,
+  downloading: { ...engineOff, downloads: [runningDownload] },
+  none: { ...engineOff, suggestions: { phase: "ready", complete: true } },
+  looking: { ...engineOff, suggestions: { phase: "looking" } }
+};
+const engineParam = params.get("engine") ?? "";
+const engine = ENGINES[engineParam] ?? null;
+const serverRuns = engine === null || engineParam === "beside";
 
 const provider = (id: string, name: string, description: string, extra = {}): ProviderEntry => ({
   id,
@@ -214,7 +233,10 @@ const deps: OnboardingDeps = {
     list: async () => PROVIDERS,
     test: async () => ({ ok: true, message: "" }),
     getModels: async () => ({ ok: true, models: [] }),
-    discoverLocalServers: async () => [LM_STUDIO, OLLAMA],
+    discoverLocalServers: async () => [
+      serverRuns ? LM_STUDIO : { ...LM_STUDIO, status: "not-running", models: [] },
+      OLLAMA
+    ],
     localModels: {
       library: async () => emptyLibrary,
       makers: async () => makers,
@@ -277,6 +299,7 @@ if (params.get("view") === "settings-import") {
         mode={mode}
         deps={deps}
         initialStep={step}
+        localEngine={engine}
         {...(step === "ready" ? { initialPicks: CONFIGURED } : {})}
         onFinish={() => undefined}
       />

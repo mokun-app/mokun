@@ -35,7 +35,7 @@ struct TableBlock: View {
     @State private var isHovering = false
     @State private var containerWidth: CGFloat = 0
     @State private var layoutMemo = TableLayoutMemo()
-    @State private var scrollExtent = HorizontalStripExtent()
+    @State private var scrollExtent = ScrollEdgeExtent()
 
     private var tableSurface: Color {
         MokunTheme.windowBackground
@@ -64,8 +64,8 @@ struct TableBlock: View {
                 }
                 .background(tableSurface)
                 .scrollIndicators(isHovering ? .visible : .hidden, axes: .horizontal)
-                .onHorizontalStripExtentChange { scrollExtent = $0 }
-                .horizontalStripFade(scrollExtent, animation: MokunMotion.quick)
+                .onScrollEdgeExtentChange(.horizontal) { scrollExtent = $0 }
+                .scrollEdgeFade(scrollExtent, axis: .horizontal, animation: MokunMotion.quick)
             } else {
                 tableGrid(layout: layout, scrolls: scrolls, widths: widths)
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { paletteFor, radii, withAlpha, type ThemeMode, sizeStyle } from "../../ui/theme/tokens.js";
 import { modelLabel } from "./model-label.js";
 import { uiText } from "../../i18n/ui-text.js";
+import { ScrollArea } from "../../ui/primitives/ScrollArea.js";
 import { TextField } from "../../ui/primitives/TextField.js";
 
 export function ModelChecklist({
@@ -49,39 +50,39 @@ export function ModelChecklist({
         role="group"
         aria-label={uiText("onboarding.model.modal.modelsTitle")}
         style={{
-          maxHeight: 240,
-          overflowY: "auto",
           borderRadius: radii.control,
           boxShadow: `inset 0 0 0 1px ${withAlpha(palette.borderSoft, 0.9)}`
         }}
       >
-        {shown.map((model) => (
-          <label
-            key={model}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              padding: "8px 12px",
-              ...sizeStyle("bodySmall"),
-              color: palette.ink,
-              cursor: "default"
-            }}
-          >
-            <input
-              type="checkbox"
-              className="cx-checkbox"
-              checked={checked.has(model)}
-              onChange={() => toggle(model)}
-            />
-            <span
-              style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
-              title={model}
+        <ScrollArea style={{ maxHeight: 240 }}>
+          {shown.map((model) => (
+            <label
+              key={model}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                padding: "8px 12px",
+                ...sizeStyle("bodySmall"),
+                color: palette.ink,
+                cursor: "default"
+              }}
             >
-              {modelLabel(model)}
-            </span>
-          </label>
-        ))}
+              <input
+                type="checkbox"
+                className="cx-checkbox"
+                checked={checked.has(model)}
+                onChange={() => toggle(model)}
+              />
+              <span
+                style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                title={model}
+              >
+                {modelLabel(model)}
+              </span>
+            </label>
+          ))}
+        </ScrollArea>
       </div>
     </section>
   );

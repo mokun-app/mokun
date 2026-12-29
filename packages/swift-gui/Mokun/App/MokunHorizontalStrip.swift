@@ -12,7 +12,7 @@ struct MokunHorizontalStrip<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     @State private var position = ScrollPosition(edge: .leading)
-    @State private var extent = HorizontalStripExtent()
+    @State private var extent = ScrollEdgeExtent()
     @State private var wheel = HorizontalWheelRouter()
 
     var body: some View {
@@ -20,11 +20,11 @@ struct MokunHorizontalStrip<Content: View>: View {
             content()
         }
         .scrollPosition($position)
-        .onHorizontalStripExtentChange { next in
+        .onScrollEdgeExtentChange(.horizontal) { next in
             extent = next
             wheel.extent = next
         }
-        .horizontalStripFade(extent, width: fadeWidth, animation: MokunMotion.quick)
+        .scrollEdgeFade(extent, axis: .horizontal, width: fadeWidth, animation: MokunMotion.quick)
         .onHover { wheel.isHovering = $0 }
         .onAppear {
             let position = $position
@@ -40,7 +40,7 @@ struct MokunHorizontalStrip<Content: View>: View {
 @MainActor
 final class HorizontalWheelRouter {
     var isHovering = false
-    var extent = HorizontalStripExtent()
+    var extent = ScrollEdgeExtent()
     var scrollTo: ((CGFloat) -> Void)?
     private var monitor: Any?
 

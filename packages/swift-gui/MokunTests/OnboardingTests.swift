@@ -503,6 +503,14 @@ final class OnboardingSnapshotTests: XCTestCase {
     ]}
     """
 
+    /// The two servers that are always listed, both off: the longest local column.
+    private static let stoppedServersJSON = """
+    {"servers":[
+      {"kind":"lmstudio","name":"LM Studio","baseUrl":"http://localhost:1234/v1","always":true,"status":"not-running","models":[]},
+      {"kind":"ollama","name":"Ollama","baseUrl":"http://localhost:11434/v1","always":true,"status":"not-running","models":[]}
+    ]}
+    """
+
     private static let connectors: [(id: String, title: String, subtitle: String, symbol: String)] = [
         ("tideboard", "Tideboard", "Issues, pull requests, code", "square.stack.3d.up"),
         ("lanternchat", "Lantern Chat", "Channels and messages", "bubble.left.and.bubble.right"),
@@ -667,7 +675,7 @@ final class OnboardingSnapshotTests: XCTestCase {
         ]
         for item in cases {
             let model = try await seededModel(item.step, configured: false)
-            if !item.server { model.localServers.apply(try LocalModelFixtures.decode(#"{"servers":[]}"#)) }
+            if !item.server { model.localServers.apply(try LocalModelFixtures.decode(Self.stoppedServersJSON)) }
             var state = try PreviewFixtures.decodeAgentState()
             state.localEngine = item.status
             api.currentState = state
@@ -676,6 +684,12 @@ final class OnboardingSnapshotTests: XCTestCase {
             model.localModels.load(fake)
             await model.localModels.waitUntilIdle()
             try await render("onboarding-engine-\(item.name)", to: dir, size: OnboardingWindowSpec.size) { OnboardingView(previewModel: model) }
+            guard item.name == "suggested" else { continue }
+            try await render("onboarding-engine-all-providers", to: dir, size: OnboardingWindowSpec.size) {
+                OnboardingModelStep(model: model, retry: {}, showsAllProviders: true)
+                    .padding(.top, OnboardingMetrics.barHeight)
+                    .padding(.bottom, OnboardingMetrics.footerHeight)
+            }
         }
     }
 

@@ -1295,7 +1295,7 @@ describe("design-token hygiene", () => {
   const RAW_HORIZONTAL_SCROLLERS: Readonly<Record<string, { count: number; reason: string }>> = {
     "features/chat/MarkdownBlocks.tsx": {
       count: 1,
-      reason: "table body, content of the answer (edge fade via useStripFade, no wheel mapping)"
+      reason: "table body, content of the answer (edge fade via useEdgeFade, no wheel mapping)"
     },
     "features/chat/MarkdownCodeBlock.tsx": { count: 1, reason: "code lines" },
     "features/chat/HtmlSnippetBlock.tsx": { count: 1, reason: "code lines" },

@@ -49,9 +49,16 @@ export function offerTitle(offer: LocalModelOffer): string {
   }
 }
 
+/** What the model reads and, once on a card, what Mokun's engine is built on; Settings has that in its header. */
+function modelLine(images: boolean, place: OfferPlace, download: string | null = null): string {
+  const builtOn = place === "onboarding" ? uiText("localModels.offer.builtOn") : null;
+  return [readsText(images), download, builtOn].filter((part) => part !== null).join(" · ");
+}
+
 /** The line under the title; a download draws its bar there instead. */
 export function offerLine(
   offer: Exclude<LocalModelOffer, { kind: "downloading" }>,
+  place: OfferPlace,
   library: LocalLibraryView | null
 ): { text: string; warns: boolean } {
   const line = (text: string, warns = false): { text: string; warns: boolean } => ({ text, warns });
@@ -69,7 +76,7 @@ export function offerLine(
           : uiText("localModels.offer.noneDetail")
       );
     case "installed":
-      return line(readsText(offer.model.images));
+      return line(modelLine(offer.model.images, place));
     case "suggested": {
       const size = diskSize(offer.suggestion.downloadBytes);
       return library && lacksSpace(offer.suggestion, library)
@@ -78,16 +85,13 @@ export function offerLine(
             true
           )
         : line(
-            `${readsText(offer.suggestion.images)} · ${uiText("localModels.text.download", { size })}`
+            modelLine(offer.suggestion.images, place, uiText("localModels.text.download", { size }))
           );
     }
   }
 }
 
-/**
- * The quiet line at the foot. Who runs the model is said once per screen:
- * Settings has it in the page's header and shows what the model takes instead.
- */
+/** The quiet line at the foot: what to do meanwhile, or in Settings what the model takes. */
 export function offerNote(
   offer: LocalModelOffer,
   place: OfferPlace,
@@ -96,16 +100,14 @@ export function offerNote(
   switch (offer.kind) {
     case "none":
     case "unreachable":
+    case "looking":
+    case "installed":
       return null;
     case "downloading": {
       const moves = offer.download.phase === "running" || offer.download.phase === "waiting";
       return place === "onboarding" && moves ? uiText("localModels.offer.goAhead") : null;
     }
-    case "looking":
-    case "installed":
-      return place === "onboarding" ? uiText("localModels.offer.runsHere") : null;
     case "suggested":
-      if (place === "onboarding") return uiText("localModels.offer.runsHere");
-      return library ? takesText(offer.suggestion, library) : null;
+      return place === "settings" && library ? takesText(offer.suggestion, library) : null;
   }
 }

@@ -1,13 +1,17 @@
 /**
  * One row of an onboarding list card: a leading mark, name and a line of
  * detail, and the row's action on the right. Rows of one card are separated
- * by an inset hairline (`OnboardingList`).
+ * by an inset hairline (`OnboardingList`); a card may end in a footer row that
+ * stays in place while its rows scroll.
  */
 
+import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Divider } from "../../ui/primitives/Divider.js";
-import { Children, Fragment, type JSX, type ReactNode } from "react";
+import { ScrollArea } from "../../ui/primitives/ScrollArea.js";
+import { Children, Fragment, type CSSProperties, type JSX, type ReactNode } from "react";
 import {
   fontStacks,
+  iconSizes,
   paletteFor,
   radii,
   withAlpha,
@@ -15,39 +19,118 @@ import {
   sizeStyle
 } from "../../ui/theme/tokens.js";
 
+/**
+ * What a scrolling card keeps on a small screen: three rows and a cut one, and its footer.
+ * @provenance design
+ */
+const FILLED_LIST_MIN_HEIGHT = 230;
+
+/** A row's texts wrap once in a narrow card; a longer one is cut there. */
+const twoLines: CSSProperties = {
+  display: "-webkit-box",
+  WebkitLineClamp: 2,
+  WebkitBoxOrient: "vertical",
+  overflow: "hidden",
+  overflowWrap: "anywhere"
+};
+
+/** The card's rows with the hairlines between them. */
+function rowsOf(mode: ThemeMode, children: ReactNode): ReactNode {
+  return Children.toArray(children).map((row, index) => (
+    <Fragment key={index}>
+      {index > 0 ? <Divider mode={mode} strength="section" style={{ margin: "0 16px" }} /> : null}
+      {row}
+    </Fragment>
+  ));
+}
+
 export function OnboardingList({
   mode,
   children,
-  label
+  label,
+  footer,
+  fills = false
 }: {
   mode: ThemeMode;
   children: ReactNode;
   label?: string;
+  /** The card's last row, outside the list (what shows more or fewer of it). */
+  footer?: ReactNode;
+  /** The card takes the height its column leaves and scrolls its rows inside. */
+  fills?: boolean;
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const rows = Children.toArray(children);
+  const rows = (
+    <div role="list" aria-label={label} style={{ display: "flex", flexDirection: "column" }}>
+      {rowsOf(mode, children)}
+    </div>
+  );
   return (
     <div
-      role="list"
-      aria-label={label}
       style={{
         display: "flex",
         flexDirection: "column",
         minWidth: 0,
+        ...(fills ? { flex: "1 1 0", minHeight: FILLED_LIST_MIN_HEIGHT } : {}),
         background: palette.panelBackground,
         borderRadius: radii.card,
         boxShadow: `inset 0 0 0 1px ${withAlpha(palette.borderSoft, 0.9)}`
       }}
     >
-      {rows.map((row, index) => (
-        <Fragment key={index}>
-          {index > 0 ? (
-            <Divider mode={mode} strength="section" style={{ margin: "0 16px" }} />
-          ) : null}
-          {row}
-        </Fragment>
-      ))}
+      {fills ? (
+        <ScrollArea style={{ flex: "1 1 0", margin: "1px 1px 0" }}>{rows}</ScrollArea>
+      ) : (
+        rows
+      )}
+      {footer ? (
+        <>
+          <Divider mode={mode} strength="section" style={{ margin: fills ? 0 : "0 16px" }} />
+          {footer}
+        </>
+      ) : null}
     </div>
+  );
+}
+
+/** A card's last row: the one way on from its list (more of it, or one of your own). */
+export function OnboardingListButton({
+  mode,
+  label,
+  expanded,
+  onClick
+}: {
+  mode: ThemeMode;
+  label: string;
+  /** Set where the row opens and closes the list above it. */
+  expanded?: boolean;
+  onClick: () => void;
+}): JSX.Element {
+  return (
+    <button
+      type="button"
+      className="cx-hover-row"
+      aria-expanded={expanded}
+      onClick={onClick}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 6,
+        flexShrink: 0,
+        height: 40,
+        border: "none",
+        borderRadius: `0 0 ${radii.card}px ${radii.card}px`,
+        background: "transparent",
+        cursor: "default",
+        ...sizeStyle("bodySmall", "semibold"),
+        color: paletteFor(mode).accent
+      }}
+    >
+      {label}
+      {expanded === undefined ? null : (
+        <PhosphorGlyph id={expanded ? "caret-up" : "caret-down"} size={iconSizes.chevron} />
+      )}
+    </button>
   );
 }
 
@@ -71,7 +154,7 @@ export function OnboardingRow({
   return (
     <div
       role="listitem"
-      style={{ display: "flex", flexDirection: "column", gap: 10, padding: "12px 16px" }}
+      style={{ display: "flex", flexDirection: "column", gap: 10, padding: "8px 16px" }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
         <span
@@ -96,9 +179,7 @@ export function OnboardingRow({
               fontFamily: fontStacks.chrome,
               ...sizeStyle("sectionTitle", "semibold"),
               color: palette.ink,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
+              ...twoLines
             }}
           >
             {title}
@@ -108,9 +189,7 @@ export function OnboardingRow({
               style={{
                 ...sizeStyle("bodySmall"),
                 color: palette.inkSecondary,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap"
+                ...twoLines
               }}
             >
               {detail}

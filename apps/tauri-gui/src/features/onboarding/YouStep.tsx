@@ -12,6 +12,7 @@ import {
 import { uiText } from "../../i18n/ui-text.js";
 import { SegmentedControl } from "../../ui/primitives/SegmentedControl.js";
 import { TextField } from "../../ui/primitives/TextField.js";
+import { ScrollArea } from "../../ui/primitives/ScrollArea.js";
 import { paletteFor, radii, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { TextBlock } from "../personalization/AboutYouCard.js";
 import { AnswerPreview } from "../personalization/AnswerPreview.js";
@@ -42,6 +43,36 @@ function Field({
   );
 }
 
+/** The sample outgrows the column: it scrolls in a card as tall as the fields beside it. */
+function SampleCard({
+  mode,
+  value
+}: {
+  mode: ThemeMode;
+  value: PersonalizationModel["value"];
+}): JSX.Element {
+  const palette = paletteFor(mode);
+  return (
+    <div style={{ position: "relative", alignSelf: "stretch", minHeight: 0 }}>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          flexDirection: "column",
+          borderRadius: radii.card,
+          background: palette.panelBackground,
+          boxShadow: `inset 0 0 0 1px ${palette.borderSoft}`
+        }}
+      >
+        <ScrollArea>
+          <AnswerPreview mode={mode} picks={value} framed={false} />
+        </ScrollArea>
+      </div>
+    </div>
+  );
+}
+
 export function YouStep({
   mode,
   model
@@ -50,7 +81,6 @@ export function YouStep({
   model: PersonalizationModel;
 }): JSX.Element {
   const { value, update } = model;
-  const palette = paletteFor(mode);
   const nameId = useId();
   const pick = <T extends string>(
     label: string,
@@ -134,21 +164,7 @@ export function YouStep({
             onChange={(aboutUser) => update({ aboutUser }, { debounce: true })}
           />
         </div>
-        {/* The sample outgrows the column: it scrolls in a card as tall as the fields beside it. */}
-        <div style={{ position: "relative", alignSelf: "stretch", minHeight: 0 }}>
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              overflowY: "auto",
-              borderRadius: radii.card,
-              background: palette.panelBackground,
-              boxShadow: `inset 0 0 0 1px ${palette.borderSoft}`
-            }}
-          >
-            <AnswerPreview mode={mode} picks={value} framed={false} />
-          </div>
-        </div>
+        <SampleCard mode={mode} value={value} />
       </div>
     </>
   );

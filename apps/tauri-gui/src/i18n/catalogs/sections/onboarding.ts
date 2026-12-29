@@ -42,9 +42,6 @@ const en = {
     howToInstall: "Install",
     inUse: "In use",
     custom: {
-      name: "OpenAI-compatible server",
-      detail: "Local, on your network or hosted",
-      add: "Add",
       title: "Add an OpenAI-compatible server",
       nameLabel: "Name (optional)",
       urlInvalid: "Enter a full address that starts with http:// or https://."
@@ -194,9 +191,6 @@ export const onboarding: SectionCatalogs<typeof en> = {
       howToInstall: "Installieren",
       inUse: "Aktiv",
       custom: {
-        name: "OpenAI-kompatibler Server",
-        detail: "Lokal, im Netzwerk oder gehostet",
-        add: "Hinzufügen",
         title: "OpenAI-kompatiblen Server hinzufügen",
         nameLabel: "Name (optional)",
         urlInvalid: "Gib eine vollständige Adresse ein, die mit http:// oder https:// beginnt."
@@ -339,15 +333,12 @@ export const onboarding: SectionCatalogs<typeof en> = {
         running: "En ejecución",
         context: "{{count}}k de contexto",
         loadModel: "En ejecución, carga un modelo en {{name}}",
-        notRunning: "No está en ejecución"
+        notRunning: "Detenido"
       },
       checkAgain: "Comprobar de nuevo",
       howToInstall: "Instalar",
       inUse: "En uso",
       custom: {
-        name: "Servidor compatible con OpenAI",
-        detail: "Local, en tu red o alojado",
-        add: "Añadir",
         title: "Añadir un servidor compatible con OpenAI",
         nameLabel: "Nombre (opcional)",
         urlInvalid: "Introduce una dirección completa que empiece por http:// o https://."
@@ -499,9 +490,6 @@ export const onboarding: SectionCatalogs<typeof en> = {
       howToInstall: "Installer",
       inUse: "Utilisé",
       custom: {
-        name: "Serveur compatible OpenAI",
-        detail: "Local, sur votre réseau ou hébergé",
-        add: "Ajouter",
         title: "Ajouter un serveur compatible OpenAI",
         nameLabel: "Nom (facultatif)",
         urlInvalid: "Saisissez une adresse complète commençant par http:// ou https://."
@@ -651,9 +639,6 @@ export const onboarding: SectionCatalogs<typeof en> = {
       howToInstall: "インストール",
       inUse: "使用中",
       custom: {
-        name: "OpenAI 互換サーバ",
-        detail: "ローカル、ネットワーク上、またはホスト型",
-        add: "追加",
         title: "OpenAI 互換サーバを追加",
         nameLabel: "名前（任意）",
         urlInvalid: "http:// または https:// で始まる完全なアドレスを入力してください。"
@@ -797,9 +782,6 @@ export const onboarding: SectionCatalogs<typeof en> = {
       howToInstall: "安装",
       inUse: "使用中",
       custom: {
-        name: "兼容 OpenAI 的服务器",
-        detail: "本地、网络中或托管",
-        add: "添加",
         title: "添加兼容 OpenAI 的服务器",
         nameLabel: "名称（可选）",
         urlInvalid: "请输入以 http:// 或 https:// 开头的完整地址。"

@@ -53,12 +53,6 @@ struct LocalModelOfferCard: View {
                     .padding(.horizontal, 20)
                     .padding(.bottom, 12)
             }
-            if let folder = targetFolder {
-                MokunDivider().padding(.horizontal, 20)
-                folderLine(folder)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-            }
             if note != nil || suggestion != nil {
                 MokunDivider().padding(.horizontal, 20)
                 footer
@@ -125,7 +119,7 @@ struct LocalModelOfferCard: View {
                     ))
                 }
             } else {
-                detail("\(LocalModelText.what(images: suggestion.images)) · \(LocalModelText.download(suggestion.downloadBytes))")
+                detail(modelLine(images: suggestion.images, download: LocalModelText.download(suggestion.downloadBytes)))
             }
         case .downloading(let download):
             VStack(alignment: .leading, spacing: 6) {
@@ -140,8 +134,15 @@ struct LocalModelOfferCard: View {
             }
             .padding(.top, 2)
         case .installed(let model, _):
-            detail(LocalModelText.what(images: model.images))
+            detail(modelLine(images: model.images))
         }
+    }
+
+    /// What the model reads and, once on a card, what Mokun's engine is built on; Settings has that in its header.
+    private func modelLine(images: Bool, download: String? = nil) -> String {
+        let builtOn = place == .onboarding
+            ? String(localized: "powered by llama.cpp", comment: "Last part of a line about a local model: what runs it") : nil
+        return [LocalModelText.what(images: images), download, builtOn].compactMap(\.self).joined(separator: " · ")
     }
 
     private func detail(_ text: String) -> some View {
@@ -207,41 +208,37 @@ struct LocalModelOfferCard: View {
             MokunSymbolImage(name: "folder", pointSize: MokunIconSize.toolbar, weight: .medium)
                 .foregroundStyle(MokunTheme.inkSecondary)
                 .accessibilityHidden(true)
-            Text("Model folder", comment: "Where a model that is downloaded will be kept")
-                .font(MokunType.chrome(MokunType.bodySmall, weight: .semibold))
-                .foregroundStyle(MokunTheme.ink)
-            Text(verbatim: "\(LocalModelText.place(folder)) · \(String(localized: "Mokun also finds models you put there"))")
+            Text(LocalModelText.place(folder))
                 .font(MokunType.chrome(MokunType.bodySmall))
                 .foregroundStyle(MokunTheme.inkSecondary)
                 .lineLimit(1)
                 .help(folder.path)
-            Spacer(minLength: 8)
             link(String(localized: "Change…"), action: onChooseFolder)
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Model folder", comment: "Where a model that is downloaded will be kept"))
     }
 
     // MARK: - Footer
 
-    /// Who runs it, said once: Settings has it in the page's header and shows what the model takes instead.
+    /// What to do meanwhile, or in Settings what the model takes.
     private var note: String? {
         switch offer {
-        case .none, .unreachable: return nil
+        case .none, .unreachable, .looking, .installed: return nil
         case .downloading(let download):
             guard place == .onboarding, download.phase == .running || download.phase == .waiting else { return nil }
             return String(localized: "Go ahead with the setup. Your first chat can start as soon as the model is here.")
-        case .looking, .suggested, .installed: break
-        }
-        switch place {
-        case .onboarding: return String(localized: "Mokun runs it on this Mac · powered by llama.cpp")
-        case .settings:
-            guard let suggestion, let total = local.library?.computer.totalMiB else { return nil }
+        case .suggested(let suggestion, _):
+            guard place == .settings, let total = local.library?.computer.totalMiB else { return nil }
             return LocalModelMemoryBar.words(suggestion.memory, totalMiB: total)
         }
     }
 
     private var footer: some View {
         HStack(spacing: 16) {
-            if let note {
+            if let folder = targetFolder {
+                folderLine(folder)
+            } else if let note {
                 Text(note)
                     .font(MokunType.chrome(MokunType.caption))
                     .foregroundStyle(MokunTheme.inkMuted)

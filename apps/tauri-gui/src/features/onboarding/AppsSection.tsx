@@ -9,6 +9,7 @@ import type { JSX } from "react";
 import { useMemo, useState } from "react";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Button } from "../../ui/primitives/Button.js";
+import { ScrollArea } from "../../ui/primitives/ScrollArea.js";
 import {
   paletteFor,
   radii,
@@ -157,9 +158,7 @@ export function AppsSection({
           {state.connectError}
         </div>
       ) : null}
-      <div
-        style={{ flex: 1, minHeight: 0, overflowY: "auto", margin: "0 -6px", padding: "2px 6px" }}
-      >
+      <ScrollArea style={{ flex: 1, margin: "0 -6px", padding: "2px 6px" }}>
         {state.error ? (
           <InlineError mode={mode} size="body">
             {state.error}
@@ -196,7 +195,7 @@ export function AppsSection({
             ))}
           </ul>
         )}
-      </div>
+      </ScrollArea>
       <CustomConnectorLink mode={mode} actions={deps.mcp} addCustom={state.addCustom} />
     </section>
   );

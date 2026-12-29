@@ -11,7 +11,7 @@ struct ImportFlowView: View {
     var topInset: CGFloat = 8
 
     var body: some View {
-        ScrollView(.vertical, showsIndicators: false) {
+        ScrollView(.vertical) {
             Group {
                 switch model.stage {
                 case .chooser: ImportChooserView(model: model)
@@ -26,6 +26,7 @@ struct ImportFlowView: View {
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity)
         }
+        .mokunScrollCue()
         .id(model.stage)
     }
 }

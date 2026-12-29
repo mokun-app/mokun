@@ -125,33 +125,23 @@ struct OnboardingLocalColumn: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(hasCardAbove ? String(localized: "Also on this Mac") : String(localized: "On this Mac"))
-                .font(MokunType.chrome(MokunType.caption, weight: .semibold))
-                .foregroundStyle(MokunTheme.inkSecondary)
-            VStack(spacing: 0) {
-                if !local.hasResult {
-                    lookingRow
-                    MokunDivider().padding(.horizontal, 16)
-                }
+            OnboardingListCard(title: hasCardAbove ? String(localized: "Also on this Mac") : String(localized: "On this Mac")) {
+                if !local.hasResult { lookingRow }
                 if let ownEngineRow, let detail = ownEngineDetail(ownEngineRow) {
                     OnboardingColumnRow(title: LocalEngineChoices.displayName, detail: detail) {
                         ProviderIconView(icon: ProviderIcon.resolve(providerId: LocalEngineChoices.providerId), size: MokunIconSize.prominent, isActive: true)
                     } trailing: {
                         OnboardingRowButton(title: String(localized: "Set up…")) { model.prefersOwnEngine = true }
                     }
-                    MokunDivider().padding(.horizontal, 16)
                 }
                 if let apps = otherApps {
                     OnboardingOtherAppsRow(local: model.localModels, providers: model.providers, apps: apps)
-                    MokunDivider().padding(.horizontal, 16)
                 }
-                ForEach(rows) { server in
-                    serverRow(server)
-                    MokunDivider().padding(.horizontal, 16)
-                }
-                customServerRow
+                ForEach(rows) { serverRow($0) }
+            } footer: {
+                OnboardingListButton(title: String(localized: "Add an OpenAI-compatible server")) { model.keyRequest = .customServer }
+                    .disabled(model.link != .ready)
             }
-            .onboardingPanel()
             if let message = local.errorMessage {
                 Text(message)
                     .font(MokunType.chrome(MokunType.bodySmall))
@@ -190,7 +180,7 @@ struct OnboardingLocalColumn: View {
             trailing(server, state: state, isLive: isLive)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.vertical, 8)
         .accessibilityElement(children: .contain)
     }
 
@@ -256,20 +246,5 @@ struct OnboardingLocalColumn: View {
         guard let providerId = server.builtInProviderId,
               let docs = apiService.cachedProviderCatalog.first(where: { $0.id == providerId })?.docsUrl else { return nil }
         return URL(string: docs)
-    }
-
-    // MARK: - Any OpenAI-compatible server
-
-    private var customServerRow: some View {
-        OnboardingColumnRow(
-            title: String(localized: "OpenAI-compatible server"),
-            detail: String(localized: "Local, on your network or hosted")
-        ) {
-            MokunSymbolImage(name: "plus", pointSize: MokunIconSize.toolbar, weight: .medium)
-                .foregroundStyle(MokunTheme.inkSecondary)
-        } trailing: {
-            OnboardingRowButton(title: String(localized: "Add")) { model.keyRequest = .customServer }
-                .disabled(model.link != .ready)
-        }
     }
 }

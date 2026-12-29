@@ -8,13 +8,13 @@ struct CompanionHorizontalStrip<Content: View>: View {
     var fadeWidth: CGFloat = 32
     @ViewBuilder let content: () -> Content
 
-    @State private var extent = HorizontalStripExtent()
+    @State private var extent = ScrollEdgeExtent()
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             content()
         }
-        .onHorizontalStripExtentChange { extent = $0 }
-        .horizontalStripFade(extent, width: fadeWidth, animation: CompanionMotion.quick)
+        .onScrollEdgeExtentChange(.horizontal) { extent = $0 }
+        .scrollEdgeFade(extent, axis: .horizontal, width: fadeWidth, animation: CompanionMotion.quick)
     }
 }

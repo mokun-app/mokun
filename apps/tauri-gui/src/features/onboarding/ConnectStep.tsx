@@ -1,6 +1,7 @@
 /** Step 4: the apps Mokun can use, and which large tools it loads up front. */
 
 import type { JSX } from "react";
+import { ScrollArea } from "../../ui/primitives/ScrollArea.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { AppsSection } from "./AppsSection.js";
@@ -38,9 +39,9 @@ export function ConnectStep({
         }}
       >
         <AppsSection mode={mode} deps={deps} onConnected={onConnected} />
-        <div style={{ minHeight: 0, overflowY: "auto" }}>
+        <ScrollArea>
           <LargeToolsSection mode={mode} tools={tools} />
-        </div>
+        </ScrollArea>
       </div>
     </>
   );

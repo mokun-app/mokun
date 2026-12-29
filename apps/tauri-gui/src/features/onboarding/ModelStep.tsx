@@ -1,24 +1,22 @@
 /**
  * Step 2: who does the thinking. A hero card for the local server that runs
  * with models, else for the model Mokun suggests for its own engine, then two
- * columns — the other local servers and the cloud providers — and "All N
- * providers" for the full catalog (the step scrolls then). Its one primary button is the hero's.
+ * columns in a fixed order: the other local servers, the cloud providers. Its
+ * one primary button is the hero's.
  */
 
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import { useState } from "react";
 import { secretFieldForProvider } from "../../domain/provider-credentials.js";
-import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
-import { Button } from "../../ui/primitives/Button.js";
 import { InlineError } from "../../ui/primitives/InlineError.js";
-import { iconSizes, paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
+import { paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { LOCAL_ENGINE_NAME, LOCAL_ENGINE_PROVIDER } from "../local-models/local-model-actions.js";
 import { LocalModelOfferCard } from "../local-models/LocalModelOfferCard.js";
 import type { LocalServer } from "../providers/local-servers.js";
 import { configuredProviderOf } from "../providers/custom-server.js";
 import { ChatgptSignInDialog } from "./ChatgptSignInDialog.js";
-import { CloudColumn, featuredProviders } from "./CloudColumn.js";
+import { CloudColumn } from "./CloudColumn.js";
 import { foundServer, orderLocalServers } from "./local-server-rows.js";
 import { LocalServersColumn } from "./LocalServersColumn.js";
 import { ModelHero } from "./ModelHero.js";
@@ -32,21 +30,42 @@ import type { KeyFlowTarget } from "./use-provider-key-flow.js";
 import { useLocalServers, type LocalServers } from "./use-local-servers.js";
 import { useOnboardingProviders, type OnboardingProviders } from "./use-onboarding-providers.js";
 
-function ColumnTitle({ mode, text }: { mode: ThemeMode; text: string }): JSX.Element {
+function Column({
+  mode,
+  title,
+  isEmpty = false,
+  children
+}: {
+  mode: ThemeMode;
+  title: string;
+  /** Nothing to list yet: the column keeps its place without a bare title. */
+  isEmpty?: boolean;
+  children: ReactNode;
+}): JSX.Element {
   return (
-    <h2
+    <section
       style={{
-        margin: 0,
-        ...sizeStyle("bodySmall", "semibold"),
-        color: paletteFor(mode).inkSecondary
+        display: "flex",
+        flexDirection: "column",
+        gap: 8,
+        visibility: isEmpty ? "hidden" : undefined
       }}
     >
-      {text}
-    </h2>
+      <h2
+        style={{
+          margin: 0,
+          ...sizeStyle("bodySmall", "semibold"),
+          color: paletteFor(mode).inkSecondary
+        }}
+      >
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }
 
-/** The other local servers and the cloud providers side by side, and the way to the full catalog. */
+/** The other local servers and the cloud providers side by side, down to the end of the step. */
 function ModelColumns({
   mode,
   deps,
@@ -69,87 +88,59 @@ function ModelColumns({
   onAddKey: (target: KeyFlowTarget) => void;
   onSignIn: (name: string) => void;
 }): JSX.Element {
-  const [showAll, setShowAll] = useState(false);
   const { offer } = engine.local;
   const others = orderLocalServers(local.servers ?? []).filter((server) => server !== found);
-  const moreProviders = providers.cloud.length > featuredProviders(providers.cloud).length;
   return (
-    <>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-          gap: 16,
-          alignItems: "start"
-        }}
+    <div
+      style={{
+        flex: "1 0 auto",
+        display: "grid",
+        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+        gap: 16
+      }}
+    >
+      <Column
+        mode={mode}
+        title={uiText(found || offer ? "onboarding.model.alsoLocal" : "onboarding.model.local")}
       >
-        <section
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 8,
-            // No good model runs here: the cloud comes first.
-            order: !found && offer?.kind === "none" ? 1 : 0
-          }}
-        >
-          <ColumnTitle
-            mode={mode}
-            text={uiText(found || offer ? "onboarding.model.alsoLocal" : "onboarding.model.local")}
-          />
-          <LocalServersColumn
-            mode={mode}
-            local={local}
-            servers={others}
-            providers={providers}
-            deps={deps}
-            onAddServer={() => onAddKey({ kind: "server", entry: providers.customServer })}
-            leading={ownEngineRows({
-              mode,
-              engine,
-              servers: local.servers ?? [],
-              serverLeads: found !== null,
-              onUse: onUseModel
-            })}
-          />
-        </section>
-        <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <ColumnTitle mode={mode} text={uiText("onboarding.model.cloud")} />
-          <CloudColumn
-            mode={mode}
-            cloud={providers.cloud}
-            keyPresent={providers.keyPresent}
-            chatgptSignedIn={providers.chatgptSignedIn}
-            showAll={showAll}
-            onAddKey={(entry) =>
-              entry.signIn === "chatgpt-plan"
-                ? onSignIn(entry.name)
-                : onAddKey({
-                    kind: "provider",
-                    entry,
-                    keySaved: providers.keyPresent[secretFieldForProvider(entry.id) ?? ""] === true
-                  })
-            }
-          />
-        </section>
-      </div>
-      {moreProviders ? (
-        <div style={{ alignSelf: "flex-end", marginTop: -10 }}>
-          <Button
-            mode={mode}
-            variant="ghost"
-            size="compact"
-            aria-expanded={showAll}
-            style={{ color: paletteFor(mode).accent }}
-            onClick={() => setShowAll((value) => !value)}
-          >
-            {showAll
-              ? uiText("onboarding.model.showFewer")
-              : uiText("onboarding.model.allCount", { count: providers.cloud.length })}
-            <PhosphorGlyph id={showAll ? "caret-up" : "caret-down"} size={iconSizes.chevron} />
-          </Button>
-        </div>
-      ) : null}
-    </>
+        <LocalServersColumn
+          mode={mode}
+          local={local}
+          servers={others}
+          providers={providers}
+          deps={deps}
+          onAddServer={() => onAddKey({ kind: "server", entry: providers.customServer })}
+          leading={ownEngineRows({
+            mode,
+            engine,
+            servers: local.servers ?? [],
+            serverLeads: found !== null,
+            onUse: onUseModel
+          })}
+        />
+      </Column>
+      <Column
+        mode={mode}
+        title={uiText("onboarding.model.cloud")}
+        isEmpty={providers.cloud.length === 0}
+      >
+        <CloudColumn
+          mode={mode}
+          cloud={providers.cloud}
+          keyPresent={providers.keyPresent}
+          chatgptSignedIn={providers.chatgptSignedIn}
+          onAddKey={(entry) =>
+            entry.signIn === "chatgpt-plan"
+              ? onSignIn(entry.name)
+              : onAddKey({
+                  kind: "provider",
+                  entry,
+                  keySaved: providers.keyPresent[secretFieldForProvider(entry.id) ?? ""] === true
+                })
+          }
+        />
+      </Column>
+    </div>
   );
 }
 

@@ -87,7 +87,6 @@
   "apps/tauri-gui/src/infrastructure/runtime/runtime-client.ts#SNAPSHOT_TIMEOUT_MS",
   "apps/tauri-gui/src/infrastructure/tauri/ready-line.ts#READY_LINE_MAX_BYTES",
   "apps/tauri-gui/src/infrastructure/tauri/ready-line.ts#READY_LINE_TIMEOUT_MS",
-  "apps/tauri-gui/src/ui/primitives/HorizontalStrip.tsx#STRIP_FADE_WIDTH",
   "apps/tauri-gui/src/ui/primitives/HorizontalStrip.tsx#STRIP_LINE_STEP",
   "apps/tauri-gui/src/ui/primitives/SettingsPaneCard.tsx#SETTINGS_ROW_INSET",
   "packages/host/src/gui/incognito-session-wiring.ts#SETTLE_PURGE_GRACE_MS",

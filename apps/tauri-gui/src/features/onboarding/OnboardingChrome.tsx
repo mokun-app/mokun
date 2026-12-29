@@ -5,6 +5,7 @@ import { SurfaceTransition } from "../shell/SurfaceTransition.js";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { Divider } from "../../ui/primitives/Divider.js";
+import { ScrollArea } from "../../ui/primitives/ScrollArea.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
 import {
   elevation,
@@ -237,18 +238,17 @@ export function StepFrame({
     <>
       <OnboardingStrip mode={mode} step={step} />
       <SurfaceTransition transitionKey={step}>
-        <main
+        <ScrollArea
+          as="main"
           style={{
             flex: 1,
-            minHeight: 0,
-            // Only open-ended content (the provider catalog, the import screens) outgrows
-            // the window; it scrolls here rather than the whole document under the controls.
-            overflowY: "auto",
+            // Every step fits the window; only the import screens and a small screen outgrow
+            // it, and scroll here rather than the whole document under the controls.
             boxSizing: "border-box",
-            padding: `${STRIP_HEIGHT - 20}px 64px 28px`,
+            padding: `${STRIP_HEIGHT - 28}px 64px 20px`,
             display: "flex",
             flexDirection: "column",
-            gap: 24
+            gap: 16
           }}
         >
           <OnboardingRuntimeNotice mode={mode} link={link} onRetry={onRetry} />
@@ -259,7 +259,7 @@ export function StepFrame({
               {children}
             </div>
           )}
-        </main>
+        </ScrollArea>
       </SurfaceTransition>
       <OnboardingFooter mode={mode} {...footer} />
     </>

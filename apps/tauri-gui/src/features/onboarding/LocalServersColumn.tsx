@@ -1,8 +1,8 @@
 /**
  * "Also on this computer": the model servers the runtime found besides the
  * hero (LM Studio and Ollama are always listed, the others only while they
- * answer) with their live status, and — always last — the OpenAI-compatible
- * server that opens the same dialog as a cloud key.
+ * answer) with their live status, and as the card's last row the way to add
+ * any OpenAI-compatible server, in the same dialog as a cloud key.
  */
 
 import { Spinner } from "../../ui/primitives/Spinner.js";
@@ -15,7 +15,13 @@ import { configuredProviderOf } from "../providers/custom-server.js";
 import type { LocalServer } from "../providers/local-servers.js";
 import type { OnboardingDeps } from "./onboarding-deps.js";
 import { localRowView } from "./local-server-rows.js";
-import { OnboardingList, OnboardingRow, StatusChip, StatusDot } from "./OnboardingRow.js";
+import {
+  OnboardingList,
+  OnboardingListButton,
+  OnboardingRow,
+  StatusChip,
+  StatusDot
+} from "./OnboardingRow.js";
 import type { LocalServers } from "./use-local-servers.js";
 import { useAdoptServer } from "./use-adopt-server.js";
 import type { OnboardingProviders } from "./use-onboarding-providers.js";
@@ -137,7 +143,17 @@ export function LocalServersColumn({
   leading: ReactNode;
 }): JSX.Element {
   return (
-    <OnboardingList mode={mode} label={uiText("onboarding.model.local")}>
+    <OnboardingList
+      mode={mode}
+      label={uiText("onboarding.model.local")}
+      footer={
+        <OnboardingListButton
+          mode={mode}
+          label={uiText("onboarding.model.custom.title")}
+          onClick={onAddServer}
+        />
+      }
+    >
       {leading}
       {local.servers === null ? (
         <OnboardingRow
@@ -166,17 +182,6 @@ export function LocalServersColumn({
           );
         })
       )}
-      <OnboardingRow
-        mode={mode}
-        leading={<PhosphorGlyph id="plus" size={iconSizes.toolbar} />}
-        title={uiText("onboarding.model.custom.name")}
-        detail={uiText("onboarding.model.custom.detail")}
-        trailing={
-          <Button mode={mode} variant="secondary" size="compact" onClick={onAddServer}>
-            {uiText("onboarding.model.custom.add")}
-          </Button>
-        }
-      />
     </OnboardingList>
   );
 }

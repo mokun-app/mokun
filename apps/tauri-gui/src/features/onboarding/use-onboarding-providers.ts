@@ -13,7 +13,7 @@ import { liveProviderIdFrom } from "../providers/provider-settings-model.js";
 import type { OnboardingDeps } from "./onboarding-deps.js";
 import type { ChosenModel } from "./onboarding-steps.js";
 
-/** The ChatGPT plan sign-in, then OpenRouter; the rest sit behind "Show all providers". */
+/** The ChatGPT plan sign-in, then OpenRouter; the rest sit behind "All N providers". */
 export const FEATURED_PROVIDER_IDS = ["chatgpt", "openrouter"] as const;
 
 const isCustomSlot = (entry: ProviderEntry): boolean =>

@@ -61,7 +61,6 @@ struct OnboardingStepStrip: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: OnboardingMetrics.barHeight)
-        .background(MokunTheme.sidebarBackground)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(
             String(localized: "Step \(step.rawValue + 1) of \(OnboardingStep.allCases.count)", comment: "Onboarding progress for VoiceOver")
@@ -130,7 +129,6 @@ struct OnboardingFooterBar<Trailing: View>: View {
         .padding(.horizontal, 28)
         .frame(maxWidth: .infinity)
         .frame(height: OnboardingMetrics.footerHeight)
-        .background(MokunTheme.sidebarBackground)
         .overlay(alignment: .top) { MokunDivider(strength: .section) }
     }
 }

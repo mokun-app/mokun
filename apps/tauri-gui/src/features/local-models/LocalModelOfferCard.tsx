@@ -141,37 +141,37 @@ function OfferAction({
 }
 
 /** Where the download will go, to be settled before it starts. */
-function FolderLine({ mode, local }: { mode: ThemeMode; local: LocalModels }): JSX.Element | null {
+function TargetFolder({
+  mode,
+  local
+}: {
+  mode: ThemeMode;
+  local: LocalModels;
+}): JSX.Element | null {
   const palette = paletteFor(mode);
   if (!local.library) return null;
   const folder = targetFolder(local.library);
   return (
-    <>
-      <Divider mode={mode} strength="section" style={{ margin: "0 24px" }} />
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          padding: "10px 24px",
-          ...sizeStyle("bodySmall"),
-          color: palette.inkSecondary
-        }}
-      >
-        <PhosphorGlyph id="folder" size={iconSizes.toolbar} />
-        <span style={{ ...sizeStyle("bodySmall", "semibold"), color: palette.ink }}>
-          {uiText("localModels.folders.one")}
-        </span>
-        <span title={folder.path} style={{ flex: 1, minWidth: 0 }}>
-          {`${placeText(folder)} · ${uiText("localModels.folders.findsYours")}`}
-        </span>
-        <SettingsAccentLink
-          mode={mode}
-          label={uiText("localModels.page.change")}
-          onClick={() => void local.chooseFolder("downloads")}
-        />
-      </div>
-    </>
+    <span
+      role="group"
+      aria-label={uiText("localModels.folders.one")}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 8,
+        whiteSpace: "nowrap",
+        ...sizeStyle("bodySmall"),
+        color: palette.inkSecondary
+      }}
+    >
+      <PhosphorGlyph id="folder" size={iconSizes.toolbar} />
+      <span title={folder.path}>{placeText(folder)}</span>
+      <SettingsAccentLink
+        mode={mode}
+        label={uiText("localModels.page.change")}
+        onClick={() => void local.chooseFolder("downloads")}
+      />
+    </span>
   );
 }
 
@@ -232,15 +232,12 @@ function SuggestionLinks({
 function OfferWords({
   mode,
   local,
+  place,
   offer
-}: {
-  mode: ThemeMode;
-  local: LocalModels;
-  offer: LocalModelOffer;
-}): JSX.Element {
+}: Omit<OfferCardProps, "onUse"> & { offer: LocalModelOffer }): JSX.Element {
   const palette = paletteFor(mode);
   const eyebrow = offerEyebrow(offer, local.prefersSmaller);
-  const line = offer.kind === "downloading" ? null : offerLine(offer, local.library);
+  const line = offer.kind === "downloading" ? null : offerLine(offer, place, local.library);
   return (
     <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
       {eyebrow ? (
@@ -278,6 +275,61 @@ function OfferWords({
   );
 }
 
+/** Below the hairline: where the download goes or a note, and the ways to another model. */
+function OfferFoot({
+  mode,
+  local,
+  place,
+  offer,
+  onFind
+}: Omit<OfferCardProps, "onUse"> & {
+  offer: LocalModelOffer;
+  onFind: () => void;
+}): JSX.Element | null {
+  const note = offerNote(offer, place, local.library);
+  const suggestion = offer.kind === "suggested" ? offer.suggestion : null;
+  if (!note && !suggestion) return null;
+  // Settings lists the folders below the card, and a drive without enough space is named above.
+  const asksWhere =
+    place === "onboarding" && suggestion !== null && !lacksSpace(suggestion, local.library);
+  return (
+    <>
+      <Divider mode={mode} strength="section" style={{ margin: "0 24px" }} />
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "6px 16px",
+          padding: "10px 24px"
+        }}
+      >
+        <span
+          style={{
+            flex: 1,
+            minWidth: asksWhere ? undefined : 0,
+            ...sizeStyle("caption"),
+            color: paletteFor(mode).inkMuted
+          }}
+        >
+          {asksWhere ? <TargetFolder mode={mode} local={local} /> : note}
+        </span>
+        {suggestion ? (
+          <span style={{ display: "flex", gap: 16 }}>
+            <SuggestionLinks
+              mode={mode}
+              local={local}
+              place={place}
+              suggestion={suggestion}
+              onFind={onFind}
+            />
+          </span>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
 /** Nothing until there is an offer. */
 export function LocalModelOfferCard({
   mode,
@@ -289,12 +341,7 @@ export function LocalModelOfferCard({
   const [finds, setFinds] = useState(false);
   const { offer } = local;
   if (!offer) return null;
-  const note = offerNote(offer, place, local.library);
-  const suggestion = offer.kind === "suggested" ? offer.suggestion : null;
   const find = (): void => setFinds(true);
-  // Settings lists the folders below the card, and a drive without enough space is named above.
-  const asksWhere =
-    place === "onboarding" && suggestion !== null && !lacksSpace(suggestion, local.library);
   return (
     <section
       aria-label={offerTitle(offer)}
@@ -308,7 +355,7 @@ export function LocalModelOfferCard({
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 24px" }}>
         {place === "onboarding" ? <Cup mode={mode} /> : null}
-        <OfferWords mode={mode} local={local} offer={offer} />
+        <OfferWords mode={mode} local={local} place={place} offer={offer} />
         <OfferAction mode={mode} local={local} offer={offer} onUse={onUse} onFind={find} />
       </div>
       {local.error ? (
@@ -318,36 +365,7 @@ export function LocalModelOfferCard({
           </InlineError>
         </div>
       ) : null}
-      {asksWhere ? <FolderLine mode={mode} local={local} /> : null}
-      {note || suggestion ? (
-        <>
-          <Divider mode={mode} strength="section" style={{ margin: "0 24px" }} />
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: "6px 16px",
-              padding: "10px 24px"
-            }}
-          >
-            <span
-              style={{ flex: 1, minWidth: 0, ...sizeStyle("caption"), color: palette.inkMuted }}
-            >
-              {note}
-            </span>
-            {suggestion ? (
-              <SuggestionLinks
-                mode={mode}
-                local={local}
-                place={place}
-                suggestion={suggestion}
-                onFind={find}
-              />
-            ) : null}
-          </div>
-        </>
-      ) : null}
+      <OfferFoot mode={mode} local={local} place={place} offer={offer} onFind={find} />
       {finds ? (
         <FindModelsDialog mode={mode} local={local} onClose={() => setFinds(false)} />
       ) : null}

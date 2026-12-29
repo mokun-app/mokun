@@ -21,7 +21,7 @@ import {
   radii,
   weights
 } from "../../ui/theme/tokens.js";
-import { useStripFade } from "../../ui/primitives/HorizontalStrip.js";
+import { useEdgeFade } from "../../ui/primitives/edge-fade.js";
 import { readAnnotation } from "./markdown-block-annotations.js";
 import { bodyText, faceSize, headingFaceStyle, type BodyText } from "./prose-face.js";
 import {
@@ -349,7 +349,7 @@ export function Table({ node, children }: BlockProps): JSX.Element {
   const template = readAnnotation(node, "dataTemplate") ?? "";
   const naturalTotal = Number(readAnnotation(node, "dataNaturalTotal") ?? "0");
   const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const fade = useStripFade(scrollerRef);
+  const fade = useEdgeFade(scrollerRef);
   return (
     <div data-role="markdown-table" style={{ flexShrink: 0 }}>
       <div

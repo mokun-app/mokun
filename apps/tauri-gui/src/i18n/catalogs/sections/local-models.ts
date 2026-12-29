@@ -88,7 +88,7 @@ const en = {
     smallModels: "Small models…",
     chooseDrive: "Choose a drive…",
     goAhead: "Go ahead with the setup. Your first chat can start as soon as the model is here.",
-    runsHere: "Mokun runs it on {{device}} · powered by llama.cpp",
+    builtOn: "powered by llama.cpp",
     allModels: "All models",
     why: "Why this one?",
     setUp: "Set up…",
@@ -186,7 +186,6 @@ const en = {
     remove: "Remove from list",
     hint: "Put a model file (GGUF) into one of these folders and it appears under Models.",
     nameIt: "Name the folder they are in",
-    findsYours: "Mokun also finds models you put there",
     pickSource: "Mokun lists the models in this folder. The files stay where they are.",
     pickTarget: "New models go to this folder. Models that are here already stay where they are.",
     pageTitle: "Folders and engine",
@@ -369,7 +368,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       chooseDrive: "Laufwerk wählen…",
       goAhead:
         "Mache einfach mit der Einrichtung weiter. Dein erster Chat kann starten, sobald das Modell heruntergeladen ist.",
-      runsHere: "Mokun führt es auf {{device}} aus · mit llama.cpp",
+      builtOn: "mit llama.cpp",
       allModels: "Alle Modelle",
       why: "Warum dieses?",
       setUp: "Einrichten…",
@@ -469,7 +468,6 @@ export const localModels: SectionCatalogs<typeof en> = {
       remove: "Aus der Liste entfernen",
       hint: "Lege eine Modelldatei (GGUF) in einen dieser Ordner, dann erscheint sie unter „Modelle“.",
       nameIt: "Ordner angeben, in dem sie liegen",
-      findsYours: "Mokun findet auch Modelle, die du selbst hineinlegst",
       pickSource: "Mokun zeigt die Modelle aus diesem Ordner an. Die Dateien bleiben, wo sie sind.",
       pickTarget:
         "Neue Modelle kommen in diesen Ordner. Bereits vorhandene Modelle bleiben, wo sie sind.",
@@ -652,7 +650,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       chooseDrive: "Elegir un disco…",
       goAhead:
         "Sigue con la configuración. Tu primer chat puede empezar en cuanto termine la descarga.",
-      runsHere: "Mokun lo ejecuta en {{device}} · con llama.cpp",
+      builtOn: "con llama.cpp",
       allModels: "Todos los modelos",
       why: "¿Por qué este?",
       setUp: "Configurar…",
@@ -752,7 +750,6 @@ export const localModels: SectionCatalogs<typeof en> = {
       remove: "Quitar de la lista",
       hint: "Coloca un archivo de modelo (GGUF) en una de estas carpetas y aparecerá en «Modelos».",
       nameIt: "Indica dónde están",
-      findsYours: "Mokun también encuentra los modelos que pongas ahí",
       pickSource: "Mokun muestra los modelos de esta carpeta. Los archivos se quedan donde están.",
       pickTarget:
         "Los modelos nuevos irán a esta carpeta. Los que ya tienes se quedan donde están.",
@@ -934,7 +931,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       chooseDrive: "Choisir un disque…",
       goAhead:
         "Poursuivez la configuration. Votre premier chat pourra commencer dès que le modèle sera téléchargé.",
-      runsHere: "Mokun l’exécute sur {{device}} · avec llama.cpp",
+      builtOn: "avec llama.cpp",
       allModels: "Tous les modèles",
       why: "Pourquoi celui-ci ?",
       setUp: "Configurer…",
@@ -1035,7 +1032,6 @@ export const localModels: SectionCatalogs<typeof en> = {
       remove: "Retirer de la liste",
       hint: "Placez un fichier de modèle (GGUF) dans l’un de ces dossiers et il apparaîtra dans « Modèles ».",
       nameIt: "Indiquez leur dossier",
-      findsYours: "Mokun trouve aussi les modèles que vous y placez",
       pickSource: "Mokun affiche les modèles de ce dossier. Les fichiers restent où ils sont.",
       pickTarget:
         "Les nouveaux modèles iront dans ce dossier. Ceux que vous avez déjà restent où ils sont.",
@@ -1218,7 +1214,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       chooseDrive: "ディスクを選択…",
       goAhead:
         "そのまま設定を続けてください。モデルのダウンロードが終わると、最初のチャットを始められます。",
-      runsHere: "Mokun が{{device}}で実行 · llama.cpp を使用",
+      builtOn: "llama.cpp を使用",
       allModels: "すべてのモデル",
       why: "選ばれた理由",
       setUp: "設定…",
@@ -1315,7 +1311,6 @@ export const localModels: SectionCatalogs<typeof en> = {
       remove: "リストから外す",
       hint: "これらのフォルダのいずれかにモデルファイル（GGUF）を置くと、「モデル」に表示されます。",
       nameIt: "モデルが入っているフォルダを指定",
-      findsYours: "自分で置いたモデルも Mokun が見つけます",
       pickSource: "Mokun はこのフォルダのモデルを表示します。ファイルは今の場所に残ります。",
       pickTarget:
         "新しいモデルはこのフォルダに保存されます。すでにあるモデルは今の場所に残ります。",
@@ -1491,7 +1486,7 @@ export const localModels: SectionCatalogs<typeof en> = {
       smallModels: "小型模型…",
       chooseDrive: "选择磁盘…",
       goAhead: "请继续完成设置。模型下载好后，就能开始第一个聊天。",
-      runsHere: "由 Mokun 在{{device}}上运行 · 基于 llama.cpp",
+      builtOn: "基于 llama.cpp",
       allModels: "所有模型",
       why: "为什么选它？",
       setUp: "设置…",
@@ -1583,7 +1578,6 @@ export const localModels: SectionCatalogs<typeof en> = {
       remove: "从列表中移除",
       hint: "将模型文件（GGUF）放入其中一个文件夹，它就会显示在“模型”下。",
       nameIt: "指定模型所在的文件夹",
-      findsYours: "你自己放入的模型 Mokun 也能找到",
       pickSource: "Mokun 会列出此文件夹中的模型。文件保留在原位置。",
       pickTarget: "新模型会存放到此文件夹。已有的模型保留在原位置。",
       pageTitle: "文件夹与引擎",

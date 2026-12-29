@@ -135,11 +135,19 @@ describe("ModelStep with Mokun's own engine", () => {
     expect(screen.queryByRole("region", { name: /Found on/ })).toBeNull();
   });
 
-  it("puts the cloud first where no good model runs", async () => {
+  it("keeps the local column first, also where no good model runs or the catalog opens", async () => {
     const status = { ...engineOff, suggestions: { phase: "ready", complete: true } } as const;
     render(<Step deps={depsWith([ollama])} status={status} />);
-    const local = (await screen.findByRole("heading", { name: /^Also on/ })).closest("section");
-    expect(local?.style.order).toBe("1");
+    await screen.findByRole("heading", { name: /^Also on/ });
+    const columns = (): string[] =>
+      screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent ?? "");
+    const before = columns();
+    expect(before.at(-1)).toBe("In the cloud");
+    const more = screen.getByRole("button", { name: "All 3 providers" });
+    expect(more.closest("section")?.textContent).toContain("In the cloud");
+    fireEvent.click(more);
+    expect(await screen.findByText("Groq")).toBeTruthy();
+    expect(columns()).toEqual(before);
   });
 
   it("offers another app's models only while that app does not serve them itself", async () => {
