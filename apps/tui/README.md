@@ -28,10 +28,13 @@ The client attaches to a runtime that is already running. A runtime that lists `
 chat is shared with the app.
 
 Escape on a permission question only closes the box; the run keeps waiting, and `/answer` brings
-it back. _Deny with a reason_ denies and lets the text into the running turn.
+it back. _Deny with a reason_ denies and lets the text into the running turn. Text typed while a box
+opens by itself belongs to the input: the box steps aside and comes back once the input is empty
+again. A finished plan opens by itself in the same way; `/plan` brings it back.
 
 `/permissions` lists the permission rules and, below them, what was answered with _Always allow_
-in this project and in every project; ctrl+d takes either back after a question.
+in this project and in every project; ctrl+d takes either back after a question, and ctrl+n adds a
+rule or allows a command in this project.
 
 ## The chat
 
@@ -45,9 +48,12 @@ texts, drawn by the same transcript. The box reads that chat once per second whi
 and stays at the end until it is scrolled up.
 
 A draft stays with its chat, ctrl+c keeps the cleared text in the prompt's history, and escape
-twice on an empty prompt opens `/rewind`. `/clear`, `/resume` and `/cost` are second names of
+twice on an empty prompt opens `/rewind`. Arrow up also reaches what was sent in the project's
+latest chats (`recallPrompts` in `src/session.ts`). `/clear`, `/resume` and `/cost` are second names of
 `/new`, `/sessions` and `/usage`. `/copy` puts the last answer in the clipboard, `/export [html or
 file]` writes the chat to a file, and leaving prints the command that opens this chat again.
+
+`!command` runs in the project folder; enter then adds its output to the message, escape drops it.
 
 Messages sent while a run works wait above the input (`src/ui/queue.ts`), each with _Send now_,
 _Edit_ and _✕_. Enter with nothing typed sends the oldest one now: the agent reads it after its

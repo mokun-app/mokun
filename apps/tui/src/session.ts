@@ -9,6 +9,7 @@ import { pickStartGreeting } from "../../tauri-gui/src/features/welcome/welcome-
 
 import type { App } from "./app.js";
 import type { StartOptions } from "./args.js";
+import { editableText } from "./commands/chat.js";
 import { commands, namesOf, runCommand, runtimeCommands } from "./commands/index.js";
 import { switchModel } from "./commands/models.js";
 import { isRecord, records, str } from "./commands/values.js";
@@ -179,6 +180,30 @@ export function chatToOpen(
   return str(newest.id);
 }
 
+/** Chats whose messages arrow up reaches after a start. @provenance design */
+const RECALLED_CHATS = 3;
+
+/** Fills the prompt's history from this project's latest chats, the newest message last. */
+async function recallPrompts(app: App): Promise<void> {
+  const list = records(original(await app.call("listSessions")), "sessions");
+  const open = app.view().focusedSessionId;
+  const age = (entry: Record<string, unknown>) =>
+    entry.id === open ? Infinity : Number(entry.updatedAt);
+  const own = list
+    .filter((entry) => !entry.headless && !entry.origin && !entry.importedFrom)
+    .sort((a, b) => age(b) - age(a))
+    .slice(0, RECALLED_CHATS)
+    .reverse();
+  const chats = await Promise.all(own.map(({ id }) => app.call("peekSession", { id })));
+  for (const chat of chats) {
+    for (const raw of records(original(chat), "messages")) {
+      if (raw.role === "user" && raw.audience !== "control") {
+        app.prompt?.addToHistory(editableText(str(raw.text)));
+      }
+    }
+  }
+}
+
 /** Applies the command line's options, in the order they build on each other. */
 export async function applyStart(session: Session, options: StartOptions): Promise<void> {
   const { app } = session;
@@ -186,6 +211,8 @@ export async function applyStart(session: Session, options: StartOptions): Promi
     const id = chatToOpen(records(original(await app.call("listSessions")), "sessions"), options);
     if (id) await app.call("switchSession", { id });
   }
+  // Before anything is sent, which belongs after what was sent earlier.
+  await recallPrompts(app).catch(() => {}); // arrow up then starts empty
   if (options.mode) await app.call("setApprovalMode", { mode: options.mode });
   if (options.model) await switchModel(app, options.model);
   if (options.prompt) await send(session, options.prompt);

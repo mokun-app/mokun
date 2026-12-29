@@ -21,15 +21,19 @@ describe("/diff discard", () => {
 });
 
 describe("/usage", () => {
-  it("leaves out a cost of nothing", async () => {
-    const totals = { promptTokens: 1200, completionTokens: 30, costUsd: 0 };
+  async function usage(cost: object) {
+    const totals = { promptTokens: 1200, completionTokens: 30, ...cost };
     const usageLedger = { thisSubmit: totals, session: totals };
     const host = testHost({}, { stream: { scalars: { usageLedger } } });
     await command("usage").run(host.app, "");
-    const text = stripVTControlCharacters(
-      (host.top() as unknown as ReaderPanel).render(60).join("\n")
+    return stripVTControlCharacters((host.top() as unknown as ReaderPanel).render(100).join("\n"));
+  }
+
+  it("tells a price, a provider that charges nothing and an unknown price apart", async () => {
+    expect(await usage({ costUsd: 0.25, costEstimated: true })).toMatch(/Cost +≈ \$0\.25/);
+    expect(await usage({ costUsd: 0 })).toMatch(
+      /Cost +\$0\.00 +reported by the provider, as on a flat plan/
     );
-    expect(text).toContain("Input");
-    expect(text).not.toContain("Cost");
+    expect(await usage({})).toMatch(/Cost +not known/);
   });
 });

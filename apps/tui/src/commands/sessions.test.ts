@@ -1,4 +1,4 @@
-import { readFileSync, rmSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync } from "node:fs";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { describe, expect, it } from "vitest";
@@ -136,6 +136,15 @@ describe("/search", () => {
 });
 
 describe("/export", () => {
+  it("names the file so that a shell takes it without quotes", async () => {
+    const folder = makeTempDirSync("tui-export-");
+    const filename = "Explain @src-tides.ts.md";
+    const host = testHost({ exportSession: { success: true, filename, content: "tide" } });
+    Object.assign(host.app, { folder });
+    await command("export").run(host.app, "");
+    expect(readdirSync(folder)).toEqual(["Explain-src-tides.ts.md"]);
+  });
+
   it("writes the file as the runtime sent it, tabs included", async () => {
     const folder = makeTempDirSync("tui-export-");
     const host = testHost({

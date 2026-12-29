@@ -24,11 +24,12 @@ function modelLabel(view: ChatStoreView): string {
   return `${choice?.displayName ?? modelDisplayName(activeModel)} ${paint.muted(served)}`.trimEnd();
 }
 
-/** Mode, model with its provider, and thinking level. */
+/** Mode, model with its provider, and thinking level. The mode that hardly asks stands out. */
 export function destination(view: ChatStoreView): string {
+  const mode = paint.bold(approvalModeChrome(view.approvalMode).label);
   const thinking = view.models.chatThinkingEffective;
   return [
-    paint.bold(approvalModeChrome(view.approvalMode).label),
+    view.approvalMode === "full-auto" ? paint.warning(mode) : mode,
     modelLabel(view) || paint.warning("no model · /connect"),
     thinking && thinking !== "off" && thinking !== "none" ? paint.muted(thinking) : ""
   ]

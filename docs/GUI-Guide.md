@@ -634,9 +634,9 @@ Type `mokun` in a project folder and Code mode opens there, with the same models
 | `mokun --prompt "…"`          | Send this as the first message                        |
 | `mokun -p "…"`                | Answer once without a screen and exit, for scripts    |
 
-**Keys.** Return sends (queued while a run works), Ctrl+J starts a new line, Esc stops the run or closes a box, Shift+Tab changes the approval mode, Ctrl+P lists every command, Ctrl+S the chats, Ctrl+T the settings, Ctrl+O expands steps and thinking, Ctrl+B shows or hides the sidebar, Ctrl+V adds a picture or files from the clipboard, and Ctrl+C twice quits. Type `/` for commands, `@` to add a file of the project and `!` to run a command yourself. `/help` shows them all.
+**Keys.** Return sends (queued while a run works), Ctrl+J starts a new line, Esc stops the run or closes a box, Shift+Tab changes the approval mode, Ctrl+P lists every command, Ctrl+S the chats, Ctrl+T the settings, Ctrl+O expands steps and thinking, Ctrl+B shows or hides the sidebar, Ctrl+V adds a picture or files from the clipboard, and Ctrl+C twice quits. Type `/` for commands, `@` to add a file of the project and `!` to run a command yourself; Return then adds its output to your message. Arrow up brings back earlier messages, also after a restart. `/help` shows them all.
 
-**A question that was closed.** Esc on a permission question only closes the box: the run keeps waiting, and `/answer` brings the question back.
+**A question that was closed.** Esc on a permission question only closes the box: the run keeps waiting, and `/answer` brings the question back. If you were typing when it appeared, just go on: the text lands in the input, and the question returns once the input is empty.
 
 **Colors.** They are worked out from your terminal's own background and text color, so they fit light and dark themes.
 

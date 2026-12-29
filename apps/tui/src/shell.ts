@@ -53,7 +53,9 @@ export function runShell(app: App, command: string): void {
         "",
         state === "exit 0" ? paint.success("✓ done") : paint.warning(`● ${state}`)
       ],
-      keys: [{ key: "ctrl+s", label: "add to message", run: insert }],
+      get keys() {
+        return state === "running" ? [] : [{ key: "enter", label: "add to message", run: insert }];
+      },
       escape: () => (state === "running" ? "stop" : "close"),
       end: true
     },

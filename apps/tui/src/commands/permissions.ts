@@ -125,21 +125,37 @@ function addRule(app: App, view: PermissionRulesView): void {
           await permissions(app);
         })
     );
-  app.list({
-    title: "Add rule",
-    items: view.editableLayers.flatMap((layer) =>
-      PERMISSION_RULE_DECISIONS.filter(
-        (decision) => decision !== "allow" || layer.allowHonored
-      ).map((decision) => ({
+  // A file in the project cannot allow anything, so this is kept where the asks keep "always".
+  const allowHere = () => {
+    app.closeAll();
+    app.ask(
+      "Always allow which command in this project?",
+      ["Its beginning is enough, for example: npm test"],
+      (command) =>
+        app.attempt(async () => {
+          await app.call("addAllowedCommands", {
+            prefixes: [command],
+            scope: "project",
+            workspaceRoot: app.folder
+          });
+          await permissions(app);
+        })
+    );
+  };
+  const layers = view.editableLayers.flatMap((layer) =>
+    PERMISSION_RULE_DECISIONS.filter((decision) => decision !== "allow" || layer.allowHonored).map(
+      (decision) => ({
         label: decision,
         hint: LAYER_WORDS[layer.source],
         run: () => {
           app.closeAll();
           ask(decision, layer.source);
         }
-      }))
+      })
     )
-  });
+  );
+  const here = { label: "allow", hint: "this project, a command", run: allowHere };
+  app.list({ title: "Add rule", items: [here, ...layers] });
 }
 
 function removeEntry(app: App, entry: Entry): void {

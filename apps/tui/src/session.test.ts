@@ -5,8 +5,9 @@ import { describe, expect, it } from "vitest";
 import type { ChatStoreView } from "../../tauri-gui/src/application/chat-store.js";
 import { INITIAL_CHAT_STORE_VIEW } from "../../tauri-gui/src/application/chat-store-view.js";
 
-import { chatToOpen, newSession, resumeHint, serverWatch } from "./session.js";
-import { settle, testHost } from "./test-support/host.js";
+import type { StartOptions } from "./args.js";
+import { applyStart, chatToOpen, newSession, resumeHint, serverWatch } from "./session.js";
+import { settle, testHost, testPrompt } from "./test-support/host.js";
 import { HomeFooter } from "./ui/home.js";
 
 const view = (extra: object = {}) =>
@@ -31,6 +32,31 @@ describe("the line on leaving", () => {
     const empty = view({ stream: { messages: [], scalars: {} } });
     expect(resumeHint(empty, "/w", "/w")).toBeNull();
     expect(resumeHint(view({ incognito: true }), "/w", "/w")).toBeNull();
+  });
+});
+
+describe("arrow up after a start", () => {
+  it("reaches what was sent in this project before, the chat on screen last", async () => {
+    const sessions = [
+      { id: "a", updatedAt: 3 },
+      { id: "b", updatedAt: 2 },
+      { id: "job", updatedAt: 4, headless: true }
+    ];
+    const messages = [
+      { id: "m1", role: "user", text: "Add\tthe tide table" },
+      { id: "m2", role: "assistant", text: "Done" },
+      { id: "m3", role: "user", text: "steer", audience: "control" }
+    ];
+    const host = testHost(
+      { listSessions: { sessions }, peekSession: { success: true, messages } },
+      { focusedSessionId: "b" }
+    );
+    const history: string[] = [];
+    host.app.prompt = testPrompt(host.app, history);
+    await applyStart(newSession(host.app), {} as StartOptions);
+    const peeked = host.calls.filter(([method]) => method === "peekSession");
+    expect(peeked.map(([, params]) => params)).toEqual([{ id: "a" }, { id: "b" }]);
+    expect(history).toEqual(["Add\tthe tide table", "Add\tthe tide table"]);
   });
 });
 

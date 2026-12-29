@@ -194,9 +194,10 @@ async function exportChat(app: App, argument: string): Promise<void> {
   const format = asked ?? (/\.html?$/i.test(file) ? "html" : "markdown");
   const result = original(await app.call("exportSession", { format }));
   if (!isRecord(result)) return;
-  const target = file
-    ? path.resolve(app.folder, file)
-    : path.join(app.folder, path.basename(str(result.filename, `chat.${format}`)));
+  // A name a shell takes without quotes.
+  const own = path.basename(str(result.filename, `chat.${format}`));
+  const plain = own.replace(/[\s@-]+/g, "-").replace(/^-+/, "");
+  const target = file ? path.resolve(app.folder, file) : path.join(app.folder, plain);
   writeFileSync(target, str(result.content), { flag: "wx" });
   app.say(`Saved ${abbreviateHomePath(target, os.homedir())}`, null);
 }

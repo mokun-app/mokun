@@ -52,6 +52,21 @@ describe("/permissions", () => {
     ]);
   });
 
+  it("allows a command in this project where the asks keep their answers", async () => {
+    const host = await open();
+    host
+      .top()
+      .options.keys!.find((entry) => entry.key === "ctrl+n")!
+      .run({ label: "" }, -1);
+    host.top().options.items.find((item) => item.hint === "this project, a command")!.run!();
+    for (const key of "npm test\r") host.top().handleInput(key);
+    await settle();
+    expect(host.calls).toContainEqual([
+      "addAllowedCommands",
+      { prefixes: ["npm test"], scope: "project", workspaceRoot: host.app.folder }
+    ]);
+  });
+
   it("removes a rule after the question, and none of a layer it does not edit", async () => {
     const host = await open();
     press(host, 1);

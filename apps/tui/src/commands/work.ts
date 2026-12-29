@@ -118,6 +118,14 @@ function context(app: App): void {
   app.read("Context", (width) => contextReport(app.view().stream.scalars, width));
 }
 
+/** A price, a provider that charges nothing per message, and an unknown price read differently. */
+function costWords(totals: Record<string, unknown>, cost: UsageCostDisplay | null): string {
+  if (!cost) return paint.muted("not known: no price for this model");
+  const free = Number(totals.costUsd) === 0 && totals.costEstimated !== true;
+  const source = free ? "reported by the provider, as on a flat plan" : cost.label;
+  return `${cost.value}${paint.muted(`  ${source}`)}`;
+}
+
 function usage(app: App): void {
   app.read("Usage", () => {
     const { usageLedger } = app.view().stream.scalars;
@@ -133,9 +141,7 @@ function usage(app: App): void {
       const lines = TOKEN_ROWS.filter(([key]) => Number(totals[key]) > 0).map(
         ([key, label]) => `${label.padEnd(18)}${compactNumber(Number(totals[key]))}`
       );
-      // A cost of nothing cannot be told from a price nobody knows.
-      if (cost && Number(totals.costUsd) > 0)
-        lines.push(`${"Cost".padEnd(18)}${cost.value}${paint.muted(`  ${cost.label}`)}`);
+      if (lines.length) lines.push(`${"Cost".padEnd(18)}${costWords(totals, cost)}`);
       return lines.length ? [paint.bold(title), ...lines, ""] : [];
     };
     const shown = [

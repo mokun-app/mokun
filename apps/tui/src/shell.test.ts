@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { runShell } from "./shell.js";
-import { testHost } from "./test-support/host.js";
+import { testHost, testPrompt } from "./test-support/host.js";
+import type { ReaderPanel } from "./ui/reader.js";
 
 const alive = (pid: number): boolean => {
   try {
@@ -13,6 +14,17 @@ const alive = (pid: number): boolean => {
 };
 
 describe.skipIf(process.platform === "win32")("a command of the person's own", () => {
+  it("gives what it printed to the message with enter, once it is over", async () => {
+    const host = testHost();
+    host.app.prompt = testPrompt(host.app);
+    runShell(host.app, "echo north quay");
+    const box = () => host.boxes.at(-1) as unknown as ReaderPanel;
+    await vi.waitFor(() => expect(box().render(80).join("\n")).toContain("enter add to message"));
+    box().handleInput("\r");
+    expect(host.boxes).toEqual([]);
+    expect(host.app.prompt.getExpandedText()).toContain("north quay");
+  });
+
   it("ends with everything it started when its box is closed, and says so", async () => {
     const host = testHost();
     runShell(host.app, "sleep 60 & echo child=$!; wait; echo later");
