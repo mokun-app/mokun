@@ -21,6 +21,13 @@ function permission(lead: string[]): ListPanel {
 }
 
 describe("ListPanel", () => {
+  it("draws a label of several lines in one row", () => {
+    const items = [{ label: "cat <<EOF\n  north quay\nEOF", hint: "done" }];
+    const rows = new ListPanel({ title: "Tasks\nnow", items, onCancel() {} }, () => 40).render(60);
+    expect(rows.every((row) => !row.includes("\n"))).toBe(true);
+    expect(rows.join("\n")).toContain("cat <<EOF north quay EOF");
+  });
+
   it("follows a list that changes while it is open, and tells no match from no entry", () => {
     let names: string[] = [];
     const live = () => names.map((label) => ({ label }));

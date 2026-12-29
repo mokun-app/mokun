@@ -2,7 +2,9 @@
 
 import { truncateToWidth, visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 
-export function fit(line: string, width: number): string {
+/** One row, whatever it is given: a line break inside a label would tear the box around it. */
+export function fit(text: string, width: number): string {
+  const line = /[\r\n]/.test(text) ? text.trim().replace(/\s*[\r\n]\s*/g, " ") : text;
   return visibleWidth(line) <= width ? line : truncateToWidth(line, Math.max(0, width), "…");
 }
 

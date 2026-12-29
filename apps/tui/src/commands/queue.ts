@@ -7,10 +7,10 @@ import {
 } from "../../../tauri-gui/src/application/composer-queue.js";
 
 import type { App } from "../app.js";
-import { SETTLE_MS } from "../boxes.js";
 import { original } from "../runtime/sanitize.js";
 import { nextToSteer, type QueueActions } from "../ui/queue.js";
 import { isRecord } from "./values.js";
+import { SETTLE_MS } from "../ui/panel.js";
 
 /** Lets the running agent read the message after its current step. */
 async function steer(app: App, id: string): Promise<void> {

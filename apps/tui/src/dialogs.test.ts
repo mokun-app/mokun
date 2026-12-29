@@ -1,11 +1,19 @@
 import { stripVTControlCharacters } from "node:util";
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { App } from "./app.js";
 import { Dock } from "./boxes.js";
 import { allowAlways, createDialogs } from "./dialogs.js";
-import { settle, testHost } from "./test-support/host.js";
+import { settle, testHost, testPrompt } from "./test-support/host.js";
+import { SETTLE_MS } from "./ui/panel.js";
+
+/** Lets a box that just opened take an answer. */
+const later = () => {
+  const now = Date.now();
+  vi.spyOn(Date, "now").mockReturnValue(now + SETTLE_MS);
+};
+afterEach(() => void vi.restoreAllMocks());
 
 type Choice = Parameters<typeof allowAlways>[2];
 
@@ -159,6 +167,87 @@ describe("a waiting permission", () => {
   });
 });
 
+describe("typing into a box that opened by itself", () => {
+  function open(view: Record<string, unknown> = { pendingPermission: permission }) {
+    const host = testHost({}, view);
+    host.app.prompt = testPrompt(host.app);
+    const sync = createDialogs(host.app);
+    sync();
+    return { host, sync };
+  }
+
+  it("puts the text into the prompt and comes back once that is empty again", () => {
+    vi.useFakeTimers();
+    try {
+      const { host, sync } = open();
+      host.top().handleInput("w");
+      expect(host.boxes).toEqual([]);
+      expect(host.app.prompt!.getExpandedText()).toBe("w");
+      vi.advanceTimersByTime(5_000);
+      sync();
+      expect(host.boxes).toEqual([]);
+      host.app.prompt!.setText("");
+      vi.advanceTimersByTime(1_000);
+      expect(host.boxes).toHaveLength(1);
+      expect(host.calls).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("leaves a box open that a command of the person's opened meanwhile", () => {
+    vi.useFakeTimers();
+    try {
+      const { host } = open();
+      host.top().handleInput("/");
+      host.app.prompt!.setText("");
+      const { close } = host.app.reader({ title: "Usage", lines: () => [] });
+      vi.advanceTimersByTime(5_000);
+      expect(host.boxes).toHaveLength(1);
+      expect((host.top() as { options?: { title?: string } }).options?.title).toBe("Usage");
+      close();
+      vi.advanceTimersByTime(1_000);
+      expect(host.top().options.title).toBe("Run");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("answers nothing with an enter that was already on its way", async () => {
+    const { host } = open();
+    host.top().handleInput("\r");
+    await settle();
+    expect(host.calls).toEqual([]);
+    later();
+    host.top().handleInput("\r");
+    await settle();
+    expect(host.calls).toEqual([["resolvePermission", { allowed: true, toolCallId: "call-7" }]]);
+  });
+});
+
+describe("a finished plan", () => {
+  const plan = { id: "m2", order: 2, role: "assistant", text: "1. Dredge", planApproval: true };
+  const view = (generating: boolean) => ({
+    stream: { messages: [plan], scalars: { generating } }
+  });
+
+  it("opens once when its run is over, and not again after it was closed", () => {
+    const host = testHost({}, view(true));
+    const sync = createDialogs(host.app);
+    sync();
+    expect(host.boxes).toEqual([]);
+    host.change(view(false));
+    sync();
+    expect(host.top().options.items.map((item) => item.label)).toEqual([
+      "Approve and start",
+      "Request changes…"
+    ]);
+    host.app.dismissTop();
+    sync();
+    expect(host.boxes).toEqual([]);
+  });
+});
+
 describe("a question with several answers", () => {
   const pendingUserInput = {
     id: "q-2",
@@ -175,6 +264,7 @@ describe("a question with several answers", () => {
   it("ticks with space and sends what is ticked", async () => {
     const host = testHost({}, { pendingUserInput });
     createDialogs(host.app)();
+    later();
     host.top().handleInput(" ");
     host.top().handleInput("\x1b[B");
     host.top().handleInput(" ");
@@ -191,6 +281,7 @@ describe("a question with several answers", () => {
   it("takes the highlighted row when nothing is ticked", async () => {
     const host = testHost({}, { pendingUserInput });
     createDialogs(host.app)();
+    later();
     host.top().handleInput("\x1b[B");
     host.top().handleInput("\r");
     await settle();

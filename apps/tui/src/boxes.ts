@@ -10,15 +10,12 @@ import type {
 } from "@earendil-works/pi-tui";
 
 import { padTo } from "./ui/lines.js";
-import { BOX_HEIGHT_SHARE } from "./ui/panel.js";
+import { BOX_HEIGHT_SHARE, SETTLE_MS } from "./ui/panel.js";
 
 /** Share of the terminal's columns a box over the screen takes. @provenance design */
 const BOX_WIDTH_SHARE = 0.8;
 /** Columns it keeps on a narrow terminal. @provenance design */
 const BOX_MIN_COLUMNS = 40;
-
-/** Time a docked box takes no click: it appears where the person may be about to press. @provenance design */
-export const SETTLE_MS = 400;
 
 interface Box {
   component: Component;

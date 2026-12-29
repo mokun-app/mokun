@@ -7,7 +7,7 @@ import type { ChatStore } from "../../../tauri-gui/src/application/chat-store.js
 import { commandOutcomeOf } from "../../../tauri-gui/src/application/command-outcome.js";
 import { INITIAL_CHAT_STORE_VIEW } from "../../../tauri-gui/src/application/chat-store-view.js";
 
-import { App } from "../app.js";
+import { App, type PromptField } from "../app.js";
 import { Cover } from "../boxes.js";
 import { isRecord } from "../commands/values.js";
 import type { ListPanel } from "../ui/panel.js";
@@ -23,6 +23,24 @@ export interface TestHost {
   top(): ListPanel;
   /** Runs a list row by its label and lets the calls it starts finish. */
   pick(label: string): Promise<void>;
+}
+
+/** A prompt that only keeps its text and tells the app when it is emptied, as the real one does. */
+export function testPrompt(app: App, history: string[] = []): PromptField {
+  let text = "";
+  const setText = (next: string) => {
+    text = next;
+    if (!text) app.promptEmptied();
+  };
+  return {
+    getExpandedText: () => text,
+    setText,
+    insertTextAtCursor: (more) => setText(text + more),
+    addToHistory: (entry) => void history.push(entry),
+    handleInput: (data) => setText(text + data),
+    render: () => [],
+    invalidate: () => {}
+  };
 }
 
 export const settle = () => new Promise<void>((resolve) => setImmediate(resolve));

@@ -11,6 +11,7 @@ import {
 import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
 
 import type { App } from "./app.js";
+import { openPlan, waitingPlan } from "./commands/chat.js";
 import { sendIntoRun } from "./commands/queue.js";
 import { original } from "./runtime/sanitize.js";
 import { diffLines } from "./ui/diff.js";
@@ -58,7 +59,9 @@ function alwaysLabel(always: string, choice: Always): string {
   return choice.label === always ? choice.label : `${always}: ${choice.label}`;
 }
 
-function openPermission(app: App, ask: PendingPermissionView): () => void {
+type OnType = (data: string) => void;
+
+function openPermission(app: App, ask: PendingPermissionView, onType: OnType): () => void {
   const card = ask.presentation;
   const toolCallId = ask.toolCallId;
   const answer = (allowed: boolean) =>
@@ -108,6 +111,7 @@ function openPermission(app: App, ask: PendingPermissionView): () => void {
     ...(change ? { shown: change } : {}),
     items,
     filter: false,
+    onType,
     enter: "answer",
     escape: "later · /answer"
   });
@@ -123,7 +127,7 @@ function stepOf(app: App): number | undefined {
   return isRecord(raw) && typeof raw.stepIndex === "number" ? raw.stepIndex : undefined;
 }
 
-function openQuestion(app: App): () => void {
+function openQuestion(app: App, onType: OnType): () => void {
   const ask = app.view().pendingUserInput!;
   const stepIndex = stepOf(app);
   const send = (submission: UserInputSubmission) => app.attempt(() => answer(submission));
@@ -192,6 +196,7 @@ function openQuestion(app: App): () => void {
     items,
     keys,
     filter: false,
+    onType,
     enter: "answer",
     escape: "skip"
   });
@@ -199,36 +204,68 @@ function openQuestion(app: App): () => void {
   return close;
 }
 
+interface Waiting {
+  id: string;
+  open: (onType: OnType) => () => void;
+}
+
+/** The one thing that waits for the person; a plan only once its run is over. */
+function waitingAsk(app: App): Waiting | null {
+  const view = app.view();
+  const { pendingPermission: permission, pendingUserInput: question } = view;
+  if (permission) {
+    return { id: permission.toolCallId, open: (type) => openPermission(app, permission, type) };
+  }
+  if (question) {
+    return { id: `${question.id}:${question.stepLabel}`, open: (type) => openQuestion(app, type) };
+  }
+  const plan = view.stream.scalars.generating === true ? null : waitingPlan(app);
+  return plan && { id: `plan:${plan.id}`, open: (type) => openPlan(app, plan, type) };
+}
+
 /**
  * Opens and closes the question boxes as the runtime's pending asks come and go. A box the user
- * closed stays closed until the ask changes or `app.reopenAsk` is called.
+ * closed stays closed until the ask changes or `app.reopenAsk` is called. Typing into one is meant
+ * for the prompt: the box steps aside and comes back once the prompt is empty again.
  */
 export function createDialogs(app: App): () => void {
-  let shown: { id: string; close: () => void } | null = null;
-  let waiting: NodeJS.Timeout | undefined;
+  let shown: { id: string; close: () => void; aside: boolean } | null = null;
+  let timer: NodeJS.Timeout | undefined;
+  const stepAside = (data: string) => {
+    if (!shown) return;
+    shown.close();
+    shown.aside = true;
+    app.lastTyped = Date.now();
+    app.prompt?.handleInput?.(data);
+    app.say("The box comes back once this is sent or cleared");
+  };
   const sync = () => {
-    clearTimeout(waiting);
-    const view = app.view();
-    const permission = view.pendingPermission;
-    const question = view.pendingUserInput;
-    const id = permission?.toolCallId ?? (question ? `${question.id}:${question.stepLabel}` : null);
-    if (id === (shown?.id ?? null)) return;
-    shown?.close();
-    shown = null;
-    if (!id) return;
-    // A box that opens under the fingers would take the next enter as its answer.
+    clearTimeout(timer);
+    const ask = waitingAsk(app);
+    const returning = shown?.aside === true && shown.id === ask?.id;
+    if (returning) {
+      if (app.prompt?.getExpandedText() || app.draft.editing) return;
+    } else {
+      if ((ask?.id ?? null) === (shown?.id ?? null)) return;
+      shown?.close();
+      shown = null;
+    }
+    if (!ask) return;
+    // A box that opens under the fingers would take the next enter as its answer, and one that
+    // comes back must not close what was opened meanwhile.
     const pause = app.lastTyped + TYPING_PAUSE_MS - Date.now();
-    if (pause > 0) {
-      waiting = setTimeout(sync, pause);
+    if (pause > 0 || (returning && app.hasOverlay())) {
+      timer = setTimeout(sync, Math.max(pause, returning ? TYPING_PAUSE_MS : 0));
       return;
     }
     app.closeAll();
-    shown = { id, close: permission ? openPermission(app, permission) : openQuestion(app) };
+    shown = { id: ask.id, close: ask.open(stepAside), aside: false };
+  };
+  app.promptEmptied = () => {
+    if (shown?.aside) sync();
   };
   app.reopenAsk = () => {
-    if (!app.view().pendingPermission && !app.view().pendingUserInput) {
-      return app.say("Nothing is waiting for you");
-    }
+    if (!waitingAsk(app)) return app.say("Nothing is waiting for you");
     shown?.close();
     shown = null;
     app.lastTyped = 0;

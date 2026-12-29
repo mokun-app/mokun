@@ -67,8 +67,19 @@ export interface ListOptions {
   docked?: boolean;
   /** What escape does, when it is more than closing. */
   escape?: string;
+  /**
+   * Set where the box opened by itself: text typed into it was meant for the prompt and goes here,
+   * and an enter as it appears answers nothing.
+   */
+  onType?: (data: string) => void;
   onCancel: () => void;
 }
+
+/** Time a box that opened by itself takes no answer. @provenance design */
+export const SETTLE_MS = 400;
+
+const isText = (data: string): boolean => /^[^\p{Cc}]+$/u.test(data);
+const isPaste = (data: string): boolean => data.startsWith("\x1b[200~");
 
 /** One drawn row of the choices, and the item it belongs to. */
 interface ChoiceRow {
@@ -77,6 +88,7 @@ interface ChoiceRow {
 }
 
 export class ListPanel implements Component {
+  private readonly openedAt = Date.now();
   private index = 0;
   private filter = "";
   private leadOffset = 0;
@@ -121,7 +133,7 @@ export class ListPanel implements Component {
     else if (matchesKey(data, Key.pageDown)) this.page(1);
     else if (matchesKey(data, Key.home)) this.move(-items.length);
     else if (matchesKey(data, Key.end)) this.move(items.length);
-    else if (matchesKey(data, Key.enter)) current?.run?.();
+    else if (matchesKey(data, Key.enter)) this.take(current);
     else if (matchesKey(data, Key.left)) current?.step?.(-1);
     else if (matchesKey(data, Key.right)) current?.step?.(1);
     else if (matchesKey(data, Key.backspace)) this.filter = this.filter.slice(0, -1);
@@ -130,11 +142,18 @@ export class ListPanel implements Component {
       if (extra) {
         if (current) extra.run(current, this.options.items.indexOf(current));
         else if (extra.always) extra.run({ label: "" }, -1);
-      } else if (this.options.filter !== false && /^[^\p{Cc}]+$/u.test(data)) {
+      } else if (this.options.onType) {
+        if (data.trim() && (isText(data) || isPaste(data))) this.options.onType(data);
+      } else if (this.options.filter !== false && isText(data)) {
         this.filter += data;
         this.index = 0;
       }
     }
+  }
+
+  private take(item: ListItem | undefined): void {
+    if (this.options.onType && Date.now() - this.openedAt < SETTLE_MS) return;
+    item?.run?.();
   }
 
   private move(by: number): void {

@@ -54,6 +54,9 @@ export function createPrompt(session: Session): PromptBox {
       }
     });
   };
+  prompt.onChange = (text) => {
+    if (!text) app.promptEmptied();
+  };
   app.prompt = prompt;
   return prompt;
 }
@@ -82,7 +85,12 @@ function escapeKey(app: App, prompt: PromptBox): () => boolean {
   return () => {
     const first = armed;
     armed = 0;
-    if (prompt.isShowingAutocomplete()) return false;
+    if (prompt.isShowingAutocomplete()) {
+      // A lone slash only opened the list, and would stand before the next one typed.
+      if (prompt.getText() !== "/") return false;
+      prompt.setText("");
+      return true;
+    }
     if (app.draft.editing) {
       app.endEdit();
       return true;

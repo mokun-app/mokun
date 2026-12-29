@@ -23,6 +23,7 @@ export interface PromptField extends Component {
   getExpandedText(): string;
   setText(text: string): void;
   insertTextAtCursor(text: string): void;
+  addToHistory(text: string): void;
 }
 
 interface AskOptions {
@@ -58,6 +59,8 @@ export class App {
   lastTyped = 0;
   /** Shows the runtime's waiting ask again after it was closed; set by the dialogs. */
   reopenAsk: () => void = () => {};
+  /** The prompt was sent or cleared; set by the dialogs. */
+  promptEmptied: () => void = () => {};
   /** How the terminal shows pictures; null when it cannot. */
   pictures: ImageProtocol = null;
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;

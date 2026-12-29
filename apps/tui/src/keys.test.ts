@@ -8,7 +8,7 @@ import type { PromptBox } from "./ui/prompt.js";
 
 const ESCAPE = "\x1b";
 
-function keyboard(typed: string, generating = false) {
+function keyboard(typed: string, generating = false, listing = false) {
   const messages = [
     { id: "m1", order: 1, role: "user", text: "Tides", createdAt: 0, actions: ["rewind"] }
   ];
@@ -27,7 +27,7 @@ function keyboard(typed: string, generating = false) {
     getExpandedText: () => text,
     setText: (next: string) => void (text = next),
     addToHistory: (entry: string) => void history.push(entry),
-    isShowingAutocomplete: () => false
+    isShowingAutocomplete: () => listing
   } as unknown as PromptBox;
   bindKeys(newSession(host.app), prompt, () => {});
   return { host, history, press: (data: string) => listen(data), text: () => text };
@@ -39,6 +39,17 @@ describe("ctrl+c", () => {
     keys.press("\x03");
     expect(keys.text()).toBe("");
     expect(keys.history).toEqual(["half a thought"]);
+  });
+});
+
+describe("escape over the command list", () => {
+  it("takes a lone slash with it and leaves more than that to the prompt", () => {
+    const lone = keyboard("/", false, true);
+    expect(lone.press(ESCAPE)).toEqual({ consume: true });
+    expect(lone.text()).toBe("");
+    const more = keyboard("see /he", false, true);
+    expect(more.press(ESCAPE)).toBeUndefined();
+    expect(more.text()).toBe("see /he");
   });
 });
 

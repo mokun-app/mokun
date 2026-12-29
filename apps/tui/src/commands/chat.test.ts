@@ -2,7 +2,7 @@ import { stripVTControlCharacters } from "node:util";
 
 import { describe, expect, it } from "vitest";
 
-import { settle, testHost } from "../test-support/host.js";
+import { settle, testHost, testPrompt } from "../test-support/host.js";
 import { send, newSession } from "../session.js";
 import { chatCommands, offeredTurns } from "./chat.js";
 
@@ -67,18 +67,6 @@ const changed = (paths: string[]) => ({
   }
 });
 
-/** A prompt that only holds its text. */
-function prompt() {
-  let text = "";
-  return {
-    getExpandedText: () => text,
-    setText: (next: string) => void (text = next),
-    insertTextAtCursor: () => {},
-    render: () => [],
-    invalidate: () => {}
-  };
-}
-
 describe("/rewind", () => {
   const turns = [
     row(1, "user", ["rewind"], { checkpointRunId: "run-1", text: "Add\tthe tide table" }),
@@ -89,7 +77,7 @@ describe("/rewind", () => {
 
   it("names what goes, then gives the message's text back to the prompt", async () => {
     const host = testHost({}, { stream: { messages: turns, scalars: {} } });
-    host.app.prompt = prompt();
+    host.app.prompt = testPrompt(host.app);
     await command("rewind").run(host.app, "");
     await host.pick("Add  the tide table");
     expect(host.top().options.lead).toEqual([
@@ -124,7 +112,7 @@ describe("/plan", () => {
   });
   const open = async () => {
     const host = testHost({}, { stream: { messages: [plan], scalars: {} } });
-    host.app.prompt = prompt();
+    host.app.prompt = testPrompt(host.app);
     await command("plan").run(host.app, "");
     return host;
   };

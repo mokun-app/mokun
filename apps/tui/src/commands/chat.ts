@@ -107,11 +107,12 @@ function fork(app: App): void {
   );
 }
 
-/** A message's text as the runtime sent it, without what a terminal would obey; tabs stay. */
+/** Text as the runtime sent it, without what a terminal would obey; tabs stay. */
+export const editableText = (text: string): string => text.split("\t").map(cleanText).join("\t");
+
 function rawText(app: App, id: string): string {
   const shown = app.view().stream.messages.find((raw) => readChatMessage(raw)?.id === id);
-  const text = shown ? (readChatMessage(original(shown))?.text ?? "") : "";
-  return text.split("\t").map(cleanText).join("\t");
+  return editableText(shown ? (readChatMessage(original(shown))?.text ?? "") : "");
 }
 
 /** Files named in a rewind's confirmation; the rest is counted. @provenance design */
@@ -166,11 +167,18 @@ function copy(app: App): void {
   app.say("Copied the last answer");
 }
 
-function plan(app: App): void {
-  const message = messages(app)
-    .filter((entry) => entry.planApproval)
-    .at(-1);
-  if (!message) return app.say("No plan is waiting");
+/** The plan the runtime waits on; null while there is none. */
+export function waitingPlan(app: App): ChatMessage | null {
+  const raw = app.view().stream.messages.findLast((message) => message.planApproval === true);
+  return raw ? readChatMessage(raw) : null;
+}
+
+/** Returns what closes the box again. `onType` where it opened by itself. */
+export function openPlan(
+  app: App,
+  message: ChatMessage,
+  onType?: (data: string) => void
+): () => void {
   const resolve = (decision: "approve" | "request_changes", feedback?: string) =>
     app.call("resolvePlanApproval", {
       messageId: message.id,
@@ -188,8 +196,11 @@ function plan(app: App): void {
       { done: "Changes requested", escape: "esc cancels" }
     );
   const prose = new Prose();
-  app.list({
+  const { close } = app.list({
     title: "Plan",
+    filter: false,
+    escape: onType ? "later · /plan" : "close",
+    ...(onType ? { onType } : {}),
     shown: (width) => flatRows(prose.rows("plan", message.text, width)),
     items: [
       {
@@ -202,6 +213,13 @@ function plan(app: App): void {
       { label: "Request changes…", run: requestChanges }
     ]
   });
+  return close;
+}
+
+function plan(app: App): void {
+  const message = waitingPlan(app);
+  if (message) openPlan(app, message);
+  else app.say("No plan is waiting");
 }
 
 export const chatCommands: Command[] = [
