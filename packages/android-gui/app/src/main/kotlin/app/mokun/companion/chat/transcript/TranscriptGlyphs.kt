@@ -15,7 +15,9 @@ internal object TranscriptGlyphs {
     val regenerate: Int get() = action("message.regenerate")
     val edit: Int get() = action("message.edit")
     val restore: Int get() = action("message.restore")
-    val share: Int get() = action("design.share")
+
+    /** Phosphor `export`. */
+    const val share = 0xEAF0
 
     /** Phosphor `speaker-high`. */
     const val speak = 0xE44A
