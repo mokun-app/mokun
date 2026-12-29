@@ -69,6 +69,12 @@ export const DESIGN_PARAM_SHAPES: ParamShapes<IpcDesignMethods> = {
     "preview?": "boolean",
     "expectedModifiedAtMs?": "number"
   },
+  listAlikeDesignElements: {
+    "ref?": "string",
+    "selector?": "string",
+    "props?": "object",
+    "previous?": "object"
+  },
   listDesignPageVersions: { "ref?": "string" },
   canvasPageKind: { "ref?": "string" },
   compareMockupWithApp: {

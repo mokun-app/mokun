@@ -18,19 +18,13 @@ import {
   renderEditRules,
   type DesignEdit
 } from "../../design/design-edits.js";
-import { parseDirectEdit, type DirectEdit } from "../../design/design-direct-edit.js";
+import type { DirectEdit } from "../../design/design-direct-edit.js";
 import { designFailure, refusalFailure, typedFailure } from "../../design/design-error.js";
 import { designResultOutcome, timedDesignMoment } from "../../design/design-moments.js";
-import { parseSlideEdit } from "../../design/design-slide-edit.js";
 import { parseDesignTweaks, resolveTweakEdit } from "../../design/design-tweaks.js";
 import { changeKind } from "./design-change-wire.js";
-import {
-  parseAttributeEdit,
-  parseImageReplace,
-  stageImage,
-  type ImageReplace,
-  type StagedImage
-} from "./design-image-stage.js";
+import { parseDesignPageEdit } from "./design-edit-parse.js";
+import { stageImage, type ImageReplace, type StagedImage } from "./design-image-stage.js";
 import { runSerialized } from "../../utils/keyed-serial.js";
 import { isRecord } from "../../utils/unknown-record.js";
 import type { IpcServerDeps } from "../ipc-server-deps.js";
@@ -49,70 +43,6 @@ import {
 } from "./design-page-access.js";
 
 const handled = (result: unknown): IpcActionResult => ({ handled: true, result });
-
-function parseEdit(raw: unknown): DesignEdit | ImageReplace | null {
-  if (!isRecord(raw)) return null;
-  const strings = (value: unknown): Record<string, string> | null =>
-    isRecord(value) && Object.values(value).every((entry) => typeof entry === "string")
-      ? (value as Record<string, string>)
-      : null;
-  switch (raw.kind) {
-    case "style": {
-      const props = strings(raw.props);
-      return typeof raw.selector === "string" && props
-        ? { kind: "style", selector: raw.selector, props }
-        : null;
-    }
-    case "tokens": {
-      const vars = strings(raw.vars);
-      return vars ? { kind: "tokens", vars } : null;
-    }
-    case "tweak":
-      return typeof raw.id === "string" &&
-        (typeof raw.value === "string" ||
-          typeof raw.value === "boolean" ||
-          typeof raw.value === "number")
-        ? { kind: "tweak", id: raw.id, value: raw.value }
-        : null;
-    case "text": {
-      if (Array.isArray(raw.runs)) {
-        const runs = raw.runs.map((run: unknown) =>
-          isRecord(run) && typeof run.from === "string" && typeof run.to === "string"
-            ? { from: run.from, to: run.to }
-            : null
-        );
-        return typeof raw.selector === "string" &&
-          runs.length > 0 &&
-          runs.every((run) => run !== null)
-          ? { kind: "text", selector: raw.selector, runs }
-          : null;
-      }
-      return typeof raw.from === "string" && typeof raw.to === "string"
-        ? {
-            kind: "text",
-            from: raw.from,
-            to: raw.to,
-            ...(typeof raw.selector === "string" ? { selector: raw.selector } : {})
-          }
-        : null;
-    }
-    case "notes":
-      return typeof raw.slide === "number" &&
-        Number.isInteger(raw.slide) &&
-        raw.slide >= 0 &&
-        typeof raw.notes === "string"
-        ? { kind: "notes", slide: raw.slide, notes: raw.notes }
-        : null;
-    case "slides":
-      return parseSlideEdit(raw);
-    case "image":
-      return parseImageReplace(raw);
-    case "attribute":
-      return parseAttributeEdit(raw);
-    default:
-      return parseDirectEdit(raw);
-  }
-}
 
 /** The labels of a gesture's run, which the version list shows. */
 const DIRECT_EDIT_LABELS = {
@@ -154,7 +84,7 @@ export async function editDesignPage(
   params: unknown
 ): Promise<IpcActionResult> {
   const args = isRecord(params) ? params : {};
-  const edit = parseEdit(args.edit);
+  const edit = parseDesignPageEdit(args.edit);
   if (!edit || !isHtmlRef(args.ref)) return handled(designFailure("invalid_params"));
   const sessionId = deps.store.getState().sessionId;
   let page: ReviewPage;
@@ -284,6 +214,14 @@ function changeOf(edit: DesignEdit, page: ReviewPage): UserChange {
       label: "Replace an image in the Design tab",
       change: "edit",
       coalesceKey: `image:${page.abs}:${randomUUID()}`
+    };
+  }
+  // A change to all alike is a step apart from single edits, so undo takes it back alone.
+  if (edit.kind === "style" && edit.alike) {
+    return {
+      label: "Edit alike elements in the Design tab",
+      change: "edit",
+      coalesceKey: `alike:${page.abs}:${edit.selector}`
     };
   }
   const tweak = edit.kind === "tokens" || edit.kind === "tweak";

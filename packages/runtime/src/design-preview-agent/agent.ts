@@ -175,6 +175,9 @@ export class DesignPreviewAgent {
         this.selection.forgetReport();
         this.selection.place();
         return;
+      case "setAlsoChanged":
+        this.selection.outlineAlsoChanged(msg.selectors);
+        return;
       case "setPreviewStyles":
         this.direct.clearPreview();
         applyPreviewStyles(msg.css);

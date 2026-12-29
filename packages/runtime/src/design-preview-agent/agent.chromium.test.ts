@@ -591,5 +591,27 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       await page.keyboard.press("Escape");
       expect(await escapes()).toBe(1);
     }, 30_000);
+
+    it("outlines also changed elements dashed, and drops them with the selection", async () => {
+      const page = await openAgentPage('<p class="x">one</p><p class="x">two</p>');
+      if (!page) return;
+      const dashed = (): Promise<string[]> =>
+        page.evaluate(() =>
+          [...document.querySelectorAll("mokun-pick-overlay")].flatMap((host) =>
+            [...(host.shadowRoot?.querySelectorAll("div") ?? [])].map(
+              (box) => box.style.borderStyle
+            )
+          )
+        );
+      await host(page, { type: "setSelection", selector: "#cta" });
+      await host(page, { type: "setAlsoChanged", selectors: ["p.x", "p.x + p", "#gone"] });
+      expect(await dashed()).toEqual(["dashed", "dashed"]);
+      await host(page, { type: "setSelection", selector: "h1" });
+      expect(await dashed()).toEqual([]);
+      await host(page, { type: "setAlsoChanged", selectors: ["p.x"] });
+      expect(await dashed()).toEqual(["dashed"]);
+      await host(page, { type: "setSelection", selector: null });
+      expect(await dashed()).toEqual([]);
+    });
   }
 );

@@ -65,6 +65,7 @@ export {
   type DesignPaintReport
 } from "./protocol-paint.js";
 export {
+  DESIGN_ALIKE_MAX_ELEMENTS,
   DESIGN_DRAFT_MIN_INTERVAL_MS,
   PICKED_STYLE_PROPERTIES,
   SELECTION_MAX_ELEMENTS
@@ -193,6 +194,11 @@ export type DesignPreviewHostMessage =
    * into it, so a host keeps its hands off while it waits for the user's last pick.
    */
   | { type: "setSelection"; selector: string | null }
+  /**
+   * Elements a change to the selection also reaches, outlined dashed beside it (empty: none). The outlines go
+   * with the selection they were set for.
+   */
+  | { type: "setAlsoChanged"; selectors: string[] }
   | { type: "setPreviewStyles"; css: string | null }
   | { type: "setPreviewAttributes"; attributes: Record<string, string | null> | null }
   | { type: "scrollTo"; x: number; y: number }
@@ -245,6 +251,7 @@ export const DESIGN_PREVIEW_HOST_MESSAGE_TYPES: readonly DesignPreviewHostMessag
   "setMode",
   "setMarkers",
   "setSelection",
+  "setAlsoChanged",
   "setPreviewStyles",
   "setPreviewAttributes",
   "scrollTo",

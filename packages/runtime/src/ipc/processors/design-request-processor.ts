@@ -41,6 +41,7 @@ import {
   designPageVersions,
   editDesignPage
 } from "./design-page-edit.js";
+import { listAlikeDesignElements } from "./design-page-alike.js";
 import { sendArtifactComments } from "./design-comment-send.js";
 import { sendOutcome, type RequestOutcome } from "./design-send-outcome.js";
 import { admitSendOnce } from "./generation-send.js";
@@ -74,6 +75,7 @@ export async function handleDesignRequestAction(
   if (!IPC_DESIGN_REQUEST_METHODS.has(method as IpcMethod)) return { handled: false };
   const deps = pinConversation(context.deps);
   if (method === "editDesignPage") return editDesignPage(deps, params);
+  if (method === "listAlikeDesignElements") return listAlikeDesignElements(deps, params);
   if (method === "reportDesignTiming") return reportDesignTiming(deps, params);
   if (method === "admitDesignElementReference") return admitDesignElementReference(deps, params);
   if (method === "addDesignSystemToLibrary") return addDesignSystemToLibrary(deps, params);

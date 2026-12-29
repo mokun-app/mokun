@@ -146,6 +146,12 @@ const en = {
     notSource: "“{{url}}” is neither a repository link nor an https website address.",
     fetching: "Fetching…"
   },
+  alike: {
+    scope: "Apply changes to",
+    onlyThis: "Only this one",
+    all: "All {{n}}",
+    kept: "{{n}} set differently, left as is"
+  },
   edit: {
     loadingTokens: "Reading the page’s design tokens…",
     partlySaved: "Part of the change was saved. {{reason}}",
@@ -663,6 +669,12 @@ export const design: SectionCatalogs<typeof en> = {
       linkRepo: "Repository oder Website verknüpfen",
       notSource: "„{{url}}“ ist weder ein Repository-Link noch eine https-Webadresse.",
       fetching: "Wird abgerufen…"
+    },
+    alike: {
+      scope: "Änderungen anwenden auf",
+      onlyThis: "Nur dieses",
+      all: "Alle {{n}}",
+      kept: "{{n}} anders eingestellt, bleiben so"
     },
     edit: {
       loadingTokens: "Design-Tokens der Seite werden gelesen…",
@@ -1190,6 +1202,12 @@ export const design: SectionCatalogs<typeof en> = {
       linkRepo: "Vincular un repositorio o sitio web",
       notSource: "«{{url}}» no es ni un enlace de repositorio ni una dirección web https.",
       fetching: "Obteniendo…"
+    },
+    alike: {
+      scope: "Aplicar los cambios a",
+      onlyThis: "Solo este",
+      all: "Los {{n}}",
+      kept: "{{n}} con otro ajuste, sin cambios"
     },
     edit: {
       loadingTokens: "Leyendo los tokens de diseño de la página…",
@@ -1720,6 +1738,12 @@ export const design: SectionCatalogs<typeof en> = {
       notSource: "« {{url}} » n’est ni un lien de dépôt ni une adresse web https.",
       fetching: "Récupération…"
     },
+    alike: {
+      scope: "Appliquer les modifications à",
+      onlyThis: "Celui-ci seulement",
+      all: "Les {{n}}",
+      kept: "{{n}} réglés autrement, laissés tels quels"
+    },
     edit: {
       loadingTokens: "Lecture des design tokens de la page…",
       partlySaved: "Une partie de la modification a été enregistrée. {{reason}}",
@@ -2245,6 +2269,12 @@ export const design: SectionCatalogs<typeof en> = {
       notSource: "“{{url}}”既不是仓库链接，也不是 https 网址。",
       fetching: "正在获取…"
     },
+    alike: {
+      scope: "更改应用于",
+      onlyThis: "仅此一个",
+      all: "全部 {{n}} 个",
+      kept: "{{n}} 个另有设置，保持不变"
+    },
     edit: {
       loadingTokens: "正在读取页面的设计令牌…",
       partlySaved: "更改已部分保存。{{reason}}",
@@ -2742,6 +2772,12 @@ export const design: SectionCatalogs<typeof en> = {
       linkRepo: "リポジトリまたは Web サイトをリンク",
       notSource: "「{{url}}」はリポジトリのリンクでも https の Web アドレスでもありません。",
       fetching: "取得中…"
+    },
+    alike: {
+      scope: "変更の適用先",
+      onlyThis: "これだけ",
+      all: "すべて（{{n}}）",
+      kept: "{{n}}件は個別の設定があるためそのまま"
     },
     edit: {
       loadingTokens: "ページのデザイントークンを読み込み中…",

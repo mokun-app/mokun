@@ -284,6 +284,7 @@ export const IPC_DESIGN_REQUEST_METHODS = new Set<IpcMethod>([
   "requestDesignAction",
   "sendArtifactComments",
   "editDesignPage",
+  "listAlikeDesignElements",
   "admitDesignElementReference",
   "reportDesignTiming",
   "listDesignPageVersions",

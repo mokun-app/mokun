@@ -15,6 +15,7 @@
  *   (`design-deck-notes-edit.ts`).
  * - an image edit (`design-image-edit.ts`) sets the file or the alt text of a
  *   picked `<img>`; its fit is a style rule (`object-fit`).
+ * - a style change with `alike` goes to every element of the same kind (`design-alike-elements.ts`);
  * - direct manipulation (`design-direct-edit.ts`): spacing, resize and align
  *   are style rules of the same block (`design-direct-edits.ts`); reorder moves
  *   the element in the source (`design-reorder.ts`) and keeps the block's
@@ -27,6 +28,7 @@
 
 import { isBalancedCssValue, isSafeCssPiece } from "../tools/chart/design-css-value.js";
 import { SPACING_SIDES, type DirectEdit, type SlideEdit } from "./design-direct-edit.js";
+import { planAlikeChange } from "./design-alike-elements.js";
 import { editDeckSlides } from "./design-slide-edit.js";
 import { directEditPatches } from "./design-direct-edits.js";
 import { DESIGN_EDITS_STYLE_ID, EDITABLE_STYLE_PROPERTIES } from "./design-edit-properties.js";
@@ -63,7 +65,7 @@ export { DESIGN_EDITS_STYLE_ID, EDITABLE_STYLE_PROPERTIES };
 export type { DesignToken, DesignTokenKind } from "./design-tokens.js";
 
 export type DesignEdit =
-  | { kind: "style"; selector: string; props: Record<string, string> }
+  | StyleEdit
   | ({ kind: "text" } & TextEdit)
   | ({ kind: "text" } & TextRunsEdit)
   | { kind: "tokens"; vars: Record<string, string> }
@@ -75,6 +77,16 @@ export type DesignEdit =
   | DirectEdit;
 
 export type { DirectEdit } from "./design-direct-edit.js";
+
+export interface StyleEdit {
+  kind: "style";
+  selector: string;
+  props: Record<string, string>;
+  /** Put the props on every element of the same kind that does not set them differently. */
+  alike?: true;
+  /** `alike`: what the picked element set itself before these changes. */
+  previous?: Record<string, string>;
+}
 
 export type DesignEditResult = { ok: true; html: string } | DesignRefusal;
 
@@ -171,25 +183,46 @@ function mergeRule(
   return next;
 }
 
+function applyStyle(html: string, edit: StyleEdit): DesignEditResult {
+  const compounds = parseEditSelector(edit.selector);
+  if (!compounds) return refuse("edit_not_styleable");
+  const refused = Object.keys(edit.props).find(
+    (name) => !(EDITABLE_STYLE_PROPERTIES as readonly string[]).includes(name)
+  );
+  if (refused) return refuse("edit_property_refused", { property: refused });
+  if (edit.alike) return applyAlikeStyle(html, edit);
+  // A selector that names nothing in the source (a script-built element, a
+  // selector relative to a shadow root) would style whatever else matches.
+  const adds = Object.values(edit.props).some((value) => value.trim() !== "");
+  if (adds && selectElements(parseHtmlTree(html), compounds).length === 0) {
+    return refuse("edit_target_missing");
+  }
+  const merged = mergeRule(readEditRules(html), edit.selector.trim(), edit.props);
+  return merged instanceof Map ? { ok: true, html: writeEditRules(html, merged) } : merged;
+}
+
+function applyAlikeStyle(html: string, edit: StyleEdit): DesignEditResult {
+  let rules = readEditRules(html);
+  const planned = planAlikeChange(html, rules, edit);
+  if (!planned.ok) return planned;
+  const cleared = Object.fromEntries(Object.keys(edit.props).map((name) => [name, ""]));
+  for (const { selector, shadowed } of planned.targets) {
+    for (const key of shadowed) {
+      const merged = mergeRule(rules, key, cleared);
+      if (!(merged instanceof Map)) return merged;
+      rules = merged;
+    }
+    const merged = mergeRule(rules, selector, edit.props);
+    if (!(merged instanceof Map)) return merged;
+    rules = merged;
+  }
+  return { ok: true, html: writeEditRules(html, rules) };
+}
+
 export function applyDesignEdit(html: string, edit: DesignEdit): DesignEditResult {
   switch (edit.kind) {
-    case "style": {
-      const compounds = parseEditSelector(edit.selector);
-      if (!compounds) return refuse("edit_not_styleable");
-      const names = Object.keys(edit.props);
-      const refused = names.find(
-        (name) => !(EDITABLE_STYLE_PROPERTIES as readonly string[]).includes(name)
-      );
-      if (refused) return refuse("edit_property_refused", { property: refused });
-      // A selector that names nothing in the source (a script-built element, a
-      // selector relative to a shadow root) would style whatever else matches.
-      const adds = Object.values(edit.props).some((value) => value.trim() !== "");
-      if (adds && selectElements(parseHtmlTree(html), compounds).length === 0) {
-        return refuse("edit_target_missing");
-      }
-      const merged = mergeRule(readEditRules(html), edit.selector.trim(), edit.props);
-      return merged instanceof Map ? { ok: true, html: writeEditRules(html, merged) } : merged;
-    }
+    case "style":
+      return applyStyle(html, edit);
     case "tokens": {
       const refused = Object.keys(edit.vars).find((name) => !/^--[\w-]+$/.test(name));
       if (refused) return refuse("edit_not_a_token", { name: refused });

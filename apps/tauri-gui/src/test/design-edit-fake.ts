@@ -26,6 +26,7 @@ export function fakeDesignEdit(overrides: Partial<DesignEdit> = {}): DesignEdit 
     textDone: vi.fn(),
     beganTyping: vi.fn(),
     writes: createFrameWrites(),
+    alike: null,
     adoptInlineText: vi.fn(),
     styleValue: (name) => target?.style[name] ?? "",
     setStyle: vi.fn(),

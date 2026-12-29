@@ -317,6 +317,8 @@ export const STATUS_PROSE_DE: StatusProseTable = {
   "design.error.choose_file": "Wähle eine Datei.",
   "design.error.too_many_brief_files": "Eine Nachricht darf höchstens {count} Dateien enthalten.",
   "design.error.attach_failed": "Die Datei konnte nicht angehängt werden: {detail}",
+  "design.error.edit_alike_too_many":
+    "Diese Seite hat mehr als {count} Elemente dieser Art – bitte Mokun, sie zu ändern.",
   "design.error.edit_target_missing":
     "Dieses Element steht nicht direkt im Quelltext der Seite (es wird per Skript erzeugt oder liegt in einem eingebetteten Bereich) – bitte Mokun, es zu ändern.",
   "design.error.edit_not_an_image": "Wähle ein Bild, das du ändern möchtest.",

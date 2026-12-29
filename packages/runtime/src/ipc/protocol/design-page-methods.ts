@@ -15,7 +15,7 @@ export type CompareDifference =
 export interface IpcDesignPageMethods {
   /**
    * Edit mode / Tweaks (`design/design-edits.ts`): a style change of a picked
-   * element, a text change, design-token values, or a value of a tweak the
+   * element (with `alike`, of every element of its kind), a text change, design-token values, or a value of a tweak the
    * page declares itself (`design/design-tweaks.ts`; `value` by kind: range
    * number, select option value, toggle boolean, color text). `preview` writes nothing
    * and answers `css` — the full preview stylesheet (every saved edit plus
@@ -77,6 +77,29 @@ export interface IpcDesignPageMethods {
       error?: string;
       code?: string;
     };
+  };
+  /**
+   * The elements of the page's source that are the same kind as the one `selector` names
+   * (`design/design-alike-elements.ts`), for a change to all of them. `selectors` are those a change
+   * of `props` reaches, the named one first; `kept` those that set one of `props` differently and are
+   * left as they are (empty without `props`). `own` is what the named element sets itself: a client
+   * keeps the first answer's for a selection and sends it as `previous`, here and with the edit.
+   * Fails `edit_alike_too_many` when the page has more than one change may reach. Writes nothing.
+   */
+  listAlikeDesignElements: {
+    params: {
+      ref: string;
+      selector: string;
+      props?: Record<string, string>;
+      previous?: Record<string, string>;
+    };
+    result: {
+      success: boolean;
+      selectors?: string[];
+      kept?: string[];
+      own?: Record<string, string>;
+      error?: string;
+    } & DesignResultCode;
   };
   /**
    * A design page's earlier versions in the chat of the envelope `sessionId`:

@@ -176,8 +176,22 @@ function useDraftsLeaveProbe(
   useEffect(() => guard?.changed(), [guard, hasDrafts]);
 }
 
+/** The mode a flush reads, what ending the overlay writes into, and the close of a session. */
+export function useSessionState(input: {
+  session: { current: number };
+  record: { current: WrittenRecord };
+  setters: OverlaySetters;
+  setMode: (mode: DesignEditMode) => void;
+  setTokensLoading: (loading: boolean) => void;
+  setTypingEnded: (ended: boolean) => void;
+}): { modeNow: { current: DesignEditMode }; overlay: OverlaySetters; close: () => void } {
+  const modeNow = useRef<DesignEditMode>("off");
+  const overlay = input.setters;
+  return { modeNow, overlay, close: useSessionClose({ ...input, modeNow, overlay }) };
+}
+
 /** The session ends: its flag, drafts, previews and element go; a write in flight finishes on its own. */
-export function useSessionClose(input: {
+function useSessionClose(input: {
   session: { current: number };
   modeNow: { current: DesignEditMode };
   record: { current: WrittenRecord };

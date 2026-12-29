@@ -79,6 +79,8 @@ export interface DesignFrameInput extends FrameLoaderInput {
   onTextDone?: ((selector: string) => void) | undefined;
   /** The gestures on the selected element are on (a selection, no typing); sent again after every load. */
   directEdit?: boolean | undefined;
+  /** Elements a change to the selection also reaches, outlined beside it. */
+  alsoChanged?: readonly string[] | undefined;
   /** A gesture ended: the edit `editDesignPage` takes, and the new selectors after a reorder. */
   onDirectEdit?: ((message: DirectEditMessage) => void) | undefined;
   onPicked: (message: DesignPickedMessage) => void;
@@ -138,7 +140,7 @@ export interface DesignFrame {
 }
 
 type AgentState =
-  "mode" | "markers" | "selection" | "css" | "attributes" | "text" | "direct" | "all";
+  "mode" | "markers" | "selection" | "also" | "css" | "attributes" | "text" | "direct" | "all";
 
 /** Tell the page agent what the host wants shown (all of it after a load). */
 function postAgentState(to: DesignFramePoster, current: DesignFrameInput, which: AgentState): void {
@@ -152,6 +154,10 @@ function postAgentState(to: DesignFramePoster, current: DesignFrameInput, which:
   if (which === "markers" || which === "all") to({ type: "setMarkers", markers: current.markers });
   if (which === "selection" || which === "all") {
     to({ type: "setSelection", selector: current.selection });
+  }
+  // After the selection: the outlines belong to it.
+  if ((which === "also" || which === "all") && current.alsoChanged) {
+    to({ type: "setAlsoChanged", selectors: [...current.alsoChanged] });
   }
   if (which === "css" || which === "all") {
     to({ type: "setPreviewStyles", css: current.previewCss ?? current.writes?.savedCss() ?? null });
@@ -205,6 +211,8 @@ function useAgentStateSync(
   useEffect(() => send("mode"), [send, input.mode, input.sticky, input.syncEpoch]);
   useEffect(() => send("markers"), [send, markersKey]);
   useEffect(() => send("selection"), [send, input.selection, input.syncEpoch]);
+  const alsoKey = JSON.stringify(input.alsoChanged ?? []);
+  useEffect(() => send("also"), [send, alsoKey, input.selection, input.syncEpoch]);
   useEffect(() => send("css"), [send, input.previewCss]);
   const attributesKey = JSON.stringify(input.previewAttributes ?? null);
   useEffect(() => send("attributes"), [send, attributesKey]);

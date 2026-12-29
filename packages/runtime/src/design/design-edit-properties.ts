@@ -43,6 +43,13 @@ export const PICKED_STYLE_PROPERTIES = [
   "height"
 ] as const;
 
+/**
+ * Elements one change to all alike may reach, the picked one included; a page with more refuses the
+ * wider scope. Also how many the page agent outlines.
+ * @provenance cap
+ */
+export const DESIGN_ALIKE_MAX_ELEMENTS = 200;
+
 export const DESIGN_EDITS_STYLE_ID = "mokun-design-edits";
 
 /** Properties Edit mode offers; anything else is refused (custom properties are tokens). */

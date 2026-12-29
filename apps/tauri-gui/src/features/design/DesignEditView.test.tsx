@@ -226,3 +226,44 @@ describe("the two tiers", () => {
     ).toBe(true);
   });
 });
+
+describe("the scope of a change", () => {
+  const alike = {
+    count: 4,
+    kept: 0,
+    all: false,
+    refusal: null,
+    outlined: [],
+    setAll: vi.fn(),
+    setPeeking: vi.fn()
+  };
+
+  it("offers this one or all of its kind, and says how many are left as they are", () => {
+    view(editing({ alike }));
+    expect(screen.getByRole("radio", { name: "Only this one" }).getAttribute("aria-checked")).toBe(
+      "true"
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "All 4" }));
+    expect(alike.setAll).toHaveBeenCalledWith(true);
+    expect(screen.queryByText(/set differently/)).toBeNull();
+  });
+
+  it("asks for the outlines while the choice is pointed at, before anything is chosen", () => {
+    view(editing({ alike }));
+    const scope = screen.getByRole("radiogroup", { name: "Apply changes to" });
+    fireEvent.pointerEnter(scope.parentElement!);
+    expect(alike.setPeeking).toHaveBeenLastCalledWith(true);
+    fireEvent.pointerLeave(scope.parentElement!);
+    expect(alike.setPeeking).toHaveBeenLastCalledWith(false);
+  });
+
+  it("names the kept ones while all are chosen", () => {
+    view(editing({ alike: { ...alike, all: true, kept: 2 } }));
+    expect(screen.getByText("2 set differently, left as is")).toBeTruthy();
+  });
+
+  it("is absent when there is no other of its kind", () => {
+    view(editing());
+    expect(screen.queryByRole("radiogroup", { name: "Apply changes to" })).toBeNull();
+  });
+});

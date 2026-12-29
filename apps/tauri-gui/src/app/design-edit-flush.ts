@@ -13,6 +13,7 @@ import {
   type DesignTweakView
 } from "../domain/design-tweaks.js";
 import { uiText } from "../i18n/ui-text.js";
+import { asAlike, type AlikeWrite } from "./design-edit-alike.js";
 import {
   pendingChanges,
   writeDraftChanges,
@@ -42,11 +43,13 @@ export interface DraftSnapshot {
   runs: string[] | null;
   tokens: Record<string, string>;
   tweakDrafts: Record<string, DesignTweakValue>;
+  /** The style goes to every element of the target's kind. */
+  alike?: AlikeWrite | null;
 }
 
 /** What the snapshot still has to write on top of `written`. */
 export function pendingOf(snapshot: DraftSnapshot, written: WrittenDrafts): DesignEditRequest[] {
-  return pendingChanges({
+  const changes = pendingChanges({
     editing: snapshot.mode === "editing" ? snapshot.target : null,
     tweaking: snapshot.mode === "tweaking",
     style: snapshot.style,
@@ -56,6 +59,7 @@ export function pendingOf(snapshot: DraftSnapshot, written: WrittenDrafts): Desi
     tweaks: tweakChanges(snapshot.tweaks, snapshot.tweakDrafts),
     written
   });
+  return changes.map((change) => asAlike(change, snapshot.alike ?? null));
 }
 
 /** What one session has written so far; a flush records each landed change here, whichever session is open by then. */

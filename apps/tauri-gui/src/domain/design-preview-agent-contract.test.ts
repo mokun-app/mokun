@@ -16,11 +16,16 @@ const contract = JSON.parse(
   hostKey: string;
   agentToHost: Array<{ type: string }>;
   hostToAgent: Array<{ type: string }>;
+  alsoChanged: { hostToAgent: { type: string } };
   /** The paint probe's two messages, kept apart so the Mac's decoder lists stay as they are. */
   paintProbe: { agentToHost: { type: string }; hostToAgent: { type: string } };
 };
 const agentToHost = [...contract.agentToHost, contract.paintProbe.agentToHost];
-const hostToAgent = [...contract.hostToAgent, contract.paintProbe.hostToAgent];
+const hostToAgent = [
+  ...contract.hostToAgent,
+  contract.alsoChanged.hostToAgent,
+  contract.paintProbe.hostToAgent
+];
 
 describe("contracts/design-preview-agent.json", () => {
   it("names the channel and the host key this client posts and listens on", () => {

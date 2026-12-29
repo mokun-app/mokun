@@ -25,7 +25,14 @@ import type { ImageWrite } from "./design-image-edit.js";
 import type { DesignMomentClock, DesignMomentTicket } from "./design-moment-clock.js";
 
 export type DesignEditRequest =
-  | { kind: "style"; selector: string; props: Record<string, string> }
+  | {
+      kind: "style";
+      selector: string;
+      props: Record<string, string>;
+      /** Every element of the picked one's kind (`design-edit-alike.ts`). */
+      alike?: true;
+      previous?: Record<string, string>;
+    }
   | { kind: "text"; from: string; to: string; selector?: string }
   | { kind: "text"; selector: string; runs: TextRunEdit[] }
   | { kind: "tokens"; vars: Record<string, string> }

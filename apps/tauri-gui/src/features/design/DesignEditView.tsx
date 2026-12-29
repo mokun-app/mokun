@@ -16,6 +16,7 @@ import { PanelSection, PanelSectionHeader, PanelStack } from "../../ui/primitive
 import { SegmentedControl } from "../../ui/primitives/SegmentedControl.js";
 import { tierStyle } from "../../ui/theme/hierarchy.js";
 import { paletteFor, sizeStyle, type ThemeMode } from "../../ui/theme/tokens.js";
+import { DesignAlikeScope } from "./DesignAlikeScope.js";
 import { DesignBoldToggle } from "./DesignBoldToggle.js";
 import { DesignBoxFields, designFieldStyle } from "./DesignBoxFields.js";
 import { DesignEditColor } from "./DesignEditColor.js";
@@ -155,6 +156,7 @@ export function DesignEditView(props: {
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <ElementHeader mode={mode} edit={edit} />
+      {edit.alike && !props.ask ? <DesignAlikeScope mode={mode} alike={edit.alike} /> : null}
       {props.ask ? (
         <div style={{ display: "grid", gap: 8 }}>
           <span style={{ ...sizeStyle("caption"), color: palette.inkSecondary }}>

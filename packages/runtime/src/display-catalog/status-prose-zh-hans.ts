@@ -270,6 +270,7 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "design.error.choose_file": "请选择一个文件。",
   "design.error.too_many_brief_files": "单条消息最多附加 {count} 个文件。",
   "design.error.attach_failed": "无法附加此文件：{detail}",
+  "design.error.edit_alike_too_many": "此页面的同类元素超过 {count} 个——请让 Mokun 来修改。",
   "design.error.edit_target_missing":
     "此元素不在页面源码中（由脚本生成或位于嵌入内容内），请让 Mokun 来修改。",
   "design.error.edit_not_an_image": "请选择要更改的图片。",

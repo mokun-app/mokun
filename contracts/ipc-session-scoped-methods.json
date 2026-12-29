@@ -66,6 +66,7 @@
     "requestDesignAction",
     "sendArtifactComments",
     "editDesignPage",
+    "listAlikeDesignElements",
     "admitDesignElementReference",
     "reportDesignTiming",
     "listDesignPageVersions",

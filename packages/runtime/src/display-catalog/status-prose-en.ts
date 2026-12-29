@@ -307,6 +307,8 @@ export const STATUS_PROSE_EN = {
   "design.error.choose_file": "Choose a file.",
   "design.error.too_many_brief_files": "A message carries at most {count} files.",
   "design.error.attach_failed": "The file could not be attached: {detail}",
+  "design.error.edit_alike_too_many":
+    "This page has more than {count} elements of this kind — ask Mokun to change them.",
   "design.error.edit_target_missing":
     "That element is not in the page's source (a script builds it, or it sits in an embedded part) — ask Mokun to change it.",
   "design.error.edit_not_an_image": "Pick an image to change.",

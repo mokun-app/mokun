@@ -2,7 +2,15 @@ import type { DirectEdit, SlideEdit } from "../../design/design-direct-edit.js";
 
 /** The `edit` of `editDesignPage`; the design edits (`design/design-edits.ts`) with the image replacement still naming its attachment. */
 export type DesignPageEditWire =
-  | { kind: "style"; selector: string; props: Record<string, string> }
+  | {
+      kind: "style";
+      selector: string;
+      props: Record<string, string>;
+      /** Every element of the same kind (`design/design-alike-elements.ts`), as one change. */
+      alike?: true;
+      /** `alike`: `own` of the `listAlikeDesignElements` answer made when the element was picked. */
+      previous?: Record<string, string>;
+    }
   | { kind: "text"; from: string; to: string; selector?: string }
   | { kind: "text"; selector: string; runs: Array<{ from: string; to: string }> }
   | { kind: "tokens"; vars: Record<string, string> }

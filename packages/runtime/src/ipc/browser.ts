@@ -100,6 +100,7 @@ export const IPC_SESSION_SCOPED_METHOD_NAMES = [
   "requestDesignAction",
   "sendArtifactComments",
   "editDesignPage",
+  "listAlikeDesignElements",
   "admitDesignElementReference",
   "reportDesignTiming",
   "listDesignPageVersions",

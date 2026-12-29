@@ -38,6 +38,7 @@ const fixture = JSON.parse(
   pickedStyleProperties: string[];
   agentToHost: Array<{ type: string }>;
   hostToAgent: Array<{ type: string }>;
+  alsoChanged: { hostToAgent: { type: string } };
   paintProbe: {
     visibleCap: number;
     scanLimit: number;
@@ -76,7 +77,11 @@ describe("design preview agent wire (contracts/design-preview-agent.json)", () =
   it("has an example of every message kind, each decoding back to itself", () => {
     const probe = fixture.paintProbe;
     const agentToHost = [...fixture.agentToHost, probe.agentToHost];
-    const hostToAgent = [...fixture.hostToAgent, probe.hostToAgent];
+    const hostToAgent = [
+      ...fixture.hostToAgent,
+      fixture.alsoChanged.hostToAgent,
+      probe.hostToAgent
+    ];
     expect(new Set(agentToHost.map((msg) => msg.type))).toEqual(
       new Set(DESIGN_PREVIEW_AGENT_MESSAGE_TYPES)
     );

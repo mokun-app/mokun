@@ -1,6 +1,9 @@
 /** The tolerant decoder of host → agent messages. */
 
-import { DESIGN_TWEAK_ATTRIBUTE_PATTERN } from "../design/design-edit-properties.js";
+import {
+  DESIGN_ALIKE_MAX_ELEMENTS,
+  DESIGN_TWEAK_ATTRIBUTE_PATTERN
+} from "../design/design-edit-properties.js";
 import type { DesignPreviewMarker } from "./protocol-shapes.js";
 import {
   finite,
@@ -33,6 +36,14 @@ function readSetMarkers(msg: Loose): DesignPreviewHostMessage | null {
     });
   }
   return { type: "setMarkers", markers };
+}
+
+function readSetAlsoChanged(msg: Loose): DesignPreviewHostMessage | null {
+  if (!Array.isArray(msg.selectors)) return null;
+  const selectors = msg.selectors.filter(
+    (entry): entry is string => typeof entry === "string" && entry !== ""
+  );
+  return { type: "setAlsoChanged", selectors: selectors.slice(0, DESIGN_ALIKE_MAX_ELEMENTS) };
 }
 
 /** What to type into; a null selector ends the typing. */
@@ -70,6 +81,8 @@ export function parseDesignPreviewHostMessage(raw: unknown): DesignPreviewHostMe
       return typeof msg.selector === "string" && msg.selector
         ? { type: "setSelection", selector: msg.selector }
         : { type: "setSelection", selector: null };
+    case "setAlsoChanged":
+      return readSetAlsoChanged(msg);
     case "setPreviewStyles":
       return { type: "setPreviewStyles", css: typeof msg.css === "string" ? msg.css : null };
     case "setPreviewAttributes":

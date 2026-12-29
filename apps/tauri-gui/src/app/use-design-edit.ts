@@ -42,21 +42,12 @@ import type {
 } from "../domain/design-edit.js";
 import type { ImageWrite } from "./design-image-edit.js";
 import type { DesignTweakValue, DesignTweakView } from "../domain/design-tweaks.js";
-import {
-  NOTHING_WRITTEN,
-  type DesignEditRequest,
-  type DesignEditAnswer,
-  type WrittenDrafts
-} from "./design-edit-requests.js";
+import type { DesignEditRequest, DesignEditAnswer } from "./design-edit-requests.js";
 import { draftEditors } from "./design-edit-drafts.js";
-import {
-  createWriteQueue,
-  pendingOf,
-  type DesignEditMode,
-  type DraftSnapshot,
-  type WrittenRecord
-} from "./design-edit-flush.js";
+import { createWriteQueue, type DesignEditMode, type WrittenRecord } from "./design-edit-flush.js";
 import { editActions } from "./design-edit-actions.js";
+import type { DesignAlike } from "./use-design-alike.js";
+import { useDraftSnapshot, useDraftState } from "./use-design-edit-snapshot.js";
 import { useEditPreviews } from "./use-design-edit-previews.js";
 import {
   endOverlay,
@@ -64,10 +55,9 @@ import {
   useFlushHandles,
   typingActions,
   useTypingState,
-  useSessionClose,
+  useSessionState,
   useFlushTriggers,
-  useOverlayEnds,
-  type OverlaySetters
+  useOverlayEnds
 } from "./use-design-edit-session.js";
 import { usePageControlFacts, usePageWrite } from "./use-design-edit-page.js";
 import type { LeaveGuard } from "../application/leave-guard.js";
@@ -104,7 +94,8 @@ export function frameEditingProps(edit: DesignEdit) {
     onTextEdited: edit.adoptInlineText,
     onTextTyping: edit.beganTyping,
     onTextDone: edit.textDone,
-    writes: edit.writes
+    writes: edit.writes,
+    alsoChanged: edit.alike?.outlined
   };
 }
 
@@ -121,6 +112,8 @@ export interface DesignEdit {
   hasTokens: boolean | null;
   /** Fine-tune is reading the tokens of the page. */
   tokensLoading: boolean;
+  /** The choice between the picked element and all of its kind; null: not offered. */
+  alike: DesignAlike | null;
   /** The last refusal of a flush or preview, in the runtime's words; stays until dismissed or the next edit starts. */
   error: string | null;
   dismissError: () => void;
@@ -178,13 +171,6 @@ export interface DesignEdit {
   rebase: (modifiedAtMs: number) => void;
 }
 
-/** The value of this render, for callbacks that run later. */
-function useLatest<T>(value: T): { current: T } {
-  const ref = useRef(value);
-  ref.current = value;
-  return ref;
-}
-
 export function useDesignEdit(input: {
   chatStore: ChatStore;
   /** The previewed page and its chat; drafts belong to one page. */
@@ -201,13 +187,8 @@ export function useDesignEdit(input: {
   const [tweaks, setTweaks] = useState<DesignTweakView[]>([]);
   const [tokensLoading, setTokensLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [draftText, setDraftText] = useState("");
-  const [draftRuns, setDraftRuns] = useState<string[] | null>(null);
   const typingState = useTypingState();
-  const [draftStyle, setDraftStyle] = useState<Record<string, string>>({});
-  const [draftTokens, setDraftTokens] = useState<Record<string, string>>({});
-  const [draftTweaks, setDraftTweaks] = useState<Record<string, DesignTweakValue>>({});
-  const [written, setWritten] = useState<WrittenDrafts>(NOTHING_WRITTEN);
+  const drafts = useDraftState();
   const session = useRef(0);
   const record = useRef<WrittenRecord>(newRecord());
   const queue = useMemo(createWriteQueue, []);
@@ -215,39 +196,40 @@ export function useDesignEdit(input: {
   const ask = useCallback((change: DesignEditRequest) => edit(change, true), [edit]);
   const previews = useEditPreviews({ ask, session, onError: setError });
 
-  // What the next flush reads: the newest drafts, whichever render the flush was started in.
-  const snapshot: DraftSnapshot = {
+  const {
+    scope,
+    previews: shownPreviews,
+    latest,
+    targetRef,
+    hasDrafts
+  } = useDraftSnapshot({
+    chatStore,
+    page,
     mode,
     target,
     tweaks,
-    style: draftStyle,
-    text: draftText,
-    runs: draftRuns,
-    tokens: draftTokens,
-    tweakDrafts: draftTweaks
-  };
-  const latest = useLatest(snapshot);
-  const targetRef = useLatest(target);
-  const hasDrafts = pendingOf(snapshot, written).length > 0;
-
-  const modeNow = useRef<DesignEditMode>("off");
-  const overlay: OverlaySetters = {
-    setTarget,
-    setTokens,
-    setTweaks,
-    setDraftStyle,
-    setDraftTokens,
-    setDraftTweaks,
-    setDraftText,
-    setDraftRuns,
-    setWritten,
-    resetPreviews: previews.reset
-  };
-  const close = useSessionClose({
+    drafts,
     session,
-    modeNow,
     record,
-    overlay,
+    previews,
+    flush: () => handles.flush()
+  });
+
+  const { modeNow, overlay, close } = useSessionState({
+    session,
+    record,
+    setters: {
+      setTarget,
+      setTokens,
+      setTweaks,
+      setDraftStyle: drafts.setStyle,
+      setDraftTokens: drafts.setTokens,
+      setDraftTweaks: drafts.setTweaks,
+      setDraftText: drafts.setText,
+      setDraftRuns: drafts.setRuns,
+      setWritten: drafts.setWritten,
+      resetPreviews: previews.reset
+    },
     setMode,
     setTokensLoading,
     setTypingEnded: typingState.setEnded
@@ -261,7 +243,7 @@ export function useDesignEdit(input: {
     page,
     moments: input.moments,
     close,
-    setWritten,
+    setWritten: drafts.setWritten,
     setError,
     onRefused: typingState.refused,
     onWritten: input.onWritten
@@ -270,17 +252,20 @@ export function useDesignEdit(input: {
     pageKey: page ? `${page.sessionId}/${page.ref}` : null,
     handles,
     hasDrafts,
-    drafts: [draftStyle, draftTokens, draftTweaks, draftText, draftRuns],
+    drafts: [drafts.style, drafts.tokens, drafts.tweaks, drafts.text, drafts.runs],
     typing: typingState,
     leaveGuard: input.leaveGuard,
     onPage: () => setError(null)
   });
-  const resetOverlay = (applyWritten: boolean): void =>
+  const resetOverlay = (applyWritten: boolean): void => {
+    // Not the listing catching up: the page was stepped back under the selection.
+    if (!applyWritten) scope.forget();
     endOverlay(record, targetRef, overlay, applyWritten);
+  };
   useOverlayEnds({
     active: mode !== "off",
     hasDrafts,
-    written,
+    written: drafts.written,
     listed: page?.modifiedAt,
     knownAt,
     end: () => resetOverlay(true)
@@ -289,10 +274,10 @@ export function useDesignEdit(input: {
   const { hasTokens } = usePageControlFacts(chatStore, page);
   const editors = draftEditors({
     target,
-    style: [draftStyle, setDraftStyle],
-    tokens: [draftTokens, setDraftTokens],
-    tweaks: { list: tweaks, drafts: draftTweaks, set: setDraftTweaks },
-    previews
+    style: [drafts.style, drafts.setStyle],
+    tokens: [drafts.tokens, drafts.setTokens],
+    tweaks: { list: tweaks, drafts: drafts.tweaks, set: drafts.setTweaks },
+    previews: shownPreviews
   });
 
   const actions = editActions({
@@ -301,13 +286,13 @@ export function useDesignEdit(input: {
     mode,
     target,
     tweaks,
-    draftStyle,
-    draftTweaks,
+    draftStyle: drafts.style,
+    draftTweaks: drafts.tweaks,
     session,
     modeNow,
     knownAt,
     record,
-    previews,
+    previews: shownPreviews,
     set: { ...overlay, setMode, setTokensLoading, setError },
     endSession: handles.end,
     resetOverlay
@@ -323,13 +308,14 @@ export function useDesignEdit(input: {
     tweaks,
     hasTokens,
     writes,
+    alike: scope.alike,
     tokensLoading,
     error,
     dismissError: () => setError(null),
     previewCss: previews.css,
     previewAttributes: previews.attributes,
-    draftText,
-    draftRuns,
+    draftText: drafts.text,
+    draftRuns: drafts.runs,
     typingEnded: typingState.ended,
     typing: typingState.typing,
     ...editors,

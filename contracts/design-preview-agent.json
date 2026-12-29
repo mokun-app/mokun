@@ -29,6 +29,10 @@
     "versionParameter": "version",
     "versionSource": "listDesignPageVersions versions[].runId"
   },
+  "alsoChanged": {
+    "$comment": "Elements a change to the selection also reaches: the agent outlines them dashed beside the selection; an empty list takes the outlines away, and they go with the selection they were set for.",
+    "hostToAgent": { "type": "setAlsoChanged", "selectors": ["#plans > div:nth-of-type(2)"] }
+  },
   "paintProbe": {
     "$comment": "A host reveals a page once it has painted: it sends probePaint every pollIntervalMs after the agent's ready and reveals the page when a paint report says state is not loading and visible or text is above zero, or after budgetMs anyway. The agent answers after two animation frames. Mac measures the same facts with its own script (DesignPaintProbe); Tauri uses these messages.",
     "visibleCap": 3,
