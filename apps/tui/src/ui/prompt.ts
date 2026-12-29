@@ -9,6 +9,8 @@ import {
 
 import { band, INSET } from "./grid.js";
 import { fit } from "./lines.js";
+import { Pointer } from "./pointer.js";
+import type { Row } from "./rows.js";
 import { paint } from "./theme.js";
 
 export interface PromptFacts {
@@ -16,8 +18,8 @@ export interface PromptFacts {
   maxWidth(): number;
   /** Shown while nothing is typed. */
   placeholder(): string;
-  /** Rows above the text, such as the files that go with the message. */
-  above(): string[];
+  /** Rows above the text, such as the files that go with the message; `typed`: there is a text. */
+  above(width: number, typed: boolean): Row[];
   /** The row under the text. */
   status(): string;
 }
@@ -33,6 +35,7 @@ export class PromptBox extends Editor {
   /** Rows drawn above the editor's own first one. */
   private rowsAbove = 0;
   private margin = 0;
+  private readonly pointer = new Pointer(() => this.tui.requestRender());
 
   // The band replaces the editor's rules, but how much text is out of sight stays said.
   protected override renderTopBorder(_width: number, hidden: number): string {
@@ -47,9 +50,10 @@ export class PromptBox extends Editor {
     const width = Math.min(place, this.facts.maxWidth());
     this.margin = Math.floor((place - width) / 2);
     const inner = Math.max(1, width - 2 * INSET);
-    const above = this.facts.above();
+    const typed = this.getText() !== "";
+    const above = this.pointer.draw(this.facts.above(inner, typed), inner);
     const [top = "", ...rows] = super.render(inner);
-    if (!this.getText()) {
+    if (!typed) {
       // The cursor stands on the hint's first letter, where the typed text will start.
       const hint = this.facts.placeholder();
       rows[0] = fit(
@@ -70,6 +74,10 @@ export class PromptBox extends Editor {
   override handleMouse(event: TuiMouseEvent): TuiMouseEventResult | undefined {
     const x = event.x - this.margin - INSET;
     const width = Math.max(1, event.width - 2 * (this.margin + INSET));
+    // The band's edge is the first row.
+    const own = event.y > 0 && event.y <= this.rowsAbove;
+    if (own) return this.pointer.handle({ ...event, x, width, y: event.y - 1 });
+    if (event.type === "move") this.pointer.leave();
     return super.handleMouse({ ...event, x, width, y: event.y - this.rowsAbove });
   }
 }

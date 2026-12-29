@@ -11,6 +11,7 @@ import {
 import type { App, Command } from "../app.js";
 import { showAttachments } from "../attach.js";
 import { original } from "../runtime/sanitize.js";
+import { openQueue } from "./queue.js";
 import { str } from "./values.js";
 
 /** The store's detail reads in the shape its caches take. */
@@ -79,14 +80,15 @@ function pickTurn(
 
 function edit(app: App): void {
   pickTurn(app, "Edit which message?", offeredTurns(app, "edit"), ({ message }) =>
-    app.compose("Editing an earlier message", original(message).text, (text) =>
-      app.call("editUserMessage", {
+    app.compose("Editing an earlier message", original(message).text, async (text) => {
+      await app.call("editUserMessage", {
         messageId: message.id,
         text,
         attachments: app.draft.ids(),
         keepOriginalAttachments: true
-      })
-    )
+      });
+      app.draft.files = [];
+    })
   );
 }
 
@@ -109,42 +111,6 @@ function rewind(app: App): void {
       app.attempt(() => app.call("rewindTo", { runId: str(message.checkpointRunId) }), "Rewound")
     )
   );
-}
-
-function queue(app: App): void {
-  const items = app.view().composerQueue.map((item) => ({
-    label: item.text,
-    hint: item.steer ? "steering" : "queued",
-    run: () =>
-      app.compose("Editing a queued message", original(item).text, (text) =>
-        app.call("updateComposerQueue", { id: item.id, text })
-      )
-  }));
-  app.list({
-    title: "Queue",
-    items,
-    empty: "Nothing queued",
-    keys: [
-      {
-        key: "ctrl+s",
-        label: "steer",
-        run: (_row, index) => {
-          const id = app.view().composerQueue[index]?.id;
-          app.closeAll();
-          if (id) app.attempt(() => app.call("steerComposerQueue", { id }), "Steering");
-        }
-      },
-      {
-        key: "ctrl+d",
-        label: "remove",
-        run: (_row, index) => {
-          const id = app.view().composerQueue[index]?.id;
-          app.closeAll();
-          app.attempt(() => app.call("clearComposerQueue", id ? { id } : undefined), "Removed");
-        }
-      }
-    ]
-  });
 }
 
 function plan(app: App): void {
@@ -212,7 +178,7 @@ export const chatCommands: Command[] = [
     run: (app) => app.reopenAsk()
   },
   { name: "attach", description: "Add a file or picture to the message", run: showAttachments },
-  { name: "queue", description: "Queued follow-ups", run: queue },
+  { name: "queue", description: "Queued follow-ups", run: openQueue },
   { name: "plan", description: "Decide on the proposed plan", run: plan },
   {
     name: "older",

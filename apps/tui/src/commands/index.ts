@@ -14,7 +14,7 @@ import { records, str } from "./values.js";
 import { workCommands } from "./work.js";
 
 const KEYS = [
-  ["enter", "send (queued while a run works)"],
+  ["enter", "send; queued while a run works, and enter again sends it now"],
   ["alt+enter / ctrl+j", "new line"],
   ["esc", "stop the run, close a box"],
   ["shift+tab", "change mode"],

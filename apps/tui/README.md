@@ -41,6 +41,10 @@ A sub-agent opens like a chat of its own (`src/commands/agent-chat.ts`): its ste
 texts, drawn by the same transcript. The box reads that chat once per second while the agent works
 and stays at the end until it is scrolled up.
 
+Messages sent while a run works wait above the input (`src/ui/queue.ts`), each with _Send now_,
+_Edit_ and _✕_. Enter with nothing typed sends the next one now: the agent reads it after its
+current step. `/queue` lists all of them.
+
 A file joins a message with `/attach`, with ctrl+v from the clipboard, or by dropping it on the
 terminal; a dropped text file of the project is named in the message (`@path`) instead. An attached
 picture is shown above the input where the terminal can show it.

@@ -1,4 +1,4 @@
-/** What the desktop keeps beside the chat: changes, plan, subagents, queue, context and the place. */
+/** What the desktop keeps beside the chat: changes, plan, subagents, context and the place. */
 
 import type { Component, TuiMouseEvent, TuiMouseEventResult } from "@earendil-works/pi-tui";
 
@@ -57,15 +57,6 @@ function changeRows(view: ChatStoreView, width: number): string[] {
   return [spread(paint.muted("Changes"), counts, width)];
 }
 
-function queueRows(view: ChatStoreView, width: number): string[] {
-  if (!view.composerQueue.length) return [];
-  const rows = [spread(paint.muted("Queued"), paint.muted("/queue"), width)];
-  for (const item of view.composerQueue) {
-    rows.push(fit(`${paint.muted(item.steer ? "↳" : "·")} ${item.text}`, width));
-  }
-  return rows;
-}
-
 export class Sidebar implements Component {
   private readonly pointer: Pointer;
 
@@ -94,8 +85,7 @@ export class Sidebar implements Component {
       plainRows([...wrap(source.title(), inner).map(paint.bold), ...(unusual ? [unusual] : [])]),
       plainRows(changeRows(view, inner)),
       plainRows(planRows(view, inner)),
-      workingAgents(source.agents(), inner, Date.now(), source.openAgent),
-      plainRows(queueRows(view, inner))
+      workingAgents(source.agents(), inner, Date.now(), source.openAgent)
     ]);
     // One blank row over the whole column, one over the context and one under it.
     const room = source.rows() - above.length - place.length - 3;

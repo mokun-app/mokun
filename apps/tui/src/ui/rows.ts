@@ -1,9 +1,23 @@
 /** Rows of the chat, some of which open or shut something when clicked. */
 
+export interface Hit {
+  /** Names it while the rows around it change. */
+  key: string;
+  click(): void;
+}
+
+/** A word of a row that does something of its own when clicked. */
+export interface Spot extends Hit {
+  /** First column, and how many it takes. */
+  from: number;
+  width: number;
+}
+
 export interface Row {
   text: string;
-  /** What a click on the row does; the key names it while the rows around it change. */
-  hit?: { key: string; click(): void };
+  /** What a click on the row does. */
+  hit?: Hit;
+  spots?: readonly Spot[];
   /** A row of a code block, or the edge above or below it. */
   code?: "top" | "line" | "bottom";
 }

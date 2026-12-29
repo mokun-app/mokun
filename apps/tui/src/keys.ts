@@ -6,6 +6,7 @@ import type { App } from "./app.js";
 import { droppedFiles, pasteClipboard, takeDropped } from "./attach.js";
 import { cycleMode } from "./commands/chat.js";
 import { commands, palette, runCommand } from "./commands/index.js";
+import { queueActions, steerNext } from "./commands/queue.js";
 import { records, str } from "./commands/values.js";
 import { editOutside, ownEditor } from "./external-editor.js";
 import { isEmptyChat, send, type Session } from "./session.js";
@@ -20,7 +21,7 @@ const QUIT_AGAIN_MS = 1_500;
 export function createPrompt(session: Session): PromptBox {
   const { app } = session;
   const prompt = new PromptBox(app.tui, editorTheme, { paddingX: 0, autocompleteMaxVisible: 8 });
-  prompt.facts = promptFacts(app, () => isEmptyChat(app));
+  prompt.facts = promptFacts(app, () => isEmptyChat(app), queueActions(app));
   prompt.setAutocompleteProvider(
     createCompletion({
       commands: () => [
@@ -38,7 +39,7 @@ export function createPrompt(session: Session): PromptBox {
   );
   prompt.onSubmit = (text) => {
     // An emptied text is an answer too while one is being edited; the runtime decides about it.
-    if (!text.trim() && !app.draft.editing) return;
+    if (!text.trim() && !app.draft.editing) return steerNext(app);
     if (text.trim()) prompt.addToHistory(text);
     (app.tui as TuiAltScreen).scrollToBottom();
     app.attempt(async () => {
@@ -75,8 +76,7 @@ function command(app: App, name: string): void {
 function escape(app: App, prompt: PromptBox): boolean {
   if (prompt.isShowingAutocomplete()) return false;
   if (app.draft.editing) {
-    app.draft.clear();
-    prompt.setText("");
+    app.endEdit();
     return true;
   }
   if (app.view().stream.scalars.generating !== true) return false;

@@ -8,6 +8,8 @@ import { uiText } from "../../../tauri-gui/src/i18n/ui-text.js";
 import type { App } from "../app.js";
 import { HOME_WIDTH } from "./home.js";
 import type { PromptFacts } from "./prompt.js";
+import { queueRows, type QueueActions } from "./queue.js";
+import { plainRows, stacked } from "./rows.js";
 import { paint } from "./theme.js";
 
 /** The names the model picker shows; the wire ids only when the runtime lists no name. */
@@ -34,16 +36,23 @@ export function destination(view: ChatStoreView): string {
     .join(paint.muted("  ·  "));
 }
 
-export function promptFacts(app: App, empty: () => boolean): PromptFacts {
+export function promptFacts(app: App, empty: () => boolean, queue: QueueActions): PromptFacts {
   return {
     maxWidth: () => (empty() ? HOME_WIDTH : Infinity),
     placeholder: () => (empty() ? uiText("welcome.codeStart.placeholder") : ""),
-    above: () => [
-      ...(app.draft.editing
-        ? [`${paint.warning(app.draft.editing.label)} ${paint.muted("· esc keeps it as it was")}`]
-        : []),
-      ...app.draft.files.map((file) => `⎘ ${file.filename} ${paint.muted("· /attach")}`)
-    ],
+    above: (width, typed) => {
+      const { editing, files } = app.draft;
+      const edited = editing
+        ? [`${paint.warning(editing.label)} ${paint.muted("· esc keeps it as it was")}`]
+        : [];
+      return stacked([
+        queueRows(app.view().composerQueue, width, !typed && !editing, queue),
+        plainRows([
+          ...edited,
+          ...files.map((file) => `⎘ ${file.filename} ${paint.muted("· /attach")}`)
+        ])
+      ]);
+    },
     status: () => destination(app.view())
   };
 }

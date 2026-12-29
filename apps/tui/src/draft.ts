@@ -11,6 +11,8 @@ export interface DraftFile {
 /** A text taken back into the prompt, and what sending it does. */
 export interface DraftEdit {
   label: string;
+  /** What stood in the prompt, which comes back afterwards. */
+  before: string;
   submit(text: string): Promise<unknown>;
 }
 

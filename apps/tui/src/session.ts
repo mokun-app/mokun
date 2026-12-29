@@ -39,7 +39,7 @@ export async function send(session: Session, text: string): Promise<void> {
   const { editing } = app.draft;
   if (editing) {
     await editing.submit(text);
-    app.draft.clear();
+    app.endEdit();
     return app.say("Saved");
   }
   const trimmed = text.trim();
@@ -59,7 +59,6 @@ export async function send(session: Session, text: string): Promise<void> {
   });
   if (!result.ok) throw new Error(result.reason ?? "The message was not accepted");
   app.draft.clear();
-  if (result.queued) app.say("Queued · /queue");
 }
 
 const names = (entry: { name: string; alias?: string }): string[] =>

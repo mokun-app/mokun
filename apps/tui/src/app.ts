@@ -20,6 +20,7 @@ import { ReaderPanel, type ReaderOptions } from "./ui/reader.js";
 const NOTICE_MS = 4_000;
 
 export interface PromptField extends Component {
+  getExpandedText(): string;
   setText(text: string): void;
   insertTextAtCursor(text: string): void;
 }
@@ -167,8 +168,17 @@ export class App {
   /** Puts an earlier text back into the prompt; sending it runs `submit` instead of a new message. */
   compose(label: string, text: string, submit: (text: string) => Promise<unknown>): void {
     this.closeAll();
-    this.draft.editing = { label, submit: async (value) => submit(value) };
+    const before = this.draft.editing?.before ?? this.prompt?.getExpandedText() ?? "";
+    this.draft.editing = { label, before, submit: async (value) => submit(value) };
     this.prompt?.setText(text);
+    this.refresh();
+  }
+
+  /** The edit is over, saved or not. */
+  endEdit(): void {
+    const { editing } = this.draft;
+    this.draft.editing = null;
+    if (editing) this.prompt?.setText(editing.before);
     this.refresh();
   }
 

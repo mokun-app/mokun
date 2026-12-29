@@ -11,7 +11,7 @@ import type {
 import { BOX_HEIGHT_SHARE } from "./ui/panel.js";
 
 /** Time a docked box takes no click: it appears where the person may be about to press. @provenance design */
-const SETTLE_MS = 400;
+export const SETTLE_MS = 400;
 
 interface Box {
   component: Component;
