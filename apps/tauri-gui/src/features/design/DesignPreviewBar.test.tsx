@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { DesignPreviewUnit } from "../../domain/design-catalog.js";
@@ -477,22 +477,11 @@ describe("DesignPreviewBar", () => {
     expect(onExport).toHaveBeenCalledWith("pdf");
   });
 
-  it("shows the error, the new-version chip and a dismissable notice", () => {
+  it("shows the new-version chip", () => {
     const onViewNewest = vi.fn();
-    const onDismiss = vi.fn();
-    const { unmount } = render(<span />);
-    unmount();
-    renderBar({ onViewNewest, notice: { text: "Saved", onDismiss } });
+    renderBar({ onViewNewest });
     fireEvent.click(screen.getByRole("button", { name: "New version ready · View" }));
     expect(onViewNewest).toHaveBeenCalled();
-  });
-
-  it("shows a failure until it is dismissed", () => {
-    const onDismiss = vi.fn();
-    renderBar({ error: { text: "Disk full", onDismiss } });
-    expect(screen.getByRole("alert").textContent).toContain("Disk full");
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-    expect(onDismiss).toHaveBeenCalled();
   });
 
   it("asks Present for the page or every variant when there are several", () => {
@@ -604,15 +593,5 @@ describe("DesignPreviewBar", () => {
     fireEvent.click(screen.getByRole("button", { name: "More" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Show notes" }));
     expect(onToggle).toHaveBeenCalledTimes(1);
-  });
-
-  it("shows a notice with its dismiss and no Undo of its own (the element's tag offers that)", () => {
-    const onDismiss = vi.fn();
-    render(<DesignPreviewBar {...baseProps()} notice={{ text: "Saved.", onDismiss }} />);
-    const line = screen.getByText("Saved.").parentElement as HTMLElement;
-    expect(within(line).getByText("Saved.")).toBeTruthy();
-    expect(within(line).queryByRole("button", { name: "Undo" })).toBeNull();
-    fireEvent.click(within(line).getByRole("button", { name: "Dismiss" }));
-    expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 });

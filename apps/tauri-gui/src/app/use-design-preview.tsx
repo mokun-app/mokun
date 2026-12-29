@@ -36,7 +36,7 @@ import type { ThemeMode } from "../ui/theme/tokens.js";
 import { useDesignMoments } from "./design-moment-clock.js";
 import { useDesignMotionMoments } from "./use-design-motion.js";
 import { reloadAfterRestore } from "./design-linked-writes.js";
-import { designPreviewBarNode } from "./design-preview-bar-node.js";
+import { designPreviewBarNodes } from "./design-preview-bar-node.js";
 import { useDesignStyleSession } from "./use-design-style-session.js";
 import type { DesignPanelDock } from "../features/design/DesignPagePanel.js";
 import { designPanelDock } from "./design-page-panel-node.js";
@@ -56,7 +56,7 @@ import {
 import { type DesignHandoffPort, type DesignHandoffWorkspace } from "./use-design-handoff.js";
 import { filmTransport } from "./design-film-transport.js";
 import { designFrameEvents } from "./design-frame-events.js";
-import { useDesignFrame, type DesignFrame, type DesignFramePort } from "./use-design-frame.js";
+import { useDesignFrame, type DesignFramePort } from "./use-design-frame.js";
 import { useDesignRefine } from "./use-design-refine.js";
 import { useDesignStage } from "./use-design-stage.js";
 import { useBoardView, type DesignBoardView } from "./use-design-board.js";
@@ -71,9 +71,12 @@ import { selectFrameProps, useDesignSelect, type DesignSelect } from "./use-desi
 import { useDesignShownPage } from "./use-design-shown-page.js";
 import { useDesignPresentation } from "./use-design-presentation.js";
 import { useDesignView } from "./use-design-view.js";
+import { shownFrameProps } from "./design-shown-frame-props.js";
 
 /** What the preview slot shows below the bar. */
 export interface DesignPaneExtras {
+  /** What the bar's actions came to: a failure, an export under way, a confirmation. */
+  status: ReactNode;
   /** The page's native frame; null while no page is shown (or the board / empty state is). */
   frame: Omit<DesignPreviewFrameProps, "mode"> | null;
   /** Shown instead of the page (no page yet, the variant board). */
@@ -134,36 +137,6 @@ function canvasContent(
   if (!at.project) return null;
   if (at.board.open) return at.board.content;
   return !at.selected && !at.draft && !at.working ? <DesignCanvasState mode={theme} /> : null;
-}
-
-/** The native frame's props: the page (or the draft being written); it stays mounted under an open board. */
-function shownFrameProps(args: {
-  selected: { ref: string } | null | undefined;
-  draft: { ref: string } | null;
-  page: { title?: string | undefined } | null | undefined;
-  frame: Pick<DesignFrame, "src" | "onAgentMessage" | "onPoster">;
-  device: DesignPreviewFrameProps["device"];
-  zoom: DesignPreviewFrameProps["zoom"];
-  picking: boolean;
-  onLayout: NonNullable<DesignPreviewFrameProps["onLayout"]>;
-  overlay: NonNullable<DesignPreviewFrameProps["overlay"]> | null;
-  focus: DesignPreviews["focus"];
-}): DesignPaneExtras["frame"] {
-  const { selected, draft, page, frame } = args;
-  if (!(selected || draft)) return null;
-  return {
-    src: frame.src,
-    title: draft ? draft.ref : (page?.title ?? selected?.ref ?? ""),
-    device: args.device,
-    zoom: args.zoom,
-    picking: args.picking,
-    drafting: draft !== null,
-    onAgentMessage: frame.onAgentMessage,
-    onPoster: frame.onPoster,
-    onLayout: args.onLayout,
-    overlay: args.overlay,
-    focus: args.focus
-  };
 }
 
 /** The page over the board and the path to it: "‹ Design › Page" goes back to the board from a zoomed page, or into the board from the plain preview of a design with several pages. */
@@ -390,8 +363,8 @@ export function useDesignPreview(input: {
     blocked
   });
 
-  const previewBar = project
-    ? designPreviewBarNode({
+  const nodes = project
+    ? designPreviewBarNodes({
         theme,
         project,
         selected,
@@ -404,8 +377,7 @@ export function useDesignPreview(input: {
         setShell,
         working,
         workingLine: generating.step,
-        tabError: input.tabError,
-        dismissTabError: () => setTabError(null),
+        tabError: { text: input.tabError, onDismiss: () => setTabError(null) },
         shownTarget,
         frame,
         select,
@@ -439,9 +411,10 @@ export function useDesignPreview(input: {
   });
 
   return {
-    previewBar,
+    previewBar: nodes?.bar ?? null,
     closeBoard: board.close,
     pane: {
+      status: nodes?.status,
       frame: frameProps,
       previewContent,
       ...boardPaneProps({ project, selected, previews, board, boardView }),

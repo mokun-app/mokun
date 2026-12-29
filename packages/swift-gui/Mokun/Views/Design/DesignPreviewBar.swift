@@ -35,13 +35,6 @@ struct DesignPreviewBar: View {
                 .onGeometryChange(for: Double.self, of: { Double($0.size.width) }) { width = $0 }
                 .onChange(of: [width ?? 0, fieldWidth ?? 0]) { learnBeside() }
         }
-        // Over what lies below, never above it: a banner that pushed the page would move it under the pointer.
-        .overlay(alignment: .bottom) {
-            DesignPreviewStatusLine()
-                .background(MokunTheme.panelBackground)
-                .alignmentGuide(.bottom) { $0[.top] }
-        }
-        .zIndex(1)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Design preview")
         .mokunAlert(
@@ -210,7 +203,7 @@ struct DesignBarButton: View {
     }
 }
 
-/// The line under the bar: a confirmation (with "Reveal in Finder" after a
+/// The line over the page: a confirmation (with "Reveal in Finder" after a
 /// save) or the reason something failed — never squeezed between controls.
 struct DesignPreviewStatusLine: View {
     @Environment(DesignTabStore.self) private var store
@@ -247,12 +240,14 @@ struct DesignPreviewStatusLine: View {
             onReveal: { store.revealNotice() },
             onUndo: { store.stepHistory(.undo) }
         )
+        .passing(store.notice) { store.notice = nil }
     }
 }
 
 /// What the strip under a design page's bar shows, in this order: a failure,
 /// an export under way (with Cancel), or a confirmation. The Design preview
-/// and the chat Canvas share it.
+/// and the chat Canvas share it. A card over the page only: it moves nothing under
+/// the pointer and covers neither the bar nor the page panel's tabs.
 struct DesignStatusStrip: View {
     let error: String?
     let onDismissError: () -> Void
@@ -266,6 +261,16 @@ struct DesignStatusStrip: View {
     var onUndo: (() -> Void)? = nil
 
     var body: some View {
+        if error != nil || progress != nil || notice != nil {
+            content
+                .designSelectionBarChrome()
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if let error {
             line(error, tint: MokunTheme.danger, dismiss: onDismissError)
         } else if let progress {
@@ -275,14 +280,12 @@ struct DesignStatusStrip: View {
                     .font(MokunType.chrome(MokunType.caption, weight: .medium))
                     .foregroundStyle(MokunTheme.inkSecondary)
                     .lineLimit(1)
-                Spacer(minLength: 0)
                 Button("Cancel", action: onCancel)
                     .buttonStyle(MokunSecondaryButtonStyle(size: .mini))
                     .disabled(!canCancel)
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 6)
             .frame(minHeight: MokunControlSize.miniIcon)
-            .background(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed))
             .accessibilityElement(children: .combine)
         } else if let notice {
             line(
@@ -313,13 +316,22 @@ struct DesignStatusStrip: View {
                     .font(MokunType.chrome(MokunType.caption, weight: .semibold))
                     .foregroundStyle(MokunTheme.accent)
             }
-            Spacer(minLength: 0)
             MokunToolbarButton(systemImage: "xmark", help: "Dismiss", size: MokunControlSize.miniIcon, action: dismiss)
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 6)
-        .padding(.vertical, 2)
-        .background(MokunTheme.panelMuted.opacity(MokunOpacity.dimmed))
+        .padding(.leading, 6)
         .accessibilityElement(children: .contain)
+    }
+}
+
+extension View {
+    /// A confirmation of what the person just did leaves by itself, as a toast does; one with an action stays
+    /// a little longer.
+    func passing(_ notice: DesignNotice?, end: @escaping @MainActor () -> Void) -> some View {
+        task(id: notice) {
+            guard let notice else { return }
+            let seconds = notice.reveal == nil ? MokunMotion.toastSeconds : MokunMotion.toastActionSeconds
+            try? await Task.sleep(for: .seconds(seconds))
+            if !Task.isCancelled { end() }
+        }
     }
 }

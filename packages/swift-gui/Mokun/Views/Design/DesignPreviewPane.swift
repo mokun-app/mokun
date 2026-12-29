@@ -69,6 +69,7 @@ struct DesignPreviewPane: View {
                     pageArea
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(MokunTheme.windowBackground)
+                        .overlay(alignment: .top) { DesignPreviewStatusLine() }
                     DeckNotesDock(columnHeight: canvasColumnHeight, isShown: isShown)
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { canvasColumnHeight = $0 }

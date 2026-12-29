@@ -195,7 +195,7 @@ struct ChatCanvasPane: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(MokunTheme.windowBackground)
                 // Over the page, never above it: a banner must not move the page under the pointer.
-                .overlay(alignment: .top) { exportStatus.background(MokunTheme.panelBackground) }
+                .overlay(alignment: .top) { exportStatus }
         }
         .shellFloatingCard(.paper)
         .padding(.horizontal, ShellCardMetrics.inset)
@@ -327,29 +327,6 @@ struct ChatCanvasPane: View {
             revision: contentRevision,
             pickError: $pickError,
             loadError: $loadError
-        )
-    }
-
-    /// Export's progress, confirmation or failure (the Design preview's strip).
-    private var exportStatus: some View {
-        DesignStatusStrip(
-            error: exporter.error ?? design.shownError,
-            onDismissError: {
-                exporter.dismissError()
-                design.clearError()
-            },
-            progress: exporter.progressText,
-            canCancel: exporter.format != nil,
-            onCancel: { exporter.cancel() },
-            notice: exporter.notice ?? design.notice,
-            onDismissNotice: {
-                exporter.dismissNotice()
-                design.dismissNotice()
-            },
-            onReveal: {
-                if let url = exporter.notice?.reveal { DesignExportRun.reveal(url) }
-            },
-            onUndo: { design.stepHistory(.undo) }
         )
     }
 

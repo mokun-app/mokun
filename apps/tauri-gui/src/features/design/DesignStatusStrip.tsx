@@ -1,48 +1,82 @@
 /**
- * The line under the preview bar: a failure, an export under way (with Cancel) or a confirmation, in
- * that order. It lies over what follows the bar, so showing or dismissing it moves nothing under the
- * pointer.
+ * The line over an open design's page: a failure, an export under way (with Cancel) or a confirmation,
+ * in that order. A card over the page only, so it moves nothing under the pointer and covers neither the
+ * bar nor the page panel's tabs. A confirmation leaves by itself; a failure waits to be read.
  */
 
-import type { JSX } from "react";
+import { useEffect, useRef, type JSX } from "react";
 import { uiText } from "../../i18n/ui-text.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { Spinner } from "../../ui/primitives/Spinner.js";
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import {
+  elevation,
   iconSizes,
   layers,
-  opacity,
   paletteFor,
+  radii,
   sizeStyle,
   tileSizes,
-  withAlpha,
+  transientMs,
   type ThemeMode
 } from "../../ui/theme/tokens.js";
-import type { DesignPreviewBarProps } from "./DesignPreviewBar.js";
+
+export interface DesignStatusNotice {
+  text: string;
+  onDismiss: () => void;
+  /** It only confirms what the user just did, and leaves by itself. */
+  passing?: boolean;
+}
 
 interface StripProps {
   mode: ThemeMode;
-  error: DesignPreviewBarProps["error"];
-  progress: DesignPreviewBarProps["exportProgress"];
-  notice: DesignPreviewBarProps["notice"];
+  error: { text: string; onDismiss: () => void } | null;
+  progress: { text: string; onCancel: () => void } | null;
+  notice: DesignStatusNotice | null;
 }
 
-export function DesignStatusStrip(props: StripProps): JSX.Element {
+export function DesignStatusStrip(props: StripProps): JSX.Element | null {
+  const { error, progress, notice } = props;
+  usePassing(error || progress ? null : notice);
+  if (!error && !progress && !notice) return null;
+  const palette = paletteFor(props.mode);
   return (
-    <div style={{ position: "relative", zIndex: layers.raised }}>
+    <div
+      style={{
+        position: "absolute",
+        insetInline: 12,
+        top: 8,
+        display: "flex",
+        justifyContent: "center",
+        pointerEvents: "none",
+        zIndex: layers.raised
+      }}
+    >
       <div
         style={{
-          position: "absolute",
-          insetInline: 0,
-          top: 0,
-          background: paletteFor(props.mode).panelBackground
+          pointerEvents: "auto",
+          minWidth: 0,
+          background: palette.panelBackground,
+          border: `1px solid ${palette.borderSoft}`,
+          borderRadius: radii.card,
+          boxShadow: elevation("overlay")
         }}
       >
         <StatusStrip {...props} />
       </div>
     </div>
   );
+}
+
+function usePassing(notice: DesignStatusNotice | null): void {
+  const dismiss = useRef(notice?.onDismiss);
+  dismiss.current = notice?.onDismiss;
+  const text = notice?.passing ? notice.text : null;
+  useEffect(() => {
+    if (text === null) return;
+    const timer = setTimeout(() => dismiss.current?.(), transientMs.toast);
+    return () => clearTimeout(timer);
+  }, [text]);
 }
 
 function StatusStrip(props: StripProps): JSX.Element | null {
@@ -61,8 +95,7 @@ function StatusStrip(props: StripProps): JSX.Element | null {
     display: "flex",
     alignItems: "center",
     gap: 8,
-    padding: "2px 6px 2px 12px",
-    background: withAlpha(palette.panelMuted, opacity.dimmed)
+    padding: "2px 6px 2px 12px"
   } as const;
   const dismiss = (onClick: () => void): JSX.Element => (
     <ToolbarButton

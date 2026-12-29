@@ -34,6 +34,7 @@ struct DesignSelectionBarSentence: View {
     @State private var sentence = ""
 
     private static let width: CGFloat = 220
+    private static let narrowest: CGFloat = 110
 
     var body: some View {
         DesignQuickEditField(
@@ -41,7 +42,7 @@ struct DesignSelectionBarSentence: View {
             focusesOnAppear: false, speaksToMokun: true, placeholder: "Mokun: what should change?",
             onSend: send, onCancel: { sentence = "" }
         )
-        .frame(width: Self.width)
+        .frame(minWidth: Self.narrowest, idealWidth: Self.width, maxWidth: Self.width)
         // What a cancelled or refused request left in the field comes back with the bar.
         .onAppear {
             if let kept = store.quickEdit.takeKeptSentence(for: pick?.selector) { sentence = kept }

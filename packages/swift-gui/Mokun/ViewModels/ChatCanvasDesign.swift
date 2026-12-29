@@ -74,7 +74,7 @@ final class ChatCanvasDesign {
     /// The page's kind has `edit`: the selection bar, quick edit and undo / redo.
     private(set) var offersEditing = false
     /// What an undo or redo just did, until dismissed.
-    private var stepNotice: DesignNotice?
+    private(set) var stepNotice: DesignNotice?
 
     @ObservationIgnored weak var client: (any DesignTabClient)? {
         didSet {

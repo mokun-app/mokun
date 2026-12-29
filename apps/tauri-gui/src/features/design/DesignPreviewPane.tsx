@@ -65,6 +65,8 @@ export interface DesignPreviewPaneProps {
   /** The preview bar (or Present's strip). */
   bar: JSX.Element | null;
   frame: Omit<DesignPreviewFrameProps, "mode"> | null;
+  /** What the bar's actions came to; it lies over the page. */
+  status?: ReactNode;
   /** Shown instead of the frame (no page yet, the variant board); under the frame while `boardZoom` is set. */
   previewContent: ReactNode;
   /** The frame is a page zoomed into from the board (`previewContent`), which stays mounted underneath. */
@@ -156,9 +158,36 @@ function PaneEmpty(props: DesignPreviewPaneProps): JSX.Element {
   );
 }
 
+/** The shown page could not be loaded again; what is on screen stays. */
+function PaneFailure(props: {
+  mode: ThemeMode;
+  error: string;
+  onReload?: (() => void) | undefined;
+}): JSX.Element {
+  return (
+    <div
+      role="alert"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        padding: "4px 12px",
+        ...sizeStyle("caption"),
+        color: paletteFor(props.mode).danger
+      }}
+    >
+      <span style={{ flex: 1, minWidth: 0 }}>{props.error}</span>
+      {props.onReload ? (
+        <Button mode={props.mode} size="compact" variant="secondary" onClick={props.onReload}>
+          {uiAction("page.reload").label}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
 export function DesignPreviewPane(props: DesignPreviewPaneProps): JSX.Element {
   const { mode, frame } = props;
-  const palette = paletteFor(mode);
   const paneRef = useRef<HTMLElement | null>(null);
   useCompanionEscape(paneRef, {
     expanded: props.expanded,
@@ -236,26 +265,7 @@ export function DesignPreviewPane(props: DesignPreviewPaneProps): JSX.Element {
         {props.bar}
         <Divider mode={mode} strength="section" />
         {props.path ? <DesignBoardPath mode={mode} {...props.path} /> : null}
-        {props.error && frame?.src ? (
-          <div
-            role="alert"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "4px 12px",
-              ...sizeStyle("caption"),
-              color: palette.danger
-            }}
-          >
-            <span style={{ flex: 1, minWidth: 0 }}>{props.error}</span>
-            {props.onReload ? (
-              <Button mode={mode} size="compact" variant="secondary" onClick={props.onReload}>
-                {uiAction("page.reload").label}
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
+        {props.error && frame?.src ? <PaneFailure {...props} error={props.error} /> : null}
         <div
           ref={rowRef}
           style={{ position: "relative", display: "flex", flex: 1, minHeight: 0, minWidth: 0 }}
@@ -271,6 +281,7 @@ export function DesignPreviewPane(props: DesignPreviewPaneProps): JSX.Element {
             }}
           >
             {body}
+            {props.status ?? null}
             {stage.mounted && props.generating ? (
               <DesignGeneratingStage
                 mode={mode}

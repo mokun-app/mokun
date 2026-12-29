@@ -45,7 +45,6 @@ import type { DesignDevice } from "../../domain/design-zoom.js";
 import { BarButton, foldedRows, notesRow } from "./DesignBarButtons.js";
 import { ModeSwitch, PageField } from "./DesignBarParts.js";
 import { useUiPlatform } from "../../ui/ui-platform.js";
-import { DesignStatusStrip } from "./DesignStatusStrip.js";
 
 export type { DesignExportFormat } from "../../domain/design-catalog.js";
 
@@ -97,12 +96,6 @@ export interface DesignPreviewBarProps {
   fill?: { expanded: boolean; onToggle: () => void } | null;
   /** The page panel's toggle after the fill toggle; `shown` while the panel is on screen. */
   panel?: { shown: boolean; onToggle: () => void } | null;
-  /** An export under way: its line (with Cancel) under the bar. */
-  exportProgress?: { text: string; onCancel: () => void } | null;
-  /** Last failed action, shown under the bar until dismissed. */
-  error?: { text: string; onDismiss: () => void } | null;
-  /** A short confirmation (export saved, …) under the bar, with its dismiss. */
-  notice?: { text: string; onDismiss: () => void } | null;
   /** What Mokun does right now (the live turn's step), while a run is going. */
   working?: string | null;
   /** A newer page arrived while an earlier pick is shown: "View" follows it. */
@@ -241,12 +234,6 @@ export function DesignPreviewBar(props: DesignPreviewBarProps): JSX.Element {
           />
         ) : null}
       </div>
-      <DesignStatusStrip
-        mode={mode}
-        error={props.error}
-        progress={props.exportProgress}
-        notice={props.notice}
-      />
       {props.banner ?? null}
       {props.dialog ?? null}
       <BarMenus

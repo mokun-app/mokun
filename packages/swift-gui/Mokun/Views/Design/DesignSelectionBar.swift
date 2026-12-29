@@ -28,14 +28,20 @@ struct DesignSelectionBarLayer: View {
             let rect = host.selectionRect ?? (content.isCollection ? nil : store.select.pick?.rect)
             let placement = DesignSelectionBarPlacement.origin(
                 of: rect, bar: barSize, bounds: display.frameSize, scale: display.scale)
-            bar(content)
-                .fixedSize()
-                .onGeometryChange(for: CGSize.self) { $0.size } action: { barSize = $0 }
-                // Until it is measured the bar has no place to be.
-                .opacity(barSize == .zero ? 0 : 1)
-                // Padding, not `offset`: the tooltips of the bar's icons stay where the icons are drawn.
-                .padding(.leading, placement.x)
-                .padding(.top, placement.y)
+            // The frame's whole width is on offer wherever the bar stands: its sentence field gives way in a narrow one.
+            Color.clear
+                .frame(width: display.frameSize.width, height: display.frameSize.height)
+                .allowsHitTesting(false)
+                .overlay(alignment: .topLeading) {
+                    bar(content)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .onGeometryChange(for: CGSize.self) { $0.size } action: { barSize = $0 }
+                        // Until it is measured the bar has no place to be.
+                        .opacity(barSize == .zero ? 0 : 1)
+                        // Guides, not `offset`: the tooltips of the bar's icons stay where the icons are drawn.
+                        .alignmentGuide(.leading) { _ in -placement.x }
+                        .alignmentGuide(.top) { _ in -placement.y }
+                }
         }
     }
 
@@ -108,12 +114,16 @@ struct DesignSelectionBar: View {
     // MARK: Comment
 
     private var commentButton: some View {
-        MokunToolbarLabelButton(
-            title: MokunAction.designModeComment.label, systemImage: MokunAction.designModeComment.symbol,
-            isActive: store.select.isCommenting
-        ) {
-            if store.select.isCommenting { store.select.endComment() } else { store.select.beginComment() }
+        ViewThatFits(in: .horizontal) {
+            MokunToolbarLabelButton(
+                title: MokunAction.designModeComment.label, systemImage: MokunAction.designModeComment.symbol,
+                isActive: store.select.isCommenting, action: toggleComment)
+            MokunToolbarButton(
+                systemImage: MokunAction.designModeComment.symbol, help: MokunAction.designModeComment.label,
+                isActive: store.select.isCommenting, action: toggleComment)
         }
+        // Its word goes only once the sentence field is at its narrowest.
+        .layoutPriority(1)
         .popover(
             isPresented: Binding(
                 get: { store.select.isCommenting },
@@ -130,6 +140,10 @@ struct DesignSelectionBar: View {
             .padding(12)
             .frame(width: 320)
         }
+    }
+
+    private func toggleComment() {
+        if store.select.isCommenting { store.select.endComment() } else { store.select.beginComment() }
     }
 }
 

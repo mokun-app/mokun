@@ -51,14 +51,13 @@ import type { DesignPresent } from "./use-design-present.js";
 import { designBlockedReason } from "./use-design-live-views.js";
 import type { DesignDirectEdit } from "./use-design-direct-edit.js";
 import { historyBarButtons, type DesignPageHistory } from "./use-design-page-history.js";
-import { useVideoExportLine } from "./use-design-export.js";
 import type { DesignPreviewActions } from "./use-design-preview-actions.js";
 import type { DesignPageTarget } from "./use-design-preview-actions.js";
 import type { DesignPreviews } from "./use-design-previews.js";
 import type { DesignSelect } from "./use-design-select.js";
 import type { DesignVersions } from "./use-design-versions.js";
-import { uiText } from "../i18n/ui-text.js";
 import { useProvenanceChip } from "./provenance-context.js";
+import { DesignPreviewStatusHost } from "./design-preview-status-node.js";
 
 export interface DesignPreviewBarInput {
   theme: ThemeMode;
@@ -74,8 +73,7 @@ export interface DesignPreviewBarInput {
   setShell: Dispatch<SetStateAction<AppShellState>>;
   working: boolean;
   workingLine: string | null;
-  tabError: string | null;
-  dismissTabError: () => void;
+  tabError: { text: string | null; onDismiss: () => void };
   /** The page on screen (the pick, or the file a link led to): what actions act on. */
   shownTarget: DesignPageTarget | null;
   /** The shown page's frame: the reload, a deck's slide and a film's time for the page field. */
@@ -110,8 +108,15 @@ export interface DesignPreviewBarInput {
   openBoard: () => void;
 }
 
-export function designPreviewBarNode(input: DesignPreviewBarInput): JSX.Element {
-  return <DesignPreviewBarHost {...input} />;
+/** The bar, and the line over the page that says what its actions came to. */
+export function designPreviewBarNodes(input: DesignPreviewBarInput): {
+  bar: JSX.Element;
+  status: JSX.Element;
+} {
+  return {
+    bar: <DesignPreviewBarHost {...input} />,
+    status: <DesignPreviewStatusHost {...input} />
+  };
 }
 
 /** What Present's strip can do: step, end, and (for a deck page) switch the presenter view. */
@@ -183,21 +188,6 @@ function fillToggle(input: DesignPreviewBarInput): { expanded: boolean; onToggle
   };
 }
 
-export function barNotice(
-  actions: DesignPreviewActions,
-  select: DesignSelect,
-  edits: Pick<DesignEdit, "error" | "dismissError">
-): { text: string; onDismiss: () => void } | null {
-  if (edits.error) return { text: edits.error, onDismiss: edits.dismissError };
-  if (actions.notice) return { text: actions.notice, onDismiss: actions.dismissNotice };
-  if (select.notice) return { text: select.notice, onDismiss: select.dismissNotice };
-  if (!select.refusal) return null;
-  const text = uiText(
-    select.refusal === "frame" ? "app.design.pickRefusedFrame" : "app.design.pickRefusedShadow"
-  );
-  return { text, onDismiss: select.dismissRefusal };
-}
-
 /** The view in the bar: why it waits, the device control and the zoom of the shown page. */
 function viewProps(
   input: DesignPreviewBarInput,
@@ -254,7 +244,6 @@ function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
       ? (ref) => previews.selectPage(designPageId({ sessionId: selected.sessionId, ref }))
       : undefined
   });
-  const recordingLine = useVideoExportLine(actions.exporting);
   const exportChoice = useDesignExportChoice((format, duration) => {
     if (input.shownTarget) actions.exportPage(input.shownTarget, format, duration);
   });
@@ -286,15 +275,6 @@ function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
 
   const target = input.shownTarget;
   const several = units.reduce((sum, entry) => sum + entry.pages.length, 0) > 1;
-  const barError = firstFailure([
-    { text: actions.error, onDismiss: actions.dismissError },
-    { text: input.tabError, onDismiss: input.dismissTabError },
-    { text: versions.error, onDismiss: versions.dismissError },
-    { text: input.history.error, onDismiss: input.history.dismissError },
-    { text: input.direct.error, onDismiss: input.direct.dismissError },
-    { text: input.notes.error.text, onDismiss: input.notes.error.dismiss }
-  ]);
-
   return (
     <DesignPreviewBar
       mode={theme}
@@ -330,16 +310,6 @@ function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
       notes={input.notes.toggle}
       fill={fillToggle(input)}
       panel={{ shown: input.panel.shown, onToggle: input.panel.toggle }}
-      error={barError ?? null}
-      notice={barNotice(actions, select, input.edits)}
-      exportProgress={
-        actions.exporting
-          ? {
-              text: recordingLine ?? uiText("design.bar.exporting"),
-              onCancel: actions.cancelExport
-            }
-          : null
-      }
       working={input.workingLine}
       exportFollowUp={exportChoice.followUp}
       onViewNewest={previews.newerAvailable ? previews.followNewest : null}
@@ -351,14 +321,5 @@ function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
         </>
       }
     />
-  );
-}
-
-/** The first failure of this page's actions, the tab or its versions; dismissing it shows the next. */
-function firstFailure(
-  entries: ReadonlyArray<{ text: string | null; onDismiss: () => void }>
-): { text: string; onDismiss: () => void } | undefined {
-  return entries.find((entry): entry is { text: string; onDismiss: () => void } =>
-    Boolean(entry.text)
   );
 }

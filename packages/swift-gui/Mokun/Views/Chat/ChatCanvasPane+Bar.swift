@@ -1,8 +1,35 @@
 import SwiftUI
 
 // The Canvas header's controls: the `canvas.page` bar of `contracts/ui-actions.json` (`MokunBar.canvasPage`)
-// drawn for the pinned page. `ChatCanvasPane` owns the state they read.
+// drawn for the pinned page, and the line that says what they came to. `ChatCanvasPane` owns the state they read.
 extension ChatCanvasPane {
+    /// Export's progress, confirmation or failure (the Design preview's strip).
+    var exportStatus: some View {
+        DesignStatusStrip(
+            error: exporter.error ?? design.shownError,
+            onDismissError: {
+                exporter.dismissError()
+                design.clearError()
+            },
+            progress: exporter.progressText,
+            canCancel: exporter.format != nil,
+            onCancel: { exporter.cancel() },
+            notice: exporter.notice ?? design.notice,
+            onDismissNotice: {
+                exporter.dismissNotice()
+                design.dismissNotice()
+            },
+            onReveal: {
+                if let url = exporter.notice?.reveal { DesignExportRun.reveal(url) }
+            },
+            onUndo: { design.stepHistory(.undo) }
+        )
+        .passing(exporter.notice ?? design.stepNotice) {
+            exporter.dismissNotice()
+            design.dismissNotice()
+        }
+    }
+
     /// The controls of the page on screen as the `canvas.page` bar of `contracts/ui-actions.json` places
     /// them (`MokunBar.canvasPage`): Preview / Source, the buttons that fit (the one element tool, device
     /// and zoom, Export), Open in Design as the primary and "…" with what folded or does not show.

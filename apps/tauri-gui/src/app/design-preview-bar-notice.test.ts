@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { barNotice } from "./design-preview-bar-node.js";
+import { barNotice } from "./design-preview-status-node.js";
 import type { DesignPreviewActions } from "./use-design-preview-actions.js";
 import type { DesignSelect } from "./use-design-select.js";
 
