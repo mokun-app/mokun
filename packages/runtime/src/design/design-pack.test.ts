@@ -24,6 +24,7 @@ import { resolveDesignPackDir } from "../utils/design-pack-dir.js";
 import { writeProjectDesignSystem } from "./design-pack-system-write.js";
 import {
   DESIGN_OUTPUT_TYPE_PRESENTATION,
+  DESIGN_DRAFTING_RULE,
   designProjectSummaryLine,
   normalizeDesignProjectFact
 } from "../tools/artifact/design-project.js";
@@ -150,6 +151,8 @@ describe("design project fact", () => {
       });
     expect(head().some((l) => l.startsWith("Design project"))).toBe(false);
     expect(head({ outputType: "deck" })[3]).toMatch(/^Design project \(output: slide deck\)/);
+    expect(head()).not.toContain(DESIGN_DRAFTING_RULE);
+    expect(head({ outputType: "deck" })[4]).toBe(DESIGN_DRAFTING_RULE);
   });
 });
 

@@ -12,6 +12,7 @@
  */
 
 import {
+  DESIGN_DRAFTING_RULE,
   designProjectSummaryLine,
   type DesignProjectFact
 } from "../tools/artifact/design-project.js";
@@ -47,7 +48,11 @@ export function chatWorkspaceSummaryHead(input: ChatWorkspaceSummaryHead): strin
       ? `Project purpose: ${input.projectSummary}`
       : "Project purpose: General chat.",
     ...(input.design
-      ? [designProjectSummaryLine(input.design), designProjectSentinel(input.design.outputType)]
+      ? [
+          designProjectSummaryLine(input.design),
+          DESIGN_DRAFTING_RULE,
+          designProjectSentinel(input.design.outputType)
+        ]
       : []),
     ...(library && libraryEntries.length > 0
       ? [
