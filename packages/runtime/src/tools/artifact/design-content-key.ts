@@ -98,16 +98,11 @@ function hashFile(file: string): HashedFile | null {
   }
 }
 
-/**
- * `entry` and every file it loads that the page can reach (`resolveServedFile`:
- * from inside `root`, the folder the raster serves, or from a mounted folder),
- * as `served path=content hash` lines. A reference to a file that is not there
- * hashes as absent, so adding it changes the key.
- */
-export function assetDigests(
-  entry: string,
+/** `served path=content hash` of each file in `entries` and of every file those load, as `assetDigests` names them. */
+function digestsOf(
+  entries: readonly string[],
   root: string,
-  mounts: readonly ArtifactMount[] = []
+  mounts: readonly ArtifactMount[]
 ): string[] {
   const seen = new Map<string, string>();
   const visit = (served: string): void => {
@@ -120,6 +115,31 @@ export function assetDigests(
       if (!next.startsWith("..") && !path.posix.isAbsolute(next)) visit(next);
     }
   };
-  visit(path.relative(root, entry).split(path.sep).join("/"));
+  for (const entry of entries) {
+    if (!entry.startsWith("..") && !path.posix.isAbsolute(entry)) visit(entry);
+  }
   return [...seen].map(([served, digest]) => `${served}=${digest}`).sort();
+}
+
+/**
+ * `entry` and every file it loads that the page can reach (`resolveServedFile`:
+ * from inside `root`, the folder the raster serves, or from a mounted folder),
+ * as `served path=content hash` lines. A reference to a file that is not there
+ * hashes as absent, so adding it changes the key.
+ */
+export function assetDigests(
+  entry: string,
+  root: string,
+  mounts: readonly ArtifactMount[] = []
+): string[] {
+  return digestsOf([path.relative(root, entry).split(path.sep).join("/")], root, mounts);
+}
+
+/** `assetDigests` of what a piece of a page's markup in `root` loads. */
+export function markupAssetDigests(markup: string, root: string): string[] {
+  return digestsOf(
+    relativeReferences(markup).map((reference) => path.posix.normalize(reference)),
+    root,
+    []
+  );
 }

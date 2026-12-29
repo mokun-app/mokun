@@ -20,7 +20,7 @@ export interface DesignStrings {
 
 /** Columns follow `DesignStrings` in declaration order, one "|"-separated row per language. */
 const ROWS: Record<string, string> = {
-  en: "Improve this design: find what holds it back most and fix it.|Blend these two designs into a new variant that keeps the best of both.|Get started|Update my pages to the design's changed styles.",
+  en: "Improve this design: find what holds it back most and fix it.|Combine these two designs into a new variant that keeps the best of both.|Get started|Update my pages to the design's changed styles.",
   de: "Verbessere dieses Design: Finde die größte Schwachstelle und behebe sie.|Kombiniere diese beiden Designs zu einer neuen Variante, die das Beste aus beiden vereint.|Loslegen|Passe meine Seiten an die geänderten Stile des Designs an.",
   fr: "Améliorez ce design\u00a0: trouvez ce qui le freine le plus et corrigez-le.|Fusionnez ces deux designs en une nouvelle variante qui garde le meilleur des deux.|Commencer|Adaptez mes pages aux styles modifiés du design.",
   es: "Mejora este diseño: encuentra lo que más lo frena y corrígelo.|Combina estos dos diseños en una nueva variante que conserve lo mejor de ambos.|Empezar|Adapta mis páginas a los estilos modificados del diseño.",

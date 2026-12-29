@@ -21,6 +21,7 @@ import {
 import { parseDirectEdit, type DirectEdit } from "../../design/design-direct-edit.js";
 import { designFailure, refusalFailure, typedFailure } from "../../design/design-error.js";
 import { designResultOutcome, timedDesignMoment } from "../../design/design-moments.js";
+import { parseSlideEdit } from "../../design/design-slide-edit.js";
 import { parseDesignTweaks, resolveTweakEdit } from "../../design/design-tweaks.js";
 import { changeKind } from "./design-change-wire.js";
 import {
@@ -102,6 +103,8 @@ function parseEdit(raw: unknown): DesignEdit | ImageReplace | null {
         typeof raw.notes === "string"
         ? { kind: "notes", slide: raw.slide, notes: raw.notes }
         : null;
+    case "slides":
+      return parseSlideEdit(raw);
     case "image":
       return parseImageReplace(raw);
     case "attribute":
@@ -244,11 +247,12 @@ async function editLockedPage(
   if (requested.kind === "image" && "attachmentId" in requested) {
     await deps.attachments?.detach(requested.attachmentId);
   }
-  // A gesture shows the page's rules as the saved block now has them (the preview it already drew is theirs).
+  // The rules the saved block now has: a client that drew this change keeps them on the page instead of loading it again.
+  const showsRules = isDirectEdit(edit) || !SOURCE_EDITS.has(edit.kind);
   return handled({
     success: true,
     modifiedAtMs: written.modifiedAtMs,
-    ...(isDirectEdit(edit) ? { css: renderEditRules(readEditRules(applied.html)) } : {})
+    ...(showsRules ? { css: renderEditRules(readEditRules(applied.html)) } : {})
   });
 }
 
@@ -256,6 +260,7 @@ async function editLockedPage(
 const SOURCE_EDITS: ReadonlySet<string> = new Set([
   "text",
   "reorder",
+  "slides",
   "notes",
   "image",
   "attribute"
@@ -269,6 +274,10 @@ function changeOf(edit: DesignEdit, page: ReviewPage): UserChange {
   if (isDirectEdit(edit)) return { label: DIRECT_EDIT_LABELS[edit.kind], change: "edit" };
   if (edit.kind === "notes")
     return { label: "Edit speaker notes in the Design tab", change: "edit" };
+  if (edit.kind === "slides") {
+    const verb = edit.action === "delete" ? "Delete" : "Duplicate";
+    return { label: `${verb} slides in the Design tab`, change: "edit" };
+  }
   // The image file and the page's new `src` are one run, and nothing joins it afterwards.
   if (edit.kind === "image") {
     return {

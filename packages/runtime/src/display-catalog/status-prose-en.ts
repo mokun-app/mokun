@@ -316,6 +316,7 @@ export const STATUS_PROSE_EN = {
     "There is no slide deck on this page, so there are no notes to edit.",
   "design.error.deck_slide_not_found":
     "That slide is not on the page any more — reload the deck and try again.",
+  "design.error.deck_last_slide": "A deck keeps at least one slide.",
   "design.error.edit_reorder_unplaceable":
     "That element cannot be moved next to the one you chose without changing the page layout — ask Mokun to move it.",
   "design.error.edit_align_unplaceable":

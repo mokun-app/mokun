@@ -326,6 +326,7 @@ export const STATUS_PROSE_DE: StatusProseTable = {
     "Auf dieser Seite gibt es kein Foliendeck, daher gibt es keine Notizen zu bearbeiten.",
   "design.error.deck_slide_not_found":
     "Diese Folie gibt es auf der Seite nicht mehr – lade das Deck neu und versuche es erneut.",
+  "design.error.deck_last_slide": "Eine Präsentation behält mindestens eine Folie.",
   "design.error.edit_reorder_unplaceable":
     "Dieses Element lässt sich nicht neben das gewählte setzen, ohne das Seitenlayout umzubauen – bitte Mokun, es zu verschieben.",
   "design.error.edit_align_unplaceable":

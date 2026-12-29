@@ -17,15 +17,15 @@ import { isRecord } from "../utils/unknown-record.js";
  * never rendered twice. The hidden folder keeps them out of the preview list.
  */
 
-/** Same desktop viewport as covers; stored 384 px wide — a ~190 pt grid cell at 2×. */
+/** Same desktop viewport as covers; stored 768 px wide — a board tile at 2×. */
 const THUMB_VIEWPORT = { width: 1280, height: 800 };
-const THUMB_SCALE = 384 / THUMB_VIEWPORT.width;
+const THUMB_SCALE = 768 / THUMB_VIEWPORT.width;
 
 /**
- * A phone or tablet thumbnail is stored at most this wide (a phone at its CSS size).
+ * A phone or tablet thumbnail is stored at most this wide (a phone at twice its CSS size).
  * @provenance design
  */
-const DEVICE_THUMB_MAX_WIDTH = 400;
+const DEVICE_THUMB_MAX_WIDTH = 780;
 
 type Raster = typeof rasterizeHtml;
 
@@ -39,7 +39,7 @@ function thumbShape(device: DesignDevice | undefined): {
     const { width, height } = DESIGN_DEVICE_PRESETS[device];
     return {
       viewport: { width, height },
-      scale: Math.min(1, DEVICE_THUMB_MAX_WIDTH / width),
+      scale: Math.min(2, DEVICE_THUMB_MAX_WIDTH / width),
       suffix: `.${device}`
     };
   }
@@ -87,6 +87,8 @@ export async function designPageThumbnail(
     return null;
   }
   const shape = thumbShape(device);
+  // A picture stored at another size is not this one.
+  key = `${key}:${shape.scale}`;
   const cache = cachePaths(pageAbs, shape.suffix);
   if (readKey(cache.key) === key) {
     try {
@@ -169,11 +171,11 @@ const deckRenders = new Map<string, Promise<Map<string, Buffer> | null>>();
 /** Renders the slides without a cached picture in one page load, `first` leading; null when nothing could be rendered. */
 async function renderMissingSlides(
   pageAbs: string,
+  html: string,
   slides: readonly DeckSlide[],
   first: DeckSlide,
   raster: DeckRaster
 ): Promise<Map<string, Buffer> | null> {
-  const html = readFileSync(pageAbs, "utf8");
   const flight = `${pageAbs}\0${sha256(html)}`;
   const running = deckRenders.get(flight);
   if (running) return running;
@@ -212,31 +214,34 @@ async function renderMissingSlides(
 }
 
 /**
- * The picture of slide `index` of a deck page as base64 JPEG. Pictures are cached per slide content
- * hash (`design-deck-notes.ts`), so an edit re-renders only that slide and a reorder none; every
- * missing slide of the deck comes out of the same page load. Null without Chromium, for an unreadable
- * page or an index beyond the deck. A caller's own slide hash is not needed: the answer is the slide
- * now at `index`.
+ * The picture of slide `index` of a deck page as base64 JPEG. Pictures are cached per slide picture
+ * hash (`design-deck-picture-key.ts`), so an edit of a slide re-renders only that slide and a reorder
+ * none; every missing slide of the deck comes out of the same page load. Null without Chromium, for an
+ * unreadable page or an index beyond the deck. `hash` is the one the caller files the picture under:
+ * the slide that has it is drawn wherever it stands now; when none has, the slide now at `index`.
  */
 export async function designDeckThumbnail(
   pageAbs: string,
   index: number,
-  raster: DeckRaster = rasterizeDeckSlides
+  raster: DeckRaster = rasterizeDeckSlides,
+  hash?: string
 ): Promise<string | null> {
+  let html: string;
   let slides: DeckSlide[];
   try {
-    slides = readPageDeckSlideNotes(pageAbs);
+    html = readFileSync(pageAbs, "utf8");
+    slides = readPageDeckSlideNotes(pageAbs, html);
   } catch (error) {
     noteSuppressedError("design-thumbnails.read-deck", error, "probe");
     return null;
   }
-  const wanted = slides[index];
+  const wanted = slides.find((slide) => slide.hash === hash) ?? slides[index];
   if (!wanted) return null;
   try {
     for (;;) {
       const cached = readDeckImage(pageAbs, wanted.hash);
       if (cached) return cached.toString("base64");
-      const fresh = await renderMissingSlides(pageAbs, slides, wanted, raster);
+      const fresh = await renderMissingSlides(pageAbs, html, slides, wanted, raster);
       const shot = fresh?.get(wanted.hash);
       if (shot) return shot.toString("base64");
       // A render that made progress but left this slide out (the per-render cap) is followed by another.

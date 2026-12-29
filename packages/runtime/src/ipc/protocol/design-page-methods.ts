@@ -40,6 +40,11 @@ export interface IpcDesignPageMethods {
    * `getDesignDeckNotes`): `notes` is plain text, one `<p>` per non-blank line;
    * empty text removes the notes. A step of its own, no `preview`; refused with
    * `deck_not_found` (no stage) or `deck_slide_not_found` (index out of range).
+   * `slides` (`design/design-slide-edit.ts`) deletes or duplicates (`action`) the
+   * deck slides `selectors` name (the `selector` of `getDesignDeckNotes`), speaker
+   * notes included; copies land after the last named slide with a `data-slide-id`
+   * of their own. One step, no `preview`; refused with `deck_slide_not_found` or
+   * `deck_last_slide` (a deck keeps at least one slide).
    * `image` (the `<img>` a pick names, `picked.image.selector`) replaces the file with
    * an `attach`ed image (`attachmentId`; PNG, JPEG, WebP, GIF, AVIF), written as
    * `images/<name>` beside the page in the run of the `src` change; `attribute` sets

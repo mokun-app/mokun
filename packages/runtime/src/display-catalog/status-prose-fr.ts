@@ -327,6 +327,7 @@ export const STATUS_PROSE_FR: StatusProseTable = {
     "Cette page ne contient pas de présentation, il n’y a donc pas de notes à modifier.",
   "design.error.deck_slide_not_found":
     "Cette diapositive n’est plus dans la page\u202f; rechargez la présentation et réessayez.",
+  "design.error.deck_last_slide": "Une présentation garde au moins une diapositive.",
   "design.error.edit_reorder_unplaceable":
     "Cet élément ne peut pas être déplacé à côté de celui que vous avez choisi sans modifier la mise en page\u202f; demandez à Mokun de le déplacer.",
   "design.error.edit_align_unplaceable":

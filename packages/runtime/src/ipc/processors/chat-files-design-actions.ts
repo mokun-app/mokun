@@ -14,6 +14,7 @@ import {
   updateArtifactComments,
   type ArtifactCommentsFile
 } from "../../chat/artifact-comments.js";
+import { reopenUndoneComments } from "../../chat/artifact-comments-carried.js";
 import { artifactCommentsSend } from "../../chat/artifact-comments-send.js";
 import {
   openDesignBoard,
@@ -25,6 +26,7 @@ import { isDesignDevice } from "../../contracts/design-devices.js";
 import { designDeckThumbnail, designPageThumbnail } from "../../design/design-thumbnails.js";
 import { readPageDesignTokens, readPageDesignTweaks } from "../../design/design-page-tokens.js";
 import { readPageDeckSlideNotes } from "../../tools/artifact/design-deck-notes.js";
+import { starterSlidesOf } from "../../design/design-starter-copy-check.js";
 import { designFailure, refusalFailure } from "../../design/design-error.js";
 import { resolveReviewPage, type ReviewPage } from "./design-page-access.js";
 import { noteSuppressedError } from "../../utils/unknown-error.js";
@@ -132,7 +134,15 @@ export async function designPageAction(
     }
     return {
       handled: true,
-      result: { success: true, jpegBase64: await designDeckThumbnail(file.abs, index) }
+      result: {
+        success: true,
+        jpegBase64: await designDeckThumbnail(
+          file.abs,
+          index,
+          undefined,
+          typeof args.hash === "string" ? args.hash : undefined
+        )
+      }
     };
   }
   if (method === "getDesignPageThumbnail") {
@@ -161,7 +171,11 @@ export async function designPageAction(
       send: sendNames(artifactCommentsSend(file, pins, pinIds))
     }
   });
-  if (method === "listArtifactComments") return result(readArtifactComments(file.abs));
+  if (method === "listArtifactComments") {
+    // An undone change reopens the comments it had carried out.
+    reopenUndoneComments(file.abs);
+    return result(readArtifactComments(file.abs));
+  }
   const base = typeof args.baseRevision === "number" ? args.baseRevision : -1;
   const updated = updateArtifactComments(file.abs, base, parseArtifactCommentOps(args.ops));
   if (updated.ok) {
@@ -203,5 +217,9 @@ export function designDeckNotesAction(
 ): IpcActionResult {
   const file = designPageFile(deps, sessionId, requested);
   if ("success" in file) return { handled: true, result: file };
-  return { handled: true, result: { success: true, slides: readPageDeckSlideNotes(file.abs) } };
+  const starter = starterSlidesOf(file.abs);
+  const slides = readPageDeckSlideNotes(file.abs).map((slide) =>
+    starter.has(slide.index) ? { ...slide, starter: true as const } : slide
+  );
+  return { handled: true, result: { success: true, slides } };
 }

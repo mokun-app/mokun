@@ -317,6 +317,7 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "design.error.deck_not_found": "このページにはスライドがないため、編集できるノートがありません。",
   "design.error.deck_slide_not_found":
     "そのスライドはページから削除されています。スライドを再読み込みしてからもう一度お試しください。",
+  "design.error.deck_last_slide": "プレゼンテーションには少なくとも 1 枚のスライドが必要です。",
   "design.error.edit_reorder_unplaceable":
     "レイアウトを崩さずにこの要素を指定位置へ移動することはできません。Mokun に移動を依頼してください。",
   "design.error.edit_align_unplaceable":

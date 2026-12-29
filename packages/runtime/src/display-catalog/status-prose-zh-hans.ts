@@ -277,6 +277,7 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
     "该文件不是网页支持的图片格式（仅支持 PNG、JPEG、WebP、GIF 或 AVIF）。",
   "design.error.deck_not_found": "此页面不包含幻灯片，因此没有可编辑的备注。",
   "design.error.deck_slide_not_found": "该幻灯片已不在页面中，请重新加载后重试。",
+  "design.error.deck_last_slide": "演示文稿至少要保留一张幻灯片。",
   "design.error.edit_reorder_unplaceable":
     "在不破坏页面布局的前提下，无法将该元素移至所选元素旁，请让 Mokun 来调整。",
   "design.error.edit_align_unplaceable":

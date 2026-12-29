@@ -18,13 +18,16 @@
  * - direct manipulation (`design-direct-edit.ts`): spacing, resize and align
  *   are style rules of the same block (`design-direct-edits.ts`); reorder moves
  *   the element in the source (`design-reorder.ts`) and keeps the block's
- *   position-based selectors on their elements.
+ *   position-based selectors on their elements;
+ * - the slide strip deletes and duplicates deck slides (`design-slide-edit.ts`),
+ *   with the block's rules following them the same way.
  *
  * Pure string functions.
  */
 
 import { isBalancedCssValue, isSafeCssPiece } from "../tools/chart/design-css-value.js";
-import { SPACING_SIDES, type DirectEdit } from "./design-direct-edit.js";
+import { SPACING_SIDES, type DirectEdit, type SlideEdit } from "./design-direct-edit.js";
+import { editDeckSlides } from "./design-slide-edit.js";
 import { directEditPatches } from "./design-direct-edits.js";
 import { DESIGN_EDITS_STYLE_ID, EDITABLE_STYLE_PROPERTIES } from "./design-edit-properties.js";
 import { parseEditSelector } from "../tools/artifact/design-edit-selector.js";
@@ -68,6 +71,7 @@ export type DesignEdit =
   | { kind: "notes"; slide: number; notes: string }
   | ImageEdit
   | AttributeEdit
+  | SlideEdit
   | DirectEdit;
 
 export type { DirectEdit } from "./design-direct-edit.js";
@@ -198,6 +202,8 @@ export function applyDesignEdit(html: string, edit: DesignEdit): DesignEditResul
       return editText(html, edit);
     case "notes":
       return editDeckNotes(html, edit);
+    case "slides":
+      return applySlides(html, edit);
     case "image":
       return editImage(html, edit);
     case "attribute":
@@ -226,21 +232,31 @@ function applyDirectStyle(
   return { ok: true, html: writeEditRules(html, rules) };
 }
 
-/** The move, with the block's position-based selectors carried to where their elements went. */
+/** The page after a source change, the edits block's selectors following their elements (none: the rule goes). */
+function followRules(html: string, follow: (selector: string) => string[]): string {
+  const rules: EditRules = new Map();
+  let followed = false;
+  for (const [selector, props] of readEditRules(html)) {
+    const keys = follow(selector);
+    followed ||= keys.length !== 1 || keys[0] !== selector;
+    for (const key of keys) rules.set(key, new Map([...(rules.get(key) ?? []), ...props]));
+  }
+  return followed ? writeEditRules(html, rules) : html;
+}
+
 function applyReorder(
   html: string,
   edit: Extract<DirectEdit, { kind: "reorder" }>
 ): DesignEditResult {
   const moved = reorderSiblings(html, edit);
   if (!moved.ok) return moved;
-  const rules: EditRules = new Map();
-  let followed = false;
-  for (const [selector, props] of readEditRules(moved.html)) {
-    const key = moved.moved(selector);
-    followed ||= key !== selector;
-    rules.set(key, new Map([...(rules.get(key) ?? []), ...props]));
-  }
-  return { ok: true, html: followed ? writeEditRules(moved.html, rules) : moved.html };
+  return { ok: true, html: followRules(moved.html, (selector) => [moved.moved(selector)]) };
+}
+
+function applySlides(html: string, edit: SlideEdit): DesignEditResult {
+  const changed = editDeckSlides(html, edit);
+  if (!changed.ok) return changed;
+  return { ok: true, html: followRules(changed.html, changed.follow) };
 }
 
 /** A custom-property tweak is a token edit; an attribute tweak changes the `<html>` start tag. */

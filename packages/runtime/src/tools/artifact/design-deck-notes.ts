@@ -2,15 +2,18 @@
  * The slides of a deck page, read structurally for a presenter view: the
  * stage's `[data-slide]` sections in order (`design-pack/parts/deck-stage.html`),
  * each with its first heading, its speaker notes (`[data-notes]`, which the
- * stage never shows or prints), its `data-slide-id` and a hash of its markup.
+ * stage never shows or prints), its `data-slide-id` and a hash of its markup
+ * (read from a page file: of everything its picture is drawn from).
  * A page without a stage has no slides.
  */
 
 import { readFileSync, statSync } from "node:fs";
+import path from "node:path";
 
 import { decodeEntities } from "../../utils/html-to-markdown.js";
 import { latinEquivalentCutIndex, latinEquivalentLength } from "../../utils/text-segmentation.js";
 import { sha256 } from "./design-content-key.js";
+import { deckPictureKeys } from "./design-deck-picture-key.js";
 import { allElements, pickerSelectorOf, selectOneElement } from "./design-html-select.js";
 import { RAW_TEXT_TAGS, parseHtmlTree, type HtmlElement } from "../../utils/html-tree.js";
 
@@ -27,6 +30,8 @@ export interface DeckSlideNotes {
   hash: string;
   /** Edit selector (`design-edit-selector.ts`) that selects exactly this slide in the page file; empty when none can be built. */
   selector: string;
+  /** The slide still is one of the copied starter's: clients show it as not written yet while the run writes. */
+  starter?: true;
 }
 
 const MAX_SLIDES = 500; // @provenance cap
@@ -251,8 +256,24 @@ export function readDeckSlideLayouts(html: string): Array<string | undefined> {
   });
 }
 
-/** `readDeckSlideNotes` of a page file; a file too large to be a hand-made deck has none. */
-export function readPageDeckSlideNotes(pageAbs: string): DeckSlideNotes[] {
+/**
+ * `readDeckSlideNotes` of a page file (`html`: its source, when the caller already read it), each
+ * `hash` widened to everything the slide's picture is drawn from (`design-deck-picture-key.ts`);
+ * a file too large to be a hand-made deck has none.
+ */
+export function readPageDeckSlideNotes(pageAbs: string, html?: string): DeckSlideNotes[] {
   if (statSync(pageAbs).size > MAX_PAGE_BYTES) return [];
-  return readDeckSlideNotes(readFileSync(pageAbs, "utf8"));
+  const source = html ?? readFileSync(pageAbs, "utf8");
+  const elements = deckStage(source).slides;
+  const slides = readDeckSlideNotes(source);
+  const keys = deckPictureKeys(
+    source,
+    path.dirname(pageAbs),
+    elements.map((el, index) => ({
+      start: el.start,
+      end: elementEnd(source, el),
+      markupHash: slides[index]!.hash
+    }))
+  );
+  return slides.map((slide, index) => ({ ...slide, hash: keys[index]! }));
 }

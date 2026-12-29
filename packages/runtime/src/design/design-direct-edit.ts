@@ -56,6 +56,14 @@ export type DirectEdit =
       container: AlignContainer;
     };
 
+/** The slide strip's delete and duplicate (`design-slide-edit.ts`); the page agent cannot send it. */
+export interface SlideEdit {
+  kind: "slides";
+  action: "delete" | "duplicate";
+  /** The slides' edit selectors (`getDesignDeckNotes`). */
+  selectors: string[];
+}
+
 /**
  * Longest selector or CSS word a direct edit carries.
  * @provenance cap

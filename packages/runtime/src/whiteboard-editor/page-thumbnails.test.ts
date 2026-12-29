@@ -106,4 +106,21 @@ describe("PageThumbnails", () => {
     lifetime.abort();
     expect(stop).toHaveBeenCalledTimes(1);
   });
+
+  it("asks again for a page that changed while its picture was still rendering", async () => {
+    const answers: Array<(url: string) => void> = [];
+    const ask = vi.fn<NonNullable<WhiteboardHost["pageThumbnail"]>>(
+      () => new Promise<string>((resolve) => answers.push(resolve))
+    );
+    const thumbs = new PageThumbnails(hostWith(ask));
+    const first = thumbs.load(spec);
+    const asked = answers.length;
+    thumbs.forget();
+    const second = thumbs.load(spec);
+    expect(ask).toHaveBeenCalledTimes(asked * 2);
+    answers.slice(asked).forEach((resolve) => resolve("data:new"));
+    answers.slice(0, asked).forEach((resolve) => resolve("data:old"));
+    await Promise.all([first, second]);
+    expect(thumbs.urlOf(HOME, undefined)).toBe("data:new");
+  });
 });

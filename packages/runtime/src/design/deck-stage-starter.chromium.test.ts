@@ -71,6 +71,22 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
       expect(await page.evaluate("window.mokunDeck.index")).toBe(3);
     });
 
+    it("writes each slide's current place into its number elements", async () => {
+      const playwright = await loadPlaywrightModule();
+      if (!playwright) return;
+      browser = await playwright.chromium.launch({ headless: true });
+      const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+      const numbered = ["05", "1"]
+        .map((n) => `<section data-slide><p><span data-slide-number>${n}</span></p></section>`)
+        .join("");
+      await page.setContent(
+        `<!doctype html><html><body><div data-deck>${numbered}</div></body></html>`
+      );
+      await page.addScriptTag({ content: SCRIPT });
+      const read = `[...document.querySelectorAll("[data-slide-number]")].map((el) => el.textContent)`;
+      expect(await page.evaluate(read)).toEqual(["01", "2"]);
+    });
+
     it("still runs when the page has already loaded", async () => {
       const playwright = await loadPlaywrightModule();
       if (!playwright) return;

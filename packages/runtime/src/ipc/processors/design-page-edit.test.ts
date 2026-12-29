@@ -120,7 +120,11 @@ describe("editDesignPage", () => {
         props: { color: "#c00" }
       }
     });
-    expect(result).toMatchObject({ success: true, modifiedAtMs: statSync(page).mtimeMs });
+    expect(result).toMatchObject({
+      success: true,
+      modifiedAtMs: statSync(page).mtimeMs,
+      css: expect.stringContaining("color: #c00")
+    });
     expect(readFileSync(page, "utf8")).toContain(
       "body > main > p:nth-of-type(2) { color: #c00 !important; }"
     );

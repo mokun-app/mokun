@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
 import { designDeckThumbnail, designPageThumbnail } from "./design-thumbnails.js";
+import { readPageDeckSlideNotes } from "../tools/artifact/design-deck-notes.js";
 
 describe("designPageThumbnail", () => {
   it("renders a page once per version and serves the cache until it changes", async () => {
@@ -34,7 +35,9 @@ describe("designPageThumbnail", () => {
     expect(await designPageThumbnail(page, raster)).toBe(asBase64("w1280"));
     expect(await designPageThumbnail(page, raster, "phone")).toBe(asBase64("w390"));
     expect(await designPageThumbnail(page, raster, "tablet")).toBe(asBase64("w820"));
-    expect(raster.mock.calls[1]![1]).toMatchObject({ width: 390, height: 844, scale: 1 });
+    // Stored at twice the size it is shown at, so a board tile stays sharp.
+    expect(raster.mock.calls[0]![1]).toMatchObject({ scale: 0.6 });
+    expect(raster.mock.calls[1]![1]).toMatchObject({ width: 390, height: 844, scale: 2 });
     expect(raster.mock.calls[2]![1]).toMatchObject({ width: 820, height: 1180 });
     // `fit` and `desktop` share the default shot; each device is rendered once per page version.
     expect(await designPageThumbnail(page, raster, "desktop")).toBe(asBase64("w1280"));
@@ -97,6 +100,16 @@ describe("designDeckThumbnail", () => {
     expect(await designDeckThumbnail(page, 0, raster)).toBe(b64("shot-0-1"));
     expect(await designDeckThumbnail(page, 2, raster)).toBe(b64("shot-2-1"));
     expect(raster).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws the slide with the asked hash where it stands now, not the one at the asked index", async () => {
+    const dir = makeTempDirSync("mokun-deck-thumbs-");
+    const page = path.join(dir, "deck.html");
+    writeFileSync(page, deck(slide("a", "One"), slide("b", "Two")));
+    const hash = readPageDeckSlideNotes(page)[0]!.hash;
+    writeFileSync(page, deck(slide("new", "Zero"), slide("a", "One"), slide("b", "Two")));
+    const { raster } = fakeRaster();
+    expect(await designDeckThumbnail(page, 0, raster, hash)).toBe(b64("shot-1-1"));
   });
 
   it("re-renders nothing after a reorder and only the edited slide after an edit", async () => {

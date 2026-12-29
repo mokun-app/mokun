@@ -105,8 +105,8 @@ export interface IpcChatFileMethods {
    * (base64 JPEG, ~320 px wide; null without Chromium, for an unreadable page or
    * an index beyond the deck). Pictures are cached per slide content `hash`
    * (`getDesignDeckNotes`), so an edit re-renders only its slide and a reorder
-   * none. A `hash` that is not the slide's current one is not an error: the
-   * answer is the slide now at `index`.
+   * none. The slide with that `hash` is answered wherever it stands now; when no
+   * slide has it any more that is not an error: the answer is the slide at `index`.
    */
   getDesignDeckThumbnail: {
     params: { sessionId: string; path: string; index: number; hash?: string };

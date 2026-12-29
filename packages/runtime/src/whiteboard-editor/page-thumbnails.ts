@@ -26,6 +26,8 @@ const keyOf = (page: string, device: string | undefined): string => `${page}\n${
 export class PageThumbnails {
   private readonly urls = new Map<string, string | null>();
   private readonly pending = new Map<string, Promise<void>>();
+  /** Counts `forget`s: a render asked before one shows a page as it no longer is. */
+  private generation = 0;
   /** What was painted last: where and for which board, so a change of the pages can paint again. */
   private shown: { board: HTMLElement; spec: WhiteboardSpec } | undefined;
 
@@ -50,6 +52,7 @@ export class PageThumbnails {
     const jobs = pagesOf(spec).map(({ page, device }) => {
       const key = keyOf(page, device);
       if (this.urls.has(key)) return Promise.resolve();
+      const asked = this.generation;
       const running =
         this.pending.get(key) ??
         ask(page, device)
@@ -58,6 +61,7 @@ export class PageThumbnails {
             return null;
           })
           .then((url) => {
+            if (asked !== this.generation) return;
             this.urls.set(key, url);
             this.pending.delete(key);
           });
@@ -86,6 +90,8 @@ export class PageThumbnails {
 
   /** Forget the pictures (the pages changed on disk); the next paint fetches again. */
   forget(): void {
+    this.generation += 1;
+    this.pending.clear();
     this.urls.clear();
   }
 
