@@ -77,6 +77,16 @@ describe("sub-agent run record", () => {
     });
   });
 
+  it("lets the activity follow its step to the end, but not over newer prose", () => {
+    const running = applySubAgentProgress(run(), started("c1", "quay/tide.py"), 1);
+    const end = { ...started("c1", "quay/tide.py"), kind: "tool_finished", failed: false } as const;
+    const finished = applySubAgentProgress(running, end, 2);
+    expect(finished.activity).toBe(finished.steps[0]!.title);
+    expect(finished.activity).not.toBe(running.activity);
+    const spoke = applySubAgentProgress(running, { kind: "note", text: "Comparing tides" }, 2);
+    expect(applySubAgentProgress(spoke, end, 3).activity).toBe("Comparing tides");
+  });
+
   it("keeps prose as activity only and sums reported usage per turn", () => {
     let record = applySubAgentProgress(
       run(),

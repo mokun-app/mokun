@@ -17,6 +17,7 @@ export const EXPLORE_PROSE_ES: ExploreProseTable = {
   "explore.knowledge": (a) => (a.count === 1 ? `${a.count} consulta` : `${a.count} consultas`),
   "explore.browser": (a) =>
     a.count === 1 ? `${a.count} paso en el navegador` : `${a.count} pasos en el navegador`,
+  "explore.agents": (a) => (a.count === 1 ? `${a.count} subagente` : `${a.count} subagentes`),
   "explore.server": (a) =>
     a.count === 1 ? `${a.server}, ${a.count} paso` : `${a.server}, ${a.count} pasos`,
   "explore.steps": (a) => (a.count === 1 ? `${a.count} paso` : `${a.count} pasos`)

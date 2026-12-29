@@ -116,6 +116,17 @@ describe("buildTurnGroups file counts", () => {
   });
 });
 
+describe("the sub-agents chip", () => {
+  it("counts each agent once, at work or done, however often it is addressed", () => {
+    const steps = [
+      tool("s1", "spawn_subagent", { subAgentId: "agent-1" }),
+      tool("s2", "spawn_subagent", { subAgentId: "agent-2", phase: "running" }),
+      tool("m1", "subagent_task", { subAgentId: "agent-1" })
+    ];
+    expect(chipTexts(steps)).toEqual(["2 sub-agents"]);
+  });
+});
+
 describe("buildTurnGroups segmentation", () => {
   it("splits at answer steps and keeps answers out of groups", () => {
     const steps = [

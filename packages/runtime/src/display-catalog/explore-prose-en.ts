@@ -18,6 +18,7 @@ export const EXPLORE_PROSE_EN = {
   "explore.files": (a) => (a.count === 1 ? "1 file" : `${a.count} files`),
   "explore.knowledge": (a) => `${a.count} knowledge`,
   "explore.browser": (a) => (a.count === 1 ? "1 browser step" : `${a.count} browser steps`),
+  "explore.agents": (a) => (a.count === 1 ? "1 sub-agent" : `${a.count} sub-agents`),
   "explore.server": (a) =>
     a.count === 1 ? `${a.server}, 1 step` : `${a.server}, ${a.count} steps`,
   "explore.steps": (a) => (a.count === 1 ? "1 step" : `${a.count} steps`)
@@ -37,6 +38,7 @@ export const EXPLORE_PROSE_REQUIRED_ARGS: Partial<Record<ExploreProseKey, readon
   "explore.files": ["count"],
   "explore.knowledge": ["count"],
   "explore.browser": ["count"],
+  "explore.agents": ["count"],
   "explore.server": ["server", "count"],
   "explore.steps": ["count"]
 };

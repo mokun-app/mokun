@@ -22,6 +22,8 @@ export const EXPLORE_PROSE_FR: ExploreProseTable = {
     Number(a.count) <= 1
       ? `${a.count} étape dans le navigateur`
       : `${a.count} étapes dans le navigateur`,
+  "explore.agents": (a) =>
+    Number(a.count) <= 1 ? `${a.count} sous-agent` : `${a.count} sous-agents`,
   "explore.server": (a) =>
     Number(a.count) <= 1 ? `${a.server}, ${a.count} étape` : `${a.server}, ${a.count} étapes`,
   "explore.steps": (a) => (Number(a.count) <= 1 ? `${a.count} étape` : `${a.count} étapes`)

@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { SubAgentResultCompactor, verifyFilesExist } from "./sub-agent-results.js";
+import { readableReport, SubAgentResultCompactor, verifyFilesExist } from "./sub-agent-results.js";
 
 describe("SubAgentResultCompactor", () => {
   it("defangs control markers in the report body but keeps the harness header", () => {
@@ -121,5 +121,13 @@ describe("verifyFilesExist", () => {
     );
 
     expect(missing).toEqual(["../elsewhere.txt", path.join(outer, "elsewhere.txt")]);
+  });
+});
+
+describe("readableReport", () => {
+  it("leaves out the header written for the main agent", () => {
+    const raw =
+      "[sub-agent Glyph completed] id: subagent-1, type: explore\n\nThe quay opens at six.";
+    expect(readableReport(raw, "completed")).toBe("The quay opens at six.");
   });
 });

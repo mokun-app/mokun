@@ -19,7 +19,7 @@ import {
   type SubAgentCallResult
 } from "./sub-agent-run-report.js";
 import { headedByWorst, worstOutcome } from "./sub-agent-partial.js";
-import { SubAgentResultCompactor } from "./sub-agent-results.js";
+import { readableReport } from "./sub-agent-results.js";
 
 export interface SubAgentEntry {
   readonly session: SubAgentSession;
@@ -136,9 +136,7 @@ export function settleRun(
     childId: state.id,
     childName: state.name,
     outcome: formatted.outcome,
-    ...(formatted.text.trim()
-      ? { report: new SubAgentResultCompactor().compact(formatted.text, formatted.outcome) }
-      : {})
+    report: readableReport(formatted.text, formatted.outcome)
   });
   observer?.trace?.({
     agentId: state.id,

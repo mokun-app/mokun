@@ -11,6 +11,7 @@ export const EXPLORE_PROSE_ZH_HANS: ExploreProseTable = {
   "explore.files": (a) => `${a.count} 个文件`,
   "explore.knowledge": (a) => `${a.count} 次知识检索`,
   "explore.browser": (a) => `${a.count} 步浏览器操作`,
+  "explore.agents": (a) => `${a.count} 个子智能体`,
   "explore.server": (a) => `${a.server}，${a.count} 步`,
   "explore.steps": (a) => `${a.count} 个步骤`
 };

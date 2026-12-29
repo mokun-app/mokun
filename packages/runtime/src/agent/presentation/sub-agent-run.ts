@@ -119,6 +119,15 @@ function withProseActivity(
   return { ...rest, activity };
 }
 
+/** The agent's current activity is this step, by its title. */
+function withStepActivity(
+  run: SubAgentRunPresentation,
+  step: SubAgentRunStep
+): SubAgentRunPresentation {
+  const phrase = step.phrases?.title;
+  return { ...withProseActivity(run, step.title), ...(phrase ? { activityPhrase: phrase } : {}) };
+}
+
 /** Put `step` into the run (replacing the step of its id) and make it the agent's current activity. */
 function openStep(run: SubAgentRunPresentation, step: SubAgentRunStep): SubAgentRunPresentation {
   const earlier = run.steps.find((s) => s.id === step.id);
@@ -126,15 +135,7 @@ function openStep(run: SubAgentRunPresentation, step: SubAgentRunStep): SubAgent
   const steps = earlier
     ? run.steps.map((s) => (s.id === step.id ? opened : s))
     : [...run.steps, opened];
-  const { activityPhrase: _prior, ...rest } = run;
-  return withSteps(
-    {
-      ...rest,
-      activity: step.title,
-      ...(step.phrases?.title ? { activityPhrase: step.phrases.title } : {})
-    },
-    steps
-  );
+  return withSteps(withStepActivity(run, step), steps);
 }
 
 /** A write call that streams its page: the step stands for the call until it executes. */
@@ -183,7 +184,11 @@ export function applySubAgentProgress(
         existing.startedAt,
         now
       );
-      return { ...run, steps: run.steps.map((s) => (s.id === done.id ? done : s)) };
+      const steps = run.steps.map((s) => (s.id === done.id ? done : s));
+      // "Listing" is over with its step; anything newer the agent said stays.
+      return run.activity === existing.title
+        ? { ...withStepActivity(run, done), steps }
+        : { ...run, steps };
     }
     case "note": {
       const activity = activityText(progress.text);

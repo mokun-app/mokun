@@ -11,6 +11,7 @@ export const EXPLORE_PROSE_JA: ExploreProseTable = {
   "explore.files": (a) => `${a.count} 件のファイル`,
   "explore.knowledge": (a) => `ナレッジ ${a.count} 件`,
   "explore.browser": (a) => `ブラウザ ${a.count} ステップ`,
+  "explore.agents": (a) => `サブエージェント ${a.count} 件`,
   "explore.server": (a) => `${a.server}、${a.count} ステップ`,
   "explore.steps": (a) => `${a.count} ステップ`
 };

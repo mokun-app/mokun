@@ -129,3 +129,12 @@ export async function verifyFilesExist(
   }
   return { missing };
 }
+
+/**
+ * The report as a person reads it. The header is written for the main agent; clients have the
+ * run's name, type and outcome as fields.
+ */
+export function readableReport(fullResult: string, outcome: SubAgentResultOutcome): string {
+  const [, ...body] = new SubAgentResultCompactor().compact(fullResult, outcome).split("\n");
+  return body.join("\n").trim();
+}

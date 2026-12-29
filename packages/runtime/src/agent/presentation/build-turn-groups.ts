@@ -66,6 +66,8 @@ function classifyTool(step: TurnStepSnapshot): ActivityKind {
 interface ActivityCounts {
   byKind: Record<ActivityKind, number>;
   byServer: Map<string, number>;
+  /** Sub-agents the group started or addressed; one messaged twice counts once. */
+  agents: Set<string>;
   failed: number;
 }
 
@@ -86,13 +88,19 @@ function countActivity(
       other: 0
     },
     byServer: new Map(),
+    agents: new Set(),
     failed: 0
   };
   const seenFiles = new Set<string>();
   for (const step of steps) {
     if (step.kind !== "tool") continue;
-    if (step.phase === "running" || step.phase === "pending" || step.phase === "cancelled")
+    if (step.phase === "cancelled") continue;
+    // An agent at work is already one the group started; its call ends only with its report.
+    if (step.subAgentId && step.phase !== "failed") {
+      counts.agents.add(step.subAgentId);
       continue;
+    }
+    if (inFlight(step)) continue;
     // The plan is the group's headline, not an edited file.
     if (step.toolName !== undefined && toolCallWritesTodoList(step.toolName)) continue;
     if (step.phase === "failed") {
@@ -144,7 +152,8 @@ function activityPhrases(counts: ActivityCounts, slots: number): DisplayPhrase[]
     [byKind.git, "explore.history"],
     [byKind.artifact, "explore.files"],
     [byKind.knowledge, "explore.knowledge"],
-    [byKind.browser, "explore.browser"]
+    [byKind.browser, "explore.browser"],
+    [counts.agents.size, "explore.agents"]
   ];
   const chips = ordered
     .filter(([count]) => count > 0)
