@@ -10,6 +10,7 @@ import type { SubAgentProgress } from "../../contracts/sub-agent-progress.js";
 import type { StoreMessage } from "../../contracts/store-message.js";
 import type { AgentState } from "../../contracts/agent-state.js";
 import type { AnyAgentEvent } from "../events.js";
+import { readableReport, withoutStreamingCapsule } from "../orchestrator/sub-agent-results.js";
 import { AgentStore } from "../store/agent-store.js";
 import { maxMessageOrder } from "../store/agent-store-session-reducers.js";
 import type { AgentEventBridge } from "./agent-event-bridge.js";
@@ -23,11 +24,17 @@ function chatEvent(progress: SubAgentProgress): OwnEvent | null {
     case "turn_started":
       return { type: "turn_started" };
     case "text_streaming":
-      return { type: "content", content: progress.content, reasoningContent: progress.reasoning };
+      return {
+        type: "content",
+        content: withoutStreamingCapsule(progress.content),
+        reasoningContent: progress.reasoning
+      };
     case "turn":
       return {
         type: "turn_ended",
-        content: progress.content,
+        content: progress.toolCalls.length
+          ? progress.content
+          : readableReport(progress.content, "completed"),
         reasoningContent: progress.reasoning,
         toolCalls: progress.toolCalls
       };
@@ -97,7 +104,7 @@ export class SubAgentChat {
       return;
     }
     const event = chatEvent(progress);
-    if (event) this.bridge.handle({ ...event, orchestratorId: this.agentId } as AnyAgentEvent);
+    if (event) this.bridge.handle({ ...event, orchestratorId: this.agentId });
   }
 
   /** The run ended: what still streams or runs settles, and the rows are the parent's to keep. */

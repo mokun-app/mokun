@@ -95,16 +95,18 @@ export function handleChildProgressEvent(
   const designDraft = childDraftOf(bridge, childId, progress);
   if (progress.kind === "tool_streaming" && !designDraft) return;
   const now = Date.now();
-  let activity: string | undefined;
-  let carriedRun: SubAgentRunPresentation | undefined;
+  let changed: SubAgentRunPresentation | undefined;
   bridge.store.updateSubAgentRun(childId, (run) => {
     const next = applySubAgentProgress(run, progress, now, designDraft);
-    activity = next.activity;
-    carriedRun = next;
+    if (next !== run) changed = next;
     return next;
   });
-  if (activity !== undefined) bridge.store.updateSubAgentCurrentAction(childId, activity);
-  if (carriedRun && bridge.designDraft) bridge.carryChildDrafts(childId, carriedRun);
+  // What only the agent's own chat shows, such as streamed text, leaves the parent's state alone.
+  if (!changed) return;
+  if (changed.activity !== undefined) {
+    bridge.store.updateSubAgentCurrentAction(childId, changed.activity);
+  }
+  if (bridge.designDraft) bridge.carryChildDrafts(childId, changed);
 }
 
 export function handleChildFinishedEvent(

@@ -177,6 +177,28 @@ describe("a sub-agent's own chat", () => {
     expect(orders).toEqual([...new Set(orders)].sort((a, b) => Number(a) - Number(b)));
   });
 
+  it("shows the closing message without the capsule written for the main agent", async () => {
+    const { store, start, progress, fetch, end } = world();
+    start("Correct the low tide");
+    const prose = "The low tide is right now.";
+    const capsule =
+      '```sub_agent_result\n{"status":"completed","risks":["No test covers it"]}\n```';
+    progress({ kind: "turn_started" });
+    const before = store.getState();
+    const half = `${prose}\n\n${capsule.slice(0, 40)}`;
+    progress({ kind: "text_streaming", reasoning: "", content: half });
+    expect((await fetch("fetchSubAgentChat")).streamingText).toBe(prose);
+    expect(store.getState()).toBe(before);
+    const content = `${prose}\n\n${capsule}`;
+    progress({ kind: "turn", turn: 1, toolCalls: [], reasoning: "", content });
+    end();
+    const { messages } = await fetch("fetchSubAgentChat");
+    const text = rowsOf(messages, "assistant").at(-1)!.text;
+    expect(text).toContain(prose);
+    expect(text).toContain("No test covers it");
+    expect(text).not.toContain("sub_agent_result");
+  });
+
   it("leaves no step running when the agent was stopped mid-call", async () => {
     const { start, progress, fetch, end } = world();
     start("Correct the low tide");

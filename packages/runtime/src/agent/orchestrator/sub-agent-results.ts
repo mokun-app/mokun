@@ -19,6 +19,8 @@ interface SubAgentResultCapsule {
 /** Report body kept in parent history (the report was already capped at run end). */
 export const REPORT_BODY_CHARS = 12_000;
 const CAPSULE_BLOCK_RE = /```(?:sub_agent_result|json)\s*[\s\S]*?```/i;
+/** The capsule as it streams, its fence not closed yet. */
+const OPEN_CAPSULE_RE = /\n*`{3}sub_agent_result[\s\S]*$/i;
 
 export class SubAgentResultCompactor {
   /**
@@ -137,4 +139,9 @@ export async function verifyFilesExist(
 export function readableReport(fullResult: string, outcome: SubAgentResultOutcome): string {
   const [, ...body] = new SubAgentResultCompactor().compact(fullResult, outcome).split("\n");
   return body.join("\n").trim();
+}
+
+/** An agent's closing message as it streams: its prose, without the capsule meant for the main agent. */
+export function withoutStreamingCapsule(text: string): string {
+  return text.replace(OPEN_CAPSULE_RE, "");
 }
