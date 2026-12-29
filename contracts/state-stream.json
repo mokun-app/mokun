@@ -1,5 +1,5 @@
 {
-  "description": "How a client follows the runtime's state stream, shared by the iPhone Companion (MokunGUIKit StateStreamRevision, CompanionState.apply(patch:)) and the Android client. (1) `gate`: a `statePatch` frame names the baseline revision it was diffed against (`baseRev`), the revision it produces (`rev`) and its chat (`sessionId`). A patch applies only when `baseRev` equals the revision held and its `sessionId` is absent or the current chat; then the held revision becomes `rev` (unchanged when the stamp has none). A frame without `baseRev` applies unless a resync is owed. Otherwise the patch is dropped, a resync is owed until a full frame arrives, and the first such patch (and one again after `resyncRetryInterval` seconds without a full frame) answers `dropAndResync`, the others `drop`. A full frame (`adopt`, with a revision or none) is the new base and clears the debt; `reset` is `adopt` with no revision. `predates` says an HTTP snapshot is older than the revision held (never while a resync is owed, never without both revisions). Steps run in order against one gate; `at` is seconds. (2) `stamp`: the envelope fields `rev`, `baseRev`, `sessionId` as the stamp reads them (absent or non-integer revision = null). (3) `merge`: how a patch's wire keys combine into the held state, a JSON object of wire keys. Keys in `replaceKeys` follow the patch by presence: a present key replaces the value, an explicit `null` clears it (the broadcaster turns `undefined` into `null`), an absent key leaves it. Keys in `replaceWhenSetKeys` replace only with a non-null value. `composerQueue` is a list that reads `null` as the empty list. `streamingTextAppend` and `streamingReasoningAppend` concatenate a non-empty, non-null delta onto the held `streamingText` / `streamingReasoning` (empty when absent or null) after that key's own replace in the same patch. `liveTurnPresentation` is replaced by presence; then a `liveTurnDelta` (`turnId`, `upsertSteps`, `removeStepIds`, `startedAt`, and by presence `collapseSummary`, `collapsePhrases`, `groups`, `filesChanged`, `deliverableFiles`, `bodiesDeferred`) applies on top: on the same `turnId` as the held rail the steps are removed by id, then upserted by id (replaced in place, new ones appended) and absent fields keep their value; on another turn (or none) it starts a fresh rail with none of those fields unless the delta carries them, and `startedAt` from the delta. Last, `messagesDelta` (`removeIds`, `upsert`) applies to `messages` (empty when absent): removals first, then each upserted message replaces the one with its id in place, or is inserted before the first message with a greater `order` (a missing `order` counts as the largest), or appended. Every case here carries a `startedAt` so none depends on the clock. A case's `after` lists, per patch, what the state holds once that patch is applied: a key is a dotted path through the state's JSON where a path through a list reads every element (`messages.id` is the list of ids), the value must equal it, and `null` also matches a missing key; keys not listed are not checked, and a client skips the keys of a field it does not model. The input shapes are the runtime's wire shapes (a step carries kind, phase, title, summary and icon; a message a role), so a client with typed models decodes them as they are.",
+  "description": "How a client follows the runtime's state stream, shared by the iPhone Companion (MokunGUIKit StateStreamRevision, CompanionState.apply(patch:)) and the Android client. (1) `gate`: a `statePatch` frame names the baseline revision it was diffed against (`baseRev`), the revision it produces (`rev`) and its chat (`sessionId`). A patch applies only when `baseRev` equals the revision held and its `sessionId` is absent or the current chat; then the held revision becomes `rev` (unchanged when the stamp has none). A frame without `baseRev` applies unless a resync is owed. Otherwise the patch is dropped, a resync is owed until a full frame arrives, and the first such patch (and one again after `resyncRetryInterval` seconds without a full frame) answers `dropAndResync`, the others `drop`. A full frame (`adopt`, with a revision or none) is the new base and clears the debt; `reset` is `adopt` with no revision. `predates` says an HTTP snapshot is older than the revision held (never while a resync is owed, never without both revisions). Steps run in order against one gate; `at` is seconds. (2) `stamp`: the envelope fields `rev`, `baseRev`, `sessionId` as the stamp reads them (absent or non-integer revision = null). (3) `merge`: how a patch's wire keys combine into the held state, a JSON object of wire keys. Keys in `replaceKeys` follow the patch by presence: a present key replaces the value, an explicit `null` clears it (the broadcaster turns `undefined` into `null`), an absent key leaves it. Keys in `replaceWhenSetKeys` replace only with a non-null value. `composerQueue` is a list that reads `null` as the empty list. `streamingTextAppend` and `streamingReasoningAppend` concatenate a non-empty, non-null delta onto the held `streamingText` / `streamingReasoning` (empty when absent or null) after that key's own replace in the same patch. `liveTurnPresentation` is replaced by presence; then a `liveTurnDelta` (`turnId`, `upsertSteps`, `removeStepIds`, `startedAt`, and by presence `collapseSummary`, `collapsePhrases`, `groups`, `filesChanged`, `deliverableFiles`, `bodiesDeferred`, `designStage`) applies on top: on the same `turnId` as the held rail the steps are removed by id, then upserted by id (replaced in place, new ones appended) and absent fields keep their value; on another turn (or none) it starts a fresh rail with none of those fields unless the delta carries them, and `startedAt` from the delta. Last, `messagesDelta` (`removeIds`, `upsert`) applies to `messages` (empty when absent): removals first, then each upserted message replaces the one with its id in place, or is inserted before the first message with a greater `order` (a missing `order` counts as the largest), or appended. Every case here carries a `startedAt` so none depends on the clock. A case's `after` lists, per patch, what the state holds once that patch is applied: a key is a dotted path through the state's JSON where a path through a list reads every element (`messages.id` is the list of ids), the value must equal it, and `null` also matches a missing key; keys not listed are not checked, and a client skips the keys of a field it does not model. The input shapes are the runtime's wire shapes (a step carries kind, phase, title, summary and icon; a message a role), so a client with typed models decodes them as they are.",
   "resyncRetryInterval": 2,
   "header": "X-Mokun-State-Rev",
   "resyncRequest": "{\"type\":\"resync\"}",
@@ -1532,6 +1532,33 @@
           "liveTurnPresentation.startedAt": 20,
           "liveTurnPresentation.filesChanged": null
         }
+      ]
+    },
+    {
+      "name": "the design step of a full rail is kept while a delta leaves it out, and another turn starts without it",
+      "state": {},
+      "patches": [
+        {
+          "liveTurnPresentation": {
+            "turnId": "t1",
+            "steps": [],
+            "startedAt": 10,
+            "designStage": { "stage": "write", "change": true }
+          }
+        },
+        { "liveTurnDelta": { "turnId": "t1", "upsertSteps": [] } },
+        { "liveTurnDelta": { "turnId": "t2", "upsertSteps": [], "startedAt": 20 } }
+      ],
+      "after": [
+        {
+          "liveTurnPresentation.designStage.stage": "write",
+          "liveTurnPresentation.designStage.change": true
+        },
+        {
+          "liveTurnPresentation.designStage.stage": "write",
+          "liveTurnPresentation.designStage.change": true
+        },
+        { "liveTurnPresentation.turnId": "t2", "liveTurnPresentation.designStage": null }
       ]
     }
   ]

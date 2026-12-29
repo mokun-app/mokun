@@ -57,6 +57,27 @@ final class LiveTurnDeltaTests: XCTestCase {
         }
     }
 
+    func testTheDesignStepIsSetKeptAndCleared() throws {
+        let set = try delta(#"{"turnId":"t1","designStage":{"stage":"write","change":true}}"#)
+        let held = set.applied(to: nil, now: 1)
+        XCTAssertEqual(held.designStage, DesignStagePresentation(stage: .write, change: true))
+        XCTAssertEqual(try delta(#"{"turnId":"t1"}"#).applied(to: held).designStage, held.designStage)
+        XCTAssertNil(try delta(#"{"turnId":"t1","designStage":null}"#).applied(to: held).designStage)
+        XCTAssertNil(try delta(#"{"turnId":"t2"}"#).applied(to: held).designStage)
+        let again = try JSONDecoder().decode(LiveTurnDelta.self, from: JSONEncoder().encode(set))
+        XCTAssertEqual(again.designStage, set.designStage)
+    }
+
+    func testAnUnknownDesignStepIsNoStepAndFailsNothing() throws {
+        let unknown = try delta(#"{"turnId":"t1","startedAt":5,"designStage":{"stage":"polish","change":false}}"#)
+        XCTAssertEqual(unknown.designStage, .cleared)
+        XCTAssertTrue(unknown.undecodableKeys.isEmpty)
+        let rail = try JSONDecoder().decode(
+            LiveTurnPresentation.self,
+            from: Data(#"{"turnId":"t1","steps":[],"startedAt":1,"designStage":{"stage":"polish","change":false}}"#.utf8))
+        XCTAssertNil(rail.designStage)
+    }
+
     private func delta(_ json: String) throws -> LiveTurnDelta {
         try JSONDecoder().decode(LiveTurnDelta.self, from: Data(json.utf8))
     }

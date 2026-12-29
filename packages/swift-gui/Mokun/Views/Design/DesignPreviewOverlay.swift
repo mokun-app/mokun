@@ -1,3 +1,4 @@
+import MokunGUIKit
 import SwiftUI
 
 /// Layers over the page area: the History banner, the "New version ready"
@@ -14,7 +15,7 @@ struct DesignPreviewOverlay: View {
                 if store.versions.isViewingEarlier {
                     DesignHistoryBanner(versions: store.versions)
                 } else if store.isDrafting && store.preview.paint.hasPainted {
-                    DesignDraftingBadge()
+                    DesignDraftingSlot()
                 } else if store.newVersionPageId != nil {
                     DesignNewVersionChip()
                 }
@@ -45,7 +46,7 @@ struct DesignPreviewPlaceholder: View {
         let creating = phase.isRunning || store.draftSource != nil || store.pendingBrief(for: store.openProjectId) != nil
         Group {
             if staged || creating {
-                DesignGeneratingStage(caption: phase.label, startedAt: phase.startedAt, source: store.draftSource, kind: pageKind)
+                DesignGeneratingStage(caption: phase.label, startedAt: phase.startedAt, source: store.draftSource, kind: pageKind, progress: phase.stage)
                     .onAppear { staged = true }
             } else if store.selectedPage != nil {
                 DesignPageSkeleton()
@@ -75,9 +76,12 @@ struct DesignGeneratingPhase: Equatable {
     let label: String?
     /// When the request that runs was sent (the live turn's start restarts when the turn is split).
     let startedAt: Date?
+    /// The step of the design being made, while the turn runs and the runtime says one.
+    let stage: DesignStagePresentation?
 
     init(state: AgentState?) {
         isRunning = state?.generating == true
+        stage = isRunning ? state?.liveTurnPresentation?.designStage : nil
         let sent = state?.messages.last { $0.isUser && $0.audience != .control }?.createdAt
         startedAt = isRunning ? (sent ?? state?.liveTurnPresentation?.startedAt).map { Date(timeIntervalSince1970: $0 / 1000) } : nil
         guard isRunning, let steps = state?.liveTurnPresentation?.steps, !steps.isEmpty else {
@@ -122,6 +126,15 @@ struct DesignHistoryBanner: View {
             Button("Back to current") { versions.showCurrent() }
                 .buttonStyle(MokunSecondaryButtonStyle(size: .mini))
         }
+    }
+}
+
+/// The drafting badge, unless the design's steps stand above the page and say it.
+private struct DesignDraftingSlot: View {
+    @Environment(MokunAPIService.self) private var apiService
+
+    var body: some View {
+        if DesignGeneratingPhase(state: apiService.liveState).stage == nil { DesignDraftingBadge() }
     }
 }
 

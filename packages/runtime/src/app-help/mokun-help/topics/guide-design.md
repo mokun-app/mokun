@@ -4,7 +4,7 @@ The **Design** tab is for making and refining visual work: websites, decks, moti
 
 ### Overview and sidebar
 
-The overview ("What should we create?") has three tabs: **Designs**, **Design systems** and **Templates**. Describe what you want or pick a starting point, and the first page appears beside the chat while it is written. Designs can be starred (starred ones come first), renamed, duplicated and deleted.
+The overview ("What should we create?") has three tabs: **Designs**, **Design systems** and **Templates**. Describe what you want or pick a starting point, and the first page appears beside the chat while it is written. Three steps show how far it is (**Getting ready**, **Building the page** or **Changing the page**, **Checking it**), with what Mokun does right now and the time so far; once the page is up they move into a slim strip above it. Designs can be starred (starred ones come first), renamed, duplicated and deleted.
 
 Designs live in **projects**: a project groups designs that share a design system and its sources. The sidebar lists the projects with their designs, and **Loose designs** below them. **New design** starts one; a design moves to another project from its menu. Deleting a project keeps its designs as loose designs. A chat project in the Chat tab is a different thing: it holds chats and files, not designs.
 

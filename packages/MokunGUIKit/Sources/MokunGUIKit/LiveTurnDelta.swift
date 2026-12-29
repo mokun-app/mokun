@@ -28,11 +28,12 @@ public struct LiveTurnDelta: Codable, Hashable, Sendable {
     public var filesChanged: DeltaField<TurnFilesChangedSummary> = .unchanged
     public var deliverableFiles: DeltaField<[TurnDeliverableFile]> = .unchanged
     public var bodiesDeferred: DeltaField<Bool> = .unchanged
+    public var designStage: DeltaField<DesignStagePresentation> = .unchanged
     public private(set) var undecodableKeys: Set<String> = []
 
     private enum CodingKeys: String, CodingKey {
         case turnId, upsertSteps, removeStepIds, startedAt, collapseSummary, groups, filesChanged
-        case deliverableFiles, bodiesDeferred
+        case deliverableFiles, bodiesDeferred, designStage
     }
 
     public init(
@@ -72,6 +73,9 @@ public struct LiveTurnDelta: Codable, Hashable, Sendable {
         filesChanged = field(.filesChanged)
         deliverableFiles = field(.deliverableFiles)
         bodiesDeferred = field(.bodiesDeferred)
+        designStage = field(.designStage)
+        // A step this client does not know is no step, and nothing to resync for.
+        if failed.remove(CodingKeys.designStage.stringValue) != nil { designStage = .cleared }
         undecodableKeys = failed
     }
 
@@ -93,6 +97,7 @@ public struct LiveTurnDelta: Codable, Hashable, Sendable {
         try write(filesChanged, .filesChanged)
         try write(deliverableFiles, .deliverableFiles)
         try write(bodiesDeferred, .bodiesDeferred)
+        try write(designStage, .designStage)
     }
 
     /// Steps are removed, then upserted by id. A delta for a turn that is not held starts an empty
@@ -109,6 +114,7 @@ public struct LiveTurnDelta: Codable, Hashable, Sendable {
         next.filesChanged = filesChanged.applied(to: next.filesChanged)
         next.deliverableFiles = deliverableFiles.applied(to: next.deliverableFiles)
         next.bodiesDeferred = bodiesDeferred.applied(to: next.bodiesDeferred)
+        next.designStage = designStage.applied(to: next.designStage)
         return next
     }
 

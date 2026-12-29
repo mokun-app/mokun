@@ -28,7 +28,15 @@ public object StatePatch {
 
     /** Presentation fields a live-turn delta carries when they change (runtime `ipc/live-turn-delta.ts`). */
     private val railFields =
-        listOf("collapseSummary", "collapsePhrases", "groups", "filesChanged", "deliverableFiles", "bodiesDeferred")
+        listOf(
+            "collapseSummary",
+            "collapsePhrases",
+            "groups",
+            "filesChanged",
+            "deliverableFiles",
+            "bodiesDeferred",
+            "designStage",
+        )
 
     private val appendKeys = listOf("streamingTextAppend" to "streamingText", "streamingReasoningAppend" to "streamingReasoning")
 

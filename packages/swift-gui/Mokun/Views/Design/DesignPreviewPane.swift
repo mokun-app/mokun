@@ -66,6 +66,7 @@ struct DesignPreviewPane: View {
             HStack(spacing: 0) {
                 DeckSlideStripColumn()
                 VStack(spacing: 0) {
+                    DesignProgressStripSlot()
                     pageArea
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(MokunTheme.windowBackground)
@@ -91,6 +92,7 @@ struct DesignPreviewPane: View {
                 onMarker: { _ in if store.showsPagePanel { store.showPanelTab(.comments) } }
             )
         }
+        .background { DesignStepAnnouncer(isShown: isShown) }
         .animation(MokunMotion.standard, value: shows)
         .shellFloatingCard(.paper)
         .padding(.horizontal, ShellCardMetrics.inset)
