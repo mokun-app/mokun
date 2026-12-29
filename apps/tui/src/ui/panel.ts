@@ -1,45 +1,30 @@
 /** The three boxes every view is built from: a list, a reader and a one-line prompt. */
 
-import { Input, Key, matchesKey, type Component, type Focusable } from "@earendil-works/pi-tui";
+import {
+  Input,
+  Key,
+  matchesKey,
+  visibleWidth,
+  type Component,
+  type Focusable,
+  type TuiMouseEvent,
+  type TuiMouseEventResult
+} from "@earendil-works/pi-tui";
 
+import { BODY_INSET, card, frame, type Look } from "./frame.js";
 import { fit, padTo, spreadKeepingRight, wrap } from "./lines.js";
 import { paint } from "./theme.js";
 
 /** Share of the terminal's rows a box may take; what is lower is cut off. @provenance design */
 export const BOX_HEIGHT_SHARE = 0.9;
+/** The same for a box in the prompt's place, where the chat above stays in sight. @provenance design */
+const DOCK_HEIGHT_SHARE = 0.7;
 /** Rows of the lead kept on the smallest terminal. @provenance design */
 const LEAD_MIN_ROWS = 3;
 /** Most rows the explanation of a row may take. @provenance design */
 const DETAIL_MAX_ROWS = 3;
 /** Rows of choices kept on the smallest terminal. @provenance design */
 const CHOICES_MIN_ROWS = 3;
-
-export function frame(title: string, body: string[], hint: string, width: number): string[] {
-  const inner = width - 4;
-  const edge = paint.faint("│");
-  const row = (line: string) => `${edge} ${padTo(line, inner)} ${edge}`;
-  const head = fit(` ${title} `, width - 4);
-  const top = paint.faint("╭─") + paint.accentBold(head);
-  const fill = Math.max(0, width - 3 - [...head].length);
-  return [
-    top + paint.faint("─".repeat(fill) + "╮"),
-    ...body.map(row),
-    ...(hint ? [row(""), ...wrapHint(hint, inner).map((line) => row(paint.muted(line)))] : []),
-    paint.faint(`╰${"─".repeat(width - 2)}╯`)
-  ];
-}
-
-/** Breaks the key legend between entries, never inside one. */
-function wrapHint(hint: string, width: number): string[] {
-  const lines: string[] = [];
-  for (const part of hint.split(" · ")) {
-    const last = lines.at(-1);
-    if (last !== undefined && last.length + part.length + 3 <= width) {
-      lines[lines.length - 1] = `${last} · ${part}`;
-    } else lines.push(part);
-  }
-  return lines;
-}
 
 export interface ListItem {
   label: string;
@@ -49,6 +34,8 @@ export interface ListItem {
   /** Heading above the first row that names it, while nothing is filtered. */
   section?: string;
   run?: () => void;
+  /** What a click does where that is not what enter does, such as ticking. */
+  click?: () => void;
   /** Left and right change the row's value in place; `by` is −1 or 1. */
   step?: (by: number) => void;
 }
@@ -68,9 +55,17 @@ export interface ListOptions {
   columns?: boolean;
   /** What enter does. */
   enter?: string;
+  /** Stands in the prompt's place instead of over the screen. */
+  docked?: boolean;
   /** What escape does, when it is more than closing. */
   escape?: string;
   onCancel: () => void;
+}
+
+/** One drawn row of the choices, and the item it belongs to. */
+interface ChoiceRow {
+  text: string;
+  item?: ListItem;
 }
 
 export class ListPanel implements Component {
@@ -78,8 +73,13 @@ export class ListPanel implements Component {
   private filter = "";
   private leadOffset = 0;
   private leadPage = 0;
+  /** Whether part of the lead is out of sight. */
+  private leadCut = false;
   /** Rows kept free for explanations: the most any row needed so far at this width. */
   private detailRoom = { width: 0, rows: 0 };
+
+  /** The item each drawn row belongs to. */
+  private targets: Array<ListItem | undefined> = [];
 
   constructor(
     public options: ListOptions,
@@ -124,10 +124,35 @@ export class ListPanel implements Component {
     }
   }
 
+  /** The pointer highlights what it is on, a click takes it, the wheel moves what is longer. */
+  handleMouse(event: TuiMouseEvent): TuiMouseEventResult | undefined {
+    if (event.type === "wheel") {
+      const by = event.wheelDelta ?? 0;
+      if (this.leadCut) this.leadOffset += by;
+      else this.index += Math.sign(by);
+      return { handled: true, render: true };
+    }
+    const item = this.targets[event.y];
+    const at = item ? this.visible().indexOf(item) : -1;
+    if (!item || at < 0) return undefined;
+    if (event.type === "move") {
+      const render = this.index !== at;
+      this.index = at;
+      return { handled: true, render };
+    }
+    if (event.button !== "left") return undefined;
+    if (event.type === "click") {
+      this.index = at;
+      (item.click ?? item.run)?.();
+    }
+    return { handled: true, render: true };
+  }
+
   /** The lead cut to `room` rows, so that a long one never pushes the choices out of the box. */
   private leadRows(lead: string[], room: number): string[] {
     this.leadPage = Math.max(1, room - 1);
-    if (lead.length <= room) return lead;
+    this.leadCut = lead.length > room;
+    if (!this.leadCut) return lead;
     this.leadOffset = Math.max(0, Math.min(this.leadOffset, lead.length - this.leadPage));
     const end = this.leadOffset + this.leadPage;
     const place = `── ${this.leadOffset + 1}–${end} of ${lead.length} lines · pgup/pgdn ──`;
@@ -135,7 +160,7 @@ export class ListPanel implements Component {
   }
 
   render(width: number): string[] {
-    const inner = width - 4;
+    const inner = width - BODY_INSET;
     const keys = (this.options.keys ?? []).map((entry) => `${entry.key} ${entry.label}`);
     const hint = [
       "↑↓ select",
@@ -144,9 +169,11 @@ export class ListPanel implements Component {
       ...keys,
       `esc ${this.options.escape ?? "close"}`
     ].join(" · ");
-    // Beside the lead and the choices: two edges, the blank row and the key legend.
-    const chrome = 3 + wrapHint(hint, inner).length;
-    const most = Math.floor(this.rows() * BOX_HEIGHT_SHARE) - chrome;
+    const { docked = false } = this.options;
+    const look = docked ? card : frame;
+    const chrome = look("", [], hint, width).rows.length;
+    const share = docked ? DOCK_HEIGHT_SHARE : BOX_HEIGHT_SHARE;
+    const most = Math.floor(this.rows() * share) - chrome;
     const hasLead = this.options.lead?.length || this.options.shown;
     const choices = this.choiceRows(inner, most - (hasLead ? LEAD_MIN_ROWS : 0));
     const room = most - choices.length;
@@ -156,10 +183,14 @@ export class ListPanel implements Component {
       ...shown,
       ...(shown.length ? [""] : [])
     ];
-    const body = [...this.leadRows(lead, Math.max(LEAD_MIN_ROWS, room)), ...choices];
+    const head = this.leadRows(lead, Math.max(LEAD_MIN_ROWS, room));
+    const body = [...head, ...choices.map((row) => row.text)];
     // In the edge, so that typing moves no row.
     const title = this.options.title + (this.filter ? ` · ${this.filter}` : "");
-    return frame(title, body, hint, width);
+    const { rows, above } = look(title, body, hint, width);
+    const none = Array<undefined>(above + head.length).fill(undefined);
+    this.targets = [...none, ...choices.map((row) => row.item)];
+    return rows;
   }
 
   private steps(): boolean {
@@ -180,29 +211,44 @@ export class ListPanel implements Component {
     return ["", ...Array.from({ length: room }, (_, at) => paint.muted(shown[at] ?? ""))];
   }
 
+  /** Columns the labels take, so that what explains them starts in one line. */
+  private labelRoom(inner: number): number {
+    const widths = this.options.items.map((item) => (item.hint ? visibleWidth(item.label) : 0));
+    return Math.min(Math.max(0, ...widths), Math.floor(inner / 2));
+  }
+
   private choiceRow(item: ListItem, active: boolean, inner: number): string {
-    const label = `${active ? paint.accent("›") : " "} ${active ? paint.bold(item.label) : item.label}`;
-    if (!item.hint) return fit(label, inner);
+    const mark = active ? paint.accent("›") : " ";
+    const label = `${mark} ${active ? paint.bold(item.label) : item.label}`;
+    const row = item.hint ? this.withHint(item, label, active, inner) : fit(label, inner);
+    if (!active) return row;
+    // A card already stands on the raised ground, where only the lower one is told apart.
+    const ground = this.options.docked ? paint.side : paint.selected;
+    return ground(padTo(row, inner));
+  }
+
+  private withHint(item: ListItem, label: string, active: boolean, inner: number): string {
+    if (!this.options.columns) {
+      return fit(`${padTo(label, this.labelRoom(inner) + 2)}  ${paint.muted(item.hint!)}`, inner);
+    }
     // The arrows' room is kept on every row, so that no value moves when they appear.
     const [before, after] = active && item.step ? ["‹ ", " ›"] : ["", this.steps() ? "  " : ""];
     const hint = paint.muted(before + item.hint + after);
-    return this.options.columns
-      ? spreadKeepingRight(label, fit(hint, Math.floor(inner / 2)), inner)
-      : fit(`${label}  ${hint}`, inner);
+    return spreadKeepingRight(label, fit(hint, Math.floor(inner / 2)), inner);
   }
 
-  private choiceRows(inner: number, most: number): string[] {
+  private choiceRows(inner: number, most: number): ChoiceRow[] {
     const items = this.visible();
     this.index = Math.max(0, Math.min(this.index, items.length - 1));
     const { rows, activeRow } = this.sectionedRows(items, inner);
-    if (!items.length) rows.push(paint.muted(this.options.empty ?? "Nothing here"));
-    const detail = this.detailRows(items[this.index]?.detail, inner);
+    if (!items.length) rows.push({ text: paint.muted(this.options.empty ?? "Nothing here") });
+    const detail = this.detailRows(items[this.index]?.detail, inner).map((text) => ({ text }));
     const room = Math.max(CHOICES_MIN_ROWS, most - detail.length);
     const first = Math.max(0, Math.min(activeRow - Math.floor(room / 2), rows.length - room));
     const body = rows.slice(first, first + room);
     // A narrowed list keeps the height of the whole one.
     const whole = this.filter ? this.sectionedRows(this.options.items, inner, true).rows.length : 0;
-    while (body.length < Math.min(room, whole)) body.push("");
+    while (body.length < Math.min(room, whole)) body.push({ text: "" });
     return [...body, ...detail];
   }
 
@@ -210,16 +256,16 @@ export class ListPanel implements Component {
     items: ListItem[],
     inner: number,
     headings = !this.filter
-  ): { rows: string[]; activeRow: number } {
-    const rows: string[] = [];
+  ): { rows: ChoiceRow[]; activeRow: number } {
+    const rows: ChoiceRow[] = [];
     let activeRow = 0;
     for (const [at, item] of items.entries()) {
       if (headings && item.section && item.section !== items[at - 1]?.section) {
-        if (at > 0) rows.push("");
-        rows.push(paint.accentBold(fit(item.section, inner)));
+        if (at > 0) rows.push({ text: "" });
+        rows.push({ text: paint.accentBold(fit(item.section, inner)) });
       }
       if (at === this.index) activeRow = rows.length;
-      rows.push(this.choiceRow(item, at === this.index, inner));
+      rows.push({ text: this.choiceRow(item, at === this.index, inner), item });
     }
     return { rows, activeRow };
   }
@@ -254,13 +300,21 @@ export class ReaderPanel implements Component {
     else this.keys.find((entry) => matchesKey(data, entry.key as never))?.run();
   }
 
+  handleMouse(event: TuiMouseEvent): TuiMouseEventResult | undefined {
+    if (event.type !== "wheel") return undefined;
+    const by = event.wheelDelta ?? 0;
+    if (by < 0) this.following = false;
+    this.offset += by;
+    return { handled: true, render: true };
+  }
+
   render(width: number): string[] {
-    const all = this.lines(width - 4);
+    const all = this.lines(width - BODY_INSET);
     const last = Math.max(0, all.length - this.room());
     this.offset = this.following ? last : Math.max(0, Math.min(this.offset, last));
     const keys = this.keys.map((entry) => `${entry.key} ${entry.label}`);
     const hint = ["↑↓ scroll", ...keys, "esc close"].join(" · ");
-    return frame(this.title, all.slice(this.offset, this.offset + this.room()), hint, width);
+    return frame(this.title, all.slice(this.offset, this.offset + this.room()), hint, width).rows;
   }
 }
 
@@ -273,7 +327,8 @@ export class PromptPanel implements Component, Focusable {
     onSubmit: (value: string) => void,
     private readonly onCancel: () => void,
     private readonly secret = false,
-    initial = ""
+    initial = "",
+    private readonly look: Look = frame
   ) {
     this.input.onSubmit = onSubmit;
     if (initial) this.input.setValue(initial);
@@ -295,11 +350,11 @@ export class PromptPanel implements Component, Focusable {
   }
 
   render(width: number): string[] {
-    const inner = width - 4;
+    const inner = width - BODY_INSET;
     const field = this.secret
       ? [`> ${"•".repeat(Math.min(inner - 2, this.input.getValue().length))}`]
       : this.input.render(inner);
     const body = [...this.lead.flatMap((line) => wrap(line, inner)), ...field];
-    return frame(this.title, body, "⏎ confirm · esc cancel", width);
+    return this.look(this.title, body, "⏎ confirm · esc cancel", width).rows;
   }
 }

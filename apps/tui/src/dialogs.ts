@@ -62,10 +62,10 @@ function openPermission(app: App, ask: PendingPermissionView): () => void {
   const toolCallId = ask.toolCallId;
   const answer = (allowed: boolean) =>
     app.attempt(() => app.call("resolvePermission", { allowed, toolCallId }));
-  const lead = [card.title, card.subtitle, card.sentence ?? ""].filter(Boolean);
+  const lead = [card.subtitle, card.sentence ?? ""].filter(Boolean);
   // The change itself says more than the call's text, and stands in for it.
   const change = card.diff ? (width: number) => diffLines(card.diff!, width) : undefined;
-  if (card.preview && !change) lead.push("", card.preview);
+  if (card.preview && !change) lead.push(...(lead.length ? [""] : []), card.preview);
   for (const field of card.fields ?? []) lead.push(`${field.label}: ${field.value}`);
   if (ask.safetyWarning) lead.push("", `! ${ask.safetyWarning}`);
   const items: ListItem[] = [
@@ -80,8 +80,9 @@ function openPermission(app: App, ask: PendingPermissionView): () => void {
   // Escape must not answer, which would answer for every client of this chat: it only closes the
   // box. The run keeps waiting and /answer brings the box back.
   const { close } = app.list({
-    title: "Permission",
-    lead: [...lead, ""],
+    title: card.title,
+    docked: true,
+    lead: lead.length ? [...lead, ""] : [],
     ...(change ? { shown: change } : {}),
     items,
     filter: false,
@@ -112,10 +113,13 @@ function openQuestion(app: App): () => void {
   const cancel = () =>
     app.attempt(() => app.call("resolveUserInput", { id: ask.id, cancelled: true }));
   const typed = () =>
-    app.ask(ask.question, [ask.reason ?? "", ask.fallbackHint ?? ""].filter(Boolean), (text) =>
-      send({ answer: text, customText: text })
+    app.ask(
+      ask.question,
+      [ask.reason ?? "", ask.fallbackHint ?? ""].filter(Boolean),
+      (text) => send({ answer: text, customText: text }),
+      { docked: true }
     );
-  const lead = [ask.question, ask.reason ?? "", ask.stepLabel ?? ""].filter(Boolean);
+  const lead = [ask.question, ask.reason ?? ""].filter(Boolean);
   const ticked = new Set<string>();
   const items: ListItem[] = ask.options.map((option) => ({
     label: ask.multiSelect ? `[ ] ${option.label}` : option.label,
@@ -128,6 +132,24 @@ function openQuestion(app: App): () => void {
       if (submission) send(submission);
     }
   }));
+  const tick = (index: number) => {
+    const [item, option] = [items[index], ask.options[index]];
+    if (!item || !option) return;
+    const off = ticked.delete(option.id);
+    if (!off) ticked.add(option.id);
+    item.label = `[${off ? " " : "✓"}] ${option.label}`;
+  };
+  if (ask.multiSelect) {
+    items.forEach((item, index) => (item.click = () => tick(index)));
+    items.push({
+      label: "Send",
+      run: () => {
+        const submission = multiSelectSubmission(original(ask.options), ticked, "");
+        if (submission) send(submission);
+        else app.say("Nothing is ticked");
+      }
+    });
+  }
   if (ask.allowFreeform || !items.length) items.push({ label: "Type an answer…", run: typed });
   if (ask.walk && !ask.walk.isFirst) {
     items.push({
@@ -136,22 +158,11 @@ function openQuestion(app: App): () => void {
     });
   }
   const keys = ask.multiSelect
-    ? [
-        {
-          key: "space",
-          label: "tick",
-          run: (item: ListItem, index: number) => {
-            const option = ask.options[index];
-            if (!option) return;
-            const off = ticked.delete(option.id);
-            if (!off) ticked.add(option.id);
-            item.label = `[${off ? " " : "✓"}] ${option.label}`;
-          }
-        }
-      ]
+    ? [{ key: "space", label: "tick", run: (_item: ListItem, index: number) => tick(index) }]
     : [];
   const { panel, close } = app.list({
-    title: "Question",
+    title: ["Question", ask.stepLabel ?? ""].filter(Boolean).join(" "),
+    docked: true,
     lead: [...lead, ""],
     items,
     keys,

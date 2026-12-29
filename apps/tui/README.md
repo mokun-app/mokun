@@ -37,8 +37,13 @@ everything. Which steps form a group, and what the line says, comes from the des
 modules (`src/ui/rail-group.ts` only draws them). Thoughts are shown in opened groups only.
 Columns, margins and bands are in `src/ui/grid.ts`.
 
-A file joins a message with `/attach`, with ctrl+v from the clipboard, or, for pictures, by dropping
-it on the terminal.
+A file joins a message with `/attach`, with ctrl+v from the clipboard, or by dropping it on the
+terminal; a dropped text file of the project is named in the message (`@path`) instead. An attached
+picture is shown above the input where the terminal can show it.
+
+What the runtime asks stands in the input's place (`src/boxes.ts`), so that the chat stays readable;
+everything else opens over the screen. Every list takes the mouse: pointing highlights, a click
+chooses, the wheel moves.
 
 ## Look
 
@@ -49,8 +54,8 @@ braille dots elsewhere; run `node apps/tui/scripts/wordmark.mjs` after the logo 
 
 ## Trying it without a real model
 
-`test/fake-model.mjs <port>` is a scripted OpenAI-compatible stand-in (the words `demo`, `askme`
-and `crew` pick a turn). `source test/env.sh <dir>` points an isolated `HOME` at it.
+`test/fake-model.mjs <port>` is a scripted OpenAI-compatible stand-in (the words `demo`, `askme`,
+`crew` and `ponder` pick a turn). `source test/env.sh <dir>` points an isolated `HOME` at it.
 `test/drive.mjs <cols> <rows> <steps.json>` runs the client in a pseudo-terminal and prints the
 screens; with `SHOTS=<dir>` it writes HTML that `test/shot.mjs <dir>` renders to PNG.
 

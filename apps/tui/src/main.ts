@@ -26,7 +26,8 @@ import { createNotifier } from "./notify.js";
 import { layout } from "./screen.js";
 import { applyStart, follow, greet, newSession, refreshCatalog } from "./session.js";
 import { selectedText } from "./ui/grid.js";
-import { FRAME_MS } from "./ui/spinner.js";
+import { PictureLayer } from "./ui/picture.js";
+import { FRAME_MS, spinOn } from "./ui/spinner.js";
 import { followTerminal, paint } from "./ui/theme.js";
 
 /** Wait for the terminal to report its colours. @provenance design */
@@ -34,6 +35,11 @@ const COLOR_QUERY_MS = 500;
 /** Full screen mode keeps the focus reports for itself, so they are read before it. */
 class WatchedTerminal extends ProcessTerminal {
   watch: (data: string) => void = () => {};
+  private readonly pictures = new PictureLayer();
+
+  override write(data: string): void {
+    super.write(this.pictures.draw(data));
+  }
 
   override start(onInput: (data: string) => void, onResize: () => void): void {
     super.start((data) => {
@@ -47,7 +53,7 @@ function createApp(terminal: ProcessTerminal, store: ChatStore, folder: string):
   const tui = new TuiAltScreen(terminal, false, undefined, {
     searchMatchStyle: paint.inverse,
     searchCurrentMatchStyle: paint.accentBold,
-    scrollToEndIndicator: () => paint.selected("  ↓ ctrl+end  "),
+    scrollToEndIndicator: () => paint.selected(paint.bold("  ↓ ctrl+end  ")),
     copySelection: async (text) => {
       const copied = Buffer.from(selectedText(text)).toString("base64");
       terminal.write(`\x1b]52;c;${copied}\x07`);
@@ -102,16 +108,26 @@ function createQuit(app: App, clock: NodeJS.Timeout): () => void {
   return quit;
 }
 
+/** The runtime of this folder with a store on it; starting one takes a moment. */
+async function reach(folder: string) {
+  const started = spinOn(process.stderr, "Starting Mokun…");
+  try {
+    const runtime = await discoverRuntime(folder);
+    const view = runtime.views ? randomUUID() : null;
+    const store = new ChatStore(
+      createNodeTransport(runtime, UI_LANGUAGE, view, () => discoverRuntime(folder))
+    );
+    await store.connect(folder, "code");
+    return { runtime, store };
+  } finally {
+    started();
+  }
+}
+
 async function open(options: StartOptions): Promise<void> {
   const { folder } = options;
   if (!process.stdin.isTTY) throw new Error("This needs a terminal; `mokun -p <text>` does not");
-  process.stderr.write("Starting Mokun…\n");
-  const runtime = await discoverRuntime(folder);
-  const view = runtime.views ? randomUUID() : null;
-  const store = new ChatStore(
-    createNodeTransport(runtime, UI_LANGUAGE, view, () => discoverRuntime(folder))
-  );
-  await store.connect(folder, "code");
+  const { runtime, store } = await reach(folder);
 
   const terminal = new WatchedTerminal();
   const app = createApp(terminal, store, folder);

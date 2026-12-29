@@ -7,13 +7,17 @@ import {
 } from "@earendil-works/pi-tui";
 
 import { HomeHead } from "./home.js";
+import { PictureLayer } from "./picture.js";
 import { WORDMARK } from "./wordmark.generated.js";
 
 const png = (): Buffer => Buffer.from("iVBORw0KGgo=", "base64");
 
-function head(pictures: ImageProtocol, state: { rows?: number; covered?: boolean } = {}): string[] {
+function head(
+  pictures: ImageProtocol,
+  state: { rows?: number; covered?: boolean; preview?: string[] } = {}
+): string[] {
   setCapabilities({ images: pictures, trueColor: true, hyperlinks: true });
-  return new HomeHead({
+  const lines = new HomeHead({
     view: () => {
       throw new Error("the head does not read the chat");
     },
@@ -24,8 +28,10 @@ function head(pictures: ImageProtocol, state: { rows?: number; covered?: boolean
     notice: () => null,
     pictures: () => pictures,
     covered: () => state.covered ?? false,
+    preview: () => state.preview ?? [],
     load: png
   }).render(100);
+  return new PictureLayer().draw(lines.join("\n")).split("\n");
 }
 
 afterEach(() => resetCapabilitiesCache());
@@ -42,6 +48,12 @@ describe("HomeHead", () => {
     const covered = head("iterm2", { covered: true }).join("\n");
     expect(covered).toContain(longest);
     expect(covered).not.toContain("\x1b]1337");
+  });
+
+  it("gives the wordmark's room to a picture that goes with the message", () => {
+    const rows = head("iterm2", { preview: ["the picture", ""] });
+    expect(rows.at(-2)).toBe("the picture");
+    expect(rows.join("\n")).not.toContain("\x1b]1337");
   });
 
   it("writes the plain name when the window is too low", () => {

@@ -7,6 +7,7 @@ import { App } from "./app.js";
 function host() {
   const tui = {
     requestRender: () => {},
+    setFocus: () => {},
     showOverlay: () => ({ hide: () => {}, setHidden: () => {}, focus: () => {} })
   } as unknown as TUI;
   return new App(tui, {} as ChatStore, process.cwd());

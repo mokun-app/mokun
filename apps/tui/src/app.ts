@@ -2,29 +2,32 @@
 
 import { realpathSync } from "node:fs";
 
-import type { Component, OverlayHandle, TUI } from "@earendil-works/pi-tui";
+import type { Component, TUI } from "@earendil-works/pi-tui";
 import type { ImageProtocol } from "@earendil-works/pi-tui";
 
 import type { ChatStore } from "../../tauri-gui/src/application/chat-store.js";
 import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
 
+import { Boxes } from "./boxes.js";
 import { Draft } from "./draft.js";
 import { cleanText, forDisplay } from "./runtime/sanitize.js";
 import { Folds } from "./ui/folds.js";
-import {
-  BOX_HEIGHT_SHARE,
-  ListPanel,
-  PromptPanel,
-  ReaderPanel,
-  type ListOptions
-} from "./ui/panel.js";
+import { card, frame } from "./ui/frame.js";
+import { ListPanel, PromptPanel, ReaderPanel, type ListOptions } from "./ui/panel.js";
 
 /** How long the outcome of a command stays in the footer. @provenance design */
 const NOTICE_MS = 4_000;
 
-export interface PromptField {
+export interface PromptField extends Component {
   setText(text: string): void;
   insertTextAtCursor(text: string): void;
+}
+
+interface AskOptions {
+  /** Typed text shows as dots. */
+  secret?: boolean;
+  initial?: string;
+  docked?: boolean;
 }
 
 export interface Command {
@@ -56,7 +59,7 @@ export class App {
   /** How the terminal shows pictures; null when it cannot. */
   pictures: ImageProtocol = null;
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
-  private readonly overlays: Array<{ handle: OverlayHandle; component: Component }> = [];
+  readonly boxes: Boxes;
   readonly folder: string;
 
   constructor(
@@ -65,6 +68,7 @@ export class App {
     folder: string
   ) {
     this.folder = realpathSync(folder);
+    this.boxes = new Boxes(tui, () => this.prompt);
   }
 
   /** The snapshot to draw. A value sent back to the runtime comes from `original`. */
@@ -117,45 +121,27 @@ export class App {
     );
   }
 
-  open(component: Component): () => void {
-    const handle = this.tui.showOverlay(component, {
-      width: "80%",
-      minWidth: 40,
-      maxHeight: `${BOX_HEIGHT_SHARE * 100}%`,
-      anchor: "center"
-    });
-    this.overlays.at(-1)?.handle.setHidden(true);
-    this.overlays.push({ handle, component });
-    this.refresh();
-    return () => {
-      handle.hide();
-      const at = this.overlays.findIndex((entry) => entry.handle === handle);
-      if (at >= 0) this.overlays.splice(at, 1);
-      const top = this.overlays.at(-1);
-      top?.handle.setHidden(false);
-      top?.handle.focus();
-      this.refresh();
-    };
+  /** `docked` puts the box in the prompt's place, so that the chat behind it stays readable. */
+  open(component: Component, docked = false): () => void {
+    return this.boxes.show(component, docked);
   }
 
   hasOverlay(): boolean {
-    return this.overlays.length > 0;
+    return this.boxes.any();
   }
 
-  /** Escape on the top box, so that a box with its own meaning for it keeps it. */
   dismissTop(): void {
-    this.overlays.at(-1)?.component.handleInput?.("\x1b");
+    this.boxes.dismissTop();
   }
 
   closeAll(): void {
-    for (const { handle } of this.overlays.splice(0)) handle.hide();
-    this.refresh();
+    this.boxes.closeAll();
   }
 
   list(options: Omit<ListOptions, "onCancel">): { panel: ListPanel; close: () => void } {
     let close = () => {};
     const panel = new ListPanel({ ...options, onCancel: () => close() }, () => this.rows());
-    close = this.open(panel);
+    close = this.open(panel, options.docked);
     return { panel, close };
   }
 
@@ -186,14 +172,16 @@ export class App {
     title: string,
     lead: string[],
     submit: (value: string) => void,
-    { secret = false, initial = "" }: { secret?: boolean; initial?: string } = {}
+    { secret = false, initial = "", docked = false }: AskOptions = {}
   ): void {
     let close = () => {};
     const done = (value: string) => {
       close();
       submit(value);
     };
-    close = this.open(new PromptPanel(title, lead, done, () => close(), secret, initial));
+    const look = docked ? card : frame;
+    const panel = new PromptPanel(title, lead, done, () => close(), secret, initial, look);
+    close = this.open(panel, docked);
   }
 
   confirm(title: string, lead: string[], yes: () => void): void {

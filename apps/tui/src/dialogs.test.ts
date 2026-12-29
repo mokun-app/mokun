@@ -3,6 +3,7 @@ import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 
 import type { App } from "./app.js";
+import { Dock } from "./boxes.js";
 import { allowAlways, createDialogs } from "./dialogs.js";
 import { settle, testHost } from "./test-support/host.js";
 
@@ -115,7 +116,11 @@ describe("a question with several answers", () => {
     host.top().handleInput(" ");
     host.top().handleInput("\x1b[B");
     host.top().handleInput(" ");
-    expect(host.top().options.items.map((item) => item.label)).toEqual(["[✓] Cutter", "[✓] Ferry"]);
+    expect(host.top().options.items.map((item) => item.label)).toEqual([
+      "[✓] Cutter",
+      "[✓] Ferry",
+      "Send"
+    ]);
     host.top().handleInput("\r");
     await settle();
     expect(JSON.stringify(host.calls)).toMatch(/Cutter.*Ferry/);
@@ -157,5 +162,45 @@ describe("a questionnaire step", () => {
         { id: "q-1", then: "next", answer: "North", optionId: "n", stepIndex: 1 }
       ]
     ]);
+  });
+});
+
+describe("an ask in the prompt's place", () => {
+  it("ticks by click and sends with its own row", async () => {
+    const pendingUserInput = {
+      id: "q-3",
+      kind: "choice",
+      question: "Which boats?",
+      options: [{ id: "a", label: "Cutter" }],
+      multiSelect: true,
+      allowFreeform: false
+    };
+    const host = testHost({}, { pendingUserInput });
+    createDialogs(host.app)();
+    expect(host.app.boxes.docked()).toBe(host.top());
+    await host.pick("Send");
+    expect(host.calls).toEqual([]);
+    host.top().options.items[0]!.click!();
+    await host.pick("Send");
+    expect(JSON.stringify(host.calls)).toContain("Cutter");
+  });
+
+  it("takes no click in the moment it appears", () => {
+    vi.useFakeTimers();
+    try {
+      const host = testHost({}, { pendingPermission: permission });
+      createDialogs(host.app)();
+      const dock = new Dock(host.app.boxes);
+      const y = dock.render(80).findIndex((row) => row.includes("Allow once"));
+      const at = { x: 6, y, screenX: 6, screenY: y, width: 80, height: 20 };
+      const keys = { shift: false, alt: false, ctrl: false };
+      dock.handleMouse({ ...at, ...keys, type: "click", button: "left" });
+      expect(host.calls).toEqual([]);
+      vi.advanceTimersByTime(1_000);
+      dock.handleMouse({ ...at, ...keys, type: "click", button: "left" });
+      expect(host.calls).toEqual([["resolvePermission", { allowed: true, toolCallId: "call-7" }]]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

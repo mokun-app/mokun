@@ -19,6 +19,8 @@ export interface StatusSource {
   shared(): boolean;
   runningSince(): number | null;
   sidebarShown(): boolean;
+  /** Whether the prompt has given its place to a question. */
+  asking(): boolean;
 }
 
 /** What is out of the ordinary about the connection or the chat. */
@@ -92,6 +94,8 @@ export class Footer implements Component {
       ...(scalars.generating === true ? [] : ["shift+tab mode"]),
       "ctrl+p commands"
     ].join(" · ");
+    // An ask in the prompt's place says itself what is waited for and which keys answer it.
+    if (this.source.asking() && !this.source.notice()) return [""];
     const state = this.source.notice() ?? runState(this.source);
     const inner = width - 2 * INSET;
     const row = spreadKeepingRight(state, paint.muted(keys), inner);

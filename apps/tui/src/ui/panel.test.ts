@@ -98,4 +98,38 @@ describe("ListPanel", () => {
       stripVTControlCharacters(rows.find((row) => row.includes("North"))!).indexOf("North");
     expect(column(seen[0]!)).toBe(column(seen[1]!));
   });
+
+  const mouse = { width: COLUMNS, height: ROWS, shift: false, alt: false, ctrl: false } as const;
+  const at = (panel: ListPanel, text: string) =>
+    panel.render(COLUMNS).findIndex((row) => stripVTControlCharacters(row).includes(text));
+
+  it.each([false, true])("takes the row a click is on, docked: %s", (docked) => {
+    const taken: string[] = [];
+    const items = ["North", "South"].map((label) => ({ label, run: () => taken.push(label) }));
+    const panel = new ListPanel(
+      { title: "Quay", lead: ["Which one?"], items, docked, onCancel() {} },
+      () => ROWS
+    );
+    const place = (text: string) => {
+      const y = at(panel, text);
+      return { ...mouse, button: "left", x: 6, y, screenX: 6, screenY: y } as const;
+    };
+    panel.handleMouse({ ...place("South"), type: "move", button: "none" });
+    expect(stripVTControlCharacters(panel.render(COLUMNS)[at(panel, "South")]!)).toContain(
+      "› South"
+    );
+    panel.handleMouse({ ...place("South"), type: "click" });
+    panel.handleMouse({ ...place("Which one?"), type: "click" });
+    expect(taken).toEqual(["South"]);
+  });
+
+  it("scrolls a long lead with the wheel and leaves the choice alone", () => {
+    const panel = permission(command);
+    panel.render(COLUMNS);
+    const place = { x: 6, y: 3, screenX: 6, screenY: 3 };
+    panel.handleMouse({ ...mouse, ...place, type: "wheel", button: "none", wheelDelta: 5 });
+    const text = stripVTControlCharacters(panel.render(COLUMNS).join("\n"));
+    expect(text).toContain("6–");
+    expect(text).toContain("› Allow once");
+  });
 });

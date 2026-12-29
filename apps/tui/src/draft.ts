@@ -1,8 +1,11 @@
 /** What the next message carries beside its text. */
 
+import type { DraftPicture } from "./ui/preview.js";
+
 export interface DraftFile {
   id: string;
   filename: string;
+  picture?: DraftPicture;
 }
 
 /** A text taken back into the prompt, and what sending it does. */
@@ -17,6 +20,11 @@ export class Draft {
 
   ids(): string[] {
     return this.files.map((file) => file.id);
+  }
+
+  /** The picture added last. */
+  picture(): DraftPicture | undefined {
+    return this.files.findLast((file) => file.picture)?.picture;
   }
 
   clear(): void {

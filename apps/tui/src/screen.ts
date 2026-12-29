@@ -13,12 +13,15 @@ import {
 
 import { RELEASE_VERSION } from "../../../packages/runtime/src/contracts/release-version.js";
 
+import type { App } from "./app.js";
+import { Dock } from "./boxes.js";
 import { detailFetcher } from "./commands/chat.js";
 import { openSubAgent, runs } from "./commands/work.js";
 import { isEmptyChat, type Session } from "./session.js";
 import { AIRY_COLUMNS, AIRY_ROWS, Blank, COLUMN_MAX, EDGE } from "./ui/grid.js";
 import { HomeFooter, HomeHead, HomeHints } from "./ui/home.js";
 import { Pet, PET_MIN_ROWS } from "./ui/pet.js";
+import { Preview } from "./ui/preview.js";
 import type { PromptBox } from "./ui/prompt.js";
 import { Sidebar, SIDEBAR_WIDTH } from "./ui/sidebar.js";
 import { Footer, Header, unusual, waitsForPerson } from "./ui/status.js";
@@ -28,11 +31,25 @@ import { Transcript } from "./ui/transcript.js";
 /** Columns below which the sidebar gives way to the chat. @provenance design */
 const SIDEBAR_MIN_COLUMNS = 108;
 
+/** Rows a prompt keeps on the smallest terminal: a line, the status and its edges. @provenance design */
+const PROMPT_MIN_ROWS = 4;
+
 const homeOf = (folder: string): string => folder.replace(os.homedir(), "~");
+
+/** The prompt, or what the runtime asks in its place. */
+function promptPlace(app: App, prompt: PromptBox, shrink: number) {
+  const asks = () => app.boxes.docked() !== null;
+  const place = { basis: "auto" as const, shrink, minSize: PROMPT_MIN_ROWS };
+  return [
+    { ...place, component: prompt, visible: () => !asks() },
+    { ...place, component: new Dock(app.boxes), visible: asks }
+  ];
+}
 
 /** Everything of an empty chat but its prompt, which both screens share. */
 function startScreen(session: Session, prompt: PromptBox): VStack {
   const { app } = session;
+  const preview = previewOf(app);
   const source = {
     view: () => app.view(),
     rows: () => app.rows(),
@@ -41,30 +58,48 @@ function startScreen(session: Session, prompt: PromptBox): VStack {
     version: RELEASE_VERSION,
     pictures: () => app.pictures,
     covered: () => app.hasOverlay(),
+    preview: (width: number, indent: number) => preview.render(width, indent),
     notice: () => app.notice ?? (unusual({ view: () => app.view(), shared }) || null)
   };
   const shared = () => app.sharedChat;
   return new VStack([
     { component: new HomeHead(source), basis: "auto", shrink: 1 },
-    { component: prompt, basis: "auto", shrink: 0 },
+    ...promptPlace(app, prompt, 0),
     { component: new HomeHints(source), basis: "auto", shrink: 1 },
     { component: new Spacer(0), basis: 0, grow: 1 },
     { component: new HomeFooter(source), basis: "auto", shrink: 0 }
   ]);
 }
 
-function pet(session: Session) {
-  const { app } = session;
-  return {
-    component: new Pet({
-      protocol: app.pictures,
-      mood: () => app.view().stream.scalars.companionMood,
-      redraw: () => app.refresh()
-    }),
-    basis: "auto" as const,
-    shrink: 0,
-    visible: () => app.petWanted && app.rows() >= PET_MIN_ROWS && app.pictures !== null
-  };
+const showsPictures = (app: App): boolean =>
+  app.pictures !== null && app.rows() >= PET_MIN_ROWS && app.boxes.docked() === null;
+
+/** The picture that goes with the message, wherever the prompt stands. */
+const previewOf = (app: App): Preview =>
+  new Preview(
+    () => (showsPictures(app) ? app.pictures : null),
+    () => app.draft.picture(),
+    () => app.hasOverlay()
+  );
+
+/** Above the prompt of a chat: that picture, else the desk pet. */
+function pictures({ app }: Session) {
+  const preview = previewOf(app);
+  const pet = new Pet({
+    protocol: app.pictures,
+    mood: () => app.view().stream.scalars.companionMood,
+    covered: () => app.hasOverlay(),
+    redraw: () => app.refresh()
+  });
+  const place = { basis: "auto" as const, shrink: 0 };
+  return [
+    { ...place, component: preview, visible: () => preview.shows() },
+    {
+      ...place,
+      component: pet,
+      visible: () => showsPictures(app) && app.petWanted && !preview.shows()
+    }
+  ];
 }
 
 function transcript(session: Session, hold: () => void): Transcript {
@@ -107,6 +142,7 @@ function conversation(session: Session, prompt: PromptBox): HStack {
     notice: () => app.notice,
     shared: () => app.sharedChat,
     runningSince: () => session.runningSince,
+    asking: () => app.boxes.docked() !== null,
     sidebarShown
   };
   const messages = transcript(session, () =>
@@ -123,8 +159,8 @@ function conversation(session: Session, prompt: PromptBox): HStack {
     { component: new Blank(1), basis: 1, shrink: 0, visible: airy },
     { component: new Header(status), basis: "auto", shrink: 0, visible: () => !sidebarShown() },
     { component: scroll, basis: 0, grow: 1, minSize: 3 },
-    pet(session),
-    { component: prompt, basis: "auto", shrink: 1, minSize: 4 },
+    ...pictures(session),
+    ...promptPlace(app, prompt, 1),
     { component: new Footer(status), basis: "auto", shrink: 0 },
     { component: new Blank(1), basis: 1, shrink: 0, visible: airy }
   ]);

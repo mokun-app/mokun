@@ -7,8 +7,9 @@ import { visibleWidth, type Component, type ImageProtocol } from "@earendil-work
 import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
 
 import { ownEditor } from "../external-editor.js";
+import { INSET } from "./grid.js";
 import { center, fit, sliceEnd, spreadKeepingRight } from "./lines.js";
-import { indentPicture, terminalPicture } from "./picture.js";
+import { terminalPicture } from "./picture.js";
 import { paint } from "./theme.js";
 import { WORDMARK, WORDMARK_PX } from "./wordmark.generated.js";
 
@@ -46,7 +47,8 @@ class Wordmark {
     }
     // A panel cannot be drawn over a picture, only over text.
     if (this.source.pictures() && !this.source.covered()) {
-      return indentPicture(this.drawn(), Math.floor((width - PICTURE_CELLS) / 2));
+      const indent = " ".repeat(Math.floor((width - PICTURE_CELLS) / 2));
+      return this.drawn().map((row) => indent + row);
     }
     return WORDMARK.map((line) => center(paint.brand(line.padEnd(dots)), width));
   }
@@ -63,6 +65,8 @@ export interface HomeSource {
   pictures(): ImageProtocol;
   /** Whether a panel lies over this screen. */
   covered(): boolean;
+  /** The picture that goes with the message, starting at that column; no rows without one. */
+  preview(width: number, indent: number): string[];
   load?(): Buffer;
 }
 
@@ -78,12 +82,13 @@ export class HomeHead implements Component {
   render(width: number): string[] {
     const roomy = this.source.rows() >= ROOMY_ROWS;
     const gap = roomy ? ["", ""] : [""];
-    const rows = [
-      ...this.wordmark.render(width),
-      ...gap,
-      center(paint.bold(this.source.greeting()), width),
-      ...gap
-    ];
+    const greeting = center(paint.bold(this.source.greeting()), width);
+    const indent = Math.max(0, Math.floor((width - HOME_WIDTH) / 2)) + INSET;
+    const preview = this.source.preview(width, indent);
+    // The picture takes the wordmark's room, so that the prompt stays about where it was.
+    const rows = preview.length
+      ? [greeting, ...gap, ...preview]
+      : [...this.wordmark.render(width), ...gap, greeting, ...gap];
     // pi-tui hands uneven shares to equal spacers, so the head brings the space above itself.
     const above = Math.max(
       0,

@@ -4,6 +4,7 @@ import { resetCapabilitiesCache, setCapabilities } from "@earendil-works/pi-tui"
 
 import { apngFrames } from "./apng.js";
 import { Pet } from "./pet.js";
+import { PictureLayer } from "./picture.js";
 
 const asset = (pose: string) =>
   readFileSync(new URL(`../../assets/pet/${pose}.png`, import.meta.url));
@@ -15,6 +16,7 @@ function pet(images: "kitty" | "iterm2", mood: () => string) {
     protocol: images,
     mood,
     redraw: () => {},
+    covered: () => false,
     load: (pose) => (loaded.push(pose), asset(pose))
   });
   return { component, loaded };
@@ -57,7 +59,7 @@ describe("Pet", () => {
       if (images === "iterm2") setCapabilities({ images: null, trueColor: true, hyperlinks: true });
       const lines = component.render(100);
       component.stop();
-      return lines.join("");
+      return new PictureLayer().draw(lines.join(""));
     };
     expect(sent("iterm2")).toContain("\x1b]1337;File=");
     expect(sent("kitty")).toContain("\x1b_G");

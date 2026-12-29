@@ -31,6 +31,7 @@ export function testHost(
   const boxes: unknown[] = [];
   const tui = {
     requestRender: () => {},
+    setFocus: () => {},
     showOverlay: (component: unknown) => {
       boxes.push(component);
       const hide = () => void boxes.splice(boxes.indexOf(component), 1);
@@ -59,10 +60,20 @@ export function testHost(
       commandOutcomeOf(await executeRaw(method, params))
   } as unknown as ChatStore;
   const app = new App(tui, store, process.cwd());
-  const top = () => boxes.at(-1) as ListPanel;
+  /** Docked boxes are the layout's to draw, so the screen never hears of them. */
+  const shown = () => [app.boxes.docked(), ...boxes].filter((box) => box !== null);
+  const top = () => shown().at(-1) as ListPanel;
   const pick = async (label: string) => {
     top().options.items.find((item) => item.label === label)!.run!();
     await settle();
   };
-  return { app, calls, boxes, top, pick };
+  return {
+    app,
+    calls,
+    get boxes() {
+      return shown();
+    },
+    top,
+    pick
+  };
 }

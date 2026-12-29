@@ -3,7 +3,7 @@
 import { isKeyRelease, Key, matchesKey, type TUI, type TuiAltScreen } from "@earendil-works/pi-tui";
 
 import type { App } from "./app.js";
-import { attachPath, droppedPicture, pasteClipboard } from "./attach.js";
+import { droppedFiles, pasteClipboard, takeDropped } from "./attach.js";
 import { cycleMode } from "./commands/chat.js";
 import { commands, palette, runCommand } from "./commands/index.js";
 import { records, str } from "./commands/values.js";
@@ -97,8 +97,8 @@ function editInEditor(tui: TUI, app: App, prompt: PromptBox): void {
 /** Runs what a key means outside a box; false leaves it to the prompt. */
 function act(session: Session, prompt: PromptBox, data: string): boolean {
   const { app } = session;
-  const picture = droppedPicture(data, app.folder);
-  if (picture) app.attempt(() => attachPath(app, picture));
+  const dropped = droppedFiles(data);
+  if (dropped.length) app.attempt(() => takeDropped(app, dropped));
   else if (matchesKey(data, Key.ctrl("v"))) app.attempt(() => pasteClipboard(app));
   else if (matchesKey(data, Key.shift("tab"))) cycleMode(app);
   else if (matchesKey(data, Key.ctrl("p"))) openPalette(session, prompt);

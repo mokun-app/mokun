@@ -1,6 +1,6 @@
 /** Files and pictures that go with a message, from a path, a drop or the clipboard. */
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,16 +10,48 @@ import { getNativeClipboard } from "@earendil-works/pi-tui";
 import type { App } from "./app.js";
 import { original } from "./runtime/sanitize.js";
 import { isRecord, str } from "./commands/values.js";
+import type { DraftPicture } from "./ui/preview.js";
 
-const PICTURE = /\.(png|jpe?g|gif|webp|heic|tiff?|bmp)$/i;
+/** Pictures by ending; a type the preview can hand to a terminal has its name. */
+const PICTURE_TYPES: Readonly<Record<string, string | null>> = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".heic": null,
+  ".tif": null,
+  ".tiff": null,
+  ".bmp": null
+};
+/** Largest picture shown before it is sent; more would stall a slow terminal. @provenance cap */
+const PREVIEW_MAX_BYTES = 4_000_000;
 const PASTE = /^\u001b\[200~([\s\S]*)\u001b\[201~$/;
 
-async function attach(app: App, params: Record<string, unknown>): Promise<void> {
+const pictureType = (file: string): string | null | undefined =>
+  PICTURE_TYPES[path.extname(file).toLowerCase()];
+
+async function attach(
+  app: App,
+  params: Record<string, unknown>,
+  picture?: DraftPicture
+): Promise<void> {
   const result = original(await app.call("attach", params));
   if (!isRecord(result) || typeof result.id !== "string") throw new Error("Could not add the file");
-  app.draft.files.push({ id: result.id, filename: str(result.filename, "file") });
+  const file = { id: result.id, filename: str(result.filename, "file") };
+  app.draft.files.push(picture ? { ...file, picture } : file);
   app.refresh();
 }
+
+/** The picture to show before it is sent, when the file is one a terminal can take. */
+function pictureOf(file: string): DraftPicture | undefined {
+  const mime = pictureType(file);
+  if (!mime || statSync(file).size > PREVIEW_MAX_BYTES) return undefined;
+  return { bytes: readFileSync(file), mime };
+}
+
+const attachFile = (app: App, file: string): Promise<void> =>
+  attach(app, { path: file }, pictureOf(file));
 
 /** A path as a shell, a file manager or a drop spells it. */
 function plainPath(text: string, folder: string): string {
@@ -32,18 +64,43 @@ function plainPath(text: string, folder: string): string {
 export function attachPath(app: App, text: string): Promise<void> {
   const file = plainPath(text, app.folder);
   if (!existsSync(file)) throw new Error(`There is no file ${file}`);
-  return attach(app, { path: file });
+  return attachFile(app, file);
 }
 
-/** The picture a terminal pastes as a path when one is dropped on it; null for any other paste. */
-export function droppedPicture(data: string, folder: string): string | null {
-  const text = PASTE.exec(data)?.[1]?.trim() ?? "";
-  if (!text || text.includes("\n") || !PICTURE.test(text.replace(/['"]$/, ""))) return null;
+/** The words of a pasted line as a shell splits them, still quoted. */
+const words = (text: string): string[] =>
+  text.match(process.platform === "win32" ? /"[^"]*"|\S+/g : /"[^"]*"|'[^']*'|(?:\\.|[^\s\\])+/g) ??
+  [];
+
+/** The file a word names in full; a relative one is text that happens to be a path. */
+function namedFile(word: string): string | null {
   try {
-    const file = plainPath(text, folder);
-    return existsSync(file) ? file : null;
+    const bare = word.trim().replace(/^['"]/, "");
+    if (!bare.startsWith("file://") && !path.isAbsolute(bare)) return null;
+    const file = plainPath(word, "");
+    return statSync(file, { throwIfNoEntry: false })?.isFile() ? file : null;
   } catch {
     return null; // A file address of another machine.
+  }
+}
+
+/** The files a terminal pastes as paths when they are dropped on it; none for any other paste. */
+export function droppedFiles(data: string): string[] {
+  const text = PASTE.exec(data)?.[1]?.trim() ?? "";
+  if (!text || text.includes("\n")) return [];
+  const whole = namedFile(text);
+  if (whole) return [whole];
+  const files = words(text).map(namedFile);
+  return files.every((file) => file !== null) ? files : [];
+}
+
+/** A dropped file of the project is named in the text, where the agent reads it; others go along. */
+export async function takeDropped(app: App, files: readonly string[]): Promise<void> {
+  for (const file of files) {
+    const within = path.relative(app.folder, realpathSync(file));
+    const inside = !within.startsWith("..") && !path.isAbsolute(within);
+    if (inside && pictureType(file) === undefined) app.prompt?.insertTextAtCursor(`@${within} `);
+    else await attachFile(app, file);
   }
 }
 
@@ -52,13 +109,14 @@ export async function pasteClipboard(app: App): Promise<void> {
   const clipboard = getNativeClipboard();
   const files = await clipboard?.getFilePaths?.();
   if (files?.length) {
-    for (const file of files) await attach(app, { path: file });
+    for (const file of files) await attachFile(app, file);
     return;
   }
   const picture = await clipboard?.getImage();
   if (picture) {
-    const data = Buffer.from(picture).toString("base64");
-    return attach(app, { data, filename: `clipboard-${app.draft.files.length + 1}.png` });
+    const bytes = Buffer.from(picture);
+    const filename = `clipboard-${app.draft.files.length + 1}.png`;
+    return attach(app, { data: bytes.toString("base64"), filename }, { bytes, mime: "image/png" });
   }
   const text = await clipboard?.getText();
   if (text) app.prompt?.insertTextAtCursor(text);

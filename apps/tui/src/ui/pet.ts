@@ -1,9 +1,6 @@
 /**
  * The desk pet, on terminals that can show pictures. The mood comes from the runtime and the timing
  * from the desktop's behavior module; the pictures are the desktop's cup, rendered ahead of time.
- *
- * It takes rows of its own: text beside a terminal picture would erase or restart it whenever it
- * changed.
  */
 
 import { readFileSync } from "node:fs";
@@ -20,7 +17,7 @@ import {
 } from "../../../tauri-gui/src/domain/companion-pet-behavior.js";
 
 import { apngFrames } from "./apng.js";
-import { indentPicture, terminalPicture } from "./picture.js";
+import { terminalPicture } from "./picture.js";
 
 /** Width of the picture in cells. @provenance design */
 const PET_CELLS = 8;
@@ -34,6 +31,8 @@ export interface PetSource {
   protocol: ImageProtocol;
   mood(): unknown;
   redraw(): void;
+  /** Whether a panel lies over the screen: it cannot be drawn over a picture, only over text. */
+  covered(): boolean;
   load?(pose: CompanionPetPose): Buffer;
 }
 
@@ -92,6 +91,7 @@ export class Pet implements Component {
     const { pictures, delayMs } = this.animation(resolveCompanionPose(this.behavior, now));
     this.schedule(pictures.length > 1 ? delayMs : 0, now);
     const picture = pictures[Math.floor(now / (delayMs || 1)) % pictures.length]!;
-    return indentPicture(picture(), width - PET_CELLS - 1);
+    const indent = " ".repeat(Math.max(0, width - PET_CELLS - 1));
+    return picture().map((row) => (this.source.covered() ? "" : indent + row));
   }
 }

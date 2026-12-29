@@ -20,7 +20,8 @@ function source(activity: object | undefined, shared = false): StatusSource {
     notice: () => null,
     shared: () => shared,
     runningSince: () => null,
-    sidebarShown: () => true
+    sidebarShown: () => true,
+    asking: () => false
   };
 }
 
