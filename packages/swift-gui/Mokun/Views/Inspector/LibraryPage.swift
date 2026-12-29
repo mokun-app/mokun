@@ -224,7 +224,7 @@ struct LibraryBrowser: View {
             MokunEmptyState(
                 title: "Nothing in the project yet",
                 message: "Save a chat’s file to the project to make it available to every chat in it.",
-                systemImage: "tray.and.arrow.down",
+                systemImage: FileSaveTarget.actionSymbol,
                 scale: .panel
             )
         } else {

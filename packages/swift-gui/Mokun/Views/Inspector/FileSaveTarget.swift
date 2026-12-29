@@ -18,6 +18,9 @@ enum FileSaveTarget: Equatable, Sendable {
         }
     }
 
+    /// The Library's own symbol: an arrow into a tray reads as Export or Download, which stand beside it.
+    static let actionSymbol = ChatDestination.library.systemImage
+
     /// The state chip of a saved file.
     var stateTitle: String {
         switch self {

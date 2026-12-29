@@ -247,7 +247,7 @@ private struct ChatArtifactCard: View {
                 }
             }
             if canKeep, let artifact = catalogEntry {
-                ChatCardButton(title: saveTarget.actionTitle, systemImage: "tray.and.arrow.down", compact: compact) {
+                ChatCardButton(title: saveTarget.actionTitle, systemImage: FileSaveTarget.actionSymbol, compact: compact) {
                     keep(artifact)
                 }
             }

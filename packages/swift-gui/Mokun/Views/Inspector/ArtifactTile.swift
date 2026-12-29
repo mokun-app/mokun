@@ -176,7 +176,7 @@ struct ArtifactKeepAction {
 
     var systemImage: String {
         switch kind {
-        case .keep: return "tray.and.arrow.down"
+        case .keep: return FileSaveTarget.actionSymbol
         case .delete: return "trash"
         }
     }

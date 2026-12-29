@@ -63,7 +63,7 @@ struct ChatDeleteSheet: View {
                     .font(MokunType.chrome(MokunType.caption, weight: .medium))
                     .foregroundStyle(MokunTheme.inkMuted)
                 if file.canKeep {
-                    InspectorPillButton(title: FileSaveTarget.project.actionTitle, systemImage: "tray.and.arrow.down") {
+                    InspectorPillButton(title: FileSaveTarget.project.actionTitle, systemImage: FileSaveTarget.actionSymbol) {
                         Task { await model.keep(file, sessionId: sessionId, provider: apiService) }
                     }
                     .fixedSize()
