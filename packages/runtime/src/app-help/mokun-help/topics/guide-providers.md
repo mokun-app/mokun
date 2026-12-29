@@ -5,7 +5,7 @@ Settings → **Providers**. Mokun supports 28 provider types:
 | Provider             | Type  | Notes                                                                                                                      |
 | -------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
 | Mokun                | Local | Runs models itself with the bundled llama.cpp, no other app needed. See Local models                                       |
-| LM Studio            | Local | OpenAI-compatible at `localhost:1234`; what `mokun exec` uses without a setting. In the app you pick the provider yourself |
+| LM Studio            | Local | OpenAI-compatible at `localhost:1234`                                                                                      |
 | Ollama               | Local | `localhost:11434` by default                                                                                               |
 | llama.cpp            | Local | `llama-server`; `127.0.0.1:8080/v1` unless you set an address. A running one is also found on `:9931`, its current default |
 | OpenAI               | Cloud | API key required                                                                                                           |

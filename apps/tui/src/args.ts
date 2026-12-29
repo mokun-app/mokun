@@ -36,9 +36,10 @@ Opens Mokun in this folder, or in the one named.
 
 Without a screen, for scripts:
   mokun -p <text>       answer once and exit, the same as mokun exec
-  mokun exec --help     its options
+  mokun exec --help     its options, --model and --mode among them
 
-Other commands: doctor, models, mcp, docs, images, agent, session, diagnostics
+Other commands: doctor, replay, models, mcp, docs, images, agent, session, diagnostics
+  mokun <command> --help lists the subcommands of one
 `;
 
 const VALUE_OPTIONS: ReadonlyMap<string, "resume" | "model" | "mode" | "prompt"> = new Map([

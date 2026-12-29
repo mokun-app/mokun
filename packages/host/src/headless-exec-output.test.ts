@@ -1,0 +1,93 @@
+import { PassThrough } from "node:stream";
+
+import type { StoreMessage } from "@mokun/runtime";
+import { describe, expect, it } from "vitest";
+
+import { refusalLine, unaskedRefusals } from "./headless-exec-refusals.js";
+import { runUsage } from "./headless-exec-result.js";
+import { captureStderr } from "./headless-exec-stderr.js";
+
+const toolResult = (toolCallId: string, text: string, modelText?: string): StoreMessage => ({
+  id: toolCallId,
+  order: 1,
+  role: "tool",
+  toolName: "shell_exec",
+  toolCallId,
+  createdAt: 1,
+  text,
+  ...(modelText ? { modelText } : {})
+});
+
+describe("mokun exec refusals", () => {
+  const asked = [
+    {
+      text: "shell_exec: runs a command",
+      remedy: "allow with --allowed-tools or --dangerously-skip-sandbox",
+      toolCallIds: ["call-1"]
+    }
+  ];
+
+  it("adds the calls refused without a question, each once", () => {
+    const found = unaskedRefusals(
+      [
+        toolResult("call-1", "[permission denied: run cancelled]"),
+        toolResult("call-2", "Refused", "[permission denied] plan mode\nwrites nothing"),
+        toolResult("call-3", "[permission denied: malformed shell call] no command"),
+        toolResult("call-4", "3 boats")
+      ],
+      asked
+    );
+    expect(found.map((entry) => entry.text)).toEqual([
+      "shell_exec: [permission denied] plan mode writes nothing"
+    ]);
+  });
+
+  it("names what was refused and what allows it on one line", () => {
+    expect(refusalLine([...asked, ...asked])).toBe(
+      "[mokun exec] refused: shell_exec: runs a command (allow with --allowed-tools or --dangerously-skip-sandbox)"
+    );
+  });
+});
+
+describe("mokun exec usage", () => {
+  it("names what the provider reported and leaves the rest out", () => {
+    expect(runUsage({ promptTokens: 120, completionTokens: 8, cachedTokens: 0 })).toEqual({
+      prompt_tokens: 120,
+      completion_tokens: 8,
+      cached_tokens: 0
+    });
+    expect(runUsage({})).toEqual({});
+  });
+});
+
+describe("mokun exec stderr", () => {
+  const stream = () => {
+    const sink = new PassThrough();
+    let text = "";
+    sink.on("data", (chunk: Buffer) => void (text += chunk.toString()));
+    return { sink: sink as unknown as NodeJS.WriteStream, read: () => text };
+  };
+
+  it("holds log lines of a good run and keeps what the caller has to read", () => {
+    const { sink, read } = stream();
+    const stderr = captureStderr(false, sink);
+    sink.write("[mcp] server ready\n");
+    stderr.say("[mokun exec] refused: one");
+    stderr.release(false);
+    sink.write("after\n");
+    expect(read()).toBe("[mokun exec] refused: one\nafter\n");
+  });
+
+  it("prints the held lines of a failed run, and everything when verbose", () => {
+    const failed = stream();
+    const quiet = captureStderr(false, failed.sink);
+    failed.sink.write("[provider] 401 from the server\n");
+    quiet.release(true);
+    expect(failed.read()).toBe("[provider] 401 from the server\n");
+
+    const loud = stream();
+    captureStderr(true, loud.sink).release(false);
+    loud.sink.write("[mcp] server ready\n");
+    expect(loud.read()).toContain("server ready");
+  });
+});

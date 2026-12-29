@@ -8,6 +8,7 @@ import {
   type StoreMessage
 } from "@mokun/runtime";
 
+import { runExecPrompt } from "../headless-exec.js";
 import { sessionScopedIpcDeps } from "./ipc-session-deps.js";
 import { openSessionScope } from "./session-focus.js";
 import { syncScopeFromDisk } from "./session-peer-sync.js";
@@ -88,6 +89,18 @@ describe("a chat another process writes while it is live here", { timeout: 60_00
     rmSync(scope.crashMarkerPath);
     expect(claimForRun()).toBe(true);
     expect(shown(scope)).toEqual(["one", "answer one", "two"]);
+  });
+
+  it("refuses a headless turn while the peer runs one, and says so", async () => {
+    const { ctx, scope } = savedChat();
+    ctx.ensureWorkspaceBoundaryReady = () => Promise.resolve();
+    ctx.mcpStacks.ensure = (() => Promise.resolve()) as unknown as typeof ctx.mcpStacks.ensure;
+    writeFileSync(scope.crashMarkerPath, JSON.stringify({ startedAt: 1, pid: process.ppid }));
+    const said: string[] = [];
+    const run = await runExecPrompt(ctx, scope, "three", (line) => said.push(line));
+    expect(run).toEqual({ exitCode: 2, outcome: "failed" });
+    expect(said.join()).toContain("running in another Mokun");
+    expect(shown(scope)).toEqual(["one", "answer one"]);
   });
 
   it("keeps its rows when only the record around the transcript changed", () => {

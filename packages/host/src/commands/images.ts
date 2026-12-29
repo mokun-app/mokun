@@ -8,7 +8,8 @@ import {
   normalizeAttachPath
 } from "@mokun/runtime";
 
-import { loadCapabilities, type ModelCommandEnv } from "./models.js";
+import { resolveEnvModel, type ModelCommandEnv } from "./model-env.js";
+import { loadCapabilities } from "./models.js";
 
 /** `mokun images inspect <path> [--model <modelId>]`; `args` = the words after `images inspect`. */
 export async function runImagesInspectCommand(
@@ -39,12 +40,15 @@ export async function runImagesInspectCommand(
   ]);
 
   const modelFlagIndex = args.indexOf("--model");
-  const selectedModel =
-    modelFlagIndex >= 0
-      ? args[modelFlagIndex + 1]
-      : (await env.selectionStore.getModelForRole("main")).modelId;
+  const named = modelFlagIndex >= 0 ? args[modelFlagIndex + 1] : undefined;
+  const pick = named ? await resolveEnvModel(env, named) : env.defaultPick;
+  if ("error" in pick) {
+    console.error(`mokun images inspect: ${pick.error}`);
+    return 2;
+  }
 
-  await loadCapabilities(env);
+  const selectedModel = pick.model || undefined;
+  if (pick.provider) await loadCapabilities(env, pick.provider);
   const visionGate = selectedModel
     ? gateVisionModel(selectedModel, env.capabilityRegistry)
     : { allowed: false, reason: "No vision model selected" };
