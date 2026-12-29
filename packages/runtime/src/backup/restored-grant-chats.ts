@@ -6,6 +6,7 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 
 import { openSessionDbFile, sessionDbPathFor } from "../sessions/session-db.js";
+import type { ApprovalMode } from "../contracts/permission-types.js";
 import { sessionWorkingFolder } from "../sessions/session-grants.js";
 import { isValidSessionId } from "../workspace/session-id.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
@@ -13,6 +14,8 @@ import { isRecord } from "../utils/unknown-record.js";
 import { SESSION_DB_BACKUP_PATH } from "./backup-include.js";
 import { ownedGrant, passes, type Owner, type Sieve } from "./restored-grant-sieve.js";
 import { readJsonRecord } from "./restored-grant-store.js";
+
+const FULL_AUTO: ApprovalMode = "full-auto";
 
 export interface ChatSieveInput {
   configDir: string;
@@ -68,6 +71,20 @@ function withoutWorkingFolder(record: Record<string, unknown>): Record<string, u
   return rest;
 }
 
+/**
+ * What of a chat's record may land: no unconfirmed folder, and never a mode that runs
+ * actions without asking — that is picked on this machine. The same object when all may.
+ */
+function landingRecord(
+  record: Record<string, unknown>,
+  dropFolder: boolean
+): Record<string, unknown> {
+  const next = dropFolder ? withoutWorkingFolder(record) : record;
+  if (next.approvalMode !== FULL_AUTO) return next;
+  const { approvalMode: _mode, ...rest } = next;
+  return rest;
+}
+
 /** The stored record, or undefined when its text is damaged. */
 function parsedRecord(json: string): unknown {
   try {
@@ -112,9 +129,10 @@ function sieveRow(sieve: Sieve, db: DatabaseSync, row: ChatRow, lands: boolean):
   const record = parsedRecord(row.record_json);
   if (!isRecord(record)) return;
   const held = sieveChat(sieve, row.id, rowFolders(row, record), lands);
-  if (held.folder) {
+  const next = landingRecord(record, held.folder);
+  if (next !== record) {
     db.prepare("UPDATE sessions SET record_json = ? WHERE id = ?").run(
-      JSON.stringify(withoutWorkingFolder(record)),
+      JSON.stringify(next),
       row.id
     );
   }
@@ -166,8 +184,8 @@ async function sieveChatFile(
   const envelope = isRecord(file.data);
   const record = envelope ? (file.data as Record<string, unknown>) : file;
   const held = sieveChat(sieve, id, { ...record, record }, lands);
-  if (!held.folder && !held.worktree) return true;
-  let next = held.folder ? withoutWorkingFolder(record) : record;
+  let next = landingRecord(record, held.folder);
+  if (next === record && !held.worktree) return true;
   if (held.worktree) {
     const { worktreePath: _path, gitBranch: _branch, repoRoot: _repo, ...rest } = next;
     next = rest;

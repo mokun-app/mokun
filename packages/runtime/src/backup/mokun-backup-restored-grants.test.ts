@@ -333,3 +333,33 @@ describe("a damaged chat record", () => {
     expect(result.unreadableChats).toBe(1);
   });
 });
+
+describe("restoring a chat's approval mode", () => {
+  /** A data folder whose one chat has `approvalMode`, brought back into an empty one. */
+  async function restoredMode(approvalMode: string): Promise<unknown> {
+    const source = await makeTempDir("mokun-mode-src-");
+    const target = await makeTempDir("mokun-mode-dst-");
+    const db = openSessionDbFile(sessionDbPathFor(path.join(source, "sessions")));
+    const record = { settings: defaultSettings, approvalMode };
+    db.prepare(
+      `INSERT INTO sessions (id, title, workspace_root, created_at, updated_at, message_count,
+         byte_size, rev, activity_hashes, record_json)
+       VALUES ('chat-1', 'Seed order', ?, 1, 1, 0, 0, 1, '[]', ?)`
+    ).run(projectRoot(source, "garden"), JSON.stringify(record));
+    db.close();
+    await importMokunBackup({ configDir: target, archivePath: await zipOf(source), mode: "merge" });
+    const restored = openSessionDbFile(sessionDbPathFor(path.join(target, "sessions")));
+    try {
+      const row = restored.prepare("SELECT record_json FROM sessions WHERE id = 'chat-1'").get();
+      return (JSON.parse((row as { record_json: string }).record_json) as { approvalMode?: string })
+        .approvalMode;
+    } finally {
+      restored.close();
+    }
+  }
+
+  it("leaves out only the mode that runs actions without asking", async () => {
+    expect(await restoredMode("ask")).toBe("ask");
+    expect(await restoredMode("full-auto")).toBeUndefined();
+  });
+});

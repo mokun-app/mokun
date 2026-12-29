@@ -8,7 +8,7 @@ import {
   loadSession,
   renameSession,
   saveSession,
-  sessionStoredUpdatedAt,
+  sessionStoredRevision,
   type ChatCompletionRequest
 } from "@mokun/runtime";
 
@@ -331,7 +331,7 @@ describe("SessionHost — review fixes", { timeout: 60_000 }, () => {
     ctx.saveCurrentSession();
     const scope = ctx.sessionHost.focused;
     patchLiveSessionPins(ctx, scope, { chatMcpServers: ["github"] });
-    expect(scope.syncedUpdatedAt).toBe(loadSession(scope.sessionId)?.updatedAt);
+    expect(scope.syncedRevision).toBe(sessionStoredRevision(scope.sessionId));
   });
   it("MCP pins are the chat's own: saved with it, absent in a new chat", async () => {
     const fixture = boot(echo);
@@ -524,7 +524,7 @@ describe("SessionHost — cross-process watch vs. our own writes", { timeout: 60
     await until(() => listBroadcasts.mock.calls.length > seen);
     await new Promise((resolve) => setTimeout(resolve, 100));
 
-    expect(scope.syncedUpdatedAt).toBe(sessionStoredUpdatedAt(chat));
+    expect(scope.syncedRevision).toBe(sessionStoredRevision(chat));
     expect(scope.store.getState().activeModel).toBe("picked-model");
     expect(scope.store.getState().messages.map((m) => m.id)).toEqual(ids);
   });

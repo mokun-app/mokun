@@ -23,6 +23,7 @@ function persistHost(ctx: GuiRuntimeContext): SessionPersistHost {
     pendingWorktreeBySession: ctx.pendingWorktreeBySession,
     unsavedSessions: ctx.unsavedSessions,
     ipcServer: ctx.ipcServer,
+    headlessRun: ctx.headlessRun,
     foldersChanged: () => grantedFoldersChanged(ctx)
   };
 }

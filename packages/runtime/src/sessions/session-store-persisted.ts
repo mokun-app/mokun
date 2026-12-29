@@ -45,6 +45,7 @@ function mergeOptionalFields(state: SessionSaveState, existing: SessionData | nu
       state.chatThinkingMode,
       trimmedOrUndefined(existing?.chatThinkingMode)
     ),
+    approvalMode: nextOptionalField(state.approvalMode, trimmedOrUndefined(existing?.approvalMode)),
     repoRoot: nextOptionalField(state.repoRoot, trimmedOrUndefined(existing?.repoRoot)),
     worktreePath: nextOptionalField(state.worktreePath, trimmedOrUndefined(existing?.worktreePath)),
     gitBranch: nextOptionalField(state.gitBranch, trimmedOrUndefined(existing?.gitBranch))
@@ -135,6 +136,7 @@ export function buildPersistedSession(args: {
     ...(optional.activeModel ? { activeModel: optional.activeModel } : {}),
     ...(optional.activeProvider ? { activeProvider: optional.activeProvider } : {}),
     ...(optional.chatThinkingMode ? { chatThinkingMode: optional.chatThinkingMode } : {}),
+    ...(optional.approvalMode ? { approvalMode: optional.approvalMode } : {}),
     ...(optional.repoRoot ? { repoRoot: optional.repoRoot } : {}),
     ...(optional.worktreePath ? { worktreePath: optional.worktreePath } : {}),
     ...(optional.gitBranch ? { gitBranch: optional.gitBranch } : {})

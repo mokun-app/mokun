@@ -41,7 +41,7 @@ export {
   deleteSession,
   deleteSessionsForWorkspace,
   sessionStoredExists,
-  sessionStoredUpdatedAt,
+  sessionStoredRevision,
   onSessionRecordUpdated,
   updateSessionRecord,
   canonicalizeSessionWorkspace,

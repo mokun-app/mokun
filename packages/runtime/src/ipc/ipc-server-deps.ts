@@ -56,6 +56,7 @@ export type SessionScopedIpcDeps = Pick<
   | "getBrowserPane"
   | "isDesignChat"
   | "persistSession"
+  | "claimForRun"
 >;
 
 export interface IpcServerDeps

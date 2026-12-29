@@ -30,6 +30,7 @@ import {
   updateComposerQueue
 } from "./generation-queue-actions.js";
 import { rejectUnavailableModel } from "./generation-model-preflight.js";
+import { rejectRunElsewhere } from "./generation-run-claim.js";
 import { admitSendOnce, type SendMessageParams } from "./generation-send.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
@@ -131,6 +132,8 @@ function setApprovalMode(context: GenerationProcessorContext, params: unknown): 
   const mode = parseApprovalMode((params as { mode?: unknown } | undefined)?.mode);
   if (!mode) return { success: false, reason: `mode must be ${APPROVAL_MODES.join("|")}` };
   setSessionApprovalMode(context.deps.store, mode);
+  // No new message, so no autosave: a chat reopened after a crash must not allow more than picked.
+  context.deps.persistSession?.();
   context.broadcastState();
   return { success: true };
 }
@@ -148,8 +151,10 @@ async function refreshWorkspaceSummary(
 }
 
 async function resumeGeneration(
-  deps: Pick<IpcServerDeps, "agentController" | "store">
+  deps: Pick<IpcServerDeps, "agentController" | "claimForRun" | "store">
 ): Promise<unknown> {
+  const elsewhere = rejectRunElsewhere(deps);
+  if (elsewhere) return elsewhere;
   const resumePolicy = resolveGenerationResumePolicy(deps.store.getState());
   if (!resumePolicy.canResume) {
     return {
@@ -194,15 +199,22 @@ export function resentOrigin(
 async function regenerateResponse(
   deps: Pick<
     IpcServerDeps,
-    "agentController" | "attachments" | "gatewayForProvider" | "getSettings" | "store"
+    | "agentController"
+    | "attachments"
+    | "claimForRun"
+    | "gatewayForProvider"
+    | "getSettings"
+    | "store"
   >,
   params: { userMessageId: string; assistantMessageId: string }
 ): Promise<unknown> {
   const { userMessageId, assistantMessageId } = params;
-  const state = deps.store.getState();
-  if (state.generating) {
+  if (deps.store.getState().generating) {
     return { success: false, reason: "generation in progress" };
   }
+  const elsewhere = rejectRunElsewhere(deps);
+  if (elsewhere) return elsewhere;
+  const state = deps.store.getState();
   // Before the exchange is truncated: a refused pick must not cost history.
   const unavailable = await rejectUnavailableModel(deps);
   if (unavailable) return unavailable;
@@ -248,14 +260,21 @@ async function regenerateResponse(
 async function editUserMessage(
   deps: Pick<
     IpcServerDeps,
-    "agentController" | "attachments" | "gatewayForProvider" | "getSettings" | "store"
+    | "agentController"
+    | "attachments"
+    | "claimForRun"
+    | "gatewayForProvider"
+    | "getSettings"
+    | "store"
   >,
   params: EditUserMessageParams
 ): Promise<unknown> {
-  const state = deps.store.getState();
-  if (state.generating) {
+  if (deps.store.getState().generating) {
     return { success: false, reason: "generation in progress — stop it first" };
   }
+  const elsewhere = rejectRunElsewhere(deps);
+  if (elsewhere) return elsewhere;
+  const state = deps.store.getState();
 
   const text = (params.text ?? "").trim();
   const explicitIds = collectComposerAttachmentIds(params);

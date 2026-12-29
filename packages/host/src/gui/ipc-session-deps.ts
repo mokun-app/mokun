@@ -15,6 +15,7 @@ import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { effectiveWorkingFolder, projectOf, projectRootOf } from "@mokun/runtime";
 import { openSessionScope } from "./session-focus.js";
 import { isScopeBusy, type SessionScope } from "./session-scope.js";
+import { claimScopeForRun } from "./session-peer-sync.js";
 import { applyChatWorkingFolder, saveSessionScope } from "./session-persist.js";
 import { patchLiveSessionPins } from "./session-pins-wiring.js";
 import { chatProjectRootFor } from "./session-worktree-wiring.js";
@@ -49,7 +50,8 @@ export function sessionScopedIpcDeps(
     patchSessionPins: (input) => ({ success: true, ...patchLiveSessionPins(ctx, scope, input) }),
     getBrowserPane: () => scope.browserPane,
     isDesignChat: () => projectOf(ctx, scope).designProject,
-    persistSession: () => saveSessionScope(ctx, scope, { emptied: true })
+    persistSession: () => saveSessionScope(ctx, scope, { emptied: true }),
+    claimForRun: () => claimScopeForRun(ctx, scope)
   };
 }
 
@@ -95,6 +97,7 @@ export function focusedSessionIpcDeps(
     getBrowserPane: () => focused().getBrowserPane(),
     isDesignChat: () => focusedProjectOf(ctx, cell).designProject,
     persistSession: () => focused().persistSession(),
+    claimForRun: () => focused().claimForRun(),
     sessionDeps: (sessionId) => {
       const scope = ctx.sessionHost.get(sessionId);
       return scope ? sessionScopedIpcDeps(ctx, scope) : null;

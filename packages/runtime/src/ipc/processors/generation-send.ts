@@ -20,6 +20,7 @@ import {
   splitIdsByKind
 } from "./generation-attachments.js";
 import { rejectUnavailableModel } from "./generation-model-preflight.js";
+import { rejectRunElsewhere } from "./generation-run-claim.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 
 export interface SendMessageParams {
@@ -56,6 +57,7 @@ export async function admitSendOnce(
     IpcServerDeps,
     | "agentController"
     | "attachments"
+    | "claimForRun"
     | "gatewayForProvider"
     | "getSettings"
     | "store"
@@ -84,6 +86,7 @@ async function sendMessage(
     IpcServerDeps,
     | "agentController"
     | "attachments"
+    | "claimForRun"
     | "gatewayForProvider"
     | "getSettings"
     | "store"
@@ -94,6 +97,8 @@ async function sendMessage(
 ): Promise<SendMessageResult> {
   const unavailable = await rejectUnavailableModel(deps);
   if (unavailable) return unavailable;
+  const elsewhere = rejectRunElsewhere(deps);
+  if (elsewhere) return elsewhere;
   const { commandHint, chatMcpServers, goal } = params;
   let text = params.text;
   const ids = collectComposerAttachmentIds(params);

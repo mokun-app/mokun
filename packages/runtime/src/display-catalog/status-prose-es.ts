@@ -236,6 +236,8 @@ export const STATUS_PROSE_ES: StatusProseTable = {
   "harness.demoted_block": "El harness rebajó un bloqueo no verificable ({guard})",
   "error.detail.model_not_in_list":
     "«{model}» no está en la lista de modelos actual de {provider}. Elige otro modelo en el selector y vuelve a enviar.",
+  "send.refused.running_elsewhere":
+    "Este chat se está ejecutando en otro proceso de Mokun. Espera a que termine esa respuesta y vuelve a enviar el mensaje.",
   "plan.refused.decision": "Elige Aprobar o Pedir cambios.",
   "plan.refused.not_plan_mode": "Este chat ya no está en modo plan.",
   "plan.refused.generating": "Espera a que termine la respuesta actual.",

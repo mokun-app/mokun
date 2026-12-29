@@ -117,6 +117,7 @@ async function sendFeedback(
     IpcServerDeps,
     | "agentController"
     | "attachments"
+    | "claimForRun"
     | "gatewayForProvider"
     | "getSettings"
     | "store"
@@ -148,6 +149,7 @@ async function approvePlan(
     IpcServerDeps,
     | "agentController"
     | "attachments"
+    | "claimForRun"
     | "gatewayForProvider"
     | "getSettings"
     | "store"
@@ -182,6 +184,7 @@ export async function resolvePlanApprovalAction(
     IpcServerDeps,
     | "agentController"
     | "attachments"
+    | "claimForRun"
     | "gatewayForProvider"
     | "getSettings"
     | "store"

@@ -108,11 +108,10 @@ export interface SessionScope {
   /** Chat-mode working folder (extra read/write root). */
   workingFolder: string | null;
   pins: SessionComposerPins;
-  /**
-   * `updatedAt` of the session file as this process last loaded or wrote it
-   * (peer-sync guard); `0` = never on disk for this process (peer-delete guard).
-   */
-  syncedUpdatedAt: number;
+  /** The stored revision this process last loaded, adopted or wrote; null = never on disk for it. */
+  syncedRevision: string | null;
+  /** The transcript as of `syncedRevision` (`saveSessionScope` never writes it over a peer's newer one). */
+  syncedMessages: StoreMessage[] | null;
   /**
    * Store mutated since the last successful save. Autosave only persists
    * message-count changes — edits, picks and todos ride the switch-save
@@ -134,6 +133,8 @@ export interface SessionScopeInit {
   sessionId: string;
   /** The persisted record, or `null` for a chat without a file yet. */
   record: SessionData | null;
+  /** The stored revision `record` was read at or after. */
+  recordRevision?: string | null;
   workspaceOverride: string | null;
   modelPick: MainModelPick;
   messages: StoreMessage[];
@@ -283,7 +284,9 @@ export function disposeSessionScope(
   // Never saved (no user message yet): keep what the user set on it for a
   // reopen; a deleted chat leaves nothing behind.
   const unsaved = !scope.store.getState().messages.some((m) => m.role === "user");
-  if (options.save && unsaved && !scope.incognito) ctx.unsavedSessions.keep(scope);
+  if (options.save && unsaved && !scope.incognito) {
+    ctx.unsavedSessions.keep({ ...scope, approvalMode: live.approvalMode });
+  }
   else ctx.unsavedSessions.forget(scope.sessionId);
   // Only our own marker: a peer process may be running this chat right now,
   // and its marker says so — then the scratch folder is not ours to clear.

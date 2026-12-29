@@ -199,6 +199,8 @@ export const STATUS_PROSE_ZH_HANS: StatusProseTable = {
   "harness.demoted_block": "Harness 已降级一项无法验证的拦截（{guard}）",
   "error.detail.model_not_in_list":
     "“{model}”不在 {provider} 当前的模型列表中。请在模型选择器中改选其他模型后重新发送。",
+  "send.refused.running_elsewhere":
+    "此聊天正在另一个 Mokun 进程中运行。请等待该回答完成后重新发送。",
   "plan.refused.decision": "请选择“批准”或“要求修改”。",
   "plan.refused.not_plan_mode": "当前聊天已退出计划模式。",
   "plan.refused.generating": "请等待当前回答完成。",

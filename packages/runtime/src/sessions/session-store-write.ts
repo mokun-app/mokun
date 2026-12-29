@@ -55,7 +55,8 @@ export interface PersistPlan {
   preview: string | null;
 }
 
-function generationOf(row: SessionRow): string {
+/** Names one stored state of a chat: every write changes it, a deleted and re-created chat included. */
+export function generationOf(row: SessionRow): string {
   return `${row.rev}:${row.createdAt}:${row.byteSize}`;
 }
 

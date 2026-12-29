@@ -7,7 +7,7 @@ import { sessionTranscriptCache } from "./session-file-io.js";
 import { ensureSessionDb, getSessionRow, sessionRowExists } from "./session-db.js";
 import { selectMessagePage } from "./session-db-messages.js";
 import { assembleSessionData, assembleSessionMetadata } from "./session-db-record.js";
-import { planPersist, writePlanned } from "./session-store-write.js";
+import { generationOf, planPersist, writePlanned } from "./session-store-write.js";
 import {
   prepareRedactedTranscript,
   prepareTranscript,
@@ -154,16 +154,16 @@ export function listSessions(workspaceRoot?: string): SessionMeta[] {
 /** A committed in-process edit of a stored chat's record (rename, filing, pins). */
 export interface SessionRecordUpdate {
   id: string;
-  /** The row's `updatedAt` this edit was applied over. */
-  previousUpdatedAt: number;
-  updatedAt: number;
+  /** The stored revision (`sessionStoredRevision`) this edit was applied over. */
+  previousRevision: string;
+  revision: string;
 }
 
 const recordUpdateListeners = new Set<(update: SessionRecordUpdate) => void>();
 
 /**
  * Lets a live chat tell its own record edits from a peer process's writes:
- * both advance `updatedAt`, only ours arrive here.
+ * both change the stored revision, only ours arrive here.
  */
 export function onSessionRecordUpdated(
   listener: (update: SessionRecordUpdate) => void
@@ -194,19 +194,20 @@ export function updateSessionRecord(id: string, mutate: (data: SessionData) => b
   try {
     const db = ensureSessionDb();
     if (!resolveRow(db, id)) return false;
-    let previousUpdatedAt = 0;
+    let previousRevision = "";
     const written = writePlanned(db, id, (stored) => {
       if (!stored) return null;
-      previousUpdatedAt = stored.row.updatedAt;
+      previousRevision = generationOf(stored.row);
       const data = assembleSessionData(stored.row, parseStoredMessages(stored.jsons()));
       return mutate(data) ? planPersist(data, prepareTranscript(data.messages), stored) : null;
     });
     if (written) {
       sessionTranscriptCache.invalidate(id);
+      const row = getSessionRow(db, id);
       notifyRecordUpdated({
         id,
-        previousUpdatedAt,
-        updatedAt: getSessionRow(db, id)?.updatedAt ?? previousUpdatedAt
+        previousRevision,
+        revision: row ? generationOf(row) : previousRevision
       });
     }
     return written;
@@ -244,10 +245,14 @@ export function fileSession(id: string, change: { archived?: boolean; pinned?: b
   return found && (written || !changed);
 }
 
-/** The stored `updatedAt` of `id`, read from its row alone (no transcript); null when no row exists. */
-export function sessionStoredUpdatedAt(id: string): number | null {
+/**
+ * Which state of chat `id` is stored, read from its row alone (no transcript); null when no
+ * row exists. `updatedAt` cannot tell: it moves with the user's messages, not with answers.
+ */
+export function sessionStoredRevision(id: string): string | null {
   if (!isValidSessionId(id)) return null;
-  return getSessionRow(ensureSessionDb(), id)?.updatedAt ?? null;
+  const row = getSessionRow(ensureSessionDb(), id);
+  return row ? generationOf(row) : null;
 }
 
 /** True when a row exists for `id` — the peer-delete signal for live scopes. */

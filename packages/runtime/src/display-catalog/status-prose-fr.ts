@@ -239,6 +239,8 @@ export const STATUS_PROSE_FR: StatusProseTable = {
   "harness.demoted_block": "Le harness a assoupli un blocage invérifiable ({guard})",
   "error.detail.model_not_in_list":
     "«\u202f{model}\u202f» ne figure pas dans la liste actuelle des modèles de {provider}. Choisissez un autre modèle dans le sélecteur, puis renvoyez votre message.",
+  "send.refused.running_elsewhere":
+    "Ce chat est en cours d’exécution dans un autre processus Mokun. Attendez la fin de cette réponse, puis renvoyez votre message.",
   "plan.refused.decision": "Choisissez Approuver ou Demander des modifications.",
   "plan.refused.not_plan_mode": "Ce chat n’est plus en mode plan.",
   "plan.refused.generating": "Attendez la fin de la réponse en cours.",

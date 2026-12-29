@@ -69,6 +69,8 @@ export interface SessionData extends SessionFilingFields, SessionRunFields {
   activeProvider?: string;
   /** The chat's own thinking level (`AgentState.chatThinkingMode`); absent = the app setting. */
   chatThinkingMode?: string;
+  /** What the chat may do without asking (`AgentState.approvalMode`); absent = never picked. */
+  approvalMode?: string;
 }
 
 export type SessionSaveState = {
@@ -87,6 +89,8 @@ export type SessionSaveState = {
   activeProvider?: string | null;
   /** The chat's own thinking level — omit to keep; null clears. */
   chatThinkingMode?: string | null;
+  /** The chat's approval mode — omit to keep; null clears. */
+  approvalMode?: string | null;
   /** Worktree binding — omit to keep; null clears. */
   repoRoot?: string | null;
   worktreePath?: string | null;

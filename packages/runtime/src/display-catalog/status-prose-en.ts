@@ -231,6 +231,8 @@ export const STATUS_PROSE_EN = {
   "harness.demoted_block": "Harness demoted an unverifiable block ({guard})",
   "error.detail.model_not_in_list":
     "“{model}” is not in {provider}'s current model list. Pick another model in the model picker, then send again.",
+  "send.refused.running_elsewhere":
+    "This chat is running in another Mokun process. Wait for that answer to finish, then send again.",
   "plan.refused.decision": "Choose Approve or Request changes.",
   "plan.refused.not_plan_mode": "This chat is no longer in plan mode.",
   "plan.refused.generating": "Wait for the current answer to finish.",

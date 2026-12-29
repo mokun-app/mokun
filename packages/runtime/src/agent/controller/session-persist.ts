@@ -16,7 +16,7 @@ import {
   loadSession,
   saveSession,
   sessionStoredExists,
-  sessionStoredUpdatedAt
+  sessionStoredRevision
 } from "../../sessions/session-store.js";
 
 /** What persistence reads and marks on a live conversation. */
@@ -29,7 +29,10 @@ export interface PersistedScope {
   readonly pins: SessionComposerPins;
   readonly workspaceOverride: string | null;
   workingFolder: string | null;
-  syncedUpdatedAt: number;
+  /** The stored revision this process last loaded, adopted or wrote; null = never on disk for it. */
+  syncedRevision: string | null;
+  /** The transcript as of `syncedRevision`: still the store's own array = nothing here to save. */
+  syncedMessages: StoreMessage[] | null;
   dirty: boolean;
 }
 
@@ -45,6 +48,8 @@ export interface SessionPersistHost {
   /** Folder of chats disposed before their first message. */
   unsavedSessions: { peek(sessionId: string): { workingFolder?: string | null } | undefined };
   ipcServer: { broadcastSessionListUpdated(): void };
+  /** One prompt from a script: its approval mode is the run's, never the chat's. */
+  headlessRun?: unknown;
   /** The set of folders granted to live chats changed. */
   foldersChanged(): void;
 }
@@ -113,6 +118,34 @@ export function loadSessionMigrating(
   );
 }
 
+/** Another process wrote this chat since it was last in step here. */
+export function peerAdvanced(scope: Pick<PersistedScope, "sessionId" | "syncedRevision">): boolean {
+  const stored = sessionStoredRevision(scope.sessionId);
+  return stored !== null && stored !== scope.syncedRevision;
+}
+
+/** The store and the stored record say the same from here on. */
+export function markScopeSynced(
+  scope: Pick<PersistedScope, "sessionId" | "store" | "syncedRevision" | "syncedMessages">,
+  revision: string | null = sessionStoredRevision(scope.sessionId)
+): void {
+  scope.syncedRevision = revision;
+  scope.syncedMessages = scope.store.getState().messages;
+}
+
+/**
+ * A write to the record beside the transcript (pins, folder). It is this process's own, so a
+ * chat that was in step stays in step; one a peer advanced still has that to adopt.
+ */
+export function writeScopeRecord(
+  scope: Pick<PersistedScope, "sessionId" | "syncedRevision">,
+  write: () => void
+): void {
+  const wasInStep = !peerAdvanced(scope);
+  write();
+  if (wasInStep) scope.syncedRevision = sessionStoredRevision(scope.sessionId);
+}
+
 /** Restore Context Epoch after restoreHistory / cold boot when session JSON has one. */
 export function hydrateContextEpochFromSession(
   controller: AgentController,
@@ -141,6 +174,9 @@ export function saveSessionScope(
     state.messages.some((m) => m.role === "user") ||
     (options.emptied === true && sessionStoredExists(scope.sessionId));
   if (!saves) return;
+  // A peer wrote turns this chat has not taken over yet, and it has none of its own: saving
+  // would put the older transcript over them.
+  if (scope.syncedMessages === state.messages && peerAdvanced(scope)) return;
   try {
     const worktreeFields = pendingWorktreeFields(ctx, scope.sessionId);
     saveSession(
@@ -155,6 +191,7 @@ export function saveSessionScope(
         activeModel: state.activeModel,
         activeProvider: state.activeProvider,
         chatThinkingMode: state.chatThinkingMode ?? null,
+        ...(ctx.headlessRun ? {} : { approvalMode: state.approvalMode ?? null }),
         ...(worktreeFields
           ? {
               repoRoot: worktreeFields.repoRoot ?? null,
@@ -172,7 +209,7 @@ export function saveSessionScope(
     );
     // Record our own write so the disk watcher doesn't reload it as if a peer
     // process had changed this session.
-    scope.syncedUpdatedAt = sessionStoredUpdatedAt(scope.sessionId) ?? Date.now();
+    markScopeSynced(scope);
     scope.dirty = false;
     // The list's change signal in both modes — code mode has no dir watcher,
     // and chat mode's watcher only echoes the write 400 ms later. Without a
@@ -224,20 +261,21 @@ export function applyChatWorkingFolder(
   const existing = loadSession(scope.sessionId);
   if (!existing) return;
   try {
-    saveSession(
-      scope.sessionId,
-      {
-        messages: existing.messages,
-        ...(existing.todos ? { todos: existing.todos } : {}),
-        activeTodoObligationEpochId: existing.activeTodoObligationEpochId ?? null,
-        ...(existing.contextEpoch ? { contextEpoch: existing.contextEpoch } : {}),
-        workingFolder: folder,
-        ...(typeof existing.activeModel === "string" ? { activeModel: existing.activeModel } : {})
-      },
-      ctx.settings,
-      chatProjectRootFor(ctx, scope)
+    writeScopeRecord(scope, () =>
+      saveSession(
+        scope.sessionId,
+        {
+          messages: existing.messages,
+          ...(existing.todos ? { todos: existing.todos } : {}),
+          activeTodoObligationEpochId: existing.activeTodoObligationEpochId ?? null,
+          ...(existing.contextEpoch ? { contextEpoch: existing.contextEpoch } : {}),
+          workingFolder: folder,
+          ...(typeof existing.activeModel === "string" ? { activeModel: existing.activeModel } : {})
+        },
+        ctx.settings,
+        chatProjectRootFor(ctx, scope)
+      )
     );
-    scope.syncedUpdatedAt = sessionStoredUpdatedAt(scope.sessionId) ?? Date.now();
   } catch (err) {
     console.error("[gui-server] working folder persist failed:", err);
   }

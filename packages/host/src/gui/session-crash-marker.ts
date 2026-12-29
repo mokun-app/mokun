@@ -25,6 +25,13 @@ export function surfaceInterruptedRun(ctx: GuiRuntimeContext, scope: SessionScop
   scope.store.applyNotice("run_interrupted", {});
 }
 
+/** Another process is running a turn in this chat right now. */
+export function peerRunsChat(ctx: GuiRuntimeContext, scope: SessionScope): boolean {
+  const state = scope.store.getState();
+  if (state.generating || state.isLoading) return false;
+  return existsSync(scope.crashMarkerPath) && !crashMarkerIsStale(ctx, scope);
+}
+
 function crashMarkerIsStale(ctx: GuiRuntimeContext, scope: SessionScope): boolean {
   let marker: { pid?: unknown; startedAt?: unknown };
   try {

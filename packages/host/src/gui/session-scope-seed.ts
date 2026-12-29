@@ -15,7 +15,9 @@ import {
   BrowserPaneHost,
   browserPaneDownloadFolder,
   createRecentPagesStore,
-  resolveBrowserSearchTemplate
+  parseApprovalMode,
+  resolveBrowserSearchTemplate,
+  sessionStoredRevision
 } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import { createChromeBrowserPaneSlot } from "./chrome-browser-pane.js";
@@ -46,6 +48,9 @@ export function createScopeStore(
   init: SessionScopeInit,
   incognito: boolean
 ): AgentStore {
+  const approvalMode = init.record
+    ? parseApprovalMode(init.record.approvalMode)
+    : ctx.unsavedSessions.peek(init.sessionId)?.approvalMode;
   const store = new AgentStore({
     providerHealth: "healthy",
     ...(init.appState ? appScopedState(init.appState) : {}),
@@ -55,6 +60,7 @@ export function createScopeStore(
     activeModel: init.modelPick.model,
     activeProvider: init.modelPick.provider,
     ...(init.record?.chatThinkingMode ? { chatThinkingMode: init.record.chatThinkingMode } : {}),
+    ...(approvalMode ? { approvalMode } : {}),
     maxContextTokens: ctx.settings.maxContextTokens,
     ...(incognito ? { incognito: true } : {})
   });
@@ -89,7 +95,10 @@ export function createScopeSeed(
     // Watched / indexed once the host made the scope live (`SessionHost.open`).
     workingFolder: resolveWorkingFolder(ctx, init.sessionId, init.record),
     pins: { chatMcpServers: [] },
-    syncedUpdatedAt: init.record?.updatedAt ?? 0,
+    syncedRevision: init.record
+      ? (init.recordRevision ?? sessionStoredRevision(init.sessionId))
+      : null,
+    syncedMessages: init.record ? store.getState().messages : null,
     dirty: false,
     crashMarkerPath: path.join(crashMarkerDir, `.crash-marker-${init.sessionId}`),
     incognito,

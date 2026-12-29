@@ -10,6 +10,7 @@ import {
   restoreSessionMessages,
   restoreTodosFromSession,
   saveProjectSettings,
+  sessionStoredRevision,
   timeSessionOp
 } from "@mokun/runtime";
 import { appDefaultPickOf, sessionPickOf } from "@mokun/runtime";
@@ -58,11 +59,14 @@ export function openSessionScope(
   return timeSessionOp(
     "open.scope",
     () => {
+      // Read before the record: a peer's write in between is adopted later, never missed.
+      const recordRevision = sessionStoredRevision(sessionId);
       const record = loadSessionMigrating(ctx, sessionId);
       const messages = record ? restoreSessionMessages(record.messages) : [];
       const scope = ctx.sessionHost.open({
         sessionId,
         record,
+        recordRevision,
         // Stamp the session's own project first — even an empty shell may
         // already belong to one (created, then abandoned before the first message).
         workspaceOverride:

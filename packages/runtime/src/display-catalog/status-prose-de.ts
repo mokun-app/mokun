@@ -239,6 +239,8 @@ export const STATUS_PROSE_DE: StatusProseTable = {
   "harness.demoted_block": "Nicht überprüfbare Sperre wurde abgeschwächt ({guard})",
   "error.detail.model_not_in_list":
     "„{model}“ ist nicht in der aktuellen Modellliste von {provider}. Wähle in der Modellauswahl ein anderes Modell und sende erneut.",
+  "send.refused.running_elsewhere":
+    "Dieser Chat läuft gerade in einem anderen Mokun-Prozess. Warte, bis die Antwort dort fertig ist, und sende dann erneut.",
   "plan.refused.decision": "Wähle „Plan freigeben“ oder „Änderungen anfordern“.",
   "plan.refused.not_plan_mode": "Dieser Chat ist nicht mehr im Planmodus.",
   "plan.refused.generating": "Warte, bis die aktuelle Antwort fertig ist.",

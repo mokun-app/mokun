@@ -112,6 +112,11 @@ export interface IpcSessionDeps {
    * cut, or a restored checkpoint, which may leave a stored chat without messages.
    */
   persistSession?: () => void;
+  /**
+   * Before a turn starts: take over what another process stored in this chat. False while that
+   * process is running a turn in it.
+   */
+  claimForRun?: () => boolean;
   /** Session-scoped composer MCP pins — never writes AppSettings. */
   patchSessionPins?: (input: { chatMcpServers?: string[] }) => {
     success: boolean;

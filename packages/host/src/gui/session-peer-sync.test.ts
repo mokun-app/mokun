@@ -1,0 +1,146 @@
+import { rmSync, writeFileSync } from "node:fs";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  loadSession,
+  parseApprovalMode,
+  saveSession,
+  type ApprovalMode,
+  type StoreMessage
+} from "@mokun/runtime";
+
+import { sessionScopedIpcDeps } from "./ipc-session-deps.js";
+import { openSessionScope } from "./session-focus.js";
+import { syncScopeFromDisk } from "./session-peer-sync.js";
+import type { SessionScope } from "./session-scope.js";
+import {
+  createSessionHostFixture,
+  GatedGateway,
+  type SessionHostFixture
+} from "./test-support/session-host-fixture.js";
+
+const fixtures: SessionHostFixture[] = [];
+afterEach(() => {
+  for (const fixture of fixtures.splice(0)) fixture.ctx.sessionHost.shutdown();
+});
+
+function boot() {
+  const fixture = createSessionHostFixture(new GatedGateway(() => ({ content: "ok" })));
+  fixtures.push(fixture);
+  return fixture.ctx;
+}
+
+const row = (id: string, role: string, text: string, order: number) =>
+  ({ id, role, text, createdAt: order, order }) as StoreMessage;
+
+const shown = (scope: SessionScope) => scope.store.getState().messages.map((m) => m.text);
+const stored = (id: string) => loadSession(id)?.messages.map((m) => m.text);
+
+/** A live, saved chat with one exchange. */
+function savedChat() {
+  const ctx = boot();
+  const scope = ctx.sessionHost.focused;
+  scope.store.setState((prev) => ({
+    ...prev,
+    messages: [row("u1", "user", "one", 1), row("a1", "assistant", "answer one", 2)]
+  }));
+  ctx.saveCurrentSession();
+  return { ctx, scope };
+}
+
+/** What another process stores: its messages behind the ones already saved. */
+function peerWrites(ctx: ReturnType<typeof boot>, id: string, ...added: StoreMessage[]): void {
+  const record = loadSession(id)!;
+  saveSession(id, { messages: [...record.messages, ...added] }, ctx.settings, record.workspaceRoot);
+}
+
+describe("a chat another process writes while it is live here", { timeout: 60_000 }, () => {
+  it("takes over the peer's question and the answer that lands after it", () => {
+    const { ctx, scope } = savedChat();
+    expect(ctx.isChatMode).toBe(false);
+    peerWrites(ctx, scope.sessionId, row("u2", "user", "two", 3));
+    syncScopeFromDisk(ctx, scope);
+    expect(shown(scope)).toEqual(["one", "answer one", "two"]);
+
+    // An answer does not move `updatedAt`.
+    const before = loadSession(scope.sessionId)?.updatedAt;
+    peerWrites(ctx, scope.sessionId, row("a2", "assistant", "answer two", 4));
+    expect(loadSession(scope.sessionId)?.updatedAt).toBe(before);
+    syncScopeFromDisk(ctx, scope);
+    expect(shown(scope)).toEqual(["one", "answer one", "two", "answer two"]);
+  });
+
+  it("never saves its older transcript over the peer's turns", () => {
+    const { ctx, scope } = savedChat();
+    peerWrites(ctx, scope.sessionId, row("u2", "user", "two", 3));
+    scope.dirty = true;
+    ctx.saveCurrentSession();
+    expect(stored(scope.sessionId)).toEqual(["one", "answer one", "two"]);
+  });
+
+  it("starts a turn from the stored state, and not while the peer runs one", () => {
+    const { ctx, scope } = savedChat();
+    const { claimForRun } = sessionScopedIpcDeps(ctx, scope);
+    peerWrites(ctx, scope.sessionId, row("u2", "user", "two", 3));
+    writeFileSync(scope.crashMarkerPath, JSON.stringify({ startedAt: 1, pid: process.ppid }));
+    expect(claimForRun()).toBe(false);
+    expect(shown(scope)).toEqual(["one", "answer one"]);
+
+    rmSync(scope.crashMarkerPath);
+    expect(claimForRun()).toBe(true);
+    expect(shown(scope)).toEqual(["one", "answer one", "two"]);
+  });
+
+  it("keeps its rows when only the record around the transcript changed", () => {
+    const { ctx, scope } = savedChat();
+    const { messages } = scope.store.getState();
+    const record = loadSession(scope.sessionId)!;
+    saveSession(
+      scope.sessionId,
+      { messages: record.messages, chatMcpServers: ["notes"] },
+      ctx.settings,
+      record.workspaceRoot
+    );
+    syncScopeFromDisk(ctx, scope);
+    expect(scope.store.getState().messages).toBe(messages);
+    expect(scope.pins.chatMcpServers).toEqual(["notes"]);
+  });
+});
+
+describe("the approval mode belongs to the chat", { timeout: 60_000 }, () => {
+  const pick = (scope: SessionScope, approvalMode: ApprovalMode) =>
+    scope.store.setState((prev) => ({ ...prev, approvalMode }));
+  const modeOf = (scope: SessionScope) => scope.store.getState().approvalMode;
+
+  it("survives leaving and reopening the chat", () => {
+    const { ctx, scope } = savedChat();
+    pick(scope, "ask");
+    ctx.doCreateSession();
+    ctx.sessionHost.dispose(scope.sessionId, { save: true });
+    expect(modeOf(openSessionScope(ctx, scope.sessionId))).toBe("ask");
+  });
+
+  it("survives for a chat nothing was sent in", () => {
+    const ctx = boot();
+    const { sessionId } = ctx.doCreateSession();
+    pick(ctx.sessionHost.focused, "plan");
+    ctx.sessionHost.dispose(sessionId, { save: true });
+    expect(modeOf(openSessionScope(ctx, sessionId))).toBe("plan");
+  });
+
+  it("is not changed by the mode of a headless run", () => {
+    const { ctx, scope } = savedChat();
+    pick(scope, "ask");
+    ctx.saveCurrentSession();
+    ctx.headlessRun = { dangerouslySkipSandbox: false };
+    pick(scope, "full-auto");
+    ctx.saveCurrentSession();
+    expect(parseApprovalMode(loadSession(scope.sessionId)?.approvalMode)).toBe("ask");
+  });
+
+  it("goes along into a fork", () => {
+    const { ctx, scope } = savedChat();
+    pick(scope, "plan");
+    const { sessionId } = ctx.doForkSession("u1", scope.sessionId);
+    expect(modeOf(ctx.sessionHost.get(sessionId)!)).toBe("plan");
+  });
+});

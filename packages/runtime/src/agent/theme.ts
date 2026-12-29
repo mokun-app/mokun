@@ -32,7 +32,7 @@ export {
   renameSession,
   fileSession,
   sessionStoredExists,
-  sessionStoredUpdatedAt,
+  sessionStoredRevision,
   onSessionRecordUpdated,
   updateSessionRecord,
   type SessionRecordUpdate

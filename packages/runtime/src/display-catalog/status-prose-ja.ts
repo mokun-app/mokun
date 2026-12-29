@@ -230,6 +230,8 @@ export const STATUS_PROSE_JA: StatusProseTable = {
   "harness.demoted_block": "ハーネスが検証できないブロックの扱いを下げました（{guard}）",
   "error.detail.model_not_in_list":
     "「{model}」は {provider} の現在のモデル一覧にありません。モデル選択で別のモデルを選び、もう一度送信してください。",
+  "send.refused.running_elsewhere":
+    "このチャットは別の Mokun プロセスで実行中です。その回答が終わってから、もう一度送信してください。",
   "plan.refused.decision": "「承認」か「変更を依頼」を選んでください。",
   "plan.refused.not_plan_mode": "このチャットはもうプランモードではありません。",
   "plan.refused.generating": "現在の回答が終わるまでお待ちください。",

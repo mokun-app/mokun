@@ -3,7 +3,7 @@ import {
   loadSession,
   normalizeSessionPins,
   saveSession,
-  sessionStoredUpdatedAt,
+  writeScopeRecord,
   type SessionComposerPins
 } from "@mokun/runtime";
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
@@ -42,15 +42,15 @@ export function patchLiveSessionPins(
 function persistLiveSessionPinsIfSaved(ctx: GuiRuntimeContext, scope: SessionScope): void {
   const existing = loadSession(scope.sessionId);
   if (!existing) return;
-  saveSession(
-    scope.sessionId,
-    {
-      messages: existing.messages,
-      chatMcpServers: scope.pins.chatMcpServers
-    },
-    ctx.settings,
-    chatProjectRootFor(ctx, scope)
+  writeScopeRecord(scope, () =>
+    saveSession(
+      scope.sessionId,
+      {
+        messages: existing.messages,
+        chatMcpServers: scope.pins.chatMcpServers
+      },
+      ctx.settings,
+      chatProjectRootFor(ctx, scope)
+    )
   );
-  // Our own write: the peer-sync watch must not adopt it as a peer's.
-  scope.syncedUpdatedAt = sessionStoredUpdatedAt(scope.sessionId) ?? Date.now();
 }

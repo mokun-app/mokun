@@ -113,12 +113,14 @@ export function forkSession(
         ? {
             activeModel: live.activeModel,
             activeProvider: live.activeProvider,
-            chatThinkingMode: live.chatThinkingMode ?? null
+            chatThinkingMode: live.chatThinkingMode ?? null,
+            approvalMode: live.approvalMode ?? null
           }
         : {
             ...(typeof disk?.chatThinkingMode === "string"
               ? { chatThinkingMode: disk.chatThinkingMode }
               : {}),
+            ...(typeof disk?.approvalMode === "string" ? { approvalMode: disk.approvalMode } : {}),
             ...(typeof disk?.activeModel === "string" ? { activeModel: disk.activeModel } : {}),
             ...(typeof disk?.activeProvider === "string"
               ? { activeProvider: disk.activeProvider }
