@@ -174,6 +174,20 @@ describe("canRunToolInParallel — bridged MCP tools", () => {
     );
   });
 
+  it("runs browser checks of a page file side by side, and keeps those of a running app in order", async () => {
+    const { canRunToolInParallel } = await import("./tool-executor.js");
+    const check = (args: object) =>
+      canRunToolInParallel({
+        id: "v",
+        type: "function",
+        function: { name: "workspace_browser_verify", arguments: JSON.stringify(args) }
+      });
+    expect(check({ html_path: "artifacts/shed/shed.html", device: "phone" })).toBe(true);
+    expect(check({ url: "http://localhost:5173/" })).toBe(false);
+    expect(check({ url: "http://localhost:5173/", html_path: "index.html" })).toBe(false);
+    expect(check({ html_path: "index.html", storage_state: "session" })).toBe(false);
+  });
+
   it("parallelizes read-only shell_exec by command, not by name alone", async () => {
     const { canRunToolInParallel } = await import("./tool-executor.js");
     expect(

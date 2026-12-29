@@ -234,9 +234,15 @@ async function checkLoadedPage(
   });
 }
 
+/** What a run holds open, for the deadline that has to end it from outside. */
+export interface OpenedVerifyRun {
+  browser: Awaited<ReturnType<PlaywrightModule["chromium"]["launch"]>>;
+  context?: BrowserContext;
+}
+
 export async function runBrowserVerifyCore(
   options: BrowserVerifyRunOptions,
-  onBrowser?: (browser: Awaited<ReturnType<PlaywrightModule["chromium"]["launch"]>>) => void
+  onOpen?: (opened: OpenedVerifyRun) => void
 ): Promise<BrowserVerifyRunResult> {
   const urlCheck = await validateBrowserVerifyUrlResolved(options.url);
   if (!urlCheck.ok) return refusedUrlResult(options.url, urlCheck.reason);
@@ -264,8 +270,9 @@ export async function runBrowserVerifyCore(
     if (!acquired.ok) return acquired.result;
     ({ browser, fromPool } = acquired);
     ownedBrowser = acquired.owned;
-    onBrowser?.(browser);
+    onOpen?.({ browser });
     context = await createVerifyContext(browser, options);
+    onOpen?.({ browser, context });
     const page = await context.newPage();
 
     await attachPageDiagnostics(page, capture);

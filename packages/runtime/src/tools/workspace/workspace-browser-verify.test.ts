@@ -436,8 +436,8 @@ describe("runBrowserVerify integration", () => {
       try {
         const result = await runBrowserVerifyCore(
           { url: "http://127.0.0.1:9/", warmKey, timeoutMs: 3_000, ...failure },
-          (browser) => {
-            pooled = browser;
+          (opened) => {
+            pooled = opened.browser;
           }
         );
         expect(result.success).toBe(false);

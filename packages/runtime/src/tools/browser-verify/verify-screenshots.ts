@@ -9,6 +9,14 @@ import { writeFileAtomicAsync } from "../../utils/atomic-write.js";
  *  doesn't grow without bound over a long session. */
 const MAX_VERIFY_SCREENSHOTS = 15; // @provenance cap
 
+let lastStamp = 0;
+
+/** A file stamp no other picture of this process has: checks that run side by side ask within one millisecond. */
+function nextStamp(): number {
+  lastStamp = Math.max(Date.now(), lastStamp + 1);
+  return lastStamp;
+}
+
 async function pruneOldScreenshots(dir: string, keep: number): Promise<void> {
   try {
     const files = (await readdir(dir)).filter(
@@ -64,9 +72,10 @@ export async function planScreenshotPaths(
     );
     await pruneOldScreenshots(shotDir, MAX_VERIFY_SCREENSHOTS - 1);
   }
-  if (profile.screenshot) return { screenshotPath: path.join(shotDir, `verify-${Date.now()}.png`) };
+  if (profile.screenshot)
+    return { screenshotPath: path.join(shotDir, `verify-${nextStamp()}.png`) };
   if (profile.screenshotOnFail) {
-    return { screenshotPathOnFail: path.join(shotDir, `verify-fail-${Date.now()}.png`) };
+    return { screenshotPathOnFail: path.join(shotDir, `verify-fail-${nextStamp()}.png`) };
   }
   return {};
 }

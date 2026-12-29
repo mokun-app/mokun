@@ -272,8 +272,26 @@ export function toolCallDeclaredReadOnly(
 }
 
 /**
+ * A browser check of a page file: every run gets its own server, browser context
+ * and storage, so neighbours cannot see each other. A `url` names a running app
+ * whose state one check may change for the next, and the pane's signed-in state
+ * is one session: those keep model order.
+ */
+function checksPageFileOnly(toolName: string, args?: Record<string, unknown> | string): boolean {
+  if (toolName !== "workspace_browser_verify") return false;
+  const parsed =
+    typeof args === "string" ? parseNormalizedToolArguments(args, { toolName }) : (args ?? {});
+  return (
+    typeof parsed.html_path === "string" &&
+    parsed.html_path.trim() !== "" &&
+    !parsed.url &&
+    parsed.storage_state !== "session"
+  );
+}
+
+/**
  * The call may share a parallel batch with its neighbours: a listed read-only
- * builtin, a row that declares `parallelSafe` for this call, or a bridged MCP
+ * builtin, a browser check of a page file, a row that declares `parallelSafe` for this call, or a bridged MCP
  * tool whose server declared it read-only. Anything else keeps model order.
  */
 export function toolCallParallelSafe(
@@ -284,6 +302,7 @@ export function toolCallParallelSafe(
   if (toolName.startsWith("mcp_")) return context.isMcpToolReadOnly?.(toolName) === true;
   return (
     PARALLEL_READ_ONLY_TOOLS.has(toolName) ||
+    checksPageFileOnly(toolName, args) ||
     resolveToolCallEffects(toolName, args ?? {})?.parallelSafe === true
   );
 }
