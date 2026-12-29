@@ -144,3 +144,26 @@ enum RuntimeBusyProbe {
         return data
     }
 }
+
+extension RuntimeManager {
+    /// Which pooled runtimes to evict so at most `keeping` remain: never the
+    /// active one; idle code runtimes first (least recently used first), the
+    /// chat runtime only when `mayEvictChat` — chat is the surface the next
+    /// switch back is most likely to want warm.
+    nonisolated static func evictionVictims(
+        entries: [(key: String, mode: MokunSurfaceMode, lastUsed: Date)],
+        activeKey: String?,
+        keeping: Int,
+        mayEvictChat: Bool,
+        protectedKeys: Set<String> = []
+    ) -> [String] {
+        let candidates = entries
+            .filter { $0.key != activeKey && !protectedKeys.contains($0.key) && (mayEvictChat || $0.mode != .chat) }
+            .sorted { lhs, rhs in
+                if (lhs.mode == .chat) != (rhs.mode == .chat) { return rhs.mode == .chat }
+                return lhs.lastUsed < rhs.lastUsed
+            }
+        let excess = max(0, entries.count - max(0, keeping))
+        return candidates.prefix(excess).map(\.key)
+    }
+}

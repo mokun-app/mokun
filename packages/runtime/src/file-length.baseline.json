@@ -74,7 +74,7 @@
   "packages/swift-gui/Mokun/Models/MokunModels+Agents.swift": 593,
   "packages/swift-gui/Mokun/Models/MokunModels.swift": 408,
   "packages/swift-gui/Mokun/Models/WorkbenchModels.swift": 615,
-  "packages/swift-gui/Mokun/RuntimeManager.swift": 563,
+  "packages/swift-gui/Mokun/RuntimeManager.swift": 549,
   "packages/swift-gui/Mokun/RuntimeManagerCompanion.swift": 462,
   "packages/swift-gui/Mokun/RuntimeManagerProcessSpawn.swift": 492,
   "packages/swift-gui/Mokun/Services/MokunAPIService+Actions.swift": 538,

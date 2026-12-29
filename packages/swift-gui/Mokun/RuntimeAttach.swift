@@ -118,7 +118,8 @@ extension RuntimeManager {
         if let base = URL(string: "http://127.0.0.1:\(port)") {
             await RuntimeKeySeed.seed(baseURL: base, token: token)
         }
-        if request.mode == .chat, let failure = await openChatProject(at: request.workspace, port: port, token: token) {
+        if request.mode == .chat,
+           case .failed(let failure) = await openChatProject(at: request.workspace, port: port, token: token) {
             return .failed(failure)
         }
         let handle = AttachedRuntime(pid: lease.pid) { [weak self] ended in
@@ -140,19 +141,36 @@ extension RuntimeManager {
         ))
     }
 
-    /// An attached chat runtime serves whichever project its starter left it on: ask it for this one.
-    /// Returns the failure to show; a folder that is no chat project is left as it is.
-    private func openChatProject(at root: URL, port: Int, token: String) async -> String? {
-        guard let base = URL(string: "http://127.0.0.1:\(port)") else { return nil }
+    private enum ProjectOpening {
+        case opened
+        /// The folder is no chat project the runtime lists.
+        case unlisted
+        case failed(String)
+    }
+
+    /// Whether a running runtime serves `root` now. One chat runtime serves every chat project, so it is asked
+    /// to move there first; what it already runs for another project keeps going.
+    func serve(_ root: URL, on pooled: PooledRuntime) async -> Bool {
+        if Self.sameFolder(pooled.served, root) { return true }
+        guard pooled.mode == .chat,
+              case .opened = await openChatProject(at: root, port: pooled.port, token: pooled.token)
+        else { return false }
+        pooled.served = root
+        return true
+    }
+
+    /// Asks a chat runtime for the project at `root`: it serves whichever its last client left it on.
+    private func openChatProject(at root: URL, port: Int, token: String) async -> ProjectOpening {
+        guard let base = URL(string: "http://127.0.0.1:\(port)") else { return .unlisted }
         let listed = await RuntimeActionCall.run(
             "listProjects", params: ["detail": true], baseURL: base, token: token
         )
-        guard let id = RuntimeAttach.projectId(forRoot: root, in: listed) else { return nil }
+        guard let id = RuntimeAttach.projectId(forRoot: root, in: listed) else { return .unlisted }
         let answer = await RuntimeActionCall.run(
             "openChatProject", params: ["projectId": id], baseURL: base, token: token
         ) as? [String: Any]
-        if answer?["success"] as? Bool == true { return nil }
+        if answer?["success"] as? Bool == true { return .opened }
         let reason = answer?["error"] as? String ?? RuntimeAttach.silentMessage
-        return String(localized: "Could not open the project: \(reason)")
+        return .failed(String(localized: "Could not open the project: \(reason)"))
     }
 }

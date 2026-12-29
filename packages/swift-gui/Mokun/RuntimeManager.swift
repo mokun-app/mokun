@@ -170,11 +170,17 @@ final class RuntimeManager {
         let generation = launchGeneration
 
         // Fast path: warm runtime available — just repoint the connection.
+        if !respawn, let pooled = pool[key], pooled.isRunning, Self.sameFolder(pooled.served, workspace) {
+            await activate(pooled)
+            return
+        }
+        showTransition(to: workspace, mode: mode)
+
         if let pooled = pool[key], pooled.isRunning {
-            // A chat runtime serving another project switches by IPC first
-            // (`ModeSwitchCoordinator`); reaching here with a different project
-            // means that failed (an older runtime) — the restart path below.
-            if !respawn, Self.sameFolder(pooled.served, workspace) {
+            // Work may be going in it (a phone's chat, an automation): it is restarted only when it cannot move.
+            let moved = respawn ? false : await serve(workspace, on: pooled)
+            guard generation == launchGeneration else { return }
+            if moved {
                 await activate(pooled)
                 return
             }
@@ -188,19 +194,6 @@ final class RuntimeManager {
             await retire(pooled).value
             guard generation == launchGeneration else { return }
         }
-
-        // Keep the UI visible if something is already running (.relaunching),
-        // only show the full splash on a true cold start.
-        if state == .running || state == .relaunching {
-            state = .relaunching
-            relaunchTarget = RelaunchTarget.make(from: surfaceMode, to: mode, workspace: workspace)
-        } else {
-            state = .launching
-        }
-        errorMessage = nil
-        // Reflect the target immediately so the chrome shows where we're going.
-        currentWorkspace = workspace
-        surfaceMode = mode
 
         // Idle code runtimes leave BEFORE the spawn, so their SIGTERM grace
         // overlaps the new process's boot. A full pool of chat + the ACTIVE
@@ -222,9 +215,10 @@ final class RuntimeManager {
             errorMessage = errorMessage ?? lastSpawnError ?? String(localized: "Runtime failed to start.")
             return
         }
-        // Joined a startup preload that opened another chat project: start
-        // again in the one asked for (the runtime picks its first project at boot).
-        if !Self.sameFolder(pooled.served, workspace) {
+        // Joined a startup preload that opened another chat project.
+        let moved = await serve(workspace, on: pooled)
+        guard generation == launchGeneration else { return }
+        if !moved {
             pool.removeValue(forKey: key)
             await retire(pooled).value
             let respawnedRuntime = await spawnPooled(
@@ -240,6 +234,19 @@ final class RuntimeManager {
         }
         await activate(pooled)
         await trimPoolAfterActivation()
+    }
+
+    /// The chrome names the target at once. What is already on screen stays visible; the full splash is for a cold start.
+    private func showTransition(to workspace: URL, mode: MokunSurfaceMode) {
+        if state == .running || state == .relaunching {
+            state = .relaunching
+            relaunchTarget = RelaunchTarget.make(from: surfaceMode, to: mode, workspace: workspace)
+        } else {
+            state = .launching
+        }
+        errorMessage = nil
+        currentWorkspace = workspace
+        surfaceMode = mode
     }
 
     /// Spawn a runtime into the pool WITHOUT switching to it. Used at startup
@@ -501,27 +508,6 @@ final class RuntimeManager {
     private var occupiedSlots: Int { pool.count + spawningCount }
 
     private var spawningCount: Int { spawnTasks.keys.filter { pool[$0] == nil }.count }
-
-    /// Which pooled runtimes to evict so at most `keeping` remain: never the
-    /// active one; idle code runtimes first (least recently used first), the
-    /// chat runtime only when `mayEvictChat` — chat is the surface the next
-    /// switch back is most likely to want warm.
-    nonisolated static func evictionVictims(
-        entries: [(key: String, mode: MokunSurfaceMode, lastUsed: Date)],
-        activeKey: String?,
-        keeping: Int,
-        mayEvictChat: Bool,
-        protectedKeys: Set<String> = []
-    ) -> [String] {
-        let candidates = entries
-            .filter { $0.key != activeKey && !protectedKeys.contains($0.key) && (mayEvictChat || $0.mode != .chat) }
-            .sorted { lhs, rhs in
-                if (lhs.mode == .chat) != (rhs.mode == .chat) { return rhs.mode == .chat }
-                return lhs.lastUsed < rhs.lastUsed
-            }
-        let excess = max(0, entries.count - max(0, keeping))
-        return candidates.prefix(excess).map(\.key)
-    }
 
     /// Evicts down to `keeping` runtimes, asking each would-be victim whether a chat is mid-run
     /// and sparing it if so. When every candidate is busy the pool stays over its cap, however

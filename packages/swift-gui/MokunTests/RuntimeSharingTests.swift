@@ -620,3 +620,51 @@ final class RuntimeReplacementTests: XCTestCase {
         XCTAssertEqual(manager.state, .running)
     }
 }
+
+/// The warm chat runtime moves to the project that is opened; it is not ended for it.
+@MainActor
+final class WarmChatRuntimeTests: XCTestCase {
+    private let garden = URL(fileURLWithPath: "/tmp/mokun-warm-garden")
+    private let kitchen = URL(fileURLWithPath: "/tmp/mokun-warm-kitchen")
+    private let listed = (
+        status: 200,
+        body: #"{"id":"a","result":{"records":[{"id":"kitchen","rootPath":"/tmp/mokun-warm-kitchen"}]}}"#
+    )
+    private var child: Process?
+    private var runtime: AnsweringRuntime?
+
+    override func tearDown() async throws {
+        if let child, child.isRunning { child.terminate() }
+        runtime?.stop()
+    }
+
+    private func warm(_ answers: [(status: Int, body: String)]) throws -> (RuntimeManager, RuntimeManager.PooledRuntime) {
+        let process = try sleepingChild()
+        let answering = AnsweringRuntime(answers)
+        (child, runtime) = (process, answering)
+        let key = RuntimeManager.poolKey(workspace: garden, mode: .chat)
+        let pooled = RuntimeManager.PooledRuntime(
+            key: key, workspace: garden, mode: .chat, process: process, port: answering.port, token: "test-token"
+        )
+        let manager = RuntimeManager()
+        manager.pool = [key: pooled]
+        return (manager, pooled)
+    }
+
+    func testOpeningAnotherProjectKeepsTheRunningRuntime() async throws {
+        let (manager, pooled) = try warm([listed, (status: 200, body: #"{"id":"b","result":{"success":true}}"#)])
+        await manager.launch(workspace: kitchen, mode: .chat)
+        XCTAssertEqual(child?.isRunning, true)
+        XCTAssertEqual(manager.state, .running)
+        XCTAssertEqual(manager.port, pooled.port)
+        XCTAssertEqual(manager.currentWorkspace, kitchen)
+        XCTAssertEqual(pooled.served, kitchen)
+    }
+
+    func testARuntimeThatCannotMoveDoesNotServeTheProject() async throws {
+        let (manager, pooled) = try warm([listed, (status: 200, body: #"{"id":"b","result":{"success":false}}"#)])
+        let moved = await manager.serve(kitchen, on: pooled)
+        XCTAssertFalse(moved)
+        XCTAssertEqual(pooled.served, garden)
+    }
+}
