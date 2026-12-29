@@ -11,29 +11,35 @@ afterEach(cleanup);
 describe("DesignModelPicker", () => {
   it("shows the level designs run at and saves a pick for designs on that model", async () => {
     let level = "low";
-    const setDesignThinkingMode = vi.fn(async (mode: string) => {
-      level = mode;
+    const command = vi.fn(async (_method: string, params: { mode: string }) => {
+      level = params.mode;
+      return { kind: "done", result: { success: true } };
     });
+    const chatStore = {
+      command,
+      executeRaw: async () => ({
+        kind: "ok",
+        result: {
+          controllable: true,
+          levels: [
+            { id: "low", label: "Low" },
+            { id: "high", label: "High" }
+          ],
+          designLevelId: level
+        }
+      })
+    };
     const commands = {
       settings: { activeModel: "harbour-7b", availableModels: ["harbour-7b"] },
       activeProvider: "opencodego",
       modelOptions: [{ provider: "opencodego", model: "harbour-7b" }],
-      selectModel: vi.fn(),
-      loadThinkingVariants: async () => ({
-        controllable: true,
-        levels: [
-          { id: "low", label: "Low" },
-          { id: "high", label: "High" }
-        ],
-        helpText: "",
-        designLevelId: level
-      }),
-      setDesignThinkingMode
+      selectModel: vi.fn()
     } as unknown as AppCommands;
     render(
       <ModelTriggerLayoutProvider layout="field">
         <DesignModelPicker
           theme="light"
+          chatStore={chatStore as never}
           view={INITIAL_CHAT_STORE_VIEW as never}
           commands={commands}
           openProviders={() => {}}
@@ -44,8 +50,9 @@ describe("DesignModelPicker", () => {
     fireEvent.click(screen.getByRole("radio", { name: "High" }));
 
     await waitFor(() => expect(screen.getByText(/· High$/)).toBeTruthy());
-    expect(setDesignThinkingMode).toHaveBeenCalledWith("high", {
-      modelId: "harbour-7b",
+    expect(command).toHaveBeenCalledWith("setChatThinkingMode", {
+      mode: "high",
+      designModel: "harbour-7b",
       provider: "opencodego"
     });
   });

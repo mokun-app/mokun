@@ -479,6 +479,7 @@
 		DS5A09B /* DeckThumbnailLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DS5A09F /* DeckThumbnailLoader.swift */; };
 		DSGNBPG1 /* DesignBlueprintGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNBPG2 /* DesignBlueprintGrid.swift */; };
 		DSGNBRD01A /* Services/MokunAPIService+DesignBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNBRD01B /* Services/MokunAPIService+DesignBoard.swift */; };
+		DSGNTHK01A /* Services/MokunAPIService+DesignThinking.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNTHK01B /* Services/MokunAPIService+DesignThinking.swift */; };
 		DSGNBRD02A /* DesignTabStore+Board.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNBRD02B /* DesignTabStore+Board.swift */; };
 		DSGNBRD03A /* DesignBoardStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNBRD03B /* DesignBoardStore.swift */; };
 		DSGNFLW01A /* DesignFlowOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNFLW01B /* DesignFlowOrder.swift */; };
@@ -1758,6 +1759,7 @@
 		DS5A09F /* DeckThumbnailLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckThumbnailLoader.swift; sourceTree = "<group>"; };
 		DSGNBPG2 /* DesignBlueprintGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignBlueprintGrid.swift; sourceTree = "<group>"; };
 		DSGNBRD01B /* Services/MokunAPIService+DesignBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+DesignBoard.swift"; sourceTree = "<group>"; };
+		DSGNTHK01B /* Services/MokunAPIService+DesignThinking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+DesignThinking.swift"; sourceTree = "<group>"; };
 		DSGNBRD02B /* DesignTabStore+Board.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DesignTabStore+Board.swift"; sourceTree = "<group>"; };
 		DSGNBRD03B /* DesignBoardStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignBoardStore.swift; sourceTree = "<group>"; };
 		DSGNFLW01B /* DesignFlowOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignFlowOrder.swift; sourceTree = "<group>"; };
@@ -2751,6 +2753,7 @@
 				DVT00008 /* Services/MokunAPIService+BrowserDevtools.swift */,
 				DSGNTAB22 /* Services/MokunAPIService+Design.swift */,
 				DSGNBRD01B /* Services/MokunAPIService+DesignBoard.swift */,
+				DSGNTHK01B /* Services/MokunAPIService+DesignThinking.swift */,
 				P18R06B /* Services/MokunAPIService+DesignRefine.swift */,
 				P18R05B /* Services/DesignRefineClient.swift */,
 				NATPRV08B /* Services/DesignPreviewSchemeHandler.swift */,
@@ -4222,6 +4225,7 @@
 				P14CDFM1 /* DesignCommentForm.swift in Sources */,
 				DSGNTAB21 /* Services/MokunAPIService+Design.swift in Sources */,
 				DSGNBRD01A /* Services/MokunAPIService+DesignBoard.swift in Sources */,
+				DSGNTHK01A /* Services/MokunAPIService+DesignThinking.swift in Sources */,
 				P18R06A /* Services/MokunAPIService+DesignRefine.swift in Sources */,
 				P18R05A /* Services/DesignRefineClient.swift in Sources */,
 				NATPRV08A /* Services/DesignPreviewSchemeHandler.swift in Sources */,

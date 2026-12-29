@@ -194,7 +194,7 @@ struct DesignModelChip: View {
                                 levels: thinking.levels, selected: level, capabilities: thinking,
                                 isSaving: isSaving, onSelect: pickThinking
                             )
-                            Divider()
+                            MokunDivider()
                         }
                         ComposerModelsPopover(
                             groups: settings.catalogGroups(

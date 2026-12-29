@@ -5,26 +5,28 @@
  * model store. The thinking level is the one designs on that model run at.
  */
 
-import { useCallback, useEffect, useState, type JSX } from "react";
-import type { ShellChatView } from "../application/chat-store.js";
+import { useEffect, useState, type JSX } from "react";
+import type { ChatStore, ShellChatView } from "../application/chat-store.js";
+import { ComposerProfileProvider } from "../features/chat/composer-profile.js";
+import { requireDone } from "../application/command-outcome.js";
 import { showToast } from "../application/toast-store.js";
 import {
   ComposerModelThinkingPicker,
   type ThinkingChoice
 } from "../features/chat/ComposerModelThinkingPicker.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
+import { readModelThinking } from "../domain/model-thinking.js";
 import { unknownErrorMessage } from "../domain/unknown-error.js";
 import type { AppCommands } from "./use-app-commands.js";
 
-type ThinkingCommands = Pick<AppCommands, "loadThinkingVariants" | "setDesignThinkingMode">;
+type ThinkingStore = Pick<ChatStore, "command" | "executeRaw">;
 
 /** The model's levels with the one designs run at; undefined while unknown or when the model fixes it. */
 function useDesignThinking(
-  commands: ThinkingCommands,
+  chatStore: ThinkingStore,
   modelId: string | null,
   provider: string | null
 ): ThinkingChoice | undefined {
-  const { loadThinkingVariants, setDesignThinkingMode } = commands;
   const [choice, setChoice] = useState<ThinkingChoice | undefined>(undefined);
   const [saved, setSaved] = useState(0);
   useEffect(() => {
@@ -33,33 +35,36 @@ function useDesignThinking(
       setChoice(undefined);
       return;
     }
-    void loadThinkingVariants({ modelId, ...(provider ? { provider } : {}) }).then((loaded) => {
+    const target = { modelId, ...(provider ? { provider } : {}) };
+    void chatStore.executeRaw("getThinkingVariants", target).then((outcome) => {
       if (!current) return;
+      const thinking = outcome.kind === "ok" ? readModelThinking(outcome.result) : null;
       setChoice(
-        loaded?.controllable && loaded.designLevelId
-          ? { variants: loaded.levels, mode: loaded.designLevelId }
+        thinking?.designLevelId
+          ? { variants: thinking.levels, mode: thinking.designLevelId }
           : undefined
       );
     });
     return () => {
       current = false;
     };
-  }, [loadThinkingVariants, modelId, provider, saved]);
-  const onSelect = useCallback(
-    (level: string) => {
-      if (!modelId) return;
-      setDesignThinkingMode(level, { modelId, ...(provider ? { provider } : {}) }).then(
-        () => setSaved((count) => count + 1),
-        (cause: unknown) => showToast(unknownErrorMessage(cause), { isError: true })
-      );
-    },
-    [setDesignThinkingMode, modelId, provider]
-  );
-  return choice ? { ...choice, onSelect } : undefined;
+  }, [chatStore, modelId, provider, saved]);
+  const onSelect = async (mode: string): Promise<void> => {
+    if (!modelId) return;
+    try {
+      const target = { designModel: modelId, ...(provider ? { provider } : {}) };
+      requireDone(await chatStore.command("setChatThinkingMode", { mode, ...target }));
+      setSaved((count) => count + 1);
+    } catch (cause) {
+      showToast(unknownErrorMessage(cause), { isError: true });
+    }
+  };
+  return choice ? { ...choice, onSelect: (mode) => void onSelect(mode) } : undefined;
 }
 
 export function DesignModelPicker(props: {
   theme: ThemeMode;
+  chatStore: ThinkingStore;
   view: ShellChatView;
   commands: AppCommands;
   openProviders: () => void;
@@ -67,18 +72,20 @@ export function DesignModelPicker(props: {
   const { view, commands } = props;
   const activeModel = commands.settings.activeModel ?? view.models.activeModel;
   const activeProvider = view.models.activeProvider ?? commands.activeProvider;
-  const thinking = useDesignThinking(commands, activeModel ?? null, activeProvider ?? null);
+  const thinking = useDesignThinking(props.chatStore, activeModel ?? null, activeProvider ?? null);
   return (
-    <ComposerModelThinkingPicker
-      mode={props.theme}
-      activeModel={activeModel}
-      activeProvider={activeProvider}
-      availableModels={commands.settings.availableModels}
-      modelOptions={commands.modelOptions}
-      onSelectModel={(model, provider) => void commands.selectModel(model, provider)}
-      onOpenProviders={props.openProviders}
-      thinking={thinking}
-      popoverSide="bottom"
-    />
+    <ComposerProfileProvider profile="design">
+      <ComposerModelThinkingPicker
+        mode={props.theme}
+        activeModel={activeModel}
+        activeProvider={activeProvider}
+        availableModels={commands.settings.availableModels}
+        modelOptions={commands.modelOptions}
+        onSelectModel={(model, provider) => void commands.selectModel(model, provider)}
+        onOpenProviders={props.openProviders}
+        thinking={thinking}
+        popoverSide="bottom"
+      />
+    </ComposerProfileProvider>
   );
 }

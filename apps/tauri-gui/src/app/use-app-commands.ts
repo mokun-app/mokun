@@ -145,15 +145,8 @@ export interface AppCommands extends SettingsExtrasCommands {
     controllable: boolean;
     levels: Array<{ id: string; label: string }>;
     helpText: string;
-    /** The level a design on that model runs at. */
-    designLevelId: string | null;
   } | null>;
   setThinkingMode: (mode: string) => Promise<void>;
-  /** The level new designs on a model start with; no chat is touched. */
-  setDesignThinkingMode: (
-    mode: string,
-    target: { modelId: string; provider?: string }
-  ) => Promise<void>;
   attachmentActions: ChatAttachmentActions;
   /** Starts a chat from a start screen (in a project, when named) with what was typed, picked and staged. */
   startChat: (request: StartRequest, target?: { chatProjectId?: string }) => Promise<void>;

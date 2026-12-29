@@ -16,6 +16,8 @@ export interface ModelThinkingView {
   levels: ThinkingLevelView[];
   /** The level the model runs at when nothing is chosen; "" when it names none. */
   defaultLevelId: string;
+  /** The level a design on the model runs at; absent when the model has no choice. */
+  designLevelId?: string;
 }
 
 /** A `getThinkingVariants` result; null for a malformed payload. */
@@ -29,6 +31,7 @@ export function readModelThinking(result: unknown): ModelThinkingView | null {
         ? [{ id: level.id, label: level.label }]
         : []
     ),
-    defaultLevelId: typeof result.defaultLevelId === "string" ? result.defaultLevelId : ""
+    defaultLevelId: typeof result.defaultLevelId === "string" ? result.defaultLevelId : "",
+    ...(typeof result.designLevelId === "string" ? { designLevelId: result.designLevelId } : {})
   };
 }

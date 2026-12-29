@@ -24,11 +24,11 @@ import {
 } from "../application/design-shell.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import { DesignChatHeader } from "../features/design/DesignChatHeader.js";
-import { ComposerProfileProvider } from "../features/chat/composer-profile.js";
 import { DesignBriefEcho } from "../features/design/DesignBriefEcho.js";
 import { DesignContextStart } from "../features/design/DesignContextStart.js";
 import { DesignSystemPicker } from "../features/design/DesignSystemPicker.js";
 import { isCurrentDesignSystem } from "../domain/design-catalog.js";
+import { ComposerProfileProvider } from "../features/chat/composer-profile.js";
 import { SurfaceModeSwitcher } from "../features/shell/SurfaceModeSwitcher.js";
 import { saveArtifactExport } from "../infrastructure/tauri/design-bridge.js";
 import { desktopBridgeAvailable } from "../infrastructure/tauri/desktop-bridge.js";
@@ -136,14 +136,13 @@ export function useDesignSurface(input: {
     exportArtifact: saveArtifactExport,
     selectSession: commands.selectSession,
     modelPicker: (
-      <ComposerProfileProvider profile="design">
-        <DesignModelPicker
-          theme={shell.theme}
-          view={view}
-          commands={commands}
-          openProviders={() => openProviderPane(input.openSettings, { kind: "allModels" })}
-        />
-      </ComposerProfileProvider>
+      <DesignModelPicker
+        theme={shell.theme}
+        chatStore={chatStore}
+        view={view}
+        commands={commands}
+        openProviders={() => openProviderPane(input.openSettings, { kind: "allModels" })}
+      />
     ),
     adoptReference: commands.attachmentActions.adoptAdmitted,
     setProvisional: commands.attachmentActions.setProvisional,

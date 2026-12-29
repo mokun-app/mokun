@@ -25,6 +25,7 @@ import type { McpServerListEntry } from "@mokun/runtime";
 import { memoryEnabledFor, projectOf, projectRootOf } from "@mokun/runtime";
 import { projectSettingsFor } from "@mokun/runtime";
 import type { SessionScope } from "./session-scope.js";
+import { thinkingSurfaceOf } from "./thinking-surface.js";
 import { mainConnectionOf, mainPickOf } from "@mokun/runtime";
 
 export interface ConnectorHealth {
@@ -68,14 +69,13 @@ export function appStatusFor(ctx: GuiRuntimeContext, scope: SessionScope): AppSt
   const settings = projectSettingsFor(ctx, root);
   const pick = mainPickOf(ctx, scope.store);
   const turnedOff = projectDisabled(ctx, root);
-  const project = projectOf(ctx, scope);
   const thinking = pick.model
     ? resolveTurnThinkingMode(
         scope.store.getState(),
         appThinkingModeForModel(
           settings,
           { modelId: pick.model, provider: pick.provider },
-          project.designProject ? "design" : "chat"
+          thinkingSurfaceOf(ctx, scope)
         )
       )
     : undefined;
@@ -98,7 +98,7 @@ export function appStatusFor(ctx: GuiRuntimeContext, scope: SessionScope): AppSt
     approvalMode,
     ...(settings.shellOsSandboxMode ? { sandbox: settings.shellOsSandboxMode } : {}),
     ...(settings.writeReviewMode ? { writeReview: settings.writeReviewMode } : {}),
-    memory: memoryEnabledFor(ctx, project),
+    memory: memoryEnabledFor(ctx, projectOf(ctx, scope)),
     skills: {
       enabled: settings.skillsEnabled,
       installed: scope.skillService.listMeta().filter((skill) => skill.source !== "builtin").length,

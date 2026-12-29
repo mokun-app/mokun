@@ -78,7 +78,11 @@ export {
   type ChatThinkingCapabilities,
   type ThinkingLevel
 } from "./models/chat-thinking-capabilities.js";
-export { appThinkingModeForModel, resolveTurnThinkingMode } from "./agent/thinking-mode-config.js";
+export {
+  appThinkingModeForModel,
+  resolveTurnThinkingMode,
+  type ThinkingSurface
+} from "./agent/thinking-mode-config.js";
 export {
   resolveThinkingVariants,
   resolveThinkingWireFromLevel,

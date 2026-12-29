@@ -36,7 +36,7 @@ import { FolderManifestCache } from "@mokun/runtime";
 import { foregroundEmbedOf } from "./foreground-embed.js";
 import type { SessionScope } from "./session-scope.js";
 import { getEffectiveWorkspaceRoot } from "./session-worktree-wiring.js";
-import { projectOf } from "@mokun/runtime";
+import { thinkingSurfaceOf } from "./thinking-surface.js";
 import { applyEffectiveShellSandbox } from "./shell-sandbox-wiring.js";
 import { seedCodegraphAutoAttach } from "@mokun/runtime";
 import { attachToolImage } from "./attachment-wiring.js";
@@ -153,11 +153,7 @@ export function buildSessionController(
     getCavemanLevel: () => ctx.settings.cavemanLevel ?? "off",
     getPersonalization: () => personalizationOf(ctx.settings),
     getChatThinkingMode: (model) =>
-      appThinkingModeForModel(
-        ctx.settings,
-        model,
-        projectOf(ctx, scope).designProject ? "design" : "chat"
-      ),
+      appThinkingModeForModel(ctx.settings, model, thinkingSurfaceOf(ctx, scope)),
     getImagePolicy: () => ({
       ...DEFAULT_IMAGE_BUDGET_POLICY,
       maxImageSizeBytes: (ctx.settings.maxImageSizeMb ?? 20) * 1024 * 1024
