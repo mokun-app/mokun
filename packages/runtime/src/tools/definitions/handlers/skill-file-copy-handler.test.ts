@@ -71,7 +71,7 @@ describe("read_skill_file starter copy in the page listing", () => {
 
   afterEach(() => resetStarterCopiesForTests());
 
-  it("lists a copied references/ starter only once its bytes change; a template example at once", async () => {
+  it("lists a copied starter page, reference or template, only once it is the user's", async () => {
     const skill = skillPackage("design-demo", {
       "references/stage.html": "<title>Placeholder</title><p>starter</p>",
       "templates/atelier/example.html": "<title>Atelier</title><p>example</p>"
@@ -99,7 +99,7 @@ describe("read_skill_file starter copy in the page listing", () => {
     expect(listed()).toEqual(["artifacts/film/film.html"]);
 
     copySkillPackagePath(skill, "templates/atelier/example.html", "artifacts/site/site.html", ctx);
-    expect(listed()).toContain("artifacts/site/site.html");
+    expect(listed()).not.toContain("artifacts/site/site.html");
   });
 });
 

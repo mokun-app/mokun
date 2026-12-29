@@ -25,7 +25,7 @@ import { pageFileDrift, readSystemSync, type SystemDrift } from "../design/desig
 import { pageSystemCopiesWrittenAt } from "../design/design-system-page-copy.js";
 import { pageHasSound } from "../tools/artifact/artifact-motion-sound.js";
 import { isMotionOutputType, pageHasMotion } from "../tools/artifact/artifact-motion-detect.js";
-import { isUntouchedStarterCopy } from "../design/design-starter-copy-check.js";
+import { isStarterPage } from "../design/design-starter-copy-check.js";
 import { latinEquivalentCutIndex } from "../utils/text-segmentation.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { type Lineage } from "../tools/artifact/artifact-lineage.js";
@@ -225,7 +225,7 @@ export function listChatArtifactPreviews(
     path.join(sessionRoot, CHAT_ARTIFACTS_DIR),
     CHAT_ARTIFACTS_DIR,
     (abs, ref, stat) => {
-      if (PREVIEWABLE.test(ref) && !isUntouchedStarterCopy(abs))
+      if (PREVIEWABLE.test(ref) && !isStarterPage(abs))
         found.push({ abs, ref, unit: promotionUnit(ref) ?? ref, stat });
     },
     (ref) => ref.split("/").includes(DEPENDENCY_DIR)

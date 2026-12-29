@@ -23,7 +23,7 @@ import { normalizeSkillRelativePath } from "../../../skills/skill-path-resolve.j
 import { type SkillPathLookup } from "../../../utils/skill-grant-roots.js";
 import { planFolderCopy, skillFolderFiles } from "../../../skills/skill-folder-copy-plan.js";
 import { skillPathFailureMessage } from "../../../skills/skill-path-suggest.js";
-import { isStarterSource, noteStarterCopy } from "../../../design/design-starter-copy-check.js";
+import { isStarterCopy, noteStarterCopy } from "../../../design/design-starter-copy-check.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../../utils/unknown-error.js";
 import { CheckpointRefusedError } from "./tool-write-context.js";
 import {
@@ -203,8 +203,7 @@ export function copySkillPackagePath(
       written.push(displayGrantedPath(pair.to, target));
     }
     const digest = singleFileDigest(pairs);
-    if (digest.sha256 && pairs[0] && isStarterSource(rel))
-      noteStarterCopy(pairs[0].to, digest.sha256);
+    for (const pair of pairs) if (isStarterCopy(rel, pair.to)) noteStarterCopy(pair.to, rel);
     return JSON.stringify({
       success: true,
       copied: isFolder ? `${rel}/ (${written.length} files)` : rel,

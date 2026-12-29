@@ -25,7 +25,11 @@ import {
   streamedArguments,
   streamedEditsOf
 } from "../design/design-draft-edit.js";
-import { isUntouchedStarterCopy } from "../design/design-starter-copy-check.js";
+import {
+  isStarterDraft,
+  isStarterPage,
+  settleStarterCopies
+} from "../design/design-starter-copy-check.js";
 import { hasVisiblePartialContent, repairPartialHtml } from "../design/design-draft-html.js";
 import {
   type DraftMode,
@@ -51,7 +55,10 @@ export interface DesignDraftStep {
   revision: number;
   /** When this write's first draft was published (ms since epoch). */
   startedAt: number;
-  /** The served draft renders something; false while the page is only a head or an unfinished script. */
+  /**
+   * The served draft renders something of the user's own; false while the page is only a head or an
+   * unfinished script, or still shows the starter it was copied from.
+   */
   visible: boolean;
   /** Length of the source streamed so far (the file before an append included). */
   chars: number;
@@ -263,16 +270,18 @@ export class DesignPageDraft {
       if (entry.published?.visible) entry.published = { ...entry.published, visible: false };
       return;
     }
-    entry.source = source;
     const repaired = repairPartialHtml(source);
+    const starter = isStarterDraft(path.join(this.rootOfEntry(entry), ref), repaired);
+    // An edit's source is the whole page, so while it is still the starter its end is the starter's.
+    entry.source = starter && entry.mode !== "replace" ? null : source;
     let revision = entry.published?.revision ?? 0;
     if (repaired !== entry.html && hasVisiblePartialContent(repaired)) {
       entry.html = repaired;
       revision = ++this.revision;
-      this.reportFirstVisible(entry, ref, now);
     }
     const previous = entry.published;
-    const visible = entry.html !== null;
+    const visible = entry.html !== null && !starter;
+    if (visible) this.reportFirstVisible(entry, ref, now);
     if (
       previous &&
       previous.revision === revision &&
@@ -297,8 +306,13 @@ export class DesignPageDraft {
     this.options.onFirstVisible({
       at,
       mode: entry.mode,
-      pageExisted: fs.existsSync(abs) && !isUntouchedStarterCopy(abs)
+      pageExisted: fs.existsSync(abs) && !isStarterPage(abs)
     });
+  }
+
+  /** The run ended: the copied starters it edited count as pages from now on. */
+  settleStarters(): void {
+    settleStarterCopies(rootOf(this.options));
   }
 
   /** The repaired draft of a page, newest first among writes to the same ref; null without one. */

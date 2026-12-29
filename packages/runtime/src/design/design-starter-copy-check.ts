@@ -1,10 +1,16 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { currentObservedToolResults } from "../utils/tool-call-context.js";
 import { noteSuppressedError } from "../utils/unknown-error.js";
 import { isRecord } from "../utils/unknown-record.js";
+import {
+  readStarterContent,
+  showsStarterContent,
+  starterSlideIndexes,
+  type StarterContent
+} from "./design-starter-content.js";
 
 /**
  * A skill starter copied with `read_skill_file … to` and then left untouched
@@ -24,11 +30,21 @@ interface StarterCopy {
 const reportedByRun = new WeakMap<object, Set<string>>();
 
 /**
- * Starter pages copied into a chat and not yet edited, by real path. The
- * copy's bytes are a placeholder, not the user's page: the page listing and
- * the draft timing treat the file as absent until its bytes change.
+ * Starter pages copied into a chat, by real path. While a page still shows the
+ * starter's content it is a placeholder, not the user's page: the page listing
+ * and the preview draft treat it as absent. An edited copy stops being tracked
+ * when its run ends (`settleStarterCopies`): from then on it is the result.
  */
-const untouchedStarters = new Map<string, string>();
+interface TrackedStarter {
+  /** Out of `templates/`: a finished design, which may be wanted exactly as it is. */
+  template: boolean;
+  sha256: string;
+  content: StarterContent;
+  /** The answer for the file's current bytes, so listings do not reparse them. */
+  seen?: { mtimeMs: number; size: number; starter: boolean };
+}
+
+const trackedStarters = new Map<string, TrackedStarter>();
 /** @provenance cap */
 const MAX_TRACKED_STARTERS = 64;
 
@@ -41,35 +57,92 @@ function realPathOrNull(abs: string): string | null {
   }
 }
 
-/** Whether `read_skill_file` copied `sourceRel` as a page starter (an HTML file of the skill's `references/`). */
-export function isStarterSource(sourceRel: string): boolean {
-  return /^references\/.+\.html?$/i.test(sourceRel);
-}
-
-/** Remember a fresh starter copy at `abs` whose source bytes hash to `sha256`. */
-export function noteStarterCopy(abs: string, sha256: string): void {
-  const real = realPathOrNull(abs);
-  if (real === null) return;
-  if (untouchedStarters.size >= MAX_TRACKED_STARTERS && !untouchedStarters.has(real)) {
-    const oldest = untouchedStarters.keys().next().value;
-    if (oldest !== undefined) untouchedStarters.delete(oldest);
+function textOfFile(abs: string): string | null {
+  try {
+    return readFileSync(abs, "utf8");
+  } catch (error) {
+    noteSuppressedError("design-starter-copy-check.read", error, "best-effort");
+    return null;
   }
-  untouchedStarters.set(real, sha256);
 }
 
-/** The file at `abs` is a starter copy whose bytes still equal the source's. */
-export function isUntouchedStarterCopy(abs: string): boolean {
-  if (untouchedStarters.size === 0) return false;
+/**
+ * Whether `read_skill_file` copying from `sourceRel` (a file or folder of the
+ * skill) to `to` places a page starter: an HTML page out of the skill's
+ * `references/` or `templates/`.
+ */
+export function isStarterCopy(sourceRel: string, to: string): boolean {
+  return /^(references|templates)\//i.test(`${sourceRel}/`) && /\.html?$/i.test(to);
+}
+
+/** Remember a fresh starter copy at `abs` of the skill's `sourceRel` (its bytes are the source's). */
+export function noteStarterCopy(abs: string, sourceRel: string): void {
   const real = realPathOrNull(abs);
-  const expected = real === null ? undefined : untouchedStarters.get(real);
-  if (real === null || expected === undefined) return false;
-  if (digestOf(real) === expected) return true;
-  untouchedStarters.delete(real);
-  return false;
+  const sha256 = real === null ? null : digestOf(real);
+  const text = real === null ? null : textOfFile(real);
+  if (real === null || sha256 === null || text === null) return;
+  if (trackedStarters.size >= MAX_TRACKED_STARTERS && !trackedStarters.has(real)) {
+    const oldest = trackedStarters.keys().next().value;
+    if (oldest !== undefined) trackedStarters.delete(oldest);
+  }
+  const template = /^templates\//i.test(`${sourceRel}/`);
+  trackedStarters.set(real, { template, sha256, content: readStarterContent(text) });
+}
+
+function tracked(abs: string): { real: string; entry: TrackedStarter } | null {
+  if (trackedStarters.size === 0) return null;
+  const real = realPathOrNull(abs);
+  const entry = real === null ? undefined : trackedStarters.get(real);
+  return real === null || entry === undefined ? null : { real, entry };
+}
+
+/** The file at `abs` is a copied starter that still shows the starter's content. */
+export function isStarterPage(abs: string): boolean {
+  const found = tracked(abs);
+  if (!found) return false;
+  const { real, entry } = found;
+  const stat = statSync(real);
+  if (entry.seen?.mtimeMs === stat.mtimeMs && entry.seen.size === stat.size) {
+    return entry.seen.starter;
+  }
+  const text = textOfFile(real);
+  const starter =
+    digestOf(real) === entry.sha256 || (text !== null && showsStarterContent(entry.content, text));
+  entry.seen = { mtimeMs: stat.mtimeMs, size: stat.size, starter };
+  return starter;
+}
+
+/** Like `isStarterPage`, for a state of the page at `abs` that is not on disk (a draft). */
+export function isStarterDraft(abs: string, html: string): boolean {
+  const found = tracked(abs);
+  return found !== null && showsStarterContent(found.entry.content, html);
+}
+
+/** The slide positions of the deck at `abs` that are still the starter's; empty for any other page. */
+export function starterSlidesOf(abs: string): Set<number> {
+  const found = tracked(abs);
+  const text = found ? textOfFile(found.real) : null;
+  return found && text !== null ? starterSlideIndexes(found.entry.content, text) : new Set();
+}
+
+/**
+ * A run under `root` ended: what it edited is the user's page now, whatever it
+ * kept of the starter, and so is a template it left as it is. An untouched
+ * reference shell stays hidden.
+ */
+export function settleStarterCopies(root: string): void {
+  const realRoot = realPathOrNull(root);
+  if (realRoot === null) return;
+  for (const [real, entry] of trackedStarters) {
+    if (!real.startsWith(`${realRoot}${path.sep}`)) continue;
+    if (entry.template || digestOf(real) !== entry.sha256) {
+      trackedStarters.delete(real);
+    }
+  }
 }
 
 export function resetStarterCopiesForTests(): void {
-  untouchedStarters.clear();
+  trackedStarters.clear();
 }
 
 /** Single-file copies made earlier in this conversation, keyed by absolute path (the latest copy wins). */

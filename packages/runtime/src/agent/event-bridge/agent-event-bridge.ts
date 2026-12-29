@@ -279,6 +279,7 @@ export class AgentEventBridge {
 
   /** Persist live steps onto the turn-final assistant at user-submit completion. */
   public finalizeUserTurnPresentation(terminalPhase: TurnTerminalPhase = "completed"): void {
+    this.designDraft?.settleStarters();
     finalizeUserTurnPresentation(this.store, this.liveTurnTracker, terminalPhase);
   }
 

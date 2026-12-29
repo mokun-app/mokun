@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -284,7 +283,7 @@ describe("DesignPageDraft", () => {
     const abs = path.join(root, path_);
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, "<title>Placeholder</title><p>starter</p>");
-    noteStarterCopy(abs, createHash("sha256").update(fs.readFileSync(abs)).digest("hex"));
+    noteStarterCopy(abs, "references/shell.html");
     const seen: unknown[] = [];
     const draft = new DesignPageDraft({
       chatRoot: root,

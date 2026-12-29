@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { isUntouchedStarterCopy } from "../design/design-starter-copy-check.js";
+import { isStarterPage } from "../design/design-starter-copy-check.js";
 import { type Lineage } from "../tools/artifact/artifact-lineage.js";
 import { readEntryLineages } from "../tools/artifact/artifact-lineage-entries.js";
 import { promotionUnit, walkFiles } from "./chat-files.js";
@@ -37,7 +37,7 @@ const PREVIEWABLE = /\.html?$/i;
 const DEPENDENCY_DIR = "node_modules";
 
 function previewable(abs: string, ref: string): boolean {
-  return PREVIEWABLE.test(ref) && !isUntouchedStarterCopy(abs);
+  return PREVIEWABLE.test(ref) && !isStarterPage(abs);
 }
 
 /** The pages of the units chat `sessionRoot` kept and still finds in the library, under the refs it knew. */
