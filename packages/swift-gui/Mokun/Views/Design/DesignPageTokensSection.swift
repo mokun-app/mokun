@@ -70,7 +70,7 @@ struct DesignTokenNumber {
 }
 
 /// Reads the page's tokens and declared controls while the page is the panel's subject (no element picked),
-/// again after each write of it; leaving ends the read.
+/// again after each write of it and when its session ended under it (a comparison opened); leaving ends the read.
 struct DesignPageTokenReading: ViewModifier {
     let store: DesignEditStore
     /// The page's last write.
@@ -84,6 +84,9 @@ struct DesignPageTokenReading: ViewModifier {
     func body(content: Content) -> some View {
         content
             .task(id: ReadKey(page: store.page, written: written)) { await store.startTweaks() }
+            .onChange(of: store.mode) { _, mode in
+                if mode == .off { Task { await store.startTweaks() } }
+            }
             .onDisappear { if store.mode == .tweaking { store.end() } }
     }
 }

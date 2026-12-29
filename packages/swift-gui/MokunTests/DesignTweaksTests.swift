@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Mokun
 
@@ -133,6 +134,25 @@ final class DesignTweaksTests: XCTestCase {
         store.edits.setPage(sessionId: "s1", ref: "artifacts/a/a.html")
         await store.edits.startTweaks()
         return store
+    }
+
+    func testThePagesStyleIsReadAgainWhenItsSessionEndsUnderThePanel() async throws {
+        let client = DesignClientFake()
+        let store = try await openFineTune(client)
+        let panel = NSHostingView(rootView: Color.clear.modifier(DesignPageTokenReading(store: store.edits, written: 1)))
+        // A view's tasks and observations run only in a window on screen: nearly transparent, never key.
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 40, height: 40), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.alphaValue = 0.01
+        window.ignoresMouseEvents = true
+        window.contentView = panel
+        window.orderFrontRegardless()
+        defer { window.close() }
+        try await Task.sleep(for: .milliseconds(300))
+        store.endActionsOnCurrentFile()
+        XCTAssertTrue(store.edits.tokens.isEmpty)
+        await waitUntil("the page's style") { store.edits.mode == .tweaking && !store.edits.tokens.isEmpty }
+        withExtendedLifetime(client) {}
     }
 
     func testFineTuneShowsDeclaredControlsFirstAndCountsThem() async throws {
