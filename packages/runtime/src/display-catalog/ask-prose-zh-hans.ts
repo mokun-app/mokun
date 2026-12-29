@@ -285,6 +285,7 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.skill_hook.deny": "不要运行",
   "ask.card.title_blocked": "此操作已被阻止",
   "ask.card.title_outside_write": "在项目外写入",
+  "ask.card.title_outside_read": "在项目外读取",
   "ask.card.title_approval": "需要批准",
   "ask.card.title_batch": "应用 {count} 项更改？",
   "ask.card.mode_why": "批准模式：编辑前询问",
@@ -313,6 +314,7 @@ export const ASK_PROSE_ZH_HANS: AskProseTable = {
   "ask.card.always_mcp_tool": "此工具：{tool}",
   "ask.card.always_mode": "在此聊天中允许编辑",
   "ask.card.help_path": "始终允许在 {folder} 中写入",
+  "ask.card.help_path_read": "始终允许在 {folder} 中读取",
   "ask.card.help_chat": "仅在本次聊天中允许 {label}，不保存规则，聊天结束即失效。",
   "ask.card.help_on": "在 {label} 上始终允许",
   "ask.card.help_browser":

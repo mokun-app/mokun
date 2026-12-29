@@ -163,6 +163,9 @@ export async function askUserBeforeRun(input: {
           : undefined;
       return controller.ask(toolCall, reason, lifecycle, {
         ...(rememberablePathPrefix ? { rememberablePathPrefix } : {}),
+        ...(rememberablePathPrefix && subjectAccess === "read"
+          ? { readsOutside: true as const }
+          : {}),
         ...(requestedBy ? { requestedBy } : {}),
         ...(forcedDialog ? { forceDialog: true } : {}),
         ...(reasonPhrase ? { reasonPhrase } : {}),

@@ -314,6 +314,7 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.skill_hook.deny": "No ejecutarlos",
   "ask.card.title_blocked": "Esta acción está bloqueada",
   "ask.card.title_outside_write": "Escritura fuera del proyecto",
+  "ask.card.title_outside_read": "Lectura fuera del proyecto",
   "ask.card.title_approval": "Se necesita aprobación",
   "ask.card.title_batch": "¿Aplicar {count} cambios?",
   "ask.card.mode_why": "Modo de aprobación: Preguntar antes de editar",
@@ -343,6 +344,7 @@ export const ASK_PROSE_ES: AskProseTable = {
   "ask.card.always_mcp_tool": "Esta herramienta: {tool}",
   "ask.card.always_mode": "Permitir ediciones en este chat",
   "ask.card.help_path": "Permitir siempre escrituras en {folder}",
+  "ask.card.help_path_read": "Permitir siempre lecturas en {folder}",
   "ask.card.help_chat":
     "Permitir {label} solo en este chat. No se guarda nada; termina con el chat.",
   "ask.card.help_on": "Permitir siempre en {label}",

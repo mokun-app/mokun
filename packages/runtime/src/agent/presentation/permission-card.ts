@@ -54,7 +54,11 @@ function titlePhrase(ask: PendingAsk): DisplayPhrase {
   }
   if (ask.batch) return phrase("ask.card.title_batch", { count: ask.batch.toolCallIds.length });
   if (ask.safetyLevel === "secret_write") return phrase("ask.card.title_blocked");
-  if (ask.rememberPathPrefix) return phrase("ask.card.title_outside_write");
+  if (ask.rememberPathPrefix) {
+    return phrase(
+      ask.readsOutside ? "ask.card.title_outside_read" : "ask.card.title_outside_write"
+    );
+  }
   if (isMcpTool(ask.toolName)) return phrase("ask.card.title_approval");
   if (ask.toolName === "browser") return phrase("ask.card.title_browser");
   if (isShellTaskInput(ask.toolName)) return phrase("ask.card.title_stdin");
@@ -218,7 +222,7 @@ function alwaysOptionPhrases(ask: PendingAsk): PermissionAlwaysOptionPhrases[] {
       kind: "path",
       value: folder,
       label: phrase("ask.card.always_path", { folder }),
-      help: phrase("ask.card.help_path", { folder })
+      help: phrase(ask.readsOutside ? "ask.card.help_path_read" : "ask.card.help_path", { folder })
     });
   }
   if (ask.rememberRule) {

@@ -309,6 +309,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.skill_hook.deny": "実行しない",
   "ask.card.title_blocked": "この操作はブロックされています",
   "ask.card.title_outside_write": "プロジェクト外への書き込み",
+  "ask.card.title_outside_read": "プロジェクト外の読み取り",
   "ask.card.title_approval": "承認が必要",
   "ask.card.title_batch": "{count} 件の変更を適用しますか？",
   "ask.card.mode_why": "承認モード：編集前に確認",
@@ -338,6 +339,7 @@ export const ASK_PROSE_JA: AskProseTable = {
   "ask.card.always_mcp_tool": "このツール：{tool}",
   "ask.card.always_mode": "このチャットで編集を許可",
   "ask.card.help_path": "{folder} への書き込みを常に許可",
+  "ask.card.help_path_read": "{folder} の読み取りを常に許可",
   "ask.card.help_chat":
     "このチャットでのみ {label} を許可します。設定は保存されず、チャット終了とともに無効になります。",
   "ask.card.help_on": "{label} で常に許可",

@@ -26,6 +26,7 @@ export type PermissionAskContext = {
   /** The permission plane's question for this call, offers included: parked as it is. */
   prompt: PermissionAskPrompt;
   /** The approval mode alone asks: the dialog may offer switching the chat to accept-edits. */
+  readsOutside?: true;
   modeOnly?: true;
   /** One question for these calls (the first is the asking call). */
   batch?: { toolCallIds: string[] };
@@ -46,6 +47,7 @@ export function parkPermissionAskDialog(
     lifecycle?: PermissionAskLifecycle;
     requestedBy?: { id: string; name: string };
     forced?: boolean;
+    readsOutside?: true;
     modeOnly?: boolean;
     batch?: { toolCallIds: string[] };
     diff?: string;
@@ -91,6 +93,7 @@ export function parkPermissionAskDialog(
         ...(prompt.rememberPathPrefix ? { rememberPathPrefix: prompt.rememberPathPrefix } : {}),
         ...(input.requestedBy ? { requestedBy: input.requestedBy } : {}),
         ...(input.forced ? { forced: true } : {}),
+        ...(input.readsOutside ? { readsOutside: true as const } : {}),
         ...(input.modeOnly ? { modeOnly: true } : {}),
         ...(input.batch ? { batch: input.batch } : {}),
         ...(input.diff ? { diff: input.diff } : {}),
@@ -116,6 +119,7 @@ export async function resolveGuiPermissionAsk(
     ...(lifecycle ? { lifecycle } : {}),
     ...(askContext.requestedBy ? { requestedBy: askContext.requestedBy } : {}),
     ...(askContext.forceDialog ? { forced: true } : {}),
+    ...(askContext.readsOutside ? { readsOutside: true as const } : {}),
     ...(askContext.modeOnly ? { modeOnly: true } : {}),
     ...(askContext.batch ? { batch: askContext.batch } : {}),
     ...(askContext.diff ? { diff: askContext.diff } : {})

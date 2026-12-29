@@ -225,11 +225,13 @@ export interface AgentState {
         safetyWarning?: string;
         safetyLevel?: import("./permission-types.js").ShellSafetyLevel;
         /**
-         * Folder the dialog may offer as "always allow" — set only for a write
+         * Folder the dialog may offer as "always allow" — set only for a call
          * that left the workspace. Answering once is what makes the path
          * boundary an ASK rather than a refusal.
          */
         rememberPathPrefix?: string;
+        /** The call only reads there; the card says so instead of naming a write. */
+        readsOutside?: true;
         /** The sub-agent that made the call; absent for the main agent's own calls. */
         requestedBy?: { id: string; name: string };
         /**

@@ -303,6 +303,7 @@ export const ASK_PROSE_EN = {
   "ask.skill_hook.deny": "Don't run them",
   "ask.card.title_blocked": "This action is blocked",
   "ask.card.title_outside_write": "Write outside the project",
+  "ask.card.title_outside_read": "Read outside the project",
   "ask.card.title_approval": "Approval needed",
   "ask.card.title_batch": "Apply {count} changes?",
   "ask.card.mode_why": "Approval mode: Ask before edits",
@@ -331,6 +332,7 @@ export const ASK_PROSE_EN = {
   "ask.card.always_mcp_tool": "This tool: {tool}",
   "ask.card.always_mode": "Allow edits in this chat",
   "ask.card.help_path": "Always allow writes in {folder}",
+  "ask.card.help_path_read": "Always allow reading in {folder}",
   "ask.card.help_chat":
     "Allow {label} for this chat only. Nothing is saved; it ends with the chat.",
   "ask.card.help_on": "Always allow this on {label}",

@@ -211,6 +211,32 @@ describe("path boundary is an ASK the middleware owns (audit B4)", () => {
     expect(offered).toBe("/Users/me/notes");
   });
 
+  it("tells the dialog whether a path outside the project is read or written", async () => {
+    const asked: unknown[] = [];
+    const middleware = createPermissionMiddleware(
+      new PermissionPolicyEngine([]),
+      {
+        ask: async (_call, _reason, _lifecycle, context) => {
+          asked.push(context?.readsOutside === true);
+          return true;
+        }
+      },
+      { workspace_read: "low", workspace_create: "low" },
+      undefined,
+      undefined,
+      undefined,
+      "/Users/me/project"
+    );
+    const call = (name: string) => ({
+      id: name,
+      type: "function" as const,
+      function: { name, arguments: JSON.stringify({ path: "/Users/me/notes/b.md", content: "" }) }
+    });
+    await middleware(async () => "ok")!(call("workspace_read"));
+    await middleware(async () => "ok")!(call("workspace_create"));
+    expect(asked).toEqual([true, false]);
+  });
+
   it("prompts for a skill file copy by its destination and never for the plain read", async () => {
     const asked: string[] = [];
     const middleware = createPermissionMiddleware(

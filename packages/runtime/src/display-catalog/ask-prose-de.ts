@@ -318,6 +318,7 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.skill_hook.deny": "Nicht ausführen",
   "ask.card.title_blocked": "Diese Aktion ist blockiert",
   "ask.card.title_outside_write": "Schreiben außerhalb des Projekts",
+  "ask.card.title_outside_read": "Lesen außerhalb des Projekts",
   "ask.card.title_approval": "Freigabe nötig",
   "ask.card.title_batch": "{count} Änderungen anwenden?",
   "ask.card.mode_why": "Freigabemodus: Vor Änderungen fragen",
@@ -347,6 +348,7 @@ export const ASK_PROSE_DE: AskProseTable = {
   "ask.card.always_mcp_tool": "Dieses Tool: {tool}",
   "ask.card.always_mode": "Änderungen in diesem Chat erlauben",
   "ask.card.help_path": "Schreibzugriffe in {folder} immer erlauben",
+  "ask.card.help_path_read": "Lesezugriffe in {folder} immer erlauben",
   "ask.card.help_chat":
     "{label} nur in diesem Chat erlauben. Die Freigabe wird nicht gespeichert und endet mit diesem Chat.",
   "ask.card.help_on": "Auf {label} immer erlauben",

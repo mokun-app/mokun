@@ -119,6 +119,16 @@ describe("permission card title, tool label and preview", () => {
     ]);
   });
 
+  it("names a read outside the project as one, in its title and its remembered answer", () => {
+    const view = card({
+      toolName: "workspace_read",
+      rememberPathPrefix: "/data/in",
+      readsOutside: true
+    });
+    expect(view.title).toBe("Read outside the project");
+    expect(view.alwaysOptions[0]?.help).toBe("Always allow reading in /data/in");
+  });
+
   it("offers the folder of a write outside the project", () => {
     const view = card({ toolName: "workspace_write", rememberPathPrefix: "/data/out" });
     expect(view.title).toBe("Write outside the project");

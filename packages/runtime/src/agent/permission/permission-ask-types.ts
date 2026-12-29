@@ -198,6 +198,8 @@ export interface PermissionController {
        */
       prompt: PermissionAskPrompt;
       /** The approval mode alone asks (accept-edits would run the call): the dialog may offer switching the chat to it. */
+      /** The remembered folder is only read (`AgentState.pendingPermission.readsOutside`). */
+      readsOutside?: true;
       modeOnly?: true;
       /** One question for these calls (the first is `toolCall`); `prompt` already lists them. */
       batch?: { toolCallIds: string[] };
