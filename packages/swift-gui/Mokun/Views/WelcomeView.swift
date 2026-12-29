@@ -50,7 +50,8 @@ struct WelcomeView: View {
             appState.dismissModal()
         }
         .onChange(of: appState.presentedModal) { _, modal in
-            if modal == .settings { openSettings() }
+            // A warm runtime is up before this page has left the window; from then on the dialog is the shell's.
+            if modal == .settings, runtimeManager.state != .running { openSettings() }
         }
     }
 

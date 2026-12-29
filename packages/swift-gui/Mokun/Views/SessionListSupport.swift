@@ -388,10 +388,10 @@ struct SessionListWiring: ViewModifier {
                 viewModel.handleWorkspaceRootChange(apiService: apiService)
                 viewModel.recomputeRows(apiService: apiService)
             }
-            .onChange(of: apiService.displayedSessionId) { _, newId in
+            .onChange(of: apiService.displayedSessionId) { oldId, newId in
                 guard isActive, let id = newId else { return }
                 appState.selectedSessionId = id
-                appState.dismissModal()
+                if oldId != nil { appState.dismissModal() } // the first chat after a connect is no switch
                 // Selection must not invent recency — only refresh metadata/titles.
                 viewModel.scheduleLoadSessions(apiService: apiService, force: true)
             }

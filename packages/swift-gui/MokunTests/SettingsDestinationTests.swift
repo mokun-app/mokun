@@ -137,6 +137,43 @@ final class SettingsDestinationTests: XCTestCase {
         state.presentSettings(.voice)
         try await waitUntil("the command reaches the launch") { runtime.errorMessage != nil }
         XCTAssertNil(state.presentedModal, "nothing waits invisibly for a space that did not open")
+
+        // A warm runtime: the page is still in the window when the space is up and shows its dialog.
+        runtime.state = .running
+        state.presentSettings(.voice)
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(state.presentedModal, .settings, "the page leaves the shell's dialog alone")
+    }
+
+    /// The chat list closes dialogs when another chat is shown. The first chat after a connect is no switch.
+    @MainActor
+    func testTheFirstChatAfterAConnectLeavesADialogOpen() async throws {
+        let state = MokunAppState()
+        let service = MokunAPIService.shared
+        service.settleOptimisticSwitch()
+        service.currentState = nil
+        defer { service.currentState = nil }
+        func show(_ id: String) throws {
+            var chat = try JSONDecoder().decode(AgentState.self, from: PreviewFixtures.data(named: "state"))
+            chat.sessionId = id
+            service.currentState = chat
+        }
+        let list = Color.clear.modifier(SessionListWiring(viewModel: SessionListViewModel()))
+            .environment(state)
+            .environment(service)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: list)
+        window.orderFrontRegardless()
+        defer { window.close() }
+        try await Task.sleep(for: .milliseconds(100))
+
+        state.presentSettings(.voice)
+        try show("s1")
+        try await waitUntil("the list follows the first chat") { state.selectedSessionId == "s1" }
+        XCTAssertEqual(state.presentedModal, .settings)
+        try show("s2")
+        try await waitUntil("another chat closes the dialog") { state.selectedSessionId == "s2" && state.presentedModal == nil }
     }
 
     @MainActor
