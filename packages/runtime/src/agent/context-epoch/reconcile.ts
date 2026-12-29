@@ -51,18 +51,14 @@ function isBaselineSource(source: ContextSource<unknown>): boolean {
   return (source.placement ?? "baseline") === "baseline";
 }
 
-/** The values the baseline text carries; every other value was only told in history. */
-export function baselineSnapshot(
-  registry: ContextSourceRegistry,
-  snapshot: ContextSnapshot
+/** The values of `keys`: what the baseline text carries, not what was only told in history. */
+export function pickSnapshot(
+  snapshot: ContextSnapshot,
+  keys: ReadonlySet<ContextSourceKey>
 ): ContextSnapshot {
-  const values: Record<ContextSourceKey, unknown> = {};
-  for (const source of registry.ordered()) {
-    if (isBaselineSource(source) && source.key in snapshot.values) {
-      values[source.key] = snapshot.values[source.key];
-    }
-  }
-  return { values };
+  return {
+    values: Object.fromEntries(Object.entries(snapshot.values).filter(([key]) => keys.has(key)))
+  };
 }
 
 function buildBaseline(

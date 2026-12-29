@@ -19,6 +19,7 @@ const finish = (): ChatCompletionChunk => ({
 /** A real controller over a recording gateway: msg0 is what the model is served. */
 function harness() {
   const served: string[] = [];
+  const requests: string[][] = [];
   let personalization: PersonalizationSettings = { ...DEFAULT_PERSONALIZATION };
   const store = new AgentStore({ activeModel: "test", providerHealth: "healthy" });
   const controller = new AgentController(store, {
@@ -27,6 +28,7 @@ function harness() {
         messages: Array<{ role: string; content?: unknown }>;
       }) {
         const first = request.messages[0];
+        requests.push(request.messages.map((message) => String(message.content)));
         if (first?.role === "system") served.push(String(first.content));
         yield chunk("Done.");
         yield finish();
@@ -36,7 +38,7 @@ function harness() {
       getModelForRole: async (role: string) => ({ role, modelId: "test", source: "default" })
     } as never,
     workspaceRoot: makeTempDirSync("mokun-msg0-baseline-"),
-    getWorkspaceSummary: () => "[MOKUN_CHAT_MODE]\nchat project",
+    getWorkspaceSummary: () => "[MOKUN_CHAT_MODE]\nChat project: Bakery",
     getPersonalization: () => personalization,
     docsyncManager: {} as never,
     executeBuiltinTool: async () => ""
@@ -44,6 +46,7 @@ function harness() {
   return {
     controller,
     served,
+    requests,
     setPersonalization: (next: Partial<PersonalizationSettings>) => {
       personalization = { ...DEFAULT_PERSONALIZATION, ...next };
     }
@@ -85,5 +88,14 @@ describe("msg0 carries the current Context Epoch baseline", () => {
     const msg0 = run.served.at(-1)!;
     expect(msg0).toContain("Tomas restores clocks.");
     expect(msg0).not.toContain("Maren builds model railways.");
+  });
+
+  it("names the chat project once, behind the system prompt", async () => {
+    const run = harness();
+    await run.controller.sendComposer("hello");
+    const [msg0, ...rest] = run.requests.at(-1)!;
+    expect(msg0).not.toContain("Chat project: Bakery");
+    expect(msg0).not.toMatch(/^(CHAT STORAGE|WORKSPACE):/m);
+    expect(rest.filter((text) => text.includes("Chat project: Bakery"))).toHaveLength(1);
   });
 });

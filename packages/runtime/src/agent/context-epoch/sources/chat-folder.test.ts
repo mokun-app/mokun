@@ -108,6 +108,11 @@ describe("mokun/chat-folder", () => {
       .ordered()
       .filter((entry) => entry.placement === "chat")
       .map((entry) => entry.key);
-    expect(chatSources.slice(0, 3)).toEqual(["mokun/date", "mokun/chat-folder", "mokun/folder"]);
+    expect(chatSources.slice(0, 4)).toEqual([
+      "mokun/env",
+      "mokun/date",
+      "mokun/chat-folder",
+      "mokun/folder"
+    ]);
   });
 });

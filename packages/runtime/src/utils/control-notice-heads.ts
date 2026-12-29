@@ -20,6 +20,7 @@ export const HARNESS_NOTICE_HEADS: readonly string[] = [
   "BLOCKED",
   "CHAT ARTIFACT WRITE LEDGER",
   "CHAT FOLDER",
+  "CHAT STORAGE",
   "CURRENT DATE",
   "THINKING MODE",
   "MOKUN ARTIFACT ROUTING",
@@ -79,6 +80,7 @@ export const HARNESS_NOTICE_HEADS: readonly string[] = [
   "WEB COLLECTION MODE",
   "WORKING FOLDER",
   "WORKPLAN",
+  "WORKSPACE FACTS",
   "WORKSPACE OCCUPANCY",
   "WORKSPACE WRITE LEDGER",
   "WRITE STRUCTURE"
@@ -124,6 +126,7 @@ export const NOTICE_HEAD_TRAITS: Readonly<Record<string, NoticeHeadTraits>> = {
   "BEHAVIORAL BUG REPORT": { signal: "recovery", context: true },
   "CHAT ARTIFACT WRITE LEDGER": { context: true },
   "CHAT FOLDER": { context: true, perChat: true },
+  "CHAT STORAGE": { context: true, perChat: true },
   "CURRENT DATE": { context: true, perChat: true },
   "CONTEXT BUDGET": { volatility: 2, echo: true },
   "DESIGN QUICK EDIT": { context: true },
@@ -139,6 +142,7 @@ export const NOTICE_HEAD_TRAITS: Readonly<Record<string, NoticeHeadTraits>> = {
   "TURN EFFICIENCY": { signal: "optimization_nudge" },
   "WEB COLLECTION MODE": { signal: "recovery", echo: true },
   WORKPLAN: { volatility: 1, context: true },
+  "WORKSPACE FACTS": { context: true, perChat: true },
   "WORKSPACE OCCUPANCY": { context: true },
   "WORKSPACE WRITE LEDGER": { context: true }
 };

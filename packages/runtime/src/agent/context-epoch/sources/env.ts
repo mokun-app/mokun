@@ -7,8 +7,8 @@ export const MOKUN_ENV_KEY = "mokun/env";
 export type EnvSourceValue = ContextEpochEnvInput;
 
 function renderEnvBlock(value: EnvSourceValue): string {
-  const label = value.surface === "chat" ? "CHAT STORAGE" : "WORKSPACE";
-  return `${label}:\n${value.workspaceSummary}`;
+  const head = value.surface === "chat" ? "[CHAT STORAGE]" : "[WORKSPACE FACTS]";
+  return `${head}\n${value.workspaceSummary}`;
 }
 
 /**
@@ -41,6 +41,9 @@ export function createEnvContextSource(store: AmbientInputStore) {
   return defineContextSource<EnvSourceValue>({
     key: MOKUN_ENV_KEY,
     required: true,
+    // The project's name, path and tree differ between chats, and a template that
+    // renders the tools after the system prompt would read them all again behind it.
+    placement: "chat",
     serialize: (value) => ({
       workspaceSummary: value.workspaceSummary,
       cwd: value.cwd,

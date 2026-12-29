@@ -26,9 +26,9 @@ import {
   type PersistedContextEpoch
 } from "../../sessions/context-epoch-persist.js";
 import {
-  baselineSnapshot,
   createEmptyContextSnapshot,
   initializeContextEpoch,
+  pickSnapshot,
   reconcileContextEpoch,
   replaceContextEpoch
 } from "./reconcile.js";
@@ -73,6 +73,12 @@ export class ContextEpochController {
   private epochId: string | null = null;
   private baseline = "";
   private snapshot: ContextSnapshot = createEmptyContextSnapshot();
+  /**
+   * The sources whose value stands in the baseline text. Kept with the epoch, not
+   * read from the registry: a stored baseline may carry a source that is told in
+   * history today.
+   */
+  private baselineKeys: ReadonlySet<string> = new Set();
   private replacePending = false;
   private initialized = false;
   /** History may still hold some of the notices about to be told again. */
@@ -126,7 +132,7 @@ export class ContextEpochController {
    * tells every history value again (one still present verbatim is skipped).
    */
   restateHistoryValues(): void {
-    this.snapshot = baselineSnapshot(this.registry, this.snapshot);
+    this.snapshot = pickSnapshot(this.snapshot, this.baselineKeys);
     this.restating = true;
   }
 
@@ -135,6 +141,7 @@ export class ContextEpochController {
     this.epochId = null;
     this.baseline = "";
     this.snapshot = createEmptyContextSnapshot();
+    this.baselineKeys = new Set();
     this.replacePending = false;
     this.initialized = false;
     this.restating = false;
@@ -149,7 +156,7 @@ export class ContextEpochController {
       schemaVersion: CONTEXT_EPOCH_PERSIST_SCHEMA_VERSION,
       epochId: this.epochId,
       baseline: this.baseline,
-      snapshot: baselineSnapshot(this.registry, this.snapshot),
+      snapshot: pickSnapshot(this.snapshot, this.baselineKeys),
       ...(this.replacePending ? { replacePending: true } : {}),
       ...(this.opening ? { opening: this.opening } : {})
     };
@@ -167,6 +174,7 @@ export class ContextEpochController {
     this.opening = value.opening ?? null;
     this.restored = this.opening !== null;
     this.snapshot = { values: { ...this.opening?.values, ...value.snapshot.values } };
+    this.baselineKeys = new Set(Object.keys(value.snapshot.values));
     const baselineMissing = !value.baseline.trim();
     const hasSnapshotValues = Object.keys(value.snapshot.values).length > 0;
     this.replacePending = Boolean(value.replacePending) || (baselineMissing && hasSnapshotValues);
@@ -195,6 +203,7 @@ export class ContextEpochController {
     this.epochId = this.createEpochId();
     this.baseline = result.baseline;
     this.snapshot = result.snapshot;
+    this.baselineKeys = new Set(Object.keys(result.snapshot.values));
     this.initialized = true;
     this.replacePending = false;
     return {
@@ -222,6 +231,7 @@ export class ContextEpochController {
     this.epochId = this.createEpochId();
     this.baseline = replaced.baseline;
     this.snapshot = replaced.snapshot;
+    this.baselineKeys = new Set(Object.keys(replaced.snapshot.values));
     this.replacePending = false;
     this.restating = true;
     return null;
@@ -236,8 +246,9 @@ export class ContextEpochController {
   }
 
   private openingOf(notices: string[]): ContextOpening {
-    const { values: inBaseline } = baselineSnapshot(this.registry, this.snapshot);
-    const told = Object.entries(this.snapshot.values).filter(([key]) => !(key in inBaseline));
+    const told = Object.entries(this.snapshot.values).filter(
+      ([key]) => !this.baselineKeys.has(key)
+    );
     return { notices, values: Object.fromEntries(told) };
   }
 

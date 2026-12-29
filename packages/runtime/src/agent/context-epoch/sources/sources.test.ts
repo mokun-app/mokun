@@ -9,10 +9,11 @@ import {
   valuesEqual
 } from "../index.js";
 import { createDateContextSource } from "./date.js";
+import { noticeTraitsOf } from "../../../utils/control-notice-heads.js";
 import { loadAppSourceValue, renderAppBlock } from "./app.js";
 
 describe("Phase 3 ambient sources (env/date)", () => {
-  it("env lands in baseline; date admits as a history notice only", async () => {
+  it("the baseline names no project; workspace facts and date admit as this chat's own notice", async () => {
     const store = new AmbientInputStore();
     const day = new Date("2026-08-07T15:00:00Z");
     store.set({
@@ -29,10 +30,7 @@ describe("Phase 3 ambient sources (env/date)", () => {
     );
     const notices: string[] = [];
     await controller.ensureInitialized();
-    expect(controller.getBaseline()).toBe(
-      `WORKSPACE:\nroot: /tmp\nproject: demo\n\n${renderAppBlock(loadAppSourceValue(null))}`
-    );
-    expect(controller.getBaseline()).not.toContain("[CURRENT DATE]");
+    expect(controller.getBaseline()).toBe(renderAppBlock(loadAppSourceValue(null)));
 
     await controller.admitAtBoundary({
       addSystemNoticeOnce(content) {
@@ -40,7 +38,12 @@ describe("Phase 3 ambient sources (env/date)", () => {
         return true;
       }
     });
-    expect(notices.some((n) => n.startsWith("[CURRENT DATE]"))).toBe(true);
+    const own = notices.at(-1)!;
+    expect(own.startsWith("[WORKSPACE FACTS]\nroot: /tmp\nproject: demo\n\n[CURRENT DATE]")).toBe(
+      true
+    );
+    // Ends the leading system run, so the tools behind it stay the same in every chat.
+    expect(noticeTraitsOf(own)?.perChat).toBe(true);
     expect(controller.getSnapshot().values[MOKUN_DATE_KEY]).toMatchObject({
       calendarDate: loadDateSourceValue(day).calendarDate
     });
@@ -100,7 +103,7 @@ describe("Phase 3 ambient sources (env/date)", () => {
     expect(valuesEqual(source, stored, { ...current, calendarDate: "2026-10-10" })).toBe(false);
   });
 
-  it("instructions join env baseline; version bump notices without baseline rewrite", async () => {
+  it("instructions land in the baseline; version bump notices without baseline rewrite", async () => {
     const store = new AmbientInputStore();
     store.set({
       now: () => new Date("2026-08-07T12:00:00Z"),
@@ -123,7 +126,7 @@ describe("Phase 3 ambient sources (env/date)", () => {
     };
     await controller.admitAtBoundary(sink);
     const baseline = controller.getBaseline();
-    expect(baseline).toContain("WORKSPACE:\ns");
+    expect(notices.some((n) => n.startsWith("[WORKSPACE FACTS]\ns"))).toBe(true);
     expect(baseline).toContain("Always use tabs.");
 
     store.set({

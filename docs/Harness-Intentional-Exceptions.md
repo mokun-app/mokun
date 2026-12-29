@@ -357,6 +357,8 @@ Informational payloads (§3). They carry facts, not corrections.
 | Head                           | Writer                                               | Content                                               |
 | ------------------------------ | ---------------------------------------------------- | ----------------------------------------------------- |
 | `[CURRENT DATE]`               | `context-epoch/sources/date.ts`                      | The day, with its UTC offset                          |
+| `[CHAT STORAGE]`               | `context-epoch/sources/env.ts`                       | The chat project, its purpose and storage             |
+| `[WORKSPACE FACTS]`            | `context-epoch/sources/env.ts`                       | The code workspace: root, git, toolchain, tree        |
 | `[CHAT FOLDER]`                | `context-epoch/sources/chat-folder.ts`               | The chat's own folder and what it kept in the project |
 | `[WORKING FOLDER]`             | `context-epoch/sources/folder.ts`                    | Attached, updated or detached working folder          |
 | `[EMAIL DRAFTS]`               | `context-epoch/sources/email-drafts.ts`              | E-mail cards as the user edited them                  |

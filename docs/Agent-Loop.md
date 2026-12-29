@@ -171,7 +171,7 @@ The prompt is a byte-stable prefix plus Context Epoch history notices. There is 
 3. **Judgment** — scope, evidence honesty, citation markers, when to ask, authority stack (`sections/judgment.ts`)
 4. **Communication** — voice, length, markdown, harness-notice silence (`sections/communication.ts`)
 5. **Tool use** — calling mechanics (`sections/tool-use.ts`)
-6. **CHAT STORAGE / WORKSPACE** — skipped when Context Epoch env owns it (`omitWorkspaceSuffix`)
+6. **CHAT STORAGE / WORKSPACE** — only for a prompt built without a Context Epoch; with one the block is a history notice (`omitWorkspaceSuffix`)
 7. **Caveman** — optional compression override
 
 Loaded skill bodies are not part of the prompt: a body is conversation content (`skills/skill-history.ts`), written once where the skill was loaded; the AVAILABLE SKILLS catalog is Epoch history.
@@ -180,7 +180,7 @@ Every doctrine has one home (`prompts/prompt-doctrine.inventory.test.ts` pins it
 
 **Context Epoch** (history notices; not a prefix rewrite):
 
-- Env: chat project facts (`buildChatWorkspaceSummary` — name, purpose, library, memory flag) or the code workspace summary; the same in every chat of a project
+- Env: chat project facts (`buildChatWorkspaceSummary` — name, purpose, library, memory flag) or the code workspace summary. Told in the chat's own notice (`[CHAT STORAGE]` / `[WORKSPACE FACTS]`), never in the prefix: a template that renders the tools after the system text would read them all again for every project
 - Instructions: `loadProjectInstructions` — `AGENTS.md` family + chat-project `instructions`; generic `default-chat` skips `~/.mokun/AGENTS.md`
 - Skill catalog, `DESIGN.md`
 - What belongs to one chat (`placement: "chat"`): the date, its own folder, then its working folder — a notice of its own that ends the opening system messages and is served in the user role, so a new chat resumes at the head an earlier one already read

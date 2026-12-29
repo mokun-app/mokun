@@ -48,9 +48,7 @@ describe("mokun/personalization source", () => {
     await withDefaults.controller.admitAtBoundary(withDefaults.sink);
     await notFed.controller.admitAtBoundary(notFed.sink);
     expect(withDefaults.controller.getBaseline()).toBe(notFed.controller.getBaseline());
-    expect(withDefaults.controller.getBaseline()).toBe(
-      `WORKSPACE:\nroot: /tmp/demo\n\n${renderAppBlock(loadAppSourceValue(null))}`
-    );
+    expect(withDefaults.controller.getBaseline()).toBe(renderAppBlock(loadAppSourceValue(null)));
     expect(withDefaults.notices).toEqual(notFed.notices);
   });
 

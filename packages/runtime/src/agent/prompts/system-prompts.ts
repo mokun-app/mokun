@@ -21,7 +21,7 @@ export interface PromptDeps {
   preferredEditFormat?: PreferredEditFormat;
   /**
    * When true, skip the WORKSPACE/CHAT STORAGE suffix — the Context Epoch
-   * env source owns that block via ambient baseline merge (choice B).
+   * env source tells that block in the chat's own history notice.
    */
   omitWorkspaceSuffix?: boolean;
 }
@@ -249,9 +249,8 @@ export function buildSystemPrompt(deps: PromptDeps): string {
 
   let systemPrompt = sections.map(normalizePromptSection).join("\n\n====\n\n");
 
-  // Workspace / chat-storage block: either here (legacy) or via Context Epoch
-  // env ambient baseline merge (omitWorkspaceSuffix). Date is never in the
-  // prefix — Context Epoch history source.
+  // The workspace / chat-storage block stands here only for a prompt built without
+  // a Context Epoch, whose env source tells it in history (as it does the date).
   if (!omitWorkspaceSuffix) {
     systemPrompt += isChatSurface
       ? `\n\nCHAT STORAGE:\n${workspaceSummary}`
