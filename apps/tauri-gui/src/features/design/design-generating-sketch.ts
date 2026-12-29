@@ -8,7 +8,12 @@
  * Mirrors Mac `DesignGeneratingSketch.swift`.
  */
 
-import { TONE_FILL, type Guide, type SketchTone } from "./design-generating-compositions.js";
+import {
+  TONE_FILL,
+  type Guide,
+  type PageKind,
+  type SketchTone
+} from "./design-generating-compositions.js";
 import type { Point, Rect, SketchKind } from "./design-generating-outline.js";
 import {
   MORPH_DURATION,
@@ -112,12 +117,13 @@ export function sketchFrame(
   rawTime: number,
   seed: number,
   aspect: number = REFERENCE_ASPECT,
-  build: number | null = null
+  build: number | null = null,
+  kind: PageKind = "unknown"
 ): SketchFrame {
   const time = Math.max(0, rawTime);
   const segment = Math.floor(time / SEGMENT_DURATION);
   const u = time - segment * SEGMENT_DURATION;
-  const plan = planFor(segment, seed, aspect);
+  const plan = planFor(segment, seed, aspect, kind);
   return {
     guides: guideMarks(plan.previous?.guides ?? [], plan.current.guides, u),
     items: sketchItems(plan, u, build),

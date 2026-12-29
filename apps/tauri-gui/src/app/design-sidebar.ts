@@ -28,6 +28,8 @@ export function designSidebar(input: {
   projectMenus: DesignProjectMenus;
   /** The runtime serves the open design's folder (a project switch is not in flight). */
   chatsReady: boolean;
+  /** Every design's chats and their status (`use-design-chat-catalog.ts`). */
+  allChats: DesignSidebar["allChats"];
   onOpen: DesignSidebar["onOpen"];
 }): DesignSidebar {
   const { pack, project, folders, projectMenus } = input;
@@ -42,6 +44,7 @@ export function designSidebar(input: {
     expanded: folders.view.expanded,
     setFolderExpanded: folders.view.setExpanded,
     chatsReady: input.chatsReady,
+    allChats: input.allChats,
     onOpen: input.onOpen,
     onMenu: projectMenus.openMenu,
     onRenameDesign: projectMenus.startRename,

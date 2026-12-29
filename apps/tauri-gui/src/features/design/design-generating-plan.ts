@@ -5,6 +5,7 @@
  */
 
 import {
+  type PageKind,
   COMPOSITIONS,
   type Composition,
   type Primitive
@@ -47,9 +48,10 @@ export interface Plan {
   appearing: number;
 }
 
-export function compositionAt(index: number, seed: number): Composition {
-  const count = COMPOSITIONS.length;
-  return COMPOSITIONS[(((index + seed) % count) + count) % count]!;
+export function compositionAt(index: number, seed: number, kind: PageKind): Composition {
+  const family = COMPOSITIONS[kind];
+  const count = family.length;
+  return family[(((index + seed) % count) + count) % count]!;
 }
 
 export const before = (plan: Plan, index: number): Primitive | undefined =>
@@ -63,20 +65,25 @@ export const taskFor = (plan: Plan, index: number): Task | undefined =>
 const PLAN_CACHE_LIMIT = 96;
 const plans = new Map<string, Plan>();
 
-export function planFor(segment: number, seed: number, aspect: number): Plan {
-  const key = `${segment}/${seed}/${Math.trunc(aspect * 1000)}`;
+export function planFor(
+  segment: number,
+  seed: number,
+  aspect: number,
+  kind: PageKind = "unknown"
+): Plan {
+  const key = `${segment}/${seed}/${kind}/${Math.trunc(aspect * 1000)}`;
   const cached = plans.get(key);
   if (cached) return cached;
-  const made = makePlan(segment, seed, aspect);
+  const made = makePlan(segment, seed, aspect, kind);
   if (plans.size > PLAN_CACHE_LIMIT) plans.clear();
   plans.set(key, made);
   return made;
 }
 
 /** The shapes new to a segment are drawn on in order at a hand's pace, unless there is too much to draw; the time left over becomes the gap between them. */
-function makePlan(segment: number, seed: number, aspect: number): Plan {
-  const current = compositionAt(segment, seed);
-  const previous = segment > 0 ? compositionAt(segment - 1, seed) : null;
+function makePlan(segment: number, seed: number, aspect: number, kind: PageKind): Plan {
+  const current = compositionAt(segment, seed, kind);
+  const previous = segment > 0 ? compositionAt(segment - 1, seed, kind) : null;
   const known = Math.min(previous?.primitives.length ?? 0, current.primitives.length);
   const order = current.primitives.map((_, index) => index).slice(known);
   const natural = order.map((index) => {

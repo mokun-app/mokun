@@ -124,6 +124,15 @@ describe("useDesignBoard", () => {
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
+  it("keeps the board on screen when it is asked for while already open", async () => {
+    const view = mount(store());
+    act(() => view.api.current?.openBoard());
+    await waitFor(() => expect(view.onFlows).toHaveBeenCalled());
+    const drawn = screen.getByRole("dialog").innerHTML;
+    act(() => view.api.current?.openBoard());
+    expect(screen.getByRole("dialog").innerHTML).toBe(drawn);
+  });
+
   it("asks again when the design's files change, and closes when the project switches", async () => {
     const fake = store();
     const view = mount(fake);

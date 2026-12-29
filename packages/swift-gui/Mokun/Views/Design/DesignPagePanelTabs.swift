@@ -32,7 +32,7 @@ struct DesignPanelChange: View {
     var body: some View {
         if store.changeShowsElement {
             ScrollView {
-                DesignEditPanel(store: store.edits)
+                DesignEditPanel(store: store.edits, selection: store)
                     .padding(12)
             }
             .scrollIndicators(.hidden)

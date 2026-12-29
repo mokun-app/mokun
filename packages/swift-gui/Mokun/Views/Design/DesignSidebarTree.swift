@@ -12,6 +12,8 @@ struct DesignSidebarTree: View {
     @Environment(MokunAPIService.self) private var apiService
     @Environment(RecentProjectsStore.self) private var recentProjects
     @State private var chats = SessionListViewModel()
+    /// Every design's chats, for the run marks of designs that are not open.
+    @State private var designChats: [SessionSummary] = []
     @State private var renamedChat: SessionSummary?
     @State private var isRenaming = false
     @State private var folderPrompt: DesignFolderPrompt?
@@ -44,6 +46,7 @@ struct DesignSidebarTree: View {
 
     var body: some View {
         let model = DesignSidebarModel.build(folders: chatProjects.designFolders, designs: chatProjects.projects)
+        let marks = runMarks
         VStack(spacing: 0) {
             HStack(spacing: 4) {
                 Button(action: { store.startDesign(inFolder: nil) }) {
@@ -68,7 +71,7 @@ struct DesignSidebarTree: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(model.folders) { entry in
-                        folderBlock(entry)
+                        folderBlock(entry, marks: marks)
                     }
                     if !model.loose.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
@@ -81,7 +84,7 @@ struct DesignSidebarTree: View {
                                     .padding(.bottom, 0)
                             }
                             ForEach(model.loose) { design in
-                                designBlock(design, rowLeft: 0, leading: DesignTreeMetrics.badgeX, fallbackColorId: nil)
+                                designBlock(design, rowLeft: 0, leading: DesignTreeMetrics.badgeX, fallbackColorId: nil, mark: marks[design.id])
                             }
                         }
                         .pointerDragTarget(Self.looseDropId, model: designDrag)
@@ -100,6 +103,10 @@ struct DesignSidebarTree: View {
             }
         }
         .modifier(SessionListWiring(viewModel: chats, isActive: openProjectId != nil))
+        .task(id: DesignSidebarAttention.reloadKey(activity: apiService.sessionActivity, unseen: apiService.unseenCompletions)) {
+            guard apiService.isConnected else { return }
+            if let rows = try? await apiService.listSessions(allProjects: true, includeDesigns: true) { designChats = rows }
+        }
         .onChange(of: openProjectId, initial: true) { _, id in
             // The design that opens (here, from the start page, after a relaunch) is never hidden in a closed folder.
             if let folderId = model.folderId(containing: id) { store.folderView.setExpanded(folderId, true) }
@@ -122,7 +129,19 @@ struct DesignSidebarTree: View {
 
     // MARK: Folders
 
-    private func folderBlock(_ entry: DesignTreeFolder) -> some View {
+    /// The open design's chats come from its own list too: a chat just started is not in the other yet.
+    private var runMarks: [String: DesignRunMark] {
+        var marks = DesignSidebarAttention.marks(
+            sessions: designChats, activity: apiService.sessionActivity, unseen: apiService.unseenCompletions,
+            openSessionId: appState.selectedSessionId)
+        if servesOpenProject, let id = openProjectId {
+            let own = DesignRunMark(status: DesignTabStore.rolledUp(chats.rows.map(status(of:))))
+            marks[id] = DesignRunMark.rollUp([marks[id] ?? DesignRunMark(), own])
+        }
+        return marks
+    }
+
+    private func folderBlock(_ entry: DesignTreeFolder, marks: [String: DesignRunMark]) -> some View {
         let isExpanded = store.folderView.isExpanded(entry.id)
         return VStack(alignment: .leading, spacing: 2) {
             DesignFolderRow(
@@ -139,7 +158,8 @@ struct DesignSidebarTree: View {
                 onRename: { folderPrompt = .rename(entry.folder) },
                 onDesignSystem: { systemFolderId = entry.id },
                 onDelete: { folderPrompt = .delete(entry.folder) },
-                isDropTarget: designDrag.target == entry.id
+                isDropTarget: designDrag.target == entry.id,
+                mark: isExpanded ? DesignRunMark() : DesignRunMark.rollUp(entry.designs.compactMap { marks[$0.id] })
             )
             .popover(isPresented: systemPanelBinding(entry.id), arrowEdge: .trailing) {
                 DesignFolderSystemPanel(folder: entry.folder) { systemFolderId = nil }
@@ -152,7 +172,8 @@ struct DesignSidebarTree: View {
                             design,
                             rowLeft: DesignTreeMetrics.designInset,
                             leading: DesignTreeMetrics.designPadding,
-                            fallbackColorId: entry.folder.color
+                            fallbackColorId: entry.folder.color,
+                            mark: marks[design.id]
                         )
                     }
                     if entry.designs.isEmpty {
@@ -204,7 +225,8 @@ struct DesignSidebarTree: View {
         _ design: ChatProject,
         rowLeft: CGFloat,
         leading: CGFloat,
-        fallbackColorId: String?
+        fallbackColorId: String?,
+        mark: DesignRunMark?
     ) -> some View {
         let isOpen = design.id == openProjectId
         return VStack(alignment: .leading, spacing: 2) {
@@ -216,7 +238,8 @@ struct DesignSidebarTree: View {
                 cover: store.catalogPreviews.covers[design.id],
                 isSelected: isOpen,
                 leading: leading,
-                status: isOpen && servesOpenProject ? DesignTabStore.rolledUp(chats.rows.map(status(of:))) : .idle
+                status: mark?.status ?? .idle,
+                isDone: mark?.isDone == true
             ) { open(design) }
             .pointerDragSource(design.id, model: designDrag, accepts: { _ in true }, onDrop: { drop(design, at: $0) })
             .modifier(DesignProjectActions(project: design))

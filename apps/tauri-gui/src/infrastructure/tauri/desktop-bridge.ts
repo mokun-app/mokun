@@ -405,12 +405,10 @@ export async function releaseMediaStream(url: string): Promise<void> {
 /**
  * Save a copy of a displayed deliverable through the native save dialog
  * (Swift `ChatCreatedFileActions.download`). Rust applies the
- * `openManagedPath` root check to the source; false when the user cancelled.
+ * `openManagedPath` root check to the source. Resolves the saved path; null when the user cancelled.
  */
-export async function saveManagedFileCopy(path: string, defaultFilename: string): Promise<boolean> {
-  const saved = await invoke<string | null>("save_managed_file_copy", { path, defaultFilename });
-  return saved !== null;
-}
+export const saveManagedFileCopy = (path: string, defaultFilename: string) =>
+  invoke<string | null>("save_managed_file_copy", { path, defaultFilename });
 
 /** Stop the owned runtime and its descendants (sidecar lifecycle owner). */
 export async function stopRuntime(connectionId: string): Promise<void> {

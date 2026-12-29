@@ -4,16 +4,20 @@
  * and a deck's presenter panel or slide strip.
  */
 
-import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { selectGenerating, type ChatStore, type ChatStoreView } from "../application/chat-store.js";
 import { useChatSelector } from "../application/chat-store-hooks.js";
 import { designWorkingLine } from "../domain/design-progress.js";
 import { chooseDraft, readDesignDrafts } from "../domain/design-draft.js";
 import { DesignPresenterPanel } from "../features/design/DesignPresenterPanel.js";
 import { DesignSlideStrip } from "../features/design/DesignSlideStrip.js";
-import type { DirectEdit } from "@mokun/runtime/design-preview-agent";
+import type { DirectEdit, SlideEdit } from "@mokun/runtime/design-preview-agent";
 import type { ThemeMode } from "../ui/theme/tokens.js";
-import type { DesignDeckSlide } from "../domain/design-presenter.js";
+import {
+  isPendingSlide,
+  slidesAsWritten,
+  type DesignDeckSlide
+} from "../domain/design-presenter.js";
 import { useDesignDeckNotes } from "./use-design-deck-notes.js";
 import { useDeckNotesPane } from "./use-design-deck-notes-pane.js";
 import { useDesignDeckThumbnails } from "./use-design-deck-thumbnails.js";
@@ -128,19 +132,26 @@ export function useDesignGenerating(
   active: boolean,
   working: boolean,
   draft: DesignDraftTarget | null,
-  frameSrc: string | null
+  frameSrc: string | null,
+  outputType?: string
 ): DesignGeneratingFacts {
   const step = useDesignWorkingLine(chatStore, active);
+  // The clock counts from the request: the live turn's own start moves when the runtime splits it.
   const select = useCallback(
     (view: ChatStoreView): number | null => {
-      const startedAt = active && selectGenerating(view) ? view.stream.liveTurn?.startedAt : null;
+      if (!active || !selectGenerating(view)) return null;
+      const request = view.stream.messages.findLast(
+        (message) => message.role === "user" && message.audience !== "control"
+      );
+      const startedAt = request?.createdAt ?? view.stream.liveTurn?.startedAt;
       return typeof startedAt === "number" && startedAt > 0 ? startedAt : null;
     },
     [active]
   );
   const startedAt = useChatSelector(chatStore, select);
   const source = useDesignDraftSource(frameSrc, draft);
-  return { working, step, startedAt, chars: draft?.chars ? draft.chars : null, source };
+  const chars = draft?.chars ? draft.chars : null;
+  return { working, step, startedAt, chars, source, outputType };
 }
 
 /** Why the verbs that act on the page wait, if they do: an earlier version on screen, else a page being written. */
@@ -272,7 +283,7 @@ export function useDesignDeckSide(input: {
   page: { sessionId: string; ref: string; modifiedAt?: number } | null;
   present: Pick<DesignPresent, "presenter" | "presenting">;
   frame: Pick<DesignFrame, "src" | "deck" | "deckGo">;
-  onReorder?: ((edit: DirectEdit) => void) | undefined;
+  onReorder?: ((edit: DirectEdit | SlideEdit) => void) | undefined;
   /** The notes cannot be edited now (a draft or an earlier version is on screen). */
   notesReadOnly?: boolean | undefined;
 }): DesignDeckSide {
@@ -284,7 +295,20 @@ export function useDesignDeckSide(input: {
     deck: frame.deck,
     deckGo: frame.deckGo
   });
-  const pictures = useDesignDeckThumbnails({ chatStore, page, slides });
+  const thumbnails = useDesignDeckThumbnails({ chatStore, page, slides });
+  const generating = useChatSelector(chatStore, selectGenerating);
+  const stripSlides = useMemo(() => slidesAsWritten(slides, generating), [slides, generating]);
+  // A starter's slide shows no picture while a run still writes the deck.
+  const pictures = useMemo(
+    () => ({
+      get: (slide: DesignDeckSlide) =>
+        isPendingSlide(slide, generating) ? null : thumbnails.get(slide),
+      request: (slide: DesignDeckSlide) => {
+        if (!isPendingSlide(slide, generating)) thumbnails.request(slide);
+      }
+    }),
+    [generating, thumbnails.get, thumbnails.request]
+  );
   const notes = useDeckNotesPane({
     chatStore,
     theme,
@@ -314,7 +338,7 @@ export function useDesignDeckSide(input: {
   return withNotes(
     <DesignSlideStrip
       mode={theme}
-      slides={slides}
+      slides={stripSlides}
       pictures={pictures}
       current={frame.deck?.index ?? null}
       onGo={(index) => frame.deckGo({ command: "goto", index })}

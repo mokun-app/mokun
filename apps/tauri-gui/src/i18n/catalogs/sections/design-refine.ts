@@ -27,7 +27,8 @@ const en = {
   },
   history: {
     undo: "Undo",
-    redo: "Redo"
+    redo: "Redo",
+    working: "Mokun is working — try again when it has finished"
   },
   quickEdit: {
     applying: "Applying…",
@@ -64,7 +65,8 @@ export const designRefine: SectionCatalogs<typeof en> = {
     },
     history: {
       undo: "Rückgängig",
-      redo: "Wiederholen"
+      redo: "Wiederholen",
+      working: "Mokun arbeitet – versuche es noch einmal, wenn es fertig ist"
     },
     quickEdit: {
       applying: "Wird angewendet…",
@@ -98,7 +100,8 @@ export const designRefine: SectionCatalogs<typeof en> = {
     },
     history: {
       undo: "Deshacer",
-      redo: "Rehacer"
+      redo: "Rehacer",
+      working: "Mokun está trabajando: inténtalo de nuevo cuando termine"
     },
     quickEdit: {
       applying: "Aplicando…",
@@ -132,7 +135,8 @@ export const designRefine: SectionCatalogs<typeof en> = {
     },
     history: {
       undo: "Annuler",
-      redo: "Rétablir"
+      redo: "Rétablir",
+      working: "Mokun travaille : réessayez quand il aura terminé"
     },
     quickEdit: {
       applying: "Application…",
@@ -166,7 +170,8 @@ export const designRefine: SectionCatalogs<typeof en> = {
     },
     history: {
       undo: "撤销",
-      redo: "重做"
+      redo: "重做",
+      working: "Mokun 正在工作——完成后再试"
     },
     quickEdit: {
       applying: "正在应用…",
@@ -200,7 +205,8 @@ export const designRefine: SectionCatalogs<typeof en> = {
     },
     history: {
       undo: "元に戻す",
-      redo: "やり直す"
+      redo: "やり直す",
+      working: "Mokun が作業中です。終わってからもう一度お試しください"
     },
     quickEdit: {
       applying: "適用中…",

@@ -250,6 +250,53 @@ final class DesignBoardTests: XCTestCase {
         XCTAssertEqual(store.preview.device.id, device, "an unknown preset leaves the device alone")
     }
 
+    func testOpeningTheBoardWithAPageOverItFallsBackToTheBoard() {
+        let home = page("artifacts/a/home.html")
+        let store = openStore(client: DesignClientFake(), pages: [home, page("artifacts/a/b.html")])
+        store.isBoardOpen = true
+        store.focusPage(page: home.id, device: nil, rect: tile)
+        store.boardZoom.settle()
+        store.isBoardOpen = true
+        XCTAssertEqual(store.boardZoom.stage, .leaving)
+        store.boardZoom.settle()
+        XCTAssertTrue(store.boardZoom.boardOwnsKeys)
+    }
+
+    func testEachDesignKeepsItsDeviceAndZoom() {
+        let store = openStore(client: DesignClientFake(), pages: [page("artifacts/a/home.html")])
+        store.setDevice("phone")
+        store.setZoom(.scale(0.5))
+        store.open("p2")
+        XCTAssertEqual(store.preview.device.id, "fit", "a design not viewed yet starts at the defaults")
+        XCTAssertEqual(store.preview.zoom, .fit)
+        store.setDevice("tablet")
+        store.open(nil)
+        store.open("p1")
+        XCTAssertEqual(store.preview.device.id, "phone")
+        XCTAssertEqual(store.preview.zoom, .scale(0.5))
+        store.open("p2")
+        XCTAssertEqual(store.preview.device.id, "tablet")
+    }
+
+    func testOpenInDesignForAPageOfTheOpenDesignShowsItWithoutADialog() {
+        let home = page("artifacts/a/home.html")
+        let other = page("artifacts/a/b.html")
+        let store = openStore(client: DesignClientFake(), pages: [home, other])
+        store.select(.design)
+        store.isBoardOpen = true
+        store.openInDesignRequest = OpenInDesignRequest(name: "b", source: .chatPage(sessionId: "s1", ref: other.ref))
+        XCTAssertNil(store.openInDesignRequest)
+        XCTAssertEqual(store.selectedPageId, other.id)
+        XCTAssertFalse(store.isBoardOpen)
+
+        store.openInDesignRequest = OpenInDesignRequest(name: "b", source: .chatPage(sessionId: "s9", ref: other.ref))
+        XCTAssertNotNil(store.openInDesignRequest, "another chat's page asks where it goes")
+        store.openInDesignRequest = nil
+        store.select(.chat)
+        store.openInDesignRequest = OpenInDesignRequest(name: "b", source: .chatPage(sessionId: "s1", ref: other.ref))
+        XCTAssertNotNil(store.openInDesignRequest, "outside the Design tab the dialog stays")
+    }
+
     func testEscClosesThePagesLayersThenTheZoomThenTheBoard() {
         let client = DesignClientFake()
         let home = page("artifacts/a/home.html")

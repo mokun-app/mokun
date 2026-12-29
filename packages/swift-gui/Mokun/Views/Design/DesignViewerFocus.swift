@@ -101,7 +101,7 @@ final class DesignViewerFocus {
               let mode = DesignPageMode.pressed(event.charactersIgnoringModifiers ?? "", hasModifiers: !held.isEmpty),
               let window = event.window,
               let host = viewer(for: window.firstResponder),
-              host.textEditing == nil,
+              !host.isTyping,
               let claim = claims.first(where: { $0.isShown && $0.host === host }),
               claim.view?.window === window,
               let onModeKey = claim.onModeKey

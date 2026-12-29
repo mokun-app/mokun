@@ -25,13 +25,13 @@ final class DesignEditChangesTests: XCTestCase {
 
     func testTheSectionsOfAKindGroupItsFieldsOnceEach() {
         let text = DesignElementKind.text.sections
-        XCTAssertEqual(text.map(\.section), [.text, .color, .spacing, .more])
+        XCTAssertEqual(text.map(\.section), [.text, .color, .spacing, .corners, .more])
         XCTAssertEqual(text.map(\.fields), [
-            [.size, .weight, .alignment], [.color], [.padding, .margin], [.radius, .gap, .layout],
+            [.size, .weight, .alignment], [.color], [.padding, .margin], [.radius], [.gap, .layout],
         ])
         let box = DesignElementKind.box.sections
-        XCTAssertEqual(box.map(\.section), [.color, .spacing, .more], "a box has no Text section")
-        XCTAssertEqual(box.map(\.fields), [[.background], [.padding, .margin], [.radius, .gap, .layout]])
+        XCTAssertEqual(box.map(\.section), [.color, .spacing, .corners, .more], "a box has no Text section")
+        XCTAssertEqual(box.map(\.fields), [[.background], [.padding, .margin], [.radius], [.gap, .layout]])
         for kind in [DesignElementKind.text, .box] {
             let all = kind.sections.flatMap(\.fields)
             XCTAssertEqual(Set(all).count, all.count, "every control is offered once")

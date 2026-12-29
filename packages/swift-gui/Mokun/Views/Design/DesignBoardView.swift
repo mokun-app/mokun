@@ -6,7 +6,7 @@ import SwiftUI
 /// double-click zooms into that page: the preview, the one live page view,
 /// shows through an opening that grows out of the tile once the page has
 /// painted (a cross-fade under Reduce Motion), and the board stays mounted and
-/// inert until Esc or the path brings it back (`DesignBoardZoom`). Blend stays where it was, in the preview bar's
+/// inert until Esc or the path brings it back (`DesignBoardZoom`). "Combine with…" lives in the preview bar's
 /// menu for the shown page. The runtime lays the board out and keeps it true to
 /// the design's pages (`getDesignBoard`), asked again whenever the files change.
 struct DesignBoardView: View {

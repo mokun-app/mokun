@@ -123,6 +123,48 @@ final class DesignCommentsTests: XCTestCase {
         XCTAssertEqual(client.updates.last?.ops, [.update(id: "c1", resolved: false)])
     }
 
+    func testAFiledNoteKeepsItsCardUntilItGoesToMokun() async throws {
+        let client = CommentsClientFake()
+        client.answers = [DesignPinsUpdate(pins: DesignPins.decode(["revision": 1, "comments": [
+            ["id": "c9", "anchor": ["selector": "h1", "label": "Heading"], "text": "shorter"]
+        ]]), conflict: false)]
+        let comments = DesignCommentsStore()
+        comments.client = client
+        comments.setTarget(sessionId: "s1", path: "artifacts/a.html")
+        comments.begin(try XCTUnwrap(DesignPinAnchor.decode(try json(anchorJSON))))
+        let saved = await comments.add(text: "shorter")
+        XCTAssertTrue(saved)
+        XCTAssertEqual(comments.filedNoteId, "c9")
+        XCTAssertNotNil(comments.pending, "the card stays")
+        XCTAssertTrue(client.sent.isEmpty, "a note alone is not sent")
+        let sent = await comments.sendFiledNote()
+        XCTAssertTrue(sent)
+        XCTAssertEqual(client.sent.map(\.pinIds), [["c9"]])
+        comments.cancelPending()
+        XCTAssertNil(comments.filedNoteId)
+    }
+
+    func testANoteBehindARunningTurnWaitsUntilItsOwnTurnStarts() async throws {
+        let client = CommentsClientFake()
+        var answer = DesignPins()
+        answer.queued = true
+        client.sendAnswer = answer
+        let comments = DesignCommentsStore()
+        comments.client = client
+        comments.setTarget(sessionId: "s1", path: "artifacts/a.html")
+        comments.turnRunning(true)
+        await comments.send(chatSessionId: "s1", pinIds: ["c1"])
+        XCTAssertEqual(comments.queuedPinIds, ["c1"])
+        XCTAssertTrue(comments.workingPinIds.isEmpty)
+        comments.turnRunning(false)
+        XCTAssertEqual(comments.queuedPinIds, ["c1"])
+        comments.turnRunning(true)
+        XCTAssertEqual(comments.workingPinIds, ["c1"])
+        XCTAssertTrue(comments.queuedPinIds.isEmpty)
+        comments.turnRunning(false)
+        XCTAssertTrue(comments.workingPinIds.isEmpty)
+    }
+
     func testOnePickOpensTheEditSessionAndTheCommentComposerBesideIt() throws {
         let comments = DesignCommentsStore()
         let edits = DesignEditStore()
@@ -342,8 +384,14 @@ final class DesignCommentsTests: XCTestCase {
         client.staleEdit = true
         await edits.flush()
         XCTAssertEqual(edits.mode, .editing, "the drafts stay")
-        XCTAssertTrue(edits.hasChanges, "a refused write leaves the change pending")
+        XCTAssertTrue(edits.hasChanges, "refused words stay with the user")
+        XCTAssertEqual(edits.draftText, "Yo")
         XCTAssertTrue(edits.error?.contains("changed in the meantime") == true)
+
+        edits.dropPending()
+        edits.setStyle("color", "#ff0000")
+        await edits.flush()
+        XCTAssertFalse(edits.hasChanges, "a refused look leaves the page")
     }
 
     func testFineTuneStaysOpenOnTheSavedValuesAndReadsBeforeItClaimsNothing() async throws {

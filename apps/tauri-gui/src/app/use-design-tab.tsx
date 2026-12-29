@@ -28,11 +28,11 @@ import type { DesignContextActions } from "../features/design/DesignContextStart
 import type { BriefFile } from "../features/design/DesignOverview.js";
 import type { DesignFolderView } from "../domain/design-folder.js";
 import type { DesignSidebar } from "../features/design/DesignSidebarTree.js";
+import { useDesignSidebar } from "./use-design-chat-catalog.js";
 import { useDesignCatalog } from "./use-design-catalog.js";
 import { useDesignSetup, type DesignSetupPort } from "./use-design-setup.js";
 import { useDesignCatalogPreviews } from "./use-design-catalog-previews.js";
 import { designPendingBrief, designProjectPage } from "./design-project-page.js";
-import { designSidebar } from "./design-sidebar.js";
 import { useDesignCreate } from "./use-design-create.js";
 import { useDesignFolders } from "./use-design-folders.js";
 import { useDesignOverview } from "./use-design-overview.js";
@@ -131,6 +131,7 @@ export interface DesignTab {
   /** `designPageId` of the shown page. */
   selectedPageId: string | null;
   selectPage: (pageId: string) => void;
+  closeBoard: () => void;
   closeProject: () => void;
   /** The brief of the open design while its chat has not shown it yet (C6); null otherwise. */
   pendingBrief: string | null;
@@ -289,18 +290,16 @@ export function useDesignTab(input: DesignTabInput): DesignTab {
     modelPicker: input.modelPicker
   });
 
-  const sidebar = shell.designTab
-    ? designSidebar({
-        pack,
-        designProjects,
-        project,
-        covers,
-        folders,
-        projectMenus: projectActions.menus,
-        chatsReady: servesProject,
-        onOpen: openProject
-      })
-    : null;
+  const sidebar = useDesignSidebar(chatStore, view, shell.designTab, {
+    pack,
+    designProjects,
+    project,
+    covers,
+    folders,
+    projectMenus: projectActions.menus,
+    chatsReady: servesProject,
+    onOpen: openProject
+  });
 
   const projectPage = designProjectPage({
     project,

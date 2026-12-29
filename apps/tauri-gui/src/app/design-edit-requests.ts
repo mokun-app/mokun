@@ -4,7 +4,7 @@
  * editor shows once some of them are written. Pure of React state.
  */
 
-import type { DirectEdit } from "@mokun/runtime/design-preview-agent";
+import type { DirectEdit, SlideEdit } from "@mokun/runtime/design-preview-agent";
 import type { ChatStore } from "../application/chat-store.js";
 import {
   readDesignTokens,
@@ -32,14 +32,20 @@ export type DesignEditRequest =
   | { kind: "tweak"; id: string; value: DesignTweakValue };
 
 /** What `editDesignPage` takes: Edit and Tweaks' requests, the page agent's gestures as they are, and an image's own writes. */
-export type DesignWrite = DesignEditRequest | DirectEdit | ImageWrite;
+export type DesignWrite = DesignEditRequest | DirectEdit | SlideEdit | ImageWrite;
 
 /**
  * The runtime's answer to one edit: a failure, or (a preview) the stylesheet
  * to show and the `<html>` attributes a tweak sets (name → value, null removes).
  */
 export type DesignEditAnswer =
-  | { error: string }
+  | {
+      error: string;
+      /** The runtime refused it (the same change would be refused again). */
+      refused?: boolean;
+      /** A `stale` refusal: the page's write time now. */
+      staleAt?: number;
+    }
   | {
       css: string | null;
       attributes?: Record<string, string | null>;
@@ -71,8 +77,15 @@ export async function requestDesignEdit(
   if (outcome.kind !== "ok") return { error: outcome.message };
   const result = outcome.result;
   if (isRecord(result) && result.success === false) {
-    if (result.code === "stale") return { error: uiText("design.edit.stale") };
+    if (result.code === "stale") {
+      return {
+        error: uiText("design.edit.stale"),
+        refused: true,
+        ...(typeof result.modifiedAtMs === "number" ? { staleAt: result.modifiedAtMs } : {})
+      };
+    }
     return {
+      refused: true,
       error:
         typeof result.error === "string" && result.error
           ? result.error
@@ -87,6 +100,37 @@ export async function requestDesignEdit(
     ...(attributes ? { attributes } : {}),
     ...(modifiedAtMs !== undefined ? { modifiedAtMs } : {})
   };
+}
+
+/**
+ * The change finds its target on a page that changed meanwhile: text names what it replaces, tokens and
+ * controls go by name, a style by an id (a positional selector may now name another element).
+ */
+export function holdsOnAnotherPage(change: DesignWrite): boolean {
+  if (change.kind === "text" || change.kind === "tokens" || change.kind === "tweak") return true;
+  if (change.kind !== "style") return false;
+  return change.selector.startsWith("#") && !change.selector.includes(":nth");
+}
+
+/**
+ * The loaded page shows this write by itself once saved: typed text is in its document, rules are in
+ * the sheet the answer carries. `seen`: the page made the gesture (a reorder from elsewhere is not in it).
+ */
+export function drawnByPage(change: DesignWrite, css: string | null, seen: boolean): boolean {
+  switch (change.kind) {
+    case "text":
+      return true;
+    case "style":
+    case "tokens":
+    case "spacing":
+    case "resize":
+    case "align":
+      return css !== null;
+    case "reorder":
+      return seen;
+    default:
+      return false;
+  }
 }
 
 /**
@@ -262,7 +306,7 @@ export async function writeDraftChanges(
   changes: readonly DesignEditRequest[],
   stillCurrent: () => boolean,
   timing?: DesignMomentTicket
-): Promise<{ written: DesignEditRequest[]; error: string | null } | null> {
+): Promise<{ written: DesignEditRequest[]; error: string | null; refused?: boolean } | null> {
   const written: DesignEditRequest[] = [];
   for (const change of changes) {
     const answer = await write(change);
@@ -272,7 +316,7 @@ export async function writeDraftChanges(
     }
     if ("error" in answer) {
       timing?.failed();
-      return { written, error: answer.error };
+      return { written, error: answer.error, ...(answer.refused ? { refused: true } : {}) };
     }
     written.push(change);
   }

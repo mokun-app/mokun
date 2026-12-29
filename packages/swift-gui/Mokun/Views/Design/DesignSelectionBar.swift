@@ -21,7 +21,8 @@ struct DesignSelectionBarLayer: View {
     @ViewBuilder
     private var barLayer: some View {
         let content = DesignSelectionBarContent.of(
-            picked: store.select.picked, collectedCount: store.select.collectedCount, isTyping: store.edits.isTyping)
+            picked: store.select.picked, collectedCount: store.select.collectedCount, isTyping: store.edits.isTyping,
+            unreachable: store.select.isPickedUnreachable)
         // An element a sentence is changing carries its tag instead of the bar.
         if let content, !isTagged(content) {
             let rect = host.selectionRect ?? (content.isCollection ? nil : store.select.pick?.rect)
@@ -32,7 +33,9 @@ struct DesignSelectionBarLayer: View {
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { barSize = $0 }
                 // Until it is measured the bar has no place to be.
                 .opacity(barSize == .zero ? 0 : 1)
-                .offset(x: placement.x, y: placement.y)
+                // Padding, not `offset`: the tooltips of the bar's icons stay where the icons are drawn.
+                .padding(.leading, placement.x)
+                .padding(.top, placement.y)
         }
     }
 
@@ -91,10 +94,15 @@ struct DesignSelectionBar: View {
     }
 
     private func hintLine(_ hint: DesignSelectionBarContent.Hint) -> some View {
-        Text(hint == .editText ? "Double-click to edit the text" : "")
+        Text(hint == .editText ? "Double-click to edit the text" : DesignElementReachText.line)
             .font(MokunType.chrome(MokunType.caption))
             .foregroundStyle(MokunTheme.inkMuted)
             .lineLimit(1)
+            // It lies over the page's own words.
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
+            .background(MokunTheme.panelBackground, in: Capsule())
+            .overlay(Capsule().stroke(MokunTheme.borderSoft, lineWidth: 1))
     }
 
     // MARK: Comment
@@ -123,4 +131,9 @@ struct DesignSelectionBar: View {
             .frame(width: 320)
         }
     }
+}
+
+/// The one line about an element the runtime cannot write to, on the bar and in the panel.
+enum DesignElementReachText {
+    static var line: LocalizedStringKey { "A script builds this element, so only Mokun can change it." }
 }

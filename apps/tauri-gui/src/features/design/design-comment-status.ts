@@ -8,22 +8,31 @@ import type { DesignPin } from "../../domain/design-catalog.js";
 import type { DesignFilmMark } from "../../domain/design-motion.js";
 
 /** The chip of a pin: not sent yet, sent, Mokun on it right now, or done. */
-export type PinStatus = "note" | "sent" | "working" | "resolved";
+export type PinStatus = "note" | "sent" | "working" | "queued" | "resolved";
 
 /**
  * A chat run is in flight: the pins of the newest send are its work. Older
  * sends were answered by earlier runs, so they stay "sent".
  */
-export function workingPinIds(pins: readonly DesignPin[], working: boolean): ReadonlySet<string> {
+export function workingPinIds(
+  pins: readonly DesignPin[],
+  working: boolean,
+  queued: ReadonlySet<string> = new Set()
+): ReadonlySet<string> {
   if (!working) return new Set();
-  const open = pins.filter((pin) => !pin.resolved && pin.sentAt);
+  const open = pins.filter((pin) => !pin.resolved && pin.sentAt && !queued.has(pin.id));
   const newest = open.reduce((latest, pin) => (pin.sentAt! > latest ? pin.sentAt! : latest), "");
   return new Set(open.filter((pin) => pin.sentAt === newest).map((pin) => pin.id));
 }
 
-export function pinStatus(pin: DesignPin, workingIds: ReadonlySet<string>): PinStatus {
+export function pinStatus(
+  pin: DesignPin,
+  workingIds: ReadonlySet<string>,
+  queued: ReadonlySet<string> = new Set()
+): PinStatus {
   if (pin.resolved) return "resolved";
   if (!pin.sentAt) return "note";
+  if (queued.has(pin.id)) return "queued";
   return workingIds.has(pin.id) ? "working" : "sent";
 }
 

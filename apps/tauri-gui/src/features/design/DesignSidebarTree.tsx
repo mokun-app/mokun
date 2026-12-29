@@ -8,12 +8,14 @@
  */
 
 import type { JSX, KeyboardEvent } from "react";
-import type { ChatProjectSummary } from "../../application/session-store.js";
+import type { SessionActivityMap } from "../../application/session-activity.js";
+import type { ChatProjectSummary, SessionSummary } from "../../application/session-store.js";
 import type { DesignCoverView } from "../../domain/design-catalog.js";
 import type { DesignFolderView } from "../../domain/design-folder.js";
 import { uiText } from "../../i18n/ui-text.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
 import { ArchiveRow, NewChatRow, SidebarSearchRow } from "../sessions/SidebarNavRow.js";
+import { designRunMarks } from "./design-run-marks.js";
 import { nextTreeRowIndex } from "./design-folder-tree.js";
 import type { DesignSidebarHeader, DesignSidebarModel } from "./design-folder-tree.js";
 import { FolderBlock, LooseSection, type TreeContext } from "./DesignSidebarBlocks.js";
@@ -42,6 +44,8 @@ export interface DesignSidebar {
   setFolderExpanded: (folderId: string, open?: boolean) => void;
   /** The runtime serves the open design's folder: its session list is the design's chats. */
   chatsReady: boolean;
+  /** Every design's chats, with their status, for the marks of designs that are not open. */
+  allChats: { sessions: SessionSummary[]; activity: SessionActivityMap };
   /** Opens a design project; null returns to the overview. */
   onOpen: (projectId: string | null) => void;
   /** A design's actions menu (right click, "…", Shift+F10) at viewport coordinates, and its rename from the keyboard. */
@@ -108,6 +112,11 @@ export function DesignSidebarTree({
     chats,
     drag,
     chatActions,
+    runMarks: designRunMarks(
+      design.allChats.sessions,
+      design.allChats.activity,
+      chats.selectedSessionId
+    ),
     activeChats: chats.sessions.filter((session) => session.archivedAt === undefined)
   };
   return (

@@ -11,7 +11,7 @@ extension ChatCanvasPane {
             if let artifact = pinnedArtifact {
                 let controls = showsPage && !showingSource && !showingChanges
                 let layout = MokunBar.canvasPage.resolve(
-                    width: headerWidth, present: [MokunAction.designShare.id])
+                    width: headerWidth, present: [MokunAction.designExport.id])
                 if offersSource && !showingChanges { sourceToggle }
                 if controls {
                     ProvenanceLink(
@@ -72,7 +72,7 @@ extension ChatCanvasPane {
                 onDevice: { canvasStore.setDevice($0, sessionId: sessionId) },
                 onZoom: { canvasStore.setZoom($0, sessionId: sessionId) }
             )
-        case MokunAction.designShare.id:
+        case MokunAction.designExport.id:
             ChatCanvasExportButton(
                 page: actionTarget,
                 formats: exportFormats(for: artifact),
@@ -229,7 +229,7 @@ extension ChatCanvasPane {
                 onDevice: { canvasStore.setDevice($0, sessionId: sessionId) },
                 onZoom: { canvasStore.setZoom($0, sessionId: sessionId) }
             )
-        case MokunAction.designShare.id:
+        case MokunAction.designExport.id:
             if let page = actionTarget {
                 let formats = exportFormats(for: artifact) ?? []
                 // `foldForm` of the canvas.page bar: Export folds into its formats as plain rows.

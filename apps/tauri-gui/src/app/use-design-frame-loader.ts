@@ -19,6 +19,7 @@ import { DESIGN_FRAME_READY_TIMEOUT_MS, designFrameSrc } from "../domain/design-
 import { unknownErrorMessage } from "../domain/unknown-error.js";
 import { uiText } from "../i18n/ui-text.js";
 import { useFrameNavigation } from "./use-design-frame-navigation.js";
+import type { DesignFrameWrites } from "../domain/design-frame-writes.js";
 
 /** Rust's staging of a page (absent without the desktop bridge). */
 export interface DesignFramePort {
@@ -35,7 +36,14 @@ export interface FrameLoaderInput {
   version: string | null;
   /** The page Mokun is writing now: shown in place of `page` while it streams; null: none. */
   draft?: { sessionId: string; ref: string; revision: number } | null | undefined;
+  /** The user is typing into the page: another writer's change of it waits. */
+  typing?: boolean | undefined;
+  /** This client's own writes, which the loaded page may already show; absent: every write loads. */
+  writes?: DesignFrameWrites | undefined;
 }
+
+/** A load of this page starts. */
+export type OnFrameOpen = (target: { sessionId: string; ref: string }) => void;
 
 /** The staged page the frame's token belongs to (the page the host opened). */
 export interface StagedFrame {
@@ -99,7 +107,7 @@ export interface FrameLoader {
   state: FrameLoadState;
 }
 
-export function useFrameLoader(input: FrameLoaderInput, onOpen: () => void): FrameLoader {
+export function useFrameLoader(input: FrameLoaderInput, onOpen: OnFrameOpen): FrameLoader {
   const [src, setSrc] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const lastScroll = useRef({ x: 0, y: 0 });
@@ -147,7 +155,7 @@ export function useFrameLoader(input: FrameLoaderInput, onOpen: () => void): Fra
       if (!to || !connection) return;
       restore.current = keepScroll ? { ...lastScroll.current } : null;
       if (!keepScroll) lastScroll.current = { x: 0, y: 0 };
-      opened.current();
+      opened.current(target);
       if (draftRevision !== null) lastDraftLoad.current = Date.now();
       showing.current = {
         connectionId: connection,

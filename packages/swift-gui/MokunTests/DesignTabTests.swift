@@ -1089,6 +1089,10 @@ final class DesignClientFake: DesignTabClient {
         if let hideFailure { throw APIError.serverError(hideFailure) }
     }
     var editFailure: String?
+    /// Runtime refusals the next writes throw, one each.
+    var editRefusals: [DesignFailure] = []
+    /// What every live preview is refused with.
+    var previewRefusal: DesignFailure?
     /// What a live preview answers per change; nil answers a plain stylesheet.
     var previewAnswer: ((DesignEditRequest) -> DesignEditAnswer)?
     var deckSlides: [DeckSlideNotes] = []
@@ -1114,6 +1118,8 @@ final class DesignClientFake: DesignTabClient {
     func editDesignPage(ref: String, edit: DesignEditRequest, preview: Bool, expectedModifiedAtMs: Double?, sessionId: String) async throws -> DesignEditAnswer {
         edited.append((edit, preview))
         if let editFailure { throw APIError.serverError(editFailure) }
+        if !preview, !editRefusals.isEmpty { throw editRefusals.removeFirst() }
+        if preview, let previewRefusal { throw previewRefusal }
         if preview, let previewAnswer { return previewAnswer(edit) }
         return preview ? DesignEditAnswer(css: "/* preview */") : DesignEditAnswer(modifiedAtMs: 2_000)
     }

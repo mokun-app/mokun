@@ -57,6 +57,8 @@ export function useFlushHandles(input: {
   close: () => void;
   setWritten: (written: WrittenDrafts) => void;
   setError: (error: string) => void;
+  /** The runtime refused a change of the open session: what it refused is taken back. */
+  onRefused: () => void;
   onWritten: (() => void) | undefined;
 }): {
   flush: () => Promise<boolean>;
@@ -79,7 +81,10 @@ export function useFlushHandles(input: {
         },
         startTiming: (changes) => beginSavePaint(input.moments, input.page, changes)
       });
-      if (!result.ok) input.setError(result.error);
+      if (!result.ok) {
+        input.setError(result.error);
+        if (result.refused && record.current === owner) input.onRefused();
+      }
       return result.ok;
     });
   const flush = (): Promise<boolean> => flushFor(record.current, () => latest.current);
@@ -208,6 +213,10 @@ export interface TypingState {
   typing: boolean;
   setEnded: (ended: boolean) => void;
   setTyping: () => void;
+  /** What a refused write takes back: `drop`, unless the user is typing. */
+  takesBack: (drop: () => void) => void;
+  /** The runtime refused a write of the open session. */
+  refused: () => void;
 }
 
 export function useTypingState(): TypingState {
@@ -218,7 +227,14 @@ export function useTypingState(): TypingState {
     setTypingState(false);
   }, []);
   const setTyping = useCallback((): void => setTypingState(true), []);
-  return { ended, typing, setEnded, setTyping };
+  // Looked up when a refusal arrives: what it takes back is what is painted then, but never the words
+  // being typed.
+  const drop = useRef<() => void>(() => undefined);
+  const takesBack = (next: () => void): void => {
+    drop.current = typing ? () => undefined : next;
+  };
+  const refused = useCallback((): void => drop.current(), []);
+  return { ended, typing, setEnded, setTyping, takesBack, refused };
 }
 
 /** The element's typing ended: `textDone` for the element its selector names, and a new pick takes it for typing again. */
@@ -226,8 +242,11 @@ export function typingActions(
   state: TypingState,
   target: { current: DesignEditTargetView | null },
   actions: Pick<DesignEdit, "beginEdit" | "adoptInlineText">
-): Pick<DesignEdit, "textDone" | "beginEdit" | "adoptInlineText"> {
+): Pick<DesignEdit, "textDone" | "beginEdit" | "adoptInlineText" | "beganTyping"> {
   return {
+    beganTyping: (selector) => {
+      if (target.current?.anchor.selector === selector) state.setTyping();
+    },
     textDone: (selector) => {
       if (target.current?.anchor.selector === selector) state.setEnded(true);
     },

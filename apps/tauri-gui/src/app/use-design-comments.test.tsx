@@ -297,3 +297,25 @@ describe("useDesignComments", () => {
     expect(result.current.error).toBe("offline");
   });
 });
+
+describe("a send that the runtime queued", () => {
+  it("keeps the pin waiting until the next turn starts", async () => {
+    const chatStore = store([], () => ({ ...sentAnswer(["cm-1"]), queued: true }));
+    const hook = renderHook(
+      ({ working }) =>
+        useDesignComments({
+          chatStore: chatStore as never,
+          sessionId: "s1",
+          pageRef: "artifacts/a.html",
+          working
+        }),
+      { initialProps: { working: true } }
+    );
+    await act(async () => void (await hook.result.current.sendPin("cm-1")));
+    expect([...hook.result.current.queued]).toEqual(["cm-1"]);
+    hook.rerender({ working: false });
+    expect([...hook.result.current.queued]).toEqual(["cm-1"]);
+    hook.rerender({ working: true });
+    await waitFor(() => expect(hook.result.current.queued.size).toBe(0));
+  });
+});

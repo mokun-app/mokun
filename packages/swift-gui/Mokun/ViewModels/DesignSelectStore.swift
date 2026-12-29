@@ -79,7 +79,11 @@ final class DesignSelectStore {
     /// What the preview shows now, sent with a reference (set by the tab store; empty by default).
     @ObservationIgnored var viewState: () -> DesignViewState = { DesignViewState() }
 
+    /// Whether the picked element can be changed by hand.
+    let reach = DesignElementReach()
+
     var hasSelection: Bool { picked != nil }
+    var isPickedUnreachable: Bool { reach.isUnreachable(picked?.anchor.selector) }
     var acceptsPicks: Bool { isPicking || (isArmed && pageMode != .operate) }
     /// A comment form is open on an element a Comment-mode click named: no selection, no bar.
     var isCommentOnly: Bool { isCommenting && picked == nil }
@@ -234,7 +238,14 @@ final class DesignSelectStore {
         pick = answer
         pickedMoment = preview?.motionMoment
         preview?.setSelection(answer.selector)
-        if let picked { edits?.begin(picked) }
+        if let picked {
+            edits?.begin(picked)
+            // What the runtime cannot write offers neither grips on the page nor typing into it.
+            reach.check(picked, page: edits?.page, client: client) { [weak self] in
+                self?.preview?.setDirectEdit(false)
+                self?.preview?.setTextEditing(nil)
+            }
+        }
         if opensComment { beginComment() }
     }
 
@@ -302,6 +313,7 @@ final class DesignSelectStore {
         collected = nil
         pickedMoment = nil
         dismissedChatReference = nil
+        reach.clear()
     }
 
     /// A page change: no bar stays on a page it was not picked on.
@@ -316,6 +328,7 @@ final class DesignSelectStore {
         pickedMoment = nil
         dismissedChatReference = nil
         error = nil
+        reach.clear()
     }
 
     func clearError() { error = nil }

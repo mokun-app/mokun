@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Spacing and layout of the picked element (Edit mode): padding, margin,
 /// corner radius, gap and display, as many of them as `controls` names. A single pixel length also
-/// gets a stepper; anything else (`12px 24px`) is edited as CSS text. The runtime decides what
-/// is accepted; the preview follows each change.
+/// gets a stepper; anything else (`12px 24px`) is edited as CSS text (`DesignLengthField`). The preview
+/// follows each change.
 struct DesignEditSpacingControls: View {
     let store: DesignEditStore
     let controls: [DesignEditControl]
@@ -12,8 +12,8 @@ struct DesignEditSpacingControls: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(controls, id: \.self) { control in
                 switch control {
-                case .padding: lengthRow(String(localized: "Padding"), property: "padding")
-                case .margin: lengthRow(String(localized: "Margin"), property: "margin")
+                case .padding: lengthRow(String(localized: "Inner spacing"), property: "padding")
+                case .margin: lengthRow(String(localized: "Outer spacing"), property: "margin")
                 case .radius: lengthRow(String(localized: "Corner radius"), property: "border-radius")
                 case .gap: lengthRow(String(localized: "Gap"), property: "gap")
                 case .layout: displayRow
@@ -27,15 +27,14 @@ struct DesignEditSpacingControls: View {
         let value = store.styleValue(property)
         return HStack(spacing: 8) {
             rowLabel(title)
-            TextField(title, text: Binding(get: { value }, set: { store.setStyle(property, $0) }))
-                .mokunTextFieldChrome(height: MokunControlSize.compactIcon)
-                .accessibilityLabel(title)
+            DesignLengthField(title: title, property: property, store: store)
             if let pixels = DesignStyleLength.pixels(value) {
                 Stepper(title, value: Binding(
                     get: { pixels },
                     set: { store.setStyle(property, DesignStyleLength.css($0)) }
                 ), in: 0...400, step: 1)
                 .labelsHidden()
+                .help(title)
             }
         }
     }

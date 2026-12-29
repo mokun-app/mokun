@@ -4,20 +4,24 @@
  * and ends a multi-selection; Cmd / Ctrl-click toggles a slide into one, Shift-click extends it by
  * a range. A drag (or Alt+↑ / Alt+↓ on a focused slide) reorders it with the direct edit `reorder`
  * on the slides' selectors; dragging one of several selected slides moves them all as one block.
+ * A focused slide: the arrows go to its neighbours, Delete removes it (or the selection); its menu
+ * duplicates and deletes (`design-slide-actions.ts`).
  * A slide without a selector stays put.
  */
 
-import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type MouseEvent } from "react";
-import type { DirectEdit } from "@mokun/runtime/design-preview-agent";
+import { useRef, useState, type JSX, type KeyboardEvent, type MouseEvent } from "react";
+import type { DirectEdit, SlideEdit } from "@mokun/runtime/design-preview-agent";
 import type { DeckSlidePictures } from "../../app/use-design-deck-thumbnails.js";
 import { markedUnder, usePointerDrag } from "../../ui/primitives/use-pointer-drag.js";
+import { DesignSlideMenu, type SlideMenuAt } from "./DesignSlideMenu.js";
 import { DesignSlideThumb } from "./DesignSlideThumb.js";
+import { useSlideActions } from "./design-slide-actions.js";
 import {
   dropPosition,
   isMovableSlide,
   clickSelection,
   dragEdit,
-  moveSlide,
+  slideTargets,
   type SlideDropPosition
 } from "../../domain/design-deck-slides.js";
 import type { DesignDeckSlide } from "../../domain/design-presenter.js";
@@ -51,8 +55,8 @@ interface SlideStripProps {
   onGo: (index: number) => void;
   /** The slides' pictures, asked for as the rows come into view. */
   pictures: DeckSlidePictures;
-  /** Writes a reorder; absent: the page cannot be edited now. */
-  onReorder?: ((edit: DirectEdit) => void) | undefined;
+  /** Writes a reorder, delete or duplicate; absent: the page cannot be edited now. */
+  onReorder?: ((edit: DirectEdit | SlideEdit) => void) | undefined;
 }
 
 /** Carries a slide's index on its row. */
@@ -114,6 +118,27 @@ function useSlideDrag(
 
 type SlideDrag = ReturnType<typeof useSlideDrag>;
 
+/** The slide's number beside its picture. */
+function SlideNumber(props: { mode: ThemeMode; number: number; shown: boolean }): JSX.Element {
+  const palette = paletteFor(props.mode);
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        minWidth: 18,
+        flexShrink: 0,
+        textAlign: "end",
+        fontVariantNumeric: "tabular-nums",
+        lineHeight: 1.2,
+        color: props.shown ? palette.accent : palette.inkMuted,
+        fontWeight: props.shown ? weights.semibold : weights.regular
+      }}
+    >
+      {props.number}
+    </span>
+  );
+}
+
 function SlideRow(props: {
   mode: ThemeMode;
   slide: DesignDeckSlide;
@@ -125,6 +150,7 @@ function SlideRow(props: {
   drag: SlideDrag;
   onClick: (event: MouseEvent<HTMLElement>, index: number) => void;
   onKeyDown: (event: KeyboardEvent<HTMLElement>, index: number) => void;
+  onMenu: (at: SlideMenuAt) => void;
 }): JSX.Element {
   const { mode, slide, shown, picked, movable, drag } = props;
   const palette = paletteFor(mode);
@@ -139,6 +165,10 @@ function SlideRow(props: {
     <li
       {...{ [SLIDE_ROW]: slide.index }}
       {...(movable ? drag.press(slide.index) : {})}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        if (movable) props.onMenu({ index: slide.index, x: event.clientX, y: event.clientY });
+      }}
       style={{
         borderRadius: radii.control,
         opacity:
@@ -174,20 +204,7 @@ function SlideRow(props: {
           background: "transparent"
         }}
       >
-        <span
-          aria-hidden="true"
-          style={{
-            minWidth: 18,
-            flexShrink: 0,
-            textAlign: "end",
-            fontVariantNumeric: "tabular-nums",
-            lineHeight: 1.2,
-            color: shown ? palette.accent : palette.inkMuted,
-            fontWeight: shown ? weights.semibold : weights.regular
-          }}
-        >
-          {slide.index + 1}
-        </span>
+        <SlideNumber mode={mode} number={slide.index + 1} shown={shown} />
         <span
           style={{
             flex: 1,
@@ -203,47 +220,38 @@ function SlideRow(props: {
   );
 }
 
-export function DesignSlideStrip(props: SlideStripProps): JSX.Element {
-  const { mode, slides, current, onReorder } = props;
-  const palette = paletteFor(mode);
+/** The strip's selection, row menu and what a click or a key does. */
+function useStripState(props: SlideStripProps) {
+  const { slides, current, onReorder } = props;
   const listRef = useRef<HTMLOListElement | null>(null);
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
-  const drag = useSlideDrag(slides, picked, onReorder, () => setPicked(new Set()));
-  // A key move follows the slide: focus and announce it once the listing shows the new order.
-  const moved = useRef<number | null>(null);
-  const [announced, setAnnounced] = useState("");
-
-  useEffect(() => {
-    const at = moved.current;
-    if (at === null) return;
-    moved.current = null;
-    listRef.current?.querySelector<HTMLElement>(`[data-slide-index="${at}"]`)?.focus();
-    setAnnounced(uiText("designSlides.movedTo", { position: at + 1 }));
-  }, [slides]);
+  const [menu, setMenu] = useState<SlideMenuAt | null>(null);
+  const clearPicked = (): void => setPicked(new Set());
+  const drag = useSlideDrag(slides, picked, onReorder, clearPicked);
+  const actions = useSlideActions({
+    slides,
+    picked,
+    clearPicked,
+    listRef,
+    onGo: props.onGo,
+    onEdit: onReorder
+  });
 
   const onClick = (event: MouseEvent<HTMLElement>, index: number): void => {
+    // WebKit leaves a clicked button unfocused; the strip's keys act on the focused slide.
+    event.currentTarget.focus();
     const keys = { toggle: event.metaKey || event.ctrlKey, extend: event.shiftKey };
     setPicked((prev) => clickSelection(prev, index, keys, current));
     if (!keys.toggle && !keys.extend) props.onGo(index);
   };
 
-  const focusSlide = (index: number): void =>
-    listRef.current?.querySelector<HTMLElement>(`[data-slide-index="${index}"]`)?.focus();
+  return { listRef, picked, menu, setMenu, drag, actions, onClick };
+}
 
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>, index: number): void => {
-    const direction = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
-    if (direction === 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    if (!event.altKey) {
-      focusSlide(index + direction);
-      return;
-    }
-    const edit = onReorder ? moveSlide(slides, index, direction) : null;
-    if (!edit || !onReorder) return;
-    setPicked(new Set());
-    moved.current = index + direction;
-    onReorder(edit);
-  };
+export function DesignSlideStrip(props: SlideStripProps): JSX.Element {
+  const { mode, slides, current, onReorder } = props;
+  const palette = paletteFor(mode);
+  const { listRef, picked, menu, setMenu, drag, actions, onClick } = useStripState(props);
 
   return (
     <aside
@@ -285,13 +293,24 @@ export function DesignSlideStrip(props: SlideStripProps): JSX.Element {
             pictures={props.pictures}
             drag={drag}
             onClick={onClick}
-            onKeyDown={onKeyDown}
+            onKeyDown={actions.onKeyDown}
+            onMenu={setMenu}
           />
         ))}
       </ol>
       <span role="status" aria-live="polite" style={SR_ONLY}>
-        {announced}
+        {actions.announced}
       </span>
+      {menu && onReorder ? (
+        <DesignSlideMenu
+          mode={mode}
+          at={menu}
+          count={slides.length}
+          taken={slideTargets(picked, menu.index).size}
+          actions={actions}
+          onClose={() => setMenu(null)}
+        />
+      ) : null}
     </aside>
   );
 }

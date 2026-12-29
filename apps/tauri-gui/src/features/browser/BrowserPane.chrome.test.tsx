@@ -223,7 +223,7 @@ describe("slim header", () => {
     expect(
       screen.getByRole("radio", { name: "Select an element" }).getAttribute("aria-checked")
     ).toBe("true");
-    fireEvent.click(screen.getByRole("radio", { name: "Operate" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Try it" }));
     expect(port.setPicking).toHaveBeenCalledWith(false);
     fireEvent.click(screen.getByRole("radio", { name: "Select an area to attach as an image" }));
     expect(screen.getByText(/Drag over the page/)).toBeTruthy();

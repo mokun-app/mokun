@@ -1,6 +1,7 @@
 /**
- * The page layouts the generating sketch cycles through, authored on a 16:10
- * sheet in unit coordinates. Counts differ on purpose, so every morph has
+ * The page layouts the generating sketch draws, authored on a 16:10 sheet in
+ * unit coordinates. A kind of page has its layout and that layout's mirror
+ * image; a page whose kind is not known gets a neutral one. Counts differ on purpose, so every morph has
  * shapes that grow in and shapes that fold away. Mirrors Mac
  * `DesignGeneratingCompositions.swift`.
  */
@@ -174,4 +175,84 @@ const poster: Composition = {
   ]
 };
 
-export const COMPOSITIONS: readonly Composition[] = [landing, slides, dashboard, phones, poster];
+/** Lines of nothing in particular. */
+const neutral: Composition = {
+  guides: guides([0.2, 0.8], [0.22, 0.78]),
+  primitives: [
+    shape("bar", 0.2, 0.22, 0.4, 0.045, "soft"),
+    shape("bar", 0.2, 0.33, 0.6, 0.025, "soft"),
+    shape("bar", 0.2, 0.39, 0.54, 0.025, "soft"),
+    shape("bar", 0.2, 0.45, 0.58, 0.025, "soft"),
+    shape("block", 0.2, 0.54, 0.28, 0.2, "panel"),
+    shape("block", 0.52, 0.54, 0.28, 0.2, "panel"),
+    shape("bar", 0.2, 0.8, 0.34, 0.025, "soft"),
+    shape("bar", 0.2, 0.85, 0.24, 0.025, "soft")
+  ],
+  dimensions: [dim("640", 0.2, 0.185, 0.8, 0.185), dim("24", 0.48, 0.64, 0.52, 0.64)]
+};
+
+const documentSheet: Composition = {
+  guides: guides([0.27, 0.73], [0.1, 0.9]),
+  primitives: [
+    shape("block", 0.27, 0.06, 0.46, 0.9, "panel"),
+    shape("bar", 0.32, 0.13, 0.26, 0.045, "accent"),
+    shape("bar", 0.32, 0.24, 0.36, 0.02, "soft"),
+    shape("bar", 0.32, 0.29, 0.36, 0.02, "soft"),
+    shape("bar", 0.32, 0.34, 0.3, 0.02, "soft"),
+    shape("bar", 0.32, 0.45, 0.18, 0.03, "soft"),
+    shape("bar", 0.32, 0.53, 0.36, 0.02, "soft"),
+    shape("bar", 0.32, 0.58, 0.34, 0.02, "soft"),
+    shape("bar", 0.32, 0.63, 0.36, 0.02, "soft"),
+    shape("image", 0.32, 0.71, 0.36, 0.19, "soft")
+  ],
+  dimensions: [dim("210", 0.27, 0.035, 0.73, 0.035), dim("297", 0.24, 0.06, 0.24, 0.96)]
+};
+
+/** What the sketch is of: the output type the page was asked as; `unknown` claims nothing. */
+export type PageKind =
+  "unknown" | "website" | "slides" | "dashboard" | "screens" | "document" | "object";
+
+const KIND_OF_OUTPUT_TYPE: Readonly<Record<string, PageKind>> = {
+  website: "website",
+  deck: "slides",
+  dashboard: "dashboard",
+  app_mockup: "screens",
+  wireframe: "screens",
+  document: "document",
+  research: "document",
+  resume: "document",
+  html_email: "document",
+  object_3d: "object"
+};
+
+export function pageKind(outputType: string | null | undefined): PageKind {
+  return (outputType && KIND_OF_OUTPUT_TYPE[outputType]) || "unknown";
+}
+
+const mirrored = (composition: Composition): Composition => ({
+  guides: composition.guides.map((guide) =>
+    guide.axis === "vertical" ? { axis: guide.axis, position: 1 - guide.position } : guide
+  ),
+  primitives: composition.primitives.map((primitive) => ({
+    ...primitive,
+    rect: { ...primitive.rect, x: 1 - primitive.rect.x - primitive.rect.width }
+  })),
+  dimensions: composition.dimensions.map((mark) => ({
+    label: mark.label,
+    from: { x: 1 - mark.from.x, y: mark.from.y },
+    to: { x: 1 - mark.to.x, y: mark.to.y }
+  }))
+});
+
+const family = (base: Composition): readonly Composition[] => [base, mirrored(base)];
+
+/** The layouts of each kind: the authored one and its mirror image, so every turn still morphs. */
+export const COMPOSITIONS: Readonly<Record<PageKind, readonly Composition[]>> = {
+  unknown: family(neutral),
+  website: family(landing),
+  slides: family(slides),
+  dashboard: family(dashboard),
+  screens: family(phones),
+  document: family(documentSheet),
+  object: family(poster)
+};

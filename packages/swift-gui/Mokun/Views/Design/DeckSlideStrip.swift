@@ -3,15 +3,18 @@ import SwiftUI
 
 /// The vertical list of a deck page's slides beside the preview: each picture with its number to the left, the slide the
 /// page shows ringed, a click goes there, Command- or Shift-clicks gather a selection, a drag onto another slide
-/// (or Move up / Move down) reorders; dragging a selected slide moves the whole selection as one block. Nothing shows for a page
+/// (or Move up / Move down) reorders; dragging a selected slide moves the whole selection as one block. With the strip
+/// focused the arrow keys go to the previous or next slide and Delete removes the selection. Nothing shows for a page
 /// that is not a deck. The slides are read again when the page was written.
 struct DeckSlideStripColumn: View {
     @Environment(DesignTabStore.self) private var store
+    @Environment(MokunAPIService.self) private var apiService
 
     static let width: CGFloat = 176
 
     var body: some View {
-        let slides = store.deckStripSlides
+        let generating = apiService.liveState?.generating == true
+        let slides = DeckSlideNotes.asWritten(store.deckStripSlides, generating: generating)
         HStack(spacing: 0) {
             if !slides.isEmpty {
                 DeckSlideStrip(
@@ -20,11 +23,13 @@ struct DeckSlideStripColumn: View {
                     selection: store.deckStrip.selection,
                     canReorder: store.deckReorderLock == nil,
                     pictures: DeckSlidePictures(
-                        image: { store.slideThumbnail($0) }, appear: { store.wantSlideThumbnail($0) },
+                        image: { $0.isPending(generating: generating) ? nil : store.slideThumbnail($0) }, appear: { store.wantSlideThumbnail($0) },
                         disappear: { store.releaseSlideThumbnail($0) }
                     ),
                     onClick: { store.clickSlide($0, command: $1, shift: $2) },
-                    onMove: { store.reorderSlide($0) }
+                    onMove: { store.reorderSlide($0) },
+                    onChange: { store.changeSlides($0, at: $1) },
+                    onStep: { store.stepSlide(by: $0) }
                 )
                 .frame(width: Self.width)
                 Rectangle()
@@ -33,6 +38,10 @@ struct DeckSlideStripColumn: View {
             }
         }
         .task(id: store.deckStripKey) { store.refreshDeckStrip() }
+        // The page reported a slide: it is the current one now.
+        .onChange(of: store.preview.deckPosition?.index) { _, shown in
+            if shown != nil { store.deckStrip.cursor = nil }
+        }
     }
 }
 
@@ -51,6 +60,11 @@ struct DeckSlideStrip: View {
     let pictures: DeckSlidePictures
     let onClick: (DeckSlideNotes, _ command: Bool, _ shift: Bool) -> Void
     let onMove: (DeckSlideOrder.Move?) -> Void
+    /// Delete or duplicate from a row's menu, or (nil) from the keyboard.
+    let onChange: (DeckSlideChange, DeckSlideNotes?) -> Void
+    let onStep: (Int) -> Void
+
+    @FocusState private var isFocused: Bool
 
     /// A slide row (its selector) held over another row (its index).
     @State private var drag = PointerDragModel<String, Int>()
@@ -62,6 +76,31 @@ struct DeckSlideStrip: View {
     }
 
     var body: some View {
+        ScrollViewReader { scroller in
+            rows
+                .focusable()
+                .focusEffectDisabled()
+                .focused($isFocused)
+                .onDeleteCommand { onChange(.delete, nil) }
+                .onKeyPress(.deleteForward) {
+                    onChange(.delete, nil)
+                    return .handled
+                }
+                .onKeyPress(keys: [.upArrow, .leftArrow]) { _ in
+                    onStep(-1)
+                    return .handled
+                }
+                .onKeyPress(keys: [.downArrow, .rightArrow]) { _ in
+                    onStep(1)
+                    return .handled
+                }
+                .onChange(of: shownIndex) { _, shown in
+                    if let shown { scroller.scrollTo(shown) }
+                }
+        }
+    }
+
+    private var rows: some View {
         ScrollView {
             LazyVStack(spacing: 6) {
                 ForEach(slides) { slide in
@@ -71,7 +110,14 @@ struct DeckSlideStrip: View {
                         canReorder: canReorder && !slide.selector.isEmpty,
                         up: DeckSlideOrder.step(slide, by: -1, in: slides),
                         down: DeckSlideOrder.step(slide, by: 1, in: slides),
-                        onClick: { onClick(slide, $0, $1) }, onMove: onMove,
+                        onClick: {
+                            isFocused = true
+                            onClick(slide, $0, $1)
+                        },
+                        onMove: onMove,
+                        keepsOneReason: DeckSlideChange.keepsOneReason(
+                            removing: selection.contains(slide.index) ? selection.count : 1, of: slides.count),
+                        onChange: { onChange($0, slide) },
                         insertion: drag.target == slide.index
                             ? drag.held.flatMap { dropMove(carrying: $0, ontoRowAt: slide.index)?.position } : nil
                     )
@@ -102,6 +148,8 @@ private struct DeckSlideRow: View {
     let down: DeckSlideOrder.Move?
     let onClick: (_ command: Bool, _ shift: Bool) -> Void
     let onMove: (DeckSlideOrder.Move?) -> Void
+    let keepsOneReason: String?
+    let onChange: (DeckSlideChange) -> Void
     /// Where the held slide would land next to this row; nil while none is over it.
     let insertion: DeckSlideOrder.Move.Position?
 
@@ -151,15 +199,24 @@ private struct DeckSlideRow: View {
         }
         .contextMenu {
             if canReorder {
-                Button("Move up") { onMove(up) }.disabled(up == nil)
-                Button("Move down") { onMove(down) }.disabled(down == nil)
+                Section {
+                    Button("Move up") { onMove(up) }.disabled(up == nil)
+                    Button("Move down") { onMove(down) }.disabled(down == nil)
+                }
+                Section {
+                    Button("Duplicate") { onChange(.duplicate) }
+                    Button("Delete", role: .destructive) { onChange(.delete) }.disabled(keepsOneReason != nil)
+                    if let keepsOneReason { Text(keepsOneReason) }
+                }
             }
         }
         .help(title)
         .accessibilityLabel(title)
         .accessibilityValue(String(localized: "Slide \(slide.index + 1) of \(count)"))
         .accessibilityAddTraits(isShown ? .isSelected : [])
-        .modifier(DeckSlideMoveActions(canReorder: canReorder, up: up, down: down, onMove: onMove))
+        .modifier(DeckSlideMoveActions(
+            canReorder: canReorder, up: up, down: down, onMove: onMove,
+            canDelete: keepsOneReason == nil, onChange: onChange))
     }
 }
 
@@ -188,12 +245,16 @@ private struct DeckSlideMoveActions: ViewModifier {
     let up: DeckSlideOrder.Move?
     let down: DeckSlideOrder.Move?
     let onMove: (DeckSlideOrder.Move?) -> Void
+    let canDelete: Bool
+    let onChange: (DeckSlideChange) -> Void
 
     func body(content: Content) -> some View {
         content.accessibilityActions {
             if canReorder {
                 Button("Move up") { onMove(up) }
                 Button("Move down") { onMove(down) }
+                Button("Duplicate") { onChange(.duplicate) }
+                if canDelete { Button("Delete") { onChange(.delete) } }
             }
         }
     }

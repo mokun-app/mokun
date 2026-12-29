@@ -16,6 +16,7 @@ import { resolveProjectIcon } from "../../domain/project-appearance.js";
 const UI_GLYPHS: Readonly<Record<string, number>> = {
   plus: 0xe3d4,
   "magnifying-glass": 0xe30c,
+  presentation: 0xe654,
   pencil: 0xe3ae,
   "pencil-simple": 0xe3b4,
   "grid-corners": 0xe464,

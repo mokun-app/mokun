@@ -19,7 +19,8 @@ export type BarSlot =
   | "source"
   | "changes"
   | "review"
-  | "provenance";
+  | "provenance"
+  | "zoom";
 
 /** What a bar lists: an action of the table or a named slot. */
 export type BarEntryId = UiActionId | BarSlot;
@@ -48,6 +49,8 @@ interface BarDefinition {
   readonly fold: ReadonlyArray<{ readonly id: BarEntryId; readonly below?: number }>;
   /** How a folded button reads in "…": one `row`, or its own choices as plain `rows`. */
   readonly foldForm?: Readonly<Partial<Record<BarEntryId, "row" | "rows">>>;
+  /** A folded button whose choices move into another button's menu while that one shows. */
+  readonly foldInto?: Readonly<Partial<Record<BarEntryId, BarEntryId>>>;
 }
 
 export const UI_BARS = {
@@ -56,28 +59,30 @@ export const UI_BARS = {
     leading: ["variant", "drift", "provenance"],
     field: "variant",
     modes: ["design.mode.edit", "design.mode.comment", "design.mode.operate"],
-    buttons: ["device", "design.present"],
-    primary: "design.share",
-    overflow: ["notes", "addToLibrary", "page.reload"],
+    buttons: ["device", "zoom", "design.present"],
+    primary: "design.export",
+    overflow: ["notes", "addToLibrary", "design.toChat", "design.toCode", "page.reload"],
     trailing: ["pane.fill", "design.panel"],
     menus: {
       variant: ["pages", "board", "blend"],
-      share: ["file", "design.toChat", "design.toCode"]
+      export: ["file"]
     },
-    optional: ["drift", "provenance", "notes", "addToLibrary"],
-    maxVisible: 2,
+    optional: ["drift", "provenance", "notes", "addToLibrary", "device"],
+    maxVisible: 3,
     iconsBelow: 840,
     modesIconsBelow: 960,
     compactBelow: 560,
     fold: [
-      { id: "design.share" },
-      { id: "device", below: 640 },
-      { id: "design.present", below: 700 }
-    ]
+      { id: "design.export" },
+      { id: "zoom", below: 640 },
+      { id: "design.present", below: 700 },
+      { id: "device", below: 800 }
+    ],
+    foldInto: { device: "zoom" }
   },
   "canvas.page": {
     leading: ["source", "provenance"],
-    buttons: ["element.select", "device", "design.share"],
+    buttons: ["element.select", "device", "design.export"],
     primary: "design.open",
     overflow: ["changes", "design.present", "design.compareWithApp", "review", "page.reload"],
     trailing: ["pane.fill"],
@@ -85,7 +90,7 @@ export const UI_BARS = {
     optional: [
       "source",
       "provenance",
-      "design.share",
+      "design.export",
       "design.open",
       "changes",
       "design.present",
@@ -99,9 +104,9 @@ export const UI_BARS = {
       { id: "design.open" },
       { id: "element.select", below: 380 },
       { id: "device", below: 420 },
-      { id: "design.share", below: 460 }
+      { id: "design.export", below: 460 }
     ],
-    foldForm: { "element.select": "row", device: "rows", "design.share": "rows" }
+    foldForm: { "element.select": "row", device: "rows", "design.export": "rows" }
   }
 } as const satisfies Record<string, BarDefinition>;
 
@@ -154,6 +159,15 @@ export function resolveBar(
       width !== null && bar.modesIconsBelow !== undefined && width < bar.modesIconsBelow,
     compactPrimary: width !== null && width < bar.compactBelow
   };
+}
+
+/** The folded buttons that head the "…" menu: those no shown button's menu took over. */
+export function overflowFolded(id: UiBarId, layout: ResolvedBar): BarEntryId[] {
+  const bar: BarDefinition = UI_BARS[id];
+  return layout.folded.filter((entry) => {
+    const host = bar.foldInto?.[entry];
+    return !host || !layout.visible.includes(host);
+  });
 }
 
 /** The "…" menu's own entries in the bar's order, those the page has. */

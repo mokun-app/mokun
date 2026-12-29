@@ -22,7 +22,7 @@ const en = {
     presentAll: "Present all variants",
     presentPage: "Present this page",
     openBoard: "Open the board",
-    blendWith: "Blend the shown page with",
+    blendWith: "Combine with…",
     device: {
       fit: "Fit window",
       phone: "Phone",
@@ -43,6 +43,23 @@ const en = {
       mp4: "Video (MP4)",
       webm: "Video (WebM)",
       wav: "Sound (WAV)"
+    },
+    formatFor: {
+      pdf: "to print or send",
+      png: "as a picture",
+      html: "opens in any browser",
+      zip: "all files, for your web host",
+      pptx: "edit in PowerPoint",
+      pptxImage: "looks as here, not editable",
+      mp4: "a video that plays anywhere",
+      gif: "a short loop for chats and websites",
+      webm: "a small video for websites",
+      wav: "only the sound"
+    },
+    combine: {
+      title: "Combine these two pages?",
+      message: "Mokun makes a new page out of “{{a}}” and “{{b}}”. Both stay as they are.",
+      confirm: "Combine"
     },
     video: "Video",
     length: "{{format}} · length",
@@ -93,9 +110,10 @@ const en = {
     statusSent: "Sent",
     statusWorking: "Mokun is working on this",
     statusResolved: "Done",
-    askMokun: "Ask Mokun",
+    askMokun: "Ask Mokun to change",
     giveNotes_one: "Give {{count}} note to Mokun",
-    giveNotes_other: "Give {{count}} notes to Mokun"
+    giveNotes_other: "Give {{count}} notes to Mokun",
+    statusQueued: "Waiting for Mokun to finish"
   },
   composer: {
     creating: "Creating…",
@@ -226,7 +244,8 @@ const en = {
     more: "More",
     menuVariants: "Variants",
     menuDevice: "Device",
-    deviceHelp: "Device view and zoom · {{keys}} in the page",
+    zoomHelp: "Zoom · {{keys}} in the page",
+    noPage: "Available once the first page is written",
     menuMore: "More actions",
     videoLength: "Video length",
     verbOn: "{{label}} (on)",
@@ -255,8 +274,10 @@ const en = {
     pageCaption: "{{name}} · applies to the whole page",
     wholePage: "Applies to the whole page",
     spacing: "Spacing",
-    more: "More",
-    excerpt: "“{{text}}”"
+    more: "More options",
+    excerpt: "“{{text}}”",
+    corners: "Corners",
+    wholeStyle: "Whole page style"
   },
   project: {
     open: "Open",
@@ -290,16 +311,21 @@ const en = {
     collected_other: "{{count}} elements",
     collectedTitle: "Shift-click adds or removes elements",
     commentText: "Comment text",
-    addToPageTitle: "Keep it with this page’s comments and hand them to Mokun later (Enter)",
+    addToPageTitle: "Keep it with this page's comments",
     addToMessage: "Add to message",
     placeholder: "What should be different?",
     suggestShorter: "Shorter",
     suggestShorterText: "Make it shorter",
     suggestClearer: "Clearer",
     suggestClearerText: "Make it clearer",
-    note: "Note",
+    note: "Save as note",
     askMokun: "Mokun: what should change?",
-    editTextHint: "Double-click to edit the text"
+    editTextHint: "Double-click to edit the text",
+    askToChange: "Ask Mokun to change",
+    askTitle: "Send it to Mokun (Enter)",
+    noteSaved: "Note saved. Nothing on the page has changed yet.",
+    noteClose: "Close",
+    builtByScript: "A script builds this element, so only Mokun can change it."
   },
   setupRows: {
     needsDesktop: "Needs the desktop app."
@@ -420,8 +446,8 @@ const en = {
     failed: "The board could not be opened."
   },
   box: {
-    padding: "Padding",
-    margin: "Margin",
+    padding: "Inner spacing",
+    margin: "Outer spacing",
     radius: "Corner radius",
     gap: "Gap",
     display: "Display",
@@ -492,7 +518,7 @@ export const design: SectionCatalogs<typeof en> = {
       presentAll: "Alle Varianten präsentieren",
       presentPage: "Diese Seite präsentieren",
       openBoard: "Board öffnen",
-      blendWith: "Angezeigte Seite kombinieren mit",
+      blendWith: "Kombinieren mit…",
       device: {
         fit: "An Fenster anpassen",
         phone: "Smartphone",
@@ -513,6 +539,24 @@ export const design: SectionCatalogs<typeof en> = {
         mp4: "Video (MP4)",
         webm: "Video (WebM)",
         wav: "Ton (WAV)"
+      },
+      formatFor: {
+        pdf: "zum Drucken oder Verschicken",
+        png: "als Bild",
+        html: "öffnet in jedem Browser",
+        zip: "alle Dateien, z. B. für den Webhoster",
+        pptx: "in PowerPoint weiterbearbeiten",
+        pptxImage: "sieht aus wie hier, nicht bearbeitbar",
+        mp4: "ein Video, das überall abspielt",
+        gif: "eine kurze Schleife für Chats und Websites",
+        webm: "ein kleines Video für Websites",
+        wav: "nur der Ton"
+      },
+      combine: {
+        title: "Diese zwei Seiten kombinieren?",
+        message:
+          "Mokun macht aus „{{a}}“ und „{{b}}“ eine neue Seite. Beide bleiben, wie sie sind.",
+        confirm: "Kombinieren"
       },
       video: "Video",
       length: "{{format}} · Länge",
@@ -563,9 +607,10 @@ export const design: SectionCatalogs<typeof en> = {
       statusSent: "Gesendet",
       statusWorking: "Mokun arbeitet daran",
       statusResolved: "Erledigt",
-      askMokun: "Mokun darum bitten",
+      askMokun: "Mokun ändern lassen",
       giveNotes_one: "{{count}} Notiz an Mokun geben",
-      giveNotes_other: "{{count}} Notizen an Mokun geben"
+      giveNotes_other: "{{count}} Notizen an Mokun geben",
+      statusQueued: "Wartet, bis Mokun fertig ist"
     },
     composer: {
       creating: "Wird erstellt…",
@@ -703,7 +748,8 @@ export const design: SectionCatalogs<typeof en> = {
       more: "Mehr",
       menuVariants: "Varianten",
       menuDevice: "Gerät",
-      deviceHelp: "Geräteansicht und Zoom · {{keys}} in der Seite",
+      zoomHelp: "Zoom · {{keys}} in der Seite",
+      noPage: "Verfügbar, sobald die erste Seite geschrieben ist",
       menuMore: "Weitere Aktionen",
       videoLength: "Videolänge",
       verbOn: "{{label}} (an)",
@@ -732,8 +778,10 @@ export const design: SectionCatalogs<typeof en> = {
       pageCaption: "{{name}} · gilt für die ganze Seite",
       wholePage: "Gilt für die ganze Seite",
       spacing: "Abstände",
-      more: "Mehr",
-      excerpt: "„{{text}}“"
+      more: "Mehr Optionen",
+      excerpt: "„{{text}}“",
+      corners: "Ecken",
+      wholeStyle: "Stil der ganzen Seite"
     },
     project: {
       open: "Öffnen",
@@ -768,17 +816,21 @@ export const design: SectionCatalogs<typeof en> = {
       collected_other: "{{count}} Elemente",
       collectedTitle: "Umschalt-Klick fügt Elemente hinzu oder entfernt sie",
       commentText: "Kommentartext",
-      addToPageTitle:
-        "Bei den Kommentaren dieser Seite behalten und später an Mokun übergeben (Eingabetaste)",
+      addToPageTitle: "Bei den Kommentaren dieser Seite behalten",
       addToMessage: "Zur Nachricht hinzufügen",
       placeholder: "Was soll anders sein?",
       suggestShorter: "Kürzer",
       suggestShorterText: "Bitte kürzer fassen",
       suggestClearer: "Klarer",
       suggestClearerText: "Bitte klarer formulieren",
-      note: "Notieren",
+      note: "Als Notiz merken",
       askMokun: "Mokun: Was soll sich ändern?",
-      editTextHint: "Doppelklicke, um den Text zu bearbeiten"
+      editTextHint: "Doppelklicke, um den Text zu bearbeiten",
+      askToChange: "Mokun ändern lassen",
+      askTitle: "An Mokun senden (Eingabetaste)",
+      noteSaved: "Notiz gemerkt. An der Seite hat sich noch nichts geändert.",
+      noteClose: "Schließen",
+      builtByScript: "Dieses Element erzeugt ein Skript, deshalb kann nur Mokun es ändern."
     },
     setupRows: {
       needsDesktop: "Erfordert die Desktop-App."
@@ -970,7 +1022,7 @@ export const design: SectionCatalogs<typeof en> = {
       presentAll: "Presentar todas las variantes",
       presentPage: "Presentar esta página",
       openBoard: "Abrir la pizarra",
-      blendWith: "Combinar la página mostrada con",
+      blendWith: "Combinar con…",
       device: {
         fit: "Ajustar a la ventana",
         phone: "Teléfono",
@@ -991,6 +1043,24 @@ export const design: SectionCatalogs<typeof en> = {
         mp4: "Video (MP4)",
         webm: "Video (WebM)",
         wav: "Sonido (WAV)"
+      },
+      formatFor: {
+        pdf: "para imprimir o enviar",
+        png: "como imagen",
+        html: "se abre en cualquier navegador",
+        zip: "todos los archivos, para tu alojamiento web",
+        pptx: "para seguir editando en PowerPoint",
+        pptxImage: "se ve como aquí, no editable",
+        mp4: "un video que se reproduce en cualquier sitio",
+        gif: "un bucle corto para chats y sitios web",
+        webm: "un video ligero para sitios web",
+        wav: "solo el sonido"
+      },
+      combine: {
+        title: "¿Combinar estas dos páginas?",
+        message:
+          "Mokun crea una página nueva a partir de «{{a}}» y «{{b}}». Las dos se quedan como están.",
+        confirm: "Combinar"
       },
       video: "Video",
       length: "{{format}} · duración",
@@ -1042,10 +1112,11 @@ export const design: SectionCatalogs<typeof en> = {
       statusSent: "Enviado",
       statusWorking: "Mokun está trabajando en esto",
       statusResolved: "Resuelto",
-      askMokun: "Pedírselo a Mokun",
+      askMokun: "Que Mokun lo cambie",
       giveNotes_one: "Dar {{count}} nota a Mokun",
       giveNotes_many: "Dar {{count}} de notas a Mokun",
-      giveNotes_other: "Dar {{count}} notas a Mokun"
+      giveNotes_other: "Dar {{count}} notas a Mokun",
+      statusQueued: "Esperando a que Mokun termine"
     },
     composer: {
       creating: "Creando…",
@@ -1181,7 +1252,8 @@ export const design: SectionCatalogs<typeof en> = {
       more: "Más",
       menuVariants: "Variantes",
       menuDevice: "Dispositivo",
-      deviceHelp: "Vista de dispositivo y zoom · {{keys}} en la página",
+      zoomHelp: "Zoom · {{keys}} en la página",
+      noPage: "Disponible cuando se escriba la primera página",
       menuMore: "Más acciones",
       videoLength: "Duración del video",
       verbOn: "{{label}} (activado)",
@@ -1210,8 +1282,10 @@ export const design: SectionCatalogs<typeof en> = {
       pageCaption: "{{name}} · se aplica a toda la página",
       wholePage: "Se aplica a toda la página",
       spacing: "Espaciado",
-      more: "Más",
-      excerpt: "«{{text}}»"
+      more: "Más opciones",
+      excerpt: "«{{text}}»",
+      corners: "Esquinas",
+      wholeStyle: "Estilo de toda la página"
     },
     project: {
       open: "Abrir",
@@ -1247,17 +1321,21 @@ export const design: SectionCatalogs<typeof en> = {
       collected_other: "{{count}} elementos",
       collectedTitle: "Mayús + clic añade o quita elementos",
       commentText: "Texto del comentario",
-      addToPageTitle:
-        "Guardarlo con los comentarios de esta página y pasárselos a Mokun más tarde (Intro)",
+      addToPageTitle: "Guardarlo con los comentarios de esta página",
       addToMessage: "Añadir al mensaje",
       placeholder: "¿Qué debería ser distinto?",
       suggestShorter: "Más corto",
       suggestShorterText: "Hazlo más corto",
       suggestClearer: "Más claro",
       suggestClearerText: "Hazlo más claro",
-      note: "Anotar",
+      note: "Guardar como nota",
       askMokun: "Mokun: ¿qué debería cambiar?",
-      editTextHint: "Haz doble clic para editar el texto"
+      editTextHint: "Haz doble clic para editar el texto",
+      askToChange: "Que Mokun lo cambie",
+      askTitle: "Enviarlo a Mokun (Intro)",
+      noteSaved: "Nota guardada. La página aún no ha cambiado.",
+      noteClose: "Cerrar",
+      builtByScript: "Un script crea este elemento, así que solo Mokun puede cambiarlo."
     },
     setupRows: {
       needsDesktop: "Requiere la app de escritorio."
@@ -1452,7 +1530,7 @@ export const design: SectionCatalogs<typeof en> = {
       presentAll: "Présenter toutes les variantes",
       presentPage: "Présenter cette page",
       openBoard: "Ouvrir le tableau",
-      blendWith: "Combiner la page affichée avec",
+      blendWith: "Combiner avec…",
       device: {
         fit: "Ajuster à la fenêtre",
         phone: "Téléphone",
@@ -1473,6 +1551,24 @@ export const design: SectionCatalogs<typeof en> = {
         mp4: "Vidéo (MP4)",
         webm: "Vidéo (WebM)",
         wav: "Son (WAV)"
+      },
+      formatFor: {
+        pdf: "pour imprimer ou envoyer",
+        png: "en image",
+        html: "s’ouvre dans tout navigateur",
+        zip: "tous les fichiers, pour votre hébergeur web",
+        pptx: "à modifier dans PowerPoint",
+        pptxImage: "comme ici, non modifiable",
+        mp4: "une vidéo lisible partout",
+        gif: "une courte boucle pour messageries et sites",
+        webm: "une petite vidéo pour les sites web",
+        wav: "le son seul"
+      },
+      combine: {
+        title: "Combiner ces deux pages ?",
+        message:
+          "Mokun crée une nouvelle page à partir de « {{a}} » et « {{b}} ». Les deux restent telles quelles.",
+        confirm: "Combiner"
       },
       video: "Vidéo",
       length: "{{format}} · durée",
@@ -1524,10 +1620,11 @@ export const design: SectionCatalogs<typeof en> = {
       statusSent: "Envoyé",
       statusWorking: "Mokun y travaille",
       statusResolved: "Terminé",
-      askMokun: "Demander à Mokun",
+      askMokun: "Faire modifier par Mokun",
       giveNotes_one: "Confier {{count}} note à Mokun",
       giveNotes_many: "Confier {{count}} de notes à Mokun",
-      giveNotes_other: "Confier {{count}} notes à Mokun"
+      giveNotes_other: "Confier {{count}} notes à Mokun",
+      statusQueued: "En attente que Mokun termine"
     },
     composer: {
       creating: "Création…",
@@ -1664,7 +1761,8 @@ export const design: SectionCatalogs<typeof en> = {
       more: "Plus",
       menuVariants: "Variantes",
       menuDevice: "Appareil",
-      deviceHelp: "Vue appareil et zoom · {{keys}} dans la page",
+      zoomHelp: "Zoom · {{keys}} dans la page",
+      noPage: "Disponible dès que la première page est écrite",
       menuMore: "Plus d’actions",
       videoLength: "Durée de la vidéo",
       verbOn: "{{label}} (activé)",
@@ -1693,8 +1791,10 @@ export const design: SectionCatalogs<typeof en> = {
       pageCaption: "{{name}} · s’applique à toute la page",
       wholePage: "S’applique à toute la page",
       spacing: "Espacement",
-      more: "Plus",
-      excerpt: "« {{text}} »"
+      more: "Plus d’options",
+      excerpt: "« {{text}} »",
+      corners: "Coins",
+      wholeStyle: "Style de toute la page"
     },
     project: {
       open: "Ouvrir",
@@ -1730,17 +1830,21 @@ export const design: SectionCatalogs<typeof en> = {
       collected_other: "{{count}} éléments",
       collectedTitle: "Maj + clic ajoute ou retire des éléments",
       commentText: "Texte du commentaire",
-      addToPageTitle:
-        "L’enregistrer avec les commentaires de cette page et les confier à Mokun plus tard (Entrée)",
+      addToPageTitle: "Le garder avec les commentaires de cette page",
       addToMessage: "Ajouter au message",
       placeholder: "Que faut-il changer ?",
       suggestShorter: "Plus court",
       suggestShorterText: "Rendez-le plus court",
       suggestClearer: "Plus clair",
       suggestClearerText: "Rendez-le plus clair",
-      note: "Noter",
+      note: "Garder comme note",
       askMokun: "Mokun : que faut-il changer ?",
-      editTextHint: "Double-cliquez pour modifier le texte"
+      editTextHint: "Double-cliquez pour modifier le texte",
+      askToChange: "Faire modifier par Mokun",
+      askTitle: "L’envoyer à Mokun (Entrée)",
+      noteSaved: "Note enregistrée. La page n’a pas encore changé.",
+      noteClose: "Fermer",
+      builtByScript: "Un script crée cet élément, seul Mokun peut donc le modifier."
     },
     setupRows: {
       needsDesktop: "Nécessite l’app de bureau."
@@ -1936,7 +2040,7 @@ export const design: SectionCatalogs<typeof en> = {
       presentAll: "演示全部变体",
       presentPage: "演示此页面",
       openBoard: "打开白板",
-      blendWith: "将当前页面与以下页面融合",
+      blendWith: "组合对象…",
       device: {
         fit: "适应窗口",
         phone: "手机",
@@ -1957,6 +2061,23 @@ export const design: SectionCatalogs<typeof en> = {
         mp4: "视频（MP4）",
         webm: "视频（WebM）",
         wav: "声音（WAV）"
+      },
+      formatFor: {
+        pdf: "用于打印或发送",
+        png: "存为图片",
+        html: "任何浏览器都能打开",
+        zip: "全部文件，例如上传到网站主机",
+        pptx: "可在 PowerPoint 中继续编辑",
+        pptxImage: "外观一致，不可编辑",
+        mp4: "随处可播放的视频",
+        gif: "适合聊天和网站的短循环",
+        webm: "适合网站的小视频",
+        wav: "仅声音"
+      },
+      combine: {
+        title: "组合这两个页面？",
+        message: "Mokun 会用“{{a}}”和“{{b}}”生成一个新页面，两个原页面保持不变。",
+        confirm: "组合"
       },
       video: "视频",
       length: "{{format}} · 时长",
@@ -2005,8 +2126,9 @@ export const design: SectionCatalogs<typeof en> = {
       statusSent: "已发送",
       statusWorking: "Mokun 正在处理此项",
       statusResolved: "已完成",
-      askMokun: "让 Mokun 处理",
-      giveNotes_other: "把 {{count}} 条备注交给 Mokun"
+      askMokun: "让 Mokun 修改",
+      giveNotes_other: "把 {{count}} 条备注交给 Mokun",
+      statusQueued: "等待 Mokun 完成"
     },
     composer: {
       creating: "正在创建…",
@@ -2134,7 +2256,8 @@ export const design: SectionCatalogs<typeof en> = {
       more: "更多",
       menuVariants: "变体",
       menuDevice: "设备",
-      deviceHelp: "设备视图和缩放 · 在页面中按 {{keys}}",
+      zoomHelp: "缩放 · 在页面中按 {{keys}}",
+      noPage: "第一个页面写好后即可使用",
       menuMore: "更多操作",
       videoLength: "视频时长",
       verbOn: "{{label}}（已开启）",
@@ -2163,8 +2286,10 @@ export const design: SectionCatalogs<typeof en> = {
       pageCaption: "{{name}} · 应用于整个页面",
       wholePage: "应用于整个页面",
       spacing: "间距",
-      more: "更多",
-      excerpt: "“{{text}}”"
+      more: "更多选项",
+      excerpt: "“{{text}}”",
+      corners: "圆角",
+      wholeStyle: "整页样式"
     },
     project: {
       open: "打开",
@@ -2197,16 +2322,21 @@ export const design: SectionCatalogs<typeof en> = {
       collected_other: "{{count}} 个元素",
       collectedTitle: "按住 Shift 点击可添加或移除元素",
       commentText: "评论内容",
-      addToPageTitle: "与此页面的评论放在一起，稍后交给 Mokun（Enter）",
+      addToPageTitle: "与此页面的评论放在一起",
       addToMessage: "添加到消息",
       placeholder: "想改成什么样？",
       suggestShorter: "更短",
       suggestShorterText: "请改得更短",
       suggestClearer: "更清晰",
       suggestClearerText: "请改得更清晰",
-      note: "记录",
+      note: "存为备注",
       askMokun: "Mokun：要改什么？",
-      editTextHint: "双击可编辑文字"
+      editTextHint: "双击可编辑文字",
+      askToChange: "让 Mokun 修改",
+      askTitle: "发送给 Mokun（Enter）",
+      noteSaved: "备注已保存。页面尚未发生任何更改。",
+      noteClose: "关闭",
+      builtByScript: "此元素由脚本生成，只有 Mokun 能修改它。"
     },
     setupRows: {
       needsDesktop: "需要桌面应用。"
@@ -2385,7 +2515,7 @@ export const design: SectionCatalogs<typeof en> = {
       presentAll: "すべてのバリエーションをプレゼン",
       presentPage: "このページをプレゼン",
       openBoard: "ボードを開く",
-      blendWith: "表示中のページをブレンド：",
+      blendWith: "組み合わせる相手…",
       device: {
         fit: "ウインドウに合わせる",
         phone: "スマートフォン",
@@ -2406,6 +2536,24 @@ export const design: SectionCatalogs<typeof en> = {
         mp4: "ビデオ（MP4）",
         webm: "ビデオ（WebM）",
         wav: "音声（WAV）"
+      },
+      formatFor: {
+        pdf: "印刷や送付に",
+        png: "画像として",
+        html: "どのブラウザでも開けます",
+        zip: "全ファイル（Web ホスティング用など）",
+        pptx: "PowerPoint で編集できます",
+        pptxImage: "見た目はそのまま、編集は不可",
+        mp4: "どこでも再生できる動画",
+        gif: "チャットや Web 向けの短いループ",
+        webm: "Web サイト向けの軽い動画",
+        wav: "音声のみ"
+      },
+      combine: {
+        title: "この 2 つのページを組み合わせますか？",
+        message:
+          "Mokun が「{{a}}」と「{{b}}」から新しいページを作ります。元の 2 つはそのまま残ります。",
+        confirm: "組み合わせる"
       },
       video: "ビデオ",
       length: "{{format}} · 長さ",
@@ -2455,8 +2603,9 @@ export const design: SectionCatalogs<typeof en> = {
       statusSent: "送信済み",
       statusWorking: "Mokun が対応中",
       statusResolved: "完了",
-      askMokun: "Mokun に依頼",
-      giveNotes_other: "{{count}} 件のメモを Mokun に渡す"
+      askMokun: "Mokun に変更を依頼",
+      giveNotes_other: "{{count}} 件のメモを Mokun に渡す",
+      statusQueued: "Mokun の作業完了を待っています"
     },
     composer: {
       creating: "作成中…",
@@ -2593,7 +2742,8 @@ export const design: SectionCatalogs<typeof en> = {
       more: "その他",
       menuVariants: "バリエーション",
       menuDevice: "デバイス",
-      deviceHelp: "デバイス表示とズーム · ページ内で {{keys}}",
+      zoomHelp: "ズーム · ページ内で {{keys}}",
+      noPage: "最初のページが書き込まれると使えます",
       menuMore: "その他のアクション",
       videoLength: "ビデオの長さ",
       verbOn: "{{label}}（オン）",
@@ -2622,8 +2772,10 @@ export const design: SectionCatalogs<typeof en> = {
       pageCaption: "{{name}} · ページ全体に適用",
       wholePage: "ページ全体に適用",
       spacing: "余白",
-      more: "その他",
-      excerpt: "「{{text}}」"
+      more: "その他のオプション",
+      excerpt: "「{{text}}」",
+      corners: "角",
+      wholeStyle: "ページ全体のスタイル"
     },
     project: {
       open: "開く",
@@ -2656,16 +2808,21 @@ export const design: SectionCatalogs<typeof en> = {
       collected_other: "{{count}} 個の要素",
       collectedTitle: "Shift キーを押しながらクリックすると要素を追加・解除できます",
       commentText: "コメント本文",
-      addToPageTitle: "このページのコメントと一緒に保管し、後で Mokun に渡す（Enter）",
+      addToPageTitle: "このページのコメントと一緒に保管",
       addToMessage: "メッセージに追加",
       placeholder: "どこを変えたいですか？",
       suggestShorter: "短く",
       suggestShorterText: "もっと短くしてください",
       suggestClearer: "分かりやすく",
       suggestClearerText: "もっと分かりやすくしてください",
-      note: "メモを残す",
+      note: "メモとして保存",
       askMokun: "Mokun：何を変えますか？",
-      editTextHint: "ダブルクリックでテキストを編集"
+      editTextHint: "ダブルクリックでテキストを編集",
+      askToChange: "Mokun に変更を依頼",
+      askTitle: "Mokun に送る（Enter）",
+      noteSaved: "メモを保存しました。ページはまだ何も変わっていません。",
+      noteClose: "閉じる",
+      builtByScript: "この要素はスクリプトが生成するため、変更できるのは Mokun だけです。"
     },
     setupRows: {
       needsDesktop: "デスクトップアプリが必要です。"

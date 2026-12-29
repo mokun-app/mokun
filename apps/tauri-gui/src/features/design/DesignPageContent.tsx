@@ -16,6 +16,7 @@ import { PanelStack } from "../../ui/primitives/PanelList.js";
 import { tierStyle } from "../../ui/theme/hierarchy.js";
 import { paletteFor, radii, sizeStyle, withAlpha, type ThemeMode } from "../../ui/theme/tokens.js";
 import { DesignEditView } from "./DesignEditView.js";
+import type { QuickEditRun } from "./DesignQuickEdit.js";
 import { DesignPageLook, DesignPageTokens } from "./DesignPageLook.js";
 import { DesignSystemRow } from "./DesignSystemRow.js";
 import { DesignControlsSection } from "./DesignTokenSection.js";
@@ -31,10 +32,12 @@ export function DesignPageSelection(props: {
   mode: ThemeMode;
   edit: DesignEdit;
   image?: DesignImageControls | undefined;
+  /** Set when the element cannot be changed by hand: the sentence that asks Mokun instead. */
+  ask?: QuickEditRun | undefined;
 }): JSX.Element {
   return (
     <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: CONTENT_PADDING }}>
-      <DesignEditView mode={props.mode} edit={props.edit} image={props.image} />
+      <DesignEditView mode={props.mode} edit={props.edit} image={props.image} ask={props.ask} />
     </div>
   );
 }
@@ -103,6 +106,11 @@ export function DesignPageStyle(props: {
     ) : (
       <>
         {edit.tweaks.length > 0 ? <DesignControlsSection mode={mode} edit={edit} /> : null}
+        {edit.tokens.length > 0 ? (
+          <h2 style={{ margin: 0, ...tierStyle(mode, "title") }}>
+            {uiText("design.pagePanel.wholeStyle")}
+          </h2>
+        ) : null}
         {edit.tokens.some((token) => token.kind === "color") ? (
           <DesignPageLook mode={mode} edit={edit} />
         ) : null}

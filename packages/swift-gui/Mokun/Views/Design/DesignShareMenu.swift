@@ -1,14 +1,12 @@
 import SwiftUI
 
-/// "Share": the formats the runtime offers for the shown design (C2 — a deck
-/// also exports to PowerPoint, a website does not) under "Save as file", then
-/// "Keep working in Mokun": a chat project, or have it built as an app.
-/// The one accent-filled control of the bar.
-struct DesignShareButton: View {
-    let project: ChatProject
-    let projects: ChatProjectStore
+/// "Export": the page saved as a file, in the formats the runtime offers for the shown design (C2 — a
+/// deck also exports to PowerPoint, a website does not). The one accent-filled control of the bar.
+struct DesignExportButton: View {
     /// The word beside the icon; the narrowest bar keeps the icon.
     var showsTitle = true
+    /// Why there is nothing to export yet (`DesignBarGate`).
+    var lock: String?
 
     @Environment(DesignTabStore.self) private var store
     @State private var isOpen = false
@@ -16,25 +14,28 @@ struct DesignShareButton: View {
     var body: some View {
         Button { isOpen.toggle() } label: {
             HStack(spacing: 6) {
-                if store.isExporting || store.isPreparingHandoff {
+                if store.isExporting {
                     MokunSpinner(size: .mini, tint: MokunTheme.onAccent)
                 } else {
-                    MokunSymbolImage(name: MokunAction.designShare.symbol, pointSize: MokunIconSize.control, weight: .semibold)
+                    MokunSymbolImage(name: MokunAction.designExport.symbol, pointSize: MokunIconSize.control, weight: .semibold)
                 }
-                if showsTitle { Text(MokunAction.designShare.label) }
+                if showsTitle { Text(MokunAction.designExport.label) }
             }
         }
         .buttonStyle(MokunPrimaryButtonStyle(size: .medium))
-        .help(MokunAction.designShare.text())
-        .accessibilityLabel(MokunAction.designShare.label)
+        .disabled(lock != nil)
+        // A disabled button still says why.
+        .help(lock ?? MokunAction.designExport.text())
+        .accessibilityLabel(MokunAction.designExport.label)
+        .accessibilityHint(lock ?? "")
         .popover(isPresented: $isOpen, arrowEdge: .bottom) {
-            DesignSharePanel(project: project, projects: projects) { isOpen = false }
+            DesignExportPanel { isOpen = false }
                 .environment(store)
         }
     }
 }
 
-/// A group of the Share menu ("Save as file", "Keep working in Mokun").
+/// A group of a file card's Export popover ("Save as file", "Keep working in Mokun").
 struct DesignShareGroupHeader: View {
     let title: LocalizedStringKey
 
@@ -50,59 +51,30 @@ struct DesignShareGroupHeader: View {
     }
 }
 
-/// The Share popover's rows (also rendered alone by the snapshot harness).
-struct DesignSharePanel: View {
-    let project: ChatProject
-    let projects: ChatProjectStore
+/// The Export popover's rows (also rendered alone by the snapshot harness).
+struct DesignExportPanel: View {
     let onDone: () -> Void
 
     @Environment(DesignTabStore.self) private var store
-    @Environment(MokunAppState.self) private var appState
-    @Environment(RuntimeManager.self) private var runtimeManager
-    @Environment(RecentProjectsStore.self) private var recentProjects
-
-    /// The actions of the "Keep working in Mokun" group, in the contract's order (`menus.share` of the
-    /// Design preview bar: the formats, then these).
-    static let keepWorking: [MokunAction] = [MokunAction.designToChat, MokunAction.designToCode]
 
     var body: some View {
-        ComposerPopoverScaffold(title: String(localized: "Share \(store.selectedPage?.label ?? project.name)"), width: 300) {
-            VStack(alignment: .leading, spacing: 2) {
-                DesignShareGroupHeader("Save as file")
-                DesignExportRows(
-                    formats: store.selectedUnit?.offeredExports ?? DesignExportFormat.stillFormats,
-                    recordingDuration: Binding(get: { store.recordingDuration }, set: { store.recordingDuration = $0 }),
-                    isDisabled: store.isExporting || store.actionLock() != nil,
-                    lock: store.actionLock()
-                ) { format in
-                    onDone()
-                    store.export(format, duration: store.recordingDuration)
-                }
-                Divider().padding(.vertical, 4)
-                DesignShareGroupHeader("Keep working in Mokun")
-                ForEach(Self.keepWorking, id: \.id) { action in
-                    ComposerPickerRow(selected: false, icon: action.symbol, title: action.text()) {
-                        onDone()
-                        keepWorking(action)
-                    }
-                    .disabled(store.isPreparingHandoff)
-                }
+        ComposerPopoverScaffold(title: String(localized: "Export \(store.selectedPage?.label ?? "")"), width: 300) {
+            DesignExportRows(
+                formats: store.selectedUnit?.offeredExports ?? DesignExportFormat.stillFormats,
+                recordingDuration: Binding(get: { store.recordingDuration }, set: { store.recordingDuration = $0 }),
+                isDisabled: store.isExporting || store.actionLock() != nil,
+                lock: store.actionLock()
+            ) { format in
+                onDone()
+                store.export(format, duration: store.recordingDuration)
             }
-        }
-    }
-
-    private func keepWorking(_ action: MokunAction) {
-        if action.id == MokunAction.designToCode.id {
-            store.beginContinueInCode(project, appState: appState, runtimeManager: runtimeManager, recentProjects: recentProjects)
-        } else {
-            store.beginAddToChatProject(project, chatProjects: projects)
         }
     }
 }
 
 /// The formats the runtime offers for a design as picker rows — stills, then
-/// the recordings with their length. The Share panel of the Design tab and the
-/// chat Canvas's Export popover share it; `formats` is the runtime's list.
+/// the recordings with their length, each saying what it is for. The Design tab's
+/// Export popover and the chat's share it; `formats` is the runtime's list.
 struct DesignExportRows: View {
     let formats: [DesignExportFormat]
     @Binding var recordingDuration: DesignRecordingDuration
@@ -125,7 +97,7 @@ struct DesignExportRows: View {
     }
 
     private func exportRow(_ format: DesignExportFormat) -> some View {
-        ComposerPickerRow(selected: false, icon: format.systemImage, title: format.label) {
+        ComposerPickerRow(selected: false, icon: format.systemImage, title: format.label, subtitle: format.purpose) {
             onPick(format)
         }
         .disabled(isDisabled)
@@ -153,25 +125,33 @@ struct DesignExportRows: View {
 }
 
 /// "…": first the buttons the bar had to fold away (in bar order), then the page's administration in the
-/// contract's order — a deck's Notes, adding the system to the library, Reload. Blend
-/// lives in the variant menu; the design system and template are the composer's; the jobs for Mokun sit
-/// above the chat's composer (`DesignJobSuggestions`) and keeping the design going in Share.
+/// contract's order — a deck's Notes, adding the system to the library, keeping on working in a chat
+/// project or as an app, Reload. Blend lives in the variant menu; the design system and template are the
+/// composer's; the jobs for Mokun sit above the chat's composer (`DesignJobSuggestions`).
 struct DesignOverflowMenu: View {
     let project: ChatProject
     let projects: ChatProjectStore
-    /// The buttons folded into this menu, in bar order.
+    /// The buttons folded into this menu, in bar order (`MokunBar.overflowFolded`).
     let folded: [String]
     /// The optional entries this page has.
     let present: Set<String>
+    /// Why there is nothing to hand over or present yet (`DesignBarGate`).
+    let lock: String?
 
     @Environment(DesignTabStore.self) private var store
     @Environment(MokunAPIService.self) private var apiService
+    @Environment(MokunAppState.self) private var appState
+    @Environment(RuntimeManager.self) private var runtimeManager
+    @Environment(RecentProjectsStore.self) private var recentProjects
     @AppStorage(MokunDefaultsKey.designNotesVisible) private var notesVisible = MokunDefaultsKey.Default.designNotesVisible
 
     /// The ids of the menu's rows, top to bottom: the folded buttons, then the contract's own rows.
     static func rowIds(folded: [String], present: Set<String>) -> [String] {
         folded + MokunBar.designPreview.overflowEntries(present: present)
     }
+
+    /// The "Keep working in Mokun" rows, in the contract's order.
+    static let keepWorking: [MokunAction] = [MokunAction.designToChat, MokunAction.designToCode]
 
     var body: some View {
         MokunToolbarMenu(help: "More") {
@@ -199,6 +179,16 @@ struct DesignOverflowMenu: View {
             }
             .help(store.actionLock() ?? "")
             .disabled(store.isAddingToLibrary || store.actionLock() != nil)
+        case MokunAction.designToChat.id:
+            DesignMenuHeader(title: String(localized: "Keep working in Mokun"))
+            keepWorkingRow(MokunAction.designToChat) {
+                store.beginAddToChatProject(project, chatProjects: projects)
+            }
+        case MokunAction.designToCode.id:
+            keepWorkingRow(MokunAction.designToCode) {
+                store.beginContinueInCode(
+                    project, appState: appState, runtimeManager: runtimeManager, recentProjects: recentProjects)
+            }
         case MokunAction.pageReload.id:
             Button { store.preview.reload() } label: {
                 Label(MokunAction.pageReload.label, systemImage: MokunAction.pageReload.symbol)
@@ -207,13 +197,19 @@ struct DesignOverflowMenu: View {
         }
     }
 
+    private func keepWorkingRow(_ action: MokunAction, run: @escaping () -> Void) -> some View {
+        Button(action: run) { Label(action.label, systemImage: action.symbol) }
+            .help(lock ?? "")
+            .disabled(lock != nil || store.isPreparingHandoff)
+    }
+
     @ViewBuilder
     private func foldedRow(_ id: String) -> some View {
         switch id {
         case "device":
-            DesignDeviceRows(
-                device: store.preview.device.id, zoom: store.preview.zoom,
-                onDevice: { store.setDevice($0) }, onZoom: { store.setZoom($0) })
+            DesignDeviceListRows(device: store.preview.device.id) { store.setDevice($0) }
+        case "zoom":
+            DesignZoomRows(zoom: store.preview.zoom) { store.setZoom($0) }
         case MokunAction.designPresent.id: presentRows
         default: EmptyView()
         }
@@ -222,18 +218,18 @@ struct DesignOverflowMenu: View {
     @ViewBuilder
     private var presentRows: some View {
         let context = ArtifactPageContext(api: apiService, sessionId: store.preview.target?.sessionId)
-        let lock = store.presentLock(connected: context != nil)
+        let presentLock = lock ?? store.presentLock(connected: context != nil)
         Button("Present this page") {
             if let page = store.selectedPage, let context {
                 Task { await DeckPresenterWindows.present(page, store: store, context: context) }
             }
         }
-        .help(lock ?? "")
-        .disabled(lock != nil)
+        .help(presentLock ?? "")
+        .disabled(presentLock != nil)
         if let unit = store.selectedUnit, unit.pages.count > 1, let context {
             Button("Present all variants") { DesignPresentMenu.presentVariants(unit, store: store, context: context) }
                 .help("Step through the variants with ← →")
-                .disabled(lock != nil)
+                .disabled(presentLock != nil)
         }
     }
 }

@@ -105,9 +105,9 @@ enum DesignGeneratingSketch {
     static let taskEnd = segmentDuration - 2.6
     static let taskGap = 0.3
 
-    static func composition(at index: Int, seed: Int) -> Composition {
-        let count = compositions.count
-        return compositions[((index + seed) % count + count) % count]
+    static func composition(at index: Int, seed: Int, kind: PageKind = .unknown) -> Composition {
+        let family = compositions(for: kind)
+        return family[((index + seed) % family.count + family.count) % family.count]
     }
 
     /// The sheet inside a slot: about 80% of its width up to 960 pt, its shape following the slot's.
@@ -135,11 +135,13 @@ enum DesignGeneratingSketch {
 
     /// `build` (0…1, from how much of the page is written) lets the draw-on of
     /// later shapes wait for it; the clock still finishes every shape in time.
-    static func frame(at time: TimeInterval, seed: Int, aspect: CGFloat = referenceAspect, build: Double? = nil) -> Frame {
+    static func frame(
+        at time: TimeInterval, seed: Int, aspect: CGFloat = referenceAspect, build: Double? = nil, kind: PageKind = .unknown
+    ) -> Frame {
         let time = max(0, time)
         let segment = Int(time / segmentDuration)
         let u = time - Double(segment) * segmentDuration
-        let plan = plan(segment: segment, seed: seed, aspect: aspect)
+        let plan = plan(segment: segment, seed: seed, aspect: aspect, kind: kind)
         return Frame(
             guides: guideMarks(previous: plan.previous?.guides ?? [], current: plan.current.guides, u: u),
             items: items(plan: plan, u: u, build: build),

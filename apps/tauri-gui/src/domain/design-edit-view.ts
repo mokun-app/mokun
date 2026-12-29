@@ -35,12 +35,16 @@ export type EditControl =
   | "gap"
   | "layout";
 
-/** The panel's sections for an element: what each holds, in the order shown. "More" is a closed disclosure. */
+/**
+ * The panel's sections for an element: what each holds, in the order shown. "More options" is a
+ * disclosure, closed until the user opens it.
+ */
 export interface EditGroups {
   image: readonly ImageControl[];
   text: readonly EditControl[];
   color: readonly EditControl[];
   spacing: readonly EditControl[];
+  corners: readonly EditControl[];
   more: readonly EditControl[];
 }
 
@@ -54,7 +58,8 @@ export function editGroups(kind: DesignElementKind): EditGroups {
     text: kind === "text" ? ["size", "weight", "alignment"] : [],
     color: kind === "image" ? [] : [kind === "text" ? "color" : "background"],
     spacing: ["padding", "margin"],
-    more: ["radius", "gap", "layout"]
+    corners: ["radius"],
+    more: ["gap", "layout"]
   };
 }
 

@@ -59,7 +59,8 @@ final class DesignImageKindTests: XCTestCase {
             [
                 DesignEditGroup(section: .image, fields: [.imageReplace, .imageFit, .altText]),
                 DesignEditGroup(section: .spacing, fields: [.padding, .margin]),
-                DesignEditGroup(section: .more, fields: [.radius, .gap, .layout]),
+                DesignEditGroup(section: .corners, fields: [.radius]),
+                DesignEditGroup(section: .more, fields: [.gap, .layout]),
             ]
         )
         XCTAssertFalse(kind.sections.contains { $0.section == .text }, "no Text section for a picture")

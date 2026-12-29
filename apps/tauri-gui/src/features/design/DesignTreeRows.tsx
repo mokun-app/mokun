@@ -30,6 +30,7 @@ import {
 } from "../../ui/theme/tokens.js";
 import { chatDisplayTitle } from "../../application/session-title.js";
 import { PinMark, SessionStatusBadge, TitleMarks } from "../sessions/SessionListRow.js";
+import type { DesignRunMark } from "./design-run-marks.js";
 import { sessionRowTooltip } from "../sessions/session-date-label.js";
 import { NAV_ROW } from "../sessions/SidebarNavRow.js";
 import { TREE } from "./design-tree-metrics.js";
@@ -108,8 +109,8 @@ export interface DesignTreeDesignRowProps {
   selected: boolean;
   /** Space before the cover: a nested design sits inside its folder's guide, a loose one lines up with the folder badges. */
   leading: number;
-  /** Rolled up from the design's chats; null when idle or unknown. */
-  status: SessionRowStatus | null;
+  /** Rolled up from the design's chats, "done" for an unseen result; null when idle or unknown. */
+  status: DesignRunMark;
   dragging: boolean;
   /** Drag source handlers (`use-design-tree-drag.ts`). */
   drag: HTMLAttributes<HTMLElement>;
@@ -202,7 +203,7 @@ export function DesignTreeDesignRow(props: DesignTreeDesignRowProps): JSX.Elemen
             </span>
           ) : null}
         </span>
-        {props.status && !revealed ? (
+        {props.status && !(props.status === "done" && selected) && !revealed ? (
           <SessionStatusBadge mode={mode} status={props.status} />
         ) : null}
         {revealed ? (

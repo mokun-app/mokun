@@ -64,7 +64,12 @@ function contentOf(tab: DesignPageTab, facts: DesignPanelFacts): ReactNode {
   switch (tab) {
     case "change":
       return select.selection ? (
-        <DesignPageSelection mode={theme} edit={facts.edits} image={facts.image} />
+        <DesignPageSelection
+          mode={theme}
+          edit={facts.edits}
+          image={facts.image}
+          ask={select.unreachable ? select.quickEdit : undefined}
+        />
       ) : (
         <DesignPageStyle
           mode={theme}

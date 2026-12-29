@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// "Share" in the Canvas toolbar: the formats the runtime lists for the shown
-/// page (`ChatPageRevisionStore.exports`) as the Design tab's Share rows under "Save as file", saved
+/// "Export" in the Canvas toolbar: the formats the runtime lists for the shown
+/// page (`ChatPageRevisionStore.exports`) as the Design tab's Export rows, saved
 /// where the user chooses. It waits, saying why, while the page is being
 /// written or the runtime has not named the page yet.
 struct ChatCanvasExportButton: View {
@@ -22,18 +22,17 @@ struct ChatCanvasExportButton: View {
     private var help: String {
         if let lock { return lock }
         if page == nil || offered.isEmpty { return String(localized: "No export formats for this page yet") }
-        return MokunAction.designShare.text()
+        return MokunAction.designExport.text()
     }
 
     var body: some View {
-        MokunToolbarButton(systemImage: MokunAction.designShare.symbol, help: .verbatim(help), isActive: isOpen) {
+        MokunToolbarButton(systemImage: MokunAction.designExport.symbol, help: .verbatim(help), isActive: isOpen) {
             isOpen.toggle()
         }
         .disabled(page == nil || offered.isEmpty)
         .popover(isPresented: $isOpen, arrowEdge: .bottom) {
-            ComposerPopoverScaffold(title: MokunAction.designShare.text(), width: 300) {
+            ComposerPopoverScaffold(title: MokunAction.designExport.text(), width: 300) {
                 VStack(alignment: .leading, spacing: 2) {
-                    DesignShareGroupHeader("Save as file")
                     DesignExportRows(
                         formats: offered,
                         recordingDuration: $exporter.recordingDuration,

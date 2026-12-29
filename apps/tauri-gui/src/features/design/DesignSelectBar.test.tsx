@@ -28,7 +28,7 @@ function renderBar(edit: DesignEdit, over: Partial<DesignSelectBarProps> = {}) {
     },
     selection: { id: 1, target: heading, element: {}, elements: [{}] },
     edit,
-    comment: { add: vi.fn(async () => true), error: null },
+    comment: { add: vi.fn(async () => true), askFiled: vi.fn(async () => true), error: null },
     quickEdit: vi.fn(async (): Promise<string | null> => null),
     onClose: vi.fn(),
     ...over
@@ -159,7 +159,7 @@ describe("DesignSelectBar", () => {
     expect(screen.queryByRole("button", { name: "Bold" })).toBeNull();
     expect(screen.getByRole("button", { name: "Color" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Corner radius" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Padding" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Inner spacing" })).toBeTruthy();
   });
 
   it("writes a corner radius from its popover", () => {
@@ -222,15 +222,16 @@ describe("DesignSelectBar", () => {
     await waitFor(() => expect(props.quickEdit).toHaveBeenCalledWith("more air"));
   });
 
-  it("notes a comment from its popover with Enter, then closes", async () => {
+  it("asks Mokun from the comment popover with Enter, then closes", async () => {
     const props = renderBar(fakeDesignEdit({ target: heading }));
     fireEvent.click(screen.getByRole("button", { name: "Comment" }));
     const field = screen.getByLabelText("Comment text");
     fireEvent.change(field, { target: { value: "Shorter" } });
-    expect(screen.getByRole("button", { name: "Note" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Send to Mokun|Just note it/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Ask Mokun to change" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Save as note" })).toBeTruthy();
     fireEvent.keyDown(field, { key: "Enter" });
     await waitFor(() => expect(props.comment.add).toHaveBeenCalledWith("Shorter"));
+    await waitFor(() => expect(props.comment.askFiled).toHaveBeenCalled());
     await waitFor(() => expect(props.onClose).toHaveBeenCalled());
   });
 

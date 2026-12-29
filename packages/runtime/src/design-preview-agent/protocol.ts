@@ -35,7 +35,7 @@ import type {
   DesignPreviewSize
 } from "./protocol-values.js";
 
-export type { DirectEdit } from "../design/design-direct-edit.js";
+export type { DirectEdit, SlideEdit } from "../design/design-direct-edit.js";
 export {
   designPreviewMotionSceneAt,
   parseDesignPreviewMotionState,
@@ -163,6 +163,8 @@ export type DesignPreviewAgentMessage =
   | ({ type: "motion" } & DesignPreviewMotionState)
   /** The text of the element Edit mode types into (`setTextEditing`) after each change the user makes in the page. */
   | { type: "textEdited"; selector: string; text: string; runs?: string[] }
+  /** The element named by `setTextEditing` became editable: the user is typing into it until the host ends it. */
+  | { type: "textTyping"; selector: string }
   /** Enter or Tab inside the element being typed into: the host ends the typing (`setTextEditing` null) after writing it. */
   | { type: "textDone"; selector: string }
   /**
@@ -230,6 +232,7 @@ export const DESIGN_PREVIEW_AGENT_MESSAGE_TYPES: readonly DesignPreviewAgentMess
   "deck",
   "motion",
   "textEdited",
+  "textTyping",
   "textDone",
   "directEdit",
   "paint"

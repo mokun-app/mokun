@@ -89,3 +89,33 @@ enum DesignEditRequest: Equatable {
         return kinds.joined(separator: "_")
     }
 }
+
+extension DesignEditRequest {
+    /// Words the user typed.
+    var isText: Bool {
+        switch self {
+        case .text, .textRuns: return true
+        default: return false
+        }
+    }
+
+    /// The change finds its target on a page that changed meanwhile: text names what it replaces, tokens
+    /// and controls go by name, a style by an id (a positional selector may now name another element).
+    var holdsOnAnotherPage: Bool {
+        switch self {
+        case .text, .textRuns, .tokens, .tweak: return true
+        case .style(let selector, _): return selector.hasPrefix("#") && !selector.contains(":nth")
+        case .attribute, .image, .direct: return false
+        }
+    }
+
+    /// The loaded page shows this write by itself once saved: typed text and moved elements are in its
+    /// document, rules are in the sheet `answer` carries. Attributes, pictures and controls need a load.
+    func isDrawnByPage(_ answer: DesignEditAnswer) -> Bool {
+        switch self {
+        case .text, .textRuns: return true
+        case .style, .tokens, .direct: return answer.css != nil
+        case .attribute, .image, .tweak: return false
+        }
+    }
+}

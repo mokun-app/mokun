@@ -47,7 +47,13 @@ const SIDE_LABEL: Record<BoxSide, () => string> = {
   left: () => uiText("design.box.left")
 };
 
-/** A pixel field: shows the number, writes `Npx` (empty text clears nothing). */
+/** A computed number as the field shows it: at most one decimal. */
+const shownPixels = (value: number): number => Math.round(value * 10) / 10;
+
+/**
+ * A pixel field: shows the number, writes `Npx` for what is typed (empty text clears nothing); a value
+ * nobody typed is never written back.
+ */
 function PixelInput(props: {
   label: string;
   value: number | null;
@@ -56,6 +62,7 @@ function PixelInput(props: {
   style: CSSProperties;
   onChange: (css: string) => void;
 }): JSX.Element {
+  const [typed, setTyped] = useState<string | null>(null);
   return (
     <input
       type="number"
@@ -64,9 +71,11 @@ function PixelInput(props: {
       min={props.min ?? 0}
       max={999}
       step={1}
-      value={props.value ?? ""}
+      value={typed ?? (props.value === null ? "" : shownPixels(props.value))}
       placeholder={props.placeholder ?? "–"}
+      onBlur={() => setTyped(null)}
       onChange={(event) => {
+        setTyped(event.target.value);
         if (event.target.value === "") return;
         props.onChange(boxValue(Number(event.target.value), props.min ?? 0));
       }}

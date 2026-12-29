@@ -31,6 +31,7 @@ import type { DesignMomentClock } from "./design-moment-clock.js";
 import type { ElementJob } from "./design-element-jobs.js";
 import { usePickState } from "./use-design-pick-state.js";
 import { useSelectJobs } from "./use-design-select-jobs.js";
+import { useDesignElementReach } from "./use-design-element-reach.js";
 import type { ProvisionalReference } from "../application/attachment-controller.js";
 import { useDesignPickReference } from "./use-design-pick-reference.js";
 import { askAboutSelection, withSelector } from "./design-select-requests.js";
@@ -91,6 +92,8 @@ export interface DesignSelect {
   /** The sticky pick mode, also while its card is open (Comment mode is one); null: the plain one-shot pick. */
   intent: DesignSelectIntent | null;
   selection: DesignSelection | null;
+  /** The runtime cannot write to the picked element (a script builds it): only a sentence changes it. */
+  unreachable?: boolean;
   /** Several elements collected so far (Shift / Cmd / Ctrl-click): the bar counts them; `selector` is the primary element's; null: none. */
   collection: { count: number; selector: string } | null;
   /** Changes when the page agent's mode and selection are to be set again (`DesignFrameInput.syncEpoch`). */
@@ -219,6 +222,15 @@ async function askAndEnd(
   return done.reason;
 }
 
+/** What the bar shows of a collected pick. */
+function collectionChip(
+  collected: ReturnType<typeof usePickState>["collected"]
+): DesignSelect["collection"] {
+  return collected
+    ? { count: collected.elements.length, selector: collected.target.anchor.selector }
+    : null;
+}
+
 export function useDesignSelect(input: {
   chatStore: ChatStore;
   /** The shown page: a page switch ends the mode; Ask in chat names it. */
@@ -289,9 +301,8 @@ export function useDesignSelect(input: {
     },
     intent: commenting,
     selection,
-    collection: collected
-      ? { count: collected.elements.length, selector: collected.target.anchor.selector }
-      : null,
+    unreachable: useDesignElementReach(chatStore, page, selection),
+    collection: collectionChip(collected),
     syncEpoch: pick.syncEpoch,
     refusal: pick.refusal,
     agentMode: mode !== "operate" && (picking || armed) ? "edit" : "none",

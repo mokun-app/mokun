@@ -86,6 +86,8 @@ final class DesignPreviewHost {
     @ObservationIgnored var onDeck: ((DesignDeckPosition) -> Void)?
     /// The user typed in the element Edit mode edits in place: its selector and text now.
     @ObservationIgnored var onTextEdited: ((String, String, [String]?) -> Void)?
+    /// The page's element became editable (`textTyping`): the user types into it.
+    @ObservationIgnored var onTyping: ((String) -> Void)?
     /// Enter or Tab ended the typing (`textDone`); the host has already sent `setTextEditing` nil.
     @ObservationIgnored var onTextDone: (() -> Void)?
     /// A direct-manipulation gesture finished on the page; the caller writes it with `editDesignPage`.
@@ -108,6 +110,14 @@ final class DesignPreviewHost {
     @ObservationIgnored var previewAttributes: [String: String?]?
     /// The element the user types into in the page, with the text it shows.
     @ObservationIgnored var textEditing: DesignTextEditing?
+    /// The user types into the element of `textEditing` (not merely selected it).
+    var isTyping = false
+    /// Writes of this client the loaded page already shows (`noteOwnWrite`).
+    @ObservationIgnored var ownWrites: [(based: Double, result: Double)] = []
+    /// A newer write of the shown page that waits for the typing to end.
+    @ObservationIgnored var heldTarget: DesignPreviewTarget?
+    /// The rules our own writes saved, which the loaded page's source does not carry.
+    @ObservationIgnored var savedCSS: String?
     /// The page's direct-manipulation gestures are on (Edit mode with an element selected).
     @ObservationIgnored var directEdit = false
     /// The page's scroll position as the agent last reported it.
@@ -187,6 +197,7 @@ final class DesignPreviewHost {
     }
 
     func apply(_ next: DesignPreviewTarget?) {
+        if let next, takesWithoutLoad(next) { return }
         let previous = target
         target = next
         guard let next else {
@@ -206,16 +217,6 @@ final class DesignPreviewHost {
             }
         }
         open(page, keepPlace: sameChat && shown?.ref == next.ref)
-    }
-
-    /// Loads the shown page again where the reader is (`slide`: on that deck slide instead).
-    func reload(slide: Int? = nil) {
-        guard target != nil, let shown else { return }
-        pendingScroll = lastScroll
-        pendingSlide = slide ?? deckPosition?.index
-        pendingMotionTime = pausedMotionTime
-        loadURL = url(of: shown)
-        beginLoad()
     }
 
     /// The address of `page` for the web view: the opened page carries the
@@ -253,6 +254,7 @@ final class DesignPreviewHost {
         pendingMotionTime = nil
         previewAttributes = nil
         textEditing = nil
+        forgetWrites()
         directEdit = false
         pendingSlide = nil
         target = nil
@@ -294,7 +296,7 @@ final class DesignPreviewHost {
     func open(_ page: DesignPreviewShownPage?, keepPlace: Bool) {
         if keepPlace {
             pendingScroll = lastScroll
-            pendingSlide = deckPosition?.index
+            pendingSlide = pendingSlide ?? deckPosition?.index
             pendingMotionTime = pausedMotionTime
         } else {
             pendingScroll = nil
@@ -321,6 +323,7 @@ final class DesignPreviewHost {
         loadError = nil
         deckPosition = nil
         forgetMotion()
+        forgetWrites()
         awaitingCommit = true
         loadOpenedAt = DesignMomentClock.uptime()
         loadRevision += 1

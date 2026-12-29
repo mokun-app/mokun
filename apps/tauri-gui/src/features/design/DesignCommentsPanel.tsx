@@ -41,6 +41,8 @@ export interface DesignCommentsPanelProps {
   sending: boolean;
   /** A chat run is in flight: the newest send's pins read "Mokun is working". */
   working?: boolean;
+  /** Pins whose message waits behind that run. */
+  queued?: ReadonlySet<string> | undefined;
   onResolve: (id: string) => void;
   onReopen: (id: string) => void;
   /** Last refused or failed pin change. */
@@ -111,14 +113,14 @@ export function DesignCommentsPanel(props: DesignCommentsPanelProps): JSX.Elemen
   const palette = paletteFor(mode);
   const [tab, setTab] = useState<Tab>("open");
   const groups = groupPins(props.pins, props.detached ?? NO_DETACHED);
-  const workingIds = workingPinIds(props.pins, props.working ?? false);
+  const workingIds = workingPinIds(props.pins, props.working ?? false, props.queued);
   const card = (pin: DesignPin, number: number | null): JSX.Element => (
     <DesignCommentCard
       key={pin.id}
       mode={mode}
       pin={pin}
       number={number}
-      status={pinStatus(pin, workingIds)}
+      status={pinStatus(pin, workingIds, props.queued)}
       sending={props.sending}
       onResolve={() => props.onResolve(pin.id)}
       onReopen={() => props.onReopen(pin.id)}

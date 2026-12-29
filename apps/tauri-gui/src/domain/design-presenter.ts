@@ -20,6 +20,8 @@ export interface DesignDeckSlide {
   hash: string;
   /** A canonical edit selector that selects exactly this slide; "" when the runtime names none. */
   selector: string;
+  /** Still a slide of the copied starter: not written yet while a run writes. */
+  starter?: boolean;
 }
 
 export interface DesignDeckPosition {
@@ -39,16 +41,43 @@ export function readDeckNotes(result: unknown): DesignDeckSlide[] {
             notes: typeof entry.notes === "string" ? entry.notes : "",
             id: typeof entry.id === "string" ? entry.id : "",
             hash: typeof entry.hash === "string" ? entry.hash : "",
-            selector: typeof entry.selector === "string" ? entry.selector : ""
+            selector: typeof entry.selector === "string" ? entry.selector : "",
+            ...(entry.starter === true ? { starter: true } : {})
           }
         ]
       : []
   );
 }
 
+/** Whether a slide is still to be written: a starter's slide while a run writes the deck. */
+export const isPendingSlide = (slide: DesignDeckSlide, generating: boolean): boolean =>
+  generating && slide.starter === true;
+
+/** The slides as the strip names them: one still to be written carries none of the starter's title. */
+export function slidesAsWritten(
+  slides: readonly DesignDeckSlide[],
+  generating: boolean
+): readonly DesignDeckSlide[] {
+  return generating && slides.some((slide) => slide.starter)
+    ? slides.map((slide) => (slide.starter ? { ...slide, title: "" } : slide))
+    : slides;
+}
+
 /** Where the slide with this non-empty id sits in `slides`; null when the id is empty or gone. */
 export function indexOfSlideId(slides: readonly DesignDeckSlide[], id: string): number | null {
   return id === "" ? null : (slides.find((slide) => slide.id === id)?.index ?? null);
+}
+
+export type SlideAnchor = Pick<DesignDeckSlide, "id" | "hash">;
+
+/** Where the slide `anchor` named stands now: by its id, else (one without) by its picture hash. */
+export function indexOfSlide(
+  slides: readonly DesignDeckSlide[],
+  anchor: SlideAnchor
+): number | null {
+  if (anchor.id !== "") return indexOfSlideId(slides, anchor.id);
+  if (anchor.hash === "") return null;
+  return slides.find((slide) => slide.hash === anchor.hash)?.index ?? null;
 }
 
 export function slideAt(

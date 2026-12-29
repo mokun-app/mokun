@@ -1,7 +1,8 @@
 /**
  * How the Design preview draws the page: the device preset and the zoom
  * (`contracts/design-preview-devices.json`) and the layout the slot gives the
- * page now. Presentation only — nothing is stored or decided here.
+ * page now. Presentation only — each design keeps its choice while the app
+ * runs; nothing is stored or decided here.
  */
 
 import { useCallback, useState } from "react";
@@ -24,10 +25,24 @@ export interface DesignPresentation {
   onLayout: (layout: DesignFrameLayout) => void;
 }
 
-export function useDesignPresentation(): DesignPresentation {
-  const [device, setDevice] = useState<DesignDevice>("fit");
-  const [zoom, setZoomState] = useState<DesignZoom>("fit");
-  const setZoom = useCallback((next: DesignZoom) => setZoomState(clampZoom(next)), []);
+interface ViewChoice {
+  device: DesignDevice;
+  zoom: DesignZoom;
+}
+
+const DEFAULT_CHOICE: ViewChoice = { device: "fit", zoom: "fit" };
+
+export function useDesignPresentation(designId: string | null): DesignPresentation {
+  const [choices, setChoices] = useState<Readonly<Record<string, ViewChoice>>>({});
+  const key = designId ?? "";
+  const { device, zoom } = choices[key] ?? DEFAULT_CHOICE;
+  const choose = useCallback(
+    (next: Partial<ViewChoice>) =>
+      setChoices((all) => ({ ...all, [key]: { ...(all[key] ?? DEFAULT_CHOICE), ...next } })),
+    [key]
+  );
+  const setDevice = useCallback((next: DesignDevice) => choose({ device: next }), [choose]);
+  const setZoom = useCallback((next: DesignZoom) => choose({ zoom: clampZoom(next) }), [choose]);
   const [drawnLayout, setDrawnLayout] = useState<DesignFrameLayout | undefined>(undefined);
   const onLayout = useCallback((next: DesignFrameLayout) => {
     setDrawnLayout(next);

@@ -1,30 +1,27 @@
 /**
  * The Design preview bar's menus as plain entries: "Variant ▾" (designs and their pages in one list, plus the
- * board), the device menu ("Fit ▾"), Share (the formats the runtime offers
- * for the shown design, then the ways to keep working on it) and the "…" overflow in plain
- * words. Pure, so the bar only lays out and the wording is tested once.
+ * board), the device and zoom choices, Export (the formats the runtime offers for the shown design)
+ * and the "…" overflow in plain words. Pure, so the bar only lays out and the wording is tested once.
  */
 
-import {
-  designPageId,
-  type DesignExportFormat,
-  type DesignPreviewUnit
-} from "../../domain/design-catalog.js";
+import { designPageId, type DesignPreviewUnit } from "../../domain/design-catalog.js";
 import {
   ZOOM_STEPS,
   zoomLabel,
   type DesignDevice,
   type DesignZoom
 } from "../../domain/design-zoom.js";
-import {
-  DESIGN_VIDEO_DURATIONS,
-  isVideoExport,
-  type DesignVideoDuration,
-  type DesignVideoExportFormat
-} from "../../domain/design-export.js";
 import type { MenuEntry } from "../../ui/primitives/Menu.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { uiAction } from "../../ui/actions/ui-actions.js";
+import { keepWorkingRow } from "./design-export-menus.js";
+
+export {
+  exportMenuEntries,
+  shareMenuEntries,
+  videoDurationEntries,
+  type DesignExportMenuInput
+} from "./design-export-menus.js";
 
 const fileName = (ref: string): string => ref.split("/").pop() ?? ref;
 
@@ -48,7 +45,7 @@ export function variantButtonText(
   return null;
 }
 
-/** "Blend with …": the shown page combined with another one into a new variant. */
+/** "Combine with…": the shown page combined with another one into a new variant. */
 export function blendMenuEntries(input: {
   units: readonly DesignPreviewUnit[];
   selectedPageId: string | null;
@@ -154,12 +151,37 @@ export function deviceButtonText(device: DesignDevice, drawnScale?: number): str
   return drawnScale && drawnScale > 0 ? `${name} · ${zoomLabel(drawnScale)}` : name;
 }
 
-/** The canvas zoom in the device menu. */
+/** The canvas zoom and where a pick goes. */
 export interface DesignZoomChoice {
   zoom: DesignZoom;
   onZoom: (zoom: DesignZoom) => void;
 }
 
+/** "Zoom" and its choices, the current one checked. */
+export function zoomMenuEntries(zoom: DesignZoomChoice): MenuEntry[] {
+  const choices: DesignZoom[] = ["fit", ...ZOOM_STEPS];
+  const isCurrent = (choice: DesignZoom): boolean =>
+    choice === "fit"
+      ? zoom.zoom === "fit"
+      : zoom.zoom !== "fit" && Math.abs(zoom.zoom - choice) < 0.001;
+  return [
+    { kind: "header", id: "zoom", label: uiText("design.menus.zoom") },
+    ...choices.map((choice): MenuEntry => ({
+      kind: "item",
+      id: `zoom:${choice}`,
+      label: choice === "fit" ? uiText("design.menus.zoomFit") : zoomLabel(choice),
+      icon: isCurrent(choice) ? "check" : undefined,
+      onSelect: () => zoom.onZoom(choice)
+    }))
+  ];
+}
+
+/** The zoom button's text: "Fit · 64%" while fitting, else the percentage. */
+export function zoomButtonText(zoom: DesignZoom, drawnScale?: number): string {
+  return zoom === "fit" ? deviceButtonText("fit", drawnScale) : zoomLabel(drawnScale ?? zoom);
+}
+
+/** The devices (the shown one checked), with the zoom under them where one menu holds both. */
 export function deviceMenuEntries(
   device: DesignDevice,
   onDevice: (device: DesignDevice) => void,
@@ -173,23 +195,7 @@ export function deviceMenuEntries(
     onSelect: () => onDevice(entry.value)
   }));
   if (!zoom) return devices;
-  const choices: DesignZoom[] = ["fit", ...ZOOM_STEPS];
-  const isCurrent = (choice: DesignZoom): boolean =>
-    choice === "fit"
-      ? zoom.zoom === "fit"
-      : zoom.zoom !== "fit" && Math.abs(zoom.zoom - choice) < 0.001;
-  return [
-    ...devices,
-    { kind: "separator", id: "zoom-gap" },
-    { kind: "header", id: "zoom", label: uiText("design.menus.zoom") },
-    ...choices.map((choice): MenuEntry => ({
-      kind: "item",
-      id: `zoom:${choice}`,
-      label: choice === "fit" ? uiText("design.menus.zoomFit") : zoomLabel(choice),
-      icon: isCurrent(choice) ? "check" : undefined,
-      onSelect: () => zoom.onZoom(choice)
-    }))
-  ];
+  return [...devices, { kind: "separator", id: "zoom-gap" }, ...zoomMenuEntries(zoom)];
 }
 
 /** Present: the shown page alone, or every variant of the design. */
@@ -209,122 +215,6 @@ export function presentMenuEntries(onPresent: (scope: "page" | "all") => void): 
       icon: "squares-four",
       onSelect: () => onPresent("all")
     }
-  ];
-}
-
-const EXPORT_ROWS: Record<DesignExportFormat, { label: string; icon: string }> = {
-  pdf: { label: "PDF", icon: "file-text" },
-  png: { label: uiText("design.menus.format.png"), icon: "image" },
-  html: { label: uiText("design.menus.format.html"), icon: "file-html" },
-  zip: { label: uiText("design.menus.format.zip"), icon: "package" },
-  pptx: { label: uiText("design.menus.format.pptx"), icon: "note-pencil" },
-  pptx_image: { label: uiText("design.menus.format.pptxImage"), icon: "images" },
-  mp4: { label: uiText("design.menus.format.mp4"), icon: "video" },
-  gif: { label: "GIF", icon: "images" },
-  webm: { label: uiText("design.menus.format.webm"), icon: "video" },
-  wav: { label: uiText("design.menus.format.wav"), icon: "speaker-high" }
-};
-
-/** A "Keep working in Mokun" row: its contract action's label and glyph. */
-function keepWorkingRow(
-  id: "design.toChat" | "design.toCode" | "design.open",
-  onSelect: () => void
-): MenuEntry {
-  const action = uiAction(id);
-  return { kind: "item", id, label: action.label, icon: action.glyph, onSelect };
-}
-
-/**
- * Share: the runtime's formats under "Save as file" (recordings under "Video",
- * asking their length next), then "Keep working in Mokun".
- */
-export function shareMenuEntries(input: {
-  formats: readonly DesignExportFormat[];
-  onExport: (format: DesignExportFormat) => void;
-  /** An export is running: the formats wait for it. */
-  exporting: boolean;
-  /** Stops the export in flight; offered while one runs. */
-  onCancel?: (() => void) | undefined;
-  /** "In a chat project…"; absent hides the row. */
-  onToChat?: (() => void) | undefined;
-  /** "Have it built as an app…"; absent hides the row. */
-  onToCode?: (() => void) | undefined;
-  /** "Open in Design": a chat page's way to keep working on it; absent hides the row. */
-  onOpenInDesign?: (() => void) | undefined;
-}): MenuEntry[] {
-  const row = (format: DesignExportFormat): MenuEntry => ({
-    kind: "item",
-    id: `export:${format}`,
-    label: EXPORT_ROWS[format].label,
-    icon: EXPORT_ROWS[format].icon,
-    disabled: input.exporting,
-    onSelect: () => input.onExport(format)
-  });
-  const stills = input.formats.filter((format) => !isVideoExport(format)).map(row);
-  const videos = input.formats.filter(isVideoExport).map(row);
-  const formats: MenuEntry[] = [
-    ...(stills.length + videos.length > 0
-      ? [{ kind: "header" as const, id: "export", label: uiText("design.menus.saveAsFile") }]
-      : []),
-    ...stills,
-    ...(videos.length > 0
-      ? [
-          ...(stills.length > 0 ? [{ kind: "separator" as const, id: "video-gap" }] : []),
-          { kind: "header" as const, id: "video", label: uiText("design.menus.video") },
-          ...videos
-        ]
-      : [])
-  ];
-  const keepWorking: MenuEntry[] = [
-    ...(input.onToChat ? [keepWorkingRow("design.toChat", input.onToChat)] : []),
-    ...(input.onToCode ? [keepWorkingRow("design.toCode", input.onToCode)] : []),
-    ...(input.onOpenInDesign ? [keepWorkingRow("design.open", input.onOpenInDesign)] : [])
-  ];
-  return [
-    ...(input.exporting && input.onCancel
-      ? [
-          {
-            kind: "item" as const,
-            id: "export-cancel",
-            label: uiText("design.menus.cancelExport"),
-            icon: "x",
-            onSelect: input.onCancel
-          },
-          ...(formats.length > 0 ? [{ kind: "separator" as const, id: "cancel-gap" }] : [])
-        ]
-      : []),
-    ...formats,
-    ...(keepWorking.length > 0
-      ? [
-          ...(formats.length > 0 ? [{ kind: "separator" as const, id: "keep-gap" }] : []),
-          { kind: "header" as const, id: "keep", label: uiText("design.menus.keepWorking") },
-          ...keepWorking
-        ]
-      : [])
-  ];
-}
-
-/** A recording's length, asked after its format: Auto (the page's own length) or seconds. */
-export function videoDurationEntries(
-  format: DesignVideoExportFormat,
-  onPick: (duration: DesignVideoDuration) => void
-): MenuEntry[] {
-  return [
-    {
-      kind: "header",
-      id: "duration",
-      label: uiText("design.menus.length", { format: EXPORT_ROWS[format].label })
-    },
-    ...DESIGN_VIDEO_DURATIONS.map((duration): MenuEntry => ({
-      kind: "item",
-      id: `duration:${duration}`,
-      label:
-        duration === "auto"
-          ? uiText("design.menus.auto")
-          : uiText("design.menus.seconds", { count: duration }),
-      icon: duration === "auto" ? "sparkle" : "clock",
-      onSelect: () => onPick(duration)
-    }))
   ];
 }
 
@@ -387,12 +277,19 @@ export interface DesignOverflowActions {
   reload?: (() => void) | undefined;
   history?: (() => void) | undefined;
   addToLibrary?: (() => void) | undefined;
+  /** "In a chat project…" and "Have it built as an app…"; absent hides the row. */
+  toChat?: (() => void) | undefined;
+  toCode?: (() => void) | undefined;
+  /** There is no design to hand over yet. */
+  handOffLocked?: boolean | undefined;
 }
 
 /** The overflow's rows by contract id; an action the design does not offer has none. */
 export function overflowEntryMap(
   actions: DesignOverflowActions
-): Partial<Record<"history" | "addToLibrary" | "page.reload", MenuEntry>> {
+): Partial<
+  Record<"history" | "addToLibrary" | "design.toChat" | "design.toCode" | "page.reload", MenuEntry>
+> {
   const reload = uiAction("page.reload");
   const row = (
     id: string,
@@ -416,6 +313,12 @@ export function overflowEntryMap(
       actions.addToLibrary,
       Boolean(actions.blocked) || (actions.addingToLibrary ?? false)
     ),
+    "design.toChat": actions.toChat
+      ? keepWorkingRow("design.toChat", actions.toChat, actions.handOffLocked)
+      : undefined,
+    "design.toCode": actions.toCode
+      ? keepWorkingRow("design.toCode", actions.toCode, actions.handOffLocked)
+      : undefined,
     "page.reload": row("reload", reload.label, reload.glyph, actions.reload)
   };
   return Object.fromEntries(Object.entries(rows).filter(([, entry]) => entry));

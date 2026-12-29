@@ -1,6 +1,6 @@
 /**
  * What the chat Canvas's select card holds, without its card: the picked element's label with "add to
- * message", then the comment form, which only notes. The Design tab edits and comments through the
+ * message", then the comment form, which asks or notes. The Design tab edits and comments through the
  * selection bar instead (`DesignSelectBar`).
  */
 
@@ -17,13 +17,17 @@ import {
   sizeStyle,
   tileSizes
 } from "../../ui/theme/tokens.js";
-import { DesignCommentComposer } from "./DesignCommentComposer.js";
+import {
+  DesignCommentComposer,
+  useNoteFiling,
+  type DesignCommentActions
+} from "./DesignCommentComposer.js";
 import { uiText } from "../../i18n/ui-text.js";
 
 export interface DesignSelectBodyProps {
   mode: ThemeMode;
   selection: DesignSelection;
-  comment: { add: (text: string) => Promise<boolean>; error: string | null };
+  comment: DesignCommentActions;
   /** Resolves to a reason when the element could not become a reference; absent: no "Add to message". */
   askInChat?: (() => Promise<string | null>) | undefined;
   onClose: () => void;
@@ -103,20 +107,8 @@ function SelectHeader(props: {
 
 export function DesignSelectBody(props: DesignSelectBodyProps): JSX.Element {
   const { mode, selection, askInChat } = props;
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
   const ask = useAskInChat(askInChat);
-
-  const submit = (): void => {
-    if (!text.trim() || busy) return;
-    setBusy(true);
-    void props.comment
-      .add(text)
-      .then((saved) => {
-        if (saved) props.onClose();
-      })
-      .finally(() => setBusy(false));
-  };
+  const filing = useNoteFiling(props.comment, props.onClose);
 
   return (
     <div style={{ display: "grid", gap: 10 }}>
@@ -125,14 +117,7 @@ export function DesignSelectBody(props: DesignSelectBodyProps): JSX.Element {
         label={plainElementLabel(selection.target.anchor.label)}
         onAsk={askInChat ? ask : undefined}
       />
-      <DesignCommentComposer
-        mode={mode}
-        text={text}
-        onText={setText}
-        onNote={submit}
-        busy={busy}
-        error={props.comment.error}
-      />
+      <DesignCommentComposer mode={mode} filing={filing} error={props.comment.error} />
       {ask.error ? <InlineError mode={mode}>{ask.error}</InlineError> : null}
     </div>
   );

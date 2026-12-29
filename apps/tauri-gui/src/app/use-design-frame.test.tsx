@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { DesignPreviewHostMessage } from "@mokun/runtime/design-preview-agent";
 import { describe, expect, it, vi } from "vitest";
 import { DESIGN_FRAME_READY_TIMEOUT_MS } from "../domain/design-frame-url.js";
+import { createFrameWrites } from "../domain/design-frame-writes.js";
 import { useDesignFrame, type DesignFrameInput } from "./use-design-frame.js";
 
 const BASE = `mokun-design://localhost/${"b".repeat(32)}/`;
@@ -208,6 +209,19 @@ describe("useDesignFrame", () => {
     posted.length = 0;
     act(() => hook.result.current.onAgentMessage(readyAt(`${TOKEN_URL}?r=2`)));
     expect(posted.some((message) => message.type === "deckGo")).toBe(false);
+  });
+
+  it("comes back to the slide asked for while the page loaded again", async () => {
+    const { hook, initial, posted } = setup();
+    await waitFor(() => expect(hook.result.current.src).toBe(`${TOKEN_URL}?r=0`));
+    act(() => hook.result.current.onAgentMessage({ type: "deck", index: 2, total: 3 }));
+    hook.rerender({ ...initial, page: { ...initial.page!, modifiedAt: 2 } });
+    act(() => hook.result.current.deckGo({ command: "goto", index: 1 }));
+    posted.length = 0;
+    act(() => hook.result.current.onAgentMessage(readyAt(`${TOKEN_URL}?r=1`)));
+    expect(posted.filter((message) => message.type === "deckGo")).toEqual([
+      { type: "deckGo", command: "goto", index: 1 }
+    ]);
   });
 
   it("follows a motion page's film, drops it with the load, and moves it by command", async () => {
@@ -626,5 +640,51 @@ describe("useDesignFrame", () => {
     act(() => hook.result.current.onAgentMessage(readyAt(`${TOKEN_URL}?r=9`)));
     act(() => hook.result.current.onAgentMessage(readyAt(`${BASE}artifacts/a/next.html`)));
     expect(onPainted).not.toHaveBeenCalled();
+  });
+
+  it("does not load the page again for a write of our own it already shows, and shows its rules", async () => {
+    const writes = createFrameWrites();
+    const { hook, port, initial, posted } = setup({ writes });
+    await waitFor(() => expect(hook.result.current.src).toBe(`${TOKEN_URL}?r=0`));
+    act(() => hook.result.current.onAgentMessage(ready));
+    writes.note("s1/artifacts/a/index.html", {
+      based: 1,
+      result: 2,
+      css: "h1{color:red}",
+      drawn: true
+    });
+    posted.length = 0;
+    hook.rerender({
+      ...initial,
+      previewCss: null,
+      page: { ...initial.page!, modifiedAt: 2 }
+    });
+    act(() => hook.result.current.onAgentMessage(ready));
+    expect(port.stage).toHaveBeenCalledTimes(1);
+    expect(posted).toContainEqual({ type: "setPreviewStyles", css: "h1{color:red}" });
+  });
+
+  it("still loads another writer's change on top of which ours was made", async () => {
+    const writes = createFrameWrites();
+    const { hook, initial } = setup({ writes });
+    await waitFor(() => expect(hook.result.current.src).toBe(`${TOKEN_URL}?r=0`));
+    act(() => hook.result.current.onAgentMessage(ready));
+    writes.note("s1/artifacts/a/index.html", { based: 5, result: 6, css: null, drawn: true });
+    hook.rerender({ ...initial, page: { ...initial.page!, modifiedAt: 6 } });
+    await waitFor(() => expect(hook.result.current.src).toBe(`${TOKEN_URL}?r=1`));
+  });
+
+  it("holds another writer's change while the user types in the page, and loads it afterwards", async () => {
+    const { hook, initial } = setup();
+    await waitFor(() => expect(hook.result.current.src).toBe(`${TOKEN_URL}?r=0`));
+    act(() => hook.result.current.onAgentMessage(ready));
+    const typing = { ...initial, textEditing: { selector: "h1", text: "Ship" } };
+    hook.rerender(typing);
+    act(() => hook.result.current.onAgentMessage({ type: "textTyping", selector: "h1" }));
+    hook.rerender({ ...typing, page: { ...initial.page!, modifiedAt: 2 } });
+    await act(async () => undefined);
+    expect(hook.result.current.src).toBe(`${TOKEN_URL}?r=0`);
+    hook.rerender({ ...initial, textEditing: null, page: { ...initial.page!, modifiedAt: 2 } });
+    await waitFor(() => expect(hook.result.current.src).toBe(`${TOKEN_URL}?r=1`));
   });
 });

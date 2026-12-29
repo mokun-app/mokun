@@ -5,6 +5,8 @@ import {
   DESIGN_ZOOM_RANGE,
   ZOOM_STEPS,
   DESIGN_DECK_STAGE,
+  deviceChoiceApplies,
+  FIXED_CANVAS_MEDIA,
   designFrameLayout,
   devicePreset,
   effectiveScale,
@@ -25,6 +27,7 @@ const contract = JSON.parse(
   devices: Array<{ id: string; width: number | null; height: number | null; mobile: boolean }>;
   zoom: { min: number; max: number; steps: number[] };
   deck: { width: number; height: number };
+  fixedCanvasMedia: string[];
 };
 
 describe("design canvas zoom", () => {
@@ -119,5 +122,17 @@ describe("devicePreset", () => {
     expect(devicePreset("desktop")).toBe("desktop");
     expect(devicePreset("fit")).toBeUndefined();
     expect(devicePreset(undefined)).toBeUndefined();
+  });
+});
+
+describe("where a device choice is offered", () => {
+  it("is nowhere on a fixed canvas, unless a device is already chosen", () => {
+    expect(FIXED_CANVAS_MEDIA).toEqual(contract.fixedCanvasMedia);
+    for (const medium of FIXED_CANVAS_MEDIA) {
+      expect(deviceChoiceApplies(medium, "page", "fit")).toBe(false);
+    }
+    expect(deviceChoiceApplies(undefined, "deck", "fit")).toBe(false);
+    expect(deviceChoiceApplies("website", "film", "fit")).toBe(true);
+    expect(deviceChoiceApplies("document", "page", "phone")).toBe(true);
   });
 });

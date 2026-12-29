@@ -4,7 +4,7 @@
  * for its picture when it comes into view (`request`); a few render at once,
  * and the list never waits for them. Pictures are kept by slide hash, so a
  * reorder or an edit of another slide asks for nothing, and a slide whose hash
- * changed asks again. A slide that moved while it waited is asked for at the
+ * changed asks again, its row keeping the picture it had until the new one lands. A slide that moved while it waited is asked for at the
  * place it has now; an answer for a page left meanwhile is dropped. A missing
  * picture (null: no browser, an older runtime) keeps the row's placeholder.
  */
@@ -22,6 +22,9 @@ export interface DeckSlidePictures {
   request: (slide: DesignDeckSlide) => void;
 }
 
+const slideIdentity = (slide: DesignDeckSlide): string =>
+  slide.id !== "" ? `id:${slide.id}` : `i:${slide.index}`;
+
 export function useDesignDeckThumbnails(input: {
   chatStore: ChatStore;
   page: { sessionId: string; ref: string } | null;
@@ -31,6 +34,8 @@ export function useDesignDeckThumbnails(input: {
   const sessionId = input.page?.sessionId ?? null;
   const ref = input.page?.ref ?? null;
   const [pictures, setPictures] = useState<Record<string, string | null>>({});
+  /** The last picture each slide had, by `slideIdentity`. */
+  const earlier = useRef(new Map<string, string>());
   const queue = useRef<string[]>([]);
   const asked = useRef(new Set<string>());
   const running = useRef(0);
@@ -41,6 +46,7 @@ export function useDesignDeckThumbnails(input: {
 
   // Another page: nothing of the old one is kept or still wanted.
   useEffect(() => {
+    earlier.current = new Map();
     queue.current = [];
     asked.current = new Set();
     setPictures({});
@@ -90,7 +96,11 @@ export function useDesignDeckThumbnails(input: {
     [pump]
   );
   const get = useCallback(
-    (slide: DesignDeckSlide) => pictures[slideThumbnailKey(slide)],
+    (slide: DesignDeckSlide) => {
+      const picture = pictures[slideThumbnailKey(slide)];
+      if (picture) earlier.current.set(slideIdentity(slide), picture);
+      return picture === undefined ? earlier.current.get(slideIdentity(slide)) : picture;
+    },
     [pictures]
   );
   return { get, request };

@@ -14,7 +14,7 @@ struct DesignSelectionBarGrip: View {
         case .alignment: DesignAlignmentMenu(store: store)
         case .color, .background: DesignColorButton(store: store, kind: kind)
         case .radius: DesignLengthGrip(control: .radius, systemImage: "rectangle.roundedtop", help: "Corner radius", store: store)
-        case .padding: DesignLengthGrip(control: .padding, systemImage: "square.dashed.inset.filled", help: "Padding", store: store)
+        case .padding: DesignLengthGrip(control: .padding, systemImage: "square.dashed.inset.filled", help: "Inner spacing", store: store)
         case .imageReplace: DesignImageReplaceButton(store: store)
         case .imageFit: DesignImageFitMenu(store: store)
         case .altText: DesignAltTextButton(store: store)

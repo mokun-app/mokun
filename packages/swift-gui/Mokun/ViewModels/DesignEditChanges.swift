@@ -30,21 +30,18 @@ enum DesignElementKind: Equatable {
     }
 
     /// The panel's sections for this kind, in order, each with the fields it holds; a section with none is
-    /// left out. An element with text offers its color for text and background alike. Mirrors Tauri `editSections`.
+    /// left out, and everything past the everyday fields sits in `more`. An element with text offers its color
+    /// for text and background alike. Mirrors Tauri `editGroups`.
     var sections: [DesignEditGroup] {
-        let fields: [DesignEditSection: [DesignEditControl]]
+        var fields: [DesignEditSection: [DesignEditControl]] = [
+            .spacing: [.padding, .margin], .corners: [.radius], .more: [.gap, .layout],
+        ]
         switch self {
         case .text:
-            fields = [
-                .text: [.size, .weight, .alignment], .color: [.color],
-                .spacing: [.padding, .margin], .more: [.radius, .gap, .layout],
-            ]
-        case .box:
-            fields = [.color: [.background], .spacing: [.padding, .margin], .more: [.radius, .gap, .layout]]
-        case .image:
-            fields = [
-                .image: [.imageReplace, .imageFit, .altText], .spacing: [.padding, .margin], .more: [.radius, .gap, .layout],
-            ]
+            fields[.text] = [.size, .weight, .alignment]
+            fields[.color] = [.color]
+        case .box: fields[.color] = [.background]
+        case .image: fields[.image] = [.imageReplace, .imageFit, .altText]
         }
         return DesignEditSection.allCases.compactMap { section in
             fields[section].map { DesignEditGroup(section: section, fields: $0) }
@@ -52,9 +49,9 @@ enum DesignElementKind: Equatable {
     }
 }
 
-/// A heading of the panel's Change tab for a picked element; `more` is folded until opened.
+/// A heading of the panel's Change tab for a picked element; `more` is folded until the user opens it once.
 enum DesignEditSection: CaseIterable {
-    case image, text, color, spacing, more
+    case image, text, color, spacing, corners, more
 }
 
 struct DesignEditGroup: Equatable, Identifiable {

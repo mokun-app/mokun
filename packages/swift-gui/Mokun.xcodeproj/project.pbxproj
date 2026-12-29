@@ -88,6 +88,7 @@
 		A8SPTB0001 /* SettingsPaneLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8SPTF0001 /* SettingsPaneLogicTests.swift */; };
 		AB4A60C5A87ABFAFBA3504E3 /* DesignPinStatusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4A60C5A87ABFAFBA3504E3 /* DesignPinStatusTests.swift */; };
 		ABA3ACD371C5AF882C2B5747 /* DesignPinCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA3ACD371C5AF882C2B5747 /* DesignPinCard.swift */; };
+		AB0A0847374ADB2AF26B3709 /* DesignLengthField.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0A0847374ADB2AF26B3709 /* DesignLengthField.swift */; };
 		ABC1234567890 /* App/MokunApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567891 /* App/MokunApp.swift */; };
 		ABC1234567892 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567893 /* ContentView.swift */; };
 		W4SLOTB00011 /* ContentView+Inspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = W4SLOTF00011 /* ContentView+Inspector.swift */; };
@@ -103,6 +104,9 @@
 		ABC1234567912 /* ProjectDocSyncSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567913 /* ProjectDocSyncSettings.swift */; };
 		ABC1234567950 /* SkillDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC1234567951 /* SkillDetailView.swift */; };
 		ABCDE41A6C149DE42B83A8A0 /* DesignPinStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCDE41A6C149DE42B83A8A0 /* DesignPinStatus.swift */; };
+		AB2AD4E2886B79D87E404A2C /* DesignSidebarAttention.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2AD4E2886B79D87E404A2C /* DesignSidebarAttention.swift */; };
+		AB65ADE0E6E5F445ABE25EEF /* DesignLengthInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC65ADE0E6E5F445ABE25EEF /* DesignLengthInput.swift */; };
+		AB978B45C6E9A87D8030843F /* DesignElementReach.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC978B45C6E9A87D8030843F /* DesignElementReach.swift */; };
 		2BA687630778E76AA5A73359 /* DesignEditChangesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F8DC7C3215A3ED4D28DA657 /* DesignEditChangesTests.swift */; };
 		E47DB713B56EEAC3A5543610 /* DesignEditFlushTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A3AAACA069C849ED4BD681C /* DesignEditFlushTests.swift */; };
 		D81529F1018543726044BCAE /* DesignSelectionBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D79DD9000D609D417A0513F7 /* DesignSelectionBarTests.swift */; };
@@ -290,6 +294,7 @@
 		CHATCQLIST001 /* ComposerDockQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATCQLIST002 /* ComposerDockQueue.swift */; };
 		CHATDELIV001 /* ChatDeliverablePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATDELIV011 /* ChatDeliverablePolicy.swift */; };
 		CHATDRAFT001 /* ChatInputDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATDRAFT011 /* ChatInputDraft.swift */; };
+		ABFEDCB1367CF449FE1750B9 /* ChatCreatedFileActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACFEDCB1367CF449FE1750B9 /* ChatCreatedFileActions.swift */; };
 		ABE15C0E172C955EA1746754 /* ComposerUnsentInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE15C0E172C955EA1746754 /* ComposerUnsentInbox.swift */; };
 		CHATFILECARD01 /* ChatCreatedFileCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATFILECARD02 /* ChatCreatedFileCards.swift */; };
 		CHATFILESAPI001 /* Services/MokunAPIService+ChatFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = CHATFILESAPI011 /* Services/MokunAPIService+ChatFiles.swift */; };
@@ -533,6 +538,7 @@
 		DSGNR309A /* ArtifactPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNR309B /* ArtifactPresentation.swift */; };
 		DSGNR310A /* DesignPreviewMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNR310B /* DesignPreviewMenus.swift */; };
 		DSGNR311A /* DesignShareMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNR311B /* DesignShareMenu.swift */; };
+		DSGNBARC1A /* DesignBarControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNBARC1B /* DesignBarControls.swift */; };
 		DSGNR312A /* DesignPreviewOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNR312B /* DesignPreviewOverlay.swift */; };
 		PGPNL04A /* DesignPagePanelTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = PGPNL04B /* DesignPagePanelTabs.swift */; };
 		PGPNL06A /* DesignPanelPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = PGPNL06B /* DesignPanelPage.swift */; };
@@ -556,6 +562,8 @@
 		DSGNTAB51 /* DesignPreviewBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNTAB52 /* DesignPreviewBar.swift */; };
 		DSGNTAB61 /* DesignShellWiring.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNTAB62 /* DesignShellWiring.swift */; };
 		DSGNTAB71 /* DesignTabTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNTAB72 /* DesignTabTests.swift */; };
+		ABCC395CD9F1712130E92363 /* DesignRunStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCC395CD9F1712130E92363 /* DesignRunStateTests.swift */; };
+		ABE1EF0497CEEB64CA9C56D7 /* DesignInspectorFieldTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE1EF0497CEEB64CA9C56D7 /* DesignInspectorFieldTests.swift */; };
 		EDITOR000001 /* SyntaxHighlighting.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDITOR000011 /* SyntaxHighlighting.swift */; };
 		EDITOR000002 /* WorkspaceEditorStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDITOR000012 /* WorkspaceEditorStore.swift */; };
 		EDITOR000003 /* WorkspaceCodeEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDITOR000013 /* WorkspaceCodeEditor.swift */; };
@@ -1372,7 +1380,11 @@
 		ABC1234567999 /* Mokun.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Mokun.entitlements; sourceTree = "<group>"; };
 		AC4A60C5A87ABFAFBA3504E3 /* DesignPinStatusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPinStatusTests.swift; sourceTree = "<group>"; };
 		ACA3ACD371C5AF882C2B5747 /* DesignPinCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPinCard.swift; sourceTree = "<group>"; };
+		AC0A0847374ADB2AF26B3709 /* DesignLengthField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignLengthField.swift; sourceTree = "<group>"; };
 		ACCDE41A6C149DE42B83A8A0 /* DesignPinStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPinStatus.swift; sourceTree = "<group>"; };
+		AC2AD4E2886B79D87E404A2C /* DesignSidebarAttention.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSidebarAttention.swift; sourceTree = "<group>"; };
+		AC65ADE0E6E5F445ABE25EEF /* DesignLengthInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignLengthInput.swift; sourceTree = "<group>"; };
+		AC978B45C6E9A87D8030843F /* DesignElementReach.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignElementReach.swift; sourceTree = "<group>"; };
 		6F8DC7C3215A3ED4D28DA657 /* DesignEditChangesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignEditChangesTests.swift; sourceTree = "<group>"; };
 		6A3AAACA069C849ED4BD681C /* DesignEditFlushTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignEditFlushTests.swift; sourceTree = "<group>"; };
 		D79DD9000D609D417A0513F7 /* DesignSelectionBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSelectionBarTests.swift; sourceTree = "<group>"; };
@@ -1561,6 +1573,7 @@
 		CHATCQLIST002 /* ComposerDockQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerDockQueue.swift; sourceTree = "<group>"; };
 		CHATDELIV011 /* ChatDeliverablePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatDeliverablePolicy.swift; sourceTree = "<group>"; };
 		CHATDRAFT011 /* ChatInputDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputDraft.swift; sourceTree = "<group>"; };
+		ACFEDCB1367CF449FE1750B9 /* ChatCreatedFileActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCreatedFileActions.swift; sourceTree = "<group>"; };
 		ACE15C0E172C955EA1746754 /* ComposerUnsentInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerUnsentInbox.swift; sourceTree = "<group>"; };
 		CHATFILECARD02 /* ChatCreatedFileCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCreatedFileCards.swift; sourceTree = "<group>"; };
 		CHATFILESAPI011 /* Services/MokunAPIService+ChatFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ChatFiles.swift"; sourceTree = "<group>"; };
@@ -1804,6 +1817,7 @@
 		DSGNR309B /* ArtifactPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtifactPresentation.swift; sourceTree = "<group>"; };
 		DSGNR310B /* DesignPreviewMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPreviewMenus.swift; sourceTree = "<group>"; };
 		DSGNR311B /* DesignShareMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignShareMenu.swift; sourceTree = "<group>"; };
+		DSGNBARC1B /* DesignBarControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignBarControls.swift; sourceTree = "<group>"; };
 		DSGNR312B /* DesignPreviewOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPreviewOverlay.swift; sourceTree = "<group>"; };
 		PGPNL04B /* DesignPagePanelTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPagePanelTabs.swift; sourceTree = "<group>"; };
 		PGPNL06B /* DesignPanelPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPanelPage.swift; sourceTree = "<group>"; };
@@ -1827,6 +1841,8 @@
 		DSGNTAB52 /* DesignPreviewBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPreviewBar.swift; sourceTree = "<group>"; };
 		DSGNTAB62 /* DesignShellWiring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignShellWiring.swift; sourceTree = "<group>"; };
 		DSGNTAB72 /* DesignTabTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTabTests.swift; sourceTree = "<group>"; };
+		ACCC395CD9F1712130E92363 /* DesignRunStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignRunStateTests.swift; sourceTree = "<group>"; };
+		ACE1EF0497CEEB64CA9C56D7 /* DesignInspectorFieldTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignInspectorFieldTests.swift; sourceTree = "<group>"; };
 		EDITOR000011 /* SyntaxHighlighting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyntaxHighlighting.swift; sourceTree = "<group>"; };
 		EDITOR000012 /* WorkspaceEditorStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceEditorStore.swift; sourceTree = "<group>"; };
 		EDITOR000013 /* WorkspaceCodeEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceCodeEditor.swift; sourceTree = "<group>"; };
@@ -3045,6 +3061,7 @@
 				CHATCQLIST002 /* ComposerDockQueue.swift */,
 				CHATAPPRMODE2 /* ChatApprovalModeViews.swift */,
 				CHATDRAFT011 /* ChatInputDraft.swift */,
+				ACFEDCB1367CF449FE1750B9 /* ChatCreatedFileActions.swift */,
 				ACE15C0E172C955EA1746754 /* ComposerUnsentInbox.swift */,
 				ATTACHFLOW011 /* ChatInputAttachmentFlow.swift */,
 				CFREF000001R /* ComposerFileReference.swift */,
@@ -3296,11 +3313,13 @@
 				VWFC01B /* DesignViewerFocus.swift */,
 				DSGNR312B /* DesignPreviewOverlay.swift */,
 				DSGNR311B /* DesignShareMenu.swift */,
+				DSGNBARC1B /* DesignBarControls.swift */,
 				DSGNHOP02 /* DesignHandoffPickerSheet.swift */,
 				DHND06 /* DesignHandoffSheet.swift */,
 				DSGNR310B /* DesignPreviewMenus.swift */,
 				DSGNCMT12 /* DesignCommentsPanel.swift */,
 				ACA3ACD371C5AF882C2B5747 /* DesignPinCard.swift */,
+				AC0A0847374ADB2AF26B3709 /* DesignLengthField.swift */,
 				P14CDFM2 /* DesignCommentForm.swift */,
 				DSGNTAB62 /* DesignShellWiring.swift */,
 				DSGNR2J2 /* DesignProjectPage.swift */,
@@ -3499,6 +3518,8 @@
 				DNOTE04F /* DeckNotesTests.swift */,
 				W3M0014 /* DesignTweaksTests.swift */,
 				DSGNTAB72 /* DesignTabTests.swift */,
+				ACCC395CD9F1712130E92363 /* DesignRunStateTests.swift */,
+				ACE1EF0497CEEB64CA9C56D7 /* DesignInspectorFieldTests.swift */,
 				DSGNIMP04B /* DesignImportTests.swift */,
 				DSGNHOP06 /* DesignHandoffPickerTests.swift */,
 				DHND010 /* DesignHandoffTests.swift */,
@@ -3859,6 +3880,9 @@
 				DSGNR2A2 /* DesignTabShell.swift */,
 				DSGNCMT02 /* DesignCommentsStore.swift */,
 				ACCDE41A6C149DE42B83A8A0 /* DesignPinStatus.swift */,
+				AC2AD4E2886B79D87E404A2C /* DesignSidebarAttention.swift */,
+				AC65ADE0E6E5F445ABE25EEF /* DesignLengthInput.swift */,
+				AC978B45C6E9A87D8030843F /* DesignElementReach.swift */,
 				DSGNMTN02 /* DesignPreviewMotion.swift */,
 				PGFLD0002 /* DesignPageField.swift */,
 				DSGNEDT02 /* DesignEditStore.swift */,
@@ -4185,12 +4209,16 @@
 				DSGNTAB11 /* DesignTabStore.swift in Sources */,
 				DSGNCMT01 /* DesignCommentsStore.swift in Sources */,
 				ABCDE41A6C149DE42B83A8A0 /* DesignPinStatus.swift in Sources */,
+				AB2AD4E2886B79D87E404A2C /* DesignSidebarAttention.swift in Sources */,
+				AB65ADE0E6E5F445ABE25EEF /* DesignLengthInput.swift in Sources */,
+				AB978B45C6E9A87D8030843F /* DesignElementReach.swift in Sources */,
 				DSGNMTN01 /* DesignPreviewMotion.swift in Sources */,
 				PGFLD0001 /* DesignPageField.swift in Sources */,
 				DSGNEDT01 /* DesignEditStore.swift in Sources */,
 				31B548E550702F02AB60262B /* DesignEditChanges.swift in Sources */,
 				DSGNCMT11 /* DesignCommentsPanel.swift in Sources */,
 				ABA3ACD371C5AF882C2B5747 /* DesignPinCard.swift in Sources */,
+				AB0A0847374ADB2AF26B3709 /* DesignLengthField.swift in Sources */,
 				P14CDFM1 /* DesignCommentForm.swift in Sources */,
 				DSGNTAB21 /* Services/MokunAPIService+Design.swift in Sources */,
 				DSGNBRD01A /* Services/MokunAPIService+DesignBoard.swift in Sources */,
@@ -4232,6 +4260,7 @@
 				VWFC01A /* DesignViewerFocus.swift in Sources */,
 				DSGNR312A /* DesignPreviewOverlay.swift in Sources */,
 				DSGNR311A /* DesignShareMenu.swift in Sources */,
+				DSGNBARC1A /* DesignBarControls.swift in Sources */,
 				DSGNHOP01 /* DesignHandoffPickerSheet.swift in Sources */,
 				DHND05 /* DesignHandoffSheet.swift in Sources */,
 				DSGNR310A /* DesignPreviewMenus.swift in Sources */,
@@ -4703,6 +4732,7 @@
 				CHATCQLIST001 /* ComposerDockQueue.swift in Sources */,
 				CHATAPPRMODE1 /* ChatApprovalModeViews.swift in Sources */,
 				CHATDRAFT001 /* ChatInputDraft.swift in Sources */,
+				ABFEDCB1367CF449FE1750B9 /* ChatCreatedFileActions.swift in Sources */,
 				ABE15C0E172C955EA1746754 /* ComposerUnsentInbox.swift in Sources */,
 				ATTACHFLOW001 /* ChatInputAttachmentFlow.swift in Sources */,
 				CFREF000001B /* ComposerFileReference.swift in Sources */,
@@ -5107,6 +5137,8 @@
 				LMODSNPA0001 /* LocalModelsSnapshotTests.swift in Sources */,
 				ONBD00140 /* OnboardingTests.swift in Sources */,
 				DSGNTAB71 /* DesignTabTests.swift in Sources */,
+				ABCC395CD9F1712130E92363 /* DesignRunStateTests.swift in Sources */,
+				ABE1EF0497CEEB64CA9C56D7 /* DesignInspectorFieldTests.swift in Sources */,
 				DSGNIMP04A /* DesignImportTests.swift in Sources */,
 				DSGNHOP05 /* DesignHandoffPickerTests.swift in Sources */,
 				DHND09 /* DesignHandoffTests.swift in Sources */,

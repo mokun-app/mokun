@@ -29,6 +29,8 @@ export interface Segment<T extends string> {
   /** Accessible name; also the tooltip unless the visible text already says it. */
   label: string;
   glyph?: string;
+  /** A tooltip in place of the label: why the segment waits. */
+  help?: string;
   /** Visible text; omitted → icon-only segment. */
   title?: string;
   /** Cannot be chosen (and keyboard moves skip it). */
@@ -120,7 +122,7 @@ export function SegmentedControl<T extends string>({
             role="radio"
             aria-checked={selected}
             aria-label={segment.label}
-            title={segmentTooltip(segment)}
+            title={segment.help ?? segmentTooltip(segment)}
             tabIndex={entry ? 0 : -1}
             disabled={segment.disabled}
             className="cx-segment"

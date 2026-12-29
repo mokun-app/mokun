@@ -1,7 +1,8 @@
 // DesignTabStore+DeckStrip.swift
 // The slide strip of a deck page in the Design preview: which page it lists,
-// when it reads the slides again, and what a click or a reorder does. The
-// reorder is the direct edit of the page agent's own drag (`DesignDirectEditor`).
+// when it reads the slides again, and what a click, a key, a reorder, a delete or
+// a duplicate does. Each change is written as the page agent's own gestures are
+// (`DesignDirectEditor`): one undoable step.
 
 import AppKit
 import Foundation
@@ -33,11 +34,11 @@ extension DesignTabStore {
         )
     }
 
-    /// Why slides cannot be reordered now (the actions' own reasons, or an earlier reorder still being
+    /// Why slides cannot be changed now (the actions' own reasons, or an earlier change still being
     /// written and read back — the strip's selectors are positional); nil when they can.
     var deckReorderLock: String? {
         if let lock = actionLock() { return lock }
-        return DeckSlideOrder.pendingReason(writing: direct.isWriting, reading: deckStrip.isReading)
+        return DeckSlideOrder.pendingReason(writing: direct.isWriting || deckStrip.isPreparing, reading: deckStrip.isReading)
     }
 
     /// The slide's picture when it has arrived (`DeckThumbnailLoader`); the strip never waits for it.
@@ -61,26 +62,79 @@ extension DesignTabStore {
     func clickSlide(_ slide: DeckSlideNotes, command: Bool, shift: Bool) {
         guard command || shift else {
             deckStrip.clearSelection()
+            deckStrip.cursor = slide.index
             return goToSlide(slide)
         }
         deckStrip.extendSelection(to: slide, shift: shift)
     }
 
-    /// Saves the move (a selected block too) as one undoable change, then loads the written page and reads the slides again.
-    /// Edit / Fine-tune changes are written first: the move renumbers the page they were made on.
+    /// The slide the strip stands on: the one just chosen, else the one the page shows.
+    var deckStripCurrent: Int? {
+        deckStrip.cursor ?? preview.deckPosition?.index
+    }
+
+    /// An arrow key: the previous or next slide.
+    func stepSlide(by offset: Int) {
+        let slides = deckStripSlides
+        guard let current = deckStripCurrent,
+              let next = slides.first(where: { $0.index == current + offset }) else { return }
+        clickSlide(next, command: false, shift: false)
+    }
+
+    /// Delete or duplicate from a row's menu (`slide`) or the keyboard (nil).
+    func changeSlides(_ change: DeckSlideChange, at slide: DeckSlideNotes? = nil) {
+        guard deckReorderLock == nil else { return }
+        let slides = deckStripSlides
+        let targets = DeckSlideChange.targets(at: slide, selection: deckStrip.selection, current: deckStripCurrent, in: slides)
+        guard !targets.isEmpty, targets.allSatisfy({ !$0.selector.isEmpty }) else { return }
+        if change == .delete, let reason = DeckSlideChange.keepsOneReason(removing: targets.count, of: slides.count) {
+            notice = DesignNotice(text: reason)
+            return
+        }
+        let count = slides.count
+        writeSlides(change.edit(for: targets)) { change.slideToShow(taking: targets, reading: $0, count: count) }
+    }
+
+    /// Saves the move (a selected block too) as one undoable change. The reader stays on the slide they
+    /// are looking at, which the move renumbered.
     func reorderSlide(_ move: DeckSlideOrder.Move?) {
         guard let move, deckReorderLock == nil else { return }
+        let count = deckStrip.slides.count
+        writeSlides(DeckSlideOrder.edit(for: move)) { reading in
+            reading.map { DeckSlideOrder.index(of: $0, after: move, count: count) }
+        }
+    }
+
+    /// Writes a change of the slides once Edit, Fine-tune and notes drafts are written: the change
+    /// renumbers the slides they were made on.
+    private func writeSlides(_ edit: DesignDirectEdit, show: @escaping (Int?) -> Int?) {
+        let page = edits.page
+        deckStrip.isPreparing = true
         edits.flushThen { [weak self] in
-            guard let self, self.deckReorderLock == nil else { return }
-            // The reader stays on the slide they are looking at, which the move renumbered.
-            let count = self.deckStrip.slides.count
-            let reading = self.preview.deckPosition.map { DeckSlideOrder.index(of: $0.index, after: move, count: count) }
-            self.direct.apply(DeckSlideOrder.edit(for: move)) { [weak self] in
-                guard let self else { return }
-                self.endActionsOnCurrentFile()
-                self.preview.reload(slide: reading)
-                self.refreshDeckStrip(force: true)
+            guard let self else { return }
+            guard self.notes.owesWrite else { return self.applySlides(edit, of: page, show: show) }
+            Task {
+                await self.notes.flushAndWait()
+                self.applySlides(edit, of: page, show: show)
             }
+        }
+    }
+
+    /// The write itself, then the written page is loaded (`show`: the slide to be on, from the one
+    /// being read) and the slides are read again. Nothing is written once another page is open or the
+    /// file is locked: the selectors name slides of `page`.
+    private func applySlides(_ edit: DesignDirectEdit, of page: DesignActionTarget?, show: @escaping (Int?) -> Int?) {
+        deckStrip.isPreparing = false
+        guard let page, page == edits.page, actionLock() == nil else { return }
+        let before = preview.deckPosition?.index
+        direct.apply(edit) { [weak self] in
+            guard let self else { return }
+            // Where the reader is now: they may have gone elsewhere while the change was written.
+            let reading = self.preview.deckPosition?.index ?? before
+            self.endActionsOnCurrentFile()
+            self.deckStrip.clearSelection()
+            self.preview.reload(slide: show(reading))
+            self.refreshDeckStrip(force: true)
         }
     }
 }

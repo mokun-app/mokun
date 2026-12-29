@@ -7,7 +7,8 @@ import {
   readDeckThumbnail,
   reorderBlock,
   reorderSlides,
-  slideThumbnailKey
+  slideThumbnailKey,
+  slideChange
 } from "./design-deck-slides.js";
 import type { DesignDeckSlide } from "./design-presenter.js";
 
@@ -173,5 +174,27 @@ describe("clicking slides", () => {
     expect([...clickSelection(new Set(), 3, { toggle: false, extend: true }, 1)].sort()).toEqual([
       1, 2, 3
     ]);
+  });
+});
+
+describe("slideChange", () => {
+  const slide = (index: number) => ({
+    index,
+    title: "",
+    notes: "",
+    id: "",
+    hash: "",
+    selector: `#s${index}`
+  });
+  const deck = [slide(0), slide(1)];
+
+  it("names the targets and keeps one slide", () => {
+    expect(slideChange(deck, new Set([1]), "delete")).toEqual({
+      kind: "slides",
+      action: "delete",
+      selectors: ["#s1"]
+    });
+    expect(slideChange(deck, new Set([0, 1]), "delete")).toBeNull();
+    expect(slideChange(deck, new Set([0, 1]), "duplicate")?.selectors).toEqual(["#s0", "#s1"]);
   });
 });

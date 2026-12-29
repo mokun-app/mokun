@@ -1,6 +1,6 @@
 /**
  * The select card of the chat Canvas: after the user picks an element in the preview, one card
- * beside it is the comment form (it notes a pin). It sits over the page
+ * beside it is the comment form (it asks or notes). It sits over the page
  * next to the element; Escape closes it. The Design tab uses the selection bar instead
  * (`DesignSelectBar`).
  */

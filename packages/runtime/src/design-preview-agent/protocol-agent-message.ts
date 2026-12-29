@@ -191,9 +191,10 @@ export function parseDesignPreviewAgentMessage(raw: unknown): DesignPreviewAgent
     }
     case "textEdited":
       return readTextEdited(msg);
+    case "textTyping":
     case "textDone":
       return typeof msg.selector === "string" && msg.selector
-        ? { type: "textDone", selector: msg.selector }
+        ? { type: msg.type, selector: msg.selector }
         : null;
     case "directEdit":
       return readDirectEdit(msg);

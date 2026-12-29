@@ -43,9 +43,9 @@
     },
     {
       "id": "design.mode.operate",
-      "label": "Operate",
-      "glyph": "cursor",
-      "symbol": "cursorarrow"
+      "label": "Try it",
+      "glyph": "play",
+      "symbol": "play"
     },
     {
       "id": "design.panel",
@@ -85,14 +85,14 @@
     {
       "id": "design.present",
       "label": "Present",
-      "glyph": "play",
+      "glyph": "presentation",
       "symbol": "play.rectangle"
     },
     {
-      "id": "design.share",
-      "label": "Share",
-      "glyph": "export",
-      "symbol": "square.and.arrow.up"
+      "id": "design.export",
+      "label": "Export",
+      "glyph": "download-simple",
+      "symbol": "square.and.arrow.down"
     },
     {
       "id": "design.toChat",
@@ -209,46 +209,52 @@
       "source",
       "changes",
       "review",
-      "provenance"
+      "provenance",
+      "zoom"
     ],
     "design.preview": {
       "start": ["undo", "redo"],
       "leading": ["variant", "drift", "provenance"],
       "field": "variant",
       "modes": ["design.mode.edit", "design.mode.comment", "design.mode.operate"],
-      "buttons": ["device", "design.present"],
-      "primary": "design.share",
-      "overflow": ["notes", "addToLibrary", "page.reload"],
+      "buttons": ["device", "zoom", "design.present"],
+      "primary": "design.export",
+      "overflow": ["notes", "addToLibrary", "design.toChat", "design.toCode", "page.reload"],
       "trailing": ["pane.fill", "design.panel"],
       "menus": {
         "variant": ["pages", "board", "blend"],
-        "share": ["file", "design.toChat", "design.toCode"]
+        "export": ["file"]
       },
-      "optional": ["drift", "provenance", "notes", "addToLibrary"],
-      "maxVisible": 2,
+      "optional": ["drift", "provenance", "notes", "addToLibrary", "device"],
+      "maxVisible": 3,
       "iconsBelow": 840,
       "modesIconsBelow": 960,
       "compactBelow": 560,
       "fold": [
         {
-          "id": "design.share"
+          "id": "design.export"
         },
         {
-          "id": "device",
+          "id": "zoom",
           "below": 640
         },
         {
           "id": "design.present",
           "below": 700
+        },
+        {
+          "id": "device",
+          "below": 800
         }
       ],
+      "foldInto": { "device": "zoom" },
       "cases": [
         {
           "name": "unmeasured bar reads as wide",
           "width": null,
-          "present": [],
+          "present": ["device"],
           "expected": {
-            "visible": ["device", "design.present"],
+            "visible": ["device", "zoom", "design.present"],
             "folded": [],
             "iconsOnly": false,
             "modesIconsOnly": false,
@@ -258,9 +264,9 @@
         {
           "name": "wide bar shows words everywhere",
           "width": 1000,
-          "present": [],
+          "present": ["device"],
           "expected": {
-            "visible": ["device", "design.present"],
+            "visible": ["device", "zoom", "design.present"],
             "folded": [],
             "iconsOnly": false,
             "modesIconsOnly": false,
@@ -268,11 +274,11 @@
           }
         },
         {
-          "name": "a deck's notes live in the menu, never in the bar",
+          "name": "a deck or a fixed page offers no device choice",
           "width": 1000,
           "present": ["notes"],
           "expected": {
-            "visible": ["device", "design.present"],
+            "visible": ["zoom", "design.present"],
             "folded": [],
             "iconsOnly": false,
             "modesIconsOnly": false,
@@ -282,9 +288,9 @@
         {
           "name": "the modes lose their words first",
           "width": 959,
-          "present": [],
+          "present": ["device"],
           "expected": {
-            "visible": ["device", "design.present"],
+            "visible": ["device", "zoom", "design.present"],
             "folded": [],
             "iconsOnly": false,
             "modesIconsOnly": true,
@@ -294,10 +300,34 @@
         {
           "name": "then the buttons lose theirs",
           "width": 839,
-          "present": [],
+          "present": ["device"],
           "expected": {
-            "visible": ["device", "design.present"],
+            "visible": ["device", "zoom", "design.present"],
             "folded": [],
+            "iconsOnly": true,
+            "modesIconsOnly": true,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "device stays at its edge",
+          "width": 800,
+          "present": ["device"],
+          "expected": {
+            "visible": ["device", "zoom", "design.present"],
+            "folded": [],
+            "iconsOnly": true,
+            "modesIconsOnly": true,
+            "compactPrimary": false
+          }
+        },
+        {
+          "name": "device folds first, into the zoom menu",
+          "width": 799,
+          "present": ["device"],
+          "expected": {
+            "visible": ["zoom", "design.present"],
+            "folded": ["device"],
             "iconsOnly": true,
             "modesIconsOnly": true,
             "compactPrimary": false
@@ -306,58 +336,58 @@
         {
           "name": "present stays at its edge",
           "width": 700,
-          "present": [],
+          "present": ["device"],
           "expected": {
-            "visible": ["device", "design.present"],
-            "folded": [],
+            "visible": ["zoom", "design.present"],
+            "folded": ["device"],
             "iconsOnly": true,
             "modesIconsOnly": true,
             "compactPrimary": false
           }
         },
         {
-          "name": "present folds first",
+          "name": "present folds second",
           "width": 699,
-          "present": [],
+          "present": ["device"],
           "expected": {
-            "visible": ["device"],
-            "folded": ["design.present"],
+            "visible": ["zoom"],
+            "folded": ["device", "design.present"],
             "iconsOnly": true,
             "modesIconsOnly": true,
             "compactPrimary": false
           }
         },
         {
-          "name": "device stays at its edge",
+          "name": "zoom stays at its edge",
           "width": 640,
-          "present": [],
+          "present": ["device"],
           "expected": {
-            "visible": ["device"],
-            "folded": ["design.present"],
+            "visible": ["zoom"],
+            "folded": ["device", "design.present"],
             "iconsOnly": true,
             "modesIconsOnly": true,
             "compactPrimary": false
           }
         },
         {
-          "name": "device folds second",
+          "name": "zoom folds last",
           "width": 639,
-          "present": [],
+          "present": ["device"],
           "expected": {
             "visible": [],
-            "folded": ["device", "design.present"],
+            "folded": ["device", "zoom", "design.present"],
             "iconsOnly": true,
             "modesIconsOnly": true,
             "compactPrimary": false
           }
         },
         {
-          "name": "undo, redo, modes, Share and the panel toggle never fold",
+          "name": "undo, redo, modes, Export and the panel toggle never fold",
           "width": 300,
-          "present": [],
+          "present": ["device"],
           "expected": {
             "visible": [],
-            "folded": ["device", "design.present"],
+            "folded": ["device", "zoom", "design.present"],
             "iconsOnly": true,
             "modesIconsOnly": true,
             "compactPrimary": true
@@ -366,10 +396,10 @@
         {
           "name": "the primary loses its words at the compactBelow edge",
           "width": 559,
-          "present": [],
+          "present": ["device"],
           "expected": {
             "visible": [],
-            "folded": ["device", "design.present"],
+            "folded": ["device", "zoom", "design.present"],
             "iconsOnly": true,
             "modesIconsOnly": true,
             "compactPrimary": true
@@ -378,10 +408,10 @@
         {
           "name": "drift, provenance and library add change nothing in the bar",
           "width": 559,
-          "present": ["drift", "provenance", "addToLibrary", "notes"],
+          "present": ["drift", "provenance", "addToLibrary", "notes", "device"],
           "expected": {
             "visible": [],
-            "folded": ["device", "design.present"],
+            "folded": ["device", "zoom", "design.present"],
             "iconsOnly": true,
             "modesIconsOnly": true,
             "compactPrimary": true
@@ -391,7 +421,7 @@
     },
     "canvas.page": {
       "leading": ["source", "provenance"],
-      "buttons": ["element.select", "device", "design.share"],
+      "buttons": ["element.select", "device", "design.export"],
       "primary": "design.open",
       "overflow": ["changes", "design.present", "design.compareWithApp", "review", "page.reload"],
       "trailing": ["pane.fill"],
@@ -401,7 +431,7 @@
       "optional": [
         "source",
         "provenance",
-        "design.share",
+        "design.export",
         "design.open",
         "changes",
         "design.present",
@@ -424,14 +454,14 @@
           "below": 420
         },
         {
-          "id": "design.share",
+          "id": "design.export",
           "below": 460
         }
       ],
       "foldForm": {
         "element.select": "row",
         "device": "rows",
-        "design.share": "rows"
+        "design.export": "rows"
       },
       "cases": [
         {
@@ -449,9 +479,9 @@
         {
           "name": "wide page with export keeps all three",
           "width": 720,
-          "present": ["design.share"],
+          "present": ["design.export"],
           "expected": {
-            "visible": ["element.select", "device", "design.share"],
+            "visible": ["element.select", "device", "design.export"],
             "folded": [],
             "iconsOnly": false,
             "modesIconsOnly": false,
@@ -461,9 +491,9 @@
         {
           "name": "the primary loses its words at the compactBelow edge",
           "width": 559,
-          "present": ["design.share"],
+          "present": ["design.export"],
           "expected": {
-            "visible": ["element.select", "device", "design.share"],
+            "visible": ["element.select", "device", "design.export"],
             "folded": [],
             "iconsOnly": false,
             "modesIconsOnly": false,
@@ -473,10 +503,10 @@
         {
           "name": "export folds first",
           "width": 459,
-          "present": ["design.share"],
+          "present": ["design.export"],
           "expected": {
             "visible": ["element.select", "device"],
-            "folded": ["design.share"],
+            "folded": ["design.export"],
             "iconsOnly": false,
             "modesIconsOnly": false,
             "compactPrimary": true
@@ -485,10 +515,10 @@
         {
           "name": "device folds second",
           "width": 419,
-          "present": ["design.share"],
+          "present": ["design.export"],
           "expected": {
             "visible": ["element.select"],
-            "folded": ["device", "design.share"],
+            "folded": ["device", "design.export"],
             "iconsOnly": false,
             "modesIconsOnly": false,
             "compactPrimary": true
@@ -497,10 +527,10 @@
         {
           "name": "select folds last",
           "width": 379,
-          "present": ["design.share"],
+          "present": ["design.export"],
           "expected": {
             "visible": [],
-            "folded": ["element.select", "device", "design.share"],
+            "folded": ["element.select", "device", "design.export"],
             "iconsOnly": false,
             "modesIconsOnly": false,
             "compactPrimary": true

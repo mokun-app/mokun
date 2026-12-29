@@ -12,7 +12,12 @@ import type { AppShellState } from "../application/app-shell-store.js";
 import { shellBrowserExpandedSet } from "../application/app-shell-store.js";
 import type { ChatProjectSummary } from "../application/session-store.js";
 import type { DesignDevice, DesignZoom } from "../domain/design-zoom.js";
-import { designPageId, type DesignPreviewPage } from "../domain/design-catalog.js";
+import {
+  designPageId,
+  type DesignExportFormat,
+  type DesignPreviewPage,
+  type DesignPreviewUnit
+} from "../domain/design-catalog.js";
 import { driftBadge, type DriftUpdate } from "../domain/design-drift.js";
 import { designUnitExports } from "../domain/design-export.js";
 import { pageFieldFacts } from "../domain/design-page-field.js";
@@ -24,16 +29,18 @@ import {
   type DesignPreviewBarProps
 } from "../features/design/DesignPreviewBar.js";
 import {
-  DESIGN_DEVICES,
   designPageName,
-  deviceButtonText,
-  deviceMenuEntries,
+  exportMenuEntries,
   overflowEntryMap,
   presentMenuEntries,
-  shareMenuEntries,
   variantButtonText,
-  variantMenuEntries
+  variantMenuEntries,
+  zoomButtonText,
+  zoomMenuEntries
 } from "../features/design/design-preview-menus.js";
+import { deviceChoiceApplies } from "../domain/design-zoom.js";
+import { designBarLock } from "../domain/design-bar-gate.js";
+import { useBlendConfirm } from "./use-design-blend-confirm.js";
 import { useDesignExportChoice } from "../features/design/use-design-export-choice.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import { designHistoryBanner } from "./design-preview-panels.js";
@@ -43,7 +50,7 @@ import type { DesignEdit } from "./use-design-edit.js";
 import type { DesignPresent } from "./use-design-present.js";
 import { designBlockedReason } from "./use-design-live-views.js";
 import type { DesignDirectEdit } from "./use-design-direct-edit.js";
-import type { DesignPageHistory } from "./use-design-page-history.js";
+import { historyBarButtons, type DesignPageHistory } from "./use-design-page-history.js";
 import { useVideoExportLine } from "./use-design-export.js";
 import type { DesignPreviewActions } from "./use-design-preview-actions.js";
 import type { DesignPageTarget } from "./use-design-preview-actions.js";
@@ -139,17 +146,13 @@ function restyle(input: DesignPreviewBarInput): DriftUpdate | null {
   };
 }
 
-/** "Variant ▾": the shown page's name and the menu of designs, pages, the board and Blend. */
-function variantBarProp(input: DesignPreviewBarInput): DesignPreviewBarProps["variant"] {
-  const { selected, previews, shownTarget, actions } = input;
+/** "Variant ▾": the shown page's name and the menu of designs, pages, the board and "Combine with…". */
+function variantBarProp(
+  input: DesignPreviewBarInput,
+  blend: (pageId: string) => void
+): DesignPreviewBarProps["variant"] {
+  const { selected, previews, shownTarget } = input;
   if (!selected) return null;
-  const blend = (pageId: string): void => {
-    const other = previews.pageById(pageId);
-    if (!shownTarget || !other) return;
-    // The new variant is the newest page: follow it as it arrives.
-    previews.followNewest();
-    actions.request("blend", shownTarget, { sessionId: other.sessionId, ref: other.ref });
-  };
   const facts = pageFieldFacts({
     label: variantButtonText(previews.units, previews.selectedPageId) ?? designPageName(selected),
     deck: input.frame.deck,
@@ -195,6 +198,50 @@ export function barNotice(
   return { text, onDismiss: select.dismissRefusal };
 }
 
+/** The view in the bar: why it waits, the device control and the zoom of the shown page. */
+function viewProps(
+  input: DesignPreviewBarInput,
+  unit: DesignPreviewUnit | undefined
+): Pick<DesignPreviewBarProps, "lockReason" | "device" | "zoom"> {
+  const { selected, project } = input;
+  const lockReason = designBarLock(selected !== null);
+  if (!selected) return { lockReason, device: null, zoom: null };
+  const medium = selected.medium ?? project.design?.outputType;
+  return {
+    lockReason,
+    device: {
+      value: input.device,
+      onChange: input.setDevice,
+      applies: deviceChoiceApplies(medium, unit?.kind, input.device)
+    },
+    zoom: {
+      text: zoomButtonText(input.zoom.zoom, input.zoom.effectiveScale),
+      entries: zoomMenuEntries({ zoom: input.zoom.zoom, onZoom: input.setZoom })
+    }
+  };
+}
+
+/** Export's formats for the shown page; null before there is one. */
+function exportMenuProp(
+  input: DesignPreviewBarInput,
+  unit: DesignPreviewUnit | undefined,
+  blocked: string | null,
+  onExport: (format: DesignExportFormat) => void
+): DesignPreviewBarProps["exportMenu"] {
+  const { selected, shownTarget, actions } = input;
+  if (!selected || !unit || !shownTarget) return null;
+  return {
+    busy: actions.exporting !== null,
+    disabledReason: blocked,
+    entries: exportMenuEntries({
+      formats: designUnitExports(unit),
+      exporting: actions.exporting !== null,
+      onCancel: actions.cancelExport,
+      onExport
+    })
+  };
+}
+
 function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
   const { theme, project, selected, previews, select, versions, actions } = input;
   const blocked = designBlockedReason(versions.shown !== null, input.drafting);
@@ -218,6 +265,8 @@ function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
       )
     : undefined;
 
+  const blend = useBlendConfirm({ ...input, selected });
+
   if (input.present.presenting && selected) {
     const order = units.flatMap((entry) => entry.pages);
     return (
@@ -237,8 +286,6 @@ function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
 
   const target = input.shownTarget;
   const several = units.reduce((sum, entry) => sum + entry.pages.length, 0) > 1;
-  const device = DESIGN_DEVICES.find((entry) => entry.value === input.device) ?? DESIGN_DEVICES[0]!;
-
   const barError = firstFailure([
     { text: actions.error, onDismiss: actions.dismissError },
     { text: input.tabError, onDismiss: input.dismissTabError },
@@ -251,31 +298,11 @@ function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
   return (
     <DesignPreviewBar
       mode={theme}
-      variant={variantBarProp(input)}
+      variant={variantBarProp(input, blend.choose)}
       provenance={provenance}
-      device={
-        selected
-          ? {
-              text: deviceButtonText(input.device, input.zoom.effectiveScale),
-              glyph: device.glyph,
-              entries: deviceMenuEntries(input.device, input.setDevice, {
-                zoom: input.zoom.zoom,
-                onZoom: input.setZoom
-              })
-            }
-          : null
-      }
+      {...viewProps(input, unit)}
       pageMode={{ value: select.mode, onChange: select.setMode }}
-      undo={
-        selected
-          ? { onUndo: () => input.history.run("undo"), disabled: input.history.undo === null }
-          : null
-      }
-      redo={
-        selected
-          ? { onRedo: () => input.history.run("redo"), disabled: input.history.redo === null }
-          : null
-      }
+      {...historyBarButtons(input.history, selected !== null, input.working)}
       present={
         selected
           ? {
@@ -287,26 +314,14 @@ function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
             }
           : null
       }
-      share={
-        selected && unit && target
-          ? {
-              busy: actions.exporting !== null,
-              disabledReason: blocked,
-              entries: shareMenuEntries({
-                formats: designUnitExports(unit),
-                exporting: actions.exporting !== null,
-                onCancel: actions.cancelExport,
-                onExport: exportChoice.choose,
-                onToChat: input.handoff.toChat ?? undefined,
-                onToCode: input.handoff.toCode ?? undefined
-              })
-            }
-          : null
-      }
+      exportMenu={exportMenuProp(input, unit, blocked, exportChoice.choose)}
       overflow={overflowEntryMap({
         blocked,
         addingToLibrary: actions.addingToLibrary,
         reload: selected ? input.frame.reload : undefined,
+        toChat: input.handoff.toChat ?? undefined,
+        toCode: input.handoff.toCode ?? undefined,
+        handOffLocked: blocked !== null,
         addToLibrary:
           target && project.design?.outputType === "design_system"
             ? () => actions.addToLibrary(target)
@@ -326,10 +341,15 @@ function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
           : null
       }
       working={input.workingLine}
-      shareFollowUp={exportChoice.followUp}
+      exportFollowUp={exportChoice.followUp}
       onViewNewest={previews.newerAvailable ? previews.followNewest : null}
       banner={designHistoryBanner(theme, versions)}
-      dialog={input.handoff.dialog}
+      dialog={
+        <>
+          {input.handoff.dialog}
+          {blend.dialog}
+        </>
+      }
     />
   );
 }

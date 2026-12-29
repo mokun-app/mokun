@@ -143,13 +143,15 @@ export function PageField(props: {
 
 const MODES = UI_BARS["design.preview"].modes;
 
-/** Edit, Comment, Operate: one segmented control, with words until the bar says icons only. */
+/** Edit page, Comment, Try it: one segmented control, with words until the bar says icons only. */
 export function ModeSwitch(props: {
   mode: ThemeMode;
   value: DesignMode;
   onChange: (value: DesignMode) => void;
   iconsOnly: boolean;
   disabled: boolean;
+  /** Why the modes wait; disables them and is their tooltip. */
+  reason?: string | null | undefined;
 }): JSX.Element {
   const segments: Segment<DesignMode>[] = MODES.map((id) => {
     const face = uiAction(id);
@@ -158,7 +160,8 @@ export function ModeSwitch(props: {
       label: face.label,
       glyph: face.glyph,
       ...(props.iconsOnly ? {} : { title: face.label }),
-      disabled: props.disabled
+      disabled: props.disabled || Boolean(props.reason),
+      ...(props.reason ? { help: props.reason } : {})
     };
   });
   return (

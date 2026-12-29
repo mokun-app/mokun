@@ -2,7 +2,7 @@
  * The selection bar of the Design tab: one compact bar over the preview, above the picked element
  * (below it when there is no room), that follows the element while the page scrolls or resizes. From
  * left to right: the grips of the element's kind (`DesignSelectGrips`), the sentence field that
- * changes the element now (Mokun's accent), and Comment, which only notes. A text that is picked
+ * changes the element now (Mokun's accent), and Comment, which asks or notes. A text that is picked
  * and not being typed into says how to type, quietly, under the bar. Changes apply on their own
  * (`app/use-design-edit.ts`); there is nothing to confirm.
  */
@@ -28,7 +28,11 @@ import {
   type ThemeMode
 } from "../../ui/theme/tokens.js";
 import { ComposerPopoverAnchor } from "../chat/ComposerPopover.js";
-import { DesignCommentComposer } from "./DesignCommentComposer.js";
+import {
+  DesignCommentComposer,
+  useNoteFiling,
+  type DesignCommentActions
+} from "./DesignCommentComposer.js";
 import { DesignQuickEditField, type QuickEditRun } from "./DesignQuickEdit.js";
 import { BAR_POPOVER_WIDTH } from "./DesignGripPopover.js";
 import { DesignSelectGrips } from "./DesignSelectGrips.js";
@@ -51,8 +55,8 @@ export interface DesignSelectBarProps {
   placement: SelectBarPlacement;
   selection: DesignSelection;
   edit: DesignEdit;
-  /** Notes a pin on the element; `error` is the last refusal. */
-  comment: { add: (text: string) => Promise<boolean>; error: string | null };
+  /** Saves a pin on the element and can send it; `error` is the last refusal. */
+  comment: DesignCommentActions;
   quickEdit: QuickEditRun;
   /** What an image can be changed by besides its style (replace, alt text); absent: only its fit. */
   image?: DesignImageControls | undefined;
@@ -60,25 +64,16 @@ export interface DesignSelectBarProps {
   hidden?: boolean | undefined;
   /** The comment popover opens with the bar (the comment tool picked). */
   commentOpen?: boolean | undefined;
+  /** The runtime cannot write to the element: no grips, only the sentence and Comment. */
+  unreachable?: boolean | undefined;
   onClose: () => void;
 }
 
 function CommentButton(props: DesignSelectBarProps & { side: "top" | "bottom" }): JSX.Element {
   const { mode } = props;
   const [open, setOpen] = useState(props.commentOpen === true);
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
+  const filing = useNoteFiling(props.comment, props.onClose);
   const face = uiAction("design.mode.comment");
-  const submit = (): void => {
-    if (!text.trim() || busy) return;
-    setBusy(true);
-    void props.comment
-      .add(text)
-      .then((saved) => {
-        if (saved) props.onClose();
-      })
-      .finally(() => setBusy(false));
-  };
   return (
     <ComposerPopoverAnchor
       mode={mode}
@@ -105,14 +100,7 @@ function CommentButton(props: DesignSelectBarProps & { side: "top" | "bottom" })
       }
     >
       <div style={{ padding: 12 }}>
-        <DesignCommentComposer
-          mode={mode}
-          text={text}
-          onText={setText}
-          onNote={submit}
-          busy={busy}
-          error={props.comment.error}
-        />
+        <DesignCommentComposer mode={mode} filing={filing} error={props.comment.error} />
       </div>
     </ComposerPopoverAnchor>
   );
@@ -142,8 +130,8 @@ export function selectBarStyle(
   };
 }
 
-/** The quiet line under the bar of a text that is picked and not being typed into. */
-function TypingHint(props: { mode: ThemeMode }): JSX.Element {
+/** The quiet line under the bar: how to type into a picked text, or why only Mokun can change the element. */
+function BarHint(props: { mode: ThemeMode; text: string }): JSX.Element {
   return (
     <span
       role="note"
@@ -154,10 +142,15 @@ function TypingHint(props: { mode: ThemeMode }): JSX.Element {
         whiteSpace: "nowrap",
         pointerEvents: "none",
         color: paletteFor(props.mode).inkMuted,
+        // It lies over the page's own words.
+        background: paletteFor(props.mode).panelBackground,
+        border: `1px solid ${paletteFor(props.mode).borderSoft}`,
+        borderRadius: radii.card,
+        padding: "1px 8px",
         ...sizeStyle("caption")
       }}
     >
-      {uiText("design.select.editTextHint")}
+      {props.text}
     </span>
   );
 }
@@ -178,12 +171,16 @@ export function DesignSelectBar(props: DesignSelectBarProps): JSX.Element {
       className="cx-fade-in"
       style={selectBarStyle(mode, position, props.hidden)}
     >
-      {kind ? (
+      {kind && !props.unreachable ? (
         <DesignSelectGrips mode={mode} edit={edit} kind={kind} side={side} image={props.image} />
       ) : null}
       <DesignQuickEditField mode={mode} run={props.quickEdit} accent />
       <CommentButton {...props} side={side} />
-      {kind === "text" && !edit.typing ? <TypingHint mode={mode} /> : null}
+      {props.unreachable ? (
+        <BarHint mode={mode} text={uiText("design.select.builtByScript")} />
+      ) : kind === "text" && !edit.typing ? (
+        <BarHint mode={mode} text={uiText("design.select.editTextHint")} />
+      ) : null}
     </div>
   );
 }

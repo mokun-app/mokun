@@ -117,7 +117,8 @@ final class DesignTabStore {
     let folderView: DesignFolderViewState
     /// The "Open in Design" every entry asks for; the one dialog at the window's root shows it
     /// (`CodeDesignHandoff.swift`).
-    var openInDesignRequest: OpenInDesignRequest?
+    var openInDesignRequest: OpenInDesignRequest? { didSet { showOwnPage() } }
+    @ObservationIgnored private var viewChoices = DesignViewChoices()
 
     /// The native preview: what it shows, device and zoom, the page agent.
     let preview = DesignPreviewHost(keepsFrame: true)
@@ -204,6 +205,7 @@ final class DesignTabStore {
         preview.onEscape = { [weak self] in self?.select.pageEscaped() }
         preview.onPageEscape = { [weak self] in _ = self?.closeInnermostLayer() }
         preview.onTextEdited = { [weak self] selector, text, runs in self?.edits.adoptInlineText(selector: selector, text: text, runs: runs) }
+        preview.onTyping = { [weak self] selector in self?.edits.beganTyping(selector: selector) }
         preview.onTextDone = { [weak self] in self?.edits.textDone() }
         preview.onPageMode = { [weak self] mode in self?.select.setPageMode(mode) }
         preview.onNavigated = { [weak self] page in self?.followPreviewLink(page) }
@@ -243,11 +245,6 @@ final class DesignTabStore {
 
     // MARK: - Projects
 
-    /// Chat projects whose record carries a design fact, pinned then recent.
-    static func designProjects(_ projects: [ChatProject]) -> [ChatProject] {
-        ChatProject.pinnedThenRecent(projects.filter { $0.design != nil })
-    }
-
     func openProject(in projects: [ChatProject]) -> ChatProject? {
         guard let openProjectId else { return nil }
         return projects.first { $0.id == openProjectId && $0.design != nil }
@@ -267,6 +264,7 @@ final class DesignTabStore {
     /// (`ModeSwitchCoordinator.launchChatProject`) stamps it.
     func open(_ projectId: String?) {
         guard openProjectId != projectId else { return }
+        viewChoices.keep(preview, for: openProjectId)
         openProjectId = projectId
         if let projectId {
             defaults.set(projectId, forKey: MokunDefaultsKey.designOpenProject)
@@ -283,6 +281,7 @@ final class DesignTabStore {
         pagePanel.showDesign(projectId)
         isBoardOpen = false
         preview.reset()
+        viewChoices.restore(preview, for: projectId)
         moments.reset()
         draftFeed.stop()
         finishedDraft = nil

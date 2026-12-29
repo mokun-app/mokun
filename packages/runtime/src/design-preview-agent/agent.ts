@@ -80,7 +80,8 @@ export class DesignPreviewAgent {
       win.document,
       (selector, text, runs) =>
         send({ type: "textEdited", selector, text, ...(runs ? { runs } : {}) }),
-      (selector) => send({ type: "textDone", selector })
+      (selector) => send({ type: "textDone", selector }),
+      (selector) => send({ type: "textTyping", selector })
     );
     this.selection = new PageSelection(win, send, () => this.direct.refresh());
     this.direct = new DirectManipulation(win, {

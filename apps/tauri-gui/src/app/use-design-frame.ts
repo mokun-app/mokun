@@ -46,11 +46,13 @@ import type { DirectEditMessage } from "./use-design-direct-edit.js";
 import type { DesignTextEditing } from "./use-design-edit.js";
 import {
   useFrameLoader,
+  type OnFrameOpen,
   type FrameLoaderInput,
   type FrameShowing,
   type StagedFrame
 } from "./use-design-frame-loader.js";
 import { useDesignFrameMotion } from "./use-design-frame-motion.js";
+import { goDeck, restorePlace, useFrameTyping } from "./use-design-frame-place.js";
 
 export type { DesignFramePort } from "./use-design-frame-loader.js";
 
@@ -71,6 +73,8 @@ export interface DesignFrameInput extends FrameLoaderInput {
   textEditing?: DesignTextEditing | null | undefined;
   /** The user typed in the element `textEditing` names: its text (and runs) now. */
   onTextEdited?: ((selector: string, text: string, runs?: string[]) => void) | undefined;
+  /** The element `selector` names became editable: the user types into it until the host ends it. */
+  onTextTyping?: ((selector: string) => void) | undefined;
   /** The user pressed Enter or Tab while typing in the element `selector` names: the host ends the typing. */
   onTextDone?: ((selector: string) => void) | undefined;
   /** The gestures on the selected element are on (a selection, no typing); sent again after every load. */
@@ -150,7 +154,7 @@ function postAgentState(to: DesignFramePoster, current: DesignFrameInput, which:
     to({ type: "setSelection", selector: current.selection });
   }
   if (which === "css" || which === "all") {
-    to({ type: "setPreviewStyles", css: current.previewCss });
+    to({ type: "setPreviewStyles", css: current.previewCss ?? current.writes?.savedCss() ?? null });
   }
   if (which === "attributes" || which === "all") {
     to({ type: "setPreviewAttributes", attributes: current.previewAttributes ?? null });
@@ -233,6 +237,9 @@ function reportToHost(current: DesignFrameInput, message: DesignPreviewAgentMess
     case "textEdited":
       current.onTextEdited?.(message.selector, message.text, message.runs);
       return true;
+    case "textTyping":
+      current.onTextTyping?.(message.selector);
+      return true;
     case "textDone":
       current.onTextDone?.(message.selector);
       return true;
@@ -258,13 +265,20 @@ export function useDesignFrame(input: DesignFrameInput): DesignFrame {
   const desired = useRef(input);
   desired.current = input;
 
+  const typing = useFrameTyping(input.textEditing);
   // A new load knows no selection, no slide and no film yet.
-  const onOpen = useCallback((): void => {
-    setSelectionRect(null);
-    setDeck(null);
-    clearMotion();
-  }, [clearMotion]);
-  const loader = useFrameLoader(input, onOpen);
+  const onOpen = useCallback<OnFrameOpen>(
+    (target): void => {
+      setSelectionRect(null);
+      setDeck(null);
+      clearMotion();
+      typing.reset();
+      const { writes, page } = desired.current;
+      writes?.opened(`${target.sessionId}/${target.ref}`, page?.modifiedAt);
+    },
+    [clearMotion, typing.reset]
+  );
+  const loader = useFrameLoader({ ...input, typing: typing.active }, onOpen);
   const { setError, clearReadyTimer } = loader;
   const { lastScroll, restore, staged, showing, expected, openedAt } = loader.state;
 
@@ -283,6 +297,7 @@ export function useDesignFrame(input: DesignFrameInput): DesignFrame {
   const onAgentMessage = useCallback(
     (message: DesignPreviewAgentMessage): void => {
       const current = desired.current;
+      typing.hear(message);
       if (reportToHost(current, message)) return;
       switch (message.type) {
         case "ready": {
@@ -303,20 +318,11 @@ export function useDesignFrame(input: DesignFrameInput): DesignFrame {
             current.onFollow(link.ref);
             return;
           }
+          current.writes?.ready();
           send("all");
           const shownNow = showing.current;
           if (shownNow) current.onPainted?.({ openedAt: openedAt.current, scope: shownNow.key });
-          const at = restore.current;
-          restore.current = null;
-          if (at && (at.x !== 0 || at.y !== 0)) {
-            post.current?.({ type: "scrollTo", x: at.x, y: at.y });
-            lastScroll.current = at;
-          }
-          // Only a reload of the same page brings the reader back to the slide.
-          if (at && deckAt.current !== null && deckAt.current > 0) {
-            post.current?.({ type: "deckGo", command: "goto", index: deckAt.current });
-          }
-          if (!at) deckAt.current = null;
+          restorePlace(restore, { post: post.current, lastScroll, deckAt });
           return;
         }
         case "scroll":
@@ -352,7 +358,8 @@ export function useDesignFrame(input: DesignFrameInput): DesignFrame {
       expected,
       openedAt,
       film.report,
-      clearMotion
+      clearMotion,
+      typing.hear
     ]
   );
 
@@ -366,7 +373,7 @@ export function useDesignFrame(input: DesignFrameInput): DesignFrame {
     onAgentMessage,
     onPoster,
     deck,
-    deckGo: (command) => post.current?.({ type: "deckGo", ...command }),
+    deckGo: (command) => goDeck(command, post.current, deckAt),
     motion: film.motion,
     motionGo: film.go,
     selectionRect,

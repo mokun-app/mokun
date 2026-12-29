@@ -29,7 +29,8 @@ struct DesignPinCard: View {
                     .truncationMode(.middle)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .help(pin.detached ? String(localized: "Its element is no longer on the page") : pin.anchor.label)
-                let status = DesignPinStatus(pin, working: comments.workingPinIds.contains(pin.id))
+                let status = DesignPinStatus(
+                    pin, working: comments.workingPinIds.contains(pin.id), queued: comments.queuedPinIds.contains(pin.id))
                 MokunChip(tone: status.chipTone, size: .compact) {
                     if status == .working { MokunSpinner(size: .mini) }
                     Text(status.label).lineLimit(1)
@@ -58,7 +59,7 @@ struct DesignPinCard: View {
     private var actions: some View {
         HStack(spacing: 4) {
             if !pin.resolved && pin.sentAt == nil {
-                Button("Ask Mokun to do this") { send() }
+                Button("Ask Mokun to change") { send() }
                     .buttonStyle(MokunSecondaryButtonStyle(size: .mini))
                     .disabled(comments.isSending)
                     .help("Send this comment to Mokun")
@@ -130,7 +131,7 @@ extension DesignPinStatus {
     /// Note · Sent · Resolved, as the pin's own fields say it.
     var chipTone: MokunChipTone {
         switch self {
-        case .note: .neutral
+        case .note, .queued: .neutral
         case .sent, .working: .accent
         case .resolved: .success
         }

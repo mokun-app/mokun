@@ -22,7 +22,6 @@
   "apps/tauri-gui/src/features/chat/BottomTerminalDrawer.tsx#KEYBOARD_STEP",
   "apps/tauri-gui/src/features/chat/CanvasPages.tsx#CANVAS_PAGE_WINDOW",
   "apps/tauri-gui/src/features/chat/chat-scroll-anchor.ts#SCROLL_PIN_THRESHOLD_PX",
-  "apps/tauri-gui/src/features/chat/ChatTimeline.tsx#OUTLINE_JUMP_PAGE_LIMIT",
   "apps/tauri-gui/src/features/chat/Citations.tsx#CAP",
   "apps/tauri-gui/src/features/chat/ComposerPopover.tsx#ARROW_H",
   "apps/tauri-gui/src/features/chat/ComposerPopover.tsx#ARROW_W",

@@ -130,6 +130,7 @@ final class DesignViewerFocusTests: XCTestCase {
         let host = readyHost()
         host.onHistoryStep = { _ in XCTFail("the typed text's undo, not the page's") }
         host.setTextEditing(DesignTextEditing(selector: "#title", text: "Hello"))
+        host.receive(.textTyping(selector: "#title"))
         let (window, claim) = claimedPane(host, in: focus)
         defer { focus.remove(claim) }
         focus.press(in: window, at: inside)

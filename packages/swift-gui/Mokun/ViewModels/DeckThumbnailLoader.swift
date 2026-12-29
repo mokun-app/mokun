@@ -2,8 +2,9 @@
 // The pictures of the slide strip. A row asks for its slide's picture when it
 // comes into view and gives the request up when it leaves; at most
 // `maxInFlight` reads run at once and no row waits for them. Pictures are kept
-// by the slide's content hash, so a reorder or an edit of another slide asks
-// for nothing and a changed hash asks again for that slide only.
+// by the slide's picture hash, so a reorder or an edit of another slide asks
+// for nothing and a changed hash asks again for that slide only; its row keeps
+// the picture it had until the new one lands.
 
 import AppKit
 import Foundation
@@ -20,6 +21,9 @@ final class DeckThumbnailSlot {
 @MainActor
 final class DeckThumbnailLoader {
     @ObservationIgnored private var slots: [String: DeckThumbnailSlot] = [:]
+    /// The last picture each slide had, shown while its new one is drawn.
+    @ObservationIgnored private var earlier: [String: NSImage] = [:]
+    @ObservationIgnored private var owners: [String: String] = [:]
 
     /// Reads at once.
     @ObservationIgnored static let maxInFlight = 3
@@ -36,8 +40,12 @@ final class DeckThumbnailLoader {
         slide.hash.isEmpty ? "index:\(slide.index)@\(stamp)" : slide.hash
     }
 
+    private static func identity(of slide: DeckSlideNotes) -> String {
+        slide.slideId.isEmpty ? "index:\(slide.index)" : "id:\(slide.slideId)"
+    }
+
     func image(for slide: DeckSlideNotes, writtenAt stamp: Double) -> NSImage? {
-        slot(for: Self.key(for: slide, writtenAt: stamp)).image
+        slot(for: Self.key(for: slide, writtenAt: stamp)).image ?? earlier[Self.identity(of: slide)]
     }
 
     /// The pictures that have arrived, by key; not observed (rows read their own slot).
@@ -58,6 +66,8 @@ final class DeckThumbnailLoader {
         generation += 1
         for slot in slots.values { slot.image = nil }
         slots = [:]
+        earlier = [:]
+        owners = [:]
         pending = []
         inFlight = []
         unavailable = []
@@ -74,6 +84,8 @@ final class DeckThumbnailLoader {
 
     func want(_ slide: DeckSlideNotes, writtenAt stamp: Double) {
         let key = Self.key(for: slide, writtenAt: stamp)
+        owners[key] = Self.identity(of: slide)
+        if let image = slots[key]?.image { earlier[Self.identity(of: slide)] = image }
         guard slots[key]?.image == nil, !inFlight.contains(key), !unavailable.contains(key),
               !pending.contains(where: { $0.key == key }) else { return }
         pending.append((key, slide))
@@ -115,6 +127,7 @@ final class DeckThumbnailLoader {
         if case .success(let base64) = answer {
             if let base64, let data = Data(base64Encoded: base64), let image = NSImage(data: data) {
                 slot(for: key).image = image
+                if let owner = owners[key] { earlier[owner] = image }
             } else {
                 unavailable.insert(key)
             }

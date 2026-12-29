@@ -68,7 +68,7 @@ describe("DesignCommentsPanel", () => {
     );
     expect(screen.getByText("Note")).toBeTruthy();
     expect(screen.getByText("Sent")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Ask Mokun" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ask Mokun to change" }));
     expect(onSendPin).toHaveBeenCalledWith("a");
   });
 

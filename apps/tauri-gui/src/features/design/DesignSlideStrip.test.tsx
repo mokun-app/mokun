@@ -72,7 +72,7 @@ describe("DesignSlideStrip", () => {
     expect(pictures.request).toHaveBeenCalledTimes(4);
   });
 
-  it("moves the focused slide with Alt+Arrow, and plain arrows only move focus", () => {
+  it("moves the focused slide with Alt+Arrow, and plain arrows go to the neighbouring slide", () => {
     const onReorder = vi.fn();
     strip({ onReorder });
     const [first, second] = screen.getAllByRole("button");
@@ -143,5 +143,48 @@ describe("DesignSlideStrip", () => {
     rows[3]!.getBoundingClientRect = () => ({ top: 0, height: 40 }) as DOMRect;
     dragOnto(rows[0]!, rows[3]!);
     expect(view.container.querySelector("li[style*='opacity: 0.5']")).toBeNull();
+  });
+
+  it("goes to the neighbouring slide with any plain arrow and focuses it", () => {
+    const onGo = vi.fn();
+    strip({ onGo });
+    const [, second, third] = screen.getAllByRole("button");
+    fireEvent.keyDown(second!, { key: "ArrowRight" });
+    expect(onGo).toHaveBeenLastCalledWith(2);
+    expect(document.activeElement).toBe(third);
+    fireEvent.keyDown(second!, { key: "ArrowUp" });
+    expect(onGo).toHaveBeenLastCalledWith(0);
+  });
+
+  it("deletes the focused slide with Delete or Backspace, and the selection as one edit", () => {
+    const onReorder = vi.fn();
+    strip({ onReorder });
+    const [first, second, , fourth] = screen.getAllByRole("button");
+    fireEvent.keyDown(second!, { key: "Backspace" });
+    expect(onReorder).toHaveBeenLastCalledWith({
+      kind: "slides",
+      action: "delete",
+      selectors: ["#roadmap"]
+    });
+    fireEvent.click(first!, { metaKey: true });
+    fireEvent.click(fourth!, { metaKey: true });
+    fireEvent.keyDown(fourth!, { key: "Delete" });
+    expect(onReorder).toHaveBeenLastCalledWith({
+      kind: "slides",
+      action: "delete",
+      selectors: ["#welcome", "#roadmap", "#budget"]
+    });
+  });
+
+  it("offers duplicate and delete in a slide's menu", () => {
+    const onReorder = vi.fn();
+    strip({ onReorder });
+    fireEvent.contextMenu(screen.getAllByRole("button")[0]!);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate" }));
+    expect(onReorder).toHaveBeenLastCalledWith({
+      kind: "slides",
+      action: "duplicate",
+      selectors: ["#welcome"]
+    });
   });
 });

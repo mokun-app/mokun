@@ -71,6 +71,8 @@ struct DesignPins: Equatable {
     var pins: [DesignPin] = []
     /// The open pins a "Send all" would carry; nil when nothing is open.
     var send: DesignPinSend?
+    /// A send answered that its message waits behind the turn that is running.
+    var queued = false
 
     static let empty = DesignPins()
 
@@ -108,7 +110,7 @@ struct DesignPins: Equatable {
             send = DesignPinSend(ids: ids.compactMap { $0 as? String })
         }
         let revision = (record["revision"] as? NSNumber)?.intValue ?? 0
-        return DesignPins(revision: revision, pins: pins, send: send)
+        return DesignPins(revision: revision, pins: pins, send: send, queued: record["queued"] as? Bool == true)
     }
 }
 
@@ -153,6 +155,8 @@ final class DesignCommentsStore {
     private(set) var pending: DesignPinAnchor?
     /// Where in the film the pending element was picked (a motion page only).
     private(set) var pendingMoment: DesignMotionMoment?
+    /// The note just filed on the pending element: its card says so until it is dismissed or acted on.
+    private(set) var filedNoteId: String?
     private(set) var error: String?
     /// A send is on its way: a second click never sends the comments twice, whichever page is shown
     /// again meanwhile (a send outlives a change of target).
@@ -160,6 +164,10 @@ final class DesignCommentsStore {
     private var sendsInFlight = 0
     /// The pins a handed-over turn is working on: their cards read "Mokun is working on this" until that turn ends.
     private(set) var workingPinIds: Set<String> = []
+    /// Pins whose message waits behind the running turn.
+    private(set) var queuedPinIds: Set<String> = []
+    /// The turn that was running when they were queued has not ended yet.
+    @ObservationIgnored private var queuedBehindTurn = false
     @ObservationIgnored private var turn = DesignTurnWatch()
     @ObservationIgnored private var chatRunning = false
 
@@ -180,9 +188,9 @@ final class DesignCommentsStore {
         target = next
         pins = .empty
         workingPinIds = []
+        queuedPinIds = []
         turn.disarm()
-        pending = nil
-        pendingMoment = nil
+        cancelPending()
         error = nil
         refresh()
     }
@@ -192,7 +200,20 @@ final class DesignCommentsStore {
     /// The chat started or stopped generating: when the turn the notes went on as is over, the cards go back to "Sent".
     func turnRunning(_ running: Bool) {
         chatRunning = running
-        if turn.observe(running) { workingPinIds = [] }
+        if !queuedPinIds.isEmpty {
+            if !running {
+                queuedBehindTurn = false
+            } else if !queuedBehindTurn {
+                workingPinIds.formUnion(queuedPinIds)
+                queuedPinIds = []
+                turn.arm(chatRunning: true)
+            }
+        }
+        if turn.observe(running) {
+            workingPinIds = []
+            // The turn may have carried notes out: the runtime says which.
+            refresh()
+        }
     }
 
     /// Reads the pins again (a comment write anywhere bumps the files revision).
@@ -212,6 +233,7 @@ final class DesignCommentsStore {
     /// The select card's Comment: the element waits for its text.
     func begin(_ anchor: DesignPinAnchor, moment: DesignMotionMoment? = nil) {
         error = nil
+        filedNoteId = nil
         pending = anchor
         pendingMoment = moment
     }
@@ -219,21 +241,36 @@ final class DesignCommentsStore {
     func cancelPending() {
         pending = nil
         pendingMoment = nil
+        filedNoteId = nil
     }
 
     /// Saves the pending pin; the element and the text stay until the runtime
     /// took them, so a refused save (with its reason in `error`) loses nothing.
-    /// A note only: it goes to Mokun from the panel ("Hand … to Mokun") or its own card (`send`).
+    /// Filing changes nothing on the page, so the card stays on the element (`filedNoteId`) until the note goes
+    /// to Mokun or is dismissed; an answer that names no new pin closes it.
     @discardableResult
     func add(text: String) async -> Bool {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let anchor = pending, !trimmed.isEmpty, let started = target else { return false }
         error = nil
         let moment = pendingMoment
-        guard await apply([.add(anchor: anchor, text: trimmed, moment: moment)], baseRevision: pins.revision, on: started) != nil else { return false }
-        guard isCurrent(started) else { return true }
-        if pending == anchor { cancelPending() }
+        let known = Set(pins.pins.map(\.id))
+        guard let now = await apply([.add(anchor: anchor, text: trimmed, moment: moment)], baseRevision: pins.revision, on: started) else { return false }
+        guard isCurrent(started), pending == anchor else { return true }
+        if let added = now.pins.last(where: { !known.contains($0.id) }) {
+            filedNoteId = added.id
+        } else {
+            cancelPending()
+        }
         return true
+    }
+
+    /// Hands the filed note to Mokun; true once it went out.
+    func sendFiledNote() async -> Bool {
+        guard let id = filedNoteId, let chat = target?.sessionId else { return false }
+        error = nil
+        await send(chatSessionId: chat, pinIds: [id])
+        return error == nil
     }
 
     func resolve(_ id: String) { submit([.update(id: id, resolved: true)]) }
@@ -262,8 +299,13 @@ final class DesignCommentsStore {
             if isCurrent(started) {
                 loadTask?.cancel()
                 pins = left
-                workingPinIds.formUnion(carried)
-                turn.arm(chatRunning: chatRunning)
+                if left.queued {
+                    queuedPinIds.formUnion(carried)
+                    queuedBehindTurn = chatRunning
+                } else {
+                    workingPinIds.formUnion(carried)
+                    turn.arm(chatRunning: chatRunning)
+                }
             }
         } catch {
             if isCurrent(started) { self.error = DesignFailure.text(error) }

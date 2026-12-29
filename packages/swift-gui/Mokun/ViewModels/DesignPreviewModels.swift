@@ -157,7 +157,7 @@ enum DesignActionKind: String, CaseIterable {
     var label: String {
         switch self {
         case .improve: return String(localized: "Improve", comment: "Design action")
-        case .blend: return String(localized: "Blend", comment: "Design action")
+        case .blend: return String(localized: "Combine", comment: "Design action")
         case .restyle: return String(localized: "Update pages", comment: "Design action")
         }
     }
@@ -272,4 +272,10 @@ enum DesignCatalogPreviewKind: String {
     case template, system
 
     func key(_ id: String) -> String { "\(rawValue):\(id)" }
+}
+
+struct DesignPreviewShownPage: Equatable {
+    let ref: String
+    /// An earlier version's id; nil = the current file.
+    let version: String?
 }

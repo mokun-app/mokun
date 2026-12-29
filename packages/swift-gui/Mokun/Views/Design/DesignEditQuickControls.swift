@@ -3,7 +3,7 @@ import SwiftUI
 /// The small controls of a text element, shared by the selection bar and the page panel's full fields:
 /// size stepper, Bold switch, alignment and the color button with its popover.
 
-/// "− 24 +": the font size by whole pixels.
+/// "− 24 +": the font size, typed or stepped by whole pixels.
 struct DesignSizeStepper: View {
     let store: DesignEditStore
 
@@ -13,11 +13,9 @@ struct DesignSizeStepper: View {
             MokunToolbarButton(systemImage: "minus", help: "Smaller", size: MokunControlSize.miniIcon) {
                 store.setStyle("font-size", DesignFontSize.stepped(size, by: -1))
             }
-            Text("\(DesignFontSize.points(size))")
-                .font(MokunType.chrome(MokunType.caption, weight: .semibold))
+            DesignLengthField(title: String(localized: "Size"), property: "font-size", store: store, bare: true)
                 .monospacedDigit()
-                .frame(minWidth: 28)
-                .accessibilityLabel("Size")
+                .frame(width: 52)
             MokunToolbarButton(systemImage: "plus", help: "Larger", size: MokunControlSize.miniIcon) {
                 store.setStyle("font-size", DesignFontSize.stepped(size, by: 1))
             }

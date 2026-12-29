@@ -27,7 +27,7 @@ function renderCard() {
       mode="light"
       selection={{ id: 1, target, element: {}, elements: [{}] }}
       placement={placement}
-      comment={{ add: vi.fn(), error: null }}
+      comment={{ add: vi.fn(), askFiled: vi.fn(), error: null }}
       onClose={onClose}
     />
   );

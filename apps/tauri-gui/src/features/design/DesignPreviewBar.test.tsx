@@ -12,7 +12,10 @@ import {
   presentMenuEntries,
   designJobs,
   jobMenuEntries,
+  exportMenuEntries,
   shareMenuEntries,
+  zoomButtonText,
+  zoomMenuEntries,
   variantMenuEntries,
   videoDurationEntries
 } from "./design-preview-menus.js";
@@ -75,11 +78,12 @@ function baseProps(overrides: Partial<Parameters<typeof DesignPreviewBar>[0]> = 
         onBoard: vi.fn()
       })
     },
-    device: { text: "Fit", glyph: "grid-corners", entries: [] },
+    device: { value: "fit" as const, onChange: vi.fn(), applies: true },
+    zoom: { text: "Fit", entries: zoomMenuEntries({ zoom: "fit", onZoom: vi.fn() }) },
     present: { onClick: vi.fn() },
-    share: {
+    exportMenu: {
       busy: false,
-      entries: shareMenuEntries({ formats: ["pdf", "html"], exporting: false, onExport: vi.fn() })
+      entries: exportMenuEntries({ formats: ["pdf", "html"], exporting: false, onExport: vi.fn() })
     },
     overflow: overflowEntryMap({ reload: vi.fn() }),
     ...overrides
@@ -124,12 +128,7 @@ describe("design preview menus", () => {
       onBlend
     };
     const entries = variantMenuEntries(input);
-    expect(labels(entries).slice(-4)).toEqual([
-      "—",
-      "Blend the shown page with",
-      "B · Bold",
-      "deck.html"
-    ]);
+    expect(labels(entries).slice(-4)).toEqual(["—", "Combine with…", "B · Bold", "deck.html"]);
     const b = entries.find(
       (entry) => entry.kind === "item" && entry.id.startsWith("blend:s1/artifacts/onboarding/b")
     );
@@ -141,7 +140,7 @@ describe("design preview menus", () => {
     expect(rows.every((row) => row.kind === "item" && row.disabled === true)).toBe(true);
     expect(
       labels(variantMenuEntries({ ...input, units: [units[0]!], selectedPageId: null }))
-    ).not.toContain("Blend the shown page with");
+    ).not.toContain("Combine with…");
   });
 
   it("offers exactly the runtime's formats under Save as file, then the two ways to keep working", () => {
@@ -163,16 +162,44 @@ describe("design preview menus", () => {
     ]);
   });
 
-  it("lists the contract's Share menu: the formats, then the actions in its order", () => {
-    const entries = shareMenuEntries({
-      formats: ["pdf"],
+  it("lists files only under Export, each saying what it is for", () => {
+    const entries = exportMenuEntries({
+      formats: ["pdf", "png", "pptx", "html", "zip"],
       exporting: false,
-      onExport: vi.fn(),
-      onToChat: vi.fn(),
-      onToCode: vi.fn()
+      onExport: vi.fn()
     });
-    const items = entries.flatMap((entry) => (entry.kind === "item" ? [entry.id] : []));
-    expect(items).toEqual(["export:pdf", ...UI_BARS["design.preview"].menus.share.slice(1)]);
+    const rows = entries.flatMap((entry) =>
+      entry.kind === "item" ? [[entry.id, entry.tile?.subtitle]] : []
+    );
+    expect(rows).toEqual([
+      ["export:pdf", "to print or send"],
+      ["export:png", "as a picture"],
+      ["export:pptx", "edit in PowerPoint"],
+      ["export:html", "opens in any browser"],
+      ["export:zip", "all files, for your web host"]
+    ]);
+    expect(entries.filter((entry) => entry.kind === "header")).toEqual([]);
+    expect(UI_BARS["design.preview"].menus.export).toEqual(["file"]);
+  });
+
+  it("has the two ways to keep working as rows of More, under their heading", () => {
+    const onToChat = vi.fn();
+    renderBar({
+      overflow: overflowEntryMap({ reload: vi.fn(), toChat: onToChat, toCode: vi.fn() })
+    });
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.getByText("Keep working in Mokun")).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Have it built as an app…" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: "In a chat project…" }));
+    expect(onToChat).toHaveBeenCalledOnce();
+  });
+
+  it("offers no hand-over while there is no design to hand over", () => {
+    const rows = overflowEntryMap({ toChat: vi.fn(), toCode: vi.fn(), handOffLocked: true });
+    expect([rows["design.toChat"], rows["design.toCode"]]).toMatchObject([
+      { disabled: true },
+      { disabled: true }
+    ]);
   });
 
   it("leaves out a way to keep working that the client cannot offer", () => {
@@ -253,6 +280,8 @@ describe("design preview menus", () => {
     expect(onZoom).toHaveBeenCalledWith(2);
     expect(deviceButtonText("fit", 0.64)).toBe("Fit · 64%");
     expect(deviceButtonText("tablet")).toBe("Tablet");
+    expect(zoomButtonText("fit", 0.64)).toBe("Fit · 64%");
+    expect(zoomButtonText(1.5)).toBe("150%");
   });
 
   it("counts a recording's seconds, then says it encodes", () => {
@@ -349,13 +378,15 @@ describe("DesignPreviewBar", () => {
     expect(screen.queryByRole("button", { name: /^Previous slide/ })).toBeNull();
   });
 
-  it("shows the labelled verbs and the variant and device menus", () => {
+  it("shows the labelled verbs, the variant menu, the device control and the zoom", () => {
     renderBar();
     expect(screen.getByRole("button", { name: "Present" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Comments/ })).toBeNull();
-    expect(screen.getByRole("button", { name: /Share/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Export" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Share/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Variant: A · Calm" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Device: Fit" })).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "Device" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Zoom" })).toBeTruthy();
   });
 
   it("shows the fill toggle on the bar, not in the device menu", () => {
@@ -369,6 +400,40 @@ describe("DesignPreviewBar", () => {
     first.unmount();
     render(<DesignPreviewBar {...baseProps()} fill={{ expanded: true, onToggle }} />);
     expect(screen.getByRole("button", { pressed: true })).toBeTruthy();
+  });
+
+  it("picks a device on the bar and leaves it out for a fixed canvas", () => {
+    const onChange = vi.fn();
+    const first = render(
+      <DesignPreviewBar {...baseProps()} device={{ value: "fit", onChange, applies: true }} />
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "Phone" }));
+    expect(onChange).toHaveBeenCalledWith("phone");
+    first.unmount();
+    renderBar({ device: { value: "fit", onChange, applies: false } });
+    expect(screen.queryByRole("radiogroup", { name: "Device" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Zoom" })).toBeTruthy();
+  });
+
+  it("disables edit, present and export with the reason before there is a design", () => {
+    const reason = "Available once the first page is written";
+    renderBar({
+      variant: null,
+      device: null,
+      zoom: null,
+      present: null,
+      exportMenu: null,
+      lockReason: reason
+    });
+    for (const name of ["Export", reason]) {
+      const button = screen.getAllByRole("button", { name })[0] as HTMLButtonElement;
+      expect(button.disabled).toBe(true);
+    }
+    expect(screen.getByRole("button", { name: "Export" }).title).toBe(reason);
+    const mode = screen.getByRole("radio", { name: "Try it" }) as HTMLButtonElement;
+    expect([mode.disabled, mode.title]).toEqual([true, reason]);
+    const phone = screen.getByRole("radio", { name: "Phone" }) as HTMLButtonElement;
+    expect([phone.disabled, phone.title]).toEqual([true, reason]);
   });
 
   it("has no fill toggle where the preview cannot fill", () => {
@@ -391,7 +456,7 @@ describe("DesignPreviewBar", () => {
     expect((screen.getByRole("button", { name: "Undo" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("opens a page from the variant menu and a format from Share", () => {
+  it("opens a page from the variant menu and a format from Export", () => {
     const onSelect = vi.fn();
     const onExport = vi.fn();
     renderBar({
@@ -399,15 +464,15 @@ describe("DesignPreviewBar", () => {
         text: "A · Calm",
         entries: variantMenuEntries({ units, selectedPageId: null, onSelect })
       },
-      share: {
+      exportMenu: {
         busy: false,
-        entries: shareMenuEntries({ formats: ["pdf"], exporting: false, onExport })
+        entries: exportMenuEntries({ formats: ["pdf"], exporting: false, onExport })
       }
     });
     fireEvent.click(screen.getByRole("button", { name: "Variant: A · Calm" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "B · Bold" }));
     expect(onSelect).toHaveBeenCalledWith("s1/artifacts/onboarding/b.html");
-    fireEvent.click(screen.getByRole("button", { name: /Share/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "PDF" }));
     expect(onExport).toHaveBeenCalledWith("pdf");
   });
@@ -445,17 +510,17 @@ describe("DesignPreviewBar", () => {
     expect(picked).toEqual(["page", "all"]);
   });
 
-  it("waits with Share and names why while an earlier version is shown", () => {
+  it("waits with Export and names why while an earlier version is shown", () => {
     renderBar({
-      share: {
+      exportMenu: {
         busy: false,
         disabledReason: "Back to the current version first",
-        entries: shareMenuEntries({ formats: ["pdf"], exporting: false, onExport: vi.fn() })
+        entries: exportMenuEntries({ formats: ["pdf"], exporting: false, onExport: vi.fn() })
       }
     });
-    const share = screen.getByRole("button", { name: /Share/ }) as HTMLButtonElement;
-    expect(share.disabled).toBe(true);
-    expect(share.title).toBe("Back to the current version first");
+    const button = screen.getByRole("button", { name: "Export" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(button.title).toBe("Back to the current version first");
   });
 
   it("offers Cancel export while an export runs", () => {
@@ -509,7 +574,7 @@ describe("DesignPreviewBar", () => {
     expect(screen.getByRole("radio", { name: "Comment" }).getAttribute("aria-checked")).toBe(
       "true"
     );
-    fireEvent.click(screen.getByRole("radio", { name: "Operate" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Try it" }));
     expect(onChange).toHaveBeenCalledWith("operate");
   });
 

@@ -1,7 +1,8 @@
 // DesignGeneratingCompositions.swift
-// The page layouts the generating sketch cycles through, authored on a
-// 16:10 sheet in unit coordinates. Counts differ on purpose, so every
-// morph has shapes that grow in and shapes that fold away.
+// The page layouts the generating sketch draws, authored on a 16:10 sheet in
+// unit coordinates, one family per kind of page: the sketch never shows a
+// layout of another kind, and the neutral one claims none. Mirrors Tauri
+// `features/design/design-generating-compositions.ts`.
 
 import CoreGraphics
 
@@ -18,7 +19,89 @@ extension DesignGeneratingSketch {
         vertical.map { Guide(axis: .vertical, position: $0) } + horizontal.map { Guide(axis: .horizontal, position: $0) }
     }
 
-    static let compositions: [Composition] = [landing, slides, dashboard, phones, poster]
+    /// What the sketch may claim about the page being written; `unknown` until the type is.
+    enum PageKind: Hashable, CaseIterable {
+        case unknown, website, slides, dashboard, screens, document, object
+
+        /// A design output type (runtime `DesignOutputType`), or the medium of the page once it has one.
+        init(outputType: String?) {
+            switch outputType {
+            case "website": self = .website
+            case "deck": self = .slides
+            case "dashboard": self = .dashboard
+            case "app_mockup", "wireframe": self = .screens
+            case "document", "research", "resume", "html_email": self = .document
+            case "object_3d": self = .object
+            default: self = .unknown
+            }
+        }
+    }
+
+    /// The layouts of one kind: the authored one and its mirror image, so every turn still morphs.
+    static func compositions(for kind: PageKind) -> [Composition] {
+        families[kind] ?? []
+    }
+
+    private static let families: [PageKind: [Composition]] = PageKind.allCases.reduce(into: [:]) { families, kind in
+        let base = layout(of: kind)
+        families[kind] = [base, mirrored(base)]
+    }
+
+    private static func layout(of kind: PageKind) -> Composition {
+        switch kind {
+        case .unknown: neutral
+        case .website: landing
+        case .slides: slides
+        case .dashboard: dashboard
+        case .screens: phones
+        case .document: document
+        case .object: poster
+        }
+    }
+
+    private static func mirrored(_ composition: Composition) -> Composition {
+        let flip = { (point: CGPoint) in CGPoint(x: 1 - point.x, y: point.y) }
+        return Composition(
+            guides: composition.guides.map { $0.axis == .vertical ? Guide(axis: .vertical, position: 1 - $0.position) : $0 },
+            primitives: composition.primitives.map {
+                Primitive(kind: $0.kind, rect: CGRect(x: 1 - $0.rect.maxX, y: $0.rect.minY, width: $0.rect.width, height: $0.rect.height), tone: $0.tone)
+            },
+            dimensions: composition.dimensions.map { Dimension(label: $0.label, from: flip($0.from), to: flip($0.to)) }
+        )
+    }
+
+    /// Lines of nothing in particular.
+    private static let neutral = Composition(
+        guides: guides(vertical: [0.20, 0.80], horizontal: [0.22, 0.78]),
+        primitives: [
+            shape(.bar, 0.20, 0.22, 0.40, 0.045, .soft),
+            shape(.bar, 0.20, 0.33, 0.60, 0.025, .soft),
+            shape(.bar, 0.20, 0.39, 0.54, 0.025, .soft),
+            shape(.bar, 0.20, 0.45, 0.58, 0.025, .soft),
+            shape(.block, 0.20, 0.54, 0.28, 0.20, .panel),
+            shape(.block, 0.52, 0.54, 0.28, 0.20, .panel),
+            shape(.bar, 0.20, 0.80, 0.34, 0.025, .soft),
+            shape(.bar, 0.20, 0.85, 0.24, 0.025, .soft)
+        ],
+        dimensions: [dim("640", 0.20, 0.185, 0.80, 0.185), dim("24", 0.48, 0.64, 0.52, 0.64)]
+    )
+
+    private static let document = Composition(
+        guides: guides(vertical: [0.27, 0.73], horizontal: [0.10, 0.90]),
+        primitives: [
+            shape(.block, 0.27, 0.06, 0.46, 0.90, .panel),
+            shape(.bar, 0.32, 0.13, 0.26, 0.045, .accent),
+            shape(.bar, 0.32, 0.24, 0.36, 0.02, .soft),
+            shape(.bar, 0.32, 0.29, 0.36, 0.02, .soft),
+            shape(.bar, 0.32, 0.34, 0.30, 0.02, .soft),
+            shape(.bar, 0.32, 0.45, 0.18, 0.03, .soft),
+            shape(.bar, 0.32, 0.53, 0.36, 0.02, .soft),
+            shape(.bar, 0.32, 0.58, 0.34, 0.02, .soft),
+            shape(.bar, 0.32, 0.63, 0.36, 0.02, .soft),
+            shape(.image, 0.32, 0.71, 0.36, 0.19, .soft)
+        ],
+        dimensions: [dim("210", 0.27, 0.035, 0.73, 0.035), dim("297", 0.24, 0.06, 0.24, 0.96)]
+    )
 
     private static let landing = Composition(
         guides: guides(vertical: [0.06, 0.54, 0.94], horizontal: [0.24, 0.56, 0.76]),

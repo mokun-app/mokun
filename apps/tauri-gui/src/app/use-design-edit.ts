@@ -33,7 +33,7 @@
  */
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { DirectEdit } from "@mokun/runtime/design-preview-agent";
+import type { DirectEdit, SlideEdit } from "@mokun/runtime/design-preview-agent";
 import type { ChatStore } from "../application/chat-store.js";
 import type {
   DesignEditImageView,
@@ -71,6 +71,7 @@ import {
 } from "./use-design-edit-session.js";
 import { usePageControlFacts, usePageWrite } from "./use-design-edit-page.js";
 import type { LeaveGuard } from "../application/leave-guard.js";
+import type { DesignFrameWrites } from "../domain/design-frame-writes.js";
 import type { DesignMomentClock } from "./design-moment-clock.js";
 
 export type { DesignEditRequest } from "./design-edit-requests.js";
@@ -101,7 +102,9 @@ export function frameEditingProps(edit: DesignEdit) {
     previewAttributes: edit.previewAttributes,
     textEditing: designTextEditing(edit),
     onTextEdited: edit.adoptInlineText,
-    onTextDone: edit.textDone
+    onTextTyping: edit.beganTyping,
+    onTextDone: edit.textDone,
+    writes: edit.writes
   };
 }
 
@@ -135,6 +138,10 @@ export interface DesignEdit {
   typingEnded: boolean;
   /** The user is typing into the picked element in the page (a change arrived since Enter, Tab or the pick). */
   typing: boolean;
+  /** The writes of this editor, for the frame that shows their page. */
+  writes: DesignFrameWrites;
+  /** The element `selector` names became editable in the page, though nothing changed yet. */
+  beganTyping: (selector: string) => void;
   /** The user typed in the page: the text (and runs) of the element `selector` names now. */
   adoptInlineText: (selector: string, text: string, runs?: string[]) => void;
   styleValue: (name: string) => string;
@@ -161,11 +168,21 @@ export interface DesignEdit {
    * Write a gesture of the page agent (a drag to reorder, a spacing or resize handle, align) as it is,
    * behind the flushes that are on their way.
    */
-  directEdit: (change: DirectEdit | ImageWrite) => Promise<DesignEditAnswer>;
+  directEdit: (
+    change: DirectEdit | SlideEdit | ImageWrite,
+    seen?: boolean
+  ) => Promise<DesignEditAnswer>;
   /** The picked image has other facts now (its alt text was written): the bar and the panel show them. */
   patchImage: (patch: Partial<DesignEditImageView>) => void;
   /** The page changed by another of the user's steps (undo / redo): its time is the next write's baseline; the overlay of written drafts ends. */
   rebase: (modifiedAtMs: number) => void;
+}
+
+/** The value of this render, for callbacks that run later. */
+function useLatest<T>(value: T): { current: T } {
+  const ref = useRef(value);
+  ref.current = value;
+  return ref;
 }
 
 export function useDesignEdit(input: {
@@ -194,11 +211,9 @@ export function useDesignEdit(input: {
   const session = useRef(0);
   const record = useRef<WrittenRecord>(newRecord());
   const queue = useMemo(createWriteQueue, []);
-  const pageKey = page ? `${page.sessionId}/${page.ref}` : null;
-  const { edit, knownAt } = usePageWrite(chatStore, page, mode !== "off");
+  const { edit, knownAt, writes } = usePageWrite(chatStore, page, mode !== "off");
   const ask = useCallback((change: DesignEditRequest) => edit(change, true), [edit]);
   const previews = useEditPreviews({ ask, session, onError: setError });
-  const resetPreviews = previews.reset;
 
   // What the next flush reads: the newest drafts, whichever render the flush was started in.
   const snapshot: DraftSnapshot = {
@@ -211,10 +226,8 @@ export function useDesignEdit(input: {
     tokens: draftTokens,
     tweakDrafts: draftTweaks
   };
-  const latest = useRef(snapshot);
-  latest.current = snapshot;
-  const targetRef = useRef(target);
-  targetRef.current = target;
+  const latest = useLatest(snapshot);
+  const targetRef = useLatest(target);
   const hasDrafts = pendingOf(snapshot, written).length > 0;
 
   const modeNow = useRef<DesignEditMode>("off");
@@ -228,7 +241,7 @@ export function useDesignEdit(input: {
     setDraftText,
     setDraftRuns,
     setWritten,
-    resetPreviews
+    resetPreviews: previews.reset
   };
   const close = useSessionClose({
     session,
@@ -250,10 +263,11 @@ export function useDesignEdit(input: {
     close,
     setWritten,
     setError,
+    onRefused: typingState.refused,
     onWritten: input.onWritten
   });
   useFlushTriggers({
-    pageKey,
+    pageKey: page ? `${page.sessionId}/${page.ref}` : null,
     handles,
     hasDrafts,
     drafts: [draftStyle, draftTokens, draftTweaks, draftText, draftRuns],
@@ -299,6 +313,8 @@ export function useDesignEdit(input: {
     resetOverlay
   });
 
+  typingState.takesBack(actions.dropDrafts);
+
   return {
     mode,
     hasDrafts,
@@ -306,6 +322,7 @@ export function useDesignEdit(input: {
     tokens,
     tweaks,
     hasTokens,
+    writes,
     tokensLoading,
     error,
     dismissError: () => setError(null),
@@ -321,6 +338,6 @@ export function useDesignEdit(input: {
     flush: handles.flush,
     end: handles.end,
     endEditing: handles.endEditing,
-    directEdit: (change) => queue(() => edit(change, false))
+    directEdit: (change, seen) => queue(() => edit(change, false, seen))
   };
 }

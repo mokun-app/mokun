@@ -16,6 +16,8 @@ struct DesignTreeDesignRow: View {
     var leading: CGFloat = DesignTreeMetrics.designPadding
     /// Rolled up from the design's chats (`sessionActivity`); idle when unknown.
     var status: SessionRowStatus = .idle
+    /// A run of the design finished while it was not on screen (`unseenCompletions`).
+    var isDone = false
     let onOpen: () -> Void
 
     @State private var isHovered = false
@@ -42,10 +44,12 @@ struct DesignTreeDesignRow: View {
                     }
                 }
                 Spacer(minLength: 4)
-                if status == .idle {
-                    if project.isPinned { SidebarPinMark() }
-                } else {
+                if status != .idle {
                     DesignTreeStatusMark(status: status)
+                } else if isDone && !isSelected {
+                    SessionRowStatusMark(status: status, isDone: true)
+                } else if project.isPinned {
+                    SidebarPinMark()
                 }
             }
             .padding(.leading, leading)

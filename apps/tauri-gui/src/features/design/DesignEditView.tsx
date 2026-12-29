@@ -1,6 +1,7 @@
 /**
  * The page panel's element fields (Swift `DesignEditPanel.swift`): the picked element's name, then
- * its controls by section — Image or Text, Color, Spacing and, closed, More (`editGroups`). The selection
+ * its controls by section — Image or Text, Color, Spacing, Corners and More options (`editGroups`), which
+ * stays as the user left it. The selection
  * bar holds the few most used ones; changes apply on their own (`use-design-edit.ts`), so there is
  * no review. The text itself is typed in the page.
  */
@@ -19,6 +20,7 @@ import { DesignBoldToggle } from "./DesignBoldToggle.js";
 import { DesignBoxFields, designFieldStyle } from "./DesignBoxFields.js";
 import { DesignEditColor } from "./DesignEditColor.js";
 import { DesignImageGrips } from "./DesignImageGrips.js";
+import { DesignQuickEditField, type QuickEditRun } from "./DesignQuickEdit.js";
 import { DesignSizeStepper } from "./DesignSizeStepper.js";
 
 /** The alignments the segmented control offers. */
@@ -73,18 +75,31 @@ function Section(props: { mode: ThemeMode; title: string; children: ReactNode })
   );
 }
 
-/** The fields kept behind a closed "More". */
+const MORE_OPEN_KEY = "mokun.designInspector.moreOptions";
+
+function readMoreOpen(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(MORE_OPEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** The fields kept behind "More options". */
 function MoreSection(props: { mode: ThemeMode; children: ReactNode }): JSX.Element {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(readMoreOpen);
+  const toggle = (): void => {
+    setOpen(!open);
+    try {
+      globalThis.localStorage?.setItem(MORE_OPEN_KEY, open ? "0" : "1");
+    } catch {
+      // No storage: the choice lasts while the panel does.
+    }
+  };
   const title = uiText("design.pagePanel.more");
   return (
     <PanelSection label={title}>
-      <PanelSectionHeader
-        mode={props.mode}
-        title={title}
-        open={open}
-        onToggle={() => setOpen(!open)}
-      />
+      <PanelSectionHeader mode={props.mode} title={title} open={open} onToggle={toggle} />
       {open ? props.children : null}
     </PanelSection>
   );
@@ -123,6 +138,8 @@ export function DesignEditView(props: {
   edit: DesignEdit;
   /** What an image can be changed by besides its style (replace, alt text); absent: only its fit. */
   image?: DesignImageControls | undefined;
+  /** Set when the element cannot be changed by hand: its fields are off and this asks Mokun. */
+  ask?: QuickEditRun | undefined;
 }): JSX.Element | null {
   const { mode, edit } = props;
   const palette = paletteFor(mode);
@@ -138,37 +155,50 @@ export function DesignEditView(props: {
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <ElementHeader mode={mode} edit={edit} />
-      <PanelStack mode={mode}>
-        {groups.image.length > 0 ? (
-          <Section mode={mode} title={uiText("design.select.kindImage")}>
-            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-              <DesignImageGrips mode={mode} edit={edit} image={props.image} side="bottom" />
-            </div>
+      {props.ask ? (
+        <div style={{ display: "grid", gap: 8 }}>
+          <span style={{ ...sizeStyle("caption"), color: palette.inkSecondary }}>
+            {uiText("design.select.builtByScript")}
+          </span>
+          <DesignQuickEditField mode={mode} run={props.ask} accent />
+        </div>
+      ) : null}
+      <fieldset disabled={props.ask !== undefined} style={{ display: "contents" }}>
+        <PanelStack mode={mode}>
+          {groups.image.length > 0 ? (
+            <Section mode={mode} title={uiText("design.select.kindImage")}>
+              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <DesignImageGrips mode={mode} edit={edit} image={props.image} side="bottom" />
+              </div>
+            </Section>
+          ) : null}
+          {text ? (
+            <Section mode={mode} title={uiText("design.edit.text")}>
+              <span style={{ ...sizeStyle("caption"), color: palette.inkSecondary }}>
+                {uiText("design.edit.typeInPage")}
+              </span>
+              {groups.text.map((id) => (
+                <FontField
+                  key={id}
+                  mode={mode}
+                  edit={edit}
+                  id={id as "weight" | "size" | "alignment"}
+                />
+              ))}
+            </Section>
+          ) : null}
+          {groups.color.length > 0 ? (
+            <DesignEditColor mode={mode} edit={edit} withText={text} />
+          ) : null}
+          <Section mode={mode} title={uiText("design.pagePanel.spacing")}>
+            {boxFields(groups.spacing)}
           </Section>
-        ) : null}
-        {text ? (
-          <Section mode={mode} title={uiText("design.edit.text")}>
-            <span style={{ ...sizeStyle("caption"), color: palette.inkSecondary }}>
-              {uiText("design.edit.typeInPage")}
-            </span>
-            {groups.text.map((id) => (
-              <FontField
-                key={id}
-                mode={mode}
-                edit={edit}
-                id={id as "weight" | "size" | "alignment"}
-              />
-            ))}
+          <Section mode={mode} title={uiText("design.pagePanel.corners")}>
+            {boxFields(groups.corners)}
           </Section>
-        ) : null}
-        {groups.color.length > 0 ? (
-          <DesignEditColor mode={mode} edit={edit} withText={text} />
-        ) : null}
-        <Section mode={mode} title={uiText("design.pagePanel.spacing")}>
-          {boxFields(groups.spacing)}
-        </Section>
-        <MoreSection mode={mode}>{boxFields(groups.more)}</MoreSection>
-      </PanelStack>
+          <MoreSection mode={mode}>{boxFields(groups.more)}</MoreSection>
+        </PanelStack>
+      </fieldset>
     </div>
   );
 }

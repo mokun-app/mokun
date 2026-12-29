@@ -5,31 +5,6 @@ import Foundation
 // covers, the session's preview list, and artifact export over the runtime's
 // authenticated `/api/artifacts` route. The runtime owns every rule.
 
-/// A design method's failure (`{success: false, code, error}`): `message` is
-/// already in the user's language, so it is shown as is; callers branch on `code`.
-struct DesignFailure: LocalizedError, Equatable {
-    let code: String?
-    let message: String
-
-    init(_ result: Any?, fallback: String) {
-        let record = result as? [String: Any]
-        code = (record?["code"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-        message = (record?["error"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? fallback
-    }
-
-    var errorDescription: String? { message }
-
-    /// The page changed since the client last saw it (`editDesignPage` `stale`).
-    var isStale: Bool { code == "stale" }
-
-    /// What to show for any error a design call threw: the runtime's own
-    /// words without the transport prefix `APIError` puts in front of them.
-    static func text(_ error: Error) -> String {
-        if case APIError.serverError(let message) = error { return message }
-        return error.localizedDescription
-    }
-}
-
 /// An `editDesignPage` answer: the preview stylesheet (preview calls), the
 /// `<html>` attribute an attribute tweak previews (`nil` = removed), or the
 /// page's new modification time (a write — the next change's baseline).

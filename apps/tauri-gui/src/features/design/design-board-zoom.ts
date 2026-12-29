@@ -45,7 +45,10 @@ export const BOARD_REVEAL_WAIT_MS = 5000;
 export function boardViewReducer(view: BoardView, action: BoardViewAction): BoardView {
   switch (action.type) {
     case "open":
-      return view.open ? view : { open: true, stage: "out", from: null };
+      // A page over an open board falls back into its tile.
+      return view.open
+        ? boardViewReducer(view, { type: "leave" })
+        : { open: true, stage: "out", from: null };
     case "close":
       return view.open ? BOARD_CLOSED : view;
     case "focus":

@@ -5,7 +5,7 @@
  * the frame's deck, so they are made once it exists.
  */
 
-import type { DirectEdit } from "@mokun/runtime/design-preview-agent";
+import type { DirectEdit, SlideEdit } from "@mokun/runtime/design-preview-agent";
 import { useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { shellBrowserExpandedSet, type AppShellState } from "../application/app-shell-store.js";
 import type { ChatStore } from "../application/chat-store.js";
@@ -67,7 +67,7 @@ export function useDesignStage(input: {
   frame: DesignFrame;
   fullscreen: ((on: boolean) => void) | undefined;
   /** Writes a slide reorder; absent while the page cannot be edited (the speaker notes wait too). */
-  onReorderSlide?: ((edit: DirectEdit) => void) | undefined;
+  onReorderSlide?: ((edit: DirectEdit | SlideEdit) => void) | undefined;
   /** Ends the select mode when Present starts. */
   onPresent: () => void;
   setShell: Dispatch<SetStateAction<AppShellState>>;

@@ -1,5 +1,5 @@
 /**
- * Share on a created-file card: a chat page the runtime lists export formats
+ * Export on a created-file card: a chat page the runtime lists export formats
  * for gets the Canvas's menu ("Save as file", then "Keep working in Mokun"
  * with Open in Design) in place of Download. The listing is read once for the
  * cards on screen; the export is the Design tab's own run.
@@ -18,7 +18,7 @@ import { shareMenuEntries } from "../design/design-preview-menus.js";
 import { useDesignExportChoice } from "../design/use-design-export-choice.js";
 import { CanvasMenuButton } from "./CanvasMenuButton.js";
 
-/** What a chat page's Share needs: its export formats (the runtime's listing) and the native save. */
+/** What a chat page's Export needs: its export formats (the runtime's listing) and the native save. */
 export interface CreatedFileShare {
   sessionId: string;
   connectionId: string | null;
@@ -63,7 +63,7 @@ export function useListedUnits(
 }
 
 export interface CardShare {
-  /** The Share button of the card, when the page has formats; null: the card keeps its Download. */
+  /** The Export button of the card, when the page has formats; null: the card keeps its Download. */
   node: JSX.Element | null;
   /** The last export's failure and confirmation, for the line under the card. */
   error: string | null;
@@ -94,7 +94,7 @@ export function useCreatedFileShare(input: {
     share && file.kind === "html" && !file.inUserFolder
       ? exportFormatsForPage(units, share.sessionId, file.path)
       : null;
-  const action = uiAction("design.share");
+  const action = uiAction("design.export");
   const node =
     formats && formats.length > 0 ? (
       <CanvasMenuButton

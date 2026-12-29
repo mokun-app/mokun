@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  isPendingSlide,
+  slidesAsWritten,
   deckKeyCommand,
   formatElapsed,
   indexOfSlideId,
@@ -89,5 +91,24 @@ describe("formatElapsed", () => {
     expect(formatElapsed(247_000)).toBe("4:07");
     expect(formatElapsed(3_729_000)).toBe("1:02:09");
     expect(formatElapsed(-5)).toBe("0:00");
+  });
+});
+
+describe("starter slides", () => {
+  const slides = readDeckNotes({
+    slides: [
+      { index: 0, title: "Kiln and clay", notes: "" },
+      { index: 1, title: "Sample agenda", notes: "", starter: true }
+    ]
+  });
+
+  it("are nameless and pending only while a run writes the deck", () => {
+    expect(slidesAsWritten(slides, true).map((slide) => slide.title)).toEqual([
+      "Kiln and clay",
+      ""
+    ]);
+    expect(slidesAsWritten(slides, false)).toBe(slides);
+    expect(slides.map((slide) => isPendingSlide(slide, true))).toEqual([false, true]);
+    expect(slides.map((slide) => isPendingSlide(slide, false))).toEqual([false, false]);
   });
 });

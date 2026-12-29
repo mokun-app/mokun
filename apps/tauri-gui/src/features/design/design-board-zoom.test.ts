@@ -47,6 +47,11 @@ describe("boardViewReducer", () => {
     );
   });
 
+  it("lets the page over an open board fall back when the board is asked for again", () => {
+    const zoomed = run({ type: "open" }, { type: "focus", from: TILE }, { type: "settled" });
+    expect(boardViewReducer(zoomed, { type: "open" }).stage).toBe("leaving");
+  });
+
   it("has nothing to settle or leave while out", () => {
     const board = run({ type: "open" });
     expect(boardViewReducer(board, { type: "settled" })).toBe(board);

@@ -2,11 +2,11 @@
  * Reordering the slides of a deck page from the slide strip: slides are
  * siblings in the deck stage, so a move is the direct edit `reorder` on two
  * slide selectors (a selected block: one reorder that carries the others in `with`, so one undo
- * takes the whole move back). Pure: no slide without a selector takes part, and a move
+ * takes the whole move back). Delete and duplicate are the edit `slides` on the same selectors. Pure: no slide without a selector takes part, and a move
  * that leaves the order as it is asks for no write.
  */
 
-import type { DirectEdit } from "@mokun/runtime/design-preview-agent";
+import type { DirectEdit, SlideEdit } from "@mokun/runtime/design-preview-agent";
 import type { DesignDeckSlide } from "./design-presenter.js";
 import { isRecord } from "./is-record.js";
 
@@ -132,4 +132,21 @@ export function clickSelection(
   }
   if (!next.delete(index)) next.add(index);
   return next;
+}
+
+/** The slides a key or a row's menu on slide `index` takes: the selection when it is part of it. */
+export function slideTargets(selected: ReadonlySet<number>, index: number): ReadonlySet<number> {
+  return selected.has(index) ? selected : new Set([index]);
+}
+
+/** Delete or duplicate the `targets` (slide indices); null for a slide without a selector, or a delete that would leave none. */
+export function slideChange(
+  slides: readonly DesignDeckSlide[],
+  targets: ReadonlySet<number>,
+  action: SlideEdit["action"]
+): SlideEdit | null {
+  const taken = slides.filter((slide) => targets.has(slide.index));
+  if (taken.length === 0 || !taken.every(isMovableSlide)) return null;
+  if (action === "delete" && taken.length === slides.length) return null;
+  return { kind: "slides", action, selectors: taken.map((slide) => slide.selector) };
 }

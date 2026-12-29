@@ -191,11 +191,11 @@ struct ChatCanvasPane: View {
         VStack(spacing: 0) {
             header
             MokunDivider(strength: .section)
-            exportStatus
-
             canvasBody
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(MokunTheme.windowBackground)
+                // Over the page, never above it: a banner must not move the page under the pointer.
+                .overlay(alignment: .top) { exportStatus.background(MokunTheme.panelBackground) }
         }
         .shellFloatingCard(.paper)
         .padding(.horizontal, ShellCardMetrics.inset)
@@ -452,7 +452,7 @@ struct ChatCanvasPane: View {
             guard canvasFiles.count > 1,
                   let index = canvasFiles.firstIndex(where: { $0.path == artifact.path })
             else { return kind }
-            return String(localized: "\(kind) · \(index + 1) of \(canvasFiles.count)")
+            return String(localized: "\(kind) · File \(index + 1) of \(canvasFiles.count)")
         }
     }
 

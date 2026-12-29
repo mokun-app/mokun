@@ -55,6 +55,8 @@ export interface OpenInDesignPort {
   ) => Promise<OpenInDesignOutcome>;
   /** Brings the Design tab forward on a design the runtime named. */
   openExisting: (designId: string) => void;
+  /** Shows a page the open design already holds; false when the target is not one. */
+  showOwn?: (target: OpenInDesignTarget) => boolean;
   /** Creates a Design project (the Design tab's own command) and re-reads the folder list. */
   createFolder: (name: string) => Promise<CreateFolderOutcome>;
 }
@@ -350,5 +352,8 @@ export function useOpenInDesignTarget(
         onClose={close}
       />
     ) : null;
-  return { offer: setTarget, close, dialog };
+  const offer = (next: OpenInDesignTarget): void => {
+    if (!port?.showOwn?.(next)) setTarget(next);
+  };
+  return { offer, close, dialog };
 }

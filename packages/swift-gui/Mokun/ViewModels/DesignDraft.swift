@@ -87,8 +87,11 @@ struct DesignDraft: Equatable {
         if designSystem == id { designSystem = nil }
     }
 
-    /// After a create: the brief and its files are sent; type and system stay for the next one.
+    /// After a create: the brief and its files are sent. The next design starts
+    /// from the catalog's default type again; only the design system stays.
     mutating func didCreate() {
+        outputType = nil
+        template = nil
         brief = ""
         files = []
         folderId = nil

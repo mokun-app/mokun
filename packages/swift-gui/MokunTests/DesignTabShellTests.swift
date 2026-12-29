@@ -130,10 +130,14 @@ final class DesignTabShellTests: XCTestCase {
         draft.systemRemoved("acme")
         XCTAssertNil(draft.designSystem)
         draft.outputType = "deck"
+        draft.template = "pitch"
+        draft.designSystem = "acme"
         draft.didCreate()
         XCTAssertEqual(draft.brief, "")
         XCTAssertTrue(draft.files.isEmpty)
-        XCTAssertEqual(draft.outputType, "deck", "the type stays for the next design")
+        XCTAssertNil(draft.outputType, "the next design starts from the default type")
+        XCTAssertNil(draft.template)
+        XCTAssertEqual(draft.designSystem, "acme", "the design system stays")
     }
 
     func testBriefExamplesCycleForAnySeed() {

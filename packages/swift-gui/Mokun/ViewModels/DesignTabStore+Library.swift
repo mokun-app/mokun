@@ -35,6 +35,20 @@ extension DesignTabStore {
 
     // MARK: Projects
 
+    /// Chat projects whose record carries a design fact, pinned then recent.
+    static func designProjects(_ projects: [ChatProject]) -> [ChatProject] {
+        ChatProject.pinnedThenRecent(projects.filter { $0.design != nil })
+    }
+
+    /// "Open in Design" for a page the open design already holds is that page: show it and ask nothing.
+    func showOwnPage() {
+        guard designTab, case .chatPage(let sessionId, let ref)? = openInDesignRequest?.source,
+              let page = allPages.first(where: { $0.sessionId == sessionId && $0.ref == ref }) else { return }
+        openInDesignRequest = nil
+        isBoardOpen = false
+        selectPage(page.id)
+    }
+
     /// When a design was last opened (ms epoch): the runtime's `lastViewedAt`, else this Mac's stamp from before the runtime kept one.
     static func viewedAt(_ project: ChatProject, legacy: [String: Double]) -> Double? {
         project.lastViewedAt ?? legacy[project.id].map { $0 * 1_000 }

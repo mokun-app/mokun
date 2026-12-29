@@ -52,7 +52,8 @@ describe("the outdated mark", () => {
         }}
         device={null}
         present={null}
-        share={{
+        zoom={null}
+        exportMenu={{
           busy: false,
           entries: shareMenuEntries({ formats: ["pdf"], exporting: false, onExport: vi.fn() })
         }}
@@ -76,7 +77,8 @@ describe("the outdated mark", () => {
         }}
         device={null}
         present={null}
-        share={null}
+        zoom={null}
+        exportMenu={null}
         overflow={{}}
       />
     );

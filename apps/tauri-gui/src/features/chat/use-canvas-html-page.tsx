@@ -246,9 +246,9 @@ function canvasToolbar(input: {
           node: (
             <CanvasMenuButton
               mode={mode}
-              label={uiAction("design.share").label}
-              menuLabel={uiAction("design.share").label}
-              glyph={exporter.run.exporting ? "circle-notch" : uiAction("design.share").glyph}
+              label={uiAction("design.export").label}
+              menuLabel={uiAction("design.export").label}
+              glyph={exporter.run.exporting ? "circle-notch" : uiAction("design.export").glyph}
               disabledReason={input.blocked}
               entries={shareRows}
               followUp={followUp}

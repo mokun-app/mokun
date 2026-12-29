@@ -33,6 +33,8 @@ export type FrameNavigation =
       version: string | null;
       keepScroll: boolean;
       revision: number | null;
+      /** The only news is a new write of the page on screen. */
+      rewrite?: boolean;
     };
 
 /**
@@ -63,7 +65,8 @@ export function frameNavigation(input: {
     target: { sessionId: target.sessionId, ref: target.ref },
     version: draft ? null : version,
     keepScroll: showing?.key === key,
-    revision: draft?.revision ?? null
+    revision: draft?.revision ?? null,
+    ...(shown && !draft ? { rewrite: true } : {})
   };
 }
 
@@ -89,6 +92,15 @@ export function useFrameNavigation(
     const wanted = desired.current;
     const previous = last.current;
     const step = frameNavigation({ wanted, previous, showing: showing.current });
+    if (step.kind === "open" && step.rewrite && wantedKey !== null) {
+      const taken = wanted.writes?.takes(wantedKey, wanted.page?.modifiedAt) === true;
+      // Another writer's change waits for the typing to end: `previous` stays, so it loads then.
+      if (!taken && wanted.typing) return;
+      if (taken) {
+        last.current = { key: wantedKey, modifiedAt: wanted.page?.modifiedAt };
+        return;
+      }
+    }
     last.current = {
       key: wantedKey,
       modifiedAt: wanted.draft ? undefined : wanted.page?.modifiedAt
@@ -97,7 +109,17 @@ export function useFrameNavigation(
     else if (step.kind === "open") {
       open(step.target, step.version, step.keepScroll, false, step.revision);
     }
-  }, [port, connectionId, wantedKey, draft === null, page?.modifiedAt, version, open, clear]);
+  }, [
+    port,
+    connectionId,
+    wantedKey,
+    draft === null,
+    page?.modifiedAt,
+    version,
+    input.typing,
+    open,
+    clear
+  ]);
 
   const revision = draft?.revision ?? null;
   useEffect(() => {

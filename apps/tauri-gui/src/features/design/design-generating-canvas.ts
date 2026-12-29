@@ -5,6 +5,7 @@
  * Mirrors Mac `DesignGeneratingCanvas.swift`.
  */
 
+import type { PageKind } from "./design-generating-compositions.js";
 import { roundedRectPath } from "./design-canvas-path.js";
 import { BLUEPRINT_GRID } from "./DesignBlueprintGrid.js";
 import { makeOutline, trimOutline, type Point, type Rect } from "./design-generating-outline.js";
@@ -39,6 +40,7 @@ export interface ScenePaint {
   height: number;
   time: number;
   seed: number;
+  kind?: PageKind | undefined;
   build: number | null;
   /** False paints the finished sketch at rest: no float, sheen or blink. */
   animated: boolean;
@@ -58,7 +60,8 @@ export function paintScene(ctx: CanvasRenderingContext2D, scene: ScenePaint): vo
     scene.time,
     scene.seed,
     sheet.width / Math.max(sheet.height, 1),
-    scene.build
+    scene.build,
+    scene.kind
   );
   const motion = sheetFloat(animated ? scene.time : 0);
   const shift = animated ? motion.parallax : { dx: 0, dy: 0 };

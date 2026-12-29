@@ -1,8 +1,8 @@
 /**
  * Toolbar of the Design tab's live preview — the browser card's only chrome
  * (`BrowserPane` `accessory`), in the browser header's zones: back, Undo and
- * Redo, the page field, the mode switch, the view buttons, Share as the
- * primary, a "…" overflow, the fill-the-window and page-panel toggles. Their
+ * Redo, the page field, the mode switch, the view (device, zoom, Present),
+ * Export as the primary, a "…" overflow, the fill-the-window and page-panel toggles. Their
  * order, the overflow's rows and what folds into "…" at narrow widths come
  * from the `design.preview` bar of `contracts/ui-actions.json`
  * (`ui/actions/ui-bars.ts`); every control is a real button (keyboard
@@ -25,27 +25,27 @@ import { ContextMenu, type MenuEntry } from "../../ui/primitives/Menu.js";
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import { useElementWidth } from "../../ui/primitives/use-element-width.js";
 import { useBarFieldRoom } from "./use-bar-field-room.js";
-import {
-  opacity,
-  paletteFor,
-  type ThemeMode,
-  iconSizes,
-  tileSizes,
-  sizeStyle,
-  withAlpha
-} from "../../ui/theme/tokens.js";
+import { paletteFor, type ThemeMode, iconSizes, sizeStyle } from "../../ui/theme/tokens.js";
 import { CHROME_ROW } from "../chat/ChatCanvasPane.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { uiAction } from "../../ui/actions/ui-actions.js";
-import { UI_BARS, barOverflow, resolveBar, type BarEntryId } from "../../ui/actions/ui-bars.js";
+import {
+  UI_BARS,
+  barOverflow,
+  overflowFolded,
+  resolveBar,
+  type BarEntryId
+} from "../../ui/actions/ui-bars.js";
 import type { DriftBadgeView } from "../../domain/design-drift.js";
 import { DriftMark } from "../chat/DriftMark.js";
 import { ProvenanceChip, type ProvenanceChipProps } from "../chat/ProvenanceChip.js";
 import type { PageFieldTrail } from "../../domain/design-page-field.js";
 import type { DesignMode } from "../../app/use-design-select.js";
+import type { DesignDevice } from "../../domain/design-zoom.js";
 import { BarButton, foldedRows, notesRow } from "./DesignBarButtons.js";
 import { ModeSwitch, PageField } from "./DesignBarParts.js";
 import { useUiPlatform } from "../../ui/ui-platform.js";
+import { DesignStatusStrip } from "./DesignStatusStrip.js";
 
 export type { DesignExportFormat } from "../../domain/design-catalog.js";
 
@@ -74,16 +74,21 @@ export interface DesignPreviewBarProps {
   } | null;
   /** Where the shown page was copied from (the `provenance` chip); null for a page that is no copy. */
   provenance?: ProvenanceChipProps | null;
-  device: { text: string; glyph: string; entries: MenuEntry[] } | null;
+  /** The device the page renders at; `applies` is false where a device changes nothing (a fixed canvas). */
+  device: { value: DesignDevice; onChange: (value: DesignDevice) => void; applies: boolean } | null;
+  /** The zoom button: how large the page is drawn, and the choices. */
+  zoom: { text: string; entries: MenuEntry[] } | null;
+  /** Why there is nothing to edit, export or present yet (`domain/design-bar-gate.ts`). */
+  lockReason?: string | null;
   /** Takes the page's last change back; disabled while there is nothing to undo. */
-  undo?: { onUndo: () => void; disabled: boolean } | null;
+  undo?: { onUndo: () => void; disabled: boolean; reason?: string | null } | null;
   /** Takes the undone change forward again; disabled while there is nothing to redo. */
-  redo?: { onRedo: () => void; disabled: boolean } | null;
+  redo?: { onRedo: () => void; disabled: boolean; reason?: string | null } | null;
   /** The mode switch: what a click on the page does. */
   pageMode: { value: DesignMode; onChange: (value: DesignMode) => void };
   present: DesignBarVerb | null;
-  /** Share's entries (exports + Continue in Code); `busy` while an export runs. */
-  share: { entries: MenuEntry[]; busy: boolean; disabledReason?: string | null } | null;
+  /** Export's entries (the formats); `busy` while an export runs. */
+  exportMenu: { entries: MenuEntry[]; busy: boolean; disabledReason?: string | null } | null;
   /** The "…" menu's own rows by contract id; the bar orders them and puts the folded buttons first. */
   overflow: Partial<Record<BarEntryId, MenuEntry>>;
   /** Show / Hide Notes for a deck page's speaker-notes pane (a row of "…"); null for a page that is no deck. */
@@ -106,12 +111,12 @@ export interface DesignPreviewBarProps {
   banner?: ReactNode;
   /** Dialogs owned by the bar's actions (markup, confirmations). */
   dialog?: ReactNode;
-  /** A second step of Share (a recording's length), opened where Share was. */
-  shareFollowUp?: { entries: MenuEntry[]; onClose: () => void } | null;
+  /** A second step of Export (a recording's length), opened where Export was. */
+  exportFollowUp?: { entries: MenuEntry[]; onClose: () => void } | null;
 }
 
 type OpenMenu = {
-  id: "variant" | "device" | "share" | "more" | "present";
+  id: "variant" | "zoom" | "export" | "more" | "present";
   x: number;
   y: number;
 } | null;
@@ -119,20 +124,15 @@ type OpenMenu = {
 export function DesignPreviewBar(props: DesignPreviewBarProps): JSX.Element {
   const { mode } = props;
   const [barRef, width] = useElementWidth<HTMLDivElement>();
-  const present: BarEntryId[] = [
-    ...(props.variant?.outdated ? (["drift"] as const) : []),
-    ...(props.provenance ? (["provenance"] as const) : []),
-    ...(props.notes ? (["notes"] as const) : []),
-    ...(props.overflow.addToLibrary ? (["addToLibrary"] as const) : [])
-  ];
+  const present = presentEntries(props);
   const fieldRef = useRef<HTMLDivElement | null>(null);
   const roomy = useBarFieldRoom("design.preview", barRef, fieldRef, width, present);
   const layout = resolveBar("design.preview", roomy, present);
   const platform = useUiPlatform();
   const [menu, setMenu] = useState<OpenMenu>(null);
   const anchorRef = useRef<HTMLElement | null>(null);
-  // Where Share last opened: its follow-up step opens there too.
-  const shareAt = useRef<{ x: number; y: number } | null>(null);
+  // Where Export last opened: its follow-up step opens there too.
+  const exportAt = useRef<{ x: number; y: number } | null>(null);
   const openAt = (id: NonNullable<OpenMenu>["id"], target: HTMLElement): void => {
     if (menu?.id === id) {
       setMenu(null);
@@ -141,13 +141,15 @@ export function DesignPreviewBar(props: DesignPreviewBarProps): JSX.Element {
     anchorRef.current = target;
     const box = target.getBoundingClientRect();
     const at = {
-      x: id === "share" || id === "more" ? box.right - 220 : box.left,
+      x: id === "export" || id === "more" ? box.right - 220 : box.left,
       y: box.bottom + 4
     };
-    if (id === "share") shareAt.current = at;
+    if (id === "export") exportAt.current = at;
     setMenu({ id, ...at });
   };
-  const entries = barMenuEntries(props, moreEntries(props, layout.folded, present));
+  const foldsDevice = layout.folded.includes("device");
+  const more = moreEntries(props, overflowFolded("design.preview", layout), present);
+  const entries = barMenuEntries(props, more, foldsDevice);
   const bar = UI_BARS["design.preview"];
   const caption = {
     minWidth: 0,
@@ -162,7 +164,7 @@ export function DesignPreviewBar(props: DesignPreviewBarProps): JSX.Element {
     props,
     iconsOnly: layout.iconsOnly,
     openMenu: menu?.id,
-    onMenu: (id: "device" | "present", target: HTMLElement) => openAt(id, target)
+    onMenu: (id: "zoom" | "present", target: HTMLElement) => openAt(id, target)
   };
 
   return (
@@ -198,16 +200,18 @@ export function DesignPreviewBar(props: DesignPreviewBarProps): JSX.Element {
           onChange={props.pageMode.onChange}
           iconsOnly={layout.modesIconsOnly}
           disabled={!props.variant}
+          reason={props.lockReason}
         />
         {layout.visible.map((id) => (
           <BarButton key={id} id={id} ctx={context} />
         ))}
-        <ShareButton
+        <ExportButton
           mode={mode}
-          share={props.share}
+          menu={props.exportMenu}
+          lockReason={props.lockReason}
           compact={layout.compactPrimary}
-          open={menu?.id === "share"}
-          onOpen={(target) => openAt("share", target)}
+          open={menu?.id === "export"}
+          onOpen={(target) => openAt("export", target)}
         />
         {entries.more.length > 0 ? (
           <ToolbarButton
@@ -237,7 +241,7 @@ export function DesignPreviewBar(props: DesignPreviewBarProps): JSX.Element {
           />
         ) : null}
       </div>
-      <StatusStrip
+      <DesignStatusStrip
         mode={mode}
         error={props.error}
         progress={props.exportProgress}
@@ -250,12 +254,23 @@ export function DesignPreviewBar(props: DesignPreviewBarProps): JSX.Element {
         open={menu}
         entries={entries}
         anchorRef={anchorRef}
-        shareAt={shareAt.current}
-        shareFollowUp={props.shareFollowUp}
+        exportAt={exportAt.current}
+        exportFollowUp={props.exportFollowUp}
         onClose={() => setMenu(null)}
       />
     </div>
   );
+}
+
+/** The contract's optional entries this page has. */
+function presentEntries(props: DesignPreviewBarProps): BarEntryId[] {
+  return [
+    ...(props.variant?.outdated ? (["drift"] as const) : []),
+    ...(props.provenance ? (["provenance"] as const) : []),
+    ...(props.notes ? (["notes"] as const) : []),
+    ...(props.overflow.addToLibrary ? (["addToLibrary"] as const) : []),
+    ...(!props.device || props.device.applies ? (["device"] as const) : [])
+  ];
 }
 
 /** The "…" menu: the folded buttons' rows, then the contract's own rows in its order. */
@@ -265,51 +280,75 @@ function moreEntries(
   present: readonly BarEntryId[]
 ): MenuEntry[] {
   const head = folded.flatMap((id) => foldedRows(id, props));
-  const own = barOverflow("design.preview", present).flatMap((id) =>
-    id === "notes" ? notesRow(props) : (props.overflow[id] ?? [])
+  const own = underKeepWorking(
+    barOverflow("design.preview", present).flatMap((id) =>
+      id === "notes" ? notesRow(props) : (props.overflow[id] ?? [])
+    )
   );
   return head.length > 0 && own.length > 0
     ? [...head, { kind: "separator", id: "verbs" }, ...own]
     : [...head, ...own];
 }
 
+/** The hand-over rows of "…" under their heading, "Keep working in Mokun". */
+function underKeepWorking(rows: MenuEntry[]): MenuEntry[] {
+  const at = rows.findIndex(
+    (row) => row.kind === "item" && (row.id === "design.toChat" || row.id === "design.toCode")
+  );
+  if (at < 0) return rows;
+  const heading: MenuEntry = {
+    kind: "header",
+    id: "keep",
+    label: uiText("design.menus.keepWorking")
+  };
+  return [...rows.slice(0, at), heading, ...rows.slice(at)];
+}
+
 /** What each of the bar's menus lists. */
 function barMenuEntries(
   props: DesignPreviewBarProps,
-  more: MenuEntry[]
+  more: MenuEntry[],
+  foldsDevice: boolean
 ): Record<NonNullable<OpenMenu>["id"], MenuEntry[]> {
+  const zoom = props.zoom?.entries ?? [];
   return {
     variant: props.variant?.entries ?? [],
-    device: props.device?.entries ?? [],
-    share: props.share?.entries ?? [],
+    // Where the device control has no room, its choices head the zoom menu.
+    zoom: foldsDevice
+      ? [...foldedRows("device", props), { kind: "separator", id: "device-gap" }, ...zoom]
+      : zoom,
+    export: props.exportMenu?.entries ?? [],
     present: props.present?.menu ?? [],
     more
   };
 }
 
-/** The primary Share verb: opens the export / hand-off menu, a spinner while an export runs. */
-function ShareButton(props: {
+/** The primary Export verb: opens the formats, a spinner while an export runs. */
+function ExportButton(props: {
   mode: ThemeMode;
-  share: DesignPreviewBarProps["share"];
+  menu: DesignPreviewBarProps["exportMenu"];
+  lockReason: string | null | undefined;
   compact: boolean;
   open: boolean;
   onOpen: (target: HTMLElement) => void;
 }): JSX.Element {
-  const { mode, share } = props;
-  const action = uiAction("design.share");
+  const { mode, menu } = props;
+  const action = uiAction("design.export");
+  const reason = props.lockReason ?? menu?.disabledReason;
   return (
     <Button
       mode={mode}
       size="compact"
       variant="primary"
+      aria-label={action.label}
       aria-haspopup="menu"
       aria-expanded={props.open}
-      disabled={!share || share.entries.length === 0 || Boolean(share.disabledReason)}
-      title={share?.disabledReason ?? action.label}
+      disabled={!menu || menu.entries.length === 0 || Boolean(reason)}
+      title={reason ?? action.label}
       onClick={(event) => props.onOpen(event.currentTarget)}
       style={{ marginInlineStart: 4 }}
     >
-      {share?.busy ? (
+      {menu?.busy ? (
         <Spinner size="mini" label={uiText("design.bar.exporting")} tone="inherit" />
       ) : (
         <PhosphorGlyph id={action.glyph} size={iconSizes.caption} />
@@ -347,97 +386,25 @@ function BarStatus(props: {
   );
 }
 
-/**
- * The line under the bar, never squeezed between its controls: a failure, an
- * export under way (with Cancel) or a confirmation, in that order.
- */
-function StatusStrip(props: {
-  mode: ThemeMode;
-  error: DesignPreviewBarProps["error"];
-  progress: DesignPreviewBarProps["exportProgress"];
-  notice: DesignPreviewBarProps["notice"];
-}): JSX.Element | null {
-  const { mode, error, progress, notice } = props;
-  const palette = paletteFor(mode);
-  const text = {
-    flex: 1,
-    minWidth: 0,
-    ...sizeStyle("caption", "medium"),
-    display: "-webkit-box",
-    WebkitBoxOrient: "vertical",
-    WebkitLineClamp: 2,
-    overflow: "hidden"
-  } as const;
-  const strip = {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    padding: "2px 6px 2px 12px",
-    background: withAlpha(palette.panelMuted, opacity.dimmed)
-  } as const;
-  const dismiss = (onClick: () => void): JSX.Element => (
-    <ToolbarButton
-      mode={mode}
-      label={uiText("design.bar.dismiss")}
-      glyph="x"
-      size={tileSizes.xs}
-      glyphSize={iconSizes.chevron}
-      onClick={onClick}
-    />
-  );
-  if (error) {
-    return (
-      <div style={strip}>
-        <span role="alert" title={error.text} style={{ ...text, color: palette.danger }}>
-          {error.text}
-        </span>
-        {dismiss(error.onDismiss)}
-      </div>
-    );
-  }
-  if (progress) {
-    return (
-      <div role="status" style={strip}>
-        <Spinner size="mini" tone="inherit" />
-        <span style={{ ...text, color: palette.inkSecondary }}>{progress.text}</span>
-        <Button mode={mode} size="compact" variant="secondary" onClick={progress.onCancel}>
-          {uiText("design.bar.cancel")}
-        </Button>
-      </div>
-    );
-  }
-  if (notice) {
-    return (
-      <div role="status" style={strip}>
-        <span title={notice.text} style={{ ...text, color: palette.inkSecondary }}>
-          {notice.text}
-        </span>
-        {dismiss(notice.onDismiss)}
-      </div>
-    );
-  }
-  return null;
-}
-
 const MENU_LABELS = {
   variant: uiText("design.bar.menuVariants"),
-  device: uiText("design.bar.menuDevice"),
-  share: uiAction("design.share").label,
+  zoom: uiText("design.menus.zoom"),
+  export: uiAction("design.export").label,
   present: uiAction("design.present").label,
   more: uiText("design.bar.menuMore")
 };
 
-/** The open menu of the bar, and Share's second step where Share opened. */
+/** The open menu of the bar, and Export's second step where Export opened. */
 function BarMenus(props: {
   mode: ThemeMode;
   open: OpenMenu;
   entries: Record<NonNullable<OpenMenu>["id"], MenuEntry[]>;
   anchorRef: RefObject<HTMLElement | null>;
-  shareAt: { x: number; y: number } | null;
-  shareFollowUp: DesignPreviewBarProps["shareFollowUp"];
+  exportAt: { x: number; y: number } | null;
+  exportFollowUp: DesignPreviewBarProps["exportFollowUp"];
   onClose: () => void;
 }): JSX.Element {
-  const { mode, open, shareAt, shareFollowUp } = props;
+  const { mode, open, exportAt, exportFollowUp } = props;
   return (
     <>
       {open && props.entries[open.id].length > 0 ? (
@@ -462,16 +429,16 @@ function BarMenus(props: {
           onClose={props.onClose}
         />
       ) : null}
-      {shareFollowUp && shareAt ? (
+      {exportFollowUp && exportAt ? (
         <ContextMenu
           mode={mode}
           label={uiText("design.bar.videoLength")}
-          x={shareAt.x}
-          y={shareAt.y}
-          entries={shareFollowUp.entries}
+          x={exportAt.x}
+          y={exportAt.y}
+          entries={exportFollowUp.entries}
           anchorRef={props.anchorRef}
           initialFocus="first"
-          onClose={shareFollowUp.onClose}
+          onClose={exportFollowUp.onClose}
         />
       ) : null}
     </>

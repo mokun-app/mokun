@@ -24,16 +24,36 @@ struct DeckSlideNotes: Equatable, Identifiable {
     let hash: String
     /// The canonical edit selector that selects exactly this slide; "" when the runtime names none.
     let selector: String
+    /// Still a slide of the copied starter (runtime `starter`): not written yet while a run writes.
+    var isStarter = false
 
     var id: Int { index }
 
-    init(index: Int, title: String, notes: String, slideId: String = "", hash: String = "", selector: String = "") {
+    /// The slide is shown as not written yet: a starter's slide while a run is still writing the deck.
+    func isPending(generating: Bool) -> Bool { generating && isStarter }
+
+    /// The slides as the strip names them: a slide still to be written carries none of the starter's title.
+    static func asWritten(_ slides: [DeckSlideNotes], generating: Bool) -> [DeckSlideNotes] {
+        slides.map { slide in
+            guard slide.isPending(generating: generating) else { return slide }
+            return DeckSlideNotes(
+                index: slide.index, title: "", notes: slide.notes, slideId: slide.slideId, hash: slide.hash,
+                selector: slide.selector, isStarter: true
+            )
+        }
+    }
+
+    init(
+        index: Int, title: String, notes: String, slideId: String = "", hash: String = "", selector: String = "",
+        isStarter: Bool = false
+    ) {
         self.index = index
         self.title = title
         self.notes = notes
         self.slideId = slideId
         self.hash = hash
         self.selector = selector
+        self.isStarter = isStarter
     }
 
     /// Tolerant: entries without an index drop out; the list is in slide order.
@@ -44,7 +64,7 @@ struct DeckSlideNotes: Equatable, Identifiable {
                 return DeckSlideNotes(
                     index: Int(index), title: entry["title"] as? String ?? "", notes: entry["notes"] as? String ?? "",
                     slideId: entry["id"] as? String ?? "", hash: entry["hash"] as? String ?? "",
-                    selector: entry["selector"] as? String ?? ""
+                    selector: entry["selector"] as? String ?? "", isStarter: entry["starter"] as? Bool ?? false
                 )
             }
             .sorted { $0.index < $1.index }

@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The Design tab's one top bar, in the zones and order of the browser pane's header: history (Undo, Redo),
-/// the page as a field that takes the free width, the mode switch, the view (device, Present), Share as the
-/// primary, "…" for page administration, and the window (fill, page panel).
+/// the page as a field that takes the free width, the mode switch, the view (device, zoom, Present), Export
+/// as the primary, "…" for page administration and keeping on working, and the window (fill, page panel).
 /// Their order, the overflow's rows and what folds into "…" at narrow widths come from the `design.preview`
 /// bar of `contracts/ui-actions.json` (`MokunBar.designPreview`), measured on the bar's own width. A
 /// confirmation or an error sits on a line under it. The project name and the way back to all designs
@@ -13,8 +13,11 @@ struct DesignPreviewBar: View {
     var allowsSplit = true
 
     @Environment(DesignTabStore.self) private var store
+    @Environment(MokunAPIService.self) private var apiService
     /// The bar's width; nil until measured (read as wide).
     @State private var width: Double?
+    /// The combination picked in the page field's menu, until it is confirmed or dropped.
+    @State private var blendChoice: DesignBlendChoice?
     /// The page field's width as last drawn.
     @State private var fieldWidth: Double?
     /// What sits beside the page field in each layout drawn so far (`MokunBar.widthForField`).
@@ -31,10 +34,32 @@ struct DesignPreviewBar: View {
                 .frame(height: ChatCanvasChromeMetrics.headerHeight)
                 .onGeometryChange(for: Double.self, of: { Double($0.size.width) }) { width = $0 }
                 .onChange(of: [width ?? 0, fieldWidth ?? 0]) { learnBeside() }
-            DesignPreviewStatusLine()
         }
+        // Over what lies below, never above it: a banner that pushed the page would move it under the pointer.
+        .overlay(alignment: .bottom) {
+            DesignPreviewStatusLine()
+                .background(MokunTheme.panelBackground)
+                .alignmentGuide(.bottom) { $0[.top] }
+        }
+        .zIndex(1)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Design preview")
+        .mokunAlert(
+            "Combine these two pages?",
+            isPresented: Binding(get: { blendChoice != nil }, set: { if !$0 { blendChoice = nil } }),
+            presenting: blendChoice
+        ) { choice in
+            Button("Cancel", role: .cancel) {}
+            Button("Combine") { combine(choice) }
+        } message: { choice in
+            Text("Mokun makes a new page out of “\(choice.shown.label)” and “\(choice.other.label)”. Both stay as they are.")
+        }
+    }
+
+    /// Runs the confirmed combination, unless the preview moved to another page meanwhile.
+    private func combine(_ choice: DesignBlendChoice) {
+        guard store.shownPage?.id == choice.shown.id else { return }
+        store.request(.blend, other: choice.other, shownChat: apiService.displayedSessionId)
     }
 
     /// The width the bar resolves at: its own, or a narrower layout's when the wider one squeezes the field.
@@ -62,15 +87,21 @@ struct DesignPreviewBar: View {
         }
         if !store.deckStripSlides.isEmpty { entries.insert("notes") }
         if project.design?.outputType == DesignTabStore.designSystemOutputType { entries.insert("addToLibrary") }
+        if DesignDeviceChoice.applies(
+            medium: store.selectedPage?.medium ?? project.design?.outputType,
+            unitKind: store.selectedUnit?.kind, device: store.preview.device.id)
+        {
+            entries.insert("device")
+        }
         return entries
     }
 
     private func row(_ layout: MokunBar.Resolved) -> some View {
-        let hasPage = store.selectedPage != nil
+        let lock = store.barLock
         return HStack(spacing: 6) {
             DesignHistoryButton(step: .undo)
             DesignHistoryButton(step: .redo)
-            DesignVariantMenu()
+            DesignVariantMenu { blendChoice = $0 }
                 .onGeometryChange(for: Double.self, of: { Double($0.size.width) }) { fieldWidth = $0 }
             if let drift = store.selectedPage?.drift { DesignPageDriftMark(drift: drift) }
             if let page = store.selectedPage {
@@ -78,17 +109,19 @@ struct DesignPreviewBar: View {
                     lineage: page.lineage, facts: page.lineageFacts, sessionId: page.sessionId, ref: page.ref,
                     openPage: { store.selectPage("\(page.sessionId)/\($0)") })
             }
-            DesignModeSwitch(iconsOnly: layout.modesIconsOnly)
-                .disabled(!hasPage)
+            DesignModeSwitch(iconsOnly: layout.modesIconsOnly, lock: lock)
             // The controls stay and wait for the first page, so the bar does not rearrange itself.
             HStack(spacing: 4) {
-                ForEach(layout.visible, id: \.self) { DesignBarButton(id: $0, showsTitle: !layout.iconsOnly) }
+                ForEach(layout.visible, id: \.self) { id in
+                    DesignBarButton(
+                        id: id, showsTitle: !layout.iconsOnly, foldsDevice: layout.folded.contains("device"), lock: lock)
+                }
                 if !layout.visible.isEmpty { MokunToolbarSeparator() }
-                DesignShareButton(project: project, projects: projects, showsTitle: !layout.compactPrimary)
-                DesignOverflowMenu(project: project, projects: projects, folded: layout.folded, present: present)
+                DesignExportButton(showsTitle: !layout.compactPrimary, lock: lock)
+                DesignOverflowMenu(
+                    project: project, projects: projects, folded: MokunBar.designPreview.overflowFolded(layout),
+                    present: present, lock: lock)
             }
-            .disabled(!hasPage)
-            .help(hasPage ? "" : String(localized: "Available once the first page is written"))
             if allowsSplit {
                 MokunToolbarButton(
                     systemImage: MokunAction.paneFill.symbol(isOn: store.preview.isExpanded),
@@ -108,6 +141,8 @@ struct DesignPreviewBar: View {
 /// control; the words drop away at the width the bar's contract names.
 struct DesignModeSwitch: View {
     let iconsOnly: Bool
+    /// Why there is nothing to act on yet (`DesignBarGate`).
+    let lock: String?
 
     @Environment(DesignTabStore.self) private var store
 
@@ -117,12 +152,14 @@ struct DesignModeSwitch: View {
                 .init(
                     value: mode, systemImage: mode.action.symbol,
                     title: iconsOnly ? nil : mode.action.label,
-                    help: .verbatim("\(mode.action.text()) · \(mode.shortcut.label)"))
+                    help: .verbatim(lock ?? "\(mode.action.text()) · \(mode.shortcut.label)"))
             },
             selection: store.select.pageMode,
             accessibilityLabel: "Page mode",
             onSelect: { store.select.setPageMode($0) }
         )
+        .disabled(lock != nil)
+        .help(lock ?? "")
     }
 }
 
@@ -136,31 +173,38 @@ struct DesignHistoryButton: View {
     var body: some View {
         let history = store.history
         let lock = history.lock(step)
-        MokunToolbarButton(systemImage: step.systemImage, help: .verbatim(step.title)) {
+        // The help sits on the button itself: a disabled one still says why.
+        let help = lock.map { "\(step.title): \($0)" } ?? history.detail(step) ?? step.title
+        MokunToolbarButton(systemImage: step.systemImage, help: .verbatim(help)) {
             store.stepHistory(step)
         }
         .disabled(lock != nil || history.isStepping)
-        .help(lock ?? history.detail(step) ?? step.title)
     }
 }
 
 /// One of the bar's buttons by contract id. Picking needs no button (a click on the page selects, the bar
 /// over the element edits, comments and adds it to the message); Comments is the overflow's second row;
-/// Device is the view and zoom; Present opens the page (or every variant) full screen.
+/// Device and zoom are the view; Present opens the page (or every variant) full screen.
 struct DesignBarButton: View {
     let id: String
     let showsTitle: Bool
+    /// The device control had no room: its choices head the zoom menu.
+    let foldsDevice: Bool
+    let lock: String?
 
     @Environment(DesignTabStore.self) private var store
 
     var body: some View {
         switch id {
         case "device":
-            DesignDeviceMenu(
-                device: store.preview.device.id, zoom: store.preview.zoom, shownZoom: store.shownZoom,
-                showsTitle: showsTitle, onDevice: { store.setDevice($0) }, onZoom: { store.setZoom($0) }
-            )
-        case MokunAction.designPresent.id: DesignPresentMenu(showsTitle: showsTitle)
+            DesignDeviceControl(device: store.preview.device.id, lock: lock) { store.setDevice($0) }
+        case "zoom":
+            DesignZoomMenu(
+                foldedDevice: foldsDevice ? (store.preview.device.id, { store.setDevice($0) }) : nil,
+                zoom: store.preview.zoom, shownZoom: store.shownZoom, onZoom: { store.setZoom($0) })
+                .disabled(lock != nil)
+                .help(lock ?? "")
+        case MokunAction.designPresent.id: DesignPresentMenu(showsTitle: showsTitle, barLock: lock)
         default: EmptyView()
         }
     }
@@ -186,6 +230,7 @@ struct DesignPreviewStatusLine: View {
                 store.previewError = nil
                 store.select.clearError()
                 store.comments.clearError()
+                store.edits.clearError()
                 store.history.clearError()
                 store.quickEdit.clearError()
                 store.direct.clearError()

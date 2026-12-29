@@ -37,7 +37,7 @@ struct MokunAction: Sendable {
     static let designBack = MokunAction(id: "design.back", label: "Back to all designs", symbol: "chevron.left")
     static let designModeEdit = MokunAction(id: "design.mode.edit", label: "Edit page", symbol: "pencil")
     static let designModeComment = MokunAction(id: "design.mode.comment", label: "Comment", symbol: "text.bubble")
-    static let designModeOperate = MokunAction(id: "design.mode.operate", label: "Operate", symbol: "cursorarrow")
+    static let designModeOperate = MokunAction(id: "design.mode.operate", label: "Try it", symbol: "play")
     static let designPanel = MokunAction(
         id: "design.panel", label: "Show page panel", symbol: "sidebar.right",
         on: Pressed(label: "Hide page panel", symbol: "sidebar.right"))
@@ -47,7 +47,7 @@ struct MokunAction: Sendable {
     static let designApplyEdit = MokunAction(id: "design.applyEdit", label: "Apply", symbol: "checkmark")
     static let designSendAgain = MokunAction(id: "design.sendAgain", label: "Send this comment again", symbol: "paperplane")
     static let designPresent = MokunAction(id: "design.present", label: "Present", symbol: "play.rectangle")
-    static let designShare = MokunAction(id: "design.share", label: "Share", symbol: "square.and.arrow.up")
+    static let designExport = MokunAction(id: "design.export", label: "Export", symbol: "square.and.arrow.down")
     static let designToChat = MokunAction(id: "design.toChat", label: "In a chat project…", symbol: "bubble.left")
     static let designToCode = MokunAction(
         id: "design.toCode", label: "Have it built as an app…", symbol: "chevron.left.forwardslash.chevron.right")
@@ -71,8 +71,8 @@ struct MokunAction: Sendable {
 
     static let all: [MokunAction] = [
         paneFill, elementSelect, designBack, designModeEdit, designModeComment, designModeOperate, designPanel,
-        designComment, designControls, designApplyEdit, designSendAgain, designPresent, designShare, designToChat, designToCode, designOpen,
-        designImproveInDesign, designCompareWithApp,
+        designComment, designControls, designApplyEdit, designSendAgain, designPresent, designExport,
+        designToChat, designToCode, designOpen, designImproveInDesign, designCompareWithApp,
         pageReload, messageRegenerate, messageFork, fileMention, messageCopy, messageEdit, messageRestore,
     ]
 
@@ -131,6 +131,13 @@ struct MokunBar: Sendable {
     let fold: [FoldStep]
     /// How a folded button reads in "…": "row" (one row) or "rows" (its own choices as plain rows); absent: "row".
     var foldForm: [String: String] = [:]
+    /// A folded button whose choices move into another button's menu while that one shows (`foldInto`).
+    var foldInto: [String: String] = [:]
+
+    /// The folded buttons that head the "…" menu: those no shown button's menu took over.
+    func overflowFolded(_ layout: Resolved) -> [String] {
+        layout.folded.filter { entry in foldInto[entry].map { !layout.visible.contains($0) } ?? true }
+    }
 
     /// Which buttons show at `width` (nil: not measured yet, read as wide). `present` lists the optional
     /// entries this page has.
@@ -181,26 +188,30 @@ struct MokunBar: Sendable {
         leading: ["variant", "drift", "provenance"],
         field: "variant",
         modes: [MokunAction.designModeEdit.id, MokunAction.designModeComment.id, MokunAction.designModeOperate.id],
-        buttons: ["device", MokunAction.designPresent.id],
-        primary: MokunAction.designShare.id,
-        overflow: ["notes", "addToLibrary", MokunAction.pageReload.id],
+        buttons: ["device", "zoom", MokunAction.designPresent.id],
+        primary: MokunAction.designExport.id,
+        overflow: [
+            "notes", "addToLibrary", MokunAction.designToChat.id, MokunAction.designToCode.id, MokunAction.pageReload.id,
+        ],
         trailing: [MokunAction.paneFill.id, MokunAction.designPanel.id],
-        menus: ["variant": ["pages", "board", "blend"], "share": ["file", "design.toChat", "design.toCode"]],
-        optional: ["drift", "provenance", "notes", "addToLibrary"],
-        maxVisible: 2,
+        menus: ["variant": ["pages", "board", "blend"], "export": ["file"]],
+        optional: ["drift", "provenance", "notes", "addToLibrary", "device"],
+        maxVisible: 3,
         iconsBelow: 840,
         modesIconsBelow: 960,
         compactBelow: 560,
         fold: [
-            FoldStep(id: MokunAction.designShare.id, below: nil),
-            FoldStep(id: "device", below: 640),
+            FoldStep(id: MokunAction.designExport.id, below: nil),
+            FoldStep(id: "zoom", below: 640),
             FoldStep(id: MokunAction.designPresent.id, below: 700),
-        ])
+            FoldStep(id: "device", below: 800),
+        ],
+        foldInto: ["device": "zoom"])
 
     static let canvasPage = MokunBar(
         id: "canvas.page",
         leading: ["source", "provenance"],
-        buttons: [MokunAction.elementSelect.id, "device", MokunAction.designShare.id],
+        buttons: [MokunAction.elementSelect.id, "device", MokunAction.designExport.id],
         primary: MokunAction.designOpen.id,
         overflow: [
             "changes", MokunAction.designPresent.id, MokunAction.designCompareWithApp.id, "review",
@@ -209,7 +220,7 @@ struct MokunBar: Sendable {
         trailing: [MokunAction.paneFill.id],
         menus: ["share": ["file"]],
         optional: [
-            "source", "provenance", MokunAction.designShare.id, MokunAction.designOpen.id, "changes",
+            "source", "provenance", MokunAction.designExport.id, MokunAction.designOpen.id, "changes",
             MokunAction.designPresent.id, MokunAction.designCompareWithApp.id, "review",
         ],
         maxVisible: 6,
@@ -219,16 +230,16 @@ struct MokunBar: Sendable {
             FoldStep(id: MokunAction.designOpen.id, below: nil),
             FoldStep(id: MokunAction.elementSelect.id, below: 380),
             FoldStep(id: "device", below: 420),
-            FoldStep(id: MokunAction.designShare.id, below: 460),
+            FoldStep(id: MokunAction.designExport.id, below: 460),
         ],
-        foldForm: [MokunAction.elementSelect.id: "row", "device": "rows", MokunAction.designShare.id: "rows"])
+        foldForm: [MokunAction.elementSelect.id: "row", "device": "rows", MokunAction.designExport.id: "rows"])
 
     static let all: [MokunBar] = [designPreview, canvasPage]
 
     /// The controls of a bar that are not actions.
     static let slots = [
         "variant", "drift", "device", "undo", "notes", "history", "redo", "addToLibrary", "source", "changes",
-        "review", "provenance",
+        "review", "provenance", "zoom",
     ]
 }
 

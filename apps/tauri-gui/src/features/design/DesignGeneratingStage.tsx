@@ -7,7 +7,7 @@
  * the finished sketch at rest. Mirrors Mac `DesignGeneratingStage.swift`.
  */
 
-import { useEffect, useRef, useState, type JSX } from "react";
+import { useEffect, useRef, useState, type JSX, type RefObject } from "react";
 
 import { Chip } from "../../ui/primitives/Chip.js";
 import { usePrefersReducedMotion } from "../../ui/accessibility/prefers-reduced-motion.js";
@@ -23,6 +23,7 @@ import {
   withAlpha,
   type ThemeMode
 } from "../../ui/theme/tokens.js";
+import { pageKind, type PageKind } from "./design-generating-compositions.js";
 import { paintScene } from "./design-generating-canvas.js";
 import { SourceFlow, type DraftSource } from "./design-generating-source-flow.js";
 import { RESTING_TIME, sheetRect, type Size } from "./design-generating-sketch.js";
@@ -42,6 +43,8 @@ export interface DesignGeneratingStageProps {
   source?: DraftSource | null;
   /** The page is on screen underneath: the stage fades out. */
   leaving?: boolean;
+  /** The output type the page was asked as; absent or "auto": the neutral sketch. */
+  outputType?: string | undefined;
   /** Varies the layout order; random per stage by default. */
   seed?: number;
   /** Seconds added to the stage's clock (screenshots of a later moment). */
@@ -53,21 +56,11 @@ export function DesignGeneratingStage(props: DesignGeneratingStageProps): JSX.El
   const palette = paletteFor(mode);
   const reduced = usePrefersReducedMotion();
   const boxRef = useRef<HTMLDivElement | null>(null);
-  const [size, setSize] = useState<Size>({ width: 0, height: 0 });
+  const size = useBoxSize(boxRef);
   const [appeared] = useState(() => Date.now());
   const label = caption ?? uiText("design.canvas.workingFirst");
   const chars = source?.chars ?? props.chars ?? null;
   const build = chars === null ? null : 1 - Math.exp(-chars / PAGE_SCALE);
-
-  useEffect(() => {
-    const el = boxRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const measure = (): void => setSize({ width: el.clientWidth, height: el.clientHeight });
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   const rect = sheetRect(size);
   return (
@@ -97,6 +90,7 @@ export function DesignGeneratingStage(props: DesignGeneratingStageProps): JSX.El
         build={build}
         source={source}
         seed={props.seed}
+        kind={pageKind(props.outputType)}
         timeOffset={props.timeOffset ?? 0}
       />
       {size.width > 0 ? (
@@ -148,6 +142,21 @@ export function DesignGeneratingStage(props: DesignGeneratingStageProps): JSX.El
   );
 }
 
+/** The element's size, kept current while it resizes. */
+function useBoxSize(ref: RefObject<HTMLElement | null>): Size {
+  const [size, setSize] = useState<Size>({ width: 0, height: 0 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = (): void => setSize({ width: el.clientWidth, height: el.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return size;
+}
+
 /** Time since `since` as m:ss, counted once a second. */
 function Elapsed(props: { since: number; color: string }): JSX.Element {
   const [now, setNow] = useState(() => Date.now());
@@ -174,23 +183,26 @@ export function elapsedLabel(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-/** The canvas: live at the display's pace, or the finished sketch at rest. */
-function DrawingDesk(props: {
+interface DeskProps {
   mode: ThemeMode;
   size: Size;
   reduced: boolean;
   build: number | null;
   source: DraftSource | null;
   seed: number | undefined;
+  kind: PageKind;
   timeOffset: number;
-}): JSX.Element {
-  const { mode, size, reduced, build, source, timeOffset } = props;
+}
+
+/** The canvas: live at the display's pace, or the finished sketch at rest. */
+function DrawingDesk(props: DeskProps): JSX.Element {
+  const { mode, size, reduced, build, source, timeOffset, kind } = props;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const flow = useRef(new SourceFlow());
   const [seed] = useState(() => props.seed ?? Math.floor(Math.random() * 1000));
   const [origin] = useState(() => performance.now());
-  const latest = useRef({ build, mode, seed, source, timeOffset, reduced });
-  latest.current = { build, mode, seed, source, timeOffset, reduced };
+  const latest = useRef({ build, mode, seed, kind, source, timeOffset, reduced });
+  latest.current = { build, mode, seed, kind, source, timeOffset, reduced };
   const clock = (): number => (performance.now() - origin) / 1000 + latest.current.timeOffset;
   const [, redraw] = useState(0);
 
@@ -222,6 +234,7 @@ function DrawingDesk(props: {
         height: size.height,
         time: animated ? clock() : RESTING_TIME,
         seed: now.seed,
+        kind: now.kind,
         build: animated ? now.build : null,
         animated,
         mode: now.mode,
@@ -240,7 +253,7 @@ function DrawingDesk(props: {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [size.width, size.height, reduced, mode]);
+  }, [size.width, size.height, reduced, mode, kind]);
 
   return (
     <canvas

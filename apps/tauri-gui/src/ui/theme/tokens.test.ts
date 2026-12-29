@@ -702,7 +702,7 @@ describe("design-token hygiene", () => {
       "features/design/DesignComposerCard.tsx": 1,
       "features/design/DesignHandOffDialog.tsx": 1,
       "features/design/DesignHandoffPicker.tsx": 1,
-      "features/design/DesignPreviewBar.tsx": 1,
+      "features/design/DesignStatusStrip.tsx": 1,
       "features/design/DesignPreviewPane.tsx": 1,
       "features/design/DesignVersionsPanel.tsx": 1,
       "features/inspector/ExplorerInlineInput.tsx": 1,

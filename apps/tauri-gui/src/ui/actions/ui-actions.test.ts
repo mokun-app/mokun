@@ -111,7 +111,7 @@ describe("ui action table", () => {
       "Comment",
       "Comments",
       "Back to all designs",
-      "Operate",
+      "Try it",
       "Show page panel",
       "Hide page panel"
     ]);
@@ -225,7 +225,7 @@ describe("bars", () => {
   });
 
   it("folds the Canvas header's Export into the formats as plain rows", () => {
-    expect(UI_BARS["canvas.page"].foldForm["design.share"]).toBe("rows");
+    expect(UI_BARS["canvas.page"].foldForm["design.export"]).toBe("rows");
   });
 
   it("makes Open in Design the Canvas header's primary and lists its overflow in the contract's order", () => {

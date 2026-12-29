@@ -7,10 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { uiText } from "../../i18n/ui-text.js";
 import { DesignPreviewBar, type DesignPreviewBarProps } from "./DesignPreviewBar.js";
 import {
-  deviceMenuEntries,
+  exportMenuEntries,
   overflowEntryMap,
   presentMenuEntries,
-  shareMenuEntries
+  zoomMenuEntries
 } from "./design-preview-menus.js";
 
 interface ContractBar {
@@ -21,6 +21,7 @@ interface ContractBar {
   buttons: string[];
   primary: string;
   overflow: string[];
+  foldInto: Record<string, string>;
   cases: Array<{
     name: string;
     width: number | null;
@@ -49,7 +50,8 @@ const optional = new Set(bar.optional);
 const BUTTON_NAME: Record<string, RegExp> = {
   undo: /^Undo$/,
   redo: /^Redo$/,
-  device: /^Device: /,
+  device: /^Device$/,
+  zoom: /^Zoom$/,
   "design.present": /^Present$/
 };
 
@@ -57,18 +59,21 @@ const BUTTON_NAME: Record<string, RegExp> = {
 const MODE_NAME: Record<string, string> = {
   "design.mode.edit": "Edit page",
   "design.mode.comment": "Comment",
-  "design.mode.operate": "Operate"
+  "design.mode.operate": "Try it"
 };
 
 /** The first menu row a folded button leaves in "…". */
 const FOLDED_ROW: Record<string, string> = {
   device: "cx-menu-device:fit",
+  zoom: "cx-menu-zoom:fit",
   "design.present": "cx-menu-present-page"
 };
 
 const OVERFLOW_ROW: Record<string, string> = {
   notes: "cx-menu-verb:notes",
   addToLibrary: "cx-menu-add-to-library",
+  "design.toChat": "cx-menu-design.toChat",
+  "design.toCode": "cx-menu-design.toCode",
   "page.reload": "cx-menu-reload"
 };
 
@@ -83,17 +88,20 @@ function barProps(present: readonly string[]): DesignPreviewBarProps {
         ? { outdated: { text: "Styles changed", title: "New colors" } }
         : {})
     },
-    device: { text: "Fit", glyph: "grid-corners", entries: deviceMenuEntries("fit", noop) },
+    device: { value: "fit", onChange: noop, applies: present.includes("device") },
+    zoom: { text: "Fit · 100%", entries: zoomMenuEntries({ zoom: "fit", onZoom: noop }) },
     undo: { onUndo: noop, disabled: false },
     redo: { onRedo: noop, disabled: false },
     present: { onClick: noop, menu: presentMenuEntries(noop) },
-    share: {
+    exportMenu: {
       busy: false,
-      entries: shareMenuEntries({ formats: ["pdf"], exporting: false, onExport: noop })
+      entries: exportMenuEntries({ formats: ["pdf"], exporting: false, onExport: noop })
     },
     notes: present.includes("notes") ? { shown: false, onToggle: noop } : null,
     overflow: overflowEntryMap({
       reload: noop,
+      toChat: noop,
+      toCode: noop,
       ...(present.includes("addToLibrary") ? { addToLibrary: noop } : {})
     }),
     panel: { shown: false, onToggle: noop }
@@ -128,9 +136,11 @@ function words(element: HTMLElement): string {
 
 /** The ids of the bar's buttons in document order, the start group and the view buttons. */
 function barButtonOrder(): string[] {
-  const names = screen
-    .getAllByRole("button")
-    .map((button) => button.getAttribute("aria-label") ?? "");
+  const names = [
+    ...screen
+      .getAllByRole("toolbar")[0]!
+      .querySelectorAll("button:not([role=radio]), [role=radiogroup]")
+  ].map((node) => node.getAttribute("aria-label") ?? "");
   return names.flatMap((name) => {
     const id = Object.keys(BUTTON_NAME).find((key) => BUTTON_NAME[key]!.test(name));
     return id ? [id] : [];
@@ -146,9 +156,10 @@ describe("the Design preview bar renders the contract", () => {
     atWidth(entry.width);
     render(<DesignPreviewBar {...barProps(entry.present)} />);
     expect(barButtonOrder()).toEqual([...bar.start, ...entry.expected.visible]);
-    const primary = screen.getByRole("button", { name: /Share/ });
-    expect(words(primary)).toBe(entry.expected.compactPrimary ? "" : "Share");
-    for (const id of entry.expected.visible) {
+    const primary = screen.getByRole("button", { name: "Export" });
+    expect(words(primary)).toBe(entry.expected.compactPrimary ? "" : "Export");
+    // The device control is icons at every width; the zoom button's text is its value.
+    for (const id of entry.expected.visible.filter((id) => id !== "device" && id !== "zoom")) {
       const button = screen.getAllByRole("button").find((b) => {
         return BUTTON_NAME[id]!.test(b.getAttribute("aria-label") ?? "");
       })!;
@@ -159,8 +170,9 @@ describe("the Design preview bar renders the contract", () => {
       expect(words(mode) !== "").toBe(!entry.expected.modesIconsOnly);
     }
     fireEvent.click(screen.getByRole("button", { name: uiText("design.bar.more") }));
+    const hosted = (id: string): boolean => entry.expected.visible.includes(bar.foldInto[id] ?? "");
     const expectedRows = [
-      ...entry.expected.folded.map((id) => FOLDED_ROW[id]!),
+      ...entry.expected.folded.filter((id) => !hosted(id)).map((id) => FOLDED_ROW[id]!),
       ...bar.overflow
         .filter((id) => !optional.has(id) || entry.present.includes(id))
         .map((id) => OVERFLOW_ROW[id]!)
@@ -170,18 +182,18 @@ describe("the Design preview bar renders the contract", () => {
     expect(firstOfEach).toEqual(expectedRows);
   });
 
-  it("orders the zones as the contract does: start, page field, modes, buttons, Share, more, toggles", () => {
+  it("orders the zones as the contract does: start, page field, modes, buttons, Export, more, toggles", () => {
     atWidth(1000);
     render(
       <DesignPreviewBar
-        {...barProps([])}
+        {...barProps(["device"])}
         fill={{ expanded: false, onToggle: noop }}
         panel={{ shown: true, onToggle: noop }}
       />
     );
     const names = screen
       .getAllByRole("toolbar")[0]!
-      .querySelectorAll<HTMLElement>("button, [role=radio]");
+      .querySelectorAll<HTMLElement>("button, [role=radio], [role=radiogroup]");
     const order = [...names].map((node) => node.getAttribute("aria-label") ?? node.title);
     const at = (pattern: RegExp): number => order.findIndex((name) => pattern.test(name));
     const sequence = [
@@ -190,10 +202,11 @@ describe("the Design preview bar renders the contract", () => {
       /^Variant: /,
       /^Edit page$/,
       /^Comment$/,
-      /^Operate$/,
-      /^Device: /,
+      /^Try it$/,
+      /^Device$/,
+      /^Zoom$/,
       /^Present$/,
-      /Share/,
+      /^Export$/,
       /^More$/,
       /^Fill the window$/,
       /^Hide page panel$/
@@ -214,7 +227,7 @@ describe("the Design preview bar renders the contract", () => {
 
   it("keeps the contract's overflow order after the folded rows", () => {
     atWidth(900);
-    render(<DesignPreviewBar {...barProps(["notes", "addToLibrary"])} />);
+    render(<DesignPreviewBar {...barProps(["notes", "addToLibrary", "device"])} />);
     fireEvent.click(screen.getByRole("button", { name: uiText("design.bar.more") }));
     expect(menuRowIds()).toEqual(bar.overflow.map((id) => OVERFLOW_ROW[id]!));
   });
@@ -234,7 +247,7 @@ describe("the Design preview bar renders the contract", () => {
       .map((button) => button.getAttribute("aria-label") ?? "");
     const chip = names.indexOf(view.text);
     expect(chip).toBeGreaterThan(names.findIndex((name) => name.startsWith("Variant")));
-    expect(chip).toBeLessThan(names.findIndex((name) => /^Device/.test(name)));
+    expect(chip).toBeLessThan(names.findIndex((name) => name === "Zoom"));
     fireEvent.click(screen.getByRole("button", { name: view.text }));
     expect(onOpen).toHaveBeenCalledWith(view.route);
   });
@@ -275,6 +288,6 @@ describe("the Design preview bar renders the contract", () => {
   });
 
   it("names the primary as the contract does", () => {
-    expect(bar.primary).toBe("design.share");
+    expect(bar.primary).toBe("design.export");
   });
 });

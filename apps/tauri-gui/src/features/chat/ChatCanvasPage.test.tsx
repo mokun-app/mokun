@@ -93,7 +93,7 @@ describe("Canvas page: export", () => {
   it("offers the formats the runtime names for the page and saves through the design export", async () => {
     const { exportArtifact } = setup();
     await pageFrame();
-    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
     const menu = screen.getByRole("menu");
     expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
     for (const name of ["PDF", "PowerPoint (editable)", "Video (MP4)"]) {
@@ -109,7 +109,7 @@ describe("Canvas page: export", () => {
   it("asks a recording's length before it exports", async () => {
     const { exportArtifact } = setup();
     await pageFrame();
-    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Video (MP4)" }));
     expect(exportArtifact).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("menuitem", { name: "10 seconds" }));
@@ -123,9 +123,9 @@ describe("Canvas page: export", () => {
   it("offers nothing the runtime did not name", async () => {
     setup({ tools: { units: [] } });
     await pageFrame();
-    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Export" })).toBeNull();
     setup({ tools: null });
-    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Export" })).toBeNull();
   });
 
   it("drops the result of an export for a page that is no longer shown", async () => {
@@ -135,7 +135,7 @@ describe("Canvas page: export", () => {
     );
     const { view, props } = setup({ tools: { exportArtifact } });
     await pageFrame();
-    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "PDF" }));
     await waitFor(() => expect(exportArtifact).toHaveBeenCalled());
     view.rerender(<ChatCanvasPane {...props} relativePath="artifacts/other/index.html" />);
@@ -309,7 +309,7 @@ describe("Canvas page: a code workspace's page", () => {
   it("keeps devices and zoom, and offers a mockup the stills the export route makes of it", async () => {
     const { exportArtifact } = setup({ relativePath: MOCKUP });
     const page = await pageFrame();
-    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
     expect(screen.getAllByRole("menuitem")).toHaveLength(3);
     expect(exportArtifact).not.toHaveBeenCalled();
     fireEvent.keyDown(document, { key: "Escape" });
@@ -340,7 +340,7 @@ describe("Canvas page: a code workspace's page", () => {
     );
   });
 
-  it("offers a code mockup the same primary and Share as a chat page", async () => {
+  it("offers a code mockup the same primary and Export as a chat page", async () => {
     const open = vi.fn(async () => ({ kind: "opened" as const }));
     setup({
       relativePath: MOCKUP,
@@ -351,7 +351,7 @@ describe("Canvas page: a code workspace's page", () => {
     });
     await pageFrame();
     expect(screen.getByRole("button", { name: "Open in Design" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Share" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Export" })).toBeTruthy();
   });
 
   it("shows Open in Design as the primary of a PowerPoint file, which has no page of its own", async () => {
@@ -374,7 +374,7 @@ describe("Canvas page: a code workspace's page", () => {
         false
       )
     );
-    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Export" })).toBeNull();
   });
 
   it("has no primary for a page that cannot go to Design", async () => {

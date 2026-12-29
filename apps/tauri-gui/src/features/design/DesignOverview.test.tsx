@@ -428,3 +428,29 @@ describe("DesignOverview file drop", () => {
     );
   });
 });
+
+describe("DesignOverview layout", () => {
+  const overview = (focusRequest: number) => (
+    <DesignOverview
+      mode="light"
+      pack={pack}
+      projects={[]}
+      covers={{}}
+      creating={false}
+      error={null}
+      onCreate={async () => null}
+      onOpen={() => {}}
+      focusRequest={focusRequest}
+    />
+  );
+
+  it("returns to the top, where the brief is, when a new design is asked for", () => {
+    const scrolled = vi.fn();
+    HTMLElement.prototype.scrollTo = scrolled;
+    const { rerender } = render(overview(0));
+    scrolled.mockClear();
+    rerender(overview(1));
+    expect(scrolled).toHaveBeenCalledWith({ top: 0 });
+    delete (HTMLElement.prototype as { scrollTo?: unknown }).scrollTo;
+  });
+});

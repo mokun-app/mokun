@@ -45,6 +45,7 @@ function view(workspaceRoot: string, revision = 0) {
   return {
     connection: "ready",
     focusedSessionId: "sess-1",
+    sessionActivity: {},
     stream: {
       connectionId: "c1",
       workspaceRoot,

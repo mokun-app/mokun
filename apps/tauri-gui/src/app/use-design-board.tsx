@@ -64,6 +64,12 @@ export function nextBoardState(prev: DesignBoardState, next: DesignBoardState): 
   return next.status === "failed" && prev.status === "ready" ? prev : next;
 }
 
+/** Changes whenever a page of the design is written. */
+const pageVersions = (units: readonly DesignPreviewUnit[]): string =>
+  units
+    .flatMap((unit) => unit.pages.map((page) => `${designPageId(page)}@${page.modifiedAt}`))
+    .join("|");
+
 export function useDesignBoard(input: {
   chatStore: ChatStore;
   theme: ThemeMode;
@@ -86,7 +92,7 @@ export function useDesignBoard(input: {
 }): DesignBoardView {
   const { chatStore, sessionId, ready, projectId, projectName, filesRevision } = input;
   const { view, dispatch } = input;
-  const open = view.open;
+  const { open } = view;
   // Counts the returns from a zoom: the board editor takes the keys back each time.
   const [returned, setReturned] = useState(0);
   const [state, setState] = useState<DesignBoardState>({ status: "loading" });
@@ -137,13 +143,12 @@ export function useDesignBoard(input: {
   }, [chatStore, open, ready, sessionId, projectName, filesRevision, attempt]);
 
   // A page written since: the pictures are fetched again (an unchanged page answers from its cache).
-  const versions = input.units
-    .flatMap((unit) => unit.pages.map((page) => `${designPageId(page)}@${page.modifiedAt}`))
-    .join("|");
+  const versions = pageVersions(input.units);
   useEffect(() => pages.changed(), [pages, versions]);
 
   const openBoard = useCallback(() => {
-    setState({ status: "loading" });
+    // An open board is loaded already; nothing would load it again.
+    if (!latest.current.view.open) setState({ status: "loading" });
     dispatch({ type: "open" });
   }, [dispatch]);
   const { view: openingView, onTaken: openingTaken } = input.opening;
@@ -164,7 +169,7 @@ export function useDesignBoard(input: {
       .executeRaw("showHiddenDesignPages", { sessionId })
       .then(() => setAttempt((count) => count + 1));
   }, [chatStore, sessionId]);
-  const retry = useCallback(() => {
+  const retry = useCallback((): void => {
     setState({ status: "loading" });
     setAttempt((count) => count + 1);
   }, []);

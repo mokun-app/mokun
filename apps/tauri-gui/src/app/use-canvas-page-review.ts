@@ -63,6 +63,15 @@ export interface CanvasReview {
 
 const noFocus = async (): Promise<void> => undefined;
 
+/** The line under the page: a refused request, else what the edit history could not do. */
+function lineError(
+  request: ReturnType<typeof useActionLines>["error"],
+  history: ReturnType<typeof useDesignPageHistory> | null
+): { text: string; dismiss: () => void } | null {
+  if (request.text) return { text: request.text, dismiss: () => request.set(null) };
+  return history?.error ? { text: history.error, dismiss: history.dismissError } : null;
+}
+
 /** The Canvas page's "Update pages": a restyle of the pinned page's design against what changed. */
 function restyleUpdate(
   input: { units: readonly DesignPreviewUnit[]; generating: boolean },
@@ -117,7 +126,8 @@ export function useCanvasPageReview(input: {
     chatStore,
     sessionId: target?.sessionId ?? null,
     pageRef: target?.ref ?? null,
-    revision: input.filesRevision
+    revision: input.filesRevision,
+    working: input.generating
   });
   const versions = useDesignVersions({
     chatStore,
@@ -168,11 +178,7 @@ export function useCanvasPageReview(input: {
     view,
     request: offered ? () => request("improve", target) : null,
     update: offered ? restyleUpdate(input, target, request, waiting) : null,
-    requestError: lines.error.text
-      ? { text: lines.error.text, dismiss: () => lines.error.set(null) }
-      : edits && history.error
-        ? { text: history.error, dismiss: history.dismissError }
-        : null,
+    requestError: lineError(lines.error, edits ? history : null),
     busy: input.generating,
     drafting: input.drafting
   };

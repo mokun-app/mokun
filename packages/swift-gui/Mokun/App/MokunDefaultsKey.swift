@@ -19,6 +19,9 @@ enum MokunDefaultsKey {
     /// "Projects kept ready" in Settings › Advanced: 0 = sized from the Mac's memory (`RuntimePoolSizing`).
     static let runtimePoolSlots = "runtimePoolSlots"
 
+    /// The Design inspector's "More options" stays as the user left it.
+    static let designInspectorShowsMoreOptions = "designInspectorShowsMoreOptions"
+
     // Shell layout
     static let shellSidebarWidth = "shellSidebarWidth"
     static let shellInspectorWidth = "shellInspectorWidth"

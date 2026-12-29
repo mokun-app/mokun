@@ -65,7 +65,7 @@ describe("useDesignDirectEdit", () => {
     const message: DirectEditMessage = { edit: reorder, selection: ["#a:nth-child(2)"] };
     act(() => hook.result.current.onDirectEdit(message));
     await waitFor(() => expect(hook.result.current.css).toBe("#a{margin:8px}"));
-    expect(write).toHaveBeenCalledWith(reorder);
+    expect(write).toHaveBeenCalledWith(reorder, true);
     expect(reselect).toHaveBeenCalledWith("#a:nth-child(2)");
     expect(reload, "the listing shows this write landing").not.toHaveBeenCalled();
 
@@ -117,7 +117,7 @@ describe("useDesignDirectEdit", () => {
     const swap = { kind: "image" as const, selector: "figure img", attachmentId: "att-1" };
     act(() => hook.result.current.onDirectEdit({ edit: swap }));
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
-    expect(write).toHaveBeenCalledWith(swap);
+    expect(write).toHaveBeenCalledWith(swap, true);
     const alt = {
       kind: "attribute" as const,
       selector: "figure img",
@@ -125,7 +125,7 @@ describe("useDesignDirectEdit", () => {
       value: "x"
     };
     act(() => hook.result.current.onDirectEdit({ edit: alt }));
-    await waitFor(() => expect(write).toHaveBeenLastCalledWith(alt));
+    await waitFor(() => expect(write).toHaveBeenLastCalledWith(alt, true));
   });
 
   it("shows a refusal of the image in the same place as any write's, and a failure before the write", async () => {

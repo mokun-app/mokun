@@ -336,7 +336,7 @@ describe("Swift client boundary inventory (Phase 2)", () => {
       "Views/Design/DesignOverviewComponents.swift": 1,
       "Views/Design/DesignPreviewMenus.swift": 4,
       "Views/Design/DesignProjectPage.swift": 1,
-      "Views/Design/DesignShareMenu.swift": 3,
+      "Views/Design/DesignShareMenu.swift": 2,
       "Views/Design/DesignSystemSwitchPanel.swift": 1,
       "Views/Editor/EditorChromeViews.swift": 1,
       "Views/Editor/WorkspaceEditorPanel.swift": 3,

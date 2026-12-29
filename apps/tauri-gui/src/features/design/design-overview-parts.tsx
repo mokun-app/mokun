@@ -136,10 +136,12 @@ export function DesignSystemRemoveDialog(props: {
 /**
  * The brief takes focus when the start page appears and whenever the sidebar
  * asks for a new design (the request counter rises), so a first visit can type
- * at once (Mac `DesignComposerCard` `onAppear`).
+ * at once (Mac `DesignComposerCard` `onAppear`). A page left scrolled down
+ * returns to its top, where the brief is.
  */
 export function useBriefFocus(page: RefObject<HTMLElement | null>, request: number): void {
   useEffect(() => {
+    page.current?.scrollTo?.({ top: 0 });
     page.current?.querySelector("textarea")?.focus({ preventScroll: true });
   }, [page, request]);
 }

@@ -11,7 +11,7 @@
  */
 
 import { useCallback, useRef, useState } from "react";
-import type { DirectEdit } from "@mokun/runtime/design-preview-agent";
+import type { DirectEdit, SlideEdit } from "@mokun/runtime/design-preview-agent";
 import { unknownErrorMessage } from "../domain/unknown-error.js";
 import { designTargetKey, useActionTarget, useTargetLine } from "./design-action-target.js";
 import type { DesignMomentClock } from "./design-moment-clock.js";
@@ -21,7 +21,7 @@ import type { ImageWrite } from "./design-image-edit.js";
 /** What the agent reports when a gesture ends (`DesignPreviewAgentMessage` `directEdit`). */
 export interface DirectEditMessage {
   /** A gesture, or a write of the picked image (its file, its alt text): written the same way, one change each. */
-  edit: DirectEdit | ImageWrite;
+  edit: DirectEdit | SlideEdit | ImageWrite;
   /** A reorder: the selectors the moved element has now. */
   selection?: string[] | undefined;
 }
@@ -38,6 +38,11 @@ export interface DesignDirectEdit {
   dismissError: () => void;
 }
 
+/** A reorder names the moved element only when the page moved it itself. */
+function pageDrew(message: DirectEditMessage): boolean {
+  return message.edit.kind !== "reorder" || message.selection !== undefined;
+}
+
 export function useDesignDirectEdit(input: {
   page: { sessionId: string; ref: string; modifiedAt?: number } | null;
   /** An element is selected (the card is open on it). */
@@ -46,7 +51,7 @@ export function useDesignDirectEdit(input: {
   typing: boolean;
   /** The verbs on the page wait (an earlier version or a draft is on screen). */
   blocked: boolean;
-  write: (edit: DirectEdit | ImageWrite) => Promise<DesignEditAnswer>;
+  write: (edit: DirectEdit | SlideEdit | ImageWrite, seen?: boolean) => Promise<DesignEditAnswer>;
   /** The moved element's new selector. */
   reselect: (selector: string) => void;
   /** Load the page again. */
@@ -79,7 +84,7 @@ export function useDesignDirectEdit(input: {
               variant: message.edit.kind
             })
           : undefined;
-      const written = writes.current.then(() => write(message.edit));
+      const written = writes.current.then(() => write(message.edit, pageDrew(message)));
       writes.current = written.catch(() => undefined);
       void written
         .then((answer) => {

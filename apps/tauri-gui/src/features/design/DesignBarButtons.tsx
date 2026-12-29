@@ -14,6 +14,9 @@ import { uiText } from "../../i18n/ui-text.js";
 import { shortcutLabel } from "../../application/app-menu-model.js";
 import type { DesktopPlatform } from "../../domain/capabilities.js";
 import type { DesignBarVerb, DesignPreviewBarProps } from "./DesignPreviewBar.js";
+import { SegmentedControl } from "../../ui/primitives/SegmentedControl.js";
+import { DESIGN_DEVICES, deviceMenuEntries } from "./design-preview-menus.js";
+import type { DesignDevice } from "../../domain/design-zoom.js";
 
 export function notesLabel(shown: boolean): string {
   return uiText(shown ? "designNotes.hide" : "designNotes.show");
@@ -32,7 +35,45 @@ export interface BarButtonContext {
   iconsOnly: boolean;
   /** Which menu of the bar is open (its button reads expanded). */
   openMenu: string | undefined;
-  onMenu: (id: "device" | "present", target: HTMLElement) => void;
+  onMenu: (id: "zoom" | "present", target: HTMLElement) => void;
+}
+
+/** The device the page renders at, in sight on the bar. */
+function DeviceControl({ ctx }: { ctx: BarButtonContext }): JSX.Element {
+  const { device, lockReason } = ctx.props;
+  return (
+    <SegmentedControl<DesignDevice>
+      mode={ctx.mode}
+      label={uiText("design.bar.menuDevice")}
+      value={device?.value ?? "fit"}
+      segments={DESIGN_DEVICES.map((entry) => ({
+        value: entry.value,
+        label: entry.label,
+        glyph: entry.glyph,
+        disabled: !device,
+        ...(lockReason ? { help: lockReason } : {})
+      }))}
+      onChange={(value) => device?.onChange(value)}
+    />
+  );
+}
+
+/** The zoom's own menu button, titled with how large the page is drawn. */
+function ZoomButton({ ctx }: { ctx: BarButtonContext }): JSX.Element {
+  const { zoom, lockReason } = ctx.props;
+  return (
+    <ToolbarButton
+      mode={ctx.mode}
+      label={uiText("design.menus.zoom")}
+      title={lockReason ?? uiText("design.bar.zoomHelp", { keys: zoomChords(ctx.platform) })}
+      glyph="magnifying-glass"
+      text={zoom?.text ?? uiText("design.menus.fit")}
+      menu
+      disabled={!zoom}
+      aria-expanded={ctx.openMenu === "zoom"}
+      onClick={(event) => ctx.onMenu("zoom", event.currentTarget)}
+    />
+  );
 }
 
 /** One of the bar's buttons by contract id; null for an id that is no button or an optional one the page lacks. */
@@ -42,29 +83,16 @@ export function BarButton(props: { id: BarEntryId; ctx: BarButtonContext }): JSX
   const text = (label: string): string | undefined => (ctx.iconsOnly ? undefined : label);
   const bar = ctx.props;
   switch (props.id) {
-    case "device": {
-      const device = bar.device;
-      const label = device?.text ?? uiText("design.menus.fit");
-      return (
-        <ToolbarButton
-          mode={mode}
-          label={uiText("design.bar.device", { name: label })}
-          title={uiText("design.bar.deviceHelp", { keys: zoomChords(ctx.platform) })}
-          glyph={device?.glyph ?? "grid-corners"}
-          text={text(label)}
-          menu
-          disabled={!device}
-          aria-expanded={ctx.openMenu === "device"}
-          onClick={(event) => ctx.onMenu("device", event.currentTarget)}
-        />
-      );
-    }
+    case "device":
+      return <DeviceControl ctx={ctx} />;
+    case "zoom":
+      return <ZoomButton ctx={ctx} />;
     case "undo": {
       const { undo } = bar;
       return (
         <ToolbarButton
           mode={mode}
-          label={uiText("designRefine.history.undo")}
+          label={undo?.reason ?? uiText("designRefine.history.undo")}
           glyph="arrow-u-up-left"
           disabled={!undo || undo.disabled}
           onClick={undo?.onUndo}
@@ -76,7 +104,7 @@ export function BarButton(props: { id: BarEntryId; ctx: BarButtonContext }): JSX
       return (
         <ToolbarButton
           mode={mode}
-          label={uiText("designRefine.history.redo")}
+          label={redo?.reason ?? uiText("designRefine.history.redo")}
           glyph="arrow-u-up-right"
           disabled={!redo || redo.disabled}
           onClick={redo?.onRedo}
@@ -85,7 +113,8 @@ export function BarButton(props: { id: BarEntryId; ctx: BarButtonContext }): JSX
     }
     case "design.present": {
       const { present } = bar;
-      const label = present?.disabledReason ?? uiAction("design.present").label;
+      const reason = bar.lockReason ?? present?.disabledReason;
+      const label = reason ?? uiAction("design.present").label;
       return (
         <ToolbarButton
           mode={mode}
@@ -93,7 +122,7 @@ export function BarButton(props: { id: BarEntryId; ctx: BarButtonContext }): JSX
           glyph={uiAction("design.present").glyph}
           text={text(uiAction("design.present").label)}
           pressed={present?.pressed ?? false}
-          disabled={!present || Boolean(present.disabledReason)}
+          disabled={!present || Boolean(reason)}
           {...(present?.menu ? { "aria-haspopup": "menu" as const } : {})}
           onClick={(event) =>
             present?.menu ? ctx.onMenu("present", event.currentTarget) : present?.onClick()
@@ -121,12 +150,14 @@ function verbEntry(id: string, label: string, icon: string, verb: DesignBarVerb)
 export function foldedRows(id: BarEntryId, bar: DesignPreviewBarProps): MenuEntry[] {
   switch (id) {
     case "device":
-      return bar.device
+      return bar.device?.applies
         ? [
             { kind: "header", id: "verb:device", label: uiText("design.bar.menuDevice") },
-            ...bar.device.entries
+            ...deviceMenuEntries(bar.device.value, bar.device.onChange)
           ]
         : [];
+    case "zoom":
+      return bar.zoom?.entries ?? [];
     case "design.present":
       if (!bar.present) return [];
       return bar.present.menu

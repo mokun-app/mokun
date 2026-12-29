@@ -30,6 +30,7 @@ export function designCommentsPanel(
     <DesignCommentsPanel
       mode={mode}
       working={options.working}
+      queued={comments.queued}
       embedded={options.embedded}
       onClose={options.onClose}
       pins={comments.pins.pins}

@@ -22,7 +22,8 @@ import {
 import { ProjectBadge } from "../projects/ProjectBadge.js";
 import { TREE } from "./design-tree-metrics.js";
 import { rowKeys } from "./DesignTreeRows.js";
-import { PinMark } from "../sessions/SessionListRow.js";
+import type { DesignRunMark } from "./design-run-marks.js";
+import { PinMark, SessionStatusBadge } from "../sessions/SessionListRow.js";
 
 export interface DesignFolderRowProps {
   mode: ThemeMode;
@@ -31,6 +32,8 @@ export interface DesignFolderRowProps {
   expanded: boolean;
   /** A dragged design is over this row. */
   dropActive: boolean;
+  /** What the designs hidden in a closed folder are doing. */
+  mark: DesignRunMark;
   /** Drop target handlers (`use-design-tree-drag.ts`). */
   drop: HTMLAttributes<HTMLElement>;
   onToggle: () => void;
@@ -125,9 +128,9 @@ export function DesignFolderRow(props: DesignFolderRowProps): JSX.Element {
         <span style={{ flex: 1, minWidth: 6 }} />
         {revealed ? (
           <span style={{ width: controlSizes.miniIcon * 2, flexShrink: 0 }} aria-hidden="true" />
-        ) : folder.pinned ? (
-          <PinMark mode={mode} label={uiText("designFolders.sidebar.pinned")} />
-        ) : null}
+        ) : (
+          <FolderMark mode={mode} mark={props.mark} pinned={folder.pinned} />
+        )}
       </button>
       {revealed ? (
         <FolderActions
@@ -139,6 +142,13 @@ export function DesignFolderRow(props: DesignFolderRowProps): JSX.Element {
       ) : null}
     </div>
   );
+}
+
+/** What the row's end says at rest: what its hidden designs are doing, else the pin. */
+function FolderMark(props: { mode: ThemeMode; mark: DesignRunMark; pinned: boolean | undefined }) {
+  if (props.mark) return <SessionStatusBadge mode={props.mode} status={props.mark} />;
+  if (!props.pinned) return null;
+  return <PinMark mode={props.mode} label={uiText("designFolders.sidebar.pinned")} />;
 }
 
 /** "New design here" and the actions menu, in the count's place while the row is hovered or focused. */

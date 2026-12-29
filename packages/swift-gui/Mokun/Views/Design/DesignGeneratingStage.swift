@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What fills the preview while the model writes a page: a blueprint desk on
-/// which layouts are sketched and morphed into one another (the sketch is
+/// which layouts of the page's kind are sketched and morphed into one another (the sketch is
 /// `DesignGeneratingSketch`), the live step and its elapsed time, and, once
 /// the model has streamed some, the page source.
 struct DesignGeneratingStage: View {
@@ -9,6 +9,7 @@ struct DesignGeneratingStage: View {
     /// When the turn began; the stage's own start when the turn doesn't say.
     let startedAt: Date?
     let source: DesignDraftSource?
+    var kind = DesignGeneratingSketch.PageKind.unknown
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -52,12 +53,13 @@ struct DesignGeneratingStage: View {
     @ViewBuilder private var canvas: some View {
         let name = source.map { URL(fileURLWithPath: $0.ref).lastPathComponent } ?? ""
         if reduceMotion || scenePhase != .active {
-            DesignGeneratingCanvas(time: DesignGeneratingSketch.restingTime, seed: seed, build: nil, animated: false, fileName: name, flow: flow)
+            DesignGeneratingCanvas(time: DesignGeneratingSketch.restingTime, seed: seed, build: nil, animated: false, fileName: name, flow: flow, kind: kind)
         } else {
             let build = source.map { 1 - exp(-Double($0.chars) / Self.pageScale) }
             TimelineView(.animation(minimumInterval: 1.0 / 60)) { context in
                 DesignGeneratingCanvas(
-                    time: context.date.timeIntervalSince(appeared), seed: seed, build: build, animated: true, fileName: name, flow: flow
+                    time: context.date.timeIntervalSince(appeared), seed: seed, build: build, animated: true, fileName: name, flow: flow,
+                    kind: kind
                 )
             }
         }

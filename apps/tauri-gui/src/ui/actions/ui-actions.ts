@@ -22,7 +22,7 @@ type ActionKey =
   | "actions.applyEdit"
   | "actions.sendAgain"
   | "actions.present"
-  | "actions.share"
+  | "actions.export"
   | "actions.toChat"
   | "actions.toCode"
   | "actions.openInDesign"
@@ -60,7 +60,7 @@ export const UI_ACTIONS = {
   "design.back": { label: "actions.designBack", glyph: "caret-left" },
   "design.mode.edit": { label: "actions.modeEdit", glyph: "pencil-simple" },
   "design.mode.comment": { label: "actions.modeComment", glyph: "chat-text" },
-  "design.mode.operate": { label: "actions.modeOperate", glyph: "cursor" },
+  "design.mode.operate": { label: "actions.modeOperate", glyph: "play" },
   "design.panel": {
     label: "actions.panel",
     glyph: "sidebar-simple",
@@ -70,8 +70,8 @@ export const UI_ACTIONS = {
   "design.controls": { label: "actions.controls", glyph: "sliders-horizontal" },
   "design.applyEdit": { label: "actions.applyEdit", glyph: "check" },
   "design.sendAgain": { label: "actions.sendAgain", glyph: "paper-plane-tilt" },
-  "design.present": { label: "actions.present", glyph: "play" },
-  "design.share": { label: "actions.share", glyph: "export" },
+  "design.present": { label: "actions.present", glyph: "presentation" },
+  "design.export": { label: "actions.export", glyph: "download-simple" },
   "design.toChat": { label: "actions.toChat", glyph: "chat-circle" },
   "design.toCode": { label: "actions.toCode", glyph: "code" },
   "design.open": { label: "actions.openInDesign", glyph: "paint-brush-broad" },

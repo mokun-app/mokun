@@ -90,7 +90,8 @@ extension DesignEditStore {
         guard !changes.isEmpty else { return nil }
         let batch = WriteBatch(
             id: nextBatchId(), session: session, page: page, changes: changes, before: written,
-            baseline: [baseline, latestWritten[page]].compactMap { $0 }.max()
+            // The page on screen is the one the change was made on, also after a load since the pick.
+            baseline: [baseline, latestWritten[page], writeBaseline()].compactMap { $0 }.max()
         )
         markWritten()
         return batch
@@ -131,14 +132,7 @@ extension DesignEditStore {
             variant: DesignEditRequest.momentVariant(batch.changes)
         )
         do {
-            for change in batch.changes {
-                let answer = try await client.editDesignPage(
-                    ref: batch.page.ref, edit: change, preview: false,
-                    expectedModifiedAtMs: [batch.baseline, latestWritten[batch.page]].compactMap { $0 }.max(),
-                    sessionId: batch.page.sessionId
-                )
-                if let stamp = answer.modifiedAtMs { noteBaseline(stamp, for: batch.page) }
-            }
+            for change in batch.changes { try await write(change, of: batch, with: client) }
             // The page changed under the user while the write ran: it was made, nothing here still applies.
             if page != batch.page { timing?.drop() }
         } catch {
@@ -147,10 +141,53 @@ extension DesignEditStore {
             } else {
                 timing?.failed()
             }
-            if batch.session == session { written = batch.before }
-            setErrorFromWrite(Self.saveMessage(error))
+            refused(batch, error)
         }
     }
+
+    /// One change on the page. A `stale` refusal of a change that names what it replaces is made again on
+    /// the page as it is now; only a first write is one the shown page already carries.
+    private func write(_ change: DesignEditRequest, of batch: WriteBatch, with client: any DesignTabClient) async throws {
+        var expected = [batch.baseline, latestWritten[batch.page]].compactMap { $0 }.max()
+        var replayed = false
+        let answer: DesignEditAnswer
+        do {
+            answer = try await client.editDesignPage(
+                ref: batch.page.ref, edit: change, preview: false, expectedModifiedAtMs: expected, sessionId: batch.page.sessionId
+            )
+        } catch let failure as DesignFailure where failure.isStale && change.holdsOnAnotherPage {
+            guard let current = failure.modifiedAtMs else { throw failure }
+            expected = current
+            replayed = true
+            answer = try await client.editDesignPage(
+                ref: batch.page.ref, edit: change, preview: false, expectedModifiedAtMs: current, sessionId: batch.page.sessionId
+            )
+        }
+        guard let stamp = answer.modifiedAtMs else { return }
+        noteBaseline(stamp, for: batch.page)
+        preview?.noteSavedStyles(answer.css, of: batch.page)
+        if !replayed, change.isDrawnByPage(answer) { preview?.noteOwnWrite(batch.page, based: expected, result: stamp) }
+    }
+
+    /// A write that failed. The runtime's refusal is final: what it refused leaves the page at once, except
+    /// typed words, which stay where the user can read them. Any other failure keeps the drafts pending for
+    /// the next try.
+    private func refused(_ batch: WriteBatch, _ error: Error) {
+        setErrorFromWrite(Self.saveMessage(error))
+        if let stamp = (error as? DesignFailure)?.modifiedAtMs { noteBaseline(stamp, for: batch.page) }
+        guard batch.session == session else { return }
+        written = batch.before
+        let keepsWords = preview?.isTyping == true || batch.changes.contains(where: \.isText)
+        if (error as? DesignFailure)?.code != nil, !keepsWords { dropPending() }
+    }
+
+    /// The page's element became editable: the double-click hint goes, though nothing changed yet.
+    func beganTyping(selector: String) {
+        guard mode == .editing, target?.anchor.selector == selector else { return }
+        isTyping = true
+    }
+
+    func clearError() { setErrorFromWrite(nil) }
 
     /// The stale refusal says what to do next; every other failure is the runtime's own words.
     static func saveMessage(_ error: Error) -> String {

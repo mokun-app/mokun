@@ -6,7 +6,7 @@ import SwiftUI
 /// Claude-style inline presentation of files an assistant turn just created.
 /// Files the Canvas renders (`CanvasRenderer`) Open in its column; other files
 /// Open in the default app. A chat page the runtime lists export formats for
-/// offers Share (the Canvas's menu: "Save as file", then "Keep working in
+/// offers Export (the Canvas's menu: "Save as file", then "Keep working in
 /// Mokun" with Open in Design) in place of Download.
 struct ChatCreatedFileCards: View {
     let files: [ChatCreatedFile]
@@ -158,6 +158,7 @@ private struct ChatCardButton: View {
             )
         }
         .buttonStyle(.plain)
+        .contentShape(Capsule())
         .fixedSize()
         .help(title)
         .accessibilityLabel(title)
@@ -236,7 +237,7 @@ private struct ChatArtifactCard: View {
                     NSWorkspace.shared.activateFileViewerSelecting([file.url])
                 }
             } else if let share {
-                ChatCardButton(title: MokunAction.designShare.text(), systemImage: MokunAction.designShare.symbol, compact: compact) {
+                ChatCardButton(title: MokunAction.designExport.text(), systemImage: MokunAction.designExport.symbol, compact: compact) {
                     isShareOpen.toggle()
                 }
                 .popover(isPresented: $isShareOpen, arrowEdge: .bottom) { sharePanel(share) }
@@ -317,9 +318,9 @@ private struct ChatArtifactCard: View {
         }
     }
 
-    /// The Canvas's Share menu for this page: its formats, then Open in Design.
+    /// The Canvas's Export menu for this page: its formats, then Open in Design.
     private func sharePanel(_ share: (target: DesignActionTarget, formats: [DesignExportFormat])) -> some View {
-        ComposerPopoverScaffold(title: String(localized: "Share \(file.displayName)"), width: 300) {
+        ComposerPopoverScaffold(title: String(localized: "Export \(file.displayName)"), width: 300) {
             VStack(alignment: .leading, spacing: 2) {
                 DesignShareGroupHeader("Save as file")
                 DesignExportRows(
@@ -446,42 +447,6 @@ private struct ChatSkillCard: View {
                     appState.showToast(String(localized: "Couldn't add skill — \(error.localizedDescription)"), isError: true)
                 }
             }
-        }
-    }
-}
-
-// MARK: - Shared actions
-
-enum ChatCreatedFileActions {
-    @MainActor
-    static func download(_ file: ChatCreatedFile, appState: MokunAppState) {
-        let isDirectory = (try? file.url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = isDirectory ? file.url.lastPathComponent : file.displayName
-        panel.canCreateDirectories = true
-        panel.title = String(localized: "Save \(file.displayName)")
-        guard panel.runModal() == .OK, let destination = panel.url else { return }
-        do {
-            if FileManager.default.fileExists(atPath: destination.path) {
-                try FileManager.default.removeItem(at: destination)
-            }
-            try FileManager.default.copyItem(at: file.url, to: destination)
-        } catch {
-            appState.showToast(String(localized: "Couldn't save — \(error.localizedDescription)"), isError: true)
-        }
-    }
-
-    /// Open with the macOS default app (browser for HTML, Preview for images, etc.)
-    /// and reveal the file in the chat inspector.
-    @MainActor
-    static func openWithDefaultApp(
-        _ file: ChatCreatedFile,
-        appState: MokunAppState,
-        revealInInspector: () -> Void
-    ) {
-        revealInInspector()
-        if !NSWorkspace.shared.open(file.url) {
-            appState.showToast(String(localized: "Couldn't open \(file.displayName)"), isError: true)
         }
     }
 }

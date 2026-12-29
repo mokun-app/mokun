@@ -12,7 +12,7 @@ struct DesignOverviewView: View {
     @Environment(MokunAppState.self) private var appState
     @Environment(RuntimeManager.self) private var runtimeManager
 
-    private static let composerAnchor = "design-composer"
+    private static let pageTopAnchor = "design-page-top"
     private static let blueprintHeight: CGFloat = 520
     private static let titlebarBand = MainShellLayout.titlebarHeight
 
@@ -31,7 +31,6 @@ struct DesignOverviewView: View {
                     header
                         .padding(.bottom, 6)
                     DesignComposerCard(onCreated: openProject)
-                        .id(Self.composerAnchor)
                     if let error = store.createError {
                         Text(error)
                             .font(MokunType.chrome(MokunType.caption))
@@ -53,10 +52,11 @@ struct DesignOverviewView: View {
                     DesignBlueprintGrid(leadIn: Self.titlebarBand)
                         .frame(height: Self.blueprintHeight + Self.titlebarBand)
                 }
+                .id(Self.pageTopAnchor)
             }
             .scrollIndicators(.automatic)
             .onChange(of: store.composerFocusRequest) { _, _ in
-                withAnimation(MokunMotion.standard) { proxy.scrollTo(Self.composerAnchor, anchor: .top) }
+                withAnimation(MokunMotion.standard) { proxy.scrollTo(Self.pageTopAnchor, anchor: .top) }
             }
         }
         // The shell pads this page below the titlebar; the page claims that band

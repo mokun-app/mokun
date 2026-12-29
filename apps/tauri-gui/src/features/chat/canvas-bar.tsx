@@ -108,12 +108,12 @@ export function canvasBarParts(input: CanvasBarInput): CanvasBarParts {
   const buttons: Partial<Record<BarEntryId, CanvasBarButton>> = {
     ...(input.element ? { "element.select": input.element } : {}),
     ...(input.tools ? { device: input.tools.device } : {}),
-    ...(input.tools?.share ? { "design.share": input.tools.share } : {})
+    ...(input.tools?.share ? { "design.export": input.tools.share } : {})
   };
   const present: BarEntryId[] = [
     ...(input.source ? (["source"] as const) : []),
     ...(input.provenance ? (["provenance"] as const) : []),
-    ...(buttons["design.share"] ? (["design.share"] as const) : []),
+    ...(buttons["design.export"] ? (["design.export"] as const) : []),
     ...(input.openInDesign ? (["design.open"] as const) : [])
   ];
   const layout = resolveBar("canvas.page", input.width, present);
@@ -135,7 +135,7 @@ export function canvasBarParts(input: CanvasBarInput): CanvasBarParts {
       />
     ) : null,
     menu: canvasMenuEntries({ ...input.menu, folded }),
-    foldedFollowUp: layout.folded.includes("design.share")
+    foldedFollowUp: layout.folded.includes("design.export")
       ? (input.tools?.shareFollowUp ?? null)
       : null
   };

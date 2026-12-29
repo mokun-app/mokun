@@ -67,7 +67,7 @@ final class DesignEditStore {
     private(set) var mode: Mode = .off
     private(set) var target: DesignEditTarget?
     /// The user has typed into the picked text element since it was armed (the page tells nothing before the first change).
-    private(set) var isTyping = false
+    var isTyping = false
     private(set) var tokens: [DesignToken] = []
     /// The controls the page declares for itself, shown before its raw tokens.
     private(set) var tweaks: [DesignTweak] = []
@@ -432,7 +432,7 @@ final class DesignEditStore {
         lastWritten = modifiedAtMs
     }
 
-    func setErrorFromWrite(_ message: String) { error = message }
+    func setErrorFromWrite(_ message: String?) { error = message }
 
     // MARK: Live preview
 

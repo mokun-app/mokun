@@ -10,16 +10,17 @@ Designs live in **projects**: a project groups designs that share a design syste
 
 ### The preview bar
 
-An open design shows its pages in a native preview under one bar. In order: **Undo** and **Redo**, the **page field** (the variant menu: the design's pages, **Board**, **Blend with…**), the mode switch (**Edit page** / **Comment** / **Operate**), **device and zoom**, **Present**, and **Share** as the one filled button; **⋯** holds Notes (decks), adding the page to the library and Reload, and the right edge has the fill-the-pane button and the page panel. In narrow windows the mode labels drop first, then the button labels, then Present and device fold into **⋯**.
+An open design shows its pages in a native preview under one bar. In order: **Undo** and **Redo**, the **page field** (the variant menu: the design's pages, **Board**, **Combine with…**), the mode switch (**Edit page** / **Comment** / **Try it**), the device control (**Fit window**, **Phone**, **Tablet**, **Desktop**; not for decks, documents and other fixed canvases), the zoom menu, **Present**, and **Export** as the one filled button; **⋯** holds Notes (decks), adding the page to the library, the two ways to keep working and Reload, and the right edge has the fill-the-pane button and the page panel. Edit, Export and Present wait until the first page is written. In narrow windows the mode labels drop first, then the button labels, then the device choices move into the zoom menu, then Present and zoom fold into **⋯**.
 
-**Share** has two groups:
+**Export** saves the page as a file, each format saying what it is for: PDF, image, a single HTML file, a folder as ZIP, PowerPoint for a deck, and video or GIF for pages that move.
 
-- **Save as file** lists the formats the page can be saved as: PDF, image, a single HTML file, a folder as ZIP, PowerPoint for a deck, and video or GIF for pages that move.
-- **Keep working in Mokun**: **In a chat project…** adds a copy of the design to a chat project's library (adding it again replaces the copy); when it is done, **Show Page** takes you to the Chat tab with that page open in the Canvas. **Have it built as an app…** asks for a code folder, writes the design, its design system and a `HANDOFF.md` into it, then switches to the Code tab on that folder with the request ready in the composer.
+**Keep working in Mokun** (in **⋯**): **In a chat project…** adds a copy of the design to a chat project's library (adding it again replaces the copy); when it is done, **Show Page** takes you to the Chat tab with that page open in the Canvas. **Have it built as an app…** asks for a code folder, writes the design, its design system and a `HANDOFF.md` into it, then switches to the Code tab on that folder with the request ready in the composer.
+
+Choosing a page under **Combine with…** asks first; **Combine** then makes a new page out of the two, and both stay as they are.
 
 ### Selecting and changing an element
 
-In **Edit page** mode a click on the page selects an element (Shift-click collects several) and a bar follows it with a **Change it with one sentence** field and **Ask Mokun**; **Apply** changes the selection. The sentence is answered without a full turn, and Mokun falls back to a normal chat turn when it cannot. **Comment** mode places a note instead (see _Comments_); **Operate** lets the page react to clicks as it would in a browser.
+In **Edit page** mode a click on the page selects an element (Shift-click collects several) and a bar follows it with a **Change it with one sentence** field and **Ask Mokun**; **Apply** changes the selection. The sentence is answered without a full turn, and Mokun falls back to a normal chat turn when it cannot. **Comment** mode places a note instead (see _Comments_); **Try it** lets the page react to clicks as it would in a browser.
 
 ### Page panel, controls and versions
 
@@ -37,7 +38,7 @@ The variant menu's **Board** shows the design's pages together on one whiteboard
 
 ### Comments
 
-**Comment** mode places a note on an element (on a deck or a motion page it also remembers the slide or the second). Notes stay with the page. **Note** keeps a note with the page's comments; **Ask in chat** references the element in your next message instead; **Hand N notes to Mokun** sends every open note to the chat as one message, each with its element attached; **Send this comment to Mokun** (or **again**) sends one. The Canvas of a chat page has the same comments and versions; a code mockup has comments and versions only. A code mockup's **…** menu also has **Compare with the running app**: give the address of the running route (for example `http://localhost:5173/pricing`, or pick one used before in this workspace) and Mokun shows the mockup and the app side by side at the Canvas's device, with what differs in plain words. A host that is not on your computer is asked about first; nothing on the page changes.
+**Comment** mode places a note on an element (on a deck or a motion page it also remembers the slide or the second). Notes stay with the page. **Ask Mokun to change** (Return) saves the comment and sends it as a request; **Save as note** only keeps it with the page's comments; **Ask in chat** references the element in your next message instead; **Hand N notes to Mokun** sends every open note to the chat as one message, each with its element attached; **Send this comment to Mokun** (or **again**) sends one. The Canvas of a chat page has the same comments and versions; a code mockup has comments and versions only. A code mockup's **…** menu also has **Compare with the running app**: give the address of the running route (for example `http://localhost:5173/pricing`, or pick one used before in this workspace) and Mokun shows the mockup and the app side by side at the Canvas's device, with what differs in plain words. A host that is not on your computer is asked about first; nothing on the page changes.
 
 ### Moving a page between surfaces
 

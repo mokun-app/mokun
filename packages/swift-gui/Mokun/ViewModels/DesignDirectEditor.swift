@@ -102,17 +102,26 @@ final class DesignDirectEditor {
             return true
         }
         error = nil
+        let based = edits.writeBaseline()
         do {
             let answer = try await client.editDesignPage(
                 ref: page.ref, edit: .direct(gesture), preview: false,
-                expectedModifiedAtMs: edits.writeBaseline(), sessionId: page.sessionId
+                expectedModifiedAtMs: based, sessionId: page.sessionId
             )
             guard edits.page == page else {
                 timing?.drop()
                 return true
             }
             if let stamp = answer.modifiedAtMs { edits.noteWritten(stamp) }
-            if let css = answer.css { preview?.setPreviewStyles(css) }
+            if let css = answer.css {
+                preview?.noteSavedStyles(css, of: page)
+                // The saved rules replace the gesture's own unsaved look.
+                preview?.setPreviewStyles(nil)
+            }
+            // A change the page did not draw itself (`written`) still has to load.
+            if written == nil, let stamp = answer.modifiedAtMs, DesignEditRequest.direct(gesture).isDrawnByPage(answer) {
+                preview?.noteOwnWrite(page, based: based, result: stamp)
+            }
             if let selector = gesture.selection.first {
                 preview?.setSelection(selector)
                 select?.follow(movedTo: selector)

@@ -220,3 +220,28 @@ export function useDesignPageHistory(input: DesignPageHistoryInput): DesignPageH
     }
   };
 }
+
+/** The bar's Undo and Redo; while Mokun works, a waiting one says why in its own name. */
+export function historyBarButtons(history: DesignPageHistory, shown: boolean, working: boolean) {
+  const reason = (
+    step: unknown,
+    name: "designRefine.history.undo" | "designRefine.history.redo"
+  ): string | null =>
+    step === null && working ? `${uiText(name)}: ${uiText("designRefine.history.working")}` : null;
+  return {
+    undo: shown
+      ? {
+          onUndo: () => history.run("undo"),
+          disabled: history.undo === null,
+          reason: reason(history.undo, "designRefine.history.undo")
+        }
+      : null,
+    redo: shown
+      ? {
+          onRedo: () => history.run("redo"),
+          disabled: history.redo === null,
+          reason: reason(history.redo, "designRefine.history.redo")
+        }
+      : null
+  };
+}

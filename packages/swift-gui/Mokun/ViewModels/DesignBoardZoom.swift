@@ -27,7 +27,9 @@ struct DesignBoardZoom: Equatable {
         self.returns = returns
     }
 
+    /// Brings the board up; with a page over it, that page falls back into its tile.
     mutating func open() {
+        leave()
         isOpen = true
     }
 

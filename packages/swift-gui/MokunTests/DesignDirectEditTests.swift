@@ -1,5 +1,6 @@
 import MokunGUIKit
 import CoreGraphics
+import WebKit
 import XCTest
 @testable import Mokun
 
@@ -180,7 +181,7 @@ final class DesignDirectEditTests: XCTestCase {
         XCTAssertEqual(rig.client.written.map { $0.preview }, [false, false])
         XCTAssertEqual(rig.client.written.map { $0.sessionId }, ["s1", "s1"])
         XCTAssertEqual(rig.client.written.map { $0.expected }, [1, 5_000], "each write names the write time the last one made")
-        XCTAssertEqual(rig.host.previewCSS, "#cta { margin-top: 24px !important; }")
+        XCTAssertEqual(rig.host.savedCSS, "#cta { margin-top: 24px !important; }")
         XCTAssertNil(rig.editor.error)
     }
 
@@ -245,6 +246,122 @@ final class DesignDirectEditTests: XCTestCase {
         XCTAssertEqual(DesignEditRequest.direct(gesture).channel, "direct")
     }
 
+    // MARK: A write and the loaded page
+
+    private func stamped(_ modifiedAt: Double) -> DesignPreviewTarget {
+        DesignPreviewTarget(sessionId: "s1", ref: ref, version: nil, modifiedAt: modifiedAt, runtimeInstance: "r1")
+    }
+
+    private var shownPage: DesignActionTarget { DesignActionTarget(sessionId: "s1", ref: ref) }
+
+    func testAWriteThePageAlreadyShowsDoesNotLoadItAgain() {
+        let (host, _) = readyHost()
+        let loads = host.loadRevision
+        host.noteOwnWrite(shownPage, based: 1, result: 5_000)
+        host.noteOwnWrite(shownPage, based: 5_000, result: 6_000)
+        host.show(stamped(6_000))
+        XCTAssertEqual(host.loadRevision, loads)
+        XCTAssertEqual(host.target?.modifiedAt, 6_000, "the next write names what is shown")
+
+        host.show(stamped(9_000))
+        XCTAssertGreaterThan(host.loadRevision, loads, "another writer's change loads")
+    }
+
+    func testOurWriteOnTopOfAnUnloadedChangeStillLoads() {
+        let (host, _) = readyHost()
+        let loads = host.loadRevision
+        host.noteOwnWrite(shownPage, based: 4_000, result: 5_000)
+        host.show(stamped(5_000))
+        XCTAssertGreaterThan(host.loadRevision, loads)
+    }
+
+    func testAnotherWritersChangeWaitsWhileTheUserTypes() {
+        let (host, transport) = readyHost()
+        host.setTextEditing(DesignTextEditing(selector: "#cta", text: "Start"))
+        host.receive(.textTyping(selector: "#cta"))
+        let loads = host.loadRevision
+
+        host.show(stamped(9_000))
+        XCTAssertEqual(host.loadRevision, loads, "the typed words and the caret stay")
+        XCTAssertNotNil(transport.sent.last { $0["type"] as? String == "setTextEditing" })
+
+        host.setTextEditing(nil)
+        XCTAssertGreaterThan(host.loadRevision, loads, "the typing ended: the change loads")
+    }
+
+    func testAPauseInTypingWritesWithoutLoadingAndKeepsTheTyping() async {
+        let (host, _) = readyHost()
+        let client = DesignClientFake()
+        let edits = DesignEditStore()
+        edits.client = client
+        edits.preview = host
+        edits.settle = .seconds(60)
+        edits.setPage(sessionId: "s1", ref: ref)
+        host.onTextEdited = { edits.adoptInlineText(selector: $0, text: $1, runs: $2) }
+        host.onTyping = { edits.beganTyping(selector: $0) }
+        edits.begin(DesignEditTarget(anchor: anchor(), text: "Hello", style: [:]))
+        XCTAssertFalse(edits.isTyping)
+        host.receive(.textTyping(selector: "#cta"))
+        XCTAssertTrue(edits.isTyping, "the double-click hint goes before anything is typed")
+        host.receive(.textEdited(selector: "#cta", text: "Hell", runs: nil))
+        let loads = host.loadRevision
+
+        await edits.flush()
+        host.show(stamped(2_000))
+
+        XCTAssertEqual(host.loadRevision, loads)
+        XCTAssertTrue(host.isTyping)
+        XCTAssertNotNil(host.textEditing)
+    }
+
+    func testAStaleRefusalOfAChangeThatNamesItsTargetIsMadeAgain() async {
+        let client = DesignClientFake()
+        let edits = DesignEditStore()
+        edits.client = client
+        edits.settle = .seconds(60)
+        edits.setPage(sessionId: "s1", ref: ref)
+        edits.begin(DesignEditTarget(anchor: anchor(), text: "Hello", style: ["color": "#000000"]))
+        client.editRefusals = [DesignFailure(["code": "stale", "modifiedAtMs": 700], fallback: "")]
+        edits.setStyle("color", "#ff0000")
+        await edits.flush()
+
+        XCTAssertNil(edits.error)
+        XCTAssertEqual(client.edited.filter { !$0.preview }.count, 2)
+        XCTAssertFalse(edits.hasChanges)
+    }
+
+    func testARefusedChangeLeavesTheDraftsAtOnce() async {
+        let client = DesignClientFake()
+        let edits = DesignEditStore()
+        edits.client = client
+        edits.settle = .seconds(60)
+        edits.setPage(sessionId: "s1", ref: ref)
+        edits.begin(DesignEditTarget(anchor: anchor("main > p:nth-of-type(2)"), text: "Hello", style: ["color": "#000000"]))
+        client.editRefusals = [DesignFailure(["code": "stale", "modifiedAtMs": 700], fallback: "")]
+        edits.setStyle("color", "#ff0000")
+        await edits.flush()
+
+        XCTAssertNotNil(edits.error)
+        XCTAssertEqual(edits.styleValue("color"), "#000000")
+        XCTAssertFalse(edits.hasChanges)
+        edits.clearError()
+        XCTAssertNil(edits.error)
+    }
+
+    func testThePagesUndoStackIsItsOwnNotTheWindows() {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let web = DesignPreviewWKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        window.contentView?.addSubview(web)
+        XCTAssertNotNil(web.undoManager)
+        XCTAssertFalse(web.undoManager === window.undoManager)
+    }
+
+    func testTheAgentsTextTypingMessageDecodes() {
+        XCTAssertEqual(DesignPreviewAgentMessage.decode(["type": "textTyping", "selector": "#cta"]), .textTyping(selector: "#cta"))
+        XCTAssertNil(DesignPreviewAgentMessage.decode(["type": "textTyping"]))
+    }
+
     // MARK: ⌘Z
 
     func testTheKeyBelongsToThePageHistoryUnlessTheUserTypesInThePage() {
@@ -255,11 +372,13 @@ final class DesignDirectEditTests: XCTestCase {
         XCTAssertTrue(host.historyKey(.undo))
         XCTAssertTrue(host.historyKey(.redo))
         host.setTextEditing(DesignTextEditing(selector: "#cta", text: "Start"))
+        XCTAssertTrue(host.historyKey(.undo), "a text element that is only selected is not being typed into")
+        host.receive(.textTyping(selector: "#cta"))
         XCTAssertFalse(host.historyKey(.undo), "typing in the page undoes the typing")
-        XCTAssertEqual(steps, [.undo, .redo])
+        XCTAssertEqual(steps, [.undo, .redo, .undo])
         host.setTextEditing(nil)
         host.receive(.historyKey(.redo))
-        XCTAssertEqual(steps, [.undo, .redo, .redo], "the chord typed in the page takes the same path")
+        XCTAssertEqual(steps, [.undo, .redo, .undo, .redo], "the chord typed in the page takes the same path")
     }
 
     // MARK: Child drafts

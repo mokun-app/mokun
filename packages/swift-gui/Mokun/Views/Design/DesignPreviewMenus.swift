@@ -5,6 +5,9 @@ import SwiftUI
 /// bar's free width, like the browser pane's address field, and shows the page's label (a deck's slide title)
 /// with the slide or film position at its trailing end (`DesignPageField`).
 struct DesignVariantMenu: View {
+    /// A page chosen under "Combine with…"; the bar asks before anything runs.
+    let onBlend: (DesignBlendChoice) -> Void
+
     @Environment(DesignTabStore.self) private var store
 
     var body: some View {
@@ -61,7 +64,7 @@ struct DesignVariantMenu: View {
             } label: {
                 Label("Open the board", systemImage: "square.grid.2x2")
             }
-            DesignBlendRows()
+            DesignBlendRows(onPick: onBlend)
         }
     }
 
@@ -86,10 +89,19 @@ struct DesignVariantMenu: View {
     }
 }
 
-/// "Blend with": the shown page combined with another one into a new variant — the last group of the
-/// variant menu. The themed menu has no submenus: the other pages are rows, the first few.
+/// The two pages of a combination waiting for the person's yes.
+struct DesignBlendChoice: Equatable {
+    let shown: DesignPreviewPage
+    let other: DesignPreviewPage
+}
+
+/// "Combine with…": the shown page combined with another one into a new variant — the last group of the
+/// variant menu. The themed menu has no submenus: the other pages are rows, the first few. A row only
+/// chooses: the run starts from the confirmation.
 struct DesignBlendRows: View {
     static let rows = 8
+
+    let onPick: (DesignBlendChoice) -> Void
 
     @Environment(DesignTabStore.self) private var store
     @Environment(MokunAPIService.self) private var apiService
@@ -99,9 +111,11 @@ struct DesignBlendRows: View {
         let lock = store.actionLock(running: apiService.currentState?.generating == true)
         if !store.blendPartners.isEmpty {
             Divider()
-            DesignMenuHeader(title: String(localized: "Blend with"))
+            DesignMenuHeader(title: String(localized: "Combine with…"))
             ForEach(store.blendPartners.prefix(Self.rows)) { other in
-                Button { store.request(.blend, other: other, shownChat: apiService.displayedSessionId) } label: {
+                Button {
+                    if let shown = store.shownPage { onPick(DesignBlendChoice(shown: shown, other: other)) }
+                } label: {
                     Label(other.label, systemImage: DesignActionKind.blend.systemImage)
                 }
                 .help(lock ?? DesignActionKind.blend.help)
@@ -128,8 +142,8 @@ struct DesignMenuHeader: View {
     }
 }
 
-/// "Fit ▾" with the canvas zoom: the device the page renders at. The Design
-/// bar and the chat Canvas share it; each passes where the choice goes.
+/// "Fit ▾" with the canvas zoom: the device the page renders at. The chat
+/// Canvas's header shows it; it passes where the choice goes.
 struct DesignDeviceMenu: View {
     let device: String
     let zoom: DesignCanvasZoom
@@ -152,13 +166,25 @@ struct DesignDeviceMenu: View {
     }
 }
 
-/// The rows of the device menu: the devices (the shown one checked), then the zoom. The bar's menu and the
-/// "…" menu, where the button folds, show the same rows.
+/// The rows of the Canvas's device menu: the devices, then the zoom. Its menu and the "…" menu, where the
+/// button folds, show the same rows.
 struct DesignDeviceRows: View {
     let device: String
     let zoom: DesignCanvasZoom
     let onDevice: (String) -> Void
     let onZoom: (DesignCanvasZoom) -> Void
+
+    var body: some View {
+        DesignDeviceListRows(device: device, onDevice: onDevice)
+        Divider()
+        DesignZoomRows(zoom: zoom, onZoom: onZoom)
+    }
+}
+
+/// "Device" and its choices, the shown one checked.
+struct DesignDeviceListRows: View {
+    let device: String
+    let onDevice: (String) -> Void
 
     var body: some View {
         DesignMenuHeader(title: String(localized: "Device"))
@@ -169,7 +195,15 @@ struct DesignDeviceRows: View {
                 Label(entry.title, systemImage: entry.id == DesignPreviewDevice.named(device).id ? "checkmark" : entry.systemImage)
             }
         }
-        Divider()
+    }
+}
+
+/// "Zoom" and its choices.
+struct DesignZoomRows: View {
+    let zoom: DesignCanvasZoom
+    let onZoom: (DesignCanvasZoom) -> Void
+
+    var body: some View {
         DesignMenuHeader(title: String(localized: "Zoom"))
         DesignZoomMenuItems(current: zoom, onPick: onZoom)
     }
@@ -234,12 +268,13 @@ struct DesignPresentMenu: View {
     /// The slides are being read: a second click would open the presentation twice.
     @State private var isOpeningPresentation = false
     let showsTitle: Bool
+    let barLock: String?
 
     @Environment(DesignTabStore.self) private var store
     @Environment(MokunAPIService.self) private var apiService
 
     var body: some View {
-        let lock = store.presentLock(connected: pageContext != nil)
+        let lock = barLock ?? store.presentLock(connected: pageContext != nil)
         MokunToolbarLabelMenu(
             title: MokunAction.designPresent.label,
             systemImage: MokunAction.designPresent.symbol,

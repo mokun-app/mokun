@@ -49,6 +49,8 @@ export interface DesignGeneratingFacts {
   chars: number | null;
   /** The end of the page source being streamed; null until the runtime answers or when it cannot. */
   source: DraftSource | null;
+  /** The output type the design was asked as; absent when unknown. */
+  outputType?: string | undefined;
 }
 
 /** A page over the board: it grows out of `from` and falls back into it. */
@@ -272,10 +274,8 @@ export function DesignPreviewPane(props: DesignPreviewPaneProps): JSX.Element {
             {stage.mounted && props.generating ? (
               <DesignGeneratingStage
                 mode={mode}
+                {...props.generating}
                 caption={props.generating.step}
-                startedAt={props.generating.startedAt}
-                chars={props.generating.chars}
-                source={props.generating.source}
                 leaving={stage.leaving}
               />
             ) : null}

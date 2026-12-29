@@ -137,9 +137,11 @@ final class DesignHandoffTests: XCTestCase {
         XCTAssertFalse(model.canConfirm)
     }
 
-    /// Share lists the contract's `share` menu: the formats ("file"), then these actions in this order.
-    func testTheShareMenuKeepsTheContractsGroupsAndOrder() {
-        XCTAssertEqual(["file"] + DesignSharePanel.keepWorking.map(\.id), MokunBar.designPreview.menus["share"])
+    /// Export lists files only; the ways to keep working are rows of "…", in the contract's order.
+    func testExportListsFilesAndTheOverflowKeepsTheWaysToKeepWorking() {
+        XCTAssertEqual(MokunBar.designPreview.menus["export"], ["file"])
+        let keepWorking = DesignOverflowMenu.keepWorking.map(\.id)
+        XCTAssertEqual(MokunBar.designPreview.overflow.filter(keepWorking.contains), keepWorking)
         XCTAssertEqual(MokunBar.canvasPage.menus["share"], ["file"])
     }
 

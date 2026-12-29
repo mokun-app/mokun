@@ -69,14 +69,16 @@ describe("the sections of an element kind", () => {
       text: ["size", "weight", "alignment"],
       color: ["color"],
       spacing: ["padding", "margin"],
-      more: ["radius", "gap", "layout"]
+      corners: ["radius"],
+      more: ["gap", "layout"]
     });
     expect(editGroups("box")).toEqual({
       image: [],
       text: [],
       color: ["background"],
       spacing: ["padding", "margin"],
-      more: ["radius", "gap", "layout"]
+      corners: ["radius"],
+      more: ["gap", "layout"]
     });
   });
 
@@ -86,7 +88,8 @@ describe("the sections of an element kind", () => {
       text: [],
       color: [],
       spacing: ["padding", "margin"],
-      more: ["radius", "gap", "layout"]
+      corners: ["radius"],
+      more: ["gap", "layout"]
     });
   });
 
@@ -98,6 +101,7 @@ describe("the sections of an element kind", () => {
         ...groups.text,
         ...groups.color,
         ...groups.spacing,
+        ...groups.corners,
         ...groups.more
       ];
       expect(new Set(all).size).toBe(all.length);

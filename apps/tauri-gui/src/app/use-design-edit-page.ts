@@ -7,10 +7,13 @@ import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 
 import type { ChatStore } from "../application/chat-store.js";
 import { readDesignTokens, type DesignTokenView } from "../domain/design-edit.js";
 import { readDesignTweaks, type DesignTweakView } from "../domain/design-tweaks.js";
+import { createFrameWrites, type DesignFrameWrites } from "../domain/design-frame-writes.js";
 import { uiText } from "../i18n/ui-text.js";
 import {
   pageControlsOf,
   requestDesignEdit,
+  drawnByPage,
+  holdsOnAnotherPage,
   writeBaseline,
   type DesignEditAnswer,
   type DesignWrite
@@ -80,21 +83,45 @@ export function usePageWrite(
   page: { sessionId: string; ref: string; modifiedAt?: number } | null,
   inSession: boolean
 ): {
-  edit: (change: DesignWrite, preview: boolean) => Promise<DesignEditAnswer>;
+  /** What the preview frame loads: told of every write, so it keeps a page that already shows it. */
+  writes: DesignFrameWrites;
+  /** `seen`: the page itself drew a gesture's change (false for one made beside it). */
+  edit: (change: DesignWrite, preview: boolean, seen?: boolean) => Promise<DesignEditAnswer>;
   knownAt: MutableRefObject<number | undefined>;
 } {
   const knownAt = useRef<number | undefined>(undefined);
+  const [writes] = useState(createFrameWrites);
   const edit = useCallback(
-    async (change: DesignWrite, preview: boolean): Promise<DesignEditAnswer> => {
+    async (change: DesignWrite, preview: boolean, seen = true): Promise<DesignEditAnswer> => {
       if (!page) return { error: uiText("app.design.noPageShown") };
-      const expected = writeBaseline(inSession, knownAt.current, page.modifiedAt);
-      const answer = await requestDesignEdit(chatStore, page, change, preview, expected);
+      const key = `${page.sessionId}/${page.ref}`;
+      // In a session the page on screen is the one the change was made on, also after a load since the pick.
+      const shown = inSession ? writes.shownAt(key) : undefined;
+      let expected = writeBaseline(inSession, knownAt.current, page.modifiedAt);
+      if (shown !== undefined && expected !== undefined) expected = Math.max(expected, shown);
+      let answer = await requestDesignEdit(chatStore, page, change, preview, expected);
+      let replayed = false;
+      if (!preview && "error" in answer && answer.staleAt !== undefined) {
+        knownAt.current = answer.staleAt;
+        if (holdsOnAnotherPage(change)) {
+          replayed = true;
+          answer = await requestDesignEdit(chatStore, page, change, preview, answer.staleAt);
+        }
+      }
       if ("modifiedAtMs" in answer && answer.modifiedAtMs !== undefined) {
         knownAt.current = answer.modifiedAtMs;
       }
+      if (!preview && !("error" in answer)) {
+        writes.note(key, {
+          based: expected,
+          result: answer.modifiedAtMs,
+          css: answer.css,
+          drawn: !replayed && drawnByPage(change, answer.css, seen)
+        });
+      }
       return answer;
     },
-    [chatStore, page, inSession]
+    [chatStore, page, inSession, writes]
   );
-  return { edit, knownAt };
+  return { edit, knownAt, writes };
 }

@@ -44,6 +44,8 @@ struct DesignFolderRow: View {
     var onDelete: (() -> Void)? = nil
     /// A design is being dragged over the folder.
     var isDropTarget = false
+    /// What the designs hidden in a closed folder are doing.
+    var mark = DesignRunMark()
 
     @State private var isHovered = false
 
@@ -113,6 +115,10 @@ struct DesignFolderRow: View {
                 .help(String(localized: "Project actions"))
                 .accessibilityLabel(String(localized: "Project actions"))
             }
+        } else if mark.status != .idle {
+            DesignTreeStatusMark(status: mark.status)
+        } else if mark.isDone {
+            SessionRowStatusMark(status: mark.status, isDone: true)
         } else if folder.isPinned {
             SidebarPinMark()
         }

@@ -32,11 +32,16 @@ const { style: _style, ...forged } = picked();
 
 const page = { sessionId: "s2", ref: "artifacts/a/a.html" };
 
+/** A pick asks the runtime whether the element can be changed (`use-design-element-reach`); it can here. */
+const REACHABLE = { kind: "ok" as const, result: { success: true } };
+const asksReach = (method: string): boolean => method === "editDesignPage";
+
 function store() {
   const calls: Array<{ method: string; params: unknown; options: unknown }> = [];
   return {
     calls,
     executeRaw: vi.fn(async (method: string, params?: unknown, options?: unknown) => {
+      if (asksReach(method)) return REACHABLE;
       calls.push({ method, params, options });
       return { kind: "ok" as const, result: { success: true, attachment: { id: "ref-1" } } };
     })
@@ -431,6 +436,7 @@ describe("useDesignSelect quick edit", () => {
     return {
       calls,
       executeRaw: vi.fn(async (method: string, params?: unknown, options?: unknown) => {
+        if (asksReach(method)) return REACHABLE;
         calls.push({ method, params, options });
         return { kind: "ok" as const, result: answer };
       })
@@ -553,8 +559,9 @@ describe("useDesignSelect quick edit", () => {
       calls,
       answer: (result: unknown) => answer({ kind: "ok", result }),
       executeRaw: vi.fn(
-        (_method: string, params?: unknown, options?: { signal?: AbortSignal }) =>
+        (method: string, params?: unknown, options?: { signal?: AbortSignal }) =>
           new Promise((resolve) => {
+            if (asksReach(method)) return resolve(REACHABLE);
             calls.push({ params, signal: options?.signal });
             answer = resolve;
             options?.signal?.addEventListener("abort", () =>

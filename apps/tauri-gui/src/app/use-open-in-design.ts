@@ -12,6 +12,7 @@
 import { useCallback, useMemo, useRef, type Dispatch, type SetStateAction } from "react";
 import type { AppShellState } from "../application/app-shell-store.js";
 import { persistSurface } from "../application/app-shell-store.js";
+import { designPageId, type DesignPreviewUnit } from "../domain/design-catalog.js";
 import type { ChatStore } from "../application/chat-store.js";
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import { shellOpenedInDesign } from "../application/design-shell.js";
@@ -44,6 +45,29 @@ function useShowDesign(input: {
     },
     [refreshProjects, setShell]
   );
+}
+
+/**
+ * "Open in Design" for a page the open design already holds is that page:
+ * shows it on the preview and answers true; false leaves it to the dialog.
+ */
+export function showOwnDesignPage(
+  open: {
+    designTab: boolean;
+    units: readonly DesignPreviewUnit[];
+    selectPage: (pageId: string) => void;
+    closeBoard: () => void;
+  },
+  target: OpenInDesignTarget
+): boolean {
+  if (!open.designTab || !("ref" in target)) return false;
+  const page = open.units
+    .flatMap((unit) => unit.pages)
+    .find((entry) => entry.sessionId === target.sessionId && entry.ref === target.ref);
+  if (!page) return false;
+  open.closeBoard();
+  open.selectPage(designPageId(page));
+  return true;
 }
 
 /**
@@ -96,6 +120,8 @@ export function useOpenInDesign(input: {
   folders: readonly DesignFolderView[] | undefined;
   refreshProjects: () => Promise<void>;
   setShell: Dispatch<SetStateAction<AppShellState>>;
+  /** The design the tab has open: a page it already holds is shown there. */
+  open?: Parameters<typeof showOwnDesignPage>[0];
 }): OpenInDesignPort {
   const { chatStore, refreshProjects } = input;
   const showDesign = useShowDesign({ refreshProjects, setShell: input.setShell });
@@ -109,16 +135,20 @@ export function useOpenInDesign(input: {
     refreshProjects,
     setError: keepRefusal
   });
-  return useMemo(
+  const port = useMemo(
     () => ({
       folders,
-      createFolder: async (name) => {
+      createFolder: async (name: string) => {
         const folderId = await folderCommands.create({ name });
         return folderId
           ? { folderId }
           : { error: refusal.current ?? uiText("designFolders.failure.created") };
       },
-      open: async (target, folderId, duplicate) => {
+      open: async (
+        target: OpenInDesignTarget,
+        folderId: string | null,
+        duplicate: boolean
+      ): Promise<OpenInDesignOutcome> => {
         const { method, params } = openRequest(target, folderId, duplicate);
         const outcome = await chatStore.executeRaw(method, params);
         const { answer, projectId } = readOpenAnswer(
@@ -132,8 +162,10 @@ export function useOpenInDesign(input: {
         if (projectId) await showDesign(projectId);
         return answer;
       },
-      openExisting: (designId) => void showDesign(designId)
+      openExisting: (designId: string) => void showDesign(designId)
     }),
     [chatStore, folders, folderCommands, showDesign]
   );
+  const { open } = input;
+  return open ? { ...port, showOwn: (target) => showOwnDesignPage(open, target) } : port;
 }

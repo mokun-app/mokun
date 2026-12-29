@@ -386,6 +386,87 @@ describe("useDesignEdit", () => {
     expect(result.current.mode, "the editor stays open").toBe("editing");
   });
 
+  it("makes a change that names its target again on the changed page, which the frame then loads", async () => {
+    const writes: Array<Record<string, unknown>> = [];
+    const fake = {
+      executeRaw: vi.fn(async (method: string, params?: unknown) => {
+        if (method !== "editDesignPage" || (params as { preview?: boolean }).preview) {
+          return { kind: "ok" as const, result: { success: true, css: "" } };
+        }
+        writes.push(params as Record<string, unknown>);
+        return writes.length === 1
+          ? {
+              kind: "ok" as const,
+              result: { success: false, code: "stale", error: "stale", modifiedAtMs: 500 }
+            }
+          : {
+              kind: "ok" as const,
+              result: { success: true, modifiedAtMs: 600, css: "#cta{color:red}" }
+            };
+      })
+    };
+    const page = { sessionId: "s1", ref: "a.html", modifiedAt: 100 };
+    const { result } = renderHook(() => useDesignEdit({ chatStore: fake as never, page }));
+    const frame = result.current.writes;
+    frame.opened("s1/a.html", 100);
+    frame.ready();
+    act(() => result.current.beginEdit({ anchor: { ...anchor, selector: "#cta" }, style: {} }));
+    act(() => result.current.setStyle("color", "#ff0000"));
+    let saved = false;
+    await act(async () => {
+      saved = await result.current.flush();
+    });
+    expect(saved).toBe(true);
+    expect(writes.map((write) => write.expectedModifiedAtMs)).toEqual([100, 500]);
+    expect(result.current.error).toBeNull();
+    expect(frame.takes("s1/a.html", 600), "the page lacks the other writer's change").toBe(false);
+  });
+
+  it("takes a refused change off the page at once", async () => {
+    const fake = {
+      executeRaw: vi.fn(async (_method: string, params?: unknown) =>
+        (params as { preview?: boolean }).preview
+          ? { kind: "ok" as const, result: { success: true, css: "h1{color:red}" } }
+          : {
+              kind: "ok" as const,
+              result: { success: false, code: "stale", error: "stale", modifiedAtMs: 500 }
+            }
+      )
+    };
+    const page = { sessionId: "s1", ref: "a.html", modifiedAt: 100 };
+    const { result } = renderHook(() => useDesignEdit({ chatStore: fake as never, page }));
+    act(() => result.current.beginEdit({ anchor, style: {} }));
+    act(() => result.current.setStyle("color", "#ff0000"));
+    await waitFor(() => expect(result.current.previewCss).toBe("h1{color:red}"));
+    await act(async () => {
+      await result.current.flush();
+    });
+    expect(result.current.error).toMatch(/changed since you picked/);
+    expect(result.current.previewCss).toBeNull();
+    expect(result.current.hasDrafts).toBe(false);
+  });
+
+  it("keeps typed words when their write is refused", async () => {
+    const fake = {
+      executeRaw: vi.fn(async (_method: string, params?: unknown) => ({
+        kind: "ok" as const,
+        result: (params as { preview?: boolean }).preview
+          ? { success: true, css: "" }
+          : { success: false, code: "stale", error: "stale", modifiedAtMs: 500 }
+      }))
+    };
+    const page = { sessionId: "s1", ref: "a.html", modifiedAt: 100 };
+    const { result } = renderHook(() => useDesignEdit({ chatStore: fake as never, page }));
+    act(() => result.current.beginEdit({ anchor, text: "Hello", style: {} }));
+    act(() => result.current.adoptInlineText(anchor.selector, "Hi"));
+    act(() => result.current.textDone(anchor.selector));
+    await act(async () => {
+      await result.current.flush();
+    });
+    expect(result.current.error).not.toBeNull();
+    expect(result.current.hasDrafts).toBe(true);
+  });
+
   it("keeps writing against the page state the session started with when the page is rewritten meanwhile", async () => {
     const writes: Array<Record<string, unknown>> = [];
     const fake = {
@@ -721,7 +802,7 @@ describe("useDesignEdit", () => {
       expect(result.current.hasDrafts).toBe(false);
     });
 
-    it("keeps a written tweak out of the draft when the next one is refused", async () => {
+    it("keeps a written tweak and takes back the next one that is refused", async () => {
       const fake = tweakStore({
         write: (edit) =>
           edit.id === "motion"
@@ -738,10 +819,13 @@ describe("useDesignEdit", () => {
       });
       expect(result.current.error).toBe("Part of the change was saved. Not a value of Bewegung");
       expect(result.current.mode).toBe("tweaking");
-      // What landed stays as the overlay of the live preview; only the refused tweak is still pending.
-      expect(result.current.tweakDraft("hero")).toBe("centered");
-      expect(result.current.tweakDraft("motion")).toBe(true);
-      expect(result.current.hasDrafts).toBe(true);
+      // What landed is the page's own value now; the refused tweak shows what the page still has.
+      const shown = (id: string) =>
+        result.current.tweakDraft(id) ??
+        result.current.tweaks.find((tweak) => tweak.id === id)?.value;
+      await waitFor(() => expect(shown("hero")).toBe("centered"));
+      expect(shown("motion")).toBe(false);
+      expect(result.current.hasDrafts).toBe(false);
     });
 
     it("tells a page that changed meanwhile instead of writing over it", async () => {

@@ -37,6 +37,7 @@ struct DesignPreviewOverlay: View {
 struct DesignPreviewPlaceholder: View {
     @Environment(DesignTabStore.self) private var store
     @Environment(MokunAPIService.self) private var apiService
+    @Environment(ChatProjectStore.self) private var chatProjects
     @State private var staged = false
 
     var body: some View {
@@ -44,7 +45,7 @@ struct DesignPreviewPlaceholder: View {
         let creating = phase.isRunning || store.draftSource != nil || store.pendingBrief(for: store.openProjectId) != nil
         Group {
             if staged || creating {
-                DesignGeneratingStage(caption: phase.label, startedAt: phase.startedAt, source: store.draftSource)
+                DesignGeneratingStage(caption: phase.label, startedAt: phase.startedAt, source: store.draftSource, kind: pageKind)
                     .onAppear { staged = true }
             } else if store.selectedPage != nil {
                 DesignPageSkeleton()
@@ -58,6 +59,12 @@ struct DesignPreviewPlaceholder: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+
+    /// The design's chosen type; under Auto, the medium of the page once it has one.
+    private var pageKind: DesignGeneratingSketch.PageKind {
+        let chosen = DesignGeneratingSketch.PageKind(outputType: store.openProject(in: chatProjects.projects)?.design?.outputType)
+        return chosen == .unknown ? DesignGeneratingSketch.PageKind(outputType: store.selectedPage?.medium) : chosen
+    }
 }
 
 /// What the live turn is doing, read from the runtime's presentation
@@ -66,12 +73,13 @@ struct DesignGeneratingPhase: Equatable {
     let isRunning: Bool
     /// The running step's live activity, else its title.
     let label: String?
-    /// When the live turn began.
+    /// When the request that runs was sent (the live turn's start restarts when the turn is split).
     let startedAt: Date?
 
     init(state: AgentState?) {
         isRunning = state?.generating == true
-        startedAt = isRunning ? state?.liveTurnPresentation.map { Date(timeIntervalSince1970: $0.startedAt / 1000) } : nil
+        let sent = state?.messages.last { $0.isUser && $0.audience != .control }?.createdAt
+        startedAt = isRunning ? (sent ?? state?.liveTurnPresentation?.startedAt).map { Date(timeIntervalSince1970: $0 / 1000) } : nil
         guard isRunning, let steps = state?.liveTurnPresentation?.steps, !steps.isEmpty else {
             label = nil
             return

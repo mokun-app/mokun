@@ -42,14 +42,15 @@ extension DesignGeneratingSketch {
         let segment: Int
         let seed: Int
         let aspect: Int
+        let kind: PageKind
     }
 
     private static let plans = Mutex<[PlanKey: Plan]>([:])
 
-    static func plan(segment: Int, seed: Int, aspect: CGFloat) -> Plan {
-        let key = PlanKey(segment: segment, seed: seed, aspect: Int(aspect * 1000))
+    static func plan(segment: Int, seed: Int, aspect: CGFloat, kind: PageKind = .unknown) -> Plan {
+        let key = PlanKey(segment: segment, seed: seed, aspect: Int(aspect * 1000), kind: kind)
         if let cached = plans.withLock({ $0[key] }) { return cached }
-        let plan = makePlan(segment: segment, seed: seed, aspect: aspect)
+        let plan = makePlan(segment: segment, seed: seed, aspect: aspect, kind: kind)
         plans.withLock {
             if $0.count > 96 { $0.removeAll() }
             $0[key] = plan
@@ -59,9 +60,9 @@ extension DesignGeneratingSketch {
 
     /// The shapes new to a segment are drawn on in order at a hand's pace, unless there is too much
     /// to draw; the time left over becomes the gap between them.
-    private static func makePlan(segment: Int, seed: Int, aspect: CGFloat) -> Plan {
-        let current = composition(at: segment, seed: seed)
-        let previous = segment > 0 ? composition(at: segment - 1, seed: seed) : nil
+    private static func makePlan(segment: Int, seed: Int, aspect: CGFloat, kind: PageKind) -> Plan {
+        let current = composition(at: segment, seed: seed, kind: kind)
+        let previous = segment > 0 ? composition(at: segment - 1, seed: seed, kind: kind) : nil
         let known = min(previous?.primitives.count ?? 0, current.primitives.count)
         let order = Array(known..<current.primitives.count)
         let natural = order.map { index -> Double in

@@ -373,6 +373,7 @@
     { "type": "pickRefused", "purpose": "edit", "reason": "shadow" },
     { "type": "textEdited", "selector": "#cta", "text": "Start now" },
     { "type": "textEdited", "selector": "#line", "text": "Identity: Explore", "runs": ["Explore"] },
+    { "type": "textTyping", "selector": "#cta" },
     { "type": "textDone", "selector": "#cta" },
     {
       "type": "directEdit",

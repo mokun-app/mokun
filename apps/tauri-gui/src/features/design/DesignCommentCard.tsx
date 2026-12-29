@@ -51,6 +51,8 @@ function statusText(status: PinStatus): string {
       return uiText("design.comments.statusSent");
     case "working":
       return uiText("design.comments.statusWorking");
+    case "queued":
+      return uiText("design.comments.statusQueued");
     case "resolved":
       return uiText("design.comments.statusResolved");
   }
@@ -92,6 +94,7 @@ const STATUS_TONE: Record<PinStatus, ChipTone> = {
   note: "neutral",
   sent: "neutral",
   working: "accent",
+  queued: "neutral",
   resolved: "success"
 };
 

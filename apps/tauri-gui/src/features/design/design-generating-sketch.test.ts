@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { COMPOSITIONS } from "./design-generating-compositions.js";
+import { COMPOSITIONS, pageKind, type PageKind } from "./design-generating-compositions.js";
 import { makeOutline, outlineLength, trimOutline } from "./design-generating-outline.js";
 import { SEGMENT_DURATION, TASK_END, TASK_START, gate, planFor } from "./design-generating-plan.js";
 import {
@@ -21,7 +21,7 @@ describe("sketchFrame", () => {
   it("starts with an empty sheet that draws shapes on, then rests fully drawn, filled and annotated", () => {
     expect(sketchFrame(0, 0).items.every((item) => item.draw === 0 || item.alpha === 0)).toBe(true);
     const resting = sketchFrame(RESTING_TIME, 0);
-    const composition = COMPOSITIONS[0]!;
+    const composition = COMPOSITIONS.unknown[0]!;
     expect(resting.items).toHaveLength(composition.primitives.length);
     expect(resting.items.every((item) => item.draw > 0.99)).toBe(true);
     expect(resting.items.some((item) => item.fill > 0.2)).toBe(true);
@@ -35,8 +35,8 @@ describe("sketchFrame", () => {
   });
 
   it("keeps later shapes waiting for the written part of the page, but never past the clock", () => {
-    const early = sketchFrame(SEGMENT_DURATION * 0 + 2.5, 0, REFERENCE_ASPECT, 0);
-    const written = sketchFrame(2.5, 0, REFERENCE_ASPECT, 1);
+    const early = sketchFrame(2.5, 0, REFERENCE_ASPECT, 0, "website");
+    const written = sketchFrame(2.5, 0, REFERENCE_ASPECT, 1, "website");
     const drawn = (frame: typeof early): number =>
       frame.items.reduce((sum, item) => sum + item.draw, 0);
     expect(drawn(early)).toBeLessThan(drawn(written));
@@ -64,8 +64,38 @@ describe("plan", () => {
   });
 
   it("cycles the compositions by seed", () => {
-    expect(planFor(0, 2, REFERENCE_ASPECT).current).toBe(COMPOSITIONS[2]);
-    expect(planFor(0, -1, REFERENCE_ASPECT).current).toBe(COMPOSITIONS[COMPOSITIONS.length - 1]);
+    expect(planFor(0, 1, REFERENCE_ASPECT, "website").current).toBe(COMPOSITIONS.website[1]);
+    expect(planFor(0, -1, REFERENCE_ASPECT, "website").current).toBe(COMPOSITIONS.website[1]);
+  });
+});
+
+describe("sketch kinds", () => {
+  const kinds = (aspect = REFERENCE_ASPECT) =>
+    Object.keys(COMPOSITIONS).map((kind) =>
+      JSON.stringify(sketchFrame(RESTING_TIME, 0, aspect, null, kind as PageKind).items)
+    );
+
+  it("draws each output type as its own kind of page", () => {
+    expect(new Set(kinds()).size).toBe(kinds().length);
+    expect(pageKind("deck")).toBe("slides");
+    expect(pageKind("app_mockup")).toBe("screens");
+  });
+
+  it("claims nothing for a type it does not know", () => {
+    for (const type of ["auto", undefined, "something_new"]) {
+      expect(pageKind(type)).toBe("unknown");
+    }
+    const kindsDrawn = COMPOSITIONS.unknown.flatMap((entry) => entry.primitives.map((p) => p.kind));
+    expect(kindsDrawn.every((kind) => kind === "bar" || kind === "block")).toBe(true);
+  });
+
+  it("keeps every layout inside the sheet", () => {
+    for (const family of Object.values(COMPOSITIONS)) {
+      for (const { rect } of family.flatMap((entry) => entry.primitives)) {
+        expect(rect.x).toBeGreaterThanOrEqual(0);
+        expect(rect.x + rect.width).toBeLessThanOrEqual(1 + 1e-9);
+      }
+    }
   });
 });
 

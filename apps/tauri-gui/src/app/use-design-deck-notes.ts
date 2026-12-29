@@ -5,21 +5,23 @@
  * is dropped; a failure leaves the slides without notes — the view still
  * presents. A reloaded page comes back at the slide's old index: when the new
  * list moved the slide the view showed (same non-empty id), the deck goes to
- * it; without an id, or when it is gone, the index stays.
+ * it; a slide without an id is found by its hash, and one that is gone leaves the index.
  */
 
 import { useEffect, useRef, useState } from "react";
 import type { DesignPreviewDeckCommand } from "@mokun/runtime/design-preview-agent";
 import type { ChatStore } from "../application/chat-store.js";
 import {
-  indexOfSlideId,
+  indexOfSlide,
   readDeckNotes,
   slideAt,
   type DesignDeckPosition,
-  type DesignDeckSlide
+  type DesignDeckSlide,
+  type SlideAnchor
 } from "../domain/design-presenter.js";
 
 const NO_SLIDES: DesignDeckSlide[] = [];
+const NO_ANCHOR: SlideAnchor = { id: "", hash: "" };
 
 export function useDesignDeckNotes(input: {
   chatStore: ChatStore;
@@ -35,11 +37,11 @@ export function useDesignDeckNotes(input: {
   const sessionId = page?.sessionId ?? null;
   const ref = page?.ref ?? null;
   const modifiedAt = page?.modifiedAt;
-  // The id of the slide shown before a refresh, and whether a new list still waits for the deck's report.
-  const anchor = useRef("");
+  // The id and hash of the slide shown before a refresh, and whether a new list still waits for the deck's report.
+  const anchor = useRef<SlideAnchor>(NO_ANCHOR);
   const pending = useRef(false);
   useEffect(() => {
-    anchor.current = "";
+    anchor.current = NO_ANCHOR;
     pending.current = false;
   }, [active, sessionId, ref]);
   useEffect(() => {
@@ -63,13 +65,13 @@ export function useDesignDeckNotes(input: {
     if (shown === null || slides.length === 0) return;
     if (pending.current) {
       pending.current = false;
-      const target = indexOfSlideId(slides, anchor.current);
+      const target = indexOfSlide(slides, anchor.current);
       if (target !== null && target !== shown) {
         deckGo?.({ command: "goto", index: target });
         return;
       }
     }
-    anchor.current = slideAt(slides, shown)?.id ?? "";
+    anchor.current = slideAt(slides, shown) ?? NO_ANCHOR;
   }, [slides, shown, deckGo]);
   return slides;
 }

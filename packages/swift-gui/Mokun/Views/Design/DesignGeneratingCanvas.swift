@@ -12,6 +12,7 @@ struct DesignGeneratingCanvas: View {
     let animated: Bool
     var fileName = ""
     var flow: DesignGeneratingSourceFlow?
+    var kind = DesignGeneratingSketch.PageKind.unknown
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -26,7 +27,7 @@ struct DesignGeneratingCanvas: View {
     var body: some View {
         Canvas { context, size in
             let rect = DesignGeneratingSketch.sheetRect(in: size)
-            let frame = DesignGeneratingSketch.frame(at: time, seed: seed, aspect: rect.width / max(rect.height, 1), build: build)
+            let frame = DesignGeneratingSketch.frame(at: time, seed: seed, aspect: rect.width / max(rect.height, 1), build: build, kind: kind)
             let motion = animated ? DesignGeneratingSketch.float(at: time) : DesignGeneratingSketch.float(at: 0)
             Self.paintGrid(in: context, size: size, time: animated ? time : 0, parallax: animated ? motion.parallax : .zero)
             var sheet = context

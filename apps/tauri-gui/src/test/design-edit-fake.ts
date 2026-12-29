@@ -1,3 +1,4 @@
+import { createFrameWrites } from "../domain/design-frame-writes.js";
 import { vi } from "vitest";
 import type { DesignEdit } from "../app/use-design-edit.js";
 import type { DesignEditTargetView } from "../domain/design-edit.js";
@@ -23,6 +24,8 @@ export function fakeDesignEdit(overrides: Partial<DesignEdit> = {}): DesignEdit 
     typingEnded: false,
     typing: false,
     textDone: vi.fn(),
+    beganTyping: vi.fn(),
+    writes: createFrameWrites(),
     adoptInlineText: vi.fn(),
     styleValue: (name) => target?.style[name] ?? "",
     setStyle: vi.fn(),

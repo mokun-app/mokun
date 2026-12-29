@@ -9,7 +9,8 @@ import type { JSX } from "react";
 import type { ChatProjectSummary, SessionSummary } from "../../application/session-store.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { paletteFor, withAlpha, type ThemeMode, sizeStyle } from "../../ui/theme/tokens.js";
-import { rolledUpStatus, type DesignTreeFolder } from "./design-folder-tree.js";
+import type { DesignTreeFolder } from "./design-folder-tree.js";
+import { rolledUpMark, type DesignRunMark } from "./design-run-marks.js";
 import {
   BADGE_X,
   DESIGN_INSET,
@@ -32,6 +33,8 @@ export interface TreeContext {
   chats: DesignSidebarChats;
   drag: DesignTreeDrag;
   chatActions: ReturnType<typeof useDesignChatActions>;
+  /** By design id: what its chats are doing. */
+  runMarks: ReadonlyMap<string, DesignRunMark>;
   /** The open design's chats without the archived ones. */
   activeChats: SessionSummary[];
 }
@@ -102,9 +105,11 @@ export function DesignBlock(props: {
   const { design, drag } = ctx;
   const isOpen = entry.id === design.project?.id;
   const showChats = isOpen && design.chatsReady;
-  const status = showChats
-    ? rolledUpStatus(ctx.activeChats.map((session) => ctx.chats.statusOf(session.id)))
-    : null;
+  // The open design's own list too: a chat just started is not in the other yet.
+  const status = rolledUpMark([
+    ctx.runMarks.get(entry.id) ?? null,
+    ...(showChats ? ctx.activeChats.map((session) => ctx.chats.statusOf(session.id)) : [])
+  ]);
   return (
     <li style={{ paddingInlineStart: rowLeft }}>
       <DesignTreeDesignRow
@@ -148,6 +153,9 @@ export function FolderBlock(props: { ctx: TreeContext; entry: DesignTreeFolder }
         onNewDesign={() => design.onNewDesign(folder.id)}
         onMenu={(x, y) => design.onFolderMenu(folder, x, y)}
         onRename={() => design.onRenameFolder(folder)}
+        mark={
+          expanded ? null : rolledUpMark(designs.map((entry) => ctx.runMarks.get(entry.id) ?? null))
+        }
       />
       {expanded ? (
         <div style={{ position: "relative", marginTop: TREE.rowGap }}>

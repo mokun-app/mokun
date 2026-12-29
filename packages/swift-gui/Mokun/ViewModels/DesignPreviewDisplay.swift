@@ -51,6 +51,25 @@ struct DesignPreviewDevice: Equatable, Identifiable {
     }
 }
 
+/// The device and zoom each design was left with, for this run of the app.
+struct DesignViewChoices {
+    private var choices: [String: (device: DesignPreviewDevice, zoom: DesignCanvasZoom)] = [:]
+
+    @MainActor
+    mutating func keep(_ host: DesignPreviewHost, for designId: String?) {
+        guard let designId else { return }
+        choices[designId] = (host.device, host.zoom)
+    }
+
+    /// For a preview just reset, before it loads a page: a design never viewed keeps the defaults.
+    @MainActor
+    func restore(_ host: DesignPreviewHost, for designId: String?) {
+        guard let choice = designId.flatMap({ choices[$0] }) else { return }
+        host.device = choice.device
+        host.zoom = choice.zoom
+    }
+}
+
 /// How the page is laid out and drawn in the preview slot.
 struct DesignPreviewDisplay: Equatable {
     /// The page's CSS viewport.

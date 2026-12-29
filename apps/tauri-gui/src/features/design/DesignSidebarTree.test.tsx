@@ -54,6 +54,7 @@ function sidebar(over: Partial<DesignSidebar> = {}): DesignSidebar {
     expanded: new Set(["f1"]),
     setFolderExpanded: vi.fn(),
     chatsReady: true,
+    allChats: { sessions: [], activity: {} },
     onOpen: vi.fn(),
     onMenu: vi.fn(),
     onRenameDesign: vi.fn(),

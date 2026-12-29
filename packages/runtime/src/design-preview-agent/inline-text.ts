@@ -79,7 +79,8 @@ export class InlineText {
   constructor(
     private readonly doc: Document,
     private readonly report: (selector: string, text: string, runs?: string[]) => void,
-    private readonly done: (selector: string) => void
+    private readonly done: (selector: string) => void,
+    private readonly typing: (selector: string) => void = () => {}
   ) {}
 
   /** Arm, move or end the element; `text` is the draft it should show, `runs` the draft of each own text node. */
@@ -126,6 +127,7 @@ export class InlineText {
     el.addEventListener("input", edited.onInput);
     el.focus({ preventScroll: true });
     if (!at || !this.caretAt(el, at)) this.caretToEnd(el);
+    this.typing(edited.selector);
     return true;
   }
 

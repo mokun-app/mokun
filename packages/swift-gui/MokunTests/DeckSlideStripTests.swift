@@ -181,6 +181,83 @@ final class DeckSlideStripTests: XCTestCase {
         XCTAssertEqual(DeckSlideOrder.index(of: 2, after: up, count: 4), 3)
     }
 
+    // MARK: Delete and duplicate
+
+    func testAnActionTakesTheSelectionElseTheSlideItIsOn() {
+        let deck = slides(["A", "B", "C", "D"])
+        func taken(at slide: DeckSlideNotes?, _ selection: Set<Int>, current: Int?) -> [Int] {
+            DeckSlideChange.targets(at: slide, selection: selection, current: current, in: deck).map(\.index)
+        }
+        XCTAssertEqual(taken(at: nil, [], current: 2), [2])
+        XCTAssertEqual(taken(at: nil, [3, 1], current: 2), [1, 3])
+        XCTAssertEqual(taken(at: deck[3], [3, 1], current: 2), [1, 3])
+        XCTAssertEqual(taken(at: deck[0], [3, 1], current: 2), [0], "a row outside the selection is on its own")
+        XCTAssertEqual(taken(at: nil, [], current: nil), [])
+    }
+
+    func testTheSlideToShowAfterAChange() {
+        let deck = slides(["A", "B", "C", "D"])
+        XCTAssertEqual(DeckSlideChange.delete.slideToShow(taking: [deck[1]], reading: 1, count: 4), 1, "the next slide")
+        XCTAssertEqual(DeckSlideChange.delete.slideToShow(taking: [deck[0]], reading: 2, count: 4), 1, "the same slide")
+        XCTAssertEqual(DeckSlideChange.delete.slideToShow(taking: [deck[3]], reading: 3, count: 4), 2, "the last one left")
+        XCTAssertEqual(DeckSlideChange.duplicate.slideToShow(taking: [deck[0], deck[2]], reading: 0, count: 4), 3)
+    }
+
+    private func store(showing titles: [String]) async -> (DesignTabStore, DesignClientFake) {
+        let client = DesignClientFake()
+        client.deckSlides = slides(titles)
+        let store = DesignTabStore(defaults: DesignTestDefaults())
+        store.client = client
+        store.edits.setPage(sessionId: "s1", ref: "artifacts/deck/index.html")
+        return (store, client)
+    }
+
+    func testADeleteIsOneEditThatNamesTheSlide() async throws {
+        let deck = slides(["A", "B", "C"])
+        let (store, client) = await store(showing: ["A", "B", "C"])
+        let change = DeckSlideChange.delete.edit(for: [deck[1]])
+        XCTAssertEqual(change.edit["kind"] as? String, "slides")
+        XCTAssertEqual(change.edit["action"] as? String, "delete")
+        XCTAssertEqual(change.edit["selectors"] as? [String], [deck[1].selector])
+
+        store.direct.apply(change)
+        for _ in 0..<100 where client.edited.isEmpty { await Task.yield() }
+        guard case .direct(let sent) = try XCTUnwrap(client.edited.first).edit else {
+            return XCTFail("a direct edit was expected")
+        }
+        XCTAssertEqual(sent, change)
+    }
+
+    func testTheLastSlideStays() {
+        XCTAssertNil(DeckSlideChange.keepsOneReason(removing: 1, of: 2))
+        XCTAssertNotNil(DeckSlideChange.keepsOneReason(removing: 1, of: 1))
+        XCTAssertNotNil(DeckSlideChange.keepsOneReason(removing: 3, of: 3))
+    }
+
+    // MARK: A click while the page loads
+
+    func testAClickWhileThePageLoadsAgainIsTheSlideTheLoadComesBackTo() {
+        final class Transport: DesignPreviewTransport {
+            var sent: [[String: Any]] = []
+            func deliver(_ message: [String: Any]) { sent.append(message) }
+        }
+        let host = DesignPreviewHost()
+        let transport = Transport()
+        host.transport = transport
+        host.show(DesignPreviewTarget(
+            sessionId: "s1", ref: "artifacts/deck/index.html", version: nil, modifiedAt: 1, runtimeInstance: "r1"))
+        host.didCommitLoad()
+        host.receive(.ready(url: "", title: "Deck", scroll: .zero, viewport: .zero))
+        host.receive(.deck(index: 2, total: 3))
+        host.reload()
+        host.goDeck(.goto(0))
+        transport.sent.removeAll()
+        host.didCommitLoad()
+        host.receive(.ready(url: "", title: "Deck", scroll: .zero, viewport: .zero))
+        let gotos = transport.sent.filter { $0["type"] as? String == "deckGo" }.compactMap { $0["index"] as? Int }
+        XCTAssertEqual(gotos, [0])
+    }
+
     // MARK: Pictures
 
     /// A 1 x 1 JPEG, base64.
@@ -188,6 +265,20 @@ final class DeckSlideStripTests: XCTestCase {
         bitmapDataPlanes: nil, pixelsWide: 1, pixelsHigh: 1, bitsPerSample: 8, samplesPerPixel: 4,
         hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
     )!.representation(using: .jpeg, properties: [:])!.base64EncodedString()
+
+    func testARowKeepsItsPictureWhileTheNewOneIsDrawn() async {
+        let client = DesignClientFake()
+        client.deckPictures["h0"] = Self.jpeg
+        let loader = DeckThumbnailLoader()
+        loader.use(page: DesignActionTarget(sessionId: "s1", ref: "d.html"), client: client)
+        let old = DeckSlideNotes(index: 0, title: "S", notes: "", hash: "h0")
+        loader.want(old, writtenAt: 1)
+        await waitUntil { loader.images.count == 1 }
+
+        let restyled = DeckSlideNotes(index: 0, title: "S", notes: "", hash: "h0b")
+        loader.retain([restyled], writtenAt: 2)
+        XCTAssertNotNil(loader.image(for: restyled, writtenAt: 2))
+    }
 
     private func hashed(_ count: Int) -> [DeckSlideNotes] {
         (0..<count).map { DeckSlideNotes(index: $0, title: "S\($0)", notes: "", hash: "h\($0)") }

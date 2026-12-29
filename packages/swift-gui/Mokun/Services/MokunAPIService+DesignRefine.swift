@@ -6,6 +6,34 @@ import Foundation
 // of a copied page's newer version (`previewTakeOver`, `takeOver`). All of
 // them are session-scoped: they act on the chat the page belongs to.
 
+/// A design method's failure (`{success: false, code, error}`): `message` is
+/// already in the user's language, so it is shown as is; callers branch on `code`.
+struct DesignFailure: LocalizedError, Equatable {
+    let code: String?
+    let message: String
+    /// A `stale` refusal's answer: the page's write time now.
+    let modifiedAtMs: Double?
+
+    init(_ result: Any?, fallback: String) {
+        let record = result as? [String: Any]
+        modifiedAtMs = (record?["modifiedAtMs"] as? NSNumber)?.doubleValue
+        code = (record?["code"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        message = (record?["error"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? fallback
+    }
+
+    var errorDescription: String? { message }
+
+    /// The page changed since the client last saw it (`editDesignPage` `stale`).
+    var isStale: Bool { code == "stale" }
+
+    /// What to show for any error a design call threw: the runtime's own
+    /// words without the transport prefix `APIError` puts in front of them.
+    static func text(_ error: Error) -> String {
+        if case APIError.serverError(let message) = error { return message }
+        return error.localizedDescription
+    }
+}
+
 extension MokunAPIService {
     func designPageHistory(ref: String, sessionId: String) async throws -> DesignPageHistory {
         let raw: Any?

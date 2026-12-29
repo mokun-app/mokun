@@ -54,9 +54,8 @@ import {
   useDesignGenerating
 } from "./use-design-live-views.js";
 import { type DesignHandoffPort, type DesignHandoffWorkspace } from "./use-design-handoff.js";
-import { stepHistory } from "./use-design-history-shortcut.js";
-import { applyModeLetter } from "./use-design-mode-shortcut.js";
 import { filmTransport } from "./design-film-transport.js";
+import { designFrameEvents } from "./design-frame-events.js";
 import { useDesignFrame, type DesignFrame, type DesignFramePort } from "./use-design-frame.js";
 import { useDesignRefine } from "./use-design-refine.js";
 import { useDesignStage } from "./use-design-stage.js";
@@ -105,6 +104,7 @@ export interface DesignPaneExtras {
 
 export interface DesignPreview {
   previewBar: JSX.Element | null;
+  closeBoard: () => void;
   pane: DesignPaneExtras;
   /** A run is going in the design's chat, and the runtime's line for it. */
   working: boolean;
@@ -258,14 +258,12 @@ export function useDesignPreview(input: {
   const working = selectGenerating(view);
   // Devices and zoom are this view's presentation (`contracts/design-preview-devices.json`).
   const { device, setDevice, zoom, setZoom, drawnLayout, drawnScale, onLayout } =
-    useDesignPresentation();
+    useDesignPresentation(project?.id ?? null);
   const zoomKey = (key: DesignPreviewZoomKey): void =>
     setZoom(zoomForAgentKey(key, zoom, drawnScale));
   const viewState = useDesignView();
   const boardView = useBoardView();
-
   const focusChat = useDesignChatRequests(sessionId, input.selectSession);
-
   // `input` brings the composer's `adoptReference` and `setProvisional`.
   const select = useDesignSelect({
     ...input,
@@ -281,7 +279,8 @@ export function useDesignPreview(input: {
     sessionId: page?.sessionId ?? null,
     pageRef: page?.ref ?? null,
     focusChat,
-    revision: view.stream.workspaceFilesRevision
+    revision: view.stream.workspaceFilesRevision,
+    working
   });
   const reloadLinked = useRef<() => void>(() => undefined);
   // A linked file shows no listed time: its own flushes load it again.
@@ -322,29 +321,29 @@ export function useDesignPreview(input: {
     draft,
     onPainted: moments.painted,
     syncEpoch: select.syncEpoch,
-    onPicked: (message) => {
-      motionMoments.capture();
-      picks.adoptPicked(message);
-    },
-    onSelectionEmptied: picks.selectionEmptied,
-    onDeselected: picks.deselected,
-    onPickRefused: picks.refuse,
-    onEscape: () => leaveFromFrame(),
-    onZoomKey: zoomKey,
-    onHistoryKey: (direction) => stepHistory(refine.history, direction),
-    onPageKey: (letter) => applyModeLetter(select.setMode, letter),
-    // A link shows the current file: an earlier version on screen ends with it.
-    onFollow: (ref) => {
-      waits.versions.showCurrent();
-      shown.follow(ref);
-    }
+    ...designFrameEvents({
+      select,
+      picks,
+      captureMoment: motionMoments.capture,
+      refine,
+      versions: waits.versions,
+      shown,
+      zoomKey,
+      escape: () => leaveFromFrame()
+    })
   });
-  const generating = useDesignGenerating(chatStore, project !== null, working, draft, frame.src);
+  const generating = useDesignGenerating(
+    chatStore,
+    project !== null,
+    working,
+    draft,
+    frame.src,
+    project?.design?.outputType
+  );
   refine.bindReload(frame.reload);
   motionMoments.track(frame.motion);
   reloadLinked.current = frame.reload;
   const versions = reloadAfterRestore(waits.versions, frame.reload, shown.linked);
-
   const overlay = useDesignOverlay({
     theme,
     select,
@@ -441,6 +440,7 @@ export function useDesignPreview(input: {
 
   return {
     previewBar,
+    closeBoard: board.close,
     pane: {
       frame: frameProps,
       previewContent,

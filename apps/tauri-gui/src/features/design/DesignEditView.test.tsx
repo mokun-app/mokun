@@ -41,17 +41,17 @@ describe("an image's sections", () => {
     image: { selector: "img", src: "a.png", objectFit: "fill" }
   };
 
-  it("shows Image first, then Spacing and More, with no Text and no Color", () => {
+  it("shows Image first, then Spacing, Corners and More options, with no Text and no Color", () => {
     const image = { replace: vi.fn(), setAlt: vi.fn(), busy: false };
     render(<DesignEditView mode="light" edit={editing({ target: picture })} image={image} />);
     const sections = screen.getAllByRole("region").map((node) => node.getAttribute("aria-label"));
-    expect(sections).toEqual(["Image", "Spacing", "More"]);
+    expect(sections).toEqual(["Image", "Spacing", "Corners", "More options"]);
     expect(screen.getByRole("button", { name: "Replace" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Picture fit" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Alt text" })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Text" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Color" })).toBeNull();
-    expect(screen.getByText("More")).toBeTruthy();
+    expect(screen.getByText("More options")).toBeTruthy();
   });
 });
 
@@ -94,9 +94,9 @@ describe("fields by element kind", () => {
     expect(screen.getByText("Type the text right in the page.")).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.getByRole("radiogroup", { name: "Alignment" })).toBeTruthy();
-    expect(screen.getByLabelText("Padding")).toBeTruthy();
+    expect(screen.getByLabelText("Inner spacing")).toBeTruthy();
     expect(screen.queryByLabelText("Gap")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    fireEvent.click(screen.getByRole("button", { name: "More options" }));
     expect(screen.getByLabelText("Gap")).toBeTruthy();
   });
 
@@ -110,9 +110,9 @@ describe("fields by element kind", () => {
     expect(screen.queryByLabelText("Font size")).toBeNull();
     expect(screen.queryByRole("radiogroup", { name: "Which color" })).toBeNull();
     expect(screen.getByRole("region", { name: "Color" })).toBeTruthy();
-    expect(screen.getByLabelText("Padding")).toBeTruthy();
-    expect(screen.getByLabelText("Margin")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.getByLabelText("Inner spacing")).toBeTruthy();
+    expect(screen.getByLabelText("Outer spacing")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "More options" }));
     expect(screen.getByLabelText("Corner radius")).toBeTruthy();
     expect(screen.getByLabelText("Gap")).toBeTruthy();
   });
@@ -201,5 +201,28 @@ describe("colors from the page", () => {
     fireEvent.change(screen.getByLabelText("Custom…"), { target: { value: "#0055ff" } });
     expect(tokened.setToken).toHaveBeenCalledWith("--accent", "#0055ff");
     expect(tokened.setStyle).not.toHaveBeenCalled();
+  });
+});
+
+describe("the two tiers", () => {
+  it("keeps More options open for the next element and the next start", () => {
+    localStorage.clear();
+    const first = render(<DesignEditView mode="light" edit={editing()} />);
+    expect(screen.queryByLabelText("Gap")).toBeNull();
+    expect(screen.getByLabelText("Corner radius")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /More options/ }));
+    expect(screen.getByLabelText("Gap")).toBeTruthy();
+    first.unmount();
+    view(editing());
+    expect(screen.getByLabelText("Gap")).toBeTruthy();
+    localStorage.clear();
+  });
+
+  it("turns the fields off for an element only Mokun can change and offers the sentence", () => {
+    render(<DesignEditView mode="light" edit={editing()} ask={vi.fn(async () => null)} />);
+    expect(screen.getByText(/only Mokun can change it/)).toBeTruthy();
+    expect(
+      (screen.getByLabelText("Corner radius").closest("fieldset") as HTMLFieldSetElement).disabled
+    ).toBe(true);
   });
 });

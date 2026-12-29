@@ -1,25 +1,40 @@
 import SwiftUI
 
 /// The picked element's fields in the page panel's Change tab: its name (and text), then the sections
-/// `DesignElementKind.sections` names — Text, Color, Spacing and "More", closed until opened. Changes
+/// `DesignElementKind.sections` names — Text, Color, Spacing, Corners and "More options", closed until opened
+/// and from then on open. Changes
 /// preview live and are written as the user goes (`DesignEditStore`); its text is typed in the page itself.
 /// Mirrors Tauri `DesignEditView.tsx`.
 struct DesignEditPanel: View {
     let store: DesignEditStore
+    /// The surface's selection: whether the element can be changed by hand, and the sentence for when not.
+    let selection: any DesignSelectBarModel
 
-    @State private var showsMore = false
+    @AppStorage(MokunDefaultsKey.designInspectorShowsMoreOptions) private var showsMore = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let target = store.target {
                 header(target)
                 let kind = DesignElementKind(target)
+                let unreachable = selection.select.isPickedUnreachable
+                if unreachable { askInstead }
                 MokunPanelStack {
-                    ForEach(kind.sections) { group in section(group, kind: kind) }
+                    ForEach(kind.sections) { group in section(group, kind: kind, unreachable: unreachable) }
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var askInstead: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(DesignElementReachText.line)
+                .font(MokunType.chrome(MokunType.caption))
+                .foregroundStyle(MokunTheme.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            DesignSelectionBarSentence(store: selection, pick: selection.select.pick, onSent: { selection.select.close() })
+        }
     }
 
     private func header(_ target: DesignEditTarget) -> some View {
@@ -39,15 +54,16 @@ struct DesignEditPanel: View {
     }
 
     @ViewBuilder
-    private func section(_ group: DesignEditGroup, kind: DesignElementKind) -> some View {
+    private func section(_ group: DesignEditGroup, kind: DesignElementKind, unreachable: Bool) -> some View {
         let fields = VStack(alignment: .leading, spacing: 14) {
             ForEach(group.fields, id: \.self) { control(for: $0, kind: kind) }
         }
+        .disabled(unreachable)
         switch group.section {
         case .more:
             MokunPanelSection {
                 MokunSectionHeader(
-                    title: String(localized: "More"),
+                    title: String(localized: "More options"),
                     isOpen: showsMore,
                     onToggle: { withAnimation(MokunMotion.standard) { showsMore.toggle() } }
                 )
@@ -57,6 +73,7 @@ struct DesignEditPanel: View {
         case .text: titled(String(localized: "Text"), fields)
         case .color: titled(String(localized: "Color"), fields)
         case .spacing: titled(String(localized: "Spacing"), fields)
+        case .corners: titled(String(localized: "Corners"), fields)
         }
     }
 

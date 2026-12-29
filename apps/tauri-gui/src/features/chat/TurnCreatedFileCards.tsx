@@ -4,7 +4,7 @@
  * Browser); a file the Canvas cannot show Opens with the default app when it is
  * a passive document and is otherwise only shown in its folder. Chat files
  * offer Download (native save dialog), working-folder writes the file
- * manager. A chat page the runtime lists exports for offers Share instead of
+ * manager. A chat page the runtime lists exports for offers Export instead of
  * Download: "Save as file" (its formats) and "Keep working in Mokun" (Open in
  * Design), the Canvas's menu. Labels fold to icons when the row is too narrow;
  * a failed action says so on the card (C5).
@@ -15,6 +15,7 @@ import { useState } from "react";
 import type { ArtifactEntry, ChatFileRoots } from "../../application/artifact-catalog.js";
 import type { TurnCreatedFile } from "../../application/turn-created-files.js";
 import { artifactKindIcon, artifactKindLabel } from "../../domain/artifact-kind.js";
+import { basename } from "../../domain/workspace-path.js";
 import { canOpenInCanvas, canOpenOutsideApp } from "../../domain/canvas-renderer.js";
 import {
   useCreatedFileShare,
@@ -49,13 +50,13 @@ export interface CreatedFileCardActions {
   openInBrowser: (diskPath: string, ref?: string) => Promise<void>;
   /** Shows the file in the OS file manager. */
   reveal: (diskPath: string) => Promise<void>;
-  /** Native save dialog + copy; resolves false when the user cancelled. */
-  download: (diskPath: string, displayName: string) => Promise<boolean>;
+  /** Native save dialog + copy; resolves the saved path, null when the user cancelled. */
+  download: (diskPath: string, displayName: string) => Promise<string | null>;
   /** Capability-plane reveal verb (Show in Finder / Explorer / Files). */
   revealLabel: string;
   /** Open in Design for the displayed chat's pages the runtime lists as openable. */
   openInDesign?: { port: OpenInDesignPort; sessionId: string };
-  /** Share for the chat's pages that have export formats; absent: the plain Download. */
+  /** Export for the chat's pages that have export formats; absent: the plain Download. */
   share?: CreatedFileShare;
 }
 
@@ -70,7 +71,7 @@ interface CardAction {
   label: string;
   glyph: string;
   prominent?: boolean;
-  /** A button of its own (Share's menu) instead of the plain one. */
+  /** A button of its own (Export's menu) instead of the plain one. */
   node?: JSX.Element;
   run: () => Promise<unknown> | void;
 }
@@ -94,7 +95,7 @@ function createdFileFailure(action: string, name: string): string {
   }
 }
 
-/** The card's buttons in order: Share (or Download / reveal), Browser, Open in Design, Open. */
+/** The card's buttons in order: Export (or Download / reveal), Browser, Open in Design, Open. */
 function createdFileActions(
   file: TurnCreatedFile,
   actions: CreatedFileCardActions,
@@ -109,7 +110,7 @@ function createdFileActions(
     run: () => actions.reveal(file.diskPath)
   };
   const first: CardAction = shareNode
-    ? { id: "share", ...uiAction("design.share"), node: shareNode, run: () => undefined }
+    ? { id: "export", ...uiAction("design.export"), node: shareNode, run: () => undefined }
     : file.inUserFolder
       ? reveal
       : {
@@ -146,6 +147,29 @@ function createdFileActions(
   return cardActions;
 }
 
+/** Runs a card's button; what it saved or why it failed is said under the card. */
+function useCardRun(displayName: string) {
+  const [failure, setFailure] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
+  const run = (action: CardAction): void => {
+    setFailure(null);
+    setSaved(null);
+    const fail = (): void => setFailure(createdFileFailure(action.id, displayName));
+    try {
+      void Promise.resolve(action.run())
+        .then((path) => {
+          if (action.id === "download" && typeof path === "string") {
+            setSaved(uiText("chat.createdFiles.downloaded", { name: basename(path) }));
+          }
+        })
+        .catch(fail);
+    } catch {
+      fail();
+    }
+  };
+  return { run, failure, saved };
+}
+
 function FileCard({
   mode,
   file,
@@ -158,7 +182,7 @@ function FileCard({
   units: readonly DesignPreviewUnit[];
 }): JSX.Element {
   const palette = paletteFor(mode);
-  const [failure, setFailure] = useState<string | null>(null);
+  const { run, failure, saved } = useCardRun(file.displayName);
   const design = useOpenInDesignTarget(mode, actions.openInDesign?.port);
   const [rowRef, rowWidth] = useElementWidth<HTMLDivElement>();
   const toDesign = file.canOpenInDesign ? actions.openInDesign : undefined;
@@ -178,15 +202,6 @@ function FileCard({
     cardActions.map((action) => action.label),
     rowWidth === null ? null : rowWidth - 220
   );
-  const run = (action: CardAction): void => {
-    setFailure(null);
-    const fail = (): void => setFailure(createdFileFailure(action.id, file.displayName));
-    try {
-      void Promise.resolve(action.run()).catch(fail);
-    } catch {
-      fail();
-    }
-  };
   const subtitle = file.inUserFolder
     ? `${artifactKindLabel(file.kind)} · ${folderName(file.path)}`
     : artifactKindLabel(file.kind);
@@ -263,13 +278,13 @@ function FileCard({
         >
           {failure ?? sharedCard.error}
         </span>
-      ) : sharedCard.notice ? (
+      ) : (saved ?? sharedCard.notice) ? (
         <span
           role="status"
           data-selectable=""
           style={{ ...sizeStyle("caption"), color: palette.inkMuted }}
         >
-          {sharedCard.notice}
+          {saved ?? sharedCard.notice}
         </span>
       ) : null}
     </section>

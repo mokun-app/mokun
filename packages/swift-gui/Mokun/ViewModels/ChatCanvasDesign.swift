@@ -49,6 +49,8 @@ final class ChatCanvasDesign {
     let select = DesignSelectStore()
     /// Edit mode of the bar's controls.
     let edits = DesignEditStore()
+    /// Elements dragged, spaced or resized on the page itself.
+    let direct = DesignDirectEditor()
     /// ⌘Z / ⇧⌘Z on the page, and the Undo / Redo rows.
     let history = DesignPageHistoryStore()
     /// A selection changed by one sentence.
@@ -81,6 +83,7 @@ final class ChatCanvasDesign {
             history.client = client
             quickEdit.client = client
             edits.client = client
+            direct.client = client
             select.client = client
         }
     }
@@ -89,8 +92,13 @@ final class ChatCanvasDesign {
         didSet {
             comments.preview = host
             edits.preview = host
+            direct.preview = host
             select.preview = host
+            host?.onDirectEdit = { [weak self] gesture in self?.direct.apply(gesture) }
             host?.onHistoryStep = { [weak self] step in self?.stepHistory(step) }
+            host?.onTextEdited = { [weak self] selector, text, runs in self?.edits.adoptInlineText(selector: selector, text: text, runs: runs) }
+            host?.onTyping = { [weak self] selector in self?.edits.beganTyping(selector: selector) }
+            host?.onTextDone = { [weak self] in self?.edits.textDone() }
         }
     }
     @ObservationIgnored private var page: DesignPreviewPage?
@@ -106,6 +114,8 @@ final class ChatCanvasDesign {
         select.comments = comments
         select.edits = edits
         select.quickEdit = quickEdit
+        direct.edits = edits
+        direct.select = select
         select.viewState = { [weak self] in self?.viewState ?? DesignViewState() }
     }
 
@@ -139,11 +149,13 @@ final class ChatCanvasDesign {
         purpose == .comment && armed && (isPicking || comments.pending != nil)
     }
 
-    var shownError: String? { error ?? comments.error ?? edits.error ?? history.error ?? quickEdit.error }
+    var shownError: String? { error ?? comments.error ?? edits.error ?? direct.error ?? history.error ?? quickEdit.error }
 
     func clearError() {
         error = nil
         comments.clearError()
+        edits.clearError()
+        direct.clearError()
         history.clearError()
         quickEdit.clearError()
     }
@@ -170,6 +182,7 @@ final class ChatCanvasDesign {
             error = nil
             stepNotice = nil
             quickEdit.reset()
+            direct.reset()
         }
         // A draft is no page yet: its pins, its edits and its history wait for the file.
         comments.setTarget(sessionId: drafting ? nil : next?.sessionId, path: drafting ? nil : next?.ref)

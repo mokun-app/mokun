@@ -91,6 +91,11 @@ struct DesignPanelPage: View {
 
     @ViewBuilder
     private func look(_ edits: DesignEditStore) -> some View {
+        if !edits.tokens.isEmpty {
+            Text("Whole page style")
+                .mokunTier(.title)
+                .accessibilityAddTraits(.isHeader)
+        }
         if !DesignColorChoice.swatches(edits.tokens).isEmpty {
             MokunPanelSection {
                 MokunSectionHeader(title: String(localized: "Look"))

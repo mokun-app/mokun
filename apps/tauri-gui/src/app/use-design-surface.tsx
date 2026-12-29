@@ -76,6 +76,35 @@ export interface DesignSurface {
   };
 }
 
+/** Picks a tab; Code opens only once the window's folder can host it. */
+function useSurfaceSelect(
+  shown: ClientSurface,
+  show: (surface: ClientSurface) => void,
+  codeEntry: { enter: () => Promise<boolean> } | undefined
+): (surface: ClientSurface) => void {
+  const shownSurface = useRef(shown);
+  shownSurface.current = shown;
+  const enteringCode = useRef(false);
+  return (surface) => {
+    if (surface !== "code" || !codeEntry || shownSurface.current === "code") {
+      show(surface);
+      return;
+    }
+    if (enteringCode.current) return;
+    enteringCode.current = true;
+    const startedOn = shownSurface.current;
+    void codeEntry
+      .enter()
+      .then((ready) => {
+        // Another tab picked meanwhile: the answer no longer applies.
+        if (ready && shownSurface.current === startedOn) show("code");
+      })
+      .finally(() => {
+        enteringCode.current = false;
+      });
+  };
+}
+
 export function useDesignSurface(input: {
   chatStore: ChatStore;
   view: ShellChatView;
@@ -131,7 +160,8 @@ export function useDesignSurface(input: {
     chatStore,
     folders: commands.designFolders,
     refreshProjects: commands.refreshProjects,
-    setShell
+    setShell,
+    open: { ...design, designTab: shell.designTab }
   });
 
   const workspaceDesign = useOpenInDesignTarget(shell.theme, openInDesign);
@@ -153,27 +183,7 @@ export function useDesignSurface(input: {
       })
     );
   };
-  const shownSurface = useRef(clientSurfaceOf(shell));
-  shownSurface.current = clientSurfaceOf(shell);
-  const enteringCode = useRef(false);
-  const selectSurface = (surface: ClientSurface): void => {
-    if (surface !== "code" || !input.codeEntry || shownSurface.current === "code") {
-      showSurface(surface);
-      return;
-    }
-    if (enteringCode.current) return;
-    enteringCode.current = true;
-    const startedOn = shownSurface.current;
-    void input.codeEntry
-      .enter()
-      .then((ready) => {
-        // Another tab picked meanwhile: the answer no longer applies.
-        if (ready && shownSurface.current === startedOn) showSurface("code");
-      })
-      .finally(() => {
-        enteringCode.current = false;
-      });
-  };
+  const selectSurface = useSurfaceSelect(clientSurfaceOf(shell), showSurface, input.codeEntry);
   const modeSwitch = (
     <SurfaceModeSwitcher
       mode={shell.theme}

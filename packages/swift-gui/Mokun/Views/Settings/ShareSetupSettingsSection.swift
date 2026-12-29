@@ -113,7 +113,7 @@ struct ShareSetupExportSheet: View {
             Button("Cancel", action: onClose)
                 .buttonStyle(MokunSecondaryButtonStyle())
                 .keyboardShortcut(.cancelAction)
-            Button(model.exportDestination == nil ? String(localized: "Export…") : String(localized: "Export")) { exportAction() }
+            Button(model.exportDestination == nil ? String(localized: "Export…") : MokunAction.designExport.text()) { exportAction() }
                 .buttonStyle(MokunPrimaryButtonStyle())
                 .disabled(model.isWorking || !model.hasSelection || model.undecidedCount > 0)
         }

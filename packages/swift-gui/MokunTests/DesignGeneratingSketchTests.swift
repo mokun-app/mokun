@@ -64,8 +64,39 @@ final class DesignGeneratingSketchTests: XCTestCase {
     }
 
     func testDimensionLabelsAreBareNumbers() {
-        for composition in Sketch.compositions {
-            for mark in composition.dimensions { XCTAssertNotNil(Int(mark.label), mark.label) }
+        for kind in Sketch.PageKind.allCases {
+            for mark in Sketch.compositions(for: kind).flatMap(\.dimensions) { XCTAssertNotNil(Int(mark.label), mark.label) }
+        }
+    }
+
+    // MARK: Kinds
+
+    private func shapes(_ kind: Sketch.PageKind) -> Set<String> {
+        Set(Sketch.compositions(for: kind).flatMap(\.primitives).map { "\($0.kind)" })
+    }
+
+    func testEachOutputTypeDrawsItsOwnKind() {
+        XCTAssertEqual(Sketch.PageKind(outputType: "app_mockup"), .screens)
+        XCTAssertEqual(Sketch.PageKind(outputType: "website"), .website)
+        XCTAssertEqual(Sketch.PageKind(outputType: "deck"), .slides)
+        XCTAssertEqual(Sketch.PageKind(outputType: "auto"), .unknown)
+        XCTAssertEqual(Sketch.PageKind(outputType: nil), .unknown)
+        XCTAssertTrue(shapes(.screens).contains("phone"))
+        for kind in Sketch.PageKind.allCases where kind != .screens { XCTAssertFalse(shapes(kind).contains("phone"), "\(kind)") }
+        for kind in Sketch.PageKind.allCases where kind != .dashboard { XCTAssertFalse(shapes(kind).contains("chart"), "\(kind)") }
+        for kind in Sketch.PageKind.allCases where kind != .object { XCTAssertFalse(shapes(kind).contains("cube"), "\(kind)") }
+    }
+
+    func testAnUnknownTypeClaimsNothing() {
+        XCTAssertTrue(shapes(.unknown).isSubset(of: ["bar", "block"]))
+    }
+
+    func testEveryKindStaysInsideTheSheet() {
+        for kind in Sketch.PageKind.allCases {
+            for t in samples(until: 30) {
+                let frame = Sketch.frame(at: t, seed: 1, kind: kind)
+                for item in frame.items { XCTAssertTrue(unit.contains(item.rect), "\(kind) t=\(t) \(item.rect)") }
+            }
         }
     }
 
@@ -138,7 +169,7 @@ final class DesignGeneratingSketchTests: XCTestCase {
     }
 
     func testNothingRestsOverAFullCycle() {
-        let cycle = Double(Sketch.compositions.count) * Sketch.segmentDuration
+        let cycle = Double(Sketch.compositions(for: .unknown).count) * Sketch.segmentDuration
         for seed in [0, 3] {
             var previous = Sketch.frame(at: 0, seed: seed)
             for t in stride(from: 0.25, through: cycle + Sketch.segmentDuration, by: 0.25) {
@@ -194,7 +225,7 @@ final class DesignGeneratingSketchTests: XCTestCase {
     }
 
     func testTheCycleLoops() {
-        let count = Sketch.compositions.count
+        let count = Sketch.compositions(for: .unknown).count
         for seed in seeds {
             XCTAssertEqual(Sketch.composition(at: 2, seed: seed), Sketch.composition(at: 2 + count, seed: seed))
             XCTAssertEqual(Sketch.composition(at: -1, seed: seed), Sketch.composition(at: count - 1, seed: seed))

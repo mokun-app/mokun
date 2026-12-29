@@ -67,7 +67,7 @@ final class MokunActionsContractTests: XCTestCase {
     func testToggleStateSelectsTheOnWording() {
         XCTAssertEqual(MokunAction.paneFill.label(isOn: true).key, "Show the chat")
         XCTAssertEqual(MokunAction.paneFill.label(isOn: false).key, "Fill the window")
-        XCTAssertEqual(MokunAction.designShare.label(isOn: true).key, "Share")
+        XCTAssertEqual(MokunAction.designExport.label(isOn: true).key, "Export")
     }
 }
 
@@ -119,6 +119,7 @@ final class MokunBarsContractTests: XCTestCase {
         let compactBelow: Double
         let fold: [Step]
         let foldForm: [String: String]?
+        let foldInto: [String: String]?
         let cases: [Case]
     }
 
@@ -184,6 +185,7 @@ final class MokunBarsContractTests: XCTestCase {
             XCTAssertEqual(table.fold.map(\.id), bar.fold.map(\.id), "\(id) fold order")
             XCTAssertEqual(table.fold.map(\.below), bar.fold.map(\.below), "\(id) fold widths")
             XCTAssertEqual(table.foldForm, bar.foldForm ?? [:], "\(id) fold forms")
+            XCTAssertEqual(table.foldInto, bar.foldInto ?? [:], "\(id) fold hosts")
         }
     }
 
@@ -224,9 +226,18 @@ final class MokunBarsContractTests: XCTestCase {
         let bar = MokunBar.designPreview
         XCTAssertEqual(
             DesignOverflowMenu.rowIds(folded: ["device", "design.present"], present: []),
-            ["device", "design.present", MokunAction.pageReload.id])
+            ["device", "design.present", "design.toChat", "design.toCode", MokunAction.pageReload.id])
         XCTAssertEqual(
             DesignOverflowMenu.rowIds(folded: [], present: ["notes", "addToLibrary"]), bar.overflow)
+    }
+
+    func testAFoldedDeviceControlHeadsTheZoomMenuUntilTheZoomFoldsToo() {
+        let bar = MokunBar.designPreview
+        let narrow = bar.resolve(width: 799, present: ["device"])
+        XCTAssertEqual(narrow.folded, ["device"])
+        XCTAssertEqual(bar.overflowFolded(narrow), [])
+        let narrowest = bar.resolve(width: 639, present: ["device"])
+        XCTAssertEqual(bar.overflowFolded(narrowest), ["device", "zoom", "design.present"])
     }
 
     func testTheModesLoseTheirWordsBeforeTheButtonsDo() {
@@ -236,6 +247,44 @@ final class MokunBarsContractTests: XCTestCase {
         XCTAssertFalse(bar.resolve(width: 959, present: []).iconsOnly)
         XCTAssertFalse(bar.resolve(width: nil, present: []).modesIconsOnly)
         XCTAssertFalse(MokunBar.canvasPage.resolve(width: 100, present: []).modesIconsOnly)
+    }
+}
+
+/// The Design bar's two questions: is there a design to act on, and does a device choice mean anything.
+@MainActor
+final class DesignBarGateTests: XCTestCase {
+    func testNothingCanBeActedOnBeforeTheFirstPageOfOnesOwn() {
+        XCTAssertNotNil(DesignBarGate.reason(hasPage: false))
+        XCTAssertNil(DesignBarGate.reason(hasPage: true))
+    }
+
+    func testFixedCanvasesOfferNoDevice() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contracts/design-preview-devices.json")
+        let contract = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        XCTAssertEqual(
+            Set(try XCTUnwrap(contract["fixedCanvasMedia"] as? [String])), DesignDeviceChoice.fixedCanvasMedia)
+        for medium in DesignDeviceChoice.fixedCanvasMedia {
+            XCTAssertFalse(DesignDeviceChoice.applies(medium: medium, unitKind: .page, device: "fit"), medium)
+        }
+        XCTAssertFalse(DesignDeviceChoice.applies(medium: nil, unitKind: .deck, device: "fit"))
+        XCTAssertTrue(DesignDeviceChoice.applies(medium: "website", unitKind: .film, device: "fit"))
+        XCTAssertTrue(DesignDeviceChoice.applies(medium: nil, unitKind: nil, device: "fit"))
+        XCTAssertTrue(DesignDeviceChoice.applies(medium: "document", unitKind: .page, device: "phone"))
+    }
+
+    func testEveryExportFormatSaysWhatItIsFor() {
+        let purposes = DesignExportFormat.allCases.map(\.purpose)
+        XCTAssertFalse(purposes.contains(""))
+        XCTAssertEqual(Set(purposes).count, purposes.count)
+    }
+
+    func testTheZoomMenuIsTitledWithHowLargeThePageIsDrawn() {
+        XCTAssertEqual(DesignZoomMenu.title(zoom: .scale(1.5), shownZoom: nil), DesignCanvasZoom.percent(1.5))
+        XCTAssertEqual(
+            DesignZoomMenu.title(zoom: .fit, shownZoom: 0.64), DesignPreviewDevice.title(device: "fit", zoom: 0.64))
     }
 }
 

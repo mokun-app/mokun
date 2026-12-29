@@ -42,14 +42,14 @@ extension MokunAPIService {
         return envelope.result?.sessions ?? []
     }
 
-    nonisolated static func listSessionsParams(allProjects: Bool) -> [String: Any] {
-        allProjects ? ["scope": "all"] : [:]
+    nonisolated static func listSessionsParams(allProjects: Bool, includeDesigns: Bool = false) -> [String: Any] {
+        allProjects ? ["scope": "all", "includeDesigns": includeDesigns] : [:]
     }
 
     /// `allProjects` lists the chats of every chat project in one call (the Chat tab's tree); without it the
-    /// runtime lists the focused project's.
-    func listSessions(allProjects: Bool = false) async throws -> [SessionSummary] {
-        let data = try await performActionData(method: "listSessions", params: Self.listSessionsParams(allProjects: allProjects))
+    /// runtime lists the focused project's. Design chats are listed only with `includeDesigns`.
+    func listSessions(allProjects: Bool = false, includeDesigns: Bool = false) async throws -> [SessionSummary] {
+        let data = try await performActionData(method: "listSessions", params: Self.listSessionsParams(allProjects: allProjects, includeDesigns: includeDesigns))
         return try await decodeSessionsResult(data)
     }
 

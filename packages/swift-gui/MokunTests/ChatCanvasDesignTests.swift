@@ -65,6 +65,15 @@ final class ChatCanvasDesignTests: XCTestCase {
         XCTAssertNotNil(design.comments.pending)
     }
 
+    func testAGestureOnThePageIsWritten() async throws {
+        let (design, client, host) = tools(offersEditing: true)
+        let gesture = DesignDirectEdit(edit: ["kind": "spacing", "selector": "#cta", "margin": ["top": "24px"]], selection: [])
+        host.onDirectEdit?(gesture)
+        for _ in 0..<100 where design.direct.isWriting { await Task.yield() }
+        XCTAssertEqual(client.edited.map(\.edit), [.direct(gesture)])
+        XCTAssertNil(design.shownError)
+    }
+
     func testACommentToolPickOpensTheBarWithItsCommentOpen() throws {
         let (design, _, host) = tools(offersEditing: true)
         let pick = try XCTUnwrap(DesignPreviewAgentFixture.pick(purpose: "edit"))

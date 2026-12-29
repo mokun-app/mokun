@@ -255,6 +255,17 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")("sticky edit mode 
     expect(await messages(page, "picked")).toHaveLength(1);
     expect(await page.evaluate("window.clicks")).toBe(1);
   });
+  it("says textTyping as soon as the element takes the user's keys", async () => {
+    const page = await openPage();
+    if (!page) return;
+    await host(page, { type: "setMode", mode: "edit", sticky: true });
+    await host(page, { type: "setSelection", selector: "#leaf" });
+    await host(page, { type: "setTextEditing", selector: "#leaf" });
+    expect(await messages(page, "textTyping")).toHaveLength(0);
+    await page.keyboard.press("Enter");
+    expect((await messages(page, "textTyping")).at(-1)).toMatchObject({ selector: "#leaf" });
+  });
+
   it("sends textDone on Enter and Tab while typing and writes no line break", async () => {
     const page = await openPage();
     if (!page) return;

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { INITIAL_APP_SHELL, type AppShellState } from "../application/app-shell-store.js";
 import type { ChatStore } from "../application/chat-store.js";
-import { useOpenInDesign } from "./use-open-in-design.js";
+import { showOwnDesignPage, useOpenInDesign } from "./use-open-in-design.js";
 
 function setup(result: unknown, createResult: unknown = { success: true }) {
   const executeRaw = vi.fn(async (method: string) => ({
@@ -124,5 +124,42 @@ describe("useOpenInDesign", () => {
       error: "The project could not be created: Name is taken"
     });
     expect(h.refreshProjects).not.toHaveBeenCalled();
+  });
+});
+
+describe("showOwnDesignPage", () => {
+  const page = (ref: string) => ({
+    sessionId: "chat-1",
+    ref,
+    absolutePath: `/x/${ref}`,
+    modifiedAt: 1
+  });
+  const units = [
+    {
+      sessionId: "chat-1",
+      unit: "artifacts/shop",
+      modifiedAt: 1,
+      pages: [page("artifacts/shop/home.html"), page("artifacts/shop/cart.html")]
+    }
+  ];
+  const target = { sessionId: "chat-1", ref: "artifacts/shop/cart.html", pageName: "cart.html" };
+  const open = (designTab = true) => ({
+    designTab,
+    units,
+    selectPage: vi.fn(),
+    closeBoard: vi.fn()
+  });
+
+  it("shows a page of the open design instead of asking where it goes", () => {
+    const at = open();
+    expect(showOwnDesignPage(at, target)).toBe(true);
+    expect(at.closeBoard).toHaveBeenCalled();
+    expect(at.selectPage).toHaveBeenCalledWith(expect.stringContaining("cart.html"));
+  });
+
+  it("leaves any other page, and any page outside the Design tab, to the dialog", () => {
+    expect(showOwnDesignPage(open(), { ...target, sessionId: "chat-2" })).toBe(false);
+    expect(showOwnDesignPage(open(false), target)).toBe(false);
+    expect(showOwnDesignPage(open(), { workspace: true, pageName: "shop" })).toBe(false);
   });
 });

@@ -36,6 +36,13 @@ struct DesignPreviewTarget: Equatable {
     /// A deck page's one-based slide address (the second view of a presenter shows the next slide).
     var slide: Int? = nil
 
+    /// The same file, written again.
+    func isNewWrite(of other: DesignPreviewTarget) -> Bool {
+        var same = other
+        same.modifiedAt = modifiedAt
+        return self == same && draftRevision == nil && modifiedAt > other.modifiedAt
+    }
+
     var url: URL? {
         DesignPreviewRoute.pageURL(sessionId: sessionId, ref: ref, version: version, draftRevision: draftRevision, slide: slide)
     }

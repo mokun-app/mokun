@@ -74,7 +74,7 @@ export async function flushDrafts(input: {
   write: (change: DesignEditRequest) => Promise<DesignEditAnswer>;
   onLanded: (written: WrittenDrafts) => void;
   startTiming?: (changes: readonly DesignEditRequest[]) => DesignMomentTicket | undefined;
-}): Promise<{ ok: true } | { ok: false; error: string }> {
+}): Promise<{ ok: true } | { ok: false; error: string; refused?: boolean }> {
   const { record } = input;
   const changes = pendingOf(input.snapshot, record.written);
   if (changes.length === 0) return { ok: true };
@@ -90,8 +90,11 @@ export async function flushDrafts(input: {
     input.onLanded(record.written);
   }
   if (result.error === null) return { ok: true };
+  // Typed words stay where the user can read them; anything else refused is taken off the page.
+  const keepsWords = changes.some((change) => change.kind === "text");
   return {
     ok: false,
+    ...(result.refused && !keepsWords ? { refused: true } : {}),
     error:
       result.written.length > 0
         ? uiText("design.edit.partlySaved", { reason: result.error })

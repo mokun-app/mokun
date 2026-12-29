@@ -138,3 +138,19 @@ export function zoomForAgentKey(
   if (key === "in" || key === "out") return steppedZoom(zoom, key === "in", effective);
   return "fit";
 }
+
+/** Page media drawn on a fixed canvas (`fixedCanvasMedia` in `contracts/design-preview-devices.json`). */
+export const FIXED_CANVAS_MEDIA: readonly string[] = ["deck", "document", "resume", "animation"];
+
+/**
+ * Whether choosing a phone, tablet or desktop changes what is seen (Mac `DesignDeviceChoice`).
+ * A chosen device keeps its control whatever the page is, so it can be taken back.
+ */
+export function deviceChoiceApplies(
+  medium: string | undefined,
+  unitKind: string | undefined,
+  device: DesignDevice
+): boolean {
+  if (device !== "fit") return true;
+  return unitKind !== "deck" && !FIXED_CANVAS_MEDIA.includes(medium ?? "");
+}

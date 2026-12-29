@@ -42,7 +42,7 @@ export function useDesignRefine(input: {
   working: boolean;
   /** An earlier version or a draft is on screen: nothing acts on the page. */
   blocked: boolean;
-  select: Pick<DesignSelect, "selection" | "reselect" | "done">;
+  select: Pick<DesignSelect, "selection" | "unreachable" | "reselect" | "done">;
   edits: Pick<
     DesignEdit,
     | "mode"
@@ -90,7 +90,7 @@ export function useDesignRefine(input: {
 
   const direct = useDesignDirectEdit({
     page,
-    selected: select.selection !== null,
+    selected: select.selection !== null && !select.unreachable,
     typing: edits.typing,
     blocked: input.blocked,
     write: edits.directEdit,

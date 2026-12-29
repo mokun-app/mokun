@@ -29,7 +29,7 @@ function cardActions(overrides: Partial<CreatedFileCardActions> = {}): CreatedFi
     openWithSystem: vi.fn().mockResolvedValue(undefined),
     openInBrowser: vi.fn().mockResolvedValue(undefined),
     reveal: vi.fn().mockResolvedValue(undefined),
-    download: vi.fn().mockResolvedValue(true),
+    download: vi.fn().mockResolvedValue("onepager copy.html"),
     revealLabel: "Show in Finder",
     ...overrides
   };
@@ -46,6 +46,21 @@ describe("TurnCreatedFileCards", () => {
     expect(actions.openInBrowser).toHaveBeenCalledWith(onepager.diskPath, onepager.path);
     fireEvent.click(screen.getByRole("button", { name: "Download onepager.html" }));
     expect(actions.download).toHaveBeenCalledWith(onepager.diskPath, "onepager.html");
+  });
+
+  it("confirms a saved copy by its name, and says nothing after a cancelled dialog", async () => {
+    const download = vi.fn().mockResolvedValueOnce(null).mockResolvedValue("onepager copy.html");
+    render(
+      <TurnCreatedFileCards mode="light" files={[onepager]} actions={cardActions({ download })} />
+    );
+    const save = screen.getByRole("button", { name: "Download onepager.html" });
+    fireEvent.click(save);
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("status")).toBeNull();
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toContain("onepager copy.html")
+    );
   });
 
   it("shows a working-folder write in the Canvas and reveals it", () => {
@@ -135,7 +150,7 @@ describe("TurnCreatedFileCards", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
-  describe("Share", () => {
+  describe("Export", () => {
     const listed = {
       sessionId: "s1",
       unit: "skill_output",
@@ -180,7 +195,7 @@ describe("TurnCreatedFileCards", () => {
           actions={actions}
         />
       );
-      fireEvent.click(await screen.findByRole("button", { name: "Share onepager.html" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Export onepager.html" }));
       const menu = screen.getByRole("menu");
       expect(
         within(menu)
@@ -193,7 +208,7 @@ describe("TurnCreatedFileCards", () => {
       ]);
       expect(within(menu).getByText("Save as file")).toBeTruthy();
       expect(within(menu).getByText("Keep working in Mokun")).toBeTruthy();
-      // Share replaces Download and the separate Open in Design button.
+      // Export replaces Download and the separate Open in Design button.
       expect(screen.queryByRole("button", { name: "Download onepager.html" })).toBeNull();
       expect(screen.queryByRole("button", { name: "Open in Design onepager.html" })).toBeNull();
       fireEvent.click(within(menu).getByRole("menuitem", { name: "PDF" }));
@@ -212,7 +227,7 @@ describe("TurnCreatedFileCards", () => {
       const { actions } = shareActions([]);
       render(<TurnCreatedFileCards mode="light" files={[onepager]} actions={actions} />);
       expect(screen.getByRole("button", { name: "Download onepager.html" })).toBeTruthy();
-      expect(screen.queryByRole("button", { name: "Share onepager.html" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Export onepager.html" })).toBeNull();
     });
   });
 

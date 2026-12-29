@@ -1,8 +1,9 @@
 // DesignDeckStrip.swift
 // The slide strip beside a deck page in the Design preview: the page's slides
 // (`getDesignDeckNotes`), read again when the page was written, and the order
-// math of a reorder. A reorder is the page's own direct edit (kind `reorder`)
-// on two slide selectors: slides are siblings in the deck stage.
+// math of a reorder, a delete and a duplicate. A reorder is the page's own
+// direct edit (kind `reorder`) on two slide selectors: slides are siblings in
+// the deck stage. Delete and duplicate are the edit kind `slides`.
 
 import Foundation
 import Observation
@@ -53,7 +54,7 @@ enum DeckSlideOrder {
     /// previous one is written and the strip has read the new order.
     static func pendingReason(writing: Bool, reading: Bool) -> String? {
         guard writing || reading else { return nil }
-        return String(localized: "The previous move is still being saved", comment: "Design: why a slide cannot be moved yet")
+        return String(localized: "The previous change is still being saved", comment: "Design: why the slides cannot be changed yet")
     }
 
     /// Where the slide that stood at `index` stands once `move` is applied to a deck of `count` slides.
@@ -83,6 +84,45 @@ enum DeckSlideOrder {
     }
 }
 
+/// Delete or duplicate of whole slides, speaker notes included.
+enum DeckSlideChange: String {
+    case delete, duplicate
+
+    /// The slides an action on `slide` (nil: from the keyboard) takes: the selection when the action
+    /// is on a selected slide or from the keyboard, else that slide, else the one the strip stands on.
+    static func targets(
+        at slide: DeckSlideNotes?, selection: Set<Int>, current: Int?, in slides: [DeckSlideNotes]
+    ) -> [DeckSlideNotes] {
+        if let slide, !selection.contains(slide.index) { return [slide] }
+        if !selection.isEmpty { return slides.filter { selection.contains($0.index) } }
+        return slides.filter { $0.index == current }
+    }
+
+    /// Why these slides cannot be deleted; nil when they can.
+    static func keepsOneReason(removing: Int, of count: Int) -> String? {
+        removing < count ? nil : String(localized: "A deck keeps at least one slide", comment: "Design: why the slide cannot be deleted")
+    }
+
+    /// The slide to show once the change is written: after a delete the one the reader was on, or the
+    /// next survivor; after a duplicate the first copy.
+    func slideToShow(taking targets: [DeckSlideNotes], reading: Int?, count: Int) -> Int? {
+        let indices = targets.map(\.index)
+        switch self {
+        case .duplicate:
+            return indices.max().map { $0 + 1 }
+        case .delete:
+            return reading.map { shown in
+                max(0, min(shown - indices.filter { $0 < shown }.count, count - indices.count - 1))
+            }
+        }
+    }
+
+    /// The edit `editDesignPage` takes.
+    func edit(for targets: [DeckSlideNotes]) -> DesignDirectEdit {
+        DesignDirectEdit(edit: ["kind": "slides", "action": rawValue, "selectors": targets.map(\.selector)], selection: [])
+    }
+}
+
 @MainActor
 @Observable
 final class DesignDeckStrip {
@@ -93,6 +133,10 @@ final class DesignDeckStrip {
     private(set) var isReading = false
     /// The slides a Command- or Shift-click gathered, by `DeckSlideNotes.index`; a drag of one moves them all.
     private(set) var selection: Set<Int> = []
+    /// The slide a click or an arrow key chose that the page has not reported yet.
+    var cursor: Int?
+    /// A change waits for earlier drafts before it is written: the slides' selectors must hold until then.
+    var isPreparing = false
     /// The slides' pictures, by slide hash.
     let thumbnails = DeckThumbnailLoader()
     /// A read finished and the slides are the file's now.
@@ -111,6 +155,7 @@ final class DesignDeckStrip {
         task?.cancel()
         if !target.samePage(as: page) { slides = [] }
         selection = []
+        cursor = nil
         page = target
         thumbnails.use(page: target, client: client)
         loadedStamp = modifiedAt
@@ -151,6 +196,7 @@ final class DesignDeckStrip {
 
     func clear() {
         selection = []
+        cursor = nil
         task?.cancel()
         slides = []
         page = nil

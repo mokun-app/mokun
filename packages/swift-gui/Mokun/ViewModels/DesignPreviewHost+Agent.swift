@@ -1,3 +1,4 @@
+import WebKit
 import MokunGUIKit
 import Foundation
 
@@ -32,6 +33,9 @@ extension DesignPreviewHost {
             forgetMotion()
             selection = nil
             textEditing = nil
+            isTyping = false
+            heldTarget = nil
+            savedCSS = nil
             previewCSS = nil
             previewAttributes = nil
             markers = []
@@ -66,6 +70,10 @@ extension DesignPreviewHost {
             guard textEditing?.selector == selector else { return }
             textEditing = runs.map { DesignTextEditing(selector: selector, runs: $0) } ?? DesignTextEditing(selector: selector, text: text)
             onTextEdited?(selector, text, runs)
+        case .textTyping(let selector):
+            guard textEditing?.selector == selector else { return }
+            isTyping = true
+            onTyping?(selector)
         case .textDone(let selector):
             guard textEditing?.selector == selector else { return }
             setTextEditing(nil)
@@ -110,5 +118,27 @@ extension DesignPreviewHost {
             guard !awaitingCommit else { return }
             adoptMotion(state)
         }
+    }
+}
+
+/// The page agent's content world. The DOM is shared with the page, its
+/// JavaScript globals and message handlers are not: page script can neither
+/// reach the agent nor post as it (pick, ready, escape …). The agent is the
+/// embedded copy of the runtime's bundle; the copy the route injects into the
+/// page's own world finds no handler there and does nothing.
+@MainActor
+enum DesignPreviewAgentWorld {
+    static let world = WKContentWorld.world(name: "mokun.design-preview-agent")
+
+    static func install(in configuration: WKWebViewConfiguration, handler: WKScriptMessageHandler) {
+        let controller = configuration.userContentController
+        controller.add(handler, contentWorld: world, name: designPreviewAgentChannel)
+        controller.addUserScript(WKUserScript(
+            source: designPreviewAgentSource, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: world
+        ))
+    }
+
+    static func remove(from controller: WKUserContentController) {
+        controller.removeScriptMessageHandler(forName: designPreviewAgentChannel, contentWorld: world)
     }
 }

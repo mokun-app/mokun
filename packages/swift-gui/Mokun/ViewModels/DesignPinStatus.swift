@@ -13,15 +13,17 @@ enum DesignPinStatus: Equatable {
     case sent
     /// Sent, and the turn that carries it is generating now.
     case working
+    /// Sent, and its message waits behind the turn that is running.
+    case queued
     case resolved
 
-    init(_ pin: DesignPin, working: Bool = false) {
+    init(_ pin: DesignPin, working: Bool = false, queued: Bool = false) {
         if pin.resolved {
             self = .resolved
         } else if pin.sentAt == nil {
             self = .note
         } else {
-            self = working ? .working : .sent
+            self = queued ? .queued : working ? .working : .sent
         }
     }
 
@@ -30,6 +32,7 @@ enum DesignPinStatus: Equatable {
         case .note: String(localized: "Note")
         case .sent: String(localized: "Sent")
         case .working: String(localized: "Mokun is working on this")
+        case .queued: String(localized: "Waiting for Mokun to finish")
         case .resolved: String(localized: "Resolved")
         }
     }

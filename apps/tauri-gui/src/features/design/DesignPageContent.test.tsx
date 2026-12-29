@@ -31,17 +31,17 @@ describe("DesignPageSelection", () => {
     const sections = screen
       .getAllByRole("region")
       .map((region) => region.getAttribute("aria-label"));
-    expect(sections).toEqual(["Text", "Color", "Spacing", "More"]);
+    expect(sections).toEqual(["Text", "Color", "Spacing", "Corners", "More options"]);
     expect(screen.getByRole("button", { name: "Bold" })).toBeTruthy();
     expect(screen.getByLabelText("Alignment")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Keep" })).toBeNull();
   });
 
-  it("keeps corner radius, gap and layout behind a closed More", () => {
+  it("shows the corner radius and keeps gap and layout behind a closed More options", () => {
     render(<DesignPageSelection mode="light" edit={edit({ target })} />);
-    expect(screen.queryByLabelText("Corner radius")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "More" }));
     expect(screen.getByLabelText("Corner radius")).toBeTruthy();
+    expect(screen.queryByLabelText("Gap")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "More options" }));
     expect(screen.getByLabelText("Gap")).toBeTruthy();
   });
 

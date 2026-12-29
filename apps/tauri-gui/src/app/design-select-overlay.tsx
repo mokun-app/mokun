@@ -77,6 +77,7 @@ function pickOverlay(input: Parameters<typeof designPageOverlay>[0]): Overlay | 
         image={bar.image}
         comment={pinFormFor(comments, anchor, bar.moments)}
         quickEdit={select.quickEdit}
+        unreachable={select.unreachable}
         hidden={busy(anchor.selector)}
         onClose={select.done}
       />
