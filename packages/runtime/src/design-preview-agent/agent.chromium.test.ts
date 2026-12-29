@@ -4,7 +4,7 @@
  * page, pins / selection / preview styles draw, keys and scroll report.
  */
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Browser, Page } from "playwright";
 import { loadPlaywrightModule } from "../tools/browser-verify/playwright.js";
@@ -443,6 +443,30 @@ describe.skipIf(process.env.MOKUN_SKIP_BROWSER_TESTS === "1")(
         "getComputedStyle(document.getElementById('mokun-pane-markers').shadowRoot.querySelector('.m')).display"
       );
       expect(shown).not.toBe("none");
+    }, 30_000);
+
+    it("hides the pin of an element on an app screen that is out of sight, and shows it once the screen is in", async () => {
+      const page = await openAgentPage(
+        `<style>
+           #phone { position: relative; width: 300px; height: 500px; overflow: hidden; }
+           #detail { position: absolute; inset: 0; transform: translateX(100%); transition: transform 80ms; }
+           #detail.in { transform: none; }
+         </style>
+         <div id="phone"><section id="detail"><p id="price">Free</p></section></div>`
+      );
+      if (!page) return;
+      await host(page, { type: "setMarkers", markers: [{ n: 1, selector: "#price" }] });
+      const outline = () =>
+        page.evaluate(`(() => {
+          const el = document.getElementById('mokun-pane-markers').shadowRoot.querySelector('.o');
+          return { display: getComputedStyle(el).display, left: el.style.left };
+        })()`) as Promise<{ display: string; left: string }>;
+      expect((await outline()).display).toBe("none");
+      await page.evaluate("document.getElementById('detail').className = 'in'");
+      const at = await page.evaluate(
+        "document.getElementById('phone').getBoundingClientRect().left + 'px'"
+      );
+      await vi.waitFor(async () => expect(await outline()).toEqual({ display: "block", left: at }));
     }, 30_000);
 
     it("ignores clicks and keys a page script dispatches", async () => {

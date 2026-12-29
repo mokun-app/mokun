@@ -86,22 +86,56 @@ function findPinned(
   return null;
 }
 
-/** Put each pin and outline on its element's box; a pin without a box is hidden. */
+interface VisibleBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+ * The part of an element's box its ancestors leave in sight, or null: an app's other screen waits beside the
+ * phone, a list row scrolled away lies outside its list. An ancestor the element is not laid out in cuts nothing.
+ */
+function visibleBox(el: Element): VisibleBox | null {
+  const full = el.getBoundingClientRect();
+  const box = { left: full.left, top: full.top, right: full.right, bottom: full.bottom };
+  if (full.width + full.height === 0) return null;
+  const own = getComputedStyle(el);
+  if (own.visibility === "hidden") return null;
+  let position = own.position;
+  for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
+    const style = getComputedStyle(up);
+    const moved = style.transform !== "none";
+    if (position === "fixed" && !moved) continue;
+    if (position === "absolute" && !moved && style.position === "static") continue;
+    position = style.position;
+    if (style.overflowX === "visible" && style.overflowY === "visible") continue;
+    const edge = up.getBoundingClientRect();
+    box.left = Math.max(box.left, edge.left);
+    box.top = Math.max(box.top, edge.top);
+    box.right = Math.min(box.right, edge.right);
+    box.bottom = Math.min(box.bottom, edge.bottom);
+    if (box.right <= box.left || box.bottom <= box.top) return null;
+  }
+  return box;
+}
+
+/** Put each pin and outline on what is in sight of its element; a pin whose element is out of sight is hidden. */
 function placeMarkers(
   items: readonly MarkerItem[],
   find: (selector: string) => Element | null
 ): void {
   for (const { marker, outline, badge } of items) {
     const el = find(marker.selector);
-    const box = el ? el.getBoundingClientRect() : null;
-    const shown = !!box && box.width + box.height > 0;
-    outline.style.display = badge.style.display = shown ? "" : "none";
-    if (!box || !shown) continue;
+    const box = el ? visibleBox(el) : null;
+    outline.style.display = badge.style.display = box ? "" : "none";
+    if (!box) continue;
     Object.assign(outline.style, {
       left: box.left + "px",
       top: box.top + "px",
-      width: box.width + "px",
-      height: box.height + "px"
+      width: box.right - box.left + "px",
+      height: box.bottom - box.top + "px"
     });
     Object.assign(badge.style, {
       left: Math.max(0, box.right - 10) + "px",
@@ -111,7 +145,7 @@ function placeMarkers(
 }
 
 /**
- * Run `place` after scrolling, resizing and DOM changes, at most once a frame;
+ * Run `place` after scrolling, resizing, DOM changes and the end of a movement, at most once a frame;
  * `changed` runs on a DOM change before it. Returns the undo.
  */
 function followPage(place: () => void, changed: () => void): () => void {
@@ -126,6 +160,8 @@ function followPage(place: () => void, changed: () => void): () => void {
   };
   addEventListener("scroll", schedule, true);
   addEventListener("resize", schedule);
+  addEventListener("transitionend", schedule, true);
+  addEventListener("animationend", schedule, true);
   const observer = new MutationObserver(() => {
     changed();
     schedule();
@@ -140,6 +176,8 @@ function followPage(place: () => void, changed: () => void): () => void {
     observer.disconnect();
     removeEventListener("scroll", schedule, true);
     removeEventListener("resize", schedule);
+    removeEventListener("transitionend", schedule, true);
+    removeEventListener("animationend", schedule, true);
     if (frame) cancelAnimationFrame(frame);
   };
 }
