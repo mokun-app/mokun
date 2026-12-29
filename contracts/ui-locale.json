@@ -9,6 +9,7 @@
   "localizedActionMethods": [
     "fetchOlderMessages",
     "fetchMessageDetails",
+    "fetchSubAgentChat",
     "fetchTurnDetails",
     "getThinkingVariants",
     "getDesignPack"

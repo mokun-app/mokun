@@ -17,7 +17,11 @@ import {
 import type { ProviderUsageReport } from "../turn/provider-limits/usage-ledger.js";
 import type { ServingClass } from "../task-harness/task-harness-types.js";
 import { formatParentMessage, pruneSubAgentMessages } from "./sub-agent-executor-helpers.js";
-import { resolveTurnToolCalls, streamSubAgentTurn } from "./sub-agent-executor-stream.js";
+import {
+  resolveTurnToolCalls,
+  streamSubAgentTurn,
+  type ResolvedTurnCalls
+} from "./sub-agent-executor-stream.js";
 import {
   buildTurnBudgetSpentNudge,
   buildTruncatedWriteRecoveryMessage,
@@ -176,7 +180,7 @@ export async function driveSubAgentTurns(
 
   while (progress.turnCount < setup.maxTurns && !config.abortSignal?.aborted) {
     progress.turnCount++;
-    enqueueInbox(session);
+    enqueueInbox(session, onEvent);
     compactHistory(session, setup);
     const messages = session.messages;
 
@@ -191,7 +195,7 @@ export async function driveSubAgentTurns(
     const resolved = resolveTurnToolCalls(acc, messages, setup, progress.turnCount);
     const { content, assistantReasoningContent } = resolved;
     let toolCalls = resolved.toolCalls;
-    reportTurn(toolCalls, content, turnUsage, progress, setup, onEvent);
+    reportTurn(resolved, turnUsage, progress, setup, onEvent);
 
     const admitted = admitTurnCalls(session, setup, acc, toolCalls, turnUsage, recovery);
     if (admitted === "retry") continue;
@@ -269,7 +273,7 @@ async function runReportTurn(
       );
       const report = resolved.content.trim();
       if (resolved.toolCalls.length === 0 && report.length > 0) {
-        reportTurn([], report, streamed.turnUsage, progress, setup, onEvent);
+        reportTurn({ ...resolved, content: report }, streamed.turnUsage, progress, setup, onEvent);
         session.messages.push({ role: "assistant", content: report });
         return;
       }
@@ -282,9 +286,10 @@ async function runReportTurn(
 }
 
 /** Turn boundary: every tool result of the last batch is paired, so a queued main-agent message can enter as the next user turn. */
-function enqueueInbox(session: SubAgentSession): void {
+function enqueueInbox(session: SubAgentSession, onEvent?: SubAgentEventHandler): void {
   for (const message of session.inbox.splice(0)) {
     session.messages.push({ role: "user", content: formatParentMessage(message) });
+    onEvent?.({ kind: "parent_message", text: message });
   }
 }
 
@@ -314,8 +319,7 @@ function compactHistory(session: SubAgentSession, setup: SubAgentRunSetup): void
 }
 
 function reportTurn(
-  toolCalls: ProviderToolCall[],
-  content: string,
+  { toolCalls, content, assistantReasoningContent: reasoning }: ResolvedTurnCalls,
   turnUsage: ProviderUsageReport | undefined,
   progress: SubAgentRunProgress,
   setup: SubAgentRunSetup,
@@ -324,14 +328,14 @@ function reportTurn(
   onEvent?.({
     kind: "turn",
     turn: progress.turnCount,
-    toolNames: toolCalls.map((call) => call.function.name),
+    toolCalls,
+    content,
+    reasoning,
     ...(turnUsage ? { usage: turnUsage } : {})
   });
 
-  if (content && content.trim().length > 0) {
-    if (progress.output.length < setup.maxOutput)
-      progress.output += truncate(content, setup.maxOutput - progress.output.length, "") + "\n";
-    onEvent?.({ kind: "note", text: truncate(content, 500, "") });
+  if (content.trim().length > 0 && progress.output.length < setup.maxOutput) {
+    progress.output += truncate(content, setup.maxOutput - progress.output.length, "") + "\n";
   }
 }
 

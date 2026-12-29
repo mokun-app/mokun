@@ -261,9 +261,10 @@ export interface IpcSessionMethods extends IpcChatProjectMethods, IpcDesignFolde
    * Heavy turn detail for a finished turn (the opposite half of the light
    * projection): full step bodies (command/diff/full args preview) keyed by
    * `turnId`. The light `state` snapshot keeps only what the rail renders.
+   * `agentId` reads a turn of that sub-agent's own chat (`fetchSubAgentChat`).
    */
   fetchTurnDetails: {
-    params: { id: string; turnId: string };
+    params: { id: string; turnId: string; agentId?: string };
     result: {
       success: boolean;
       turn: { turnId: string; assistantMessageId: string; turnPresentation: unknown };
@@ -271,10 +272,10 @@ export interface IpcSessionMethods extends IpcChatProjectMethods, IpcDesignFolde
   };
   /**
    * Full assistant `reasoning` body when the open snapshot set `reasoningDeferred`.
-   * Same plane as `fetchTurnDetails` — light wire, heavy on expand.
+   * Same plane as `fetchTurnDetails` — light wire, heavy on expand; `agentId` as there.
    */
   fetchMessageDetails: {
-    params: { id: string; messageId: string };
+    params: { id: string; messageId: string; agentId?: string };
     result: {
       success: boolean;
       message: {
@@ -287,6 +288,27 @@ export interface IpcSessionMethods extends IpcChatProjectMethods, IpcDesignFolde
         /** A tool row's whole failure text when `presentation.detail.failureTruncated`. */
         failure?: string;
       };
+    };
+  };
+  /**
+   * A sub-agent's own chat: all its runs in the chat `id` as light rows, and
+   * while one goes on its live rail and streamed text. `messages` is empty for
+   * a run stored without its chat; its record on the start notice still says
+   * what it did.
+   */
+  fetchSubAgentChat: {
+    params: { id: string; agentId: string };
+    result: {
+      success: boolean;
+      agentId: string;
+      messages: unknown[];
+      /** The oldest rows were left out: the chat is over the wire's byte budget. */
+      olderAvailable: boolean;
+      /** A run goes on. */
+      generating: boolean;
+      liveTurnPresentation: unknown;
+      streamingText: string | null;
+      streamingReasoning: string | null;
     };
   };
   /**

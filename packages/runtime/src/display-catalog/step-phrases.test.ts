@@ -403,7 +403,11 @@ describe("sub-agent runs", () => {
     expect(localized?.subAgentRun.steps[0]?.title).toBe("Buscando en la web");
     expect(localized?.text).toBe("▶ Sub-agent started: Kern");
 
-    const prose = applySubAgentProgress(run, { kind: "note", text: "Reading the config first" }, 3);
+    const prose = applySubAgentProgress(
+      run,
+      { kind: "turn", turn: 1, toolCalls: [], content: "Reading the config first", reasoning: "" },
+      3
+    );
     expect(prose.activityPhrase).toBeUndefined();
     const [kept] = localizeWireMessages([{ ...message, subAgentRun: prose }], "es") as Array<{
       subAgentRun: { activity: string };

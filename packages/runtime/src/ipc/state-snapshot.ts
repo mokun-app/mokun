@@ -129,7 +129,7 @@ function conversationFields(deps: StateSnapshotDeps, wire: SnapshotWireCaches, s
   const { identity: snapshotIdentity } = wire;
   const projectedMessages = deps.turnFidelity
     ? deps.turnFidelity.projectMessagesLight(state.messages)
-    : wire.untrusted.messages.project(state.messages);
+    : wire.storeOnly.messages.project(state.messages);
   const viewport = applyTranscriptViewport(projectedMessages, undefined, WIRE_VIEWPORT_BYTE_BUDGET);
   const messages = withMessageActions(viewport.messages, transcriptActions(deps, state));
   return {
@@ -160,7 +160,7 @@ function runFields(
     generating: state.generating,
     ...generationOutcomeScalars(state, deps.localLibrary?.status()),
     companionMood: resolveCompanionMood(state),
-    composerQueue: wire.untrusted.composerQueue.project(
+    composerQueue: wire.storeOnly.composerQueue.project(
       state.composerQueue ?? EMPTY_COMPOSER_QUEUE
     ),
     submitTopic: state.submitTopic ?? null,

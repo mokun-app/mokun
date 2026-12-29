@@ -301,12 +301,14 @@ describe("SubAgentHandler", () => {
       event.type === "child_progress" ? [event.progress.kind] : []
     );
     expect(progress).toEqual([
+      "turn_started",
       "tool_streaming",
       "turn",
       "tool_started",
       "tool_finished",
-      "turn",
-      "note"
+      "turn_started",
+      "text_streaming",
+      "turn"
     ]);
     // No progress rides on the parent's content stream any more.
     expect(events.some((event) => event.type === "content")).toBe(false);

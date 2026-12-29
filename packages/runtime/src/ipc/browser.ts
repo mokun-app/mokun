@@ -63,6 +63,7 @@ export const IPC_SESSION_SCOPED_METHOD_NAMES = [
   "patchSessionPins",
   "fetchTurnDetails",
   "fetchMessageDetails",
+  "fetchSubAgentChat",
   "fetchOlderMessages",
   "saveWhiteboard",
   "workspaceFileOperation",

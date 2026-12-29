@@ -46,6 +46,7 @@ import {
   handleLoadSession,
   handlePeekSession
 } from "./session-transcript-handlers.js";
+import { handleFetchSubAgentChat } from "./sub-agent-chat-handlers.js";
 
 export type { SessionProcessorContext } from "./session-processor-types.js";
 
@@ -339,6 +340,7 @@ const SESSION_HANDLERS: ReadonlyMap<string, SessionHandler> = new Map<string, Se
   ["peekSession", handlePeekSession],
   ["fetchTurnDetails", handleFetchTurnDetails],
   ["fetchMessageDetails", handleFetchMessageDetails],
+  ["fetchSubAgentChat", handleFetchSubAgentChat],
   ["fetchOlderMessages", handleFetchOlderMessages],
   ["loadSession", handleLoadSession],
   ["setChatWorkingFolder", handleSetChatWorkingFolder],

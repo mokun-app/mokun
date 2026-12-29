@@ -565,7 +565,9 @@ describe("AgentEventBridge streaming preservation", () => {
     progress({
       kind: "turn",
       turn: 1,
-      toolNames: ["workspace_read"],
+      toolCalls: [],
+      content: "",
+      reasoning: "",
       usage: { promptTokens: 900, completionTokens: 40 }
     });
     orchestrator.emit({

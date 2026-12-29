@@ -84,6 +84,7 @@ export async function executeSubAgentRun(
     return await driveSubAgentRun({
       session: entry.session,
       run: () => runSubAgentSession(entry.session, onProgress),
+      onProgress,
       worker: { id: state.id, name: state.name },
       abortSignal: signal,
       runSignal: entry.runSignal,

@@ -16,7 +16,11 @@ import {
   isDisplayLocale,
   type DisplayLocale
 } from "../utils/display-locale.js";
-import type { DisplayPhrase, UserInputStepPhrases } from "../contracts/presentation-types.js";
+import type {
+  DisplayPhrase,
+  LiveTurnPresentation,
+  UserInputStepPhrases
+} from "../contracts/presentation-types.js";
 import type { PermissionPromptPhrases } from "../contracts/permission-presentation.js";
 import {
   WIRE_LOCALIZERS,
@@ -244,6 +248,7 @@ export function localizeStateSnapshot(
 export const LOCALIZED_ACTION_METHODS = [
   "fetchOlderMessages",
   "fetchMessageDetails",
+  "fetchSubAgentChat",
   "fetchTurnDetails",
   "getThinkingVariants",
   "getDesignPack"
@@ -319,6 +324,13 @@ export function localizeActionResult(
   const localized: Record<string, unknown> = { ...record };
   if (Array.isArray(record.messages)) {
     localized.messages = localizeWireMessages(record.messages, locale, localizers);
+  }
+  if (record.liveTurnPresentation) {
+    localized.liveTurnPresentation = localizeLiveTurn(
+      record.liveTurnPresentation as LiveTurnPresentation,
+      locale,
+      localizers
+    );
   }
   if (record.message !== undefined) {
     localized.message = localizeWireMessages([record.message], locale, localizers)[0];

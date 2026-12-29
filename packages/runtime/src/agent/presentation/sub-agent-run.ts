@@ -190,10 +190,11 @@ export function applySubAgentProgress(
         ? { ...withStepActivity(run, done), steps }
         : { ...run, steps };
     }
-    case "note": {
-      const activity = activityText(progress.text);
-      return activity ? withProseActivity(run, activity) : run;
-    }
+    // Only the agent's own chat shows these (`event-bridge/sub-agent-chat.ts`).
+    case "turn_started":
+    case "parent_message":
+    case "text_streaming":
+      return run;
     case "tool_activity": {
       const step = run.steps.find((s) => s.id === progress.toolCallId);
       if (step?.phase !== "running") return run;
@@ -206,8 +207,9 @@ export function applySubAgentProgress(
     }
     case "turn": {
       const usage = progress.usage ? addUsage(run.usage, progress.usage) : run.usage;
+      const said = activityText(progress.content);
       return {
-        ...run,
+        ...(said ? withProseActivity(run, said) : run),
         steps: run.steps.some((s) => s.designDraft)
           ? run.steps.filter((s) => !s.designDraft)
           : run.steps,

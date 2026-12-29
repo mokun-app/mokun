@@ -26,6 +26,7 @@ import {
   refuseThroughAirlock,
   type AirlockExecutionOptions
 } from "../airlock/tool-airlock.js";
+import { displayOf, keepShownResult, shownResult } from "./sub-agent-shown-result.js";
 import { extractUiDiff } from "../../tools/workspace-write/diff-preview.js";
 import { unknownErrorMessage } from "../../utils/unknown-error.js";
 import { runWithToolProgress } from "../../display-catalog/tool-progress.js";
@@ -128,7 +129,8 @@ export async function executeSubAgentToolCall(
     toolName,
     argumentsJson: toolCall.function.arguments,
     failed: typeof message.content === "string" && isToolError(message.content, toolName),
-    ...(isPreviewedCall(message) ? { previewed: true as const } : {})
+    ...(isPreviewedCall(message) ? { previewed: true as const } : {}),
+    result: shownResult(message)
   });
   return message;
 }
@@ -268,8 +270,9 @@ async function runSubAgentToolCall(
 }
 
 /**
- * What the model reads of one finished call: the airlock rendering, the ledger
- * and provenance bookkeeping, the sanitized text and the bounded result.
+ * One finished call: what the model reads (the airlock rendering, the ledger
+ * and provenance bookkeeping, the sanitized text and the bounded result) and
+ * the display channels beside it.
  */
 function renderSubAgentResult(
   toolCall: ProviderToolCall,
@@ -277,7 +280,7 @@ function renderSubAgentResult(
   prepared: ReturnType<typeof planToolCallAirlock>["prepared"],
   finalizeOptions: ReturnType<typeof planToolCallAirlock>["finalizeOptions"],
   config: SubAgentConfig
-): string {
+): { text: string; display: ReturnType<typeof displayOf> } {
   const airlocked = prepared
     ? finalizeToolCallThroughAirlock(prepared, output, finalizeOptions)
     : undefined;
@@ -307,11 +310,12 @@ function renderSubAgentResult(
   }
   // Keep sub-agent tool results bounded without hiding tail errors from
   // build/test logs. The shared compactor also normalizes empty outputs.
-  return compactToolResultForHistory(toolCall.function.name, result, {
+  const text = compactToolResultForHistory(toolCall.function.name, result, {
     toolArgs: toolCall.function.arguments,
     ...(config.cwd ? { workspaceRoot: config.cwd } : {}),
     ...(config.maxPromptTokens ? { contextBudgetTokens: config.maxPromptTokens } : {})
   });
+  return { text, display: displayOf(airlocked) };
 }
 
 /**
@@ -358,12 +362,19 @@ async function runThroughAirlock(
     const answered = await runWithHandlerRefusalProbe(probe, () =>
       runWithNestedToolCalls(nested, () => runner(executedCall))
     );
-    const output = extractUiDiff(answered).clean;
-    const rendered = renderSubAgentResult(toolCall, output, prepared, finalizeOptions, config);
+    const { clean: output, uiDiff } = extractUiDiff(answered);
+    const { text: rendered, display } = renderSubAgentResult(
+      toolCall,
+      output,
+      prepared,
+      finalizeOptions,
+      config
+    );
     // The result is on the ledger now: what the call brought into a sink file is judged with it.
     const sinkNote = await config.parentBrief?.provenance?.settleSinks?.();
     const truncated = sinkNote ? `${rendered}\n\n${sinkNote}` : rendered;
     const message = { role: "tool" as const, tool_call_id: toolCall.id, content: truncated };
+    keepShownResult(message, { ...display, ...(uiDiff ? { uiDiff } : {}), output: rendered });
     const outcome = classifyCallOutcome(handlerRan, probe);
     if (outcome === "previewed") return markPreviewedCall(message);
     if (outcome === "refused") return markRefusedCall(message);

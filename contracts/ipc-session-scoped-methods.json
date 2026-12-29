@@ -29,6 +29,7 @@
     "patchSessionPins",
     "fetchTurnDetails",
     "fetchMessageDetails",
+    "fetchSubAgentChat",
     "fetchOlderMessages",
     "saveWhiteboard",
     "workspaceFileOperation",

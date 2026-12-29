@@ -14,7 +14,7 @@ object HostMethods {
         "setSessionArchived", "setSessionPinned", "deleteProject", "createChatProject", "updateChatProject",
         "getChatProject", "markChatProjectViewed", "listProjects", "listCodeProjects", "wakeCodeProject",
         "revokeOwnDevice", "peekSession", "loadSession", "fetchTurnDetails", "fetchMessageDetails", "fetchOlderMessages",
-        "exportSession", "sendMessage", "clearComposerQueue", "updateComposerQueue", "steerComposerQueue",
+        "fetchSubAgentChat", "exportSession", "sendMessage", "clearComposerQueue", "updateComposerQueue", "steerComposerQueue",
         "setApprovalMode", "resolvePlanApproval", "rewindTo", "revertCheckpointFile", "regenerateResponse",
         "editUserMessage", "refreshWorkspaceSummary", "cancel", "resume", "clearMessages", "resolvePermission",
         "resolveUserInput", "chooseInlineWidgetReply", "updateEmailDraft", "listProjectArtifacts",

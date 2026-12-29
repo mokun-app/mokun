@@ -151,13 +151,19 @@ function projectTurnLight(
 }
 
 /**
- * A row as clients receive it: without `untrustedInput`, the outside content a
- * submit declared — the provenance ledger reads it, no client does. Every IPC
+ * What a stored row holds that no client receives with it: the outside content a
+ * submit declared (the provenance ledger reads it) and a sub-agent run's own chat
+ * (`fetchSubAgentChat`).
+ */
+export const STORE_ONLY_FIELDS = ["untrustedInput", "subAgentTranscript"] as const;
+
+/**
+ * A row as clients receive it, without its `STORE_ONLY_FIELDS`. Every IPC
  * exit that returns stored messages goes through this (`ipc-message-exit.inventory.test.ts`).
  */
-export function withoutUntrustedInput(message: StoreMessage): StoreMessage {
-  if (message.untrustedInput === undefined) return message;
-  const { untrustedInput: _declared, ...rest } = message;
+export function withoutStoreOnlyFields(message: StoreMessage): StoreMessage {
+  if (STORE_ONLY_FIELDS.every((field) => message[field] === undefined)) return message;
+  const { untrustedInput: _declared, subAgentTranscript: _own, ...rest } = message;
   return rest;
 }
 
@@ -206,8 +212,8 @@ function projectMessageLight(message: StoreMessage): StoreMessage {
   // Lazily allocate a copy only when something is actually trimmed — untouched
   // messages keep their object identity, so repeated projections stay cheap and
   // reference-based diffing (lightweightPatch) sees no phantom changes.
-  let next: StoreMessage | null =
-    message.untrustedInput === undefined ? null : withoutUntrustedInput(message);
+  const shipped = withoutStoreOnlyFields(message);
+  let next: StoreMessage | null = shipped === message ? null : shipped;
 
   if (message.toolCalls && message.toolCalls.length > 0) {
     const anyArgs = message.toolCalls.some((call) => call.function.arguments);
@@ -277,9 +283,20 @@ export function projectMessagesLightUncached(messages: StoreMessage[]): StoreMes
   return messages.map(projectMessageLight);
 }
 
-/** One-shot wire rows: light when the runtime has a fidelity plane, never with `untrustedInput`. */
+/** One-shot wire rows: light when the runtime has a fidelity plane, never with `STORE_ONLY_FIELDS`. */
 export function projectMessagesForWire(messages: StoreMessage[], light: boolean): StoreMessage[] {
-  return light ? projectMessagesLightUncached(messages) : messages.map(withoutUntrustedInput);
+  return light ? projectMessagesLightUncached(messages) : messages.map(withoutStoreOnlyFields);
+}
+
+/** A whole chat for one read: light rows and its live rail, as the state wire shows them. */
+export function projectChatForWire(
+  messages: StoreMessage[],
+  live: LiveTurnPresentation | null | undefined
+): { messages: StoreMessage[]; liveTurnPresentation: LiveTurnPresentation | null } {
+  return {
+    messages: projectMessagesLightUncached(messages),
+    liveTurnPresentation: live ? projectTurnLight(live) : null
+  };
 }
 
 /**

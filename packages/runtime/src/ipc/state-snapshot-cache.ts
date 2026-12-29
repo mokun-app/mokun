@@ -2,6 +2,7 @@ import type { ComposerQueueState } from "../contracts/agent-state.js";
 import type { StoreMessage } from "../contracts/store-message.js";
 import type { ToolCallRecord } from "../agent/tool-call-record.js";
 import { projectToolCallRecordsLight } from "./tool-call-records-wire.js";
+import { STORE_ONLY_FIELDS } from "./turn-fidelity-plane.js";
 
 /**
  * Keeps JSON-equivalent derived snapshot values referentially stable.
@@ -41,22 +42,21 @@ export class ToolCallRecordsWireCache {
 }
 
 /**
- * A list on the wire without one runtime-only field (`untrustedInput`: the
- * outside content a submit declared — the ledger reads it, no client does).
- * A list that never carries the field comes back as itself; one that does keeps
+ * A list on the wire without its runtime-only fields (`STORE_ONLY_FIELDS`).
+ * A list that never carries one comes back as itself; one that does keeps
  * its identity while the source list stays, and a stripped item is reused while
  * its source item is, so the patch differ sees no change.
  */
-export class OmitFieldWireCache<T extends object, K extends keyof T> {
+export class OmitFieldsWireCache<T extends object, K extends keyof T> {
   private readonly stripped = new WeakMap<T, Omit<T, K>>();
   private lastSource: T[] | null = null;
   private lastProjected: T[] | null = null;
 
-  constructor(private readonly field: K) {}
+  constructor(private readonly fields: readonly K[]) {}
 
   project(items: T[]): T[] {
     if (this.lastProjected && this.lastSource === items) return this.lastProjected;
-    const projected = items.some((item) => this.field in item)
+    const projected = items.some((item) => this.carries(item))
       ? items.map((item) => this.strip(item))
       : items;
     this.lastSource = items;
@@ -64,11 +64,16 @@ export class OmitFieldWireCache<T extends object, K extends keyof T> {
     return projected;
   }
 
+  private carries(item: T): boolean {
+    return this.fields.some((field) => field in item);
+  }
+
   private strip(item: T): T {
-    if (!(this.field in item)) return item;
+    if (!this.carries(item)) return item;
     let copy = this.stripped.get(item);
     if (!copy) {
-      const { [this.field]: _omitted, ...rest } = item;
+      const rest = { ...item };
+      for (const field of this.fields) delete rest[field];
       copy = rest;
       this.stripped.set(item, copy);
     }
@@ -84,8 +89,10 @@ export class OmitFieldWireCache<T extends object, K extends keyof T> {
 export class SnapshotWireCaches {
   readonly identity = new SnapshotIdentityCache();
   readonly toolCallRecords = new ToolCallRecordsWireCache();
-  readonly untrusted = {
-    messages: new OmitFieldWireCache<StoreMessage, "untrustedInput">("untrustedInput"),
-    composerQueue: new OmitFieldWireCache<ComposerQueueState, "untrustedInput">("untrustedInput")
+  readonly storeOnly = {
+    messages: new OmitFieldsWireCache<StoreMessage, (typeof STORE_ONLY_FIELDS)[number]>(
+      STORE_ONLY_FIELDS
+    ),
+    composerQueue: new OmitFieldsWireCache<ComposerQueueState, "untrustedInput">(["untrustedInput"])
   };
 }

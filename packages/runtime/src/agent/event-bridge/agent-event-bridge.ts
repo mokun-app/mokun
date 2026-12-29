@@ -244,9 +244,20 @@ export class AgentEventBridge {
 
   public attach(): void {
     // Store the subscription so it can be cleaned up via detach()
-    this.subscription = this.orchestrator.on((event: AnyAgentEvent) =>
-      handleBridgeEvent(this, event)
-    );
+    this.subscription = this.orchestrator.on((event) => this.handle(event));
+  }
+
+  handle(event: AnyAgentEvent): void {
+    handleBridgeEvent(this, event);
+  }
+
+  /** A bridge in the same surroundings for a sub-agent's own store; its events come through `handle`. */
+  forSubAgent(store: AgentStore): AgentEventBridge {
+    const { orchestrator, workspaceRoot } = this;
+    const own = new AgentEventBridge(orchestrator, store, 0, {}, undefined, workspaceRoot, null);
+    own.fileLinkGrants = this.fileLinkGrants;
+    own.intermediateFiles = this.intermediateFiles;
+    return own;
   }
 
   /**

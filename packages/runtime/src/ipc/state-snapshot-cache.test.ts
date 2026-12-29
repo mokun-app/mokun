@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { OmitFieldWireCache, SnapshotIdentityCache } from "./state-snapshot-cache.js";
+import { OmitFieldsWireCache, SnapshotIdentityCache } from "./state-snapshot-cache.js";
 
 describe("SnapshotIdentityCache", () => {
   it("keeps a repeated reference stable without re-serializing", () => {
@@ -32,17 +32,17 @@ describe("SnapshotIdentityCache", () => {
   });
 });
 
-describe("OmitFieldWireCache", () => {
+describe("OmitFieldsWireCache", () => {
   type Item = { id: string; untrustedInput?: { text: string } };
 
   it("returns a list without the field as itself", () => {
-    const cache = new OmitFieldWireCache<Item, "untrustedInput">("untrustedInput");
+    const cache = new OmitFieldsWireCache<Item, "untrustedInput">(["untrustedInput"]);
     const items = [{ id: "a" }, { id: "b" }];
     expect(cache.project(items)).toBe(items);
   });
 
   it("strips the field and keeps identities while the source stays", () => {
-    const cache = new OmitFieldWireCache<Item, "untrustedInput">("untrustedInput");
+    const cache = new OmitFieldsWireCache<Item, "untrustedInput">(["untrustedInput"]);
     const tainted = { id: "b", untrustedInput: { text: "outside words" } };
     const items = [{ id: "a" }, tainted];
     const first = cache.project(items);

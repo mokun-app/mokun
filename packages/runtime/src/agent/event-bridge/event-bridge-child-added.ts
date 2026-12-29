@@ -17,6 +17,7 @@ import type {
 } from "../events.js";
 import { subAgentIconKey } from "../presentation/name-generator.js";
 import { childDraftCallId } from "../design-page-draft.js";
+import { closeSubAgentChat, openSubAgentChat, runningSubAgentChat } from "./sub-agent-chat.js";
 import {
   applySubAgentProgress,
   createSubAgentRun,
@@ -45,6 +46,8 @@ export function handleChildAddedEvent(
     icon: subAgentIconKey(name),
     status: "running"
   });
+  const brief = addedEvent.brief?.trim() || goal;
+  openSubAgentChat(bridge, addedEvent.childId, brief);
   const goalSuffix = goal ? ` — ${goal.slice(0, 160)}` : "";
   bridge.store.applySubAgentRunNotice(
     `${SUB_AGENT_STARTED_PREFIX} ${name}${goalSuffix}`,
@@ -53,7 +56,7 @@ export function handleChildAddedEvent(
       name,
       agentType,
       title: goal,
-      brief: addedEvent.brief?.trim() || goal,
+      brief,
       ...(addedEvent.resumed ? { resumed: true } : {}),
       ...(addedEvent.spawnToolCallId ? { spawnToolCallId: addedEvent.spawnToolCallId } : {}),
       now: Date.now()
@@ -88,6 +91,7 @@ export function handleChildProgressEvent(
   progressEvent: ChildProgressAgentEvent
 ): void {
   const { childId, progress } = progressEvent;
+  runningSubAgentChat(bridge.store, childId)?.apply(progress);
   const designDraft = childDraftOf(bridge, childId, progress);
   if (progress.kind === "tool_streaming" && !designDraft) return;
   const now = Date.now();
@@ -119,8 +123,10 @@ export function handleChildFinishedEvent(
       : finishedEvent.outcome === "partial"
         ? "interrupted"
         : "completed";
-  bridge.store.updateSubAgentRun(finishedEvent.childId, (run) =>
-    finishSubAgentRun(run, status, Date.now(), finishedEvent.report)
+  bridge.store.updateSubAgentRun(
+    finishedEvent.childId,
+    (run) => finishSubAgentRun(run, status, Date.now(), finishedEvent.report),
+    closeSubAgentChat(bridge.store, finishedEvent.childId, status === "completed")
   );
   if (bridge.designDraft) bridge.carryChildDrafts(finishedEvent.childId, undefined);
   // No "✓ Sub-agent completed" line: the run record above carries the

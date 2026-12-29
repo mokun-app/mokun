@@ -141,7 +141,8 @@ export function applySystemMessageState(
 export function updateSubAgentRunState(
   prev: AgentState,
   agentId: string,
-  update: (run: SubAgentRunPresentation) => SubAgentRunPresentation
+  update: (run: SubAgentRunPresentation) => SubAgentRunPresentation,
+  transcript?: StoreMessage[]
 ): AgentState {
   for (let index = prev.messages.length - 1; index >= 0; index -= 1) {
     const message = prev.messages[index]!;
@@ -151,7 +152,11 @@ export function updateSubAgentRunState(
     const next = update(run);
     if (next === run) return prev;
     const messages = prev.messages.slice();
-    messages[index] = { ...message, subAgentRun: next };
+    messages[index] = {
+      ...message,
+      subAgentRun: next,
+      ...(transcript ? { subAgentTranscript: transcript } : {})
+    };
     return { ...prev, messages };
   }
   return prev;

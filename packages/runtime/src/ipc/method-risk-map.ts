@@ -41,6 +41,7 @@ export const IPC_COMPANION_METHODS: ReadonlySet<string> = new Set<string>([
   "loadSession",
   "fetchTurnDetails",
   "fetchMessageDetails",
+  "fetchSubAgentChat",
   "fetchOlderMessages",
   "exportSession",
   // The conversation.

@@ -465,7 +465,7 @@ enum IpcActionEnvelope {
         "setChatWorkingFolder",
         "patchSessionPins",
         "fetchTurnDetails",
-        "fetchMessageDetails",
+        "fetchMessageDetails", "fetchSubAgentChat",
         "fetchOlderMessages",
         "saveWhiteboard",
         "workspaceFileOperation",

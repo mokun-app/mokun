@@ -119,7 +119,8 @@ export const SESSIONS_PARAM_SHAPES: ParamShapes<IpcSessionMethods> = {
   patchSessionPins: { "chatMcpServers?": "array" },
   exportSession: { "id?": "string", "format?": "string" },
   forkSession: { userMessageId: "string", "sessionId?": "string" },
-  fetchTurnDetails: { id: "string", turnId: "string" },
-  fetchMessageDetails: { id: "string", messageId: "string" },
+  fetchTurnDetails: { id: "string", turnId: "string", "agentId?": "string" },
+  fetchMessageDetails: { id: "string", messageId: "string", "agentId?": "string" },
+  fetchSubAgentChat: { id: "string", agentId: "string" },
   fetchOlderMessages: { id: "string", beforeOrder: "number", "limit?": "number" }
 };

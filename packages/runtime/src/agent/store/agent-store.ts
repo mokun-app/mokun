@@ -205,12 +205,13 @@ export class AgentStore {
     this.setState((prev) => updateSubAgentCurrentActionState(prev, id, currentAction));
   }
 
-  /** Update the open run of `agentId` in place (no-op once it finished). */
+  /** Update the open run of `agentId` in place (no-op once it finished); `transcript` is its own chat, kept at the end. */
   public updateSubAgentRun(
     agentId: string,
-    update: (run: SubAgentRunPresentation) => SubAgentRunPresentation
+    update: (run: SubAgentRunPresentation) => SubAgentRunPresentation,
+    transcript?: StoreMessage[]
   ): void {
-    this.setState((prev) => updateSubAgentRunState(prev, agentId, update));
+    this.setState((prev) => updateSubAgentRunState(prev, agentId, update, transcript));
   }
 
   public applyTodoUpdate(todos: TodoItem[]): void {

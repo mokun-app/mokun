@@ -24,6 +24,14 @@ const started = (id: string, path = "src/a.ts") => ({
   argumentsJson: JSON.stringify({ path })
 });
 
+const turn = (number: number, content = "") => ({
+  kind: "turn" as const,
+  turn: number,
+  toolCalls: [],
+  content,
+  reasoning: ""
+});
+
 describe("sub-agent run record", () => {
   it("shows what a running tool of the agent reports, and ignores finished or unknown steps", () => {
     let record = applySubAgentProgress(run(), started("c1"), 2_000);
@@ -83,34 +91,21 @@ describe("sub-agent run record", () => {
     const finished = applySubAgentProgress(running, end, 2);
     expect(finished.activity).toBe(finished.steps[0]!.title);
     expect(finished.activity).not.toBe(running.activity);
-    const spoke = applySubAgentProgress(running, { kind: "note", text: "Comparing tides" }, 2);
+    const spoke = applySubAgentProgress(running, turn(1, "Comparing tides"), 2);
     expect(applySubAgentProgress(spoke, end, 3).activity).toBe("Comparing tides");
   });
 
   it("keeps prose as activity only and sums reported usage per turn", () => {
-    let record = applySubAgentProgress(
-      run(),
-      { kind: "note", text: "  Looking   at the loop " },
-      1
-    );
+    let record = applySubAgentProgress(run(), turn(1, "  Looking   at the loop "), 1);
     expect(record.activity).toBe("Looking at the loop");
     expect(record.steps).toHaveLength(0);
+    record = applySubAgentProgress(record, { ...turn(1), usage: { promptTokens: 10 } }, 2);
     record = applySubAgentProgress(
       record,
-      { kind: "turn", turn: 1, toolNames: [], usage: { promptTokens: 10 } },
-      2
-    );
-    record = applySubAgentProgress(
-      record,
-      {
-        kind: "turn",
-        turn: 2,
-        toolNames: ["workspace_read"],
-        usage: { promptTokens: 5, completionTokens: 3 }
-      },
+      { ...turn(2), usage: { promptTokens: 5, completionTokens: 3 } },
       3
     );
-    record = applySubAgentProgress(record, { kind: "turn", turn: 3, toolNames: [] }, 4);
+    record = applySubAgentProgress(record, turn(3), 4);
     expect(record.turns).toBe(3);
     expect(record.usage).toEqual({ promptTokens: 15, completionTokens: 3 });
   });
@@ -178,11 +173,11 @@ describe("sub-agent run record", () => {
     it("ends with the model turn: the executing step replaces it and carries no draft", () => {
       let record = applySubAgentProgress(run(), streaming, 2_000, draft);
       record = applySubAgentProgress(record, started("c1"), 2_050);
-      record = applySubAgentProgress(record, { kind: "turn", turn: 1, toolNames: [] }, 2_100);
+      record = applySubAgentProgress(record, turn(1), 2_100);
       expect(record.steps.map((step) => step.id)).toEqual(["c1"]);
 
       let single = applySubAgentProgress(run(), streaming, 2_000, draft);
-      single = applySubAgentProgress(single, { kind: "turn", turn: 1, toolNames: [] }, 2_100);
+      single = applySubAgentProgress(single, turn(1), 2_100);
       expect(single.steps).toEqual([]);
       single = applySubAgentProgress(single, { ...streaming, kind: "tool_started" }, 2_150);
       expect(single.steps[0]).toMatchObject({ id: "w1", phase: "running" });

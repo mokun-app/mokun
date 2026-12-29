@@ -42,6 +42,7 @@ export const IPC_SESSION_METHODS = new Set<IpcMethod>([
   "loadSession",
   "fetchTurnDetails",
   "fetchMessageDetails",
+  "fetchSubAgentChat",
   "fetchOlderMessages",
   "setChatWorkingFolder",
   "setFolderIndexPaused",

@@ -29,6 +29,7 @@ import {
 import { authoredAnswerText } from "../../utils/authored-answer-text.js";
 import { withFullStepDetail } from "../step-detail-fetch.js";
 import type { SessionProcessorContext } from "./session-processor-types.js";
+import { subAgentMessageDetails, subAgentTurnDetails } from "./sub-agent-chat-handlers.js";
 
 /** A record read without a migrating loader, restored the way those loaders return it. */
 function restoreMigrated(messages: Parameters<typeof restoreSessionMessages>[0]) {
@@ -95,8 +96,17 @@ export function handlePeekSession(context: SessionProcessorContext, params: unkn
 
 export function handleFetchTurnDetails(context: SessionProcessorContext, params: unknown): unknown {
   const { deps } = context;
-  const { id, turnId } = (params ?? {}) as { id?: string; turnId?: string };
+  const { id, turnId, agentId } = (params ?? {}) as {
+    id?: string;
+    turnId?: string;
+    agentId?: string;
+  };
   if (!id || !turnId) throw new Error("fetchTurnDetails requires id and turnId");
+  if (agentId) {
+    const turn = subAgentTurnDetails(context, id, agentId, turnId);
+    if (!turn) throw new Error(`Turn not found: ${turnId}`);
+    return { success: true, turn };
+  }
   // Fast path: the loaded session's store holds the full, un-projected turn.
   const state = deps.store.getState();
   if (state.sessionId === id) {
@@ -133,8 +143,17 @@ export function handleFetchMessageDetails(
   params: unknown
 ): unknown {
   const { deps } = context;
-  const { id, messageId } = (params ?? {}) as { id?: string; messageId?: string };
+  const { id, messageId, agentId } = (params ?? {}) as {
+    id?: string;
+    messageId?: string;
+    agentId?: string;
+  };
   if (!id || !messageId) throw new Error("fetchMessageDetails requires id and messageId");
+  if (agentId) {
+    const message = subAgentMessageDetails(context, id, agentId, messageId);
+    if (!message) throw new Error(`Message not found: ${messageId}`);
+    return { success: true, message };
+  }
   const state = deps.store.getState();
   if (state.sessionId === id) {
     const found = findMessageReasoningInMessages(state.messages, messageId);

@@ -53,6 +53,11 @@ export type StoreMessage = {
    */
   subAgentRun?: SubAgentRunPresentation;
   /**
+   * The finished run's own chat, beside `subAgentRun`: its brief, thoughts, texts and tool rows.
+   * Store-only like `untrustedInput`; clients read it with `fetchSubAgentChat`.
+   */
+  subAgentTranscript?: StoreMessage[];
+  /**
    * Compaction checkpoint on a `context_compacted` row — the stored side of a
    * committed context bridge, updated in place (`compaction-checkpoint.ts`).
    */

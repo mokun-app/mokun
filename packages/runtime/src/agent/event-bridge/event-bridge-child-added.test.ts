@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { AgentStore } from "../store/agent-store.js";
+import { AgentEventBridge } from "./agent-event-bridge.js";
 import { handleChildAddedEvent, handleChildFinishedEvent } from "./event-bridge-child-added.js";
 
 function bridgeFor(store: AgentStore) {
-  return { store } as unknown as Parameters<typeof handleChildAddedEvent>[0];
+  return new AgentEventBridge({} as never, store, 0, {}, undefined, undefined, null);
 }
 
 const notices = (store: AgentStore): string[] =>

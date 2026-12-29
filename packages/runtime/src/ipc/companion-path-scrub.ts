@@ -211,6 +211,7 @@ export const IPC_COMPANION_SCRUBBED_METHODS: ReadonlySet<string> = new Set([
   "fetchOlderMessages",
   "fetchTurnDetails",
   "fetchMessageDetails",
+  "fetchSubAgentChat",
   "exportSession",
   "refreshWorkspaceSummary"
 ]);

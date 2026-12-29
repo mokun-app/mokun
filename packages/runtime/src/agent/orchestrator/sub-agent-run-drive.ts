@@ -22,7 +22,12 @@ import {
   type SubAgentMergeTarget
 } from "../sub-agent/sub-agent-worktree-merge.js";
 import { appendParentMessage, type SubAgentSession } from "../sub-agent/sub-agent-executor.js";
-import type { SubAgentRunResult, SubAgentStop, SubAgentStoppedPass } from "../sub-agent/types.js";
+import type {
+  SubAgentEventHandler,
+  SubAgentRunResult,
+  SubAgentStop,
+  SubAgentStoppedPass
+} from "../sub-agent/types.js";
 import { trackStopHook } from "./phases/finalize-turn-stop-hook.js";
 import { RunRecovery, spendRecovery } from "../turn/run/recovery-engine.js";
 import { RECOVERY_BUDGETS } from "../turn/run/recovery-budgets.js";
@@ -32,6 +37,7 @@ import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-er
 export interface SubAgentRunDrive {
   session: SubAgentSession;
   run: () => Promise<SubAgentRunResult>;
+  onProgress?: SubAgentEventHandler;
   worker: { id: string; name: string };
   abortSignal: AbortSignal;
   /** The parent run's abort signal: the owner of the hooks this run starts. */
@@ -90,7 +96,10 @@ async function driveInPlace(drive: SubAgentRunDrive): Promise<SubAgentRunOutcome
   const answerInbox = async (): Promise<void> => {
     while (session.inbox.length > 0 && !abortSignal.aborted) {
       for (const path of result.filesWritten) written.add(path);
-      for (const message of session.inbox.splice(0)) appendParentMessage(session, message);
+      for (const message of session.inbox.splice(0)) {
+        appendParentMessage(session, message);
+        drive.onProgress?.({ kind: "parent_message", text: message });
+      }
       result = await again();
     }
   };

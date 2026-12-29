@@ -124,10 +124,21 @@ export async function streamSubAgentTurn(
   );
 
   const reported = new Map<string, number>();
+  onEvent?.({ kind: "turn_started" });
   try {
     for await (const chunk of stream) {
+      const before = acc.content.length + acc.reasoningContent.length;
       acc.append(chunk);
-      if (onEvent) reportStreamingCalls(acc, reported, config.cwd, onEvent);
+      if (!onEvent) continue;
+      if (acc.content.length + acc.reasoningContent.length !== before) {
+        onEvent({
+          kind: "text_streaming",
+          reasoning: acc.reasoningContent,
+          // The structured envelope is JSON for the harness; its message arrives with the turn.
+          content: useStructuredToolMode ? "" : acc.content
+        });
+      }
+      reportStreamingCalls(acc, reported, config.cwd, onEvent);
     }
   } catch (error) {
     // The provider refused the model's own output (the main loop's

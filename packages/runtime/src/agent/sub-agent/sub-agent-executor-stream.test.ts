@@ -50,7 +50,26 @@ async function streamTurn(chunks: ChatCompletionChunk[], cwd?: string) {
   return events;
 }
 
+const callsIn = (events: SubAgentProgress[]) =>
+  events.filter((event) => event.kind === "tool_streaming");
+
 describe("streamSubAgentTurn progress", () => {
+  it("reports what the agent thinks and says as it grows", async () => {
+    const delta = (part: object) =>
+      ({ choices: [{ index: 0, delta: part }] }) as unknown as ChatCompletionChunk;
+    const events = await streamTurn([
+      delta({ reasoning_content: "The pier" }),
+      delta({ reasoning_content: " is north." }),
+      delta({ content: "Reading" })
+    ]);
+    expect(events).toEqual([
+      { kind: "turn_started" },
+      { kind: "text_streaming", reasoning: "The pier", content: "" },
+      { kind: "text_streaming", reasoning: "The pier is north.", content: "" },
+      { kind: "text_streaming", reasoning: "The pier is north.", content: "Reading" }
+    ]);
+  });
+
   it("reports each streaming call with the arguments so far, parallel calls apart", async () => {
     const events = await streamTurn(
       [
@@ -60,7 +79,7 @@ describe("streamSubAgentTurn progress", () => {
       ],
       "/work/tree"
     );
-    expect(events).toEqual([
+    expect(callsIn(events)).toEqual([
       {
         kind: "tool_streaming",
         toolCallId: "a",
@@ -91,7 +110,7 @@ describe("streamSubAgentTurn progress", () => {
       chunk([{ index: 0, name: "workspace_read", args: "" }]),
       chunk([{ index: 0, args: "" }])
     ]);
-    expect(events).toEqual([
+    expect(callsIn(events)).toEqual([
       expect.objectContaining({ toolCallId: "a", toolName: "workspace_read", argumentsJson: "{" })
     ]);
     expect(events[0]).not.toHaveProperty("cwd");

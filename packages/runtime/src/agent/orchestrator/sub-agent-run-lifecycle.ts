@@ -176,7 +176,7 @@ export function forwardProgress(
       agentType: type,
       phase: "turn",
       turn: progress.turn,
-      toolNames: progress.toolNames,
+      toolNames: progress.toolCalls.map((call) => call.function.name),
       ...(progress.usage ? { usage: progress.usage } : {})
     });
   };

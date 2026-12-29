@@ -70,7 +70,7 @@ function harness() {
           argumentsJson: argsOf(ref).slice(0, chars),
           ...(cwd ? { cwd } : {})
         }),
-      turn: () => progress({ kind: "turn", turn: 1, toolNames: ["workspace_create"] }),
+      turn: () => progress({ kind: "turn", turn: 1, toolCalls: [], content: "", reasoning: "" }),
       finish: () => orchestrator.emit({ ...base, type: "child_finished", outcome: "completed" })
     };
   };
