@@ -114,7 +114,8 @@ export type DesignPreviewAgentMessage =
       scroll: DesignPreviewPoint;
       viewport: DesignPreviewSize;
     }
-  | { type: "scroll"; x: number; y: number }
+  /** `share`: how far down the scrollable height the window is (0-1); absent on a page that cannot scroll. */
+  | { type: "scroll"; x: number; y: number; share?: number }
   | {
       type: "picked";
       purpose: DesignPreviewPickPurpose;
@@ -195,6 +196,8 @@ export type DesignPreviewHostMessage =
   | { type: "setPreviewStyles"; css: string | null }
   | { type: "setPreviewAttributes"; attributes: Record<string, string | null> | null }
   | { type: "scrollTo"; x: number; y: number }
+  /** Follow another page: the same share of this page's height. The agent does not report this move. */
+  | { type: "scrollTo"; share: number }
   | ({ type: "deckGo" } & DesignPreviewDeckCommand)
   /** Move a motion page's film (seeking pauses it); other pages ignore it. */
   | ({ type: "motionGo" } & DesignPreviewMotionCommand)

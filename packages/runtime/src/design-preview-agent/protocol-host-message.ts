@@ -8,6 +8,7 @@ import {
   point,
   record,
   runsOf,
+  shareOf,
   TEXT_LIMIT,
   type Loose
 } from "./protocol-values.js";
@@ -74,6 +75,8 @@ export function parseDesignPreviewHostMessage(raw: unknown): DesignPreviewHostMe
     case "setPreviewAttributes":
       return { type: "setPreviewAttributes", attributes: previewAttributes(msg.attributes) };
     case "scrollTo": {
+      const share = shareOf(msg.share);
+      if (share !== null) return { type: "scrollTo", share };
       const at = point(msg);
       return at ? { type: "scrollTo", ...at } : null;
     }

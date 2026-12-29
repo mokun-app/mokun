@@ -9,7 +9,6 @@
   "apps/tauri-gui/src/app/chat-pane-node.tsx#renderChatView": 144,
   "apps/tauri-gui/src/app/CodeHomeHost.tsx#CodeHomeHost": 147,
   "apps/tauri-gui/src/app/design-edit-actions.ts#editActions": 81,
-  "apps/tauri-gui/src/app/design-preview-bar-node.tsx#DesignPreviewBarHost": 91,
   "apps/tauri-gui/src/app/memory-ipc-actions.ts#memoryActionsFor": 87,
   "apps/tauri-gui/src/app/project-home-sections.tsx#settingsSection": 82,
   "apps/tauri-gui/src/app/ProjectHomeHost.tsx#ProjectHomeHost": 126,

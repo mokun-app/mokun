@@ -51,7 +51,8 @@ export function useDesignDraft(
   chatStore: ChatStore,
   active: boolean,
   shownRef: string | null = null,
-  moments?: DesignMomentClock
+  moments?: DesignMomentClock,
+  held = false
 ): DesignDraftTarget | null {
   const select = useCallback(
     (view: ChatStoreView): DesignDraftTarget | null => {
@@ -59,7 +60,8 @@ export function useDesignDraft(
       if (!active || !sessionId) return null;
       const live = chooseDraft(
         readDesignDrafts(view.stream.liveTurn, view.stream.messages),
-        shownRef
+        shownRef,
+        held
       );
       return live
         ? {
@@ -70,7 +72,7 @@ export function useDesignDraft(
           }
         : null;
     },
-    [active, shownRef]
+    [active, shownRef, held]
   );
   const draft = useChatSelector(chatStore, select, sameDraftTarget);
   useDraftPaint(moments, draft);
@@ -180,7 +182,9 @@ export function useDesignWaits(
   projectOpen: boolean,
   /** The History tab is open: the versions list is read. */
   panel: Pick<DesignPagePanel, "shown" | "tab">,
-  moments: DesignMomentClock
+  moments: DesignMomentClock,
+  /** The shown page stays while another one is written. */
+  held = false
 ): {
   versions: DesignVersions;
   draft: DesignDraftTarget | null;
@@ -192,7 +196,7 @@ export function useDesignWaits(
     page,
     listing: panel.shown && panel.tab === "history"
   });
-  const draft = useDesignDraft(chatStore, projectOpen, page?.ref ?? null, moments);
+  const draft = useDesignDraft(chatStore, projectOpen, page?.ref ?? null, moments, held);
   const older = versions.shown !== null;
   return {
     versions,

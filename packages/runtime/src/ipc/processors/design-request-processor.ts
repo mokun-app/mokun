@@ -14,10 +14,12 @@ import {
   designActionReferenceMarkdown,
   designPageLabel,
   isDesignActionKind,
+  isDesignVariantAxis,
   parseRestyleChanges,
   renderPageForReview,
   type DesignActionKind,
-  type DesignRequestPage
+  type DesignRequestPage,
+  type DesignVariantWish
 } from "../../design/design-requests.js";
 import { noteSuppressedError, unknownErrorMessage } from "../../utils/unknown-error.js";
 import { isRecord } from "../../utils/unknown-record.js";
@@ -58,7 +60,7 @@ function pinConversation(deps: IpcServerDeps): IpcServerDeps {
 }
 
 /**
- * `requestDesignAction` (improve, a blend of two pages) and `sendArtifactComments`
+ * `requestDesignAction` (improve, a blend of two pages, a second version) and `sendArtifactComments`
  * (a page's comment pins) — a Design preview request sent into the chat that owns
  * the page. Session-scoped: the envelope names that chat, so a focus change
  * racing the request cannot route it elsewhere. The page edits, versions and
@@ -251,6 +253,15 @@ function resolveRequestPages(
 type ResolvedPage = DesignRequestPage & { projectRoot: string };
 type DesignFailureResult = ReturnType<typeof designFailure>;
 
+/** The axis and own words of a `variant` request; undefined without a known axis. */
+function variantWish(args: Record<string, unknown>): DesignVariantWish | undefined {
+  if (!isDesignVariantAxis(args.differ)) return undefined;
+  return {
+    differ: args.differ,
+    ...(typeof args.message === "string" ? { message: args.message } : {})
+  };
+}
+
 /** Admit the page reference (and render) of a request and send it; ids go to `admitted`. */
 async function buildAndSend(
   deps: IpcServerDeps,
@@ -263,13 +274,16 @@ async function buildAndSend(
   const kind = args.kind;
   if (!isDesignActionKind(kind) || !isHtmlRef(args.ref)) return designFailure("invalid_params");
   if (kind === "blend" && !isHtmlRef(args.otherRef)) return designFailure("invalid_params");
+  const wish = kind === "variant" ? variantWish(args) : undefined;
+  if (kind === "variant" && !wish) return designFailure("invalid_params");
   const sessionId = deps.store.getState().sessionId;
   const pages = resolveRequestPages(deps, sessionId, args, kind);
   if ("success" in pages) return { ...pages };
   const { page, other } = pages;
   const extra = {
     view: parseDesignViewState(args.view),
-    changed: kind === "restyle" ? parseRestyleChanges(args.changed) : null
+    changed: kind === "restyle" ? parseRestyleChanges(args.changed) : null,
+    differ: wish?.differ ?? null
   };
   const stem = path.basename(page.ref).replace(/\.html?$/i, "");
   let rendered = false;
@@ -301,7 +315,7 @@ async function buildAndSend(
   const sent = await admitSendOnce(
     deps,
     {
-      text: designActionMessage(kind, designStrings(language)),
+      text: designActionMessage(kind, designStrings(language), wish),
       ...(admitted.length > 0 ? { attachments: admitted } : {})
     },
     signal

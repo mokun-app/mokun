@@ -61,8 +61,9 @@ export interface DesignPreviewActions {
   exporting: DesignExportRun | null;
   /**
    * A design action the runtime words and sends into the page's chat
-   * (`requestDesignAction`): improve, a blend with `other`, or a restyle of
-   * the page and its design's other pages against `extra.changed`.
+   * (`requestDesignAction`): improve, a blend with `other`, a restyle of the
+   * page and its design's other pages against `extra.changed`, or a second
+   * version that differs in `extra.differ`.
    */
   request: (
     kind: DesignActionKind,
@@ -81,11 +82,17 @@ export interface DesignPreviewActions {
 }
 
 /** A preview request the runtime words and sends (`requestDesignAction`). */
-export type DesignActionKind = "improve" | "blend" | "restyle";
+export type DesignActionKind = "improve" | "blend" | "restyle" | "variant";
 
-/** What a request carries beyond its pages: a `restyle` names what changed in the design system. */
+/** What a second version differs in. */
+export type DesignVariantAxis = "layout" | "colors" | "type" | "free";
+
+/** What a request carries beyond its pages: a `restyle` names what changed in the design system, a `variant` what differs. */
 export interface DesignRequestExtra {
   changed?: DesignPageDrift;
+  differ?: DesignVariantAxis;
+  /** The person's own words. */
+  message?: string;
 }
 
 /** The reason an IPC answer failed: transport/envelope message or `{ success: false, error }`. */
@@ -148,7 +155,7 @@ export function useDesignPageRequest(input: {
             kind,
             ref: page.ref,
             ...(view ? { view } : {}),
-            ...(extra?.changed ? { changed: extra.changed } : {}),
+            ...extra,
             ...(other ? { otherRef: other.ref } : {}),
             // The chat that wrote the other page, when it is not this one.
             ...(other && other.sessionId !== page.sessionId

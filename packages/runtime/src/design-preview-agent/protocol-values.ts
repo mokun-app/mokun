@@ -74,3 +74,9 @@ export function runsOf(value: unknown): string[] | null {
   const runs = value.filter((run): run is string => typeof run === "string");
   return runs.length === value.length && runs.join("").length <= TEXT_LIMIT ? runs : null;
 }
+
+/** A share of a whole (0-1), clamped; null when `value` is no number. */
+export function shareOf(value: unknown): number | null {
+  const share = finite(value);
+  return share === null ? null : Math.min(1, Math.max(0, share));
+}

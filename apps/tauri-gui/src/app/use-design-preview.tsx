@@ -12,14 +12,7 @@
  */
 
 import type { ProvisionalReference } from "../application/attachment-controller.js";
-import {
-  useCallback,
-  useRef,
-  type Dispatch,
-  type JSX,
-  type ReactNode,
-  type SetStateAction
-} from "react";
+import { useRef, type Dispatch, type JSX, type ReactNode, type SetStateAction } from "react";
 import type { DesignPreviewZoomKey } from "@mokun/runtime/design-preview-agent";
 import { shellBrowserExpandedSet, type AppShellState } from "../application/app-shell-store.js";
 import type { ChatStore } from "../application/chat-store.js";
@@ -29,13 +22,11 @@ import type { ChatProjectSummary } from "../application/session-store.js";
 import type { DesignMotionTransport } from "../domain/design-motion.js";
 import type { DesignExportArtifact } from "../domain/design-export.js";
 import { zoomView, zoomForAgentKey } from "../domain/design-zoom.js";
-import { DesignCanvasState } from "../features/design/DesignCanvasState.js";
 import type { DesignGeneratingFacts } from "../features/design/DesignPreviewPane.js";
 import type { DesignPreviewFrameProps } from "../features/design/DesignPreviewFrame.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
 import { useDesignMoments } from "./design-moment-clock.js";
 import { useDesignMotionMoments } from "./use-design-motion.js";
-import { reloadAfterRestore } from "./design-linked-writes.js";
 import { designPreviewBarNodes } from "./design-preview-bar-node.js";
 import { useDesignStyleSession } from "./use-design-style-session.js";
 import type { DesignPanelDock } from "../features/design/DesignPagePanel.js";
@@ -45,33 +36,38 @@ import type { DesignProjectPage } from "./use-design-tab.js";
 import { useDesignShownActions } from "./use-design-shown-actions.js";
 import { useDesignComments } from "./use-design-comments.js";
 import type { LeaveGuard } from "../application/leave-guard.js";
-import { useDesignOverlay } from "./design-select-overlay.js";
-import { frameEditingProps, useDesignEdit } from "./use-design-edit.js";
+import { useDesignEdit } from "./use-design-edit.js";
 import {
   designBlockedReason,
   useDesignActionGate,
-  useDesignWaits,
-  useDesignGenerating
+  useDesignWaits
 } from "./use-design-live-views.js";
 import { type DesignHandoffPort, type DesignHandoffWorkspace } from "./use-design-handoff.js";
 import { filmTransport } from "./design-film-transport.js";
-import { designFrameEvents } from "./design-frame-events.js";
-import { useDesignFrame, type DesignFramePort } from "./use-design-frame.js";
+import type { DesignFramePort } from "./use-design-frame.js";
+import { useDesignPreviewFrame } from "./use-design-preview-frame.js";
 import { useDesignRefine } from "./use-design-refine.js";
 import { useDesignStage } from "./use-design-stage.js";
-import { useBoardView, type DesignBoardView } from "./use-design-board.js";
-import type { DesignPreviewPage } from "../domain/design-catalog.js";
-import { designPageName, variantButtonText } from "../features/design/design-preview-menus.js";
+import { useBoardView } from "./use-design-board.js";
+import {
+  boardPaneProps,
+  canvasContent,
+  pageLabelOf,
+  pageStyleShown,
+  useDesignChatRequests
+} from "./design-preview-parts.js";
 import type { DesignCatalogPreviewLoader } from "./use-design-catalog-previews.js";
-import { historyOwner, type BoardView } from "../features/design/design-board-zoom.js";
+import { historyOwner } from "../features/design/design-board-zoom.js";
 import type { DesignBoardZoom } from "../features/design/DesignPreviewPane.js";
 import type { DesignBoardPathProps } from "../features/design/DesignBoardPath.js";
 import type { DesignPreviews } from "./use-design-previews.js";
-import { selectFrameProps, useDesignSelect, type DesignSelect } from "./use-design-select.js";
+import { useDesignSelect } from "./use-design-select.js";
 import { useDesignShownPage } from "./use-design-shown-page.js";
 import { useDesignPresentation } from "./use-design-presentation.js";
 import { useDesignView } from "./use-design-view.js";
 import { shownFrameProps } from "./design-shown-frame-props.js";
+import { useDesignVariants } from "./use-design-variants.js";
+import { withCompare } from "./design-compare-node.js";
 
 /** What the preview slot shows below the bar. */
 export interface DesignPaneExtras {
@@ -123,74 +119,6 @@ export interface DesignPreview {
   ) => DesignPanelDock | null;
 }
 
-/** What replaces the frame: the variant board, or the empty state while no page is there and no turn is writing one. */
-function canvasContent(
-  theme: ThemeMode,
-  at: {
-    project: unknown;
-    board: { open: boolean; content: ReactNode };
-    selected: unknown;
-    draft: unknown;
-    working: boolean;
-  }
-): ReactNode {
-  if (!at.project) return null;
-  if (at.board.open) return at.board.content;
-  return !at.selected && !at.draft && !at.working ? <DesignCanvasState mode={theme} /> : null;
-}
-
-/** The page over the board and the path to it: "‹ Design › Page" goes back to the board from a zoomed page, or into the board from the plain preview of a design with several pages. */
-function boardPaneProps(at: {
-  project: ChatProjectSummary | null;
-  selected: DesignPreviewPage | null;
-  previews: Pick<DesignPreviews, "units">;
-  board: Pick<DesignBoardView, "open" | "zoomed" | "openBoard" | "leaveZoom" | "settle">;
-  boardView: readonly [BoardView, ...unknown[]];
-}): Pick<DesignPaneExtras, "boardZoom" | "path"> {
-  const { project, selected, board } = at;
-  const boardZoom = board.open
-    ? { stage: at.boardView[0].stage, from: at.boardView[0].from, onSettled: board.settle }
-    : null;
-  const pageCount = at.previews.units.reduce((sum, unit) => sum + unit.pages.length, 0);
-  const offered = board.zoomed || (!board.open && pageCount >= 2);
-  if (!project || !selected || !offered) return { boardZoom, path: null };
-  return {
-    boardZoom,
-    path: {
-      design: project.name,
-      page: designPageName(selected),
-      onBack: board.zoomed ? board.leaveZoom : board.openBoard
-    }
-  };
-}
-
-/** A request addresses the chat that owns the page, shown first when it is another one. */
-function useDesignChatRequests(
-  sessionId: string | null | undefined,
-  selectSession: ((id: string) => Promise<void>) | undefined
-): (target: string) => Promise<void> {
-  return useCallback(
-    async (target: string): Promise<void> => {
-      if (target && target !== sessionId) await selectSession?.(target);
-    },
-    [selectSession, sessionId]
-  );
-}
-
-/** The panel shows the page's own style: Change, nothing picked. */
-function pageStyleShown(panel: DesignPagePanel, select: Pick<DesignSelect, "selection">): boolean {
-  return panel.shown && panel.tab === "change" && select.selection === null;
-}
-
-/** The page's name as the bar's page field reads it. */
-function pageLabelOf(
-  selected: DesignPreviewPage | null,
-  previews: Pick<DesignPreviews, "units" | "selectedPageId">
-): string | null {
-  if (!selected) return null;
-  return variantButtonText(previews.units, previews.selectedPageId) ?? designPageName(selected);
-}
-
 export function useDesignPreview(input: {
   chatStore: ChatStore;
   view: ShellChatView;
@@ -236,6 +164,7 @@ export function useDesignPreview(input: {
     setZoom(zoomForAgentKey(key, zoom, drawnScale));
   const viewState = useDesignView();
   const boardView = useBoardView();
+  const variants = useDesignVariants(input.previews);
   const focusChat = useDesignChatRequests(sessionId, input.selectSession);
   // `input` brings the composer's `adoptReference` and `setProvisional`.
   const select = useDesignSelect({
@@ -265,68 +194,51 @@ export function useDesignPreview(input: {
     fills: input.browserExpanded,
     leaveFill: () => setShell((prev) => shellBrowserExpandedSet(prev, false))
   });
-  const waits = useDesignWaits(chatStore, page, project !== null, pagePanel, moments);
+  const waits = useDesignWaits(
+    chatStore,
+    page,
+    project !== null,
+    pagePanel,
+    moments,
+    variants.held
+  );
   const { draft, blocked, lock } = waits;
-  const picks = useDesignActionGate(blocked, select, designEdits, { editOnPick: true });
+  // The compare view covers the page: nothing on it stays picked or unwritten.
+  const covered = blocked || variants.pair !== null;
+  const picks = useDesignActionGate(covered, select, designEdits, { editOnPick: true });
   useDesignStyleSession({ edits: designEdits, active: pageStyleShown(pagePanel, select), blocked });
   const refine = useDesignRefine({
     chatStore,
     page,
     filesRevision: view.stream.workspaceFilesRevision,
     working,
-    blocked,
+    blocked: covered,
     select,
     edits: designEdits,
     linked: shown.linked,
     boardOwnsHistory: historyOwner(boardView[0]) === "board",
     moments
   });
-  const frame = useDesignFrame({
-    port: input.framePort,
-    connectionId,
-    page,
-    version: waits.versions.shown,
-    ...selectFrameProps(select),
-    markers: comments.markers,
-    selection: select.selection?.target.anchor.selector ?? select.outlined,
-    ...frameEditingProps(designEdits),
-    ...refine.frameProps,
-    draft,
-    onPainted: moments.painted,
-    syncEpoch: select.syncEpoch,
-    ...designFrameEvents({
-      select,
-      picks,
-      captureMoment: motionMoments.capture,
-      refine,
-      versions: waits.versions,
-      shown,
-      zoomKey,
-      escape: () => leaveFromFrame()
-    })
-  });
-  const generating = useDesignGenerating(
+  const { frame, generating, versions, overlay } = useDesignPreviewFrame({
     chatStore,
-    project !== null,
-    working,
-    draft,
-    frame.src,
-    project?.design?.outputType
-  );
-  refine.bindReload(frame.reload);
-  motionMoments.track(frame.motion);
-  reloadLinked.current = frame.reload;
-  const versions = reloadAfterRestore(waits.versions, frame.reload, shown.linked);
-  const overlay = useDesignOverlay({
     theme,
+    project,
+    connectionId,
+    shown,
+    working,
     select,
     comments,
-    edits: designEdits,
-    moments: motionMoments,
-    live: frame.selectionRect,
     refine,
-    versions
+    waits,
+    picks,
+    moments,
+    motionMoments,
+    zoomKey,
+    port: input.framePort,
+    edits: designEdits,
+    escape: () => leaveFromFrame()
   });
+  reloadLinked.current = frame.reload;
   const shownVersion = versions.shown;
   viewState.track({ version: shownVersion, deck: frame.deck, motion: frame.motion, device });
   const shownTarget = page ? { sessionId: page.sessionId, ref: page.ref } : null;
@@ -360,7 +272,7 @@ export function useDesignPreview(input: {
     setDevice,
     boardView,
     escape: { select, panel: pagePanel, expanded: input.browserExpanded },
-    blocked
+    blocked: covered
   });
 
   const nodes = project
@@ -392,7 +304,8 @@ export function useDesignPreview(input: {
         edits: designEdits,
         present,
         drafting: draft !== null,
-        openBoard: board.openBoard
+        openBoard: board.openBoard,
+        variants
       })
     : null;
 
@@ -410,7 +323,7 @@ export function useDesignPreview(input: {
     focus: previews.focus
   });
 
-  return {
+  const preview: DesignPreview = {
     previewBar: nodes?.bar ?? null,
     closeBoard: board.close,
     pane: {
@@ -451,4 +364,16 @@ export function useDesignPreview(input: {
           })
         : null
   };
+  return withCompare(preview, {
+    theme,
+    previews,
+    variants,
+    connectionId,
+    device,
+    zoom,
+    actions,
+    working,
+    port: input.framePort,
+    onZoomKey: zoomKey
+  });
 }

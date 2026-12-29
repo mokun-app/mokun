@@ -121,15 +121,16 @@ export function readDesignDrafts(
 /**
  * The draft a viewer follows: the one that is the page on screen (`shownRef`), else the first. Several
  * pages can be written at once, and the viewer never jumps between them while the shown one is among them.
+ * `held`: the shown page stays, so no other page's draft takes its place.
  */
 export function chooseDraft<T extends { ref: string }>(
   drafts: readonly T[],
-  shownRef: string | null
+  shownRef: string | null,
+  held = false
 ): T | null {
   return (
     (shownRef !== null ? drafts.find((draft) => draftIsPage(draft.ref, shownRef)) : undefined) ??
-    drafts[0] ??
-    null
+    (held ? null : (drafts[0] ?? null))
   );
 }
 

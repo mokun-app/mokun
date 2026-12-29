@@ -14,7 +14,8 @@ import type { DesignPreviews } from "./use-design-previews.js";
 
 export interface BlendConfirmInput {
   theme: ThemeMode;
-  selected: DesignPreviewPage | null;
+  /** The shown page, for its name. */
+  selected: Pick<DesignPreviewPage, "ref" | "title"> | null;
   shownTarget: DesignPageTarget | null;
   previews: Pick<DesignPreviews, "pageById" | "followNewest">;
   actions: Pick<DesignPreviewActions, "request">;
@@ -44,12 +45,13 @@ export function useBlendConfirm(input: BlendConfirmInput): {
   const close = (): void => setChoice(null);
   const combine = (): void => {
     close();
-    // The new variant is the newest page: follow it as it arrives.
-    previews.followNewest();
     actions.request("blend", choice.shown, {
       sessionId: choice.other.sessionId,
       ref: choice.other.ref
     });
+    // The new variant is the newest page: follow it as it arrives. After the request, which is
+    // dropped if the shown page changes before it starts.
+    previews.followNewest();
   };
   return {
     choose,

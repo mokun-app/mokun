@@ -22,9 +22,14 @@ import { formatDesignViewState, type DesignViewState } from "./design-view-state
  * of its reference.
  */
 
-export type DesignActionKind = "improve" | "blend" | "restyle";
+export type DesignActionKind = "improve" | "blend" | "restyle" | "variant";
 
-export const DESIGN_ACTION_KINDS: readonly DesignActionKind[] = ["improve", "blend", "restyle"];
+export const DESIGN_ACTION_KINDS: readonly DesignActionKind[] = [
+  "improve",
+  "blend",
+  "restyle",
+  "variant"
+];
 
 export function isDesignActionKind(value: unknown): value is DesignActionKind {
   return (DESIGN_ACTION_KINDS as readonly unknown[]).includes(value);
@@ -35,15 +40,55 @@ export function designActionAttachesRender(kind: DesignActionKind): boolean {
   return kind === "improve";
 }
 
+/** What a second version differs in (`variant`). */
+export type DesignVariantAxis = "layout" | "colors" | "type" | "free";
+
+const VARIANT_SENTENCES: Record<DesignVariantAxis, keyof DesignStrings> = {
+  layout: "variantLayout",
+  colors: "variantColors",
+  type: "variantType",
+  free: "variantFree"
+};
+
+export function isDesignVariantAxis(value: unknown): value is DesignVariantAxis {
+  return typeof value === "string" && Object.hasOwn(VARIANT_SENTENCES, value);
+}
+
+/** What a `variant` request carries: the axis and the user's own words, if any. */
+export interface DesignVariantWish {
+  differ: DesignVariantAxis;
+  message?: string | undefined;
+}
+
 /**
  * The sentence the user sees in the chat (and the model reads as the
- * request), in the user's language (`design-locale-strings.ts`).
+ * request), in the user's language (`design-locale-strings.ts`). A `variant`
+ * names what differs and ends in the user's own words.
  */
 export function designActionMessage(
   kind: DesignActionKind,
-  strings: DesignStrings = designStrings()
+  strings: DesignStrings = designStrings(),
+  wish?: DesignVariantWish
 ): string {
-  return strings[kind];
+  if (kind !== "variant") return strings[kind];
+  const sentence = strings[VARIANT_SENTENCES[wish?.differ ?? "free"]];
+  const own = wish?.message?.trim();
+  return own ? `${sentence}\n\n${own}` : sentence;
+}
+
+/** What the new page has to differ in, as the reference words it. */
+const VARIANT_AXES: Record<DesignVariantAxis, string> = {
+  layout: "its layout: composition, order, grid and density",
+  colors: "its colors: palette, grounds, accent and contrast",
+  type: "its typography: typefaces, scale, weights and rhythm",
+  free: "one direction of your choice that is visible at first sight"
+};
+
+function variantDetails(folder: string, differ: DesignVariantAxis): string[] {
+  return [
+    `Write a second version as a new page in \`${folder}/\`. Keep the content and the purpose, and make it differ clearly in ${VARIANT_AXES[differ]}.`,
+    "Give it a <title> of its own that names the difference. Leave this page unchanged."
+  ];
 }
 
 /** The components and tokens a design system's source changed (`design-system-drift.ts` `SystemDrift`), as a `restyle` request names them. */
@@ -107,7 +152,11 @@ export function designActionReferenceMarkdown(
   kind: DesignActionKind,
   page: DesignRequestPage,
   other?: DesignRequestPage,
-  extra: { view?: DesignViewState | null; changed?: RestyleChanges | null } = {}
+  extra: {
+    view?: DesignViewState | null;
+    changed?: RestyleChanges | null;
+    differ?: DesignVariantAxis | null;
+  } = {}
 ): string {
   const describe = (entry: DesignRequestPage): string =>
     `\`${entry.ref}\`${entry.title ? ` — “${entry.title}”` : ""} (absolute: \`${entry.absolutePath}\`)`;
@@ -120,7 +169,8 @@ export function designActionReferenceMarkdown(
     blend: [
       `Write the blend as a new page in \`${folder}/\` with its own <title>. Keep both pages unchanged.`
     ],
-    restyle: restyleDetails(folder, extra.changed)
+    restyle: restyleDetails(folder, extra.changed),
+    variant: variantDetails(folder, extra.differ ?? "free")
   };
   const view = formatDesignViewState(extra.view);
   return [

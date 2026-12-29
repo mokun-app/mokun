@@ -48,6 +48,7 @@ export const DESIGN_PARAM_SHAPES: ParamShapes<IpcDesignMethods> = {
     "ref?": "string",
     "otherRef?": "string",
     "otherSessionId?": "string",
+    "differ?": "string",
     "message?": "string",
     "view?": "object",
     "changed?": "object",

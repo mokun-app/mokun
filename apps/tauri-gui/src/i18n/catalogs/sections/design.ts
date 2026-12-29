@@ -18,6 +18,9 @@ const en = {
     none: "None"
   },
   menus: {
+    compareWith: "Compare with…",
+    secondVersion: "Second version…",
+    versionWaits: "Available when Mokun has finished",
     cancelExport: "Cancel export",
     presentAll: "Present all variants",
     presentPage: "Present this page",
@@ -225,6 +228,23 @@ const en = {
       "Describe what to make — for example, a pitch deck for a new product, calm and confident",
     noPack: "The design pack is not installed in this build. Designs start without templates."
   },
+  compare: {
+    label: "Comparing two versions",
+    close: "Close",
+    combine: "Combine these two",
+    continueWith: "Continue with this one",
+    switch: "Shown version"
+  },
+  secondVersion: {
+    title: "Second version",
+    question: "What should be different?",
+    layout: "Layout",
+    colors: "Colors",
+    type: "Type",
+    free: "Surprise me",
+    own: "In your own words (optional)",
+    create: "Create"
+  },
   present: {
     label: "Presenting",
     end: "End presentation (Esc)",
@@ -233,6 +253,7 @@ const en = {
     next: "Next variant (→)"
   },
   bar: {
+    compare: "Compare",
     label: "Design preview",
     pageMode: "Page mode",
     variant: "Variant: {{name}}",
@@ -514,6 +535,9 @@ export const design: SectionCatalogs<typeof en> = {
       none: "Keins"
     },
     menus: {
+      compareWith: "Vergleichen mit…",
+      secondVersion: "Zweite Version…",
+      versionWaits: "Verfügbar, sobald Mokun fertig ist",
       cancelExport: "Export abbrechen",
       presentAll: "Alle Varianten präsentieren",
       presentPage: "Diese Seite präsentieren",
@@ -729,6 +753,23 @@ export const design: SectionCatalogs<typeof en> = {
       noPack:
         "Das Design-Paket ist in diesem Build nicht installiert. Designs starten ohne Vorlagen."
     },
+    compare: {
+      label: "Vergleich zweier Versionen",
+      close: "Schließen",
+      combine: "Diese beiden kombinieren",
+      continueWith: "Mit dieser weitermachen",
+      switch: "Angezeigte Version"
+    },
+    secondVersion: {
+      title: "Zweite Version",
+      question: "Was soll anders sein?",
+      layout: "Aufbau",
+      colors: "Farben",
+      type: "Schrift",
+      free: "Überrasch mich",
+      own: "In eigenen Worten (optional)",
+      create: "Erstellen"
+    },
     present: {
       label: "Präsentation",
       end: "Präsentation beenden (Esc)",
@@ -737,6 +778,7 @@ export const design: SectionCatalogs<typeof en> = {
       next: "Nächste Variante (→)"
     },
     bar: {
+      compare: "Vergleichen",
       label: "Design-Vorschau",
       pageMode: "Seitenmodus",
       variant: "Variante: {{name}}",
@@ -1018,6 +1060,9 @@ export const design: SectionCatalogs<typeof en> = {
       none: "Ninguno"
     },
     menus: {
+      compareWith: "Comparar con…",
+      secondVersion: "Segunda versión…",
+      versionWaits: "Disponible cuando Mokun termine",
       cancelExport: "Cancelar exportación",
       presentAll: "Presentar todas las variantes",
       presentPage: "Presentar esta página",
@@ -1233,6 +1278,23 @@ export const design: SectionCatalogs<typeof en> = {
       noPack:
         "El paquete de diseño no está instalado en esta versión. Los diseños empiezan sin plantillas."
     },
+    compare: {
+      label: "Comparación de dos versiones",
+      close: "Cerrar",
+      combine: "Combinar estas dos",
+      continueWith: "Seguir con esta",
+      switch: "Versión mostrada"
+    },
+    secondVersion: {
+      title: "Segunda versión",
+      question: "¿Qué debe ser distinto?",
+      layout: "Distribución",
+      colors: "Colores",
+      type: "Tipografía",
+      free: "Sorpréndeme",
+      own: "Con tus palabras (opcional)",
+      create: "Crear"
+    },
     present: {
       label: "Presentando",
       end: "Terminar presentación (Esc)",
@@ -1241,6 +1303,7 @@ export const design: SectionCatalogs<typeof en> = {
       next: "Variante siguiente (→)"
     },
     bar: {
+      compare: "Comparar",
       label: "Vista previa del diseño",
       pageMode: "Modo de la página",
       variant: "Variante: {{name}}",
@@ -1526,6 +1589,9 @@ export const design: SectionCatalogs<typeof en> = {
       none: "Aucun"
     },
     menus: {
+      compareWith: "Comparer avec…",
+      secondVersion: "Deuxième version…",
+      versionWaits: "Disponible quand Mokun aura terminé",
       cancelExport: "Annuler l’exportation",
       presentAll: "Présenter toutes les variantes",
       presentPage: "Présenter cette page",
@@ -1742,6 +1808,23 @@ export const design: SectionCatalogs<typeof en> = {
       noPack:
         "Le pack de design n’est pas installé dans cette version. Les designs démarrent sans modèles."
     },
+    compare: {
+      label: "Comparaison de deux versions",
+      close: "Fermer",
+      combine: "Combiner ces deux-là",
+      continueWith: "Continuer avec celle-ci",
+      switch: "Version affichée"
+    },
+    secondVersion: {
+      title: "Deuxième version",
+      question: "Qu’est-ce qui doit changer ?",
+      layout: "Mise en page",
+      colors: "Couleurs",
+      type: "Typographie",
+      free: "Surprenez-moi",
+      own: "Avec vos mots (facultatif)",
+      create: "Créer"
+    },
     present: {
       label: "Présentation",
       end: "Terminer la présentation (Échap)",
@@ -1750,6 +1833,7 @@ export const design: SectionCatalogs<typeof en> = {
       next: "Variante suivante (→)"
     },
     bar: {
+      compare: "Comparer",
       label: "Aperçu du design",
       pageMode: "Mode de la page",
       variant: "Variante : {{name}}",
@@ -2036,6 +2120,9 @@ export const design: SectionCatalogs<typeof en> = {
       none: "无"
     },
     menus: {
+      compareWith: "与…比较",
+      secondVersion: "第二个版本…",
+      versionWaits: "Mokun 完成后可用",
       cancelExport: "取消导出",
       presentAll: "演示全部变体",
       presentPage: "演示此页面",
@@ -2237,6 +2324,23 @@ export const design: SectionCatalogs<typeof en> = {
       briefPlaceholder: "描述要做的东西——例如，为新产品做一份沉稳自信的路演演示文稿",
       noPack: "此版本未安装设计包。设计将不使用模板开始。"
     },
+    compare: {
+      label: "比较两个版本",
+      close: "关闭",
+      combine: "组合这两个",
+      continueWith: "用这个继续",
+      switch: "显示的版本"
+    },
+    secondVersion: {
+      title: "第二个版本",
+      question: "哪里应该不同？",
+      layout: "版式",
+      colors: "配色",
+      type: "字体",
+      free: "给我惊喜",
+      own: "用你自己的话说（可选）",
+      create: "创建"
+    },
     present: {
       label: "正在演示",
       end: "结束演示（Esc）",
@@ -2245,6 +2349,7 @@ export const design: SectionCatalogs<typeof en> = {
       next: "下一个变体（→）"
     },
     bar: {
+      compare: "比较",
       label: "设计预览",
       pageMode: "页面模式",
       variant: "变体：{{name}}",
@@ -2511,6 +2616,9 @@ export const design: SectionCatalogs<typeof en> = {
       none: "なし"
     },
     menus: {
+      compareWith: "比較する相手…",
+      secondVersion: "別バージョン…",
+      versionWaits: "Mokun の作業が終わると使えます",
       cancelExport: "書き出しをキャンセル",
       presentAll: "すべてのバリエーションをプレゼン",
       presentPage: "このページをプレゼン",
@@ -2723,6 +2831,23 @@ export const design: SectionCatalogs<typeof en> = {
       noPack:
         "このビルドにはデザインパックがインストールされていません。デザインはテンプレートなしで始まります。"
     },
+    compare: {
+      label: "2 つのバージョンの比較",
+      close: "閉じる",
+      combine: "この 2 つを組み合わせる",
+      continueWith: "こちらで続ける",
+      switch: "表示中のバージョン"
+    },
+    secondVersion: {
+      title: "別バージョン",
+      question: "何を変えますか？",
+      layout: "レイアウト",
+      colors: "色",
+      type: "文字",
+      free: "おまかせ",
+      own: "自分の言葉で（任意）",
+      create: "作成"
+    },
     present: {
       label: "プレゼンテーション中",
       end: "プレゼンテーションを終了（Esc）",
@@ -2731,6 +2856,7 @@ export const design: SectionCatalogs<typeof en> = {
       next: "次のバリエーション（→）"
     },
     bar: {
+      compare: "比較",
       label: "デザインのプレビュー",
       pageMode: "ページのモード",
       variant: "バリエーション：{{name}}",

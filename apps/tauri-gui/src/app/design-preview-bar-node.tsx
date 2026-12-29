@@ -41,8 +41,11 @@ import {
 import { deviceChoiceApplies } from "../domain/design-zoom.js";
 import { designBarLock } from "../domain/design-bar-gate.js";
 import { useBlendConfirm } from "./use-design-blend-confirm.js";
+import { useDesignVersionBar } from "./design-version-bar.js";
+import type { DesignVariants } from "./use-design-variants.js";
 import { useDesignExportChoice } from "../features/design/use-design-export-choice.js";
 import type { ThemeMode } from "../ui/theme/tokens.js";
+import type { MenuEntry } from "../ui/primitives/Menu.js";
 import { designHistoryBanner } from "./design-preview-panels.js";
 import type { DesignPagePanel } from "./use-design-page-panel.js";
 import type { DesignComments } from "./use-design-comments.js";
@@ -106,6 +109,8 @@ export interface DesignPreviewBarInput {
   /** The model is streaming a page write: the verbs that act on the page wait for it. */
   drafting: boolean;
   openBoard: () => void;
+  /** A second version: holding the page, comparing two. */
+  variants: DesignVariants;
 }
 
 /** The bar, and the line over the page that says what its actions came to. */
@@ -154,7 +159,8 @@ function restyle(input: DesignPreviewBarInput): DriftUpdate | null {
 /** "Variant ▾": the shown page's name and the menu of designs, pages, the board and "Combine with…". */
 function variantBarProp(
   input: DesignPreviewBarInput,
-  blend: (pageId: string) => void
+  blend: (pageId: string) => void,
+  versionEntries: MenuEntry[]
 ): DesignPreviewBarProps["variant"] {
   const { selected, previews, shownTarget } = input;
   if (!selected) return null;
@@ -169,14 +175,17 @@ function variantBarProp(
     trail: facts.trail,
     onStep: (direction) => input.frame.deckGo({ command: direction < 0 ? "prev" : "next" }),
     ...(selected.drift ? { outdated: driftBadge(selected.drift, restyle(input)) } : {}),
-    entries: variantMenuEntries({
-      units: previews.units,
-      selectedPageId: previews.selectedPageId,
-      onSelect: previews.selectPage,
-      onBoard: input.openBoard,
-      onBlend: shownTarget ? blend : undefined,
-      busy: input.working
-    })
+    entries: [
+      ...variantMenuEntries({
+        units: previews.units,
+        selectedPageId: previews.selectedPageId,
+        onSelect: previews.selectPage,
+        onBoard: input.openBoard,
+        onBlend: shownTarget ? blend : undefined,
+        busy: input.working
+      }),
+      ...versionEntries
+    ]
   };
 }
 
@@ -232,6 +241,23 @@ function exportMenuProp(
   };
 }
 
+/** Present's strip in place of the bar. */
+function presentBar(input: DesignPreviewBarInput, selected: DesignPreviewPage): JSX.Element {
+  const order = input.previews.units.flatMap((entry) => entry.pages);
+  const one = input.present.scope === "page";
+  return (
+    <DesignPresentBar
+      mode={input.theme}
+      title={designPageName(selected)}
+      position={
+        one ? 1 : order.findIndex((page) => designPageId(page) === designPageId(selected)) + 1
+      }
+      count={one ? 1 : order.length}
+      {...presentStripActions(input.present)}
+    />
+  );
+}
+
 function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
   const { theme, project, selected, previews, select, versions, actions } = input;
   const blocked = designBlockedReason(versions.shown !== null, input.drafting);
@@ -255,30 +281,16 @@ function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
     : undefined;
 
   const blend = useBlendConfirm({ ...input, selected });
+  const second = useDesignVersionBar(input);
 
-  if (input.present.presenting && selected) {
-    const order = units.flatMap((entry) => entry.pages);
-    return (
-      <DesignPresentBar
-        mode={theme}
-        title={designPageName(selected)}
-        position={
-          input.present.scope === "page"
-            ? 1
-            : order.findIndex((page) => designPageId(page) === designPageId(selected)) + 1
-        }
-        count={input.present.scope === "page" ? 1 : order.length}
-        {...presentStripActions(input.present)}
-      />
-    );
-  }
+  if (input.present.presenting && selected) return presentBar(input, selected);
 
   const target = input.shownTarget;
   const several = units.reduce((sum, entry) => sum + entry.pages.length, 0) > 1;
   return (
     <DesignPreviewBar
       mode={theme}
-      variant={variantBarProp(input, blend.choose)}
+      variant={variantBarProp(input, blend.choose, second.entries)}
       provenance={provenance}
       {...viewProps(input, unit)}
       pageMode={{ value: select.mode, onChange: select.setMode }}
@@ -313,11 +325,13 @@ function DesignPreviewBarHost(input: DesignPreviewBarInput): JSX.Element {
       working={input.workingLine}
       exportFollowUp={exportChoice.followUp}
       onViewNewest={previews.newerAvailable ? previews.followNewest : null}
+      onCompareNewest={second.onCompareNewest}
       banner={designHistoryBanner(theme, versions)}
       dialog={
         <>
           {input.handoff.dialog}
           {blend.dialog}
+          {second.dialog}
         </>
       }
     />

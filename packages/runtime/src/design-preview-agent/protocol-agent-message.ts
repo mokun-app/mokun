@@ -10,6 +10,7 @@ import {
   type DesignPreviewElementStyle
 } from "./protocol-shapes.js";
 import {
+  shareOf,
   finite,
   messageRecord,
   point,
@@ -152,7 +153,8 @@ export function parseDesignPreviewAgentMessage(raw: unknown): DesignPreviewAgent
     }
     case "scroll": {
       const at = point(msg);
-      return at ? { type: "scroll", ...at } : null;
+      const share = shareOf(msg.share);
+      return at ? { type: "scroll", ...at, ...(share === null ? {} : { share }) } : null;
     }
     case "picked":
       return readPicked(msg);

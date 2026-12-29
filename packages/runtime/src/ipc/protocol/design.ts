@@ -55,7 +55,7 @@ export interface IpcDesignMethods
   };
   /**
    * A Design preview request (`design/design-requests.ts`): `improve`, a
-   * `blend` of two pages, or a `restyle`, sent as a user message into the
+   * `blend` of two pages, a `restyle`, or a `variant`, sent as a user message into the
    * chat that owns the page (envelope `sessionId`).
    */
   requestDesignAction: {
@@ -65,7 +65,10 @@ export interface IpcDesignMethods
      * it) into a new page. `restyle` rebuilds `ref` and the other pages of its
      * design that still use `changed` (the page's `drift`: `components` and
      * `tokens` the design system's source changed; at most a dozen names each)
-     * against the system as it is now, in place. `locale` (BCP-47, the client's UI locale) picks the
+     * against the system as it is now, in place. `variant` writes a second
+     * version of `ref` as a new page beside it that differs in `differ`
+     * (required; `message` = the user's own words, appended to the visible
+     * sentence) and leaves `ref` unchanged. `locale` (BCP-47, the client's UI locale) picks the
      * language of the sentence the user sees (`design/design-locale-strings.ts`;
      * else the chat's language, else English); the page reference stays English.
      * `view` = what the preview shows (version, slide, film time, device), worded
@@ -85,7 +88,9 @@ export interface IpcDesignMethods
      * After `fellBack` the job is an ordinary turn (`cancel` stops it).
      */
     params: {
-      kind: "improve" | "blend" | "restyle" | "quickEdit";
+      kind: "improve" | "blend" | "restyle" | "variant" | "quickEdit";
+      /** `variant`: what the second version differs in. */
+      differ?: import("../../design/design-requests.js").DesignVariantAxis;
       /** `restyle`: what changed in the system (a page's `drift`). */
       changed?: { components?: string[]; tokens?: string[] };
       /** `quickEdit`: the picks and where they were made. */

@@ -11,21 +11,14 @@
  */
 
 import { Spinner } from "../../ui/primitives/Spinner.js";
-import {
-  useRef,
-  useState,
-  type CSSProperties,
-  type JSX,
-  type ReactNode,
-  type RefObject
-} from "react";
+import { useRef, useState, type JSX, type ReactNode, type RefObject } from "react";
 import { PhosphorGlyph } from "../../ui/icons/PhosphorGlyph.js";
 import { Button } from "../../ui/primitives/Button.js";
 import { ContextMenu, type MenuEntry } from "../../ui/primitives/Menu.js";
 import { ToolbarButton } from "../../ui/primitives/ToolbarButton.js";
 import { useElementWidth } from "../../ui/primitives/use-element-width.js";
 import { useBarFieldRoom } from "./use-bar-field-room.js";
-import { paletteFor, type ThemeMode, iconSizes, sizeStyle } from "../../ui/theme/tokens.js";
+import { type ThemeMode, iconSizes, sizeStyle } from "../../ui/theme/tokens.js";
 import { CHROME_ROW } from "../chat/ChatCanvasPane.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { uiAction } from "../../ui/actions/ui-actions.js";
@@ -43,6 +36,7 @@ import type { PageFieldTrail } from "../../domain/design-page-field.js";
 import type { DesignMode } from "../../app/use-design-select.js";
 import type { DesignDevice } from "../../domain/design-zoom.js";
 import { BarButton, foldedRows, notesRow } from "./DesignBarButtons.js";
+import { DesignBarStatus } from "./DesignBarStatus.js";
 import { ModeSwitch, PageField } from "./DesignBarParts.js";
 import { useUiPlatform } from "../../ui/ui-platform.js";
 
@@ -100,6 +94,8 @@ export interface DesignPreviewBarProps {
   working?: string | null;
   /** A newer page arrived while an earlier pick is shown: "View" follows it. */
   onViewNewest?: (() => void) | null;
+  /** Beside "View": the newer page side by side with the shown one. */
+  onCompareNewest?: (() => void) | null;
   /** Full-width strip under the bar (the History banner). */
   banner?: ReactNode;
   /** Dialogs owned by the bar's actions (markup, confirmations). */
@@ -181,12 +177,7 @@ export function DesignPreviewBar(props: DesignPreviewBarProps): JSX.Element {
         )}
         {props.variant?.outdated ? <DriftMark mode={mode} view={props.variant.outdated} /> : null}
         {props.provenance ? <ProvenanceChip mode={mode} {...props.provenance} /> : null}
-        <BarStatus
-          mode={mode}
-          onViewNewest={props.onViewNewest}
-          working={props.working}
-          caption={caption}
-        />
+        <DesignBarStatus mode={mode} bar={props} caption={caption} />
         <ModeSwitch
           mode={mode}
           value={props.pageMode.value}
@@ -342,34 +333,6 @@ function ExportButton(props: {
       )}
       {props.compact ? null : action.label}
     </Button>
-  );
-}
-
-/** What Mokun is doing, or the chip that follows a newer page — the only status that stays in the bar. */
-function BarStatus(props: {
-  mode: ThemeMode;
-  onViewNewest: DesignPreviewBarProps["onViewNewest"];
-  working: DesignPreviewBarProps["working"];
-  caption: CSSProperties;
-}): JSX.Element {
-  const { mode, caption } = props;
-  const palette = paletteFor(mode);
-  return (
-    <span
-      role="status"
-      style={{ ...caption, display: "inline-flex", gap: 6, alignItems: "center" }}
-    >
-      {props.onViewNewest ? (
-        <Button mode={mode} size="compact" variant="secondary" onClick={props.onViewNewest}>
-          {uiText("design.bar.newVersion")}
-        </Button>
-      ) : props.working ? (
-        <span title={props.working} style={{ ...caption, color: palette.inkMuted }}>
-          <Spinner size="mini" tone="inherit" gap={6} />
-          {props.working}
-        </span>
-      ) : null}
-    </span>
   );
 }
 

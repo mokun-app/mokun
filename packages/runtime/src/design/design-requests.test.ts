@@ -79,7 +79,7 @@ describe("design requests", () => {
     const page = { ref: "artifacts/a/a.html", absolutePath: "/p/chats/s/artifacts/a/a.html" };
     expect(designActionReferenceMarkdown("blend", page)).toContain("`artifacts/a/`");
     expect(designActionReferenceMarkdown("blend", page)).toContain("`artifacts/a/a.html`");
-    expect(DESIGN_ACTION_KINDS).toEqual(["improve", "blend", "restyle"]);
+    expect(DESIGN_ACTION_KINDS).toEqual(["improve", "blend", "restyle", "variant"]);
     for (const retired of ["critique", "review", "directions", "markup", "derive", "delete"]) {
       expect(isDesignActionKind(retired), retired).toBe(false);
     }
@@ -157,7 +157,7 @@ describe("design requests", () => {
     const rows = designStringRows();
     for (const [lang, row] of Object.entries(rows)) {
       const cells = row.split("|");
-      expect(cells, lang).toHaveLength(4);
+      expect(cells, lang).toHaveLength(8);
       expect(
         cells.every((cell) => cell.trim().length > 0),
         lang
@@ -457,5 +457,42 @@ describe("addDesignSystemToLibrary", () => {
     });
     expect(loose).toMatchObject({ result: { success: false } });
     expect(listDesignSystemLibrary(library)).toHaveLength(1);
+  });
+
+  it("asks for a second version that differs in the named thing and ends in the user's words", async () => {
+    const root = makeTempDirSync("mokun-design-variant-");
+    writePage(root, "artifacts/a/a.html", "<title>Landing</title><p>A</p>");
+    const { value, sent } = deps(root);
+    const result = await handleDesignRequestAction({ deps: value }, "requestDesignAction", {
+      kind: "variant",
+      ref: "artifacts/a/a.html",
+      differ: "colors",
+      message: "  warmer, please ",
+      locale: "de"
+    });
+    expect(result).toMatchObject({ handled: true, result: { success: true, screenshot: false } });
+    expect((sent[0] as { text: string }).text).toBe(
+      `${designStrings("de").variantColors}\n\nwarmer, please`
+    );
+    const page = { ref: "artifacts/a/a.html", absolutePath: "/p/chats/s/artifacts/a/a.html" };
+    const markdown = designActionReferenceMarkdown("variant", page, undefined, { differ: "type" });
+    expect(markdown).toContain("new page in `artifacts/a/`");
+    expect(markdown).toContain("typography");
+    expect(markdown).toContain("Leave this page unchanged.");
+  });
+
+  it("refuses a second version without a known axis", async () => {
+    const root = makeTempDirSync("mokun-design-variant-");
+    writePage(root, "artifacts/a/a.html", "<p>A</p>");
+    const { value, sent } = deps(root);
+    for (const differ of [undefined, "size", "toString"]) {
+      const refused = await handleDesignRequestAction({ deps: value }, "requestDesignAction", {
+        kind: "variant",
+        ref: "artifacts/a/a.html",
+        differ
+      });
+      expect(refused).toMatchObject({ result: { success: false, code: "invalid_params" } });
+    }
+    expect(sent).toEqual([]);
   });
 });

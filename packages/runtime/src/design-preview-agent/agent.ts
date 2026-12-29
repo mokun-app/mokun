@@ -26,6 +26,7 @@ import { MOTION_BRIDGE_NAMES, MotionSync } from "./motion-sync.js";
 import { PAGE_OVERLAY_COLORS } from "./overlay-colors.js";
 import { installPageEdges } from "./page-edges.js";
 import { measurePaint } from "./paint-probe.js";
+import { ScrollFollow } from "./scroll-follow.js";
 import { clearElementOutline, drawElementOutline } from "./page-functions.js";
 import {
   applyPreviewAttributes,
@@ -41,14 +42,12 @@ import {
 import { parseDesignPreviewHostMessage } from "./protocol-host-message.js";
 
 const HOVER_SLOT = "__mokunPickOverlay";
-// @provenance design scroll events coalesce into one report per interval
-const SCROLL_REPORT_MS = 100;
 
 export class DesignPreviewAgent {
   private mode: DesignPreviewMode = "none";
   /** Edit mode stays on across picks (the host asked for `sticky`); only ever true with `mode === "edit"`. */
   private sticky = false;
-  private scrollTimer = 0;
+  private readonly scroll: ScrollFollow;
   /** Last reported deck position: unchanged positions are not sent again. */
   private deckSig = "";
   private isReady = false;
@@ -76,6 +75,7 @@ export class DesignPreviewAgent {
       this.motion.watch();
     });
     this.motion = new MotionSync(win, (state) => send({ type: "motion", ...state }));
+    this.scroll = new ScrollFollow(win);
     this.text = new InlineText(
       win.document,
       (selector, text, runs) =>
@@ -189,7 +189,7 @@ export class DesignPreviewAgent {
         applyPreviewAttributes(msg.attributes);
         return;
       case "scrollTo":
-        this.win.scrollTo(msg.x, msg.y);
+        this.scroll.go(msg);
         return;
       case "deckGo":
         moveDeck(this.win, msg);
@@ -257,11 +257,7 @@ export class DesignPreviewAgent {
 
   private onScroll(): void {
     this.selection.schedulePlace();
-    if (this.scrollTimer) return;
-    this.scrollTimer = this.win.setTimeout(() => {
-      this.scrollTimer = 0;
-      this.send({ type: "scroll", x: this.win.scrollX, y: this.win.scrollY });
-    }, SCROLL_REPORT_MS);
+    this.scroll.schedule(this.send);
   }
 
   private onMove(event: MouseEvent): void {
