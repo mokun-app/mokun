@@ -3,8 +3,9 @@
  * asked, decided in ONE place the permission middleware and the ask preflight
  * both read.
  *
- * - `accept-edits` (default, today's behavior): in-workspace file edits run,
- *   shell / deletes / git mutations ask unless the sandbox or allowlist covers them.
+ * - `accept-edits` (default): in-workspace file edits, moves and deletes run, and so
+ *   does a shell command the sandbox or the allowlist covers; flagged and other
+ *   unsandboxed commands and git changes ask.
  * - `ask`: file edits ask too, and so does every shell command that is not provably
  *   inspect-only: a sandboxed `mv` changes the folder as much as a move tool does.
  * - `full-auto`: medium-risk calls run without a dialog — but a flagged

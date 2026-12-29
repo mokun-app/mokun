@@ -120,12 +120,12 @@ The composer's **+** menu attaches files, sets a working folder (Chat mode), and
 
 The approval-mode picker sets how much the agent may do in this chat without asking:
 
-| Mode                                       | Behavior                                                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| **Ask before edits** (`ask`)               | Every file edit asks first                                                                              |
-| **Accept edits** (`accept-edits`, default) | Workspace edits run; shell, delete and git changes ask unless the OS sandbox covers them                |
-| **Full auto** (`full-auto`)                | Runs without dialogs; destructive or secret-touching commands still ask                                 |
-| **Plan** (`plan`)                          | Read-only — the agent answers with a plan; **Approve plan** switches back to Accept edits and continues |
+| Mode                                       | Behavior                                                                                                  |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| **Ask before edits** (`ask`)               | File edits and commands that may change files ask first                                                   |
+| **Accept edits** (`accept-edits`, default) | File edits and sandboxed commands run; flagged or unsandboxed commands, `git` tool changes and pushes ask |
+| **Full auto** (`full-auto`)                | Runs without dialogs; destructive or secret-touching commands still ask                                   |
+| **Plan** (`plan`)                          | Read-only — the agent answers with a plan; **Approve plan** switches back to Accept edits and continues   |
 
 ### File references (`#`)
 

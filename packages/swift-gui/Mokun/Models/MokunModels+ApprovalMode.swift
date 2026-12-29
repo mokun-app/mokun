@@ -9,8 +9,8 @@ import Foundation
 enum ApprovalMode: String, CaseIterable, Codable, Identifiable {
     /// File edits ask too.
     case ask
-    /// Default: in-workspace edits run; shell / delete / git mutations ask
-    /// unless the sandbox covers them.
+    /// Default: in-workspace edits and sandboxed commands run; flagged or
+    /// unsandboxed commands and other risky actions ask.
     case acceptEdits = "accept-edits"
     /// Medium-risk calls run without a dialog; destructive / secret shell still asks.
     case fullAuto = "full-auto"
@@ -39,7 +39,7 @@ enum ApprovalMode: String, CaseIterable, Codable, Identifiable {
     var subtitle: String {
         switch self {
         case .ask: return String(localized: "Every file edit asks for approval first")
-        case .acceptEdits: return String(localized: "Project edits run; shell, delete and git changes ask")
+        case .acceptEdits: return String(localized: "File edits and sandboxed commands run; riskier actions ask")
         case .fullAuto: return String(localized: "Runs without dialogs; destructive or secret commands still ask")
         case .plan: return String(localized: "Read-only — the agent answers with a plan, changes nothing")
         }

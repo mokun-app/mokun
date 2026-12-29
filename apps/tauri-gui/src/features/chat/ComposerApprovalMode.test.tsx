@@ -42,7 +42,9 @@ describe("Composer approval mode", () => {
       rows.map((row) => row.firstElementChild?.nextElementSibling?.firstElementChild?.textContent)
     ).toEqual(["Ask before edits", "Accept edits", "Full auto", "Plan"]);
     // Every option explains itself on a second line; the menu says what it governs.
-    expect(rows[1]?.textContent).toContain("File edits run; commands and deletes still ask");
+    expect(rows[1]?.textContent).toContain(
+      "File edits and sandboxed commands run; riskier actions ask"
+    );
     expect(rows[3]?.textContent).toContain("Read-only");
     expect(menu.textContent).toContain("How much the agent may do in this chat without asking.");
     expect(rows[1]?.getAttribute("aria-checked")).toBe("true");

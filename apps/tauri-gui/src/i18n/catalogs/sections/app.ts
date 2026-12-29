@@ -156,11 +156,11 @@ const en = {
     approval: {
       ask: {
         label: "Ask before edits",
-        help: "Ask before every file edit and command"
+        help: "Ask before file edits and commands that may change files"
       },
       acceptEdits: {
         label: "Accept edits",
-        help: "File edits run; commands and deletes still ask"
+        help: "File edits and sandboxed commands run; riskier actions ask"
       },
       fullAuto: {
         label: "Full auto",
@@ -1103,11 +1103,11 @@ export const app: SectionCatalogs<typeof en> = {
       approval: {
         ask: {
           label: "Vor Änderungen fragen",
-          help: "Vor jeder Dateiänderung und jedem Befehl fragen"
+          help: "Vor Dateiänderungen und Befehlen fragen, die Dateien ändern können"
         },
         acceptEdits: {
           label: "Änderungen annehmen",
-          help: "Dateiänderungen laufen; Befehle und Löschungen fragen weiter"
+          help: "Dateiänderungen und Befehle in der Sandbox laufen; Riskanteres fragt nach"
         },
         fullAuto: {
           label: "Vollautomatisch",
@@ -2050,11 +2050,11 @@ export const app: SectionCatalogs<typeof en> = {
       approval: {
         ask: {
           label: "Preguntar antes de editar",
-          help: "Preguntar antes de cada edición de archivo y cada comando"
+          help: "Preguntar antes de editar archivos o ejecutar comandos que puedan cambiarlos"
         },
         acceptEdits: {
           label: "Aceptar ediciones",
-          help: "Las ediciones de archivos se aplican; los comandos y borrados siguen preguntando"
+          help: "Las ediciones y los comandos en la sandbox se ejecutan; lo más arriesgado pregunta"
         },
         fullAuto: {
           label: "Automático total",
@@ -3025,11 +3025,11 @@ export const app: SectionCatalogs<typeof en> = {
       approval: {
         ask: {
           label: "Demander avant de modifier",
-          help: "Demander avant chaque modification de fichier et chaque commande"
+          help: "Demander avant de modifier des fichiers ou de lancer une commande qui peut les modifier"
         },
         acceptEdits: {
           label: "Accepter les modifications",
-          help: "Les modifications de fichiers s’appliquent ; les commandes et suppressions demandent toujours"
+          help: "Les modifications et les commandes en bac à sable s’exécutent ; le plus risqué demande"
         },
         fullAuto: {
           label: "Entièrement automatique",
@@ -4004,11 +4004,11 @@ export const app: SectionCatalogs<typeof en> = {
       approval: {
         ask: {
           label: "编辑前询问",
-          help: "每次编辑文件或运行命令前都询问"
+          help: "编辑文件或运行可能更改文件的命令前询问"
         },
         acceptEdits: {
           label: "接受编辑",
-          help: "文件编辑直接执行；命令和删除仍会询问"
+          help: "文件编辑和沙盒内命令直接执行；风险更高的操作会询问"
         },
         fullAuto: {
           label: "全自动",
@@ -4911,11 +4911,11 @@ export const app: SectionCatalogs<typeof en> = {
       approval: {
         ask: {
           label: "編集前に確認",
-          help: "ファイルの編集やコマンドの前に毎回確認します"
+          help: "ファイルの編集や、ファイルを変更しうるコマンドの前に確認します"
         },
         acceptEdits: {
           label: "編集を許可",
-          help: "ファイルの編集は実行し、コマンドと削除は確認します"
+          help: "編集とサンドボックス内のコマンドは実行し、リスクの高い操作は確認します"
         },
         fullAuto: {
           label: "全自動",

@@ -70801,6 +70801,40 @@
         }
       }
     },
+    "File edits and sandboxed commands run; riskier actions ask" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateiänderungen und Befehle in der Sandbox laufen; Riskanteres fragt nach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las ediciones y los comandos en la sandbox se ejecutan; lo más arriesgado pregunta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les modifications et les commandes en bac à sable s’exécutent ; le plus risqué demande"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集とサンドボックス内のコマンドは実行し、リスクの高い操作は確認します"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件编辑和沙盒内命令直接执行；风险更高的操作会询问"
+          }
+        }
+      }
+    },
     "File is gone" : {
       "localizations" : {
         "de" : {
@@ -113936,40 +113970,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "项目文档"
-          }
-        }
-      }
-    },
-    "Project edits run; shell, delete and git changes ask" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Änderungen im Projekt laufen; Shell, Löschen und Git-Änderungen fragen nach"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las ediciones del proyecto se ejecutan; shell, eliminaciones y cambios de git preguntan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les modifications du projet s’exécutent ; shell, suppressions et changements git demandent"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロジェクトの編集は実行、シェル・削除・git の変更は確認"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "项目编辑直接执行；Shell、删除和 git 更改需要询问"
           }
         }
       }
