@@ -18,6 +18,9 @@ struct DesignPreviewBar: View {
     @State private var width: Double?
     /// The combination picked in the page field's menu, until it is confirmed or dropped.
     @State private var blendChoice: DesignBlendChoice?
+    /// The "Second version" dialog is open.
+    @State private var asksSecondVersion = false
+    @Environment(DesignCompareModel.self) private var compare
     /// The page field's width as last drawn.
     @State private var fieldWidth: Double?
     /// What sits beside the page field in each layout drawn so far (`MokunBar.widthForField`).
@@ -37,16 +40,22 @@ struct DesignPreviewBar: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Design preview")
-        .mokunAlert(
-            "Combine these two pages?",
-            isPresented: Binding(get: { blendChoice != nil }, set: { if !$0 { blendChoice = nil } }),
-            presenting: blendChoice
-        ) { choice in
-            Button("Cancel", role: .cancel) {}
-            Button("Combine") { combine(choice) }
-        } message: { choice in
-            Text("Mokun makes a new page out of “\(choice.shown.label)” and “\(choice.other.label)”. Both stay as they are.")
+        .designBlendConfirm($blendChoice) { combine($0) }
+        .mokunSheet(isPresented: $asksSecondVersion) {
+            DesignSecondVersionDialog(onCreate: createSecondVersion, dismiss: { asksSecondVersion = false })
         }
+    }
+
+    private func pick(_ version: DesignVersionChoice) {
+        switch version {
+        case .second: asksSecondVersion = true
+        case .compare(let pageId): compare.open(with: pageId, store: store)
+        }
+    }
+
+    private func createSecondVersion(_ second: DesignSecondVersion) {
+        store.holdShownPage()
+        store.request(.variant, second: second, shownChat: apiService.displayedSessionId)
     }
 
     /// Runs the confirmed combination, unless the preview moved to another page meanwhile.
@@ -94,7 +103,7 @@ struct DesignPreviewBar: View {
         return HStack(spacing: 6) {
             DesignHistoryButton(step: .undo)
             DesignHistoryButton(step: .redo)
-            DesignVariantMenu { blendChoice = $0 }
+            DesignVariantMenu(onBlend: { blendChoice = $0 }, onVersion: pick)
                 .onGeometryChange(for: Double.self, of: { Double($0.size.width) }) { fieldWidth = $0 }
             if let drift = store.selectedPage?.drift { DesignPageDriftMark(drift: drift) }
             if let page = store.selectedPage {

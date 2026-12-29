@@ -40,12 +40,12 @@ final class DesignProgressStepsTests: XCTestCase {
             let view = DesignGeneratingStage(
                 caption: line, startedAt: Date().addingTimeInterval(-74), source: nil,
                 progress: DesignStagePresentation(stage: stage, change: change))
-            try await render("stage-\(name)", size: CGSize(width: 760, height: 620), view)
+            try await renderVisualSnapshot("stage-\(name)", size: CGSize(width: 760, height: 620), view)
         }
         let narrow = DesignGeneratingStage(
             caption: "Reading the brief", startedAt: Date(), source: nil,
             progress: DesignStagePresentation(stage: .prepare, change: false))
-        try await render("stage-4-narrow", size: CGSize(width: 340, height: 520), narrow)
+        try await renderVisualSnapshot("stage-4-narrow", size: CGSize(width: 340, height: 520), narrow)
     }
 
     func testRenderStrip() async throws {
@@ -56,33 +56,35 @@ final class DesignProgressStepsTests: XCTestCase {
                     startedAt: Date().addingTimeInterval(-205))
             }
         }
-        try await render("strip", size: CGSize(width: 520, height: 90), view)
+        try await renderVisualSnapshot("strip", size: CGSize(width: 520, height: 90), view)
     }
+}
 
-    private func render(_ name: String, size: CGSize, _ content: some View) async throws {
-        guard let path = ProcessInfo.processInfo.environment["MOKUN_VISUAL_SNAPSHOT_DIR"], !path.isEmpty else {
-            throw XCTSkip("Set TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR to render visual snapshots")
-        }
-        let dir = URL(fileURLWithPath: path, isDirectory: true)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for scheme in [ColorScheme.light, .dark] {
-            let page = content
-                .frame(width: size.width, height: size.height)
-                .background(MokunTheme.windowBackground)
-                .environment(\.colorScheme, scheme)
-            let host = NSHostingView(rootView: page)
-            host.appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
-            host.frame = NSRect(origin: .zero, size: size)
-            let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.appearance = host.appearance
-            window.contentView = host
-            try await Task.sleep(for: .milliseconds(500))
-            host.layoutSubtreeIfNeeded()
-            let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds, to: rep)
-            try XCTUnwrap(rep.representation(using: .png, properties: [:]))
-                .write(to: dir.appendingPathComponent("\(name)-\(scheme == .dark ? "dark" : "light").png"))
-            window.orderOut(nil)
-        }
+/// Writes `content` as a PNG in light and dark, offscreen; skips without `TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR`.
+@MainActor
+func renderVisualSnapshot(_ name: String, size: CGSize, _ content: some View) async throws {
+    guard let path = ProcessInfo.processInfo.environment["MOKUN_VISUAL_SNAPSHOT_DIR"], !path.isEmpty else {
+        throw XCTSkip("Set TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR to render visual snapshots")
+    }
+    let dir = URL(fileURLWithPath: path, isDirectory: true)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    for scheme in [ColorScheme.light, .dark] {
+        let page = content
+            .frame(width: size.width, height: size.height)
+            .background(MokunTheme.windowBackground)
+            .environment(\.colorScheme, scheme)
+        let host = NSHostingView(rootView: page)
+        host.appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
+        host.frame = NSRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.appearance = host.appearance
+        window.contentView = host
+        try await Task.sleep(for: .milliseconds(500))
+        host.layoutSubtreeIfNeeded()
+        let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: rep)
+        try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+            .write(to: dir.appendingPathComponent("\(name)-\(scheme == .dark ? "dark" : "light").png"))
+        window.orderOut(nil)
     }
 }

@@ -54,6 +54,8 @@ struct DesignPreviewPane: View {
     @State private var canvasColumnHeight: CGFloat = 0
     /// The preview area beside the bar: strip, page and a docked panel.
     @State private var rowWidth: CGFloat = 0
+    /// Two versions side by side over the preview.
+    @State private var compare = DesignCompareModel()
 
     var body: some View {
         let shows = store.showsPagePanel
@@ -92,6 +94,7 @@ struct DesignPreviewPane: View {
                 onMarker: { _ in if store.showsPagePanel { store.showPanelTab(.comments) } }
             )
         }
+        .modifier(DesignCompareCover(model: compare, isShown: isShown, endpoint: endpoint))
         .background { DesignStepAnnouncer(isShown: isShown) }
         .animation(MokunMotion.standard, value: shows)
         .shellFloatingCard(.paper)
@@ -99,7 +102,7 @@ struct DesignPreviewPane: View {
         .padding(.top, ShellCardMetrics.top)
         .padding(.bottom, ShellCardMetrics.inset + ShellCardMetrics.backDepthInset)
         .frame(maxHeight: .infinity, alignment: .top)
-        .designViewer(host: store.preview, isShown: isShown && !store.boardZoom.boardOwnsKeys) { mode, inPage in
+        .designViewer(host: store.preview, isShown: isShown && !store.boardZoom.boardOwnsKeys && !compare.isOpen) { mode, inPage in
             // The page being operated keeps every key: it may hold a field.
             guard !inPage || store.select.pageMode != .operate else { return false }
             store.select.setPageMode(mode)
@@ -112,8 +115,9 @@ struct DesignPreviewPane: View {
         }
         .onExitCommand {
             // The page's Esc arrives as the page agent's message (`onPageEscape`), once.
-            guard !viewers.pageOwnsEscape(of: store.preview) else { return }
-            store.closeInnermostLayer()
+            let pages = [store.preview] + Array(compare.hosts.values)
+            guard !pages.contains(where: { viewers.pageOwnsEscape(of: $0) }) else { return }
+            if compare.isOpen { compare.close(restoring: store.preview) } else { store.closeInnermostLayer() }
         }
         // Leaving the tab writes what the selection changed; nothing asks.
         .onDisappear { store.select.close() }
@@ -122,6 +126,12 @@ struct DesignPreviewPane: View {
             Task { await store.edits.flush() }
         }
         .designPreviewDialogs(store.preview)
+    }
+
+    private var endpoint: @MainActor () -> DesignPreviewEndpoint? {
+        { [apiService] in
+            apiService.baseURL.isEmpty ? nil : DesignPreviewEndpoint(baseURL: apiService.baseURL, token: apiService.authToken)
+        }
     }
 
     /// What decides whether the panel starts open (`DesignPageLayout.opensByDefault`).
@@ -149,9 +159,7 @@ struct DesignPreviewPane: View {
         let host = store.preview
         return ZStack(alignment: .top) {
             if host.target != nil {
-                DesignPreviewCanvas(host: host, selection: store, endpoint: { [apiService] in
-                    apiService.baseURL.isEmpty ? nil : DesignPreviewEndpoint(baseURL: apiService.baseURL, token: apiService.authToken)
-                })
+                DesignPreviewCanvas(host: host, selection: store, endpoint: endpoint)
             }
             // The placeholder lifts once, when the first page has painted; every later load holds the
             // previous picture on the page itself (`DesignPreviewCanvas`).

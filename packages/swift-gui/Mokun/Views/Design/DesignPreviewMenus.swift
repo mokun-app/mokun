@@ -7,6 +7,8 @@ import SwiftUI
 struct DesignVariantMenu: View {
     /// A page chosen under "Combine with…"; the bar asks before anything runs.
     let onBlend: (DesignBlendChoice) -> Void
+    /// "Second version…" or a page to compare with.
+    let onVersion: (DesignVersionChoice) -> Void
 
     @Environment(DesignTabStore.self) private var store
 
@@ -65,6 +67,7 @@ struct DesignVariantMenu: View {
                 Label("Open the board", systemImage: "square.grid.2x2")
             }
             DesignBlendRows(onPick: onBlend)
+            DesignVersionRows(onPick: onVersion)
         }
     }
 

@@ -92,6 +92,7 @@ extension DesignPreviewHost {
     /// A zoom chord, typed in the page (the agent) or at the menu's text-size commands. False for an unknown key.
     @discardableResult
     func zoomKey(_ key: String) -> Bool {
+        if let zoom = compareHooks.zoomKey { return zoom(key) }
         guard let next = zoom.forAgentKey(key, effective: pageZoom) else { return false }
         zoom = next
         return true

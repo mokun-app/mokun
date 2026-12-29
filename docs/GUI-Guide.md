@@ -498,13 +498,15 @@ Designs live in **projects**: a project groups designs that share a design syste
 
 ### The preview bar
 
-An open design shows its pages in a native preview under one bar. In order: **Undo** and **Redo**, the **page field** (the variant menu: the design's pages, **Board**, **Combine with…**), the mode switch (**Edit page** / **Comment** / **Try it**), the device control (**Fit window**, **Phone**, **Tablet**, **Desktop**; not for decks, documents and other fixed canvases), the zoom menu, **Present**, and **Export** as the one filled button; **⋯** holds Notes (decks), adding the page to the library, the two ways to keep working and Reload, and the right edge has the fill-the-pane button and the page panel. Edit, Export and Present wait until the first page is written. In narrow windows the mode labels drop first, then the button labels, then the device choices move into the zoom menu, then Present and zoom fold into **⋯**.
+An open design shows its pages in a native preview under one bar. In order: **Undo** and **Redo**, the **page field** (the variant menu: the design's pages, **Board**, **Combine with…**, **Second version…**, **Compare with…**), the mode switch (**Edit page** / **Comment** / **Try it**), the device control (**Fit window**, **Phone**, **Tablet**, **Desktop**; not for decks, documents and other fixed canvases), the zoom menu, **Present**, and **Export** as the one filled button; **⋯** holds Notes (decks), adding the page to the library, the two ways to keep working and Reload, and the right edge has the fill-the-pane button and the page panel. Edit, Export and Present wait until the first page is written. In narrow windows the mode labels drop first, then the button labels, then the device choices move into the zoom menu, then Present and zoom fold into **⋯**.
 
 **Export** saves the page as a file, each format saying what it is for: PDF, image, a single HTML file, a folder as ZIP, PowerPoint for a deck, and video or GIF for pages that move.
 
 **Keep working in Mokun** (in **⋯**): **In a chat project…** adds a copy of the design to a chat project's library (adding it again replaces the copy); when it is done, **Show Page** takes you to the Chat tab with that page open in the Canvas. **Have it built as an app…** asks for a code folder, writes the design, its design system and a `HANDOFF.md` into it, then switches to the Code tab on that folder with the request ready in the composer.
 
 Choosing a page under **Combine with…** asks first; **Combine** then makes a new page out of the two, and both stay as they are.
+
+**Second version…** asks what should be different (**Layout**, **Colors**, **Type** or **Surprise me**) and writes another version while the page you see stays. **Compare with…**, or **Compare** on the notice that the new version is ready, shows two pages side by side that scroll and turn slides together; **Continue with this one** picks one, and nothing is deleted.
 
 ### Selecting and changing an element
 

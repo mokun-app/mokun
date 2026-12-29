@@ -52,7 +52,7 @@ protocol DesignTabClient: DesignRefineClient {
     /// `medium` (a Design output type) is the target of a `derive`; `view` is what the preview shows.
     func requestDesignAction(
         _ kind: DesignActionKind, ref: String, other: DesignPreviewPage?, changed: DesignPageDrift?,
-        view: DesignViewState, sessionId: String, clientMessageId: String
+        view: DesignViewState, sessionId: String, clientMessageId: String, second: DesignSecondVersion?
     ) async throws
     /// A runtime-rendered preview (JPEG) of a pack template or a design system's
     /// specimen card (C4); nil when the runtime has none or predates it. `system`
@@ -164,28 +164,6 @@ extension MokunAPIService: DesignTabClient {
             throw APIError.decodingError
         }
         return DesignSystemImportResult(id: id, warnings: DesignImportWarning.parse(result["warnings"]))
-    }
-
-    func requestDesignAction(
-        _ kind: DesignActionKind, ref: String, other: DesignPreviewPage?, changed: DesignPageDrift?,
-        view: DesignViewState, sessionId: String, clientMessageId: String
-    ) async throws {
-        var params: [String: Any] = [
-            "kind": kind.rawValue, "ref": ref, "locale": UiLocaleHeader.value(), "clientMessageId": clientMessageId,
-            "view": view.wireValue
-        ]
-        // A restyle names what changed in the design system (the page's drift).
-        if let changed { params["changed"] = ["components": changed.components, "tokens": changed.tokens] }
-        if let other {
-            params["otherRef"] = other.ref
-            // The chat that wrote the other page, when it is not this one.
-            if other.sessionId != sessionId, !other.sessionId.isEmpty { params["otherSessionId"] = other.sessionId }
-        }
-        let result = try await performActionRaw(method: "requestDesignAction", params: params, sessionId: sessionId) as? [String: Any]
-        guard let result else { throw APIError.decodingError }
-        guard result["success"] as? Bool == true else {
-            throw DesignFailure(result, fallback: String(localized: "The request could not be sent."))
-        }
     }
 
     func designCatalogPreview(kind: DesignCatalogPreviewKind, id: String, system: String?) async throws -> Data? {

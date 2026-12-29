@@ -153,12 +153,15 @@ enum DesignActionKind: String, CaseIterable {
     case blend
     /// Rebuild this page and the design's other pages that use what changed in the design system (`changed`).
     case restyle
+    /// A second version of this page that differs in what the user names (`DesignSecondVersion`).
+    case variant
 
     var label: String {
         switch self {
         case .improve: return String(localized: "Improve", comment: "Design action")
         case .blend: return String(localized: "Combine", comment: "Design action")
         case .restyle: return String(localized: "Update pages", comment: "Design action")
+        case .variant: return String(localized: "Second version")
         }
     }
 
@@ -167,6 +170,7 @@ enum DesignActionKind: String, CaseIterable {
         case .improve: return "wand.and.stars"
         case .blend: return "circle.lefthalf.filled"
         case .restyle: return "arrow.triangle.2.circlepath"
+        case .variant: return "plus.square.on.square"
         }
     }
 
@@ -175,6 +179,7 @@ enum DesignActionKind: String, CaseIterable {
         case .improve: return String(localized: "Let Mokun fix what a critique would find")
         case .blend: return String(localized: "Combine this page with another variant into a new one")
         case .restyle: return String(localized: "Rebuild this page and the others that use the changed styles")
+        case .variant: return String(localized: "What should be different?")
         }
     }
 }

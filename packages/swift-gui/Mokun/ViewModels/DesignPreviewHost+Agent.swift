@@ -22,6 +22,7 @@ extension DesignPreviewHost {
             guard let page, page != shown else {
                 if let shownRef { moments?.painted(openedAt: loadOpenedAt, scope: shownRef) }
                 replay()
+                compareHooks.ready?()
                 return
             }
             // A link opened another page in place: it starts fresh.
@@ -41,8 +42,9 @@ extension DesignPreviewHost {
             markers = []
             replay()
             onNavigated?(page)
-        case .scroll(let point):
+        case .scroll(let point, let share):
             lastScroll = point
+            compareHooks.scrolled?(share)
         case .picked(let pick):
             // Only while a mode asked for one.
             guard mode != .none else { return }

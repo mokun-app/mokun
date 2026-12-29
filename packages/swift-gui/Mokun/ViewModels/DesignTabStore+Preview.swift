@@ -189,10 +189,16 @@ extension DesignTabStore {
         try await client.focusDesignChat(sessionId: page.sessionId)
     }
 
-    /// Improve, a blend with `other`, or a restyle against `changed` — the runtime words the message and sends it
-    /// into the page's chat.
+    /// Stops following the newest page: the one on screen stays while another is written.
+    func holdShownPage() {
+        followNewest = false
+    }
+
+    /// Improve, a blend with `other`, a restyle against `changed` or a second version — the runtime words the
+    /// message and sends it into the page's chat.
     func request(
-        _ kind: DesignActionKind, other: DesignPreviewPage? = nil, changed: DesignPageDrift? = nil, shownChat: String?
+        _ kind: DesignActionKind, other: DesignPreviewPage? = nil, changed: DesignPageDrift? = nil,
+        second: DesignSecondVersion? = nil, shownChat: String?
     ) {
         guard actionLock() == nil, let page = shownPage, let client else { return }
         let started = actionTarget
@@ -207,7 +213,7 @@ extension DesignTabStore {
                 try await self?.focusChat(of: page, shownChat: shownChat)
                 try await client.requestDesignAction(
                     kind, ref: page.ref, other: other, changed: changed, view: view,
-                    sessionId: page.sessionId, clientMessageId: messageId
+                    sessionId: page.sessionId, clientMessageId: messageId, second: second
                 )
             } catch {
                 guard let self, self.isShowing(started) else { return }

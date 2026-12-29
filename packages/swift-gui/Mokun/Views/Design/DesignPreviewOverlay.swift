@@ -155,6 +155,7 @@ struct DesignDraftingBadge: View {
 /// "New version ready — View": a newer page arrived while the user looks at an older one.
 struct DesignNewVersionChip: View {
     @Environment(DesignTabStore.self) private var store
+    @Environment(DesignCompareModel.self) private var compare
 
     var body: some View {
         let page = store.allPages.first { $0.id == store.newVersionPageId }
@@ -167,6 +168,10 @@ struct DesignNewVersionChip: View {
                 .truncationMode(.tail)
             Button("View") { store.viewNewVersion() }
                 .buttonStyle(MokunPrimaryButtonStyle(size: .mini))
+            if let page, store.shownPage != nil {
+                Button("Compare") { compare.open(with: page.id, store: store) }
+                    .buttonStyle(MokunSecondaryButtonStyle(size: .mini))
+            }
             MokunToolbarButton(systemImage: "xmark", help: "Stay on this page", size: MokunControlSize.miniIcon) {
                 store.newVersionPageId = nil
             }

@@ -82,6 +82,8 @@ final class DesignPreviewHost {
     @ObservationIgnored var onPageEscape: (() -> Void)?
     /// A link in the page opened another page of its folder (or left an earlier version).
     @ObservationIgnored var onNavigated: ((DesignPreviewShownPage) -> Void)?
+    /// Set on a page of a comparison.
+    @ObservationIgnored var compareHooks = DesignCompareHooks()
     /// The deck page's stage moved (or finished loading) — a presenter follows it.
     @ObservationIgnored var onDeck: ((DesignDeckPosition) -> Void)?
     /// The user typed in the element Edit mode edits in place: its selector and text now.

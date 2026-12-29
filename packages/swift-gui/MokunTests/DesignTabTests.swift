@@ -1044,7 +1044,7 @@ final class DesignClientFake: DesignTabClient {
     var requestFailure: String?
     private(set) var requestedViews: [DesignViewState] = []
     private(set) var requestedChanges: [DesignPageDrift?] = []
-    func requestDesignAction(_ kind: DesignActionKind, ref: String, other: DesignPreviewPage?, changed: DesignPageDrift?, view: DesignViewState, sessionId: String, clientMessageId: String) async throws {
+    func requestDesignAction(_ kind: DesignActionKind, ref: String, other: DesignPreviewPage?, changed: DesignPageDrift?, view: DesignViewState, sessionId: String, clientMessageId: String, second: DesignSecondVersion?) async throws {
         requested.append((kind, ref, sessionId))
         requestedViews.append(view)
         requestedChanges.append(changed)

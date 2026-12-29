@@ -486,7 +486,7 @@ final class DesignPreviewLogicTests: XCTestCase {
 }
 
 /// Defaults that never reach cfprefsd.
-private final class PreviewLogicDefaults: UserDefaults, @unchecked Sendable {
+final class PreviewLogicDefaults: UserDefaults, @unchecked Sendable {
     private var values: [String: Any] = [:]
 
     override func object(forKey defaultName: String) -> Any? { values[defaultName] }
@@ -499,7 +499,7 @@ private final class PreviewLogicDefaults: UserDefaults, @unchecked Sendable {
 }
 
 @MainActor
-private final class DesignPreviewClient: DesignTabClient {
+final class DesignPreviewClient: DesignTabClient {
     var previews: [DesignPreviewUnit] = []
     var catalogFails = false
     /// The next asks fail like a dropped connection.
@@ -521,7 +521,10 @@ private final class DesignPreviewClient: DesignTabClient {
     func importDesignSystem(path: String) async throws -> DesignSystemImportResult { DesignSystemImportResult(id: "") }
     func removeDesignSystem(id: String) async throws {}
     func renameDesignSystem(id: String, title: String) async throws -> String { title }
-    func requestDesignAction(_ kind: DesignActionKind, ref: String, other: DesignPreviewPage?, changed: DesignPageDrift?, view: DesignViewState, sessionId: String, clientMessageId: String) async throws {}
+    private(set) var requested: [(kind: DesignActionKind, ref: String, second: DesignSecondVersion?)] = []
+    func requestDesignAction(_ kind: DesignActionKind, ref: String, other: DesignPreviewPage?, changed: DesignPageDrift?, view: DesignViewState, sessionId: String, clientMessageId: String, second: DesignSecondVersion?) async throws {
+        requested.append((kind, ref, second))
+    }
     func designCatalogPreview(kind: DesignCatalogPreviewKind, id: String, system: String?) async throws -> Data? {
         let key = DesignCatalogPreviews.pictureKey(kind, id, system: system)
         catalogAsked.append(key)

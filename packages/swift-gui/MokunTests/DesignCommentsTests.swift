@@ -709,7 +709,7 @@ private final class CommentsClientFake: DesignTabClient {
     var sendFailure: String?
     func importDesignSystem(path: String) async throws -> DesignSystemImportResult { DesignSystemImportResult(id: "") }
     private(set) var requested: [(kind: DesignActionKind, ref: String, sessionId: String)] = []
-    func requestDesignAction(_ kind: DesignActionKind, ref: String, other: DesignPreviewPage?, changed: DesignPageDrift?, view: DesignViewState, sessionId: String, clientMessageId: String) async throws {
+    func requestDesignAction(_ kind: DesignActionKind, ref: String, other: DesignPreviewPage?, changed: DesignPageDrift?, view: DesignViewState, sessionId: String, clientMessageId: String, second: DesignSecondVersion?) async throws {
         requested.append((kind, ref, sessionId))
         clientMessageIds.append(clientMessageId)
     }

@@ -306,7 +306,7 @@ final class ChatCanvasDesign {
             do {
                 try await client.requestDesignAction(
                     kind, ref: started.ref, other: nil, changed: changed, view: view,
-                    sessionId: started.sessionId, clientMessageId: messageId
+                    sessionId: started.sessionId, clientMessageId: messageId, second: nil
                 )
             } catch {
                 guard let self, started.samePage(as: self.target) else { return }

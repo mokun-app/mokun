@@ -559,6 +559,7 @@
 		DSGNTAB01 /* DesignCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNTAB02 /* DesignCatalog.swift */; };
 		DSGNTAB11 /* DesignTabStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNTAB12 /* DesignTabStore.swift */; };
 		DSGNTAB21 /* Services/MokunAPIService+Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNTAB22 /* Services/MokunAPIService+Design.swift */; };
+		DCMPSRVC01 /* Services/MokunAPIService+DesignActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCMPSRVC02 /* Services/MokunAPIService+DesignActions.swift */; };
 		DSGNTAB31 /* DesignOverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNTAB32 /* DesignOverviewView.swift */; };
 		DSGNTAB41 /* DesignOverviewComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNTAB42 /* DesignOverviewComponents.swift */; };
 		DSGNTAB51 /* DesignPreviewBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNTAB52 /* DesignPreviewBar.swift */; };
@@ -613,6 +614,8 @@
 		GENSTG07 /* DesignGeneratingSourceLines.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTG08 /* DesignGeneratingSourceLines.swift */; };
 		GENSTG09 /* DesignGeneratingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTG0A /* DesignGeneratingStage.swift */; };
 		DSTEPS01 /* DesignProgressSteps.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSTEPS02 /* DesignProgressSteps.swift */; };
+		DCMPROWS01 /* DesignVersionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCMPROWS02 /* DesignVersionViews.swift */; };
+		DCMPVIEW01 /* DesignCompareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCMPVIEW02 /* DesignCompareView.swift */; };
 		GENSTG0B /* DesignGeneratingCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTG0C /* DesignGeneratingCanvas.swift */; };
 		GENSTG0D /* DesignGeneratingSourceRibbon.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTG0E /* DesignGeneratingSourceRibbon.swift */; };
 		GENSTG0F /* DesignGeneratingSketchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTG10 /* DesignGeneratingSketchTests.swift */; };
@@ -621,6 +624,7 @@
 		GENSTG15 /* DesignGeneratingSourceFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTG16 /* DesignGeneratingSourceFlow.swift */; };
 		GENSTG17 /* DesignGeneratingSourceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTG18 /* DesignGeneratingSourceTests.swift */; };
 		DSTEPS03 /* DesignProgressStepsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSTEPS04 /* DesignProgressStepsTests.swift */; };
+		DCMPTEST01 /* DesignCompareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCMPTEST02 /* DesignCompareTests.swift */; };
 		GENTELEMET01 /* GenerationTelemetryBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENTELEMET11 /* GenerationTelemetryBar.swift */; };
 		GUIKITBF0001 /* MokunGUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = GUIKITPR0001 /* MokunGUIKit */; };
 		HITLNOTIF01 /* App/MokunUserNotification.swift in Sources */ = {isa = PBXBuildFile; fileRef = HITLNOTIF02 /* App/MokunUserNotification.swift */; };
@@ -1200,6 +1204,9 @@
 		W2TBA /* TimelineBuildCancellationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2TBB /* TimelineBuildCancellationTests.swift */; };
 		W2TFA /* TranscriptFactsFusedPassTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2TFB /* TranscriptFactsFusedPassTests.swift */; };
 		W3M0001 /* DesignDraftPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = W3M0002 /* DesignDraftPreview.swift */; };
+		DCMPMODL01 /* DesignCompare.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCMPMODL02 /* DesignCompare.swift */; };
+		DCMPSYNC01 /* DesignCompareSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCMPSYNC02 /* DesignCompareSync.swift */; };
+		DCMPHMSG01 /* DesignPreviewHostMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCMPHMSG02 /* DesignPreviewHostMessage.swift */; };
 		PNTPRB1 /* DesignPaintProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = PNTPRB2 /* DesignPaintProbe.swift */; };
 		W3M0003 /* DesignTweaks.swift in Sources */ = {isa = PBXBuildFile; fileRef = W3M0004 /* DesignTweaks.swift */; };
 		W3M0005 /* DesignEditStore+Tweaks.swift in Sources */ = {isa = PBXBuildFile; fileRef = W3M0006 /* DesignEditStore+Tweaks.swift */; };
@@ -1843,6 +1850,7 @@
 		DSGNTAB02 /* DesignCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignCatalog.swift; sourceTree = "<group>"; };
 		DSGNTAB12 /* DesignTabStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTabStore.swift; sourceTree = "<group>"; };
 		DSGNTAB22 /* Services/MokunAPIService+Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+Design.swift"; sourceTree = "<group>"; };
+		DCMPSRVC02 /* Services/MokunAPIService+DesignActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+DesignActions.swift"; sourceTree = "<group>"; };
 		DSGNTAB32 /* DesignOverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignOverviewView.swift; sourceTree = "<group>"; };
 		DSGNTAB42 /* DesignOverviewComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignOverviewComponents.swift; sourceTree = "<group>"; };
 		DSGNTAB52 /* DesignPreviewBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPreviewBar.swift; sourceTree = "<group>"; };
@@ -1897,6 +1905,8 @@
 		GENSTG08 /* DesignGeneratingSourceLines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGeneratingSourceLines.swift; sourceTree = "<group>"; };
 		GENSTG0A /* DesignGeneratingStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGeneratingStage.swift; sourceTree = "<group>"; };
 		DSTEPS02 /* DesignProgressSteps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignProgressSteps.swift; sourceTree = "<group>"; };
+		DCMPROWS02 /* DesignVersionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignVersionViews.swift; sourceTree = "<group>"; };
+		DCMPVIEW02 /* DesignCompareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignCompareView.swift; sourceTree = "<group>"; };
 		GENSTG0C /* DesignGeneratingCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGeneratingCanvas.swift; sourceTree = "<group>"; };
 		GENSTG0E /* DesignGeneratingSourceRibbon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGeneratingSourceRibbon.swift; sourceTree = "<group>"; };
 		GENSTG10 /* DesignGeneratingSketchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGeneratingSketchTests.swift; sourceTree = "<group>"; };
@@ -1905,6 +1915,7 @@
 		GENSTG16 /* DesignGeneratingSourceFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGeneratingSourceFlow.swift; sourceTree = "<group>"; };
 		GENSTG18 /* DesignGeneratingSourceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGeneratingSourceTests.swift; sourceTree = "<group>"; };
 		DSTEPS04 /* DesignProgressStepsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignProgressStepsTests.swift; sourceTree = "<group>"; };
+		DCMPTEST02 /* DesignCompareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignCompareTests.swift; sourceTree = "<group>"; };
 		GENTELEMET11 /* GenerationTelemetryBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationTelemetryBar.swift; sourceTree = "<group>"; };
 		HITLNOTIF02 /* App/MokunUserNotification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunUserNotification.swift; sourceTree = "<group>"; };
 		NOTEDELIVER0011 /* App/MokunUserNotification+Delivery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/MokunUserNotification+Delivery.swift"; sourceTree = "<group>"; };
@@ -2484,6 +2495,9 @@
 		W2TBB /* TimelineBuildCancellationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineBuildCancellationTests.swift; sourceTree = "<group>"; };
 		W2TFB /* TranscriptFactsFusedPassTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptFactsFusedPassTests.swift; sourceTree = "<group>"; };
 		W3M0002 /* DesignDraftPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignDraftPreview.swift; sourceTree = "<group>"; };
+		DCMPMODL02 /* DesignCompare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignCompare.swift; sourceTree = "<group>"; };
+		DCMPSYNC02 /* DesignCompareSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignCompareSync.swift; sourceTree = "<group>"; };
+		DCMPHMSG02 /* DesignPreviewHostMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPreviewHostMessage.swift; sourceTree = "<group>"; };
 		PNTPRB2 /* DesignPaintProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignPaintProbe.swift; sourceTree = "<group>"; };
 		W3M0004 /* DesignTweaks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTweaks.swift; sourceTree = "<group>"; };
 		W3M0006 /* DesignEditStore+Tweaks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DesignEditStore+Tweaks.swift"; sourceTree = "<group>"; };
@@ -2761,6 +2775,7 @@
 				BAG00004 /* Services/MokunAPIService+BrowserDrive.swift */,
 				DVT00008 /* Services/MokunAPIService+BrowserDevtools.swift */,
 				DSGNTAB22 /* Services/MokunAPIService+Design.swift */,
+				DCMPSRVC02 /* Services/MokunAPIService+DesignActions.swift */,
 				DSGNBRD01B /* Services/MokunAPIService+DesignBoard.swift */,
 				DSGNTHK01B /* Services/MokunAPIService+DesignThinking.swift */,
 				P18R06B /* Services/MokunAPIService+DesignRefine.swift */,
@@ -3344,6 +3359,8 @@
 				DSGNBPG2 /* DesignBlueprintGrid.swift */,
 				GENSTG0A /* DesignGeneratingStage.swift */,
 				DSTEPS02 /* DesignProgressSteps.swift */,
+				DCMPROWS02 /* DesignVersionViews.swift */,
+				DCMPVIEW02 /* DesignCompareView.swift */,
 				GENSTG0C /* DesignGeneratingCanvas.swift */,
 				GENSTG0E /* DesignGeneratingSourceRibbon.swift */,
 				DSGNR2F2 /* DesignComposerCard.swift */,
@@ -3528,6 +3545,7 @@
 				GENSTG10 /* DesignGeneratingSketchTests.swift */,
 				GENSTG18 /* DesignGeneratingSourceTests.swift */,
 				DSTEPS04 /* DesignProgressStepsTests.swift */,
+				DCMPTEST02 /* DesignCompareTests.swift */,
 				W3M0016 /* DeckPresenterTests.swift */,
 				DS5A07F /* DeckSlideStripTests.swift */,
 				DNOTE04F /* DeckNotesTests.swift */,
@@ -3835,6 +3853,9 @@
 				0A84FC0DE81E03E9A28A1389 /* DesignEditStore+Flush.swift */,
 				W3M0004 /* DesignTweaks.swift */,
 				W3M0002 /* DesignDraftPreview.swift */,
+				DCMPMODL02 /* DesignCompare.swift */,
+				DCMPSYNC02 /* DesignCompareSync.swift */,
+				DCMPHMSG02 /* DesignPreviewHostMessage.swift */,
 				PNTPRB2 /* DesignPaintProbe.swift */,
 				RFL18F03 /* DesignPageDrift.swift */,
 				RFL18F02 /* DesignPickCollecting.swift */,
@@ -4214,6 +4235,9 @@
 				88226895D41029555044E11A /* DesignEditStore+Flush.swift in Sources */,
 				W3M0003 /* DesignTweaks.swift in Sources */,
 				W3M0001 /* DesignDraftPreview.swift in Sources */,
+				DCMPMODL01 /* DesignCompare.swift in Sources */,
+				DCMPSYNC01 /* DesignCompareSync.swift in Sources */,
+				DCMPHMSG01 /* DesignPreviewHostMessage.swift in Sources */,
 				PNTPRB1 /* DesignPaintProbe.swift in Sources */,
 				RFL18B03 /* DesignPageDrift.swift in Sources */,
 				RFL18B02 /* DesignPickCollecting.swift in Sources */,
@@ -4237,6 +4261,7 @@
 				AB0A0847374ADB2AF26B3709 /* DesignLengthField.swift in Sources */,
 				P14CDFM1 /* DesignCommentForm.swift in Sources */,
 				DSGNTAB21 /* Services/MokunAPIService+Design.swift in Sources */,
+				DCMPSRVC01 /* Services/MokunAPIService+DesignActions.swift in Sources */,
 				DSGNBRD01A /* Services/MokunAPIService+DesignBoard.swift in Sources */,
 				DSGNTHK01A /* Services/MokunAPIService+DesignThinking.swift in Sources */,
 				P18R06A /* Services/MokunAPIService+DesignRefine.swift in Sources */,
@@ -4299,6 +4324,8 @@
 				GENSTG07 /* DesignGeneratingSourceLines.swift in Sources */,
 				GENSTG09 /* DesignGeneratingStage.swift in Sources */,
 				DSTEPS01 /* DesignProgressSteps.swift in Sources */,
+				DCMPROWS01 /* DesignVersionViews.swift in Sources */,
+				DCMPVIEW01 /* DesignCompareView.swift in Sources */,
 				GENSTG0B /* DesignGeneratingCanvas.swift in Sources */,
 				GENSTG0D /* DesignGeneratingSourceRibbon.swift in Sources */,
 				DSGNR2F1 /* DesignComposerCard.swift in Sources */,
@@ -5169,6 +5196,7 @@
 				GENSTG0F /* DesignGeneratingSketchTests.swift in Sources */,
 				GENSTG17 /* DesignGeneratingSourceTests.swift in Sources */,
 				DSTEPS03 /* DesignProgressStepsTests.swift in Sources */,
+				DCMPTEST01 /* DesignCompareTests.swift in Sources */,
 				W3M0015 /* DeckPresenterTests.swift in Sources */,
 				DS5A07B /* DeckSlideStripTests.swift in Sources */,
 				DNOTE04B /* DeckNotesTests.swift in Sources */,
