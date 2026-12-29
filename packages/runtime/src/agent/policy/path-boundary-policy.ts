@@ -57,6 +57,7 @@ import {
   isCodeMockupPath,
   isHarnessOwnedPath,
   isHarnessScratchPath,
+  isProjectCommandPath,
   isSanctionedHarnessPath,
   normalize
 } from "../../workspace/harness-owned-paths.js";
@@ -308,6 +309,7 @@ export function evaluatePathBoundary(input: {
     }
     if (isCodeMockupPath(path))
       return { decision: "allow", message: "", subject: ".mokun/mockups" };
+    if (isProjectCommandPath(path)) return { decision: "allow", message: "", subject: path };
     return denyVerdict(
       buildHarnessOwnedPathRefusal(path, firstSegment(path), input.toolName),
       firstSegment(path)

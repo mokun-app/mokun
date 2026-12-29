@@ -2,6 +2,7 @@ import { normalizeWorkspaceRelPath } from "./workspace-scan-utils.js";
 import nodePath from "node:path";
 import { foldWin32Aliases, isWin32Host } from "../utils/path-identity.js";
 import { isCodeMockupSegments } from "../utils/code-mockups.js";
+import { PROJECT_COMMAND_REL_DIRS } from "../contracts/command-file-dirs.js";
 import { HARNESS_OWNED_DIRECTORY_NAMES } from "./harness-owned-directory-names.js";
 
 /**
@@ -42,9 +43,24 @@ export function isCodeMockupPath(path: string): boolean {
   return isCodeMockupSegments(canonicalRelative(path).split("/"));
 }
 
-/** The two zones of `.mokun/` an agent may write; everything else there is harness-owned. */
+/**
+ * `.mokun/commands/<name>.md`: the project's own slash commands. Their author is
+ * the user, and nothing in Mokun rewrites them, so a file tool writes one like
+ * any project file; the sink guard watches what text reaches it.
+ */
+export function isProjectCommandPath(path: string): boolean {
+  const folded = canonicalRelative(path).toLowerCase();
+  const name = folded.slice(PROJECT_COMMAND_REL_DIRS.mokun.length + 1);
+  return (
+    folded.startsWith(`${PROJECT_COMMAND_REL_DIRS.mokun}/`) &&
+    !name.includes("/") &&
+    /^[^.].*\.md$/.test(name)
+  );
+}
+
+/** The zones of `.mokun/` an agent may write; everything else there is harness-owned. */
 export function isSanctionedHarnessPath(path: string): boolean {
-  return isHarnessScratchPath(path) || isCodeMockupPath(path);
+  return isHarnessScratchPath(path) || isCodeMockupPath(path) || isProjectCommandPath(path);
 }
 
 export function normalize(relOrAbsPath: string): string {

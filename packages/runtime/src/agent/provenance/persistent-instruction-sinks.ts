@@ -22,6 +22,7 @@ import {
 } from "../../tools/project-instruction-files.js";
 import { CHAT_PROJECT_MANIFEST } from "../../tools/project-instructions.js";
 import { PROJECT_AGENT_DEFINITION_REL_DIRS } from "../../contracts/agent-definition-dirs.js";
+import { PROJECT_COMMAND_REL_DIRS } from "../../contracts/command-file-dirs.js";
 import { SKILL_FILE } from "../../skills/skill-discovery-walk.js";
 import { HOME_SKILL_REL_DIRS, PROJECT_SKILL_REL_DIRS } from "../../utils/skill-paths.js";
 
@@ -134,6 +135,7 @@ function tables(): PathTables {
     dirs: [
       ...skillDirs.filter((dir) => dir.startsWith(".")),
       ...Object.values(PROJECT_AGENT_DEFINITION_REL_DIRS),
+      ...Object.values(PROJECT_COMMAND_REL_DIRS),
       ...HARNESS_RULE_DIRS.map((rules) => rules.dir),
       CLAUDE_RULES_DIR
     ].map(segmentsOf)
@@ -144,8 +146,8 @@ function tables(): PathTables {
 /**
  * Whether a written path is a file the runtime loads as standing instructions:
  * project / nested / global instruction files, the chat project manifest,
- * convention files, skill folders and named-agent definitions. Matched on
- * path segments, case-insensitively (the macOS file system folds case).
+ * convention files, skill folders, named-agent definitions and slash commands.
+ * Matched on path segments, case-insensitively (the macOS file system folds case).
  */
 export function isStandingInstructionPath(filePath: string): boolean {
   const segments = segmentsOf(filePath);

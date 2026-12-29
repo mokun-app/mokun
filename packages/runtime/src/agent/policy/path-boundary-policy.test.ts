@@ -122,6 +122,23 @@ describe("harness-owned directories are off limits for writes", () => {
     expect(refused.message).toContain(".mokun/mockups/");
   });
 
+  it("lets a file tool write the project's own slash commands, and nothing beside them", () => {
+    const decide = (path: string) =>
+      evaluatePathBoundary({ path, toolName: "workspace_create" }).decision;
+    expect(decide(".mokun/commands/tally.md")).toBe("allow");
+    for (const path of [
+      ".mokun/commands",
+      ".mokun/commands/tally.sh",
+      ".mokun/commands/.hidden.md",
+      ".mokun/commands/deep/tally.md",
+      ".mokun/commands/../permissions.json"
+    ]) {
+      expect(decide(path), path).toBe("deny");
+    }
+    const refused = evaluatePathBoundary({ path: ".mokun/tally.md", toolName: "workspace_create" });
+    expect(refused.message).toContain(".mokun/commands/<name>.md");
+  });
+
   it("does not let a link inside the mockups zone reach the rest of .mokun", () => {
     const root = realpathSync(makeTempDirSync("mokun-boundary-mockups-"));
     mkdirSync(path.join(root, ".mokun", "mockups", "demo-app"), { recursive: true });
@@ -135,6 +152,23 @@ describe("harness-owned directories are off limits for writes", () => {
         .decision;
     expect(verdict(".mokun/mockups/demo-app/ck/manifest.json")).toBe("deny");
     expect(verdict(".mokun/mockups/demo-app/index.html")).toBe("allow");
+  });
+
+  it("does not let a linked command file reach the rest of .mokun", () => {
+    const root = realpathSync(makeTempDirSync("mokun-boundary-commands-"));
+    mkdirSync(path.join(root, ".mokun", "commands"), { recursive: true });
+    writeFileSync(path.join(root, ".mokun", "permissions.json"), "{}");
+    symlinkSync(
+      path.join(root, ".mokun", "permissions.json"),
+      path.join(root, ".mokun", "commands", "tally.md")
+    );
+    expect(
+      evaluatePathBoundary({
+        path: ".mokun/commands/tally.md",
+        toolName: "workspace_create",
+        workspaceRoot: root
+      }).decision
+    ).toBe("deny");
   });
 
   it("explains the cause and points at the real fix instead of just refusing", () => {

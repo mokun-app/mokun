@@ -25,6 +25,7 @@ import {
   warnHarnessRefusal
 } from "../utils/harness-fs.js";
 import { parseFrontmatter } from "../skills/frontmatter-parser.js";
+import { PROJECT_COMMAND_REL_DIRS } from "../contracts/command-file-dirs.js";
 import type { ComposerCommandHint } from "./commands.js";
 import { unknownErrorMessage } from "../utils/unknown-error.js";
 import { truncate } from "../utils/text-utils.js";
@@ -54,14 +55,14 @@ interface CommandDir {
 
 function commandDirs(paths: CommandFilePaths): CommandDir[] {
   const home = paths.homeDir ?? os.homedir();
-  const workspace = (...parts: string[]): CommandDir => ({
-    dir: path.join(paths.workspaceRoot, ...parts),
+  const workspace = (relDir: string): CommandDir => ({
+    dir: path.join(paths.workspaceRoot, relDir),
     confinedTo: paths.workspaceRoot
   });
   return [
-    workspace(".mokun", "commands"),
+    workspace(PROJECT_COMMAND_REL_DIRS.mokun),
     ...(paths.configDir ? [{ dir: path.join(paths.configDir, "commands") }] : []),
-    workspace(".claude", "commands"),
+    workspace(PROJECT_COMMAND_REL_DIRS.claude),
     { dir: path.join(home, ".claude", "commands") },
     ...discoverClaudePluginComponents(home, paths.workspaceRoot).flatMap((plugin) =>
       plugin.commandsDir ? [{ dir: plugin.commandsDir }] : []

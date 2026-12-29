@@ -12,6 +12,7 @@ import {
   INSTRUCTION_BASENAMES,
   ROOT_ONLY_INSTRUCTION_REL_PATHS
 } from "../../tools/project-instruction-files.js";
+import { PROJECT_COMMAND_REL_DIRS } from "../../contracts/command-file-dirs.js";
 import { PROJECT_AGENT_DEFINITION_REL_DIRS } from "../sub-agent/agent-definitions.js";
 import { renderBasePhrase } from "../../display-catalog/render-phrase.js";
 import { assessUntrustedFlowAskReason } from "./data-flow-ask.js";
@@ -74,6 +75,9 @@ describe("isStandingInstructionPath", () => {
     expect(isStandingInstructionPath(CHAT_PROJECT_MANIFEST)).toBe(true);
     for (const dir of Object.values(PROJECT_AGENT_DEFINITION_REL_DIRS)) {
       expect(isStandingInstructionPath(`${dir}/reviewer.md`), dir).toBe(true);
+    }
+    for (const dir of Object.values(PROJECT_COMMAND_REL_DIRS)) {
+      expect(isStandingInstructionPath(`${dir}/tally.md`), dir).toBe(true);
     }
   });
 

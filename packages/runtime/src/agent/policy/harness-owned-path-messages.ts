@@ -17,11 +17,11 @@ export function buildHarnessOwnedPathRefusal(
   dir: string,
   toolName: string
 ): PolicyRefusal {
-  // Both writable zones lead: this message only fires outside them, and a path
+  // The writable zones lead: this message only fires outside them, and a path
   // at the wrong depth (`.mokun/preview.html`) belongs in one of them.
   const writableHere =
     dir === ".mokun"
-      ? "Write there instead: `.mokun/tmp/<a folder of your own>/` for verification scratch (other chats share `.mokun/tmp/`), or `.mokun/mockups/<name>/` for a durable design mockup (e.g. `.mokun/mockups/<name>/index.html`). "
+      ? "Write there instead: `.mokun/tmp/<a folder of your own>/` for verification scratch (other chats share `.mokun/tmp/`), or `.mokun/mockups/<name>/` for a durable design mockup (e.g. `.mokun/mockups/<name>/index.html`). A slash command of this project is `.mokun/commands/<name>.md`. "
       : "";
   const code = "harness_owned_path";
   const head = `\`${toolName}\` may not write, edit, move or delete inside \`${dir}/\` (\`${path}\`). `;

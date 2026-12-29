@@ -58,7 +58,8 @@ describe("sink watch: what a step leaves in a file that takes effect on its own"
     ["a hook", ".husky/pre-commit"],
     ["a manifest", "tools/package.json"],
     ["a skill", ".claude/skills/review/SKILL.md"],
-    ["an agent definition", ".mokun/agents/helper.md"]
+    ["an agent definition", ".mokun/agents/helper.md"],
+    ["a slash command", ".mokun/commands/tally.md"]
   ])("judges untrusted text written into %s", async (_label, name) => {
     const root = await workspace({ "README.md": "# Project\n" });
     const { hits } = await hitsAfter(root, async () => {
