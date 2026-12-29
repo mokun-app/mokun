@@ -28,7 +28,7 @@ describe("run state", () => {
   it("follows the runtime's ranked status of the focused chat", () => {
     expect(runState(source({ status: "waiting_permission" }))).toContain("waiting for you");
     expect(runState(source({ status: "waiting_input" }))).toContain("waiting for you");
-    expect(runState(source({ status: "running" }))).toContain("working");
+    expect(runState(source({ status: "running" }))).toContain("stop");
     expect(runState(source({ status: "failed", error: "No model" }))).toContain("No model");
     expect(runState(source(undefined))).toBe("");
   });
@@ -43,6 +43,5 @@ describe("run state", () => {
   it("keeps the key that stops a run on a narrow terminal", () => {
     const running = new Footer(source({ status: "running" })).render(44).join("\n");
     expect(running).toContain("esc stop");
-    expect(running).toContain("working");
   });
 });

@@ -25,13 +25,12 @@ import { createNodeTransport } from "./runtime/transport.js";
 import { createNotifier } from "./notify.js";
 import { layout } from "./screen.js";
 import { applyStart, follow, greet, newSession, refreshCatalog } from "./session.js";
+import { selectedText } from "./ui/grid.js";
+import { FRAME_MS } from "./ui/rail-group.js";
 import { followTerminal, paint } from "./ui/theme.js";
 
 /** Wait for the terminal to report its colours. @provenance design */
 const COLOR_QUERY_MS = 500;
-/** Redraw interval while a run works, for its clock. @provenance design */
-const CLOCK_MS = 1_000;
-
 /** Full screen mode keeps the focus reports for itself, so they are read before it. */
 class WatchedTerminal extends ProcessTerminal {
   watch: (data: string) => void = () => {};
@@ -47,7 +46,13 @@ class WatchedTerminal extends ProcessTerminal {
 function createApp(terminal: ProcessTerminal, store: ChatStore, folder: string): App {
   const tui = new TuiAltScreen(terminal, false, undefined, {
     searchMatchStyle: paint.inverse,
-    searchCurrentMatchStyle: paint.accentBold
+    searchCurrentMatchStyle: paint.accentBold,
+    scrollToEndIndicator: () => paint.selected("  ↓ ctrl+end  "),
+    copySelection: async (text) => {
+      const copied = Buffer.from(selectedText(text)).toString("base64");
+      terminal.write(`\x1b]52;c;${copied}\x07`);
+      return true;
+    }
   });
   const app = new App(tui, store, folder);
   const chosen = readPreferences();
@@ -115,7 +120,7 @@ async function open(options: StartOptions): Promise<void> {
   const session = newSession(app);
   const clock = setInterval(() => {
     if (session.runningSince) app.refresh();
-  }, CLOCK_MS);
+  }, FRAME_MS);
   const quit = createQuit(app, clock);
   const prompt = createPrompt(session);
   layout(session, prompt);

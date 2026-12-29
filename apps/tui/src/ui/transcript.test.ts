@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
 import { forDisplay } from "../runtime/sanitize.js";
 import { settle } from "../test-support/host.js";
+import { Folds } from "./folds.js";
+import { followTerminal } from "./theme.js";
 import { Transcript } from "./transcript.js";
 
 const step = (id: string, kind: string, title: string, extra: object = {}) => ({
@@ -52,7 +54,18 @@ const messages = [
   }
 ];
 
-function transcript(expanded: boolean, asked: string[]) {
+const wide = { width: 80, height: 40, shift: false, alt: false, ctrl: false } as const;
+
+/** A left click on the first row that holds this text. */
+function click(shown: Transcript, text: string): void {
+  const y = shown.render(80).findIndex((row) => plain([row]).includes(text));
+  shown.handleMouse({ ...wide, type: "click", button: "left", x: 4, y, screenX: 4, screenY: y });
+}
+
+function transcript(
+  stream: Record<string, unknown> = {},
+  answers: { turn?: unknown; asked?: string[] } = {}
+) {
   const view = forDisplay({
     stream: {
       messages,
@@ -60,39 +73,105 @@ function transcript(expanded: boolean, asked: string[]) {
       streamingText: "",
       streamingReasoning: "",
       scalars: {},
-      transcriptOlderAvailable: false
+      transcriptOlderAvailable: false,
+      ...stream
     }
   }) as unknown as ChatStoreView;
   return new Transcript({
     view: () => view,
-    expanded: () => expanded,
+    folds: new Folds(),
+    waiting: () => false,
+    hold: () => {},
     redraw: () => {},
+    turn: async () => answers.turn ?? null,
     details: async (id) => {
-      asked.push(id);
+      answers.asked?.push(id);
       return { success: true, message: { messageId: id, diff: "-\told\n+\tnew" } };
     }
   });
 }
 
 const plain = (rows: string[]) => rows.join("\n").replace(/\u001b\[[0-9;]*m/g, "");
+const LONG = "The bridge was measured at low water, so every later height is off by one tide.";
+
+/** An answer whose only step is a thought the wire cut short. */
+const thoughtful = (reasoning: string, extra: object = {}) => ({
+  turnId: "thinks",
+  startedAt: 0,
+  steps: [step("think", "thinking", "Thinking", { reasoning, thinkingDurationMs: 14_000 })],
+  ...extra
+});
 
 describe("transcript", () => {
   it("draws the turn's one rail in order, each prose once", () => {
-    const text = plain(transcript(false, []).render(80));
+    const text = plain(transcript().render(80));
     expect(text.match(/First I read it\./g)).toHaveLength(1);
     expect(text.match(/Done\./g)).toHaveLength(1);
     expect(text.indexOf("First I read it.")).toBeLessThan(text.indexOf("Edited tide.ts"));
     expect(text.indexOf("Edited tide.ts")).toBeLessThan(text.indexOf("Done."));
   });
 
-  it("fetches the diff the wire holds back once a step is opened", async () => {
+  it("starts the question and the answer in the same column", () => {
+    followTerminal({ background: { r: 20, g: 20, b: 20 }, foreground: { r: 230, g: 230, b: 230 } });
+    const rows = plain(transcript().render(80)).split("\n");
+    const column = (text: string) => rows.find((row) => row.includes(text))!.indexOf(text);
+    expect(column("Fix the tide table")).toBe(2);
+    expect(column("Done.")).toBe(2);
+    followTerminal({});
+  });
+
+  it("opens a group and then a step by click, and fetches the diff the wire holds back", async () => {
     const asked: string[] = [];
-    transcript(false, asked).render(80);
+    const shown = transcript({}, { asked });
+    click(shown, "Edited tide.ts");
+    expect(plain(shown.render(80))).toContain("⌄ Edited tide.ts");
     expect(asked).toEqual([]);
-    const open = transcript(true, asked);
-    open.render(80);
+    click(shown, "│  › Edited tide.ts");
+    shown.render(80);
     await settle();
-    expect(plain(open.render(80))).toContain("+  new");
+    expect(plain(shown.render(80))).toContain("+  new");
     expect(asked).toEqual(["t3"]);
+  });
+
+  it("says how long a thought took and shows all of it once opened", async () => {
+    const turnPresentation = thoughtful(LONG.slice(0, 20), { bodiesDeferred: true });
+    const stored = { id: "a", order: 1, role: "assistant", text: "Fixed.", createdAt: 0 };
+    const shown = transcript(
+      { messages: [{ ...stored, turnPresentation }] },
+      { turn: { turn: { turnId: "thinks", turnPresentation: thoughtful(LONG) } } }
+    );
+    const shut = plain(shown.render(80));
+    expect(shut).toContain("› Thought for 14s");
+    expect(shut).not.toContain("The bridge");
+    click(shown, "Thought for 14s");
+    shown.render(80);
+    await settle();
+    expect(plain(shown.render(200))).toContain(LONG);
+  });
+
+  it("names the pictures of a message and prints no address of a local file", () => {
+    const sent = { id: "u", order: 1, role: "user", text: "Look", createdAt: 0 };
+    const said = { id: "a", order: 2, role: "assistant", createdAt: 0 };
+    const text = plain(
+      transcript({
+        messages: [
+          { ...sent, attachmentPaths: ["/store/chat/tide.png"] },
+          { ...said, text: "Low water [1](<file:///w/tide table.md>)." }
+        ]
+      }).render(80)
+    );
+    expect(text).toContain("⎘ tide.png");
+    expect(text).toContain("Low water 1.");
+  });
+
+  it("shows a running thought as one line, not as its text", () => {
+    const live = transcript({
+      messages: [],
+      streamingReasoning: LONG,
+      scalars: { generating: true }
+    });
+    const text = plain(live.render(80));
+    expect(text).toContain("Thinking");
+    expect(text).not.toContain("bridge");
   });
 });

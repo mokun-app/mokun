@@ -11,8 +11,6 @@ import {
   type TextStyle
 } from "@earendil-works/pi-tui";
 
-import { DARK_PALETTE } from "../../../tauri-gui/src/ui/theme/palette.generated.js";
-
 import { schemeFor } from "./scheme.js";
 
 let scheme = schemeFor({});
@@ -42,6 +40,9 @@ const styleOf = (part: "fg" | "bg", value: Color | null): TextStyle | null =>
 /** Whether the terminal said what it draws on; without it no foreign colour is safe to use. */
 export const knowsGround = (): boolean => scheme.legible !== null;
 
+/** Whether grounds are drawn at all: bands and the sidebar need another mark without them. */
+export const drawsGrounds = (): boolean => !plain && scheme.band !== null;
+
 /** Text in a syntax colour of the desktop's editor. */
 export function inSyntaxColor(text: string, value: string, attributes: TextStyle = {}): string {
   return painter(() => ({
@@ -64,12 +65,6 @@ const ground = (of: () => Color | null) => {
 export const paint = {
   /** Shapes: the wordmark, bars and dots. */
   brand: painter(() => ({ fg: scheme.brand })),
-  /** The desktop's filled control, the same on every ground. */
-  chip: painter(() => ({
-    bg: color(DARK_PALETTE.accentFill),
-    fg: color(DARK_PALETTE.onAccent),
-    bold: true
-  })),
   accent: painter(() => ({ fg: scheme.accent })),
   accentBold: painter(() => ({ fg: scheme.accent, bold: true })),
   success: painter(() => ({ fg: scheme.success })),
@@ -83,6 +78,9 @@ export const paint = {
   underline: painter(() => ({ underline: true })),
   strike: painter(() => ({ strikethrough: true })),
   band: ground(() => scheme.band),
+  /** Half-row shapes in the band's colour, which round a band off above and below. */
+  bandEdge: painter(() => styleOf("fg", scheme.band) ?? {}),
+  side: ground(() => scheme.side),
   selected: painter(() => ({ ...styleOf("bg", scheme.selected), bold: true }))
 };
 

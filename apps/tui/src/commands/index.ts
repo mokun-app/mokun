@@ -21,7 +21,7 @@ const KEYS = [
   ["ctrl+p", "command palette"],
   ["ctrl+s", "chats"],
   ["ctrl+t", "settings"],
-  ["ctrl+o", "expand steps and thinking"],
+  ["ctrl+o", "open all steps and thoughts; a click opens one"],
   ["ctrl+b", "sidebar"],
   ["ctrl+shift+f", "search the chat"],
   ["ctrl+c twice", "quit"],

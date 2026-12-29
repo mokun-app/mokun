@@ -3,32 +3,24 @@
  * mid-turn prose as its `answer` steps, and each step's body from the tool row behind it.
  */
 
-import { buildTimelineRows } from "../../../tauri-gui/src/features/chat/timeline-rows.js";
-import { resolveStepBody } from "../../../tauri-gui/src/features/chat/step-body.js";
 import {
   answerStepText,
-  stepsBesideRow
+  deriveTurnRail,
+  needsSyntheticThought,
+  stepsBesideRow,
+  syntheticThought
 } from "../../../tauri-gui/src/features/chat/turn-timeline-segments.js";
 import {
   readCachedChatMessage,
   type ChatMessage,
-  type ChatStepView
+  type TurnPresentationView
 } from "../../../tauri-gui/src/domain/presentation.js";
 
-import type { StepDetails } from "./step-details.js";
-import { stepLines, type StepExtras } from "./steps.js";
-import { paint } from "./theme.js";
 import { fit } from "./lines.js";
-
-export { buildTimelineRows };
-
-export interface TurnContext {
-  width: number;
-  expanded: boolean;
-  messageFor: (toolCallId: string) => ChatMessage | undefined;
-  details: StepDetails;
-  prose: (key: string, markdown: string) => readonly string[];
-}
+import { groupRows } from "./rail-group.js";
+import { plainRows, type Row } from "./rows.js";
+import { paint } from "./theme.js";
+import type { TurnContext } from "./turn-context.js";
 
 /** The tool rows by the call they answer, hidden ones included: a rail step opens to one. */
 export function toolRows(messages: ReadonlyArray<unknown>): Map<string, ChatMessage> {
@@ -40,47 +32,44 @@ export function toolRows(messages: ReadonlyArray<unknown>): Map<string, ChatMess
   return rows;
 }
 
-/** The step's tool row detail; once opened, what the wire cut is fetched. */
-function extrasOf(step: ChatStepView, context: TurnContext): StepExtras {
-  const message = step.toolCallId ? context.messageFor(step.toolCallId) : undefined;
-  if (!message || step.phase === "running" || step.phase === "pending") return {};
-  const body = resolveStepBody(step, message);
-  if (!body) return {};
-  const inline = body.diffMessage?.presentation?.diff;
-  const cut =
-    (body.diffMessage !== null && !inline) ||
-    body.detail?.output?.truncated === true ||
-    body.detail?.failureTruncated === true;
-  const full = context.expanded && cut ? context.details.of(message) : undefined;
-  const output = body.detail?.output;
-  const detail = body.detail && {
-    ...body.detail,
-    ...(output && full?.output ? { output: { ...output, preview: full.output } } : {}),
-    ...(full?.failure ? { failure: full.failure } : {})
-  };
-  return { detail, diff: full?.diff ?? inline };
-}
-
-export function railLines(steps: readonly ChatStepView[], context: TurnContext): string[] {
-  return steps.flatMap((step) => {
-    if (step.kind !== "answer") {
-      return stepLines(step, context.width, context.expanded, extrasOf(step, context));
+/** The blocks of a rail in order: groups, and the prose between them. */
+export function railBlocks(
+  turn: Pick<TurnPresentationView, "turnId" | "steps" | "groups">,
+  live: boolean,
+  context: TurnContext
+): Row[][] {
+  const { segments, groupBeats } = deriveTurnRail(turn.steps, turn.groups ?? [], live);
+  return segments.map((segment, index) => {
+    if (segment.kind === "answer") {
+      return plainRows(context.prose(segment.id, answerStepText(segment.step)));
     }
-    const text = answerStepText(step);
-    return text ? ["", ...context.prose(step.id, text), ""] : [];
+    const beats = groupBeats.get(segment.id)?.views ?? [];
+    const trailing = live && index === segments.length - 1;
+    return groupRows(turn.turnId, segment, beats, trailing, context);
   });
 }
 
 /** The rail a stored row draws above its own prose. */
-export function rowRail(message: ChatMessage, context: TurnContext): string[] {
-  return railLines(stepsBesideRow(message.turnPresentation?.steps ?? [], message.id), context);
+export function storedRail(message: ChatMessage, turn: TurnPresentationView): TurnPresentationView {
+  return { ...turn, steps: [...stepsBesideRow(turn.steps, message.id)] };
+}
+
+/** The live rail, with a running thought from the first word of it on. */
+export function liveRail(
+  turn: TurnPresentationView | null,
+  reasons: boolean,
+  since: number
+): TurnPresentationView {
+  const rail = turn ?? { turnId: "live", steps: [], startedAt: since };
+  if (!needsSyntheticThought(rail.steps, true, reasons)) return rail;
+  return { ...rail, steps: [...rail.steps, syntheticThought(rail.turnId, since)] };
 }
 
 /** A row the timeline lifts out of the rail: a chapter divider, a card or follow-ups. */
 export function outlineLines(message: ChatMessage, width: number): string[] {
   const presentation = message.presentation;
   if (presentation?.chapter) {
-    return ["", paint.accent(fit(`── ${presentation.chapter.title} ──`, width))];
+    return [paint.accent(fit(`── ${presentation.chapter.title} ──`, width))];
   }
   const card =
     presentation?.sideTask ??
@@ -89,5 +78,5 @@ export function outlineLines(message: ChatMessage, width: number): string[] {
     presentation?.followUps;
   if (!presentation || !card) return [];
   const summary = presentation.summary ? ` · ${presentation.summary}` : "";
-  return ["", paint.muted(fit(`◇ ${presentation.title}${summary}`, width))];
+  return [paint.muted(fit(`◇ ${presentation.title}${summary}`, width))];
 }

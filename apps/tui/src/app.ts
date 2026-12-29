@@ -10,6 +10,7 @@ import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
 
 import { Draft } from "./draft.js";
 import { cleanText, forDisplay } from "./runtime/sanitize.js";
+import { Folds } from "./ui/folds.js";
 import {
   BOX_HEIGHT_SHARE,
   ListPanel,
@@ -36,7 +37,8 @@ export interface Command {
 
 export class App {
   notice: string | null = null;
-  expanded = false;
+  /** What is opened in the chat. */
+  readonly folds = new Folds();
   /** Bell and terminal notification when a chat needs the person. */
   notifyWanted = true;
   /** The focused chat is also the desktop window's (a runtime without per-view focus). */

@@ -2,22 +2,30 @@
 
 import os from "node:os";
 
-import { HStack, ScrollView, Spacer, VStack, type TuiAltScreen } from "@earendil-works/pi-tui";
+import {
+  HStack,
+  ScrollView,
+  Spacer,
+  VStack,
+  type TuiAltScreen,
+  type TuiMouseEvent
+} from "@earendil-works/pi-tui";
 
 import { RELEASE_VERSION } from "../../../packages/runtime/src/contracts/release-version.js";
 
 import { detailFetcher } from "./commands/chat.js";
 import { isEmptyChat, type Session } from "./session.js";
+import { AIRY_COLUMNS, AIRY_ROWS, Blank, COLUMN_MAX, EDGE } from "./ui/grid.js";
 import { HomeFooter, HomeHead, HomeHints } from "./ui/home.js";
 import { Pet, PET_MIN_ROWS } from "./ui/pet.js";
 import type { PromptBox } from "./ui/prompt.js";
 import { Sidebar, SIDEBAR_WIDTH } from "./ui/sidebar.js";
-import { Footer, Header, unusual } from "./ui/status.js";
+import { Footer, Header, unusual, waitsForPerson } from "./ui/status.js";
 import { paint } from "./ui/theme.js";
 import { Transcript } from "./ui/transcript.js";
 
 /** Columns below which the sidebar gives way to the chat. @provenance design */
-const SIDEBAR_MIN_COLUMNS = 100;
+const SIDEBAR_MIN_COLUMNS = 108;
 
 const homeOf = (folder: string): string => folder.replace(os.homedir(), "~");
 
@@ -58,49 +66,82 @@ function pet(session: Session) {
   };
 }
 
-function conversation(session: Session, prompt: PromptBox): VStack {
+function transcript(session: Session, hold: () => void): Transcript {
   const { app } = session;
-  const sidebarShown = () => app.sidebarWanted && app.tui.terminal.columns >= SIDEBAR_MIN_COLUMNS;
-  const status = {
+  const chat = () => app.view().focusedSessionId ?? "";
+  return new Transcript({
     view: () => app.view(),
-    folder: () => homeOf(app.folder),
+    folds: app.folds,
+    waiting: () => waitsForPerson(app.view()),
+    details: (id) => app.store.fetchMessageDetails(chat(), id, detailFetcher(app)),
+    turn: (id) => app.store.fetchTurnDetails(chat(), id, detailFetcher(app)),
+    redraw: () => app.refresh(),
+    hold
+  });
+}
+
+/** The chat's columns; what no part of them takes of the pointer means it left the transcript. */
+class ChatScreen extends HStack {
+  onPointer: () => void = () => {};
+
+  override handleMouse(event: TuiMouseEvent): undefined {
+    if (event.type === "move") this.onPointer();
+    return undefined;
+  }
+}
+
+function conversation(session: Session, prompt: PromptBox): HStack {
+  const { app } = session;
+  const columns = () => app.tui.terminal.columns;
+  const airy = () => app.rows() >= AIRY_ROWS;
+  const sidebarShown = () => app.sidebarWanted && columns() >= SIDEBAR_MIN_COLUMNS;
+  const place = {
+    view: () => app.view(),
     title: () => session.title,
+    folder: () => homeOf(app.folder)
+  };
+  const status = {
+    ...place,
     notice: () => app.notice,
     shared: () => app.sharedChat,
     runningSince: () => session.runningSince,
     sidebarShown
   };
-  const transcript = new Transcript({
-    view: () => app.view(),
-    details: async (messageId) => {
-      const chat = app.view().focusedSessionId ?? "";
-      return app.store.fetchMessageDetails(chat, messageId, detailFetcher(app));
-    },
-    redraw: () => app.refresh(),
-    expanded: () => app.expanded
-  });
-  const chat = new ScrollView(transcript, {
+  const messages = transcript(session, () =>
+    scroll.scrollTo(scroll.scrollTop, { disableFollow: true })
+  );
+  const scroll: ScrollView = new ScrollView(messages, {
     follow: "end",
     primary: true,
     scrollbar: "auto",
     scrollbarThumbStyle: paint.muted,
     scrollbarTrackStyle: paint.faint
   });
-  const side = new ScrollView(new Sidebar({ view: () => app.view(), title: () => session.title }));
-  const columns = new HStack(
-    [
-      { component: chat, basis: 0, grow: 1, minSize: 20 },
-      { component: side, basis: SIDEBAR_WIDTH, shrink: 0, visible: sidebarShown }
-    ],
-    { gap: 1 }
-  );
-  return new VStack([
-    { component: new Header(status), basis: "auto", shrink: 0 },
-    { component: columns, basis: 0, grow: 1, minSize: 3 },
+  const chat = new VStack([
+    { component: new Blank(1), basis: 1, shrink: 0, visible: airy },
+    { component: new Header(status), basis: "auto", shrink: 0, visible: () => !sidebarShown() },
+    { component: scroll, basis: 0, grow: 1, minSize: 3 },
     pet(session),
     { component: prompt, basis: "auto", shrink: 1, minSize: 4 },
-    { component: new Footer(status), basis: "auto", shrink: 0 }
+    { component: new Footer(status), basis: "auto", shrink: 0 },
+    { component: new Blank(1), basis: 1, shrink: 0, visible: airy }
   ]);
+  const side = new ScrollView(
+    new Sidebar({ ...place, unusual: () => unusual(status), rows: () => app.rows() })
+  );
+  const wide = () => columns() >= AIRY_COLUMNS;
+  const edge = () => ({ component: new Blank(), basis: EDGE, grow: 1, shrink: 0 });
+  const extra = () => ({ component: new Blank(), basis: EDGE, shrink: 0, visible: wide });
+  const screen = new ChatScreen([
+    edge(),
+    extra(),
+    { component: chat, basis: COLUMN_MAX, shrink: 1, minSize: 20 },
+    extra(),
+    edge(),
+    { component: side, basis: SIDEBAR_WIDTH, shrink: 0, visible: sidebarShown }
+  ]);
+  screen.onPointer = () => messages.leave();
+  return screen;
 }
 
 export function layout(session: Session, prompt: PromptBox): void {

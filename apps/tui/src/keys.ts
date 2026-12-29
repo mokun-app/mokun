@@ -1,6 +1,6 @@
 /** The prompt and the keys that work outside a box. */
 
-import { isKeyRelease, Key, matchesKey, type TUI } from "@earendil-works/pi-tui";
+import { isKeyRelease, Key, matchesKey, type TUI, type TuiAltScreen } from "@earendil-works/pi-tui";
 
 import type { App } from "./app.js";
 import { attachPath, droppedPicture, pasteClipboard } from "./attach.js";
@@ -19,7 +19,7 @@ const QUIT_AGAIN_MS = 1_500;
 
 export function createPrompt(session: Session): PromptBox {
   const { app } = session;
-  const prompt = new PromptBox(app.tui, editorTheme, { paddingX: 1, autocompleteMaxVisible: 8 });
+  const prompt = new PromptBox(app.tui, editorTheme, { paddingX: 0, autocompleteMaxVisible: 8 });
   prompt.facts = promptFacts(app, () => isEmptyChat(app));
   prompt.setAutocompleteProvider(
     createCompletion({
@@ -40,6 +40,7 @@ export function createPrompt(session: Session): PromptBox {
     // An emptied text is an answer too while one is being edited; the runtime decides about it.
     if (!text.trim() && !app.draft.editing) return;
     if (text.trim()) prompt.addToHistory(text);
+    (app.tui as TuiAltScreen).scrollToBottom();
     app.attempt(async () => {
       try {
         await send(session, text);
@@ -104,7 +105,7 @@ function act(session: Session, prompt: PromptBox, data: string): boolean {
   else if (matchesKey(data, Key.ctrl("s"))) command(app, "sessions");
   else if (matchesKey(data, Key.ctrl("t"))) command(app, "settings");
   else if (matchesKey(data, Key.ctrl("g"))) editInEditor(app.tui, app, prompt);
-  else if (matchesKey(data, Key.ctrl("o"))) app.expanded = !app.expanded;
+  else if (matchesKey(data, Key.ctrl("o"))) app.folds.toggleAll();
   else if (matchesKey(data, Key.ctrl("b"))) command(app, "sidebar");
   else if (matchesKey(data, Key.ctrl("j"))) prompt.insertTextAtCursor("\n");
   else if (matchesKey(data, Key.escape)) return escape(app, prompt);

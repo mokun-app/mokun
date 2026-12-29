@@ -30,6 +30,16 @@ chat is shared with the app.
 Escape on a permission question only closes the box; the run keeps waiting, and `/answer` brings
 it back.
 
+## The chat
+
+A group of steps is one line; a click opens it, a second click opens a step in it, and ctrl+o opens
+everything. Which steps form a group, and what the line says, comes from the desktop client's
+modules (`src/ui/rail-group.ts` only draws them). Thoughts are shown in opened groups only.
+Columns, margins and bands are in `src/ui/grid.ts`.
+
+A file joins a message with `/attach`, with ctrl+v from the clipboard, or, for pictures, by dropping
+it on the terminal.
+
 ## Look
 
 Colours are worked out from the ground and text colour the terminal reports (`src/ui/scheme.ts`)

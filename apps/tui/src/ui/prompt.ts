@@ -1,4 +1,4 @@
-/** The box the person types in: a tinted band with the mode, model and thinking level under it. */
+/** The box the person types in: a band with the mode, model and thinking level under the text. */
 
 import {
   Editor,
@@ -7,11 +7,9 @@ import {
   type TuiMouseEventResult
 } from "@earendil-works/pi-tui";
 
-import { bar, fit } from "./lines.js";
+import { band, INSET } from "./grid.js";
+import { fit } from "./lines.js";
 import { paint } from "./theme.js";
-
-/** Columns the bar and the space beside the text take on each side. @provenance design */
-const SIDE = 3;
 
 export interface PromptFacts {
   /** Widest the box gets; it stands in the middle of a wider place. */
@@ -32,6 +30,7 @@ export class PromptBox extends Editor {
     above: () => [],
     status: () => ""
   };
+  /** Rows drawn above the editor's own first one. */
   private rowsAbove = 0;
   private margin = 0;
 
@@ -47,29 +46,30 @@ export class PromptBox extends Editor {
   override render(place: number): string[] {
     const width = Math.min(place, this.facts.maxWidth());
     this.margin = Math.floor((place - width) / 2);
-    const inner = Math.max(1, width - 2 * SIDE);
+    const inner = Math.max(1, width - 2 * INSET);
     const above = this.facts.above();
-    this.rowsAbove = above.length && above.length + 1;
-    const rows = [...super.render(inner)];
+    const [top = "", ...rows] = super.render(inner);
     if (!this.getText()) {
       // The cursor stands on the hint's first letter, where the typed text will start.
       const hint = this.facts.placeholder();
-      rows[1] = fit(
-        rows[1]!
+      rows[0] = fit(
+        rows[0]!
           .trimEnd()
           .replace(renderFakeCursor(" "), renderFakeCursor(hint.slice(0, 1) || " ")) +
           paint.muted(hint.slice(1)),
         inner
       );
     }
-    const band = [...(above.length ? ["", ...above] : []), ...rows, this.facts.status(), ""];
+    // The band's edge takes the place of the editor's own top row, unless that says something.
+    const head = [...(above.length ? [...above, ""] : []), ...(top ? [top] : [])];
+    this.rowsAbove = head.length;
     const margin = " ".repeat(this.margin);
-    return band.map((row) => margin + bar(row, width));
+    return band([...head, ...rows, this.facts.status()], width).map((row) => margin + row);
   }
 
   override handleMouse(event: TuiMouseEvent): TuiMouseEventResult | undefined {
-    const x = event.x - this.margin - SIDE;
-    const width = Math.max(1, event.width - 2 * (this.margin + SIDE));
+    const x = event.x - this.margin - INSET;
+    const width = Math.max(1, event.width - 2 * (this.margin + INSET));
     return super.handleMouse({ ...event, x, width, y: event.y - this.rowsAbove });
   }
 }

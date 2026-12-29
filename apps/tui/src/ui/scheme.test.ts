@@ -37,7 +37,7 @@ describe("schemeFor", () => {
     const ground = parseColor(`#${background}`);
     const ink = parseColor(`#${foreground}`);
     const own = contrast(ink, ground);
-    for (const under of [ground, scheme.band!]) {
+    for (const under of [ground, scheme.band!, scheme.side!]) {
       expect(contrast(scheme.brand, under)).toBeGreaterThanOrEqual(1.8);
       for (const role of ["accent", "success", "danger", "warning"] as const) {
         expect(contrast(scheme[role], under), role).toBeGreaterThanOrEqual(3.3);

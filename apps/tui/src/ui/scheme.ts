@@ -19,6 +19,10 @@ import { DARK_PALETTE, LIGHT_PALETTE } from "../../../tauri-gui/src/ui/theme/pal
 const CONTRAST = { quiet: 4, text: 3.4, shape: 1.8 };
 /** How far a ground may take contrast from the terminal's own text. @provenance design */
 const GROUND_KEEPS = 0.8;
+/** How far the sidebar's ground stands off the chat's. @provenance design */
+const SIDE_SHADE = { dark: 0.2, light: 0.04 };
+/** Least contrast at which two grounds are told apart. @provenance design */
+const GROUNDS_DIFFER = 1.03;
 /** Steps in which a colour moves until it reads. @provenance design */
 const STEP = 0.05;
 
@@ -36,6 +40,8 @@ export interface Scheme {
   faint: Color | null;
   band: Color | null;
   selected: Color | null;
+  /** The sidebar's own ground, a shade off the chat's. */
+  side: Color | null;
 }
 
 const BRAND = parseColor(DARK_PALETTE.accentFillBottom);
@@ -84,7 +90,8 @@ const UNKNOWN: Scheme = {
   muted: null,
   faint: null,
   band: null,
-  selected: null
+  selected: null,
+  side: null
 };
 
 export function schemeFor({ background, foreground }: TerminalColors): Scheme {
@@ -103,8 +110,11 @@ export function schemeFor({ background, foreground }: TerminalColors): Scheme {
   const tint = (share: number): Color =>
     until(lift(share), ground, (color) => contrast(ink, color) >= own * GROUND_KEEPS);
   const band = tint(0.1);
+  const shade = light ? mix(ground, ink, SIDE_SHADE.light) : mix(ground, BLACK, SIDE_SHADE.dark);
+  // Below black there is no darker shade, so there the sidebar is the lighter one.
+  const side = contrast(shade, ground) >= GROUNDS_DIFFER ? shade : tint(0.05);
   const reads = (least: number) => (color: Color) =>
-    Math.min(contrast(color, ground), contrast(color, band)) >= least;
+    Math.min(...[ground, band, side].map((under) => contrast(color, under))) >= least;
   const text = (color: Color): Color => until(color, pole, reads(CONTRAST.text));
   return {
     legible: text,
@@ -120,6 +130,7 @@ export function schemeFor({ background, foreground }: TerminalColors): Scheme {
     muted: until(mix(ink, ground, 0.4), ink, reads(CONTRAST.quiet)),
     faint: mix(ink, ground, 0.72),
     band,
-    selected: tint(0.26)
+    selected: tint(0.26),
+    side
   };
 }

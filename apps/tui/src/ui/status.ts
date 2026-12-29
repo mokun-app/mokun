@@ -1,9 +1,10 @@
-/** Header and footer of a running chat. What the sidebar shows is repeated only when it is hidden. */
+/** The rows above and under a running chat. What the sidebar shows is repeated only when it is hidden. */
 
 import type { Component } from "@earendil-works/pi-tui";
 
 import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
 
+import { INSET } from "./grid.js";
 import { elapsed, fit, spread, spreadKeepingRight } from "./lines.js";
 import { paint } from "./theme.js";
 
@@ -27,28 +28,50 @@ export function unusual(source: Pick<StatusSource, "view" | "shared">): string {
   return source.shared() ? paint.muted("shared with the Mokun app") : "";
 }
 
+export const gitStrip = (view: ChatStoreView): Record<string, unknown> =>
+  (view.stream.scalars.gitStrip as Record<string, unknown> | undefined) ?? {};
+
+/** The project and its branch. */
+export function placeOf(view: ChatStoreView, folder: string): string {
+  const { branch } = gitStrip(view);
+  const project = folder.split(/[\\/]/).at(-1) || folder;
+  return typeof branch === "string" ? `${project} · ${branch}` : project;
+}
+
+/** Stands in for the sidebar's title and place on a window without one. */
 export class Header implements Component {
   constructor(private readonly source: StatusSource) {}
 
   invalidate(): void {}
 
   render(width: number): string[] {
-    const name = this.source.sidebarShown() ? "" : ` ${this.source.title()}`;
-    const left = `${paint.accentBold("mokun")}${name} ${paint.muted(this.source.folder())}`;
-    return [spreadKeepingRight(left, unusual(this.source), width), paint.faint("─".repeat(width))];
+    const inner = width - 2 * INSET;
+    const place = paint.muted(placeOf(this.source.view(), this.source.folder()));
+    const right = [unusual(this.source), place].filter(Boolean).join(paint.muted("  ·  "));
+    const row = spreadKeepingRight(paint.bold(this.source.title()), right, inner);
+    return [" ".repeat(INSET) + row, ""];
   }
+}
+
+const activityOf = (view: ChatStoreView) => view.sessionActivity[view.focusedSessionId ?? ""];
+
+/** The focused chat's run rests until its question or permission is answered. */
+export function waitsForPerson(view: ChatStoreView): boolean {
+  const status = activityOf(view)?.status;
+  return status === "waiting_permission" || status === "waiting_input";
 }
 
 /** The runtime's one status word for the focused chat, in this client's words. */
 export function runState(source: Pick<StatusSource, "view" | "runningSince">): string {
   const view = source.view();
   const { scalars } = view.stream;
-  const activity = view.sessionActivity[view.focusedSessionId ?? ""];
-  const waiting = activity?.status === "waiting_permission" || activity?.status === "waiting_input";
-  if (waiting) return paint.warning("● waiting for you · /answer");
+  const activity = activityOf(view);
+  if (waitsForPerson(view)) return paint.warning("● waiting for you · /answer");
   if (activity?.status === "running") {
     const since = source.runningSince();
-    return `${paint.brand("●")} working${since ? ` ${elapsed(Date.now() - since)}` : ""}`;
+    return paint.muted(
+      ["esc stop", since ? elapsed(Date.now() - since) : ""].filter(Boolean).join(" · ")
+    );
   }
   if (activity?.status === "failed") return paint.danger(activity.error ?? "failed");
   return scalars.canResumeGeneration === true ? paint.warning("paused · /continue") : "";
@@ -67,14 +90,17 @@ export class Footer implements Component {
       !this.source.sidebarShown() && Number(maxContextTokens) > 0 ? [`${share}% context`] : [];
     const keys = [
       ...context,
-      scalars.generating === true ? "esc stop" : "shift+tab mode",
+      ...(scalars.generating === true ? [] : ["shift+tab mode"]),
       "ctrl+p commands"
     ].join(" · ");
     const state = this.source.notice() ?? runState(this.source);
-    const row = spreadKeepingRight(` ${state}`, paint.muted(keys), width);
+    const inner = width - 2 * INSET;
+    const row = spreadKeepingRight(state, paint.muted(keys), inner);
     // A long outcome, such as why something failed, gets a row of its own.
-    return spread(` ${state}`, keys, width) === fit(` ${state}`, width) && state
-      ? [fit(` ${state}`, width), spreadKeepingRight("", paint.muted(keys), width)]
-      : [row];
+    const rows =
+      spread(state, keys, inner) === fit(state, inner) && state
+        ? [fit(state, inner), spreadKeepingRight("", paint.muted(keys), inner)]
+        : [row];
+    return rows.map((line) => " ".repeat(INSET) + line);
   }
 }

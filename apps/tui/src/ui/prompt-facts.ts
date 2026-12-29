@@ -26,12 +26,12 @@ function modelLabel(view: ChatStoreView): string {
 export function destination(view: ChatStoreView): string {
   const thinking = view.models.chatThinkingEffective;
   return [
-    paint.chip(` ${approvalModeChrome(view.approvalMode).label} `),
+    paint.bold(approvalModeChrome(view.approvalMode).label),
     modelLabel(view) || paint.warning("no model · /connect"),
     thinking && thinking !== "off" && thinking !== "none" ? paint.muted(thinking) : ""
   ]
     .filter(Boolean)
-    .join("  ");
+    .join(paint.muted("  ·  "));
 }
 
 export function promptFacts(app: App, empty: () => boolean): PromptFacts {

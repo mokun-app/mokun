@@ -2,8 +2,6 @@
 
 import { truncateToWidth, visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 
-import { paint } from "./theme.js";
-
 export function fit(line: string, width: number): string {
   return visibleWidth(line) <= width ? line : truncateToWidth(line, Math.max(0, width), "…");
 }
@@ -50,10 +48,6 @@ export function elapsed(ms: number): string {
   if (seconds < 60) return `${seconds}s`;
   return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s`;
 }
-
-/** A row of a band: the brand's bar, flush with the ground of the text beside it. */
-export const bar = (text: string, width: number): string =>
-  paint.band(paint.brand("▎") + padTo(`  ${text}`, width - 1));
 
 /** The last columns of plain text. */
 export function sliceEnd(text: string, width: number): string {

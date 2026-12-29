@@ -19,7 +19,7 @@ describe("followTerminal", () => {
   it("carries a ground on behind a label with its own", () => {
     followTerminal(NIGHT);
     const [open] = paint.band("·").split("·");
-    expect(paint.band(`${paint.chip("mode")} model`).split(open!)).toHaveLength(3);
+    expect(paint.band(`${paint.side("mode")} model`).split(open!)).toHaveLength(3);
   });
 
   it("leaves grounds away when the terminal says nothing", () => {
