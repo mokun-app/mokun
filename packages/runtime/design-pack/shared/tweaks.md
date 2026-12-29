@@ -1,7 +1,7 @@
 # Tweaks — controls the user can turn
 
-The Design tab's preview has a Tweaks panel; elsewhere the declared tweaks are the page's own
-choices. The panel builds one control for each tweak **the page declares**, so the
+The Design tab's Change panel lists them under Controls; elsewhere the declared tweaks are the
+page's own choices. The panel builds one control for each tweak **the page declares**, so the
 user can try density, accent, hero layout or motion without asking you for another draft. Declare
 **2–6 tweaks that matter for this design** whenever the page has such choices (a website, app
 mockup, deck, dashboard, document or animation nearly always does). Skip the block on a page with
@@ -83,7 +83,7 @@ A tweak only works if the page's CSS reads its target:
   `[data-hero="centered"] .hero { text-align: center; }`,
   `[data-motion="off"] * { animation: none !important; transition: none !important; }`.
 - Choose tweaks that change the design for real (layout variant, density, accent, corner style,
-  motion, type scale) — not a duplicate of something the user can already do in Edit mode.
+  motion, type scale) — not a duplicate of something the user can already do by editing the page.
 - Keep the page good at every setting: check the extremes of each range and each option.
 
 The user's choices are saved into the page, so you see them the next time you read it: keep

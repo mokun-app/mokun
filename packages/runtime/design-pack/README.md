@@ -14,6 +14,9 @@ the curated upstream files pinned in `scripts/design-pack-pin.json` and stages t
   (`mode: code`, model-invocable): `scripts/design-pack-code-skill.mjs` stages it with code variants of
   `shared/` and selected `parts/`, each rewrite naming the exact text it replaces (staging fails when a
   source changes under it) and a final scan for chat-only vocabulary.
+- `every-design.md` — ends every output type's `SKILL.md`: draft on the page and in parts, plain
+  words for someone who does not code, and the controls of the app by their names there (bold names are checked against both
+  clients' catalogs).
 - `shared/` — copied into every skill's `references/` (the source folder is not named
   `references/`: the repo ignores that name); type-neutral.
 - `parts/` — references only some skills receive (`SKILL_PARTS` in the stager), e.g. the Mokun deck

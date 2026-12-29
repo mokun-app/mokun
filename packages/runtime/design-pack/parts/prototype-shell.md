@@ -13,6 +13,23 @@ screens and the script at the bottom. Never retype or edit the two blocks marked
 `data-mokun-shell` (the stylesheet in `<head>` and the runtime before your script): read the API
 here, not in the 40 KB of source. One file, no library, no network except the icon stylesheet.
 
+You replace five places of the copy and read nothing else of it: the `<title>`, the
+`mokun-tweaks` block, the `<style>` that starts with "Starter defaults", the sections and layers
+between `<div class="df-screen ps-app">` and `<div class="ps-toast"` (each demo part starts with a
+`<!-- Tab root … -->`, `<!-- Pushed screen … -->` or `<!-- Layers … -->` comment), and the last
+`<script>`. One search for those comments, `Starter defaults` and `const esc = Proto.esc` gives
+their lines. Replace a demo part per call, the styles and the first screen first.
+
+Ready-made parts, styled from the page's tokens — use them or your own classes beside them:
+
+- layout: `ps-nav` (`ps-back`, `ps-icon-btn`), `ps-body`, `ps-bleed`, `ps-tabbar` / `ps-tab`,
+  `ps-sheet` with `ps-grab` and `ps-scrim`;
+- content: `ps-list` / `ps-row` (`ps-grow`, `ps-chev`), `ps-chip`, `ps-badge`, `ps-empty`,
+  `ps-banner`, `ps-skeleton`, `ps-spinner`;
+- controls: `ps-btn` (`ps-ghost`, `ps-danger`, `ps-text`), `ps-switch`, `ps-field`, `ps-label`,
+  `ps-input`, `ps-input-wrap`, `ps-help`, `ps-error`, `ps-reveal`;
+- spacing variables: `--ps-gutter` (20px), `--ps-top`, `--ps-bottom`, `--ps-tabbar`, `--ps-r`.
+
 ## The frame and the screens
 
 ```html
@@ -137,5 +154,6 @@ control, no `missing` target. Then click what the brief asked for in `click` ste
 `post_click_evaluate` (`Proto.current().id`, `Proto.get("…")`): the controls it names, and for a
 multi-screen prototype its paths — tabs, pushes and back, sheets, forms filled wrongly then rightly,
 the carousel to its last slide and the final action — not every control of every screen.
-Use `Proto.failNext(form)` once to see the error state. `Proto.visit("screen-id")` jumps straight to
+Give each path its own verify call and send them all in one message; then fix what they found
+together and run the failed ones again. Use `Proto.failNext(form)` once to see the error state. `Proto.visit("screen-id")` jumps straight to
 any screen for a screenshot. Check at `device: "phone"` too: the frame scales to fit.

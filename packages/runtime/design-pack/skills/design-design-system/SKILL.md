@@ -127,7 +127,7 @@ All files go into one folder, `artifacts/<short-name>/`, written with `workspace
    by any tool here and is never retyped: name it as missing and ask the user to attach it.
 5. The specimen `index.html` in the same folder: it links `design-system/tokens.css` and uses
    only its custom properties — swatches with values (light and dark), the type scale set in the
-   real fonts, spacing and radii, shadows, the logos, and the components in their states — so a changed token (and, in the Design tab, a Tweaks control) changes the whole specimen.
+   real fonts, spacing and radii, shadows, the logos, and the components in their states — so a changed token (and, in the Design tab, a control) changes the whole specimen.
 6. **Components, when the source has `components.json`** — copy `components.json`, `components/` (the
    snippets, pictures and, for a codebase, `bundle.js` / `bundle.css`, unchanged) into `design-system/` as references, then
    curate them into a building kit: name each component by what it is (a title slide, a three-column

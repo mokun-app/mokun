@@ -69,7 +69,7 @@ inside `@layer defaults { :root { … } }`, so a design system added later appli
 
 Then use only `var()` of them: a further color is derived (`color-mix(in oklab, var(--bg),
 var(--fg) 8%)`), never a new literal. One spacing scale (4 / 8 based) and one type scale. The user
-fine-tunes the page through the roles (the Design tab's Tweaks). A section with its own palette (a dark
+fine-tunes the page through the roles (the Design tab's Controls). A section with its own palette (a dark
 slide) reads the roles through root snapshots — `--root-fg: var(--fg)` in the layer, `--bg:
 var(--root-fg)` in the section — since a role cannot read itself.
 A signature face outside the three font roles (a handwriting script) stays a private token in the same

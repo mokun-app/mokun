@@ -20,7 +20,7 @@ in full as `references/page-tokens.md` says.
 - `references/page-tokens.md` — how a page uses the project's design system (linked tokens, every role, logos), or the role defaults a page writes without one.
 - `references/theme-presets.md` — ten small ready-made palettes when the project has no design system.
 - `references/workflow.md` — brief to delivery; `references/verification.md` — the checks before you reply.
-- `references/tweaks.md` — the 2–6 controls (density, accent, layout variant, motion…) the page declares for the user to turn; the Design tab's Tweaks panel builds one control for each, elsewhere they stay the page's declared choices.
+- `references/tweaks.md` — the 2–6 controls (density, accent, layout variant, motion…) the page declares for the user to turn; the Design tab's Change panel shows one control for each under Controls, elsewhere they stay the page's declared choices.
 - `references/brand-and-facts.md` — when the brief names a real product, company, person or brand.
 - `references/design-directions.md` — when the brief is vague and there is no design system or reference.
 - `references/anti-generic.md` (the full catalogue: `references/craft/anti-ai-slop.md`), `references/critique.md` — defaults to avoid, the review rubric.

@@ -24,6 +24,9 @@ How a Mokun deck is built and what makes one read as designed rather than genera
 - Give every new slide an opaque `data-slide-id="…"`, unique in the deck; keep it through edits and
   reordering, never reuse or renumber it.
 - Speaker notes: `<aside data-notes>…</aside>` inside the slide — hidden on screen and in print.
+- A slide number (also one in a kicker such as "02 · Market") is never plain text: put the digits
+  in `<span data-slide-number>02</span>` and the stage keeps them current when slides are moved,
+  added or deleted.
 
 ## Before the whole deck: a two-slide showcase
 
@@ -149,7 +152,8 @@ that in its markup, so the PowerPoint export can put each slide on the template'
   slide's title `data-ph="title"` (`ctrTitle` and `subTitle` on a title layout), and the footer,
   date and slide number `data-ph="ftr"`, `data-ph="dt"` and `data-ph="sldNum"` instead of
   `data-layout-part`. Position each in the layout's placeholder box from `office-template.json`
-  and write its text yourself (the footer words, the date, the slide's number). The export then
+  and write its text yourself (the footer words, the date, the slide's number — the digits in a
+  `data-slide-number` element). The export then
   writes it as that placeholder of the layout: PowerPoint sees the slide's title, the footer
   and the number stay editable in Header & Footer, and a placeholder is never left out as chrome,
   even inside a `data-layout-part` wrapper. A layout with several placeholders of one type

@@ -14,6 +14,7 @@ import {
   DESIGN_PACK_PIN,
   OUTPUT_TYPE_SKILLS,
   SKILL_PARTS,
+  EVERY_DESIGN,
   partTarget,
   buildDesignPackIndex,
   buildNotice,
@@ -756,6 +757,7 @@ describe("stageDesignPack", () => {
     );
     mkdirSync(path.join(authored, "shared"), { recursive: true });
     writeFileSync(path.join(authored, "shared", "workflow.md"), "w");
+    cpSync(path.join(AUTHORED, EVERY_DESIGN), path.join(authored, EVERY_DESIGN));
     mkdirSync(path.join(authored, "parts"), { recursive: true });
     for (const part of Object.keys(SKILL_PARTS)) {
       writeFileSync(
@@ -831,6 +833,26 @@ describe("stageDesignPack", () => {
     expect(read("NOTICE.md")).toContain("o/d");
     expect(read("NOTICE.md")).toContain("someone/decks");
     expect(existsSync(path.join(pack, "licenses/open-design-LICENSE"))).toBe(true);
+  });
+
+  it("ends every output type's skill with how to draft and how to talk to the person", async () => {
+    const { root, files } = fixtureRoot();
+    const dest = path.join(root, "out");
+    await stageDesignPack({
+      root,
+      runtimeDest: dest,
+      strict: true,
+      log: () => {},
+      fetchImpl: fakeFetch(files)
+    });
+    const closing = readFileSync(path.join(AUTHORED, EVERY_DESIGN), "utf8");
+    for (const skill of Object.values(OUTPUT_TYPE_SKILLS)) {
+      const staged = readFileSync(
+        path.join(dest, "design-pack", "skills", skill, "SKILL.md"),
+        "utf8"
+      );
+      expect(staged.endsWith(closing)).toBe(true);
+    }
   });
 
   it("stages the code surface's design skill beside the output types' skills, outside the catalog", async () => {
@@ -1453,4 +1475,27 @@ describe("staged pack against the template token contract", () => {
       }
     }
   );
+});
+
+describe("the control names the skills tell the person about", () => {
+  const repo = path.resolve(import.meta.dirname, "..");
+  const read = (rel) => readFileSync(path.join(repo, rel), "utf8");
+  const names = [
+    ...new Set(
+      [...read(`packages/runtime/design-pack/${EVERY_DESIGN}`).matchAll(/\*\*([^*]+)\*\*/g)].map(
+        (match) => match[1]
+      )
+    )
+  ];
+
+  it("are labels both clients show", () => {
+    const mac = JSON.parse(read("packages/swift-gui/Mokun/Localizable.xcstrings")).strings;
+    const sections = "apps/tauri-gui/src/i18n/catalogs/sections";
+    const tauri = readdirSync(path.join(repo, sections))
+      .map((file) => read(`${sections}/${file}`))
+      .join("\n");
+    expect(names.length).toBeGreaterThan(0);
+    const missing = names.filter((name) => !(name in mac) || !tauri.includes(`"${name}"`));
+    expect(missing).toEqual([]);
+  });
 });

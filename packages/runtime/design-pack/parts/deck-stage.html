@@ -24,6 +24,10 @@
     slidechange.
   - A slide may carry data-slide-id="…": an opaque id, unique in the deck, written once when the
     slide is made. It survives reorder and edits and is never reused or renumbered.
+  - A number a slide shows of itself goes in an element with data-slide-number
+    (<span data-slide-number>2</span>): the stage writes the slide's current place into it, so
+    reordered, added or removed slides renumber themselves. A written leading zero is kept
+    (02). The text is what shows without script.
   - Speaker notes go in an aside with data-notes inside a slide: never shown, never printed.
   - A template that shows a slide through a class (for example active) names it in
     data-slide-class="active" on the stage and puts it on every slide; the stage re-applies it on
@@ -176,6 +180,12 @@
       document.body.appendChild(counter);
       let index = -1;
       let hideTimer = 0;
+      slides.forEach((slide, at) => {
+        for (const mark of slide.querySelectorAll("[data-slide-number]")) {
+          const written = mark.textContent.trim();
+          mark.textContent = String(at + 1).padStart(/^0\d/.test(written) ? written.length : 1, "0");
+        }
+      });
 
       const fit = () => {
         const style = getComputedStyle(deck);

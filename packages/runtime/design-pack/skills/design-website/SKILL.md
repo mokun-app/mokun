@@ -20,7 +20,7 @@ The output is **one responsive web page as HTML**, shown live beside the chat (t
 - `references/icons.md` — when and how to use icons (Phosphor).
 - `references/page-tokens.md` — how a page uses the project's design system (linked tokens, every role, logos), or the role defaults a page writes without one.
 - `references/workflow.md` — brief to delivery; `references/verification.md` — the checks before you reply.
-- `references/tweaks.md` — the 2–6 controls (density, accent, layout variant, motion…) the page declares for the user to turn; the Design tab's Tweaks panel builds one control for each, elsewhere they stay the page's declared choices.
+- `references/tweaks.md` — the 2–6 controls (density, accent, layout variant, motion…) the page declares for the user to turn; the Design tab's Change panel shows one control for each under Controls, elsewhere they stay the page's declared choices.
 - `references/brand-and-facts.md` — when the brief names a real product, company, person or brand.
 - `references/design-directions.md` — when the brief is vague and there is no design system or reference.
 - `references/anti-generic.md` (the full catalogue: `references/craft/anti-ai-slop.md`), `references/critique.md` — defaults to avoid, the review rubric.
@@ -66,7 +66,10 @@ ask in prose and never ask twice.
    use fluid type (`clamp()`) and the design system's spacing scale.
 4. Copy in the user's language, specific to the brief. No invented numbers, logos or
    testimonials — labelled placeholders instead.
-5. Forms are visual only unless the user asks otherwise; still give them labels and states.
+5. One source for each fact: a script that needs a value the page shows (opening hours, a price, a
+   date) reads it from the visible markup (a `data-*` attribute or the text), never from a copy of
+   its own, and the meta description repeats no fact that may change.
+6. Forms are visual only unless the user asks otherwise; still give them labels and states.
 
 ## Directions and variants
 

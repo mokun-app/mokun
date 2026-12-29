@@ -10,8 +10,9 @@
  *  - Mokun-authored text in `packages/runtime/design-pack/`: one skill per
  *    output type (`skills/<skill>/SKILL.md`), every template's guide
  *    (`skills/<skill>/templates/<id>/GUIDE.md`), `shared/*.md` (lands in every
- *    skill's `references/`) and `parts/` (lands in the `references/` of the
- *    skills `SKILL_PARTS` names). All of it names only Mokun tools;
+ *    skill's `references/`), `every-design.md` (ends every output type's
+ *    SKILL.md) and `parts/` (lands in the `references/` of the skills
+ *    `SKILL_PARTS` names). All of it names only Mokun tools;
  *  - curated upstream files (template examples and assets, neutral design
  *    systems, craft notes) listed in `scripts/design-pack-pin.json`, fetched at
  *    the pinned revision into `.cache/design-pack/` and digest-verified — a
@@ -106,6 +107,13 @@ export const OUTPUT_TYPE_SKILLS = {
   design_system: "design-design-system",
   blank: "design-blank"
 };
+
+/** Ends every output type's skill: how to draft, what the person is told and in which words. */
+export const EVERY_DESIGN = "every-design.md";
+
+function appendEveryDesign(skillFile, text) {
+  writeFileSync(skillFile, `${readFileSync(skillFile, "utf8").trimEnd()}\n\n${text}`);
+}
 
 /**
  * Authored references for some skills only (`parts/<file>` →
@@ -1130,10 +1138,12 @@ export async function stageDesignPack({
     writeFileSync(file, composePrototypePage(html, shell, name));
     return true;
   };
+  const everyDesign = readFileSync(path.join(authored, EVERY_DESIGN), "utf8");
   for (const skill of skills) {
     const skillDest = path.join(dest, "skills", skill);
     copyTree(path.join(authored, "skills", skill), skillDest);
     copyTree(path.join(authored, "shared"), path.join(skillDest, "references"));
+    appendEveryDesign(path.join(skillDest, "SKILL.md"), everyDesign);
   }
   for (const { id, skill } of authoredTemplates) {
     const example = path.join(dest, "skills", skill, "templates", id, "example.html");

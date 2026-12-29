@@ -119,6 +119,28 @@ describe("prototype shell sources", () => {
     );
   });
 
+  it("names only parts and places in the guide that the shell and the starter have", () => {
+    const parts = path.join(AUTHORED, "parts");
+    const guide = readFileSync(path.join(parts, "prototype-shell.md"), "utf8");
+    const section = guide.slice(guide.indexOf("You replace"), guide.indexOf("## The frame"));
+    const css = readFileSync(path.join(parts, "prototype-shell", "shell.css"), "utf8");
+    const starter = readFileSync(path.join(parts, "prototype-shell.html"), "utf8");
+    const names = [...section.matchAll(/`((?:--)?ps-[a-z-]+)`/g)].map((match) => match[1]);
+    expect(names.length).toBeGreaterThan(20);
+    expect(names.filter((name) => !css.includes(name))).toEqual([]);
+    for (const place of [
+      "mokun-tweaks",
+      "Starter defaults",
+      "<!-- Tab root",
+      "<!-- Pushed screen",
+      "<!-- Layers",
+      "const esc = Proto.esc"
+    ]) {
+      expect(section).toContain(place);
+      expect(starter).toContain(place);
+    }
+  });
+
   it("maps the starter and its guide to the skills that build phone apps", () => {
     for (const part of ["prototype-shell.html", "prototype-shell.md"]) {
       expect(SKILL_PARTS[part]).toContain("design-app-mockup");

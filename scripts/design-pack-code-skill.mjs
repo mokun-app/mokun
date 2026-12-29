@@ -270,7 +270,7 @@ export const CODE_REFERENCES = [
       (text) =>
         replaceOnce(
           text,
-          "The user fine-tunes the page through the roles (the Design tab's Tweaks). ",
+          "The user fine-tunes the page through the roles (the Design tab's Controls). ",
           "",
           "tweaks sentence"
         )
