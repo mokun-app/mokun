@@ -37,12 +37,12 @@ describe("diffLines", () => {
     ].join("\n");
     expect(plain(diff)).toEqual([
       "tide.ts +2 −1",
-      "function tide()",
+      "── function tide() ─────────────────────",
       "  8   low",
       "  9 - high",
       "  9 + flood",
       " 10   slack",
-      "⋯",
+      "── ⋯ ───────────────────────────────────",
       " 98   ebb",
       " 99 + neap"
     ]);

@@ -11,6 +11,7 @@ import {
 import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
 
 import type { App } from "./app.js";
+import { sendIntoRun } from "./commands/queue.js";
 import { original } from "./runtime/sanitize.js";
 import { diffLines } from "./ui/diff.js";
 import type { ListItem } from "./ui/panel.js";
@@ -68,9 +69,30 @@ function openPermission(app: App, ask: PendingPermissionView): () => void {
   if (card.preview && !change) lead.push(...(lead.length ? [""] : []), card.preview);
   for (const field of card.fields ?? []) lead.push(`${field.label}: ${field.value}`);
   if (ask.safetyWarning) lead.push("", `! ${ask.safetyWarning}`);
+  // Its own box over this one: leaving it comes back here and answers nothing.
+  let closeReason: (() => void) | undefined;
+  const denyWithReason = () => {
+    closeReason = app.ask(
+      "What should happen instead?",
+      [],
+      (reason) => {
+        if (!reason.trim()) return;
+        app.attempt(async () => {
+          try {
+            // Before the answer: the denied call ends the step, and the next one reads this.
+            await sendIntoRun(app, reason);
+          } finally {
+            await app.call("resolvePermission", { allowed: false, toolCallId });
+          }
+        });
+      },
+      { docked: true }
+    );
+  };
   const items: ListItem[] = [
     { label: "Allow once", run: () => answer(true) },
     { label: "Deny", run: () => answer(false) },
+    { label: "Deny with a reason…", run: denyWithReason },
     ...card.alwaysOptions.map((choice) => ({
       label: alwaysLabel(card.alwaysLabel, choice),
       detail: choice.help,
@@ -89,7 +111,10 @@ function openPermission(app: App, ask: PendingPermissionView): () => void {
     enter: "answer",
     escape: "later · /answer"
   });
-  return close;
+  return () => {
+    closeReason?.();
+    close();
+  };
 }
 
 /** Which step of a questionnaire is shown, as the runtime numbers it. */

@@ -125,10 +125,11 @@ export async function pasteClipboard(app: App): Promise<void> {
 
 export function showAttachments(app: App, argument: string): void {
   if (argument.trim()) return app.attempt(() => attachPath(app, argument), "Added");
-  const add = () =>
+  const add = () => {
     app.ask("Add a file", ["Path of the file"], (value) =>
       app.attempt(() => attachPath(app, value), "Added")
     );
+  };
   if (!app.draft.files.length) return add();
   app.list({
     title: "Files with this message",

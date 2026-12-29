@@ -3,6 +3,7 @@
 import { UI_LANGUAGE } from "./runtime/no-web-storage.js";
 
 import { randomUUID } from "node:crypto";
+import { realpathSync } from "node:fs";
 
 import {
   getCapabilities,
@@ -24,7 +25,8 @@ import { readPreferences } from "./runtime/preferences.js";
 import { createNodeTransport } from "./runtime/transport.js";
 import { createNotifier } from "./notify.js";
 import { layout } from "./screen.js";
-import { applyStart, follow, greet, newSession, refreshCatalog } from "./session.js";
+import { applyStart, follow, greet, newSession, refreshCatalog, resumeHint } from "./session.js";
+import { copyText } from "./ui/clipboard.js";
 import { selectedText } from "./ui/grid.js";
 import { PictureLayer } from "./ui/picture.js";
 import { FRAME_MS, spinOn } from "./ui/spinner.js";
@@ -53,10 +55,8 @@ function createApp(terminal: ProcessTerminal, store: ChatStore, folder: string):
   const tui = new TuiAltScreen(terminal, false, undefined, {
     searchMatchStyle: paint.inverse,
     searchCurrentMatchStyle: paint.accentBold,
-    scrollToEndIndicator: () => paint.selected(paint.bold("  ↓ ctrl+end  ")),
     copySelection: async (text) => {
-      const copied = Buffer.from(selectedText(text)).toString("base64");
-      terminal.write(`\x1b]52;c;${copied}\x07`);
+      copyText(terminal, selectedText(text));
       return true;
     }
   });
@@ -90,12 +90,17 @@ function followColors(app: App): void {
 /** Leaves on a signal, on quit and on a crash, with the terminal as it was found. */
 function createQuit(app: App, clock: NodeJS.Timeout): () => void {
   let leaving = false;
+  // Read now: the folder may be gone by the time of leaving.
+  const startedIn = realpathSync(process.cwd());
   const quit = () => {
     if (leaving) return;
     leaving = true;
     clearInterval(clock);
     app.petWanted = false; // the screen left behind in the scrollback carries no picture
     app.tui.stop();
+    // Printed once the screen is the shell's again, so that it stays.
+    const back = resumeHint(app.view(), app.folder, startedIn);
+    if (back) process.stdout.write(`${back}\n`);
     // Only the sockets close: the runtime is shared and ends by itself.
     void app.store.disconnect().finally(() => process.exit(0));
   };

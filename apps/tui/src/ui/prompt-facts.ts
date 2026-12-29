@@ -43,7 +43,9 @@ export function promptFacts(app: App, empty: () => boolean, queue: QueueActions)
     above: (width, typed) => {
       const { editing, files } = app.draft;
       const edited = editing
-        ? [`${paint.warning(editing.label)} ${paint.muted("· esc keeps it as it was")}`]
+        ? [
+            `${paint.warning(editing.label)} ${paint.muted(`· ${editing.escape ?? "esc keeps it as it was"}`)}`
+          ]
         : [];
       return stacked([
         queueRows(app.view().composerQueue, width, !typed && !editing, queue),

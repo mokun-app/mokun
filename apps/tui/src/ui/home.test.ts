@@ -25,6 +25,7 @@ function head(
     greeting: () => "Good morning",
     folder: () => "~/inventory-api",
     version: "1.0.0",
+    mcpFailing: () => null,
     notice: () => null,
     pictures: () => pictures,
     covered: () => state.covered ?? false,

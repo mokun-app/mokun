@@ -126,7 +126,18 @@ describe("/export", () => {
     Object.defineProperty(host.app, "folder", { value: folder });
     await command("export").run(host.app, "");
     expect(readFileSync(`${folder}/chat.markdown`, "utf8")).toBe("a\tb\n\u001b[1mc");
-    expect(host.app.notice).toBe("Saved chat.markdown");
+    expect(host.app.notice).toBe(`Saved ${folder}/chat.markdown`);
+    rmSync(folder, { recursive: true, force: true });
+  });
+
+  it("takes a file name, whose ending chooses the format", async () => {
+    const folder = makeTempDirSync("tui-export-");
+    const host = testHost({ exportSession: { success: true, content: "<p>tide</p>" } });
+    Object.defineProperty(host.app, "folder", { value: folder });
+    await command("export").run(host.app, "notes.html");
+    expect(host.calls).toEqual([["exportSession", { format: "html" }]]);
+    expect(readFileSync(`${folder}/notes.html`, "utf8")).toBe("<p>tide</p>");
+    expect(host.app.notice).toBe(`Saved ${folder}/notes.html`);
     rmSync(folder, { recursive: true, force: true });
   });
 });

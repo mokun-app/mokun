@@ -8,6 +8,7 @@ import { commandOutcomeOf } from "../../../tauri-gui/src/application/command-out
 import { INITIAL_CHAT_STORE_VIEW } from "../../../tauri-gui/src/application/chat-store-view.js";
 
 import { App } from "../app.js";
+import { Cover } from "../boxes.js";
 import { isRecord } from "../commands/values.js";
 import type { ListPanel } from "../ui/panel.js";
 
@@ -16,6 +17,9 @@ export interface TestHost {
   calls: Array<[string, unknown]>;
   /** The boxes opened and not yet closed, the top one last. */
   boxes: unknown[];
+  /** What was written to the terminal itself. */
+  written: string[];
+  change(next: Record<string, unknown>): void;
   top(): ListPanel;
   /** Runs a list row by its label and lets the calls it starts finish. */
   pick(label: string): Promise<void>;
@@ -29,10 +33,14 @@ export function testHost(
 ): TestHost {
   const calls: Array<[string, unknown]> = [];
   const boxes: unknown[] = [];
+  const written: string[] = [];
+  const listeners = new Set<() => void>();
   const tui = {
     requestRender: () => {},
     setFocus: () => {},
-    showOverlay: (component: unknown) => {
+    terminal: { write: (data: string) => void written.push(data) },
+    showOverlay: (cover: unknown) => {
+      const component = cover instanceof Cover ? cover.inner : cover;
       boxes.push(component);
       const hide = () => void boxes.splice(boxes.indexOf(component), 1);
       return { hide, setHidden: () => {}, focus: () => {} };
@@ -55,6 +63,10 @@ export function testHost(
   };
   const store = {
     getSnapshot: () => snapshot,
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
     executeRaw,
     command: async (method: string, params: unknown) =>
       commandOutcomeOf(await executeRaw(method, params))
@@ -70,6 +82,12 @@ export function testHost(
   return {
     app,
     calls,
+    written,
+    /** Changes the snapshot and tells whoever follows the store. */
+    change: (next: Record<string, unknown>) => {
+      Object.assign(snapshot, next);
+      for (const listener of [...listeners]) listener();
+    },
     get boxes() {
       return shown();
     },

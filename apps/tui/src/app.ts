@@ -9,7 +9,7 @@ import type { ChatStore } from "../../tauri-gui/src/application/chat-store.js";
 import { isRecord } from "../../tauri-gui/src/domain/is-record.js";
 
 import { Boxes } from "./boxes.js";
-import { Draft } from "./draft.js";
+import { Draft, type DraftEdit } from "./draft.js";
 import { cleanText, forDisplay } from "./runtime/sanitize.js";
 import { Folds } from "./ui/folds.js";
 import { card, frame } from "./ui/frame.js";
@@ -166,10 +166,15 @@ export class App {
   }
 
   /** Puts an earlier text back into the prompt; sending it runs `submit` instead of a new message. */
-  compose(label: string, text: string, submit: (text: string) => Promise<unknown>): void {
+  compose(
+    label: string,
+    text: string,
+    submit: (text: string) => Promise<unknown>,
+    words: Pick<DraftEdit, "done" | "escape"> = {}
+  ): void {
     this.closeAll();
     const before = this.draft.editing?.before ?? this.prompt?.getExpandedText() ?? "";
-    this.draft.editing = { label, before, submit: async (value) => submit(value) };
+    this.draft.editing = { label, before, submit: async (value) => submit(value), ...words };
     this.prompt?.setText(text);
     this.refresh();
   }
@@ -182,12 +187,20 @@ export class App {
     this.refresh();
   }
 
+  /** The draft that was typed in one chat stays with it. */
+  switchChat(from: string, to: string): void {
+    if (this.draft.editing) this.endEdit();
+    const text = this.draft.swap(from, to, this.prompt?.getExpandedText() ?? "");
+    this.prompt?.setText(text);
+  }
+
+  /** Returns what closes the box again. */
   ask(
     title: string,
     lead: string[],
     submit: (value: string) => void,
     { secret = false, initial = "", docked = false }: AskOptions = {}
-  ): void {
+  ): () => void {
     let close = () => {};
     const done = (value: string) => {
       close();
@@ -196,12 +209,15 @@ export class App {
     const look = docked ? card : frame;
     const panel = new PromptPanel(title, lead, done, () => close(), secret, initial, look);
     close = this.open(panel, docked);
+    return close;
   }
 
   confirm(title: string, lead: string[], yes: () => void): void {
     const { close } = this.list({
       title,
       lead,
+      // Typing must not filter the way out away.
+      filter: false,
       items: [
         { label: "Cancel", run: () => close() },
         {

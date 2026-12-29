@@ -56,6 +56,7 @@ function startScreen(session: Session, prompt: PromptBox): VStack {
     greeting: () => session.greeting,
     folder: () => homeOf(app.folder),
     version: RELEASE_VERSION,
+    mcpFailing: () => session.mcpFailing,
     pictures: () => app.pictures,
     covered: () => app.hasOverlay(),
     preview: (width: number, indent: number) => preview.render(width, indent),
@@ -143,7 +144,8 @@ function conversation(session: Session, prompt: PromptBox): HStack {
     shared: () => app.sharedChat,
     runningSince: () => session.runningSince,
     asking: () => app.boxes.docked() !== null,
-    sidebarShown
+    sidebarShown,
+    scrolledUp: () => !scroll.isFollowingEnd
   };
   const messages = transcript(session, () =>
     scroll.scrollTo(scroll.scrollTop, { disableFollow: true })

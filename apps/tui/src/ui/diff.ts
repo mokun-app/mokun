@@ -1,5 +1,7 @@
 /** A unified diff as terminal lines: numbered, and tinted where the terminal's ground is known. */
 
+import { visibleWidth } from "@earendil-works/pi-tui";
+
 import { fit, padTo, wrap } from "./lines.js";
 import { drawsGrounds, paint } from "./theme.js";
 
@@ -101,6 +103,13 @@ function lineRows(row: string, number: string, width: number): string[] {
   });
 }
 
+/** A ruled line naming the place, which is not to be read as a line of the file. */
+function placeMarker(place: string, width: number): string {
+  const name = fit(place, Math.max(1, width - 6));
+  const rest = Math.max(2, width - visibleWidth(name) - 4);
+  return `${paint.faint("──")} ${paint.muted(name)} ${paint.faint("─".repeat(rest))}`;
+}
+
 /** Lines git puts before a file's own two, which already name it. */
 const PREAMBLE = /^(?:diff --git |index [0-9a-f]+\.\.[0-9a-f]+)/;
 
@@ -122,7 +131,7 @@ export function diffLines(diff: string, width: number): string[] {
       numbers.enter(hunk);
       // The numbers say where a hunk is; only a gap between two needs a mark.
       const gap = [hunks ? "⋯" : "", hunk?.place ?? ""].filter(Boolean).join(" ");
-      if (gap) shown.push(paint.muted(fit(gap, width)));
+      if (gap) shown.push(placeMarker(gap, width));
       hunks += 1;
     } else if (/^[+\- ]/.test(row)) {
       shown.push(...lineRows(row, numbers.next(row.charAt(0)), width));

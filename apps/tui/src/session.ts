@@ -1,5 +1,6 @@
 /** The chat on screen: what it is called, sending into it, and opening it as the command line asked. */
 
+import type { ChatStoreView } from "../../tauri-gui/src/application/chat-store.js";
 import {
   composerSendOptions,
   readComposerCommands
@@ -8,7 +9,7 @@ import { pickStartGreeting } from "../../tauri-gui/src/features/welcome/welcome-
 
 import type { App } from "./app.js";
 import type { StartOptions } from "./args.js";
-import { commands, runCommand, runtimeCommands } from "./commands/index.js";
+import { commands, namesOf, runCommand, runtimeCommands } from "./commands/index.js";
 import { switchModel } from "./commands/models.js";
 import { isRecord, records, str } from "./commands/values.js";
 import { original } from "./runtime/sanitize.js";
@@ -20,11 +21,55 @@ export interface Session {
   title: string;
   greeting: string;
   runningSince: number | null;
+  /** Servers the runtime reports as not connected for a reason; null while it has not said. */
+  mcpFailing: number | null;
 }
 
 export function newSession(app: App): Session {
   const greeting = pickStartGreeting("");
-  return { app, runtimeList: [], title: "New chat", greeting, runningSince: null };
+  return {
+    app,
+    runtimeList: [],
+    title: "New chat",
+    greeting,
+    runningSince: null,
+    mcpFailing: null
+  };
+}
+
+/**
+ * Asks which servers failed whenever the connected count changes. The runtime answers once its
+ * connection attempts are over, so until then they are still connecting.
+ */
+export function serverWatch(session: Session): () => void {
+  const { app } = session;
+  let seen = "";
+  return () => {
+    const { mcpConnected, mcpTotal } = app.view().stream.scalars;
+    const counts = `${mcpConnected}/${mcpTotal}`;
+    if (counts === seen || !(Number(mcpTotal) > Number(mcpConnected))) return;
+    seen = counts;
+    session.mcpFailing = null;
+    void app.call("listMcpServers").then(
+      (result) => {
+        if (seen !== counts) return;
+        const failed = records(result, "servers").filter(
+          (server) => server.connectError || server.needsSignIn
+        );
+        session.mcpFailing = failed.length;
+        app.refresh();
+      },
+      () => {} // Unknown stays unknown.
+    );
+  };
+}
+
+/** The line that leads back to the chat on screen; null where there is nothing to come back to. */
+export function resumeHint(view: ChatStoreView, folder: string, cwd: string): string | null {
+  const id = view.focusedSessionId;
+  if (!id || view.incognito || !view.stream.messages.length) return null;
+  const where = folder === cwd ? "" : ` ${/\s/.test(folder) ? JSON.stringify(folder) : folder}`;
+  return `Back to this chat: mokun${where} -r ${id}`;
 }
 
 /** Nothing was said in this chat yet. */
@@ -40,12 +85,12 @@ export async function send(session: Session, text: string): Promise<void> {
   if (editing) {
     await editing.submit(text);
     app.endEdit();
-    return app.say("Saved");
+    return app.say(editing.done ?? "Saved");
   }
   const trimmed = text.trim();
   if (trimmed.startsWith("!") && trimmed.length > 1) return runShell(app, trimmed.slice(1).trim());
   const slash = /^\/([\w-]+)(?:\s+([\s\S]*))?$/.exec(trimmed);
-  const local = slash && commands().find((entry) => names(entry).includes(slash[1]!));
+  const local = slash && commands().find((entry) => namesOf(entry).includes(slash[1]!));
   if (local) return runCommand(app, local, slash[2] ?? "");
   if (slash && !session.runtimeList.some((entry) => str(entry.id) === slash[1])) {
     throw new Error(`There is no command /${slash[1]} · ctrl+p lists them`);
@@ -60,9 +105,6 @@ export async function send(session: Session, text: string): Promise<void> {
   if (!result.ok) throw new Error(result.reason ?? "The message was not accepted");
   app.draft.clear();
 }
-
-const names = (entry: { name: string; alias?: string }): string[] =>
-  entry.alias ? [entry.name, entry.alias] : [entry.name];
 
 export async function refreshCatalog(session: Session): Promise<void> {
   const { app } = session;
@@ -87,8 +129,16 @@ export function follow(session: Session, onChange: () => void): () => void {
   let chatId = "";
   let generating = false;
   let listRevision = 0;
+  let draftChat = "";
+  const watchServers = serverWatch(session);
   return app.store.subscribe(() => {
     const view = app.view();
+    const focused = view.focusedSessionId;
+    if (focused && focused !== draftChat) {
+      if (draftChat) app.switchChat(draftChat, focused);
+      draftChat = focused;
+    }
+    watchServers();
     const busy = view.stream.scalars.generating === true;
     if (busy && !generating) session.runningSince = Date.now();
     if (!busy) session.runningSince = null;

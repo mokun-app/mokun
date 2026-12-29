@@ -39,7 +39,10 @@ async function diff(app: App): Promise<void> {
           const file = original(files[index]);
           app.closeAll();
           if (!file) return;
-          app.confirm("Discard changes", [`${str(file.path)} loses its uncommitted changes.`], () =>
+          const lost = file.isUntracked
+            ? `${str(file.path)} is a new file and is deleted.`
+            : `${str(file.path)} loses its uncommitted changes.`;
+          app.confirm("Discard changes", [lost], () =>
             app.attempt(
               () =>
                 app.call("discardWorkspaceGitFile", {
@@ -130,7 +133,9 @@ function usage(app: App): void {
       const lines = TOKEN_ROWS.filter(([key]) => Number(totals[key]) > 0).map(
         ([key, label]) => `${label.padEnd(18)}${compactNumber(Number(totals[key]))}`
       );
-      if (cost) lines.push(`${"Cost".padEnd(18)}${cost.value}${paint.muted(`  ${cost.label}`)}`);
+      // A cost of nothing cannot be told from a price nobody knows.
+      if (cost && Number(totals.costUsd) > 0)
+        lines.push(`${"Cost".padEnd(18)}${cost.value}${paint.muted(`  ${cost.label}`)}`);
       return lines.length ? [paint.bold(title), ...lines, ""] : [];
     };
     const shown = [

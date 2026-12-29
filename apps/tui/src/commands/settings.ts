@@ -344,10 +344,11 @@ class SettingsMenu {
         );
       }
       const initial = secret ? "" : str(original(this.stored)[key]);
-      return this.app.ask(label, [control.placeholder ?? ""].filter(Boolean), store, {
+      this.app.ask(label, [control.placeholder ?? ""].filter(Boolean), store, {
         secret,
         initial
       });
+      return;
     }
     this.pick(label, optionsOf(control), String(this.stored[key]), (value) =>
       store(control.kind === "stepper" ? Number(value) : value)

@@ -46,7 +46,13 @@ export interface ListOptions {
   /** Reads the items anew for every frame, for a list of what changes while it is open. */
   live?: () => ListItem[];
   /** Extra keys acting on the highlighted row, shown in the footer. */
-  keys?: Array<{ key: string; label: string; run: (item: ListItem, index: number) => void }>;
+  keys?: Array<{
+    key: string;
+    label: string;
+    run: (item: ListItem, index: number) => void;
+    /** Acts without a highlighted row, such as adding to an empty list. */
+    always?: boolean;
+  }>;
   empty?: string;
   lead?: string[];
   /** Rows after the lead that wrap or colour themselves, such as a diff. */
@@ -119,6 +125,7 @@ export class ListPanel implements Component {
       const extra = this.options.keys?.find((entry) => matchesKey(data, entry.key as never));
       if (extra) {
         if (current) extra.run(current, this.options.items.indexOf(current));
+        else if (extra.always) extra.run({ label: "" }, -1);
       } else if (this.options.filter !== false && /^[^\p{Cc}]+$/u.test(data)) {
         this.filter += data;
         this.index = 0;
@@ -169,6 +176,7 @@ export class ListPanel implements Component {
       "↑↓ select",
       ...(this.steps() ? ["←→ change"] : []),
       `⏎ ${this.options.enter ?? "open"}`,
+      ...(this.options.filter !== false && this.options.items.length > 1 ? ["type to filter"] : []),
       ...keys,
       `esc ${this.options.escape ?? "close"}`
     ].join(" · ");

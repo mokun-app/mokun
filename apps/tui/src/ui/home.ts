@@ -8,7 +8,7 @@ import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-stor
 
 import { ownEditor } from "../external-editor.js";
 import { INSET } from "./grid.js";
-import { center, fit, sliceEnd, spreadKeepingRight } from "./lines.js";
+import { center, fit, sliceEnd, spreadKeepingRight, wrap } from "./lines.js";
 import { terminalPicture } from "./picture.js";
 import { paint } from "./theme.js";
 import { WORDMARK, WORDMARK_PX } from "./wordmark.generated.js";
@@ -60,6 +60,8 @@ export interface HomeSource {
   greeting(): string;
   folder(): string;
   version: string;
+  /** Servers not connected for a reason; null while the runtime has not said. */
+  mcpFailing(): number | null;
   notice(): string | null;
   /** How the terminal shows pictures; null when it cannot. */
   pictures(): ImageProtocol;
@@ -137,6 +139,14 @@ export class HomeHints implements Component {
   }
 }
 
+/** Only a failure the runtime reports looks like one; a server that is still coming does not. */
+function serverState(connected: number, total: number, failing: number | null): string {
+  const count = `${connected}/${total} MCP`;
+  if (connected >= total) return `${paint.success("●")} ${count}`;
+  if (failing === null) return paint.muted(`○ ${count} connecting`);
+  return failing ? `${paint.warning("●")} ${count} · /mcp` : paint.muted(`○ ${count}`);
+}
+
 /** Folder, branch and servers on the left, the version on the right. */
 export class HomeFooter implements Component {
   constructor(private readonly source: HomeSource) {}
@@ -148,7 +158,9 @@ export class HomeFooter implements Component {
     const branch = (gitStrip as { branch?: unknown } | null | undefined)?.branch;
     const place = this.source.folder() + (typeof branch === "string" ? `:${branch}` : "");
     const servers =
-      Number(mcpTotal) > 0 ? `   ${paint.brand("●")} ${mcpConnected}/${mcpTotal} MCP` : "";
+      Number(mcpTotal) > 0
+        ? `   ${serverState(Number(mcpConnected), Number(mcpTotal), this.source.mcpFailing())}`
+        : "";
     const version = paint.muted(`${this.source.version}  `);
     // A deep folder gives way at its start, where it says least.
     const room = width - visibleWidth(servers) - visibleWidth(version) - 4;
@@ -157,6 +169,6 @@ export class HomeFooter implements Component {
     const notice = this.source.notice();
     const rows = [spreadKeepingRight(left, version, width)];
     if (this.source.rows() >= ROOMY_ROWS) rows.push("");
-    return notice ? [center(notice, width), "", ...rows] : rows;
+    return notice ? [...wrap(notice, width).map((row) => center(row, width)), "", ...rows] : rows;
   }
 }

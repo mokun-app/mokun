@@ -1,6 +1,7 @@
 /** Follow-ups that wait for the run to end: send one now, change it, take it back. */
 
 import {
+  composerQueueSteerBlock,
   composerQueueSteerFailure,
   type ComposerQueueItemView
 } from "../../../tauri-gui/src/application/composer-queue.js";
@@ -42,6 +43,43 @@ export function steerNext(app: App): void {
   const next = nextToSteer(app.view().composerQueue);
   // A second enter right behind the first one belongs to the message just sent.
   if (next && Date.now() - next.queuedAt >= SETTLE_MS) queueActions(app).steer(next);
+}
+
+/** The message just queued, as soon as the queue shows it; null when the run ended before. */
+function queuedMessage(
+  app: App,
+  text: string,
+  before: ReadonlySet<string | null>
+): Promise<ComposerQueueItemView | null> {
+  return new Promise((resolve) => {
+    let stop: (() => void) | undefined;
+    const look = (): boolean => {
+      const view = app.view();
+      const item = view.composerQueue.find(
+        (entry) => !before.has(entry.id) && original(entry).text.trim() === text.trim()
+      );
+      if (!item && view.stream.scalars.generating === true) return false;
+      stop?.();
+      resolve(item ?? null);
+      return true;
+    };
+    if (!look()) stop = app.store.subscribe(look);
+  });
+}
+
+/** A message for the run that works; resolves once the agent reads it after its current step. */
+export async function sendIntoRun(app: App, text: string): Promise<void> {
+  const before = new Set(app.view().composerQueue.map((item) => item.id));
+  const result = await app.store.sendMessage(text);
+  if (!result.ok) {
+    // What was not sent is not lost.
+    if (!app.prompt?.getExpandedText()) app.prompt?.setText(text);
+    throw new Error(result.reason ?? "The message was not accepted");
+  }
+  if (!result.queued) return;
+  const item = await queuedMessage(app, text, before);
+  // One that cannot be let in is sent when the run ends.
+  if (item?.id && composerQueueSteerBlock(item) === null) await steer(app, item.id);
 }
 
 export function openQueue(app: App): void {

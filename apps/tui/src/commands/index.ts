@@ -14,9 +14,11 @@ import { records, str } from "./values.js";
 import { workCommands } from "./work.js";
 
 const KEYS = [
-  ["enter", "send; queued while a run works, and enter again sends it now"],
+  ["enter", "send; queued while a run works"],
+  ["enter on empty prompt", "send the oldest queued message now"],
   ["alt+enter / ctrl+j", "new line"],
   ["esc", "stop the run, close a box"],
+  ["esc esc", "rewind, with an empty prompt and no run"],
   ["shift+tab", "change mode"],
   ["ctrl+p", "command palette"],
   ["ctrl+s", "chats"],
@@ -31,13 +33,22 @@ const KEYS = [
   ["!", "run a command yourself"]
 ];
 
+/** What a command answers to when typed. */
+export const namesOf = (entry: { name: string; alias?: string }): string[] =>
+  entry.alias ? [entry.name, entry.alias] : [entry.name];
+
+const slashNames = (entry: Command): string =>
+  namesOf(entry)
+    .map((name) => `/${name}`)
+    .join(" · ");
+
 function help(app: App): void {
   app.read("Help", () => [
     paint.bold("Keys"),
     ...KEYS.map(([key, what]) => `${key!.padEnd(22)}${paint.muted(what!)}`),
     "",
     paint.bold("Commands"),
-    ...commands().map((entry) => `/${entry.name.padEnd(21)}${paint.muted(entry.description)}`)
+    ...commands().map((entry) => `${slashNames(entry).padEnd(22)}${paint.muted(entry.description)}`)
   ]);
 }
 
@@ -80,7 +91,7 @@ export function commands(): Command[] {
 
 /** The runtime's own commands (goal, compact, create…), skills and prompts. */
 export async function runtimeCommands(app: App): Promise<Array<Record<string, unknown>>> {
-  const own = new Set(commands().map((entry) => entry.name));
+  const own = new Set(commands().flatMap(namesOf));
   return records(await app.call("listComposerCommands"), "commands").filter((entry) => {
     const surfaces = entry.surfaces;
     const offered = !Array.isArray(surfaces) || !surfaces.length || surfaces.includes("code");
@@ -94,22 +105,48 @@ export function runCommand(app: App, command: Command, argument = ""): void {
   });
 }
 
-export function palette(
-  app: App,
-  extra: ReadonlyArray<{ name: string; hint: string; run: () => void }>
-): void {
+export interface RuntimeEntry {
+  name: string;
+  hint: string;
+  section: string;
+  run: () => void;
+}
+
+/** The runtime's entry as the palette shows it: skills under one heading, with what they are for. */
+export function paletteEntry(
+  entry: Record<string, unknown>
+): Pick<RuntimeEntry, "name" | "hint" | "section"> {
+  const skill = entry.source === "skill";
+  return {
+    name: str(entry.id),
+    hint: str(entry.detail) || (skill ? "" : str(entry.label)),
+    section: skill ? "Skills" : str(entry.category, "Other")
+  };
+}
+
+/** Sections in the order they first appear, the skills last. */
+function bySection(entries: readonly RuntimeEntry[]): RuntimeEntry[] {
+  const sections = [...new Set(entries.map((entry) => entry.section))];
+  const rank = (section: string) =>
+    section === "Skills" ? sections.length : sections.indexOf(section);
+  return [...entries].sort((a, b) => rank(a.section) - rank(b.section));
+}
+
+export function palette(app: App, extra: ReadonlyArray<RuntimeEntry>): void {
   app.list({
     title: "Commands",
     items: [
       ...commands().map((entry) => ({
-        label: `/${entry.name}`,
+        section: "Built in",
+        label: slashNames(entry),
         hint: entry.description,
         run: () => {
           app.closeAll();
           runCommand(app, entry);
         }
       })),
-      ...extra.map((entry) => ({
+      ...bySection(extra).map((entry) => ({
+        section: entry.section,
         label: `/${entry.name}`,
         hint: entry.hint,
         run: () => {

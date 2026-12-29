@@ -47,6 +47,7 @@ async function skills(app: App): Promise<void> {
       {
         key: "ctrl+n",
         label: "add from folder",
+        always: true,
         run: () =>
           app.ask("Install skill", ["Folder or archive to install."], (path) =>
             app.attempt(() => app.call("installSkill", { path }), "Installed")
@@ -100,6 +101,7 @@ async function mcp(app: App): Promise<void> {
       {
         key: "ctrl+n",
         label: "add",
+        always: true,
         run: () =>
           app.ask(
             "Add MCP server",
@@ -146,6 +148,7 @@ async function plugins(app: App): Promise<void> {
       {
         key: "ctrl+n",
         label: "add",
+        always: true,
         run: () =>
           app.ask("Plugin address", [], (url) =>
             app.attempt(async () => {

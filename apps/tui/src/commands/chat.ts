@@ -10,7 +10,9 @@ import {
 
 import type { App, Command } from "../app.js";
 import { showAttachments } from "../attach.js";
-import { original } from "../runtime/sanitize.js";
+import { cleanText, original } from "../runtime/sanitize.js";
+import { copyText } from "../ui/clipboard.js";
+import { flatRows, Prose } from "../ui/prose.js";
 import { openQueue } from "./queue.js";
 import { str } from "./values.js";
 
@@ -105,12 +107,63 @@ function fork(app: App): void {
   );
 }
 
-function rewind(app: App): void {
-  pickTurn(app, "Rewind to before", offeredTurns(app, "rewind"), ({ message }) =>
-    app.confirm("Rewind", ["Restores the files and removes later messages."], () =>
-      app.attempt(() => app.call("rewindTo", { runId: str(message.checkpointRunId) }), "Rewound")
+/** A message's text as the runtime sent it, without what a terminal would obey; tabs stay. */
+function rawText(app: App, id: string): string {
+  const shown = app.view().stream.messages.find((raw) => readChatMessage(raw)?.id === id);
+  const text = shown ? (readChatMessage(original(shown))?.text ?? "") : "";
+  return text.split("\t").map(cleanText).join("\t");
+}
+
+/** Files named in a rewind's confirmation; the rest is counted. @provenance design */
+const REWIND_FILES = 8;
+
+/** What goes with a rewind to before `from`, as far as the runtime's turns name it. */
+export function rewindLead(all: readonly ChatMessage[], from: string): string[] {
+  const later = all.slice(all.findIndex((message) => message.id === from));
+  const count = later.filter(
+    (message) =>
+      (message.role === "user" || message.role === "assistant") &&
+      message.audience !== "control" &&
+      message.text.trim()
+  ).length;
+  const files = [
+    ...new Set(
+      later.flatMap((message) =>
+        (message.turnPresentation?.filesChanged?.files ?? []).map((file) => file.path)
+      )
     )
+  ];
+  const removed = `Removes ${count} message${count === 1 ? "" : "s"}.`;
+  if (!files.length) return [removed, "Restores the files as they were before this message."];
+  const more = files.length - REWIND_FILES;
+  return [
+    removed,
+    `Restores ${files.length} file${files.length === 1 ? "" : "s"}:`,
+    ...files.slice(0, REWIND_FILES).map((file) => `  ${file}`),
+    ...(more > 0 ? [`  +${more} more`] : [])
+  ];
+}
+
+function rewind(app: App): void {
+  pickTurn(app, "Rewind to before", offeredTurns(app, "rewind"), ({ message }) => {
+    const text = rawText(app, message.id);
+    app.confirm("Rewind", rewindLead(messages(app), message.id), () =>
+      app.attempt(async () => {
+        await app.call("rewindTo", { runId: str(message.checkpointRunId) });
+        if (!app.prompt?.getExpandedText()) app.prompt?.setText(text);
+      }, "Rewound")
+    );
+  });
+}
+
+function copy(app: App): void {
+  const answer = messages(app).findLast(
+    (message) =>
+      message.role === "assistant" && message.audience !== "control" && message.text.trim()
   );
+  if (!answer) return app.say("No answer to copy yet");
+  copyText(app.tui.terminal, rawText(app, answer.id));
+  app.say("Copied the last answer");
 }
 
 function plan(app: App): void {
@@ -118,25 +171,35 @@ function plan(app: App): void {
     .filter((entry) => entry.planApproval)
     .at(-1);
   if (!message) return app.say("No plan is waiting");
-  const decide = (decision: "approve" | "request_changes", feedback?: string) => {
-    app.closeAll();
-    app.attempt(() =>
-      app.call("resolvePlanApproval", {
-        messageId: message.id,
-        decision,
-        ...(feedback ? { feedback } : {})
-      })
+  const resolve = (decision: "approve" | "request_changes", feedback?: string) =>
+    app.call("resolvePlanApproval", {
+      messageId: message.id,
+      decision,
+      ...(feedback ? { feedback } : {})
+    });
+  const requestChanges = () =>
+    app.compose(
+      "Changes to the plan",
+      "",
+      async (text) => {
+        if (!text.trim()) throw new Error("Say what should change");
+        await resolve("request_changes", text);
+      },
+      { done: "Changes requested", escape: "esc cancels" }
     );
-  };
+  const prose = new Prose();
   app.list({
     title: "Plan",
-    lead: [message.text],
+    shown: (width) => flatRows(prose.rows("plan", message.text, width)),
     items: [
-      { label: "Approve and start", run: () => decide("approve") },
       {
-        label: "Request changes…",
-        run: () => app.ask("Request changes", [], (text) => decide("request_changes", text))
-      }
+        label: "Approve and start",
+        run: () => {
+          app.closeAll();
+          app.attempt(() => resolve("approve"));
+        }
+      },
+      { label: "Request changes…", run: requestChanges }
     ]
   });
 }
@@ -160,6 +223,7 @@ export const chatCommands: Command[] = [
         title: "Mode",
         items: APPROVAL_MODES.map((mode) => ({
           label: approvalModeChrome(mode).label,
+          hint: mode === app.view().approvalMode ? "in use" : "",
           detail: approvalModeChrome(mode).help,
           run: () => {
             app.closeAll();
@@ -172,6 +236,7 @@ export const chatCommands: Command[] = [
   { name: "edit", description: "Change an earlier message and run again", run: edit },
   { name: "fork", description: "New chat from an earlier message", run: fork },
   { name: "rewind", description: "Restore files to before a message", run: rewind },
+  { name: "copy", description: "Copy the last answer", run: copy },
   {
     name: "answer",
     description: "Show the waiting question again",

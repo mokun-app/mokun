@@ -5,7 +5,7 @@ import { isKeyRelease, Key, matchesKey, type TUI, type TuiAltScreen } from "@ear
 import type { App } from "./app.js";
 import { droppedFiles, pasteClipboard, takeDropped } from "./attach.js";
 import { cycleMode } from "./commands/chat.js";
-import { commands, palette, runCommand } from "./commands/index.js";
+import { commands, namesOf, palette, paletteEntry, runCommand } from "./commands/index.js";
 import { queueActions, steerNext } from "./commands/queue.js";
 import { records, str } from "./commands/values.js";
 import { editOutside, ownEditor } from "./external-editor.js";
@@ -15,8 +15,8 @@ import { PromptBox } from "./ui/prompt.js";
 import { promptFacts } from "./ui/prompt-facts.js";
 import { editorTheme } from "./ui/theme.js";
 
-/** Window for the second ctrl+c. @provenance design */
-const QUIT_AGAIN_MS = 1_500;
+/** Window for the second press of ctrl+c or escape. @provenance design */
+const PRESS_AGAIN_MS = 1_500;
 
 export function createPrompt(session: Session): PromptBox {
   const { app } = session;
@@ -25,7 +25,9 @@ export function createPrompt(session: Session): PromptBox {
   prompt.setAutocompleteProvider(
     createCompletion({
       commands: () => [
-        ...commands().map(({ name, description }) => ({ name, description })),
+        ...commands().flatMap((entry) =>
+          namesOf(entry).map((name) => ({ name, description: entry.description }))
+        ),
         ...session.runtimeList.map((entry) => ({
           name: str(entry.id),
           description: str(entry.detail)
@@ -60,8 +62,7 @@ function openPalette(session: Session, prompt: PromptBox): void {
   palette(
     session.app,
     session.runtimeList.map((entry) => ({
-      name: str(entry.id),
-      hint: str(entry.label),
+      ...paletteEntry(entry),
       run: () => prompt.setText(`/${str(entry.id)} `)
     }))
   );
@@ -72,16 +73,32 @@ function command(app: App, name: string): void {
   if (entry) runCommand(app, entry);
 }
 
-/** Escape means the nearest thing it can end: an edit, then the run. */
-function escape(app: App, prompt: PromptBox): boolean {
-  if (prompt.isShowingAutocomplete()) return false;
-  if (app.draft.editing) {
-    app.endEdit();
-    return true;
-  }
-  if (app.view().stream.scalars.generating !== true) return false;
-  app.attempt(() => app.call("cancel"), "Stopped");
-  return true;
+/**
+ * Escape means the nearest thing it can end: an edit, then the run. With neither and nothing typed,
+ * twice in a row opens rewind.
+ */
+function escapeKey(app: App, prompt: PromptBox): () => boolean {
+  let armed = 0;
+  return () => {
+    const first = armed;
+    armed = 0;
+    if (prompt.isShowingAutocomplete()) return false;
+    if (app.draft.editing) {
+      app.endEdit();
+      return true;
+    }
+    if (app.view().stream.scalars.generating === true) {
+      app.attempt(() => app.call("cancel"), "Stopped");
+      return true;
+    }
+    if (prompt.getText()) return false;
+    if (Date.now() - first < PRESS_AGAIN_MS) {
+      command(app, "rewind");
+      return true;
+    }
+    armed = Date.now();
+    return false;
+  };
 }
 
 function editInEditor(tui: TUI, app: App, prompt: PromptBox): void {
@@ -95,7 +112,7 @@ function editInEditor(tui: TUI, app: App, prompt: PromptBox): void {
 }
 
 /** Runs what a key means outside a box; false leaves it to the prompt. */
-function act(session: Session, prompt: PromptBox, data: string): boolean {
+function act(session: Session, prompt: PromptBox, data: string, escape: () => boolean): boolean {
   const { app } = session;
   const dropped = droppedFiles(data);
   if (dropped.length) app.attempt(() => takeDropped(app, dropped));
@@ -108,7 +125,7 @@ function act(session: Session, prompt: PromptBox, data: string): boolean {
   else if (matchesKey(data, Key.ctrl("o"))) app.folds.toggleAll();
   else if (matchesKey(data, Key.ctrl("b"))) command(app, "sidebar");
   else if (matchesKey(data, Key.ctrl("j"))) prompt.insertTextAtCursor("\n");
-  else if (matchesKey(data, Key.escape)) return escape(app, prompt);
+  else if (matchesKey(data, Key.escape)) return escape();
   else return false;
   return true;
 }
@@ -116,10 +133,14 @@ function act(session: Session, prompt: PromptBox, data: string): boolean {
 export function bindKeys(session: Session, prompt: PromptBox, quit: () => void): void {
   const { app } = session;
   let lastInterrupt = 0;
+  const escape = escapeKey(app, prompt);
   const interrupt = () => {
     if (app.hasOverlay()) app.dismissTop();
-    else if (prompt.getText()) prompt.setText("");
-    else if (Date.now() - lastInterrupt < QUIT_AGAIN_MS) quit();
+    else if (prompt.getText()) {
+      // Cleared, not lost: arrow up brings it back.
+      prompt.addToHistory(prompt.getExpandedText());
+      prompt.setText("");
+    } else if (Date.now() - lastInterrupt < PRESS_AGAIN_MS) quit();
     else {
       // Only this press arms the quit: closing a box must not leave quit one key away.
       lastInterrupt = Date.now();
@@ -130,7 +151,7 @@ export function bindKeys(session: Session, prompt: PromptBox, quit: () => void):
     if (isKeyRelease(data)) return undefined;
     if (matchesKey(data, Key.ctrl("c"))) interrupt();
     else if (app.hasOverlay()) return undefined;
-    else if (!act(session, prompt, data)) {
+    else if (!act(session, prompt, data, escape)) {
       app.lastTyped = Date.now();
       return undefined;
     }

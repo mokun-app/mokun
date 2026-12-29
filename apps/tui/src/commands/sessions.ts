@@ -1,10 +1,12 @@
 /** Chats of this project: list, switch, search, new, rename, archive, export. */
 
 import { writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import type { GlobalSearchResult } from "@mokun/runtime";
 
+import { abbreviateHomePath } from "../../../tauri-gui/src/domain/abbreviate-home-path.js";
 import { sessionRowStatus } from "../../../tauri-gui/src/application/session-activity.js";
 import { groupByDate } from "../../../tauri-gui/src/features/sessions/session-date-groups.js";
 import { uiText } from "../../../tauri-gui/src/i18n/ui-text.js";
@@ -177,13 +179,25 @@ async function search(app: App, query: string): Promise<void> {
   });
 }
 
+const FORMAT_NAMES: ReadonlyMap<string, "html" | "markdown"> = new Map([
+  ["html", "html"],
+  ["markdown", "markdown"],
+  ["md", "markdown"]
+]);
+
+/** The argument names a format or a file; a file's ending chooses its format. */
 async function exportChat(app: App, argument: string): Promise<void> {
-  const format = argument.trim() === "html" ? "html" : "markdown";
+  const named = argument.trim();
+  const asked = FORMAT_NAMES.get(named);
+  const file = asked ? "" : named.replace(/^~(?=$|[\\/])/, os.homedir());
+  const format = asked ?? (/\.html?$/i.test(file) ? "html" : "markdown");
   const result = original(await app.call("exportSession", { format }));
   if (!isRecord(result)) return;
-  const target = path.join(app.folder, path.basename(str(result.filename, `chat.${format}`)));
+  const target = file
+    ? path.resolve(app.folder, file)
+    : path.join(app.folder, path.basename(str(result.filename, `chat.${format}`)));
   writeFileSync(target, str(result.content), { flag: "wx" });
-  app.say(`Saved ${path.basename(target)}`);
+  app.say(`Saved ${abbreviateHomePath(target, os.homedir())}`, null);
 }
 
 function create(extra: Record<string, unknown>) {
@@ -191,7 +205,7 @@ function create(extra: Record<string, unknown>) {
 }
 
 export const sessionCommands: Command[] = [
-  { name: "new", description: "Start a new chat", run: create({}) },
+  { name: "new", alias: "clear", description: "Start a new chat", run: create({}) },
   { name: "incognito", description: "A chat that is not saved", run: create({ incognito: true }) },
   {
     name: "worktree",
@@ -215,7 +229,7 @@ export const sessionCommands: Command[] = [
   },
   {
     name: "export",
-    description: "Save this chat as markdown (or html)",
+    description: "Save this chat: /export [html or file name]",
     run: exportChat
   }
 ];

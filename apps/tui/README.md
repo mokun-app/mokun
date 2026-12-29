@@ -28,7 +28,10 @@ The client attaches to a runtime that is already running. A runtime that lists `
 chat is shared with the app.
 
 Escape on a permission question only closes the box; the run keeps waiting, and `/answer` brings
-it back.
+it back. _Deny with a reason_ denies and lets the text into the running turn.
+
+`/permissions` lists the permission rules and, below them, what was answered with _Always allow_
+in this project and in every project; ctrl+d takes either back after a question.
 
 ## The chat
 
@@ -41,8 +44,13 @@ A sub-agent opens like a chat of its own (`src/commands/agent-chat.ts`): its ste
 texts, drawn by the same transcript. The box reads that chat once per second while the agent works
 and stays at the end until it is scrolled up.
 
+A draft stays with its chat, ctrl+c keeps the cleared text in the prompt's history, and escape
+twice on an empty prompt opens `/rewind`. `/clear`, `/resume` and `/cost` are second names of
+`/new`, `/sessions` and `/usage`. `/copy` puts the last answer in the clipboard, `/export [html or
+file]` writes the chat to a file, and leaving prints the command that opens this chat again.
+
 Messages sent while a run works wait above the input (`src/ui/queue.ts`), each with _Send now_,
-_Edit_ and _✕_. Enter with nothing typed sends the next one now: the agent reads it after its
+_Edit_ and _✕_. Enter with nothing typed sends the oldest one now: the agent reads it after its
 current step. `/queue` lists all of them.
 
 A file joins a message with `/attach`, with ctrl+v from the clipboard, or by dropping it on the

@@ -2,13 +2,20 @@
 
 import type {
   Component,
+  Focusable,
   OverlayHandle,
   TUI,
   TuiMouseEvent,
   TuiMouseEventResult
 } from "@earendil-works/pi-tui";
 
+import { padTo } from "./ui/lines.js";
 import { BOX_HEIGHT_SHARE } from "./ui/panel.js";
+
+/** Share of the terminal's columns a box over the screen takes. @provenance design */
+const BOX_WIDTH_SHARE = 0.8;
+/** Columns it keeps on a narrow terminal. @provenance design */
+const BOX_MIN_COLUMNS = 40;
 
 /** Time a docked box takes no click: it appears where the person may be about to press. @provenance design */
 export const SETTLE_MS = 400;
@@ -17,6 +24,48 @@ interface Box {
   component: Component;
   /** Null for a docked one, which the layout draws. */
   handle: OverlayHandle | null;
+}
+
+/**
+ * A box over the screen in the middle of its rows. What is left beside it is blank, so that no
+ * half line of the chat runs into its edges.
+ */
+export class Cover implements Component, Focusable {
+  private left = 0;
+  private columns = 0;
+
+  constructor(readonly inner: Component) {}
+
+  get focused(): boolean {
+    return "focused" in this.inner && (this.inner as Component & Focusable).focused;
+  }
+
+  set focused(value: boolean) {
+    if ("focused" in this.inner) (this.inner as Component & Focusable).focused = value;
+  }
+
+  invalidate(): void {
+    this.inner.invalidate();
+  }
+
+  handleInput(data: string): void {
+    this.inner.handleInput?.(data);
+  }
+
+  handleMouse(event: TuiMouseEvent): TuiMouseEventResult | undefined {
+    const x = event.x - this.left;
+    if (event.type !== "wheel" && (x < 0 || x >= this.columns)) return undefined;
+    return this.inner.handleMouse?.({ ...event, x, width: this.columns });
+  }
+
+  render(width: number): string[] {
+    const wanted = Math.max(BOX_MIN_COLUMNS, Math.floor(width * BOX_WIDTH_SHARE));
+    this.columns = Math.min(width, wanted);
+    this.left = Math.floor((width - this.columns) / 2);
+    const before = " ".repeat(this.left);
+    const after = " ".repeat(width - this.left - this.columns);
+    return this.inner.render(this.columns).map((row) => before + padTo(row, this.columns) + after);
+  }
 }
 
 export class Boxes {
@@ -52,9 +101,8 @@ export class Boxes {
   }
 
   private overlay(component: Component): OverlayHandle {
-    return this.tui.showOverlay(component, {
-      width: "80%",
-      minWidth: 40,
+    return this.tui.showOverlay(new Cover(component), {
+      width: "100%",
       maxHeight: `${BOX_HEIGHT_SHARE * 100}%`,
       anchor: "center"
     });

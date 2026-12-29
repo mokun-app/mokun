@@ -6,7 +6,7 @@ import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-stor
 
 import { contextShare, percent } from "./context.js";
 import { INSET } from "./grid.js";
-import { elapsed, fit, spread, spreadKeepingRight } from "./lines.js";
+import { elapsed, fit, spread, spreadKeepingRight, wrap } from "./lines.js";
 import { paint } from "./theme.js";
 
 export interface StatusSource {
@@ -21,6 +21,8 @@ export interface StatusSource {
   sidebarShown(): boolean;
   /** Whether the prompt has given its place to a question. */
   asking(): boolean;
+  /** Whether newer text is below what is in sight. */
+  scrolledUp?(): boolean;
 }
 
 /** What is out of the ordinary about the connection or the chat. */
@@ -89,7 +91,10 @@ export class Footer implements Component {
     const { scalars } = this.source.view().stream;
     const share = this.source.sidebarShown() ? null : contextShare(scalars);
     const context = share === null ? [] : [`${percent(share)} context`];
+    // Here and not over the text, which it would hide.
+    const below = this.source.scrolledUp?.() ? ["↓ ctrl+end"] : [];
     const keys = [
+      ...below,
       ...context,
       ...(scalars.generating === true ? [] : ["shift+tab mode"]),
       "ctrl+p commands"
@@ -102,7 +107,7 @@ export class Footer implements Component {
     // A long outcome, such as why something failed, gets a row of its own.
     const rows =
       spread(state, keys, inner) === fit(state, inner) && state
-        ? [fit(state, inner), spreadKeepingRight("", paint.muted(keys), inner)]
+        ? [...wrap(state, inner), spreadKeepingRight("", paint.muted(keys), inner)]
         : [row];
     return rows.map((line) => " ".repeat(INSET) + line);
   }

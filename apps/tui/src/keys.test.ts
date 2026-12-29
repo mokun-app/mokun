@@ -1,0 +1,67 @@
+import type { TUI } from "@earendil-works/pi-tui";
+import { describe, expect, it } from "vitest";
+
+import { bindKeys } from "./keys.js";
+import { newSession } from "./session.js";
+import { settle, testHost } from "./test-support/host.js";
+import type { PromptBox } from "./ui/prompt.js";
+
+const ESCAPE = "\x1b";
+
+function keyboard(typed: string, generating = false) {
+  const messages = [
+    { id: "m1", order: 1, role: "user", text: "Tides", createdAt: 0, actions: ["rewind"] }
+  ];
+  const host = testHost({}, { stream: { messages, scalars: { generating } } });
+  let listen: (data: string) => unknown = () => {};
+  (host.app.tui as unknown as { addInputListener: TUI["addInputListener"] }).addInputListener = (
+    listener
+  ) => {
+    listen = listener;
+    return () => {};
+  };
+  let text = typed;
+  const history: string[] = [];
+  const prompt = {
+    getText: () => text,
+    getExpandedText: () => text,
+    setText: (next: string) => void (text = next),
+    addToHistory: (entry: string) => void history.push(entry),
+    isShowingAutocomplete: () => false
+  } as unknown as PromptBox;
+  bindKeys(newSession(host.app), prompt, () => {});
+  return { host, history, press: (data: string) => listen(data), text: () => text };
+}
+
+describe("ctrl+c", () => {
+  it("clears the prompt and keeps the draft in its history", () => {
+    const keys = keyboard("half a thought");
+    keys.press("\x03");
+    expect(keys.text()).toBe("");
+    expect(keys.history).toEqual(["half a thought"]);
+  });
+});
+
+describe("escape twice", () => {
+  it("opens rewind over an empty prompt", async () => {
+    const keys = keyboard("");
+    keys.press(ESCAPE);
+    expect(keys.host.boxes).toEqual([]);
+    keys.press(ESCAPE);
+    await settle();
+    expect(keys.host.top().options.title).toBe("Rewind to before");
+  });
+
+  it("does nothing with a text typed, and stops a run instead", async () => {
+    const typed = keyboard("still writing");
+    typed.press(ESCAPE);
+    typed.press(ESCAPE);
+    expect(typed.host.boxes).toEqual([]);
+    const running = keyboard("", true);
+    running.press(ESCAPE);
+    running.press(ESCAPE);
+    await settle();
+    expect(running.host.boxes).toEqual([]);
+    expect(running.host.calls.map(([method]) => method)).toEqual(["cancel", "cancel"]);
+  });
+});

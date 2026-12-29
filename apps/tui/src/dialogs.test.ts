@@ -71,6 +71,48 @@ describe("escape on a waiting ask", () => {
   });
 });
 
+describe("deny with a reason", () => {
+  function open(queue: unknown[] = []) {
+    const host = testHost({}, { pendingPermission: permission, composerQueue: queue });
+    const sent: string[] = [];
+    host.app.store.sendMessage = async (text) => {
+      sent.push(text);
+      host.change({
+        composerQueue: [{ id: "q1", text, steerable: true, steer: false, queuedAt: 0 }]
+      });
+      return { ok: true, queued: true };
+    };
+    createDialogs(host.app)();
+    return { host, sent };
+  }
+  const type = (host: ReturnType<typeof testHost>, keys: string) => {
+    for (const key of keys) host.app.boxes.docked()!.handleInput!(key);
+  };
+
+  it("lets the reason into the run before the denial ends the step", async () => {
+    const { host, sent } = open();
+    await host.pick("Deny with a reason…");
+    expect(host.calls).toEqual([]);
+    type(host, "use make\r");
+    await settle();
+    await settle();
+    expect(sent).toEqual(["use make"]);
+    expect(host.calls).toEqual([
+      ["steerComposerQueue", { id: "q1" }],
+      ["resolvePermission", { allowed: false, toolCallId: "call-7" }]
+    ]);
+  });
+
+  it("answers nothing when the reason is not given", async () => {
+    const { host } = open();
+    await host.pick("Deny with a reason…");
+    host.app.dismissTop();
+    await settle();
+    expect(host.calls).toEqual([]);
+    expect(host.top().options.items.map((item) => item.label)).toContain("Allow once");
+  });
+});
+
 describe("a waiting permission", () => {
   it("shows the change in place of the call's text", () => {
     const diff = "--- a/quay.ts\n+++ b/quay.ts\n@@ -1 +1 @@\n-north\n+south";

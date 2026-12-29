@@ -1,0 +1,94 @@
+import { stripVTControlCharacters } from "node:util";
+
+import { describe, expect, it } from "vitest";
+
+import type { ChatStoreView } from "../../tauri-gui/src/application/chat-store.js";
+import { INITIAL_CHAT_STORE_VIEW } from "../../tauri-gui/src/application/chat-store-view.js";
+
+import { newSession, resumeHint, serverWatch } from "./session.js";
+import { settle, testHost } from "./test-support/host.js";
+import { HomeFooter } from "./ui/home.js";
+
+const view = (extra: object = {}) =>
+  ({
+    ...INITIAL_CHAT_STORE_VIEW,
+    focusedSessionId: "chat-7",
+    stream: { messages: [{ id: "m1" }], scalars: {} },
+    ...extra
+  }) as unknown as ChatStoreView;
+
+describe("the line on leaving", () => {
+  it("says how to come back, with the folder only when it is another one", () => {
+    expect(resumeHint(view(), "/w/harbour", "/w/harbour")).toBe(
+      "Back to this chat: mokun -r chat-7"
+    );
+    expect(resumeHint(view(), "/w/old pier", "/w")).toBe(
+      'Back to this chat: mokun "/w/old pier" -r chat-7'
+    );
+  });
+
+  it("says nothing for a chat that holds nothing or is not saved", () => {
+    const empty = view({ stream: { messages: [], scalars: {} } });
+    expect(resumeHint(empty, "/w", "/w")).toBeNull();
+    expect(resumeHint(view({ incognito: true }), "/w", "/w")).toBeNull();
+  });
+});
+
+describe("a chat's draft", () => {
+  it("stays with its chat", () => {
+    const host = testHost();
+    let text = "for the first";
+    host.app.prompt = {
+      getExpandedText: () => text,
+      setText: (next: string) => void (text = next)
+    } as never;
+    host.app.switchChat("a", "b");
+    expect(text).toBe("");
+    text = "for the second";
+    host.app.switchChat("b", "a");
+    expect(text).toBe("for the first");
+    host.app.switchChat("a", "b");
+    expect(text).toBe("for the second");
+  });
+});
+
+describe("servers on the start screen", () => {
+  const footer = (failing: number | null, connected = 0) =>
+    stripVTControlCharacters(
+      new HomeFooter({
+        view: () => view({ stream: { scalars: { mcpConnected: connected, mcpTotal: 9 } } }),
+        rows: () => 20,
+        folder: () => "~/harbour",
+        version: "1.0.0",
+        notice: () => null,
+        mcpFailing: () => failing
+      } as never)
+        .render(100)
+        .join("\n")
+    );
+
+  it("tells connecting from failed by what the runtime reports", () => {
+    expect(footer(null)).toContain("○ 0/9 MCP connecting");
+    expect(footer(2, 7)).toContain("● 7/9 MCP · /mcp");
+    expect(footer(0, 8)).toContain("○ 8/9 MCP");
+    expect(footer(null, 9)).toContain("● 9/9 MCP");
+  });
+
+  it("asks which failed once the counts change", async () => {
+    const host = testHost(
+      {
+        listMcpServers: {
+          servers: [{ name: "a", connectError: "no such file" }, { name: "b" }]
+        }
+      },
+      { stream: { scalars: { mcpConnected: 0, mcpTotal: 2 } } }
+    );
+    const session = newSession(host.app);
+    const watch = serverWatch(session);
+    watch();
+    watch();
+    await settle();
+    expect(session.mcpFailing).toBe(1);
+    expect(host.calls).toHaveLength(1);
+  });
+});

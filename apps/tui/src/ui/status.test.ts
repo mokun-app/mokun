@@ -45,4 +45,10 @@ describe("run state", () => {
     const running = new Footer(source({ status: "running" })).render(44).join("\n");
     expect(running).toContain("esc stop");
   });
+
+  it("says below the chat that there is newer text, not over it", () => {
+    const up = { ...source(undefined), scrolledUp: () => true };
+    expect(new Footer(up).render(100).join("\n")).toContain("↓ ctrl+end");
+    expect(new Footer(source(undefined)).render(100).join("\n")).not.toContain("ctrl+end");
+  });
 });
