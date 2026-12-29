@@ -130,7 +130,7 @@ describe("transcript", () => {
     click(shown, "│  › Edited tide.ts");
     shown.render(80);
     await settle();
-    expect(plain(shown.render(80))).toContain("+  new");
+    expect(plain(shown.render(80))).toContain("+   new");
     expect(asked).toEqual(["t3"]);
   });
 

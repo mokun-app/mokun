@@ -23,6 +23,8 @@ const GROUND_KEEPS = 0.8;
 const SIDE_SHADE = { dark: 0.2, light: 0.04 };
 /** Least contrast at which two grounds are told apart. @provenance design */
 const GROUNDS_DIFFER = 1.03;
+/** How strongly a changed line is tinted. @provenance design */
+const CHANGE_TINT = 0.16;
 /** Steps in which a colour moves until it reads. @provenance design */
 const STEP = 0.05;
 
@@ -42,6 +44,9 @@ export interface Scheme {
   selected: Color | null;
   /** The sidebar's own ground, a shade off the chat's. */
   side: Color | null;
+  /** The grounds of added and removed lines. */
+  added: Color | null;
+  removed: Color | null;
 }
 
 const BRAND = parseColor(DARK_PALETTE.accentFillBottom);
@@ -91,7 +96,9 @@ const UNKNOWN: Scheme = {
   faint: null,
   band: null,
   selected: null,
-  side: null
+  side: null,
+  added: null,
+  removed: null
 };
 
 export function schemeFor({ background, foreground }: TerminalColors): Scheme {
@@ -107,8 +114,10 @@ export function schemeFor({ background, foreground }: TerminalColors): Scheme {
   // own text colour lifts the ground and the brand is only a trace.
   const lift = (share: number): Color =>
     light ? mix(ground, BRAND, share) : mix(mix(ground, ink, share * 0.75), BRAND, share * 0.25);
-  const tint = (share: number): Color =>
-    until(lift(share), ground, (color) => contrast(ink, color) >= own * GROUND_KEEPS);
+  const keepsText = (color: Color): boolean => contrast(ink, color) >= own * GROUND_KEEPS;
+  const tint = (share: number): Color => until(lift(share), ground, keepsText);
+  const change = (hue: string): Color =>
+    until(mix(ground, parseColor(hue), CHANGE_TINT), ground, keepsText);
   const band = tint(0.1);
   const shade = light ? mix(ground, ink, SIDE_SHADE.light) : mix(ground, BLACK, SIDE_SHADE.dark);
   // Below black there is no darker shade, so there the sidebar is the lighter one.
@@ -131,6 +140,8 @@ export function schemeFor({ background, foreground }: TerminalColors): Scheme {
     faint: mix(ink, ground, 0.72),
     band,
     selected: tint(0.26),
-    side
+    side,
+    added: change(palette.success),
+    removed: change(palette.danger)
   };
 }

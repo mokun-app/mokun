@@ -82,6 +82,8 @@ export const paint = {
   bandEdge: painter(() => styleOf("fg", scheme.band) ?? {}),
   side: ground(() => scheme.side),
   sideEdge: painter(() => styleOf("fg", scheme.side) ?? {}),
+  added: ground(() => scheme.added),
+  removed: ground(() => scheme.removed),
   selected: painter(() => ({ ...styleOf("bg", scheme.selected), bold: true }))
 };
 

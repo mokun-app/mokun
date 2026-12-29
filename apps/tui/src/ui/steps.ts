@@ -3,7 +3,7 @@
 import type { StepDetailView } from "../../../tauri-gui/src/domain/presentation-detail.js";
 import type { ChatStepView } from "../../../tauri-gui/src/domain/presentation-step.js";
 
-import { diffLines } from "./diff.js";
+import { diffLines, isDiff } from "./diff.js";
 import { wrap } from "./lines.js";
 import { paint } from "./theme.js";
 
@@ -27,6 +27,10 @@ function listedRows(detail: StepDetailView, width: number): string[] {
   return rows.flatMap((row) => wrap(row, width));
 }
 
+/** What a call printed; a diff among it, such as that of `git diff`, reads as one. */
+const printed = (output: string, width: number): string[] =>
+  isDiff(output) ? diffLines(output, width) : wrap(output, width).map(paint.muted);
+
 /** Everything an opened step shows: its command, what it printed or changed, and why it failed. */
 export function stepBody(step: ChatStepView, width: number, extras: StepExtras = {}): string[] {
   const { detail, diff } = extras;
@@ -36,6 +40,6 @@ export function stepBody(step: ChatStepView, width: number, extras: StepExtras =
     ...(detail?.failure ? wrap(detail.failure.trimEnd(), width).map(paint.danger) : []),
     ...(detail ? listedRows(detail, width) : []),
     ...(diff ? diffLines(diff, width) : []),
-    ...(output?.trim() ? wrap(output.trimEnd(), width).map(paint.muted) : [])
+    ...(output?.trim() ? printed(output.trimEnd(), width) : [])
   ];
 }

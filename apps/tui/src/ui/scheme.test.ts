@@ -46,7 +46,9 @@ describe("schemeFor", () => {
       expect(contrast(scheme.muted!, under)).toBeGreaterThanOrEqual(Math.min(3.9, own * 0.79));
     }
     expect(contrast(ink, scheme.band!)).toBeGreaterThanOrEqual(own * 0.79);
-    expect(contrast(ink, scheme.selected!)).toBeGreaterThanOrEqual(own * 0.79);
+    for (const under of [scheme.selected!, scheme.added!, scheme.removed!]) {
+      expect(contrast(ink, under)).toBeGreaterThanOrEqual(own * 0.79);
+    }
   });
 
   it("guesses no ground for a terminal that does not say", () => {

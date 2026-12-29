@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from "node:util";
+
 import { describe, expect, it, vi } from "vitest";
 
 import type { App } from "./app.js";
@@ -74,8 +76,8 @@ describe("a waiting permission", () => {
     const presentation = { ...permission.presentation, preview: "quay.ts", diff };
     const host = testHost({}, { pendingPermission: { ...permission, presentation } });
     createDialogs(host.app)();
-    const text = host.top().render(80).join("\n");
-    expect(text).toContain("+south");
+    const text = stripVTControlCharacters(host.top().render(80).join("\n"));
+    expect(text).toContain("+ south");
     expect(host.top().options.lead).not.toContain("quay.ts");
   });
 
