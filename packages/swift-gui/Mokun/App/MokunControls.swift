@@ -563,13 +563,13 @@ struct MokunEmptyState: View {
 }
 
 extension View {
-    /// Sets the font, leading and tracking of a text role.
+    /// Sets the font, leading and tracking of a text role. A prose role is a title: it takes the lines it
+    /// needs instead of ending in "…" where its container offers less height (a background, a short window).
     func mokunText(_ role: MokunTextRole) -> some View {
         font(role.font).lineSpacing(role.lineSpacing).tracking(role.tracking)
+            .fixedSize(horizontal: false, vertical: role.face == .prose)
     }
-}
 
-extension View {
     /// The eyebrow: the small uppercase caption above a group of rows. The one
     /// owner of uppercase and letter spacing; Tauri twin `Eyebrow`.
     func mokunSectionLabel() -> some View {

@@ -155,6 +155,19 @@ canvas, settings) supports the conversation.
   Owners: Mac `Views/Settings/SettingsMarkedRow.swift`, Tauri
   `features/settings/SettingsMarkedRow.tsx` + `ui/primitives/DeviationDot.tsx`.
 
+- **S10** A screen fits its window; scrolling is the exception and shows itself.
+  First cut or merge rows until a setup step or dialog fits at its designed
+  size in every language. What may still outgrow it (a catalog, a small
+  screen) scrolls inside its own card, between a title and a last row that
+  stay: the edge hiding content fades, the scroll bar is not hidden. "Show all"
+  is that last row, right under the list it opens, and opening it moves
+  nothing else. Owners: Mac `MokunScrollArea` / `.mokunScrollCue()` over the
+  kit's `scrollEdgeFade`, Tauri `ui/primitives/ScrollArea.tsx` over
+  `edge-fade.ts`.
+- **S11** A title wraps, it never ends in "…" because its container is short.
+  Only a name the user gave is capped, at two lines. Owner on the Mac:
+  `mokunText` with a prose role.
+
 ## Copy
 
 - **C1** Verb-first, outcome-specific labels ("Use Default"),

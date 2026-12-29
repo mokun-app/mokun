@@ -179,17 +179,21 @@ private struct EmptyStageStarters: View {
     }
 
     private func pills(_ starters: [EmptyStarter]) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { ForEach(starters) { EmptyStarterButton(starter: $0) } }
-            FlowLayout(spacing: 8, fillsWidth: false) {
-                ForEach(starters) { EmptyStarterButton(starter: $0) }
-            }
+        row(spacing: 8) { ForEach(starters) { EmptyStarterButton(starter: $0) } }
+    }
+
+    /// One centred row, or several where the column is too narrow for it.
+    private func row(spacing: CGFloat, @ViewBuilder items: () -> some View) -> some View {
+        let items = items()
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: spacing) { items }
+            FlowLayout(spacing: spacing, fillsWidth: false) { items }
         }
         .frame(maxWidth: .infinity)
     }
 
     private var incognitoFacts: some View {
-        HStack(spacing: 16) {
+        row(spacing: 16) {
             ForEach(IncognitoEmptyCopy.facts, id: \.label) { fact in
                 Text(fact.label)
                     .font(MokunType.chrome(MokunType.caption, weight: .medium))
@@ -198,7 +202,6 @@ private struct EmptyStageStarters: View {
                     .accessibilityHint(fact.detail)
             }
         }
-        .frame(maxWidth: .infinity)
     }
 
     private func loadProjectFiles() async {

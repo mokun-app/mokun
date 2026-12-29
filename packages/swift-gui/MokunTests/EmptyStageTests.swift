@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Mokun
 
@@ -109,6 +110,34 @@ final class EmptyStageTests: XCTestCase {
     }
 }
 
+/// How titles and lists take their height: measured in a hosted view, as the stage and the onboarding use them.
+@MainActor
+final class FittingHeightTests: XCTestCase {
+    private func height(of view: some View, in size: CGSize) -> CGFloat {
+        var measured: CGFloat = 0
+        let host = NSHostingView(rootView: view
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured = $0 }
+            .frame(width: size.width, height: size.height, alignment: .top))
+        host.frame = NSRect(origin: .zero, size: size)
+        host.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        return measured
+    }
+
+    func testATitleWrapsWhereItsContainerOffersTheHeightOfOneLine() {
+        let title = Text(verbatim: "A long evening, a short window and a line that needs more room").mokunText(.displayTitle)
+        let oneLine = height(of: title, in: CGSize(width: 2_000, height: 60))
+        XCTAssertGreaterThan(oneLine, 0)
+        XCTAssertGreaterThanOrEqual(height(of: title, in: CGSize(width: 400, height: 60)), oneLine * 2)
+    }
+
+    func testAListIsAsTallAsItsRowsUntilTheRoomEnds() {
+        let list = { (rows: CGFloat) in MokunScrollArea { Color.clear.frame(height: rows * 50) } }
+        XCTAssertEqual(height(of: list(3), in: CGSize(width: 300, height: 400)), 150, accuracy: 0.5)
+        XCTAssertEqual(height(of: list(20), in: CGSize(width: 300, height: 400)), 400, accuracy: 0.5)
+    }
+}
+
 /// Opt-in render of the empty Chat column (switch: `TEST_RUNNER_MOKUN_VISUAL_SNAPSHOT_DIR`).
 @MainActor
 final class EmptyStageSnapshotTests: XCTestCase {
@@ -118,12 +147,12 @@ final class EmptyStageSnapshotTests: XCTestCase {
         }
         let dir = URL(fileURLWithPath: path, isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for height in [1000.0, 650.0] {
+        for (width, height) in [(1400.0, 1000.0), (1400.0, 650.0), (820.0, 600.0)] {
             let world = try SidebarWorld(
                 scheme: .light, scenario: SidebarScenario(projects: [], chats: []),
-                size: CGSize(width: 1400, height: height)
+                size: CGSize(width: width, height: height)
             )
-            try await world.writeWindow(to: dir, name: "empty-stage-\(Int(height))", scheme: .light)
+            try await world.writeWindow(to: dir, name: "empty-stage-\(Int(width))x\(Int(height))", scheme: .light)
             world.close()
         }
     }
