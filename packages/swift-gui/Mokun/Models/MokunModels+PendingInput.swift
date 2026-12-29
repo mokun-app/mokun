@@ -190,9 +190,11 @@ struct ChatThinkingCapabilities: Codable, Equatable {
     let defaultLevelId: String
     let helpText: String
     let discovered: Bool
+    /// The level a design on this model runs at; only `getThinkingVariants` says it.
+    let designLevelId: String?
 
     enum CodingKeys: String, CodingKey {
-        case controllable, levels, defaultLevelId, helpText, discovered
+        case controllable, levels, defaultLevelId, helpText, discovered, designLevelId
     }
 
     init(
@@ -200,13 +202,15 @@ struct ChatThinkingCapabilities: Codable, Equatable {
         levels: [ChatThinkingLevel] = [],
         defaultLevelId: String = "auto",
         helpText: String,
-        discovered: Bool = false
+        discovered: Bool = false,
+        designLevelId: String? = nil
     ) {
         self.controllable = controllable
         self.levels = levels
         self.defaultLevelId = defaultLevelId
         self.helpText = helpText
         self.discovered = discovered
+        self.designLevelId = designLevelId
     }
 
     init(from decoder: Decoder) throws {
@@ -216,6 +220,7 @@ struct ChatThinkingCapabilities: Codable, Equatable {
         defaultLevelId = (try? c.decode(String.self, forKey: .defaultLevelId)) ?? "auto"
         helpText = try c.decode(String.self, forKey: .helpText)
         discovered = (try? c.decode(Bool.self, forKey: .discovered)) ?? false
+        designLevelId = try? c.decodeIfPresent(String.self, forKey: .designLevelId)
     }
 
     static let unknown = ChatThinkingCapabilities(

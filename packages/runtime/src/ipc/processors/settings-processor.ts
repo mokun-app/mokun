@@ -1,5 +1,5 @@
 import { withSessionThinkingState } from "../../agent/store/agent-store-session-reducers.js";
-import { rememberThinkingModeForModel } from "../../agent/thinking-mode-config.js";
+import { appThinkingModeForModel, withThinkingPick } from "../../agent/thinking-mode-config.js";
 import type { AppSettings } from "../../settings/app-settings.js";
 import {
   applySettingsPatch,
@@ -12,7 +12,10 @@ import {
   removeOfficePackRoute,
   startOfficePackInstall
 } from "../office-pack-route.js";
-import { resolveChatThinkingCapabilities } from "../../models/chat-thinking-capabilities.js";
+import {
+  normalizeChatThinkingModeForModel,
+  resolveChatThinkingCapabilities
+} from "../../models/chat-thinking-capabilities.js";
 import { BUILTIN_TOOLS } from "../../tools/agent-tools.js";
 import { buildChatToolSettingsCatalog } from "../../tools/chat-tool-settings-catalog.js";
 import { addAllowedCommands, allowMcpTools } from "./settings-command-actions.js";
@@ -99,42 +102,46 @@ async function patchSettingsAction(
 }
 
 async function setChatThinkingMode(
-  deps: Pick<IpcServerDeps, "changeSettings" | "store">,
+  deps: Pick<IpcServerDeps, "changeSettings" | "isDesignChat" | "store">,
   params: unknown
 ): Promise<{ success: boolean; reason?: string }> {
-  const { mode } = params as { mode: string };
+  const { mode, designModel, provider } = params as {
+    mode: string;
+    designModel?: string;
+    provider?: string;
+  };
   const trimmed = typeof mode === "string" ? mode.trim() : "";
   // Accept legacy fast/auto/deep and provider-declared level ids (off, high, …).
   if (!trimmed || trimmed.length > 32 || !/^[a-z0-9_-]+$/i.test(trimmed)) {
     return { success: false, reason: "invalid mode" };
+  }
+  // The start page picks for the design to come: no chat is touched.
+  const modelId = designModel?.trim();
+  if (modelId) {
+    await deps.changeSettings?.((current) =>
+      withThinkingPick(
+        current,
+        { modelId, provider: provider?.trim() || current.provider },
+        trimmed,
+        "design"
+      )
+    );
+    return { success: true };
   }
   // A pick answers for this chat even when it equals the app setting, so
   // the level an agent run gave the chat goes either way.
   const chat = deps.store;
   chat.setState((prev) => withSessionThinkingState(prev, undefined));
   const state = chat.getState();
+  const surface = deps.isDesignChat?.() ? "design" : "chat";
   await deps.changeSettings?.(
-    (current) => {
-      // The pick is also remembered for the model it was made on, so switching
-      // back to that model brings it back.
-      const model = {
-        modelId: state.activeModel,
-        provider: state.activeProvider || current.provider
-      };
-      return {
-        ...current,
-        chatThinkingMode: trimmed,
-        ...(model.modelId
-          ? {
-              chatThinkingModeByModel: rememberThinkingModeForModel(
-                current.chatThinkingModeByModel,
-                model,
-                trimmed
-              )
-            }
-          : {})
-      };
-    },
+    (current) =>
+      withThinkingPick(
+        current,
+        { modelId: state.activeModel, provider: state.activeProvider || current.provider },
+        trimmed,
+        surface
+      ),
     { chatStore: chat }
   );
   return { success: true };
@@ -271,5 +278,13 @@ function resolveThinkingVariantsForIpc(
     settings?.provider ||
     undefined;
   const discovered = modelId ? deps.getReasoningCapability?.(modelId) : undefined;
-  return resolveChatThinkingCapabilities(modelId || "unknown", discovered, provider);
+  return {
+    ...resolveChatThinkingCapabilities(modelId || "unknown", discovered, provider),
+    designLevelId: normalizeChatThinkingModeForModel(
+      appThinkingModeForModel(settings ?? {}, { modelId, provider }, "design"),
+      modelId || "unknown",
+      discovered,
+      provider
+    )
+  };
 }

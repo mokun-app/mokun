@@ -33,20 +33,37 @@ export function thinkingModeModelKey(model: {
   return `${model.provider?.trim() ?? ""}|${model.modelId.trim()}`;
 }
 
+/** Which chats a level counts for: designs keep their own picks, every other chat shares the app's. */
+export type ThinkingSurface = "chat" | "design";
+
 /**
- * The app's level for one model: the level last picked while that model was
- * active, else the app setting. Catalogs differ per model (a server may offer
- * only off/on), so one app-wide value would carry a level across models that
- * do not have it.
+ * The level a design runs at until one is picked for designs on its model: a page is
+ * judged on the page, and deeper thinking composes it unseen before the first draft.
+ */
+const DESIGN_THINKING_MODE: ChatThinkingMode = "low";
+
+interface ThinkingSettings {
+  chatThinkingMode?: ChatThinkingMode | undefined;
+  chatThinkingModeByModel?: Record<string, ChatThinkingMode> | undefined;
+  designThinkingModeByModel?: Record<string, ChatThinkingMode> | undefined;
+}
+
+/**
+ * The app's level for one model: the level last picked on this surface while
+ * that model was active, else the app setting (a design: `DESIGN_THINKING_MODE`).
+ * Catalogs differ per model (a server may offer only off/on), so one app-wide
+ * value would carry a level across models that do not have it.
  */
 export function appThinkingModeForModel(
-  settings: {
-    chatThinkingMode?: ChatThinkingMode | undefined;
-    chatThinkingModeByModel?: Record<string, ChatThinkingMode> | undefined;
-  },
-  /** Absent: the app setting alone. */
-  model?: { modelId: string; provider?: string | undefined }
+  settings: ThinkingSettings,
+  /** Absent: the surface's fallback alone. */
+  model?: { modelId: string; provider?: string | undefined },
+  surface: ThinkingSurface = "chat"
 ): ChatThinkingMode {
+  if (surface === "design") {
+    const picked = model && settings.designThinkingModeByModel?.[thinkingModeModelKey(model)];
+    return picked ?? DESIGN_THINKING_MODE;
+  }
   return (
     (model ? settings.chatThinkingModeByModel?.[thinkingModeModelKey(model)] : undefined) ??
     settings.chatThinkingMode ??
@@ -70,6 +87,36 @@ export function rememberThinkingModeForModel(
   const entries = Object.entries(byModel ?? {}).filter(([existing]) => existing !== key);
   entries.push([key, mode]);
   return Object.fromEntries(entries.slice(-MAX_REMEMBERED_THINKING_MODELS));
+}
+
+/**
+ * The settings after a level was picked on a surface: remembered for the model it
+ * was picked on, so switching back to that model brings it back. A design's pick
+ * leaves the app's level alone.
+ */
+export function withThinkingPick<Settings extends ThinkingSettings>(
+  settings: Settings,
+  model: { modelId: string; provider?: string | undefined },
+  mode: ChatThinkingMode,
+  surface: ThinkingSurface
+): Settings {
+  const remembered = (byModel: ThinkingSettings["chatThinkingModeByModel"]) =>
+    rememberThinkingModeForModel(byModel, model, mode);
+  if (surface === "design") {
+    return model.modelId
+      ? {
+          ...settings,
+          designThinkingModeByModel: remembered(settings.designThinkingModeByModel)
+        }
+      : settings;
+  }
+  return {
+    ...settings,
+    chatThinkingMode: mode,
+    ...(model.modelId
+      ? { chatThinkingModeByModel: remembered(settings.chatThinkingModeByModel) }
+      : {})
+  };
 }
 
 /** The level a turn asks for: the chat's own (an agent's) before the app setting. */

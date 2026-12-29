@@ -28,6 +28,7 @@ export const PROJECT_SAFE_SETTING_KEYS = [
   "chatSpaceMemoryOffered",
   "chatThinkingMode",
   "chatThinkingModeByModel",
+  "designThinkingModeByModel",
   "docSyncTech",
   ...PROJECT_ONLY_SETTING_KEYS,
   "maxTurns",

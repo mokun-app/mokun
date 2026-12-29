@@ -183,7 +183,7 @@ enum ComposerThinkingLevels {
 
 /// Segments for the thinking level, in the popover's top section. A model that
 /// fixes its thinking shows them greyed with the runtime's explanation.
-private struct ComposerThinkingSegments: View {
+struct ComposerThinkingSegments: View {
     let levels: [ChatThinkingLevel]
     let selected: String
     let capabilities: ChatThinkingCapabilities

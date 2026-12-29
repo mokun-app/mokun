@@ -118,6 +118,8 @@ export interface AppSettings {
    * model falls back to `chatThinkingMode`.
    */
   chatThinkingModeByModel?: Record<string, ChatThinkingMode>;
+  /** The same for designs, which start low and never take the app's level (`appThinkingModeForModel`). */
+  designThinkingModeByModel?: Record<string, ChatThinkingMode>;
   /** Answer reveal pacing in chat: smooth typewriter vs instant token snap. */
   chatStreamRevealMode?: "smooth" | "instant";
   /** Show the animated coffee-cup desk pet beside the chat (opt-in, presentation only). */

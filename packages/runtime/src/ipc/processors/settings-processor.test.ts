@@ -88,6 +88,61 @@ describe("setChatThinkingMode", () => {
   });
 });
 
+describe("the thinking level of designs", () => {
+  function designHost(stored: Partial<AppSettings>, isDesignChat: boolean) {
+    const store = new AgentStore({ sessionId: "s" });
+    store.setState((prev) => ({
+      ...withSessionThinkingState(prev, "max"),
+      activeModel: "deepseek-flash",
+      activeProvider: "opencodego"
+    }));
+    const held = { settings: stored as AppSettings };
+    const deps = changingThrough({
+      store,
+      isDesignChat: () => isDesignChat,
+      getSettings: () => held.settings,
+      updateSettings: async (next: AppSettings) => {
+        held.settings = next;
+      }
+    } as unknown as IpcServerDeps);
+    const call = (method: string, params: unknown) =>
+      handleSettingsAction({ deps, broadcastState: vi.fn() }, method, params);
+    return { store, held, call };
+  }
+
+  it("keeps a pick made in a design away from the app's level", async () => {
+    const { held, store, call } = designHost({ chatThinkingMode: "high" }, true);
+
+    await call("setChatThinkingMode", { mode: "medium" });
+
+    expect(held.settings).toEqual({
+      chatThinkingMode: "high",
+      designThinkingModeByModel: { "opencodego|deepseek-flash": "medium" }
+    });
+    expect(store.getState().chatThinkingMode).toBeUndefined();
+  });
+
+  it("takes the start page's pick for designs to come without touching the open chat", async () => {
+    const { held, store, call } = designHost({ chatThinkingMode: "high" }, false);
+    const target = { modelId: "deepseek-flash", provider: "opencodego" };
+    expect(await call("getThinkingVariants", target)).toMatchObject({
+      result: { designLevelId: "low" }
+    });
+
+    await call("setChatThinkingMode", {
+      mode: "high",
+      designModel: "deepseek-flash",
+      provider: "opencodego"
+    });
+
+    expect(held.settings.chatThinkingModeByModel).toBeUndefined();
+    expect(store.getState().chatThinkingMode).toBe("max");
+    expect(await call("getThinkingVariants", target)).toMatchObject({
+      result: { designLevelId: "high" }
+    });
+  });
+});
+
 describe("setModel", () => {
   it("keeps a setting saved while the pick was still being applied", async () => {
     let stored = { provider: "lmstudio", maxTurns: 3 } as AppSettings;

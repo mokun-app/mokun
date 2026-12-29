@@ -141,16 +141,28 @@ struct DesignSystemComposerChip: View {
     }
 }
 
-/// The start page's Model chip: the composer pick that new chats start with.
-/// Same catalog and the same `setModel` as the chat composer's model pill
-/// (the `main` role's only owner) — no second model store.
+/// The start page's Model chip: the composer pick that new chats start with, and the thinking
+/// level designs on that model run at. Same catalog and the same `setModel` as the chat
+/// composer's model pill (the `main` role's only owner) — no second model store.
 struct DesignModelChip: View {
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
     @State private var isPresented = false
     @State private var isSaving = false
+    @State private var thinking: ChatThinkingCapabilities?
 
     private var settings: AppSettings? { apiService.cachedSettings }
+
+    /// What the levels belong to; they are read again when it changes and whenever the picker opens.
+    private var thinkingKey: [String] {
+        [settings?.liveProviderId ?? "", settings?.defaultModel ?? "", "\(apiService.isConnected)", "\(isPresented)"]
+    }
+
+    private var chipValue: String {
+        guard let thinking, let level = thinking.designLevelId, thinking.controllable else { return modelLabel }
+        let label = ChatThinkingPickerChrome.chipLabel(mode: level, levels: thinking.levels, controllable: true)
+        return "\(modelLabel) · \(label)"
+    }
 
     private var modelLabel: String {
         guard let settings, !settings.defaultModel.isEmpty else { return String(localized: "Choose") }
@@ -159,13 +171,13 @@ struct DesignModelChip: View {
 
     var body: some View {
         Button { isPresented.toggle() } label: {
-            DesignComposerChipLabel(caption: String(localized: "Model"), value: modelLabel, isOpen: isPresented)
+            DesignComposerChipLabel(caption: String(localized: "Model"), value: chipValue, isOpen: isPresented)
                 .opacity(isSaving ? 0.55 : 1)
         }
         .buttonStyle(.plain)
         .disabled(settings == nil || isSaving)
         .help(settings == nil ? String(localized: "Connecting to the runtime…") : String(localized: "The model this design starts with — \(settings?.defaultModel ?? "")"))
-        .accessibilityLabel("Model: \(modelLabel)")
+        .accessibilityLabel("Model: \(chipValue)")
         .popover(isPresented: $isPresented, arrowEdge: .bottom) {
             if let settings {
                 ComposerPopoverScaffold(
@@ -176,20 +188,54 @@ struct DesignModelChip: View {
                         appState.presentSettings(.providers)
                     }
                 ) {
-                    ComposerModelsPopover(
-                        groups: settings.catalogGroups(
-                            catalog: apiService.cachedProviderCatalog,
-                            hiding: apiService.chromeState?.unavailableModels ?? []
-                        ),
-                        liveProvider: settings.liveProviderId,
-                        liveModel: settings.defaultModel,
-                        onSelect: pick
-                    )
+                    VStack(alignment: .leading, spacing: 12) {
+                        if let thinking, let level = thinking.designLevelId {
+                            ComposerThinkingSegments(
+                                levels: thinking.levels, selected: level, capabilities: thinking,
+                                isSaving: isSaving, onSelect: pickThinking
+                            )
+                            Divider()
+                        }
+                        ComposerModelsPopover(
+                            groups: settings.catalogGroups(
+                                catalog: apiService.cachedProviderCatalog,
+                                hiding: apiService.chromeState?.unavailableModels ?? []
+                            ),
+                            liveProvider: settings.liveProviderId,
+                            liveModel: settings.defaultModel,
+                            onSelect: pick
+                        )
+                    }
                 }
             }
         }
         .task(id: apiService.isConnected) {
             if apiService.isConnected { _ = await apiService.loadSettingsCached() }
+        }
+        .task(id: thinkingKey) { await loadThinking() }
+    }
+
+    private func loadThinking() async {
+        guard apiService.isConnected, let settings, !settings.defaultModel.isEmpty else { return }
+        let loaded = try? await apiService.thinkingCapabilities(
+            provider: settings.liveProviderId, model: settings.defaultModel
+        )
+        if !Task.isCancelled { thinking = loaded }
+    }
+
+    private func pickThinking(_ level: String) {
+        guard let settings, level != thinking?.designLevelId else { return }
+        isSaving = true
+        Task {
+            defer { isSaving = false }
+            do {
+                _ = try await apiService.setDesignThinkingMode(
+                    level, provider: settings.liveProviderId, model: settings.defaultModel
+                )
+                await loadThinking()
+            } catch {
+                appState.showToast(String(localized: "Could not save thinking mode — \(error.localizedDescription)"), isError: true)
+            }
         }
     }
 

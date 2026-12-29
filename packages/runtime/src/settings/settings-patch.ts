@@ -26,7 +26,8 @@ const KNOWN_KEYS: ReadonlySet<string> = new Set<string>([
 const ENTRY_MAPS: ReadonlySet<string> = new Set([
   "providerApiKeys",
   "providerBaseUrls",
-  "chatThinkingModeByModel"
+  "chatThinkingModeByModel",
+  "designThinkingModeByModel"
 ]);
 
 /** The provider fields that name the default custom slot's values by a flat key. */

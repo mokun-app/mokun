@@ -136,11 +136,18 @@ export interface IpcSettingsMethods {
   syncDocSync: { params: undefined; result: { success: boolean } };
   // Settings
   setModel: { params: { model: string; provider?: string }; result: { success: boolean } };
+  /**
+   * The level of the caller's chat, remembered for its model. With `designModel` (and
+   * its `provider`) no chat is touched: new designs on that model start with the level.
+   */
   setChatThinkingMode: {
-    params: { mode: string };
+    params: { mode: string; designModel?: string; provider?: string };
     result: { success: boolean; reason?: string };
   };
-  /** Live thinking catalog for Settings when no session snapshot is on the wire. */
+  /**
+   * Live thinking catalog when no session snapshot is on the wire; `designLevelId` is
+   * the level a design on that model runs at.
+   */
   getThinkingVariants: { params: { modelId?: string; provider?: string }; result: unknown };
   /**
    * `workspaceRoot`: a chat project's folder; the result carries that project's own "This project" values.

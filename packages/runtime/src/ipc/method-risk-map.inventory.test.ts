@@ -208,6 +208,8 @@ const PARAM_DECISIONS: Readonly<Record<string, string>> = {
   "setModel.model": "a model id",
   "setModel.provider": "a provider id",
   "setChatThinkingMode.mode": "a mode name",
+  "setChatThinkingMode.designModel": "a model id",
+  "setChatThinkingMode.provider": "a provider id",
   "getThinkingVariants.modelId": "a model id",
   "getThinkingVariants.provider": "a provider id",
   "getSettings.workspaceRoot":

@@ -32,7 +32,7 @@ import { isCurrentDesignSystem } from "../domain/design-catalog.js";
 import { SurfaceModeSwitcher } from "../features/shell/SurfaceModeSwitcher.js";
 import { saveArtifactExport } from "../infrastructure/tauri/design-bridge.js";
 import { desktopBridgeAvailable } from "../infrastructure/tauri/desktop-bridge.js";
-import { designModelPicker } from "./design-model-picker.js";
+import { DesignModelPicker } from "./design-model-picker.js";
 import { desktopDesignPorts } from "./design-ports.js";
 import type { ProjectGrantActions } from "./project-grant-actions.js";
 import type { AppCommands } from "./use-app-commands.js";
@@ -137,12 +137,12 @@ export function useDesignSurface(input: {
     selectSession: commands.selectSession,
     modelPicker: (
       <ComposerProfileProvider profile="design">
-        {designModelPicker({
-          theme: shell.theme,
-          view,
-          commands,
-          openProviders: () => openProviderPane(input.openSettings, { kind: "allModels" })
-        })}
+        <DesignModelPicker
+          theme={shell.theme}
+          view={view}
+          commands={commands}
+          openProviders={() => openProviderPane(input.openSettings, { kind: "allModels" })}
+        />
       </ComposerProfileProvider>
     ),
     adoptReference: commands.attachmentActions.adoptAdmitted,

@@ -388,7 +388,7 @@ export function ComposerModelThinkingPicker({
             open={open}
             interactive={interactive}
             model={activeModel ?? ""}
-            display={display}
+            display={thinkingLabel ? `${display} · ${thinkingLabel}` : display}
             providerWarning={providerWarning}
             onToggle={() => setOpen((value) => !value)}
           />

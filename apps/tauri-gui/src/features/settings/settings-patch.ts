@@ -16,7 +16,8 @@ type Entries = Record<string, unknown>;
 const ENTRY_MAPS: ReadonlySet<string> = new Set([
   "providerApiKeys",
   "providerBaseUrls",
-  "chatThinkingModeByModel"
+  "chatThinkingModeByModel",
+  "designThinkingModeByModel"
 ]);
 
 const SLOT_FIELDS = ["name", "baseUrl", "apiKey"] as const;

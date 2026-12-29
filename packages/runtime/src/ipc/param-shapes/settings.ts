@@ -33,7 +33,7 @@ export const SETTINGS_PARAM_SHAPES: ParamShapes<IpcSettingsMethods> = {
   getDocSyncStatus: null,
   syncDocSync: null,
   setModel: { model: "string", "provider?": "any" },
-  setChatThinkingMode: { mode: "string" },
+  setChatThinkingMode: { mode: "string", "designModel?": "string", "provider?": "string" },
   getThinkingVariants: { "modelId?": "string", "provider?": "string" },
   getSettings: { "workspaceRoot?": "string", "scope?": ["global", "project"] },
   updateSettings: {

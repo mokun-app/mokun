@@ -8,6 +8,7 @@ import {
   resolveTurnThinkingMode,
   appThinkingModeForModel,
   rememberThinkingModeForModel,
+  withThinkingPick,
   thinkingConfigForSession,
   thinkingContextMessages
 } from "./thinking-mode-config.js";
@@ -154,6 +155,28 @@ describe("appThinkingModeForModel", () => {
     expect(appThinkingModeForModel(settings, deepseek)).toBe("low");
     expect(appThinkingModeForModel(settings, qwen)).toBe("high");
     expect(appThinkingModeForModel({}, qwen)).toBe("auto");
+  });
+
+  it("starts a design low whatever the app runs at, until a level is picked for designs", () => {
+    const app = {
+      chatThinkingMode: "high" as const,
+      chatThinkingModeByModel: rememberThinkingModeForModel(undefined, deepseek, "max")
+    };
+    expect(appThinkingModeForModel(app, deepseek, "design")).toBe("low");
+
+    const picked = withThinkingPick(app, deepseek, "medium", "design");
+    expect(appThinkingModeForModel(picked, deepseek, "design")).toBe("medium");
+    expect(appThinkingModeForModel(picked, qwen, "design")).toBe("low");
+    expect(picked).toMatchObject(app);
+  });
+
+  it("leaves the designs' level alone when a chat picks one", () => {
+    const picked = withThinkingPick({}, deepseek, "high", "chat");
+    expect(picked).toEqual({
+      chatThinkingMode: "high",
+      chatThinkingModeByModel: { "opencodego|deepseek-flash": "high" }
+    });
+    expect(appThinkingModeForModel(picked, deepseek, "design")).toBe("low");
   });
 
   it("replaces a model's earlier pick and keeps the newest picks within the cap", () => {

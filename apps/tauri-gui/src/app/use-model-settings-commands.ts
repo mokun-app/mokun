@@ -144,7 +144,8 @@ export function useModelSettingsCommands(
       return {
         controllable: result.controllable === true,
         levels,
-        helpText: typeof result.helpText === "string" ? result.helpText : ""
+        helpText: typeof result.helpText === "string" ? result.helpText : "",
+        designLevelId: typeof result.designLevelId === "string" ? result.designLevelId : null
       };
     },
     [chatStore]
@@ -157,6 +158,19 @@ export function useModelSettingsCommands(
     [chatStore]
   );
 
+  const setDesignThinkingMode = useCallback(
+    async (mode: string, target: { modelId: string; provider?: string }): Promise<void> => {
+      requireDone(
+        await chatStore.command("setChatThinkingMode", {
+          mode,
+          designModel: target.modelId,
+          ...(target.provider ? { provider: target.provider } : {})
+        })
+      );
+    },
+    [chatStore]
+  );
+
   return {
     settings,
     modelOptions,
@@ -165,6 +179,7 @@ export function useModelSettingsCommands(
     loadSettings,
     saveSettings,
     loadThinkingVariants,
-    setThinkingMode
+    setThinkingMode,
+    setDesignThinkingMode
   };
 }

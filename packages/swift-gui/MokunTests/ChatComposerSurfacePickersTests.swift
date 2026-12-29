@@ -3,6 +3,13 @@ import XCTest
 
 @MainActor
 final class ChatComposerSurfacePickersTests: XCTestCase {
+    func testThinkingVariantsCarryTheLevelDesignsRunAt() throws {
+        let json = #"{"controllable":true,"levels":[{"id":"low","label":"Low"},{"id":"high","label":"High"}],"defaultLevelId":"high","helpText":"","designLevelId":"low"}"#
+        let caps = try JSONDecoder().decode(ChatThinkingCapabilities.self, from: Data(json.utf8))
+        XCTAssertEqual(caps.designLevelId, "low")
+        XCTAssertEqual(caps.defaultLevelId, "high")
+    }
+
     func testBuildListsConfiguredServersEvenWhenDisconnected() {
         let configured = [
             McpServerInfo(

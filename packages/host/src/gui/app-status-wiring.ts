@@ -8,9 +8,11 @@
  */
 
 import {
+  appThinkingModeForModel,
   attachMcpToolInventory,
   DEFAULT_APPROVAL_MODE,
   isSelfHostedProviderUrl,
+  resolveTurnThinkingMode,
   type AppConnectorState,
   type AppStatusSnapshot
 } from "@mokun/runtime";
@@ -66,7 +68,17 @@ export function appStatusFor(ctx: GuiRuntimeContext, scope: SessionScope): AppSt
   const settings = projectSettingsFor(ctx, root);
   const pick = mainPickOf(ctx, scope.store);
   const turnedOff = projectDisabled(ctx, root);
-  const thinking = pick.model ? settings.chatThinkingModeByModel?.[pick.model] : undefined;
+  const project = projectOf(ctx, scope);
+  const thinking = pick.model
+    ? resolveTurnThinkingMode(
+        scope.store.getState(),
+        appThinkingModeForModel(
+          settings,
+          { modelId: pick.model, provider: pick.provider },
+          project.designProject ? "design" : "chat"
+        )
+      )
+    : undefined;
   // A chat that never picked a mode runs the permission settings' default, else the app's.
   const approvalMode =
     scope.store.getState().approvalMode ??
@@ -86,7 +98,7 @@ export function appStatusFor(ctx: GuiRuntimeContext, scope: SessionScope): AppSt
     approvalMode,
     ...(settings.shellOsSandboxMode ? { sandbox: settings.shellOsSandboxMode } : {}),
     ...(settings.writeReviewMode ? { writeReview: settings.writeReviewMode } : {}),
-    memory: memoryEnabledFor(ctx, projectOf(ctx, scope)),
+    memory: memoryEnabledFor(ctx, project),
     skills: {
       enabled: settings.skillsEnabled,
       installed: scope.skillService.listMeta().filter((skill) => skill.source !== "builtin").length,

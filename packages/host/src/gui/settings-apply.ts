@@ -203,6 +203,7 @@ const ROUTE_OWNED_SETTING_KEYS = [
   "memoryLinks",
   "agentsPaused",
   "chatThinkingModeByModel",
+  "designThinkingModeByModel",
   "speechTermsAcceptedVersion",
   "speechVoiceId",
   "speechSpeed"

@@ -54,6 +54,7 @@ export type SessionScopedIpcDeps = Pick<
   | "getSessionChatPins"
   | "patchSessionPins"
   | "getBrowserPane"
+  | "isDesignChat"
   | "persistSession"
 >;
 
@@ -82,6 +83,8 @@ export interface IpcServerDeps
    * `submitReadiness`, awaited inside the run) or an MCP settings edit.
    */
   onClientConnected?: () => void;
+  /** The conversation belongs to a design project: its thinking level is the designs' own. */
+  isDesignChat?: () => boolean;
   /** Live provider reasoning capability for the active model (LM Studio probe). */
   getReasoningCapability?: (modelId: string) => ReasoningCapability | undefined;
   /**

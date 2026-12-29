@@ -66,7 +66,7 @@ function transcriptActions(
 }
 
 function effectiveThinkingLevel(
-  deps: Pick<IpcServerDeps, "getReasoningCapability" | "getSettings">,
+  deps: Pick<IpcServerDeps, "getReasoningCapability" | "getSettings" | "isDesignChat">,
   state: AgentState
 ): string {
   const provider = state.activeProvider || deps.getSettings?.().provider;
@@ -74,7 +74,11 @@ function effectiveThinkingLevel(
   const model = { modelId: state.activeModel, provider };
   return resolveEffectiveThinkingLevel(
     state,
-    appThinkingModeForModel(deps.getSettings?.() ?? {}, model),
+    appThinkingModeForModel(
+      deps.getSettings?.() ?? {},
+      model,
+      deps.isDesignChat?.() ? "design" : "chat"
+    ),
     {
       modelId: state.activeModel,
       ...(provider ? { provider } : {}),
@@ -103,6 +107,7 @@ export type StateSnapshotDeps = Pick<
   | "getUnavailableModels"
   | "getWorkingFolder"
   | "getWorkspaceFilesRevision"
+  | "isDesignChat"
   | "getWorkspaceSummary"
   | "liveSessionStores"
   | "localLibrary"
