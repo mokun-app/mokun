@@ -14,6 +14,10 @@
       "types": "./dist/platform/discovery.d.ts",
       "default": "./dist/platform/discovery.js"
     },
+    "./platform/process-group": {
+      "types": "./dist/platform/process-group.d.ts",
+      "default": "./dist/platform/process-group.js"
+    },
     "./ipc/browser": {
       "types": "./dist/ipc/browser.d.ts",
       "default": "./dist/ipc/browser.js"

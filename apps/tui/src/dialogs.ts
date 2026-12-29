@@ -52,9 +52,9 @@ export async function allowAlways(app: App, toolCallId: string, shown: Always): 
   await app.call("resolvePermission", { allowed: true, toolCallId });
 }
 
-/** One line per choice: what is allowed, then how far it reaches. */
+/** One line per choice: how far it reaches, then what is allowed, which may be cut at its end. */
 function alwaysLabel(always: string, choice: Always): string {
-  if (choice.group) return `Always: ${choice.group} · ${choice.shortLabel ?? choice.label}`;
+  if (choice.group) return `Always · ${choice.shortLabel ?? choice.label}: ${choice.group}`;
   return choice.label === always ? choice.label : `${always}: ${choice.label}`;
 }
 

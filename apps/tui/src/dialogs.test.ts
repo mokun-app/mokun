@@ -114,6 +114,26 @@ describe("deny with a reason", () => {
 });
 
 describe("a waiting permission", () => {
+  it("tells how far each remembered answer reaches, however long the command is", () => {
+    const group = `node tools/tally.mjs ${"--berth north ".repeat(12)}`.trim();
+    const option = { id: "prefix", kind: "prefix", value: group, help: "Always allow", group };
+    const alwaysOptions = [
+      { ...option, shortLabel: "In this project", label: "In this project" },
+      {
+        ...option,
+        id: "prefix-everywhere",
+        shortLabel: "In all projects",
+        label: "In all projects"
+      }
+    ];
+    const presentation = { ...permission.presentation, alwaysOptions };
+    const host = testHost({}, { pendingPermission: { ...permission, presentation } });
+    createDialogs(host.app)();
+    const text = stripVTControlCharacters(host.top().render(80).join("\n"));
+    expect(text).toContain("In this project");
+    expect(text).toContain("In all projects");
+  });
+
   it("shows the change in place of the call's text", () => {
     const diff = "--- a/quay.ts\n+++ b/quay.ts\n@@ -1 +1 @@\n-north\n+south";
     const presentation = { ...permission.presentation, preview: "quay.ts", diff };

@@ -2,6 +2,8 @@
 
 import { spawn } from "node:child_process";
 
+import { killProcessGroup, trackProcessGroup } from "@mokun/runtime/platform/process-group";
+
 import type { App } from "./app.js";
 import { cleanText } from "./runtime/sanitize.js";
 import { wrap } from "./ui/lines.js";
@@ -16,8 +18,12 @@ export function runShell(app: App, command: string): void {
   const child = spawn(command, {
     cwd: app.folder,
     shell: process.env.SHELL || true,
-    stdio: ["ignore", "pipe", "pipe"]
+    stdio: ["ignore", "pipe", "pipe"],
+    // Its own group, so that stopping it ends what the shell started too.
+    detached: process.platform !== "win32",
+    windowsHide: true
   });
+  const release = trackProcessGroup(child.pid);
   const take = (chunk: string) => {
     output = (output + chunk).slice(-OUTPUT_LIMIT);
     app.refresh();
@@ -26,9 +32,11 @@ export function runShell(app: App, command: string): void {
   child.stderr.setEncoding("utf8").on("data", take);
   child.on("error", (error) => {
     state = error.message;
+    release();
     app.refresh();
   });
   child.on("close", (code, signal) => {
+    release();
     state = signal ? `stopped (${signal})` : `exit ${code ?? "?"}`;
     app.refresh();
   });
@@ -46,8 +54,13 @@ export function runShell(app: App, command: string): void {
         state === "exit 0" ? paint.success("✓ done") : paint.warning(`● ${state}`)
       ],
       keys: [{ key: "ctrl+s", label: "add to message", run: insert }],
+      escape: () => (state === "running" ? "stop" : "close"),
       end: true
     },
-    () => void (state === "running" && child.kill())
+    () => {
+      if (state !== "running") return;
+      killProcessGroup(child.pid);
+      app.say(`Stopped: ${command}`);
+    }
   );
 }

@@ -58,6 +58,25 @@ describe("ListPanel", () => {
     expect(panel.render(COLUMNS).join("\n")).toContain("60 of 60 lines");
   });
 
+  it("pages through a long list and jumps to its ends", () => {
+    const items = Array.from({ length: 80 }, (_, at) => ({ label: `berth ${at + 1}` }));
+    const panel = new ListPanel({ title: "Berths", items, onCancel() {} }, () => ROWS);
+    const active = () =>
+      Number(/› berth (\d+)/.exec(stripVTControlCharacters(panel.render(COLUMNS).join("\n")))?.[1]);
+    expect(active()).toBe(1);
+    panel.handleInput(PAGE_DOWN);
+    const second = active();
+    expect(second).toBeGreaterThan(5);
+    panel.handleInput(PAGE_DOWN);
+    expect(active()).toBeGreaterThan(second);
+    panel.handleInput("\x1b[F");
+    expect(active()).toBe(80);
+    panel.handleInput(PAGE_DOWN);
+    expect(active()).toBe(80);
+    panel.handleInput("\x1b[H");
+    expect(active()).toBe(1);
+  });
+
   it("shows a short lead whole, without a position line", () => {
     const text = permission(["npm test"]).render(COLUMNS).join("\n");
     expect(text).toContain("npm test");

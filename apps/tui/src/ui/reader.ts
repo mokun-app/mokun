@@ -16,6 +16,8 @@ export interface ReaderOptions {
   /** Rows that stay above the text while it scrolls. */
   head?: (width: number) => string[];
   keys?: Array<{ key: string; label: string; run: () => void }>;
+  /** What escape does, where it is more than closing. */
+  escape?: () => string;
   /** Stays at the last line while output arrives, unless the person scrolled up from there. */
   end?: boolean;
   /** Keeps its height however little there is to read yet. */
@@ -84,7 +86,7 @@ export class ReaderPanel implements Component {
   }
 
   render(width: number): string[] {
-    const { title, lines, head, keys = [], steady } = this.options;
+    const { title, lines, head, keys = [], steady, escape } = this.options;
     const inner = width - BODY_INSET;
     const above = head?.(inner) ?? [];
     const room = Math.max(1, this.room() - above.length);
@@ -93,7 +95,11 @@ export class ReaderPanel implements Component {
     this.offset = this.following ? this.last : Math.min(this.offset, this.last);
     const shown = all.slice(this.offset, this.offset + room);
     const rest = steady ? Array<string>(room - shown.length).fill("") : [];
-    const hint = ["↑↓ scroll", ...keys.map(({ key, label }) => `${key} ${label}`), "esc close"];
+    const hint = [
+      "↑↓ scroll",
+      ...keys.map(({ key, label }) => `${key} ${label}`),
+      `esc ${escape?.() ?? "close"}`
+    ];
     const drawn = frame(title, [...above, ...shown, ...rest], hint.join(" · "), width);
     this.body = { top: drawn.above + above.length, rows: shown.length };
     return drawn.rows;

@@ -83,6 +83,8 @@ export class ListPanel implements Component {
   private leadPage = 0;
   /** Whether part of the lead is out of sight. */
   private leadCut = false;
+  /** Rows of choices as last drawn, which is what a page is without a long lead. */
+  private choicePage = 1;
   /** Rows kept free for explanations: the most any row needed so far at this width. */
   private detailRoom = { width: 0, rows: 0 };
 
@@ -113,10 +115,12 @@ export class ListPanel implements Component {
     const items = this.visible();
     const current = items[this.index];
     if (matchesKey(data, Key.escape)) return this.options.onCancel();
-    if (matchesKey(data, Key.up)) this.index = Math.max(0, this.index - 1);
-    else if (matchesKey(data, Key.down)) this.index = Math.min(items.length - 1, this.index + 1);
-    else if (matchesKey(data, Key.pageUp)) this.leadOffset -= this.leadPage;
-    else if (matchesKey(data, Key.pageDown)) this.leadOffset += this.leadPage;
+    if (matchesKey(data, Key.up)) this.move(-1);
+    else if (matchesKey(data, Key.down)) this.move(1);
+    else if (matchesKey(data, Key.pageUp)) this.page(-1);
+    else if (matchesKey(data, Key.pageDown)) this.page(1);
+    else if (matchesKey(data, Key.home)) this.move(-items.length);
+    else if (matchesKey(data, Key.end)) this.move(items.length);
     else if (matchesKey(data, Key.enter)) current?.run?.();
     else if (matchesKey(data, Key.left)) current?.step?.(-1);
     else if (matchesKey(data, Key.right)) current?.step?.(1);
@@ -131,6 +135,16 @@ export class ListPanel implements Component {
         this.index = 0;
       }
     }
+  }
+
+  private move(by: number): void {
+    this.index = Math.max(0, Math.min(this.index + by, this.visible().length - 1));
+  }
+
+  /** A long lead is read page by page; otherwise the choices are. */
+  private page(by: number): void {
+    if (this.leadCut) this.leadOffset += by * this.leadPage;
+    else this.move(by * this.choicePage);
   }
 
   /** The pointer highlights what it is on, a click takes it, the wheel moves what is longer. */
@@ -258,6 +272,7 @@ export class ListPanel implements Component {
     const room = Math.max(CHOICES_MIN_ROWS, most - detail.length);
     const first = Math.max(0, Math.min(activeRow - Math.floor(room / 2), rows.length - room));
     const body = rows.slice(first, first + room);
+    this.choicePage = Math.max(1, body.filter((row) => row.item).length - 1);
     // A narrowed list keeps the height of the whole one.
     const whole = this.filter ? this.sectionedRows(this.options.items, inner, true).rows.length : 0;
     while (body.length < Math.min(room, whole)) body.push({ text: "" });
