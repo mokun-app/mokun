@@ -4,6 +4,8 @@ export interface Row {
   text: string;
   /** What a click on the row does; the key names it while the rows around it change. */
   hit?: { key: string; click(): void };
+  /** A row of a code block, or the edge above or below it. */
+  code?: "top" | "line" | "bottom";
 }
 
 export const plainRows = (rows: readonly string[]): Row[] => rows.map((text) => ({ text }));

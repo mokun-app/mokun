@@ -18,7 +18,7 @@ import {
 
 import { fit } from "./lines.js";
 import { groupRows } from "./rail-group.js";
-import { plainRows, type Row } from "./rows.js";
+import type { Row } from "./rows.js";
 import { paint } from "./theme.js";
 import type { TurnContext } from "./turn-context.js";
 
@@ -41,7 +41,7 @@ export function railBlocks(
   const { segments, groupBeats } = deriveTurnRail(turn.steps, turn.groups ?? [], live);
   return segments.map((segment, index) => {
     if (segment.kind === "answer") {
-      return plainRows(context.prose(segment.id, answerStepText(segment.step)));
+      return context.prose(segment.id, answerStepText(segment.step));
     }
     const beats = groupBeats.get(segment.id)?.views ?? [];
     const trailing = live && index === segments.length - 1;

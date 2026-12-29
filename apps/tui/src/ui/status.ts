@@ -4,6 +4,7 @@ import type { Component } from "@earendil-works/pi-tui";
 
 import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
 
+import { contextShare, percent } from "./context.js";
 import { INSET } from "./grid.js";
 import { elapsed, fit, spread, spreadKeepingRight } from "./lines.js";
 import { paint } from "./theme.js";
@@ -84,10 +85,8 @@ export class Footer implements Component {
 
   render(width: number): string[] {
     const { scalars } = this.source.view().stream;
-    const { contextTokens, maxContextTokens } = scalars;
-    const share = Math.round((Number(contextTokens ?? 0) / Number(maxContextTokens)) * 100);
-    const context =
-      !this.source.sidebarShown() && Number(maxContextTokens) > 0 ? [`${share}% context`] : [];
+    const share = this.source.sidebarShown() ? null : contextShare(scalars);
+    const context = share === null ? [] : [`${percent(share)} context`];
     const keys = [
       ...context,
       ...(scalars.generating === true ? [] : ["shift+tab mode"]),

@@ -26,7 +26,7 @@ import { createNotifier } from "./notify.js";
 import { layout } from "./screen.js";
 import { applyStart, follow, greet, newSession, refreshCatalog } from "./session.js";
 import { selectedText } from "./ui/grid.js";
-import { FRAME_MS } from "./ui/rail-group.js";
+import { FRAME_MS } from "./ui/spinner.js";
 import { followTerminal, paint } from "./ui/theme.js";
 
 /** Wait for the terminal to report its colours. @provenance design */

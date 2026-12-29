@@ -14,6 +14,7 @@ import {
 import { RELEASE_VERSION } from "../../../packages/runtime/src/contracts/release-version.js";
 
 import { detailFetcher } from "./commands/chat.js";
+import { openSubAgent, runs } from "./commands/work.js";
 import { isEmptyChat, type Session } from "./session.js";
 import { AIRY_COLUMNS, AIRY_ROWS, Blank, COLUMN_MAX, EDGE } from "./ui/grid.js";
 import { HomeFooter, HomeHead, HomeHints } from "./ui/home.js";
@@ -75,6 +76,7 @@ function transcript(session: Session, hold: () => void): Transcript {
     waiting: () => waitsForPerson(app.view()),
     details: (id) => app.store.fetchMessageDetails(chat(), id, detailFetcher(app)),
     turn: (id) => app.store.fetchTurnDetails(chat(), id, detailFetcher(app)),
+    openAgent: (id) => openSubAgent(app, id),
     redraw: () => app.refresh(),
     hold
   });
@@ -126,9 +128,16 @@ function conversation(session: Session, prompt: PromptBox): HStack {
     { component: new Footer(status), basis: "auto", shrink: 0 },
     { component: new Blank(1), basis: 1, shrink: 0, visible: airy }
   ]);
-  const side = new ScrollView(
-    new Sidebar({ ...place, unusual: () => unusual(status), rows: () => app.rows() })
-  );
+  const sidebar = new Sidebar({
+    ...place,
+    unusual: () => unusual(status),
+    rows: () => app.rows(),
+    // The chat already shows the agents of the turn that waits for them.
+    agents: () => runs(app).filter(({ agentId }) => !messages.showsAgent(agentId)),
+    openAgent: (id) => openSubAgent(app, id),
+    redraw: () => app.refresh()
+  });
+  const side = new ScrollView(sidebar);
   const wide = () => columns() >= AIRY_COLUMNS;
   const edge = () => ({ component: new Blank(), basis: EDGE, grow: 1, shrink: 0 });
   const extra = () => ({ component: new Blank(), basis: EDGE, shrink: 0, visible: wide });

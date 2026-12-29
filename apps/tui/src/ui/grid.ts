@@ -2,7 +2,7 @@
 
 import type { Component } from "@earendil-works/pi-tui";
 
-import { padTo } from "./lines.js";
+import { fit, padTo } from "./lines.js";
 import { drawsGrounds, paint } from "./theme.js";
 
 /** Columns between a band's edge and its text; text outside bands starts there too. @provenance design */
@@ -31,6 +31,14 @@ export function band(rows: readonly string[], width: number): string[] {
     ...rows.map((row) => paint.band(padTo(MARGIN + row, width))),
     paint.bandEdge("▀".repeat(width))
   ];
+}
+
+/** A row of a code block across the chat's width: its text starts where the prose does. */
+export function codeRow(part: "top" | "line" | "bottom", text: string, width: number): string {
+  if (!drawsGrounds())
+    return part === "line" ? `${paint.faint("│")} ${fit(text, width - INSET)}` : "";
+  if (part === "line") return paint.side(padTo(MARGIN + text, width));
+  return paint.sideEdge((part === "top" ? "▄" : "▀").repeat(width));
 }
 
 /** Empty space of a given height; its width is the layout's. */

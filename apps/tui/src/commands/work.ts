@@ -1,17 +1,22 @@
 /** What the run produces: diff, subagents, shell tasks, context. */
 
 import { collectSubAgentRuns } from "../../../tauri-gui/src/domain/sub-agent-runs.js";
-import { readActiveSubAgents } from "../../../tauri-gui/src/domain/sub-agents.js";
+import {
+  readActiveSubAgents,
+  SUB_AGENT_OUTCOME_LABEL
+} from "../../../tauri-gui/src/domain/sub-agents.js";
 import {
   usageHonestyRows,
   type UsageCostDisplay
 } from "../../../tauri-gui/src/domain/usage-honesty.js";
-import { readContextBreakdown } from "../../../tauri-gui/src/domain/context-breakdown.js";
 
 import type { App, Command } from "../app.js";
 import { original } from "../runtime/sanitize.js";
+import { contextReport } from "../ui/context.js";
 import { diffLines } from "../ui/diff.js";
-import { compactNumber, elapsed, wrap } from "../ui/lines.js";
+import { compactNumber, wrap } from "../ui/lines.js";
+import { Prose } from "../ui/prose.js";
+import { agentReport } from "../ui/sub-agent.js";
 import { paint } from "../ui/theme.js";
 import { isRecord, records, str } from "./values.js";
 
@@ -51,48 +56,30 @@ async function diff(app: App): Promise<void> {
   });
 }
 
-function runs(app: App) {
+export function runs(app: App) {
   const { messages, scalars } = app.view().stream;
   return collectSubAgentRuns(messages, readActiveSubAgents(scalars.activeSubAgents), Date.now());
 }
 
-/** One subagent: task, steps, report. Re-read on every frame, so a running one stays live. */
-function detail(app: App, agentId: string): void {
-  app.read(runs(app).find((run) => run.agentId === agentId)?.name ?? "Subagent", (width) => {
-    const run = runs(app).find((entry) => entry.agentId === agentId);
-    if (!run) return ["This subagent is gone"];
-    const { model } = run;
-    const took = elapsed((model.endedAt ?? Date.now()) - model.startedAt);
-    const facts = [model.status, model.agentType ?? "", took];
-    if (model.tokens) facts.push(`${compactNumber(model.tokens)} tokens`);
-    const rows = [paint.muted(facts.filter(Boolean).join(" · ")), ""];
-    rows.push(paint.bold("Task"), ...wrap(model.brief, width), "", paint.bold("Steps"));
-    if (model.omittedSteps) rows.push(paint.muted(`… ${model.omittedSteps} earlier`));
-    for (const step of model.rail) {
-      const mark =
-        step.phase === "running"
-          ? paint.warning("●")
-          : step.phase === "failed"
-            ? paint.danger("✗")
-            : paint.success("✓");
-      rows.push(...wrap(step.label, width - 2).map((line) => `${mark} ${line}`));
-    }
-    if (model.activityLine && model.activityLine !== model.rail.at(-1)?.label)
-      rows.push(paint.muted(model.activityLine));
-    if (model.report) rows.push("", paint.bold("Report"), ...wrap(model.report, width));
-    return rows;
+/** One subagent, drawn anew on every frame, so a running one stays live. */
+export function openSubAgent(app: App, agentId: string): void {
+  const find = () => runs(app).find((run) => run.agentId === agentId);
+  const prose = new Prose();
+  app.read(find()?.name ?? "Sub-agent", (width) => {
+    const run = find();
+    return run ? agentReport(run, width, Date.now(), prose) : ["This sub-agent is gone"];
   });
 }
 
 function subagents(app: App): void {
   app.list({
-    title: "Subagents",
-    empty: "No subagents in this chat",
+    title: "Sub-agents",
+    empty: "No sub-agents in this chat",
     items: runs(app).map((run) => ({
       label: run.name,
-      hint: run.model.status,
+      hint: SUB_AGENT_OUTCOME_LABEL[run.model.status],
       detail: run.model.title,
-      run: () => detail(app, run.agentId)
+      run: () => openSubAgent(app, run.agentId)
     }))
   });
 }
@@ -135,22 +122,7 @@ async function tasks(app: App): Promise<void> {
 }
 
 function context(app: App): void {
-  app.read("Context", () => {
-    const { scalars } = app.view().stream;
-    const breakdown = readContextBreakdown(scalars.contextBreakdown);
-    const rows = [
-      `${compactNumber(Number(scalars.contextTokens ?? 0))} of ${compactNumber(Number(scalars.maxContextTokens ?? 0))} tokens`,
-      ""
-    ];
-    for (const part of breakdown?.parts ?? []) {
-      rows.push(`${paint.bold(part.kind.padEnd(16))}${compactNumber(part.tokens)}`);
-      for (const item of part.items.slice(0, 8)) {
-        rows.push(paint.muted(`  ${item.key.padEnd(28)}${compactNumber(item.tokens)}`));
-      }
-    }
-    if (!breakdown) rows.push(paint.muted("The split appears after the first request."));
-    return rows;
-  });
+  app.read("Context", (width) => contextReport(app.view().stream.scalars, width));
 }
 
 function usage(app: App): void {
@@ -190,7 +162,7 @@ const TOKEN_ROWS: ReadonlyArray<readonly [string, string]> = [
 
 export const workCommands: Command[] = [
   { name: "diff", description: "Uncommitted changes", run: diff },
-  { name: "subagents", description: "What the subagents do", run: subagents },
+  { name: "subagents", description: "What the sub-agents do", run: subagents },
   { name: "tasks", description: "Shell tasks", run: tasks },
   { name: "context", description: "What fills the context", run: context },
   { name: "usage", alias: "cost", description: "Tokens and cost of this chat", run: usage }

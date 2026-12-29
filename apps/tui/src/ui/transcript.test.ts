@@ -83,6 +83,7 @@ function transcript(
     waiting: () => false,
     hold: () => {},
     redraw: () => {},
+    openAgent: (id) => answers.asked?.push(id),
     turn: async () => answers.turn ?? null,
     details: async (id) => {
       answers.asked?.push(id);

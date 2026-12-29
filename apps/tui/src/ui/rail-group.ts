@@ -24,13 +24,16 @@ import {
 } from "../../../tauri-gui/src/features/chat/turn-group-header.js";
 import type { TurnTimelineSegment } from "../../../tauri-gui/src/features/chat/turn-timeline-segments.js";
 import type { ChatStepView } from "../../../tauri-gui/src/domain/presentation.js";
+import type { SubAgentRun } from "../../../tauri-gui/src/domain/sub-agent-runs.js";
 import { railHeader } from "../../../tauri-gui/src/domain/rail-header.js";
 import { uiText } from "../../../tauri-gui/src/i18n/ui-text.js";
 
 import { INSET } from "./grid.js";
 import { elapsed, fit } from "./lines.js";
 import { behind, plainRows, stacked, type Row } from "./rows.js";
+import { liveMark } from "./spinner.js";
 import { stepBody } from "./steps.js";
+import { agentRows } from "./sub-agent.js";
 import { paint } from "./theme.js";
 import { extrasOf, type TurnContext } from "./turn-context.js";
 
@@ -40,16 +43,6 @@ export type GroupSegment = Extract<TurnTimelineSegment, { kind: "group" }>;
 const LIVE_OUTPUT_ROWS = 3;
 /** Columns of the line that ties an opened group together, with the space after it. @provenance design */
 const RAIL = 3;
-const FRAMES = [..."⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"];
-/** How long one frame of the spinner stands. @provenance design */
-export const FRAME_MS = 120;
-
-export const spinner = (now: number): string =>
-  paint.brand(FRAMES[Math.floor(now / FRAME_MS) % FRAMES.length]!);
-
-/** The mark of what happens now: it turns while the run works and rests while it waits for the person. */
-export const liveMark = (waiting: boolean, now: number): string =>
-  waiting ? paint.warning("●") : spinner(now);
 
 const chevron = (open: boolean): string => paint.muted(open ? "⌄" : "›");
 
@@ -85,7 +78,9 @@ function headerRow(segment: GroupSegment, open: boolean, live: boolean, context:
     hasFoldedRows: false
   });
   const lead = live ? liveMark(context.waiting, now) : chevron(open);
-  const happening = live && !open ? liveGroupLine(steps, now) : null;
+  // Agents have rows of their own under the line, which then keeps to counting them.
+  const own = steps.filter((step) => !step.subAgentId);
+  const happening = live && !open ? liveGroupLine(own, now) : null;
   if (happening) return line(lead, happening, [runningFor(steps, now)], width);
   const title = parts.title.length
     ? parts.title
@@ -94,7 +89,7 @@ function headerRow(segment: GroupSegment, open: boolean, live: boolean, context:
     : paint.muted(groupFallbackTitle(steps, now));
   const facts = [
     parts.showsDiff ? counts(aggregateDiffStats(steps)) : "",
-    paint.muted(parts.clock ?? parts.trailing ?? "")
+    (live && runningFor(steps, now)) || paint.muted(parts.clock ?? parts.trailing ?? "")
   ];
   return line(lead, title, facts, width);
 }
@@ -122,8 +117,17 @@ function thoughtRows(beat: BeatView, alone: boolean, width: number, context: Tur
   );
 }
 
+/** The run behind a call that started or addressed a subagent, once the runtime names it. */
+function agentOf(view: ChipView, context: TurnContext): SubAgentRun | undefined {
+  if (view.chip.kind !== "agent") return undefined;
+  const calls = view.members.flatMap((step) => step.toolCallId ?? []);
+  return context.agent(calls, view.chip.agentId);
+}
+
 function chipRows(view: ChipView, width: number, context: TurnContext): Row[] {
   const { members, chip } = view;
+  const agent = agentOf(view, context);
+  if (agent) return agentRows(agent, width, context.now, context.openAgent);
   const running = isRunning(chip.phase);
   const failed = chip.phase === "failed";
   const messageFor = (id: string) => context.messageFor(id) ?? null;
@@ -180,6 +184,20 @@ function openedRows(beats: readonly BeatView[], alone: boolean, context: TurnCon
   ];
 }
 
+/** What a shut group shows while it runs: its agents, else the newest output. */
+function underLiveLine(
+  segment: GroupSegment,
+  beats: readonly BeatView[],
+  context: TurnContext
+): Row[] {
+  const width = context.width - INSET;
+  const agents = beats
+    .flatMap((beat) => beat.chips.flatMap((view) => agentOf(view, context) ?? []))
+    .flatMap((agent) => agentRows(agent, width, context.now, context.openAgent));
+  if (agents.length) return behind(agents, () => " ".repeat(INSET));
+  return plainRows(liveOutput(segment.steps, context.width));
+}
+
 export function groupRows(
   turnId: string,
   segment: GroupSegment,
@@ -194,7 +212,7 @@ export function groupRows(
     text: headerRow(segment, open, live, context),
     hit: { key: `group:${id}`, click: () => folds.turnGroup(id, !open, live) }
   };
-  if (!open) return [row, ...plainRows(live ? liveOutput(segment.steps, context.width) : [])];
+  if (!open) return [row, ...(live ? underLiveLine(segment, beats, context) : [])];
   context.opened();
   const alone = segment.steps.length === 1 && segment.steps[0]!.kind === "thinking";
   return [row, ...openedRows(beats, alone, context)];

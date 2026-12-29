@@ -1,12 +1,6 @@
 /** The conversation: stored messages, then the live turn and the streaming answer. */
 
-import {
-  Markdown,
-  type Component,
-  type MarkdownTheme,
-  type TuiMouseEvent,
-  type TuiMouseEventResult
-} from "@earendil-works/pi-tui";
+import type { Component, TuiMouseEvent, TuiMouseEventResult } from "@earendil-works/pi-tui";
 
 import type {
   ChatMessage,
@@ -18,16 +12,25 @@ import {
   type TimelineRows
 } from "../../../tauri-gui/src/features/chat/timeline-rows.js";
 import type { ChatStoreView } from "../../../tauri-gui/src/application/chat-store.js";
+import {
+  collectSubAgentRuns,
+  readRunStarts,
+  resolveRailRun
+} from "../../../tauri-gui/src/domain/sub-agent-runs.js";
+import { readActiveSubAgents } from "../../../tauri-gui/src/domain/sub-agents.js";
 import { uiText } from "../../../tauri-gui/src/i18n/ui-text.js";
 
 import type { Folds } from "./folds.js";
-import { band, INSET, inset } from "./grid.js";
-import { fit, padTo, wrap } from "./lines.js";
-import { liveMark } from "./rail-group.js";
+import { band, codeRow, INSET, inset } from "./grid.js";
+import { fit, wrap } from "./lines.js";
+import { Pointer } from "./pointer.js";
+import { flatRows, Prose } from "./prose.js";
 import { plainRows, stacked, type Row } from "./rows.js";
+import { liveMark } from "./spinner.js";
 import { StepDetails } from "./step-details.js";
 import { createHighlighter } from "./syntax.js";
-import { markdownTheme, paint } from "./theme.js";
+import { agentKey, type OpenAgent } from "./sub-agent.js";
+import { paint } from "./theme.js";
 import { TurnBodies } from "./turn-bodies.js";
 import type { TurnContext } from "./turn-context.js";
 import { liveRail, outlineLines, railBlocks, storedRail, toolRows } from "./turn.js";
@@ -41,6 +44,7 @@ export interface TranscriptSource {
   details(messageId: string): Promise<unknown>;
   /** The runtime's `fetchTurnDetails` result for one turn of the shown chat. */
   turn(turnId: string): Promise<unknown>;
+  openAgent: OpenAgent;
   redraw(): void;
   /** Keeps the rows on screen where they are while something under them opens. */
   hold(): void;
@@ -56,24 +60,26 @@ interface Drawn {
 const isThinking = (step: ChatStepView): boolean => step.kind === "thinking";
 
 export class Transcript implements Component {
-  private readonly markdown = new Map<string, Markdown>();
+  private readonly prose: Prose;
   private readonly details: StepDetails;
   private readonly bodies: TurnBodies;
-  private readonly theme: MarkdownTheme;
   private drawn = new WeakMap<ChatMessage, Drawn>();
   private timeline: { messages: unknown; liveTurn: unknown; rows: TimelineRows } | null = null;
   /** What each thought of the running turn streamed: the wire keeps a preview once it is over. */
   private readonly streamed = new Map<string, string>();
   private thinkingSince: number | null = null;
-  private hits: Array<Row["hit"]> = [];
-  private hovered: string | null = null;
+  private readonly pointer: Pointer;
 
   constructor(private readonly source: TranscriptSource) {
-    const highlightCode = createHighlighter(() => {
+    const highlight = createHighlighter(() => {
       this.invalidate();
       source.redraw();
     });
-    this.theme = { ...markdownTheme, highlightCode };
+    this.prose = new Prose(highlight);
+    this.pointer = new Pointer(
+      () => source.redraw(),
+      () => source.hold()
+    );
     this.details = new StepDetails(
       (id) => source.details(id),
       () => source.redraw()
@@ -85,61 +91,47 @@ export class Transcript implements Component {
   }
 
   invalidate(): void {
-    this.markdown.clear();
+    this.prose.clear();
     this.drawn = new WeakMap();
   }
 
   /** The pointer is somewhere else. */
   leave(): void {
-    if (this.hovered === null) return;
-    this.hovered = null;
-    this.source.redraw();
+    this.pointer.leave();
+  }
+
+  showsAgent(agentId: string): boolean {
+    return this.pointer.holds(agentKey(agentId));
   }
 
   handleMouse(event: TuiMouseEvent): TuiMouseEventResult | undefined {
-    const hit = this.hits[event.y];
-    if (event.type === "move") {
-      if (!hit) return void this.leave();
-      const render = this.hovered !== hit.key;
-      this.hovered = hit.key;
-      return { handled: true, render };
-    }
-    if (!hit || event.button !== "left") return undefined;
-    if (event.type === "click") {
-      this.source.hold();
-      hit.click();
-    }
-    return event.type === "click" || event.type === "press" ? { handled: true } : undefined;
-  }
-
-  private prose(key: string, markdown: string, width: number, quiet = false): readonly string[] {
-    // A terminal without hyperlinks would print the whole address behind a local file's name.
-    const text = markdown.replace(/\[([^\]]+)\]\((?:<file:\/\/[^>]*>|file:\/\/[^)]*)\)/g, "$1");
-    let block = this.markdown.get(key);
-    if (!block) {
-      block = new Markdown(text, 0, 0, this.theme, quiet ? { color: paint.muted } : undefined);
-      this.markdown.set(key, block);
-    } else {
-      block.setText(text);
-    }
-    return block.render(width);
+    return this.pointer.handle(event);
   }
 
   private context(width: number, opened: () => void): TurnContext {
-    const tools = toolRows(this.source.view().stream.messages);
+    const { messages, scalars } = this.source.view().stream;
+    const tools = toolRows(messages);
+    const now = Date.now();
     return {
       width,
-      now: Date.now(),
+      now,
       waiting: this.source.waiting(),
       folds: this.source.folds,
       messageFor: (id) => tools.get(id),
       details: this.details,
-      prose: (key, markdown) => this.prose(key, markdown, width),
+      prose: (key, markdown) => this.prose.rows(key, markdown, width),
+      agent: (calls, agentId) => {
+        const id = resolveRailRun(readRunStarts(messages), calls, agentId)?.subAgentRun?.agentId;
+        const roster = readActiveSubAgents(scalars.activeSubAgents);
+        const runs = collectSubAgentRuns(messages, roster, now);
+        return runs.find((run) => run.agentId === (id ?? agentId));
+      },
+      openAgent: this.source.openAgent,
       thought: (step, room) => {
         const streamed = this.streamed.get(step.id) ?? "";
         const known = step.reasoning ?? "";
         const text = streamed.length > known.length ? streamed : known;
-        return text.trim() ? this.prose(`thought:${step.id}`, text, room, true) : [];
+        return text.trim() ? flatRows(this.prose.rows(`thought:${step.id}`, text, room, true)) : [];
       },
       opened
     };
@@ -170,7 +162,7 @@ export class Transcript implements Component {
     this.keepThought(message);
     const turn = message.turnPresentation;
     const blocks = turn ? this.rail(storedRail(message, turn), false, context) : [];
-    if (message.text.trim()) blocks.push(plainRows(context.prose(message.id, message.text)));
+    if (message.text.trim()) blocks.push(context.prose(message.id, message.text));
     for (const card of message.attachedCards ?? []) {
       blocks.push(plainRows(outlineLines(card, width)));
     }
@@ -219,7 +211,7 @@ export class Transcript implements Component {
     if (running && streamingReasoning) this.streamed.set(running.id, streamingReasoning);
     const working = scalars.generating === true && !streamingText;
     const blocks = this.rail(rail, working, context);
-    if (streamingText) blocks.push(plainRows(context.prose("streaming", streamingText)));
+    if (streamingText) blocks.push(context.prose("streaming", streamingText));
     // A group that runs says so itself; after prose, or before the first step, nothing else does.
     if (working && (!rail.steps.length || rail.steps.at(-1)!.kind === "answer")) {
       const label = paint.muted(uiText("chat.turn.working"));
@@ -245,13 +237,13 @@ export class Transcript implements Component {
       this.liveRows(timeline.live, width)
     ]);
     rows.push({ text: "" });
-    this.hits = rows.map((row) => row.hit);
-    return rows.map(({ text, hit }) =>
-      hit && hit.key === this.hovered ? paint.band(padTo(text, width)) : text
-    );
+    return this.pointer.draw(rows, width);
   }
 }
 
 /** Blocks as rows of the chat, none wider than it. */
 const placed = (blocks: ReadonlyArray<readonly Row[]>, width: number): Row[] =>
-  stacked(blocks).map((row) => ({ ...row, text: fit(inset(row.text), width) }));
+  stacked(blocks).map((row) => ({
+    ...row,
+    text: row.code ? codeRow(row.code, row.text, width) : fit(inset(row.text), width)
+  }));

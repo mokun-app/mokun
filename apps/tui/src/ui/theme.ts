@@ -81,6 +81,7 @@ export const paint = {
   /** Half-row shapes in the band's colour, which round a band off above and below. */
   bandEdge: painter(() => styleOf("fg", scheme.band) ?? {}),
   side: ground(() => scheme.side),
+  sideEdge: painter(() => styleOf("fg", scheme.side) ?? {}),
   selected: painter(() => ({ ...styleOf("bg", scheme.selected), bold: true }))
 };
 
