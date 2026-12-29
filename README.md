@@ -214,7 +214,7 @@ mokun exec --output-format json --permission-mode accept-edits \
 mokun mcp      # serve Mokun to other agents over stdio
 ```
 
-Same runtime as the app — settings, provider, MCP, skills, hooks, checkpoints. Output formats `text`, `json`, `stream-json`; `--resume` / `--continue` pick up a session, `-m` picks the model for that chat (the app default stays). Exit codes: `0` completed, `1` stopped by the harness, `2` error. Nobody can answer a permission prompt in headless mode, so asks are refused unless you pass `--dangerously-skip-sandbox`; a completed run still exits `0` and names each refusal on stderr (`permission_denials` in JSON). Also: `mokun agent list|run` for automations, `mokun models …`, `mokun docs …`, `mokun replay`, `mokun session export`. See [Mokun as MCP server](docs/Mokun-MCP-Server.md).
+Same runtime as the app — settings, provider, MCP, skills, hooks, checkpoints. Output formats `text`, `json`, `stream-json`; `--resume` / `--continue` pick up a session, `-m` picks the model for that chat (the app default stays), and piped text goes along with the task (`git diff | mokun -p "review this"`). Exit codes: `0` completed, `1` stopped by the harness, `2` error. Nobody can answer a permission prompt in headless mode, so asks are refused unless you pass `--dangerously-skip-sandbox`; a completed run still exits `0` and names each refusal on stderr (`permission_denials` in JSON). Also: `mokun agent list|run` for automations, `mokun models …`, `mokun docs …`, `mokun replay`, `mokun session export`. See [Mokun as MCP server](docs/Mokun-MCP-Server.md).
 
 ## Configuration
 

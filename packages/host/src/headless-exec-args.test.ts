@@ -32,7 +32,6 @@ describe("mokun exec arguments", () => {
   });
 
   it("refuses what it cannot run", () => {
-    expect(parseExecArgs([])).toEqual({ error: "a prompt is required" });
     expect(parseExecArgs(["--output-format", "xml", "x"])).toMatchObject({
       error: expect.stringContaining("output-format")
     });
@@ -74,6 +73,17 @@ describe("mokun exec options shared with the terminal client", () => {
     });
     expect(parseExecArgs(["-p", "- list the boats"])).toMatchObject({ prompt: "- list the boats" });
     expect(parseExecArgs(["--prompt", "--help"])).toMatchObject({ prompt: "--help" });
+  });
+
+  it("keeps every word of a task typed without quotes", () => {
+    expect(parseExecArgs(["-p", "count", "the", "boats"])).toMatchObject({
+      prompt: "count the boats"
+    });
+  });
+
+  it("leaves the task open when only the mark is given, for a run that is fed on stdin", () => {
+    expect(parseExecArgs(["-p"])).toMatchObject({ prompt: "" });
+    expect(parseExecArgs(["-m", "tide-small", "-p"])).toMatchObject({ prompt: "" });
   });
 
   it("answers -h and --help wherever they stand", () => {

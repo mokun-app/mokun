@@ -6,6 +6,7 @@ import { getGlobalConfigDirFromEnv } from "@mokun/core";
 import { unknownErrorMessage } from "@mokun/runtime";
 import { EXEC_USAGE, parseExecArgs } from "./headless-exec-args.js";
 import { drainStream, runExec } from "./headless-exec.js";
+import { inputSource, promptWithInput, readPipedInput } from "./headless-exec-stdin.js";
 import { resolveCommand } from "./commands/command-table.js";
 import { runReplayCommand } from "./commands/replay.js";
 import { COMMAND_USAGE, openTerminalClient, terminalRequest } from "./commands/terminal-client.js";
@@ -14,6 +15,12 @@ import { COMMAND_USAGE, openTerminalClient, terminalRequest } from "./commands/t
 async function exitWith(code: number): Promise<never> {
   await Promise.all([drainStream(), drainStream(process.stderr)]);
   process.exit(code);
+}
+
+/** A usage error; stdin may still be open, which would hold the process. */
+async function refuseExec(problem: string): Promise<void> {
+  console.error(`mokun exec: ${problem}`);
+  await exitWith(2);
 }
 
 /**
@@ -26,13 +33,13 @@ async function runExecCommand(args: string[]): Promise<void> {
     process.stdout.write(EXEC_USAGE);
     return;
   }
-  if ("error" in parsed) {
-    console.error(`mokun exec: ${parsed.error}\n${EXEC_USAGE}`);
-    process.exitCode = 2;
-    return;
-  }
+  if ("error" in parsed) return refuseExec(`${parsed.error}\n${EXEC_USAGE}`);
+  const piped = await readPipedInput({ source: inputSource() });
+  if (typeof piped !== "string") return refuseExec(piped.error);
+  const prompt = promptWithInput(parsed.prompt, piped);
+  if (!prompt) return refuseExec(`a prompt is required\n${EXEC_USAGE}`);
   // The exit code is the contract.
-  await exitWith(await runExec(parsed));
+  await exitWith(await runExec({ ...parsed, prompt }));
 }
 
 async function main(): Promise<void> {

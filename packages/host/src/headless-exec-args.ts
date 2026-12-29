@@ -26,7 +26,8 @@ export type ExecRequest = ExecOptions | { help: true } | { error: string };
 
 export const EXEC_USAGE = `Usage: mokun exec [options] <prompt>   (the same as: mokun -p <prompt>)
 
-Runs one task without a screen, prints the answer and exits.
+Runs one task without a screen, prints the answer and exits. Text piped in goes
+along with the task, or is the task: git diff | mokun -p "review this"
 
   -p, --print, --prompt <text>   the task, if not given as the last words
       --workspace <dir>          the folder to work in (default: here)
@@ -120,7 +121,7 @@ function splitWords(args: readonly string[]): Words | { help: true } | { error: 
     if (VALUE_FLAGS.has(name)) {
       const next = args[i + 1];
       // `-p` also marks a run without a screen: `-p --model x "task"`, `-p --help`.
-      if (name === "-p" && next !== undefined && isOption(next)) continue;
+      if (name === "-p" && (next === undefined || isOption(next))) continue;
       const value = inline ?? next;
       if (value === undefined) return { error: `${name} needs a value` };
       words.values.set(name, value);
@@ -132,12 +133,14 @@ function splitWords(args: readonly string[]): Words | { help: true } | { error: 
   return words;
 }
 
+/** The options of a run; `prompt` is empty when the task has to come from stdin. */
 export function parseExecArgs(args: readonly string[]): ExecRequest {
   const words = splitWords(args);
   if (!("values" in words)) return words;
   const { values, switches, positional } = words;
-  const prompt = (values.get("--prompt") ?? values.get("-p") ?? positional.join(" ")).trim();
-  if (!prompt) return { error: "a prompt is required" };
+  // A task typed without quotes arrives as one word behind the mark and the rest on its own.
+  const marked = values.get("--prompt") ?? values.get("-p");
+  const prompt = [...(marked === undefined ? [] : [marked]), ...positional].join(" ").trim();
   const format = values.get("--output-format") ?? "text";
   if (format !== "text" && format !== "json" && format !== "stream-json") {
     return { error: "--output-format must be text, json or stream-json" };

@@ -81,6 +81,7 @@ runs:
         if [ "$MOKUN_SKIP_SANDBOX" = "true" ]; then args+=(--dangerously-skip-sandbox); fi
         echo "result-file=$out" >> "$GITHUB_OUTPUT"
         # MOKUN_BIN may be "node <path>": split on purpose. `-p` keeps a prompt
-        # that starts with "--" from being read as a flag.
-        $MOKUN_BIN "${args[@]}" -p "$MOKUN_PROMPT" | tee "$out"
+        # that starts with "--" from being read as a flag. The runner's own stdin
+        # is no part of the task.
+        $MOKUN_BIN "${args[@]}" -p "$MOKUN_PROMPT" </dev/null | tee "$out"
         exit "${PIPESTATUS[0]}"
