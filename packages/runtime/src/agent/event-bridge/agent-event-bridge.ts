@@ -120,12 +120,12 @@ export class AgentEventBridge {
 
   /** `run` is a sub-agent's run after an update (undefined: it ended); its streaming writes keep their drafts. */
   carryChildDrafts(childId: string, run: SubAgentRunPresentation | undefined): void {
-    const ids = (run?.steps ?? [])
-      .filter((step) => step.designDraft)
-      .map((step) => childDraftCallId(childId, step.id));
+    const drafting = (run?.steps ?? []).filter((step) => step.designDraft);
+    const ids = drafting.map((step) => childDraftCallId(childId, step.id));
+    const ref = drafting[0]?.designDraft?.ref;
     if (ids.length > 0) this.childDraftCallIds.set(childId, new Set(ids));
     else this.childDraftCallIds.delete(childId);
-    if (ids.length > 0 && this.designStage?.notePageDraft()) this.syncLiveTurnPresentation();
+    if (ref && this.designStage?.notePageDraft(ref)) this.syncLiveTurnPresentation();
     else this.releaseSettledDesignDrafts(this.liveTurnTracker.getPresentation());
   }
 

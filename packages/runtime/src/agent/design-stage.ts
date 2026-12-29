@@ -3,6 +3,8 @@
  * the page draft. One per submit, and the step never goes back within it.
  */
 
+import fs from "node:fs";
+import path from "node:path";
 import type { DesignStagePresentation } from "../contracts/design-stage-types.js";
 import type { TurnStepSnapshot } from "../contracts/presentation-types.js";
 import { CHAT_CODE_VERIFY } from "../tools/chat-tool-groups.js";
@@ -10,17 +12,21 @@ import { resolveEffectiveArtifactToolName } from "../tools/artifact/artifact-act
 import { extractWritePathsFromArgs, toolCallWritesFiles } from "../tools/tool-effects.js";
 import { DRAFT_TOOL_MODES, draftTargetRef } from "./design-draft-target.js";
 
-/** Whether the call writes an HTML page of the deliverable area under `root`. */
-function writesDesignPage(root: string, toolName: string, args: Record<string, unknown>): boolean {
+/** The HTML page of the deliverable area under `root` the call writes, or null. */
+function writtenDesignPage(
+  root: string,
+  toolName: string,
+  args: Record<string, unknown>
+): string | null {
   const handler = resolveEffectiveArtifactToolName(toolName, args);
   if (!Object.hasOwn(DRAFT_TOOL_MODES, handler) && !toolCallWritesFiles(toolName, args)) {
-    return false;
+    return null;
   }
-  const paths = [args.path, ...extractWritePathsFromArgs(toolName, args)];
-  return paths.some(
-    (candidate) =>
-      typeof candidate === "string" && draftTargetRef(root, handler, candidate) !== null
-  );
+  for (const candidate of [args.path, ...extractWritePathsFromArgs(toolName, args)]) {
+    const ref = typeof candidate === "string" ? draftTargetRef(root, handler, candidate) : null;
+    if (ref !== null) return ref;
+  }
+  return null;
 }
 
 export class DesignStageLatch {
@@ -29,24 +35,27 @@ export class DesignStageLatch {
 
   /**
    * @param root the chat folder the tool paths are relative to.
-   * @param change a page of the design existed before the turn.
+   * @param change a page of the design existed before the turn; the first write then says whether
+   * it is that page or a new one beside it.
    */
   constructor(
     private readonly root: string,
-    private readonly change: boolean
+    private change: boolean
   ) {}
 
-  /** A page draft is streaming; true when the step moved. */
-  notePageDraft(): boolean {
+  /** A draft of the page `ref` is streaming, its file not written yet; true when the step moved. */
+  notePageDraft(ref: string): boolean {
     if (this.stage !== "prepare") return false;
     this.stage = "write";
+    this.change = this.change && fs.existsSync(path.join(this.root, ref));
     return true;
   }
 
   /** A tool call with its complete arguments; true when the step moved. */
   noteToolCall(toolName: string, args: Record<string, unknown>): boolean {
     if (this.stage === "prepare") {
-      return writesDesignPage(this.root, toolName, args) && this.notePageDraft();
+      const ref = writtenDesignPage(this.root, toolName, args);
+      return ref !== null && this.notePageDraft(ref);
     }
     if (this.stage === "check" || !(CHAT_CODE_VERIFY as readonly string[]).includes(toolName)) {
       return false;
@@ -61,7 +70,8 @@ export class DesignStageLatch {
    * The same object while unchanged.
    */
   current(steps: readonly TurnStepSnapshot[]): DesignStagePresentation | undefined {
-    if (steps.some((step) => step.designDraft)) this.notePageDraft();
+    const drafted = steps.find((step) => step.designDraft)?.designDraft;
+    if (drafted) this.notePageDraft(drafted.ref);
     if (this.stage === "prepare" && this.change) return undefined;
     if (this.published?.stage !== this.stage) {
       this.published = { stage: this.stage, change: this.change };

@@ -7,7 +7,7 @@ import type { TurnStepSnapshot } from "./presentation-types.js";
 export interface DesignStagePresentation {
   /** `prepare`: no page written yet; `write`: a page is being written; `check`: its render is checked, repairs included. */
   stage: "prepare" | "write" | "check";
-  /** A page of this design existed before the turn. */
+  /** The page being written existed before the turn; false for a new page, also beside others. */
   change: boolean;
 }
 
