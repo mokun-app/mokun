@@ -5,7 +5,20 @@
  * progress (T5): when the runtime says nothing, the line is empty.
  */
 
+import type { LiveTurnPresentation } from "@mokun/runtime/ipc/browser";
+import { isRecord } from "./is-record.js";
 import { readTurnStep } from "./presentation.js";
+
+export type DesignStage = NonNullable<LiveTurnPresentation["designStage"]>;
+
+/** The design step the runtime says the live turn is in; null when it says none. */
+export function readDesignStage(liveTurn: { designStage?: unknown } | null): DesignStage | null {
+  const value = liveTurn?.designStage;
+  if (!isRecord(value) || typeof value.change !== "boolean") return null;
+  return value.stage === "prepare" || value.stage === "write" || value.stage === "check"
+    ? (value as unknown as DesignStage)
+    : null;
+}
 
 export function designWorkingLine(
   liveTurn: { steps: ReadonlyArray<unknown> } | null | undefined

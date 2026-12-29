@@ -1,19 +1,20 @@
 /**
  * What fills the preview while the model writes a page: a blueprint desk on
  * which layouts are sketched and morphed into one another (the sketch is
- * `design-generating-sketch.ts`), the live step and its elapsed time, and,
- * once the model has streamed some, the page source. One canvas on its own
- * clock; paused while the window is hidden, and under reduced motion it shows
+ * `design-generating-sketch.ts`), the three steps with the live line and the
+ * elapsed time, and, once the model has streamed some, the page source. One
+ * canvas on its own clock; paused while the window is hidden, and under reduced motion it shows
  * the finished sketch at rest. Mirrors Mac `DesignGeneratingStage.swift`.
  */
 
 import { useEffect, useRef, useState, type JSX, type RefObject } from "react";
 
 import { Chip } from "../../ui/primitives/Chip.js";
+import type { DesignStage } from "../../domain/design-progress.js";
+import { DesignProgressPanel, Elapsed } from "./DesignProgressSteps.js";
 import { usePrefersReducedMotion } from "../../ui/accessibility/prefers-reduced-motion.js";
 import { uiText } from "../../i18n/ui-text.js";
 import {
-  fontStacks,
   iconSizes,
   motion,
   opacity,
@@ -37,6 +38,8 @@ export interface DesignGeneratingStageProps {
   caption: string | null;
   /** When the turn began (ms); the stage's own start when the turn doesn't say. */
   startedAt: number | null;
+  /** The step of the design being made; with none the stage shows the live line alone. */
+  progress?: DesignStage | null | undefined;
   /** Characters of the page written so far, when the runtime says; drives how much of the sketch is drawn. */
   chars?: number | null;
   /** The streamed end of the page source; the code panel shows once it arrives. */
@@ -57,8 +60,7 @@ export function DesignGeneratingStage(props: DesignGeneratingStageProps): JSX.El
   const reduced = usePrefersReducedMotion();
   const boxRef = useRef<HTMLDivElement | null>(null);
   const size = useBoxSize(boxRef);
-  const [appeared] = useState(() => Date.now());
-  const label = caption ?? uiText("design.canvas.workingFirst");
+  const progress = props.progress ?? null;
   const chars = source?.chars ?? props.chars ?? null;
   const build = chars === null ? null : 1 - Math.exp(-chars / PAGE_SCALE);
 
@@ -66,12 +68,8 @@ export function DesignGeneratingStage(props: DesignGeneratingStageProps): JSX.El
   return (
     <div
       ref={boxRef}
-      role="status"
-      aria-label={
-        caption
-          ? uiText("design.canvas.workingStep", { step: caption })
-          : uiText("design.canvas.workingFirst")
-      }
+      // The steps announce themselves once per change; the line alone is its own status.
+      {...(progress ? {} : statusProps(caption))}
       data-testid="design-generating-stage"
       style={{
         position: "absolute",
@@ -94,50 +92,97 @@ export function DesignGeneratingStage(props: DesignGeneratingStageProps): JSX.El
         timeOffset={props.timeOffset ?? 0}
       />
       {size.width > 0 ? (
-        <div
+        <StageCaption
+          mode={mode}
+          caption={caption}
+          progress={progress}
+          startedAt={props.startedAt}
+          below={rect.y + rect.height}
+          height={size.height}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function statusProps(caption: string | null): { role: "status"; "aria-label": string } {
+  return {
+    role: "status",
+    "aria-label": caption
+      ? uiText("design.canvas.workingStep", { step: caption })
+      : uiText("design.canvas.workingFirst")
+  };
+}
+
+/** Under the sketch: the three steps, or the live line alone when the runtime names none. */
+function StageCaption(props: {
+  mode: ThemeMode;
+  caption: string | null;
+  progress: DesignStage | null;
+  startedAt: number | null;
+  /** The sketch sheet's lower edge. */
+  below: number;
+  height: number;
+}): JSX.Element {
+  const { mode, caption, progress } = props;
+  const palette = paletteFor(mode);
+  const [appeared] = useState(() => Date.now());
+  const since = props.startedAt ?? appeared;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: "50%",
+        ...(progress
+          ? {
+              bottom: 12,
+              transform: "translateX(-50%)",
+              width: "max-content"
+            }
+          : {
+              top: Math.min(props.below + 34, props.height - 28),
+              transform: "translate(-50%, -50%)"
+            }),
+        maxWidth: "calc(100% - 32px)",
+        display: "flex"
+      }}
+    >
+      {progress ? (
+        <DesignProgressPanel mode={mode} progress={progress} line={caption} since={since} />
+      ) : (
+        <Chip
+          mode={mode}
           style={{
-            position: "absolute",
-            left: "50%",
-            top: Math.min(rect.y + rect.height + 34, size.height - 28),
-            transform: "translate(-50%, -50%)",
-            maxWidth: "calc(100% - 32px)",
-            display: "flex"
+            background: palette.panelBackground,
+            borderRadius: radii.pill,
+            boxShadow: `0 4px 12px ${withAlpha(palette.shadowInk, opacity.tint)}`
           }}
         >
-          <Chip
-            mode={mode}
+          <span
+            aria-hidden="true"
+            className="cx-pulse"
             style={{
-              background: palette.panelBackground,
+              width: iconSizes.statusDot,
+              height: iconSizes.statusDot,
+              flexShrink: 0,
               borderRadius: radii.pill,
-              boxShadow: `0 4px 12px ${withAlpha(palette.shadowInk, opacity.tint)}`
+              background: palette.accent
+            }}
+          />
+          <span
+            style={{
+              ...sizeStyle("label", "medium"),
+              color: palette.ink,
+              minWidth: 0,
+              overflow: "hidden",
+              textOverflow: "ellipsis"
             }}
           >
-            <span
-              aria-hidden="true"
-              className="cx-pulse"
-              style={{
-                width: iconSizes.statusDot,
-                height: iconSizes.statusDot,
-                flexShrink: 0,
-                borderRadius: radii.pill,
-                background: palette.accent
-              }}
-            />
-            <span
-              style={{
-                ...sizeStyle("label", "medium"),
-                color: palette.ink,
-                minWidth: 0,
-                overflow: "hidden",
-                textOverflow: "ellipsis"
-              }}
-            >
-              {label}
-            </span>
-            <Elapsed since={props.startedAt ?? appeared} color={palette.inkMuted} />
-          </Chip>
-        </div>
-      ) : null}
+            {caption ?? uiText("design.canvas.workingFirst")}
+          </span>
+          <Elapsed since={since} color={palette.inkMuted} />
+        </Chip>
+      )}
     </div>
   );
 }
@@ -155,32 +200,6 @@ function useBoxSize(ref: RefObject<HTMLElement | null>): Size {
     return () => observer.disconnect();
   }, [ref]);
   return size;
-}
-
-/** Time since `since` as m:ss, counted once a second. */
-function Elapsed(props: { since: number; color: string }): JSX.Element {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  return (
-    <span
-      style={{
-        ...sizeStyle("caption"),
-        fontFamily: fontStacks.mono,
-        fontVariantNumeric: "tabular-nums",
-        color: props.color
-      }}
-    >
-      {elapsedLabel((now - props.since) / 1000)}
-    </span>
-  );
-}
-
-export function elapsedLabel(seconds: number): string {
-  const whole = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
 interface DeskProps {

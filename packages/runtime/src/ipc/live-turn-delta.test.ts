@@ -127,7 +127,8 @@ const COMPLETE: Required<LiveTurnPresentation> = {
   collapsePhrases: [{ key: "text", args: { text: "Wrote 2 files" } }],
   filesChanged: { files: [], totalAdditions: 3, totalDeletions: 1 },
   deliverableFiles: [{ path: "artifacts/menu.pdf", displayName: "menu.pdf", kind: "pdf" }],
-  bodiesDeferred: true
+  bodiesDeferred: true,
+  designStage: { stage: "write", change: false }
 };
 
 const BARE: LiveTurnPresentation = { turnId: "turn_1", steps: [], startedAt: 1000 };

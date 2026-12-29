@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { selectGenerating, type ChatStore, type ChatStoreView } from "../application/chat-store.js";
 import { useChatSelector } from "../application/chat-store-hooks.js";
-import { designWorkingLine } from "../domain/design-progress.js";
+import { designWorkingLine, readDesignStage } from "../domain/design-progress.js";
 import { chooseDraft, readDesignDrafts } from "../domain/design-draft.js";
 import { DesignPresenterPanel } from "../features/design/DesignPresenterPanel.js";
 import { DesignSlideStrip } from "../features/design/DesignSlideStrip.js";
@@ -125,7 +125,8 @@ export function useDesignWorkingLine(chatStore: ChatStore, active: boolean): str
 
 /**
  * What the generating stage shows: whether a turn writes, its step line and start (ms since the epoch,
- * null when unknown or outside a design), the characters of the draft written so far and the end of its source.
+ * null when unknown or outside a design), the step of the design being made, the characters of the draft
+ * written so far and the end of its source.
  */
 export function useDesignGenerating(
   chatStore: ChatStore,
@@ -149,9 +150,15 @@ export function useDesignGenerating(
     [active]
   );
   const startedAt = useChatSelector(chatStore, select);
+  const selectStage = useCallback(
+    (view: ChatStoreView) =>
+      active && selectGenerating(view) ? readDesignStage(view.stream.liveTurn) : null,
+    [active]
+  );
+  const progress = useChatSelector(chatStore, selectStage);
   const source = useDesignDraftSource(frameSrc, draft);
   const chars = draft?.chars ? draft.chars : null;
-  return { working, step, startedAt, chars, source, outputType };
+  return { working, step, startedAt, progress, chars, source, outputType };
 }
 
 /** Why the verbs that act on the page wait, if they do: an earlier version on screen, else a page being written. */

@@ -5,6 +5,7 @@ import { settings } from "./sections/settings.js";
 import { design } from "./sections/design.js";
 import { designFolders } from "./sections/design-folders.js";
 import { designMotion } from "./sections/design-motion.js";
+import { designSteps } from "./sections/design-steps.js";
 import { designRefine } from "./sections/design-refine.js";
 import { designSlides } from "./sections/design-slides.js";
 import { designNotes } from "./sections/design-notes.js";
@@ -62,6 +63,7 @@ const SECTIONS = {
   design,
   designFolders,
   designMotion,
+  designSteps,
   designRefine,
   designSlides,
   designNotes,

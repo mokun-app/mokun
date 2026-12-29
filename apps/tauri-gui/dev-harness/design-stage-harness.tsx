@@ -3,7 +3,7 @@
  * `/dev-harness/design-stage.html`; the production build only takes
  * `index.html`, so this never ships. Query: `theme=light|dark`,
  * `state=stage|source|page`, `t=<seconds>` (the stage's clock offset, default 7),
- * `seed=<n>` (layout order).
+ * `seed=<n>` (layout order), `step=prepare|write|check` with `change=1` (the progress steps).
  * `stage`: the drawing desk alone. `source`: with the streamed page source.
  * `page`: the real pane — the stage while the turn starts, a draft page that
  * crossfades in once painted, then the finished page crossfading over it.
@@ -14,6 +14,7 @@ import { useEffect, useState, type JSX } from "react";
 import { createRoot } from "react-dom/client";
 
 import { DesignGeneratingStage } from "../src/features/design/DesignGeneratingStage.js";
+import { readDesignStage } from "../src/domain/design-progress.js";
 import { DesignPreviewPane } from "../src/features/design/DesignPreviewPane.js";
 import type { DraftSource } from "../src/features/design/design-generating-source-flow.js";
 import { paletteFor, type ThemeMode } from "../src/ui/theme/tokens.js";
@@ -26,6 +27,9 @@ const mode: ThemeMode = params.get("theme") === "dark" ? "dark" : "light";
 const state = params.get("state") ?? "stage";
 const offset = Number(params.get("t") ?? 7);
 const seed = Number(params.get("seed") ?? 1);
+const progress = readDesignStage({
+  designStage: { stage: params.get("step"), change: params.get("change") === "1" }
+});
 
 document.documentElement.dataset.theme = mode;
 document.body.style.cssText = `margin:0;height:100vh;background:${paletteFor(mode).windowBackground};font-family:system-ui,sans-serif`;
@@ -84,6 +88,7 @@ function PageDemo(): JSX.Element {
         working: step < 3,
         step: step === 0 ? "Planning the layout" : "Writing index.html",
         startedAt: Date.now() - 12_000,
+        progress,
         chars: step === 0 ? null : 3000,
         source: null
       }}
@@ -113,6 +118,7 @@ function Harness(): JSX.Element {
         mode={mode}
         caption="Writing index.html"
         startedAt={Date.now() - 12_000}
+        progress={progress}
         source={state === "source" ? SOURCE : null}
         chars={state === "source" ? SOURCE.chars : null}
         seed={seed}

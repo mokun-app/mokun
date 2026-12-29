@@ -28,6 +28,7 @@ const DELTA_FIELDS: Record<
   groups: Array.isArray,
   filesChanged: isRecord,
   deliverableFiles: Array.isArray,
+  designStage: isRecord,
   bodiesDeferred: (value) => typeof value === "boolean"
 };
 

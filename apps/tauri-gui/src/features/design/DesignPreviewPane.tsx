@@ -26,7 +26,9 @@ import { EmptyState } from "../../ui/primitives/EmptyState.js";
 import type { DesignMotionTransport } from "../../domain/design-motion.js";
 import { DesignMotionBar } from "./DesignMotionBar.js";
 import type { DraftSource } from "./design-generating-source-flow.js";
-import { DesignGeneratingStage } from "./DesignGeneratingStage.js";
+import { DesignStageOverlay } from "./DesignStageOverlay.js";
+import { DesignProgressStrip } from "./DesignProgressSteps.js";
+import type { DesignStage } from "../../domain/design-progress.js";
 import { DesignPagePanelDock, type DesignPanelDock } from "./DesignPagePanel.js";
 import { BoardZoomLayer } from "./BoardZoomLayer.js";
 import { DesignBoardPath, type DesignBoardPathProps } from "./DesignBoardPath.js";
@@ -45,6 +47,8 @@ export interface DesignGeneratingFacts {
   step: string | null;
   /** When the turn began (ms since the epoch); null when unknown. */
   startedAt: number | null;
+  /** Which of the three steps the turn is in; absent or null when the runtime says none. */
+  progress?: DesignStage | null;
   /** Characters of the page written so far; null when the runtime does not say. */
   chars: number | null;
   /** The end of the page source being streamed; null until the runtime answers or when it cannot. */
@@ -104,7 +108,9 @@ function PageBody(
     onCurrent: (current: boolean) => void;
   }
 ): JSX.Element {
-  const { frame } = props;
+  const { frame, generating } = props;
+  // Once the page is up the steps stand above it, never over its own controls.
+  const steps = props.pageUp && generating?.working ? (generating.progress ?? null) : null;
   return (
     // The frame keeps its place whether or not a side panel or the transport stands beside it, so neither reloads the page.
     <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, minWidth: 0 }}>
@@ -112,11 +118,18 @@ function PageBody(
         <div
           style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, minWidth: 0 }}
         >
+          {steps ? (
+            <DesignProgressStrip
+              mode={props.mode}
+              progress={steps}
+              startedAt={generating?.startedAt ?? null}
+            />
+          ) : null}
           {/* The stage has its own status until the page is on screen. */}
           <DesignPreviewFrame
             mode={props.mode}
             {...frame}
-            drafting={frame.drafting === true && props.pageUp}
+            drafting={frame.drafting === true && props.pageUp && !steps}
             onUp={props.onUp}
             onCurrent={props.onCurrent}
           />
@@ -282,14 +295,7 @@ export function DesignPreviewPane(props: DesignPreviewPaneProps): JSX.Element {
           >
             {body}
             {props.status ?? null}
-            {stage.mounted && props.generating ? (
-              <DesignGeneratingStage
-                mode={mode}
-                {...props.generating}
-                caption={props.generating.step}
-                leaving={stage.leaving}
-              />
-            ) : null}
+            <DesignStageOverlay mode={mode} generating={props.generating} stage={stage} />
           </div>
           {dock?.shown ? <DesignPagePanelDock mode={mode} dock={dock} rowWidth={rowWidth} /> : null}
         </div>

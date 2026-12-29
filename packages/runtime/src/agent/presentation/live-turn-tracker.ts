@@ -3,6 +3,7 @@ import { buildThinkingPresentation } from "./build-thinking-presentation.js";
 import { buildToolPresentation } from "./build-tool-presentation.js";
 import type { DisplayPhrase } from "../../contracts/presentation-types.js";
 import type { StepTarget } from "./resolve-step-target.js";
+import type { DesignStageSource } from "../../contracts/design-stage-types.js";
 import { buildFilesChangedSummary, withDiffCounts } from "./build-files-changed-summary.js";
 import { foldBrowserSteps, runningBrowserFacts } from "./browser-step-card.js";
 import { turnCollapseFields } from "./build-turn-collapse-summary.js";
@@ -68,7 +69,8 @@ export class LiveTurnTracker {
    */
   constructor(
     private readonly transcriptSeed?: () => readonly LiveTurnSeedEntry[],
-    private readonly activeTodo?: () => TurnStepTodo | undefined
+    private readonly activeTodo?: () => TurnStepTodo | undefined,
+    private readonly designStage?: DesignStageSource
   ) {}
 
   private todoStamp(): { todo: TurnStepTodo } | Record<string, never> {
@@ -139,6 +141,7 @@ export class LiveTurnTracker {
       turnId: this.turnId,
       steps: foldBrowserSteps(this.steps),
       startedAt: this.startedAt,
+      ...this.designStage?.(this.steps),
       ...collapse,
       ...(groups ? { groups } : {}),
       ...(filesChanged ? { filesChanged } : {})

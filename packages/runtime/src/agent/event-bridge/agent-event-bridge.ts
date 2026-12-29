@@ -28,6 +28,7 @@ import { LiveTurnTracker, type LiveTurnPresentation } from "../presentation/inde
 import { activeStepTodo } from "../presentation/live-step-fields.js";
 import type { AttachmentCitationSource } from "../presentation/formatters/attachment-citations.js";
 import { childDraftCallId, type DesignPageDraft } from "../design-page-draft.js";
+import type { DesignStageLatch } from "../design-stage.js";
 import type { SubAgentRunPresentation } from "../../contracts/presentation-types.js";
 
 export type { ServingContextInputs } from "./event-bridge-telemetry.js";
@@ -71,10 +72,16 @@ export class AgentEventBridge {
     () => {
       const { todos, activeTodoObligationEpochId } = this.store.getState();
       return activeStepTodo(todos, activeTodoObligationEpochId);
+    },
+    (steps) => {
+      const designStage = this.designStage?.current(steps);
+      return designStage ? { designStage } : {};
     }
   );
   /** Draft of the design page a streaming write is producing; null until a send binds one. */
   designDraft: DesignPageDraft | null = null;
+  /** The design step of this submit; null outside a design project. */
+  designStage: DesignStageLatch | null = null;
   /** The holder keys of the streaming writes each running sub-agent's steps carry. */
   private readonly childDraftCallIds = new Map<string, ReadonlySet<string>>();
   /** Citable attachments of the current submit (`[A1]` → numbered source). */
@@ -118,7 +125,8 @@ export class AgentEventBridge {
       .map((step) => childDraftCallId(childId, step.id));
     if (ids.length > 0) this.childDraftCallIds.set(childId, new Set(ids));
     else this.childDraftCallIds.delete(childId);
-    this.releaseSettledDesignDrafts(this.liveTurnTracker.getPresentation());
+    if (ids.length > 0 && this.designStage?.notePageDraft()) this.syncLiveTurnPresentation();
+    else this.releaseSettledDesignDrafts(this.liveTurnTracker.getPresentation());
   }
 
   /** The run a sub-agent tool call started or addressed rides on its transcript row and rail step. */

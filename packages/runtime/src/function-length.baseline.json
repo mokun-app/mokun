@@ -232,7 +232,6 @@
   "apps/tauri-gui/src/features/design/DesignEditColor.tsx#DesignEditColor": 116,
   "apps/tauri-gui/src/features/design/DesignFolderActions.tsx#useDesignFolderMenus": 125,
   "apps/tauri-gui/src/features/design/DesignFolderRow.tsx#DesignFolderRow": 101,
-  "apps/tauri-gui/src/features/design/DesignGeneratingStage.tsx#DesignGeneratingStage": 90,
   "apps/tauri-gui/src/features/design/DesignHandOffDialog.tsx#ChatSide": 83,
   "apps/tauri-gui/src/features/design/DesignHandoffPicker.tsx#DesignHandoffPicker": 97,
   "apps/tauri-gui/src/features/design/DesignLibrary.tsx#DesignLibrary": 214,

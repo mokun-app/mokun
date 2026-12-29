@@ -13,6 +13,12 @@ import {
   type DesignFirstVisibleDraft
 } from "../design-page-draft.js";
 import { designMomentEvent } from "../../design/design-moments.js";
+import { listProjectArtifactPreviews } from "../../chat/chat-artifact-previews.js";
+import {
+  chatProjectWithManifest,
+  readDesignProjectFact
+} from "../../tools/artifact/page-medium.js";
+import { DesignStageLatch } from "../design-stage.js";
 
 /**
  * A session's live page draft (served by the design view), bound to its store.
@@ -32,6 +38,15 @@ export function bindPageDraft(
   });
   bindDesignDraft(store, draft);
   return draft;
+}
+
+/** The design step of a submit in a design project's chat; null elsewhere. */
+function designStageOf(workspaceRoot: string, isChatSurface: boolean): DesignStageLatch | null {
+  if (!isChatSurface || !readDesignProjectFact(workspaceRoot)) return null;
+  const project = chatProjectWithManifest(workspaceRoot);
+  if (!project) return null;
+  const { units } = listProjectArtifactPreviews(project);
+  return new DesignStageLatch(workspaceRoot, units.length > 0);
 }
 
 export type BridgeHost = Pick<
@@ -95,6 +110,7 @@ export function attachEventBridge(
       )
     )
   );
+  eventBridge.designStage = designStageOf(host.deps.workspaceRoot, isChatSurface);
   host.setEventBridge(eventBridge);
   eventBridge.attach();
 

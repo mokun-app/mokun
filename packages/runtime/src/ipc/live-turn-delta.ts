@@ -32,6 +32,7 @@ const SAME_FIELD: Record<FieldKey, (a: unknown, b: unknown) => boolean> = {
   groups: Object.is,
   filesChanged: Object.is,
   deliverableFiles: sameContent,
+  designStage: Object.is,
   bodiesDeferred: Object.is
 };
 

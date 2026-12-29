@@ -3,6 +3,7 @@
  * Runtime emits these fields once; Swift renders without re-parsing glyph strings.
  */
 
+import type { DesignStagePresentation } from "./design-stage-types.js";
 import type { StepDetail } from "./step-detail-types.js";
 import type { TurnGroup, TurnStepTodo } from "./turn-group-types.js";
 
@@ -372,6 +373,7 @@ export interface LiveTurnPresentation {
   turnId: string;
   steps: TurnStepSnapshot[];
   startedAt: number;
+  designStage?: DesignStagePresentation;
   /** The turn's step groups (`buildTurnGroups`): clients render them, never re-derive them. */
   groups?: TurnGroup[];
   /** One-line Claude/Cursor-style collapse header once the turn finishes. */

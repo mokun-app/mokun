@@ -25,6 +25,7 @@ function handleGenericToolCall(bridge: AgentEventBridge, callEvent: ToolCallAgen
   if (callEvent.toolCallId) {
     bridge.toolCallArgs.set(callEvent.toolCallId, parsedArgs);
   }
+  const staged = bridge.designStage?.noteToolCall(callEvent.toolName, parsedArgs) === true;
   const alreadyPreviewed =
     (callEvent.toolCallId && bridge.streamedToolCallPreviews.has(callEvent.toolCallId)) ||
     bridge.streamedToolCallPreviews.has(`${callEvent.toolName}:${callEvent.arguments ?? ""}`);
@@ -77,7 +78,7 @@ function handleGenericToolCall(bridge: AgentEventBridge, callEvent: ToolCallAgen
     bridge.designDraft?.end(callEvent.toolCallId);
     const streamEnded = bridge.liveTurnTracker.endArgumentStream(callEvent.toolCallId);
     const targeted = markStepTarget(bridge, callEvent.toolCallId, callEvent.toolName, parsedArgs);
-    if (streamEnded || targeted) bridge.syncLiveTurnPresentation();
+    if (streamEnded || targeted || staged) bridge.syncLiveTurnPresentation();
   }
   bridge.store.setActiveTool(callEvent.toolName, callEvent.toolCallId ?? null);
 }
