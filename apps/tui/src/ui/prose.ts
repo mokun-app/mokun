@@ -15,6 +15,16 @@ const theme: MarkdownTheme = {
   codeBlockBorder: () => FENCE
 };
 
+const asIs = (text: string): string => text;
+/** A thought stays behind the answer: its words keep their weight and lose the accent. */
+const quietTheme: MarkdownTheme = {
+  ...theme,
+  heading: paint.bold,
+  link: asIs,
+  code: asIs,
+  listBullet: asIs
+};
+
 /** Takes the fences out of drawn rows and marks what stands between them. */
 export function codeRows(drawn: readonly string[]): Row[] {
   const rows: Row[] = [];
@@ -53,12 +63,14 @@ export class Prose {
     const text = markdown.replace(/\[([^\]]+)\]\((?:<file:\/\/[^>]*>|file:\/\/[^)]*)\)/g, "$1");
     let block = this.blocks.get(key);
     if (!block) {
-      block = new Markdown(text, 0, 0, this.theme, quiet ? { color: paint.muted } : undefined);
+      block = new Markdown(text, 0, 0, quiet ? quietTheme : this.theme);
       this.blocks.set(key, block);
     } else {
       block.setText(text);
     }
-    return codeRows(block.render(width));
+    const rows = codeRows(block.render(width));
+    // Over the drawn rows, since pi-tui gives code and tables no default style.
+    return quiet ? rows.map((row) => ({ ...row, text: paint.mutedBeneath(row.text) })) : rows;
   }
 }
 

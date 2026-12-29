@@ -61,6 +61,26 @@ const TODOS = [
   { content: "Summarise the findings", status: "pending" }
 ];
 
+/** A thought with everything a model puts into one. */
+const THOUGHT = `The harbour table lists two tides, and only one of them fits the ferry.
+
+- **Early**: the water is low, so the ramp is too steep.
+- *Late*: \`depth(18)\` says it works.
+
+| tide | depth |
+| --- | --- |
+| early | 1.2 m |
+
+    ramp = depth - keel
+
+\`\`\`ts
+const depth = (hour: number) => table[hour] ?? 0;
+\`\`\`
+
+So I compare both once more and look at what the crew wrote down about the wind that day.
+
+`;
+
 /** The other scripted turns, picked by a word in the request. */
 function scene(messages, tools) {
   const users = messages.filter((m) => m.role === "user").map((m) => JSON.stringify(m.content));
@@ -79,6 +99,9 @@ function scene(messages, tools) {
   if (users.some((text) => /\baskme\b/.test(text))) {
     if (tail("askme") === 0) return call(tools, "request_user_input", { questions: QUESTIONS });
     return { text: "Thanks, I will go with that." };
+  }
+  if (users.some((text) => /\bponder\b/.test(text))) {
+    return { think: THOUGHT, text: "It is the second tide." };
   }
   if (users.some((text) => /\bcrew\b/.test(text))) {
     const done = tail("crew");
@@ -167,7 +190,11 @@ createServer((req, res) => {
       await pause(300);
       const message = toolCall
         ? { role: "assistant", content: null, tool_calls: [toolCall] }
-        : { role: "assistant", content: step.text ?? answer };
+        : {
+            role: "assistant",
+            content: step.text ?? answer,
+            ...(step.think ? { reasoning_content: step.think } : {})
+          };
       res.setHeader("content-type", "application/json");
       res.end(
         JSON.stringify({
@@ -181,6 +208,10 @@ createServer((req, res) => {
       res.write(chunk({ role: "assistant", tool_calls: [{ index: 0, ...toolCall }] }));
       res.write(chunk({}, "tool_calls"));
     } else {
+      for (const piece of (step.think ?? "").match(/[\s\S]{1,24}/g) ?? []) {
+        res.write(chunk({ reasoning_content: piece }));
+        await pause(8);
+      }
       for (const piece of story ? [step.text] : (step.text ?? answer).match(/[\s\S]{1,8}/g)) {
         res.write(chunk({ content: piece }));
         await pause(8);

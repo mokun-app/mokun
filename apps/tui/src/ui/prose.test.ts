@@ -1,8 +1,10 @@
 import { stripVTControlCharacters } from "node:util";
 
+import { resetCapabilitiesCache, setCapabilities } from "@earendil-works/pi-tui";
 import { describe, expect, it } from "vitest";
 
 import { flatRows, Prose } from "./prose.js";
+import { followTerminal, paint } from "./theme.js";
 
 const rowsOf = (markdown: string, width = 40) =>
   new Prose()
@@ -41,5 +43,25 @@ describe("Prose", () => {
   it("gives plain rows where the code has no ground of its own", () => {
     const rows = new Prose().rows("a", "```\nx\n```", 20);
     expect(flatRows(rows).map((row) => stripVTControlCharacters(row).trim())).toEqual(["x"]);
+  });
+
+  it.each([
+    ["an open code block", "So:\n\n```ts\nconst tide = 2;\n\nand on it goes"],
+    ["indented text", "So:\n\n    ramp = depth - keel"],
+    ["marks and inline code", "- **Late**: `depth(18)` says [so](https://tide.example)"],
+    ["a table", "| tide | depth |\n| --- | --- |\n| early | 1.2 m |"]
+  ])("keeps %s in a thought as quiet as the rest", (_name, markdown) => {
+    setCapabilities({ images: null, trueColor: true, hyperlinks: false });
+    followTerminal({ background: { r: 30, g: 29, b: 28 }, foreground: { r: 235, g: 233, b: 229 } });
+    const [quiet, plain] = paint.muted("·").split("·") as [string, string];
+    const rows = flatRows(new Prose().rows("a", markdown, 40, true)).filter((row) => row.trim());
+    followTerminal({});
+    resetCapabilitiesCache();
+    expect(quiet).not.toBe("");
+    for (const row of rows) {
+      expect(row.startsWith(quiet), row).toBe(true);
+      expect(new Set(row.match(/\u001b\[38;[\d;]*m/g)), row).toEqual(new Set([quiet]));
+      expect(row.slice(0, -plain.length).replaceAll(plain + quiet, "")).not.toContain(plain);
+    }
   });
 });

@@ -53,14 +53,14 @@ export function inSyntaxColor(text: string, value: string, attributes: TextStyle
 
 /** Quiet text without a known ground is left to the terminal's own dimming. */
 const quiet = (of: () => Color | null) => painter(() => styleOf("fg", of()) ?? { dim: true });
-/** A ground that goes on behind parts of the text which bring one of their own. */
-const ground = (of: () => Color | null) => {
-  const under = painter(() => styleOf("bg", of()) ?? {});
-  return (text: string): string => {
-    const [open = "", close = ""] = under("·").split("·");
+/** A style that goes on behind parts of the text which bring one of their own. */
+const beneath =
+  (style: (text: string) => string) =>
+  (text: string): string => {
+    const [open = "", close = ""] = style("·").split("·");
     return open ? open + text.replaceAll(close, close + open) + close : text;
   };
-};
+const ground = (of: () => Color | null) => beneath(painter(() => styleOf("bg", of()) ?? {}));
 
 export const paint = {
   /** Shapes: the wordmark, bars and dots. */
@@ -71,7 +71,11 @@ export const paint = {
   danger: painter(() => ({ fg: scheme.danger })),
   warning: painter(() => ({ fg: scheme.warning })),
   muted: quiet(() => scheme.muted),
+  /** The same for drawn text: what has no colour of its own turns quiet. */
+  mutedBeneath: beneath(quiet(() => scheme.muted)),
   faint: quiet(() => scheme.faint),
+  /** From quiet text up to the terminal's own, for a light that passes through a line. */
+  sheen: [0, 1, 2, 3].map((level) => quiet(() => scheme.sheen?.[level] ?? null)),
   bold: painter(() => ({ bold: true })),
   italic: painter(() => ({ italic: true })),
   inverse: painter(() => ({ inverse: true })),
@@ -84,7 +88,7 @@ export const paint = {
   sideEdge: painter(() => styleOf("fg", scheme.side) ?? {}),
   added: ground(() => scheme.added),
   removed: ground(() => scheme.removed),
-  selected: painter(() => ({ ...styleOf("bg", scheme.selected), bold: true }))
+  selected: ground(() => scheme.selected)
 };
 
 export const markdownTheme: MarkdownTheme = {

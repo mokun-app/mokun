@@ -40,6 +40,8 @@ export interface Scheme {
   /** Null where the terminal said nothing: a guessed ground could swallow its text. */
   muted: Color | null;
   faint: Color | null;
+  /** Steps from quiet text to the terminal's own. */
+  sheen: readonly Color[] | null;
   band: Color | null;
   selected: Color | null;
   /** The sidebar's own ground, a shade off the chat's. */
@@ -94,6 +96,7 @@ const UNKNOWN: Scheme = {
   warning: indexedColor(3),
   muted: null,
   faint: null,
+  sheen: null,
   band: null,
   selected: null,
   side: null,
@@ -125,6 +128,7 @@ export function schemeFor({ background, foreground }: TerminalColors): Scheme {
   const reads = (least: number) => (color: Color) =>
     Math.min(...[ground, band, side].map((under) => contrast(color, under))) >= least;
   const text = (color: Color): Color => until(color, pole, reads(CONTRAST.text));
+  const muted = until(mix(ink, ground, 0.4), ink, reads(CONTRAST.quiet));
   return {
     legible: text,
     light,
@@ -136,7 +140,8 @@ export function schemeFor({ background, foreground }: TerminalColors): Scheme {
     success: text(parseColor(palette.success)),
     danger: text(parseColor(palette.danger)),
     warning: text(parseColor(palette.warning)),
-    muted: until(mix(ink, ground, 0.4), ink, reads(CONTRAST.quiet)),
+    muted,
+    sheen: [0.25, 0.5, 0.75, 1].map((share) => mix(muted, ink, share)),
     faint: mix(ink, ground, 0.72),
     band,
     selected: tint(0.26),

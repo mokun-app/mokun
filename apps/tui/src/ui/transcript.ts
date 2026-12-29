@@ -18,7 +18,6 @@ import {
   resolveRailRun
 } from "../../../tauri-gui/src/domain/sub-agent-runs.js";
 import { readActiveSubAgents } from "../../../tauri-gui/src/domain/sub-agents.js";
-import { uiText } from "../../../tauri-gui/src/i18n/ui-text.js";
 
 import type { Folds } from "./folds.js";
 import { band, codeRow, INSET, inset } from "./grid.js";
@@ -26,7 +25,8 @@ import { fit, wrap } from "./lines.js";
 import { Pointer } from "./pointer.js";
 import { flatRows, Prose } from "./prose.js";
 import { plainRows, stacked, type Row } from "./rows.js";
-import { liveMark } from "./spinner.js";
+import { shimmer, spinner } from "./spinner.js";
+import { waitingWords } from "./waiting.js";
 import { StepDetails } from "./step-details.js";
 import { createHighlighter } from "./syntax.js";
 import { agentKey, type OpenAgent } from "./sub-agent.js";
@@ -199,7 +199,8 @@ export class Transcript implements Component {
 
   private liveRows(turn: TurnPresentationView | null, width: number): Row[] {
     const { streamingText, streamingReasoning, scalars } = this.source.view().stream;
-    if (scalars.generating !== true && !turn && !streamingText) {
+    const compacting = scalars.generationPhase === "compacting";
+    if (scalars.generating !== true && !turn && !streamingText && !compacting) {
       this.streamed.clear();
       return [];
     }
@@ -213,9 +214,12 @@ export class Transcript implements Component {
     const blocks = this.rail(rail, working, context);
     if (streamingText) blocks.push(context.prose("streaming", streamingText));
     // A group that runs says so itself; after prose, or before the first step, nothing else does.
-    if (working && (!rail.steps.length || rail.steps.at(-1)!.kind === "answer")) {
-      const label = paint.muted(uiText("chat.turn.working"));
-      blocks.push(plainRows([`${liveMark(context.waiting, context.now)} ${label}`]));
+    const shown = rail.steps.length > 0 && rail.steps.at(-1)!.kind !== "answer";
+    const words = waitingWords(this.source.view().stream, shown, context.now);
+    if (words) {
+      blocks.push(
+        plainRows([fit(`${spinner(context.now)} ${shimmer(words, context.now)}`, width)])
+      );
     }
     return placed(blocks, width);
   }
