@@ -12,10 +12,10 @@
  */
 
 import {
-  DESIGN_DRAFTING_RULE,
   designProjectSummaryLine,
   type DesignProjectFact
 } from "../tools/artifact/design-project.js";
+import { PAGE_DRAFTING_RULE } from "../design/page-drafting-rule.js";
 import { trimTrailing } from "../utils/char-trim.js";
 import { designProjectSentinel } from "../contracts/design-project-sentinel.js";
 
@@ -50,7 +50,7 @@ export function chatWorkspaceSummaryHead(input: ChatWorkspaceSummaryHead): strin
     ...(input.design
       ? [
           designProjectSummaryLine(input.design),
-          DESIGN_DRAFTING_RULE,
+          PAGE_DRAFTING_RULE,
           designProjectSentinel(input.design.outputType)
         ]
       : []),

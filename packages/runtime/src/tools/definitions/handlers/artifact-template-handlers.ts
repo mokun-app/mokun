@@ -32,7 +32,7 @@ export function handleGetArtifactCraft(
   return JSON.stringify(
     buildArtifactCraftToolResult(
       requested ?? (args.list === true ? "list" : undefined),
-      unofferedTools ? { unofferedTools } : {}
+      unofferedTools ? { unofferedTools, draftingRuleTold: true } : {}
     )
   );
 }

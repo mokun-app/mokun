@@ -15,6 +15,7 @@ import {
   PLANNER_CRAFT_DOCTRINE,
   TRACKER_CRAFT_DOCTRINE
 } from "./artifact-craft-page-doctrine.js";
+import { PAGE_DRAFTING_RULE } from "./page-drafting-rule.js";
 import { EDIT_DOCUMENT_CRAFT_DOCTRINE } from "../tools/definitions/edit-op-signatures.js";
 import { WHITEBOARD_CRAFT_DOCTRINE } from "../whiteboard/whiteboard-craft.js";
 
@@ -229,6 +230,16 @@ const DOCTRINE: Record<ArtifactCraftFamily, string> = {
   ...CRAFT_DOCTRINE
 };
 
+/** The families whose artifact is an HTML page the model writes itself. */
+const HAND_WRITTEN_PAGES: ReadonlySet<ArtifactCraftFamily> = new Set([
+  "dashboard",
+  "planner",
+  "tracker",
+  "html_presentation",
+  "interactive_page",
+  "print_page"
+]);
+
 /** A family whose doctrine documents a Mokun renderer's spec. */
 export function isSpecRendererCraftFamily(family: ArtifactCraftFamily): boolean {
   return family in SPEC_RENDERER_DOCTRINE;
@@ -253,6 +264,8 @@ export function normalizeArtifactCraftFamily(
 export interface ArtifactCraftSurface {
   /** Chat catalog tools this session does not offer — doctrine lines naming one are dropped. */
   unofferedTools?: ReadonlySet<string>;
+  /** The session was told `PAGE_DRAFTING_RULE` with its project: it is not said twice. */
+  draftingRuleTold?: boolean;
 }
 
 /**
@@ -309,6 +322,7 @@ export function buildArtifactCraftToolResult(
   success: boolean;
   family?: ArtifactCraftFamily;
   families?: Array<{ id: ArtifactCraftFamily; title: string }>;
+  drafting?: string;
   craft?: string;
   error?: string;
   message: string;
@@ -350,6 +364,10 @@ export function buildArtifactCraftToolResult(
   return {
     success: true,
     family,
+    // Ahead of the craft: it governs the first write.
+    ...(HAND_WRITTEN_PAGES.has(family) && !surface.draftingRuleTold
+      ? { drafting: PAGE_DRAFTING_RULE }
+      : {}),
     craft: getArtifactCraftDoctrine(family, surface),
     message: `Artifact craft doctrine for ${family}. Apply these principles when building the page or spec; do not paste this as page copy.`
   };

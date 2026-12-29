@@ -374,7 +374,7 @@ describe("Swift client boundary inventory (Phase 2)", () => {
       "Views/Chat/MarkdownRichBlocks.swift": { count: 1, reason: "code lines" },
       "Views/Chat/MarkdownTableBlock.swift": {
         count: 1,
-        reason: "table body, fades through horizontalStripFade (wheel stays with the chat)"
+        reason: "table body, fades through scrollEdgeFade (wheel stays with the chat)"
       },
       "Views/Chat/MermaidBlock.swift": { count: 1, reason: "diagram with drag-pan and own fade" },
       "Views/Chat/ChatCanvasRendererViews.swift": { count: 2, reason: "2D table / image canvas" },

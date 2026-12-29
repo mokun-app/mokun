@@ -6,6 +6,7 @@ import {
   isSpecRendererCraftFamily,
   normalizeArtifactCraftFamily
 } from "./artifact-craft-policy.js";
+import { PAGE_DRAFTING_RULE } from "./page-drafting-rule.js";
 import { designSkillsServeChat } from "../agent/policy/harness-strictness.js";
 import type { ServingClass } from "../contracts/task-shape.js";
 import type { OpenedSkill } from "../skills/types.js";
@@ -169,6 +170,7 @@ export function buildMediumEntryResult(input: MediumEntryInput): Record<string, 
     // Ahead of the instructions, so it is read before the first write: an
     // unmarked page is judged by the app-page rubric instead of the medium's.
     marker: `Open every page of this medium with <html lang="…" ${PAGE_MEDIUM_ATTRIBUTE}="${medium}">`,
+    drafting: PAGE_DRAFTING_RULE,
     instructions: fitted.text,
     ...(fitted.cut
       ? {

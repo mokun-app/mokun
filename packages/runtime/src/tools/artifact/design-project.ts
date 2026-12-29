@@ -259,17 +259,6 @@ function originLine(origin: LineageSource | undefined): string {
 }
 
 /**
- * How a design is drafted, told with the project and so before any skill is read: a model that composes the
- * page in its thinking writes it twice, and the preview stays empty meanwhile. One sentence saying so did not
- * change that; the four points do.
- */
-export const DESIGN_DRAFTING_RULE = `Design on the page, not in your head. The preview shows every write, and the render check and a screenshot tell you more than any calculation.
-- Decide the direction in a few lines, then write. Never compose markup, styles or scripts in your thinking: what you would draft there goes straight into the file.
-- Write the page in parts: head, tokens and the first screen or slide first, then one section, screen or slide per call. The first part is on the page before you plan the last one.
-- Do not work out text widths, line breaks, contrast or positions by hand: write, look at the screenshot, correct what is wrong.
-- Read only the guide files the next step needs, several in one call.`;
-
-/**
  * The design line of the chat workspace summary. Stable per project, so it
  * sits in the prefix without per-turn bytes; the design system itself arrives
  * through the `mokun/design-system` context source.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PAGE_DRAFTING_RULE } from "./page-drafting-rule.js";
 import { DESIGN_OUTPUT_TYPES } from "../contracts/design-output-type.js";
 import {
   ARTIFACT_CRAFT_FAMILIES,
@@ -100,6 +101,24 @@ describe("artifact craft policy", () => {
     const unknown = buildArtifactCraftToolResult("spreadsheet");
     expect(unknown.success).toBe(false);
     expect(unknown.error).toContain("Unknown craft family");
+  });
+
+  it("tells how to draft with every hand-written page, once per session", () => {
+    const told = ARTIFACT_CRAFT_FAMILIES.filter(
+      (family) => buildArtifactCraftToolResult(family).drafting === PAGE_DRAFTING_RULE
+    );
+    expect(told).toEqual([
+      "dashboard",
+      "planner",
+      "tracker",
+      "html_presentation",
+      "interactive_page",
+      "print_page"
+    ]);
+    // A design project was told with its workspace summary.
+    expect(
+      buildArtifactCraftToolResult("dashboard", { draftingRuleTold: true }).drafting
+    ).toBeUndefined();
   });
 
   it("serves each doctrine from its owner module", () => {
