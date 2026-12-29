@@ -160,7 +160,7 @@ const en = {
       },
       acceptEdits: {
         label: "Accept edits",
-        help: "File edits and sandboxed commands run; riskier actions ask"
+        help: "File edits, deletes and sandboxed commands run; riskier actions ask"
       },
       fullAuto: {
         label: "Full auto",
@@ -1107,7 +1107,7 @@ export const app: SectionCatalogs<typeof en> = {
         },
         acceptEdits: {
           label: "Änderungen annehmen",
-          help: "Dateiänderungen und Befehle in der Sandbox laufen; Riskanteres fragt nach"
+          help: "Dateiänderungen, Löschungen und Befehle in der Sandbox laufen; Riskanteres fragt nach"
         },
         fullAuto: {
           label: "Vollautomatisch",
@@ -2054,7 +2054,7 @@ export const app: SectionCatalogs<typeof en> = {
         },
         acceptEdits: {
           label: "Aceptar ediciones",
-          help: "Las ediciones y los comandos en la sandbox se ejecutan; lo más arriesgado pregunta"
+          help: "Las ediciones, las eliminaciones y los comandos en la sandbox se ejecutan; lo más arriesgado pregunta"
         },
         fullAuto: {
           label: "Automático total",
@@ -3029,7 +3029,7 @@ export const app: SectionCatalogs<typeof en> = {
         },
         acceptEdits: {
           label: "Accepter les modifications",
-          help: "Les modifications et les commandes en bac à sable s’exécutent ; le plus risqué demande"
+          help: "Les modifications, les suppressions et les commandes en bac à sable s’exécutent ; le plus risqué demande"
         },
         fullAuto: {
           label: "Entièrement automatique",
@@ -4008,7 +4008,7 @@ export const app: SectionCatalogs<typeof en> = {
         },
         acceptEdits: {
           label: "接受编辑",
-          help: "文件编辑和沙盒内命令直接执行；风险更高的操作会询问"
+          help: "文件编辑、删除和沙盒内命令直接执行；风险更高的操作会询问"
         },
         fullAuto: {
           label: "全自动",
@@ -4915,7 +4915,7 @@ export const app: SectionCatalogs<typeof en> = {
         },
         acceptEdits: {
           label: "編集を許可",
-          help: "編集とサンドボックス内のコマンドは実行し、リスクの高い操作は確認します"
+          help: "編集、削除、サンドボックス内のコマンドは実行し、リスクの高い操作は確認します"
         },
         fullAuto: {
           label: "全自動",

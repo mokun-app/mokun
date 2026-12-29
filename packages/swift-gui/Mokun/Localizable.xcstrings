@@ -70801,36 +70801,36 @@
         }
       }
     },
-    "File edits and sandboxed commands run; riskier actions ask" : {
+    "File edits, deletes and sandboxed commands run; riskier actions ask" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dateiänderungen und Befehle in der Sandbox laufen; Riskanteres fragt nach"
+            "value" : "Dateiänderungen, Löschungen und Befehle in der Sandbox laufen; Riskanteres fragt nach"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las ediciones y los comandos en la sandbox se ejecutan; lo más arriesgado pregunta"
+            "value" : "Las ediciones, las eliminaciones y los comandos en la sandbox se ejecutan; lo más arriesgado pregunta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les modifications et les commandes en bac à sable s’exécutent ; le plus risqué demande"
+            "value" : "Les modifications, les suppressions et les commandes en bac à sable s’exécutent ; le plus risqué demande"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "編集とサンドボックス内のコマンドは実行し、リスクの高い操作は確認します"
+            "value" : "編集、削除、サンドボックス内のコマンドは実行し、リスクの高い操作は確認します"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文件编辑和沙盒内命令直接执行；风险更高的操作会询问"
+            "value" : "文件编辑、删除和沙盒内命令直接执行；风险更高的操作会询问"
           }
         }
       }

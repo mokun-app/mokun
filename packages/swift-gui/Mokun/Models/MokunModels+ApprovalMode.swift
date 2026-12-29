@@ -39,7 +39,7 @@ enum ApprovalMode: String, CaseIterable, Codable, Identifiable {
     var subtitle: String {
         switch self {
         case .ask: return String(localized: "Every file edit asks for approval first")
-        case .acceptEdits: return String(localized: "File edits and sandboxed commands run; riskier actions ask")
+        case .acceptEdits: return String(localized: "File edits, deletes and sandboxed commands run; riskier actions ask")
         case .fullAuto: return String(localized: "Runs without dialogs; destructive or secret commands still ask")
         case .plan: return String(localized: "Read-only — the agent answers with a plan, changes nothing")
         }
