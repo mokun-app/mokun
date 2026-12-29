@@ -33,6 +33,7 @@ import { devServersOfSession } from "../../../tools/browser-pane/browser-pane-de
 import { runDesignPageAssetsCheck } from "../../../design/design-system-page-assets.js";
 import { runStarterCopyCheck } from "../../../design/design-starter-copy-check.js";
 import { runSelectionWriteScopeCheck } from "../../../design/design-selection-write-scope.js";
+import { markCommentsCarriedOut } from "../../../chat/artifact-comments-carried.js";
 
 /**
  * Are a design project's linked design-system files next to the page? Traced;
@@ -303,6 +304,12 @@ export async function applyPostWriteVerification(
   const { loopCtx, isCodeMode, registryToolNames } = ctx;
 
   checkSelectionWriteScope(ctx, successfulWrites);
+  markCommentsCarriedOut({
+    workspaceRoot: ctx.workspaceRoot,
+    writes: successfulWrites,
+    selections: ctx.loopCtx.designSelections,
+    readPreImage: ctx.preRunTree?.currentRunPreImageText?.bind(ctx.preRunTree)
+  });
   // A batch that only wrote scratch under .mokun/tmp/ changed no project source.
   if (successfulWrites.every((write) => isHarnessScratchPath(write.path))) return;
 

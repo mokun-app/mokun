@@ -17,6 +17,8 @@ export interface ArtifactComment<Anchor> {
   excluded?: boolean;
   /** When it went to Mokun — sent comments are not sent again. */
   sentAt?: string;
+  /** Stamp of the page before the change that carried the comment out; only while the runtime resolved it. */
+  doneFrom?: string;
   /** A motion page's moment the pin was placed at, in seconds (the film's time); absent on every other comment. */
   at?: number;
   /** The motion scene at or before `at`; only with `at`. */
@@ -53,6 +55,8 @@ export function patchArtifactComment<C extends ArtifactComment<unknown>>(
 ): C {
   const next: C = { ...item, ...patch };
   if (next.resolved !== true) delete next.resolved;
+  // A state the user sets is theirs; the runtime's undo watch ends with it.
+  if (patch.resolved !== undefined) delete next.doneFrom;
   if (next.excluded !== true) delete next.excluded;
   return next;
 }

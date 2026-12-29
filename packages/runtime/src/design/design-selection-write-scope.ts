@@ -194,7 +194,7 @@ function noticeFor(
   );
 }
 
-function sameFile(left: string, right: string): boolean {
+export function sameFile(left: string, right: string): boolean {
   const real = (file: string): string => {
     try {
       return realpathSync.native(file);

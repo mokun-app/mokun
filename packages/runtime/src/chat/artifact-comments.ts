@@ -62,7 +62,9 @@ export type ArtifactCommentOp =
   | { op: "add"; anchor: unknown; text?: string; at?: number; scene?: string }
   | { op: "update"; id: string; text?: string; resolved?: boolean; excluded?: boolean }
   | { op: "remove"; id: string }
-  | { op: "mark_sent"; ids: string[] };
+  | { op: "mark_sent"; ids: string[] }
+  /** Runtime only (no client op parses to it): a turn's change carried these out. */
+  | { op: "mark_done"; ids: string[]; from: string };
 
 /** Dump-size limits (Latin-character equivalents), not window budgets. */
 const LIMITS = { comments: 200, textChars: 4_000, selectorChars: 600, labelChars: 120 };
@@ -156,7 +158,8 @@ function normalizeComment(raw: unknown): HtmlArtifactComment | null {
     ...normalizeCommentMoment(raw),
     ...(typeof raw.sentAt === "string" && !Number.isNaN(Date.parse(raw.sentAt))
       ? { sentAt: raw.sentAt }
-      : {})
+      : {}),
+    ...(typeof raw.doneFrom === "string" && raw.resolved === true ? { doneFrom: raw.doneFrom } : {})
   };
 }
 
@@ -173,7 +176,7 @@ function setAsideCorruptComments(file: string): void {
 }
 
 /** The pins as stored (selectors as pinned, no derived state). */
-function readStoredComments(pageAbs: string): ArtifactCommentsFile {
+export function readStoredComments(pageAbs: string): ArtifactCommentsFile {
   const file = artifactCommentsPath(pageAbs);
   if (!existsSync(file)) return EMPTY;
   try {
@@ -280,6 +283,10 @@ function applyOp(
       return comments.filter((item) => item.id !== op.id);
     case "mark_sent":
       return markArtifactCommentsSent(comments, op.ids);
+    case "mark_done":
+      return comments.map((item) =>
+        op.ids.includes(item.id) ? { ...item, resolved: true, doneFrom: op.from } : item
+      );
   }
 }
 
