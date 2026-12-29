@@ -61,13 +61,23 @@ extension DesignPreviewHost {
 
     func setSelection(_ selector: String?) {
         collecting = false
-        if selector != selection || selector == nil { selectionRect = nil }
+        if selector != selection || selector == nil {
+            selectionRect = nil
+            // The outlines belong to the selection they were drawn for.
+            alsoChanged = []
+        }
         selection = selector
         if selector == nil {
             // The gestures belong to a selected element.
             setDirectEdit(false)
         }
         send(.setSelection(selector))
+    }
+
+    func setAlsoChanged(_ selectors: [String]) {
+        guard selectors != alsoChanged else { return }
+        alsoChanged = selectors
+        send(.setAlsoChanged(selectors))
     }
 
     /// Lets the user type into the element in the page (`nil` ends it); `text` is the draft it shows.
@@ -151,6 +161,8 @@ extension DesignPreviewHost {
         send(.setPreviewStyles(previewCSS ?? savedCSS))
         if previewAttributes != nil { send(.setPreviewAttributes(previewAttributes)) }
         send(.setSelection(selection))
+        // After the selection: the outlines belong to it.
+        if !alsoChanged.isEmpty { send(.setAlsoChanged(alsoChanged)) }
         if textEditing != nil { send(.setTextEditing(textEditing)) }
         // The agent forgets the switch with the page.
         if directEdit { send(.setDirectEdit(true)) }

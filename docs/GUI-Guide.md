@@ -512,6 +512,8 @@ Choosing a page under **Combine with…** asks first; **Combine** then makes a n
 
 In **Edit page** mode a click on the page selects an element (Shift-click collects several) and a bar follows it with a **Change it with one sentence** field and **Ask Mokun**; **Apply** changes the selection. The sentence is answered without a full turn, and Mokun falls back to a normal chat turn when it cannot. **Comment** mode places a note instead (see _Comments_); **Try it** lets the page react to clicks as it would in a browser.
 
+When the page holds other elements like the selected one, **Apply changes to** in the **Change** tab sends your style changes to **Only this one** or to all of them, outlined on the page; elements set differently keep their own look.
+
 ### Page panel, controls and versions
 
 The **Page** panel holds the page's own colors and sizes and the design system the design follows; a new design system applies from the next change on. A page that declares its own controls shows them in the same panel. The **History** panel lists the page's versions: **Show** one to look at it, **Restore** to go back. **Undo** and **Redo** in the bar step through the changes of the shown page, yours and the model's alike, and wait while the chat is running. Leaving the tab or switching designs with an unsaved edit asks first.

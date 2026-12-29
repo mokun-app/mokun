@@ -43,7 +43,7 @@ extension DesignTabStore {
     func stepHistory(_ step: DesignHistoryStep) {
         guard history.canStep(step) else { return }
         if step == .undo, edits.hasChanges {
-            edits.dropPending()
+            edits.takeBackPending()
             return
         }
         edits.flushThen { [weak self] in

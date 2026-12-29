@@ -322,7 +322,7 @@ final class ChatCanvasDesign {
         guard history.canStep(step) else { return }
         // Changes not written yet go back to what the page has instead of stepping the history.
         if step == .undo, edits.hasChanges {
-            edits.dropPending()
+            edits.takeBackPending()
             return
         }
         // The step writes the page: what the bar changed is written first.

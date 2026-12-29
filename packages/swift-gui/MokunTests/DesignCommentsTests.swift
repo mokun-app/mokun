@@ -723,6 +723,7 @@ private final class CommentsClientFake: DesignTabClient {
     /// Holds a write (not a preview) until the test lets it go.
     var writeGate: (@MainActor () async -> Void)?
     private(set) var edited: [(edit: DesignEditRequest, preview: Bool)] = []
+    func listAlikeDesignElements(ref: String, selector: String, props: [String: String]?, previous: [String: String]?, sessionId: String) async throws -> DesignAlikeElements { DesignAlikeElements() }
     func editDesignPage(ref: String, edit: DesignEditRequest, preview: Bool, expectedModifiedAtMs: Double?, sessionId: String) async throws -> DesignEditAnswer {
         edited.append((edit, preview))
         if !preview { await writeGate?() }

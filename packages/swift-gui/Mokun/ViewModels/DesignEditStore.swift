@@ -14,31 +14,6 @@ import Foundation
 import Observation
 import SwiftUI
 
-/// A design token of the page (`getDesignPageTokens`): a `:root` custom property.
-struct DesignToken: Equatable, Identifiable {
-    enum Kind: String { case color, length, number, text }
-
-    let name: String
-    let value: String
-    let kind: Kind
-    let edited: Bool
-
-    var id: String { name }
-
-    static func decodeList(_ value: Any?) -> [DesignToken] {
-        ((value as? [String: Any])?["tokens"] as? [[String: Any]] ?? []).compactMap { entry in
-            guard let name = entry["name"] as? String, name.hasPrefix("--"),
-                  let value = entry["value"] as? String else { return nil }
-            return DesignToken(
-                name: name,
-                value: value,
-                kind: Kind(rawValue: entry["kind"] as? String ?? "") ?? .text,
-                edited: entry["edited"] as? Bool == true
-            )
-        }
-    }
-}
-
 @MainActor
 @Observable
 final class DesignEditStore {
@@ -135,6 +110,8 @@ final class DesignEditStore {
 
     /// The picture controls of an image pick (replace, description).
     let images = DesignImageEditor()
+    /// How far the style of the picked element reaches: only it, or all of its kind.
+    let alike = DesignAlikeModel()
 
     init() {
         PendingWrites.register(self)
@@ -186,6 +163,8 @@ final class DesignEditStore {
         preview?.setTextEditing(Self.editing(picked))
         // The selected element can be dragged, spaced and resized on the page itself.
         preview?.setDirectEdit(true)
+        forgetAlike()
+        askAlike()
         // The page's colors are offered as swatches.
         tokenTask?.cancel()
         tokenTask = Task { [weak self] in await self?.reloadTokens() }
@@ -248,7 +227,9 @@ final class DesignEditStore {
     /// Shows the drafts that share the selector `name` is written to.
     private func previewStyle(of name: String, on target: DesignEditTarget) {
         let selector = target.styleSelector(for: name)
-        preview(.style(selector: selector, props: draftStyle.filter { target.styleSelector(for: $0.key) == selector }))
+        // In "All" the others get every change since the pick, so the preview shows all of them.
+        let source = alike.all ? styleChanges : draftStyle
+        preview(scoped(.style(selector: selector, props: source.filter { target.styleSelector(for: $0.key) == selector })))
     }
 
     /// Takes one drafted property back to what the page has; the last one takes the style preview off the page.
@@ -334,6 +315,7 @@ final class DesignEditStore {
             return
         }
         epoch += 1
+        alike.owes = false
         for name in draftStyle.keys where draftStyle[name] != (written.style[name] ?? target.style[name]) {
             draftStyle[name] = written.style[name]
         }
@@ -369,6 +351,7 @@ final class DesignEditStore {
         tweakDebounces = [:]
         pendingPreviews = []
         written = Written()
+        alike.owes = false
         idleTask?.cancel()
         idleTask = nil
         showPreviewStyles()
@@ -376,6 +359,7 @@ final class DesignEditStore {
 
     private func close() {
         if mode != .off { clearDrafts() }
+        forgetAlike()
         preview?.setTextEditing(nil)
         preview?.setDirectEdit(false)
         isTyping = false
@@ -397,6 +381,7 @@ final class DesignEditStore {
         lastWritten = modifiedAtMs
         if let page { latestWritten[page] = modifiedAtMs }
         if mode != .off { baseline = modifiedAtMs }
+        askAlike()
     }
 
     /// What a write of the previewed page names as the write time it saw.
@@ -406,6 +391,7 @@ final class DesignEditStore {
     func follow(movedTo selector: String) {
         target = target?.moved(to: selector)
         reapplyDraftPreview()
+        askAlike()
     }
 
     /// A saved change shows its stylesheet on the page; the unsaved style drafts show on top of it again.
@@ -430,6 +416,7 @@ final class DesignEditStore {
         guard written == page else { return }
         baseline = modifiedAtMs
         lastWritten = modifiedAtMs
+        askAlike()
     }
 
     func setErrorFromWrite(_ message: String?) { error = message }
@@ -473,7 +460,7 @@ final class DesignEditStore {
         case .tokens:
             guard !draftTokens.isEmpty else { return }
             tweakDrafts.setTokensCSS(answer.css)
-        case .style:
+        case .style, .alikeStyle:
             guard !draftStyle.isEmpty, let css = answer.css else { return }
             styleCSS = css
         case .text, .textRuns, .direct, .attribute, .image:

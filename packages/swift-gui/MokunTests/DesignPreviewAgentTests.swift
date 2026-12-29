@@ -105,6 +105,14 @@ final class DesignPreviewAgentTests: XCTestCase {
         }
     }
 
+    func testTheOutlinesOfTheAlikeElementsMatchTheFixture() throws {
+        let fixture = try DesignPreviewAgentFixture.load()
+        let section = try XCTUnwrap(fixture["alsoChanged"] as? [String: Any])
+        let wire = try XCTUnwrap(section["hostToAgent"] as? [String: Any])
+        let message = DesignPreviewHostMessage.setAlsoChanged(["#plans > div:nth-of-type(2)"])
+        XCTAssertTrue(NSDictionary(dictionary: message.wireValue).isEqual(to: wire))
+    }
+
     func testFileRefNamesAWorkingFolderPageByItsPath() throws {
         let ref = DesignPreviewRoute.fileRef(path: "/Users/me/My Site/./index.html")
         XCTAssertEqual(ref, "@fs/Users/me/My Site/index.html")

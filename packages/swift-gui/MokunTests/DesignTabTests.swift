@@ -1115,6 +1115,20 @@ final class DesignClientFake: DesignTabClient {
     }
     var pageTokens: [DesignToken] = []
     private(set) var edited: [(edit: DesignEditRequest, preview: Bool)] = []
+    var alikeAnswer = DesignAlikeElements()
+    var alikeFailure: Error?
+    /// Holds every alike answer back until it is called.
+    var holdsAlike = false
+    private(set) var alikeAsked: [(selector: String, props: [String: String]?, previous: [String: String]?)] = []
+    func listAlikeDesignElements(
+        ref: String, selector: String, props: [String: String]?, previous: [String: String]?, sessionId: String
+    ) async throws -> DesignAlikeElements {
+        alikeAsked.append((selector, props, previous))
+        let answer = alikeAnswer
+        while holdsAlike { await Task.yield() }
+        if let alikeFailure { throw alikeFailure }
+        return answer
+    }
     func editDesignPage(ref: String, edit: DesignEditRequest, preview: Bool, expectedModifiedAtMs: Double?, sessionId: String) async throws -> DesignEditAnswer {
         edited.append((edit, preview))
         if let editFailure { throw APIError.serverError(editFailure) }

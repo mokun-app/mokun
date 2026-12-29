@@ -10,6 +10,8 @@ enum DesignPreviewHostMessage: Equatable {
     case setMode(DesignPreviewMode, sticky: Bool = false)
     case setMarkers([DesignPreviewMarker])
     case setSelection(String?)
+    /// Other elements a change to the selection also reaches, outlined beside it; empty clears them.
+    case setAlsoChanged([String])
     case setPreviewStyles(String?)
     /// The unsaved `<html>` attribute tweaks (name → value, `nil` removes the attribute); `nil` restores them all.
     case setPreviewAttributes([String: String?]?)
@@ -33,6 +35,8 @@ enum DesignPreviewHostMessage: Equatable {
             return DesignPreviewWire.message("setMarkers", ["markers": markers.map(\.wireValue)])
         case .setSelection(let selector):
             return DesignPreviewWire.message("setSelection", ["selector": selector ?? NSNull()])
+        case .setAlsoChanged(let selectors):
+            return DesignPreviewWire.message("setAlsoChanged", ["selectors": selectors])
         case .setPreviewStyles(let css):
             return DesignPreviewWire.message("setPreviewStyles", ["css": css ?? NSNull()])
         case .setPreviewAttributes(let attributes):

@@ -502,7 +502,7 @@ enum IpcActionEnvelope {
         "requestDesignAction",
         "admitDesignElementReference",
         "reportDesignTiming",
-        "editDesignPage",
+        "editDesignPage", "listAlikeDesignElements",
         "listDesignPageVersions",
         "canvasPageKind",
         "compareMockupWithApp",

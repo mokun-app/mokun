@@ -122,6 +122,7 @@ final class DesignPreviewHost {
     @ObservationIgnored var savedCSS: String?
     /// The page's direct-manipulation gestures are on (Edit mode with an element selected).
     @ObservationIgnored var directEdit = false
+    @ObservationIgnored var alsoChanged: [String] = []
     /// The page's scroll position as the agent last reported it.
     /// Observed: a tag that follows an element the page scrolled redraws with it.
     var lastScroll: CGPoint = .zero

@@ -544,6 +544,7 @@ final class DesignPreviewClient: DesignTabClient {
         guard preview, case .style(let selector, _) = edit else { return DesignEditAnswer() }
         return DesignEditAnswer(css: "/* preview of \(selector) */")
     }
+    func listAlikeDesignElements(ref: String, selector: String, props: [String: String]?, previous: [String: String]?, sessionId: String) async throws -> DesignAlikeElements { DesignAlikeElements() }
     func designPageVersions(ref: String, sessionId: String) async throws -> [DesignPageVersion] { [] }
     func restoreDesignPageVersion(ref: String, runId: String, sessionId: String) async throws {}
     func designPageTokens(sessionId: String, ref: String) async throws -> DesignPageTokens { DesignPageTokens() }

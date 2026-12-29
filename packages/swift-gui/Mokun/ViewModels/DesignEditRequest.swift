@@ -34,6 +34,9 @@ struct DesignEditTarget: Equatable {
 /// One `editDesignPage` change.
 enum DesignEditRequest: Equatable {
     case style(selector: String, props: [String: String])
+    /// The same style on every element like the one `selector` names; `previous` holds the picked
+    /// element's own values before this editing, by which the runtime tells what was set differently.
+    case alikeStyle(selector: String, props: [String: String], previous: [String: String])
     /// An attribute of the element `selector` names (`alt`); the runtime refuses a preview of it.
     case attribute(selector: String, name: String, value: String)
     /// Replaces the picture `selector` names with the attached file `attachmentId`.
@@ -51,7 +54,7 @@ enum DesignEditRequest: Equatable {
     /// What an in-flight preview of this kind replaces: only the newest draft of a channel is shown.
     var channel: String {
         switch self {
-        case .style: return "style"
+        case .style, .alikeStyle: return "style"
         case .attribute(_, let name, _): return "attribute:\(name)"
         case .image: return "image"
         case .text, .textRuns: return "text"
@@ -64,6 +67,8 @@ enum DesignEditRequest: Equatable {
     var wireValue: [String: Any] {
         switch self {
         case .style(let selector, let props): return ["kind": "style", "selector": selector, "props": props]
+        case .alikeStyle(let selector, let props, let previous):
+            return ["kind": "style", "selector": selector, "props": props, "alike": true, "previous": previous]
         case .attribute(let selector, let name, let value):
             return ["kind": "attribute", "selector": selector, "name": name, "value": value]
         case .image(let selector, let attachmentId): return ["kind": "image", "selector": selector, "attachmentId": attachmentId]
@@ -99,12 +104,17 @@ extension DesignEditRequest {
         }
     }
 
+    var isAlike: Bool {
+        if case .alikeStyle = self { return true }
+        return false
+    }
+
     /// The change finds its target on a page that changed meanwhile: text names what it replaces, tokens
     /// and controls go by name, a style by an id (a positional selector may now name another element).
     var holdsOnAnotherPage: Bool {
         switch self {
         case .text, .textRuns, .tokens, .tweak: return true
-        case .style(let selector, _): return selector.hasPrefix("#") && !selector.contains(":nth")
+        case .style(let selector, _), .alikeStyle(let selector, _, _): return selector.hasPrefix("#") && !selector.contains(":nth")
         case .attribute, .image, .direct: return false
         }
     }
@@ -114,7 +124,7 @@ extension DesignEditRequest {
     func isDrawnByPage(_ answer: DesignEditAnswer) -> Bool {
         switch self {
         case .text, .textRuns: return true
-        case .style, .tokens, .direct: return answer.css != nil
+        case .style, .alikeStyle, .tokens, .direct: return answer.css != nil
         case .attribute, .image, .tweak: return false
         }
     }

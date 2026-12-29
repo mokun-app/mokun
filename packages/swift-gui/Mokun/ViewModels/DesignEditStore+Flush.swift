@@ -13,7 +13,9 @@ extension DesignEditStore {
         var changes: [DesignEditRequest] = []
         if let target {
             let style = draftStyle.filter { $0.value != (written.style[$0.key] ?? target.style[$0.key] ?? "") }
-            changes.append(contentsOf: target.styleEdits(style))
+            // "All" writes every change since the pick, so the others catch up with the picked element.
+            let owed = alike.all && (alike.owes || !style.isEmpty) ? styleChanges : style
+            changes.append(contentsOf: target.styleEdits(owed).map(scoped))
             if let text = target.text {
                 let current = written.text ?? text
                 if draftText != current {
@@ -43,6 +45,7 @@ extension DesignEditStore {
 
     /// A draft changed: the write follows once the user rests.
     func noteChanged() {
+        askAlike()
         idleTask?.cancel()
         guard hasChanges else {
             idleTask = nil
@@ -58,10 +61,15 @@ extension DesignEditStore {
 
     /// Writes every pending draft and waits until the writer is idle.
     func flush() async {
+        handToWriter()
+        await writeChain?.value
+    }
+
+    /// Queues every pending draft, without waiting for the writes.
+    func handToWriter() {
         idleTask?.cancel()
         idleTask = nil
         if let batch = takeBatch() { enqueue(batch) }
-        await writeChain?.value
     }
 
     /// Runs `action` once the changes are written; with nothing to write it runs now.
@@ -94,6 +102,7 @@ extension DesignEditStore {
             baseline: [baseline, latestWritten[page], writeBaseline()].compactMap { $0 }.max()
         )
         markWritten()
+        alike.owes = false
         return batch
     }
 
@@ -177,6 +186,7 @@ extension DesignEditStore {
         if let stamp = (error as? DesignFailure)?.modifiedAtMs { noteBaseline(stamp, for: batch.page) }
         guard batch.session == session else { return }
         written = batch.before
+        if alike.all, batch.changes.contains(where: \.isAlike) { alike.owes = true }
         let keepsWords = preview?.isTyping == true || batch.changes.contains(where: \.isText)
         if (error as? DesignFailure)?.code != nil, !keepsWords { dropPending() }
     }

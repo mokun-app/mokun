@@ -492,6 +492,8 @@
 		DSGNCMT11 /* DesignCommentsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNCMT12 /* DesignCommentsPanel.swift */; };
 		DSGNCMT21 /* DesignCommentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNCMT22 /* DesignCommentsTests.swift */; };
 		DSGNEDT01 /* DesignEditStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSGNEDT02 /* DesignEditStore.swift */; };
+		DALKE201 /* DesignEditStore+Alike.swift in Sources */ = {isa = PBXBuildFile; fileRef = DALKE202 /* DesignEditStore+Alike.swift */; };
+		DALKE101 /* DesignToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = DALKE102 /* DesignToken.swift */; };
 		31B548E550702F02AB60262B /* DesignEditChanges.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DCAEE9860914EC2A8E71CDB /* DesignEditChanges.swift */; };
 		7F72E5D708AD69E2E2AA6D56 /* DesignEditColorSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74317205B83232288975B67 /* DesignEditColorSection.swift */; };
 		C75CA04C7D82D159E13D2A38 /* DesignSelectionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E3FBBCC4A5DE9F6D84A3E4A /* DesignSelectionBar.swift */; };
@@ -500,6 +502,7 @@
 		22CB57B5A0449865EE9B0517 /* DesignSelectionBarGrips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 295E465A4F85A1C3767E0986 /* DesignSelectionBarGrips.swift */; };
 		93DC2D57B2818FAEB620E907 /* DesignEditQuickControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D97D26BC6777406122EB4E /* DesignEditQuickControls.swift */; };
 		A3BD1346DAD56D6E7E22D554 /* DesignEditPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30473457C979F92B01AA3376 /* DesignEditPanel.swift */; };
+		DALKE301 /* DesignAlikeScopeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DALKE302 /* DesignAlikeScopeView.swift */; };
 		A6D78373D031C33DFA6AC1F4 /* DesignVersionsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19E53CA07AB35A554D409136 /* DesignVersionsPanel.swift */; };
 		E57AB2250F7D11D0432BAA45 /* DesignImageControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57B22A081A42355EA85B048 /* DesignImageControls.swift */; };
 		E57A92FA37E6506FE4F5A8F8 /* DesignElementJobTag.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57B947E6D3829A768D6116B /* DesignElementJobTag.swift */; };
@@ -625,6 +628,7 @@
 		GENSTG17 /* DesignGeneratingSourceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENSTG18 /* DesignGeneratingSourceTests.swift */; };
 		DSTEPS03 /* DesignProgressStepsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DSTEPS04 /* DesignProgressStepsTests.swift */; };
 		DCMPTEST01 /* DesignCompareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCMPTEST02 /* DesignCompareTests.swift */; };
+		DALKE401 /* DesignAlikeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DALKE402 /* DesignAlikeTests.swift */; };
 		GENTELEMET01 /* GenerationTelemetryBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = GENTELEMET11 /* GenerationTelemetryBar.swift */; };
 		GUIKITBF0001 /* MokunGUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = GUIKITPR0001 /* MokunGUIKit */; };
 		HITLNOTIF01 /* App/MokunUserNotification.swift in Sources */ = {isa = PBXBuildFile; fileRef = HITLNOTIF02 /* App/MokunUserNotification.swift */; };
@@ -1783,6 +1787,8 @@
 		DSGNCMT12 /* DesignCommentsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignCommentsPanel.swift; sourceTree = "<group>"; };
 		DSGNCMT22 /* DesignCommentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignCommentsTests.swift; sourceTree = "<group>"; };
 		DSGNEDT02 /* DesignEditStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignEditStore.swift; sourceTree = "<group>"; };
+		DALKE202 /* DesignEditStore+Alike.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DesignEditStore+Alike.swift"; sourceTree = "<group>"; };
+		DALKE102 /* DesignToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignToken.swift; sourceTree = "<group>"; };
 		9DCAEE9860914EC2A8E71CDB /* DesignEditChanges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignEditChanges.swift; sourceTree = "<group>"; };
 		F74317205B83232288975B67 /* DesignEditColorSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignEditColorSection.swift; sourceTree = "<group>"; };
 		6E3FBBCC4A5DE9F6D84A3E4A /* DesignSelectionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSelectionBar.swift; sourceTree = "<group>"; };
@@ -1791,6 +1797,7 @@
 		295E465A4F85A1C3767E0986 /* DesignSelectionBarGrips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSelectionBarGrips.swift; sourceTree = "<group>"; };
 		F9D97D26BC6777406122EB4E /* DesignEditQuickControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignEditQuickControls.swift; sourceTree = "<group>"; };
 		30473457C979F92B01AA3376 /* DesignEditPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignEditPanel.swift; sourceTree = "<group>"; };
+		DALKE302 /* DesignAlikeScopeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignAlikeScopeView.swift; sourceTree = "<group>"; };
 		19E53CA07AB35A554D409136 /* DesignVersionsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignVersionsPanel.swift; sourceTree = "<group>"; };
 		E57B22A081A42355EA85B048 /* DesignImageControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignImageControls.swift; sourceTree = "<group>"; };
 		E57B947E6D3829A768D6116B /* DesignElementJobTag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignElementJobTag.swift; sourceTree = "<group>"; };
@@ -1916,6 +1923,7 @@
 		GENSTG18 /* DesignGeneratingSourceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignGeneratingSourceTests.swift; sourceTree = "<group>"; };
 		DSTEPS04 /* DesignProgressStepsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignProgressStepsTests.swift; sourceTree = "<group>"; };
 		DCMPTEST02 /* DesignCompareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignCompareTests.swift; sourceTree = "<group>"; };
+		DALKE402 /* DesignAlikeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignAlikeTests.swift; sourceTree = "<group>"; };
 		GENTELEMET11 /* GenerationTelemetryBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationTelemetryBar.swift; sourceTree = "<group>"; };
 		HITLNOTIF02 /* App/MokunUserNotification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunUserNotification.swift; sourceTree = "<group>"; };
 		NOTEDELIVER0011 /* App/MokunUserNotification+Delivery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/MokunUserNotification+Delivery.swift"; sourceTree = "<group>"; };
@@ -3314,6 +3322,7 @@
 				295E465A4F85A1C3767E0986 /* DesignSelectionBarGrips.swift */,
 				F9D97D26BC6777406122EB4E /* DesignEditQuickControls.swift */,
 				30473457C979F92B01AA3376 /* DesignEditPanel.swift */,
+				DALKE302 /* DesignAlikeScopeView.swift */,
 				19E53CA07AB35A554D409136 /* DesignVersionsPanel.swift */,
 				E57B22A081A42355EA85B048 /* DesignImageControls.swift */,
 				E57B947E6D3829A768D6116B /* DesignElementJobTag.swift */,
@@ -3546,6 +3555,7 @@
 				GENSTG18 /* DesignGeneratingSourceTests.swift */,
 				DSTEPS04 /* DesignProgressStepsTests.swift */,
 				DCMPTEST02 /* DesignCompareTests.swift */,
+				DALKE402 /* DesignAlikeTests.swift */,
 				W3M0016 /* DeckPresenterTests.swift */,
 				DS5A07F /* DeckSlideStripTests.swift */,
 				DNOTE04F /* DeckNotesTests.swift */,
@@ -3922,6 +3932,8 @@
 				DSGNMTN02 /* DesignPreviewMotion.swift */,
 				PGFLD0002 /* DesignPageField.swift */,
 				DSGNEDT02 /* DesignEditStore.swift */,
+				DALKE202 /* DesignEditStore+Alike.swift */,
+				DALKE102 /* DesignToken.swift */,
 				9DCAEE9860914EC2A8E71CDB /* DesignEditChanges.swift */,
 				VMCHATINPUT11 /* ChatInputViewModel.swift */,
 				VMCHATINPUT12 /* ChatInputViewModel+FileReferences.swift */,
@@ -4255,6 +4267,8 @@
 				DSGNMTN01 /* DesignPreviewMotion.swift in Sources */,
 				PGFLD0001 /* DesignPageField.swift in Sources */,
 				DSGNEDT01 /* DesignEditStore.swift in Sources */,
+				DALKE201 /* DesignEditStore+Alike.swift in Sources */,
+				DALKE101 /* DesignToken.swift in Sources */,
 				31B548E550702F02AB60262B /* DesignEditChanges.swift in Sources */,
 				DSGNCMT11 /* DesignCommentsPanel.swift in Sources */,
 				ABA3ACD371C5AF882C2B5747 /* DesignPinCard.swift in Sources */,
@@ -4276,6 +4290,7 @@
 				22CB57B5A0449865EE9B0517 /* DesignSelectionBarGrips.swift in Sources */,
 				93DC2D57B2818FAEB620E907 /* DesignEditQuickControls.swift in Sources */,
 				A3BD1346DAD56D6E7E22D554 /* DesignEditPanel.swift in Sources */,
+				DALKE301 /* DesignAlikeScopeView.swift in Sources */,
 				A6D78373D031C33DFA6AC1F4 /* DesignVersionsPanel.swift in Sources */,
 				E57AB2250F7D11D0432BAA45 /* DesignImageControls.swift in Sources */,
 				E57A92FA37E6506FE4F5A8F8 /* DesignElementJobTag.swift in Sources */,
@@ -5197,6 +5212,7 @@
 				GENSTG17 /* DesignGeneratingSourceTests.swift in Sources */,
 				DSTEPS03 /* DesignProgressStepsTests.swift in Sources */,
 				DCMPTEST01 /* DesignCompareTests.swift in Sources */,
+				DALKE401 /* DesignAlikeTests.swift in Sources */,
 				W3M0015 /* DeckPresenterTests.swift in Sources */,
 				DS5A07B /* DeckSlideStripTests.swift in Sources */,
 				DNOTE04B /* DeckNotesTests.swift in Sources */,

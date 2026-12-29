@@ -54,6 +54,10 @@ protocol DesignTabClient: DesignRefineClient {
         _ kind: DesignActionKind, ref: String, other: DesignPreviewPage?, changed: DesignPageDrift?,
         view: DesignViewState, sessionId: String, clientMessageId: String, second: DesignSecondVersion?
     ) async throws
+    /// The elements like the one `selector` names, for the style `props` (absent: none changed yet).
+    func listAlikeDesignElements(
+        ref: String, selector: String, props: [String: String]?, previous: [String: String]?, sessionId: String
+    ) async throws -> DesignAlikeElements
     /// A runtime-rendered preview (JPEG) of a pack template or a design system's
     /// specimen card (C4); nil when the runtime has none or predates it. `system`
     /// (a pack or library system id) draws a template in that design system.

@@ -18,7 +18,7 @@ struct DesignEditPanel: View {
                 header(target)
                 let kind = DesignElementKind(target)
                 let unreachable = selection.select.isPickedUnreachable
-                if unreachable { askInstead }
+                if unreachable { askInstead } else { DesignAlikeScopeView(store: store) }
                 MokunPanelStack {
                     ForEach(kind.sections) { group in section(group, kind: kind, unreachable: unreachable) }
                 }
