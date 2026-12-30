@@ -343,6 +343,7 @@ private struct PlainCodeTextEditor: NSViewRepresentable {
         tv.disableTextSubstitutions()
         if tv.string != text {
             tv.string = text
+            tv.forgetTyping()
         }
     }
 

@@ -87,6 +87,22 @@ final class ComposerFileReferenceTests: XCTestCase {
         XCTAssertEqual(textView.textStorage?.attribute(.font, at: 0, effectiveRange: nil) as? NSFont, font)
     }
 
+    func testUndoAfterTheAppReplacedADraftLeavesTheNewTextAlone() throws {
+        let textView = SendableTextView(frame: NSRect(x: 0, y: 0, width: 200, height: 40))
+        textView.allowsUndo = true
+        let window = NSWindow(contentRect: textView.frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView?.addSubview(textView)
+        textView.insertText("a sent message", replacementRange: NSRange(location: 0, length: 0))
+        let undo = try XCTUnwrap(textView.undoManager)
+        XCTAssertTrue(undo.canUndo)
+
+        textView.replaceText(with: "")
+
+        undo.undo()
+        XCTAssertEqual(textView.string, "")
+    }
+
     func testALeadingAtOpensTheFilesUnlessAnAgentAnswersIt() {
         let model = ChatInputViewModel()
         model.inputText = "@"

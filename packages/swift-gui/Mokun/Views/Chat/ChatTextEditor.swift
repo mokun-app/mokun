@@ -317,6 +317,7 @@ class SendableTextView: NSTextView {
     /// Changes only what differs, keeping the insertion point where it lies before the change. A field
     /// with marked text is replaced whole: a range edit would cut into the composition.
     func replaceText(with new: String) {
+        defer { forgetTyping() }
         guard let storage = textStorage, !hasMarkedText() else {
             string = new
             return
