@@ -167,3 +167,25 @@ struct PaletteFooter: View {
         .accessibilityHidden(true)
     }
 }
+
+extension View {
+    /// Tells that the pointer moved over this row. A row that opens or scrolls in under a resting pointer
+    /// does not count: Return belongs to the row the keyboard chose.
+    func onPalettePointerMove(_ action: @escaping () -> Void) -> some View {
+        modifier(PalettePointerMove(action: action))
+    }
+}
+
+private struct PalettePointerMove: ViewModifier {
+    let action: () -> Void
+    @State private var resting: CGPoint?
+
+    func body(content: Content) -> some View {
+        content.onContinuousHover(coordinateSpace: .global) { phase in
+            guard case .active = phase else { return resting = nil }
+            let pointer = NSEvent.mouseLocation
+            if let resting, resting != pointer { action() }
+            resting = pointer
+        }
+    }
+}

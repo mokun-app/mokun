@@ -83,7 +83,7 @@ struct GlobalSearchPalette: View {
     var body: some View {
         let rows = self.rows
         PaletteCard {
-            searchField(rows: rows)
+            searchField
             GlobalSearchFilterBar(
                 scope: Binding(get: { scope }, set: { appState.searchScope = $0 }),
                 kind: Binding(get: { activeKind }, set: { kind = $0 }),
@@ -101,12 +101,13 @@ struct GlobalSearchPalette: View {
         .task { await loadAutomations() }
     }
 
-    private func searchField(rows: [GlobalSearchCatalog.Row]) -> some View {
+    /// The keys read `rows` when they are pressed: the field may still hold the actions of an earlier answer.
+    private var searchField: some View {
         PaletteSearchField(
             placeholder: placeholder,
             text: $query,
             isSearching: isSearching,
-            onKey: { handle($0, rows: rows) },
+            onKey: handle,
             onSubmit: { open(at: selected, in: rows) },
             onExit: onDismiss
         )
@@ -117,7 +118,7 @@ struct GlobalSearchPalette: View {
         return scope == .archived ? LocalizedStringKey("Search archived chats") : LocalizedStringKey("Search chats, projects and files…")
     }
 
-    private func handle(_ press: KeyPress, rows: [GlobalSearchCatalog.Row]) -> KeyPress.Result {
+    private func handle(_ press: KeyPress) -> KeyPress.Result {
         switch press.key {
         case .downArrow: move(1, count: rows.count)
         case .upArrow: move(-1, count: rows.count)
@@ -163,7 +164,7 @@ struct GlobalSearchPalette: View {
                     }
                     GlobalSearchRow(row: row, isSelected: index == selected, scope: scope) { restore(row) }
                         .id(row.id)
-                        .onHover { if $0 { selected = index } }
+                        .onPalettePointerMove { selected = index }
                         .mokunTapAction(takesFocus: false) { open(at: index, in: rows) }
                 }
             }
@@ -281,6 +282,7 @@ struct GlobalSearchPalette: View {
                     query: key.query, root: .workspace, limit: GlobalSearchKindFilter.tabLimit
                 )
                 guard !Task.isCancelled else { return }
+                needsFresh = false
                 lines = found
                 return settle(.text, error: found.error)
             }

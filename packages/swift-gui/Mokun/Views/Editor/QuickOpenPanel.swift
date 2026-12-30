@@ -95,7 +95,7 @@ private struct QuickOpenPalette: View {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, hit in
                         row(hit, isSelected: index == selected)
                             .id(hit.id)
-                            .onHover { if $0 { selected = index } }
+                            .onPalettePointerMove { selected = index }
                             .mokunTapAction(takesFocus: false) { selected = index; openSelected(pinned: true) }
                     }
                 }
