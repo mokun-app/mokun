@@ -94,4 +94,14 @@ final class GlobalSearchScopeTests: XCTestCase {
         XCTAssertNil(GlobalSearchInventory(wire: nil))
         XCTAssertNil(GlobalSearchInventory(wire: ["scopes": ["all"]]))
     }
+
+    func testAFileOfTheOpenWorkspaceIsAHitWithoutAProject() {
+        var wire: [String: Any] = [
+            "kind": "artifact", "id": "/work/atlas/src/tint.ts", "title": "tint.ts", "path": "src/tint.ts",
+            "area": "workspace", "absolutePath": "/work/atlas/src/tint.ts"
+        ]
+        XCTAssertEqual(GlobalSearchHit(wire: wire, kind: .artifact)?.area, .workspace)
+        wire["area"] = "session"
+        XCTAssertNil(GlobalSearchHit(wire: wire, kind: .artifact), "a delivered file names its project")
+    }
 }

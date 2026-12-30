@@ -388,7 +388,7 @@ struct GlobalSearchHit: Identifiable, Hashable, Sendable {
     let subtitle: String
     /// Milliseconds since the epoch.
     let modifiedAt: Double
-    /// Absent for chats of the code workspace the runtime serves.
+    /// Absent for chats and files of the code workspace the runtime serves.
     let projectId: String?
     let projectName: String?
     let sessionId: String?
@@ -420,8 +420,7 @@ struct GlobalSearchHit: Identifiable, Hashable, Sendable {
               let hitId = (wire["id"] as? String)?.nilIfEmpty,
               let title = wire["title"] as? String else { return nil }
         let text = { (key: String) in (wire[key] as? String)?.nilIfEmpty }
-        self.kind = kind
-        self.hitId = hitId
+        (self.kind, self.hitId) = (kind, hitId)
         self.title = title
         subtitle = wire["subtitle"] as? String ?? ""
         modifiedAt = (wire["modifiedAt"] as? NSNumber)?.doubleValue ?? 0
@@ -442,7 +441,8 @@ struct GlobalSearchHit: Identifiable, Hashable, Sendable {
         sessionTitle = text("sessionTitle")
         titleRanges = Self.ranges(wire["titleRanges"])
         subtitleRanges = Self.ranges(wire["subtitleRanges"])
-        if kind == .artifact, path == nil || absolutePath == nil || projectId == nil { return nil }
+        // A file of the open workspace belongs to no chat project.
+        if kind == .artifact, path == nil || absolutePath == nil || (projectId == nil && area != .workspace) { return nil }
     }
 
     /// `[[start, end], …]` from the wire; a malformed pair is dropped.
