@@ -1,7 +1,7 @@
-import { readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 
 import { makeTempDirSync } from "@mokun/core/test-support";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { settle, testHost } from "../test-support/host.js";
 import { sessionCommands } from "./sessions.js";
@@ -136,25 +136,40 @@ describe("/search", () => {
 });
 
 describe("/export", () => {
-  it("names the file so that a shell takes it without quotes", async () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  /** A home folder with a download folder in it, and the chat's project beside it. */
+  function folders(answer: Record<string, unknown>) {
+    const home = makeTempDirSync("tui-home-");
     const folder = makeTempDirSync("tui-export-");
-    const filename = "Explain @src-tides.ts.md";
-    const host = testHost({ exportSession: { success: true, filename, content: "tide" } });
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("USERPROFILE", home);
+    mkdirSync(`${home}/Downloads`);
+    const host = testHost({ exportSession: { success: true, ...answer } });
     Object.assign(host.app, { folder });
+    return { host, downloads: `${home}/Downloads`, folder, home };
+  }
+
+  it("leaves the project alone and names the file so that a shell takes it unquoted", async () => {
+    const { host, downloads, folder } = folders({
+      filename: "Explain @src-tides.ts.md",
+      content: "tide"
+    });
     await command("export").run(host.app, "");
-    expect(readdirSync(folder)).toEqual(["Explain-src-tides.ts.md"]);
+    await command("export").run(host.app, "");
+    expect(readdirSync(folder)).toEqual([]);
+    expect(readdirSync(downloads).sort()).toEqual([
+      "Explain-src-tides.ts-2.md",
+      "Explain-src-tides.ts.md"
+    ]);
   });
 
   it("writes the file as the runtime sent it, tabs included", async () => {
-    const folder = makeTempDirSync("tui-export-");
-    const host = testHost({
-      exportSession: { success: true, filename: "chat.markdown", content: "a\tb\n\u001b[1mc" }
-    });
-    Object.defineProperty(host.app, "folder", { value: folder });
+    const { host, home } = folders({ filename: "chat.markdown", content: "a\tb\n\u001b[1mc" });
+    rmSync(`${home}/Downloads`, { recursive: true });
     await command("export").run(host.app, "");
-    expect(readFileSync(`${folder}/chat.markdown`, "utf8")).toBe("a\tb\n\u001b[1mc");
-    expect(host.app.notice).toBe(`Saved ${folder}/chat.markdown`);
-    rmSync(folder, { recursive: true, force: true });
+    expect(readFileSync(`${home}/chat.markdown`, "utf8")).toBe("a\tb\n\u001b[1mc");
+    expect(host.app.notice).toBe("Saved ~/chat.markdown");
   });
 
   it("takes a file name, whose ending chooses the format", async () => {

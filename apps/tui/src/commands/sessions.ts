@@ -1,6 +1,6 @@
 /** Chats of this project: list, switch, search, new, rename, archive, export. */
 
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -189,6 +189,18 @@ const FORMAT_NAMES: ReadonlyMap<string, "html" | "markdown"> = new Map([
 /** Long enough to read a path and copy it. @provenance design */
 const SAVED_NOTICE_MS = 15_000;
 
+/** Where a file nobody named goes: the project is not littered with it. */
+function freeDownload(filename: string): string {
+  const downloads = path.join(os.homedir(), "Downloads");
+  // A name a shell takes without quotes.
+  const { name, ext } = path.parse(filename.replace(/[\s@-]+/g, "-").replace(/^-+/, ""));
+  for (let count = 1; ; count += 1) {
+    const own = `${name}${count > 1 ? `-${count}` : ""}${ext}`;
+    const target = path.join(existsSync(downloads) ? downloads : os.homedir(), own);
+    if (!existsSync(target)) return target;
+  }
+}
+
 /** The argument names a format or a file; a file's ending chooses its format. */
 async function exportChat(app: App, argument: string): Promise<void> {
   const named = argument.trim();
@@ -197,10 +209,9 @@ async function exportChat(app: App, argument: string): Promise<void> {
   const format = asked ?? (/\.html?$/i.test(file) ? "html" : "markdown");
   const result = original(await app.call("exportSession", { format }));
   if (!isRecord(result)) return;
-  // A name a shell takes without quotes.
-  const own = path.basename(str(result.filename, `chat.${format}`));
-  const plain = own.replace(/[\s@-]+/g, "-").replace(/^-+/, "");
-  const target = file ? path.resolve(app.folder, file) : path.join(app.folder, plain);
+  const target = file
+    ? path.resolve(app.folder, file)
+    : freeDownload(path.basename(str(result.filename, `chat.${format}`)));
   writeFileSync(target, str(result.content), { flag: "wx" });
   app.say(`Saved ${abbreviateHomePath(target, os.homedir())}`, SAVED_NOTICE_MS);
 }
