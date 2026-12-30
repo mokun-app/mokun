@@ -10,7 +10,7 @@ Subordinate to the root `AGENTS.md`. Read before changing Swift UI code or bundl
 4. Unit tests in `MokunTests/` for pure Swift logic (parsers, formatters, grouping, chrome policy).
 5. Shared collapse / diff-stat / thinking-duration helpers go in `packages/MokunGUIKit` (Mac + Companion); prefer runtime presentation scalars on the wire — the kit is the fallback, never a glyph label table.
 6. `#Preview` samples: `Mokun/Fixtures/` + `Mokun/PreviewSupport/` decode real IPC JSON (the real wire shape, invented content) — no second preview protocol.
-7. Agent file review is **post-apply** (Files Changed + checkpoint Undo + Open in Editor via `DiffApplyViewModel`); pre-apply Accept/Reject is deferred.
+7. Agent file review is **post-apply** (Files Changed + checkpoint Undo / Redo + Open in Editor via `DiffApplyViewModel`); pre-apply Accept/Reject is deferred.
 8. Platform floor: **macOS 26+**, Swift 6, complete concurrency.
 
 ## Bundling & deploying the macOS app
