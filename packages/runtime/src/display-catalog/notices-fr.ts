@@ -168,8 +168,8 @@ export const NOTICES_FR: NoticeCatalog = {
   },
   chat_forked: (a) =>
     a.fromWorktree === true
-      ? "Branche créée à partir d’une conversation dans son propre worktree. Celle-ci travaille dans le dossier du projet."
-      : "Branche créée à partir d’une autre conversation. Les deux travaillent sur les mêmes fichiers.",
+      ? "Branche créée à partir d’un chat dans son propre worktree. Celui-ci travaille dans le dossier du projet."
+      : "Branche créée à partir d’un autre chat. Les deux travaillent sur les mêmes fichiers.",
   checkpoint_restored: (a) => {
     const p = checkpointParts(a);
     if (!p) return undefined;

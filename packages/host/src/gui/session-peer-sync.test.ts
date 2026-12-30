@@ -157,6 +157,17 @@ describe("the approval mode belongs to the chat", { timeout: 60_000 }, () => {
     expect(modeOf(ctx.sessionHost.get(sessionId)!)).toBe("plan");
   });
 
+  it("leaves the source chat's checkpoints out of a fork", () => {
+    const { ctx, scope } = savedChat();
+    scope.store.setState((prev) => ({
+      ...prev,
+      messages: prev.messages.map((m) => (m.id === "u1" ? { ...m, checkpointRunId: "run-1" } : m))
+    }));
+    const { sessionId } = ctx.doForkSession("u1", scope.sessionId);
+    expect(loadSession(sessionId)?.messages[0]?.checkpointRunId).toBeUndefined();
+    expect(scope.store.getState().messages[0]?.checkpointRunId).toBe("run-1");
+  });
+
   it("tells a fork that both chats work on the same files, and stores it", () => {
     const { ctx, scope } = savedChat();
     const { sessionId } = ctx.doForkSession("u1", scope.sessionId);

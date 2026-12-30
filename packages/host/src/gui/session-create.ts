@@ -89,6 +89,8 @@ export function forkSession(
   const prefix = live
     ? sliceMessagesThroughUserMessage(live.messages, userMessageId)
     : sliceMessagesThroughUserMessage(disk?.messages ?? [], userMessageId);
+  // Checkpoints belong to the source chat: a restore from here would find none and claim nothing changed.
+  const forked = prefix.map((message) => ({ ...message, checkpointRunId: undefined }));
   const newId = randomUUID();
   const workspace = disk?.workspaceRoot ?? source?.workspaceOverride ?? ctx.workspaceRoot;
   const pins = source
@@ -98,7 +100,7 @@ export function forkSession(
   saveSession(
     newId,
     {
-      messages: prefix as Array<{
+      messages: forked as Array<{
         role: string;
         text: string;
         createdAt: number;
