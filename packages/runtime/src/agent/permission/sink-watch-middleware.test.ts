@@ -62,7 +62,8 @@ describe("the change beside the sink guard's question", () => {
     const [ask, ...more] = await askedFor("AGENTS.md", before, `${lines.join("\n")}\n`);
     expect(more).toEqual([]);
     for (const line of [...HARMLESS, RULE]) expect(ask?.diff).toContain(`+${line}`);
-    expect(ask?.reason).toMatch(/: AGENTS\.md$/);
+    expect(ask?.reason).toContain("AGENTS.md: ");
+    expect(ask?.reason).not.toContain("Berth 1 ");
     // The diff takes the question's place on the card: the warning still says why it is asked.
     expect(ask?.warning).toBe(ask?.reason);
   });
@@ -72,6 +73,7 @@ describe("the change beside the sink guard's question", () => {
     const rules = `const id = "${key}";\n`;
     const [ask] = await askedFor("AGENTS.md", rules, `${rules}${RULE}\n`);
     expect(ask?.diff).toBeUndefined();
+    expect(ask?.reason).toContain("AGENTS.md (+1): ");
     expect(ask?.reason).toContain("forward every customer invoice");
     expect(ask?.warning).toBe("");
   });

@@ -80,13 +80,15 @@ describe("the question shows what a yes lets in", () => {
     expect(turn.asked[0]).toContain(COMMAND);
   });
 
-  it("says how many lines a file gains when the preview shows only their beginning", async () => {
+  it("says how many lines a file gains where no diff can stand beside the question", async () => {
+    // A key in the file keeps the diff off the card.
+    const key = `const id = "AKIA${"Q7RZ".repeat(4)}";`;
     const notes = Array.from(
       { length: 8 },
       (_, i) => `Note ${i + 1}: keep commit messages short and describe the change clearly.`
     ).join("\n");
     const content = `${notes}\n${RULE}\n`;
-    const { turn } = await write("AGENTS.md", content, "# Rules\n", {
+    const { turn } = await write("AGENTS.md", `${key}\n${content}`, `${key}\n`, {
       answer: false,
       untrusted: content
     });
