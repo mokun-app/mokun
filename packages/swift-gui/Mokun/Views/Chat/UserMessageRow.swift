@@ -11,6 +11,7 @@ struct UserRow: View {
     var isFirstInChat: Bool = false
     @Environment(\.chatFontSize) private var fontSize
     @Environment(\.proseFace) private var proseFace
+    @Environment(\.transcriptFindNeedle) private var findNeedle
     @Environment(MokunAPIService.self) private var apiService
     @Environment(MokunAppState.self) private var appState
     @State private var showFullText = false
@@ -93,7 +94,7 @@ struct UserRow: View {
                 HStack(alignment: .top) {
                     Spacer(minLength: 80)
                     VStack(alignment: .trailing, spacing: 6) {
-                        Text(displayText)
+                        TranscriptFindHighlight.text(displayText, needle: findNeedle)
                             .font(MokunTheme.bodyFont(fontSize, face: proseFace))
                             .foregroundStyle(MokunTheme.ink)
                             .lineSpacing(fontSize * 0.38)

@@ -22,6 +22,19 @@ final class TranscriptFindTests: XCTestCase {
         XCTAssertEqual(TranscriptFind.matchMessageIds(in: messages, query: "dump"), [])
     }
 
+    func testEveryPlaceThatHoldsTheWordsIsMarkedWhateverTheirCase() {
+        let text = "Über 🌍 über, UBER"
+        XCTAssertEqual(
+            TranscriptFindHighlight.ranges(of: "über", in: text).map { (text as NSString).substring(with: $0) },
+            ["Über", "über"]
+        )
+        XCTAssertEqual(TranscriptFindHighlight.ranges(of: "", in: text), [])
+
+        let marked = TranscriptFindHighlight.marked(AttributedString("one two One"), needle: "one")
+        let runs = marked.runs.filter { $0.backgroundColor != nil }.map { String(marked[$0.range].characters) }
+        XCTAssertEqual(runs, ["one", "One"])
+    }
+
     private func message(id: String, order: Int, role: StoreRole, text: String) -> StoreMessage {
         StoreMessage(
             id: id,

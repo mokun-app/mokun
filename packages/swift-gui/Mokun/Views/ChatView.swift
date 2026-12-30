@@ -301,8 +301,7 @@ struct ChatView: View {
             appState.highlightMessageId = id
             return
         }
-        let needle = timeline.findQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !needle.isEmpty else { return }
+        guard !timeline.findNeedle.isEmpty else { return }
         timeline.findPagingTask = Task { await expandFindIntoOlderPages() }
     }
 
@@ -504,6 +503,7 @@ struct ChatView: View {
 
     func transcriptRegion(showsStage: Bool, stagePlays: Bool) -> some View {
         chatScrollRegion
+            .modifier(TranscriptFindNeedle(timeline: timeline))
             .emptyStageReveal(isEmpty: showsStage, plays: stagePlays)
             .chatAttachmentDropTarget(isTargeted: $isAttachmentDropTargeted)
             .overlay {

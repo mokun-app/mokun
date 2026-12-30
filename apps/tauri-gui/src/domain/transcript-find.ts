@@ -28,6 +28,19 @@ export function findMatchMessageIds(messages: readonly unknown[], query: string)
   return ids;
 }
 
+/** Every place `text` holds `needle`, whatever the case, as `[start, end)` offsets. */
+export function findRanges(text: string, needle: string): Array<[number, number]> {
+  const wanted = needle.toLowerCase();
+  const shown = text.toLowerCase();
+  // Lowercasing can lengthen a text (İ); its offsets would then point beside the words.
+  if (wanted.length === 0 || shown.length !== text.length) return [];
+  const ranges: Array<[number, number]> = [];
+  for (let at = shown.indexOf(wanted); at !== -1; at = shown.indexOf(wanted, at + wanted.length)) {
+    ranges.push([at, at + wanted.length]);
+  }
+  return ranges;
+}
+
 /** Advance a match index by one step, wrapping within `count`. */
 export function stepMatchIndex(index: number, count: number, direction: 1 | -1): number {
   if (count <= 0) return 0;

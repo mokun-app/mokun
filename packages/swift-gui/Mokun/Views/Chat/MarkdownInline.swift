@@ -114,6 +114,7 @@ struct InlineMarkdown: View {
     @Environment(\.proseFace) private var proseFace
     @Environment(\.markdownCitationSources) private var citationSources
     @Environment(\.markdownLiveContent) private var isLiveContent
+    @Environment(\.transcriptFindNeedle) private var findNeedle
 
     var body: some View {
         let spacing = fontSize * lineSpacingScale
@@ -136,7 +137,7 @@ struct InlineMarkdown: View {
                 )
             }
         } else if let attributed = tintedAttributed {
-            Text(attributed)
+            Text(TranscriptFindHighlight.marked(attributed, needle: findNeedle))
                 .font(resolvedFont)
                 .foregroundStyle(textForeground ?? MokunTheme.ink)
                 .lineSpacing(spacing)
@@ -147,7 +148,7 @@ struct InlineMarkdown: View {
                 })
                 .markdownProseItalic(proseItalic)
         } else {
-            Text(text)
+            TranscriptFindHighlight.text(text, needle: findNeedle)
                 .font(resolvedFont)
                 .foregroundStyle(textForeground ?? MokunTheme.ink)
                 .lineSpacing(spacing)

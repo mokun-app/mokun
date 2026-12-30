@@ -597,6 +597,7 @@
 		EXPORT00000001 /* ChatExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPORT00000002 /* ChatExporter.swift */; };
 		F4FA8FE745803C6E37831021 /* ShareSetupSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFCED5D3CB02F2ACFDDE548 /* ShareSetupSettingsSection.swift */; };
 		FINDBAR0001 /* ChatTranscriptFindBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = FINDBAR0002 /* ChatTranscriptFindBar.swift */; };
+		FINDTHREAD03 /* TranscriptFindHighlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = FINDTHREAD04 /* TranscriptFindHighlight.swift */; };
 		FINDTHREAD01 /* TranscriptFind.swift in Sources */ = {isa = PBXBuildFile; fileRef = FINDTHREAD02 /* TranscriptFind.swift */; };
 		FOLDIDXA001 /* Services/MokunAPIService+FolderIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = FOLDIDXA011 /* Services/MokunAPIService+FolderIndex.swift */; };
 		FOLDIDXC001 /* FolderIndexConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FOLDIDXC011 /* FolderIndexConfirmationView.swift */; };
@@ -1893,6 +1894,7 @@
 		EXPORT00000002 /* ChatExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatExporter.swift; sourceTree = "<group>"; };
 		FF22154838914CEC510AB011 /* ClaudePluginsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudePluginsPanel.swift; sourceTree = "<group>"; };
 		FINDBAR0002 /* ChatTranscriptFindBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTranscriptFindBar.swift; sourceTree = "<group>"; };
+		FINDTHREAD04 /* TranscriptFindHighlight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TranscriptFindHighlight.swift"; sourceTree = "<group>"; };
 		FINDTHREAD02 /* TranscriptFind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptFind.swift; sourceTree = "<group>"; };
 		FOLDIDXA011 /* Services/MokunAPIService+FolderIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+FolderIndex.swift"; sourceTree = "<group>"; };
 		FOLDIDXC011 /* FolderIndexConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderIndexConfirmationView.swift; sourceTree = "<group>"; };
@@ -3235,6 +3237,7 @@
 				ONEPAGEBODY02 /* WhiteboardCanvasBody.swift */,
 				WBWEBVIEW2 /* WhiteboardWebView.swift */,
 				FINDTHREAD02 /* TranscriptFind.swift */,
+				FINDTHREAD04 /* TranscriptFindHighlight.swift */,
 				FINDBAR0002 /* ChatTranscriptFindBar.swift */,
 				TURNFILECHG02 /* TurnFilesChangedCard.swift */,
 				CHATDELIV011 /* ChatDeliverablePolicy.swift */,
@@ -4866,6 +4869,7 @@
 				ASSISTROW0001 /* AssistantMessageRow.swift in Sources */,
 				CHATFILECARD01 /* ChatCreatedFileCards.swift in Sources */,
 				FINDTHREAD01 /* TranscriptFind.swift in Sources */,
+				FINDTHREAD03 /* TranscriptFindHighlight.swift in Sources */,
 				FINDBAR0001 /* ChatTranscriptFindBar.swift in Sources */,
 				TURNFILECHG01 /* TurnFilesChangedCard.swift in Sources */,
 				CHATDELIV001 /* ChatDeliverablePolicy.swift in Sources */,

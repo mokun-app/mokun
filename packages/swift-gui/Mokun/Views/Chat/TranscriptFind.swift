@@ -21,6 +21,9 @@ extension ChatTimelineViewModel {
         findPresented = true
     }
 
+    /// The typed words without the space around them.
+    var findNeedle: String { findQuery.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     func dismissFind() {
         findPresented = false
         findQuery = ""

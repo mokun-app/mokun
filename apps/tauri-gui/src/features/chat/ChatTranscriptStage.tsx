@@ -3,7 +3,7 @@
  * its top-trailing edge, and the surface / MCP-app / file-link contexts the rows read.
  */
 
-import type { JSX } from "react";
+import { useRef, type JSX } from "react";
 import type { ChatStoreView } from "../../application/chat-store.js";
 import type { SubAgentView } from "../../domain/sub-agents.js";
 import { layers, type ThemeMode } from "../../ui/theme/tokens.js";
@@ -15,6 +15,7 @@ import { McpAppHostContext } from "./mcp-app-host.js";
 import type { MessageActionHandlers } from "./MessageRows.js";
 import type { StreamRevealMode } from "./StreamingAnswer.js";
 import { TranscriptFindBar } from "./TranscriptFindBar.js";
+import { useFindHighlight } from "./use-find-highlight.js";
 import type { useTranscriptFind } from "./use-transcript-find.js";
 
 export interface ChatTranscriptStageProps {
@@ -42,8 +43,10 @@ export function ChatTranscriptStage({
   onLoadOlder,
   sentCount
 }: ChatTranscriptStageProps): JSX.Element {
+  const stage = useRef<HTMLDivElement>(null);
+  useFindHighlight(stage, find.open ? find.query : "");
   return (
-    <div data-timeline-stage style={{ flex: 1, minHeight: 0, position: "relative" }}>
+    <div ref={stage} data-timeline-stage style={{ flex: 1, minHeight: 0, position: "relative" }}>
       {find.open ? (
         // Swift: floating find card over the transcript's top-trailing edge.
         <div

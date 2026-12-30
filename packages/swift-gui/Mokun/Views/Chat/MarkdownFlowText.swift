@@ -60,6 +60,7 @@ struct MarkdownFlowRun: View {
     @Environment(\.proseFace) private var proseFace
     @Environment(\.markdownCitationSources) private var citationSources
     @Environment(\.markdownLiveContent) private var isLiveContent
+    @Environment(\.transcriptFindNeedle) private var findNeedle
 
     var body: some View {
         let entry = MarkdownFlowPaletteCache.shared.entry(
@@ -69,7 +70,8 @@ struct MarkdownFlowRun: View {
         )
         MarkdownFlowTextRepresentable(
             content: MarkdownFlowAttributed.content(items, style: makeStyle(entry), cached: !isLiveContent),
-            decorationColor: entry.decoration
+            decorationColor: entry.decoration,
+            findNeedle: findNeedle
         )
     }
 
@@ -156,6 +158,7 @@ final class MarkdownFlowPaletteCache {
 struct MarkdownFlowTextRepresentable: NSViewRepresentable {
     let content: NSAttributedString
     let decorationColor: NSColor
+    var findNeedle = ""
 
     func makeNSView(context: Context) -> MarkdownFlowTextView {
         MarkdownFlowTextView()
@@ -164,6 +167,7 @@ struct MarkdownFlowTextRepresentable: NSViewRepresentable {
     func updateNSView(_ view: MarkdownFlowTextView, context: Context) {
         view.appearance = NSAppearance(named: context.environment.colorScheme == .dark ? .darkAqua : .aqua)
         view.setFlowContent(content, decorationColor: decorationColor)
+        view.markFind(findNeedle)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView view: MarkdownFlowTextView, context: Context) -> CGSize? {
@@ -233,6 +237,13 @@ final class MarkdownFlowTextView: NSTextView {
         }
     }
 
+    func markFind(_ needle: String) {
+        let marks = TranscriptFindHighlight.ranges(of: needle, in: needle.isEmpty ? "" : string)
+        guard marks != decorations.findMarks else { return }
+        decorations.findMarks = marks
+        needsDisplay = true
+    }
+
     func fittingSize(forWidth width: CGFloat?) -> CGSize {
         guard let container = textContainer, let layoutManager else { return .zero }
         let measureWidth = width ?? CGFloat.greatestFiniteMagnitude
@@ -285,6 +296,7 @@ final class MarkdownFlowTextView: NSTextView {
 /// Draws quote bars and rules from the flow attributes (TextKit 1).
 final class MarkdownFlowLayoutManager: NSLayoutManager {
     var decorationColor: NSColor = .clear
+    var findMarks: [NSRange] = []
 
     override func drawBackground(forGlyphRange glyphsToShow: NSRange, at origin: NSPoint) {
         super.drawBackground(forGlyphRange: glyphsToShow, at: origin)
@@ -293,6 +305,8 @@ final class MarkdownFlowLayoutManager: NSLayoutManager {
         drawInlineCode(in: storage, range: full, origin: origin)
         drawRules(in: storage, range: full, origin: origin)
         drawQuoteBars(in: storage, range: full, origin: origin)
+        // Over the code pills, which would cover a mark beneath them.
+        drawFindMarks(findMarks, origin: origin)
     }
 
     /// One rounded pill per line fragment of each code span. The span's last

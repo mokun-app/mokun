@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   findMatchMessageIds,
+  findRanges,
   FIND_EXPAND_MAX_PAGES,
   shouldExpandFindIntoOlderPages,
   stepMatchIndex
@@ -99,5 +100,14 @@ describe("transcript-find", () => {
         pagesLoaded: FIND_EXPAND_MAX_PAGES
       })
     ).toBe(false);
+  });
+
+  it("finds every place of the words, whatever the case", () => {
+    expect(findRanges("Über uns, über euch", "über")).toEqual([
+      [0, 4],
+      [10, 14]
+    ]);
+    expect(findRanges("plain", "")).toEqual([]);
+    expect(findRanges("İstanbul map", "map")).toEqual([]);
   });
 });

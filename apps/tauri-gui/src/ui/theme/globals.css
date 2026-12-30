@@ -422,6 +422,11 @@ a[href] {
   background: var(--mokun-selection, var(--mokun-accent-soft));
 }
 
+/* The find bar's words in the transcript (`use-find-highlight.ts`). */
+::highlight(transcript-find) {
+  background-color: var(--mokun-accent-soft);
+}
+
 /* macOS-style overlay scrollbars on Windows (WebView2) and Linux
    (WebKitGTK): no track, no arrows, a thin rounded ink-tinted thumb that
    widens under the pointer. Chromium ≥ 121 ignores ::-webkit-scrollbar once

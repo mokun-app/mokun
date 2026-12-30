@@ -32,6 +32,7 @@ struct TableBlock: View {
     let rows: [[String]]
     @Environment(\.chatFontSize) private var fontSize
     @Environment(\.markdownBodyFace) private var bodyFace
+    @Environment(\.transcriptFindNeedle) private var findNeedle
     @State private var isHovering = false
     @State private var containerWidth: CGFloat = 0
     @State private var layoutMemo = TableLayoutMemo()
@@ -169,7 +170,7 @@ struct TableBlock: View {
     @ViewBuilder
     private func tableCell(text: String, column: Int, isHeader: Bool, isPath: Bool) -> some View {
         if isPath && !MarkdownTableText.containsLink(text) {
-            Text(MarkdownTableText.stripInlineMarkdown(text))
+            TranscriptFindHighlight.text(MarkdownTableText.stripInlineMarkdown(text), needle: findNeedle)
                 .font(MokunType.mono(
                     MokunType.proseMatchedMonoSize(fontSize),
                     weight: isHeader ? .semibold : .regular

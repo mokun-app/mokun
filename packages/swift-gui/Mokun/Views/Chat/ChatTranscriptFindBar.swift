@@ -54,8 +54,7 @@ struct ChatTranscriptFindBar: View {
     private let buttonSize = MokunControlSize.miniIcon
 
     private var matchLabel: String {
-        let query = timeline.findQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return "" }
+        guard !timeline.findNeedle.isEmpty else { return "" }
         guard !timeline.findMatchIds.isEmpty else { return String(localized: "No matches") }
         return String(localized: "\(timeline.findIndex + 1) of \(timeline.findMatchIds.count)")
     }

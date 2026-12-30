@@ -47,6 +47,7 @@ struct CodeBlock: View {
     @Environment(\.chatFontSize) private var fontSize
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.markdownWrapsCodeBlocks) private var wrapsLines
+    @Environment(\.transcriptFindNeedle) private var findNeedle
     @State private var isHovering = false
     @State private var showCopied = false
     @State private var highlight: HighlightedCode? = nil
@@ -67,9 +68,9 @@ struct CodeBlock: View {
     private var codeText: some View {
         Group {
             if let hl = highlighted {
-                Text(hl)
+                Text(TranscriptFindHighlight.marked(hl, needle: findNeedle))
             } else {
-                Text(trimmedCode)
+                TranscriptFindHighlight.text(trimmedCode, needle: findNeedle)
                     .font(MokunType.mono(codeFontSize))
                     .foregroundStyle(MokunTheme.ink)
             }
@@ -78,7 +79,7 @@ struct CodeBlock: View {
     }
 
     private var wrappedAttributed: NSAttributedString {
-        if let hl = highlighted, let ns = try? NSAttributedString(hl, including: \.appKit) {
+        if let hl = highlighted, let ns = try? NSAttributedString(TranscriptFindHighlight.marked(hl, needle: findNeedle), including: \.appKit) {
             return ns
         }
         return NSAttributedString(string: trimmedCode, attributes: [
