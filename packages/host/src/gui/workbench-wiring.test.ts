@@ -58,7 +58,7 @@ describe("git strip per view", () => {
     const phone = cellShowing(repoOnBranch("phone-branch"));
     const ctx = {
       isChatMode: false,
-      sessionHost: { onActivityChange: () => () => {} }
+      sessionHost: { onActivityChange: () => () => {}, onFoldersChange: () => () => {} }
     } as unknown as GuiRuntimeContext;
     const windowDeps = workbenchIpcDeps(ctx, window);
     const phoneDeps = workbenchIpcDeps(ctx, phone);
@@ -69,5 +69,29 @@ describe("git strip per view", () => {
       expect(windowDeps.getGitStrip()?.branch).toBe("window-branch");
       expect(phoneDeps.getGitStrip()?.branch).toBe("phone-branch");
     });
+  });
+
+  it("follows the shown chat out of a discarded worktree", async () => {
+    const scope = { root: repoOnBranch("chat-branch") };
+    let foldersChanged = (): void => undefined;
+    const ctx = {
+      isChatMode: false,
+      sessionHost: {
+        onActivityChange: () => () => {},
+        onFoldersChange: (listener: () => void) => {
+          foldersChanged = listener;
+          return () => {};
+        }
+      }
+    } as unknown as GuiRuntimeContext;
+    const cell = { ...cellShowing(scope.root), focused: () => scope } as unknown as FocusCell;
+    const deps = workbenchIpcDeps(ctx, cell);
+    deps.getGitStrip();
+    await vi.waitFor(() => expect(deps.getGitStrip()?.branch).toBe("chat-branch"));
+
+    scope.root = repoOnBranch("project-branch");
+    foldersChanged();
+
+    await vi.waitFor(() => expect(deps.getGitStrip()?.branch).toBe("project-branch"));
   });
 });

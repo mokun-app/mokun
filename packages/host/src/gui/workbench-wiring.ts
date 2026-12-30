@@ -82,7 +82,12 @@ function startGitStrip(
     }
     strip.refresh();
   };
-  const stops = [focus.onChange(follow), ctx.sessionHost.onActivityChange(() => strip.refresh())];
+  const stops = [
+    focus.onChange(follow),
+    // The shown chat can get or lose its worktree without the focus moving.
+    ctx.sessionHost.onFoldersChange(follow),
+    ctx.sessionHost.onActivityChange(() => strip.refresh())
+  ];
   // A closed view takes its strip and everything it followed with it.
   focus.onDispose?.(() => {
     for (const stop of stops) stop();
