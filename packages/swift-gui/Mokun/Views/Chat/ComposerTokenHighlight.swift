@@ -1,4 +1,5 @@
 import AppKit
+import MokunGUIKit
 
 /// Composer draft highlighting — `#file` references render tinted so they read
 /// as structure, not prose; the rule mirrors the `#` file popup. A leading
@@ -105,5 +106,21 @@ extension SendableTextView {
             textStorage.addAttribute(.font, value: font, range: range)
         }
         applyTokenHighlight()
+    }
+}
+
+/// The composer's text font: the chat text size in the surface's body face.
+struct ComposerFont: Equatable {
+    let size: Double
+    let face: ProseFace
+
+    var nsFont: NSFont { MokunTheme.bodyNSFont(size: CGFloat(size), face: face) }
+}
+
+/// `updateNSView` runs on every keystroke; the font is re-applied to the whole
+/// draft (a full re-layout) only when the requested size or face actually changed.
+enum ComposerFontState {
+    static func needsReapply(applied: ComposerFont?, requested: ComposerFont) -> Bool {
+        applied != requested
     }
 }

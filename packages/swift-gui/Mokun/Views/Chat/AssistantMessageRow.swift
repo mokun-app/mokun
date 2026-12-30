@@ -176,11 +176,11 @@ struct AssistantRow: View {
             // Code-mode only — chat mode creates artifacts, not a reviewable working tree.
             if appState.surfaceMode == .code, let filesChanged = turnFilesChanged {
                 TurnFilesChangedCard(
+                    turn: presentation.changeTurn,
                     summary: filesChanged,
                     diffPreviews: turnDiffPreviews,
                     diffHydrationSources: turnDiffHydrationSources,
-                    // Per-file undo targets the checkpoint run opened by the
-                    // user message that started this turn.
+                    // Per-file undo: the run the user message opened.
                     checkpointRunId: presentation.precedingUserMessage?.checkpointRunId
                 )
             }

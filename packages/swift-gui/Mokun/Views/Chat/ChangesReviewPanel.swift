@@ -62,6 +62,7 @@ struct ChangesReviewPanel: View {
     @Bindable private var applyModel: DiffApplyViewModel
     @Environment(\.chatFontSize) private var fontSize
     @Environment(MokunAPIService.self) private var apiService
+    @Environment(ChangesReviewStore.self) private var changes
     @AppStorage(MokunDefaultsKey.chatDiffPrefersSideBySide) private var prefersSideBySide = MokunDefaultsKey.Default.chatDiffPrefersSideBySide
     @State private var collapsed: Set<String> = []
     @State private var width: CGFloat = 0
@@ -87,6 +88,7 @@ struct ChangesReviewPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if changes.showsEarlier(in: chat) { earlierNote }
             MokunDivider()
             ScrollViewReader { proxy in
                 ScrollView {
@@ -164,6 +166,20 @@ struct ChangesReviewPanel: View {
             MokunToolbarButton(systemImage: "xmark", help: "Close", action: onClose)
         }
         .padding(16)
+    }
+
+    private var earlierNote: some View {
+        HStack(spacing: 8) {
+            Text("From an earlier answer")
+                .foregroundStyle(MokunTheme.inkMuted)
+            Button("Show the latest") { changes.showLatest(in: chat) }
+                .buttonStyle(.plain)
+                .foregroundStyle(MokunTheme.accent)
+            Spacer(minLength: 0)
+        }
+        .font(MokunType.chatCaption(fontSize, weight: .medium))
+        .padding(.horizontal, 16)
+        .padding(.bottom, 12)
     }
 
     @ViewBuilder

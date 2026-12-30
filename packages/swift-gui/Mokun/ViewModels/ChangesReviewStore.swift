@@ -29,6 +29,8 @@ final class ChangeCommentDraft {
 final class ChangesReviewStore {
     struct Review {
         let id = UUID()
+        /// The turn that made the changes: its checkpoint run, else its answer.
+        let turn: String
         let summary: TurnFilesChangedSummary
         let applyModel: DiffApplyViewModel
         /// The file the user asked for, when it was one.
@@ -37,6 +39,8 @@ final class ChangesReviewStore {
 
     private struct Chat {
         var review: Review?
+        /// The chat's newest changes, shown or not.
+        var latest: Review?
         var isOpen = false
         var comments: [ChangeComment] = []
         var drafts: [ChangeLine: ChangeCommentDraft] = [:]
@@ -68,6 +72,26 @@ final class ChangesReviewStore {
     func isOpen(for chat: String?) -> Bool { self[chat].isOpen }
 
     func review(for chat: String?) -> Review? { self[chat].review }
+
+    /// The newest changes of `chat`. A review of the ones before moves on to them, unless a comment on it waits.
+    func noteLatest(turn: String, summary: TurnFilesChangedSummary, in chat: String?, makeModel: () -> DiffApplyViewModel) {
+        let before = self[chat]
+        guard before.latest?.turn != turn || before.latest?.summary != summary else { return }
+        let latest = Review(turn: turn, summary: summary, applyModel: makeModel())
+        self[chat].latest = latest
+        let showedLatest = before.latest != nil && before.review?.turn == before.latest?.turn
+        if showedLatest, before.comments.isEmpty, before.drafts.isEmpty { self[chat].review = latest }
+    }
+
+    /// The shown changes are not the chat's newest.
+    func showsEarlier(in chat: String?) -> Bool {
+        guard let latest = self[chat].latest, let review = self[chat].review else { return false }
+        return review.turn != latest.turn
+    }
+
+    func showLatest(in chat: String?) {
+        if let latest = self[chat].latest { self[chat].review = latest }
+    }
 
     // MARK: Comments
 

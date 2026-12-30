@@ -437,8 +437,7 @@ struct ChatView: View {
             VStack(spacing: 0) {
                 // Stands on the composer's top-trailing edge in its own strip;
                 // off unless enabled in Appearance.
-                CompanionPetPerch(talking: talk.isActive)
-                    .zIndex(1)
+                CompanionPetPerch(talking: talk.isActive, composer: composerDraft.model)
                 if let starting = appState.startingWorkspaceName {
                     StartingWorkspaceBar(name: starting)
                 } else if let imported = importedChat.imported(for: apiService.displayedSessionId, cached: apiService.cachedSessions) {
@@ -504,6 +503,7 @@ struct ChatView: View {
     func transcriptRegion(showsStage: Bool, stagePlays: Bool) -> some View {
         chatScrollRegion
             .modifier(TranscriptFindNeedle(timeline: timeline))
+            .modifier(ChangesReviewFollower(timeline: timeline))
             .emptyStageReveal(isEmpty: showsStage, plays: stagePlays)
             .chatAttachmentDropTarget(isTargeted: $isAttachmentDropTargeted)
             .overlay {

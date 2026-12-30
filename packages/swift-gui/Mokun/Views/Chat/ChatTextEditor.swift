@@ -15,22 +15,6 @@ enum CommandPaletteEvent {
     case slashTyped, arrowUp, arrowDown, tabOrEnter, escape
 }
 
-/// The composer's text font: the chat text size in the surface's body face.
-struct ComposerFont: Equatable {
-    let size: Double
-    let face: ProseFace
-
-    var nsFont: NSFont { MokunTheme.bodyNSFont(size: CGFloat(size), face: face) }
-}
-
-/// `updateNSView` runs on every keystroke; the font is re-applied to the whole
-/// draft (a full re-layout) only when the requested size or face actually changed.
-enum ComposerFontState {
-    static func needsReapply(applied: ComposerFont?, requested: ComposerFont) -> Bool {
-        applied != requested
-    }
-}
-
 /// A new text for the field as the one range that differs, so that text before it is left in place,
 /// and where the selection (UTF-16, as the text view counts) goes with it.
 struct ComposerTextEdit: Equatable {
@@ -92,6 +76,7 @@ struct ChatTextEditor: NSViewRepresentable {
     var onContentHeightChange: ((CGFloat) -> Void)?
     /// Whether an input method holds marked text in the field; false once `text` has what was composed.
     var onComposingChange: ((Bool) -> Void)?
+    var onRecall: ((SentMessageRecall.Step) -> Bool)?
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
 
@@ -178,6 +163,7 @@ struct ChatTextEditor: NSViewRepresentable {
         tv.onAttachmentImport  = onAttachmentImport
         tv.onEscape            = onEscape
         tv.onFocusChange       = onFocusChange
+        tv.onRecall            = onRecall
     }
 
     final class Coordinator: NSObject, NSTextViewDelegate, @unchecked Sendable {
@@ -311,6 +297,7 @@ class SendableTextView: NSTextView {
     var isCommandPaletteActive = false
     var onEscape: (() -> Void)?
     var onFocusChange: ((Bool) -> Void)?
+    var onRecall: ((SentMessageRecall.Step) -> Bool)?
     var workingFolder: String?
     var placeholderString: String = "" { didSet { if oldValue != placeholderString { needsDisplay = true } } }
 
@@ -335,6 +322,12 @@ class SendableTextView: NSTextView {
 
     // MARK: Appearance / focus
 
+    private func anchorColors() {
+        textColor = MokunTheme.editorText
+        insertionPointColor = MokunTheme.editorText
+        typingAttributes[.foregroundColor] = MokunTheme.editorText
+    }
+
     // Re-anchor text color whenever macOS resets typingAttributes.
     // This happens on becomeFirstResponder and on appearance transitions,
     // and is the root cause of typed text being invisible on Macs whose
@@ -342,9 +335,7 @@ class SendableTextView: NSTextView {
     override func becomeFirstResponder() -> Bool {
         let result = super.becomeFirstResponder()
         if result {
-            textColor = MokunTheme.editorText
-            insertionPointColor = MokunTheme.editorText
-            typingAttributes[.foregroundColor] = MokunTheme.editorText
+            anchorColors()
             onFocusChange?(true)
         }
         return result
@@ -360,16 +351,12 @@ class SendableTextView: NSTextView {
         super.viewDidMoveToWindow()
         guard window != nil else { return }
         // Re-anchor colors once the view has a window with a known appearance.
-        textColor = MokunTheme.editorText
-        insertionPointColor = MokunTheme.editorText
-        typingAttributes[.foregroundColor] = MokunTheme.editorText
+        anchorColors()
     }
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        textColor = MokunTheme.editorText
-        insertionPointColor = MokunTheme.editorText
-        typingAttributes[.foregroundColor] = MokunTheme.editorText
+        anchorColors()
         if let ts = textStorage {
             let range = NSRange(location: 0, length: ts.length)
             ts.addAttribute(.foregroundColor, value: MokunTheme.editorText, range: range)
@@ -515,6 +502,8 @@ class SendableTextView: NSTextView {
             if tab || (ret && !shift) { onAutocompleteEvent?(.tabOrEnter); return }
         }
         if esc, let onEscape { onEscape(); return }
+        if up || dn, !hasMarkedText(), event.modifierFlags.isDisjoint(with: [.shift, .control, .option, .command]),
+           onRecall?(up ? .older : .newer) == true { return }
         if ret && !shift { onSend?(); return }
         if ret &&  shift { insertNewline(nil); return }
 

@@ -1043,6 +1043,7 @@
 		B7E3C0B8329CA3771EB33205 /* WorkspaceTextSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7E3C0B8329CA3771EB33205 /* WorkspaceTextSearchTests.swift */; };
 		B7096CFEE3AA7844E2D2F331 /* GitCommitModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7096CFEE3AA7844E2D2F331 /* GitCommitModelTests.swift */; };
 		B5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift */; };
+		B90D7058F4EF290DCDB379C0 /* SentMessageRecallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F90D7058F4EF290DCDB379C0 /* SentMessageRecallTests.swift */; };
 		TESTDRAFT001 /* ChatInputDraftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTDRAFT011 /* ChatInputDraftTests.swift */; };
 		TESTEDSTORE1 /* WorkspaceEditorStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTEDSTORE2 /* WorkspaceEditorStoreTests.swift */; };
 		TESTFIND01 /* TranscriptFindTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TESTFIND02 /* TranscriptFindTests.swift */; };
@@ -1138,6 +1139,8 @@
 		TOOLWIDGET01 /* ToolInlineWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = TOOLWIDGET11 /* ToolInlineWidgetView.swift */; };
 		TURNFILECHG01 /* TurnFilesChangedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNFILECHG02 /* TurnFilesChangedCard.swift */; };
 		B003B78794C8EDD53BBA9DBE /* ChangesReviewPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F003B78794C8EDD53BBA9DBE /* ChangesReviewPanel.swift */; };
+		B94CE979C409C9257B77F356 /* SentMessageRecall.swift in Sources */ = {isa = PBXBuildFile; fileRef = F94CE979C409C9257B77F356 /* SentMessageRecall.swift */; };
+		B9933DA8139FB002FA29235C /* ChangesReviewFollower.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9933DA8139FB002FA29235C /* ChangesReviewFollower.swift */; };
 		B8CEE91E5FFD2114448CE6A0 /* ChangeLineComments.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8CEE91E5FFD2114448CE6A0 /* ChangeLineComments.swift */; };
 		TURNPRES001 /* TurnPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNPRES011 /* TurnPresentation.swift */; };
 		TURNPREV001 /* TurnToolResultPreviewSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = TURNPREV011 /* TurnToolResultPreviewSupport.swift */; };
@@ -2354,6 +2357,7 @@
 		F7E3C0B8329CA3771EB33205 /* WorkspaceTextSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceTextSearchTests.swift; sourceTree = "<group>"; };
 		F7096CFEE3AA7844E2D2F331 /* GitCommitModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitCommitModelTests.swift; sourceTree = "<group>"; };
 		F5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangesReviewStoreTests.swift; sourceTree = "<group>"; };
+		F90D7058F4EF290DCDB379C0 /* SentMessageRecallTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentMessageRecallTests.swift; sourceTree = "<group>"; };
 		TESTDRAFT011 /* ChatInputDraftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputDraftTests.swift; sourceTree = "<group>"; };
 		TESTEDSTORE2 /* WorkspaceEditorStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceEditorStoreTests.swift; sourceTree = "<group>"; };
 		TESTFIND02 /* TranscriptFindTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptFindTests.swift; sourceTree = "<group>"; };
@@ -2450,6 +2454,8 @@
 		TOOLWIDGET11 /* ToolInlineWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolInlineWidgetView.swift; sourceTree = "<group>"; };
 		TURNFILECHG02 /* TurnFilesChangedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnFilesChangedCard.swift; sourceTree = "<group>"; };
 		F003B78794C8EDD53BBA9DBE /* ChangesReviewPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangesReviewPanel.swift; sourceTree = "<group>"; };
+		F94CE979C409C9257B77F356 /* SentMessageRecall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentMessageRecall.swift; sourceTree = "<group>"; };
+		F9933DA8139FB002FA29235C /* ChangesReviewFollower.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangesReviewFollower.swift; sourceTree = "<group>"; };
 		F8CEE91E5FFD2114448CE6A0 /* ChangeLineComments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeLineComments.swift; sourceTree = "<group>"; };
 		TURNPRES011 /* TurnPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnPresentation.swift; sourceTree = "<group>"; };
 		TURNPREV011 /* TurnToolResultPreviewSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnToolResultPreviewSupport.swift; sourceTree = "<group>"; };
@@ -3276,6 +3282,8 @@
 				FINDBAR0002 /* ChatTranscriptFindBar.swift */,
 				TURNFILECHG02 /* TurnFilesChangedCard.swift */,
 				F003B78794C8EDD53BBA9DBE /* ChangesReviewPanel.swift */,
+				F94CE979C409C9257B77F356 /* SentMessageRecall.swift */,
+				F9933DA8139FB002FA29235C /* ChangesReviewFollower.swift */,
 				F8CEE91E5FFD2114448CE6A0 /* ChangeLineComments.swift */,
 				CHATDELIV011 /* ChatDeliverablePolicy.swift */,
 				FOLDIDXC011 /* FolderIndexConfirmationView.swift */,
@@ -3670,6 +3678,7 @@
 				F7E3C0B8329CA3771EB33205 /* WorkspaceTextSearchTests.swift */,
 				F7096CFEE3AA7844E2D2F331 /* GitCommitModelTests.swift */,
 				F5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift */,
+				F90D7058F4EF290DCDB379C0 /* SentMessageRecallTests.swift */,
 				TESTKBCHR002 /* MokunKeyboardChromeTests.swift */,
 				TESTTIMELNVM2 /* ChatTimelineViewModelTests.swift */,
 				TESTSESSVM02 /* SessionListViewModelTests.swift */,
@@ -4925,6 +4934,8 @@
 				FINDBAR0001 /* ChatTranscriptFindBar.swift in Sources */,
 				TURNFILECHG01 /* TurnFilesChangedCard.swift in Sources */,
 				B003B78794C8EDD53BBA9DBE /* ChangesReviewPanel.swift in Sources */,
+				B94CE979C409C9257B77F356 /* SentMessageRecall.swift in Sources */,
+				B9933DA8139FB002FA29235C /* ChangesReviewFollower.swift in Sources */,
 				B8CEE91E5FFD2114448CE6A0 /* ChangeLineComments.swift in Sources */,
 				CHATDELIV001 /* ChatDeliverablePolicy.swift in Sources */,
 				FOLDIDXC001 /* FolderIndexConfirmationView.swift in Sources */,
@@ -5347,6 +5358,7 @@
 				B7E3C0B8329CA3771EB33205 /* WorkspaceTextSearchTests.swift in Sources */,
 				B7096CFEE3AA7844E2D2F331 /* GitCommitModelTests.swift in Sources */,
 				B5E1EFCC18D321B2F573374C /* ChangesReviewStoreTests.swift in Sources */,
+				B90D7058F4EF290DCDB379C0 /* SentMessageRecallTests.swift in Sources */,
 				TESTKBCHR001 /* MokunKeyboardChromeTests.swift in Sources */,
 				TESTTIMELNVM1 /* ChatTimelineViewModelTests.swift in Sources */,
 				TESTSESSVM01 /* SessionListViewModelTests.swift in Sources */,

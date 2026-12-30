@@ -271,7 +271,7 @@ struct ChatInputView: View {
                 onEscape: editingMessageId == nil ? nil : { composer.endEdit() },
                 onFocusChange: { fieldFocused = $0 },
                 onContentHeightChange: { fieldContentHeight = $0 },
-                onComposingChange: { composer.setComposing($0) }
+                onComposingChange: composer.setComposing, onRecall: recallSentMessage
             )
             .fixedSize(horizontal: false, vertical: true)
 

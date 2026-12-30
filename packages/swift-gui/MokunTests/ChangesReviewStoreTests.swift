@@ -71,12 +71,52 @@ final class ChangesReviewStoreTests: XCTestCase {
         store.reopen(in: "a")
         XCTAssertFalse(store.isOpen(for: "a"))
         let summary = TurnFilesChangedSummary(files: [], totalAdditions: 0, totalDeletions: 0)
-        store.open(.init(summary: summary, applyModel: DiffApplyViewModel()), in: "a")
+        store.open(.init(turn: "run-1", summary: summary, applyModel: DiffApplyViewModel()), in: "a")
         XCTAssertTrue(store.isOpen(for: "a"))
         XCTAssertFalse(store.isOpen(for: "b"))
         store.close(in: "a")
         store.reopen(in: "a")
         XCTAssertTrue(store.isOpen(for: "a"))
+    }
+
+    private func note(_ turn: String, in store: ChangesReviewStore) {
+        let file = TurnFilesChangedFile(path: "src/\(turn).ts", displayName: "\(turn).ts", additions: 1, deletions: 0)
+        store.noteLatest(turn: turn, summary: .init(files: [file], totalAdditions: 1), in: "a") { DiffApplyViewModel() }
+    }
+
+    private func open(_ turn: String, in store: ChangesReviewStore) {
+        store.open(.init(turn: turn, summary: .init(), applyModel: DiffApplyViewModel()), in: "a")
+    }
+
+    func testTheReviewOfTheNewestChangesMovesOnToTheNextOnes() {
+        let store = ChangesReviewStore()
+        note("run-1", in: store)
+        open("run-1", in: store)
+        note("run-2", in: store)
+        XCTAssertEqual(store.review(for: "a")?.turn, "run-2")
+        XCTAssertFalse(store.showsEarlier(in: "a"))
+    }
+
+    func testAnEarlierAnswersReviewStaysUntilTheLatestIsAskedFor() {
+        let store = ChangesReviewStore()
+        note("run-1", in: store)
+        note("run-2", in: store)
+        open("run-1", in: store)
+        note("run-3", in: store)
+        XCTAssertEqual(store.review(for: "a")?.turn, "run-1")
+        XCTAssertTrue(store.showsEarlier(in: "a"))
+        store.showLatest(in: "a")
+        XCTAssertEqual(store.review(for: "a")?.turn, "run-3")
+    }
+
+    func testAWaitingCommentKeepsTheReviewItWasWrittenOn() {
+        let store = ChangesReviewStore()
+        note("run-1", in: store)
+        open("run-1", in: store)
+        write("Shorter", at: place(4), in: store, chat: "a")
+        note("run-2", in: store)
+        XCTAssertEqual(store.review(for: "a")?.turn, "run-1")
+        XCTAssertTrue(store.showsEarlier(in: "a"))
     }
 
     func testUndoneFilesShowInEveryViewOfTheRun() {

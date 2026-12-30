@@ -3,6 +3,7 @@ import MokunGUIKit
 
 /// Cursor-style “N Files Changed” card under the final assistant answer.
 struct TurnFilesChangedCard: View {
+    let turn: String
     let summary: TurnFilesChangedSummary
     let diffPreviews: [ToolDiffPreviewData]
     /// Write-tool message ids — Review hydrates hunks via `fetchMessageDetails`.
@@ -64,7 +65,7 @@ struct TurnFilesChangedCard: View {
     /// Opens the changes beside the chat, at `file` when one was clicked.
     private func showReview(at file: TurnFilesChangedFile? = nil) {
         changes?.open(
-            ChangesReviewStore.Review(summary: summary, applyModel: applyModel, focus: file?.path),
+            ChangesReviewStore.Review(turn: turn, summary: summary, applyModel: applyModel, focus: file?.path),
             in: apiService.displayedSessionId
         )
     }

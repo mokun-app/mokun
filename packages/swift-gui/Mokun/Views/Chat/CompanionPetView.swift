@@ -21,6 +21,7 @@ struct CompanionPetPerch: View {
     @Environment(MokunAPIService.self) private var apiService
     @AppStorage(MokunDefaultsKey.companionPetEnabled) private var enabled = MokunDefaultsKey.Default.companionPetEnabled
     var talking = false
+    let composer: ChatInputViewModel
 
     private var showsPet: Bool { enabled && !talking }
 
@@ -40,6 +41,8 @@ struct CompanionPetPerch: View {
         .padding(.trailing, Self.trailingInset)
         .frame(maxWidth: .infinity, alignment: .trailing)
         .animation(MokunMotion.pop, value: showsPet)
+        // In front of the composer's card, behind the list that opens above it.
+        .zIndex(composer.showsList ? 0 : 1)
     }
 }
 

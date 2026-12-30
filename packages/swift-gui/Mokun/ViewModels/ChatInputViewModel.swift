@@ -41,6 +41,10 @@ final class ChatInputViewModel {
     var mentionableAgents: [AgentMentionOption] = []
     private var composerRefreshSequence = 0
     var showAgentPalette = false
+    @ObservationIgnored var recall = SentMessageRecall()
+
+    /// A list stands open above the composer.
+    var showsList: Bool { showCommandPalette || showAgentPalette || showAutocomplete }
     var agentSuggestions: [AgentMentionOption] = []
     var agentSelection = 0
 
@@ -205,7 +209,7 @@ final class ChatInputViewModel {
     }
 
     func shouldShowCommandPalette(for text: String) -> Bool {
-        guard text.hasPrefix("/") else { return false }
+        guard text.hasPrefix("/"), !recall.holds(text) else { return false }
         let body = String(text.dropFirst())
         return !body.contains(" ") && !body.contains("\n")
     }
