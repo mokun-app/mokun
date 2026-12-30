@@ -20,7 +20,14 @@ import {
   type RestoreOutcome,
   type RestoreSpace
 } from "./checkpoint-restore.js";
-import { captureBeforeUndo, keepUndone, type RedoPlace } from "./checkpoint-file-redo.js";
+import {
+  captureBeforeUndo,
+  keepUndone,
+  undoIsKeepable,
+  type RedoPlace
+} from "./checkpoint-file-redo.js";
+import type { CheckpointPathSpace } from "./checkpoint-paths.js";
+import { forgetRewound, rewoundManifest } from "./checkpoint-rewind-undo.js";
 import { runIsKept, type CheckpointRunStore } from "./checkpoint-run-store.js";
 import type {
   CheckpointManifest,
@@ -48,16 +55,25 @@ function alreadyGone(space: RestoreSpace, entry: CheckpointFileEntry): boolean {
  * replaced is consumed untouched.
  */
 function restoreRunManifest(
-  space: RestoreSpace,
+  place: RedoPlace,
   manifest: CheckpointManifest,
-  held: readonly string[] = []
-): { result: RewindResult; retained: CheckpointFileEntry[] } {
+  held: readonly string[],
+  undoable: boolean
+): {
+  result: RewindResult;
+  retained: CheckpointFileEntry[];
+  replaced: CheckpointFileEntry[] | null;
+} {
+  const { space } = place;
   const leftAlone = heldEntries(manifest, held, (entryPath) => space.keyOf(entryPath));
   const skipped = new Set([...supersededEntries(manifest, space), ...leftAlone]);
-  const { outcomes, failures } = restoreEntriesInOrder(
-    space,
-    manifest.files.filter((entry) => !skipped.has(entry))
-  );
+  const selected = manifest.files.filter((entry) => !skipped.has(entry));
+  const captured = undoable ? captureBeforeUndo(place, manifest, selected) : null;
+  const { outcomes, failures } = restoreEntriesInOrder(space, selected, {
+    preserveSnapshots: captured !== null
+  });
+  const replaced = failures.length === 0 ? captured : null;
+  if (!replaced && captured) place.store.removeSnapshots(manifest.runId, captured);
   const reported = [...manifest.files].reverse();
   const keptForUser = leftAlone.filter((e) => !alreadyGone(space, e)).map((e) => e.relPath);
   const failed = failures.map((f) => f.entry).filter(isEntryRestorable);
@@ -69,9 +85,10 @@ function restoreRunManifest(
     errors: failures.map(({ entry, message }) => `${entry.relPath} (${message})`),
     kept: [...new Set(keptForUser)],
     shellRan: manifest.shellRan === true,
+    undoable: replaced !== null,
     ...(failed.length > 0 ? { incomplete: true } : {})
   };
-  return { result, retained: [...failed, ...leftAlone.filter(isEntryRestorable)] };
+  return { result, retained: [...failed, ...leftAlone.filter(isEntryRestorable)], replaced };
 }
 
 /** What a rewind needs from the manager. */
@@ -80,17 +97,31 @@ export interface RewindHost {
   /** This conversation's runs, newest first. */
   listRuns(): CheckpointRunInfo[];
   restoreSpace(manifest: CheckpointManifest): RestoreSpace;
+  paths: CheckpointPathSpace;
   /** The run now reads as `manifest`; null once consumed. */
   rewritten(runId: string, manifest: CheckpointManifest | null): void;
 }
 
-/** Restore one run and consume it, or keep the entries a later attempt may still restore. */
+/**
+ * Restore one run and consume it, or keep the entries a later attempt may still
+ * restore. With `undoable` the run also keeps what the rewind replaced, where
+ * that can be stored.
+ */
 export function rewindRun(
   host: RewindHost,
   manifest: CheckpointManifest,
-  held: readonly string[] = []
+  held: readonly string[] = [],
+  undoable = false
 ): RewindResult {
-  const { result, retained } = restoreRunManifest(host.restoreSpace(manifest), manifest, held);
+  const space = host.restoreSpace(manifest);
+  const place = { store: host.store, space, paths: host.paths };
+  const { result, retained, replaced } = restoreRunManifest(place, manifest, held, undoable);
+  if (replaced) {
+    const kept = manifest.files.filter((entry) => retained.includes(entry));
+    host.store.write(rewoundManifest(manifest, space, kept, replaced));
+    host.rewritten(manifest.runId, null);
+    return result;
+  }
   if (retained.length > 0) {
     const keep = new Set(retained);
     const kept = { ...manifest, files: manifest.files.filter((e) => keep.has(e)) };
@@ -110,6 +141,8 @@ export function rewindRun(
  * even when the target itself wrote no files. Changes of the user's own stay,
  * on disk and in the store, and the paths they still hold are left alone, as are
  * the entry paths in `keep`. Stops at a run that could not be fully restored.
+ * The rewind can be put back as a whole or not at all: one run whose replaced
+ * state cannot be stored drops what the others stored.
  */
 export function rewindRunsTo(
   host: RewindHost,
@@ -131,7 +164,8 @@ export function rewindRunsTo(
       continue;
     }
     const kept = keep.map((entryPath) => space.keyOf(entryPath));
-    const result = rewindRun(host, manifest, [...held, ...kept]);
+    const undoable = results.every((run) => run.undoable) && undoIsKeepable(manifest.files);
+    const result = rewindRun(host, manifest, [...held, ...kept], undoable);
     result.errors = result.errors.filter((line) => !reported.has(line));
     result.errors.forEach((line) => reported.add(line));
     result.kept = result.kept.filter((relPath) => !reportedKept.has(relPath));
@@ -139,7 +173,33 @@ export function rewindRunsTo(
     results.push(result);
     if (result.runId === runId || result.incomplete) break;
   }
+  if (results.some((run) => !run.undoable)) {
+    forgetRewound(
+      host.store,
+      results.filter((run) => run.undoable).map((run) => run.runId)
+    );
+    for (const run of results) run.undoable = false;
+  }
   return results;
+}
+
+/** What `rewindRunsTo` would put back, read only: the files, and whether that could be undone. */
+export function previewRewind(
+  host: RewindHost,
+  runId: string
+): { files: string[]; undoable: boolean } {
+  const files = new Map<string, string>();
+  let undoable = true;
+  for (const id of runsDownTo(host, runId)) {
+    const manifest = host.store.read(id);
+    if (!manifest || (id !== runId && runAuthor(manifest) === "user")) continue;
+    const { keyOf } = host.restoreSpace(manifest);
+    for (const entry of manifest.files) {
+      if (isEntryRestorable(entry)) files.set(keyOf(entry.relPath), entry.relPath);
+    }
+    undoable &&= undoIsKeepable(manifest.files);
+  }
+  return { files: [...files.values()].sort(), undoable };
 }
 
 /** The entries one path's undo covers (a directory brings its tree, a move both ends), or why it cannot. */

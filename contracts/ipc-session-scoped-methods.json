@@ -13,6 +13,8 @@
     "editUserMessage",
     "regenerateResponse",
     "rewindTo",
+    "previewRewind",
+    "undoRewind",
     "revertCheckpointFile",
     "undoneCheckpointFiles",
     "fileChangePreview",

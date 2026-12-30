@@ -31,16 +31,20 @@ export function findUndone(
 }
 
 /**
- * Copies what the undo is about to replace, or null when a redo cannot be kept:
- * a state past the snapshot bounds, or a deleted folder, whose stored original
- * the undo moves back instead of copying a tree of any size.
+ * False for a deleted folder: the undo moves its stored original back instead
+ * of copying a tree of any size, so nothing is left to redo from.
  */
+export function undoIsKeepable(selected: readonly CheckpointFileEntry[]): boolean {
+  return !selected.some((entry) => entry.trash && entry.kind === "dir");
+}
+
+/** The copies a redo restores, or null when it cannot be kept (`undoIsKeepable`, snapshot bounds). */
 export function captureBeforeUndo(
   place: RedoPlace,
   manifest: CheckpointManifest,
   selected: readonly CheckpointFileEntry[]
 ): CheckpointFileEntry[] | null {
-  if (selected.some((entry) => entry.trash && entry.kind === "dir")) return null;
+  if (!undoIsKeepable(selected)) return null;
   const { store, space, paths } = place;
   const replaced: CheckpointFileEntry[] = [];
   for (const { relPath } of selected) {

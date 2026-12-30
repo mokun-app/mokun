@@ -108,7 +108,13 @@ export interface IpcServerDeps
       errors: string[];
       kept: string[];
       shellRan: boolean;
+      undoable: boolean;
     }>;
+    previewRewind(runId: string): { files: string[]; undoable: boolean };
+    /** What `undoRewind` would overwrite although something wrote it after the rewind. */
+    changedSinceRewind(): string[];
+    /** Puts the last `rewindTo` back; null once it can no longer be. */
+    undoRewind(): { restored: string[]; errors: string[] } | null;
     listRuns(): Array<{ runId: string; label: string; startedAt: number; fileCount: number }>;
     /**
      * A change of the user's own (editor save, explorer operation, Design tab

@@ -33,6 +33,7 @@ import {
   withMessageActions,
   type MessageActionKind
 } from "../agent/presentation/message-actions.js";
+import { rewindUndoRow } from "./processors/checkpoint-rewind-undo.js";
 import type { StateSnapshot } from "./state-snapshot-types.js";
 
 /** Stable empty queue so an idle store does not look changed to the patch differ. */
@@ -52,15 +53,20 @@ const actionsCache = new WeakMap<
 
 /** The actions of the whole transcript, held while the store keeps its messages array. */
 function transcriptActions(
-  deps: Pick<IpcServerDeps, "resolveChatProjectRoots">,
+  deps: Pick<IpcServerDeps, "resolveChatProjectRoots" | "store">,
   state: AgentState
 ): Map<string, MessageActionKind[]> {
   const surface = runtimeSurface(deps);
   const incognito = state.incognito === true;
-  const key = `${surface}:${incognito}`;
+  const undoRow = rewindUndoRow(deps.store);
+  const key = `${surface}:${incognito}:${undoRow ?? ""}`;
   const held = actionsCache.get(state.messages);
   if (held && held.key === key) return held.actions;
-  const actions = messageActionsById(state.messages, { surface, incognito });
+  const actions = messageActionsById(state.messages, {
+    surface,
+    incognito,
+    rewindUndoRow: undoRow
+  });
   actionsCache.set(state.messages, { key, actions });
   return actions;
 }

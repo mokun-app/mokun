@@ -61,14 +61,16 @@ export function restoreConversationHistory(
  * history so tool results stay full-fidelity; only fall back to the store
  * projection when no live history exists or its context bridge no longer
  * matches the retained transcript. `previousMessages` is the transcript
- * before the cut — without it a live bridge cannot be trusted.
+ * before the cut — without it a live bridge cannot be trusted. Returns the way
+ * back: it puts the live history as it was; without one the next send reads the
+ * store.
  */
 export function truncateConversationHistory(
   session: ControllerSessionState,
   store: AgentStore,
   retainedMessages: StoreMessage[],
   previousMessages?: readonly StoreMessage[]
-): void {
+): () => void {
   const state = store.getState();
   const live =
     session.sessionOrchestrator?.getHistory() ?? session.currentOrchestrator?.getHistory() ?? null;
@@ -91,6 +93,17 @@ export function truncateConversationHistory(
   }
   // Notices after the truncate point must not be assumed admitted.
   session.resetContextEpoch();
+  const before = live?.map((message) => ({ ...message }));
+  return () => {
+    if (before) {
+      for (const orchestrator of new Set([
+        session.sessionOrchestrator,
+        session.currentOrchestrator
+      ]))
+        orchestrator?.setHistory(before.map((message) => ({ ...message })));
+    }
+    session.resetContextEpoch();
+  };
 }
 
 /**

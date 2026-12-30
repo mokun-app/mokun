@@ -2,7 +2,7 @@
  * Which actions a transcript row offers. Every client paints exactly this
  * list (plus its own copy button, which needs no runtime fact) and none keeps
  * a rule copy; the one fact left to them is `generating`, because the runtime
- * refuses all four while a run is in flight (regenerate / edit / rewind in
+ * refuses them all while a run is in flight (regenerate / edit / rewind in
  * `ipc/processors/generation-processor.ts`, fork in `doForkSession`) and a
  * flip of it must not rewrite every row of the transcript on the wire.
  */
@@ -18,6 +18,8 @@ export interface MessageActionScope {
   /** The rows are a page of a longer transcript: rows before / after it exist. */
   earlierRows?: boolean;
   laterRows?: boolean;
+  /** The notice row of a restored checkpoint that can still be undone. */
+  rewindUndoRow?: string | undefined;
 }
 
 /** A chat runtime is the one that serves chat files (`IpcServerDeps.resolveChatProjectRoots`). */
@@ -75,6 +77,7 @@ export function messageActionsById(
     }
     if (actions.length > 0) result.set(message.id, actions);
   });
+  if (scope.rewindUndoRow) result.set(scope.rewindUndoRow, ["undoRewind"]);
   return result;
 }
 

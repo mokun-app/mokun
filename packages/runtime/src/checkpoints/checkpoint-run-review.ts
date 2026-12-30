@@ -19,7 +19,19 @@ import {
   type PreviousVersionHost
 } from "./checkpoint-previous-version.js";
 import { restoreSpaceFor, type RestoreSpace } from "./checkpoint-restore.js";
-import { rewindRun, rewindRunsTo, undoRunFile, type RewindHost } from "./checkpoint-rewind.js";
+import {
+  previewRewind,
+  rewindRun,
+  rewindRunsTo,
+  undoRunFile,
+  type RewindHost
+} from "./checkpoint-rewind.js";
+import {
+  changedSinceRewind,
+  forgetRewound,
+  undoRewind,
+  type RewindUndoResult
+} from "./checkpoint-rewind-undo.js";
 import { runHasContent, type CheckpointRunStore } from "./checkpoint-run-store.js";
 import type {
   CheckpointManifest,
@@ -93,7 +105,34 @@ export class CheckpointRunReview {
   /** Per-message restore: the agent's runs down to the given one, sparing `keep` (`rewindRunsTo`). */
   rewindTo(runId: string, keep: readonly string[] = []): RewindResult[] {
     this.run.flush();
+    this.forgetRewind();
     return rewindRunsTo(this.rewindHost(), runId, keep);
+  }
+
+  /** The files `rewindTo` would put back, and whether that rewind could be undone. */
+  previewRewind(runId: string): { files: string[]; undoable: boolean } {
+    this.run.flush();
+    return previewRewind(this.rewindHost(), runId);
+  }
+
+  private rewoundRunIds(): string[] {
+    return this.store.rewoundRunIds(this.sessionId);
+  }
+
+  /** What `undoRewind` would overwrite although something wrote it after the rewind. */
+  changedSinceRewind(): string[] {
+    return changedSinceRewind(this.rewindHost(), this.rewoundRunIds());
+  }
+
+  /** Put the last `rewindTo` back; null when nothing of it is stored any more. */
+  undoRewind(): RewindUndoResult | null {
+    const runIds = this.rewoundRunIds();
+    return runIds.length > 0 ? undoRewind(this.rewindHost(), runIds) : null;
+  }
+
+  /** The last `rewindTo` stands: drop what its undo would need. */
+  forgetRewind(): void {
+    forgetRewound(this.store, this.rewoundRunIds());
   }
 
   /** What `rewindTo` (or `revertFile` of `relPath`) would overwrite although something else wrote it last. */
@@ -110,6 +149,7 @@ export class CheckpointRunReview {
       store: this.store,
       listRuns: () => this.listRuns(),
       restoreSpace: (manifest) => this.restoreSpace(manifest),
+      paths: this.paths,
       rewritten: (runId, manifest) => {
         if (this.run.current?.runId === runId) this.run.current = manifest;
       }

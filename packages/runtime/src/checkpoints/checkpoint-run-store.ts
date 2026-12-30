@@ -40,9 +40,11 @@ export function runHasContent(manifest: CheckpointManifest): boolean {
   return manifest.files.length > 0 || manifest.shellRan === true;
 }
 
-/** A run stays stored while it has content or an undone file a redo can put back. */
+/** A run stays stored while it has content, or a change that was taken back and can be put back. */
 export function runIsKept(manifest: CheckpointManifest): boolean {
-  return runHasContent(manifest) || (manifest.undone?.length ?? 0) > 0;
+  return (
+    runHasContent(manifest) || (manifest.undone?.length ?? 0) > 0 || manifest.rewound !== undefined
+  );
 }
 
 export class CheckpointRunStore {
@@ -141,6 +143,13 @@ export class CheckpointRunStore {
   /** Runs with content, newest first. */
   list(): CheckpointRunInfo[] {
     return this.runs(runHasContent);
+  }
+
+  /** A conversation's runs a rewind emptied and an undo of it could put back. */
+  rewoundRunIds(sessionId: string): string[] {
+    return this.runs((manifest) => manifest.rewound !== undefined)
+      .filter((run) => (run.sessionId ?? "") === sessionId)
+      .map((run) => run.runId);
   }
 
   private runs(wanted: (manifest: CheckpointManifest) => boolean): CheckpointRunInfo[] {

@@ -47,6 +47,8 @@ export const IPC_SESSION_SCOPED_METHOD_NAMES = [
   "editUserMessage",
   "regenerateResponse",
   "rewindTo",
+  "previewRewind",
+  "undoRewind",
   "revertCheckpointFile",
   "undoneCheckpointFiles",
   "fileChangePreview",

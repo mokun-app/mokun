@@ -17,12 +17,14 @@ import {
 } from "./edit-user-message.js";
 import { releaseAfterRun } from "./generation-attachments.js";
 import {
+  previewRewind,
   revertCheckpointFile,
   undoneCheckpointFiles,
   rewindTo,
   type RevertFileParams,
   type RewindParams
 } from "./checkpoint-rewind-actions.js";
+import { undoRewind, type UndoRewindParams } from "./checkpoint-rewind-undo.js";
 import {
   clearComposerQueue,
   steerComposerQueue,
@@ -70,14 +72,11 @@ export async function handleGenerationAction(
       return { handled: true, result: steerComposerQueue(deps, params) };
 
     case "rewindTo":
-      return { handled: true, result: rewindTo(deps, params as RewindParams) };
+    case "previewRewind":
+    case "undoRewind":
     case "revertCheckpointFile":
-      return {
-        handled: true,
-        result: revertCheckpointFile(deps, params as RevertFileParams)
-      };
     case "undoneCheckpointFiles":
-      return { handled: true, result: undoneCheckpointFiles(deps, params as { runId: string }) };
+      return { handled: true, result: checkpointAction(deps, method, params) };
 
     case "regenerateResponse":
       return {
@@ -115,6 +114,26 @@ export async function handleGenerationAction(
   }
 
   return { handled: false };
+}
+
+function checkpointAction(
+  deps: IpcServerDeps,
+  method:
+    "rewindTo" | "previewRewind" | "undoRewind" | "revertCheckpointFile" | "undoneCheckpointFiles",
+  params: unknown
+): unknown {
+  switch (method) {
+    case "rewindTo":
+      return rewindTo(deps, params as RewindParams);
+    case "previewRewind":
+      return previewRewind(deps, params as { runId: string });
+    case "undoRewind":
+      return undoRewind(deps, params as UndoRewindParams);
+    case "revertCheckpointFile":
+      return revertCheckpointFile(deps, params as RevertFileParams);
+    case "undoneCheckpointFiles":
+      return undoneCheckpointFiles(deps, params as { runId: string });
+  }
 }
 
 function setApprovalMode(context: GenerationProcessorContext, params: unknown): unknown {

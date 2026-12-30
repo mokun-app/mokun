@@ -67,6 +67,23 @@ export interface IpcGenerationMethods {
    * else wrote after this chat, until `onChanged` says what happens to them.
    */
   rewindTo: { params: { runId?: string; onChanged?: "overwrite" | "keep" }; result: unknown };
+  /** The files `rewindTo` would put back, and whether the user could undo that. */
+  previewRewind: { params: { runId: string }; result: { files: string[]; undoable: boolean } };
+  /**
+   * Takes the last `rewindTo` back, files and conversation, until the next message.
+   * Refuses with `changedFiles` when something wrote them after it.
+   */
+  undoRewind: {
+    params: { onChanged?: "overwrite" } | undefined;
+    result: {
+      success: boolean;
+      reason?: string;
+      changedFiles?: string[];
+      filesRestored?: number;
+      /** Files that could not be put back, each with its reason. */
+      errors?: string[];
+    };
+  };
   /** Undoes one file of a run; `redo` puts an undone one back, addressed by the same path. */
   revertCheckpointFile: {
     params: { runId?: string; path?: string; onChanged?: "overwrite"; redo?: boolean };

@@ -18,6 +18,8 @@ export interface CheckpointManifest {
   files: CheckpointFileEntry[];
   /** Files undone one by one that a redo can put back (`checkpoint-file-redo.ts`). */
   undone?: UndoneFile[];
+  /** Set while a rewind of the run can be put back (`checkpoint-rewind-undo.ts`). */
+  rewound?: RewoundRun;
   /** True when the run also executed shell commands / other uncheckpointed mutations. */
   shellRan?: boolean;
   /** Extra write roots (absolute) that absolute entry paths may live under. */
@@ -36,6 +38,14 @@ export interface UndoneFile {
   entries: CheckpointFileEntry[];
   /** The state the undo replaced; `postWrite` is what the undo left instead. */
   replaced: CheckpointFileEntry[];
+}
+
+/** A rewound run as it was, and what putting it back needs. */
+export interface RewoundRun {
+  files: CheckpointFileEntry[];
+  /** The state the rewind replaced; `postWrite` is what the rewind left instead. */
+  replaced: CheckpointFileEntry[];
+  shellRan?: boolean;
 }
 
 /**
@@ -87,6 +97,8 @@ export interface RewindResult {
    * stops here. Held entries are kept too, without this flag.
    */
   incomplete?: boolean;
+  /** The replaced state is stored: the rewind of this run can be put back. */
+  undoable: boolean;
 }
 
 export interface RevertFileResult {

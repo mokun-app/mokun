@@ -208,4 +208,4 @@ export interface InlineWidget {
 }
 
 /** A transcript action a row offers while the chat is idle. */
-export type MessageActionKind = "regenerate" | "edit" | "fork" | "rewind";
+export type MessageActionKind = "regenerate" | "edit" | "fork" | "rewind" | "undoRewind";

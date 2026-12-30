@@ -180,6 +180,8 @@ export const IPC_GENERATION_METHODS = new Set<IpcMethod>([
   "setApprovalMode",
   "resolvePlanApproval",
   "rewindTo",
+  "previewRewind",
+  "undoRewind",
   "revertCheckpointFile",
   "undoneCheckpointFiles",
   "regenerateResponse",

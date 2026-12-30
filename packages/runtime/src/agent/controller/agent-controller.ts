@@ -233,12 +233,12 @@ export class AgentController {
     restoreConversationHistory(this.session, this.toolSurface, this.deps, this.store, messages);
   }
 
-  /** Cut model-facing history to the retained store messages after rewind / regenerate / edit. */
+  /** Cut model-facing history to the retained store messages after rewind / regenerate / edit; returns the way back. */
   public truncateConversationHistory(
     retainedMessages: StoreMessage[],
-    previousMessages?: readonly StoreMessage[]
-  ): void {
-    truncateConversationHistory(this.session, this.store, retainedMessages, previousMessages);
+    previous?: readonly StoreMessage[]
+  ): () => void {
+    return truncateConversationHistory(this.session, this.store, retainedMessages, previous);
   }
 
   /** Cut the latest assistant answer in the model-facing history to the part the user heard (talk-mode barge-in). */

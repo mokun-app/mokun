@@ -16,6 +16,8 @@ export const GENERATION_PARAM_SHAPES: ParamShapes<IpcGenerationMethods> = {
   steerComposerQueue: { id: "string" },
   setApprovalMode: { mode: "string" },
   rewindTo: { "runId?": "string", "onChanged?": "string" },
+  previewRewind: { runId: "id" },
+  undoRewind: { "onChanged?": "string" },
   revertCheckpointFile: {
     "runId?": "string",
     "path?": "string",

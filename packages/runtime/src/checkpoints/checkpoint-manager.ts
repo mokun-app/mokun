@@ -105,14 +105,19 @@ export class CheckpointManager {
   }
 
   /** Undo the most recent run (`CheckpointRunReview.rewindLast`). */
-  rewindLast(): RewindResult | null {
-    return this.review.rewindLast();
-  }
+  rewindLast = (): RewindResult | null => this.review.rewindLast();
 
   /** Per-message restore: the agent's runs down to the given one, sparing `keep`. */
   rewindTo(runId: string, keep: readonly string[] = []): RewindResult[] {
     return this.review.rewindTo(runId, keep);
   }
+
+  previewRewind = (runId: string) => this.review.previewRewind(runId);
+
+  changedSinceRewind = () => this.review.changedSinceRewind();
+
+  /** Put the last `rewindTo` back; possible until the next run begins. */
+  undoRewind = () => this.review.undoRewind();
 
   /** What `rewindTo` (or `revertFile` of `relPath`) would overwrite although something else wrote it last. */
   changedSince(runId: string, relPath?: string): string[] {
@@ -148,7 +153,7 @@ export class CheckpointManager {
   /** What an undo / redo of the file would take back and re-apply (read only). */
   fileHistory = (filePath: string) => this.review.fileHistory(filePath);
 
-  /** Paths a run changed and can still undo, first touch order (one row per path). */
+  /** Paths a run changed and can still undo, first touch order. */
   listRunFiles(runId: string): RunFileRow[] {
     return this.review.listRunFiles(runId);
   }
@@ -186,8 +191,13 @@ export class CheckpointManager {
     if (dropped) this.modelRevertAttempts.delete(dropped);
   }
 
-  /** Start a new checkpoint run (called once per user submit). */
+  /** Start a new checkpoint run (called once per user submit); the last rewind stands from here on. */
   beginRun(label: string): string {
+    this.review.forgetRewind();
+    return this.openRun(label);
+  }
+
+  private openRun(label: string): string {
     this.closeCurrentRun();
     this.userRuns.endRun();
     return this.run.open(label, this.sessionId);
@@ -265,7 +275,7 @@ export class CheckpointManager {
   private userRunHost(): UserRunHost {
     return {
       current: () => this.run.current,
-      beginRun: (label) => this.beginRun(label),
+      beginRun: (label) => this.openRun(label),
       store: this.store,
       newManifest: (label) => this.run.newManifest(label, this.sessionId),
       prune: () => this.run.prune(),
