@@ -22,6 +22,7 @@ export {
   createCompanionAccess,
   followAllowCodeChats
 } from "./ipc/companion-registry.js";
+export { rewindUndoRow } from "./ipc/processors/checkpoint-rewind-undo.js";
 export { admitSendOnce } from "./ipc/processors/generation-send.js";
 export type { SessionScopedIpcDeps } from "./ipc/ipc-server-deps.js";
 export type {

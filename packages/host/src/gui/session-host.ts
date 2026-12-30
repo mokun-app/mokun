@@ -7,7 +7,7 @@
 // focus-level code only: IPC defaults, boot, settings fan-out.
 import { grantedFoldersChanged } from "./granted-folders.js";
 import { effectiveWorkingFolder } from "@mokun/runtime";
-import { endShellSessionWork, LiveSessionHost } from "@mokun/runtime";
+import { endShellSessionWork, LiveSessionHost, rewindUndoRow } from "@mokun/runtime";
 
 import type { GuiRuntimeContext } from "./gui-runtime-context.js";
 import {
@@ -25,6 +25,7 @@ export class SessionHost extends LiveSessionHost<SessionScope, Omit<SessionScope
       createScope: (init, hooks) => createSessionScope(ctx, init, hooks),
       disposeScope: (scope, options) => disposeSessionScope(ctx, scope, options),
       isBusy: (scope) => isScopeBusy(scope),
+      offersUndo: (scope) => rewindUndoRow(scope.store) !== undefined,
       endSessionWork: (sessionId) => endShellSessionWork(sessionId),
       runStarted: () => ctx.abortIdlePromptFork(),
       focusedRunEnded: (scope) => ctx.debounceIdleForkPass(scope),

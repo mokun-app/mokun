@@ -16,6 +16,7 @@ import {
   loadRestoredSessionMessages,
   readSession,
   renameSession,
+  rewindUndoRow,
   fileSession,
   timeSessionOp,
   type IpcServerDeps,
@@ -40,6 +41,20 @@ import {
 
 type CreateSessionOptions = Parameters<NonNullable<IpcServerDeps["createSession"]>>[0];
 
+/**
+ * A chat without a user message is an empty one startup or a delete left, and stays off the
+ * list, except the one on screen and one restored to its start whose "Undo" still stands.
+ */
+function isListedChat(
+  ctx: GuiRuntimeContext,
+  chat: { id: string; messageCount?: number },
+  focusedId: string
+): boolean {
+  if (chat.id === focusedId || (chat.messageCount ?? 0) > 0) return true;
+  const live = ctx.sessionHost?.get(chat.id);
+  return live !== undefined && rewindUndoRow(live.store) !== undefined;
+}
+
 function listFocusedSessions(ctx: GuiRuntimeContext, cell: FocusCell) {
   const focusedId = cell.sessionId();
   // A list read never writes: the sidebar completes the live chat's row from
@@ -47,9 +62,6 @@ function listFocusedSessions(ctx: GuiRuntimeContext, cell: FocusCell) {
   // `sessionListUpdated`. Flushing here made each list RPC rewrite the
   // transcript — which re-triggered the chat-mode dir watcher and its
   // broadcast, a self-sustaining save/refresh loop while idle.
-  // Filter out sessions with no user messages — they're empty "ghost" sessions
-  // created by startup or delete. Always include the active session so the
-  // chat view can find it even before the first message is sent.
   // The phone on the chat runtime lists the whole global store (project-grouped
   // there); the window the project on screen (one runtime serves several projects).
   const rows = filterRunChats(
@@ -58,7 +70,7 @@ function listFocusedSessions(ctx: GuiRuntimeContext, cell: FocusCell) {
       "list.scan",
       () => listFocusedProjectSessions(ctx, cell.audience, () => focusedProjectOf(ctx, cell).root),
       { sessionId: focusedId }
-    ).filter((s) => s.id === focusedId || (s.messageCount ?? 0) > 0),
+    ).filter((s) => isListedChat(ctx, s, focusedId)),
     focusedId
   );
   if (cell.audience === "host") return rows;
@@ -136,8 +148,8 @@ function listAllProjectSessions(
   const archivedRoots = archivedProjectRoots(ctx.configDir);
   const rows = filterRunChats(
     ctx,
-    timeSessionOp("list.scan", () => listSessions(), { sessionId: focusedId }).filter(
-      (s) => s.id === focusedId || (s.messageCount ?? 0) > 0
+    timeSessionOp("list.scan", () => listSessions(), { sessionId: focusedId }).filter((s) =>
+      isListedChat(ctx, s, focusedId)
     ),
     focusedId
   );

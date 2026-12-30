@@ -1,7 +1,7 @@
 /**
  * The user's "Undo" of a restored checkpoint: the files and the conversation as
  * they were before it. The notice the restore wrote offers it until the next
- * message; the conversation is held in memory, so it ends with the open chat.
+ * message; the conversation is held in memory, so it ends when the runtime quits.
  */
 
 import type { StoreMessage } from "../../contracts/store-message.js";

@@ -54,6 +54,8 @@ export interface LiveSessionHostDeps<S extends HostedScope, I extends HostedScop
   disposeScope(scope: S, options: SessionDisposeOptions): void;
   /** Running, or waiting on the user. */
   isBusy(scope: S): boolean;
+  /** Idle, but it offers something that lives in memory only (undoing a restore). */
+  offersUndo(scope: S): boolean;
   /** The conversation ended: stop the background work it started. */
   endSessionWork(sessionId: string): void;
   /** A run started in some scope. */
@@ -343,6 +345,7 @@ export class LiveSessionHost<S extends HostedScope, I extends HostedScopeInit> {
   private releaseIfIdle(scope: S): void {
     if (scope.sessionId === this.focusedId) return;
     if (this.scopes.get(scope.sessionId) !== scope || this.deps.isBusy(scope)) return;
+    if (this.deps.offersUndo(scope)) return;
     if (this.unseenFailures.has(scope.sessionId) || this.holds.has(scope.sessionId)) return;
     // Deferred: a store notification may still be dispatching to other listeners.
     queueMicrotask(() => {
