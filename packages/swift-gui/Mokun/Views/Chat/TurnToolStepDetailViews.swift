@@ -182,7 +182,7 @@ struct TurnToolStepDetailPublic: View {
             } else if !diffPreviews.isEmpty {
                 // The row already names a single file; several each need their own header.
                 ForEach(diffPreviews) { preview in
-                    ToolDiffPreview(preview: preview, showsChromeHeader: diffPreviews.count > 1)
+                    ToolDiffPreview(preview: preview, showsChromeHeader: diffPreviews.count > 1, truncatesLongLines: true)
                 }
             } else if hydratingText, isWriteDiffStep {
                 loadingLine(String(localized: "Loading diff…"))

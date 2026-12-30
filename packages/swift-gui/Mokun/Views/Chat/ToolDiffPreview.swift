@@ -9,8 +9,8 @@ struct ToolDiffPreview: View {
     var showsChromeHeader: Bool = true
     /// False where the surrounding view owns the unified / side-by-side switch.
     var showsLayoutToggle: Bool = true
-    /// False where the reader consents to the change: the side-by-side cells then wrap every line in full.
-    var truncatesLongLines: Bool = true
+    /// A step in the transcript gives a side-by-side line two rows; a review shows every changed line whole.
+    var truncatesLongLines: Bool = false
     @Environment(\.chatFontSize) private var fontSize
     @AppStorage(MokunDefaultsKey.chatDiffPrefersSideBySide) private var prefersSideBySide = MokunDefaultsKey.Default.chatDiffPrefersSideBySide
     @State private var availableWidth: CGFloat = 0
@@ -323,7 +323,7 @@ struct PermissionDiffBox: View {
         ClampedHeightLayout(maxHeight: maxHeight) {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(files) { ToolDiffPreview(preview: $0, truncatesLongLines: false) }
+                    ForEach(files) { ToolDiffPreview(preview: $0) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
