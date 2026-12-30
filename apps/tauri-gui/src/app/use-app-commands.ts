@@ -7,6 +7,7 @@
  * transport; snapshots remain the source of truth.
  */
 
+import type { CreatedSession } from "../domain/session-worktree.js";
 import type { SettingsRecordPort } from "../features/settings/save-settings-patch.js";
 import type { AskAboutChangedFiles } from "./use-changed-files-prompt.js";
 import { useCallback, useRef } from "react";
@@ -44,12 +45,14 @@ import type { DesignSystemView } from "../domain/design-catalog.js";
 import type { DesignFolderView } from "../domain/design-folder.js";
 import { useModelSettingsCommands } from "./use-model-settings-commands.js";
 import { useSessionCommands } from "./use-session-commands.js";
-import { useSessionWorktreeCommands } from "./use-session-worktree-commands.js";
-import type { DiscardOptions, DiscardOutcome } from "../domain/session-worktree.js";
+import {
+  useSessionWorktreeCommands,
+  type SessionWorktreeCommands
+} from "./use-session-worktree-commands.js";
 import { useTranscriptCommands } from "./use-transcript-commands.js";
 
 /** Settings-extras members come from `SettingsExtrasCommands` (one declaration). */
-export interface AppCommands extends SettingsExtrasCommands {
+export interface AppCommands extends SettingsExtrasCommands, SessionWorktreeCommands {
   sessions: SessionStoreState;
   projects: ChatProjectSummary[];
   /** Archived chat projects, newest archive first. */
@@ -80,21 +83,13 @@ export interface AppCommands extends SettingsExtrasCommands {
    */
   createSession: (options?: { incognito?: boolean; chatProjectId?: string }) => Promise<void>;
   /** The chat a start screen's message goes into: its id, or a rejection with the reason. */
-  createStartSession: (options?: { chatProjectId?: string }) => Promise<string>;
+  createStartSession: (options?: { chatProjectId?: string }) => Promise<CreatedSession>;
   /** Moves a chat to another chat project; the runtime decides and the outcome words a refusal. */
   moveSession: (
     sessionId: string,
     projectId: string,
     copyMemories: boolean
   ) => Promise<SessionMoveOutcome>;
-  /**
-   * Start a chat the runtime binds to its own git worktree (code surface; an
-   * empty name lets it propose the branch). Resolves to why the worktree is
-   * missing when the chat was created without one, else null.
-   */
-  createWorktreeSession: (branchName: string) => Promise<string | null>;
-  /** Remove a chat's own worktree; the chat continues in the project folder. */
-  discardSessionWorktree: (sessionId: string, options: DiscardOptions) => Promise<DiscardOutcome>;
   renameSession: (id: string, title: string) => Promise<void>;
   deleteSession: (id: string) => Promise<void>;
   /** Runtime-owned filing (non-destructive; a running chat keeps running). */
@@ -283,7 +278,7 @@ export function useAppCommands(
   const startChat = (request: StartRequest, target?: { chatProjectId?: string }): Promise<void> =>
     runStart(
       {
-        createSession: () => sessionCommands.createStartSession(target),
+        createSession: (worktree) => sessionCommands.createStartSession({ ...target, worktree }),
         selectModel: async (model, provider, sessionId) => {
           const reason = await modelSettings.selectModel(model, provider, sessionId);
           if (reason !== null) throw new Error(reason);

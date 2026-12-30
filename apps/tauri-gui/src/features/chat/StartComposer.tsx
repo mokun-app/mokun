@@ -2,7 +2,8 @@
  * The chat's composer before a chat exists (a project's home, the Code start
  * view): the same `Composer` with the queue and stop button taken out. What is
  * picked here is only held: the model and thinking pick, and the files staged
- * with the paperclip, paste or drop. Sending hands the whole `StartRequest` to
+ * with the paperclip, paste or drop, and in Code whether the chat gets a git
+ * worktree of its own. Sending hands the whole `StartRequest` to
  * the host, which creates the chat, applies the pick, uploads the files into
  * it and sends the first message. A host that rejects keeps the draft and the
  * staged files and shows why.
@@ -12,14 +13,15 @@ import { useMemo, useRef, useState, type JSX, type ReactNode } from "react";
 import type { NativeAttachmentGrant } from "../../application/attachment-controller.js";
 import type { AttachmentDraft } from "../../application/attachment-store.js";
 import type { StagedAttachment, StartChoice, StartRequest } from "../../application/start-chat.js";
-import { showToast } from "../../application/toast-store.js";
 import type { ComposerSurface } from "../../domain/composer-commands.js";
+import type { WorktreePick } from "../../domain/session-worktree.js";
 import { unknownErrorMessage } from "../../domain/unknown-error.js";
 import { uiText } from "../../i18n/ui-text.js";
 import { DropFilesOverlay } from "./DropFilesOverlay.js";
 import type { ThemeMode } from "../../ui/theme/tokens.js";
 import { Composer, type ComposerProps, type ComposerSendResult } from "./Composer.js";
-import { useChatFileDrop } from "./use-chat-file-drop.js";
+import { useStagedAttachments } from "./use-staged-attachments.js";
+import { WorktreeStartPicker } from "./WorktreeStartPicker.js";
 
 /** What the app wires into every start composer: the pickers the chat's composer has. */
 export type StartComposerPort = Pick<
@@ -41,6 +43,8 @@ export type StartComposerPort = Pick<
 > & {
   /** The native multi-file picker (grants, no bytes); absent in a browser, which falls back to an input. */
   pickAttachments?: (() => Promise<NativeAttachmentGrant[]>) | undefined;
+  /** Code: the chat may get a worktree of its own; `branch` is the project folder's, where known. */
+  worktree?: { branch: string | null } | undefined;
 };
 
 export interface StartComposerProps {
@@ -60,51 +64,43 @@ export interface StartComposerProps {
 }
 
 const noCancel = async (): Promise<void> => {};
-let stagedCounter = 0;
 
 function draftOf(item: StagedAttachment): AttachmentDraft {
   return { clientId: item.id, label: item.label, status: "ready" };
 }
 
+/** The bar's mode slot: the host's own control, then where the chat will work. */
+function useStartBarSlot(props: StartComposerProps) {
+  const [pick, setPick] = useState<WorktreePick | null>(null);
+  const offered = props.port?.worktree;
+  // Without a folder there is nothing to branch.
+  if (!offered || props.blocked) return { slot: props.barSlot, pick: null };
+  return {
+    pick,
+    slot: (
+      <>
+        {props.barSlot}
+        <WorktreeStartPicker
+          mode={props.mode}
+          branch={offered.branch}
+          pick={pick}
+          onPick={setPick}
+        />
+      </>
+    )
+  };
+}
+
 export function StartComposer(props: StartComposerProps): JSX.Element {
   const { blocked, onStart, port } = props;
   const [choice, setChoice] = useState<StartChoice>({});
-  const [staged, setStaged] = useState<StagedAttachment[]>([]);
   const sectionRef = useRef<HTMLDivElement | null>(null);
-  const fileInput = useRef<HTMLInputElement | null>(null);
   const seedDraft = useMemo(
     () => (props.seed ? { text: props.seed, nonce: 1 } : null),
     [props.seed]
   );
-  const stage = (items: Array<Omit<StagedAttachment, "id">>): void =>
-    setStaged((current) => [
-      ...current,
-      ...items.map((item) => ({ ...item, id: `staged-${(stagedCounter += 1)}` }))
-    ]);
-  const stageFiles = (files: File[]): void =>
-    stage(
-      files.map((file) => ({
-        label: file.name || uiText("app.domain.attachments.pastedFile"),
-        file
-      }))
-    );
-  const stageGrants = (grants: readonly NativeAttachmentGrant[]): void =>
-    stage(grants.map((grant) => ({ label: grant.name, grant })));
-  const pick = port?.pickAttachments;
-  const drop = useChatFileDrop(sectionRef, !blocked, {
-    onFiles: stageFiles,
-    onReject: (_label, reason) => showToast(reason, { isError: true }),
-    onGrants: pick ? stageGrants : undefined
-  });
-  const onAttach = (): void => {
-    if (!pick) {
-      fileInput.current?.click();
-      return;
-    }
-    pick().then(stageGrants, (cause: unknown) =>
-      showToast(unknownErrorMessage(cause), { isError: true })
-    );
-  };
+  const files = useStagedAttachments(sectionRef, blocked, port?.pickAttachments);
+  const bar = useStartBarSlot(props);
 
   const onSend = async (
     text: string,
@@ -115,15 +111,16 @@ export function StartComposer(props: StartComposerProps): JSX.Element {
         text: text.trim(),
         options,
         choice: choice.model || choice.thinking ? choice : undefined,
-        staged
+        ...(bar.pick ? { worktree: bar.pick } : {}),
+        staged: files.staged
       });
-      setStaged([]);
+      files.clear();
       return { ok: true, queued: false };
     } catch (cause) {
       return { ok: false, queued: false, reason: unknownErrorMessage(cause) };
     }
   };
-  const { pickAttachments: _pick, ...composerPort } = port ?? {};
+  const { pickAttachments: _pick, worktree: _worktree, ...composerPort } = port ?? {};
   // What was picked here shows in place of the app's setting until the chat applies it.
   const model = choice.model?.id ?? port?.activeModel;
   const provider = choice.model ? choice.model.provider : port?.activeProvider;
@@ -134,18 +131,18 @@ export function StartComposer(props: StartComposerProps): JSX.Element {
     ...(thinking !== undefined ? { thinkingMode: thinking } : {})
   };
   return (
-    <div ref={sectionRef} style={{ width: "100%" }} {...drop.dropProps}>
-      {drop.dragActive ? <DropFilesOverlay mode={props.mode} /> : null}
+    <div ref={sectionRef} style={{ width: "100%" }} {...files.drop.dropProps}>
+      {files.drop.dragActive ? <DropFilesOverlay mode={props.mode} /> : null}
       <input
-        ref={fileInput}
+        ref={files.fileInput}
         type="file"
         multiple
         aria-label={uiText("chat.view.attachFiles")}
         style={{ display: "none" }}
         onChange={(event) => {
-          const files = event.target.files ? Array.from(event.target.files) : [];
-          if (fileInput.current) fileInput.current.value = "";
-          if (files.length > 0) stageFiles(files);
+          const picked = event.target.files ? Array.from(event.target.files) : [];
+          if (files.fileInput.current) files.fileInput.current.value = "";
+          if (picked.length > 0) files.stageFiles(picked);
         }}
       />
       <Composer
@@ -158,21 +155,18 @@ export function StartComposer(props: StartComposerProps): JSX.Element {
         onCancel={noCancel}
         seedDraft={seedDraft}
         placeholder={props.placeholder}
-        modeSlot={props.barSlot}
+        modeSlot={bar.slot}
         {...composerPort}
         {...held}
         onSelectModel={(id, provider) =>
           setChoice((current) => ({ ...current, model: { id, provider } }))
         }
         onSelectThinkingMode={(thinking) => setChoice((current) => ({ ...current, thinking }))}
-        onAttach={onAttach}
-        onPasteFiles={stageFiles}
-        attachments={staged.map(draftOf)}
-        attachmentsReady={staged.length}
-        attachmentActions={{
-          retry: () => {},
-          remove: (id) => setStaged((current) => current.filter((item) => item.id !== id))
-        }}
+        onAttach={files.attach}
+        onPasteFiles={files.stageFiles}
+        attachments={files.staged.map(draftOf)}
+        attachmentsReady={files.staged.length}
+        attachmentActions={{ retry: () => {}, remove: files.remove }}
       />
     </div>
   );

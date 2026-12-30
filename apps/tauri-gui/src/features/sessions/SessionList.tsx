@@ -37,7 +37,6 @@ import { ChatDeleteDialog } from "./ChatDeleteDialog.js";
 import { chatDisplayTitle } from "../../application/session-title.js";
 import { SessionListRow } from "./SessionListRow.js";
 import { sessionMenuEntries } from "./session-menu.js";
-import { NewWorktreeChat, type CreateWorktreeChat } from "./NewWorktreeChat.js";
 import { SessionWorktreeDiscardDialogs } from "./SessionWorktreeDiscardDialogs.js";
 import { useWorktreeDiscard, type DiscardSend } from "./use-worktree-discard.js";
 import { SidebarDestinationRows, type SidebarDestinations } from "./SidebarDestinationRows.js";
@@ -73,8 +72,6 @@ export interface SessionListProps {
   onCreateSession?: (() => void) | undefined;
   /** Chat tab: the ghost button on "New chat" starts an incognito chat. */
   onCreateIncognitoSession?: (() => void) | undefined;
-  /** Code surface: a "New chat in a worktree" button beside "New chat". */
-  onCreateWorktreeSession?: CreateWorktreeChat | undefined;
   /** Offers "Discard worktree" on a chat with its own worktree; the runtime removes it. */
   onDiscardWorktree?: DiscardSend | undefined;
   /** Runtime `sessionActivity`: every live chat's status badge (running, asks, error). */
@@ -181,32 +178,21 @@ function SessionListTop({
   destinations,
   onCreateSession,
   onCreateIncognitoSession,
-  onCreateWorktreeSession,
   onSearch
 }: Pick<
   SessionListProps,
-  | "mode"
-  | "destinations"
-  | "onCreateSession"
-  | "onCreateIncognitoSession"
-  | "onCreateWorktreeSession"
-  | "onSearch"
+  "mode" | "destinations" | "onCreateSession" | "onCreateIncognitoSession" | "onSearch"
 >): JSX.Element {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2, padding: "12px 12px 0" }}>
       {onCreateSession ? (
         // New chat is the primary action: a row, set apart from the destinations below it.
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: NEW_CHAT_GAP }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <NewChatRow
-              mode={mode}
-              onClick={onCreateSession}
-              onIncognito={onCreateIncognitoSession}
-            />
-          </div>
-          {onCreateWorktreeSession ? (
-            <NewWorktreeChat mode={mode} onCreate={onCreateWorktreeSession} />
-          ) : null}
+        <div style={{ marginBottom: NEW_CHAT_GAP }}>
+          <NewChatRow
+            mode={mode}
+            onClick={onCreateSession}
+            onIncognito={onCreateIncognitoSession}
+          />
         </div>
       ) : null}
       {onSearch ? <SidebarSearchRow mode={mode} onOpen={onSearch} /> : null}
@@ -317,7 +303,6 @@ function SessionListView({
   onMakeAgentSession,
   onCreateSession,
   onCreateIncognitoSession,
-  onCreateWorktreeSession,
   onDiscardWorktree,
   activity = EMPTY_SESSION_ACTIVITY,
   destinations,
@@ -398,7 +383,6 @@ function SessionListView({
         destinations={destinations}
         onCreateSession={onCreateSession}
         onCreateIncognitoSession={onCreateIncognitoSession}
-        onCreateWorktreeSession={onCreateWorktreeSession}
         onSearch={onSearch}
       />
 

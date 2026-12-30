@@ -39,7 +39,7 @@ function chat(props: Partial<ComposerProps> = {}) {
 
 function port(over: Partial<StartChatPort> = {}): StartChatPort {
   return {
-    createSession: vi.fn(async () => "new-chat"),
+    createSession: vi.fn(async () => ({ sessionId: "new-chat", worktreeError: null })),
     selectModel: async () => {},
     setThinkingMode: async () => {},
     attachStaged: async () => ({ failure: null, ids: [] }),

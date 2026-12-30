@@ -74,12 +74,13 @@ export function startComposerPort(input: {
   };
 }
 
-/** The Code start view's port: the last cached catalog, no runtime reads. */
+/** The Code start view's port: the last cached catalog, no runtime reads (so no branch name). */
 export function cachedStartPort(): StartComposerPort {
   const catalog = readStartCatalog();
   return {
     ...(catalog ?? {}),
-    pickAttachments: nativeAttachmentPicker()
+    pickAttachments: nativeAttachmentPicker(),
+    worktree: { branch: null }
   };
 }
 

@@ -13,6 +13,7 @@ import type { JSX } from "react";
 import { Inspector } from "../features/inspector/Inspector.js";
 import { InspectorRail } from "../features/inspector/InspectorRail.js";
 import { FilesPanel } from "../features/inspector/FilesPanel.js";
+import { useWorktreeBranchRow } from "./worktree-branch-row-node.js";
 import { ExplorerPanel } from "../features/inspector/ExplorerPanel.js";
 import {
   ChatOverviewPanel,
@@ -178,6 +179,43 @@ function useInspectorBackground(input: ShellNodesInput) {
   );
 }
 
+/** The Code surface's Folder tab: the workspace explorer under its branch row. */
+function explorerPanel(p: {
+  input: ShellNodesInput;
+  actions: ReturnType<typeof useInspectorActions>;
+  branchRow: JSX.Element;
+  gitStatus: Record<string, string>;
+  filesRoot: ReturnType<typeof chatFilesRoot>;
+  openPageInDesign: ReturnType<typeof usePageInDesign>;
+}): JSX.Element {
+  const { input, actions } = p;
+  const { editorFileIO } = input.inspectorCommands;
+  const { fileEvents, activeEditorPath, revealRequest } = input.workspaceFiles;
+  return (
+    <ExplorerPanel
+      mode={input.theme}
+      branchRow={p.branchRow}
+      workspaceRoot={p.filesRoot}
+      listDir={editorFileIO.listDir}
+      searchFiles={editorFileIO.searchFiles}
+      searchText={editorFileIO.searchText}
+      fileOperation={editorFileIO.fileOperation}
+      onUndoOperation={actions.undoOperation}
+      filesRevision={input.view.stream.workspaceFilesRevision}
+      fileEvents={fileEvents}
+      activePath={activeEditorPath}
+      revealRequest={revealRequest}
+      gitStatus={p.gitStatus}
+      onOpenFile={actions.openFile}
+      onOpenExternal={(path) => void openProjectFile(path).catch(() => {})}
+      onReveal={actions.revealUpload}
+      revealLabel={input.revealInFileManagerLabel}
+      onOpenInCanvas={actions.openCanvas}
+      onOpenInDesign={p.openPageInDesign}
+    />
+  );
+}
+
 /** The inspector's column and its rail: the same slots, one availability. */
 export interface InspectorNodes {
   inspector: JSX.Element;
@@ -212,6 +250,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
   const { fileEvents, activeEditorPath, revealRequest } = workspaceFiles;
 
   const actions = useInspectorActions(input);
+  const branchRow = useWorktreeBranchRow(theme, input.chatStore, input.commands);
   const folderPanel = useFolderPanel(input, actions);
   const gitStatusByPath = useGitStatusByPath(inspector.gitFiles);
 
@@ -243,30 +282,16 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
         badges={badges}
         panels={{
           overview: overviewPanel({ input, actions, inspector, todos, sources }),
-          folder: isChat ? (
-            folderPanel
-          ) : (
-            <ExplorerPanel
-              mode={theme}
-              workspaceRoot={filesRoot}
-              listDir={editorFileIO.listDir}
-              searchFiles={editorFileIO.searchFiles}
-              searchText={editorFileIO.searchText}
-              fileOperation={editorFileIO.fileOperation}
-              onUndoOperation={actions.undoOperation}
-              filesRevision={workspaceFilesRevision}
-              fileEvents={fileEvents}
-              activePath={activeEditorPath}
-              revealRequest={revealRequest}
-              gitStatus={gitStatusByPath}
-              onOpenFile={actions.openFile}
-              onOpenExternal={(path) => void openProjectFile(path).catch(() => {})}
-              onReveal={actions.revealUpload}
-              revealLabel={revealInFileManagerLabel}
-              onOpenInCanvas={actions.openCanvas}
-              onOpenInDesign={openPageInDesign}
-            />
-          ),
+          folder: isChat
+            ? folderPanel
+            : explorerPanel({
+                input,
+                actions,
+                branchRow,
+                gitStatus: gitStatusByPath,
+                filesRoot,
+                openPageInDesign
+              }),
           changes: changesPanel(input, actions),
           agents: (
             <AgentsPanel
@@ -307,6 +332,7 @@ export function useInspectorNode(input: ShellNodesInput): InspectorNodes {
       activeEditorPath,
       revealRequest,
       gitStatusByPath,
+      branchRow,
       input.inspectorCommands.workspaceChanges.loading,
       input.uncommitted.shownFile,
       messages,

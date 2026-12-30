@@ -13,8 +13,10 @@
  */
 
 import type { ComposerCommandView } from "../domain/composer-commands.js";
+import type { CreatedSession, WorktreePick } from "../domain/session-worktree.js";
 import { unknownErrorMessage } from "../domain/unknown-error.js";
 import { uiText } from "../i18n/ui-text.js";
+import { setWorktreePick } from "./worktree-picks.js";
 import type { NativeAttachmentGrant } from "./attachment-controller.js";
 
 /** A file picked on a start screen: its bytes (browser) or its native grant, uploaded once a chat exists. */
@@ -40,14 +42,16 @@ export interface StartRequest {
   text: string;
   options?: StartSendOptions | undefined;
   choice?: StartChoice | undefined;
+  /** The new chat gets a git worktree of its own; nothing is sent when it cannot. */
+  worktree?: WorktreePick | undefined;
   staged: StagedAttachment[];
   /** The screen it was typed on is gone, so a failure before the chat exists has to hand it back. */
   returnToDraft?: boolean;
 }
 
 export interface StartChatPort {
-  /** Resolves to the new chat's id; rejects when no chat was created. */
-  createSession: () => Promise<string>;
+  /** Resolves to the new chat, with why its worktree is missing; rejects when no chat was created. */
+  createSession: (worktree: WorktreePick | undefined) => Promise<CreatedSession>;
   /** Rejects when the runtime did not take the model. */
   selectModel: (model: string, provider: string | undefined, sessionId: string) => Promise<void>;
   setThinkingMode: (mode: string) => Promise<void>;
@@ -89,11 +93,16 @@ async function deliver(
   request: StartRequest,
   progress: StartProgress
 ): Promise<void> {
-  const sessionId = await port.createSession();
+  const { sessionId, worktreeError } = await port.createSession(request.worktree);
   progress.sessionId = sessionId;
   const { choice } = request;
   if (choice?.model) await port.selectModel(choice.model.id, choice.model.provider, sessionId);
   if (choice?.thinking) await port.setThinkingMode(choice.thinking);
+  // The message was meant for a worktree: it never runs in the project folder instead.
+  if (worktreeError) {
+    setWorktreePick(sessionId, request.worktree ?? null);
+    throw new Error(uiText("sessions.worktree.createdWithout", { error: worktreeError }));
+  }
   if (request.staged.length > 0) {
     // Uploaded, or held for the chat: either way the hand-back does not upload again.
     progress.uploaded = true;

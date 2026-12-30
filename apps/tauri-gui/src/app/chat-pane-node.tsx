@@ -44,21 +44,15 @@ import type { ArtifactPreviewLoader } from "../features/inspector/ArtifactPrevie
 import { planApprovalActions } from "../features/chat/PlanApprovalCard.js";
 import { composerPrompts } from "../features/interactions/ComposerPromptCards.js";
 import { TerminalPanel } from "../features/inspector/TerminalPanel.js";
-import { readDesignPreviews } from "../domain/design-catalog.js";
-import { saveArtifactExport } from "../infrastructure/tauri/design-bridge.js";
-import {
-  openDeliverable,
-  openManagedPath,
-  openPageInBrowser,
-  saveManagedFileCopy
-} from "../infrastructure/tauri/desktop-bridge.js";
+import { openManagedPath } from "../infrastructure/tauri/desktop-bridge.js";
 import type { OpenInDesignPort } from "../features/chat/OpenInDesignPanel.js";
 import type { RunTriggerPort } from "../features/chat/RunTriggerRow.js";
-import type { CreatedFilesPort } from "../features/chat/TurnCreatedFileCards.js";
 import { AgentStartedCard } from "../features/chat/AgentStartedCard.js";
+import { createdFilesPort } from "./chat-created-files-port.js";
 import { editorRunPort } from "./editor-run-banner-port.js";
 import { runTriggerPort } from "./run-trigger-port.js";
 import { useChatAgentMentions, type ChatAgentMentions } from "./use-chat-agent-mentions.js";
+import { useChatWorktreeStart, type ChatWorktreeStart } from "./use-chat-worktree-start.js";
 import { createInlineWidgetActions } from "./inline-widget-actions.js";
 import { createMcpAppHostActions } from "./mcp-app-host-actions.js";
 import { createGitStripPort } from "./git-strip-port.js";
@@ -85,6 +79,8 @@ export interface ChatPaneInput {
   workingFolderOrigin: WorkingFolderOrigin | null;
   /** The `@agent` catalog and starts, built beside the subscription. */
   mentions: ChatAgentMentions;
+  /** A new code chat's worktree picker and the send it stands before. */
+  worktreeStart: ChatWorktreeStart;
   chatStore: ChatStore;
   commands: AppCommands;
   composerCommands: ComposerCommandView[];
@@ -135,46 +131,6 @@ export interface ChatPaneInput {
   /** Chat tab: leaving an incognito chat starts a normal one. Absent elsewhere (no chip). */
   leaveIncognito?: (() => Promise<void>) | undefined;
   onComposerSeedTaken?: () => void;
-}
-
-/** Created-file cards (chat surface): the session catalog + Canvas / OS / save actions. */
-function createdFilesPort(input: ChatPaneInput): CreatedFilesPort | undefined {
-  if (input.surface !== "chat") return undefined;
-  const sessionId = input.view.focusedSessionId;
-  return {
-    artifacts: input.inspectorCommands.inspector.artifacts,
-    roots: input.inspectorCommands.chatFileRoots,
-    revealLabel: input.revealLabel,
-    openInCanvas: input.openCanvas,
-    openWithSystem: (diskPath) => openDeliverable(diskPath),
-    openInBrowser: (diskPath, ref) => {
-      const connectionId = input.view.stream.connectionId;
-      return openPageInBrowser(
-        diskPath,
-        ref !== undefined && sessionId && connectionId
-          ? { connectionId, sessionId, relativePath: ref }
-          : undefined
-      );
-    },
-    reveal: (diskPath) => openManagedPath(diskPath, true),
-    download: (diskPath, displayName) => saveManagedFileCopy(diskPath, displayName),
-    ...(sessionId ? { openInDesign: { port: input.openInDesign, sessionId } } : {}),
-    ...(sessionId
-      ? {
-          share: {
-            sessionId,
-            connectionId: input.view.stream.connectionId ?? null,
-            exportArtifact: saveArtifactExport,
-            listUnits: async (id: string) => {
-              const outcome = await input.chatStore.executeRaw("listChatArtifactPreviews", {
-                sessionId: id
-              });
-              return outcome.kind === "ok" ? readDesignPreviews(outcome.result) : [];
-            }
-          }
-        }
-      : {})
-  };
 }
 
 /**
@@ -249,21 +205,18 @@ export async function loadMcpChoices(mcp: UtilityActions["mcpActions"]) {
     .map((server) => ({ name: server.name, enabled: server.enabled }));
 }
 
+/** What the caller hands in; the rest is read inside the pane. */
+type PaneProps = Omit<ChatPaneInput, "view" | "mentions" | "workingFolderOrigin" | "worktreeStart">;
+
 /**
  * The chat column. It subscribes to the full store view itself: the transcript
  * and composer render the stream, the app root does not (`useShellView`).
  */
-export function chatPaneNode(
-  input: Omit<ChatPaneInput, "view" | "mentions" | "workingFolderOrigin">
-): ReactNode {
+export function chatPaneNode(input: PaneProps): ReactNode {
   return <LiveChatPane input={input} />;
 }
 
-function LiveChatPane({
-  input
-}: {
-  input: Omit<ChatPaneInput, "view" | "mentions" | "workingFolderOrigin">;
-}): ReactNode {
+function LiveChatPane({ input }: { input: PaneProps }): ReactNode {
   const view = useChatStoreView(input.chatStore);
   const { commands } = input;
   const mentions = useChatAgentMentions({
@@ -283,7 +236,8 @@ function LiveChatPane({
     view.focusedSessionId,
     input.composerState.workingFolderPath
   );
-  return renderChatPane({ ...input, view, mentions, workingFolderOrigin });
+  const worktreeStart = useChatWorktreeStart({ ...input, view });
+  return renderChatPane({ ...input, view, mentions, workingFolderOrigin, worktreeStart });
 }
 
 /** The composer's `@agent` completion and the link card of the last start. */
@@ -424,7 +378,7 @@ function composerExtrasOf(
 ): NonNullable<ComponentProps<typeof ChatView>["composerExtras"]> {
   return {
     prompts,
-    modeSlot: input.composerModeSlot,
+    modeSlot: input.composerModeSlot ?? input.worktreeStart.slot,
     suggestions: input.composerSuggestions,
     capabilities: input.capabilities,
     onOpenSkills: () => input.presentCustomize("skills"),
@@ -452,6 +406,14 @@ function sandboxSetupNoticeOf(input: ChatPaneInput): ReactNode {
       setUp={input.commands.setupOsSandbox}
     />
   );
+}
+
+/** An `@agent` start goes its own way; a message of this chat waits for its picked worktree. */
+function composerSend(input: ChatPaneInput): ComposerProps["onSend"] {
+  const { mentions, commands, worktreeStart } = input;
+  return (text, options) =>
+    mentions.intercept(text, commands) ??
+    worktreeStart.send(() => commands.sendMessage(text, options));
 }
 
 function renderChatView(input: ChatPaneInput): ReactNode {
@@ -487,9 +449,7 @@ function renderChatView(input: ChatPaneInput): ReactNode {
       composerReady={commands.ready}
       readAloudAvailable={input.capabilities.readAloud.available}
       composerExtras={composerExtrasOf(input, prompts)}
-      onSend={(text, options) =>
-        input.mentions.intercept(text, commands) ?? commands.sendMessage(text, options)
-      }
+      onSend={composerSend(input)}
       onCancel={async () => {
         requireDone(await chatStore.command("cancel"));
       }}

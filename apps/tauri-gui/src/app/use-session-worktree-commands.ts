@@ -1,26 +1,45 @@
 /**
- * The runtime request behind a chat row's "Discard worktree": the runtime
- * removes the folder, stops its dev servers and unbinds the chat, then the
- * catalog is re-read so the row drops its branch. The answer is read by
- * `domain/session-worktree.ts`; the confirms are `features/sessions`.
+ * The runtime requests of a chat's own worktree: start one before the first
+ * message, read what a merge would bring, merge, and discard. Each names its
+ * chat. The catalog is re-read once the binding may have changed, so the
+ * sidebar row follows. Answers are read by `domain/session-worktree.ts`; the
+ * confirms are `features/sessions` and `features/inspector`.
  */
 
 import { useCallback } from "react";
 import type { ChatStore } from "../application/chat-store.js";
 import {
   discardParams,
+  mergeParams,
   readDiscardOutcome,
+  readMergeOutcome,
+  readStartWorktree,
+  readWorktreeSummary,
   refusedOutcome,
   type DiscardOptions,
-  type DiscardOutcome
+  type DiscardOutcome,
+  type MergeOutcome,
+  type StartWorktreeOutcome,
+  type WorktreeSummaryOutcome
 } from "../domain/session-worktree.js";
+import { createGitCommitPort } from "./git-strip-port.js";
+
+export interface SessionWorktreeCommands {
+  /** Gives a chat without messages a worktree of its own. */
+  startSessionWorktree: (sessionId: string, branchName: string) => Promise<StartWorktreeOutcome>;
+  loadSessionWorktree: (sessionId: string) => Promise<WorktreeSummaryOutcome>;
+  /** `message` commits what is still uncommitted first. */
+  mergeSessionWorktree: (sessionId: string, message?: string) => Promise<MergeOutcome>;
+  /** The commit message the model writes for these paths of the focused chat; null when it cannot. */
+  draftWorktreeCommit: (paths: readonly string[]) => Promise<string | null>;
+  /** Remove a chat's own worktree; the chat continues in the project folder. */
+  discardSessionWorktree: (sessionId: string, options: DiscardOptions) => Promise<DiscardOutcome>;
+}
 
 export function useSessionWorktreeCommands(
   chatStore: ChatStore,
   refreshSessions: () => Promise<void>
-): {
-  discardSessionWorktree: (sessionId: string, options: DiscardOptions) => Promise<DiscardOutcome>;
-} {
+): SessionWorktreeCommands {
   const discardSessionWorktree = useCallback(
     async (sessionId: string, options: DiscardOptions): Promise<DiscardOutcome> => {
       const outcome = await chatStore.executeRaw(
@@ -36,5 +55,58 @@ export function useSessionWorktreeCommands(
     },
     [chatStore, refreshSessions]
   );
-  return { discardSessionWorktree };
+
+  const startSessionWorktree = useCallback(
+    async (sessionId: string, branchName: string): Promise<StartWorktreeOutcome> => {
+      const branch = branchName.trim();
+      const outcome = await chatStore.executeRaw("startSessionWorktree", {
+        sessionId,
+        ...(branch ? { branchName: branch } : {})
+      });
+      if (outcome.kind !== "ok") return { ok: false, reason: outcome.message };
+      const read = readStartWorktree(outcome.result);
+      if (read.ok) await refreshSessions();
+      return read;
+    },
+    [chatStore, refreshSessions]
+  );
+
+  const loadSessionWorktree = useCallback(
+    async (sessionId: string): Promise<WorktreeSummaryOutcome> => {
+      const outcome = await chatStore.executeRaw("loadSessionWorktree", { sessionId });
+      return outcome.kind === "ok"
+        ? readWorktreeSummary(outcome.result)
+        : { ok: false, reason: outcome.message };
+    },
+    [chatStore]
+  );
+
+  const mergeSessionWorktree = useCallback(
+    async (sessionId: string, message?: string): Promise<MergeOutcome> => {
+      const outcome = await chatStore.executeRaw(
+        "mergeSessionWorktree",
+        mergeParams(sessionId, message)
+      );
+      if (outcome.kind !== "ok") {
+        return { kind: "refused", code: "transport", message: outcome.message, files: [] };
+      }
+      const read = readMergeOutcome(outcome.result);
+      if (read.kind === "merged") await refreshSessions();
+      return read;
+    },
+    [chatStore, refreshSessions]
+  );
+
+  const draftWorktreeCommit = useCallback(
+    (paths: readonly string[]) => createGitCommitPort(chatStore).draft(paths),
+    [chatStore]
+  );
+
+  return {
+    startSessionWorktree,
+    loadSessionWorktree,
+    mergeSessionWorktree,
+    draftWorktreeCommit,
+    discardSessionWorktree
+  };
 }

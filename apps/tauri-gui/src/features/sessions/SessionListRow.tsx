@@ -94,6 +94,38 @@ export function PinMark({ mode, label }: { mode: ThemeMode; label?: string }): J
   );
 }
 
+/** The row's trailing marks: pinned, the status dot, and a worktree of its own. */
+function RowEndMarks({
+  mode,
+  session,
+  badge
+}: {
+  mode: ThemeMode;
+  session: SessionSummary;
+  badge: SessionBadge | null;
+}): JSX.Element {
+  return (
+    <>
+      {session.pinnedAt !== undefined ? <PinMark mode={mode} /> : null}
+      {badge ? <SessionStatusBadge mode={mode} status={badge} /> : null}
+      {session.worktreePath ? <WorktreeMark mode={mode} branch={session.gitBranch} /> : null}
+    </>
+  );
+}
+
+function WorktreeMark({ mode, branch }: { mode: ThemeMode; branch: string | undefined }) {
+  return (
+    <span
+      role="img"
+      aria-label={uiText("sessions.worktree.rowLabel")}
+      title={branch ? uiText("sessions.worktree.branchTooltip", { branch }) : undefined}
+      style={{ flexShrink: 0, display: "inline-flex", color: paletteFor(mode).railInk }}
+    >
+      <PhosphorGlyph id="git-branch" size={iconSizes.tiny} />
+    </span>
+  );
+}
+
 /** An automation run's note after the title: how it started, or what needs the user. */
 function RunNote({
   mode,
@@ -312,8 +344,7 @@ function SessionListRowView(props: SessionListRowProps): JSX.Element {
       </span>
       <RunNote mode={mode} session={session} status={status} />
       {session.origin ? <span style={{ flex: 1 }} /> : null}
-      {session.pinnedAt !== undefined ? <PinMark mode={mode} /> : null}
-      {badge ? <SessionStatusBadge mode={mode} status={badge} /> : null}
+      <RowEndMarks mode={mode} session={session} badge={badge} />
     </button>
   );
 }

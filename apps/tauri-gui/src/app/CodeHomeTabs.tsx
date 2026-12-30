@@ -1,5 +1,8 @@
 /** The tabs and the menu of a code workspace's home (`CodeHomeHost`): each reads the runtime in front or says why not. */
 
+import { useChatSelector } from "../application/chat-store-hooks.js";
+import type { ChatStoreView } from "../application/chat-store.js";
+import { readGitStrip } from "../domain/git-strip.js";
 import { useState, type JSX, type ReactNode } from "react";
 import type { WorkspaceChanges } from "../application/inspector-store.js";
 import type { ProjectHomeSection, ProjectHomeTab } from "../application/project-home.js";
@@ -145,6 +148,9 @@ export function CodeChatsTab(props: {
 }): JSX.Element {
   const { input, folder, rows } = props;
   const { support, destinations, commands } = input;
+  // The checked-out branch is the attached workspace's; no other folder's is known here.
+  const attachedBranch = useChatSelector(input.chatStore, attachedBranchOf);
+  const branch = props.connected ? attachedBranch : null;
   return (
     <ProjectHomeChatsTab
       mode={input.theme}
@@ -171,7 +177,7 @@ export function CodeChatsTab(props: {
           }}
         />
       }
-      composer={input.startComposer}
+      composer={{ ...input.startComposer, worktree: { branch } }}
       onStartChat={(request) => support.onStartChat(folder, request)}
       onOpenChat={(id) => {
         if (support.openChat(id)) return;
@@ -226,5 +232,8 @@ export function CodeSectionTab(props: {
     </ProjectHomeSectionPage>
   );
 }
+
+const attachedBranchOf = (view: ChatStoreView): string | null =>
+  readGitStrip(view.stream.scalars.gitStrip)?.branch ?? null;
 
 const NO_FILE_COUNTS: ReadonlyMap<string, number> = new Map();

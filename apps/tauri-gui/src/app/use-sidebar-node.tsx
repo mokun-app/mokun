@@ -82,16 +82,6 @@ function useSidebarActions(
             void commands.createSession({ incognito: true });
           }
         : undefined,
-    // The code runtime binds a chat to a worktree; Chat and Design chats are not git checkouts,
-    // and a Code tab with no folder open has nothing to branch.
-    onCreateWorktreeSession:
-      surface === "code" && !codeEntry
-        ? (branchName: string) => {
-            input.onDismissModal();
-            chatDestination?.leave();
-            return commands.createWorktreeSession(branchName);
-          }
-        : undefined,
     onDiscardWorktree: surface === "code" ? commands.discardSessionWorktree : undefined,
     onNewProject: design ? design.onNewFolder : isChat ? input.onNewProject : undefined,
     onOpenProjects: design ? () => design.onOpen(null) : undefined,

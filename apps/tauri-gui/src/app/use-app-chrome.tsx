@@ -70,6 +70,7 @@ export function useAppChrome(input: AppChromeInput) {
     inspectorCommands,
     view,
     listAllSessions: () => chatStore.executeRaw("listSessions", { scope: "all" }),
+    chatStore,
     previewLoader,
     surface: shell.surface,
     onOpenFolder,

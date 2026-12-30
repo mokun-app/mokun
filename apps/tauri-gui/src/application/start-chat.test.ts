@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { runStart, type StartChatPort } from "./start-chat.js";
+import { setWorktreePick, worktreePickOf } from "./worktree-picks.js";
 
 function port(over: Partial<StartChatPort> = {}): StartChatPort & { calls: string[] } {
   const calls: string[] = [];
@@ -11,7 +12,7 @@ function port(over: Partial<StartChatPort> = {}): StartChatPort & { calls: strin
     };
   return {
     calls,
-    createSession: note("create", "new-chat"),
+    createSession: note("create", { sessionId: "new-chat", worktreeError: null }),
     selectModel: note("model", undefined),
     setThinkingMode: note("thinking", undefined),
     attachStaged: note("attach", { failure: null, ids: [] }),
@@ -143,5 +144,31 @@ describe("runStart", () => {
     expect(report).toHaveBeenCalledWith("Too large");
     expect(p.calls).toContain("return");
     expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe("runStart into a new worktree", () => {
+  it("creates the chat with the picked branch, then sends", async () => {
+    const createSession = vi.fn(async () => ({ sessionId: "new-chat", worktreeError: null }));
+    const p = port({ createSession });
+    await runStart(p, { text: "hi", worktree: { branchName: "fix-login" }, staged: [] });
+    expect(createSession).toHaveBeenCalledWith({ branchName: "fix-login" });
+    expect(p.calls).toEqual(["send"]);
+  });
+
+  it("keeps the text and sends nothing when the worktree could not be made", async () => {
+    const send = vi.fn(async () => ({ ok: true }));
+    const returnText = vi.fn();
+    const p = port({
+      createSession: async () => ({ sessionId: "new-chat", worktreeError: "branch exists" }),
+      send,
+      returnText
+    });
+    await runStart(p, { text: "hi", worktree: { branchName: "x" }, staged: [] }).catch(() => {});
+    expect(send).not.toHaveBeenCalled();
+    expect(returnText).toHaveBeenCalledWith("new-chat", "hi");
+    // Sending again from the new chat asks for the worktree again.
+    expect(worktreePickOf("new-chat")).toEqual({ branchName: "x" });
+    setWorktreePick("new-chat", null);
   });
 });

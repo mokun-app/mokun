@@ -6,8 +6,17 @@ import {
   NO_ACCEPTED_RISKS,
   readCreatedSession,
   readDiscardOutcome,
-  worktreeSessionParams
+  worktreeSessionParams,
+  mergeCountsText,
+  mergeParams,
+  mergeRefusalText,
+  mergedNotice,
+  nothingToMerge,
+  offersWorktreeStart,
+  readMergeOutcome,
+  readWorktreeSummary
 } from "./session-worktree.js";
+import { uiText } from "../i18n/ui-text.js";
 
 describe("readDiscardOutcome", () => {
   it("reads a discard and a branch git refused to delete", () => {
@@ -108,5 +117,76 @@ describe("request shapes", () => {
     expect(hasOwnWorktree({ worktreePath: "/p/.mokun/worktrees/a" })).toBe(true);
     expect(hasOwnWorktree({})).toBe(false);
     expect(hasOwnWorktree({ worktreePath: "" })).toBe(false);
+  });
+});
+
+describe("offersWorktreeStart", () => {
+  const facts = {
+    surface: "code" as const,
+    ready: true,
+    settled: true,
+    messageCount: 0,
+    generating: false,
+    inRepository: true,
+    ownWorktree: false,
+    imported: false
+  };
+
+  it("offers it to a code chat without messages in a repository", () => {
+    expect(offersWorktreeStart(facts)).toBe(true);
+  });
+
+  it.each([
+    { surface: "chat" as const },
+    { ready: false },
+    { settled: false },
+    { messageCount: 1 },
+    { generating: true },
+    { inRepository: false },
+    { ownWorktree: true },
+    { imported: true }
+  ])("offers none with %o", (change) => {
+    expect(offersWorktreeStart({ ...facts, ...change })).toBe(false);
+  });
+});
+
+describe("merging a worktree", () => {
+  const summary = readWorktreeSummary({
+    success: true,
+    branch: "mokun/w",
+    base: "main",
+    commits: 1,
+    files: 2,
+    uncommitted: ["a.ts"]
+  });
+
+  it("reads what a merge would bring and words the counts", () => {
+    if (!summary.ok) throw new Error("expected a summary");
+    expect(nothingToMerge(summary.summary)).toBe(false);
+    expect(mergeCountsText(summary.summary)).toBe("2 files, 1 commit");
+    expect(nothingToMerge({ ...summary.summary, commits: 0, uncommitted: [] })).toBe(true);
+  });
+
+  it("sends a message only when there is one", () => {
+    expect(mergeParams("s", "  ")).toEqual({ sessionId: "s" });
+    expect(mergeParams("s", " fix it ")).toEqual({ sessionId: "s", message: "fix it" });
+  });
+
+  it("words each refusal", () => {
+    const refusal = (code: string, extra: Record<string, unknown> = {}) => {
+      const read = readMergeOutcome({ success: false, code, error: "raw words", ...extra });
+      if (read.kind !== "refused") throw new Error("expected a refusal");
+      return mergeRefusalText(read);
+    };
+    expect(refusal("project_changes", { files: ["a.ts", "b.ts"] })).toContain("a.ts and b.ts");
+    expect(refusal("identity_missing")).toBe(uiText("changesReview.identityMissing"));
+    expect(refusal("git_failed")).toBe("raw words");
+  });
+
+  it("says that the worktree stays when files are left in it", () => {
+    const notice = (worktreeRemoved: boolean) =>
+      mergedNotice({ kind: "merged", base: "main", worktreeRemoved });
+    expect(notice(true)).toBe("Merged into main");
+    expect(notice(false)).toContain("still in the worktree");
   });
 });

@@ -560,34 +560,11 @@ describe("SessionList", () => {
       expect(send).not.toHaveBeenCalled();
     });
 
-    it("starts a chat in a worktree with the typed branch name", async () => {
-      const onCreate = vi.fn(async () => null);
-      render(
-        <SessionList {...props({ onCreateSession: () => {}, onCreateWorktreeSession: onCreate })} />
-      );
-      fireEvent.click(screen.getByRole("button", { name: "New chat in a worktree" }));
-      fireEvent.change(screen.getByLabelText("Branch name (optional)"), {
-        target: { value: "feature/x" }
-      });
-      fireEvent.click(screen.getByRole("button", { name: "Create" }));
-      await waitFor(() => expect(onCreate).toHaveBeenCalledWith("feature/x"));
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    });
-
-    it("reads why a worktree chat came up without its worktree", async () => {
-      const onCreate = vi.fn(async () => "not a git repository");
-      render(
-        <SessionList {...props({ onCreateSession: () => {}, onCreateWorktreeSession: onCreate })} />
-      );
-      fireEvent.click(screen.getByRole("button", { name: "New chat in a worktree" }));
-      fireEvent.click(screen.getByRole("button", { name: "Create" }));
-      const alert = await screen.findByRole("alertdialog");
-      expect(alert.textContent).toContain("Chat created without a worktree — not a git repository");
-    });
-
-    it("has no worktree button without the code surface handler", () => {
-      render(<SessionList {...props({ onCreateSession: () => {} })} />);
-      expect(screen.queryByRole("button", { name: "New chat in a worktree" })).toBeNull();
+    it("marks the chats that work in a worktree of their own, naming the branch", () => {
+      render(<SessionList {...props({ sessions: withWorktree })} />);
+      const mark = screen.getByRole("img", { name: "Works in its own worktree", hidden: true });
+      expect(mark.getAttribute("title")).toBe("Branch mokun/w");
+      expect(screen.getByRole("button", { name: /^Wt,/ }).contains(mark)).toBe(true);
     });
   });
 });

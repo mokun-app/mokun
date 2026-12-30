@@ -1,6 +1,6 @@
 /**
  * Starting a chat: an ordinary one, an incognito one (chat mode, never saved)
- * or one the runtime binds to its own git worktree (code surface). The new chat
+ * or, from a start screen, one the runtime binds to its own git worktree. The new chat
  * is focused at once with a provisional catalog row; the re-read replaces it.
  * A refusal is a toast here; a start screen's chat rejects instead and shows it itself.
  */
@@ -16,13 +16,20 @@ import { newChatParams } from "../domain/new-chat-target.js";
 import {
   readCreatedSession,
   worktreeSessionParams,
-  type CreatedSession
+  type CreatedSession,
+  type WorktreePick
 } from "../domain/session-worktree.js";
 import { requestComposerFocus } from "../features/shell/composer-focus.js";
 import { uiText } from "../i18n/ui-text.js";
 import { toastRefused } from "./command-toast.js";
 
 type Refused = Parameters<typeof toastRefused>[1];
+
+export interface StartSessionOptions {
+  chatProjectId?: string | undefined;
+  /** Bind the chat to a git worktree of its own. */
+  worktree?: WorktreePick | undefined;
+}
 
 export function useSessionCreation(
   chatStore: ChatStore,
@@ -32,8 +39,7 @@ export function useSessionCreation(
   chatTree: boolean
 ): {
   createSession: (options?: { incognito?: boolean; chatProjectId?: string }) => Promise<void>;
-  createStartSession: (options?: { chatProjectId?: string }) => Promise<string>;
-  createWorktreeSession: (branchName: string) => Promise<string | null>;
+  createStartSession: (options?: StartSessionOptions) => Promise<CreatedSession>;
 } {
   const startSession = useCallback(
     async (
@@ -77,12 +83,16 @@ export function useSessionCreation(
   );
 
   const createStartSession = useCallback(
-    async (options?: { chatProjectId?: string }): Promise<string> => {
-      const params = newChatParams({ chatTree, ...options });
+    async (options: StartSessionOptions = {}): Promise<CreatedSession> => {
+      const { worktree, ...chat } = options;
+      const picked = newChatParams({ chatTree, ...chat });
+      const params = worktree
+        ? { ...picked, ...worktreeSessionParams(worktree.branchName) }
+        : picked;
       const created = await startSession(
         params,
         false,
-        params && "chatProjectId" in params ? params.chatProjectId : undefined,
+        picked && "chatProjectId" in picked ? picked.chatProjectId : undefined,
         (refused) => {
           const reason = refused.reason || uiText("app.domain.unknownError");
           throw new Error(uiText("sessions.errors.create", { reason }));
@@ -92,17 +102,10 @@ export function useSessionCreation(
         const reason = uiText("app.domain.unknownError");
         throw new Error(uiText("sessions.errors.create", { reason }));
       }
-      return created.sessionId;
+      return created;
     },
     [startSession, chatTree]
   );
 
-  /** Resolves to why the worktree is missing when the chat came up without one, else null. */
-  const createWorktreeSession = useCallback(
-    async (branchName: string): Promise<string | null> =>
-      (await startSession(worktreeSessionParams(branchName), false))?.worktreeError ?? null,
-    [startSession]
-  );
-
-  return { createSession, createStartSession, createWorktreeSession };
+  return { createSession, createStartSession };
 }

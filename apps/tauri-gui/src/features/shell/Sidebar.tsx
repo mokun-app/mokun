@@ -20,7 +20,6 @@ import { SidebarNavRow } from "../sessions/SidebarNavRow.js";
 import { SessionList } from "../sessions/SessionList.js";
 import type { ChatTreeConfig } from "../sessions/ChatProjectTree.js";
 import type { CodeTreeConfig } from "../sessions/CodeProjectTree.js";
-import type { CreateWorktreeChat } from "../sessions/NewWorktreeChat.js";
 import type { DiscardSend } from "../sessions/use-worktree-discard.js";
 import type { SidebarDestinations } from "../sessions/SidebarDestinationRows.js";
 import type { SessionListState } from "../sessions/session-list-state.js";
@@ -54,8 +53,6 @@ export interface SidebarProps {
   onCreateSession: () => void;
   /** Chat tab: starts an incognito chat from the "New chat" row. */
   onCreateIncognitoSession?: (() => void) | undefined;
-  /** Code surface: starts a chat in its own git worktree; resolves to why the worktree is missing, or null. */
-  onCreateWorktreeSession?: CreateWorktreeChat | undefined;
   /** Removes a chat's own worktree (the row's "Discard worktree"). */
   onDiscardWorktree?: DiscardSend | undefined;
   /** Opens the new-project dialog (chat surface). */
@@ -147,7 +144,6 @@ function SidebarView({
   onMakeAgentSession,
   onCreateSession,
   onCreateIncognitoSession,
-  onCreateWorktreeSession,
   onDiscardWorktree,
   onNewProject,
   onOpenProjects,
@@ -228,7 +224,6 @@ function SidebarView({
           onCreateSession={onCreateSession}
           onCreateIncognitoSession={onCreateIncognitoSession}
           onOpenArchive={onOpenArchive}
-          onCreateWorktreeSession={onCreateWorktreeSession}
           onDiscardWorktree={onDiscardWorktree}
           activity={sessionActivity}
           destinations={destinations}

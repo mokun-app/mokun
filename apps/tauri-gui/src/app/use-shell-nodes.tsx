@@ -4,6 +4,7 @@
  * the structural-debt threshold.
  */
 
+import type { ChatStore } from "../application/chat-store.js";
 import type { ExecuteOutcome } from "@mokun/runtime/ipc/browser";
 import type { JSX, RefObject } from "react";
 import { useMemo } from "react";
@@ -76,6 +77,8 @@ export interface ShellNodesInput {
   workspaceName: string;
   workspaceRoot: string;
   commands: AppCommands;
+  /** For a node that follows the open chat by itself (the file tree's branch row). */
+  chatStore: ChatStore;
   inspectorCommands: InspectorCommands;
   view: ShellChatView;
   /** The runtime's every-project chat rows (`listSessions({ scope: "all" })`): the Code tree's other folders. */

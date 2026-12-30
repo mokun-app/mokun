@@ -39,11 +39,7 @@ const en = {
     }
   },
   worktree: {
-    newChat: "New chat in a worktree",
-    newChatHelp:
-      "The chat works in a separate git worktree on a new branch, so its edits stay out of your checkout.",
     branchName: "Branch name (optional)",
-    create: "Create",
     createdWithout: "Chat created without a worktree — {{error}}",
     discard: "Discard worktree",
     runningFirst: "Stop the running turn first.",
@@ -62,7 +58,49 @@ const en = {
       "{{count}} commits on this branch are not in the project folder's branch. Deleting the branch loses them.",
     unmergedButton: "Delete branch anyway",
     failed: "Could not discard the worktree — {{detail}}",
-    branchStayed: "Worktree discarded, but the branch {{branch}} could not be deleted — {{error}}"
+    branchStayed: "Worktree discarded, but the branch {{branch}} could not be deleted — {{error}}",
+    projectFolder: "Project folder",
+    newWorktree: "New worktree",
+    pickerLabel: "Where this chat works: {{choice}}",
+    projectFolderHelp: "Changes your files directly, on {{branch}}",
+    projectFolderHelpNoBranch: "Changes your files directly",
+    newWorktreeHelp: "Works on a branch of its own. Your files stay as they are",
+    rowLabel: "Works in its own worktree",
+    branchTooltip: "Branch {{branch}}",
+    menuLabel: "Worktree actions",
+    mergeInto: "Merge into {{base}}…",
+    mergeUnknown: "Merge…",
+    mergeCounts: "{{files}}, {{commits}}",
+    fileCount_one: "{{count}} file",
+    fileCount_other: "{{count}} files",
+    commitCount_one: "{{count}} commit",
+    commitCount_other: "{{count}} commits",
+    nothingToMerge: "Nothing to merge yet",
+    discardMore: "Discard worktree…",
+    mergeTitle: "Merge {{branch}} into {{base}}?",
+    mergeText_one:
+      "{{count}} file goes into your project folder. After that the worktree is removed and this chat continues in the project folder.",
+    mergeText_other:
+      "{{count}} files go into your project folder. After that the worktree is removed and this chat continues in the project folder.",
+    commitThem_one: "{{count}} file is not committed yet. Commit it as",
+    commitThem_other: "{{count}} files are not committed yet. Commit them as",
+    mergeConfirm: "Merge",
+    commitAndMerge: "Commit and merge",
+    mergeFailed: "Could not merge.",
+    merged: "Merged into {{base}}",
+    mergedKept:
+      "Merged into {{base}}. Files which were not committed are still in the worktree, so it stays.",
+    conflictFile: "{{file}} was changed on both sides",
+    conflictFiles_one: "{{count}} file was changed on both sides",
+    conflictFiles_other: "{{count}} files were changed on both sides",
+    conflictText:
+      "Nothing was merged, and your project folder is unchanged. Mokun can combine both versions in the worktree first. You then see the result before it goes into {{base}}.",
+    notNow: "Not now",
+    combine: "Combine in the chat",
+    combineRequest:
+      "Please merge {{base}} into the branch {{branch}} in your worktree. Resolve the conflicts in {{files}} so that what both sides intended is kept, run the tests that cover these files and commit the result.",
+    projectChanges:
+      "Nothing was merged. The project folder has uncommitted changes in {{files}}. Commit or discard these first."
   }
 } as const;
 
@@ -108,11 +146,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       }
     },
     worktree: {
-      newChat: "Neuer Chat in einem Worktree",
-      newChatHelp:
-        "Der Chat arbeitet in einem separaten Git-Worktree auf einem neuen Branch, damit seine Änderungen nicht in deinem Checkout landen.",
       branchName: "Branch-Name (optional)",
-      create: "Erstellen",
       createdWithout: "Chat ohne Worktree erstellt – {{error}}",
       discard: "Worktree verwerfen",
       runningFirst: "Stoppe zuerst den laufenden Durchgang.",
@@ -132,7 +166,49 @@ export const sessions: SectionCatalogs<typeof en> = {
       unmergedButton: "Branch trotzdem löschen",
       failed: "Worktree konnte nicht verworfen werden – {{detail}}",
       branchStayed:
-        "Worktree verworfen, aber der Branch {{branch}} konnte nicht gelöscht werden – {{error}}"
+        "Worktree verworfen, aber der Branch {{branch}} konnte nicht gelöscht werden – {{error}}",
+      projectFolder: "Projektordner",
+      newWorktree: "Neuer Worktree",
+      pickerLabel: "Wo dieser Chat arbeitet: {{choice}}",
+      projectFolderHelp: "Ändert deine Dateien direkt, auf {{branch}}",
+      projectFolderHelpNoBranch: "Ändert deine Dateien direkt",
+      newWorktreeHelp: "Arbeitet auf einem eigenen Branch. Deine Dateien bleiben, wie sie sind",
+      rowLabel: "Arbeitet in einem eigenen Worktree",
+      branchTooltip: "Branch {{branch}}",
+      menuLabel: "Worktree-Aktionen",
+      mergeInto: "In {{base}} mergen…",
+      mergeUnknown: "Mergen…",
+      mergeCounts: "{{files}}, {{commits}}",
+      fileCount_one: "{{count}} Datei",
+      fileCount_other: "{{count}} Dateien",
+      commitCount_one: "{{count}} Commit",
+      commitCount_other: "{{count}} Commits",
+      nothingToMerge: "Noch nichts zu mergen",
+      discardMore: "Worktree verwerfen…",
+      mergeTitle: "{{branch}} in {{base}} mergen?",
+      mergeText_one:
+        "{{count}} Datei kommt in deinen Projektordner. Danach wird der Worktree entfernt und dieser Chat arbeitet im Projektordner weiter.",
+      mergeText_other:
+        "{{count}} Dateien kommen in deinen Projektordner. Danach wird der Worktree entfernt und dieser Chat arbeitet im Projektordner weiter.",
+      commitThem_one: "{{count}} Datei ist noch nicht committet. Committe sie als",
+      commitThem_other: "{{count}} Dateien sind noch nicht committet. Committe sie als",
+      mergeConfirm: "Mergen",
+      commitAndMerge: "Committen und mergen",
+      mergeFailed: "Das Mergen ist fehlgeschlagen.",
+      merged: "In {{base}} gemergt",
+      mergedKept:
+        "In {{base}} gemergt. Nicht committete Dateien liegen noch im Worktree, deshalb bleibt er bestehen.",
+      conflictFile: "{{file}} wurde auf beiden Seiten geändert",
+      conflictFiles_one: "{{count}} Datei wurde auf beiden Seiten geändert",
+      conflictFiles_other: "{{count}} Dateien wurden auf beiden Seiten geändert",
+      conflictText:
+        "Nichts wurde gemergt, dein Projektordner ist unverändert. Mokun kann zuerst beide Fassungen im Worktree zusammenführen. Du siehst dann das Ergebnis, bevor es in {{base}} kommt.",
+      notNow: "Nicht jetzt",
+      combine: "Im Chat zusammenführen",
+      combineRequest:
+        "Bitte merge {{base}} in den Branch {{branch}} in deinem Worktree. Löse die Konflikte in {{files}} so, dass erhalten bleibt, was beide Seiten beabsichtigt haben, führe die Tests aus, die diese Dateien abdecken, und committe das Ergebnis.",
+      projectChanges:
+        "Nichts wurde gemergt. Im Projektordner gibt es nicht committete Änderungen an {{files}}. Committe oder verwirf sie zuerst."
     }
   },
   es: {
@@ -175,11 +251,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       }
     },
     worktree: {
-      newChat: "Nuevo chat en un worktree",
-      newChatHelp:
-        "El chat trabaja en un worktree de Git independiente en una rama nueva, así que sus cambios no tocan tu checkout.",
       branchName: "Nombre de la rama (opcional)",
-      create: "Crear",
       createdWithout: "Chat creado sin worktree: {{error}}",
       discard: "Descartar worktree",
       runningFirst: "Detén primero el turno en curso.",
@@ -201,7 +273,55 @@ export const sessions: SectionCatalogs<typeof en> = {
         "{{count}} commits de esta rama no están en la rama de la carpeta del proyecto. Si eliminas la rama, se pierden.",
       unmergedButton: "Eliminar la rama de todos modos",
       failed: "No se pudo descartar el worktree: {{detail}}",
-      branchStayed: "Worktree descartado, pero no se pudo eliminar la rama {{branch}}: {{error}}"
+      branchStayed: "Worktree descartado, pero no se pudo eliminar la rama {{branch}}: {{error}}",
+      projectFolder: "Carpeta del proyecto",
+      newWorktree: "Nuevo worktree",
+      pickerLabel: "Dónde trabaja este chat: {{choice}}",
+      projectFolderHelp: "Cambia tus archivos directamente, en {{branch}}",
+      projectFolderHelpNoBranch: "Cambia tus archivos directamente",
+      newWorktreeHelp: "Trabaja en una rama propia. Tus archivos quedan como están",
+      rowLabel: "Trabaja en su propio worktree",
+      branchTooltip: "Rama {{branch}}",
+      menuLabel: "Acciones del worktree",
+      mergeInto: "Fusionar en {{base}}…",
+      mergeUnknown: "Fusionar…",
+      mergeCounts: "{{files}}, {{commits}}",
+      fileCount_one: "{{count}} archivo",
+      fileCount_many: "{{count}} de archivos",
+      fileCount_other: "{{count}} archivos",
+      commitCount_one: "{{count}} commit",
+      commitCount_many: "{{count}} de commits",
+      commitCount_other: "{{count}} commits",
+      nothingToMerge: "Aún no hay nada que fusionar",
+      discardMore: "Descartar worktree…",
+      mergeTitle: "¿Fusionar {{branch}} en {{base}}?",
+      mergeText_one:
+        "{{count}} archivo pasa a la carpeta del proyecto. Después se elimina el worktree y este chat continúa en la carpeta del proyecto.",
+      mergeText_many:
+        "{{count}} de archivos pasan a la carpeta del proyecto. Después se elimina el worktree y este chat continúa en la carpeta del proyecto.",
+      mergeText_other:
+        "{{count}} archivos pasan a la carpeta del proyecto. Después se elimina el worktree y este chat continúa en la carpeta del proyecto.",
+      commitThem_one: "{{count}} archivo aún no tiene commit. Haz el commit como",
+      commitThem_many: "{{count}} de archivos aún no tienen commit. Haz el commit como",
+      commitThem_other: "{{count}} archivos aún no tienen commit. Haz el commit como",
+      mergeConfirm: "Fusionar",
+      commitAndMerge: "Hacer commit y fusionar",
+      mergeFailed: "No se pudo fusionar.",
+      merged: "Fusionado en {{base}}",
+      mergedKept:
+        "Fusionado en {{base}}. Los archivos sin commit siguen en el worktree, así que se conserva.",
+      conflictFile: "{{file}} se cambió en ambos lados",
+      conflictFiles_one: "{{count}} archivo se cambió en ambos lados",
+      conflictFiles_many: "{{count}} de archivos se cambiaron en ambos lados",
+      conflictFiles_other: "{{count}} archivos se cambiaron en ambos lados",
+      conflictText:
+        "No se ha fusionado nada y la carpeta del proyecto no ha cambiado. Mokun puede combinar primero ambas versiones en el worktree. Así ves el resultado antes de que pase a {{base}}.",
+      notNow: "Ahora no",
+      combine: "Combinar en el chat",
+      combineRequest:
+        "Fusiona {{base}} en la rama {{branch}} dentro de tu worktree. Resuelve los conflictos de {{files}} conservando lo que pretendía cada lado, ejecuta las pruebas que cubren esos archivos y haz commit del resultado.",
+      projectChanges:
+        "No se ha fusionado nada. La carpeta del proyecto tiene cambios sin commit en {{files}}. Haz commit o descártalos primero."
     }
   },
   fr: {
@@ -244,11 +364,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       }
     },
     worktree: {
-      newChat: "Nouveau chat dans un worktree",
-      newChatHelp:
-        "Le chat travaille dans un worktree Git séparé sur une nouvelle branche : ses modifications restent hors de votre checkout.",
       branchName: "Nom de la branche (facultatif)",
-      create: "Créer",
       createdWithout: "Chat créé sans worktree : {{error}}",
       discard: "Abandonner le worktree",
       runningFirst: "Arrêtez d’abord le tour en cours.",
@@ -271,7 +387,55 @@ export const sessions: SectionCatalogs<typeof en> = {
       unmergedButton: "Supprimer la branche quand même",
       failed: "Impossible d’abandonner le worktree : {{detail}}",
       branchStayed:
-        "Worktree abandonné, mais la branche {{branch}} n’a pas pu être supprimée : {{error}}"
+        "Worktree abandonné, mais la branche {{branch}} n’a pas pu être supprimée : {{error}}",
+      projectFolder: "Dossier du projet",
+      newWorktree: "Nouveau worktree",
+      pickerLabel: "Où travaille ce chat : {{choice}}",
+      projectFolderHelp: "Modifie vos fichiers directement, sur {{branch}}",
+      projectFolderHelpNoBranch: "Modifie vos fichiers directement",
+      newWorktreeHelp: "Travaille sur une branche à part. Vos fichiers restent tels quels",
+      rowLabel: "Travaille dans son propre worktree",
+      branchTooltip: "Branche {{branch}}",
+      menuLabel: "Actions du worktree",
+      mergeInto: "Fusionner dans {{base}}…",
+      mergeUnknown: "Fusionner…",
+      mergeCounts: "{{files}}, {{commits}}",
+      fileCount_one: "{{count}} fichier",
+      fileCount_many: "{{count}} de fichiers",
+      fileCount_other: "{{count}} fichiers",
+      commitCount_one: "{{count}} commit",
+      commitCount_many: "{{count}} de commits",
+      commitCount_other: "{{count}} commits",
+      nothingToMerge: "Rien à fusionner pour l’instant",
+      discardMore: "Abandonner le worktree…",
+      mergeTitle: "Fusionner {{branch}} dans {{base}} ?",
+      mergeText_one:
+        "{{count}} fichier passe dans le dossier du projet. Ensuite, le worktree est supprimé et ce chat se poursuit dans le dossier du projet.",
+      mergeText_many:
+        "{{count}} de fichiers passent dans le dossier du projet. Ensuite, le worktree est supprimé et ce chat se poursuit dans le dossier du projet.",
+      mergeText_other:
+        "{{count}} fichiers passent dans le dossier du projet. Ensuite, le worktree est supprimé et ce chat se poursuit dans le dossier du projet.",
+      commitThem_one: "{{count}} fichier n’est pas encore dans un commit. Message du commit",
+      commitThem_many: "{{count}} de fichiers ne sont pas encore dans un commit. Message du commit",
+      commitThem_other: "{{count}} fichiers ne sont pas encore dans un commit. Message du commit",
+      mergeConfirm: "Fusionner",
+      commitAndMerge: "Faire le commit et fusionner",
+      mergeFailed: "La fusion a échoué.",
+      merged: "Fusionné dans {{base}}",
+      mergedKept:
+        "Fusionné dans {{base}}. Les fichiers sans commit sont toujours dans le worktree, qui est donc conservé.",
+      conflictFile: "{{file}} a été modifié des deux côtés",
+      conflictFiles_one: "{{count}} fichier a été modifié des deux côtés",
+      conflictFiles_many: "{{count}} de fichiers ont été modifiés des deux côtés",
+      conflictFiles_other: "{{count}} fichiers ont été modifiés des deux côtés",
+      conflictText:
+        "Rien n’a été fusionné et le dossier du projet est inchangé. Mokun peut d’abord combiner les deux versions dans le worktree. Vous voyez alors le résultat avant qu’il n’arrive dans {{base}}.",
+      notNow: "Plus tard",
+      combine: "Combiner dans le chat",
+      combineRequest:
+        "Fusionnez {{base}} dans la branche {{branch}} de votre worktree. Résolvez les conflits dans {{files}} en conservant ce que chaque côté voulait faire, lancez les tests qui couvrent ces fichiers et faites un commit du résultat.",
+      projectChanges:
+        "Rien n’a été fusionné. Le dossier du projet contient des modifications sans commit dans {{files}}. Faites un commit ou abandonnez-les d’abord."
     }
   },
   "zh-Hans": {
@@ -313,10 +477,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       }
     },
     worktree: {
-      newChat: "在工作树中新建聊天",
-      newChatHelp: "此聊天在新分支上的独立 Git 工作树中工作，因此它的修改不会进入你的检出目录。",
       branchName: "分支名称（可选）",
-      create: "创建",
       createdWithout: "已创建聊天，但未使用工作树：{{error}}",
       discard: "放弃工作树",
       runningFirst: "请先停止当前正在进行的回复。",
@@ -332,7 +493,42 @@ export const sessions: SectionCatalogs<typeof en> = {
         "此分支上有 {{count}} 个提交不在项目文件夹的分支中，删除该分支会丢失它们。",
       unmergedButton: "仍然删除分支",
       failed: "无法放弃工作树：{{detail}}",
-      branchStayed: "已放弃工作树，但无法删除分支 {{branch}}：{{error}}"
+      branchStayed: "已放弃工作树，但无法删除分支 {{branch}}：{{error}}",
+      projectFolder: "项目文件夹",
+      newWorktree: "新工作树",
+      pickerLabel: "此聊天的工作位置：{{choice}}",
+      projectFolderHelp: "直接修改你的文件，位于 {{branch}}",
+      projectFolderHelpNoBranch: "直接修改你的文件",
+      newWorktreeHelp: "在单独的分支上工作。你的文件保持原样",
+      rowLabel: "在自己的工作树中工作",
+      branchTooltip: "分支 {{branch}}",
+      menuLabel: "工作树操作",
+      mergeInto: "合并到 {{base}}…",
+      mergeUnknown: "合并…",
+      mergeCounts: "{{files}}，{{commits}}",
+      fileCount_other: "{{count}} 个文件",
+      commitCount_other: "{{count}} 个提交",
+      nothingToMerge: "暂无可合并的内容",
+      discardMore: "放弃工作树…",
+      mergeTitle: "将 {{branch}} 合并到 {{base}}？",
+      mergeText_other:
+        "{{count}} 个文件将进入你的项目文件夹。之后工作树会被移除，此聊天在项目文件夹中继续。",
+      commitThem_other: "还有 {{count}} 个文件未提交。提交信息",
+      mergeConfirm: "合并",
+      commitAndMerge: "提交并合并",
+      mergeFailed: "合并失败。",
+      merged: "已合并到 {{base}}",
+      mergedKept: "已合并到 {{base}}。未提交的文件仍在工作树中，因此工作树会保留。",
+      conflictFile: "{{file}} 在两边都被修改过",
+      conflictFiles_other: "{{count}} 个文件在两边都被修改过",
+      conflictText:
+        "没有合并任何内容，你的项目文件夹保持不变。Mokun 可以先在工作树中整合两个版本。你会先看到结果，然后它才进入 {{base}}。",
+      notNow: "以后再说",
+      combine: "在聊天中整合",
+      combineRequest:
+        "请在你的工作树中将 {{base}} 合并到分支 {{branch}}。解决 {{files}} 中的冲突，保留两边的意图，运行覆盖这些文件的测试，并提交结果。",
+      projectChanges:
+        "没有合并任何内容。项目文件夹中的 {{files}} 有未提交的更改。请先提交或放弃这些更改。"
     }
   },
   ja: {
@@ -375,11 +571,7 @@ export const sessions: SectionCatalogs<typeof en> = {
       }
     },
     worktree: {
-      newChat: "ワークツリーで新規チャット",
-      newChatHelp:
-        "このチャットは新しいブランチ上の別の Git ワークツリーで作業するため、編集内容が手元のチェックアウトに影響しません。",
       branchName: "ブランチ名（任意）",
-      create: "作成",
       createdWithout: "ワークツリーなしでチャットを作成しました：{{error}}",
       discard: "ワークツリーを破棄",
       runningFirst: "先に実行中のターンを停止してください。",
@@ -397,7 +589,44 @@ export const sessions: SectionCatalogs<typeof en> = {
       unmergedButton: "それでもブランチを削除",
       failed: "ワークツリーを破棄できませんでした：{{detail}}",
       branchStayed:
-        "ワークツリーを破棄しましたが、ブランチ {{branch}} を削除できませんでした：{{error}}"
+        "ワークツリーを破棄しましたが、ブランチ {{branch}} を削除できませんでした：{{error}}",
+      projectFolder: "プロジェクトフォルダ",
+      newWorktree: "新しいワークツリー",
+      pickerLabel: "このチャットの作業場所：{{choice}}",
+      projectFolderHelp: "{{branch}} 上でファイルを直接変更します",
+      projectFolderHelpNoBranch: "ファイルを直接変更します",
+      newWorktreeHelp: "専用のブランチで作業します。ファイルはそのまま残ります",
+      rowLabel: "専用のワークツリーで作業中",
+      branchTooltip: "ブランチ {{branch}}",
+      menuLabel: "ワークツリーの操作",
+      mergeInto: "{{base}} にマージ…",
+      mergeUnknown: "マージ…",
+      mergeCounts: "{{files}}、{{commits}}",
+      fileCount_other: "{{count}} 件のファイル",
+      commitCount_other: "{{count}} 件のコミット",
+      nothingToMerge: "まだマージするものはありません",
+      discardMore: "ワークツリーを破棄…",
+      mergeTitle: "{{branch}} を {{base}} にマージしますか？",
+      mergeText_other:
+        "{{count}} 件のファイルがプロジェクトフォルダに反映されます。その後ワークツリーは削除され、このチャットはプロジェクトフォルダで続行されます。",
+      commitThem_other:
+        "{{count}} 件のファイルがまだコミットされていません。次のメッセージでコミットします",
+      mergeConfirm: "マージ",
+      commitAndMerge: "コミットしてマージ",
+      mergeFailed: "マージできませんでした。",
+      merged: "{{base}} にマージしました",
+      mergedKept:
+        "{{base}} にマージしました。コミットされていないファイルがワークツリーに残っているため、ワークツリーは削除されません。",
+      conflictFile: "{{file}} は両方で変更されています",
+      conflictFiles_other: "{{count}} 件のファイルが両方で変更されています",
+      conflictText:
+        "何もマージされておらず、プロジェクトフォルダは変わっていません。Mokun は先にワークツリー内で両方の内容をまとめることができます。{{base}} に反映される前に結果を確認できます。",
+      notNow: "後で",
+      combine: "チャットでまとめる",
+      combineRequest:
+        "ワークツリー内で {{base}} をブランチ {{branch}} にマージしてください。{{files}} の競合は両方の意図が残るように解決し、それらのファイルを対象とするテストを実行して、結果をコミットしてください。",
+      projectChanges:
+        "何もマージされていません。プロジェクトフォルダの {{files}} にコミットされていない変更があります。先にコミットするか破棄してください。"
     }
   }
 };

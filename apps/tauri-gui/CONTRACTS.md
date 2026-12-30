@@ -333,6 +333,29 @@ code-surface companion beside the chat) owns tabs, not a tree. Both consume runt
 - CodeMirror types stay inside `src/features/editor/editor-*.ts`; feature code
   depends on the `editor-adapter.ts` interface only.
 
+### Worktree chats (Code)
+
+The runtime does every git step; the client picks, confirms and reports
+(`domain/session-worktree.ts`, `app/use-session-worktree-commands.ts`). Each
+call names its chat with `sessionId`:
+
+- start: the composer of a new code chat picks "Project folder" or "New
+  worktree" (with an optional branch name). A start view creates the chat with
+  `createSession { useWorktree, branchName? }`; an open chat without messages
+  calls `startSessionWorktree { sessionId, branchName? }` before its first send.
+  When the worktree cannot be made (`worktreeError`, `success: false`), the
+  text stays in the composer and nothing is sent into the project folder;
+- the file tree's branch row (from the `gitStrip` scalar; `workingCopyRoot`
+  tells a worktree chat apart) offers, for a worktree chat only:
+  `loadSessionWorktree` when its menu opens, `mergeSessionWorktree { sessionId,
+message? }` (the message is drafted with `draftGitCommitMessage { paths }`
+  and only sent for uncommitted files), and the discard below. A `conflict`
+  answer offers to send the chat an ordinary message asking it to combine both
+  versions; `project_changes` names the files in the way;
+- discard: `discardSessionWorktree` with one flag per confirmed loss, from the
+  sidebar row or the branch row;
+- a sidebar row with `worktreePath` carries the branch mark.
+
 ### Design folders (sidebar tree)
 
 A design folder (UI: "Project") groups designs; the runtime owns every rule

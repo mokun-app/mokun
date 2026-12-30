@@ -13,7 +13,7 @@
  */
 
 import { Divider } from "../../ui/primitives/Divider.js";
-import { useCallback, useState, type JSX } from "react";
+import { useCallback, useState, type JSX, type ReactNode } from "react";
 import type { FolderMark } from "../../domain/working-folder.js";
 import type { FolderActivity } from "../../domain/working-folder-activity.js";
 import { folderDisplayName } from "../../domain/working-folder.js";
@@ -69,6 +69,8 @@ export interface ExplorerFolderProfile {
 
 export interface ExplorerPanelProps {
   mode: ThemeMode;
+  /** The checked-out branch above the filter, with a worktree's actions. */
+  branchRow?: ReactNode | undefined;
   workspaceRoot: string | null;
   listDir: ListDir;
   /** Runtime fuzzy file search (`searchWorkspaceFiles`). */
@@ -177,8 +179,24 @@ function ExplorerFilterBar({
   );
 }
 
+/** The last file operation, with its way back. */
+function UndoNotice({ mode, ops }: { mode: ThemeMode; ops: ReturnType<typeof useExplorerOps> }) {
+  if (!ops.undo) return null;
+  return (
+    <ExplorerNotice
+      mode={mode}
+      tone="info"
+      action={{ label: uiText("inspector.explorer.undo"), onSelect: () => void ops.undoLast() }}
+      onDismiss={ops.dismissUndo}
+    >
+      {ops.undo.message}
+    </ExplorerNotice>
+  );
+}
+
 export function ExplorerPanel({
   mode,
+  branchRow,
   workspaceRoot,
   listDir,
   searchFiles,
@@ -278,6 +296,7 @@ export function ExplorerPanel({
         onRefreshTree={tree.refresh}
         onCollapseAll={tree.collapseAll}
       />
+      {branchRow}
       <ExplorerFilterBar
         mode={mode}
         id={filterInputId}
@@ -329,16 +348,7 @@ export function ExplorerPanel({
         />
       )}
 
-      {ops.undo ? (
-        <ExplorerNotice
-          mode={mode}
-          tone="info"
-          action={{ label: uiText("inspector.explorer.undo"), onSelect: () => void ops.undoLast() }}
-          onDismiss={ops.dismissUndo}
-        >
-          {ops.undo.message}
-        </ExplorerNotice>
-      ) : null}
+      <UndoNotice mode={mode} ops={ops} />
       {menu && workspaceRoot ? (
         <ExplorerMenu
           mode={mode}
