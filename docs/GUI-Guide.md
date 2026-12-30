@@ -163,7 +163,7 @@ Type `/` at the start of the composer for the command palette. Examples:
 | `/plan` `/handoff` `/goal`                                                    | Planning and long runs                         |
 | `/compact`                                                                    | Summarize the conversation now to free context |
 
-Commands add intent to your message; they do not switch modes. The palette also lists skills, command files (`.mokun/commands`, `.claude/commands`, plugin commands) and MCP prompts (`/mcp__<server>__<prompt>`). Mokun also recognizes plain-language artifact requests ("build a dashboard…") and steers them to the matching artifact family.
+Commands add intent to your message; they do not switch modes. The palette also lists skills, [your own command files](Features.md#your-own-slash-commands) (`.mokun/commands`) and MCP prompts (`/mcp__<server>__<prompt>`). Mokun also recognizes plain-language artifact requests ("build a dashboard…") and steers them to the matching artifact family.
 
 Full list: [Features.md — Composer slash commands](Features.md#composer-slash-commands).
 

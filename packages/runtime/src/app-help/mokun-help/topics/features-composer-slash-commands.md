@@ -31,6 +31,24 @@ Type `/` in the composer. Built-in commands (from `packages/runtime/src/agent/co
 | `/commit`     | Code     | Splits the changes into self-contained commits and makes them; asks once if your repo runs its hooks |
 | `/init`       | Code     | Write or update the project's AGENTS.md                                                              |
 
-`Code` commands appear only in code mode. The same palette also lists installed skills, markdown command files (`.mokun/commands/`, read-only `.claude/commands/`, plugin commands) and MCP prompts as `/mcp__<server>__<prompt>`.
+`Code` commands appear only in code mode. The same palette also lists installed skills, your own command files, commands of enabled Claude plugins and MCP prompts as `/mcp__<server>__<prompt>`.
+
+### Your own slash commands
+
+A Markdown file is a command: its name without `.md` is what you type after `/`, its text is the message that is sent. `.mokun/commands/changelog.md` makes `/changelog`:
+
+```markdown
+description: Draft the changelog of a version
+argument-hint: <version>
+
+Write the changelog for version $1 from the commits since the last tag.
+Keep it under ten lines. Extra wishes: $ARGUMENTS
+```
+
+- **Where:** `.mokun/commands/` in the project, or `commands/` in Mokun's own folder for every project (macOS `~/Library/Application Support/mokun/`, Linux `~/.config/mokun/`, Windows `%APPDATA%\mokun\`); on the same name the project's file wins. `.claude/commands/` in the project and in your home folder is read too.
+- **Arguments:** `$ARGUMENTS` is everything typed after the command, `$1` to `$9` are its single words. A file without any of these gets the typed text added at the end.
+- **Frontmatter** is optional: `description` is the line in the palette (else the first line of the text), `argument-hint` shows what to type.
+- **Names** use letters, digits, `.`, `_` and `-`. Built-in commands and skills keep their names: a file called `review.md` does not replace `/review`.
+- The text is sent as written: Claude Code's `` !`command` `` and `@file` are not expanded.
 
 Mokun also **infers** the artifact type from prose (dashboard vs planner vs tracker vs widget) when you don't use an explicit slash command.

@@ -72,7 +72,7 @@ A project's own settings are on the Settings tab of its home page, not in this l
 - `topics/features-about-the-feature-catalog.md` — About the Feature Catalog
 - `topics/features-surfaces.md` — Surfaces
 - `topics/features-code-agent-code-surface.md` — Code agent (Code surface)
-- `topics/features-composer-slash-commands.md` — Composer slash commands
+- `topics/features-composer-slash-commands.md` — Composer slash commands (Your own slash commands)
 - `topics/features-workspace-editing-tools.md` — Workspace & editing tools (Read / search / navigate; Write / edit; Git; Shell (background tasks))
 - `topics/features-verification-quality.md` — Verification & quality
 - `topics/features-web-downloads.md` — Web & downloads
