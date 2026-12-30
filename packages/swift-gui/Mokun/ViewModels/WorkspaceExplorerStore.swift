@@ -139,9 +139,7 @@ final class WorkspaceExplorerStore {
             let asked = Set(dirs)
             self.children = listed.merging(self.children.filter { !asked.contains($0.key) }) { listing, _ in listing }
             self.expanded = self.expanded.filter { !asked.contains($0) || listed[$0] != nil }
-            if profile.usesGit {
-                self.setDecorations(ExplorerDecorations.git(git))
-            }
+            if profile.usesGit { self.setDecorations(ExplorerDecorations.git(git)) }
             self.isLoading = false
             self.rebuildRows()
             // One retry per listing: a path that is still absent is gone.
@@ -175,7 +173,8 @@ final class WorkspaceExplorerStore {
         settlePendingReveal()
     }
 
-    private func setDecorations(_ new: [String: ExplorerDecoration]) {
+    func setDecorations(_ new: [String: ExplorerDecoration]) {
+        guard new != decorations else { return }
         decorations = new
         folderDecorations = ExplorerDecorations.folderRollUp(new)
     }

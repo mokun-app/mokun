@@ -9,6 +9,7 @@ struct InspectorFilesPanel: View {
     var profile: ExplorerProfile = .workspace
 
     @Environment(MokunAPIService.self) var apiService
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(WorkspaceEditorStore.self) private var editorStore
     @Environment(WorkspaceExplorerStore.self) var explorer
     @Environment(ChatCanvasStore.self) private var canvasStore
@@ -66,6 +67,9 @@ struct InspectorFilesPanel: View {
             await syncFolderStatus()
         }
         .onAppear { if isBound { explorer.reload() } }
+        .task(id: "\(scenePhase == .active)|\(profile)") {
+            if scenePhase == .active { await explorer.followGit() }
+        }
         .background {
             if profile == .workingFolder { ExplorerLiveTargetFeed(root: workspaceRoot, targets: $liveTargets) }
         }

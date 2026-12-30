@@ -98,6 +98,9 @@ enum HostGit {
 }
 
 enum WorkspaceGitStatusLoader {
+    /// Seconds between two reads while the tree or the changes list is on screen.
+    static let pollInterval: TimeInterval = 4
+
     static func load(workspaceRoot: String) async -> [String: GitPathStatus] {
         guard workspaceHasGitRepository(at: workspaceRoot) else { return [:] }
         do {

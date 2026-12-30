@@ -24,7 +24,7 @@ struct WorkspaceChangesPanel: View {
     @State private var refreshSlot = LatestTaskSlot()
     @State private var pendingDiscard: DiffDiscardRequest?
 
-    private let refreshTimer = Timer.publish(every: 4, on: .main, in: .common).autoconnect()
+    private let refreshTimer = Timer.publish(every: WorkspaceGitStatusLoader.pollInterval, on: .main, in: .common).autoconnect()
 
     private var selectedFile: DiffFile? {
         guard let selectedFileId else { return nil }

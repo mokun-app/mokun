@@ -119,6 +119,24 @@ final class WorkspaceExplorerStoreTests: XCTestCase {
         XCTAssertTrue(closedStore.rootMissing)
     }
 
+    func testACommitClearsTheGitMarksWithoutAFileChange() async throws {
+        func git(_ arguments: String...) async throws {
+            _ = try await InspectorProcess.run(
+                HostGit.executable, ["-c", "user.name=T", "-c", "user.email=t@example.com"] + arguments, cwd: root.path, treatExitOneAsSuccess: false
+            )
+        }
+        try await git("init", "-q")
+        let (store, _, _) = makeStore()
+        await waitUntil { store.decorations["README.md"] != nil }
+        XCTAssertEqual(store.decorations["README.md"], .git(.untracked))
+
+        try await git("add", ".")
+        try await git("commit", "-q", "-m", "first")
+        await store.refreshGitMarks()
+
+        XCTAssertEqual(store.decorations, [:])
+    }
+
     func testExpansionSurvivesAReopenOfTheWorkspace() async {
         let (store, _, _) = makeStore()
         await waitUntil { !store.rows.isEmpty }

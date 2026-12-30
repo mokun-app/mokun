@@ -586,6 +586,7 @@
 		EXPLED000106 /* QuickOpenPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000206 /* QuickOpenPanel.swift */; };
 		EXPLED000107 /* ExplorerTreeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000207 /* ExplorerTreeModel.swift */; };
 		EXPLED000108 /* ExplorerRowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000208 /* ExplorerRowViews.swift */; };
+		EXPLED000301 /* WorkspaceExplorerStore+Git.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000302 /* WorkspaceExplorerStore+Git.swift */; };
 		EXPLED000109 /* WorkspaceExplorerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000209 /* WorkspaceExplorerStore.swift */; };
 		EXPLED000110 /* Services/MokunAPIService+WorkspaceFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = EXPLED000210 /* Services/MokunAPIService+WorkspaceFiles.swift */; };
 		COMPFILES0110 /* Services/MokunAPIService+ComposerFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = COMPFILES0210 /* Services/MokunAPIService+ComposerFiles.swift */; };
@@ -1881,6 +1882,7 @@
 		EXPLED000206 /* QuickOpenPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickOpenPanel.swift; sourceTree = "<group>"; };
 		EXPLED000207 /* ExplorerTreeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerTreeModel.swift; sourceTree = "<group>"; };
 		EXPLED000208 /* ExplorerRowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerRowViews.swift; sourceTree = "<group>"; };
+		EXPLED000302 /* WorkspaceExplorerStore+Git.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WorkspaceExplorerStore+Git.swift"; sourceTree = "<group>"; };
 		EXPLED000209 /* WorkspaceExplorerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceExplorerStore.swift; sourceTree = "<group>"; };
 		EXPLED000210 /* Services/MokunAPIService+WorkspaceFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+WorkspaceFiles.swift"; sourceTree = "<group>"; };
 		COMPFILES0210 /* Services/MokunAPIService+ComposerFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services/MokunAPIService+ComposerFiles.swift"; sourceTree = "<group>"; };
@@ -3942,6 +3944,7 @@
 				69E0D6CDFDA0CF3F10B5D1DA /* ComposerProjectContext.swift */,
 				VMAPPRMODE02 /* ApprovalModeViewModel.swift */,
 				EXPLED000209 /* WorkspaceExplorerStore.swift */,
+				EXPLED000302 /* WorkspaceExplorerStore+Git.swift */,
 				WFOLD00003F /* WorkspaceExplorerStore+Keyboard.swift */,
 				WFOLD00002F /* WorkingFolderStatusModel.swift */,
 				DOCPRVL011 /* DocumentPreviewLoader.swift */,
@@ -5073,6 +5076,7 @@
 				CHATPROJ0001 /* Services/MokunAPIService+ChatProjects.swift in Sources */,
 				DHND01 /* Services/MokunAPIService+DesignFolders.swift in Sources */,
 				EXPLED000109 /* WorkspaceExplorerStore.swift in Sources */,
+				EXPLED000301 /* WorkspaceExplorerStore+Git.swift in Sources */,
 				WFOLD00003B /* WorkspaceExplorerStore+Keyboard.swift in Sources */,
 				WFOLD00002B /* WorkingFolderStatusModel.swift in Sources */,
 				DOCPRVL001 /* DocumentPreviewLoader.swift in Sources */,
