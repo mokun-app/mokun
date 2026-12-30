@@ -292,8 +292,8 @@ final class MainShellLayoutTests: XCTestCase {
         XCTAssertGreaterThan(ShellTitlebarMetrics.sidebarToggleLeading, controlsTrailing)
     }
 
-    /// AppKit re-lays out the zoom button after the frame notification that
-    /// triggers our pass; without the settle pass it snaps back to the default spot.
+    /// AppKit puts the buttons back to its own spots on every resize. They must stand on the shell's
+    /// line again before that turn draws, or the zoom button jumps while the window is dragged.
     @MainActor
     func testWindowControlsStayOnTheShellLineAfterAppKitRelayout() {
         let window = NSWindow(
@@ -314,17 +314,22 @@ final class MainShellLayoutTests: XCTestCase {
         func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.3)) }
         settle()
         window.setContentSize(NSSize(width: 700, height: 500))
+        assertControlsOnShellLine(in: window)
         settle()
+        assertControlsOnShellLine(in: window)
+    }
 
+    @MainActor
+    private func assertControlsOnShellLine(in window: NSWindow, line: UInt = #line) {
         let buttons = [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton]
             .compactMap { window.standardWindowButton($0) }
-        XCTAssertEqual(buttons.count, 3)
+        XCTAssertEqual(buttons.count, 3, line: line)
         var expectedX = ShellTitlebarMetrics.windowControlsLeading
         for button in buttons {
             let frame = button.convert(button.bounds, to: nil)
-            let topInWindow = window.frame.height - frame.maxY
-            XCTAssertEqual(frame.minX, expectedX, accuracy: 0.5)
-            XCTAssertEqual(topInWindow + frame.height / 2, ShellTitlebarMetrics.controlCenterY, accuracy: 0.5)
+            let centerY = window.frame.height - frame.midY
+            XCTAssertEqual(frame.minX, expectedX, accuracy: 0.5, line: line)
+            XCTAssertEqual(centerY, ShellTitlebarMetrics.controlCenterY, accuracy: 0.5, line: line)
             expectedX += frame.width + ShellTitlebarMetrics.windowControlsGap
         }
     }

@@ -51,6 +51,15 @@ final class DesignTabShellTests: XCTestCase {
         XCTAssertEqual(slot(editor: true), .editor)
     }
 
+    func testATurnsChangesStandInFrontOfTheOtherCompanions() {
+        XCTAssertEqual(
+            ShellCompanion.resolve(
+                changesOpen: true, designPreviewOpen: false, browserOpen: true, canvasVisible: true, editorVisible: true
+            ),
+            .changes
+        )
+    }
+
     // MARK: Chrome
 
     func testDesignHasNoIncognitoOrBrowserToggle() {

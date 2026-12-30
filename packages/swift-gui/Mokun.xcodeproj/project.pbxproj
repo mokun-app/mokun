@@ -414,6 +414,7 @@
 		MOKUND4A11 /* App/MokunAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUND4A12 /* App/MokunAppState.swift */; };
 		MOKUND4A21 /* App/MokunShellModal.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUND4A22 /* App/MokunShellModal.swift */; };
 		MOKUND4A31 /* App/MokunWindowChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUND4A32 /* App/MokunWindowChrome.swift */; };
+		B1DC2BCB23F67B3965E2BBDE /* App/WindowControlsPositioner.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1DC2BCB23F67B3965E2BBDE /* App/WindowControlsPositioner.swift */; };
 		MOKUNEL01 /* App/MokunElevation.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNEL02 /* App/MokunElevation.swift */; };
 		MOKUNEL03 /* App/MokunElevation+Levels.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNEL04 /* App/MokunElevation+Levels.generated.swift */; };
 		MOKUNMO06 /* App/MokunMotion+Patterns.swift in Sources */ = {isa = PBXBuildFile; fileRef = MOKUNMO05 /* App/MokunMotion+Patterns.swift */; };
@@ -1724,6 +1725,7 @@
 		MOKUND4A12 /* App/MokunAppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunAppState.swift; sourceTree = "<group>"; };
 		MOKUND4A22 /* App/MokunShellModal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunShellModal.swift; sourceTree = "<group>"; };
 		MOKUND4A32 /* App/MokunWindowChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunWindowChrome.swift; sourceTree = "<group>"; };
+		F1DC2BCB23F67B3965E2BBDE /* App/WindowControlsPositioner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/WindowControlsPositioner.swift; sourceTree = "<group>"; };
 		MOKUNEL02 /* App/MokunElevation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/MokunElevation.swift; sourceTree = "<group>"; };
 		MOKUNEL04 /* App/MokunElevation+Levels.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/MokunElevation+Levels.generated.swift"; sourceTree = "<group>"; };
 		MOKUNMO05 /* App/MokunMotion+Patterns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/MokunMotion+Patterns.swift"; sourceTree = "<group>"; };
@@ -2694,6 +2696,7 @@
 				MOKUNMO05 /* App/MokunMotion+Patterns.swift */,
 				MOKUNEL02 /* App/MokunElevation.swift */,
 				MOKUND4A32 /* App/MokunWindowChrome.swift */,
+				F1DC2BCB23F67B3965E2BBDE /* App/WindowControlsPositioner.swift */,
 				MOKUND4A22 /* App/MokunShellModal.swift */,
 				MOKUND4A12 /* App/MokunAppState.swift */,
 				MOKUND4A02 /* App/MokunAppDelegate.swift */,
@@ -4474,6 +4477,7 @@
 				MOKUNMO06 /* App/MokunMotion+Patterns.swift in Sources */,
 				MOKUNEL01 /* App/MokunElevation.swift in Sources */,
 				MOKUND4A31 /* App/MokunWindowChrome.swift in Sources */,
+				B1DC2BCB23F67B3965E2BBDE /* App/WindowControlsPositioner.swift in Sources */,
 				MOKUND4A21 /* App/MokunShellModal.swift in Sources */,
 				MOKUND4A11 /* App/MokunAppState.swift in Sources */,
 				MOKUND4A01 /* App/MokunAppDelegate.swift in Sources */,
